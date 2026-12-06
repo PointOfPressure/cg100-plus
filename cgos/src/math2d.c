@@ -75,9 +75,9 @@ static int bracket_depth;         /* HIST1 (measured): nested brackets are blue,
 
 #ifdef M2_HOST
 extern uint8_t const *m2_os;      /* host test: the OS image, file offset = address - 0x80000000 */
-static inline uint8_t rd8(uint32_t a) { return m2_os[a - 0x80000000u]; }
+static inline uint8_t rd8(uint32_t a) { return m2_os[os_rom(a) - 0x80000000u]; }
 #else
-static inline uint8_t rd8(uint32_t a) { return *(uint8_t const *)a; }
+static inline uint8_t rd8(uint32_t a) { return *(uint8_t const *)os_rom(a); }
 #endif
 
 static int glyph(int x, int y, uint16_t code, bool small);

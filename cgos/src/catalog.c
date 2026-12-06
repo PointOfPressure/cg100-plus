@@ -31,9 +31,9 @@ void (*catalog_behind)(void);
 
 #ifdef M2_HOST
 extern uint8_t const *m2_os;      /* simulator: the OS image */
-static char const *os_str(uint32_t a) { return (char const *)m2_os + (a - 0x80000000u); }
+static char const *os_str(uint32_t a) { return (char const *)m2_os + (os_rom(a) - 0x80000000u); }
 #else
-static char const *os_str(uint32_t a) { return (char const *)a; }
+static char const *os_str(uint32_t a) { return (char const *)os_rom(a); }   /* 02.00: osfont.h */
 #endif
 
 enum { A_TEXT, A_ABS, A_DERIV, A_DERIV2, A_INTEG, A_SUM, A_LOGB, A_EPOW, A_POW10, A_CBRT, A_SQRT,
