@@ -790,6 +790,7 @@ static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
         }
         else if(default_shown(f)) eq_put(x, y, OSF_MATH, fg, default_shown(f));
         else if(f->def == D_ALLX) os_text(x, y + 4, OSF_MENU, lit ? fg : 0x8410, "(empty: all real x)");      /* PFIX2 */
+        else if(which == X_AREA && ch[X_AREA][3] == 1 && (i == 1 || i == 2)) os_text(x, y + 4, OSF_MENU, lit ? fg : 0x8410, "(empty: where they meet)");     /* NOV4FIX1 */
         else if(!f->optional) eq_put(x, y, OSF_MATH, fg, "?");
         put_unit(y, fg, unit_of(f));
         if(lit) pencil_at(y);
@@ -1352,6 +1353,7 @@ static bool execute(void)
         }
         else if(default_ascii(f)) snprintf(a[i], sizeof a[i], "%s", default_ascii(f));
         else if(f->optional) a[i][0] = 0;
+        else if(which == X_AREA && ch[X_AREA][3] == 1 && (i == 1 || i == 2)) a[i][0] = 0;    /* NOV4FIX1: where the curve meets the line */
         else {
             char t[64];
             if(head) snprintf(t, sizeof t, "Fill in %s (%s)", fname(f), head);
@@ -1814,8 +1816,11 @@ static bool area_line(int *code)
     if(mode == 1 && !a[4][0]) { area_bad = 4; *code = EV_SYNTAX; ev_reason = "Fill in Line y="; return true; }
     cx v[5] = { 0 };
     for(int i = 0; i < 5; i++) {
-        if(i == 3 || (i == 4 && mode != 1)) continue;
+        if(i == 3 || (i == 4 && mode != 1) || ((i == 1 || i == 2) && !a[i][0])) continue;     /* NOV4FIX1: an empty end (Line y=) */
         v[i] = cas_parse(a[i]);
+        int lnn = 0, used = 0;
+        if((i == 1 || i == 2) && v[i] && sscanf(a[i], "ln(%d)%n", &lnn, &used) == 1 && !a[i][used] && lnn > 1)
+            v[i] = c_fn_raw(F_LN, c_int(lnn));          /* NOV4FIX1: ln 4 kept as typed (not 2ln 2): the answer 6ln 4 - 5 */
         if(!v[i] || cas_error) {
             area_bad = i;
             *code = EV_SYNTAX;
@@ -1828,7 +1833,8 @@ static bool area_line(int *code)
     if(!r || cas_error) {
         *code = EV_MATH;
         ev_reason = cas_area_why ? cas_area_why : "No exact integral found";
-        area_bad = cas_area_why && cas_area_why[0] == 'F' ? 1 : cas_area_why && cas_area_why[0] == 'T' && cas_area_why[1] == 'o' ? 2 : 0;
+        area_bad = cas_area_why && cas_area_why[0] == 'F' ? (a[1][0] ? 2 : 1) : cas_area_why && cas_area_why[0] == 'T' && cas_area_why[1] == 'o' ? 2 : 0;
+        if(cas_area_why && cas_area_why[0] == 'T' && cas_area_why[1] == 'h') area_bad = a[2][0] ? 1 : 2;      /* NOV4FIX1: They never meet */
         return true;
     }
     cas_render_work();

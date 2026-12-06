@@ -934,7 +934,7 @@ static cat_screen_t const screens[] = {
       "Graph&Table, Function tab: TOOLS >", "Composite (here: compose()" },
     { "Range  Graph Solve", "range set of values", SC_SAY, 0, 0,
       "Graph&Table, Graph tab: TOOLS >", "Graph Solve > Range" },
-    { "Sequence Behaviour  Recursion", "convergent divergent periodic increasing decreasing oscillating behaviour sequence recurrence", SC_APP, 0, 0, 0, 0 },
+    { "Sequence Behaviour  Recursion", "convergent divergent periodic increasing decreasing oscillating behaviour sequence recurrence consecutive term terms", SC_APP, 0, 0, 0, 0 },
     /* NOV0FIX1: they type the function (fields and Calculate read cosec, sec, cot), no longer 1÷sin( */
     { "cot()  1\xb9tan x", "cot cotangent", SC_TYPE, 0, 0, "cot(", 0 },
     { "sec()  1\xb9" "cos x", "sec secant", SC_TYPE, 0, 0, "sec(", 0 },
@@ -974,6 +974,8 @@ static int screen_score(int s, char const *q)
     if(screens[s].kind == SC_TRIG && r != 255 && *q
        && !query_has(q, "trig trigonometric trigonometry interval sin cos tan theta sec cosec cot trigsolve"))
         r += MISS;
+    /* NOV4FIX1: "consecutive" is Sequence Behaviour's word only beside "terms" (not "consecutive days": AQA Jun20 Q8b) */
+    if(screens[s].kind == SC_APP && r != 255 && query_has(q, "consecutive") && !query_has(q, "term terms")) r += MISS;
     /* (a command's letters typed, TRIGE for trigexact(): the command first, not "Trig" by its stem) */
     if(screens[s].kind == SC_TRIG && r != 255)
         for(char const *p = q; *p; ) {
@@ -1191,27 +1193,32 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
 bool catalog_search(cursor_t *c)
 {
     static uint16_t found[CAT_ITEMS + NSCREENS];
-    char q[32] = "";
+    char q[72] = "", qs[72];
     int nq = 0, n = 0, sel = 0, top = 0, picked = -1;
-    bool fresh = true;
+    bool fresh = true, capped = false;      /* NOV4FIX1: 64 letters; a word cut by the cap is not searched */
     hist_load();
     cat_under = true;
     key_wait_release();
     while(picked < 0) {
-        if(fresh) { n = search_fill(q, found); sel = top = 0; fresh = false; }
+        if(fresh) {
+            snprintf(qs, sizeof qs, "%s", q);
+            if(capped && strchr(qs, ' ')) *strrchr(qs, ' ') = 0;
+            n = search_fill(qs, found); sel = top = 0; fresh = false;
+        }
         if(sel < top) top = sel;
         if(sel >= top + POP_ROWS) top = sel - POP_ROWS + 1;
         draw_search(q, found, n, sel, top);
         int k = key_wait(), l = letter_of(k);
         if(k == K_AC || k == K_BACK || k == K_CATALOG) break;
-        if(k == K_DEL) { if(nq) { q[--nq] = 0; fresh = true; } }
+        if(k == K_DEL) { if(nq) { q[--nq] = 0; fresh = true; capped = false; } }
         else if(k == K_UP) { if(n) sel = (sel + n - 1) % n; }
         else if(k == K_DOWN) { if(n) sel = (sel + 1) % n; }
         else if(k == K_PGDOWN) { sel += POP_ROWS; if(sel >= n) sel = n ? n - 1 : 0; }
         else if(k == K_PGUP) { sel -= POP_ROWS; if(sel < 0) sel = 0; }
         else if(k == K_OK || k == K_EXE) { if(n) picked = found[sel]; }
-        else if(l >= 0 && nq < 30) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; }
-        else if(k == K_DOT && nq && nq < 30 && q[nq - 1] != ' ') { q[nq++] = ' '; q[nq] = 0; fresh = true; }   /* NOV0FIX2: a space */
+        else if(l >= 0 && nq < 64) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; }
+        else if(l >= 0 && !capped) { capped = true; fresh = true; }
+        else if(k == K_DOT && nq && nq < 64 && q[nq - 1] != ' ') { q[nq++] = ' '; q[nq] = 0; fresh = true; }   /* NOV0FIX2: a space */
     }
     key_wait_release();
     catalog_go_home = false;

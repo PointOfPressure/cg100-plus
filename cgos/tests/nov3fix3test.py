@@ -51,7 +51,7 @@ def rows(log):
     out, last = [], None
     for l in after_last_key(log):
         p = l.split(' ', 3)
-        if p[0] == 'TEXT' and len(p) == 4 and p[1] == '44': last = [p[3], 0]; out.append(last)
+        if p[0] == 'TEXT' and len(p) == 4 and p[1] == '44' and not p[3].startswith('Search: '): last = [p[3], 0]; out.append(last)     # (NOV4FIX1: a long query's box can start at x=44)
         elif p[0] == 'TEXTW' and last is not None and p[1] == '44': last[1] = int(p[3]); last = None
     return out
 
@@ -111,7 +111,7 @@ SCREENS = [  # (name, keys, vanilla, words drawn in order, words not drawn, Work
     ('Line y=4 (flat): 16/3', FLAT, False, ['Area=', '(16)' + FR + '(3)'], ['ERROR'], []),
     ('Line y=4 (flat) [W]: the rectangle, 8 - 8/3', FLAT + W, False, ['Working: Area'], [], ['Rectangle: (2 - 0) ' + TIMES + ' 4 = 8', 'Area = 8 - (8)' + FR + '(3) = (16)' + FR + '(3)']),
     ('Line y=2x (sloped): 4/3', SLOPE, False, ['Area=', '(4)' + FR + '(3)'], ['ERROR', 'Rectangle'], []),
-    ('Line y=2x (sloped) [W]: 4 - 8/3', SLOPE + W, False, ['Working: Area'], ['Rectangle'], ['Area = 4 - (8)' + FR + '(3) = (4)' + FR + '(3)']),
+    ('Line y=2x (sloped) [W]: integral of (2x - x²), 4/3', SLOPE + W, False, ['Working: Area'], ['Rectangle'], ['Area = ((2' + X + '-' + X + SQ + '),0,2)', '= (4-(8)' + FR + '(3)) - 0', 'Area = (4)' + FR + '(3)']),     # NOV4FIX1: Area = ∫(top - bottom) dx
     ('Line y=1 crossed at x=1 [W]: the parts added, 2', CROSS + W, False, ['Working: Area'], ['ERROR'],
      ['Meets the line at x = 1', 'So the area is in 2 parts:', 'Area = |' + NEG + '(2)' + FR + '(3)| + (4)' + FR + '(3) = 2']),
     ('x-axis crossed (4x sin 2x, 0 to pi): 4pi', CROSSX, False, ['Area=', '4' + PI], ['ERROR'], []),

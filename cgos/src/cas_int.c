@@ -1422,16 +1422,401 @@ static void area_identity(cx f, int s, int from)
         return;
     }
 }
+/* NOV4FIX1: a term as its sign and the rest, nothing worked out: -2e^(x/2) -> (-, 2e^(x/2)) */
+typedef struct { bool neg; cx v; } aterm;
+static aterm aterm_of(cx x)
+{
+    aterm r = { false, x };
+    int64_t p, q;
+    if(c_rational(x, &p, &q)) { if(p < 0) { r.neg = true; r.v = c_rat(-p, q); } return r; }
+    if(c_type(x) == C_FLT) { if(c_float(x) < 0) { r.neg = true; r.v = c_flt(-c_float(x)); } return r; }
+    if(c_type(x) == C_MUL && c_n(x) <= 16 && c_rational(c_arg(x, 0), &p, &q) && p < 0) {
+        cx v[16];
+        int n = c_n(x);
+        for(int i = 0; i < n; i++) v[i] = c_arg(x, i);
+        v[0] = c_rat(-p, q);
+        r.neg = true;
+        r.v = p == -1 && q == 1 ? (n == 2 ? v[1] : c_raw(C_MUL, v + 1, n - 1)) : c_raw(C_MUL, v, n);
+    }
+    return r;
+}
+/* the signed term as one value */
+static cx aterm_cx(aterm a)
+{
+    if(!a.neg) return a.v;
+    int64_t p, q;
+    if(c_rational(a.v, &p, &q)) return c_rat(-p, q);
+    if(c_type(a.v) == C_MUL && c_n(a.v) <= 16 && c_rational(c_arg(a.v, 0), &p, &q)) {
+        cx v[16];
+        for(int i = 0; i < c_n(a.v); i++) v[i] = c_arg(a.v, i);
+        v[0] = c_rat(-p, q);
+        return c_raw(C_MUL, v, c_n(a.v));
+    }
+    return c_neg(a.v);
+}
+/* terms in the order given as Working text, "-" before a negative one */
+static void terms_text(aterm const *T, int n, char *t, int size, cx *ref, int *nr)
+{
+    int len = strlen(t);
+    for(int i = 0; i < n && *nr < CAS_WORK_REFS && len < size - 5; i++) {
+        len += snprintf(t + len, size - len, "%s\x06%c", T[i].neg ? "-" : i ? "+" : "", '0' + *nr);
+        ref[(*nr)++] = T[i].v;
+    }
+}
+/* a term with the limit put in, each function's argument and each power worked out, nothing else:
+   6x at ln 4 -> 6ln(4), e^(x/2) -> e^(ln(2)) (the mark scheme's "explicit evaluation") */
+static cx area_at(cx a, int s, cx L)       /* worked out, but L as typed when that is all it is (e^(ln 4)) */
+{
+    cx v = cas_simplify(cas_tidy(cas_simplify(cas_subst(a, s, L))));
+    return v && !cas_error && !c_cmp(v, cas_simplify(L)) ? L : v;
+}
+static cx area_shown(cx a, int s, cx L)
+{
+    if(c_free_of(a, s)) return a;
+    int t = c_type(a), n = c_n(a);
+    if(t == C_SYM) return L;
+    if(t == C_FN && n == 1) return c_fn_raw(c_kind(a), area_at(c_arg(a, 0), s, L));
+    if(t == C_POW && n == 2 && c_free_of(c_arg(a, 0), s)) return c_raw(C_POW, (cx[]){ c_arg(a, 0), area_at(c_arg(a, 1), s, L) }, 2);
+    if((t == C_ADD || t == C_MUL || t == C_POW) && n <= 16) {
+        cx v[16];
+        for(int i = 0; i < n; i++) v[i] = area_shown(c_arg(a, i), s, L);
+        return c_raw(t, v, n);
+    }
+    return cas_subst(a, s, L);
+}
+/* s only in sums, products and whole powers (6x, x²/2): its value is kept as written (6ln 4) */
+static bool area_plain(cx a, int s)
+{
+    if(c_free_of(a, s)) return true;
+    int t = c_type(a);
+    if(t == C_SYM) return true;
+    if(t == C_POW) return c_free_of(c_arg(a, 1), s) && area_plain(c_arg(a, 0), s);
+    if(t != C_ADD && t != C_MUL) return false;
+    for(int i = 0; i < c_n(a); i++) if(!area_plain(c_arg(a, i), s)) return false;
+    return true;
+}
+static double area_val(cx a) { return cas_eval(a, NULL); }
+/* the integration's own rows when they are only "Standard integral" and the like (no method to copy) */
+static void area_trim_plain(int from)
+{
+    for(int i = from; i < cas_work_n(); i++) {
+        char const *l = cas_work_label(i);
+        if(cas_work_expr(i) || cas_work_txt(i)[0] || !(!strcmp(l, "Standard integral") || !strcmp(l, "Integrate term by term")
+           || !strcmp(l, "Standard result") || !strcmp(l, "Standard integrals") || !strncmp(l, "Take out", 8))) return;
+    }
+    cas_work_trim(from);
+}
+/* NOV4FIX1: the area between top and bot from lo to hi as the mark scheme writes it (AQA 7357/1 Jun20 Q15):
+   Area = ∫ (top - bot) dx, the integral term by term, each end put in, the values, the area in the limits' own
+   form (6ln 4 - 5), then the other form (= 12ln 2 - 5). 0 when a step can't be done (the caller's lines then) */
+#define AT_MAX 10
+static cx area_between(cx top, cx bot, int s, cx lo, cx hi)
+{
+    int e0 = cas_error, nw = cas_work_n();
+    aterm R[AT_MAX], D[AT_MAX], I[AT_MAX], Sh[AT_MAX], Sl[AT_MAX], V[AT_MAX + 1], A[AT_MAX + 1];
+    int nr = 0, nd = 0, ni = 0;
+    cx part[2] = { top, bot };
+    for(int p = 0; p < 2; p++) {
+        int n = c_type(part[p]) == C_ADD ? c_n(part[p]) : 1;
+        for(int i = 0; i < n; i++) {
+            if(nr >= AT_MAX) return 0;
+            aterm a = aterm_of(c_type(part[p]) == C_ADD ? c_arg(part[p], i) : part[p]);
+            if(c_is(a.v, 0)) continue;
+            if(p) a.neg = !a.neg;
+            R[nr++] = a;
+        }
+    }
+    for(int pass = 0; pass < 2; pass++)             /* a positive term first, as sum_text */
+        for(int i = 0; i < nr; i++) if(R[i].neg == pass) D[nd++] = R[i];
+    for(int i = 0; i < nd; i++) {
+        int w = cas_work_n();
+        cx F = cas_integrate(D[i].v, s);
+        if(!F || cas_error) { cas_error = e0; cas_work_trim(nw); return 0; }
+        area_trim_plain(w);
+        F = cas_simplify(F);
+        int n = c_type(F) == C_ADD ? c_n(F) : 1;
+        for(int j = 0; j < n; j++) {
+            if(ni >= AT_MAX) { cas_work_trim(nw); return 0; }
+            aterm a = aterm_of(c_type(F) == C_ADD ? c_arg(F, j) : F);
+            if(D[i].neg) a.neg = !a.neg;
+            I[ni++] = a;
+        }
+    }
+    int64_t p, q;
+    bool rlo = c_rational(lo, &p, &q) || c_has_float(lo), rhi = c_rational(hi, &p, &q) || c_has_float(hi);     /* a decimal end: values */
+    cx lowsum = ZERO;
+    bool low0 = true, changed = false;
+    int nv = 0;
+    double want = 0;
+    for(int i = 0; i < ni; i++) {
+        cx w = aterm_cx(I[i]);
+        cx vh = cas_simplify(cas_tidy(cas_simplify(cas_subst(w, s, hi)))), vl = cas_simplify(cas_tidy(cas_simplify(cas_subst(w, s, lo))));
+        if(cas_error || !vh || !vl) { cas_error = e0; cas_work_trim(nw); return 0; }
+        want += area_val(vh) - area_val(vl);
+        lowsum = c_add(lowsum, vl);
+        if(!c_is(vl, 0)) low0 = false;
+        Sl[i] = rlo ? aterm_of(vl) : (aterm){ I[i].neg, area_shown(I[i].v, s, lo) };
+        Sh[i] = rhi ? aterm_of(vh) : (aterm){ I[i].neg, area_shown(I[i].v, s, hi) };
+        V[nv] = c_rational(vh, &p, &q) || c_type(vh) == C_FLT || !area_plain(I[i].v, s) ? aterm_of(vh) : Sh[i];
+        if(c_cmp(V[nv].v, Sh[i].v) || V[nv].neg != Sh[i].neg) changed = true;
+        nv++;
+    }
+    lowsum = cas_simplify(lowsum);
+    if(cas_error || !lowsum || !(want > 0)) { cas_error = e0; cas_work_trim(nw); return 0; }
+    if(!c_is(lowsum, 0)) { aterm l = aterm_of(lowsum); l.neg = !l.neg; V[nv++] = l; }
+    /* the area: the values that are numbers added, the others as written */
+    int na = 0;
+    cx num = ZERO;
+    bool nums = false;
+    for(int i = 0; i < nv; i++) {
+        if(c_rational(V[i].v, &p, &q) || c_type(V[i].v) == C_FLT) { num = c_add(num, aterm_cx(V[i])); nums = true; }
+        else A[na++] = V[i];
+    }
+    num = cas_simplify(num);
+    if(nums && (!c_is(num, 0) || !na)) A[na++] = aterm_of(num);
+    cx at[AT_MAX + 1];
+    for(int i = 0; i < na; i++) at[i] = aterm_cx(A[i]);
+    cx area = na == 1 ? at[0] : c_raw(C_ADD, at, na);
+    double got = area_val(area);
+    if(cas_error || !(fabs(got - want) <= 1e-9 * (1 + fabs(want)))) { cas_error = e0; cas_work_trim(nw); return 0; }
+    char t[100];
+    cx ref[CAS_WORK_REFS];
+    int n = 0;
+    /* Area = ∫ from lo to hi of (6 - e^(x/2) - e^x) dx */
+    snprintf(t, sizeof t, "Area = \x06I(");
+    terms_text(D, nd, t, sizeof t, ref, &n);
+    snprintf(t + strlen(t), sizeof t - strlen(t), ")\x02\x06%c\x02\x06%c\x03", '0' + n, '0' + n + 1);
+    ref[n++] = lo; ref[n++] = hi;
+    cas_work_text("", t, ref, n);
+    /* = [6x - 2e^(x/2) - e^x] from 0 to ln 4 */
+    n = 0;
+    snprintf(t, sizeof t, "= [");
+    terms_text(I, ni, t, sizeof t, ref, &n);
+    snprintf(t + strlen(t), sizeof t - strlen(t), "] from \x06%c to \x06%c", '0' + n, '0' + n + 1);
+    ref[n++] = lo; ref[n++] = hi;
+    cas_work_text("", t, ref, n);
+    /* = (6ln4 - 2e^(ln 2) - e^(ln 4)) - (0 - 2 - 1) */
+    n = 0;
+    snprintf(t, sizeof t, ni > 1 || Sh[0].neg ? "= (" : "= ");
+    terms_text(Sh, ni, t, sizeof t, ref, &n);
+    if(low0) snprintf(t + strlen(t), sizeof t - strlen(t), "%s - 0", ni > 1 || Sh[0].neg ? ")" : "");
+    else {
+        bool br = ni > 1 || Sl[0].neg;
+        snprintf(t + strlen(t), sizeof t - strlen(t), "%s - %s", ni > 1 || Sh[0].neg ? ")" : "", br ? "(" : "");
+        terms_text(Sl, ni, t, sizeof t, ref, &n);
+        if(br) snprintf(t + strlen(t), sizeof t - strlen(t), ")");
+    }
+    if(n >= CAS_WORK_REFS) { cas_work_trim(nw); return 0; }
+    cas_work_text("", t, ref, n);
+    /* = 6ln4 - 4 - 4 + 3 */
+    if(changed || !low0) {
+        n = 0;
+        snprintf(t, sizeof t, "= ");
+        terms_text(V, nv, t, sizeof t, ref, &n);
+        cas_work_text("", t, ref, n);
+    }
+    /* Area = 6ln4 - 5, then = 12ln 2 - 5 */
+    n = 0;
+    snprintf(t, sizeof t, "Area = ");
+    terms_text(A, na, t, sizeof t, ref, &n);
+    cas_work_text("", t, ref, n);
+    cx other = split_sum(cas_simplify(area));
+    if(other && !cas_error && c_type(other) == C_ADD && c_n(other) <= AT_MAX) {     /* a positive term first: 12ln 2 - 5 */
+        cx o[AT_MAX];
+        int no = 0;
+        for(int pass = 0; pass < 2; pass++)
+            for(int i = 0; i < c_n(other); i++) if((area_val(c_arg(other, i)) < 0) == pass) o[no++] = c_arg(other, i);
+        other = c_raw(C_ADD, o, no);
+    }
+    char s1[120], s2[120];
+    if(other && !cas_error && cas_text(area, s1, sizeof s1) >= 0 && cas_text(other, s2, sizeof s2) >= 0 && strcmp(s1, s2)) {
+        aterm O[AT_MAX];
+        int no = c_type(other) == C_ADD ? c_n(other) : 1;
+        for(int i = 0; i < no; i++) O[i] = aterm_of(c_type(other) == C_ADD ? c_arg(other, i) : other);
+        n = 0;
+        snprintf(t, sizeof t, "= ");
+        terms_text(O, no, t, sizeof t, ref, &n);
+        cas_work_text("", t, ref, n);
+    }
+    cas_error = e0;
+    return area;
+}
+static int64_t area_gcd(int64_t a, int64_t b) { while(b) { int64_t t = a % b; a = b; b = t; } return a < 0 ? -a : a; }
+/* NOV4FIX1: h a sum of numbers and c b^(qx) (one base b): the unit b^(kx) (each q a whole multiple of k) and h
+   as a polynomial in U, the unit (times a power of U when a q is negative); 0 unless it is a quadratic in U */
+static cx area_exp_quad(cx h, int s, cx *unit, cx *kk, cx *base_out)
+{
+    h = cas_expand(h);
+    int n = c_type(h) == C_ADD ? c_n(h) : 1;
+    if(n > 8 || cas_error) return 0;
+    cx coef[8], base = 0;
+    int64_t qp[8], qq[8], gp = 0, lq = 1;
+    bool ex[8];
+    int ne = 0;
+    for(int i = 0; i < n; i++) {
+        cx t = c_type(h) == C_ADD ? c_arg(h, i) : h, P = 0, c = ONE;
+        ex[i] = false;
+        if(c_free_of(t, s)) { coef[i] = t; continue; }
+        if(c_type(t) == C_MUL) {
+            for(int j = 0; j < c_n(t); j++) {
+                cx y = c_arg(t, j);
+                if(c_free_of(y, s)) c = c_mul(c, y);
+                else if(P) return 0;
+                else P = y;
+            }
+        }
+        else P = t;
+        if(c_type(P) != C_POW || !c_free_of(c_arg(P, 0), s)) return 0;
+        cx e = c_arg(P, 1);
+        int64_t p = 1, q = 1;
+        if(c_type(e) == C_SYM && c_kind(e) == s) ;
+        else if(!(c_type(e) == C_MUL && c_n(e) == 2 && c_rational(c_arg(e, 0), &p, &q) && c_type(c_arg(e, 1)) == C_SYM && c_kind(c_arg(e, 1)) == s)) return 0;
+        if(base && c_cmp(base, c_arg(P, 0))) return 0;
+        base = c_arg(P, 0);
+        coef[i] = c; qp[i] = p; qq[i] = q; ex[i] = true; ne++;
+        gp = area_gcd(gp, p);
+        lq = lq / area_gcd(lq, q) * q;
+        if(lq > 1000 || gp > 1000) return 0;
+    }
+    if(ne < 2 || !gp) return 0;
+    int m[8], mlo = 0, mhi = 0;
+    for(int i = 0; i < n; i++) {
+        m[i] = ex[i] ? (int)(qp[i] * lq / (qq[i] * gp)) : 0;
+        if(m[i] < mlo) mlo = m[i];
+        if(m[i] > mhi) mhi = m[i];
+    }
+    if(mhi - mlo != 2) return 0;
+    cx g = ZERO, c3[3];
+    for(int i = 0; i < n; i++) g = c_add(g, c_mul(coef[i], c_powi(USYM, m[i] - mlo)));
+    g = cas_expand(g);
+    if(cas_error || cas_poly(g, 20, c3, 2) != 2) return 0;
+    if(area_val(c3[2]) < 0) g = cas_expand(c_neg(g));
+    *kk = c_rat(gp, lq);
+    *unit = c_pow(base, c_mul(*kk, c_sym(s)));
+    *base_out = base;
+    return cas_error ? 0 : g;
+}
+/* NOV4FIX1: where the curve f meets the line g next to the typed end (after it when To is the empty one), with
+   the lines a student writes (AQA 7357/1 Jun20 Q15: e^x = 6 - e^(x/2), U = e^(x/2): U²+U-6 = 0 ...);
+   0 and cas_area_why when they never meet */
+static cx area_meet(cx f, cx g, int s, cx end, bool after)
+{
+    int e0 = cas_error;
+    double e = area_val(end), d = after ? 1 : -1;
+    char const *never = after ? "They never meet after From" : "They never meet before To";
+    cas_work_text("", "\x06" "0 = \x06" "1", (cx[]){ f, g }, 2);
+    cx h = cas_simplify(c_sub(f, g));
+    if(!h || cas_error) { cas_error = e0; cas_area_why = never; return 0; }
+    /* the first crossing from the typed end, by sign changes (it stops where the curve is undefined) */
+    double xn = NAN, x0 = e + d * 1e-9, v0 = ival(h, s, x0);
+    for(double dist = 0; dist < 200 && isnan(xn) && isfinite(v0); ) {
+        double st = dist < 10 ? 0.005 : 0.05, x1 = x0 + d * st, v1 = ival(h, s, x1);
+        if(!isfinite(v1)) break;
+        if(v1 == 0 || (v0 < 0) != (v1 < 0)) {
+            double lo = x0, hi = x1, vl = v0;
+            for(int k = 0; k < 80 && v1 != 0; k++) {
+                double mid = (lo + hi) / 2, vm = ival(h, s, mid);
+                if(!isfinite(vm)) break;
+                if(vm != 0 && (vm < 0) == (vl < 0)) { lo = mid; vl = vm; } else hi = mid;
+            }
+            xn = v1 == 0 ? x1 : (lo + hi) / 2;
+            if(!(fabs(ival(h, s, xn)) < 1e-6 * (1 + fabs(v0)))) { xn = NAN; break; }     /* a jump, not a meeting */
+        }
+        x0 = x1; v0 = v1; dist += st;
+    }
+    cx unit, kk, base, Q = area_exp_quad(h, s, &unit, &kk, &base);
+    if(Q) {
+        /* a quadratic in U = e^(kx): factorise, a negative U rejected, x from each U */
+        cas_work_text("", "u = \x06" "0: \x06" "1 = 0", (cx[]){ unit, Q }, 2);
+        cx fac = cas_factor(Q);
+        if(!cas_error && fac && (c_type(fac) == C_MUL || c_type(fac) == C_POW)) cas_work_text("", "\x06" "0 = 0", (cx[]){ fac }, 1);
+        cas_error = e0;
+        int w = cas_work_n();
+        cx us = cas_solve(c_rel(R_EQ, Q, ZERO), 20);
+        cas_work_trim(w);
+        if(!us || cas_error || c_type(us) != C_LIST || !c_n(us)) { cas_error = e0; cas_area_why = never; return 0; }
+        cx best = 0, xs[8];
+        double bx = 0;
+        int nx = 0;
+        for(int i = 0; i < c_n(us) && i < 8; i++) {
+            cx r = c_arg(us, i);
+            if(!(area_val(r) > 0)) { cas_work_text("", "u = \x06" "0 rejected (\x06" "1 > 0)", (cx[]){ r, unit }, 2); continue; }
+            cx x = cas_simplify(c_div(c_fn(F_LN, r), c_mul(kk, c_fn(F_LN, base)))), own = x;
+            int64_t p, q, rp, rq;
+            if(c_type(base) == C_SYM && c_kind(base) == S_E && c_rational(kk, &p, &q) && p == 1 && q <= 6 && c_rational(r, &rp, &rq))
+                own = c_fn_raw(F_LN, c_powi(r, (int)q));
+            if(cas_error || !x) { cas_error = e0; cas_area_why = never; return 0; }
+            char s1[80], s2[80];
+            if(cas_text(x, s1, sizeof s1) >= 0 && cas_text(own, s2, sizeof s2) >= 0 && strcmp(s1, s2))
+                cas_work_text("", "u = \x06" "0: x = \x06" "1 = \x06" "2", (cx[]){ r, x, own }, 3);
+            else cas_work_text("", "u = \x06" "0: x = \x06" "1", (cx[]){ r, own }, 2);
+            xs[nx++] = own;
+            double v = area_val(own);
+            if((after ? v > e + 1e-9 : v < e - 1e-9) && (!best || fabs(v - e) < fabs(bx - e))) { best = own; bx = v; }
+        }
+        if(!best) { cas_area_why = never; return 0; }
+        if(nx > 1) cas_work_text("", after ? "So To = \x06" "0" : "So From = \x06" "0", &best, 1);
+        return best;
+    }
+    /* the exact solver: the root next to the typed end, when no crossing comes before it */
+    int w = cas_work_n();
+    cx r = cas_solve_turn(h, s);
+    cas_work_trim(w);
+    if(cas_error || !r || c_type(r) != C_LIST) { cas_error = e0; r = 0; }
+    cx best = 0;
+    double bx = 0;
+    int nr = 0;
+    for(int i = 0; r && i < c_n(r); i++) {
+        cx x = c_arg(r, i);
+        double v = area_val(x);
+        if(c_has_float(x) || !isfinite(v)) continue;
+        nr++;
+        if((after ? v > e + 1e-9 : v < e - 1e-9) && (!best || fabs(v - e) < fabs(bx - e))) { best = x; bx = v; }
+    }
+    if(best && (isnan(xn) || fabs(bx - e) <= fabs(xn - e) + 1e-7)) {
+        if(nr > 1 && nr <= 6) {
+            char t[100];
+            cx ref[6];
+            int len = snprintf(t, sizeof t, "Meet at x = "), k = 0;
+            for(int i = 0; i < c_n(r) && k < 6; i++) {
+                cx x = c_arg(r, i);
+                if(c_has_float(x) || !isfinite(area_val(x))) continue;
+                len += snprintf(t + len, sizeof t - len, k ? ", \x06%c" : "\x06%c", '0' + k);
+                ref[k++] = x;
+            }
+            cas_work_text("", t, ref, k);
+            cas_work_text("", after ? "So To = \x06" "0" : "So From = \x06" "0", &best, 1);
+        }
+        else cas_work_text("", "Meet at x = \x06" "0", &best, 1);
+        return best;
+    }
+    if(isfinite(xn)) {
+        cx x = c_flt(xn);
+        cas_work_text("", "Meet at x = \x06" "0 (no exact x: a decimal)", &x, 1);
+        return x;
+    }
+    cas_area_why = never;
+    return 0;
+}
 /* a value in a Working text: in brackets when it is a sum or negative ("π/2-(2-π/2)") */
 static bool area_br(cx v) { return c_type(v) == C_ADD || cas_eval(v, NULL) < 0; }
 cx cas_area_region(cx f, int s, cx lo, cx hi, int mode, cx g)
 {
     cas_area_why = NULL;
+    for(int q = 0; q < S_COUNT; q++)
+        if(q != s && q != S_PI && q != S_E && (!c_free_of(f, q) || (g && !c_free_of(g, q)))) { cas_area_why = "Curve and Line: in x only"; return 0; }
+    if(!lo || !hi) {
+        /* NOV4FIX1: Line y= with an empty end: where the curve and the line meet */
+        if(mode != 1 || !g || (!lo && !hi)) { cas_area_why = "Fill in From= or To="; return 0; }
+        cx end = lo ? lo : hi;
+        if(!isfinite(cas_eval(end, NULL)) || !c_free_of(end, s)) { cas_area_why = "From, To: numbers"; return 0; }
+        cx m = area_meet(f, g, s, end, !hi);
+        if(!m) return 0;
+        if(!hi) hi = m; else lo = m;
+    }
     double a = cas_eval(lo, NULL), b = cas_eval(hi, NULL);
     if(!isfinite(a) || !isfinite(b) || !c_free_of(lo, s) || !c_free_of(hi, s)) { cas_area_why = "From, To: numbers"; return 0; }
     if(!(a < b)) { cas_area_why = "To must be more than From"; return 0; }
-    for(int q = 0; q < S_COUNT; q++)
-        if(q != s && q != S_PI && q != S_E && (!c_free_of(f, q) || (g && !c_free_of(g, q)))) { cas_area_why = "Curve and Line: in x only"; return 0; }
     for(int i = 0; i <= 400; i++) {
         double x = a + (b - a) * (i + 0.5 * (i == 0) - 0.5 * (i == 400)) / 400;
         if(!isfinite(ival(f, s, x))) { cas_area_why = "Curve undefined between From, To"; return 0; }
@@ -1490,6 +1875,15 @@ cx cas_area_region(cx f, int s, cx lo, cx hi, int mode, cx g)
             cas_work_text("", t, ref, 4);
         }
         int nwf = cas_work_n();
+        if(!flat && nb == 2) {
+            /* NOV4FIX1: a sloped line or a curve: Area = ∫ (top - bottom) dx, as the mark scheme */
+            double m = 0;
+            for(int i = 1; i < 40; i++) m += ival(h, s, a + (b - a) * i / 40);
+            cx A = area_between(m > 0 ? f : k, m > 0 ? k : f, s, lo, hi);
+            if(A) return A;
+            cas_work_trim(nwf);
+            cas_error = e0;
+        }
         cx F = cas_integrate(f, s);                         /* its Working: the identity, by parts ... */
         cx G = F && !cas_error ? (flat ? c_mul(k, c_sym(s)) : cas_integrate(k, s)) : 0;
         if(F && G && !cas_error) {

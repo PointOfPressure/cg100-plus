@@ -1706,6 +1706,7 @@ static void put_taught_(cursor_t *c, int i)
         if(!ch) break;
         t++;
         if(ch == 1) { m2_insert_template(c, IT_FRAC); depth++; slot = true; continue; }     /* PFIX1: a value alone on top or below needs no brackets */
+        if(ch == 6 && *t == 'I') { t++; m2_insert_template(c, IT_INTEG); depth++; slot = true; continue; }    /* NOV4FIX1: ∫ with limits (\x02 to each limit, \x03 out) */
         else if(ch == 2) { m2_right(c); slot = true; continue; }
         slot_was = slot;
         slot = false;
