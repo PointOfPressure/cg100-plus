@@ -291,14 +291,16 @@ static bool opens(uint16_t code, int *help)
     return true;
 }
 
+bool cat_hint_typed;                    /* NOV4FIX2: the bracket the hint is for has something typed in it */
 int cat_hint_find(expr_t const *line, cursor_t const *cur, int *arg)
 {
     expr_t const *e = cur->e;
     int pos = cur->pos, d = 0;
     while(e->parent) { pos = e->parent_item; e = e->parent; }
     if(e != line) return -1;
-    struct { int16_t help; uint8_t arg; bool comma; } st[16];      /* WK1: 136 help rows now (int8_t wrapped past 127) */
+    struct { int16_t help; uint8_t arg; bool comma; int16_t at; } st[16];      /* WK1: 136 help rows now (int8_t wrapped past 127) */
     bool tuple = false;                 /* the item before was the ")" of a group with a comma */
+    cat_hint_typed = false;
     for(int i = 0; i < pos && i < line->n; i++) {
         item_t const *it = &line->it[i];
         bool was = tuple;
@@ -310,7 +312,7 @@ int cat_hint_find(expr_t const *line, cursor_t const *cur, int *arg)
         if(fn || k == '(' || k == '{' || k == '[') {
             if(!fn && was && d && st[d - 1].arg < 255) st[d - 1].arg++;       /* (6,2)(-1,1): the next value */
             if(d == 16) return -1;
-            st[d].help = (int16_t)h; st[d].arg = 0; st[d].comma = false;
+            st[d].help = (int16_t)h; st[d].arg = 0; st[d].comma = false; st[d].at = (int16_t)i;
             d++;
         }
         else if(k == ')' || k == '}' || k == ']') {
@@ -319,7 +321,7 @@ int cat_hint_find(expr_t const *line, cursor_t const *cur, int *arg)
         else if(k == ',' && d) { if(st[d - 1].arg < 255) st[d - 1].arg++; st[d - 1].comma = true; }
     }
     while(d-- > 0)
-        if(st[d].help >= 0) { *arg = st[d].arg; return st[d].help; }
+        if(st[d].help >= 0) { *arg = st[d].arg; cat_hint_typed = pos > st[d].at + 1; return st[d].help; }
     return -1;
 }
 
@@ -364,6 +366,9 @@ void cat_hint_draw(int h, int arg, int x0, int y0, int w)
     }
     else if(more) snprintf(t, sizeof t, "%s", name ? name : "");
     else snprintf(t, sizeof t, "Too many values: it takes %d", na);
+    /* NOV4FIX2: solve()'s equation once something is typed: where Casio keeps > < \x12 \x10 and |x| (AQA Jun20 Q4b, Q8b) */
+    if(arg == 0 && cat_hint_typed && !strcmp(item_label(cat_help_item[h]), "solve()"))
+        snprintf(t, sizeof t, "> <: CATALOG All>Symbol  |x|: Numeric Calc");
     int f2 = hint_font(t, w - 6);
     if(f2 < 0) label(x0 + 3 - OS_X, y0 + 22 - OS_Y, OS_BLACK, t, x0 + w - 3 - OS_X);
     else os_text(x0 + 3, y0 + 22, f2, OS_BLACK, t);
@@ -992,6 +997,8 @@ static int search_score(int i, char const *q) { return words_score(search_score1
 /* NOV0FIX2: the tool a question's words mean, listed first for them (dy/dx, chain rule: diff) */
 static struct { char const *label, *words; } const leads[] = {
     { "diff()", "dy dx chain product quotient rule derivative differentiate differentiation" },
+    /* NOV4FIX2: a question's inequality words (AQA 7357/1 Jun20 Q8b "exceeds 14", Q4b "the inequality") */
+    { "solve()", "exceeds exceed exceeding exceeded inequality inequalities more greater less fewer below above than" },
 };
 static int lead_one(int l, char const *q)
 {
@@ -1027,6 +1034,9 @@ static struct { char const *words, *items, *keep; } const hide[] = {
     /* NOV3FIX3: the stats lane out of the pure words (binomtest's critical region) */
     { "shaded enclosed bounded area areas axis axes curve", "binomtest(", "critical hypothesis test binomial significance" },
     { "sum sums", "Sum( CellSum(", "list lists cell cells spreadsheet" },
+    /* NOV4FIX2: zsolve() is Further Maths (z and z*): typable, not under "solve"; Min()/Max() (of a list) under FMin/FMax */
+    { "solve solves solving solution solutions", "zsolve(", "complex conjugate" },
+    { "minimum maximum min max", "Min( Max(", "list lists" },
 };
 /* a word of q (filler words aside) is one of words */
 static bool query_has(char const *q, char const *words)
@@ -1112,6 +1122,23 @@ static int search_fill(char const *q, uint16_t *found)
             int h = cat_help_by_name(leads[l].label);
             if(h >= 0) { found[n++] = cat_help_item[h]; score[cat_help_item[h]] = 255; }
         }
+    /* NOV4FIX2: "at least" / "at most" alone (not "at least one": leastn()) is an inequality: solve() first */
+    if(*q && !catalog_fields && query_has(q, "at") && query_has(q, "least most")) {
+        bool other = false;
+        for(char const *p = q; *p; ) {
+            while(*p == ' ') p++;
+            int k = 0;
+            char w[32];
+            while(p[k] && p[k] != ' ') k++;
+            if(!k) break;
+            int m = k > 31 ? 31 : k;
+            memcpy(w, p, m); w[m] = 0;
+            p += k;
+            if(!stop_word(w) && strcmp(w, "at") && strcmp(w, "least") && strcmp(w, "most")) other = true;
+        }
+        int h = other ? -1 : cat_help_by_name("solve()");
+        if(h >= 0 && score[cat_help_item[h]] != 255 - 1) { found[n++] = cat_help_item[h]; score[cat_help_item[h]] = 255; }
+    }
     /* NOV3FIX3: a screen or a lead that has every word of the query ("quotient rule": diff, "ninth term": the
        series, "area of the shaded region": Area) is what the words mean: the ones that miss a word are not listed */
     bool whole = n > 0;

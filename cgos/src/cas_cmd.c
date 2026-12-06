@@ -737,6 +737,15 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
     cas_reset();
     cas_angle_unit = ev_angle == ANGLE_DEG ? 1 : ev_angle == ANGLE_GRA ? 2 : 0;
     cx a = cas_parse_arg(&s), r = 0;
+    int pi_kind = a && op == OP_SOLVE && cas_angle_unit ? cas_pi_in_trig(a) : -1;
+    if(pi_kind >= 0) {
+        /* NOV4FIX2: π inside sin (a model in t: sin(2π(t+101.75)/365)) is in radians whatever the setting,
+           as Trig Solve reads a range in π. Never a degree answer or "No Solution" for it */
+        char t[40];
+        snprintf(t, sizeof t, "\xe6\x4f inside %s: radians", pi_kind == F_SIN ? "sin" : pi_kind == F_COS ? "cos" : "tan");
+        cas_angle_unit = 0;
+        cas_work(t, 0);
+    }
     if(a && cas_angle_unit == 1) a = cas_trig_exact_values(a);     /* AS2: cos(60) = 1/2 in Degree */
     char const *typed_why = cas_error ? cas_why : NULL;    /* UX3: 1/0 in what was typed: a known cause */
     if(a) {
@@ -780,6 +789,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                 /* an inequality: the pieces where it holds */
                 bool all = false;
                 r = cas_solve_ineq(a, v, &all);
+                if(r && cas_ineq_note[0]) { strcpy(cas_area_note, cas_ineq_note); strcpy(cas_area_note_dec, cas_ineq_note); }     /* NOV4FIX2 */
                 if(!r) { if(!cas_error) { *code = EV_MATH; ev_reason = "Cannot solve this inequality exactly"; return true; } break; }
                 if(all || c_n(r) == 0) {
                     cursor_t c = { out, 0 };

@@ -1599,6 +1599,95 @@ static void deriv_tangent(entry_t *h, char const *ascii)
     cas_work_nrows = 0;
 }
 
+/* NOV4FIX2: FMin / FMax with + on (Casio's {x, value} stays the answer): TOOLS > Show Working has the
+   reading ("π inside sin: radians"), where the least / greatest value is, and the value worked out there as a
+   mark scheme writes it: "H = 3.87sin(3π/2) + 11.7 = -3.87 + 11.7 = 7.83". H when "H=" was typed first. */
+static bool trig_kind(cx a) { return c_type(a) == C_FN && (c_kind(a) == F_SIN || c_kind(a) == F_COS || c_kind(a) == F_TAN); }
+static cx find_trig(cx a, int s)
+{
+    if(trig_kind(a) && !c_free_of(c_arg(a, 0), s)) return a;
+    if(c_type(a) == C_FN || c_type(a) == C_ADD || c_type(a) == C_MUL || c_type(a) == C_POW)
+        for(int i = 0; i < c_n(a); i++) { cx t = find_trig(c_arg(a, i), s); if(t) return t; }
+    return 0;
+}
+static void fmin_working(entry_t *h, char const *ascii)
+{
+    extern char const *fn_slot_text(int i);
+    extern int fn_var_used;
+    extern bool fn_pi_rad;
+    extern char fn_value_name;
+    bool mn = !strncmp(ascii, "(`fmin(", 7);
+    if(!mn && strncmp(ascii, "(`fmax(", 7)) return;
+    if(h->val.kind != EVK_LIST || !h->val.obj || mat_of(h->val)->rows * mat_of(h->val)->cols != 2) return;
+    char const *ft = fn_slot_text(atoi(ascii + 7));
+    if(!ft || fn_var_used < 0 || fn_var_used > 26) return;
+    double xv = mat_of(h->val)->v[0].d, yv = mat_of(h->val)->v[1].d;
+    char nm[2] = { fn_var_used == 26 ? 'x' : (char)('A' + fn_var_used), 0 }, t[96], xs[32], ys[32];
+    char const *vn = fn_value_name ? (char[]){ fn_value_name, 0 } : "value";
+    if(!cas_init(0, 0, 0)) return;
+    cas_reset();
+    cas_work_reset();
+    cx f = cas_parse(ft);
+    if(!f || cas_error) return;
+    int s = fn_var_used == 26 ? S_X : cas_main_symbol(f);
+    if(s < 0) return;
+    int unit = cas_angle_unit;
+    cas_angle_unit = fn_pi_rad || ev_angle == ANGLE_RAD ? 0 : ev_angle == ANGLE_DEG ? 1 : 2;
+    cx tr = find_trig(f, s);
+    if(fn_pi_rad && tr) {
+        snprintf(t, sizeof t, "\xe6\x4f inside %s: radians", c_kind(tr) == F_SIN ? "sin" : c_kind(tr) == F_COS ? "cos" : "tan");
+        cas_work(t, 0);
+    }
+    ev_num_text(xv, 10, '-', xs, sizeof xs);
+    ev_num_text(yv, 10, '-', ys, sizeof ys);
+    snprintf(t, sizeof t, "%s at %s = %s", mn ? "Minimum" : "Maximum", nm, xs);
+    cas_work(t, 0);
+    /* A trig(u) + D: the bracket worked out, the trig value, the sum */
+    bool done = false;
+    if(tr) {
+        cx xc = cas_parse(xs), A = 0, D = c_int(0);
+        int nt = c_type(f) == C_ADD ? c_n(f) : 1;
+        bool fits = xc && !cas_error;
+        for(int i = 0; i < nt && fits; i++) {
+            cx term = c_type(f) == C_ADD ? c_arg(f, i) : f;
+            if(c_free_of(term, s)) { D = c_add(D, term); continue; }
+            if(A) { fits = false; break; }
+            if(term == tr) A = c_int(1);
+            else if(c_type(term) == C_MUL && c_n(term) == 2 && c_arg(term, 1) == tr && c_free_of(c_arg(term, 0), s)) A = c_arg(term, 0);
+            else if(c_type(term) == C_MUL && c_n(term) == 2 && c_arg(term, 0) == tr && c_free_of(c_arg(term, 1), s)) A = c_arg(term, 1);
+            else fits = false;
+        }
+        if(fits && A) {
+            cx u = cas_simplify(cas_subst(c_arg(tr, 0), s, xc)), tv = cas_simplify(c_fn(c_kind(tr), u)), at = cas_simplify(c_mul(A, tv));
+            D = cas_simplify(D);
+            if(strchr(ft, '.') && !cas_error) {       /* 3.87 typed: decimals, as typed */
+                A = cas_to_decimal(A); at = cas_to_decimal(at); D = cas_to_decimal(D);
+            }
+            if(!cas_error && u && tv && at && D && isfinite(cas_eval(tv, NULL))) {
+                char const *fnn = c_kind(tr) == F_SIN ? "sin" : c_kind(tr) == F_COS ? "cos" : "tan";
+                bool d0 = cas_eval(D, NULL) == 0, dneg = cas_eval(D, NULL) < 0;
+                cx Dp = dneg ? cas_simplify(c_neg(D)) : D;
+                char tt[96];
+                if(d0) snprintf(tt, sizeof tt, "%s = \x06" "0%s(\x06" "1) = \x06" "2 = %s", vn, fnn, ys);
+                else snprintf(tt, sizeof tt, "%s = \x06" "0%s(\x06" "1) %c \x06" "3 = \x06" "2 %c \x06" "3 = %s", vn, fnn, dneg ? '-' : '+', dneg ? '-' : '+', ys);
+                cas_work_text("", tt, (cx[]){ cas_eval(A, NULL) == 1 ? 0 : A, u, at, Dp }, 4);
+                done = !cas_error;
+            }
+        }
+    }
+    if(!done) {
+        cas_error = 0;
+        snprintf(t, sizeof t, "%s at %s = %s: %s", vn, nm, xs, ys);
+        cas_work(t, 0);
+    }
+    cas_angle_unit = unit;
+    cas_render_work();
+    h->work = cas_work_rows;
+    h->nwork = cas_work_nrows;
+    cas_work_rows = NULL;
+    cas_work_nrows = 0;
+}
+
 static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *matwin)
 {
     char ascii[256];
@@ -1631,6 +1720,10 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
         symbolic = cas_line(eq, res, &e);
     }
     if(!long_exp && !symbolic) e = ev_line(ascii, res);
+    {   /* NOV4FIX2: FMin(f,0,350,,) says why (+ on) */
+        extern char const fn_commas_why[];
+        if(!symbolic && e == EV_SYNTAX && ev_reason == fn_commas_why) cas_reason_show = true;
+    }
     bool by_ev = !long_exp && !symbolic;        /* HIST1: the error, if any, is ev_line's own */
     value_t matval;                         /* a matrix, list or "Done" answer */
     bool matres = !long_exp && !symbolic && !e && mat_take_result(&matval);
@@ -1713,6 +1806,7 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
         h->nwork = symbolic ? cas_work_nrows : 0;
         if(!symbolic && !matres && e == EV_OK && os_extras) integ_area(h, ascii);  /* PFIX3: the ∫ template's area note */
         if(!symbolic && !matres && e == EV_OK && os_extras && !h->area[0]) deriv_tangent(h, ascii);  /* PFIX4: the d/dx template's tangent; WK1: d2/dx2's Working */
+        if(!symbolic && matres && e == EV_OK && os_extras) fmin_working(h, ascii);     /* NOV4FIX2 */
         cas_work_rows = NULL;
         cas_work_nrows = 0;
     }

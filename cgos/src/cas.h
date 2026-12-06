@@ -145,6 +145,8 @@ cx cas_trig_exact_values(cx a);        /* AS2: in Degree, cos(60) as 1/2 (number
 extern int cas_angle_unit;            /* 0 radians, 1 degrees, 2 gradians */
 cx cas_trig_half(void);
 bool cas_has_trig(cx a, int sym);
+int cas_pi_in_trig(cx a);               /* NOV4FIX2: the first sin/cos/tan with pi in its bracket (F_SIN..), or -1 */
+extern char cas_ineq_note[48];          /* NOV4FIX2: "Each lasts 108.55945" after a periodic inequality, or "" */
 cx cas_trig_radians(cx f);
 cx cas_top_common(cx r, int s);           /* WA1: e^u or x^n out of a quotient's top */
 extern char const *cas_solve_note;     /* WA1: set by a solve that needs a line under its answer */

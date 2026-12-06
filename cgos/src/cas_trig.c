@@ -812,6 +812,14 @@ cx cas_trig_half(void)
     return cas_angle_unit == 1 ? c_int(180) : cas_angle_unit == 2 ? c_int(200) : c_sym(S_PI);
 }
 
+/* NOV4FIX2: the first sin, cos or tan with π inside its bracket (F_SIN ..), or -1 */
+int cas_pi_in_trig(cx a)
+{
+    if(c_type(a) == C_FN && (c_kind(a) == F_SIN || c_kind(a) == F_COS || c_kind(a) == F_TAN) && !c_free_of(c_arg(a, 0), S_PI)) return c_kind(a);
+    for(int i = 0; i < c_n(a); i++) { int k = cas_pi_in_trig(c_arg(a, i)); if(k >= 0) return k; }
+    return -1;
+}
+
 /* s inside sin, cos or tan (sec, cosec and cot are powers of those) */
 bool cas_has_trig(cx a, int s)
 {
