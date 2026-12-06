@@ -769,8 +769,12 @@ static int form_lines(int *k)
     }
     else {
         n = st_lines(stype == ST_INTERVAL, k);
-        if(os_extras && stype == ST_TEST)
-            k[n++] = F_LEVEL;                   /* CG100+: for the conclusion line (UX6: on every test) */
+        if(os_extras && stype == ST_TEST) {     /* CG100+: for the conclusion line (UX6: on every test) */
+            /* issue 3: above Casio's Color, so the cursor lands on it after the last number;
+               under Color it was off screen and the last test's Level went unseen */
+            if(k[n - 1] == ST_FIELD + 'C') { k[n] = k[n - 1]; k[n - 1] = F_LEVEL; n++; }
+            else k[n++] = F_LEVEL;
+        }
     }
     if(!(screen == SC_SUB && graphs[gsel].type == G_NONE)) k[n++] = F_EXEC;
     return n;
@@ -1269,7 +1273,10 @@ static char const *binom_run(void)
     add_text(t);
     add("Sig", b.actual);                           /* the actual significance level */
     add_text(b.reject ? "Reject H0" : "Do not reject H0");
-    add_text(b.reject ? "Evidence for H1" : "No evidence for H1");
+    /* G9: in context, as the 1-Proportion test's (stattests.c conclusion()): 21 cells a line */
+    char c[TC_MAX], ln[6][TC_W];
+    test_conclusion(c, sizeof c, b.reject, TC_PROP, tdata_tail == 1 ? '<' : tdata_tail == 2 ? '>' : '\x11', tlevel);
+    for(int i = 0, k = test_lines(c, 21, ln, 6); i < k; i++) add_text(ln[i]);
     add("x", x);
     add("n", n);
     return NULL;
@@ -2599,10 +2606,11 @@ static void key_form(int k)
         break;
     case F_TTYPE: st_choose(false); break;
     case F_MU: {
-        static char tb[3][32];      /* UX6: "p>0.7", with the form's p */
+        static char tb[3][40];      /* UX6: "p>0.7", with the form's p; named by the question's word */
+        static char const *const said[3] = { "changed", "decreased", "increased" };
         char pv[24];
         fit_text(bin_p, 10, pv, sizeof pv);
-        for(int i = 0; i < 3; i++) snprintf(tb[i], sizeof tb[i], "p%s%s", i == 0 ? "\x11" : i == 1 ? "<" : ">", pv);
+        for(int i = 0; i < 3; i++) snprintf(tb[i], sizeof tb[i], "%s (p%s%s)", said[i], i == 0 ? "\x11" : i == 1 ? "<" : ">", pv);
         char const *const tp[3] = { tb[0], tb[1], tb[2] };
         int r = pick("H1:", tp, 3, tdata_tail, 0, tdata_tail, draw_form);
         if(r >= 0) tdata_tail = r;
