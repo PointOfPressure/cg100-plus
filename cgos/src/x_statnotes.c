@@ -30,8 +30,10 @@ bool gt_ask_number(char const *label, double *v, int first, void (*under)(void))
 #define SQ "\xe5\xc2"
 #define LE "\x10"
 #define GE "\x12"
+#define NE "\x11"
 #define H0 "H\xe5\xd0"
 #define TM "\xa9"
+#define RT "\x86"
 
 //--- The sentences ------------------------------------------------------------------
 
@@ -53,6 +55,7 @@ bool gt_ask_number(char const *label, double *v, int first, void (*under)(void))
     X(B_FAIL2,   "P(___) may change, e.g. over time") \
     X(B_MEAN,    "Mean np=%1") \
     X(B_VAR,     "Variance np(1-p)=%1") \
+    X(B_SD,      "Standard deviation " RT "(np(1-p))=" RT "%1=%2") \
     X(B_POIS,    "n large, p small, so Po(%1) approximates it") \
     X(B_NORM,    "np>5 and n(1-p)>5, so N(%1, %2) approximates it (continuity correction)") \
     X(B_DM,      "np=%1, " XB "=%2: %3") \
@@ -74,7 +77,7 @@ bool gt_ask_number(char const *label, double *v, int first, void (*under)(void))
     X(N_2S,      "About 95% within 2" SG " of " MU ": %1 to %2") \
     X(N_3S,      "Nearly all within 3" SG " of " MU ": %1 to %2") \
     X(N_NEG,     MU "-3" SG "<0: P(X<0)=%1; not suitable if ___ cannot be negative") \
-    X(N_EQ,      "P(X=a)=0, so P(X<a)=P(X" LE "a)") \
+    X(N_EQ,      "P(X=a)=0 and P(X" NE "a)=1, so P(X<a)=P(X" LE "a)") \
     X(N_LO,      "Lower %1 is %2" SG " below " MU) \
     X(N_HI,      "Upper %1 is %2" SG " above " MU) \
     X(N_RANGE,   "P(%1<X<%2)=%3") \
@@ -122,10 +125,12 @@ bool gt_ask_number(char const *label, double *v, int first, void (*under)(void))
     X(T_POP,     "Write 'population', not 'data'") \
     X(T_LEVEL,   "%1%: a %1% chance of rejecting " H0 " when it is true (in error)") \
     X(T_INTV,    "%1% of intervals made this way contain the true value") \
+    X(HD_OTHER,  "#If a different sample were used:") \
+    X(T_OTHER,   "Its " XB " (sample mean) would likely be different, so the result could be different: a claim of the same result is not valid") \
     /* PG17 comments */ \
     X(HD_CENT,   "#Centre, spread and shape:") \
     X(C_CENT,    "Mean %1, median %2") \
-    X(C_SPREAD,  "s=%1, IQR=%2") \
+    X(C_SPREAD,  "s=%1, IQR=Q3-Q1=%3-%4=%2") \
     X(C_SKP,     "Q3-Med=%1 > Med-Q1=%2: positive skew") \
     X(C_SKN,     "Q3-Med=%1 < Med-Q1=%2: negative skew") \
     X(C_SKS,     "Q3-Med=%1, Med-Q1=%2: roughly symmetrical") \
@@ -344,6 +349,8 @@ void sn_dist_conditions(int d, double const *p, double lo, double hi, bool range
         say(HD_NUM);
         setn(1, m, 6); say(B_MEAN);
         setn(1, v, 6); say(B_VAR);
+        /* questions ask for the standard deviation: the variance line's number, square-rooted */
+        if(v >= 0) { setn(1, v, 6); setn(2, sqrt(v), 6); say(B_SD); }
         if(n >= 50 && pr <= 0.1) { setn(1, m, 6); say(B_POIS); }
         if(m > 5 && n * (1 - pr) > 5) { setn(1, m, 6); setn(2, v, 6); say(B_NORM); }
         if(have_data()) {
@@ -517,6 +524,8 @@ void sn_test_assumptions(sn_test_t const *t)
         setn(1, lv * 100, 6);
         say(iv ? T_INTV : T_LEVEL);
     }
+    /* "would another sample give the same result?" (AQA Jun23 Q14(c)): the E1s want the sample mean named */
+    if(k == SK_Z1 || k == SK_T1) { say(HD_OTHER); say(T_OTHER); }
     show("Assumptions", st_name(iv));
 }
 
@@ -554,7 +563,14 @@ static void describe(data_t *d, sm_one_t *o, sm_one_t *o2)
     snprintf(top, sizeof top, "n=%s, " XB "=%s, s=%s", slot[0], slot[1], slot[2]);
     say(HD_CENT);
     setn(1, o->mean, 6); setn(2, o->med, 6); say(C_CENT);
-    setn(1, o->ssd, 6); setn(2, iqr, 6); say(C_SPREAD);
+    /* the IQR's definition with this data's quartiles: a question giving its own quartiles needs it
+       (a negative Q1 in brackets, as a student writes it) */
+    char q1t[24];
+    ev_num_text(fabs(o->q1) < 1e-12 ? 0 : o->q1, 6, '\x87', q1t, sizeof q1t);
+    bool neg = q1t[0] == '\x87';
+    setn(1, o->ssd, 6); setn(2, iqr, 6); setn(3, o->q3, 6);
+    snprintf(slot[3], sizeof slot[3], "%s%s%s", neg ? "(" : "", q1t, neg ? ")" : "");
+    say(C_SPREAD);
     double up = o->q3 - o->med, dn = o->med - o->q1;
     setn(1, up, 6); setn(2, dn, 6);
     say(close_to(up, dn) ? C_SKS : up > dn ? C_SKP : C_SKN);

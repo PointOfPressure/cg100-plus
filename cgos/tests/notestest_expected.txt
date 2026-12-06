@@ -13,6 +13,7 @@ Why it may not hold:
 Numbers:
 7. Mean np=4.55
 8. Variance np(1-p)=1.5925
+9. Standard deviation \x86(np(1-p))=\x861.5925=1.26194
 
 ## bin-nov21q17a (a3 Nov21 Q17a)
 title: Conditions: Binomial
@@ -29,6 +30,7 @@ Why it may not hold:
 Numbers:
 7. Mean np=6
 8. Variance np(1-p)=2.4
+9. Standard deviation \x86(np(1-p))=\x862.4=1.54919
 
 ## bin-poisson (n large p small)
 title: Conditions: Binomial
@@ -45,7 +47,8 @@ Why it may not hold:
 Numbers:
 7. Mean np=3
 8. Variance np(1-p)=2.91
-9. n large, p small, so Po(3) approximates it
+9. Standard deviation \x86(np(1-p))=\x862.91=1.70587
+10. n large, p small, so Po(3) approximates it
 
 ## bin-normal (np>5 nq>5)
 title: Conditions: Binomial
@@ -62,7 +65,8 @@ Why it may not hold:
 Numbers:
 7. Mean np=20
 8. Variance np(1-p)=12
-9. np>5 and n(1-p)>5, so N(20, 12) approximates it (continuity correction)
+9. Standard deviation \x86(np(1-p))=\x8612=3.4641
+10. np>5 and n(1-p)>5, so N(20, 12) approximates it (continuity correction)
 
 ## bin-data (np npq vs data)
 title: Conditions: Binomial
@@ -79,10 +83,29 @@ Why it may not hold:
 Numbers:
 7. Mean np=4
 8. Variance np(1-p)=2
+9. Standard deviation \x86(np(1-p))=\x862=1.41421
 Statistics' last data:
-9. np=4, \xc2=4.5: close
-10. np(1-p)=2, s\xe5\xc2=6: not close
-11. Not both close, so B(8, 0.5) may not be suitable
+10. np=4, \xc2=4.5: close
+11. np(1-p)=2, s\xe5\xc2=6: not close
+12. Not both close, so B(8, 0.5) may not be suitable
+
+## bin-sd-jun23q12f (a3 Jun23 Q12f)
+title: Conditions: Binomial
+top: X~B(32, 0.4)
+In the question:
+1. A fixed number of trials, n=32
+2. Each trial: ___ or not ___
+Assume (say it in context):
+3. One ___ is independent of another
+4. P(___) stays 0.4 from trial to trial
+Why it may not hold:
+5. One ___ may affect the next
+6. P(___) may change, e.g. over time
+Numbers:
+7. Mean np=12.8
+8. Variance np(1-p)=7.68
+9. Standard deviation \x86(np(1-p))=\x867.68=2.77128
+10. np>5 and n(1-p)>5, so N(12.8, 7.68) approximates it (continuity correction)
 
 ## poi-y422jun19q2a (y422 jun19 Q2a)
 title: Conditions: Poisson
@@ -131,7 +154,7 @@ Check:
 2. Symmetrical about \xe6K=1.78: mean = median
 3. About 95% within 2\xe6Q of \xe6K: 1.32 to 2.24
 4. Nearly all within 3\xe6Q of \xe6K: 1.09 to 2.47
-5. P(X=a)=0, so P(X<a)=P(X\x10a)
+5. P(X=a)=0 and P(X\x11a)=1, so P(X<a)=P(X\x10a)
 6. Lower 1.33 is 1.96\xe6Q below \xe6K
 7. Upper 2.22 is 1.91\xe6Q above \xe6K
 8. P(1.33<X<2.22)=0.9469
@@ -146,7 +169,7 @@ Check:
 3. About 95% within 2\xe6Q of \xe6K: 1 to 9
 4. Nearly all within 3\xe6Q of \xe6K: \x871 to 11
 5. \xe6K-3\xe6Q<0: P(X<0)=0.00621; not suitable if ___ cannot be negative
-6. P(X=a)=0, so P(X<a)=P(X\x10a)
+6. P(X=a)=0 and P(X\x11a)=1, so P(X<a)=P(X\x10a)
 7. Lower 1 is 2\xe6Q below \xe6K
 8. Upper 9 is 2\xe6Q above \xe6K
 9. P(1<X<9)=0.9545
@@ -161,7 +184,7 @@ Check:
 3. About 95% within 2\xe6Q of \xe6K: 1 to 9
 4. Nearly all within 3\xe6Q of \xe6K: \x871 to 11
 5. \xe6K-3\xe6Q<0: P(X<0)=0.00621; not suitable if ___ cannot be negative
-6. P(X=a)=0, so P(X<a)=P(X\x10a)
+6. P(X=a)=0 and P(X\x11a)=1, so P(X<a)=P(X\x10a)
 7. Lower 1 is 2\xe6Q below \xe6K
 8. Upper 9 is 2\xe6Q above \xe6K
 9. P(1<X<9)=0.9545
@@ -183,7 +206,7 @@ Check:
 3. About 95% within 2\xe6Q of \xe6K: 1 to 9
 4. Nearly all within 3\xe6Q of \xe6K: \x871 to 11
 5. \xe6K-3\xe6Q<0: P(X<0)=0.00621; not suitable if ___ cannot be negative
-6. P(X=a)=0, so P(X<a)=P(X\x10a)
+6. P(X=a)=0 and P(X\x11a)=1, so P(X<a)=P(X\x10a)
 7. Lower 1 is 2\xe6Q below \xe6K
 8. Upper 9 is 2\xe6Q above \xe6K
 9. P(1<X<9)=0.9545
@@ -204,7 +227,7 @@ Check:
 2. Symmetrical about \xe6K=50: mean = median
 3. About 95% within 2\xe6Q of \xe6K: 44 to 56
 4. Nearly all within 3\xe6Q of \xe6K: 41 to 59
-5. P(X=a)=0, so P(X<a)=P(X\x10a)
+5. P(X=a)=0 and P(X\x11a)=1, so P(X<a)=P(X\x10a)
 6. Lower 46 is 1.33\xe6Q below \xe6K
 7. Upper 54 is 1.33\xe6Q above \xe6K
 8. P(46<X<54)=0.8176
@@ -215,6 +238,16 @@ Statistics' last data:
 11. min is 1.66s below \xc2, max is 1.66s above
 12. min and max within \xc2-3s to \xc2+3s, so Normal may be suitable
 13. Mean 50, median 50: roughly symmetrical
+
+## nrm-ne-jun23q14a (a3 Jun23 Q14a)
+title: Conditions: Normal
+top: X~N(24500, 5200\xe5\xc2)
+Check:
+1. ___ is continuous
+2. Symmetrical about \xe6K=24500: mean = median
+3. About 95% within 2\xe6Q of \xe6K: 14100 to 34900
+4. Nearly all within 3\xe6Q of \xe6K: 8900 to 40100
+5. P(X=a)=0 and P(X\x11a)=1, so P(X<a)=P(X\x10a)
 
 ## geo (geometric)
 title: Conditions: Geometric
@@ -251,6 +284,8 @@ Assume (say it in context):
 5. Not Normal? Use a Wilcoxon test (median)
 Significance level:
 6. 10%: a 10% chance of rejecting H\xe5\xd0 when it is true (in error)
+If a different sample were used:
+7. Its \xc2 (sample mean) would likely be different, so the result could be different: a claim of the same result is not valid
 
 ## test-z2 (2-Sample Z)
 title: Assumptions
@@ -287,12 +322,26 @@ Assume (say it in context):
 Significance level:
 5. 5%: a 5% chance of rejecting H\xe5\xd0 when it is true (in error)
 
+## test-z1-jun23q14c (a3 Jun23 Q14c)
+title: Assumptions
+top: 1-Sample Z Test
+Assume (say it in context):
+1. A random sample of ___
+2. \xe6Q known: \xe6Q=5200
+3. The population of ___ is Normal
+4. Or n large, so \xc2 is approximately Normal (Central Limit Theorem)
+5. Write 'population', not 'data'
+Significance level:
+6. 5%: a 5% chance of rejecting H\xe5\xd0 when it is true (in error)
+If a different sample were used:
+7. Its \xc2 (sample mean) would likely be different, so the result could be different: a claim of the same result is not valid
+
 ## com-outliers (a3 Nov21 Q13a(ii))
 title: Comment: 1-Variable
 top: n=8, \xc2=7.25, s=9.40744
 Centre, spread and shape:
 1. Mean 7.25, median 4.5
-2. s=9.40744, IQR=4
+2. s=9.40744, IQR=Q3-Q1=6.5-2.5=4
 3. Q3-Med=2, Med-Q1=2: roughly symmetrical
 Outliers, 1.5\xa9IQR from the quartiles:
 4. Q1-1.5\xa9IQR=\x873.5, Q3+1.5\xa9IQR=12.5
@@ -303,6 +352,36 @@ Outliers, 2 standard deviations:
 8. Check an outlier: remove it if an error, keep it if a real value
 9. Without 30: \xc2 7.25 to 4, s 9.40744 to 2.16025
 10. With outliers or skew, use the median and IQR
+
+## com-iqr-jun23q15a (a3 Jun23 Q15a(i))
+title: Comment: 1-Variable
+top: n=8, \xc2=1457.5, s=388.28
+Centre, spread and shape:
+1. Mean 1457.5, median 1460.5
+2. s=388.28, IQR=Q3-Q1=1756.5-1118=638.5
+3. Q3-Med=296, Med-Q1=342.5: roughly symmetrical
+Outliers, 1.5\xa9IQR from the quartiles:
+4. Q1-1.5\xa9IQR=160.25, Q3+1.5\xa9IQR=2714.25
+5. No outliers
+Outliers, 2 standard deviations:
+6. \xc2-2s=680.94, \xc2+2s=2234.06
+7. No outliers
+8. With outliers or skew, use the median and IQR
+
+## com-iqr-negq1 (IQR=Q3-Q1, Q1<0 in brackets)
+title: Comment: 1-Variable
+top: n=8, \xc2=1.125, s=4.54933
+Centre, spread and shape:
+1. Mean 1.125, median 0.5
+2. s=4.54933, IQR=Q3-Q1=5-(\x872.5)=7.5
+3. Q3-Med=4.5 > Med-Q1=3: positive skew
+Outliers, 1.5\xa9IQR from the quartiles:
+4. Q1-1.5\xa9IQR=\x8713.75, Q3+1.5\xa9IQR=16.25
+5. No outliers
+Outliers, 2 standard deviations:
+6. \xc2-2s=\x877.97367, \xc2+2s=10.2237
+7. No outliers
+8. With outliers or skew, use the median and IQR
 
 ## com-remove0-nov21q13b (a3 Nov21 Q13b)
 title: Comment: Remove a Value
