@@ -388,6 +388,9 @@ static value_t d2(value_t const *a, int n)
     double tol = 4 * e, least = 2e-11 * scale_of(d);
     if(!(tol > least)) tol = least;
     if(tol > 1e-9 * scale_of(d)) tol = 1e-9 * scale_of(d);
+    /* EX1: with + on no fit to the decimal: Calculate's line is worked exactly by the CAS instead (calc.c exact_calc) */
+    extern bool os_extras;
+    if(os_extras) return ev_real(d);
     /* a decimal point in the line gives a decimal (x = 1.5: 67.5). ev_value
        forgets that the line had one, so it is told apart here */
     if(!a[1].exact || strchr(f.s, '.')) {
