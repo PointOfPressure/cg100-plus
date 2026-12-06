@@ -1037,6 +1037,9 @@ static struct { char const *words, *items, *keep; } const hide[] = {
     /* NOV4FIX2: zsolve() is Further Maths (z and z*): typable, not under "solve"; Min()/Max() (of a list) under FMin/FMax */
     { "solve solves solving solution solutions", "zsolve(", "complex conjugate" },
     { "minimum maximum min max", "Min( Max(", "list lists" },
+    /* NOV4FIX3: the Arithmetic Series form takes a Σ ("the sum of this series", AQA 7357/1 Jun20 Q10b): not
+       sumseries() (the sum alone) or seriesx() under "series"; an expansion word keeps seriesx() */
+    { "series", "sumseries( seriesx(", "expansion expansions expand binomial maclaurin" },
 };
 /* a word of q (filler words aside) is one of words */
 static bool query_has(char const *q, char const *words)

@@ -223,7 +223,12 @@ static char const *const shm_e[] = {
 };
 
 /* Pure (FS21, FS19, FS20). Arithmetic: a, d, n, nth term, sum */
+/* NOV4FIX3: a Σ first, as Geometric has it (AQA 7357/1 Jun20 Q10b: Σ from r=10 to 100 of (br+c)): its term, where the
+   counter starts and ends; the term's other letters are unknown constants */
 static xf_field_t const ap_f[] = {
+    { 'E', XF_IN, XF_EMPTY, "\xe5\x51 term", "" },
+    { 'F', XF_IN, XF_EMPTY, "\xe5\x51 from", "" },
+    { 'G', XF_IN, XF_EMPTY, "\xe5\x51 to", "" },
     { 'A', XF_ANY, XF_EMPTY, "a", "" },
     { 'D', XF_ANY, XF_EMPTY, "d", "" },
     { 'N', XF_GT0, XF_EMPTY, "n", "" },
@@ -237,7 +242,20 @@ static xf_field_t const ap_f[] = {
 static char const *const ap_e[] = { "=U2*S-N*A-N*U", "U-A-N*D+D", "2*S-2*N*A-N^2*D+N*D" };
 /* NOV0FIX2: the rows' names in the question's words (the Working keeps the letters) */
 /* NOV3FIX1: a fact for each n: the nth term and its n, the sum Sₙ and its n (AQA 7357/1 Jun21 Q6a); a 2nd series (Q6b) */
-static char const *const ap_l[] = { "First term a", "Difference d", "nth term: n", "nth term", "Sum S\xe5\xde", "Sum S\xe5\xde: n", "2nd series a", "2nd series d" };
+/* NOV4FIX3: "r from", "r to" (or n, k: the Σ term's counter) */
+static char ap_from[8] = "r from", ap_to[8] = "r to";
+#define AP_T 0
+#define AP_FR 1
+#define AP_TO 2
+#define AP_A 3
+#define AP_D 4
+#define AP_N 5
+#define AP_U 6
+#define AP_S 7
+#define AP_M 8
+#define AP_B 9
+#define AP_C 10
+static char const *const ap_l[] = { "\xe5\x51 term", ap_from, ap_to, "First term a", "Difference d", "nth term: n", "nth term", "Sum S\xe5\xde", "Sum S\xe5\xde: n", "2nd series a", "2nd series d" };
 /* NOV2FIX1: Geometric's first two rows take a printed sum as it is (AQA 7357/1 Jun22 Q12b: the sum of (cos θ)ⁿ from
    n=0): they fill a and r */
 static char const *const gp_l[] = { "\xe5\x51 term", "n from", "First term a", "Ratio r", "Terms n", "Last term", "Sum", "Sum to infinity" };
@@ -2181,14 +2199,32 @@ static char const *terms_run(void)
     cas_work_nrows = 0;
     cas_work_reset();
     if(why) return why;
-    for(int i = 0; i < 2; i++) {
-        double v = i ? d : a;
+    for(int i = AP_A; i <= AP_D; i++) {
+        double v = i == AP_D ? d : a;
         if(!isfinite(v)) continue;
         if(cs[i]) m2_free(cs[i]);
         cs[i] = NULL;
         cv[i] = v;
     }
     return NULL;
+}
+
+/* NOV4FIX3: the Σ term's counter (n, r or k: n first, as Geometric's), for the "from" and "to" rows' names */
+static bool ap_has_char(expr_t const *e, uint16_t c)
+{
+    if(!e) return false;
+    for(int i = 0; i < e->n; i++) {
+        item_t const *it = &e->it[i];
+        if(it->kind == IT_CHAR && it->code == c) return true;
+        if(ap_has_char(it->a, c) || ap_has_char(it->b, c) || ap_has_char(it->c, c) || ap_has_char(it->d, c)) return true;
+    }
+    return false;
+}
+static void ap_ctr_name(void)
+{
+    expr_t const *t = cs[AP_T];
+    char c = ap_has_char(t, 'N') || ap_has_char(t, 'n') ? 'n' : ap_has_char(t, 'R') || ap_has_char(t, 'r') ? 'r' : ap_has_char(t, 'K') ? 'k' : 'r';
+    ap_from[0] = ap_to[0] = c;
 }
 
 /* NOV2FIX2: n from a Sum that is no whole number: "S133=98553<100000<S134=100031, so N=133" (false: none) */
@@ -2203,8 +2239,8 @@ static int sub_num(char *out, int size, int n)
 }
 static bool ap_n_line(char *t, int size)
 {
-    if(form->f != ap_f || !nsols || isnan(asked[4]) || !isnan(asked[2])) return false;
-    double a = nw_val(0), d = nw_val(1), S = asked[4], n = sols[sol_at][2];
+    if(form->f != ap_f || !nsols || isnan(asked[AP_S]) || !isnan(asked[AP_N])) return false;
+    double a = nw_val(AP_A), d = nw_val(AP_D), S = asked[AP_S], n = sols[sol_at][AP_N];
     if(!isfinite(a) || !isfinite(d) || !isfinite(n) || n < 1 || n > 1e9 || fabs(n - round(n)) < 1e-9) return false;
     int k = (int)floor(n);
     double s0 = k / 2.0 * (2 * a + (k - 1) * d), s1 = (k + 1) / 2.0 * (2 * a + k * d);
@@ -2356,6 +2392,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
 {
     eq_blank();
     eq_put(0, 24, OSF_MATH, EQ_BLUE, form->title);
+    if(form->f == ap_f) ap_ctr_name();          /* NOV4FIX3 */
     int top = TOP_ROW;                          /* NOV2FIX2: -1: the "First terms=" row first */
     int total = (form->nf + 1 - top) * 24;
     int edit_x = 0, edit_y = 0, extra = edit ? edit_h(edit) - 24 : 0;   /* PERF2: the typed row grows */
@@ -2453,6 +2490,7 @@ static int small_row(expr_t const *row, int top)
 
 static bool letter_res;
 static int letter_ans;
+static int letter_mid;                  /* NOV4FIX3: where the answer's own method starts (lines before it: an earlier part's) */
 static void draw_letter_rows(void);
 static bool ap_m_only;
 static void draw_result(void)
@@ -2515,10 +2553,10 @@ static void draw_result(void)
         shown++;
     }
     /* NOV0FIX2: the line a student writes for the sum, under the results: S=n/2(a+l)=300/2(-7+32)=3750 */
-    if(form->f == ap_f && !ap_m_only && !isnan(asked[0]) && !isnan(asked[2]) && !isnan(asked[3]) && isnan(asked[4]) && isfinite(sols[sol_at][4])
+    if(form->f == ap_f && !ap_m_only && !isnan(asked[AP_A]) && !isnan(asked[AP_N]) && !isnan(asked[AP_U]) && isnan(asked[AP_S]) && isfinite(sols[sol_at][AP_S])
        && top < VALUE_Y + WINDOW) {
         char t[80];
-        snprintf(t, sizeof t, "S=n/2(a+l)=%.10g/2(%.10g%s%.10g)=%.10g", asked[2], asked[0], asked[3] < 0 ? "" : "+", asked[3], sols[sol_at][4]);
+        snprintf(t, sizeof t, "S=n/2(a+l)=%.10g/2(%.10g%s%.10g)=%.10g", asked[AP_N], asked[AP_A], asked[AP_U] < 0 ? "" : "+", asked[AP_U], sols[sol_at][AP_S]);
         if(os_text_width(OSF_MATH, t) > 384) {      /* NOV2FIX1: wrapped at its last "=" */
             char *e = strrchr(t, '=');
             eq_put(18, top + 24, OSF_MATH, EQ_BLUE, e);
@@ -2551,8 +2589,10 @@ static void draw_letter_rows(void)
 {
     int order[64], n = 0;
     int ans = letter_ans < work_n ? letter_ans : -1;
+    int mid = ans >= 0 && letter_mid > 0 && letter_mid <= ans ? letter_mid : 0;
     if(ans >= 0) for(int i = ans; i < work_n && n < 64; i++) order[n++] = i;
-    for(int i = 0; i < (ans >= 0 ? ans : work_n) && n < 64; i++) order[n++] = i;
+    for(int i = mid; i < (ans >= 0 ? ans : work_n) && n < 64; i++) order[n++] = i;     /* NOV4FIX3: the answer's method, */
+    for(int i = 0; i < mid && n < 64; i++) order[n++] = i;                              /* then the earlier part's lines */
     int top = VALUE_Y, shown = 0;
     res_more = false;
     for(int k = res_first; k < n; k++) {
@@ -2663,7 +2703,7 @@ static char const *const descs[XF_NFORMS] = {
     /* shm */ "acceleration = -\xe6\x58\xe5\xc2x|period: time for one oscillation|amplitude|displacement from the centre|speed at x|greatest speed, at the centre|greatest acceleration, at the ends",
     /* normal 1 */ "a value of X|probability that X is less than x|standardised value of x, (x-\xe6\x4b)/\xe6\x51|mean|standard deviation",
     /* normal 2 */ "first value of X|probability that X is less than x\xe5\xd1 (for more than, 1 minus it)|standardised value of x\xe5\xd1|second value of X|probability that X is less than x\xe5\xd2|standardised value of x\xe5\xd2|mean|standard deviation",
-    /* ap */ "first term|common difference|number of terms|the last term (the nth)|sum of the first n terms",
+    /* ap */ "the term after the \xe5\x51, as printed (ALPHA 6 types r); its other letters are unknown constants|the number under the \xe5\x51 (empty: 1)|the number on top of the \xe5\x51|first term|common difference|the term's number (40 for the 40th term)|a number, or like 4u2 (4 \xa9 the 2nd term)|sum of the first n terms, or of the \xe5\x51|how many terms the sum has|first term of a second series (S\xe5\xde = T\xe5\xde)|common difference of the second series",
     /* gp */ "the sum's term in n, as printed after \xe5\x51 (ALPHA 8 types n); fills a and r|where n starts (empty: 1)|first term|common ratio|number of terms|the nth term|sum of the first n terms|sum to infinity; only when r is between -1 and 1",
     /* triangle */ "side opposite angle A|side opposite angle B|side opposite angle C|angle A, in degrees|angle B, in degrees|angle C, in degrees|area of the triangle",
     /* arc */ "radius|angle at the centre, in radians|arc length|area of the sector|area of the segment, between the chord and the arc|length of the chord|perimeter of the sector",
@@ -2717,11 +2757,12 @@ static void input_descriptions(void)
 {
     char const *d = descs[form - xf_forms];
     int n = 0, top = 0;
+    if(form->f == ap_f) ap_ctr_name();          /* NOV4FIX3 */
     for(int i = 0; i < form->nf && d && n < DESC_ROWS - 4; i++) {
         char const *e = strchr(d, '|');
         int len = e ? (int)(e - d) : (int)strlen(d);
         if(n) { desc_text[n][0] = 0; desc_ind[n++] = 0; }
-        n = desc_add(n, form->f[i].name, d, len);
+        n = desc_add(n, form->f == ap_f ? ap_l[i] : form->f[i].name, d, len);     /* NOV4FIX3: the rows' names */
         d = e ? e + 1 : NULL;
     }
     key_wait_release();
@@ -3094,7 +3135,7 @@ static void make_question(void)
         first = false;
     }
     for(int i = 0; i < form->nf; i++) {
-        if(terms && i < 2) continue;
+        if(terms && (i == AP_A || i == AP_D)) continue;
         if(!cs[i] && isnan(cv[i])) continue;
         if(!cs[i] && cv[i] == 0 && form->f[i].def == XF_ZERO) continue;     /* (a 0 the form starts with) */
         if(!first) m2_insert_string(&c, ", ");
@@ -3550,9 +3591,6 @@ static int gp_letter(void)
    both, exactly ("u₉ = a + 8d = 3", "S₂₁ = 21/2(2a + 20d) = 42", "a + 10d = 2", "2d = -1", "d = -1/2",
    "a = 7"). A sum is never taken at the term's n unless its own n says so. The 2nd series rows (Q6b: "Tₙ = Sₙ")
    then give the n where the two sums are equal. The lines are the result (letter_res), as gp_letter's. */
-#define AP_M 5
-#define AP_B 6
-#define AP_C 7
 #define SUBN "\xe5\xde"
 static bool ap_given(int i) { return cs[i] || !isnan(cv[i]); }
 static bool ap_whole(int i) { return !cs[i] && cv[i] >= 1 && cv[i] <= 1e6 && cv[i] == floor(cv[i]); }
@@ -3595,27 +3633,27 @@ static void ap_sum_line(char L, cx a, cx d)
 /* 1: solved (lines logged, the result); 0: on to the Formula Solver; -1: an error was shown */
 static int ap_two(void)
 {
-    bool gA = ap_given(0), gD = ap_given(1), gN = ap_given(2), gU = ap_given(3), gS = ap_given(4);
+    bool gA = ap_given(AP_A), gD = ap_given(AP_D), gN = ap_given(AP_N), gU = ap_given(AP_U), gS = ap_given(AP_S);
     bool gM = ap_given(AP_M), gB = ap_given(AP_B), gC = ap_given(AP_C);
     if(gS && !gM && gN && gU) { ap_err("Missing Value", "Sum S" SUBN ": n", AP_M); return -1; }    /* (never the term's n) */
-    bool two = gM && ((gN && cv[2] != cv[AP_M]) || (!gN && gU));
+    bool two = gM && ((gN && cv[AP_N] != cv[AP_M]) || (!gN && gU));
     if(!two && !gB && !gC) return 0;
     if(gB != gC) { ap_err("Missing Value", gB ? "2nd series d" : "2nd series a", gB ? AP_C : AP_B); return -1; }
-    if(two && !gN) { ap_err("Missing Value", "nth term: n", 2); return -1; }
-    if(gN && !ap_whole(2)) { ap_err("Range ERROR", "nth term: n: a whole number", 2); return -1; }
+    if(two && !gN) { ap_err("Missing Value", "nth term: n", AP_N); return -1; }
+    if(gN && !ap_whole(AP_N)) { ap_err("Range ERROR", "nth term: n: a whole number", AP_N); return -1; }
     if(gM && !ap_whole(AP_M)) { ap_err("Range ERROR", "Sum S" SUBN ": n: a whole number", AP_M); return -1; }
     if(!cas_init(0, 0, 0)) { ap_err("Memory ERROR", NULL, -1); return -1; }
     cas_reset();
     cas_work_reset();
     letter_ans = -1;
-    cx a = gA ? field_cx(0) : 0, d = gD ? field_cx(1) : 0;
+    cx a = gA ? field_cx(AP_A) : 0, d = gD ? field_cx(AP_D) : 0;
     if((gA && !a) || (gD && !d)) { ap_err("Syntax ERROR", "Check a and d", -1); return -1; }
     if(c_has_float(a ? a : c_int(0)) || c_has_float(d ? d : c_int(0))) { /* (a decimal typed: kept as typed) */ }
     char t[100];
-    long p = gN ? (long)cv[2] : 0, q = gM ? (long)cv[AP_M] : 0;
+    long p = gN ? (long)cv[AP_N] : 0, q = gM ? (long)cv[AP_M] : 0;
     bool solved_ad = false;
     if(two) {
-        cx u = gU ? field_cx(3) : 0, S = gS ? field_cx(4) : 0;
+        cx u = gU ? field_cx(AP_U) : 0, S = gS ? field_cx(AP_S) : 0;
         if((gU && !u) || (gS && !S)) { ap_err("Syntax ERROR", "Check each field", -1); return -1; }
         if(gU && gS) {
             /* the term: a + (p-1)d = u; the sum: q/2(2a + (q-1)d) = S */
@@ -3684,24 +3722,25 @@ static int ap_two(void)
             snprintf(t + len, sizeof t - len, ")=\x06" "0");
             cx sv = cas_simplify(c_mul(c_rat(q, 2), c_add(c_mul(c_int(2), a), c_mul(c_int(q - 1), d))));
             cas_work_text("", t, &sv, 1);
-            if((gU && !ap_same(field_cx(3), uv)) || (gS && !ap_same(field_cx(4), sv))) {
-                ap_err("No Solution", gU && !ap_same(field_cx(3), uv) ? "nth term doesn't fit\na and d" : "Sum S" SUBN " doesn't fit\na and d", -1);
+            if((gU && !ap_same(field_cx(AP_U), uv)) || (gS && !ap_same(field_cx(AP_S), sv))) {
+                ap_err("No Solution", gU && !ap_same(field_cx(AP_U), uv) ? "nth term doesn't fit\na and d" : "Sum S" SUBN " doesn't fit\na and d", -1);
                 return -1;
             }
             if(!gB) goto done;
         }
         else {
-            ap_err("Not enough values", !gU && !gS ? "Fill in nth term=\nand Sum S" SUBN "=" : !gU ? "Fill in nth term=" : "Fill in Sum S" SUBN "=", !gU ? 3 : 4);
+            ap_err("Not enough values", !gU && !gS ? "Fill in nth term=\nand Sum S" SUBN "=" : !gU ? "Fill in nth term=" : "Fill in Sum S" SUBN "=", !gU ? AP_U : AP_S);
             return -1;
         }
     }
     if(gB) {
         if(!a || !d) {
-            ap_err("Missing Value", !a && !d ? "First term a and\nDifference d" : !a ? "First term a" : "Difference d", !a ? 0 : 1);
+            ap_err("Missing Value", !a && !d ? "First term a and\nDifference d" : !a ? "First term a" : "Difference d", !a ? AP_A : AP_D);
             return -1;
         }
         cx b = field_cx(AP_B), c = field_cx(AP_C);
         if(!b || !c) { ap_err("Syntax ERROR", "Check the 2nd series", -1); return -1; }
+        letter_mid = cas_work_n();      /* NOV4FIX3: this part's method under its answer, the a and d lines after */
         ap_sum_line('S', a, d);
         ap_sum_line('T', b, c);
         if(ap_same(d, c)) {
@@ -3719,12 +3758,14 @@ static int ap_two(void)
         else n = ap_dec(n);
         if(whole && round(nv) == 0) cas_work("S" SUBN "=T" SUBN ": n=0", 0);
         else cas_work_text("", "S" SUBN "=T" SUBN ": n=0 or n=\x06" "0", &n, 1);
-        cas_work("n=0 rejected (no terms)", 0);
+        cas_work("n=0 rejected", 0);    /* NOV4FIX3: on two rows (one was cut off at the right edge) */
+        cas_work("(no terms)", 0);
         if(whole && nv >= 1) { letter_ans = cas_work_n(); cas_work_text("", "n=\x06" "0", &n, 1); }
         else {
-            if(whole && nv < 0) cas_work_text("", "n=\x06" "0 rejected (no terms)", &n, 1);
+            if(whole && nv < 0) { cas_work_text("", "n=\x06" "0 rejected", &n, 1); cas_work("(no terms)", 0); }
             letter_ans = cas_work_n();
-            cas_work(whole ? "No n>0 makes" : "n is no whole number: no n", 0);
+            if(whole) cas_work("No n>0 makes", 0);
+            else { cas_work("n is no whole number:", 0); cas_work("no n makes", 0); }
             cas_work("S" SUBN "=T" SUBN, 0);
         }
         goto done;
@@ -3744,6 +3785,301 @@ done:
     return 1;
 }
 
+/* NOV4FIX3: Arithmetic Series with a Σ and letters (AQA 7357/1 Jun20 Q10b: the sum from r=10 to 100 of (br+c) is
+   7735; "the 40th term is 4 times the 2nd term"): the Σ term's other letters are unknown constants. a, d and n from
+   the Σ ("a=10b+c, d=b", "n=100-10+1=91"), the sum ("S=91/2(2(10b+c)+90b)=7735", "91(55b+c)=7735", "55b+c=85"),
+   the term ("u₄₀=a+39d=49b+c", "u₂=a+d=11b+c", "49b+c=4(11b+c)", "5b-3c=0"), then "b=3/2, c=5/2". "nth term"
+   also takes another term as the question says it: 4u2 (4 ALPHA 1 2, shown 4u₂); without a Σ, a and d are the
+   unknowns. One fact short: the lines so far and which rows to fill. The lines are the result, as ap_two's. */
+/* a digit's value + 1 (0: none): plain, or a subscript */
+static int ap_digit(uint16_t c)
+{
+    if(c >= '0' && c <= '9') return c - '0' + 1;
+    if(c == 0xE5D1) return 2;
+    if((c >> 8) == 0xE7 && (c & 0xFF) >= '0' && (c & 0xFF) <= '9') return (c & 0xFF) - '0' + 1;
+    return 0;
+}
+/* the field holds k u_q (4u2, 4u₂, u12): *k, *q; mark: written as u and subscript digits */
+static bool ap_uk(expr_t *e, bool mark, double *k, int *q)
+{
+    if(!e) return false;
+    int i = 0, n = e->n, nl = 0;
+    char num[16];
+    while(i < n && nl < 15 && e->it[i].kind == IT_CHAR && ((e->it[i].code >= '0' && e->it[i].code <= '9') || e->it[i].code == '.')) num[nl++] = (char)e->it[i++].code;
+    num[nl] = 0;
+    if(nl && i < n && e->it[i].kind == IT_CHAR && e->it[i].code == 0xA9) i++;
+    if(i >= n || e->it[i].kind != IT_CHAR || (e->it[i].code != 'U' && e->it[i].code != 'u')) return false;
+    int at = i++, v = 0, nd = 0;
+    for(; i < n; i++) {
+        int g = e->it[i].kind == IT_CHAR ? ap_digit(e->it[i].code) : 0;
+        if(!g || nd >= 6) return false;
+        v = v * 10 + g - 1;
+        nd++;
+    }
+    if(!nd || v < 1) return false;
+    if(k) *k = nl ? atof(num) : 1;
+    if(q) *q = v;
+    if(mark) {
+        e->it[at].code = 'u';
+        for(int j = at + 1; j < n; j++) { int g = ap_digit(e->it[j].code) - 1; e->it[j].code = g == 1 ? 0xE5D1 : (uint16_t)(0xE700 | ('0' + g)); }
+    }
+    return true;
+}
+/* a leading minus (-3c, -2): written as "- 3c" */
+static bool ap_neg(cx v)
+{
+    int64_t p, q;
+    if(!v) return false;
+    if(c_type(v) == C_MUL && c_n(v)) return ap_neg(c_arg(v, 0));
+    if(c_rational(v, &p, &q)) return p < 0;
+    if(c_type(v) == C_FLT) return c_float(v) < 0;
+    return false;
+}
+static int64_t ap_gcd(int64_t a, int64_t b) { if(a < 0) a = -a; if(b < 0) b = -b; while(b) { int64_t t = a % b; a = b; b = t; } return a; }
+/* e (= 0) as co[0] s0 + co[1] s1 + k0 in numbers; false: not that */
+static bool ap_coef(cx e, int const *unk, int nu, cx *co, cx *k0)
+{
+    cx z = e;
+    for(int j = 0; j < nu; j++) z = cas_subst(z, unk[j], c_int(0));
+    *k0 = cas_simplify(z);
+    if(!*k0 || cas_error || !isfinite(cas_eval(*k0, NULL))) return false;
+    cx back = *k0;
+    for(int i = 0; i < nu; i++) {
+        cx y = e;
+        for(int j = 0; j < nu; j++) y = cas_subst(y, unk[j], c_int(i == j));
+        co[i] = cas_simplify(c_sub(y, *k0));
+        if(!co[i] || cas_error || !isfinite(cas_eval(co[i], NULL))) return false;
+        back = c_add(back, c_mul(co[i], c_sym(unk[i])));
+    }
+    cx r = cas_simplify(c_sub(e, back));
+    return r && !cas_error && ap_same(r, c_int(0));
+}
+/* "5b-3c=0": whole numbers, the first one positive (the equation to solve is the same) */
+static void ap_eq_line(cx e, int const *unk, int nu)
+{
+    cx co[2], k0;
+    if(!ap_coef(e, unk, nu, co, &k0)) { cas_work_text("", "\x06" "0=0", &e, 1); return; }
+    int64_t L = 1, G = 0, p, q;
+    bool rat = true;
+    for(int i = 0; i <= nu && rat; i++) {
+        cx v = i < nu ? co[i] : k0;
+        if(!c_rational(v, &p, &q)) { rat = false; break; }
+        if(q < 0) q = -q;
+        if(q > 1 && L < 1000000) L = L / ap_gcd(L, q) * q;
+    }
+    cx sc = c_int(1);
+    if(rat) {
+        for(int i = 0; i <= nu; i++) { c_rational(i < nu ? co[i] : k0, &p, &q); G = ap_gcd(G, p * (L / (q < 0 ? -q : q))); }
+        if(G) sc = c_rat(L, G);
+    }
+    int first = 0;
+    while(first < nu - 1 && ap_same(co[first], c_int(0))) first++;
+    if(cas_eval(co[first], NULL) < 0) sc = c_neg(sc);
+    cx lhs = c_int(0);
+    for(int i = 0; i < nu; i++) lhs = c_add(lhs, c_mul(cas_simplify(c_mul(co[i], sc)), c_sym(unk[i])));
+    cx rhs = cas_simplify(c_neg(c_mul(k0, sc)));
+    cas_work_text("", "\x06" "0=\x06" "1", (cx[]){ cas_simplify(lhs), rhs }, 2);
+}
+/* "u₄₀=a+39d" (and "=49b+c" when show) */
+static void ap_u_text(char *t, int size, long p)
+{
+    int len = snprintf(t, size, "u");
+    len += sub_num(t + len, size - len, (int)p);
+    len += snprintf(t + len, size - len, "=");
+    ap_lin(t + len, size - len, 1, p - 1);
+}
+
+/* 1: solved (lines logged, the result); 0: no Σ and no 4u2: on to ap_two; -1: an error was shown */
+static int ap_sigma(void)
+{
+    bool gT = cs[AP_T] != NULL, uk = ap_uk(cs[AP_U], false, NULL, NULL);
+    if(!gT && !uk) return 0;
+    bool gA = ap_given(AP_A), gD = ap_given(AP_D), gN = ap_given(AP_N), gU = ap_given(AP_U), gS = ap_given(AP_S), gM = ap_given(AP_M);
+    if(ap_given(AP_B) || ap_given(AP_C)) { ap_err("Not available", gT ? "A \xe5\x51 with a 2nd series" : "4u2 with a 2nd series", AP_B); return -1; }
+    if(gT && (gA || gD)) { ap_err("Too many values", "The \xe5\x51 gives a and d:\nclear them", gA ? AP_A : AP_D); return -1; }
+    if(gU && !gN) { ap_err("Missing Value", "nth term: n", AP_N); return -1; }
+    if(gN && !ap_whole(AP_N)) { ap_err("Range ERROR", "nth term: n: a whole number", AP_N); return -1; }
+    if(gM && !ap_whole(AP_M)) { ap_err("Range ERROR", "Sum S" SUBN ": n: a whole number", AP_M); return -1; }
+    if(!cas_init(0, 0, 0)) { ap_err("Memory ERROR", NULL, -1); return -1; }
+    cas_reset();
+    cas_work_reset();
+    letter_ans = -1;
+    char t[120], nb[2][2];
+    cx a, d;
+    int unk[2], nu = 0;
+    long m = gM ? (long)cv[AP_M] : 0;
+    if(gT) {
+        ap_ctr_name();
+        cx tt = field_cx(AP_T);
+        if(!tt) { ap_err("Syntax ERROR", "Check the \xe5\x51 term", AP_T); return -1; }
+        static int const pref[] = { 'N' - 'A', S_N, 'R' - 'A', S_R, 'K' - 'A' };
+        int ns = -1;
+        for(int i = 0; i < 5 && ns < 0; i++) if(!c_free_of(tt, pref[i])) ns = pref[i];
+        if(ns < 0) { ap_err("No r in the \xe5\x51 term", "Type r with ALPHA 6", AP_T); return -1; }
+        if(!ap_given(AP_TO)) { ap_err("Missing Value", ap_l[AP_TO], AP_TO); return -1; }
+        double f = ap_given(AP_FR) ? cv[AP_FR] : 1, g = cv[AP_TO];
+        if(!(f == floor(f) && g == floor(g) && fabs(f) <= 1e6 && fabs(g) <= 1e6)) {
+            snprintf(t, sizeof t, "%s, %s:\nwhole numbers", ap_l[AP_FR], ap_l[AP_TO]);
+            ap_err("Range ERROR", t, isnan(f) || f != floor(f) ? AP_FR : AP_TO);
+            return -1;
+        }
+        if(g < f) { snprintf(t, sizeof t, "%s is less than\n%s", ap_l[AP_TO], ap_l[AP_FR]); ap_err("Range ERROR", t, AP_TO); return -1; }
+        long n = (long)(g - f) + 1;
+        if(gM && m != n) { ap_err("No Solution", "Sum S" SUBN ": n is not\nthe number of terms", AP_M); return -1; }
+        m = n;
+        a = cas_simplify(cas_subst(tt, ns, c_int((int64_t)f)));
+        d = cas_simplify(c_sub(cas_subst(tt, ns, c_add(c_sym(ns), c_int(1))), tt));
+        if(!a || !d || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check the \xe5\x51 term", AP_T); return -1; }
+        if(!c_free_of(d, ns)) { snprintf(t, sizeof t, "term(%c+1)-term(%c)\nhas %c in it", ap_from[0], ap_from[0], ap_from[0]); ap_err("Not arithmetic", t, AP_T); return -1; }
+        for(int s = 0; s < S_PI; s++)
+            if(s != ns && !c_free_of(tt, s)) {
+                if(nu == 2) { ap_err("Too many letters", "Two unknown constants\nat most", AP_T); return -1; }
+                unk[nu++] = s;
+            }
+        cas_work_text("", "a=\x06" "0, d=\x06" "1", (cx[]){ a, d }, 2);
+        if(f == 1) snprintf(t, sizeof t, "n=%ld", n);
+        else snprintf(t, sizeof t, f < 0 ? "n=%ld-(%ld)+1=%ld" : "n=%ld-%ld+1=%ld", (long)g, (long)f, n);
+        cas_work(t, 0);
+    }
+    else {
+        cx A = gA ? field_cx(AP_A) : 0, D = gD ? field_cx(AP_D) : 0;
+        if((gA && !A) || (gD && !D)) { ap_err("Syntax ERROR", "Check a and d", -1); return -1; }
+        a = A ? A : c_sym('A' - 'A');
+        d = D ? D : c_sym('D' - 'A');
+        if(!A) unk[nu++] = 'A' - 'A';
+        if(!D) unk[nu++] = 'D' - 'A';
+    }
+    bool show = gT || nu < 2;           /* (a and d both unknown: u₄₀=a+39d is all there is) */
+    cx eq[2];
+    int ne = 0;
+    if(gS && !m) { ap_err("Missing Value", "Sum S" SUBN ": n", AP_M); return -1; }
+    if(gS || (m && !nu)) {
+        /* S=91/2(2(10b+c)+90b)=7735 */
+        cx S = gS ? field_cx(AP_S) : 0;
+        if(gS && !S) { ap_err("Syntax ERROR", "Check Sum S" SUBN, AP_S); return -1; }
+        cx two_a = c_type(a) == C_ADD ? a : cas_simplify(c_mul(c_int(2), a));
+        cx md = cas_simplify(c_mul(c_int(m - 1), d));
+        bool neg = ap_neg(md);
+        if(neg) md = cas_simplify(c_neg(md));
+        cx sum = cas_simplify(c_mul(c_rat(m, 2), c_add(c_mul(c_int(2), a), c_mul(c_int(m - 1), d))));
+        if(!sum || !md || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check each field", -1); return -1; }
+        int len = snprintf(t, sizeof t, "S");
+        if(!gT) len += sub_num(t + len, sizeof t - len, (int)m);
+        if(m == 1) snprintf(t + len, sizeof t - len, "=a=\x06" "2");
+        else snprintf(t + len, sizeof t - len, gT ? "=\x01%ld\x02" "2\x03(%s%c\x06" "1)" : "=\x01%ld\x02" "2\x03(%s%c\x06" "1)=\x06" "2", m, c_type(a) == C_ADD ? "2(\x06" "0)" : "\x06" "0", neg ? '-' : '+');
+        bool wrap = gT && m != 1;       /* (with a Σ the line is too wide for one row: its value on the next) */
+        if(!nu) {
+            if(gS && !ap_same(sum, S)) { ap_err("No Solution", "Sum S" SUBN " doesn't fit\nthe series", AP_S); return -1; }
+            if(!gS && !gN) letter_ans = cas_work_n();
+            cas_work_text("", t, (cx[]){ two_a, md, gS ? S : sum }, 3);
+            if(wrap) cas_work_text("", "=\x06" "0", gS ? &S : &sum, 1);
+        }
+        else {
+            cas_work_text("", t, (cx[]){ two_a, md, S }, 3);
+            if(wrap) cas_work_text("", "=\x06" "0", &S, 1);
+            long fct = m % 2 ? m : m / 2;       /* 91(55b+c)=7735, 55b+c=85 */
+            cx inner = m % 2 ? cas_simplify(c_add(a, c_mul(c_rat(m - 1, 2), d))) : cas_simplify(c_add(c_mul(c_int(2), a), c_mul(c_int(m - 1), d)));
+            cx rr = cas_simplify(c_div(S, c_int(fct)));
+            if(!inner || !rr || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check each field", -1); return -1; }
+            if(fct != 1) { snprintf(t, sizeof t, "%ld(\x06" "0)=\x06" "1", fct); cas_work_text("", t, (cx[]){ inner, S }, 2); }
+            cas_work_text("", "\x06" "0=\x06" "1", (cx[]){ inner, rr }, 2);
+            eq[ne++] = c_sub(inner, rr);
+        }
+    }
+    if(gN) {
+        long p = (long)cv[AP_N];
+        cx up = cas_simplify(c_add(a, c_mul(c_int(p - 1), d)));
+        if(!up || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check each field", -1); return -1; }
+        ap_u_text(t, sizeof t, p);
+        if(show) strcat(t, "=\x06" "0");
+        if(uk) {
+            double kd;
+            int q;
+            ap_uk(cs[AP_U], false, &kd, &q);
+            cx k = exact_of(kd);
+            cx uq = cas_simplify(c_add(a, c_mul(c_int(q - 1), d)));
+            if(!k || !uq || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check nth term", AP_U); return -1; }
+            cas_work_text("", t, &up, 1);
+            ap_u_text(t, sizeof t, q);
+            if(show) strcat(t, "=\x06" "0");
+            cas_work_text("", t, &uq, 1);
+            bool one = ap_same(k, c_int(1));
+            if(one) cas_work_text("", "\x06" "0=\x06" "1", (cx[]){ up, uq }, 2);
+            else if(c_type(uq) == C_ADD) cas_work_text("", "\x06" "0=\x06" "1(\x06" "2)", (cx[]){ up, k, uq }, 3);
+            else cas_work_text("", "\x06" "0=\x06" "1", (cx[]){ up, cas_simplify(c_mul(k, uq)) }, 2);
+            cx e = c_sub(up, c_mul(k, uq));
+            if(nu) { ap_eq_line(e, unk, nu); eq[ne++] = e; }
+            else if(!ap_same(cas_simplify(e), c_int(0))) { ap_err("No Solution", "nth term doesn't fit\nthe series", AP_U); return -1; }
+        }
+        else if(gU) {
+            cx u = field_cx(AP_U);
+            if(!u) { ap_err("Syntax ERROR", "Check nth term", AP_U); return -1; }
+            if(!nu) {
+                if(!ap_same(up, u)) { ap_err("No Solution", "nth term doesn't fit\nthe series", AP_U); return -1; }
+                cas_work_text("", t, &up, 1);
+            }
+            else if(show) { cas_work_text("", t, &up, 1); cas_work_text("", "\x06" "0=\x06" "1", (cx[]){ up, u }, 2); eq[ne++] = c_sub(up, u); }
+            else { strcat(t, "=\x06" "0"); cas_work_text("", t, &u, 1); eq[ne++] = c_sub(up, u); }
+        }
+        else {
+            if(!nu) letter_ans = cas_work_n();      /* the term asked for */
+            cas_work_text("", t, &up, 1);
+        }
+    }
+    if(nu) {
+        char const *n0 = letter_name(unk[0], nb[0]), *n1 = nu > 1 ? letter_name(unk[1], nb[1]) : "";
+        if(ne < nu) {
+            snprintf(t, sizeof t, "To find %s%s%s:", n0, nu > 1 ? " and " : "", n1);
+            cas_work(t, 0);
+            if(!gS) cas_work(gN ? "fill in Sum S" SUBN : "fill in Sum S" SUBN " or", 0);
+            if(!gN) { cas_work(gS ? "fill in nth term: n" : "nth term: n", 0); cas_work("and nth term", 0); }
+            else if(!gU) cas_work("fill in nth term", 0);
+            goto done;
+        }
+        cx M[2][2], R[2], x[2];
+        for(int i = 0; i < ne; i++) {
+            cx k0;
+            if(!ap_coef(eq[i], unk, nu, M[i], &k0)) { ap_err("Can't Solve", "The facts are not\nlinear in the letters", -1); return -1; }
+            R[i] = cas_simplify(c_neg(k0));
+        }
+        if(nu == 1) {
+            int i = ap_same(M[0][0], c_int(0)) && ne > 1 ? 1 : 0;
+            if(ap_same(M[i][0], c_int(0))) { ap_err("Not enough values", "The facts don't give\nthe letter", -1); return -1; }
+            x[0] = cas_simplify(c_div(R[i], M[i][0]));
+            if(ne > 1 && !ap_same(cas_simplify(c_mul(M[1 - i][0], x[0])), R[1 - i])) { ap_err("No Solution", "The facts don't fit\ntogether", -1); return -1; }
+        }
+        else {
+            cx det = cas_simplify(c_sub(c_mul(M[0][0], M[1][1]), c_mul(M[0][1], M[1][0])));
+            if(!det || ap_same(det, c_int(0))) {
+                bool same = ap_same(cas_simplify(c_sub(c_mul(M[0][0], R[1]), c_mul(M[1][0], R[0]))), c_int(0))
+                         && ap_same(cas_simplify(c_sub(c_mul(M[0][1], R[1]), c_mul(M[1][1], R[0]))), c_int(0));
+                if(same) ap_err("Not enough values", "The two facts give\nthe same equation", -1);
+                else ap_err("No Solution", "The facts don't fit\ntogether", -1);
+                return -1;
+            }
+            x[0] = cas_simplify(c_div(c_sub(c_mul(R[0], M[1][1]), c_mul(R[1], M[0][1])), det));
+            x[1] = cas_simplify(c_div(c_sub(c_mul(M[0][0], R[1]), c_mul(M[1][0], R[0])), det));
+        }
+        if(!x[0] || (nu > 1 && !x[1]) || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check each field", -1); return -1; }
+        letter_ans = cas_work_n();
+        if(gT) {
+            snprintf(t, sizeof t, nu > 1 ? "%s=\x06" "0, %s=\x06" "1" : "%s=\x06" "0", n0, n1);
+            cas_work_text("", t, x, nu);
+        }
+        else
+            for(int i = 0; i < nu; i++)
+                cas_work_text("", unk[i] == 'A' - 'A' ? "First term a=\x06" "0" : "Difference d=\x06" "0", &x[i], 1);
+    }
+done:
+    take_work();
+    letter_res = sym_result = true;
+    for(int i = 0; i < form->nf; i++) asked[i] = 0;
+    res_first = 0;
+    nsols = 1;
+    sol_at = 0;
+    return 1;
+}
+
 /* NOV3FIX1: ap_m_only: the sum's n given alone: no nth term, no S=n/2(a+l) line */
 static bool execute(void)
 {
@@ -3752,6 +4088,7 @@ static bool execute(void)
     xf_partial = true;
     bool letters = false;
     letter_res = false;
+    letter_mid = 0;
     free_results();
     for(int i = 0; i < work_n; i++) m2_free(work_rows[i]);
     free(work_rows);
@@ -3762,7 +4099,8 @@ static bool execute(void)
     if(form->f == ap_f) {               /* NOV2FIX2: the terms fill a and d first */
         char const *why = terms_run();
         if(why) { eq_error(why, NULL, draw_form); return false; }
-        int r = ap_two();                /* NOV3FIX1: a fact for each n, the 2nd series */
+        int r = ap_sigma();              /* NOV4FIX3: a Σ, letters, a term as another term (4u2) */
+        if(r == 0) r = ap_two();         /* NOV3FIX1: a fact for each n, the 2nd series */
         if(r < 0) return false;
         if(r > 0) return true;
     }
@@ -3786,8 +4124,8 @@ static bool execute(void)
     double kv[XF_MAXF];                 /* NOV2FIX1: the input rows (XF_IN) as known 0s */
     for(int i = 0; i < form->nf; i++) kv[i] = form->f[i].range == XF_IN ? 0 : cv[i];
     /* NOV3FIX1: the sum's n given alone (no term): the n of the Solver's sum */
-    bool m_only = ap_m_only = form->f == ap_f && !isnan(cv[AP_M]) && isnan(cv[2]) && !cs[2] && isnan(cv[3]) && !cs[3];
-    if(m_only) kv[2] = cv[AP_M];
+    bool m_only = ap_m_only = form->f == ap_f && !isnan(cv[AP_M]) && isnan(cv[AP_N]) && !cs[AP_N] && isnan(cv[AP_U]) && !cs[AP_U];
+    if(m_only) kv[AP_N] = cv[AP_M];
     for(int i = 0; i < form->nf; i++) if(cs[i] && form->f[i].range != XF_IN) letters = true;
     sym_result = letters;
     if(letters) {
@@ -3835,7 +4173,7 @@ solved:
     if(rc == XF_OK) {
         memcpy(asked, kv, sizeof asked[0] * form->nf);
         for(int i = 0; i < form->nf; i++) if(cs[i]) asked[i] = 0;     /* given, in letters */
-        if(m_only) asked[3] = 0;        /* NOV3FIX1: no nth term shown without its n */
+        if(m_only) asked[AP_U] = 0;        /* NOV3FIX1: no nth term shown without its n */
         res_first = 0;
         nsols = n;
         sol_at = 0;
@@ -3843,7 +4181,7 @@ solved:
     }
     /* NOV2FIX2: the terms given and nothing else to find from: their lines are the result */
     bool more = false;
-    for(int i = 2; i < form->nf; i++) if(cs[i] || !isnan(cv[i])) more = true;
+    for(int i = AP_N; i < form->nf; i++) if(cs[i] || !isnan(cv[i])) more = true;
     if(form->f == ap_f && terms_n && !more) {
         memcpy(asked, cv, sizeof asked[0] * form->nf);
         for(int i = 0; i < XF_MAXF; i++) sols[0][i] = NAN;
@@ -3906,8 +4244,16 @@ static bool enter(int first)
                 ap_terms = m2_copy(e, NULL, 0);
                 char const *why = terms_run();
                 if(why) { eq_error(why, NULL, draw_form); continue; }
+                line = AP_A - 1;                /* NOV4FIX3: past the Σ rows, on a */
                 if(terms_count == 1) line++;    /* one term: it was a; on to d */
             }
+            line++;
+            break;
+        }
+        if((k == K_EXE || k == K_OK) && form->f == ap_f && line == AP_U && ap_uk(e, true, NULL, NULL)) {
+            if(cs[line]) m2_free(cs[line]);      /* NOV4FIX3: 4u2 shown 4u₂: another term */
+            cs[line] = m2_copy(e, NULL, 0);
+            cv[line] = NAN;
             line++;
             break;
         }
@@ -4096,7 +4442,7 @@ bool x_formula_menu(void (*behind)(void))
    expression) and which forms have been filled with their defaults. Read the
    first time a form opens, written each time one is left. */
 #include "vars.h"
-#define XF_STATE 2         /* NOV2FIX1: 2: Geometric has two more rows */
+#define XF_STATE 3         /* NOV2FIX1: 2: Geometric has two more rows; NOV4FIX3: 3: Arithmetic has three Σ rows first */
 static bool xf_loaded;
 
 void xform_save(void)
@@ -4116,7 +4462,8 @@ void xform_load(void)
     if(xf_loaded) return;
     xf_loaded = true;
     vread_t r;
-    if(!vr_begin(&r, VA_APP_XFORM, XF_STATE)) return;
+    int ver = XF_STATE;
+    if(!vr_begin(&r, VA_APP_XFORM, ver) && !vr_begin(&r, VA_APP_XFORM, ver = 2)) return;
     if(vr_u8(&r) != XF_NFORMS || vr_u8(&r) != XF_MAXF) return;
     uint32_t fl = (uint32_t)vr_i32(&r);
     double *v = malloc(sizeof val);
@@ -4129,6 +4476,13 @@ void xform_load(void)
         return;
     }
     filled = fl;
+    for(int f = 0; ver == 2 && f < XF_NFORMS; f++)        /* NOV4FIX3: Arithmetic's rows moved down 3 */
+        if(xf_forms[f].f == ap_f)
+            for(int i = XF_MAXF - 1; i >= 0; i--) {
+                v[f * XF_MAXF + i] = i >= 3 ? v[f * XF_MAXF + i - 3] : NAN;
+                if(i >= XF_MAXF - 3 && e[f * XF_MAXF + i]) m2_free(e[f * XF_MAXF + i]);
+                e[f * XF_MAXF + i] = i >= 3 ? e[f * XF_MAXF + i - 3] : NULL;
+            }
     for(int f = 0; f < XF_NFORMS; f++)
         for(int i = 0; i < XF_MAXF; i++) {
             val[f][i] = v[f * XF_MAXF + i];

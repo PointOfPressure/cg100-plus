@@ -156,7 +156,7 @@ SCREENS = [  # (name, keys, vanilla, angle, app, words drawn, words not drawn)
     ('d/dx template: Working with tangent and normal', DD + 'TOOLS 5 ' + D(6), False, 'deg', None, ['At x = 1: dy/dx = 2, y = 1', 'Tangent:', 'Normal:'], []),
     ('d/dx template + off: Casio only', DD, True, 'deg', None, [], ['Tangent']),
     ('search ARITH: Arithmetic Series first', SEARCH('ARITH'), False, 'deg', None, ['Arithmetic Series  Formula Solver'], ['No Match']),
-    ('search ARITH EXE: the form opens', SEARCH('ARITH') + 'EXE', False, 'deg', None, ['Arithmetic Series', 'First term a', 'nth term', 'Sum S'], []),     # NOV3FIX1: a fact for each n
+    ('search ARITH EXE: the form opens', SEARCH('ARITH') + 'EXE', False, 'deg', None, ['Arithmetic Series', 'First terms', '\xe5Q term', 'r from', 'r to', 'First term a'], []),     # NOV3FIX1: a fact for each n; NOV4FIX3: the Sigma rows first
     ('search GEOM: Geometric Series first', SEARCH('GEOM'), False, 'deg', None, ['Geometric Series  Formula Solver'], []),
     ('search SMALL EXE: Small Angles opens', SEARCH('SMALL') + 'EXE', False, 'deg', None, ['Small Angles', 'f(x)='], []),
     ('search TANGENT: where the screens are', SEARCH('TANGENT'), False, 'deg', None, ['Tangent to y=f(x)', 'Tangent: parametric curve'], ['No Match', 'Tangent, Normal']),     # NOV2FIX3: named for what they take

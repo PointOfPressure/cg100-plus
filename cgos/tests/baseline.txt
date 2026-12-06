@@ -64,3 +64,4 @@ nov3fix2test 35 35
 nov3fix3test 92 92
 nov4fix1test 47 47
 nov4fix2test 55 55
+nov4fix3test 36 36

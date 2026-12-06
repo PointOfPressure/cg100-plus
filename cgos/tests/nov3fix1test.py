@@ -70,16 +70,16 @@ def S(word): return '1 SHIFT CATALOG ' + ' '.join(L[c] for c in word.upper()) + 
 
 TH, DEG, PI, SUBN, NEG, FR = r'\xe6G', r'\x9c', r'\xe6O', r'\xe5\xde', r'\x87', r'\xb9'
 ARS = S('arithmetic series') + 'EXE'                       # opens on First terms=
-TODAY = ARS + ' DOWN DOWN DOWN 9 EXE 3 EXE 4 2 EXE EXE'      # critiques/nov3/q6a.keys, 2nd line (one n)
-Q6A = ARS + ' DOWN DOWN DOWN 9 EXE 3 EXE 4 2 EXE 2 1 EXE EXE EXE EXE'   # nth term: n=9, nth term=3, Sum Sn=42, Sum Sn: n=21, Execute
+TODAY = ARS + ' DOWN DOWN DOWN DOWN DOWN DOWN 9 EXE 3 EXE 4 2 EXE EXE'      # critiques/nov3/q6a.keys, 2nd line (one n); NOV4FIX3: 3 more DOWNs (the Sigma rows)
+Q6A = ARS + ' DOWN DOWN DOWN DOWN DOWN DOWN 9 EXE 3 EXE 4 2 EXE 2 1 EXE EXE EXE EXE'   # nth term: n=9, nth term=3, Sum Sn=42, Sum Sn: n=21, Execute
 Q6B = Q6A + ' BACK UP UP MINUS 1 8 EXE 3 FRAC 4 EXE EXE'    # back to Setup (on Execute), up to 2nd series a, d
-DIRECT = ARS + ' DOWN 7 EXE MINUS 1 FRAC 2 EXE DOWN DOWN DOWN DOWN MINUS 1 8 EXE 3 FRAC 4 EXE EXE'
-AF = ARS + ' DOWN DOWN DOWN '
+DIRECT = ARS + ' DOWN DOWN DOWN DOWN 7 EXE MINUS 1 FRAC 2 EXE DOWN DOWN DOWN DOWN MINUS 1 8 EXE 3 FRAC 4 EXE EXE'
+AF = ARS + ' DOWN DOWN DOWN DOWN DOWN DOWN '
 U9, S21 = r'u\xe79=a+8d=3', r'S\xe72\xe5\xd1=(21)\xb9(2)(2a+20d)=42'
 Q6A_LINES = [U9, S21, 'a+10d=2', '2d=' + NEG + '1', 'd=' + NEG + '(1)' + FR + '(2)', 'a=7']
 SN = 'S' + SUBN + '=(n)' + FR + '(2)(14-0.5(n-1))'
 TN = 'T' + SUBN + '=(n)' + FR + '(2)(' + NEG + '36+0.75(n-1))'
-Q6B_LINES = [SN, TN, 'S' + SUBN + '=T' + SUBN + ': n=0 or n=41', 'n=0 rejected (no terms)', 'n=41']
+Q6B_LINES = [SN, TN, 'S' + SUBN + '=T' + SUBN + ': n=0 or n=41', 'n=0 rejected', '(no terms)', 'n=41']
 
 TQ = '9 SIN SQUARE SHIFT 2 PLUS SIN 2 SHIFT 2 SHIFT LPAR 8 EXE'
 Q8B = '2 DOWN DOWN DOWN EXE ' + TQ + ' 0 EXE 2 SHIFT 7 EXE EXE'          # critiques/nov3/q8b.keys, 2nd line
@@ -98,8 +98,8 @@ CASES = [
      ['nth term: n', '9', 'nth term', '3', 'Sum S' + SUBN, '42', 'Sum S' + SUBN + ': n'], ['6.333333333', '0.4166666667'], []),
     ('Q6a today\'s keys, EXE on to Execute: "Missing Value: Sum Sn: n"', TODAY + ' EXE EXE EXE', False,
      ['Missing Value', 'Sum S' + SUBN + ': n'], ['6.333333333', '0.4166666667'], []),
-    ('Q6a the rows in the question\'s words', ARS, False,
-     ['First terms=', 'First term a', 'Difference d', 'nth term: n', 'nth term', 'Sum S' + SUBN], ['Terms n', 'Last term'], []),
+    ('Q6a the rows in the question\'s words', ARS + ' DOWN DOWN DOWN DOWN DOWN DOWN DOWN', False,     # NOV4FIX3: under the Sigma rows
+     ['First term a', 'Difference d', 'nth term: n', 'nth term', 'Sum S' + SUBN], ['Terms n', 'Last term'], []),
     ('Q6a the 2nd series rows last', ARS + ' UP', False, ['Sum S' + SUBN + ': n', '2nd series a', '2nd series d'], [], []),
     ('Q6a Execute: a=7, d=-1/2 exactly, then u9, S21', Q6A, False,
      ['First term a=7', 'Difference d=' + NEG + '(1)' + FR + '(2)', U9, S21], ['6.333333333', '0.4166666667', '-0.5', NEG + '0.5'], []),
@@ -114,18 +114,18 @@ CASES = [
      ['First term a=1', 'Difference d=3', r'u\xe74=a+3d=10'], [], []),
     ('Q6a even n [W]: 2a+9d=29, 2a+6d=20, 3d=9', AF + '4 EXE 1 0 EXE 1 4 5 EXE 1 0 EXE EXE EXE EXE TOOLS EXE', False,
      [], [], ['2a+9d=29', '2a+6d=20', '3d=9', 'd=3', 'a=1']),
-    ('a, d known with both n: u4 and S10', ARS + ' DOWN 1 EXE 3 EXE 4 EXE EXE EXE 1 0 EXE EXE EXE EXE', False,
+    ('a, d known with both n: u4 and S10', ARS + ' DOWN DOWN DOWN DOWN 1 EXE 3 EXE 4 EXE EXE EXE 1 0 EXE EXE EXE EXE', False,
      [r'u\xe74=a+3d=10', '=145'], ['nth term='], []),
     ('Sum Sn: n not whole: Range ERROR', AF + '9 EXE 3 EXE 4 2 EXE 2 DOT 5 EXE EXE EXE EXE', False, ['Range ERROR', 'a whole number'], [], []),
-    ('Sum Sn: n alone (a, d given): the sum at that n, no nth term', ARS + ' DOWN 2 EXE 3 EXE DOWN DOWN DOWN 1 0 EXE EXE EXE EXE', False,
+    ('Sum Sn: n alone (a, d given): the sum at that n, no nth term', ARS + ' DOWN DOWN DOWN DOWN 2 EXE 3 EXE DOWN DOWN DOWN 1 0 EXE EXE EXE EXE', False,
      ['Sum S' + SUBN, '155'], ['nth term', 'S=n/2(a+l)'], []),
     # Q6b
-    ('Q6b after Q6a: 2nd series -18, 3/4: n=41 first', Q6B, False, ['n=41', U9, S21], ['Not enough'], []),
+    ('Q6b after Q6a: 2nd series -18, 3/4: n=41 first, then its own lines (NOV4FIX3)', Q6B, False, ['n=41', SN, TN], ['Not enough'], []),
     ('Q6b [W]: Sn, Tn, n=0 or n=41, n=0 rejected, n=41', Q6B + ' TOOLS EXE', False, [], [], Q6A_LINES + Q6B_LINES),
     ('Q6b a=7, d=-1/2 typed with the 2nd series: n=41', DIRECT, False, ['n=41', SN, TN, 'n=0 or n=41'], ['Not enough'], []),
-    ('2nd series a alone: asks for its d', ARS + ' DOWN 7 EXE 1 EXE DOWN DOWN DOWN DOWN 5 EXE EXE EXE', False,
+    ('2nd series a alone: asks for its d', ARS + ' DOWN DOWN DOWN DOWN 7 EXE 1 EXE DOWN DOWN DOWN DOWN 5 EXE EXE EXE', False,
      ['Missing Value', '2nd series d'], [], []),
-    ('2nd series with the same d: only at n=0, said plainly', ARS + ' DOWN 7 EXE 1 EXE DOWN DOWN DOWN DOWN 5 EXE 1 EXE EXE', False,
+    ('2nd series with the same d: only at n=0, said plainly', ARS + ' DOWN DOWN DOWN DOWN 7 EXE 1 EXE DOWN DOWN DOWN DOWN 5 EXE 1 EXE EXE', False,
      ['only at n=0', 'no n&gt;0 makes them equal'.replace('&gt;', '>')], ['n=41'], []),
     # Q8b
     ('Q8b setup: From, To typed in pi show rad', Q8B[:-4], False, ['Eq:', 'From=', '0', 'rad', 'To=', '2' + PI, 'rad'], [DEG], []),

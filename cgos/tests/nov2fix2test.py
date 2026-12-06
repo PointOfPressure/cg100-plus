@@ -67,7 +67,7 @@ NLINE = 'S₁₃₃=98553<100000<S₁₃₄=100031,'
 CASES = [
  # (name, keys, vanilla, [must show, in this order], [must not show])
  ('Arithmetic opens on First terms= (the top row)', AP, False, ['First terms=', 'First term a', 'Difference d'], ['ERROR']),
- ('Q9a terms typed, EXE: a=15, d=11 filled', Q9A, False, ['First terms=', '15', '11', 'nth term: n'], ['ERROR']),
+ ('Q9a terms typed, EXE: a=15, d=11 filled', Q9A, False, ['First terms=', '15', 'Difference d', '11'], ['ERROR']),     # NOV4FIX3: the Sigma rows push nth term down
  ('Q9a Execute: equal differences, x=5 only, the terms, a and d', Q9A + E(9), False, APW + ['TOOLS: Working'], ['ERROR', 'Not enough']),
  ('Q9a [W]: the same lines in the Working, under the terms given', Q9A + E(9) + W, False,
   ['Working: Arithmetic Series', 'First terms: 2x+5,5x+1,6x+7'] + APW, ['ERROR']),
@@ -80,9 +80,9 @@ CASES = [
  ('Not arithmetic: says so', AP + ' 3 COMMA 7 COMMA 1 2 EXE', False, ['Not arithmetic: the', 'differences are not equal'], []),
  ('One number typed: it is a, the cursor on d (nov0 Q10a keys)', AP + ' MINUS 7 EXE 4 EXE', False, ['First term a', '-7', 'Difference d', '4'], ['ERROR']),
  ('One letter term: asks for three', AP + ' 2 XTT EXE', False, ['With a letter, type'], []),
- ('Old route: a, d typed (DOWN past the terms row), Sum: n and the N line', AP + ' DOWN 1 5 EXE 1 1 EXE EXE EXE 1 0 0 0 0 0 EXE' + E(4), False,
+ ('Old route: a, d typed (DOWN past the terms row), Sum: n and the N line', AP + ' DOWN DOWN DOWN DOWN 1 5 EXE 1 1 EXE EXE EXE 1 0 0 0 0 0 EXE' + E(4), False,
   ['133.9791019', NLINE, 'so N=133', 'TOOLS: Working'], ['First terms']),
- ('Old route: a whole n has no N line', AP + ' DOWN 2 EXE 3 EXE 1 0 EXE' + E(6), False, ['nth term', '29', 'Sum S', '155'], ['so N=']),
+ ('Old route: a whole n has no N line', AP + ' DOWN DOWN DOWN DOWN 2 EXE 3 EXE 1 0 EXE' + E(6), False, ['nth term', '29', 'Sum S', '155'], ['so N=']),
  ('UP from the top row wraps to Execute', AP + ' UP EXE', False, ['Arithmetic Series'], []),
  ('Geometric Series result: TOOLS EXE opens Show Working too', '1 ' + S('geometric') + ' EXE DOWN DOWN 2 EXE 3 EXE 5 EXE' + E(4) + W, False,
   ['Working: Geometric Series'], ['Assumptions']),
