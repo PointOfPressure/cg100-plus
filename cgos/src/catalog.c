@@ -828,8 +828,10 @@ static int find_in(char const *s, int n, char const *q)
 }
 
 /* PFIX4: setup screens and hints found by topic words (not Catalog items): EXE opens the form (Formula
-   Solver, Calculate's TOOLS forms), types a hint's keys (cot x = 1/tan x: no key), or says where the screen is */
-enum { SC_FORM, SC_CALC, SC_TYPE, SC_SAY };
+   Solver, Calculate's TOOLS forms), types a hint's keys (cot x = 1/tan x: no key), or says where the screen is.
+   G3a: SC_TOPIC says where (or gives the fact) like SC_SAY, but is listed with the screens that open, ahead of
+   typed commands found only by a keyword (PLAN rule 2: SIGNIFICAN finds Hypothesis Test before binomtest()) */
+enum { SC_FORM, SC_CALC, SC_TYPE, SC_SAY, SC_TOPIC };
 typedef struct { char const *label, *keys; int kind, a, b; char const *l2, *l3; } cat_screen_t;
 static cat_screen_t const screens[] = {
     { "Arithmetic Series  Formula Solver", "arith arithmetic series sequence progression ap nth term sum", SC_FORM, XF_PURE, 0, 0, 0 },
@@ -855,6 +857,65 @@ static cat_screen_t const screens[] = {
     { "cot x = 1\xb9tan x", "cot cotangent", SC_TYPE, TOK_TAN, 0, 0, 0 },
     { "sec x = 1\xb9" "cos x", "sec secant", SC_TYPE, TOK_COS, 0, 0, 0 },
     { "cosec x = 1\xb9sin x", "cosec csc cosecant", SC_TYPE, TOK_SIN, 0, 0, 0 },
+    /* G3a: AQA Paper 3's words (no moment, product, coefficient, independent: Paper 1/2 and mechanics use them) */
+    { "Hypothesis Test", "significance level evidence investigate", SC_TOPIC, 0, 0,
+      "Statistics, Setup tab: top row >", "Hypothesis Test" },
+    { "Mean, SD, quartiles  1-Variable", "standard deviation median interquartile iqr outliers", SC_TOPIC, 0, 0,
+      "Statistics: data in List 1, then", "Results tab: TOOLS > Comment" },
+    /* Jun22 Q18(c): sums given, no data for 1-Variable. Two lines only (popup_message3), so both Sxx forms share one.
+       Jun24 Q14(b): sigma, divide by n, as both mark schemes do (400 only; Jun22's 0.265 is root(2.81/40), /39 allowed).
+       No "unbiased" key: that is Sxx/(n-1), and no room is left to say so */
+    { "Mean, SD from sums", "estimates summarised summary sums sxx standard deviation", SC_TOPIC, 0, 0,
+      "\xc2 = \xe5\x51x \xb9 n,  \xe6\x51 = \x86(Sxx \xb9 n)", "Sxx = \xe5\x51(x-\xc2)\xe5\xc2 or \xe5\x51x\xe5\xc2 - (\xe5\x51x)\xe5\xc2 \xb9 n" },
+    /* Jun22 Q11: N(14, 0.35) gives the variance second, so the SD is root 0.35, not 0.35. No room left for
+       "Distribution > Normal": the label names the app */
+    { "Normal  Distribution", "normally distributed standard deviation", SC_TOPIC, 0, 0,
+      "N(\xe6\x4b, \xe6\x51\xe5\xc2): \xe6\x4b = mean, \xe6\x51\xe5\xc2 = variance,", "\xe6\x51 = standard deviation = \x86(2nd)" },
+    { "Binomial  Distribution", "assumption", SC_TOPIC, 0, 0,
+      "Distribution > Binomial", "Assumptions: TOOLS > Conditions" },
+    { "Sampling methods", "sample quota stratified systematic opportunity cluster", SC_TOPIC, 0, 0,
+      "Statistics, List Editor: TOOLS >", "Sampling (the last row)" },
+    /* facts with no screen that shows them without data (Jun23 Q10, Q11) */
+    { "Correlation r (pmcc)", "", SC_TOPIC, 0, 0,
+      "r is always between -1 and 1;", "any other value is impossible" },
+    { "Mutually exclusive", "", SC_TOPIC, 0, 0,
+      "P(A and B) = 0", "P(A or B) = P(A) + P(B)" },
+    { "Conditional: P(A given B)", "", SC_TOPIC, 0, 0,
+      "P(A given B) = P(A and B)\xb9P(B)", "A, knowing that B has happened" },
+    /* Jun22 Q16(c), Q18(b)(iii). "Independent" in the label, not the keys: INDEPENDE lists this row first and
+       binterm() (Paper 1's "term independent of x") next. No "Both:" on the rule: BOTH also finds this row for
+       "A or B or both", where multiplying is wrong */
+    { "Independent events", "both", SC_TOPIC, 0, 0,
+      "P(A and B) = P(A) \xa9 P(B)", "If not equal: not independent" },
+    /* Jun22 Q18(d): x_statnotes' Compare words (C_AVG, C_VAR) without the two data lists they need. "Bigger"
+       says which group goes where; no "range" on the line: the mark scheme refuses a comparison that has it */
+    { "Compare two groups", "comparison varied variation spread consistent average", SC_TOPIC, 0, 0,
+      "Bigger mean: higher on average", "Bigger SD: more varied (spread)" },
+    /* Jun22 Q12: a box plot's shape, x_statnotes' skew rule (C_SKP, C_SKN, C_SKS) without the data. The label
+       names all five lines: told only Q1, Med, Q3, a novice can take them as the first three numbers */
+    { "Box plot: min, Q1, Med, Q3, max", "skewed skewness symmetrical whisker shape boxplot", SC_TOPIC, 0, 0,
+      "Q3-Med > Med-Q1: positive skew", "<: negative skew, =: symmetrical" },
+    /* Jun22 Q15(a): "identify the population". It names the list the sample is taken from, so the answer has the
+       question's list in it: the mark scheme needs "adults on the electoral register", not "adults in the town" */
+    { "Population (census: all of it)", "frame", SC_TOPIC, 0, 0,
+      "Whole group the sample is from:", "all ___ on the list (sampling frame)" },
+    /* Jun22 Q16(b)(i), (c): a table of counts gives no P(C) until it is divided by the total; with the Independent
+       events row this makes 153/240 x 45/240 against 21/240. "both" names the table's "C and T" column */
+    { "Probability from counts (table)", "chosen random total", SC_TOPIC, 0, 0,
+      "P(A) = number in A \xb9 total", "P(A and B) = number in both \xb9 total" },
+    /* Jun23 Q13: two coins, put back. "At least one" is 1 - none, "same type" is the two "both" cases added: with
+       the Independent events row, 1 - 0.8 x 0.8 = 0.36 and 0.2 x 0.2 + 0.8 x 0.8 = 0.68. Keys: the phrases typed
+       without spaces (search takes letters only). "1", and no "one" in the keys: ONE stays the "one-to-one" route
+       to inverse() (Paper 1/2) */
+    { "At least 1, same type", "atleast sametype", SC_TOPIC, 0, 0,
+      "P(at least one A) = 1 - P(no A)", "Same type: P(both A) + P(both B)" },
+    /* Jun24 Q13, Q18(a): (A u C) n B, P[(G n H)'], P(H | G') give no word to search. Casio's own cap and cup (E6 C4,
+       E6 C3), as the paper prints them; in words they lead to the counts and Conditional rows (0.79, 7/61). No
+       intersection, not, set, notation (vmeet(), fnrange(): Paper 1/2) or region (binomtest()) in the keys, and no
+       shaded, diagram (Paper 1/2's area questions). "events" only inside a word: EVENT finds it after Independent
+       events, and EVEN (Paper 1's odd/even proofs) keeps nproof() above it */
+    { "\xe6\xc4 \xe6\xc3 ' |  Venn symbols", "union complement probabilityevents", SC_TOPIC, 0, 0,
+      "A\xe6\xc4" "B: A and B (both);  A\xe6\xc3" "B: A or B", "A': not A;  P(A|B): P(A given B)" },
 };
 #define NSCREENS (int)(sizeof screens / sizeof *screens)
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
@@ -888,7 +949,7 @@ static int search_fill(char const *q, uint16_t *found)
     for(int i = 0; i < CAT_ITEMS; i++)
         score[i] = (i >= cat_letter[27] && i < CAT_ALG_FIRST) ? 255 : *q ? search_score(i, q) : 0;
     for(int s = 0; s < SCORES; s++) {
-        /* PFIX4: screens that open here first; those that say where a screen is, after all of them */
+        /* PFIX4: screens that open here (and G3a's topics) first; those that say where a screen is, after all of them */
         for(int k = 0; *q && !catalog_fields && k < NSCREENS; k++) if(screens[k].kind != SC_SAY && s < 5 && screen_score(k, q) == s) found[n++] = (uint16_t)(SCREEN0 + k);
         for(int pass = 0; pass < 2; pass++)
             for(int i = pass ? 0 : CAT_ALG_FIRST; i < (pass ? CAT_ALG_FIRST : CAT_ITEMS); i++)
