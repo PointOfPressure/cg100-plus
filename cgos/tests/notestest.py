@@ -40,6 +40,8 @@ CASES = [
     ('bin-poisson', 'dist', BIN % ('1 0 0', digits('0.03')), 'n large p small', None),
     ('bin-normal', 'dist', BIN % ('5 0', digits('0.4')), 'np>5 nq>5', None),
     ('bin-data', 'dist', BIN % ('8', digits('0.5')), 'np npq vs data', ('stat', L + CALC1)),
+    # the novice's keys from HOME (critique Jun23 Q12(e)(f)): Conditions, then PGDOWN to the Numbers; the SD is the A1
+    ('bin-sd-jun23q12f', 'os', 'HOME RIGHT RIGHT OK OK DOWN DOWN DOWN 3 2 EXE 0 DOT 4 EXE TOOLS DOWN OK PGDOWN', 'a3 Jun23 Q12f', None),
     ('poi-y422jun19q2a', 'dist', POI % digits('1.6'), 'y422 jun19 Q2a', None),
     ('poi-y432samq4', 'dist', POI % digits('7.4'), 'y432 SAM Q4(i)', None),
     ('poi-data', 'dist', POI % digits('2.5'), 'mean vs variance', ('stat', one_list(POIS_DATA) + CALC1)),
@@ -54,6 +56,9 @@ CASES = [
     ('test-z2', 'stat', HT + ' PGUP PGUP DOWN OK 1 2 NEXTTAB TOOLS 2', '2-Sample Z', None),
     ('int-z1', 'stat', L + ' NEXTTAB PGUP PGUP OK 4 NEXTTAB TOOLS 2', '1-Sample Z Interval', None),
     ('test-linreg', 'stat', HT + ' PGUP PGUP DOWN OK 2 3 NEXTTAB TOOLS 4', 'pmcc test', None),
+    # the novice's keys from HOME (critique Jun23 Q14(b)), then Results > TOOLS > Assumptions for Q14(c): another sample
+    ('test-z1-jun23q14c', 'os', 'HOME RIGHT RIGHT RIGHT OK NEXTTAB OK DOWN DOWN OK DOWN DOWN OK 2 DOWN DOWN 2 4 5 0 0 EXE 5 2 0 0 EXE '
+     '6 4 1 5 2 0 DIV 2 4 EXE 2 4 EXE NEXTTAB TOOLS DOWN OK', 'a3 Jun23 Q14c', None),
     # PG17 Comment
     ('com-outliers', 'stat', one_list(['1', '2', '3', '4', '5', '6', '7', '30']) + CALC1 + ' TOOLS 1 1', 'a3 Nov21 Q13a(ii)', None),
     ('com-remove0-nov21q13b', 'stat', one_list(['0', '140', '145', '150', '155', '160']) + CALC1 + ' TOOLS 1 2 0 EXE', 'a3 Nov21 Q13b', None),
