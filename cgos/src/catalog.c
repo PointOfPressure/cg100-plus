@@ -14,6 +14,9 @@
 #include "os.h"
 #include "osfont.h"
 #include "catalog.h"
+#include "advanced.h"
+#include "giac_fb.h"
+#include "settings.h"
 #include "fn_dist.h"
 #include "fn_stat.h"     /* ST3 */
 #include "eval.h"        /* UX6: ev_angle for the trig hints */
@@ -563,9 +566,16 @@ static int root_menu, extra_menu;   /* of the app */
 static uint16_t view[HIST_MAX];     /* History as shown: set when the Catalog opens */
 static int nview;
 
+/* GIAC1: giac() is the Advanced tube's (advanced.c), and only in a CG100+ built with giac: else it is in no
+   list, search or History */
+static bool adv_hidden(int i)
+{
+    return i >= CAT_ALG_FIRST && i < CAT_ITEMS && (!cg_advanced() || !giac_on()) && !strcmp(item_label(i), "giac()");
+}
+
 static void add(list_t *l, uint16_t name, uint16_t ref)
 {
-    if(l->n >= ROWS_MAX) return;
+    if(l->n >= ROWS_MAX || adv_hidden(ref)) return;
     l->name[l->n] = name;
     l->ref[l->n++] = ref;
 }
@@ -1150,6 +1160,8 @@ static cat_screen_t const screens[] = {
 };
 #define NSCREENS (int)(sizeof screens / sizeof *screens)
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
+#define SETROW0 0xE000                      /* SET2: ... and SETROW0 + i for a setting (settings_search_*) */
+#define NSETROWS 128
 bool catalog_fields;                        /* UX8: a search from a setup field: commands only, no screens */
 bool catalog_go_home;                       /* PFIX4: a screen opened from search was left with HOME */
 bool catalog_area_pick;                     /* NOV1FIX3: the last pick came from an "area" search */
@@ -1230,6 +1242,27 @@ static int screen_score(int s, char const *q)
 }
 static int search_score(int i, char const *q) { return words_score(search_score1, i, q); }
 
+/* SET2: how well setting i answers a word of q: 0 its name starts with it, 1 a later word of the
+   name does, 2 one of its words (settings.c) is it, 3 the word is "setting" or "option", 4 inside
+   its name (3 letters or fewer); 255 no */
+static int set_score1(int i, char const *q)
+{
+    /* (whether the word is "setting" or "option" is the same for every row: worked out once a word) */
+    static char const any[] = "setting settings option options";
+    static char last[32];
+    static bool any_hit;
+    if(strncmp(last, q, sizeof last)) {
+        snprintf(last, sizeof last, "%s", q);
+        any_hit = find_in(any, (int)sizeof any - 1, q, true) >= 2;
+    }
+    char const *l = settings_search_label(i), *k = settings_search_keys(i);
+    int w = find_in(l, (int)strlen(l), q, false);
+    if(w >= 2) return 3 - w;
+    if(*k && find_in(k, (int)strlen(k), q, true) >= 2) return 2;
+    if(any_hit) return 3;
+    return w ? 4 : 255;
+}
+
 /* NOV0FIX2: the tool a question's words mean, listed first for them (dy/dx, chain rule: diff) */
 static struct { char const *label, *words; } const leads[] = {
     { "diff()", "dy dx chain product quotient rule derivative differentiate differentiation" },
@@ -1243,6 +1276,7 @@ static int lead_one(int l, char const *q)
 static bool searchable(int i)
 {
     if(cat_nosearch[i >> 3] >> (i & 7) & 1) return false;
+    if(adv_hidden(i)) return false;         /* GIAC1 */
     /* NOV3FIX3: Further Maths (AQA A-level Maths only): typable, never listed by search */
     static char const *const fm[] = { "cis(", "cisbin(", "induct(", "rootpat(", "mdet(" };
     char const *l = item_label(i);
@@ -1411,6 +1445,12 @@ static int search_fill(char const *q, uint16_t *found)
     }
     for(int k = 0; *q && k < NSCREENS; k++)  /* q only inside a word (TANGENT in cotangent): last */
         if((!catalog_fields || screens[k].kind == SC_TYPE) && screens[k].kind != SC_SAY && ss[k] % MISS == 5 && (!whole || ss[k] < MISS)) found[n++] = (uint16_t)(SCREEN0 + k);
+    /* SET2: every setting by its name, after everything above (so no tool moves for it), and only
+       one that has every word of the query ("dark theme": Theme; "decimal places": Display) */
+    int ns = *q && !catalog_fields ? settings_search_count() : 0;
+    if(ns > NSETROWS) ns = NSETROWS;
+    for(int s = 0; s < MISS && ns; s++)
+        for(int i = 0; i < ns; i++) if(words_score(set_score1, i, q) == s) found[n++] = (uint16_t)(SETROW0 + i);
     return n;
 }
 
@@ -1438,6 +1478,11 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
         else if(i + 1 != sel && k < POP_ROWS - 1) popup_row(y, false, true, false);
         if(k == 0 && !lit) popup_row(y - PITCH, false, true, false);
         if(item >= SCREEN0) snprintf(t, sizeof t, "%s", screens[item - SCREEN0].label);     /* PFIX4 */
+        else if(item >= SETROW0) {
+            /* SET2: a setting and where it is ("Theme  System > CG100+"); its name alone when that is too wide */
+            snprintf(t, sizeof t, "%s  %s", settings_search_label(item - SETROW0), settings_search_where(item - SETROW0));
+            if(44 + os_text_width(OSF_MENU, t) > (n > POP_ROWS ? 340 : 344)) snprintf(t, sizeof t, "%s", settings_search_label(item - SETROW0));
+        }
         else {
         int len = typed_len(item, &open);
         char const *name = item_name(item);
@@ -1460,7 +1505,7 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
 
 bool catalog_search(cursor_t *c)
 {
-    static uint16_t found[CAT_ITEMS + NSCREENS];
+    static uint16_t found[CAT_ITEMS + NSCREENS + NSETROWS];
     char q[72] = "", qs[72];
     int nq = 0, n = 0, sel = 0, top = 0, picked = -1;
     bool fresh = true, capped = false;      /* NOV4FIX1: 64 letters; a word cut by the cap is not searched */
@@ -1501,6 +1546,11 @@ bool catalog_search(cursor_t *c)
     key_wait_release();
     catalog_go_home = false;
     catalog_area_pick = picked >= 0 && nq >= 3 && !strncmp(q, "area", nq < 4 ? (size_t)nq : 4);
+    if(picked >= SETROW0 && picked < SCREEN0) {    /* SET2: a setting: its list or page, the row lit */
+        catalog_go_home = settings_search_open(picked - SETROW0, catalog_behind);
+        catalog_behind = NULL;
+        return true;
+    }
     if(picked >= SCREEN0) {                 /* PFIX4: a screen or a hint */
         cat_screen_t const *sc = &screens[picked - SCREEN0];
         if(sc->kind == SC_TYPE) m2_insert_string(c, sc->l2);       /* NOV0FIX1: cosec( */
@@ -1550,7 +1600,7 @@ bool catalog_run(cursor_t *c, int app)
     for(int pass = 0; pass < 2; pass++)
         for(int i = 0; i < nhist; i++) {
             int item = hist[i] & ~PIN;
-            if(((hist[i] & PIN) != 0) == (pass == 0) && (os_extras || item < CAT_ALG_FIRST))
+            if(((hist[i] & PIN) != 0) == (pass == 0) && (os_extras || item < CAT_ALG_FIRST) && !adv_hidden(item))
                 view[nview++] = (uint16_t)item;
         }
 
@@ -1641,7 +1691,7 @@ bool catalog_run(cursor_t *c, int app)
 bool cat_help_command(int k, char *sig, int size, char const **name)
 {
     for(int h = 0; h < CAT_HELP_N; h++) {
-        if(cat_help_item[h] < CAT_ALG_FIRST) continue;
+        if(cat_help_item[h] < CAT_ALG_FIRST || adv_hidden(cat_help_item[h])) continue;     /* GIAC1 */
         if(k-- == 0) {
             signature(h, sig, size, -1, NULL, NULL, 1);      /* UX6: "if you like:" before what can be left out */
             *name = item_name(cat_help_item[h]);

@@ -128,10 +128,18 @@ uint32_t cg_ms(void)
     return g_ms;
 }
 
+/* BATLOG1: how long the CPU has slept (the key waits' sleeps and cg_sleep_ms)
+   since cg_init: the battery log's awake / asleep split (cg.h) */
+static uint32_t g_slept;
+uint32_t cg_slept_ms(void) { return g_slept; }
+
 void cg_sleep_ms(int ms)
 {
-    if(ms > 0)
+    if(ms > 0) {
+        uint32_t t0 = cg_ms();
         sleep_us((uint64_t)ms * 1000);
+        g_slept += cg_ms() - t0;
+    }
 }
 
 /* BAT1: the clock's timer at ms per tick */
@@ -162,13 +170,13 @@ static void idle_tick(void)
 {
     cg_clock_wait();        /* CLK1: waiting: back to the power mode's own clock */
     cg_remote_idle();
-    uint32_t t = g_ms;
-    if(g_timer < 0) {
+    uint32_t t = g_ms, t0 = cg_ms();
+    if(g_timer < 0)
         sleep_us((uint64_t)g_tick * 1000);
-        return;
-    }
-    while(g_ms == t)
-        sleep();
+    else
+        while(g_ms == t)
+            sleep();
+    g_slept += cg_ms() - t0;
 }
 
 #if defined(GINT_CU) && GINT_CU >= 1
@@ -208,6 +216,7 @@ void cg_idle_for(int ms)
     timer_pause(g_timer);
     int why = cu_wait_ms(ms, CU_WAIT_ANY | (armed ? CU_WAIT_KEY : 0));
     timer_start(g_timer);
+    g_slept += cg_ms() - t0;
     bool now_down = any_down();
     if(down || now_down)
         chord_step((int)(cg_ms() - t0));
@@ -366,7 +375,8 @@ bool cg_init(void)
     if(!safe)
         cg_clock_init();
     trace(2, safe ? "protecting code pages (safe start)" : "protecting code pages");
-    gtlb_init(safe, cg_image_size());
+    if(!cg_flash_mode())        /* FLASH1: run from flash, gint maps the pages: no snapshot, no pinning */
+        gtlb_init(safe, cg_image_size());
     trace(3, "starting the clock");
 
     g_ms = 0;
@@ -425,5 +435,6 @@ static void cg_unprotect(void)
 {
     g_abort_armed = false;
     cg_clock_os();          /* CLK1: (gint's CPG driver also restores it as it leaves) */
-    gtlb_quit();
+    if(!cg_flash_mode())
+        gtlb_quit();
 }
