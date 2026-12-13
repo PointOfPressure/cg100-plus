@@ -153,7 +153,7 @@ check('Dark / Num Ineq: its lit row is Dark\'s lit colour', n > 1000, '%d px' % 
 
 #--- 5. System > CG100+ (SET2; it was Display Settings): a long name ---------------------------------------
 
-ROUTE = 'DOWN DOWN DOWN DOWN RIGHT RIGHT OK UP OK DOWN'     # SET2: System > CG100+ (the last row: UP), Theme
+ROUTE = 'DOWN DOWN DOWN DOWN RIGHT RIGHT OK UP OK'     # SET2: System > CG100+ (the last row: UP), Theme lit first (Level hidden)
 with tempfile.TemporaryDirectory() as st:
     run(ROUTE + ' OK RIGHT RIGHT OK', SIM_STORE=st)
     rc, ppm, log = run(ROUTE, SIM_STORE=st)

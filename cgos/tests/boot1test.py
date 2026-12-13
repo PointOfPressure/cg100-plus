@@ -212,7 +212,7 @@ case('look: at power-on nothing of the mark (no red C)', not any(at(b, 62, 112)[
 # SET2: Start in CG100+ is in System > CG100+ now (the System Manager's last row, UP from the top), a
 # switch as Casio's toggles (OK flips it); it was Power Properties' third row with an Off/On popup
 P = 'UP OK'
-S = P + ' DOWN DOWN DOWN DOWN DOWN'     # Level, Theme, Full Screen, Boot Screen, Power Mode, Start in CG100+
+S = P + ' DOWN DOWN DOWN DOWN'     # Theme, Full Screen, Boot Screen, Power Mode, Start in CG100+ (Level hidden while Advanced adds nothing)
 PP = 'DOWN DOWN DOWN DOWN DOWN OK'      # Power Properties
 _, log = sim(S, app='sys', extra={'SIM_TEXTLOG': '1'})
 case('setting: System > CG100+ has Start in CG100+ ...', re.search(r'TEXT \d+ \d+ Start in CG100\+\n', log) is not None, log[-500:])

@@ -22,3 +22,9 @@ adv_entry_t const *adv_entry(int i);
 /* "Advanced adds: giac commands, more precision" for the Level setting, or NULL when
    Advanced adds nothing yet (then the setting shows no line) */
 char const *adv_summary(void);
+
+/* GIAC2: System > CG100+ > giac Digits: shown (page and search) only in the Advanced tube of a giac build;
+   adv_digits() is the digits giac(...) gives its decimals: 12 (giac's own, the default), 20, 30, 50 or 100 */
+bool adv_digits_shown(void);
+int adv_digits(void);
+extern char const *const adv_digits_names[5];

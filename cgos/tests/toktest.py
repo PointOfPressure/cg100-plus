@@ -86,7 +86,7 @@ def frame(name, keys, app='calc'):
 for n, p in PICK.items():
     p = 'AC ' + p
     same(n + ': DEL takes the whole name', p + ' DEL', 'AC RPAR LEFT')
-    same(n + ': LEFT crosses it in one step', p + ' LEFT', p + ' LEFT LEFT')
+    same(n + ': LEFT crosses it in one step', p + ' LEFT', p + ' LEFT LEFT LEFT LEFT')    # NB1-WRAP: the 2nd LEFT wraps to the end, the 3rd crosses ')', the 4th the name
     same(n + ': LEFT moves', p + ' LEFT', p, False)
     same(n + ': RIGHT crosses it in one step', p + ' LEFT RIGHT', p)
     same(n + ': deleted to an empty line', p + ' RIGHT DEL DEL', 'AC')

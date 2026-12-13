@@ -56,19 +56,21 @@ static bool frac_flip;       /* FORMAT a b/c <-> d/c: not the Fraction Result se
 
 //--- Exact arithmetic ------------------------------------------------------------
 
+static bool ovf;
 static int64_t gcd64(int64_t a, int64_t b)
 {
-    if(a < 0) a = -a;
-    if(b < 0) b = -b;
-    while(b) { int64_t t = a % b; a = b; b = t; }
-    return a;
+    /* NB1: unsigned, so -INT64_MIN is not undefined; a gcd of 2^63 (INT64_MIN with 0 or itself) does not fit:
+       ovf, as an overflowing product, and the value falls back to its double */
+    uint64_t x = a < 0 ? 0 - (uint64_t)a : (uint64_t)a, y = b < 0 ? 0 - (uint64_t)b : (uint64_t)b;
+    while(y) { uint64_t t = x % y; x = y; y = t; }
+    if(x > (uint64_t)INT64_MAX) { ovf = true; return 1; }
+    return (int64_t)x;
 }
 
 static bool small(int64_t v) { return v > -LIM && v < LIM; }
 
 /* Checked 64-bit products and sums: an overflow sets ovf, and the next
-   norm() refuses (the value then falls back to its double) */
-static bool ovf;
+   norm() refuses (the value then falls back to its double) (ovf is declared above gcd64) */
 static int64_t M(int64_t a, int64_t b)
 {
     int64_t r;
@@ -434,9 +436,10 @@ static value_t trig(int fn, value_t x)
 }
 
 /* asin/acos/atan: exact when the answer is a multiple of 15 degrees */
+/* NB1: outside -1..1 is Non-Real ERROR, as the OS (sin\xe5\xca 3, cos\xe5\xca 3) */
 static value_t atrig(int fn, value_t x)
 {
-    if(fn < 2 && (x.d < -1 || x.d > 1)) { err = EV_MATH, ev_reason = "sin\xe5\xca/cos\xe5\xca need a value from -1 to 1"; return inexact(0); }
+    if(fn < 2 && (x.d < -1 || x.d > 1)) { err = EV_NONREAL, ev_reason = "sin\xe5\xca/cos\xe5\xca need a value from -1 to 1"; return inexact(0); }
     double r = fn == 0 ? asin(x.d) : fn == 1 ? acos(x.d) : atan(x.d);
     double k = r / M_PI * 12;
     value_t out;
@@ -1193,10 +1196,11 @@ static bool exact_form(value_t v, cursor_t *c)
         return true;
     }
 
-    /* rational term first, then roots in increasing order */
+    /* rational term first, then roots in decreasing order. NB1 (measured, OS 02.20): sin 75° =
+       (√6+√2)/4, √2+√3 = √3+√2, √2+1 = 1+√2 */
     for(int i = 0; i < v.n; i++)
         for(int j = i + 1; j < v.n; j++)
-            if(v.t[j].s < v.t[i].s) { ev_term_t t = v.t[i]; v.t[i] = v.t[j]; v.t[j] = t; }
+            if((v.t[j].s == 1 && v.t[i].s != 1) || (v.t[i].s != 1 && v.t[j].s > v.t[i].s)) { ev_term_t t = v.t[i]; v.t[i] = v.t[j]; v.t[j] = t; }
     int64_t D = 1;
     for(int i = 0; i < v.n; i++) {
         D = M(D / gcd64(D, v.t[i].q), v.t[i].q);
@@ -1210,6 +1214,14 @@ static bool exact_form(value_t v, cursor_t *c)
         digits += digits_of(n[i]) + (v.t[i].s != 1 ? digits_of(v.t[i].s) : 0);
     }
     if(digits > 10) return false;
+    if(any_root) {
+        /* NB1 (measured, OS 02.20; the User's Guide's limits for the root form): a√b/c only with
+           a < 100, b < 1000 and c < 100, else a decimal (√4215, √1001 = 31.63858404, 100√2,
+           √2/100 are decimals; 99√2, √2/99, 3√111 are not) */
+        if(D >= 100 || v.n > 2) return false;           /* (and two terms at most: 2+√5-√3 = 2.50401717) */
+        for(int i = 0; i < v.n; i++)
+            if(v.t[i].s != 1 && (v.t[i].s >= 1000 || n[i] >= 100 || n[i] <= -100)) return false;
+    }
     if(!any_root && D == 1) { if(as_decimal) return false; put_sum(c, &v, n, true); return true; }
     if(!any_root && !saw_exact && !force_exact) return false;          /* 7÷4 = 1.75 */
     if(!any_root) {

@@ -122,7 +122,7 @@ check('tags are distinct', len(set(TAGS)) == len(TAGS))
 #--- 3. Light is Casio's colours ------------------------------------------------------------
 
 GKEYS = 'RIGHT RIGHT RIGHT RIGHT OK XTT SQUARE MINUS 2 EXE SIN XTT EXE NEXTTAB EXE'
-ROUTE = 'DOWN DOWN DOWN DOWN RIGHT RIGHT OK UP OK DOWN'     # SET2: System > CG100+ (the last row: UP), Theme
+ROUTE = 'DOWN DOWN DOWN DOWN RIGHT RIGHT OK UP OK'     # SET2: System > CG100+ (the last row: UP), Theme lit first (Level hidden)
 SCREENS = [         # (name, keys from HOME)
     ('HOME', ''),
     ('HOME page 2', 'PGDOWN PGDOWN'),

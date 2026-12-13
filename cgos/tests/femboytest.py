@@ -80,7 +80,7 @@ HEART, CURSOR, G0, G1 = c8(0xFFC8E6), c8(0xD81B67), c8(0xC03A7C), c8(0x8456C0)
 
 #--- 2. The route from HOME -------------------------------------------------------------------------
 
-ROUTE = 'DOWN DOWN DOWN DOWN RIGHT RIGHT OK UP OK DOWN'     # SET2: System > CG100+ (the last row: UP), Theme
+ROUTE = 'DOWN DOWN DOWN DOWN RIGHT RIGHT OK UP OK'     # SET2: System > CG100+ (the last row: UP), Theme lit first (Level hidden)
 # THEME2: the picker, three cards a row: Femboy is the last card (the others in the list's order before it)
 ORDER = [n for n, p in PAL if not p.get('ex')] + [n for n, p in PAL if p.get('ex')]
 DOWNS = ' DOWN' * ((N + 2) // 3)

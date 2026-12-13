@@ -300,20 +300,20 @@ case('keys: dead batteries: no picture, the OS\'s quiet off over a black screen'
 # COMBO9: SET2 moved Power-off Animation from Power Properties to System > CG100+, where it is a toggle (OK flips it,
 # the setting is saved at once; no On/Off text): its state is read from CG100P.CFG and from what SHIFT AC does
 PP = 'TAN UP OK'                    # System (TAN), CG100+ (the System Manager's last row: UP), OK
-ROW = ' DOWN DOWN DOWN'             # Level, Theme, Full Screen, then Power-off Animation
+ROW = ' DOWN DOWN'                  # Theme (lit first: Level is hidden while Advanced adds nothing), Full Screen, then Power-off Animation
 enum = open(os.path.join(HERE, '..', 'src', 'settings.h')).read()
 enum = re.sub(r'/\*.*?\*/', '', enum, flags=re.S)
 enum = enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT')]
 slot = [n.strip() for n in enum.split(',') if n.strip()].index('SI_OFFANIM')
 _, err = sim(PP + ROW, extra={'SIM_TEXTLOG': '1'})
-case('setting: from HOME: TAN (System), UP, OK (System > CG100+), 3 DOWN: the Power-off Animation row',
+case('setting: from HOME: TAN (System), UP, OK (System > CG100+), 2 DOWN: the Power-off Animation row',
      'Power-off Animation' in err, err[-300:])
 _, err0 = sim(CALC + ' SHIFT AC ON')
 case('setting: On for a fresh CG100+ (SHIFT AC plays the picture)', 'OFF played' in err0)
 case('setting: Boot Screen is gone from the page', 'Boot Screen' not in err)
 top, _ = sim(PP)
 down3, _ = sim(PP + ROW)
-case('setting: 3 DOWN lights the Power-off Animation row (not the top one)', down3 != top)
+case('setting: 2 DOWN lights the Power-off Animation row (not the top one)', down3 != top)
 w, h, d = ppm(top)
 sb = [y for y in range(0, h) if at(d, w, 381, y) == (0, 0, 0)]
 case('setting: the page has a scrollbar (more rows than shown)', len(sb) > 60, len(sb))

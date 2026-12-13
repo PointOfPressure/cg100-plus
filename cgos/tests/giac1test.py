@@ -51,6 +51,8 @@ STUDENT = [  # (name, command, words in the answer, words not in it)
     ('x/(Ax+B): the one gap of 433k checks', 'integrate(x/(A*x+B),x)',
      ['= (((-1)*(A**(-2))*B*log(Abs((B+(A*x)))))+((A**(-1))*x))'], ['ERROR']),
     ('1/(x^4+1): ln and atan', 'integrate(1/(x^(4)+1),x)', ['atan(', 'log(', '(2**(1/2))'], ['ERROR']),
+    ('GIAC2 1/(x^4+1) tidied: atan(sqrt2 x - 1) and atan(sqrt2 x + 1), not giac\'s atan((x-sqrt2/2)/(sqrt2/2))',
+     'integrate(1/(x^(4)+1),x)', ['atan(((-1)+((2**(1/2))*x)))', 'atan((1+((2**(1/2))*x)))'], ['ERROR']),
     ('x^2 e^x sin x', 'integrate(x^(2)*e^(x)*sin(x),x)', ['= ((E**x)*('], ['ERROR']),
     ('sqrt(x)/(1+x)', 'integrate(sqrt(x)/(1+x),x)', ['= (((-2)*atan((x**(1/2))))+(2*(x**(1/2))))'], ['ERROR']),
     ('1/(2+cos x) (too long for the text line: the 2D answer)', 'integrate(1/(2+cos(x)),x)', ['tan\xe5\xca(', ')+C'], ['ERROR']),
@@ -112,6 +114,22 @@ SOLVE = [  # (name, command, words in the answer, words not in it)
      ['(-1),', ',1,'], ['.', 'ERROR']),
     ('x^4+x+1: No Real Roots (CG100+ alone: No Solution)', 'solve(x^(4)+x+1=0)', ['No Real Roots', '+4 complex roots'], ['No Solution']),
     ('x^4+x+1 typed as an expression', 'solve(x^(4)+x+1)', ['No Real Roots'], ['No Solution']),
+    # GIAC2: three real roots that giac gives only as rootof: the trig form where the angle is a simple multiple of pi
+    ('GIAC2 x^3-3x+1: 2cos(8pi/9), 2cos(4pi/9), 2cos(2pi/9), in order', 'solve(x^(3)-3x+1=0)',
+     ['= [(2*cos(((8/9)*pi))),(2*cos(((4/9)*pi))),(2*cos(((2/9)*pi)))]'], ['.', 'ERROR']),
+    ('GIAC2 8x^3-6x-1 (cos 3t = 1/2): cos(7pi/9), cos(5pi/9), cos(pi/9)', 'solve(8x^(3)-6x-1=0)',
+     ['= [cos(((7/9)*pi)),cos(((5/9)*pi)),cos(((1/9)*pi))]'], ['.', 'ERROR']),
+    ('GIAC2 x^3-3x^2+3 (shifted by 1): 1+2cos(...)', 'solve(x^(3)-3x^(2)+3=0)',
+     ['(1+(2*cos(((8/9)*pi))))', '(1+(2*cos(((2/9)*pi))))'], ['.', 'ERROR']),
+    # GIAC2: letters in the coefficients (CG100+ alone: Math ERROR), checked at 8 sets of values for the letters
+    ('GIAC2 x^4-5Ax^2+4A^2: -2sqrtA, -sqrtA, sqrtA, 2sqrtA', 'solve(x^(4)-5A*x^(2)+4A^(2)=0,x)',
+     ['= [((-2)*(A**(1/2))),((-1)*(A**(1/2))),(A**(1/2)),(2*(A**(1/2)))]'], ['ERROR']),
+    ('GIAC2 x^3-Ax^2-x+A: 1, -1, A (giac\'s order: A\'s place depends on A)', 'solve(x^(3)-A*x^(2)-x+A=0,x)',
+     ['= [1,(-1),A]'], ['ERROR']),
+    ('GIAC2 x^4-A: -A^(1/4), A^(1/4)', 'solve(x^(4)-A=0,x)', ['= [((-1)*(A**(1/4))),(A**(1/4))]'], ['ERROR']),
+    ('GIAC2 x^3-(A+B)x^2+ABx: 0, B, A', 'solve(x^(3)-(A+B)x^(2)+A*B*x=0,x)', ['= [0,B,A]'], ['ERROR']),
+    ('GIAC2 Ax^3+x: 0 and +-sqrt(-A)/A, in order (real for A < 0)', 'solve(A*x^(3)+x=0,x)',
+     ['= [((A**(-1))*(((-1)*A)**(1/2))),0,((-1)*(A**(-1))*(((-1)*A)**(1/2)))]'], ['ERROR']),
 ]
 for name, cmd, yes, no in SOLVE:
     o = answer(cas(cmd))
@@ -125,16 +143,23 @@ SOLVE_CHECKS = [  # (name, command, SIM_GIAC_FAKE or None)
     ('an extra root where there is none', 'solve(x^(4)+x+1=0)', 'list[1]'),
     ('a complex root', 'solve(x^(4)-10x^(2)+1=0)', 'list[-sqrt(2)-sqrt(3),sqrt(2)-sqrt(3),-sqrt(2)+sqrt(3),i]'),
     ('decimals (giac\'s quintic)', 'solve(x^(5)-x-1=0)', None),
-    ('rootof (giac\'s cubic)', 'solve(x^(3)-3x+1=0)', None),
+    ('rootof (giac\'s cubic) and no simple angle: decimals', 'solve(x^(3)-4x+1=0)', None),
     ('a repeated factor: Sturm can\'t count in doubles', 'solve((x^(2)-2)^(2)*(x^(3)+x+1)=0)', None),
+    ('GIAC2 letters: a root that is not one', 'solve(x^(4)-5A*x^(2)+4A^(2)=0,x)', 'list[-sqrt(cg_A),sqrt(cg_A),-2*sqrt(cg_A),3*sqrt(cg_A)]'),
+    ('GIAC2 letters: a root left out', 'solve(x^(4)-5A*x^(2)+4A^(2)=0,x)', 'list[-sqrt(cg_A),sqrt(cg_A),2*sqrt(cg_A)]'),
+    ('GIAC2 letters: a decimal', 'solve(x^(4)-5A*x^(2)+4A^(2)=0,x)', 'list[-sqrt(cg_A),sqrt(cg_A),-2.0*sqrt(cg_A),2*sqrt(cg_A)]'),
+    ('GIAC2 letters: a repeated root everywhere (x-A)^2(x+2A): Sturm can\'t count', 'solve(x^(3)-3A^(2)*x+2A^(3)=0,x)', None),
 ]
 for name, cmd, fake in SOLVE_CHECKS:
     kw = {'SIM_GIAC_FAKE': fake} if fake else {}
     a, b = cas(cmd, SIM), answer(cas(cmd, **kw))
     check('solve checks: ' + name, a.strip() == b.strip(), '%r / %r' % (a[:120], b[:120]))
+# GIAC2: the trig form in Radian only (CG100+'s values are in radians): in Degree the decimals stay
+a, b = cas('solve(x^(3)-3x+1=0)', SIM, SIM_DEG='1'), answer(cas('solve(x^(3)-3x+1=0)', SIM_DEG='1'))
+check('solve checks: GIAC2 x^3-3x+1 in Degree: decimals, as without giac', a.strip() == b.strip() and 'cos' not in b, '%r / %r' % (a[:120], b[:120]))
 # not asked: CG100+'s exact answers, Complex Mode, letters in the coefficients
 for cmd, kw in (('solve(x^(3)-15x-4=0)', {}), ('solve(x^(4)-2=0)', {}), ('solve(x^(4)-10x^(2)+1=0)', {'SIM_ABI': '1'}),
-                ('solve(x^(4)-10A*x^(2)+1=0,x)', {})):
+                ('solve(A*x^(2)+B*x+C=0,x)', {})):     # GIAC2: letters go to giac only where CG100+ can't solve
     a, b = cas(cmd, SIM, **kw), cas(cmd, **kw)
     asked = [l for l in b.splitlines() if l.startswith('GIAC ')]
     check('solve same: %s %s' % (cmd, ' '.join(kw)), a.strip() == answer(b).strip() and not asked, '%r / %r' % (a[:120], answer(b)[:120]))
@@ -246,6 +271,17 @@ check('catalog: without giac in the build, Advanced\'s search has no giac()', 'g
 sysp = 'TAN UP OK'
 check('level: with giac, "Advanced adds: giac commands" under Level', 'Advanced adds: giac commands' in drawn_sim(SIMG, sysp, SIM_APP='os'), '')
 check('level: without giac, no such line (System > CG100+ as before)', 'Advanced adds' not in drawn_sim(SIM, sysp, SIM_APP='os'), '')
+
+# 6. GIAC2: System > CG100+ > giac Digits: the digits of giac(...)'s decimals; the row only in Advanced with giac
+o = answer(cas('giac(1/7.0)', SIM_ADVANCED='1'))
+check('digits: 12 by default (giac\'s own)', '0.142857142857' in o and '0.1428571428571' not in o, repr(o[:80]))
+o = answer(cas('giac(1/7.0)', SIM_ADVANCED='1', SIM_GIACDIGITS='2'))
+check('digits: 30', '0.' + '142857' * 5 in o and '0.' + '142857' * 5 + '1' not in o, repr(o[:80]))
+o = answer(cas('giac(1/7.0)', SIM_ADVANCED='1', SIM_GIACDIGITS='4'))
+check('digits: 100 (the last rounded)', '0.' + '142857' * 16 + '1429' in o, repr(o[:120]))
+check('digits: the row in Advanced with giac', 'giac Digits' in drawn_sim(SIMG, sysp, SIM_APP='os', SIM_ADVANCED='1'), '')
+check('digits: no row in Student (giac build)', 'giac Digits' not in drawn_sim(SIMG, sysp, SIM_APP='os'), '')
+check('digits: no row without giac (Advanced)', 'giac Digits' not in drawn_sim(SIM, sysp, SIM_APP='os', SIM_ADVANCED='1'), '')
 
 print('passed %d of %d' % (passed, total))
 sys.exit(0 if passed == total else 1)

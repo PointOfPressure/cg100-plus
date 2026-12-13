@@ -3,8 +3,8 @@ disttest 547 547
 gttest2 543 552
 eqtest 239 239
 stattest 486 488
-evaltest 20067 20076
-calctest 1865 2015
+evaltest 20068 20077
+calctest 1867 2015
 fndisttest 1815 1815
 vartest 153 153
 catalogtest 655 657
@@ -79,7 +79,7 @@ femboytest 179 179
 pwr1test 88 88
 boot1test 63 63
 bat2test 155 155
-clk1test 83 83
+clk1test 84 84
 ez3test 25 25
 boot2test 72 72
 keys1test 62 62
@@ -88,5 +88,5 @@ basen1test 205 205
 apps1test 108 108
 gint1test 123 123
 opt1test 382 382
-batlogtest 105 105
-giac1test 109 109
+giac1test 129 129
+nb1test 57 57

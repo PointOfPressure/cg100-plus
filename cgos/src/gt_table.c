@@ -69,8 +69,9 @@ static void table_fill(void)
     gt_ntx = 0;
     if(gt_tstep == 0) return;
     double span = (gt_tend - gt_tstart) / gt_tstep;
-    if(span < 0) return;
-    int n = (int)floor(span + 1e-9) + 1;
+    if(!(span >= 0)) return;                    /* (NB1: NaN too) */
+    /* NB1: no (int) of a huge span: it gave a negative row count (-2147483647) that passed the cap */
+    int n = span >= NTABLE ? NTABLE : (int)floor(span + 1e-9) + 1;
     if(n > NTABLE) n = NTABLE;
     for(int i = 0; i < n; i++) {
         double v = gt_tstart + i * gt_tstep;

@@ -2400,6 +2400,7 @@ static int put_name_small(int x, int y, uint16_t fg, int i)
 }
 static int name_w(int i)
 {
+    if(i < 0) return os_text_width(OSF_MATH, "First terms=");     /* NB1: as put_name */
     char const *name = form->f == ap_f ? ap_l[i] : form->f == gp_f ? gp_l[i] : form->f[i].name;
     return os_text_width(OSF_MATH, name) + os_text_width(OSF_MATH, "=");
 }
@@ -2428,7 +2429,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
         uint16_t fg = lit ? OS_WHITE : OS_BLACK;
         if(lit) eq_bar(0, y, at_right(378), y + 23, OS_BLACK);
         int vw = 0;                     /* NOV2FIX1: a series value too wide after its name: the name small */
-        if((form->f == ap_f || form->f == gp_f) && !(edit && i == line)) {
+        if(i >= 0 && (form->f == ap_f || form->f == gp_f) && !(edit && i == line)) {   /* NB1: not cs[-1]/cv[-1] on the First terms row */
             if(cs[i]) {
                 int up, down;
                 m2_measure(cs[i], &vw, &up, &down);

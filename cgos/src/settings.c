@@ -11,6 +11,7 @@
 #include "osfont.h"
 #include "badges.h"
 #include "theme.h"
+#include "advanced.h"
 #include <stddef.h>
 #include <string.h>
 #ifdef M2_HOST
@@ -100,6 +101,7 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_CSVSUB]     = { "Import Sub Name", NULL, T_TOG },
     [SI_CAPTURE]    = { "Capture Format", "Memory\nBitmap", T_LIST },
     [SI_LEVEL]      = { "Level", "Student\nAdvanced", T_LIST },
+    [SI_GIACDIGITS] = { "giac Digits", "12\n20\n30\n50\n100", T_LIST },
 };
 
 /* Each app's list, Casio's order (OS 02.20 frames) */
@@ -656,7 +658,6 @@ static srow_t const sys_rows[] = {
     { "Reset", "System", "factory default defaults clear restore", W_SYS, SP_RESET, 0 },
     /* CG100+'s own: System > CG100+ (sysapp.c) */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
-    { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },
     { "Theme", "System > CG100+", "themes colour colours color colors dark light look appearance", W_CG, SP_CG, SI_THEME },
     { "Full Screen", "System > CG100+", "fullscreen border bigger frame", W_CG, SP_CG, CG_FULL },
     { "Power-off Animation", "System > CG100+", "power off poweroff animation crt screen shutdown boot", W_CG, SP_CG, SI_OFFANIM },
@@ -666,8 +667,13 @@ static srow_t const sys_rows[] = {
     { "Exact ln and e", "System > CG100+", "log logs logarithm logarithms", W_CG, SP_CG, SI_EXACTLOG },
     { "Unlimited Integers", "System > CG100+", "big large integer digits long whole numbers", W_CG, SP_CG, SI_BIGINT },
     { "Error Reasons", "System > CG100+", "error errors reason why math", W_CG, SP_CG, SI_REASONS },
+    /* Level stays last: it is left out of search while the Advanced tube adds nothing (adv_count) */
+    { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },
+    /* GIAC2: giac Digits last: listed only in the Advanced tube of a giac build (adv_digits_shown) */
+    { "giac Digits", "System > CG100+", "giac digits decimal places precision accuracy", W_CG, SP_CG, SI_GIACDIGITS },
 };
 #define NSYS (int)(sizeof sys_rows / sizeof *sys_rows)
+#define NSYS_SHOWN (NSYS - (adv_count() ? 0 : 1) - (adv_digits_shown() ? 0 : 1))
 #define NAPP_MAX 72
 static struct { uint8_t item, app, row; } app_rows[NAPP_MAX];
 static int napp = -1;
@@ -699,13 +705,13 @@ int settings_search_count(void)
         static bool listed;
         if(getenv("SIM_SETLIST") && !listed) {
             listed = true;
-            for(int i = 0; i < napp + NSYS; i++)
+            for(int i = 0; i < napp + NSYS_SHOWN; i++)
                 fprintf(stderr, "SETROW %d|%s|%s|%d\n", i, i < napp ? defs[app_rows[i].item].label : sys_rows[i - napp].label,
                     i < napp ? app_where[app_rows[i].app] : sys_rows[i - napp].where, i < napp ? app_rows[i].row : -1);
         }
     }
 #endif
-    return os_extras ? napp + NSYS : 0;     /* (the plain OS has no search) */
+    return os_extras ? napp + NSYS_SHOWN : 0;     /* (the plain OS has no search) */
 }
 char const *settings_search_label(int i)
 {

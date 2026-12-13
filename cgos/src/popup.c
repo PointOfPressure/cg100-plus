@@ -263,7 +263,7 @@ static void draw_rows(char const *title, popitem_t const *items, int n, int sel,
     /* The screen behind the popup (drawn without dupdate), dimmed, then the panel */
     if(rows != ROWS_ALL) goto list;
     if(!popup_keep_under || OS_SLOW) {
-        behind();
+        if(behind) behind();
         popup_dim();
     }
     if(popup_whole_frame) {
@@ -690,7 +690,7 @@ bool popup_input(char const *label, expr_t *e, void (*behind)(void), int first)
    parameter ." lines at y 86 and 104; one line sits at 104 (Calculate). */
 void popup_message(char const *l1, char const *l2, void (*behind)(void))
 {
-    behind();
+    if(behind) behind();        /* NB1: NULL = over what is on screen (gt_func's Linear Equation passed NULL: a jump to 0) */
     popup_dim();
     for(int r = 0; r < ERR_H; r++)
         for(int c = 0; c < ERR_W; c++) {
@@ -711,7 +711,7 @@ void popup_message(char const *l1, char const *l2, void (*behind)(void))
 /* CG100+ (UX5): the same panel with three lines (the Formula Solver's reasons) */
 void popup_message3(char const *l1, char const *l2, char const *l3, void (*behind)(void))
 {
-    behind();
+    if(behind) behind();
     popup_dim();
     for(int r = 0; r < ERR_H; r++)
         for(int c = 0; c < ERR_W; c++) {

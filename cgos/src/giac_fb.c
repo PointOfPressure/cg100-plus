@@ -1,11 +1,15 @@
 /* GIAC1: giac behind CG100+'s own CAS (giac_fb.h). */
 #include "giac_fb.h"
+#include "advanced.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #ifndef M_PI_2
 #define M_PI_2 1.57079632679489661923       /* (the calculator's math.h has no M_PI_2) */
+#endif
+#ifndef M_PI
+#define M_PI 3.14159265358979323846         /* (nor M_PI) */
 #endif
 #if defined(CG_GIAC) && CG_GIAC
 #include "giac_cg.h"
@@ -486,6 +490,43 @@ static bool same_kind(cx ans, cx q)
     return !(c_has_float(ans) && !c_has_float(q)) && !(!c_free_of(ans, S_I) && c_free_of(q, S_I));
 }
 
+/* GIAC2: giac's answer in CG100+'s tidier form: inside each function (atan, ln, sin, ...) the argument
+   expanded or simplified by CG100+ where that is shorter: atan(sqrt2 (x - sqrt2/2)) is atan(sqrt2 x - 1).
+   Rebuilt through CG100+'s constructors. The caller checks the result equals giac's (giac_same) */
+static cx tidy_args(cx a)
+{
+    int t = c_type(a);
+    if(t == C_NUM || t == C_FLT || t == C_SYM) return a;
+    int n = c_n(a);
+    if(n > 64) return a;
+    cx k[64];
+    for(int i = 0; i < n; i++) k[i] = tidy_args(c_arg(a, i));
+    switch(t) {
+    case C_FN: {
+        cx best = k[0];
+        int sb = giac_size(best);
+        cx cand[2] = { cas_expand(k[0]), cas_simplify(k[0]) };
+        for(int i = 0; i < 2; i++)
+            if(cand[i] && !cas_error && !c_has_float(cand[i]) && giac_size(cand[i]) < sb) { best = cand[i]; sb = giac_size(best); }
+        return c_fn(c_kind(a), best);
+    }
+    case C_POW: return c_pow(k[0], k[1]);
+    case C_MUL: return c_prod(k, n);
+    case C_ADD: return c_sum(k, n);
+    default: return a;
+    }
+}
+static cx tidy(cx F, int v)
+{
+    int e0 = cas_error;
+    char const *w0 = cas_why;
+    cx T = tidy_args(F);
+    bool ok = T && !cas_error;
+    cas_error = e0; cas_why = w0;
+    if(!ok || giac_size(T) >= giac_size(F) || !giac_same(T, F, v)) return F;
+    return T;
+}
+
 cx giac_integrate(cx f, int v)
 {
     giac_why = GIAC_WHY_NONE;
@@ -501,7 +542,7 @@ cx giac_integrate(cx f, int v)
     cas_error = e0; cas_why = w0;
     if(!ok) { giac_why = GIAC_WHY_DIFF; return 0; }
     if(!giac_same(d, f, v)) { giac_why = GIAC_WHY_CHECK; return 0; }
-    return F;
+    return tidy(F, v);                              /* GIAC2: checked F, in a tidier form equal to it */
 }
 
 cx giac_defint(cx f, int v, cx lo, cx hi)
@@ -513,6 +554,117 @@ cx giac_defint(cx f, int v, cx lo, cx hi)
     if(!same_kind(val, f) || !c_free_of(val, v)) { giac_why = GIAC_WHY_KIND; return 0; }
     if(!giac_value_ok(f, v, lo, hi, val)) { giac_why = GIAC_WHY_CHECK; return 0; }
     return val;
+}
+
+/* GIAC2: a cubic a x^3 + b x^2 + c x + d (cf[0..3], numbers) with three different real roots, which giac
+   gives only as rootof: Viete's trig form, x = -b/(3a) + 2 sqrt(-p/3) cos((theta + 2 pi k)/3), k = 0, 1, 2,
+   for the depressed t^3 + p t + q, cos(theta) = (3q/(2p)) sqrt(-3/p); only where theta is a simple multiple
+   of pi (m/n pi, n <= 12: the textbook cubics, as x^3-3x+1 and 8x^3-6x-1), else 0 and the decimals stay.
+   Radian only: CG100+'s values are in radians, so a cos(2pi/9) shown in Degree would read wrong. The roots
+   are checked by the caller as giac's are (each makes the cubic 0, all different, as many as Sturm counts) */
+static cx cubic_trig(cx const *cf)
+{
+    if(cas_angle_unit != 0) return 0;
+    int e0 = cas_error;
+    char const *w0 = cas_why;
+    cx a = cf[3], b = cf[2], c = cf[1], d = cf[0];
+    cx p = c_div(c_sub(c_mul(c_int(3), c_mul(a, c)), c_mul(b, b)), c_mul(c_int(3), c_mul(a, a)));
+    cx q = c_div(c_add(c_sub(c_mul(c_int(2), c_powi(b, 3)), c_mul(c_int(9), c_mul(a, c_mul(b, c)))),
+                       c_mul(c_int(27), c_mul(c_mul(a, a), d))),
+                 c_mul(c_int(27), c_powi(a, 3)));
+    if(cas_error) { cas_error = e0; cas_why = w0; return 0; }
+    double pn = cas_eval(p, NULL), qn = cas_eval(q, NULL);
+    if(!(pn < 0) || !(4 * pn * pn * pn + 27 * qn * qn < 0)) return 0;     /* not three different real roots */
+    double u = 3 * qn / (2 * pn) * sqrt(-3 / pn);
+    if(!(fabs(u) < 1)) return 0;
+    double phi = acos(u) / M_PI;                    /* theta / pi, in (0, 1) */
+    int m = -1, n;
+    for(n = 1; n <= 12; n++) {
+        double t = phi * n;
+        long r = lround(t);
+        if(fabs(t - r) < 1e-9) { m = (int)r; break; }
+    }
+    if(m < 0) return 0;                             /* theta not a simple multiple of pi: decimals */
+    cx A = cas_simplify(c_mul(c_int(2), c_sqrt(c_div(c_neg(p), c_int(3)))));
+    cx sh = cas_simplify(c_div(c_neg(b), c_mul(c_int(3), a)));
+    cx r[3];
+    for(int k = 0; k < 3; k++) {
+        int num = m + 2 * k * n, den = 3 * n;       /* the angle (num/den) pi, put in [0, pi]: cos(2pi - t) = cos t */
+        if(num > den) num = 2 * den - num;
+        r[k] = cas_simplify(c_add(sh, c_mul(A, c_fn(F_COS, c_mul(c_rat(num, den), c_sym(S_PI))))));
+    }
+    if(cas_error) { cas_error = e0; cas_why = w0; return 0; }
+    return c_list(r, 3);
+}
+
+/* GIAC2: a polynomial equation in v whose coefficients have other letters (cf[0..deg], deg >= 3), which CG100+
+   can't solve: giac's roots (free of v, exact, no i), checked at 8 sets of values for the other letters. At
+   each set where the coefficients are numbers and Sturm can count (no repeated root there): every root of
+   giac's that is a real number there makes the polynomial 0, and the different real ones are as many as
+   Sturm counts. At least 4 such sets, 2 of them with real roots; one set against and the answer is turned
+   away. In increasing order where that order is the same at every set where all of them are real (else
+   giac's order: x = A against x = 1 depends on A). 0 if not */
+static cx solve_letters(cx eq, int v, cx const *cf, int deg)
+{
+    for(int i = 0; i <= deg; i++)
+        if(c_has_float(cf[i]) || !c_free_of(cf[i], S_I)) return 0;
+    cx L = ask("solve", eq, v, 0, 0);
+    if(!L) return 0;
+    int n = c_type(L) == C_LIST ? c_n(L) : -1;
+    if(n < 1 || n > PMAX) { giac_why = GIAC_WHY_COUNT; return 0; }
+    cx root[PMAX];
+    for(int i = 0; i < n; i++) {
+        root[i] = c_arg(L, i);
+        if(c_has_float(root[i]) || !c_free_of(root[i], S_I) || !c_free_of(root[i], v)) { giac_why = GIAC_WHY_KIND; return 0; }
+    }
+    static double const vals[8] = { 2.3, 0.37, 5.7, -1.9, -0.61, 13.1, 0.83, -7.3 };
+    double sv[S_COUNT], allx[8][PMAX];
+    int nall = 0;
+    int good = 0, with_roots = 0;
+    for(int k = 0; k < 8; k++) {
+        for(int t = 0; t < S_COUNT; t++) sv[t] = vals[(k + 3 * t) % 8];     /* each letter its own value */
+        sv[v] = NAN;
+        double c[PMAX + 1];
+        bool numbers = true;
+        for(int i = 0; i <= deg; i++) { c[i] = cas_eval(cf[i], sv); if(!isfinite(c[i])) numbers = false; }
+        if(!numbers || c[deg] == 0) continue;
+        int count = giac_sturm_count(c, deg);
+        if(count < 0) continue;                     /* a repeated root at these values: Sturm can't tell */
+        double xv[PMAX], x[PMAX];
+        int nr = 0;
+        bool all_real = true;
+        for(int i = 0; i < n; i++) {
+            xv[i] = cas_eval(root[i], sv);
+            if(isnan(xv[i])) { all_real = false; continue; }    /* not a real number for these values */
+            if(!isfinite(xv[i])) { giac_why = GIAC_WHY_CHECK; return 0; }
+            double val = 0, scale = 0;
+            for(int j = deg; j >= 0; j--) { val = val * xv[i] + c[j]; scale = scale * fabs(xv[i]) + fabs(c[j]); }
+            if(fabs(val) > 1e-9 * scale) { giac_why = GIAC_WHY_CHECK; return 0; }
+            bool again = false;
+            for(int j = 0; j < nr; j++) if(fabs(xv[i] - x[j]) <= 1e-7 * (1 + fabs(xv[i]))) again = true;
+            if(!again) x[nr++] = xv[i];
+        }
+        if(nr != count) { giac_why = GIAC_WHY_COUNT; return 0; }
+        good++;
+        with_roots += nr > 0;
+        if(all_real) memcpy(allx[nall++], xv, sizeof(double) * n);
+    }
+    if(good < 4 || with_roots < 2) { giac_why = GIAC_WHY_COUNT; return 0; }
+    if(nall > 0) {
+        int ord[PMAX];                              /* the order at the first set, then the same at every set? */
+        for(int i = 0; i < n; i++) ord[i] = i;
+        for(int i = 1; i < n; i++)
+            for(int j = i; j > 0 && allx[0][ord[j]] < allx[0][ord[j - 1]]; j--) { int t = ord[j]; ord[j] = ord[j - 1]; ord[j - 1] = t; }
+        bool same = true;
+        for(int k = 1; k < nall && same; k++)
+            for(int i = 1; i < n; i++) if(allx[k][ord[i]] < allx[k][ord[i - 1]]) same = false;
+        if(same) {
+            cx sorted[PMAX];
+            for(int i = 0; i < n; i++) sorted[i] = root[ord[i]];
+            return c_list(sorted, n);
+        }
+    }
+    return c_list(root, n);
 }
 
 /* GIAC1: the real roots of a polynomial equation with number coefficients (degree 3 or more), from giac,
@@ -536,12 +688,16 @@ cx giac_solve_poly(cx eq, int v)
     if(deg < 3) return 0;
     for(int i = 0; i <= deg; i++) {
         int64_t a, b;
-        if(!c_rational(cf[i], &a, &b)) return 0;    /* number coefficients only */
+        if(!c_rational(cf[i], &a, &b)) return solve_letters(eq, v, cf, deg);   /* GIAC2: other letters */
         c[i] = (double)a / (double)b;
     }
     int count = giac_sturm_count(c, deg);
     if(count < 0) { giac_why = GIAC_WHY_COUNT; return 0; }
     cx L = ask("solve", eq, v, 0, 0);
+    if((!L || c_type(L) != C_LIST || c_n(L) != count) && deg == 3 && count == 3) {
+        cx T = cubic_trig(cf);                      /* GIAC2: giac's rootof: the trig form, checked below */
+        if(T) { L = T; giac_why = GIAC_WHY_NONE; }
+    }
     if(!L) return 0;
     if(c_type(L) != C_LIST || c_n(L) != count || count > PMAX) { giac_why = GIAC_WHY_COUNT; return 0; }
     double x[PMAX];
@@ -668,6 +824,7 @@ int giac_line(char const *s, char *out, int size)
     out[0] = 0;
     if(giac_line_text(s, in, sizeof in) < 0 || !in[0]) return GIAC_LINE_SYNTAX;
     giac_cg_limit_ms(0);                     /* Advanced: as long as it takes; AC stops it */
+    giac_cg_digits(adv_digits());            /* GIAC2: System > CG100+ > giac Digits */
     int r = giac_cg_eval(in, out, size, 0);
     if(r == GIAC_CG_OK) return GIAC_LINE_OK;
     if(r == GIAC_CG_SYNTAX) return GIAC_LINE_SYNTAX;

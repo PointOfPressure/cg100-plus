@@ -61,7 +61,8 @@ static void style_mark(int style, int L, int bot, uint16_t colour)
         { { 2, 20, 1 }, { 3, 19, 1 }, { 4, 18, 1 }, { 5, 17, 1 }, { 6, 16, 1 }, { 7, 15, 1 }, { 8, 14, 1 },
           { 9, 13, 1 }, { 10, 12, 1 } } };                                                     /* Thin */
     int top = L + 1;
-    while(top < L + 12 && top < bot && gint_vram[DWIDTH * (FR_Y + top) + FR_X + 10] != colour) top++;
+    /* NB1: rows above the screen (a scrolled list) are skipped, not read before gint_vram[] */
+    while(top < L + 12 && top < bot && (FR_Y + top < 0 || gint_vram[DWIDTH * (FR_Y + top) + FR_X + 10] != colour)) top++;
     if(colour == OS_BLACK || top >= L + 12) return;
     for(int k = 0; k < 13 && top + 1 + k <= bot; k++) {
         if(top + 1 + k < 48) continue;

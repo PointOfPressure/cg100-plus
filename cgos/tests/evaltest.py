@@ -27,7 +27,8 @@ FIXED = [
     # domain and range
     ('1/0', 'ERR2'), ('sqrt(~1)', 'ERR3'), ('ln(0)', 'ERR2'), ('log(~1)', 'ERR3'), ('0^(~1)', 'ERR2'),   # log(~1): OS 1 Dec (CX1): Non-Real ERROR
     ('69!', math.factorial(69)), ('70!', 'ERR2'), ('10^(99)*10', 'ERR2'), ('10^(99)*9', 9e99),
-    ('tan(pi/2)', 'ERR2'), ('asin(2)', 'ERR2'), ('(~8)^(((1)/(3)))', -2), ('(~8)^(((1)/(2)))', 'ERR3'),
+    ('tan(pi/2)', 'ERR2'), ('asin(2)', 'ERR3'), ('acos(3)', 'ERR3'),   # asin(2), acos(3): OS 02.20 11 Dec (NB1): Non-Real ERROR
+    ('(~8)^(((1)/(3)))', -2), ('(~8)^(((1)/(2)))', 'ERR3'),
     ('1+', 'ERR1'), ('2**3', 'ERR1'), ('(2', 2), ('sin(', 'ERR1'), ('1..2', 'ERR1'), ('(2)3', 'ERR1'), ('2~3', 'ERR1'), ('2pi3', 'ERR1'), ('2(3)', 6), ('(2)(3)', 6), ('2pi', 2 * math.pi),
     # complex mode
     ('@abi', None), ('sqrt(~4)', (0, 2)), ('sqrt(~4)*sqrt(~9)', -6), ('@real', None),

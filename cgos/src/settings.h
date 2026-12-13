@@ -73,6 +73,9 @@ enum {
     /* SET2: System > CG100+ > Level (0 Student, the default; 1 Advanced): which tube CG100+ is
        in (advanced.h, cg_advanced). Appended: older CG100P.CFG files load as Student */
     SI_LEVEL,
+    /* GIAC2: System > CG100+ > giac Digits (0 12, the default; 1 20, 2 30, 3 50, 4 100): the digits of giac(...)'s
+       decimals in the Advanced tube of a giac build (advanced.h, adv_digits). Appended: older CG100P.CFG files load */
+    SI_GIACDIGITS,
     SI_COUNT
 };
 

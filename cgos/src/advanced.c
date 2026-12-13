@@ -2,6 +2,7 @@
 #include "advanced.h"
 #include "settings.h"
 #include "os.h"
+#include "giac_fb.h"
 #include <string.h>
 #ifdef M2_HOST
 #include <stdlib.h>
@@ -54,4 +55,13 @@ char const *adv_summary(void)
         strcat(line, s);
     }
     return line;
+}
+
+/* GIAC2: giac Digits (SI_GIACDIGITS) */
+char const *const adv_digits_names[5] = { "12", "20", "30", "50", "100" };
+bool adv_digits_shown(void) { return cg_advanced() && giac_on(); }
+int adv_digits(void)
+{
+    static int const d[5] = { 12, 20, 30, 50, 100 };
+    return d[set_v[SI_GIACDIGITS] % 5];
 }

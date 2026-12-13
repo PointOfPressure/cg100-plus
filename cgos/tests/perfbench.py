@@ -38,7 +38,7 @@ EXES = ('3 FRAC 4 RIGHT PLUS 5 FRAC 6 EXE SQRT 1 2 RIGHT PLUS SQRT 2 7 EXE SIN 6
         'LPAR 2 PLUS SQRT 3 RPAR SQUARE EXE 1 DOT 0 5 POW 1 2 EXE')
 STAT100 = ' '.join(' '.join(str(10 + (i * 37) % 61)) + ' EXE' for i in range(100))
 SC = 'SIN XTT RPAR EXE COS XTT RPAR EXE'
-THEME = 'TAN UP OK DOWN'      # SET2: System (TAN), CG100+ (its last row: UP), OK, Theme (under Level)
+THEME = 'TAN UP OK'      # SET2: System (TAN), CG100+ (its last row: UP), OK: Theme is lit first (Level hidden while Advanced adds nothing)
 
 # (name, what it is, keys from HOME, keys measured (the rest only lead there), extra env)
 SEQ = [

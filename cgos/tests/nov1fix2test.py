@@ -73,8 +73,9 @@ D = lambda n: ' DOWN' * n
 NRF = '1 ' + S('newton') + ' EXE XTT MINUS COS XTT SHIFT LPAR 0 EXE'      # f(x) typed as printed (=0), on Start as
 Q13C = NRF + ' EXE EXE 0 EXE EXE EXE'      # the novice: EXE opens Start as, EXE picks the lit x0, 0, Steps, Execute
 FPF = '1 ' + S('iterative') + ' EXE COS XTT RPAR EXE'                     # Fixed-Point: g(x) = cos x, on Start as
-# 2. AQA 7357/1 Jun23 Q16a, typed as printed in Calculate
-Q16 = '1 FRAC 1 DOWN 1 6 MINUS 9 XTT SQUARE RIGHT RIGHT SHIFT LPAR FRAC ALPHA XTT DOWN 4 MINUS 3 XTT RIGHT PLUS FRAC ALPHA FRAC DOWN 4 PLUS 3 XTT RIGHT EXE'
+# 2. AQA 7357/1 Jun23 Q16a, typed as printed in Calculate (NB1-WRAP: one RIGHT after x^2 leaves the fraction;
+#    a second one, at the end of the line, wraps to its start as on Casio's OS)
+Q16 = '1 FRAC 1 DOWN 1 6 MINUS 9 XTT SQUARE RIGHT SHIFT LPAR FRAC ALPHA XTT DOWN 4 MINUS 3 XTT RIGHT PLUS FRAC ALPHA FRAC DOWN 4 PLUS 3 XTT RIGHT EXE'
 Q16C = ('1 FRAC 3 XTT PLUS 1 DOWN LPAR XTT MINUS 1 RPAR SQUARE LPAR XTT PLUS 2 RPAR RIGHT SHIFT LPAR FRAC ALPHA XTT DOWN XTT MINUS 1 RIGHT '
         'PLUS FRAC ALPHA FRAC DOWN LPAR XTT MINUS 1 RPAR SQUARE RIGHT PLUS FRAC ALPHA SQRT DOWN XTT PLUS 2 RIGHT EXE')
 Q16BAD = Q16.replace('FRAC 1 DOWN 1 6', 'FRAC 1 DOWN 1 7')               # 1/(17-9x^2): no such A, B

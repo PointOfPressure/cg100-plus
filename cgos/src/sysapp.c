@@ -893,6 +893,7 @@ typedef struct { char const *name; uint8_t kind, item; } cgrow_t;
 static cgrow_t const cg_all[] = {
     { "Level", CK_LIST, SI_LEVEL },
     { NULL, CK_LINE, 0 },               /* what Advanced adds (advanced.c): only when it adds something */
+    { "giac Digits", CK_LIST, SI_GIACDIGITS },  /* GIAC2: only in the Advanced tube of a giac build */
     { "Look", CK_HEAD, 0 },
     { "Theme", CK_THEME, SI_THEME },
     { "Full Screen", CK_FULL, CG_FULL },
@@ -918,6 +919,7 @@ static char const *cg_value(cgrow_t const *r)
 {
     if(r->kind == CK_THEME) return palettes[theme_cur].name;
     if(r->item == SI_LEVEL) return level_names[set_v[SI_LEVEL] & 1];
+    if(r->item == SI_GIACDIGITS) return adv_digits_names[set_v[SI_GIACDIGITS] % 5];
     if(r->item == SI_POWERMODE) return pm_names[set_v[SI_POWERMODE] % 3];
     return NULL;
 }
@@ -964,14 +966,28 @@ static void cg_scroll(void)
     if(cg_sel < cg_top) cg_top = cg_sel;
 }
 
-/* item: the setting to light first (SI_*, CG_FULL; anything else: Level) */
-static os_next_t cg_page(int item)
+/* the page's rows, the given setting lit (SI_*, CG_FULL; anything else: the first) */
+static void cg_rows_build(int item)
 {
     cg_n = 0;
     for(int i = 0; i < CG_ALL; i++)
-        if(cg_all[i].kind != CK_LINE || adv_summary()) cg_rows[cg_n++] = &cg_all[i];
+        /* Level and its line only once the Advanced tube adds something (advanced.c): a
+           switch that changes nothing would only confuse */
+        {
+            bool level = cg_all[i].kind == CK_LIST && cg_all[i].item == SI_LEVEL;
+            if(level && !adv_count()) continue;
+            if(cg_all[i].kind == CK_LIST && cg_all[i].item == SI_GIACDIGITS && !adv_digits_shown()) continue;
+            if(cg_all[i].kind != CK_LINE || adv_summary()) cg_rows[cg_n++] = &cg_all[i];
+        }
     cg_sel = 0;
+    while(cg_sel < cg_n - 1 && !cg_lit(cg_sel)) cg_sel++;
     for(int i = 0; i < cg_n; i++) if(cg_lit(i) && cg_rows[i]->item == item) cg_sel = i;
+}
+
+/* item: the setting to light first (SI_*, CG_FULL; anything else: Level) */
+static os_next_t cg_page(int item)
+{
+    cg_rows_build(item);
     cg_top = 0;
     cg_scroll();
     key_wait_release();
@@ -998,13 +1014,15 @@ static os_next_t cg_page(int item)
             if(r->item == SI_LOWER) settings_apply();
             continue;
         }
-        bool level = r->item == SI_LEVEL;
-        int cur = level ? set_v[SI_LEVEL] & 1 : set_v[SI_POWERMODE] % 3;
-        int p = popup_choose(level ? "Level:" : "Power Mode:", level ? level_names : pm_names, level ? 2 : 3, cur, draw_cg);
+        bool level = r->item == SI_LEVEL, digits = r->item == SI_GIACDIGITS;
+        int cur = level ? set_v[SI_LEVEL] & 1 : digits ? set_v[SI_GIACDIGITS] % 5 : set_v[SI_POWERMODE] % 3;
+        int p = popup_choose(level ? "Level:" : digits ? "giac Digits:" : "Power Mode:",
+                             level ? level_names : digits ? adv_digits_names : pm_names, level ? 2 : digits ? 5 : 3, cur, draw_cg);
         if(p >= 0 && p != cur) {
             set_v[r->item] = (uint8_t)p;
             calc_save_settings();
-            if(!level) settings_power_apply();
+            if(!level && !digits) settings_power_apply();
+            if(level) { cg_rows_build(SI_LEVEL); cg_scroll(); }    /* GIAC2: giac Digits comes and goes with Advanced */
         }
     }
 }

@@ -961,7 +961,7 @@ static bool store_ask(int *list)
             ok = true;
             break;
         }
-        if(k == K_AC) { m2_clear(e); c.pos = 0; }
+        if(k == K_AC) { m2_clear(e); c = (cursor_t){ e, 0 }; }    /* NB1: the cursor may have been in a power that is gone now (use after free) */
         else if(k == K_DEL) m2_delete(&c);
         else if(e->n < 2) keypad_type(&c, k);
     }

@@ -199,9 +199,10 @@ static void marker(int x, int L, uint16_t const *bits, bool flip)
         for(int c = 0; c < 15; c++) {
             int b = flip ? 14 - c : c;
             if((bits[r] >> (14 - b)) & 1) {
-                int yy = L + 3 + r;
-                if(yy >= lo && yy <= hi)
-                    gint_vram[DWIDTH * (FR_Y + yy) + FR_X + x + c] = 0x001f;
+                int yy = L + 3 + r, px = FR_X + x + c;
+                /* NB1: and on the screen (a tall field scrolled up has its clip above it too) */
+                if(yy >= lo && yy <= hi && FR_Y + yy >= 0 && FR_Y + yy < DHEIGHT && px >= 0 && px < DWIDTH)
+                    gint_vram[DWIDTH * (FR_Y + yy) + px] = 0x001f;
             }
         }
 }
@@ -1320,6 +1321,10 @@ static void do_action(action_t const *a)
 {
     if(a->kind == A_CLIP) { clip_start(&cur); return; }        /* KEYS1 */
     if(a->kind == A_PASTE) { clip_paste(&cur); return; }
+    /* NB1 (measured, OS 02.20): MINUS first in a ×10 exponent is its sign (2 EXP10 MINUS 3 is 2×10⁻³;
+       CG100+ dropped it and answered 2000) */
+    static action_t const exp_sign = { K_MINUS, A_TEXT, "\x87" };
+    if(in_exp10() && cur.pos == 0 && a->kind == A_TEXT && !strcmp(a->text, "-")) a = &exp_sign;
     if(in_exp10() && !(a->kind == A_TEXT && ((a->text[0] >= '0' && a->text[0] <= '9' && !a->text[1])
                                              || (unsigned char)a->text[0] == 0x87)))
         return;
@@ -1404,9 +1409,17 @@ static void clear_history(void)
 /* APPS1: System > Reset > Main Memory: the history goes too (vars_reset_all clears its record) */
 void calc_reset_memory(void) { clear_history(); }
 
-/* On EXE the history shows a ×10 number in brackets: (1.5×10³) */
+/* On EXE the history shows a ×10 number in brackets: (1.5×10³). NB1 (measured, OS 02.20): inside
+   fractions, roots and the other templates too: 3/(2×10¹), √(5×10²) */
 static void bracket_exp10(expr_t *e)
 {
+    for(int i = 0; i < e->n; i++) {
+        item_t *it = &e->it[i];
+        if(it->a) bracket_exp10(it->a);
+        if(it->b) bracket_exp10(it->b);
+        if(it->c) bracket_exp10(it->c);
+        if(it->d) bracket_exp10(it->d);
+    }
     for(int i = 2; i < e->n; i++) {
         if(e->it[i].kind != IT_POW || e->it[i - 1].kind != IT_CHAR || e->it[i - 1].code != 0xE6F5
            || e->it[i - 2].kind != IT_CHAR || e->it[i - 2].code != 0xE6F4) continue;
@@ -1428,13 +1441,41 @@ static void bracket_exp10(expr_t *e)
 /* A ×10 exponent with more than two digits is a Syntax ERROR */
 static bool exp10_too_long(expr_t const *e)
 {
-    for(int i = 1; i < e->n; i++)
-        if(e->it[i].kind == IT_POW && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code == 0xE6F5) {
+    for(int i = 0; i < e->n; i++) {
+        item_t const *it = &e->it[i];
+        if(i >= 1 && it->kind == IT_POW && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code == 0xE6F5) {
             int digits = 0;
-            for(int k = 0; k < e->it[i].a->n; k++)
-                if(e->it[i].a->it[k].code != 0x87) digits++;
+            for(int k = 0; k < it->a->n; k++)
+                if(it->a->it[k].code != 0x87) digits++;
             if(digits > 2) return true;
         }
+        /* NB1: inside fractions, roots and the other templates too */
+        if((it->a && exp10_too_long(it->a)) || (it->b && exp10_too_long(it->b))
+           || (it->c && exp10_too_long(it->c)) || (it->d && exp10_too_long(it->d))) return true;
+    }
+    return false;
+}
+
+/* NB1 (measured, OS 02.20): where the cursor goes after the Syntax ERROR of a line with a long ×10
+   exponent: at the first ×10 (reading order) with no number before it, just before the ×10
+   (EXP10 7 3 3 EXE, then 1: (1×10⁷³³)); else in the first exponent of more than 2 digits, after
+   its second digit (2 EXP10 7 3 3 EXE, then 9: 2×10⁷³⁹³). false: none found. */
+static bool exp10_fault(expr_t *e, cursor_t *c)
+{
+    for(int i = 0; i < e->n; i++) {
+        item_t *it = &e->it[i];
+        if(i >= 2 && it->kind == IT_POW && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code == 0xE6F5
+           && e->it[i - 2].kind == IT_CHAR && e->it[i - 2].code == 0xE6F4) {
+            item_t const *b = i >= 3 ? &e->it[i - 3] : NULL;
+            bool mant = b && b->kind == IT_CHAR && ((b->code >= '0' && b->code <= '9') || b->code == '.');
+            if(!mant) { c->e = e; c->pos = i - 2; return true; }
+            int digits = 0;
+            for(int k = 0; k < it->a->n; k++)
+                if(it->a->it[k].code != 0x87 && ++digits == 2 && k + 1 < it->a->n) { c->e = it->a; c->pos = k + 1; return true; }
+        }
+        if((it->a && exp10_fault(it->a, c)) || (it->b && exp10_fault(it->b, c))
+           || (it->c && exp10_fault(it->c, c)) || (it->d && exp10_fault(it->d, c))) return true;
+    }
     return false;
 }
 
@@ -1943,7 +1984,11 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
             hist_err_cur.e = NULL;
             if(off >= 0 && !m2_ascii_cursor(e_line, ascii, off, inner && e != EV_SYNTAX, &hist_err_cur)) hist_err_cur.e = NULL;
         }
-        if(long_exp) ev_reason = "A \xa9" "10 exponent has at most 2 digits";
+        if(long_exp) {
+            ev_reason = "A \xa9" "10 exponent has at most 2 digits";
+            cursor_t fc;
+            if(exp10_fault(e_line, &fc)) hist_err_cur = fc;     /* NB1: the cursor where the OS puts it */
+        }
         char const *own = dist_error_name(ev_reason);
         error_popup(own ? own : ev_message(e));
         if(active && hist_err_cur.e) cur = hist_err_cur;
@@ -2518,10 +2563,19 @@ os_next_t calc_run(void)
             do_action(a);
             continue;
         }
-        if((m == MOD_SHIFT || m == MOD_ALOCK_SHIFT) && k == K_EXE && sel < 0 && edit < 0 && !m2_empty(line)) {
-            /* SHIFT EXE (the "\xe2\x89\x88" above EXE): the answer as a decimal */
+        if((m == MOD_SHIFT || m == MOD_ALOCK_SHIFT) && k == K_EXE && sel < 0 && edit < 0 && (!m2_empty(line) || (nhist > 0 && hist[nhist - 1].expr))) {
+            /* SHIFT EXE (the "\xe2\x89\x88" above EXE): the answer as a decimal. NB1 (measured, OS 02.20): on an
+               empty line after an answer it repeats the last calculation, as EXE does, and shows it as a decimal */
+            bool again = m2_empty(line);
+            if(again) {                     /* (as EXE's repeat below, INP2) */
+                m2_free(line);
+                line = m2_copy(hist[nhist - 1].expr, NULL, 0);
+                cur.e = line;
+                cur.pos = line->n;
+            }
             expr_t *was = line;
             execute();
+            if(again && (line != cur.e || !m2_empty(line))) { cur.e = line; cur.pos = line->n; }
             if(line != was && nhist > 0) {
                 entry_t *h = &hist[nhist - 1];
                 h->decimal = true;
@@ -2656,8 +2710,11 @@ os_next_t calc_run(void)
             continue;
         }
         if(k == K_DEL)   m2_delete(&cur);
-        if(k == K_LEFT)  m2_left(&cur);
-        if(k == K_RIGHT) m2_right(&cur);
+        /* NB1 (measured, OS 02.20): at the outer ends of the line the cursor wraps round: LEFT at the
+           start goes to the end, RIGHT at the end to the start (12 RIGHT 3 is 312) */
+        bool outer = !cur.e->parent && cur.e->n > 0;
+        if(k == K_LEFT)  { if(outer && cur.pos == 0) cur.pos = cur.e->n; else m2_left(&cur); }
+        if(k == K_RIGHT) { if(outer && cur.pos == cur.e->n) cur.pos = 0; else m2_right(&cur); }
         if(edit >= 0) {
             /* in a history line: AC empties it, BACK undoes the edit, EXE runs it and the lines below */
             if(k == K_AC) { m2_clear(hist[edit].expr); cur.e = hist[edit].expr; cur.pos = 0; }

@@ -389,7 +389,7 @@ case('src: only lib/clock.c touches the CPG', not cpg, cpg)
 
 # --- sim: a student's keys --------------------------------------------------------------------
 BS = 'TAN DOWN DOWN DOWN DOWN DOWN DOWN OK'      # Battery Settings (Casio's one row)
-PM = 'TAN UP OK DOWN DOWN DOWN DOWN'          # SET2: System > CG100+ (the last row: UP), Power Mode (4 DOWN from Level)
+PM = 'TAN UP OK DOWN DOWN DOWN'          # SET2: System > CG100+ (the last row: UP), Power Mode (3 DOWN from Theme; Level hidden)
 
 
 def sim(keys, store=None, vanilla=False, app='os'):

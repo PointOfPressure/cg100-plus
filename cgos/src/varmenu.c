@@ -121,8 +121,9 @@ static void elements(char *s, double const *v, int n)
    Graph&Table (y is the OS's italic one) */
 static void fn_name(int i, char *out, int size)
 {
-    static char const *const names[4] = { "\xE6\xF1", "r", "Xt", "X" };
-    snprintf(out, size, "%s%d", names[vars_fn_attr(i).type], i + 1);
+    static char const *const names[5] = { "\xE6\xF1", "r", "Xt", "X", "Eq" };     /* NB1: + GT_EQ, as gt_func.c's row_label */
+    unsigned t = vars_fn_attr(i).type;
+    snprintf(out, size, "%s%d", names[t < 5 ? t : 0], i + 1);
 }
 
 /* Row i's name and contents, cut to the row's width */
