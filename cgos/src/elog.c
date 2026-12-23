@@ -65,8 +65,19 @@ static int log_tail(char *out, int size, int lines) { return cu_log_tail(out, si
 //--- the simulator's: plain RAM (kept over its RESTART key), a small log ring ---
 static area_t sim_area[2];
 static area_t *area(void) { return sim_area; }
+#ifdef __APPLE__
+#include <mach-o/getsect.h>
+extern struct mach_header_64 const _mh_execute_header;
+static bool is_fixed(char const *s)
+{
+    unsigned long n = 0;
+    char const *t = (char const *)getsegmentdata(&_mh_execute_header, "__TEXT", &n);
+    return s >= t && s < t + n;
+}
+#else
 extern char __executable_start, __data_start;
 static bool is_fixed(char const *s) { return s >= &__executable_start && s < &__data_start; }
+#endif
 static char const cg_build_id[] = "CGBUILD:sim";
 static char const *cg_os_version(void) { return "02.20.0000"; }
 static char ring[8][96];

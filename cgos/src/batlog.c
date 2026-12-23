@@ -372,20 +372,20 @@ static void draw_page(void (*title)(char const *))
     }
     int y = at_bottom(140);
     rate(line, "on", s.on_drop, s.on_s);
-    os_text(FR_X + 6, FR_Y + y, OSF_MENU, OS_BLACK, line);
+    os_text(FR_X + 18, FR_Y + y, OSF_MENU, OS_BLACK, line);
     rate(line, "off", s.off_drop, s.off_s);
-    os_text(FR_X + 6, FR_Y + y + 18, OSF_MENU, OS_BLACK, line);
+    os_text(FR_X + 18, FR_Y + y + 18, OSF_MENU, OS_BLACK, line);
     double on = s.awake_s + s.asleep_s;
     if(on > 0) { pct(s.awake_s, on, a); sprintf(line, "CPU awake %s of the time on", a); }
     else strcpy(line, "CPU awake: no data yet");
-    os_text(FR_X + 6, FR_Y + y + 36, OSF_MENU, OS_BLACK, line);
+    os_text(FR_X + 18, FR_Y + y + 36, OSF_MENU, OS_BLACK, line);
     if(s.lit_s > 0) {
         pct(s.light_sum / 34, s.lit_s, a);
         pct(s.dim_s, on, b);
         sprintf(line, "Backlight %s, dimmed %s of the time", a, b);
     }
     else strcpy(line, "Backlight: no data yet");
-    os_text(FR_X + 6, FR_Y + y + 54, OSF_MENU, OS_BLACK, line);
+    os_text(FR_X + 18, FR_Y + y + 54, OSF_MENU, OS_BLACK, line);
     #undef YV
 }
 

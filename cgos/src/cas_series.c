@@ -39,7 +39,7 @@ static cx product_series(cx f, int s, int n, bool top)
         if(!st) return 0;
         if(top && !c_free_of(t, s)) {
             if(c_type(t) == C_ADD) {
-                cx q[2];
+                cx q[MAXN + 1];             /* cas_poly writes up to MAXN + 1 */
                 for(int j = 0; j < c_n(t); j++) {
                     cx u = c_arg(t, j), k = 0;
                     if(c_type(u) == C_MUL && c_type(c_arg(u, 0)) == C_NUM) { k = c_arg(u, 0); u = c_div(u, k); }

@@ -389,7 +389,8 @@ case('src: only lib/clock.c touches the CPG', not cpg, cpg)
 
 # --- sim: a student's keys --------------------------------------------------------------------
 BS = 'TAN DOWN DOWN DOWN DOWN DOWN DOWN OK'      # Battery Settings (Casio's one row)
-PM = 'TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN'          # V110FIXES: Power Properties, its third row
+PM = 'TAN DOWN OK DOWN DOWN'             # SYS3: System > Power, Power Mode (2 DOWN)
+BP = 'TAN DOWN DOWN OK'                  # SYS3: System > Battery
 
 
 def sim(keys, store=None, vanilla=False, app='os'):
@@ -431,8 +432,8 @@ def file_at_os(err):
 
 
 _, err = sim(PM)
-case('sim: from HOME: TAN (System), 5 DOWN, OK (Power Properties), 2 DOWN: the row "Power Mode", Normal',
-     re.search(r'TEXT 18 (\d+) Power Mode:\nTEXT \d+ \d+ Normal', last_screen(err)) is not None, last_screen(err)[-300:])
+case('sim: from HOME: TAN (System), DOWN, OK (Power), 2 DOWN: the row "Power Mode", Normal',
+     re.search(r'TEXT 18 (\d+) Power Mode\n(TEXT \d+ \1 Normal)', last_screen(err)) is not None, last_screen(err)[-300:])
 _, err = sim(PM + ' OK')
 ls = last_screen(err)
 case('sim: DOWN, OK: Casio\'s popup "Power Mode:" with Battery Saver, Normal, Fast',
@@ -442,9 +443,9 @@ case('sim: ... and nothing has touched the clock (the default is Normal)', not c
 out_v, err = sim(BS, vanilla=True)
 ls = last_screen(err)
 case('sim: CG100+\'s extras off: Battery Settings is Casio\'s one row only', 'Power Mode' not in ls and 'Alkaline batteries' in ls, ls[-200:])
-_, err = sim(BS)
+_, err = sim(BP)
 ls = last_screen(err)
-case('sim: with the extras too, Battery Settings has no Power Mode (it is in Power Properties)', 'Power Mode' not in ls and 'Alkaline batteries' in ls, ls[-200:])
+case('sim: SYS3: with the extras, Power Mode is not in Battery (it is in System > Power)', 'Power Mode' not in ls and 'Alkaline batteries' in ls, ls[-200:])
 
 
 def ppm(out):
@@ -475,7 +476,7 @@ st = tempfile.mkdtemp(prefix='clk1f')
 keep_cfg(st)
 _, err = sim(PM + ' OK DOWN DOWN OK', store=st)
 case('sim: picking Fast saves it (CG100P.CFG written) and the row shows "Power Mode ... Fast"',
-     'FILE WRITE CG100P.CFG' in err and re.search(r'TEXT 18 \d+ Power Mode:\nTEXT \d+ \d+ Fast\n', last_screen(err)) is not None, last_screen(err)[-200:])
+     'FILE WRITE CG100P.CFG' in err and re.search(r'TEXT 18 (\d+) Power Mode\nTEXT \d+ \1 Fast\n', last_screen(err)) is not None, last_screen(err)[-200:])
 case('sim: ... at the OS\'s clock', not file_at_os(err), file_at_os(err))
 keep_cfg(st)
 _, err = sim('OK 1 PLUS 2 EXE PAUSE=1000 3 MUL 4 EXE PAUSE=100 5 EXE PAUSE=6000 SHIFT AC PAUSE=100 ON 6 EXE', store=st)

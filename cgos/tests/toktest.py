@@ -26,10 +26,7 @@ order = lambda name: re.findall(r"'(\w+)\(\)'", re.search(name + r' = \[(.*?)\]'
 ALG, CALC = order('ALG_ORDER'), order('CALC_ORDER')
 ADV = order('ADVANCED_ONLY')            # GIAC1: Advanced with giac only: not in this build's Catalog
 ALG, CALC = [c for c in ALG if c not in ADV], [c for c in CALC if c not in ADV]
-PICK = {}
-for menu, rows in (('SQUARE', ALG), ('EXP', CALC)):
-    for k, n in enumerate(rows):
-        PICK.setdefault(n, 'CATALOG %s %sOK' % (menu, 'DOWN ' * k))
+from catpick import PICK            # the Catalog's keys for each command
 # name, the keys of its arguments, the same line as text, its answer (one-line Casio text from sim --cas)
 SAMPLE = [
     ('expand', 'LPAR XTT PLUS 1 RPAR SQUARE', 'expand((x+1)^(2))'),
@@ -106,10 +103,10 @@ for text, ans in got:
 CAPS = 'ALPHA SQUARE ALPHA PLUS ALPHA 4 ALPHA XTT ALPHA 8 ALPHA POW LPAR LPAR XTT PLUS 1 RPAR SQUARE RPAR EXE'
 frame('capitals-are-not-the-command', 'AC ' + CAPS)
 # 4. Graph&Table
-frame('gt-first-key', 'CATALOG SQUARE DOWN OK XTT', 'gt')
-frame('gt-in-a-row', '2 PLUS CATALOG SQUARE DOWN OK XTT', 'gt')
-same('gt: DEL takes the whole name', 'CATALOG SQUARE DOWN OK DEL', 'RPAR LEFT', True, 'gt')
-same('gt: LEFT crosses it in one step', '2 CATALOG SQUARE DOWN OK LEFT LEFT', '2 CATALOG SQUARE DOWN OK LEFT LEFT LEFT RIGHT', True, 'gt')     # V110AUDITGRAPH: the start; one more LEFT wraps to the end and RIGHT there to the start, as the OS
-same('gt: LEFT moves', '2 CATALOG SQUARE DOWN OK LEFT', '2 CATALOG SQUARE DOWN OK LEFT LEFT', False, 'gt')
-same('gt: DEL after a digit', '2 CATALOG SQUARE DOWN OK DEL', '2 RPAR LEFT', True, 'gt')
+frame('gt-first-key', 'CATALOG COMMA OK DOWN OK XTT', 'gt')
+frame('gt-in-a-row', '2 PLUS CATALOG COMMA OK DOWN OK XTT', 'gt')
+same('gt: DEL takes the whole name', 'CATALOG COMMA OK DOWN OK DEL', 'RPAR LEFT', True, 'gt')
+same('gt: LEFT crosses it in one step', '2 CATALOG COMMA OK DOWN OK LEFT LEFT', '2 CATALOG COMMA OK DOWN OK LEFT LEFT LEFT RIGHT', True, 'gt')     # V110AUDITGRAPH: the start; one more LEFT wraps to the end
+same('gt: LEFT moves', '2 CATALOG COMMA OK DOWN OK LEFT', '2 CATALOG COMMA OK DOWN OK LEFT LEFT', False, 'gt')
+same('gt: DEL after a digit', '2 CATALOG COMMA OK DOWN OK DEL', '2 RPAR LEFT', True, 'gt')
 print('passed %d of %d' % (good, tot))

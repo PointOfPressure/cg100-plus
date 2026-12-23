@@ -1,22 +1,22 @@
-type list: Differential Equation lit 51e6496b9e527ee5
-DE popup 1cb3ec5dc92b0dbb
+type list: Differential Equation lit ae6bb14588eb8f9b
+DE popup 0ad15ca8fdad42d3
 first order setup 7a52ea26f9119a4f
-first order tools 56b21f87ca4f03e7
-first order descriptions 2c8479ae98d02627
+first order tools 15459231a9dff4ac
+first order descriptions af8dd871ec653a11
 first order typing 176f1b481b75ba8a
 first order filled 638037f52ee1a145
 first order separable, from (0, 2) 519f1ebf22eb1b72
 first order separable, general 9ce27134002fd145
 first order linear, general 69856cb828e1e6bf
 first order linear, general, down a6bc8a36064f68ee
-first order result tools c9b64274d7024586
+first order result tools 0c07f8098e2d7d0d
 first order working 2e3f20e42bbc8411
 first order linear working 74da7a0bb0bbdeaf
 first order missing a0306ac704d606ac
 first order x without y 07e51e4116171d82
 second order setup c331116066752db1
 second order setup, down e131698185952ffc
-second order descriptions c8504e0a9cffc1bc
+second order descriptions be9840f7cddb344a
 second order general 93257eab314c6e60
 second order with conditions 90e025b5cea22646
 second order with conditions, FORMAT 83a7ac6cce594cf2
@@ -26,47 +26,47 @@ second order repeated root, sin x 031d92c18d8047fa
 second order letter K 940eb5f2bb7e62ae
 second order y without dy/dx c254827ee6540a53
 two equations setup 062983fe8a15cc4c
-two equations descriptions f51c6698f5b48778
+two equations descriptions 2b0f2a385e166011
 two equations general ebb5fd312e1aae01
 two equations from (1, 0) 34bb798e316fc726
 two equations working 8b1992684fa0ef50
 two equations not linear 07c52c2b9a917864
-form a DE popup d93207ac404c52a4
+form a DE popup 5392ed8aa1067986
 proportional setup c4bd32c635c9db9a
-proportional descriptions ec2740739d946e09
-proportional rate choice a008e80eb2e16c99
+proportional descriptions c7f04775a0816df8
+proportional rate choice 221abe1e4214603d
 proportional filled 27f92d504eea5d4f
 proportional result 7baa3c6c95fdf32c
-proportional result tools 480fba3f9f942db6
+proportional result tools f3986e2db4ba92ee
 proportional working a32fbbb446f8d9a5
 proportional K kept 6517666d61c92f2d
 proportional not a letter bb397e0c59866020
 solve it: First Order filled in e7a9fb39a0632c69
-solve it: descriptions 6c3467b641805464
+solve it: descriptions 3643735a8fd8a387
 solve it: general f4b0eecfb4103419
 solve it: from T=0, N=200 37a6222fc13da670
 solve it: working 97afd78655508ac2
 solve it: K kept 58c02f2d65ddcb22
 tank setup f9338781cd8a391b
-tank descriptions 2479ab281a0bbbf9
+tank descriptions bcd160c241e66460
 tank result 4e2c230200db9e22
 tank solved from 0 532e54ad795ca512
 forces setup 04d94cc2b852396e
-forces descriptions 11ee39b10283599b
-forces write-as choice f361fd6a0e926c21
+forces descriptions 612bdceb960655e4
+forces write-as choice 86185c4bb2e4146c
 forces V dV/dx 436dc77221671d9f
 forces dV/dT 6c5ade9f51f9d34e
 forces second order 11a8683272ff959a
 forces V dV/dx solved ddab321e3d7c91b9
 linked rates setup 401381e1b91eb250
-linked rates descriptions 9058c5d8f7c6dd25
+linked rates descriptions 63938bbf6262f248
 linked rates general e2a962a46ad4be12
 linked rates at H=3 60a06c7e02807e32
-select: Discrete (Table) lit 00e1ab98597fdef9
-select: Continuous pdf lit 43bdee0e466bc80c
+select: Discrete (Table) lit 79ddcfa7656c00a6
+select: Continuous pdf lit 034371b08c499bcc
 discrete setup d3ac77d91dd6b50f
-discrete tools c29398a79ade4bcb
-discrete descriptions 019ef0a706384607
+discrete tools 215fbc6e8ab93c78
+discrete descriptions bae7c8069971fdad
 discrete fill from lists, none 7a4bb6a5e49f11e5
 discrete typing 842d1f4e2644a7d2
 discrete filled f2e8060c40b0d1e1
@@ -79,19 +79,19 @@ discrete with K, down fb13f647b4dfaa45
 discrete missing P af6610a37fbe9bd7
 discrete empty cf7a42c62b549f33
 continuous setup 685711afdad52a1a
-continuous descriptions 02094bbbb3b81070
+continuous descriptions 2120b51a24b87ddc
 continuous result 380e99c60900fc78
 continuous result, down e115ee8c438f341d
 continuous result, FORMAT 0db3c5631b6d4684
 continuous working 7698990544ff0916
-binomial tools 44a45d40024b0f8f
-geometric tools 287dd66bec47da87
+binomial tools f6319fa902435237
+geometric tools 5c004c4ab4286b70
 least n setup ca49d0711f7340be
-least n descriptions 868194c431cf52f9
+least n descriptions b2a40c776a432e66
 least n result 7a510b4195f2db5d
 least n working 5657ba7a3c8cbb35
 r-th setup 179a1b37f37d81c3
-r-th descriptions ed8bb01c9312ae5b
+r-th descriptions 62840c1d29cc1fc6
 r-th result e18ba5a8894c8a62
 r-th result, FORMAT 24799fefadca85d2
 r-th from Geometric: its p d98947114b3ec094

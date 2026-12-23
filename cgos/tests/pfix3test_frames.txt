@@ -1,13 +1,13 @@
 Q14 "area" search, Area: 4pi, the area 155729776bfac25e
 Q14 "area" search, Area, FORMAT: decimals 499bb1c384671da6
 Q14 "area" search, Area, Working: the area lines c36355c35d8a8822
-Q14 integral template: no area line (not asked) c3d7b754301cb2e8
-Q14 integral template rad: no area line f99718a4c5d92da2
-Q14 integral template, FORMAT: decimals, no area 6aa8744c037e4dc9
-Q14 integral template, FORMAT twice: no area c3d7b754301cb2e8
+Q14 integral template: no area line (not asked) 1bfc071fcbb9c113
+Q14 integral template rad: no area line aca599f48a54f67e
+Q14 integral template, FORMAT: decimals, no area 7496ab699af10e6e
+Q14 integral template, FORMAT twice: no area 1bfc071fcbb9c113
 Q14 integral template, Working: the limits, no area 2fccad87784f6056
 integral template + off: Casio only 37b48bf5e7abe645
-integral template, no crossing: no area line 931930b1bee9a40f
+integral template, no crossing: no area line e701e7e53632883d
 Q14 By Parts with limits: no area line d12dde79a611d462
 Q14 By Parts working: no area lines 603d473f4c74f883
 By Substitution with limits: no area line a1ac83ef427de387
@@ -22,7 +22,7 @@ Q15c Newton-Raphson from x0: x3 = 1.709452022 8198c16eee10597c
 Newton-Raphson from x1 (picked): x4 = 1.709452022 c00d798b97bed37c
 Q15b Newton-Raphson working: the formula as one fraction f829cb327f4086fd
 Q15b Newton-Raphson working: the numbers from x0 bd5bea3448b4e489
-Newton-Raphson descriptions fe18953723c6a967
+Newton-Raphson descriptions 6402137a2cccff2f
 Fixed-Point from x0: rows and Working c1a2af6ee3dba525
 Fixed-Point from x1 (picked) df3db6f5b6e3580b
 Sign Change keeps its sentence 8e6415edecb405ef

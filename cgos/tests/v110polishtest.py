@@ -11,7 +11,7 @@ r"""V110POLISH (REPORT-v110polish.md): what CG100+ added looks as if Casio drew 
              every other pixel black); a theme's is that screen dimmed evenly: a colour becomes one colour, dot or not,
              and black text on the page still reads.
  4. buttons  Draw Graph, Display Table, Execute (Statistics, Distribution), Solver's, selected x every theme: a clean pill.
- 5. icons    every icon (HOME's, Equation's, Distribution's, Prob Sim's, Conic's, System's, Database's), on the page and
+ 5. icons    every icon (HOME's, Equation's, Distribution's, Prob Sim's, Conic's, System's), on the page and
              selected, x every theme: each main colour of it stands off what it is drawn on, and stays a colour.
  6. busy     the turning icon while storage is written, x every theme, framed and Full Screen: only the bar and its ink,
              no box; it turns; the bar is put back.
@@ -168,7 +168,7 @@ for q, n in (('0', 21), ('1', 22)):
 
 # --- 2 and 3. popups and what is behind them ---------------------------------------------------------------
 POPS = {'Exit CG100+': ('', 'TOOLS'), 'Calculate Tools': ('1', 'TOOLS'), 'Catalog': ('1', 'CATALOG'), 'Settings': ('1', 'SETTINGS'),
-        'Tail': ('RIGHT RIGHT OK OK DOWN', 'OK'), 'No data': ('4 NEXTTAB', 'NEXTTAB'), 'Periodic Table Tools': ('SQRT OK', 'TOOLS')}
+        'Tail': ('RIGHT RIGHT OK OK DOWN', 'OK'), 'No data': ('4 NEXTTAB', 'NEXTTAB'), 'Periodic Table Tools': ('SQRT', 'TOOLS')}
 Q0 = {'SIM_HOMEQ': '0'}
 
 
@@ -223,6 +223,10 @@ for t, s, A, P in par(popjob, [(t, s) for t in THEMES for s in POPS]):
     cin, cfr = corner & wht & par2, corner & blk & ~par2 & (a[y0:y1 + 1, x0:x1 + 1] > 200).all(2)
     side = ((xx < 3) | (xx > w - 4)) & ~corner & (yy > 8) & (yy < h - 9)
     line = side & blk & (np.minimum(xx, w - 1 - xx) < 2)
+    # the panel's last 2 columns and rows are Casio's shadow: black (or the theme's near-black) on a dark page, else the frame's colour (theme_popup_shadow)
+    shadow = ((xx > w - 3) | (yy > h - 3)) & blk
+    sh = {tuple(c) for c in T[line & shadow].tolist()}
+    line, cfr = line & ~shadow, cfr & ~shadow
     inside = np.zeros((h, w), bool)
     inside[8:h - 8, 4:w - 4] = True
     cols = {tuple(c) for c in T[line].tolist()}
@@ -230,9 +234,9 @@ for t, s, A, P in par(popjob, [(t, s) for t in THEMES for s in POPS]):
     fr = np.array(sorted(cols)[0]) if cols else np.zeros(3, int)
     pg = np.array(sorted(page)[0]) if page else fr
     check('popup: %s / %s: the panel\'s frame is one colour, its inside the page, its corners only the two' % (t, s),
-          len(cols) == 1 and len(page) <= 1 and (np.abs(pg - rgb(p['bg'])).max() <= 8 or not page)
-          and np.abs(T[cin] - pg).max(initial=0) <= 10 and np.abs(T[cfr] - fr).max(initial=0) <= 10 and (cfr.sum() > 8 or s.startswith('Periodic')),
-          (sorted(cols)[:4], sorted(page)[:4], T[cin][np.abs(T[cin] - pg).max(1) > 10][:3].tolist(), T[cfr][np.abs(T[cfr] - fr).max(1) > 10][:3].tolist()))
+          len(cols) == 1 and (sh == cols or len(sh) == 1 and max(max(sh)) <= 40) and len(page) <= 1 and (np.abs(pg - rgb(p['bg'])).max() <= 8 or not page)
+          and np.abs(T[cin] - pg).max(initial=0) <= 10 and np.abs(T[cfr] - fr).max(initial=0) <= 10 and (cfr.sum() > 4 or s.startswith('Periodic')),
+          (sorted(cols)[:4], sorted(sh)[:4], int(cfr.sum()), sorted(page)[:4], T[cin][np.abs(T[cin] - pg).max(1) > 10][:3].tolist(), T[cfr][np.abs(T[cfr] - fr).max(1) > 10][:3].tolist()))
     # the lit row: Light's black rows inside the panel
     rows = [y for y in range(8, h - 8) if blk[y, 4:w - 14].mean() > .5]
     sel, ink = rgb(p['sel']), rgb(p['sel_ink'])
@@ -344,8 +348,6 @@ for i in range(4):
     ICONS['Conic %d' % i] = ('RIGHT ' * 7 + 'OK ' + 'DOWN ' * i, (296, 378))
 for i in range(8):
     ICONS['System %d' % i] = (SYS + 'DOWN ' * i, (4, 34))
-for i in range(4):
-    ICONS['Database %d' % i] = ('SQRT ' + 'DOWN ' * i, (4, 32))
 ICONS['Question'] = ('RIGHT', None)             # (HOME's own cell, there unless it is turned off)
 def hq(n): return {'SIM_HOMEQ': '1'} if n == 'Question' else Q0
 
@@ -468,18 +470,11 @@ if THM:
 
 # --- 7. the pictures and the generated files -----------------------------------------------------------------------
 ROOT = os.path.join(HERE, '..')
-im = np.asarray(Image.open(ROOT + '/assets/xq_icons.png').convert('RGB')).reshape(-1, 3) if os.path.exists(ROOT + '/assets/xq_icons.png') else np.zeros((1, 3), int)
-u, cnt = np.unique(im, axis=0, return_counts=True)
-main4 = {tuple(c) for c in u[np.argsort(-cnt)[:4]].tolist()}
-blues = [c for c in main4 if max(c) - min(c) > 60]
-eq = np.unique(np.asarray(Image.open(ROOT + '/assets/dist_icons.png').convert('RGB')).reshape(-1, 3), axis=0).astype(int)
-check('art: the added pictures: 84 x 432, 16 colours, black, white and Casio\'s two blues', len(u) == 16 and im.shape[0] == 84 * 432
-      and (0, 0, 0) in main4 and (255, 255, 255) in main4 and len(blues) == 2
-      and all(np.abs(eq - np.array(c)).max(1).min() <= 8 for c in blues), (len(u), main4))
-light = {k: run(v, **Q0) for k, v in {'db': 'SQRT DOWN DOWN DOWN', 'eq': 'RIGHT OK ' + 'DOWN ' * 5, 'dist': 'RIGHT RIGHT OK UP'}.items()}
+# (the rows added to Equation's and Distribution's lists have CG100+'s own logos: assets/logos, src/logos.c)
+light = {k: run(v, **Q0) for k, v in {'eq': 'RIGHT OK ' + 'DOWN ' * 5, 'dist': 'RIGHT RIGHT OK UP'}.items()}
 blue = {k: sorted({tuple(c) for c in v[48:192].reshape(-1, 3).tolist() if c[2] - c[0] > 200}) for k, v in light.items()}
-check('art: no icon in the titles\' pure blue (Database, Equation, Distribution)', all((0, 0, 248) not in v for v in blue.values()) and any(blue.values()), blue)
-for tool, outs in (('mkxqicons', ['assets/xq_icons.png', 'src/xq_lit.h']), ('iconpal', ['src/icon_cols.h'])):
+check('art: no icon in the titles\' pure blue (Equation, Distribution)', all((0, 0, 248) not in v for v in blue.values()) and any(blue.values()), blue)
+for tool, outs in (('mklogos', ['src/logos_data.h']), ('iconpal', ['src/icon_cols.h'])):
     if not os.path.exists(ROOT + '/tools/%s.py' % tool):
         check('art: %s.py' % tool, False, 'missing')
         continue
@@ -515,14 +510,14 @@ with tempfile.TemporaryDirectory() as st:
     p[60:90, 150:190] = (255, 255, 255)
     p[100:140, 100:240] = (200, 40, 40)
     Image.fromarray(p).save(st + '/My files/Sun.png')
-    keys = 'BACK SQRT DOWN DOWN OK OK'
+    keys = 'CATALOG MUL 1 8 EXE'        # HOME's search: SUN
     ref = run(keys, SIM_STORE=st)
     pic = (slice(30, 210), slice(30, 350))
     check('photos: Light: the picture is shown', len(np.unique(ref[pic].reshape(-1, 3), axis=0)) >= 5)
     for t, im in zip(THEMES, par(lambda t: run(keys, SIM_STORE=st, SIM_THEME=t), THEMES)):
         check('photos: %s: a picture in My files keeps its own colours' % t, (im[pic] == ref[pic]).all(), int((im[pic] != ref[pic]).any(2).sum()))
-ref = run('SQRT OK OK', **Q0)[24:52, 200:380]
-for t, im in zip(THEMES, par(lambda t: run('SQRT OK OK TOOLS', SIM_THEME=t, **Q0), THEMES)):
+ref = run('SQRT OK', **Q0)[24:52, 200:380]
+for t, im in zip(THEMES, par(lambda t: run('SQRT OK TOOLS', SIM_THEME=t, **Q0), THEMES)):
     a = im[24:33, 200:380].reshape(-1, 3).astype(float)
     r = ref[:9].reshape(-1, 3).astype(float)
     # (dimmed: brighter pixels stay the brighter: the photo's light and dark, not turned over)
@@ -531,7 +526,7 @@ for t, im in zip(THEMES, par(lambda t: run('SQRT OK OK TOOLS', SIM_THEME=t, **Q0
 
 # --- 9. the new screens --------------------------------------------------------------------------------------------
 FR = {'eq-added': ('RIGHT OK ' + 'DOWN ' * 5, {}), 'eq-added2': ('RIGHT OK ' + 'DOWN ' * 9, {}), 'dist-added': ('RIGHT RIGHT OK UP', {}),
-      'dist-added2': ('RIGHT RIGHT OK UP UP', {}), 'database': ('SQRT DOWN DOWN', {}), 'database2': ('SQRT DOWN DOWN DOWN', {}),
+      'dist-added2': ('RIGHT RIGHT OK UP UP', {}),
       'app-coming': ('RIGHT ' * 20 + 'OK', {}), 'exit': ('TOOLS', {}), 'draw-graph': (GT + ' DOWN', {}), 'execute': ('RIGHT RIGHT OK OK UP', {})}
 J = [(n + ('' if t == 'Light' else '-' + t.lower().replace(' ', '')), k, dict(e, SIM_THEME=t)) for n, (k, e) in FR.items() for t in ('Light', 'Dark', 'OLED', 'Femboy Dark')]
 J += [('eq-added-full', FR['eq-added'][0], {'SIM_FULL': '1'}), ('app-coming-full', FR['app-coming'][0], {'SIM_FULL': '1'}),

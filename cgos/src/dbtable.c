@@ -339,7 +339,10 @@ static void black_page(void)
             for(int x = 300; x < 300 + dx; x++) d[x] = OS_BLACK;
         }
         if(dy > 0) drect(FR_X, FR_Y + 192, FR_X + FR_W - 1, FR_Y + 192 + dy - 1, OS_BLACK);
-        if(dx > 0) drect(FR_X + OS_W, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 191 + dy, OS_BLACK);
+        if(dx > 0) {
+            drect(FR_X + OS_W, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 23, gint_vram[DWIDTH * (FR_Y + 23) + FR_X + OS_W - 1]);
+            drect(FR_X + OS_W, FR_Y + 24, FR_X + FR_W - 1, FR_Y + 191 + dy, OS_BLACK);
+        }
     }
     theme_black_page(FR_X, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 191 + dy);
 }
@@ -386,8 +389,8 @@ static void draw_table(void)
 static void draw_zoom(void)
 {
     status();
-    drect(FR_X, FR_Y + 23, FR_X + 383, FR_Y + 23, OS_WHITE);
-    drect(FR_X, FR_Y + 24, FR_X + 383, FR_Y + 191, OS_BLACK);
+    drect(FR_X, FR_Y + 23, FR_X + at_right(383), FR_Y + 23, OS_WHITE);
+    drect(FR_X, FR_Y + 24, FR_X + at_right(383), FR_Y + at_bottom(191), OS_BLACK);
     db_blit_rect(DBI_ZOOM, 0, 24, 0, 0, 48, 24);
     for(int c = 0; c < 7; c++) db_blit_rect(DBI_ZOOM, 48 + 48 * c, 24, 48 + 48 * (zleft - 1 + c), 0, 48, 24);
     for(int r = 0; r < 6; r++) {

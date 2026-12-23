@@ -156,7 +156,71 @@ void py_char(int x, int y, uint16_t c, unsigned ch)
 static uint32_t rd32(uint32_t a) { uint8_t const *p = OS_AT(a); return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
 static char const *rd_str(uint32_t a) { return a >= 0x80000000u && a < 0x81ff0000u ? (char const *)OS_AT(a) : ""; }
 
-int py_words(void)
+/* PY129: what the + 's Python has and Casio's list has not, in the list's order (in each place: before, after, label,
+   label in All, where) */
+/* (open() and what an open file does are with os: Casio's own lists stay as they are) */
+static py_word_t const own[] = {
+    { ".close(", ")", "close()", ".close()", PW_OS | PW_ALL },
+    { "from os import *", "", "from os import *", "from os import *", PW_OS },
+    { "from time import *", "", "from time import *", "from time import *", PW_TIME },
+    { "import os", "", "import os", "import os", PW_OS },
+    { "import time", "", "import time", "import time", PW_TIME },
+    { "listdir(", ")", "listdir()", "listdir()", PW_OS | PW_ALL },
+    { "localtime(", ")", "localtime()", "localtime()", PW_TIME | PW_ALL },
+    { "mkdir(", ")", "mkdir()", "mkdir()", PW_OS | PW_ALL },
+    { "open(", ",)", "open(,)", "open(,)", PW_OS | PW_ALL },
+    { "os.", "", "os.", "os.", PW_OS },
+    { ".read(", ")", "read()", ".read()", PW_OS | PW_ALL },
+    { ".readline(", ")", "readline()", ".readline()", PW_OS | PW_ALL },
+    { ".readlines(", ")", "readlines()", ".readlines()", PW_OS | PW_ALL },
+    { "remove(", ")", "remove()", "remove()", PW_OS | PW_ALL },
+    { "rename(", ",)", "rename(,)", "rename(,)", PW_OS | PW_ALL },
+    { "rmdir(", ")", "rmdir()", "rmdir()", PW_OS | PW_ALL },
+    { "sleep(", ")", "sleep()", "sleep()", PW_TIME | PW_ALL },
+    { "sleep_ms(", ")", "sleep_ms()", "sleep_ms()", PW_TIME | PW_ALL },
+    { "ticks_diff(", ",)", "ticks_diff(,)", "ticks_diff(,)", PW_TIME | PW_ALL },
+    { "ticks_ms(", ")", "ticks_ms()", "ticks_ms()", PW_TIME | PW_ALL },
+    { "time.", "", "time.", "time.", PW_TIME },
+    { "time(", ")", "time()", "time()", PW_TIME | PW_ALL },
+    { "with open(", ") as f:\r", "with open:", "with open:", PW_OS },
+    { ".write(", ")", "write()", ".write()", PW_OS | PW_ALL },
+};
+#define OWN ((int)(sizeof own / sizeof *own))
+static int words_n(void);
+int py_words(void) { int n = words_n(); return n && os_extras ? n + OWN : n; }
+static bool rom_word(int i, py_word_t *w);
+/* both lists as one, by letter: Casio's word first where they are alike */
+static int order_of(char const *a, char const *b)
+{
+    if(*a == '.') a++;
+    if(*b == '.') b++;
+    for(; ; a++, b++) {
+        int x = tolower((unsigned char)*a), y = tolower((unsigned char)*b);
+        if(x != y || !x) return x - y;
+    }
+}
+bool py_word(int i, py_word_t *w)
+{
+    if(!os_extras) return rom_word(i, w);
+    static short at[OWN];               /* the place of each of own[] in the whole list */
+    static bool made;
+    if(!made && words_n()) {
+        made = true;
+        for(int k = 0, r = 0; k < OWN; k++) {
+            /* (its letters end with the row before the signs: +) */
+            while(rom_word(r, w) && *w->all && *w->all != '+' && order_of(w->all, own[k].all) <= 0) r++;
+            at[k] = (short)(r + k);
+        }
+    }
+    int before = 0;
+    for(int k = 0; k < OWN; k++) {
+        if(at[k] == i) { if(!words_n()) return false; *w = own[k]; return true; }
+        before += at[k] < i;
+    }
+    return rom_word(i - before, w);
+}
+
+static int words_n(void)
 {
     static int n = -1;
     if(n < 0) {
@@ -165,9 +229,9 @@ int py_words(void)
     }
     return n;
 }
-bool py_word(int i, py_word_t *w)
+static bool rom_word(int i, py_word_t *w)
 {
-    if(i < 0 || i >= py_words()) return false;
+    if(i < 0 || i >= words_n()) return false;
     uint32_t a = WORDS + 20 * i;
     *w = (py_word_t){ rd_str(rd32(a)), rd_str(rd32(a + 4)), rd_str(rd32(a + 12)), rd_str(rd32(a + 16)), rd32(a + 8) };
     return true;
@@ -175,7 +239,7 @@ bool py_word(int i, py_word_t *w)
 
 char const *py_rom_file(char const *name, int *n)
 {
-    uint32_t a = !strcmp(name, "turtle.py") ? 0x80701d8cu : !strcmp(name, "matplotlib\\pyplot.py") ? 0x807042a3u : 0;
+    uint32_t a = !strcmp(name, "turtle.py") ? 0x80701d8cu : !strcmp(name, "matplotlib\\pyplot.py") || !strcmp(name, "matplotlib/pyplot.py") ? 0x807042a3u : 0;
     if(!a || !py_words() || memcmp(OS_AT(a), "import casioplot", 16)) return NULL;
     *n = (int)strlen((char const *)OS_AT(a));
     return (char const *)OS_AT(a);

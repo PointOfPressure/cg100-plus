@@ -317,6 +317,153 @@ for name in imgs if Cpu else ():
     case('run %s: with the battery check set the OS takes its deep branch (restart on ON) itself' % name,
          end3 == 'deep', end3)
 
+# --- TBO1: a wake event noted before the off ------------------------------------------------------
+# The OS's own check for ON's stand-ins (cable, 3-pin) runs for real here: an old note must be what
+# ends the off at once, and cg_power_off's emptying of the byte must keep it off.
+EV = {'02.20': (0x803074B4, 0x8C0AFCF8), '02.00': (0x802A2968, 0x8C0AE818)}
+CABLE = 0xA4050162
+
+
+def run_events(name, note, cable, emptied, ticks=40):
+    v, (reader, byte) = V[name], EV[name]
+    img = imgs[name]
+    cpu = IoCpu(open(v['stock'], 'rb').read())
+    delay = v['on_check'] + 0x554
+    n = [0]
+
+    def put(a, x):
+        buf, o, _ = cpu._where(a, 1)
+        buf[o] = x
+
+    def stub(addr):
+        def f(c):
+            if addr == v['sleep']:
+                n[0] += 1
+                if n[0] >= ticks:
+                    raise Stop('off')
+            c.r[0] = 0
+        return f
+    for t in calls_of(img, v['poweroff'])[0]:
+        if t != v['on_check']:
+            cpu.traps[t] = stub(t)
+    cpu.traps[delay] = stub(delay)
+    put(byte, 0 if emptied else note)
+    put(CABLE, 2 if cable else 0)
+    cpu.r[1] = 0
+    cpu.max_steps = 200000
+    try:
+        cpu.call(v['poweroff'], (1,), sp=0x8C0F0000, ret=0x8CF00000)
+        return 'back on', n[0]
+    except Stop as e:
+        return str(e), n[0]
+
+
+if lib:
+    lib.cg_power_events_addr.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p]
+    lib.cg_power_events_addr.restype = ctypes.c_uint32
+for name in imgs if Cpu else ():
+    v = V[name]
+    data = open(v['stock'], 'rb').read()
+    ver = data[0x20020:0x2002A].decode()
+    ask = lambda d: lib.cg_power_events_addr(ver.encode(), v['api'], bytes(d))
+    case('events %s: the byte is 0x%08X' % (name, EV[name][1]), ask(data) == EV[name][1], hex(ask(data)))
+    for off in (0, 13, 27, 0x7a * 4 + 7):
+        bad = bytearray(data)
+        bad[EV[name][0] - 0x80000000 + off] ^= 1
+        case('events %s: reader changed at +%d -> refused' % (name, off), ask(bad) == 0)
+    for note, cable, end in ((0, 0, 'off'), (0, 1, 'off'), (2, 0, 'off'), (2, 1, 'back on'),
+                             (4, 0, 'back on'), (4, 1, 'back on')):
+        r = run_events(name, note, cable, False)
+        case('events %s: note %d, cable %d: %s' % (name, note, cable, end), r[0] == end, r)
+        r = run_events(name, note, cable, True)
+        case('events %s: note %d, cable %d, emptied first: stays off' % (name, note, cable), r[0] == 'off', r)
+# TBO2: the cable's interrupt itself, a level, masked while an add-in runs: PowerOff's own set-up of it
+# and the OS's own handler run. plugged: off, then a cable in, then three offs, as off_in_os leaves
+# things before each (turned: with the sense turned around too).
+SENSE = 0xA414001C
+
+
+class _W:
+    def __init__(self, f):
+        self.f = f
+
+    def read(self, n):
+        return 0
+
+    def write(self, n, x):
+        self.f(x)
+
+
+def run_cable(name, turned, plug_at=0):
+    v, (reader, byte) = V[name], EV[name]
+    cpu = IoCpu(open(v['stock'], 'rb').read())
+    chk = v['on_check']
+    on, handler, delay = chk - 0x17A, chk - 0x21C, chk + 0x554
+    st = dict(masked=True, n=0, plug=0)
+    cpu.io[0xA4140044] = _W(lambda x: x & 0x40 and st.update(masked=True))
+    cpu.io[0xA4140064] = _W(lambda x: x & 0x40 and st.update(masked=False))
+
+    def stub(addr):
+        def f(c):
+            if addr == v['sleep']:
+                st['n'] += 1
+                if st['n'] == st['plug']:
+                    c.wr(CABLE, 1, 2)
+                mode, cab = c.rd(SENSE, 2) >> 12 & 3, c.rd(CABLE, 1) & 2
+                if not st['masked'] and (mode == 3 and cab or mode == 2 and not cab):
+                    keep = c.r[:], c.pc, c.pr, c.t, c.macl, c.mach
+                    c.call(handler, (), sp=c.r[15] - 256, ret=0x8CE00000)
+                    c.r, c.pc, c.pr, c.t, c.macl, c.mach = keep
+                if st['n'] >= 30:
+                    raise Stop('off')
+            c.r[0] = 0
+        return f
+    for t in calls_of(imgs[name], v['poweroff'])[0]:
+        if t not in (chk, on, chk - 0x138):
+            cpu.traps[t] = stub(t)
+    cpu.traps[delay] = stub(delay)
+
+    def off(plug=0):
+        st.update(n=0, plug=plug)
+        s, note = cpu.rd(SENSE, 2), cpu.rd(byte, 1)
+        if turned and cpu.rd(CABLE, 1) & 2 and s & 0x3000 == 0x3000:
+            cpu.wr(SENSE, 2, s & 0xCFFF | 0x2000)
+        cpu.wr(byte, 1, note & ~6)
+        cpu.r[1] = cpu.steps = 0
+        cpu.max_steps = 200000
+        try:
+            cpu.call(v['poweroff'], (1,), sp=0x8C0F0000, ret=0x8CF00000)
+            return 'back on'
+        except Stop as e:
+            return str(e)
+    cpu.wr(SENSE, 2, 0x3000)
+    if plug_at:
+        return [off(plug_at)]
+    out = [off()]
+    for cable in (2, 0):
+        st['masked'] = True
+        cpu.wr(CABLE, 1, cable)
+        out += [off(), off()]
+    return out
+
+
+for name in imgs if Cpu else ():
+    r = run_cable(name, False)
+    case('cable %s: only the byte emptied: the first off after plugging in comes back' % name,
+         r == ['off', 'back on', 'off', 'off', 'off'], r)
+    r = run_cable(name, True)
+    case('cable %s: the sense turned around first: every off stays off, cable in or out' % name,
+         r == ['off'] * 5, r)
+    r = run_cable(name, True, 5)
+    case('cable %s: plugged in while it is off: comes on, as Casio\'s own' % name, r == ['back on'], r)
+
+case('src: off_in_os empties the byte before PowerOff, and puts the notes back after', re.search(
+    r'\*events &= \(uint8_t\)~WAKE_EVENTS;\s*power_off\(message\);\s*if\(old\) \*events \|= old;',
+    open(os.path.join(ROOT, 'lib', 'power.c')).read()) is not None)
+case('src: ... and turns the cable\'s sense around before that', re.search(
+    r'\(\*CABLE_IN & 2\) && \(\*CABLE_SENSE & 0x3000\) == 0x3000\) \{\s*\*CABLE_SENSE = \(\*CABLE_SENSE & 0xcfff\) \| 0x2000;'
+    r'\s*old \|= 2;\s*\}\s*if\(old\) \*events &=', open(os.path.join(ROOT, 'lib', 'power.c')).read()) is not None)
+
 # --- sim ------------------------------------------------------------------------------------------
 def sim(keys, extra=None, app='os'):
     e = dict(os.environ)
@@ -372,8 +519,8 @@ case('src: the old dark loop stays as the fallback (other OS, rig replay)', 'key
 pw = open(os.path.join(ROOT, 'lib', 'power.c')).read()
 # V101TLB: lib/tlb is gone; the code pages stay mapped through the call (lib/codemap.c), nothing to repair after
 case('src: the call is one world switch with the link closed around it, nothing to repair after',
-     re.search(r'gint_world_switch\(GINT_CALL\(ram \? \(void \*\)ram : \(void \*\)a, message \? 1 : 0\)\);\s*if\(cg_power_wake\)', pw)
-     is not None and 0 < pw.find('cg_remote_hold') < pw.find('gint_world_switch(GINT_CALL(ram') and 'gtlb' not in pw and 'return cg_power_off_with(1);' in pw)
+     re.search(r'gint_world_switch\(GINT_CALL\(off_in_os, ram \? \(void \*\)ram : \(void \*\)a, message \? 1 : 0, \(void \*\)ev\)\);\s*if\(cg_power_wake\)', pw)
+     is not None and 0 < pw.find('cg_remote_hold') < pw.find('gint_world_switch(GINT_CALL(off_in_os') and 'gtlb' not in pw and 'return cg_power_off_with(1);' in pw)
 def code_only(path):
     s = open(path, errors='replace').read()
     return re.sub(r'/\*.*?\*/|//[^\n]*', '', s, flags=re.S)

@@ -1,7 +1,7 @@
 """NOV1FIX3: "Show that" with an integral and with an equation, printed notation inside CG+ commands, rform with a
 constant (AQA 7357/1 June 2023 Q8, Q6, Q12b; critique nov1). The novice's paths from HOME (SIM_APP=os, + on, angle
 Degree: the sim's default), answers and method lines read with SIM_TEXTLOG/SIM_MATHLOG. [W] is the Working route: the
-grey row "TOOLS: Working", TOOLS, EXE. Search words are typed as letter keys (A=XTT ... Z=0, space=DOT).
+TOOLS, EXE. Search words are typed as letter keys (A=XTT ... Z=0, space=DOT).
     python3 tests/nov1fix3test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
@@ -66,7 +66,7 @@ LOGW = ['-4x-32=0', '(x+4)(x-8)=0', 'x=-4 or x=8', 'Reject x=-4: x>0 is needed f
 CASES = [
  # (name, keys, vanilla, rad, [must show, in this order], [must not show])
  ('Q8 integrate as printed: -pi/8, the line drawn as read', Q8, False, False,
-  ['integrate(xsin(4x),x,0,', '-(π)/(8)', 'TOOLS: Working'], ['ERROR', 'Area (crosses', 'Calculus: x in radians']),
+  ['integrate(xsin(4x),x,0,', '-(π)/(8)'], ['ERROR', 'Area (crosses', 'Calculus: x in radians']),
  ('Q8 [W]: by parts u, dv/dx, v, uv - integral', Q8 + W, False, False,
   ['Working: integrate', 'By parts: u=x', 'dv/dx=sin(4x)', 'v=-', '(cos(4x))/(4)', 'uv - ∫v(du/dx)dx'], ['Crosses']),
  ('Q8 [W] scrolled: F(x), the limits put in, F(b)-F(a)', Q8 + W + D(6), False, False,
@@ -85,12 +85,12 @@ CASES = [
  ('Q6 Show That: not an identity, the log laws', Q6ST, False, False,
   ['Not an Identity', 'True only for some x: solve Start =', 'Power law:', 'log(x', 'Addition law:'], ['Not Equal', 'differ at']),     # V101WORK: one law a line
  ('Q6 Show That scrolled: quadratic, roots, -4 rejected, exactly one', Q6ST + D(9), False, False, LOGW, ['sign change']),
- ('Q6 Calculate solve: {8}', Q6CALC, False, False, ['2log(x)=log(4)+log(x+8)', '{8}', 'TOOLS: Working'], []),
+ ('Q6 Calculate solve: {8}', Q6CALC, False, False, ['2log(x)=log(4)+log(x+8)', '{8}'], []),
  ('Q6 Calculate [W]: the log laws, no sign change search', Q6CALC + W, False, False,
   ['Working: solve', 'Power law:', 'log(x', 'Addition law:', ')=log(4(x+8))', 'Same log both sides, so', '=4(x+8)'], ['sign change']),     # V101WORK
  ('Q6 Calculate [W] scrolled: roots, -4 rejected, exactly one', Q6CALC + W + D(9), False, False, LOGW, ['sign change']),
  ('Q12b rform with a constant and t: 7 + sqrt17 cos(t + 75.96)', Q12, False, False,
-  ['rform(8-4sin(T)-(1-cos(T)))', '7+√(17)cos(T', '+75.96375653)', 'TOOLS: Working'], ['ERROR', 'Give a sin']),
+  ['rform(8-4sin(T)-(1-cos(T)))', '7+√(17)cos(T', '+75.96375653)'], ['ERROR', 'Give a sin']),
  ('Q12b [W]: R cos a = 1, R sin a = 4, R, tan a = 4', Q12 + W + D(3), False, False,
   ['R cosα=1', 'R sinα=4', 'R=√(1²+4²)', '√(17)', 'tanα=4', 'α=75'], []),
  ('Q12b [W]: the constant stays', Q12 + W, False, False, ['The constant stays: 7', 'The rest: cos(T)-4sin(T)'], []),

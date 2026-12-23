@@ -1904,6 +1904,24 @@ bool sci_run(int i)
         in = 0;
     }
 }
+/* HOME's Science: the subjects, then one's topics. After HOME it opens where it was left, as Database does */
+static char const *subject_name(int i) { return sci_subject(i)->name; }
+bool science_run(void)
+{
+    static int at, top;
+    static bool left;                       /* HOME was pressed inside the subject */
+    bool in = left, home = false;
+    left = false;
+    while(1) {
+        if(!in && list("Science", subject_name, sci_subjects(), &at, &top) < 0) break;
+        db_resume = in;
+        in = false;
+        if(sci_run(at)) { left = home = true; break; }
+    }
+    db_resume = false;
+    key_wait_release();
+    return home;
+}
 bool sci_open(int i)
 {
     sci_form_t const *f = sci_form(i, NULL);

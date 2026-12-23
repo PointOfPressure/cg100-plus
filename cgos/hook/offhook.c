@@ -49,6 +49,7 @@ void *memset(void *d, int c, size_t n);
 int memcmp(void const *a, void const *b, size_t n);
 
 #include "../src/boot.c"
+#include "../src/exam.h"
 
 /* ---- the panel (gint's r61524.c protocol). HOOK_HOST: the host test's
    stand-in (v1pwrtest.py), a 396 x 224 panel with the same window */
@@ -268,6 +269,28 @@ static struct { uint32_t os, off, len, sum, lit, reader, byte; } const restart_o
 };
 static uint8_t const reader_code[12] = { 0xd6, 0x3e, 0x62, 0x60, 0x22, 0x28, 0x00, 0x29, 0x00, 0x0b, 0xca, 0x01 };
 static uint32_t rd32(uint8_t const *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
+/* LOCK: the OS keeps which app is open (its place on HOME, -1 on HOME itself) through that
+   restart and opens it again, before the start hook: CG100+ did not come up after an off inside
+   one of Casio's apps (the emulator, 02.00: Calculate, Statistics). So it is set to HOME as
+   well; what was typed on that app's screen is lost in the restart either way. Its getter
+   (mov.l @(0x8c,pc),r6; rts; mov.l @r6,r0) and its literal are proved as the byte's are. */
+static struct { uint32_t os, getter; } const app_os[] = { { 0x0220, 0x80306BDA }, { 0x0200, 0x802A20B2 } };
+#define APP_OPEN 0xFD801A34u
+static uint8_t const getter_code[6] = { 0xd6, 0x8c, 0x00, 0x0b, 0x60, 0x62 };
+static void app_to_home(uint32_t os)
+{
+    for(unsigned i = 0; i < sizeof app_os / sizeof app_os[0]; i++) {
+        if(app_os[i].os != os) continue;
+        uint8_t const *g = ROM(app_os[i].getter), *lit = ROM(((app_os[i].getter + 4) & ~3u) + 0x8c * 4);
+        uint8_t *w = RAM(APP_OPEN);
+        if(!g || !lit || !w || memcmp(g, getter_code, 6) || rd32(lit) != APP_OPEN) return;
+#ifdef HOOK_HOST
+        memset(w, 0xff, 4);
+#else
+        *(volatile uint32_t *)w = 0xFFFFFFFF;
+#endif
+    }
+}
 /* 1: the byte set (ON restarts the OS); 0: an OS not proved here, nothing written */
 static int restart_on_on(uint32_t os)
 {
@@ -294,7 +317,9 @@ __attribute__((section(".text.main")))
 int hook_main(hook_ctx_t const *ctx)
 {
     if(ctx->size < 32 || ctx->abi != 1 || ctx->id != 1) return 1;
-    if(hook_mode & HOOK_RESTART) restart_on_on(ctx->os);
+    /* LOCK: not in Exam Mode: a restart loses what was typed in it */
+    if((hook_mode & HOOK_RESTART) && !exam_log_on(ROM(EXAM_LOG)) && restart_on_on(ctx->os))
+        app_to_home(ctx->os);
     if((hook_mode & 0xff) == 2) return 1;      /* V101FIX: Power-off Effect Casio: the OS's own off */
 #ifndef HOOK_HOST
     if((uintptr_t)__bss_end > ctx->area1) return 1;

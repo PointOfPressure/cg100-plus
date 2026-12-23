@@ -25,10 +25,7 @@ order = lambda name: re.findall(r"'(\w+)\(\)'", re.search(name + r' = \[(.*?)\]'
 ALG, CALC = order('ALG_ORDER'), order('CALC_ORDER')
 ADV = order('ADVANCED_ONLY')            # GIAC1: Advanced with giac only: not in this build's Catalog
 ALG, CALC = [c for c in ALG if c not in ADV], [c for c in CALC if c not in ADV]
-PICK = {}
-for menu, rows in (('SQUARE', ALG), ('EXP', CALC)):
-    for k, n in enumerate(rows):
-        PICK.setdefault(n, 'CATALOG %s %sOK' % (menu, 'DOWN ' * k))
+from catpick import PICK            # the Catalog's keys for each command
 ns = {}
 exec(re.search(r"\nTT = .*?\nACT = ", src, re.S).group(0)[:-6], ns)
 HELP, OSHELP = {k: v for k, v in ns['HELP'].items() if k not in ADV}, ns['OSHELP']
@@ -204,7 +201,7 @@ BTT = 'HOME OK SHIFT CATALOG FRAC COS 8 9 7 DIV SQUARE MUL DIV EXE 2 1 COMMA 2 5
 has('Q17 from HOME: binomtest H1 hint in words', 'os', BTT, 'H1: 1 changed 2 decreased 3 increased')
 has('Q17 from HOME: binomtest without H1 is refused', 'os', BTT[:-len(' COMMA')] + ' EXE', 'binomtest needs 5 values:')
 if want('Q17 from HOME: binomtest Working'):
-    wr = work_rows('os', BTT + ' 3 EXE TOOLS 5')   # 5 Show Working (TOOLS opens on it after a result here)
+    wr = work_rows('os', BTT + ' 3 EXE TOOLS 4')   # PF1: Show Working is row 4 (TOOLS opens on it after a result here)
     for row in ('H0: p=0.7', 'H1: p>0.7', 'P(X\\x1221)=0.090472', 'Compare with the level: 0.025', 'Critical region: X\\x1223',
                 'Not in the critical region: do not reject H0.'):
         check('Q17 from HOME: binomtest Working ' + row, wr is not None and row in wr, '-> %s' % wr)

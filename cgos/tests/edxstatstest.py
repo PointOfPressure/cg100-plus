@@ -75,7 +75,7 @@ def par(f, xs):
 def joined(r): return ' | '.join(r['texts'])
 
 
-PICK = ['HOME', 'CATALOG'] + word('question') + ['EXE']
+PICK = ['HOME', 'ALPHA', '7', 'ALPHA']
 def form(t, *f):
     """a type by its words, its fields: None empty, a number: that many DOWN in a choice, else typed"""
     ks = PICK + word(t) + ['EXE']
@@ -201,14 +201,14 @@ for b in (1,):                # (AQA: as it was, ux6test and nov4fix2test)
     r = run(C + c('3', '8', '20', '0.4', '1'), b)
     check('BinomialCD, five values: Too many (board %d)' % b, 'Too many values' in ' '.join(r['texts']), joined(r))
     check('P(3<=X<=8) = 0.5920 (board %d)' % b, '0.5919872' in ''.join(run(C + c('3', '8', '20', '0.4') + ['EXE'], b)['texts']))
-def pages(keys, b): return ' '.join(t for f in run(keys, b, SIM_APP='db')['frames'] for x, y, t in f)
-# (Database > Formulae is the fourth row: the sciences are below it)
-DS = 'DOWN DOWN DOWN EXE UP EXE EXE' + ' DOWN' * 50
+def pages(keys, b): return ' '.join(t for f in run(keys, b, SIM_APP='calc')['frames'] for x, y, t in f)
+# (Calculate's CATALOG > Formulae, row B)
+DS = 'CATALOG FRAC UP EXE EXE' + ' DOWN' * 50
 t = pages(DS, 1)
 for s in ('Perth: southern', 'Leuchars, Leeming', '184 days', 'less than 0.05 mm', 'its warmest', 'many 0s', 'oktas', '1 kn=1.15 mph'): check('Large Data Set: ' + s, s in t)
-t = pages('DOWN DOWN DOWN EXE UP EXE DOWN EXE' + ' DOWN' * 40, 1)
+t = pages('CATALOG FRAC UP EXE DOWN EXE' + ' DOWN' * 40, 1)
 for s in ('Negative: as ___ increases,', 'follow a curve', 'highest or lowest', 'unlikely to meet'): check('Statistics in Words: ' + s, s in t)
-t = pages('DOWN DOWN DOWN EXE', 0)
+t = pages('CATALOG FRAC', 0)
 check('AQA: no Statistics Help', 'Statistics Help' not in t and 'Exact Values' in t)
 t = ' '.join(x for f in run(PICK + ['PGDOWN'] * 10, 0)['frames'] for _, _, x in f)
 check('AQA: none of the new types', not any(s in t for s in ('Venn Diagram', 'Two-Way Table', 'Two Normals', 'Expected Profit', 'Same P(S', 'Curve on a Histogram')), t[-300:])

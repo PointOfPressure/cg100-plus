@@ -72,10 +72,10 @@ CASES = []          # (name, keys, rad, vanilla, [shown, in order], [never shown
 for w, first in (('sec', 'sec()  1' + FR + 'cos x'), ('cosec', 'cosec()  1' + FR + 'sin x'), ('cot', 'cot()  1' + FR + 'tan x'),
                  ('secant', 'sec()'), ('cosecant', 'cosec()'), ('cotangent', 'cot()')):
     CASES.append(('search "%s": %s first' % (w, first.split()[0]), S(w), False, False, ['Search: ' + w.upper(), first], ['No Match']))
-ALG = '1 CATALOG UP UP UP EXE' + ' UP' * 7                       # Catalog > Algebra, from its end
+ALG = '1 CATALOG UP UP UP EXE DOWN DOWN EXE UP UP UP'     # Catalog > Algebra > Trigonometry, from its end
 CASES += [
-    ('Catalog > Algebra: sec, cosec, cot rows after the commands', ALG, False, False,
-     ['Catalog', 'Algebra', 'sec x = 1' + FR + 'cos x', 'cosec x = 1' + FR + 'sin x', 'cot x = 1' + FR + 'tan x', 'Less Than'], []),
+    ('Catalog > Algebra > Trigonometry: sec, cosec, cot rows after the commands', ALG, False, False,
+     ['Trigonometry', 'sec x = 1' + FR + 'cos x', 'cosec x = 1' + FR + 'sin x', 'cot x = 1' + FR + 'tan x'], []),
     ('Catalog > Algebra > sec x = 1/cos x: EXE types sec()', ALG + ' EXE 6 0 EXE', False, False, ['sec(60)', '2'], ['ERROR', '))']),
     ('Catalog > Algebra > cot x = 1/tan x: EXE types cot()', ALG + ' DOWN DOWN EXE 4 5 EXE', False, False, ['cot(45)', '1'], ['ERROR', '))']),
     ('Catalog > All > C: cosec() between cos^-1() and cosh()', '1 CATALOG UP EXE DOWN DOWN EXE' + ' DOWN' * 25, False, False,

@@ -1,5 +1,5 @@
 q12a range setup: From, To empty e2ed5f4ae0f58cc1
-q12a range descriptions dc2341930138f7ea
+q12a range descriptions f856c856a9e8b704
 q12a range result: all real x 8512e94e35023239
 q12a range result, down 058ae6fbd0b09822
 q12a range working d888f38400f325f9
@@ -11,35 +11,35 @@ q09 minimum value + off: Casio 35327c6aab98dee2
 q09 maximum value + on: none in the window ea5cb29b16e42973
 1/x minimum + on: none in the window dc465c9d61313690
 x^2-2 minimum + on: unchanged afc9848706c558db
-function tools on y=: Inverse, Composite 3b9732cc69edee71
+function tools on y=: Inverse, Composite b6f2a87a481d3773
 q12b inverse setup b55a5bf317fbdb61
-q12b inverse descriptions 2146eaef54e29fff
+q12b inverse descriptions 938acbf7dda511e2
 q12b inverse result fbb608bcc5491314
 q12b inverse working 68d091459e1c1967
-q12b inverse tools: Draw 74da3298f9678a55
+q12b inverse tools: Draw 036a0f4738eff777
 q12b inverse draw: graph 93ce0e62e2100ac3
 q12b inverse draw: the new row 25a3f7003d47a53f
 q12c inverse of sqrt x c10cdb24610e887d
 q12c inverse of sqrt x draw 27db97b6db184373
 q12d composite setup: g = y2, f = y1 93322c3e788a6853
-q12d composite descriptions 0c7fae45147d2df4
+q12d composite descriptions 31e3fe78b809b5dc
 q12d composite result cafeb89836512017
 q12d composite result, down 43afb9059cbc7c54
 q12d composite draw f24ae0307663c3bd
-typed inverse Q12b ed5c41e9864891ea
+typed inverse Q12b d86fe8f94dbcf996
 typed inverse Q12b working 9365303899f9e468
-typed fnrange all real x Q12a 482e0a2e742ebac0
-typed compose Q12d 9ad860c9ff339dfb
-search COMPOS 55a602c9c5b59a62
-search COMPOSITE 91853e98f2e03591
-search GF 5ac6f5d139fcf347
-search FG 80be00d42ca1862a
-search INVERSE 1e7f467de80bb49c
-search RANGE 52887a775a09cfc3
-search DOMAIN 7c4a582064f2becc
-search ONETOONE c4e16ecb6913a692
-search ONE e64c83ef4439232a
-search MANY d021164598995d22
+typed fnrange all real x Q12a d484b774c4cd8e4c
+typed compose Q12d 8a2fe3fde6e2232a
+search COMPOS 2803957fc4135470
+search COMPOSITE db500ff60404cdbd
+search GF 403235dd6cd22e9a
+search FG 9969cbf7d56f5c2e
+search INVERSE d10a2117836961cb
+search RANGE 6040a987e67dcf05
+search DOMAIN 8ad58fb1fbf9b397
+search ONETOONE 7b1554d41d4183a9
+search ONE 859ed6ccf775b633
+search MANY ccf6c4f4e42931ff
 + off: no Inverse, Composite in TOOLS 5d9d40a3443f96a1
 + off: Graph Solve has no Range 9fa5ba07530f4f3d
 Casio's Sketch > Inverse kept f560717cad823fd2

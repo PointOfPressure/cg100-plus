@@ -43,6 +43,8 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SIM = os.path.join(HERE, '..', 'sim', 'build', 'sim')
 REF = os.path.join(HERE, 'batlog_ref')
 BIN = os.path.expanduser('~/dev/cg100/bin/batlog')
+if not os.path.exists(BIN):         # (no installed copy here: the repo's own, the same file)
+    BIN = os.path.join(HERE, '..', 'tools', 'batlog.py')
 CU = os.path.expanduser('~/dev/cu-loader')
 VERB = '-v' in sys.argv
 RECORD = '--record' in sys.argv
@@ -385,10 +387,10 @@ es = logged(err)
 case('sim: the backlight level (12) and the battery type (Ni-MH: 2 << 4) recorded',
      all(e['light'] == 12 and e['flags'] >> 4 == 2 for e in es))
 P = 'DOWN DOWN DOWN DOWN DOWN DOWN OK'
-# V110FIXES: Power Mode is Power Properties' third row (System > CG100+ since SET2)
-_, err = sim('DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN OK 3 PAUSE=300000', 'sys', B)
+# SYS3: Power Mode is in System > Power, Battery Log is Battery's third row (System's third item)
+_, err = sim('DOWN OK DOWN DOWN OK 3 PAUSE=300000', 'sys', B)
 es = logged(err)
-case('sim: Power Mode set to Fast (Power Properties): the next entry says Fast (2)',
+case('sim: Power Mode set to Fast (System > Power): the next entry says Fast (2)',
      (es[-1]['flags'] >> 2) & 3 == 2 and (es[0]['flags'] >> 2) & 3 == 1, [e['flags'] for e in es])
 _, err = sim('PAUSE=300000', 'os', B, vanilla=True)
 es = logged(err)
@@ -505,26 +507,26 @@ for i in range(14):
 ADC.append(v + 3)
 ADC += [v + 3 - i // 2 for i in range(8)]
 DAY = 'PAUSE=3600000 SHIFT AC PAUSE=28800000 ON PAUSE=1800000'
-LOG = 'DOWN OK'          # (from the page's first row: Battery Log is the second row since SET2/COMBO9)
+CP, P = P, 'DOWN DOWN OK'      # Casio's Battery Settings (extras off); System > Battery
 BD = {'SIM_BATT': '3', 'SIM_BATT_ADC': ','.join(map(str, ADC)), 'SIM_OFF_S': '7200'}
 out, err = sim(P, 'sys', B)
-case('page: Battery Settings with the extras: Battery Log the second row, then Battery Warning (V110FIXES)',
-     texts(err)[-3:] == ['Alkaline batteries', 'Battery Log', 'Battery Warning'] and 'Power Mode' not in ' '.join(texts(err)), texts(err)[-4:])
+case('page: Battery with the extras: Battery Type, Battery Warning, Battery Log',
+     [t for t in texts(err)[-5:] if t != 'Alkaline batteries'][-3:] == ['Battery Type', 'Battery Warning', 'Battery Log'] and 'Power Mode' not in ' '.join(texts(err)), texts(err)[-4:])
 n = far(out, 'settings_rows')
 case('page: ... the frame (batlog_ref/settings_rows.png: %d px apart)' % n, n == 0)
-out, err = sim(P + ' DOWN', 'sys', B)
+out, err = sim(P + ' DOWN DOWN', 'sys', B)
 n = far(out, 'settings_log_row')
 case('page: ... Battery Log selected (batlog_ref/settings_log_row.png: %d px apart)' % n, n == 0)
-out, err = sim(P, 'sys', B, vanilla=True)
+out, err = sim(CP, 'sys', B, vanilla=True)
 case('page: Casio only: the OS\'s one row, no Battery Log (bat2test compares it with the OS: bat_page)',
      'Battery Log' not in err and 'Power Mode' not in err)
-out, err = sim(P + ' DOWN OK', 'sys', B)
+out, err = sim(P + ' DOWN DOWN OK', 'sys', B)
 n = far(out, 'page_start')
 case('page: the log at start: one reading, "not enough data yet" (batlog_ref/page_start.png: %d px apart)' % n,
      n == 0 and 'Each hour on: not enough data yet' in err and 'Battery Log' in texts(err))
-out, err = sim(DAY + ' TAN ' + P + ' DOWN OK', 'os', dict(BD, SIM_BATLOGOUT=os.path.join(tmp, 'day.bin')))
+out, err = sim(DAY + ' TAN ' + P + ' DOWN DOWN OK', 'os', dict(BD, SIM_BATLOGOUT=os.path.join(tmp, 'day.bin')))
 n = far(out, 'page_day')
-case('page: from HOME as written (TAN, 6 DOWN, OK, DOWN, OK) after 1 h on, 8 h off, 30 min on: the graph, '
+case('page: from HOME as written (TAN, 2 DOWN, OK, 2 DOWN, OK) after 1 h on, 8 h off, 30 min on: the graph, '
      'both dates, the four lines (batlog_ref/page_day.png: %d px apart)' % n, n == 0)
 day = pc.decode(open(os.path.join(tmp, 'day.bin'), 'rb').read()) if pc else []
 want = pc.screen_lines(pc.summary(day)) if pc else []
@@ -534,25 +536,25 @@ case('page: ... the hand-worked numbers: down 5.3 an hour on, up 0.3 an hour off
      got[:2] == ['Each hour on: reading down 5.3', 'Each hour off: reading up 0.3'] and got[3].startswith('Backlight 85%'), got)
 case('page: the dates under the graph: the first and last entry (9 Dec 08:00, 9 Dec 17:30)',
      '9 Dec 08:00' in texts(err) and '9 Dec 17:30' in texts(err))
-out, err = sim(DAY + ' TAN ' + P + ' DOWN OK', 'os', dict(BD, SIM_BATT_TYPE='2'))
+out, err = sim(DAY + ' TAN ' + P + ' DOWN DOWN OK', 'os', dict(BD, SIM_BATT_TYPE='2'))
 n = far(out, 'page_day_nimh')
 case('page: Ni-MH: the thresholds move to 465 447 429 402 (batlog_ref/page_day_nimh.png: %d px apart)' % n, n == 0)
-out, err = sim(P + ' DOWN OK', 'sys', dict(B, SIM_FULL='1'))
+out, err = sim(P + ' DOWN DOWN OK', 'sys', dict(B, SIM_FULL='1'))
 n = far(out, 'page_full')
 case('page: Full Screen: the graph to the wider edge (batlog_ref/page_full.png: %d px apart)' % n, n == 0)
-a, _ = sim(P + ' DOWN OK BACK', 'sys', B)
-b, _ = sim(P + ' DOWN', 'sys', B)
-case('page: BACK: Battery Settings again, Battery Log still selected', a == b)
-a, _ = sim('TAN ' + P + ' DOWN OK HOME', 'os', B)
+a, _ = sim(P + ' DOWN DOWN OK BACK', 'sys', B)
+b, _ = sim(P + ' DOWN DOWN', 'sys', B)
+case('page: BACK: Battery again, Battery Log still selected', a == b)
+a, _ = sim('TAN ' + P + ' DOWN DOWN OK HOME', 'os', B)
 b, _ = sim('TAN HOME', 'os', B)
 case('page: HOME leaves for HOME (as HOME from the System Manager)', a == b and len(a) > 1000)
-out, err = sim(P + ' DOWN OK', 'sys', {'SIM_BATT_ADC': '470'})
+out, err = sim(P + ' DOWN DOWN OK', 'sys', {'SIM_BATT_ADC': '470'})
 case('page: no reading known on this OS: it says so plainly', 'No readings: this OS\'s' in err and
      'battery reading is not known' in err)
-out, err = sim('PAUSE=300000 ' + P + ' DOWN OK', 'sys', dict(B, SIM_USB='1'))
+out, err = sim('PAUSE=300000 ' + P + ' DOWN DOWN OK', 'sys', dict(B, SIM_USB='1'))
 case('page: only USB entries: "No readings yet" (the cable was in)', 'No readings yet: one is taken' in err)
-out, err = sim(P + ' DOWN OK', 'sys', B, vanilla=False)
-widths = [int(x) for x in re.findall(r'^TEXTW \d+ \d+ (\d+)', sim(DAY + ' TAN ' + P + ' DOWN OK', 'os',
+out, err = sim(P + ' DOWN DOWN OK', 'sys', B, vanilla=False)
+widths = [int(x) for x in re.findall(r'^TEXTW \d+ \d+ (\d+)', sim(DAY + ' TAN ' + P + ' DOWN DOWN OK', 'os',
                                                                    dict(BD, SIM_TEXTW='1'))[1], re.M)]
 case('page: every line ends inside the screen (384 px)', widths and max(widths) <= 384, max(widths or [0]))
 

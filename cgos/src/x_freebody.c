@@ -8,6 +8,7 @@
    the right, are the Working line. Signs are read at sample values of the
    letters (all positive, angles acute). */
 #include "x_freebody.h"
+#include "theme.h"
 #include "cas.h"
 
 #include <math.h>
@@ -1776,6 +1777,7 @@ static void draw_list(void)
         bool on = r == lit;
         if(k == RW_EXEC) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, on ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(on) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         bool add = k == RW_ADD_POINT || k == RW_ADD_FORCE || k == RW_ADD_EQ;

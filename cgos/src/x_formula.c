@@ -8,6 +8,7 @@
    nothing unknown left must then hold, which throws out the pairs that do not
    belong together. */
 #include "x_formula.h"
+#include "theme.h"
 #include "printed.h"
 #include "catalog.h"
 #include "x_freebody.h"
@@ -2432,6 +2433,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
         bool lit = i == line && !edit;
         if(i == form->nf) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(lit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         uint16_t fg = lit ? OS_WHITE : OS_BLACK;
@@ -2498,16 +2500,6 @@ static void draw_form(void) { draw_form_with(NULL, NULL); }
 
 /* The unknowns that were asked for: four at most (a form has no more
    equations of its own), so they always fit */
-/* NOV2FIX2: the grey row Calculate's answers have, under the results (on the title row when they fill the window) */
-static bool can_work(void);
-static void work_hint(int y)
-{
-    if(!can_work()) return;
-    int w = os_text_width(OSF_MENU, "TOOLS: Working");
-    int hy = y + 19 <= VALUE_Y + WINDOW ? y : 24;
-    os_text(FR_X + at_right(377) - w, FR_Y + hy, OSF_MENU, 0x7bef, "TOOLS: Working");
-}
-
 /* NOV2FIX2: a Working row under the results, small and wrapped as the Solver's extra lines (never cut off); the next y */
 static int small_row(expr_t const *row, int top)
 {
@@ -2550,7 +2542,6 @@ static void draw_result(void)
     res_more = false;
     if(terms_only) {                    /* NOV2FIX2: the terms' lines are the result */
         for(int k = 0; k < terms_n; k++) top = small_row(terms_rows[k], top);
-        work_hint(top);
         eq_tab_bar(TB_SOLVED);
         return;
     }
@@ -2617,7 +2608,6 @@ static void draw_result(void)
         eq_bar(LIST_SB_X, y0, LIST_SB_X, y1, OS_BLACK);
         eq_bar(LIST_SB_X - 1, y0 + 1, LIST_SB_X + 1, y1 - 1, OS_BLACK);
     }
-    work_hint(top);
     eq_tab_bar(TB_SOLVED);
 }
 

@@ -52,8 +52,8 @@ def rows(err):
     for l in err[at + 1:]:
         p = l.split(' ', 3)
         if len(p) == 4 and p[0] == 'TEXT':
-            if p[1] == '44': r.append(tidy(p[3]))
-            elif p[3].startswith('Search:'): title = tidy(p[3])
+            if p[3].startswith('Search:'): title = tidy(p[3])     # (SRCH2: the line starts at x 44 too)
+            elif p[1] == '44': r.append(tidy(p[3]))
     return title, r
 
 YS = '-3,-2.943,-2.752,-2.353,-1.572,0'
@@ -66,7 +66,7 @@ SIGN = '1 SHIFT CATALOG MUL COS COMMA 8 EXE'
 PATHS = [
  # name, keys, pieces the last screen must show (tidied), pieces it must not
  ('Q6 dy/dx: diff from "dy", answer', DIFF, ['7(3x²+5)(x³+5x)⁶'], ['ERROR']),
- ('Q6 dy/dx: the Working has the chain rule', DIFF + ' TOOLS 5', ['Chain rule: u=', 'du/dx=3x', 'dy/dx = dy/du × du/dx'.replace('×', '\\xa9')], []),
+ ('Q6 dy/dx: the Working has the chain rule', DIFF + ' TOOLS 4', ['Chain rule: u=', 'du/dx=3x', 'dy/dx = dy/du × du/dx'.replace('×', '\\xa9')], []),
  ('Q6 "chain" lists diff first', S('chain'), ['diff()  dy/dx: Differentiate'], ['derates']),
  ('Q14a "sign" EXE: the Sign Change screen', SIGN, ['Sign Change', 'f(x)=', 'a=', 'b='], ['signchange(']),
  ('Q14a Sign Change: f(0), f(4), the conclusion', SIGN + ' XTT POW 3 RIGHT MINUS EXP 6 MINUS 2 XTT RIGHT EXE 0 EXE 4 EXE EXE',

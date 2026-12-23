@@ -57,7 +57,7 @@ def texts(err):
 
 
 # app: (its place on CG100+'s HOME (UK order), its badge key, its name, its line)
-NOT_BUILT, COMING = 'Not built yet. HOME or BACK returns.', 'Coming in a future update.'
+COMING = 'Coming in a future update.'
 APPS = {
     'sheet':   (10, 'FRAC',  'Spreadsheet',  None),         # V101SHEET: built (sheet.c)
     'probsim': (16, 'SIN',   'Prob Sim',     None),         # V101PROBSIM: built (probsim.c)
@@ -73,8 +73,7 @@ MODES = {'': {}, '/vanilla': {'SIM_VANILLA': '1'}}
 
 
 def arrows(i, on):
-    c = i + 1 if on and i >= 1 else i       # + on: HOME's Question cell after Calculate (V101FIX)
-    return ' '.join(['DOWN'] * (c // 4) + ['RIGHT'] * (c % 4))
+    return ' '.join(['DOWN'] * (i // 4) + ['RIGHT'] * (i % 4))      # (Question is after Casio's apps)
 
 
 jobs = {}
@@ -83,6 +82,7 @@ for n, (i, k, name, line) in APPS.items():
         jobs[n + m] = (k, env)
         jobs[n + m + '/arrows'] = (arrows(i, not m) + ' EXE', env)
         jobs[n + m + '/on-it'] = (arrows(i, not m), env)
+        jobs[n + m + '/lit'] = (k + ' BACK' if line and not m else arrows(i, not m), env)
         jobs[n + m + '/home'] = (k + ' HOME', env)
         jobs[n + m + '/back'] = (k + ' BACK', env)
 with ThreadPoolExecutor(8) as ex:
@@ -99,7 +99,7 @@ for n, (i, k, name, line) in APPS.items():
                       out and out != res[n + m + '/on-it'][0] and not any('Not built' in x or 'Coming' in x for x in t)
                       and 'LEAVE CG100+' not in err and not re.search(r'^OSAPP ', err, re.M), t)
                 continue
-            want = [name, line] + ([] if line == NOT_BUILT else ['HOME or BACK returns.'])
+            want = [name, line] + ([] if not m else ['HOME or BACK returns.'])       # (+ on: a message over HOME, any key closes it)
             check('page %s%s by %s: %s' % (n, m, key, ' / '.join(want)),
                   all(w in t for w in want) and 'LEAVE CG100+' not in err and not re.search(r'^OSAPP ', err, re.M)
                   and not any('Casio' in x for x in t), t)
@@ -107,7 +107,7 @@ for n, (i, k, name, line) in APPS.items():
 # 2. back -------------------------------------------------------------------------------------------
 for n, (i, k, name, line) in APPS.items():
     for m in MODES:
-        on_it = res[n + m + '/on-it'][0]
+        on_it = res[n + m + '/lit'][0]
         for how in ('home', 'back'):
             out, err = res[n + m + '/' + how]
             if line is None and how == 'back':      # V101SHEET, V101PROBSIM, V110GEOM, V110CONIC: measured: BACK on the grid / list / drawing does nothing
@@ -139,7 +139,7 @@ check('src: Financial is built (V110FIN: fin.c, no stub)', 'fin_run' not in stub
 check('src: Python is built (V110PYTHON: python.c, no stub)', 'python_run' not in stubs and 'python_run' not in later and 'os_next_t python_run(void)' in src('cgos/src/python.c'), later)
 check('src apps.c: the last one is app_coming ("Coming in a future update")',
       later == {'econ_run'}, later)
-check('src apps.c: both pages\' lines', NOT_BUILT in appsc and COMING in appsc and '"HOME or BACK returns."' in appsc)
+check('src apps.c: the page\'s lines', 'Not built yet' not in appsc and COMING in appsc and '"HOME or BACK returns."' in appsc)
 said = []
 for d in ('cgos/src', 'lib'):
     for f in sorted(os.listdir(os.path.join(ROOT, d))):

@@ -22,10 +22,10 @@ trig solve power typed 651b68ba17979965
 formula solver fraction typed 30985d88005c19f8
 polynomial cell long eeee2caf945a194d
 solver line long d7fd65e774ad31c4
-solver x2=2 exact 63e79ebee0c47963
+solver x2=2 exact e43ae07288ef7c45
 solver x2=2 + off 4bc8d548d0c79790
-solver x2+x-1=0 exact fa2b33bc2c6af956
-solver x2=9 whole 6817580aafd5bc34
+solver x2+x-1=0 exact 5c5143166dc3d350
+solver x2=9 whole c2fe8d56485ea61c
 solver x2=9 + off 465fc27f2ab782e7
 SolveN x2+x-1 exact 5210346a814df82d
 SolveN x2+x-1 FORMAT f0afc4cd0335bfe4

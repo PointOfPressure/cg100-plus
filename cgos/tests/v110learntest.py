@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V110LEARN: Database > Formulae, with CG100+'s extras on: AQA's A-level formulae booklet (7356/7357 v2.0, June 2025,
+"""V110LEARN: CATALOG > Formulae, with CG100+'s extras on: AQA's A-level formulae booklet (7356/7357 v2.0, June 2025,
 pages 4-6), the A-level formulae a student must know (7357 specification v1.3, Appendix B, pages 45-48), the GCSE
 8300 Higher formulae sheet (exams in 2027, page 2), a unit circle and a table of exact values.
 
@@ -15,7 +15,7 @@ What it checks (each line one case; PASS/FAIL, then a score line for score.py):
   * the exact values table in degrees and radians against Python's;
   * Lowercase Letters on: the formulae keep their capitals (A, B, C, X);
   * + off (SIM_VANILLA=1): Database as main's, frame for frame (tests/v110learn_frames/, recorded with main's
-    simulator), and the Database screens the job doesn't touch, + on, as main's;
+    simulator), and the periodic table, + on, as main's;
   * themes: every new screen in Dark, OLED and Full Screen, SIM_THEMECHECK clean;
   * speed (SIM_COST): a key on a page and on the circle under fixed bounds;
   * found: HOME's search FORMULA, FORMULAE BOOKLET, UNIT CIRCLE, EXACT VALUES, GCSE, MUST KNOW and their EXE; the
@@ -40,7 +40,7 @@ def check(name, ok, what=''):
     else: failed += 1
     print(('PASS ' if ok else 'FAIL ') + name + ('' if ok or not what else ': ' + str(what)[:600]))
 
-def run(keys, env=None, vanilla=False, app='db'):
+def run(keys, env=None, vanilla=False, app='calc'):
     e = dict(os.environ, SIM_APP=app, SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_COST='1')
     for k in ('SIM_VANILLA', 'SIM_LOWER', 'SIM_RAD', 'SIM_SLOW', 'SIM_THEME', 'SIM_FULL', 'SIM_STORE'):
         e.pop(k, None)      # run.sh sets SIM_VANILLA=1, SIM_RAD=1 and SIM_LOWER=0: this suite checks a fresh CG100+ (Degree)
@@ -82,7 +82,7 @@ def value(s):
 L = dict(A='XTT', B='FRAC', C='SQRT', D='POW', E='SQUARE', F='EXP', G='COMMA', H='SIN', I='COS', J='TAN', K='LPAR', L='RPAR',
          M='7', N='8', O='9', P='4', Q='5', R='6', S='MUL', T='DIV', U='1', V='2', W='3', X='PLUS', Y='MINUS', Z='0')
 def word(w): return ' '.join('DOT' if c == ' ' else L[c] for c in w.upper())
-FORM = 'DOWN DOWN DOWN EXE'                # Database (its menu: SIM_APP=db) > Formulae, the fourth row (the sciences are below it)
+FORM = 'CATALOG FRAC'                      # CATALOG > B, Formulae (from Calculate)
 OPEN = {'book': FORM + ' EXE', 'know': FORM + ' DOWN EXE', 'gcse': FORM + ' DOWN DOWN EXE',
         'circle': FORM + ' DOWN DOWN DOWN EXE', 'exact': FORM + ' UP EXE'}
 TITLE = {'book': 'A-level: Booklet', 'know': 'A-level: Must Know', 'gcse': 'GCSE: Formulae'}
@@ -279,10 +279,7 @@ FRAMES = [
     ('van-db-down', 'DOWN DOWN DOWN', True, 'db'),
     ('van-home-db', 'SQRT', True, 'os'),
     ('van-consts', 'DOWN EXE', True, 'db'),
-    ('plus-periodic', 'EXE', False, 'db'),
-    ('plus-consts', 'DOWN EXE', False, 'db'),
-    ('plus-consts-cat', 'DOWN EXE EXE', False, 'db'),
-    ('plus-myfiles', 'DOWN DOWN EXE', False, 'db'),
+    ('plus-periodic', '', False, 'db'),
 ]
 os.makedirs(FR, exist_ok=True)
 for name, keys, van, app in FRAMES:
@@ -291,11 +288,15 @@ for name, keys, van, app in FRAMES:
     if FRAMES_UPDATE: Image.fromarray(image(ppm).astype(np.uint8)).save(path)
     ok = os.path.exists(path) and (np.array(Image.open(path).convert('RGB')).astype(int) == image(ppm)).all()
     check(('+ off: ' if van else 'untouched: ') + name + " as main's", ok)
-_, log = run('UP', vanilla=True)
-check('+ off: Database has three rows, no Formulae', not any('Formulae' in t for t in texts(log)), texts(log))
+_, log = run('UP', vanilla=True, app='db')
+check('+ off: Database has no Formulae', not any('Formulae' in t for t in texts(log)), texts(log))
+_, log = run('CATALOG' + ' DOWN' * 11, vanilla=True)
+check('+ off: CATALOG has no Formulae', not any('Formulae' in t for f in frames(log) for k, x, y, t in f))
+_, log = run(FORM + ' BACK')
+check('BACK from Formulae: CATALOG on its row', 'Catalog' in texts(log) and texts(log)[-1] == 'Formulae', texts(log))
 
 #--- 7. themes and Full Screen ----------------------------------------------------------------------------------------
-SCREENS = [('menu', 'UP'), ('list', FORM), ('book', OPEN['book'] + ' DOWN DOWN'), ('know', OPEN['know'] + ' UP'),
+SCREENS = [('menu', 'CATALOG' + ' DOWN' * 11), ('list', FORM), ('book', OPEN['book'] + ' DOWN DOWN'), ('know', OPEN['know'] + ' UP'),
            ('gcse', OPEN['gcse']), ('circle', OPEN['circle'] + ' 1 2 0 EXE'), ('exact', OPEN['exact']), ('tools', OPEN['circle'] + ' TOOLS')]
 for th, full in (('Dark', False), ('OLED', False), ('Light', True), ('Dark', True)):
     bad = []
@@ -334,9 +335,9 @@ for q, label, opened in (('formula', 'Formulae', 'Formulae'), ('formulae booklet
     k = next((i for i, t in enumerate(r for r in rows if r.strip()) if t.startswith(label)), 0)
     _, log = run('CATALOG ' + word(q) + ' DOWN' * k + ' EXE', app='os')
     check('  its EXE opens %s' % opened, title(log) == opened or opened in texts(log)[:3], texts(log)[:4])
-MAIN_VALUES = ['meanval()  Mean Value of f', 'rmsval()  RMS Value of f', 'Abs()  Absolute Value', 'Range  Graph Solve']
+MAIN_VALUES = ['meanval()  Mean Value of f', 'rmsval()  RMS Value of f', 'Abs()  Absolute Value', 'Max()  Maximum Value', 'Min()  Minimum Value']
 ts = [t for t in first_screen('values') if not t.startswith('Search')]
-check("search VALUES: main's four rows first, Exact Values only after them", ts[:4] == MAIN_VALUES and ts[4:] in ([], ['Exact Values  Database']), ts)
+check("search VALUES: the functions first, Exact Values only after them", ts == MAIN_VALUES, ts)
 for q in ('circle', 'surd', 'iterative formula'):
     ts = first_screen(q)
     check('search %s: none of these rows' % q.upper(), not any(t.startswith(('Formulae', 'Must Know', 'GCSE Formulae', 'Unit Circle', 'Exact Values')) for t in ts), ts)
@@ -345,15 +346,15 @@ check('+ off search FORMULA: no Formulae row', not any(t.startswith('Formulae') 
 _, log = run('SHIFT TOOLS' + ' RIGHT' * 30, app='calc')
 alltext = [t for f in frames(log) for k, x, y, t in f]
 check("Help: Database's Formulae line", any('Formulae: AQA' in t for t in alltext))
-# the novice: HOME > Database (SQRT) > Formulae, the unit circle at 150 degrees; HOME goes home
-_, log = run('SQRT DOWN DOWN DOWN OK DOWN DOWN DOWN EXE 1 5 0 EXE', app='os')
+# the novice: HOME > Calculate (OK), CATALOG > Formulae, the unit circle at 150 degrees; HOME goes home
+_, log = run('OK CATALOG FRAC DOWN DOWN DOWN EXE 1 5 0 EXE', app='os')
 rows, quad = circle_rows(log)
-check('from HOME: Database > Formulae > Unit Circle, 150' + DEG + ': sin 1/2, S quadrant',
+check('from HOME: CATALOG > Formulae > Unit Circle, 150' + DEG + ': sin 1/2, S quadrant',
       rows and rows[0][2] == '(1)' + DIV + '(2)' and quad == 'S: only sin is +', (rows, quad))
-_, h1 = run('SQRT DOWN DOWN DOWN OK EXE EXE HOME', app='os')
-_, h2 = run('SQRT HOME', app='os')
+_, h1 = run('OK CATALOG FRAC EXE EXE HOME', app='os')
+_, h2 = run('OK HOME', app='os')
 check('from HOME: a formula row opened, then HOME: HOME', hashes(h1)[-1] == hashes(h2)[-1])
-_, log = run('SQRT DOWN DOWN DOWN OK DOWN EXE' + ' DOWN' * 8, app='os')
+_, log = run('OK CATALOG FRAC DOWN EXE' + ' DOWN' * 8, app='os')
 check('from HOME: Must Know scrolls', title(log) == 'A-level: Must Know', texts(log)[:3])
 
 print('v110learntest: passed %d of %d' % (passed, passed + failed))

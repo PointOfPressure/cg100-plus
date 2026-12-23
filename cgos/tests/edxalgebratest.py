@@ -80,7 +80,7 @@ def par(f, xs):
 def joined(r): return ' | '.join(r['texts'])
 
 #--- 1. Solve a Question's types -----------------------------------------------------------------------------------
-PICK = ['HOME', 'CATALOG'] + word('question') + ['EXE']
+PICK = ['HOME', 'ALPHA', '7', 'ALPHA']
 def form(t, *f):
     """a type by its words, its fields: None empty, a number: that many DOWN in a choice, else typed"""
     ks = PICK + word(t) + ['EXE']

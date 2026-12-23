@@ -7,6 +7,7 @@
    font so that bit rows line up column for column. UP/DOWN scroll it; BACK goes back to the
    setup, HOME home. A tool that cannot do what was typed says so plainly (never a guess). */
 #include "basen.h"
+#include "theme.h"
 #include "osfont.h"
 #include "lang.h"
 #include "eqapp.h"
@@ -1513,6 +1514,7 @@ static void draw_form(void)
         bool lit = r == line;
         if(rows[r] < 0) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(lit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         int i = rows[r];

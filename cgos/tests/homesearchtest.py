@@ -62,9 +62,25 @@ calc_ids = lambda l: l and [i for i in l if not 0xC000 <= i < 0xE000]      # HOM
 rows = lambda d: [t for k, x, y, t in sorted(d, key=lambda r: r[2]) if k == 'TEXT' and x == 44 and y >= 72]
 popup = lambda d: [t for k, x, y, t in sorted(d, key=lambda r: r[2])               # its title, rows, No Match
                    if k == 'TEXT' and ((y == 45 and t.startswith('Search:')) or (x in (44, 67) and y >= 72))]
-said = lambda d: [t for k, x, y, t in d]
+def literals():
+    """catalog.c's strings, as the simulator's log has them: a message's line is one of these"""
+    src = open('../src/catalog.c', encoding='latin-1').read()
+    out = set()
+    for m in re.finditer(r'"(?:[^"\\\n]|\\.)*"(?:\s*"(?:[^"\\\n]|\\.)*")*', src):
+        t = ''.join(re.findall(r'"((?:[^"\\\n]|\\.)*)"', m.group(0)))
+        out.add(re.sub(r'\\x([0-9a-fA-F]{2})|\\(.)', lambda g: chr(int(g.group(1), 16)) if g.group(1) else g.group(2), t))
+    return out
+LITERALS = literals()
+def whole(lines):
+    """a message's lines as written: what the box wrapped onto a second row is joined back"""
+    out, i = [], 0
+    while i < len(lines):
+        n = next((n for n in (3, 2) if i + n <= len(lines) and ' '.join(lines[i:i + n]) in LITERALS), 1)
+        out.append(' '.join(lines[i:i + n])); i += n
+    return out
+said = lambda d: whole([t for k, x, y, t in d])
 maths = lambda d: [t for k, x, y, t in d if k == 'MATH']
-SEARCH_TITLE = 'Search: type a name or a word'
+SEARCH_TITLE = 'Search: '
 
 # the exam words of Paper 3 (and two of Paper 1): from HOME the same rows as from Calculate
 WORDS = ['NORMAL', 'SIGNIFICANCE', 'HYPOTHESIS', 'BINOMIAL', 'MEAN', 'PROBABILITY', 'DISTRIBUTION', 'QUARTILE',

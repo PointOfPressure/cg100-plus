@@ -191,6 +191,7 @@ extern sci_unit_t const SU_MASS[], SU_KG[], SU_VOL[], SU_VOLCM[], SU_M3[], SU_CO
 int sci_subjects(void);                     /* how many have forms */
 sci_subject_t const *sci_subject(int i);    /* the i'th of them */
 bool sci_run(int i);                        /* its lists; true: HOME was pressed */
+bool science_run(void);                      /* HOME's Science: the subjects (home.c) */
 int sci_count(void);                        /* every form, for HOME's search */
 sci_form_t const *sci_form(int i, sci_subject_t const **s);
 bool sci_open(int i);                       /* form i of that list; true: HOME */

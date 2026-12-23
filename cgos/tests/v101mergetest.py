@@ -132,7 +132,7 @@ def keyrun(keys, **kw):
 
 log = keyrun(SAYER, SIM_INDEX='1')
 last = log[log.rfind('KEY '):]
-check('Index, from HOME: {4} and TOOLS: Working', 'MATH 317 50 {4}' in last and 'TOOLS: Working' in last, last[:300])
+check('Index, from HOME: {4} and no grey row', 'MATH 317 50 {4}' in last and 'TOOLS: Working' not in last, last[:300])
 log = keyrun(SAYER + ' TOOLS EXE', SIM_INDEX='1')
 rows = [l[5:] for l in log.split('\n') if l.startswith('WORK ')]
 want = ['Power law:', 'Subtraction law:', 'Undo the log:', 'Clear the fraction:', '9\\x90', '(9\\x90-1)(\\x90-4)=0',

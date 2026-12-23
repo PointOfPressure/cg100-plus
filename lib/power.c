@@ -21,11 +21,13 @@ typedef struct {
     uint32_t addr;      /* PowerOff */
     uint32_t len;       /* its bytes: up to the next function, literal pools included */
     uint32_t fnv;       /* FNV-1a 32 of those bytes in the stock image */
+    uint32_t event;     /* TBO1: the OS's "take a wake event" (below) */
+    uint32_t events;    /* TBO1: the byte it reads */
 } os_power_t;
 
 static os_power_t const known[] = {
-    { "02.20.0000", 3, 0x80306F50u, 0x4D0, 0x4DA0310Du },
-    { "02.00.0000", 2, 0x802A2428u, 0x4AC, 0xE49F7510u },
+    { "02.20.0000", 3, 0x80306F50u, 0x4D0, 0x4DA0310Du, 0x803074B4u, 0x8C0AFCF8u },
+    { "02.00.0000", 2, 0x802A2428u, 0x4AC, 0xE49F7510u, 0x802A2968u, 0x8C0AE818u },
 };
 
 static uint32_t fnv1a(uint8_t const *p, uint32_t n)
@@ -35,14 +37,14 @@ static uint32_t fnv1a(uint8_t const *p, uint32_t n)
     return h;
 }
 
-uint32_t cg_power_off_addr(char const *version, int api, uint8_t const *rom)
+static os_power_t const *find(char const *version, int api, uint8_t const *rom)
 {
     if(!version || !rom) return 0;
     for(unsigned i = 0; i < sizeof known / sizeof *known; i++) {
         os_power_t const *k = &known[i];
         if(memcmp(version, k->version, 10) || api != k->api) continue;
         if(fnv1a(rom + (k->addr - 0x80000000u), k->len) != k->fnv) return 0;
-        return k->addr;
+        return k;
     }
     return 0;
 }
@@ -142,6 +144,32 @@ int cg_power_dark_build(uint8_t *dst, uint32_t at, uint8_t const *rom)
     return p <= lits ? ptramp + 12 * TO_OS : 0;
 }
 
+uint32_t cg_power_off_addr(char const *version, int api, uint8_t const *rom)
+{
+    os_power_t const *k = find(version, api, rom);
+    return k ? k->addr : 0;
+}
+
+/* TBO1: PowerOff sleeps until ON, or until the OS's interrupts have noted one
+   of two wake events in a byte: 2 = the cable changed (it counts only while a
+   cable is in), 4 = a call on the 3-pin port. The OS's key loop takes these
+   notes away all the time; an add-in never runs that loop, so a cable plugged
+   in while it was open left its note there and the off came straight back to
+   the same screen. The reader is proved by its code and its literal. */
+#define WAKE_EVENTS (2 | 4)
+uint32_t cg_power_events_addr(char const *version, int api, uint8_t const *rom)
+{
+    static uint8_t const code[] = {     /* the byte & r4, cleared if r5 = 1 */
+        0xd7, 0x7a, 0x66, 0x4c, 0x61, 0x70, 0x21, 0x68, 0x00, 0x29, 0xca, 0x01, 0x62, 0x03,
+        0x60, 0x53, 0x88, 0x01, 0x8b, 0x02, 0x66, 0x47, 0x21, 0x69, 0x27, 0x10, 0x00, 0x0b,
+    };
+    os_power_t const *k = find(version, api, rom);
+    if(!k || memcmp(rom + (k->event - 0x80000000u), code, sizeof code)) return 0;
+    uint8_t const *l = rom + (((k->event + 4) & ~3u) + 0x7a * 4 - 0x80000000u);
+    uint32_t lit = (uint32_t)l[0] << 24 | l[1] << 16 | l[2] << 8 | l[3];
+    return lit == k->events ? lit : 0;
+}
+
 #ifndef CG_POWER_HOST
 #include "cg.h"
 #include <gint/kmalloc.h>
@@ -161,6 +189,29 @@ bool cg_power_off(void)
 void (*cg_power_wake)(void);
 bool cg_power_black;
 
+#define CABLE_IN    ((uint8_t volatile *)0xA4050162)
+#define CABLE_SENSE ((uint16_t volatile *)0xA414001C)    /* bits 13-12 */
+
+/* TBO1: runs in the OS's world, where an interrupt that waited for it has just
+   been taken: the old notes away, the off, and the notes back for the OS's
+   key loop (it asks what to do about a cable once the add-in is left) */
+static void off_in_os(void (*power_off)(int), int message, uint8_t volatile *events)
+{
+    uint8_t old = events ? *events & WAKE_EVENTS : 0;
+    /* TBO2: the cable's interrupt is off while an add-in runs, so one plugged
+       in then is noted only once PowerOff turns it on: the first off after it
+       came straight back (seen on an fx-CG100). It is a level, not an edge
+       (3 = high, a cable in; 2 = low, it is out again), and the OS's handler
+       turns it around as it notes the cable: done here instead, before it. */
+    if(events && (*CABLE_IN & 2) && (*CABLE_SENSE & 0x3000) == 0x3000) {
+        *CABLE_SENSE = (*CABLE_SENSE & 0xcfff) | 0x2000;
+        old |= 2;
+    }
+    if(old) *events &= (uint8_t)~WAKE_EVENTS;
+    power_off(message);
+    if(old) *events |= old;
+}
+
 /* OS 02.20's backlight levels (lib/backlight.c): applied now, and the user's */
 #define OS_LEVEL_APPLIED ((volatile uint8_t *)0x8C0B11B8)
 #define OS_LEVEL_USER    ((volatile uint8_t *)0x8C0B11B9)
@@ -173,6 +224,8 @@ bool cg_power_off_with(int message)
     uint32_t a = cg_power_off_addr(cg_os_version(), gint_cg100_get_CASIOWIN_API(),
         (uint8_t const *)0x80000000);
     if(!a) return false;
+    uint32_t ev = cg_power_events_addr(cg_os_version(), gint_cg100_get_CASIOWIN_API(),
+        (uint8_t const *)0x80000000);
 
     /* The OS's off message goes over the OS's screen, and ON shows that screen
        again until the add-in redraws: make it this add-in's (the middle
@@ -207,7 +260,7 @@ bool cg_power_off_with(int message)
             ram = NULL;
         }
     }
-    gint_world_switch(GINT_CALL(ram ? (void *)ram : (void *)a, message ? 1 : 0));
+    gint_world_switch(GINT_CALL(off_in_os, ram ? (void *)ram : (void *)a, message ? 1 : 0, (void *)ev));
     if(cg_power_wake) cg_power_wake();  /* BOOT2: before anything else */
     if(ram) {
         gint_world_switch(GINT_CALL((void *)SET_LEVEL, (int)*OS_LEVEL_USER));

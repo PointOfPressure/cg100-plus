@@ -12,7 +12,7 @@ third choice, Casio (TODO.md, Sayer 15 Dec: "Hand over to the OS's own off scree
            fits the area the OS hook gives it (0x28800 bytes from 0x8C000000) with its tables
 2. build   hook/build.sh gives the same bytes twice, and src/offhook_bin.c is what it gives now
            (when the toolchain is here); the payload's header
-3. setting System > CG100+ > Power-off Effect: its value on the row (CG100+ for a fresh CG100+),
+3. setting System > Power > Power-off Effect: its value on the row (CG100+ for a fresh CG100+),
            OK opens CG100+ / Casio / Off; Casio kept in CG100P.CFG; Casio: SHIFT AC and Auto Power
            Off are the OS's own off with its message (PowerOff(1)) over the screen, no picture
 4. file    \\fls0\CUHOOKS.BIN as the setting wants it, only when the OS image has the hook
@@ -67,7 +67,7 @@ def read_frames(path):
 
 # 1. hook -------------------------------------------------------------------------------------
 HK, RF = os.path.join(TMP, 'hk'), os.path.join(TMP, 'rf')
-r1 = subprocess.run(['cc', '-O2', '-Wall', '-Wno-unused-function', '-o', HK, 'v1pwrhook.c'], capture_output=True, text=True)
+r1 = subprocess.run(['cc', '-O2', '-Wall', '-Wno-unused-function', '-D_FORTIFY_SOURCE=0', '-o', HK, 'v1pwrhook.c'], capture_output=True, text=True)
 r2 = subprocess.run(['cc', '-O2', '-Wall', '-DBOOT_NO_PLAY', '-o', RF, 'v1pwrref.c'], capture_output=True, text=True)
 check('hook: v1pwrhook.c (the payload, HOOK_HOST) and v1pwrref.c (CG100+\'s renderer) build',
       r1.returncode == 0 and r2.returncode == 0, r1.stderr[-300:] + r2.stderr[-300:])
@@ -177,10 +177,10 @@ def frames(err):
     return [m[1] for m in re.findall(r'^FRAME (\d+) (\S+) black', err, re.M)]
 
 
-PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN'        # System, CG100+, Theme lit first, Full Screen, Power-off Effect
+PAGE = 'TAN DOWN OK DOWN'           # SYS3: System, Power, Auto Power Off lit first, Power-off Effect
 CFGSLOT = None
 enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-enum = enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT')]
+enum = enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT\n')]
 CFGSLOT = [n.strip() for n in enum.split(',') if n.strip()].index('SI_OFFANIM')
 
 
@@ -190,7 +190,7 @@ def row_value(err):
     if not row:
         return None
     y = row[0][1]
-    right = [(x, s) for x, yy, s in t if x > 300 and y <= yy < y + 24]
+    right = [(x, s) for x, yy, s in t if x > 240 and y <= yy < y + 24]
     return right[0] if right else None
 
 
@@ -202,8 +202,8 @@ jobs = {
 with ThreadPoolExecutor(8) as ex:
     res = dict(zip(jobs, ex.map(lambda j: sim(*j), jobs.values())))
 v = row_value(res['row'][1])
-check('setting: the Power-off Effect row shows its choice, "CG100+" for a fresh CG100+, at the right (x %s), clear of the label (to x 296)'
-      % (v[0] if v else '?'), v and v[1] == 'CG100+' and v[0] >= 300, v)
+check('setting: the Power-off Effect row shows its choice, "CG100+" for a fresh CG100+, at the right (x %s), clear of the label (from x 18, in the menu font)'
+      % (v[0] if v else '?'), v and v[1] == 'CG100+' and v[0] >= 240, v)
 t = [s for x, y, s in texts(res['popup'][1])]
 i = t.index('Power-off Effect:') if 'Power-off Effect:' in t else -1
 check('setting: OK opens "Power-off Effect:" with CG100+, Casio, Off', i >= 0 and t[i + 1:i + 4] == ['CG100+', 'Casio', 'Off'], t[-6:])
@@ -213,10 +213,10 @@ with tempfile.TemporaryDirectory() as st:
     cfg = open(os.path.join(st, 'CG100P.CFG'), 'rb').read() if os.path.exists(os.path.join(st, 'CG100P.CFG')) else b''
     v2 = row_value(e)
     check('setting: 2 picks Casio: the row says Casio, kept in CG100P.CFG (its slot, %d, is 2)' % CFGSLOT,
-          v2 and v2[1] == 'Casio' and v2[0] >= 300 and len(cfg) > 12 + CFGSLOT and cfg[12 + CFGSLOT] == 2, (v2, cfg[12 + CFGSLOT] if cfg else None))
+          v2 and v2[1] == 'Casio' and v2[0] >= 240 and len(cfg) > 12 + CFGSLOT and cfg[12 + CFGSLOT] == 2, (v2, cfg[12 + CFGSLOT] if cfg else None))
     _, e3 = sim(PAGE + ' OK 3', extra={'SIM_STORE': st})
     v3 = row_value(e3)
-    check('setting: 3 picks Off: the row says Off', v3 and v3[1] == 'Off' and v3[0] >= 300, v3)
+    check('setting: 3 picks Off: the row says Off', v3 and v3[1] == 'Off' and v3[0] >= 240, v3)
     _, e4 = sim(PAGE + ' OK 2', extra={'SIM_STORE': st})
     # Casio: the OS's own off
     cfgc = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()

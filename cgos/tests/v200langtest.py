@@ -84,7 +84,7 @@ with tempfile.TemporaryDirectory() as tmp:
     open(tmp + '/os.bin', 'wb').write(bad)
     ppm, log = run('1 SETTINGS', SIM_LANG='fr', CG100_OS=tmp + '/os.bin')
     check('tables not known: English', last(log) and all(a == b for a, b in last(log)))
-    ppm2, log = run('TAN DOWN DOWN OK OK DOWN OK', SIM_LANG='fr', CG100_OS=tmp + '/os.bin')
+    ppm2, log = run('TAN DOWN DOWN DOWN OK DOWN OK', SIM_LANG='fr', CG100_OS=tmp + '/os.bin')
     check('tables not known: System > Language says so', 'English only' in log)
 
     # 3. the setting
@@ -122,9 +122,9 @@ with tempfile.TemporaryDirectory() as tmp:
     check('Geometry\'s text, on the screen', 'BOX' in texts(log) and 'CADRE' not in texts(log), texts(log))
     st = tmp + '/files'; os.makedirs(st + '/My files')
     open(st + '/My files/Settings.txt', 'w').write('Table')
-    ppm, log = run('SQRT DOWN DOWN OK', SIM_STORE=st, SIM_LANG='fr')
+    ppm, log = run('ALPHA 9 OK', SIM_STORE=st, SIM_LANG='fr')
     check('a file called Settings, in the list', 'Settings' in texts(log), texts(log))
-    ppm, log = run('SQRT DOWN DOWN OK OK', SIM_STORE=st, SIM_LANG='fr')
+    ppm, log = run('ALPHA 9 OK OK', SIM_STORE=st, SIM_LANG='fr')
     check('... opened: its title and what is in it', 'Settings' in texts(log) and 'Table' in texts(log), texts(log))
 
     # 5. the pattern machine, with a table of its own

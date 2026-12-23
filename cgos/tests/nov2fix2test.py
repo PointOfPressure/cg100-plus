@@ -1,7 +1,7 @@
 """NOV2FIX2: given terms in a sequence question, and the method lines "show"/"prove" questions need (AQA 7357/1
 June 2022 Q9a, Q9c, Q14b, Q11a, Q6b, Q15a(ii); critique nov2). The novice's paths from HOME (SIM_APP=os, + on, angle
 Degree: the sim's default), answers and method lines read with SIM_TEXTLOG/SIM_MATHLOG. [W] is the Working route:
-the grey row "TOOLS: Working", TOOLS, EXE. Search words are typed as letter keys (A=XTT ... Z=0, space=DOT).
+TOOLS, EXE. Search words are typed as letter keys (A=XTT ... Z=0, space=DOT).
     python3 tests/nov2fix2test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
@@ -68,10 +68,10 @@ CASES = [
  # (name, keys, vanilla, [must show, in this order], [must not show])
  ('Arithmetic opens on First terms= (the top row)', AP, False, ['First terms=', 'First term a', 'Difference d'], ['ERROR']),
  ('Q9a terms typed, EXE: a=15, d=11 filled', Q9A, False, ['First terms=', '15', 'Difference d', '11'], ['ERROR']),     # NOV4FIX3: the Sigma rows push nth term down
- ('Q9a Execute: equal differences, x=5 only, the terms, a and d', Q9A + E(9), False, APW + ['TOOLS: Working'], ['ERROR', 'Not enough']),
+ ('Q9a Execute: equal differences, x=5 only, the terms, a and d', Q9A + E(9), False, APW + [], ['ERROR', 'Not enough']),
  ('Q9a [W]: the same lines in the Working, under the terms given', Q9A + E(9) + W, False,
   ['Working: Arithmetic Series', 'First terms: 2x+5,5x+1,6x+7'] + APW, ['ERROR']),
- ('Q9c Execute: n, last term, the whole-N line, TOOLS row', Q9C, False, ['nth term: n', '133.9791019', NLINE, 'so N=133', 'TOOLS: Working'], ['ERROR']),
+ ('Q9c Execute: n, last term, the whole-N line', Q9C, False, ['nth term: n', '133.9791019', NLINE, 'so N=133'], ['ERROR']),
  ('Q9c [W]: the terms first, then S=n/2(2a+(n-1)d)', Q9C + W, False,
   ['First terms: 2x+5,5x+1,6x+7, S=100000', 'x=5 (the only solution)', 'Terms: 15, 26, 37', 'Sum of n terms: S ='], []),
  ('Q9c [W] scrolled: n<0 rejected, so N=133', Q9C + W + D(10), False, ['Rejected: n < 0', 'n = 133', 'so N=133'], []),
@@ -81,13 +81,13 @@ CASES = [
  ('One number typed: it is a, the cursor on d (nov0 Q10a keys)', AP + ' MINUS 7 EXE 4 EXE', False, ['First term a', '-7', 'Difference d', '4'], ['ERROR']),
  ('One letter term: asks for three', AP + ' 2 XTT EXE', False, ['With a letter, type'], []),
  ('Old route: a, d typed (DOWN past the terms row), Sum: n and the N line', AP + ' DOWN DOWN DOWN DOWN 1 5 EXE 1 1 EXE EXE EXE 1 0 0 0 0 0 EXE' + E(4), False,
-  ['133.9791019', NLINE, 'so N=133', 'TOOLS: Working'], ['First terms']),
+  ['133.9791019', NLINE, 'so N=133'], ['First terms']),
  ('Old route: a whole n has no N line', AP + ' DOWN DOWN DOWN DOWN 2 EXE 3 EXE 1 0 EXE' + E(6), False, ['nth term', '29', 'Sum S', '155'], ['so N=']),
  ('UP from the top row wraps to Execute', AP + ' UP EXE', False, ['Arithmetic Series'], []),
  ('Geometric Series result: TOOLS EXE opens Show Working too', '1 ' + S('geometric') + ' EXE DOWN DOWN 2 EXE 3 EXE 5 EXE' + E(6) + W, False,
   ['Working: Geometric Series'], ['Assumptions']),
- ('Geometric Series result: the grey TOOLS: Working row', '1 ' + S('geometric') + ' EXE DOWN DOWN 2 EXE 3 EXE 5 EXE' + E(6), False,
-  ['242', 'TOOLS: Working'], []),
+ ('Geometric Series result: the sum at its end', '1 ' + S('geometric') + ' EXE DOWN DOWN 2 EXE 3 EXE 5 EXE' + E(6), False,
+  ['242'], []),
  ('Q14b answer: Area, 32 ln 2 - 33/2 exact, the method under it', Q14, False, ['Area=', '32ln(2)-', 'By parts: u=ln(x)', 'dv/dx=2x-8'],
   ['Calculus: x in radians', '(33-64ln(2))/(2)']),
  ('Q14b [W]: by parts u, dv/dx, du/dx, v, uv - the integral left', Q14 + W + D(2), False,     # NOV3FIX3: Area's inputs head its Working
@@ -108,7 +108,7 @@ CASES = [
  ('Q6b lines: the binomial step for the root', Q6 + D(3), False, ['Substitute:', 'Expand:', '=(1+u)'], ['Expand: 4x+']),
  ('Q6b lines: u, then 1 + u/2 = 1 - x^2/4', Q6 + D(6), False, ['u=-', '(u)/(2)', '=1-', '(x²)/(4)', 'To first order'], []),
  ('Q6b lines: first and second order kept', Q6 + D(6), False, ['To first order: y ≈ 1+4x', 'To second order: y ≈ 1+4x-'], []),
- ('Q15 diff(cosec theta): answer -cosec θ cot θ (V1TRIG: the printed form), no radians line under it', Q15, False, ['diff(cosec(θ),θ)', '-cosec(θ)cot(θ)', 'TOOLS: Working'],
+ ('Q15 diff(cosec theta): answer -cosec θ cot θ (V1TRIG: the printed form), no radians line under it', Q15, False, ['diff(cosec(θ),θ)', '-cosec(θ)cot(θ)'],
   ['Calculus: x in radians', 'Calculus: θ']),
  # NOV3FIX2: cosec as 1/sin by the quotient rule (the brief: tan, sec, cosec, cot alike); the same last line; no radians line (nov3)
  ('Q15 [W]: the quotient rule to -cosec theta cot theta, no radians line', Q15 + W + D(6), False,

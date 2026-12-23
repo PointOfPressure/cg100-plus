@@ -20,7 +20,9 @@ static bool loaded;             /* read from CG100P.VAR once, or set since */
 
 static void stat_vars_load(void)
 {
-    if(loaded) return;
+    bool stale = vars_app_stale(VA_APP_STATV);      /* EACT1 */
+    if(loaded && !stale) return;
+    if(stale) memset(stat_vars, 0, sizeof stat_vars);
     loaded = true;
     vread_t r;
     if(!vr_begin(&r, VA_APP_STATV, STATV_STATE)) return;

@@ -646,7 +646,7 @@ for app in ('eq', 'dist', 'stat'):
 SYMANS = 10
 try:
     d = tempfile.mkdtemp(prefix='vartest')
-    typed = 'CATALOG SQUARE OK LPAR XTT PLUS 1 RPAR SQUARE EXE'
+    typed = 'CATALOG COMMA OK OK LPAR XTT PLUS 1 RPAR SQUARE EXE'
     before = run2(typed + ' HOME ALPHA FORMAT PLUS 1 EXE', d, 'calc', False)
     d2 = tempfile.mkdtemp(prefix='vartest')
     run2(typed + ' HOME', d2, 'calc', False)

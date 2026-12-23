@@ -21,6 +21,12 @@ bool learn_open(int i);
 /* the Periodic Table and Physical Constants: true if HOME was pressed */
 bool db_table_run(void);
 bool db_const_run(void);
+double db_const_value(int i);   /* V1CONST: Catalog > Sci Constants inserts this value */
+char const *db_const_symbol(int i); /* printable Sci Constants label */
+void db_value_text(double x, char *out, int size);
+/* SCSYM: constant i's symbol as the OS draws it: 24 rows of bits (bit 63 leftmost); its advance, 0 if none */
+int db_const_mask(int i, uint64_t const **rows);
+void db_const_ascii(int i, char *out, int size);    /* its value for the evaluator, bracketed */
 
 /* dbconst.c, shared with dbtable.c: the saved data (one record for both), the
    "..." badge of a lit row (17 x 17 at frame (x, y)), the letter keys and the

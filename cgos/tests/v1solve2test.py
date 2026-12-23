@@ -90,8 +90,8 @@ def check(name, ok, info=''):
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 
-HOME_Q = ['HOME', 'CATALOG'] + word('question')
-PICK = HOME_Q + ['EXE']
+PICK = ['HOME', 'ALPHA', '7']                     # Question's Type list
+FIND = PICK + ['ALPHA']                      # ... ALPHA and a letter there search by the question's words
 rows = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and x == 44 and y >= 72]
 jobs = {}
 def job(name, ks, vanilla=False): jobs[name] = (ks, vanilla)
@@ -104,40 +104,44 @@ TYPE_WORDS = [('IMPLICIT', 'Implicit Curve'), ('PARAMETRIC', 'Parametric Curve')
     ('LN Y', 'Exponential Model'), ('BINOMIAL DISTRIBUTION', 'Binomial Distribution'), ('CORRELATION', 'Correlation Hypothesis Test'),
     ('PMCC', 'Correlation Hypothesis Test'), ('VARIABLE ACCELERATION', 'Variable Acceleration'), ('RESULTANT', 'Forces as Vectors: F=ma'),
     ('PULLEY', 'Connected Particles: Pulley'), ('TOW BAR', 'Connected Particles: Pulley'), ('TRAILER', 'Connected Particles: Pulley')]
-for w, t in TYPE_WORDS: job('word ' + w, PICK + word(w))
+for w, t in TYPE_WORDS: job('word ' + w, FIND + word(w))
 
 # 2-6. the questions (key lists as a student types them from HOME)
-Q = {"param":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","4","XTT","6","XTT","7","SQUARE","DIV","6","COS","SQRT","EXE","4","MUL","2","POW","MINUS","ALPHA","DIV","RIGHT","PLUS","3","EXE","3","MUL","2","POW","ALPHA","DIV","RIGHT","MINUS","5","EXE","EXE","EXE","EXE","EXE"],
-    "rform":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SIN","XTT","6","7","9","8","COS","SQRT","EXE","2","SIN","XTT","RPAR","PLUS","5","COS","XTT","RPAR","EXE","EXE","EXE","1","4","DOT","2","MINUS","LPAR","2","SIN","XTT","RPAR","PLUS","5","COS","XTT","RPAR","RPAR","EXE","EXE","EXE","EXE"],
-    "tri":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","MUL","COS","8","SQUARE","DOT","6","1","RPAR","SQUARE","EXE","4","0","EXE","EXE","EXE","EXE","2","5","EXE","3","0","EXE","EXE","EXE","DOWN","EXE","EXE"],
-    "sector":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","MUL","SQUARE","SQRT","DIV","9","6","EXE","4","EXE","0","DOT","8","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
-    "de1":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","POW","COS","EXP","EXP","SQUARE","6","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","EXE","FRAC","SHIFT","EXP","XTT","RPAR","DOWN","XTT","SQUARE","ALPHA","DIV","RIGHT","EXE","1","EXE","2","EXE","EXE"],
-    "de2":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","POW","COS","EXP","EXP","SQUARE","6","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","DOWN","DOWN","DOWN","EXE","MINUS","0","DOT","0","1","2","LPAR","ALPHA","SIN","MINUS","5","RPAR","EXE","0","EXE","1","3","0","EXE","EXE"],
-    "model":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SQUARE","PLUS","4","9","8","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","EXE","EXE","DOWN","EXE","EXE","EXE","EXE","EXE","EXE","EXE","MINUS","0","DOT","0","8","EXE","5","DOT","3","0","EXE","DOWN","EXE","EXE","EXE","EXE","EXE"],
-    "bdist":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","FRAC","COS","8","9","7","COS","XTT","RPAR","DOT","POW","COS","MUL","DIV","6","COS","FRAC","1","DIV","COS","9","8","EXE","4","8","EXE","0","DOT","1","7","5","EXE","EXE","EXE","1","0","EXE","6","EXE","EXE","9","EXE","1","5","EXE","EXE","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","EXE","EXE"],
-    "corr":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SQRT","9","6","6","SQUARE","RPAR","XTT","DIV","COS","9","8","EXE","MINUS","0","DOT","4","5","EXE","5","0","EXE","EXE","EXE","2","DOT","5","EXE","0","DOT","2","7","8","7","EXE","EXE"],
-    "corr2":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SQRT","9","6","6","SQUARE","RPAR","XTT","DIV","COS","9","8","EXE","MINUS","0","DOT","4","5","EXE","5","0","EXE","EXE","EXE","2","DOT","5","EXE","EXE","EXE"],
-    "varacc":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","2","XTT","6","COS","XTT","FRAC","RPAR","SQUARE","DOT","XTT","SQRT","SQRT","SQUARE","RPAR","SQUARE","6","XTT","DIV","COS","9","8","EXE","EXE","DOWN","DOWN","EXE","6","ALPHA","DIV","EXE","7","EXE","EXE","0","EXE","4","EXE","EXE","EXE","2","EXE","EXE","EXE","EXE"],
-    "fma":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","6","SQUARE","MUL","1","RPAR","DIV","XTT","8","DIV","EXE","3","EXE","2","EXE","1","EXE","MINUS","3","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
-    "conn1":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","4","1","RPAR","RPAR","SQUARE","MINUS","EXE","EXE","EXE","3","DOT","5","EXE","0","DOT","5","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","DOWN","DOWN","EXE","EXE","EXE","EXE"],
-    "conn2":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","DIV","9","3","DOT","FRAC","XTT","6","EXE","EXE","DOWN","DOWN","EXE","ALPHA","7","EXE","4","ALPHA","7","EXE","0","DOT","8","EXE","EXE","EXE","1","1","0","8","0","EXE","1","6","0","EXE","6","0","0","EXE","EXE","EXE","EXE","EXE","EXE"],
-    "rates":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SQRT","9","8","8","SQUARE","SQRT","DIV","SQUARE","POW","DOT","6","XTT","DIV","SQUARE","MUL","EXE","FRAC","4","DOWN","3","RIGHT","SHIFT","7","XTT","POW","3","RIGHT","EXE","EXE","EXE","1","0","EXE","5","EXE","EXE"],
-    "proj":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","4","6","9","TAN","SQUARE","SQRT","DIV","COS","RPAR","SQUARE","EXE","EXE","EXE","4","0","EXE","2","5","EXE","2","DOT","5","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
-    "impl":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","COS","7","4","RPAR","COS","SQRT","COS","DIV","EXE","LPAR","XTT","PLUS","ALPHA","MINUS","MINUS","2","RPAR","SQUARE","SHIFT","LPAR","EXP","ALPHA","MINUS","RIGHT","MINUS","1","EXE","EXE","EXE","EXE","EXE","EXE"],
-    "carry":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","COS","8","SQRT","RPAR","COS","8","SQUARE","POW","EXE","2","5","EXE","2","0","EXE","EXE","EXE","2","3","0","EXE","1","DOT","2","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","BACK","BACK","MUL","1","2","XTT","DIV","EXE","EXE","0","EXE","EXE","EXE","3","DOT","8","EXE","EXE","EXE","EXE"],
-    "pfrac":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","4","XTT","6","DIV","COS","XTT","RPAR","EXE","FRAC","2","XTT","SQUARE","PLUS","XTT","DOWN","LPAR","XTT","PLUS","1","RPAR","LPAR","XTT","PLUS","2","RPAR","SQUARE","RIGHT","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
-    "stat":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","MUL","DIV","XTT","DIV","COS","9","8","XTT","6","MINUS","EXE","FRAC","EXP","3","XTT","MINUS","5","RIGHT","DOWN","XTT","SQUARE","RIGHT","EXE","EXE"],
-    "btest":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","FRAC","COS","8","9","7","COS","XTT","RPAR","DOT","SIN","MINUS","4","9","DIV","SIN","SQUARE","MUL","COS","MUL","EXE","3","5","EXE","0","DOT","4","2","EXE","EXE","DOWN","EXE","1","0","EXE","1","8","EXE","EXE"]}
+Q = {"param":["HOME","ALPHA","7","ALPHA","4","XTT","6","XTT","7","SQUARE","DIV","6","COS","SQRT","EXE","4","MUL","2","POW","MINUS","ALPHA","DIV","RIGHT","PLUS","3","EXE","3","MUL","2","POW","ALPHA","DIV","RIGHT","MINUS","5","EXE","EXE","EXE","EXE","EXE"],
+    "rform":["HOME","ALPHA","7","ALPHA","SIN","XTT","6","7","9","8","COS","SQRT","EXE","2","SIN","XTT","RPAR","PLUS","5","COS","XTT","RPAR","EXE","EXE","EXE","1","4","DOT","2","MINUS","LPAR","2","SIN","XTT","RPAR","PLUS","5","COS","XTT","RPAR","RPAR","EXE","EXE","EXE","EXE"],
+    "tri":["HOME","ALPHA","7","ALPHA","MUL","COS","8","SQUARE","DOT","6","1","RPAR","SQUARE","EXE","4","0","EXE","EXE","EXE","EXE","2","5","EXE","3","0","EXE","EXE","EXE","DOWN","EXE","EXE"],
+    "sector":["HOME","ALPHA","7","ALPHA","MUL","SQUARE","SQRT","DIV","9","6","EXE","4","EXE","0","DOT","8","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
+    "de1":["HOME","ALPHA","7","ALPHA","POW","COS","EXP","EXP","SQUARE","6","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","EXE","FRAC","SHIFT","EXP","XTT","RPAR","DOWN","XTT","SQUARE","ALPHA","DIV","RIGHT","EXE","1","EXE","2","EXE","EXE"],
+    "de2":["HOME","ALPHA","7","ALPHA","POW","COS","EXP","EXP","SQUARE","6","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","DOWN","DOWN","DOWN","EXE","MINUS","0","DOT","0","1","2","LPAR","ALPHA","SIN","MINUS","5","RPAR","EXE","0","EXE","1","3","0","EXE","EXE"],
+    "model":["HOME","ALPHA","7","ALPHA","SQUARE","PLUS","4","9","8","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","EXE","EXE","DOWN","EXE","EXE","EXE","EXE","EXE","EXE","EXE","MINUS","0","DOT","0","8","EXE","5","DOT","3","0","EXE","DOWN","EXE","EXE","EXE","EXE","EXE"],
+    "bdist":["HOME","ALPHA","7","ALPHA","FRAC","COS","8","9","7","COS","XTT","RPAR","DOT","POW","COS","MUL","DIV","6","COS","FRAC","1","DIV","COS","9","8","EXE","4","8","EXE","0","DOT","1","7","5","EXE","EXE","EXE","1","0","EXE","6","EXE","EXE","9","EXE","1","5","EXE","EXE","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","EXE","EXE"],
+    "corr":["HOME","ALPHA","7","ALPHA","SQRT","9","6","6","SQUARE","RPAR","XTT","DIV","COS","9","8","EXE","MINUS","0","DOT","4","5","EXE","5","0","EXE","EXE","EXE","2","DOT","5","EXE","0","DOT","2","7","8","7","EXE","EXE"],
+    "corr2":["HOME","ALPHA","7","ALPHA","SQRT","9","6","6","SQUARE","RPAR","XTT","DIV","COS","9","8","EXE","MINUS","0","DOT","4","5","EXE","5","0","EXE","EXE","EXE","2","DOT","5","EXE","EXE","EXE"],
+    "varacc":["HOME","ALPHA","7","ALPHA","2","XTT","6","COS","XTT","FRAC","RPAR","SQUARE","DOT","XTT","SQRT","SQRT","SQUARE","RPAR","SQUARE","6","XTT","DIV","COS","9","8","EXE","EXE","DOWN","DOWN","EXE","6","ALPHA","DIV","EXE","7","EXE","EXE","0","EXE","4","EXE","EXE","EXE","2","EXE","EXE","EXE","EXE"],
+    "fma":["HOME","ALPHA","7","ALPHA","6","SQUARE","MUL","1","RPAR","DIV","XTT","8","DIV","EXE","3","EXE","2","EXE","1","EXE","MINUS","3","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
+    "conn1":["HOME","ALPHA","7","ALPHA","4","1","RPAR","RPAR","SQUARE","MINUS","EXE","EXE","EXE","3","DOT","5","EXE","0","DOT","5","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","DOWN","DOWN","EXE","EXE","EXE","EXE"],
+    "conn2":["HOME","ALPHA","7","ALPHA","DIV","9","3","DOT","FRAC","XTT","6","EXE","EXE","DOWN","DOWN","EXE","ALPHA","7","EXE","4","ALPHA","7","EXE","0","DOT","8","EXE","EXE","EXE","1","1","0","8","0","EXE","1","6","0","EXE","6","0","0","EXE","EXE","EXE","EXE","EXE","EXE"],
+    "rates":["HOME","ALPHA","7","ALPHA","SQRT","9","8","8","SQUARE","SQRT","DIV","SQUARE","POW","DOT","6","XTT","DIV","SQUARE","MUL","EXE","FRAC","4","DOWN","3","RIGHT","SHIFT","7","XTT","POW","3","RIGHT","EXE","EXE","EXE","1","0","EXE","5","EXE","EXE"],
+    "proj":["HOME","ALPHA","7","ALPHA","4","6","9","TAN","SQUARE","SQRT","DIV","COS","RPAR","SQUARE","EXE","EXE","EXE","4","0","EXE","2","5","EXE","2","DOT","5","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
+    "impl":["HOME","ALPHA","7","ALPHA","COS","7","4","RPAR","COS","SQRT","COS","DIV","EXE","LPAR","XTT","PLUS","ALPHA","MINUS","MINUS","2","RPAR","SQUARE","SHIFT","LPAR","EXP","ALPHA","MINUS","RIGHT","MINUS","1","EXE","EXE","EXE","EXE","EXE","EXE"],
+    "carry":["HOME","ALPHA","7","ALPHA","COS","8","SQRT","RPAR","COS","8","SQUARE","POW","EXE","2","5","EXE","2","0","EXE","EXE","EXE","2","3","0","EXE","1","DOT","2","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","BACK","BACK","ALPHA","MUL","1","2","XTT","DIV","EXE","EXE","0","EXE","EXE","EXE","3","DOT","8","EXE","EXE","EXE","EXE"],
+    "pfrac":["HOME","ALPHA","7","ALPHA","4","XTT","6","DIV","COS","XTT","RPAR","EXE","FRAC","2","XTT","SQUARE","PLUS","XTT","DOWN","LPAR","XTT","PLUS","1","RPAR","LPAR","XTT","PLUS","2","RPAR","SQUARE","RIGHT","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
+    "stat":["HOME","ALPHA","7","ALPHA","MUL","DIV","XTT","DIV","COS","9","8","XTT","6","MINUS","EXE","FRAC","EXP","3","XTT","MINUS","5","RIGHT","DOWN","XTT","SQUARE","RIGHT","EXE","EXE"],
+    "btest":["HOME","ALPHA","7","ALPHA","FRAC","COS","8","9","7","COS","XTT","RPAR","DOT","SIN","MINUS","4","9","DIV","SIN","SQUARE","MUL","COS","MUL","EXE","3","5","EXE","0","DOT","4","2","EXE","EXE","DOWN","EXE","1","0","EXE","1","8","EXE","EXE"]}
 for n, ks in Q.items():
     job(n, ks)
     job(n + ' working', ks + ['TOOLS', 'EXE'])
-job('cond page', PICK + word('conditional') + ['EXE'] + keys('0.25 EXE 0.6 EXE EXE EXE EXE EXE EXE DOWN EXE EXE'))
-job('proj both', PICK + word('projectile') + ['EXE'] + keys('40 EXE EXE 40 EXE 25 EXE EXE EXE EXE EXE EXE EXE EXE EXE EXE'))
+job('cond page', FIND + word('conditional') + ['EXE'] + keys('0.25 EXE 0.6 EXE EXE EXE EXE EXE EXE DOWN EXE EXE'))
+job('proj both', FIND + word('projectile') + ['EXE'] + keys('40 EXE EXE 40 EXE 25 EXE EXE EXE EXE EXE EXE EXE EXE EXE EXE'))
 job('tools vanilla', ['HOME', 'OK', 'TOOLS'], vanilla=True)
-HOME_S = ['HOME', 'CATALOG']
+HOME_S = ['HOME', 'OK', 'SHIFT', 'CATALOG']      # Calculate's search (HOME has none)
 for w in ('pulley', 'sector', 'projectile', 'tow bar', 'stationary', 'positive integer', 'qqq'): job('home ' + w, HOME_S + word(w))
 job('home pulley open', HOME_S + word('pulley') + ['EXE'])
 job('home pulley back', HOME_S + word('pulley') + ['EXE', 'BACK'])
+job('homes pulley back', ['HOME', 'CATALOG'] + word('pulley') + ['EXE', 'BACK'])
+# a row of HOME's search picked from Question's own search (V110MATHS1): question_pick gives -3, xq_solve opens it
+for n, w, k in (('app', 'statistics', []), ('table', 'periodic', []), ('setting', 'brightness', []), ('command', 'sin', ['DOWN'] * 3)):
+    for t in ('', 'BACK', 'HOME'): job('pick %s %s' % (n, t), FIND + word(w) + k + ['EXE'] + t.split())
 job('home vanilla', ['HOME'], vanilla=True)
 
 with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
@@ -186,16 +190,22 @@ check('stat: no x^11 form', not any('11' in l for l in res['stat working']['work
 check('param: no 32^(2t)', not any('-(32^' in t for t in res['param']['texts']), res['param']['texts'][:4])
 check('carry: a=1.2 typed by the slope, not retyped', 'Constant Acceleration' in res['carry']['texts'])
 srow = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and y >= 60 and not t.startswith('Search')]
-check('HOME search: PULLEY (No Match before) lists Connected Particles', srow(res['home pulley'])[:1] == ['Connected Particles: Pulley'], srow(res['home pulley']))
-check('HOME search: SECTOR lists Arc and Sector', srow(res['home sector'])[:1] == ['Arc and Sector  Solve a Question'], srow(res['home sector']))
-check('HOME search: PROJECTILE lists Projectiles', srow(res['home projectile'])[:1] == ['Projectiles  Solve a Question'], srow(res['home projectile']))
-check('HOME search: TOW BAR lists Connected Particles', srow(res['home tow bar'])[:1] == ['Connected Particles: Pulley'], srow(res['home tow bar']))
-check('HOME search: a word that finds a command is as before', srow(res['home stationary'])[:1] == ['statpts()  Stationary Points'], srow(res['home stationary']))
-check('HOME search: INTEGER is not INTEGRATE (whole words only)', not any('Solve a Question' in t or 'Integration' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
-check('HOME search: no word, still No Match', 'No Match' in res['home qqq']['texts'])
-check('HOME search: EXE opens the type', 'Connected Particles' in res['home pulley open']['texts'] and 'Set-up:' in res['home pulley open']['texts'], res['home pulley open']['texts'][:4])
-# V110SEARCH: HOME's search opens the type alone: BACK goes back to HOME's list, as it was
-check('HOME search: BACK from it goes back to the search', 'Search: PULLEY' in res['home pulley back']['texts'] and 'Connected Particles: Pulley' in res['home pulley back']['texts'], res['home pulley back']['texts'][:3])
+check('search: PULLEY (No Match before) lists Connected Particles', srow(res['home pulley'])[:1] == ['Connected Particles: Pulley'], srow(res['home pulley']))
+check('search: SECTOR lists Arc and Sector', srow(res['home sector'])[:1] == ['Arc and Sector  Solve a Question'], srow(res['home sector']))
+check('search: PROJECTILE lists Projectiles', srow(res['home projectile'])[:1] == ['Projectiles  Solve a Question'], srow(res['home projectile']))
+check('search: TOW BAR lists Connected Particles', srow(res['home tow bar'])[:1] == ['Connected Particles: Pulley'], srow(res['home tow bar']))
+check('search: a word that finds a command is as before', srow(res['home stationary'])[:1] == ['statpts()  Stationary Points'], srow(res['home stationary']))
+check('search: INTEGER is not INTEGRATE (whole words only)', not any('Solve a Question' in t or 'Integration' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
+check('search: no word, still No Match', 'No Match' in res['home qqq']['texts'])
+check('search: EXE opens the type', 'Connected Particles' in res['home pulley open']['texts'] and 'Set-up:' in res['home pulley open']['texts'], res['home pulley open']['texts'][:4])
+check('search: BACK from it goes to the types', 'Question' in res['home pulley back']['texts'] and 'Connected Particles: Pulley' in res['home pulley back']['texts'], res['home pulley back']['texts'][:3])
+# V110SEARCH: HOME's own search opens the type alone: BACK goes back to HOME's list, as it was
+check('HOME search: BACK from it goes back to the search', 'Search: PULLEY' in res['homes pulley back']['texts'] and 'Connected Particles: Pulley' in res['homes pulley back']['texts'], res['homes pulley back']['texts'][:3])
+for n, there, q in (('app', 'List 3', 'STATISTICS'), ('table', '[OK]:Detail', 'PERIODIC'), ('setting', 'Backlight Level', 'BRIGHTNESS'), ('command', 'sin()', 'SIN')):
+    r, b, h = (res['pick %s %s' % (n, t)] for t in ('', 'BACK', 'HOME'))
+    check("Question's search: EXE on HOME's %s opens it" % n, r['rc'] == 0 and there in r['texts'] and not any('Question: ' in t for t in r['texts']), r['texts'][-6:])
+    check("Question's search: BACK from the %s is HOME's search, the word kept" % n, b['rc'] == 0 and 'Search: ' + q in b['texts'], b['texts'][-6:])
+    check("Question's search: HOME from the %s is HOME" % n, h['rc'] == 0 and any(w in ''.join(h['texts']) for w in ('Periodic Table', 'eActivity')) and not any('Search: ' in t for t in h['texts']), h['texts'][-6:])
 check('accuracy: 3 s.f. (b=20.6, not 20.62...)', 'b=20.6' in '\n'.join(res['tri']['texts']) and 'b=20.62' not in '\n'.join(res['tri']['texts']))
 check('result: a tall row that partly fits is drawn cut', any(t.startswith('(c)') for t in res['cond page']['texts']), res['cond page']['texts'])
 check('projectile: U and Across both: says so', any('Too Many' in t for t in res['proj both']['texts']), res['proj both']['texts'][:3])

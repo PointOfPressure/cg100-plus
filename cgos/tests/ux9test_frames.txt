@@ -15,8 +15,8 @@ transformation result deg, down f6c57f14f2a91565
 induction result 98c24cf8c763dd47
 induction result, down a096698d4defdf4e
 equation type list b2668128e8893649
-chi two-way observed list 704e1419a8239628
-chi two-way expected list 7f451abeb27095bf
+chi two-way observed list 25ccbf9f0912aa54
+chi two-way expected list dd7ad952bb15cb75
 chi goodness of fit 828fcb0b73143b67
 chi two-way observed list, vanilla 9a043d80d50c7978
 moments setup, vanilla Equation f0678e61edd239ec
@@ -28,9 +28,9 @@ moments setup 9057b532cc507942
 moments setup, down acca65db1a110339
 equation type list, down 10d8f7eda737ddaf
 equation type list, vanilla f0678e61edd239ec
-chi two-way edit first row 4c163fb251ea275d
+chi two-way edit first row 4f9a4781a9ccf638
 chi two-way typed a9dce34d9f2284f8
 first order sqrt(4-x^2) 7a5bcca7944d045d
-calculate a+bi roots sqrt3+i 5207cbf7bce9d7d7
+calculate a+bi roots sqrt3+i f47f7d7052df33ca
 by substitution sqrt(4-x^2) d3c6c9caa3fa7955
 show that result 18db7b38e6b7d234

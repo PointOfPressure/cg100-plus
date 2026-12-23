@@ -161,6 +161,8 @@ void home_select(int app);
 int home_place(void);
 void home_place_set(int p);
 void home_opened(int app);      /* V110DAILY: HOME's Recent list (home.c) */
+int home_eact(void);            /* HOME_ADDIN + n for EACT.g3a, or -1: not in storage (it says so) */
+bool home_is_eact(int app);      /* what home_run() gave back is EACT.g3a */
 
 /* A new screen: black panel, white frame. Every screen starts with it. */
 void os_clear(void);
@@ -198,6 +200,7 @@ static inline void os_picture(int x, int y, bopti_image_t const *img, int left, 
    when bit index i starts a byte of four white pixels they are stored at
    once (c: the loop's column, of w; x, y: where that pixel goes, in the
    popup's coordinates) and the loop goes on after them */
+void popup_surface(int x, int y, int w, int h);       /* a panel drawn over the screen (popup coordinates): the theme's page */
 #define PANEL_WHITE4(bits, i, c, w, x, y) \
     if(!((i) & 3) && (c) + 3 < (w) && (bits)[(i) >> 2] == 0x55) { \
         uint16_t *p4_ = gint_vram + DWIDTH * (OS_Y + (y)) + OS_X + (x); \
@@ -229,9 +232,16 @@ extern bool os_extras;
 /* What the HOME screen asks main() to do */
 #define HOME_EXIT      -2      /* leave CG100+, back to the add-in list */
 #define HOME_ADDIN     1000    /* + n: start add-in n of MPM's list */
+/* EACT2: eActivity is an add-in of its own, EACT.g3a (../eactivity), opened from its cell on HOME. What it
+   leaves in vars_resume for CG100+'s next start (an older CG100+ takes them for no app: HOME) */
+#define EACT_FILE      "EACT.g3a"
+#define OS_AT_EACT     100     /* eActivity was closed: HOME, its cell lit */
+#define OS_IN_EACT     101     /* turned off in eActivity: open it again */
 
 /* HOME screen. Returns the index of the app to open. */
 int home_run(void);
+/* The other add-ins in storage, for HOME's cells: once, at the start (home.c) */
+void home_addins_load(void);
 /* The OS's list popup over the screen that behind() draws (without dupdate).
    Returns the item picked, or -1 (BACK). */
 int popup_menu(char const *title, char const *const *items, int n, void (*behind)(void));
@@ -268,7 +278,10 @@ extern bool popup_keep_under;
    then draws the whole panel on every key */
 extern bool popup_art_whole;
 /* A message in the error panel, one or two lines (l2 may be NULL); any key closes it */
+/* Text too wide for the panel wraps between words; the panel grows, and from 8 lines UP and DOWN scroll it */
 void popup_message(char const *l1, char const *l2, void (*behind)(void));
+/* Calculate's error box: false (nothing drawn) when msg and why fit its own rows */
+bool popup_reason(char const *msg, char const *why, void (*behind)(void));
 void popup_message3(char const *l1, char const *l2, char const *l3, void (*behind)(void));
 extern int popup_msg3_y;
 struct expr;
@@ -340,6 +353,7 @@ extern bool popup_art_rule;     /* V110FILES: popup_art only draws a rule (Large
 /* For popups with their own rows (Distribution's Tail list) */
 void popup_frame(int y, int h);
 void popup_row(int y, bool sel, bool dotted, bool checked);
+extern int popup_row_more;      /* set while rows taller than 25 are drawn, 0 after */
 void popup_badge(int x, int y, int k, bool sel);
 /* "Enter Value": popup_input with the title at the top of a taller panel */
 bool popup_value(char const *title, struct expr *e, void (*behind)(void), int first);

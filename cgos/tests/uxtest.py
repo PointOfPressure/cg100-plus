@@ -21,10 +21,7 @@ order = lambda name: re.findall(r"'(\w+)\(\)'", re.search(name + r' = \[(.*?)\]'
 ALG, CALC = order('ALG_ORDER'), order('CALC_ORDER')
 ADV = order('ADVANCED_ONLY')            # GIAC1: Advanced with giac only: not in this build's Catalog
 ALG, CALC = [c for c in ALG if c not in ADV], [c for c in CALC if c not in ADV]
-PICK = {}
-for menu, rows in (('SQUARE', ALG), ('EXP', CALC)):
-    for k, n in enumerate(rows):
-        PICK.setdefault(n, 'CATALOG %s %sOK' % (menu, 'DOWN ' * k))
+from catpick import PICK            # the Catalog's keys for each command
 ns = {}
 exec(re.search(r"\nTT = .*?\n}\n", src, re.S).group(0), ns)
 HELP = {k: v for k, v in ns['HELP'].items() if k not in ADV}

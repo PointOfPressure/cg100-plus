@@ -99,15 +99,17 @@ static char const *const help_page[] = {
     "CATALOG > Algebra and CATALOG > Calculus hold CG100+'s commands.",
     "SHIFT CATALOG searches them all: type part of a name or a word like area.",
     "Inside a command's brackets a bar above the tabs says what to type next.",
-    "Under an answer with a method, a grey row says TOOLS: Working. FORMAT turns it exact or decimal.",
+    "After an answer with a method, TOOLS opens on Show Working. FORMAT turns it exact or decimal.",
     "A wrong argument gives Argument ERROR with what was expected.",
     "#Settings: Calculate's and System's",
     "In Calculate, SETTINGS:",
-    "Unlimited Integers: whole numbers of any length (2^200).",
+    "Unlimited Integers: whole numbers of up to 2700 digits (1000!). Ans and A to Z keep every digit.",
+    "It also covers division, GCD, LCM, MOD, Rmdr, nPr, nCr and roots.",
+    "FORMAT shows a long answer as ten digits. SHIFT FORMAT has Prime Factorization.",
     "Exact ln and e: answers like ln(2) and e^2 stay exact.",
     "Error Reasons: a line under Math ERROR that says why.",
     "Lowercase Letters: ALPHA letters show as a, b, c. They are the same memories A, B, C.",
-    "In System > Display Settings:",
+    "In System > Display:",
     "Large Text: bigger letters in menus, lists and questions. Colour-blind Safe: graph colours that stay apart for colour-blind eyes.",     /* V110FILES */
     "Theme > New Theme: your own colours. TOOLS there edits or copies a theme, or says how to share one as a file.",     /* V110MYTHEME */
     "#Graph&Table",
@@ -121,14 +123,14 @@ static char const *const help_page[] = {
     "TOOLS > Formula Solver: Mechanics, Normal Distribution and Pure forms. Fill in what you know, Execute finds the rest.",
     "Type a letter in a field to get a formula instead of a number.",
     "Mechanics > Free Body: forces on a slope or a pulley, with the diagram and the Working.",
-    "#Database",       /* V110LEARN */
+    "#CATALOG: Formulae",       /* V110LEARN */
     "@BD",              /* V110EDEXCEL: the exam board's line (board.c) */
     "#Statistics and Distribution",
     "A test's result ends with H0, H1 and the conclusion in words.",
     "Distribution > Normal > TOOLS: find x, P, mu or sigma.",
     /* V110FILES: tables to a computer (in this part: a new part would move every part after it for RIGHT) */
     "Lists, Matrix, Spreadsheet and the Table: TOOLS > CSV > Save As puts the table in My files. The computer's installer copies it to Documents.",
-    "Database > My files opens a CSV; TOOLS > CSV > Load reads one into the app.",
+    "eActivity > My Files opens a CSV; TOOLS > CSV > Load reads one into the app.",
     "#Every app",                                                   /* V110DAILY */
     "SHIFT BACK undoes the last change in an editor. SHIFT OK redoes it.",
     "On a result, SHIFT 0 then Copy. Then (SHIFT .) pastes it into any app.",

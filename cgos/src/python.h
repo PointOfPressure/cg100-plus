@@ -1,6 +1,7 @@
 /* CG100+ (V110PYTHON): the Python app (HOME badge D). python.c: the Editor, the Shell's screen, the menus and the
    files; py_text.c: the coloured text, Casio's Catalog table and what the Variable list takes from a file; py_run.c:
-   the interpreter (cgos/mpy, MicroPython 1.9.4) on a stack of its own, and the drawing screen. */
+   the interpreter on a stack of its own, and the drawing screen: MicroPython 1.9.4, Casio's (cgos/mpy), or with the
+   + on 1.29 (cgos/mpy129), which also has files and time; py_fs.c: the files of its scripts. */
 #ifndef PYTHON_H
 #define PYTHON_H
 #include "os.h"
@@ -22,7 +23,8 @@ void py_char(int x, int y, uint16_t c, unsigned ch);     /* frame coordinates */
 /* Casio's table (Catalog and the suggestions), read from the OS in flash; 0: another OS, no table */
 typedef struct { char const *pre, *post, *label, *all; uint32_t mask; } py_word_t;
 enum { PW_BUILTIN = 1, PW_MATH = 2, PW_SYMBOL = 4, PW_RANDOM = 8, PW_CASIOPLOT = 0x10, PW_PYPLOT = 0x20, PW_TURTLE = 0x40,
-       PW_ALL = 0x100, PW_HIDDEN = 0x200 };
+       PW_ALL = 0x100, PW_HIDDEN = 0x200,
+       PW_OS = 0x400, PW_TIME = 0x800 };       /* PY129 (+ on): the libraries os and time */
 int py_words(void);
 bool py_word(int i, py_word_t *w);
 /* turtle.py, matplotlib\pyplot.py: Casio's own text of them, in the OS (NULL: not there) */
@@ -43,6 +45,13 @@ extern bool py_waiting;                 /* between PY_INPUT and py_answer */
 extern bool py_drawn;                   /* the drawing screen is what is shown */
 void py_draw_screen(void);              /* the drawing screen, no dupdate */
 void py_busy(void);
+
+/* PY129: f run on CG100+'s own stack, for a script (every call to the OS) */
+int py_app_call(int (*f)(void));
+
+//--- py_fs.c --------------------------------------------------------------------------------
+extern bool py_files_changed;
+bool py_fs_path(char const *path, char *out);       /* out: FX_PATH + 1 (explorer.h) */
 
 //--- python.c, for py_run.c -----------------------------------------------------------------
 void py_shell_out(char const *s, int n, bool error);

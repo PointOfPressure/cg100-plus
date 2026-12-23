@@ -228,13 +228,16 @@ def both_frames(sim, cmd):
 # --- run everything ---------------------------------------------------------------------------------------------
 HOMESYS = ['TAN', 'UP', 'OK']                     # HOME > System > CG100+ (as v1imptest)
 CALC = ['HOME', '1']
-ROW = CALC + ['SETTINGS'] + ['UP'] * 5            # V110FIXES: Calculate's Settings: the first row after Casio's nine (UP wraps)
-CHOSEN = ROW + ['OK', 'DOWN', 'OK']
-PICK_INDEX = CHOSEN + ['BACK']
+# Answer Form is in Calculate's Settings with CG100+'s other maths rows (21 Dec 2026: it was in System > CG100+):
+# 5th from the end (UP wraps)
+ROW = CALC + ['SETTINGS'] + ['UP'] * 5
+PICK_INDEX = ROW + ['OK', 'DOWN', 'OK']
+LEFT_IT = ['BACK']                               # (HOME does nothing in the Settings popup: BACK first)
 def calc_cmd(name, *typed): return CALC + ['SHIFT', 'CATALOG'] + word(name) + ['EXE'] + keys(*typed) + ['EXE']
 DIFF_X2 = calc_cmd('diff', '{frac{1}{x²}}')
-HOME_Q = ['HOME', 'CATALOG'] + word('question')
-def solveq(type_words, *givens): return HOME_Q + ['EXE'] + word(type_words) + ['EXE'] + keys(*givens)
+HOME_Q = ['HOME', 'ALPHA', '7']        # Question's cell on HOME
+# Question's Type list (21 Dec 2026): ALPHA there opens the search by the question's words
+def solveq(type_words, *givens): return HOME_Q + ['ALPHA'] + word(type_words) + ['EXE'] + keys(*givens)
 SQ = {   # v1solvetest's keys, and what the Index answer and Working show
  'pfrac 7357/1 Nov20 Q9b': (solveq('partial', '{frac{2x²+x}{(x+1)(x+2)²}}', 'EXE EXE EXE EXE EXE EXE EXE EXE'),
     ['(1)÷(x+1)+(1)÷(x+2)-(6)÷((x+2)²)'], ['(x+1)^(-1)+(x+2)^(-1)-6(x+2)^(-2)'], []),
@@ -257,16 +260,16 @@ SQ_STD_WORK = {'stat 7357/1 Jun19 Q13': ['Quotient rule', 'dy/dx = 0: x = (2)÷(
 
 store = tempfile.mkdtemp(prefix='v101index-')
 jobs = {
-    'row': (ROW, {}), 'popup': (ROW + ['OK'], {}), 'chosen': (CHOSEN, {}),
-    'route index': (PICK_INDEX + DIFF_X2, {}), 'route standard': (DIFF_X2, {}),
-    'route back to standard': (CHOSEN + ['OK', '1', 'BACK'] + DIFF_X2, {}),       # (the list's 1: Standard)
+    'row': (ROW, {}), 'popup': (ROW + ['OK'], {}), 'chosen': (PICK_INDEX, {}),
+    'route index': (PICK_INDEX + LEFT_IT + DIFF_X2, {}), 'route standard': (DIFF_X2, {}),
+    'route back to standard': (PICK_INDEX + ['OK', '1'] + LEFT_IT + DIFF_X2, {}),       # (the list's 1: Standard)
     'search index': (CALC + ['SHIFT', 'CATALOG'] + word('index'), {}),
     'search negative': (CALC + ['SHIFT', 'CATALOG'] + word('negative'), {}),
     'search tower': (CALC + ['SHIFT', 'CATALOG'] + word('tower'), {}),
     'search fraction': (CALC + ['SHIFT', 'CATALOG'] + word('fraction'), {}),
     'search open': (CALC + ['SHIFT', 'CATALOG'] + word('index') + ['EXE'], {}),
-    'store set': (PICK_INDEX, {'SIM_STORE': store}),
-    'working index': (PICK_INDEX + calc_cmd('integrate', '{xe^{-x}}') + ['TOOLS', 'EXE'], {}),
+    'store set': (PICK_INDEX + LEFT_IT, {'SIM_STORE': store}),
+    'working index': (PICK_INDEX + LEFT_IT + calc_cmd('integrate', '{xe^{-x}}') + ['TOOLS', 'EXE'], {}),
     'working standard': (calc_cmd('integrate', '{xe^{-x}}') + ['TOOLS', 'EXE'], {}),
     'tower index': (calc_cmd('diff', '{frac{1}{1+e^{-x}}}'), {'SIM_INDEX': 1}),
     'tower standard': (calc_cmd('diff', '{frac{1}{1+e^{-x}}}'), {}),
@@ -301,13 +304,13 @@ def at(r, text):
     return [(x, y) for k, x, y, t in r['shown'] if t == text]
 r = res['row']
 lab, val = at(r, 'Answer Form'), [(x, y, t) for k, x, y, t in r['shown'] if k == 'TEXT' and t == 'Standard']
-check('setting: Calculate\'s Settings: "Answer Form" is lit, the first of CG100+\'s rows after Casio\'s', lab and 'FORMAT Key' not in r['texts'][r['texts'].index('Answer Form'):] and
-      r['texts'][r['texts'].index('Answer Form') + 2:][:1] == ['Unlimited Integers'], r['texts'])
+check('setting: Calculate > SETTINGS: "Answer Form" is the row before Unlimited Integers', lab and
+      [t for t in r['texts'] if t in ('Answer Form', 'Unlimited Integers')][-2:] == ['Answer Form', 'Unlimited Integers'], r['texts'])
 check('setting: its value is Standard (the default)', bool(val), r['texts'])
-check('setting: "Answer Form" ends clear of its value', lab and val and lab[0][0] + 11 * 11 + 4 <= val[0][0], (lab, val))
+check('setting: its value is on its row, right of the name', lab and val and val[-1][1] == lab[-1][1] and val[-1][0] > lab[-1][0] + 100, (lab, val))
 frame('setting-row', ppm_image(r['ppm']))
 r = res['popup']
-check('setting: OK lists Standard, Index (Casio\'s list popup)', all(t in r['texts'] for t in ('Settings', 'Answer Form', 'Standard', 'Index')), r['texts'])
+check('setting: OK lists Standard, Index (Casio\'s list popup)', all(t in r['texts'] for t in ('Answer Form', 'Standard', 'Index')), r['texts'])
 frame('setting-popup', ppm_image(r['ppm']))
 r = res['chosen']
 check('setting: DOWN OK: the row says Index', at(r, 'Answer Form') and 'Index' in r['texts'] and 'Standard' not in r['texts'], r['texts'])
@@ -326,7 +329,7 @@ check('search: INDEX lists it first', rows(res['search index'])[:1] == ['Answer 
 check('search: FRACTION keeps Fraction Result above it', 'Fraction Result' in rows(res['search fraction']) and
       rows(res['search fraction']).index('Fraction Result') < rows(res['search fraction']).index('Answer Form  Calculate Settings'), rows(res['search fraction']))
 r = res['search open']
-check('search: EXE on it opens Calculate\'s Settings on Answer Form', at(r, 'Answer Form') and 'Settings' in r['texts'], r['texts'])
+check('search: EXE on it opens Settings on Answer Form', at(r, 'Answer Form') and 'Settings' in r['texts'], r['texts'])
 frame('search-open', ppm_image(r['ppm']))
 check('kept: a new start with the same storage (CG100P.CFG) still answers in Index', '-2x^(-3)' in maths(res['store again']), maths(res['store again']))
 for n in VAN:

@@ -2079,6 +2079,7 @@ static void pill_picture(int i, int y, bool sel)
 {
     if(i != pill_row) return;
     uint8_t const *b = sel ? pill_on : pill_off;
+    if(sel) theme_sel_pill(OS_X + pill_x, OS_Y + y - 3, OS_X + pill_x + pill_w - 1, OS_Y + y - 3 + PILL_TABLE_OFF_H - 1);
     int nb = (pill_w + 7) / 8;
     for(int r = 0; r < PILL_TABLE_OFF_H; r++)
         for(int c = 0; c < pill_w; c++) {

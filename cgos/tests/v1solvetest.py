@@ -90,10 +90,11 @@ def check(name, ok, info=''):
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 
-HOME_Q = ['HOME', 'CATALOG'] + word('question')
-PICK = HOME_Q + ['EXE']
+HOME_Q = ['HOME', 'OK', 'SHIFT', 'CATALOG'] + word('question')      # Calculate's search (HOME has none)
+PICK = ['HOME', 'ALPHA', '7']                     # Question's Type list
+FIND = PICK + ['ALPHA']                      # ... ALPHA and a letter there search by the question's words
 def solve(type_words, *givens):
-    return PICK + word(type_words) + ['EXE'] + keys(*givens)
+    return FIND + word(type_words) + ['EXE'] + keys(*givens)
 rows = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and x == 44 and y >= 72]
 head = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: (s[2], s[1])) if y < 120 or k == 'MATH']
 
@@ -102,8 +103,8 @@ def job(name, ks, vanilla=False): jobs[name] = (ks, vanilla)
 
 # 1. the way in
 job('home question', HOME_Q)
-job('home exam', ['HOME', 'CATALOG'] + word('exam'))
-job('home solve', ['HOME', 'CATALOG'] + word('solve'))
+job('home exam', ['HOME', 'OK', 'SHIFT', 'CATALOG'] + word('exam'))
+job('home solve', ['HOME', 'OK', 'SHIFT', 'CATALOG'] + word('solve'))
 job('picker', PICK)
 job('picker end', PICK + ['UP'])
 TYPE_WORDS = [('STATIONARY', 'Stationary Points'), ('TURNING', 'Stationary Points'), ('TANGENT', 'Tangent and Normal'),
@@ -115,13 +116,13 @@ TYPE_WORDS = [('STATIONARY', 'Stationary Points'), ('TURNING', 'Stationary Point
     ('CONDITIONAL', 'Conditional Probability'), ('INDEPENDENT', 'Conditional Probability'), ('NORMALLY DISTRIBUTED', 'Normal Distribution'),
     ('SUVAT', 'Constant Acceleration'), ('ACCELERATION', 'Constant Acceleration'), ('INCLINED', 'Forces on a Slope'),
     ('FRICTION', 'Forces on a Slope'), ('MOMENTS', 'Moments'), ('PLANK', 'Moments'), ('PROJECTILE', 'Projectiles'), ('PROJECTED', 'Projectiles')]
-for w, t in TYPE_WORDS: job('word ' + w, PICK + word(w))
+for w, t in TYPE_WORDS: job('word ' + w, FIND + word(w))
 job('tools', ['HOME', 'OK', 'TOOLS'])
-job('tools down', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 8)
-job('tools pick', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 7 + ['EXE'])
+job('tools down', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 7)
+job('tools pick', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 6 + ['EXE'])
 job('tools R Form', ['HOME', 'OK', 'TOOLS', 'UP', 'UP', 'UP', 'EXE'])
 job('tools Show That', ['HOME', 'OK', 'TOOLS', 'UP', 'UP', 'EXE'])
-job('tools Expansions', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 6 + ['EXE'])
+job('tools Expansions', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 5 + ['EXE'])
 job('tools vanilla', ['HOME', 'OK', 'TOOLS'], vanilla=True)
 
 # 2. AQA questions (key sequences: each field typed, EXE to the next; EXE on a choice opens its list)
@@ -163,7 +164,7 @@ job('home from setup', solve('stationary', 'HOME'))
 job('new type empty', solve('stationary', '{x²}', 'EXE BACK DOWN EXE'))
 job('same type kept', solve('stationary', '{x²}', 'EXE BACK EXE'))
 job('empty field', solve('tangent', '{x²}', 'EXE EXE EXE'))
-job('picker no match', PICK + word('qqq'))
+job('picker no match', FIND + word('qqq'))
 
 with ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
     res = dict(zip(jobs, ex.map(lambda k: run(*jobs[k]), jobs)))
@@ -180,9 +181,9 @@ def miss(r, *subs, where='texts'):
     return [s for s in subs if s not in blob]
 
 # 1.
-check('HOME: QUESTION finds Solve a Question', rows(res['home question'])[:1] == ['Solve a Question'], rows(res['home question']))
-check('HOME: EXAM finds it', 'Solve a Question' in rows(res['home exam']), rows(res['home exam']))
-check('HOME: SOLVE alone does not list it (solve() first)', 'Solve a Question' not in rows(res['home solve']) and rows(res['home solve'])[:1] != [], rows(res['home solve'])[:3])
+check('search: QUESTION finds Solve a Question', rows(res['home question'])[:1] == ['Solve a Question'], rows(res['home question']))
+check('search: EXAM finds it', 'Solve a Question' in rows(res['home exam']), rows(res['home exam']))
+check('search: SOLVE alone does not list it (solve() first)', 'Solve a Question' not in rows(res['home solve']) and rows(res['home solve'])[:1] != [], rows(res['home solve'])[:3])
 NAMES = ['Stationary Points', 'Tangent and Normal', 'Area Between', 'Trig Equation', 'Partial Fractions', 'Binomial Expansion',
          'Integration by Parts', 'Integration by Substitution', 'Root: Sign Change, Iteration', 'Vectors: Points A, B, C',
          'Implicit Curve', 'Parametric Curve', 'R sin(x+α), Max and Min', 'Triangle: Sine, Cosine Rule', 'Arc and Sector',
@@ -191,9 +192,13 @@ NAMES = ['Stationary Points', 'Tangent and Normal', 'Area Between', 'Trig Equati
          'Binomial Distribution', 'Correlation Hypothesis Test',
          'Constant Acceleration', 'Forces on a Slope', 'Moments', 'Projectiles',
          'Variable Acceleration', 'Forces as Vectors: F=ma', 'Connected Particles: Pulley']   # (V1SOLVE2: 13 types more)
-check('types: the title', 'Question: type its words' in res['picker']['texts'], res['picker']['texts'][:2])
-check('types: the first five in order', rows(res['picker']) == NAMES[:5], rows(res['picker']))
-check('types: UP wraps to the last', rows(res['picker end'])[-1:] == NAMES[-1:], rows(res['picker end']))
+# the Type list as a full screen: "Question" in blue, three types at a time, a picture each
+is_types = lambda r: 'Question' in r['texts'] and bool(types3(r))
+types3 = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and x == 18 and t in NAMES]
+check('types: the title', 'Question' in res['picker']['texts'], res['picker']['texts'][:2])
+check('types: ALPHA and a letter: the search, that letter in it', any(t.startswith('Question: S') for t in res['word STATIONARY']['texts']), res['word STATIONARY']['texts'][:2])
+check('types: the first three in order', types3(res['picker']) == NAMES[:3], types3(res['picker']))
+check('types: UP wraps to the last', types3(res['picker end'])[-1:] == NAMES[-1:], types3(res['picker end']))
 for w, t in TYPE_WORDS:
     r = rows(res['word ' + w])
     check('types: %s finds %s first' % (w, t), r[:1] == [t], r)
@@ -202,10 +207,10 @@ tl = [t for k, x, y, t in res['tools']['shown'] if k == 'TEXT' and y >= 72]
 check('Calculate TOOLS: the list opens on its first item as before', tl[:1] == ['m×n'] or tl[:1] == ['m\xa9n'], tl[:3])
 td = [t for k, x, y, t in res['tools down']['shown'] if k == 'TEXT' and y >= 72]
 check('Calculate TOOLS: Solve a Question after Expansions, before R Form', 'Solve a Question' in td and 'Expansions' in td and 'R Form' in td and td.index('Expansions') + 1 == td.index('Solve a Question') == td.index('R Form') - 1, td)
-check('Calculate TOOLS: UP UP UP is still R Form', 'R Form' in res['tools R Form']['texts'] and 'Question: type its words' not in res['tools R Form']['texts'], res['tools R Form']['texts'][:2])
+check('Calculate TOOLS: UP UP UP is still R Form', 'R Form' in res['tools R Form']['texts'] and not is_types(res['tools R Form']), res['tools R Form']['texts'][:2])
 check('Calculate TOOLS: UP UP is still Show That', 'Show That' in res['tools Show That']['texts'], res['tools Show That']['texts'][:2])
-check('Calculate TOOLS: DOWN x6 is still Expansions', any('Binomial' in t or 'Expansion' in t for t in res['tools Expansions']['texts']), res['tools Expansions']['texts'][:3])
-check('Calculate TOOLS > Solve a Question opens the types', 'Question: type its words' in res['tools pick']['texts'], res['tools pick']['texts'][:2])
+check('Calculate TOOLS: DOWN x5 is Expansions', any('Binomial' in t or 'Expansion' in t for t in res['tools Expansions']['texts']), res['tools Expansions']['texts'][:3])
+check('Calculate TOOLS > Solve a Question opens the types', is_types(res['tools pick']), res['tools pick']['texts'][:2])
 tv = [t for k, x, y, t in res['tools vanilla']['shown'] if k == 'TEXT' and y >= 60]
 check('+ off: Casio\'s four TOOLS items, no Solve a Question', 'Solve a Question' not in tv and 'Delete All' in tv, tv)
 
@@ -247,8 +252,8 @@ for n in Q:
     check(n + ': parts in order (a), (b) ...', [l[1] for l in hd] == [chr(ord('a') + i) for i in range(len(hd))] and hd, hd)
 
 # 3.
-check('BACK from a setup: the types', 'Question: type its words' in res['back to types']['texts'])
-check('BACK on the types: HOME', 'Question: type its words' not in res['back to home']['texts'] and res['back to home']['rc'] == 0)
+check('BACK from a setup: the types', is_types(res['back to types']))
+check('BACK on the types: HOME', not is_types(res['back to home']) and res['back to home']['rc'] == 0)
 check('HOME from a setup: HOME', 'Stationary Points' not in res['home from setup']['texts'] and res['home from setup']['rc'] == 0)
 check('a new type starts empty', 'Tangent and Normal' in res['new type empty']['texts'] and '?' in res['new type empty']['texts'])
 check('the same type keeps its fields', 'Stationary Points' in res['same type kept']['texts'] and '?' not in res['same type kept']['texts'], res['same type kept']['texts'])

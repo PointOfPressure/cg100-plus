@@ -12,7 +12,7 @@ pages mapped from the same table, everything else on to the OS); at exit the loa
              v1release) in RAM mode, on the 15 MB storage OS and on the 4.7 MB dump; with older loaders; the test build
              (tools/build-codemap-test.sh) that drops every code TLB entry before each OS call, so the OS world has to
              take misses on CG100+'s pages; the OS's exception table back after Exit CG100+
-4. licence   System > Version > TOOLS > Licence in both builds (sim): GPL-3.0 or later, the three source repositories
+4. licence   System > Version > Licence in both builds (sim): GPL-3.0 or later, the three source repositories
 Needs (else those cases FAIL): cgos/CGOS.g3a (./build.sh cgos), cgos/CGOS-giac.g3a (tools/build-giac.sh),
 cgos/CGOS-cmtest.g3a (tools/build-codemap-test.sh), ~/dev/cg100/v1giac/{cgemu,flash-storage.bin},
 ~/dev/cg100/casio-emu/dump/flash_full.bin (PRIVATE), the cu-loader builds named below.
@@ -316,11 +316,11 @@ LINES = ['CG100+ is free software: GPL-3.0 or later,', 'no warranty. Source:', '
          '(lib/: LGPL-3.0 or later)', 'giac (C) Bernard Parisse, GPL-3.0 or later,', 'and gint-cu, both on branch v1giac:',
          'github.com/PointOfPressure/khicas-cg100', 'github.com/PointOfPressure/gint-cu']
 for sim, which in ((SIM, 'the normal build'), (SIMG, 'the giac build')):
-    t = drawn(sim, 'TAN DOWN OK TOOLS DOWN EXE')
+    t = drawn(sim, 'TAN UP UP OK DOWN OK')
     got = [l for l in LINES if ('TEXT' in t and l in t)]
-    check('licence: %s: System > Version > TOOLS > Licence says the licence and where all of the source is' % which,
+    check('licence: %s: System > Version > Licence says the licence and where all of the source is' % which,
           len(got) == len(LINES), 'missing: ' + '; '.join(l for l in LINES if l not in got) if os.path.exists(sim) else 'no ' + sim)
-    check('licence: %s: BACK goes back to Version' % which, 'TEXT 0 24 Version' in drawn(sim, 'TAN DOWN OK TOOLS DOWN EXE BACK').split('KEY BACK')[-1])
+    check('licence: %s: BACK goes back to Version' % which, 'TEXT 0 24 Version' in drawn(sim, 'TAN UP UP OK DOWN OK BACK').split('KEY BACK')[-1])
 # every line inside the screen: the sim's own width measure (SIM_TEXTLOG gives x; the frame shows the right edge)
 try:
     from PIL import Image
@@ -328,7 +328,7 @@ try:
     os.makedirs(OUT, exist_ok=True)
     ppm = os.path.join(OUT, 'licence.ppm')
     with open(ppm, 'wb') as f:
-        subprocess.run([SIM, 'TAN', 'DOWN', 'OK', 'TOOLS', 'DOWN', 'EXE'], stdout=f, stderr=subprocess.DEVNULL, env=e, timeout=120)
+        subprocess.run([SIM, 'TAN', 'UP', 'UP', 'OK', 'DOWN', 'OK'], stdout=f, stderr=subprocess.DEVNULL, env=e, timeout=120)
     im = Image.open(ppm).convert('RGB')
     png = os.path.join(OUT, 'licence.png')
     im.save(png)

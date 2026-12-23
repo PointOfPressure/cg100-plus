@@ -107,9 +107,9 @@ def word(s):
 
 
 _enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT')])
+SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT\n')])
 WEL, PM, BS, TH = SI.index('SI_WELCOME'), SI.index('SI_POWERMODE'), SI.index('SI_BOOTSTART'), SI.index('SI_THEME')
-HQ = SI.index('SI_HOMEQ')     # V102: Question on HOME, the 4th choice, Off by default
+HQ = SI.index('SI_HOMEQ')     # V102: Question on HOME, the 5th choice, On unless switched off
 VERSION = int(re.search(r'#define ONB_VERSION (\d+)', open('../src/onboard.h').read()).group(1))
 
 
@@ -141,9 +141,10 @@ def fresh(keys, cfg=None, extra=None, app='os', binary=SIM):
         return out, err, file_of(st, 'CG100P.CFG'), file_of(st, 'CUSTART.BIN')
 
 
-TITLES = ['Welcome to CG100+', 'Keys that matter', 'Solve a Question', 'Also new in 2.0.0', "Casio's own screens",
+TITLES = ['Welcome to CG100+', 'Keys that matter', 'Solve a Question', 'Also in CG100+', "Casio's own screens",
           'Which exam board?', 'Your first choices']         # V110EDEXCEL: the exam board, a page of its own (v110edexceltest.py)
 TO = [' '.join(['RIGHT'] * i) for i in range(7)]
+HOME_ON = sim('')[0]
 HOME_FRAME = sim('', extra={'SIM_HOMEQ': '0'})[0]                  # HOME at start, the tour counted as shown (as every suite)
 VHOME = sim('', extra={'SIM_VANILLA': '1'})[0]
 W_SCREEN = 384
@@ -248,11 +249,11 @@ t = words(err)
 check('choices: Theme, Power Mode, Start in CG100+, Question on HOME and Start', all(k in t for k in ('Theme', 'Power Mode', 'Start in CG100+', 'Question on HOME', 'Start')), t)
 # V102 (Sayer, 19 Dec): Question on HOME is a choice, Off by default; On puts the cell on HOME
 out, err, cfg, _ = fresh(TO[6] + ' OK')
-check('choices: Question on HOME is Off unless chosen (HOME without the cell)', out == HOME_FRAME and (cfg is None or cfg[12 + HQ] == 0), cfg and cfg[12 + HQ])
+check('choices: Question on HOME is On unless switched off (HOME has the cell)', out == HOME_ON and (cfg is None or cfg[12 + HQ] == 1), cfg and cfg[12 + HQ])
 out, err, cfg, _ = fresh(TO[6] + ' UP OK DOWN OK')
-check('choices: Question on HOME OK: On, saved, HOME has the cell', cfg and cfg[12 + HQ] == 1 and out != HOME_FRAME and out == sim('')[0], cfg and cfg[12 + HQ])
+check('choices: Question on HOME OK: Off, saved', cfg and cfg[12 + HQ] == 0, cfg and cfg[12 + HQ])
 out, err, cfg, _ = fresh(TO[6] + ' UP OK OK DOWN OK')
-check('choices: ... OK again: Off', cfg and cfg[12 + HQ] == 0 and out == HOME_FRAME)
+check('choices: ... OK again: On', cfg and cfg[12 + HQ] == 1 and out == HOME_ON)
 check('choices: the values shown (Light, Normal)', 'Light' in t and 'Normal' in t, t)
 check('choices: Start lit first, its hint', any('any time in System' in s for s in t), t)
 for k, hint in ((5, 'Light is Casio'), (4, 'the whole panel'), (3, 'quicker answers'), (2, 'switches on in CG100+'), (1, 'Question on HOME'), (0, 'any time in System')):
@@ -271,8 +272,8 @@ check('choices: ... shown on the page', 'Fast' in words(err), words(err))
 with tempfile.TemporaryDirectory() as st:
     e = {'SIM_STORE': st, 'SIM_ONBOARD': '1'}
     sim(TO[6] + ' UP UP UP OK DOWN DOWN OK DOWN DOWN DOWN OK', extra=e)   # Fast, then Start
-    _, e2 = sim('TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN', extra=e)            # Power Properties, Power Mode lit
-    check('choices: Power Properties shows the Power Mode picked', 'Fast' in words(e2), words(e2))
+    _, e2 = sim('TAN DOWN OK DOWN DOWN', extra=e)            # System > Power, Power Mode lit
+    check('choices: System > Power shows the Power Mode picked', 'Fast' in words(e2), words(e2))
 out, err, cfg, cs = fresh(TO[6] + ' UP UP OK')
 check('choices: Start in CG100+ OK: On, saved, the loader\'s file written',
       cfg and cfg[12 + BS] == 1 and cs is not None and cs.startswith(b'CUSTART1'), (cfg and cfg[12 + BS], cs))
@@ -312,8 +313,8 @@ for th in ('Light', 'Dark', 'OLED', 'Femboy Dark'):
     check('full: %s: the page fits, the hint above the button' % th, r and max(r) <= 392
           and max(y for x, y, s in texts(err) if 'whole panel' in s) + 16 <= min(y for x, y, s in texts(err) if s == 'Start') + 1,
           [(y, s) for x, y, s in texts(err)][-4:])
-o2, e2 = sim('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN', extra=dict(FD, SIM_HOMEQ='0'))
-check('full: the same setting is in System > Display Settings', 'Full Screen' in words(e2))
+o2, e2 = sim('TAN OK DOWN', extra=dict(FD, SIM_HOMEQ='0'))
+check('full: the same setting is in System > Display', 'Full Screen' in words(e2))
 
 # 6. reopen ----------------------------------------------------------------------------------
 _, err = sim('SHIFT TOOLS', 'calc')
@@ -333,7 +334,7 @@ _, err = sim('TOOLS UP OK OK', 'calc')
 check('reopen: Help from TOOLS, OK: the tour', title_of(err) == TITLES[0], title_of(err))
 for q in ('welcome', 'tour', 'getting started', 'getting', 'introduction', 'tutorial', 'guide'):
     _, err = sim('CATALOG ' + word(q))
-    rows = [s for x, y, s in texts(err) if y > 40 and not s.startswith('Search:')]
+    rows = [s for x, y, s in texts(err) if x == 44 and y > 70]       # (the list; HOME's cells are under it)
     check('reopen: search "%s" lists Welcome Tour first' % q, rows[:1] == ['Welcome Tour'], rows[:4])
     _, err = sim('CATALOG ' + word(q) + ' OK')
     check('reopen: ... OK opens the tour', title_of(err) == TITLES[0], title_of(err))

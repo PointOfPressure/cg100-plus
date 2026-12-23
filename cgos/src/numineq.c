@@ -578,6 +578,7 @@ static void open_menu(int k, cursor_t *c, void (*behind)(void))
 /* Type into the selected cell. first: the key already pressed, or -1 to
    edit the present value (Tools > Edit). VARIABLE and CATALOG open over the
    editor and a pick starts the line. */
+static bool tools_next;             /* APPFIX: TOOLS ended the typing (+ on): the screen's TOOLS next */
 static void edit_cell(int first)
 {
     expr_t *e = m2_new(NULL, 0, false);
@@ -599,6 +600,8 @@ static void edit_cell(int first)
         draw_editor_with(e, &c);
         dupdate();
         int k = key_wait();
+        tools_next = k == K_TOOLS && os_extras;     /* APPFIX: TOOLS while typing: as EXE, then the TOOLS menu */
+        if(tools_next) k = K_EXE;
         if(k == K_EXE || k == K_OK) {
             if(m2_empty(e)) break;
             char now[200];
@@ -621,6 +624,15 @@ static void edit_cell(int first)
             typing_e = e;
             typing_c = &c;
             open_menu(k, &c, draw_typing);
+            continue;
+        }
+        /* APPFIX: with the + on, SETTINGS opens over the line being typed */
+        if(k == K_SETTINGS && os_extras) {
+            typing_e = e;
+            typing_c = &c;
+            int n;
+            uint8_t const *items = settings_items(SA_NUMINEQ, &n);
+            settings_run(items, n, draw_typing);
             continue;
         }
         /* the tab keys, TOOLS, SETTINGS and FORMAT do nothing while typing;
@@ -822,8 +834,9 @@ os_next_t numineq_run(void)
     if(value_harness()) return GO_QUIT;
 #endif
     static bool inited;
-    if(!inited) {
+    if(!inited || vars_app_stale(VA_APP_NUMINEQ)) {     /* EACT1 */
         inited = true;
+        screen = SCR_DEGREE;
         clear_coefficients();
         numineq_unpack();
     }
@@ -832,7 +845,8 @@ os_next_t numineq_run(void)
     while(1) {
         draw();
         dupdate();
-        int k = key_wait();
+        int k = tools_next ? K_TOOLS : key_wait();
+        tools_next = false;
         if(k == K_HOME) return GO_HOME;
         if(k == K_BACK && os_from_search && screen == SCR_DEGREE) return GO_HOME;     /* V110SEARCH: opened from HOME's search: BACK here is the results again */
         if(k == K_SETTINGS) {

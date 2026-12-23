@@ -93,8 +93,8 @@ E = lambda s: s.replace('\\', '\\\\')
 ROUTES = [  # (name, keys, words drawn)
     ('cosine rule typed, EXE solves for B', '7 sq = @B sq + 5 sq - 2 * 5 @B COS 60 ) EXE', ['{\\x87' + '3,8}']),
     ('2^x = 3^(x-1) typed, EXE', '2 ^ x > = 3 ^ x - 1 > EXE', ['ln(3)', 'ln((3)\\xb9(2))']),
-    ('3^x = 20: Working row', '3 ^ x > = 20 EXE TOOLS 5', ['Take ln of both sides: \\x90ln(3)=ln(20)']),
-    ('2^(2x) hidden quadratic: Working rows', '2 ^ 2 x > - 5 * 2 ^ x > + 4 = 0 EXE TOOLS 5', ['Let U = 2', 'Factorise: (U-1)(U-4)=0', 'U=1 or U=4']),     # V101WORK
+    ('3^x = 20: Working row', '3 ^ x > = 20 EXE TOOLS 4', ['Take ln of both sides: \\x90ln(3)=ln(20)']),
+    ('2^(2x) hidden quadratic: Working rows', '2 ^ 2 x > - 5 * 2 ^ x > + 4 = 0 EXE TOOLS 4', ['Let U = 2', 'Factorise: (U-1)(U-4)=0', 'U=1 or U=4']),     # V101WORK
     ('integral template = 18 solves for K', 'CATALOG 2 3 2 x + 1 > 1 > @K > = 18 EXE', ['{\\x87' + '5,4}']),
     ('integral template alone unchanged', 'CATALOG 2 3 4 x - x sq > 0 > 4 EXE', ['(32)\\xb9(3)']),
     ('diff(f, x, 2) from search', 'srch:DIFF EXE x ^ 3 > - 12 x , x , 2 EXE', ['6\\x90']),
@@ -103,10 +103,10 @@ ROUTES = [  # (name, keys, words drawn)
     ('Show That HW10 2a from the search (its form: NOV0FIX2)', 'srch:SHOWT EXE 3 SIN x ) TAN x ) = 5 COS x ) - 2 EXE ( 4 COS x ) - 3 ) ( 2 COS x ) + 1 ) = 0 EXE EXE', ['Shown']),
     ('Show That HW10 2a Working', 'srch:SHOWT EXE 3 SIN x ) TAN x ) = 5 COS x ) - 2 EXE ( 4 COS x ) - 3 ) ( 2 COS x ) + 1 ) = 0 EXE EXE TOOLS EXE',
      ['tan = sin/cos:', 'Multiply by', 'All on one side:']),
-    ('integral template: Working', 'CATALOG 2 3 3 sqrt x > - 1 > 1 > 4 EXE TOOLS 5', ['Integrate term by term', 'F(4)-F(1)=(']),     # NOV0FIX3: the limits line; F(b)-F(a)=11 is on the next page (nov0fix3test)
-    ('x^4 - 5x^2 + 4: Let U = x^2', 'x ^ 4 > - 5 x sq + 4 = 0 EXE TOOLS 5', ['Let U = ', 'Factorise: (U-1)(U-4)=0']),
-    ('ln(2x+1) = 3: undo the log', 'ln 2 x + 1 ) = 3 EXE TOOLS 5', ['Undo the log: 2\\x90+1=e']),
-    ('3^(2x+1) - 10 3^x + 3: Let U = 3^x', '3 ^ 2 x + 1 > - 10 * 3 ^ x > + 3 = 0 EXE TOOLS 5', ['Let U = 3', 'Factorise: (3U-1)(U-3)=0']),
+    ('integral template: Working', 'CATALOG 2 3 3 sqrt x > - 1 > 1 > 4 EXE TOOLS 4', ['Integrate term by term', 'F(4)-F(1)=(']),     # NOV0FIX3: the limits line; F(b)-F(a)=11 is on the next page (nov0fix3test)
+    ('x^4 - 5x^2 + 4: Let U = x^2', 'x ^ 4 > - 5 x sq + 4 = 0 EXE TOOLS 4', ['Let U = ', 'Factorise: (U-1)(U-4)=0']),
+    ('ln(2x+1) = 3: undo the log', 'ln 2 x + 1 ) = 3 EXE TOOLS 4', ['Undo the log: 2\\x90+1=e']),
+    ('3^(2x+1) - 10 3^x + 3: Let U = 3^x', '3 ^ 2 x + 1 > - 10 * 3 ^ x > + 3 = 0 EXE TOOLS 4', ['Let U = 3', 'Factorise: (3U-1)(U-3)=0']),
     ('Show That HW10 2a Working page 2', 'srch:SHOWT EXE 3 SIN x ) TAN x ) = 5 COS x ) - 2 EXE ( 4 COS x ) - 3 ) ( 2 COS x ) + 1 ) = 0 EXE EXE TOOLS EXE PGDOWN',
      ['Use sin', 'Factorise:', 'As required']),
 ]

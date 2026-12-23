@@ -116,7 +116,7 @@ CASES = [
     # V101WORK: x^4-10x^2+1 is a quadratic in x^2 with Working of CG100+'s own now (giac not asked, the same roots);
     # giac's exact polynomial roots are checked on a quartic with no A-level method (CG100+ alone: decimals)
     ('solve-x4-10x2p1', cmd('SOLVE') + 'XTT POW 4 RIGHT MINUS 1 0 XTT SQUARE PLUS 1' + EQ + '0 EXE', False,
-     '+-sqrt2 +-sqrt3, exact (CG100+: Let U = x^2), TOOLS: Working'),
+     '+-sqrt2 +-sqrt3, exact (CG100+: Let U = x^2)'),
     ('solve-x4-4x3', cmd('SOLVE') + 'XTT POW 4 RIGHT MINUS 4 XTT POW 3 RIGHT PLUS 2 XTT SQUARE PLUS 4 XTT MINUS 1' + EQ + '0 EXE', True,
      "1 +- sqrt(2 +- sqrt 2), giac's exact roots, not decimals"),
     ('solve-x4pxp1', cmd('SOLVE') + 'XTT POW 4 RIGHT PLUS XTT PLUS 1' + EQ + '0 EXE', True, 'No Real Roots'),
@@ -129,7 +129,7 @@ CASES = [
     ('kept-after-restart', cmd('SIMPLIFY') + 'SQRT 3 PLUS 2 SQRT 2 EXE HOME TOOLS OK wait=3000 EXE wait=3000 1', False,
      "Calculate's history saved from flash and read back after a restart (FLASH3 storage writes; giac_mem\n     # starts again at 0 with the new run, so 'not asked' is about the run after the restart)"),
     ('off-on', 'SHIFT AC wait=4000 ON wait=3000', False, 'SHIFT AC, ON: back at HOME as the normal build'),
-    ('licence', 'TAN DOWN OK TOOLS DOWN EXE', False, 'System > Version > TOOLS > Licence: GPL-3.0 or later, giac (C) Parisse'),
+    ('licence', 'TAN UP UP OK DOWN OK', False, 'System > Version > Licence: GPL-3.0 or later, giac (C) Parisse'),
     ('advanced-ifactor', 'TAN UP OK OK DOWN EXE HOME ' + cmd('GIAC') + ' '.join('ALPHA ' + L[c] for c in 'IFACTOR')
      + ' LPAR 2 POW 6 7 RIGHT MINUS 1 RPAR EXE wait=30000', True,
      "Level Advanced: giac's own command, giac(IFACTOR(2^67-1)) = 193707721 x 761838257287"),
@@ -181,7 +181,7 @@ check('upload: CG100+ names its own file CGOS.g3a (rigcfg.c), remote.c refuses i
 check('upload: the giac build has the check linked in (_put_io_running, _cg_app_file)',
       ' _put_io_running' in syms and ' _cg_app_file' in syms, 'no ELF' if not syms else '')
 
-# --- 4. the licence notice (sim): a giac build shows it as a second Tools item of Version, with the extras only ----
+# --- 4. the licence notice (sim): a giac build shows it as a row of Version, with the extras only ----
 SIMG, SIM = os.path.join(HERE, '..', 'sim', 'build', 'sim-giac'), os.path.join(HERE, '..', 'sim', 'build', 'sim')
 def drawn(sim, keys, **kw):
     e = dict(os.environ)
@@ -192,10 +192,10 @@ def drawn(sim, keys, **kw):
     except OSError:
         return ''
     return p.stderr.decode('latin-1')
-tools = 'TAN DOWN OK TOOLS'
-check('licence: giac build, Version > TOOLS lists OS Update and Licence', 'Licence' in drawn(SIMG, tools) and
-      'OS Update' in drawn(SIMG, tools), 'no sim-giac' if not os.path.exists(SIMG) else '')
-t = drawn(SIMG, tools + ' DOWN EXE')
+tools, row = 'TAN DOWN OK TOOLS', 'TAN UP UP OK'     # Casio's list (SIM_VANILLA); ours has the two as rows
+check('licence: giac build, Version lists OS Update and Licence', 'Licence' in drawn(SIMG, row) and
+      'OS Update' in drawn(SIMG, row), 'no sim-giac' if not os.path.exists(SIMG) else '')
+t = drawn(SIMG, row + ' DOWN OK')
 # V101TLB: a page of its own with where the source is (README, NOTICE.md)
 check('licence: its text: free software, GPL-3.0 or later, no warranty, giac (C) Bernard Parisse, the sources',
       'CG100+ is free software: GPL-3.0 or later,' in t and 'no warranty. Source:' in t and 'giac (C) Bernard Parisse' in t
@@ -204,8 +204,8 @@ check('licence: its text: free software, GPL-3.0 or later, no warranty, giac (C)
 check('licence: not in Casio\'s own list (SIM_VANILLA: OS Update alone)', 'Licence' not in drawn(SIMG, tools, SIM_VANILLA='1')
       and 'OS Update' in drawn(SIMG, tools, SIM_VANILLA='1'))
 # V101TLB: the build without giac is GPL-3.0-or-later too (lib/tlb gone): the same notice there
-check('licence: in the build without giac too (both are GPL-3.0 or later)', 'Licence' in drawn(SIM, tools)
-      and 'OS Update' in drawn(SIM, tools) and 'github.com/PointOfPressure/cg100-plus' in drawn(SIM, tools + ' DOWN EXE'))
+check('licence: in the build without giac too (both are GPL-3.0 or later)', 'Licence' in drawn(SIM, row)
+      and 'OS Update' in drawn(SIM, row) and 'github.com/PointOfPressure/cg100-plus' in drawn(SIM, row + ' DOWN OK'))
 
 print('v1giactest: passed %d of %d' % (passed, total))
 sys.exit(0 if passed == total else 1)

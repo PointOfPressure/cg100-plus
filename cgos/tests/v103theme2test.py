@@ -151,13 +151,13 @@ for n in ('Femboy', FD):
     check('%s: the bar is a gradient (its ends apart)' % n, len(ends) and np.abs(ends[0] - ends[-1]).max() >= 10,
           (ends[0].round().tolist(), ends[-1].round().tolist()) if len(ends) else '')
 fdh, _ = run(['wait=100'], {'SIM_THEME': str(IDX[FD])})
-heart = rgb(((0xFF >> 3) << 11) | ((0xB0 >> 2) << 5) | (0xD8 >> 3))
+heart = rgb(((0xFF >> 3) << 11) | ((0xC8 >> 2) << 5) | (0xE6 >> 3))      # (theme.c fbx: the lighter heart)
 check('Femboy Dark: HOME shows its hearts', (np.all(fdh == heart, axis=2)).sum() >= 10)
 check('Femboy Dark: HOME\'s page is its near-black', (np.all(fdh[60:200] == rgb(fd['bg']), axis=2)).mean() > 0.3)
 
 # --- 3. dimming ------------------------------------------------------------------------------------------
 POPS = {'Calculate Tools': ['1', 'TOOLS'], 'Statistics type': '4 1 EXE 2 EXE 3 EXE NEXTTAB EXE'.split(), 'Catalog': ['1', 'CATALOG'],
-        'Periodic Table Tools': ['SQRT', 'OK', 'TOOLS']}
+        'Periodic Table Tools': ['SQRT', 'TOOLS']}
 LIGHT = {k: run(v)[0] for k, v in POPS.items()}
 
 
@@ -238,7 +238,7 @@ for t, s, shown, chk, bad in par(bluejob, [(t, s) for t in range(1, len(ORDER)) 
 dark = lambda n: lum(rgb(PAL[n]['bg'])) < lum(rgb(PAL[n]['ink']))
 PICK = [n for n in ORDER if not PAL[n]['ex'] and not dark(n)] + [n for n in ORDER if not PAL[n]['ex'] and dark(n)] \
     + [n for n in ORDER if PAL[n]['ex']]
-ROUTE = ['TAN'] + ['DOWN'] * 4 + ['EXE', 'DOWN'] + ['OK']
+ROUTE = ['TAN', 'OK', 'OK']            # System > Display > Theme
 ROW0, PITCH = 48, 24
 
 

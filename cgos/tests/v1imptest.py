@@ -2,12 +2,12 @@
 """V1IMP: System > CG100+ fits its rows (Sayer to Criftal, 15 Dec: the "Power-off Animation" label ran into its
 toggle). The label is "Power-off Effect" now (REPORT-v1imp.md).
 
-1. fit     every row of Display Settings, in each state it can be drawn in (Student, Advanced with giac's rows,
-           Power Mode Battery Saver, a long theme name, scrolled to the end): the label's letters
-           (18 px cells of the menu font, from x 8) end before what is on the right of the row (the value's
-           text or the toggle), and the columns between are blank
+1. fit     every row of System > CG100+, in each state it can be drawn in (Student, Advanced with giac's rows,
+           Power Mode Battery Saver, a long theme name, scrolled to the end): the label (the
+           menu font, from x 18) ends 8 px or more before what is on the right of the row (the value's text or the
+           toggle), and the columns between are blank
 2. name    the row is "Power-off Effect" from HOME (TAN UP OK, 2 DOWN, lit); no "Power-off Animation" left on a
-           screen (src strings); search from HOME finds it by its name and by the words people use for it
+           screen (src strings); Calculate's search finds it by its name and by the words people use for it
            (POWER OFF, POWER OFF ANIMATION, ANIMATION), on the first page, and EXE on it opens the page
     python3 tests/v1imptest.py [-v] [--previews]     --previews: PNGs in docs/shots/v1imp/ (REPORT-v1imp.md)"""
 import os, re, sys, subprocess
@@ -26,7 +26,7 @@ def check(name, ok, why=''):
 AK = ['XTT', 'FRAC', 'SQRT', 'POW', 'SQUARE', 'EXP', 'COMMA', 'SIN', 'COS', 'TAN', 'LPAR', 'RPAR', '7', '8', '9', '4', '5',
       '6', 'MUL', 'DIV', '1', '2', '3', 'PLUS', 'MINUS', '0']
 def word(s):
-    """a name as HOME's search takes it: its letters (ALPHA's keys), a space (DOT) between words"""
+    """a name as Calculate's search takes it: its letters (ALPHA's keys), a space (DOT) between words"""
     return ' DOT '.join(' '.join(AK[ord(c) - 97] for c in w) for w in re.findall(r'[a-z]+', s.lower()))
 
 def run(keys, sim=SIM, **kw):
@@ -46,9 +46,8 @@ def ppm(out):
     m = re.match(rb'P6\s+(\d+)\s+(\d+)\s+255\s', out)
     return (int(m.group(1)), int(m.group(2)), out[m.end():]) if m else (0, 0, b'')
 
-CELL, X0 = 18, 8
-CG = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: Display Settings, Theme lit (System > CG100+ until then)
-BAT = 'TAN DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN'      # Battery Settings
+X0, SPACE = 18, 12                          # SYS2: rows of 28 px; no gap inside a label is wider than SPACE
+CG, PW, BT = 'TAN OK', 'TAN DOWN OK', 'TAN DOWN DOWN OK'     # SYS3: Display, Power, Battery (were one page, CG100+)
 SB = 376                                    # the scrollbar's column and right of it: not the row's
 def ink_cols(out, y0, y1):
     """columns left of the scrollbar with a pixel unlike the band's most common colour, rows y0..y1-1"""
@@ -58,83 +57,67 @@ def ink_cols(out, y0, y1):
     bg = max(set(band), key=band.count) if band else None
     return sorted({x for y in range(y0, min(y1, h)) for x in range(min(w, SB)) if px(x, y) != bg})
 
-def rows_fit(state, keys, sim=SIM, x0=X0, **kw):
-    """(state, [(label, right edge of its cells, what is right of it, where that starts, blank between)])"""
+def rows_fit(state, keys, sim=SIM, **kw):
+    """(state, [(label, its last column, what is right of it, where that starts, blank between)])"""
     rc, out, err = run(keys, sim, **kw)
     t = texts(err)
-    labels = [(x, y, s) for x, y, s in t if x == x0 and y % 24 == 0 and y >= 48]
     res = []
-    for x, y, s in labels:
+    for x, y, s in [(x, y, s) for x, y, s in t if x == X0 and y >= 48]:
+        cols = [c for c in ink_cols(out, y, y + 18) if c >= X0]
+        e = cols[0] if cols else 0              # the label's last column: up to the first wide gap
+        for c in cols:
+            if c - e > SPACE: break
+            e = c
         right = [(vx, vs) for vx, vy, vs in t if vx > x and y <= vy < y + 24]
-        e = x + CELL * len(s)
-        cols = ink_cols(out, y, y + 24)
-        if right:
-            r, what = right[0][0], 'value "%s"' % right[0][1]
-        else:
-            # a toggle (or nothing): its left edge is where every toggle row's is (TOG, measured below)
-            r, what = TOG, 'toggle'
-            if not [c for c in cols if c >= TOG]: continue          # nothing on the right of this row
-        gap = not [c for c in cols if e <= c < r - 1]                # blank from the label's last cell to it
-        res.append((s, e, what, r, gap))
+        after = [c for c in cols if c > e]
+        if right: r, what = right[0][0], 'value "%s"' % right[0][1]
+        elif after: r, what = after[0], 'toggle'
+        else: continue                          # nothing on the right of this row
+        res.append((s, e, what, r, not [c for c in after if c < r - 1]))
     return state, res
 
-# the toggle's left edge and the menu font's cell, from the Full Screen row (a short label: nothing touches)
-rc, out, err = run(CG)
-fs = [(x, y) for x, y, s in texts(err) if s == 'Full Screen']
-cols = ink_cols(out, fs[0][1], fs[0][1] + 24) if fs else []
-runs = []
-for c in cols:
-    if runs and c == runs[-1][1] + 1: runs[-1][1] = c
-    else: runs.append([c, c])
-TOG = runs[-1][0] if runs else 999
-lab = [c for c in cols if c < TOG]
-check('fit: the toggle starts at x %d, the menu font has %d px cells (Full Screen ends at x %s)' % (TOG, CELL, lab[-1] if lab else '?'),
-      fs and 300 < TOG < 384 and lab and X0 + CELL * 10 < lab[-1] < X0 + CELL * 11, (TOG, lab[-1:] if lab else None))
-
-STATES = [('Student, the top', CG, SIM, {}),
-          ('Student, the last row lit', CG + ' UP UP', SIM, {}),
-          ('Power-off Effect Casio', CG + ' DOWN DOWN OK 2', SIM, {}),
-          ('Power-off Effect Off', CG + ' DOWN DOWN OK 3', SIM, {}),
-          ('Battery Settings', BAT, SIM, {'x0': 18}),
+STATES = [('Display', CG, SIM, {}), ('Display, the last row lit', CG + ' UP', SIM, {}), ('Power', PW, SIM, {}), ('Battery', BT, SIM, {}), ('Battery, Ni-MH', BT + ' OK 2 1', SIM, {}),
           ('theme Dark', CG, SIM, {'SIM_THEME': 'Dark'}),
+          ('Power Mode Battery Saver', PW + ' DOWN DOWN OK 1', SIM, {}),
           ('theme Solarized Light', CG, SIM, {'SIM_THEME': 'Solarized Light'}),
-          ('theme Dark, the last row lit', CG + ' UP UP', SIM, {'SIM_THEME': 'Dark'})]
+          ('theme Dark, Power', PW, SIM, {'SIM_THEME': 'Dark'}),
+          ('Power-off Effect Casio', PW + ' DOWN OK 2', SIM, {}), ('Power-off Effect Off', PW + ' DOWN OK 3', SIM, {}),
+          ('theme Dark, Display\'s last row lit', CG + ' UP', SIM, {'SIM_THEME': 'Dark'})]
 if os.path.exists(SIMG):
-    STATES += [('Advanced with giac (Level)', 'TAN UP OK', SIMG, {'SIM_ADVANCED': '1'}),
-               ('Advanced with giac, Display Settings', CG, SIMG, {'SIM_ADVANCED': '1'})]
+    STATES += [('Advanced with giac (Level, giac Digits)', 'TAN UP OK', SIMG, {'SIM_ADVANCED': '1'})]
 else:
     print('v1imptest: no %s: the Advanced rows are checked without giac' % SIMG)
-    STATES += [('Advanced', CG, SIM, {'SIM_ADVANCED': '1'}), ('Advanced, the last row lit', CG + ' UP UP', SIM, {'SIM_ADVANCED': '1'})]
+    STATES += [('Advanced', CG, SIM, {'SIM_ADVANCED': '1'})]
 with ThreadPoolExecutor(8) as ex:
     results = list(ex.map(lambda st: rows_fit(st[0], st[1], st[2], **st[3]), STATES))
 seen = set()
 for state, res in results:
-    check('fit: %s: rows with something on the right (%d)' % (state, len(res)), len(res) >= (1 if 'Battery' in state or 'Level' in state else 4), res)
+    check('fit: %s: rows with something on the right (%d)' % (state, len(res)), len(res) >= (1 if 'giac' in state else 3), res)
     for s, e, what, r, gap in res:
         seen.add(s)
-        check('fit: %s: "%s" (to x %d) clear of its %s (x %d)' % (state, s, e, what, r), e <= r - 4 and gap, (e, r, gap))
-check('fit: every row of the page was seen: %s' % ', '.join(sorted(seen)), {'Theme', 'Full Screen', 'Power-off Effect', 'Large Text',
-      'Colour-blind Safe', 'Question on HOME', 'Battery Warning'} <= seen, sorted(seen))
+        check('fit: %s: "%s" (to x %d) clear of its %s (x %d)' % (state, s, e, what, r), e <= r - 8 and gap, (e, r, gap))
+check('fit: every row of the pages was seen: %s' % ', '.join(sorted(seen)), {'Theme', 'Full Screen', 'Power-off Effect', 'Power Mode',
+      'Start in CG100+', 'Battery Warning', 'Large Text', 'Colour-blind Safe', 'Question on HOME', 'Menu Animations'} <= seen, sorted(seen))
 
 # 2. name ------------------------------------------------------------------------------------------------------
-rc, out, err = run(CG + ' DOWN DOWN')
+rc, out, err = run(PW + ' DOWN')
 t = texts(err)
 row = [(x, y) for x, y, s in t if s == 'Power-off Effect']
 w, h, d = ppm(out)
 litbar = row and tuple(d[3 * (w * (row[0][1] + 8) + row[0][0] - 3):][:3]) == (0, 0, 0)
-check('name: from HOME, Display Settings and 3 DOWN light "Power-off Effect"', row and litbar, t[-6:])
+check('name: from HOME, TAN DOWN OK and DOWN light "Power-off Effect"', row and litbar, t[-6:])
 check('name: no "Power-off Animation" on the page', all(s != 'Power-off Animation' for x, y, s in t))
 srcs = ''.join(open(os.path.join('..', 'src', f), encoding='latin1').read() for f in os.listdir('../src') if f.endswith(('.c', '.h')))
 strs = re.findall(r'"((?:[^"\\\n]|\\.)*)"', re.sub(r'/\*.*?\*/', '', srcs, flags=re.S))
 check('name: no string in src says "Power-off Animation" (comments may)', not [s for s in strs if 'Power-off Animation' in s])
 
-rc, out, err = run('CATALOG ' + word('a'), SIM_SETLIST=1)
+rc, out, err = run('OK SHIFT CATALOG ' + word('a'), SIM_SETLIST=1)
 SETROWS = [l.split(' ', 1)[1].split('|') for l in err.splitlines() if l.startswith('SETROW ')]
 me = [int(r[0]) for r in SETROWS if r[1] == 'Power-off Effect']
-check('search: the setting is listed as "Power-off Effect" (Display Settings)', me and any(r[1] == 'Power-off Effect' and r[2] == 'Display Settings' for r in SETROWS),
+check('search: the setting is listed as "Power-off Effect" (System > Power)', me and any(r[1] == 'Power-off Effect' and r[2] == 'System > Power' for r in SETROWS),
       [r for r in SETROWS if 'Power' in r[1]])
 def find(q):
-    rc, out, err = run('CATALOG ' + word(q), SIM_SEARCHLOG=1)
+    rc, out, err = run('OK SHIFT CATALOG ' + word(q), SIM_SEARCHLOG=1)
     s = [l for l in err.splitlines() if l.startswith('SEARCH ')]
     ids = [int(x) for x in s[-1].rsplit(':', 1)[1].split()] if s else []
     return ids.index(0xE000 + me[0]) if me and 0xE000 + me[0] in ids else None
@@ -143,17 +126,17 @@ for q in ('power off effect', 'power off', 'power off animation', 'animation'):
     check('search: %s lists it on the first page (row %s)' % (q.upper(), None if p is None else p + 1), p is not None and p < 5, p)
 p = find('power off effect')
 if p is not None:
-    rc, out, err = run('CATALOG ' + word('power off effect') + ' DOWN' * p + ' EXE')
-    rc2, out2, err2 = run(CG + ' DOWN DOWN')
-    check('search: EXE on it opens Display Settings on the row, as the route does', rc == 0 and out == out2)
+    rc, out, err = run('OK SHIFT CATALOG ' + word('power off effect') + ' DOWN' * p + ' EXE')
+    rc2, out2, err2 = run(PW + ' DOWN')
+    check('search: EXE on it opens System > Power on the row, as the route does', rc == 0 and out == out2)
 else:
-    check('search: EXE on it opens Display Settings on the row, as the route does', False, 'not listed')
+    check('search: EXE on it opens System > Power on the row, as the route does', False, 'not listed')
 
 if '--previews' in sys.argv:
     from PIL import Image
     dst = os.path.join(HERE, '..', '..', 'docs', 'shots', 'v1imp')
     os.makedirs(dst, exist_ok=True)
-    for name, keys, sim, kw in [('cg100plus-page-after', CG + ' DOWN DOWN', SIM, {}),
+    for name, keys, sim, kw in [('cg100plus-page-after', PW + ' DOWN', SIM, {}),
                                 ('cg100plus-page-after-dark', CG + ' DOWN DOWN', SIM, {'SIM_THEME': 'Dark'}),
                                 ('cg100plus-page-after-advanced-giac', CG + ' DOWN' * 4, SIMG, {'SIM_ADVANCED': '1'}),
                                 ('search-power-off-after', 'CATALOG ' + word('power off'), SIM, {})]:

@@ -32,7 +32,7 @@ def load():
     if FORMS: return FORMS
     f = None
     names = []
-    for l in sim('SQRT DOWN DOWN DOWN DOWN OK'.split(), SIM_SCIDUMP='1')[1].split('\n'):
+    for l in sim('ALPHA 4 OK'.split(), SIM_SCIDUMP='1')[1].split('\n'):
         t = l.split('\t')
         if t[0] == 'SCI':
             if t[1] not in names: names.append(t[1])
@@ -47,7 +47,7 @@ def form(name, subject=None):
     if not c: sys.exit('no form called %r' % name)
     return c[0]
 
-def path(f): return 'SQRT DOWN DOWN DOWN DOWN'.split() + ['DOWN'] * f['si'] + ['OK'] + ['DOWN'] * f['g'] + ['OK'] + ['DOWN'] * f['j'] + ['OK']
+def path(f): return 'ALPHA 4'.split() + ['DOWN'] * f['si'] + ['OK'] + ['DOWN'] * f['g'] + ['OK'] + ['DOWN'] * f['j'] + ['OK']
 def num(s): return [{'-': 'MINUS', '.': 'DOT', 'e': 'EXP10', '/': 'DIV', '*': 'MUL', '+': 'PLUS', '(': 'LPAR', ')': 'RPAR', '^': 'POW'}.get(c, c) for c in s.lower()]
 def auto(s, c):                                 # sci_auto_case's rule: what the key alone gives
     p = s[-1:]

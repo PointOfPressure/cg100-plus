@@ -21,6 +21,8 @@
   its own test without SIM_VANILLA.
 - trigtest.py: trig equations in an interval vs reviewed answers (trigtest_expected.txt; --update after checking by hand).
 - simulttest.py: simultaneous equations vs reviewed answers (simulttest_expected.txt).
+- anytest.py: Equation > Simultaneous > Any: the first point of 2 to 6 equations of any kind vs SymPy's answers
+  (anytest_cases.txt), and its screens, messages, AC and saved state.
 - ineqtest.py: inequalities vs reviewed answers (ineqtest_expected.txt; --update after checking by hand).
 - inttest.py (SymPy): every integral in inttest_cases.txt must integrate and differentiate back.
 - castest.py (needs SymPy: ~/dev/cg100/venv/bin/python tests/castest.py): the symbolic core against SymPy.

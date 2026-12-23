@@ -17,6 +17,8 @@ void catalog_insert_name(cursor_t *c, char const *label);      /* V110G3D: the i
    the CAT_TOK_VALUE block): its Casio text and its ASCII form */
 void cat_token_text(uint16_t code, char *out, int size);
 void cat_token_ascii(uint16_t code, char *out, int size);
+/* SCSYM: the Sci Constant a token is (its index in Database's list), or -1 */
+int cat_token_const(uint16_t code);
 
 /* ---- CG100+: command help. One table (tools/mkcatalog.py HELP) feeds the
    hint bar, the argument check in cas_cmd.c and the search. ---- */
@@ -46,7 +48,8 @@ extern bool catalog_home;
 extern int (*catalog_home_calc)(void);     /* V110SEARCH: HOME's search opens Calculate (an HS_ result) */           /* V110SEARCH: set for one search, HOME's (calc_search): it lists everything (homesearch.h) */
 /* V1SOLVE: Solve a Question's types (x_solve.h) in the search's look, found by the question's words
    (all of them, in order, before a letter is typed); last: the row lit first. The type, or -1 (AC, BACK) */
-int catalog_solve_pick(void (*behind)(void), int last);    /* a type; -1 none; -2 a row of HOME's search picked: calc_search opens it */
+int catalog_solve_pick(void (*behind)(void), int last, int first);      /* first: a letter's key already pressed, -1 none.
+                                      A type; -1 none; -2 a row of HOME's search picked: calc_search opens it */
 extern bool catalog_solve_home;    /* V110MATHS1: set while Solve a Question is open over HOME */
 extern bool catalog_solid_edge;     /* BASEN1: set by Base-N round catalog_run: the panel's bottom right edge drawn solid */
 extern bool catalog_area_pick;      /* NOV1FIX3: the last pick came from an "area" search */

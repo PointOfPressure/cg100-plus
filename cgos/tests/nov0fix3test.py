@@ -4,10 +4,10 @@ nov0 critique (AQA 7357/1 June 2024, played by a student with zero maths): Q13a,
 Equation > Solver (80K=4x80K^2) lost 9 marks because Working was only behind TOOLS > Show Working.
 
 1. The novice's keys from HOME (SIM_APP=os, + on, Degree) and at most the one key the screen names:
-   - Calculate (factorthm, integrate): a grey row "TOOLS: Working" under the answer; TOOLS opens on Show Working, EXE shows it.
+   - Calculate (factorthm, integrate): TOOLS opens on Show Working, EXE shows it.
      NOV1FIX1: EXE on the empty line stays Casio's (it runs the last calculation again, INP2 measured).
    - Show That: the conjugate step and the fraction over 1-2n, under the answer (scroll).
-   - Equation > Solver: Casio's K=0 / Lft / Rgt, then "Other roots: K=1/4" and "TOOLS: Working" (TOOLS EXE; EXE stays Casio's).
+   - Equation > Solver: Casio's K=0 / Lft / Rgt, then "Other roots: K=1/4" (TOOLS EXE; EXE stays Casio's).
    - CG+ forms (Binomial, Small Angles, Sign Change, Fixed-Point): the Working under the answer.
 2. The new lines: the substituted factor-theorem line, F(b)-F(a) with the limits put in, the conjugate.
 3. + off (SIM_VANILLA=1): Solver and Calculate frames are the frames of main (tests/nov0fix3_vanilla.txt).
@@ -96,10 +96,10 @@ if REC:
 
 CASES = [
  # (name, keys, where the text is read from ('KEY ' = the last screen, 'KEY EXE' = since the last EXE), [must show], [must not show])
- ('Q13a factorthm: the answer and the grey row', Q13A, 'KEY ', ['Factor', 'TOOLS: Working'], ['Show Working']),
+ ('Q13a factorthm: the answer', Q13A, 'KEY ', ['Factor'], ['Show Working']),
  ('Q13a TOOLS EXE: the Working', Q13A + ' TOOLS EXE', 'KEY ', ['Working: factorthm', 'Put x=-(1)/(2)',
    'f(-1/2)= 4(-(1)/(2))³+8(-(1)/(2))²+11(-(1)/(2))+4=0', 'f(-1/2)=0', 'by the factor theorem this is a factor'], []),
- ('Q18b integrate: the answer and the grey row', Q18B, 'KEY ', ['(1322)/(15)', 'TOOLS: Working'], []),
+ ('Q18b integrate: the answer', Q18B, 'KEY ', ['(1322)/(15)'], []),
  ('Q18b TOOLS EXE: the Working', Q18B + ' TOOLS EXE', 'KEY ', ['Working: integrate', 'Integrate term by term',
    'F(x)=(2(2x+1)^((5)/(2)))/(5)-((2x+1)^((3)/(2)))/(3)',
    'F(4)-F(0)=((2×9^((5)/(2)))/(5)-(9^((3)/(2)))/(3))-((2)/(5)-(1)/(3))', 'F(b)-F(a)=(1322)/(15)'], []),
@@ -109,11 +109,11 @@ CASES = [
  ('Q7 Show That scrolled on: the top expanded, the target, As required', Q7 + ' DOWN DOWN DOWN', 'KEY EXE', ['(3-4n-√(2)√(n))/(1-2n)', 'Multiply top and bottom by -1:',
    '(4n+√(2)√(n)-3)/(2n-1)', 'As required'], []),
  ('Solver 80K=4x80K^2: Casio lines, other root, grey row', SOLV, 'KEY ', ['Solver', 'Eq:', 'Lft=', 'Rgt=',
-   'Other roots: K=', '(1)/(4)', 'TOOLS: Working'], []),
+   'Other roots: K=', '(1)/(4)'], []),
  ('Solver TOOLS EXE: the Working', SOLV + ' TOOLS EXE', 'KEY ', ['Working: Solver', '80K=4×80K²', 'Lft-Rgt=0: 80K-320K²=0',
    'Root found: K=0', 'Check: Lft=0, Rgt=0, so Lft=Rgt', 'Other roots: K=(1)/(4)'], []),
  ('Solver x+1=3: one root, the grey row, no Other roots', '2 DOWN DOWN EXE XTT PLUS 1 SHIFT LPAR 3 EXE NEXTTAB', 'KEY ',
-   ['Lft=', 'TOOLS: Working'], ['Other roots']),
+   ['Lft='], ['Other roots']),
  ('Solver x^2=9: Other roots: x=-3', '2 DOWN DOWN EXE XTT SQUARE SHIFT LPAR 9 EXE NEXTTAB', 'KEY ', ['Other roots: x=-3'], []),
  ('Binomial Expansion: the Working under the answer, no hint', FORMS['binomial'], 'KEY ', ['32+80kx+80k²x²+...',
    'Expand (a+bx)', 'with a = 2, b = k, n = 5'], ['OK: put it in the Calculate line']),
@@ -125,11 +125,11 @@ CASES = [
  ('Fixed-Point: the values, then the Working', FORMS['fixed point'], 'KEY ', ['0.9205584583', 'it converges'], []),
  ('Fixed-Point scrolled: Iterate, x2 = g(4)', FORMS['fixed point'] + ' DOWN DOWN DOWN DOWN DOWN DOWN', 'KEY ',
    ['Iterate:', 'x\\xe72 = g(4) = 0.9205584583', 'a cobweb diagram'], []),
- ('TOOLS 5 (the digit) still picks Show Working', Q13A + ' TOOLS 5', 'KEY ', ['Working: factorthm', 'f(-1/2)=0'], []),
+ ('TOOLS 4 (the digit) still picks Show Working', Q13A + ' TOOLS 4', 'KEY ', ['Working: factorthm', 'f(-1/2)=0'], []),
  # NOV1FIX1: Casio's EXE is not taken over (rule 5)
- ('Q13a EXE on the empty line: Casio runs it again, no Working', Q13A + ' EXE', 'KEY ', ['Factor', 'TOOLS: Working'], ['Working: factorthm']),
+ ('Q13a EXE on the empty line: Casio runs it again, no Working', Q13A + ' EXE', 'KEY ', ['Factor'], ['Working: factorthm']),
  ('Q18b EXE on the empty line: Casio runs it again, no Working', Q18B + ' EXE', 'KEY ', ['(1322)/(15)'], ['Working: integrate']),
- ('Solver EXE on the result: nothing (Casio), no Working', SOLV + ' EXE', 'KEY ', ['Lft=', 'TOOLS: Working'], ['Working: Solver']),
+ ('Solver EXE on the result: nothing (Casio), no Working', SOLV + ' EXE', 'KEY ', ['Lft='], ['Working: Solver']),
  ('Solver TOOLS on the result: the list has Show Working', SOLV + ' TOOLS', 'KEY ', ['Show Working'], ['Working: Solver']),
  ('a plain answer: no grey row', '1 1 PLUS 2 EXE', 'KEY ', ['3'], ['TOOLS: Working']),
  ('the grey row is on the newest answer only', Q13A + ' 1 PLUS 1 EXE', 'KEY ', ['Factor'], ['TOOLS: Working']),

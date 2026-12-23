@@ -148,7 +148,7 @@ static void put_text(out_t *o, arg_t a, bool equation)
     for(int i = 0; equation && i < a.len; i++) {
         if(a.s[i] == '(') depth++;
         else if(a.s[i] == ')') depth--;
-        else if(a.s[i] == '=' && !depth) { eq = a.s + i; break; }
+        else if(a.s[i] == '=' && !depth && !(i && (a.s[i - 1] == '<' || a.s[i - 1] == '>'))) { eq = a.s + i; break; }     /* (>= and <= are inequalities: calc.c solves them) */
     }
     if(eq) {
         emit(&t, "(");

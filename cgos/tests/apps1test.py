@@ -196,7 +196,7 @@ case('sys language: English picked: no message', 'English only' not in err, err[
 out, _ = sim('DOWN DOWN OK OK 2 OK 1')
 case('sys language: English picked again: the page as before', far(out, 'sys_language') == 0)
 ok, t = shows('DOWN DOWN DOWN OK OK 2', 'Portugal')
-case('sys country: Portugal picked: the page has it', ok, t)
+case('sys country: Portugal picked: the row shows it', ok, t)
 _, err = sim('DOWN DOWN DOWN OK OK 3')
 case('sys country: United Kingdom picked: no message', 'UK only' not in err)
 ok, t = shows('DOWN OK TOOLS OK', 'OS Update: leave CG100+')
@@ -239,9 +239,11 @@ _, err = sim('1 7 SHIFT XTT ALPHA XTT EXE HOME TAN OK DOWN OK 2 HOME 1 ALPHA XTT
 m = after_last_key(err)
 case('sys reset: Main Memory, Cancel: A still 7', 'MATH 353 92 7' in m, m)
 
-# --- sys: CG100+ on (extras) keeps the same pages --------------------------------------------------------
-out, _ = sim('UP UP UP OK', vanilla=False)      # V110FIXES: Casio's ten rows (CG100+'s own row only in a giac build)
-case('sys: with CG100+ on, CSV Format is the same page', far(out, 'sys_csv') == 0)
+# --- sys: CG100+ on (extras): the same rows in CG100+'s own list (SYS2) ------------------------------------
+_, err = sim('UP UP UP UP OK', vanilla=False)      # SET2: CG100+'s own row is the last (11 rows): a fourth UP
+t = [l.split(' ', 3)[3] for l in err[err.rfind('\nKEY '):].split('\n') if l.startswith('TEXT ')]
+case('sys: with CG100+ on, CSV Format has the same three rows', [s for s in t if s in ('Separator', 'Decimal Separator', 'Import Sub Name')]
+     == ['Separator', 'Decimal Separator', 'Import Sub Name'] and t[0] == 'CSV Format', t)
 
 # --- stat: Results > Tools > Save Function, every regression as OS 02.20 writes it ----------------------
 # (emulator, 9 Dec 2026: List 1 = 1..8, List 2 = 2 4 5 4 5 7 8 9, each saved and read back in

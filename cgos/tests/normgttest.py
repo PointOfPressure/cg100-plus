@@ -142,7 +142,7 @@ CASES = [
     ('Q18b(i): Working, 346 - mu = 1.96 sigma', Q18 + ' FORMAT',
      both(has('Inverse normal: P(Z < z) = 0.975, so z = %s' % w5(ZN(0.975)), '%s = ?' % M, '%s = ?' % S), after(STD346, SHOW346))),
     ('Q18b(i): from Tools > Show Working', Q18 + ' TOOLS OK', after(STD346, SHOW346)),
-    ('Q18b(i): result screen as before', Q18, has('z', r10(ZN(0.975)), '?', 'TOOLS: Working')),
+    ('Q18b(i): result screen as before', Q18, has('z', r10(ZN(0.975)), '?')),
     ('Q18b(i) greater than: P(X>346) = 0.025', 'HOME 3 DOWN OK TOOLS DOWN OK 3 4 6 EXE OK 2 0 DOT 0 2 5 EXE NEXTTAB FORMAT',
      both(has('P(X > 346) = 0.025, so P(X < 346) = 1 - 0.025 = 0.975'), after(STD346, SHOW346))),
     ('Q18b(i) negative z: P(X<336) = 0.14', 'HOME 3 DOWN OK TOOLS DOWN OK 3 3 6 EXE 0 DOT 1 4 EXE NEXTTAB FORMAT',

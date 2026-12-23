@@ -79,7 +79,7 @@ b = sim('5 XTT SQUARE EXE UP HOME 5')
 check("Dyna Graph left: Graph&Table's switches as they were", a[1] == b[1])
 
 #--- 2. the name dialog -------------------------------------------------------------------------
-NEW = 'TAN DOWN DOWN DOWN DOWN EXE DOWN EXE UP EXE '            # Theme list, New Theme
+NEW = 'TAN EXE EXE UP EXE '            # Theme list, New Theme
 long_ = sim(NEW + 'UP EXE AC ' + word('G' * 15))
 t = [t for t in texts(long_[2]) if set(t) == {'G'}]
 check('dialog: a 15-letter theme name: the letters that fit its line', t and len(t[-1]) == 8, t)
@@ -100,7 +100,7 @@ r = sim(GT + 'XTT CATALOG 1 CATALOG 2 CATALOG DOWN DOWN EXE SQUARE')
 check("dialog: picked signs go in at the cursor: A'*/E", "A'*/E" in texts(r[2]), texts(r[2])[-4:])
 
 #--- 3. messages --------------------------------------------------------------------------------
-for w, whole, tail in (('PMCC', 'r is -1 to 1 only; r>0: rise, r<0: fall', 'fall'), ('GIVEN', None, 'B'), ('OUTLIER', 'Statistics: data in List 1, Results:', 'Results:')):
+for w, whole, tail in (('PMCC', 'r is -1 to 1 only; r>0: rise, r<0: fall', 'r<0: fall'), ('GIVEN', None, 'in B'), ('OUTLIER', 'Statistics: data in List 1, Results:', 'Results:')):
     r = sim(search(w))
     l = [t for x, y, t in rows(r[2]) if x == 72]
     check('message: %s: its long line goes on in the next' % w, l and whole not in l and tail in l, l)
@@ -127,20 +127,21 @@ for th in ('Dark', 'Femboy Dark', 'OLED'):
         check('theme %s: %s: no light corner under the tab' % (th, name), all(max(c) < 250 for c in low), low)
 
 #--- 5. TOOLS on New Theme ----------------------------------------------------------------------
-r = sim('TAN DOWN DOWN DOWN DOWN EXE DOWN EXE UP TOOLS')
+r = sim('TAN EXE EXE UP TOOLS')
 check('Theme list, New Theme: TOOLS is Theme Files only', 'Theme Files' in texts(r[2]) and not any(t in ('Edit', 'Copy and Edit', 'Copy', 'Delete Theme') for t in texts(r[2])), texts(r[2])[-6:])
 
 #--- 6. PGUP and PGDOWN -------------------------------------------------------------------------
 same = [    # (name, keys with PGDOWN / PGUP, the same place by arrows)
-    ('System Manager', 'TAN PGDOWN EXE', 'TAN DOWN DOWN DOWN DOWN DOWN DOWN EXE'),
-    ('System Manager, twice', 'TAN PGDOWN PGDOWN EXE', 'TAN UP EXE'),
-    ('System Manager, PGUP back', 'TAN PGDOWN PGDOWN PGUP PGUP EXE', 'TAN EXE'),
-    ('Display Settings', 'TAN DOWN DOWN DOWN DOWN EXE PGDOWN PGDOWN', 'TAN DOWN DOWN DOWN DOWN EXE UP'),
-    ('Power Properties', 'TAN DOWN DOWN DOWN DOWN DOWN EXE PGDOWN PGDOWN EXE', 'TAN DOWN DOWN DOWN DOWN DOWN EXE UP EXE'),
-    ('Reset', 'TAN EXE PGDOWN PGDOWN EXE', 'TAN EXE UP EXE'),
-    ('Theme', 'TAN DOWN DOWN DOWN DOWN EXE DOWN EXE UP PGDOWN', 'TAN DOWN DOWN DOWN DOWN EXE DOWN EXE UP' + ' DOWN' * 6),
+    ('System', 'TAN PGDOWN EXE', 'TAN DOWN DOWN DOWN EXE'),                # (four rows a page: the page's last one first)
+    ('System, twice', 'TAN PGDOWN PGDOWN EXE', 'TAN DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE'),
+    ('System, to the end', 'TAN PGDOWN PGDOWN PGDOWN EXE', 'TAN UP EXE'),
+    ('System, PGUP back', 'TAN PGDOWN PGDOWN PGUP PGUP PGUP EXE', 'TAN EXE'),
+    ('Display', 'TAN EXE PGDOWN PGDOWN', 'TAN EXE UP'),
+    ('Power', 'TAN DOWN EXE PGDOWN PGDOWN EXE', 'TAN DOWN EXE UP EXE'),
+    ('Reset', 'TAN UP EXE PGDOWN PGDOWN EXE', 'TAN UP EXE UP EXE'),
+    ('Theme', 'TAN EXE EXE UP PGDOWN', 'TAN EXE EXE UP' + ' DOWN' * 6),
     ('Main Memory', 'COS PGDOWN', 'COS DOWN'),
-    ('Database', 'SQRT PGDOWN PGDOWN EXE', 'SQRT UP EXE'),
+    ('Formulae', '1 CATALOG FRAC PGDOWN PGDOWN EXE', '1 CATALOG FRAC UP EXE'),
 ]
 for n, k, l in same:
     a, b, c = sim(k), sim(l), sim(k.replace('PGDOWN', '').replace('PGUP', ''))
@@ -160,7 +161,7 @@ for n, base in (('Equation', '2 EXE EXE 3 EXE LEFT'), ('Distribution', '3 EXE DO
 d = os.path.join(tmp, 'files')
 os.makedirs(os.path.join(d, 'My files'))
 open(os.path.join(d, 'My files', 'Roots.txt'), 'w', encoding='utf-8').write('\u221a3 \u2248 \u222b \u03a3 \u0394 \u221e \u2192\n\u03b1 \u03b2 \u03bb \u03bc \u03c3\n')
-r = sim('SQRT DOWN DOWN EXE EXE', SIM_STORE=d)
+r = sim('ALPHA 9 OK EXE', SIM_STORE=d)
 tx = ' '.join(texts(r[2]))
 check('files: a page with roots, sums and Greek letters: none is ?', '3' in tx and '?' not in tx, texts(r[2])[-6:])
 check('files: they are the OS\'s own signs', '\x863' in tx.replace('\\x86', '\x86'), texts(r[2])[-6:])
@@ -173,7 +174,7 @@ check('from HOME: BACK in Geometry stays there', not any(t.startswith('Search') 
 
 #--- 10. the tour -------------------------------------------------------------------------------
 r = sim('RIGHT RIGHT RIGHT', SIM_ONBOARD='1', SIM_FULLDEF='1')
-check('tour: Also new in 2.0.0', 'Also new in 2.0.0' in texts(r[2]), texts(r[2])[:4])
+check('tour: Also in CG100+', 'Also in CG100+' in texts(r[2]), texts(r[2])[:4])
 
 shutil.rmtree(tmp, 1)
 print('v110audituitest: passed %d of %d' % (passed, total))

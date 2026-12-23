@@ -60,7 +60,6 @@ ZSET = sorted(ZSET + ['calc_status', 'calc_status_deg', 'calc_status_gra', 'calc
                       'gt_lin_pick1s', 'gt_lin_pick2', 'gt_lin_pick2s', 'gt_lin_text1', 'gt_lin_text2', 'gt_status_select',
                       'gt_status_trace', 'gt_tabs_func', 'gt_tabs_graph', 'gt_tabs_table', 'home_solve', 'home_u0', 'home_u1', 'home_u2',
                       'recur_execute', 'status_list', 'tabs_mat', 'tabs_vec'])
-ZSET = sorted(ZSET + ['xq_icons'])      # V110POLISH: + the pictures of the rows added to Equation's and Distribution's lists
 check('inflate: the packed images kept as zlib are the ones of mkpacked.py\'s ZLIB (%s)' % sorted(p[0] for p in packed),
       sorted(p[0] for p in packed) == ZSET and all(len(p[1]) == p[3] for p in packed))
 for name, raw, z, rlen in packed: streams.append((raw, z))
@@ -154,15 +153,17 @@ def last(log):
     t = [re.sub(r'^(TEXT|MATH) -?\d+ -?\d+ ?', '', l) for l in log[i:].split('\n') if l.startswith(('TEXT', 'MATH'))]
     return [x for x in t if x]
 def has(lines, s): return any(s in l for l in lines)
-# (V110FIXES: HOME's status bar has no text of CG100+'s any more: an empty list is HOME)
+# (HOME's cell named by CG100+, Periodic Table, is the only text drawn with it)
+HOMET = last(run('EXE HOME'))
+check('HOME: Periodic Table is its text', ''.join(HOMET) == 'Periodic Table', HOMET)
 S = 'CATALOG ' + word('nor')
 t = last(run(S + ' HOME'))
 check('HOME in HOME\'s search list goes HOME (it did nothing on v110search; v110daily\'s forced HOME redrew the list 40 times)',
-      t == [], t)
+      t == HOMET, t)
 log = run(S + ' HOME')
 check('... the list is drawn once after HOME, not again', log[log.rfind('KEY HOME'):].count('Search: NOR') == 0, log[-300:])
 t = last(run('EXE SHIFT CATALOG ' + word('nor') + ' HOME'))
-check('HOME in Calculate\'s SHIFT CATALOG list goes HOME too', t == [], t)
+check('HOME in Calculate\'s SHIFT CATALOG list goes HOME too', t == HOMET, t)
 BIN = 'CATALOG ' + word('binomial') + ' DOWN EXE'
 t = last(run(BIN))
 check('HOME\'s search opens Binomial Distribution\'s setup with its facts (v110search)', has(t, 'Binomial') and has(t, 'x out of n'), t)
@@ -174,9 +175,9 @@ check('... SHIFT 0 there is v110daily\'s Clipboard (an app opened by the search)
 t = last(run(BD + ' SHIFT 0 OK HOME 1 SHIFT DOT EXE'))
 check('... Copy, HOME, Calculate, SHIFT . (PASTE) EXE: 0.171875', has(t, '0.171875'), t)
 t = last(run(BD + ' HOME'))
-check('... HOME from it goes HOME (not back to the list)', t == [], t)
+check('... HOME from it goes HOME (not back to the list)', t == HOMET, t)
 t = last(run(BD + ' HOME HOME'))
-check('... HOME again: Recent lists Distribution, opened by the search', t == ['Recent', 'Distribution'], t)
+check('... HOME again: Recent lists Distribution, opened by the search', t == HOMET + ['Recent', 'Distribution'], t)
 t = last(run(BD + ' HOME HOME EXE'))
 check('... and EXE there opens it where it was left (the result)', has(t, '0.171875'), t)
 t = last(run('CATALOG ' + word('normal') + ' EXE'))
@@ -202,8 +203,8 @@ check('HOME\'s search CSV: v110files\' Save as CSV and Open a CSV first', t[1:3]
 t = last(run('CATALOG ' + word('csv') + ' EXE'))
 check('... EXE: its card says where, whole (TOOLS > CSV > Save As > My files)', has(t, 'TOOLS > CSV > Save As > My files'), t)
 t = last(run('CATALOG ' + word('colour') + ' EXE'))
-check('HOME\'s search COLOUR, EXE: Display Settings with Question on HOME and the two accessibility rows together',
-      'Display Settings' in t and t[-3:] == ['Large Text', 'Colour-blind Safe', 'Question on HOME'], t)
+check('HOME\'s search COLOUR, EXE: System > Display with the two accessibility rows together',
+      t[:1] == ['Display'] and t[-2:] == ['Large Text', 'Colour-blind Safe'], t)      # (System > Display; Question on HOME is its next row)
 for name, keys in (('Clipboard (Copy)', (BD + ' SHIFT 0', 'Copy')), ('Recent (Distribution)', (BD + ' HOME HOME', 'Distribution'))):
     _, a = run2(keys[0]); _, b = run2(keys[0], {'SIM_LARGE': '1'})
     ya, yb = ys(a, keys[1]), ys(b, keys[1])

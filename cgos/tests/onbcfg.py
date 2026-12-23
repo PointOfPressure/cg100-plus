@@ -19,7 +19,7 @@ def seen_cfg():
         le = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()
     magic, version, count, full, backlight, grid = struct.unpack('<IBBBBi', le[:12])
     enum = re.sub(r'/\*.*?\*/', '', open(os.path.join(HERE, '..', 'src', 'settings.h')).read(), flags=re.S)
-    si = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
+    si = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT\n')])
     v = bytearray(le[12:92])
     v[si.index('SI_REGION')] = 0            # V200COUNTRY: the United Kingdom, whatever the emulator's OS has
     head = struct.pack('>IBBBBi', magic, version, count, full, backlight, grid) + v

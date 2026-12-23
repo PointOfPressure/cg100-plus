@@ -102,7 +102,7 @@ F14 = '4 XTT SIN 2 XTT RPAR '                                                  #
 # NOV3FIX3: "area" opens Equation > Area (Curve, From, To, Line: x-axis): the area lines are its Working, under the answer
 TYPED = CALC + 'SHIFT CATALOG ' + word('AREA') + ' EXE ' + F14 + 'EXE 0 EXE SHIFT 7 EXE EXE EXE EXE '   # Q14 the paper's way
 TPL = CALC + 'CATALOG 2 3 ' + F14 + 'RIGHT 0 RIGHT SHIFT 7 EXE '              # the integral template, 0 to pi
-TI = CALC + 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '                              # Calculate > TOOLS > Integration Methods
+TI = CALC + 'TOOLS DOWN DOWN DOWN DOWN EXE '                              # Calculate > TOOLS > Integration Methods
 PARTS = TI + 'DOWN EXE ' + F14 + 'EXE DOWN 0 EXE SHIFT 7 EXE '               # By Parts, u empty, From 0 To pi
 SUBS = TI + 'EXE 2 XTT LPAR XTT SQUARE MINUS 1 RPAR POW 3 RIGHT EXE XTT SQUARE MINUS 1 EXE 0 EXE 2 EXE '
 # V1GRAPH: one graph, no picking: the bounds come straight after 1 (measured on the OS)
@@ -124,11 +124,11 @@ SCREENS = [  # (name, keys, vanilla, angle, app, words drawn, words not drawn)
     ('Q14 "area" search, Area, Working: the area lines', TYPED + 'TOOLS EXE ' + D(12), False, 'deg', None,
      ['Crosses the x-axis at x =', '[F(x)] from 0 to', 'Area = %s + |%s3%s| = 4%s' % (PI, '-', PI, PI)], []),
     # NOV1FIX3: the template typed from the Catalog asks for the integral, not the area: no area lines (nov1 Q8)
-    ('Q14 integral template: no area line (not asked)', TPL, False, 'deg', None, ['TOOLS: Working'], [AREA_TXT]),
-    ('Q14 integral template rad: no area line', TPL, False, 'rad', None, ['TOOLS: Working'], [AREA_TXT]),
+    ('Q14 integral template: no area line (not asked)', TPL, False, 'deg', None, [], [AREA_TXT]),
+    ('Q14 integral template rad: no area line', TPL, False, 'rad', None, [], [AREA_TXT]),
     ('Q14 integral template, FORMAT: decimals, no area', TPL + 'FORMAT', False, 'deg', None, [], [AREA_DEC, AREA_TXT]),
     ('Q14 integral template, FORMAT twice: no area', TPL + 'FORMAT FORMAT', False, 'deg', None, [], [AREA_TXT]),
-    ('Q14 integral template, Working: the limits, no area', TPL + 'TOOLS 5 ' + D(10), False, 'deg', None, ['F(b)-F(a)='], ['Area = ', 'Crosses']),
+    ('Q14 integral template, Working: the limits, no area', TPL + 'TOOLS 4 ' + D(10), False, 'deg', None, ['F(b)-F(a)='], ['Area = ', 'Crosses']),
     ('integral template + off: Casio only', TPL, True, 'deg', None, [], ['Area', 'Crosses']),
     ('integral template, no crossing: no area line', CALC + 'CATALOG 2 3 XTT SQUARE RIGHT 0 RIGHT 1 EXE', False, 'deg', None, [], ['Area', 'Crosses']),
     # NOV1FIX3: the Integration Methods screens give the integral asked for; the area only after an "area" search

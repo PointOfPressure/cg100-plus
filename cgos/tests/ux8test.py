@@ -100,9 +100,16 @@ for van in (True, False):
     w = words('DOWN EXE EXE 5 VARIABLE', vanilla=van)
     check(tag + ' Polynomial typing: VARIABLE opens Variable', 'Variable' in w and 'Alpha' in w, w[-200:])
     check(tag + ' Simultaneous cell: CATALOG opens the Catalog', 'Catalog' in words('EXE EXE CATALOG', vanilla=van))
-    # Distribution's number fields (Casio's): the OS takes neither key (tests/ux8_ref/dist-*)
-    check(tag + ' Distribution x field: CATALOG does nothing', same('EXE DOWN DOWN CATALOG', 'EXE DOWN DOWN', 'dist', van))
-    check(tag + ' Distribution x typing: CATALOG does nothing', same('EXE DOWN DOWN 3 CATALOG', 'EXE DOWN DOWN 3', 'dist', van))
+    # Distribution's number fields (Casio's): the OS takes neither key (tests/ux8_ref/dist-*); APPFIX:
+    # with the + on they open the Catalog as every other field does
+    if van:
+        check(tag + ' Distribution x field: CATALOG does nothing', same('EXE DOWN DOWN CATALOG', 'EXE DOWN DOWN', 'dist', van))
+        check(tag + ' Distribution x typing: CATALOG does nothing', same('EXE DOWN DOWN 3 CATALOG', 'EXE DOWN DOWN 3', 'dist', van))
+    else:
+        w = words('EXE DOWN DOWN CATALOG', 'dist', van)
+        check(tag + ' Distribution x field: CATALOG opens the Catalog', 'Catalog' in w and 'Numeric Calc' in w, w[-200:])
+        w = words('EXE DOWN DOWN 3 CATALOG', 'dist', van)
+        check(tag + ' Distribution x typing: CATALOG opens the Catalog', 'Catalog' in w and 'Numeric Calc' in w, w[-200:])
 w = words(SOLV + 'SHIFT CATALOG')
 check('+on Solver line: SHIFT CATALOG opens the search', 'Search' in w, w[-200:])
 
@@ -113,7 +120,7 @@ R, N = 'ALPHA 6 ', 'ALPHA 8 '
 for name, keys, app in [
         ('Trig Solve Eq', TS, 'equation'), ('Trig Solve From', TS + 'DOWN ', 'equation'),
         ('Newton-Raphson f(x)', NM + '2 ', 'equation'), ('Series Sum Term', 'TOOLS 2 ', 'recur'),
-        ('Induction Sum', 'TOOLS 3 DOWN ', 'recur'), ('Integration Methods By Parts', 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE DOWN EXE ', 'calc'),
+        ('Induction Sum', 'TOOLS 3 DOWN ', 'recur'), ('Integration Methods By Parts', 'TOOLS DOWN DOWN DOWN DOWN EXE DOWN EXE ', 'calc'),
         ('Linearise x1', 'NEXTTAB TOOLS 2 DOWN ', 'stat')]:
     w = words(keys + 'CATALOG', app)
     check('field %s: CATALOG opens the Catalog' % name, 'Catalog' in w and 'Probability' in w, w[-160:])
@@ -127,6 +134,18 @@ for name, keys, app in [
 # the search from a field offers commands only (no screens: they would open over the field)
 w = words(TS + 'SHIFT CATALOG ALPHA 1 ALPHA LPAR')      # "ar..."? letters typed straight: a r
 check('field search: no screens offered', 'Formula Solver' not in w, w[-200:])
+# TOOLS while a List Editor cell or a SUB name is typed (+ on): the entry is kept, the cursor stays, Tools opens
+LT = ('Tools', 'Sort/Jump', 'View Window')
+w = words('1 2 EXE 7 TOOLS', 'stat')
+check('+on List cell typing: TOOLS opens Tools', all(t in w for t in LT), w[-200:])
+check('+on List cell typing: TOOLS keeps the value, on its cell', same('1 2 EXE 7 TOOLS BACK', '1 2 EXE 7 EXE UP', 'stat'))
+check('+on List cell typing: TOOLS > Delete > One Value takes that value', same('1 2 EXE 7 TOOLS 3 1', '1 2 EXE UP', 'stat'))
+check('+on List cell: TOOLS > Edit, then TOOLS while typing', same('1 2 EXE UP TOOLS 2 TOOLS BACK', '1 2 EXE UP', 'stat'))
+w = words('1 DIV 0 TOOLS', 'stat')
+check('+on List cell: 1/0 then TOOLS is an error, not Tools', 'ERROR' in w and 'Sort/Jump' not in w, w[-200:])
+w = words('UP ALPHA 7 TOOLS', 'stat')
+check('+on SUB name typing: TOOLS opens Tools', all(t in w for t in LT), w[-200:])
+check('+off List cell typing: TOOLS does nothing', same('1 2 EXE 7 TOOLS', '1 2 EXE 7', 'stat', True))
 check('Discrete (Table) cell: CATALOG opens the Catalog', 'Catalog' in words('TOOLS 1 CATALOG', 'dist') or 'Catalog' in words('UP EXE CATALOG', 'dist'))
 check('Hypothesis Test (Distribution > Binomial > TOOLS) p field: CATALOG opens the Catalog', 'Catalog' in words('EXE TOOLS 3 DOWN CATALOG', 'dist'))
 check('Hypothesis Test p field: VARIABLE opens Variable', 'Variable' in words('EXE TOOLS 3 DOWN VARIABLE', 'dist'))
@@ -165,8 +184,8 @@ def exe_to_execute(name, keys, app, n):
     check('EXE flow %s: %d EXE reach Execute' % (name, n), same(keys + 'EXE ' * n, keys + 'UP', app), '')
     # NOV2FIX1: against NEXTTAB from the same lit Execute (Trapezium's 6 rows scroll: UP shows the list scrolled)
     check('EXE flow %s: EXE on Execute runs' % name, same(keys + 'UP EXE', keys + 'UP NEXTTAB', app), '')
-TI = 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '
-TE = 'TOOLS DOWN DOWN DOWN DOWN DOWN DOWN EXE '
+TI = 'TOOLS DOWN DOWN DOWN DOWN EXE '
+TE = 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '
 SCREENS = [
     ('Trig Solve', TS + 'SIN XTT RPAR EXE UP ', 'equation', 3),
     ('Simultaneous (Curves)', 'DOWN DOWN DOWN DOWN EXE ', 'equation', 3),
@@ -210,7 +229,7 @@ check('shared f(x): AC on f(x) clears it for the others',
       same(SC + 'BACK BACK EXE 2 AC BACK EXE 1', NM + '1 DOWN 0 EXE 1 EXE UP UP UP'))
 IP = TI + 'EXE XTT SIN XTT RPAR EXE BACK '
 check('shared f(x): Integration Methods Mean Value starts from By Substitution\'s f(x)',
-      close(IP + 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN DOWN EXE', TI + 'DOWN DOWN DOWN EXE XTT SIN XTT RPAR EXE UP', 'calc', 40))
+      close(IP + 'TOOLS DOWN DOWN DOWN DOWN EXE DOWN DOWN DOWN EXE', TI + 'DOWN DOWN DOWN EXE XTT SIN XTT RPAR EXE UP', 'calc', 40))
 with tempfile.TemporaryDirectory() as st:
     run(NM + '1 ' + F + 'EXE BACK BACK HOME', SIM_STORE=st)
     a = run(NM + '2', SIM_STORE=st)[0]

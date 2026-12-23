@@ -11,7 +11,8 @@
 int file_read(char const *name, void *buf, int max);
 int file_write(char const *name, void const *data, int size);
 int file_delete(char const *name);
-#define OLD_FILE "CG100P.USR"       /* CG100+'s own copy, to 1.0.4 */
+/* CG100+'s own copy: to 1.0.4, and still on an OS whose record is not known (lib/osuser.c knows 02.20) */
+#define OLD_FILE "CG100P.USR"
 
 static void old_read(char *name, char *org)
 {
@@ -22,32 +23,40 @@ static void old_read(char *name, char *org)
     name[OWNER_MAX - 1] = org[OWNER_MAX - 1] = 0;
 }
 
-#ifdef M2_HOST
-/* the simulator has no OS: the old file stands in for its record */
-void owner_read(char *name, char *org) { name[0] = org[0] = 0; old_read(name, org); }
-void owner_write(char const *name, char const *org)
+static bool old_write(char const *name, char const *org)
 {
-    char b[2 * OWNER_MAX];
+    char b[2 * OWNER_MAX], got[2 * OWNER_MAX];
     memset(b, 0, sizeof b);
     strncpy(b, name, OWNER_MAX - 1);
     strncpy(b + OWNER_MAX, org, OWNER_MAX - 1);
+    if(file_read(OLD_FILE, got, sizeof got) == (int)sizeof got && !memcmp(got, b, sizeof b)) return true;
     file_write(OLD_FILE, b, sizeof b);
+    return file_read(OLD_FILE, got, sizeof got) == (int)sizeof got && !memcmp(got, b, sizeof b);
 }
+
+#ifdef M2_HOST
+/* the simulator has no OS: the old file stands in for its record */
+static bool cg_user_read(char *name, char *org) { (void)name; (void)org; return false; }
+static bool cg_user_write(char const *name, char const *org) { (void)name; (void)org; return false; }
 #else
 #include "osuser.h"
+#endif
 static bool from_old;
-void owner_read(char *name, char *org)
+void owner_read(char name[OWNER_MAX], char org[OWNER_MAX])
 {
+    name[0] = org[0] = 0;
+    from_old = false;
     /* a name set in CG100+ before it used the OS's: the OS gets it when the page is left */
     if(cg_user_read(name, org)) return;
     old_read(name, org);
-    if(name[0] || org[0]) from_old = true;
+    from_old = name[0] || org[0];
 }
-void owner_write(char const *name, char const *org)
+bool owner_write(char const *name, char const *org)
 {
-    if(cg_user_write(name, org) && from_old) { from_old = false; file_delete(OLD_FILE); }
+    if(!cg_user_write(name, org)) return old_write(name, org);
+    if(from_old) { from_old = false; file_delete(OLD_FILE); }
+    return true;
 }
-#endif
 
 /* V200SNAP: written: the power-off's picture is made again (offfx.c) */
 void owner_changed(void) { off_prep_drop(); }

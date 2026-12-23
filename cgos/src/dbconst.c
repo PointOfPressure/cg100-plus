@@ -57,6 +57,15 @@ static char const *const defaults[NCONST] = {
 static int const cat_first[6] = { 0, 10, 17, 29, 36, 39 };
 static char const *const cat_names[6] = { "Universal", "Electromagnetic", "Atomic & Nuclear", "Physico-Chemical",
                                           "Adopted Values", "My Drawer" };
+/* Catalog labels are text, not cropped pixels.  '_' and '^' are laid out as
+   real subscript/superscript glyphs by catalog.c. */
+static char const *const const_symbols[NCONST] = {
+    "c", "mu_0", "epsilon_0", "Z_0", "G", "h", "hbar", "l_P", "l_P", "t_P",
+    "e", "Phi_0", "G_0", "K_J", "R_K", "mu_B", "mu_N",
+    "alpha", "R_inf", "a_0", "m_e", "mu_e", "m_mu", "mu_mu", "m_tau", "m_p",
+    "mu_p", "m_n", "mu_n", "N_A", "m_u", "F", "R", "k", "V_m", "sigma",
+    "K_90", "R_K90", "g_n"
+};
 
 static double *value;           /* NCONST (on the heap: the giac build's static RAM is full) */
 static uint8_t edited[NCONST / 8 + 1];
@@ -65,6 +74,59 @@ static int ndrawer;
 static bool loaded;
 
 static double def_value(int i) { return strtod(defaults[i], NULL); }
+
+/* V1CONST: the (possibly edited) value, for Catalog > Sci Constants: insert it directly */
+static void load(void);
+double db_const_value(int i)
+{
+    if(i < 0 || i >= NCONST) return 0;
+    load();
+    return value[i];
+}
+
+char const *db_const_symbol(int i)
+{
+    return i >= 0 && i < NCONST ? const_symbols[i] : "";
+}
+
+/* SCSYM: the OS's picture of each symbol (csym.png, 72 x 24 a row) as 24 rows of bits, bit 63 the
+   picture's column 0, for Catalog > Sci Constants and the maths line; the picture is let go after */
+static uint64_t *masks;             /* NCONST x 24 (on the heap) */
+static uint8_t mask_w[NCONST];
+int db_const_mask(int i, uint64_t const **rows)
+{
+    if(i < 0 || i >= NCONST) return 0;
+    if(!masks) {
+        int w, h;
+        uint16_t const *p = db_img(DBI_CSYM, &w, &h);
+        uint64_t *m = p ? malloc(NCONST * 24 * sizeof *m) : NULL;
+        if(!m) return 0;
+        for(int k = 0; k < NCONST; k++) {
+            int right = 0;
+            for(int r = 0; r < 24; r++) {
+                uint64_t b = 0;
+                for(int c = 0; c < 64 && c < w; c++)
+                    if(p[(24 * k + r) * w + c] != OS_WHITE) { b |= (uint64_t)1 << (63 - c); if(c > right) right = c; }
+                m[24 * k + r] = b;
+            }
+            mask_w[k] = (uint8_t)(right + 4);       /* (c: 18, as a character of the maths font) */
+        }
+        masks = m;
+        db_img_drop(DBI_CSYM);
+    }
+    *rows = masks + 24 * i;
+    return mask_w[i];
+}
+
+/* SCSYM: the value as the evaluator reads it, with its brackets: (1.602176634*10^(-19)) */
+void db_const_ascii(int i, char *out, int size)
+{
+    char t[32];
+    snprintf(t, sizeof t, "%.15g", db_const_value(i));
+    char *e = strchr(t, 'e');
+    if(e) { *e = 0; snprintf(out, size, "(%s*10^(%d))", t, atoi(e + 1)); }
+    else snprintf(out, size, "(%s)", t);
+}
 
 static void pack(void)
 {

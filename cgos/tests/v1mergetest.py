@@ -10,7 +10,7 @@
          draw_form_with; calc.c's marker() has both guards (v1small's row clamp, nb1's screen
          bounds); boot.c is boot3's (no boot_frame) with v1pwr's row hooks.
   both   one build has both sides' screens, from HOME: Equation > Polynomial says the repeated
-         root in words (v1small), System > CG100+ shows Power-off Effect = CG100+ and opens its
+         root in words (v1small), System > Power shows Power-off Effect = CG100+ and opens its
          three-choice list (v1pwr).
 
     tests/v1mergetest.py [word ...]       only the checks whose name has a word
@@ -71,9 +71,10 @@ def body(src, head):
     j = src.find('\n}\n', i)
     return src[i:j]
 popup = open('../src/popup.c').read()
+b = body(popup, 'static void message(char')         # (both are one line round it)
 for fn in ('void popup_message(', 'void popup_message3('):
-    b = body(popup, fn)
-    check('src-' + fn[5:-1], b.count('behind()') == 1 and b.count('if(behind) behind();') == 1,
+    check('src-' + fn[5:-1], len(re.findall(r'^\s*(?:if\(behind\) )?behind\(\);', b, re.M)) == 1 and b.count('if(behind) behind();') == 1
+          and re.search(re.escape(fn) + r'[^\n]*\{ message\(', popup) is not None,
           '%s: one guarded behind() (NULL: over the screen as it is)' % fn[5:-1])
 xf = open('../src/x_formula.c').read()
 b = body(xf, 'static int name_w(int i)')
@@ -110,15 +111,15 @@ if not words or any(w in 'both-poly both-power-off both-vanilla' for w in words)
           'Equation > Polynomial x^2-4x+4: "x=2 (repeated, x2)" (v1small) [%s %s]' % (m[-1:] , t[-1:]))
     rc, s = sim('HOME 2 DOWN OK OK 1 EXE MINUS 4 EXE 4 EXE EXE', SIM_VANILLA=1)
     check('both-vanilla', rc == 0 and '(repeated' not in s, "the same with the extras off: Casio's screen, no line")
-    rc, s = sim('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN')
+    rc, s = sim('TAN DOWN OK DOWN')
     tx = texts(s)
     row = [y for x, y, w in tx if w == 'Power-off Effect']
-    val = [(x, w) for x, y, w in tx if row and row[-1] <= y < row[-1] + 24 and x > 300]     # (the value's font sits lower)
-    rc2, s2 = sim('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK')
+    val = [(x, w) for x, y, w in tx if row and row[-1] <= y < row[-1] + 24 and x > 240]     # (the value's font sits lower)
+    rc2, s2 = sim('TAN DOWN OK DOWN OK')
     names = [w for x, y, w in texts(s2)]
     i = names.index('Power-off Effect:') if 'Power-off Effect:' in names else -1
     check('both-power-off', rc == 0 and val and val[-1][1] == 'CG100+' and i >= 0 and names[i + 1:i + 4] == ['CG100+', 'Casio', 'Off'],
-          'System > CG100+ > Power-off Effect = CG100+, OK lists CG100+ / Casio / Off (v1pwr) [%s %s]' % (val[-1:], names[i + 1:i + 4] if i >= 0 else None))
+          'System > Power > Power-off Effect = CG100+, OK lists CG100+ / Casio / Off (v1pwr) [%s %s]' % (val[-1:], names[i + 1:i + 4] if i >= 0 else None))
 
 # --- previews: python3 tests/v1mergetest.py --previews -> docs/shots/v1merge/ ---------------------------
 if '--previews' in sys.argv:
@@ -160,9 +161,9 @@ if '--previews' in sys.argv:
         ims, last = frames('SHIFT AC ON', **env)
         sheet([ims[k] for k in sorted({0, 18, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 59, 60}) if k < len(ims)] + [last], 5, name)
     big(shot('HOME 2 DOWN OK OK 1 EXE MINUS 4 EXE 4 EXE EXE')).save(os.path.join(dst, 'poly-repeated-root.png'))
-    big(shot('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN')).save(os.path.join(dst, 'power-off-effect-row.png'))
-    big(shot('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK')).save(os.path.join(dst, 'power-off-effect-list.png'))
-    print('v1mergetest: previews in docs/shots/v1merge/')
+    big(shot('TAN DOWN OK DOWN')).save(os.path.join(dst, 'power-off-effect-row.png'))
+    big(shot('TAN DOWN OK DOWN OK')).save(os.path.join(dst, 'power-off-effect-list.png'))
+    print('v1mergetest: previews in shots/v1merge/')
 
 print('v1mergetest passed %d of %d' % (passed, total))
 sys.exit(0 if passed == total else 1)

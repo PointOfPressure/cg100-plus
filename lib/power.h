@@ -10,6 +10,10 @@
    the function's bytes in rom (the OS as seen from 0x80000000) are exactly the
    stock ones. Pure (no OS call): cgos/tests/pwr1test.py runs it on the images. */
 uint32_t cg_power_off_addr(char const *version, int api, uint8_t const *rom);
+/* TBO1: the byte where that OS notes the events that end an off besides ON (a
+   cable, a call on the 3-pin port), or 0; cg_power_off() empties it first, as
+   the OS's key loop does, or an old note turns the calculator back on at once */
+uint32_t cg_power_events_addr(char const *version, int api, uint8_t const *rom);
 
 /* Turns the calculator off as SHIFT+AC does on the OS: the OS's own PowerOff
    (its off message for a second, panel and backlight off, the CPU asleep

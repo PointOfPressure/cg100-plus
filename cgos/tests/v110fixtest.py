@@ -108,11 +108,10 @@ check('copy: found from HOME\'s search', any('Copy an Answer' in t for t in text
 # 3. settings ---------------------------------------------------------------------------------------------
 SYS = lambda n: 'TAN' + ' DOWN' * n + ' OK'
 ROWS = [   # name, page's title, keys from HOME
-    ('Theme', 'Display Settings', SYS(4) + ' DOWN'), ('Full Screen', 'Display Settings', SYS(4) + ' DOWN' * 2),
-    ('Power-off Effect', 'Display Settings', SYS(4) + ' DOWN' * 3), ('Large Text', 'Display Settings', SYS(4) + ' DOWN' * 4),
-    ('Colour-blind Safe', 'Display Settings', SYS(4) + ' DOWN' * 5), ('Question on HOME', 'Display Settings', SYS(4) + ' DOWN' * 6),
-    ('Power Mode', 'Power Properties', SYS(5) + ' DOWN' * 2), ('Start in CG100+', 'Power Properties', SYS(5) + ' DOWN' * 3),
-    ('Battery Warning', 'Battery Settings', SYS(6) + ' DOWN' * 2),
+    ('Theme', 'Display', SYS(0)), ('Full Screen', 'Display', SYS(0) + ' DOWN'), ('Large Text', 'Display', SYS(0) + ' DOWN' * 4),
+    ('Colour-blind Safe', 'Display', SYS(0) + ' DOWN' * 5), ('Question on HOME', 'Display', SYS(0) + ' DOWN' * 6),
+    ('Power-off Effect', 'Power', SYS(1) + ' DOWN'), ('Power Mode', 'Power', SYS(1) + ' DOWN' * 2),
+    ('Start in CG100+', 'Power', SYS(1) + ' DOWN' * 3), ('Battery Warning', 'Battery', SYS(2) + ' DOWN'),
     ('Answer Form', 'Calculate Settings', '1 SETTINGS' + ' DOWN' * 10), ('Unlimited Integers', 'Calculate Settings', '1 SETTINGS' + ' DOWN' * 11),
     ('Exact ln and e', 'Calculate Settings', '1 SETTINGS' + ' DOWN' * 12), ('Error Reasons', 'Calculate Settings', '1 SETTINGS' + ' DOWN' * 13),
     ('Lowercase Letters', 'Calculate Settings', '1 SETTINGS' + ' DOWN' * 14)]
@@ -124,16 +123,16 @@ def row(r):
     t = texts(log)
     s_out, s_log = sim('CATALOG ' + word(name))
     found = texts(s_log)
-    k = next((i for i, x in enumerate([x for x in found if not x.startswith('Search:')]) if x.split('  ')[0] == name), None)
+    found = found[max([i for i, x in enumerate(found) if x.startswith('Search:')] + [-1]) + 1:]    # (before it: HOME behind)
+    k = next((i for i, x in enumerate(found) if x.split('  ')[0] == name), None)
     where = next((x for x in found if x.split('  ')[0] == name), '')
     o2, l2 = sim('CATALOG ' + word(name) + ' DOWN' * (k or 0) + ' OK')
     return name, page, t, where, o2 == out, texts(l2), out, o2
 
 
 for name, page, t, where, same, t2, out, o2 in ThreadPoolExecutor(8).map(row, ROWS):
-    label = name + (':' if page == 'Power Properties' else '')
-    check('settings: %s is on %s' % (name, page), label in t and (page in t or 'Settings' in t or page == 'Calculate Settings'), t)
-    check('settings: %s: search says %s' % (name, page), where == name + '  ' + page or where == name, where)
+    check('settings: %s is on %s' % (name, page), name in t and (page in t or page == 'Calculate Settings'), t)
+    check('settings: %s: search says %s' % (name, page), where == name + '  ' + (page if page == 'Calculate Settings' else 'System > ' + page) or where == name, where)
     if page == 'Calculate Settings':        # (over HOME, not Calculate: the popup's own box; the row on its page)
         check('settings: %s: search opens its list with it' % name, name in t2 and 'Settings' in t2, t2)
     else:
@@ -146,7 +145,7 @@ for n, page, want in ((4, 'Display Settings', ['Backlight Level']), (5, 'Power P
 t = texts(sim('1 SETTINGS UP', SIM_VANILLA='1')[1])
 check('settings: + off: Calculate\'s Settings end at FORMAT Key', 'FORMAT Key' in t and 'Lowercase Letters' not in t, t)
 t = texts(sim('TAN UP')[1])
-check('settings: System\'s rows are Casio\'s ten (User Name last; CG100+ only with something on its page)', t[-1:] == ['User Name'] and 'CG100+' not in t, t)
+check('settings: System\'s list ends with Reset (CG100+ only with something on its page)', t[-1:] == ['Reset'] and 'CG100+' not in t, t)
 for keys, name, page in (('1 SETTINGS UP OK SHIFT AC', 'Lowercase Letters', 0), ('1 SETTINGS UP UP OK SHIFT AC', 'Error Reasons', 0)):
     with tempfile.TemporaryDirectory() as st:
         sim('1', SIM_STORE=st)
@@ -154,7 +153,7 @@ for keys, name, page in (('1 SETTINGS UP OK SHIFT AC', 'Lowercase Letters', 0), 
         a = sim('HOME 1 SETTINGS UP', SIM_STORE=st)[0]
     check('settings: %s changed and switched off with the list open: kept' % name, ppm(a)[2] != ppm(sim('1 SETTINGS UP')[0])[2])
 enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-SI = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT')])
+SI = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT\n')])
 PLACES = open('v110fix_places.txt').read().split()
 check('settings: CG100P.CFG: every value where 1.0.0 to 1.1.0 had it (%d of them)' % len(PLACES), SI[:len(PLACES)] == PLACES,
       [(a, b) for a, b in zip(SI, PLACES) if a != b][:4])

@@ -97,7 +97,7 @@ def tok(s):
     return out
 
 N = None
-PICK = ['HOME', 'CATALOG'] + word('question') + ['EXE']
+PICK = ['HOME', 'ALPHA', '7', 'ALPHA']
 def form(t, *f):
     """a type by its words, its fields: None left as it is, a number: that many DOWN in a choice, else typed; then the Result tab"""
     ks = PICK + word(t) + ['EXE']

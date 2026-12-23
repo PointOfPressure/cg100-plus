@@ -1,6 +1,6 @@
 """NOV1FIX1: the merged fixes reach the student. The novice's paths from HOME (SIM_APP=os, + on, Degree) on the
 merged build (inp1 bat1 rig1 inp2 ex1 nov0fix1 nov0fix2 nov0fix3), answer and method lines read with
-SIM_TEXTLOG/SIM_MATHLOG. [W] is the Working route: the grey row "TOOLS: Working" under the answer, TOOLS (the list
+SIM_TEXTLOG/SIM_MATHLOG. [W] is the Working route: TOOLS on the answer (the list
 opens on Show Working) then EXE. EXE on an empty Calculate line stays Casio's: it runs the last calculation again.
     python3 tests/nov1fix1test.py [-v]
 Prints 'passed N of M'."""
@@ -63,23 +63,23 @@ J23Q15A = '1 ' + S('stationary point') + ' EXE XTT SQUARE PLUS 2 ALPHA MINUS POW
 CASES = [
  # (name, keys, [must show, in this order on the last screen], [must not show])
  ('Jun24 Q5 Trig Solve: x=90, 270', J24Q5, ['x=', '90', '270', 'In one function: sin(x)'], []),
- ('Jun24 Q6 chain: the answer and the grey row', J24Q6, ['7(3x²+5)(x³+5x)⁶', 'TOOLS: Working'], ['EXE: Working']),
+ ('Jun24 Q6 chain: the answer', J24Q6, ['7(3x²+5)(x³+5x)⁶'], ['EXE: Working', 'TOOLS: Working']),
  ('Jun24 Q6 chain [W]: Chain rule', J24Q6 + W, ['Working: diff', 'Chain rule: u=x', 'dy/dx = dy/du × du/dx'], []),
- ('Jun24 Q13a factorthm: the answer and the grey row', J24Q13A, ['Factor', 'TOOLS: Working'], []),
+ ('Jun24 Q13a factorthm: the answer', J24Q13A, ['Factor'], []),
  ('Jun24 Q13a [W]: f(-1/2) substituted, =0', J24Q13A + W + ' DOWN', ['Working: factorthm', 'f(-1/2)= 4(-', '=0', '+2-', '+4=0', 'f(-1/2)=0'], []),
  ('Jun24 Q14a Sign Change: f(x), f(0), the root', J24Q14A, ['f(x)=', 'x³-e^(-2x+6)', 'f(0)=-403.4287935', 'f(4)=63.86466472',
    'a root lies in 0<x<4'], []),
  ('Jun24 Q16 Trapezium: h, Estimate, Area', J24Q16, ['Estimate=', '-4.448', 'Area=', '4.448', 'h=', '0.4'], []),      # NOV2FIX1: the answer first
- ('Jun24 Solver: K=0, Other roots: K=1/4, the grey row', J24SOLV, ['Lft=', 'Rgt=', 'Other roots: K=', '(1)/(4)', 'TOOLS: Working'],
+ ('Jun24 Solver: K=0, Other roots: K=1/4', J24SOLV, ['Lft=', 'Rgt=', 'Other roots: K=', '(1)/(4)'],
    ['EXE: Working']),
  ('Jun24 Solver [W]: the Working', J24SOLV + W, ['Working: Solver', 'Root found: K=0', 'Other roots: K=', '(1)/(4)'], []),
- ('Jun24 Solver EXE on the result: nothing (Casio)', J24SOLV + ' EXE', ['Lft=', 'TOOLS: Working'], ['Working: Solver']),
+ ('Jun24 Solver EXE on the result: nothing (Casio)', J24SOLV + ' EXE', ['Lft='], ['Working: Solver']),
  ('Jun23 Q5a Trapezium: h=0.6, Estimate=2.331513', J23Q5A, ['Estimate=', '2.331513', 'h=', '0.6'], []),
- ('Jun23 Q15a statpts: max (4, 2), the grey row', J23Q15A, ['max (4, 2)', 'TOOLS: Working'], []),
+ ('Jun23 Q15a statpts: max (4, 2)', J23Q15A, ['max (4, 2)'], []),
  ('Jun23 Q15a [W] scrolled: 4Y-2x = 0', J23Q15A + W + ' DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN',
    ['Working: statpts', 'dy/dx = 0: 4Y-2x = 0', 'x = 0 or x = 4'], []),
  ('Jun24 Q6 EXE on the empty line: Casio runs it again, no Working', J24Q6 + ' EXE', ['7(3x²+5)(x³+5x)⁶'], ['Working: diff']),
- ('TOOLS 5 (the digit) still picks Show Working', J24Q13A + ' TOOLS 5', ['Working: factorthm'], []),
+ ('TOOLS 4 (the digit) still picks Show Working', J24Q13A + ' TOOLS 4', ['Working: factorthm'], []),
 ]
 
 def ordered(t, want):

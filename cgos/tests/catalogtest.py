@@ -116,8 +116,8 @@ def behaviour():
     # CG100+'s Algebra: only with os_extras, in its category and in All
     check('Algebra only with os_extras', v('AC CATALOG SQUARE'), own('AC CATALOG SQUARE'), False)
     check('All > S gains simplify() with os_extras', v('AC CATALOG SQUARE MUL PGDOWN PGDOWN PGDOWN'),
-          own('AC CATALOG COMMA MUL PGDOWN PGDOWN PGDOWN'), False)
-    check('All > E: expand() types as in Algebra', own('AC CATALOG COMMA SQUARE UP OK'), own('AC CATALOG SQUARE 2'))
+          own('AC CATALOG SIN MUL PGDOWN PGDOWN PGDOWN'), False)
+    check('All > E: expand() types as in Algebra', own('AC CATALOG SIN SQUARE UP OK'), own('AC CATALOG SQUARE 1 2'))
     # pins survive leaving the add-in (a second run reads the saved file)
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as fresh:
         pin = 'AC CATALOG 8 1 AC CATALOG 8 2 AC CATALOG 1 DOWN TOOLS AC'

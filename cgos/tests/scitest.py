@@ -100,8 +100,8 @@ with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex:
             check('search %r finds %s' % (w, n), any(r.startswith(n) for r in tail), '-> %s' % tail)
         a, b = (sim(['SQRT'] + ['DOWN'] * n, SIM_VANILLA='1')[0].stdout for n in (0, 2))
         f = forms[('Chemistry', 'Kc')]
-        for k in (path(f)[:5], path(f)[:-1], path(f), path(f) + ['DOWN', '2', 'EXE']):
-            check('HOME and Database again: where it was (%d keys)' % len(k), sim(k)[0].stdout == sim(k + ['HOME', 'SQRT'])[0].stdout)
+        for k in (path(f)[:2], path(f)[:-1], path(f), path(f) + ['DOWN', '2', 'EXE']):
+            check('HOME and Science again: where it was (%d keys)' % len(k), sim(k)[0].stdout == sim(k + ['HOME', 'ALPHA', '4'])[0].stdout)
         # a digit that names no choice, a point, a digit on a Side: said, or done; never ignored
         for n, down, k, ok in (('Rate Equation', 3, '5', True), ('Rate Equation', 3, 'DOT', True), ('Rate Equation', 3, '2', False), ('Titration', 3, '3', True), ('Titration', 3, '2', False), ('Rate Equation', 8, '9', True)):
             log = plain(sim(path(form(n)) + ['DOWN'] * down + [k])[1])

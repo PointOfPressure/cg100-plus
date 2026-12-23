@@ -5,13 +5,16 @@ Every label that Casio's OS already holds is stored as a 16-bit offset into
 one of three 64 KB windows of the OS image (read from flash, like the fonts);
 only CG100+'s own strings go into the add-in. The lists and their order were
 read off the real OS 02.20 (each popup row matched against the OS's own menu
-font).        python3 tools/mkcatalog.py [os-2.20.bin]
+font). Labels are stored in the add-in by default: OS 02.00 only maps window 0,
+so the other windows' strings are garbage there. python3 tools/mkcatalog.py [os-image]
 """
 import os, re, sys, zlib, deflate
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OS = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser('~/dev/cg100/os-images/os-2.20.bin')
-D = open(OS, 'rb').read()
+# OS 02.00 maps the window-0 string block to lower flash (osfont.c), but not windows 1 and 2:
+# 286 of the 482 labels came back garbled on a model 875. Keep every label in the add-in instead.
+# Pass an OS image explicitly to regenerate the old, window-offset tables.
+D = open(sys.argv[1], 'rb').read() if len(sys.argv) > 1 else b''
 BASE = 0x80000000
 WINDOWS = [0x801a2000, 0x804e5600, 0x80405c00]
 OWN = 3
@@ -115,14 +118,14 @@ ALGEBRA = [('binomial()', 'Binomial Expansion', 'BinomialCD(,)'), ('diff()', 'dy
            ('sec()', 'sec x = 1\xb9cos x', 'Seq(,,,,)'), ('cosec()', 'cosec x = 1\xb9sin x', 'cosh()'), ('cot()', 'cot x = 1\xb9tan x', 'CrossP(,)')]
 # V1TRIG: the functions among them (no command help; the search lists them by its own "sec()  1÷cos x" rows)
 TRIGFN = ['sec()', 'cosec()', 'cot()']
-# the category's rows, in the order calc.c had them
+# all of the category's commands (its rows: ALG_GROUPS)
 ALG_ORDER = ['simplify()', 'expand()', 'factor()', 'solve()', 'trigsolve()', 'simult()', 'partfrac()',
              'compsq()', 'polydiv()', 'rform()', 'verify()', 'binomtest()', 'inverse()', 'compose()', 'texpand()', 'rationalise()', 'logcombine()', 'showthat()', 'factorthm()', 'induct()', 'dtable()', 'cpdf()', 'mdet()', 'minv()', 'vangle()', 'vmeet()', 'vplane()', 'vdist()', 'zsolve()', 'pcart()', 'transf()', 'circle()', 'circle3()', 'rth()', 'vtri()', 'linmodel()', 'leastn()', 'rootpat()',
              'cosrule()', 'cosrulea()', 'trisin()', 'trigexact()', 'quadtp()', 'vmag()', 'vratio()', 'vpar()', 'vpgram()', 'cexample()', 'nproof()', 'giac()']
 # GIAC1: in the Catalog only in the Advanced tube of a CG100+ built with giac (catalog.c adv_hidden): the tests
 # that walk the commands in a build without it (toktest, uxtest, ux6test) leave these out
 ADVANCED_ONLY = ['giac()']
-# CG100+'s second category
+# CG100+'s second category (its rows: CALC_GROUPS)
 CALC_ORDER = ['diff()', 'integrate()', 'binomial()', 'series()', 'sumseries()', 'dsolve()', 'dsolve2()', 'dsolvec()', 'dsolvesys()',
               'statpts()', 'fnrange()', 'firstp()', 'parea()', 'implicit()', 'paramdiff()', 'limit()', 'newton()', 'fixedpt()', 'trap()', 'signchange()', 'cis()', 'cisbin()', 'seriesx()', 'binterm()',
               'intsub()', 'intparts()', 'intform()', 'meanval()', 'rmsval()', 'deprop()', 'detank()', 'deforce()', 'derates()', 'smallangle()', 'gradpt()']
@@ -290,8 +293,25 @@ FUNC = pairs('1st Derivative (d/d\x90)|2nd Derivative (d\xe5\xc2/d\x90\xe5\xc2)|
 PROB = pairs('Factorial (!)|Permutation (\xe5\xb1)|Combination (\x1c)|Random Number (0 to 1)|Random Integer (n to m)|'
     'Random Number (Normal)|Random Number (Binomial)|Random Num (0 to 1) to List|Random Sample from List',
     '!|\xe5\xb1|\x1c|Ran#|RanInt#(,)|RanNorm#(,)|RanBin#(,)|RanList#()|RanSamp#(,)')
-NUM = pairs('Absolute Value|GCD|LCM|Integer Part|Fraction Part|Round Off|Largest Integer|Round Internal|Division Remainder|Remainder Exponentiation',
-    'Abs()|GCD(,)|LCM(,)|Int()|Frac()|Rnd|Intg()|RndFix()|MOD(,)|MOD_Exp(,,)')
+# CG100+'s own rows last, so that Casio's keep their badges; catalog.c leaves them out with the + off
+NUM_OWN = 2
+NUM = pairs('Absolute Value|GCD|LCM|Integer Part|Fraction Part|Round Off|Largest Integer|Round Internal|Division Remainder|Remainder Exponentiation|Maximum Value|Minimum Value',
+    'Abs()|GCD(,)|LCM(,)|Int()|Frac()|Rnd|Intg()|RndFix()|MOD(,)|MOD_Exp(,,)|Max()|Min()')
+# V1CONST: the 39 Database constants, in the order of dbconst.c's defaults[] (catalog.c inserts value i for
+# constant i) and in its categories; the names are the symbols of assets/db/csym.png
+CONST_GROUPS = [
+    ('Universal', 'c|mu0|eps0|Z0|G|h|hbar|mP|lP|tP'),
+    ('Electromagnetic', 'e|Phi0|G0|KJ|RK|muB|muN'),
+    ('Atomic & Nuclear', 'alpha|Rinf|a0|me|mue|mmu|mumu|mtau|mp|mup|mn|mun'),
+    ('Physico-Chemical', 'NA|u|F|R|k|Vm|sigma'),
+    ('Adopted Values', 'KJ-90|RK-90|gn'),
+]
+CONSTS = []                     # (name, its item's key in index)
+CONST_MENUS = []
+for title, names in CONST_GROUPS:
+    rows_ = [(n, 'SCICONST%d' % (len(CONSTS) + i)) for i, n in enumerate(names.split('|'))]
+    CONSTS += rows_
+    CONST_MENUS.append((title, (title, rows_)))
 VECTOR = pairs('Vector|Dot Product|Cross Product|2-Vector Angle|Unit Vector|Vector Norm',
     'Vct |DotP(,)|CrossP(,)|Angle(,)|UnitV()|Norm() (Matrix/Vector)')
 MATRIX = pairs('Matrix|Inverse Matrix|Determinant|Matrix Transpose|Matrix Identity|Row Echelon Form|Reduced Row Echelon Form|Matrix Augment|Fill Matrix|Dimensions',
@@ -505,19 +525,68 @@ def add_menu(title, items):
     menus[me] = (name_ref(title), out)
     return me
 
+# V1CONST: register the constants' own labels as Catalog items before the menu uses them
+# (the label is the name, for History)
+# SCSYM: the label is the symbol in Casio's characters (Greek, subscript digits and n), where
+# the OS's picture of it (assets/db/csym.png, drawn instead in the maths line and the menu) can't be used
+CSUB = lambda d: '\xe5' + chr(0xd0 + int(d))
+CONST_TEXT = {'mu0': '\xe6\x4b' + CSUB(0), 'eps0': '\xe6\x44' + CSUB(0), 'Z0': 'Z' + CSUB(0), 'Phi0': '\xe5\x55' + CSUB(0),
+              'G0': 'G' + CSUB(0), 'a0': 'a' + CSUB(0), 'alpha': '\xe6\x40', 'sigma': '\xe6\x51', 'muB': '\xe6\x4bB',
+              'muN': '\xe6\x4bN', 'mue': '\xe6\x4be', 'mmu': 'm\xe6\x4b', 'mumu': '\xe6\x4b\xe6\x4b', 'mtau': 'm\xe6\x53',
+              'mup': '\xe6\x4bp', 'mn': 'm\xe5\xde', 'mun': '\xe6\x4b\xe5\xde', 'gn': 'g\xe5\xde'}
+sc_first = len(labels)
+for name, key in CONSTS:
+    index[B(key)] = add_item(B(CONST_TEXT.get(name, name)), OWN, ACT['PLAIN'])
+
 m_root = add_menu('Catalog', ROOT)
-m_alg = len(menus)
-menus.append((name_ref('Algebra'), [(name_ref(next(n for l, n, b in ALGEBRA if l == lab)), alg_item[lab]) for lab in ALG_ORDER]
-              + [(name_ref(next(n for l, n, b in ALGEBRA if l == lab)), alg_item[lab]) for lab in TRIGFN]     # V1TRIG: after the commands
-              + [(name_ref(n), index[B(s)]) for n, s in ALG_SIGNS]))
-m_calc = len(menus)
-menus.append((name_ref('Calculus'), [(name_ref(next(n for l, n, b in ALGEBRA if l == lab)), alg_item[lab]) for lab in CALC_ORDER]))
+m_num = next(r & 0x7fff for n, r in menus[m_root][1] if n == name_ref('Numeric Calc'))
+# V1ALGSUB: the commands by topic, in groups of at most 12 rows
+ALG_GROUPS = [
+    ('Equations & Expressions', 'simplify expand factor solve simult partfrac compsq polydiv factorthm rootpat rationalise logcombine'),
+    ('Functions & Graphs', 'inverse compose quadtp transf pcart circle circle3 linmodel'),
+    ('Trigonometry', 'trigsolve texpand rform trigexact cosrule cosrulea trisin sec cosec cot'),
+    ('Proof', 'verify showthat induct cexample nproof'),
+    ('Vectors', 'vmag vangle vratio vpar vpgram vtri vmeet vplane vdist'),
+    ('Matrices & Complex', 'mdet minv zsolve'),
+    ('Stats & Probability', 'binomtest dtable cpdf rth leastn'),
+]
+CALC_GROUPS = [
+    ('Differentiate', 'diff implicit paramdiff firstp statpts gradpt fnrange limit smallangle'),
+    ('Integrate', 'integrate intsub intparts intform parea meanval rmsval'),
+    ('Series', 'binomial binterm series seriesx sumseries cis cisbin'),
+    ('Differential Equations', 'dsolve dsolve2 dsolvec dsolvesys deprop detank deforce derates'),
+    ('Numerical Methods', 'newton fixedpt trap signchange'),
+]
+
+def raw_menu(title, rows_):
+    menus.append((name_ref(title), rows_))
+    return len(menus) - 1
+
+def alg_row(lab):
+    return (name_ref(next(n for l, n, b in ALGEBRA if l == lab)), alg_item[lab])
+
+def grouped(title, groups, order, signs=(), single=()):
+    """a menu of submenus; every command of order is in exactly one"""
+    listed = [c + '()' for _, cmds in groups for c in cmds.split()] + list(single)
+    assert sorted(listed) == sorted(order), set(listed) ^ set(order)
+    me = raw_menu(title, None)
+    head = [(name_ref(t), SUB | raw_menu(t, [alg_row(c + '()') for c in cmds.split()])) for t, cmds in groups]
+    if signs:
+        head.append((name_ref('Inequalities'), SUB | raw_menu('Inequalities', [(name_ref(n), index[B(s)]) for n, s in signs])))
+    menus[me] = (menus[me][0], head + [alg_row(c) for c in single])
+    return me
+
+# giac(), on its own row, is hidden unless giac is there (catalog.c adv_hidden)
+m_alg = grouped('Algebra', ALG_GROUPS, ALG_ORDER + TRIGFN, ALG_SIGNS, ADVANCED_ONLY)
+m_calc = grouped('Calculus', CALC_GROUPS, CALC_ORDER)
+m_sc = add_menu('Sci Constants', CONST_MENUS)
 m_rec = add_menu(*RECURSION[1])
 m_sheet = add_menu(*SHEET[1])
 m_basen = add_menu('Catalog', BASEN)
 n_uk = len(menus)
 m_int = add_menu('Catalog', ROOT_INT)
 m_us = add_menu('Catalog', ROOT_US)
+m_num_int = next(r & 0x7fff for n, r in menus[m_int][1] if n == name_ref('Numeric Calc'))
 
 entries = []
 table = [None] * len(menus)
@@ -530,6 +599,8 @@ for want_names, others in ((True, False), (True, True), (False, False), (False, 
             entries.extend(rows_)
     if want_names:
         named_uk, named = named, len(entries)
+
+sc_n = len(CONSTS)
 
 def arr(vals, fmt, per=14):
     out = []
@@ -568,6 +639,7 @@ nosearch |= {alg_item[s + '()'] for s in 'showthat binomial smallangle signchang
 nosearch |= {alg_item[s + '()'] for s in 'intsub intparts intform'.split()}
 nosearch |= {alg_item[s] for s in TRIGFN}   # V1TRIG: the search's own sec(), cosec(), cot() rows type them
 nosearch |= {alg_item['trigsolve()']}   # NOV3FIX1: Equation > Trig Solve is the search result for solve/trig/interval (the command stays typable)
+nosearch |= {index[B(key)] for _, key in CONSTS}   # V1CONST: one-letter names; Database's search rows answer
 nosearch_bits = [sum(1 << b for b in range(8) if 8 * i + b in nosearch) for i in range((len(labels) + 7) // 8)]
 help_z = deflate.pack(help_text)     # V110FIXES: unpacked at its first use (catalog.c help_spec)
 own_c = ''.join(chr(c) if 32 <= c < 127 and c not in (34, 92) else '\\%03o' % c for c in own)
@@ -575,9 +647,13 @@ h = ['/* Generated by tools/mkcatalog.py from the lists of the real OS 02.20: do
      '#pragma once', '#include <stdint.h>', '',
      '#define CAT_ITEMS %d' % len(labels),
      '#define CAT_ALG_FIRST %d' % alg_first,
+     '#define CAT_SCICONST_FIRST %d' % sc_first,
+     '#define CAT_SCICONST_N %d' % sc_n,
+     '#define CAT_NUM_OWN %d      /* CG100+\'s rows at the end of CM_NUMERIC */' % NUM_OWN,
      '#define CAT_SUB 0x8000      /* ref: a menu */',
      '#define CAT_HISTORY 0xffff', '#define CAT_ALL 0xfffe',
-     'enum { CM_ROOT = %d, CM_ALGEBRA = %d, CM_CALCULUS = %d, CM_RECURSION = %d, CM_SHEET = %d, CM_BASEN = %d, CM_ROOT_INT = %d, CM_ROOT_US = %d };' % (m_root, m_alg, m_calc, m_rec, m_sheet, m_basen, m_int, m_us),
+     'enum { CM_ROOT = %d, CM_ALGEBRA = %d, CM_CALCULUS = %d, CM_RECURSION = %d, CM_SHEET = %d, CM_BASEN = %d, CM_ROOT_INT = %d, CM_ROOT_US = %d, CM_NUMERIC = %d, CM_NUMERIC_INT = %d, CM_SCICONST = %d };'
+         % (m_root, m_alg, m_calc, m_rec, m_sheet, m_basen, m_int, m_us, m_num, m_num_int, m_sc),
      'static uint32_t const cat_windows[3] = { %s };' % ', '.join('0x%08x' % w for w in WINDOWS),
      '/* each item: its All label (offset in a window), and window | action << 2 */',
      'static uint16_t const cat_off[CAT_ITEMS] = {', arr([o for w, o, a in labels], '0x%04x', 12), '};',

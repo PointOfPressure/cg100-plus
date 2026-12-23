@@ -181,7 +181,8 @@ static void line_row(int kind, int i, char *s)
 /* name: "A".."Z", r, theta, Ans; value: 96 bytes */
 static void alpha_row(int i, char *name, char *value)
 {
-    if(i < 26) { name[0] = 'A' + i; name[1] = 0; }
+    /* with Lowercase Letters on, the names as the maths line draws them (X, E, I, R stay capital) */
+    if(i < 26) { name[0] = m2_shown_letter('A' + i); name[1] = 0; }
     else strcpy(name, i == VA_R ? "r" : i == VA_THETA ? "\xE6\x47" : "Ans");
     value_t v = vars_alpha(i);
     vars_value_text(v.d, value, 48);

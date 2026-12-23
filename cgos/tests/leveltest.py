@@ -216,7 +216,7 @@ assert 2 * (1 - phi(1 / math.sqrt(0.2))) <= 0.05
 Z2 = HT + ' DOWN OK 1 2 DOWN OK 2 DOWN DOWN 1 EXE 1 EXE 5 EXE 1 0 EXE 4 EXE 1 0 EXE NEXTTAB'
 # binomtest() typed, searched by its own name (with #14, SIGNIFICAN lists the Hypothesis Test screen first): its Working's last row
 BTT = ('HOME OK SHIFT CATALOG FRAC COS 8 9 7 DIV SQUARE MUL DIV EXE 2 1 COMMA 2 5 COMMA 0 DOT 7 COMMA'
-       ' 0 DOT 0 2 5 COMMA 3 EXE TOOLS 5')      # 5 Show Working (crif1: TOOLS opens on it after a result)
+       ' 0 DOT 0 2 5 COMMA 3 EXE TOOLS 4')      # 4 Show Working (PF1: row moved up from 5; crif1: TOOLS opens on it)
 def last_work(want):
     return lambda w: [] if w and w[-1] == want else ['last Working row %r' % (w[-1] if w else None)]
 

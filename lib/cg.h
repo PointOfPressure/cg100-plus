@@ -91,6 +91,8 @@ void cg_remote_stop(void);
 bool cg_remote_connected(void);
 /* CLK1: the USB module is powered (link open, host or not): never a raised clock */
 bool cg_remote_open(void);
+/* ... or closed only while the OS runs (a file save), its cable still in: it opens again by itself */
+bool cg_remote_kept(void);
 /* V110FIXES: around everything that enters the OS (a world switch): the USB module is off in
    between, whatever a host is doing. They nest; the link opens again by linkplan.h's rules */
 void cg_remote_hold(void);
@@ -103,6 +105,27 @@ void cg_remote_row(uint16_t *dst, int y);   /* weak: a row of the panel as shown
 enum { CG_MARK_LINK = 1, CG_MARK_FILE, CG_MARK_BATTERY, CG_MARK_IDLE };
 extern volatile uint32_t *cg_mark_at;
 void cg_mark(int id);
+/* USB1: the cable (VBUS), from the remote link's looks (only while cg_remote_start() is on).
+   cg_usb_cable: one is in now (read from the port). cg_usb_plugged: true once for a cable put in since
+   the last call (not one already in at the first look). cg_usb_probe_ms: look this often
+   with no cable (default 1 s; 0: default). cg_usb_next: ms to the next look (-1: none).
+   cg_usb_look_now: the next idle looks at once. */
+int cg_usb_cable(void);         /* 1, 0, or -1: not known on this OS (usbflash.h) */
+bool cg_usb_in(void);           /* ... the port read on any OS */
+bool cg_usb_plugged(void);
+void cg_usb_probe_ms(int ms);
+int cg_usb_next(void);
+void cg_usb_look_now(void);
+/* USB1: the OS's own Select Connection Mode box (its USB Flash and the rest), over this
+   add-in's screen; the link is closed around it. false: not a known OS, nothing done.
+   Redraw the screen after it. cg_usb_popup_addr: its address, 0 if not known. */
+bool cg_usb_popup(void);
+uint32_t cg_usb_popup_addr(void);
+/* USB1: the box's rows at once: mode 1 USB Flash, 2 OS Update, as the OS runs them after its box
+   (the OS's own screens and messages). false: not a known OS, or Exam Mode; nothing done.
+   NOT RUN ON A REAL CALCULATOR YET. */
+bool cg_usb_mode(int mode);
+bool cg_usb_mode_known(void);
 
 //--- Keys ---------------------------------------------------------------------
 
@@ -289,8 +312,11 @@ int file_read(char const *name, void *buf, int max);
    returns the number read, 0 at or past the end. */
 int file_read_part(char const *name, int offset, void *buf, int size);
 /* Storage files matching a pattern ("*.g3a"), in the OS's order, as MPM
-   lists add-ins. Returns how many were written to out, or an error. */
-typedef struct { char name[16]; uint32_t size; } file_entry_t;
+   lists add-ins. Returns how many were written to out, or an error. Names are as a
+   computer wrote them ("Minecraft-fx.g3a"); a longer one than FILE_NAME_MAX is cut
+   (it keeps its place in the list, but can't be opened). */
+#define FILE_NAME_MAX 40
+typedef struct { char name[FILE_NAME_MAX + 1]; uint32_t size; } file_entry_t;
 int file_list(char const *pattern, file_entry_t *out, int max);
 /* V1APPS: every entry matching a pattern ("*", "DATA\\*"), folders included and of
    any size, in the OS's order; names up to FILE_NAME_MAX characters (longer ones

@@ -31,8 +31,8 @@ def run(keys, app='calc', vanilla=False, deg=False):
     return hashlib.md5(r.stdout).hexdigest()[:16], r.stdout, r.stderr.decode('latin-1')
 
 C, RC, ST, GT = 'calc', 'recur', 'stat', 'gt'
-TI = 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '         # Calculate > TOOLS > Integration Methods
-TE = 'TOOLS DOWN DOWN DOWN DOWN DOWN DOWN EXE '    # ... Expansions
+TI = 'TOOLS DOWN DOWN DOWN DOWN EXE '         # Calculate > TOOLS > Integration Methods
+TE = 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '    # ... Expansions
 TR = 'TOOLS UP UP UP EXE '                         # ... R Form
 TS = 'TOOLS UP UP EXE '                            # ... Show That
 CPL = 'SETTINGS 2 2 BACK '                         # Complex Mode a+bi

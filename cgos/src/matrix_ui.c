@@ -263,6 +263,7 @@ static void button(int y, bool lit)
         drect(OS_X + left + a, OS_Y + y - 3 + r, OS_X + left + (z == 43 ? (346 - left) / 2 : z), OS_Y + y - 3 + r, OS_BLACK);
         drect(OS_X + 346 - (z == 43 ? (346 - left) / 2 : z), OS_Y + y - 3 + r, OS_X + 346 - a, OS_Y + y - 3 + r, OS_BLACK);
     }
+    if(lit) theme_sel_pill(OS_X + left, OS_Y + y - 3, OS_X + 346, OS_Y + y + 19);
     os_text(OS_X + left + 10, OS_Y + y + 1, OSF_MENU, lit ? OS_WHITE : OS_BLACK, "Confirm");
 }
 
@@ -317,7 +318,7 @@ static void form_draw(void)
 
 static void value_panel(char const *name)
 {
-    PANEL_BOX(ERR_X, ERR_Y, ERR_W, ERR_H);     /* V103THEME */
+    popup_surface(ERR_X, ERR_Y, ERR_W, ERR_H);
     for(int r = 0; r < ERR_H; r++)
         for(int x = 0; x < ERR_W; x++) {
             int i = r * ERR_W + x;

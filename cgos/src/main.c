@@ -13,6 +13,8 @@
 #include "memory.h"
 #include "onboard.h"
 #include "elog.h"
+#include "usblink.h"
+#include "lock.h"
 
 bool os_full_screen;
 int os_backlight;
@@ -20,8 +22,15 @@ int os_backlight;
 int assets_unpack(void);
 void rawpack_init(void);
 
+extern int os_resume_keep;      /* keywait.c */
+
 int main(void)
 {
+    /* LOCK: the cable's link opens only once the password is in (below), and never on a safe
+       start (DEL held, as cg_init reads it); nor does SHIFT 7 3 AC end CG100+ before that */
+    bool safe = (((volatile uint16_t *)0xa44b0000)[2] & 0x0008) != 0;
+    cg_remote = false;
+    cg_kill_chord(false);
     if(!cg_init())
         return 1;
     cg_tick_ms(OS_TICK_MS);   /* BAT1: 62.5 wake-ups a second instead of 250 (os.h) */
@@ -40,8 +49,17 @@ int main(void)
     rawpack_init();           /* popup panels and System icons (rawpack.c) */
     if(backlight_init() && os_backlight > 0) backlight_set(os_backlight);
     batt_start();             /* BAT2: the battery level, before the first screen (batt.c) */
+    usb_start();              /* USB1: how often the cable is looked at (usblink.c) */
+    home_addins_load();         /* HOME's add-in cells, in the loader's order (home.c) */
     vars_save_if_dirty();       /* shared variables: loaded here at start */
     int resume = os_resume_app();   /* INP1: turned off (SHIFT+AC) in an app: open it again */
+    os_resume_keep = resume;
+    lock_start_t lock = lock_start();       /* LOCK: the password, before anything can be used (lockui.c) */
+    os_resume_keep = -1;
+    cg_kill_chord(true);
+    if(lock != LOCK_IN) goto leave;         /* Exam Mode at power-on: Casio's HOME */
+    lock_link = !safe;
+    if(lock_link) cg_remote_start();
     onb_first_start();              /* V1ONB: the welcome tour, the first time this CG100+ starts (onboard.c) */
     if(resume < 0) theme_splash();  /* FEMBOY: its line on HOME's status bar until a key (theme.c) */
     busy_quiet = false;
@@ -52,10 +70,14 @@ int main(void)
            when CG100+ is left. (Saving here wrote the whole file before HOME was drawn.) */
         int app = resume >= 0 ? resume : home_run();
         if(resume >= 0) { home_select(resume); resume = -1; }
+        /* EACT2: back from eActivity (HOME), or turned off in it (open it again) */
+        if(app == OS_IN_EACT) app = home_eact();
+        if(app == OS_AT_EACT || app == -1) continue;
         if(app == HOME_EXIT)
             break;                  /* back to the loader's add-in list */
         if(app >= HOME_ADDIN) {
             rc = 0x40 + (app - HOME_ADDIN);   /* the loader starts it, then CG100+ again */
+            if(home_is_eact(app)) lock_pass();      /* LOCK: eActivity does not ask again; other add-ins get no pass */
             break;
         }
         os_cur_app = app;
@@ -71,6 +93,7 @@ int main(void)
         if(next == GO_QUIT)
             break;
     }
+leave:
     /* V101FIX: every key up before CG100+ ends: the EXE of "Exit CG100+?" still down reached the loader's
        add-in list, which started CG100+ again (cgemu: the exit right after the welcome tour; os.h's
        key_wait_release() only marks the key, lib's waits) */

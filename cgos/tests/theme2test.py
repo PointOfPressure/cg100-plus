@@ -154,7 +154,7 @@ check('Dark / Num Ineq: its lit row is Dark\'s lit colour', n > 1000, '%d px' % 
 
 #--- 5. System > CG100+ (SET2; it was Display Settings): a long name ---------------------------------------
 
-ROUTE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'     # V110FIXES: System > Display Settings, its Theme row
+ROUTE = 'TAN OK'        # System > Display (System's first row), Theme lit first
 # V103THEME2: the picker's list: light themes, dark ones, then those with extras (Casio Unlocked: the second dark row)
 LIST = ([i for i, (n, p) in enumerate(PAL) if not p.get('ex') and not lum(p['bg']) < lum(p['ink'])]
         + [i for i, (n, p) in enumerate(PAL) if not p.get('ex') and lum(p['bg']) < lum(p['ink'])]
@@ -198,7 +198,7 @@ check('DOWN moves a row (Light to the second)', saved('DOWN OK') == ORDER[1])
 check('UP moves back a row', saved('DOWN DOWN UP OK') == ORDER[1])
 check('EXE chooses as OK does', saved('DOWN EXE') == ORDER[1])
 rc, ppm, log = run(ROUTE + ' OK DOWN DOWN HOME')
-check('HOME leaves the picker for HOME in the theme there was (System lit, as it was)', rc == 0 and ppm == run('DOWN DOWN DOWN DOWN RIGHT RIGHT RIGHT')[1])   # V101FIX: + on, System is a cell further (HOME's Question cell)
+check('HOME leaves the picker for HOME in the theme there was (System lit, as it was)', rc == 0 and ppm == run('DOWN DOWN DOWN DOWN RIGHT RIGHT')[1])
 rc, ppm, log = run(ROUTE + ' OK DOWN')
 w, h, s = frame(ppm)
 tick = sum(1 for y in range(72, 96) for x in range(0, 24) if s[w * y + x] == PAL[ORDER[1]][1]['accent'])

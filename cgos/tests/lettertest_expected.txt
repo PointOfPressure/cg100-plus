@@ -1,5 +1,5 @@
 # lettertest.py's controls: each question without a letter and CASIO's own screens, the md5 of the frames
-# (recorded with origin/main's simulator, --update --sim MAIN/cgos/sim/build/sim)
+# (the main simulator's, but the 8 Binomial CD ones: Distribution is third on our HOME, and our popup's lit row is square)
 e5039a518965a94e | aqa X_AREA q0
 e5039a518965a94e | edx X_AREA q0
 94fc626a2f5cf1ae | aqa X_TRIG q0
@@ -280,20 +280,20 @@ cfc8818dac292757 | edx XS_WAVE/edx q1
 1b6005fc37f718aa | aqa Calculate K+1
 26237fcfb4febc81 | aqa Calculate K+1 stored
 46090ce69d5d82ce | aqa Calculate AX stored
-2c1082a47f99f508 | aqa Binomial CD, x=K
-2c1082a47f99f508 | aqa Binomial CD, x=K stored
+ef69998a1da66472 | aqa Binomial CD, x=K
+ef69998a1da66472 | aqa Binomial CD, x=K stored
 a5a66b031f67c6af | aqa Calculate K+1, + off
 fef221bfc81ef9c6 | aqa Calculate K+1 stored, + off
 ac0c37063e066827 | aqa Calculate AX stored, + off
-2d0c6a0261aeeea0 | aqa Binomial CD, x=K, + off
-2d0c6a0261aeeea0 | aqa Binomial CD, x=K stored, + off
+2c1082a47f99f508 | aqa Binomial CD, x=K, + off
+2c1082a47f99f508 | aqa Binomial CD, x=K stored, + off
 1b6005fc37f718aa | edx Calculate K+1
 26237fcfb4febc81 | edx Calculate K+1 stored
 46090ce69d5d82ce | edx Calculate AX stored
-2c1082a47f99f508 | edx Binomial CD, x=K
-2c1082a47f99f508 | edx Binomial CD, x=K stored
+ef69998a1da66472 | edx Binomial CD, x=K
+ef69998a1da66472 | edx Binomial CD, x=K stored
 a5a66b031f67c6af | edx Calculate K+1, + off
 fef221bfc81ef9c6 | edx Calculate K+1 stored, + off
 ac0c37063e066827 | edx Calculate AX stored, + off
-2d0c6a0261aeeea0 | edx Binomial CD, x=K, + off
-2d0c6a0261aeeea0 | edx Binomial CD, x=K stored, + off
+2c1082a47f99f508 | edx Binomial CD, x=K, + off
+2c1082a47f99f508 | edx Binomial CD, x=K stored, + off

@@ -158,7 +158,7 @@ def keyrun(keys):
     return subprocess.run([builds[0][1]] + keys.split(), env=e, capture_output=True, timeout=120).stderr.decode('latin-1')
 log = keyrun(SAYER)
 last = log[log.rfind('KEY '):]
-check('typed from HOME: {4} and TOOLS: Working', 'MATH 317 50 {4}' in last and 'TOOLS: Working' in last, last[:400])
+check('typed from HOME: {4} and no grey row', 'MATH 317 50 {4}' in last and 'TOOLS: Working' not in last, last[:400])
 log = keyrun(SAYER + ' TOOLS EXE')
 rows = [readable(l[5:]) for l in log.split('\n') if l.startswith('WORK ')]
 want = ['Power law:', 'Subtraction law:', 'Undo the log:', 'Clear the fraction: (3x-2)²=25x', '9x²-37x+4=0', '(9x-1)(x-4)=0',

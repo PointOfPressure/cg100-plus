@@ -289,6 +289,10 @@ static int cmp_d(void const *x, void const *y)
 
 static value_t pick(value_t const *a, int n, int sign)
 {
+    /* Numeric Calc: Max(a,b) and Min(a,b) of two numbers. This must run before
+       NEED(0): a scalar is not a list, so NEED(0) would report "must be a list". */
+    if(n == 2 && !a[0].kind && !a[1].kind)
+        return sign * (a[1].d - a[0].d) > 0 ? a[1] : a[0];
     NEED(0);
     ev_mat_t const *x = mat_of(a[0]);
     int len = len_of(a[0]);

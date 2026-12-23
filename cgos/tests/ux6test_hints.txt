@@ -7,11 +7,6 @@ factor 1	factor(expression) | Too many values: it takes 1
 solve 0	solve(equation, then, if you like: variable) | equation: like 2ln x=ln(x+6) or x\xe5\xc2<3x
 solve 1	solve(equation, then, if you like: variable) | variable: like t when there is no x (can leave out)
 solve 2	solve(equation, then, if you like: variable) | Too many values: it takes 2
-trigsolve 0	trigsolve(equation, if you like: variable, from, to) | equation: like 2cos\xe5\xc2x=sin x+1
-trigsolve 1	trigsolve(equation, if you like: variable, from, to) | variable: x or \xe6G (can leave out)
-trigsolve 2	trigsolve(equation, if you like: variable, from, to) | from: 0 (in degrees now) (can leave out)
-trigsolve 3	trigsolve(equation, if you like: variable, from, to) | to: 360 (in degrees now) (can leave out)
-trigsolve 4	trigsolve(equation, if you like: variable, from, to) | Too many values: it takes 4
 simult 0	simult(equation 1, equation 2, if you like: equation 3) | equation 1: like y=x\xe5\xc2-3x
 simult 1	simult(equation 1, equation 2, if you like: equation 3) | equation 2: like x+y=1
 simult 2	simult(equation 1, equation 2, if you like: equation 3) | equation 3: only for three unknowns (can leave out)
@@ -25,54 +20,103 @@ compsq 2	compsq(quadratic, then, if you like: variable) | Too many values: it ta
 polydiv 0	polydiv(polynomial, divisor) | polynomial: like x\xe5\xc3+2x-5
 polydiv 1	polydiv(polynomial, divisor) | divisor: like x-2 or x\xe5\xc2+1
 polydiv 2	polydiv(polynomial, divisor) | Too many values: it takes 2
-rform 0	rform(expression, then, if you like: variable, form) | expression: like 3sin x+4cos x
-rform 1	rform(expression, then, if you like: variable, form) | variable: like t when there is no x (can leave out)
-rform 2	rform(expression, then, if you like: variable, form) | form: 1 Rsin(x+a) 2 Rsin(x-a) 3 Rcos(x+a) 4 Rcos(x-a)
-rform 3	rform(expression, then, if you like: variable, form) | Too many values: it takes 3
-verify 0	verify(left side, right side) | left side: an expression
-verify 1	verify(left side, right side) | right side: an expression
-verify 2	verify(left side, right side) | Too many values: it takes 2
-binomtest 0	binomtest(x, n, p, level, H1) | x: successes seen: like 21
-binomtest 1	binomtest(x, n, p, level, H1) | n: trials: like 25
-binomtest 2	binomtest(x, n, p, level, H1) | p: p if H0 is true: like 0.7
-binomtest 3	binomtest(x, n, p, level, H1) | level: like 0.05 for 5%
-binomtest 4	binomtest(x, n, p, level, H1) | H1: 1 changed 2 decreased 3 increased
-binomtest 5	binomtest(x, n, p, level, H1) | Too many values: it takes 5
+factorthm 0	factorthm(polynomial, a) | polynomial: like x\xe5\xc3-7x+6
+factorthm 1	factorthm(polynomial, a) | a: tests the factor (x-a): like 1
+factorthm 2	factorthm(polynomial, a) | Too many values: it takes 2
+rootpat 0	rootpat(polynomial, roots, ...) | polynomial: a cubic or quartic
+rootpat 1	rootpat(polynomial, roots, ...) | roots: like A then 1/A then B
+rootpat 2	rootpat(polynomial, roots, ...) | Root Pattern (Vieta)
+rationalise 0	rationalise(expression) | expression: like 2/(3-\x865)
+rationalise 1	rationalise(expression) | Too many values: it takes 1
+logcombine 0	logcombine(expression) | expression: like 2ln x-ln(x+1)
+logcombine 1	logcombine(expression) | Too many values: it takes 1
 inverse 0	inverse(function, then, if you like: variable) | function: like (2x+1)/(x-3)
 inverse 1	inverse(function, then, if you like: variable) | variable: like t when there is no x (can leave out)
 inverse 2	inverse(function, then, if you like: variable) | Too many values: it takes 2
 compose 0	compose(outer, inner) | outer: g (done second): like \x86x
 compose 1	compose(outer, inner) | inner: f (done first): like x\xe5\xc2+5
 compose 2	compose(outer, inner) | Too many values: it takes 2
+quadtp 0	quadtp(turning point, point) | turning point: the vertex (p q), typed (x,y)
+quadtp 1	quadtp(turning point, point) | point: a point on the curve, typed (x,y)
+quadtp 2	quadtp(turning point, point) | Too many values: it takes 2
+transf 0	transf(before, after) | before: the curve before
+transf 1	transf(before, after) | after: the curve after
+transf 2	transf(before, after) | Too many values: it takes 2
+pcart 0	pcart(x, y, then, if you like: T from, T to) | x: x in terms of T
+pcart 1	pcart(x, y, then, if you like: T from, T to) | y: y in terms of T
+pcart 2	pcart(x, y, then, if you like: T from, T to) | T from: the range of T: it decides a root
+pcart 3	pcart(x, y, then, if you like: T from, T to) | T to: like 0 (can leave out)
+pcart 4	pcart(x, y, then, if you like: T from, T to) | Too many values: it takes 4
+circle 0	circle(equation) | equation: in X and Y
+circle 1	circle(equation) | Too many values: it takes 1
+circle3 0	circle3(P, Q, R) | P: a point, typed (x,y)
+circle3 1	circle3(P, Q, R) | Q: a point, typed (x,y)
+circle3 2	circle3(P, Q, R) | R: a point, typed (x,y)
+circle3 3	circle3(P, Q, R) | Too many values: it takes 3
+linmodel 0	linmodel(model, P, Q) | model: 1 a power law  2 exponential
+linmodel 1	linmodel(model, P, Q) | P: a point (x y) on the line or its gradient
+linmodel 2	linmodel(model, P, Q) | Q: a point on the line or its intercept
+linmodel 3	linmodel(model, P, Q) | Too many values: it takes 3
+trigsolve 0	trigsolve(equation, if you like: variable, from, to) | equation: like 2cos\xe5\xc2x=sin x+1
+trigsolve 1	trigsolve(equation, if you like: variable, from, to) | variable: x or \xe6G (can leave out)
+trigsolve 2	trigsolve(equation, if you like: variable, from, to) | from: 0 (in degrees now) (can leave out)
+trigsolve 3	trigsolve(equation, if you like: variable, from, to) | to: 360 (in degrees now) (can leave out)
+trigsolve 4	trigsolve(equation, if you like: variable, from, to) | Too many values: it takes 4
 texpand 0	texpand(expression) | expression: like sin(x+30) or tan 2x
 texpand 1	texpand(expression) | Too many values: it takes 1
-rationalise 0	rationalise(expression) | expression: like 2/(3-\x865)
-rationalise 1	rationalise(expression) | Too many values: it takes 1
-logcombine 0	logcombine(expression) | expression: like 2ln x-ln(x+1)
-logcombine 1	logcombine(expression) | Too many values: it takes 1
+rform 0	rform(expression, then, if you like: variable, form) | expression: like 3sin x+4cos x
+rform 1	rform(expression, then, if you like: variable, form) | variable: like t when there is no x (can leave out)
+rform 2	rform(expression, then, if you like: variable, form) | form: 1 Rsin(x+a) 2 Rsin(x-a) 3 Rcos(x+a) 4 Rcos(x-a)
+rform 3	rform(expression, then, if you like: variable, form) | Too many values: it takes 3
+trigexact 0	trigexact(equation) | equation: like cos x=5/6 for an acute x
+trigexact 1	trigexact(equation) | Too many values: it takes 1
+cosrule 0	cosrule(a, b, C) | a: a side: like 7
+cosrule 1	cosrule(a, b, C) | b: the other side: like 8
+cosrule 2	cosrule(a, b, C) | C: the angle between them: like 60
+cosrule 3	cosrule(a, b, C) | Too many values: it takes 3
+cosrulea 0	cosrulea(a, b, c) | a: a side
+cosrulea 1	cosrulea(a, b, c) | b: a side
+cosrulea 2	cosrulea(a, b, c) | c: the side opposite the angle wanted
+cosrulea 3	cosrulea(a, b, c) | Too many values: it takes 3
+trisin 0	trisin(a, b, C) | a: a side
+trisin 1	trisin(a, b, C) | b: the other side
+trisin 2	trisin(a, b, C) | C: the angle between them
+trisin 3	trisin(a, b, C) | Too many values: it takes 3
+verify 0	verify(left side, right side) | left side: an expression
+verify 1	verify(left side, right side) | right side: an expression
+verify 2	verify(left side, right side) | Too many values: it takes 2
 showthat 0	showthat(start, then, if you like: target) | start: the side you start from
 showthat 1	showthat(start, then, if you like: target) | target: the printed result (can leave out)
 showthat 2	showthat(start, then, if you like: target) | Too many values: it takes 2
-factorthm 0	factorthm(polynomial, a) | polynomial: like x\xe5\xc3-7x+6
-factorthm 1	factorthm(polynomial, a) | a: tests the factor (x-a): like 1
-factorthm 2	factorthm(polynomial, a) | Too many values: it takes 2
 induct 0	induct(r-th term, sum) | r-th term: in R: like R(R+1)
 induct 1	induct(r-th term, sum) | sum: the formula in N
 induct 2	induct(r-th term, sum) | Too many values: it takes 2
-dtable 0	dtable(x, P) | x: the x values, typed (a,b,c,...)
-dtable 1	dtable(x, P) | P: their probabilities, typed (a,b,c,...)
-dtable 2	dtable(x, P) | Too many values: it takes 2
-cpdf 0	cpdf(pdf, from, to) | pdf: f(x) (k allowed): like kx(4-x)
-cpdf 1	cpdf(pdf, from, to) | from: like 0
-cpdf 2	cpdf(pdf, from, to) | to: like 4
-cpdf 3	cpdf(pdf, from, to) | Too many values: it takes 3
-mdet 0	mdet(matrix) | matrix: a matrix, typed ((a,b),(c,d))
-mdet 1	mdet(matrix) | Too many values: it takes 1
-minv 0	minv(matrix) | matrix: a matrix, typed ((a,b),(c,d))
-minv 1	minv(matrix) | Too many values: it takes 1
+cexample 0	cexample(expression) | expression: in N (P: primes): like N\xe5\xc2+N+41
+cexample 1	cexample(expression) | Too many values: it takes 1
+nproof 0	nproof(expression) | expression: in N: like (N+1)\xe5\xc3-N\xe5\xc3
+nproof 1	nproof(expression) | Too many values: it takes 1
+vmag 0	vmag(vector, then, if you like: B or length) | vector: a or the point A, typed (a,b,c)
+vmag 1	vmag(vector, then, if you like: B or length) | B or length: B for |AB| or a length like 15
+vmag 2	vmag(vector, then, if you like: B or length) | Too many values: it takes 2
 vangle 0	vangle(u, v) | u: a vector, typed (a,b,c)
 vangle 1	vangle(u, v) | v: a vector, typed (a,b,c)
 vangle 2	vangle(u, v) | Too many values: it takes 2
+vratio 0	vratio(A, B, m, n) | A: a vector, typed (a,b,c)
+vratio 1	vratio(A, B, m, n) | B: a vector, typed (a,b,c)
+vratio 2	vratio(A, B, m, n) | m: a number
+vratio 3	vratio(A, B, m, n) | n: P divides AB in the ratio m to n
+vratio 4	vratio(A, B, m, n) | Too many values: it takes 4
+vpar 0	vpar(u, v) | u: with a letter like K, typed (a,b,c)
+vpar 1	vpar(u, v) | v: the vector it is parallel to, typed (a,b,c)
+vpar 2	vpar(u, v) | Too many values: it takes 2
+vpgram 0	vpgram(A, B, C) | A: a vector, typed (a,b,c)
+vpgram 1	vpgram(A, B, C) | B: a vector, typed (a,b,c)
+vpgram 2	vpgram(A, B, C) | C: ABCD in order, typed (a,b,c)
+vpgram 3	vpgram(A, B, C) | Too many values: it takes 3
+vtri 0	vtri(A, B, C) | A: a corner, typed (a,b,c)
+vtri 1	vtri(A, B, C) | B: a corner, typed (a,b,c)
+vtri 2	vtri(A, B, C) | C: a corner, typed (a,b,c)
+vtri 3	vtri(A, B, C) | Too many values: it takes 3
 vmeet 0	vmeet(A, D, B, E) | A: a point on line 1, typed (a,b,c)
 vmeet 1	vmeet(A, D, B, E) | D: the direction of line 1, typed (a,b,c)
 vmeet 2	vmeet(A, D, B, E) | B: a point on line 2, typed (a,b,c)
@@ -86,98 +130,118 @@ vdist 0	vdist(P, A, D) | P: the point, typed (a,b,c)
 vdist 1	vdist(P, A, D) | A: a point on the line, typed (a,b,c)
 vdist 2	vdist(P, A, D) | D: the direction of the line, typed (a,b,c)
 vdist 3	vdist(P, A, D) | Too many values: it takes 3
+mdet 0	mdet(matrix) | matrix: a matrix, typed ((a,b),(c,d))
+mdet 1	mdet(matrix) | Too many values: it takes 1
+minv 0	minv(matrix) | matrix: a matrix, typed ((a,b),(c,d))
+minv 1	minv(matrix) | Too many values: it takes 1
 zsolve 0	zsolve(equation) | equation: in Z; W stands for z*
 zsolve 1	zsolve(equation) | Too many values: it takes 1
-pcart 0	pcart(x, y, then, if you like: T from, T to) | x: x in terms of T
-pcart 1	pcart(x, y, then, if you like: T from, T to) | y: y in terms of T
-pcart 2	pcart(x, y, then, if you like: T from, T to) | T from: the range of T: it decides a root
-pcart 3	pcart(x, y, then, if you like: T from, T to) | T to: like 0 (can leave out)
-pcart 4	pcart(x, y, then, if you like: T from, T to) | Too many values: it takes 4
-transf 0	transf(before, after) | before: the curve before
-transf 1	transf(before, after) | after: the curve after
-transf 2	transf(before, after) | Too many values: it takes 2
-circle 0	circle(equation) | equation: in X and Y
-circle 1	circle(equation) | Too many values: it takes 1
-circle3 0	circle3(P, Q, R) | P: a point, typed (x,y)
-circle3 1	circle3(P, Q, R) | Q: a point, typed (x,y)
-circle3 2	circle3(P, Q, R) | R: a point, typed (x,y)
-circle3 3	circle3(P, Q, R) | Too many values: it takes 3
+binomtest 0	binomtest(x, n, p, level, H1) | x: successes seen: like 21
+binomtest 1	binomtest(x, n, p, level, H1) | n: trials: like 25
+binomtest 2	binomtest(x, n, p, level, H1) | p: p if H0 is true: like 0.7
+binomtest 3	binomtest(x, n, p, level, H1) | level: like 0.05 for 5%
+binomtest 4	binomtest(x, n, p, level, H1) | H1: 1 changed 2 decreased 3 increased
+binomtest 5	binomtest(x, n, p, level, H1) | Too many values: it takes 5
+dtable 0	dtable(x, P) | x: the x values, typed (a,b,c,...)
+dtable 1	dtable(x, P) | P: their probabilities, typed (a,b,c,...)
+dtable 2	dtable(x, P) | Too many values: it takes 2
+cpdf 0	cpdf(pdf, from, to) | pdf: f(x) (k allowed): like kx(4-x)
+cpdf 1	cpdf(pdf, from, to) | from: like 0
+cpdf 2	cpdf(pdf, from, to) | to: like 4
+cpdf 3	cpdf(pdf, from, to) | Too many values: it takes 3
 rth 0	rth(r, n, p) | r: successes
 rth 1	rth(r, n, p) | n: the trial of the r-th
 rth 2	rth(r, n, p) | p: a number
 rth 3	rth(r, n, p) | Too many values: it takes 3
-vtri 0	vtri(A, B, C) | A: a corner, typed (a,b,c)
-vtri 1	vtri(A, B, C) | B: a corner, typed (a,b,c)
-vtri 2	vtri(A, B, C) | C: a corner, typed (a,b,c)
-vtri 3	vtri(A, B, C) | Too many values: it takes 3
-linmodel 0	linmodel(model, P, Q) | model: 1 a power law  2 exponential
-linmodel 1	linmodel(model, P, Q) | P: a point (x y) on the line or its gradient
-linmodel 2	linmodel(model, P, Q) | Q: a point on the line or its intercept
-linmodel 3	linmodel(model, P, Q) | Too many values: it takes 3
 leastn 0	leastn(p, target) | p: chance of success each time
 leastn 1	leastn(p, target) | target: P(at least one) must pass this
 leastn 2	leastn(p, target) | Too many values: it takes 2
-rootpat 0	rootpat(polynomial, roots, ...) | polynomial: a cubic or quartic
-rootpat 1	rootpat(polynomial, roots, ...) | roots: like A then 1/A then B
-rootpat 2	rootpat(polynomial, roots, ...) | Root Pattern (Vieta)
-cosrule 0	cosrule(a, b, C) | a: a side: like 7
-cosrule 1	cosrule(a, b, C) | b: the other side: like 8
-cosrule 2	cosrule(a, b, C) | C: the angle between them: like 60
-cosrule 3	cosrule(a, b, C) | Too many values: it takes 3
-cosrulea 0	cosrulea(a, b, c) | a: a side
-cosrulea 1	cosrulea(a, b, c) | b: a side
-cosrulea 2	cosrulea(a, b, c) | c: the side opposite the angle wanted
-cosrulea 3	cosrulea(a, b, c) | Too many values: it takes 3
-trisin 0	trisin(a, b, C) | a: a side
-trisin 1	trisin(a, b, C) | b: the other side
-trisin 2	trisin(a, b, C) | C: the angle between them
-trisin 3	trisin(a, b, C) | Too many values: it takes 3
-trigexact 0	trigexact(equation) | equation: like cos x=5/6 for an acute x
-trigexact 1	trigexact(equation) | Too many values: it takes 1
-quadtp 0	quadtp(turning point, point) | turning point: the vertex (p q), typed (x,y)
-quadtp 1	quadtp(turning point, point) | point: a point on the curve, typed (x,y)
-quadtp 2	quadtp(turning point, point) | Too many values: it takes 2
-vmag 0	vmag(vector, then, if you like: B or length) | vector: a or the point A, typed (a,b,c)
-vmag 1	vmag(vector, then, if you like: B or length) | B or length: B for |AB| or a length like 15
-vmag 2	vmag(vector, then, if you like: B or length) | Too many values: it takes 2
-vratio 0	vratio(A, B, m, n) | A: a vector, typed (a,b,c)
-vratio 1	vratio(A, B, m, n) | B: a vector, typed (a,b,c)
-vratio 2	vratio(A, B, m, n) | m: a number
-vratio 3	vratio(A, B, m, n) | n: P divides AB in the ratio m to n
-vratio 4	vratio(A, B, m, n) | Too many values: it takes 4
-vpar 0	vpar(u, v) | u: with a letter like K, typed (a,b,c)
-vpar 1	vpar(u, v) | v: the vector it is parallel to, typed (a,b,c)
-vpar 2	vpar(u, v) | Too many values: it takes 2
-vpgram 0	vpgram(A, B, C) | A: a vector, typed (a,b,c)
-vpgram 1	vpgram(A, B, C) | B: a vector, typed (a,b,c)
-vpgram 2	vpgram(A, B, C) | C: ABCD in order, typed (a,b,c)
-vpgram 3	vpgram(A, B, C) | Too many values: it takes 3
-cexample 0	cexample(expression) | expression: in N (P: primes): like N\xe5\xc2+N+41
-cexample 1	cexample(expression) | Too many values: it takes 1
-nproof 0	nproof(expression) | expression: in N: like (N+1)\xe5\xc3-N\xe5\xc3
-nproof 1	nproof(expression) | Too many values: it takes 1
 diff 0	diff(function, then, if you like: variable, order) | function: like x\xe5\xc2sin x
 diff 1	diff(function, then, if you like: variable, order) | variable: like t when there is no x (can leave out)
 diff 2	diff(function, then, if you like: variable, order) | order: 2 gives d\xe5\xc2y/dx\xe5\xc2 (can leave out)
 diff 3	diff(function, then, if you like: variable, order) | Too many values: it takes 3
+implicit 0	implicit(equation, then, if you like: at) | equation: typed with Y: like x\xe5\xc2+xY+Y\xe5\xc2=7
+implicit 1	implicit(equation, then, if you like: at) | at: like y=0 (meets the x-axis) (can leave out)
+implicit 2	implicit(equation, then, if you like: at) | Too many values: it takes 2
+paramdiff 0	paramdiff(x, y, then, if you like: at) | x: x in terms of T
+paramdiff 1	paramdiff(x, y, then, if you like: at) | y: y in terms of T
+paramdiff 2	paramdiff(x, y, then, if you like: at) | at: like y=0 (meets the x-axis) (can leave out)
+paramdiff 3	paramdiff(x, y, then, if you like: at) | Too many values: it takes 3
+firstp 0	firstp(function, then, if you like: variable) | function: like x\xe5\xc2+3x
+firstp 1	firstp(function, then, if you like: variable) | variable: like t when there is no x (can leave out)
+firstp 2	firstp(function, then, if you like: variable) | Too many values: it takes 2
+statpts 0	statpts(function, then, if you like: variable) | function: like x\xe5\xc3-6x\xe5\xc2+9x
+statpts 1	statpts(function, then, if you like: variable) | variable: like t when there is no x (can leave out)
+statpts 2	statpts(function, then, if you like: variable) | Too many values: it takes 2
+gradpt 0	gradpt(function, gradient) | function: like x\xe5\xc2-5x+3
+gradpt 1	gradpt(function, gradient) | gradient: like 3
+gradpt 2	gradpt(function, gradient) | Too many values: it takes 2
+fnrange 0	fnrange(function, then, if you like: from, to) | function: like x\xe5\xc2-4x
+fnrange 1	fnrange(function, then, if you like: from, to) | from: like 0 (can leave out)
+fnrange 2	fnrange(function, then, if you like: from, to) | to: like 5 (can leave out)
+fnrange 3	fnrange(function, then, if you like: from, to) | Too many values: it takes 3
+limit 0	limit(function, value, ...) | function: like (x\xe5\xc2-4)/(x-2)
+limit 1	limit(function, value, ...) | value: what x tends to: like 2
+limit 2	limit(function, value, ...) | Limit
+smallangle 0	smallangle(function, then, if you like: variable) | function: with sin cos tan of kx
+smallangle 1	smallangle(function, then, if you like: variable) | variable: like t when there is no x (can leave out)
+smallangle 2	smallangle(function, then, if you like: variable) | Too many values: it takes 2
 integrate 0	integrate(function, if you like: variable, from, to) | function: like x ln x
 integrate 1	integrate(function, if you like: variable, from, to) | variable: like t when there is no x (can leave out)
 integrate 2	integrate(function, if you like: variable, from, to) | from: the lower limit: like 1 (can leave out)
 integrate 3	integrate(function, if you like: variable, from, to) | to: the upper limit: like 2 (can leave out)
 integrate 4	integrate(function, if you like: variable, from, to) | Too many values: it takes 4
+intsub 0	intsub(function, substitution, ...) | function: an expression
+intsub 1	intsub(function, substitution, ...) | substitution: like U=1+x\xe5\xc2 or x=sin U
+intsub 2	intsub(function, substitution, ...) | Integral: Substitution
+intparts 0	intparts(function, ...) | function: an expression
+intparts 1	intparts(function, ...) | Integral: By Parts
+intform 0	intform(function, ...) | function: what to integrate
+intform 1	intform(function, ...) | Integral: Match Form
+parea 0	parea(x, y, from, to) | x: x in terms of T
+parea 1	parea(x, y, from, to) | y: y in terms of T
+parea 2	parea(x, y, from, to) | from: T at the start
+parea 3	parea(x, y, from, to) | to: T at the end
+parea 4	parea(x, y, from, to) | Too many values: it takes 4
+meanval 0	meanval(function, from, to, if you like: printed value) | function: an expression
+meanval 1	meanval(function, from, to, if you like: printed value) | from: a number
+meanval 2	meanval(function, from, to, if you like: printed value) | to: a number
+meanval 3	meanval(function, from, to, if you like: printed value) | printed value: to check (can leave out)
+meanval 4	meanval(function, from, to, if you like: printed value) | Too many values: it takes 4
+rmsval 0	rmsval(function, from, to, if you like: printed value) | function: an expression
+rmsval 1	rmsval(function, from, to, if you like: printed value) | from: a number
+rmsval 2	rmsval(function, from, to, if you like: printed value) | to: a number
+rmsval 3	rmsval(function, from, to, if you like: printed value) | printed value: to check (can leave out)
+rmsval 4	rmsval(function, from, to, if you like: printed value) | Too many values: it takes 4
 binomial 0	binomial(bracket, then, if you like: variable, up to) | bracket: like (1+2x)\xe5\xc5
 binomial 1	binomial(bracket, then, if you like: variable, up to) | variable: like t when there is no x (can leave out)
 binomial 2	binomial(bracket, then, if you like: variable, up to) | up to: the highest power wanted: like 3 (can leave out)
 binomial 3	binomial(bracket, then, if you like: variable, up to) | Too many values: it takes 3
+binterm 0	binterm(bracket, power) | bracket: like (2x+3/x)\xe5\xc6
+binterm 1	binterm(bracket, power) | power: the power of x wanted
+binterm 2	binterm(bracket, power) | Too many values: it takes 2
 series 0	series(function, then, if you like: variable, up to) | function: like ln(1+2x)
 series 1	series(function, then, if you like: variable, up to) | variable: like t when there is no x (can leave out)
 series 2	series(function, then, if you like: variable, up to) | up to: the highest power: like 3 (1 to 12)
 series 3	series(function, then, if you like: variable, up to) | Too many values: it takes 3
+seriesx 0	seriesx(function, then, if you like: up to, x value) | function: an expression
+seriesx 1	seriesx(function, then, if you like: up to, x value) | up to: highest power (1 to 8) (can leave out)
+seriesx 2	seriesx(function, then, if you like: up to, x value) | x value: a value to put in (can leave out)
+seriesx 3	seriesx(function, then, if you like: up to, x value) | Too many values: it takes 3
 sumseries 0	sumseries(r-th term, counting letter, from, to) | r-th term: like 3r+2
 sumseries 1	sumseries(r-th term, counting letter, from, to) | counting letter: like r
 sumseries 2	sumseries(r-th term, counting letter, from, to) | from: like 1
 sumseries 3	sumseries(r-th term, counting letter, from, to) | to: like 20 or N
 sumseries 4	sumseries(r-th term, counting letter, from, to) | Too many values: it takes 4
+cis 0	cis(r-th term, counting letter, from, if you like: to) | r-th term: an expression
+cis 1	cis(r-th term, counting letter, from, if you like: to) | counting letter: a letter
+cis 2	cis(r-th term, counting letter, from, if you like: to) | from: a number
+cis 3	cis(r-th term, counting letter, from, if you like: to) | to: a number (can leave out)
+cis 4	cis(r-th term, counting letter, from, if you like: to) | Too many values: it takes 4
+cisbin 0	cisbin(r-th term, counting letter, n) | r-th term: an expression
+cisbin 1	cisbin(r-th term, counting letter, n) | counting letter: a letter
+cisbin 2	cisbin(r-th term, counting letter, n) | n: a number
+cisbin 3	cisbin(r-th term, counting letter, n) | Too many values: it takes 3
 dsolve 0	dsolve(dy/dx, then, if you like: start x, start y) | dy/dx: typed with Y: like xY/(4-x\xe5\xc2)
 dsolve 1	dsolve(dy/dx, then, if you like: start x, start y) | start x: y(0)=1 gives 0 (can leave out)
 dsolve 2	dsolve(dy/dx, then, if you like: start x, start y) | start y: y(0)=1 gives 1 (can leave out)
@@ -200,81 +264,6 @@ dsolvesys 3	dsolvesys(p, q, r, s, then, if you like: x(0), y(0)) | s: dy/dt=rx+s
 dsolvesys 4	dsolvesys(p, q, r, s, then, if you like: x(0), y(0)) | x(0): x when T=0 (can leave out)
 dsolvesys 5	dsolvesys(p, q, r, s, then, if you like: x(0), y(0)) | y(0): y when T=0 (can leave out)
 dsolvesys 6	dsolvesys(p, q, r, s, then, if you like: x(0), y(0)) | Too many values: it takes 6
-statpts 0	statpts(function, then, if you like: variable) | function: like x\xe5\xc3-6x\xe5\xc2+9x
-statpts 1	statpts(function, then, if you like: variable) | variable: like t when there is no x (can leave out)
-statpts 2	statpts(function, then, if you like: variable) | Too many values: it takes 2
-fnrange 0	fnrange(function, then, if you like: from, to) | function: like x\xe5\xc2-4x
-fnrange 1	fnrange(function, then, if you like: from, to) | from: like 0 (can leave out)
-fnrange 2	fnrange(function, then, if you like: from, to) | to: like 5 (can leave out)
-fnrange 3	fnrange(function, then, if you like: from, to) | Too many values: it takes 3
-firstp 0	firstp(function, then, if you like: variable) | function: like x\xe5\xc2+3x
-firstp 1	firstp(function, then, if you like: variable) | variable: like t when there is no x (can leave out)
-firstp 2	firstp(function, then, if you like: variable) | Too many values: it takes 2
-parea 0	parea(x, y, from, to) | x: x in terms of T
-parea 1	parea(x, y, from, to) | y: y in terms of T
-parea 2	parea(x, y, from, to) | from: T at the start
-parea 3	parea(x, y, from, to) | to: T at the end
-parea 4	parea(x, y, from, to) | Too many values: it takes 4
-implicit 0	implicit(equation, then, if you like: at) | equation: typed with Y: like x\xe5\xc2+xY+Y\xe5\xc2=7
-implicit 1	implicit(equation, then, if you like: at) | at: like y=0 (meets the x-axis) (can leave out)
-implicit 2	implicit(equation, then, if you like: at) | Too many values: it takes 2
-paramdiff 0	paramdiff(x, y, then, if you like: at) | x: x in terms of T
-paramdiff 1	paramdiff(x, y, then, if you like: at) | y: y in terms of T
-paramdiff 2	paramdiff(x, y, then, if you like: at) | at: like y=0 (meets the x-axis) (can leave out)
-paramdiff 3	paramdiff(x, y, then, if you like: at) | Too many values: it takes 3
-limit 0	limit(function, value, ...) | function: like (x\xe5\xc2-4)/(x-2)
-limit 1	limit(function, value, ...) | value: what x tends to: like 2
-limit 2	limit(function, value, ...) | Limit
-newton 0	newton(function, start, then, if you like: steps) | function: f(x) when solving f(x)=0
-newton 1	newton(function, start, then, if you like: steps) | start: the first x: like 2
-newton 2	newton(function, start, then, if you like: steps) | steps: how many (up to 20) (can leave out)
-newton 3	newton(function, start, then, if you like: steps) | Too many values: it takes 3
-fixedpt 0	fixedpt(g(x), start, then, if you like: steps) | g(x): from x=g(x)
-fixedpt 1	fixedpt(g(x), start, then, if you like: steps) | start: the first x: like 1.5
-fixedpt 2	fixedpt(g(x), start, then, if you like: steps) | steps: how many (up to 30) (can leave out)
-fixedpt 3	fixedpt(g(x), start, then, if you like: steps) | Too many values: it takes 3
-trap 0	trap(function, from, to, strips) | function: like 1/(1+x\xe5\xc2)
-trap 1	trap(function, from, to, strips) | from: like 0
-trap 2	trap(function, from, to, strips) | to: like 1
-trap 3	trap(function, from, to, strips) | strips: like 4
-trap 4	trap(function, from, to, strips) | Too many values: it takes 4
-signchange 0	signchange(function, a, b) | function: like x\xe5\xc3-x-1
-signchange 1	signchange(function, a, b) | a: the left end: like 1
-signchange 2	signchange(function, a, b) | b: the right end: like 2
-signchange 3	signchange(function, a, b) | Too many values: it takes 3
-cis 0	cis(r-th term, counting letter, from, if you like: to) | r-th term: an expression
-cis 1	cis(r-th term, counting letter, from, if you like: to) | counting letter: a letter
-cis 2	cis(r-th term, counting letter, from, if you like: to) | from: a number
-cis 3	cis(r-th term, counting letter, from, if you like: to) | to: a number (can leave out)
-cis 4	cis(r-th term, counting letter, from, if you like: to) | Too many values: it takes 4
-cisbin 0	cisbin(r-th term, counting letter, n) | r-th term: an expression
-cisbin 1	cisbin(r-th term, counting letter, n) | counting letter: a letter
-cisbin 2	cisbin(r-th term, counting letter, n) | n: a number
-cisbin 3	cisbin(r-th term, counting letter, n) | Too many values: it takes 3
-seriesx 0	seriesx(function, then, if you like: up to, x value) | function: an expression
-seriesx 1	seriesx(function, then, if you like: up to, x value) | up to: highest power (1 to 8) (can leave out)
-seriesx 2	seriesx(function, then, if you like: up to, x value) | x value: a value to put in (can leave out)
-seriesx 3	seriesx(function, then, if you like: up to, x value) | Too many values: it takes 3
-binterm 0	binterm(bracket, power) | bracket: like (2x+3/x)\xe5\xc6
-binterm 1	binterm(bracket, power) | power: the power of x wanted
-binterm 2	binterm(bracket, power) | Too many values: it takes 2
-intsub 0	intsub(function, substitution, ...) | function: an expression
-intsub 1	intsub(function, substitution, ...) | substitution: like U=1+x\xe5\xc2 or x=sin U
-intsub 2	intsub(function, substitution, ...) | Integral: Substitution
-intparts 0	intparts(function, ...) | function: an expression
-intparts 1	intparts(function, ...) | Integral: By Parts
-intform 0	intform(function, ...) | function: what to integrate
-intform 1	intform(function, ...) | Integral: Match Form
-meanval 0	meanval(function, from, to, if you like: printed value) | function: an expression
-meanval 1	meanval(function, from, to, if you like: printed value) | from: a number
-meanval 2	meanval(function, from, to, if you like: printed value) | to: a number
-meanval 3	meanval(function, from, to, if you like: printed value) | printed value: to check (can leave out)
-meanval 4	meanval(function, from, to, if you like: printed value) | Too many values: it takes 4
-rmsval 0	rmsval(function, from, to, if you like: printed value) | function: an expression
-rmsval 1	rmsval(function, from, to, if you like: printed value) | from: a number
-rmsval 2	rmsval(function, from, to, if you like: printed value) | to: a number
-rmsval 3	rmsval(function, from, to, if you like: printed value) | printed value: to check (can leave out)
-rmsval 4	rmsval(function, from, to, if you like: printed value) | Too many values: it takes 4
 deprop 0	deprop(quantity, rate, sign, ...) | quantity: its letter
 deprop 1	deprop(quantity, rate, sign, ...) | rate: its rate is proportional to this
 deprop 2	deprop(quantity, rate, sign, ...) | sign: 1 or 2; with - if it falls
@@ -295,12 +284,23 @@ derates 1	derates(relation, known, rate, if you like: more) | known: V or H: the
 derates 2	derates(relation, known, rate, if you like: more) | rate: the rate given: like 5
 derates 3	derates(relation, known, rate, if you like: more) | more: H=value or the printed form (can leave out)
 derates 4	derates(relation, known, rate, if you like: more) | Too many values: it takes 4
-smallangle 0	smallangle(function, then, if you like: variable) | function: with sin cos tan of kx
-smallangle 1	smallangle(function, then, if you like: variable) | variable: like t when there is no x (can leave out)
-smallangle 2	smallangle(function, then, if you like: variable) | Too many values: it takes 2
-gradpt 0	gradpt(function, gradient) | function: like x\xe5\xc2-5x+3
-gradpt 1	gradpt(function, gradient) | gradient: like 3
-gradpt 2	gradpt(function, gradient) | Too many values: it takes 2
+newton 0	newton(function, start, then, if you like: steps) | function: f(x) when solving f(x)=0
+newton 1	newton(function, start, then, if you like: steps) | start: the first x: like 2
+newton 2	newton(function, start, then, if you like: steps) | steps: how many (up to 20) (can leave out)
+newton 3	newton(function, start, then, if you like: steps) | Too many values: it takes 3
+fixedpt 0	fixedpt(g(x), start, then, if you like: steps) | g(x): from x=g(x)
+fixedpt 1	fixedpt(g(x), start, then, if you like: steps) | start: the first x: like 1.5
+fixedpt 2	fixedpt(g(x), start, then, if you like: steps) | steps: how many (up to 30) (can leave out)
+fixedpt 3	fixedpt(g(x), start, then, if you like: steps) | Too many values: it takes 3
+trap 0	trap(function, from, to, strips) | function: like 1/(1+x\xe5\xc2)
+trap 1	trap(function, from, to, strips) | from: like 0
+trap 2	trap(function, from, to, strips) | to: like 1
+trap 3	trap(function, from, to, strips) | strips: like 4
+trap 4	trap(function, from, to, strips) | Too many values: it takes 4
+signchange 0	signchange(function, a, b) | function: like x\xe5\xc3-x-1
+signchange 1	signchange(function, a, b) | a: the left end: like 1
+signchange 2	signchange(function, a, b) | b: the right end: like 2
+signchange 3	signchange(function, a, b) | Too many values: it takes 3
 GCD(,) 0	GCD(a, b) | a: a whole number
 GCD(,) 1	GCD(a, b) | b: a whole number
 GCD(,) 2	GCD(a, b) | Too many values: it takes 2

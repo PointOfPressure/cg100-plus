@@ -35,7 +35,7 @@ RF17 = TR + 'MINUS 4 EXE 1 EXE '                                  # -4 sin x + c
 G2 = 'SIN XTT RPAR EXE SQRT 3 RIGHT SIN XTT RPAR MINUS 3 COS XTT RPAR PLUS 4 EXE UP TOOLS 8 '   # AQA 7357/2 Jun18 Q8a
 R, N = 'ALPHA 6 ', 'ALPHA 8 '
 IND = 'TOOLS 3 ' + R + 'LPAR ' + R + 'PLUS 1 RPAR EXE ' + N + 'LPAR ' + N + 'PLUS 1 RPAR LPAR ' + N + 'PLUS 2 RPAR DIV 3 EXE '
-TE = 'TOOLS DOWN DOWN DOWN DOWN DOWN DOWN EXE '                   # Calculate > TOOLS > Expansions
+TE = 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '                   # Calculate > TOOLS > Expansions
 BINH = TE + 'EXE LPAR 1 PLUS XTT RPAR POW 1 FRAC 2 RIGHT RIGHT EXE '   # (1+x)^(1/2), AQA 7357/2 Jun23 Q9a (NOV1FIX2: as printed)
 HT = 'NEXTTAB PGUP PGUP OK 3'
 TW = HT + ' PGUP PGUP DOWN OK 3 2'                                # Statistics > chi-squared Two-Way
@@ -75,7 +75,7 @@ SCREENS = [
     ('chi two-way typed', TW + ' DOWN OK UP OK 2 EXE 3 EXE EXE 9 EXE 1 8 EXE 5 EXE 3 EXE 1 3 EXE 1 2 EXE', ST, False),
     ('first order sqrt(4-x^2)', 'UP EXE EXE MINUS FRAC XTT DOWN ALPHA MINUS RIGHT EXE 0 EXE 2 EXE NEXTTAB', E, False),
     ('calculate a+bi roots sqrt3+i', 'SETTINGS 2 2 BACK XTT SQUARE MINUS 2 SQRT 3 RIGHT XTT PLUS 4 SHIFT LPAR 0 EXE', C, False),
-    ('by substitution sqrt(4-x^2)', 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE EXE FRAC XTT DOWN SQRT 4 MINUS XTT SQUARE RIGHT RIGHT EXE 4 MINUS XTT SQUARE EXE NEXTTAB', C, False),
+    ('by substitution sqrt(4-x^2)', 'TOOLS DOWN DOWN DOWN DOWN EXE EXE FRAC XTT DOWN SQRT 4 MINUS XTT SQUARE RIGHT RIGHT EXE 4 MINUS XTT SQUARE EXE NEXTTAB', C, False),
     ('show that result', 'TOOLS UP UP EXE EXE FRAC SIN 2 XTT RPAR DOWN 1 PLUS COS 2 XTT RPAR RIGHT EXE TAN XTT RPAR EXE NEXTTAB', C, False),
 ]
 

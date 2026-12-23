@@ -91,7 +91,7 @@ check('+ off: Statistics\' Save list lights ROOT (the OS\'s): FILE1.csv at the t
       os.listdir(d))
 shutil.rmtree(d)
 
-MY = 'SQRT DOWN DOWN OK'
+MY = 'ALPHA 9 OK'        # (HOME > eActivity > My Files)
 def viewer(name, data, more=''):
     d = store()
     os.makedirs(os.path.join(d, 'My files'))
@@ -197,22 +197,22 @@ _, a = run('TOOLS')
 _, b = run('TOOLS', env={'SIM_LARGE': 1})
 check('Large Text: a question\'s choices too (HOME\'s Exit CG100+?: Cancel 3 px higher)',
       at(a, 'Cancel') and at(b, 'Cancel') and at(b, 'Cancel')[0][1] == at(a, 'Cancel')[0][1] - 3, (at(a, 'Cancel'), at(b, 'Cancel')))
-_, a = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK')
-_, b = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK', env={'SIM_LARGE': 1})
+_, a = run('TAN DOWN OK DOWN OK')
+_, b = run('TAN DOWN OK DOWN OK', env={'SIM_LARGE': 1})
 check('Large Text: a choice popup too (Power-off Effect: Casio 3 px higher)',
       at(a, 'Casio') and at(b, 'Casio') and at(b, 'Casio')[0][1] == at(a, 'Casio')[0][1] - 3, (at(a, 'Casio'), at(b, 'Casio')))
 
-PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; 3 DOWN Large Text, 4 Colour-blind Safe
-_, log = run(PAGE + ' DOWN DOWN DOWN DOWN')
+PAGE = 'TAN OK'          # System > Display, Theme lit; 4 DOWN Large Text, 5 Colour-blind Safe
+_, log = run(PAGE + ' DOWN DOWN DOWN DOWN DOWN')
 t = texts(log)
-check('Display Settings: Large Text and Colour-blind Safe together, after Power-off Effect',
-      t[t.index('Power-off Effect') + 2:][:2] == ['Large Text', 'Colour-blind Safe'], t)
+check('System > Display: Large Text and Colour-blind Safe together, after Backlight Duration',
+      t[t.index('Backlight Duration') + 2:][:2] == ['Large Text', 'Colour-blind Safe'], t)
 d = store()
-run(PAGE + ' DOWN DOWN DOWN DOWN OK', env={'SIM_STORE': d})
+run(PAGE + ' DOWN DOWN DOWN DOWN DOWN OK', env={'SIM_STORE': d})
 g = graph({'SIM_STORE': d})
 check('Colour-blind Safe: OK turns it on, kept in CG100P.CFG (the next start draws Light\'s set)',
       sum(c == to565(cb[0][0]) for c in g) > 100 and not any(c in casio for c in g))
-run(PAGE + ' DOWN DOWN DOWN OK', env={'SIM_STORE': d})
+run(PAGE + ' DOWN DOWN DOWN DOWN OK', env={'SIM_STORE': d})
 _, log = run('TOOLS', app='calc', env={'SIM_STORE': d})
 check('Large Text: OK turns it on, kept for the next start', at(log, 'Delete Line') == yb, (at(log, 'Delete Line'), yb))
 shutil.rmtree(d)
@@ -227,10 +227,10 @@ check('search COLOUR: Colour-blind Safe first', texts(log)[1:2] == ['Colour-blin
 _, log = run('SHIFT CATALOG RPAR XTT 6 COMMA SQUARE', app='calc')
 check('search LARGE: Large Text', any(s.startswith('Large Text') for s in texts(log)), texts(log))
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6 EXE', app='calc')
-check('search COLOUR, EXE: Display Settings with Colour-blind Safe', 'Colour-blind Safe' in texts(log) and 'Display Settings' in texts(log), texts(log))
+check('search COLOUR, EXE: System > Display with Colour-blind Safe', 'Colour-blind Safe' in texts(log) and 'Display' in texts(log), texts(log))
 allhelp = []
-for k in range(0, 10):          # each part of Help (RIGHT: the next part), and two screens down
-    for d_ in (0, 6):
+for k in range(0, 10):          # each part of Help (RIGHT: the next part), and three screens down
+    for d_ in (0, 6, 14):
         _, lg = run('SHIFT TOOLS' + ' RIGHT' * k + ' DOWN' * d_, app='calc')
         allhelp += texts(lg)
 h = ' '.join(allhelp)

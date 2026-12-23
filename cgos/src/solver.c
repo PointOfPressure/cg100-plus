@@ -12,6 +12,7 @@
    Newton's method from the variable's present value, as the manual says;
    where that fails, a search for a change of sign (bisect). */
 #include "equation.h"
+#include "theme.h"
 #include "catalog.h"
 #include "eqapp.h"
 #include "gt.h"
@@ -149,8 +150,10 @@ static void setup_line(int i, int y, bool lit, expr_t const *edit, cursor_t cons
     int k = kind_of(i);
     uint16_t fg = lit ? OS_WHITE : OS_BLACK;
     if(k == L_EXEC) {
-        if(y + 24 <= 192)
+        if(y + 24 <= 192) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(lit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
+        }
         return;
     }
     if(lit) eq_bar(0, y, list_end(setup_sb), y + 23, OS_BLACK);     /* V101FIX */
@@ -279,7 +282,7 @@ static void exact_root(void)
 
 
 /* NOV0FIX3 (+ on): the Solver's Working and its other roots. The Solver finds one root (Casio's lines stay as
-   they are); under them, when the CAS solves the equation, "Other roots: K=1/4", and a grey row "TOOLS: Working"
+   they are); under them, when the CAS solves the equation, "Other roots: K=1/4"
    (NOV1FIX1: TOOLS on a solved result, which does nothing on the OS, lists Show Working; EXE stays Casio's). The Working: the equation, Lft-Rgt=0, the root found,
    the check Lft=Rgt, the other roots. Worked out once per answer. */
 #include "working.h"
@@ -400,7 +403,7 @@ static void work_extras(void)
         cas_error = 0;
     }
 }
-/* under Rgt (bottom y): the other roots and the grey row, as far as they fit; the grey row on the title row when not */
+/* under Rgt (bottom y): the other roots, as far as they fit */
 static void draw_extras(int y)
 {
     work_extras();
@@ -421,9 +424,6 @@ static void draw_extras(int y)
             m2_free(s);
         }
     }
-    int w = os_text_width(OSF_MENU, "TOOLS: Working");
-    int hy = y + 19 <= B ? y : 24;
-    os_text(FR_X + at_right(377) - w, FR_Y + hy, OSF_MENU, 0x7bef, "TOOLS: Working");
 }
 
 void solver_draw_result(void)
@@ -634,6 +634,8 @@ static void execute(void)
 //--- Entry -----------------------------------------------------------------------------
 
 /* UX8: the line being typed, behind the Catalog and Variable */
+void eq_settings(void (*behind)(void));      /* equation.c */
+void eq_tools_next(void);
 static int typing_line;
 static expr_t const *typing_e;
 static cursor_t const *typing_c;
@@ -656,7 +658,7 @@ static bool enter(int k_line, int first)
     typing_line = k_line;
     typing_e = e;
     typing_c = &c;
-    if(field_popup_key(first)) {
+    if(field_popup_key(first) && (k_line == L_EQ || os_extras)) {
         /* UX8: the Eq line takes CATALOG and VARIABLE, as on the OS (tests/ux8_ref) */
         field_type(&c, first, solver_draw_setup);
         if(m2_empty(e)) { m2_free(e); return false; }
@@ -677,6 +679,8 @@ static bool enter(int k_line, int first)
         draw_setup_with(k_line, e, &c);
         dupdate();
         int k = key_wait();
+        bool tl = k == K_TOOLS && os_extras;       /* APPFIX: TOOLS while typing: as EXE, then TOOLS */
+        if(tl) k = K_EXE;
         if(k == K_EXE || k == K_OK) {
             if(m2_empty(e)) {
                 if(k_line != L_EQ) break;
@@ -700,6 +704,7 @@ static bool enter(int k_line, int first)
                 }
                 line = 1;                       /* Solve for */
                 fresh = true;
+                if(tl) eq_tools_next();
                 return true;
             }
             char ascii[160];
@@ -708,6 +713,7 @@ static bool enter(int k_line, int first)
             if(before[0] && !strcmp(ascii, before)) {   /* unchanged: kept exactly */
                 if(line < line_count() - 1) line++;
                 m2_free(e);
+                if(tl) eq_tools_next();
                 return true;
             }
             if(!ev_value(ascii, &r)) { eq_error("Syntax ERROR", NULL, draw_typing); c.e = e; c.pos = 0; continue; }
@@ -716,6 +722,7 @@ static bool enter(int k_line, int first)
             if(kind_of(k_line) == L_UPPER) upper = r;
             if(line < line_count() - 1) line++;
             m2_free(e);
+            if(tl) eq_tools_next();
             return true;
         }
         if(k == K_HOME) {                       /* V110DAILY: kept as it is for when Equation reopens */
@@ -725,8 +732,10 @@ static bool enter(int k_line, int first)
         }
         if(k == K_BACK) break;
         if(k == K_AC) { m2_clear(e); c.e = e; c.pos = 0; continue; }
+        /* APPFIX: with the + on, SETTINGS opens over the line being typed (Casio's ignores it) */
+        if(k == K_SETTINGS && os_extras) { eq_settings(draw_typing); continue; }
         if(k_line == L_EQ) field_type(&c, k, draw_typing);      /* UX8: the one field editor */
-        else flat_type(&c, k, NULL);
+        else flat_type(&c, k, os_extras ? draw_typing : NULL);  /* ... and the value lines take CATALOG and VARIABLE too */
     }
     if(!keep) m2_free(e);
     return false;
@@ -837,7 +846,7 @@ int solver_key(int k)
         else if(kd == L_EXEC) { if(k != K_RIGHT) execute(); }
         else enter(line, -1);
     }
-    else if(kd != L_FOR && kd != L_EXEC && (eq_types_something(k) || (kd == L_EQ && field_popup_key(k)))) enter(line, k);
+    else if(kd != L_FOR && kd != L_EXEC && (eq_types_something(k) || ((kd == L_EQ || os_extras) && field_popup_key(k)))) enter(line, k);
     return SV_STAY;
 }
 
@@ -862,6 +871,14 @@ void solver_save(void)
 void solver_load(void)
 {
     vread_t r;
+    if(vars_app_stale(VA_APP_SOLVER)) {         /* EACT1: another equation, or none */
+        if(eqn) m2_free(eqn);
+        eqn = NULL;
+        if(held) m2_free(held);                 /* (a line half typed was the other's too) */
+        held = NULL;
+        nvars = target = line = off = 0;
+        on_result = false;
+    }
     if(!vr_begin(&r, VA_APP_SOLVER, SV_STATE)) return;
     expr_t *e = vr_expr(&r);
     int t = vr_u8(&r), l = vr_u8(&r), o = vr_u16(&r);

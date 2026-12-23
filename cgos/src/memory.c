@@ -29,7 +29,9 @@
      returns to the list on that file. Load takes only .g4m files ("Invalid
      Type" for any other).
    Storage is counted in clusters of 4 KB (a file rounds up, a folder takes
-   one, measured), from the 13800 KBytes the reset calculator showed. */
+   one, measured), from the 13800 KBytes the reset calculator showed.
+   With the + on, Storage Memory is CG100+'s own (explorer.c: files opened, edited, copied,
+   moved) and the app opens on it; what is here is Casio's, for the + off. */
 #include "os.h"
 #include "osfont.h"
 #include "apps.h"
@@ -37,7 +39,9 @@
 #include "settings.h"
 #include "theme.h"
 #include "memory.h"
+#include "explorer.h"
 #include "csvio.h"
+#include "lock.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -106,7 +110,7 @@ static void row(int y, int kind, char const *name, int size, bool folder, bool l
 }
 
 /* as System Manager's scrollbar (sysapp.c mgr_scrollbar), over six rows */
-static void scrollbar(int n, int first)
+void mem_scrollbar(int n, int first)
 {
     if(n <= VIS) return;
     int track = 143 + FR_DB;        /* measured: 12 files, the thumb 48-118 at the top, 119-190 at the end */
@@ -272,7 +276,7 @@ static void draw_main(void)
     for(int i = top; i < top + VIS && i < mn; i++)
         row(48 + 24 * (i - top), is_group(mi[i].kind) ? IC_FOLDER : IC_G4M, mi[i].name, mi[i].size,
             is_group(mi[i].kind), i == sel);
-    scrollbar(mn, top);
+    mem_scrollbar(mn, top);
     assets_unpack_img(&img_mem_tabs_main);
     os_tabs(&img_mem_tabs_main);
 }
@@ -436,23 +440,23 @@ static char const *ext_of(char const *name)
 }
 static bool ext_is(char const *name, char const *e) { return !ci_cmp(ext_of(name), e); }
 
-static int kind_of(sitem_t const *s)
+static int kind_of(char const *name, bool folder)
 {
-    if(s->folder) return IC_FOLDER;
-    if(ext_is(s->name, "csv")) return IC_CSV;
-    if(ext_is(s->name, "g4m")) return IC_G4M;
-    if(ext_is(s->name, "bmp") || ext_is(s->name, "g3p") || ext_is(s->name, "g4p")) return IC_PIC;
-    if(ext_is(s->name, "s4n") || ext_is(s->name, "s4t")) return IC_ECON;
+    if(folder) return IC_FOLDER;
+    if(ext_is(name, "csv")) return IC_CSV;
+    if(ext_is(name, "g4m")) return IC_G4M;
+    if(ext_is(name, "bmp") || ext_is(name, "g3p") || ext_is(name, "g4p")) return IC_PIC;
+    if(ext_is(name, "s4n") || ext_is(name, "s4t")) return IC_ECON;
     return IC_GENERIC;
 }
-static char const *type_name(sitem_t const *s)
+static char const *type_name(char const *name)
 {
-    if(ext_is(s->name, "csv")) return "CSV File";
-    if(ext_is(s->name, "g4m")) return "Memory File";
-    if(ext_is(s->name, "py")) return "Python File";
-    if(ext_is(s->name, "bmp")) return "Bitmap File";
-    if(ext_is(s->name, "g3p") || ext_is(s->name, "g4p")) return "Picture File";
-    if(ext_is(s->name, "s4n") || ext_is(s->name, "s4t")) return "E-CON5 File";
+    if(ext_is(name, "csv")) return "CSV File";
+    if(ext_is(name, "g4m")) return "Memory File";
+    if(ext_is(name, "py")) return "Python File";
+    if(ext_is(name, "bmp")) return "Bitmap File";
+    if(ext_is(name, "g3p") || ext_is(name, "g4p")) return "Picture File";
+    if(ext_is(name, "s4n") || ext_is(name, "s4t")) return "E-CON5 File";
     return "Unavailable File";
 }
 
@@ -541,9 +545,9 @@ static void draw_smem(void)
         os_text(FR_X + (at_right(384) - os_text_width(OSF_MATH, "No Data")) / 2 - 3, FR_Y + at_mid_y(96), OSF_MATH, 0x8c51, "No Data");
     row_sb = sn > VIS;
     for(int i = top; i < top + VIS && i < sn; i++)
-        row(48 + 24 * (i - top), kind_of(&si[i]), si[i].shown, si[i].folder ? -1 : (int)si[i].size,
+        row(48 + 24 * (i - top), kind_of(si[i].name, si[i].folder), si[i].shown, si[i].folder ? -1 : (int)si[i].size,
             si[i].folder, i == sel);
-    scrollbar(sn, top);
+    mem_scrollbar(sn, top);
     assets_unpack_img(&img_mem_tabs_smem);
     os_tabs(&img_mem_tabs_smem);
 }
@@ -582,7 +586,7 @@ static void detail(void)
         char t[32];
         smem_status();
         os_text_raw(FR_X + 18, FR_Y + 24, OSF_MATH, OS_BLACK, s->shown);
-        os_text(FR_X + 18, FR_Y + 48, OSF_MATH, OS_BLACK, type_name(s));
+        os_text(FR_X + 18, FR_Y + 48, OSF_MATH, OS_BLACK, type_name(s->name));
         cell(CELL_LEFT, 0, 96, 18);
         snprintf(t, sizeof t, "Size(Byte):%u", (unsigned)s->size);
         os_text(FR_X + 18, FR_Y + 96, OSF_MATH, OS_BLACK, t);
@@ -601,11 +605,9 @@ static void detail(void)
 }
 
 /* V101GEOM3: Load: a drawing of Geometry's (ours or the OS's); Casio's other files stay the OS's own app's */
-static void load_g4m(void)
+void mem_load_g4m(char const *p, int n, void (*behind)(void))
 {
-    char p[64];
-    child(p, sizeof p, si[sel].name);
-    int n = si[sel].size, r = 0;
+    int r = 0;
     uint8_t *f = n > 0x4c && n < 262144 ? malloc(n) : NULL;
     if(f && file_read(p, f, n) == n) {
         char q[48], nm[9] = "";
@@ -613,14 +615,14 @@ static void load_g4m(void)
         r = geom_file_load(f, 0);
         if(r == 2) {
             snprintf(q, sizeof q, "%s\nAlready Exists\nOverwrite OK?", nm);
-            if(popup_ask(q, ask_ok, 2, draw_smem) != 0) { free(f); return; }
+            if(popup_ask(q, ask_ok, 2, behind) != 0) { free(f); return; }
         }
         r = geom_file_load(f, n);
     }
     free(f);
-    if(r > 0) popup_complete("Complete!", draw_smem);
-    else if(r < 0) popup_message("Memory ERROR", NULL, draw_smem);
-    else not_here(draw_smem);
+    if(r > 0) popup_complete("Complete!", behind);
+    else if(r < 0) popup_message("Memory ERROR", NULL, behind);
+    else not_here(behind);
 }
 
 static void smem_tools(void)
@@ -632,7 +634,11 @@ static void smem_tools(void)
         if(r < 0) return;
         if(r == 0) {
             if(si[sel].folder || !ext_is(si[sel].name, "g4m")) popup_message("Invalid Type", NULL, draw_smem);
-            else load_g4m();
+            else {
+                char p[64];
+                child(p, sizeof p, si[sel].name);
+                mem_load_g4m(p, si[sel].size, draw_smem);
+            }
             return;
         }
         if(r == 1) {
@@ -665,6 +671,10 @@ static void smem_tools(void)
             return;
         }
         if(r == 3) {
+            if(!depth && lock_exists() && lock_is_file(si[sel].name)) {      /* LOCK */
+                popup_message("Delete the password in", "System first.", draw_smem);
+                return;
+            }
             if(!ask_delete(draw_smem)) return;
             char full[64];
             child(full, sizeof full, si[sel].name);
@@ -674,6 +684,25 @@ static void smem_tools(void)
             return;
         }
     }
+}
+
+//--- for explorer.c ------------------------------------------------------------------
+
+void mem_count_free(void) { count_free(); }
+uint32_t mem_free(void) { return smem_free; }
+void mem_status(void) { smem_status(); }
+void mem_tabs(void)
+{
+    assets_unpack_img(&img_mem_tabs_smem);
+    os_tabs(&img_mem_tabs_smem);
+}
+char const *mem_type(char const *name) { return type_name(name); }
+void mem_size_text(uint32_t n, char *out) { size_text(n, out); }
+/* a row's bar, icon, badge or chevron, and size (-1: none); the name is the caller's */
+void mem_row(int y, char const *name, int size, bool folder, bool lit, bool sb)
+{
+    row_sb = sb;
+    row(y, kind_of(name, folder), "", size, folder, lit);
 }
 
 static int smem_tab(void)
@@ -736,9 +765,9 @@ os_next_t memory_run(void)
     key_wait_release();
     go_home = false;
     mi = malloc(MITEMS * sizeof *mi);
-    int tab = 0;
+    int tab = os_extras;                /* the files first; Casio opens on Main Memory */
     while(1) {
-        int r = tab ? smem_tab() : main_tab();
+        int r = tab ? os_extras ? explorer_tab() : smem_tab() : main_tab();
         if(r == GO_HOME) break;
         tab = !tab;
     }

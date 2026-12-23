@@ -81,10 +81,15 @@ def left(keys, files=F, **kw): return P.play(files, ('POW ' + keys).split(), **k
 def files(name, keys, want, **kw):
     got = left(keys, **kw)
     check('files: ' + name, got == want, got)
-Y = 'ALPHA ALPHA '                  # (the alpha lock off)
+Y = 'ALPHA '                        # (the lowercase alpha lock off)
 files('nothing typed, nothing written', 'NEXTTAB', F)
 files('a missing module.py is made', 'HOME', {'module.py': ''}, files={})
 files('Save', Y + '1 TOOLS 2 3', dict(F, **{'module.py': '1x=5\n'}))
+files('ALPHA types uppercase then lowercase', 'ALPHA ALPHA 1 ALPHA ALPHA 1 TOOLS 2 3',
+      {'module.py': 'Uu'}, files={'module.py': ''})
+files('SHIFT locks the active case; ALPHA goes on to the next, for one letter',
+      'ALPHA ALPHA SHIFT 1 1 ALPHA 1 1 TOOLS 2 3',
+      {'module.py': 'UUu1'}, files={'module.py': ''})
 files('not saved: nothing written', Y + '1', F)
 files('Run asks: Yes saves', Y + '1 NEXTTAB 1', dict(F, **{'module.py': '1x=5\n'}))
 files('Run asks: No does not', Y + '1 NEXTTAB 2', F)
@@ -162,7 +167,7 @@ NT = int(re.search(r'THEMES (\d+)', out).group(1))
 T = {'module.py': 'import math\nclass A:\n  """doc"""\n  def f(x): # c\n    return "s"+str(4)\nprint(1/0)\n'}
 G = {'module.py': 'from casioplot import *\ndraw_string(9,9,"Hi",(255,0,0),"large")\nshow_screen()\n'}
 SCR = {'editor': (T, ''), 'suggestion': (T, 'XTT'), 'strip': (T, 'TOOLS 1'), 'clip': (T, 'SHIFT 0 DOWN DOWN'), 'catalog': (T, 'CATALOG 1'), 'all': (T, 'CATALOG 8'),
-       'variable': (T, 'VARIABLE'), 'files': (T, 'TOOLS 2 2'), 'name': (T, 'TOOLS 2 1'), 'save?': (T, 'ALPHA ALPHA 1 NEXTTAB'), 'shell': (T, 'NEXTTAB'),
+       'variable': (T, 'VARIABLE'), 'files': (T, 'TOOLS 2 2'), 'name': (T, 'TOOLS 2 1'), 'save?': (T, 'ALPHA 1 NEXTTAB'), 'shell': (T, 'NEXTTAB'),
        'history': (T, 'NEXTTAB UP UP'), 'drawing': (G, 'NEXTTAB')}
 def theme(a):
     t, n = a

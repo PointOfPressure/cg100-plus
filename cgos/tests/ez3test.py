@@ -108,7 +108,7 @@ def resum(c):
     c[92:96] = struct.pack('<I', s)
 # BOOT2: Boot Screen comes after it now: Lowercase Letters' place from settings.h's list
 _enum = re.sub(r'/\*.*?\*/', '', open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'settings.h')).read(), flags=re.S)
-_enum = _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT')]
+_enum = _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT\n')]
 LOWER = re.findall(r'\bSI_\w+', _enum).index('SI_LOWER')
 old = bytearray(cfg); old[5] = LOWER; old[8 + 4 + LOWER] = 0; resum(old)
 open(os.path.join(d, 'CG100P.CFG'), 'wb').write(old)
@@ -120,7 +120,7 @@ off = bytearray(cfg); off[8 + 4 + LOWER] = 0; resum(off)
 open(os.path.join(d, 'CG100P.CFG'), 'wb').write(off)
 rc, out, err = sim(alpha('A'), SIM_STORE=d)
 check('lower-savedoff', rc == 0 and not lines(err, 'SHOWN'), 'a file saved with it Off: capitals')
-rc, out, err = sim('SHIFT TOOLS RIGHT RIGHT RIGHT RIGHT RIGHT', **{})
+rc, out, err = sim('SHIFT TOOLS RIGHT RIGHT RIGHT RIGHT RIGHT DOWN DOWN DOWN DOWN DOWN DOWN', **{})
 check('lower-help', 'Lowercase Letters' in ' '.join(t for _, _, t in lines(err, 'TEXT')),
       'the Help page names the setting')
 
@@ -160,7 +160,7 @@ check('long-wide-scroll', r1 and r1[0] == -6 - 144, 'UP then RIGHT x6: scrolled 
 rc, out, err = sim(WIDE + ' UP' + ' RIGHT' * 40, **HOME)
 r2 = [x for x, y, t in lines(err, 'FIELD') if t.startswith('(7\\x90')]
 check('long-wide-end', r2 and r2[0] < -6 - 144, 'RIGHT on to its end (x %s)' % r2[:1])
-FORM = 'TOOLS 7 1 LPAR 1 PLUS 2 XTT RPAR POW 1 2 EXE 1 2 EXE DOWN EXE'
+FORM = 'TOOLS 6 1 LPAR 1 PLUS 2 XTT RPAR POW 1 2 EXE 1 2 EXE DOWN EXE'
 seen = set()
 for n in range(0, 8):
     rc, out, err = sim('1 ' + FORM + ' DOWN' * n, **HOME)

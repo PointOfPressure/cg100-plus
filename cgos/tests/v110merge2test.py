@@ -50,16 +50,13 @@ rows = lambda seg: [t for t in texts(seg) if not t.startswith(('Search', 'CATALO
 #--- 1. source --------------------------------------------------------------------------------------------------
 cat = open(os.path.join(CG, 'src', 'catalog.c')).read()
 labels = re.findall(r'^    \{ "([^"]+)", "[^"]*", SC_\w+', cat, re.M)
-tail = ['Formulae  Database', 'Must Know  Formulae', 'GCSE Formulae  Database', 'Unit Circle  Database',
-        'Exact Values  Database', 'Save as CSV  My files', 'Open a CSV  My files']
+tail = ['Formulae  CATALOG', 'Must Know  Formulae', 'GCSE Formulae  CATALOG', 'Unit Circle  CATALOG',
+        'Exact Values  CATALOG', 'Save as CSV  My files', 'Open a CSV  My files']
 check("source: catalog.c's screens end with v110learn's five rows, then v110files' two", labels[-7:] == tail, labels[-8:])
 check("source: Calculate's search opens a Formulae row where it is (screen_open: SC_LEARN)",
       'case SC_LEARN: return sc->a ? learn_open(sc->a - 1) : learn_run();' in cat)
-check("source: HOME's search opens it in Database (db_preset(3, row), home_open_app(11))",
-      'if(sc->kind == SC_LEARN) { db_preset(3, sc->a); return home_open_app(11); }' in cat)
-db = open(os.path.join(CG, 'src', 'database.c')).read()
-check('source: Database opens a preset Formulae row (what 3) and resets its menu scroll',
-      "what == 3 ? (arg > 0 ? learn_open(arg - 1) : learn_run())" in db and 'menu_sel = menu_top = 0;' in db)
+check("source: HOME's search opens it the same way (Formulae is in CATALOG: no Database preset)",
+      'db_preset(3' not in cat and 'what == 3' not in open(os.path.join(CG, 'src', 'database.c')).read())
 mk = open(os.path.join(CG, 'tools', 'mkpacked.py')).read()
 m = re.search(r"^ZLIB = \{([^}]*)\}", mk, re.M)
 zset = set(re.findall(r"'(\w+)'", m.group(1))) if m else set()
@@ -78,13 +75,13 @@ check('source: packed_assets.c is exactly mkpacked.py\'s output from the merged 
 
 #--- 2. HOME's search ---------------------------------------------------------------------------------------------
 # (query, the row, where it is in the list, the page's title EXE opens)
-Q = [('formula', 'Formulae  Database', 1, 'Formulae'),
-     ('formulae booklet', 'Formulae  Database', 0, 'Formulae'),
-     ('formula sheet', 'Formulae  Database', 0, 'Formulae'),
-     ('unit circle', 'Unit Circle  Database', 0, 'Unit Circle'),
-     ('cast', 'Unit Circle  Database', 0, 'Unit Circle'),
-     ('exact values', 'Exact Values  Database', 0, 'Exact Values'),
-     ('gcse', 'GCSE Formulae  Database', 0, 'GCSE: Formulae'),
+Q = [('formula', 'Formulae  CATALOG', 1, 'Formulae'),
+     ('formulae booklet', 'Formulae  CATALOG', 0, 'Formulae'),
+     ('formula sheet', 'Formulae  CATALOG', 0, 'Formulae'),
+     ('unit circle', 'Unit Circle  CATALOG', 0, 'Unit Circle'),
+     ('cast', 'Unit Circle  CATALOG', 0, 'Unit Circle'),
+     ('exact values', 'Exact Values  CATALOG', 0, 'Exact Values'),
+     ('gcse', 'GCSE Formulae  CATALOG', 0, 'GCSE: Formulae'),
      ('must know', 'Must Know  Formulae', 0, 'A-level: Must Know')]
 def one(q):
     query, label, at, title = q
@@ -96,15 +93,18 @@ def one(q):
     return rows(s[-1]), texts(o[-1]), texts(b[-1]), h1
 with ThreadPoolExecutor(16) as ex:
     got = list(ex.map(one, Q))
-    h_iron = ex.submit(run, 'HOME CATALOG {iron} EXE HOME').result()[0]
+    h_home = ex.submit(run, 'HOME').result()[0]
 for (query, label, at, title), (r, opened, back, hh) in zip(Q, got):
     check('HOME search %s: %s is row %d' % (query.upper(), label, at + 1), len(r) > at and r[at] == label, r[:4])
     check('  EXE opens %s' % title, title in opened[:3], opened[:4])
     check('  BACK: the list again, %s lit' % label, ('Search: ' + query.upper()) in ''.join(back) and label in back, back[:4])
-    check('  HOME: HOME, as from a Periodic Table row', hh == h_iron)
+    check('  HOME: HOME as it was', hh == h_home)
 _, s = run('HOME CATALOG {values}')
-check("HOME search VALUES: main's four rows first, Exact Values 5th",
-      rows(s[-1])[:5] == ['meanval()  Mean Value of f', 'rmsval()  RMS Value of f', 'Abs()  Absolute Value', 'Range  Graph Solve', 'Exact Values  Database'], rows(s[-1]))
+first = rows(s[-1])[:5]
+_, s = run('HOME CATALOG {values}' + ' DOWN' * 6)
+check("HOME search VALUES: main's rows, our Max(a,b) and Min(a,b), then Exact Values 7th",
+      first == ['meanval()  Mean Value of f', 'rmsval()  RMS Value of f', 'Abs()  Absolute Value', 'Max()  Maximum Value', 'Min()  Minimum Value']
+      and rows(s[-1])[3:5] == ['Range  Graph Solve', 'Exact Values  CATALOG'], (first, rows(s[-1])))
 FIVE = ('Formulae', 'Must Know', 'GCSE Formulae', 'Unit Circle', 'Exact Values')
 for q in ('exact', 'circle', 'iterative formula', 'surd'):
     _, s = run('HOME CATALOG {%s}' % q)
@@ -122,22 +122,17 @@ DEG, TH = '\\x9c', '\\xe6G'          # (TEXTLOG's escapes: the degree sign, thet
 check('novice: HOME CATALOG UNIT CIRCLE EXE 150 EXE: theta=150, sin\'s angles 30 and 150, S: only sin is +',
       TH + '=150' + DEG + '=' in t and t[t.index('sin ' + TH + '=') + 1] == '30' + DEG + ', 150' + DEG and 'S: only sin is +' in t, t)
 
-#--- 4. Database ---------------------------------------------------------------------------------------------------
-h0, s0 = run('SQRT')
-_, s = run('SQRT DOWN DOWN DOWN')
-at = {t: y for x, y, t in s[-1]}
-check('Database + on: My files 3rd, Formulae 4th (DOWN x3 scrolls one row: My files at y 110, Formulae lit at 158)',
-      at.get('My files') == 110 and at.get('Formulae') == 158 and [t for t in texts(s0[-1]) if t == 'My files'], s[-1])
-hv, _ = run('SQRT', SIM_VANILLA='1')
-check("Database + on is not + off's screen (its 4th row gives it the lists' scroll bar)", h0 != hv)
-_, s = run('SQRT DOWN DOWN DOWN OK')
-check('Database > Formulae (DOWN x3 OK): its five rows', 'Formulae' in texts(s[-1]) and 'Exact Values' in texts(s[-1]), texts(s[-1]))
-_, s = run('SQRT DOWN DOWN EXE')
-check("Database > My files: v110files' line (tables saved in an app)", any('Tables saved in an app' in x for x in texts(s[-1])), texts(s[-1]))
+#--- 4. where Database's rows are ----------------------------------------------------------------------------------
+_, s = run('SQRT')
+check("HOME: SQRT is the Periodic Table's own app", '[OK]:Detail' in texts(s[-1]), texts(s[-1]))
+_, s = run('CATALOG FRAC', app='calc')
+check('CATALOG > Formulae: its five rows', 'Formulae' in texts(s[-1]) and 'Exact Values' in texts(s[-1]), texts(s[-1]))
+_, s = run('ALPHA 9 OK')
+check("eActivity > My Files: v110files' line (tables saved in an app)", any('Tables saved in an app' in x for x in texts(s[-1])), texts(s[-1]))
 _, s = run('SQRT UP', SIM_VANILLA='1')
 check('Database + off: no Formulae, no 4th row', not any('Formulae' in x for seg in s for x in texts(seg)))
-_, s = run('HOME CATALOG {my files} EXE')
-check('HOME search MY FILES EXE: My files', 'My files' in texts(s[-1])[:2], texts(s[-1])[:3])
+_, s = run('HOME CATALOG {my files} EXE OK')
+check('HOME search MY FILES EXE: My Files', 'My Files' in texts(s[-1])[:2], texts(s[-1])[:3])
 _, s = run('HOME CATALOG {csv}')
 check('HOME search CSV: Save as CSV, Open a CSV first', rows(s[-1])[:2] == ['Save as CSV  My files', 'Open a CSV  My files'], rows(s[-1]))
 

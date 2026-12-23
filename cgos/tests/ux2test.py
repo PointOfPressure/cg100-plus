@@ -120,7 +120,7 @@ FRAMES = [
     ('solve-quadratic', 'calc', EQ + ' EXE'),
     ('solve-letter', 'calc', '2 ALPHA XTT PLUS 1 SHIFT LPAR 7 EXE'),
     ('solve-surd', 'calc', 'XTT SQUARE SHIFT LPAR 2 EXE'),
-    ('solve-working', 'calc', EQ + ' EXE TOOLS 5'),        # UX4: FORMAT is exact <-> decimal; the Working is Tools > Show Working
+    ('solve-working', 'calc', EQ + ' EXE TOOLS 4'),        # UX4: FORMAT is exact <-> decimal; the Working is Tools > Show Working (PF1: row 4)
     ('gsolve-root', 'gt', 'XTT SQUARE MINUS 2 EXE ' + GS + ' 1'),        # V1GRAPH: one graph, no picking (measured on the OS)
     ('gsolve-root-coords', 'gt', 'XTT SQUARE MINUS 2 EXE ' + GS + ' 1 RIGHT OK'),
     ('gsolve-min-whole', 'gt', 'XTT SQUARE MINUS 2 XTT MINUS 1 EXE ' + GS + ' 3'),

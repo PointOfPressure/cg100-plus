@@ -33,7 +33,7 @@ VERB = '-v' in sys.argv
 UPDATE = '--update' in sys.argv
 ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
 passed = total = 0
-MY = ['SQRT', 'DOWN', 'DOWN', 'OK']             # HOME > Database > My files
+MY = ['ALPHA', '9', 'OK']   # HOME > eActivity > My Files
 
 
 def want(name):
@@ -410,7 +410,7 @@ def add_cases(d):
     code, out, log = sim(MY, s)
     sc = last_screen(log)
     case('add: the empty screen names the folder and USB Flash', code == 0 and 'No files yet.' in sc
-         and 'the "My files" folder: connect the' in sc and 'cable, choose USB Flash, drag them in.' in sc
+         and 'the "My files" folder: open Link, plug in' in sc and 'a cable, choose USB Flash, drag them in.' in sc
          and '[OK]: Add files' in sc, sc)
     case('add frame empty', frame('empty', out) == 0, 'differs')
     case('add: My files makes its folder', os.path.isdir(os.path.join(s, 'My files')), os.listdir(s))
@@ -420,7 +420,7 @@ def add_cases(d):
          and '1. Plug the USB cable into this' in sc and '2. Choose USB Flash.' in sc, sc)
     case('add frame waiting', frame('add_waiting', out) == 0, 'differs')
     code, out, log = sim(MY + ['OK', 'BACK'], s)
-    case('add: BACK, the list again', last_screen(log)[:2] == ['My files', 'No files yet.'], last_screen(log))
+    case('add: BACK, the list again', last_screen(log)[:2] == ['My Files', 'No files yet.'], last_screen(log))
     code, out, log = sim(MY + ['TOOLS'], s)
     case('add: TOOLS has Add files', last_screen(log)[-3:] == ['Search', 'Delete', 'Add files'], last_screen(log))
     case('add frame tools', frame('tools', out) == 0, 'differs')
@@ -435,13 +435,13 @@ def add_cases(d):
     code, out, log = sim(MY + ['OK'], s2, SIM_USB=1, SIM_USB_FILE=jpg + ':Holiday photo.jpg')
     case('add: cable in, the OS USB Flash runs at once', 'USBFLASH' in log and 'Connecting...' in log, log[-600:])
     sc = last_screen(log)
-    after = sc[len(sc) - sc[::-1].index('My files'):] if 'My files' in sc else sc
+    after = sc[len(sc) - sc[::-1].index('My Files'):] if 'My Files' in sc else sc
     case('add: back in My files with the new file', after == ['Holiday photo']
          and os.path.exists(os.path.join(s2, 'My files', 'Holiday photo.jpg')), last_screen(log))
     # an OS whose bytes are not known: the steps from HOME
     code, out, log = sim(MY + ['OK'], s, SIM_USB=-1)
     sc = last_screen(log)
-    case('add: unknown OS, the steps from HOME', '1. Press HOME, then plug the USB' in sc and 'USBFLASH' not in log
+    case('add: unknown OS, the steps from HOME', '1. Exit CG100+ (TOOLS on HOME), then' in sc and 'USBFLASH' not in log
          and not any('Waiting' in t for t in sc), sc)
     case('add frame unknown', frame('add_home', out) == 0, 'differs')
 

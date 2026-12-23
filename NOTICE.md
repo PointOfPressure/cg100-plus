@@ -10,6 +10,7 @@ source as built: [khicas-cg100](https://github.com/PointOfPressure/khicas-cg100)
 
 Exceptions:
 - `cgos/mpy/` is MicroPython 1.9.4 (MIT, `cgos/mpy/LICENSE`) with changes (`cgos/mpy/CHANGES`), the interpreter of the Python app.
+- `cgos/mpy129/` is MicroPython 1.29.0 (MIT, `cgos/mpy129/LICENSE`) with changes (`cgos/mpy129/CHANGES`), the interpreter of the Python app with the + on.
 - `cgos/assets/` holds reproductions of CASIO's OS artwork (HOME icons, tabs, status bar pieces), and many files under
   `cgos/tests/` and `docs/shots/` are screenshots of CASIO's OS taken for pixel comparison. They are © CASIO COMPUTER CO., LTD. and are
   **not** covered by the licences above. They're here so CG100+ can match the real calculator.

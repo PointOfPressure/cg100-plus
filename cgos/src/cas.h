@@ -155,6 +155,7 @@ extern cx cas_turn_hi;                 /* WA1: one turn of x for cas_solve_trig 
 cx cas_solve_trig(cx eq, int sym);
 cx cas_solve_turn(cx eq, int sym);      /* cas_solve; a trig equation: every root in one turn */
 cx cas_solve_numeric(cx eq, int sym);   /* every real root by sign changes, exact where p/q or a root fits; 0: another letter */
+cx cas_snap_root(cx f, int s, double x);  /* a root found as a decimal: exact where p/q or a root fits, else the decimal */
 cx cas_tidy(cx a);                      /* |number|, ln of roots and fractions, sqrt(u^2) = |u| */
 cx cas_simplify_more(cx a);             /* simplify( as typed: + rational bottoms, trig identities when shorter */
 cx cas_one_fraction(cx r);              /* a sum of fractions over one factorised bottom */
@@ -166,6 +167,15 @@ cx cas_solve_ineq(cx rel, int sym, bool *all);
 /* Part 6 (cas_sim.c): 2 or 3 simultaneous equations; {x=..,y=..} or a list
    of those. *status 1 = infinitely many, 2 = none (empty list). 0 = cannot. */
 cx cas_simult(cx const *eqs, int n, int *status);
+
+/* Part 10 (cas_any.c): n equations of any kind in the first n of x, Y, Z, T, U, V (cas_any_sym): the first point
+   that fits them all, in out[]. ANY_NOTEQ, ANY_LETTER: *bad is the equation. ANY_MEMORY: again after cas_reset()
+   with numbers set (Newton's method only). cas_any_stop: asked now and then, true gives ANY_STOPPED. */
+#define ANY_MAX 6
+enum { ANY_FOUND, ANY_NONE, ANY_INFINITE, ANY_NOTFOUND, ANY_NOTEQ, ANY_LETTER, ANY_MEMORY, ANY_STOPPED };
+extern int const cas_any_sym[ANY_MAX];
+extern bool (*cas_any_stop)(void);
+int cas_any(cx const *eqs, int n, cx *out, bool numbers, int *bad);
 
 /* Part 7 (cas_series.c): Maclaurin terms up to sym^n; binomial expansion of
    c(a+b sym)^p up to sym^n (all terms for a whole p), *valid = |x|<.. or 0 */

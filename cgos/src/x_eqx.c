@@ -19,6 +19,7 @@
    Continuous pdf, Binomial / Geometric > TOOLS > Least n, r-th Success. */
 
 #include "os.h"
+#include "theme.h"
 #include "osfont.h"
 #include "math2d.h"
 #include "eval.h"
@@ -29,6 +30,7 @@
 #include "settings.h"
 #include "board.h"
 #include "x_eqx.h"
+#include "logos.h"
 #include "x_solve.h"
 #include "vars.h"
 #include "matrix.h"
@@ -84,7 +86,7 @@ typedef struct {
     field_t const *f;           /* V110SLIDER: its own size (a field_t f[MAXF] in every form was 25 KB, mostly empty) */
 } form_t;
 
-enum { X_TRIG, X_SIMULT, X_CIRCLE3, X_CIRCLE, X_SIGN, X_NEWTON, X_FIXED, X_TRAP,
+enum { X_TRIG, X_SIMULT, X_ANY /* Simultaneous > Any */, X_CIRCLE3, X_CIRCLE, X_SIGN, X_NEWTON, X_FIXED, X_TRAP,
        /* HOMES2: Calculate > Vector tab > TOOLS > Lines & Planes */
        X_VANGLE, X_VMEET, X_VPLANE, X_VDIST, X_VTRI,
        X_VMAG, X_VAB, X_VDIV, X_VPAR, X_VPGRAM,          /* WK1: the AS vector questions, with their Working */
@@ -146,6 +148,12 @@ static form_t const forms[X_COUNT] = {
         { "Eq1:", F_EQ, D_NONE, 0, "Eq1: an equation in x and Y,\ne.g. Y=2x+1" },
         { "Eq2:", F_EQ, D_NONE, 0, "Eq2: the other one,\ne.g. x" SQ "+Y" SQ "=25" },
         { "Eq3:", F_EQ, D_NONE, 1, "Eq3: only for three letters;\nelse leave it empty" } } },
+    /* as many rows as letters picked (anyform) */
+    [X_ANY] = { "Any", "Simultaneous: Any", ANY_MAX, (field_t const[]){
+        { "Eq1:", F_EQ, D_NONE, 0, "Eq1: any equation in the letters\npicked, e.g. x" SQ "+Y" SQ "=25" },
+        { "Eq2:", F_EQ, D_NONE, 0, "Eq2: any other one, e.g. xY=12\n(Y, Z, T, U, V: ALPHA)" },
+        { "Eq3:", F_EQ, D_NONE, 0, NULL }, { "Eq4:", F_EQ, D_NONE, 0, NULL },
+        { "Eq5:", F_EQ, D_NONE, 0, NULL }, { "Eq6:", F_EQ, D_NONE, 0, NULL } } },
     [X_CIRCLE3] = { "Through 3 Points", "Circle: 3 Points", 6, (field_t const[]){
         { "x" S1 "=", F_NUM, D_NONE, 0, "x" S1 ", y" S1 ": the first point" },
         { "y" S1 "=", F_NUM, D_NONE, 0, NULL },
@@ -1014,6 +1022,8 @@ static bool carry_live;                 /* V1SOLVE2: a solution was found: a new
 static expr_t *carried[MAXF];           /* V1SOLVE2: the fields filled from it (blue while unchanged) */
 static form_t aform;                    /* NOV3FIX3: Area, with Line y= only when Line: is y= */
 static void area_rows(void);
+static form_t anyform;                  /* Any, with any_n rows */
+static int any_n = 2;
 static form_t tform;                    /* HOMES4: Transformation and Range, with the graphs as the options */
 static char transf_rev[620], transf_note[64];     /* UX7: Transformation the other way round */
 static bool transf_reversed, transf_trig;
@@ -1037,23 +1047,8 @@ static char const *const type_name[XQ_NTYPES] = { "Trig Solve", "Simultaneous (C
 
 char const *xq_type_name(int k) { return type_name[k]; }
 
-/* V110POLISH: their pictures, drawn as Casio's next to them (tools/mkxqicons.py: its letters, its blues, its
-   2 px axes and filled shapes): 84 x 48, Equation's seven, then Distribution's two (72 wide). A lit row's are the
-   same shapes with the colours changed (xq_lit) */
-extern bopti_image_t img_xq_icons;
-#include "xq_lit.h"
-static void xq_icon(int row, int x, int y, int w, bool lit)
-{
-    if(!assets_unpack_img(&img_xq_icons)) return;
-    dsubimage(FR_X + x, FR_Y + y, &img_xq_icons, 0, 48 * row, w, 48, DIMAGE_NONE);
-    for(int r = 0; lit && r < 48; r++) for(int c = 0; c < w; c++) {
-        uint16_t *p = gint_vram + DWIDTH * (FR_Y + y + r) + FR_X + x + c;
-        int k = 0;
-        while(k < 15 && xq_lit[k][0] != *p) k++;
-        *p = xq_lit[k][1];
-    }
-}
-void xq_type_icon(int k, int x, int y, bool lit) { xq_icon(k, x, y, 84, lit); }
+/* CG100+'s own pictures, in the style of Casio's (logos.h) */
+void xq_type_icon(int k, int x, int y, bool lit) { logo_draw(LOGO_E + k, FR_X + x, FR_Y + y, lit); }
 
 //--- State ------------------------------------------------------------------------------
 
@@ -1348,6 +1343,7 @@ static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
         bool lit = i == line && !edit;
         if(i == nf) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(lit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         field_t const *f = &form->f[i];
@@ -2261,6 +2257,7 @@ static bool execute_(void)
     case X_PAREA: snprintf(cmd, sizeof cmd, "parea(%s,%s,%s,%s)", a[0], a[1], a[2], a[3]); break;
     case X_PDIFF: snprintf(cmd, sizeof cmd, "paramdiff(%s,%s)", a[0], a[1]); break;
     case X_VERIFY: snprintf(cmd, sizeof cmd, "verify(%s,%s)", a[0], a[1]); break;
+    case X_ANY: cmd[0] = 0; break;               /* no typed command (any_line) */
     case X_LINES: cmd[0] = 0; break;             /* NOV2FIX3: no typed command (lines_line) */
     case X_AREA: cmd[0] = 0; break;              /* NOV3FIX3: no typed command (area_line) */
     case X_TRIG: snprintf(cmd, sizeof cmd, "trigsolve(%s,%s,%s,%s)", a[0], letter, a[1], a[2]); break;
@@ -2650,6 +2647,59 @@ static bool area_line(int *code)
     *code = EV_OK;
     return true;
 }
+/* Simultaneous > Any (cas_any). AC stops it: looked at every 50 ms at most */
+static bool ac_down(void)
+{
+#ifdef M2_HOST
+    int sim_key_poll(void);
+    return sim_key_poll() == K_AC;
+#else
+    static uint32_t last;
+    if(cg_ms() - last < 50) return false;
+    last = cg_ms();
+    keys_update();
+    return key_down(K_AC);
+#endif
+}
+static cx any_out[ANY_MAX];
+static char const *any_why[2];          /* the message when there is no point */
+static bool any_line(int *code)
+{
+    static char const *const why[][2] = {
+        [ANY_NONE] = { "No Solution", NULL }, [ANY_INFINITE] = { "Infinitely Many", "Solutions" },
+        [ANY_NOTFOUND] = { "Not Found", "No point found that fits all" }, [ANY_NOTEQ] = { "Syntax ERROR", "Type an equation, with =" },
+        [ANY_MEMORY] = { "Not enough memory", NULL }, [ANY_STOPPED] = { "Stopped (AC)", NULL } };
+    static char letters[] = "Use only x, y, z, t, u, v";
+    cas_note[0] = 0;
+    cas_area_note[0] = cas_area_note_dec[0] = 0;
+    cas_last = 0;
+    cas_work_reset();
+    cas_work_rows = NULL;
+    cas_work_nrows = 0;
+    *code = EV_MATH;
+    int r = ANY_MEMORY, bad = -1;
+    cas_any_stop = ac_down;
+    for(int numbers = 0; numbers < 2 && r == ANY_MEMORY && cas_init(0, 0, 0); numbers++) {
+        cx e[ANY_MAX];
+        cas_reset();
+        for(int i = 0; i < any_n && bad < 0; i++) {
+            e[i] = cas_parse(a[i]);
+            if(!e[i] || cas_error) bad = i;
+        }
+        if(bad >= 0) { any_why[0] = "Syntax ERROR"; any_why[1] = "Type the equation as printed"; line = bad; return true; }
+        r = cas_any(e, any_n, any_out, numbers, &bad);
+    }
+    if(bad >= 0) line = bad;
+    if(r == ANY_LETTER) {
+        static char t[sizeof letters];
+        snprintf(t, sizeof letters - 3 * (ANY_MAX - any_n), "%s", letters);     /* (its first any_n) */
+        any_why[0] = "Syntax ERROR";
+        any_why[1] = t;
+    }
+    else if(r != ANY_FOUND) memcpy(any_why, why[r], sizeof any_why);
+    else { cas_last = c_int(1); *code = EV_OK; }
+    return true;
+}
 static bool lines_line(int *code)
 {
     cas_note[0] = 0;
@@ -2829,7 +2879,7 @@ static bool run_cmd(char const *cmd)
     cas_keep_ans = true;
     cas_show_paren = which >= X_VANGLE;     /* HOMES2: (1, 2, 3), not braces, in the Working */
     cas_show_lower = which >= X_DIVA && !caps() && which != X_IFORM;    /* ... and its letters as on the Result (w, k; the lines' L, M stay) */
-    bool ok = which == X_LINES ? lines_line(&code) : which == X_AREA ? area_line(&code) : cas_line(cmd, out, &code);
+    bool ok = which == X_ANY ? any_line(&code) : which == X_LINES ? lines_line(&code) : which == X_AREA ? area_line(&code) : cas_line(cmd, out, &code);
     transf_reversed = false;
     if(ok && code == EV_OK && which == X_TRANSF) {
         /* UX7: not found this way: try the other way and say so */
@@ -2848,6 +2898,7 @@ static bool run_cmd(char const *cmd)
     cas_keep_ans = false;
     if(!ok || code != EV_OK) {
         m2_free(out);
+        if(which == X_ANY) { error(any_why[0], any_why[1]); return false; }
         char const *why = ok ? ev_reason : NULL;
         /* a reason that names the typed command's arguments says nothing here */
         if(which == X_LINES) line = lines_bad;          /* NOV2FIX3: its own reasons, on the field */
@@ -3389,6 +3440,11 @@ static bool run_cmd(char const *cmd)
             }
         }
         break; }
+    case X_ANY:
+        for(int i = 0; i < any_n; i++)
+            add_row("", c_rel(R_EQ, c_sym(cas_any_sym[i]), c_has_float(any_out[i]) ? c_flt(cas_eval(any_out[i], NULL)) : cas_tidy(any_out[i])));
+        res_head = nrows;
+        break;
     case X_AREA: add_value("Area=", v); break;    /* NOV3FIX3: the Working under it */
     case X_LINES: {
         /* NOV2FIX3: the answers (a line as its Working line), then every method line under them */
@@ -3980,6 +4036,7 @@ static void draw_table(expr_t const *edit, cursor_t const *cur)
         if(y + h > VALUE_Y + 24 + 24 * vis) break;
         if(i == nl - 1) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, i == line && !edit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(i == line && !edit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         if(i >= nt) {
@@ -4194,7 +4251,8 @@ static void enter_form(int w)
 {
     which = w;
     if(w == X_AREA) area_rows();
-    form = w == X_SOLVE ? sform(solve_t) : w == X_AREA ? &aform : w == X_DE1F ? &fform : w == X_TRANSF || w == X_RANGE || w == X_INVERSE || w == X_COMPOSE ? &tform : &forms[w];
+    if(w == X_ANY) { anyform = forms[X_ANY]; anyform.nf = any_n; }
+    form = w == X_SOLVE ? sform(solve_t) : w == X_ANY ? &anyform : w == X_AREA ? &aform : w == X_DE1F ? &fform : w == X_TRANSF || w == X_RANGE || w == X_INVERSE || w == X_COMPOSE ? &tform : &forms[w];
     field_t const *more;
     more_at = w == X_SOLVE && more_rows(solve_t, &more) > 0 ? sforms[solve_t].nf : -1;
     fv = fx[w];
@@ -4324,6 +4382,12 @@ static bool run_form(int w)
     }
 }
 
+bool xq_any(int n)
+{
+    any_n = n;
+    return run_form(X_ANY);
+}
+
 bool xq_run(int k, void (*behind)(void))
 {
     static int last_c, last_n, last_d;
@@ -4358,7 +4422,7 @@ bool xq_run(int k, void (*behind)(void))
 
 char const *xq_dist_name(int k) { return k ? "Continuous pdf" : "Discrete (Table)"; }
 
-void xq_dist_icon(int k, int x, int y, bool lit) { xq_icon(XQ_NTYPES + k, x, y, 72, lit); }
+void xq_dist_icon(int k, int x, int y, bool lit) { logo_draw(LOGO_D + k, FR_X + x, FR_Y + y, lit); }
 
 bool xq_dist(int k, void (*behind)(void))
 {
@@ -4528,8 +4592,10 @@ bool xq_solve(void (*behind)(void))
 {
     bool home = false;
     while(1) {
-        int t = catalog_solve_pick(behind, solve_t);
-        if(t == -2) { calc_search(behind); home = true; break; }     /* V110MATHS1: what HOME's search opens */
+        /* the types as a full screen, Equation's Type style (question.c); BACK from a setup comes back to it */
+        int t = question_pick(solve_t);
+        if(t == -2) { home = true; break; }
+        if(t == -3) { calc_search(behind); home = true; break; }     /* V110MATHS1: what HOME's search opens */
         if(t < 0) break;
         if(xq_solve_form(t)) { home = true; break; }
     }

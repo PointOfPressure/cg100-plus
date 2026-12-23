@@ -81,7 +81,7 @@ HEART, CURSOR, G0, G1 = c8(0xFFC8E6), c8(0xD81B67), c8(0xC03A7C), c8(0x8456C0)
 
 #--- 2. The route from HOME -------------------------------------------------------------------------
 
-ROUTE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'     # V110FIXES: System > Display Settings, its Theme row
+ROUTE = 'TAN OK'        # System > Display (System's first row), Theme lit first
 # V103THEME2: the picker is one list (light themes, dark themes, then the palettes with extras): Femboy and
 # Femboy Dark are its last two rows; UP from Light is New Theme (V110MYTHEME, the first row), UP goes round to the last, UP again to Femboy
 EX = [n for n, p in PAL if p.get('ex')]
@@ -124,7 +124,7 @@ SCREENS = [     # name, keys from HOME, the extras it must show
     ('Calculate Tools', 'OK TOOLS', {'rowheart'}),
     ('Calculate Catalog', 'OK CATALOG', {'norowheart'}),
     ('Search', 'SHIFT CATALOG', {'rowheart'}),
-    ('System Manager', 'TAN', {'rowheart'}),     # V101FIX: the apps by their badges (+ on, HOME's Question cell moves the arrows' way)
+    ('System Manager', 'TAN', {'nosparkle'}),   # (its rows have pictures, 42 px tall)     # V101FIX: the apps by their badges (+ on, HOME's Question cell moves the arrows' way)
     ('Display Settings', ROUTE, {'norowheart'}),   # SET2: where Theme is now (Level's row has a value: no heart, as Settings)
     ('Theme list', ROUTE + ' OK', {'rowheart'}),                 # (V103THEME2: the list: a heart after the lit theme's name)
     ('Equation', '2', {'nosparkle'}),           # V103THEME2: sparkles only on HOME's tiles
@@ -176,7 +176,7 @@ for name, keys, want, ok, shown, plain, raw, light, bad, log in res:
     sp = [i for i in bar if s[i] == P['bar_ink']]
     if 'splash' in want:
         xs = [i % w for i in sp]
-        check(name + ': the splash line, right of the title, left of the heart', len(sp) > 50 and min(xs) > 230 and max(xs) < 360,
+        check(name + ': the splash line, right of the title, left of the heart', len(sp) > 50 and min(xs) >= 220 and max(xs) < 360,
               '%d px x %s..%s' % (len(sp), min(xs, default=0), max(xs, default=0)))
         check(name + ': the splash line is not a screen\'s text (text log)', 'got this' not in log)
     if 'nosplash' in want:

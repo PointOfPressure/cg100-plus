@@ -93,7 +93,7 @@ CASES = [
  ("Q13c Newton-Raphson: f'(x)=sin(x)+1 and the formula", Q13C + D(3), False, ["f'(x)=sin(x)+1", "Each step: new x = x - f(x)/f'(x)"], []),
  ('Q13c Newton-Raphson: the formula with the numbers', Q13C + D(7), False, ['(x\\xe5\\xde-cos(x\\xe5\\xde))/(sin(x\\xe5\\xde)+1)'], []),
  ('Fixed-Point: Start as after g(x), x0 picked with EXE EXE', FPF + ' EXE EXE', False, ['g(x)=', 'Start as:', 'x0'], ['x1']),
- ('Q16a: A=1/8, B=1/8 and the grey row', Q16, False, ['A=(1)/(8), B=(1)/(8)', 'TOOLS: Working'], ['ERROR', '{']),
+ ('Q16a: A=1/8, B=1/8', Q16, False, ['A=(1)/(8), B=(1)/(8)'], ['ERROR', '{']),
  ('Q16a [W]: times the bottom', Q16 + W, False, ['Working: solve', 'Times the bottom: 1=A(3x+4)+B(4-3x)'], []),
  ('Q16a [W]: x=4/3: 1=8A, A=1/8; x=-4/3: 1=8B, B=1/8', Q16 + W, False, ['x=', '(4)/(3)', ': 1=8A, A=', '(1)/(8)', 'x=-', ': 1=8B, B='], []),
  ('Q16a + off: Casio\'s own result (= compares: 0), no CG+ answer', Q16, True, ['=(A)/(4-3x)+(B)/(4+3x)', '0'], ['A=', 'Math ERROR', 'TOOLS: Working']),
@@ -109,7 +109,7 @@ CASES = [
   False, ['Term=', '4320', 'Power of x: 6-2r=0', 'So r=3'], ['ERROR']),
  ('search "coefficient": Binomial Expansions, no binterm()', '1 ' + S('coefficient'), False, ['Binomial  Expansions'], ['binterm()']),
  ('search "binterm": Binomial Expansions', '1 ' + S('binterm'), False, ['Binomial  Expansions'], ['binterm()', 'No Match']),
- ('Q15a statpts: max (4, 2)', Q15, False, ['max (4, 2)', 'TOOLS: Working'], []),
+ ('Q15a statpts: max (4, 2)', Q15, False, ['max (4, 2)'], []),
  ('Q15a [W]: x eliminated too: Or put x = 2Y, Y²(Y-2)=0, y=0 or y=2', Q15 + W + D(11), False,
   ['x = 0 or x = 4', 'Or put x = 2Y:', '(Y-2)=0', 'so y = 0 or y = 2'], []),
 ]

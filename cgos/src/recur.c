@@ -508,12 +508,13 @@ static void draw_sequences(void)
         int h = bot - by + 1 < 23 ? bot - by + 1 : 23;
         dsubimage(FR_X + at_right(288), FR_Y + by, &img_recur_execute, 0,
                   editing < 0 && fsel == nr ? 23 : 0, img_recur_execute.width, h, DIMAGE_NONE);
+        if(editing < 0 && fsel == nr) theme_sel_pill(FR_X + at_right(288), FR_Y + by, FR_X + at_right(288) + img_recur_execute.width - 1, FR_Y + by + h - 1);
     }
     os_status(&img_status_list);
     bool hs = editing < 0 && fsel == -1;
     os_strip(23, hs ? &img_gt_header_sel : &img_gt_header, OS_SPLIT);
     drect(FR_X, FR_Y + 24, FR_X + 185, FR_Y + 46, hs ? OS_BLACK : OS_WHITE);
-    if(hs) theme_sel_rect(FR_X, FR_Y + 24, FR_X + 185, FR_Y + 46);
+    if(hs) theme_sel_pill(FR_X, FR_Y + 24, FR_X + FR_W - 1, FR_Y + 47);     /* (the whole header is lit) */
     /* "un+1(u1)": the type and, where it has one, its first term */
     char tn[64];
     int tl = snprintf(tn, sizeof tn, "%s", type_labels[rc_type]);
@@ -710,6 +711,7 @@ static void sequence_tools(int seq)
 //--- typing ------------------------------------------------------------------------
 
 static void behind_edit(void) { draw_sequences(); }
+static void settings(void (*under)(void));
 
 /* Edit row i. first: the key that starts it afresh, or -1 (edit what is
    there); with: what a menu picked, to start it with. BACK and AC put it
@@ -727,6 +729,7 @@ static bool has_x(expr_t const *e)
     return false;
 }
 
+static bool tools_next;             /* APPFIX: TOOLS ended the typing (+ on): the screen's TOOLS next */
 /* V110MATHS1: n typed as ALPHA N is the sequence's n (it is drawn as n: sin(n\xe6\x4f/2) gave 0 in every row); U N
    stays as typed (the table says where u\xe5\xde is) */
 static void letter_n(expr_t *e)
@@ -758,6 +761,8 @@ static void edit_row(int i, int first, expr_t const *with)
             draw_sequences();
             dupdate();
             k = key_wait();
+            tools_next = k == K_TOOLS && os_extras;     /* APPFIX: TOOLS while typing: as EXE, then TOOLS */
+            if(tools_next) k = K_EXE;
         }
         fresh = false;
         if(k == K_EXE) break;
@@ -770,6 +775,7 @@ static void edit_row(int i, int first, expr_t const *with)
         else if(k == K_DEL) m2_delete(&c);
         else if(k == K_CATALOG) { catalog_behind = behind_edit; catalog_run(&c, 6); }
         else if(k == K_VARIABLE) { varmenu_whole_frame = true; varmenu_run(&c, behind_edit); varmenu_whole_frame = false; }
+        else if(k == K_SETTINGS && os_extras) settings(behind_edit);    /* APPFIX: Casio's ignores it while typing */
         else keypad_type(&c, k);
     }
     editing = edit_new = -1;
@@ -1129,11 +1135,11 @@ static void table_tools(void)
 {
     popitem_t it[10];
     int ids[10], n = 0;
-    enum { SWITCH, DOMAIN, POINTS, JOINED, WEB, PHASE, WINDOW, STORE, DEL, BEHAV };
+    enum { SWITCH, TDOMAIN, POINTS, JOINED, WEB, PHASE, WINDOW, STORE, DEL, BEHAV };
 #define ITEM(id, label, flags) (it[n] = (popitem_t){ label, NULL, flags }, ids[n++] = id)
     bool phase = rc_type <= RT_N2 && rc_ncol >= 2;
     if(set_v[SI_TABLEGRAPH]) ITEM(SWITCH, "Switch Active Window", 0);
-    ITEM(DOMAIN, "Set Table Domain", 0);
+    ITEM(TDOMAIN, "Set Table Domain", 0);
     ITEM(POINTS, "Graph Points", 0);
     ITEM(JOINED, "Graph Points (Joined)", 0);
     if(rc_type == RT_N1) ITEM(WEB, "Web Graph", 0);
@@ -1149,7 +1155,7 @@ again:
     if(sel < 0) return;
     switch(ids[sel]) {
     case SWITCH: split_graph = true; break;
-    case DOMAIN:
+    case TDOMAIN:
         if(set_domain(draw_table_bare)) {
             char const *err = build_table();
             if(err) { tab = 0; sequence_error(err); }
@@ -1292,6 +1298,11 @@ os_next_t recur_run(void)
         clear_all();
         recur_unpack();
     }
+    else if(vars_app_stale(VA_APP_RECUR)) {     /* EACT1 */
+        clear_all();
+        tab = fsel = 0;
+        recur_unpack();
+    }
     vars_app_hook(recur_pack);
     popup_whole_frame = true;
     key_wait_release();
@@ -1303,8 +1314,9 @@ os_next_t recur_run(void)
         else if(graph) rg_draw(true);
         else draw_table();
         dupdate();
-        if(tab == 1 && !graph && !split_graph) rc_offer();
-        int k = key_wait();
+        if(!tools_next && tab == 1 && !graph && !split_graph) rc_offer();
+        int k = tools_next ? K_TOOLS : key_wait();
+        tools_next = false;
         if(k == K_HOME || (k == K_BACK && os_from_search && tab == 0)) { popup_whole_frame = false; return GO_HOME; }     /* V110SEARCH: opened from HOME's search: BACK here is the results again */
         if(k == K_SETTINGS) { settings(tab == 0 ? draw_sequences : graph ? under_graph : draw_table); continue; }
         if(tab == 1) {

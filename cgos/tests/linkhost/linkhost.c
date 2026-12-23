@@ -28,6 +28,9 @@ static int opens, hosts, bad, hang, sent, max_gap_open;
 static bool counted;
 fake_usb_t SH7305_USB;
 usb_interface_t const usb_ff_bulk;
+/* (Select Connection Mode: no case opens it) */
+char const *cg_os_version(void) { return ""; }
+void cg_os_keys_drop(void) {}
 uint16_t gint_vram[DWIDTH * DHEIGHT];
 uint32_t key_last_at;
 bool cg_files_sandbox;

@@ -149,7 +149,7 @@ SCREENS = [  # (name, keys, vanilla, app, words drawn, words not drawn)
     ('q12d composite result, down', COMP + 'NEXTTAB ' + D(4), False, 'gt', ['Least value at x = 0: gf = %s(5)' % RT, 'No upper bound'], []),
     ('q12d composite draw', COMP + 'NEXTTAB TOOLS DOWN EXE', False, 'gt', [], ['ERROR']),
     ('typed inverse Q12b', 'SHIFT CATALOG ' + word('INVERS') + ' EXE XTT SQUARE PLUS 5 EXE', False, None, [], ['ERROR']),
-    ('typed inverse Q12b working', 'SHIFT CATALOG ' + word('INVERS') + ' EXE XTT SQUARE PLUS 5 EXE TOOLS 5', False, None,
+    ('typed inverse Q12b working', 'SHIFT CATALOG ' + word('INVERS') + ' EXE XTT SQUARE PLUS 5 EXE TOOLS 4', False, None,
      ['f is not one-to-one: f(-1) = f(1) = 6', 'So f has no inverse for all real x'], []),
     ('typed fnrange all real x Q12a', 'SHIFT CATALOG ' + word('RANGE') + ' EXE XTT SQUARE PLUS 5 EXE', False, None, [], ['ERROR']),
     ('typed compose Q12d', 'SHIFT CATALOG ' + word('COMPOS') + ' EXE SQRT XTT RIGHT COMMA XTT SQUARE PLUS 5 EXE', False, None, [], ['ERROR']),

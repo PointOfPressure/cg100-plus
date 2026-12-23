@@ -12,6 +12,8 @@ char const *xq_type_name(int k);
 void xq_type_icon(int k, int x, int y, bool lit);
 /* type k chosen on the Type list (behind: that list). True: HOME */
 bool xq_run(int k, void (*behind)(void));
+/* Simultaneous > Any: the Setup for n (2 to 6) equations of any kind. True: HOME */
+bool xq_any(int n);
 
 /* HOMES2 (CG100+ extras only). Calculate > Vector tab > TOOLS > Lines & Planes: the five setups */
 bool xq_vectors(void (*behind)(void));
@@ -57,6 +59,8 @@ bool xq_solve_form(int t);
 bool xq_solve_at(int t, void (*behind)(void));     /* V1SOLVE2: one type, from HOME's search */
 bool xq_solve_only(int t);     /* V110SEARCH: the type's setup, no types list after it */
 char const *xq_solve_name(int t);
+/* question.c: Question's Type screen; the type picked, -1 BACK, -2 HOME */
+int question_pick(int last);
 /* set when a form's HOME could not be passed back (the caller's tools return nothing): go HOME */
 extern bool xq_home;
 extern struct expr *xq_draw_e;     /* PFIX2: Inverse / Composite > Draw: the y= row to add (the caller takes it) */

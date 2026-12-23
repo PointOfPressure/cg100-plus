@@ -54,8 +54,8 @@ class Scr:
 
 LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 Y = 'ALPHA MINUS '
-def Q(n): return '0 ' + ('DOWN ' * n if n >= 0 else 'UP ' * -n) + 'OK '        # the n-th Question
-CIRCLE = 'SQRT DOWN DOWN DOWN OK DOWN DOWN DOWN OK '
+def Q(n): return 'ALPHA 7 ' + ('DOWN ' * n if n >= 0 else 'UP ' * -n) + 'OK '        # the n-th Question
+CIRCLE = '1 CATALOG FRAC DOWN DOWN DOWN OK '      # Calculate's CATALOG > Formulae > Unit Circle
 MAT = '1 NEXTTAB NEXTTAB OK OK '
 
 #--- 1. the Question forms ----------------------------------------------------------------------
@@ -189,21 +189,21 @@ s = Scr(MAT)
 check('matrix: m: shows the 1 it has', s.has('1') and '1' in s.m, s.m)
 s = Scr(MAT + '0 EXE')
 check('matrix: m=0 is not taken', not any(l == '0' for l in s.t), s.t)
-s = Scr('SQRT OK OK 5')
+s = Scr('SQRT OK 5')
 check('periodic table: Weight: a digit types it', s.has('Weight :', '5') and not s.has('1.008'), s.t)
 s = Scr('SIN OK RIGHT')
 check('prob sim: RIGHT opens the number of trials', s.has('Number of Trials'), s.t)
 
-s = Scr('SQRT OK OK 5 DOT DOT 2 EXE OK 1')
+s = Scr('SQRT OK 5 DOT DOT 2 EXE OK 1')
 check('periodic table: 5..2 is a Syntax ERROR, then the cursor where the reading stopped', '5.1.2' in MJ(s) + ''.join(s.t), s.all)
-BACKIN = [('SQRT DOWN OK DOWN OK DOWN', 'SQRT', 'the constant'), ('SQRT OK DOWN RIGHT OK', 'SQRT', 'the element'),
-          ('SQRT DOWN DOWN DOWN OK DOWN OK DOWN DOWN DOWN', 'SQRT', 'the formula'), ('SQUARE 1 2 EXE', 'SQUARE', "Base-N's line")]
+# (with the + on HOME's SQRT is the Periodic Table alone; the constants and the formulae are in Catalog)
+BACKIN = [('SQRT DOWN RIGHT OK', 'SQRT', 'the element'), ('SQRT DOWN RIGHT', 'SQRT', 'the table'), ('SQRT DOWN PLUS RIGHT', 'SQRT', 'the table made bigger'), ('SQUARE 1 2 EXE', 'SQUARE', "Base-N's line")]
 for k, app, what in BACKIN:
     check('HOME, Calculate, HOME and back: %s is where it was' % what, Scr('%s HOME 1 HOME %s' % (k, app)).px == Scr(k).px)
 a = 'SQRT DOWN OK DOWN OK DOWN HOME '
 check('... + off: after HOME alone, as the OS; after another app from the start', Scr(a + 'SQRT', **OFF).px == Scr(a[:-6], **OFF).px and
       Scr(a + '1 HOME SQRT', **OFF).px == Scr('SQRT', **OFF).px)
-check('... the periodic table opened again is on H', Scr('SQRT OK DOWN RIGHT BACK OK').px == Scr('SQRT OK').px)
+check('... the periodic table opened again is on H', Scr('SQRT DOWN RIGHT BACK SQRT').px == Scr('SQRT').px)
 
 print('v110auditmathstest: passed %d of %d' % (passed, total))
 sys.exit(passed != total)

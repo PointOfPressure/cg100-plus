@@ -309,7 +309,7 @@ PP = 'TAN DOWN DOWN DOWN DOWN OK DOWN'       # V110FIXES: System (TAN), Display 
 ROW = ' DOWN DOWN'                  # Theme, Full Screen, then Power-off Effect
 enum = open(os.path.join(HERE, '..', 'src', 'settings.h')).read()
 enum = re.sub(r'/\*.*?\*/', '', enum, flags=re.S)
-enum = enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT')]
+enum = enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT\n')]
 slot = [n.strip() for n in enum.split(',') if n.strip()].index('SI_OFFANIM')
 _, err = sim(PP + ROW, extra={'SIM_TEXTLOG': '1'})
 case('setting: from HOME: TAN (System), Display Settings, 3 DOWN: the Power-off Effect row (V1IMP: was Power-off Animation)',
@@ -368,7 +368,7 @@ case('setting: On again: the picture is back', 'OFF played' in err8)
 # CG100P.CFG: <IBBBBi (magic, version, count, full, backlight, grid), 80 values, then the sum
 enum = open(os.path.join(HERE, '..', 'src', 'settings.h')).read()
 enum = re.sub(r'/\*.*?\*/', '', enum, flags=re.S)
-enum = enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT')]
+enum = enum[enum.index('SI_ANGLE,', re.search(r'enum\s*\{', enum).end()):enum.index('SI_COUNT\n')]
 order = [n.strip() for n in enum.split(',') if n.strip()]
 slot = order.index('SI_OFFANIM')
 

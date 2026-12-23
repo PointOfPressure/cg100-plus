@@ -33,7 +33,7 @@ ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
 CAP = 32768
 HEAD = b'CG100P.LOG 1\n'
 passed = total = 0
-MY = ['SQRT', 'DOWN', 'DOWN', 'OK']             # HOME > Database > My files
+MY = ['ALPHA', '9', 'OK']       # HOME > eActivity > Open My Files (no EACT.g3a in the store)
 
 
 def case(name, ok, detail=''):

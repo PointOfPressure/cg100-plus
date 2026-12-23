@@ -904,7 +904,7 @@ static bool zero_at(cx f, int s, cx v)
 }
 
 /* a root found as a decimal: p/q or +-sqrt(p/q) when that is exactly a root, else the decimal */
-static cx snap_root(cx f, int s, double x)
+cx cas_snap_root(cx f, int s, double x)
 {
     for(int q = 1; q <= 24; q++) {
         double p = round(x * q);
@@ -1005,7 +1005,7 @@ cx cas_solve_numeric(cx eq, int s)
             }
         }
         if(hit) {
-            cx c = snap_root(f, s, root);
+            cx c = cas_snap_root(f, s, root);
             if(cas_undefined_at(f, s, c)) { ppx = px; ppv = pv; px = x; pv = v; continue; }     /* UX3: a bottom is 0 there (exact test) */
             bool dup = false;
             for(int k = 0; k < no; k++) if(fabs(cas_eval(out[k], NULL) - root) < 1e-9 * (1 + fabs(root))) dup = true;

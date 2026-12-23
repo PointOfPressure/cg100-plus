@@ -112,8 +112,8 @@ def run(keys, angle='deg', vanilla=False):
 LETTER = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 word = lambda w: ' '.join(LETTER[c] for c in w)
 CALC = 'EXE '                                             # HOME > Calculate (the first icon)
-TE = CALC + 'TOOLS DOWN DOWN DOWN DOWN DOWN DOWN EXE '    # Calculate > TOOLS > Expansions
-TI = CALC + 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '         # ... Integration Methods
+TE = CALC + 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '    # Calculate > TOOLS > Expansions
+TI = CALC + 'TOOLS DOWN DOWN DOWN DOWN EXE '         # ... Integration Methods
 TS = CALC + 'TOOLS UP UP EXE '                            # ... Show That
 F8 = 'FRAC 4 PLUS SIN 5 XTT RPAR MINUS 3 COS 2 XTT RPAR DOWN 1 PLUS 2 TAN XTT RPAR RIGHT EXE '
 SA = TE + 'DOWN DOWN EXE ' + F8                     # Small Angles, f(x) typed

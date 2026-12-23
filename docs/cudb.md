@@ -1,10 +1,10 @@
-# CUDB: your own files in CG100+'s Database app
+# CUDB: your own files in CG100+'s My Files
 
 Version 1 (17 Dec 2026; the "My files" folder 20 Dec 2026, CG100+ 1.0.3). CG100+ shows people's own files in
-**Database > My files**. There are two ways in:
+**eActivity > My Files**. There are two ways in:
 
-- **The "My files" folder, no installer needed** (below): the calculator as a USB stick. Plug it into a computer,
-  choose USB Flash, drag files into the folder, eject. Notes, tables and pictures open as they are.
+- **The "My files" folder, no installer needed** (below): the calculator as a USB stick. Open Link, plug it into a
+  computer, choose USB Flash, drag files into the folder, eject. Notes, tables and pictures open as they are.
 - **The CUDB folder**, which the Casio Unlocked installer (or any other program) writes: everything converted on
   the PC first (PDFs, and pictures the calculator cannot read itself), with titles chosen there.
 
@@ -20,7 +20,7 @@ this calculator and a computer". When the cable goes in, CG100+ opens the OS's o
 choose USB Flash and the calculator is a USB drive on the computer. Drag files into "My files", eject the
 calculator on the computer (or unplug it after ending the connection there), and My files comes straight back
 with the new files listed. On an OS that CG100+ does not know (only 02.20 is), Add files gives the steps from
-HOME instead: plug in at HOME, choose USB Flash, drag the files in, eject, open My files again.
+Casio's HOME instead: exit CG100+, plug in, choose USB Flash, drag the files in, eject, open My Files again.
 
 **What is listed.** Every file in the folder, no index needed; folders inside it, and hidden files (names
 starting with a dot, such as `.DS_Store` and the `._` files a Mac makes, `Thumbs.db`, `desktop.ini`), are

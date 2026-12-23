@@ -131,7 +131,7 @@ for n, c in FRAMES[:12]:
     check('graph: %s: the curve and axes stand off the page' % n, r.rc == 0 and curve.sum() > 80 and far > .9, (int(curve.sum()), round(float(far), 2)))
 
 # --- 3. the file ----------------------------------------------------------------------------------------------------
-LIST = 'TAN DOWN DOWN DOWN DOWN OK DOWN OK'
+LIST = 'TAN OK OK'
 OCEAN = ['081828', 'e0f0ff', '103050', '0a2038', '40c0f0']
 GOOD = '# mine\n\n' + thm('Ocean', OCEAN) + '\nname=Rose\nbackground=255, 240,246\nTEXT = #402\nprimary=d6336c\n; a note\nsecondary=#7048E8\naccent=#f06595\n'
 
@@ -238,7 +238,7 @@ r = run(NEW + ' TOOLS 1'), run(NEW + ' TOOLS 1 OK'), run(NEW + ' TOOLS 1 OK OK')
 h = run(' '.join(LIST.split()[:1]) + ' HOME')         # (HOME with System lit)
 check('editor: Preview: HOME', ((r[0].im.max(2) > 128) == (h.im.max(2) > 128)).mean() > .97, float(((r[0].im.max(2) > 128) == (h.im.max(2) > 128)).mean()))
 check('editor: Preview: the popup', 'Copy Colours From' in r[1].last and 'Exit' in r[1].last, r[1].last[-200:])
-check('editor: Preview: the list, and back in the editor', 'Display Settings' in r[2].last and 'Edit Theme' in r[3].last, r[3].last[-200:])
+check('editor: Preview: the list, and back in the editor', 'Display' in r[2].last and 'Battery' in r[2].last and 'Edit Theme' in r[3].last, r[3].last[-200:])
 MIX = GOOD.replace('\nname=Rose', 'what is this\n\n# before rose\nname=Rose') + '# the end\n'
 # (the list: New Theme, Ocean, Rose, Light... Light lit)
 r = run(LIST + ' OK UP TOOLS 1 OK 0 0 0 0 0 1 OK BACK OK', MIX)
@@ -282,7 +282,7 @@ md = open('../../docs/THEMES.md').read()
 rc, q = pals('\n'.join(l[4:] for l in md.splitlines() if l.startswith('    ')))
 check('words: THEMES.md\'s example is a theme', rc == 0 and has(q, 'Ocean', '08c5', '118a'), q)
 S = open('../src/settings.c').read()
-check('words: Settings search has Menu Animations and custom themes', '{ "Menu Animations", "Display Settings"' in S and 'custom personalise' in S)
+check('words: Settings search has Menu Animations and custom themes', '{ "Menu Animations", "System > Display"' in S and 'custom personalise' in S)
 
 # --- 6. animations --------------------------------------------------------------------------------------------------------
 SEQ = {'a popup': '1 TOOLS', 'a list popup': '1 SETTINGS', 'an app': 'OK', 'HOME again': 'OK HOME', 'a tab': 'RIGHT RIGHT OK OK', 'a tab back': '4 NEXTTAB PREVTAB', 'a question': 'TOOLS', 'an answer': '1 1 PLUS 2 EXE'}
@@ -319,10 +319,10 @@ z = frames(run('1 TOOLS', SIM_ANIMLOG='1', SIM_MENUANIM='1'))
 check('animations: moving in a popup is not animated', sum(f[0] == 'ANIM' for f in q) == sum(f[0] == 'ANIM' for f in z), (len(q), len(z)))
 r = run('1 TOOLS', SIM_ANIMLOG='1', SIM_MENUANIM='1', SIM_VANILLA='1')
 check('animations: vanilla: none', not [f for f in frames(r) if f[0] == 'ANIM'])
-ROW = 'TAN DOWN DOWN DOWN DOWN OK UP'                    # (Display Settings: its last row)
+ROW = 'TAN OK UP'                    # (System > Display: its last row)
 r = run(ROW + ' OK HOME OK', SIM_ANIMLOG='1')
-check('animations: the setting: Display Settings > Menu Animations, Off at first; OK turns it on', 'Menu Animations' in r.err and [f for f in frames(r) if f[0] == 'ANIM'], r.last[-200:])
-SAVER = 'TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN OK 1 HOME '
+check('animations: the setting: System > Display > Menu Animations, Off at first; OK turns it on', 'Menu Animations' in r.err and [f for f in frames(r) if f[0] == 'ANIM'], r.last[-200:])
+SAVER = 'TAN DOWN OK DOWN DOWN OK 1 HOME '
 r = run(SAVER + 'OK TOOLS', SIM_ANIMLOG='1', SIM_MENUANIM='1')
 q = r.err[r.err.rindex('KEY OK'):] if 'KEY OK' in r.err else 'ANIM'
 check('animations: Battery Saver chosen: none from then on', 'Battery Saver' in r.err and 'ANIM' not in q and 'FRAME' in q, q[-300:])

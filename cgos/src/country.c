@@ -7,6 +7,7 @@
 #include "country.h"
 #include "lang.h"
 #include "settings.h"
+#include <string.h>
 
 uint8_t country_cur = CTRY_UK;
 
@@ -34,6 +35,21 @@ static bool os_set(int w)
     return true;
 }
 #endif
+
+#ifdef M2_HOST
+#include <stdlib.h>
+static char const *cg_os_version(void) { char const *v = getenv("SIM_OSVER"); return v ? v : "02.20.0000"; }
+#else
+#include "cg.h"
+#endif
+
+/* fx-CG100 screenshots of both versions: the two orders are Casio's own */
+bool country_os200(void)
+{
+    static int8_t is = -1;
+    if(is < 0) is = !memcmp(cg_os_version(), "02.00", 5);
+    return is;
+}
 
 void country_choose(int c)
 {

@@ -54,10 +54,10 @@ Q = [
     ('chain rule', None, 'diff()  dy/dx: Differentiate', ['diff(']),
     ('binomial test', None, 'Binomial Test  Statistics', ['Binomial Test', 'H1']),
     ('normal', None, 'Normal  Distribution', ['Normal', 'Tail', 'Normal  Distribution']),     # its facts over the form
-    ('dark theme', None, 'Theme  Display Settings', ['Theme', 'Light']),
+    ('dark theme', None, 'Theme  System > Display', ['Theme', 'Light']),
     ('iron', None, 'Iron (Fe, 26)  Periodic Table', ['26 Fe', 'Iron']),
     ('x2+y2', 'ALPHA XTT SQUARE PLUS ALPHA MINUS SQUARE', 'Circle: Centre, Radius, Points', ['Equation:', 'Centre=']),    # (maths: "circle")
-    ('my notes', None, 'My files  Database', ['My files']),
+    ('my notes', None, 'My files  eActivity', ['Open My Files']),
     # apps
     ('calculate', None, 'Calculate', []),
     ('equation', None, 'Equation', ['Simultaneous', 'Polynomial', 'Solver']),
@@ -67,11 +67,11 @@ Q = [
     ('num ineq', None, 'Num Ineq', ['Numeric Inequality']),
     ('recursion', None, 'Recursion', ['Type:']),
     ('spreadsheet', None, 'Spreadsheet', []),
-    ('database', None, 'Database', ['My files']),
+    ('database', None, 'Periodic Table', ['[OK]:Detail']),
     ('base n', None, 'Base-N', ['[Decimal]']),
     ('prob sim', None, 'Prob Sim', ['Probability Sim', 'Coin Toss']),
-    ('memory', None, 'Memory', ['Main Memory']),
-    ('system', None, 'System', ['System Manager', 'Version']),
+    ('memory', None, 'Memory', ['SMEM']),
+    ('system', None, 'System', ['System', 'Display', 'Power']),
     # CG100+'s tools: forms, Equation's types, Solve a Question
     ('simultaneous', None, 'Simultaneous  Equation', ['Number of Unknowns?']),
     ('polynomial', None, 'Polynomial  Equation', ['Degree of Polynomial?']),
@@ -97,10 +97,10 @@ Q = [
     ('correlation', None, 'Correlation r (pmcc)', ['Correlation r (pmcc)']),
     ('histogram', None, 'Histogram: frequency density', ['Used as the class widths differ']),
     # settings
-    ('theme', None, 'Theme  Display Settings', ['Theme']),
-    ('full screen', None, 'Full Screen  Display Settings', ['Full Screen']),
+    ('theme', None, 'Theme  System > Display', ['Theme']),
+    ('full screen', None, 'Full Screen  System > Display', ['Full Screen']),
     ('language', None, 'Language  System', ['English']),
-    ('brightness', None, 'Backlight Level  Display Settings', []),
+    ('brightness', None, 'Backlight Level  System > Display', []),
     # the Periodic Table: name, symbol, number
     ('hydrogen', None, 'Hydrogen (H, 1)  Periodic Table', ['1 H', 'Hydrogen']),
     ('oxygen', None, 'Oxygen (O, 8)  Periodic Table', ['8 O', 'Oxygen']),
@@ -109,7 +109,7 @@ Q = [
     ('na', None, 'Sodium (Na, 11)  Periodic Table', ['11 Na', 'Sodium']),
     ('26', 'ALPHA 2 6', 'Iron (Fe, 26)  Periodic Table', ['26 Fe']),
     ('79', 'ALPHA 7 9', 'Gold (Au, 79)  Periodic Table', ['79 Au']),
-    ('periodic table', None, 'Periodic Table  Database', ['[OK]:Detail']),
+    ('periodic table', None, 'Periodic Table', ['[OK]:Detail']),
     # the physical constants
     ('speed of light', None, 'Speed of light  Constants', ['Universal', '299792458']),
     ('gravity', None, 'Standard gravity  Constants', ['Adopted Values', '9.80665']),
@@ -117,7 +117,7 @@ Q = [
     ('avogadro', None, 'Avogadro constant  Constants', ['Physico-Chemical']),
     ('boltzmann', None, 'Boltzmann constant  Constants', ['Physico-Chemical']),
     ('electron mass', None, 'Electron mass  Constants', ['Atomic & Nuclear']),
-    ('physical constants', None, 'Physical Constants  Database', ['Universal', 'Adopted Values']),
+    ('physical constants', None, 'Physical Constants  CATALOG', ['Universal', 'Adopted Values']),
     # AQA's short forms
     ('sd', None, 'Mean, SD, quartiles  1-Variable', ['List 1']),
     ('hcf', None, 'GCD(,)  GCD', ['GCD(']),

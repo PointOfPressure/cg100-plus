@@ -26,6 +26,8 @@ static void drop_one(int s, int i)
 }
 static void drop(int s) { while(n[s]) drop_one(s, n[s] - 1); }
 
+void undo_grid_reset(void) { drop(0); drop(1); owner = NULL; }
+
 static void push(int s, undo_grid_t const *g)
 {
     int size = 0;

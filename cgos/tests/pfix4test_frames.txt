@@ -1,4 +1,4 @@
-Q11 statpts typed: min and max (was No Stationary Points) 068e89ae9c7a8ff1
+Q11 statpts typed: min and max (was No Stationary Points) f1af7e8cc2ae6503
 Q11 statpts + off: search is + on only, typed the same 5ac3a485e39bc850
 Q11 statpts Working page 1: term by term 2c6a5e73485d6cfa
 Q11 statpts Working page 2: dy/dx = 0, y = 4/x e47272f0c45f54c1
@@ -22,23 +22,23 @@ Cartesian with no range: says the range decides 3335aada30a6c66e
 Cartesian one end only: asks for both 8152ec3790f2794d
 Q2 Recursion Behaviour: convergent to 0, oscillating c59391b3d4f0b51d
 Recursion Behaviour u+2: divergent, increasing c3c99d0e941dbcb0
-Recursion Behaviour -u from 1: periodic 2 94b865fd59dae2b5
+Recursion Behaviour -u from 1: periodic 2 f894569e54501573
 Recursion Behaviour 0.5u+1 from 0: convergent to 2, increasing 22fac38a6859c644
 Recursion Behaviour 1-0.5u from 0: convergent to 2/3, oscillating 2fb502e16d43753e
 Recursion TOOLS + off: no Behaviour b28fc7dee3c5ca98
-Q3 logcombine typed: log_3 2 d5516ee56977264b
-Q3 simplify typed: log_3 2 6ed03954c7c56298
-d/dx template at x=1: the tangent row 1e78a45cfc21d53f
+Q3 logcombine typed: log_3 2 85c8a2fba77d04e0
+Q3 simplify typed: log_3 2 e731ea356ca459d7
+d/dx template at x=1: the tangent row d9cafdd0509814ac
 d/dx template: Working with tangent and normal a3bf56b3d526c096
 d/dx template + off: Casio only 43f8a712fc3386ca
-search ARITH: Arithmetic Series first 859b84daec37fd07
+search ARITH: Arithmetic Series first 9a95b734245ccbc6
 search ARITH EXE: the form opens d7065cae666bfc55
-search GEOM: Geometric Series first 00f9f3c86cfc3258
+search GEOM: Geometric Series first 3f93dbddf5b5d94a
 search SMALL EXE: Small Angles opens 3bc7295440e63301
-search TANGENT: where the screens are 866ccfac8b8e65d2
+search TANGENT: where the screens are 316a068b087a02cd
 search TANGENT EXE: the route a2ae31e427f4fcf8
-search COT: the entry 9811a8e114e57d0c
+search COT: the entry 513600d65ee74af0
 search COT EXE: types cot( b7a487f90a343f54
-search SEC: the entry c56166699a76b978
-search CLOSEST: what exists 6b0f81851f73d864
-search COMPOS: compose() still first 55a602c9c5b59a62
+search SEC: the entry bd852cc55ced7f26
+search CLOSEST: what exists da08211777214dc2
+search COMPOS: compose() still first 2803957fc4135470

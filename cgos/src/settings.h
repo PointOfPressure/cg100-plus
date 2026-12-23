@@ -135,6 +135,7 @@ extern uint8_t set_v[SI_COUNT];
 extern int32_t set_gridspace;
 /* BOOT1: the start flag file (CUSTART.BIN) made to agree with Start in CG100+:
    written when it is On, deleted when Off. Nothing is written if it already agrees. */
+bool settings_start_on(void);
 void settings_start_sync(void);
 /* CLK1: the CPU clock follows Power Mode (Normal whenever CG100+'s extras are off) */
 void settings_power_apply(void);
@@ -193,19 +194,22 @@ bool settings_unsaved(void);
 void calc_load_settings(void);
 void settings_angle_toggle(void);     /* GT5: SHIFT SETTINGS */
 /* SET2: the values pushed to the parts that keep their own copy (ev_angle, ev_complex, m2_lower),
-   after a value is set outside settings_run (System > CG100+) */
+   after a value is set outside settings_run (System) */
 void settings_apply(void);
 /* SET2: settings_run with row sel lit (a setting picked in search) */
 void settings_run_at(uint8_t const *items, int n, int sel, void (*draw_behind)(void));
 
 /* SET2: every setting by its name, for the search (catalog.c): Casio's in each app's Settings list
-   and in System, and CG100+'s own (System > CG100+). The label ("Grid"), where it is
+   and in System, and CG100+'s own (System). The label ("Grid"), where it is
    ("Graph&Table Settings"), words a student may type for it; open goes straight to it (the
    app's Settings list with the row lit, or the System page with its row lit) and returns true
    when it was left with HOME */
-enum { SP_BACKLIGHT, SP_POWER, SP_BATTERY, SP_CSV, SP_CAPTURE, SP_LANGUAGE, SP_COUNTRY, SP_USER, SP_RESET, SP_CG, SP_DISPLAY,
-       SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
-#define CG_FULL 254          /* Display Settings' Full Screen row (not in set_v: os_full_screen) */
+enum { SP_MENU, SP_DISPLAY, SP_POWER, SP_BATTERY, SP_CSV, SP_USER, SP_VERSION, SP_RESET, SP_CG };    /* SYS3: System's pages (SP_MENU: its list) */
+/* System's rows that are not in set_v: the OS's own values, and Full Screen (os_full_screen) */
+bool sys_item_shown(int item);      /* sysapp.c: whether a row does something on this OS */
+enum { CGI_LEVEL = 246, CGI_DIM, CGI_OFF, CGI_BATT, CGI_LOG, CGI_LANG, CGI_COUNTRY, CG_FULL };
+/* what System > Version says CG100+ is (the build's date follows it) */
+#define CG_VERSION "1.1.0"
 int settings_search_count(void);
 char const *settings_search_label(int i);
 char const *settings_search_where(int i);

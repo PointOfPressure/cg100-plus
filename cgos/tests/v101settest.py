@@ -42,17 +42,19 @@ def check(name, ok, why=''):
 #--- 1. sim ----------------------------------------------------------------------------------------------------
 # CG100+'s rows (+ on), how each is changed (a toggle: OK; a pop-up: OK, then a choice's number
 # key: its first row is lit, whichever is ticked)
-# V110FIXES: each on Casio's own page now: the keys from HOME that light it
-DISP, POWER, BATT = ('TAN' + ' DOWN' * n + ' OK' for n in (4, 5, 6))
+# SYS3: they are in System's Display, Power and Battery ; the maths ones are Calculate's Settings' last rows
+D, P, B = 'TAN OK', 'TAN DOWN OK', 'TAN DOWN DOWN OK'
 SETT = '1 SETTINGS'
-ROWS = [('Theme', 'OK RIGHT OK', DISP + ' DOWN'), ('Full Screen', 'OK', DISP + ' DOWN DOWN'),
-        ('Power-off Effect', 'OK 2', DISP + ' DOWN DOWN DOWN'),
-        ('Power Mode', 'OK 3', POWER + ' DOWN DOWN'), ('Start in CG100+', 'OK 1', POWER + ' UP'),
-        ('Battery Warning', 'OK', BATT + ' UP'), ('Lowercase Letters', 'OK', SETT + ' UP'),
+ROWS = [('Theme', 'OK RIGHT OK', D), ('Full Screen', 'OK', D + ' DOWN'), ('Power-off Effect', 'OK 2', P + ' DOWN'),
+        ('Power Mode', 'OK 3', P + ' DOWN DOWN'), ('Start in CG100+', 'OK', P + ' DOWN DOWN DOWN'), ('Battery Warning', 'OK', B + ' DOWN'),
+        ('Large Text', 'OK', D + ' UP UP UP UP'), ('Colour-blind Safe', 'OK', D + ' UP UP UP'),
+        ('Menu Animations', 'OK', D + ' UP'),
         ('Answer Form', 'OK 2', SETT + ' UP' * 5),          # (2: Index)
-        ('Unlimited Integers', 'OK', SETT + ' UP' * 4), ('Error Reasons', 'OK', SETT + ' UP' * 2),
-        ('Exact ln and e', 'OK', SETT + ' UP' * 3)]
-ROUTE = DISP
+        ('Unlimited Integers', 'OK', SETT + ' UP' * 4), ('Error Reasons', 'OK', SETT + ' UP' * 3),
+        ('Exact ln and e', 'OK', SETT + ' UP' * 2)]
+# (not Question on HOME: it moves HOME's letters, TAN with them)
+ROUTE = D
+AT_ONCE = ('Start in CG100+',)     # its files are written as it is flipped: a power cycle can come before the pause
 
 
 def sim(keys, store):
@@ -84,8 +86,9 @@ def row_case(r):
         rc0, before, _ = sim(to, st)
         rc, after, ev = sim(to + ' ' + change + ' IDLE', st)
         keyw = sum(writes_after(ev, i) for i in range(nto, nto + nch))
-        out.append(('%s: its key writes no file, the pause writes CG100P.CFG once' % name,
-                    rc == 0 and keyw == 0 and writes_after(ev, nto + nch) == 1,
+        now = name in AT_ONCE
+        out.append(('%s: %s' % (name, 'its key writes CG100P.CFG once, the pause nothing' if now else 'its key writes no file, the pause writes CG100P.CFG once'),
+                    rc == 0 and keyw == now and writes_after(ev, nto + nch) == (not now),
                     'key %d, pause %d' % (keyw, writes_after(ev, nto + nch))))
         rc2, again, _ = sim(to, st)
         out.append(('%s: changed, and kept after the pause' % name, after != before and again == after, ''))
@@ -101,14 +104,14 @@ def row_case(r):
         rc2, again, _ = sim('HOME ' + to, st)
         rc3, want, _ = sim(to + ' ' + change, tempfile.mkdtemp())
         out.append(('%s: SHIFT AC straight away: written before the off, kept' % name,
-                    offw == 1 and again == want, 'off writes %d' % offw))
+                    offw == (name not in AT_ONCE) and again == want, 'off writes %d' % offw))
     return out
 
 
 def twice():
     with tempfile.TemporaryDirectory() as st:
         sim(ROUTE + ' BACK', st)
-        to = ROUTE + ' DOWN DOWN'
+        to = ROUTE + ' DOWN'
         rc0, before, _ = sim(to, st)
         rc, after, ev = sim(to + ' OK OK IDLE', st)
         n = sum('CG100P.CFG' in l for l in ev)

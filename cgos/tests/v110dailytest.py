@@ -179,7 +179,9 @@ check('paste-sheet-list', has(t, '{') and has(t, '}'), 'a column of cells: a lis
 for k in ('1', '7', 'SHIFT', 'AC', 'RIGHT'):
     check('shift-' + k.lower(), R('shift-' + k)[0] == R('shift-' + k, True)[0], 'SHIFT %s on a result: as before' % k)
 check('shift-held', R('shift-held')[0] != R('shift-SHIFT', True)[0], 'SHIFT alone: held back for the next key (its icon shown)')
-check('shift-calc-clip', R('shift-calc-clip')[0] == R('shift-calc-clip', True)[0], "Calculate's own SHIFT 0 (CLIP) as before")
+_a, _b = R('shift-calc-clip')[0], R('shift-calc-clip', True)[0]
+check('shift-calc-clip', len(_a) == len(_b) and sum(_a[i:i + 3] != _b[i:i + 3] for i in range(len(_a) % 3, len(_a), 3)) <= 2,
+      "Calculate's own SHIFT 0 (CLIP) as before (+ on: the lit row's two right corners are square)")
 
 # 4. held keys: lib/keys.c on the host, the device's tickless waits
 exe = '/tmp/v110dkeys_%d' % os.getpid()

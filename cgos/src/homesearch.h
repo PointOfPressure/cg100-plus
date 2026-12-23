@@ -2,8 +2,8 @@
    It is Calculate's search (catalog.c: catalog_search, search_fill, the same scores and order) with
    catalog_home set: besides Catalog items, topic screens and settings it lists what only HOME can open:
    every app, Equation / Distribution / Statistics screens, the Formula Solver forms, Solve a Question's
-   types, Database (the Periodic Table's elements by name, symbol or number, the physical constants,
-   My files by name), Help. OK opens the screen, BACK comes back to the list, HOME goes HOME.
+   types, the Periodic Table's elements by name, symbol or number, the physical constants, My files
+   by name, Help. OK opens the screen, BACK comes back to the list, HOME goes HOME.
 
    Other jobs add their screens here: a row in hs_rows[] (homesearch.c) with its label ("Name  Where"),
    the words a student would type for it, and how it opens (a kind below, or a new kind and its case in
@@ -24,7 +24,8 @@ enum { HS_APP,          /* a: the app (apps.h, HOME order) */
        HS_FREEBODY,     /* the Formula Solver's Free Body */
        HS_G3D,          /* V110G3D: 3D Graph, at a template (a: Line, Plane, Sphere, Cylinder, Cone) */
        HS_CALCF,        /* Calculate's TOOLS form a, row b (xq_calc_form; an answer OK'd goes to Calculate) */
-       HS_DB,           /* Database: a 0 the Periodic Table, 1 the Physical Constants, 2 My files */
+       HS_DB,           /* a: 1 the Physical Constants, 2 eActivity (My files is a row of it) */
+       HS_LINK,         /* Link */
        HS_HELP,         /* Calculate's Help page */
        HS_FIN };        /* Financial's calculation a (fin.h FM_*), its Setup */
 #define HSF_OVERRIDE 1  /* not listed itself: what catalog.c's topic row of the same label opens from HOME */
@@ -66,6 +67,7 @@ int hs_open_const(int i);
 int hs_open_file(int i);
 
 /* home.c: app a opened from the search, as main.c's loop opens one (os_from_search set while it runs) */
+int home_eact(void) __attribute__((weak));
 int home_open_app(int a) __attribute__((weak));     /* (weak: tests link src/ without home.c) */
 extern bool os_from_search;     /* an app opened by HOME's search: BACK where it opened leaves it */
 
@@ -74,8 +76,7 @@ void dist_preset(int d);
 void stat_preset(int st, int which);
 void eq_preset(int t);
 void fin_preset(int m);                 /* fin.c: Financial opens at calculation m's Setup; BACK there leaves it */
-void db_preset(int what, int arg);      /* what as HS_DB's a (3: Formulae, V110MERGE2); arg: the element, constant or file, -1 none;
-                                           Formulae: catalog.c's SC_LEARN a (0 its list, else learn_open(arg - 1)) */
+void db_preset(int what, int arg);      /* app 11: what 0 the Periodic Table at element arg, 1 the constants at arg, -1 none */
 bool db_elem_open(int n);               /* dbtable.c: the element's page; true: HOME */
 bool db_const_open(int i);              /* dbconst.c: the constant lit in its list; true: HOME */
 int cudb_search_titles(char ***titles); /* cudb.c: every My files title (Casio text), one malloc'd block; the count */

@@ -67,8 +67,8 @@ sy = open('../../lib/sys.c').read()
 check('src: lib/sys.c: cg_init waits for keys only when one is down (30 ms of every start)',
       re.search(r'if\(key_any_down\(\)\)\s*key_wait_release\(\);', sy) is not None)
 sa, ob, ohk = open('../src/sysapp.c').read(), open('../src/onboard.c').read(), open('../src/oshook.c').read()
-check('src: Start in CG100+ refused with a reason in Power Properties and the welcome tour (sys_start_no)',
-      'sys_start_no(draw_power)' in sa and 'sys_start_no(draw_behind)' in ob and 'cg_load_tag(0x21)' in ohk
+check('src: Start in CG100+ refused with a reason in System > Power and the welcome tour (sys_start_no)',
+      'sys_start_no(behind)' in sa and 'sys_start_no(draw_behind)' in ob and 'cg_load_tag(0x21)' in ohk
       and '(oshook_present() & 4)' in ohk)
 pr = open('../../lib/putrecv.c').read()
 lz = re.search(r'(__attribute__\(\(optimize\("O2"\)\)\)\s*)?int cg_lz_unpack\(.*?\n}\n', pr, re.S)
@@ -179,10 +179,10 @@ def texts(err):
     return [l.split(' ', 3)[3] for l in err[i:].splitlines() if l.startswith('TEXT ') and len(l.split(' ', 3)) == 4]
 
 
-ROW = 'TAN DOWN DOWN DOWN DOWN DOWN OK UP'      # V110FIXES: System, Power Properties, Start in CG100+ (On, Off: a list)
+ROW = 'TAN DOWN OK UP'      # System > Power, Start in CG100+ (a switch)
 jobs = {
-    'row': (ROW, {}), 'ok': (ROW + ' OK 1', {}), 'ns1': (ROW + ' OK 1', {'SIM_NOSTART': '1'}),
-    'ns2': (ROW + ' OK 1', {'SIM_NOSTART': '2'}), 'ns1b': (ROW + ' OK 1 EXE', {'SIM_NOSTART': '1'}),
+    'row': (ROW, {}), 'ok': (ROW + ' OK', {}), 'ns1': (ROW + ' OK', {'SIM_NOSTART': '1'}),
+    'ns2': (ROW + ' OK', {'SIM_NOSTART': '2'}), 'ns1b': (ROW + ' OK EXE', {'SIM_NOSTART': '1'}),
     'tour': ('OK OK OK OK OK OK UP UP OK', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
     'tourb': ('OK OK OK OK OK OK UP UP OK EXE', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
     'tour0': ('OK OK OK OK OK OK UP UP', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
@@ -282,8 +282,8 @@ if not os.path.exists(NOHOOK) or open(NOHOOK, 'rb').read() != bytes(fb):
 nh, _ = installed('nohook', E.TOUR_START_OFF, flash=NOHOOK)
 EXIT = ['TOOLS', 'wait=500', 'EXE', 'wait=3000', 'HOME', 'wait=1500']
 SYSROW = lambda n: ['TAN', 'wait=400'] + ['DOWN', 'wait=300'] * n + ['OK', 'wait=600']
-PAGE = SYSROW(4) + ['DOWN', 'wait=300'] * 3       # Display Settings: Power-off Effect
-STARTROW = SYSROW(5) + ['UP', 'wait=300']         # Power Properties: Start in CG100+
+PAGE = SYSROW(1) + ['DOWN', 'wait=300']           # System > Power: Power-off Effect
+STARTROW = SYSROW(1) + ['UP', 'wait=300']         # System > Power: Start in CG100+
 FX = lambda n: PAGE + ['OK', 'wait=400', n, 'wait=800', 'HOME', 'wait=3500']
 
 

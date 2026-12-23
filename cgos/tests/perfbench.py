@@ -40,7 +40,7 @@ STAT100 = ' '.join(' '.join(str(10 + (i * 37) % 61)) + ' EXE' for i in range(100
 SC = 'SIN XTT RPAR EXE COS XTT RPAR EXE'
 SEMI = 'SQRT 4 MINUS XTT SQUARE EXE MINUS SQRT 4 MINUS XTT SQUARE EXE'     # V1GRAPH: a circle as two halves
 CIRC = 'XTT SQUARE PLUS ALPHA MINUS SQUARE SHIFT LPAR 4 EXE'                  # V1GRAPH: x^2+y^2=4 typed in y1: an Eq row (+ on)
-THEME = 'TAN DOWN DOWN DOWN DOWN OK DOWN'      # V110FIXES: System (TAN), Display Settings, its Theme row
+THEME = 'TAN OK'      # System (TAN), Display, its Theme row
 
 # (name, what it is, keys from HOME, keys measured (the rest only lead there), extra env)
 SEQ = [
