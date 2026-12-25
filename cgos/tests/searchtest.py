@@ -408,7 +408,7 @@ LIST = [
     # "putback": added at the end) listed. The label's words are no "no", "both" or "put": P (its score-0 commands first), PUT,
     # NO, BOTH (Independent events first: checked above) and PLACES (Casio's decimal places row) don't have it on their page
     ('REPLACE', ALO, 'first'), ('REPLACED', ALO, 'first'), ('REPLACEMENT', ALO, 'first'), ('PUTBACK', ALO, 'first'),
-    ('BACK', ALO, 'listed'), ('P', ALO, 'not listed'), ('PUT', ALO, 'not listed'),
+    ('BACK', ALO, 'listed'), ('P', ALO, 'not listed'), ('PUT', ALO, 'third'),     # V200UX: PUT begins "putback": under Casio's two Put rows
     ('NO', ALO, 'not listed'), ('BOTH', ALO, 'not listed'), ('PLACES', ALO, 'not listed'),
     # Jun24 Q13, Q18(a): the questions' other words; PROBABILIT keeps the counts row first, EVENT Independent events first;
     # Paper 1/2's words and REGION keep their command first (the row is never listed for them: checked below)

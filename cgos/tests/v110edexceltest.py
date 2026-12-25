@@ -95,17 +95,18 @@ def stored(keys, before=None, **env):
         cfg = open(f, 'rb').read() if os.path.exists(f) else b''
         return r, cfg, (run('', None, SIM_STORE=st) if cfg else None)
 find = ['HOME', 'CATALOG'] + word('exam board')
+ROW = ['HOME', '1', 'SETTINGS'] + ['UP'] * 7        # Calculate's Settings, on Exam Board
 r = run(find, None)
 check('HOME search EXAM BOARD: the setting first', any('Exam Board' in t for t in r['texts'][:3]), r['texts'][:6])
 r = run(['HOME', 'CATALOG'] + word('edexcel'), None)
 check('HOME search EDEXCEL finds it', 'Exam Board' in joined(r), joined(r))
 r = run(find + ['EXE'], None)
-check('... opens Calculate\'s Settings on its row: AQA', 'Exam Board' in joined(r) and 'AQA' in joined(r) and 'Edexcel' not in joined(r), joined(r))
+check('... opens My Subjects at once: AQA', 'Exam Board' not in joined(r) and 'AQA' in joined(r) and 'Edexcel' not in joined(r), joined(r))
+r = run(ROW + ['EXE'], None)
+check('Calculate > SETTINGS > Exam Board opens it too, on A-level Maths', r['texts'][:3] == ['My Subjects', 'A-level Maths', 'AQA'], joined(r))
 r = run(find + ['EXE', 'EXE'], None)
-check('... and that row My Subjects, on A-level Maths', r['texts'][:3] == ['My Subjects', 'A-level Maths', 'AQA'], joined(r))
-r = run(find + ['EXE', 'EXE', 'EXE'], None)
 check('its list: AQA, then Edexcel', [t for t in r['texts'] if t in ('AQA', 'Edexcel')][-2:] == ['AQA', 'Edexcel'], joined(r))
-r, cfg, _ = stored(find + ['EXE', 'EXE', 'EXE', 'DOWN', 'EXE', 'BACK', 'BACK', 'HOME'])
+r, cfg, _ = stored(find + ['EXE', 'EXE', 'DOWN', 'EXE', 'BACK', 'HOME'])
 check('Edexcel chosen is saved', len(cfg) > 12 + BOARD and cfg[12 + BOARD] == 1, cfg[:12].hex())
 r = run(find + ['EXE'], None, SIM_VANILLA='1')
 check('extras off: no such setting', 'Exam Board' not in joined(r), joined(r))
@@ -113,7 +114,7 @@ a, b = run('HOME', 1, SIM_VANILLA='1'), run('HOME', None, SIM_VANILLA='1')
 check('extras off: HOME the same with Edexcel saved', a['frame'] == b['frame'])
 
 #--- 2. the tour ----------------------------------------------------------------------------------------------------
-Q = ['RIGHT'] * 5
+Q = ['RIGHT'] * 5 + ['DOWN']               # (V200UX: Next is lit first; DOWN goes round to A-level Maths)
 r = run(Q, None, SIM_ONBOARD='1')
 check('tour: What do you study? A-level Maths with AQA is ticked', r['texts'][:3] == ['What do you study?', 'A-level Maths', 'AQA'], joined(r))
 r = run(Q + ['OK'], None, SIM_ONBOARD='1')
@@ -242,7 +243,9 @@ PICK = ['HOME', 'CATALOG'] + word('question') + ['EXE']
 def form(t, *f):
     """a type by its words, its fields: None empty, a number: that many DOWN in a choice, else typed"""
     ks = PICK + word(t) + ['EXE']
-    for v in f: ks += ['EXE'] if v is None else ['EXE'] + ['DOWN'] * v + ['EXE'] if isinstance(v, int) else tok(v) + ['EXE']
+    for v in f[:-1]: ks += ['EXE'] if v is None else ['EXE'] + ['DOWN'] * v + ['EXE'] if isinstance(v, int) else tok(v) + ['EXE']
+    v = f[-1]                               # (V200UX: a number at the end is the Accuracy row's: OK opens it, EXE goes past it)
+    ks += ['EXE'] if v is None else ['OK'] + ['DOWN'] * v + ['OK'] if isinstance(v, int) else tok(v) + ['EXE']
     return ks + ['NEXTTAB']
 def every(ks, board):
     """the answers (all of them: the Result tab scrolled) and the Working"""
@@ -306,7 +309,7 @@ SHOTS = [('list', FORM, DB), ('booklet', FORM + ' EXE', DB), ('integrals', FORM 
          ('know', FORM + ' DOWN EXE', DB), ('gcse', FORM + ' DOWN DOWN EXE', DB), ('tables', TAB, DB), ('binomial', TAB + ' EXE', DB), ('binomial50', TAB + ' EXE' + ' LEFT' * 11 + ' UP', DB),
          ('normal', TAB + ' DOWN EXE', DB), ('pmcc', TAB + ' DOWN DOWN EXE', DB), ('random', TAB + ' UP EXE', DB),
          ('binomial_full', TAB + ' EXE', dict(DB, SIM_FULL='1')), ('pmcc_theme', TAB + ' DOWN DOWN EXE', dict(DB, SIM_THEME='2')),
-         ('setting', ' '.join(find + ['EXE']), {}), ('subjects', ' '.join(find + ['EXE', 'EXE']), {}), ('board_list', ' '.join(find + ['EXE', 'EXE', 'EXE']), {}), ('tour', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_BOARD='0')), ('tour_full', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_FULL='1', SIM_BOARD='0')),
+         ('setting', ' '.join(ROW), {}), ('subjects', ' '.join(find + ['EXE']), {}), ('board_list', ' '.join(find + ['EXE', 'EXE']), {}), ('tour', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_BOARD='0')), ('tour_full', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_FULL='1', SIM_BOARD='0')),
          ('approx_form', ' '.join(PICK + word('normal approximation') + ['EXE']), {}), ('approx', ' '.join(Qs[1][1]), {}),
          ('ladder_form', ' '.join(PICK + word('ladder') + ['EXE']), {}), ('ladder', ' '.join(Qs[13][1]), {}), ('ntest', ' '.join(Qs[7][1]), {}), ('btest', ' '.join(Qs[6][1]), {})]
 def ppm(out):

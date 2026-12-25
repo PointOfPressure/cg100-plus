@@ -508,7 +508,7 @@ static bool open_popup(int k, cursor_t *c, void (*behind)(void))
         varmenu_whole_frame = false;
         return true;
     }
-    if(k == K_CATALOG && keypad_mod() == 0) {
+    if(k == K_CATALOG && (keypad_mod() == 0 || (os_extras && keypad_mod() == 1))) {      /* (V200UX: SHIFT CATALOG, the search) */
         catalog_behind = behind;
         popup_whole_frame = true;
         catalog_solid_edge = true;      /* measured: the panel's bottom right corner solid over the tabs */

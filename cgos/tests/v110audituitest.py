@@ -108,7 +108,7 @@ for w, whole, tail in (('PMCC', 'r is -1 to 1 only; r>0: rise, r<0: fall', 'fall
     # the frame's right side (x 360-361 at the panel's middle rows) is one unbroken black line
     p = pix(r[1])
     check('message: %s: the frame whole on the right' % w, any(all(p(x, y) == (0, 0, 0) for y in range(95, 165)) for x in range(357, 365)))
-r = sim(search('TANGENT'))
+r = sim(search('TANGENT')[:-3] + 'DOWN EXE')
 check('message: a line that just fits stays one line', any(t.endswith('TOOLS >') for t in texts(r[2])), texts(r[2])[-4:])
 AP = '1 SHIFT CATALOG ' + word('ARITHMETIC SEQUENCE') + ' EXE '
 r = sim(AP + '3 COMMA 7 COMMA 1 2 EXE')

@@ -130,7 +130,8 @@ SYS = lambda n: 'TAN' + ' DOWN' * n + ' OK'
 ROWS = [   # name, page's title, keys from HOME
     ('Theme', 'Display Settings', SYS(4) + ' DOWN'), ('Full Screen', 'Display Settings', SYS(4) + ' DOWN' * 2),
     ('Power-off', 'Display Settings', SYS(4) + ' DOWN' * 3), ('Large Text', 'Display Settings', SYS(4) + ' DOWN' * 5),
-    ('Colour-blind Safe', 'Display Settings', SYS(4) + ' DOWN' * 6), ('Question on HOME', 'Display Settings', SYS(4) + ' DOWN' * 8),
+    ('Colour-blind Safe', 'Display Settings', SYS(4) + ' DOWN' * 6), ('Question on HOME', 'System > CG100+', SYS(10) + ' DOWN'),      # (V200UX: with CG100+'s other rows)
+   
     ('Power Mode', 'Power Properties', SYS(5) + ' DOWN' * 2), ('Start in CG100+', 'Power Properties', SYS(5) + ' DOWN' * 3),
     ('Battery Warning', 'Battery Settings', SYS(6) + ' DOWN' * 2),
     ('Answer Form', 'Calculate Settings', '1 SETTINGS' + ' DOWN' * 10), ('Unlimited Integers', 'Calculate Settings', '1 SETTINGS' + ' DOWN' * 11),
@@ -153,7 +154,7 @@ def row(r):
 
 for name, page, t, where, same, t2, out, o2 in ThreadPoolExecutor(8).map(row, ROWS):
     label = name + (':' if page == 'Power Properties' else '')
-    check('settings: %s is on %s' % (name, page), label in t and (page in t or 'Settings' in t or page == 'Calculate Settings'), t)
+    check('settings: %s is on %s' % (name, page), label in t and (page.split(' > ')[-1] in t or 'Settings' in t or page == 'Calculate Settings'), t)
     check('settings: %s: search says %s' % (name, page), where == name + '  ' + page or where == name, where)
     if page == 'Calculate Settings':        # (over HOME, not Calculate: the popup's own box; the row on its page)
         check('settings: %s: search opens its list with it' % name, name in t2 and 'Settings' in t2, t2)

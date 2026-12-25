@@ -50,7 +50,11 @@ def slow_storage():
 
 
 def keys_of(log):
-    return [(float(t), int(r, 16)) for a, t, r in re.findall(r'^BP (\w+) ([\d.]+) r4=(\w+)', log, re.M) if a == FILTER and r != 'ffffffff']
+    """(the emulator stops once or twice at the same instruction, as the function lies: v200animemu.hits)"""
+    h = []
+    for a, t, r in re.findall(r'^BP (\w+) ([\d.]+) r4=(\w+)', log, re.M):
+        if a == FILTER and r != 'ffffffff' and not (h and h[-1][1] == int(r, 16) and float(t) - h[-1][0] < .2): h.append((float(t), int(r, 16)))
+    return h
 
 
 def press(st, pre, opener, off, key, slow=()):
@@ -143,7 +147,7 @@ if 'held' in PARTS:
     st = state()
     for name, pre, key, ms, want in (('Calculate', ['1', '1'], '2', 300, (1,)), ('Calculate', ['1', '1'], '2', 400, (1,)), ('Calculate', ['1', '1'], '2', 1000, (11, 12)),
                                      ('Calculate', ['1', '1'], '2', 3000, (50, 51, 52)), ('HOME\'s search', ['CATALOG'], '7', 400, (1,)),
-                                     ('HOME\'s search', ['CATALOG'], '7', 2000, tuple(range(12, 33))), ('HOME: a shortcut', [], '1', 2000, (1,)),
+                                     ('HOME\'s search', ['CATALOG'], '7', 2000, tuple(range(9, 33))), ('HOME: a shortcut', [], '1', 2000, (1,)),
                                      ('Tools: a choice', ['1', 'TOOLS'], '2', 2000, (1,))):
         o = A.drv('load=' + st, *[x for q in pre for x in ('press=' + q, 'wait=900')], 'slice=1', 'bpt=%s:80' % FILTER, 't0', 'down=' + key, 'wait=%d' % ms, 'up=' + key, 'wait=1000')
         t = [a for a, _ in keys_of(o.split('\nt0')[-1])]

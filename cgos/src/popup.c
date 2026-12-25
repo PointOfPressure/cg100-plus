@@ -643,12 +643,14 @@ void popup_draw_top(char const *title, popitem_t const *items, int n, int sel, i
     drawing_only = was;
 }
 
-/* Key that picks item i directly: 1-9, 0, then A-E (XTT, FRAC, SQRT, POW, x²) */
+/* Key that picks item i directly: 1-9, 0, then A-E (XTT, FRAC, SQRT, POW, x²); F-K are CG100+'s longer lists' (V200UX: their badges
+   were there, their keys did nothing) */
+#define PICKS (BADGES + 6)
 static int pick_key(int i)
 {
-    static int const keys[BADGES] = { K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_0,
-        K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE };
-    return i < BADGES ? keys[i] : -1;
+    static int const keys[PICKS] = { K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_0,
+        K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE, K_EXP, K_COMMA, K_SIN, K_COS, K_TAN, K_LPAR };
+    return i < (os_extras ? PICKS : BADGES) ? keys[i] : -1;
 }
 
 int list_page(int k, int sel, int top, int vis, int n)
@@ -660,13 +662,13 @@ int list_page(int k, int sel, int top, int vis, int n)
 }
 
 /* cards.h's two that the menus use too: here, for cards.c is in Geometry and Financial's part, and a menu may not open that.
-   card_key: which choice a key is (0 up), from the top of the whole list as Casio's popups count; 0 the tenth, then A to E
-   with ALPHA; -1: none */
+   card_key: which choice a key is (0 up), from the top of the whole list as Casio's popups count; 0 the tenth, then A to E,
+   with ALPHA or (V200UX: as on HOME and in every popup) without; -1: none */
 int card_key(int k, int n)
 {
     bool const alpha = keypad_mod() == 2 || keypad_mod() == 3;
     if(!os_extras) return -1;
-    for(int i = alpha ? 10 : 0; i < (alpha ? BADGES : 10) && i < n; i++) if(k == pick_key(i)) return i;
+    for(int i = alpha ? 10 : 0; i < BADGES && i < n; i++) if(k == pick_key(i)) return i;
     return -1;
 }
 int card_number(int x, int y, int i, uint16_t ink, uint16_t bg, int c0, int c1)
@@ -688,13 +690,12 @@ void menu_number(int x, int y, int i, uint16_t ink)
 }
 osfont_t menu_fit(char const *(*name)(int), int n, int *x)
 {
-    int w = 0, end = at_right(360);
-    for(int i = 0; i < n; i++) { int t = os_text_width(OSF_MATH, name(i)); if(t > w) w = t; }
-    osfont_t f = 18 + w > end ? OSF_MENU : OSF_MATH;
+    /* V200UX: always the menu letters. It was the maths ones where every name of a list had room in them: Chemistry's own list large,
+       every list it opens small */
+    int const end = at_right(360);
     *x = MENU_X;
-    if(f == OSF_MATH) return f;          /* (the widest there ends 3 px nearer the chevron, still clear of it) */
     for(int i = 0; i < n; i++) if(*x + os_text_width(OSF_MENU, name(i)) > end) *x = 18;
-    return f;
+    return OSF_MENU;
 }
 int menu_num_key(int k, int n)
 {
@@ -800,7 +801,7 @@ int popup_list_top(char const *title, popitem_t const *items, int n, int sel, in
                 if(i & POP_TOP) top = sel > n - POP_ROWS ? n > POP_ROWS ? n - POP_ROWS : 0 : sel;
             }
         }
-        else for(int i = 0; i < n && i < BADGES; i++)
+        else for(int i = 0; i < n && i < (os_extras ? PICKS : BADGES); i++)
             if(k == pick_key(i) && (!after_mod || (after_mod == 2 && i >= 10))) { keypad_mod_clear(); sel = i; goto done; }
         if(popup_exit_also && k == popup_exit_also) { sel = -1; popup_exit_key = k; break; }
         /* V110AUDITGRAPH: AC in a list with another title closes the ones it came from too */
@@ -948,7 +949,7 @@ static int choose(char const *title, char const *const *items, int n, int checke
         popup_whole_frame = wf;
         return r;
     }
-    int sel = 0, dx = plain ? CH_PLAIN_DX : CH_DX;
+    int sel = at > 0 && at < n ? at : 0, dx = plain ? CH_PLAIN_DX : CH_DX;
     int cy = n == 4 && !plain ? 35 : CH_Y;      /* V200COUNTRY: four rows (System > Country) start where the list popup does (measured) */
     bool first = true, big = large_items(items, n, TEXT_X + dx);  /* V110FILES: Large Text */
     os_type_stop();
@@ -1099,6 +1100,21 @@ bool popup_input(char const *label, expr_t *e, void (*behind)(void), int first)
 /* A message in the error panel (warning icon), one or two lines; any key
    closes it. Measured: Graph&Table Modify "Equation does not / have a
    parameter ." lines at y 86 and 104; one line sits at 104 (Calculate). */
+/* V200UX: a tip (where something is, a fact) in the same panel: a blue i, where a mistake has Casio's red triangle. For the next message only */
+bool popup_tip;
+#define TIP_X1 (OS_X + 70 - ERR_X)      /* the triangle's place ends */
+static void tip_icon(void)
+{
+    static uint8_t const half[10] = { 3, 6, 7, 8, 9, 9, 10, 10, 10, 10 };       /* the disc's rows, from its top */
+    int const cx = ERR_X + 11 + 10, cy = ERR_Y + ERR_H / 2;
+    for(int r = -10; r < 10; r++) {
+        int h = half[r < 0 ? r + 10 : 9 - r];
+        for(int c = -h; c < h; c++) {
+            bool dot = c >= -2 && c < 2 && r >= -7 && r < -3, stem = c >= -2 && c < 2 && r >= -1 && r < 7;
+            px(cx + c, cy + r, dot || stem ? OS_WHITE : 0x001f);
+        }
+    }
+}
 static void err_draw(void)
 {
     PANEL_BOX(ERR_X, ERR_Y, ERR_W, ERR_H);     /* V103THEME */
@@ -1108,8 +1124,10 @@ static void err_draw(void)
             PANEL_WHITE4(err_panel, i, c, ERR_W, ERR_X + c, ERR_Y + r)
             int v = (err_panel[i >> 2] >> (6 - 2 * (i & 3))) & 3;
             static uint16_t const col[4] = { 0, OS_WHITE, OS_BLACK, 0xf800 };
+            if(v > 1 && popup_tip && r >= 20 && r < ERR_H - 14 && c >= 11 && c < TIP_X1) v = 1;
             if(v) px(ERR_X + c, ERR_Y + r, col[v]);
         }
+    if(popup_tip) tip_icon();
 }
 
 int popup_msg3_y = 78;          /* (V101GEOM3, cgemu: Geometry's is 8 lower) */
@@ -1157,7 +1175,8 @@ static bool message_long(char const *const *l)
     if(!up) err_draw();
     else {
         stretched_panel(ERR_Y - up, ERR_H + 2 * up, 0);
-        for(int r = 20; r < ERR_H - 14; r++)            /* the triangle, in the middle */
+        if(popup_tip) tip_icon();
+        else for(int r = 20; r < ERR_H - 14; r++)       /* the triangle, in the middle */
             for(int c = 11; c < OS_X + 70 - ERR_X; c++) {
                 int i = r * ERR_W + c, v = (err_panel[i >> 2] >> (6 - 2 * (i & 3))) & 3;
                 if(v > 1) px(ERR_X + c, ERR_Y + r, v == 2 ? OS_BLACK : 0xf800);
@@ -1168,6 +1187,7 @@ static bool message_long(char const *const *l)
 }
 static void message_wait(void)
 {
+    popup_tip = false;
     dupdate();
     os_type_stop();
     os_message_wait();          /* V110AUDITMATHS: SHIFT and ALPHA leave it up (measured) */
@@ -1447,6 +1467,7 @@ static void (*fn_behind)(void);
 char const *popup_filename_foot;    /* V110GEOM: os.h */
 bool popup_filename_space;          /* V200NOTEFIND: [.] types a space (My files' words), and the foot is no Input Symbol */
 bool popup_filename_empty;          /* V101GEOM3: EXE with nothing typed is taken (Geometry's label: none) */
+bool popup_filename_end;            /* V200UX: the cursor after the old name (a theme's): os.h */
 static int fn_x = FN_X;
 void (*popup_filename_icon)(void);  /* V110PYTHON: os.h */
 int (*popup_filename_type)(int k);
@@ -1505,7 +1526,7 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
     int dy = popup_filename_foot ? -24 : title ? 24 : 0;
     fn_x = popup_filename_foot ? popup_filename_empty ? 72 : 54 : popup_filename_x ? popup_filename_x : FN_X;     /* (cgemu: a label's line starts further in than a text's) */
     enum { M_NONE, M_ALPHA, M_LOCK };
-    int mode = M_LOCK, pos = popup_filename_space ? (int)strlen(name) : 0;      /* (My files: after the letter that opened it) */
+    int mode = M_LOCK, pos = popup_filename_space || popup_filename_end ? (int)strlen(name) : 0;      /* (My files: after the letter that opened it) */
     bool shift = false, ok = false, shift_was = false;
     int mode_was = mode;
     fn_from = 0;

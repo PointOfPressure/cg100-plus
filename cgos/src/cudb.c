@@ -1421,7 +1421,7 @@ static void pic_loop(pic_t *pp, bool pdf, cimg_t const *raw)
         else if(key == K_PGDOWN) { sy += VIEW_H - 20; page_on(key, sy, maxy + 1); }
         else if(key == K_PGUP) { sy -= VIEW_H - 20; page_on(key, sy, maxy + 1); }
         /* V200NOTEFIND: where Find is in a note: said here that there is none */
-        else if(key == K_TOOLS) popup_message3("Words in pictures and", "PDF pages can't be", "searched, only titles.", NULL);
+        else if(key == K_TOOLS) popup_tip = true, popup_message3("Words in pictures and", "PDF pages can't be", "searched, only titles.", NULL);
     }
     free(pg.data);
     free(p.off);

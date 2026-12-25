@@ -3238,6 +3238,10 @@ os_next_t calc_run(void)
             if(c == 4 && nhist > 0) {                   /* CG100+: the method lines of a symbolic answer */
                 entry_t *h = &hist[menu_entry()];
                 if(h->nwork) show_working(h);
+                else {                                  /* V200UX: (nothing happened) */
+                    popup_tip = true;
+                    popup_message("No working for this answer.", "solve(), diff() ... have it.", draw_behind);
+                }
                 continue;
             }
             if(c == 1 || c == 2) {

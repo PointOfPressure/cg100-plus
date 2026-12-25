@@ -66,7 +66,7 @@ because a key was lost on its way there and it was stopping something else.
 - **The setting** is the last value in the settings file. A file without it gets On.
 
 **How it was checked:** `v200keyreptest`, 302 checks: a held key gives the same picture, to the pixel, as that many presses. In the emulator 300 and 400 ms gave 1 character,
-1 s gave 11, 3 s gave 52.
+1 s gave 11, 3 s gave 52. In HOME's search each letter makes a new list, so a held letter comes about 7 times a second there (11 in 2 s).
 
 ## Tests changed, and why
 
@@ -82,4 +82,5 @@ because a key was lost on its way there and it was stopping something else.
   Ripetizione tasti, Toetsherhaling.
 - **The SDK** has the same `lib/`: keys.c, cg.h, files.c, sys.c and idle.h changed here and were **not** copied there. The sleep fault is in it as well.
 - **For Criftal:** nothing.
+- Merged with v200ux: Key Repeat stands beside Question on HOME in System > CG100+.
 - Inbox: no notes. Branches in other repositories: none.
