@@ -17,8 +17,8 @@ clk1test 64 4 1 image loader private
 cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
-crithomefixtest 227 0 9
 critdatafixtest 84 0 2
+crithomefixtest 229 0 8
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -94,7 +94,6 @@ oct21mechtest 38 0 3
 oct21stattest 109 0 8
 onbtest 166 16 5 image emulator
 opt1test 177 229 31 image
-opt1test 177 229 28 image
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
 partsgiactest 0 0 0 image giac emulator
@@ -231,7 +230,7 @@ v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
 v200geomboxtest 161 0 33
 v200holdtest 162 28 16 image counter
-v200hometiletest 115 0 144
+v200hometiletest 115 0 161
 v200keyreptest 302 0 16
 v200kin173test 225 0 19
 v200kinbigtest 7248 0 4

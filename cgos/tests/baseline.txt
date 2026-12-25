@@ -252,7 +252,7 @@ v200keyreptest 302 302
 v200catbacktest 149 149
 v200uxsearchtest 21 21
 v200uxtasktest 100 100
-crithomefixtest 227 227
+crithomefixtest 229 229
 critcalcfixtest 56 56
 critdatafixtest 84 84
 v200hometiletest 115 115
