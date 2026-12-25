@@ -20,7 +20,7 @@ GIAC = partfiles.GIAC            # V200GIAC: the same build with giac's file in 
 # V110FIXES: Full Screen is On for a new setup: the suites' frames are Casio's frame, so it goes Off first (4 UP
 # from Start, OK, back down to Start); TOUR_PAGE leaves it as a new user has it
 # (V200SUBJ: on "What do you study?" every subject but GCSE Maths is ticked, as the simulator has them for the suites: sim.c)
-SUBJECTS = [x for k in 'DOWN OK UP OK DOWN OK DOWN OK DOWN OK DOWN OK RIGHT'.split() for x in (k, 'wait=300')]
+SUBJECTS = [x for k in 'DOWN DOWN OK UP OK DOWN OK DOWN OK DOWN OK DOWN OK RIGHT'.split() for x in (k, 'wait=300')]
 TOUR_PAGE = ['OK', 'wait=300'] * 5 + ['wait=300'] + SUBJECTS + ['wait=500']
 TOUR = TOUR_PAGE + ['UP', 'wait=300'] * 4 + ['OK', 'wait=500'] + ['DOWN', 'wait=300'] * 4
 TOUR_START_OFF = TOUR + ['OK', 'wait=3000']

@@ -264,7 +264,7 @@ with tempfile.TemporaryDirectory() as d:
     run('BACK', SIM_STORE=d, SIM_ONBOARD='1')
     check('skipped: A-level Maths, AQA', saved(d) == ([2, 1, 1, 1, 1, 1, 1], 0), saved(d))
 with tempfile.TemporaryDirectory() as d:
-    r = run('OK OK OK OK OK OK DOWN OK DOWN DOWN OK UP UP UP UP', SIM_STORE=d, SIM_ONBOARD='1')
+    r = run('OK OK OK OK OK DOWN OK DOWN OK DOWN DOWN OK UP UP UP UP', SIM_STORE=d, SIM_ONBOARD='1')     # (V200UX: Next is lit first)
     check('answered: Edexcel and Biology', saved(d)[0] == [3, 1, 2, 1, 1, 1, 1], (saved(d), r['t']))
 def seen(v, keys):
     b = bytearray(cfg(1, more=OLD)[:92]); b[12 + WELCOME] = v
