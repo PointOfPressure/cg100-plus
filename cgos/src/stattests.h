@@ -31,7 +31,7 @@ enum { SV_TEXT, SV_TABLE };
 extern int st_view;
 char const *st_run(bool interval);      /* NULL, or the OS's error */
 bool st_has_graph(void);
-char const *st_describe(int f, bool interval);        /* what a row of the form is, for Input Descriptions; NULL: it says so itself */
+char const *st_describe(int f);        /* what a row of the form is, for Input Descriptions; NULL: it says so itself */
 bool st_form_graphs(void);              /* the form's test has a graph */
 void st_table_draw(void);
 void st_table_key(int k);

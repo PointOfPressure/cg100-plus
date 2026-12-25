@@ -1993,6 +1993,7 @@ static __attribute__((noinline)) void home_scores(char const *q)
     q_alone = wq.n == 1;
     hn = nk = 0;
     home_add(hrow_score1, HROW0, 0, hs_nrows, 256, q);
+    for(int j = 0; j < hn; j++) if((hs_rows[hid(j) - HROW0].flags & HSF_KEYS) && !query_has(q, hs_rows[hid(j) - HROW0].keys)) hsc[j] = 255;
     home_add(solve_score1, SOLVE0, 0, xs_shown(), XS_N, q);
     home_add(addin_score1, ADDIN0, 0, home_addins ? home_addins() : 0, 16, q);
     home_add(elem_score1, ELEM0, 1, hs_elements() + 1, 119, q);

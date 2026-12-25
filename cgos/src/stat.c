@@ -2828,36 +2828,43 @@ static void key_list(int k)
 static char const *desc_of(int f)
 {
     switch(f) {
-    case F_CTYPE: return "1-Variable: one list. 2-Variable and\nthe regressions: x and y";
+    case F_CTYPE: return "1-Variable: one list. 2-Variable and the regressions: x and y";
     case F_XL1: return "1Var XList: the list with the values";
-    case F_FR1: return "1Var Freq: 1, or the list that says\nhow many times each value comes";
+    case F_FR1: return "1Var Freq: 1, or the list that says how many times each value comes";
     case F_XL2: return "2Var XList: the list with the x values";
     case F_YL2: return "2Var YList: the list with the y values";
-    case F_FR2: return "2Var Freq: 1, or the list that says\nhow many times each pair comes";
-    case F_MU: return "H1: < decreased, > increased,\n\x11 changed (the question's word)";
-    case F_BP: return "p: the proportion before, in H\xe5\xd0,\nfrom 0 to 1";
+    case F_FR2: return "2Var Freq: 1, or the list that says how many times each pair comes";
+    case F_MU: return "H1: < decreased, > increased, \x11 changed (the question's word)";
+    case F_BP: return "p: the proportion before, in H\xe5\xd0, from 0 to 1";
     case F_BX: return "x: how many in the sample have it";
     case F_BN: return "n: how many are in the sample";
-    case F_LEVEL: return "Level: the significance level,\n0.05 for 5%";
+    case F_LEVEL: return "Level: the significance level, 0.05 for 5%";
     }
-    return f >= ST_FIELD ? st_describe(f, stype == ST_INTERVAL) : NULL;
+    return f >= ST_FIELD ? st_describe(f) : NULL;
 }
 static char (*desc_t)[48];
 static char const *desc_line(int i) { return desc_t[i]; }
 static void descriptions(void)
 {
     int kind[20], nk = form_lines(kind), n = 0;
-    if(!(desc_t = malloc(3 * 20 * sizeof *desc_t))) return;
+    if(!(desc_t = malloc(4 * 20 * sizeof *desc_t))) return;
     for(int i = 0; i < nk; i++) {
         char const *d = desc_of(kind[i]);
         if(!d) continue;
         if(n) desc_t[n++][0] = 0;
-        for(int l = 0; l < 2 && *d; l++) {
-            int k = (int)strcspn(d, "\n");
-            snprintf(desc_t[n], sizeof *desc_t, "%s", d);
-            if(k < (int)sizeof *desc_t) desc_t[n][k] = 0;
-            n++;
-            d += k + (d[k] == '\n');
+        for(int l = 0; l < 3 && *d; l++) {
+            /* as many words as go into the panel */
+            int best = 0;
+            for(int k = 1; k < (int)sizeof *desc_t; k++) {
+                if(d[k] && d[k] != ' ') continue;
+                memcpy(desc_t[n], d, k);
+                desc_t[n][k] = 0;
+                if(best && os_text_width(OSF_MENU, desc_t[n]) > 298) break;
+                best = k;
+                if(!d[k]) break;
+            }
+            desc_t[n++][best] = 0;
+            d += best + (d[best] == ' ');
         }
     }
     if(popup_lines(desc_line, n, 0, draw_form) == K_HOME) go_home = true;
@@ -2875,7 +2882,7 @@ static bool rows_ok(void)
         else if(bin_n != floor(bin_n) || bin_n < 1 || bin_n > BINOM_MAXN) { f = F_BN; snprintf(t, sizeof t, "n: a whole number, 1 to %d", BINOM_MAXN); why = t; }
         else if(bin_x != floor(bin_x) || bin_x < 0 || bin_x > bin_n) f = F_BX, why = "x: a whole number from 0 to n";
     }
-    if(!why && !(tlevel > 0 && tlevel < 1)) f = F_LEVEL, why = "Level: 0 to 1, e.g. 0.05 for 5%";
+    if(!why && !(tlevel > 0 && tlevel < 1)) f = F_LEVEL, why = "Level: under 1, 0.05 for 5%";
     if(!why) return true;
     for(int i = 0, n = form_lines(kind); i < n; i++) if(kind[i] == f) row = i + 1;
     popup_message("Range ERROR", why, draw_form);

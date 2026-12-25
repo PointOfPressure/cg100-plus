@@ -4684,8 +4684,9 @@ static bool run_cmd(char const *cmd)
             char const *l = cas_work_label(i);
             if(!l || !cas_work_expr(i) || (strncmp(l, "The prob", 8) && strncmp(l, "The total is not", 16))) continue;
             char t[24];
-            expr_t *e = show(cas_work_expr(i));
-            if(e) { m2_to_linear(e, t, sizeof t); m2_free(e); snprintf(lab, sizeof lab, which == X_DTABLE ? "Not a distribution: total P=%s, not 1" : "Not a pdf: its area is %s, not 1", t); add_text(lab, true); }
+            ev_num_text(cas_eval(cas_work_expr(i), NULL), 6, (char)0x87, t, sizeof t);
+            snprintf(lab, sizeof lab, which == X_DTABLE ? "Not a distribution: P adds to %s" : "Not a pdf: its area is %s, not 1", t);
+            add_text(lab, true);
         }
         /* E(X)=, Var(X)=, then SD= (and a letter's value first, the median last; G7: Find's probability after the letter) */
         for(int i = 0; c_type(v) == C_LIST && i < c_n(v); i++) {

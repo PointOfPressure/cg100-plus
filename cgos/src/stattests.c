@@ -193,35 +193,35 @@ void st_field(int f, bool interval, char const **label, char *val, int size, int
     }
 }
 
-/* CRITDATAFIX: Input Descriptions. A line is 38 letters at most ('\n' between two) */
-char const *st_describe(int f, bool interval)
+/* CRITDATAFIX: Input Descriptions (stat.c cuts it into lines) */
+char const *st_describe(int f)
 {
     static struct { char c; char const *d; } const all[] = {
-        { 'D', "Data: List: the values are in a list.\nVariable: you type the mean, n ..." },
-        { 'u', MU "0: the mean before, in H\xe5\xd0" }, { 's', SIG ": the population's standard\ndeviation (not the sample's)" },
+        { 'D', "Data: List: the values are in a list. Variable: you type the mean and n" },
+        { 'u', MU "0: the mean before, in H\xe5\xd0" }, { 's', SIG ": the population's standard deviation (not the sample's)" },
         { '1', SIG "1: population 1's standard deviation" }, { '2', SIG "2: population 2's standard deviation" },
-        { 'm', XB ": the sample's mean" }, { 'x', "sx: the sample's standard deviation,\nfrom n-1" }, { 'n', "n: how many are in the sample" },
+        { 'm', XB ": the sample's mean" }, { 'x', "sx: the sample's standard deviation, from n-1" }, { 'n', "n: how many are in the sample" },
         { 'M', XB "1: sample 1's mean" }, { 'X', "sx1: sample 1's standard deviation" }, { 'N', "n1: how many are in sample 1" },
         { 'q', XB "2: sample 2's mean" }, { 'y', "sx2: sample 2's standard deviation" }, { 'r', "n2: how many are in sample 2" },
-        { 'p', "p0: the proportion before, in H\xe5\xd0,\nfrom 0 to 1" }, { 'a', "x: how many in the sample have it" }, { 'b', "n: how many are in the sample" },
+        { 'p', "p0: the proportion before, in H\xe5\xd0, from 0 to 1" }, { 'a', "x: how many in the sample have it" }, { 'b', "n: how many are in the sample" },
         { 'c', "x1: how many in sample 1 have it" }, { 'e', "x2: how many in sample 2 have it" },
-        { 'h', "C-Level: the confidence level,\n0.95 for 95%" }, { 'k', "df: degrees of freedom" },
+        { 'k', "df: degrees of freedom" },
         { 't', "n: the number of trials, Binomial's n" }, { 'L', "List: the list with the sample" },
-        { 'f', "Freq: 1, or the list that says how\nmany times each value comes" },
+        { 'f', "Freq: 1, or the list that says how many times each value comes" },
         { 'l', "List(1): the list with sample 1" }, { 'd', "List(2): the list with sample 2" },
-        { 'F', "Freq(1): 1, or how many times each\nvalue of sample 1 comes" }, { 'G', "Freq(2): 1, or how many times each\nvalue of sample 2 comes" },
+        { 'F', "Freq(1): 1, or how many times each value of sample 1 comes" }, { 'G', "Freq(2): 1, or how many times each value of sample 2 comes" },
         { 'i', "XList: the list with the x values" }, { 'j', "YList: the list with the y values" },
-        { 'E', "Expected: the list with the expected\nfrequencies" }, { 'T', "CNTRB: the list each (O-E)\xe5\xc2/E goes to" },
-        { 'O', "Observed: the matrix with the table\nof observed frequencies" }, { 'W', "Expected: the matrix the expected\nfrequencies go to" },
-        { 'H', "How Many: 1 factor (one-way) or 2" }, { 'I', "Factor A: the list with each value's\ngroup, as a number 1, 2, 3 ..." },
-        { 'J', "Factor B: the list with each value's\nsecond group, 1, 2, 3 ..." }, { 'Y', "Dependnt: the list with the values" },
-        { 'P', "Pooled: On when both populations have\nthe same variance" }, { 'Q', "Ratio: the list with the ratios" },
-        { 'z', "Model: the distribution to compare with" }, { 'v', "Data: found from the frequencies.\nValue: the question gives it" },
-        { 'S', "First x: the x of the first frequency" }, { 'K', "Pool <5: On joins classes with an\nexpected frequency under 5" } };
+        { 'E', "Expected: the list with the expected frequencies" }, { 'T', "CNTRB: the list each (O-E)\xe5\xc2/E goes to" },
+        { 'O', "Observed: the matrix with the table of observed frequencies" }, { 'W', "Expected: the matrix the expected frequencies go to" },
+        { 'H', "How Many: 1 factor (one-way) or 2" }, { 'I', "Factor A: the list with each value's group, as 1, 2, 3" },
+        { 'J', "Factor B: the list with each value's second group, as 1, 2, 3" }, { 'Y', "Dependnt: the list with the values" },
+        { 'P', "Pooled: On when both populations have the same variance" }, { 'Q', "Ratio: the list with the ratios" },
+        { 'z', "Model: the distribution to compare with" }, { 'v', "Data: found from the frequencies. Value: the question gives it" },
+        { 'S', "First x: the x of the first frequency" }, { 'K', "Pool <5: On joins classes with an expected frequency under 5" } };
     int c = f - ST_FIELD;
-    if(c == 'o') return interval || st_test != SK_MODEL ? "Observed: the list with the observed\nfrequencies" : "Observed: the list with the frequencies";
+    if(c == 'o') return "Observed: the list with the observed frequencies";
     if(c == 'w') return model.model == GM_POISSON ? LAMBDA ": the mean of the Poisson model" : "p: the Binomial model's p";
-    if(c == 'A') return "H\xe5\xd1: < less, > more, \x11 different\n(the question's word)";
+    if(c == 'A') return "H\xe5\xd1: < less, > more, \x11 different (the question's word)";
     for(unsigned i = 0; i < sizeof all / sizeof *all; i++) if(all[i].c == c) return all[i].d;
     return NULL;
 }

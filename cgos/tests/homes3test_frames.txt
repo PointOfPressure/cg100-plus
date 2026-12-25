@@ -71,9 +71,9 @@ discrete fill from lists, none 7a4bb6a5e49f11e5
 discrete typing 842d1f4e2644a7d2
 discrete filled f2e8060c40b0d1e1
 discrete result f5dd772cd3c9fca9
-discrete result, down 300ae5851bd3dfc8
-discrete result, FORMAT d320987699fd2bbd
-discrete working 4cba3b22007789b8
+discrete result, down 58d5c3325778be8c
+discrete result, FORMAT 3ff0d7f0377e621f
+discrete working 3afba958b64c124b
 discrete with K e1564f13722a732f
 discrete with K, down a2511eb61538a4e8
 discrete missing P af6610a37fbe9bd7
