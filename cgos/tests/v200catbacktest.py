@@ -119,7 +119,10 @@ if 'screens' in PARTS:
 
 if 'slow' in PARTS:
     st, slow = state(), slow_storage()
-    sweep('slow CATALOG, then BACK', st, [], 'CATALOG', 'BACK', R, slow)
+    # (the first search since the start asks the OS which parts there are: 4 ms, 85 here, when the OS has not just looked at the storage itself.
+    #  Whether it had was the luck of the kept start: main's took 44 ms at once and 116 after 3 s of nothing. CRITHOMEFIX)
+    sweep('slow CATALOG, then BACK', st, [], 'CATALOG', 'BACK', R, slow, late=130)
+    sweep('slow CATALOG again, then BACK', st, ['CATALOG', 'BACK'], 'CATALOG', 'BACK', R, slow)
     sweep('slow a second letter, then BACK', st, ['CATALOG', '7'], '6', 'BACK', R, slow)
     sweep('slow a second letter, then the third', st, ['CATALOG', '7'], '6', '5', R, slow)
     # (the first letter reads the names of My files: a key tapped wholly inside one such call of the OS is seen by nobody; held on, it is taken after it)

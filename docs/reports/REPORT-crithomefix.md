@@ -117,6 +117,9 @@ has the arrow of a row that opens something.
 - `gcseboardtest`, `noparttest`, `v200subjtest`: their keys pick a board by its figure, as the list no longer opens on its first row (8).
 - `v110filestest`: reads Help one screen further (6).
 - `onbtest`: Fast is one row under Normal now (8); page 6 has "Change" where its dots were (4).
+- `v200catbacktest`: with a slow storage, BACK straight after the first CATALOG since the start may take 130 ms, not 50, and every later one is checked at 50 as well (three
+  checks more). The first search asks the OS once which parts there are. `main`'s build takes as long when it was left alone for 3 seconds first; its start in the
+  test happened to have looked at the storage just before.
 - Recorded again: `opt1_screens.txt` (561 of its screens: 539 differ only in the scroll bar, 22 in a list that has a new row, New Theme or Exact Maths, at its end; looked up
   key by key against the build before), `ux_frames/search-open` (the bar), the tour's pages in `gcseboard_frames` and `v110edexcel_frames` and the board list there (4, 8, 12),
   `onb_ref` (the last two pages, Power Mode's list, Help), `batlog_ref` (12).
