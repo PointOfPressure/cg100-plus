@@ -16,8 +16,8 @@ cleartest 28 0 2
 clk1test 64 4 1 image loader private
 cplxtest 2526 52 5 image
 cqtest 398 0 57
-crithomefixtest 225 0 9
 critcalcfixtest 56 0 2
+crithomefixtest 227 0 9
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -92,7 +92,7 @@ numineqtest 0 72 4 image
 oct21mechtest 38 0 3
 oct21stattest 109 0 8
 onbtest 166 16 5 image emulator
-opt1test 177 229 26 image
+opt1test 177 229 28 image
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
 partsgiactest 0 0 0 image giac emulator
