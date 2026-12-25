@@ -1099,6 +1099,21 @@ bool popup_input(char const *label, expr_t *e, void (*behind)(void), int first)
 /* A message in the error panel (warning icon), one or two lines; any key
    closes it. Measured: Graph&Table Modify "Equation does not / have a
    parameter ." lines at y 86 and 104; one line sits at 104 (Calculate). */
+/* V200UX: a tip (where something is, a fact) in the same panel: a blue i, where a mistake has Casio's red triangle. For the next message only */
+bool popup_tip;
+#define TIP_X1 (OS_X + 70 - ERR_X)      /* the triangle's place ends */
+static void tip_icon(void)
+{
+    static uint8_t const half[10] = { 3, 6, 7, 8, 9, 9, 10, 10, 10, 10 };       /* the disc's rows, from its top */
+    int const cx = ERR_X + 11 + 10, cy = ERR_Y + ERR_H / 2;
+    for(int r = -10; r < 10; r++) {
+        int h = half[r < 0 ? r + 10 : 9 - r];
+        for(int c = -h; c < h; c++) {
+            bool dot = c >= -2 && c < 2 && r >= -7 && r < -3, stem = c >= -2 && c < 2 && r >= -1 && r < 7;
+            px(cx + c, cy + r, dot || stem ? OS_WHITE : 0x001f);
+        }
+    }
+}
 static void err_draw(void)
 {
     PANEL_BOX(ERR_X, ERR_Y, ERR_W, ERR_H);     /* V103THEME */
@@ -1108,8 +1123,10 @@ static void err_draw(void)
             PANEL_WHITE4(err_panel, i, c, ERR_W, ERR_X + c, ERR_Y + r)
             int v = (err_panel[i >> 2] >> (6 - 2 * (i & 3))) & 3;
             static uint16_t const col[4] = { 0, OS_WHITE, OS_BLACK, 0xf800 };
+            if(v > 1 && popup_tip && r >= 20 && r < ERR_H - 14 && c >= 11 && c < TIP_X1) v = 1;
             if(v) px(ERR_X + c, ERR_Y + r, col[v]);
         }
+    if(popup_tip) tip_icon();
 }
 
 int popup_msg3_y = 78;          /* (V101GEOM3, cgemu: Geometry's is 8 lower) */
@@ -1157,7 +1174,8 @@ static bool message_long(char const *const *l)
     if(!up) err_draw();
     else {
         stretched_panel(ERR_Y - up, ERR_H + 2 * up, 0);
-        for(int r = 20; r < ERR_H - 14; r++)            /* the triangle, in the middle */
+        if(popup_tip) tip_icon();
+        else for(int r = 20; r < ERR_H - 14; r++)       /* the triangle, in the middle */
             for(int c = 11; c < OS_X + 70 - ERR_X; c++) {
                 int i = r * ERR_W + c, v = (err_panel[i >> 2] >> (6 - 2 * (i & 3))) & 3;
                 if(v > 1) px(ERR_X + c, ERR_Y + r, v == 2 ? OS_BLACK : 0xf800);
@@ -1168,6 +1186,7 @@ static bool message_long(char const *const *l)
 }
 static void message_wait(void)
 {
+    popup_tip = false;
     dupdate();
     key_wait_release();
     os_message_wait();          /* V110AUDITMATHS: SHIFT and ALPHA leave it up (measured) */

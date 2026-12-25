@@ -357,6 +357,7 @@ extern bool popup_art_whole;
 void popup_message(char const *l1, char const *l2, void (*behind)(void));
 void popup_message3(char const *l1, char const *l2, char const *l3, void (*behind)(void));
 extern int popup_msg3_y;
+extern bool popup_tip;          /* V200UX: set before a message that is a tip, not a mistake: a blue i, no red triangle */
 struct expr;
 /* The list popups' colour swatches: a label "\x03<n>Name" draws swatch n */
 #define POPUP_COLOURS 7

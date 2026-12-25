@@ -1441,10 +1441,11 @@ static os_next_t cg_page(int page, int item)
             cg_rows_build(item);
             cg_scroll();
             if(page == PG_CURSOR) demo_start();
-            if(item == SI_MENUANIM && v && !set_v[SI_POWERMODE])
-                popup_message("Menu Animations are off", "while Power Mode is Battery Saver", draw_cg);
-            if(((item == SI_CARET && v) || (item == SI_CARETBLINK && (v == BLINK_FADE || v == BLINK_PULSE))) && !set_v[SI_POWERMODE])
-                popup_message(item == SI_CARET ? "Smooth Cursor is off" : "Fade and Pulse are off", "while Power Mode is Battery Saver", draw_cg);
+            bool const saver = !set_v[SI_POWERMODE];
+            if(item == SI_MENUANIM && v && saver)
+                popup_tip = true, popup_message("Menu Animations are off", "while Power Mode is Battery Saver", draw_cg);
+            if(((item == SI_CARET && v) || (item == SI_CARETBLINK && (v == BLINK_FADE || v == BLINK_PULSE))) && saver)
+                popup_tip = true, popup_message(item == SI_CARET ? "Smooth Cursor is off" : "Fade and Pulse are off", "while Power Mode is Battery Saver", draw_cg);
         }
         /* what was picked, as it will be: any key ends it */
         if(cg_pg == PG_OFF && os_off_anim()) { draw_cg(); dupdate(); off_preview(); anim_none(); }

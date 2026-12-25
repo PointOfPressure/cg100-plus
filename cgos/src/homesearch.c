@@ -671,6 +671,7 @@ int hs_card_key(void)
     if(!card[0]) return -1;
     char const *l1 = card[0];
     card[0] = NULL;
+    popup_tip = true;
     popup_message3(l1, card[1], card[2], NULL);
     return os_key_last;
 }
