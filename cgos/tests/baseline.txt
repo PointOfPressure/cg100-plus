@@ -140,7 +140,7 @@ v110geomtest 78 78
 v101geom3test 25 25
 v101conictest 1059 1182
 v110conictest 112 112
-v110linktest 46 46
+v110linktest 54 54
 v110idletest 54 54
 v110ontest 25 25
 v110fixtest 95 95
@@ -213,7 +213,6 @@ v200edgestest 764 764
 roundhalftest 28939 28939
 partstest 243 243
 partsgiactest 165 165
-giacparttest 53 53
 noparttest 96 96
 v200cstest 1933 1933
 latecalltest 15 15
@@ -223,6 +222,8 @@ v200crashtest 69 69
 v200kinfixtest 140 140
 memfilestest 262 262
 v200usbtest 163 163
+v200screentest 82 82
+v200screenemu 37 37
 v200stoptest 314 314
 v200g3dtest 203 203
 v200g3dboxtest 225 225
@@ -245,3 +246,4 @@ unlztest 132 132
 v200animalltest 66 66
 v200realtest 46 46
 v200subjtest 338 338
+giacparttest 53 53

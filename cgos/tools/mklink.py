@@ -7,7 +7,7 @@ light blue and amber). Three ideas; LINK picks the one that is used (Sayer may c
 then tools/mkpacked.py):
     a  a USB plug        b  the calculator and its cable        c  two ends, joined
     tools/mklink.py              writes assets/home_link.png: the cell, over the cell when lit; and assets/link_pics.png:
-                                 USB Flash, OS Update (84 x 48, plain then lit), the cable's three states (84 x 24)
+                                 USB Flash, OS Update, Screen Receiver (84 x 48, plain then lit), the cable's three states (84 x 24)
     tools/mklink.py DIR          ... and every idea's cell into DIR (link-a.png ...), for the previews"""
 import os, sys
 from PIL import Image
@@ -134,6 +134,18 @@ def update():
     return p
 
 
+def screen():
+    """Screen Receiver: the calculator's screen on the computer's: an arrow from one to the other"""
+    p = Pic(84, 48)
+    calculator(p, 6, 7, 20, 34, 'B')
+    p.rect(31, 22, 38, 25, 'O')
+    for i in range(6):
+        p.rect(44 - i, 23 - i, 44 - i, 24 + i, 'O')
+    p.box(52, 11, 77, 29, 'B', 1)
+    p.rect(48, 32, 81, 34, 'N', 1)
+    return p
+
+
 def state(n):
     """the cable: 0 its end hangs free, 1 in, 2 in and a computer answers"""
     p = Pic(84, 24)
@@ -186,8 +198,8 @@ def cell(pic, name=True):
 if __name__ == '__main__':
     out = os.path.join(HERE, '..', 'assets')
     cell(IDEAS[LINK]()).save(os.path.join(out, 'home_link.png'))
-    f, u = flash(), update()
-    picture([(f, 0), (f, 1), (u, 0), (u, 1)] + [(state(n), 0) for n in range(3)]).save(os.path.join(out, 'link_pics.png'))
+    f, u, s = flash(), update(), screen()
+    picture([(f, 0), (f, 1), (u, 0), (u, 1), (s, 0), (s, 1)] + [(state(n), 0) for n in range(3)]).save(os.path.join(out, 'link_pics.png'))
     if len(sys.argv) > 1:
         os.makedirs(sys.argv[1], exist_ok=True)
         for k, f in IDEAS.items():

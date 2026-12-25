@@ -21,5 +21,10 @@ bool link_watch(bool start);
 int link_look(void);
 void link_box(void (*behind)(void));
 bool link_watched(void);        /* the setting is Ask, and an OS that is known */
+/* V200CASIOLINK: Full Screen waits while Screen Receiver is on (usblink.c). back: it has ended: on again, if it was (HOME, an app opening);
+   toggle: the setting's switch, which shows full_wanted() (settings.h) */
+bool cg_screen_on(void);        /* (lib/cable.h) */
+void link_full_back(void);
+void link_full_toggle(void);
 
 #endif

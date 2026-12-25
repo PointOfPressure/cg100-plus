@@ -1285,6 +1285,7 @@ bool m2_blink_live(void)
     return false;
 }
 
+bool m2_blinking;               /* V200CASIOLINK: only the cursor goes to the panel: no new picture for a computer (theme.c) */
 void m2_blink_set(bool off)
 {
     m2_blink_t *b = &m2_blink;
@@ -1293,7 +1294,9 @@ void m2_blink_set(bool off)
     uint16_t const *src = off ? b->under : b->bar;
     for(int y = 0; y < b->h; y++)
         memcpy(gint_vram + (b->y0 + y) * DWIDTH + b->x0, src + y * b->w, b->w * sizeof(uint16_t));
+    m2_blinking = true;
     cg_update_rect(b->x0, b->y0, b->x0 + b->w - 1, b->y0 + b->h - 1);
+    m2_blinking = false;
 }
 
 void theme_key(void) __attribute__((weak));     /* (harnesses build without theme.c) */

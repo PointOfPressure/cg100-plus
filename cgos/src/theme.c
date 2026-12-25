@@ -2185,6 +2185,7 @@ uint16_t theme_grid_colour(void)
 
 #include "offfx.h"
 #include "caret.h"
+#include "cable.h"
 void __real_dupdate(void);
 void __real_cg_update_rect(int x0, int y0, int x1, int y1);
 
@@ -2416,8 +2417,16 @@ void theme_show_last(void)
     r61524_display(theme_cur && fbufs > 0 ? fbuf : gint_vram, 0, DHEIGHT, R61524_DMA);
 }
 
-__attribute__((optimize("O2")))
+/* V200CASIOLINK: Screen Receiver (lib/cable.c) hears of every new picture, from the three ways to the panel below */
+static void frame_out(void);
 void __wrap_dupdate(void)
+{
+    frame_out();
+    cg_screen_drawn();
+}
+
+__attribute__((optimize("O2")))
+static void frame_out(void)
 {
     if(work_leaving) return;    /* V200STOP: on the way back from stopped work */
     caret_restore();
@@ -2464,9 +2473,9 @@ void __wrap_dupdate(void)
 
 /* V200HOLD: os.h: whole blocks of 8 rows (the DMA sends 32 bytes at a time: 4 rows are 99 of them) */
 __attribute__((optimize("O2")))
-void os_update_rows(int y0, int y1, int x0, int x1)
+static void rows_out(int y0, int y1, int x0, int x1)
 {
-    if((theme_cur && !get_fbuf()) || start_due || !anim_rows_ok() || caret_away()) { dupdate(); return; }
+    if((theme_cur && !get_fbuf()) || start_due || !anim_rows_ok() || caret_away()) { frame_out(); return; }
     uint16_t *f = theme_cur ? fbuf : gint_vram;
     if(theme_cur) { dma_transfer_wait(0); theme_present_in(fbuf, y0, y1, x0, x1); }
     caret_frame_part(f, y0, y1, x0, x1);        /* V200CARET: a search's line is typed in its rows */
@@ -2482,6 +2491,12 @@ void os_update_rows(int y0, int y1, int x0, int x1)
     off_panel_give();
 }
 
+void os_update_rows(int y0, int y1, int x0, int x1)
+{
+    rows_out(y0, y1, x0, x1);
+    cg_screen_drawn();
+}
+
 /* V110FIXES: a row of the panel as it is, for cg100-remote's screenshot (lib/remote.c): it sent VRAM, so
    a dark theme came out as Casio's light page */
 void cg_remote_row(uint16_t *dst, int y)
@@ -2490,8 +2505,16 @@ void cg_remote_row(uint16_t *dst, int y)
     else memcpy(dst, gint_vram + DWIDTH * y, DWIDTH * 2);
 }
 
-__attribute__((optimize("O2")))
+extern bool m2_blinking;
+static void rect_out(int x0, int y0, int x1, int y1);
 void __wrap_cg_update_rect(int x0, int y0, int x1, int y1)
+{
+    rect_out(x0, y0, x1, y1);
+    if(!m2_blinking) cg_screen_drawn();
+}
+
+__attribute__((optimize("O2")))
+static void rect_out(int x0, int y0, int x1, int y1)
 {
     batt_frame();               /* BAT2: as dupdate (a status bar sent on its own) */
     if(!theme_cur) {

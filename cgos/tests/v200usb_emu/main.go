@@ -14,6 +14,8 @@ package main
 //   seqname=P  seq=MS:N        the panel every MS for N times, as P-<number>.png when it changed
 //   usb=US:N  usb=off  usblog  a cable with a computer that asks who this is, as Linux does (every N-th question sent again US microseconds
 //                              later; 0: never); what it saw. It does not read the drive
+//   pc=MODE  pcshot=PNG  pclog  pctimes   with usb=: a computer that uses the drive, the picture it has, what it says (usbdata.go.txt)
+//   oswrites=TEXT  now=TEXT    writes to the USB module by the OS's code since the last time; the time
 //   mark=TEXT                  printed in its place among "usb attached at MS" and "usb detached at MS" (a pull-up on the bus)
 //   event=HEX                  a key event posted to Casio's own HOME (756A: the cable went in), OS 02.20
 //   poke=ADDR:HEX  peek=ADDR:N bytes of the calculator's memory, the OS's code too (a function that would wait for a computer)
@@ -83,10 +85,17 @@ func panel(e *cg50emu.Emulator, path string) {
 // while its interrupt is on as well (INTC IPRF 15-12 is read when it changes). modlog=1 prints every change with the time in ms
 var modlog bool
 var attached, everAttached bool
+var osWrites int
+var osWriteAt uint32
 
 func watchModule(e *cg50emu.Emulator) {
 	syscfg, clk, mstp, up := uint32(0), uint32(0x100), uint32(1<<20), uint32(0)
 	cg50emu.UsbWrite = func(va, v uint32) {
+		if pc := e.PCLocked(); pc >= 0x80000000 {
+			if osWrites++; osWrites == 1 {
+				osWriteAt = pc
+			}
+		}
 		switch va {
 		case 0xA4D80000:
 			syscfg = v
@@ -97,6 +106,9 @@ func watchModule(e *cg50emu.Emulator) {
 		case 0xA40501D4:
 			up = v
 		default:
+			if modlog {
+				fmt.Printf("%9.1f w %02x %04x pc %08x\n", float64(e.CyclesLocked())/float64(ips)*1000, va&0xfff, v, e.PCLocked())
+			}
 			return
 		}
 		on := clk&0x100 == 0 && mstp&(1<<20) == 0 && up != 0
@@ -234,6 +246,62 @@ func main() {
 			for _, l := range e.USBLog() {
 				fmt.Println("USB", l)
 			}
+		case k == "pc": // pc=MODE: what the computer does with the drive (usbdata.go.txt): drive screen mean requests off on slow reset
+			e.USBMode(v)
+		case k == "pcshot": // the last picture it got
+			if p := e.USBData().Pic; len(p) == 384*216*2 {
+				im := image.NewRGBA(image.Rect(0, 0, 384, 216))
+				for i := 0; i < 384*216; i++ {
+					c := uint32(p[2*i])<<8 | uint32(p[2*i+1])
+					r, g, b := c>>11, c>>5&63, c&31
+					im.Pix[4*i], im.Pix[4*i+1], im.Pix[4*i+2], im.Pix[4*i+3] = uint8(r<<3|r>>2), uint8(g<<2|g>>4), uint8(b<<3|b>>2), 255
+				}
+				f, _ := os.Create(v)
+				png.Encode(f, im)
+				f.Close()
+			}
+		case k == "pclog":
+			d := e.USBData()
+			for _, l := range d.Log {
+				fmt.Println("PC", l)
+			}
+			fmt.Printf("pc cmds %d pics %d checks %d errors %d lost %d moved %d\n", d.Cmds, d.Pics, d.Checks, d.Errors, d.Lost, d.Moved)
+		case k == "pctimes":
+			for _, t := range e.USBData().Times {
+				fmt.Printf("pic %.1f\n", t)
+			}
+		case k == "oswrites": // of the USB module, by code that is not an add-in's, since the last time asked
+			fmt.Printf("oswrites %s %d first %08x\n", v, osWrites, osWriteAt)
+			osWrites, osWriteAt = 0, 0
+		case k == "untilcmd": // the computer has given N commands (5 s at most)
+			for i, c := 0, 0; i < 5*ips/500; i++ {
+				if c, _ = strconv.Atoi(v); e.USBData().Cmds >= c {
+					break
+				}
+				e.Step(500)
+			}
+		case k == "trace": // N steps, each program counter into a file
+			f, _ := os.Create(a)
+			for i := 0; i < n; i++ {
+				e.Step(1)
+				fmt.Fprintf(f, "%08x\n", e.PCLocked())
+			}
+			f.Close()
+		case k == "chg": // chg=TEXT:MS  when the panel changed first and last in this time, to 0.1 ms
+			t0, g, first, last, times := e.CyclesLocked(), e.FrameGen(), 0.0, 0.0, 0
+			for e.CyclesLocked()-t0 < uint64(n)*ips/1000 {
+				e.Step(ips / 10000)
+				if x := e.FrameGen(); x != g {
+					g, last = x, float64(e.CyclesLocked()-t0)/ips*1000
+					times++
+					if first == 0 {
+						first = last
+					}
+				}
+			}
+			fmt.Printf("chg %s first %.1f last %.1f n %d\n", a, first, last, times)
+		case k == "now":
+			fmt.Printf("now %s %.1f\n", v, float64(e.CyclesLocked())/float64(ips)*1000)
 		case k == "mark":
 			fmt.Println("mark", v)
 		case k == "modlog":

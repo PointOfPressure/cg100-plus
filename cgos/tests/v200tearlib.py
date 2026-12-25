@@ -58,7 +58,7 @@ def run(state, keys, held, ms, panel, phase=0.0, name='x', shots=None, elf=None)
     m = re.findall(r'scanned held (.*)', o)
     if not m: raise RuntimeError(o[-500:])
     d = {k: int(v) for k, v in re.findall(r'(\w+) (\d+)', m[0])}
-    d['frames'] = len(re.findall(r'^BP ', o[o.rfind('\nt0'):], re.M))
+    d['frames'] = len(A.hits(o[o.rfind('\nt0'):]))
     d['log'] = o
     return d
 

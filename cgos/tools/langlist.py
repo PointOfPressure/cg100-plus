@@ -26,7 +26,7 @@ EN_PACK = 0x19CAF8              # OS 02.20's English texts (src/lang.c)
 SKIP = re.compile(r'(packed_assets|sheets_packed|offhook_bin|probsim_anim_data|coldstr|db_assets|conic_art|fin_art|cudb_img|'
                   r'lang|lang_own|inflate|rawpack|elog|tlog|rigcfg|giac_fb|py_run|py_text|art)\.c$')
 SILENT = {'strcmp', 'strncmp', 'strstr', 'strchr', 'strrchr', 'strspn', 'strcspn', 'memcmp', 'strcasecmp', 'getenv', 'ELOG', 'elog',
-          'fopen', 'file_size', 'file_read', 'file_write', 'fprintf', 'printf', 'section', '__attribute__', '__asm__', 'asm', 'COST',
+          'fopen', 'file_size', 'file_read', 'file_write', 'fprintf', 'printf', 'section', '__attribute__', '__asm__', 'asm', 'COST', 'cg_screen_stop',
           'starts', 'is_word', 'cg_file_read', 'cg_file_write', 'cg_file_size', 'syntax_at', 'has', 'eat', 'eats', 'word_is'}
 TOKEN = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|[A-Za-z_]\w*|\n|[^\s]', re.S)
 ESC = {'n': '\n', 't': '\t', '\\': '\\', '"': '"', "'": "'", '0': '\0', 'r': '\r'}
