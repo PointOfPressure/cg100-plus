@@ -6,7 +6,6 @@ package main
 //   own=VBR:LO-HI,LO-HI        code running under VBR may write these physical ranges only
 //   report=TEXT                what was found up to now, under that title
 import (
-	"bytes"
 	"cg50emu"
 	"fmt"
 	"image"
@@ -18,7 +17,13 @@ import (
 	"time"
 )
 
-const ips = 45_000_000
+// CG_IPS: a slower or a faster calculator
+var ips = func() uint64 {
+	if n, _ := strconv.ParseUint(os.Getenv("CG_IPS"), 10, 64); n > 0 {
+		return n
+	}
+	return 45_000_000
+}()
 
 var seqName = "seq"
 
@@ -554,10 +559,21 @@ func main() {
 			if !soak(e, seed, n) {
 				os.Exit(3)
 			}
-		case "poison": // poison=ADDR of gint_free, in RAM
-			a, _ := strconv.ParseUint(v, 16, 32)
-			poison(e, uint32(a))
+		case "poison": // poison=ADDR of gint_free, in RAM; poison=ADDR:PATTERN (fill), else A5
+			as, how, _ := strings.Cut(v, ":")
+			a, _ := strconv.ParseUint(as, 16, 32)
+			if how == "" {
+				how = "A5"
+			}
+			poison(e, uint32(a), how)
 			defer func() { fmt.Println("poisoned", poisoned) }()
+		case "fill": // fill=LO-HI:PATTERN: memory as something before us may have left it (the emulator's is all 0 at power on)
+			rs, how, _ := strings.Cut(v, ":")
+			ls, hs, _ := strings.Cut(rs, "-")
+			lo, _ := strconv.ParseUint(ls, 16, 32)
+			hi, _ := strconv.ParseUint(hs, 16, 32)
+			_, err := e.WriteMemory(uint32(lo), pattern(how, int(hi-lo)), false)
+			fmt.Println("fill", v, err)
 		case "regs":
 			r := e.Registers()
 			fmt.Printf("regs pc=%08x pr=%08x vbr=%08x sr=%08x sp=%08x\n", r.PC, r.PR, r.VBR, r.SR, r.R[15])
@@ -723,7 +739,26 @@ func main() {
 // having written it, shows at once
 var poisoned int // blocks filled
 
-func poison(e *cg50emu.Emulator, a uint32) {
+// pattern: n bytes: "A5", one byte again and again; "00000001", some; "rnd7", random ones, always the same for that number
+func pattern(how string, n int) []byte {
+	b := make([]byte, n)
+	if s, ok := strings.CutPrefix(how, "rnd"); ok {
+		seed, _ := strconv.ParseInt(s, 10, 64)
+		rand.New(rand.NewSource(seed)).Read(b)
+		return b
+	}
+	p := []byte{}
+	for i := 0; i+1 < len(how); i += 2 {
+		x, _ := strconv.ParseUint(how[i:i+2], 16, 8)
+		p = append(p, byte(x))
+	}
+	for i := range b {
+		b[i] = p[i%len(p)]
+	}
+	return b
+}
+
+func poison(e *cg50emu.Emulator, a uint32, how string) {
 	id := e.AddBreakpoint(a)
 	e.SetBreakpointCondition(id, func(r *cg50emu.Regs) bool {
 		h := make([]byte, 4)
@@ -736,7 +771,7 @@ func poison(e *cg50emu.Emulator, a uint32) {
 		}
 		if n := int(h[1])<<16 | int(h[2])<<8 | int(h[3]); int(p)+n <= 0x8C7F0000 {
 			poisoned++
-			e.WriteMemoryLocked(p, bytes.Repeat([]byte{0xA5}, n))
+			e.WriteMemoryLocked(p, pattern(how, n))
 		}
 		return false
 	})
