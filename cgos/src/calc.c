@@ -46,6 +46,7 @@
 #include "x_eqx.h"
 #include "working.h"
 #include "art.h"          /* OPT1: the shared pictures (art.c) */
+#include <ctype.h>
 #include <stdlib.h>
 
 #include <math.h>
@@ -661,6 +662,7 @@ static void wv_title(expr_t const *q, char *t, int size)
 }
 
 #ifdef M2_HOST
+#include <ctype.h>
 #include <stdlib.h>
 static void wv_log(expr_t const *e, char const *what)     /* SIM_TEXTLOG: each row whole (tests/worktest.py) */
 {
@@ -713,6 +715,21 @@ static bool wv_clip_row(int i, popitem_t *it, expr_t *out)
     return true;
 }
 
+/* CRITCALCFIX: the letters of a copy as the line it came from shows them (Lowercase Letters): the menu font draws them as they are */
+static void as_drawn(expr_t *to, expr_t const *e)
+{
+    for(int i = 0; i < e->n && i < to->n; i++) {
+        item_t const *a = &e->it[i];
+        item_t *b = &to->it[i];
+        bool name = i > 1 && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code == ' ' && e->it[i - 2].kind == IT_CHAR && e->it[i - 2].code >= 'a' && e->it[i - 2].code <= 'z';      /* Point A */
+        if(a->kind == IT_CHAR) { if(a->code >= 'A' && a->code <= 'Z' && !name) b->code = m2_shown_code(e, i); continue; }
+        if(a->a && b->a) as_drawn(b->a, a->a);
+        if(a->b && b->b) as_drawn(b->b, a->b);
+        if(a->c && b->c) as_drawn(b->c, a->c);
+        if(a->d && b->d) as_drawn(b->d, a->d);
+    }
+}
+
 void working_view(expr_t const *q, expr_t *const *work, int nwork)
 {
     char title[64];
@@ -729,6 +746,7 @@ void working_view(expr_t const *q, expr_t *const *work, int nwork)
         sm[i + 1] = m2_copy(e, NULL, 0);
         if(!sm[i + 1]) continue;
         m2_set_small(sm[i + 1]);
+        if(i < 0) as_drawn(sm[0], q);
         n = wv_lines(sm[i + 1], L, n, max, i < 0);
     }
     int W = 0;
@@ -1155,7 +1173,7 @@ static void error_popup(char const *msg)
         memcpy(r1, why, n1);
         r1[n1] = 0;
         if(cut) r2 = cut + 1;
-        else if(os_text_raw_width(OSF_MENU, r1) > 296) {
+        else if(!strchr(msg, '\n') && os_text_raw_width(OSF_MENU, r1) > 274) {
             int at = -1;
             for(int i = n1 - 1; i > 0 && at < 0; i--) {
                 if(r1[i] != ' ') continue;
@@ -1184,7 +1202,8 @@ static void error_popup(char const *msg)
         os_text_raw(OS_X + 72, OS_Y + 100, OSF_MENU, OS_BLACK, r1);
         os_text_raw(OS_X + 72, OS_Y + 120, OSF_MENU, OS_BLACK, r2);
     }
-    else if(r1[0]) os_text_raw(OS_X + 46, OS_Y + 128, OSF_MENU, OS_BLACK, r1);
+    /* CRITCALCFIX: under the title, not under the icon (a two-line title with a wide reason: no room there) */
+    else if(r1[0]) os_text_raw(OS_X + (os_text_raw_width(OSF_MENU, r1) > 274 ? 46 : 72), OS_Y + 128, OSF_MENU, OS_BLACK, r1);
     dupdate();
     key_wait_release();
     os_message_wait();
@@ -1527,6 +1546,12 @@ static void u_line_is(expr_t *line)
     u_run = 0;
 }
 /* before an edit: run 1 typing, 2 DEL, 3 a step of its own */
+/* CRITCALCFIX: an old line changed and worked out again: what it said before (NULL: nothing to bring back), which line
+   (its expression), and which key brings it back */
+static expr_t *back_e, *back_line;
+static int back_key;
+static void back_drop(void) { m2_free(back_e); back_e = back_line = NULL; }
+
 static void undo_note(cursor_t const *c, int run)
 {
     if(!os_extras || u_busy) return;
@@ -1688,6 +1713,27 @@ static bool in_exp10(void)
     return p->it[i].kind == IT_POW && i > 0 && p->it[i - 1].kind == IT_CHAR && p->it[i - 1].code == 0xE6F5;
 }
 
+/* The item after the cursor is the bracket that closes a CG100+ command: solve(x=2|) */
+static bool own_bracket(cursor_t const *c)
+{
+    expr_t const *e = c->e;
+    if(c->pos >= e->n || e->it[c->pos].kind != IT_CHAR || e->it[c->pos].code != ')') return false;
+    int depth = 0, i = c->pos - 1;
+    for(; i >= 0; i--) {
+        if(e->it[i].kind != IT_CHAR) continue;
+        if(e->it[i].code == ')') depth++;
+        else if(m2_opens(e->it[i].code) && depth-- == 0) break;
+    }
+    if(i < 0) return false;
+    if(e->it[i].code != '(') { char const *t = m2_token_text(e->it[i].code); return cas_is_command(t) || !strcmp(t, "giac("); }
+    char name[20] = "";
+    int from = i, n = 0;
+    while(from > 0 && i - from < 16 && e->it[from - 1].kind == IT_CHAR && e->it[from - 1].code < 128 && isalnum(e->it[from - 1].code)) from--;
+    while(from <= i) name[n++] = (char)e->it[from++].code;
+    name[n] = 0;
+    return n > 1 && cas_is_command(name);
+}
+
 static void clip_start(cursor_t *c);
 static void clip_paste(cursor_t *c);
 static void do_action(action_t const *a)
@@ -1736,6 +1782,8 @@ static void do_action(action_t const *a)
         if(board_fixes() && !strcmp(a->text, ",") && cur.pos + 1 < cur.e->n && cur.e->it[cur.pos].kind == IT_CHAR && cur.e->it[cur.pos].code == ','
            && cur.e->it[cur.pos + 1].kind == IT_CHAR && (cur.e->it[cur.pos + 1].code == ',' || cur.e->it[cur.pos + 1].code == ')')
            && cur.pos > 0 && !(cur.e->it[cur.pos - 1].kind == IT_CHAR && (cur.e->it[cur.pos - 1].code == ',' || cur.e->it[cur.pos - 1].code == '('))) { cur.pos++; break; }
+        /* CRITCALCFIX: ")" at the end of what is in a CG100+ command, which brought its own: over it, as if it had been typed */
+        if(os_extras && !strcmp(a->text, ")") && own_bracket(&cur)) { cur.pos++; break; }
         m2_insert_string(&cur, a->text);
         os_typed();
         break;
@@ -1766,6 +1814,7 @@ static void reset_line(void)
 
 static void entry_free(entry_t *h)
 {
+    if(back_e && h->expr == back_line) back_drop();
     m2_free(h->expr);
     m2_free(h->res);
     mat_drop(&h->val);
@@ -2499,6 +2548,21 @@ static void ans_of(entry_t const *h)
     free(t);
 }
 
+/* CRITCALCFIX: the first =, < or > in a power, a root or a fraction (line: anywhere): the cursor before it */
+static bool rel_cursor(expr_t *e, bool line, cursor_t *c)
+{
+    for(int i = 0; i < e->n; i++) {
+        item_t const *it = &e->it[i];
+        if(it->kind == IT_CHAR) {
+            if((line || e->parent) && (it->code == '=' || it->code == '<' || it->code == '>' || it->code == 0x10 || it->code == 0x12)) { *c = (cursor_t){ e, i }; return true; }
+            continue;
+        }
+        expr_t *const part[4] = { it->a, it->b, it->c, it->d };
+        for(int k = 0; k < 4; k++) if(part[k] && rel_cursor(part[k], line, c)) return true;
+    }
+    return false;
+}
+
 static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *matwin)
 {
     char ascii[256];
@@ -2529,6 +2593,7 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
     cas_ans_keep();
     ev_stored = -1;
     work_begin();
+    cas_work_lower = os_extras && m2_lower;             /* CRITCALCFIX: y in the Working too, as the line shows it */
     bool symbolic = !long_exp && cas_line(ascii, res, &e);     /* expand(, factor(, solve(, diff( ...: cas_cmd.c */
     if(!long_exp && !symbolic && os_extras) {
         char cmd[sizeof ascii + 16];
@@ -2576,6 +2641,7 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
         else if(fabs(ev_ans.d) >= 1e100 && strstr(ascii, "Ans")) { ev_reason = "Ans is 10^100 or more"; cas_reason_show = true; }
     }
     bi_free(&big);
+    cas_work_lower = false;
     if(e || work_stop()) {
         how = work_end();
         if(how) {                           /* V200STOP */
@@ -2589,6 +2655,7 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
             bool inner = false;
             int off = by_ev ? ev_error_at(ascii, &inner) : -1;
             hist_err_cur.e = NULL;
+            if(symbolic && ev_reason && strstr(ev_reason, "can't be inside") && !rel_cursor(e_line, false, &hist_err_cur)) rel_cursor(e_line, true, &hist_err_cur);
             if(off >= 0 && !m2_ascii_cursor(e_line, ascii, off, inner && e != EV_SYNTAX, &hist_err_cur)) hist_err_cur.e = NULL;
         }
         if(cut) { if(!bi_too_long || !set_bigint) ev_reason = "The line is too long"; cas_reason_show = true; }
@@ -2749,6 +2816,12 @@ static void cancel_edit(void)
    the cursor in the line that failed. */
 static void rerun(int from)
 {
+    if(hist[from].orig && os_extras) {
+        back_drop();
+        back_e = m2_copy(hist[from].orig, NULL, 0);
+        back_line = hist[from].expr;
+        back_key = K_UNDO;
+    }
     for(int i = from; i < nhist; i++) {
         entry_t *h = &hist[i];
         if(m2_empty(h->expr)) continue;
@@ -2762,6 +2835,23 @@ static void rerun(int from)
     }
     sel = -1;
     leave_edit();
+}
+
+/* CRITCALCFIX: SHIFT BACK after EXE on a changed old line: the line as it was, worked out again with those under it; SHIFT OK: changed again */
+static void back_again(int k)
+{
+    int i = 0;
+    while(i < nhist && hist[i].expr != back_line) i++;
+    if(!back_e || k != back_key || i == nhist) return;
+    expr_t *was = back_e;
+    back_e = NULL;
+    start_edit(2 * i, 1);
+    m2_clear(cur.e);
+    cur.pos = 0;
+    m2_insert_expr(&cur, was);
+    m2_free(was);
+    rerun(i);
+    back_key = k == K_UNDO ? K_REDO : K_UNDO;
 }
 
 /* The first line from i down that was edited and not run again, or -1 */
@@ -3297,7 +3387,7 @@ os_next_t calc_run(void)
             continue;
         }
         if(k == K_UNDO || k == K_REDO) {        /* V110DAILY: SHIFT BACK, SHIFT OK in the line being typed */
-            if(sel < 0) undo_key(&cur, k);
+            if((sel >= 0 || !undo_key(&cur, k)) && edit < 0 && m2_empty(line)) back_again(k);
             continue;
         }
         if(k != K_DEL) u_run = 0;
