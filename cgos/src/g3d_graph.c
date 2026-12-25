@@ -69,6 +69,8 @@ void g3_new_window(void)
     stale();
 }
 
+void g3_show_tabs(void) { tabs = true; }
+
 //--- the letters and numbers ---------------------------------------------------------------
 
 static void halo(int x, int y, osfont_t f, char const *t, bool on)
@@ -323,9 +325,9 @@ static void show(void (*scr)(void), bool same)
 /* a key while the picture gets finer: AC stops that, and the picture stays as it is until it is turned */
 static int taken(int k) { if(k == K_AC) settled = true; return k; }
 static bool turned_only;                /* the screen is as it was but for the view */
+static void (*shown)(void);             /* what is on the display; NULL: not known */
 static int look(void (*scr)(void))
 {
-    static void (*shown)(void);
     show(scr, (key_held_ms() > 0 || turned_only) && scr == shown);
     if(no_room) return K_BACK;          /* out of a tool, and out of the tab */
     shown = scr;
@@ -939,6 +941,7 @@ bool g3_graph_tab(void)
 {
     no_room = false;
     bool plain = false;                 /* the last screen had no tab bar and no S or A in the status bar */
+    shown = NULL;                       /* (another tab or app was on the display) */
     if(check) { check = false; range_check(); }
     while(!g3_go_home && g3_is_live()) {
         int k = look(screen);
