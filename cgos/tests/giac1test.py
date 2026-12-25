@@ -248,7 +248,7 @@ check('student: giac() is refused, with where Advanced is', 'Argument ERROR' in 
 o = answer(cas('giac(IFACTOR(12))', SIM))
 check('without giac: giac() is refused (Student)', 'Argument ERROR' in o, repr(o[:120]))
 o = answer(cas('giac(IFACTOR(12))', SIM, SIM_ADVANCED='1'))
-check('without giac in the build: says so', 'built without giac' in o, repr(o[:120]))
+check('without giac: says so', "giac isn't installed" in o, repr(o[:120]))
 o = answer(cas('giac(DET(1,2,3))', SIM_ADVANCED='1'))
 check('advanced: giac\'s error is a Math ERROR with giac\'s words', 'Math ERROR' in o and 'giac:' in o, repr(o[:160]))
 
@@ -290,8 +290,8 @@ def decls(t):
     t = _re.sub(r'/\*.*?\*/', ' ', t.replace('\r', ''), flags=_re.S)
     return ' '.join(t.split())
 ours = open(os.path.join(HERE, '..', 'sim', 'giac_cg.h')).read()
-used = sorted(set(_re.findall(r'\b(giac_cg_\w+)\s*\(', open(os.path.join(HERE, '..', 'src', 'giac_fb.c')).read())))
-check('header: every giac_cg_ call in giac_fb.c is declared in sim/giac_cg.h', used and all(_re.search(r'\b%s\s*\(' % f, decls(ours)) for f in used), used)
+used = sorted(set(_re.findall(r'\b(giac_cg_\w+)\s*\(', ''.join(open(os.path.join(HERE, '..', *f)).read() for f in (('src', 'giac_run.c'), ('giac', 'part.c'))))))
+check('header: every giac_cg_ call in giac_run.c and giac/part.c is declared in sim/giac_cg.h', used and all(_re.search(r'\b%s\s*\(' % f, decls(ours)) for f in used), used)
 theirs = None
 for d in [os.environ.get('SIM_GIAC', ''), os.path.expanduser('~/dev/khicas-cg100/build/light/giaccore'), os.path.expanduser('~/dev/khicas-flash/giaccore')]:
     if d and os.path.exists(os.path.join(d, 'giac_cg.h')) and os.path.abspath(d) != os.path.abspath(os.path.join(HERE, '..', 'sim')):

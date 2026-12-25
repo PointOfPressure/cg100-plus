@@ -34,6 +34,7 @@ for k in now:
 got = sum(z for *_, z in rows)
 check('the table adds up', abs(got - now['together']) < now['together'] // 100, '%d of %d' % (got, now['together']))
 own = json.load(open(os.path.join(HERE, '..', 'parts.json')))
+own['parts'] = [p for p in own['parts'] if 'mark' not in p]         # (V200GIAC: not giac's file, a program of its own that changes when giac does)
 check('parts.json', own['core']['size'] == now['core'] and own['core']['size'] + sum(p['size'] for p in own['parts']) == now['together'], 'says the same')
 print('sizetest: passed %d of %d' % (passed, total))
 sys.exit(passed != total)

@@ -16,7 +16,7 @@ from onbcfg import seen_cfg                             # noqa: E402
 ELF = os.path.join(HERE, '..', 'build-cg', 'cgos')
 NM = next((p for p in (os.path.join(HOMED, 'dev/cgdoom-cg100/toolchain/bin/sh-elf-nm'),) if os.path.exists(p)), 'sh-elf-nm')
 THEMES = {'Light': 0, 'Amber': 19, 'OLED': 22, 'Femboy Dark': 23}
-GIAC_ELF = os.path.join(HERE, '..', '..', 'build-giac', 'cgos', 'build-cg', 'cgos')
+GIAC_ELF = os.path.join(HERE, '..', '..', 'build-giac', 'giac.elf')           # giac's own program (V200GIAC)
 _sym = {}
 
 

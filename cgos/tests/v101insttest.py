@@ -7,7 +7,7 @@ are and converts only what the calculator can't read: PDFs (to .cui), pictures f
 screen (made 768 x 432 at most), pictures it can't decode (progressive JPEG, GIF), Windows text (to
 UTF-8). For a CG100+ from before 1.0.3 it still writes \CUDB\ with INDEX.TXT. It tells them apart by
 the marker "CU-MYFILES 1" (cgos/src/cudb.c cudb_caps), which every build must keep.
-  1. the marker is in cudb.c and in both calculator builds (CGOS.g3a, CGOS-giac.g3a);
+  1. the marker is in cudb.c and in both calculator builds (CGOS.g3a, CGOS-cmtest.g3a);
   2. the installer's command line (casio-unlocked myfiles DIR FILE..., what Add files does) on a drive
      with no CG100+, with this CG100+ (both builds) and with an older one;
   3. what it wrote: names, bytes kept, pictures made smaller and stood up, nothing twice;
@@ -191,10 +191,10 @@ def main():
     src_c = open(os.path.join(CGOS, 'src', 'cudb.c')).read()
     case('marker: cudb.c keeps "CU-MYFILES 1" and a use of it', '"CU-MYFILES 1"' in src_c and 'cudb_caps))' in src_c)
     builds = {}
-    for b in ('CGOS.g3a', 'CGOS-giac.g3a'):
+    for b in ('CGOS.g3a', 'CGOS-cmtest.g3a'):
         p = os.path.join(CGOS, b)
         builds[b] = open(p, 'rb').read() if os.path.exists(p) else b''
-        case('marker: in the %s build' % b, MARK in builds[b], 'missing (build it: ./build.sh cgos, tools/build-giac.sh)')
+        case('marker: in the %s build' % b, MARK in builds[b], 'missing (build it: ./build.sh cgos, tools/build-codemap-test.sh)')
     exe = installer()
     case('installer binary with the myfiles command found', exe is not None, 'set CU_INSTALLER or build cg100-installer v101inst')
     if not exe:

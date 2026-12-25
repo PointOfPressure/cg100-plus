@@ -23,7 +23,7 @@ if [ -d build-cg ] && { [ -n "${CG_CLEAN:-}" ] || { [ -f "$gint" ] && [ "$gint" 
 fi
 # RIG1: the build id (branch, commit, time) that lib/remote.c answers "ver" with,
 # and that the rig finds in the file as CGBUILD:<id>
-# ccache (22 Dec): a rebuild after an edit takes seconds; every worktree and the giac / cmtest copies share the cache.
+# ccache (22 Dec): a rebuild after an edit takes seconds; every worktree and the cmtest copy share the cache.
 if command -v ccache >/dev/null 2>&1 && [ -z "${CG_NO_CCACHE:-}" ]; then
     export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache CCACHE_NOHASHDIR=1 CCACHE_BASEDIR=${PWD%/*}    # (the same file in another worktree is the same: its paths count from here)
     if [ -f build-cg/CMakeCache.txt ] && ! grep -q "COMPILER_LAUNCHER.*ccache" build-cg/CMakeCache.txt; then rm -rf build-cg; fi
@@ -34,9 +34,12 @@ id="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo nogit)-$(git describe 
 echo "#define CG_BUILD \"$id\"" > build-cg/cg_build.h
 fxsdk build-cg "$@"
 # V200CORE: the add-in's parts, files of their own beside it (docs/ARCHITECTURE.md), and what they are for whoever sends them
-rm -f ./*.CGP parts.json
+for f in ./*.CGP; do [ "$f" = ./CGGIAC.CGP ] || rm -f "$f"; done
+rm -f parts.json
 if [ -f build-cg/parts/parts.json ]; then
     cp build-cg/parts/*.CGP .
+    # V200GIAC: and the one that is no piece of this link: it is there if giac's library is (tools/build-giac.sh)
+    [ ! -d giac ] || [ -n "${CG_NO_GIAC:-}" ] || CG_TOOLCHAIN=$TC CG_GIAC_OPTIONAL=0 ../tools/build-giac.sh
     python3 ../lib/partsjson.py build-cg/parts/parts.json "$(grep -l "CGSET:$(sed -n 's/.*"set": "\([0-9a-f]*\)".*/\1/p' build-cg/parts/parts.json)" ./*.g3a | head -1 | cut -c3-)" "$id" parts.json
     ls -la ./*.CGP
 fi

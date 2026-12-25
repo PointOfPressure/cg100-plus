@@ -71,7 +71,7 @@ static bool closed(char const *p)
 {
     if(*p == '@') return true;
     int n = (int)strlen(p);
-    if(n >= 4 && starts(p + n - 4, ".G3A")) return true;            /* (add-ins, CG100+ among them) */
+    if(n >= 4 && (starts(p + n - 4, ".G3A") || starts(p + n - 4, ".CGP"))) return true;     /* (add-ins, CG100+ and its parts among them) */
     if(strchr(p, '\\')) return false;       /* (all of the others are in the root) */
     static char const *const own[] = { "CG100P.", "CGOS.", "CUSTART.", "CUHOOKS.", "PUTPART.", "PUTROOM." };
     for(unsigned i = 0; i < sizeof own / sizeof *own; i++) if(starts(p, own[i])) return true;

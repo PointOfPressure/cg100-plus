@@ -8,7 +8,9 @@ import v200poweremu as P
 A = P.A
 VERBOSE = '-v' in sys.argv
 COST = {
-    ('HOME, no key yet', 'idle'): (63.0, 4167, 0),
+    # (V200GINT: 4167 at the job, +123 with V200TEAR, +264 with V200REAL's watchdog, +62 both together with V200SUBJ, +9 with their gint: 7 us a tick,
+    # and only until the first key: REPORT-v200gint.md)
+    ('HOME, no key yet', 'idle'): (62.6, 4629, 0),
     ('HOME', 'idle'): (1.1, 477, 0),               # (Link's pop-up: HOME looks for the cable every second)
     ('Calculate, cursor', 'idle'): (2.1, 1064, 132),
     ('Calculate, cursor', 'rest'): (1.0, 123, 0),
@@ -96,7 +98,7 @@ J = {
     'dyna, + off': (plain, P.DYNA + [VANILLA, 'wait=40000', PICK, 'meter=dimmed:5000']),
     'cursor': (plain, P.keys('1', '1', 'PLUS') + ['press=2', 'wait=150', pic('cur1'), 'wait=40000', PICK, 'meter=dimmed:5000', pic('cur2'), 'press=3', 'wait=300', PICK]),
     'cursor, + off': (plain, P.keys('1', '1', 'PLUS', '2') + [VANILLA, 'wait=40000', PICK, 'meter=dimmed:5000']),
-    'geometry': (plain, P.GEOM + ['wait=9100', pic('g1'), 'meter=blink:1000', pic('g2'), 'wait=1000', pic('g3'), 'wait=1000', pic('g4'),
+    'geometry': (plain, P.GEOM + ['wait=8700', pic('g1'), 'meter=blink:1000', pic('g2'), 'wait=1000', pic('g3'), 'wait=1000', pic('g4'),
                                   'press=RIGHT', 'wait=600', 'press=LEFT', 'wait=600', pic('g5')]),
 }
 J['sum'] = (plain, SUM + ['press=EXE', 'wait=5000', PICK, 'wait=32000', PICK, 'meter=work:3000', pic('sum'), 'press=1', 'wait=300', PICK, 'meter=lit:3000',

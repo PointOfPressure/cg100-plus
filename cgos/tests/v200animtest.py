@@ -669,16 +669,16 @@ if want('emu'):
                 g = gaps(t)
                 check('emu: %s, %s: %d steps, %.0f ms apart at most (%.0f allowed)' % (STYLES[s], what, len(t), max(g or [0]), most), len(t) >= 3 and max(g) <= most, steps or o[-300:])
 
-        # V200GLIDE: rows in a 3 s hold, animations On and Off, in both builds (giac's runs from flash)
+        # V200GLIDE: rows in a 3 s hold, animations On and Off, without and with giac's file
         T = lambda *k: [x for q in k for x in ('press=' + q, 'wait=900')]
         HK = [('a short list', T('7'), 'DOWN'), ('Catalog', T('1', 'CATALOG', 'UP', 'OK'), 'DOWN'),
               ('the Question list', [x for q in QUEST.split() for x in ('press=' + q, 'wait=1200')], 'DOWN'), ('HOME', [], 'RIGHT'),
               ('a form', T('2', 'DOWN', 'OK'), 'DOWN'), ('a table', T(*CELLS9.split()), 'UP')]
-        BUILDS = [('', A.E.NORMAL, A.ELF), (', giac', A.E.GIAC, A.GIAC_ELF)]
+        BUILDS = [('', A.E.NORMAL, A.ELF), (', giac', A.E.GIAC, A.ELF)]     # (V200GIAC: the same build, giac's file in storage)
         def pace(j):
             (_, g3a, elf), (_, pre, k), on = j
             if not os.path.exists(g3a) or not os.path.exists(elf): return [], [], [], 'no ' + g3a
-            f, s, o = A.hold(A.installed('t_h%d%s' % (on, 'g' if elf == A.GIAC_ELF else ''), dict(MENUANIM=on, THEME=0), g3a), pre, k, 3000, elf)
+            f, s, o = A.hold(A.installed('t_h%d%s' % (on, 'g' if g3a == A.E.GIAC else ''), dict(MENUANIM=on, THEME=0), g3a), pre, k, 3000, elf)
             one = lambda t: [x for i, x in enumerate(t) if not i or x - t[i - 1] > 2]       # (a page of flash not yet mapped: the same call twice)
             f = one(f)
             return [t for t in f if t <= 3002], [t for t in f if t > 3002], s, o[-200:]

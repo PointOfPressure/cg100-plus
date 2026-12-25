@@ -13,7 +13,7 @@
      the OS's handlers;
    - at exit, every page is mapped again as the loader left it (64 KiB entries) and the OS's own
      exception table is put back, before gint hands the calculator back.
-   Run from flash (the loader's flash mode, the giac build) the loader already does all of this and
+   Run from flash (the loader's flash mode, for one over 3.4 MiB) the loader already does all of this and
    codemap does nothing. */
 #ifndef CG_CODEMAP_H
 #define CG_CODEMAP_H
@@ -47,5 +47,9 @@ void cg_codemap_test(void);
    page) they are that memory from now on, with NULL they are empty again and the memory can be freed. false: this add-in runs from
    flash, or has no such addresses. Whoever writes code there: ocbwb, synco, icbi, as ever */
 bool cg_codemap_part(void *addr, uint32_t size, void *mem);
+/* V200GIAC: n pages of 4 KiB from addr on (behind every part's addresses) are these pieces of a file in flash (file_pages, cg.h); NULL: they
+   are empty again. The OS moves files whenever it writes storage, so they are good until the next call of the OS and have to be
+   empty by then: whoever uses them asks where they are before every use (cgos/src/giac_run.c). false: no memory for the table */
+bool cg_codemap_pages(void *addr, int n, uint32_t const *pages);
 
 #endif

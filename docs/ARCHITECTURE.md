@@ -15,8 +15,10 @@ drawing, search, settings. A part is a subject or an app that is opened now and 
 | `CGCS.CGP` | Computer Science (AQA 7517), and Base-N's TOOLS | |
 | `CGDISC.CGP` | Discrete (AQA Further Maths 7367, and what Edexcel's and OCR's Decision ask beyond it) in Solve a Question | `CGCS.CGP` |
 | `CGAPPS.CGP` | The Geometry and Financial apps | |
+| `CGGIAC.CGP` | giac: exact answers for what CG100+'s own maths can't do. 3 MB, so only with the 15 MB storage unlock | `CGMATHS.CGP` |
 
-There is **one build**. People differ only in which parts are on their calculator (below), and in the subjects they take.
+There is **one build**. People differ only in which parts are on their calculator (below), and in the subjects they take. giac is a part too, but
+not made like the others: "giac", below.
 
 **The list of subjects** (`cgos/src/subject.h`, one table in `subject.c`) is the only place that knows them: name, level, the exam boards that have something of
 their own in it, its part, its icon, what opens it, the words that find it. The welcome's page "What do you study?" and System > CG100+ > My Subjects tick them;
@@ -41,8 +43,7 @@ It goes in a part, not in the core. What it costs everyone is its names and key 
    `tests/noparttest.py` (CG100+ without it): add its case to the last two. A subject: `tests/v200subjtest.py` too.
 
 **What may not go in a part:** what runs at every key or frame, what runs from an interrupt, and what is needed to show an error. Nothing
-outside a part may keep a pointer to its code or constants: `latetest.py` looks for those. File calls are the core's, with the core's buffers: in the giac build Casio's
-side can't see a part's memory.
+outside a part may keep a pointer to its code or constants: `latetest.py` looks for those. File calls are the core's, with the core's buffers.
 
 **The limit.** The build stops when the core is over 2 MiB (`ROM_K`), and prints core, parts and all of it. That is well under what the
 loader copies to RAM (3,633,152 bytes), on purpose: what the core takes, the heap loses, and Python, the pictures and the parts live there.
@@ -74,7 +75,7 @@ stays. Copy the file to the calculator and it is there the next time its list is
 ## How a part gets into memory
 
 Addresses are free, RAM is not. The add-in has a page table (lib/codemap.c, one word for each 4 KiB) that both the add-in's and the OS side's miss
-handlers read. So **every part has addresses of its own**, from 0x00680000 up (the giac build: 0x00B00000), and memory only while it is open. Two parts can
+handlers read. So **every part has addresses of its own**, from 0x00680000 up (giac's file: 0x01000000), and memory only while it is open. Two parts can
 be open at once and call each other, for no part ever lies where another one is linked to.
 
 1. Code outside a part calls one of its functions. What it reaches is a stub in the core (lib/coldlink.py makes one for each function of a part that
@@ -103,8 +104,8 @@ By hand: copy all the files, in any order. The file format is in `lib/coldlink.p
 
 ## The loader
 
-Nothing new is asked of it. The core is under its limit, so every loader that starts CG100+ 1.0 copies it to RAM as before. The giac build (3 MB more
-of code) runs from flash, with the same parts beside it.
+Nothing new is asked of it. The core is under its limit, so every loader that starts CG100+ 1.0 copies it to RAM as before. giac's file runs from flash,
+but that is CG100+'s own doing: the loader doesn't know of it, and one without a flash mode (0.5.15) does as well.
 
 ## The ways that were compared
 
@@ -120,7 +121,7 @@ CG100+ had grown to 3,577,108 bytes of the 3,604,480 the loader copies, and ever
 | people choose subjects | no | if in files | **yes** | no | no |
 | goes wrong when | the file is replaced while it runs | as A, and at every write | core and parts of different builds: checked | every key slower | the heap is eaten |
 
-B is kept in mind for giac: 3 MB of code is too large to unpack into RAM, but as a part run in place it would make the giac build the same build as everyone's.
+For giac B was the only one left: 3 MB of code is too large to unpack into RAM. The next section says how the OS's moving of files was dealt with.
 
 Deflate or LZ4: Python 1.29 (178 KB) opened in 185 ms from 118 KB of deflate and in 59 ms from 136 KB of LZ4, in the emulator. So LZ4.
 
@@ -131,6 +132,41 @@ two flags in `cgos/CMakeLists.txt`; not what draws while a key is held.
 
 `cgos/tools/sizes.py` prints what takes the space, by app or by file, for any build. `cgos/tests/sizetest.py` fails when CG100+ grows by more than 1 %; growth that is meant is
 recorded with `--update`.
+
+## giac
+
+giac (Bernard Parisse's, 3 MB of code) is asked when CG100+'s own symbolic maths has no exact answer. Its file is used where it lies in flash. Until 24 Dec 2026 it
+was linked into a second build of CG100+, for calculators with the 15 MB storage. Columns "giac build" below are that one.
+
+**It is a program of its own**, not a piece of the core's link: `cgos/giac/part.c` with giac's library and its own C library, linked at 0x01000000 by
+`cgos/giac/giac.ld`. The two meet in one small header, `cgos/giac/giac_part.h`: a table of functions on each side (start, eval, halt; memory, clock, timer), and a
+mark in the file, `GIACRUN1`, that changes when the header does. So the core is the same bytes whether giac's library was there or not, a core built by GitHub works with
+a file built elsewhere, and an update of CG100+ needn't send 3 MB again.
+
+**Its pages are mapped for one call and no longer.** The OS moves files whenever storage is written, also by itself, and running a page that has moved would run
+whatever lies there now. There are too many writers to keep a list of (Python, the variables, My Files, the cable), so there is none. Before each sum
+`src/giac_run.c` asks the OS where each 4 KiB of the file is, puts that in the page table, runs giac, and takes the pages out again. While giac runs nothing writes:
+it has no file calls. That costs 47 ms for each question to giac, whose sums take 100 ms to some seconds.
+
+**Checks.** The header (length, mark, its CRC) at every use. The whole image, 58 ms, before a file's first use, and again when the header is another, after a cable
+session, and when CG100+'s own file calls touched it. Nothing of it is read at the start.
+
+**Its memory** is the heap's: 176 KB of variables and blocks from 128 KB up, 300 KB for every sum tried. It is given back when parts are closed for want of
+memory. If giac runs out itself, it is thrown out, all of it is freed, and the sum gets CG100+'s own answer.
+
+**Without it** (no file, another mark, damaged, no memory) CG100+ answers as it does by itself, and says nothing at the sum. System > Version, TOOLS, Exact Maths
+says whether it is there, and why not.
+
+| | in the core's link, as the other parts | a second build, as before | unpacked into RAM | **a program of its own, in place** |
+|---|---|---|---|---|
+| builds to make, test and offer | one | two | one | **one** |
+| the core with and without giac's library | two different files | two | two | **the same** |
+| an update of CG100+ sends giac again | yes | yes | yes | **only if giac changed** |
+| memory | 300 KB while it is used | 176 KB of it all the time | 3.3 MB, all there is | **300 KB while it is used** |
+| after a write to storage | the pages again | the add-in's own code may have moved | nothing | **the pages again: at every use** |
+
+Tests: `tests/giacparttest.py` (the file moved by us and by the OS, damaged, swapped, deleted between two sums; memory; AC), `tests/v1giactest.py` and `tests/giac1test.py`
+(the answers), `tests/v200usbtest.py` (a cable session between two sums).
 
 ## Numbers
 
@@ -166,6 +202,9 @@ With Geometry and Financial in a part of their own, and their new cards: the cor
 
 After v200size (same day, same code): all of it 4,011,296 bytes, was 4,363,308: the core 1,793,600, the seven parts 2,217,696 (A-level Maths 1,281,172). First openings: Solve a
 Question 455 ms (534), x²=9 188 (209), a Python script 100 (107), a Chemistry form 63 (76), a GCSE type 107 (133), a Computer Science form 51 (56). The next ones as before.
+
+With giac as a part too (measured before v200size): the core 1,795,972 (301,180 left), all parts but giac 2,580,276, giac's file 3,134,688, everything 7,510,936. HOME after a start and the free
+heap there are the same with and without giac's file: 667 ms, 3,334,580.
 
 With the subjects as files of their own (v200subj, 24 Dec 2026): the core 1,833,076, ten parts 2,294,780, all of it 4,127,856. A-level Maths alone (core, CGMATHS) is
 2,715,824; Further Maths adds 471,672 (and Discrete 94,360), a science 45 to 74 KB. Cutting Further Maths off costs 72 KB when both are there (their packed bytes can't refer to

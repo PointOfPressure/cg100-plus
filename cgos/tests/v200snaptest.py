@@ -10,7 +10,7 @@
          effect's frames 16 ms apart; ON: the screen, and a key 0 to 60 ms after it is answered; ON in the effect; an off
          of more than an hour; a long sum; Auto Power Off and a key
 Needs for emu: ~/dev/cg100/casio-emu/casio-cg50-v200snap (its flash takes time; CG_EMU_GO), what v101emu.py needs, and
-cgos/CGOS.g3a and CGOS-giac.g3a. Times are the emulator's: no caches, so a real calculator's differ.
+cgos/CGOS.g3a and CGGIAC.CGP. Times are the emulator's: no caches, so a real calculator's differ.
     python3 tests/v200snaptest.py [-v]
 Prints 'passed N of M'."""
 import ctypes, os, re, shutil, struct, subprocess, sys, tempfile

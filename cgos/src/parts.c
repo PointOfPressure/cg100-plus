@@ -26,7 +26,7 @@ void late_test_open(char const *name);          /* (tests/latetest.py: a simulat
 bool late_test_is_open(late_t const *p);
 void late_test_peek(bool on);
 #endif
-#if !defined CG_COLD && !defined CG_PARTS
+#if !defined CG_COLD
 static void const *in_row(uint8_t const *row, int at) { void const *p; memcpy(&p, row + at, sizeof p); return p; }
 /* what coldlink.py does for the calculator */
 part_kept_t const *part_kept(part_keep_t const *k)
@@ -70,20 +70,22 @@ part_kept_t const *part_kept(part_keep_t const *k)
 }
 #endif
 
-#if (defined CG_COLD || defined CG_PARTS) && !defined M2_HOST
+#if defined CG_COLD && !defined M2_HOST
 #include "cg.h"
 #include "../../lib/codemap.h"
+#include "giac_run.h"
 #include <gint/kmalloc.h>
 
 extern part_t const part_list[];
 extern char const part_set[];           /* "CGSET:1a2b3c4d" */
 enum { PARTS_MAX = 16, PAGE = 4096, HEAD = 96, ROW = 32 };
 static struct { void *raw; uint32_t used; bool vars; } open_[PARTS_MAX];
-static uint32_t turn;
+uint32_t parts_turn;
 /* A part that would not open: its stubs say so at once, with no look at storage each time. part_open_ (its app is
    opened) looks again, and so does the next stub after parts_look_again */
 static uint8_t part_failed[PARTS_MAX];
 static uint8_t part_seen[PARTS_MAX];        /* its file: 1 there, 2 not; 0 nobody asked yet */
+static uint8_t giac_seen;                   /* the same for giac's */
 
 static int index_of(late_t const *p)
 {
@@ -143,6 +145,8 @@ static bool shut_one(int keep)
     int best = -1;
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++)
         if(i != keep && open_[i].raw && (best < 0 || open_[i].used < open_[best].used) && !busy(&part_list[i])) best = i;
+    uint32_t when;
+    if(giac_idle(&when) && (best < 0 || when < open_[best].used)) { giac_close(); return true; }
     if(best >= 0) shut(best);
     return best >= 0;
 }
@@ -158,6 +162,8 @@ uint32_t parts_idle(void)
 {
     uint32_t n = 0;
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if(open_[i].raw && !busy(&part_list[i])) n += (uint32_t)part_list[i].len;
+    uint32_t when;
+    if(giac_idle(&when)) n += giac_held();      /* (V200GIAC: shut_one closes it too) */
     return n;
 }
 int parts_open_names(char *t, int size)
@@ -169,6 +175,7 @@ int parts_open_names(char *t, int size)
     return n;
 }
 
+void *parts_alloc(uint32_t size) { return room(size, -1); }
 void parts_make_room(uint32_t size)
 {
     void *p = room(size, -1);
@@ -237,7 +244,7 @@ int part_open_(late_t const *p, char const *name)
         if(why == PART_MISSING) part_seen[i] = 2;
         if(why) return why;
     }
-    open_[i].used = ++turn;
+    open_[i].used = ++parts_turn;
     return PART_OK;
 }
 bool part_is_open_(late_t const *p) { return index_of(p) < 0 || *p->done; }
@@ -276,24 +283,37 @@ void parts_look_again(void)
 {
     for(int i = 0; i < PARTS_MAX; i++) if(part_seen[i] == 2) part_seen[i] = 0;
     memset(part_failed, 0, sizeof part_failed);
+    giac_look_again();
 }
 /* One search of storage for all of them */
+static void look(void)
+{
+    file_find_t *f = malloc(PARTS_MAX * sizeof *f);
+    cg_file_watch = GIAC_PART_FILE;             /* (from now on) */
+    int n = f ? file_find("CG*.CGP", f, PARTS_MAX) : -1;
+    for(int k = -1; k < 0 || (k < PARTS_MAX && part_list[k].pack); k++) {
+        uint8_t *seen = k < 0 ? &giac_seen : &part_seen[k];
+        if(*seen == 1) continue;
+        *seen = n < 0 ? 1 : 2;                  /* (no memory to look: as if it is, and opening it says) */
+        for(int j = 0; j < n; j++) if(!strcmp(f[j].name, k < 0 ? GIAC_PART_FILE : part_list[k].file)) *seen = 1;
+    }
+    free(f);
+}
 bool part_there_(late_t const *p, char const *name)
 {
     (void)name;
     int i = index_of(p);
     if(i < 0 || *p->done) return true;
-    if(!part_seen[i]) {
-        file_find_t *f = malloc(PARTS_MAX * sizeof *f);
-        int n = f ? file_find("CG*.CGP", f, PARTS_MAX) : -1;
-        for(int k = 0; k < PARTS_MAX && part_list[k].pack; k++) {
-            if(part_seen[k] == 1) continue;
-            part_seen[k] = n < 0 ? 1 : 2;       /* (no memory to look: as if it is, and opening it says) */
-            for(int j = 0; j < n; j++) if(!strcmp(f[j].name, part_list[k].file)) part_seen[k] = 1;
-        }
-        free(f);
-    }
+    if(!part_seen[i]) look();
     return part_seen[i] == 1;
+}
+/* most have no giac: "not there" is kept when a search opens (parts_look_again), or each one would ask the OS, which also takes a computer
+   off the cable. It is asked again after what can bring the file: a cable, and CG100+'s own file calls (giac_run.c, see) */
+void giac_file_again(void) { if(giac_seen == 2) giac_seen = 0; }
+bool giac_file_there(void)
+{
+    if(!giac_seen) look();
+    return giac_seen == 1;
 }
 
 #else

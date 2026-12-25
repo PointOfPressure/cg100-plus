@@ -145,7 +145,7 @@ check('run.sh gives each suite 5400 s (SUITE_TIMEOUT), then ends it', 'python3 r
 tl = read('cgos', 'tests', 'v101tlbtest.py')
 check('source: v101tlbtest starts its independent emulator runs at once (stage 1: 13 runs; then 4; then 1)',
       "EX = concurrent.futures.ThreadPoolExecutor(16)" in tl and "fut['cm-exit-a'] = EX.submit" in tl
-      and "EXIT_OS = EX.submit(emu_os" in tl and "fut['giac-flash'] = EX.submit" in tl and 'dfut[name] = EX.submit' in tl)
+      and "EXIT_OS = EX.submit(emu_os" in tl and "fut['giac'] = EX.submit" in tl and 'dfut[name] = EX.submit' in tl)
 
 #--- 3. together (sim, + on) -------------------------------------------------------------------------------
 L = dict(A='XTT', B='FRAC', C='SQRT', D='POW', E='SQUARE', F='EXP', G='COMMA', H='SIN', I='COS', J='TAN', K='LPAR', L='RPAR',

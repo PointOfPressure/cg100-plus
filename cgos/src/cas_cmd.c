@@ -953,7 +953,7 @@ static bool giac_command(char const *s, expr_t *out, int *code)
     }
     if(!giac_on()) {
         *code = EV_MATH;
-        ev_reason = "This CG100+ is built without giac";
+        ev_reason = "giac isn't installed";
         return true;
     }
     int r = giac_line(s, text, sizeof text);

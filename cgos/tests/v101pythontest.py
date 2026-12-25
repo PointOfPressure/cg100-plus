@@ -140,15 +140,14 @@ files('... on the OS at the start', 'NEXTTAB BACK ' + Y + '7 TOOLS 2 3', {'modul
 #--- 5. builds -----------------------------------------------------------------------------------------
 cm = open('../CMakeLists.txt').read()
 check('builds: CMakeLists has the interpreter in every build', 'mpy/py/*.c' in cm and 'CG_PYTHON' not in cm)
-check('builds: build-giac.sh copies cgos/mpy', re.search(r'for d in .*mpy', open('../../tools/build-giac.sh').read())
-      and re.search(r'for d in .*mpy', open('../../tools/build-codemap-test.sh').read()))
+check('builds: build-codemap-test.sh copies cgos/mpy', re.search(r'for d in .*mpy', open('../../tools/build-codemap-test.sh').read()))
 if os.path.exists('../CGOS.g3a'):
     b = open('../CGOS.g3a', 'rb').read()
     # (V200CORE: a part of CG100+, a file beside it: partfiles.py)
     check('builds: CGOS.g3a in what the loader copies to RAM, with the interpreter', len(b) <= 0x377000
           and b'pystack exhausted' in partfiles.unpacked('../CGOS.g3a').get('python', b''), len(b))
-if os.path.exists('../CGOS-giac.g3a'):
-    check('builds: CGOS-giac.g3a has it', b'pystack exhausted' in partfiles.unpacked('../CGOS-giac.g3a').get('python', b''))
+if os.path.exists('../CGOS-cmtest.g3a'):
+    check('builds: CGOS-cmtest.g3a has it', b'pystack exhausted' in partfiles.unpacked('../CGOS-cmtest.g3a').get('python', b''))
 src = ''.join(open(f, encoding='latin1').read() for f in glob.glob('../src/py*.c') + glob.glob('../mpy/*.c'))
 check("builds: Casio's turtle.py and pyplot.py are read from the OS, not in the source", 'def forward' not in src and 'def scatter' not in src)
 check('builds: MicroPython has its licence', 'The MIT License' in open('../mpy/LICENSE').read())

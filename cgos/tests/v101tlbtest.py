@@ -7,13 +7,13 @@ pages mapped from the same table, everything else on to the OS); at exit the loa
 1. source    lib/tlb gone and nothing names it; cg100.cmake refuses a gint without GINT_CU_FLASH; build.sh defaults to
              toolchain-v1hw; sys.c sets codemap up before the clock and the link and undoes it in its destructor
 2. builds    the normal CGOS.g3a links codemap and none of lib/tlb, in what the loader copies to RAM, its static RAM in the loader's 512 KiB;
-             the blob's vectors at +0x100/+0x400/+0x600; the giac build has none of lib/tlb either
+             the blob's vectors at +0x100/+0x400/+0x600; giac's file has none of lib/tlb either
 3. emulator  cgemu (casio-cg100 v1giac) on Sayer's OS 02.20: the normal build started by the 1.0.0 loader (cu-loader
              v1release), in RAM or from flash as its size says, on the 15 MB storage OS and on the 4.7 MB dump; with older loaders; the test build
              (tools/build-codemap-test.sh: in RAM, without the second Python) that drops every code TLB entry before each OS call, so the OS world has to
              take misses on CG100+'s pages; the OS's exception table back after Exit CG100+
 4. licence   System > Version > TOOLS > Licence in both builds (sim): GPL-3.0 or later, the three source repositories
-Needs (else those cases FAIL): cgos/CGOS.g3a (./build.sh cgos), cgos/CGOS-giac.g3a (tools/build-giac.sh),
+Needs (else those cases FAIL): cgos/CGOS.g3a (./build.sh cgos), cgos/CGGIAC.CGP (tools/build-giac.sh),
 cgos/CGOS-cmtest.g3a (tools/build-codemap-test.sh), ~/dev/cg100/v1giac/{cgemu,flash-storage.bin},
 ~/dev/cg100/casio-emu/dump/flash_full.bin (PRIVATE), the cu-loader builds named below.
   python3 tests/v101tlbtest.py [-v] [--record]       (--record rewrites v101tlb_ref/ from this run: look at every frame)"""
@@ -31,11 +31,13 @@ MPM = {'v1release (1.0.0)': os.path.join(HOME, 'dev', 'cu-loader-v1release', 'bu
        'v1hw': os.path.join(HOME, 'dev', 'cu-loader-v1hw', 'build', 'mpm.bin'),
        'flash3': os.path.join(HOME, 'dev', 'cu-loader-flash3', 'build', 'mpm.bin')}
 REL = MPM['v1release (1.0.0)']
-NORMAL, GIAC, CMT = (os.path.join(ROOT, 'cgos', n) for n in ('CGOS.g3a', 'CGOS-giac.g3a', 'CGOS-cmtest.g3a'))
+sys.path.insert(0, HERE)
+from partfiles import GIAC             # the normal build with giac's file in storage
+NORMAL, CMT = (os.path.join(ROOT, 'cgos', n) for n in ('CGOS.g3a', 'CGOS-cmtest.g3a'))
 RAM_MAX = 0x7000 + 0x370000           # the loader copies 0x370000 bytes of code to RAM; the file has 0x7000 of header and icons before it
 IN_RAM = os.path.exists(NORMAL) and os.path.getsize(NORMAL) <= RAM_MAX     # (what follows also knows a larger one, from flash)
 ELF = os.path.join(ROOT, 'cgos', 'build-cg', 'cgos')
-GELF = os.path.join(ROOT, 'build-giac', 'cgos', 'build-cg', 'cgos')
+GELF = os.path.join(ROOT, 'build-giac', 'giac.elf')
 CELF = os.path.join(ROOT, 'build-cmtest', 'cgos', 'build-cg', 'cgos')
 TC = os.environ.get('CG_TOOLCHAIN') or os.environ.get('CG100_TOOLCHAIN') or os.path.join(HOME, '.local', 'share', 'cg100-toolchain')
 NM = os.path.join(TC, 'bin', 'sh-elf-nm')
@@ -93,8 +95,8 @@ check('source: sys.c sets codemap up at start, before the clock and the USB link
 dt = sy[sy.find('__attribute__((destructor))'):]
 check('source: sys.c\'s destructor (every way out, abort() too) undoes it', 'cg_codemap_quit();' in dt[:400])
 cc = code_only(read('lib', 'codemap.c'))
-check('source: codemap only adds the parts\' pages when the loader runs the add-in from flash (it maps the others itself)',
-      re.search(r'if\(gint_cu_flash_pages\) \{[^}]*flash_parts\(\);\s*return true;\s*\}', cc) and cc.index('flash_parts();\n') < cc.index('code_phys(image_size)'))
+check('source: codemap does nothing when the loader runs the add-in from flash (it maps the pages itself)',
+      re.search(r'if\(gint_cu_flash_pages\) \{[^}]*return true;\s*\}', cc) and cc.index('if(gint_cu_flash_pages) {') < cc.index('code_phys(image_size)'))
 check('source: a safe start (DEL) keeps the OS\'s own exception table, the table still in gint\'s world',
       'if(safe || !s)' in cc and cc.index('gint_cu_flash_pages = (uint32_t)pages;') < cc.index('if(safe || !s)'))
 ch = code_only(read('lib', 'cg.h'))
@@ -126,7 +128,7 @@ if blob is not None and n:
 else:
     check('build: its vectors start with stc vbr (0x100, 0x600) and the miss handler (0x400)', False, 'no build')
 gs = syms(GELF)
-check('build: the giac build has none of lib/tlb', ' _giac_mem' in gs and not re.search(r' _gtlb|_cgd_tlb', gs),
+check('build: giac\'s file has none of lib/tlb', ' _malloc' in gs and not re.search(r' _gtlb|_cgd_tlb', gs),
       'no ELF (tools/build-giac.sh)' if not gs else '')
 
 # --- 3. emulator -------------------------------------------------------------------------------------
@@ -214,10 +216,7 @@ else:
     fut = {c[0]: EX.submit(emu, *c) for c in CASES}
     wos = sym(cs, 'gint_world_os')
     fut['cm-exit-a'] = EX.submit(emu, 'cm-exit-a', CALC + ' peek=0x%x:1' % wos, CMT, REL, F15)
-    gst = sym(gs, 'g_os_side') if gs else None
-    if gst and os.path.exists(GIAC):
-        gorder = sorted((sym(gs, k), k) for k in ('g_os_side', 'g_blob', 'g_pages'))
-        fut['giac-flash'] = EX.submit(emu, 'giac-flash', 'wait=3000 1 1 PLUS 2 EXE ' + vars_peek(gorder), GIAC, REL, F15)
+    if os.path.exists(GIAC): fut['giac'] = EX.submit(emu, 'giac', 'wait=3000 1 1 PLUS 2 EXE ' + vars_peek(order), GIAC, REL, F15)
     res = {c[0]: fut[c[0]].result() for c in CASES}
     # stage 2: the test build's data words (the same run again, peeking the table's data: the emulator is deterministic)
     # and gint's OS-world buffer of cm-exit-a's run
@@ -285,14 +284,14 @@ else:
                 out = 'running %08x, after %08x' % (running, after)
     check('emulator: the OS world\'s VBR is codemap.S\'s while CG100+ runs and the OS\'s own (0x%08X) after Exit' % OS_VBR,
           ok and ref(shot, 'exit-list'), out[-300:])
-    # the giac build from flash: codemap maps the parts only (the loader the rest)
-    if 'giac-flash' in fut:
-        shot, peeks, out = fut['giac-flash'].result()
-        d = state(peeks[-1], gorder) if peeks else {}
-        check('emulator: the giac build runs from flash and codemap has nothing in the OS world (%s)' % d,
-              d.get('g_os_side') == 0 and d.get('g_blob') == 0 and 2048 < d.get('g_pages', 0) <= 0x4000 and ref(shot, 'giac-calc'), out[-300:])
+    # V200GIAC: giac's file is there and nothing has asked it: the page table is as without it
+    if 'giac' in fut:
+        shot, peeks, out = fut['giac'].result()
+        d, w = state(peeks[-1], order) if peeks else {}, state(res['rel-15'][1][-1], order) if res['rel-15'][1] else {}
+        check('emulator: with giac\'s file in storage codemap is as without it (%s)' % d,
+              d.get('g_os_side') == 1 and d.get('g_blob') and d.get('g_pages') == w.get('g_pages') and ref(shot, 'giac-calc'), out[-300:])
     else:
-        check('emulator: the giac build runs from flash and codemap stays out of it', False, 'no giac build')
+        check('emulator: with giac\'s file in storage codemap is as without it', False, 'no cgos/CGGIAC.CGP')
 
 # Exit CG100+ from Casio's own HOME (TOOLS, the loader, CG100+, then HOME TOOLS OK), keys at the pace of a person
 # (--raw: the key is up 20 ms later whatever runs): the Add-ins list stays. Without V101FIX's key wait in main.c CG100+

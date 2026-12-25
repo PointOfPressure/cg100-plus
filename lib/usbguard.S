@@ -1,6 +1,6 @@
 /* V200KINFIX: after a USB session, before anything that runs from flash runs again (lib/usbflash.c).
 
-   An add-in the loader runs from flash (the giac build) is still executing its file's own flash blocks while the computer
+   An add-in the loader runs from flash (one over 3.4 MiB) is still executing its file's own flash blocks while the computer
    has the storage. If CGOS.g3a was replaced, deleted or moved meanwhile, the next instruction fetched would be from
    whatever is there now. So the OS's popup is called from this small routine, copied to RAM and run uncached: when the
    popup returns it asks the OS for the file's blocks again, as the loader did (BFile_Block, a page at a time), compares

@@ -10,6 +10,7 @@
 #include <gint/kmalloc.h>
 #include <gint/mmu.h>
 #include <gint/gint.h>
+#include <gint/cu.h>
 #include <string.h>
 
 #define BASE      0x00300000u
@@ -88,39 +89,10 @@ static void purge(void const *p, size_t n)
     __asm__ volatile("synco" ::: "memory");
 }
 
-/* V200CORE: parts in an add-in that runs from flash. The table is the loader's, at the start of 64 KiB whose rest it gives us as
-   free RAM ("_ld2"; one from before 1.0.0 leaves it unused): the entries of the parts' addresses lie in that rest, so it is taken before anyone else has it. After a
-   write to storage the loader makes the table again, but only the image's pages, and those are all it maps in the OS's world */
-static void flash_parts(void)
-{
-    if(!(&part_end[0] > &part_ram[0])) return;
-    uint32_t *t = (uint32_t *)(uintptr_t)gint_cu_flash_table;
-    uint32_t image = gint_cu_flash_pages, first = ((uint32_t)(uintptr_t)part_ram - BASE) >> 12;
-    uint32_t end = ((uint32_t)(uintptr_t)part_end - BASE + 0xFFF) >> 12;
-    uint32_t *mine = first < image || end > 0x4000 ? NULL
-        : kmalloc_get_arena("_ld2") ? kmalloc((end - image) * 4, "_ld2") : t + image;
-    uint8_t *raw = mine ? kmalloc(0x1FFF, "_ld1") : NULL;
-    if(!raw || mine < t + image || mine > t + first || (uint32_t)(mine - t) + (end - image) < end) {
-        kfree(raw);
-        if(mine != t + image) kfree(mine);
-        return;                             /* (the parts can't be opened; the rest of the add-in runs) */
-    }
-    uint8_t *zero = (uint8_t *)(((uintptr_t)raw + 0xFFF) & ~(uintptr_t)0xFFF);
-    memset(zero, 0, 0x1000);
-    purge(zero, 0x1000);
-    g_zero = ((uint32_t)(uintptr_t)zero & PPN_MASK) | PTEL_4K;
-    for(uint32_t *p = mine; p < t + end; p++) *p = g_zero;
-    writeback(mine, (size_t)((uint8_t *)(t + end) - (uint8_t *)mine));
-    g_table = t;
-    g_pages = (int)end;
-    gint_cu_flash_pages = end;
-}
-
 bool cg_codemap_init(bool safe, uint32_t image_size)
 {
-    if(gint_cu_flash_pages) {               /* the loader's flash mode: it maps the pages */
+    if(gint_cu_flash_pages) {               /* the loader's flash mode: it maps the pages (such an add-in has no parts, cg100.cmake) */
         g_file_pages = (int)gint_cu_flash_pages;
-        flash_parts();
         return true;
     }
     uint32_t phys = code_phys(image_size);
@@ -193,10 +165,34 @@ static void drop(uint32_t first, uint32_t end)
     ((void (*)(uint32_t, uint32_t))(uintptr_t)(a | 0xA0000000u))(first, end);
 }
 
+/* V200GIAC: a longer table: addresses up to end, empty ones. What the handlers read changes between two instructions of theirs: they run
+   with interrupts blocked and so does this, and all that was in the old table is in the new one */
+static bool longer(uint32_t end)
+{
+    int pages = (int)((end - BASE + 0xFFF) >> 12);
+    if(pages <= g_pages) return true;
+    uint32_t *t = kmalloc(pages * 4, "_ld1"), *old = g_table;
+    if(!t) return false;
+    for(int i = 0; i < pages; i++) t[i] = i < g_pages ? old[i] : g_zero;
+    writeback(t, pages * 4);
+    cpu_atomic_start();
+    gint_cu_flash_table = (uint32_t)(uintptr_t)t;
+    gint_cu_flash_pages = (uint32_t)pages;
+    if(g_blob) {
+        data()[D_TABLE] = (uint32_t)(uintptr_t)t;
+        data()[D_PAGES] = (uint32_t)pages;
+    }
+    cpu_atomic_end();
+    g_table = t;
+    g_pages = pages;
+    kfree(old);
+    return true;
+}
+
 bool cg_codemap_part(void *addr, uint32_t size, void *mem)
 {
     uint32_t first = ((uint32_t)(uintptr_t)addr - BASE) >> 12, n = (size + 0xFFF) >> 12;
-    if(!g_zero || addr < (void *)part_ram || first + n > (uint32_t)g_pages) return false;
+    if(!g_zero || addr < (void *)part_ram || !longer((uint32_t)(uintptr_t)addr + size)) return false;
     uint32_t at = (uint32_t)(uintptr_t)addr;
     /* What the caches hold of this memory they hold under one address at a time: out under the one it had until now
        (the heap's, or the part's), before the other is used */
@@ -209,6 +205,19 @@ bool cg_codemap_part(void *addr, uint32_t size, void *mem)
         g_table[first + i] = mem ? ((((uint32_t)(uintptr_t)mem & 0x1FFFFFFFu) + (i << 12)) & PPN_MASK) | PTEL_4K : g_zero;
     writeback(g_table + first, n * 4);
     drop(at, at + (n << 12));
+    return true;
+}
+
+bool cg_codemap_pages(void *addr, int n, uint32_t const *pages)
+{
+    uint32_t at = (uint32_t)(uintptr_t)addr, first = (at - BASE) >> 12;
+    if(!g_zero || addr < (void *)part_end || !longer(at + ((uint32_t)n << 12))) return false;
+    for(int i = 0; i < n; i++) g_table[first + i] = pages ? (pages[i] & PPN_MASK) | PTEL_4K : g_zero;
+    writeback(g_table + first, (size_t)n * 4);
+    drop(at, at + ((uint32_t)n << 12));
+    /* Lines of these pieces of flash that the caches still have from an earlier time may be of what was there before */
+    if(pages && !cu_cache_flush())
+        for(uint32_t a = at; a < at + ((uint32_t)n << 12); a += 32) __asm__ volatile("ocbp @%0\n\ticbi @%0" :: "r"(a) : "memory");
     return true;
 }
 
@@ -260,6 +269,7 @@ void cg_codemap_quit(void) {}
 uint32_t cg_codemap_phys(void) { return 0; }
 int cg_codemap_file_pages(void) { return 0; }
 bool cg_codemap_part(void *addr, uint32_t size, void *mem) { (void)addr; (void)size; (void)mem; return false; }
+bool cg_codemap_pages(void *addr, int n, uint32_t const *pages) { (void)addr; (void)n; (void)pages; return false; }
 cg_codemap_stats_t cg_codemap_stats(void) { return (cg_codemap_stats_t){ 0 }; }
 
 #endif

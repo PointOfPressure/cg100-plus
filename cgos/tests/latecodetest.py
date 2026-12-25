@@ -155,7 +155,7 @@ def start(g3a, name, st, **env):
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d + '/states')
     return d, subprocess.Popen([CGEMU, '-flash', FLASH, '-states', d + '/states', '-g3a', g3a, *partfiles.files(g3a), '-v', '-key-ms', '300'] + [x % d if '%s' in x else x for x in st],
-                               stdout=subprocess.DEVNULL, stderr=open(d + '/log', 'w'), env=dict(os.environ, CG_EMU_CORE='old', **(dict(IC_LO='0xB00000', IC_HI='0xE80000') if 'giac' in os.path.basename(g3a) else {}), **env))
+                               stdout=subprocess.DEVNULL, stderr=open(d + '/log', 'w'), env=dict(os.environ, CG_EMU_CORE='old', **env))
 
 def ended(run):
     d, p = run

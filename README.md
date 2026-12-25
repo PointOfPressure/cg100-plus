@@ -80,10 +80,10 @@ Linux x86_64, with curl, git, cmake, make, gcc, python3 with Pillow, and libpng:
 Copy `CGOS.g3a` and the `CG*.CGP` files (all, or those you want: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) to the calculator in USB Flash mode. The simulator, the screen tests and building the toolchain yourself
 are in [docs/DEVELOPING.md](docs/DEVELOPING.md).
 
-With giac, put a [khicas-cg100](https://github.com/PointOfPressure/khicas-cg100) checkout next to this one, build its core
+For giac's part, put a [khicas-cg100](https://github.com/PointOfPressure/khicas-cg100) checkout next to this one, build its core
 (its README), then:
 
-    tools/build-giac.sh             # cgos/CGOS-giac.g3a and its parts in cgos/parts-giac/
+    ./build.sh cgos                 # as above, and cgos/CGGIAC.CGP: giac, 3 MB, for calculators with 15 MB storage
 
 | Repository | What it is |
 |---|---|

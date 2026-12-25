@@ -3,12 +3,16 @@
     partsjson.py build-cg/parts/parts.json CGOS.g3a BUILD_ID OUT      (build.sh, in the add-in's folder)
 It says how large the core is, of the most it may be (ROM_K in the add-in's CMakeLists.txt; a build that runs from flash has no such limit),
 and its parts. It ends in an error when the add-in's mark (CGSET:) and the parts' are not the same."""
-import hashlib, json, re, sys
+import hashlib, json, os, re, sys
 src, g3a, build, out = sys.argv[1:]
 def digest(f): b = open(f, 'rb').read(); return {'size': len(b), 'sha256': hashlib.sha256(b).hexdigest()}
 j = json.load(open(src))
 marks = re.findall(rb'CGSET:([0-9a-f]{8})', open(g3a, 'rb').read())
 if marks != [j['set'].encode()]: sys.exit('partsjson: %s has the marks %s, the parts %s' % (g3a, marks, j['set']))
+# (those that are used in place: files with a mark of their own, which fit more than one build. Only what is there: they need a library that not
+# everybody who builds this has)
+for f, info in json.load(open('parts-info.json')).get('in_place', {}).items() if os.path.exists('parts-info.json') else ():
+    if os.path.exists(f): j['parts'].append(dict(info, file=f, mark=open(f, 'rb').read(24)[16:].decode()))
 for p in j['parts']: p.update(digest(p['file']))
 core = digest(g3a)
 json.dump({'format': j['format'], 'version': j['version'], 'build': build, 'set': j['set'], 'core': dict({'file': g3a}, **core), 'parts': j['parts']}, open(out, 'w'), indent=1)

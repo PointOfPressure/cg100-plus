@@ -29,7 +29,7 @@ int cold_unpack(void)
 }
 
 uint8_t late_quiet, late_runs;
-#if defined CG_COLD || defined CG_PARTS || defined CG_LATE_TEST
+#if defined CG_COLD || defined CG_LATE_TEST
 static late_t const *there, *at_work;       /* of the packs that share the area: the one in it, the one whose code runs */
 #ifdef CG_LATE_TEST
 void late_unpack(late_t const *p, late_t const *over);      /* (tests/latetest.py) */
@@ -37,7 +37,6 @@ void late_unpack(late_t const *p, late_t const *over);      /* (tests/latetest.p
 static void late_unpack(late_t const *p, late_t const *over)
 {
     if(!p->z) { part_need(p); return; }         /* (a part: its file, parts.h) */
-#ifndef CG_PARTS                             /* (from flash, every pack is a part or an ordinary constant) */
     if(over) *over->done = 0;
     late_runs++;
     *p->done = zinflate_late(p->ram, p->len, p->z, p->zlen) == p->len;      /* (coldlink.py checked the stream) */
@@ -47,16 +46,9 @@ static void late_unpack(late_t const *p, late_t const *over)
     for(uint8_t *a = (uint8_t *)((uintptr_t)p->code & ~31u); a < end; a += 32) __asm__ volatile("ocbwb @%0" :: "r"(a) : "memory");
     __asm__ volatile("synco" ::: "memory");
     for(uint8_t *a = (uint8_t *)((uintptr_t)p->code & ~31u); a < end; a += 32) __asm__ volatile("icbi @%0" :: "r"(a) : "memory");
-#else
-    (void)over;
-#endif
 }
 uint8_t *late_copy(late_t const *p)
 {
-#ifdef CG_PARTS
-    (void)p;
-    return NULL;
-#else
     if(!p->z) return NULL;                  /* (a part is opened, not copied) */
     int n = p->code - p->ram;               /* the constants only; the decoder stops up to a whole match before its end */
     if(n < p->len) n += 258;
@@ -65,7 +57,6 @@ uint8_t *late_copy(late_t const *p)
     late_runs++;
     if(m) zinflate_late(m, n, p->z, p->zlen);
     return m;
-#endif
 }
 #endif
 static void late_put(late_t const *p)

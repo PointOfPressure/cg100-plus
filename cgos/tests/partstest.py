@@ -2,12 +2,13 @@
 """V200CORE: the parts that are files of their own (src/parts.h, docs/ARCHITECTURE.md), on the calculator build in cgemu
 with Casio's OS and the loader that came out with 1.0.0: opened from storage, and what happens with a file that is not
 there, from another build, damaged, cut off, or replaced while its part is open; with several parts open, and with no memory left.
-    tests/partstest.py [-v] [giac]       giac: the build that runs from flash (tools/build-giac.sh), on 15 MB of storage
+    tests/partstest.py [-v] [giac]       giac: with giac's file in storage too (giacparttest.py is about that one)
 Prints 'passed N of M'."""
 import json, os, re, struct, sys, zlib
 GIAC = 'giac' in sys.argv[1:]
 os.environ['CG_V200ANIM_WORK'] = os.path.join(os.environ.get('CG_V200ANIM_WORK') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'), 'partsgiac' if GIAC else 'partsemu')      # (the two run at once)
 from concurrent.futures import ThreadPoolExecutor
+import partfiles
 import v200animemu as A
 VERB = '-v' in sys.argv
 passed = total = 0
@@ -18,8 +19,7 @@ def check(name, ok, info=''):
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info if not ok or VERB else ''))
 
 CG = os.path.join(A.HERE, '..')
-DIR = os.path.join(CG, 'parts-giac') if GIAC else CG
-G3A, ELF = (os.path.join(CG, 'CGOS-giac.g3a'), A.GIAC_ELF) if GIAC else (A.E.NORMAL, A.ELF)
+DIR, G3A, ELF = CG, A.E.GIAC if GIAC else A.E.NORMAL, A.ELF
 need = [p for p in A.missing() + [G3A, ELF, DIR + '/parts.json'] if not os.path.exists(p)]
 if need:
     print('needs: %s' % need)
@@ -45,11 +45,11 @@ for p in j['parts']:
     b = data(p['file'])
     size, head = struct.unpack('>II', b[8:16])
     n = struct.unpack('>H', b[64:66])[0]
-    check('%s: header' % p['file'], b[:8] == b'CGPARTS\x01' and size == len(b) == p['size'] and head == 96 + 32 * n and b[16:24].decode() == j['set'])
+    check('%s: header' % p['file'], b[:8] == b'CGPARTS\x01' and size == len(b) == p['size'] and head == 96 + 32 * n and b[16:24].decode() == p.get('mark', j['set']))
     check('%s: sums' % p['file'], struct.unpack('>I', b[92:96])[0] == zlib.crc32(b[:92] + b'\0' * 4 + b[96:head]) and struct.unpack('>I', b[68:72])[0] == zlib.crc32(b[head:]))
     for i in range(n):
         at, zlen, ln, crc, _ = struct.unpack('>5I', b[96 + 32 * i + 12:96 + 32 * i + 32])
-        packs.append((b[96 + 32 * i:96 + 32 * i + 12].rstrip(b'\0').decode(), p['file']))
+        if 'mark' not in p: packs.append((b[96 + 32 * i:96 + 32 * i + 12].rstrip(b'\0').decode(), p['file']))
         check('%s: part %d' % (p['file'], i), at + zlen <= len(b) and zlib.crc32(b[at:at + zlen]) == crc and at % 4 == 0)
 
 #--- on the emulated calculator
@@ -101,7 +101,7 @@ def variant(name, f):
     return p
 def state(files=True, started=True):
     """CG100+'s HOME with every part installed, or with none; started=False: the OS's menu, CG100+ not started yet"""
-    return A.installed('p_%d_%d' % (files, started), {}, g3a=G3A, files=((SCRIPTS['right'], 'module.py'),) + (tuple((variant('there', f), f) for f in FILE.values()) if files else ()), start=started, parts=False)
+    return A.installed('p_%d_%d' % (files, started), {}, g3a=G3A, files=((SCRIPTS['right'], 'module.py'),) + ((partfiles.GIAC_FILE, 'CGGIAC.CGP'),) * GIAC + (tuple((variant('there', f), f) for f in FILE.values()) if files else ()), start=started, parts=False)
 START = ['launch=CGOS.g3a', 'wait=2500']
 def with_(name, which, more=()):
     """the driver's steps to CG100+'s HOME with every part installed, but which's file as name says (more: and these files)"""

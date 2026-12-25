@@ -373,8 +373,6 @@ def link(z):
     if '_packed_end:' not in a: a += ['_packed_end:']
     a += texts
     if part_file: a += stubs()
-    # (packs that this add-in has as ordinary constants: there from the start)
-    for n in plain: a += ['    .data', '    .balign 4', '_late_%s_done: .long 1' % n, '    .section .rodata.cold_z', '    .balign 4', '    .global _late_' + n, '_late_{0}: .long 0, _late_{0}_done, 0, 0, 0, 0, 0'.format(n)]
     a += ['    .section .bss', '    .balign 4'] + ['_late_%s_done: .space %d' % (n, 8 if n in part_file else 4) for n in z if n]     # (a part's: and how many calls are in it, stubs())
     with open('cold_z.s', 'w') as f: f.write('\n'.join(a) + '\n')
     subprocess.check_call([gcc, '-c', 'cold_z.s', '-o', 'cold_z.o'])
@@ -429,8 +427,7 @@ coded()
 if part_file: part_objects()
 keep_list = sorted({l.split()[-1][11:] for o in objs if 'parts/obj/' in o for l in subprocess.check_output([gcc + '-nm', o], text=True).splitlines() if len(l.split()) == 3 and l.split()[-1].startswith('_part_keep_')})
 cmd += ['-Wl,-u,_part_keep_' + k for k in keep_list]
-plain = (re.findall(r'/\* PLAIN(.*?) \*/', ld) or [''])[0].split()
-if not lto and script is not None and 'PLAIN' not in ld: sys.exit('coldlink: no link-time optimised files in cold.ld')
+if not lto and script is not None: sys.exit('coldlink: no link-time optimised files in cold.ld')
 empty = {n: (0, b'\0' * 4) for n in [''] + late}
 raw = link(empty)
 if lto and start_unit() != open('cold_unit.txt').read():

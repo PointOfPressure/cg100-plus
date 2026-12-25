@@ -285,10 +285,12 @@ def emu_cases(d):
     bad = ['pc=8C000001', 'wait=500']
     again = ['launch=CGOS.g3a', 'wait=3000', 'restart']
     jobs = []
+    # V200GIAC: one build; the record says "giac" when giac was asked since the start: x^4-4x^3+2x^2+4x-1=0
+    ask = [x for key in 'AC EXE SHIFT CATALOG MUL 9 RPAR 2 SQUARE EXE XTT POW 4 RIGHT MINUS 4 XTT POW 3 RIGHT PLUS 2 XTT SQUARE PLUS 4 XTT MINUS 1 SHIFT LPAR 0 EXE'.split() for x in (key, 'wait=700')]
     for k, g in (('normal', V.NORMAL), ('giac', V.GIAC)):
         st = V.installed(g, 'crash-' + k, V.TOUR_START_OFF)
         jobs += [
-            (k, 'restart', st, [*SUM, *bad, 'panel=shots/%s-crash.png' % k, 'restart', *again]),
+            (k, 'restart', st, [*SUM, *(ask + ['wait=2000'] if k == 'giac' else []), *bad, 'panel=shots/%s-crash.png' % k, 'restart', *again]),
             (k, 'ac', st, [*SUM, *bad, 'AC', 'wait=2000', 'EXE', 'wait=4000', 'restart']),
             (k, 'full', st, [*SUM, *bad, 'restart', 'put=%s:CG100P.LOG' % os.path.join(d, 'full'), 'wait=500', *again]),
             (k, 'bad', st, [*SUM, *bad, 'restart', 'put=%s:CG100P.LOG' % os.path.join(d, 'bad'), 'wait=500', *again]),

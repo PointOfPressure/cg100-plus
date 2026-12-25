@@ -28,15 +28,16 @@ installed: a rebuild after an edit then takes seconds.
 [gint-cu](https://github.com/PointOfPressure/gint-cu) checkout, at the commit `tools/get-toolchain.sh` names,
 `./cu-build.sh <toolchain prefix>`. Point `CG_TOOLCHAIN` at the prefix. The base refuses any other gint.
 
-**With giac** (what a calculator with 15 MB storage gets): in a
+**With giac** (for calculators with 15 MB storage): in a
 [khicas-cg100](https://github.com/PointOfPressure/khicas-cg100) checkout next to this one, with the toolchain at
-`./toolchain` (a symlink is fine), `make VARIANT=light core`. Then `tools/build-giac.sh` here gives `cgos/CGOS-giac.g3a`.
+`./toolchain` (a symlink is fine), `make VARIANT=light core`. Then `./build.sh cgos` here also makes `cgos/CGGIAC.CGP`,
+a part like the others (`tools/build-giac.sh` makes it alone). Without that library everything else is built.
 `CG_GIAC` points at another `giaccore`.
 
 **Size.** CG100+ is a core, `CGOS.g3a`, and parts, files of their own beside it (`CG*.CGP`): [ARCHITECTURE.md](ARCHITECTURE.md) says how that works and
 how to add one. The core may be 2 MiB (2,097,152 bytes, `ROM_K` in `cgos/CMakeLists.txt`); the build stops above it, and prints the sizes of the core, the parts and
 all of it. A new subject is a part and has no limit but the storage. (The Casio Unlocked loader copies up to 3,633,152 bytes to RAM; what it copies, the heap loses.
-It runs a larger file from flash, as it does the giac build. `cgos/tests/loadertest.py` checks the built file.) Other add-ins get 2 MiB unless they say `ROM`.
+It runs a larger file from flash. `cgos/tests/loadertest.py` checks the built file.) Other add-ins get 2 MiB unless they say `ROM`.
 Some tables and text of the core are in it packed too (`LATE` in `cgos/CMakeLists.txt`, the packs that are in no `PARTS` file) and unpacked on first use: a
 function in those files that another file calls says `LATE(name);` first (`cgos/src/coldstr.h`; `tests/latetest.py` finds
 one that forgets). Unpacked they are static RAM, which has 512 KiB in all: `_euram` in the map file stays under 0x08180000. The ones named under `HEAP` have

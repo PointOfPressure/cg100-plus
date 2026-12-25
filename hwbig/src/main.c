@@ -1,13 +1,16 @@
 /* HwBig (V1HW test add-in): 600 KiB of static data, past the 512 KiB older loaders map.
    It writes a pattern over all of it, reads it back, and says what it found and how much
-   user RAM and free RAM (cg_ram_free) it has. BACK quits. */
+   user RAM and free RAM (cg_ram_free) it has. EXE: the OS's USB Flash session (tests/v200usbtest.py: HwBigF is an
+   add-in that runs from flash, so it must not go on when its file was changed meanwhile). BACK quits. */
 
 #include "cg.h"
+#include "usbflash.h"
 #include <gint/mmu.h>
 #include <gint/kmalloc.h>
 
 static unsigned char big[600 * 1024];
 #ifdef HWBIG_FLASH
+char const cg_app_file[] = "HwBigF.g3a";     /* lib/usbflash.c looks at it again after a USB session */
 /* 3.6 MiB of constant data: the code is past the loader's 3.4 MiB RAM limit, so it runs from flash */
 static unsigned char const pad[3600 * 1024] = { 1 };
 #endif
@@ -24,14 +27,18 @@ int main(void)
         bad += big[i] != (unsigned char)(i * 7 + 3);
 
 #ifdef HWBIG_FLASH
-    ui_frame("HwBigF (flash)");
     bad += *(unsigned char const volatile *)&pad[sizeof pad - 1] != 0;
+#endif
+    unsigned ram = cg_ram_free();       /* (as it was at the start: a USB session keeps some) */
+#ifdef HWBIG_FLASH
+again:
+    ui_frame("HwBigF (flash)");
 #else
     ui_frame("HwBig");
 #endif
     dprint(8, 40, C_BLACK, "Static %u KiB: %s", (unsigned)(sizeof big / 1024), bad ? "BAD" : "OK");
     dprint(8, 60, C_BLACK, "User RAM %u KiB", (unsigned)(mmu_uram_size() / 1024));
-    dprint(8, 80, C_BLACK, "Free RAM %u KiB", (unsigned)(cg_ram_free() / 1024));
+    dprint(8, 80, C_BLACK, "Free RAM %u KiB", ram / 1024);
     /* the stack (a local's address, as P1) must lie outside every area the heap hands out */
     volatile int here = 0;
     uint32_t sp = ((uint32_t)&here & 0x1fffffff) | 0x80000000;
@@ -52,6 +59,14 @@ int main(void)
         keys_update();
         if(key_pressed(K_BACK))
             break;
+#ifdef HWBIG_FLASH
+        if(key_pressed(K_EXE)) {
+            dclear(C_WHITE);            /* (what the OS's pages go over) */
+            cg_usb_session(CG_USB_FLASH);
+            key_wait_release();         /* (EXE, which left the OS's screen, is not ours) */
+            goto again;
+        }
+#endif
         cg_sleep_ms(20);
     }
     cg_quit();

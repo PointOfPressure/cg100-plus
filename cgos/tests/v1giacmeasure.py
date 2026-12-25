@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """V1GIAC: how long CG100+ takes to start under cu-loader flash3, in cgemu's calculator time (45 M instructions/s,
-not the real CPU's pace: the calculator check is in DEVICE-TODO.md), for the normal build (copied to RAM) and the
-giac build (run from flash). From Casio's HOME: TOOLS, 3 s for the loader's grid, EXE, then a panel every 10 ms
+not the real CPU's pace: the calculator check is in DEVICE-TODO.md), without giac's file in storage and with it. From Casio's HOME: TOOLS, 3 s for the loader's grid, EXE, then a panel every 10 ms
 until it stops changing; the time is the first frame equal to the last.   python3 tests/v1giacmeasure.py"""
 import hashlib, os, subprocess, sys
 import partfiles
@@ -20,6 +19,6 @@ def measure(g3a, tag):
     h = [hashlib.sha256(open('%s/%s-%03d.png' % (OUT, tag, i), 'rb').read()).hexdigest() for i in range(N)]
     first = next(i for i in range(N) if h[i:] == [h[-1]] * (N - i))
     return (first + 1) * STEP, len(open(g3a, 'rb').read())
-for tag, g in (('normal', os.path.join(ROOT, 'cgos', 'CGOS.g3a')), ('giac', os.path.join(ROOT, 'cgos', 'CGOS-giac.g3a'))):
+for tag, g in (('normal', os.path.join(ROOT, 'cgos', 'CGOS.g3a')), ('giac', partfiles.GIAC)):
     ms, size = measure(g, tag)
     print('%-6s %9d B  HOME settled %5d ms after EXE (frame %s/%s-%03d.png)' % (tag, size, ms, OUT, tag, ms // STEP - 1))

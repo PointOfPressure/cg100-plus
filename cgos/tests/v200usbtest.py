@@ -12,9 +12,11 @@ and off: that is when a computer sees a device. Casio's HOME doing the same is w
     its battery readings, not at saves, an app opened, SHIFT AC and ON, a restart. (Before V200CABLE: 55 changes in 60 s)
   - our own link (Remote): one device, back at least 100 ms after it went; none beside a session of Casio's
   - any order of cable and keys: no fault, no device outside a session, and HOME at the end
-  - the giac build runs from its file's own flash pages. During a session the file is left alone (a new file beside it
+  - an add-in that runs from its file's own flash pages (hwbig's HwBigF). During a session the file is left alone (a new file beside it
     is fine), replaced by the same one, deleted, or one bit of it changed: it goes on only in the first case, and is never
     run again in the others: the OS's own restart, Casio's HOME, no first-use setup
+  - CG100+ with giac's file, which it runs in place (V200GIAC): the same five while giac is open, between two sums: the next
+    one is giac's again, or CG100+'s own where the file is gone or damaged
 The emulator has no computer at the other end: enumeration is v110linktest's model, the rest is for a real calculator.
 PRIVATE: both flashes hold Casio's bytes and stay out of the repo (02.20: tests/v101emu.py; 02.00: CG_V200_FLASH).
     python3 tests/v200usbtest.py [-v]"""
@@ -29,7 +31,7 @@ for d in (os.environ.get('CG_REAL_EMU'), os.path.expanduser('~/dev/casio-cg100-v
         break
 sys.path.insert(0, HERE)
 import usbemu
-import v101emu as E
+import v101emu as E, partfiles
 from onbcfg import seen_cfg
 from PIL import Image
 E.WORK = W = os.environ.get('CG_V200USB_WORK', os.path.join(HERE, 'out', 'v200usb'))
@@ -46,8 +48,9 @@ def check(name, ok, why=''):
         print('ok   ' + name if ok else 'FAIL %s %s' % (name, why))
 
 
-N = 158
-miss = E.missing() + [p for p in (E.EMU_GO + '/usb.go', E.NORMAL, E.GIAC, F200) if not os.path.exists(p)]
+N = 163
+BIG = '../../hwbig/HwBigF.g3a'
+miss = E.missing() + [p for p in (E.EMU_GO + '/usb.go', E.NORMAL, E.GIAC, BIG, F200) if not os.path.exists(p)]
 if miss:
     print('not run: missing', *miss)
     print('v200usbtest: passed 0 of %d' % N)
@@ -91,6 +94,12 @@ UPDATE = {'220': 0x800E9674, '200': 0x800E7CA0}
 DARK = 1                                                                # theme.h: Light 0, Dark 1
 
 
+def big():
+    def make(st):
+        drv(E.FLASH, 'load=' + E.base(), 'put=%s:HwBigF.g3a' % os.path.abspath(BIG), 'launch=HwBigF.g3a wait=2500', 'save=' + st)
+    return E.cached('hwbigf', E.sha(E.base(), BIG, EMU), make)
+
+
 def inst200():
     def make(st):
         drv(F200, 'boot wait=2000', 'put=%s:mpm.bin' % E.MPM, 'put=%s:CGOS.g3a' % E.NORMAL, 'launch=CGOS.g3a wait=2500',
@@ -100,18 +109,19 @@ def inst200():
 
 def look(g3a, name, full, theme):
     c = usbemu.cfg(W, full, theme)
+    more = partfiles.of(g3a) if g3a == E.GIAC else []                   # (giac's file, and the parts)
     def make(st):
-        drv(E.FLASH, 'load=%s put=%s:CGOS.g3a put=%s:CG100P.CFG launch=CGOS.g3a wait=2500 save=%s' % (E.base(), g3a, c, st))
-    return E.cached(name, E.sha(E.base(), g3a, c, EMU), make)
+        drv(E.FLASH, 'load=%s put=%s:CGOS.g3a put=%s:CG100P.CFG' % (E.base(), g3a, c), *('put=%s:%s' % f for f in more), 'launch=CGOS.g3a wait=2500 save=' + st)
+    return E.cached(name, E.sha(E.base(), g3a, c, EMU, *(p for p, _ in more)), make)
 
 
 CASIO = E.base()                                                        # (made once: the others share it)
 ex = ThreadPoolExecutor(int(os.environ.get('CG_USB_JOBS', '8')))
-fs = [ex.submit(E.installed, E.NORMAL, 'usb-n', E.TOUR_START_OFF), ex.submit(E.installed, E.GIAC, 'usb-g', E.TOUR_START_OFF), ex.submit(inst200)]
+fs = [ex.submit(E.installed, E.NORMAL, 'usb-n', E.TOUR_START_OFF), ex.submit(E.installed, E.GIAC, 'usb-g', E.TOUR_START_OFF), ex.submit(inst200), ex.submit(big)]
 seen_cfg()
 for g3a, n in ((E.NORMAL, 'n'), (E.GIAC, 'g')):
     fs += [ex.submit(look, g3a, 'usb-%s-%d%d' % (n, full, th), full, th) for full, th in ((1, 0), (0, DARK), (1, DARK))]
-SN, SG, S200, SNF, SND, SNFD, SGF, SGD, SGFD = [f.result() for f in fs]
+SN, SG, S200, SB, SNF, SND, SNFD, SGF, SGD, SGFD = [f.result() for f in fs]
 
 
 def press(k): return 'down=%s seq=10:12 up=%s seq=10:' % (k, k)
@@ -178,11 +188,18 @@ for seed in range(1, 6):
     s += 'mark=over cable=0 wait=5000 hold=AC:700 wait=6500 EXE wait=1500 BACK wait=700 BACK wait=700 HOME wait=1500 panel=%s cable=1 wait=2000 panel=%s mark=end' % (P('walk%d' % seed), P('walk%d-box' % seed))
     jobs['walk%d' % seed] = (E.FLASH, 'load=%s ' % (SN if seed < 5 else SG) + s)
 jobs['lit'] = (E.FLASH, 'load=%s ' % SN + LINK + 'BACK wait=700 BACK wait=700 HOME wait=1500 panel=%s cable=1 wait=2000 panel=%s' % (P('lit'), P('lit-box')))
-# the giac build's file, changed while Casio's last page waits for its key
-g = 'load=%s ' % SG + LINK + 'cable=1 wait=700 EXE wait=5000 cable=0 wait=3500 %s ' + 'bp=%08X' % RESTART + ' EXE wait=1500 panel=%s wait=6000 os=%s'
-for n, step in (('same', ''), ('beside', 'put=%s:beside.png' % os.path.abspath('../assets/home_link.png')), ('replaced', 'put=%s:CGOS.g3a' % E.GIAC),
-                ('deleted', 'del=CGOS.g3a'), ('changed', 'flip=%s:%d' % (E.GIAC, 0x107000))):
-    jobs['file-' + n] = (E.FLASH, g % (step, P('file-' + n), P('file-' + n + '-os')))
+# an add-in that runs from flash, its file changed while the session is open
+g = 'load=%s ' % SB + 'panel=%s cable=1 wait=700 EXE wait=5000 cable=0 wait=3500 %s ' + 'bp=%08X' % RESTART + ' EXE wait=1500 panel=%s wait=6000 os=%s'
+for n, step in (('same', ''), ('beside', 'put=%s:beside.png' % os.path.abspath('../assets/home_link.png')), ('replaced', 'put=%s:HwBigF.g3a' % os.path.abspath(BIG)),
+                ('deleted', 'del=HwBigF.g3a'), ('changed', 'flip=%s:%d' % (os.path.abspath(BIG), 0x9000))):
+    jobs['file-' + n] = (E.FLASH, g % (P('file-' + n + '-was'), step, P('file-' + n), P('file-' + n + '-os')))
+# x^4-4x^3+2x^2+4x-1=0: exact by giac, decimals without it. AC EXE: "Delete All?", so that both pictures are of the same screen
+SUM = ' '.join(k + ' wait=700' for k in 'AC EXE SHIFT CATALOG MUL 9 RPAR 2 SQUARE EXE XTT POW 4 RIGHT MINUS 4 XTT POW 3 RIGHT PLUS 2 XTT SQUARE PLUS 4 XTT MINUS 1 SHIFT LPAR 0 EXE'.split()) + ' wait=1500 own=%s:' + AT
+GF = partfiles.GIAC_FILE
+p = 'load=%s 1 wait=1000 ' % SG + SUM + ' HOME wait=1500 ' + LINK + 'cable=1 wait=700 EXE wait=5000 cable=0 wait=3500 %s EXE wait=1500 HOME wait=1500 1 wait=1000 ' + SUM
+for n, step in (('same', ''), ('beside', 'put=%s:beside.png' % os.path.abspath('../assets/home_link.png')), ('replaced', 'put=%s:CGGIAC.CGP' % GF),
+                ('deleted', 'del=CGGIAC.CGP'), ('changed', 'flip=%s:%d' % (GF, 0x107000))):
+    jobs['giac-' + n] = (E.FLASH, p % (P('giac-' + n), step, P('giac-' + n + '-after')))
 took = {}
 
 
@@ -295,16 +312,22 @@ for seed in range(1, 6):
           and all(p != q for p, q in zip([x for x in b if x in ('on', 'off')], [x for x in b if x in ('on', 'off')][1:])) and b.count('on') == b.count('off')
           and same(k, 'lit') and same(k + '-box', 'lit-box'), bus(out[k])[-8:])
 
-# ---- the giac build's own file
+# ---- an add-in's own file, and giac's
+def sessions(o): return sum(a == 'on' for a, _ in bus(o))
 for n, what, on in (('same', 'its file as it was', True), ('beside', 'another file written', True), ('replaced', 'its file replaced by the same one', False),
                     ('deleted', 'its file deleted', False), ('changed', 'one bit of its file changed', False)):
     o = out['file-' + n]
     if on:
-        check('giac build, %s: it goes on, in Link' % what, hits(o, RESTART) == 0 and same('file-' + n, 'g-link-9'), o[-200:])
+        check('from flash, %s: it goes on' % what, hits(o, RESTART) == 0 and sessions(o) == 1 and drawn('file-' + n) and same('file-' + n + '-was', 'file-' + n), o[-200:])
     else:
-        check('giac build, %s: restarted, not run again' % what, hits(o, RESTART) == 1 and 'FAULT' not in o, o[-200:])
-        check('giac build, %s: Casio\'s HOME, not its first-use setup' % what, drawn('casio') and 0 <= E.diff(P('file-' + n + '-os'), P('casio')) < 400,
+        check('from flash, %s: restarted, not run again' % what, hits(o, RESTART) == 1 and 'FAULT' not in o, o[-200:])
+        check('from flash, %s: Casio\'s HOME, not its first-use setup' % what, drawn('casio') and 0 <= E.diff(P('file-' + n + '-os'), P('casio')) < 400,
               E.diff(P('file-' + n + '-os'), P('casio')))
+for n, what, on in (('same', 'as it was', True), ('beside', 'as it was, another file written', True), ('replaced', 'replaced by the same one', True),
+                    ('deleted', 'deleted', False), ('changed', 'one bit of it changed', False)):
+    o, d = out['giac-' + n], E.diff(P('giac-' + n), P('giac-' + n + '-after'))              # (the cursor blinks)
+    check('giac open, its file %s: the next sum is %s' % (what, 'the same' if on else 'CG100+\'s own'), sessions(o) == 1 and 'FAULT' not in o
+          and drawn('giac-' + n) and (0 <= d < 100 if on else d > 200), (d, o[-200:]))
 s = open('../../lib/usbflash.c').read()
 check('src: an OS that is not known by its bytes: nothing is called', 'if(cg_files_sandbox || !o || (kind != CG_USB_FLASH && kind != CG_USB_UPDATE && kind != CG_USB_RECEIVER)) return false;' in s)
 check('src: an add-in in flash has no session without the guard', 'if(cg_flash_mode() && !(run = guard_make(' in s)

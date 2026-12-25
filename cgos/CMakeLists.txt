@@ -12,7 +12,7 @@ file(GLOB CGOS_MPY129 CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mpy129/*.c"
   "${CMAKE_CURRENT_SOURCE_DIR}/mpy129/extmod/*.c" "${CMAKE_CURRENT_SOURCE_DIR}/mpy129/shared/*/*.c")
 set(CGOS_PYPLUS pyplus=mpy129/*.c.obj)      # (LATE, below)
 list(APPEND CGOS_SOURCES ${CGOS_MPY} ${CGOS_MPY129} "${CMAKE_CURRENT_SOURCE_DIR}/mpy/switch.S" "${CMAKE_CURRENT_SOURCE_DIR}/src/unlz.S")
-cg100_addin(TARGET cgos FILE "CGOS.g3a" NAME "CG100+" GIAC ROM 3 ROM_K 2020
+cg100_addin(TARGET cgos FILE "CGOS.g3a" NAME "CG100+" ROM 3 ROM_K 2020
   ICON_UNS assets/icon-uns.png ICON_SEL assets/icon-sel.png
   # V110FIN, V110G3D: the text of these files, and of every file that is link-time optimised (all but a few, below), is
   # kept deflated and unpacked before main() (src/coldstr.c, a constructor): nothing of theirs may run before that
@@ -20,7 +20,7 @@ cg100_addin(TARGET cgos FILE "CGOS.g3a" NAME "CG100+" GIAC ROM 3 ROM_K 2020
   COLD conic.c help.c settings.c homesearch.c DEFLATE tools/deflate.py
   # all the constants of these files, tables too, deflated: each pack is unpacked the first time its app (or for the
   # science forms, HOME's search too) is opened (src/coldstr.h)
-  LATE sci=src/sci.c.obj,src/sci_mr.c.obj bio=src/sci_bio.c.obj chem=src/sci_chem.c.obj phys=src/sci_phys.c.obj gcse=src/sci_gcse.c.obj solve=src/x_solve.c.obj,src/x_fbase.c.obj,src/x_fdrv.c.obj,src/x_eqx.c.obj,src/x_alg.c.obj,src/x_mech.c.obj furth=src/x_furth.c.obj catalog=src/catalog.c.obj formula=src/x_formula.c.obj,src/x_freebody.c.obj cas=src/cas.c.obj,src/cas_alg.c.obj,src/cas_cmd.c.obj,src/cas_eqw.c.obj,src/cas_ineq.c.obj,src/cas_int.c.obj,src/cas_lines.c.obj,src/cas_ode.c.obj,src/cas_series.c.obj,src/cas_show.c.obj,src/cas_sim.c.obj,src/cas_tools.c.obj,src/cas_trig.c.obj,src/cas_wk1.c.obj,src/shortcall.c.obj notes=src/x_statnotes.c.obj cs=src/cs.c.obj,src/cs_*.c.obj,src/x_basen.c.obj disc=src/dm.c.obj,src/dm_*.c.obj apps=src/geom.c.obj,src/fin.c.obj,src/finmath.c.obj,src/fin_work.c.obj,src/fin_art.c.obj,src/cards.c.obj python=mpy/*.c.obj ${CGOS_PYPLUS}
+  LATE sci=src/sci.c.obj,src/sci_mr.c.obj bio=src/sci_bio.c.obj chem=src/sci_chem.c.obj phys=src/sci_phys.c.obj gcse=src/sci_gcse.c.obj solve=src/x_solve.c.obj,src/x_fbase.c.obj,src/x_fdrv.c.obj,src/x_eqx.c.obj,src/x_alg.c.obj,src/x_mech.c.obj furth=src/x_furth.c.obj catalog=src/catalog.c.obj formula=src/x_formula.c.obj,src/x_freebody.c.obj cas=src/cas.c.obj,src/cas_alg.c.obj,src/cas_cmd.c.obj,src/cas_eqw.c.obj,src/cas_ineq.c.obj,src/cas_int.c.obj,src/cas_lines.c.obj,src/cas_ode.c.obj,src/cas_series.c.obj,src/cas_show.c.obj,src/cas_sim.c.obj,src/cas_tools.c.obj,src/cas_trig.c.obj,src/cas_wk1.c.obj,src/giac_fb.c.obj,src/shortcall.c.obj notes=src/x_statnotes.c.obj cs=src/cs.c.obj,src/cs_*.c.obj,src/x_basen.c.obj disc=src/dm.c.obj,src/dm_*.c.obj apps=src/geom.c.obj,src/fin.c.obj,src/finmath.c.obj,src/fin_work.c.obj,src/fin_art.c.obj,src/cards.c.obj python=mpy/*.c.obj ${CGOS_PYPLUS}
   # this one in memory of the heap; the others, that are no part, in static RAM (512 KiB for all: tests/latetest.py looks)
   HEAP catalog
   # (mpy/switch.S is not in one: both interpreters go through it)
@@ -83,7 +83,7 @@ foreach(f ${CGOS_OWN})
       elseif(n MATCHES "^(geom|fin|finmath|fin_work|fin_art|cards)$")
         set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -fno-rename-registers)
       endif()
-    elseif(n MATCHES "^(shortcall|cas(_[a-z0-9]*)?)$" AND NOT n STREQUAL "cas_core")         # (the symbolic maths, a part)
+    elseif(n MATCHES "^(shortcall|giac_fb|cas(_[a-z0-9]*)?)$" AND NOT n STREQUAL "cas_core")         # (the symbolic maths, a part)
       set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -fno-merge-constants -fno-rename-registers)
       if(n STREQUAL "cas")          # (what all of it goes through, for speed)
         set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -O2)

@@ -127,5 +127,18 @@
    "required": false,
    "needs": []
   }
+ },
+ "in_place": {
+  "CGGIAC.CGP": {
+   "version": "1",
+   "title": "giac",
+   "about": "Exact answers to more integrals, equations and limits, and giac's own commands in the Advanced level",
+   "default": false,
+   "required": false,
+   "needs": [
+    "CGMATHS.CGP"
+   ],
+   "storage": "15 MB"
+  }
  }
 }

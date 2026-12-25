@@ -16,6 +16,7 @@
    written again 4 KiB longer, and at 32 KB without the oldest quarter. Anything else in it: started again. */
 #include "os.h"
 #include "elog.h"
+#include "giac_run.h"
 #include "batlog.h"                     /* os_rtc_s() */
 #include "osfont.h"
 #include "memroom.h"
@@ -189,11 +190,7 @@ static area_t *begin(char const *kind, int need)
     for(; m < 11; m++) { uint32_t n = ml[m] + (m == 1 && !(y % 4)); if(days < n) break; days -= n; }
     put(a, "== %d-%02d-%02d %02d:%02d:%02d %s\n", y, m + 1, (int)days + 1, (int)(t / 3600), (int)(t / 60 % 60),
         (int)(t % 60), kind);
-#if defined(CG_GIAC) && CG_GIAC
-    put(a, "build %s giac, OS %s\n", cg_build_id + 8, cg_os_version());
-#else
-    put(a, "build %s normal, OS %s\n", cg_build_id + 8, cg_os_version());
-#endif
+    put(a, "build %s %s, OS %s\n", cg_build_id + 8, giac_used() ? "giac" : "normal", cg_os_version());     /* (V200GIAC: giac has run since the start) */
     put(a, "in %s, screen %08X", app_now ? app_now : "HOME", (unsigned)screen_now);
     if(popup_now) put(a, ", popup %s", popup_now);
     if(doing_now) put(a, ", doing %s %d", doing_now, doing_at);

@@ -8,14 +8,14 @@
 2. source    cu-loader v1hw (the old map kept, the page table's tail a second area in flash mode), gint-cu v1hw
              (flush after storage writes in flash mode, the 16 KiB stack reserve, the user RAM moved to 1 MiB by an
              add-in linked past 512 KiB, the link limit, _ld1.._ld4 named, VRAM cached
-             on the fx-CG100 with the DMA driver keeping it coherent), CG100+ (all arenas counted, giac_mem's 17
-             words, build-giac.sh on toolchain-v1hw, theme.c's cache drops only for a P2 VRAM)
-3. emulator  cgemu (Casio's OS 02.20 + storage unlock, Sayer's dump, PRIVATE): the giac build with cu-loader v1hw
-             against the same build with flash3's loader (before/after RAM, same frames), daily screens (off/on,
+             on the fx-CG100 with the DMA driver keeping it coherent), CG100+ (all arenas counted,
+             build-giac.sh on build.sh's toolchain, theme.c's cache drops only for a P2 VRAM)
+3. emulator  cgemu (Casio's OS 02.20 + storage unlock, Sayer's dump, PRIVATE): CG100+ with giac's file with cu-loader v1hw
+             and with flash3's loader (same frames, same memory), daily screens (off/on,
              exit and restart, history saved from flash: the storage writes that now flush), the normal build
              (RAM mode) under both loaders, the OS's scratch while an add-in runs, and HwBig/HwBigF (600 KiB static,
              RAM and flash mode) under both loaders: user RAM moved to 1 MiB, the old 512 KiB an area, the stack outside
-Needs: cgos/CGOS-giac.g3a (tools/build-giac.sh), cgos/CGOS.g3a, hwbig/HwBig{,F}.g3a (CG_ROM_MIB=8 CG_TOOLCHAIN=~/dev/cg100/toolchain-v1hw
+Needs: cgos/CGGIAC.CGP (tools/build-giac.sh), cgos/CGOS.g3a, hwbig/HwBig{,F}.g3a (CG_ROM_MIB=8 CG_TOOLCHAIN=~/dev/cg100/toolchain-v1hw
 ./build.sh hwbig), ~/dev/cu-loader-v1hw/build/{mpm.bin,os-2.*-cu-*.bin} (tests/run-all.sh there),
 ~/dev/cu-loader-flash3/build/mpm.bin, ~/dev/cg100/v1giac/{cgemu,flash-storage.bin}.
   python3 tests/v1hwtest.py [-v] [--record]"""
@@ -36,12 +36,13 @@ VG = os.path.join(HOME, 'dev', 'cg100', 'v1giac')
 CGEMU, FLASH = os.path.join(VG, 'cgemu'), os.path.join(VG, 'flash-storage.bin')
 MPM_HW = os.path.join(LDR, 'build', 'mpm.bin')
 MPM_F3 = os.path.join(HOME, 'dev', 'cu-loader-flash3', 'build', 'mpm.bin')
-GIAC = os.path.join(ROOT, 'cgos', 'CGOS-giac.g3a')
+sys.path.insert(0, HERE)
+from partfiles import GIAC              # V200GIAC: the normal build with giac's file in storage
 NORMAL = os.path.join(ROOT, 'cgos', 'CGOS.g3a')
 BIG = os.path.join(ROOT, 'hwbig', 'HwBig.g3a')
 BIGF = os.path.join(ROOT, 'hwbig', 'HwBigF.g3a')
 BIG_ELF = os.path.join(ROOT, 'hwbig', 'build-cg', 'hwbig')
-ELF = os.path.join(ROOT, 'build-giac', 'cgos', 'build-cg', 'cgos')
+ELF = os.path.join(ROOT, 'cgos', 'build-cg', 'cgos')
 NM = os.path.join(os.environ.get('CG_TOOLCHAIN') or os.environ.get('CG100_TOOLCHAIN') or os.path.join(HOME, '.local', 'share', 'cg100-toolchain'), 'bin', 'sh-elf-nm')
 REF = os.path.join(HERE, 'v1hw_ref')
 GREF = os.path.join(HERE, 'v1giac_ref')
@@ -170,19 +171,18 @@ check('CG100+: theme.c drops cache lines only for a P2 VRAM (a P1 one is read as
 check('gint-cu: link limit 1019k (1 MiB minus the VBR\'s 5 KiB)', 'l = 1019k' in read(os.path.join(GCU, 'fxcg50.ld.c')))
 sc = read(os.path.join(ROOT, 'lib', 'sys.c'))
 check('CG100+: cg_ram_free counts _uram and _ld1.._ld3', '{ "_uram", "_ld1", "_ld2", "_ld3" }' in sc)
-check('CG100+: tools/build-giac.sh builds with build.sh, on its toolchain',
-      '"$stage/build.sh" cgos' in read(os.path.join(ROOT, 'tools', 'build-giac.sh'))
-      and 'CG_TOOLCHAIN:-' not in read(os.path.join(ROOT, 'tools', 'build-giac.sh')))
+check('CG100+: tools/build-giac.sh is on build.sh\'s toolchain, which calls it', 'CG_TOOLCHAIN=$TC CG_GIAC_OPTIONAL=0 ../tools/build-giac.sh' in read(os.path.join(ROOT, 'build.sh'))
+      and '.local/share/cg100-toolchain' in read(os.path.join(ROOT, 'tools', 'build-giac.sh')))
 try:
     syms = subprocess.run([NM, ELF], capture_output=True, text=True).stdout
 except OSError:
     syms = ''
-check('CG100+: the giac build links cu_cache_flush (gint-cu v1hw)', ' _cu_cache_flush' in syms, 'no ELF' if not syms else '')
+check('CG100+ links cu_cache_flush (gint-cu v1hw)', ' _cu_cache_flush' in syms, 'no ELF' if not syms else '')
 m = re.search(r'^([0-9a-f]+) B _euram$', syms, re.M)
 eur = int(m.group(1), 16) if m else 0
 # (V110POLISH: with room for what gint puts after it at the start, its heap's root and the loader's areas: with 32 bytes left
-#  the giac build did not start at all)
-check('CG100+: the giac build\'s static RAM (0x%x) fits the loader\'s 512 KiB (no move), 512 B to spare' % eur, 0 < eur <= 0x08180000 - 512)
+#  CG100+ did not start at all)
+check('CG100+: its static RAM (0x%x) fits the loader\'s 512 KiB (no move), 512 B to spare' % eur, 0 < eur <= 0x08180000 - 512)
 try:
     bsyms = subprocess.run([NM, '-S', BIG_ELF], capture_output=True, text=True).stdout
 except OSError:
@@ -206,7 +206,7 @@ def emu(name, keys, mpm, g3a, peek=True):
     os.makedirs(OUT, exist_ok=True)
     shot = os.path.join(OUT, name + '.png')
     g = g3a + (':' + os.path.basename(g3a) if g3a in (BIG, BIGF) else '')
-    steps = keys.split() + ['panel=' + shot] + (['peek=0x%x:17' % MEM] if peek else [])
+    steps = keys.split() + ['panel=' + shot] + (['peek=0x%x:14' % MEM] if peek else [])
     # V1ONB: CG100+'s welcome tour counted as shown (tests/onbcfg.py): HwBig ignores the file
     p = emustore.cgemu(steps, g, [(mpm, 'mpm.bin'), (SEEN, 'CG100P.CFG')])
     mem = None
@@ -228,7 +228,7 @@ def cmd(w): return '1 SHIFT CATALOG ' + ' '.join(L[c] for c in w) + ' EXE '
 INT = cmd('INTEGRATE') + 'FRAC SQRT XTT RIGHT DOWN 1 PLUS XTT EXE'
 # (name, keys, loader, file, reference frame, what)
 FIRST = [
-    ('giac-int-hw', INT, MPM_HW, GIAC, os.path.join(GREF, 'int-sqrtx-1px.png'), 'giac answer from flash, cu-loader v1hw'),
+    ('giac-int-hw', INT, MPM_HW, GIAC, os.path.join(GREF, 'int-sqrtx-1px.png'), 'giac\'s answer, cu-loader v1hw'),
     ('giac-int-f3', INT, MPM_F3, GIAC, os.path.join(GREF, 'int-sqrtx-1px.png'), 'the same with flash3\'s loader (before)'),
     ('normal-calc-hw', '1 1 PLUS 2 EXE', MPM_HW, NORMAL, None, 'normal build (RAM mode), cu-loader v1hw'),
     ('normal-calc-f3', '1 1 PLUS 2 EXE', MPM_F3, NORMAL, None, 'normal build (RAM mode), flash3\'s loader'),
@@ -276,18 +276,12 @@ else:
               0x8C1E0000 < bp < 0x8C200000, res[nm][2][-300:] if not ms else '')
     hw, f3 = res['giac-int-hw'][1], res['giac-int-f3'][1]
     if hw and f3:
-        def areas(m): return [(m[a], m[a + 1]) for a in (2, 5, 11, 14)]
-        tot_hw, tot_f3 = sum(f + u for f, u in areas(hw)), sum(f + u for f, u in areas(f3))
-        check('emulator: v1hw loader: _ld2 is the page table\'s unused tail (< 64 KiB), no _ld3 (the giac build does not move)',
-              0 < hw[11] + hw[12] < 65536 and hw[14] + hw[15] == 0, str(hw[11] + hw[12]))
-        check('emulator: flash3 loader: no _ld2/_ld3 (one area, as before)', f3[11] + f3[12] + f3[14] + f3[15] == 0)
-        check('emulator: RAM for the add-in: %d B with v1hw, %d B before (+%d B)' % (tot_hw, tot_f3, tot_hw - tot_f3),
-              tot_hw - tot_f3 > 56 * 1024)
-        check('emulator: CG100+ uses the same RAM under both (%d B / %d B)' % (sum(u for _, u in areas(hw)), sum(u for _, u in areas(f3))),
-              abs(sum(u for _, u in areas(hw)) - sum(u for _, u in areas(f3))) < 4096 + 8192)        # (the parts' page entries, 6 KB, come from _ld2 where there is one)
-        if VERB:
-            print('     v1hw:   _uram %s _ld1 %s _ld2 %s _ld3 %s (free, used)' % tuple(areas(hw)))
-            print('     flash3: _uram %s _ld1 %s _ld2 %s _ld3 %s' % tuple(areas(f3)))
+        # (V200GIAC: giac_run.c's words; what each loader leaves as areas is on HwBigF's screen)
+        check('emulator: giac asked, started and its file looked through once under both loaders', hw[1] == f3[1] == hw[10] == f3[10] == hw[11] == f3[11] == 1, (hw, f3))
+        check('emulator: its file is found where it lies under both', hw[12] > 0 < f3[12] and hw[4] > 0 < f3[4], (hw, f3))
+        check('emulator: giac holds %d B with v1hw, %d B with flash3' % (hw[2], f3[2]), 0 < hw[2] == f3[2] < 1 << 20)
+        check('emulator: nothing thrown out', hw[7] == f3[7] == 0, (hw, f3))
+        if VERB: print('     v1hw: %s\n     flash3: %s' % (hw, f3))
     else:
         check('emulator: giac_mem read under both loaders', False, (res['giac-int-hw'][2] + res['giac-int-f3'][2])[-400:])
 

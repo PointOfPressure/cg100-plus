@@ -5,7 +5,7 @@ CG100+ (`cgos/`) is free software under the **GNU General Public License v3.0 or
 under the **GNU Lesser General Public License v3.0 or later** (LICENSE, which builds on COPYING, the GPL v3).
 
 CG100+ is linked with gint by Lephenixnoir, as changed in [gint-cu](https://github.com/PointOfPressure/gint-cu)
-(`tools/get-toolchain.sh` names the commit). CG100+ with giac includes giac by Bernard Parisse (GPL-3.0-or-later); its
+(`tools/get-toolchain.sh` names the commit). CG100+'s part `CGGIAC.CGP` is giac by Bernard Parisse (GPL-3.0-or-later) with a small start of our own (`cgos/giac/`); its
 source as built: [khicas-cg100](https://github.com/PointOfPressure/khicas-cg100).
 
 Exceptions:

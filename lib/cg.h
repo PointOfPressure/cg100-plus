@@ -337,6 +337,14 @@ int file_read(char const *name, void *buf, int max);
 /* Reads up to size bytes starting at offset (for streaming a big file);
    returns the number read, 0 at or past the end. */
 int file_read_part(char const *name, int offset, void *buf, int size);
+/* V200GIAC: where a file is in flash, for something that is used in place: pages[0..n-1] the addresses of its 4 KiB pieces from offset (a
+   multiple of 4096) on, as many as it has; its first size bytes in head. Both in P1 memory. The file's size, or negative. The OS moves files when
+   storage is written: the addresses are good until the next call of the OS, and no longer (cg_codemap_pages, codemap.h) */
+int file_pages(char const *name, void *head, int size, int offset, uint32_t *pages, int n);
+/* ... and for whoever has read such a file through once: a file's name (or NULL), and true once a call here has written, renamed or deleted it
+   (set it false again yourself). A computer's changes over the cable don't come through here */
+extern char const *cg_file_watch;
+extern bool cg_file_touched;
 /* Storage files matching a pattern ("*.g3a"), in the OS's order, as MPM
    lists add-ins. Returns how many were written to out, or an error. */
 typedef struct { char name[16]; uint32_t size; } file_entry_t;
@@ -419,11 +427,7 @@ cg_protect_t cg_protect_info(void);
 #if defined(GINT_CU) && GINT_CU >= 1
 #include <gint/cu.h>
 #endif
-#if defined(GINT_CU_FLASH) && defined(CG_GIAC) && CG_GIAC
-/* V1GIAC: a giac build (~4.6 MB) is over the loader's RAM limit, so it only ever runs from flash
-   (a loader without flash mode refuses it: "It's too big"). */
-static inline bool cg_flash_mode(void) { return true; }
-#elif defined(GINT_CU_FLASH)
+#if defined(GINT_CU_FLASH)
 static inline bool cg_flash_mode(void)
 {
     return gint_cu_flash_pages != 0 && gint_cu_flash_table != 0

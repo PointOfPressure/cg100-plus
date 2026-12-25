@@ -13,10 +13,10 @@ last key), when CG100+ is left (main.c) and before a power-off (keywait.c power_
    - the change is there in the next run: after the pause, after the run ends with no pause (CG100+ left), and
      after SHIFT AC straight away (written before the off, not after it)
    - a toggle twice then the pause: one write, the first value back
-2. cgemu, the real OS and loader (tests/v101emu.py, PRIVATE flash), CGOS.g3a and CGOS-giac.g3a: each row's key
+2. cgemu, the real OS and loader (tests/v101emu.py, PRIVATE flash), CGOS.g3a, without giac's file and with it: each row's key
    to its first changed frame (10 ms slices) at most 60 ms for a toggle, 100 ms for a pop-up; no OS spinner on
    the status bar during the key; after the pause save the status bar is as before (the spinner cleared)
-3. the giac build's giac Digits (inbox, 18 Dec 15:28): its pop-up drawn as Settings' other short T_LIST pop-ups
+3. with giac, giac Digits (inbox, 18 Dec 15:28): its pop-up drawn as Settings' other short T_LIST pop-ups
    (all five rows on the screen, number keys pick) against tests/v101set_ref/, and its row's value after a pick
    python3 tests/v101settest.py [-v] [--record]"""
 import os, subprocess, sys, tempfile
@@ -211,5 +211,5 @@ if os.path.exists(E.GIAC):
     edge = next((150 + i for i in range(len(dark) - 3) if all(dark[i:i + 3])), None)
     check('emu giac: giac Digits pop-up ends inside the screen', edge is not None and edge <= 212, 'edge at %s' % edge)
 else:
-    for i in range(2 * len(ROWS) + 4): check('emu giac: no cgos/CGOS-giac.g3a (tools/build-giac.sh)', False)
+    for i in range(2 * len(ROWS) + 4): check('emu giac: no cgos/CGGIAC.CGP (tools/build-giac.sh)', False)
 print('v101settest: passed %d of %d' % (passed, total))

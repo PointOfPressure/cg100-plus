@@ -24,7 +24,7 @@
 #include <stdint.h>
 
 typedef struct { uint8_t *ram; int32_t *done; int32_t len, zlen, share; uint8_t const *z; uint8_t *code; } late_t;     /* (made by lib/coldlink.py) */
-#if defined CG_COLD || defined CG_PARTS || defined CG_LATE_TEST
+#if defined CG_COLD || defined CG_LATE_TEST
 typedef struct { late_t const *was, *part; } late_in_t;
 late_in_t late_enter(late_t const *p);                  /* (NULL: nothing to do); what was at work; a part (parts.h) is in use until late_leave */
 void late_leave(late_in_t *in);

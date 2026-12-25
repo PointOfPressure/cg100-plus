@@ -7,14 +7,14 @@ build put in the storage and started from the loader's list as on the calculator
 suite (emustore.py); the driver (tests/v101boot_emu/main.go) and what a suite makes itself are in WORK (mode 700: Casio's
 frames and states stay there)."""
 import hashlib, os, subprocess
-import emustore
+import emustore, partfiles
 from emustore import CASIO_UK, EMU_GO, FLASH, GO, MPM           # noqa: F401
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 HOMED = os.path.expanduser('~')
 WORK = os.environ.get('CG_V101_WORK', os.path.join(HERE, 'out', 'v101emu'))    # a folder a worktree: lanes run at once
 NORMAL = os.path.join(HERE, '..', 'CGOS.g3a')
-GIAC = os.path.join(HERE, '..', 'CGOS-giac.g3a')
+GIAC = partfiles.GIAC            # V200GIAC: the same build with giac's file in storage too
 # the welcome tour: pages 1-6 (OK), then on its choices the focus is on Start: OK keeps the choices (Start in
 # CG100+ Off), UP OK DOWN OK turns Start in CG100+ On first
 # V110FIXES: Full Screen is On for a new setup: the suites' frames are Casio's frame, so it goes Off first (4 UP

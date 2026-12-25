@@ -19,19 +19,18 @@ all: lib/* tools/build-* build.sh cgos/CMakeLists.txt cgos/parts-info.json cgos/
 none: cgos/sim/* docs/* *.md .github/* .gitignore .gitattributes LICENSE */COPYING COPYING */LICENSE */CHANGES badapple/* tear/* cucheck/* demo/* hello/* voxel/* new-addin.sh tools/get-* tools/mk* tools/cbpalette.py tools/cudb.py cgos/tools/*
 
 # compiled away in the simulator, or only there
-macros: M2_HOST CG_COLD CG_PARTS CG_LATE_TEST CG_CODEMAP_TEST
+macros: M2_HOST CG_COLD CG_LATE_TEST CG_CODEMAP_TEST
 
 # the slow suites, started among the others, at most 8 at a time. +path: this suite too, whoever else the change is for
 latetest: +cgos/src/* +cgos/mpy* +cgos/assets/* +cgos/sim/* +cgos/tools/*
 v200stoptest: cgos/src/busy.c cgos/src/keywait.c cgos/src/eval.* cgos/src/giac_fb.* cgos/src/bigint.*
 v200g3dtest: cgos/src/g3d* cgos/src/eval.* cgos/src/busy.c
-v200usbtest: cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/cudb.c cgos/src/sysapp.c
+v200usbtest: cgos/src/giac_run.* cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/cudb.c cgos/src/sysapp.c
 v200screenemu: cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/theme.* cgos/src/sysapp.c
 partscachetest:
 partstest:
-partsgiactest: cgos/src/giac_fb.*
-v200stoptest: cgos/src/busy.c cgos/src/keywait.c
-v200g3dtest: cgos/src/g3d*
+partsgiactest: cgos/src/giac_*
+giacparttest: cgos/src/giac_* cgos/giac/*
 v200g3dboxtest: cgos/src/g3d* cgos/src/parts*
 v200smoothtest: cgos/src/lines* cgos/src/g3d_draw.c cgos/src/theme.*
 v200boottest: cgos/src/oshook.* cgos/hook/* cgos/src/keepscr.*
@@ -47,7 +46,7 @@ v101settest: cgos/src/settings.* cgos/src/sysapp.c
 v101darktest: cgos/src/theme.*
 v101crashtest: cgos/src/elog.*
 v200countrytest: cgos/src/country.*
-v1giactest: cgos/src/giac_fb.* cgos/src/advanced.* cgos/src/website.*
+v1giactest: cgos/src/giac_* cgos/giac/* cgos/src/advanced.* cgos/src/website.*
 v1pwrtest: cgos/src/oshook.* cgos/hook/* cgos/src/offhook_bin.c cgos/src/offfx.*
 v1hwtest: hwbig/*
 onbtest: cgos/src/onboard.* cgos/src/settings.* cgos/src/packed_assets.c cgos/assets/*

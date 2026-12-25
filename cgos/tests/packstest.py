@@ -6,7 +6,7 @@
 2. normal    CGOS.g3a in cgemu: every frame is the simulator's, where nothing is packed: through HOME's search, from the subjects' icons without a
              search before, and with the keys pressed at once after a start (nothing unpacked by then: job imp2's latetest had
              these); and in one session HOME, a calculation, Question, Chemistry, off and on, and both again
-3. giac      CGOS-giac.g3a, which runs from flash and has no packs: the same session shows the same frames
+3. giac      the same with giac's file in storage: the same session shows the same frames
 Without the emulator, the OS or a build its cases fail (v101emu.py and v1giactest.py say what they need)"""
 import io, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -97,7 +97,7 @@ else:
             if box and 'search' in w and box[2] - box[0] <= 2 and box[1] >= 7 and box[3] <= 25: box = None
             check('normal: %s: %s' % (n, w), box is None, box)
 
-# --- 3. giac: the same keys to both builds, started by the loader that runs a large file from flash
+# --- 3. giac: the same keys with giac's file in storage and without
 VG = os.path.expanduser('~/dev/cg100/v1giac')
 CGEMU, FLASH, MPM = VG + '/cgemu', VG + '/flash-storage.bin', os.path.expanduser('~/dev/cu-loader-flash3/build/mpm.bin')
 OUT = os.path.join(HERE, 'out', 'packs')
@@ -122,7 +122,7 @@ else:
         a, b = [Image.open(p).convert('RGB') if os.path.exists(p) else None for p in ('%s/%s-%d.png' % (OUT, x, i) for x in ('giac', 'normal'))]
         cut = lambda im: im.crop((0, 0, im.width, 70)) if '1+2' in w else im
         box = ImageChops.difference(cut(a), cut(b)).getbbox() if a and b and a.size == b.size else 'no frame'
-        check('giac: %s: as the normal build shows it' % w, box is None, box)
+        check('giac: %s: as without it' % w, box is None, box)
         if a: seen.add(a.tobytes())
     check('giac: the frames differ from each other', len(seen) >= len(RUNS['session']) - 2, len(seen))
 print('passed %d of %d' % (passed, total))

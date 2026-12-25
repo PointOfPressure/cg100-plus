@@ -15,7 +15,7 @@ CG100+ HOME (as the tour left it) or Casio's HOME (before the off):
     HOME: CG100+; turned On and the calculator switched off straight away in Settings (the power-off's save)
   - Power-off Effect Casio with Start On: CG100+ after ON too
   - V101GEOM3: Exit CG100+ drops a key the OS kept from a save (the loader's list started CG100+ again with it)
-  - the giac build (cgos/CGOS-giac.g3a, if built): Start On, off from Casio's HOME: its HOME
+  - with giac's file in storage too: Start On, off from Casio's HOME: its HOME
     python3 tests/v101boottest.py [-v]"""
 import os, re, sys
 from concurrent.futures import ThreadPoolExecutor

@@ -13,7 +13,7 @@ model, so the lines themselves don't show here; this suite holds the outcome Say
     CG100+ is left and started again (a clean full redraw) in Light
   - Dark, then SHIFT AC, ON: HOME the same as a clean start in Dark
   - no tag colours (TH_T_*) in any Light frame of those runs
-both for CGOS.g3a and CGOS-giac.g3a (if built), on the real OS and loader (tests/v101emu.py, PRIVATE flash).
+both without and with giac's file in storage (partfiles.py GIAC), on the real OS and loader (tests/v101emu.py, PRIVATE flash).
     python3 tests/v101darktest.py [-v]"""
 import os, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -63,7 +63,7 @@ def tags(path):
 def job(a):
     build, g3a, (tn, there, back), kind = a
     st = E.installed(g3a, '%s-start-off' % build[0], E.TOUR_START_OFF)
-    lead = ['DOWN', w(300)] if build == 'giac' else []              # the giac build: Level is first
+    lead = ['DOWN', w(300)] if build == 'giac' else []              # with giac: Level is first
     pk = lambda keys: PICK(keys, lead)
     p = lambda n: os.path.join(SH, '%s-%s-%s-%s.png' % (build, tn, kind, n))
     if kind == 'light':
@@ -88,7 +88,7 @@ for (build, g3a, (tn, _, _), kind), after, clean in res:
         check('emu %s: %s: no tag colours in the Light frames' % (build, tn),
               os.path.exists(after) and tags(after) == 0 and tags(clean) == 0, '%d, %d' % (tags(after), tags(clean)))
 if not os.path.exists(E.GIAC):
-    for i in range(len(THEMES) * 4): check('emu giac: no cgos/CGOS-giac.g3a (tools/build-giac.sh)', False)
+    for i in range(len(THEMES) * 4): check('emu giac: no cgos/CGGIAC.CGP (tools/build-giac.sh)', False)
 # the fix in the source
 th, kw = open('../src/theme.c').read(), open('../src/keywait.c').read()
 check('src: a new frame buffer drops its cache lines (ocbp)', 'ocbp' in th)

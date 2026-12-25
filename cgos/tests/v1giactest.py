@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""V1GIAC: CG100+ with giac, run from flash by the Casio Unlocked loader (cu-loader flash3), REPORT-v1giac.md.
-1. build     the normal build has no giac and stays in what the loader copies to RAM; lib/cg100.cmake refuses CG_GIAC on a gint without
-             GINT_CU_FLASH; tools/build-giac.sh exists; cgos/CGOS-giac.g3a is over the loader's RAM limit (so it runs
-             from flash) and under CG_ROM_MIB's 8 MiB
-2. emulator  the giac build itself (KhiCAS's giac compiled for the SH-4, not the host's), in cgemu (casio-cg100 branch
+"""V1GIAC: CG100+ with giac: its answers on the calculator (REPORT-v1giac.md). V200GIAC: giac is a file of its own beside the one CGOS.g3a
+now (giacparttest.py is about the file); the frames are still those of the build that had giac in it.
+1. build     CGOS.g3a has no giac and stays in what the loader copies to RAM; lib/cg100.cmake refuses a gint without
+             GINT_CU_FLASH; tools/build-giac.sh makes cgos/CGGIAC.CGP; what is and isn't in it
+2. emulator  CG100+ with that file (KhiCAS's giac compiled for the SH-4, not the host's), in cgemu (casio-cg100 branch
              v1giac: --file, peek=) on Sayer's OS 02.20 dump with the 15 MB storage-unlock OS and an empty storage,
              started by cu-loader flash3's mpm.bin: the novice's keys from HOME (Calculate, SHIFT CATALOG, the
              command's name, EXE, the question), the last panel equal to a reviewed frame in v1giac_ref/, and
              giac_mem (giac_fb.c, read with peek=) saying whether giac was asked
-3. loader    the same file with the loader that has no flash mode (cu-loader main, 0.5.15's) is refused with a
-             message, not started
-Needs (else those cases FAIL): cgos/CGOS-giac.g3a (tools/build-giac.sh), ~/dev/cg100/v1giac/{cgemu,flash-storage.bin}
+3. loader    the same with the loader that has no flash mode (cu-loader main, 0.5.15's)
+Needs (else those cases FAIL): cgos/CGGIAC.CGP (tools/build-giac.sh), ~/dev/cg100/v1giac/{cgemu,flash-storage.bin}
 (PRIVATE: Casio's OS; mkflash.py there), ~/dev/cu-loader-flash3/build/mpm.bin, ~/dev/cu-loader/build/mpm.bin.
   python3 tests/v1giactest.py [-v] [--record]       (--record rewrites v1giac_ref/ from this run: look at every frame)"""
 import concurrent.futures, os, re, subprocess, sys
@@ -22,9 +21,12 @@ VG = os.path.expanduser('~/dev/cg100/v1giac')
 CGEMU, FLASH = os.path.join(VG, 'cgemu'), os.path.join(VG, 'flash-storage.bin')
 MPM3 = os.path.expanduser('~/dev/cu-loader-flash3/build/mpm.bin')
 MPM0 = os.path.expanduser('~/dev/cg100/handoff/flash3-test/mpm-0.5.15-backup.bin')   # the loader 0.5.15 ships
-GIAC = os.path.join(ROOT, 'cgos', 'CGOS-giac.g3a')
+sys.path.insert(0, HERE)
+import partfiles
+from partfiles import GIAC
 NORMAL = os.path.join(ROOT, 'cgos', 'CGOS.g3a')
-ELF = os.path.join(ROOT, 'build-giac', 'cgos', 'build-cg', 'cgos')
+ELF = os.path.join(ROOT, 'cgos', 'build-cg', 'cgos')
+GELF = os.path.join(ROOT, 'build-giac', 'giac.elf')
 REF = os.path.join(HERE, 'v1giac_ref')
 OUT = os.path.join(HERE, 'out', 'v1giac')
 RAM_LIMIT = 0x370000        # cu-loader: over this, an image runs from flash (FLASH1)
@@ -38,10 +40,10 @@ def check(name, ok, info=''):
 # --- 1. build -------------------------------------------------------------------------
 cm = open(os.path.join(ROOT, 'lib', 'cg100.cmake')).read()
 # V101TLB: every lib add-in needs GINT_CU_FLASH now (lib/codemap.c), the giac build included
-check('build: cg100.cmake stops a build (CG_GIAC or not) without GINT_CU_FLASH', 'GINT_CU_FLASH' in cm and 'lib needs gint-cu with GINT_CU_FLASH' in cm)
+check('build: cg100.cmake stops a build without GINT_CU_FLASH', 'GINT_CU_FLASH' in cm and 'lib needs gint-cu with GINT_CU_FLASH' in cm)
 bg = os.path.join(ROOT, 'tools', 'build-giac.sh')
-check('build: tools/build-giac.sh, executable, writes CGOS-giac.g3a and leaves CGOS.g3a', os.access(bg, os.X_OK)
-      and 'CGOS-giac.g3a' in open(bg).read())
+check('build: tools/build-giac.sh, executable, writes CGGIAC.CGP and leaves CGOS.g3a', os.access(bg, os.X_OK)
+      and 'CGGIAC.CGP' in open(bg).read() and '.g3a' not in re.sub(r'#.*', '', open(bg).read()))
 if os.path.exists(NORMAL):
     n = open(NORMAL, 'rb').read()
     check('build: the normal CGOS.g3a stays in what the loader copies to RAM (%d B)' % len(n), len(n) <= 0x377000)
@@ -49,30 +51,21 @@ if os.path.exists(NORMAL):
 else:
     check('build: the normal CGOS.g3a (./build.sh cgos)', False, 'not built')
 have_giac = os.path.exists(GIAC)
-g = open(GIAC, 'rb').read() if have_giac else b''
-check('build: CGOS-giac.g3a is over the RAM limit, so it runs from flash (%d B)' % len(g), len(g) > RAM_LIMIT + 0x7000, 'tools/build-giac.sh')
-check('build: CGOS-giac.g3a fits CG_ROM_MIB 8', 0 < len(g) < 8 << 20)
-check('build: CGOS-giac.g3a is named CG100+ (the loader lists it as CG100+)', b'CG100+' in g[:0x7000])
-# lib/tlb (CGDoom's, GPL-2.0) is not linked into the giac build (lib/cg100.cmake, cg_flash_mode() in lib/cg.h)
-try:
-    syms = subprocess.run([os.path.expanduser('~/dev/cg100/toolchain-v1giac/bin/sh-elf-nm'), ELF], capture_output=True,
-                          text=True).stdout
-except OSError:
-    syms = ''
-check('build: the giac build has none of lib/tlb (GPL-2.0) in it', ' _giac_mem' in syms and 'gtlb' not in syms,
-      ', '.join(l.split()[-1] for l in syms.splitlines() if 'gtlb' in l)[:200] or 'no ELF (tools/build-giac.sh)')
+g = open(partfiles.GIAC_FILE, 'rb').read() if have_giac else b''
+check('build: CGGIAC.CGP has giac in it, too large to unpack into RAM (%d B)' % len(g), len(g) > 3 << 20 >> 1 and b'giac_cg' not in n and b'ifactor' in g, 'tools/build-giac.sh')
+check('build: CGGIAC.CGP fits the addresses it is given', 0 < len(g) - 4096 < int(re.search(r'GIAC_PART_MAX\s+(\w+)', open(os.path.join(ROOT, 'cgos', 'giac', 'giac_part.h')).read())[1].rstrip('u'), 0))
+check('build: CGGIAC.CGP carries the mark that the core looks for', g[16:24] and '#define GIAC_PART_MARK "%s"' % g[16:24].decode('latin1') in re.sub(' +', ' ', open(os.path.join(ROOT, 'cgos', 'giac', 'giac_part.h')).read()))
+def nm(elf):
+    try: return subprocess.run([os.path.expanduser('~/dev/cg100/toolchain-v1giac/bin/sh-elf-nm'), elf], capture_output=True, text=True).stdout
+    except OSError: return ''
+syms, gsyms = nm(ELF), nm(GELF)
+# lib/tlb (CGDoom's, GPL-2.0) is in neither
+check('build: none of lib/tlb (GPL-2.0) in CG100+ or in giac\'s file', ' _giac_mem' in syms and ' _malloc' in gsyms and 'gtlb' not in syms + gsyms,
+      ', '.join(l.split()[-1] for l in (syms + gsyms).splitlines() if 'gtlb' in l)[:200] or 'no ELF (tools/build-giac.sh)')
 
 # --- 2./3. emulator -----------------------------------------------------------------------
 ready = all(os.path.exists(p) for p in (CGEMU, FLASH, MPM3, MPM0)) and have_giac
-def giac_mem_addr():
-    nm = os.path.expanduser('~/dev/cg100/toolchain-v1giac/bin/sh-elf-nm')
-    try:
-        for l in subprocess.run([nm, ELF], capture_output=True, text=True).stdout.splitlines():
-            if l.endswith(' _giac_mem'): return int(l.split()[0], 16)
-    except OSError:
-        pass
-    return None
-MEM = giac_mem_addr() if ready else None
+MEM = next((int(l.split()[0], 16) for l in syms.splitlines() if l.endswith(' _giac_mem')), None) if ready else None
 
 import emustore
 from onbcfg import seen_cfg
@@ -80,7 +73,7 @@ SEEN = seen_cfg()
 def emu(keys, name, mpm=MPM3):
     os.makedirs(OUT, exist_ok=True)
     shot = os.path.join(OUT, name + '.png')
-    steps = keys.split() + ['panel=' + shot] + (['peek=0x%x:11' % MEM] if MEM and mpm == MPM3 else [])
+    steps = keys.split() + ['panel=' + shot] + (['peek=0x%x:11' % MEM] if MEM else [])
     # V1ONB: the welcome tour counted as shown (tests/onbcfg.py), so a first start is HOME, as before it
     p = emustore.cgemu(steps, GIAC, [(mpm, 'mpm.bin'), (SEEN, 'CG100P.CFG')])
     mem = None
@@ -135,12 +128,12 @@ CASES = [
 ]
 if not ready:
     for name, *_ in CASES:
-        check('emulator: ' + name, False, 'needs CGOS-giac.g3a, %s, %s, %s' % (CGEMU, FLASH, MPM3))
-    check('loader: flash3 starts it; 0.5.15 refuses it', False, 'not ready')
+        check('emulator: ' + name, False, 'needs CGGIAC.CGP, %s, %s, %s' % (CGEMU, FLASH, MPM3))
+    check('loader: 0.5.15 starts it', False, 'not ready')
 else:
     # the first run installs the file and makes the save-state (about 90 s); the others resume it
     first = emu(CASES[0][1], CASES[0][0])
-    check('emulator: CG100+ with giac starts from flash (giac_mem readable at 0x%x)' % (MEM or 0),
+    check('emulator: CG100+ with giac starts (giac_mem readable at 0x%x)' % (MEM or 0),
           first[1] is not None and first[1][0] == 0x474D454D, first[2][-300:])
     res = {CASES[0][0]: first}
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
@@ -158,23 +151,20 @@ else:
             # second later the rest is the same and the cursor the other way
             shot2 = emu(keys[:-5] + '30500', name + '-blink')[0]
             ok_frame = os.path.exists(shot2) and os.path.exists(ref) and same_png(shot2, ref)
-        elif not ok_frame:
-            # V200SMOOTH: the picture can come while giac still works (the emulator takes a pause for the end): 1.5 s on, and half a blink
-            # after that, one of the two is the reference to the pixel
-            ok_frame = any(same_png(emu(keys + ' wait=%d' % w, '%s-%d' % (name, w))[0], ref) for w in (1500, 2000) if os.path.exists(ref))
+        for w in (1500, 2000, 3000, 3500):
+            # V200SMOOTH, V200GIAC: the picture can come while giac still works (the emulator takes a pause for the end; the ring is there:
+            # V200STOP): with time to end, and half a blink after that, one of them is the reference to the pixel
+            if not ok_frame and os.path.exists(ref): ok_frame = same_png(emu(keys + ' wait=%d' % w, '%s-%d' % (name, w))[0], ref)
         calls = mem[1] if mem else -1
         check('emulator: %s: %s' % (name, what), ok_frame, 'frame differs from v1giac_ref (out/v1giac/%s.png)' % name)
         check('emulator: %s: giac %s' % (name, 'asked' if asked else 'not asked'), (calls > 0) == asked,
               'giac calls %d' % calls)
         if VERB and mem:
-            print('     mem: _ld1 free %d used %d peak %d (CG100+ alone %d); last call %d ms' % (mem[5], mem[6], mem[7], mem[10], mem[8]))
-    # 3. the loader without flash mode refuses the file, with words
-    shot, _, log = emu('wait=200', 'loader-0515-refuses', MPM0)
-    ref = os.path.join(REF, 'loader-0515-refuses.png')
-    if RECORD and os.path.exists(shot):
-        open(ref, 'wb').write(open(shot, 'rb').read())
-    check("loader: cu-loader 0.5.15 (no flash mode) says it's too big, CG100+ does not start",
-          os.path.exists(shot) and os.path.exists(ref) and same_png(shot, ref), log[-300:])
+            print('     mem: %d held, %d at most; its pages found in %d us; last call %d ms' % (mem[2], mem[3], mem[4], mem[8]))
+    # 3. V200GIAC: the loader without flash mode refused the build with giac in it; the file beside it asks nothing of the loader
+    shot, mem, log = emu(CASES[1][1], 'loader-0515', MPM0)
+    check('loader: cu-loader 0.5.15 (no flash mode) starts it, and giac answers', bool(mem) and mem[1] > 0
+          and same_png(shot, os.path.join(REF, CASES[1][0] + '.png')), log[-300:])
 # --- 3b. a cable upload can't save over the running file (lib/putrecv.c error 7; puttest has its cases) ------
 rc = open(os.path.join(ROOT, 'cgos', 'src', 'rigcfg.c')).read()
 rm = open(os.path.join(ROOT, 'lib', 'remote.c')).read()

@@ -42,9 +42,10 @@ gcseboardtest 268 16 52 image
 gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
-gint1test 39 51 0 image private
-groupstest 72 0 16
+giacparttest 0 0 0 image giac emulator
 gint1test 36 51 0 image private
+groupstest 73 0 12
+gint1test 39 51 0 image private
 groupstest 76 0 14
 gt4test 35 74 6 image
 gt5test 9 19 2 image
@@ -63,7 +64,7 @@ latetest 2035 0 446
 lettertest 3264 542 233 image
 leveltest 56 0 3
 listtest 589 43 7 image
-loadertest 8 0 0 loader
+loadertest 9 0 0
 mattest 3205 60 11 image
 memfilestest 262 0 12
 menunumtest 147 0 7
@@ -107,7 +108,7 @@ puttest 23 0 5
 pwr1test 14 2 1 image loader
 py129libtest 88 0 3
 py129safetest 64 0 4
-py129test 103 27 22 image
+py129test 105 27 18 image
 pycmptest 797 0 3
 recurtest 2413 49 157 image
 rigtest 31 0 22
@@ -141,6 +142,7 @@ uxtest 496 20 15 image
 v101apptest 93 0 3
 v101boottest 0 15 0 image emulator
 v101conictest 0 1058 102 image
+v101crashtest 39 15 5 image emulator
 v101crashtest 38 16 4 image emulator
 v101darktest 0 16 0 image emulator
 v101filestest 102 10 11 image
@@ -197,7 +199,7 @@ v1dbtest 5 264 26 image
 v1dynatest 111 228 39 image
 v1fintest 208 1948 157 image
 v1g3dtest 98 315 75 image emulator
-v1giactest 6 27 0 image giac emulator
+v1giactest 9 24 0 image giac emulator
 v1graphtest 27 34 3 image
 v1hookstest 35 12 1 image loader
 v1hwtest 3 34 0 image emulator loader
@@ -218,7 +220,7 @@ v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
 v200carettest 305 0 109
 v200countrytest 53 0 3 emulator
-v200crashtest 69 0 629
+v200crashtest 69 0 685
 v200cstest 1933 0 4
 v200dimtest 1186 24 50 image
 v200disctest 1550 0 15
@@ -239,11 +241,12 @@ v200qpicstest 412 0 12
 v200screenemu 0 37 0 emulator
 v200screentest 82 0 18
 v200realtest 0 45 0 image
+v200realtest 0 46 0 image
 v200smoothtest 346 8 10 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
-v200teartest 0 235 0 image
 v200subjtest 336 2 12 counter
+v200teartest 0 235 0 image
 v200timetest 90 0 4
 v200triangletest 76 0 5
 v200usbtest 0 158 0 emulator

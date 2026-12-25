@@ -4,7 +4,7 @@
   src   the removed examlock files are gone; lib/sys.c's cg_init has no exam check;
         none of the old examlock identifiers or refusal text is back in lib/,
         cgos/src/ or cgos/sim/; apps.c still uses the ordinary stub for Exam Mode.
-  bin   when cgos/CGOS.g3a or CGOS-giac.g3a is built, the old refusal text is not
+  bin   when cgos/CGOS.g3a or CGGIAC.CGP is built, the old refusal text is not
         in the calculator build either.
 
     tests/noexamtest.py
@@ -78,7 +78,7 @@ check('exam-app-stub', 'os_next_t exam_run(void) __attribute__((weak));' in apps
       'Exam Mode stays an ordinary app that is not built: no code of its own %s' % defs)
 
 # 6. the built calculator files carry no refusal text (when present)
-for tag, path in (('bin-normal', '../CGOS.g3a'), ('bin-giac', '../CGOS-giac.g3a')):
+for tag, path in (('bin-normal', '../CGOS.g3a'), ('bin-giac', '../CGGIAC.CGP')):
     p = path
     if os.path.exists(p):
         d = open(p, 'rb').read()

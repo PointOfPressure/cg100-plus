@@ -681,17 +681,25 @@ func main() {
 				r := e.Registers()
 				if s.Reason == cg50emu.StopBreakpoint && state == 0 {
 					was = r
-					sp := r.R[15] - 1024
+					sp := r.R[15] - 2048
 					for k, t := range strings.Split(ts, ",") {
 						a := sp + 256*uint32(k+1)
-						e.WriteMemory(a, append([]byte(t), 0), false)
-						e.SetRegister(fmt.Sprintf("r%d", 4+k), a)
+						if n, err := strconv.ParseUint(strings.TrimPrefix(t, "#"), 0, 32); err == nil && t[0] == '#' {
+							a = uint32(n) // V200GIAC: #N is a number, not a text
+						} else {
+							e.WriteMemory(a, append([]byte(t), 0), false)
+						}
+						if k < 4 {
+							e.SetRegister(fmt.Sprintf("r%d", 4+k), a)
+						} else {
+							e.WriteMemory(sp+uint32(4*(k-4)), []byte{byte(a >> 24), byte(a >> 16), byte(a >> 8), byte(a)}, false)
+						}
 					}
 					e.SetRegister("r15", sp)
 					e.SetRegister("pr", uint32(at))
 					e.SetRegister("pc", uint32(fn))
 					state = 1
-				} else if s.Reason == cg50emu.StopBreakpoint && r.R[15] == was.R[15]-1024 {
+				} else if s.Reason == cg50emu.StopBreakpoint && r.R[15] == was.R[15]-2048 {
 					fmt.Println("call ok", int32(r.R[0]))
 					for k := range r.R {
 						e.SetRegister(fmt.Sprintf("r%d", k), was.R[k])

@@ -207,7 +207,7 @@ f=open("a.txt"); f.close(); t(f.read); t(f.close)
 
 #--- 3. protected ----------------------------------------------------------------------------------------
 if part('protected'):
-    SAFE = {n: b'SAFE' + n.encode() for n in ('CG100P.LOG', 'CG100P.ZZZ', 'CUSTART.BIN', 'CUHOOKS.BIN', 'PUTPART.BIN', 'CGOS.g3a', 'KhiCAS.g3a')}
+    SAFE = {n: b'SAFE' + n.encode() for n in ('CG100P.LOG', 'CG100P.ZZZ', 'CUSTART.BIN', 'CUHOOKS.BIN', 'PUTPART.BIN', 'CGOS.g3a', 'KhiCAS.g3a', 'CGMATHS.CGP', 'CGGIAC.CGP')}
     SAFE['@MainMem/PICT/x.g3p'] = b'mm'
     OPS = '''names = %r
 bad = []
@@ -343,7 +343,7 @@ if part('off'):
 if part('builds'):
     cm = open('../CMakeLists.txt').read()
     check('builds: CMakeLists has both', 'mpy/py/*.c' in cm and 'mpy129/py/*.c' in cm)
-    check('builds: the giac and test builds copy it', all(re.search(r'for d in .*mpy129', open('../../tools/' + f).read()) for f in ('build-giac.sh', 'build-codemap-test.sh')))
+    check('builds: the test build copies it', re.search(r'for d in .*mpy129', open('../../tools/build-codemap-test.sh').read()))
     check('builds: its licence', 'The MIT License' in open('../mpy129/LICENSE').read())
     if os.path.exists('../CGOS.g3a'):
         b = open('../CGOS.g3a', 'rb').read()

@@ -137,7 +137,7 @@ ONE = 'import os, time\ntime.sleep(float(os.environ.get("NAP_%s", 0)))\nprint("p
 stub = {'cgos/tests/%s.py' % n: ONE % ((n,) * 5) for n in ('aquick', 'bquick', 'aslow', 'bslow')}
 stub.update({'cgos/tests/baseline.txt': ''.join('%s 2 2\n' % n for n in ('aquick', 'bquick', 'aslow', 'bslow')), 'cgos/sim/build.sh': '#!/bin/sh\n',
              'cgos/tests/groups.txt': 'all: lib/*\nnone: docs/*\nmacros: M2_HOST\naslow: cgos/src/a.c\nbslow: cgos/src/b.c\n',
-             'cgos/src/a.c': 'int a;\n', 'cgos/src/b.c': 'int b;\n', 'cgos/src/c.c': 'int c;\n', 'docs/a.md': 'a', '.gitignore': '*.g3a\n*.bad\n*.once\n*.did\ncgos/tests/out\ncgos/tests/ref\ncgos/tests/sim\n__pycache__\n'})
+             'cgos/src/a.c': 'int a;\n', 'cgos/src/b.c': 'int b;\n', 'cgos/src/c.c': 'int c;\n', 'docs/a.md': 'a', '.gitignore': '*.g3a\n*.CGP\nbuild-giac/\n*.bad\n*.once\n*.did\ncgos/tests/out\ncgos/tests/ref\ncgos/tests/sim\n__pycache__\n'})
 r = repo('b', stub)
 os.chmod(r + '/cgos/sim/build.sh', 0o755)
 os.chmod(r + '/cgos/tests/run.sh', 0o755)
@@ -152,7 +152,8 @@ tree = lambda: sh(r, 'git', 'rev-parse', 'HEAD^{tree}').stdout.strip()
 
 def builds():
     c = sh(r, 'git', 'rev-parse', '--short=9', 'HEAD').stdout.strip()
-    for f in ('cgos/CGOS', 'cgos/CGOS-giac', 'cgos/CGOS-cmtest', 'hwbig/HwBig', 'hwbig/HwBigF'): put(r, f + '.g3a', 'xx CGBUILD:main-%s-1224-0900\0' % c)
+    put(r, 'cgos/CGGIAC.CGP', 'x'); put(r, 'build-giac/of', c + '\n')
+    for f in ('cgos/CGOS', 'cgos/CGOS-cmtest', 'hwbig/HwBig', 'hwbig/HwBigF'): put(r, f + '.g3a', 'xx CGBUILD:main-%s-1224-0900\0' % c)
 
 
 p = run()

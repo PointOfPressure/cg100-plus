@@ -247,7 +247,7 @@ def emu():
         # up to 100 stops in a row: the blocks of memory that are taken
         def blocks(o): return re.findall(r'^peek \S+ ((?:[0-9a-f]{2} ?)+)', o, re.M)
         nm = lambda f: {l.split()[-1]: int(l.split()[0], 16) for l in subprocess.run(['nm', f], capture_output=True, text=True).stdout.splitlines() if len(l.split()) == 3}
-        ELF = {'normal': '../build-cg/cgos', 'giac': '../../build-giac/cgos/build-cg/cgos'}
+        ELF = {'normal': '../build-cg/cgos', 'giac': '../build-cg/cgos'}
         M = {}
         for st in ELF:
             at = next(v for k, v in nm(ELF[st]).items() if k.startswith('_arenas'))

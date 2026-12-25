@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Does the Casio Unlocked loader copy CGOS.g3a to RAM? Its rule (cu-loader, src/launch.c): the file without its header (G3A_HEADER) is
-at most CODE_MAX bytes. A larger file runs from flash, which only the giac build is made for, or an older loader says "It's too big".
+at most CODE_MAX bytes. A larger file runs from flash, or an older loader says "It's too big".
 On 23 Dec 2026, in the emulated calculator, a file of 3,633,152 bytes started and one of 3,633,153 was refused.
 That file is CG100+'s core. Its own limit is lower, on purpose (V200CORE, docs/ARCHITECTURE.md): CORE, 2 MiB. ROM_K, CI and the documents have to
 say the same.
@@ -29,7 +29,7 @@ if os.path.exists(g3a):
     check('CGOS.g3a: under the core\'s own limit', len(b) <= CORE, '%d bytes, %d too many: docs/ARCHITECTURE.md, "how to add one"' % (len(b), len(b) - CORE))
     print('CGOS.g3a: %d bytes, %d left of the core\'s limit' % (len(b), CORE - len(b)))
 else: print('no CGOS.g3a: ./build.sh cgos')
-# V200BATCH: any file can fill the giac build's static RAM (v1hwtest looks too, but it is a slow suite: groups.txt)
+# V200BATCH: any file can fill the static RAM (v1hwtest looks too, but it is a slow suite: groups.txt)
 def symbol(elf, name):
     b = open(elf, 'rb').read()
     at, n = struct.unpack('>I', b[32:36])[0], struct.unpack('>H', b[48:50])[0]
@@ -41,12 +41,12 @@ def symbol(elf, name):
         for o in range(s[4], s[4] + s[5], 16):
             if i and struct.unpack('>I', b[o:o + 4])[0] == i: return struct.unpack('>I', b[o + 4:o + 8])[0]
     return 0
-elf = '../../build-giac/cgos/build-cg/cgos'
+elf = '../build-cg/cgos'
 if os.path.exists(elf):
     end = symbol(elf, '_euram')
-    check('the giac build: its static RAM fits the 512 KiB, 512 B to spare', 0x08100000 < end <= 0x08180000 - 512, hex(end))
-    print('the giac build: %d bytes of static RAM left' % (0x08180000 - end))
-else: print('no giac build: tools/build-giac.sh')
+    check('CGOS.g3a: its static RAM fits the 512 KiB, 512 B to spare', 0x08100000 < end <= 0x08180000 - 512, hex(end))
+    print('CGOS.g3a: %d bytes of static RAM left' % (0x08180000 - end))
+else: print('no CGOS.g3a: ./build.sh cgos')
 check('ROM_K: the linker allows no larger image', re.findall(r'ROM_K (\d+)', read('../CMakeLists.txt')) == [str(CORE - G3A_HEADER >> 10)])
 check('CI looks for the same number', re.findall(r'-le (\d+) \]', read('../../.github/workflows/build.yml')) == [str(CORE)])
 for f in ('../../AGENTS.md', '../../docs/DEVELOPING.md'): check(f[6:] + ' says it', '2,097,152' in read(f) and '3548 KiB' not in read(f))

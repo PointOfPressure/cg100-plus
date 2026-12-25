@@ -31,6 +31,7 @@
 #include "keepscr.h"
 #include "caret.h"
 #include "coldstr.h"
+#include "giac_run.h"
 #include "stall.h"
 #include <stdlib.h>
 #include <string.h>
@@ -541,12 +542,7 @@ static void work_light(bool down)
     os_hw_dim(want);
 }
 
-#if defined(CG_GIAC) && CG_GIAC
-void giac_halt(void);
-#define WORK_HALT_GIAC() do { if(work_in_giac) giac_halt(); } while(0)
-#else
-#define WORK_HALT_GIAC() ((void)0)
-#endif
+#define WORK_HALT_GIAC() do { if(work_in_giac) giac_halt(); } while(0)     /* (giac_run.c) */
 static void watch(void)
 {
     uint8_t now[12];

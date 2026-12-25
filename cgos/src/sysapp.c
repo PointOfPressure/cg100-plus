@@ -17,6 +17,8 @@
 #include "vars.h"
 #include "advanced.h"
 #include "giac_fb.h"
+#include "giac_run.h"
+#include "parts.h"
 #include "oshook.h"
 #include "owner.h"
 #include "website.h"
@@ -758,6 +760,38 @@ static os_next_t text_page(void (*draw)(void))
     }
 }
 
+/* V200GIAC: giac is a file of its own, and only for storage that is large enough: what it does, whether it is there, and why not */
+static int exact_why;
+static void draw_exact(void)
+{
+    static struct { int y; char const *s; } const what[] = {
+        { 52, "For answers CG100+ can't find by itself: harder" }, { 70, "integrals, limits and roots, in exact form." },
+        { 88, "It is giac, by Bernard Parisse: CGGIAC.CGP." },
+    };
+    static char const *const missing[] = { "Not installed. It needs 3 MB, so Casio Unlocked's",
+        "15 MB storage. Everything else works without it:", "those answers are decimals, or none is found." };
+    title("Exact Maths");
+    for(int i = 0; i < 3; i++) os_text(FR_X + 8, FR_Y + what[i].y, OSF_NARROW, OS_BLACK, what[i].s);
+    if(exact_why == PART_MISSING)
+        for(int i = 0; i < 3; i++) os_text(FR_X + 8, FR_Y + 124 + i * 18, OSF_NARROW, OS_BLACK, missing[i]);
+    else {
+        os_text(FR_X + 8, FR_Y + 124, OSF_NARROW, OS_BLACK, exact_why ? "It can't be used:" : "Installed, and ready to use.");
+        if(exact_why) os_text(FR_X + 8, FR_Y + 142, OSF_NARROW, OS_BLACK, part_why(exact_why));
+        if(exact_why && exact_why != PART_MEMORY) os_text(FR_X + 8, FR_Y + 160, OSF_NARROW, OS_BLACK, "Install CG100+ again to repair it.");
+    }
+}
+static os_next_t exact_page(void)
+{
+    exact_why = giac_state();       /* (reads storage: before the first draw) */
+    while(1) {
+        draw_exact();
+        dupdate();
+        int k = key_wait();
+        if(k == K_HOME) return GO_HOME;
+        if(k == K_BACK || k == K_LEFT || k == K_EXE || k == K_OK) return GO_QUIT;
+    }
+}
+
 static os_next_t version_page(void)
 {
     while(1) {
@@ -770,9 +804,10 @@ static os_next_t version_page(void)
             /* V1GIAC: the licence's notice (GPL-3 section 5(d)) as one more Tools item, with the extras only
                (Casio's own list stays one item). V101TLB: in both builds (CG100+ is GPL-3 without giac too),
                a page of its own with where the source is */
-            static popitem_t const t[3] = { { "OS Update", NULL, 0 }, { "Licence", NULL, 0 }, { "Supporters", NULL, 0 } };
-            int p = sys_list("Tools", t, os_extras ? 3 : 1, draw_version);
+            static popitem_t const t[4] = { { "OS Update", NULL, 0 }, { "Licence", NULL, 0 }, { "Supporters", NULL, 0 }, { "Exact Maths", NULL, 0 } };
+            int p = sys_list("Tools", t, os_extras ? 4 : 1, draw_version);
             if(p == 0) link_update(draw_version);       /* V200CABLE: Casio's own, as Link's */
+            else if(p == 3) { if(exact_page() == GO_HOME) return GO_HOME; }
             else if(p > 0) {
                 sup_top = 0;
                 if(text_page(p == 1 ? draw_licence : draw_supporters) == GO_HOME) return GO_HOME;

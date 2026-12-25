@@ -25,7 +25,7 @@ simulator counts the tour as shown unless SIM_ONBOARD=1 (then it keeps what was 
              simulator's; Exit CG100+ and start again: HOME (the flag read back); the giac build's page 3
     python3 tests/onbtest.py [-v] [--update] [--previews]   --previews: PNGs in docs/shots/v1onb/"""
 import os, re, sys, struct, subprocess, tempfile, shutil, io
-import emustore
+import emustore, partfiles
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -399,7 +399,7 @@ from concurrent.futures import ThreadPoolExecutor
 VG = os.path.expanduser('~/dev/cg100/v1giac')
 CGEMU, FLASH = os.path.join(VG, 'cgemu'), os.path.join(VG, 'flash-storage.bin')
 MPM = os.path.expanduser('~/dev/cu-loader-v1hw/build/mpm.bin')
-NORMAL, GIACB = os.path.join(ROOT, 'cgos', 'CGOS.g3a'), os.path.join(ROOT, 'cgos', 'CGOS-giac.g3a')
+NORMAL, GIACB = os.path.join(ROOT, 'cgos', 'CGOS.g3a'), partfiles.GIAC
 EOUT = os.path.join(HERE, 'out', 'onb')
 
 
@@ -446,7 +446,7 @@ if ready:
         ok, why = same_as_sim(got['giac-page3'], sim(TO[2], extra=FS, binary=SIMG)[0])
         check('emulator: the giac build\'s page 3 (its giac rows), as sim-giac\'s', ok, why)
     else:
-        check('emulator: the giac build\'s page 3', False, 'needs cgos/CGOS-giac.g3a (tools/build-giac.sh) and sim-giac')
+        check('emulator: the giac build\'s page 3', False, 'needs cgos/CGGIAC.CGP (tools/build-giac.sh) and sim-giac')
 else:
     for n, _, _ in EMU:
         check('emulator: %s' % n, False, 'needs %s' % ', '.join(p for p in (CGEMU, FLASH, MPM, NORMAL) if not os.path.exists(p)))

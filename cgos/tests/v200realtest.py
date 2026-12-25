@@ -8,6 +8,7 @@ r"""V200REAL: what stopped CG100+ on a real calculator on 24 Dec 2026, once more
   stuck   a loop that never ends, in 3D Graph and in the interrupt of the USB module: after 20 s the screen says so, AC leaves, the
           next start writes one record: the app, the last keys, the memory, the calls. CG100+ starts and works again
   alive   half a minute with no key, a minute off, a Python loop of half a minute: no message, no record
+  gint    the build has the gint that tools/get-toolchain.sh names in it, not one somebody was still working on (V200GINT)
   cable   a computer on the USB cable, and one whose cable loses the acknowledgement of each SETUP, so that it is sent twice: CG100+
           answers it and the keys. After the link was closed no storage call plugs the calculator in again.
           With a gint that has no GINT_CU_USB yet the interrupt hangs there: then the message has to come, and AC has to leave
@@ -32,7 +33,7 @@ ELF = os.path.join(HERE, '..', 'build-cg', 'cgos')
 TC = os.environ.get('CG_TOOLCHAIN', os.path.join(H, 'dev/cgdoom-cg100/toolchain'))
 VERB = '-v' in sys.argv
 ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
-TOTAL = 45
+TOTAL = 46
 passed = total = 0
 
 
@@ -195,6 +196,15 @@ def alive(ex):
     case('alive: no record', not any('== ' in log_text('alive-' + j[0]) for j in jobs), [log_text('alive-' + j[0]) for j in jobs])
 
 
+# ---------------------------------------------------------------- the toolchain
+
+def gint():
+    """on 24 Dec unfinished gints got into the shared toolchain, and nothing told the builds made then from the others"""
+    want = re.search(r'(?m)^GINT_COMMIT=([0-9a-f]{40})$', open(os.path.join(HERE, '../../tools/get-toolchain.sh')).read()).group(1)[:7]
+    has = sorted(set(re.findall(rb'-cu-([0-9a-f]{7}(?:-dirty)?)\0', open(ELF, 'rb').read())))
+    case('gint: the build has the one get-toolchain.sh names, cu-' + want, has == [want.encode()], 'it has %s: tools/get-toolchain.sh, ./build.sh cgos' % has)
+
+
 # ---------------------------------------------------------------- the cable
 
 def cable(ex):
@@ -234,6 +244,7 @@ def main():
         if not ONLY or set(ONLY) & {'short', 'stress'}: memory(ex)
         if not ONLY or 'stuck' in ONLY: stuck(ex)
         if not ONLY or 'alive' in ONLY: alive(ex)
+        if not ONLY or 'gint' in ONLY: gint()
         if not ONLY or 'cable' in ONLY: cable(ex)
     print('v200realtest: passed %d of %d' % (passed, total))
 

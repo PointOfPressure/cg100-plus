@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """V200SIZE: what takes the space in a build, by app: code, tables, pictures and text, and what of the storage that is.
-    cgos/tools/sizes.py [BUILD_FOLDER] [--files]        (cgos/build-cg; build-giac/cgos/build-cg for the giac build)
+    cgos/tools/sizes.py [BUILD_FOLDER] [--files]        (cgos/build-cg)
 --files: by source file instead. Read from the linker's map, the symbols (with the source file that link-time optimisation kept) and parts.json.
 In the core a byte is a byte of storage and of RAM. In a part it is one of RAM while the part is open; "storage" is its share of the packed file."""
 import bisect, collections, json, os, re, shutil, struct, subprocess, sys

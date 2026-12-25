@@ -94,6 +94,7 @@ area (`_ostk`), and all requests go to one of 4 MB. "op 1 took 1.2 s and 2.1 s" 
 - **v200cable**: the USB faults and fixes are in gint's docs/cu.md, section V200REAL. Left: an unknown request is not refused (STALL), so the computer waits 5 s for it.
 - **SDK**: lib/cg.h, lib/keys.c (`cg_key_looks`) and lib/sys.c (`cg_idle_hook`) changed.
 - **v200smooth**: its `part_malloc` asks the parts for room where the symbolic maths and the line drawer need it. Now every request does; both stay, neither harms the other.
+- **v200g3dbox** landed first; merged as its report asks: its code, with this job's line for the error log in `no_room()`.
 - **v200gint**: v200realtest looks at what is in the build. With the new gint in it, its cable part expects answers instead of the message, and has to pass as well (it did, 45 of 45).
 - **v200direct**: the loader's fix is one function, `cache_invalidate_all`.
 

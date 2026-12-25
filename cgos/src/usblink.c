@@ -23,6 +23,7 @@
 #endif
 #include "elog.h"
 #include "parts.h"
+#include "giac_run.h"
 
 extern bopti_image_t img_sys_status, img_link_pics;
 void os_save_now(void);         /* keywait.c */
@@ -105,6 +106,7 @@ static void casio_session(cg_usb_kind_t kind, void (*behind)(void))
     theme_dirty(0, DHEIGHT - 1);
     anim_forget();              /* (Casio's last page is on the panel, no screen of ours) */
     parts_look_again();         /* (V200CORE: the computer may have brought a part, or taken one) */
+    giac_new_files();           /* (V200GIAC: and giac's) */
     /* Casio's last box closes on a key's press: lib's own wait, all keys up, or
        that key (still held) comes back here as a fresh press and EXIT
        would leave My files too (cgemu) */
