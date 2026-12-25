@@ -20,6 +20,7 @@
 #include "inflate.h"
 #include "matrix_ui.h"
 #include "fin.h"
+#include "country.h"
 #include "fin_art.h"
 #include "cards.h"
 

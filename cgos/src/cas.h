@@ -275,6 +275,7 @@ cx cas_vplane(cx p, cx q, cx r);                       /* plane through 3 points
 cx cas_vdist(cx p, cx a, cx d);                        /* point to line a + t d */
 cx cas_mdet(cx m);                                      /* det of {{..},{..}} with letters; singular values in the Working */
 cx cas_minv(cx m);                                      /* inverse with letters (2x2, 3x3) */
+extern bool cas_dt_outside;                             /* ... gave no answer: a probability outside 0 to 1 */
 cx cas_dtable(cx xs, cx ps);                            /* discrete table (one letter): k, E(X), Var(X); two: the equations */
 extern double cas_dt_from, cas_dt_to;   /* G7: and P(From<=X<=To) after k (NAN: no end that way); the Discrete (Table) form sets them */
 extern int cas_dt_strict;              /* ... bit 0: From<X, bit 1: X<To */

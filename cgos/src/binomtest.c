@@ -70,6 +70,14 @@ void test_conclusion(char *out, int size, bool reject, int what, char rel, doubl
     snprintf(pc, sizeof pc, "%.6g", level * 100);
     int k = snprintf(out, size, "%s evidence at the %s%% level to suggest ", reject ? "Sufficient" : "Insufficient", pc);
     if(k < 0 || k >= size) return;
+    if(what >= TC_2MEAN) {
+        static char const *const pair[3] = { "means", "proportions", "standard deviations" }, *const one[3] = { "mean", "proportion", "standard deviation" };
+        static char const *const rest[4] = { "the model does not fit", "there is an association", "the means are not all equal", "A and B interact" };
+        if(what >= TC_FIT) snprintf(out + k, size - k, "that %s", rest[what - TC_FIT]);
+        else if(!v) snprintf(out + k, size - k, "that the two %s are different", pair[what - TC_2MEAN]);
+        else snprintf(out + k, size - k, "that %s 1 is %s than %s 2", one[what - TC_2MEAN], v == 1 ? "less" : "greater", one[what - TC_2MEAN]);
+        return;
+    }
     if(what == TC_CORR)         /* AQA's pmcc test: no "has", the correlation is the claim */
         snprintf(out + k, size - k, "a %scorrelation between ___ and ___", v == 1 ? "negative " : v == 2 ? "positive " : "");
     else snprintf(out + k, size - k, "that the %s ___ has %s", what == TC_PROP ? "proportion of" : "mean", verb[v]);

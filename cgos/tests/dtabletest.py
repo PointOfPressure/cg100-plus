@@ -123,7 +123,7 @@ CASES = [
     ('empty: FORMAT as before', TABLE + ' NEXTTAB FORMAT',
      both(has('k=' + dec(K), 'E(X)=' + dec(E), 'Var(X)=' + dec(VAR), dec(F(math.sqrt(VAR)))), lacks('P('))),
     ('empty: Working as before', TABLE + ' NEXTTAB TOOLS EXE',
-     both(has('WORK So k=' + frac(K), 'WORK E(X)=\xe5\x9bxp=' + frac(E)), lacks('WORK P(1', 'WORK =P(X'))),
+     both(has('WORK So k=' + frac(K), 'WORK E(X)=\xe5\x51xp=' + frac(E)), lacks('WORK P(1', 'WORK =P(X'))),
     ('empty: a shape picked, no ends: none', TABLE + ' DOWN OK 4 NEXTTAB', lacks('P(')),
     # the other shapes; <= at both ends needs no step
     ('at most: P(1<=X<=4), no step', TABLE + ' ' + find(None, 1, 4) + ' NEXTTAB DOWN',

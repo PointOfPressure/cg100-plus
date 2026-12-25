@@ -1215,6 +1215,21 @@ static void classify(double const *v, int n, bool blew, char *l2, char *l3, int 
     double L = v[n - 1];
     bool conv = !blew && n >= 100;
     for(int i = n - 20; conv && i < n; i++) conv = fabs(v[i] - L) <= 1e-7 * (1 + fabs(L));
+    /* CRITDATAFIX: 500 terms are too few for 0.99u+1 or 0.999u+1. When each step is q times the one before (measured over
+       the last 100 terms, and the same q in both halves of them), the rest of the way is a geometric series */
+    double q = 1;
+    bool steady = false;
+    if(!blew && !conv && n >= 110) {
+        double d0 = v[n - 101] - v[n - 102], d1 = v[n - 51] - v[n - 52], d2 = v[n - 1] - v[n - 2], sg = d2 * (v[n - 2] - v[n - 3]) < 0 ? -1 : 1;
+        steady = d0 && d1 && d2;
+        for(int i = n - 100; steady && i < n; i++) steady = (v[i] - v[i - 1]) * (v[i - 1] - v[i - 2]) * sg > 0;
+        if(steady) {
+            double q1 = pow(fabs(d1 / d0), 1 / 50.), q2 = pow(fabs(d2 / d1), 1 / 50.);
+            steady = fabs(q1 - q2) <= 1e-4 * fabs(1 - q2) + 1e-11;
+            q = sg * q2;
+        }
+        if(steady && fabs(q) < 1 - 1e-8) { L = v[n - 1] + d2 * q / (1 - q); conv = true; }
+    }
     double about = conv ? (fabs(L) < 1e-9 * (1 + big) ? 0 : L) : 0;
     bool alt = true;
     int seen = 0;
@@ -1228,7 +1243,8 @@ static void classify(double const *v, int n, bool blew, char *l2, char *l3, int 
     double first = 0;
     for(int i = 0; i < n && i < 10; i++) if(fabs(v[i]) > first) first = fabs(v[i]);
     bool div = blew || fabs(v[n - 1]) > 1e9 || fabs(v[n - 1]) > 1e3 * (1 + first)
-            || ((inc || dec) && fabs(v[n - 1] - v[n - 2]) >= 0.5 * fabs(v[1] - v[0]));
+            || (steady && fabs(q) > 1 - 1e-11)
+            || ((inc || dec) && fabs(v[n - 1] - v[n - 2]) >= fabs(v[1] - v[0]) * (1 - 1e-9));     /* (steps that shrink may still settle) */
     char a[32];
     if(conv) { fmt_limit(L, big, a, sizeof a); snprintf(l2, size, "Convergent (to %s)", a); }
     else if(div) snprintf(l2, size, "Divergent");

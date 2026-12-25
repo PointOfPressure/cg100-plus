@@ -79,6 +79,7 @@ def cfg(name, vals):
     d = bytearray(_seen[0])
     enum = re.sub(r'/\*.*?\*/', '', open(HERE + '/../src/settings.h').read(), flags=re.S)
     si = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
+    if 'MENUANIM' in vals: vals = dict(dict(SELANIM=int(vals['MENUANIM'] != 0)), **vals)      # (V200HOMETILE: both, as before there were two)
     for k, v in vals.items():
         if k == 'full': d[6] = v
         else: i = si.index('SI_' + k); d[12 + i if i < 80 else 96 + i - 80] = v

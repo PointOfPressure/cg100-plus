@@ -114,20 +114,20 @@ CASES = [
     ('Q14b form after n: Level above Color', AFTER, False, before('Level', 'Color')),
     # run as it stands: the conclusion names the level it compared with
     ('Q14b Level 0.025: z', AFTER + ' NEXTTAB', False, has(ZS, PS)),
-    ('Q14b Level 0.025: level in the conclusion', AFTER + ' NEXTTAB', False, has('p=%s>0.025' % PS, 'Do not reject H0')),
+    ('Q14b Level 0.025: level in the conclusion', AFTER + ' NEXTTAB', False, has('p=%s>0.025' % PS, 'Do not reject H\\xe5\\xd0')),
     ('Q14b Level 0.025: no bare p>Level', AFTER + ' NEXTTAB', False, lacks('p>Level', 'p<Level')),
     # the cursor is on Level after n: the student types the question's 5%
     ('Q14b Level 0.05 typed after n', AFTER + ' 0 DOT 0 5 EXE NEXTTAB DOWN', False,
-     has(ZS, PS, 'p=%s<0.05' % PS, 'Reject H0', 'Sufficient evidence')),
+     has(ZS, PS, 'p=%s<0.05' % PS, 'Reject H\\xe5\\xd0', 'Sufficient evidence')),
     # a fresh form: the default 0.05
     ('Q14b fresh: Level 0.05 on screen after n', FRESH, False, has('Level', '0.05')),
-    ('Q14b fresh: conclusion at 0.05', FRESH + ' NEXTTAB', False, has('p=%s<0.05' % PS, 'Reject H0')),
+    ('Q14b fresh: conclusion at 0.05', FRESH + ' NEXTTAB', False, has('p=%s<0.05' % PS, 'Reject H\\xe5\\xd0')),
     # every test form: above Color (1-Prop Z: on the first page)
     ('1-Prop Z form: Level on the first page', HT + ' DOWN OK 1 3', False, before('Level', 'Color')),
     ('2-Sample Z form: Level above Color', HT + ' DOWN OK 1 2 UP UP', False, before('Level', 'Color')),
     # + off: Casio's form and results only
     ('vanilla: no Level on the form', FRESH, True, lacks('Level')),
-    ('vanilla: no conclusion lines', FRESH + ' NEXTTAB', True, lacks('p=', 'Reject H0', 'Level')),
+    ('vanilla: no conclusion lines', FRESH + ' NEXTTAB', True, lacks('p=', 'Reject H\\xe5\\xd0', 'Level')),
     ('vanilla: Casio results there', FRESH + ' NEXTTAB', True, has(ZS, PS)),
 ]
 
@@ -161,7 +161,7 @@ def concl(sentence, reject):
             got = (got + ' ' + t[k]).strip(); k += 1
         bad = [] if got == sentence else ['sentence %r' % got]
         bad += ['line %r: %d characters' % (l, len(l)) for l in t[j:k] if len(l) > 21]
-        if j == 0 or t[j - 1] != ('Reject H0' if reject else 'Do not reject H0'): bad.append('decision above it')
+        if j == 0 or t[j - 1] != ('Reject H\\xe5\\xd0' if reject else 'Do not reject H\\xe5\\xd0'): bad.append('decision above it')
         bad += ['%r drawn' % w for w in ('Evidence for H1', 'No evidence for H1', 'prove', 'accept') if w in ' | '.join(t)]
         return bad
     return test
@@ -230,11 +230,11 @@ D6, D8 = ' DOWN' * 6, ' DOWN' * 8
 CASES += [
     ('G9 Jun23 Q14(b) from HOME: z and p', J23Q14B, False, has(ZS, PS, 'p=%s<0.05' % PS)),
     ('G9 Jun23 Q14(b) from HOME: in context, has changed', J23Q14B + D4, False, concl(S_J23Q14B, DEC['j23q14b'])),
-    ('G9 Jun23 Q17 from HOME: P(X>=21)', J23Q17 + ' DOWN', False, has(b10(bin_ge(21, 25, 0.7)), 'Do not reject H0')),
+    ('G9 Jun23 Q17 from HOME: P(X>=21)', J23Q17 + ' DOWN', False, has(b10(bin_ge(21, 25, 0.7)), 'Do not reject H\\xe5\\xd0')),
     ('G9 Jun23 Q17 from HOME: in context, proportion increased', J23Q17 + D6, False, concl(S_J23Q17, DEC['j23q17'])),
-    ('G9 Jun22 Q17 from HOME: z', J22Q17, False, has(casio(Z22), '<0.025', 'Reject H0')),
+    ('G9 Jun22 Q17 from HOME: z', J22Q17, False, has(casio(Z22), '<0.025', 'Reject H\\xe5\\xd0')),
     ('G9 Jun22 Q17 from HOME: in context, mean increased', J22Q17 + D4, False, concl(S_J22Q17, DEC['j22q17'])),
-    ('G9 Jun22 Q19 from HOME: P(X>=18)', J22Q19 + ' DOWN', False, has(b10(bin_ge(18, 35, 0.42)), 'Do not reject H0')),
+    ('G9 Jun22 Q19 from HOME: P(X>=18)', J22Q19 + ' DOWN', False, has(b10(bin_ge(18, 35, 0.42)), 'Do not reject H\\xe5\\xd0')),
     ('G9 Jun22 Q19 from HOME: in context, proportion increased', J22Q19 + D6, False, concl(S_J22Q19, DEC['j22q19'])),
     # the other H1 signs: decreased (Jun22 Q17's numbers, mu < picked), changed (Jun23 Q17 left at p not equal)
     ('G9 Z test, mu<: mean decreased', J22Q17.replace('OK 3 DOWN 3 4', 'OK 2 DOWN 3 4') + D4, False,
@@ -248,7 +248,7 @@ CASES += [
      concl(says('Sufficient', 5, 'corr', '>'), 1 - t_cdf(TL, 4) <= 0.05)),
     ('G9 pmcc (LinearReg t), <: a negative correlation', LR + ' DOWN OK 2 NEXTTAB PGDOWN PGDOWN PGDOWN', False,
      concl(says('Insufficient', 5, 'corr', '<'), t_cdf(TL, 4) <= 0.05)),
-    ('G9 2-Sample Z (Further Maths): line as before', Z2 + ' PGDOWN PGDOWN', False, has('Reject H0', 'Evidence for H1')),
+    ('G9 2-Sample Z: in context too (CRITDATAFIX)', Z2 + ' PGDOWN PGDOWN', False, has('Reject H\\xe5\\xd0', 'Sufficient evidence')),
     ('G9 binomtest() Working: in context', BTT, False, None),
     ('G9 vanilla: no sentence on the Z results', J23Q14B + D3, True, lacks('evidence', 'suggest', '___')),
 ]
@@ -276,16 +276,16 @@ assert '0.16863849' == b10(bin_ge(18, 35, 0.42)) and 0.168 <= bin_ge(18, 35, 0.4
 assert cr_hi(35, 0.42, 0.1) == 19 and '0.09725689' == b10(bin_ge(19, 35, 0.42)) and not DEC['j22q19']
 R_J22Q19 = ['p>0.42', 'P(X' + GE + '18)=0.16863849', 'CR: X' + GE + '19', 'P(X' + GE + '19)=0.09725689',
             'P(X' + GE + '18)=0.16863849',
-            '0.16863849>0.1', 'Do not reject H0',
+            '0.16863849>0.1', 'Do not reject H\\xe5\\xd0',
             'Insufficient evidence', 'at the 10% level to', 'suggest that the', 'proportion of ___ has', 'increased',
             'x=18', 'n=35', H0 + '0.42', H1 + '>0.42']
 # Jun23 Q17: B(25, 0.7), x 21, 2.5%, increase. MS: P(X>=21) in [0.09, 0.091], CR >= 23, 0.0905 > 0.025
 assert '0.09047191' == b10(bin_ge(21, 25, 0.7)) and 0.09 <= bin_ge(21, 25, 0.7) <= 0.091
 assert cr_hi(25, 0.7, 0.025) == 23 and abs(bin_ge(23, 25, 0.7) - 8.9605e-3) < 5e-8 and not DEC['j23q17']
 assert '0.03324051' == b10(bin_ge(22, 25, 0.7)) and bin_ge(22, 25, 0.7) > 0.025      # the first past the level
-R_J23Q17 = ['p>0.7', 'P(X' + GE + '21)=0.09047191', 'CR: X' + GE + '23', 'P(X' + GE + '23)=8.9605\\x0f\\x8703',
+R_J23Q17 = ['p>0.7', 'P(X' + GE + '21)=0.09047191', 'CR: X' + GE + '23', 'P(X' + GE + '23)=8.9605\\xe6\\xfc\\xe6\\xfe\\xe5\\xc0\\xe5\\xc3',
             'P(X' + GE + '22)=0.03324051',
-            '0.09047191>0.025', 'Do not reject H0',
+            '0.09047191>0.025', 'Do not reject H\\xe5\\xd0',
             'Insufficient evidence', 'at the 2.5% level to', 'suggest that the', 'proportion of ___ has', 'increased',
             'x=21', 'n=25', H0 + '0.7', H1 + '>0.7']
 # the other signs, on the Statistics form (Jun22 Q19's route, H1 picked 1 changed / 2 decreased):
@@ -303,24 +303,24 @@ assert (cr_lo(25, 0.3, 0.025), cr_hi(25, 0.3, 0.025), cr_lo(25, 0.3, 0.05)) == (
 assert abs(bin_le(2, 25, 0.3) - 8.9605e-3) < 5e-8 and bin_le(3, 25, 0.3) > 0.025
 assert ('0.01746974', '0.04424649') == (b10(bin_ge(13, 25, 0.3)), b10(bin_ge(12, 25, 0.3))) and bin_ge(12, 25, 0.3) > 0.025
 R_NE_LO = ['p' + NE + '0.3', 'P(X' + LE + '3)=0.03324051', 'CR: X' + LE + '2 or X' + GE + '13',
-           'P(X' + LE + '2)=8.9605\\x0f\\x8703', 'P(X' + LE + '3)=0.03324051',
+           'P(X' + LE + '2)=8.9605\\xe6\\xfc\\xe6\\xfe\\xe5\\xc0\\xe5\\xc3', 'P(X' + LE + '3)=0.03324051',
            'P(X' + GE + '13)=0.01746974', 'P(X' + GE + '12)=0.04424649',
-           '0.03324051>0.025', 'Do not reject H0',
+           '0.03324051>0.025', 'Do not reject H\\xe5\\xd0',
            'Insufficient evidence', 'at the 5% level to', 'suggest that the', 'proportion of ___ has', 'changed',
            'x=3', 'n=25', H0 + '0.3', H1 + NE + '0.3']
 assert '0.09047191' == b10(bin_le(4, 25, 0.3)) and bin_le(4, 25, 0.3) > 0.05
 R_LT = ['p<0.3', 'P(X' + LE + '3)=0.03324051', 'CR: X' + LE + '3', 'P(X' + LE + '3)=0.03324051',
         'P(X' + LE + '4)=0.09047191',
-        '0.03324051<0.05', 'Reject H0',
+        '0.03324051<0.05', 'Reject H\\xe5\\xd0',
         'Sufficient evidence', 'at the 5% level to', 'suggest that the', 'proportion of ___ has', 'decreased',
         'x=3', 'n=25', H0 + '0.3', H1 + '<0.3']
 assert bin_ge(23, 25, 0.7) <= 0.025 and (cr_lo(25, 0.7, 0.025), cr_hi(25, 0.7, 0.025)) == (12, 23)
 assert ('0.01746974', '0.04424649', '0.03324051') == (b10(bin_le(12, 25, 0.7)), b10(bin_le(13, 25, 0.7)), b10(bin_ge(22, 25, 0.7)))
 assert bin_le(13, 25, 0.7) > 0.025 and bin_ge(22, 25, 0.7) > 0.025
-R_NE_HI = ['p' + NE + '0.7', 'P(X' + GE + '23)=8.9605\\x0f\\x8703', 'CR: X' + LE + '12 or X' + GE + '23',
+R_NE_HI = ['p' + NE + '0.7', 'P(X' + GE + '23)=8.9605\\xe6\\xfc\\xe6\\xfe\\xe5\\xc0\\xe5\\xc3', 'CR: X' + LE + '12 or X' + GE + '23',
            'P(X' + LE + '12)=0.01746974', 'P(X' + LE + '13)=0.04424649',
-           'P(X' + GE + '23)=8.9605\\x0f\\x8703', 'P(X' + GE + '22)=0.03324051',
-           '8.9605\\x0f\\x8703<0.025', 'Reject H0',
+           'P(X' + GE + '23)=8.9605\\xe6\\xfc\\xe6\\xfe\\xe5\\xc0\\xe5\\xc3', 'P(X' + GE + '22)=0.03324051',
+           '8.9605\\xe6\\xfc\\xe6\\xfe\\xe5\\xc0\\xe5\\xc3<0.025', 'Reject H\\xe5\\xd0',
            'Sufficient evidence', 'at the 5% level to', 'suggest that the', 'proportion of ___ has', 'changed',
            'x=23', 'n=25', H0 + '0.7', H1 + NE + '0.7']
 CASES += [
@@ -344,7 +344,7 @@ def shown(v):
     """a form result from 0.01 up: 10 significant digits, cut to 10 characters, no zeros left at the end"""
     t = '%.10g' % v
     return t[:10].rstrip('0').rstrip('.') if len(t) > 10 else t
-def cells(row): return 1 + len(re.sub(r'\\x[0-9a-f]{2}', '.', row))
+def cells(row): return 1 + len(re.sub(r'\\xe[56]\\x[0-9a-f]{2}|\\x[0-9a-f]{2}', '.', row))
 def starts(rows):
     """the Results list's first rows, in order (the rest not read), and every P(X...) row in 21 cells"""
     def test(res):
@@ -358,15 +358,15 @@ P11, P12, P13 = bin_le(11, 60, 0.3), bin_le(12, 60, 0.3), bin_le(13, 60, 0.3)
 assert cr_lo(60, 0.3, 0.05) == 11 and 0.02947 <= P11 <= 0.0295 and 0.05677 <= P12 <= 0.0568
 assert (shown(P11), shown(P12), shown(P13)) == ('0.02947524', '0.05677068', '0.09996346') and P13 > 0.05
 assert abs(bin_le(0, 60, 0.3) - 5.0802e-10) < 5e-15           # x left at 0 (no x yet): 0.7^60
-N20_TOP = ['p<0.3', 'P(X' + LE + '0)=5.0802\\x0f\\x8710', 'CR: X' + LE + '11',
-           'P(X' + LE + '11)=0.02947524', 'P(X' + LE + '12)=0.05677068', '5.0802\\x0f\\x8710<0.05']
+N20_TOP = ['p<0.3', 'P(X' + LE + '0)=5.0802\\xe6\\xfc\\xe6\\xfe\\xe5\\xc1\\xe5\\xc0', 'CR: X' + LE + '11',
+           'P(X' + LE + '11)=0.02947524', 'P(X' + LE + '12)=0.05677068', '5.0802\\xe6\\xfc\\xe6\\xfe\\xe5\\xc1\\xe5\\xc0<0.05']
 # (b)(ii): 13 shirts. MS: 13 > 11, or P(X <= 13) = 0.09996 > 0.05, so H0 is not rejected
 N20B = N20.replace(' EXE DOWN 6 0 EXE', ' EXE 1 3 EXE 6 0 EXE')
 # Nov21 Q17(d), the upper tail: B(15, 0.6), 12 of 15, 5%, "increased". MS: CR X >= 13, P(X >= 12) = 0.0905 > 0.05
 N21 = 'HOME 4 NEXTTAB OK DOWN DOWN OK TOOLS DOWN DOWN OK OK 3 DOWN 0 DOT 6 EXE 1 2 EXE 1 5 EXE 0 DOT 0 5 EXE NEXTTAB'
 assert cr_hi(15, 0.6, 0.05) == 13 and (shown(bin_ge(13, 15, 0.6)), shown(bin_ge(12, 15, 0.6))) == ('0.027114', '0.0905019')
 R_N21 = ['p>0.6', 'P(X' + GE + '12)=0.0905019', 'CR: X' + GE + '13', 'P(X' + GE + '13)=0.027114',
-         'P(X' + GE + '12)=0.0905019', '0.0905019>0.05', 'Do not reject H0',
+         'P(X' + GE + '12)=0.0905019', '0.0905019>0.05', 'Do not reject H\\xe5\\xd0',
          'Insufficient evidence', 'at the 5% level to', 'suggest that the', 'proportion of ___ has', 'increased',
          'x=12', 'n=15', H0 + '0.6', H1 + '>0.6']
 # the edges: B(4, 0.5) has no region at 5% (P(X<=0) = P(X>=4) = 0.0625), B(5, 0.5) has X<=0 and X>=5 (0.03125);
@@ -394,24 +394,24 @@ wide.rows = True
 CASES += [
     ('V4 Nov20 Q18(b)(i) from HOME: CR X<=11, P(X<=11)=0.02947524, P(X<=12)=0.05677068', N20, False, starts(N20_TOP)),
     ('V4 Nov20 Q18(b)(ii) from HOME: 13 shirts, the same rows, 0.09996346>0.05', N20B, False,
-     starts(['p<0.3', 'P(X' + LE + '13)=0.09996346'] + N20_TOP[2:5] + ['0.09996346>0.05', 'Do not reject H0'])),
+     starts(['p<0.3', 'P(X' + LE + '13)=0.09996346'] + N20_TOP[2:5] + ['0.09996346>0.05', 'Do not reject H\\xe5\\xd0'])),
     ('V4 Nov21 Q17(d) from HOME (upper): P(X>=13)=0.027114, P(X>=12)=0.0905019, every row', N21, False, whole(R_N21, 10)),
     ('V4 no lower region: P(X<=0)=0.0625 only', form(2, '0.5', '1', '4', '0.05'), False,
-     starts(['p<0.5', 'P(X' + LE + '1)=0.3125', 'CR: none', 'P(X' + LE + '0)=0.0625', '0.3125>0.05', 'Do not reject H0'])),
+     starts(['p<0.5', 'P(X' + LE + '1)=0.3125', 'CR: none', 'P(X' + LE + '0)=0.0625', '0.3125>0.05', 'Do not reject H\\xe5\\xd0'])),
     ('V4 no upper region: P(X>=4)=0.0625 only', form(3, '0.5', '3', '4', '0.05'), False,
-     starts(['p>0.5', 'P(X' + GE + '3)=0.3125', 'CR: none', 'P(X' + GE + '4)=0.0625', '0.3125>0.05', 'Do not reject H0'])),
+     starts(['p>0.5', 'P(X' + GE + '3)=0.3125', 'CR: none', 'P(X' + GE + '4)=0.0625', '0.3125>0.05', 'Do not reject H\\xe5\\xd0'])),
     ('V4 no region either side (p not equal): P(X<=0), P(X>=4)', form(1, '0.5', '2', '4', '0.05'), False,
      starts(['p' + NE + '0.5', 'P(X' + GE + '2)=0.6875', 'CR: none', 'P(X' + LE + '0)=0.0625', 'P(X' + GE + '4)=0.0625',
-             '0.6875>0.025', 'Do not reject H0'])),
+             '0.6875>0.025', 'Do not reject H\\xe5\\xd0'])),
     ('V4 region X<=0: P(X<=0), P(X<=1)', form(2, '0.5', '0', '5', '0.05'), False,
      starts(['p<0.5', 'P(X' + LE + '0)=0.03125', 'CR: X' + LE + '0', 'P(X' + LE + '0)=0.03125', 'P(X' + LE + '1)=0.1875',
-             '0.03125<0.05', 'Reject H0'])),
+             '0.03125<0.05', 'Reject H\\xe5\\xd0'])),
     ('V4 region X>=n: P(X>=5), P(X>=4)', form(3, '0.5', '5', '5', '0.05'), False,
      starts(['p>0.5', 'P(X' + GE + '5)=0.03125', 'CR: X' + GE + '5', 'P(X' + GE + '5)=0.03125', 'P(X' + GE + '4)=0.1875',
-             '0.03125<0.05', 'Reject H0'])),
+             '0.03125<0.05', 'Reject H\\xe5\\xd0'])),
     ('V4 p not equal, lower region only: P(X<=6), P(X<=7), P(X>=10)', form(1, '0.9', '7', '10', '0.05'), False,
      starts(['p' + NE + '0.9', 'P(X' + LE + '7)=0.07019082', 'CR: X' + LE + '6', 'P(X' + LE + '6)=0.01279519',
-             'P(X' + LE + '7)=0.07019082', 'P(X' + GE + '10)=0.34867844', '0.07019082>0.025', 'Do not reject H0'])),
+             'P(X' + LE + '7)=0.07019082', 'P(X' + GE + '10)=0.34867844', '0.07019082>0.025', 'Do not reject H\\xe5\\xd0'])),
     ('V4 widest rows: n 2000, P(X>=1237)= in 21 cells', form(3, '0.6', '1250', '2000', '0.05'), False, wide),
 ]
 
@@ -474,23 +474,23 @@ assert 2 * (1 - phi(1.96)) <= 0.05 < 2 * (1 - phi(1.95996))
 assert zrow(1.96, 0.05, '!=') == 'z=1.96' + GE + '1.96' and zrow(1.95996, 0.05, '!=') == 'z=1.96' + LE + '1.96'
 CASES += [
     ('G13 Jun23 Q14(b) from HOME: z=2.1009>1.96 under the p row', J23Q14B_R, False,
-     zline(R14, 'Reject H0', 'p=%s<0.05' % PS)),
+     zline(R14, 'Reject H\\xe5\\xd0', 'p=%s<0.05' % PS)),
     ('G13 Jun23 Q14(b) at Level 0.025: z=2.1009<2.2414', AFTER + ' NEXTTAB', False,
-     zline(zrow(Z, 0.025, '!='), 'Do not reject H0', 'p=%s>0.025' % PS)),
+     zline(zrow(Z, 0.025, '!='), 'Do not reject H\\xe5\\xd0', 'p=%s>0.025' % PS)),
     ('G13 two-tailed, negative z rejects: z<-1.96', zcase('!=', '24500', '5200', '22000', '24', '0.05'), False,
-     zline(zrow(ZN, 0.05, '!='), 'Reject H0')),
+     zline(zrow(ZN, 0.05, '!='), 'Reject H\\xe5\\xd0')),
     ('G13 Jun22 Q17 from HOME (upper) rejects: z=2.6778>1.96', J22Q17, False,
-     zline(zrow(Z22, 0.025, '>'), 'Reject H0')),
+     zline(zrow(Z22, 0.025, '>'), 'Reject H\\xe5\\xd0')),
     ('G13 upper, do not reject: z=1.2172<1.6449', zcase('>', '34', '4.5', '35', '30', '0.05'), False,
-     zline(zrow(ZU, 0.05, '>'), 'Do not reject H0')),
+     zline(zrow(ZU, 0.05, '>'), 'Do not reject H\\xe5\\xd0')),
     ('G13 lower rejects: z=-1.8257<-1.6449', zcase('<', '34', '4.5', '32.5', '30', '0.05'), False,
-     zline(zrow(ZL, 0.05, '<'), 'Reject H0')),
+     zline(zrow(ZL, 0.05, '<'), 'Reject H\\xe5\\xd0')),
     ('G13 lower, do not reject: z=-1.2172>-1.6449', zcase('<', '34', '4.5', '33', '30', '0.05'), False,
-     zline(zrow(ZL2, 0.05, '<'), 'Do not reject H0')),
+     zline(zrow(ZL2, 0.05, '<'), 'Do not reject H\\xe5\\xd0')),
     ('G13 tie to 4 d.p., reject: z=1.96>=1.96', zcase('!=', '0', '1', '1.96', '1', '0.05'), False,
-     zline(zrow(1.96, 0.05, '!='), 'Reject H0')),
+     zline(zrow(1.96, 0.05, '!='), 'Reject H\\xe5\\xd0')),
     ('G13 tie to 4 d.p., do not reject: z=1.96<=1.96', zcase('!=', '0', '1', '1.95996', '1', '0.05'), False,
-     zline(zrow(1.95996, 0.05, '!='), 'Do not reject H0')),
+     zline(zrow(1.95996, 0.05, '!='), 'Do not reject H\\xe5\\xd0')),
     ('G13 vanilla: no critical value row', FRESH + ' NEXTTAB', True, lambda t: has(ZS, PS)(t) + lacks('z=', '1.96')(t)),
 ]
 

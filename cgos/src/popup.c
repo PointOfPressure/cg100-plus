@@ -1285,6 +1285,38 @@ void popup_badge(int x, int y, int k, bool sel)
     badge(x, y, k, sel);
 }
 
+int popup_lines(char const *(*line)(int i), int n, int top, void (*behind)(void))
+{
+    int k;
+    if(top > n - 5) top = n > 5 ? n - 5 : 0;
+    key_wait_release();
+    while(1) {
+        behind();
+        popup_dim();
+        popup_frame(47, 144);
+        for(int r = 0; r < 5 && top + r < n; r++) {
+            char const *t = line(top + r);
+            if(*t) os_text(OS_X + (*t == '\t' ? 55 : 43), OS_Y + 61 + 18 * r, OSF_MENU, OS_BLACK, t + (*t == '\t'));
+        }
+        if(n > 5)
+            for(int y0 = 61 + 89 * top / n, y1 = 61 + 89 * (top + 5) / n - 1, y = y0; y <= y1; y++)
+                for(int x = 350; x <= 352; x++) if(x == 351 || (y > y0 && y < y1)) px(x, y, OS_BLACK);
+        popup_row(160, true, false, false);
+        popup_badge(40, 158, 0, true);
+        os_text(OS_X + 67 + popup_num_dx(), OS_Y + 160, OSF_MENU, OS_WHITE, "OK");
+        dupdate();
+        k = key_wait();
+        if(k == K_UP && top > 0) top--;
+        if(k == K_DOWN && top + 5 < n) top++;
+        if(k == K_PGUP) top = top > 5 ? top - 5 : 0;
+        if(k == K_PGDOWN) top = top + 10 <= n ? top + 5 : n > 5 ? n - 5 : 0;
+        page_on(k, top, n - 4);     /* V200HOLD */
+        if(k == K_OK || k == K_EXE || k == K_1 || k == K_BACK || k == K_AC || k == K_HOME) break;
+    }
+    key_wait_release();
+    return k;
+}
+
 int popup_num_dx(void) { return set_v[SI_OPTNUM] ? 0 : -24; }
 
 /* "Enter Value" (measured, Distribution): popup_input's expression and
