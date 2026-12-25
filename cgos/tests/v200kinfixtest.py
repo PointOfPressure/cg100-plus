@@ -201,7 +201,7 @@ o, log = run('PAUSE=9000 BACK PAUSE=9000', SIM_USB_AT='3000,12000,12050')
 check('... a loose contact later: not again', log.count(BOX) == 1, log.count(BOX))
 check('... not for a cable that was in already', BOX not in run('PAUSE=9000', SIM_USB='1')[1])
 check('... not in an app', BOX not in run('1 PAUSE=9000', SIM_USB_AT='3000')[1])
-check('... nor back on HOME after it', BOX not in run('1 PAUSE=9000 HOME PAUSE=9000', SIM_USB_AT='3000')[1])
+check('... but at the latest on HOME after it, once', run('1 PAUSE=9000 HOME PAUSE=9000', SIM_USB_AT='3000')[1].count(BOX) == 1)      # (CRITHOMEFIX)
 check('... not with + off', BOX not in run('PAUSE=9000', SIM_USB_AT='3000', **V)[1])
 
 # When plugged in: Ask, Nothing, Remote

@@ -120,6 +120,9 @@ hs_row_t const hs_rows[] = {
     { "Link", "usb cable connect connection transfer computer", HS_LINK, 0, -1, 0 },
     { "USB Flash  Link", "usb cable connect drive transfer computer files", HS_LINK, 0, 0, 0 },
     { "Screen Receiver  Link", "usb cable connect computer projector mirror", HS_LINK, 0, 2, 0 },
+    /* Link's other rows, lit there: what is under them isn't started by a search */
+    { "OS Update  Link", "", HS_LINK, 0, LINK_LIT + 1, 0 },
+    { "When plugged in  Link", "remote", HS_LINK, 0, LINK_LIT + 3, 0 },
     /* V200UX: HOME's TOOLS has it; who looks for the way out types it */
     { "Exit CG100+  HOME TOOLS", "exit quit leave close stop", HS_EXIT, 0, 0, 0 },
 

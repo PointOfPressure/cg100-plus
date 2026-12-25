@@ -231,8 +231,8 @@ check('search LARGE: Large Text', any(s.startswith('Large Text') for s in texts(
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6 EXE', app='calc')
 check('search COLOUR, EXE: Display Settings with Colour-blind Safe', 'Colour-blind Safe' in texts(log) and 'Display Settings' in texts(log), texts(log))
 allhelp = []
-for k in range(0, 10):          # each part of Help (RIGHT: the next part), and two screens down
-    for d_ in (0, 6):
+for k in range(0, 10):          # each part of Help (RIGHT: the next part), and three screens down
+    for d_ in (0, 6, 12):
         _, lg = run('SHIFT TOOLS' + ' RIGHT' * k + ' DOWN' * d_, app='calc')
         allhelp += texts(lg)
 h = ' '.join(allhelp)
