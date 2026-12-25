@@ -1402,7 +1402,7 @@ void popup_complete(char const *text, void (*behind)(void))
     bits1(41, 103, done_ink, 19, 19, OS_BLACK);
     bits1(41, 103, done_fill, 19, 19, 0x07e0);
     os_text(OS_X + 72, OS_Y + 104, OSF_MENU, OS_BLACK, text);
-    if(anim_on()) {                 /* V200ANIM: the green disc first, then its tick is drawn */
+    if(anim_opens()) {              /* V200ANIM: the green disc first, then its tick is drawn */
         uint32_t disc[19];
         for(int r = 0; r < 19; r++) { uint32_t v = done_fill[r]; disc[r] = v ? (0xffffffffu >> __builtin_clz(v)) & ~((1u << __builtin_ctz(v)) - 1) : 0; }
         bits1(41, 103, disc, 19, 19, 0x07e0);

@@ -33,7 +33,7 @@
     [SI_ANIM] = 1, [SI_SPEED] = 1, [SI_3DAXES] = 1, [SI_BOX] = 1, [SI_3DLABEL] = 1, \
     [SI_ANGLEUNIT] = 1, [SI_LENUNIT] = 8, [SI_GEO_GRID] = 1, [SI_GEO_AXES] = 1, [SI_POWERMODE] = 1, [SI_LOWER] = 1, \
     [SI_OFFANIM] = 1, [SI_BATTWARN] = 1, [SI_MENUANIM] = 1, [SI_ANIMSPEED] = 1, \
-    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, \
+    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, [SI_SELANIM] = 1, \
     [SI_SUBJ ... SI_SUBJ_LAST] = SUBJ_NO, [SI_SUBJ + SJ_MATHS] = SUBJ_ON(BD_AQA) }
 uint8_t set_v[SI_COUNT] = FACTORY;
 static uint8_t const factory[SI_COUNT] = FACTORY;
@@ -117,7 +117,8 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_HOMEQ]      = { "Question on HOME", NULL, T_TOG },         /* V102 */
     [SI_GRAPHCOL]   = { "Colour-blind Safe", NULL, T_TOG },   /* V110FILES */
     [SI_LARGETEXT]  = { "Large Text", NULL, T_TOG },               /* V110FILES */
-    [SI_MENUANIM]   = { "Menu Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM */
+    [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
+    [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
     [SI_ANIMSPEED]  = { "Animation Speed", "Fast\nNormal\nRelaxed", T_LIST },
     [SI_OFFFX]      = { "Power-off Effect", "CRT\nFade\nShutter\nDissolve\nGlitch\nRings", T_LIST },
     [SI_STARTANIM]  = { "Start-up", "Your Screen\nCG100+\nFade\nCRT\nYour Own", T_LIST },
@@ -448,7 +449,7 @@ void calc_load_settings(void)
     memcpy(set_v, factory, SI_COUNT);
     set_v[SI_ANGLE] = settings_default_angle;
     set_v[SI_LOWER] = settings_default_lower;
-    if(!settings_default_anim) set_v[SI_MENUANIM] = set_v[SI_CARET] = set_v[SI_CARETBLINK] = 0;
+    if(!settings_default_anim) set_v[SI_MENUANIM] = set_v[SI_SELANIM] = set_v[SI_CARET] = set_v[SI_CARETBLINK] = 0;
     set_gridspace = 100;
     push();
     union { cfg0_t old; cfg_t c; cfg2_t f; } u;
@@ -494,6 +495,7 @@ void calc_load_settings(void)
     memcpy(set_v, c->v, n);
     for(int i = CFG_VALUES; i < SI_COUNT && i - CFG_VALUES < u.f.n; i++)
         if(u.f.v[i - CFG_VALUES] < count_opts(i)) set_v[i] = u.f.v[i - CFG_VALUES];
+    if(c->count < CFG_VALUES || CFG_VALUES + u.f.n <= SI_SELANIM) set_v[SI_SELANIM] = set_v[SI_MENUANIM] != 0;     /* V200HOMETILE: from before the two were apart */
     /* V200SUBJ: from before the list. A board of a later version: AQA, the other settings stay */
     if(c->count < CFG_VALUES || CFG_VALUES + u.f.n <= SI_SUBJ || !set_v[SI_SUBJ]) subject_carry(c->count > SI_BOARD ? set_v[SI_BOARD] : -1);
     set_gridspace = c->gridspace;
@@ -869,7 +871,8 @@ static srow_t const sys_rows[] = {
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
       "graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility", W_CG, SP_DISPLAY, SI_GRAPHCOL },
-    { "Menu Animations", "Display Settings", "animation animate slide transition transitions motion effect effects", W_CG, SP_DISPLAY, SI_MENUANIM },   /* V110MYTHEME */
+    { "Opening Animations", "Display Settings", "menu animation animate slide transition transitions motion effect effects", W_CG, SP_DISPLAY, SI_MENUANIM },   /* V110MYTHEME */
+    { "Selector Animation", "Display Settings", "menu animations glide gliding sliding highlight motion", W_CG, SP_DISPLAY, SI_SELANIM },   /* V200HOMETILE */
     { "Animation Speed", "Display Settings", "animations transition", W_CG, SP_DISPLAY, SI_ANIMSPEED },    /* V200ANIM */
     { "Start-up", "Display Settings", "startup animation animations transition effect effects boot last screen none off resume", W_CG, SP_DISPLAY, SI_STARTANIM },
     { "Graph Lines", "Display Settings", "smooth smoother thin thinner line jagged edges antialias", W_CG, SP_DISPLAY, SI_LINES },    /* V200SMOOTH */

@@ -1128,8 +1128,9 @@ static cgrow_t const cg_all[] = {
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES },           /* V200SMOOTH (lines.h) */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND },         /* V200DIM (theme.h) */
-    { "Menu Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM },    /* V110MYTHEME, V200ANIM (menuanim.c) */
-    { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED },   /* V200ANIM: only while there are any */
+    { "Opening Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM }, /* V110MYTHEME, V200ANIM (menuanim.c) */
+    { "Selector Animation", PG_DISPLAY, CK_TOG, SI_SELANIM },   /* V200HOMETILE */
+    { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED },   /* V200ANIM: for both; only while one is on */
     { "Cursor", PG_DISPLAY, CK_OFF, SI_CARET },                 /* V200CARET: a page of its own */
     { "Smooth Cursor", PG_CURSOR, CK_LIST, SI_CARET },
     { "Blink", PG_CURSOR, CK_LIST, SI_CARETBLINK },
@@ -1170,7 +1171,7 @@ static char const *choice_name(int item, int v, char const *name)
 typedef struct { uint8_t item, n; char const *const *names; char const *title; } cglist_t;
 static cglist_t const cg_lists[] = {
     { SI_OFFANIM, ST_COUNT, style_names, "Power-off Style:" }, { SI_OFFFX, FX_COUNT, fx_names, "Power-off Effect:" },
-    { SI_MENUANIM, ANIM_STYLES, anim_names, "Menu Animations:" }, { SI_ANIMSPEED, 3, speed_names, "Animation Speed:" },
+    { SI_MENUANIM, ANIM_STYLES, anim_names, "Opening Animations:" }, { SI_ANIMSPEED, 3, speed_names, "Animation Speed:" },
     { SI_STARTANIM, SU_COUNT, start_names, "Start-up Animation:" }, { SI_LEVEL, 2, level_names, "Level:" },
     { SI_LINES, 2, line_names, "Graph Lines:" },
     { SI_CARET, CARET_SPEEDS, caret_names, "Smooth Cursor:" }, { SI_CARETBLINK, BLINK_COUNT, blink_names, "Blink:" }, { SI_CARETSHAPE, SHAPE_COUNT, shape_names, "Shape:" },
@@ -1340,7 +1341,7 @@ static void cg_rows_build(int item)
         /* Level and its line only once the Advanced tube adds something (advanced.c): a
            switch that changes nothing would only confuse */
         if(r->item == SI_LEVEL && r->kind == CK_LIST && !adv_count()) continue;
-        if(r->item == SI_ANIMSPEED && !set_v[SI_MENUANIM]) continue;        /* V200ANIM */
+        if(r->item == SI_ANIMSPEED && !set_v[SI_MENUANIM] && !set_v[SI_SELANIM]) continue;     /* V200ANIM */
         if(r->item == SI_OFFFX && !off_pair(off_style(), FX_CRT)) continue; /* (Casio, Off: nothing of ours) */
         if(r->kind != CK_LINE || adv_summary()) cg_rows[cg_n++] = r;
     }
@@ -1357,6 +1358,14 @@ static bool cg_open(int item)
     if(item != CG_HELP) return backlight_page() == GO_HOME;
     help_run();
     return os_key_last == K_HOME;
+}
+
+/* something was switched on that Battery Saver keeps off */
+static void saver_tip(char const *what)
+{
+    if(set_v[SI_POWERMODE]) return;
+    popup_tip = true;
+    popup_message(what, "while Power Mode is Battery Saver", draw_cg);
 }
 
 /* item: the setting to light first (SI_*, CG_FULL; anything else: the first row) */
@@ -1397,6 +1406,13 @@ static os_next_t cg_page(int page, int item)
             else set_v[r->item] = set_v[r->item] != 1;
             calc_save_settings();
             if(r->item == SI_GRAPHCOL) theme_graph_colours();     /* V110FILES */
+            if(r->item == SI_SELANIM) {                           /* V200HOMETILE (Animation Speed comes and goes with it) */
+                int top = cg_top;
+                cg_rows_build(SI_SELANIM);
+                cg_top = top;
+                cg_scroll();
+                if(set_v[SI_SELANIM]) saver_tip("Selector Animation is off");
+            }
             continue;
         }
         if(r->kind == CK_OFF) {             /* V200ANIM: its page; back here with this row lit */
@@ -1443,11 +1459,9 @@ static os_next_t cg_page(int page, int item)
             cg_rows_build(item);
             cg_scroll();
             if(page == PG_CURSOR) demo_start();
-            bool const saver = !set_v[SI_POWERMODE];
-            if(item == SI_MENUANIM && v && saver)
-                popup_tip = true, popup_message("Menu Animations are off", "while Power Mode is Battery Saver", draw_cg);
-            if(((item == SI_CARET && v) || (item == SI_CARETBLINK && (v == BLINK_FADE || v == BLINK_PULSE))) && saver)
-                popup_tip = true, popup_message(item == SI_CARET ? "Smooth Cursor is off" : "Fade and Pulse are off", "while Power Mode is Battery Saver", draw_cg);
+            if(item == SI_MENUANIM && v) saver_tip("Opening Animations are off");
+            if((item == SI_CARET && v) || (item == SI_CARETBLINK && (v == BLINK_FADE || v == BLINK_PULSE)))
+                saver_tip(item == SI_CARET ? "Smooth Cursor is off" : "Fade and Pulse are off");
         }
         /* what was picked, as it will be: any key ends it */
         if(cg_pg == PG_OFF && os_off_anim()) { draw_cg(); dupdate(); off_preview(); anim_none(); }

@@ -47,7 +47,7 @@ def run(keys, style=1, theme='Light', full=True, shots=False, store=None, files=
                 r.cuts[-1] += 1
             else:
                 r.pics[-1].append(n); n += 1
-    r.shots = [open(f, 'rb').read() for f in sorted(glob.glob(d + '/*.ppm'))] if d else []
+    r.shots = [open(f, 'rb').read() for f in sorted(glob.glob(d + '/*.ppm'), key=lambda f: int(os.path.basename(f)[:-4]))] if d else []
     if d:
         shutil.rmtree(d, True)
     if not store:

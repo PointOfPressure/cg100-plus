@@ -101,7 +101,7 @@ enum {
     /* V110FILES: System > CG100+ > Large Text (0 Off, the default; 1 On): menus and lists in the maths font's
        letters (the larger ones Calculate types in, set close: OSF_LARGE), where every row of the list fits (popup.c). + on only. Appended */
     SI_LARGETEXT,
-    /* V110MYTHEME: System > Display Settings > Menu Animations (0 Off, the default; 1 On): menuanim.c. + on only,
+    /* V110MYTHEME: System > Display Settings > Opening Animations, until V200HOMETILE Menu Animations (0 Off, the default; 1 On): menuanim.c. + on only,
        never in Battery Saver. Appended */
     SI_MENUANIM,
     /* V110EDEXCEL: Calculate's SETTINGS > Exam Board (board.h: 0 AQA, the default; 1 Edexcel), asked in the welcome
@@ -148,6 +148,10 @@ enum {
     /* V200CATBACK: System > CG100+ > Key Repeat (1 On, the default; 0 Off): a key held in a line goes on typing (keywait.c os_typed).
        + on only. Appended: older files load as On */
     SI_KEYREP,
+    /* V200HOMETILE: System > Display Settings > Selector Animation (1 On, the default; 0 Off): the lit row, tile, tab, button or cell glides,
+       lists scroll (menuanim.c). SI_MENUANIM is for screens, menus and popups alone. Appended: a file without it as its Menu Animations were:
+       Off is Off, any style On */
+    SI_SELANIM,
     SI_COUNT
 };
 
@@ -249,5 +253,5 @@ int settings_search_geo0(void);             /* the first Geometry row */        
 bool settings_search_open(int i, void (*draw_behind)(void));
 extern uint8_t settings_default_angle;     /* GT5: the angle with no saved settings: 0 Degree */
 extern uint8_t settings_default_full;      /* V110FIXES: Full Screen with no CG100P.CFG: 1 On (the simulator: only SIM_FULLDEF=1) */
-extern uint8_t settings_default_anim;      /* V200ANIM: Menu Animations with no saved value: 1 Slide (the simulator: only SIM_ANIMDEF=1) */
+extern uint8_t settings_default_anim;      /* V200ANIM: Opening and Selector Animations with no saved value: 1 Slide, On (the simulator: only SIM_ANIMDEF=1) */
 extern uint8_t settings_default_lower;     /* EZ3: Lowercase Letters with no saved value: 1 On (the suites' SIM_LOWER=0: Off) */
