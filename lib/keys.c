@@ -230,6 +230,7 @@ int key_held_ms(void)
    neither, until a key (cg_idle_for() polls while a key is held). Elsewhere
    one tick at a time, as before. */
 #if defined(GINT_CU) || defined(KEYS_TICKLESS)
+bool key_all_up;                /* cg_idle_for() (sys.c): no key was down as it began */
 static int key_sleep_ms(int left)
 {
     if(g_rep_code >= 0) {
@@ -239,7 +240,15 @@ static int key_sleep_ms(int left)
     }
     return left;
 }
-#define KEY_IDLE(left) cg_idle_for(key_sleep_ms(left))
+/* V200TEAR: a key let go between the scan and the sleep was seen by neither: the same key pressed again looked held on, and nothing
+   came of it. No key down as the sleep began: one that is down after it is a new press */
+static void key_idle(int ms)
+{
+    key_all_up = false;
+    cg_idle_for(ms);
+    if(key_all_up) memset(g_now, 0, sizeof g_now);
+}
+#define KEY_IDLE(left) key_idle(key_sleep_ms(left))
 #else
 #define KEY_IDLE(left) cg_idle()
 #endif

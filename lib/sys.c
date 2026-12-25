@@ -6,6 +6,7 @@
 
 #include <gint/clock.h>
 #include <gint/cpu.h>
+#include <gint/dma.h>
 #include <gint/drivers/r61524.h>
 #include <gint/hardware.h>
 #include <gint/kmalloc.h>
@@ -236,6 +237,8 @@ _Static_assert(CG_WAKE_TIMEOUT == CU_WAKE_TIMEOUT && CG_WAKE_KEY == CU_WAKE_KEY
 void cg_idle_for(int ms)
 {
 #if defined(GINT_CU) && GINT_CU >= 1
+    static bool looked;
+    if(!looked && (ms < 0 || ms >= 100) && !any_down()) { looked = true; cg_panel_learn(); }      /* V200TEAR */
     if(!g_cu || g_timer < 0) {
         idle_tick();
         return;
@@ -243,6 +246,8 @@ void cg_idle_for(int ms)
     cg_clock_wait();
     cg_remote_idle();
     bool down = any_down(), kw_ok = cu_keywake_available(), armed;
+    extern bool key_all_up;                 /* (keys.c) */
+    key_all_up = !down;
     /* V110FIXES: every tick only while a host talks; a link nobody uses sleeps as with no cable (a
        message's interrupt ends the sleep) */
     ms = cg_idle_plan(&g_kw, ms, down, kw_ok, cg_remote_busy(),
@@ -302,6 +307,9 @@ void cg_update_rect(int x0, int y0, int x1, int y1)
     if(y1 > DHEIGHT - 1) y1 = DHEIGHT - 1;
     if(x1 < x0 || y1 < y0)
         return;
+    int w = x1 - x0 + 1;
+    dma_transfer_wait(0);
+    cg_panel_wait(y0, y1, 60 * w, 400 * w + 4000);      /* V200TEAR */
     r61524_display_rect(gint_vram, x0, x1, y0, y1);
 }
 

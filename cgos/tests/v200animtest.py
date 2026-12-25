@@ -202,11 +202,12 @@ if want('menus'):
     # a form's rows and its Execute: the lit button stands a pixel off the unlit one, or the rows scroll as it is reached
     FORMS = [BINOM, '3 OK', '3 DOWN OK', '2 DOWN DOWN OK XTT SHIFT LPAR 2 EXE', '7', '3 OK TOOLS 5', '3 OK TOOLS 4', '9 1',
              '4 NEXTTAB', 'XTT', '2 TOOLS 1 OK', '2 DOWN DOWN DOWN DOWN DOWN DOWN EXE EXE', 'SIN OK']
+    # (V200TEAR: a step a refresh, not two: the first one seen has come further)
     def form(j):
         k, full = j
         s = run(k + ' DOWN' * 9 + ' UP' * 10, 1, 'Light', full).steps[len(k.split()) + 1:]
-        there = sum(bool(x) and x[0][0] == 'sel' and x[0][1] <= -200 and len(x) >= 4 for x in s[:9])
-        back = sum(bool(x) and x[0][0] == 'sel' and x[0][1] >= 200 and len(x) >= 4 for x in s[9:])
+        there = sum(bool(x) and x[0][0] == 'sel' and x[0][1] <= -150 and len(x) >= 4 for x in s[:9])
+        back = sum(bool(x) and x[0][0] == 'sel' and x[0][1] >= 150 and len(x) >= 4 for x in s[9:])
         return there, back, sum(not x for x in s)
     J = [(k, f) for k in FORMS for f in (0, 1)]
     R8 = par(form, J)
@@ -323,7 +324,8 @@ if want('hold'):
     before = lambda r: r.err[:r.err.rfind('ANIM hold')].count('\nLATE')
     # (at the end of a list nothing comes after: only there may the next repeat, which moves nothing, wait for the slowing down)
     check('held: no repeat late but at a list\'s end', late(long[1][0]) <= 2 and late(long[2][0]) == before(long[3][0]) == 0, [(late(a), before(a)) for a, b in long])
-    check('held, the Question list: %d steps a row at 50 ms, %d at 30 ms' % (min(slow or [0]), min(fast or [0])), slow and fast and min(slow) >= 4 and min(fast) >= 2, (slow, fast))
+    # (V200TEAR: 50 ms are three refreshes of the panel; the fourth step was sent and never seen whole)
+    check('held, the Question list: %d steps a row at 50 ms, %d at 30 ms' % (min(slow or [0]), min(fast or [0])), slow and fast and min(slow) >= 3 and min(fast) >= 2, (slow, fast))
     # let go anywhere between two repeats: no row more, and it slows down on its way to the row
     J = [(p + '%s:%d' % (k, ms), 1, {}) for _, p, k in HOLDS[2:4] for ms in range(850, 900, 6)]
     R1 = par(both, J)
@@ -687,7 +689,7 @@ if want('emu'):
         for i in range(0, len(J), 2):
             (b0, _, _, e0), (b1, more, s, e1) = R4[i], R4[i + 1]
             check('emu%s: %s, held 3 s: %d frames, %d without animations; %d steps; none after it is let go' % (J[i][0][0], J[i][1][0], len(b1), len(b0), len(s)),
-                  len(b0) > 20 and abs(len(b1) - len(b0)) <= max(1, .02 * len(b0)) and len(s) >= 8 and not more, (b1[-4:], more, e0, e1))
+                  len(b0) > 20 and abs(len(b1) - len(b0)) <= max(1, .02 * len(b0)) and len(s) >= 5 and not more, (b1[-4:], more, e0, e1))
 
         TR = lambda o: [(float(a), int(b)) for a, b in re.findall(r'^T ([\d.]+) lit (\d) fnv \w+', ('\n' + o)[('\n' + o).rfind('\nt0\n'):], re.M)]
         SUM = ['press=1', 'wait=300', 'press=EXE', 'wait=8000', 'press=SHIFT', 'wait=400']

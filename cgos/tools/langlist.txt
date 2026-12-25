@@ -6488,11 +6488,11 @@ row	250	105	mytheme.c:594	Save Theme?
 row	250	227	numineq.c:553	A coefficient must be real
 row	250	224	numineq.c:702 x_eqx.c:5839	The first coefficient is 0
 row	250	222	numineq.c:702	The numbers are too large
-row	250	86	offfx.c:74 offfx.c:285 offstyle.c:389 +1	ocbp @%0
-row	250	86	offfx.c:188 offfx.c:191 offfx.c:207	off-black
-row	250	79	offfx.c:190 offfx.c:207	off-still
-row	250	66	offfx.c:207	off-crt
-row	250	97	offfx.c:225	start-anim
+row	250	86	offfx.c:74 offfx.c:289 offstyle.c:389 +1	ocbp @%0
+row	250	86	offfx.c:192 offfx.c:195 offfx.c:211	off-black
+row	250	79	offfx.c:194 offfx.c:211	off-still
+row	250	66	offfx.c:211	off-crt
+row	250	97	offfx.c:229	start-anim
 row	250	58	offstyle.c:230	No file
 row	250	101	offstyle.c:230	File too big
 row	250	193	offstyle.c:230	Longer than 2 seconds

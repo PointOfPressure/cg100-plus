@@ -85,7 +85,7 @@ keys1test 62 62
 theme2test 469 469
 basen1test 205 205
 apps1test 112 112
-gint1test 123 123
+gint1test 126 126
 opt1test 405 405
 batlogtest 105 105
 giac1test 131 131
@@ -240,6 +240,7 @@ menunumtest 147 147
 v200geomboxtest 161 161
 v200kin173test 225 225
 v200syruptest 86 86
+v200teartest 235 235
 sizetest 4 4
 unlztest 132 132
 v200animalltest 66 66

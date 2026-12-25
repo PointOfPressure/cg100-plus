@@ -69,6 +69,32 @@ void cg_idle_for(int ms);
 /* BAT1: send only this box of the VRAM to the display (corners included),
    e.g. a blinking cursor, instead of the whole frame with dupdate(). */
 void cg_update_rect(int x0, int y0, int x1, int y1);
+
+//--- The panel (lib/panel.c) --------------------------------------------------
+/* V200TEAR: the glass is refreshed from the panel's memory, a row at a time from the top, about 60 times a second. dupdate(),
+   cg_update_rect() and the calls below begin when the refresh can't meet the write on its way, so no picture is seen half old and
+   half new (at most about half a refresh later; on a panel that doesn't say where its refresh is, at once). An add-in that uses the first two
+   has nothing to do. Send one piece per picture: two pieces can be seen one refresh apart. */
+/* rows of a full-width picture (its row 0 is fb), a multiple of 4 of them from a multiple of 4, by DMA. wait: until it is there, else
+   panel's calls wait for it (don't draw into these rows before) */
+void cg_panel_send(uint16_t const *fb, int y, int rows, bool wait);
+/* before pixels sent another way: rows y0-y1 from the top in one go, each taking lo to hi ns */
+void cg_panel_wait(int y0, int y1, int lo, int hi);
+/* false: pictures go out at once, as without this file (to compare: tear/) */
+void cg_panel_step(bool on);
+/* how long a refresh is, in ms, rounded up: more pictures than one in this time are not seen (17 if not known) */
+int cg_panel_ms(void);
+/* watch the panel for two refreshes to learn its pace; done by itself in the first key wait. Once a session */
+void cg_panel_learn(void);
+typedef struct {
+    int state;                  /* 1: in step; -1: the panel does not say its line; 0: not looked yet */
+    int id, lines, ns, row_ns;  /* 0xDA; lines of a refresh, the blank ones too; ns a line; ns a row by DMA */
+    uint32_t us, waits, waited; /* a refresh; how often a picture was timed, and us waited for it in all */
+} cg_panel_info_t;
+cg_panel_info_t cg_panel_info(void);
+/* an add-in that also sends pictures from an interrupt has its own of these: the panel is the caller's until give (false: not now) */
+bool cg_panel_take(void);
+void cg_panel_give(void);
 /* "02.20.0000" */
 char const *cg_os_version(void);
 /* Free heap in bytes (malloc can give about this much in total). */

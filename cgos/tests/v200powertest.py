@@ -34,8 +34,10 @@ COST = {
     ('Python getkey()', 'rest'): (159.1, 15421, 0),
     ('Python sleep()', 'idle'): (82.1, 6274, 3450),
     ('Python sleep()', 'rest'): (82.2, 3571, 0),
-    ('menu slides in', 'idle'): (60.0, 195863, 1503722),
-    ('bar glides', 'idle'): (180.0, 135347, 430533),
+    # (V200TEAR: a step a refresh, its rows whole and by the DMA, in step with the panel: more pixels for the bar, which are sent asleep, and
+    # a nap before some; awake for a quarter less than before: 195863 and 135347)
+    ('menu slides in', 'idle'): (72.5, 147353, 1156485),
+    ('bar glides', 'idle'): (166.7, 95797, 733920),
     ('Calculate, cable in', 'idle'): (5.6, 1288, 132),
     ('Calculate, cable in', 'rest'): (4.1, 330, 0),
     ('off', 'idle'): (2.0, 254, 0),

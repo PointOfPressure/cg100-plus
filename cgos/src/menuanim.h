@@ -47,6 +47,13 @@ void anim_free(void);                               /* the kept frame's memory g
 void anim_begin(int x0, int y0, int x1, int y1);
 void anim_put(uint16_t const *px, int n);
 void anim_end(void);
+/* V200TEAR: the boxes from anim_group on are one picture, sent by anim_show() (anim_step and anim_until call it) in step with the panel's
+   refresh. was: the frame the panel shows; fresh: no glide was cut short, it shows nothing else */
+void anim_group(uint16_t const *was, bool fresh);
+void anim_show(void);
+void anim_ungroup(bool show);
+void anim_step_free(void);
+#define ANIM_STEP_MS 16                             /* a refresh: more steps than that are never seen */
 uint16_t const *anim_row(uint16_t const *f, int y); /* row y of the frame f, to be read */
 void anim_step(char const *what, int dx, int dy);   /* a step is on the panel; small ones: until the next is due */
 void anim_until(char const *what, int dx, int dy, uint32_t t);  /* the same, until cg_ms() is t, a key goes down or the held one goes up */

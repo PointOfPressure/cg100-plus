@@ -42,7 +42,7 @@ gcseboardtest 265 15 67 image
 gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
-gint1test 36 51 0 image private
+gint1test 39 51 0 image private
 groupstest 72 0 16
 gt4test 35 74 6 image
 gt5test 9 19 2 image
@@ -234,6 +234,7 @@ v200qpicstest 412 0 12
 v200smoothtest 346 8 10 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
+v200teartest 0 235 0 image
 v200timetest 90 0 4
 v200triangletest 76 0 5
 v200usbtest 0 158 0 emulator

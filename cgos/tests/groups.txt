@@ -16,7 +16,7 @@ all: lib/* tools/build-* build.sh cgos/CMakeLists.txt cgos/parts-info.json cgos/
 
 # and here for no slow one: texts, other programs, the simulator (every quick suite uses it), what makes files that are in the repository
 # themselves (those are looked at)
-none: cgos/sim/* docs/* *.md .github/* .gitignore .gitattributes LICENSE */COPYING COPYING */LICENSE */CHANGES badapple/* cucheck/* demo/* hello/* voxel/* new-addin.sh tools/get-* tools/mk* tools/cbpalette.py tools/cudb.py cgos/tools/*
+none: cgos/sim/* docs/* *.md .github/* .gitignore .gitattributes LICENSE */COPYING COPYING */LICENSE */CHANGES badapple/* tear/* cucheck/* demo/* hello/* voxel/* new-addin.sh tools/get-* tools/mk* tools/cbpalette.py tools/cudb.py cgos/tools/*
 
 # compiled away in the simulator, or only there
 macros: M2_HOST CG_COLD CG_PARTS CG_LATE_TEST CG_CODEMAP_TEST
@@ -39,6 +39,7 @@ v103powertest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/oshook.* cgos/ho
 v200animtest: cgos/src/menuanim.* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/theme.* cgos/src/keepscr.* cgos/tools/mkanim.py
 v200powertest: cgos/src/keywait.c cgos/src/batt.* cgos/src/theme.* cgos/src/offfx.* cgos/src/py_run.* cgos/src/geom.* cgos/src/dyna.* cgos/src/cudb.* cgos/mpy129/*
 v110idletest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/batt.* cgos/src/batlog.*
+v200teartest: cgos/src/theme.* cgos/src/menuanim.* cgos/src/offfx.* cgos/src/explorer.c cgos/src/cudb.*
 v200snaptest: cgos/src/keywait.c cgos/src/save.* cgos/src/undo.* cgos/src/vars.* cgos/src/tlog.* cgos/src/busy.c cgos/src/keepscr.* cgos/src/shortcall.*
 v101tlbtest: cgos/src/capture.c
 v101boottest: cgos/src/oshook.* cgos/hook/*

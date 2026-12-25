@@ -96,6 +96,9 @@
 - v110keystest.py (V110KEYS): keys and screens against the OS, as one table. Each line of `v110keys_ref/keys.txt` is a frame's
   number, keys from HOME (+ off, Radian) and the rule (a line of the user's guide list) or group it checks; the last screen
   must be that frame, pixel for pixel, the blinking cursor aside. A new case is one line and the OS's frame.
+- v200teartest.py (V200TEAR): no picture seen half old and half new: cgemu with a screen that is refreshed line by line (the branch
+  v200tearlib.py names; CG_TEAR_EMU), on five kinds of screen and three that don't say their line; a held key's pace; what it leaves
+  against single keys. `v200tearlib.py [--base FOLDER] [--panel '60 Hz/70 Hz'] [scenario]` prints the table for a build
 - v200snaptest.py (V200SNAP): switching off and on. The power cut in every storage call of a save (simulator, SIM_CUT); the
   timing record and the kept screen on the PC; SHIFT AC and ON at many moments in cgemu, whose flash takes time (the branch
   its docstring names; CG_EMU_GO)

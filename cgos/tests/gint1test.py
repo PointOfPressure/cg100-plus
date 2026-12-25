@@ -80,6 +80,8 @@ check(rw.get('first') == '500' and rw.get('next') == '50,50', 'works: RIGHT repe
 check(rw.get('press') == '100', 'works: RIGHT seen at 100 ms')
 check(num('timeout777', 'works', 'at') == 777 and num('timeout777', 'works', 'wakes') == 1, 'works: key_wait_timeout(777): one sleep, exactly 777 ms')
 check(num('presses', 'works', 'got') == 4 and num('presses', 'works', 'state') == 1, 'works: 4 presses, state stays 1')
+for m in ('works', 'never', 'storm'):
+    check(num('again', m, 'key') == 21 and 900 <= num('again', m, 'at') <= 916, '%s: a key let go between the scan and the sleep, pressed again: a new press (V200TEAR)' % m)
 # never: today's behaviour, then given up
 check(num('idle10s', 'never', 'wakes') == 625, 'never: 10 s idle = 625 wakes (as today)')
 check(abs(num('first', 'never', 'at') - 3000) <= 16 and num('first', 'never', 'key') == 50, 'never: press seen within a tick')
@@ -290,7 +292,7 @@ for s in ('_cu_clock_ticks', '_cu_wait_until', '_cu_poweroff', '_cu_panic_entry'
     check(re.search(r' [TW] %s$' % s, s1, re.M) is not None, 'toolchain-gint1 libgint-cg.a defines %s' % s)
 check(s0 != '' and '_cu_clock_ticks' not in s0, 'shared libgint-cg.a: no cu_* (untouched)')
 keys = read('../../lib/keys.c'); sysc = read('../../lib/sys.c')
-check(re.search(r'#if defined\(GINT_CU\) \|\| defined\(KEYS_TICKLESS\).*#define KEY_IDLE\(left\) cg_idle_for.*#else\s*#define KEY_IDLE\(left\) cg_idle\(\)', keys, re.S) is not None,
+check(re.search(r'#if defined\(GINT_CU\) \|\| defined\(KEYS_TICKLESS\).*cg_idle_for\(ms\);.*#define KEY_IDLE\(left\) key_idle.*#else\s*#define KEY_IDLE\(left\) cg_idle\(\)', keys, re.S) is not None,
       'keys.c: cg_idle_for only on GINT_CU; cg_idle() as before otherwise')
 check(re.search(r'void cg_idle_for\(int ms\)\s*\{\s*#if defined\(GINT_CU\) && GINT_CU >= 1.*#else\s*\(void\)ms;\s*idle_tick\(\);', sysc, re.S) is not None,
       'sys.c: cg_idle_for() is the old tick without GINT_CU')

@@ -470,6 +470,10 @@ void anim_end(void)
     if(!held_ms || !env_ms("SIM_PUTPX")) px = 0;
     else { sim_now += px / env_ms("SIM_PUTPX"); px %= env_ms("SIM_PUTPX"); }
 }
+void anim_group(uint16_t const *was, bool fresh) { (void)was; (void)fresh; }
+void anim_show(void) {}
+void anim_ungroup(bool show) { (void)show; }
+void anim_step_free(void) {}
 uint16_t const *anim_row(uint16_t const *f, int y) { if(y < 0 || y >= DHEIGHT) abort(); return f + DWIDTH * y; }
 void anim_step(char const *what, int dx, int dy)
 {

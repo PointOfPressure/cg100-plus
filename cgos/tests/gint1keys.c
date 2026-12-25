@@ -56,9 +56,14 @@ static int next_down(int ms)
 }
 
 /* sys.c's cg_idle_for() on the CG100+ gint, with cu_wait_ms() modelled */
+static int gap;                 /* V200TEAR: ms from the scan to the sleep, once */
 void cg_idle_for(int ms)
 {
+    extern bool key_all_up;
+    now_ms += (uint32_t)gap;
+    gap = 0;
     bool down = held_at(now_ms), armed;
+    key_all_up = !down;
     ms = cg_idle_plan(&kw, ms, down, true, false, false, TICK, CG_CLOCK_DROP_MS, &armed);
     if(ms <= 0) return;
     wakes++;
@@ -132,6 +137,17 @@ int main(void)
         uint32_t r3 = now_ms;
         printf("repeat mode=%s key=%d press=%u first=%u next=%u,%u wakes=%d\n", modes[m], k, p,
             r1 - p, r2 - r1, r3 - r2, wakes);
+
+        /* V200TEAR: EXE let go just between the scan and the sleep, then pressed again */
+        start(m, st, 0);
+        press(K_EXE, 100, 200);
+        press(K_EXE, 900, 1000);
+        press(K_EXE, 1700, 1800);
+        k = key_wait();
+        now_ms = 199;
+        gap = 1;
+        k = key_wait();
+        OUT("again", k);
 
         /* key_wait_timeout ends exactly at its time */
         start(m, st, 0);

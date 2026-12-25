@@ -125,7 +125,7 @@ static int ease_fine(int d, int ms, int all)        /* (small distances: rounded
 }
 
 /* ---- the kept frame */
-void anim_free(void) { free(was); was = NULL; was_ok = false; owed = NULL; }
+void anim_free(void) { anim_step_free(); free(was); was = NULL; was_ok = false; owed = NULL; }
 
 __attribute__((optimize("O2")))
 static void copy_row(uint16_t *d, uint16_t const *s, int n)
@@ -227,7 +227,7 @@ static void send_beside(uint16_t const *f, box_t const *b)
    allow (gap / n), so the steps of one row and the next follow evenly, and the last is on the panel before the next repeat is
    due: with less time (the screen took long to draw) they are fewer or closer. cost: what a step took the last time */
 #define HOLD_ALL 1024
-#define HOLD_STEP 8                     /* ms: no more steps than the panel can show */
+#define HOLD_STEP 15                    /* ms: no more steps than the panel can show (V200TEAR: it was 8), two in the quickest repeats */
 #define HOLD_SPARE 3                    /* ms: the end of the frame, and the key wait */
 static struct { uint32_t t0, o0; int n, dt, gap, last, from; bool out; } hp;
 static int8_t hold_cost[2] = { 2, 6 };  /* the selector's, a list's */
@@ -278,6 +278,7 @@ static uint32_t hold_next(void)
 }
 static void hold_took(int what, uint32_t t)
 {
+    anim_show();
     int ms = (int)(cg_ms() - t);
     if(ms > 60) ms = 60;
     if(ms > hold_cost[what]) hold_cost[what] = (int8_t)ms;
@@ -771,7 +772,7 @@ static bool glide(uint16_t const *f, sel_t *g)
     box_t s0 = s;
     bool cut = false;
     while(1) {
-        int ms = (int)(cg_ms() - t0) + 8;       /* (the first step has moved already) */
+        int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;       /* (the first step has moved already) */
         if(ms >= all) break;
         sel_step(f, g, &s0, &s, ms, all);
         anim_step("sel", s.x0 - g->b.x0, s.y0 - g->b.y0);
@@ -899,7 +900,7 @@ static bool scroll(uint16_t const *f, box_t const *d)
     uint32_t t0 = cg_ms();
     while(1) {
         uint32_t t = cg_ms();
-        int ms = (int)(t - t0) + 8;
+        int ms = (int)(t - t0) + ANIM_STEP_MS;
         int e = held ? part_of(h, hold_left()) : ms < ms_all ? ease_fine(h, ms, ms_all) : 0;
         if(!e && held) {
             send_box(f, rx0, l0, rx1, l1);
@@ -967,7 +968,7 @@ static bool slide_switch(uint16_t const *f)
     if(h0 < 0 || span <= 0) return false;
     uint32_t t0 = cg_ms();
     while(1) {
-        int ms = (int)(cg_ms() - t0) + 8;
+        int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;
         if(ms >= all) return false;
         int e = ease_fine(span, ms, all), back = on ? e : span - e;     /* the knob this far left of where On has it */
         if(back != last) {
@@ -992,7 +993,7 @@ static bool pop_in(uint16_t const *f, box_t const *d)
     int all = small_ms(), last = -1, w = d->x1 - d->x0 + 1, h = d->y1 - d->y0 + 1;
     uint32_t t0 = cg_ms();
     while(1) {
-        int ms = (int)(cg_ms() - t0) + 8;
+        int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;
         if(ms >= all) return false;
         int k = 256 - ease(160, ms, all);       /* its size, in 256ths */
         if(k != last) {
@@ -1021,7 +1022,7 @@ static bool draw_tick(uint16_t const *f, box_t const *d)
     int all = 2 * small_ms(), w = d->x1 - d->x0 + 1, last = 0;
     uint32_t t0 = cg_ms();
     while(1) {
-        int ms = (int)(cg_ms() - t0) + 8;
+        int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;
         if(ms >= all) return false;
         int n = w * ms / all;
         if(n > last) { send_box(f, d->x0 + last, d->y0, d->x0 + n - 1, d->y1); last = n; }
@@ -1035,7 +1036,7 @@ static bool roll(uint16_t const *f, box_t const *d)
     int all = small_ms(), last = -1, h = d->y1 - d->y0 + 1;
     uint32_t t0 = cg_ms();
     while(1) {
-        int ms = (int)(cg_ms() - t0) + 8;
+        int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;
         int e = ms < all ? ease_fine(h, ms, all) : 0;
         if(!e) return false;
         if(e != last) {
@@ -1062,7 +1063,7 @@ static bool settle_in(uint16_t const *f, box_t const *d)
     send_rest(f, y1 + 1, H - 1, NULL);
     uint32_t t0 = cg_ms();
     while(1) {
-        int ms = (int)(cg_ms() - t0) + 8;
+        int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;
         int e = ms < all ? ease_fine(8, ms, all) : 0;
         if(!e) return false;
         if(e != last) {
@@ -1250,7 +1251,7 @@ static void go(uint16_t const *f, go_t const *g, int style)
     zoom_was.x1 = 0;
     crt_was = 0;
     while(1) {
-        int ms = (int)(cg_ms() - t0) + (style == ANIM_SLIDE ? 0 : 8), more;       /* (the first step has moved already) */
+        int ms = (int)(cg_ms() - t0) + (style == ANIM_SLIDE ? ANIM_STEP_MS - 8 : ANIM_STEP_MS), more;       /* (the first step has moved already; Slide's less, and it ends when it did with 8 ms a step) */
         if(ms >= all) return;
         if(tabgl.on) sel_step(f, &tabgl.g, &tabgl.g.a, &tabgl.s, ms, all);
         switch(style) {
@@ -1504,7 +1505,11 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     all_sent = false;
     bool play = !held || (!r && !gl.on && !tick && !tog.x1 && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT) && (late < 0 || late > HOLD_STEP + HOLD_SPARE));
     if(r || dims) cell.b.x1 = 0;
-    if(anim_on() && !none && play && !key_fresh_down()) cut = frame(f, r, from, before);
+    if(anim_on() && !none && play && !key_fresh_down()) {
+        anim_group(was && was_ok ? was : NULL, !gl.on);
+        cut = frame(f, r, from, before);
+        anim_ungroup(cut || all_sent);
+    }
     if(all_sent) for(int y = 0; y < H; y++) if(d1[y] >= 0) memcpy(was + W * y + d0[y], anim_row(f, y) + d0[y], (d1[y] - d0[y] + 1) * 2);
     os_list_end = false;
     if(!cut) gl_drop();

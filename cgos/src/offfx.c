@@ -117,6 +117,10 @@ void off_panel_give(void)
     if(show_due) off_show_first();
 }
 
+/* V200TEAR (lib/panel.c) */
+bool cg_panel_take(void) { return off_panel_take(); }
+void cg_panel_give(void) { off_panel_give(); }
+
 void off_done(void)
 {
     dma_transfer_wait(0);

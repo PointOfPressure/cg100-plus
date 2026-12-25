@@ -7,6 +7,7 @@
     hello/ demo/   the smallest add-in, and one screen per piece of the base (./new-addin.sh copies hello/)
     lib/opt/       optional parts, linked only into an add-in that calls them (18-bit colour)
     colour18/      Colour18: 16-bit and 18-bit colour side by side (lib/opt's example)
+    tear/          Tear: what the panel says about its refresh, and pictures sent in step with it or not (lib/panel.c)
     cucheck/ hwbig/ voxel/ badapple/    test and demo add-ins
     tools/         get-toolchain.sh, get-os-image.py, build-giac.sh, mkfont.py, ...
     docs/          PLAN.md, THEMES.md, ANIMATIONS.md, cudb.md (My files' format), reports/ and shots/ (one per finished job)
