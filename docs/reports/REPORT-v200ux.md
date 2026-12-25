@@ -128,6 +128,7 @@ Each is a commit: `git revert` it. Numbers 4 and 6 share theirs with a fix, so t
 - **EXE in a question's form** goes past Accuracy to Execute, as in the science forms. OK opens its list.
 - **HOME keeps its lit icon** when Question comes or goes; it lit the one next to it.
 - **Key F** picks the sixteenth row of a list, and Geometry's tiles A to E take their key without ALPHA: the badges were there, the keys did nothing.
+- **RENAME, DELETE, FREE SPACE and TURTLE** find Memory and Python in HOME's search; two of them found nothing.
 - **A theme's name** opens with the cursor after it.
 - **cg100-remote** names 2.0.0.
 - A letter in the search costs what it did, but for the third one: about a third more work, about what opening the search takes.
@@ -140,9 +141,9 @@ Every new screen, in the three themes: [Amber](../shots/v200ux/sheet-amber.png),
 
 - Question on HOME to System > CG100+: done. CAS on HOME goes beside it with its own job.
 - Link and the cable's box are on `main` and in the jobs (Link: LEFT OK). None of the other running jobs was on `main` at the last merge.
-- Four of the six critiques were there (calculate, home, graphs, data). Taken from them, because it is about one thing being the same everywhere: tips
-  drawn as errors, the tour's endless OK, lists that open on the wrong row, SHIFT CATALOG, the keys of F and of Geometry's tiles, the theme's name,
-  Polynomial's working, a Show Working that did nothing. The rest is for their own jobs.
+- All six critiques were read. Taken from them, because it is about one thing being the same everywhere: tips drawn as errors, the tour's endless OK,
+  lists that open on the wrong row, SHIFT CATALOG, the letter keys A to F of long lists and of Geometry's tiles, the theme's name, Polynomial's working,
+  a Show Working that did nothing, System > CG100+ with one row, words the search didn't know. The rest is for their own jobs.
 - The Question icon wasn't touched.
 
 ## What is left
@@ -166,5 +167,9 @@ Every new screen, in the three themes: [Amber](../shots/v200ux/sheet-amber.png),
 
 - The simulator, in Amber, Femboy Dark and OLED with Full Screen, in Light where it is compared with Casio's; every new screen was looked at.
 - `costtest`: the same 22 keys over its baseline as `main`, none new.
-- Core `CGOS.g3a`: about 1.86 MB of 2 MiB.
+- Core `CGOS.g3a`: 1.86 MB of 2 MiB. This job adds 6 KB: the search's beginnings, HOME's TOOLS list and the new rows. `main` had already grown 14 KB since the size was
+  last recorded, so together they passed `sizetest`'s 1 %; it is recorded again.
+- The first run of the suites found 13 below their baseline. Nine counted keys through a list or form that behaves differently now on purpose
+  (it opens on the current choice, its rows moved, EXE passes Accuracy); two were recorded pictures; one was the size above; one was a real fault, mended (SIGN
+  listed Binomial Test again).
 - New: `v200uxtasktest` (100 checks), `v200uxsearchtest` (21). The lines to look at on a real calculator are in the maintainer's list.
