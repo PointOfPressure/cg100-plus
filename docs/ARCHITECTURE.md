@@ -169,7 +169,8 @@ Question 455 ms (534), x²=9 188 (209), a Python script 100 (107), a Chemistry f
 | **out** | off | the cable goes in |
 | **in**: plugged in, nobody has it | off: a computer sees nothing | the person chooses; or our link, if the setting says so |
 | **link**: CG100+'s own link (`cg100-remote`, the rig) | on, its interrupt answered | the cable goes out, an OS call, a session, the setting |
-| **Casio**: one of Casio's sessions: USB Flash, OS Update (Screen Receiver has its place) | Casio's code has it, inside one `cg_os_run()` | the session ends |
+| **Casio**: one of Casio's sessions: USB Flash, OS Update | Casio's code has it, inside one `cg_os_run()` | the session ends |
+| **screen**: Screen Receiver, ours | on with our own driver, its interrupt answered, quiet during an OS call | Stop in Link, the cable goes out, a session of Casio's, power off, leaving |
 
 The rules:
 
@@ -186,6 +187,48 @@ The rules:
 5. Every opening, closing, session and change of the cable is noted in RAM with its time: `cg100-remote log` prints it.
 
 A session is `cg_usb_session(kind)` (`lib/usbflash.h`); a new kind is a line in its table and a row in `cgos/src/usblink.c`.
+
+## Screen Receiver
+
+The computer shows the calculator's screen while it is used. Casio's sessions run inside one call of the OS, with Casio's screens; this one goes on beside CG100+.
+
+**Why it is not Casio's own code.** Two ways were looked at before anything was written:
+
+| | (a) the OS's own session, kept going from calls of the OS | **(b) our own end of the cable, saying the same** |
+|---|---|---|
+| whose picture | Casio's: the OS sends its own screen buffer when its own drawing calls are used | CG100+'s, with its theme, as the panel has it |
+| who answers the computer | the OS's interrupt, which does not run while an add-in does: a computer gives up after some seconds without an answer | our interrupt, always |
+| OS versions | addresses of about ten more functions and variables for each | none: no OS code in it |
+| what can go wrong | two owners of one module, in turns | something we say that Casio's program does not expect |
+
+(b), and what was open there, whether we say it as Casio does, is asked of Casio's OS itself: `tests/v200screenemu.py` puts the same computer on both.
+
+**What is said.** To the computer the calculator is a USB drive with no medium in it (bulk only, SCSI; Casio's vendor and product). Three vendor commands carry a stream of
+bytes each way: 0xC0 how much waits (never more than 4096) and how much may come, 0xC1 read, 0xC2 write. In the stream:
+
+1. The calculator asks who is there: `16 "CAL00"` and a check sum. The computer answers `06`, five characters (its version, 02001 say), a check sum. Without an answer
+   there is never a picture; it is asked again every 5.5 s.
+2. A picture is `0B "TYPZ2"`, the length of the pixels in eight hexadecimal digits, height 00D8, width 0180, `"1RC2"` (RGB565, the high byte first), 165,888 bytes, a
+   check sum. Every check sum is two hexadecimal digits of minus the sum of all bytes after the first.
+3. The next one when something has changed. Casio's OS waits 450 ms between two and stands still while one goes out; ours needs 150 ms and nobody waits.
+
+An answer that starts with 01 (an old program) makes Casio's OS send another kind of picture, four greys; ours sends the one above to everybody.
+
+**The parts.** `lib/scrproto.c` is what is said, without any hardware: it runs on a PC (`tests/v200screentest.py`). `lib/scrusb.c` is the USB module. `lib/cable.c` decides
+when, and makes the picture. `cgos/src/usblink.c` has the box and Link.
+
+**The rules:**
+
+1. **The picture is made in the key wait**, 8 rows at a time with a look at the keys between, from the rows the panel gets (`cg_remote_row()`), once the screen has been
+   still for 50 ms. A row that is as the computer has it is not copied; a picture without a new row is not sent. Code that draws and never waits for a key (a script, an
+   animation) has a picture made twice a second.
+2. **One buffer, one picture.** Nothing is changed in it until the computer has all of it.
+3. **The interrupt never waits without an end**, and refuses what it does not know. gint's own USB driver is not used: it says it is somebody else, leaves the drive's
+   requests without an answer, and starts again after every OS call.
+4. **An OS call leaves the module alone** (`GINT_DRV_SHARED`) and its interrupts are off meanwhile: the computer is told "not now" by the module itself and asks again.
+   Saves are not held back, and the computer sees one device all the time.
+5. **A program that is closed** is noticed after 3 s without a command. Then no pictures are made and the key wait sleeps. The next command begins from the beginning.
+6. **Full Screen waits** (`set_full_waits`): 384 x 216 is what Casio's program is known to take, so CG100+ is drawn in that size meanwhile. The saved setting is not touched.
 
 ## The ways that were compared
 
