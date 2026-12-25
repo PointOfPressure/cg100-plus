@@ -1811,6 +1811,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             cx ps = cas_parse_arg(&s);
             if(!ps || cas_error) break;
             r = cas_dtable(a, ps);
+            if(!r && !cas_error && cas_dt_outside) { *code = EV_MATH; ev_reason = "A probability is from 0 to 1"; return true; }
             if(!r && !cas_error) { *code = EV_MATH; ev_reason = board()->edx && c_type(a) == C_LIST && c_type(ps) == C_LIST && c_n(a) == c_n(ps)
                                                          ? "More than 2 letters: Solve a Question, Further: Discrete X" : "Two lists of the same length; at most 2 letters"; return true; }
             break; }

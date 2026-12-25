@@ -2645,7 +2645,7 @@ static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
         else if(default_shown(f)) eq_put(x, y, OSF_MATH, fg, default_shown(f));
         else if(solve_ph(f)) {                      /* V1SOLVE */
             char const *g = xs_field_tag(solve_t, (int)(f - form->f), ch[X_SOLVE]);     /* V110MATHS2 */
-            os_text(x, y + 4, OSF_MENU, lit ? fg : 0x8410, g ? g : solve_tag(f, x));
+            os_text(x + 4, y + 4, OSF_MENU, lit ? fg : 0x8410, g ? g : solve_tag(f, x + 4));      /* (clear of the =) */
         }
         else if(must_ph(f)) {                       /* V200FMOPTS: a row that the choice above needs, or makes idle */
             char const *g = xs_field_tag(solve_t, (int)(f - form->f), ch[X_SOLVE]);
@@ -2844,7 +2844,9 @@ static bool enter(int first)
 
 //--- Input Descriptions -------------------------------------------------------------------
 
-/* Distribution's panel: five lines over an OK row; UP and DOWN move a line */
+static char (*desc_text)[48];
+static char const *desc_line(int i) { return desc_text[i]; }
+/* Distribution's panel (popup_lines) */
 static void descriptions(void)
 {
     enum { DLINES = 68 };                   /* (16 fields: a space, a name and two lines each) */
@@ -2876,30 +2878,9 @@ static void descriptions(void)
             if(!nl) break;
         }
     }
-    if(top > n - 5) top = n > 5 ? n - 5 : 0;
-    key_wait_release();
-    while(1) {
-        draw_setup();
-        popup_dim();
-        popup_frame(47, 144);
-        for(int r = 0; r < 5 && top + r < n; r++)
-            if(text[top + r][0]) eq_put(at_mid_x(43), at_mid_y(61 + 18 * r), OSF_MENU, OS_BLACK, text[top + r]);
-        if(n > 5) {
-            int y0 = 61 + 89 * top / n, y1 = 61 + 89 * (top + 5) / n - 1, x = at_mid_x(351);
-            eq_bar(x, at_mid_y(y0), x, at_mid_y(y1), OS_BLACK);
-            eq_bar(x - 1, at_mid_y(y0 + 1), x + 1, at_mid_y(y1 - 1), OS_BLACK);
-        }
-        popup_row(160, true, false, false);
-        popup_badge(40, 158, 0, true);
-        eq_put(at_mid_x(67 + popup_num_dx()), at_mid_y(160), OSF_MENU, OS_WHITE, "OK");
-        dupdate();
-        int k = key_wait();
-        if(k == K_UP && top > 0) top--;
-        if(k == K_DOWN && top + 5 < n) top++;
-        if(k == K_OK || k == K_EXE || k == K_1 || k == K_BACK || k == K_AC || k == K_HOME) break;
-    }
+    desc_text = text;
+    popup_lines(desc_line, n, top, draw_setup);
     free(text);
-    key_wait_release();
 }
 
 //--- Execute -------------------------------------------------------------------------------
@@ -3542,7 +3523,22 @@ static bool execute_(void)
         else snprintf(cmd, sizeof cmd, "cis(%s,K,%s)", a[0], a[1]);
         break;
     case X_CISBIN: snprintf(cmd, sizeof cmd, "cisbin(%s,K,%s)", a[0], a[1]); break;
-    case X_SUMS: snprintf(cmd, sizeof cmd, "sumseries(%s,R,%s,%s)", a[0], a[1], a[2]); break;
+    case X_SUMS: {
+        /* CRITDATAFIX: the x key is the one at hand: a term in one letter that isn't r (x\xe5\xc2, 3x+1) is summed over that letter,
+           never left in the answer. With r and x both, or a letter that is an end too, nobody can tell: say what is wanted */
+        uint32_t in = ev_letters(a[0]) & 0x3ffffff, ends = (ev_letters(a[1]) | ev_letters(a[2])) & 0x3ffffff;
+        bool x = strchr(a[0], 'x') != NULL, r = in >> 17 & 1;
+        cas_reset();
+        cx t = cas_parse(a[0]);
+        if(t && !cas_error) x = !c_free_of(t, S_X);
+        cas_reset();
+        if(x && r) { line = 0; error("Syntax ERROR", "Term: in r alone, not r and x"); return false; }
+        int one = -1;
+        for(int i = 0; i < 26; i++) if(in == 1u << i) one = i;
+        if(!r && !x && in && (one < 0 || (ends & in))) { line = 0; error("Syntax ERROR", "Term: the letter summed over is r"); return false; }
+        if(x && in) { line = 0; error("Syntax ERROR", "Term: the letter summed over is r"); return false; }
+        snprintf(cmd, sizeof cmd, "sumseries(%s,%c,%s,%s)", a[0], r || (!x && one < 0) ? 'R' : x ? 'x' : 'A' + one, a[1], a[2]);
+        break; }
     case X_INDUCT: snprintf(cmd, sizeof cmd, "induct(%s,%s)", a[0], a[1]); break;
     case X_LINMOD: snprintf(cmd, sizeof cmd, "linmodel(%d,(%s,%s),(%s,%s))", ch[which][0] + 1, a[1], a[2], a[3], a[4]); break;
     case X_TRANSF: case X_RANGE: case X_INVERSE: case X_COMPOSE: {
@@ -3775,7 +3771,8 @@ static void tidy_answers(void)
     }
     for(int i = 0; gap && i < nrows; i++) {
         row_t *r = &rows[i];
-        if(!row_letter(r)) continue;
+        /* (a second line lined up under "(a) " goes back with it) */
+        if(!row_letter(r) && strncmp(r->lab, "    ", 4)) continue;
         if(r->lab[0]) memmove(r->lab, r->lab + 4, strlen(r->lab + 4) + 1);
         else m2_delete_range(r->x, 0, 4);
     }
@@ -4682,6 +4679,14 @@ static bool run_cmd(char const *cmd)
         }
         break; }
     case X_DTABLE: case X_CPDF:
+        /* CRITDATAFIX: probabilities that don't add to 1 are said first, not under the answers */
+        for(int i = 0; i < cas_work_n(); i++) {
+            char const *l = cas_work_label(i);
+            if(!l || !cas_work_expr(i) || (strncmp(l, "The prob", 8) && strncmp(l, "The total is not", 16))) continue;
+            char t[24];
+            expr_t *e = show(cas_work_expr(i));
+            if(e) { m2_to_linear(e, t, sizeof t); m2_free(e); snprintf(lab, sizeof lab, which == X_DTABLE ? "Not a distribution: total P=%s, not 1" : "Not a pdf: its area is %s, not 1", t); add_text(lab, true); }
+        }
         /* E(X)=, Var(X)=, then SD= (and a letter's value first, the median last; G7: Find's probability after the letter) */
         for(int i = 0; c_type(v) == C_LIST && i < c_n(v); i++) {
             cx el = c_arg(v, i);

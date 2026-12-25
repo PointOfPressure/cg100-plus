@@ -193,6 +193,39 @@ void st_field(int f, bool interval, char const **label, char *val, int size, int
     }
 }
 
+/* CRITDATAFIX: Input Descriptions. A line is 38 letters at most ('\n' between two) */
+char const *st_describe(int f, bool interval)
+{
+    static struct { char c; char const *d; } const all[] = {
+        { 'D', "Data: List: the values are in a list.\nVariable: you type the mean, n ..." },
+        { 'u', MU "0: the mean before, in H\xe5\xd0" }, { 's', SIG ": the population's standard\ndeviation (not the sample's)" },
+        { '1', SIG "1: population 1's standard deviation" }, { '2', SIG "2: population 2's standard deviation" },
+        { 'm', XB ": the sample's mean" }, { 'x', "sx: the sample's standard deviation,\nfrom n-1" }, { 'n', "n: how many are in the sample" },
+        { 'M', XB "1: sample 1's mean" }, { 'X', "sx1: sample 1's standard deviation" }, { 'N', "n1: how many are in sample 1" },
+        { 'q', XB "2: sample 2's mean" }, { 'y', "sx2: sample 2's standard deviation" }, { 'r', "n2: how many are in sample 2" },
+        { 'p', "p0: the proportion before, in H\xe5\xd0,\nfrom 0 to 1" }, { 'a', "x: how many in the sample have it" }, { 'b', "n: how many are in the sample" },
+        { 'c', "x1: how many in sample 1 have it" }, { 'e', "x2: how many in sample 2 have it" },
+        { 'h', "C-Level: the confidence level,\n0.95 for 95%" }, { 'k', "df: degrees of freedom" },
+        { 't', "n: the number of trials, Binomial's n" }, { 'L', "List: the list with the sample" },
+        { 'f', "Freq: 1, or the list that says how\nmany times each value comes" },
+        { 'l', "List(1): the list with sample 1" }, { 'd', "List(2): the list with sample 2" },
+        { 'F', "Freq(1): 1, or how many times each\nvalue of sample 1 comes" }, { 'G', "Freq(2): 1, or how many times each\nvalue of sample 2 comes" },
+        { 'i', "XList: the list with the x values" }, { 'j', "YList: the list with the y values" },
+        { 'E', "Expected: the list with the expected\nfrequencies" }, { 'T', "CNTRB: the list each (O-E)\xe5\xc2/E goes to" },
+        { 'O', "Observed: the matrix with the table\nof observed frequencies" }, { 'W', "Expected: the matrix the expected\nfrequencies go to" },
+        { 'H', "How Many: 1 factor (one-way) or 2" }, { 'I', "Factor A: the list with each value's\ngroup, as a number 1, 2, 3 ..." },
+        { 'J', "Factor B: the list with each value's\nsecond group, 1, 2, 3 ..." }, { 'Y', "Dependnt: the list with the values" },
+        { 'P', "Pooled: On when both populations have\nthe same variance" }, { 'Q', "Ratio: the list with the ratios" },
+        { 'z', "Model: the distribution to compare with" }, { 'v', "Data: found from the frequencies.\nValue: the question gives it" },
+        { 'S', "First x: the x of the first frequency" }, { 'K', "Pool <5: On joins classes with an\nexpected frequency under 5" } };
+    int c = f - ST_FIELD;
+    if(c == 'o') return interval || st_test != SK_MODEL ? "Observed: the list with the observed\nfrequencies" : "Observed: the list with the frequencies";
+    if(c == 'w') return model.model == GM_POISSON ? LAMBDA ": the mean of the Poisson model" : "p: the Binomial model's p";
+    if(c == 'A') return "H\xe5\xd1: < less, > more, \x11 different\n(the question's word)";
+    for(unsigned i = 0; i < sizeof all / sizeof *all; i++) if(all[i].c == c) return all[i].d;
+    return NULL;
+}
+
 static double first_x;                  /* 'S' is typed over as a number */
 
 double *st_value(int f)
@@ -431,6 +464,8 @@ static void result_text(double v, char *out, int size)
              0xc0 + n / 10, 0xc0 + n % 10);
 }
 
+void st_result_text(double v, char *out, int size) { result_text(v, out, size); }
+
 static void num_line(char const *name, double v)
 {
     char t[40];
@@ -522,7 +557,8 @@ static void dp4_text(double v, char *out, int size)
     snprintf(out, size, "%s%lld%s%s", m && v < 0 ? "\x87" : "", m / 10000, n ? "." : "", f);
 }
 
-/* CG100+ (STH02): the conclusion at the Level, on the 1-sample tests */
+static bool anova_x;                    /* the conclusion is two-way ANOVA's interaction */
+/* CG100+ (STH02): the conclusion at the Level, on every test */
 static void conclusion(int kd, double p, double z)
 {
     if(!os_extras || !(tlevel > 0 && tlevel < 1)) return;
@@ -545,11 +581,10 @@ static void conclusion(int kd, double p, double z)
         snprintf(t, sizeof t, "z=%s%c%s", zt, rc, ct);       /* at most 2+10+1+8 of the 21 cells */
         stat_line("", 0, t);
     }
-    stat_line("", 0, p <= tlevel ? "Reject H0" : "Do not reject H0");
-    /* G9: in context (the R1 mark) for AQA A-level's tests: mean, proportion, pmcc. The 2-sample, F
-       and chi-squared tests are Further Maths (PLAN: AQA A-level only): their line stays as it was */
-    int what = kd == SK_Z1 || kd == SK_T1 ? TC_MEAN : kd == SK_P1 ? TC_PROP : kd == SK_LR ? TC_CORR : -1;
-    if(what < 0) { stat_line("", 0, p <= tlevel ? "Evidence for H1" : "No evidence for H1"); return; }
+    stat_line("", 0, p <= tlevel ? "Reject H\xe5\xd0" : "Do not reject H\xe5\xd0");
+    /* G9: in context (the R1 mark). CRITDATAFIX: the 2-sample, F, chi-squared tests and ANOVA too: "No evidence for H1" loses it */
+    int what = kd == SK_Z1 || kd == SK_T1 ? TC_MEAN : kd == SK_P1 ? TC_PROP : kd == SK_LR ? TC_CORR
+        : kd == SK_Z2 || kd == SK_T2 ? TC_2MEAN : kd == SK_P2 ? TC_2PROP : kd == SK_F ? TC_2SD : kd == SK_TW ? TC_ASSOC : kd == SK_ANOVA ? anova_x ? TC_INTER : TC_ANOVA : TC_FIT;
     char c[TC_MAX], ln[6][TC_W];
     test_conclusion(c, sizeof c, p <= tlevel, what, rel_char(), tlevel);
     /* 21 of the results font's 18 px cells fit left of the scroll bar */
@@ -665,6 +700,33 @@ static bool interaction(int n, double const *a, double const *b, double const *y
     return true;
 }
 
+static void conclusion(int kd, double p, double z);
+/* CRITDATAFIX: under the table (DOWN), what the marks are for: H0, H1, p against the Level, reject or not, the sentence. Two-way:
+   for each factor, then for the two together */
+static void anova_lines(void)
+{
+    if(!os_extras) return;
+    for(int r = 0; r + 1 < anova.rows; r++) {
+        char k = anova.kind[r];
+        double p = anova.v[r][4];
+        if(anova.rows > 2) stat_line("", 0, k == 'X' ? "A and B together:" : k == 'A' ? "Factor A:" : "Factor B:");
+        stat_line("", 0, k == 'X' ? "H\xe5\xd0:no interaction" : "H\xe5\xd0:means all equal");
+        stat_line("", 0, k == 'X' ? "H\xe5\xd1:an interaction" : "H\xe5\xd1:not all are equal");
+        if(!isfinite(p)) continue;
+        num_line("F", anova.v[r][3]);
+        num_line("p", p);
+        anova_x = k == 'X';
+        conclusion(SK_ANOVA, p, NAN);
+        anova_x = false;
+    }
+}
+bool st_text_up(void)
+{
+    if(run_kind != SK_ANOVA || !os_extras || st_view != SV_TEXT) return false;
+    st_view = SV_TABLE;
+    return true;
+}
+
 static char const *run_anova(void)
 {
     double *a, *b, *y;
@@ -675,6 +737,7 @@ static char const *run_anova(void)
     why = st_anova(n, a, how_many == 2 ? b : NULL, y, &anova);
     if(why) return why;
     stat_results_clear("ANOVA");
+    anova_lines();
     st_view = SV_TABLE;
     if(how_many == 2 && interaction(n, a, b, y)) {
         graph.dist = SD_PLOT;
@@ -1077,6 +1140,7 @@ void st_table_draw(void)
         stat_fit_text(v, 20, t, sizeof t);
         tput(at_right(OS_W - 6) - os_text_width(OSF_MATH, t), at_bottom(168), OSF_MATH, OS_BLACK, t);
     }
+    if(run_kind == SK_ANOVA && os_extras) tput(0, at_bottom(172), OSF_MENU, 0x001f, "DOWN: conclusion");
     stat_tabs_table(graph_ok);
 }
 
@@ -1087,6 +1151,7 @@ void st_table_key(int k)
     if(k == K_RIGHT && tcol + 1 < nc) tcol++;
     if(k == K_UP && trow > 0) trow--;
     if(k == K_DOWN && trow + 1 < nr) trow++;
+    else if(k == K_DOWN && run_kind == SK_ANOVA && os_extras && stat_line_count()) st_view = SV_TEXT;
 }
 
 //--- Save Result in List, and the Results tab's Tools --------------------------------
@@ -1110,7 +1175,7 @@ static void save_result(void)
 {
     int l = ask_list("Save Result in List");
     if(l < 0) return;
-    bool table = st_view == SV_TABLE;
+    bool table = st_view == SV_TABLE || run_kind == SK_ANOVA;
     int cols = table ? table_cols() : 1;
     int n = table ? table_rows() : 0, count = stat_line_count();
     double *v = malloc((table ? n : count + 1) * sizeof *v);
