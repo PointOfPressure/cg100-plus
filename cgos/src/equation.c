@@ -1021,6 +1021,7 @@ static void draw_lines(void)
     eq_put(0, 72, OSF_MATH, OS_BLACK, "Many Solutions");
 }
 
+static bool work_offered(void);
 static void draw_result(void)
 {
     eq_blank();
@@ -1070,7 +1071,117 @@ static void draw_result(void)
     int mult;
     row_value(res_sel, &re, &im, &mult);
     draw_detail(re, im, res_decimal || !root_pi);
+    if(work_offered()) {                /* (as on the Solver's result) */
+        int w = os_text_width(OSF_MENU, "TOOLS: Working");
+        if(at_right(377) - w > 192) eq_put(at_right(377) - w, 24, OSF_MENU, 0x7bef, "TOOLS: Working");
+    }
     eq_tab_bar(TB_RESULT);
+}
+
+//--- Working ------------------------------------------------------------------------------
+/* V200UX: TOOLS > Show Working on Polynomial's result, as on the Solver's and on an answer in Calculate: solve()'s lines for the
+   coefficients typed, then the roots. Worked out when it is asked for. (Simultaneous: simult() has no lines to show) */
+#include "cas.h"
+extern char working_title[48];
+void working_view(expr_t const *q, expr_t *const *work, int nwork);     /* calc.c */
+static bool work_offered(void) { return os_extras && type == TYPE_POLY && res_kind == EQ_OK && !res_complex && tab[type].num <= 3; }
+
+/* the least whole number that clears the coefficients' fractions and decimals (1: none to clear, or roots and pi) */
+static int clears(value_t const *c, int n)
+{
+    for(int m = 1; m <= 1000; m++) {
+        int i = 0;
+        while(i <= n && fabs(c[i].d * m - round(c[i].d * m)) < 1e-9 * m) i++;
+        if(i > n) return m;
+    }
+    return 1;
+}
+/* the equation times m: for solve() ("(2)x^(2)+(-3)x+(1)") and as it is shown (2x²-3x+1=0) */
+static expr_t *poly_line(int m, char *t, int size)
+{
+    static char const *const power[4] = { "", "x", "x^(2)", "x^(3)" };
+    int const n = tab[type].num;
+    int len = 0;
+    expr_t *e = m2_new(NULL, 0, false);
+    for(int i = 0; e && i <= n && len < size; i++) {
+        char v[80] = "0";
+        value_t const c = tab[type].c[0][i];
+        ev_show(c, c.exact ? 1 : 2, e);
+        m2_to_ascii(e, v, sizeof v);
+        len += snprintf(t + len, size - len, "%s%d*(%s)%s", i ? "+" : "", m, v, power[n - i]);
+    }
+    if(!e || len >= size) { m2_free(e); return NULL; }
+    cas_reset();
+    cx p = cas_parse(t);
+    if(p && !cas_error) p = cas_expand(p);
+    if(!p || cas_error) { m2_free(e); return NULL; }
+    m2_clear(e);
+    cas_show(p, e);
+    m2_insert_string(&(cursor_t){ e, e->n }, "=0");
+    return e;
+}
+/* "x=3 or x=2" */
+static expr_t *roots_line(void)
+{
+    expr_t *e = m2_new(NULL, 0, false), *v = m2_new(NULL, 0, false);
+    for(int i = 0; e && v && i < res_roots; i++) {
+        value_t re, im;
+        int mult;
+        row_value(i, &re, &im, &mult);
+        show_real(re, false, v);
+        m2_insert_string(&(cursor_t){ e, e->n }, i ? " or \x90=" : "\x90=");
+        append(e, v);
+    }
+    m2_free(v);
+    return e;
+}
+static void show_work(void)
+{
+    char cmd[420], whole[420];
+    int const m = clears(tab[type].c[0], tab[type].num);
+    expr_t *q = NULL, *first = NULL, *out = m2_new(NULL, 0, false);
+    int code = EV_OK, n = 0, how;
+    bool const keep = cas_keep_ans;
+    value_t const ans = ev_ans;
+    cas_keep_ans = true;
+    work_begin();
+    bool ok = out && cas_here() && (q = poly_line(1, cmd + 6, sizeof cmd - 12));
+    if(ok && m > 1 && (first = poly_line(m, whole, sizeof whole - 12))) memcpy(cmd + 6, whole, strlen(whole) + 1);
+    if(ok) {
+        memcpy(cmd, "solve(", 6);
+        strcat(cmd, "=0,x)");
+        ok = cas_line(cmd, out, &code) && code == EV_OK;
+    }
+    how = work_end();
+    cas_keep_ans = keep;
+    ev_ans = ans;
+    expr_t **row = ok && !how ? malloc((cas_work_nrows + 2) * sizeof *row) : NULL;
+    if(how) work_break(how, draw_result);
+    else if(!row) popup_message("Memory ERROR", NULL, draw_result);
+    else {
+        if(first) {                     /* "×2: x²-6x+2=0" */
+            char t[12];
+            snprintf(t, sizeof t, "\xa9%d: ", m);
+            m2_insert_string(&(cursor_t){ first, 0 }, t);
+            row[n++] = first;
+            first = NULL;
+        }
+        for(int i = 0; i < cas_work_nrows; i++) row[n++] = cas_work_rows[i];
+        cas_work_nrows = 0;
+        if((row[n] = roots_line())) n++;
+        snprintf(working_title, sizeof working_title, "Working: Polynomial");
+        working_view(q, row, n);
+        working_title[0] = 0;
+    }
+    for(int i = 0; i < n; i++) m2_free(row[i]);
+    free(row);
+    for(int i = 0; i < cas_work_nrows; i++) m2_free(cas_work_rows[i]);
+    free(cas_work_rows);
+    cas_work_rows = NULL;
+    cas_work_nrows = 0;
+    m2_free(q);
+    m2_free(first);
+    m2_free(out);
 }
 
 //--- Menus -------------------------------------------------------------------------------
@@ -1220,6 +1331,10 @@ static void key_result(int k)
     if(k == K_DOWN) res_sel = list_step(k, res_sel, res_rows);
     if(res_sel != old) res_decimal = res_dec;
     if(k == K_FORMAT) res_decimal = !res_decimal;
+    if(k == K_TOOLS && work_offered()) {
+        static popitem_t const it[1] = { { "Show Working", NULL, 0 } };
+        if(menu("Tools", it, 1, 0, draw_result) == 0) show_work();
+    }
 }
 
 static void eq_pack(void), eq_unpack(void);     /* SAVE1: at the end of this file */
