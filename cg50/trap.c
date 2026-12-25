@@ -125,6 +125,7 @@ void lcd_repaint(void)
     sr = get_sr();
     set_sr(sr | 0xF0);
     lcd_rect(last_x, last_x + last_w - 1, last_y, last_y + last_h - 1, (const u16 *)last_src, last_w);
+    if(last_x == 6) sys_drawframe(border);      /* the OS's 384 x 216: our key sheet was on what is round it too */
     if(mapped) send_window();
     set_sr(sr);
 }

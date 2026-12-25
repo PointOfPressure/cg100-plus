@@ -172,6 +172,8 @@ int sys_open(const u16 *path, int mode);
 int sys_create(const u16 *path, int mode, int *size);
 int sys_remove(const u16 *path);
 int sys_rename(const u16 *a, const u16 *b);
+extern int border;                  /* the colour round the OS's 384 x 216 */
+void sys_drawframe(int c);
 extern u8 call_index[0x2000];
 extern void *call_table[256];
 void calls_init(void);

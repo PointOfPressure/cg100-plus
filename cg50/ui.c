@@ -283,7 +283,7 @@ void ui_crash_entry(void)
     str_add(b, "  for ", sizeof b);
     str_num(b, crash_tea, 16, 8, sizeof b);
     last_src = 0;
-    ui_say(a, b, "Your files are as they were.");
+    ui_say(a, b, "The calculator itself is all right.");
     leave(-2);
 }
 

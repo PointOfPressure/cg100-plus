@@ -11,4 +11,9 @@ mkdir -p build
 "${TC}objcopy" -O binary -j .text -j .rodata -j .data build/layer.elf build/layer.bin
 "${TC}objdump" -d build/layer.elf > build/layer.dis
 python3 mkg3a.py build/layer.bin build/CG50.g3a
+"${TC}nm" build/layer.elf > build/layer.syms
+# the test's own add-in (test/t50.c)
+"${TC}gcc" $CFLAGS -Wl,--no-warn-rwx-segments -T test/t50.ld -o build/t50.elf test/t50.c -lgcc
+"${TC}objcopy" -O binary -j .text build/t50.elf build/t50.bin
+python3 mkg3a.py build/t50.bin build/T50.g3a "Test 50"
 "${TC}size" build/layer.elf | tail -1

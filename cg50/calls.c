@@ -41,8 +41,8 @@ static void sys_fill(int color, int mode)
 static void sys_setpoint(int x, int y, int c) { vfill(x, y, x, y, c); }
 static int sys_getpoint(int x, int y) { return x >= 0 && x < 384 && y >= 0 && y < 216 ? VRAM[y * 384 + x] : 0; }
 
-static int border = 0xFFFF;
-static void sys_drawframe(int c)
+int border = 0xFFFF;
+void sys_drawframe(int c)
 {
     u32 sr = get_sr();
     set_sr(sr | 0xF0);
@@ -575,6 +575,7 @@ void calls_reset(void)
     status[0] = 0;
     cur_x = cur_y = 1;
     fkey_next = 0;
+    border = 0xFFFF;
     memset(fkeys, 0, sizeof fkeys);
     memset(setup, 0, sizeof setup);
 }

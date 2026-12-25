@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The .g3a file around the layer's code: CASIO's header, two pictures for the menu, the code, the length again.
 
-Usage: mkg3a.py layer.bin CG50.g3a"""
+Usage: mkg3a.py layer.bin CG50.g3a [NAME]"""
+import os
 import struct
 import sys
 
@@ -45,15 +46,15 @@ def main():
     h[0x24] = h[0x25] = 1
     struct.pack_into('>I', h, 0x30, len(code))
     struct.pack_into('>I', h, 0x5C, size)
-    name = b'CG50 add-ins'
-    h[0x40:0x40 + len(name)] = name
+    name = (sys.argv[3] if len(sys.argv) > 3 else 'CG50 add-ins').encode()
+    leaf = os.path.basename(sys.argv[2]).encode()
     h[0x40:0x40 + len(name)] = name
     for i in range(8):
         h[0x6B + 24 * i:0x6B + 24 * i + len(name)] = name
-    h[0x60:0x6B] = b'@CG50\0\0\0\0\0\0'
+    h[0x60:0x6B] = (b'@' + leaf[:-4]).ljust(11, b'\0')
     h[0x130:0x13A] = b'01.00.0000'
     h[0x13C:0x14A] = b'2026.1225.1200'
-    fname = b'/CG50.g3a'
+    fname = b'/' + leaf
     h[0xEBC:0xEBC + len(fname)] = fname
     h[0x1000:0x1000 + 92 * 64 * 2] = icon(False)
     h[0x4000:0x4000 + 92 * 64 * 2] = icon(True)

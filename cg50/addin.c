@@ -55,7 +55,9 @@ static u32 moved(u32 v)
     case 0x8002007C: return (u32)no_table;
     case 0x8C0F0000: return cur.stack;
     case 0xB4000000: return 0x54000000;
+    case 0xD4000000: return 0xD6000000;         /* half of 0xA8000000, doubled later: a compiler's way to it */
     }
+    if(v == 0xA0000AAA || v == 0xA0000554 || v == 0xA0000555 || v == 0xA00002AA) return v - 0x60000000;  /* the flash chip's commands */
     if(v >= 0xA8000000 && v <= 0xA8000000 + VRAM_SIZE) return v + 0x04000000;  /* an fx-CG10's RAM lies elsewhere: */
     if(v >= 0x88160000 && v < 0x881E0000) return v + 0x04000000;               /* its screen memory, an add-in's own */
     if(v >= 0xA4050138 && v <= 0xA405013C) return v - 0x60000000;
