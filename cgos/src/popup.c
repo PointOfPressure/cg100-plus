@@ -90,6 +90,7 @@ extern bopti_image_t img_calc_status_deg, img_calc_status_gra, img_status_list, 
                      img_eq_status_abi, img_dist_status;
 void os_status(bopti_image_t const *img)
 {
+    anim_status();              /* V200ANIMALL */
     os_strip(0, img, OS_W);
     if(ev_angle != 0 /* ANGLE_RAD */ && (img == &img_status_list || img == &img_stat_status || img == &img_eq_status_abi
                          || img == &img_dist_status))

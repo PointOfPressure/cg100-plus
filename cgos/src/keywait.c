@@ -831,6 +831,7 @@ int os_key_filter(int k)
     popup_closing = 0;
     os_shift_unused = false;
     activity();
+    anim_key();                 /* V200ANIMALL */
     keypad_mod_used(false);
     line_live = m2_line_live || (line_live && shift_on);
     if(!os_extras && shift_on && k == K_HOME) { shift_on = false; os_shift_unused = true; return K_SHIFT; }

@@ -417,6 +417,7 @@ static void panel_frame(void)
    takes n ms (15); SIM_ANIMKEY=n: a key goes down during the nth step (as a next key written !KEY does at once).
    V200GLIDE, a held key's steps: they wait for the clock themselves; SIM_DRAWMS=n: the program takes n ms to draw a frame while
    a key repeats, SIM_PUTPX=n: n pixels go to the panel in a ms; "LATE n": a repeat came n ms after it was due; "FRAME ms done": the
+   "JUMP x0 y0 x1 y1 rows pixels app held typed graph": a frame that changed the panel at once, without a step (v200animalltest.py);
    steps have sent all of it, and "FRAME MISSED n" when n pixels of the panel are not the frame's */
 #include "menuanim.h"
 #include "caret.h"
@@ -424,6 +425,7 @@ extern int anim_frame(uint16_t const *f, int y0, int y1) __attribute__((weak));
 extern void anim_keep(uint16_t const *f) __attribute__((weak));
 extern void anim_keep_box(int x0, int y0, int x1, int y1, uint16_t const *px, int stride) __attribute__((weak));
 extern bool anim_on(void) __attribute__((weak));
+extern bool anim_viewed;
 static uint16_t anim_pan[DWIDTH * DHEIGHT];
 static int anim_n, anim_steps;
 static void anim_shot(void)
@@ -498,7 +500,14 @@ static void sim_anim(void)
     if(held_ms) sim_now += env_ms("SIM_DRAWMS");
     if(caret_frame && part_x1) caret_frame_part((uint16_t *)f, part_y0, part_y1, part_x0, part_x1);     /* V200CARET: as theme.c */
     else if(caret_frame) caret_frame((uint16_t *)f);
+    int jump[6] = { DWIDTH, -1, -1, -1, 0, 0 };     /* V200ANIMALL: what changes: x0 y0 x1 y1, its rows, its pixels */
+    if(anim_on && anim_on() && getenv("SIM_ANIMLOG")) for(int y = 0; y < DHEIGHT; y++) {
+        int n = 0;
+        for(int x = 0; x < DWIDTH; x++) if(anim_pan[DWIDTH * y + x] != f[DWIDTH * y + x]) { n++; if(x < jump[0]) jump[0] = x; if(x > jump[2]) jump[2] = x; }
+        if(n) { if(jump[1] < 0) jump[1] = y; jump[3] = y; jump[4]++; jump[5] += n; }
+    }
     int r = anim_frame(f, part_x1 ? part_y0 : 0, part_x1 ? part_y1 : DHEIGHT - 1);
+    if(jump[4] && !anim_steps) fprintf(stderr, "JUMP %d %d %d %d %d %d %d %d %d %d\n", jump[0], jump[1], jump[2], jump[3], jump[4], jump[5], os_cur_app, held_ms, m2_line_live || m2_blink_shown() || (caret_away && caret_away()), anim_viewed);
     bool cut = r == ANIM_CUT;
     if(cut && caret_frame) { caret_restore(); caret_frame(NULL); }
     if(anim_keep && r != ANIM_DONE && r != ANIM_LATER) anim_keep(f);

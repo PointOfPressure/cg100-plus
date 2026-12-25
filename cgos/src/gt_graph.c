@@ -14,6 +14,7 @@
 #include "theme.h"
 #include "settings.h"
 #include "lines.h"
+#include "menuanim.h"
 #include "txtadd.h"
 
 int gt_shade_fn = -1, gt_shade_fn2 = -1;     /* ∫dx: down to the axis, or to graph 2 */
@@ -1681,6 +1682,7 @@ static void mod_curves(void)
 static void draw_graph_now(void)
 {
     bool mf = mod_fast();
+    anim_view();                /* V200ANIMALL */
     if(!mf && graph_kept()) goto over;
     eval_wrote = 0;
     samp_key = content_key_tabs(true);     /* V1GRAPH: the values do not depend on the tab bar */

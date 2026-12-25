@@ -2307,6 +2307,7 @@ static void sg_screen(void (*how)(void))
     while(drawn < 2 && graphs[drawn].type == G_NONE) drawn++;
     if(sg_plane()) { sg_in(); how(); sg_out(); return; }
     blank();
+    anim_view();                /* V200ANIMALL */
     status_bar();
     plot_graph(&graphs[drawn]);
     if(!st3_full && !work_halted()) tabs(graph_tabs());

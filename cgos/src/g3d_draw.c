@@ -16,6 +16,7 @@
 #include "g3d_in.h"
 #include "theme.h"
 #include "lines.h"
+#include "parts.h"
 
 #define RULE_HAIR 5e-4                  /* (measured, and the scale a hair under 1024 / n: which side of a pixel's edge a corner falls) */
 #define HOT __attribute__((optimize("O2")))
@@ -29,6 +30,18 @@ double g3_cross_at;
 uint16_t g3_page = OS_WHITE, g3_ink = OS_BLACK;
 double const *g3_mark_line;
 bool g3_frame_only;                     /* behind a popup only the box, the axes and the letters stay (measured) */
+
+/* a picture's memory: parts that are only open go for it. SIM_G3ROOM: no block over that many bytes, to look at what is drawn then */
+static void *memory(size_t size, bool zeros)
+{
+#ifdef M2_HOST
+    extern char *getenv(char const *);
+    char const *most = getenv("SIM_G3ROOM");
+    if(most && size > (size_t)atoi(most)) return NULL;
+#endif
+    void *p = part_malloc(size);
+    return p && zeros ? memset(p, 0, size) : p;
+}
 
 //--- places on the screen -----------------------------------------------------------------
 
@@ -992,7 +1005,8 @@ static int step_of(patch_t const *q, int n, int s, int rough, bool round)
     if(rough == 1 && s % 2 == 0) return 2;
     return !rough ? 1 : rough == 1 || n - 1 < 16 * s || round || (q->flags & P_FLAT && rough < 3) ? s : 2 * s;       /* (a round one with fewer corners would look smaller) */
 }
-static void quick_picture(void)
+/* false: there is no memory for it, and nothing is drawn */
+static bool quick_picture(void)
 {
     uint32_t t0 = cg_us();
     bool part = g3_points_stage() <= G3_POINTS;       /* (the mesh's corners are all there is) */
@@ -1012,12 +1026,13 @@ static void quick_picture(void)
         pole_[k] = memchr(q->brk, 1, q->nu * q->nv);
         capitem += nloose || pole_[k] ? (q->nu - 1) * (q->nv - 1) : ((q->nu - 1) / su_[k] + 1) * ((q->nv - 1) / sv_[k] + 1);
     }
-    item = malloc(capitem * sizeof *item);
-    slot = calloc(NSLOT, sizeof *slot);
-    uint8_t *w = calloc(points + 1, 1);
+    item = memory(capitem * sizeof *item, false);
+    slot = memory(NSLOT * sizeof *slot, true);
+    uint8_t *w = memory(points + 1, true);
+    bool ok = item && slot && w;
     for(int k = 0, n = 0; k < npa; n += g3_pa[k].nu * g3_pa[k].nv, k++) due[k] = w + n;
     nitem = 1;
-    if(item && slot && w) {
+    if(ok) {
         for(int k = 0; k < npa; k++) {
             patch_t *q = &g3_pa[k];
             int su = su_[k], sv = sv_[k], nv = q->nv;
@@ -1061,9 +1076,23 @@ static void quick_picture(void)
     }
     free(item); free(slot); free(w);
     int ms = (int)(cg_us() - t0) / 1000;
-    if(part) return;
+    if(part || !ok) return ok;
     if(ms > SLOW_MS && coarse < (smooth ? ROUGHEST : 3)) coarse++;
     else if(ms < FAST_MS && coarse) coarse--;
+    return true;
+}
+/* ... with fewer points if there is no memory for them all */
+static bool quick_or_coarser(void)
+{
+    int was = coarse;
+    quickly = true;
+    by0 = PY0; by1 = PY1;
+    for(int k = 0; k < 4; k++) {
+        if(quick_picture()) return true;
+        if(coarse < 3) coarse++;
+    }
+    coarse = was;
+    return false;
 }
 
 //--- the picture ----------------------------------------------------------------------------
@@ -1081,9 +1110,13 @@ static void bands(int y0, int y1)
 
 void g3_draw_free(void) { free(inv); inv = NULL; thin = NULL; }
 
+bool g3_no_room;
+/* V200G3DBOX: an empty box is no picture: false, and g3_no_room says why */
+static bool no_room(void) { free(fp); fp = NULL; g3_no_room = true; return false; }
+
 bool g3_render(uint16_t *to, bool quick, bool (*step)(int, int))
 {
-    page = to; quickly = quick; step_ = step; stopped = false;
+    page = to; quickly = quick; step_ = step; stopped = g3_no_room = false;
     smooth = ln_smooth();
     aim();
     new_view();
@@ -1096,24 +1129,35 @@ bool g3_render(uint16_t *to, bool quick, bool (*step)(int, int))
         basis[k][1] = 0;
         basis[k][1] = 16384 - basis[k][0] - basis[k][2] - basis[k][3];
     }
-    int rows = quick ? PY1 - PY0 + 1 : BAND;
+    int rows = PY1 - PY0 + 1;           /* (a full one looks at a band of them, but may have to be a quick one) */
     /* one block, what needs an address divisible by 4 first (the processor stops at one that isn't) */
-    fp = malloc(MAXRULE * sizeof *rules + FINE2 * (sizeof *fp + sizeof *fs + sizeof *fj) + 2 * rows * sizeof *side_l);
-    if(!inv && (inv = malloc(NINV * sizeof *inv + sizeof *thin))) {
+    fp = memory(MAXRULE * sizeof *rules + FINE2 * (sizeof *fp + sizeof *fs + sizeof *fj) + 2 * rows * sizeof *side_l, false);
+    if(!inv && (inv = memory(NINV * sizeof *inv + sizeof *thin, false))) {
         for(int k = 1; k < NINV; k++) inv[k] = (1u << 24) / k;
         thin = (thin_t *)(inv + NINV);
         thin_table();
     }
-    if(!fp || !inv) { free(fp); return true; }
+    if(!fp || !inv) return no_room();
     fj = (int32_t *)(fp + FINE2); side_l = fj + FINE2; side_r = side_l + rows; fs = (s3_t *)(side_r + rows);
     rules = (void *)(fs + FINE2);
     rule_all();
-    if(quick) { by0 = PY0; by1 = PY1; quick_picture(); free(fp); return true; }
+    if(quick) { if(!quick_or_coarser()) return no_room(); free(fp); return true; }
     if(!g3_frame_only) for(int k = 0; k < g3_npa; k++) prepare(&g3_pa[k], 1, 1);
-    head = calloc(BAND * bw, sizeof *head);
-    for(capnode = 64000; capnode >= 4000 && !(node = malloc(capnode * sizeof *node)); capnode /= 2) ;
+    head = memory(BAND * bw * sizeof *head, true);
+    for(capnode = 64000; capnode >= 4000 && !(node = memory(capnode * sizeof *node, false)); capnode /= 2) ;
+    if(!head || !node) {                /* no memory for every pixel's pieces: the quick picture, with every point if it can be */
+        free(head); free(node);
+        head = NULL; node = NULL;
+        int was = coarse;
+        coarse = 0;
+        bool ok = quick_or_coarser();
+        coarse = was;
+        if(!ok) return no_room();
+        free(fp);
+        return true;
+    }
     count_work();
-    if(head && node) for(int y = PY0; y <= PY1 && !stopped; y += BAND) bands(y, y + BAND - 1 > PY1 ? PY1 : y + BAND - 1);
+    for(int y = PY0; y <= PY1 && !stopped; y += BAND) bands(y, y + BAND - 1 > PY1 ? PY1 : y + BAND - 1);
     free(head); free(node); free(fp);
     head = NULL; node = NULL;
     return !stopped;

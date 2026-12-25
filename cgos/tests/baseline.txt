@@ -226,12 +226,13 @@ v200screentest 82 82
 v200screenemu 37 37
 v200stoptest 314 314
 v200g3dtest 203 203
+v200g3dboxtest 225 225
 v200smoothtest 354 354
 v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156
 v200notefindtest 48 48
-groupstest 73 73
+groupstest 75 75
 v200carettest 307 307
 v200caretemutest 14 14
 v200dimtest 1210 1210
@@ -241,3 +242,4 @@ v200kin173test 225 225
 v200syruptest 86 86
 sizetest 4 4
 unlztest 132 132
+v200animalltest 66 66

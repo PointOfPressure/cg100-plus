@@ -19,6 +19,7 @@
 #include "giac_fb.h"
 #include "settings.h"
 #include "caret.h"
+#include "menuanim.h"
 #include "board.h"
 #include "fn_dist.h"
 #include "fn_stat.h"     /* ST3 */
@@ -3446,6 +3447,7 @@ static void search_title(char const *q)
     bool own = os_extras && (CARET_GET(caret_smooth, 0) || CARET_GET(caret_blink_style, 0) || CARET_GET(caret_shape, 0));
     int x0 = OS_X - FR_X + x + 1, y0 = OS_Y - FR_Y + 45;
     if(own) m2_blink_mark(x0, y0, x0 + 1, y0 + 17);
+    else anim_line();
     for(int r = 0; r < 18; r++) { px(x + 1, 45 + r, OS_BLACK); px(x + 2, 45 + r, OS_BLACK); }
     if(own) { m2_blink_drawn(); m2_blink_char(10); }
 }

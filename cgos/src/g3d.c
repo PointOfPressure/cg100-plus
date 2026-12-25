@@ -1190,7 +1190,7 @@ bool g3_make(void (*under)(void), int what)
         if(what != G3_AS_IT_WAS) { g3_theta = g3_vw[VTH]; g3_phi = g3_vw[VPH]; }
         if(what == G3_NEW_GRAPH) g3_new_graph();
         if(what == G3_NEW_WINDOW) g3_new_window();
-        if(popped) { draw_at = cg_us(); g3_plot(steps, bar_drawn); bar(0); }
+        if(popped) { draw_at = cg_us(); if(!g3_plot(steps, bar_drawn) && g3_no_room) err = EV_MEMORY; else bar(0); }
     }
     int how = work_end();
     if(how) {                           /* V200STOP (measured): Break over the View Window, then the Function tab */
@@ -1373,7 +1373,11 @@ os_next_t g3d_run(void)
     }
     while(!g3_go_home) {
         if(!tab) function_tab();
-        else { g3_graph_tab(); if(!g3_go_home) tab = 0; }
+        else {
+            bool drawn = g3_graph_tab();
+            if(!g3_go_home) tab = 0;
+            if(!drawn) { live = false; g3_free(); popup_message(ev_message(EV_MEMORY), NULL, draw_function); }
+        }
     }
     g3_free();
     free(tabs_work);

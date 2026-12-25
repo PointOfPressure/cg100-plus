@@ -5,6 +5,8 @@ Everything here is in System > Display Settings. Search on HOME finds it too: "a
 ## Menus
 
 **Menu Animations** says how one screen turns into the next: Slide (as it starts), Fade, Zoom, Push, CRT or Off.
+Every change of the screen moves, whichever key it was: OK, BACK, a tab, a menu's number, TOOLS, a list, a popup. What you type
+is there at once, and so are a graph's zoom, trace and scroll, undo, DEL and AC.
 **Animation Speed** is Fast, Normal or Relaxed. An animation never holds you up: press the next key and it ends at once.
 Off, Battery Saver and the + switched off show none at all.
 

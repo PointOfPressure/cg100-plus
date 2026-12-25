@@ -32,6 +32,7 @@ partstest:
 partsgiactest: cgos/src/giac_fb.*
 v200stoptest: cgos/src/busy.c cgos/src/keywait.c
 v200g3dtest: cgos/src/g3d*
+v200g3dboxtest: cgos/src/g3d* cgos/src/parts*
 v200smoothtest: cgos/src/lines* cgos/src/g3d_draw.c cgos/src/theme.*
 v200boottest: cgos/src/oshook.* cgos/hook/* cgos/src/keepscr.*
 v103powertest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/oshook.* cgos/hook/* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/keepscr.*

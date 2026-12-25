@@ -21,6 +21,8 @@
 #include "settings.h"
 #include "theme.h"
 #include "menuanim.h"
+#include "math2d.h"
+#include "caret.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -44,6 +46,13 @@ static bool shake, none, cleared, tog_on, tick, going_back;
 static uint16_t *was;                   /* the last frame, as the panel shows it */
 static bool was_ok, full_was;
 static struct { box_t b; uint16_t c; int8_t app; } cell;     /* the box the selector went to last: a table's cell is named by no screen */
+static bool fresh;                      /* V200ANIMALL: a key came, and this is what it did (not a screen that moves by itself) */
+bool anim_viewed;                       /* the last frame was, and so is this one: a graph's window (the simulator tells the tests) */
+static bool view, view_was;             /* ... a graph's window: it zooms, moves and traces in its place, at once */
+static bool line_here, line_was;        /* ... a line is typed in it, with a cursor that does not blink (the search) */
+static bool at_home, home_shown;        /* ... HOME's tiles; the last frame had them */
+static int rows_new;                    /* how many rows differ from the last frame (diff) */
+static bool instead;                    /* ... a popup that takes another one's place */
 static bool held, all_sent;             /* V200GLIDE: this frame is a held arrow's; its steps have sent all of it */
 static uint16_t const *owed;            /* this frame is still to be kept: there was no time for it between two repeats */
 static int part0, part1 = H - 1;        /* the rows that can differ */
@@ -65,6 +74,12 @@ static box_t both(box_t a, box_t const *b)
     return a;
 }
 void anim_clear(void) { dims = 0; tabs = NULL; ring.x1 = pan.x1 = lit_box.x1 = tog.x1 = 0; shake = false; cleared = true; }
+/* V200ANIMALL: the status bar drawn: a whole page of its own, also one that is a picture and never clears the screen (the
+   Periodic Table): a popup that was over it is gone */
+void anim_status(void) { if(!cleared) anim_clear(); }
+void anim_view(void) { anim_status(); view = true; }
+void anim_line(void) { line_here = true; }
+void anim_key(void) { fresh = true; }
 void anim_popup(void) { if(dims < 9) dims++; ring.x1 = pan.x1 = lit_box.x1 = tog.x1 = 0; shake = false; }
 void anim_panel(int x0, int y0, int x1, int y1) { pan = in_frame(x0, y0, x1, y1); }
 void anim_tabs(void const *img) { if(!dims) tabs = img; }
@@ -75,7 +90,7 @@ void anim_lit(int x0, int y0, int x1, int y1)
     if(lit_box.x1 && b.y0 <= lit_box.y1 + 1 && lit_box.y0 <= b.y1 + 1 && b.x0 <= lit_box.x1 && lit_box.x0 <= b.x1) b = both(b, &lit_box);
     if(!lit_box.x1 || b.y1 - b.y0 >= lit_box.y1 - lit_box.y0) lit_box = b;
 }
-void anim_home(int x0, int y0, int x1, int y1) { home_box = in_frame(x0, y0, x1, y1); }
+void anim_home(int x0, int y0, int x1, int y1) { home_box = in_frame(x0, y0, x1, y1); at_home = true; }
 void anim_toggle(int x0, int y0, int x1, int y1, bool on)
 {
     if(!lit_box.x1 || y0 < lit_box.y0 || y1 > lit_box.y1) return;
@@ -159,12 +174,14 @@ static int row_diff(uint16_t const *a, uint16_t const *b, int *l, int *r)
 static box_t diff(uint16_t const *f)
 {
     box_t b = { W, -1, -1, -1 };
+    rows_new = 0;
     for(int y = 0; y < H; y++) {
         int l, r;
         d1[y] = -1;
         if(y < part0 || y > part1) continue;
         if(!row_diff(was + W * y, anim_row(f, y), &l, &r)) continue;
         d0[y] = (int16_t)l; d1[y] = (int16_t)r;
+        rows_new++;
         if(b.y0 < 0) b.y0 = (int16_t)y;
         b.y1 = (int16_t)y;
         if(l < b.x0) b.x0 = (int16_t)l;
@@ -1280,13 +1297,18 @@ static void shake_it(uint16_t const *f, box_t const *r)
 
 /* ---- the frame */
 /* what this frame opens or closes; the frame is the last one from here on */
+static bool writes(int k);
+static bool caret_here(void) { return m2_blink_shown() || caret_away(); }     /* a text cursor in this frame (on its way: V200CARET) */
 static int kind(void)
 {
     int k = os_key_last, r = AN_NONE;
+    instead = false;
     if(app_was != os_cur_app) { if(app_was != -2) r = AN_APP; }
     else if(dims > dims_was) { if(pan.x1 && k != K_UP && k != K_DOWN) r = AN_POPUP; }
-    else if(dims < dims_was) { if(pan_was.x1 && !dims) r = AN_POPDOWN; }
+    else if(dims < dims_was) { if(pan_was.x1 && (!dims || (fresh && pan.x1 && memcmp(&pan, &pan_was, sizeof pan)))) r = AN_POPDOWN; }
     else if(!dims && tabs && tabs_was && tabs != tabs_was) r = AN_TAB;
+    /* V200ANIMALL: a popup in place of another one: a question after a list, the next question */
+    else if(dims && fresh && pan.x1 && pan_was.x1 && k != K_UP && k != K_DOWN && !line_here && !(writes(k) && (m2_line_live || line_was)) && memcmp(&pan, &pan_was, sizeof pan)) { r = AN_POPUP; instead = true; }
     if(!r && theme_was >= 0 && theme_was != theme_cur) r = AN_THEME;
     app_was = (int8_t)os_cur_app;
     dims_was = dims;
@@ -1295,17 +1317,44 @@ static int kind(void)
     return r;
 }
 
+bool eq_types_something(int k);         /* equation.c: a key that types */
+static bool arrow(int k) { return k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || k == K_PGUP || k == K_PGDOWN; }
 static bool moves(int k)
 {
-    return k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || k == K_PGUP || k == K_PGDOWN || k == K_OK || k == K_EXE
+    return arrow(k) || k == K_OK || k == K_EXE
         || k == K_BACK || k == K_NEXTTAB || k == K_PREVTAB;
 }
+/* V200ANIMALL: a key that writes: a digit or a letter while there is a text cursor, or that starts a line. Without one it is a
+   shortcut (a menu's number) */
+static bool writes(int k) { return k == K_DEL || (!moves(k) && eq_types_something(k)); }
+static bool typed(int k) { return writes(k) && (k == K_DEL || m2_line_live || line_here || line_was || caret_here()); }
 /* a page of an app's in place of another: most of its rows and its title are new */
 static bool new_page(void)
 {
     int n = 0, top = 0;
     for(int y = PY0; y <= PY1; y++) if(d1[y] >= 0) { n++; if(y < PY0 + 24) top++; }
     return top >= 8 && 2 * n >= PY1 - PY0;
+}
+/* V200ANIMALL: the same by the title in the status bar (between SHIFT's place and the battery's): it does not matter how the screen draws itself or which key it was */
+static bool new_title(uint16_t const *f)
+{
+    int n = 0, t = 0;
+    for(int y = PY0; y <= PY1; y++) n += d1[y] >= 0;
+    if(2 * n < PY1 - PY0) return false;
+    for(int y = FR_Y; y < PY0; y++) t += d1[y] >= 0 && memcmp(was + W * y + PX0 + 40, anim_row(f, y) + PX0 + 40, 270 * 2);
+    return t >= 6;
+}
+/* a short fade: a list that is somewhere else at once (its end, the next screenful), a form that moved up */
+static bool melt(uint16_t const *f)
+{
+    for(uint32_t t0 = cg_ms(), all = small_ms(), last = 0; ; ) {
+        uint32_t n = 2 + (cg_ms() - t0) * 8 / all;
+        if(n >= 8) return false;
+        if(n != last) mix_rest(f, 0, H - 1, (int)n);
+        last = n;
+        anim_step("wrap", (int)n, 0);
+        if(key_fresh_down()) return false;
+    }
 }
 
 /* a popup's page in place of another in the same panel (deeper, or back): its title and its rows are new */
@@ -1329,18 +1378,25 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
     box_t d = { 0, 0, 0, 0 };
     tabgl.on = false;
     if(!r) {
-        if(!moves(k) && !settle.x1 && !tick) return false;
-        if(os_cur_app == 0 && !dims && (k == K_LEFT || k == K_RIGHT) && !settle.x1) return false;     /* Calculate's cursor */
+        /* V200ANIMALL: what a key did that is no typing. (HOME's shortcut: the app comes at once, not its tile first) */
+        bool go_on = fresh && !typed(k) && k != K_SHIFT && k != K_ALPHA && !(view && view_was && !dims);
+        bool still = m2_line_live || caret_here();           /* a line is typed, before or now */
+        if(at_home ? home_shown && !moves(k) : k == K_HOME) return false;       /* (nor what is closed on the way to HOME) */
+        if(!moves(k) && !settle.x1 && !tick && !go_on) return false;
+        if(os_cur_app == 0 && !dims && (k == K_LEFT || k == K_RIGHT) && !settle.x1 && (still || !go_on)) return false;     /* Calculate's cursor */
         d = diff(f);
         if(d.y0 < 0) return false;
-        bool ok = k == K_OK || k == K_EXE, page = cleared && !dims && os_cur_app && (ok || k == K_BACK || (lit_box.x1 && was_lit.x1 && !(ring.x1 && !ring_px) && (k == K_LEFT || k == K_RIGHT)));
+        bool title = go_on && !dims && !tick && k != K_UP && k != K_DOWN && !settle.x1 && new_title(f);
+        bool ok = k == K_OK || k == K_EXE || (go_on && !arrow(k) && k != K_BACK && k != K_AC && k != K_FORMAT), page = cleared && !dims && (os_cur_app || (go_on && !still)) && (ok || k == K_BACK || (lit_box.x1 && was_lit.x1 && !(ring.x1 && !ring_px) && (k == K_LEFT || k == K_RIGHT))
+            || (go_on && !still && !lit_box.x1 && !was_lit.x1 && !ring.x1 && (k == K_LEFT || k == K_RIGHT)));
         sel_t s;
         if(held && ((page && new_page()) || settle.x1)) return false;
         if(tick) return draw_tick(f, &d);
         if(settle.x1 && !dims) return settle_in(f, &d);
-        if(page && new_page()) {
+        /* (a tab's key: the title under the status bar can be the same) */
+        if(title || (page && (new_page() || (go_on && (k == K_NEXTTAB || k == K_PREVTAB) && 2 * rows_new >= PY1 - PY0)))) {
             r = AN_PAGE;
-            g.left = going_back || k == K_BACK || k == K_LEFT;
+            g.left = going_back || k == K_BACK || k == K_LEFT || k == K_PREVTAB || k == K_HOME;
             g.back = g.left;
             g.from = g.left ? lit_box : was_lit;
         }
@@ -1355,25 +1411,21 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
         else if(tog.x1 && d.y0 >= tog.y0 && d.y1 <= tog.y1 && d.x0 >= tog.x0 && d.x1 <= tog.x1) return slide_switch(f);
         /* the lit row is where it was: the list scrolled under it (a piece of a row's picture was taken for a selector) */
         else if(lit_box.x1 && !memcmp(&lit_box, &was_lit, sizeof lit_box) && scroll(f, &d)) return false;
-        else if(ring_find(f, &s) || sel_find(f, lit_colour(), page_colour(), FR_Y, PY1, &s)) return glide(f, &s);
+        /* (a shortcut's: only when both screens name what is lit in them: a number or a mark is no selector) */
+        else if((moves(k) || (lit_box.x1 && was_lit.x1)) && (ring_find(f, &s) || sel_find(f, lit_colour(), page_colour(), FR_Y, PY1, &s))) return glide(f, &s);
         else if(scroll(f, &d)) return false;
-        else if(os_cur_app >= 0 && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || k == K_EXE || k == K_OK)
+        else if((os_cur_app >= 0 || !at_home) && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || k == K_EXE || k == K_OK)
                 && lit_alone(f, &s, lit_colour(), PY0, FR_Y + at_bottom(193) - 1)) return glide(f, &s);
         else if(!held && (k == K_UP || k == K_DOWN) && d.y1 - d.y0 > 60 && ((lit_box.x1 && was_lit.x1) || (os_cur_app < 0 && !dims))) {
-            /* from one end of a long list to the other: a short fade */
-            for(uint32_t t0 = cg_ms(), all = small_ms(), last = 0; ; ) {
-                uint32_t n = 2 + (cg_ms() - t0) * 8 / all;
-                if(n >= 8) return false;
-                if(n != last) mix_rest(f, 0, H - 1, (int)n);
-                last = n;
-                anim_step("wrap", (int)n, 0);
-                if(key_fresh_down()) return false;
-            }
+            return melt(f);             /* from one end of a long list to the other */
         }
-        else if(ok && os_cur_app && d.y1 - d.y0 < 26 && d.x1 - d.x0 < 200 && d.y1 - d.y0 > 3 && d.x1 - d.x0 > 3) {
+        else if((k == K_OK || k == K_EXE) && os_cur_app && d.y1 - d.y0 < 26 && d.x1 - d.x0 < 200 && d.y1 - d.y0 > 3 && d.x1 - d.x0 > 3) {
             if(d.x1 - d.x0 < 26) return pop_in(f, &d);
             return roll(f, &d);
         }
+        /* V200ANIMALL: whatever else a key made of a good part of the screen: a form that went on to its next field, a page of
+           text that moved, a list at another letter. Not a line that the arrows go along or AC clears */
+        else if(!held && go_on && (rows_new > 60 || (lit_box.x1 && was_lit.x1 && memcmp(&lit_box, &was_lit, sizeof lit_box))) && k != K_AC && !(still && (k == K_LEFT || k == K_RIGHT || k == K_UP || k == K_DOWN))) return melt(f);
         if(!r) return false;
     }
     else if(kept && (style == ANIM_FADE || r == AN_THEME || r == AN_TAB)) diff(f);
@@ -1395,7 +1447,7 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
         if(o->y1 > g.r.y1) o->y1 = g.r.y1;
         if(o->x1 - o->x0 < 8) { o->x0 = g.r.x0; o->x1 = g.r.x1; }
         if(o->y1 - o->y0 < 4) { o->y0 = (int16_t)((g.r.y0 + g.r.y1) / 2 - 2); o->y1 = (int16_t)(o->y0 + 4); }
-        if(g.back && style != ANIM_FADE) send_outside(f, &g.r);
+        if((g.back || instead) && style != ANIM_FADE) send_outside(f, &g.r);
         go(f, &g, style);
         if(r == AN_POPUP && shake && !key_fresh_down()) shake_it(f, &g.r);
         return false;
@@ -1441,6 +1493,7 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     int r = kind();
     box_t from = lit_was, before = lit_was;
     bool cut = false;
+    rows_new = 0;
     /* a popup's list names its own lit row: what it opened from is the screen's */
     if(r == AN_POPDOWN) from = lit_box;
     part0 = y0;
@@ -1460,6 +1513,11 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     ring_was = ring;
     if(!ring_px) ring.x1 = 0;                   /* (a card says it each time it is drawn) */
     if(os_cur_app < 0 && !dims) home_was = home_box; else home_was.x1 = 0;
+    anim_viewed = view && view_was;
+    if(!dims) { view_was = view; home_shown = at_home; }
+    if((r || rows_new > 60) && os_key_last != K_HOME) fresh = false;       /* (a key's first new screen: what comes by itself after it is not its) */
+    line_was = line_here;
+    view = line_here = at_home = false;
     none = cleared = shake = tick = going_back = false;
     settle.x1 = lit_box.x1 = tog.x1 = 0;        /* (a popup draws its list again without dimming what is behind it again) */
     if(!cut && !all_sent && held && anim_on() && !y0 && y1 == H - 1) {
@@ -1475,6 +1533,7 @@ int anim_frame(uint16_t const *f, int y0, int y1)
 bool anim_rows_ok(void) { return !gl.on && (!anim_on() || (((was && was_ok) || owed) && key_held_ms() > 0)); }
 void anim_wait(void)
 {
+    fresh = false;
     int left = owed ? key_repeat_left() : -1;
     if(owed && (left < 0 || left > HOLD_STEP)) anim_keep(owed);
     if(!gl.on || key_fresh_down()) return;

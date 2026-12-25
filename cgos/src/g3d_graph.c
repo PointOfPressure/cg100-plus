@@ -11,6 +11,7 @@
 #include "lines.h"
 #include "vars.h"
 #include "menuanim.h"
+#include "parts.h"
 
 #define NEXTBACK "\xE6\xE3: Next, \xE6\xE4: Back"
 #define MOVE_CS "\xE6\xE3/\xE6\xE4: Move cross section"
@@ -33,6 +34,7 @@ static uint16_t *kept;
 static enum { PLOT_NONE, PLOT_QUICK, PLOT_FULL } kept_is;
 static int kept_stage;                  /* the points' stage it was drawn at */
 static bool settled;                    /* AC: what there is is enough */
+static bool no_room;                    /* V200G3DBOX: no memory for the picture: the tab is left with a message, not with an empty box */
 static int kept_theme = -1;
 static bool kept_smooth;                /* V200SMOOTH: Graph Lines as it was */
 #define PAGE (sizeof(uint16_t) * DWIDTH * DHEIGHT)
@@ -185,6 +187,7 @@ static void draw_plot(uint16_t *to, bool quick, bool (*step)(int, int))
     if(to == gint_vram) drect(FR_X, FR_Y + 23, FR_X + FR_W - 1, FR_Y + FR_H - 1, g3_page);
     else for(; p < end; p += 6) p[0] = p[1] = p[2] = p[3] = p[4] = p[5] = two;
     bool whole = g3_render(to, quick, step);
+    if(raw) no_room = g3_no_room;
     if(to != kept) return;
     kept_is = !whole ? PLOT_NONE : quick ? PLOT_QUICK : PLOT_FULL;
     kept_stage = stage;
@@ -194,7 +197,7 @@ static void draw_plot(uint16_t *to, bool quick, bool (*step)(int, int))
 /* the plot drawn before it is shown (g3_make, whose bar counts it); false: stopped */
 bool g3_plot(bool quick, bool (*step)(int, int))
 {
-    if(!kept) kept = malloc(PAGE + 6 * sizeof(num_t));
+    if(!kept) kept = part_malloc(PAGE + 6 * sizeof(num_t));
     if(kept) draw_plot(kept, quick, step);
     return !kept || kept_is != PLOT_NONE;
 }
@@ -204,7 +207,7 @@ static bool awake(int done, int of) { (void)done; (void)of; key_fresh_down(); re
 
 static void picture(void)
 {
-    if(!kept) { kept = malloc(PAGE + 6 * sizeof(num_t)); stale(); }
+    if(!kept) { kept = part_malloc(PAGE + 6 * sizeof(num_t)); stale(); }
     if(kept_theme != theme_cur || kept_smooth != ln_smooth()) stale();
     if(raw && kept && kept_is == PLOT_NONE) draw_plot(kept, g3_in_steps(), awake);
     if(!again) os_clear();
@@ -310,8 +313,10 @@ static bool finer(void) { return g3_in_steps() && kept && !settled && (kept_is !
 static void show(void (*scr)(void), bool same)
 {
     again = same;
+    anim_view();                /* V200ANIMALL: it turns in its place */
     scr();
-    if(again) os_update_rows(FR_Y + 23, FR_Y + FR_H - 1, FR_X, FR_X + FR_W - 1);
+    if(no_room) ;
+    else if(again) os_update_rows(FR_Y + 23, FR_Y + FR_H - 1, FR_X, FR_X + FR_W - 1);
     else dupdate();
     again = false;
 }
@@ -322,6 +327,7 @@ static int look(void (*scr)(void))
 {
     static void (*shown)(void);
     show(scr, (key_held_ms() > 0 || turned_only) && scr == shown);
+    if(no_room) return K_BACK;          /* out of a tool, and out of the tab */
     shown = scr;
     turned_only = false;
 #ifdef M2_HOST
@@ -358,6 +364,7 @@ static int look(void (*scr)(void))
         }
         if(draw && !key_due()) {
             draw_plot(kept, false, no_key);
+            if(no_room) return K_BACK;
             if(kept_is == PLOT_FULL) show(scr, true);
         }
         if(key_due()) {
@@ -427,6 +434,7 @@ static void spin(int way)
         if(way < 2) g3_theta = turn180(t0 + a); else g3_phi = turn360(p0 - a);
         stale();
         picture();
+        if(no_room) return;
         g3_status();
         busy_draw(n++ >> 1);
         dupdate();
@@ -927,8 +935,9 @@ static void range_check(void)
     else tabs = false;
 }
 
-void g3_graph_tab(void)
+bool g3_graph_tab(void)
 {
+    no_room = false;
     bool plain = false;                 /* the last screen had no tab bar and no S or A in the status bar */
     if(check) { check = false; range_check(); }
     while(!g3_go_home && g3_is_live()) {
@@ -952,4 +961,5 @@ void g3_graph_tab(void)
     kept = NULL;
     settled = false;
     stale();
+    return !no_room;
 }

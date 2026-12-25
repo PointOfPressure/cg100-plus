@@ -1269,17 +1269,20 @@ void m2_blink_char(int w)
     b->bot = (int16_t)y1;
 }
 
-bool m2_blink_live(void)
+/* is it on the screen? (only asked: V200ANIMALL asks in the middle of a glide, when it is drawn somewhere else for a moment) */
+bool m2_blink_shown(void)
 {
-    m2_blink_t *b = &m2_blink;
+    m2_blink_t const *b = &m2_blink;
     if(!b->w || b->gen != key_gen) return false;
     uint16_t const *want = b->off ? b->under : b->bar;
-    for(int y = 0; y < b->h; y++)
-        if(memcmp(gint_vram + (b->y0 + y) * DWIDTH + b->x0, want + y * b->w, b->w * sizeof(uint16_t))) {
-            b->w = 0;           /* drawn over (a popup, another frame): not ours to blink */
-            return false;
-        }
+    for(int y = 0; y < b->h; y++) if(memcmp(gint_vram + (b->y0 + y) * DWIDTH + b->x0, want + y * b->w, b->w * sizeof(uint16_t))) return false;
     return true;
+}
+bool m2_blink_live(void)
+{
+    if(m2_blink_shown()) return true;
+    if(m2_blink.gen == key_gen) m2_blink.w = 0;         /* drawn over (a popup, another frame): not ours to blink */
+    return false;
 }
 
 bool m2_blinking;               /* V200CASIOLINK: only the cursor goes to the panel: no new picture for a computer (theme.c) */

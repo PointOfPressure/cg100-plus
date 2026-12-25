@@ -48,8 +48,10 @@ extern int g3_cross;                    /* 0-2: Draw Cross Section's X, Y, Z; -1
 extern double g3_cross_at;
 extern uint16_t g3_page, g3_ink;        /* the page's colour and black's: the theme's own */
 /* the picture into to, a page as gint_vram, whose plot is clean. quick: while it is turned (to: memory that can be read fast);
-   else in full. step(work done, of) is asked every now and then: false stops a full one, and g3_render is false */
+   else in full, or quickly if there is no memory for that. step(work done, of) is asked every now and then: false stops a full one,
+   and g3_render is false. So it is when there is no memory for any picture (g3_no_room): then nothing is drawn, not the box either */
 bool g3_render(uint16_t *to, bool quick, bool (*step)(int done, int of));
+extern bool g3_no_room;
 int g3_render_ms(void);                 /* about how long a full picture will take */
 extern bool g3_frame_only;
 void g3_draw_free(void);
@@ -61,7 +63,7 @@ int g3_grid_steps(int i, bool second);  /* Trace's steps along the first or the 
 void g3_grid_at(int i, int a, int b, double *u, double *v);
 
 //--- g3d_graph.c --------------------------------------------------------------------------
-void g3_graph_tab(void);                /* until it is left */
+bool g3_graph_tab(void);                /* until it is left; false: there is no memory for the picture */
 bool g3_view_window(void (*under)(void), bool with_draw, bool angles_now);
 void g3_status(void);
 void g3_tabs(int lit);

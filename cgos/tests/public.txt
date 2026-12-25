@@ -205,6 +205,7 @@ v1smalltest 45 2 708 image
 v1solve2test 79 0 3
 v1solvetest 127 0 4
 v1trigtest 142 0 3
+v200animalltest 66 0 90
 v200animtest 165 2 96 image emulator
 v200aqafmtest 208 0 7
 v200aqamathstest 79 0 3
@@ -219,6 +220,7 @@ v200dimtest 1186 24 50 image
 v200disctest 1550 0 15
 v200edgestest 669 86 224 image
 v200fmoptstest 156 0 13
+v200g3dboxtest 168 0 9 emulator
 v200g3dtest 142 0 6 emulator
 v200geomboxtest 161 0 33
 v200holdtest 162 28 21 image counter

@@ -107,6 +107,7 @@ typedef struct { int x0, y0, w, h; unsigned gen; bool off, text, ins, lit; uint8
     uint16_t under[M2_BLINK_PX], bar[M2_BLINK_PX]; } m2_blink_t;
 extern m2_blink_t m2_blink;             /* w == 0: no cursor to blink */
 extern bool m2_cursor_off;              /* the cursor's place is worked out (m2_cursor_x) but nothing is drawn */
+bool m2_blink_shown(void);              /* ... only asked: nothing is forgotten */
 bool m2_blink_live(void);               /* a cursor drawn since the last key, still on the screen */
 void m2_blink_set(bool off);            /* hide (off) or show it, and send the box to the display */
 void m2_blink_key(void);                /* a key goes to the app: the cursor is shown again */
