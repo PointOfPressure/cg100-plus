@@ -142,7 +142,7 @@ static void chain_power(cx a, cx u, int v)
     if(c_type(a) != C_POW || c_arg(a, 0) != u || !c_integer(c_arg(a, 1), &n) || n == 0 || n == 1) return;
     char nm[4] = "x";
     if(v == S_THETA) strcpy(nm, "\xe6G");
-    else if(v < 26) { nm[0] = (char)('A' + v); }
+    else if(v < 26) { nm[0] = cas_letter(v); }
     cx N = c_int(n), du = cas_diff(u, v);
     char t[100], e0[12], e1[12];
     snprintf(e0, sizeof e0, n < 0 ? "\x87%d" : "%d", (int)(n < 0 ? -n : n));       /* the powers as written: (sin θ)⁻¹ */
@@ -207,7 +207,7 @@ static bool trig_quotient(cx a, int v)
     if(kind < 0) return false;
     char nm[4] = "x";
     if(v == S_THETA) strcpy(nm, "\xe6G");
-    else if(v < 26) nm[0] = (char)('A' + v);
+    else if(v < 26) nm[0] = cas_letter(v);
     static char const *const def[4] = { "tan(@)=" QFR "sin(@)" QOV "cos(@)" QEN, "cot(@)=" QFR "cos(@)" QOV "sin(@)" QEN,
                                          "sec(@)=" QFR "1" QOV "cos(@)" QEN, "cosec(@)=" QFR "1" QOV "sin(@)" QEN };
     static char const *const uv[4] = { "Quotient rule: u=sin(@), v=cos(@)", "Quotient rule: u=cos(@), v=sin(@)",
@@ -389,7 +389,7 @@ static void log_solve(cx a, int v)
         /* CRITCALCFIX: the numbers put in: x = (-(-1) +- sqrt 5)/(2x1) */
         char t[60], nm[4];
         sym_txt(v, nm);
-        snprintf(t, sizeof t, "%s = \x01%s\xb1\x05\x06" "1\x03\x02" "2\xa9\x06" "2\x03", nm, c_is(c[1], 0) ? "" : "-\x06" "0");
+        snprintf(t, sizeof t, "%s = \x01%s\xe5\xbe\x05\x06" "1\x03\x02" "2\xa9\x06" "2\x03", nm, c_is(c[1], 0) ? "" : "-\x06" "0");
         cas_work_text("", t, (cx[]){ c[1], D, c[2] }, 3);
         return;
     }
@@ -418,7 +418,7 @@ static bool log_eq_shown;           /* its lines show log x, not ln x/ln 10 */
 static int eq_sym = S_X;            /* the unknown solve( found (Show That's equation) */
 static void sym_txt(int v, char *nm)
 {
-    if(v >= 0 && v < 26) { nm[0] = (char)('A' + v); nm[1] = 0; }
+    if(v >= 0 && v < 26) { nm[0] = cas_letter(v); nm[1] = 0; }
     else if(v == S_THETA) strcpy(nm, "\xe6\x47");
     else strcpy(nm, "x");
 }
@@ -1418,7 +1418,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             if(c_type(a) == C_REL) { *code = EV_MATH; ev_reason = DIFF_EQ_WHY; return true; }
             bool own = *s != ',' && cas_main_symbol(a) >= 0;     /* EDXFIX5: diff(U^2) was 0 */
             int v = arg_symbol(&s, own ? cas_main_symbol(a) : S_X);
-            if(own && v != S_X && v < 26) snprintf(cas_note, sizeof cas_note, "d/d%c", 'A' + v);
+            if(own && v != S_X && v < 26) snprintf(cas_note, sizeof cas_note, "d/d%c", cas_letter(v));
             int64_t nd = 1;
             if(v >= 0 && *s == ',') {           /* AS2: diff(f, x, 2): the second derivative */
                 s++;
@@ -2192,7 +2192,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             if(formed) a = formed;
             /* EDXCALC: dy/dt with t typed as T, and no x: T is the time, not a constant */
             bool in_t = !formed && c_free_of(a, S_X) && !c_free_of(a, 19);
-            if(in_t) cas_work("T is the variable: dY/dT=", a);
+            if(in_t) cas_work(cas_work_lower ? "t is the variable: dy/dt=" : "T is the variable: dY/dT=", a);
             r = cas_dsolve(a, in_t ? 19 : S_X, 24, x0, y0);
             if(r && formed && !cas_error) r = cas_de_back(r, dep, ind);
             if(!r && !cas_error) { *code = EV_MATH; ev_reason = "Not separable or linear in Y"; return true; }
@@ -2528,12 +2528,28 @@ void cas_work_row_text(int i, char *out, int size)
 }
 
 static void render_work_(void);
+/* a line's own Y ("General solution: Y=") as its values' */
+static void small_y(expr_t *e)
+{
+    for(int i = 0; i < e->n; i++) {
+        item_t *it = &e->it[i];
+        if(it->kind == IT_CHAR && it->code == 'Y' && !(i + 1 < e->n && e->it[i + 1].kind == IT_CHAR && e->it[i + 1].code >= 'a' && e->it[i + 1].code <= 'z')) it->code = 'y';
+        if(it->kind == IT_CHAR) continue;
+        if(it->a) small_y(it->a);
+        if(it->b) small_y(it->b);
+        if(it->c) small_y(it->c);
+        if(it->d) small_y(it->d);
+    }
+}
 void cas_render_work(void)
 {
     bool w0 = cas_show_work, p0 = cas_show_posfirst, r0 = cas_show_recip;
     cas_show_work = true;
     cas_show_posfirst = cas_work_posfirst || cas_rows_posfirst;
+    cas_row_lower = cas_work_lower;
     render_work_();
+    if(cas_row_lower) for(int i = 0; i < cas_work_nrows; i++) small_y(cas_work_rows[i]);
+    cas_row_lower = false;
     cas_show_work = w0;
     cas_show_posfirst = p0;
     cas_show_recip = r0;

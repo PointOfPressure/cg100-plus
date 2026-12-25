@@ -80,7 +80,7 @@ static void roots_lines(cx roots, int s)
     char t[100];
     int k = 0;
     for(int i = 0; i < n; i++) {
-        k += snprintf(t + k, sizeof t - k, i ? " or %c = " : "%c = ", s == S_X ? 'x' : s < 26 ? 'A' + s : '?');
+        k += snprintf(t + k, sizeof t - k, i ? " or %c = " : "%c = ", s == S_X ? 'x' : s < 26 ? cas_letter(s) : '?');
         t[k++] = 6; t[k++] = (char)('0' + i); t[k] = 0;
     }
     cas_work_text("Solve:", t, re, n);

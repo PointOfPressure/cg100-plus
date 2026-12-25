@@ -109,7 +109,7 @@ static void lname(int s, char *o)
 {
     if(s == S_X) strcpy(o, "x");
     else if(s == S_THETA) strcpy(o, "\xe6\x47");
-    else if(s >= 0 && s < 26) { o[0] = (char)('A' + s); o[1] = 0; }
+    else if(s >= 0 && s < 26) { o[0] = cas_letter(s); o[1] = 0; }
     else strcpy(o, "n");
 }
 
@@ -450,6 +450,7 @@ static int parity_case(cx e, int sym, int M, int odd, char const *n)
     char t[120], mm[4];
     lname(M, mm);
     snprintf(t, sizeof t, "%s %s, %s = %s: " R0, n, odd ? "odd" : "even", n, odd ? (M == 12 ? "2M + 1" : "2K + 1") : (M == 12 ? "2M" : "2K"));
+    { char *q2 = strstr(t, "= 2"); if(q2) q2[3] = mm[0]; }              /* (its letter as the values have it) */
     cas_work_text("", t, (cx[]){ g }, 1);
     cas_work_text("", p ? "= 2(" R0 ") + 1: odd" : "= 2(" R0 "): even", (cx[]){ q }, 1);
     return (int)p;

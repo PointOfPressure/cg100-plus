@@ -664,7 +664,7 @@ static cx integ(cx f, int s)
                     char t[80], nm[3] = "\x90";
                     int n = 0;
                     if(s == S_THETA) strcpy(nm, "\xe6\x47");
-                    else if(s < 26) nm[0] = (char)('A' + s);
+                    else if(s < 26) nm[0] = cas_letter(s);
                     else if(s == S_R) nm[0] = 'r';
                     for(char const *p = trig_std; *p && n < (int)sizeof t - 3; p++) {
                         if(*p == '@') for(char const *q = nm; *q && n < (int)sizeof t - 3; q++) t[n++] = *q;

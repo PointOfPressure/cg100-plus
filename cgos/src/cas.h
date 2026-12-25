@@ -319,6 +319,10 @@ extern char cas_statpts_kind[8];
 extern bool cas_statpts_flat;           /* CRITCALCFIX: y = a number: a horizontal line */
 cx cas_unit_value(cx a);                /* a number with sin, cos, tan or an inverse in it as a decimal when the setting isn't Radian (calculus is) */
 extern bool cas_work_radians;           /* the Working's values that way too */
+/* CRITCALCFIX: Calculate's Working writes a letter as the line shows it (Lowercase Letters: y). cas_work_lower: asked for;
+   cas_row_lower: a row is being written; cas_letter: the letter for a line's text */
+extern bool cas_work_lower, cas_row_lower;
+char cas_letter(int s);
 extern bool cas_simult_steps;           /* simult(): the elimination line by line */
 extern bool cas_show_logb;            /* PFIX4: ln a / ln b (b whole) shown as log_b a (logcombine / simplify on typed logs) */
 extern int cas_log_groups;

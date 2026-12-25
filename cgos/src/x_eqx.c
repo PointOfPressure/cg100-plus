@@ -3747,6 +3747,58 @@ static expr_t *point_decimal(expr_t const *x)
     if(!any || parts < 2) { m2_free(o); return NULL; }
     return o;
 }
+/* CRITCALCFIX: an answer's "(b) ": the letter of the part of the Working it comes from; 0: none */
+static int row_letter(row_t const *r)
+{
+    char const *l = r->lab;
+    if(l[0] == '(' && l[1] >= 'a' && l[1] <= 'h' && l[2] == ')' && l[3] == ' ') return l[1];
+    expr_t const *e = r->x;
+    if(l[0] || !e || e->n < 4) return 0;
+    for(int i = 0; i < 4; i++) if(e->it[i].kind != IT_CHAR) return 0;
+    return e->it[0].code == '(' && e->it[1].code >= 'a' && e->it[1].code <= 'h' && e->it[2].code == ')' && e->it[3].code == ' ' ? e->it[1].code : 0;
+}
+/* Letters that don't start at (a), or miss one, look like an answer lost: then none has one. And a number that would be
+   cut at the edge goes under its label, whole */
+static void tidy_answers(void)
+{
+    int last = 'a' - 1;
+    bool gap = false;
+    for(int i = 0; i < nrows; i++) {
+        int k = row_letter(&rows[i]);
+        if(!k) continue;
+        gap |= k > last + 1 || k < last;
+        last = k;
+    }
+    for(int i = 0; gap && i < nrows; i++) {
+        row_t *r = &rows[i];
+        if(!row_letter(r)) continue;
+        if(r->lab[0]) memmove(r->lab, r->lab + 4, strlen(r->lab + 4) + 1);
+        else m2_delete_range(r->x, 0, 4);
+    }
+    for(int i = 0; i < nrows && nrows < MAXR; i++) {     /* "(b) Displacement=150 m": one line of text */
+        expr_t *e = rows[i].x;
+        int at = -1, w, u, d;
+        if(!e || rows[i].lab[0]) continue;
+        m2_measure(e, &w, &u, &d);
+        if(RES_X + w <= at_right(359)) continue;         /* (RES_END) */
+        for(int k = 0; k < e->n; k++) { if(e->it[k].kind != IT_CHAR) { at = -1; break; } if(e->it[k].code == '=' && at < 0) at = k + 1; }
+        if(at < 1 || at >= e->n || at >= 30) continue;
+        int const c = e->it[at].code;
+        if(!((c >= '0' && c <= '9') || c == '-' || c == 0x87 || c == 0x99)) continue;
+        char t[64];
+        expr_t *head = m2_copy_range(e, 0, at);
+        if(!head) continue;
+        m2_to_linear(head, t, sizeof t);
+        m2_free(head);
+        int const was = nrows;
+        add_text(t, false);
+        if(nrows == was) return;
+        m2_delete_range(e, 0, at);
+        row_t const l = rows[nrows - 1];
+        memmove(rows + i + 1, rows + i, (nrows - 1 - i) * sizeof *rows);
+        rows[i++] = l;
+    }
+}
 static bool solve_execute(void)
 {
     static xs_sink_t const sink = { sv_value, sv_shown, sv_line };
@@ -3789,6 +3841,7 @@ static bool solve_execute(void)
         m2_free(d);
     }
     ev_angle = ang;
+    tidy_answers();
     res_head = nrows;
     res_first = 0;
     m2_free(work_q);
@@ -4193,6 +4246,7 @@ static bool run_cmd(char const *cmd)
     cas_keep_ans = true;
     cas_show_paren = which >= X_VANGLE;     /* HOMES2: (1, 2, 3), not braces, in the Working */
     cas_show_lower = which >= X_DIVA && !caps() && which != X_IFORM;    /* ... and its letters as on the Result (w, k; the lines' L, M stay) */
+    cas_work_lower = os_extras && m2_lower && which != X_SOLVE && which != X_IFORM;      /* CRITCALCFIX: ... and y small where it is typed small */
     int ang = ev_angle;
     if(which == X_VANGLE) ev_angle = ANGLE_DEG;      /* EDXFIX5: its rows and its Working are in degrees (the command follows Angle) */
     bool ok = which == X_LINES ? lines_line(&code) : which == X_AREA ? area_line(&code) : cas_line(cmd, out, &code);
@@ -4211,7 +4265,7 @@ static bool run_cmd(char const *cmd)
         }
         else if(o2) { m2_free(o2); m2_clear(out); ok = cas_line(cmd, out, &code); }     /* the first way's Working back */
     }
-    cas_show_paren = cas_show_lower = false;
+    cas_show_paren = cas_show_lower = cas_work_lower = false;
     cas_keep_ans = false;
     if(!ok || code != EV_OK) {
         m2_free(out);

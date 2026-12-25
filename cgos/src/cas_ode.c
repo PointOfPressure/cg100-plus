@@ -117,7 +117,7 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
         if(is_ln_abs(l, &in) && cas_poly(in, Ys, co, 1) == 1 && c_free_of(co[0], xs)) {
             cx e = exp_of(c_div(G, k));
             r = c_rel(R_EQ, Y, cas_simplify(c_div(c_sub(c_mul(CA, e), co[0]), co[1])));
-            cas_work("Take e of both sides (A = \xb1" "e^C):", r);
+            cas_work(cas_work_lower ? "Take e of both sides (a = \xe5\xbe" "e^C):" : "Take e of both sides (A = \xe5\xbe" "e^C):", r);
             return x0 ? fix_constant(r, Ys, xs, x0, y0, CA) : r;
         }
         cx sol = cas_solve(c_rel(R_EQ, H, c_add(G, CC)), Ys);
@@ -296,7 +296,7 @@ cx cas_dsolve2(cx a, cx b, cx c, cx f, int xs, int Ys, cx y0, cx dy0)
     }
     else {
         cx p = c_div(c_neg(b), two_a), q = cas_simplify(c_div(c_sqrt(c_neg(D)), two_a));
-        cas_work("Roots m=p\xb1qi, p=", p);
+        cas_work("Roots m=p\xe5\xbeqi, p=", p);
         cas_work("q=", q);
         CF = c_mul(c_pow(c_sym(S_E), c_mul(p, X)), c_add(c_mul(CA, c_fn(F_COS, c_mul(q, X))), c_mul(CB, c_fn(F_SIN, c_mul(q, X)))));
     }
