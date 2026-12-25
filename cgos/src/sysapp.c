@@ -1051,7 +1051,7 @@ static os_next_t user_page(void)
         else if(k == K_OK || k == K_EXE) usel ^= 1;
         else {
             char c = ualock ? alpha_char(k) : digit_char(k);
-            if(c && n < UN_MAX) { s[n] = c; s[n + 1] = 0; }
+            if(c && n < UN_MAX) { s[n] = c; s[n + 1] = 0; os_typed(); }
         }
     }
     user_save();
@@ -1140,6 +1140,7 @@ static cgrow_t const cg_all[] = {
     { "Effect", PG_OFF, CK_LIST, SI_OFFFX },
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
     { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ },            /* V102; here since V200UX (Sayer, 25 Dec) */
+    { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP },                 /* V200CATBACK (keywait.c) */
     { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
     { "CG100+ Help", PG_CG, CK_PAGE, CG_HELP },
     { "Level", PG_CG, CK_LIST, SI_LEVEL },

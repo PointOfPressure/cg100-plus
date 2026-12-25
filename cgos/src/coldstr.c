@@ -28,7 +28,7 @@ int cold_unpack(void)
 #endif
 }
 
-uint8_t late_quiet, late_runs;
+uint8_t late_quiet;
 #if defined CG_COLD || defined CG_LATE_TEST
 static late_t const *there, *at_work;       /* of the packs that share the area: the one in it, the one whose code runs */
 #ifdef CG_LATE_TEST
@@ -38,7 +38,6 @@ static void late_unpack(late_t const *p, late_t const *over)
 {
     if(!p->z) { part_need(p); return; }         /* (a part: its file, parts.h) */
     if(over) *over->done = 0;
-    late_runs++;
     *p->done = zinflate_late(p->ram, p->len, p->z, p->zlen) == p->len;      /* (coldlink.py checked the stream) */
     /* code: out of the data cache to the memory, then what the instruction cache has of the pack before it is dropped */
     uint8_t *end = p->ram + p->len;
@@ -54,7 +53,6 @@ uint8_t *late_copy(late_t const *p)
     if(n < p->len) n += 258;
     if(n > p->len) n = p->len;
     uint8_t *m = malloc((size_t)n);
-    late_runs++;
     if(m) zinflate_late(m, n, p->z, p->zlen);
     return m;
 }

@@ -106,7 +106,7 @@ has the arrow of a row that opens something.
 
 ## Checked
 
-- `crithomefixtest` (new, 225 checks): the names, 61 maths words, findings 2 to 13. On the build before, it fails.
+- `crithomefixtest` (new, 227 checks): the names, 61 maths words, findings 2 to 13. On the build before, it fails.
 - The simulator in light, OLED, Amber with Full Screen, and Femboy Dark: tour, theme name, Battery Log, the cable's box, search: looked at.
 - `costtest`: the same keys as `main` are over their old cost, none by more than before.
 - **Not checked on a real calculator**: the cable (a line is in the list of checks for one).

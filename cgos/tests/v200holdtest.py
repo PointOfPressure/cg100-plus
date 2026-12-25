@@ -96,7 +96,7 @@ STAY = [
     ('plus-typed', 'calc', '1', 'PLUS'), ('minus-typed', 'calc', '1', 'MINUS'), ('letter', 'os', 'CATALOG', '5'), ('tools', 'calc', '', 'TOOLS'),
 ]
 for name, app, pre, key in STAY:
-    a, log, rc = run(app, pre + ' %s:3000' % key, {'SIM_TEXTLOG': '1'})
+    a, log, rc = run(app, pre + ' %s:3000' % key, {'SIM_TEXTLOG': '1', 'SIM_KEYREP': '0'})      # (V200CATBACK: a key that types: v200keyreptest)
     b = run(app, pre + ' ' + key)[0]
     check('stays-' + name, rc == 0 and a == b and not repeats(log), '%s held 3 s: one press' % key)
 ENDS = [('question', 'os', QUEST + ' EXE'), ('catalog-all', 'calc', 'CATALOG UP OK'), ('settings', 'calc', 'SETTINGS'), ('home-search', 'os', 'CATALOG'),

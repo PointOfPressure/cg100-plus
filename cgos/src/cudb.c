@@ -142,15 +142,20 @@ static void add_files(int where, bool indexed)
     free(f);
 }
 
-static void read_index(void)
+/* stop: for HOME's search only: a BACK, HOME or AC ends it (V200CATBACK: no key is seen while the OS reads, so between two reads); false: it did */
+static bool read_index(bool stop)
 {
     nent = 0;
     version_state = add_index(0);
+    if(stop && os_leaving()) return false;
     int mine = add_index(1);
     int first = nent;
+    if(stop && os_leaving()) return false;
     add_files(0, version_state != 0);
+    if(stop && os_leaving()) return false;
     add_files(1, mine > 0 || mine == CUDB_NEWER);
     qsort(ent + first, nent - first, sizeof *ent, by_title);
+    return true;
 }
 
 /* a file whose text is looked through: one the viewers open as text */
@@ -492,7 +497,7 @@ static void tools(void)
         static char const *const ok[2] = { "OK", "Cancel" };
         if(popup_ask("Delete?", ok, 2, redraw_list) == 0) {
             delete_entry(&ent[shown[sel]]);
-            read_index();
+            read_index(false);
             filter();
         }
     }
@@ -530,7 +535,7 @@ bool cudb_run(void)
     from_home = open_word[0] != 0;
     strcpy(word, open_word);
     open_word[0] = 0;
-    read_index();
+    read_index(false);
     if(from_home) draw_list();              /* (what a long search is said over) */
     filter();
     if(from_home && !word[0]) t = "";       /* stopped: HOME's search again */
@@ -586,7 +591,7 @@ int cudb_search_titles(char ***out)
     if(ent) return 0;                       /* (My files is open: not from HOME) */
     ent = malloc(CUDB_LIST * sizeof *ent);
     if(!ent) return 0;
-    read_index();
+    if(!read_index(true)) { free(ent); ent = NULL; nent = 0; return -1; }
     size_t size = nent * sizeof(char *);
     for(int i = 0; i < nent; i++) { size += strlen(ent[i].title) + 1; cudb_texts += has_text(&ent[i]); }
     char **t = malloc(size + 1);
@@ -1521,7 +1526,7 @@ static void add_files_screen(void)
 {
     if(link_flash(add_files_draw) == LINK_HOME) go_home = true;    /* (usblink.c: Link's USB Flash is this too) */
     /* the files that came in */
-    read_index();
+    read_index(false);
     filter();
     sel = top = 0;
 }

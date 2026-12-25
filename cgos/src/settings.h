@@ -145,6 +145,9 @@ enum {
        for an older CG100+), 1 not taken, 2 + its board. Not rows: My Subjects. NSJ_MAX of them, some for subjects to come. Appended */
 #define NSJ_MAX 12
     SI_SUBJ, SI_SUBJ_LAST = SI_SUBJ + NSJ_MAX - 1,
+    /* V200CATBACK: System > CG100+ > Key Repeat (1 On, the default; 0 Off): a key held in a line goes on typing (keywait.c os_typed).
+       + on only. Appended: older files load as On */
+    SI_KEYREP,
     SI_COUNT
 };
 

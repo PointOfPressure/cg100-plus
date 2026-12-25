@@ -77,6 +77,15 @@ static bool modifier(int k)
     return true;
 }
 
+/* V200CATBACK: a key held types on with the ALPHA or SHIFT it was pressed with */
+static void mod_again(int k)
+{
+    static bool sh;
+    static uint8_t al;
+    if(os_type_again()) { shift = sh; alpha = al; }
+    else if(k != K_SHIFT && k != K_ALPHA) { sh = shift; al = alpha; }
+}
+
 /* a small a in the status bar's icons (the OS's: one bit a pixel, 10 rows) */
 static void mod_icon(void)
 {
@@ -554,6 +563,7 @@ static void set_text(char const *name, char const *t, int n)
 /* File Name: with the Editor's letters (measured) */
 static int name_type(int k)
 {
+    mod_again(k);
     if(modifier(k)) return -1;
     bool sh = shift;
     shift = false;
@@ -1090,7 +1100,7 @@ static bool is_move(int k) { return k == K_LEFT || k == K_RIGHT || k == K_UP || 
 static void editor_type(char const *s)
 {
     char const *bar = strchr(s, '|');
-    if(!bar) { type_text(s, (int)strlen(s)); return; }
+    if(!bar) { if(type_text(s, (int)strlen(s)) && !s[1]) os_typed(); return; }
     char pre[8];
     int n = (int)(bar - s);
     memcpy(pre, s, n);
@@ -1102,6 +1112,7 @@ static int wait_key(void)
     os_mod_own = true;
     int k = key_wait();
     os_mod_own = false;
+    mod_again(k);
     if(k == K_HOME) home = true;
     return k;
 }
@@ -1112,7 +1123,7 @@ static void editor(void)
     draw_editor(true);
     dupdate();
     int k = wait_key();
-    key_no++;
+    if(!os_type_again()) key_no++;      /* (held: one Undo) */
     if(k == K_HOME) return;
     if(k == K_UNDO || k == K_REDO) { cand = -1; shift = clip = false; undo(k == K_REDO); return; }
     if(modifier(k)) return;
@@ -1156,7 +1167,7 @@ static void editor(void)
         if((alpha == AL_UP || alpha == AL_LOCK_UP) && c >= 'a' && c <= 'z') c -= 32;
         if(alpha == AL_LOW || alpha == AL_UP) alpha = AL_OFF;
         cand = -1;
-        type_text(&c, 1);
+        if(type_text(&c, 1)) os_typed();
         if(idch(c)) suggest();
         return;
     }
@@ -1425,7 +1436,7 @@ static void line_word(char const *pre, char const *post)
 static void line_type(char const *s)
 {
     char const *bar = strchr(s, '|');
-    if(!bar) { line_put(s, (int)strlen(s)); return; }
+    if(!bar) { if(line_put(s, (int)strlen(s)) && !s[1]) os_typed(); return; }
     char pre[8];
     memcpy(pre, s, bar - s);
     pre[bar - s] = 0;
@@ -1514,7 +1525,7 @@ static void shell(void)
         if((alpha == AL_UP || alpha == AL_LOCK_UP) && c >= 'a' && c <= 'z') c -= 32;
         if(alpha == AL_LOW || alpha == AL_UP) alpha = AL_OFF;
         sh_sel = -1;
-        line_put(&c, 1);
+        if(line_put(&c, 1)) os_typed();
         return;
     }
     py_word_t w;

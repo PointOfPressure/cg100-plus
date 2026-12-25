@@ -112,6 +112,9 @@
 - v200realtest.py (V200REAL): what stopped CG100+ on a real calculator on 24 Dec 2026, in the emulator: memory that runs short, a loop that
   never ends (cgos/src/stall.c: the message after 20 s, AC, the record), a computer on the cable that sends a request twice. Needs the
   emulator's USB host (the branch its docstring names; CG_REAL_EMU). A minute. `CG_REAL_G3A=..` runs it on another build
+- v200keyreptest.py (V200CATBACK): a key that types, held, goes on typing: every key, every kind of field, SHIFT and ALPHA, one undo, what must not
+  repeat, + off, the setting and its file. v200catbacktest.py: the calculator's build in the emulator: BACK at every 10 ms after CATALOG in each
+  animation style, HOME, AC and the next letter while the search works, every pop-up, a storage 20 times as slow, rolled and held keys. A minute
 - v200stoptest.py (V200STOP): long work of every app stopped with AC at several looks (simulator, SIM_STOPAT), the answer after it,
   "Break" against the OS's frames (v200stop_ref); in cgemu with both builds the time from AC, the busy ring's moment, place and
   turning, memory after many stops. About 10 minutes; `v200stoptest.py stop ans casio` is the simulator's part, a minute

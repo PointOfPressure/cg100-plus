@@ -1080,11 +1080,11 @@ static void draw_result(void)
 
 //--- Working ------------------------------------------------------------------------------
 /* V200UX: TOOLS > Show Working on Polynomial's result, as on the Solver's and on an answer in Calculate: solve()'s lines for the
-   coefficients typed, then the roots. Worked out when it is asked for. (Simultaneous: simult() has no lines to show) */
+   coefficients typed. Worked out when it is asked for. CRITCALCFIX: Simultaneous too, with two or three unknowns: simult()'s lines */
 #include "cas.h"
 extern char working_title[48];
 void working_view(expr_t const *q, expr_t *const *work, int nwork);     /* calc.c */
-static bool work_offered(void) { return os_extras && type == TYPE_POLY && res_kind == EQ_OK && !res_complex && tab[type].num <= 3; }
+static bool work_offered(void) { return os_extras && (type == TYPE_POLY || type == TYPE_SIMUL) && res_kind == EQ_OK && !res_complex && tab[type].num <= 3; }
 
 /* the least whole number that clears the coefficients' fractions and decimals (1: none to clear, or roots and pi) */
 static int clears(value_t const *c, int n)
@@ -1120,6 +1120,40 @@ static expr_t *poly_line(int m, char *t, int size)
     m2_insert_string(&(cursor_t){ e, e->n }, "=0");
     return e;
 }
+/* Simultaneous: "simult(1*(1)*x+1*(1)*Y=1*(3),...)" into t, and the equations as they are shown */
+static expr_t *simul_line(char *t, int size)
+{
+    table_t const *g = &tab[type];
+    int len = snprintf(t, size, "simult(");
+    expr_t *e = m2_new(NULL, 0, false), *one = m2_new(NULL, 0, false);
+    bool ok = e && one;
+    for(int r = 0; ok && r < g->num; r++) {
+        int const from = len, m = clears(g->c[r], g->num);
+        for(int j = 0; j <= g->num && len < size; j++) {
+            char v[80] = "0";
+            value_t const c = g->c[r][j];
+            m2_clear(one);
+            ev_show(c, c.exact ? 1 : 2, one);
+            m2_to_ascii(one, v, sizeof v);
+            len += snprintf(t + len, size - len, "%s%d*(%s)%s%s", !j ? "" : j == g->num ? "=" : "+", m, v, j < g->num ? "*" : "", j == g->num ? "" : j ? var_letter[j] : "x");
+        }
+        ok = len < size - 2;
+        if(!ok) break;
+        cas_reset();
+        cx q = cas_parse(t + from);
+        ok = q && !cas_error && c_type(q) == C_REL;
+        if(!ok) break;
+        m2_clear(one);
+        cas_show(c_rel(R_EQ, cas_expand(c_arg(q, 0)), c_arg(q, 1)), one);
+        if(r) m2_insert_string(&(cursor_t){ e, e->n }, ", ");
+        append(e, one);
+        t[len++] = r + 1 < g->num ? ',' : ')';
+        t[len] = 0;
+    }
+    m2_free(one);
+    if(!ok) { m2_free(e); return NULL; }
+    return e;
+}
 /* "x=3 or x=2" */
 static expr_t *roots_line(void)
 {
@@ -1145,13 +1179,17 @@ static void show_work(void)
     value_t const ans = ev_ans;
     cas_keep_ans = true;
     work_begin();
-    bool ok = out && cas_here() && (q = poly_line(1, cmd + 6, sizeof cmd - 12));
-    if(ok && m > 1 && (first = poly_line(m, whole, sizeof whole - 12))) memcpy(cmd + 6, whole, strlen(whole) + 1);
-    if(ok) {
+    bool const simul = type == TYPE_SIMUL;
+    bool ok = out && cas_here() && (q = simul ? simul_line(cmd, sizeof cmd) : poly_line(1, cmd + 6, sizeof cmd - 12));
+    cas_work_lower = m2_lower;              /* CRITCALCFIX: y, as in the row above it */
+    if(ok && simul) ok = cas_line(cmd, out, &code) && code == EV_OK;
+    else if(ok && m > 1 && (first = poly_line(m, whole, sizeof whole - 12))) memcpy(cmd + 6, whole, strlen(whole) + 1);
+    if(ok && !simul) {
         memcpy(cmd, "solve(", 6);
         strcat(cmd, "=0,x)");
         ok = cas_line(cmd, out, &code) && code == EV_OK;
     }
+    cas_work_lower = false;
     how = work_end();
     cas_keep_ans = keep;
     ev_ans = ans;
@@ -1168,8 +1206,11 @@ static void show_work(void)
         }
         for(int i = 0; i < cas_work_nrows; i++) row[n++] = cas_work_rows[i];
         cas_work_nrows = 0;
-        if((row[n] = roots_line())) n++;
-        snprintf(working_title, sizeof working_title, "Working: Polynomial");
+        /* (solve() ends a quadratic with its roots itself: "x = 2 or x = 3") */
+        char last[24] = "";
+        if(n) m2_to_linear(row[n - 1], last, sizeof last);
+        if(!simul && strncmp(last, "x = ", 4) && strncmp(last, "\x90 = ", 4) && (row[n] = roots_line())) n++;
+        snprintf(working_title, sizeof working_title, simul ? "Working: Simultaneous" : "Working: Polynomial");
         working_view(q, row, n);
         working_title[0] = 0;
     }

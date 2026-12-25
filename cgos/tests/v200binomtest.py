@@ -114,7 +114,7 @@ def a_case(kind):
     return a, b, n, R.randint(2, 5)
 CASES = [a_case(k) for k in ['whole'] * 80 + ['negative'] * 80 + ['fraction'] * 80]
 CASES += [(Q(2), Q(3), Q(5), 3), (Q(1), Q(-5), Q(7), 3), (Q(2), Q(3), Q(-2), 3), (Q(4), Q(-3), Q(1, 2), 4)]
-got = cas(['binomial((%s)^(%s),x,%d)' % (lin(a, b), '(%d)/(%d)' % (n.p, n.q) if n.q > 1 else n, t) for a, b, n, t in CASES])
+got = cas(['binomial((%s)^(%s),x,%d)' % (lin(a, b), '(%d)/(%d)' % (n.p, n.q) if n.q > 1 else n, t - 1) for a, b, n, t in CASES])       # (CRITCALCFIX: the command's number is the highest power: t terms go to x^(t-1))
 def series(a, b, n, t):
     top = min(t - 1, int(n)) if n.is_integer and n > 0 else t - 1
     return sum(sp.binomial(n, k) * a ** (n - k) * b ** k * x ** k for k in range(top + 1))
@@ -125,7 +125,7 @@ for (a, b, n, t), (ans, work) in zip(CASES, got):
     try:
         shown = ans if whole else ans.strip('{}').rsplit(',', 1)[0]
         full = series(a, b, n, int(n) + 1) if whole else want
-        if not same(value(shown), full): why.append('answer ' + ans)
+        if not same(value(shown.replace('+...', '')), want): why.append('answer ' + ans)
         if not whole:                                       # |x| < |a/b|
             m = re.fullmatch(r'\(\x90\)<(.*)', ans.strip('{}').rsplit(',', 1)[1])
             if not m or value(m.group(1)) != abs(a / b): why.append('range ' + ans)
