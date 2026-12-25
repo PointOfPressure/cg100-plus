@@ -332,7 +332,7 @@ int list_page(int k, int sel, int top, int vis, int n);
    is there, in its text's colour (nothing with Show Option Numbers off). menu_num_key: the row of n that key k opens, or -1 */
 void menu_number(int x, int y, int i, uint16_t ink);
 int menu_num_key(int k, int n);
-/* for a list of n names over the whole screen: the font they all fit in, and where they begin after the number (18, as the OS's, when only that fits) */
+/* for a list of n names over the whole screen: its font, and where they begin after the number (18, as the OS's, when only that fits) */
 osfont_t menu_fit(char const *(*name)(int), int n, int *x);
 #define MENU_X (os_extras && !popup_num_dx() ? 21 : 18)          /* where the row's words begin */
 int popup_value_key(int k);        /* 1: k starts a number, -1: SHIFT or ALPHA, kept, 0: neither */
@@ -357,6 +357,7 @@ extern bool popup_art_whole;
 void popup_message(char const *l1, char const *l2, void (*behind)(void));
 void popup_message3(char const *l1, char const *l2, char const *l3, void (*behind)(void));
 extern int popup_msg3_y;
+extern bool popup_tip;          /* V200UX: set before a message that is a tip, not a mistake: a blue i, no red triangle */
 struct expr;
 /* The list popups' colour swatches: a label "\x03<n>Name" draws swatch n */
 #define POPUP_COLOURS 7
@@ -403,6 +404,7 @@ void popup_progress(char const *name, int permille);
 void popup_progress_bar(int permille, int was);     /* only its bar, longer than it was */
 void popup_csv_error(int row, int col, void (*behind)(void));
 bool popup_filename(char const *label, char *name, int max, void (*behind)(void));
+extern bool popup_filename_end;     /* V200UX: it opens with the cursor after the old name */
 extern bool popup_filename_space;   /* V200NOTEFIND: [.] types a space */
 extern bool popup_filename_empty;   /* V101GEOM3: EXE with nothing typed is taken */
 extern char const *popup_filename_title;

@@ -85,7 +85,9 @@ PICK = ['HOME', 'CATALOG'] + word('question') + ['EXE']
 def form(t, *f):
     """a type by its words, its fields: None empty, a number: that many DOWN in a choice, else typed"""
     ks = PICK + word(t) + ['EXE']
-    for v in f: ks += ['EXE'] if v is None else ['EXE'] + ['DOWN'] * v + ['EXE'] if isinstance(v, int) else tok(v) + ['EXE']
+    acc = len(f) - 1 if t == 'exponential model' else 99
+    for i, v in enumerate(f):               # (V200UX: EXE goes past the Accuracy row, OK opens its list)
+        ks += ['EXE'] if v is None else (['OK'] + ['DOWN'] * v + ['OK', 'EXE'] if i == acc else ['EXE'] + ['DOWN'] * v + ['EXE']) if isinstance(v, int) else tok(v) + ['EXE']
     return ks + ['EXE']
 def every(ks, board=1):
     """the answers (all of them: the Result tab scrolled) and the Working"""

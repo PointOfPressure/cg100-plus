@@ -46,13 +46,13 @@ hs_row_t const hs_rows[] = {
     { "Dyna Graph", "dynamic vary varying family coefficient", HS_APP, 0, 9, 0 },
     { "Spreadsheet", "cell sheet excel", HS_APP, 0, 10, 0 },
     { "Database", "periodic elements constants", HS_APP, 0, 11, 0 },
-    { "Python", "program programs programming code coding script", HS_APP, 0, 12, 0 },
+    { "Python", "program programs programming code coding script turtle", HS_APP, 0, 12, 0 },
     { "Base-N", "base binary hexadecimal hex octal denary bits twos complement", HS_APP, 0, 13, 0 },
     { "Financial", "finance", HS_APP, 0, 14, 0 },
     { "Geometry", "construct construction constructions compass ruler bisector perpendicular midpoint locus polygon "
       "transformation transformations reflection rotation enlargement translation", HS_APP, 0, 15, 0 },
     { "Prob Sim", "probability simulation dice die coin spinner card marble", HS_APP, 0, 16, 0 },
-    { "Memory", "storage backup", HS_APP, 0, 17, 0 },
+    { "Memory", "storage backup rename delete free space", HS_APP, 0, 17, 0 },
     { "System", "settings setup version", HS_APP, 0, 18, 0 },
     { "E-CON5", "econ", HS_APP, 0, 20, 0 },
 
@@ -86,7 +86,7 @@ hs_row_t const hs_rows[] = {
     /* Calculate > TOOLS forms the topic rows do not open */
     { "R Form  Calculate TOOLS", "rsin rcos harmonic express", HS_CALCF, 0, 2, -1 },
     { "Identity Check  Show That", "identities", HS_CALCF, 0, 2, 1 },
-    { "Help  Calculate", "command manual", HS_HELP, 0, 0, 0 },
+    { "CG100+ Help  System > CG100+", "help command manual keys", HS_HELP, 0, 0, 0 },
 
     /* V110FIN: Financial's calculations (GCSE's compound interest and depreciation too), after every other row */
     { "Compound Interest  Financial", "savings investment invest invested loan mortgage repayment annuity growth decay", HS_FIN, 0, 1, 0 },
@@ -118,6 +118,8 @@ hs_row_t const hs_rows[] = {
     { "Link", "usb cable connect connection transfer computer", HS_LINK, 0, -1, 0 },
     { "USB Flash  Link", "usb cable connect drive transfer computer files", HS_LINK, 0, 0, 0 },
     { "Screen Receiver  Link", "usb cable connect computer projector mirror", HS_LINK, 0, 2, 0 },
+    /* V200UX: HOME's TOOLS has it; who looks for the way out types it */
+    { "Exit CG100+  HOME TOOLS", "exit quit leave close stop", HS_EXIT, 0, 0, 0 },
 };
 int const hs_nrows = (int)(sizeof hs_rows / sizeof *hs_rows);
 
@@ -669,6 +671,7 @@ int hs_card_key(void)
     if(!card[0]) return -1;
     char const *l1 = card[0];
     card[0] = NULL;
+    popup_tip = true;
     popup_message3(l1, card[1], card[2], NULL);
     return os_key_last;
 }
@@ -692,6 +695,7 @@ static int hs_open1(int r, void (*behind)(void))
     hs_row_t const *h = &hs_rows[r];
     switch(h->kind) {
     case HS_APP: return home_open_app(h->a);
+    case HS_EXIT: return HS_QUIT;
     case HS_DIST: dist_preset(h->a); return home_open_app(2);
     case HS_XDIST: return home_of(xq_dist(h->a, behind));
     case HS_STAT: stat_preset(h->a, h->b); return home_open_app(3);

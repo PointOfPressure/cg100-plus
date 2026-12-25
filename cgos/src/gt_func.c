@@ -1373,7 +1373,7 @@ stopped:    gt_pan_quick = false;
         /* DEL and AC on the list ask first (measured) */
         if(gt_tab == 0 && k != K_SHIFT && k != K_ALPHA
            && (k == K_UP || k == K_DOWN || k == K_OK || k == K_EXE || k == K_LEFT || k == K_RIGHT
-               || k == K_TOOLS || k == K_BACK || k == K_SETTINGS || k == K_VARIABLE || k == K_CATALOG
+               || k == K_TOOLS || k == K_BACK || k == K_SETTINGS || k == K_VARIABLE || (k == K_CATALOG && !(os_extras && keypad_mod() == 1))
                || (k == K_FORMAT && keypad_mod() != 2) || k == K_PGUP || k == K_PGDOWN || k == K_DEL || k == K_AC
                || fsel < 0 || fsel >= frows()))
             keypad_mod_clear();             /* KEYS1: a key that types nothing takes SHIFT/ALPHA off */

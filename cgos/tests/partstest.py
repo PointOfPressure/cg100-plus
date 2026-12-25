@@ -57,7 +57,7 @@ LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA
 word = lambda w: ['press=CATALOG', 'wait=900'] + [x for c in w for x in ('press=' + LET[c], 'wait=900')]
 # how each file is opened from HOME, and a pack that is open then
 OPEN = {'python': ['press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=4500'],
-        'maths': word('TANGENT') + ['press=DOWN', 'wait=600'] * 2 + ['press=OK', 'wait=3500'],
+        'maths': word('TANGENT') + ['press=OK', 'wait=3500'],
         'sciences': word('TITRATION') + ['press=OK', 'wait=2500'],
         'further': word('EIGENV') + ['press=OK', 'wait=3500'],
         'biology': word('MITOTIC') + ['press=OK', 'wait=2500'],

@@ -8,7 +8,7 @@ small angles working Q8, down 08d10ff7aea8b591
 maclaurin Q8 working: a line per factor a6fadf346ca2b878
 maclaurin Q8 working, down a6fadf346ca2b878
 search SMALL 44ff382bdd521e96
-search ANGLE 74aa01decf99e34d
+search ANGLE 28472dd08e2e538b
 search APPROX 5422e4994cbe8499
 show that Q10a result dd277a7dc7d68526
 show that Q10a result, down bbf10f9ae0aef4e3

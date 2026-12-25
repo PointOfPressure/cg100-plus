@@ -213,6 +213,7 @@ bool subject_key(int k, void (*behind)(void))
     if(!there && !on) {
         char t[40];
         snprintf(t, sizeof t, "(%s)", j->file);
+        popup_tip = true;
         popup_message3("This subject isn't on the calculator yet", "Casio Unlocked on a computer adds it", t, behind);
     }
     return true;

@@ -16,7 +16,7 @@ def check(name, ok, info=''):
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 N = 'abcABCS'
-START = ['HOME', 'CATALOG'] + [LET[c] for c in 'TRIANGLE'] + ['DOWN', 'DOWN', 'EXE']
+START = ['HOME', 'CATALOG'] + [LET[c] for c in 'TRIANGLE'] + ['EXE']
 START2 = ['HOME', 'CATALOG'] + [LET[c] if c != ' ' else 'DOT' for c in 'SINE COSINE RULE'] + ['UP', 'EXE', 'EXE']      # (with GCSE: its own forms, then this one under Other subjects)
 def facts(a, b, c):
     A = math.degrees(math.acos((b * b + c * c - a * a) / 2 / b / c)); B = math.degrees(math.acos((a * a + c * c - b * b) / 2 / a / c))
