@@ -12,10 +12,12 @@ beside the tile, a piece of another one, a mix of two icons.
  set     Opening Animations and Selector Animation, all four ways; the settings files of before; Battery Saver; HOME's search
     tests/v200hometiletest.py [-v] [part ...]        THEME_SIM: another simulator
 Prints 'passed N of M'."""
-import multiprocessing, os, re, struct, sys, tempfile
+import os, pickle, re, struct, sys, tempfile, traceback
+os.environ['OPENBLAS_NUM_THREADS'] = '1'      # (no threads here: par() forks)
 import numpy as np
 import scratch
 import v200animlib as L
+from onbcfg import settings
 from v200animlib import HERE
 os.chdir(HERE)
 VERB = '-v' in sys.argv
@@ -27,12 +29,33 @@ THEMES = ['Light'] + [n for n in re.findall(r'^\s+PALX?\("([^"]+)"', open(SRC + 
 
 
 def par(f, jobs):
-    """in processes of their own: the pictures are looked at in Python"""
-    global _f
-    _f = f, jobs
-    with multiprocessing.get_context('fork').Pool(min(16, os.cpu_count() or 4)) as pool:
-        return pool.map(_one, range(len(jobs)), 1)
-def _one(i): return _f[0](_f[1][i])
+    """in processes of their own: the pictures are looked at in Python. By hand: multiprocessing's pool has threads, and a fork beside the
+    threads of the last pool now and then left one waiting for ever"""
+    r, w = os.pipe()                        # (which job is next: whoever is free takes it)
+    os.write(w, b''.join(struct.pack('<H', i) for i in range(len(jobs))))
+    os.close(w)
+    sys.stdout.flush()
+    kids, out = [], {}
+    with tempfile.TemporaryDirectory() as d:
+        for n in range(min(len(jobs), 16, os.cpu_count() or 4)):
+            pid = os.fork()
+            if not pid:
+                ok = 1
+                try:
+                    mine = {}
+                    while i := os.read(r, 2):
+                        i, = struct.unpack('<H', i)
+                        mine[i] = f(jobs[i])
+                    with open('%s/%d' % (d, n), 'wb') as o: pickle.dump(mine, o)
+                    ok = 0
+                except BaseException: traceback.print_exc()
+                finally: os._exit(ok)
+            kids.append(pid)
+        os.close(r)
+        bad = [k for k in [os.waitpid(k, 0) for k in kids] if k[1]]
+        if bad: raise SystemExit('a process of the check ended with an error')
+        for n in range(len(kids)): out.update(pickle.load(open('%s/%d' % (d, n), 'rb')))
+    return [out[i] for i in range(len(jobs))]
 
 
 def want(p): return not ONLY or p in ONLY
@@ -80,7 +103,8 @@ class Page:
         s.lit = [t for i, t in enumerate(T) if not any((t == q).all() for q in T[:i])]
         n = len(s.lit)
         S = np.stack(s.lit)
-        s.page = S[0].copy()
+        ys = np.where((S != S[0]).any((0, 2)))[0]
+        s.page = np.where(np.arange(224)[:, None] < ys.mean(), S[-1], S[0])     # (as many have it as not, the line between two of four rows: the far one's)
         for t in S:                             # what most of them have
             s.page = np.where((S == t).sum(0) * 2 > n, t, s.page)
         s.box = []
@@ -237,10 +261,11 @@ if want('home'):
 
 # --- lists, popups, cards: the same code
 DISP = 'TAN DOWN DOWN DOWN DOWN OK'
+RECENT = '2 HOME 3 HOME 4 HOME 7 HOME HOME'
 # (what, keys to it, how many of its rows, there, back, what else)
 LISTS = [('Equation', '2', 2, 'DOWN', 'UP', dict(end=192)), ('Distribution', '3', 2, 'DOWN', 'UP', dict(end=192)), ('Database', 'SQRT', 2, 'DOWN', 'UP', {}), ('System', 'TAN', 6, 'DOWN', 'UP', {}),
          ('Display Settings', DISP, 6, 'DOWN', 'UP', {}), ('SETTINGS', '1 SETTINGS', 4, 'DOWN', 'UP', {}), ('CATALOG', '1 CATALOG', 4, 'DOWN', 'UP', {}), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 4, 'DOWN', 'UP', {}),
-         ('Physics', 'SQRT UP OK', 4, 'DOWN', 'UP', {}), ('Financial\'s cards', 'EXP', 2, 'RIGHT', 'LEFT', dict(end=172, edge=True))]
+         ('Physics', 'SQRT UP OK', 4, 'DOWN', 'UP', {}), ('HOME\'s Recent', RECENT, 3, 'DOWN', 'UP', {}), ('Financial\'s cards', 'EXP', 2, 'RIGHT', 'LEFT', dict(end=172, edge=True))]
 if want('lists'):
     def lists(j):
         (what, pre, n, a, b, more), th, full, env = j
@@ -281,7 +306,7 @@ if want('ends'):
     ENDS = [('HOME', '', 'DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN'), ('Equation', '2', 'UP DOWN UP UP DOWN DOWN'), ('Distribution', '3', 'UP DOWN UP UP DOWN DOWN'), ('Database', 'SQRT', 'UP DOWN UP UP DOWN DOWN'),
             ('System', 'TAN', 'UP DOWN UP UP DOWN DOWN'), ('Display Settings', DISP, 'UP DOWN UP UP DOWN DOWN PGDOWN PGDOWN PGUP'), ('SETTINGS', '1 SETTINGS', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'),
             ('CATALOG', '1 CATALOG', 'UP DOWN UP UP DOWN DOWN PGDOWN PGDOWN PGUP'), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 'UP DOWN UP UP DOWN DOWN'), ('Physics', 'SQRT UP OK', 'UP DOWN UP UP DOWN DOWN'),
-            ('Question', '0', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'), ('Start-up\'s popup', DISP + ' DOWN DOWN DOWN DOWN OK', 'UP DOWN UP UP DOWN DOWN')]
+            ('HOME\'s Recent', RECENT, 'UP DOWN UP UP DOWN DOWN'), ('Question', '0', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'), ('Start-up\'s popup', DISP + ' DOWN DOWN DOWN DOWN OK', 'UP DOWN UP UP DOWN DOWN')]
 
     def ends(j):
         """each key's pictures: whole ones, or steps of a row's glide or a scroll by one row, never a mix"""
@@ -325,8 +350,7 @@ if want('set'):
             n = sum(x[0] in ('hold', 'rows') for t in r.steps for x in t)
             check('a held arrow, Opening %d, Selector %d: %s' % (o, s, 'it glides' if s else 'no step'), (n > 20) == bool(s) and (s or not n), n)
 
-    SI = re.sub(r'/\*.*?\*/', '', open(SRC + 'settings.h').read(), flags=re.S)
-    SI = re.findall(r'\bSI_\w+', SI[SI.index('SI_ANGLE'):SI.index('SI_COUNT')])
+    SI = settings()
 
     def csum(b):
         s = 0x5a

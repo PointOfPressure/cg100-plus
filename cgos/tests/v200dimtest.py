@@ -15,6 +15,7 @@ import scratch
 import io, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
+from onbcfg import settings
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -227,8 +228,7 @@ if 'setting' in PARTS:
         x = 0x5a
         for c in b: x = (x * 31 + c) & 0xffffffff
         return struct.pack('<I', x)       # (the simulator's byte order)
-    enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-    SI = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
+    SI = settings()
     at = SI.index('SI_BEHIND')
     check('setting: after every value there was before (older files keep their places)', at > max(SI.index(x) for x in ('SI_OLDEXE', 'SI_CARET', 'SI_CARETBLINK', 'SI_CARETSHAPE')), at)
     d = tempfile.mkdtemp()

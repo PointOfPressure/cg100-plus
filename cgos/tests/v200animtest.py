@@ -19,6 +19,7 @@ Prints 'passed N of M'."""
 import io, random, re, struct, sys, partfiles
 import scratch
 from v200animlib import *
+from onbcfg import settings
 os.chdir(HERE)
 VERB = '-v' in sys.argv
 ONLY = [a for a in sys.argv[1:] if a[0] != '-']
@@ -120,8 +121,7 @@ if want('menus'):
     check('Fade, OLED: every colour halfway lies between the two screens', bad == 0, bad)
 
 # (settings)
-enum = re.sub(r'/\*.*?\*/', '', open(SRC + 'settings.h').read(), flags=re.S)
-SI = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
+SI = settings()
 
 
 # --- Sayer, 23 Dec: notches in HOME's sliding tile, and lists that glided a piece of a row's picture instead of scrolling

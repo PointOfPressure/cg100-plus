@@ -106,7 +106,8 @@ if os.path.exists(SIMG):
                ('Advanced with giac, Display Settings', CG, SIMG, {'SIM_ADVANCED': '1'})]
 else:
     print('v1imptest: no %s: the Advanced rows are checked without giac' % SIMG)
-    STATES += [('Advanced', CG, SIM, {'SIM_ADVANCED': '1'}), ('Advanced, the last row lit', CG + ' UP UP', SIM, {'SIM_ADVANCED': '1'})]
+    STATES += [('Advanced', CG, SIM, {'SIM_ADVANCED': '1'}), ('Advanced, the last row lit', CG + ' UP UP', SIM, {'SIM_ADVANCED': '1'}),
+               ('Advanced (Question on HOME)', 'TAN UP OK', SIM, {'SIM_ADVANCED': '1'})]
 with ThreadPoolExecutor(8) as ex:
     results = list(ex.map(lambda st: rows_fit(st[0], st[1], st[2], **st[3]), STATES))
 seen = set()

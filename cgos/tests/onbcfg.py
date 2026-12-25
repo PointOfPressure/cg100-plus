@@ -10,6 +10,14 @@ import os, re, struct, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def settings():
+    """the settings' names (settings.h), each at its number: the block of the subjects is SI_SUBJ, SI_SUBJ1 ... """
+    s = re.sub(r'/\*.*?\*/', '', open(os.path.join(HERE, '..', 'src', 'settings.h')).read(), flags=re.S)
+    n = int(re.search(r'NSJ_MAX (\d+)', s)[1])
+    s = s.replace('SI_SUBJ_LAST = SI_SUBJ + NSJ_MAX - 1', ', '.join('SI_SUBJ%d' % i for i in range(1, n)))
+    return re.findall(r'\bSI_\w+', s[s.index('SI_ANGLE'):s.index('SI_COUNT')])
+
+
 def seen_cfg(**also):
     """also: other settings by name, SI_LINES=1 (Graph Lines Casio)"""
     path = os.path.join(HERE, 'out', 'onb_seen%s.cfg' % ''.join('_%s%d' % kv for kv in sorted(also.items())))
@@ -20,8 +28,7 @@ def seen_cfg(**also):
         subprocess.run([os.path.join(HERE, '..', 'sim', 'build', 'sim'), 'BACK'], env=env, capture_output=True, timeout=120)
         le = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()
     magic, version, count, full, backlight, grid = struct.unpack('<IBBBBi', le[:12])
-    enum = re.sub(r'/\*.*?\*/', '', open(os.path.join(HERE, '..', 'src', 'settings.h')).read(), flags=re.S)
-    si = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
+    si = settings()
     v = bytearray(le[12:92])
     v[si.index('SI_REGION')] = 0            # V200COUNTRY: the United Kingdom, whatever the emulator's OS has
     more = bytearray(le[96:124])            # V200CARET: the values past the 80th (settings.c, cfg2_t)

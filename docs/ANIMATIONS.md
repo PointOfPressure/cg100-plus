@@ -4,11 +4,18 @@ Everything here is in System > Display Settings. Search on HOME finds it too: "a
 
 ## Menus
 
-**Menu Animations** says how one screen turns into the next: Slide (as it starts), Fade, Zoom, Push, CRT or Off.
-Every change of the screen moves, whichever key it was: OK, BACK, a tab, a menu's number, TOOLS, a list, a popup. What you type
-is there at once, and so are a graph's zoom, trace and scroll, undo, DEL and AC.
-**Animation Speed** is Fast, Normal or Relaxed. An animation never holds you up: press the next key and it ends at once.
-Off, Battery Saver and the + switched off show none at all.
+There are two settings. Until version 2.0.0 they were one, Menu Animations: Off there is both Off now, a style is that style and Selector
+Animation On, so nothing looks different after the update.
+
+- **Opening Animations** says how one screen turns into the next: Slide (as it starts), Fade, Zoom, Push, CRT or Off. Apps, pages,
+  menus, tabs and popups, whichever key it was, and a change of theme. What you type is there at once, and so are a graph's zoom, trace
+  and scroll, undo, DEL and AC.
+- **Selector Animation** (On as it starts) is for what is lit: HOME's tile, a list's row, a tab, a button, a cell, a switch's knob. It glides
+  to its new place and stops there, and lists and HOME scroll row by row. From a list's last row to its first, and to the next screenful,
+  the page is there at once.
+
+**Animation Speed** is Fast, Normal or Relaxed, for both; the row is there while one of them is on. An animation never holds you up: press
+the next key and it ends at once. Battery Saver and the + switched off show none at all.
 
 ## The typing cursor
 
