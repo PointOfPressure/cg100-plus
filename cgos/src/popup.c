@@ -688,13 +688,12 @@ void menu_number(int x, int y, int i, uint16_t ink)
 }
 osfont_t menu_fit(char const *(*name)(int), int n, int *x)
 {
-    int w = 0, end = at_right(360);
-    for(int i = 0; i < n; i++) { int t = os_text_width(OSF_MATH, name(i)); if(t > w) w = t; }
-    osfont_t f = 18 + w > end ? OSF_MENU : OSF_MATH;
+    /* V200UX: always the menu letters. It was the maths ones where every name of a list had room in them: Chemistry's own list large,
+       every list it opens small */
+    int const end = at_right(360);
     *x = MENU_X;
-    if(f == OSF_MATH) return f;          /* (the widest there ends 3 px nearer the chevron, still clear of it) */
     for(int i = 0; i < n; i++) if(*x + os_text_width(OSF_MENU, name(i)) > end) *x = 18;
-    return f;
+    return OSF_MENU;
 }
 int menu_num_key(int k, int n)
 {

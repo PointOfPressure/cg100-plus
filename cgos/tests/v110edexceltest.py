@@ -113,7 +113,7 @@ a, b = run('HOME', 1, SIM_VANILLA='1'), run('HOME', None, SIM_VANILLA='1')
 check('extras off: HOME the same with Edexcel saved', a['frame'] == b['frame'])
 
 #--- 2. the tour ----------------------------------------------------------------------------------------------------
-Q = ['RIGHT'] * 5
+Q = ['RIGHT'] * 5 + ['DOWN']               # (V200UX: Next is lit first; DOWN goes round to A-level Maths)
 r = run(Q, None, SIM_ONBOARD='1')
 check('tour: What do you study? A-level Maths with AQA is ticked', r['texts'][:3] == ['What do you study?', 'A-level Maths', 'AQA'], joined(r))
 r = run(Q + ['OK'], None, SIM_ONBOARD='1')

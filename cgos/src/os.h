@@ -332,7 +332,7 @@ int list_page(int k, int sel, int top, int vis, int n);
    is there, in its text's colour (nothing with Show Option Numbers off). menu_num_key: the row of n that key k opens, or -1 */
 void menu_number(int x, int y, int i, uint16_t ink);
 int menu_num_key(int k, int n);
-/* for a list of n names over the whole screen: the font they all fit in, and where they begin after the number (18, as the OS's, when only that fits) */
+/* for a list of n names over the whole screen: its font, and where they begin after the number (18, as the OS's, when only that fits) */
 osfont_t menu_fit(char const *(*name)(int), int n, int *x);
 #define MENU_X (os_extras && !popup_num_dx() ? 21 : 18)          /* where the row's words begin */
 int popup_value_key(int k);        /* 1: k starts a number, -1: SHIFT or ALPHA, kept, 0: neither */

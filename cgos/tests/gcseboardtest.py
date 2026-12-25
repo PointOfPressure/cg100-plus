@@ -86,7 +86,7 @@ check('HOME search HIGHEST does not list the setting', not any('Exam Board' in x
 check('+ off: GCSE saved changes nothing', all(run(k, GCSE, SIM_VANILLA='1')['img'] == run(k, AQA, SIM_VANILLA='1')['img'] for k in ('HOME', 'SQRT', 'HOME EXE 5 EXE SHIFT FORMAT')))
 
 #--- 2. the welcome tour ------------------------------------------------------------------------------------------
-Q = 'RIGHT RIGHT RIGHT RIGHT RIGHT'
+Q = 'RIGHT RIGHT RIGHT RIGHT RIGHT DOWN'         # (V200UX: Next is lit first; DOWN goes round to A-level Maths)
 r = run(Q, SIM_ONBOARD='1')
 check('tour: What do you study? A-level Maths AQA is ticked, GCSE Maths is there', r['t'][:3] == ['What do you study?', 'A-level Maths', 'AQA'] and 'GCSE Maths' in r['t'], j(r))
 r = run(Q + ' UP UP OK', SIM_ONBOARD='1')
