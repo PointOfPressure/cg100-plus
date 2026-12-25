@@ -1024,12 +1024,12 @@ bool settings_search_page(int i)
 bool settings_search_named(int i, bool (*is)(char const *name))
 {
     static struct { char const *label, *too; } const also[] = {
-        { "Theme", "dark mode" }, { "Theme", "light mode" }, { "Theme", "night mode" }, { "Reset", "initialize all" } };
+        { "Theme", "dark mode" }, { "Theme", "light mode" }, { "Theme", "night mode" }, { "Reset", "initialize all" },
+        { "Shape", "cursor shape" } };
     search_rows();
     if(i < napp || i >= geo0) return false;
     char const *l = sys_rows[i - napp].label;
-    if(!strcmp(l, "Shape") || !strcmp(l, "Level")) return false;
-    if(is(l)) return true;
+    if(strcmp(l, "Shape") && strcmp(l, "Level") && is(l)) return true;
     for(unsigned k = 0; k < sizeof also / sizeof *also; k++) if(!strcmp(also[k].label, l) && is(also[k].too)) return true;
     return false;
 }
