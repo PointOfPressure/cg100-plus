@@ -107,10 +107,10 @@ Proposed for it: when the first question isn't answered, say "If Screen Receiver
 
 ## Cost
 
-- **Size:** CGOS.g3a is 1,853,452 of 2,097,152 bytes, 8.4 KB more than main's.
+- **Size:** CGOS.g3a is 1,853,448 of 2,097,152 bytes, 7.9 KB more than main's (both with the new gint).
 - **Memory:** Screen Receiver takes about 166 KB of the heap while it is on, and nothing else of note: the base has 16 bytes more static RAM. The test add-in HwBig prints that address, so its four recorded pictures were taken again; it is the only difference in them.
-- **Waiting:** a screen that waits costs what it did. HOME before the first key was 5 microseconds a second under its limit on main, and this job went over it by 5. Now the clock isn't read any more
-  when no link is open, and it is at 4532, below main's 4619. No limit was raised.
+- **Waiting:** a screen that waits costs what it did. HOME before the first key may be awake 4624 microseconds a second. Main is at 4629 with the new gint, 5 over, so v200powertest fails there. Now the clock isn't read
+  any more when no link is open, and it is at 4532. No limit was raised.
 - **Speed without it:** the count of work per key, against main's: 576 of costtest's 579 keys are within 1%, two are 4% cheaper, one is 1.8% dearer. (costtest's old list calls 21 keys slower; on main it is 21 too.)
 
 ## What stays open
@@ -123,7 +123,7 @@ Proposed for it: when the first question isn't answered, say "If Screen Receiver
 
 ## Notes from the inbox
 
-There were none.
+One, 25 Dec 03:08: the shared toolchain has a new gint (cu-365cb60), build all four again. Done, and every number under "Cost" is from builds with it on both sides, except costtest's, which is the simulator's.
 
 ## For Criftal
 
