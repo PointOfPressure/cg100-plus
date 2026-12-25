@@ -233,6 +233,8 @@ void settings_run_at(uint8_t const *items, int n, int sel, void (*draw_behind)(v
 enum { SP_BACKLIGHT, SP_POWER, SP_BATTERY, SP_CSV, SP_CAPTURE, SP_LANGUAGE, SP_COUNTRY, SP_USER, SP_RESET, SP_CG, SP_DISPLAY,
        SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
 #define CG_FULL 254          /* Display Settings' Full Screen row (not in set_v: os_full_screen) */
+#define CG_TOUR 253          /* V200UX: CG100+'s Welcome Tour and CG100+ Help rows */
+#define CG_HELP 252
 extern bool set_full_waits;  /* V200CASIOLINK: Full Screen is chosen, but waits for Screen Receiver to end (usblink.c) */
 static inline bool full_wanted(void) { return os_full_screen || set_full_waits; }
 int settings_search_count(void);

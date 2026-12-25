@@ -82,7 +82,7 @@ Q = [
     ('free body', None, 'Free Body  Formula Solver', ['+ Force']),
     ('r form', None, 'R Form  Calculate TOOLS', ['R Form', 'Best fit']),
     ('identity check', None, 'Identity Check  Show That', ['Left side:', 'Right side:']),
-    ('help', None, 'Help  Calculate', ['CG100+ Help']),
+    ('help', None, 'CG100+ Help  System > CG100+', ['CG100+ Help']),
     ('suvat', None, 'Constant Acceleration  Question', ['Constant Acceleration', 'u=']),
     ('projectile', None, 'Projectiles  Question', ['Projectile']),
     ('pulley', None, 'Connected Particles: Pulley', ['Connected Particles']),

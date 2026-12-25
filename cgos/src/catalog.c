@@ -1357,7 +1357,7 @@ static cat_screen_t const screens[] = {
        row's words find it); last, so no row before it moves. Not "help" or "new" (opt1test's corpus types
        them, "new" on the way to NEWTON: every list there stays main's), nor "started" (its stem is
        STARTING's: "starting value"); "getting started" finds it by GETTING */
-    { "Welcome Tour", "welcome tour getting introduction intro onboarding tutorial guide", SC_TOUR, 0, 0, 0, 0 },
+    { "Welcome Tour  System > CG100+", "welcome tour getting introduction intro onboarding tutorial guide", SC_TOUR, 0, 0, 0, 0 },
     /* V110SLIDER: Casio's Modify, with a slider for each letter and the transformation in words; last, so no row
        before it moves. Not "transformation", "translation" or "stretch": those find Transformation (Function tab),
        the tool for a question's two graphs */

@@ -2705,7 +2705,7 @@ line, maths font	19 characters	118	stat.c:1161 stat.c:1733 stat.c:2838 +4	Binomi
 line, maths font	19 characters	76	stat.c:1267	Graph%d
 line, maths font	19 characters	193	stattests.c:1040 stattests.c:1181	Expected Frequencies
 line, maths font	19 characters	204	stattests.c:1040	Contribution (O-E)\xe5\xc2/E
-line, maths font	19 characters	101	sysapp.c:556	Battery Log
+line, maths font	19 characters	101	sysapp.c:558	Battery Log
 line, maths font	19 characters	110	x_formula.c:2339 x_formula.c:2462	First terms=
 line, maths font	19 characters	147	x_formula.c:2608	Solution %d / %d
 line, maths font	19 characters	162	x_formula.c:2667 x_formula.c:4203	No sum to infinity:
@@ -2779,23 +2779,23 @@ message	wraps	192	stat.c:2459	Unequal class widths?
 message	wraps	278	stat.c:2459	Then use GCSE Maths > Histogram
 message	wraps	344	subject.c:216	This subject isn't on the calculator yet
 message	wraps	320	subject.c:216	Casio Unlocked on a computer adds it
-message	wraps	240	sysapp.c:430	This OS can't start CG100+:
-message	wraps	244	sysapp.c:430	flash it with Casio Unlocked
-message	wraps	276	sysapp.c:431	This loader can't start CG100+:
-message	wraps	255	sysapp.c:431	Add apps with Casio Unlocked
-message	wraps	230	sysapp.c:514	the same as Auto Power Off
-message	wraps	221	sysapp.c:852	English only: the texts of
-message	wraps	255	sysapp.c:852	this OS version are not known
-message	wraps	253	sysapp.c:977	The name could not be saved.
-message	wraps	167	sysapp.c:1094	Storage is reset by
-message	wraps	207	sysapp.c:1094	the OS's own System app
-message	wraps	568	sysapp.c:1417	Copy your animation, POWEROFF.CGA, to the My files folder first.
-message	wraps	554	sysapp.c:1418	Copy your animation, STARTUP.CGA, to the My files folder first.
-message	wraps	231	sysapp.c:1418	Your Screen needs no file.
-message	wraps	208	sysapp.c:1431	Menu Animations are off
-message	wraps	295	sysapp.c:1431 sysapp.c:1433	while Power Mode is Battery Saver
-message	wraps	177	sysapp.c:1433	Smooth Cursor is off
-message	wraps	192	sysapp.c:1433	Fade and Pulse are off
+message	wraps	240	sysapp.c:432	This OS can't start CG100+:
+message	wraps	244	sysapp.c:432	flash it with Casio Unlocked
+message	wraps	276	sysapp.c:433	This loader can't start CG100+:
+message	wraps	255	sysapp.c:433	Add apps with Casio Unlocked
+message	wraps	230	sysapp.c:516	the same as Auto Power Off
+message	wraps	221	sysapp.c:854	English only: the texts of
+message	wraps	255	sysapp.c:854	this OS version are not known
+message	wraps	253	sysapp.c:979	The name could not be saved.
+message	wraps	167	sysapp.c:1096	Storage is reset by
+message	wraps	207	sysapp.c:1096	the OS's own System app
+message	wraps	568	sysapp.c:1431	Copy your animation, POWEROFF.CGA, to the My files folder first.
+message	wraps	554	sysapp.c:1432	Copy your animation, STARTUP.CGA, to the My files folder first.
+message	wraps	231	sysapp.c:1432	Your Screen needs no file.
+message	wraps	208	sysapp.c:1445	Menu Animations are off
+message	wraps	295	sysapp.c:1445 sysapp.c:1447	while Power Mode is Battery Saver
+message	wraps	177	sysapp.c:1447	Smooth Cursor is off
+message	wraps	192	sysapp.c:1447	Fade and Pulse are off
 message	wraps	131	textedit.c:223	The text is full
 message	wraps	166	textedit.c:607	it can't be edited.
 message	wraps	168	textedit.c:614	Can't read this file
@@ -2835,14 +2835,14 @@ message	wraps	157	x_freebody.c:2492	No more equations
 message	wraps	126	x_statnotes.c:717	Too few values
 message	wraps	198	x_statnotes.c:940	Type the stratum sizes
 message	wraps	146	x_statnotes.c:940	in this list first
-page title	19 characters	68	sysapp.c:722 sysapp.c:807	Licence
-page title	19 characters	99	sysapp.c:743 sysapp.c:807	Supporters
-page title	19 characters	104	sysapp.c:773 sysapp.c:807	Exact Maths
+page title	19 characters	68	sysapp.c:724 sysapp.c:809	Licence
+page title	19 characters	99	sysapp.c:745 sysapp.c:809	Supporters
+page title	19 characters	104	sysapp.c:775 sysapp.c:809	Exact Maths
 popup title	300	105	cudb.c:1053 cudb.c:1231	Send to List
 popup title	300	71	explorer.c:427 explorer.c:606	New File
 popup title	300	202	g3d_graph.c:896	\xe6\x9e > Draw Cross Section
 popup title	300	259	gt_graph.c:2738	\xe6\x9e > Pre-set Windows > Square
-popup title	300	105	onboard.c:301 sysapp.c:437	Power Mode:
+popup title	300	105	onboard.c:301 sysapp.c:439	Power Mode:
 popup title	300	38	sci.c:1982	Sign
 popup title	300	71	x_eqx.c:5560	x values
 popup title	300	121	x_eqx.c:5562 x_solve_stats.h:866	Probabilities
@@ -3364,7 +3364,7 @@ row	250	143	calc.c:3203 catalog.c:1355 onboard.c:176 +2	Solve a Question
 row	250	55	calc.c:3204 x_eqx.c:355 x_eqx.c:355	R Form
 row	250	85	calc.c:3204 catalog.c:1851 catalog.c:1854 +6	Show That
 row	250	131	calc.c:3204 x_eqx.c:366 x_eqx.c:6080	Complex Series
-row	250	108	calc.c:3204	CG100+ Help
+row	250	108	calc.c:3204 home.c:521 sysapp.c:1141	CG100+ Help
 row	250	125	calc.c:3376 sci_gcse_num.inc:2510	Standard Form
 row	250	144	calc.c:3376	Ordinary Number
 row	250	161	capture.c:104	Capt\\Capt%d.bmp
@@ -3978,7 +3978,7 @@ row	250	209	catalog.c:1173	Graph Solve > Key Points
 row	250	92	catalog.c:1175	Undo, Redo
 row	250	267	catalog.c:1175	In any editor: SHIFT BACK Undo,
 row	250	118	catalog.c:1175	SHIFT OK Redo
-row	250	105	catalog.c:1176	Recent Apps
+row	250	105	catalog.c:1176 home.c:521	Recent Apps
 row	250	180	catalog.c:1176	On HOME: HOME again,
 row	250	130	catalog.c:1177	Copy an Answer
 row	250	253	catalog.c:1177	On an answer or line: SHIFT 0,
@@ -4055,7 +4055,7 @@ row	250	308	catalog.c:1350	Long tail on the left: negative skew
 row	250	257	catalog.c:1351	Histogram: number from a to b
 row	250	275	catalog.c:1352	= total \xa9 bar squares a to b \xb9 all
 row	250	299	catalog.c:1352	An estimate: exact values unknown
-row	250	114	catalog.c:1360	Welcome Tour
+row	250	266	catalog.c:1360	Welcome Tour  System > CG100+
 row	250	133	catalog.c:1364	Sliders  Modify
 row	250	177	catalog.c:1365	Modify (a, b, c in y=)
 row	250	276	catalog.c:1368	Circle, Inequality  Function tab
@@ -6382,9 +6382,11 @@ row	250	397	help.c:135	On HOME, HOME again lists the apps used last.
 row	250	70	help.c:136	#Python
 row	250	380	help.c:140	print(f"{x:.2f}") shows x to two decimals.
 row	250	130	help.c:142	#The commands
-row	250	38	home.c:167 homesearch.c:118 usblink.c:204	Link
-row	250	59	home.c:228	Recent
-row	250	116	home.c:536	Exit CG100+?
+row	250	38	home.c:169 homesearch.c:118 usblink.c:204	Link
+row	250	59	home.c:230	Recent
+row	250	107	home.c:520	Exit CG100+
+row	250	114	home.c:520 sysapp.c:1140	Welcome Tour
+row	250	116	home.c:559	Exit CG100+?
 row	250	158	homesearch.c:62	My files  Database
 row	250	281	homesearch.c:69	Simultaneous (Curves)  Equation
 row	250	277	homesearch.c:70	Differential Equation  Equation
@@ -6395,7 +6397,7 @@ row	250	356	homesearch.c:82	Normal: Find x, P, \xe6K or \xe6Q  Formula Solver
 row	250	328	homesearch.c:84	Normal: Find \xe6K and \xe6Q  Formula Solver
 row	250	202	homesearch.c:87	R Form  Calculate TOOLS
 row	250	222	homesearch.c:88	Identity Check  Show That
-row	250	129	homesearch.c:89	Help  Calculate
+row	250	260	homesearch.c:89	CG100+ Help  System > CG100+
 row	250	148	homesearch.c:111	3D Line  3D Graph
 row	250	157	homesearch.c:112	3D Plane  3D Graph
 row	250	170	homesearch.c:113	3D Sphere  3D Graph
@@ -6524,7 +6526,7 @@ row	250	162	mytheme.c:309	primary=#103050
 row	250	181	mytheme.c:309	secondary=#0a2038
 row	250	177	mytheme.c:309	accent=64,192,240
 row	250	313	mytheme.c:310	Colours: #rrggbb or r,g,b. 6 at most
-row	250	101	mytheme.c:312 sysapp.c:359 sysapp.c:360	Theme Files
+row	250	101	mytheme.c:312 sysapp.c:361 sysapp.c:362	Theme Files
 row	250	94	mytheme.c:324	Edit Theme
 row	250	372	mytheme.c:439	Arrows and + -, or type its number: 0-9 A-F
 row	250	69	mytheme.c:520 mytheme.c:576	Preview
@@ -6545,7 +6547,7 @@ row	250	58	offstyle.c:230	No file
 row	250	101	offstyle.c:230	File too big
 row	250	193	offstyle.c:230	Longer than 2 seconds
 row	250	52	onboard.c:123 settings.c:103 settings.c:107 +4	Theme
-row	250	97	onboard.c:123 settings.c:853 sysapp.c:1119	Full Screen
+row	250	97	onboard.c:123 settings.c:853 sysapp.c:1121	Full Screen
 row	250	98	onboard.c:123 settings.c:105 settings.c:855	Power Mode
 row	250	139	onboard.c:123 settings.c:104 settings.c:856	Start in CG100+
 row	250	149	onboard.c:123 settings.c:117 settings.c:865 +1	Question on HOME
@@ -12839,53 +12841,53 @@ row	250	119	settings.c:62 settings.c:859	Exact ln and e
 row	250	144	settings.c:85	Beginning=Begin
 row	250	141	settings.c:87	Annually=Annual
 row	250	174	settings.c:87	Semi-annually=Semi
-row	250	120	settings.c:105 sysapp.c:441	Battery Saver
+row	250	120	settings.c:105 sysapp.c:443	Battery Saver
 row	250	162	settings.c:106 settings.c:858	Lowercase Letters
 row	250	139	settings.c:107	Power-off Style
 row	250	48	settings.c:107 settings.c:125 settings.c:126 +7	Casio
-row	250	102	settings.c:107 settings.c:123 sysapp.c:1146 +1	Your Screen
-row	250	67	settings.c:107 sysapp.c:1146	Minimal
-row	250	76	settings.c:107 settings.c:123 sysapp.c:1146 +1	Your Own
-row	250	69	settings.c:112 sysapp.c:1144	Student
-row	250	82	settings.c:112 sysapp.c:1144	Advanced
+row	250	102	settings.c:107 settings.c:123 sysapp.c:1150 +1	Your Screen
+row	250	67	settings.c:107 sysapp.c:1150	Minimal
+row	250	76	settings.c:107 settings.c:123 sysapp.c:1150 +1	Your Own
+row	250	69	settings.c:112 sysapp.c:1148	Student
+row	250	82	settings.c:112 sysapp.c:1148	Advanced
 row	250	97	settings.c:113 settings.c:887	giac Digits
-row	250	140	settings.c:114 settings.c:857 sysapp.c:556	Battery Warning
+row	250	140	settings.c:114 settings.c:857 sysapp.c:558	Battery Warning
 row	250	71	settings.c:115	Welcome
 row	250	106	settings.c:116 settings.c:863	Answer Form
 row	250	49	settings.c:116	Index
-row	250	156	settings.c:118 settings.c:869 sysapp.c:1125	Colour-blind Safe
-row	250	92	settings.c:119 settings.c:867 sysapp.c:1124	Large Text
-row	250	143	settings.c:120 settings.c:871 sysapp.c:1129	Menu Animations
-row	250	46	settings.c:120 sysapp.c:1149	Slide
+row	250	156	settings.c:118 settings.c:869 sysapp.c:1127	Colour-blind Safe
+row	250	92	settings.c:119 settings.c:867 sysapp.c:1126	Large Text
+row	250	143	settings.c:120 settings.c:871 sysapp.c:1130	Menu Animations
+row	250	46	settings.c:120 sysapp.c:1153	Slide
 row	250	41	settings.c:120 settings.c:122 settings.c:123 +5	Fade
-row	250	40	settings.c:120 sysapp.c:1149	Push
-row	250	143	settings.c:121 settings.c:872 sysapp.c:1130	Animation Speed
-row	250	68	settings.c:121 sysapp.c:1150	Relaxed
+row	250	40	settings.c:120 sysapp.c:1153	Push
+row	250	143	settings.c:121 settings.c:872 sysapp.c:1131	Animation Speed
+row	250	68	settings.c:121 sysapp.c:1154	Relaxed
 row	250	150	settings.c:122	Power-off Effect
-row	250	67	settings.c:122 sysapp.c:1148	Shutter
-row	250	75	settings.c:122 sysapp.c:1148	Dissolve
-row	250	54	settings.c:122 sysapp.c:1148	Glitch
-row	250	48	settings.c:122 sysapp.c:1148	Rings
-row	250	78	settings.c:123 settings.c:873 sysapp.c:1122	Start-up
-row	250	123	settings.c:124 settings.c:876 sysapp.c:1132	Smooth Cursor
-row	250	63	settings.c:124 sysapp.c:1154	Medium
-row	250	45	settings.c:125 settings.c:877 sysapp.c:1133	Blink
-row	250	47	settings.c:125 sysapp.c:1155	Pulse
-row	250	47	settings.c:126 sysapp.c:1156	Block
-row	250	65	settings.c:126 sysapp.c:1156	Outline
-row	250	85	settings.c:126 sysapp.c:1156	Underline
+row	250	67	settings.c:122 sysapp.c:1152	Shutter
+row	250	75	settings.c:122 sysapp.c:1152	Dissolve
+row	250	54	settings.c:122 sysapp.c:1152	Glitch
+row	250	48	settings.c:122 sysapp.c:1152	Rings
+row	250	78	settings.c:123 settings.c:873 sysapp.c:1124	Start-up
+row	250	123	settings.c:124 settings.c:876 sysapp.c:1133	Smooth Cursor
+row	250	63	settings.c:124 sysapp.c:1158	Medium
+row	250	45	settings.c:125 settings.c:877 sysapp.c:1134	Blink
+row	250	47	settings.c:125 sysapp.c:1159	Pulse
+row	250	47	settings.c:126 sysapp.c:1160	Block
+row	250	65	settings.c:126 sysapp.c:1160	Outline
+row	250	85	settings.c:126 sysapp.c:1160	Underline
 row	250	96	settings.c:127 settings.c:880	Exam Board
 row	250	69	settings.c:128	Subject
 row	250	134	settings.c:131	Saved by the OS
 row	250	117	settings.c:134	Casio's times
 row	250	144	settings.c:135 settings.c:881	Old Calculations
 row	250	178	settings.c:135	Work Out Again=Redo
-row	250	102	settings.c:136 settings.c:874 sysapp.c:1126	Graph Lines
-row	250	61	settings.c:136 sysapp.c:1151	Smooth
-row	250	115	settings.c:137 settings.c:879 sysapp.c:1128	Behind Menus
-row	250	88	settings.c:137 sysapp.c:1152	Automatic
-row	250	59	settings.c:137 sysapp.c:1152	Darken
-row	250	104	settings.c:137 sysapp.c:1152	Darken More
+row	250	102	settings.c:136 settings.c:874 sysapp.c:1128	Graph Lines
+row	250	61	settings.c:136 sysapp.c:1155	Smooth
+row	250	115	settings.c:137 settings.c:879 sysapp.c:1129	Behind Menus
+row	250	88	settings.c:137 sysapp.c:1156	Automatic
+row	250	59	settings.c:137 sysapp.c:1156	Darken
+row	250	104	settings.c:137 sysapp.c:1156	Darken More
 row	250	93	settings.c:629	Settings > 
 row	250	87	settings.c:653	Sci2: 1.2
 row	250	99	settings.c:653	Sci3: 1.23
@@ -12910,9 +12912,9 @@ row	250	190	settings.c:804	Spreadsheet Settings
 row	250	163	settings.c:804	Financial Settings
 row	250	160	settings.c:804	Geometry Settings
 row	250	154	settings.c:805	Prob Sim Settings
-row	250	89	settings.c:854 sysapp.c:1121 sysapp.c:1142	Power-off
+row	250	89	settings.c:854 sysapp.c:1123 sysapp.c:1146	Power-off
+row	250	144	settings.c:865 settings.c:882 settings.c:885	System > CG100+
 row	250	138	settings.c:876 settings.c:877 settings.c:878	Cursor Settings
-row	250	144	settings.c:882 settings.c:885	System > CG100+
 row	250	295	settings.c:1041	0123456789NormFixSc/Ea+bI<Tt
 row	250	82	sheet_calc.c:720	%sd\xbb%sd
 row	250	100	solver.c:345	Lft-Rgt=0: 
@@ -13022,48 +13024,48 @@ row	250	82	subject.c:205	Not taken
 row	250	135	subject.c:228	OK: I study this
 row	250	188	subject.c:228	It has an icon on HOME
 row	250	321	subject.c:228	Its questions are in Solve a Question
-row	250	88	sysapp.c:311	New Theme
-row	250	118	sysapp.c:359 sysapp.c:360	Copy and Edit
-row	250	121	sysapp.c:368	Delete Theme?
-row	250	146	sysapp.c:437	Start in CG100+:
-row	250	146	sysapp.c:512	Backlight is now 
-row	250	378	sysapp.c:711	CG100+ is free software: GPL-3.0 or later,
-row	250	185	sysapp.c:712	no warranty. Source:
-row	250	369	sysapp.c:713	github.com/PointOfPressure/cg100-plus
-row	250	220	sysapp.c:714	(lib/: LGPL-3.0 or later)
-row	250	376	sysapp.c:715	giac (C) Bernard Parisse, GPL-3.0 or later,
-row	250	311	sysapp.c:716	and gint-cu, both on branch v1giac:
-row	250	389	sysapp.c:717	github.com/PointOfPressure/khicas-cg100
-row	250	332	sysapp.c:718	github.com/PointOfPressure/gint-cu
-row	250	150	sysapp.c:729	OverheatedSyrup
-row	250	332	sysapp.c:744	Thank you for boosting Casio Unlocked
-row	250	417	sysapp.c:768	For answers CG100+ can't find by itself: harder
-row	250	371	sysapp.c:768	integrals, limits and roots, in exact form.
-row	250	379	sysapp.c:769	It is giac, by Bernard Parisse: CGGIAC.CGP.
-row	250	425	sysapp.c:771	Not installed. It needs 3 MB, so Casio Unlocked's
-row	250	430	sysapp.c:772	15 MB storage. Everything else works without it:
-row	250	400	sysapp.c:772	those answers are decimals, or none is found.
-row	250	89	sysapp.c:820	Fran\xe6\x08ais
-row	250	72	sysapp.c:821	Italiano
-row	250	99	sysapp.c:821	Portugu\xe6\x0bs
-row	250	98	sysapp.c:821	Nederlands
-row	250	229	sysapp.c:898	are allowed for sub name .
-row	250	58	sysapp.c:1131 sysapp.c:1142	Cursor
-row	250	46	sysapp.c:1135	Style
-row	250	57	sysapp.c:1136	Effect
-row	250	115	sysapp.c:1160	Your Own File
-row	250	168	sysapp.c:1161	Solid (least power)
-row	250	146	sysapp.c:1166	Power-off Style:
-row	250	157	sysapp.c:1166	Power-off Effect:
-row	250	150	sysapp.c:1167	Menu Animations:
-row	250	150	sysapp.c:1167	Animation Speed:
-row	250	176	sysapp.c:1168	Start-up Animation:
-row	250	109	sysapp.c:1169	Graph Lines:
-row	250	130	sysapp.c:1170	Smooth Cursor:
-row	250	52	sysapp.c:1170	Blink:
-row	250	58	sysapp.c:1170 x_eqx.c:637 x_eqx.c:1679 +1	Shape:
-row	250	122	sysapp.c:1171	Behind Menus:
-row	250	253	sysapp.c:1202	The calculator's own screen.
+row	250	88	sysapp.c:313	New Theme
+row	250	118	sysapp.c:361 sysapp.c:362	Copy and Edit
+row	250	121	sysapp.c:370	Delete Theme?
+row	250	146	sysapp.c:439	Start in CG100+:
+row	250	146	sysapp.c:514	Backlight is now 
+row	250	378	sysapp.c:713	CG100+ is free software: GPL-3.0 or later,
+row	250	185	sysapp.c:714	no warranty. Source:
+row	250	369	sysapp.c:715	github.com/PointOfPressure/cg100-plus
+row	250	220	sysapp.c:716	(lib/: LGPL-3.0 or later)
+row	250	376	sysapp.c:717	giac (C) Bernard Parisse, GPL-3.0 or later,
+row	250	311	sysapp.c:718	and gint-cu, both on branch v1giac:
+row	250	389	sysapp.c:719	github.com/PointOfPressure/khicas-cg100
+row	250	332	sysapp.c:720	github.com/PointOfPressure/gint-cu
+row	250	150	sysapp.c:731	OverheatedSyrup
+row	250	332	sysapp.c:746	Thank you for boosting Casio Unlocked
+row	250	417	sysapp.c:770	For answers CG100+ can't find by itself: harder
+row	250	371	sysapp.c:770	integrals, limits and roots, in exact form.
+row	250	379	sysapp.c:771	It is giac, by Bernard Parisse: CGGIAC.CGP.
+row	250	425	sysapp.c:773	Not installed. It needs 3 MB, so Casio Unlocked's
+row	250	430	sysapp.c:774	15 MB storage. Everything else works without it:
+row	250	400	sysapp.c:774	those answers are decimals, or none is found.
+row	250	89	sysapp.c:822	Fran\xe6\x08ais
+row	250	72	sysapp.c:823	Italiano
+row	250	99	sysapp.c:823	Portugu\xe6\x0bs
+row	250	98	sysapp.c:823	Nederlands
+row	250	229	sysapp.c:900	are allowed for sub name .
+row	250	58	sysapp.c:1132 sysapp.c:1146	Cursor
+row	250	46	sysapp.c:1136	Style
+row	250	57	sysapp.c:1137	Effect
+row	250	115	sysapp.c:1164	Your Own File
+row	250	168	sysapp.c:1165	Solid (least power)
+row	250	146	sysapp.c:1170	Power-off Style:
+row	250	157	sysapp.c:1170	Power-off Effect:
+row	250	150	sysapp.c:1171	Menu Animations:
+row	250	150	sysapp.c:1171	Animation Speed:
+row	250	176	sysapp.c:1172	Start-up Animation:
+row	250	109	sysapp.c:1173	Graph Lines:
+row	250	130	sysapp.c:1174	Smooth Cursor:
+row	250	52	sysapp.c:1174	Blink:
+row	250	58	sysapp.c:1174 x_eqx.c:637 x_eqx.c:1679 +1	Shape:
+row	250	122	sysapp.c:1175	Behind Menus:
+row	250	253	sysapp.c:1206	The calculator's own screen.
 row	250	31	textedit.c:251	Abc
 row	250	171	textedit.c:265	[OK]:Copy  [DEL]:Cut
 row	250	146	textedit.c:299	Empty: type here
@@ -18104,7 +18106,7 @@ search words	-	368	homesearch.c:81	diagram force resolve resolving resultant
 search words	-	363	homesearch.c:82	unknown inverse mean standard deviation
 search words	-	292	homesearch.c:84	unknown mean standard deviation
 search words	-	237	homesearch.c:87	rsin rcos harmonic express
-search words	-	138	homesearch.c:89	command manual
+search words	-	224	homesearch.c:89	help command manual keys
 search words	-	723	homesearch.c:92	savings investment invest invested loan mortgage repayment annuity growth decay
 search words	-	354	homesearch.c:93	savings investment invest invested loan
 search words	-	407	homesearch.c:94	amortisation loan mortgage repayment balance
@@ -18518,8 +18520,8 @@ small print	-	79	mytheme.c:268	Text 123
 small print	-	77	mytheme.c:270	Selected
 small print	-	37	mytheme.c:272	Hint
 small print	-	31	mytheme.c:282 mytheme.c:283	Tab
-small print	-	143	sysapp.c:778	It can't be used:
-small print	-	246	sysapp.c:778	Installed, and ready to use.
-small print	-	300	sysapp.c:780	Install CG100+ again to repair it.
+small print	-	143	sysapp.c:780	It can't be used:
+small print	-	246	sysapp.c:780	Installed, and ready to use.
+small print	-	300	sysapp.c:782	Install CG100+ again to repair it.
 status bar	339	95	dblearn.c:408 dblearn.c:562 dblearn.c:674	Unit Circle
 status bar	339	110	dblearn.c:533 dblearn.c:561 dblearn.c:562 +1	Exact Values

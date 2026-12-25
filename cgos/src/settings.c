@@ -862,7 +862,7 @@ static srow_t const sys_rows[] = {
     /* V101INDEX: found by the words a student has for it (no fraction towers, negative indices) */
     { "Answer Form", "Calculate Settings", "index indices negative fraction fractions tower towers",
       W_CG, SP_CALC, SI_ANSFORM },
-    { "Question on HOME", "Display Settings", "home icon cell", W_CG, SP_DISPLAY, SI_HOMEQ },   /* V102 */
+    { "Question on HOME", "System > CG100+", "home icon cell", W_CG, SP_CG, SI_HOMEQ },   /* V102, V200UX */
     /* V110FILES: found by what a student has: their eyes, the colours, the size */
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },

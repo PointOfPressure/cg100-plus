@@ -25,6 +25,8 @@
 #include "mytheme.h"
 #include "country.h"
 #include "usblink.h"
+#include "onboard.h"
+#include "help.h"
 #include "menuanim.h"
 #include "offstyle.h"
 #include <stdlib.h>
@@ -1105,8 +1107,8 @@ static os_next_t reset_page(void)
 /* V110FIXES: CG100+'s own settings are on Casio's pages, after Casio's rows and only with the extras
    (Sayer, 21 Dec): the look in Display Settings (display_page), Power Mode and Start in CG100+ in Power
    Properties, Battery Warning in Battery Settings, how answers are written and read in Calculate's
-   Settings (settings.c, l_calc). System Manager > CG100+ keeps the one Casio has no page for, Level (the
-   tube: advanced.h), and is there only when Level does something (a giac build). The same values (set_v, os_full_screen), so a CG100P.CFG keeps
+   Settings (settings.c, l_calc). System Manager > CG100+ keeps those Casio has no page for (My Subjects,
+   Question on HOME, the tour, Help) and Level (the tube: advanced.h), only when Level does something. The same values (set_v, os_full_screen), so a CG100P.CFG keeps
    them. Display Settings and CG100+ are drawn here: rows of 24 px as the System Manager's. A switch is
    Casio's toggle (OK flips it); a choice shows its value before the chevron and OK opens Casio's list
    popup (Theme: the picker). */
@@ -1124,7 +1126,6 @@ static cgrow_t const cg_all[] = {
     { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT },
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES },           /* V200SMOOTH (lines.h) */
-    { "Question on HOME", PG_DISPLAY, CK_TOG, SI_HOMEQ },       /* V102 */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND },         /* V200DIM (theme.h) */
     { "Menu Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM },    /* V110MYTHEME, V200ANIM (menuanim.c) */
     { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED },   /* V200ANIM: only while there are any */
@@ -1135,6 +1136,9 @@ static cgrow_t const cg_all[] = {
     { "Style", PG_OFF, CK_LIST, SI_OFFANIM },
     { "Effect", PG_OFF, CK_LIST, SI_OFFFX },
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
+    { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ },            /* V102; here since V200UX (Sayer, 25 Dec) */
+    { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
+    { "CG100+ Help", PG_CG, CK_PAGE, CG_HELP },
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
     { NULL, PG_CG, CK_LINE, 0 },        /* what Advanced adds (advanced.c): only when it adds something */
 };
@@ -1343,6 +1347,16 @@ static void cg_rows_build(int item)
     for(int i = 0; i < cg_n; i++) if(cg_lit(i) && cg_rows[i]->item == item) cg_sel = i;
 }
 
+/* a row that opens a page; true: HOME was pressed there */
+static bool cg_open(int item)
+{
+    if(item == SI_SUBJ) return subject_page();
+    if(item == CG_TOUR) return onb_run();
+    if(item != CG_HELP) return backlight_page() == GO_HOME;
+    help_run();
+    return os_key_last == K_HOME;
+}
+
 /* item: the setting to light first (SI_*, CG_FULL; anything else: the first row) */
 static os_next_t cg_page(int page, int item)
 {
@@ -1373,7 +1387,7 @@ static os_next_t cg_page(int page, int item)
         }
         if(k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         cgrow_t const *r = cg_rows[cg_sel];
-        if(r->kind == CK_PAGE) { if(r->item == SI_SUBJ ? subject_page() : backlight_page() == GO_HOME) return GO_HOME; key_wait_release(); continue; }
+        if(r->kind == CK_PAGE) { if(cg_open(r->item)) return GO_HOME; key_wait_release(); continue; }
         if(r->kind == CK_THEME) { if(!theme_page()) return GO_HOME; continue; }
         if(r->kind == CK_FULL || r->kind == CK_TOG) {
             if(k == K_RIGHT) continue;                       /* (a switch: OK, as Full Screen's was) */
