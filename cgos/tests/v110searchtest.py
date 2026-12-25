@@ -84,7 +84,7 @@ Q = [
     ('identity check', None, 'Identity Check  Show That', ['Left side:', 'Right side:']),
     ('help', None, 'Help  Calculate', ['CG100+ Help']),
     ('suvat', None, 'Constant Acceleration  Question', ['Constant Acceleration', 'u=']),
-    ('projectile', None, 'Projectiles  Solve a Question', ['Projectile']),
+    ('projectile', None, 'Projectiles  Question', ['Projectile']),
     ('pulley', None, 'Connected Particles: Pulley', ['Connected Particles']),
     ('conditional probability', None, 'Conditional Probability  Question', ['Two Events A, B']),
     ('integration by parts', None, 'By Parts  Integration', ['By Parts', 'u=']),
@@ -95,7 +95,7 @@ Q = [
     ('hypothesis test', None, 'Binomial Hypothesis Test', ['Binomial Test', 'n=']),
     ('regression', None, 'Regression  Statistics', ['List 1']),
     ('standard deviation', None, 'Mean, SD, quartiles  1-Variable', ['List 1', 'TOOLS > Comment;  IQR = Q3 - Q1']),
-    ('tangent', None, 'Tangent to y=f(x)', ['Sketch > Tangent Line']),
+    ('tangent', None, 'Tangent and Normal  Question', ['Curve y=', 'At x=']),      # (V200UX: the question type before the note on where Sketch has it)
     ('correlation', None, 'Correlation r (pmcc)', ['Correlation r (pmcc)']),
     ('histogram', None, 'Histogram: frequency density', ['Used as the class widths differ']),
     # settings

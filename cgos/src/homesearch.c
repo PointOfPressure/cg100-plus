@@ -117,6 +117,8 @@ hs_row_t const hs_rows[] = {
     /* V200KINFIX: the cable (last, as every new row: a novice's words find the maths first) */
     { "Link", "usb cable connect connection transfer computer", HS_LINK, 0, -1, 0 },
     { "USB Flash  Link", "usb cable connect drive transfer computer files", HS_LINK, 0, 0, 0 },
+    /* V200UX: HOME's TOOLS has it; who looks for the way out types it */
+    { "Exit CG100+  HOME TOOLS", "exit quit leave close stop", HS_EXIT, 0, 0, 0 },
 };
 int const hs_nrows = (int)(sizeof hs_rows / sizeof *hs_rows);
 
@@ -691,6 +693,7 @@ static int hs_open1(int r, void (*behind)(void))
     hs_row_t const *h = &hs_rows[r];
     switch(h->kind) {
     case HS_APP: return home_open_app(h->a);
+    case HS_EXIT: return HS_QUIT;
     case HS_DIST: dist_preset(h->a); return home_open_app(2);
     case HS_XDIST: return home_of(xq_dist(h->a, behind));
     case HS_STAT: stat_preset(h->a, h->b); return home_open_app(3);

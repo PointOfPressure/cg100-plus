@@ -187,11 +187,11 @@ check('param: no 32^(2t)', not any('-(32^' in t for t in res['param']['texts']),
 check('carry: a=1.2 typed by the slope, not retyped', 'Constant Acceleration' in res['carry']['texts'])
 srow = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and y >= 60 and not t.startswith('Search')]
 check('HOME search: PULLEY (No Match before) lists Connected Particles', srow(res['home pulley'])[:1] == ['Connected Particles: Pulley'], srow(res['home pulley']))
-check('HOME search: SECTOR lists Arc and Sector', srow(res['home sector'])[:1] == ['Arc and Sector  Solve a Question'], srow(res['home sector']))
-check('HOME search: PROJECTILE lists Projectiles', srow(res['home projectile'])[:1] == ['Projectiles  Solve a Question'], srow(res['home projectile']))
+check('HOME search: SECTOR lists Arc and Sector', srow(res['home sector'])[:1] == ['Arc and Sector  Question'], srow(res['home sector']))
+check('HOME search: PROJECTILE lists Projectiles', srow(res['home projectile'])[:1] == ['Projectiles  Question'], srow(res['home projectile']))
 check('HOME search: TOW BAR lists Connected Particles', srow(res['home tow bar'])[:1] == ['Connected Particles: Pulley'], srow(res['home tow bar']))
 check('HOME search: a word that finds a command is as before', srow(res['home stationary'])[:1] == ['statpts()  Stationary Points'], srow(res['home stationary']))
-check('HOME search: INTEGER is not INTEGRATE (whole words only)', not any('Solve a Question' in t or 'Integration' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
+check('HOME search: INTEGER is not INTEGRATE (whole words only)', not any('Integra' in t or 'Integral' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
 check('HOME search: no word, still No Match', 'No Match' in res['home qqq']['texts'])
 check('HOME search: EXE opens the type', 'Connected Particles' in res['home pulley open']['texts'] and 'Set-up:' in res['home pulley open']['texts'], res['home pulley open']['texts'][:4])
 # V110SEARCH: HOME's search opens the type alone: BACK goes back to HOME's list, as it was
