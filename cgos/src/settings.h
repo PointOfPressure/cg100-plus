@@ -231,7 +231,7 @@ void settings_run_at(uint8_t const *items, int n, int sel, void (*draw_behind)(v
    app's Settings list with the row lit, or the System page with its row lit) and returns true
    when it was left with HOME */
 enum { SP_BACKLIGHT, SP_POWER, SP_BATTERY, SP_CSV, SP_CAPTURE, SP_LANGUAGE, SP_COUNTRY, SP_USER, SP_RESET, SP_CG, SP_DISPLAY,
-       SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
+       SP_VERSION, SP_THEME, SP_CURSOR, SP_OFF, SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
 #define CG_FULL 254          /* Display Settings' Full Screen row (not in set_v: os_full_screen) */
 #define CG_TOUR 253          /* V200UX: CG100+'s Welcome Tour and CG100+ Help rows */
 #define CG_HELP 252
@@ -241,6 +241,8 @@ int settings_search_count(void);
 char const *settings_search_label(int i);
 char const *settings_search_where(int i);
 char const *settings_search_keys(int i);
+bool settings_search_named(int i, bool (*is)(char const *name));  /* is() of a name row i has: a System page or a row on one */
+bool settings_search_page(int i);          /* a row found by its own name only: under everything, till that is typed */
 bool settings_search_geo(int i);
 int settings_search_geo0(void);             /* the first Geometry row */            /* V110GEOM: a Geometry row (found by its words, GEOMETRY typed) */
 bool settings_search_open(int i, void (*draw_behind)(void));

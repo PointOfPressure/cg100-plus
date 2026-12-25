@@ -205,7 +205,7 @@ bool subject_key(int k, void (*behind)(void))
         if(on) { val[n] = -1; names[n++] = "Not taken"; }
         char t[32];
         snprintf(t, sizeof t, "%s:", TR(j->name));
-        int p = popup_choose(t, names, n, on ? cur : -1, behind);
+        int p = popup_choose_at(t, names, n, on ? cur : -1, behind);
         if(p < 0) return true;
         subject_set(lit, val[p]);
     }

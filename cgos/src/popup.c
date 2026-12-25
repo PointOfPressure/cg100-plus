@@ -1528,6 +1528,7 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
     enum { M_NONE, M_ALPHA, M_LOCK };
     int mode = M_LOCK, pos = popup_filename_space || popup_filename_end ? (int)strlen(name) : 0;      /* (My files: after the letter that opened it) */
     bool shift = false, ok = false;
+    bool old = popup_filename_end && name[0];
     fn_from = 0;
     key_wait_release();
     os_mod_own = true;
@@ -1544,6 +1545,11 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
         while(fn_from && fn_width(name + fn_from - 1, n - fn_from + 1) <= 330 - fn_x) fn_from--;
         fn_panel(title, label, name, dy);
         int cx = fn_x + fn_width(name + fn_from, pos - fn_from);
+        if(old) {                               /* (the cursor is at its end, so all of it from fn_from on is on show) */
+            os_fill(OS_X + fn_x - 1, OS_Y + 120 + dy, OS_X + cx - 1, OS_Y + 141 + dy, OS_BLACK);
+            theme_sel_rect(OS_X + fn_x - 1, OS_Y + 120 + dy, OS_X + cx - 1, OS_Y + 141 + dy);
+            os_text_raw(OS_X + fn_x, OS_Y + FN_Y + dy, OSF_MATH, OS_WHITE, name + fn_from);
+        }
         m2_blink_mark(OS_X - FR_X + cx, OS_Y - FR_Y + 120 + dy, OS_X - FR_X + cx + 2, OS_Y - FR_Y + 141 + dy);   /* it blinks (measured) */
         for(int y = 120 + dy; y < 142 + dy; y++) for(int x = cx; x < cx + 3; x++) px(x, y, OS_BLACK);
         m2_blink_drawn();
@@ -1567,6 +1573,8 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
             continue;
         }
         shift = false;
+        if(old && (mode != M_NONE ? fn_letter(k) : fn_digit(k))) { name[0] = 0; pos = n = 0; }
+        old = false;
         if(k == K_CATALOG && popup_filename_foot && !popup_filename_space) {     /* V110AUDIT (cgemu): the foot's [CATALOG]: Input Symbol; the key did nothing */
             static char const *const sym[4] = { "'", "*", "/", "\x9C" };
             os_mod_own = false;
