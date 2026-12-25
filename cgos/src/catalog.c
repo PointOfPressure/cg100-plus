@@ -3614,11 +3614,8 @@ static bool begins(char const *s, char const *w, int n)     /* w, small letters,
 {
     int const w0 = *w;
     if(!s) return false;
-    for(bool in = false; *s; s++) {
-        bool c = word_char(*s);
-        if(c && !in && (*s | 32) == w0 && same(s, w, n)) return true;
-        in = c;
-    }
+    for(char const *p = s; *p; p++)         /* (every text at every letter: its first letter is looked at before anything else) */
+        if((*p | 32) == w0 && (p == s || !word_char(p[-1])) && word_char(*p) && same(p, w, n)) return true;
     return false;
 }
 static struct { char w[8][32]; int8_t len[8]; int n; } bq;
@@ -3633,8 +3630,34 @@ static void hide_whole(void)
         hide_on[h] = whole;
     }
 }
-/* every word typed begins one of a's, b's or c's */
-static bool row_begins(char const *a, char const *b, char const *c)
+/* a row that had no word beginning with TAN has none beginning with TANG: the rows looked at for the last search, and those of
+   them that had one, while letters are only added to it. What a row's number is stays the same while one search is typed */
+#define BG_ROWS 4096
+static struct { char q[32]; int8_t whose; uint8_t seen[BG_ROWS / 8], hit[BG_ROWS / 8]; } bg_last;
+static void bg_begin(char const *q, int whose)
+{
+    int const was = (int)strlen(bg_last.q);
+    if(!was || bg_last.whose != whose || strncmp(bg_last.q, q, was)) {
+        memset(bg_last.seen, 0, sizeof bg_last.seen);
+        memset(bg_last.hit, 0, sizeof bg_last.hit);
+    }
+    bg_last.whose = (int8_t)whose;
+    snprintf(bg_last.q, sizeof bg_last.q, "%s", q);
+}
+static bool row_begins_at(char const *a, char const *b, char const *c);
+/* every word typed begins one of a's, b's or c's; row: its number among all of them */
+static bool row_begins(int row, char const *a, char const *b, char const *c)
+{
+    int const by = row >> 3, bit = 1 << (row & 7);
+    if(row >= BG_ROWS) return row_begins_at(a, b, c);
+    if(bg_last.seen[by] & bit && !(bg_last.hit[by] & bit)) return false;
+    bool const yes = row_begins_at(a, b, c);
+    bg_last.seen[by] |= bit;
+    if(yes) bg_last.hit[by] |= bit;
+    else bg_last.hit[by] &= ~bit;
+    return yes;
+}
+static bool row_begins_at(char const *a, char const *b, char const *c)
 {
     for(int j = 0; j < bq.n; j++) if(!begins(b, bq.w[j], bq.len[j]) && !begins(a, bq.w[j], bq.len[j]) && !begins(c, bq.w[j], bq.len[j])) return false;
     return bq.n > 0;
@@ -3664,26 +3687,35 @@ static __attribute__((noinline)) int begin_rows(char const *q, uint16_t *found, 
     for(int j = 0; j < bq.n; j++) named |= bq.len[j] > 1;
     if(!named) return n;
     hide_whole();
+    bg_begin(most ? bq.w[0] : "", whose + 4 * catalog_fields);
+    int row = 0;                            /* (each list's rows start after the most the one before has) */
     for(int k = 0; k < NSCREENS && !types; k++)
-        if((!catalog_fields || screens[k].kind == SC_TYPE) && row_begins(screens[k].label, screens[k].keys, NULL)) n = begin_add(found, n, SCREEN0 + k);
+        if((!catalog_fields || screens[k].kind == SC_TYPE) && row_begins(row + k, screens[k].label, screens[k].keys, NULL)) n = begin_add(found, n, SCREEN0 + k);
+    row += NSCREENS;
     for(int h = 0; h < CAT_HELP_N && !types; h++) {
         int i = cat_help_item[h];
-        if(searchable(i) && !hidden(i) && row_begins(item_name(i), help_keys(h), item_label(i))) n = begin_add(found, n, i);
+        if(row_begins(row + h, item_name(i), help_keys(h), item_label(i)) && searchable(i) && !hidden(i)) n = begin_add(found, n, i);
     }
     if(catalog_fields) return n;
+    row += CAT_HELP_N;
     for(int i = 0, ns = settings_search_count(), g0 = settings_search_geo0(); i < ns && i < g0 && i < NSETROWS && !types; i++)
-        if(row_begins(settings_search_label(i), settings_search_keys(i), NULL)) n = begin_add(found, n, SETROW0 + i);
+        if(row_begins(row + i, settings_search_label(i), settings_search_keys(i), NULL)) n = begin_add(found, n, SETROW0 + i);
+    row += NSETROWS;
     if(home || types || !n0) for(int t = 0, nt = xs_shown(); t < nt; t++)
-        if(!xs_hidden(t) && row_begins(xq_solve_name(t), solve_keys[t], edx_keys(t))) n = begin_add(found, n, SOLVE0 + t);
+        if(row_begins(row + t, xq_solve_name(t), solve_keys[t], edx_keys(t)) && !xs_hidden(t)) n = begin_add(found, n, SOLVE0 + t);
+    row += XS_N;
     if(home) {
         for(int r = 0; r < hs_nrows; r++) {
             hs_row_t const *h = &hs_rows[r];
-            if(!(h->flags & HSF_OVERRIDE) && (h->kind != HS_APP || home_has(h->a)) && row_begins(h->label, h->keys, NULL)) n = begin_add(found, n, HROW0 + r);
+            if(!(h->flags & HSF_OVERRIDE) && row_begins(row + r, h->label, h->keys, NULL) && (h->kind != HS_APP || home_has(h->a))) n = begin_add(found, n, HROW0 + r);
         }
-        for(int i = 0; i < HS_NCONST; i++) if(row_begins(hs_const_name(i), hs_const_keys(i), NULL)) n = begin_add(found, n, CONST0 + i);
-        for(int e = 1, ne = hs_elements(); !n0 && e <= ne; e++) if(row_begins(hs_elem_name(e), NULL, NULL)) n = begin_add(found, n, ELEM0 + e);
+        row += hs_nrows;
+        for(int i = 0; i < HS_NCONST; i++) if(row_begins(row + i, hs_const_name(i), hs_const_keys(i), NULL)) n = begin_add(found, n, CONST0 + i);
+        row += HS_NCONST;
+        for(int e = 1, ne = hs_elements(); !n0 && e <= ne; e++) if(row_begins(row + e, hs_elem_name(e), NULL, NULL)) n = begin_add(found, n, ELEM0 + e);
     }
     if(types) return n;
+    if(home) row += hs_elements() + 1;
     sci_rows_same();
     unsigned const c = (unsigned)bq.w[0][0] - 'a';
     int const forms = sci_count();
@@ -3691,8 +3723,9 @@ static __attribute__((noinline)) int begin_rows(char const *q, uint16_t *found, 
         struct first const *f = has && i < SCI_MOST ? has->of + i : NULL;
         char const *k, *l;
         if(f && c < 26 && f->starts && !(f->starts >> c & 1)) continue;
+        if(row + i < BG_ROWS && bg_last.seen[(row + i) >> 3] & ~bg_last.hit[(row + i) >> 3] & 1 << ((row + i) & 7)) continue;
         l = sci_name(i, &k);
-        if(!row_begins(l, k, NULL)) continue;
+        if(!row_begins(row + i, l, k, NULL)) continue;
         int const was = n;
         n = begin_add(found, n, SCI0 + (i < forms ? i : SCISUB + i - forms));
         at += n > was;
