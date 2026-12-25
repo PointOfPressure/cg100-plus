@@ -194,9 +194,8 @@ check('advice (UNDO): no red triangle', not ((im[..., 0] > 180) & (im[..., 1] < 
 help_ = open('../src/help.c', encoding='latin-1').read(); readme = open('../../README.md').read()
 check('Help says what Large Text makes bigger, and what not', 'Large Text: bigger letters in the lists TOOLS opens' in help_ and 'keep their letters' in help_)
 check('README: how to leave CG100+, not a + in Settings', 'Turn the + off in Settings' not in readme and 'TOOLS' in readme)
-bar = [pic(run(k)[0])[68:194, 340:396] for k in (typed('e'), typed('e') + ' UP UP UP UP UP UP')]
-moved = (bar[0] != bar[1]).any(axis=1)
-check('src: a long list\'s thumb is Casio\'s 13 rows', '(126 - 13) * top / (n - POP_ROWS)' in open('../src/catalog.c', encoding='latin-1').read())
+bar = [list(np.flatnonzero(pic(run(k)[0])[60:198, 350] < 128)) for k in (typed('e'), typed('e') + ' UP')]
+check("a list of hundreds: the bar's thumb is 13 rows, as in Casio's longest, at the top and at the end", [len(b) for b in bar] == [13, 13] and bar[0][0] < 12 and bar[1][-1] > 118, bar)
 v = run('TAN DOWN DOWN DOWN DOWN DOWN DOWN OK', SIM_VANILLA='1')
 check("+ off: Battery Settings is Casio's one row", 'Battery Log' not in v[1])
 print('passed %d of %d' % (passed, total))

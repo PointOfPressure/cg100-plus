@@ -41,7 +41,7 @@ for what, no in (('GCSE Maths', GCSE), ('A-level Maths', MATHS)):
         check('... its list and the welcome tour have the other two', boards(run(ROW + 'EXE EXE', no))[-2:] == ['AQA', 'Edexcel'] == boards(run('RIGHT RIGHT RIGHT RIGHT RIGHT DOWN OK', no, SIM_ONBOARD='1'))[-2:])
     check('... and all is as with AQA', all(run(k, no, 2)['img'] == run(k, no, 0)['img'] for k in ('HOME SQRT', 'HOME 1 5 EXE SHIFT FORMAT UP', ROW)))
 with tempfile.TemporaryDirectory() as st:
-    DROP = 'OK OK OK UP OK '                  # (Not taken: the last row of a subject's boards)
+    DROP = 'OK 1 OK UP OK '                   # (Not taken: the last row of a subject's boards)
     run(ROW + 'EXE ' + DROP + 'DOWN ' + DROP + 'UP UP OK OK BACK HOME', SIM_STORE=st)      # (GCSE Maths and no A-level maths)
     r = run(ROW + 'DOWN DOWN EXE BACK HOME', GCSE, SIM_STORE=st)        # (another setting is changed while it is away: the file is written)
     check('GCSE was chosen, its part taken away: AQA', shown(run(ROW, GCSE, SIM_STORE=st)) == 'AQA')

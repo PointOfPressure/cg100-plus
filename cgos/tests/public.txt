@@ -7,7 +7,7 @@ as2test 43 0 2
 basen1test 104 101 10 image
 bat1test 103 7 3 image
 bat2test 86 18 94 image loader
-batlogtest 84 15 2 image loader
+batlogtest 84 15 3 image loader
 boot1test 63 0 6
 boot2test 17 1 2 image loader
 calctest 15 93 9 image
@@ -16,6 +16,7 @@ cleartest 28 0 2
 clk1test 64 4 1 image loader private
 cplxtest 2526 52 5 image
 cqtest 398 0 57
+crithomefixtest 225 0 9
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -38,7 +39,7 @@ fix7mechtest 78 0 9
 fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
-gcseboardtest 268 16 52 image
+gcseboardtest 268 16 50 image
 gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
@@ -135,7 +136,7 @@ ux6test 941 32 19 image
 ux7test 79 30 2 image
 ux8test 109 5 6 image
 ux9test 16 39 1 image
-uxtest 496 20 15 image
+uxtest 496 20 12 image
 v101apptest 93 0 3
 v101boottest 0 15 0 image emulator
 v101conictest 0 1058 102 image
@@ -164,7 +165,7 @@ v110audituitest 57 2 3 image
 v110colourtest 0 0 1 image emulator private
 v110conictest 112 0 25
 v110dailytest 81 0 4
-v110edexceltest 126 26 9 image
+v110edexceltest 126 26 10 image
 v110filestest 37 2 5 image installer
 v110fixtest 95 0 4
 v110fmmechtest 195 0 15
@@ -240,7 +241,7 @@ v200screentest 82 0 18
 v200smoothtest 346 8 10 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
-v200subjtest 336 2 12 counter
+v200subjtest 336 2 11 counter
 v200teartest 0 235 0 image
 v200timetest 90 0 4
 v200triangletest 76 0 4
