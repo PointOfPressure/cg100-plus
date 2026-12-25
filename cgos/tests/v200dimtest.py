@@ -51,7 +51,7 @@ THEMES = [t for t in dict.fromkeys(THEMES) if t != 'Light']
 lum = lambda c: float(np.asarray(c) @ [.2126, .7152, .0722])
 BASE = '1 1 1 PLUS 2 EXE SQRT 8 EXE'
 # (what is behind has no blinking cursor in the rows compared: a lit row or an answer)
-SET = 'TAN DOWN DOWN DOWN DOWN OK UP UP UP'     # (Display Settings, on Behind Menus)
+SET = 'TAN DOWN DOWN DOWN DOWN OK UP UP UP UP'  # (Display Settings, on Behind Menus)
 POP = {'a list': BASE + ' TOOLS', 'the catalog': BASE + ' CATALOG', 'settings': BASE + ' SETTINGS', 'a choice': SET + ' DOWN OK', 'a question': 'TOOLS',
        'an error': '1 1 DIV 0 EXE', 'over a tab bar': '5 XTT SQUARE EXE TOOLS', 'a constant': 'SQRT DOWN OK OK DOWN OK', 'database search': 'SQRT OK OK TOOLS 2'}
 

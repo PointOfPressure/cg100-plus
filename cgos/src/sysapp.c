@@ -1307,6 +1307,8 @@ static void draw_cg(void)
         }
         /* the value before the chevron (a long theme name in the menu font, as it was in Display Settings) */
         char const *v = cg_value(r);
+        /* V200HOMETILE: a name that leaves its value no room (Opening Animations): the chevron alone, as Backlight Level; its list opens on the value */
+        if(FR_X + at_right(352) - os_text_width(OSF_MENU, v) < FR_X + 8 + os_text_width(OSF_MATH, r->name) + 12) { chevron(y, fg); continue; }
         int vw = os_text_width(OSF_MATH, v);
         if(FR_X + at_right(352) - vw < FR_X + 8 + os_text_width(OSF_MATH, r->name) + 18)
             os_text(FR_X + at_right(352) - os_text_width(OSF_MENU, v), FR_Y + y + 3, OSF_MENU, fg, v);

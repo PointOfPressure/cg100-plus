@@ -335,6 +335,8 @@ static void over_tile(int16_t const *c, uint16_t const *src, box_t const *b, int
 /* the selector's own corner on its row e: a's shape becomes b's on the way */
 static inline int sel_in(sel_t const *g, int e) { return e < ROUND ? g->ca[e] + ((g->cb[e] - g->ca[e]) * g->go + 128) / 256 : 0; }
 
+static struct { bool on; sel_t g; box_t s; } tabgl;      /* the lit tab, on its way in the tab bar */
+
 /* the box u with the selector at s */
 static void sel_draw(uint16_t const *f, sel_t const *g, box_t const *s, box_t const *u)
 {
@@ -374,6 +376,8 @@ static void sel_draw(uint16_t const *f, sel_t const *g, box_t const *s, box_t co
             }
             if(!g->moved && y >= g->a.y0 && y <= g->a.y1) over_tile(g->ca, o, &g->a, y, l, r);
             if(y >= g->b.y0 && y <= g->b.y1) over_tile(g->cb, n, &g->b, y, l, r);
+            /* (two tabs share the columns of the arrow between them, half of it in each picture: under the selector it is neither's) */
+            if(tabgl.on) for(int x = g->a.x0 > g->b.x0 ? g->a.x0 : g->b.x0, i = 0; i < 8; i++, x++) if(x >= l && x <= r) row_px[x] = g->fill;
         }
         anim_put(row_px + u->x0, u->x1 - u->x0 + 1);
     }
@@ -452,7 +456,8 @@ static void sel_step(uint16_t const *f, sel_t *g, box_t const *s0, box_t *s, int
     if(!memcmp(&p, s, sizeof p)) return;
     g->go = 256 - ease_fine(256, ms, all);
     box_t u = both(p, s);
-    sel_draw(f, g, s, &u);
+    if(!memcmp(s, &g->b, sizeof *s)) send_box(f, u.x0, u.y0, u.x1, u.y1);      /* (there: with the soft corners of its own picture) */
+    else sel_draw(f, g, s, &u);
 }
 
 /* The lit box among the rows y0-y1 that differ: rows whose first and last differing pixels are the selector's colour in
@@ -731,7 +736,8 @@ static bool glide_held(uint16_t const *f, sel_t *g)
         g->go = 256 - left / 4;
         if(memcmp(&p, &s, sizeof p)) {
             box_t e = both(p, &s);
-            sel_draw(f, g, &s, &e);
+            if(!memcmp(&s, &b, sizeof s)) send_box(f, e.x0, e.y0, e.x1, e.y1);
+            else sel_draw(f, g, &s, &e);
             hold_took(0, t);
         }
         anim_until("hold", s.x0 - b.x0, s.y0 - b.y0, hold_next());
@@ -773,10 +779,13 @@ static bool glide(uint16_t const *f, sel_t *g)
     return false;
 }
 
-/* V200EDGES: a row past the page's cut edge that no frame has but as the lit one: its two colours change places */
-static void unlit(box_t const *s, uint16_t c, uint16_t page)
+/* V200EDGES: a row past the page's cut edge that no frame has but as the lit one: its two colours change places. y: which of its rows. V200HOMETILE:
+   not outside its round corners (in): they show the page (turned into the selector's colour they were four small marks beside HOME's tile) */
+static void unlit(box_t const *s, int16_t const *in, int y, uint16_t c, uint16_t page)
 {
-    for(int x = s->x0; x <= s->x1; x++) row_px[x] = row_px[x] == c ? page : row_px[x] == page ? c : row_px[x];
+    int e = edge_row(s, y), k = e < ROUND ? in[e] : 0;
+    for(int x = s->x0 + k; x <= s->x1 - k; x++) row_px[x] = row_px[x] == c ? page : row_px[x] == page ? c : row_px[x];
+    for(int x = 0; x < k; x++) row_px[s->x0 + x] = row_px[s->x1 - x] = page;       /* (nor the soft pixels between the two) */
 }
 
 /* ---- a list scrolls: its rows move and the selector stays where it is */
@@ -897,9 +906,9 @@ static bool scroll(uint16_t const *f, box_t const *d)
                 else for(int x = rx0; x <= rx1; x++) row_px[x] = page;
                 if(p == pn && lit_n) {                  /* (under the selector: the item as it was before it was lit) */
                     if(po && !lit_o) over(po, s.x0, s.x1, rx0, rx1);
-                    else unlit(&s, c, page);
+                    else unlit(&s, in_s, ny, c, page);
                 }
-                else if(p == po && lit_o) unlit(&s, c, page);
+                else if(p == po && lit_o) unlit(&s, in_s, oy, c, page);
                 if(y >= s.y0 && y <= s.y1) {
                     int near = edge_row(&s, y), in = near < ROUND ? in_s[near] : 0;
                     for(int x = s.x0 + in; x <= s.x1 - in; x++) row_px[x] = c;
@@ -1212,7 +1221,6 @@ static int crt(uint16_t const *f, go_t const *g, int ms, int all)
 }
 
 /* the bright tab goes along the bar as its page comes */
-static struct { bool on; sel_t g; box_t s; } tabgl;
 
 /* all the steps of the chosen style. Ends early at a key */
 static void go(uint16_t const *f, go_t const *g, int style)
@@ -1342,8 +1350,25 @@ static bool new_sub(void)
 /* the lit tab goes along the bar */
 static bool tab_find(uint16_t const *f, int t)
 {
+    enum { X0 = 26, X1 = 357 };                 /* the tabs: beside them is an arrow, there only while there are more that way */
     uint16_t c = theme_cur ? theme_map(0xffff, TH_ON_TAB) : 0xffff;
-    if(!lit_beside(f, c, t, PY1, &tabgl.g.a, &tabgl.g.b)) return false;
+    int16_t l[24], r[24];
+    int n = PY1 - t + 1;
+    if(n > 24) return false;
+    /* (above the words: one tab was lit and the other is. When the bar moved on under the lit one, it is the left one both times) */
+    uint16_t const *now = anim_row(f, t + 1), *old = was + W * (t + 1);
+    if((old[X0 + 80] == c) == (now[X0 + 80] == c) || (old[X1 - 80] == c) == (now[X1 - 80] == c)) return false;
+    memcpy(l, d0 + t, n * 2); memcpy(r, d1 + t, n * 2);
+    for(int y = t; y <= PY1; y++) {
+        uint16_t const *p = anim_row(f, y), *o = was + W * y;
+        int a = X0, b = X1;
+        while(a <= X1 && p[a] == o[a]) a++;
+        while(b > a && p[b] == o[b]) b--;
+        d0[y] = (int16_t)a; d1[y] = (int16_t)(a > X1 ? -1 : b);
+    }
+    bool there = lit_beside(f, c, t, PY1, &tabgl.g.a, &tabgl.g.b);
+    memcpy(d0 + t, l, n * 2); memcpy(d1 + t, r, n * 2);
+    if(!there) return false;
     tabgl.s = tabgl.g.a;
     tabgl.g.fill = c;
     memset(tabgl.g.ca, 0, sizeof tabgl.g.ca);
@@ -1358,6 +1383,7 @@ static bool tab_glide(uint16_t const *f)
     int t = FR_Y + at_bottom(193), all = small_ms();
     diff(f);
     if(!tab_find(f, t)) return false;
+    tabgl.on = true;
     send_rest(f, 0, t - 1, NULL);
     for(uint32_t t0 = cg_ms(); ; ) {
         int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;

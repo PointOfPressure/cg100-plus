@@ -33,14 +33,17 @@ def run(keys, style=1, theme='Light', full=True, shots=False, store=None, files=
     r.rc, r.err, r.raw = p.returncode, p.stderr.decode('latin-1'), p.stdout
     r.steps, r.frames, r.cuts, r.pics, r.keys = [[]], [0], [0], [[]], ['']
     r.sent = [[]]
+    r.once = [False]                    # per key: a frame came at once on purpose (V200HOMETILE: a list's other end)
     n = 0
     for line in r.err.split('\n'):
         if line.startswith('KEY ') and '|' not in line:
-            r.steps.append([]); r.frames.append(0); r.cuts.append(0); r.pics.append([]); r.keys.append(line[4:])
+            r.steps.append([]); r.frames.append(0); r.cuts.append(0); r.pics.append([]); r.keys.append(line[4:]); r.once.append(False)
         m = re.match(r'ANIM (\S+) (-?\d+) (-?\d+) (\d+) (\d+)', line)
         if m:
             r.steps[-1].append((m[1],) + tuple(map(int, m.groups()[1:])))
             r.pics[-1].append(n); n += 1
+        elif line.startswith('JUMP ') and line.endswith(' 1'):
+            r.once[-1] = True
         elif line.startswith('FRAME ') and re.match(r'FRAME \d+( cut)?$', line):
             r.frames[-1] += 1
             if line.endswith('cut'):

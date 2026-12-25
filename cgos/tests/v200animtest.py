@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V200ANIM: the animations of CG100+ 2.0.0 (REPORT-v200anim.md): Menu Animations' styles and the gliding selector, Power-off's
+"""V200ANIM: the animations of CG100+ 2.0.0 (REPORT-v200anim.md): Opening Animations' styles and the gliding selector, Power-off's
 styles and effects, Start-up Animation, animations from a file.
 
  menus   every style and place ends on the very frame it has with animations Off, in every theme, Full Screen or not; is
@@ -50,11 +50,11 @@ if len(THEMES) < 20: THEMES = ['Light', 'Dark', 'Amber', 'OLED', 'Femboy Dark']
 # --- menus -----------------------------------------------------------------------------------------------------
 # keys from HOME: the step each last key makes (Slide's names), '' none
 PLACES = [
-    ('HOME: the next icon', 'RIGHT', 'sel lift'), ('HOME: the row below', 'DOWN', 'sel lift'), ('HOME: scrolled', 'DOWN DOWN DOWN', 'scroll'),
-    ('HOME: the last icon of a row, to the next row', 'RIGHT RIGHT RIGHT RIGHT', 'wrap'), ('an app opened', '2', 'slide'),
+    ('HOME: the next icon', 'RIGHT', 'sel'), ('HOME: the row below', 'DOWN', 'sel'), ('HOME: scrolled', 'DOWN DOWN DOWN', 'scroll'),
+    ('HOME: the last icon of a row, to the next row', 'RIGHT RIGHT RIGHT RIGHT', ''), ('an app opened', '2', 'slide'),
     ('an app left', 'OK 1 PLUS 2 EXE HOME', 'slide'), ('the next tab', '4 NEXTTAB', 'slide'), ('the tab before', '4 NEXTTAB PREVTAB', 'slide'),
-    ('a list', '7 DOWN', 'sel'), ('a list, up', '7 DOWN DOWN UP', 'sel'), ('a list from its end to its start', '9 DOWN DOWN', 'wrap'),
-    ('a settings page', 'OK SETTINGS', 'slide'), ('a settings row, up from the first', 'OK SETTINGS UP', 'wrap'), ('a settings row', 'OK SETTINGS UP UP', 'sel'),
+    ('a list', '7 DOWN', 'sel'), ('a list, up', '7 DOWN DOWN UP', 'sel'), ('a list from its end to its start', '9 DOWN DOWN', ''),
+    ('a settings page', 'OK SETTINGS', 'slide'), ('a settings row, up from the first', 'OK SETTINGS UP', ''), ('a settings row', 'OK SETTINGS UP UP', 'sel'),
     ('a switch', 'OK SETTINGS UP UP UP UP OK', 'switch'), ('Catalog', 'OK CATALOG', 'slide'), ('TOOLS', 'OK 1 PLUS 2 EXE TOOLS', 'slide'),
     ('a menu row', 'TOOLS DOWN', 'sel'), ('a menu closed', 'TOOLS DOWN BACK', 'slide'), ('an answer', 'OK 1 PLUS 2 EXE', 'settle'),
     ('an error', 'OK 1 DIV 0 EXE', 'shake slide'), ('a form field', '2 DOWN OK 1 EXE 2 EXE', 'sel'), ('a table cell, up', '4 1 EXE 2 EXE UP', 'sel'), ('a table cell, across', '4 RIGHT', 'sel'), ('a page back', '6 DOWN DOWN OK DOWN RIGHT BACK', 'slide'),
@@ -76,7 +76,7 @@ if want('menus'):
         check('%s: %d places end on the very frame they have without' % (STYLES[s], len(rs)), not bad, bad)
     for (what, keys, step), (_, a, b) in zip(PLACES, [R1[i] for i in range(0, len(R1), 5)]):
         names = {x[0] for x in a.steps[-1]}
-        check('%s: %s' % (what, step), names and names <= set(step.split()), names)
+        check('%s: %s' % (what, step or 'at once'), names and names <= set(step.split()) if step else not names and a.once[-1], names)     # (V200HOMETILE: '')
     # one place, five styles: each its own frames
     for keys in ('2', 'TOOLS'):
         shots = [run(keys, s, 'Amber', shots=True) for s in range(1, 6)]
@@ -84,13 +84,13 @@ if want('menus'):
         check('%s: five styles, five different ways' % keys, len(set(mids)) == 5)
     # no longer than its time, no more than its budget
     for sp, most in ((0, 60), (1, 100), (2, 200)):
-        rs = par(lambda j: run(j[1], j[0], 'Amber', SIM_ANIMSPEED=str(sp), SIM_ANIMMS='8'), [(s, k) for s in range(1, 6) for _, k, st in PLACES if st in ('slide', 'sel', 'sel lift', 'scroll')])
+        rs = par(lambda j: run(j[1], j[0], 'Amber', SIM_ANIMSPEED=str(sp), SIM_ANIMMS='8'), [(s, k) for s in range(1, 6) for _, k, st in PLACES if st in ('slide', 'sel', 'scroll')])
         t = max(x[3] - st[0][3] + 8 for r in rs for st in r.steps if st for x in st[-1:])
         check('%s: a change is over in %d ms (%d at most)' % (['Fast', 'Normal', 'Relaxed'][sp], t, most + 90), t <= most + 90, t)
     # (a glide's box may be wide: what a step sends beside what changes)
     sent = [(x[4], j[0]) for j, a, b in R1 for st in a.steps for x in st]
     check('a step sends the panel and a quarter more at most (%d pixels the most)' % max(sent)[0], max(sent)[0] <= LIMIT * 5 // 4, max(sent))
-    sel = [(x[4], j[0]) for j, a, b in R1 for st in a.steps for x in st if x[0] in ('sel', 'lift')]
+    sel = [(x[4], j[0]) for j, a, b in R1 for st in a.steps for x in st if x[0] == 'sel']
     check('a gliding selector sends less than a third of the panel (%d)' % max(sel)[0], max(sel)[0] <= LIMIT // 3, max(sel))
     # a key ends it at any step, and does its job
     jobs = [(k + ' ' + nx, s, 'Amber', dict(SIM_ANIMKEY=str(n))) for k, nx in (('2', 'DOWN'), ('RIGHT', 'DOWN'), ('TOOLS', 'DOWN'), ('DOWN DOWN DOWN DOWN', 'OK'),
@@ -205,10 +205,11 @@ if want('menus'):
     # (V200TEAR: a step a refresh, not two: the first one seen has come further)
     def form(j):
         k, full = j
-        s = run(k + ' DOWN' * 9 + ' UP' * 10, 1, 'Light', full).steps[len(k.split()) + 1:]
+        r = run(k + ' DOWN' * 9 + ' UP' * 10, 1, 'Light', full)
+        s = r.steps[len(k.split()) + 1:]
         there = sum(bool(x) and x[0][0] == 'sel' and x[0][1] <= -150 and len(x) >= 4 for x in s[:9])
         back = sum(bool(x) and x[0][0] == 'sel' and x[0][1] >= 150 and len(x) >= 4 for x in s[9:])
-        return there, back, sum(not x for x in s)
+        return there, back, sum(not x and not o for x, o in zip(s, r.once[len(k.split()) + 1:]))      # (V200HOMETILE: round the form's end at once)
     J = [(k, f) for k in FORMS for f in (0, 1)]
     R8 = par(form, J)
     check('%d forms: the selector changes shape to Execute and back' % len(FORMS), all(a and b and n <= 3 for a, b, n in R8), [(j, r) for j, r in zip(J, R8) if not (r[0] and r[1] and r[2] <= 3)])
@@ -225,7 +226,7 @@ if want('menus'):
         r = run(k, 1, shots=True)
         end = [px(r.shots[i])[3 * 396 * 206:] for i in r.pics[-1]]
         return r.rc, [x[0][0] if x else '' for x in r.steps[-n:]], len(set(end[1:])) if want[-1] == 'scroll' else 1
-    J = [('EXP RIGHT RIGHT RIGHT DOWN LEFT UP', 6, ['sel', 'sel', 'wrap', 'sel', 'wrap', 'sel']), ('EXP 2' + ' DOWN' * 5, 5, ['sel'] * 4 + ['scroll']),
+    J = [('EXP RIGHT RIGHT RIGHT DOWN LEFT UP', 6, ['sel', 'sel', '', 'sel', '', 'sel']), ('EXP 2' + ' DOWN' * 5, 5, ['sel'] * 4 + ['scroll']),
          ('EXP 2' + ' DOWN' * 6 + ' UP' * 5, 5, ['sel'] * 4 + ['scroll']), ('EXP 7 EXE RIGHT RIGHT LEFT', 3, ['sel'] * 3), ('COMMA RIGHT LEFT', 2, ['sel'] * 2),
          ('COMMA TOOLS RIGHT DOWN', 2, ['sel'] * 2)]
     RC = par(cards, J)
@@ -245,6 +246,14 @@ if want('menus'):
 def cfgfile(st):
     d = open(st + '/CG100P.CFG', 'rb').read()
     return dict(zip(SI, (d[12:92] + d[96:])[:80 + d[123]] if len(d) == 128 else d[12:12 + d[5]])), d        # V200STOP: past the 80th they come after the sum
+
+
+def second(d, n):
+    """the file with n values in its second part"""
+    b = d[96:123][:n].ljust(27, b'\0') + bytes([n])
+    s = 0x5a
+    for x in b: s = (s * 31 + x) & 0xffffffff
+    return bytes(d[:96]) + b + struct.pack('<I', s)
 
 
 def resum(d):
@@ -370,9 +379,10 @@ if want('saved'):
     if not os.path.exists(st + '/CG100P.CFG'): run('OK SETTINGS UP UP UP UP OK HOME IDLE', 0, store=st)
     v0, d0 = cfgfile(st)
     i = SI.index('SI_MENUANIM')
+    # (V200HOMETILE: the files of before Selector Animation: their second part ends before it)
     for what, count, val, want_on in (('a file from before Menu Animations: Slide', i, 0, True), ('a saved Off stays Off', d0[5], 0, False),
                                       ('a saved On is Slide', d0[5], 1, True)):
-        d = bytearray(d0); d[5] = count; d[12 + i] = val
+        d = bytearray(second(d0, SI.index('SI_SELANIM') - 80)); d[5] = count; d[12 + i] = val
         for j in range(12 + count, 92): d[j] = 0
         s2 = tempfile.mkdtemp()
         open(s2 + '/CG100P.CFG', 'wb').write(resum(d))
@@ -396,9 +406,9 @@ if want('saved'):
             t = rows(r)
             if name + ':' in t or t[:1] == [name]: return n
         return -1
-    na, no, ns = down_to('Menu Animations'), down_to('Power-off'), down_to('Start-up Animation')
+    na, no, ns = down_to('Opening Animations'), down_to('Power-off'), down_to('Start-up Animation')
     check('Display Settings has the pages', min(na, no, ns) > 0, (na, no, ns))
-    pick('Menu Animations: Zoom', DISP + 'DOWN ' * na + 'OK DOWN DOWN DOWN OK', 'SI_MENUANIM', 3)
+    pick('Opening Animations: Zoom', DISP + 'DOWN ' * na + 'OK DOWN DOWN DOWN OK', 'SI_MENUANIM', 3)
     pick('Power-off, Style: Theme', DISP + 'DOWN ' * no + 'OK OK DOWN DOWN OK OK', 'SI_OFFANIM', 4)
     pick('Power-off, Effect: Fade', DISP + 'DOWN ' * no + 'OK DOWN OK DOWN OK OK', 'SI_OFFFX', 1)
     pick('Start-up Animation: Fade', DISP + 'DOWN ' * ns + 'OK DOWN DOWN OK', 'SI_STARTANIM', 2)
@@ -409,8 +419,8 @@ if want('saved'):
     r = run(DISP + 'DOWN ' * no + 'OK DOWN OK', 0, SIM_OFFSTYLE='5')
     check('Effect with Minimal: no Shutter', 'Rings' in rows(r) and 'Shutter' not in rows(r), rows(r))
     r = run(DISP + 'DOWN ' * na, 0)
-    check('Menu Animations Off: no Animation Speed row', 'Animation Speed' not in rows(r) and 'Menu Animations' in rows(r), rows(r))
-    r = run(DISP + 'DOWN ' * (na + 1), 1)
+    check('both Off: no Animation Speed row', 'Animation Speed' not in rows(r) and 'Opening Animations' in rows(r), rows(r))
+    r = run(DISP + 'DOWN ' * (na + 2), 1)
     check('... on: the row', 'Animation Speed' in rows(r), rows(r))
     r = run('TAN DOWN DOWN DOWN DOWN OK', 0, SIM_VANILLA='1')
     check('SIM_VANILLA: none of it', not any('nimation' in x or 'Power-off' == x for x in rows(r)), rows(r))
@@ -645,7 +655,7 @@ if want('hook'):
 # --- found -----------------------------------------------------------------------------------------------------
 LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0 DOT'.split()))
 if want('found'):
-    for q, name in (('ANIMATION', 'Menu Animations'), ('TRANSITION', 'Menu Animations'), ('EFFECT', 'Power-off'), ('MOTION', 'Menu Animations'), ('POWER OFF', 'Power-off'),
+    for q, name in (('ANIMATION', 'Opening Animations'), ('TRANSITION', 'Opening Animations'), ('EFFECT', 'Power-off'), ('MOTION', 'Opening Animations'), ('POWER OFF', 'Power-off'),
                     ('STARTUP', 'Start-up'), ('ANIMATION SPEED', 'Animation Speed')):
         r = run('CATALOG ' + ' '.join(LET[c] for c in q), 0)
         FOUND = r.err.split('KEY ')[-1]
@@ -665,7 +675,7 @@ if want('emu'):
             return [A.anim(st, *x) for x in (([], '2'), (['7'], 'DOWN'), ([], 'RIGHT'))]
         for s, rs in zip(range(1, 6), par(menus, range(1, 6))):
             for (steps, ends, o), what, most in zip(rs, ('an app opened', 'a list\'s next row', 'HOME\'s next icon'), (33.4, 16.7, 16.7)):
-                t = [x[1] for x in steps if x[0] != 'lift']
+                t = [x[1] for x in steps]
                 g = gaps(t)
                 check('emu: %s, %s: %d steps, %.0f ms apart at most (%.0f allowed)' % (STYLES[s], what, len(t), max(g or [0]), most), len(t) >= 3 and max(g) <= most, steps or o[-300:])
 

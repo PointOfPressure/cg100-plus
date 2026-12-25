@@ -12,7 +12,7 @@ APPS = [
     ('Symbolic maths', r'cas.*|shortcall|giac_fb'), ('giac', r'giac.*|libgiac.*|libustl.*|libtommath.*|libsupc.*'), ('GCSE Maths', r'sci_gcse.*|gcse.*'),
     ('Chemistry, Biology, Physics', r'sci.*'), ('Computer Science', r'cs|cs_.*|x_basen'), ('Discrete', r'dm|dm_.*'), ('Geometry', r'geom.*|cards'), ('Financial', r'fin.*'),
     ('Python 1.29', r'mpy129'), ('Python 1.9.4', r'mpy'), ('Python app', r'py.*'),
-    ('HOME, search, start', r'home.*|catalog.*|onboard.*|boot.*|menuanim|main|hs_.*|exam.*|board|offhook_bin|oshook|offfx|offstyle|psanim.*|powertime|keepscr'),
+    ('HOME, search, start', r'home.*|catalog.*|onboard.*|boot.*|menuanim|animstep|main|hs_.*|exam.*|board|offhook_bin|oshook|offfx|offstyle|psanim.*|powertime|keepscr'),
     ('Settings, System, themes', r'settings.*|sysapp|theme.*|country.*|advanced|website|batt.*|batlog|elog|femboy|lang.*|syrup.*|tint.*'),
     ('Database, My files', r'database.*|db.*|cudb.*|inflate|usblink|tlog|capture|save'),
     ('Graph & Table', r'gt_.*|gt'), ('3D Graph, Conics', r'g3d.*|conic.*'), ('Statistics, Distribution', r'stat.*|dist.*|sm_.*|fn_stat|recur.*'),
