@@ -104,7 +104,7 @@ for k, name in (('EXP', 'Financial'), ('COMMA', 'Geometry')):
         check('%s not installed: said%s' % (name, ', + off too' if van else ''), "Can't open Geometry, Financial" in r['t'] and "It isn't installed" in r['t'], j(r))
         check('... and BACK is HOME again, on its cell', run('HOME %s BACK' % k, APP2, **van)['img'] == run('HOME %s HOME' % k, **van)['img'])
 a, b = run(find('DAYS')), run(find('DAYS'), APP2)
-check("Financial's calculations: in the search with it, not without", any('Days Calculation' in x for x in a['t'][1:]) and b['rc'] == 0 and not any('Days Calculation' in x for x in b['t'][1:]), j(b))
+check("Financial's calculations: in the search with it, not without", any('Days and Dates' in x for x in a['t'][1:]) and b['rc'] == 0 and not any('Days and Dates' in x for x in b['t'][1:]), j(b))
 check('... the other apps are as with it', all(run(k, APP2)['img'] == run(k)['img'] for k in ('HOME 1 1 PLUS 2 EXE', 'HOME 5', 'HOME 4', 'HOME SQRT', 'HOME COS')))
 
 #--- none of them: the + off is Casio's OS as before; every app opens

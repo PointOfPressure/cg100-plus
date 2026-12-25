@@ -23,6 +23,7 @@
 /* Statistics' own numbers (stat.c): ST_CALC, ST_TEST; C_1VAR, C_REG0 */
 #define ST_CALC 0
 #define ST_TEST 2
+#define ST_INTERVAL 3
 #define C_1VAR 0
 #define C_REG0 2
 
@@ -91,13 +92,14 @@ hs_row_t const hs_rows[] = {
     /* V110FIN: Financial's calculations (GCSE's compound interest and depreciation too), after every other row */
     { "Compound Interest  Financial", "savings investment invest invested loan mortgage repayment annuity growth decay", HS_FIN, 0, 1, 0 },
     { "Simple Interest  Financial", "savings investment invest invested loan", HS_FIN, 0, 0, 0 },
-    { "Amortization  Financial", "amortisation loan mortgage repayment balance", HS_FIN, 0, 3, 0 },
-    { "Conversion  Financial", "apr aer effective rate interest", HS_FIN, 0, 4, 0 },
-    { "Cost/Sell/Margin  Financial", "cost price sell selling profit margin", HS_FIN, 0, 5, 0 },
+    /* (CRITDATAFIX: named as their cards are; Casio's names find them too) */
+    { "Loan Payments  Financial", "amortization amortisation loan mortgage repayment balance", HS_FIN, 0, 3, 0 },
+    { "Convert Rates  Financial", "convert conversion apr aer effective interest", HS_FIN, HSF_KEYS, 4, 0 },
+    { "Cost and Profit  Financial", "cost price sell selling profit margin", HS_FIN, 0, 5, 0 },
     { "Depreciation  Financial", "depreciate depreciates", HS_FIN, 0, 7, 0 },
-    { "Days Calculation  Financial", "days between dates date calendar", HS_FIN, 0, 6, 0 },
+    { "Days and Dates  Financial", "days between dates date calendar calculation", HS_FIN, 0, 6, 0 },
     { "Cash Flow  Financial", "npv irr net present value payback investment", HS_FIN, 0, 2, 0 },
-    { "Bond Calculation  Financial", "bonds yield coupon", HS_FIN, 0, 8, 0 },
+    { "Bonds  Financial", "bond yield coupon calculation", HS_FIN, 0, 8, 0 },
 
     /* catalog.c's topic rows that open their screen from HOME (they say where it is from Calculate) */
     { "Normal  Distribution", "", HS_DIST, HSF_OVERRIDE, D_NORMAL, 0 },
@@ -123,6 +125,28 @@ hs_row_t const hs_rows[] = {
     { "When plugged in  Link", "remote", HS_LINK, 0, LINK_LIT + 3, 0 },
     /* V200UX: HOME's TOOLS has it; who looks for the way out types it */
     { "Exit CG100+  HOME TOOLS", "exit quit leave close stop", HS_EXIT, 0, 0, 0 },
+
+    /* CRITDATAFIX: Statistics' other tests and intervals. Only for a word of their own (HSF_KEYS): not under TEST, LINE or SUITABLE INTERVAL */
+#define T_(name, keys, k) { name "  Statistics", keys, HS_STAT, HSF_KEYS, ST_TEST, k }
+#define I_(name, keys, k) { name "  Statistics", keys, HS_STAT, HSF_KEYS, ST_INTERVAL, k }
+    T_("\xe6\x56\xe5\xc2 Goodness of Fit Test", "chi goodness", SK_GOF),
+    T_("\xe6\x56\xe5\xc2 Two-Way Test", "chi association contingency", SK_TW),
+    T_("ANOVA", "anova analysis", SK_ANOVA),
+    T_("1-Sample t Test", "student sample", SK_T1),
+    T_("2-Sample t Test", "student sample", SK_T2),
+    T_("LinearReg t Test", "student", SK_LR),
+    T_("2-Sample F Test", "sample", SK_F),
+    T_("2-Sample Z Test", "sample", SK_Z2),
+    T_("1-Prop Z Test", "prop", SK_P1),
+    T_("2-Prop Z Test", "prop", SK_P2),
+    I_("1-Sample Z Interval", "confidence", SK_IZ1),
+    I_("1-Sample t Interval", "confidence student", SK_IT1),
+    I_("2-Sample Z Interval", "confidence", SK_IZ2),
+    I_("2-Sample t Interval", "confidence student", SK_IT2),
+    I_("1-Prop Z Interval", "confidence", SK_IP1),
+    I_("2-Prop Z Interval", "confidence", SK_IP2),
+#undef T_
+#undef I_
 };
 int const hs_nrows = (int)(sizeof hs_rows / sizeof *hs_rows);
 
@@ -622,7 +646,7 @@ char const *const hs_board_label[] = {
     [L_PMCC - HS_LABEL] = "Correlation r (pmcc)", [L_REGR - HS_LABEL] = "Regression",
     [L_DISCRETE - HS_LABEL] = "Discrete  Distribution", [L_VENN - HS_LABEL] = "\xe6\xc4 \xe6\xc3 ' |  Venn symbols",
     [L_SUMS - HS_LABEL] = "Mean, SD from sums", [L_POPN - HS_LABEL] = "Population (census",
-    [L_COMPOUND - HS_LABEL] = "Compound Interest", [L_AMORT - HS_LABEL] = "Amortization",
+    [L_COMPOUND - HS_LABEL] = "Compound Interest", [L_AMORT - HS_LABEL] = "Loan Payments",
     [L_VRATIO - HS_LABEL] = "vratio()", [L_PROBSIM - HS_LABEL] = "Prob Sim", [L_COSEC - HS_LABEL] = "cosec()",
     [L_SIMPLIFY - HS_LABEL] = "simplify()", [L_QUADTP - HS_LABEL] = "quadtp()", [L_ANGLE - HS_LABEL] = "Angle",
     [L_NEWTON - HS_LABEL] = "Newton-Raphson", [L_EXPAN - HS_LABEL] = "Binomial  Expansions",

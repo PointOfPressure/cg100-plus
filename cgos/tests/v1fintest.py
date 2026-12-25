@@ -206,15 +206,15 @@ for n, (keys, want) in {
         'nine cards': ('EXP', ('Simple interest', 'Loan payments', 'Bonds', 'Interest on the start amount only')),
         'typing: in its row': ('EXP 2 2', ('Number of payments', 'Interest per year', 'Leave it')),
         'typing: UP, it is got': ('EXP 2 4 EXE 3 EXE 2 0 0 0 UP EXE UP', ('2000', 'you get')),
-        'a date on one page': ('EXP 7 EXE 1 2 EXE 2 5 EXE', ('Month', 'Day', 'Year', 'Wed 25 Dec 2024')),
-        '... taken': ('EXP 7 EXE 1 2 EXE 2 5 EXE EXE', ('Wed 25 Dec 2024', 'Second date')),
-        '... that is none': ('EXP 7 2 EXE 3 0 EXE EXE', ('There is no such date',)),
+        'a date on one page': ('EXP 7 EXE 2 5 EXE 1 2 EXE', ('Day', 'Month', 'Year', 'Wed 25 Dec 2024')),
+        '... taken': ('EXP 7 EXE 2 5 EXE 1 2 EXE EXE', ('Wed 25 Dec 2024', 'Second date')),
+        '... that is none': ('EXP 7 EXE 3 0 EXE 2 EXE EXE', ('There is no such date',)),
         'a list by its number': ('EXP 3 DOWN 2 EXE', ('List2',)),
         '... of 27': ('EXP 3 DOWN 2 7 EXE', ('Out of Domain',)),
         '7 opens the seventh': ('EXP 7', ('First date', 'Mon 1 Jan 2024', '? Find this')),
         'DOWN goes a row down, EXE opens': ('EXP DOWN DOWN EXE', ('First date',)),
         'UP from the top: the bottom': ('EXP UP RIGHT EXE', ('Years it lasts',)),
-        'the end amount is wanted at first': ('EXP 2 PGDOWN UP UP EXE', ('End amount', 'FV = 0')),
+        'the end amount is wanted at first': ('EXP 2 PGDOWN UP UP', ('End amount', '? Find this')),
         'the answer': (GCSE, ('2251.02', 'FV = 2251.01762', 'you get', '251.02', 'At 3% a year for 4 years', 'Working', 'Graph', 'Change')),
         'typed without a minus, the start amount is paid': ('EXP 2 4 EXE 3 EXE 2 0 0 0 EXE 0 EXE DOWN 1 EXE 1 EXE NEXTTAB', ('FV = 2251.01762',)),
         'LEFT: it is got': ('EXP 2 4 EXE 3 EXE 2 0 0 0 LEFT EXE 0 EXE DOWN 1 EXE 1 EXE PGUP DOWN DOWN LEFT NEXTTAB', ('FV = -2251.01762', 'you pay')),
@@ -227,8 +227,8 @@ for n, (keys, want) in {
         '... LEFT, the year before': (GCSE + ' 2 LEFT', ('After 3 years: 2185.45', '185.45')),
         '... the next tab, Casio\'s graph; BACK, the answer': (GCSE + ' 2 NEXTTAB BACK', ('FV = 2251.01762',)),
         '3 Change: the form': (GCSE + ' 3', ('Start amount', '2000')),
-        'an error leaves the form': ('EXP 2 TOOLS 2 1 NEXTTAB', ('Invalid Setting',)),
-        '... and goes': ('EXP 2 TOOLS 2 1 NEXTTAB BACK', ('Number of payments', '? Find this'))}.items():
+        'an error leaves the form': ('EXP 2 TOOLS 2 1 NEXTTAB', ('Fill in this row first:', 'Interest per year')),
+        '... and goes': ('EXP 2 TOOLS 2 1 NEXTTAB BACK', ('Number of payments', '? Find this', '0 %'))}.items():
     ok, t = shows(keys, *want)
     check('cards: ' + n, ok, (want, t))
 for n, a, b in (('0 is no card', 'EXP 0', 'EXP'), ('BACK from the form: the cards, on it', 'EXP 5 BACK', 'EXP DOWN RIGHT'), ('LEFT twice: as it was', GCSE + ' 3 PGUP DOWN DOWN LEFT LEFT', GCSE + ' 3 PGUP DOWN DOWN'),
@@ -253,6 +253,7 @@ L = dict(A='XTT', B='FRAC', C='SQRT', D='POW', E='SQUARE', F='EXP', G='COMMA', H
 def typed(words):
     return ' DOT '.join(' '.join(L[c] for c in w) for w in words.upper().split())
 SEARCH = 'HOME CATALOG '
+ROW = {'Amortization': 'Loan Payments', 'Cost/Sell/Margin': 'Cost and Profit', 'Conversion': 'Convert Rates', 'Days Calculation': 'Days and Dates', 'Bond Calculation': 'Bonds'}
 CARD = {'Compound Interest': 'Compound interest', 'Simple Interest': 'Simple interest', 'Cost/Sell/Margin': 'Cost and profit', 'Conversion': 'Convert rates',
         'Cash Flow': 'Cash flow', 'Days Calculation': 'Days and dates', 'Bond Calculation': 'Bonds'}
 for w, name, title in (('compound interest', 'Compound Interest', 'Compound Interest'), ('loan', 'Amortization', None), ('mortgage', 'Compound Interest', 'Compound Interest'),
@@ -260,7 +261,7 @@ for w, name, title in (('compound interest', 'Compound Interest', 'Compound Inte
                 ('apr', 'Conversion', 'Conversion'), ('irr', 'Cash Flow', 'Cash Flow'), ('calendar', 'Days Calculation', 'Days Calculation'),
                 ('coupon', 'Bond Calculation', 'Bond Calculation'), ('financial', 'Financial', None)):
     t = last(run(SEARCH + typed(w))[2])
-    check('search %s lists %s' % (w.upper(), name), any(x.split('  ')[0] == name for x in t), t[:8])
+    check('search %s lists %s' % (w.upper(), name), any(x.split('  ')[0] == ROW.get(name, name) for x in t), t[:8])
     if title:
         t = last(run(SEARCH + typed(w) + ' EXE')[2])
         check('... EXE opens its Setup', CARD.get(title, title) in t and 'Answer' in t, t[:8])

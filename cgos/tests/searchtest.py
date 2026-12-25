@@ -1863,7 +1863,7 @@ check('Jun19 Q16(c) from HOME as lines 1 and 2 say: Statistics, Setup tab, top r
       ' (python: z = %.10g, p = %.10g)' % (lv_test, lv_types.index(lv_test) + 1 if lv_test in lv_types else 0, lv_pc,
                                           '%g' % float(lv_lvl), lv_k, lv_scr.get('z'), lv_scr.get('p'), '%g' % float(lv_lvl), lv_z, lv_p),
       lv_lvl == Fraction(1, 10) and abs(float(lv_scr.get('z', 0)) - lv_z) < 5e-9 and abs(float(lv_scr.get('p', 1)) - lv_p) < 5e-9
-      and lv_p < lv_lvl and 'Reject H0' in lv_res, '-> %r' % lv_res)
+      and lv_p < lv_lvl and 'Reject ' + H0 in lv_res, '-> %r' % lv_res)
 check('Jun19 Q16(c): the place line 2 names, %s, is on the Setup tab\'s TOOLS (%r), where (c) has no numbers: the default form'
       ' run gives "No data"' % (lv_place, lv_set_tools), lv_place and lv_place in lv_set_tools and 'No Data' in lv_nodata,
       '-> %r' % lv_nodata)

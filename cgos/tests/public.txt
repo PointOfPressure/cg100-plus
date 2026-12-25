@@ -18,6 +18,7 @@ cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 crithomefixtest 227 0 9
+critdatafixtest 84 0 2
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7

@@ -443,6 +443,9 @@ extern int popup_filename_x;
 extern bool popup_art_rule;     /* V110FILES: popup_art only draws a rule (Large Text may use the whole row) */
 /* For popups with their own rows (Distribution's Tail list) */
 void popup_frame(int y, int h);
+/* CRITDATAFIX: Input Descriptions' panel: five of the n lines (line(i); a tab first: indented) from top on, over an OK row;
+   UP, DOWN and the page keys move. behind draws the screen under it. The key that closed it */
+int popup_lines(char const *(*line)(int i), int n, int top, void (*behind)(void));
 void popup_row(int y, bool sel, bool dotted, bool checked);
 void popup_badge(int x, int y, int k, bool sel);
 int popup_num_dx(void);         /* V110KEYS (measured): 0; -24 with Show Option Numbers off: the text after a badge moves left */

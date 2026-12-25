@@ -2006,6 +2006,7 @@ static __attribute__((noinline)) void home_scores(char const *q)
     q_alone = wq.n == 1;
     hn = nk = 0;
     home_add(hrow_score1, HROW0, 0, hs_nrows, 256, q);
+    for(int j = 0; j < hn; j++) if((hs_rows[hid(j) - HROW0].flags & HSF_KEYS) && !query_has(q, hs_rows[hid(j) - HROW0].keys)) hsc[j] = 255;
     home_add(solve_score1, SOLVE0, 0, xs_shown(), XS_N, q);
     home_add(addin_score1, ADDIN0, 0, home_addins ? home_addins() : 0, 16, q);
     home_add(elem_score1, ELEM0, 1, hs_elements() + 1, 119, q);
@@ -2043,6 +2044,7 @@ static __attribute__((noinline)) int home_tail(char const *home_q, uint16_t *fou
 /* V110MATHS1: HOME's search and Solve a Question's: what a question's own words mean, where another row has the same
    words (every word of words in the search, none of not): that row first. at: a type of Solve a Question, or
    a row by its label (a screen here, HOME's, a setting) */
+#define NO_FURTHER 0x200                    /* not while Further Maths is among My Subjects: its own types answer these words */
 #define AT_HOME 0x100                       /* only HOME's search and Solve a Question's, not Calculate's */
 static struct { char const *words, *not, *label; int16_t type; } const means[] = {
     /* Edexcel's own, before the rows both boards have */
@@ -2447,6 +2449,28 @@ static struct { char const *words, *not, *label; int16_t type; } const means[] =
     { "tide", "", "solve()", 0 },
     { "tidal", "", "solve()", 0 },
     /* V200PAPERS: how AQA's questions say it, each in three papers or more (Calculate's search as it was) */
+    /* CRITDATAFIX: Statistics' own screens for its words, where a command or another subject's type came first */
+#define H AT_HOME
+#define F (AT_HOME | NO_FURTHER)
+    { "critical region", "poisson normal mean correlation", 0, XS_BTEST | H },
+    { "critical region", "poisson normal mean correlation", "Binomial Test", H },
+    { "expected value", "", "Discrete", H },
+    { "z score", "", "Normal: Find x", H },
+    { "z score", "", "Normal  Distribution", H },
+    { "z score", "", "1-Sample Z Test", F },
+    { "p value", "", 0, XS_BTEST | F },
+    { "p value", "", 0, XS_NTEST | F },
+    { "p value", "", "1-Sample Z Test", F },
+    { "confidence", "", "1-Sample Z Interval", F },
+    { "confidence", "", "1-Sample t Interval", F },
+    { "confidence", "", "1-Prop Z Interval", F },
+    { "goodness", "", "\xe6\x56\xe5\xc2 Goodness", F },
+    { "chi squared", "", "\xe6\x56\xe5\xc2 Goodness", F },
+    { "chi squared", "", "\xe6\x56\xe5\xc2 Two-Way", F },
+    { "chi square", "", "\xe6\x56\xe5\xc2 Goodness", F },
+    { "chi square", "", "\xe6\x56\xe5\xc2 Two-Way", F },
+#undef H
+#undef F
     { "dx", "dy terms", "integrate()", AT_HOME },
     { "xy", "", 0, XS_IMPLICIT | AT_HOME },
     /* V200AQAMATHS: the same, each checked against 1662 questions: the words, and what most of those questions need */
@@ -3217,9 +3241,10 @@ static int means_first(char const *q, uint16_t *found, int n, bool home)
     if(home && !q_whole && strchr(q, ' ')) n = clues_first(q, two, found, n);
     for(int m = (int)(sizeof means / sizeof *means) - 1; m >= 0; m--) {
         if(!may_have(two, means[m].words)) continue;
-        if(!means[m].label && !may_lead(means[m].type & ~AT_HOME)) continue;
+        if((means[m].type & NO_FURTHER) && subject_on(SJ_FURTHER)) continue;
+        if(!means[m].label && !may_lead(means[m].type & ~(AT_HOME | NO_FURTHER))) continue;
         bool dx = !strcmp(means[m].words, "dx") && !strchr(q, ' ');      /* (dx alone: dy/dx first, the integral second) */
-        int it = ((means[m].type & AT_HOME) && !home) || !has_words(q, means[m].words, means[m].not) ? -1 : means[m].label ? row_by_label(means[m].label) : SOLVE0 + xs_kept(means[m].type & ~AT_HOME);
+        int it = ((means[m].type & AT_HOME) && !home) || !has_words(q, means[m].words, means[m].not) ? -1 : means[m].label ? row_by_label(means[m].label) : SOLVE0 + xs_kept(means[m].type & ~(AT_HOME | NO_FURTHER));
         if(it < 0 || (!home && it >= HROW0 && it < SETROW0)) continue;       /* (Calculate's search has no rows of HOME's) */
         dx = dx && n > 1 && found[0] != it && found[1] != it;
         n = put_first(it, found + dx, n - dx) + dx;
