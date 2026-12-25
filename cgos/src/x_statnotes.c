@@ -135,6 +135,7 @@ bool gt_ask_number(char const *label, double *v, int first, void (*under)(void))
     /* PG08 tests and intervals */ \
     X(T_RAND,    "A random sample of ___") \
     X(T_RAND2,   "Two independent random samples of ___") \
+    X(T_RANDG,   "An independent random sample from each group") \
     X(T_PAIRS,   "A random sample of pairs") \
     X(T_SIGK,    SG " known: " SG "=%1") \
     X(T_POPN,    "The population of ___ is Normal") \
@@ -582,7 +583,7 @@ void sn_test_assumptions(sn_test_t const *t)
         say(T_RAND2); say(T_POPN2); say(T_POP);
         break;
     case SK_ANOVA:
-        say(T_RAND2); say(T_ANOVA); say(T_OBSI);
+        say(T_RANDG); say(T_ANOVA); say(T_OBSI);
         break;
     default:
         reset();

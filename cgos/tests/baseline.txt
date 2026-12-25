@@ -253,3 +253,4 @@ v200catbacktest 146 146
 v200uxsearchtest 21 21
 v200uxtasktest 100 100
 critcalcfixtest 56 56
+critdatafixtest 84 84
