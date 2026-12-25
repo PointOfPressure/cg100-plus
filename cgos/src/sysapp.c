@@ -331,12 +331,13 @@ static void theme_keep(int t)
 }
 
 /* Returns 1: back to Display Settings, 0: HOME */
-static int theme_page(void)
+static int theme_page_at(bool on_new)
 {
     mytheme_load();
     if(theme_cur >= TH_CUSTOM) theme_set(theme_cur);    /* (its file may have changed) */
     tp_cur = theme_cur;
     theme_rows(tp_cur);
+    if(on_new) tp_k = tp_top = 0;                       /* (New Theme found by its name) */
     key_wait_release();
     mytheme_note(draw_themes);
     while(1) {
@@ -409,6 +410,7 @@ static int theme_page(void)
     }
 }
 
+static int theme_page(void) { return theme_page_at(false); }
 void sys_preview(void) { draw_manager(); }      /* (mytheme.c) */
 
 /* V1ONB: the Theme picker for the welcome tour's first choices (onboard.c); 0 when left with HOME */
@@ -558,7 +560,7 @@ static void draw_battery(void)
         }
         os_text(FR_X + 18, FR_Y + y, OSF_MATH, fg, i == 0 ? batt_names[os_batt_type() == 2] : i == 1 ? "Battery Log" : "Battery Warning");
         if(i == 2) popup_toggle(at_right(344), y + 4, set_v[SI_BATTWARN] == 1, fg);
-        else if(hl) chevron(y, fg);
+        else if(hl || i == 1) chevron(y, fg);       /* (Casio's row has it when lit; the log's says that it is a page) */
     }
 }
 
@@ -1464,7 +1466,15 @@ os_next_t sys_open(int page, int row)
     case SP_BACKLIGHT: return backlight_page();
     case SP_POWER:     return power_page(row);
     case SP_BATTERY:   return battery_page(row);
-    case SP_DISPLAY:   return cg_page(row == SI_CARET || row == SI_CARETBLINK || row == SI_CARETSHAPE ? PG_CURSOR : PG_DISPLAY, row);
+    case SP_VERSION:
+        if(row == 3) return exact_page();
+        sup_top = 0;
+        return row ? text_page(row == 1 ? draw_licence : draw_supporters) : version_page();
+    case SP_THEME:     return theme_page_at(true) ? GO_QUIT : GO_HOME;
+    case SP_CURSOR:    return cg_page(PG_DISPLAY, SI_CARET);
+    case SP_OFF:       return cg_page(PG_OFF, row);
+    case SP_DISPLAY:   if(row == SI_ANIMSPEED && !set_v[SI_MENUANIM]) row = SI_MENUANIM;      /* (no speed while there are none) */
+                       return cg_page(row == SI_CARET || row == SI_CARETBLINK || row == SI_CARETSHAPE ? PG_CURSOR : PG_DISPLAY, row);
     case SP_CSV:       csv_att = false; return csv_page(row);
     case SP_CAPTURE:   return one_value_page(draw_capture, "Capture Format:", capture_names, 2, cur_capture, pick_capture);
     case SP_LANGUAGE:  return one_value_page(draw_language, "Language:", lang_names, 6, cur_language, pick_language);

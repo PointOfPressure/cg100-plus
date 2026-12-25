@@ -74,13 +74,14 @@ static bool screen_start(void (*behind)(void))
 #define STEADY_MS 120
 static int8_t steady = -1, moved;
 static uint32_t moved_at;
+static int8_t known = -1;       /* the cable as HOME, Link or a session last saw it: put in since, in an app, HOME asks (link_watch) */
 static int cable_look(bool start)
 {
     int c = cg_usb_cable();
     if(start || c < 0) steady = moved = (int8_t)c;
     else if(c != moved) { moved = (int8_t)c; moved_at = cg_ms(); }
     else if(c != steady && cg_ms() - moved_at >= STEADY_MS) steady = moved;
-    return steady;
+    return known = steady;
 }
 static bool cable_gone(void) { return cable_look(false) == 0; }
 
@@ -145,8 +146,16 @@ int link_flash(void (*draw)(int cable))
 
 bool link_watched(void) { return os_extras && plug_mode() == PLUG_ASK && cg_usb_cable() >= 0; }
 
+/* HOME comes back with a cable in that nobody was asked about: as if it went in now, so the box opens once it has stayed in. One that
+   was in when CG100+ started isn't asked about */
 bool link_watch(bool start)
 {
+    if(start && known == 0 && cg_usb_cable() == 1) {
+        steady = 0;
+        moved = 1;
+        moved_at = cg_ms();
+        return false;
+    }
     int was = steady;
     return cable_look(start) == 1 && !start && was == 0;
 }
@@ -231,8 +240,8 @@ static void link_plug(void)
 
 bool link_run(int go)
 {
-    waiting = go >= 0;
-    if(go >= 0) lsel = go;
+    waiting = go >= 0 && go < LINK_LIT;
+    if(go >= 0) lsel = go % LINK_LIT;
     key_wait_release();
     int shown = -1;
     state_look(true);

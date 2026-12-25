@@ -883,6 +883,22 @@ static srow_t const sys_rows[] = {
     { "My Subjects", "System > CG100+", "subject study studying take ocr mei", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "Key Repeat", "System > CG100+", "repeat keys hold held holding keep typing type keyboard", W_CG, SP_CG, SI_KEYREP },   /* V200CATBACK */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
+#define PAGE0 "Display Settings"        /* (settings_search_page) */
+#define NPAGE 12
+    /* System's pages, and the rows on them that had no row of their own here: each is found by its name
+       (tests/crithomefixtest.py types them all: a new one goes here too) */
+    { PAGE0, "System", "", W_SYS, SP_DISPLAY, -1 },
+    { "Power Properties", "System", "", W_SYS, SP_POWER, 0 },
+    { "CSV Format", "System", "", W_SYS, SP_CSV, 0 },
+    { "Version", "System", "", W_SYS, SP_VERSION, 0 },
+    { "Battery Log", "Battery Settings", "", W_CG, SP_BATTERY, 1 },
+    { "New Theme", "Theme", "", W_CG, SP_THEME, 0 },
+    { "Cursor", "Display Settings", "", W_CG, SP_CURSOR, 0 },
+    { "Style", "Power-off Settings", "", W_CG, SP_OFF, SI_OFFANIM },
+    { "Effect", "Power-off Settings", "", W_CG, SP_OFF, SI_OFFFX },
+    { "Licence", "Version", "license", W_CG, SP_VERSION, 1 },
+    { "Supporters", "Version", "", W_CG, SP_VERSION, 2 },
+    { "Exact Maths", "Version", "giac", W_CG, SP_VERSION, 3 },
     /* Level stays after it: left out of search while the Advanced tube adds nothing (adv_count) */
     { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },
     /* GIAC2: giac Digits last: listed only in the Advanced tube of a giac build (adv_digits_shown) */
@@ -998,6 +1014,26 @@ char const *settings_search_keys(int i)
     for(unsigned k = 0; k < sizeof app_keys / sizeof *app_keys; k++)
         if(app_keys[k].item == it) return app_keys[k].keys;
     return "";
+}
+bool settings_search_page(int i)
+{
+    static int8_t first;
+    search_rows();
+    if(!first) while(strcmp(sys_rows[first].label, PAGE0)) first++;
+    return i >= napp + first && i < napp + first + NPAGE;
+}
+/* System's rows only: an app's own (Angle, Grid) are a question's words too, and so is the cursor's Shape */
+bool settings_search_named(int i, bool (*is)(char const *name))
+{
+    static struct { char const *label, *too; } const also[] = {
+        { "Theme", "dark mode" }, { "Theme", "light mode" }, { "Theme", "night mode" }, { "Reset", "initialize all" },
+        { "Shape", "cursor shape" } };
+    search_rows();
+    if(i < napp || i >= geo0) return false;
+    char const *l = sys_rows[i - napp].label;
+    if(strcmp(l, "Shape") && strcmp(l, "Level") && is(l)) return true;
+    for(unsigned k = 0; k < sizeof also / sizeof *also; k++) if(!strcmp(also[k].label, l) && is(also[k].too)) return true;
+    return false;
 }
 bool settings_search_open(int i, void (*behind)(void))
 {

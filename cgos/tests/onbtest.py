@@ -198,7 +198,8 @@ for i in range(7):
             xs = [x0 + 12 * k + (8 if k > i else 0) for k in range(7)]
             px = [pixel(out, xs[k] + (6 if k == i else 2), 194 + 6 + 2) for k in range(7)]
             blue = [p is not None and p[2] > 200 and p[0] < 60 for p in px]
-            check('pages: page %d: its dot lit, the others grey' % (i + 1), blue == [k == i for k in range(7)], px)
+            if i == 5: check('pages: page 6, Next lit: how to change a subject is where the dots were (CRITHOMEFIX)', not any(blue) and [w.strip() for w in words(err)][-2:] == ['UP', 'Change'], (px, words(err)))
+            else: check('pages: page %d: its dot lit, the others grey' % (i + 1), blue == [k == i for k in range(7)], px)
 for i in range(1, 7):
     _, err, _, _ = fresh(TO[i] + ' LEFT')
     check('pages: LEFT on page %d goes to page %d' % (i + 1, i), title_of(err) == TITLES[i - 1], title_of(err))
@@ -268,12 +269,12 @@ _, err, _, _ = fresh(TO[6] + ' DOWN')
 check('choices: DOWN from Start goes round to Theme', any('Light is Casio' in s for s in words(err)))
 out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK')
 check('choices: OK on Power Mode opens its choices', 'Power Mode:' in words(err) and 'Fast' in words(err), words(err))
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK DOWN DOWN OK')
+out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK DOWN OK')       # (the list opens on Normal: CRITHOMEFIX)
 check('choices: Fast picked: saved', cfg and cfg[12 + PM] == 2, cfg and cfg[12 + PM])
 check('choices: ... shown on the page', 'Fast' in words(err), words(err))
 with tempfile.TemporaryDirectory() as st:
     e = {'SIM_STORE': st, 'SIM_ONBOARD': '1'}
-    sim(TO[6] + ' UP UP UP OK DOWN DOWN OK DOWN DOWN DOWN OK', extra=e)   # Fast, then Start
+    sim(TO[6] + ' UP UP UP OK DOWN OK DOWN DOWN DOWN OK', extra=e)   # Fast, then Start
     _, e2 = sim('TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN', extra=e)            # Power Properties, Power Mode lit
     check('choices: Power Properties shows the Power Mode picked', 'Fast' in words(e2), words(e2))
 out, err, cfg, cs = fresh(TO[6] + ' UP UP OK')
