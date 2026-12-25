@@ -3211,6 +3211,11 @@ static int means_first(char const *q, uint16_t *found, int n, bool home)
         n = put_first(it, found + dx, n - dx) + dx;
     }
     if(!home) return n;
+    if((same(q, "radian", 6) || same(q, "degree", 6) || same(q, "gradian", 7) || !strcmp(q, "rad") || !strcmp(q, "deg")) && (!strchr(q, ' ') || strstr(q, " mode"))) {
+        /* V200UX: on HOME the unit is a setting to change, not a sign to type after a number */
+        int const it = row_by_label("Angle");
+        return it < 0 ? n : put_first(it, found, n);
+    }
     if(!strchr(q, ' ')) {
         /* V200UX: one word that begins a type's name (TANGENT, STATIONARY, PARTIAL), and above it a note that opens nothing or a command
            with another name: the type first. (FACTOR is factor()'s own name) */
