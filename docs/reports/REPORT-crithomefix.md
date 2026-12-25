@@ -116,9 +116,10 @@ has the arrow of a row that opens something.
 - `v200kinfixtest`: "nor back on HOME after it" is now "at the latest on HOME after it, once" (9).
 - `gcseboardtest`, `noparttest`, `v200subjtest`: their keys pick a board by its figure, as the list no longer opens on its first row (8).
 - `v110filestest`: reads Help one screen further (6).
+- `onbtest`: Fast is one row under Normal now (8); page 6 has "Change" where its dots were (4).
 - Recorded again: `opt1_screens.txt` (561 of its screens: 539 differ only in the scroll bar, 22 in a list that has a new row, New Theme or Exact Maths, at its end; looked up
   key by key against the build before), `ux_frames/search-open` (the bar), the tour's pages in `gcseboard_frames` and `v110edexcel_frames` and the board list there (4, 8, 12),
-  `batlog_ref` (12).
+  `onb_ref` (the last two pages, Power Mode's list, Help), `batlog_ref` (12).
 
 ## Not in this job
 
