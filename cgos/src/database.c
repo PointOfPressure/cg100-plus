@@ -138,8 +138,8 @@ void db_status(char const *text)
 static int menu_sel;
 /* + on: My files, Formulae (V200SUBJ: the subjects are on HOME) */
 static int menu_rows(void) { return os_extras ? 4 : 2; }
-/* + on: the rows' numbers stand left of the icons, which make room */
-static int num_w(void) { return os_extras && !popup_num_dx() ? 18 : 0; }
+/* Menu Numbers: they stand left of the icons, which make room: these begin at x 8, where the numbers' words do then */
+static int num_w(void) { return menu_nums() ? MENU_X - 8 : 0; }
 
 /* My files' row: as the OS's rows (icon at x 4, the label at x 36, the chevron). V110LEARN: Formulae's
    too (formulae), its icon a pi; sb: the menu has its scrollbar */
@@ -204,8 +204,7 @@ static void draw_menu(void)
     if(lang_cur) os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "Database");
     else db_blit(DBI_TITLE, 0, 23, 0, -1);
     for(int i = menu_top, y = 48; i < n && page_row(y, 48, 48, TO_PAGE); i++, y += 48, page_row_end()) {
-        uint16_t fg = menu_sel == i ? OS_WHITE : OS_BLACK;
-        if(i >= 2) { my_files_row(y, menu_sel == i, i == 3, sb); menu_number(4, y + 16, i, fg); continue; }
+        if(i >= 2) { my_files_row(y, menu_sel == i, i == 3, sb); menu_number(y, 48, i, menu_sel == i); continue; }
         /* V103THEME: in Full Screen the row's picture parts at its chevron, which keeps to the right
            edge, and the gap is the row's own colour (a white strip ran through the lit row) */
         int sy = 96 * i + 48 * (menu_sel == i);
@@ -224,7 +223,7 @@ static void draw_menu(void)
             drect(FR_X + at_right(378), FR_Y + y, FR_X + list_end(sb), FR_Y + y + 47, OS_BLACK);
             theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + 47);
         }
-        menu_number(4, y + 16, i, fg);
+        menu_number(y, 48, i, menu_sel == i);
     }
     if(sb) {
         int track = FR_H - 48, t = 48 + track * menu_top / n, b = 48 + track * (menu_top + vis) / n - 1, x = FR_X + LIST_SB_X;

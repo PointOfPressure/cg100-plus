@@ -152,6 +152,9 @@ enum {
        lists scroll (menuanim.c). SI_MENUANIM is for screens, menus and popups alone. Appended: a file without it as its Menu Animations were:
        Off is Off, any style On */
     SI_SELANIM,
+    /* V200MENUNUM: System > CG100+ > Menu Numbers (0 Off, the default; 1 On): the numbers beside the rows of the full-screen menus (os.h,
+       menu_nums); Casio's Show Option Numbers is for its pop-up lists alone. + on only. Appended: older files load as Off */
+    SI_MENUNUM,
     SI_COUNT
 };
 

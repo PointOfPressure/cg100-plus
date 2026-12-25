@@ -18,7 +18,7 @@ cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
-crithomefixtest 229 0 8
+crithomefixtest 231 0 9
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -68,7 +68,7 @@ listtest 589 43 7 image
 loadertest 9 0 0
 mattest 3205 60 11 image
 memfilestest 262 0 12
-menunumtest 147 0 7
+menunumtest 608 0 68
 nb1test 57 0 2
 noexamtest 7 0 1
 noparttest 96 0 5
@@ -230,8 +230,8 @@ v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
 v200geomboxtest 161 0 33
 v200holdtest 162 28 16 image counter
-v200hometiletest 115 0 161
-v200keyreptest 302 0 16
+v200hometiletest 127 0 160
+v200keyreptest 302 0 20
 v200kin173test 225 0 19
 v200kinbigtest 7248 0 4
 v200kinfixtest 132 0 5 image

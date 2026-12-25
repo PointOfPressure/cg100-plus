@@ -14,6 +14,7 @@
 Prints 'passed N of M'."""
 import scratch
 import io, os, re, struct, subprocess, sys, tempfile
+import onbcfg
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -192,9 +193,9 @@ if 'setting' in PARTS:
         _, log = run('calc', '1:1000', store=d)
         check('setting Off is kept', repeats(log) == 0, repeats(log))
         b = bytearray(open(cfg, 'rb').read())
-        n = b[123]
+        n = onbcfg.settings().index('SI_KEYREP') + 1 - 80       # (where it is in the second part: others came after it)
         i = 96 + n - 1
-        check('setting it is the last value', b[i] == 0, list(b[96:124]))
+        check('setting its value in the file', b[i] == 0, list(b[96:124]))
         b[i] = 0
         b[123] = n - 1                          # as 2.0.0 before this wrote it
         s = 0x5a

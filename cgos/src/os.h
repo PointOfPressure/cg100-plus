@@ -341,13 +341,18 @@ int popup_list(char const *title, popitem_t const *items, int n, int sel, void (
    Database): the first / last row on show, then a page at a time. top: the first row on show, vis: how many
    fit, n: all of them. Any other key: sel as it was */
 int list_page(int k, int sel, int top, int vis, int n);
-/* + on: a screen's own menu has the numbers the pop-up lists have. menu_number: row i's, 15 x 15 at (x, y) on the row as it
-   is there, in its text's colour (nothing with Show Option Numbers off). menu_num_key: the row of n that key k opens, or -1 */
-void menu_number(int x, int y, int i, uint16_t ink);
+/* V200MENUNUM: System > CG100+ > Menu Numbers (off as it starts): the rows of a full-screen menu have the numbers of the OS's own lists.
+   menu_number: row i's, on the row as it is there, its top at y, h high (from the 37th on: none). menu_num_key: the row of n that key k
+   opens, or -1. MENU_X: where the rows' words begin, with a number or not; MENU_DX: how far that is from where they begin without */
+bool menu_nums(void);
+void menu_number(int y, int h, int i, bool lit);
 int menu_num_key(int k, int n);
-/* for a list of n names over the whole screen: its font, and where they begin after the number (18, as the OS's, when only that fits) */
-osfont_t menu_fit(char const *(*name)(int), int n, int *x);
-#define MENU_X (os_extras && !popup_num_dx() ? 21 : 18)          /* where the row's words begin */
+#define MENU_NUM_X 9            /* the 24 px badge's: from the lit row's end as in the pop-up lists */
+#define MENU_DX (menu_nums() ? MENU_NUM_X + 27 - 18 : 0)
+#define MENU_X (18 + MENU_DX)
+/* the font a list of n names over the whole screen is in: the maths one, or the menus' when a name is too long for it */
+osfont_t menu_fit(char const *(*name)(int), int n);
+int popup_pick(int k, int n, bool alpha);       /* the row of n a list's number or letter key picks (alpha: after ALPHA), or -1 */
 int popup_value_key(int k);        /* 1: k starts a number, -1: SHIFT or ALPHA, kept, 0: neither */
 int popup_list_top(char const *title, popitem_t const *items, int n, int sel, int *top, void (*behind)(void));
 /* BAT1: Casio's compact choice popup (System > Power Properties), popup.c */

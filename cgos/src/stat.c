@@ -283,24 +283,9 @@ static void list_name(int l, char *out, int size)
     else snprintf(out, size, "%s%d", TR(LANG_ID(1248, "List")), l + 1);
 }
 
-/* Badges F-K (the Graph list's items 16-21), cut from the OS */
-
 /* Pie Area's "Auto" swatch */
 static uint32_t const auto_art[17] = { 0x7fffffe0, 0xeaaaaab0, 0xc0555550, 0xaeaa0ab0, 0xce556550, 0x8e006030, 0xdb36f390, 0x9b36f7d0, 0xdb3666d0, 0x9b3666d0, 0xbfb666d0, 0xbfb666d0, 0xb1be77d0, 0xb19e3390, 0x84000010, 0xeaaaaab0, 0x7fffffe0 };
 
-/* x, y: popup coordinates */
-static void badge_at(int x, int y, int k, bool sel)
-{
-    if(k < 15) { popup_badge(x, y, k, sel); return; }
-    if(k >= 15 + 6 || popup_num_dx()) return;             /* no badge past the art cut (A to K) */
-    for(int r = 0; r < 22; r++)
-        for(int i = 0; i < 24; i++) {
-            bool on = (badge_fk[k - 15][r] >> (23 - i)) & 1;
-            if(sel) on = !on;
-            if(on) pop_px(x + i, y + r, OS_BLACK);
-            else if(sel) pop_px(x + i, y + r, OS_WHITE);
-        }
-}
 
 //--- Left-titled lists -------------------------------------------------------
 
@@ -339,7 +324,7 @@ static int pick(char const *title, char const *const *items, int n, int cur,
             popup_row(y, s, i + 1 != sel && k < (style == 2 ? n - 1 : ph == 143 ? 3 : 4), false);
             if(i == cur) popup_row(y, false, false, true);
             if(i == cur && s) popup_row(y, true, false, true);
-            badge_at(40 + dx, y - 2, i, s);
+            popup_badge(40 + dx, y - 2, i, s);
             pop_text(67 + dx + popup_num_dx(), y, OSF_MENU, s ? OS_WHITE : OS_BLACK, items[i]);
             if(sub & (1u << i))
                 pop_bits(333, y + 4, chevron, 10, 6, s ? OS_WHITE : OS_BLACK);
@@ -357,11 +342,8 @@ static int pick(char const *title, char const *const *items, int n, int cur,
         if(k == K_DOWN) sel = list_step(k, sel, n);
         if(k == K_OK || k == K_EXE) break;
         if(k == K_TOOLS || k == K_LEFT || k == K_RIGHT) continue;       /* V101SHEET2, V110AUDITMATHS (measured) */
-        static int const direct[15] = { K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_0,
-            K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE };
-        bool hit = false;
-        for(int i = 0; i < n && i < 15; i++) if(k == direct[i]) { sel = i; hit = true; }
-        if(hit) break;
+        int hit = popup_pick(k, n, false);
+        if(hit >= 0) { sel = hit; break; }
         if(k == K_HOME) go_home = true;
         if(k == K_BACK || k == K_AC || k == K_HOME) { sel = -1; break; }
     }

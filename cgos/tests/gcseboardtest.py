@@ -255,7 +255,7 @@ with tempfile.TemporaryDirectory() as st:
 #--- 4. its Formulae -----------------------------------------------------------------------------------------------------
 F = 'HOME SQRT DOWN DOWN DOWN EXE'
 r = run(F, GCSE)
-check('Formulae: the sheet, Must Know, Exact Values', r['t'] == [FM, '1', 'Formulae Sheet', '2', 'Must Know', '3', 'Exact Values'], j(r))
+check('Formulae: the sheet, Must Know, Exact Values', r['t'] == [FM, 'Formulae Sheet', 'Must Know', 'Exact Values'], j(r))
 def pieces(k, b=GCSE):
     out = []
     for f in run(k + ' DOWN' * 70, b)['frames'][len(k.split()):]:
