@@ -16,7 +16,8 @@ void *memmove(void *d, const void *s, unsigned long n)
     u8 *a = d;
     const u8 *b = s;
     if(a <= b || a >= b + n) return memcpy(d, s, n);
-    while(n--) a[n] = b[n];
+    while(n && ((n & 3) || (((u32)a | (u32)b) & 3))) n--, a[n] = b[n];
+    for(; n; n -= 4) *(u32 *)(a + n - 4) = *(const u32 *)(b + n - 4);
     return d;
 }
 

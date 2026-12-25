@@ -23,7 +23,7 @@ static void scan(struct scan *s, const u8 *p, int n)
 
 int addin_is_cg50(const u16 *path)
 {
-    u8 *buf = (u8 *)HEAP;                       /* (nothing runs yet) */
+    u8 *buf = (u8 *)LOW_HEAP;                     /* (nothing runs yet) */
     struct scan s = { 0, 0 };
     int fd = os.open(path, 1), n, pos = 0x7000;
 
@@ -53,7 +53,7 @@ static u32 moved(u32 v)
     case 0x80000300: return (u32)id.model;
     case 0x8001FFD0: return (u32)id.product;
     case 0x8002007C: return (u32)no_table;
-    case 0x8C0F0000: return STACK;
+    case 0x8C0F0000: return cur.stack;
     case 0xB4000000: return 0x54000000;
     }
     if(v >= 0xA8000000 && v <= 0xA8000000 + VRAM_SIZE) return v + 0x04000000;  /* an fx-CG10's RAM lies elsewhere: */
@@ -65,18 +65,25 @@ static u32 moved(u32 v)
     return v;
 }
 
+static const u8 tlbh[12] = { 0xFF, 0x00, 0x00, 0x0C, 0xFF, 0xFF, 0xFF, 0xFC, 0x00, 0x30, 0x00, 0x00 };
+
+static int has_gint(u32 base, u32 size)         /* gint's TLB-miss handler is in every add-in made with it */
+{
+    u32 a;
+    for(a = base; a + 20 <= base + size; a += 4)
+        if(R32(a) == 0xFF00000C && !memcmp((void *)a, tlbh, 12)) return 1;
+    return 0;
+}
+
 static void put_right(u32 base, u32 size)
 {
-    static const u8 tlbh[12] = { 0xFF, 0x00, 0x00, 0x0C, 0xFF, 0xFF, 0xFF, 0xFC, 0x00, 0x30, 0x00, 0x00 };
     static const u32 dma[6] = { 0xFE008020, 0xFE008030, 0xFE008040, 0xFE008050, 0xFE008070, 0xFE008080 };
     u32 a;
     int i;
 
     for(a = base; a + 20 <= base + size; a += 4) {
-        if(R32(a) == 0xFF00000C && !memcmp((void *)a, tlbh, 12)) {
+        if(R32(a) == 0xFF00000C && !memcmp((void *)a, tlbh, 12))
             R32(a + 12) = 0x7FFFFFFF;           /* gint maps its own pages only: every miss to call 12, to us */
-            cur.gint = 1;
-        }
         if(R32(a) == dma[0] && a + 24 <= base + size && !memcmp((void *)a, dma, 24))
             for(i = 0; i < 6; i++) R32(a + 4 * i) = dma[i] - 0xA0000000;
     }
@@ -190,7 +197,7 @@ int addin_run(const u16 *path)
         ui_say(fd < 0 ? "The add-in can't be read." : "This is not an fx-CG50 add-in.", 0, 0);
         return -1;
     }
-    base = (CODE_TOP - size) & ~0xFFFFu;
+    base = (LOW_TOP - size) & ~0xFFFFu;
     if(os.read(fd, (void *)base, size, 0x7000) != size) {
         os.close(fd);
         ui_say("The add-in can't be read.", 0, 0);
@@ -206,14 +213,21 @@ int addin_run(const u16 *path)
     for(i = 0; i < 23 && path[n + i]; i++) cur.name[i] = path[n + i];
     if(i > 4) cur.name[i - 4] = 0;
     cur.hash = path_hash(path);
+    cur.gint = has_gint(base, size);
+    if(cur.gint) {
+        memmove((void *)(base + GINT_TOP - LOW_TOP), (void *)base, size);
+        base += GINT_TOP - LOW_TOP;
+    }
     cur.size = size;
     cur.code = base;
+    cur.stack = cur.gint ? GINT_TOP : LOW_TOP;
     put_right(base, size);
     sync_code(base, size);
 
     memset((void *)URAM_P1, 0, 0x80000);
-    memset((void *)STACK, 0, STACK_END - STACK);
-    heap_reset();
+    memset((void *)cur.stack, 0, STACK_SIZE);
+    if(cur.gint) heap_reset(GINT_HEAP, UI_FB);
+    else heap_reset(LOW_HEAP, VRAM3);
     calls_reset();
     store_load();
     mcs_load();
@@ -235,7 +249,7 @@ int addin_run(const u16 *path)
         else utlb_set(i, 0, 0);
     in_dialog = 0;
     running = 1;
-    enter(ADDIN, STACK_END - 64);
+    enter(ADDIN, cur.stack + STACK_SIZE - 64);
     running = 0;
     in_dialog = 1;
     trap_reset();

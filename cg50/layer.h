@@ -15,13 +15,15 @@ typedef short s16;
 
 /* Memory, from the top: the loader 0x8C7F0000, this code 0x8C7E0000, its variables 0x8C7C0000, then: */
 #define UI_FB      0x8C790000u      /* 396 x 224, our own screens */
+/* Under that two ways. An add-in made with gint has its own screen memory and heap, and may use 0x8C200000 to
+ * 0x8C4E0000, free on an fx-CG50: its code goes as high as it can. The others get what the fx-CG50's OS has. */
 #define VRAM2      0x8C767000u      /* 384 x 216: the second screen memory */
 #define VRAM3      0x8C73E000u      /* SaveVRAM_1's */
-#define HEAP       0x8C6F0000u      /* the add-in's malloc, up to VRAM3: 312 KiB, an fx-CG50's OS has 128 */
-#define HEAP_END   VRAM3
-#define STACK      0x8C670000u      /* 512 KiB: the add-in's stack, and gint's RAM under it */
-#define STACK_END  HEAP
-#define CODE_TOP   STACK            /* the add-in's code ends in the 64 KiB under this */
+#define LOW_TOP    0x8C670000u      /* the code ends in the 64 KiB under this; then 512 KiB of stack; */
+#define LOW_HEAP   0x8C6F0000u      /* the add-in's malloc, up to VRAM3: 312 KiB, an fx-CG50's OS has 128 */
+#define GINT_TOP   0x8C6F0000u
+#define GINT_HEAP  0x8C770000u      /* up to UI_FB: 128 KiB */
+#define STACK_SIZE 0x80000u         /* the stack, and gint's RAM under it */
 #define CODE_MAX   0x200000u
 #define ADDIN      0x00300000u
 #define URAM       0x08100000u
@@ -82,7 +84,7 @@ void str_num(char *d, u32 v, int base, int digits, int size);
 void sync_code(u32 a, u32 len);     /* written code: to memory, and out of the instruction cache */
 
 /* heap.c */
-void heap_reset(void);
+void heap_reset(u32 from, u32 to);
 void *heap_alloc(int n);
 void heap_free(void *p);
 void *heap_realloc(void *p, int n);
@@ -93,6 +95,7 @@ struct addin {
     char name[24];                  /* the file's name without .g3a */
     u32 hash;                       /* of the path: whose settings and files */
     u32 size, code;                 /* bytes, and where they are (P1) */
+    u32 stack;                      /* its 512 KiB */
     int gint;                       /* made with gint: its own keyboard, screen and exception code */
 };
 extern struct addin cur;
@@ -149,6 +152,7 @@ void ui_keys(void);                 /* the key sheet */
 int ui_list(void);
 void ui_home_entry(void);
 void ui_crash_entry(void);
+void ui_lost_entry(void);
 extern struct frame held;
 extern u32 crash_tea, crash_code;
 extern int in_dialog;

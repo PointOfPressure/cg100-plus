@@ -380,6 +380,10 @@ static void to_dialog(struct frame *f, void (*entry)(void))
 
 static int crash(struct frame *f, u32 code, u32 tea)
 {
+    if(in_dialog) {                             /* in a dialog of ours: nothing left to trust but the way out */
+        to_dialog(f, ui_lost_entry);
+        return 0;
+    }
     crash_tea = tea;
     crash_code = code;
     to_dialog(f, ui_crash_entry);
@@ -404,7 +408,7 @@ u32 exc_c(struct frame *f, int what)
         return os_vbr + 0x600;
     }
     if(what == 1) {
-        if(code == 0x160 || code == 0x1E0 || code < 0x80 || !running || in_dialog) return os_vbr + 0x100;
+        if(code == 0x160 || code == 0x1E0 || code < 0x80 || !running) return os_vbr + 0x100;
         return crash(f, code, tea);
     }
     if(tea >= ADDIN && tea < ADDIN + CODE_MAX && tea < ADDIN + ((cur.size + 0xFFFF) & ~0xFFFFu)) {
@@ -424,6 +428,8 @@ u32 exc_c(struct frame *f, int what)
         if(keys && !in_dialog && home_down()) to_dialog(f, ui_home_entry);
         return 0;
     }
-    if(own && !in_dialog) return crash(f, code, tea);
+    /* Nothing else is mapped here. Not on to the OS: its answer is "System ERROR", and EXE there wipes the
+       calculator. A function of the OS's that was given a bad address ends here too. */
+    if(running) return crash(f, code, tea);
     return os_vbr + 0x400;
 }

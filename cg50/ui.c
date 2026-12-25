@@ -287,6 +287,8 @@ void ui_crash_entry(void)
     leave(-2);
 }
 
+void ui_lost_entry(void) { leave(-2); }
+
 /* ---- the list, when the layer is started by itself ---- */
 
 static u16 found[40][32];

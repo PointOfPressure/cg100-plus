@@ -77,6 +77,7 @@ static int may(const u16 *path, const char *how)
 int sys_open(const u16 *path, int mode)
 {
     if((mode & 0x7F) >= 2) {
+        if(guarded(path)) return os.open(path, 1);  /* to read: some add-ins look into their own file like this */
         int fd = os.open(path, 1);              /* not there: the OS's own error, no question */
         if(fd < 0) return os.open(path, mode);
         os.close(fd);
@@ -87,8 +88,12 @@ int sys_open(const u16 *path, int mode)
 
 int sys_create(const u16 *path, int mode, int *size)
 {
-    int rc;
+    int rc, n;
     if(guarded(path) && !may(path, "make")) return -13;
+    if((u32)size < ADDIN) {                     /* the size itself where its address belongs */
+        n = (int)size;
+        size = &n;
+    }
     rc = os.create(path, mode, size);
     if(rc >= 0) store_own(path);
     return rc;

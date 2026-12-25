@@ -504,7 +504,7 @@ static const struct { u16 n; void *fn; } list[] = {
     { 0x000C, call_tlb }, { 0x0029, ret1 }, { 0x0031, sys_getsetup }, { 0x0032, sys_setsetup },
     { 0x002B, sys_osversion }, { 0x0129, ret0 }, { 0x012B, ret0 }, { 0x026B, sys_setpoint_dd }, { 0x02AA, sys_fill_dd },
     { 0x02BB, sys_headerline }, { 0x02BF, ret0 }, { 0x0C2C, sys_no_icon }, { 0x1300, ret0 }, { 0x1515, ret0 }, { 0x1516, ret0 },
-    { 0x17FC, ret0 }, { 0x08CA, ret0 }, { 0x1D85, ret0 }, { 0x1D86, ret0 }, { 0x1D87, ret0 },
+    { 0x17FC, ret0 }, { 0x08CA, ret0 }, { 0x091E, ret0 }, { 0x1B0B, ret0 }, { 0x12D4, ret0 }, { 0x12D5, ret1 }, { 0x1533, ret0 }, { 0x1D85, ret0 }, { 0x1D86, ret0 }, { 0x1D87, ret0 },
     { 0x0111, ret0 }, { 0x0EA0, ret0 }, { 0x0EA1, ret0 },
     { 0x0131, sys_fkey_show }, { 0x12F3, sys_fkey },
     { 0x0199, ret0 }, { 0x01A2, lcd_reg }, { 0x01A3, sys_dma_range }, { 0x01A6, ret0 },

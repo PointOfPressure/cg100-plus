@@ -5,12 +5,16 @@
 struct block { u32 size; u32 used; };           /* bytes after this header */
 #define USED 0x55534544u                        /* so that a pointer that was never given out is seen */
 #define NEXT(b) ((struct block *)((u8 *)((b) + 1) + (b)->size))
-#define FIRST ((struct block *)HEAP)
-#define LAST  ((struct block *)HEAP_END)
+static u32 heap, heap_end;
+#define FIRST ((struct block *)heap)
+#define LAST  ((struct block *)heap_end)
 
-void heap_reset(void)
+void heap_reset(u32 from, u32 to)
 {
-    FIRST->size = HEAP_END - HEAP - sizeof(struct block);
+    heap = from;
+    heap_end = to;
+    memset((void *)from, 0, to - from);         /* (an add-in that reads what it hasn't written: the same every time) */
+    FIRST->size = to - from - sizeof(struct block);
     FIRST->used = 0;
 }
 
@@ -19,7 +23,7 @@ void *heap_alloc(int want)
     u32 n = want <= 0 ? 8 : ((u32)want + 7) & ~7u;
     struct block *b, *c;
 
-    if(n > HEAP_END - HEAP) return 0;
+    if(n > heap_end - heap) return 0;
     for(b = FIRST; b < LAST; b = NEXT(b)) {
         if(b->used) continue;
         while((c = NEXT(b)) < LAST && !c->used) b->size += sizeof *c + c->size;
@@ -39,7 +43,7 @@ void *heap_alloc(int want)
 static struct block *of(void *p)
 {
     struct block *b = (struct block *)p - 1;
-    if((u32)p < HEAP + sizeof *b || (u32)p >= HEAP_END || ((u32)p & 7)) return 0;
+    if((u32)p < heap + sizeof *b || (u32)p >= heap_end || ((u32)p & 7)) return 0;
     return b->used == USED ? b : 0;
 }
 
