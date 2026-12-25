@@ -43,8 +43,6 @@ gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 giacparttest 0 0 0 image giac emulator
-gint1test 36 51 0 image private
-groupstest 73 0 12
 gint1test 39 51 0 image private
 groupstest 76 0 14
 gt4test 35 74 6 image
@@ -92,7 +90,6 @@ numineqtest 0 72 4 image
 oct21mechtest 38 0 3
 oct21stattest 109 0 8
 onbtest 166 16 6 image emulator
-opt1test 176 229 24 image
 opt1test 177 229 27 image
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
@@ -143,7 +140,6 @@ v101apptest 93 0 3
 v101boottest 0 15 0 image emulator
 v101conictest 0 1058 102 image
 v101crashtest 39 15 5 image emulator
-v101crashtest 38 16 4 image emulator
 v101darktest 0 16 0 image emulator
 v101filestest 102 10 11 image
 v101geom3test 25 0 3
@@ -180,7 +176,6 @@ v110implicittest 72 8 46 image
 v110keystest 54 1430 116 image
 v110learntest 116 5 17 image
 v110linktest 54 0 48
-v110linktest 46 0 17
 v110maths1test 118 0 8
 v110maths2test 119 0 9
 v110maths3test 80 0 7
@@ -188,7 +183,7 @@ v110merge2test 48 8 21 image
 v110mergetest 35 1 4 image
 v110mythemetest 157 0 150
 v110ontest 20 5 5 image
-v110polishtest 1361 63 120 image
+v110polishtest 1405 64 127 image
 v110searchtest 337 31 5 image
 v110slidertest 82 8 4 image counter
 v110tracetest 159 0 13
@@ -218,7 +213,7 @@ v200aqamathstest 79 0 3
 v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
-v200carettest 305 0 109
+v200carettest 307 0 88
 v200countrytest 53 0 3 emulator
 v200crashtest 69 0 685
 v200cstest 1933 0 4
@@ -238,10 +233,9 @@ v200notefindtest 48 0 5
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
 v200qpicstest 412 0 12
+v200realtest 0 45 0 image
 v200screenemu 0 37 0 emulator
 v200screentest 82 0 18
-v200realtest 0 45 0 image
-v200realtest 0 46 0 image
 v200smoothtest 346 8 10 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
@@ -250,6 +244,8 @@ v200teartest 0 235 0 image
 v200timetest 90 0 4
 v200triangletest 76 0 5
 v200usbtest 0 158 0 emulator
+v200uxsearchtest 21 0 62
+v200uxtasktest 97 3 3 image
 vartest 122 31 31 image
 wa1test 614 0 59
 wk1test 39 0 1

@@ -65,7 +65,7 @@ TASKS = [
     ('Tangent to a curve', 9, 'CATALOG "tangent" OK', ['Tangent and Normal'], ''),
     ('Triangle form', 11, 'CATALOG "sine rule" OK', ['Triangle', 'a='], ''),
     ('Area under a curve', 6, 'CATALOG "area" OK', ['Area', 'Curve y='], ''),
-    ('Triangle to 3 s.f.: the end of a form', 25, 'CATALOG "sine rule" OK 5 EXE 6 EXE EXE EXE EXE #40 EXE EXE EXE EXE EXE', ['c='], ''),
+    ('Solve a triangle: a form to its end, EXE each time', 25, 'CATALOG "sine rule" OK 5 EXE 6 EXE EXE EXE EXE #40 EXE EXE EXE EXE EXE', ['c=3.877800074'], ''),
     # sciences and boards
     ('Moles', 7, 'CATALOG "moles" OK', ['Moles'], '', 'all'),
     ('Magnification', 15, 'CATALOG "magnification" OK', ['Magnification', 'Size of image'], '', 'all'),
