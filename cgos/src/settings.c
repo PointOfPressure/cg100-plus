@@ -862,7 +862,7 @@ static srow_t const sys_rows[] = {
     /* V101INDEX: found by the words a student has for it (no fraction towers, negative indices) */
     { "Answer Form", "Calculate Settings", "index indices negative fraction fractions tower towers",
       W_CG, SP_CALC, SI_ANSFORM },
-    { "Question on HOME", "Display Settings", "home icon cell", W_CG, SP_DISPLAY, SI_HOMEQ },   /* V102 */
+    { "Question on HOME", "System > CG100+", "home icon cell", W_CG, SP_CG, SI_HOMEQ },   /* V102, V200UX */
     /* V110FILES: found by what a student has: their eyes, the colours, the size */
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
@@ -877,9 +877,9 @@ static srow_t const sys_rows[] = {
     { "Blink", "Cursor Settings", "cursor caret blinking fade pulse solid typing", W_CG, SP_DISPLAY, SI_CARETBLINK },
     { "Shape", "Cursor Settings", "cursor caret block outline underline thin bar typing", W_CG, SP_DISPLAY, SI_CARETSHAPE },
     { "Behind Menus", "Display Settings", "dim dimmed darken dark darker shadow background grid dots menu popup", W_CG, SP_DISPLAY, SI_BEHIND },    /* V200DIM */
-    { "Exam Board", "Calculate Settings", "exam board aqa edexcel pearson specification gcse 8300 1ma1", W_CG, SP_CALC, SI_BOARD },   /* V110EDEXCEL */
+    { "Exam Board", "System > CG100+", "exam board aqa edexcel pearson specification gcse 8300 1ma1", W_CG, SP_CG, SI_SUBJ },   /* V110EDEXCEL; V200UX: My Subjects at once, where each subject has its own */
     { "Old Calculations", "Calculate Settings", "copy history redo repeat rerun again work out", W_CG, SP_CALC, SI_OLDEXE },   /* V200STOP */
-    { "My Subjects", "System > CG100+", "subject study studying take exam board aqa edexcel ocr mei gcse", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
+    { "My Subjects", "System > CG100+", "subject study studying take ocr mei", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
     /* Level stays after it: left out of search while the Advanced tube adds nothing (adv_count) */
     { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },

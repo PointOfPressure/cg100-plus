@@ -1258,6 +1258,7 @@ static void behaviour(void)
     snprintf(l1, sizeof l1, "Behaviour of %c%s:", rc_type == RT_AB1 ? 'v' : 'u' + seq, SUB_N);
     if(err) snprintf(l2, sizeof l2, "Cannot tell"), snprintf(l3, sizeof l3, "%s", err);
     else classify(v, n, blew, l2, l3, sizeof l2);
+    popup_tip = true;           /* V200UX: an answer, not a mistake */
     popup_message3(l1, l2, l3, draw_table);
 }
 

@@ -266,8 +266,8 @@ static bool run(void)
 {
     page = alone ? PG_SUBJ : 0;
     choice = NCH;
-    subject_lit = 0;
     subject_next = true;
+    subject_lit = NSJ;          /* V200UX: on Next, as the last page is on Start: OK, OK, OK reads the tour through */
     bool home = false;
     key_wait_release();
     while(1) {

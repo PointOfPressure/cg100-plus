@@ -145,7 +145,7 @@ def fresh(keys, cfg=None, extra=None, app='os', binary=SIM):
 TITLES = ['Welcome to CG100+', 'Keys that matter', 'Solve a Question', 'Also new in 2.0.0', "Casio's own screens",
           'What do you study?', 'Your first choices']        # V200SUBJ: the subjects and their boards, a page of its own (v200subjtest.py)
 TO = [' '.join(['RIGHT'] * i) for i in range(7)]
-TOO = ' '.join(['OK'] * 5 + ['UP', 'OK'])                          # OK alone to the last page: the subjects' page has its rows first, Next is above the first
+TOO = ' '.join(['OK'] * 6)                                         # OK alone to the last page (V200UX: Next is lit first on the subjects' page)
 NEW = {'SIM_SUBJ': 'fresh'}                                        # ... as somebody who leaves the subjects as they are: A-level Maths, no icons
 HOME_FRAME = sim('', extra=dict(NEW, SIM_HOMEQ='0'))[0]            # HOME at start, the tour counted as shown (as every suite)
 VHOME = sim('', extra={'SIM_VANILLA': '1'})[0]
@@ -337,7 +337,7 @@ check('reopen: Help from TOOLS, OK: the tour', title_of(err) == TITLES[0], title
 for q in ('welcome', 'tour', 'getting started', 'getting', 'introduction', 'tutorial', 'guide'):
     _, err = sim('CATALOG ' + word(q))
     rows = [s for x, y, s in texts(err) if y > 40 and not s.startswith('Search:')]
-    check('reopen: search "%s" lists Welcome Tour first' % q, rows[:1] == ['Welcome Tour'], rows[:4])
+    check('reopen: search "%s" lists Welcome Tour first' % q, rows[:1] == ['Welcome Tour  System > CG100+'], rows[:4])
     _, err = sim('CATALOG ' + word(q) + ' OK')
     check('reopen: ... OK opens the tour', title_of(err) == TITLES[0], title_of(err))
 # V110SEARCH: what HOME's search opens comes back to its list on BACK; BACK there is HOME
@@ -346,7 +346,7 @@ check('reopen: BACK from the tour opened in search: the search again', o == sim(
 o, err = sim('CATALOG ' + word('welcome') + ' OK BACK BACK', extra={'SIM_HOMEQ': '0'})
 check('reopen: ... BACK again: HOME', o == sim('', extra={'SIM_HOMEQ': '0'})[0])
 _, err = sim('SHIFT CATALOG ' + word('welcome'), 'calc')
-check('reopen: Calculate\'s search lists it', any(s == 'Welcome Tour' for s in words(err)), words(err))
+check('reopen: Calculate\'s search lists it', any(s.startswith('Welcome Tour') for s in words(err)), words(err))
 for q in ('tangent', 'solve', 'area', 'stationary points', 'normal distribution', 'differentiate', 'exam', 'theme', 'power',
           'new', 'newton', 'help', 'start', 'starting value'):
     _, err = sim('CATALOG ' + word(q))
