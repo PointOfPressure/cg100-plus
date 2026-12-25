@@ -187,6 +187,12 @@ ANSWERS = [
 ]
 GIAC = ['integrate(x/(A*x+B),x)', 'simplify(sin(x)/(1+cos(x))+(1+cos(x))/sin(x))']
 
+def row_equal(r2):
+    """a changed row: read back by the simulator, or, 'Separate: ∫ f dy = ∫ g dx' (CRITCALCFIX), its parts by SymPy"""
+    if r2.get('chk', '').startswith('equal'): return True
+    m = [re.match(r'Separate: ∫ (.*) dy = ∫ (.*) dx$', r2.get(k) or '') for k in ('std', 'idx')]
+    return bool(all(m) and (not sympy or all(sym_equal(a, b, True) for a, b in zip(m[0].groups(), m[1].groups()))))
+
 def index_run(sim, cmds):
     p = subprocess.run([sim, '--index'] + cmds, capture_output=True, timeout=600, env=env(SIM_APP='calc', SIM_INDEXROWS='1'))
     res, cur, row = {}, None, None
@@ -351,9 +357,9 @@ for c in ANSWERS:
     diff_rows = [r2 for r2 in rr if r2.get('chk') != 'same']
     changed += ans['std'] != ans['idx']
     check('%s: %d of %d rows changed by Index, each read back equal (CAS simplify 0, 8 points)' % (c, len(diff_rows), len(rr)),
-          all(r2.get('chk', '').startswith('equal') for r2 in diff_rows), [(r2['std'], r2['idx'], r2.get('chk')) for r2 in diff_rows if not r2.get('chk', '').startswith('equal')])
+          all(row_equal(r2) for r2 in diff_rows), [(r2['std'], r2['idx'], r2.get('chk')) for r2 in diff_rows if not row_equal(r2)])
     if sympy and diff_rows:
-        bad = [r2['sym'] for r2 in diff_rows if len(r2['sym']) != 2 or not sym_equal(*r2['sym'])]
+        bad = [r2['sym'] for r2 in diff_rows if r2['std'][:9] != 'Separate:' and (len(r2['sym']) != 2 or not sym_equal(*r2['sym']))]
         check('%s: SymPy: simplify(Standard - Index) = 0 for each of them' % c, not bad, bad)
     taller = [(r2['std'], r2['sh'], r2['idx'], r2['ih']) for r2 in rr if r2['ih'] > r2['sh']]
     check('%s: no row taller in Index (answer %d px -> %d px)' % (c, ans['sh'], ans['ih']), not taller, taller)

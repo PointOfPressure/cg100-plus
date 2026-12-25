@@ -1144,8 +1144,7 @@ cx cas_paramdiff_at(cx x, cx y, cx at, int ts, char const **why)
         nt = real_roots(c_rel(R_EQ, e, k), ts, tv, 6, true);
         if(nt < 0) { *why = "Can't solve for T exactly"; return 0; }
         if(nt == 0) { *why = s == S_X ? "No real T gives this x" : "No real T gives this y"; return 0; }
-        char nm[2] = { (char)('A' + ts), 0 };
-        if(ts >= 26) nm[0] = 'T';
+        char nm[2] = { ts < 26 ? cas_letter(ts) : cas_letter(19), 0 };
         or_line(nm, tv, nt);
         if(nt > 1 && c_is(k, 0)) {
             /* on an axis: the other coordinate of each, the positive one picked */
@@ -2232,6 +2231,7 @@ static void sign_rows(cx g, int s, char const *up_all, char const *down_all, cha
     }
     cas_error = e0;
 }
+bool cas_statpts_flat;              /* the last one was a horizontal line */
 char cas_statpts_kind[8];           /* UX4: each point's kind: 'M' maximum, 'm' minimum, 'i' inflection, '?' */
 #define MAXSOL_ST 12
 static cx statpts_(cx f, int s);
@@ -2239,6 +2239,7 @@ static bool only_in_trig(cx a, int s);
 static bool any_trig(cx a);
 cx cas_statpts(cx f, int s)
 {
+    cas_statpts_flat = false;
     if(!cas_angle_unit || !cas_has_trig(f, s)) return statpts_(f, s);
     /* WA1: Degree (Grad). x only inside sin/cos/tan: the calculus in radians, every point in one
        turn, then each x in the unit. Else the angles made radians, one turn of x being 0 to 360. */
@@ -2286,6 +2287,16 @@ static bool any_trig(cx a)
     if(c_type(a) == C_FN && (c_kind(a) == F_SIN || c_kind(a) == F_COS || c_kind(a) == F_TAN || c_kind(a) == F_ASIN || c_kind(a) == F_ACOS || c_kind(a) == F_ATAN)) return true;
     for(int i = 0; i < c_n(a); i++) if(any_trig(c_arg(a, i))) return true;
     return false;
+}
+
+/* CRITCALCFIX: sin(30) worked out in radians is not what sin(30) says with Degree in the bar: such a number as a decimal */
+cx cas_unit_value(cx a)
+{
+    if(!cas_angle_unit || !a || cas_error) return a;
+    if(c_type(a) == C_REL) return c_rel(c_kind(a), cas_unit_value(c_arg(a, 0)), cas_unit_value(c_arg(a, 1)));
+    if(!any_trig(a) || cas_has_letter(a)) return a;
+    double d = cas_eval(a, NULL);
+    return isfinite(d) ? c_flt(d) : a;
 }
 
 /* s appears only inside sin, cos and tan */
@@ -2362,6 +2373,11 @@ static cx statpts_(cx f, int s)
     cx d1 = cas_log_tidy(cas_simplify(cas_diff(f, s)), s);
     if(cas_error) return 0;
     cas_work("dy/dx =", d1);
+    if(c_is(d1, 0)) {                   /* CRITCALCFIX: y = 5 ("no real roots": it is 0 for every x) */
+        cas_statpts_flat = true;
+        cas_work("dy/dx is 0 for every x: a horizontal line", 0);
+        return c_list(NULL, 0);
+    }
     cx sol = zero_roots(d1, s);
     if(cas_error || !sol || c_type(sol) != C_LIST) return 0;
     cx d2 = cas_simplify(cas_diff(d1, s));
@@ -5929,7 +5945,7 @@ static cx ode_cf(cx a, cx b, cx c, int xs, cx const *k, cx *nn)
         cas_work("Roots m=", c_list((cx[]){ m1, m2 }, 2));
         return c_add(c_mul(k[0], c_pow(E, c_mul(m1, X))), c_mul(k[1], c_pow(E, c_mul(m2, X))));
     }
-    cas_work("Roots m=p\xb1qi, p=", p);
+    cas_work("Roots m=p\xe5\xbeqi, p=", p);
     cas_work("q=", q);
     return c_mul(c_pow(E, c_mul(p, X)), c_add(c_mul(k[0], c_fn(F_COS, c_mul(q, X))), c_mul(k[1], c_fn(F_SIN, c_mul(q, X)))));
 }
@@ -6109,7 +6125,7 @@ static char const *k2_name(int s)
     static int w;
     char *o = b[w++ & 3];
     o[1] = o[2] = 0;
-    if(s < 26) o[0] = (char)('A' + s);
+    if(s < 26) o[0] = cas_letter(s);
     else if(s == S_THETA) { o[0] = '\xe6'; o[1] = '\x47'; }
     else o[0] = s == S_R ? 'r' : 'x';
     return o;
