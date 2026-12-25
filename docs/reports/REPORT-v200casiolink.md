@@ -107,12 +107,16 @@ Proposed for it: when the first question isn't answered, say "If Screen Receiver
 
 ## Cost
 
-- **Size:** CGOS.g3a is 1,836,480 of 2,097,152 bytes. About 11.5 KB of it is this job.
+- **Size:** CGOS.g3a is 1,853,452 of 2,097,152 bytes, 8.4 KB more than main's.
 - **Memory:** Screen Receiver takes about 166 KB of the heap while it is on, and nothing else of note: the base has 16 bytes more static RAM. The test add-in HwBig prints that address, so its four recorded pictures were taken again; it is the only difference in them.
+- **Waiting:** a screen that waits costs what it did. HOME before the first key was 5 microseconds a second under its limit on main, and this job went over it by 5. Now the clock isn't read any more
+  when no link is open, and it is at 4532, below main's 4619. No limit was raised.
 - **Speed without it:** the count of work per key, against main's: 576 of costtest's 579 keys are within 1%, two are 4% cheaper, one is 1.8% dearer. (costtest's old list calls 21 keys slower; on main it is 21 too.)
 
 ## What stays open
 
+- v200powertest's "Geometry: the point blinks, a second each" failed twice before main was merged the last time, and passes since. It compares pictures exactly one blink apart, so I take it for the
+  moment at which they are taken; that wasn't looked into further.
 - Everything under "What Sayer has to try".
 - The model computer is ours. It knows what Casio's OS and `cg100-screen` showed, and nothing about Casio's program for Windows.
 - The new texts are English in the other five languages, as Link's others are.

@@ -342,9 +342,10 @@ void cg_remote_idle(void)
    interrupt wakes it) */
 bool cg_remote_busy(void)
 {
-    uint32_t now = cg_ms();
     if(g_screen) return screen_due();
-    return g_open && (cg_link_recent(g_heard, g_heard_at, now, CG_LINK_BUSY_MS)
+    if(!g_open) return false;   /* (asked at every wake: not even the clock is read then) */
+    uint32_t now = cg_ms();
+    return (cg_link_recent(g_heard, g_heard_at, now, CG_LINK_BUSY_MS)
         || (int32_t)(now - g_since) < CG_LINK_ENUM_MS || cg_files_sandbox);
 }
 
