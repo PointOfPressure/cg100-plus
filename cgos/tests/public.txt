@@ -213,9 +213,8 @@ v200aqamathstest 79 0 3
 v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
-v200carettest 305 0 109
-v200catbacktest 0 1 0 image
 v200carettest 307 0 88
+v200catbacktest 0 1 0 image
 v200countrytest 53 0 3 emulator
 v200crashtest 69 0 685
 v200cstest 1933 0 4

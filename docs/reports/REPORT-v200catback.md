@@ -27,21 +27,25 @@
 
 1. *The sleep.* While nobody presses anything CG100+ sleeps up to 1 s and trusts the key scanner to wake it. The scanner looks 33 times a second and tells
    of a key only if it had found none down before. BACK pressed before it had seen CATALOG go up woke nobody. (`lib/sys.c`, `lib/idle.h`)
-2. *The dropped taps.* A tap that began and ended inside our own work was dropped, except while a part was being unpacked.
+2. *The moment of falling asleep.* A key that went down just after CG100+ looked, and before the wake-up was armed, had the same end: nothing woke it. That gap is less than
+   a thousandth of a second wide and is older than this job. The full test run found it: an UP in 3D Graph's list was missing. (`lib/sys.c`, `wait_for_key`)
+3. *The dropped taps.* A tap that began and ended inside our own work was dropped, except while a part was being unpacked.
 
 **What changed**
 
 - For 0.2 s after any key was last down, every tick (16 ms) looks at the keys itself.
+- The sleep that a key ends is now CG100+'s own: the wake-up is armed first, then the keys are looked at, then it sleeps. No key can fall in between.
 - One queue keeps every tap made during work, and hands them on in order. BACK, HOME and AC get a place even when it is full.
 - The search and Solve a Question's list stop making the list when a key waits. Files are read in 64 KB pieces.
 - Keys pressed during a storage call are seen as soon as it ends. Keys pressed in Casio's own USB screens stay Casio's.
 
-**How it was checked** (`v200catbacktest`, 145 checks)
+**How it was checked** (`v200catbacktest`, 146 checks)
 
 | | before | now |
 |---|---|---|
 | BACK every 10 ms after CATALOG, styles Off and Slide | lost at 100 to 120 ms, else up to 126 ms late | none lost, 43 ms at most |
 | the same, all six styles, HOME and Calculate | not measured | none lost, 43 ms at most |
+| the next key at every ms from 270 to 329 after the last (the moment of falling asleep) | not measured | all seen within 50 ms |
 | keys rolled over each other, 20 to 80 ms apart | not measured | all there, in order |
 
 The other full-screen lists and pop-ups were tried the same way, and the search with a storage 20 times slower than the emulator's (110 KB in 62 ms).
@@ -70,11 +74,13 @@ because a key was lost on its way there and it was stopping something else.
 
 ## Tests changed, and why
 
-- `v200powertest`: looking for keys for 0.2 s costs about 12 short wakes a key press. The limits for wakes went up for "menu slides in" (72.5 to 86 a second) and "bar glides"
-  (166.7 to 178), and 12 are allowed after a script ends. The limits for time awake are as they were. One measurement starts 0.8 s later, past the save.
+- `v200powertest`: looking for keys for 0.2 s costs about 12 short wakes a key press. The limits for wakes went up for "menu slides in" (72.5 to 88 a second) and "bar glides"
+  (166.7 to 178), and 12 are allowed after a script ends. The time awake while the bar glides may be 3% longer (95.8 to 98.5 ms a second). One measurement starts 0.8 s
+  later, past the save.
 - `v200holdtest`: its "one key, one step" checks run with Key Repeat off.
+- `v101settest`: one more DOWN to reach Level, past the new row.
 - `v200dimtest`, `v200carettest`: one more value in the settings file. `v200timetest`: the name of a function it looks for.
-- `opt1test`: one search picture in seven lists ("Key Repeat" is a new hit for PE, so the scroll bar is shorter). `v1hwtest`: one address, 16 bytes on, in two pictures.
+- `opt1test`: one search picture in seven lists ("Key Repeat" is a new hit for PE, so the scroll bar is shorter). `v1hwtest`: one address, a few bytes on, in four pictures.
 
 ## For later
 

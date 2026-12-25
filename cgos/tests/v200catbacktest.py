@@ -8,7 +8,8 @@ CG100+ as it is built for the calculator, in the emulator at the calculator's sp
 3. screens  BACK after every key that opens a list or a popup
 4. slow     the search with a storage 20 times as slow as the emulator's (110 KB in 62 ms, as measured on the calculator)
 5. roll     keys typed one over the other, down to 20 ms apart: each one once, in their order
-6. held     a key held: 500 ms, then 50 ms; none after it is let go
+6. sleep    the next key at every ms round the moment the calculator goes to sleep: seen at once, not when the sleep is over
+7. held     a key held: 500 ms, then 50 ms; none after it is let go
     python3 tests/v200catbacktest.py [-v] [part ...]
 Not published: it needs the emulator and the OS image. CG_V200ANIM_WORK: its folder. Prints 'passed N of M'."""
 import scratch
@@ -19,7 +20,7 @@ from PIL import Image
 os.environ.setdefault('CG_V200ANIM_WORK', os.path.join(scratch.DIR, 'v200catback'))
 import v200animemu as A
 V = '-v' in sys.argv
-PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['catalog', 'search', 'screens', 'slow', 'roll', 'held']
+PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['catalog', 'search', 'screens', 'slow', 'roll', 'sleep', 'held']
 passed = total = 0
 MS = 50
 
@@ -142,6 +143,15 @@ if 'roll' in PARTS:
         for name, pre in (('Calculate', ('1', '1')), ('HOME\'s search', ('CATALOG',))):
             got = roll(gap, pre)
             check('roll %s, %d ms apart' % (name, gap), got == [CODE['4'], CODE['5'], CODE['6']], got)
+
+if 'sleep' in PARTS:
+    st = state()
+    def second(gap):
+        o = A.drv('load=' + st, 'press=9', 'wait=2500', 'press=EXE', 'wait=1500', 'slice=1', 'bpt=%s:60' % FILTER, 't0', 'press=DOWN', 'wait=%d' % gap, 'press=DOWN', 'wait=1500')
+        return gap, [t for t, _ in keys_of(o.split('\nt0')[-1])]
+    r = list(pool.map(second, range(270, 330)))
+    bad = [(g, t) for g, t in r if len(t) != 2 or t[1] - g > MS]
+    check('sleep a second key 270 to 329 ms after the first', not bad, bad)
 
 if 'held' in PARTS:
     st = state()
