@@ -229,7 +229,7 @@ class Link:
         self.send("fs", req.encode("latin1"))
         r = self.text_reply(5000)
         if r != "fs":
-            fail("this CG100+ can't do that over the cable (it needs 1.1.0)" if r != "fs ?" else "bad name: " + req)
+            fail("this CG100+ can't do that over the cable (it needs 2.0.0)" if r != "fs ?" else "bad name: " + req)
         self.reopen(old)
         self.send("fsr")
         while True:
