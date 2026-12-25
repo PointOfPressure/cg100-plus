@@ -1847,7 +1847,7 @@ static int enter_formula(char *txt, int first, bool sum)
         else if(k == K_POW) l2[0] = '^';
         else if(k == K_PLUS && (sum || strchr(fs, '^'))) l2[0] = '+';
         else if(k == K_MINUS) l2[0] = '-';
-        if(l2[0] && n < SCI_TXT - 1) { memmove(fs + fp + 1, fs + fp, n - fp + 1); fs[fp++] = l2[0]; }
+        if(l2[0] && n < SCI_TXT - 1) { memmove(fs + fp + 1, fs + fp, n - fp + 1); fs[fp++] = l2[0]; os_typed(); }
         k = -1;
     }
     typing_f = false;

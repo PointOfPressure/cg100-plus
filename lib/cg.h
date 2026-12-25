@@ -68,6 +68,7 @@ void cg_idle(void);
    a key is held, it wakes every tick as cg_idle() does). On any other gint it
    is cg_idle(). key_wait() and key_wait_timeout() wait this way. */
 void cg_idle_for(int ms);
+void cg_keys_unsettled(void);   /* V200CATBACK (idle.h): somebody else had the keys: for a moment they are looked at every tick */
 /* BAT1: send only this box of the VRAM to the display (corners included),
    e.g. a blinking cursor, instead of the whole frame with dupdate(). */
 void cg_update_rect(int x0, int y0, int x1, int y1);
@@ -208,6 +209,12 @@ static inline int key_repeat_gap(int held_ms, bool accel)
 #define KEY_HOLD_FIRST_MS 400
 #define KEY_HOLD_NEXT_MS  150
 void key_hold_on(void);
+/* V200CATBACK: with key_type_repeats (off unless the program sets it), a key that typed something goes on typing while it is held, as on
+   a PC: the program calls key_type_on(the key) each time it has typed it. DEL's delay and pace (KEY_REPEAT_FIRST_MS, KEY_REPEAT_NEXT_MS):
+   an ordinary press is let go long before. One at a time: a repeat that is due while the program still draws is one, not several */
+extern bool key_type_repeats;
+void key_type_on(int code);
+void key_type_off(void);
 bool key_repeats(int code);
 /* KEYS1: set by the program: DEL repeats too (keys.c) */
 extern bool key_del_repeats;
@@ -230,6 +237,7 @@ bool key_any_down(void);
 void keys_raw(uint8_t rows[12]);
 bool key_in(uint8_t const rows[12], int code);
 void keys_known(uint8_t const rows[12]);
+void keys_seen(uint8_t rows[12]);      /* V200CATBACK: as the last scan found it */
 bool key_fresh_down(void);       /* V110MYTHEME: a key went down since the last key wait; it stays the next key */
 /* Wait for the next key press (with repeat) and return its code. */
 int key_wait(void);

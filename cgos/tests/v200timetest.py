@@ -173,7 +173,7 @@ shutil.rmtree(d)
 kw, py = open('../src/keywait.c').read(), open('../src/py_run.c').read()
 check('busy: the idle time counts only in key waits, from the end of a long step (BUSY_MS)',
       'if((int)(now - wait_end) > BUSY_MS && !(os_extras && ran_out)) key_at = now;' in kw     # V200POWER: a wait that ran out is no key
-      and kw.count('os_idle_step();') == 2)
+      and kw.count('&& idle_step()') == 2 and kw.count('    os_idle_step();') == 1)      # V200CATBACK: both waits through idle_step()
 check('busy: a running Python script never comes to a key wait (its AC is read straight from the keys)',
       'key_wait' not in re.sub(r'/\*.*?\*/', '', py, flags=re.S))
 bad = []

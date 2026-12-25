@@ -1785,6 +1785,7 @@ static void do_action(action_t const *a)
         /* CRITCALCFIX: ")" at the end of what is in a CG100+ command, which brought its own: over it, as if it had been typed */
         if(os_extras && !strcmp(a->text, ")") && own_bracket(&cur)) { cur.pos++; break; }
         m2_insert_string(&cur, a->text);
+        os_typed();
         break;
     case A_TOKEN: m2_insert_char(&cur, (uint16_t)(uintptr_t)a->text); break;
     case A_POW2:  m2_insert_pow(&cur, "2"); break;
@@ -3714,6 +3715,7 @@ bool flat_type(cursor_t *c, int k, void (*behind)(void))
 }
 
 int keypad_mod(void) { return mod; }
+void keypad_mod_put(int m) { mod = m; }
 
 /* KEYS1: SHIFT or ALPHA dropped by a key that is not typed (A-LOCK stays) */
 /* V110AUDITUI (cgemu, every form): SHIFT or ALPHA is for one key only. A key that typed nothing with it (an arrow,

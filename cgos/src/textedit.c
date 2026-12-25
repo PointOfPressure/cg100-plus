@@ -189,6 +189,19 @@ static void note(int at, char const *out, int nout, char const *in, int nin)
     if(!undo_buf && !(undo_buf = malloc(UNDO_BYTES))) return;
     int const head = (int)sizeof(change_t), need = nout + nin + 2 * head;
     undo_n = undo_at;
+    change_t l;
+    if(os_type_again() && !nout && undo_n >= 2 * head) {         /* V200CATBACK: a key held is one change */
+        memcpy(&l, undo_buf + undo_n - head, sizeof l);
+        if(!l.out && l.at + l.in == at && undo_n + nin <= UNDO_BYTES) {
+            char *p = undo_buf + undo_n - l.in - 2 * head;
+            memcpy(p + head + l.in, in, nin);
+            l.in += nin;
+            memcpy(p, &l, sizeof l);
+            memcpy(p + head + l.in, &l, sizeof l);
+            undo_at = undo_n += nin;
+            return;
+        }
+    }
     if(need > UNDO_BYTES) { undo_n = undo_at = 0; return; }
     while(undo_n + need > UNDO_BYTES) {             /* the oldest goes */
         change_t c;
@@ -451,7 +464,7 @@ static char const *typed(int k, bool sh)
     for(unsigned i = 0; i < sizeof t / sizeof *t; i++) if(t[i].k == k) return sh ? t[i].shifted : t[i].plain;
     return NULL;
 }
-static void type(char const *s) { put(cur, 0, s, (int)strlen(s)); }
+static void type(char const *s) { if(put(cur, 0, s, (int)strlen(s)) && (!s[1] || ((s[0] & 0x80) && !s[2]))) os_typed(); }
 
 static bool is_move(int k) { return k == K_LEFT || k == K_RIGHT || k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN; }
 static void move(int k, bool sh)
@@ -540,13 +553,15 @@ static bool edit(void)
 {
     vars_app_hook(keep_draft);
     key_wait_release();
-    bool home = false;
+    bool home = false, shift_was = false;
     while(1) {
         draw_with(true);
         dupdate();
         os_mod_own = true;
         int k = key_wait();
         os_mod_own = false;
+        if(os_type_again()) shift = shift_was;
+        else if(k != K_SHIFT) shift_was = shift;
         if(k == K_HOME) { os_home_clear(); if(leave()) { home = true; break; } continue; }
         if(k == K_UNDO || k == K_REDO) { shift = marking = false; undo(k == K_REDO); continue; }
         if(k == K_SHIFT) { shift = !shift; continue; }

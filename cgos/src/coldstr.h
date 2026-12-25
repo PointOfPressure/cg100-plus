@@ -44,9 +44,8 @@ char const *late_text(char const *s);                   /* a copy of a name (63 
 #endif
 
 /* Those with a place of their own (not SHARE) are unpacked at the first quiet moments of the key wait, one at each (keywait.c), so the
-   first letter of a search does not wait for them; whoever is quicker unpacks them by LATE() as ever. late_quiet: all are there.
-   late_runs: counts what was unpacked, parts that were opened too (keywait.c keeps what is tapped meanwhile) */
-extern uint8_t late_quiet, late_runs;
+   first letter of a search does not wait for them; whoever is quicker unpacks them by LATE() as ever. late_quiet: all are there. */
+extern uint8_t late_quiet;
 void late_step(void);
 /* Their packed bytes and the text's are not read again after that, and they lie in the RAM the loader copied the add-in to: size bytes of
    it as uncached (P2) RAM for a DMA, from a multiple of 32; NULL: not yet, too much, or CG100+ runs from flash. One user: the first

@@ -751,7 +751,7 @@ int popup_list_top(char const *title, popitem_t const *items, int n, int sel, in
     if(top < 0 || top > n - POP_ROWS) top = n > POP_ROWS ? n - POP_ROWS : 0;
     if(top < 0) top = 0;
     popup_typed = -1;
-    key_wait_release();
+    os_type_stop();
     bool drawn = false;
     int after_mod = 0, mod_was = 0;     /* V110AUDITGRAPH (measured): a digit after SHIFT or ALPHA picks no row.
                                            V110KEYS (measured): a letter badge's key does after ALPHA (2), whose letter it is */
@@ -895,7 +895,7 @@ int popup_ask(char const *title, char const *const *items, int n, void (*behind)
 {
     int sel = 0;
     bool first = true;
-    key_wait_release();
+    os_type_stop();
     while(1) {
         popup_under(behind, &first);
         popup_ask_draw(title, items, n, sel);
@@ -952,7 +952,7 @@ static int choose(char const *title, char const *const *items, int n, int checke
     int sel = at > 0 && at < n ? at : 0, dx = plain ? CH_PLAIN_DX : CH_DX;
     int cy = n == 4 && !plain ? 35 : CH_Y;      /* V200COUNTRY: four rows (System > Country) start where the list popup does (measured) */
     bool first = true, big = large_items(items, n, TEXT_X + dx);  /* V110FILES: Large Text */
-    key_wait_release();
+    os_type_stop();
     while(1) {
         popup_under(behind, &first);
         popup_frame(cy, CH_ITEM0 + 6 + PITCH * n);
@@ -1189,7 +1189,7 @@ static void message_wait(void)
 {
     popup_tip = false;
     dupdate();
-    key_wait_release();
+    os_type_stop();
     os_message_wait();          /* V110AUDITMATHS: SHIFT and ALPHA leave it up (measured) */
     key_wait_release();
 }
@@ -1384,7 +1384,7 @@ static void err_panel_sign(void)
 static void wait_any_key(void)
 {
     dupdate();
-    key_wait_release();
+    os_type_stop();
     os_message_wait();
     key_wait_release();
 }
@@ -1559,7 +1559,8 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
     fn_x = popup_filename_foot ? popup_filename_empty ? 72 : 54 : popup_filename_x ? popup_filename_x : FN_X;     /* (cgemu: a label's line starts further in than a text's) */
     enum { M_NONE, M_ALPHA, M_LOCK };
     int mode = M_LOCK, pos = popup_filename_space || popup_filename_end ? (int)strlen(name) : 0;      /* (My files: after the letter that opened it) */
-    bool shift = false, ok = false;
+    bool shift = false, ok = false, shift_was = false;
+    int mode_was = mode;
     fn_from = 0;
     key_wait_release();
     os_mod_own = true;
@@ -1582,6 +1583,8 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
         m2_blink_char(name[pos] ? fn_width(name + pos, 1) : 18);     /* V200CARET */
         dupdate();
         int k = key_wait();
+        if(os_type_again()) { mode = mode_was; shift = shift_was; }
+        else if(k != K_SHIFT && k != K_ALPHA) { mode_was = mode; shift_was = shift; }
         if(k == K_BACK || k == K_HOME) break;
         if((k == K_EXE || k == K_OK) && (n || popup_filename_empty)) {
             popup_fn_icon = mi; ok = true;
@@ -1622,6 +1625,7 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
             if(c && n < max) {
                 memmove(name + pos + 1, name + pos, n - pos + 1);
                 name[pos++] = c;
+                os_typed();
             }
             if(c && mode == M_ALPHA) mode = M_NONE;
         }

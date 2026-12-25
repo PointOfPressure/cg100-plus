@@ -950,6 +950,17 @@ static int letter_of(int key)
     return -1;
 }
 
+/* V200CATBACK: the next key is here already, and what it does needs no list: out of the search, or one more letter. Looking the words up
+   and drawing took up to 0.4 s on a calculator with much in its storage, and BACK waited for it */
+static bool search_ahead(void)
+{
+    int k = os_key_next();
+    return k == K_BACK || k == K_HOME || k == K_AC || k == K_CATALOG || k == K_DEL || letter_of(k) >= 0;
+}
+/* ... while the list is made: it is left unfinished, and made for what is typed then */
+static bool fill_cut;
+static bool cut_now(int i) { return fill_cut || (!(i & 31) && (fill_cut = search_ahead())); }
+
 static int badge_of(int key, bool alpha)
 {
     /* the number keys are the letters M to Z with ALPHA */
@@ -1973,7 +1984,7 @@ static void home_add(int (*one)(int, char const *), int id0, int i0, int n, int 
     hk[nk].at = (int16_t)hn;
     hk[nk++].id = (uint16_t)(id0 + i0);
     uint32_t before = words_hit;
-    for(int i = i0; i < n; i++) {
+    for(int i = i0; i < n && !cut_now(i); i++) {
         int s = split_score(one, i);
         /* V200PAPERS: a constant or an element for a sentence only when every word is its ("speed of light"; not "mass of the rod") */
         if(s >= MISS && wq.n > 2 - (id0 == CONST0) && (id0 == CONST0 || id0 == ELEM0)) s = 255;
@@ -1998,7 +2009,7 @@ static __attribute__((noinline)) void home_scores(char const *q)
     home_add(addin_score1, ADDIN0, 0, home_addins ? home_addins() : 0, 16, q);
     home_add(elem_score1, ELEM0, 1, hs_elements() + 1, 119, q);
     home_add(const_score1, CONST0, 0, HS_NCONST, HS_NCONST, q);
-    home_add(file_score1, FILE0, 0, hs_files(), NHOMEFILES, q);
+    if(!fill_cut) home_add(file_score1, FILE0, 0, hs_files(), NHOMEFILES, q);
 }
 static int fill_whole, fill_part;           /* search_fill: rows with every word of the search, the first row that misses one (-1 none) */
 static __attribute__((noinline)) int home_tail(char const *home_q, uint16_t *found, int n, bool whole)
@@ -3275,16 +3286,19 @@ static int search_fill(char const *q, uint16_t *found)
     static uint8_t score[CAT_ITEMS];
     static int ss[SCREENS_ALL];                /* OPT1: each screen's score, worked out once (it was asked up to 90 times a screen) */
     int n = 0;
+    fill_cut = false;
     words_hit = 0;
     screens_tables = maths_board()->tables;       /* V110EDEXCEL */
-    for(int k = 0; *q && k < NSCREENS; k++) ss[k] = screen_score(k, q);
+    for(int k = 0; *q && k < NSCREENS && !cut_now(k); k++) ss[k] = screen_score(k, q);
     /* V110SEARCH: HOME's own rows, Solve a Question's types, add-ins, elements, constants, My files */
     bool home = catalog_home && *q && !catalog_fields;
     hn = 0;
-    if(home) home_scores(q);
+    if(home && !fill_cut) home_scores(q);
+    if(fill_cut) return 0;
     for(int h = 0; h < NHIDE; h++) hide_on[h] = *q && query_has(q, hide[h].words) && !query_has(q, hide[h].keep);
-    for(int i = 0; i < CAT_ITEMS; i++)
+    for(int i = 0; i < CAT_ITEMS && !(*q && cut_now(i)); i++)
         score[i] = (i >= cat_letter[27] && i < CAT_ALG_FIRST) || !searchable(i) || hidden(i) ? 255 : *q ? search_score(i, q) : 0;
+    if(fill_cut) return 0;
     for(unsigned t = 0; t < sizeof topic_first / sizeof *topic_first; t++)
         if(topic_word(q, topic_first[t].word))
             for(int i = CAT_ALG_FIRST; i < CAT_ITEMS; i++)
@@ -3996,6 +4010,7 @@ bool catalog_search(cursor_t *c)
     char q[72] = "", qs[160];
     int nq = 0, n = 0, sel = 0, top = 0, picked = -1;
     bool fresh = true, capped = false;      /* NOV4FIX1: 64 letters; a word cut by the cap is not searched */
+    int amode_was = 0;
     int amode = 0;                          /* V110SEARCH (HOME): 0 letters, 1 the keys' own, 2 one letter */
     int keep = -1, keep_top = 0;            /* V110SEARCH: the row lit when the list is filled again after BACK */
     bool shift = false, own = os_mod_own, home = catalog_home && !catalog_fields;
@@ -4016,7 +4031,8 @@ again:
         pre_item = -1;
     }
     while(picked < 0) {
-        if(fresh) {
+        if(fresh && !search_ahead()) {
+            fresh = false;
             snprintf(qs, sizeof qs, "%s", q);
             if(capped && strchr(qs, ' ')) *strrchr(qs, ' ') = 0;
             if(home && *qs) { char raw[72]; snprintf(raw, sizeof raw, "%s", qs); home_query(raw, qs, sizeof qs); }   /* V110SEARCH */
@@ -4024,8 +4040,9 @@ again:
             symbol_list = 0;
             n = installed(found, search_fill(qs, found));
             if(os_extras && !*qs) n = symbols_fill(n);
-            sel = top = 0; fresh = false;
+            sel = top = 0;
             catalog_home = false;
+            if(fill_cut || search_ahead()) { fresh = true; continue; }
 #ifdef M2_HOST
             {   /* OPT1: SIM_SEARCHLOG=1: the whole list found, on stderr (tests/opt1test.py compares it with main's) */
                 extern char *getenv(char const *);
@@ -4068,6 +4085,7 @@ again:
                     found[to++] = it;
                 }
             }
+            if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
             if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = subject_first(q, found, n); }
             else nother = 0;
@@ -4086,9 +4104,11 @@ again:
         if(sel >= top + POP_ROWS) top = sel - POP_ROWS + 1;
         int mod = home ? shift ? 1 : amode == 2 ? 2 : 0 : 0;
         if(mod != home_mod) { home_mod = mod; cat_under = true; }
-        draw_search(q, found, n, sel, top);
+        if(!fresh) draw_search(q, found, n, sel, top);
         int k = key_wait(), l = letter_of(k);
-        if(home) {                          /* V110SEARCH: SHIFT and ALPHA, as the OS's text fields have them */
+        if(home) {
+            if(os_type_again()) amode = amode_was;
+            else if(k != K_SHIFT && k != K_ALPHA) amode_was = amode;                          /* V110SEARCH: SHIFT and ALPHA, as the OS's text fields have them */
             if(k == K_SHIFT) { shift = !shift; continue; }
             if(k == K_ALPHA) { amode = shift ? 0 : amode == 1 ? 2 : 1; shift = false; continue; }
             shift = false;
@@ -4096,7 +4116,7 @@ again:
             if(amode == 1) l = -1;
             if(kt) {
                 int kl = (int)strlen(kt);
-                if(nq + kl <= 64) { memcpy(q + nq, kt, kl + 1); nq += kl; fresh = true; }
+                if(nq + kl <= 64) { memcpy(q + nq, kt, kl + 1); nq += kl; fresh = true; if(char_len(kt) == kl) os_typed(); }
                 continue;
             }
             if(amode == 2 && (l >= 0 || k == K_DOT)) amode = 1;
@@ -4108,7 +4128,7 @@ again:
         else if(k == K_PGDOWN) { sel += POP_ROWS; if(sel >= n) sel = n ? n - 1 : 0; page_on(k, sel, n); }
         else if(k == K_PGUP) { sel -= POP_ROWS; if(sel < 0) sel = 0; page_on(k, sel, n); }
         else if(k == K_OK || k == K_EXE) { if(n && found[sel] == OTHERS) { others_list(q, true); fresh = true; } else if(n) picked = found[sel]; }
-        else if(l >= 0 && nq < 64) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; }
+        else if(l >= 0 && nq < 64) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; os_typed(); }
         else if(l >= 0 && !capped) { capped = true; fresh = true; }
         else if(k == K_DOT && nq && nq < 64 && q[nq - 1] != ' ') { q[nq++] = ' '; q[nq] = 0; fresh = true; }   /* NOV0FIX2: a space */
     }
@@ -4501,9 +4521,11 @@ int catalog_solve_pick(void (*behind)(void), int last)
     cat_under = true;
     key_wait_release();
     while(picked < 0) {
-        if(fresh) {
+        if(fresh && !search_ahead()) {
             sel = top = 0;
+            fill_cut = false;
             n = solve_fill(q);
+            if(fill_cut || search_ahead()) continue;
             if(*q) n = begin_rows(q, found, n, catalog_solve_home ? BG_HOME : BG_TYPES);
             if(*q || subject_maths()) n = others_row(found, others_apart(q, found, n));    /* V200SUBJ (with no A-level maths taken the whole list is what was asked for) */
             else nother = 0;
@@ -4515,7 +4537,7 @@ int catalog_solve_pick(void (*behind)(void), int last)
         }
         if(sel < top) top = sel;
         if(sel >= top + POP_ROWS) top = sel - POP_ROWS + 1;
-        draw_search(q, found, n, sel, top);
+        if(!fresh) draw_search(q, found, n, sel, top);
         int k = key_wait(), l = letter_of(k);
         if(k == K_BACK && others_list(q, false)) { fresh = back = true; continue; }
         if(k == K_AC || k == K_BACK || k == K_CATALOG || k == K_HOME) break;     /* V110MERGE: HOME too (V110DAILY: HOME from any screen) */
@@ -4529,7 +4551,7 @@ int catalog_solve_pick(void (*behind)(void), int last)
             else if(it == OTHERS) { others_list(q, true); fresh = true; }
             else { strcpy(pre_q, q); pre_item = it; break; }
         } }
-        else if(l >= 0 && nq < 64) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; }
+        else if(l >= 0 && nq < 64) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; os_typed(); }
         else if(k == K_DOT && nq && nq < 64 && q[nq - 1] != ' ') { q[nq++] = ' '; q[nq] = 0; fresh = true; }
     }
     key_wait_release();

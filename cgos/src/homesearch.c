@@ -208,7 +208,7 @@ static int nfile = -1;
 int hs_files(void)
 {
     if(nfile < 0) nfile = cudb_search_titles(&ftitle);
-    return nfile;
+    return nfile < 0 ? 0 : nfile;            /* (-1: a key came first; read at the next letter) */
 }
 char const *hs_file_title(int i) { return i >= 0 && i < nfile && ftitle ? ftitle[i] : ""; }
 void hs_files_forget(void)

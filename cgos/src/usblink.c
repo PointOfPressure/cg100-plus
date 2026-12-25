@@ -112,6 +112,7 @@ static void casio_session(cg_usb_kind_t kind, void (*behind)(void))
        would leave My files too (cgemu) */
     (key_wait_release)();
     key_wait_release();
+    os_keys_taken();            /* V200CATBACK: the keys were Casio's: none is kept for us */
     cable_look(true);           /* the cable still in: no second box by itself */
     if(!ok) popup_message(cg_usb_cable() < 0 ? "Not on this OS version" : "Not enough memory",
                           cg_usb_cable() < 0 ? "(02.00 and 02.20 only)" : NULL, behind);

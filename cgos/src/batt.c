@@ -277,7 +277,7 @@ bool os_batt_external(void) { return (*(volatile uint8_t const *)0xA4050162 & 2)
 void os_batt_hold(int ms)
 {
     cg_sleep_ms(ms);
-    keys_update();              /* what was pressed meanwhile is taken in and dropped */
+    os_keys_taken();            /* what was pressed meanwhile is taken in and dropped */
     key_wait_release();
 }
 #endif

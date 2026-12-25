@@ -514,7 +514,7 @@ static void key(int k)
             catalog_solid_edge = false;
             if(catalog_go_home) { catalog_go_home = false; go_home = true; }
         }
-        else m2_insert_char(&cur, code);
+        else { m2_insert_char(&cur, code); os_typed(); }
         return;
     }
     switch(k) {
