@@ -164,11 +164,11 @@ o, log = run('CATALOG %s OK' % WORD('usb flash'))
 check('search, OK: asks for the cable at once', 'Plug in the USB cable' in texts(log), texts(log))
 BOX = 'TEXT 43 45 Select Connection Mode'
 def state(**e): return texts(run('LEFT OK', **e)[1])[1]
-def picks(n, st): return run('LEFT OK 3 %d BACK BACK' % n, SIM_STORE=st)
+def picks(n, st): return run('LEFT OK 4 %d BACK BACK' % n, SIM_STORE=st)
 check('state: no cable', state(SIM_USB='0') == 'Not connected', state(SIM_USB='0'))
 check('state: a cable, whatever is at its other end', state(SIM_USB='1') == state(SIM_USB='2') == 'Plugged in', state(SIM_USB='2'))
 o, log = run('LEFT OK OK', SIM_USB='1')
-check('USB Flash, cable in: Casio\'s at once, no question, then Link again', log.count('USBFLASH') == 1 and BOX not in log and texts(log)[-6:][0] == 'Link', texts(log))
+check('USB Flash, cable in: Casio\'s at once, no question, then Link again', log.count('USBFLASH') == 1 and BOX not in log and texts(log)[-7:][0] == 'Link', texts(log))
 o, log = run('LEFT OK OK')
 check('... no cable: "Plug in the USB cable", nothing opened', 'USBFLASH' not in log and 'Plug in the USB cable' in texts(log))
 o, log = run('LEFT OK OK PAUSE=9000', SIM_USB_AT='4000')
@@ -176,10 +176,10 @@ check('... and it opens by itself when the cable goes in', log.count('USBFLASH')
 check('... BACK stops waiting, still in Link', 'Not connected' in texts(run('LEFT OK OK BACK')[1]))
 for usb in ('0', '1'):
     o, log = run('LEFT OK DOWN OK', SIM_USB=usb)
-    check('OS Update, cable %s: Casio\'s own at once, as in its System' % usb, log.count('USBUPDATE') == 1 and 'USBFLASH' not in log and texts(log)[-6:][0] == 'Link', texts(log))
+    check('OS Update, cable %s: Casio\'s own at once, as in its System' % usb, log.count('USBUPDATE') == 1 and 'USBFLASH' not in log and texts(log)[-7:][0] == 'Link', texts(log))
 t = texts(run('LEFT OK OK', SIM_USB='-1')[1])
 check('an OS that is not known: said, nothing opened', 'Not on this OS version' in t, t)
-check('... OS Update there: from Casio\'s System app', 'OS Update: leave CG100+' in texts(run('LEFT OK DOWN OK', SIM_USB='-1')[1]))
+check('... OS Update there: the same', 'Not on this OS version' in texts(run('LEFT OK DOWN OK', SIM_USB='-1')[1]))
 check('BACK: HOME, Link lit', (pic(run('LEFT OK BACK')[0]) == pic(run('LEFT')[0])).all())
 
 # HOME's question (V200CABLE: CG100+'s own box over HOME; nothing of Casio's, and nothing on the cable, before the answer)
@@ -205,7 +205,7 @@ check('... nor back on HOME after it', BOX not in run('1 PAUSE=9000 HOME PAUSE=9
 check('... not with + off', BOX not in run('PAUSE=9000', SIM_USB_AT='3000', **V)[1])
 
 # When plugged in: Ask, Nothing, Remote
-t = texts(run('LEFT OK 3')[1])
+t = texts(run('LEFT OK 4')[1])
 check('When plugged in: three answers', [w for w in t if w in ('Ask', 'Nothing', 'Remote (cg100-remote)')][-3:] == ['Ask', 'Nothing', 'Remote (cg100-remote)'], t)
 for n, name in ((2, 'Nothing'), (3, 'Remote')):
     with tempfile.TemporaryDirectory() as st:

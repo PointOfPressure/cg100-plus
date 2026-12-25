@@ -306,6 +306,8 @@ bool settings_unsaved(void)
     return cfg_dirty || files_dirty || hook_due || save_busy(&cfg_file) || oshook_busy();
 }
 
+bool set_full_waits;
+
 static void cfg_write(void)
 {
     pull();
@@ -316,7 +318,7 @@ static void cfg_write(void)
     c.magic = CFG_MAGIC;
     c.version = CFG_VERSION;
     c.count = SI_COUNT < CFG_VALUES ? SI_COUNT : CFG_VALUES;
-    c.full = os_full_screen;
+    c.full = full_wanted();
     c.backlight = (uint8_t)os_backlight;
     c.gridspace = set_gridspace;
     memcpy(c.v, set_v, c.count);

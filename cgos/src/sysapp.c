@@ -1258,7 +1258,7 @@ static void draw_cg(void)
         os_text(FR_X + 8, FR_Y + y, OSF_MATH, fg, r->name);     /* (x 8: Display Settings' rows) */
         if(r->kind == CK_PAGE) { chevron(y, fg); continue; }
         if(r->kind == CK_TOG || r->kind == CK_FULL) {
-            popup_toggle(at_right(344), y + 4, r->kind == CK_FULL ? os_full_screen : set_v[r->item] == 1, fg);
+            popup_toggle(at_right(344), y + 4, r->kind == CK_FULL ? full_wanted() : set_v[r->item] == 1, fg);
             continue;
         }
         /* the value before the chevron (a long theme name in the menu font, as it was in Display Settings) */
@@ -1340,7 +1340,7 @@ static os_next_t cg_page(int page, int item)
         if(r->kind == CK_THEME) { if(!theme_page()) return GO_HOME; continue; }
         if(r->kind == CK_FULL || r->kind == CK_TOG) {
             if(k == K_RIGHT) continue;                       /* (a switch: OK, as Full Screen's was) */
-            if(r->kind == CK_FULL) os_full_screen = !os_full_screen;
+            if(r->kind == CK_FULL) link_full_toggle();
             else set_v[r->item] = set_v[r->item] != 1;
             calc_save_settings();
             if(r->item == SI_GRAPHCOL) theme_graph_colours();     /* V110FILES */

@@ -367,6 +367,7 @@ static int home_pick(void)
     link_watch(true);
     while(1) {
         cas_free();
+        if(set_full_waits && !cg_screen_on()) { link_full_back(); was = -1; }      /* V200CASIOLINK */
         if(was >= 0 && was_scroll == scroll && !OS_SLOW) cells(was);
         else draw();
         was = sel; was_scroll = scroll;
@@ -375,6 +376,7 @@ static int home_pick(void)
         /* V200KINFIX: a cable put in while HOME is showing: "Select Connection Mode", as on Casio's HOME */
         int k = link_watched() ? os_key_wait_watch(link_look()) : key_wait();
         if(k < 0) {
+            if(set_full_waits && !cg_screen_on()) { link_watch(false); continue; }
             if(!link_watched() || !link_watch(false)) goto wait;
             if(python_leave(draw_screen)) link_box(draw_screen);
             was = -1;

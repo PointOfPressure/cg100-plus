@@ -203,7 +203,7 @@ case('sys country: United Kingdom picked: no message', 'UK only' not in err)
 _, err = sim('DOWN OK TOOLS OK')
 case('sys version: TOOLS > OS Update: Casio\'s own, at once as in its System (V200CABLE)', err.count('USBUPDATE') == 1, err[-300:])
 _, err = sim('DOWN OK TOOLS OK', extra={'SIM_USB': '-1'})
-case('sys version: ... on an OS that is not known: says to use the OS', 'OS Update: leave CG100+' in err and 'USBUPDATE' not in err, err[-300:])
+case('sys version: ... on an OS that is not known: said', 'Not on this OS version' in err and 'USBUPDATE' not in err, err[-300:])
 
 # --- sys: Reset ----------------------------------------------------------------------------------------
 ok, t = shows('OK', 'Settings', 'Main Memory', 'Storage Memory', 'Main&Storage', 'Initialize All')

@@ -14,6 +14,7 @@
 #include "onboard.h"
 #include "elog.h"
 #include "parts.h"
+#include "usblink.h"
 
 bool os_full_screen;
 int os_backlight;
@@ -50,6 +51,7 @@ int main(void)
         /* PERF2: no save here: HOME is on the screen at once, and what the app left is written by
            the pause save (keywait.c: 1.5 s with no key, on HOME or in the next app), or below
            when CG100+ is left. (Saving here wrote the whole file before HOME was drawn.) */
+        link_full_back();               /* V200CASIOLINK */
         int app = resume >= 0 ? resume : home_run();
         if(resume >= 0) { home_select(resume); resume = -1; }
         if(app == HOME_EXIT)

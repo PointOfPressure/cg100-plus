@@ -6,12 +6,15 @@
    V200CABLE: the module as gint leaves it: usb_close() keeps SYSCFG as it is, and a world switch powers the module and puts
    that back. A pull-up with our link closed is a device nobody answers: GHOST. The computer may be slow (its -110: seconds),
    reset the device in between, or give up until it is plugged in again.
+   V200CASIOLINK: Screen Receiver's session: scrusb.c's place is taken here (its module left alone by a world switch, and quiet for it),
+   lib/scrproto.c is the real one, and the computer reads what waits.
      linkhost SCENARIO        prints "opens N host N bad N hang N ..."
      linkhost pipe DIR        messages on stdin ("app type hex"), answers on stdout: cg100-remote's end */
 #include "../../../lib/cg.h"
 #include "../../../lib/usbflash.h"
 #include "../../../lib/cable.h"
 #include "../../../lib/linkplan.h"
+#include "../../../lib/scrusb.h"
 #include <gint/gint.h>
 #include <gint/drivers.h>
 #include <gint/usb.h>
@@ -48,6 +51,7 @@ bool cg_files_sandbox;
 
 uint32_t cg_ms(void) { return now; }
 void sleep_us(uint64_t us) { now += (uint32_t)(us / 1000); }
+bool key_fresh_down(void) { return false; }
 void cg_clock_os(void) { }
 void cg_mark(int id) { (void)id; }
 int cg_usb_cable(void) { return cable; }
@@ -61,13 +65,20 @@ void put_chunk(uint32_t n) { (void)n; }
 void put_version(void) { }
 int put_save(char *t, int n) { (void)t; (void)n; return 0; }
 
+/* Screen Receiver's module: on the bus, what it carries, "not now" for the OS */
+static scr_t *scr;
+static bool scr_held, scr_set, scr_plug;
+static uint32_t scr_at;
+static int scr_opens, scr_shut, scr_pics, scr_checks;
+
 static bool pulled(void) { return powered && SH7305_USB.SYSCFG.DPRPU && SH7305_USB.SYSCFG.USBE; }
 /* what the computer's end sees, at every step */
 static void look(void)
 {
     bool up = pulled();         /* (not "and the cable": a plug that bounces is not ours to count) */
-    if(pulled() && !module_on) ghosts++;
-    if(pulled() && !wanted) unasked++;
+    if(pulled() && !module_on && !scr) ghosts++;
+    if(pulled() && !wanted && !scr) unasked++;
+    if(scr && module_on) two++;
     if(pulled() && casio) two++;
     if(up && !seen_up && down_at && now - down_at < CG_LINK_GAP_MS) quick++;
     if(!up && seen_up) down_at = now;
@@ -88,6 +99,11 @@ gint_driver_t drv_usb = { hpowered, hpoweron, hpoweroff };
 int gint_world_switch(gint_call_t ms)
 {
     if(module_on) bad++;
+    if(scr) {                   /* (shared: gint leaves it alone) */
+        if(!scr_held) bad++;
+        now += ms ? (uint32_t)ms : 40;
+        return 0;
+    }
     if(powered) kept = SH7305_USB.SYSCFG.word;
     now += ms ? (uint32_t)ms : 40;
     powered = true;
@@ -103,6 +119,54 @@ int usb_open(usb_interface_t const **i, int cb)
     look();
     SH7305_USB.INTSTS0.VBSTS = cable;
     return 0;
+}
+void scr_usb_open(scr_t *s)
+{
+    scr = s; scr_at = now; scr_opens++; scr_held = scr_set = scr_plug = false;
+    if(module_on) two++;
+    powered = true;
+    SH7305_USB.SYSCFG.word = 0x491;
+    look();
+}
+void scr_usb_close(void)
+{
+    if(!scr) scr_shut++;        /* (closed twice) */
+    scr = NULL;
+    SH7305_USB.SYSCFG.DPRPU = 0; SH7305_USB.SYSCFG.USBE = 0;
+    powered = false;
+    look();
+}
+void scr_usb_hold(bool on) { if(!scr || on == scr_held) bad++; scr_held = on; }
+bool scr_usb_plug_moved(void) { bool m = scr_plug; scr_plug = false; return m; }
+void scr_usb_lock(void) { }
+void scr_usb_unlock(void) { }
+static void scr_ask(int op, uint32_t n, scr_cmd_t *c)
+{
+    uint8_t b[31] = { 'U', 'S', 'B', 'C', 1, 0, 0, 0, (uint8_t)n, (uint8_t)(n >> 8), 0, 0, op == 0xC2 ? 0 : 0x80, 0, 16, (uint8_t)op };
+    b[21] = (uint8_t)(n >> 8); b[22] = (uint8_t)n;
+    if(!scr_command(scr, b, 31, now, c)) bad++;
+}
+/* ... and the computer it is on: a program that reads all that waits */
+static void scr_step(void)
+{
+    static bool was;
+    if(!scr) return;
+    if(was != cable) { was = cable; scr_plug = true; }
+    uint32_t t = now - scr_at;
+    bool there = cable && computer && !gives_up && t >= slow && !(reset_at && t >= reset_at && t < reset_at + reset_for);
+    if(there != scr_set) { scr_set = there; if(there) scr_configured(scr, now); else scr_gone(scr); }
+    if(!there || !reading) return;
+    for(int i = 0; i < 12; i++) {
+        scr_cmd_t c;
+        scr_ask(0xC0, 16, &c);
+        uint32_t n = (uint32_t)c.small[6] << 8 | c.small[7], p = scr->pics;
+        if(!n) return;
+        scr_ask(0xC1, n, &c);
+        bool q = c.n == 8 && c.data[0] == 0x16;
+        scr_taken(scr, c.n, now);
+        scr_pics += (int)(scr->pics - p);
+        if(q) { scr_checks++; scr_ask(0xC2, 8, &c); scr_given(scr, (uint8_t const *)"\x06" "020010D", 8, now); }
+    }
 }
 void usb_pipe_init_transfers(void) { pending = false; }
 void usb_close(void)
@@ -233,10 +297,11 @@ static void run(uint32_t ms, uint32_t key, uint32_t save, uint32_t batt, uint32_
         now += 16;
         SH7305_USB.INTSTS0.VBSTS = module_on && cable;
         if(configured() && !counted) { counted = true; hosts++; }
+        scr_step();
         cg_remote_idle();
         cg_remote_poll();
         look();
-        if(key && now - k >= key) { k = now; key_last_at = now; }
+        if(key && now - k >= key) { k = now; key_last_at = now; gint_vram[(now >> 4) % (DWIDTH * DHEIGHT)] ^= 0xffff; cg_screen_drawn(); }
         if(save && now - s >= save) { s = now; os_file(); }
         if(batt && now - b >= batt) { b = now; os_battery(); }
         if(msg && now - m >= msg && configured()) { m = now; message("ver", ""); }
@@ -246,8 +311,8 @@ static void run(uint32_t ms, uint32_t key, uint32_t save, uint32_t batt, uint32_
 }
 static void say_all(void)
 {
-    printf("opens %d host %d bad %d hang %d sent %d gap %d up %d ghosts %d quick %d unasked %d two %d\n", opens, hosts, bad, hang, sent, max_gap_open,
-           configured(), ghosts, quick, unasked, two);
+    printf("opens %d host %d bad %d hang %d sent %d gap %d up %d ghosts %d quick %d unasked %d two %d screens %d pics %d on %d\n", opens, hosts, bad, hang, sent, max_gap_open,
+           configured(), ghosts, quick, unasked, two + scr_shut, scr_opens, scr_pics, cg_screen_on());
 }
 
 /* any order of a cable that bounces, keys, saves, battery readings, Casio's sessions, the setting, messages, a restart; a
@@ -261,7 +326,7 @@ static void other_computer(void)
     reset_for = 300 + rnd(5000);
     gives_up = !rnd(6);
 }
-static void random_order(uint32_t s)
+static void random_order(uint32_t s, uint32_t things)
 {
     seed = s;
     wanted = rnd(3) != 0;
@@ -270,7 +335,7 @@ static void random_order(uint32_t s)
     cg_remote_start(); look();
     for(int i = 0; i < 400; i++) {
         int was = opens;
-        switch(rnd(12)) {
+        switch(rnd(things)) {
         case 0: cable = !cable; run(rnd(300), 0, 0, 0, 0); break;                                   /* in, out */
         case 1: for(uint32_t n = rnd(6); n--; run(16 + rnd(60), 0, 0, 0, 0)) cable = !cable; break;  /* it bounces */
         case 2: for(uint32_t n = 1 + rnd(8); n--; ) os_file(); break;
@@ -287,12 +352,17 @@ static void random_order(uint32_t s)
         case 7: if(configured()) message("ver", ""); run(500, 0, 0, 0, 0); break;
         case 8: now += rnd(20000); look(); break;                                                   /* a long sum: nobody looks */
         case 9: other_computer(); break;
+        case 12: case 13: if(!cg_screen_on()) { cg_screen_start(); look(); run(rnd(9000), rnd(2) ? 300 : 0, rnd(2) ? 0 : 2000, 10000, 0); break; } /* fall through */
+        case 14: cg_screen_stop("Screen Receiver ended: Stop"); look(); break;
+        case 15: reading = !reading; cg_screen_drawn(); break;
         default: run(rnd(30000), rnd(2) ? 700 : 0, rnd(3) ? 0 : 3000, 10000, 0);
         }
         (void)was;
     }
     /* the end: the cable put in again, a computer that answers */
+    reading = true;
     cable = false; run(3000, 0, 0, 0, 0);
+    if(cg_screen_on()) bad++;
     slow = ENUM; reset_at = 0; gives_up = false; computer = true;
     cable = true; run(5000, 0, 0, 0, 0);
     printf("wanted %d ", wanted);
@@ -338,7 +408,32 @@ int main(int argc, char **argv)
         printf("soon %d ", opens - o);
         run(120000, 0, 0, 0, 0);
     }
-    else if(!strcmp(w, "random")) random_order(argc > 2 ? (uint32_t)atoi(argv[2]) : 1);
+    else if(!strcmp(w, "random")) random_order(argc > 2 ? (uint32_t)atoi(argv[2]) : 1, 12);
+    /* V200CASIOLINK */
+    else if(!strcmp(w, "mixed")) random_order(argc > 2 ? (uint32_t)atoi(argv[2]) : 1, 16);
+    else if(!strcmp(w, "screen")) {     /* ten minutes of keys and saves with the picture on a computer; then the cable goes out; in again: not by itself */
+        wanted = argc > 2; cg_remote_start(); run(5000, 0, 0, 0, 0);
+        printf("started %d ", cg_screen_start());
+        run(600000, 1000, 10000, 10000, 0);
+        printf("shown %d checks %d ", cg_cable_state() == CG_CABLE_SHOWN, scr_checks);
+        cable = false; uint32_t t = now;
+        while(cg_screen_on() && now - t < 9000) run(16, 0, 0, 0, 0);
+        printf("ended %u without %d ", (unsigned)(now - t), cg_screen_start());
+        cable = true; run(30000, 0, 0, 0, 0);
+    }
+    else if(!strcmp(w, "screenlazy")) { /* ten minutes in which nothing changes; then the program is closed for a minute, and opened */
+        wanted = false; cg_remote_start(); cg_screen_start(); run(600000, 0, 0, 10000, 0);
+        printf("first %d busy %d ", scr_pics, cg_remote_busy());
+        reading = false; run(60000, 1000, 0, 10000, 0);
+        printf("then %d state %d busy2 %d ", scr_pics, cg_cable_state() == CG_CABLE_SCREEN, cg_remote_busy());
+        reading = true; run(5000, 0, 0, 0, 0);
+    }
+    else if(!strcmp(w, "screenflash")) {    /* USB Flash while it is on */
+        wanted = false; cg_remote_start(); cg_screen_start(); run(5000, 0, 0, 0, 0);
+        cg_cable_casio(true); casio = true; look(); casio = false;
+        printf("refused %d ", !cg_screen_start());
+        cg_os_run(60000); cg_cable_casio(false); run(60000, 1000, 5000, 10000, 0);
+    }
     else if(!strcmp(w, "notes")) {      /* what cg100-remote log prints */
         static char t[CG_CABLE_NOTES * 72];
         cg_remote_start(); run(5000, 0, 0, 0, 1000);

@@ -1,7 +1,7 @@
 /* cg: who has the USB cable (V200CABLE; docs/ARCHITECTURE.md, "The USB cable: one owner").
 
-   One owner at a time: nobody (the module off: a computer sees nothing), CG100+'s own link (remote.c's messages), or one of
-   Casio's sessions (usbflash.c). Everything that enters Casio's OS goes through cg_os_run(). */
+   One owner at a time: nobody (the module off: a computer sees nothing), CG100+'s own link (remote.c's messages), Screen
+   Receiver (scrproto.h, scrusb.c), or one of Casio's sessions (usbflash.c). Everything that enters Casio's OS goes through cg_os_run(). */
 #ifndef CG_CABLE_H
 #define CG_CABLE_H
 
@@ -15,6 +15,8 @@ typedef enum {
     CG_CABLE_ASKING,    /* our link is open, no computer has answered yet */
     CG_CABLE_LINKED,    /* ... and one has */
     CG_CABLE_CASIO,     /* a session of Casio's */
+    CG_CABLE_SCREEN,    /* Screen Receiver: on, no computer has set it up yet */
+    CG_CABLE_SHOWN,     /* ... and one gets the pictures */
 } cg_cable_t;
 cg_cable_t cg_cable_state(void);
 
@@ -32,6 +34,16 @@ void cg_cable_heard(void);
 void cg_cable_lost(void);
 /* usbflash.c: a session begins (after a moment without any device) and ends */
 void cg_cable_casio(bool on);
+bool cg_screen_start(void);
+
+/* V200CASIOLINK: Screen Receiver: what is on the calculator's screen goes to the computer, whatever app is used, until the cable goes out,
+   cg_screen_stop(), one of Casio's sessions, or the calculator goes off. Started by cg_usb_session(CG_USB_RECEIVER).
+   It goes on over a call of the OS (a file saved): the module is left alone there and a computer only waits. */
+bool cg_screen_on(void);
+void cg_screen_stop(char const *why);           /* why: for the notes; a constant text */
+/* The add-in: something of the picture went to the panel (theme.c: every way there but the cursor's blinking). Cheap; no picture is made
+   here unless the add-in has not waited for a key for half a second */
+void cg_screen_drawn(void);
 
 /* What happened to the cable, with the time: the last CG_CABLE_NOTES, in RAM (cg100-remote log). what: a constant text */
 #define CG_CABLE_NOTES 64

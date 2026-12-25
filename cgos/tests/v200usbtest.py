@@ -28,6 +28,7 @@ for d in (os.environ.get('CG_REAL_EMU'), os.path.expanduser('~/dev/casio-cg100-v
         os.environ['CG_EMU_GO'] = d
         break
 sys.path.insert(0, HERE)
+import usbemu
 import v101emu as E
 from onbcfg import seen_cfg
 from PIL import Image
@@ -53,98 +54,8 @@ if miss:
     sys.exit(1)
 
 
-def patched(path, old, new):
-    s = open(path).read()
-    assert old in s, (path, old)
-    open(path, 'w').write(s.replace(old, new, 1))
-
-
-def build():
-    """the driver, with a copy of the emulator that has a cable and lets a file be changed under an add-in"""
-    src = os.path.join(HERE, 'v200usb_emu', 'main.go')
-    exe, bd, emu = os.path.join(W, 'usb'), os.path.join(W, 'usb-src'), os.path.join(W, 'emu_go')
-    key = E.sha(src, os.path.join(HERE, 'v200usb_emu', 'os200.go.txt'), os.path.join(E.EMU_GO, 'memory.go'), os.path.join(E.EMU_GO, 'oscall.go'), __file__)
-    kf = exe + '.key'
-    if os.path.exists(exe) and os.path.exists(kf) and open(kf).read() == key:
-        return exe
-    for d in (bd, emu):
-        shutil.rmtree(d, ignore_errors=True)
-    os.makedirs(bd)
-    shutil.copytree(E.EMU_GO, emu, ignore=shutil.ignore_patterns('*_test.go'))
-    read = 'func (m *Memory) Read(va, size uint32) uint32 {\n'
-    patched(os.path.join(emu, 'memory.go'), read, 'var Cable uint32 // the port bit "the USB cable is in"\n\n' + read
-            + '\tif va == 0xA4050162 && Cable != 0 {\n\t\treturn m.mmio.Read(va, size) | Cable\n\t}\n'
-            + '\tif va == 0xA4D80040 && Cable != 0 {\n\t\treturn m.mmio.Read(va, size)&^0x8000 | 0x80 // VBUS, as the USB module sees it\n\t}\n')
-    write = 'func (m *Memory) Write(va, size, val uint32) {\n'
-    patched(os.path.join(emu, 'memory.go'), write, 'var UsbWrite func(va, val uint32) // the USB module and what powers it\n\n' + write
-            + '\tif UsbWrite != nil && (va>>12 == 0xA4D80 || va == 0xA4150014 || va == 0xA4150038 || va == 0xA40501D4) {\n\t\tUsbWrite(va, val)\n\t}\n')
-    shutil.copy(os.path.join(HERE, 'v200usb_emu', 'os200.go.txt'), os.path.join(emu, 'os200.go'))
-    patched(os.path.join(emu, 'memory.go'), 'cg100OSs = []osAddrs{\n', 'cg100OSs = []osAddrs{\n\t\tcg100OS200,\n')
-    patched(os.path.join(emu, 'oscall.go'), ' && !e.mem.mmuAt', '')     # the OS waits for a key, an add-in is mapped
-    open(os.path.join(emu, 'v200usb.go'), 'w').write(r'''package cg50emu
-
-func (e *Emulator) DeleteFile(name string) error {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	if !e.osIdle() {
-		return errNotIdle
-	}
-	p, err := e.syscall(sysMalloc, installBudget, 0x200)
-	if err != nil {
-		return err
-	}
-	for i, ch := range "\\\\fls0\\" + name + "\x00" {
-		e.mem.W16(uint32(p)+uint32(2*i), uint32(ch))
-	}
-	_, err = e.syscall(sysBfileDelete, installBudget, uint32(p))
-	e.syscall(sysFree, installBudget, uint32(p))
-	return err
-}
-
-func (e *Emulator) PCLocked() uint32 { return e.cpu.pc }
-
-// an OS function called while the OS waits for a key: the cable's event 0x756A posted, as its interrupt's handler does
-func (e *Emulator) OSCall(fn uint32, args ...uint32) error {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	if !e.osIdle() {
-		return errNotIdle
-	}
-	_, err := e.callOS(fn, installBudget, args...)
-	return err
-}
-
-func (e *Emulator) FlashFlip(a uint32) { e.mu.Lock(); defer e.mu.Unlock(); e.mem.flash[a] ^= 1 }
-''')
-    shutil.copy(src, bd)
-    open(os.path.join(bd, 'go.mod'), 'w').write('module drv\n\ngo 1.26\n\nrequire cg50emu v0.0.0\n\nreplace cg50emu => %s\n' % emu)
-    subprocess.run([E.GO, 'build', '-o', exe, '.'], cwd=bd, check=True)
-    open(kf, 'w').write(key)
-    return exe
-
-
-def symbol(elf, name):
-    """a symbol's address in an SH (big endian) ELF"""
-    b = open(elf, 'rb').read()
-    off, = struct.unpack('>I', b[32:36])
-    size, num = struct.unpack('>HH', b[46:50])
-    sec = [struct.unpack('>10I', b[off + i * size:off + i * size + 40]) for i in range(num)]
-    for s in sec:
-        if s[1] == 2:                       # SHT_SYMTAB
-            text = b[sec[s[6]][4]:sec[s[6]][4] + sec[s[6]][5]]
-            for i in range(s[4], s[4] + s[5], 16):
-                n, v = struct.unpack('>II', b[i:i + 8])
-                if text[n:n + len(name) + 1] == name.encode() + b'\0':
-                    return '%08x' % v
-
-
 EMU = None
-def drv(flash, *steps):
-    # (CG_EMU_CORE=old: the emulator's quick core reads past the cable that build() puts into Memory.Read)
-    p = subprocess.run([EMU, flash] + [s for s in ' '.join(steps).split(' ') if s], capture_output=True, timeout=3600, cwd=W, env=dict(os.environ, CG_EMU_CORE='old'))
-    return p.stdout.decode('latin1') + p.stderr.decode('latin1')
-
-
+def drv(flash, *steps): return usbemu.drv(EMU, W, flash, *steps)
 def P(name):
     return os.path.join(W, 'shots', name + '.png')
 
@@ -169,25 +80,11 @@ def bus(out):
     return [(a and {'attached': 'on', 'detached': 'off'}[a] or m, int(t or 0)) for a, t, m in re.findall(r'^(?:usb (\w+) at (\d+)|mark (\S+))$', out, re.M)]
 
 
-def cfg(full, theme):
-    """CG100P.CFG after the tour, with this Full Screen and Theme"""
-    b = bytearray(open(seen_cfg(), 'rb').read())
-    enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-    si = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
-    b[6], b[12 + si.index('SI_THEME')] = full, theme
-    s = 0x5a
-    for x in b[:12 + b[5]]: s = (s * 31 + x) & 0xffffffff
-    b[12 + b[5]:16 + b[5]] = struct.pack('>I', s)
-    f = os.path.join(W, 'cfg-%d-%d.bin' % (full, theme))
-    open(f, 'wb').write(b)
-    return f
-
-
 E.build()
 os.makedirs(os.path.join(W, 'shots'), exist_ok=True)
 for f in os.listdir(os.path.join(W, 'shots')):
     os.remove(os.path.join(W, 'shots', f))
-EMU = build()
+EMU = usbemu.build(W)
 LINK = 'CATALOG RPAR COS 8 LPAR wait=500 EXE wait=900 '                 # HOME's search: LINK
 RESTART, FLASH_BOX = 0x80020766, 0x800E9310
 UPDATE = {'220': 0x800E9674, '200': 0x800E7CA0}
@@ -202,7 +99,7 @@ def inst200():
 
 
 def look(g3a, name, full, theme):
-    c = cfg(full, theme)
+    c = usbemu.cfg(W, full, theme)
     def make(st):
         drv(E.FLASH, 'load=%s put=%s:CGOS.g3a put=%s:CG100P.CFG launch=CGOS.g3a wait=2500 save=%s' % (E.base(), g3a, c, st))
     return E.cached(name, E.sha(E.base(), g3a, c, EMU), make)
@@ -246,7 +143,7 @@ for who, fl, st, ws in (('n', E.FLASH, SN, WHERE), ('g', E.FLASH, SG, ('home', '
         LOOKS.append((n, w, who))
         jobs[n] = (fl, 'load=%s wait=500 panel=%s ' % (st, P(n + '-home')) + WHERE[w](n))
 # OS 02.00 (the emulator has no panel of it: the add-in's screen and the OS's)
-AT = symbol('../build-cg/cgos', '_gint_vram')
+AT = usbemu.symbol('../build-cg/cgos', '_gint_vram')
 own = lambda n: 'own=%s:%s ' % (P('200-' + n), AT)
 jobs['200-flash'] = (F200, 'load=%s wait=500 ' % S200 + own('home') + 'cable=1 mark=in wait=2000 ' + own('box') + 'mark=choice EXE wait=5000 os=%s cable=0 mark=out wait=6000 os=%s mark=done EXE wait=1500 ' % (P('200-tips'), P('200-complete')) + own('home9') + 'mark=end')
 jobs['200-upd'] = (F200, 'load=%s ' % S200 + LINK + 'DOWN wait=300 cable=1 wait=700 ' + own('link') + 'mark=choice EXE wait=2500 os=%s down=AC wait=700 up=AC wait=6500 os=%s mark=done EXE wait=2000 ' % (P('200-recv'), P('200-term')) + own('link9') + 'mark=end')
@@ -257,7 +154,7 @@ for who, st in (('n', SN), ('g-full-dark', SGFD)):
 # the bus. quiet: the box left with BACK, then a minute of HOME; busy: a sum, its save, an app, a part, off and on; restart: out to the loader and in again
 OFFON = 'SHIFT hold=AC:200 wait=6000 hold=ON:200 wait=3000 '
 BUSY = '1 wait=1000 2 PLUS 3 EXE wait=500 HOME wait=1500 3 wait=1500 HOME wait=1500 0 wait=1500 HOME wait=1500 ' + OFFON + '1 wait=1000 4 EXE wait=500 HOME wait=2000 '
-REMOTE = LINK + '3 wait=700 %d wait=700 BACK wait=700 BACK wait=700 '
+REMOTE = LINK + '4 wait=700 %d wait=700 BACK wait=700 BACK wait=700 '
 for who, st in (('n', SN), ('g', SG)):
     jobs[who + '-quiet'] = (E.FLASH, 'load=%s wait=500 cable=1 mark=in wait=1300 panel=%s wait=1000 BACK wait=60000 panel=%s mark=end' % (st, P(who + '-quick'), P(who + '-quiet-9')))
     jobs[who + '-busy'] = (E.FLASH, 'load=%s wait=500 cable=1 mark=in wait=2000 BACK wait=500 ' % st + BUSY + 'mark=end')
@@ -409,8 +306,9 @@ for n, what, on in (('same', 'its file as it was', True), ('beside', 'another fi
         check('giac build, %s: Casio\'s HOME, not its first-use setup' % what, drawn('casio') and 0 <= E.diff(P('file-' + n + '-os'), P('casio')) < 400,
               E.diff(P('file-' + n + '-os'), P('casio')))
 s = open('../../lib/usbflash.c').read()
-check('src: an OS that is not known by its bytes: nothing is called', 'if(cg_files_sandbox || !o || (kind != CG_USB_FLASH && kind != CG_USB_UPDATE)) return false;' in s)
+check('src: an OS that is not known by its bytes: nothing is called', 'if(cg_files_sandbox || !o || (kind != CG_USB_FLASH && kind != CG_USB_UPDATE && kind != CG_USB_RECEIVER)) return false;' in s)
 check('src: an add-in in flash has no session without the guard', 'if(cg_flash_mode() && !(run = guard_make(' in s)
-check('src: what is unsaved is saved before every session', open('../src/usblink.c').read().count('cg_usb_session(') == 1 and 'os_save_now();\n    casio_page(behind);\n    bool ok = cg_usb_session(kind);' in open('../src/usblink.c').read())
+check('src: what is unsaved is saved before every session', open('../src/usblink.c').read().count('cg_usb_session(') == 2 and all(x in open('../src/usblink.c').read()
+      for x in ('os_save_now();\n    casio_page(behind);\n    bool ok = cg_usb_session(kind);', 'os_save_now();\n    if(!cg_usb_session(CG_USB_RECEIVER)) {')))
 check('src: remote.c still refuses a cable update of an add-in that runs from flash', 'cg_flash_mode()' in open('../../lib/remote.c').read())
 print('v200usbtest: passed %d of %d' % (passed, total))
