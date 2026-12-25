@@ -38,7 +38,7 @@ def check(name, ok, why=''):
         print('ok   ' + name if ok else 'FAIL %s %s' % (name, str(why)[:500]))
 
 
-N = 34
+N = 37
 miss = E.missing() + [p for p in (E.EMU_GO + '/usb.go', E.NORMAL, F200) if not os.path.exists(p)]
 if miss:
     print('not run: missing', *miss)
@@ -76,6 +76,7 @@ BOX = '3 wait=1500 BACK wait=900 '
 APPS = '1 wait=1500 1 PLUS 2 EXE wait=1200 '
 OFFON = 'SHIFT hold=AC:200 wait=6000 hold=ON:200 wait=3000 '
 SAID = 'pclog pctimes usblog'
+UPD = 'wait=5000 down=AC wait=700 up=AC wait=6500 EXE wait=1500 '
 KEYS = ['1', '2', 'PLUS', '4', 'SIN', '6', 'LEFT', 'DEL', '7', 'EXE', '8', 'MUL', '2', 'EXE']
 
 
@@ -105,6 +106,10 @@ jobs = {
     'requests': ours('pc=requests usb=0:1 wait=2000 3 wait=2500 ' + SAID),
     'without': ours(PC + 'BACK wait=700 ' + LINK + 'wait=1200 HOME wait=900 ' + typing('without')),
     'with': ours(PC + 'BACK wait=700 ' + LINK + '3 wait=900 HOME wait=900 ' + typing('with') + SAID),
+    # what a program that updates the OS sees and is told, from Casio's HOME, the box, System > Version > TOOLS. It only asks: nothing is written
+    'upd-casio': (E.FLASH, 'load=%s wait=500 pc=installer usb=0:1 wait=300 event=756A wait=2000 2 ' % CASIO + UPD + SAID),
+    'upd-box': ours('pc=installer usb=0:1 wait=2000 2 ' + UPD + SAID),
+    'upd-version': ours('pc=installer usb=0:1 wait=2000 BACK wait=700 TAN wait=1000 DOWN EXE wait=1000 panel=%s TOOLS wait=600 EXE ' % P('version') + UPD + 'panel=%s ' % P('version-9') + SAID),
     '200': (F200, 'load=%s wait=500 ' % S200 + PC + BOX + APPS + 'own=%s:%s pcshot=%s ' % (P('200'), usbemu.symbol('../build-cg/cgos', '_gint_vram'), P('200-pc')) + LINK.replace('CATALOG', 'HOME wait=900 CATALOG') + '3 wait=1000 mark=end ' + SAID),
 }
 only = [a for a in sys.argv[1:] if a[0] != '-']
@@ -167,6 +172,10 @@ check('SHIFT AC: off the bus before the calculator is off, and it stays off it',
 check('USB Flash after it: ours gone first, then Casio\'s, a drive with its medium', bus('flash') == ['on', 'choice', 'off', 'on', 'end'] and 'FAULT' not in out['flash'] and lines('flash', 'ready 0') and count('flash', 'errors') == 0, (bus('flash'), why('flash')))
 b = bus('update')
 check('OS Update after it: the same; AC: Link again', b[:4] == ['on', 'choice', 'off', 'on'] and b[-2:] == ['off', 'end'] and 'FAULT' not in out['update'] and (pic('update-9')[:46] == pic('stop')[:46]).all(), b)
+told = {k: ([x for x in enumerated(k) if 'writes' not in x], [m.group(1) for m in re.finditer(r'^PC [\d.]+ ms (.*)$', out[k], re.M)]) for k in ('upd-casio', 'upd-box', 'upd-version')}
+check('OS Update from the box, and from System > Version > TOOLS: a computer sees and is told what it is from Casio\'s HOME',
+      told['upd-casio'] == told['upd-box'] == told['upd-version'] and len(told['upd-casio'][0]) >= 8 and len(told['upd-casio'][1]) >= 7, told)
+check('... AC: Version again, as it was', (pic('version') == pic('version-9')).all() and pic('version').any() and not any('FAULT' in out[k] for k in told))
 b = bus('remote')
 check('Remote before it: our link off, then this, then our link again: never two', b[-9:] == ['screen', 'on', 'off', 'on', 'stop', 'off', 'wait', 'on', 'end'] and 'FAULT' not in out['remote'], b)
 check('... with its pictures', same('remote') is True, same('remote'))

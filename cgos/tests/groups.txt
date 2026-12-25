@@ -26,6 +26,7 @@ latetest: +cgos/src/* +cgos/mpy* +cgos/assets/* +cgos/sim/* +cgos/tools/*
 v200stoptest: cgos/src/busy.c cgos/src/keywait.c cgos/src/eval.* cgos/src/giac_fb.* cgos/src/bigint.*
 v200g3dtest: cgos/src/g3d* cgos/src/eval.* cgos/src/busy.c
 v200usbtest: cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/cudb.c cgos/src/sysapp.c
+v200screenemu: cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/theme.* cgos/src/sysapp.c
 partscachetest:
 partstest:
 partsgiactest: cgos/src/giac_fb.*
