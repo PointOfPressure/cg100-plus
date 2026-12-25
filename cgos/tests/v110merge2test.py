@@ -86,7 +86,7 @@ Q = [('formula', 'Formulae  Database', 1, 'Formulae'),
      ('unit circle', 'Unit Circle  Database', 0, 'Unit Circle'),
      ('cast', 'Unit Circle  Database', 0, 'Unit Circle'),
      ('exact values', 'Exact Values  Database', 0, 'Exact Values'),
-     ('gcse', 'GCSE Formulae  Database', 0, 'GCSE: Formulae'),
+     ('gcse', 'GCSE Formulae  Database', 1, 'GCSE: Formulae'),
      ('must know', 'Must Know  Formulae', 0, 'A-level: Must Know')]
 def one(q):
     query, label, at, title = q

@@ -12,6 +12,7 @@ HOME (SIM_APP=os, + on, Degree) with the novice's keys, as critiques/nov3 and th
 - The hint lines and answers fit on screen (x + width <= 384).
     python3 tests/nov3fix2test.py [-v]"""
 import hashlib, os, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))

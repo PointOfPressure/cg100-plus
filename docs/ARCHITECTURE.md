@@ -9,13 +9,19 @@ drawing, search, settings. A part is a subject or an app that is opened now and 
 | `CGOS.g3a` | the core | |
 | `CGMATHS.CGP` | A-level Maths: the symbolic maths (exact answers, equations, the Working), Solve a Question, the formula forms | |
 | `CGPYTHON.CGP` | Python: Casio's MicroPython 1.9.4, and 1.29 with the extras on | |
-| `CGSCI.CGP` | Chemistry, Biology and Physics in Database | |
-| `CGGCSE.CGP` | GCSE Maths: Exam Board GCSE and its question types | `CGMATHS.CGP` |
-| `CGCS.CGP` | Computer Science (AQA 7517) in Database, and Base-N's TOOLS | |
+| `CGFURTH.CGP` | Further Maths' question types in Solve a Question | `CGMATHS.CGP` |
+| `CGBIO.CGP`, `CGCHEM.CGP`, `CGPHYS.CGP` | Biology, Chemistry, Physics: their forms (the engine that draws and solves them is in the core) | |
+| `CGGCSE.CGP` | GCSE Maths: its question types | `CGMATHS.CGP` |
+| `CGCS.CGP` | Computer Science (AQA 7517), and Base-N's TOOLS | |
 | `CGDISC.CGP` | Discrete (AQA Further Maths 7367, and what Edexcel's and OCR's Decision ask beyond it) in Solve a Question | `CGCS.CGP` |
 | `CGAPPS.CGP` | The Geometry and Financial apps | |
 
-There is **one build**. People differ only in which parts are on their calculator (below).
+There is **one build**. People differ only in which parts are on their calculator (below), and in the subjects they take.
+
+**The list of subjects** (`cgos/src/subject.h`, one table in `subject.c`) is the only place that knows them: name, level, the exam boards that have something of
+their own in it, its part, its icon, what opens it, the words that find it. The welcome's page "What do you study?" and System > CG100+ > My Subjects tick them;
+HOME's icons, the searches and every place that asks for a board (`cgos/src/board.h`) read them there. A part on the calculator is what *can* be used,
+a tick is what somebody *wants* to see: what isn't ticked is in no list, and at the end of a search under "Other subjects".
 
 ## Adding a subject or a big app: how to add one
 
@@ -29,8 +35,10 @@ It goes in a part, not in the core. What it costs everyone is its names and key 
    (`cgos/src/parts.h`). The build copies the texts into the core, so there is no second list to look after.
 5. It may not be installed. Rows of it: only if `PART_THERE(name)`. An app of its own: `if(!PART_READY(name, behind)) return;` says why it
    can't be opened. An extra to something else (an exact form beside a decimal): `PART_QUIET(name)`, and nothing is said.
-6. `tests/latetest.py` (no pointer into it is left outside), `tests/partstest.py` (its files on the emulated calculator),
-   `tests/noparttest.py` (CG100+ without it): add its case to the last two.
+6. A school subject: its row in the list of subjects, `cgos/src/subject.h` says how. My Subjects, HOME and the searches follow.
+   `subject`, `level` and `boards` in parts-info.json are what the installer asks by (docs/PARTS-FORMAT.md): the same names as in the table.
+7. `tests/latetest.py` (no pointer into it is left outside), `tests/partstest.py` (its files on the emulated calculator),
+   `tests/noparttest.py` (CG100+ without it): add its case to the last two. A subject: `tests/v200subjtest.py` too.
 
 **What may not go in a part:** what runs at every key or frame, what runs from an interrupt, and what is needed to show an error. Nothing
 outside a part may keep a pointer to its code or constants: `latetest.py` looks for those. File calls are the core's, with the core's buffers: in the giac build Casio's
@@ -47,20 +55,21 @@ A part may call another one's functions; then it needs that file.
 | | calls | without it |
 |---|---|---|
 | Solve a Question, formula forms | the symbolic maths, each other | in one file for that reason |
+| Further Maths | Solve a Question's helpers | its types are in no list |
 | Python 1.29 | Casio's 1.9.4 (the shell's helpers) | in one file |
 | Chemistry, Biology, Physics | the core only | |
 | Computer Science | the core only | Base-N's TOOLS says so |
-| GCSE Maths | the symbolic maths | no Exam Board GCSE |
+| GCSE Maths | the symbolic maths | My Subjects says that it isn't installed |
 | Discrete | Computer Science's screens (`cs_run_for`: it hands over its topics for the length of the call) | no Further: Discrete |
 | Geometry, Financial | the core only | the app says so; its rows are in no search |
 
-An AQA A-level student needs the core and A-level Maths. Physics, Chemistry, Biology, Computer Science, GCSE and Python are choices. **The default is all of them:**
-nobody loses what CG100+ 1.0 had. Edexcel and the further types share their code with AQA's (one solver, one table), so they are not files of
-their own.
+An AQA A-level student needs the core and A-level Maths. Further Maths, the sciences, Computer Science, GCSE and Python are choices. **The default is all of them:**
+nobody loses what CG100+ 1.0 had. Edexcel's A-level Maths shares its code with AQA's (one solver, one table), so it isn't a file of its own.
+Discrete is a file of its own, not a piece of Further Maths': it needs Computer Science's file for its screens, which Further Maths doesn't.
 
 **A part that isn't installed is not an error.** Its rows are in no list, menu or search. What needs it all the same says one plain line
-(“Can't open Python / It isn't installed”). An Exam Board of GCSE counts as AQA until the part is there again; the setting stays. Copy the file to the
-calculator and it is there the next time its list is opened: nothing to switch on.
+(“Can't open Python / It isn't installed”). A subject can be ticked without its part: My Subjects says that it isn't installed, HOME has no icon for it, and the tick
+stays. Copy the file to the calculator and it is there the next time its list is opened: nothing to switch on.
 
 ## How a part gets into memory
 
@@ -157,6 +166,11 @@ With Geometry and Financial in a part of their own, and their new cards: the cor
 
 After v200size (same day, same code): all of it 4,011,296 bytes, was 4,363,308: the core 1,793,600, the seven parts 2,217,696 (A-level Maths 1,281,172). First openings: Solve a
 Question 455 ms (534), x²=9 188 (209), a Python script 100 (107), a Chemistry form 63 (76), a GCSE type 107 (133), a Computer Science form 51 (56). The next ones as before.
+
+With the subjects as files of their own (v200subj, 24 Dec 2026): the core 1,833,076, ten parts 2,294,780, all of it 4,127,856. A-level Maths alone (core, CGMATHS) is
+2,715,824; Further Maths adds 471,672 (and Discrete 94,360), a science 45 to 74 KB. Cutting Further Maths off costs 72 KB when both are there (their packed bytes can't refer to
+each other), and no code twice. Solve a Question opens in 299 ms the first time (454 with Further Maths in it) and leaves 2,340,796 bytes free (1,626,868); the first Further Maths type
+opens its own file, 177 ms (11). A Chemistry form 45 (63). HOME after a start 720 ms (718), the rest within 10 ms.
 
 `tests/partsmeasure.py` makes these numbers.
 

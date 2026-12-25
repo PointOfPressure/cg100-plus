@@ -129,7 +129,7 @@ CASES = [
      "Calculate's history saved from flash and read back after a restart (FLASH3 storage writes; giac_mem\n     # starts again at 0 with the new run, so 'not asked' is about the run after the restart)"),
     ('off-on', 'SHIFT AC wait=4000 ON wait=3000', False, 'SHIFT AC, ON: back at HOME as the normal build'),
     ('licence', 'TAN DOWN OK TOOLS DOWN EXE', False, 'System > Version > TOOLS > Licence: GPL-3.0 or later, giac (C) Parisse'),
-    ('advanced-ifactor', 'TAN UP OK OK DOWN EXE HOME ' + cmd('GIAC') + ' '.join('ALPHA ' + L[c] for c in 'IFACTOR')
+    ('advanced-ifactor', 'TAN UP OK DOWN OK DOWN EXE HOME ' + cmd('GIAC') + ' '.join('ALPHA ' + L[c] for c in 'IFACTOR')
      + ' LPAR 2 POW 6 7 RIGHT MINUS 1 RPAR EXE wait=30000', True,
      "Level Advanced: giac's own command, giac(IFACTOR(2^67-1)) = 193707721 x 761838257287"),
 ]

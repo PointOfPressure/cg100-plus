@@ -17,6 +17,7 @@
 #include "letters.h"
 #include "distmath.h"
 #include "binomtest.h"
+#include "x_fbase.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -25,26 +26,10 @@
 #include <string.h>
 #include "shortcall.h"
 
-#define MU "\xe6\x4b"
-#define SIG "\xe6\x51"
-#define XBAR "\xc2"
-#define SQ "\xe5\xc2"
-#define NE "\x11"
-#define LE "\x10"
-#define GE "\x12"
-#define DIV "\xb9"
-#define ROOT "\x86"
-#define THETA "\xe6\x47"      /* V1SOLVE2 */
-#define AL "\xe6\x40"
-#define DEG "\x9c"
-#define S1 "\xe5\xd1"
-#define S2 "\xe5\xd2"
 
-/* shorter calls, as shortcall.h's: L=R, x squared, where nearly every one is so */
-static __attribute__((noinline)) cx eq2(cx a, cx b) { return c_rel(R_EQ, a, b); }
-static __attribute__((noinline)) cx sqr(cx a) { return c_powi(a, 2); }
-#define c_rel(k, a, b) (SC_IS(k, R_EQ) ? eq2(a, b) : (c_rel)(k, a, b))
-#define c_powi(a, n) (SC_IS(n, 2) ? sqr(a) : (c_powi)(a, n))
+/* shorter calls (x_fbase.h) */
+__attribute__((noinline)) cx eq2(cx a, cx b) { return (c_rel)(R_EQ, a, b); }
+__attribute__((noinline)) cx sqr(cx a) { return (c_powi)(a, 2); }
 
 static xs_sink_t const *sink;
 void xsi_value(char const *lab, cx v) { sink->value(lab, v); }
@@ -60,8 +45,8 @@ static __attribute__((noinline)) bool ascii_of(cx v, char *out, int size);      
 static void sq_txt(double v, char *out, int size);
 
 /* what cas_solve gave: how many answers, and the i-th without its "x=" */
-static __attribute__((noinline)) int n_roots(cx r) { return c_type(r) == C_LIST ? c_n(r) : 1; }
-static __attribute__((noinline)) cx root_at(cx r, int i)
+__attribute__((noinline)) int n_roots(cx r) { return c_type(r) == C_LIST ? c_n(r) : 1; }
+__attribute__((noinline)) cx root_at(cx r, int i)
 {
     if(c_type(r) == C_LIST) r = c_arg(r, i);
     return c_type(r) == C_REL ? c_arg(r, 1) : r;
@@ -112,13 +97,13 @@ char const *lab(char const *t)               /* an answer's label: "(b) Area=" *
 void answer_text(char const *t) { S->shown(t, NULL); }
 
 /* numbers as text: gg as given (10 figures), g5 found (5 figures), gp a probability */
-__attribute__((noinline, noclone)) static char const *gn(double v, int sig) { static char b[16][32]; static int k; k = (k + 1) & 15; nb(v, sig, b[k]); return b[k]; }
-static char const *gg(double v) { return gn(v, 10); }
-static char const *g5(double v) { return gn(v, 5); }
+__attribute__((noinline, noclone)) char const *gn(double v, int sig) { static char b[16][32]; static int k; k = (k + 1) & 15; nb(v, sig, b[k]); return b[k]; }
+char const *gg(double v) { return gn(v, 10); }
+char const *g5(double v) { return gn(v, 5); }
 /* the same in brackets when it is negative, after a minus or before a power */
-static char const *gb(double v) { static char b[8][36]; static int k; if(v >= 0) return gg(v); k = (k + 1) & 7; snprintf(b[k], sizeof b[k], "(%s)", gg(v)); return b[k]; }
+char const *gb(double v) { static char b[8][36]; static int k; if(v >= 0) return gg(v); k = (k + 1) & 7; snprintf(b[k], sizeof b[k], "(%s)", gg(v)); return b[k]; }
 /* a line of Working; an answer row with its part's letter; both */
-static void sy_put(char const *t) { line(t, false); }       /* (the Result tab cuts it at spaces to its width) */
+void sy_put(char const *t) { line(t, false); }       /* (the Result tab cuts it at spaces to its width) */
 /* f: %s, %d, %c, %%, and numbers as text without a call where they are written (soft float: that is what costs):
    the letter's place in the alphabet is how many figures: %D 4, %E 5, %J 10 as gg; %B as gb. The argument is a double */
 static void sy_to(char const *f, va_list ap, int to)
@@ -141,8 +126,8 @@ static void sy_to(char const *f, va_list ap, int to)
     if(to & 1) sy_put(t);
     if(to & 2) { t[95] = 0; answer_p(t); }
 }
-#define LINER(name, to) static void name(char const *f, ...) { va_list ap; va_start(ap, f); sy_to(f, ap, to); va_end(ap); }
-LINER(sy, 1) LINER(an, 2) LINER(sa, 3)
+#define LINER(name, to) void name(char const *f, ...) { va_list ap; va_start(ap, f); sy_to(f, ap, to); va_end(ap); }
+LINER(sy, 1) LINER(an, 2) static LINER(sa, 3)
 
 /* the CAS's logged lines (cas_work, cas_work_text) as Working rows */
 static bool map_big;            /* V110MATHS1: cas_pcart's X as the question's x */
@@ -177,10 +162,10 @@ void nb(double v, int sig, char *out) { xsi_num(v, sig, out, 24); }         /* (
 //--- Commands ------------------------------------------------------------------------------
 
 static expr_t **cmd_rows;
-static int cmd_n;
-static expr_t *cmd_out;
+int cmd_n;
+expr_t *cmd_out;
 
-static void cmd_free(void)
+void cmd_free(void)
 {
     for(int i = 0; i < cmd_n; i++) m2_free(cmd_rows[i]);
     free(cmd_rows);
@@ -192,7 +177,7 @@ static void cmd_free(void)
 
 /* a typed command (cas_line) as the setup forms run theirs: its Working in cmd_rows, its answer in cmd_out
    (and cas_last until the next reset). false: the error is set (on field f) */
-static bool cmd(char const *c, int f)
+bool cmd(char const *c, int f)
 {
     cmd_free();
     cmd_out = m2_new(NULL, 0, false);
@@ -234,7 +219,7 @@ static void rename_points(expr_t *e)
     }
 }
 /* the command's Working rows from..to-1 into the solution (taken) */
-static void put_rows(int from, int to)
+void put_rows(int from, int to)
 {
     for(int i = from; map_big && i < to && i < cmd_n; i++) cas_big_x(cmd_rows[i]);
     for(int i = from; i < to && i < cmd_n; i++) {
@@ -299,7 +284,7 @@ static void work_answer(char const *l)
     xsi_row(e, false);
 }
 /* the first Working row whose text has s in it (cmd_n: none) */
-static int row_with(char const *s, int from)
+int row_with(char const *s, int from)
 {
     char t[200];
     for(int i = from; i < cmd_n; i++) { if(!cmd_rows[i]) continue; row_text(cmd_rows[i], t, sizeof t); if(strstr(t, s)) return i; }
@@ -363,10 +348,6 @@ cx parse_num(char const *s, int f, bool *ok)
 
 static bool put_expansion(char const *l, bool worked);
 static void first_terms(char const *l);
-static double ev_at(cx f, int s1, double v1, int s2, double v2);
-static double ev1(cx f, int v, double x);
-#define ev_at(f, s1, v1, s2, v2) (SC_IS(s2, -1) ? ev1(f, s1, v1) : (ev_at)(f, s1, v1, s2, v2))      /* (one letter: a shorter call) */
-static void tree_row(char const *l, cx v, bool asc, bool head_row);
 
 static void none_why(char const *s);
 static bool stat_collect(char const *s);
@@ -469,7 +450,6 @@ static bool axes_triangle(char const *name, cx m, cx x0, cx y0)
     return false;
 }
 
-static int real_roots(cx r, double *x, cx *v, int max);
 /* V110MATHS2: the tangent with a given gradient, or parallel to a given line: where, then its equation */
 static bool tangent_at_gradient(A, cx F, cx D)
 {
@@ -645,7 +625,7 @@ static bool t_tangent(A)
 }
 
 /* the real roots in a solve's answer list, in order (at most max); how many */
-static int real_roots(cx r, double *x, cx *v, int max)
+int real_roots(cx r, double *x, cx *v, int max)
 {
     int n = 0;
     int m = r && c_type(r) == C_LIST ? c_n(r) : r ? 1 : 0;
@@ -1682,7 +1662,7 @@ static void dec_answer(char const *labelled, char const *name, double v)
 
 //--- Statistics ----------------------------------------------------------------------------
 
-static bool level_of(char const *s, double *lv, int f)
+bool level_of(char const *s, double *lv, int f)
 {
     if(!value_of(s, lv, f, "Level: a percentage, e.g. 5")) return false;
     if(*lv >= 1) *lv /= 100;                        /* 5 is 5% (0.05 too) */
@@ -1692,7 +1672,7 @@ static bool level_of(char const *s, double *lv, int f)
 
 /* a conclusion's ___: the mark scheme's E1/R1 needs the question's own words there (AQA: "the proportion
    of faulty chargers has reduced"), which only the reader has; the Working says so */
-static void ctx_hint(char const *eg)
+void ctx_hint(char const *eg)
 {
     line("Write ___ in the question's", false);
     sy("words (e.g. %s):", eg);
@@ -1903,7 +1883,7 @@ static bool t_btest(A, uint8_t const *ch)
 }
 
 /* v, typed in field f, against c, which the other values give (its last figure may be rounded): false, and it says so */
-static bool agree(A, int f, char const *nm, double v, double c)
+bool agree(A, int f, char const *nm, double v, double c)
 {
     static char w[90];
     char const *d = strchr(a[f], '.');
@@ -2826,7 +2806,8 @@ char const *xs_carry_key(int t, char const *name)
 /* a differential equation's letters, from its Rate: choice (XS_DE_RATES' order) */
 static char const *const de_dep[] = { "y", "y", "x", "h", "P", "V", "N", "A", "m", "r", "t", THETA };
 static char const *const de_ind[] = { "x", "t", "t", "t", "t", "t", "t", "t", "t", "t", "x", "t" };
-static int de_sym(char const *l)
+char const *de_letter(int k, bool ind) { return (ind ? de_ind : de_dep)[k]; }
+int de_sym(char const *l)
 {
     if(!strcmp(l, "x")) return S_X;
     if(!strcmp(l, THETA)) return S_THETA;
@@ -2931,7 +2912,7 @@ char const *xs_field_tag(int t, int i, uint8_t const *ch)
     return NULL;
 }
 /* the CAS's x and y in a row as the question's letters (all of the row: its words are written without them) */
-static void map_xy(expr_t *e, char const *dep, char const *ind)
+void map_xy(expr_t *e, char const *dep, char const *ind)
 {
     if(!e) return;
     for(int i = 0; i < e->n; i++) {
@@ -2943,8 +2924,8 @@ static void map_xy(expr_t *e, char const *dep, char const *ind)
         it->code = (uint8_t)to[0] == 0xe6 ? 0xe600 | (uint8_t)to[1] : (uint8_t)to[0];
     }
 }
-static char const *map_dep, *map_ind;
-static void take_mapped(void)
+char const *map_dep, *map_ind;
+void take_mapped(void)
 {
     bool low = cas_show_lower;
     cas_show_lower = true;
@@ -2957,7 +2938,7 @@ static void take_mapped(void)
     cas_work_reset();
 }
 /* an answer row label + v (shown), its letters mapped */
-static void value_mapped(char const *l, cx v)
+void value_mapped(char const *l, cx v)
 {
     expr_t *e = m2_new(NULL, 0, false);
     if(!e) return;
@@ -2970,7 +2951,7 @@ static void value_mapped(char const *l, cx v)
     if(r) { cursor_t c = { r, r->n }; m2_insert_expr(&c, e); S->shown(NULL, r); }
     m2_free(e);
 }
-static double (ev_at)(cx f, int s1, double v1, int s2, double v2)
+double (ev_at)(cx f, int s1, double v1, int s2, double v2)
 {
     double sv[S_COUNT];
     for(int i = 0; i < S_COUNT; i++) sv[i] = NAN;
@@ -2982,7 +2963,7 @@ static double (ev_at)(cx f, int s1, double v1, int s2, double v2)
 //--- V1SOLVE2: pure types ------------------------------------------------------------------
 
 /* an antiderivative: the CAS's, else by parts (ln x / x², AQA 7357/2 Jun19 Q5); no + c */
-static cx integ(cx f, int s)
+cx integ(cx f, int s)
 {
     cx I = cas_integrate(f, s);
     if(I && !cas_error) return I;
@@ -4874,7 +4855,7 @@ static bool t_varacc(A, uint8_t const *ch)
 //--- V110MATHS1: AQA 7357/1 Jun18 (the pure paper) ----------------------------------------
 
 /* one row: a label, then v as shown (rising powers for an expansion); head_row: in the headline, else the Working */
-static void tree_row(char const *l, cx v, bool asc, bool head_row)
+void tree_row(char const *l, cx v, bool asc, bool head_row)
 {
     expr_t *e = text_row(l);
     if(!e) return;
@@ -5811,16 +5792,23 @@ static bool t_napprox(A, uint8_t const *ch)
 
 #include "x_solve_stats.h"
 
-#include "x_further.h"              /* V110FMPURE */
-#include "x_further2.h"
-#include "x_fstats.h"               /* V110FMSTATS */
 #include "x_mech.h"                 /* V110MATHS2 */
 #include "x_paper2.h"
 #include "x_paper3.h"               /* V110MATHS3 */
-#include "x_fmech.h"                /* V110FMMECH */
-#include "x_fmopts4.h"              /* V200FMOPTS */
-#include "x_fmech3.h"
-#include "x_fmech2.h"
+
+/* V200SUBJ: Further Maths is in a part of its own (x_furth.c): open while it works, and what it says went wrong is copied, for it may
+   be closed before that is read */
+static bool further(int t, A, uint8_t const *ch)
+{
+    static char title[40], why[160];
+    if(!PART_QUIET(furth)) return fail("Can't Solve", PART_WHY(furth), -1);
+    if(xs_further(t, a, ch)) { e_title = "Math ERROR"; e_why = NULL; return true; }       /* (a way it tried first may have said something) */
+    snprintf(title, sizeof title, "%s", e_title);
+    snprintf(why, sizeof why, "%s", e_why ? e_why : "");
+    e_title = title;
+    e_why = e_why ? why : NULL;
+    return false;
+}
 
 /* EDXFIX5: a question in t, u or p for a type worked in x: x is put for the letter in its rows, and what is shown has the
    letter again ("dy/dx" too). 6/(u(3+2u)) was integrated as if u were a constant */
@@ -5967,12 +5955,13 @@ bool xs_solve(int t, char const (*a)[200], uint8_t const *ch, xs_sink_t const *s
     case XS_HCURVE: ok = t_hcurve(a); break;
     case XS_IMAGE: case XS_EFUNC: case XS_FIT: case XS_CROSS: case XS_TERMS: case XS_RECUR: case XS_ELOGS: case XS_EPROOF:     /* EDXALG */
         ok = xa_calls.solve(a, ch, t - XS_IMAGE); break;       /* x_alg.c */
-    default: ok = t >= XS_FCI && t <= XS_FSAY ? t_fstats_ready(t, a, ch) : t >= XS_MDIM && t <= XS_MSAY ? t_fmech(t, a, ch) : t_further(t, a, ch);     /* V110FMPURE, V110FMSTATS, V110FMMECH */
+    case XS_FDRV: ok = xs_fdrv(a, ch); break;           /* (Edexcel's A-level too) */
+    default: ok = further(t, a, ch);        /* V110FMPURE, V110FMSTATS, V110FMMECH */
     }
     if(t == XS_VARACC && !(xs_read & 0xF0)) NOT_USED(3);     /* (a start time with no value at it) */
     free(mine);
     if(t == XS_DE && !ok && e_field >= 0) e_field++;    /* (its rows are counted from the second) */
-    map_dep = NULL;
+    map_dep = map_ind = NULL;       /* (a letter's name may be Further Maths' part's own) */
     if(!ok) xs_carry_clear();
     cmd_free();
     cas_work_reset();

@@ -39,8 +39,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern bopti_image_t img_home_u0, img_home_u1, img_home_u2, img_home_sel, img_home_lit, img_statusbar_home, img_home_solve, img_home_link;
+extern bopti_image_t img_home_u0, img_home_u1, img_home_u2, img_home_sel, img_home_lit, img_statusbar_home, img_home_solve, img_home_link, img_home_subj;
 #include "x_eqx.h"
+#include "subject.h"
+#include "database.h"
+#include "db_assets.h"
 
 
 #define COLS 4
@@ -83,22 +86,43 @@ static int app_place(int a)
     while(p < APPS - 1 && place_app(p) != a) p++;
     return p;
 }
-/* V200KINFIX: + on, Link (usblink.c) after Casio's apps: no badge, as every key has its app */
+/* V200SUBJ: + on, the subjects that are taken and have screens of their own (subject.h), after Casio's apps, in the list's order */
+#define SUBJ_CELL (-16)                 /* + the subject */
+static uint8_t taken[NSJ];
+static int ntaken;
+static bool taken_update(bool look)     /* false: they are what they were. look: also whether each one's part is there (storage is searched) */
+{
+    uint8_t now[NSJ];
+    int n = 0;
+    for(int s = 0; s < NSJ; s++) if(subjects[s].cell && (look ? subject_on(s) : subject_taken(s))) now[n++] = (uint8_t)s;
+    if(n == ntaken && !memcmp(now, taken, (size_t)n)) return false;
+    memcpy(taken, now, sizeof taken);
+    ntaken = n;
+    return true;
+}
+/* V200KINFIX: + on, Link (usblink.c) after them: no badge, as every key has its app */
 #define LINK_CELL (-2)
 static int cell_item(int c)
 {
     if(solve_n() && c == SOLVE_AT) return SOLVE_CELL;
     if(solve_n() && c > SOLVE_AT) c--;
     if(c < APPS) return place_app(c);
-    if(os_extras && c == APPS) return LINK_CELL;
-    return c - APPS - os_extras + APP_COUNT;        /* an add-in */
+    if((c -= APPS) < ntaken) return SUBJ_CELL + taken[c];
+    if(os_extras && c == ntaken) return LINK_CELL;
+    return c - ntaken - os_extras + APP_COUNT;      /* an add-in */
 }
 static int app_cell(int a)
 {
     int p = app_place(a);
     return solve_n() && p >= SOLVE_AT ? p + 1 : p;
 }
-#define CELLS (APPS + os_extras + nadd + solve_n())
+#define IS_SUBJ(it) ((it) <= SUBJ_CELL + NSJ - 1)
+static int subj_cell(int s)             /* -1: it has none */
+{
+    for(int i = 0; i < ntaken; i++) if(taken[i] == s) return solve_n() + APPS + i;
+    return -1;
+}
+#define CELLS (APPS + ntaken + os_extras + nadd + solve_n())
 #define TOTAL_ROWS ((CELLS + COLS - 1) / COLS)
 #define MAX_SCROLL (TOTAL_ROWS - ROWS)
 
@@ -143,6 +167,23 @@ static void draw_link(int x, int y, bool selected)
     cell_text(x, y, false, "Link");
 }
 
+/* V200SUBJ: assets/home_subj.png (tools/mksubjects.py): a column for each subject with a cell, in the list's order */
+static void draw_subject(int s, int x, int y, bool selected)
+{
+    int c = 0;
+    for(int i = 0; i < s; i++) c += subjects[i].cell != NULL;
+    assets_unpack_img(&img_home_subj);
+    if(selected) dsubimage(x, y, &img_home_subj, CELL_W * c, CELL_H, CELL_W, CELL_H, DIMAGE_NONE);
+    else {
+        os_fill(x, y, x + CELL_W - 1, y + CELL_H - 1, OS_WHITE);
+        dsubimage(x + 14, y + 6, &img_home_subj, CELL_W * c + 14, 6, 64, 36, DIMAGE_NONE);
+    }
+    if(selected) lit_tile(x, y);
+    char const *t = TR(subjects[s].cell);
+    int w = os_text_raw_width(OSF_NARROW, t);
+    os_text_raw(x + (CELL_W - w) / 2, y + 45, OSF_NARROW, OS_BLACK, t);
+}
+
 static void draw_addin(int k, int x, int y, bool selected)
 {
     uint16_t const *src = add_icon[k][selected];
@@ -183,7 +224,7 @@ static int recent_pick(void)
 {
     char const *names[RECENT];
     int n = 0;
-    while(n < RECENT && recent[n] >= 0) { names[n] = app_names[recent[n]]; n++; }
+    while(n < RECENT && recent[n] >= 0) { names[n] = recent[n] < APP_COUNT ? app_names[recent[n]] : subjects[recent[n] - APP_COUNT].name; n++; }
     int r = n ? popup_plain("Recent", names, n, draw_screen) : -1;
     return r >= 0 ? recent[r] : -1;
 }
@@ -277,6 +318,7 @@ static void draw_screen(void)
         int it = cell_item(i);
         if(it == SOLVE_CELL) { draw_solve(x, y, i == sel); continue; }
         if(it == LINK_CELL) { draw_link(x, y, i == sel); continue; }
+        if(IS_SUBJ(it)) { draw_subject(it - SUBJ_CELL, x, y, i == sel); continue; }
         if(it >= APP_COUNT) { draw_addin(it - APP_COUNT, x, y, i == sel); continue; }
         draw_cell(it, x, y, i == sel);
     }
@@ -291,7 +333,7 @@ static void draw_screen(void)
     drect(bx - 1, top + 1, bx + 1, top + thumb - 2, OS_BLACK);
 }
 
-void home_preview(void) { draw_screen(); }      /* (mytheme.c) */
+void home_preview(void) { taken_update(false); draw_screen(); }      /* (mytheme.c) */
 
 static void draw(void)
 {
@@ -309,6 +351,7 @@ static void cells(int was)
         int it = cell_item(i);
         if(it == SOLVE_CELL) draw_solve(x, y, i == sel);
         else if(it == LINK_CELL) draw_link(x, y, i == sel);
+        else if(IS_SUBJ(it)) draw_subject(it - SUBJ_CELL, x, y, i == sel);
         else if(it >= APP_COUNT) draw_addin(it - APP_COUNT, x, y, i == sel);
         else draw_cell(it, x, y, i == sel);
     }
@@ -352,16 +395,59 @@ int home_open_app(int a)
 /* INP1: the app opened without HOME (a resume after SHIFT+AC): lit when HOME comes back */
 /* V200SNAP: which tile is lit and how far the page has scrolled, kept over a long off (keepscr.c) */
 int home_place(void) { return scroll << 8 | sel; }
-void home_place_set(int p) { if((p & 255) < CELLS && p >> 8 < TOTAL_ROWS) { sel = p & 255; scroll = p >> 8; } }
+void home_place_set(int p) { taken_update(false); if((p & 255) < CELLS && p >> 8 < TOTAL_ROWS) { sel = p & 255; scroll = p >> 8; } }
 void home_select(int app) { if(app >= 0 && app < APP_COUNT) sel = app_cell(app); }
+
+/* V200SUBJ: a subject over HOME: its lists, opened where HOME left them the last time. For what asks which app is open it is Database
+   (its files, its keys: its screens were there) */
+static void subject_open(int s)
+{
+    static int8_t left = -1;                /* HOME was pressed in it */
+    if(!python_leave(draw_screen)) return;
+    os_cur_app = 11;
+    os_cur_subject = s;
+    home_opened(APP_COUNT + s);
+    ELOG(elog_app, subjects[s].name);
+    memory_app_opened(11);
+    parts_look_again();
+    os_key_last = -1;
+    db_resume = left == s;
+    left = subjects[s].run() ? (int8_t)s : -1;
+    db_resume = false;
+    db_img_free();
+    os_cur_app = os_cur_subject = -1;
+    os_home_clear();
+    ELOG(elog_app, NULL);
+    os_last_app = 11;
+    vars_app_leave();
+    hs_files_forget();
+}
+/* ... after an off in it (main.c) */
+void home_resume_subject(int s)
+{
+    taken_update(true);
+    if(subj_cell(s) < 0) return;
+    sel = subj_cell(s);
+    subject_open(s);
+}
 
 static int home_pick(void)
 {
+    static bool looked;
     /* speed: while the view does not scroll, a move draws two cells (each is
        a whole 92 x 64 picture), not the screen */
     int was = -1, was_scroll = -1;
     key_wait_release();
     country_check();
+    {   /* the lit cell stays the one it is when there are more or fewer before it */
+        int it = sel < CELLS ? cell_item(sel) : 0;
+        if(taken_update(looked)) {          /* (the first HOME is on the screen before storage is searched: below) */
+            sel = 0;
+            for(int i = 0; i < CELLS; i++) if(cell_item(i) == it) sel = i;
+        }
+        if(sel >= CELLS) sel = CELLS - 1;
+        if(scroll > MAX_SCROLL) scroll = MAX_SCROLL;
+    }
     keep_visible();
     hs_files_forget();          /* V110SEARCH: after an app, the search reads My files again */
     link_watch(true);
@@ -372,6 +458,14 @@ static int home_pick(void)
         else draw();
         was = sel; was_scroll = scroll;
         assets_unpack_rest();       /* V110CONIC: the apps' pictures, while HOME is on the screen (once) */
+        if(!looked) {
+            looked = true;
+            busy_quiet = true;              /* (nobody asked for these reads: no busy icon, not even the OS's) */
+            subject_take();                 /* the installer's answers, put there since the last start */
+            bool other = taken_update(true);
+            busy_quiet = false;
+            if(other) { if(sel >= CELLS) sel = 0; if(scroll > MAX_SCROLL) scroll = MAX_SCROLL; keep_visible(); was = -1; continue; }
+        }
     wait:;
         /* V200KINFIX: a cable put in while HOME is showing: "Select Connection Mode", as on Casio's HOME */
         int k = link_watched() ? os_key_wait_watch(link_look()) : key_wait();
@@ -409,12 +503,29 @@ static int home_pick(void)
         }
         if(k == K_OK || k == K_EXE) {
             int it = cell_item(sel);
+            if(IS_SUBJ(it)) {
+                subject_open(it - SUBJ_CELL);
+                link_watch(true);
+                key_wait_release();
+                was = -1;
+                continue;
+            }
             if(it < APP_COUNT && app_coming(it, draw_screen)) { was = -1; continue; }
             return it < APP_COUNT ? it : HOME_ADDIN + add_index[it - APP_COUNT];
         }
         if(k == K_HOME && os_extras) {
             /* V110DAILY: Recent (above) */
             int a = recent_pick();
+            if(a >= APP_COUNT) {            /* V200SUBJ */
+                if(subj_cell(a - APP_COUNT) >= 0) sel = subj_cell(a - APP_COUNT);
+                keep_visible();
+                draw();
+                subject_open(a - APP_COUNT);
+                link_watch(true);
+                key_wait_release();
+                was = -1;
+                continue;
+            }
             if(a >= 0) { sel = app_cell(a); keep_visible(); return a; }
             was = -1;
             continue;
@@ -447,6 +558,7 @@ static int home_pick(void)
             if(catalog_home_exit == HOME_EXIT) return HOME_EXIT;
             if(catalog_home_exit >= HOME_ADDIN_PICK && catalog_home_exit - HOME_ADDIN_PICK < nadd)
                 return HOME_ADDIN + add_index[catalog_home_exit - HOME_ADDIN_PICK];
+            if(taken_update(true)) { if(sel >= CELLS) sel = 0; if(scroll > MAX_SCROLL) scroll = MAX_SCROLL; keep_visible(); }      /* (My Subjects, found there) */
             if(search_lit >= 0) { sel = app_cell(search_lit); keep_visible(); search_lit = -1; }     /* (as after the app) */
             country_check();
             was = -1;

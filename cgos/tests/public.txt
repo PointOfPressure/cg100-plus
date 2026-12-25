@@ -38,12 +38,14 @@ fix7mechtest 78 0 9
 fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
-gcseboardtest 265 15 67 image
+gcseboardtest 268 16 52 image
 gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 gint1test 39 51 0 image private
 groupstest 72 0 16
+gint1test 36 51 0 image private
+groupstest 76 0 14
 gt4test 35 74 6 image
 gt5test 9 19 2 image
 gttest2 2 97 11 image
@@ -56,8 +58,8 @@ inflate64test 22 0 29
 inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
-latecalltest 13 0 3
-latetest 1856 0 250
+latecalltest 15 0 3
+latetest 2035 0 446
 lettertest 3264 542 233 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -90,6 +92,7 @@ oct21mechtest 38 0 3
 oct21stattest 109 0 8
 onbtest 166 16 6 image emulator
 opt1test 176 229 24 image
+opt1test 177 229 27 image
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
 partsgiactest 0 0 0 image giac emulator
@@ -111,7 +114,7 @@ rigtest 31 0 22
 roundhalftest 28939 0 1
 scitabletest 1808 0 131
 scitest 11372 2 316 image
-searchtest 687 5 17 image
+searchtest 691 1 17 image
 seriestest 372 0 24
 sertest 16 0 75
 settingstest 54 11 3 image
@@ -138,7 +141,7 @@ uxtest 496 20 15 image
 v101apptest 93 0 3
 v101boottest 0 15 0 image emulator
 v101conictest 0 1058 102 image
-v101crashtest 38 16 6 image emulator
+v101crashtest 38 16 4 image emulator
 v101darktest 0 16 0 image emulator
 v101filestest 102 10 11 image
 v101geom3test 25 0 3
@@ -161,9 +164,9 @@ v110auditgraphtest 24 410 40 image
 v110auditmathstest 60 1 3 image
 v110audituitest 57 2 3 image
 v110colourtest 0 0 1 image emulator private
-v110conictest 111 0 24
+v110conictest 112 0 25
 v110dailytest 81 0 4
-v110edexceltest 124 25 11 image
+v110edexceltest 126 26 9 image
 v110filestest 37 2 5 image installer
 v110fixtest 95 0 4
 v110fmmechtest 195 0 15
@@ -175,6 +178,7 @@ v110implicittest 72 8 46 image
 v110keystest 54 1430 116 image
 v110learntest 116 5 17 image
 v110linktest 54 0 48
+v110linktest 46 0 17
 v110maths1test 118 0 8
 v110maths2test 119 0 9
 v110maths3test 80 0 7
@@ -214,7 +218,7 @@ v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
 v200carettest 305 0 109
 v200countrytest 53 0 3 emulator
-v200crashtest 67 0 746
+v200crashtest 69 0 629
 v200cstest 1933 0 4
 v200dimtest 1186 24 50 image
 v200disctest 1550 0 15
@@ -230,13 +234,16 @@ v200kinfixtest 132 0 5 image
 v200langtest 16 11 5 image
 v200notefindtest 48 0 5
 v200paperstest 97 0 6
+v200powertest 0 1 0 image
 v200qpicstest 412 0 12
 v200screenemu 0 37 0 emulator
 v200screentest 82 0 18
+v200realtest 0 45 0 image
 v200smoothtest 346 8 10 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
 v200teartest 0 235 0 image
+v200subjtest 336 2 12 counter
 v200timetest 90 0 4
 v200triangletest 76 0 5
 v200usbtest 0 158 0 emulator

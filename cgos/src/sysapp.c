@@ -8,6 +8,7 @@
 #include "sys_assets.h"
 #include "theme.h"
 #include "settings.h"
+#include "subject.h"
 #include "caret.h"
 #include "math2d.h"
 #include "batt.h"
@@ -38,7 +39,7 @@ void calc_save_settings(void);
 /* SET2: with CG100+'s extras an eleventh row, CG100+ (its own settings, grouped: cg_page), after
    Casio's ten, so theirs keep their places */
 #define ROWS_ALL 11
-static bool cg_there;       /* the CG100+ row: only with something on its page (Level; sys_run asks once, adv_count is slow) */
+static bool cg_there;       /* the CG100+ row: with the + on */
 #define ROWS (cg_there ? 11 : 10)
 #define VIS  7
 static char const *const names[ROWS_ALL] = { "Reset", "Version", "Language", "Country",
@@ -1098,6 +1099,7 @@ static cgrow_t const cg_all[] = {
     { "Shape", PG_CURSOR, CK_LIST, SI_CARETSHAPE },
     { "Style", PG_OFF, CK_LIST, SI_OFFANIM },
     { "Effect", PG_OFF, CK_LIST, SI_OFFFX },
+    { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
     { NULL, PG_CG, CK_LINE, 0 },        /* what Advanced adds (advanced.c): only when it adds something */
 };
@@ -1336,7 +1338,7 @@ static os_next_t cg_page(int page, int item)
         }
         if(k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         cgrow_t const *r = cg_rows[cg_sel];
-        if(r->kind == CK_PAGE) { if(backlight_page() == GO_HOME) return GO_HOME; continue; }
+        if(r->kind == CK_PAGE) { if(r->item == SI_SUBJ ? subject_page() : backlight_page() == GO_HOME) return GO_HOME; key_wait_release(); continue; }
         if(r->kind == CK_THEME) { if(!theme_page()) return GO_HOME; continue; }
         if(r->kind == CK_FULL || r->kind == CK_TOG) {
             if(k == K_RIGHT) continue;                       /* (a switch: OK, as Full Screen's was) */
@@ -1417,7 +1419,8 @@ os_next_t sys_open(int page, int row)
     case SP_COUNTRY:   return one_value_page(draw_country, "Country:", country_names, CTRY_COUNT, cur_country, pick_country);
     case SP_USER:      return user_page();
     case SP_RESET:     return reset_page();
-    case SP_CG:        return cg_page(PG_CG, row);
+    case SP_CG:        if(row == SI_SUBJ) return subject_page() ? GO_HOME : GO_QUIT;
+                       return cg_page(PG_CG, row);
     }
     return GO_QUIT;
 }
@@ -1446,7 +1449,7 @@ os_next_t sys_run(void)
 {
     static bool in_page;        /* HOME was pressed on a page */
     key_wait_release();
-    cg_there = os_extras && adv_count();
+    cg_there = os_extras;
     /* APPS1: the list keeps its place (sel, top) from the last time. V1APPS: as the OS,
        only when no other app was opened since (HOME 1 HOME, then System: at Reset), and
        a page left with HOME opens again as it was (measured: CSV Format, its row kept) */

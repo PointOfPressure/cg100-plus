@@ -1,4 +1,4 @@
-/* CG100+: Database > Chemistry: AQA A-level Chemistry 7405's calculations (sci.h says how the forms work; the
+/* CG100+: Chemistry on HOME: AQA A-level Chemistry 7405's calculations (sci.h says how the forms work; the
    specification's sections and the form for each are in docs/reports/REPORT-sci-chem.md). Constants are AQA's:
    R 8.31, L 6.022e23, Kw 1.00e-14, water 4.18; Ar and the spectra tables from its Data Booklet. */
 #include "sci.h"
@@ -335,27 +335,6 @@ static bool mean_titre(void)
     return true;
 }
 
-
-/* chemistry's: a second reading, and what the % is of a result worked out from them */
-sci_field_t const sci_unc_f[] = {
-    { 'u', "Uncertainty each time", "uncertainty", NULL, SF_POS, .ph = "(or the total)" },
-    { 'n', "Number of readings", "readings", NULL, SF_DEF | SF_EXACT | SF_POS | SF_WHOLE, .def = 1, .say = "Readings counted: %s (a titre has 2)" },
-    { 'x', "Value measured", "value", NULL, SF_POS },
-    { 'P', "Percentage uncertainty", "%", SU_PC, SF_POS, .lo = 0, .hi = 100 },
-    { 'v', "2nd one's uncertainty", "uncertainty", NULL, SF_POS, .ph = "(if there is one)" },
-    { 'm', "2nd one's readings", "readings", NULL, SF_DEF | SF_EXACT | SF_POS | SF_WHOLE, .def = 1, .say = "Readings of the 2nd: %s" },
-    { 'y', "2nd value measured", "value", NULL, SF_POS },
-    { 'Q', "2nd % uncertainty", "%", SU_PC, SF_POS, .lo = 0, .hi = 100 },
-    { 'T', "Total % uncertainty", "total %", SU_PC, SF_POS, .lo = 0, .hi = 100 },
-    { 'r', "Result found from it", "result", NULL, SF_POS, .ph = "(optional)" },
-    { 'R', "Uncertainty in result", "uncertainty", NULL, SF_POS },
-};
-char const *const sci_unc_e[] = { "P=100*n*u/x", "Q=100*m*v/y", "T=P+Q", "R=(P+Q)*r/100", "?Q:R=P*r/100", 0 };
-bool sci_uncertain(void)
-{
-    if(sci_has('v') != sci_has('y') && !sci_has('Q')) return sci_fail("Not enough values", sci_has('v') ? "Fill in the 2nd value measured" : "Fill in the 2nd one's uncertainty");
-    return sci_solve_eqs();
-}
 
 /* how far n percentages typed as in column c may be from 100 by rounding: half a last place each */
 static double pc_slack(int c)
@@ -2622,19 +2601,6 @@ static bool absorbance(void)
     return true;
 }
 
-sci_field_t const sci_rf_f[] = {
-    { 's', "Distance of the spot", "spot", SU_LEN, SF_POS, 1 },
-    { 'f', "Distance of solvent", "solvent", SU_LEN, SF_POS, 1 },
-    { 'R', "Rf", "Rf", NULL, SF_POS },
-};
-char const *const sci_rf_e[] = { "R=s/f", 0 };
-bool sci_rf(void)
-{
-    if(sci_has('s') && sci_has('f') && sci_v('s') > sci_v('f')) return sci_fail("Check the values:", "The spot can't pass the solvent front");
-    if(sci_has('R') && sci_v('R') > 1) return sci_fail("Check the values:", "Rf is never above 1");
-    return sci_solve_eqs();
-}
-
 /* high-resolution mass spectra: every CHNO formula with that precise Mr */
 static sci_field_t const pre_f[] = {
     { 'M', "Precise Mr", "Mr", NULL, SF_POS },
@@ -2788,8 +2754,5 @@ static sci_group_t const groups[] = {
     SCI_GROUP("Amount of Substance", amount), SCI_GROUP("Atomic Structure", atomic), SCI_GROUP("Energetics", energ), SCI_GROUP("Kinetics", kinet),
     SCI_GROUP("Equilibria", equil), SCI_GROUP("Acids and Bases", acids), SCI_GROUP("Redox and Cells", redox), SCI_GROUP("Analysis", analys),
 };
-/* a conical flask, half full */
-sci_subject_t const sci_chem = { "Chemistry", groups, N_(groups),
-    { 0x03fe00, 0x03fe00, 0x018c00, 0x018c00, 0x018c00, 0x018c00, 0x030600, 0x060300, 0x0c0180, 0x1800c0, 0x300060, 0x300060, 0x600030, 0x600030, 0x7ffff0, 0x3fffe0 },
-    { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x07ff00, 0x0fff80, 0x0fff80, 0x1fffc0, 0x1fffc0, 0, 0 } };
+sci_subject_t const sci_chem = { "Chemistry", groups, N_(groups) };
 SCI_KEEP(sci_chem);

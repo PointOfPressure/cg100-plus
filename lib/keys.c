@@ -53,8 +53,12 @@ bool key_repeats(int code)
 extern uint8_t cg_remote_rows[12];
 void cg_remote_poll(void);
 
+/* V200REAL: every look at the keys counts: a program that has not looked for long hangs (CG100+: stall.c) */
+volatile uint32_t cg_key_looks;
+
 static void scan(uint8_t rows[12])
 {
+    cg_key_looks++;
     cg_remote_poll();
     for(int i = 0; i < 6; i++) {
         uint16_t w = KEYSC[i];

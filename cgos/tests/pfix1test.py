@@ -12,6 +12,7 @@
    SHIFT CATALOG search SMALL / ANGLE / APPROX, + off: no Expansions in TOOLS.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)

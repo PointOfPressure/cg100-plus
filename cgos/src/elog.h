@@ -31,7 +31,11 @@ void elog_app(char const *name) ELOG_FN;
 void elog_screen(void const *from) ELOG_FN;
 void elog_popup(char const *title) ELOG_FN;
 /* a key was taken: what comes next is another event */
-void elog_key(void) ELOG_FN;
+void elog_key(int code) ELOG_FN;
+/* V200REAL: the piece of work a record names if it goes wrong in it (fixed text, or NULL) and how far it is */
+void elog_doing(char const *what, int at) ELOG_FN;
+/* nobody has looked at the keys for 20 s (stall.c, from its timer's interrupt): a record; sp: its stack */
+void elog_stall(void const *sp) ELOG_FN;
 /* one record for an error CG100+ caught; what is fixed text, never anything of the student's */
 void elog_error(char const *what) ELOG_FN;
 /* popup_message's lines: "File damaged" and the memory messages make a record, the others none */

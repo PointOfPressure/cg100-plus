@@ -21,6 +21,7 @@
 #include "caret.h"
 #include "menuanim.h"
 #include "board.h"
+#include "subject.h"
 #include "fn_dist.h"
 #include "fn_stat.h"     /* ST3 */
 #include "eval.h"        /* UX6: ev_angle for the trig hints */
@@ -1091,7 +1092,7 @@ static uint8_t *kept_score(kept_t *m, int i, char const *q)
     if(m->gen != wq.gen) { m->gen = wq.gen; memset(m->of, -1, sizeof m->of); }
     if(own && m->of[n0] >= 0) return &m->s[m->of[n0]][i];
     if(strlen(q) > 31) { none = 0; return &none; }
-    if(m->edx != board()->edx) { memset(m, 0, sizeof *m); m->edx = board()->edx; m->gen = wq.gen; memset(m->of, -1, sizeof m->of); }
+    if(m->edx != maths_board()->edx) { memset(m, 0, sizeof *m); m->edx = maths_board()->edx; m->gen = wq.gen; memset(m->of, -1, sizeof m->of); }
     int j = m->was;
     int n = 0;
     while(n < 8 && (m->w[j][0] != *q || strcmp(m->w[j], q))) { n++; j = (j + 1) & 7; }
@@ -1393,21 +1394,22 @@ static cat_screen_t const screens[] = {
 };
 #define SCREENS_ALL (int)(sizeof screens / sizeof *screens)
 #define NSCREENS (SCREENS_ALL - (screens_tables ? 0 : 3))
-static bool screens_tables;                 /* (board()->tables, set where a search starts: read for every row) */
+static bool screens_tables;                 /* (maths_board()->tables, set where a search starts: read for every row) */
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
 #define SETROW0 0xE000                      /* SET2: ... and SETROW0 + i for a setting (settings_search_*) */
 #define NSETROWS 128
 /* V110SEARCH: HOME's own rows (homesearch.h), listed only by HOME's search (catalog_home) */
 #define SOLVE0 0xD000                       /* V1SOLVE: found[] holds SOLVE0 + t for Solve a Question's type t */
-#define SCI0 0xB000                         /* + a science's form (sci.h), or + SCISUB + a science */
+#define SCI0 0xB000                         /* + a subject's form (sci.h), or + SCISUB + a subject (subject.h), or + SCISUB + NSJ + one of Computer Science's tools */
 #define SCISUB 0x800
-#define SCI_MOST (SCI_MAX + 84)                       /* forms, sciences and Computer Science's tools together, at most */
+#define SCI_MOST (SCI_MAX + 90)                       /* forms, subjects and Computer Science's tools together, at most */
 #define NSCI 24                             /* the most listed */
 #define HROW0 0xC000                        /* + a row of hs_rows */
 #define ELEM0 0xC100                        /* + an element's number, 1..118 */
 #define CONST0 0xC180                       /* + a physical constant, 0..38 */
 #define FILE0 0xC200                        /* + a title of My files (< CUDB_LIST 400) */
 #define INSIDE 0xC3FF                       /* V200NOTEFIND: "Search my files for ...": the words inside them */
+#define OTHERS 0xC3FE                       /* V200SUBJ: "Other subjects (12)": what the search found of subjects not taken */
 #define ADDIN0 0xC400                       /* + an add-in on HOME */
 #define NHOMEFILES 400
 #define HOME_FOUND (256 + 119 + HS_NCONST + NHOMEFILES + 16 + XS_N)
@@ -1769,8 +1771,8 @@ static int typo_dist(char const *a, int n, char const *b, int m, int cap)
     return 3;
 }
 /* the boards that have lines in homesearch.c's table, and what those start with */
-static bool board_words(void) { return board()->edx || board_gcse(); }
-static char board_mark(void) { return (char)('0' + (board() - boards)); }
+static bool board_words(void) { return maths_board()->edx || board_gcse(); }
+static char board_mark(void) { return board_gcse() ? '2' : (char)('0' + (maths_board() - boards)); }
 static bool typo_whole;                     /* the words read now are the board's questions' (homesearch.c): only one letter out of a whole one counts, so
                                                no word of a question is taken for one of them (explain, explanatory) */
 static void typo_text(char const *s)
@@ -1855,7 +1857,7 @@ static struct { int8_t type; char const *label, *words; } const clues[] = {
 #define NCLUES (int)(sizeof clues / sizeof *clues)
 static void typo_scan(void)
 {
-    screens_tables = board()->tables;
+    screens_tables = maths_board()->tables;
     for(int s = 0; s < NSCREENS; s++) { typo_text(screens[s].label); typo_text(screens[s].keys); }
     for(int r = 0; r < hs_nrows; r++) { typo_text(hs_rows[r].label); typo_text(hs_rows[r].keys); }
     for(int t = 0, nt_ = xs_shown(); t < nt_; t++) { typo_text(solve_keys[t]); typo_text(edx_keys(t)); typo_text(xq_solve_name(t)); }
@@ -1867,6 +1869,7 @@ static void typo_scan(void)
     for(int i = 0; i < CAT_ITEMS; i++) if(searchable(i)) typo_text(item_name(i));
     for(int h = 0; h < CAT_HELP_N; h++) typo_text(help_keys(h));
     for(unsigned l = 0; l < sizeof leads / sizeof *leads; l++) typo_text(leads[l].words);
+    typo_text("suspects");                  /* (a word of the papers', not a slip for My Subjects) */
     typo_whole = true;
     if(board_words()) for(char const *p = hs_board_words; *p; p += strcspn(p, "\n") + 1) if(*p == board_mark()) typo_text(p + 1);
     typo_whole = false;
@@ -1921,7 +1924,7 @@ static void home_query(char const *q, char *out, int size)
     static typo_t tw[8];
     static int had;
     static uint8_t of;                      /* (the board and the language they were looked for with) */
-    uint8_t now = (uint8_t)(board()->edx << 7 | lang_cur);
+    uint8_t now = (uint8_t)(maths_board()->edx << 7 | lang_cur);
     typo_t old[8];
     int nold = of == now ? had : 0, fresh = 0;
     memcpy(old, tw, sizeof old);
@@ -1945,7 +1948,7 @@ static void home_query(char const *q, char *out, int size)
     if(fresh) typo_scan();
     out[0] = 0;
     static char const filler[] = "possible satisfies satisfy determine deduce obtain suitable stay stays remain remains";     /* V110MATHS1: a question's, beside what it is about */
-    bool fit = board()->edx && strstr(t, "suitable") && strstr(t, "model");     /* (Edexcel asks whether a model is suitable) */
+    bool fit = maths_board()->edx && strstr(t, "suitable") && strstr(t, "model");     /* (Edexcel asks whether a model is suitable) */
     int named = 0;
     for(char const *p = t; next_word(&p, w); ) named += !stop_word(w) && find_in(filler, sizeof filler - 1, w, true) < 3 - 1;
     for(char const *p = t; next_word(&p, w); ) {
@@ -2834,7 +2837,7 @@ static bool q_clue(char const *q, char const *w, int k)
 /* the searches may put type t first: with Edexcel's board not the types that board has one of its own for (own_first) */
 static bool may_lead(int t)
 {
-    return board()->edx ? t != XS_P3VENN && t != XS_P3TABLE && t != XS_P3LDS && t != XS_MPEG : t < XS_NAPPROX;
+    return maths_board()->edx ? t != XS_P3VENN && t != XS_P3TABLE && t != XS_P3LDS && t != XS_MPEG : t < XS_NAPPROX;
 }
 static int put_first(int it, uint16_t *found, int n)        /* row it moved, or added, to the top */
 {
@@ -2873,6 +2876,7 @@ static int edx_rows;                        /* how many rows that table put firs
 /* a form of GCSE Maths by its name, as a row; -1 with the boards that don't list them */
 static int form_by_name(char const *l)
 {
+    if(!board_gcse()) return -1;
     for(int i = sci_first(&sci_gcse); i < sci_count(); i++) if(!strcmp(sci_form(i, NULL)->name, l)) return SCI0 + i;
     return -1;
 }
@@ -2918,43 +2922,58 @@ static __attribute__((noinline)) int board_first(char const *q, uint16_t *found,
    At least half of the words that name something must; a word of 5 letters or more nowhere there may be one letter out */
 static char const *sci_name(int i, char const **keys)
 {
-    static char t[48];
+    static char t[80];
     sci_subject_t const *sb = NULL;
-    sci_row_t const *f = i < sci_count() ? sci_form(i, &sb) : NULL;
-    int own = f ? -1 : i - sci_count() - sci_subjects();         /* Computer Science behind them: its tools, then itself */
-    if(own >= 0) {
-        char const *k = "", *l = own < cs_count() ? cs_name(own, &k) : "Computer Science";
-        if(keys) { *keys = k; return l; }
-        snprintf(t, sizeof t, "%s  %s", l, own < cs_count() ? cs_subject(own) : "Database");
-        return t;
+    int s = i - sci_count(), own = s - NSJ;             /* behind the forms: the subjects, then Computer Science's tools */
+    char const *k = "", *l, *where;
+    if(s < 0) {
+        sci_row_t const *f = sci_form(i, &sb);
+        l = f->name; k = f->keys; where = sb->name;
     }
-    if(!f) sb = sci_subject(i - sci_count());
-    if(keys) { *keys = f ? f->keys : ""; return f ? f->name : sb->name; }
-    snprintf(t, sizeof t, "%s  %s", f ? f->name : sb->name, f ? sb->name : "Database");
+    else if(own >= 0) { l = cs_name(own, &k); where = cs_subject(own); }
+    else {
+        l = subjects[s].name;
+        where = !subject_on(s) ? "My Subjects" : subjects[s].opens ? subjects[s].opens : "HOME";
+    }
+    if(keys) { *keys = k; return l; }
+    snprintf(t, sizeof t, "%s  %s", l, where);
     return t;
 }
-static int sci_all(void) { return sci_count() + sci_subjects() + (cs_count() ? cs_count() + 1 : 0); }
+static int sci_all(void) { return sci_count() + NSJ + cs_count(); }
+/* V200SUBJ: whose the i'th of them is (subject.h). Forms are numbered chemistry's, biology's, physics', GCSE Maths' */
+static int sci_owner(int i)
+{
+    int s = i - sci_count();
+    if(s >= NSJ) return strcmp(cs_subject(s - NSJ), "Discrete") ? SJ_CS : SJ_FURTHER;
+    return s >= 0 ? s : i < sci_first(&sci_bio) ? SJ_CHEM : i < sci_first(&sci_phys) ? SJ_BIO : i < sci_first(&sci_gcse) ? SJ_PHYS : SJ_GCSE;
+}
 static struct {
     struct first { uint32_t starts, pairs; } of[SCI_MOST];  /* the letters its words start with (bit 31: read), and their first two mixed: most forms have none with q's */
     kept_t m[SCI_MOST / 256 + 1];                           /* (256 rows each) */
+    uint8_t whose[SCI_MOST];                                /* sci_owner: asked for every row at every letter */
 } *has;                                                     /* (on the heap from the first search on) */
-static void sci_rows_same(void)             /* a board chosen or a part put there since: the numbers are other rows' */
+static void sci_rows_same(void)             /* a part put there since: its rows have their names now */
 {
-    static int count, cs;
-    if(count == sci_count() && cs == cs_count()) return;
-    count = sci_count(); cs = cs_count();
-    if(has) memset(has, 0, sizeof *has);
+    static int was = -1;
+    int now = cs_count();
+    for(int s = 0; s < NSJ; s++) now = now << 1 | subjects[s].there();
+    if(now == was) return;
+    if(was < 0) has = malloc(sizeof *has);
+    was = now;
+    if(!has) return;
+    memset(has, 0, sizeof *has);
+    int const b = sci_first(&sci_bio), p = sci_first(&sci_phys), g = sci_first(&sci_gcse), f = sci_count();       /* (as sci_owner, which asks each time) */
+    for(int i = 0, n = sci_all(); i < n && i < SCI_MOST; i++) has->whose[i] = (uint8_t)(i >= f ? sci_owner(i) : i < b ? SJ_CHEM : i < p ? SJ_BIO : i < g ? SJ_PHYS : SJ_GCSE);
 }
+static int sci_whose(int i) { return has ? has->whose[i] : sci_owner(i); }
 static int sci_score1(int i, char const *q)
 {
-    static bool asked;
     char const *k, *l;
     if(!q[0] || !q[1]) return 255;
     unsigned c = (unsigned)(q[0] | 32) - 'a';
     struct first *h = has && c < 26 && i < SCI_MOST ? has->of + i : NULL;
     #define NOT_IN(h) (!((h)->starts >> c & 1) || (isalpha((uint8_t)q[1]) && !((h)->pairs >> ((c * 11 + (q[1] | 32)) & 31) & 1)))
     if(h && h->starts && NOT_IN(h)) return 255;
-    if(!asked) { asked = true; has = calloc(1, sizeof *has); }
     if(h && !h->starts) {
         char const *t[2];
         t[0] = sci_name(i, &t[1]);
@@ -2981,11 +3000,12 @@ static bool one_out(char const *a, int n, char const *q)        /* one letter ch
 }
 static bool sci_near(char *w)                               /* w as the science word it nearly is */
 {
-    int own = sci_count(), m = (int)strlen(w), n = m < 6 ? own : sci_all();     /* (at each letter: no more than it needs) */
+    int own = subject_taken(SJ_GCSE) ? sci_count() : sci_first(&sci_gcse), m = (int)strlen(w), n = m < 6 ? own : sci_all();     /* (at each letter: no more than it needs) */
     int from = board_gcse() ? sci_first(&sci_gcse) : 0;
     for(int j = 0; j < n; j++) {
         char const *k;
         int i = j < own ? (j + from) % own : j, min = i < own ? 5 : 7;              /* (Computer Science has everyday words: "matrox" is no matrix) */
+        if(i >= own && i < sci_count()) continue;
         sci_name(i, &k);
         while(*k) {
             char const *e = k;
@@ -3055,16 +3075,23 @@ static int sci_order(int i)
     }
     return APART + far;
 }
-static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, int n)
+/* others: only those of the subjects that are not taken, else only the taken ones': each half is picked and put in order as if the other
+   were not there. behind: under all the rows there are (Calculate's Catalog, Question's own search) */
+static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, int n, bool others, bool behind)
 {
     uint8_t sc[SCI_MOST];
     uint32_t of[SCI_MAX];       /* the forms to list: how well (sci_order) << 16, and which */
     uint16_t pick[NSCI], gcse[NSCI];
     int gn = 0;
     char q[80] = "", w[72];
-    int all = sci_all(), at = 0, low = 255, cs0 = sci_count() + sci_subjects(), lowc = 255;     /* (from cs0 on: Computer Science) */
+    int all = sci_all(), at = 0, low = 255, cs0 = sci_count() + NSJ, lowc = 255;     /* (from cs0 on: Computer Science) */
+    uint32_t mine = 0;                                                               /* the subjects looked at */
+    for(int s = 0; s < NSJ; s++) mine |= (uint32_t)(subject_taken(s) != others) << s;
+    if(others && n && subject_maths()) mine &= ~(1u << SJ_GCSE);                       /* (told only when there is nothing else: other_row) */
     uint32_t maths = words_hit;
-    if(!os_extras || !all) return n;
+    int const gcse0 = sci_first(&sci_gcse), nforms = sci_count();
+    bool const gcse_too = subject_taken(SJ_GCSE);
+    if(!os_extras || !mine) return n;
     sci_rows_same();
     if(all > SCI_MOST) all = SCI_MOST;
     static struct { char typed[24], read[32]; } was[8];     /* the words before the one being typed: read once, not at each letter */
@@ -3074,7 +3101,7 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
         if(keep_it && !strcmp(was[j].typed, w)) strcpy(w, was[j].read);
         else {
             if(keep_it) strcpy(was[j].typed, w);
-            for(int i = 0; i < all && !known; i++) known = sci_score1(i, w) != 255;
+            for(int i = 0; i < all && !known; i++) known = (i < gcse0 || i >= nforms || gcse_too) && sci_score1(i, w) != 255;
             if(!known) sci_near(w);         /* (at most 31 characters) */
             if(keep_it) strcpy(was[j].read, w);
         }
@@ -3082,9 +3109,9 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
     }
     /* GCSE Maths, last in the numbers, is what that board's questions are about: its forms go over the other rows, but for a thing
        typed by its name (Statistics, Iron). A form that misses a word goes there only when no other row has them all */
-    int forms = sci_count(), from = board_gcse() ? sci_first(&sci_gcse) : forms, best = 255, top = 0;
+    int forms = sci_count(), from = board_gcse() && !others ? sci_first(&sci_gcse) : forms, best = 255, top = 0;
     for(int i = 0; i < all; i++) {
-        int s = words_score(sci_score1, i, q);
+        int s = !(mine >> sci_whose(i) & 1) || i == forms + SJ_MATHS || i == forms + SJ_FURTHER ? 255 : words_score(sci_score1, i, q);   /* (those two by their names only: subject_first) */
         sc[i] = (uint8_t)(s > 255 ? 255 : s);
         if(i < cs0 && sc[i] < low) low = sc[i];
         if(i >= cs0 && sc[i] < lowc) lowc = sc[i];
@@ -3109,13 +3136,13 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
         pick[at] = (uint16_t)(SCI0 + (b < sci_count() ? b : SCISUB + b - sci_count()));
     }
     int to = n;
-    if(low < MISS && ours && fill_part >= 0) {
+    if(low < MISS && ours && fill_part >= 0 && !behind) {
         for(to = 0; to < n && found[to] != fill_part; ) to++;
         if(to < fill_whole) to = fill_whole + 1;            /* (that row was put first for what it means) */
         if(to < edx_rows) to = edx_rows;
         if(to > n) to = n;
     }
-    if(to > 1 && !strcasecmp(q, "ph")) to = 1;              /* pH: not under the names that only have a "ph" in them */
+    if(to > 1 && !behind && !strcasecmp(q, "ph")) to = 1;              /* pH: not under the names that only have a "ph" in them */
     memmove(found + to + at, found + to, (size_t)(n - to) * sizeof *found);
     memcpy(found + to, pick, (size_t)at * sizeof *found);
     n += at;
@@ -3123,6 +3150,7 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
     if(gn) {
         bool own = false;
         for(int i = from; i < forms && !own; i++) { char const *l = sci_name(i, &(char const *){ 0 }); own = strlen(l) == strlen(raw) && same(l, raw, (int)strlen(raw)); }
+        if(behind) top = n - at;            /* (Calculate's Catalog, Question's search: under what is there, over the sciences) */
         while(!own && top < n && named_so(found[top], raw)) top++;
         memmove(found + top + gn, found + top, (size_t)(n - top) * sizeof *found);
         memcpy(found + top, gcse, (size_t)gn * sizeof *found);
@@ -3130,7 +3158,7 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
     }
 #ifdef M2_HOST
     extern char *getenv(char const *);
-    if(getenv("SIM_SEARCHLOG")) {
+    if(getenv("SIM_SEARCHLOG") && !others) {
         #define SCI_LOG(i) do { int f = found[i] - SCI0; fprintf(stderr, "|%s", sci_name(f >= SCISUB ? f - SCISUB + sci_count() : f, NULL)); } while(0)
         fprintf(stderr, "SCIWHOLE %d %d\n", fill_part < 0 ? n - at - gn : fill_whole, edx_rows);       /* the maths rows with every word, Edexcel's table's */
         fprintf(stderr, "SCIENCE@%d", gn ? top : to);         /* (GCSE Maths' forms at the top, then the others) */
@@ -3143,7 +3171,7 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
     /* Computer Science's tools behind all that, for it has everyday words; before it for a term that maths has not */
     bool term = cs_term(q);
     bool stray = !term && (lowc >= MISS || !strcmp(q, "table"));    /* a word is missing (PROVE ODD, TWO WAY TABLE), or it is only in "tableau": not Discrete */
-    int first = lowc < MISS && term ? 0 : n, k = first;
+    int first = lowc < MISS && term && !behind ? 0 : n, k = first;
     for(int s = lowc / MISS * MISS, e = s + MISS; s < e && lowc != 255; s++)
         for(int i = cs0; i < all && at < NSCI - gn; i++) if(sc[i] == s && !(stray && !strcmp(cs_subject(i - cs0), "Discrete"))) {
             memmove(found + k + 1, found + k, (size_t)(n - k) * sizeof *found);
@@ -3157,7 +3185,7 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
 static void own_first(char const *q, uint16_t *found, int n)
 {
     static uint8_t const own[][2] = { { XS_VENN, XS_P3VENN }, { XS_TABLE, XS_P3TABLE } };
-    for(int k = 0; k < 2 && board()->edx; k++) {
+    for(int k = 0; k < 2 && maths_board()->edx; k++) {
         int a = 0, b = 0;
         while(a < n && found[a] != SOLVE0 + own[k][0]) a++;
         while(b < n && found[b] != SOLVE0 + own[k][1]) b++;
@@ -3203,7 +3231,7 @@ static int search_fill(char const *q, uint16_t *found)
     static int ss[SCREENS_ALL];                /* OPT1: each screen's score, worked out once (it was asked up to 90 times a screen) */
     int n = 0;
     words_hit = 0;
-    screens_tables = board()->tables;       /* V110EDEXCEL */
+    screens_tables = maths_board()->tables;       /* V110EDEXCEL */
     for(int k = 0; *q && k < NSCREENS; k++) ss[k] = screen_score(k, q);
     /* V110SEARCH: HOME's own rows, Solve a Question's types, add-ins, elements, constants, My files */
     bool home = catalog_home && *q && !catalog_fields;
@@ -3335,7 +3363,7 @@ static int search_fill(char const *q, uint16_t *found)
     /* a formula page with every word ("unit circle") is no tool, but it is what was asked for */
     for(int k = 0; *q && !q_whole && k < NSCREENS; k++) if(screens[k].kind == SC_LEARN && ss[k] < MISS) q_whole = true;
     if(*q && !catalog_fields) n = means_first(q, found, n, home);
-    if(home && board()->edx) n = board_first(q, found, n);       /* (GCSE: when its forms are in: home_sci) */
+    if(home && maths_board()->edx) n = board_first(q, found, n);       /* (GCSE: when its forms are in: home_sci) */
     /* V110FMPURE: in a form's field |z| is Abs(, not a vector's magnitude */
     for(int j = 0; catalog_fields && !strncmp(q, "modu", 4) && j < n; j++) if(found[j] < CAT_ITEMS && item_label(found[j]) && !strncmp(item_label(found[j]), "Abs", 3)) {
         uint16_t ab = found[j]; memmove(found + 1, found, (size_t)j * sizeof *found); found[0] = ab; break;
@@ -3356,7 +3384,7 @@ static char const *lang_row(int item, char const *t)
     char const *gap = strstr(t, "  "), *r;
     while(gap && gap[2] == ' ') gap++;      /* ("Mat " and its name) */
     size_t n = gap ? (size_t)(gap - t) : strlen(t), k = n;
-    bool cmd = item < HROW0, own = item >= FILE0 && item < ADDIN0 + 16 && item != INSIDE;
+    bool cmd = item < HROW0, own = item >= FILE0 && item < ADDIN0 + 16 && item != INSIDE;      /* (OTHERS too: it is in the language already) */
     if(n >= sizeof a) return t;
     if(item >= ELEM0 && item < ELEM0 + 119) { char const *b = strstr(t, " ("); if(b && b < t + n) k = (size_t)(b - t); }
     memcpy(a, t, k); a[k] = 0;
@@ -3390,6 +3418,7 @@ static int installed(uint16_t *found, int n)
 }
 /* V200NOTEFIND: the words inside My files, HOME's last row. The files are read when it is picked, not at a key: a letter
    typed on HOME costs what it did. inside_q: what is typed; inside_maths: with signs in it, so its letters stay small */
+static int nother;                          /* V200SUBJ: how many rows "Other subjects" stands for (others_apart) */
 static char const *inside_q = "";
 static bool inside_maths;
 /* V110SEARCH: a row of HOME's own: "Name  Where", its name alone when that is too wide for room */
@@ -3406,7 +3435,8 @@ static void home_label(int item, char *t, int size, int room)
         if(44 + row_width(item, t) > room) snprintf(t, size, "Search my files for this");
         return;
     }
-    if(item >= SCI0 && item < HROW0) snprintf(t, size, "%s", sci_name(item >= SCI0 + SCISUB ? item - SCI0 - SCISUB + sci_count() : item - SCI0, NULL));
+    if(item == OTHERS) { snprintf(t, size, "%s (%d)", TR("Other subjects"), nother); return; }
+    if(item >= SCI0 && item < HROW0) { snprintf(t, size, "%s", sci_name(item >= SCI0 + SCISUB ? item - SCI0 - SCISUB + sci_count() : item - SCI0, NULL)); return; }     /* (too wide: search_text) */
     else if(e >= 0 && e < 119) snprintf(t, size, "%s (%s, %d)  Periodic Table", hs_elem_name(e), hs_elem_sym(e), e);
     else {
         if(item >= CONST0 && item < CONST0 + HS_NCONST) s = hs_const_name(item - CONST0);
@@ -3492,6 +3522,26 @@ static char const *search_text(int i, int item, int n)
         char const *c = item >= SOLVE0 + XS_FZ && item < SOLVE0 + XS_NAPPROX ? strstr(w, ": ") : NULL;
         if(os_text_width(OSF_MENU, w) > room) w = c ? c + 2 : lang_row(item, xq_solve_title(item - SOLVE0));
     }
+    /* V200SUBJ: a science's row always says whose it is: two subjects have the same words. Its name is cut instead */
+    char const *gap = item >= SCI0 && item < HROW0 && os_text_width(OSF_MENU, w) > room ? strstr(w, "  ") : NULL;
+    static char tw[176], cw[176];
+    int whose = !gap ? NSJ : !strcmp(gap + 2, subjects[SJ_CS].name) ? SJ_CS : !strcmp(gap + 2, subjects[SJ_GCSE].name) ? SJ_GCSE : NSJ;
+    if(whose < NSJ) {                       /* (the subject's shorter names first, before anything is cut) */
+        size_t at = (size_t)(gap + 2 - w);
+        char const *brief[2] = { whose == SJ_CS ? subjects[SJ_CS].cell : "GCSE", whose == SJ_CS ? "CS" : "GCSE" };
+        snprintf(cw, sizeof cw, "%s", w);
+        w = cw;
+        for(int k = 0; k < 2 && gap; k++) {
+            snprintf(cw + at, sizeof cw - at, "%s", brief[k]);
+            gap = os_text_width(OSF_MENU, cw) > room ? strstr(cw, "  ") : NULL;
+        }
+    }
+    for(int k = gap ? (int)(gap - w) : 0; k > 4; k--) {
+        while(k > 4 && w[k - 1] == ' ') k--;
+        snprintf(tw, sizeof tw, "%s", w);
+        snprintf(tw + k, sizeof tw - k, DOTS "%s", gap);
+        if(os_text_width(OSF_MENU, tw) <= room) { w = tw; break; }
+    }
     char const *s = TR(fitted(w, cut, room));
     char *o = srow[i % POP_ROWS].t;
     size_t len = strlen(s);
@@ -3538,6 +3588,80 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
 }
 
 static int solve_exact1(int t, char const *q);
+//--- V200SUBJ: the subjects in a search --------------------------------------------------------------------------------------
+
+/* q is subject s's name: every word one of its own ("a level maths", "physics", "comp science") and not only words that say nothing alone */
+static bool subject_named(int s, char const *q)
+{
+    char w[72];
+    bool says = false;
+    for(char const *p = q; next_word(&p, w); ) {
+        char const *k = subjects[s].keys;
+        size_t n = strlen(w);
+        if(n == 1 && *w == 'a') continue;
+        while(*k && (strncmp(k, w, n) || (k[n] && k[n] != ' '))) { k += strcspn(k, " "); k += *k == ' '; }
+        if(!*k) return false;
+        says |= strcmp(w, "level") && strcmp(w, "science") && strcmp(w, "higher");
+    }
+    return says;
+}
+/* A subject whose name was typed goes first: a taken one opens; one that is not leads to My Subjects, if no taken one has the name */
+static int subject_first(char const *q, uint16_t *found, int n)
+{
+    int put = 0;
+    if(!strcasecmp(q, "subjects")) return put_first(row_by_label("My Subjects"), found, n);      /* (the list itself, not "Change the Subject") */
+    for(int other = 0; other < 2 && !put; other++)
+        for(int s = NSJ - 1; s >= 0; s--)
+            if(subject_taken(s) != other && subject_named(s, q)) { n = put_first(SCI0 + SCISUB + s, found, n); put++; }
+    return n;
+}
+/* Is this row of subjects nobody here takes? What GCSE Maths has is no other subject to somebody who takes A-level maths: 2, told only when there is
+   nothing else */
+static int other_row(int it)
+{
+    if(it >= SOLVE0 && it < SOLVE0 + XS_N) return !xs_taken(it - SOLVE0);
+    if(it < SCI0 || it >= HROW0) return 0;
+    int s = sci_whose(it - SCI0 >= SCISUB ? it - SCI0 - SCISUB + sci_count() : it - SCI0);
+    return subject_taken(s) ? 0 : s == SJ_GCSE && subject_maths() ? 2 : 1;
+}
+#define OTHER_MAX (XS_N + 2 * NSCI + NSJ)
+static uint16_t *other;                     /* the rows of the others (on the heap from the first search on) */
+static bool others_on;                      /* the list is theirs: "Other subjects" was picked ... */
+static char others_q[72];                   /* ... in the search for this */
+/* The rows of other subjects out of found[], into a list of their own behind one row, the last (others_row). With nothing else found they
+   are the list */
+static int others_apart(char const *q, uint16_t *found, int n)
+{
+    nother = 0;
+    if(!os_extras) return n;
+    if(!other && !(other = malloc(OTHER_MAX * sizeof *other))) return n;
+    if(strcmp(others_q, q)) others_on = false;
+    int k = 0, gcse = 0, all = 0;
+    for(int i = 0; i < n; i++) if(!(found[i] >= SOLVE0 && found[i] < SOLVE0 + XS_N && xs_hidden(found[i] - SOLVE0))) found[all++] = found[i];
+    n = all;                                /* (a type a clue or a formula named, whose part isn't there) */
+    for(int pass = 0; pass < 2; pass++) for(int i = 0; i < n && nother < OTHER_MAX; i++) if(other_row(found[i]) == pass + 1) { other[nother++] = found[i]; gcse += pass; }
+    for(int i = 0; i < n; i++) if(!other_row(found[i])) found[k++] = found[i];
+    if(k) nother -= gcse;
+    if(k && !(others_on && nother)) { others_on = false; return k; }
+    memcpy(found, other, (size_t)nother * sizeof *found);
+    k = nother;
+    nother = 0;
+    return k;
+}
+static int others_row(uint16_t *found, int n)
+{
+    if(nother) found[n++] = OTHERS;
+    return n;
+}
+/* that row was picked (true), or BACK in what it opened: the list is filled again */
+static bool others_list(char const *q, bool on)
+{
+    if(on == others_on) return false;
+    others_on = on;
+    snprintf(others_q, sizeof others_q, "%s", q);
+    return true;
+}
+
 /* V110SEARCH: HOME's search, ALPHA's keys (the OS's text fields): the letters first (A-LOCK); ALPHA, then
    the keys type what is printed on them (digits, x, the operators: an element's number, x²+y²); ALPHA there
    types one letter; SHIFT ALPHA the letters again */
@@ -3584,11 +3708,17 @@ static bool screen_open(cat_screen_t const *sc, cursor_t *c, bool *typed)
 /* V110SEARCH: a row picked in HOME's search, opened: HS_BACK (the list again), HS_HOME, HS_QUIT, or 3: a
    command typed in Calculate's line (Calculate opens, as before) */
 #define HOME_TYPED 3
+/* a subject, a form or a tool of one; true: HOME */
+static bool sci_pick(int picked)
+{
+    int i = picked - SCI0, s = i - SCISUB;
+    return s < 0 ? sci_open(i) : s >= NSJ ? cs_open_any(s - NSJ) : subject_on(s) ? subjects[s].run() : subject_page_at(s);
+}
 static int home_pick(int picked, cursor_t *c)
 {
     void (*behind)(void) = catalog_behind;
     bool home, typed = false;
-    if(picked >= SCI0 && picked < HROW0) { int own = picked - SCI0 - SCISUB - sci_subjects(); home = own >= cs_count() ? cs_run() : own >= 0 ? cs_open_any(own) : picked >= SCI0 + SCISUB ? sci_run(picked - SCI0 - SCISUB) : sci_open(picked - SCI0); }
+    if(picked >= SCI0 && picked < HROW0) home = sci_pick(picked);
     else if(picked >= SOLVE0 && picked < SOLVE0 + XS_N) home = xq_solve_only(picked - SOLVE0);
     else if(picked >= SETROW0 && picked < SCREEN0) home = settings_search_open(picked - SETROW0, behind);
     else if(picked >= ELEM0 && picked < ELEM0 + 119) return hs_open_elem(picked - ELEM0);
@@ -3617,7 +3747,7 @@ static int home_pick(int picked, cursor_t *c)
     return home ? HS_HOME : typed ? HOME_TYPED : HS_BACK;
 }
 
-static uint16_t found[CAT_ITEMS + SCREENS_ALL + NSETROWS + HOME_FOUND + XS_N + NSCI + 2];     /* (HOME's search and Solve a Question's list share it) */
+static uint16_t found[CAT_ITEMS + SCREENS_ALL + NSETROWS + HOME_FOUND + XS_N + 2 * NSCI + NSJ + 3];     /* (HOME's search and Solve a Question's list share it) */
 /* V110MATHS1: nothing typed: the symbols questions print, each as printed with its name (a sum sign, |x|, > say
    nothing a search could be typed for); picked, the row's item is put in as from the Catalog */
 static struct { char const *item, *text; } const symbols[] = {
@@ -3706,8 +3836,9 @@ again:
                 for(int s = 0; s < MISS; s++)
                     for(int t = 0; t < nt; t++) if(sc[t] == s) found[n++] = (uint16_t)(SOLVE0 + t);
             }
-            if(home && *q) n = home_sci(q, found, n);
-            if(home && *q && board_gcse() && sci_subjects()) {
+            /* V200SUBJ: the taken subjects' own, then the others' (Calculate's Catalog: behind its own rows, from a third letter on) */
+            if(home ? *q : os_extras && !catalog_fields && nq > 2) { n = home_sci(q, found, n, false, !home); n = home_sci(q, found, n, true, !home); }
+            if(home && *q && board_gcse()) {
                 n = board_first(qs, found, n);
                 for(int i = 0, to = 0; i < n; i++) if(!FURTHER(found[i])) {     /* Further Maths' types under all the rest */
                     uint16_t it = found[i];
@@ -3715,12 +3846,15 @@ again:
                     found[to++] = it;
                 }
             }
-            if(home && nq > 1 && os_extras && hs_texts()) {
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = subject_first(q, found, n); }
+            else nother = 0;
+            if(home && nq > 1 && os_extras && hs_texts() && !others_on) {
                 inside_q = q;
                 inside_maths = false;
                 for(char const *p = q; *p; p++) if(!(*p == ' ' || (*p >= 'a' && *p <= 'z'))) inside_maths = true;
                 found[n++] = INSIDE;
             }
+            n = others_row(found, n);
             win_new = true;
             if(keep >= 0) { sel = keep < n ? keep : n ? n - 1 : 0; top = keep_top; keep = -1; }    /* V110SEARCH: BACK to HOME's list */
         }
@@ -3743,12 +3877,13 @@ again:
             }
             if(amode == 2 && (l >= 0 || k == K_DOT)) amode = 1;
         }
+        if(k == K_BACK && others_list(q, false)) { keep = CAT_ITEMS; keep_top = 0; fresh = true; continue; }      /* (its row lit: the last) */
         if(k == K_AC || k == K_BACK || k == K_CATALOG || k == K_HOME) break;     /* V110MERGE: HOME too (V110DAILY: HOME from any screen) */
         if(k == K_DEL) { if(nq) { nq -= nq >= 2 && lead_byte((unsigned char)q[nq - 2]) ? 2 : 1; q[nq] = 0; fresh = true; capped = false; } }
         else if(k == K_UP || k == K_DOWN) sel = list_step(k, sel, n);     /* V200HOLD */
         else if(k == K_PGDOWN) { sel += POP_ROWS; if(sel >= n) sel = n ? n - 1 : 0; page_on(k, sel, n); }
         else if(k == K_PGUP) { sel -= POP_ROWS; if(sel < 0) sel = 0; page_on(k, sel, n); }
-        else if(k == K_OK || k == K_EXE) { if(n) picked = found[sel]; }
+        else if(k == K_OK || k == K_EXE) { if(n && found[sel] == OTHERS) { others_list(q, true); fresh = true; } else if(n) picked = found[sel]; }
         else if(l >= 0 && nq < 64) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; }
         else if(l >= 0 && !capped) { capped = true; fresh = true; }
         else if(k == K_DOT && nq && nq < 64 && q[nq - 1] != ' ') { q[nq++] = ' '; q[nq] = 0; fresh = true; }   /* NOV0FIX2: a space */
@@ -3781,6 +3916,11 @@ again:
         catalog_behind = NULL;
         return calc && r == HS_HOME;        /* (HOME lights Calculate, as after it) */
     }
+    if(picked >= SCI0 && picked < HROW0) {  /* V200SUBJ: a subject's form over Calculate */
+        catalog_go_home = sci_pick(picked);
+        catalog_behind = NULL;
+        return true;
+    }
     if(picked >= SOLVE0 && picked < SOLVE0 + XS_N) {    /* V1SOLVE2: a type's setup, BACK to the types */
         catalog_go_home = xq_solve_at(picked - SOLVE0, catalog_behind);
         catalog_behind = NULL;
@@ -3807,7 +3947,7 @@ again:
 /* Edexcel's words for a type, beside solve_keys' (AQA's search stays as it was) */
 static char const *edx_keys(int t)
 {
-    if(!board()->edx) return "";
+    if(!maths_board()->edx) return "";
     return t == XS_P3DATA ? "coding coded code codes grouped class classes interpolation interpolate linear percentile midpoint midpoints" :
         t == XS_NORMAL ? "conditional given median quartile quartiles percentile" : t == XS_BDIST ? "conditional given" :
         t == XS_FDRV ? "log logs letters integers integer distinct whole numbers equal twice" :
@@ -4024,7 +4164,7 @@ static uint32_t const *type_firsts(int t)
     static uint32_t (*first)[4];            /* (3 KB on the heap: the giac build's static RAM is full) */
     static bool edx;
     if(!first && !(first = calloc(XS_N, sizeof *first))) return any;
-    if(edx != board()->edx) { memset(first, 0, XS_N * sizeof *first); edx = board()->edx; }
+    if(edx != maths_board()->edx) { memset(first, 0, XS_N * sizeof *first); edx = maths_board()->edx; }
     if(!first[t][1]) { first[t][0] = firsts(solve_keys[t]); first[t][1] = firsts(xq_solve_name(t)); first[t][2] = firsts(edx_keys(t));
         for(char const *s = solve_keys[t], *p = s; *s; s++) if(s == p || s[-1] == ' ') first[t][3] |= PAIR(s[0], s[1]); }
     return first[t];
@@ -4068,11 +4208,11 @@ static int discrete_rows(char const *raw, int n)
     char q[80] = "", w[72];                 /* (as typed: a tableau is no table) */
     for(char const *p = raw; next_word(&p, w); ) if(!stop_word(w)) add_word(q, sizeof q, w);
     if(!strcasecmp(q, "table")) return n;
-    int own0 = sci_count() + sci_subjects(), at = 0, k = cs_term(q) ? 0 : n;
+    int own0 = sci_count() + NSJ, at = 0, k = cs_term(q) ? 0 : n;
     for(int s = 0; s < MISS; s++) for(int i = 0; i < cs_count() && at < 8; i++) {
         if(strcmp(cs_subject(i), "Discrete") || words_score(sci_score1, own0 + i, q) != s) continue;
         memmove(found + k + 1, found + k, (size_t)(n - k) * sizeof *found);
-        found[k++] = (uint16_t)(SCI0 + SCISUB + sci_subjects() + i);
+        found[k++] = (uint16_t)(SCI0 + SCISUB + NSJ + i);
         n++; at++;
     }
     return n;
@@ -4114,7 +4254,16 @@ static int solve_fill(char const *q)
         if(!dup) found[n++] = t1[i];
     }
     n = means_first(hq, found, n, true);
-    return os_extras ? discrete_rows(raw, n) : n;
+    if(!os_extras) return n;
+    n = discrete_rows(raw, n);
+    nh = home_sci(raw, found, n, false, true);          /* V200SUBJ: ... and what the subjects have for it, the others' behind them */
+    nh = home_sci(raw, found, nh, true, true);
+    for(int i = k = n; i < nh; i++) {                   /* (Discrete's are there) */
+        bool dup = false;
+        for(int j = 0; j < n; j++) dup |= found[j] == found[i];
+        if(!dup) found[k++] = found[i];
+    }
+    return k;
 }
 int catalog_solve_pick(void (*behind)(void), int last)
 {
@@ -4122,7 +4271,7 @@ int catalog_solve_pick(void (*behind)(void), int last)
     wq.gen++;
     char q[72] = "";
     int nq = 0, n = 0, sel = 0, top = 0, picked = -1;
-    bool fresh = true;
+    bool fresh = true, back = false;
     solve_pick = true;
     catalog_behind = behind;
     cat_under = true;
@@ -4131,14 +4280,18 @@ int catalog_solve_pick(void (*behind)(void), int last)
         if(fresh) {
             sel = top = 0;
             n = solve_fill(q);
+            if(*q || subject_maths()) n = others_row(found, others_apart(q, found, n));    /* V200SUBJ (with no A-level maths taken the whole list is what was asked for) */
+            else nother = 0;
             for(int i = 0; !*q && i < n; i++) if(found[i] == SOLVE0 + last) sel = i;
-            fresh = false;
+            if(back) sel = n - 1;
+            fresh = back = false;
             win_new = true;
         }
         if(sel < top) top = sel;
         if(sel >= top + POP_ROWS) top = sel - POP_ROWS + 1;
         draw_search(q, found, n, sel, top);
         int k = key_wait(), l = letter_of(k);
+        if(k == K_BACK && others_list(q, false)) { fresh = back = true; continue; }
         if(k == K_AC || k == K_BACK || k == K_CATALOG || k == K_HOME) break;     /* V110MERGE: HOME too (V110DAILY: HOME from any screen) */
         if(k == K_DEL) { if(nq) { q[--nq] = 0; fresh = true; } }
         else if(k == K_UP || k == K_DOWN) sel = list_step(k, sel, n);     /* V200HOLD */
@@ -4147,6 +4300,7 @@ int catalog_solve_pick(void (*behind)(void), int last)
         else if(k == K_OK || k == K_EXE) { if(n) {
             int it = found[sel];
             if(it >= SOLVE0 && it < SOLVE0 + XS_N) picked = it - SOLVE0;
+            else if(it == OTHERS) { others_list(q, true); fresh = true; }
             else { strcpy(pre_q, q); pre_item = it; break; }
         } }
         else if(l >= 0 && nq < 64) { q[nq++] = (char)('a' + l); q[nq] = 0; fresh = true; }

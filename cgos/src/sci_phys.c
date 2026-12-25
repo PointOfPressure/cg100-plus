@@ -1,4 +1,4 @@
-/* CG100+: Database > Physics: AQA A-level Physics 7408's calculations, its five options too (sci.h says how the forms work;
+/* CG100+: Physics on HOME: AQA A-level Physics 7408's calculations, its five options too (sci.h says how the forms work;
    the specification's sections and the form for each are in docs/reports/REPORT-sci-phys.md). Constants are those of AQA's
    Data and Formulae Booklet: c 3.00e8, h 6.63e-34, e 1.60e-19, G 6.67e-11, g 9.81, k 1.38e-23, R 8.31, NA 6.02e23 ...
    Angles are worked in degrees here whatever the calculator is set to; the row's unit can be rad. */
@@ -2534,8 +2534,5 @@ static sci_group_t const groups[] = {
     SCI_GROUP("Circular Motion, SHM", circular), SCI_GROUP("Thermal Physics", thermal), SCI_GROUP("Gravity, Electric Fields", fields), SCI_GROUP("Capacitors", capac), SCI_GROUP("Magnetic Fields, AC", magnet), SCI_GROUP("Nuclear Physics", nuclear),
     SCI_GROUP("Option: Astrophysics", astro), SCI_GROUP("Option: Medical", medic), SCI_GROUP("Option: Engineering", engin), SCI_GROUP("Option: Turning Points", turning), SCI_GROUP("Option: Electronics", electro),
 };
-/* a horseshoe magnet (the constants' row has the atom) */
-sci_subject_t const sci_phys = { "Physics", groups, N_(groups),
-    { 0, 0, 0, 0, 0, 0x3e1f0, 0x3e1f0, 0x3e1f0, 0x3e1f0, 0x3e1f0, 0x3f3f0, 0x1ffe0, 0x1ffe0, 0x0ffc0, 0x03f00, 0 },
-    { 0x3e1f0, 0x3e1f0, 0x3e1f0, 0x3e1f0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } };
+sci_subject_t const sci_phys = { "Physics", groups, N_(groups) };
 SCI_KEEP(sci_phys);

@@ -143,9 +143,11 @@ def fresh(keys, cfg=None, extra=None, app='os', binary=SIM):
 
 
 TITLES = ['Welcome to CG100+', 'Keys that matter', 'Solve a Question', 'Also new in 2.0.0', "Casio's own screens",
-          'Which exam board?', 'Your first choices']         # V110EDEXCEL: the exam board, a page of its own (v110edexceltest.py)
+          'What do you study?', 'Your first choices']        # V200SUBJ: the subjects and their boards, a page of its own (v200subjtest.py)
 TO = [' '.join(['RIGHT'] * i) for i in range(7)]
-HOME_FRAME = sim('', extra={'SIM_HOMEQ': '0'})[0]                  # HOME at start, the tour counted as shown (as every suite)
+TOO = ' '.join(['OK'] * 5 + ['UP', 'OK'])                          # OK alone to the last page: the subjects' page has its rows first, Next is above the first
+NEW = {'SIM_SUBJ': 'fresh'}                                        # ... as somebody who leaves the subjects as they are: A-level Maths, no icons
+HOME_FRAME = sim('', extra=dict(NEW, SIM_HOMEQ='0'))[0]            # HOME at start, the tour counted as shown (as every suite)
 VHOME = sim('', extra={'SIM_VANILLA': '1'})[0]
 W_SCREEN = 384
 
@@ -176,13 +178,13 @@ _, err, _, _ = fresh('', cg12)
 check('first: an old CG12 file shows it', title_of(err) == TITLES[0], title_of(err))
 o5, err, _, _ = fresh('', make_cfg(base, {WEL: VERSION}))
 check('first: a file with the flag set does not', o5 == HOME_FRAME and title_of(err) is None, title_of(err))
-o6, err = sim('', extra={'SIM_HOMEQ': '0'})
+o6, err = sim('', extra=dict(NEW, SIM_HOMEQ='0'))
 check('first: the other suites\' start (no SIM_ONBOARD): HOME', title_of(err) is None and o6 == HOME_FRAME)
 
 # 2. pages -----------------------------------------------------------------------------------
 frames = {}
 for i in range(7):
-    for how, keys in (('RIGHT', TO[i]), ('OK', TO[i].replace('RIGHT', 'OK')), ('EXE', TO[i].replace('RIGHT', 'EXE'))):
+    for how, keys in (('RIGHT', TO[i]), ('OK', TOO if i == 6 else TO[i].replace('RIGHT', 'OK')), ('EXE', (TOO if i == 6 else TO[i]).replace('RIGHT', 'EXE').replace('OK', 'EXE'))):
         if how != 'RIGHT' and i == 0:
             continue
         out, err, _, _ = fresh(keys)
@@ -192,7 +194,7 @@ for i in range(7):
             r = rights(err)
             check('pages: page %d: every row ends inside the screen' % (i + 1), r and max(r) <= W_SCREEN - 4, max(r or [0]))
             # the dots: 7 of them, 12 px a step, centred, the page shown a blue pill 14 wide (onboard.c)
-            x0 = 8 if i == 6 else (W_SCREEN - (7 * 12 + 8)) // 2     # V110FIXES: the last page: on the left, Start is in the middle
+            x0 = 8 if i >= 5 else (W_SCREEN - (7 * 12 + 8)) // 2     # V110FIXES: the last two pages: on the left, Next and Start are in the middle
             xs = [x0 + 12 * k + (8 if k > i else 0) for k in range(7)]
             px = [pixel(out, xs[k] + (6 if k == i else 2), 194 + 6 + 2) for k in range(7)]
             blue = [p is not None and p[2] > 200 and p[0] < 60 for p in px]
@@ -226,15 +228,15 @@ for i in range(7):
     check('skip: BACK on page %d: HOME' % (i + 1), out == HOME_FRAME and cfg and cfg[12 + WEL] == VERSION)
     out, err, cfg, _ = fresh((TO[i] + ' HOME').strip())
     check('skip: HOME on page %d: HOME' % (i + 1), out == HOME_FRAME and cfg and cfg[12 + WEL] == VERSION)
-out, err, cfg, _ = fresh('OK OK OK OK OK OK OK')
+out, err, cfg, _ = fresh(TOO + ' OK')
 check('skip: OK on every page ends on HOME (Start lit first)', out == HOME_FRAME and cfg and cfg[12 + WEL] == VERSION)
-out, err, cfg, _ = fresh('EXE EXE EXE EXE EXE EXE EXE')
+out, err, cfg, _ = fresh((TOO + ' OK').replace('OK', 'EXE'))
 check('skip: EXE the same', out == HOME_FRAME)
 out, err, _, _ = fresh('BACK 1')
 check('skip: HOME works after it (1 opens Calculate)', out != HOME_FRAME and title_of(err) is None)
 
 # 4. once ------------------------------------------------------------------------------------
-for how in ('BACK', 'HOME', 'OK OK OK OK OK OK OK', TO[3] + ' BACK'):
+for how in ('BACK', 'HOME', TOO + ' OK', TO[3] + ' BACK'):
     with tempfile.TemporaryDirectory() as st:
         e = {'SIM_STORE': st, 'SIM_ONBOARD': '1'}
         _, e1 = sim(how, extra=e)
@@ -251,7 +253,7 @@ check('choices: Theme, Power Mode, Start in CG100+, Question on HOME and Start',
 out, err, cfg, _ = fresh(TO[6] + ' OK')
 check('choices: Question on HOME is Off unless chosen (HOME without the cell)', out == HOME_FRAME and (cfg is None or cfg[12 + HQ] == 0), cfg and cfg[12 + HQ])
 out, err, cfg, _ = fresh(TO[6] + ' UP OK DOWN OK')
-check('choices: Question on HOME OK: On, saved, HOME has the cell', cfg and cfg[12 + HQ] == 1 and out != HOME_FRAME and out == sim('')[0], cfg and cfg[12 + HQ])
+check('choices: Question on HOME OK: On, saved, HOME has the cell', cfg and cfg[12 + HQ] == 1 and out != HOME_FRAME and out == sim('', extra=NEW)[0], cfg and cfg[12 + HQ])
 out, err, cfg, _ = fresh(TO[6] + ' UP OK OK DOWN OK')
 check('choices: ... OK again: Off', cfg and cfg[12 + HQ] == 0 and out == HOME_FRAME)
 check('choices: the values shown (Light, Normal)', 'Light' in t and 'Normal' in t, t)
@@ -292,19 +294,19 @@ check('choices: BACK in the Power Mode popup: the page, Normal kept', title_of(e
 
 # V110FIXES (Sayer, 21 Dec): Full Screen is a choice, On for a new setup (no CG100P.CFG), an existing file's value kept
 FD = {'SIM_FULLDEF': '1'}
-FHOME = sim('', extra={'SIM_HOMEQ': '0', 'SIM_FULL': '1'})[0]
+FHOME = sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1'))[0]
 out, err, cfg, _ = fresh(TO[6], extra=FD)
 check('full: a new setup starts in Full Screen, the row under Theme', ppm(out)[:2] == (396, 224) or 'Full Screen' in words(err), words(err))
 check('full: the row is second, under Theme', words(err).index('Full Screen') in (2, 3), words(err))
 out, err, cfg, _ = fresh(TO[6] + ' OK', extra=dict(FD, SIM_PANEL='1'))
 check('full: Start keeps it On: saved, HOME in Full Screen', cfg and cfg[6] == 1 and out == FHOME, cfg and cfg[6])
 out, err, cfg, _ = fresh(TO[6] + ' UP UP UP UP OK DOWN DOWN DOWN DOWN OK', extra=dict(FD, SIM_PANEL='1'))
-check('full: OK on it: Off, saved, HOME in Casio\'s frame', cfg and cfg[6] == 0 and out == sim('', extra={'SIM_HOMEQ': '0', 'SIM_PANEL': '1'})[0], cfg and cfg[6])
+check('full: OK on it: Off, saved, HOME in Casio\'s frame', cfg and cfg[6] == 0 and out == sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_PANEL='1'))[0], cfg and cfg[6])
 _, _, cfg2, _ = fresh(TO[6] + ' UP UP UP UP OK OK DOWN DOWN DOWN DOWN OK', extra=FD)
 check('full: OK twice: On', cfg2 and cfg2[6] == 1, cfg2 and cfg2[6])
 off_cfg = cfg
 out, err, cfg, _ = fresh('', cfg=off_cfg, extra=dict(FD, SIM_PANEL='1'))
-check('full: an existing CG100P.CFG with it Off stays Off (no tour again)', title_of(err) is None and out == sim('', extra={'SIM_HOMEQ': '0', 'SIM_PANEL': '1'})[0])
+check('full: an existing CG100P.CFG with it Off stays Off (no tour again)', title_of(err) is None and out == sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_PANEL='1'))[0])
 out, err, cfg, _ = fresh('', cfg=cfg2, extra={'SIM_PANEL': '1'})
 check('full: an existing CG100P.CFG with it On stays On', title_of(err) is None and out == FHOME)
 for th in ('Light', 'Dark', 'OLED', 'Femboy Dark'):
@@ -325,7 +327,7 @@ _, err = sim('SHIFT TOOLS OK RIGHT RIGHT', 'calc')
 check('reopen: ... its pages', title_of(err) == TITLES[2])
 _, err = sim('SHIFT TOOLS OK RIGHT BACK', 'calc')
 check('reopen: BACK: Help again', 'CG100+ Help' in words(err), words(err))
-_, err = sim('SHIFT TOOLS OK OK OK OK OK OK OK OK', 'calc')
+_, err = sim('SHIFT TOOLS OK ' + TOO + ' OK', 'calc')
 check('reopen: Start: Help again', 'CG100+ Help' in words(err), words(err))
 o1, _ = sim('SHIFT TOOLS EXE', 'calc')
 o2, _ = sim('', 'calc')
@@ -342,7 +344,7 @@ for q in ('welcome', 'tour', 'getting started', 'getting', 'introduction', 'tuto
 o, err = sim('CATALOG ' + word('welcome') + ' OK BACK', extra={'SIM_HOMEQ': '0'})
 check('reopen: BACK from the tour opened in search: the search again', o == sim('CATALOG ' + word('welcome'), extra={'SIM_HOMEQ': '0'})[0])
 o, err = sim('CATALOG ' + word('welcome') + ' OK BACK BACK', extra={'SIM_HOMEQ': '0'})
-check('reopen: ... BACK again: HOME', o == HOME_FRAME)
+check('reopen: ... BACK again: HOME', o == sim('', extra={'SIM_HOMEQ': '0'})[0])
 _, err = sim('SHIFT CATALOG ' + word('welcome'), 'calc')
 check('reopen: Calculate\'s search lists it', any(s == 'Welcome Tour' for s in words(err)), words(err))
 for q in ('tangent', 'solve', 'area', 'stationary points', 'normal distribution', 'differentiate', 'exam', 'theme', 'power',
@@ -438,7 +440,7 @@ if ready:
     ok, why = same_as_sim(got['last'], sim(TO[6], extra=FS)[0])
     check('emulator: the last page, as the simulator\'s', ok, why)
     # (V200COUNTRY: a new CG100+ takes the OS's country: International in this flash)
-    ok, why = same_as_sim(got['again'], sim('', extra={'SIM_HOMEQ': '0', 'SIM_FULL': '1', 'SIM_COUNTRY': 'int'})[0])
+    ok, why = same_as_sim(got['again'], sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1', SIM_COUNTRY='int'))[0])
     check('emulator: BACK, Exit CG100+, started again: HOME (the flag read back from storage)', ok, why)
     if os.path.exists(GIACB) and os.path.exists(SIMG):
         ok, why = same_as_sim(got['giac-page3'], sim(TO[2], extra=FS, binary=SIMG)[0])

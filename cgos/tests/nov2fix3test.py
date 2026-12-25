@@ -5,6 +5,7 @@ Search words are typed as letter keys (A=XTT ... Z=0, space=DOT).
     python3 tests/nov2fix3test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'

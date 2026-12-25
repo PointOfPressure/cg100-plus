@@ -2038,7 +2038,7 @@ static bool de_second(cx P2, cx P1, cx P0, cx F, cx x0, cx y0, cx d0, int far, b
 static bool t_fde(A, uint8_t const *ch)
 {
     int k = ch[0] < 12 ? ch[0] : 0;
-    char const *dl = de_dep[k], *il = de_ind[k];
+    char const *dl = de_letter(k, false), *il = de_letter(k, true);
     int ds = de_sym(dl), is = de_sym(il);
     bool ok = true;
     cx v[8];

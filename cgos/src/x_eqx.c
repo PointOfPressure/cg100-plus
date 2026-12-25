@@ -29,6 +29,7 @@
 #include "eqapp.h"
 #include "settings.h"
 #include "board.h"
+#include "subject.h"
 #include "x_eqx.h"
 #include "x_solve.h"
 #include "vars.h"
@@ -2231,7 +2232,7 @@ extern void more_type_in_eforms(void) __attribute__((error("a type of MORES has 
 static int more_at = -1;            /* where they start: EXE goes past them to Execute, as in the form without them (UP reaches them) */
 static int more_of(int t)           /* type t's place in more[]; -1: it keeps its form */
 {
-    for(int i = 0; i < NMORE; i++) if(more[i].t == t) return more[i].both || board()->edx ? i : -1;
+    for(int i = 0; i < NMORE; i++) if(more[i].t == t) return more[i].both || xs_board(t)->edx ? i : -1;
     return -1;
 }
 static form_t const *sform(int t)      /* type t's form, with the exam board (the ladder and the types after it: Edexcel's only) */
@@ -2241,7 +2242,7 @@ static form_t const *sform(int t)      /* type t's form, with the exam board (th
     static int used;
     if((0 MORES(MORE_ROWS)) > (int)(sizeof ef / sizeof *ef)) more_rows_dont_fit_ef();
     if(0 MORES(MORE_TWICE)) more_type_in_eforms();
-    if(board()->edx && t < (int)(sizeof eforms / sizeof *eforms) && eforms[t].f) return &eforms[t];
+    if(xs_board(t)->edx && t < (int)(sizeof eforms / sizeof *eforms) && eforms[t].f) return &eforms[t];
     if(t == XS_VTGRAPH && board_gcse()) return &gcse_vt;
     int i = more_of(t), n = sforms[t].nf;
     if(i < 0) return &sforms[t];
@@ -5946,9 +5947,8 @@ int xq_solve_options(int t, int i)
     return n;
 }
 #endif
-bool xq_solve_form(int t)
+static bool solve_form(int t)
 {
-    if(t < 0 || t >= XS_N) return false;
     if(t == XS_DISCR) return dm_run();
     if(t != solve_t) {
         for(int k = 0; k < MAXF; k++) { m2_free(fx[X_SOLVE][k]); fx[X_SOLVE][k] = NULL; }
@@ -5977,18 +5977,39 @@ bool xq_solve_form(int t)
     pasted = NULL;
     return home;
 }
+/* V200SUBJ: the board of its subject answers while it is open (board.h) */
+bool xq_solve_form(int t)
+{
+    if(t < 0 || t >= XS_N) return false;
+    /* (Further Maths is a part of its own: read here, before its form is drawn, not when EXE is pressed) */
+    if(XS_FURTHER(t) && t != XS_FDRV && t != XS_DISCR && !PART_READY(furth, NULL)) return false;
+    int was = subject_use(xs_subject(t));
+    bool home = solve_form(t);
+    subject_use(was);
+    return home;
+}
+
+static int first_lit = -1;
 bool xq_solve(void (*behind)(void))
 {
     LATE(solve);
     bool home = false;
     while(1) {
-        int t = catalog_solve_pick(behind, solve_t);
+        int t = catalog_solve_pick(behind, first_lit >= 0 ? first_lit : solve_t);
+        first_lit = -1;
         if(t == -2) { calc_search(behind); home = true; break; }     /* V110MATHS1: what HOME's search opens */
         if(t < 0) break;
         if(xq_solve_form(t)) { home = true; break; }
     }
     carry_live = xs_carry_curve();          /* V1SOLVE2: what a solution carries ends with the visit (V200AQAMATHS: but the curve) */
     return home;
+}
+
+/* V200SUBJ: the types with t lit: a subject found by its name (subject.c) */
+bool xq_solve_from(int t, void (*behind)(void))
+{
+    first_lit = t;
+    return xq_solve(behind);
 }
 
 /* V1SOLVE2: one type, from HOME's search (PULLEY); BACK from its setup goes to the types, as Solve a Question */

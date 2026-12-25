@@ -8,6 +8,7 @@
 #include "eval.h"
 #include "settings.h"
 #include "board.h"
+#include "subject.h"
 #include "numfmt.h"
 #include "osfont.h"
 #include "badges.h"
@@ -32,14 +33,15 @@
     [SI_ANIM] = 1, [SI_SPEED] = 1, [SI_3DAXES] = 1, [SI_BOX] = 1, [SI_3DLABEL] = 1, \
     [SI_ANGLEUNIT] = 1, [SI_LENUNIT] = 8, [SI_GEO_GRID] = 1, [SI_GEO_AXES] = 1, [SI_POWERMODE] = 1, [SI_LOWER] = 1, \
     [SI_OFFANIM] = 1, [SI_BATTWARN] = 1, [SI_MENUANIM] = 1, [SI_ANIMSPEED] = 1, \
-    [SI_CARET] = 2, [SI_CARETBLINK] = 1 }
+    [SI_CARET] = 2, [SI_CARETBLINK] = 1, \
+    [SI_SUBJ ... SI_SUBJ_LAST] = SUBJ_NO, [SI_SUBJ + SJ_MATHS] = SUBJ_ON(BD_AQA) }
 uint8_t set_v[SI_COUNT] = FACTORY;
 static uint8_t const factory[SI_COUNT] = FACTORY;
 int32_t set_gridspace = 100;
 
 //--- The items -----------------------------------------------------------------------
 
-enum { T_TOG, T_LIST, T_DISP, T_FRAC, T_X10, T_FMT, T_COL, T_SKETCH, T_VALUE, T_THEME };
+enum { T_TOG, T_LIST, T_DISP, T_FRAC, T_X10, T_FMT, T_COL, T_SKETCH, T_VALUE, T_THEME, T_SUBJ };
 /* opts: the options, '\n' between them; "Long=Short" when the main list
    shows a shorter name */
 typedef struct { char const *label; char const *opts; uint8_t type; } sdef_t;
@@ -122,7 +124,8 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_CARET]      = { "Smooth Cursor", "Off\nSlow\nMedium\nFast", T_LIST },          /* V200CARET */
     [SI_CARETBLINK] = { "Blink", "Casio\nFade\nPulse\nSolid", T_LIST },
     [SI_CARETSHAPE] = { "Shape", "Casio\nThin\nBlock\nOutline\nUnderline", T_LIST },
-    [SI_BOARD]      = { "Exam Board", BOARD_LIST, T_LIST },        /* V110EDEXCEL */
+    [SI_BOARD]      = { "Exam Board", NULL, T_SUBJ },              /* V200SUBJ: the maths' one; My Subjects (subject.c) */
+    [SI_SUBJ ... SI_SUBJ_LAST] = { "Subject", NULL, T_VALUE },
     [SI_LANG]       = { "Language", NULL, T_VALUE },             /* V200LANG: not a row (lang.c) */
     [SI_REGION]    = { "Country", NULL, T_VALUE },              /* V200COUNTRY: not a row (country.c) */
     [SI_OSSAVE]     = { "Saved by the OS", NULL, T_VALUE },
@@ -208,6 +211,7 @@ static int count_opts(int item)
     case T_FMT:    return 2;
     case T_COL:    return POPUP_COLOURS;
     case T_SKETCH: return 5;
+    case T_SUBJ:
     case T_VALUE:  return 256;
     case T_THEME:  return theme_count;
     }
@@ -303,7 +307,7 @@ void os_save_due(void)
 
 bool settings_unsaved(void)
 {
-    return cfg_dirty || files_dirty || hook_due || save_busy(&cfg_file) || oshook_busy();
+    return cfg_dirty || files_dirty || hook_due || subject_took || save_busy(&cfg_file) || oshook_busy();
 }
 
 bool set_full_waits;
@@ -337,6 +341,7 @@ bool settings_flush_step(void)
 {
     if(save_busy(&cfg_file)) save_step(&cfg_file);
     else if(cfg_dirty) { cfg_dirty = false; cfg_write(); }
+    else if(subject_took) subject_take_done();      /* V200SUBJ: the installer's answers are in the settings now */
     else if(files_dirty) { files_dirty = false; hook_due = true; settings_start_sync(); }
     else if(hook_due) { hook_due = false; oshook_begin(); }
     else return oshook_step();
@@ -482,13 +487,14 @@ void calc_load_settings(void)
        || c->count >= CFG_VALUES + CFG_MORE || c->sum != checksum(c) || c->full > 1 || c->backlight > 34
        || c->gridspace < 1 || c->gridspace > 100000)
         return;                     /* corrupt or foreign: factory settings */
-    if(c->count > SI_BOARD && c->v[SI_BOARD] >= NBOARDS) c->v[SI_BOARD] = BOARD_AQA;      /* (a board of a later version: the other settings stay) */
     int n = c->count < CFG_VALUES ? c->count : CFG_VALUES;
     for(int i = 0; i < n; i++)
         if(c->v[i] >= count_opts(i) && !(i == SI_THEME && c->v[i] >= TH_CUSTOM && c->v[i] < TH_EDIT)) return;     /* (V110MYTHEME: a custom theme) */
     memcpy(set_v, c->v, n);
     for(int i = CFG_VALUES; i < SI_COUNT && i - CFG_VALUES < u.f.n; i++)
         if(u.f.v[i - CFG_VALUES] < count_opts(i)) set_v[i] = u.f.v[i - CFG_VALUES];
+    /* V200SUBJ: from before the list. A board of a later version: AQA, the other settings stay */
+    if(c->count < CFG_VALUES || CFG_VALUES + u.f.n <= SI_SUBJ || !set_v[SI_SUBJ]) subject_carry(c->count > SI_BOARD ? set_v[SI_BOARD] : -1);
     set_gridspace = c->gridspace;
     os_full_screen = c->full;
     os_backlight = c->backlight;
@@ -607,7 +613,7 @@ static int choose(int it, void (*behind)(void))
 {
     char title[48], names[10][24];
     popitem_t o[10];
-    int n = it == SI_BOARD ? board_count() : count_opts(it), cur = it == SI_BOARD ? (int)(board() - boards) : set_v[it];
+    int n = count_opts(it), cur = set_v[it];
     if(n > 10) n = 10;
     for(int k = 0; k < n; k++) {
         o[k].value = NULL;
@@ -715,7 +721,7 @@ void settings_run_at(uint8_t const *items, int n, int sel0, void (*behind)(void)
             calc_save_settings();
         }
         for(int i = 0; i < n; i++) {
-            int it = items[i], v = it == SI_BOARD ? (int)(board() - boards) : set_v[it];
+            int it = items[i], v = set_v[it];
             row[i].label = defs[it].label;
             row[i].value = NULL;
             row[i].flags = POP_CHEVRON;
@@ -726,6 +732,7 @@ void settings_run_at(uint8_t const *items, int n, int sel0, void (*behind)(void)
             case T_FRAC: row[i].value = v ? NULL : "\x01"; break;
             case T_X10:  row[i].value = x10_vals[v % 3]; break;
             case T_FMT:  row[i].value = v ? "Menu" : "Toggle"; break;
+            case T_SUBJ: row[i].value = maths_board()->name; break;
             case T_VALUE: {
                 /* Grid Space, in hundredths: "1", "0.5", "12.25" */
                 char *p = vals[i];
@@ -751,6 +758,7 @@ void settings_run_at(uint8_t const *items, int n, int sel0, void (*behind)(void)
         if(t == T_TOG) { set_v[it] = !set_v[it]; push(); continue; }    /* EZ3: push: the screen behind shows it at once */
         if(t == T_VALUE) continue;           /* Grid Space: typing it is not done yet */
         if(t == T_DISP) { display_menu(behind); if(popup_exit_key == K_SETTINGS) break; continue; }
+        if(t == T_SUBJ) { subject_page(); continue; }      /* V200SUBJ (HOME there: the next key is HOME again, keywait.c) */
         int c = choose(it, behind);
         if(c < 0 && popup_exit_key == K_SETTINGS) break;
         if(c >= 0) set_v[it] = (uint8_t)c;
@@ -871,14 +879,15 @@ static srow_t const sys_rows[] = {
     { "Behind Menus", "Display Settings", "dim dimmed darken dark darker shadow background grid dots menu popup", W_CG, SP_DISPLAY, SI_BEHIND },    /* V200DIM */
     { "Exam Board", "Calculate Settings", "exam board aqa edexcel pearson specification gcse 8300 1ma1", W_CG, SP_CALC, SI_BOARD },   /* V110EDEXCEL */
     { "Old Calculations", "Calculate Settings", "copy history redo repeat rerun again work out", W_CG, SP_CALC, SI_OLDEXE },   /* V200STOP */
-    /* CG100+ (its page) and Level stay last: left out of search while the Advanced tube adds nothing (adv_count) */
+    { "My Subjects", "System > CG100+", "subject study studying take exam board aqa edexcel ocr mei gcse", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
+    /* Level stays after it: left out of search while the Advanced tube adds nothing (adv_count) */
     { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },
     /* GIAC2: giac Digits last: listed only in the Advanced tube of a giac build (adv_digits_shown) */
     { "giac Digits", "Calculate Settings", "giac digits decimal places precision accuracy", W_CG, SP_CALC, SI_GIACDIGITS },
 };
 #define NSYS (int)(sizeof sys_rows / sizeof *sys_rows)
-#define NSYS_SHOWN (NSYS - (adv_count() ? 0 : 2) - (adv_digits_shown() ? 0 : 1))
+#define NSYS_SHOWN (NSYS - (adv_count() ? 0 : 1) - (adv_digits_shown() ? 0 : 1))
 #define NAPP_MAX 72
 static struct { uint8_t item, app, row; } app_rows[NAPP_MAX];
 static int napp = -1;

@@ -17,6 +17,7 @@
    COMPOS): the hits, and EXE opening the form / typing 1/tan(. + off: none of the extras.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)

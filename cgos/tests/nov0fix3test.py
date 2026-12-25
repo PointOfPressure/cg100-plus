@@ -14,6 +14,7 @@ Equation > Solver (80K=4x80K^2) lost 9 marks because Working was only behind TOO
     python3 tests/nov0fix3test.py [-v] [--record MAINSIM]     (--record: write the + off hashes from main's sim)
 Prints 'passed N of M'."""
 import hashlib, os, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'

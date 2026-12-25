@@ -11,6 +11,7 @@ replayed from HOME (SIM_APP=os, + on, Degree) with a novice's keys.
   rootpat, mdet), no category-word or mid-word matches, single letters match nothing, every row fits in full.
     python3 tests/nov3fix3test.py [-v]"""
 import hashlib, os, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))

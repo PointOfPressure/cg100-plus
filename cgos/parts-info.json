@@ -6,7 +6,31 @@
    "about": "Solve a Question, its tools in Equation, Distribution, Calculate and Graph&Table, and the formula forms",
    "default": true,
    "required": true,
-   "needs": []
+   "needs": [],
+   "subject": "maths",
+   "level": "A-level",
+   "boards": [
+    "aqa",
+    "edexcel"
+   ]
+  },
+  "CGFURTH.CGP": {
+   "title": "Further Maths",
+   "about": "Further Maths in Solve a Question: AQA (7367) and the options of Edexcel, OCR and OCR MEI",
+   "default": true,
+   "required": false,
+   "needs": [
+    "CGMATHS.CGP"
+   ],
+   "subject": "further",
+   "level": "A-level",
+   "boards": [
+    "aqa",
+    "edexcel",
+    "ocr",
+    "mei",
+    "all"
+   ]
   },
   "CGPYTHON.CGP": {
    "title": "Python",
@@ -15,36 +39,85 @@
    "required": false,
    "needs": []
   },
-  "CGSCI.CGP": {
-   "title": "Sciences",
-   "about": "Database > Chemistry, Biology and Physics",
+  "CGBIO.CGP": {
+   "title": "Biology",
+   "about": "Biology on HOME: AQA A-level (7402)",
    "default": true,
    "required": false,
-   "needs": []
+   "needs": [],
+   "subject": "biology",
+   "level": "A-level",
+   "boards": [
+    "aqa"
+   ]
+  },
+  "CGCHEM.CGP": {
+   "title": "Chemistry",
+   "about": "Chemistry on HOME: AQA A-level (7405)",
+   "default": true,
+   "required": false,
+   "needs": [],
+   "subject": "chemistry",
+   "level": "A-level",
+   "boards": [
+    "aqa"
+   ]
+  },
+  "CGPHYS.CGP": {
+   "title": "Physics",
+   "about": "Physics on HOME: AQA A-level (7408)",
+   "default": true,
+   "required": false,
+   "needs": [],
+   "subject": "physics",
+   "level": "A-level",
+   "boards": [
+    "aqa"
+   ]
   },
   "CGGCSE.CGP": {
    "title": "GCSE Maths",
-   "about": "Exam Board: GCSE, with Database > GCSE Maths (AQA 8300 and Edexcel 1MA1, Higher)",
+   "about": "GCSE Maths on HOME: Higher, AQA (8300) and Edexcel (1MA1)",
    "default": true,
    "required": false,
    "needs": [
     "CGMATHS.CGP"
+   ],
+   "subject": "gcse",
+   "level": "GCSE",
+   "boards": [
+    "aqa",
+    "edexcel"
    ]
   },
   "CGCS.CGP": {
    "title": "Computer Science",
-   "about": "Database > Computer Science (AQA 7517), and Base-N's TOOLS",
+   "about": "Computer Science on HOME: AQA A-level (7517); and Base-N's TOOLS",
    "default": true,
    "required": false,
-   "needs": []
+   "needs": [],
+   "subject": "computing",
+   "level": "A-level",
+   "boards": [
+    "aqa"
+   ]
   },
   "CGDISC.CGP": {
    "title": "Discrete",
-   "about": "Solve a Question > Further: Discrete (AQA Further Maths 7367; Edexcel's and OCR's Decision Maths)",
+   "about": "Solve a Question > Further: Discrete (AQA Further Maths 7367; Edexcel's Decision Maths, OCR's Discrete, MEI's Algorithms)",
    "default": true,
    "required": false,
    "needs": [
     "CGCS.CGP"
+   ],
+   "subject": "further",
+   "level": "A-level",
+   "boards": [
+    "aqa",
+    "edexcel",
+    "ocr",
+    "mei",
+    "all"
    ]
   },
   "CGAPPS.CGP": {

@@ -523,9 +523,18 @@ char *py_file_text(char const *name, int *n)
     return t;
 }
 
+/* V200REAL: with the + on, what really failed; Casio's app has one message for all of it */
+static void no_memory(void (*behind)(void)) { popup_message(os_extras ? "Not enough memory" : "Memory ERROR", NULL, behind); }
+
 static bool save(void)
 {
-    if(file_write_exact(fname, ed, ed_n) < 0) { popup_message("Memory ERROR", NULL, editor_behind); return false; }
+    int rc = file_write_exact(fname, ed, ed_n);      /* (-101: no memory for it, lib/files.c) */
+    if(rc < 0) {
+        if(!os_extras) popup_message("Memory ERROR", NULL, editor_behind);
+        else if(rc == -101) popup_message("Not saved", "Not enough memory", editor_behind);
+        else popup_message3("Not saved", "Storage full, or the", "name is too long.", editor_behind);
+        return false;
+    }
     dirty = false;
     return true;
 }
@@ -1344,7 +1353,7 @@ static bool run_script(bool import)
     else row_text(SK_OUT, "* SHELL Initialized *");
     if(!py_start()) {
         tab = T_EDIT;
-        popup_message("Memory ERROR", NULL, editor_behind);
+        no_memory(editor_behind);
         return false;
     }
     running = false;
@@ -1613,7 +1622,7 @@ static bool open_app(void)
 os_next_t python_run(void)
 {
     home = false;
-    if(!is_open && !open_app()) { popup_message("Memory ERROR", NULL, os_clear); return GO_HOME; }
+    if(!is_open && !open_app()) { no_memory(os_clear); return GO_HOME; }
     popup_bar_end = 346;                /* (measured: every list and question of this app) */
     while(!home && is_open) {
         if(py_drawn) drawing();

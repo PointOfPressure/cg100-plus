@@ -1,5 +1,5 @@
 /* V200FMOPTS: the Further Maths options of every board (OCR MEI Extra Pure, OCR A Additional Pure, Edexcel Further Pure 1
-   and 2), part of x_solve.c, with the helpers of x_further.h, x_further2.h and x_aqafm.h: recurrence relations, surfaces,
+   and 2), part of x_furth.c, with the helpers of x_further.h, x_further2.h and x_aqafm.h: recurrence relations, surfaces,
    groups, binary operations. x_fmopts2.h: number theory, counting, series, substitutions. x_fnum.h: Numerical Methods.
    Every answer is checked by numbers before it is shown; tables and lists are on the heap. */
 
@@ -888,7 +888,6 @@ typedef struct {
 } grp_t;
 static char const *const digs_sup[10] = { "\xe5\xc0", "\xe5\xc1", "\xe5\xc2", "\xe5\xc3", "\xe5\xc4", "\xe5\xc5", "\xe5\xc6", "\xe5\xc7", "\xe5\xc8", "\xe5\xc9" };
 static char const *sup_n(int k) { static char b[4][14]; static int j; j = (j + 1) & 3; char d[8]; snprintf(d, sizeof d, "%d", k); b[j][0] = 0; for(char *p = d; *p; p++) strcat(b[j], digs_sup[*p - '0']); return b[j]; }
-static char const *sub_n(int k) { static char b[4][14]; static int j; j = (j + 1) & 3; char d[8]; snprintf(d, sizeof d, "%d", k); int n = 0; for(char *p = d; *p; p++) { b[j][n++] = (char)0xe5; b[j][n++] = (char)(0xd0 + *p - '0'); } b[j][n] = 0; return b[j]; }
 /* the table as a row of the Working, its header the elements */
 static void grp_table(grp_t const *g)
 {

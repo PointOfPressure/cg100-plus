@@ -2702,7 +2702,7 @@ static void trig_first(void)
     if(!os_extras || ev_angle == ANGLE_RAD || gt_xmin != nw[0] || gt_xmax != nw[1] || gt_xscl != nw[2]
        || gt_ymin != nw[3] || gt_ymax != nw[4] || gt_yscl != nw[5]) return;
     bool any = false;
-    for(int i = 0; i < NFUNC; i++) {
+    for(int i = 0; i < gt_nfn; i++) {
         char t[256];
         if(!gt_yfn(i)) continue;
         m2_to_ascii(gt_fn[i].e, t, sizeof t);

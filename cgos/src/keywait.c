@@ -21,6 +21,7 @@
 #include "theme.h"
 #include "batt.h"
 #include "settings.h"
+#include "subject.h"
 #include "menuanim.h"
 #include "batlog.h"
 #include "tlog.h"
@@ -30,6 +31,7 @@
 #include "keepscr.h"
 #include "caret.h"
 #include "coldstr.h"
+#include "stall.h"
 #include <stdlib.h>
 #include <string.h>
 #ifndef M2_HOST
@@ -55,6 +57,7 @@
    again after a reset (or after the OS restarted on ON) it opens that app, in
    the state it was saved with. */
 int os_cur_app = -1;            /* main.c: the app running, -1 on HOME */
+int os_cur_subject = -1;
 int os_last_app = -1;           /* V1APPS: main.c: the app opened last (an app keeps its place only if
                                    it is opened again next, as on the OS) */
 static bool shift_on;
@@ -422,7 +425,7 @@ static void power_off(bool autooff)
     on_log_end();
     batlog_off();               /* BATLOG1: the reading just before the off (in the file if it is written now) */
     undim_count();              /* (the off is not dimmed time) */
-    vars_resume = os_cur_app;
+    vars_resume = os_cur_subject >= 0 ? APP_COUNT + os_cur_subject : os_cur_app;
     pt_settled();               /* V200BOOT: the OS keeps its two times in flash as it powers off */
     if((set_v[SI_OSSAVE] & 1) && !own && !off_quiet) {    /* V200COUNTRY: the OS saves its own in this off (os_save_due) */
         set_v[SI_OSSAVE] &= ~1;
@@ -858,7 +861,7 @@ int os_key_filter(int k)
         keypad_mod_clear();
         return k == K_BACK ? K_UNDO : K_REDO;
     }
-    ELOG(elog_key);             /* V101CRASH: an error from here on is another event */
+    ELOG(elog_key, k);           /* V101CRASH: an error from here on is another event */
     /* V200SNAP: how long this key waited, and for what (tlog.h): right after a step of our own it may have come at any
        point of it */
     bool behind = (int)(cg_ms() - step_end) < 5;
@@ -991,13 +994,13 @@ void os_idle_step(void)
     }
 }
 
-/* the app to open at start instead of HOME (after an off), or -1 */
+/* the app to open at start instead of HOME (after an off), APP_COUNT + a subject (V200SUBJ), or -1 */
 int os_resume_app(void)
 {
     vars_init();
     int a = vars_resume;
     vars_resume = -1;
-    return a >= 0 && a < APP_COUNT ? a : -1;
+    return a >= 0 && a < APP_COUNT + NSJ ? a : -1;
 }
 
 #ifndef M2_HOST
@@ -1111,6 +1114,7 @@ static int taken(int k)
 static uint32_t wait_end;
 static bool wait_start(void)    /* true: an off the app had taken the SHIFT of */
 {
+    stall_back();
     key_del_repeats = key_accel = os_extras;        /* KEYS1 (lib/keys.c) */
     os_wait_begin();
     uint32_t now = cg_ms();

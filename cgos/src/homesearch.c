@@ -56,7 +56,7 @@ hs_row_t const hs_rows[] = {
     { "System", "settings setup version", HS_APP, 0, 18, 0 },
     { "E-CON5", "econ", HS_APP, 0, 20, 0 },
 
-    /* Database's three doors */
+    /* Database's own doors (Formulae is found by its topics) */
     { "Periodic Table  Database", "element chemistry atomic atom", HS_DB, 0, 0, 0 },
     { "Physical Constants  Database", "constant physics", HS_DB, 0, 1, 0 },
     { "My files  Database", "note document picture photo pdf own revision",

@@ -133,6 +133,9 @@ home_solve.png:
 home_link.png:
   custom-type: skip
 
+home_subj.png:
+  custom-type: skip
+
 link_pics.png:
   custom-type: skip
 

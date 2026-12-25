@@ -56,7 +56,7 @@ static bool ascii_of(cx v, char *out, int size)
 /* a Working or answer row: text, a value, text... %k marks, as cas_work_text's */
 static void work1(char const *txt, cx const *ref, int n) { cas_work_text("", txt, ref, n); }
 #define WK(txt, ...) work1(txt, (cx[]){ __VA_ARGS__ }, sizeof((cx[]){ __VA_ARGS__ }) / sizeof(cx))
-static double ev1(cx f, int v, double x) { return (ev_at)(f, v, x, -1, 0); }
+double ev1(cx f, int v, double x) { return (ev_at)(f, v, x, -1, 0); }
 #define at(f, v, x) ev1(f, v, x)
 static cx eq0(cx f) { return c_rel(R_EQ, f, c_int(0)); }
 static bool zero(cx f) { cx s = cas_simplify(cas_expand(f)); return !cas_error && c_is(s, 0); }

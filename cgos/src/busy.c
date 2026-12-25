@@ -11,6 +11,7 @@
 #include "theme.h"
 #include <string.h>
 #include "cg.h"
+#include "stall.h"
 
 extern uint32_t const psa_busy[4][22];      /* probsim_anim_data.c: its four turns, 30 x 22 */
 bool busy_quiet;
@@ -20,6 +21,7 @@ static int busy_x(void) { return FR_X + (FR_W > 384 ? FR_W - 30 : 354); }
 void busy_draw(int phase)
 {
     int x = busy_x();
+    STALL_ALIVE();
     drect(x, FR_Y + 1, x + 29, FR_Y + 22, OS_BLACK);
     for(int j = 0; j < 22; j++) {
         uint32_t r = psa_busy[phase & 3][j];
@@ -125,6 +127,7 @@ bool work_look(void)
     if(sim_work_looks) sim_work_look();
     if(work_halt) return true;
 #endif
+    STALL_ALIVE();
     if(++looks & 3) return false;       /* (the clock and the icon: one look in four) */
     work_turn();
     return false;

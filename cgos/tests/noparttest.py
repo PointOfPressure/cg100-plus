@@ -13,8 +13,9 @@ def check(name, ok, info=''):
     global passed, total
     total += 1; passed += bool(ok)
     if not ok or '-v' in sys.argv: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, str(info)[:400] if not ok else ''))
-MATHS, PYTHON, SCI, GCSE, CS, DISC, APP2 = 'cas,solve,formula', 'python,pyplus', 'lab,phys', 'gcse', 'cs', 'disc', 'apps'
-ALL = ','.join((MATHS, PYTHON, SCI, GCSE, CS, DISC, APP2))
+MATHS, PYTHON, SCI, GCSE, CS, DISC, APP2 = 'cas,solve,formula', 'python,pyplus', 'bio,chem,phys', 'gcse', 'cs', 'disc', 'apps'
+FURTH = 'furth'
+ALL = ','.join((MATHS, FURTH, PYTHON, SCI, GCSE, CS, DISC, APP2))
 def run(keys, no='', board=0, **env):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD=str(board), **env)
@@ -34,10 +35,14 @@ boards = lambda r: [x for x in r['t'] if x in ('AQA', 'Edexcel', 'GCSE')]
 for what, no in (('GCSE Maths', GCSE), ('A-level Maths', MATHS)):
     check('%s not installed: Exam Board GCSE counts as AQA' % what, shown(run(ROW, no, 2)) == 'AQA' and shown(run(ROW, '', 2)) == 'GCSE')
     check('... Edexcel stays Edexcel', shown(run(ROW, no, 1)) == 'Edexcel')
-    check('... its list and the welcome tour have the other two', boards(run(ROW + 'EXE', no)) == ['AQA', 'Edexcel'] == boards(run('RIGHT RIGHT RIGHT RIGHT RIGHT', no, SIM_ONBOARD='1')))
+    if no == MATHS:                         # (a tick and nothing to choose until its part is there)
+        check('... My Subjects and the welcome tour say so, with no list', all(r['t'][1:3] == ['A-level Maths', 'Not installed'] and not boards(r) for r in (run(ROW + 'EXE EXE', no), run('RIGHT RIGHT RIGHT RIGHT RIGHT OK', no, SIM_ONBOARD='1'))))
+    else:
+        check('... its list and the welcome tour have the other two', boards(run(ROW + 'EXE EXE', no))[-2:] == ['AQA', 'Edexcel'] == boards(run('RIGHT RIGHT RIGHT RIGHT RIGHT OK', no, SIM_ONBOARD='1'))[-2:])
     check('... and all is as with AQA', all(run(k, no, 2)['img'] == run(k, no, 0)['img'] for k in ('HOME SQRT', 'HOME 1 5 EXE SHIFT FORMAT UP', ROW)))
 with tempfile.TemporaryDirectory() as st:
-    run(ROW + 'EXE DOWN DOWN EXE BACK HOME', SIM_STORE=st)
+    DROP = 'OK OK OK UP OK '                  # (Not taken: the last row of a subject's boards)
+    run(ROW + 'EXE ' + DROP + 'DOWN ' + DROP + 'UP UP OK OK BACK HOME', SIM_STORE=st)      # (GCSE Maths and no A-level maths)
     r = run(ROW + 'DOWN DOWN EXE BACK HOME', GCSE, SIM_STORE=st)        # (another setting is changed while it is away: the file is written)
     check('GCSE was chosen, its part taken away: AQA', shown(run(ROW, GCSE, SIM_STORE=st)) == 'AQA')
     check('... put back: GCSE again', shown(run(ROW, SIM_STORE=st)) == 'GCSE')
@@ -70,12 +75,12 @@ r = run('HOME POW NEXTTAB', PYTHON)
 check('Python not installed: said', "Can't open Python" in r['t'] and "It isn't installed" in r['t'], j(r))
 check('... and the editor is as before', run('HOME POW 1 2 3', PYTHON)['img'] == run('HOME POW 1 2 3')['img'])
 
-#--- Computer Science: Database's last row, the search, Base-N's TOOLS
-a, b = run('HOME SQRT UP'), run('HOME SQRT UP', CS)
-check("Computer Science not installed: not in Database's list", 'Computer Science' in a['t'] and 'Computer Science' not in b['t'] and 'Physics' in b['t'], j(b))
+#--- Computer Science: its icon on HOME, the search, Base-N's TOOLS
+a, b = run('UP'), run('UP', CS)
+check('Computer Science not installed: not on HOME', 'Comp Science' in a['t'] and 'Comp Science' not in b['t'] and 'Physics' in b['t'], j(b))
 for w, name in (('TURING', 'Turing Machine'), ('HASH TABLE', 'Hash Table'), ('COMPUTER SCIENCE', 'Computer Science'), ('STATE MACHINE', 'Finite State Machine')):
     a, b = run(find(w)), run(find(w), CS)
-    check('%s: in the search with it, not without' % w, any(name in x for x in a['t'][1:]) and b['rc'] == 0 and not any(name in x or 'Computer Science' in x for x in b['t'][1:]), j(b))
+    check('%s: in the search with it, not without' % w, any(name in x for x in a['t'][1:]) and b['rc'] == 0 and not any((name in x or 'Computer Science' in x or 'Comp Science' in x) and not x.endswith('  My Subjects') for x in b['t'][1:]), j(b))       # (the subject itself is found: My Subjects says it isn't installed)
 bn = 'HOME SQUARE TOOLS'
 a, b = run(bn), run(bn, CS)
 check("Base-N's tools: said", 'Computer Science' in a['t'] and "Can't open Computer Science" in ' '.join(b['t']) and "It isn't installed" in b['t'], j(a) + ' / ' + j(b))

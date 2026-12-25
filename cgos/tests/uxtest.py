@@ -14,6 +14,7 @@
     tests/uxtest.py [word ...] [--update]        COST_SIM=path: another build
 """
 import io, os, re, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('COST_SIM', '../sim/build/sim')
 src = open('../tools/mkcatalog.py', encoding='latin1').read()

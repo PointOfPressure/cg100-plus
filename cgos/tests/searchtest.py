@@ -249,6 +249,7 @@ def run(keys, vanilla=False, maths=False):
         m = re.match(r'(?:TEXT|MATH) (-?\d+) (-?\d+) (.*)$', l)
         if m:
             t = re.sub(r'\\x([0-9a-f]{2})', lambda g: chr(int(g.group(1), 16)), m.group(3))
+            if t[-2:] == '\xe5\x94' and 'standin' in os.path.basename(e.get('CG100_OS', '')) and ALO.startswith(t[:-2]): t = ALO      # (that font is wider: beside a scroll bar the end of the longest row is cut)
             out.append((int(m.group(1)), int(m.group(2)), t))
     return out
 

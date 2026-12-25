@@ -2,7 +2,7 @@
 """V110EDEXCEL: the exam board (AQA, the default, or Edexcel): src/board.c, REPORT-v110edexcel.md.
     tests/v110edexceltest.py [-v] [--update]      (--update: v110edexcel_pages.txt and v110edexcel_frames/)
 1. setting    Calculate > SETTINGS > Exam Board: AQA first and by default, saved, found by its name; none with the extras off
-2. tour       "Which exam board?" on a page of its own: AQA lit, DOWN and OK take Edexcel, kept in CG100P.CFG
+2. tour       "What do you study?" (My Subjects): A-level Maths is ticked with AQA, its list takes Edexcel, kept in CG100P.CFG
 3. booklet    Edexcel's booklet page: the packed text is tools/sheets.c's, every piece drawn as pinned, and by hand against
               Pearson's booklet (Issue 1, July 2017, pages 5-8); Must Know and GCSE are AQA's text (same content)
 4. tables     every value of the four statistical tables, read off the screen, against the printed ones
@@ -85,7 +85,7 @@ def joined(r): return ' | '.join(r['texts'])
 _enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
 SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT')])
 BOARD = SI.index('SI_BOARD')
-check('SI_BOARD, then only values added later (older CG100P.CFG files load)', SI[BOARD:] == ['SI_BOARD', 'SI_LANG', 'SI_OFFTIME', 'SI_DIMTIME', 'SI_CASIOTIMES', 'SI_REGION', 'SI_OSSAVE',
+check('SI_BOARD, then only values added later (older CG100P.CFG files load)', SI[BOARD:SI.index('SI_SUBJ')] == ['SI_BOARD', 'SI_LANG', 'SI_OFFTIME', 'SI_DIMTIME', 'SI_CASIOTIMES', 'SI_REGION', 'SI_OSSAVE',
                                                                                                         'SI_ANIMSPEED', 'SI_OFFFX', 'SI_STARTANIM', 'SI_OLDEXE', 'SI_CARET', 'SI_CARETBLINK', 'SI_CARETSHAPE', 'SI_LINES', 'SI_BEHIND'], SI[BOARD:])
 def stored(keys, before=None, **env):
     with tempfile.TemporaryDirectory() as st:
@@ -102,8 +102,10 @@ check('HOME search EDEXCEL finds it', 'Exam Board' in joined(r), joined(r))
 r = run(find + ['EXE'], None)
 check('... opens Calculate\'s Settings on its row: AQA', 'Exam Board' in joined(r) and 'AQA' in joined(r) and 'Edexcel' not in joined(r), joined(r))
 r = run(find + ['EXE', 'EXE'], None)
-check('its list: AQA, then Edexcel', [t for t in r['texts'] if t in ('AQA', 'Edexcel')] == ['AQA', 'Edexcel'], joined(r))
-r, cfg, _ = stored(find + ['EXE', 'EXE', 'DOWN', 'EXE', 'BACK', 'BACK', 'HOME'])
+check('... and that row My Subjects, on A-level Maths', r['texts'][:3] == ['My Subjects', 'A-level Maths', 'AQA'], joined(r))
+r = run(find + ['EXE', 'EXE', 'EXE'], None)
+check('its list: AQA, then Edexcel', [t for t in r['texts'] if t in ('AQA', 'Edexcel')][-2:] == ['AQA', 'Edexcel'], joined(r))
+r, cfg, _ = stored(find + ['EXE', 'EXE', 'EXE', 'DOWN', 'EXE', 'BACK', 'BACK', 'HOME'])
 check('Edexcel chosen is saved', len(cfg) > 12 + BOARD and cfg[12 + BOARD] == 1, cfg[:12].hex())
 r = run(find + ['EXE'], None, SIM_VANILLA='1')
 check('extras off: no such setting', 'Exam Board' not in joined(r), joined(r))
@@ -113,13 +115,16 @@ check('extras off: HOME the same with Edexcel saved', a['frame'] == b['frame'])
 #--- 2. the tour ----------------------------------------------------------------------------------------------------
 Q = ['RIGHT'] * 5
 r = run(Q, None, SIM_ONBOARD='1')
-check('tour: Which exam board? AQA first, Edexcel', [t for t in r['texts'] if t in ('Which exam board?', 'AQA', 'Edexcel')] == ['Which exam board?', 'AQA', 'Edexcel'], joined(r))
-r, cfg, _ = stored(Q + ['OK', 'OK'], SIM_ONBOARD='1')
+check('tour: What do you study? A-level Maths with AQA is ticked', r['texts'][:3] == ['What do you study?', 'A-level Maths', 'AQA'], joined(r))
+r = run(Q + ['OK'], None, SIM_ONBOARD='1')
+check('... OK on it: its boards, AQA first, Edexcel', [t for t in r['texts'] if t in ('AQA', 'Edexcel')][-2:] == ['AQA', 'Edexcel'], joined(r))
+ON = ['RIGHT', 'RIGHT', 'BACK']                 # (the first choices, the last page, HOME)
+r, cfg, _ = stored(Q + ['OK', 'OK'] + ON, SIM_ONBOARD='1')
 check('OK, OK: AQA', len(cfg) > 12 + BOARD and cfg[12 + BOARD] == 0, len(cfg))
-r, cfg, _ = stored(Q + ['DOWN', 'OK', 'OK'], SIM_ONBOARD='1')
-check('DOWN, OK, OK: Edexcel, kept', len(cfg) > 12 + BOARD and cfg[12 + BOARD] == 1, len(cfg))
-r = run(Q + ['DOWN', 'OK'], None, SIM_ONBOARD='1')
-check('OK goes on to the first choices', 'Your first choices' in r['texts'], joined(r))
+r, cfg, _ = stored(Q + ['OK', 'DOWN', 'OK'] + ON, SIM_ONBOARD='1')
+check('OK, DOWN, OK: Edexcel, kept', len(cfg) > 12 + BOARD and cfg[12 + BOARD] == 1, len(cfg))
+r = run(Q + ['UP', 'OK'], None, SIM_ONBOARD='1')
+check('Next goes on to the first choices', 'Your first choices' in r['texts'], joined(r))
 r, cfg, _ = stored('BACK', SIM_ONBOARD='1')
 check('BACK on page 1: AQA', cfg and cfg[12 + BOARD] == 0)
 
@@ -301,7 +306,7 @@ SHOTS = [('list', FORM, DB), ('booklet', FORM + ' EXE', DB), ('integrals', FORM 
          ('know', FORM + ' DOWN EXE', DB), ('gcse', FORM + ' DOWN DOWN EXE', DB), ('tables', TAB, DB), ('binomial', TAB + ' EXE', DB), ('binomial50', TAB + ' EXE' + ' LEFT' * 11 + ' UP', DB),
          ('normal', TAB + ' DOWN EXE', DB), ('pmcc', TAB + ' DOWN DOWN EXE', DB), ('random', TAB + ' UP EXE', DB),
          ('binomial_full', TAB + ' EXE', dict(DB, SIM_FULL='1')), ('pmcc_theme', TAB + ' DOWN DOWN EXE', dict(DB, SIM_THEME='2')),
-         ('setting', ' '.join(find + ['EXE']), {}), ('board_list', ' '.join(find + ['EXE', 'EXE']), {}), ('tour', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_BOARD='0')), ('tour_full', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_FULL='1', SIM_BOARD='0')),
+         ('setting', ' '.join(find + ['EXE']), {}), ('subjects', ' '.join(find + ['EXE', 'EXE']), {}), ('board_list', ' '.join(find + ['EXE', 'EXE', 'EXE']), {}), ('tour', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_BOARD='0')), ('tour_full', ' '.join(Q), dict(SIM_ONBOARD='1', SIM_FULL='1', SIM_BOARD='0')),
          ('approx_form', ' '.join(PICK + word('normal approximation') + ['EXE']), {}), ('approx', ' '.join(Qs[1][1]), {}),
          ('ladder_form', ' '.join(PICK + word('ladder') + ['EXE']), {}), ('ladder', ' '.join(Qs[13][1]), {}), ('ntest', ' '.join(Qs[7][1]), {}), ('btest', ' '.join(Qs[6][1]), {})]
 def ppm(out):

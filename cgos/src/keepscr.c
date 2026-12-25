@@ -94,6 +94,7 @@ typedef struct {
     uint16_t d[(KEEP_SIZE - 16) / 2];
 } keep_t;
 
+void *keep_spare(int size) { return elog_ram() && size <= (int)KEEP_SIZE ? (void *)(KEEP_ADDR | 0x20000000u) : NULL; }
 static keep_t *room(void) { return elog_ram() ? (keep_t *)(KEEP_ADDR | 0x20000000u) : NULL; }
 
 void keep_forget(void)

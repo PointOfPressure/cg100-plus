@@ -467,7 +467,7 @@ static void fn_delete(int i)
         gt_sel[a] = (gt_sel[a] & low) | (gt_sel[a] >> 1 & ~low);
     }
     memmove(gt_fn + i, gt_fn + i + 1, sizeof *gt_fn * (gt_nfn - i - 1));
-    gt_nfn--;
+    gt_fn[--gt_nfn] = (func_t){ 0 };        /* V200REAL: nothing left in a row that is no more (Recall and View Window look at all) */
     while(gt_dyna && gt_nfn && !row_filled(gt_nfn - 1)) fn_delete(gt_nfn - 1);
 }
 
@@ -549,6 +549,7 @@ static void fn_load(void)
         func_t *f = &gt_fn[--gt_nfn];
         m2_free(f->e);
         if(f->e2) m2_free(f->e2);
+        *f = (func_t){ 0 };
     }
     int n = NFUNC;
     while(n && vars_fn_empty(n - 1)) n--;

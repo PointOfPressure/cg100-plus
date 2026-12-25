@@ -1,4 +1,4 @@
-/* V110FMMECH: Further Maths mechanics (OCR B (MEI) Y421, Y431) question types for Solve a Question, part of x_solve.c:
+/* V110FMMECH: Further Maths mechanics (OCR B (MEI) Y421, Y431) question types for Solve a Question, part of x_furth.c:
    its rows, heads and commands, and x_further.h's helpers (fw, fa, fl, fparse, fangle, lin1, fval).
    Every field takes letters. g stays a letter until the end, so an answer is there in terms of g and as a number.
    This file: dimensions, collisions, impulse, power, work and energy, circles. x_fmech2.h: the rest. */
@@ -707,7 +707,6 @@ static void pow_letters(cx e, bool in, bool *pw)
     if(c_type(e) < C_FN) return;
     for(int i = 0; i < c_n(e); i++) pow_letters(c_arg(e, i), in || (c_type(e) == C_POW && i == 1 && !(c_type(c_arg(e, 0)) == C_SYM && c_kind(c_arg(e, 0)) == S_E)), pw);
 }
-static void fm_sym_name(int s, char *o) { if(s < 26) { o[0] = (char)(s == 23 ? 'x' : 'a' + s); o[1] = 0; } else strcpy(o, s == S_THETA ? THETA : s == S_X ? "x" : s == S_R ? "r" : "?"); }
 static bool t_mdim(A)
 {
     bool ok = true;

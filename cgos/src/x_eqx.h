@@ -53,6 +53,7 @@ bool xq_gt(int tool, int f, void (*behind)(void));
 /* V1SOLVE: Solve a Question (HOME search's "Solve a Question", Calculate > TOOLS): the type picked by the
    question's words, its setup, the worked solution. xq_solve_name: type t's name in the picker. True: HOME */
 bool xq_solve(void (*behind)(void));
+bool xq_solve_from(int t, void (*behind)(void));   /* ... with type t lit */
 bool xq_solve_form(int t);
 bool xq_solve_at(int t, void (*behind)(void));     /* V1SOLVE2: one type, from HOME's search */
 bool xq_solve_only(int t);     /* V110SEARCH: the type's setup, no types list after it */

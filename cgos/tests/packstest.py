@@ -3,7 +3,7 @@
     tests/packstest.py [-v]
 1. build     cgos/build-cg/cgos.map and CGOS.g3a: the packs' pages are past the largest image and end before the RAM the program leaves
              alone, 15 KB of static RAM are left, the loader copies the add-in to RAM, no pack in the linked file twice
-2. normal    CGOS.g3a in cgemu: every frame is the simulator's, where nothing is packed: through HOME's search, through Database without a
+2. normal    CGOS.g3a in cgemu: every frame is the simulator's, where nothing is packed: through HOME's search, from the subjects' icons without a
              search before, and with the keys pressed at once after a start (nothing unpacked by then: job imp2's latetest had
              these); and in one session HOME, a calculation, Question, Chemistry, off and on, and both again
 3. giac      CGOS-giac.g3a, which runs from flash and has no packs: the same session shows the same frames
@@ -36,21 +36,21 @@ import emustore
 import v101emu as E
 LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 word = lambda w: ['DOT' if c == ' ' else LET[c] for c in w]
-CHEM = ['SQRT', 'DOWN', 'DOWN', 'DOWN', 'DOWN']
+CHEM = ['LEFT'] * 4                     # (its icon, from HOME's first)
 SESSION = [('HOME', []), ('1+2', ['1', '1', 'PLUS', '2', 'EXE']), ('a question found by its name', ['HOME', 'CATALOG'] + word('PULLEY') + ['EXE']),
            ('Chemistry', ['HOME'] + CHEM + ['OK', 'OK']), ('its first form', ['OK']), ('Chemistry, then a question again', ['HOME', 'CATALOG'] + word('PULLEY') + ['EXE'])]
-AGAIN = [('off and on: HOME', ['HOME', 'OFFON']), ('then a question', ['CATALOG'] + word('PROJECTILE') + ['EXE']), ('then Chemistry', ['HOME'] + CHEM + ['OK', 'OK', 'OK'])]
+AGAIN = [('off and on: HOME', ['HOME', 'OFFON']), ('then a question', ['CATALOG'] + word('PROJECTILE') + ['EXE']), ('then Chemistry', ['HOME', 'OK'])]
 # name: the keys to each frame
 RUNS = {
     'search': [('TITRATION in the search', ['CATALOG'] + word('TITRATION')), ('its form', ['EXE'])],
     'search-bio': [('MITOTIC in the search', ['CATALOG'] + word('MITOTIC')), ('its form', ['EXE'])],
     'database': [('the subjects', CHEM), ('Chemistry', ['OK']), ('its first topic', ['OK']), ('its first form', ['OK'])],
-    'database-cs': [('Computer Science: the number tools', ['SQRT', 'UP', 'OK', 'OK']), ('its first form', ['OK']), ('its example', ['TOOLS', 'OK']), ('the result', ['UP', 'OK'])],
-    'database-bio': [('Biology lit', CHEM + ['DOWN']), ('Biology', ['OK']), ('its first topic', ['OK'])],
+    'database-cs': [('Computer Science: the number tools', ['LEFT', 'LEFT', 'OK', 'OK']), ('its first form', ['OK']), ('its example', ['TOOLS', 'OK']), ('the result', ['UP', 'OK'])],
+    'database-bio': [('Biology lit', CHEM + ['LEFT']), ('Biology', ['OK']), ('its first topic', ['OK'])],
     # an off draws its frames over the packs: what is open must have its tables again after ON
     'off: catalog': [('Catalog', ['1', '1', 'SHIFT', 'CATALOG']), ('Catalog, off and on, a row down', ['OFFON', 'DOWN'])],
     'off: search': [('PULL in the search', ['CATALOG'] + word('PULL')), ('PULLEY in the search, off and on in it', ['OFFON'] + word('EY'))],
-    'off: tool': [('a number tool\'s form', ['SQRT', 'UP', 'OK', 'OK', 'OK']), ('its form, off and on, its example', ['OFFON', 'TOOLS', 'OK']), ('its form: the result', ['UP', 'OK'])],
+    'off: tool': [('a number tool\'s form', ['LEFT', 'LEFT', 'OK', 'OK', 'OK']), ('its form, off and on, its example', ['OFFON', 'TOOLS', 'OK']), ('its form: the result', ['UP', 'OK'])],
     # from a start with nothing unpacked: the keys come while the first of it still is
     'at once: question': [('PULLEY typed at once in the search', ['CATALOG'] + word('PULLEY')), ('its form', ['EXE'])],
     'at once: search': [('MASS typed at once in the search', ['CATALOG'] + word('MASS')), ('the first found', ['EXE'])],

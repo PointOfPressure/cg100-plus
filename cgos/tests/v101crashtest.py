@@ -68,10 +68,12 @@ def writes(log):
     return re.findall(r'FILE WRITE(?: PART)? (CG100P\.LOG) ', log)
 
 
+# V200REAL: the last keys (what a key types is only "key"), the memory, the open parts, the last malloc that got nothing
+MORE = rb'(?:keys (?:key|[A-Z<>]+)(?:, (?:key|[A-Z<>]+))*\n)?(?:mem _\w+ [ -~]*\n)*(?:open [ -~]*\n)?(?:last refused[ -~]*\n)?'
 CRASH = re.compile(
     rb'== 20\d\d-\d\d-\d\d \d\d:\d\d:\d\d crash\n'
     rb'build \S+ (normal|giac), OS 02\.20\.0000\n'
-    rb'in Calculate, screen [0-9A-F]{8}\n'
+    rb'in Calculate, screen [0-9A-F]{8}\n' + MORE +
     rb'[A-Z][a-z ]+ \([0-9A-F]{3}\)\n'
     rb'PC ([0-9A-F]{8}) PR ([0-9A-F]{8}) TEA [0-9A-F]{8} SR [0-9A-F]{8} SP [0-9A-F]{8}\n'
     rb'calls((?: [0-9A-F]{8})*)\n'
@@ -79,7 +81,7 @@ CRASH = re.compile(
 ERROR = re.compile(
     rb'== 20\d\d-\d\d-\d\d \d\d:\d\d:\d\d error\n'
     rb'build \S+ (normal|giac), OS 02\.20\.0000\n'
-    rb'in [A-Za-z0-9&+./ -]+, screen [0-9A-F]{8}(?:, popup [ -~]+)?\n'
+    rb'in [A-Za-z0-9&+./ -]+, screen [0-9A-F]{8}(?:, popup [ -~]+)?\n' + MORE +
     rb'([ -~]+)\n'
     rb'((?:log \d+\.\d{3} [ -~]*\n)*)\n?$')     # (no log yet when the settings are read)
 

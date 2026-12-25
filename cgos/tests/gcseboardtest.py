@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Calculate > SETTINGS > Exam Board: GCSE (board.c), played from HOME: chosen, left, kept after a restart; the welcome tour; a saved
-value that is no board; what only GCSE shows (FORMAT's two rows, Compound Interest's line, the histogram's message, GCSE Maths first in
-Database, its Formulae) and that AQA and Edexcel show none of it; what GCSE has of Edexcel's fixes. SIM_BOARD=2 is GCSE.
+"""GCSE Maths taken, and no A-level maths (My Subjects, subject.c; board.c), played from HOME: chosen by way of Calculate > SETTINGS > Exam
+Board, left, kept after a restart; the welcome tour; a saved value that is no board; what only GCSE shows (FORMAT's two rows, Compound
+Interest's line, the histogram's message, its icon on HOME, its Formulae) and that AQA and Edexcel show none of it; what GCSE has of Edexcel's
+fixes. SIM_BOARD=2 is that.
 Frames in gcseboard_frames (--update writes them, and gcseboard_pages.txt). Prints 'passed N of M'."""
 import io, os, re, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -37,8 +38,13 @@ def word(w):                    # (the search starts with ALPHA locked: digits n
 
 #--- 1. the setting, from HOME ------------------------------------------------------------------------------------
 ROW = 'HOME 1 SETTINGS UP UP UP UP UP UP UP '            # Calculate > SETTINGS, its last rows
+# My Subjects, whatever is ticked there: a subject's list opens on its first board, "Not taken" is the last row of one that is taken
+def take(b): return 'OK ' + 'DOWN ' * b + 'OK '
+DROP = 'OK OK OK UP OK '
+def choose(b): return 'EXE ' + (DROP + 'DOWN ' + DROP + 'UP UP ' + take(0) if b == GCSE else take(b) + 'DOWN ' + take(4) + 'UP UP ' + DROP) + 'BACK '
 r = run(ROW + 'EXE')
-check('its list: AQA, Edexcel, GCSE', [x for x in r['t'] if x in ('AQA', 'Edexcel', 'GCSE')] == ['AQA', 'Edexcel', 'GCSE'], j(r))
+check('it opens My Subjects, on A-level Maths', r['t'][:3] == ['My Subjects', 'A-level Maths', 'AQA'], j(r))
+check('... whose list is AQA, Edexcel, Not taken', run(ROW + 'EXE EXE')['t'][-3:] == ['AQA', 'Edexcel', 'Not taken'])
 _enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
 SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT')])
 AT = 12 + SI.index('SI_BOARD')
@@ -46,15 +52,15 @@ def shown(r): return next((r['t'][i + 1] for i, x in enumerate(r['t'][:-1]) if x
 FM = 'Formulae: GCSE'
 with tempfile.TemporaryDirectory() as st:
     cfg = os.path.join(st, 'CG100P.CFG')
-    r = run(ROW + 'EXE DOWN DOWN EXE BACK HOME 1 SETTINGS UP UP UP UP UP UP UP', SIM_STORE=st)
+    r = run(ROW + choose(GCSE) + 'HOME 1 SETTINGS UP UP UP UP UP UP UP', SIM_STORE=st)
     check('GCSE chosen, left, HOME, come back: GCSE', shown(r) == 'GCSE', j(r))
     b = open(cfg, 'rb').read()[:96]         # (V200STOP: a second part since, for the 81st value on)
     check('saved as 2', b[AT] == 2, b[:12].hex())
     r = run(ROW, SIM_STORE=st)
     check('a restart: still GCSE', shown(r) == 'GCSE', j(r))
-    r = run('SQRT', SIM_STORE=st)
-    check('... and Database opens on GCSE Maths', r['t'][0] == 'GCSE Maths', j(r))
-    r = run(ROW + 'EXE EXE BACK HOME 1 SETTINGS UP UP UP UP UP UP UP', SIM_STORE=st)
+    r = run('UP', SIM_STORE=st)
+    check('... and GCSE Maths is on HOME', 'GCSE Maths' in r['t'], j(r))
+    r = run(ROW + choose(AQA) + 'HOME 1 SETTINGS UP UP UP UP UP UP UP', SIM_STORE=st)
     check('back to AQA', shown(r) == 'AQA' and open(cfg, 'rb').read()[AT] == 0, j(r))
     def put(board, **more):
         v = bytearray(b)
@@ -74,7 +80,7 @@ with tempfile.TemporaryDirectory() as st:
 for bad in (3, 9, 255): check('board %d in memory: as AQA' % bad, run('SQRT', bad)['img'] == run('SQRT', AQA)['img'])
 for w in ('gcse', '8300', 'exam board'):
     r = run(['HOME', 'CATALOG'] + word(w), AQA)
-    check('HOME search %s finds the setting' % w.upper(), any('Exam Board' in x for x in r['t']), j(r))
+    check('HOME search %s finds the page' % w.upper(), any(x.startswith(('My Subjects', 'Exam Board')) or x.endswith('My Subjects') for x in r['t']), j(r))
 check('HOME search HIGHEST does not list the setting', not any('Exam Board' in x for x in run(['HOME', 'CATALOG'] + word('highest'), AQA)['t']))
 # (1MA1 is one of its words too, but HOME's search still reads letters with digits as a sum: catalog.c's home_query)
 check('+ off: GCSE saved changes nothing', all(run(k, GCSE, SIM_VANILLA='1')['img'] == run(k, AQA, SIM_VANILLA='1')['img'] for k in ('HOME', 'SQRT', 'HOME EXE 5 EXE SHIFT FORMAT')))
@@ -82,14 +88,15 @@ check('+ off: GCSE saved changes nothing', all(run(k, GCSE, SIM_VANILLA='1')['im
 #--- 2. the welcome tour ------------------------------------------------------------------------------------------
 Q = 'RIGHT RIGHT RIGHT RIGHT RIGHT'
 r = run(Q, SIM_ONBOARD='1')
-check('tour: the three, AQA lit, and what to do if not sure', [x for x in r['t'] if x in ('AQA', 'Edexcel', 'GCSE')] == ['AQA', 'Edexcel', 'GCSE'] and 'mark schemes' in j(r) and 'Not sure? Leave it as it is' in r['t'], j(r))
-r = run(Q + ' DOWN DOWN', SIM_ONBOARD='1')
-check('tour, GCSE lit: says what it brings', 'GCSE Maths' in r['t'] and 'mark schemes' not in j(r), j(r))
-for k, want in (('', 0), (' DOWN', 1), (' DOWN DOWN', 2), (' UP', 2), (' DOWN DOWN DOWN', 0)):
+check('tour: What do you study? A-level Maths AQA is ticked, GCSE Maths is there', r['t'][:3] == ['What do you study?', 'A-level Maths', 'AQA'] and 'GCSE Maths' in r['t'], j(r))
+r = run(Q + ' UP UP OK', SIM_ONBOARD='1')
+check('tour, GCSE Maths: its two boards', r['t'][-3:] == ['GCSE Maths:', 'AQA', 'Edexcel'], j(r))
+# (Next is the row under GCSE Maths; on a subject OK opens its boards)
+for k, want in (('', 0), (' OK DOWN OK', 1), (' OK UP OK UP UP OK OK', 2), (' OK UP OK UP UP OK DOWN OK', 2), (' UP UP OK OK', 0)):
     with tempfile.TemporaryDirectory() as st:
-        run(Q + k + ' OK OK', SIM_ONBOARD='1', SIM_STORE=st)
+        run(Q + k + ' RIGHT RIGHT BACK', SIM_ONBOARD='1', SIM_STORE=st)
         got = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()[AT]
-        check('tour:%s, OK, OK: %d is kept' % (k, want), got == want, got)
+        check('tour:%s, Next: %d is kept' % (k, want), got == want, got)
 
 #--- 3. only with GCSE -----------------------------------------------------------------------------------------------
 CASIO = ['Sexagesimal', 'ENG Notation', 'Reverse ENG Notation']
@@ -110,19 +117,22 @@ for n, b in (('AQA', AQA), ('Edexcel', EDX), ('GCSE', GCSE)):
     check('%s: Compound Interest, 12 a year: %s' % (n, 'asks' if g else 'no line'), any(LINE in x for x in r['t']) == g and any('12 times a year' in x for x in r['t']), j(r))
     check('%s: once a year: no line' % n, LINE not in run(YEARLY, b)['all'])
     check('%s: a histogram of unequal classes: %s' % (n, 'said' if g else 'nothing said'), (MSG in run(HIST, b)['all']) == g)
-    r = run('HOME SQRT', b)
-    check('%s: Database\'s first row' % n, (r['t'][0] == 'GCSE Maths') == g, j(r))
-    rows = [run('HOME SQRT' + ' DOWN' * k, b) for k in range(10)]
-    check('%s: Database has GCSE Maths: %s' % (n, 'yes' if g else 'no'), any('GCSE Maths' in x['t'] for x in rows) == g)
-    check('%s: Database is %d rows' % (n, 9 if g else 8), [x['img'] == rows[0]['img'] for x in rows[1:]] == [k == (9 if g else 8) for k in range(1, 10)])
-check('GCSE Maths opens', run('HOME SQRT EXE', GCSE)['t'][0] == 'GCSE Maths')
-for b, k, w in ((GCSE, 1, 'H'), (GCSE, 3, 'My files'), (GCSE, 4, FM), (GCSE, 5, 'Chemistry'), (GCSE, 6, 'Biology'), (AQA, 2, 'My files'), (AQA, 3, 'Formulae'), (AQA, 4, 'Chemistry'), (AQA, 5, 'Biology'), (EDX, 4, 'Chemistry'), (EDX, 5, 'Biology'), (GCSE, 7, 'Physics'), (AQA, 6, 'Physics'), (EDX, 6, 'Physics')):
+    r = run('UP', b)
+    check('%s: GCSE Maths on HOME: %s' % (n, 'yes' if g else 'no'), ('GCSE Maths' in r['t']) == g, j(r))
+    rows = [run('HOME SQRT' + ' DOWN' * k, b) for k in range(6)]
+    check('%s: Database has no subject' % n, not any(s in x for r in rows for x in r['t'] for s in ('GCSE Maths', 'Chemistry', 'Biology', 'Physics', 'Computer')))
+    check('%s: Database is 4 rows' % n, [x['img'] == rows[0]['img'] for x in rows[1:]] == [k == 4 for k in range(1, 6)])
+OPENS = {'GCSE Maths': 'LEFT LEFT EXE', 'Chemistry': 'LEFT LEFT LEFT LEFT EXE', 'Biology': 'LEFT LEFT LEFT LEFT LEFT EXE', 'Physics': 'LEFT LEFT LEFT EXE'}       # (HOME's last cells but one; without GCSE Maths one less)
+check('GCSE Maths opens', run(OPENS['GCSE Maths'], GCSE)['t'][0] == 'GCSE Maths')
+for b in (AQA, EDX, GCSE):
+    for w in ('Chemistry', 'Biology', 'Physics'): r = run('LEFT ' * (b == GCSE) + OPENS[w], b); check('board %d: %s opens from HOME' % (b, w), r['t'][0] == w, j(r))
+for b, k, w in ((GCSE, 0, 'H'), (GCSE, 2, 'My files'), (GCSE, 3, FM), (AQA, 0, 'H'), (AQA, 2, 'My files'), (AQA, 3, 'Formulae'), (EDX, 2, 'My files'), (EDX, 3, 'Formulae: Edexcel')):
     r = run('HOME SQRT ' + 'DOWN ' * k + 'EXE', b)
     check('board %d: row %d opens %s' % (b, k + 1, w), w in r['all'].split('\n')[0] and (w in r['t'] or w == 'H'), j(r))
-r = run('HOME SQRT DOWN DOWN DOWN DOWN EXE HOME SQRT', GCSE)
+r = run('HOME SQRT DOWN DOWN DOWN EXE HOME SQRT', GCSE)
 check('left with HOME, Database again: where it was', FM in r['t'], j(r))
-r = run('HOME SQRT DOWN DOWN DOWN DOWN EXE ' + ROW + 'EXE EXE BACK HOME SQRT', GCSE)
-check('another board chosen since: Database from its first row', FM not in r['t'] and 'GCSE Maths' not in r['t'], j(r))
+r = run('HOME SQRT DOWN DOWN DOWN EXE ' + ROW + choose(AQA) + 'HOME SQRT', GCSE)
+check('another board chosen since: no GCSE formulae', FM not in r['t'] and 'GCSE Maths' not in r['t'], j(r))
 
 #--- 3b. HOME's search: GCSE Maths' forms with GCSE only, and the board changed back and forth ----------------------------
 def sciences(keys, b=None, **e):                # the science rows of each list, as the search logs them
@@ -149,22 +159,24 @@ for b in (AQA, EDX): check('board %d: %d searches list the science rows they did
 for b in (AQA, EDX, GCSE):
     q = run(S_ + word('question') + ['EXE'] + word('histogram'), b)
     check('board %d: Solve a Question lists no form of Database' % b, not any('GCSE Maths' in x for x in q['t']), j(q))
-def board(b): return (ROW[5:] + 'EXE ' + ('DOWN ' * b) + 'EXE BACK HOME ').split()        # from HOME, back to HOME (the list opens on its first row; HOME there opens Recent Apps)
+def board(b): return (ROW[5:] + choose(b) + 'HOME ').split()        # from HOME, back to HOME (HOME there opens Recent Apps)
 r = sciences(board(GCSE) + ['CATALOG'] + word('volume') + ['HOME'] + board(AQA) + ['CATALOG'] + word('volume') + ['HOME'] + board(GCSE) + ['CATALOG'] + word('volume'))
 full = [x for x in r if x in (VOL[AQA], VOL[GCSE])]
 check('VOLUME, the board changed to GCSE, AQA, GCSE: each its own list', full[-1:] == [VOL[GCSE]] and VOL[AQA] in full and full.index(VOL[GCSE]) < full.index(VOL[AQA]), [len(x) for x in r])
-CHEM, MATHS = 'DOWN DOWN DOWN DOWN EXE EXE EXE', 'EXE EXE EXE DOWN'
+# (from HOME's first cell; what a subject's icon is left of depends on GCSE Maths being there)
+CHEM, MATHS = 'LEFT LEFT LEFT LEFT EXE EXE EXE', 'LEFT LEFT EXE EXE EXE DOWN'
+plain = lambda r: [x for x in r['t'] if x[0] not in '[\xe6']                # (without the lit row's own words)
 for n, at, b, other in (('a Chemistry form, by way of GCSE', CHEM, AQA, GCSE), ('a GCSE form, by way of AQA', MATHS, GCSE, AQA), ('a GCSE form, by way of Edexcel', MATHS, GCSE, EDX)):
-    typed = run(board(b) + ['SQRT'] + at.split() + ['7', 'EXE', 'UP'])
-    empty = run(board(b) + ['SQRT'] + at.split())
-    again = run(board(b) + ['SQRT'] + at.split() + ['7', 'EXE', 'HOME'] + board(other) + ['SQRT', 'EXE', 'HOME'] + board(b) + ['SQRT'] + at.split())
-    check('%s: the form and its value are still there' % n, again['img'] == typed['img'] != empty['img'], (j(again), j(typed)))
-r = run(board(GCSE) + ['SQRT'] + MATHS.split() + ['HOME'] + board(AQA) + ['SQRT'])
-check('a GCSE form left with HOME, then AQA: Database from the top, no GCSE Maths', r['img'] == run('HOME SQRT', AQA)['img'], j(r))
-r = run(board(GCSE) + ['SQRT'] + MATHS.split() + ['HOME'] + board(AQA) + ['HOME', 'EXE'])
+    typed = run(board(b) + at.split() + ['7', 'EXE', 'UP'])
+    empty = run(board(b) + at.split())
+    again = run(board(b) + at.split() + ['7', 'EXE', 'HOME'] + board(other) + ['SQRT', 'EXE', 'HOME'] + board(b) + at.split()[:at.split().index('EXE') + 1])        # (its icon opens it where it was left)
+    check('%s: the form and its value are still there' % n, plain(again) == plain(typed) != plain(empty), (j(again), j(typed)))
+r = run(board(GCSE) + MATHS.split() + ['HOME'] + board(AQA) + ['UP'])
+check('a GCSE form left with HOME, then AQA: no GCSE Maths on HOME', 'Physics' in r['t'] and 'GCSE Maths' not in r['t'], j(r))
+r = run(board(GCSE) + MATHS.split() + ['HOME'] + board(AQA) + ['HOME', 'EXE'])
 check('... and by Recent Apps: no GCSE form', r['rc'] == 0 and not any('GCSE Maths' in x for x in r['t']), j(r))
-r = run('HOME SQRT ' + CHEM + ' HOME ' + ROW[5:] + 'EXE DOWN EXE BACK HOME SQRT')
-check('AQA to Edexcel: Database still where it was left, as before GCSE', r['img'] == run('HOME SQRT ' + CHEM)['img'], j(r))
+r = run(CHEM + ' HOME ' + ROW[5:] + 'EXE EXE DOWN EXE BACK HOME LEFT LEFT LEFT LEFT EXE')
+check('AQA to Edexcel: Chemistry still where it was left, as before GCSE', r['img'] == run(CHEM)['img'], j(r))
 for w, n in (('kc', 'Kc'), ('histogram', 'Histogram')):  # a row picked in the search opens the form it names, with every board that lists it
     for b in (AQA, EDX, GCSE):
         l = sciences(S_ + word(w), b)
@@ -174,7 +186,7 @@ for w, n in (('kc', 'Kc'), ('histogram', 'Histogram')):  # a row picked in the s
         check('board %d: search %s, its row opens %s' % (b, w.upper(), n), r['t'][0] == n, j(r))
 
 #--- 3b2. HOME's search with GCSE: the forms over the other rows, and the board's word table (homesearch.c GCSE) -----------
-def listed(w, b=GCSE): return [t.replace('  GCSE Maths', '') for t in run(['HOME', 'CATALOG'] + word(w), b)['t'] if 'Search' not in t]
+def listed(w, b=GCSE): return [re.sub('  GCSE( Maths)?$', '', t) for t in run(['HOME', 'CATALOG'] + word(w), b)['t'] if 'Search' not in t]
 src = open(HERE + '/../src/homesearch.c', encoding='latin-1').read()
 named = dict(re.findall(r'\[(G_\w+)\] = "([^"]*)"', src))
 forms = {f['name'] for (s, n), f in load().items() if s == 'GCSE Maths'}
@@ -186,7 +198,7 @@ for w, to in lines:
     l, want = listed(w), [named.get(x, 'Speed-Time Graph' if x == 'G_STAGES' else 'Show That') for x in to if x != 'NONE']
     check('table: %s: its rows first' % w, all(any(t.startswith(x) for t in l[:len(want) + 1]) for x in want), (want, l))
 for w, first in (('exam board', 'Exam Board'), ('statistics', 'Statistics'), ('equation', 'Equation'), ('iron', 'Iron (Fe'), ('speed of light', 'Speed of light'), ('power mode', 'Power Mode'),
-                 ('graph table', 'Graph&Table'), ('standard deviation', 'Mean, SD'), ('sine cosine rule', 'Triangle: Sine'), ('osmosis', 'Osmosis'), ('histogram', 'Histogram'), ('percantage', 'Percentage of Amount')):
+                 ('graph table', 'Graph&Table'), ('standard deviation', 'Mean, SD'), ('sine cosine rule', 'Sine Rule'), ('osmosis', 'Osmosis'), ('histogram', 'Histogram'), ('percantage', 'Percentage of Amount')):
     check('GCSE: %s first for %s' % (first, w), any(t.startswith(first) for t in listed(w)[:1]), listed(w)[:4])
 for w in ('packs', 'boxes', 'exactly', 'same number of each'): check('%s lists HCF and LCM' % w, any('HCF and LCM' in t for t in listed(w)), listed(w))
 for w in ('polygon', 'circle', 'bowl', 'line and plane', 'edges', 'vectors'):       # Further rows under all the others
@@ -241,7 +253,7 @@ with tempfile.TemporaryDirectory() as st:
     check('... and after a restart with AQA: u0', SUB0 in r['t'] and SUB1 not in r['t'], [ascii(x) for x in r['t']])
 
 #--- 4. its Formulae -----------------------------------------------------------------------------------------------------
-F = 'HOME SQRT DOWN DOWN DOWN DOWN EXE'
+F = 'HOME SQRT DOWN DOWN DOWN EXE'
 r = run(F, GCSE)
 check('Formulae: the sheet, Must Know, Exact Values', r['t'] == [FM, '1', 'Formulae Sheet', '2', 'Must Know', '3', 'Exact Values'], j(r))
 def pieces(k, b=GCSE):
@@ -291,7 +303,7 @@ for n, b in (('AQA', AQA), ('Edexcel', EDX), ('GCSE', GCSE)):
     check('%s: the square of sin(x/2) %s' % (n, 'in brackets' if f else 'as it was'), (p.stderr.split(b'\n')[0][:1] == b'(') == f, ascii(p.stderr[:60]))
 #--- 6. the frames -------------------------------------------------------------------------------------------------------
 FR = 'gcseboard_frames'
-SHOTS = [('list', ROW + 'EXE', {}), ('tour', Q, dict(SIM_ONBOARD='1')), ('database', 'HOME SQRT', {}), ('formulae', F, {}), ('must_know', F + ' DOWN EXE', {}), ('format', FMT + ' UP', {})]
+SHOTS = [('list', ROW + 'EXE', {}), ('tour', Q, dict(SIM_ONBOARD='1')), ('home', 'LEFT LEFT', {}), ('formulae', F, {}), ('must_know', F + ' DOWN EXE', {}), ('format', FMT + ' UP', {})]
 SHOTS = [(n + s, k, dict(e, **x)) for n, k, e in SHOTS for s, x in (('', {}), ('_oled', dict(SIM_THEME='oled')))]
 if UPDATE: os.makedirs(FR, exist_ok=True)
 with ThreadPoolExecutor(4) as ex: got = list(ex.map(lambda s: run(s[1], GCSE, **s[2])['img'], SHOTS))

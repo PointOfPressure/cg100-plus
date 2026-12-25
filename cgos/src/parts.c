@@ -153,6 +153,21 @@ static void *room(uint32_t size, int keep)
     while(!(p = kmalloc(size, "_ld1")) && shut_one(keep)) { }
     return p;
 }
+bool parts_close_one(void) { return shut_one(-1); }
+uint32_t parts_idle(void)
+{
+    uint32_t n = 0;
+    for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if(open_[i].raw && !busy(&part_list[i])) n += (uint32_t)part_list[i].len;
+    return n;
+}
+int parts_open_names(char *t, int size)
+{
+    int n = 0;
+    t[0] = 0;
+    for(int i = 0; i < PARTS_MAX && part_list[i].pack && n < size; i++)
+        if(open_[i].raw) n += snprintf(t + n, (size_t)(size - n), "%s%s %dK%s", n ? ", " : "", part_list[i].title, (int)(part_list[i].len >> 10), busy(&part_list[i]) ? " in use" : "");
+    return n;
+}
 
 void parts_make_room(uint32_t size)
 {
@@ -302,13 +317,18 @@ bool part_there_(late_t const *p, char const *name) { (void)p; return why_not(na
 bool part_ready_(late_t const *p, char const *name, void (*behind)(void))
 {
     int why = part_open_(p, name);
-    if(why) can_not(name[0] == 'p' && name[1] == 'y' ? "Python" : name[0] == 'l' || name[0] == 'p' ? "Sciences" : name[0] == 'g' ? "GCSE Maths" : name[0] == 'c' && name[1] == 's' ? "Computer Science" : name[0] == 'a' ? "Geometry, Financial" : "A-level Maths", why, behind);
+    if(why) can_not(name[0] == 'p' && name[1] == 'y' ? "Python" : name[0] == 'p' ? "Physics" : name[0] == 'b' ? "Biology" : name[0] == 'c' && name[1] == 'h' ? "Chemistry" : name[0] == 'g' ? "GCSE Maths" : name[0] == 'c' && name[1] == 's' ? "Computer Science" : name[0] == 'a' ? "Geometry, Financial" : name[0] == 'f' && name[1] == 'u' ? "Further Maths" : "A-level Maths", why, behind);
     return !why;
 }
 bool part_need(late_t const *p) { (void)p; return true; }
 void parts_make_room(uint32_t size) { (void)size; }
+bool parts_close_one(void) { return false; }
+uint32_t parts_idle(void) { return 0; }
+int parts_open_names(char *t, int size) { (void)size; t[0] = 0; return 0; }
 #ifdef CG_LATE_TEST
 bool part_is_open_(late_t const *p) { return late_test_is_open(p); }
+bool part_quiet_(late_t const *p, char const *name) { return part_open_(p, name) == PART_OK; }
+int part_state_(late_t const *p, char const *name) { (void)p; return why_not(name); }
 #else
 bool part_is_open_(late_t const *p) { (void)p; return true; }
 #endif

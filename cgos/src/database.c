@@ -10,15 +10,12 @@
    The element and constant data are read from the OS itself, as its fonts are
    (db_os.c): nothing of Casio's is in CG100+. */
 #include "os.h"
-#include "board.h"
 #include "osfont.h"
 #include "theme.h"
 #include "menuanim.h"
 #include "db_assets.h"
 #include "database.h"
 #include "cudb.h"
-#include "sci.h"
-#include "cs.h"
 #include "homesearch.h"   /* V110SEARCH */
 #include <string.h>
 
@@ -139,19 +136,14 @@ void db_status(char const *text)
 //--- The menu ------------------------------------------------------------------------
 
 static int menu_sel;
-/* + on: My files, Formulae, the sciences, and Computer Science last (those that are installed) */
-static int menu_rows(void) { return os_extras ? 4 + sci_subjects() + (cs_count() > 0) : 2; }
-/* its picture as the sciences' (sci.h): a chip with 01 on it */
-static sci_subject_t const cs_row_art = { "Computer Science", 0, 0,
-    { 0x0cccc0, 0x0cccc0, 0x7ffff8, 0x7ffff8, 0x600018, 0x600018, 0x600018, 0x600018, 0x600018, 0x600018, 0x600018, 0x600018, 0x7ffff8, 0x7ffff8, 0x0cccc0, 0x0cccc0 },
-    { 0, 0, 0, 0, 0, 0x078c00, 0x04bc00, 0x048c00, 0x048c00, 0x048c00, 0x07bf00, 0, 0, 0, 0, 0 } };
+/* + on: My files, Formulae (V200SUBJ: the subjects are on HOME) */
+static int menu_rows(void) { return os_extras ? 4 : 2; }
 /* + on: the rows' numbers stand left of the icons, which make room */
 static int num_w(void) { return os_extras && !popup_num_dx() ? 18 : 0; }
 
 /* My files' row: as the OS's rows (icon at x 4, the label at x 36, the chevron). V110LEARN: Formulae's
    too (formulae), its icon a pi; sb: the menu has its scrollbar */
-/* (sc: a science's row, its picture and name; the 5th on) */
-static void my_files_row(int y, bool lit, bool formulae, bool sb, sci_subject_t const *sc)
+static void my_files_row(int y, bool lit, bool formulae, bool sb)
 {
     uint16_t fg = lit ? OS_WHITE : OS_BLACK;
     if(lit) {
@@ -172,10 +164,10 @@ static void my_files_row(int y, bool lit, bool formulae, bool sb, sci_subject_t 
           0x600, 0x600, 0x600, 0x600, 0x600, 0x600, 0x600, 0x0 } };
     for(int r = 0; r < 16; r++) for(int c = 0; c < 22; c++) {
         uint32_t b = 1u << (21 - c);
-        uint32_t in = sc ? sc->ink[r] : ink[formulae][r], bl = sc ? sc->blue[r] : blue[formulae][r];
+        uint32_t in = ink[formulae][r], bl = blue[formulae][r];
         if((in | bl) & b) dpixel(FR_X + num_w() + 8 + c, FR_Y + y + 16 + r, in & b ? fg : ICON_BLUE(lit));
     }
-    os_text(FR_X + num_w() + 36, FR_Y + y + 14, OSF_MENU, fg, sc ? sc->name : formulae ? "Formulae" : "My files");
+    os_text(FR_X + num_w() + 36, FR_Y + y + 14, OSF_MENU, fg, formulae ? "Formulae" : "My files");
     /* the chevron: the OS's, from row 1 of the picture (the same place in every row) */
     int w, h;
     uint16_t const *p = db_img(DBI_ROWS, &w, &h);
@@ -201,10 +193,6 @@ static void row_words(int i, int y, bool lit)
     os_text_raw(x, FR_Y + y + 26, OSF_MENU, fg, b);
 }
 
-/* the part row i opens: 0 the Periodic Table, 1 Constants, 2 My files, 3 Formulae, 4 on the sciences (sci_subject), then Computer Science.
-   With GCSE chosen GCSE Maths, the last science (listed with no other board), is the first row */
-static int part_at(int i) { return !board_gcse() || i == 4 + sci_subjects() ? i : i ? i - 1 : 3 + sci_subjects(); }
-
 static void draw_menu(void)
 {
     int n = menu_rows(), vis = (FR_H - 48) / 48;
@@ -216,12 +204,11 @@ static void draw_menu(void)
     if(lang_cur) os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "Database");
     else db_blit(DBI_TITLE, 0, 23, 0, -1);
     for(int i = menu_top, y = 48; i < n && page_row(y, 48, 48, TO_PAGE); i++, y += 48, page_row_end()) {
-        int p = part_at(i);
         uint16_t fg = menu_sel == i ? OS_WHITE : OS_BLACK;
-        if(p >= 2) { my_files_row(y, menu_sel == i, p == 3, sb, p == 4 + sci_subjects() ? &cs_row_art : p > 3 ? sci_subject(p - 4) : NULL); menu_number(4, y + 16, i, fg); continue; }
+        if(i >= 2) { my_files_row(y, menu_sel == i, i == 3, sb); menu_number(4, y + 16, i, fg); continue; }
         /* V103THEME: in Full Screen the row's picture parts at its chevron, which keeps to the right
            edge, and the gap is the row's own colour (a white strip ran through the lit row) */
-        int sy = 96 * p + 48 * (menu_sel == i);
+        int sy = 96 * i + 48 * (menu_sel == i);
         if(FR_DR) {
             db_blit_rect(DBI_ROWS, 0, y, 0, sy, 352, 48);
             drect(FR_X + 352, FR_Y + y, FR_X + at_right(352) - 1, FR_Y + y + 47, menu_sel == i ? OS_BLACK : OS_WHITE);
@@ -232,7 +219,7 @@ static void draw_menu(void)
             db_blit_rect(DBI_ROWS, num_w(), y, 0, sy, 352 - num_w(), 48);
             drect(FR_X, FR_Y + y, FR_X + num_w() - 1, FR_Y + y + 47, menu_sel == i ? OS_BLACK : OS_WHITE);
         }
-        if(lang_cur) row_words(p, y, menu_sel == i);
+        if(lang_cur) row_words(i, y, menu_sel == i);
         if(menu_sel == i) {             /* V101FIX: the lit bar to the right edge (Casio's picture stops at x 377) */
             drect(FR_X + at_right(378), FR_Y + y, FR_X + list_end(sb), FR_Y + y + 47, OS_BLACK);
             theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + 47);
@@ -254,15 +241,11 @@ void db_preset(int what, int arg) { preset_what = what; preset_arg = arg; db_pre
 
 /* V110AUDITMATHS (measured): after HOME, Database opens where it was left: the constant to copy, the element */
 bool db_resume;
-static bool left_gcse;                  /* ... with this order of rows */
 static bool left_in, left_at;           /* HOME was pressed inside the lit row's part; on the menu */
 static bool part_run(void)
 {
-    int p = part_at(menu_sel);
-    bool home = p == 0 ? db_table_run() : p == 1 ? db_const_run() : p == 2 ? cudb_run()
-              : p == 3 ? learn_run()             /* V110LEARN */
-              : p == 4 + sci_subjects() ? cs_run()
-              : sci_run(p - 4);
+    bool home = menu_sel == 0 ? db_table_run() : menu_sel == 1 ? db_const_run() : menu_sel == 2 ? cudb_run()
+              : learn_run();                     /* V110LEARN */
     db_resume = false;
     left_in = home;
     key_wait_release();
@@ -285,7 +268,6 @@ os_next_t db_run(void)
         os_key_last = home ? K_HOME : K_BACK;
         return GO_HOME;
     }
-    if(board_gcse() != left_gcse) { left_in = left_at = false; left_gcse = !left_gcse; }       /* another board chosen since: from the top */
     db_resume = left_in && !os_from_search && menu_sel < menu_rows();
     if(!os_extras && os_last_app != os_cur_app) db_resume = left_at = false;
     if(!db_resume && (!left_at || os_from_search || menu_sel >= (menu_rows()))) menu_sel = menu_top = 0;

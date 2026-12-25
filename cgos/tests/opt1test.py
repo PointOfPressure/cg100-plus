@@ -14,6 +14,7 @@
 
     tests/opt1test.py [-v]          tests/opt1test.py --update   (screens and search from this build)"""
 import hashlib, os, subprocess, sys, tempfile
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('OPT1_SIM', '../sim/build/sim')     # (OPT1_SIM: another build, e.g. main's)

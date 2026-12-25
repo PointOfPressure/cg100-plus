@@ -194,7 +194,7 @@ if want('menus'):
                 # (the row's own words are in it still: "Power of x=" ends under it)
                 if l > 140: bad += sum(at(d, x, y) != c for x in range(l, x0 + 9)) > (20 if keys.startswith(BINOM) else 0)
         return n, bad
-    BINOM = '1 SHIFT CATALOG SQUARE PLUS 4 XTT 8 MUL COS 9 8 DOWN DOWN EXE LPAR 2 PLUS 3 XTT RPAR POW 5 RIGHT EXE'
+    BINOM = '1 SHIFT CATALOG SQUARE PLUS 4 XTT 8 MUL COS 9 8 EXE LPAR 2 PLUS 3 XTT RPAR POW 5 RIGHT EXE'
     J = [(th, k) for th in ('Amber', 'OLED', 'Femboy Dark') for k in ('5 XTT SQUARE EXE DOWN', '5 XTT SQUARE EXE DOWN UP',
          BINOM + ' DOWN DOWN', '3 OK' + ' DOWN' * 6)]
     R7 = par(pill, J)

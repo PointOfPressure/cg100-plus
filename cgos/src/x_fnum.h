@@ -1,4 +1,4 @@
-/* V200FMOPTS: Numerical Methods (OCR MEI Y434) and the numerical parts of the other boards' options, part of x_solve.c
+/* V200FMOPTS: Numerical Methods (OCR MEI Y434) and the numerical parts of the other boards' options, part of x_furth.c
    (x_fmopts.h's helpers). The tables are the spreadsheet columns the questions print: the approximations, their
    differences and the ratios of the differences, then what they say about the order and the digits that are sure. */
 

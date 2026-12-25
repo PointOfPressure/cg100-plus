@@ -1,4 +1,4 @@
-/* CG100+: Computer Science (AQA A-level 7517): Database > Computer Science, and Base-N > TOOLS for the number tools.
+/* CG100+: Computer Science (AQA A-level 7517): Computer Science on HOME, and Base-N > TOOLS for the number tools.
 
    A tool is a setup form (rows of what the question gives) and a run function that writes the result: the answer, then the
    working as a mark scheme has it. cs.c has the screens; each topic is a file of its own (x_basen.c, cs_bool.c, cs_prog.c,
@@ -137,7 +137,7 @@ int cs_count(void);
 char const *cs_subject(int i);                          /* "Computer Science" or "Discrete" */
 char const *cs_name(int i, char const **keys);
 bool cs_term(char const *q);                              /* HOME's search: words that mean nothing in A-level Maths (small letters): the tools go first */
-bool cs_run(void);                                      /* Database > Computer Science; true: HOME was pressed */
+bool cs_run(void);                                      /* its icon on HOME; true: HOME was pressed */
 bool cs_open_any(int i);                                /* (core) HOME's search: the i-th of all the tools, Discrete's behind Computer Science's */
 bool cs_open_tool(int i);                               /* the i-th of Computer Science's */
 bool cs_numbers(void (*behind)(void));                  /* Base-N > TOOLS: the number tools as a popup */

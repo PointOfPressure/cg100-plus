@@ -1,4 +1,4 @@
-/* V200FMOPTS: what the options of the other boards ask of types that were here already, part of x_solve.c: the arc
+/* V200FMOPTS: what the options of the other boards ask of types that were here already, part of x_furth.c: the arc
    arg((z-a)/(z-b)) = angle, triple products and volumes, foci, directrices, tangents and normals of a conic, a second
    order equation by differences, a symmetric matrix with orthogonal eigenvectors. */
 

@@ -92,9 +92,10 @@ def steady(k, board):
     """the same result at the first, second and third opening? (the keys of a unit or a choice cell step on from where the last opening left it)"""
     return all(last((k + ['HOME']) * n + k, board) == last(k, board) for n in (1, 2))
 
+ALL = 'maths,further=all,biology,chemistry,physics,computing,gcse'
 def forms(sub, want, gcse=False):
     """[(form, its keys from HOME to the result)]: forms whose own code works out something, one case each, that has an answer and is steady"""
-    board = dict(SIM_BOARD='2') if gcse or sub == 'gcse' else {}
+    board = dict(SIM_SUBJ=ALL) if gcse or sub == 'gcse' else {}
     if sub == 'python': return [('Python', '1 HOME POW NEXTTAB 1 PLUS 2 EXE'.split())]       # (by another app: else its shell goes on where it was)
     if sub == 'notes': return [(f, k) for f, k in ((f, k.split()) for f, k in NOTES) if steady(k, {})][:want]
     ms = [importlib.import_module(f) for f in FILES[sub]]
@@ -119,7 +120,7 @@ def forms(sub, want, gcse=False):
 
 SOLVE = [word('PROJECTILE') + 'OK 2 0 EXE 3 0 EXE NEXTTAB'.split(), word('TANGENT') + ['OK'], word('SOLVE') + ['OK'], '2 TOOLS OK'.split()]
 MENU = [['TOOLS'], ['CATALOG'], ['VARIABLE'], ['SETTINGS'], ['TOOLS', 'OK'], ['TOOLS', 'DOWN', 'OK']]
-BOARD = 'HOME 1 SETTINGS UP UP UP UP UP UP UP EXE DOWN DOWN EXE'.split() + ['shot=%s/00-board.png', 'BACK']      # (Exam Board: GCSE; HOME comes next: twice it opens Recent Apps)
+BOARD = 'HOME 1 SETTINGS UP UP UP UP UP UP UP EXE DOWN OK DOWN DOWN DOWN DOWN OK DOWN OK DOWN OK DOWN OK DOWN OK DOWN OK OK'.split() + ['shot=%s/00-board.png', 'BACK']      # (My Subjects: all seven, as ALL; HOME comes next: twice it opens Recent Apps)
 
 def steps(sub, fs):
     s = ['BACK', 'wait=500'] + BOARD * (sub == 'gcse')

@@ -28,7 +28,7 @@ def check(name, ok, info=''):
 
 def run(keys, **env):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_COUNTRY='uk')
+    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_COUNTRY='uk', SIM_SUBJ='maths')      # (no subject's icon between Exam Mode and Link)
     e.update(env)
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=120, env=e, cwd='../sim')
     return p.stdout, p.stderr.decode('latin-1')

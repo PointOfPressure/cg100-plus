@@ -6,6 +6,7 @@
    Trace and the numbers a student reads never come from here: g3_at() works them out in full, with the evaluator. */
 #include "g3d_in.h"
 #include "theme.h"
+#include "elog.h"
 #include "parts.h"
 
 patch_t *g3_pa;
@@ -659,6 +660,7 @@ int g3_points_step(void)
     patch_t const *q = &g3_pa[at_patch];
     work_t *w = &wk[at_patch];
     uint32_t t0 = cg_us();
+    ELOG(elog_doing, "3D points", stage);           /* V200REAL: for CG100P.LOG, if it goes wrong here */
     int n = stage == G3_EDGES ? 0 : row_points(at_patch, stage, at_row), rims = 0;
     if(work_stop()) err_hit = EV_STOP;
     else if(stage < G3_EDGES) {
@@ -674,6 +676,7 @@ int g3_points_step(void)
         }
         if(!err_hit && at_row < q->nu - 1 && g3_fn[q->obj].type < G3_LINE && !(q->flags & P_CURVE)) rims = edge_row(at_patch, at_row, false);
     }
+    ELOG(elog_doing, NULL, 0);
     int took = (int)(cg_us() - t0);
     if(n) { w->took += took; w->points += n; if(w->took > 4000) w->us = w->took / w->points; }
     if(rims) { w->rims_took += took; w->rims_done += rims; }

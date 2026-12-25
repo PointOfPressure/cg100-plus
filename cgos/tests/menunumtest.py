@@ -31,7 +31,7 @@ C = lambda words: 'HOME CATALOG ' + ' '.join(LET[c] for c in words) + ' '       
 MENUS = [('Equation', 'equation', 'DOWN UP', 10, 'DOWN UP', 3), ('Distribution', 'dist', 'DOWN UP', None, 'DOWN UP', None),
          ('Degree of Inequality', 'numineq', '', 3, '', 3), ('Type of Inequality', 'numineq', 'EXE', 4, 'EXE', 4),
          ('Formulae', 'os', C('FORMULAE') + 'DOWN EXE', None, None, 0),
-         ('Chemistry', 'os', C('CHEMISTRY') + 'DOWN EXE', None, None, 0)]
+         ('Chemistry', 'os', C('CHEMISTRY') + 'EXE', None, None, 0)]
 FORM = C('FORMULAE')[5:] + 'DOWN EXE'       # (the constants' own menu is gone: they are in CATALOG)
 OFF = 'HOME CATALOG ' + ' '.join(LET[c] for c in 'SHOW OPTION NUMBERS') + ' EXE EXE HOME '
 def rows(app, keys):

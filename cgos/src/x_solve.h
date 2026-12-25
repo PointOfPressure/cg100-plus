@@ -42,9 +42,13 @@ enum { XS_STAT, XS_TANGENT, XS_AREA, XS_TRIG, XS_PFRAC, XS_BINOM, XS_COEF, XS_PA
        XS_IMAGE, XS_EFUNC, XS_FIT, XS_CROSS, XS_TERMS, XS_RECUR, XS_ELOGS, XS_EPROOF,
        /* EDXCALC: x_ecalc.inc */
        XS_WAVE, XS_N };
+#define XS_FURTHER(t) ((t) >= XS_FZ && (t) <= XS_DISCR)
+int xs_subject(int t);  /* SJ_MATHS or SJ_FURTHER (subject.h) */
+bool xs_taken(int t);   /* somebody studies it: its subject is taken, and its board asks it. The others are found as other subjects' */
 int xs_shown(void);     /* how many of them the exam board has */
 int xs_kept(int t);     /* the type that does t's job with this exam board: t itself, or Edexcel's own */
 bool xs_hidden(int t);  /* one below xs_shown() that it has not */
+struct board const *xs_board(int t);    /* the board of type t's subject */
 
 /* where a solution goes (x_eqx.c's Result tab) */
 typedef struct {

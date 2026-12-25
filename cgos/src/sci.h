@@ -1,4 +1,4 @@
-/* CG100+: the science forms (Database > Chemistry, Biology, Physics; + on only). One engine (sci.c) and one
+/* CG100+: the science forms (Biology, Chemistry, Physics on HOME; + on only). One engine (sci.c) and one
    file of data per subject (sci_chem.c, sci_bio.c, sci_phys.c); sci_mr.c reads chemical formulae.
    GCSE Maths (sci_gcse.c) is a subject too, in one .inc file per area.
 
@@ -47,10 +47,9 @@
 
    HOW TO ADD A SUBJECT
    Fill the subject's own file (sci_bio.c, sci_phys.c have an empty one ready): groups of forms in a sci_subject_t.
-   Its Database row, its lists and its search rows appear as soon as it has a group; no other source file changes.
-   (A subject in a new file: a pack of its own under LATE and SHARE in CMakeLists.txt, and its row in sci.c's subj[].)
-   Then: tools/langlist.py (the new texts, for the translation job), scitest's line in tests/baseline.txt, and the pictures of
-   Database's menu with + on, whose scrollbar is shorter (v1dbtest.py --update my_, v110polishtest.py --update; look at the diff).
+   A subject in a new file: a pack and a part of its own (docs/ARCHITECTURE.md), its row in sci.c's subj[], and its row in the
+   list of subjects (subject.h says how): its icon on HOME, My Subjects and the searches follow from that.
+   Then: tools/langlist.py (the new texts, for the translation job) and scitest's line in tests/baseline.txt.
 
    A WRONG ANSWER IS THE WORST OUTCOME: give every field its limits (SF_POS, SF_GE0, SF_PCT); the engine refuses a value or
    a result outside them. If something can't be worked out, sci_fail() in plain words. */
@@ -158,17 +157,16 @@ typedef struct {
     char const *name;
     sci_group_t const *groups;
     uint8_t ngroups;                /* 0: not listed yet */
-    uint32_t ink[16], blue[16];     /* its picture in Database's menu, 22 x 16: the black lines, the blue */
     bool whole3;                    /* a whole number typed (64 beats, 4700 cm3) counts as at least 3 figures */
 } sci_subject_t;
 extern sci_subject_t const sci_gcse, sci_chem, sci_bio, sci_phys;
-/* at the end of a subject's file: its row in Database and its forms' names and key words stay in the core (parts.h) */
+/* at the end of a subject's file: its forms' names and key words stay in the core (parts.h) */
 #define SCI_KEEP(s) \
     PART_KEEP(s) = { &s, 1, sizeof s, .texts = 1, .text = { offsetof(sci_subject_t, name) }, .raw = 1 }; \
     PART_KEEP(s##_forms) = { &s, 1, sizeof s, .in = { { offsetof(sci_subject_t, groups), offsetof(sci_subject_t, ngroups), sizeof(sci_group_t) }, \
         { offsetof(sci_group_t, forms), offsetof(sci_group_t, n), sizeof(sci_form_t) } }, \
         .texts = 2, .text = { offsetof(sci_form_t, name), offsetof(sci_form_t, keys) } }
-/* forms that more than one subject lists (they are in sci_chem.c) */
+/* forms that more than one subject lists (they are in sci.c: each subject is a part of its own) */
 extern sci_field_t const sci_rf_f[3], sci_unc_f[11];
 extern char const *const sci_rf_e[], *const sci_unc_e[];
 bool sci_rf(void), sci_uncertain(void);
@@ -236,10 +234,8 @@ extern sci_unit_t const SU_MASS[], SU_KG[], SU_VOL[], SU_VOLCM[], SU_M3[], SU_CO
 
 /* --- the screens ----------------------------------------------------------------------- */
 typedef struct { char const *name, *keys; } sci_row_t;      /* a form as HOME's search needs it (sci.c, the index: copies) */
-int sci_subjects(void);                     /* how many have forms */
-sci_subject_t const *sci_subject(int i);    /* the i'th of them: its name and its picture (its groups only inside sci.c) */
-bool sci_run(int i);                        /* its lists; true: HOME was pressed */
-int sci_count(void);                        /* every form, for HOME's search (GCSE Maths' with that board only) */
+bool sci_run(sci_subject_t const *s);       /* its lists; true: HOME was pressed */
+int sci_count(void);                        /* every form, for the searches */
 int sci_first(sci_subject_t const *s);      /* the number of its first form */
 sci_row_t const *sci_form(int i, sci_subject_t const **s);
 bool sci_open(int i);                       /* form i of that list; true: HOME */

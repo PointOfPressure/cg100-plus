@@ -12,30 +12,6 @@ static bool whole_of(A, int f, int64_t *v)
     *v = (int64_t)d;
     return true;
 }
-/* a whole number as text, a minus in front in Casio's sign */
-static char const *itx(int64_t v)
-{
-    static char b[8][24];
-    static int k;
-    k = (k + 1) & 7;
-    char d[24];
-    int n = 0, m = 0;
-    uint64_t u = v < 0 ? (uint64_t)-v : (uint64_t)v;
-    do d[n++] = (char)('0' + u % 10); while(u /= 10);
-    if(v < 0) b[k][m++] = '\x87';
-    while(n) b[k][m++] = d[--n];
-    b[k][m] = 0;
-    return b[k];
-}
-static void flf(char const *f, ...)
-{
-    char t[260];
-    va_list ap;
-    va_start(ap, f);
-    vsnprintf(t, sizeof t, f, ap);
-    va_end(ap);
-    line(t, false);
-}
 static void anf(char const *l, char const *f, ...)
 {
     char t[260];
@@ -72,7 +48,6 @@ static int64_t euclid(int64_t a, int64_t b, int64_t *p, int64_t *q, bool lines)
     *p = s; *q = t;
     return g;
 }
-static int64_t gcd_(int64_t a, int64_t b) { if(a < 0) a = -a; if(b < 0) b = -b; while(b) { int64_t t = a % b; a = b; b = t; } return a; }
 static int64_t mod_(int64_t a, int64_t n) { a %= n; return a < 0 ? a + n : a; }
 static int64_t mulm(int64_t a, int64_t b, int64_t n) { int64_t r = 0; a = mod_(a, n); b = mod_(b, n); if(n < 2000000000) return a * b % n; for(; b; b >>= 1) { if(b & 1) r = (r + a) % n; a = a * 2 % n; } return r; }
 static int64_t powm(int64_t a, int64_t k, int64_t n) { int64_t r = 1 % n; a = mod_(a, n); for(; k; k >>= 1) { if(k & 1) r = mulm(r, a, n); a = mulm(a, a, n); } return r; }
@@ -1554,49 +1529,3 @@ static bool t_fwpl(A)
     return !cas_error || fail("Math ERROR", NULL, 0);
 }
 
-/* log_a b is irrational: a^p = b^q can't be (the Proof form's last standard proof) */
-static bool log_irr(A)
-{
-    int64_t g[2] = { 0, 0 }, r = 0;         /* the number, the base */
-    char const *s = strrchr(a[0], '(');
-    s = s ? s + 1 : a[0];
-    for(int i = 1; i >= 0; i--) { while(*s >= '0' && *s <= '9' && g[i] < 10000000) g[i] = g[i] * 10 + *s++ - '0'; if(*s != (i ? ',' : ')') && *s) g[0] = 0; if(*s) s++; }
-    if(g[0] < 2 || g[1] < 2 || g[0] > 1000000 || g[1] > 1000000) return fail("Syntax ERROR", "Expression: the log, with\nwhole numbers: log(2,3)", 0);
-    int64_t b = g[0], c = g[1];
-    char l[40];
-    snprintf(l, sizeof l, "log%s(%s)", sub_n((int)c), itx(b));
-    /* a^p = b^q for some p, q: the powers of every prime in proportion */
-    int64_t x = b, y = c, p0 = 0, q0 = 0;
-    bool rat = true;
-    for(int64_t d = 2; d <= 1000000 && (x > 1 || y > 1); d++) {
-        int64_t m = 0, n = 0;
-        while(x % d == 0) { x /= d; m++; }
-        while(y % d == 0) { y /= d; n++; }
-        if(!m && !n) continue;
-        if(!m || !n) { rat = false; if(!r) r = m ? d : -d; }
-        else if(!q0) { p0 = m; q0 = n; }
-        else if(m * q0 != n * p0) rat = false;
-    }
-    if(rat) {
-        int64_t k = gcd_(p0, q0);
-        head("Is it rational?");
-        flf("%s = %s\xb9%s, because %s and %s are powers of one number: rational", l, itx(p0 / k), itx(q0 / k), itx(b), itx(c));
-        answer_text(plab("Not true: rational"));
-        return true;
-    }
-    head("Proof by contradiction");
-    flf("Assume the opposite: %s is rational", l);
-    flf("Then %s = p\xb9q, p and q positive whole numbers (it is more than 0)", l);
-    fw("So " R0 "\x04p\xb9q\x03 = " R1, c_int(c), c_int(b));
-    fw("To the power q: " R0 "\x04p\x03 = " R1 "\x04q\x03", c_int(c), c_int(b));
-    if(r) {
-        int64_t d = r < 0 ? -r : r, w = r < 0 ? c : b, o = r < 0 ? b : c;
-        if(d == 2) flf("The side with %s is even, the side with %s is odd", itx(w), itx(o));
-        else flf("%s divides the side with %s, but it is prime and doesn't divide %s, so it can't divide the other side", itx(d), itx(w), itx(o));
-    }
-    else fl("The same primes, but not in the same proportions: they can't be equal (a number is a product of primes in one way only)");
-    fl("They can't be equal: a contradiction");
-    flf("So %s is irrational", l);
-    answer_text(plab("Proved"));
-    return !cas_error;
-}

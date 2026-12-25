@@ -6,6 +6,7 @@
 #include "python.h"
 #include "osfont.h"
 #include "parts.h"
+#include "elog.h"
 #include <stdlib.h>
 #include <string.h>
 #include "../mpy129/mpy129.h"
@@ -57,10 +58,12 @@ static bool plus;
 static bool on;
 static bool live(void) { return on; }
 bool py_part(void (*behind)(void)) { return os_extras ? PART_READY(pyplus, behind) : PART_READY(python, behind); }
+static bool on_part;
 static bool start(void)
 {
-    parts_make_room(1350 * 1024);       /* (1 MB for the scripts, the interpreter, and what the app itself needs: other parts that are only open go) */
-    on = plus ? PART_OPEN(pyplus) == PART_OK && mpy129_start() : PART_OPEN(python) == PART_OK && mpy_start();
+    /* (1 MB for the scripts, the interpreter, and what the app itself needs: py_start made other parts that are only open go) */
+    on_part = (plus ? PART_OPEN(pyplus) : PART_OPEN(python)) == PART_OK;
+    on = on_part && (plus ? mpy129_start() : mpy_start());
     return on;
 }
 static void stop(void) { if(live()) { if(plus) mpy129_stop(); else mpy_stop(); } on = false; }
@@ -100,12 +103,23 @@ static bool stack_make(void)
 
 bool py_live(void) { return live(); }
 
+/* V200REAL: a script that can't start says in CG100P.LOG which piece of memory it was, and how large (elog.h adds what there is) */
+static bool refused(char const *what)
+{
+    ELOG(elog_error, what);
+    py_stop();
+    return false;
+}
+
 bool py_start(void)
 {
     py_stop();
     mpy_pystack = os_extras ? 8192 : 4096;      /* (CG100+: a recursion twice as deep) */
     plus = os_extras;
-    if(!stack_make() || !start()) { py_stop(); return false; }
+    /* (the stack after the room is made, not before: 48 KB were refused with 1.5 MB in parts that were only open) */
+    parts_make_room(1350 * 1024);
+    if(!stack_make()) return refused("Python: no memory for the script's stack, 48 KB");
+    if(!start()) return refused(on_part ? "Python: no memory for the script, 64 KB or more" : "Python: its part would not open");
     return true;
 }
 

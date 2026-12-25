@@ -1,4 +1,4 @@
-/* V200AQAFM: the Further Maths of AQA's 7367 that MEI's Core Pure doesn't have, part of x_solve.c (x_further.h's and
+/* V200AQAFM: the Further Maths of AQA's 7367 that MEI's Core Pure doesn't have, part of x_furth.c (x_further.h's and
    x_further2.h's helpers): eigenvalues and M = UDU^-1, factorising a determinant, transformations to matrices, limits,
    inequalities, rational functions, conics, arc length and surface area, reduction formulae, Simpson's rule, Euler's
    method, oscillations and damping, the hyperbolic functions. Answers are checked by numbers before they are shown. */

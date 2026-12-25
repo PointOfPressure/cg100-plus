@@ -33,7 +33,7 @@ START = ar[names.index(b'_ld1')][5]
 FRAME = '%x' % sym('__wrap_dupdate', 'wrap_dupdate', 'dupdate')
 LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 word = lambda w: 'CATALOG ' + ' '.join(LET[c] for c in w)
-CASES = [('Solve a Question', '', '0'), ('Solve a Question: a type', '0 ' + ' '.join(LET[c] for c in 'TANGENT'), 'OK'), ('Calculate: x^2=9', '1 XTT SQUARE SHIFT LPAR 9', 'EXE'), 
+CASES = [('Solve a Question', '', '0'), ('Solve a Question: a type', '0 ' + ' '.join(LET[c] for c in 'TANGENT'), 'OK'), ('Further Maths: a type', '0 ' + ' '.join(LET[c] for c in 'EIGENVALUES'), 'OK'), ('Calculate: x^2=9', '1 XTT SQUARE SHIFT LPAR 9', 'EXE'), 
          ('Python: a script', 'POW', 'NEXTTAB'), ('Chemistry: a form', word('TITRATION'), 'OK'), ('GCSE Maths: a form', word('TAGGED'), 'OK'),
          ('Computer Science: a form', word('TURING'), 'OK')]
 press = lambda s: [x for k in s.split() for x in ('press=' + k, 'wait=700')]

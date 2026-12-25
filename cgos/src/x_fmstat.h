@@ -1,5 +1,5 @@
 /* V200FMOPTS: Further Maths statistics that Edexcel's Further Statistics 1 and 2 and OCR A's Statistics ask and MEI's
-   and AQA's don't, part of x_solve.c, after x_aqafm3.h: probability generating functions, tests and intervals for a
+   and AQA's don't, part of x_furth.c, after x_aqafm3.h: probability generating functions, tests and intervals for a
    variance, for two variances and for two means, the rank-sum and sign tests, estimators. */
 
 //--- Probability generating functions ------------------------------------------------------

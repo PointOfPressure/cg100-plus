@@ -28,7 +28,7 @@ A.build()
 def sym(n):
     try: return A.sym(n, ELF)
     except KeyError: return next(v for k, v in A._sym[ELF].items() if k.startswith(n + '.'))       # (link-time optimised: name.lto_priv.0)
-FILE = {'python': 'CGPYTHON.CGP', 'maths': 'CGMATHS.CGP', 'sciences': 'CGSCI.CGP', 'gcse': 'CGGCSE.CGP', 'cs': 'CGCS.CGP', 'disc': 'CGDISC.CGP', 'apps': 'CGAPPS.CGP'}
+FILE = {'python': 'CGPYTHON.CGP', 'maths': 'CGMATHS.CGP', 'further': 'CGFURTH.CGP', 'sciences': 'CGCHEM.CGP', 'biology': 'CGBIO.CGP', 'physics': 'CGPHYS.CGP', 'gcse': 'CGGCSE.CGP', 'cs': 'CGCS.CGP', 'disc': 'CGDISC.CGP', 'apps': 'CGAPPS.CGP'}
 def setting(n):                         # its number in set_v (settings.h's list, in order)
     h = re.sub(r'/\*.*?\*/', '', open(os.path.join(CG, 'src', 'settings.h')).read(), flags=re.S)
     return re.findall(r'SI_\w+', re.search(r'enum \{([^}]*SI_ANGLE.*?)\}', h, re.S).group(1)).index(n)
@@ -59,11 +59,14 @@ word = lambda w: ['press=CATALOG', 'wait=900'] + [x for c in w for x in ('press=
 OPEN = {'python': ['press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=4500'],
         'maths': word('TANGENT') + ['press=DOWN', 'wait=600'] * 2 + ['press=OK', 'wait=3500'],
         'sciences': word('TITRATION') + ['press=OK', 'wait=2500'],
-        'gcse': ['poke=%x:02' % (sym('set_v') + setting('SI_BOARD'))] + word('TAGGED') + ['press=OK', 'wait=2500'],       # (Exam Board is GCSE)
+        'further': word('EIGENV') + ['press=OK', 'wait=3500'],
+        'biology': word('MITOTIC') + ['press=OK', 'wait=2500'],
+        'physics': word('PHOTON') + ['press=DOWN', 'wait=600', 'press=OK', 'wait=2500'],
+        'gcse': ['poke=%x:02' % (sym('set_v') + setting('SI_SUBJ') + 6)] + word('TAGGED') + ['press=OK', 'wait=2500'],       # (GCSE Maths is taken, with AQA)
         'cs': word('TURING') + ['press=OK', 'wait=2500'],
         'disc': word('KRUSKAL') + ['press=OK', 'wait=2500'],
         'apps': ['press=COMMA', 'wait=2500']}
-PACK = {'python': 'pyplus', 'maths': 'solve', 'sciences': 'lab', 'gcse': 'gcse', 'cs': 'cs', 'disc': 'disc', 'apps': 'apps'}
+PACK = {'python': 'pyplus', 'maths': 'solve', 'further': 'furth', 'sciences': 'chem', 'biology': 'bio', 'physics': 'phys', 'gcse': 'gcse', 'cs': 'cs', 'disc': 'disc', 'apps': 'apps'}
 DONE = ['peek=%x:4' % sym('late_%s_done' % n) for n, _ in packs]
 WHYS = ['peek=%x:%d' % (sym('part_failed'), len(packs))]
 def peeks(o): return [int(x.replace(' ', ''), 16) for x in re.findall(r'^peek \w+ ((?:\w\w ?)+)', o, re.M)]
@@ -117,7 +120,7 @@ def run_other(name, which):
 for a in ((), (False,), (True, False), (False, False)): state(*a)
 names = ['there', 'missing', 'other', 'damaged'] + ([] if GIAC else ['short', 'empty'])
 jobs = [('py', n, p, 'right') for n in names for p in ((1,) if GIAC and n != 'there' else (1, 0))] + [('py', 'there', p, 'wrong') for p in (1, 0)]
-jobs += [('of', n, w) for n in names for w in ('maths', 'sciences', 'gcse', 'cs', 'disc', 'apps') if n != 'missing']
+jobs += [('of', n, w) for n in names for w in ('maths', 'further', 'sciences', 'biology', 'physics', 'gcse', 'cs', 'disc', 'apps') if n != 'missing']
 ex = ThreadPoolExecutor(int(os.environ.get('CG_PARTS_JOBS', '4')))
 for job, (v, o) in zip(jobs, ex.map(lambda a: (run_python if a[0] == 'py' else run_other)(*a[1:]), jobs)):
     kind, name, arg, *script = job
@@ -143,7 +146,7 @@ hits = calls(o)
 check('nothing installed: the search has looked once', v[:1] == [int('02' * len(packs), 16)] and len(hits) == 1 and hits[0] < 900, (v, hits))
 check('nothing installed: nothing opened', not opened(v[1:]) and 'FAULT' not in o, v)
 o = A.drv('load=' + state(), 'slice=1', *['bpt=%s:50' % f for f in fr], 't0', *word('TITR'), *DONE)
-check('all installed: the search opens no part', not opened(peeks(o)) and len(calls(o)) == 1, o[-300:])
+check('all installed: the search opens no part, and HOME had looked for its icons', len(peeks(o)) == len(packs) and not opened(peeks(o)) and not calls(o), o[-300:])
 o = A.drv(*with_('missing', 'python'), 'press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=2000', 'press=OK', 'wait=1000', 'slice=1', *['bpt=%s:50' % f for f in fr], 't0',
           *[x for k in '1234' for x in ('press=' + k, 'wait=500')])
 check('missing: no file calls at a key', 't0' in o and not calls(o), o[-300:])
@@ -187,21 +190,21 @@ for name in ('missing', 'other'):
     check('its file %s before it is opened: said' % name, len(v) == 2 * n + 1 and not opened(v[n:]) and why(v[-1], 'pyplus') == WHY[name] and 'FAULT' not in o, (v, o[-300:]))
 o = swapped('comes', 'sciences', word('TITR') + ['press=BACK', 'wait=900'], OPEN['sciences'])
 v = peeks(o)
-check('a file that comes while CG100+ runs is found', len(v) == 2 * n + 1 and 'lab' in opened(v[n:]) and 'FAULT' not in o, (v, o[-300:]))
+check('a file that comes while CG100+ runs is found', len(v) == 2 * n + 1 and 'chem' in opened(v[n:]) and 'FAULT' not in o, (v, o[-300:]))
 
 #--- the core's own file is taken away while it runs (as when the loader got it over the cable, with no file at all), or has another name
 if not GIAC:
     o = A.drv('load=' + state(), 'call=%x@%x:CGOS.g3a' % (sym('file_delete'), sym('key_wait_timeout')), 'ls', *OPEN['sciences'], *DONE)
-    check("the core's file is gone while it runs: parts open", 'call ok 0' in o and 'lab' in opened(peeks(o)) and 'FAULT' not in o, o[-300:])
+    check("the core's file is gone while it runs: parts open", 'call ok 0' in o and 'chem' in opened(peeks(o)) and 'FAULT' not in o, o[-300:])
     o = A.drv('load=' + state(True, False), 'put=%s:PLUS.g3a' % G3A, 'launch=PLUS.g3a', 'wait=2500', *OPEN['sciences'], *DONE)
-    check('the core under another name: parts open', 'launch PLUS.g3a settled true' in o and 'lab' in opened(peeks(o)) and 'FAULT' not in o, o[-300:])
+    check('the core under another name: parts open', 'launch PLUS.g3a settled true' in o and 'chem' in opened(peeks(o)) and 'FAULT' not in o, o[-300:])
 
 #--- several at once, one after the other from HOME; storage is written in between (the settings, the script), what is open still runs
 every = [x for w in ('maths', 'python', 'sciences', 'maths') for x in OPEN[w] + DONE + ['shot=%s/s_all_%s.png' % (A.WORK, w), 'press=HOME', 'wait=1500']]
 o = A.drv('load=' + state(), *every)
 v, n = peeks(o), len(packs)
 got = [opened(v[i:i + n]) for i in range(0, len(v), n)]
-check('two files open at once', len(got) == 4 and {'pyplus', 'lab'} <= got[2] and 'FAULT' not in o, (got, o[-300:]))
+check('two files open at once', len(got) == 4 and {'pyplus', 'chem'} <= got[2] and 'FAULT' not in o, (got, o[-300:]))
 check('one after the other: each opens, closing what it needs the memory of', len(got) == 4 and 'solve' in got[0] and 'pyplus' in got[1] and 'solve' in got[3], got)
 
 #--- no memory: what is open and not in use is closed; too little even then is said, and all goes on once there is memory again
@@ -223,9 +226,25 @@ if ld1:
     v = peeks(o)
     check('no memory: no crash', 'FAULT' not in o and len(v) == 4 * n, (v, o[-300:]))
     if len(v) == 4 * n:
-        check('no memory: the one not in use was closed first', 'lab' in opened(v[:n]) and not opened(v[n:2 * n]), v)
+        check('no memory: the one not in use was closed first', 'chem' in opened(v[:n]) and not opened(v[n:2 * n]), v)
         check('no memory: said, once', len(calls(o)) == 1, v)
         check('memory again: it opens', 'solve' in opened(v[2 * n:3 * n]), v)
-        check('memory again: the one that was closed opens too', 'lab' in opened(v[3 * n:]), v)
+        check('memory again: the one that was closed opens too', 'chem' in opened(v[3 * n:]), v)
+#--- My Subjects (V200SUBJ): the installer's answers, put beside the parts, are taken over at the next start, saved, and deleted once they are;
+#    and what HOME reads for it shows no busy ring on the status bar
+from PIL import Image
+ring = lambda p: sum(x != (0, 0, 0) for x in Image.open(p).convert('RGB').crop((354, 1, 384, 22)).getdata())
+ANS = os.path.join(A.WORK, 'CGSUBJ.TXT')
+open(ANS, 'w', newline='').write('CG100+ subjects 1\r\nmaths=edexcel\r\nphysics\r\nastronomy=aqa\r\n')
+SHOT = '%s/s_subj_%%d.png' % A.WORK
+taken = 'peek=%x:7' % (sym('set_v') + setting('SI_SUBJ'))
+o = A.drv('load=' + state(True, False), 'put=%s:CGSUBJ.TXT' % ANS, *START, 'panel=' + SHOT % 1, taken, 'wait=9000', 'panel=' + SHOT % 2,
+          'press=HOME', 'wait=300', 'press=TOOLS', 'wait=500', 'press=OK', 'wait=3000', 'press=EXE', 'wait=3000', taken,       # (left, and started again from the loader's list)
+          'call=%x@%x:CGSUBJ.TXT' % (sym('file_size'), sym('key_wait_timeout')), 'press=DOWN', 'wait=600')
+v = peeks(o)
+check("the installer's answers: Edexcel and Physics, nothing else", v[:1] == [0x03010101020101], (['%x' % x for x in v], o[-300:]))
+check('... still so after the next start', v[1:] == v[:1] and 'FAULT' not in o, (['%x' % x for x in v], o[-300:]))
+check('... and the file is gone', re.search(r'call ok -\d', o), o[-600:])
+check('no busy ring on HOME after a start', not ring(SHOT % 1) and not ring(SHOT % 2), (ring(SHOT % 1), ring(SHOT % 2)))
 if VERB: print('pictures in', A.WORK)
 print('passed %d of %d' % (passed, total))

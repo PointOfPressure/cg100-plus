@@ -10,6 +10,7 @@
    (NOV0_SIM=path --update records them from another build).
     python3 tests/nov0fix2test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('NOV0_SIM', '../sim/build/sim')

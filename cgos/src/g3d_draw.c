@@ -15,6 +15,7 @@
    No light and no shading. The calculator has no floating point unit: all of it is whole numbers. */
 #include "g3d_in.h"
 #include "theme.h"
+#include "elog.h"
 #include "lines.h"
 #include "parts.h"
 
@@ -1112,12 +1113,19 @@ void g3_draw_free(void) { free(inv); inv = NULL; thin = NULL; }
 
 bool g3_no_room;
 /* V200G3DBOX: an empty box is no picture: false, and g3_no_room says why */
-static bool no_room(void) { free(fp); fp = NULL; g3_no_room = true; return false; }
+static bool no_room(void)
+{
+    ELOG(elog_error, "3D Graph: no memory for the picture");        /* V200REAL: CG100P.LOG says so too */
+    ELOG(elog_doing, NULL, 0);
+    free(fp); fp = NULL; g3_no_room = true;
+    return false;
+}
 
 bool g3_render(uint16_t *to, bool quick, bool (*step)(int, int))
 {
     page = to; quickly = quick; step_ = step; stopped = g3_no_room = false;
     smooth = ln_smooth();
+    ELOG(elog_doing, "3D picture", quick ? 1 : 2);
     aim();
     new_view();
     bx0 = PX0; bx1 = PX1; bw = bx1 - bx0 + 1;
@@ -1141,7 +1149,7 @@ bool g3_render(uint16_t *to, bool quick, bool (*step)(int, int))
     fj = (int32_t *)(fp + FINE2); side_l = fj + FINE2; side_r = side_l + rows; fs = (s3_t *)(side_r + rows);
     rules = (void *)(fs + FINE2);
     rule_all();
-    if(quick) { if(!quick_or_coarser()) return no_room(); free(fp); return true; }
+    if(quick) { if(!quick_or_coarser()) return no_room(); free(fp); ELOG(elog_doing, NULL, 0); return true; }
     if(!g3_frame_only) for(int k = 0; k < g3_npa; k++) prepare(&g3_pa[k], 1, 1);
     head = memory(BAND * bw * sizeof *head, true);
     for(capnode = 64000; capnode >= 4000 && !(node = memory(capnode * sizeof *node, false)); capnode /= 2) ;
@@ -1154,11 +1162,13 @@ bool g3_render(uint16_t *to, bool quick, bool (*step)(int, int))
         coarse = was;
         if(!ok) return no_room();
         free(fp);
+        ELOG(elog_doing, NULL, 0);
         return true;
     }
     count_work();
     for(int y = PY0; y <= PY1 && !stopped; y += BAND) bands(y, y + BAND - 1 > PY1 ? PY1 : y + BAND - 1);
     free(head); free(node); free(fp);
     head = NULL; node = NULL;
+    ELOG(elog_doing, NULL, 0);
     return !stopped;
 }

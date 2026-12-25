@@ -1,4 +1,4 @@
-/* V110FMMECH: more Further Maths mechanics, part of x_solve.c between x_fmech.h (its helpers) and x_fmech2.h:
+/* V110FMMECH: more Further Maths mechanics, part of x_furth.c between x_fmech.h (its helpers) and x_fmech2.h:
    a rod held by a peg or string, two particles that meet in the air, circles on a cone or a table, a string that breaks. */
 
 /* A rod AB from the ground or a hinge at A. 0 A's end, 1 angle, 2 length, 3 weight, 4 G, 5 load, 6 where, 7 held by, 8 the string's angle to it, 9 where, 10 the peg's height, 11 mu */

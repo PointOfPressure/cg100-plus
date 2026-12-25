@@ -1,6 +1,6 @@
 mapped	Further: w=f(z), w-Plane  Question
 centre radius	Circle: Centre, Radius, Points	circle()  Circle: Centre, Radius	circle3()  Circle Through 3 Points
-express integral	integrate()  Integral \xe6\xbb	Partial Fractions  Question	Expression from a Table	Regular Expression
+express integral	integrate()  Integral \xe6\xbb	Partial Fractions  Question
 evaluate the model	Exponential Model  Question	linmodel()  Linearise a Model	Model: a Formula Given  Question	Assumptions, Comment on a Model	Further: Goodness of Fit, \xe6V\xe5\xc2
 contradiction	Proof, Counter Example  Question
 maximum occurs	Stationary Points  Question	FMax(,,)  Function Maximum	maxX  X-Data Maximum	maxY  Y-Data Maximum	statpts()  Stationary Points
@@ -29,7 +29,7 @@ composite	compose()  Composite gf(x)	Composite gf(x)  Function tab	Function: Dom
 three terms geometric	Geometric Series  Formula Solver
 linear relationship	linmodel()  Linearise a Model	simult()  Simultaneous Equations	Simultaneous  Equation	Further: Differential Equation	Further: Factorise a Determinant
 use model	Exponential Model  Question	linmodel()  Linearise a Model	Model: a Formula Given  Question	Integration by Substitution	Assumptions, Comment on a Model
-prove odd	Proof, Counter Example  Question	Are They Equal?  Computer Science
+prove odd	Proof, Counter Example  Question
 suitable interval	Trig Solve  Equation	Sign Change  Equation	fnrange()  Domain and Range	Trig Equation  Question	Root: Sign Change, Iteration
 roots of equation	solve()  Solve Exact	pcart()  Parametric to Cartesian	SolveN()  Solve Equation (SolveN)	Tangent to y=f(x)	Discriminant: How Many Roots
 passes through	Circle: Centre, Radius, Points	vplane()  Plane Through 3 Points	circle3()  Circle Through 3 Points	Further: Polynomial by Points	Further: Horizontal Circle
@@ -54,7 +54,7 @@ straight line graph	Constant Acceleration  Question	Lines and Points  Equation	l
 estimate population	Exponential Model  Question	Further: Confidence Interval	Further: Difference of Two Means
 random variable	dtable()  Discrete Table E, Var	cpdf()  Continuous pdf E, Var	Discrete  Distribution	Further: Total of Normal Values	Further: pdf f(x), cdf F(x)
 mean standard deviation	Mean, SD, quartiles  1-Variable	Mean, SD from sums	Normal Distribution  Question	Mean, SD, Outliers, Compare	Further: Poisson Distribution
-accepted	Further: Test, Type I and II	Finite State Machine
+accepted	Further: Test, Type I and II
 statistics calculate	Calculate	Statistics	Days Calculation  Financial	Bond Calculation  Financial	Further: t Test, Wilcoxon Test
 hypothesis	Binomial Hypothesis Test	Normal Hypothesis Test  Question	Hypothesis Test	binomtest()  Binomial Test	Correlation Hypothesis Test
 level of significance	Binomial Hypothesis Test	Normal Hypothesis Test  Question	Hypothesis Test	Further: t Test, Wilcoxon Test	Further: Test, Type I and II
@@ -108,7 +108,7 @@ resultant of forces	Forces as Vectors: F=ma  Question	Free Body  Formula Solver	
 cliff
 reject
 without replacement	Picked at Random: Two or More	2+ picks without replacement
-continuity correction	Further: Association, \xe6V\xe5\xc2 Test	Parity, Checksum, Digits
+continuity correction	Further: Association, \xe6V\xe5\xc2 Test
 heathrow
 extrapolation	Assumptions, Comment on a Model	Further: Ratio of Differences	Further: Estimate from a Line
 take logs	log()	logcombine()  Combine Logs	linmodel()  Linearise a Model	Exponential Model  Question	Equation with Logs  Question

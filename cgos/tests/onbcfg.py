@@ -2,7 +2,8 @@
 tour counted as shown, as CG100+ on the calculator (SH-4, big-endian) writes it. Those suites start CG100+ from
 an empty storage, where a real first start opens the tour (src/onboard.c); with this file in the storage they
 start at HOME, as before the tour. The values are the simulator's own after a first start left with BACK
-(factory settings, Degree, Lowercase Letters On: the same as no file), the header and sum packed big-endian.
+(factory settings, Degree, Lowercase Letters On), with every subject ticked but GCSE Maths, as the
+simulator has them for the suites (sim.c): the header and sum packed big-endian.
 
     from onbcfg import seen_cfg; path = seen_cfg()      (written once into out/onb_seen.cfg)"""
 import os, re, struct, subprocess, tempfile
@@ -15,7 +16,7 @@ def seen_cfg(**also):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with tempfile.TemporaryDirectory() as st:
         env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-        env.update(SIM_APP='os', SIM_STORE=st, SIM_ONBOARD='1')
+        env.update(SIM_APP='os', SIM_STORE=st, SIM_ONBOARD='1', SIM_SUBJ='maths,further=all,biology,chemistry,physics,computing')
         subprocess.run([os.path.join(HERE, '..', 'sim', 'build', 'sim'), 'BACK'], env=env, capture_output=True, timeout=120)
         le = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()
     magic, version, count, full, backlight, grid = struct.unpack('<IBBBBi', le[:12])

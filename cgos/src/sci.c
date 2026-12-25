@@ -2255,23 +2255,56 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
     return home;
 }
 
+//--- Forms that more than one subject lists -------------------------------------------------------------------------
+
+/* a second reading, and what the % is of a result worked out from them */
+sci_field_t const sci_unc_f[] = {
+    { 'u', "Uncertainty each time", "uncertainty", NULL, SF_POS, .ph = "(or the total)" },
+    { 'n', "Number of readings", "readings", NULL, SF_DEF | SF_EXACT | SF_POS | SF_WHOLE, .def = 1, .say = "Readings counted: %s (a titre has 2)" },
+    { 'x', "Value measured", "value", NULL, SF_POS },
+    { 'P', "Percentage uncertainty", "%", SU_PC, SF_POS, .lo = 0, .hi = 100 },
+    { 'v', "2nd one's uncertainty", "uncertainty", NULL, SF_POS, .ph = "(if there is one)" },
+    { 'm', "2nd one's readings", "readings", NULL, SF_DEF | SF_EXACT | SF_POS | SF_WHOLE, .def = 1, .say = "Readings of the 2nd: %s" },
+    { 'y', "2nd value measured", "value", NULL, SF_POS },
+    { 'Q', "2nd % uncertainty", "%", SU_PC, SF_POS, .lo = 0, .hi = 100 },
+    { 'T', "Total % uncertainty", "total %", SU_PC, SF_POS, .lo = 0, .hi = 100 },
+    { 'r', "Result found from it", "result", NULL, SF_POS, .ph = "(optional)" },
+    { 'R', "Uncertainty in result", "uncertainty", NULL, SF_POS },
+};
+char const *const sci_unc_e[] = { "P=100*n*u/x", "Q=100*m*v/y", "T=P+Q", "R=(P+Q)*r/100", "?Q:R=P*r/100", 0 };
+bool sci_uncertain(void)
+{
+    if(sci_has('v') != sci_has('y') && !sci_has('Q')) return sci_fail("Not enough values", sci_has('v') ? "Fill in the 2nd value measured" : "Fill in the 2nd one's uncertainty");
+    return sci_solve_eqs();
+}
+
+sci_field_t const sci_rf_f[] = {
+    { 's', "Distance of the spot", "spot", SU_LEN, SF_POS, 1 },
+    { 'f', "Distance of solvent", "solvent", SU_LEN, SF_POS, 1 },
+    { 'R', "Rf", "Rf", NULL, SF_POS },
+};
+char const *const sci_rf_e[] = { "R=s/f", 0 };
+bool sci_rf(void)
+{
+    if(sci_has('s') && sci_has('f') && sci_v('s') > sci_v('f')) return sci_fail("Check the values:", "The spot can't pass the solvent front");
+    if(sci_has('R') && sci_v('R') > 1) return sci_fail("Check the values:", "Rf is never above 1");
+    return sci_solve_eqs();
+}
+
 //--- The lists ---------------------------------------------------------------------------------------------------
 
 /* The subjects, the late pack that has each one's constants (CMakeLists.txt; a new subject's file goes under LATE and
-   PARTS there) and what the core keeps of it (parts.h): its row in Database, its forms' names and key words. A subject's tables can be
+   PARTS there) and what the core keeps of it (parts.h): its forms' names and key words. A subject's tables can be
    read only after LATE_TAKE(subj[i].pack), and nothing outside this file may keep a pointer into them (coldstr.h) */
 #if defined CG_COLD || defined CG_PARTS || defined CG_LATE_TEST
-extern late_t const late_lab, late_phys, late_gcse;
+extern late_t const late_chem, late_bio, late_phys, late_gcse;
 #endif
 static struct { sci_subject_t const *s; late_t const *pack; } const subj[] = {
-    { &sci_chem, LATE_PACK(lab) }, { &sci_bio, LATE_PACK(lab) }, { &sci_phys, LATE_PACK(phys) },
+    { &sci_chem, LATE_PACK(chem) }, { &sci_bio, LATE_PACK(bio) }, { &sci_phys, LATE_PACK(phys) },
     { &sci_gcse, LATE_PACK(gcse) } };
 #define NSUBJ ((int)(sizeof subj / sizeof *subj))
-/* GCSE Maths is listed, searched and opened with Exam Board: GCSE only (a board that is there with its part only: board.c). It is last
-   here, so a subject's or a form's number is the same with every board and whatever is installed (what was kept of a form, a row of HOME's
-   search); Database puts it first (database.c, part_at) */
-#define SUBJ_GCSE (NSUBJ - 1)
-static int nsubj(void) { return board_gcse() ? NSUBJ : SUBJ_GCSE; }
+/* (a subject's or a form's number is the same whatever is taken or installed: what was kept of a form, a row of a search. Which of them somebody
+   takes is subject.h's) */
 static part_kept_t const *forms_of(int s)
 {
     return s == 0 ? PART_KEPT(sci_chem_forms) : s == 1 ? PART_KEPT(sci_bio_forms) : s == 2 ? PART_KEPT(sci_phys_forms) : PART_KEPT(sci_gcse_forms);
@@ -2280,28 +2313,19 @@ static sci_subject_t const *head_of(int s)
 {
     return (s == 0 ? PART_KEPT(sci_chem) : s == 1 ? PART_KEPT(sci_bio) : s == 2 ? PART_KEPT(sci_phys) : PART_KEPT(sci_gcse))->raw;
 }
-/* (not installed: no row in Database, no search finds it) */
-static bool sci_there(int s) { return s == SUBJ_GCSE ? board_gcse() : PART_THERE(lab); }
+/* (not installed: no icon on HOME, no search finds it) */
+static bool sci_there(int s) { return s == 0 ? PART_THERE(chem) : s == 1 ? PART_THERE(bio) : s == 2 ? PART_THERE(phys) : PART_THERE(gcse) && PART_THERE(cas); }
 
 static bool sci_open_now(int s) { (void)s; return !subj[s].pack || *subj[s].pack->done; }
-/* the k'th subject that has forms, as a place in subj[]; -1: none */
-static int subject_at(int k) { for(int i = 0; i < NSUBJ; i++) if(head_of(i)->ngroups && sci_there(i) && !k--) return i; return -1; }
+static int subject_of(sci_subject_t const *s) { int i = 0; while(i < NSUBJ && subj[i].s != s) i++; return i; }     /* (its address only: its part may be closed) */
 static int first_id(int s)               /* the number of its first form (counted once: a search asks for each form) */
 {
     static short at[NSUBJ + 1];
     if(!at[NSUBJ]) for(int i = 0; i < NSUBJ; i++) at[i + 1] = (short)(at[i] + forms_of(i)->n);
     return at[s];
 }
-int sci_subjects(void) { LATE(sci); int n = 0; while(subject_at(n) >= 0) n++; return n; }
-sci_subject_t const *sci_subject(int k) { LATE(sci); int i = subject_at(k); return i < 0 ? NULL : head_of(i); }
-int sci_count(void) { LATE(sci); return board_gcse() || sci_there(0) ? first_id(nsubj()) : 0; }       /* (every way in from other files asks: coldstr.h) */
-int sci_first(sci_subject_t const *s)
-{
-    LATE(sci);
-    int i = 0;
-    while(i < NSUBJ && subj[i].s != s) i++;     /* (its address only: its part may be closed) */
-    return first_id(i);
-}
+int sci_count(void) { LATE(sci); return first_id(NSUBJ); }       /* (every way in from other files asks: coldstr.h) */
+int sci_first(sci_subject_t const *s) { LATE(sci); return first_id(subject_of(s)); }
 sci_row_t const *sci_form(int k, sci_subject_t const **s)
 {
     LATE(sci);
@@ -2378,20 +2402,19 @@ static void dump(void)
 #endif
 /* a subject's screens are closed: its pack may go from the area now, so nothing here points into it any more */
 static bool closed(bool home) { F = NULL; ls = NULL; lg = NULL; ps = NULL; return home; }
-bool sci_run(int i)
+bool sci_run(sci_subject_t const *which)
 {
     LATE(sci);
 #ifdef M2_HOST
     if(getenv("SIM_SCIDUMP")) dump();
 #endif
     static int g, gt, at, top, deep;       /* HOME left it: 0 in the topics, 1 in a topic's forms, 2 in a form */
-    static int was_i = -1;
-    int in = db_resume && was_i == i ? deep : 0;
-    if(!db_resume || was_i != i) g = gt = at = top = 0;
+    static int was_s = -1;
+    int s = subject_of(which), in = db_resume && was_s == s ? deep : 0;
+    if(!db_resume || was_s != s) g = gt = at = top = 0;
     db_resume = false;
-    was_i = i;
-    int s = subject_at(i);
-    if(s < 0) return false;
+    was_s = s;
+    if(s == NSUBJ) return false;
     LATE_TAKE(subj[s].pack);
     if(!sci_open_now(s)) return false;                      /* (a message has said why) */
     ls = subj[s].s;
@@ -2424,8 +2447,8 @@ bool sci_open(int i)
 {
     LATE(sci);
     int s = 0, k = i;
-    while(s < nsubj() && k >= forms_of(s)->n) k -= forms_of(s++)->n;
-    if(s == nsubj()) return false;
+    while(s < NSUBJ && k >= forms_of(s)->n) k -= forms_of(s++)->n;
+    if(s == NSUBJ) return false;
     LATE_TAKE(subj[s].pack);
     if(!sci_open_now(s)) return false;                      /* (a message has said why) */
     ls = subj[s].s;

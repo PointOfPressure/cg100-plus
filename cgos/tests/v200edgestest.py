@@ -92,7 +92,7 @@ if __name__ == '__main__':
         if UPDATE: open(REF, 'w').write('\n'.join(now) + '\n')
         ref = open(REF).read().splitlines()
         for w, r in zip(now, ref + [''] * len(now)): check('vanilla %s' % w.split()[0], w == r, (w, r))
-        S = [('system', 8, 24, True), ('system', 9, 24, True), ('system-cgplus', 9, 24, True), ('database', 5, 48, False)]
+        S = [('system', 8, 24, True), ('system', 9, 24, True), ('system-cgplus', 9, 24, True), ('database', 3, 48, False)]
         for (n, k, _, full), (kinds, blank) in zip(S, ex.map(slide, S)):
             check('slide %s, key %d: the list scrolls' % (n, k), 'scroll' in kinds, kinds)
             check('slide %s, key %d: the row at the edge is there in every step' % (n, k), not blank, blank)

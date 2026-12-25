@@ -21,9 +21,9 @@ consts-list | os | SQRT DOWN OK OK
 formulae | os | SQRT DOWN DOWN DOWN OK
 formulae-page | os | SQRT DOWN DOWN DOWN OK OK
 formulae-know | os | SQRT DOWN DOWN DOWN OK DOWN OK
-science-topics | os | SQRT DOWN DOWN DOWN DOWN OK
-science-list | os | SQRT DOWN DOWN DOWN DOWN OK OK
-science-form | os | SQRT DOWN DOWN DOWN DOWN OK OK OK
+science-topics | os | LEFT LEFT LEFT LEFT OK
+science-list | os | LEFT LEFT LEFT LEFT OK OK
+science-form | os | LEFT LEFT LEFT LEFT OK OK OK
 myfiles | os | SQRT DOWN DOWN OK | | files
 myfiles-text | os | SQRT DOWN DOWN OK DOWN DOWN OK | | files
 myfiles-csv | os | SQRT DOWN DOWN OK OK | | files
@@ -73,11 +73,11 @@ stat-interval | stat | 1 EXE 2 EXE 4 EXE 7 EXE NEXTTAB OK UP OK
 sheet-form | os | FRAC 1 EXE 2 EXE TOOLS 2
 geom-animations | os | COMMA TOOLS 1 2 OK RIGHT*30 DOWN*10 OK BACK TOOLS 1 1 LEFT*15 UP*5 OK BACK OK RIGHT*9 DOWN*3 OK TOOLS 0 1 AC LEFT*9 UP*3 OK TOOLS 0 7 BACK TOOLS 0 4
 geom-table | os | COMMA TOOLS 1 2 OK RIGHT*30 DOWN*10 OK BACK TOOLS 1 1 LEFT*15 UP*5 OK BACK OK RIGHT*9 DOWN*3 OK TOOLS 0 1 AC LEFT*9 UP*3 OK TOOLS 0 7 BACK TOOLS 0 8 | | | 48-210
-cs-topics | os | SQRT UP OK
-cs-tools | os | SQRT UP OK OK
-cs-form | os | SQRT UP OK DOWN DOWN OK OK TOOLS OK
-cs-table | os | SQRT UP OK DOWN DOWN OK OK TOOLS OK UP OK
-cs-facts | os | SQRT UP OK UP OK OK
+cs-topics | os | LEFT LEFT OK
+cs-tools | os | LEFT LEFT OK OK
+cs-form | os | LEFT LEFT OK DOWN DOWN OK OK TOOLS OK
+cs-table | os | LEFT LEFT OK DOWN DOWN OK OK TOOLS OK UP OK
+cs-facts | os | LEFT LEFT OK UP OK OK
 memory-files | os | COS NEXTTAB | | files
 dm-topics | os | 0 UP OK
 dm-table | os | 0 UP OK OK OK TOOLS OK DOWN OK

@@ -109,6 +109,7 @@ void os_fill(int x0, int y0, int x1, int y1, uint16_t c);      /* (popup.c) */
 /* INP1 (keywait.c): SHIFT then AC = OFF from any screen. os_key_filter() takes
    every key (the simulator's too); os_cur_app is set by main.c's loop */
 extern int os_cur_app;
+extern int os_cur_subject;              /* V200SUBJ: the subject open over HOME (subject.h; os_cur_app is Database then), -1: none */
 extern bool os_shift_unused;            /* V110KEYS (measured): this K_SHIFT is SHIFT and a key without a use for it: a graph loses its tab bar */
 extern bool os_shift_exe, os_hotkeys;   /* V110KEYS: keywait.c, os_key_filter */
 void os_message_wait(void);             /* any key closes a message; SHIFT and ALPHA leave it up */
@@ -200,6 +201,7 @@ void os_power_on_black(void);
    Properties > Power-off Animation, now System > CG100+ > Power-off Effect) */
 bool os_off_anim(void);
 void home_select(int app);
+void home_resume_subject(int s);
 int home_place(void);
 void home_place_set(int p);
 void home_opened(int app);      /* V110DAILY: HOME's Recent list (home.c) */
@@ -221,6 +223,9 @@ int assets_unpack_rest(void);       /* V110CONIC: the apps' pictures, after HOME
 #include "lang.h"
 static inline void os_picture(int x, int y, bopti_image_t const *img, int left, int top, int w, int h, int flags)
 {
+#ifndef M2_HOST
+    if(!img->data) return;      /* V200REAL: a packed one there was no memory to unpack: nothing, not what lies at address 0 */
+#endif
     dsubimage(x, y, img, left, top, w, h, flags);
     if(lang_cur) lang_picture(x, y, img, left, top, w, h);
 }

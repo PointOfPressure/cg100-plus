@@ -2,7 +2,7 @@
    onboarding screen". A new user landed on HOME with no idea what was new, where it was, or how to
    get back to Casio's own screens.
 
-   Six pages, one screen each, no scrolling. The look is CG100+'s System pages (the System status
+   Seven pages, one screen each, no scrolling. The look is CG100+'s System pages (the System status
    bar, a blue title in the maths font at y 24) with the Help page's menu-font rows; a key is drawn
    as a small key cap so the words match the keyboard. Under the rows: BACK Skip on the left, the
    page dots in the middle, OK Next on the right.
@@ -11,13 +11,15 @@
    page (straight to HOME). The last page has five first choices, saved as System's own pages save
    them (the same rows, the same values), and a Start button, lit first, so OK on every page ends
    the tour. Leaving it any way sets SI_WELCOME, so it is not shown at start again.
+   V200SUBJ: the page before the last asks what the person studies (subject.c's rows); somebody who saw the tour before there was
+   that page gets it alone. Left without an answer it is A-level Maths, AQA.
 
    Every line says only what is built (REPORT-v1solve*, v1db, v1giac, v1pwr, v1hooks, set2): the
    giac line only in a giac build. Colours are Casio's (the theme recolours them, as every page). */
 #include "os.h"
 #include "osfont.h"
 #include "settings.h"
-#include "board.h"
+#include "subject.h"
 #include "theme.h"
 #include "giac_fb.h"
 #include "oshook.h"
@@ -37,7 +39,8 @@ bool sys_start_no(void (*behind)(void));       /* V103POWER (sysapp.c) */
 #define TAB_X  118                      /* the second column of a key row ('\t') */
 #define FOOT_Y (at_bottom(194))
 #define NPAGES 7
-enum { PG_BOARD = NPAGES - 2, PG_CHOICES };     /* V110EDEXCEL: the exam board, then the first choices */
+enum { PG_SUBJ = NPAGES - 2, PG_CHOICES };      /* the subjects, then the first choices */
+static bool alone;                      /* only the subjects' page */
 
 static int page, choice;                /* the page shown; the lit row of the last page (NCH: Start) */
 
@@ -128,6 +131,19 @@ static char const *const choice_hint[NCH + 1] = {
 };
 void popup_toggle(int x, int y, bool on, uint16_t c);
 
+/* a Casio button, black when lit; in the foot's middle */
+static void button(char const *name, bool hl)
+{
+    int w = 120, x0 = FR_X + (FR_W - w) / 2, y0 = FR_Y + at_bottom(190), x1 = x0 + w - 1, y1 = y0 + 23;
+    drect(x0 + 2, y0, x1 - 2, y1, OS_BLACK);
+    drect(x0, y0 + 2, x1, y1 - 2, OS_BLACK);
+    drect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, OS_BLACK);
+    if(hl) theme_sel_rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
+    else drect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, OS_WHITE);
+    int tw = os_text_width(OSF_MATH, name);
+    os_text(x0 + (w - tw) / 2, y0, OSF_MATH, hl ? OS_WHITE : OS_BLACK, name);
+}
+
 static void draw_choices(void)
 {
     for(int i = 0; i < NCH; i++) {
@@ -153,41 +169,12 @@ static void draw_choices(void)
         }
     }
     os_text(FR_X + 8, FR_Y + CH_Y0 + 24 * NCH + 1, OSF_MENU, BLUE, choice_hint[choice]);
-    /* Start: a Casio button, black when lit; in the foot's middle (the page dots move left: draw) */
-    int w = 120, x0 = FR_X + (FR_W - w) / 2, y0 = FR_Y + at_bottom(190), x1 = x0 + w - 1, y1 = y0 + 23;
-    bool hl = choice == NCH;
-    drect(x0 + 2, y0, x1 - 2, y1, OS_BLACK);
-    drect(x0, y0 + 2, x1, y1 - 2, OS_BLACK);
-    drect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, OS_BLACK);
-    if(hl) theme_sel_rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
-    else drect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, OS_WHITE);
-    int tw = os_text_width(OSF_MATH, "Start");
-    os_text(x0 + (w - tw) / 2, y0, OSF_MATH, hl ? OS_WHITE : OS_BLACK, "Start");
-}
-
-/* V110EDEXCEL: one question on a page of its own (the choices' page is full): the lit row is the answer */
-static void draw_board(void)
-{
-    int nb = board_count();
-    for(int i = 0; i < nb; i++) {
-        int y = CH_Y0 + 24 * i;
-        bool hl = board() == &boards[i];
-        if(hl) {
-            drect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 23, OS_BLACK);
-            theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 23);
-        }
-        os_text(FR_X + 8, FR_Y + y, OSF_MATH, hl ? OS_WHITE : OS_BLACK, boards[i].name);
-    }
-    int y = CH_Y0 + 24 * nb + 5;           /* (three lines: a fourth would touch the foot) */
-    bool gcse = board_gcse();
-    rich(8, y, gcse ? "Higher, with any board: its formulae sheet" : "For its formulae booklet and mark schemes", true);
-    rich(8, y + PITCH, gcse ? "and {GCSE Maths}, first in {Database}" : "Not sure? Leave it as it is", true);
-    rich(8, y + 2 * PITCH, "Change it in Calculate's {Settings}", true);
+    button("Start", choice == NCH);
 }
 
 static char const *const titles[NPAGES] = {
     "Welcome to CG100+", "Keys that matter", "Solve a Question", "Also new in 2.0.0",
-    "Casio's own screens", "Which exam board?", "Your first choices",
+    "Casio's own screens", "What do you study?", "Your first choices",
 };
 
 static void draw(void)
@@ -199,7 +186,7 @@ static void draw(void)
     case 0:
         logo(FR_W / 2, 56);
         rich(8, 104, "Casio's calculator, plus tools for", true);   /* V101FIX: not "All of Casio's apps" (7 are to come) */
-        rich(8, 126, "A-level and GCSE maths", true);
+        rich(8, 126, "A-level maths and sciences, GCSE maths", true);
         rich(8, 148, "Casio's keys and menus work as always:", true);
         rich(8, 170, "CG100+ only adds to them", true);
         break;
@@ -236,8 +223,8 @@ static void draw(void)
         row(3, "Leave CG100+, start it on Casio's HOME");
         row(4, "Practise on Casio's own apps");
         break;
-    case PG_BOARD:
-        draw_board();
+    case PG_SUBJ:
+        subject_rows(47);
         break;
     case PG_CHOICES:
         draw_choices();
@@ -245,7 +232,15 @@ static void draw(void)
     }
     /* the foot: BACK Skip, the page dots, OK Next */
     int fy = FOOT_Y;
-    if(page < NPAGES - 1) {
+    if(page == PG_SUBJ) {               /* (OK ticks here: Next is a button under the rows, as Start on the last page) */
+        bool hl = subject_lit == NSJ;
+        button(alone ? "Done" : "Next", hl);
+        char const *t = hl ? (alone ? "Done [OK]" : "Next [OK]") : subject_taken(subject_lit) ? "Change [OK]" : "Tick [OK]";
+        int w = rich(0, fy, t, false);
+        rich(at_right(378) - w, fy, t, true);
+        if(alone) { rich(6, fy, "[BACK] Skip", true); return; }
+    }
+    else if(page < NPAGES - 1) {
         rich(6, fy, "[BACK] Skip", true);
         int w = rich(0, fy, "Next [OK]", false);
         rich(at_right(378) - w, fy, "Next [OK]", true);
@@ -255,7 +250,7 @@ static void draw(void)
         int w = rich(0, fy, t, false);
         rich(at_right(378) - w, fy, t, true);
     }
-    int dots = NPAGES * 12 + 8, x = page == NPAGES - 1 ? 8 : (FR_W - dots) / 2, y = fy + 6;
+    int dots = NPAGES * 12 + 8, x = page >= PG_SUBJ ? 8 : (FR_W - dots) / 2, y = fy + 6;
     for(int i = 0; i < NPAGES; i++) {
         int w = i == page ? 14 : 6;
         uint16_t c = i == page ? BLUE : GREY;
@@ -267,10 +262,12 @@ static void draw(void)
 
 static void draw_behind(void) { draw(); }
 
-bool onb_run(void)
+static bool run(void)
 {
-    page = 0;
+    page = alone ? PG_SUBJ : 0;
     choice = NCH;
+    subject_lit = 0;
+    subject_next = true;
     bool home = false;
     key_wait_release();
     while(1) {
@@ -279,13 +276,12 @@ bool onb_run(void)
         int k = key_wait();
         if(k == K_HOME) { home = true; break; }
         if(k == K_BACK) break;
+        if(page == PG_SUBJ && subject_key(k, draw_behind)) continue;
+        if(alone && k != K_OK && k != K_EXE && k != K_RIGHT) continue;
+        if(alone) break;
         if(k == K_LEFT) { if(page) page--; continue; }
         if(page < NPAGES - 1) {
             if(k == K_RIGHT || k == K_OK || k == K_EXE) page++;
-            if(page == PG_BOARD && (k == K_UP || k == K_DOWN)) {
-                set_v[SI_BOARD] = (uint8_t)((board() - boards + (k == K_UP ? board_count() - 1 : 1)) % board_count());
-                calc_save_settings();
-            }
             continue;
         }
         if(k == K_UP) choice = list_step(k, choice, NCH + 1);
@@ -330,10 +326,15 @@ bool onb_run(void)
     return home;
 }
 
+bool onb_run(void) { alone = false; return run(); }
+
 void onb_first_start(void)
 {
     if(os_extras && set_v[SI_WELCOME] < ONB_VERSION) {
         assets_unpack_rest();       /* V110CONIC: the tour opens before HOME */
-        onb_run();
+        subject_take();             /* V200SUBJ: what was answered on the computer is ticked */
+        alone = set_v[SI_WELCOME] > 0;
+        if(alone && subject_took) { set_v[SI_WELCOME] = ONB_VERSION; calc_save_settings(); return; }     /* (all of it was asked there) */
+        run();
     }
 }

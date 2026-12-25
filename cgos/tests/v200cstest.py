@@ -613,9 +613,9 @@ def keys(k, **more):
 @test
 def ways():
     global good, tot
-    CS = 'SQRT UP OK '
+    CS = 'LEFT LEFT OK '
     ex = lambda t, i: CS + 'DOWN ' * t + 'OK ' + 'DOWN ' * i + 'OK TOOLS OK UP OK'
-    l = [('Database, last row', 'SQRT UP', ['Computer Science']), ('its topics', CS, ['Boolean Algebra', 'Trace Tables', 'Algorithms']),
+    l = [('HOME, the last subject', 'LEFT LEFT', ['Comp Science']), ('its topics', CS, ['Boolean Algebra', 'Trace Tables', 'Algorithms']),
          ('Simplify typed', CS + 'DOWN OK OK MINUS LPAR ALPHA 4 MUL ALPHA 5 RPAR EXE EXE', ['BNLINE']), ('Truth Table', ex(1, 1), ['BNLINE']), ('Assembly', ex(2, 0), ['|100|101|102|']), ('Pseudocode', ex(2, 1), ['Output']),
          ('Sort', ex(3, 0), ['Compared']), ('Dijkstra', ex(3, 2), ['Visit']), ('Hash', ex(4, 0), ['collision']), ('FSM', ex(5, 0), ['Rejected']), ('IP', ex(6, 0), ['192.168.32.0']), ('a fact page', CS + 'UP OK OK', ['Half adder'])]
     bad = 0
@@ -645,8 +645,8 @@ def ways():
         else: bad += 1; print('search/%s: maths first, got %s' % (w, f[:3]))
     l += [0] * (len(S) + 7)
     tot += 1
-    t = keys('SQRT UP OK', SIM_VANILLA='1')
-    if 'Computer Science' in t: bad += 1; print('ways/+ off: Computer Science is there')
+    t = keys('LEFT LEFT OK', SIM_VANILLA='1') + keys('SQRT UP OK', SIM_VANILLA='1')
+    if 'Computer Science' in t or 'Comp Science' in t: bad += 1; print('ways/+ off: Computer Science is there')
     else: good += 1
     print('%-34s %d/%d' % ('From HOME', len(l) + 1 - bad, len(l) + 1))
 

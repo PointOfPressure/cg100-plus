@@ -1,4 +1,4 @@
-/* CG100+: Database > Biology: AQA A-level Biology 7402's calculations (sci.h says how the forms work; the
+/* CG100+: Biology on HOME: AQA A-level Biology 7402's calculations (sci.h says how the forms work; the
    specification's sections and the form for each are in docs/reports/REPORT-sci-bio.md). The probabilities and
    critical values are Statistics' own (statdist.c), the mean and standard deviation too (statmath.h).
    Conclusions are in the words of AQA's mark schemes: the probability that the difference is due to chance. */
@@ -1923,8 +1923,5 @@ static sci_group_t const groups[] = {
     SCI_GROUP("Energy Transfers", enrg), SCI_GROUP("Nerves and Responses", resp), SCI_GROUP("Genetics, Populations", gene_l), SCI_GROUP("Gene Technology", gtech), SCI_GROUP("Statistical Tests", stats),
     SCI_GROUP("Percentages, Graphs", maths),
 };
-/* a leaf with its veins */
-sci_subject_t const sci_bio = { "Biology", groups, N_(groups),
-    { 0x000ff0, 0x007818, 0x01c008, 0x030008, 0x060008, 0x0c0018, 0x080010, 0x180030, 0x100060, 0x1000c0, 0x180180, 0x080700, 0x1ffc00, 0x300000, 0x600000, 0x400000 },
-    { 0, 0, 0x000040, 0x000080, 0x001100, 0x001200, 0x003400, 0x000800, 0x013000, 0x012000, 0x00c000, 0x018000, 0, 0, 0, 0 }, .whole3 = true };
+sci_subject_t const sci_bio = { "Biology", groups, N_(groups), .whole3 = true };
 SCI_KEEP(sci_bio);

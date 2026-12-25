@@ -69,6 +69,8 @@ void sim_lang_miss(char const *s)
 #include "country.h"
 #include "theme.h"
 #include "onboard.h"
+#include "subject.h"
+#include "database.h"
 
 uint16_t gint_vram[DWIDTH * DHEIGHT];
 
@@ -1913,7 +1915,27 @@ int main(int argc, char **argv)
     if(getenv("SIM_OFFFX")) set_v[SI_OFFFX] = atoi(getenv("SIM_OFFFX"));
     if(getenv("SIM_STARTANIM")) set_v[SI_STARTANIM] = atoi(getenv("SIM_STARTANIM"));
     { void oshook_sync(void); oshook_sync(); }  /* V1PWR: ... and the OS hook's file (with SIM_OSHOOK) */
-    if(getenv("SIM_BOARD")) set_v[SI_BOARD] = (uint8_t)atoi(getenv("SIM_BOARD"));     /* V110EDEXCEL: 0 AQA, 1 Edexcel, 2 GCSE */
+    /* V200SUBJ: the subjects taken (subject.h). The suites were recorded with all of them there but GCSE Maths, as a settings file from before
+       the list is carried over: SIM_BOARD=0 AQA (the default), 1 Edexcel, 2 GCSE. SIM_SUBJ=maths=edexcel,physics: those, as the installer
+       writes them; SIM_SUBJ=none; SIM_SUBJ=fresh, or the tour's own runs (SIM_ONBOARD): as a new CG100+ is */
+    if(getenv("SIM_SUBJ")) {
+        char const *s = getenv("SIM_SUBJ");
+        char t[400] = "CG100+ subjects 1\n";
+        size_t k = strlen(t);
+        for(; *s && k < sizeof t - 1; s++) t[k++] = *s == ',' ? '\n' : *s;
+        t[k] = 0;
+        if(!strcmp(getenv("SIM_SUBJ"), "none")) for(int i = 0; i < NSJ; i++) set_v[SI_SUBJ + i] = SUBJ_NO;
+        else if(strcmp(getenv("SIM_SUBJ"), "fresh")) {
+            bool x = os_extras;
+            os_extras = true;
+            if(!subject_take_text(t)) { fprintf(stderr, "SIM_SUBJ: %s?\n", getenv("SIM_SUBJ")); return 2; }
+            os_extras = x;
+        }
+    }
+    else if(getenv("SIM_BOARD") || (settings_fresh && !getenv("SIM_ONBOARD"))) {
+        subject_carry(getenv("SIM_BOARD") ? atoi(getenv("SIM_BOARD")) : 0);
+        set_v[SI_BOARD] = subject_old_board();
+    }
     theme_graph_colours();
     if(getenv("SIM_FBPLAIN")) theme_fb_plain = true;    /* FEMBOY: the extras over the frame left out (tests) */
     /* the angle unit, for tests (cleartest.py); set_v too: a Settings menu writes it back */
@@ -2312,6 +2334,7 @@ int main(int argc, char **argv)
         vars_save_if_dirty();
         if(getenv("SIM_BUSYSHOT")) busy_start();        /* V110POLISH */
         int resume = os_resume_app ? os_resume_app() : -1;      /* INP1: as main.c */
+        extern void home_resume_subject(int s) __attribute__((weak));
         if(os_power_on_black) os_power_on_black();           /* BOOT3: as main.c */
         onb_first_start();          /* V1ONB: as main.c */
         if(resume < 0) {            /* FEMBOY: as main.c (its line is drawn and kept, not a screen's text) */
@@ -2320,11 +2343,21 @@ int main(int argc, char **argv)
             theme_splash();
             textlog = tl;
         }
+        if(resume >= APP_COUNT) { home_resume_subject(resume - APP_COUNT); resume = -1; }      /* V200SUBJ */
         while(1) {
             int a = resume >= 0 ? resume : home_run();
             if(resume >= 0) { home_select(resume); resume = -1; }
             if(a >= 0 && a < APP_COUNT) { if(&os_cur_app) os_cur_app = a; if(sim_home_opened) sim_home_opened(a); ELOG(elog_app, app_names[a]); if(memory_app_opened) memory_app_opened(a); apps[a].run(); if(&os_cur_app) os_cur_app = -1; if(os_home_clear) os_home_clear(); ELOG(elog_app, NULL); if(&os_last_app) os_last_app = a; vars_app_leave(); }
         }
+    }
+    /* V200SUBJ: SIM_APP=biology, chemistry, physics, computing, gcse: that subject's own screens, over and over */
+    for(int i = 0; i < NSJ; i++) if(!strcmp(want, subjects[i].key)) {
+        cost_start();
+        setjmp(restart);
+        ELOG(elog_start);
+        ELOG(elog_app, subjects[i].name);
+        if(&os_cur_app) { os_cur_app = 11; os_cur_subject = i; }
+        while(1) { vars_save_if_dirty(); if(memory_app_opened) memory_app_opened(11); db_resume = subjects[i].run(); if(os_home_clear) os_home_clear(); vars_app_leave(); }
     }
     for(int i = 0; i < APP_COUNT; i++)
         if(!strcmp(want, apps[i].sim)) app = i;

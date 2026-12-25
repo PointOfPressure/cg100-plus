@@ -1,0 +1,150 @@
+# CG100+ 2.0.0: the files on the calculator, and the installer's answers
+
+For whoever writes an installer. State: 24 Dec 2026. FIXED: the structure, the header, the marks, the subjects' names, the rules below.
+The sizes and the list still move: read them from parts.json, never from this page. Changes are noted at the bottom.
+
+## In short
+- CGOS.g3a is the core: HOME, Calculate, graphs, search, settings. It starts on its own, with any Casio Unlocked loader
+  that starts 1.0.x (it is under the loader's 0x370000 bytes, so it is copied to RAM as before). No new mpm.bin, no OS write.
+- Each subject is a file of its own beside it, in the root of the storage: CG*.CGP (8.3 names). The loader's menu doesn't list them.
+- There is one build. People differ only in which .CGP files are on the calculator, and in the subjects and exam boards they take.
+- The installer can ask "What do you study?" itself and put the answers beside the parts, as CGSUBJ.TXT. CG100+ then doesn't ask again.
+- Core and parts fit each other only when they are of the same build: they carry the same set id (8 hex digits).
+
+## Asking "What do you study?"
+One list, with these names and in this order. It is the same list as in CG100+ (its welcome, and System > CG100+ > My Subjects).
+| subject (parts.json, CGSUBJ.TXT) | show it as | exam boards to choose from | its files |
+|---|---|---|---|
+| maths | A-level Maths | aqa, edexcel | CGMATHS.CGP (always sent) |
+| further | Further Maths | aqa, edexcel, ocr, mei, all | CGFURTH.CGP, CGDISC.CGP |
+| biology | Biology | none: "Made for AQA" | CGBIO.CGP |
+| chemistry | Chemistry | none: "Made for AQA" | CGCHEM.CGP |
+| physics | Physics | none: "Made for AQA" | CGPHYS.CGP |
+| computing | Computer Science | none: "Made for AQA" | CGCS.CGP |
+| gcse | GCSE Maths | aqa, edexcel | CGGCSE.CGP |
+Boards are shown as AQA, Edexcel, OCR, OCR MEI, All boards.
+- Don't write this table into the installer. Build it from parts.json: the parts with a "subject", in the order of the table; a subject's files are all the
+  parts with its name in "subject"; its boards are those of the first of them. One board only = no choice, show "Made for AQA".
+- Send a ticked subject's files, what they need ("needs", and what those need), and every part that is "required".
+- A part with no "subject" (Python; Geometry, Financial; giac) is a tick of its own, as "default" says.
+- Nobody has chosen yet: tick maths with aqa, and nothing else. That is what CG100+ itself does when its question is skipped.
+- A subject may be ticked without its file: CG100+ lists it and says which file it needs. So "tick now, send later" is fine.
+
+## CGSUBJ.TXT: the installer's answers
+A text file in the root of the storage, beside the parts. At most 400 bytes, ASCII, lines ended by LF or CR LF:
+
+    CG100+ subjects 1
+    maths=edexcel
+    further=all
+    physics
+
+- First line exactly that. The 1 is the format's number.
+- Then a line for each subject the person takes: its name from the table, and =board where there is a choice. Small or capital letters.
+- A subject that is not in the file is not taken: the file is the whole list, not a change to it.
+- No board, or one the subject hasn't got: the subject's first (aqa).
+- A line CG100+ doesn't know is passed over (a newer installer's). If it knows none of them, nothing changes.
+- When: CG100+ reads it once, at the next start: at a first start its welcome shows the answers ticked, later they are simply in the settings. It saves them
+  and then deletes the file. If the calculator loses power between the two, it reads the file again: the answers are the same.
+- While CG100+'s extras are switched off (System > CG100+), the file waits.
+- Write it after the parts and before CGOS.g3a. Write it only when the person has chosen something in the installer: an update that only brings new files
+  leaves it out, and the person's own list on the calculator stays.
+- The installer can't read back what somebody ticked on the calculator: their list is in CG100P.CFG, which has no fixed format. For an
+  update go by the .CGP files that are there.
+
+By hand, without an installer: copy all the files. CG100+ asks at the first start, and everything works.
+
+## The set id
+- In CGOS.g3a: the ASCII text "CGSET:" and 8 lower-case hex digits, once, anywhere in the file (search for it). Next to it
+  as before: "CGBUILD:" and the build's name. No "CGSET:" in the file = CG100+ 1.0.x or older, one file, no parts.
+- In a part file: at 0x10.
+- Same set id = they belong together. Different = never run together (CG100+ checks that itself, and each part's CRC too).
+
+## A part file (.CGP), big-endian
+| at | size | what |
+|---|---|---|
+| 0x00 | 8 | "CGPARTS" and the byte 1 (the format's number) |
+| 0x08 | 4 | size of the file in bytes |
+| 0x0C | 4 | size of this header with the table: 96 + 32 * parts |
+| 0x10 | 8 | set id, ASCII hex |
+| 0x18 | 8 | version, ASCII, padded with 0 ("2.0.0") |
+| 0x20 | 32 | title for people, ASCII, padded with 0 ("Python") |
+| 0x40 | 2 | number of parts |
+| 0x42 | 2 | 0 |
+| 0x44 | 4 | CRC-32 (zlib's) of everything behind the header and table |
+| 0x48 | 20 | 0 |
+| 0x5C | 4 | CRC-32 of the header and table, counted with this field 0 |
+| 0x60 | 32 each | the table: name (12, padded with 0), offset in the file, packed size, unpacked size, CRC-32 of the packed bytes, how it is packed: 2 = CG100+'s own packing, `lib/host/lzpack.c` (4 bytes each). An installer needn't unpack anything |
+
+Damaged = wrong magic, size at 0x08 not the file's size, or a wrong CRC.
+
+## parts.json (the build writes it next to CGOS.g3a; it does not go on the calculator)
+    { "format": 1, "version": "2.0.0", "build": "...", "set": "1a2b3c4d",
+      "core":  { "file": "CGOS.g3a", "size": 0, "sha256": "..." },
+      "parts": [ { "file": "CGPHYS.CGP", "title": "Physics", "about": "one line for people", "size": 0, "sha256": "...",
+                   "default": true, "required": false, "needs": [],
+                   "subject": "physics", "level": "A-level", "boards": ["aqa"] } ] }
+- required: always sent, no tick.
+- default: ticked for someone who has not chosen yet and whose installer doesn't ask for subjects. The default loses nothing that 1.0.x has.
+- needs: file names that must be there too.
+- subject, level, boards: whose part it is (the table above); not there for a part that is no subject's. level: "A-level" or "GCSE".
+  Two parts may have the same subject.
+- A file name, a subject or a board the installer doesn't know is not an error: show its title and about.
+
+## The list as it stands (built 24 Dec 22:55)
+| file | title | about KB | needs | subject | required | default |
+|---|---|---|---|---|---|---|
+| CGOS.g3a | CG100+ | 1790 (the build stops at 2048) | | | yes | |
+| CGMATHS.CGP | A-level Maths (exact maths, Solve a Question, the formula forms; both boards) | 862 | | maths | yes | yes |
+| CGFURTH.CGP | Further Maths | 461 | CGMATHS.CGP | further | no | yes |
+| CGDISC.CGP | Discrete (Further Maths' option) | 92 | CGCS.CGP | further | no | yes |
+| CGBIO.CGP | Biology | 44 | | biology | no | yes |
+| CGCHEM.CGP | Chemistry | 64 | | chemistry | no | yes |
+| CGPHYS.CGP | Physics | 72 | | physics | no | yes |
+| CGCS.CGP | Computer Science | 96 | | computing | no | yes |
+| CGGCSE.CGP | GCSE Maths | 224 | CGMATHS.CGP | gcse | no | yes |
+| CGPYTHON.CGP | Python | 203 | | | no | yes |
+| CGAPPS.CGP | Geometry, Financial | 124 | | | no | yes |
+| CGGIAC.CGP | giac (see its own section) | 3061 | CGMATHS.CGP | | no | no: only for the 15 MB storage |
+All of it without giac: 4.1 MB. A-level Maths alone: 2.7 MB. A-level Maths is not split by board: Edexcel's code is in the same functions as AQA's.
+There is no giac build any more (v200giac): CGOS-giac.g3a and its parts are gone, everyone gets the one core.
+
+## What may be missing
+- Any .CGP may be missing: CG100+ starts, hides what needs it or says in one line that it isn't installed.
+  Adding the file later is enough, there is nothing to switch on.
+- Removing a part = deleting its .CGP. Settings and the person's own files are never in one.
+- CG100P.CFG, CG100P.VAR, CG100P.LOG and everything else on the drive belong to the person: never delete them.
+
+## The order of an update
+1. Work out the room first: the new files less the old ones of the same names (4.1 MB in all on a normal calculator).
+2. The .CGP files, one after the other. 3. CGSUBJ.TXT, if there is one. 4. CGOS.g3a last.
+- Cable pulled during 2: the old core still starts; parts that are of the other build are not run, it says so.
+- Cable pulled during 4: CGOS.g3a is cut off, as with an update of 1.0.x today. The loader and the parts are fine: send CGOS.g3a again.
+- From 1.0.x: the same order. The old core doesn't know .CGP files and ignores them.
+- .CGP files on the calculator that the person has not ticked, or of another set and not in the new list: delete them after 4.
+  (CGSCI.CGP was one in test builds of 2.0.0: it is three files now.)
+- On the next plug-in: read "CGSET:" of the core and 0x10 of each .CGP. Any that differ, or a size at 0x08 that isn't the file's
+  size: offer one button that sends the missing or wrong files again.
+- By hand: copy all the files to the drive, any order; it is right once all are there.
+
+## Changes
+- 23 Dec 23:43: first version.
+- 24 Dec 00:45: the parts are packed as LZ4 blocks (the last field of the table is 1), they open three times as fast; nothing else in the
+  file changed. The first part, Python, runs from its file in the emulator with the loader of 1.0.0.
+- 24 Dec 05:55: CGGCSE.CGP needs CGMATHS.CGP; CGCS.CGP (Computer Science) is new; the core's own limit is 2 MiB.
+- 24 Dec 15:20 (v200giac): CGGIAC.CGP is new, and the giac build is gone. The section below; nothing else in the format changed.
+- 24 Dec 20:35 (v200subj): the sciences are three files (CGBIO, CGCHEM, CGPHYS; CGSCI.CGP is gone), Further Maths is one of its own (CGFURTH), CGAPPS.CGP is
+  Geometry and Financial. parts.json says subject, level and boards. CGSUBJ.TXT, the installer's answers, is new. The part files' format did not change.
+- 24 Dec 22:15: "how it is packed" is 2 since the parts are packed with CG100+'s own method (they were LZ4, 1). The number for giac's part below is not settled:
+  the job that brings it wrote 2 for "not packed" before this. An installer doesn't need the number: the CRCs are over the bytes as they are in the file.
+
+## CGGIAC.CGP: giac, a part with a mark of its own
+- In parts.json its entry has two more fields: "mark": "GIACRUN1" and "storage": "15 MB", and a "version" of its own.
+- "mark": what the file has at 0x10 INSTEAD of the set id. So don't compare it with the core's CGSET. It is right when its 0x10 is the "mark" of the parts.json
+  you have. Same mark as the one on the calculator and same size and sha256 as the one you would send = don't send it again (3 MB saved at an update).
+- "storage": "15 MB" = offer it only where the storage unlock is on (4.7 MB has no room for it). There: ticked by default for whoever has the giac build today
+  (a CGOS.g3a over 4 MB: it is replaced by the normal core, their files and settings stay) and, as CG100+ with giac was what these calculators got until now,
+  for a new one too.
+- Its row in the table says "not packed" (the number: see Changes): the image begins at 0x1000 of the file and CG100+ runs it where it lies. The CRCs are as in every part.
+- Order of an update: as every other .CGP, before the core. For whoever comes from the giac build: the old core still starts with the new parts beside it (it says that
+  they are of another version), as before.
+- Room: from the giac build it needs none more: 7.5 MB before and after.
