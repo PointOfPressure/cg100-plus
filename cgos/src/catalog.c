@@ -1581,6 +1581,7 @@ static struct { char const *words, *items, *keep; } const hide[] = {
        sumseries() (the sum alone) or seriesx() under "series"; an expansion word keeps seriesx() */
     { "tide tides tidal", "simplify( Lower tLow Normal", "" },     /* (by their first letters: a tide is an equation to solve) */
     { "series", "sumseries( seriesx(", "expansion expansions expand binomial maclaurin" },
+    { "sign", "binomtest(", "test significance binomial hypothesis" },       /* V200UX: SIGN is Sign Change's word; SIGNI may be significance */
 };
 /* a word of q (filler words aside) is one of words */
 static bool query_has(char const *q, char const *words)
@@ -3689,8 +3690,14 @@ static __attribute__((noinline)) int begin_rows(char const *q, uint16_t *found, 
     hide_whole();
     bg_begin(most ? bq.w[0] : "", whose + 4 * catalog_fields);
     int row = 0;                            /* (each list's rows start after the most the one before has) */
-    for(int k = 0; k < NSCREENS && !types; k++)
-        if((!catalog_fields || screens[k].kind == SC_TYPE) && row_begins(row + k, screens[k].label, screens[k].keys, NULL)) n = begin_add(found, n, SCREEN0 + k);
+    for(int k = 0; k < NSCREENS && !types; k++) {
+        char const *l = screens[k].label, *end = strstr(l, "  ");
+        size_t const len = end ? (size_t)(end - l) : strlen(l);
+        if((catalog_fields && screens[k].kind != SC_TYPE) || len >= sizeof w) continue;
+        memcpy(w, l, len);                  /* (its own name: the app after it matches nothing, NOV3FIX3) */
+        w[len] = 0;
+        if(row_begins(row + k, w, screens[k].keys, NULL)) n = begin_add(found, n, SCREEN0 + k);
+    }
     row += NSCREENS;
     for(int h = 0; h < CAT_HELP_N && !types; h++) {
         int i = cat_help_item[h];

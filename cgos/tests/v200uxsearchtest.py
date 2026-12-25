@@ -61,7 +61,7 @@ def sweep(name, start, env, kinds):
                 shown, others = got.get(p, (set(), set()))
                 if not shown: none.setdefault(p, w)
                 whole = got.get(w, (set(), set()))
-                if (p, w) in (('parallel', 'parallelogram'), ('series', 'seriesx')): continue      # (that word is another one's: catalog.c hide[])
+                if (p, w) in (('parallel', 'parallelogram'), ('series', 'seriesx'), ('sign', 'significance')): continue      # (that word is another one's: catalog.c hide[])
                 if n > 2 and i not in shown and i not in others and (i in whole[0] or i in whole[1]):       # (a row kept out of a word's list on purpose, catalog.c hide[], is out of its beginnings' too)
                     if sum(SCI0 <= x < HROW0 for x in shown | others) >= MOST // 3: continue        # (so many forms are listed that the rest is left out)
                     miss.setdefault((i, w), p)

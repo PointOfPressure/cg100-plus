@@ -175,7 +175,7 @@ def memory():
 def stopped():
     """giac(IFACTOR(10^70+7)) in the Advanced level, stopped by AC"""
     s = pic()
-    o = A.drv('load=' + state(), *press('TAN UP OK DOWN OK DOWN EXE HOME'), *press(cmd('GIAC') + ' '.join('ALPHA ' + LET[c] for c in 'IFACTOR') + ' LPAR 1 0 POW 7 0 RIGHT PLUS 7 RPAR EXE wait=4000'), *MEM, 't0', 'slice=10', 'press=AC', 'trace=10:200',
+    o = A.drv('load=' + state(), *press('TAN UP OK UP OK DOWN EXE HOME'), *press(cmd('GIAC') + ' '.join('ALPHA ' + LET[c] for c in 'IFACTOR') + ' LPAR 1 0 POW 7 0 RIGHT PLUS 7 RPAR EXE wait=4000'), *MEM, 't0', 'slice=10', 'press=AC', 'trace=10:200',
               'wait=500', *MEM, 'panel=' + s, *press('AC wait=500'), *AGAIN, *MEM, 'panel=' + A.WORK + '/stopped.png')
     m, t = mems(o), [float(x) for x in re.findall(r'^T ([\d.]+) lit', o, re.M)]
     return [('a long sum: AC stops it within half a second', len(m) == 3 and m[0][ASKED] == 0 and m[1][ASKED] == 1 and any(0 < x < 500 for x in t), (m, t)),
