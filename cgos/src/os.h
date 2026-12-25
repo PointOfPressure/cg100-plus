@@ -80,6 +80,19 @@ int os_key_wait_timeout(int ms);
 #define key_wait_timeout(ms) os_key_wait_timeout(ms)
 #endif
 
+/* V200CATBACK (keywait.c). Every press is kept, whatever the program does meanwhile, and comes at the next key waits.
+   os_key_next: the one that comes next, -1 none; os_leaving: is a BACK, HOME or AC among them: work that only fills the screen it
+   leaves can be left out. os_keys_taken: the keys up to now were the app's own (a script, an animation): none of them comes.
+   os_typed: every editor calls it where the key just given put a character in: held, the key goes on typing. Not for what puts in a
+   template or a word, and not when there was no room */
+int os_key_next(void);
+bool os_leaving(void);
+void os_keys_taken(void);
+void os_typed(void);
+bool os_type_again(void);       /* the key just given is one held, typing on: an editor with a SHIFT or ALPHA of its own puts it back */
+void os_type_stop(void);        /* a panel opens over the line: the key held types no more (a popup's own "release") */
+void keypad_mod_put(int m);     /* calc.c: SHIFT or ALPHA as they were */
+
 /* V200HOLD: keys held down in a list. list_step: UP or DOWN (LEFT or RIGHT) by one, round to the other end on a fresh
    press only: a held key stops at the end (extras; Casio's own goes round). page_on: call it after PAGE UP or
    PAGE DOWN has moved to row at of n: the key goes on while held until the end is reached (cg.h, key_hold_on).

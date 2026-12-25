@@ -44,7 +44,7 @@ gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 giacparttest 0 0 0 image giac emulator
 gint1test 39 51 0 image private
-groupstest 76 0 14
+groupstest 81 0 11
 gt4test 35 74 6 image
 gt5test 9 19 2 image
 gttest2 2 97 11 image
@@ -214,6 +214,7 @@ v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
 v200carettest 305 0 109
+v200catbacktest 0 1 0 image
 v200countrytest 53 0 3 emulator
 v200crashtest 69 0 685
 v200cstest 1933 0 4
@@ -225,7 +226,8 @@ v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
 v200geomboxtest 161 0 33
-v200holdtest 162 28 21 image counter
+v200holdtest 162 28 16 image counter
+v200keyreptest 302 0 16
 v200kin173test 225 0 19
 v200kinbigtest 7248 0 4
 v200kinfixtest 132 0 5 image

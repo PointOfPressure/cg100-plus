@@ -139,6 +139,7 @@ static bool sm_lsq_in(int n, int k, double const *x, double const *y, double con
                       double (*A)[6], double *v)
 {
     for(int i = 0; i < n; i++) {
+        if(!(i & 31) && work_stop()) return false;      /* (V200CATBACK: 999 rows are 0.65 s on the calculator) */
         double s = w ? sqrt(w[i]) : 1;
         basis(x[i], arg, A[i]);
         for(int j = 0; j < k; j++) A[i][j] *= s;
@@ -146,6 +147,7 @@ static bool sm_lsq_in(int n, int k, double const *x, double const *y, double con
     }
     for(int j = 0; j < k; j++) {
         double norm = 0;
+        if(work_stop()) return false;
         for(int i = j; i < n; i++) norm += A[i][j] * A[i][j];
         norm = sqrt(norm);
         if(!(norm > 1e-12)) return false;
@@ -218,6 +220,7 @@ static double sm_sin_at(int n, double const *x, double const *y, double b, doubl
     if(work_stop() || !sm_lsq(n, 3, x, y, 0, sm_sinbasis, b, co)) return 1e300;
     double s = 0;
     for(int i = 0; i < n; i++) {
+        if(!(i & 31) && work_stop()) return 1e300;
         double e = y[i] - co[0] * sin(b * x[i]) - co[1] * cos(b * x[i]) - co[2];
         s += e * e;
     }

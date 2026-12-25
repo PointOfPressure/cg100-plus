@@ -1268,14 +1268,22 @@ bool key_del_repeats;            /* KEYS1: as lib/keys.c (set by keywait.c: CG10
 bool key_accel;                  /* V110DAILY: as lib/keys.c */
 static bool sim_repeats(int k) { return k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || (k == K_DEL && key_del_repeats); }
 /* V200HOLD: as lib/keys.c: hold_ask: this key's next repeat was asked for (at hold_due) */
-static bool hold_ask;
-static uint32_t hold_due;
+static enum { HOLD_NOT, HOLD_STEP, HOLD_TYPE } hold_ask;
+static uint32_t hold_due, hold_type_due;
+bool key_type_repeats;           /* V200CATBACK: as lib/keys.c */
 void key_hold_on(void)
 {
     if(!key_accel || hold_code < 0 || hold_ask || sim_repeats(hold_code)) return;
     hold_next = hold_due;
-    hold_ask = true;
+    hold_ask = HOLD_STEP;
 }
+void key_type_on(int code)
+{
+    if(!key_type_repeats || hold_code != code || hold_ask || sim_repeats(code)) return;
+    hold_next = hold_type_due;
+    hold_ask = HOLD_TYPE;
+}
+void key_type_off(void) { if(hold_ask == HOLD_TYPE) hold_ask = HOLD_NOT; }
 static bool hold_repeats(void) { return (sim_repeats(hold_code) || hold_ask) && hold_next <= hold_end; }
 /* V200GLIDE */
 int key_repeat_left(void)
@@ -1743,9 +1751,9 @@ static int sim_key(void)
             if(sim_now > hold_next) { if(getenv("SIM_ANIMLOG")) fprintf(stderr, "LATE %u\n", sim_now - hold_next); }
             else sim_now = hold_next;
             held_ms = (int)(hold_next - hold_t0);
-            hold_next += hold_ask ? KEY_HOLD_NEXT_MS : key_repeat_gap(held_ms, key_accel && hold_code != K_DEL);     /* V110DAILY */
-            hold_due = hold_next;
-            hold_ask = false;
+            hold_next += hold_ask == HOLD_TYPE ? KEY_REPEAT_NEXT_MS : hold_ask ? KEY_HOLD_NEXT_MS : key_repeat_gap(held_ms, key_accel && hold_code != K_DEL);     /* V110DAILY */
+            hold_due = hold_type_due = hold_next;
+            hold_ask = HOLD_NOT;
             if(textlog) fprintf(stderr, "KEY (repeat %d ms)\n", held_ms);
             m2_blink_key();
             return hold_code;
@@ -1790,7 +1798,8 @@ static int sim_key(void)
                     hold_end = sim_now + (uint32_t)atol(colon + 1);
                     hold_next = sim_now + KEY_REPEAT_FIRST_MS;
                     hold_due = sim_now + KEY_HOLD_FIRST_MS;
-                    hold_ask = false;
+                    hold_type_due = sim_now + KEY_REPEAT_FIRST_MS;
+                    hold_ask = HOLD_NOT;
                     hold_on = colon[strlen(colon) - 1] == '+';
                 }
                 return names[i].code;
@@ -1908,6 +1917,7 @@ int main(int argc, char **argv)
     if(getenv("SIM_MENUANIM")) set_v[SI_MENUANIM] = atoi(getenv("SIM_MENUANIM"));
     if(getenv("SIM_CARET")) set_v[SI_CARET] = atoi(getenv("SIM_CARET"));
     if(getenv("SIM_BLINK")) set_v[SI_CARETBLINK] = atoi(getenv("SIM_BLINK"));
+    if(getenv("SIM_KEYREP")) set_v[SI_KEYREP] = atoi(getenv("SIM_KEYREP"));     /* V200CATBACK: 0 Off, 1 On */
     if(getenv("SIM_SHAPE")) set_v[SI_CARETSHAPE] = atoi(getenv("SIM_SHAPE"));
     if(getenv("SIM_ANIMSPEED")) set_v[SI_ANIMSPEED] = atoi(getenv("SIM_ANIMSPEED"));
     /* V200ANIM: SIM_OFFSTYLE, SIM_OFFFX, SIM_STARTANIM: the Power-off page's Style and Effect, Start-up Animation */

@@ -1046,7 +1046,7 @@ static os_next_t user_page(void)
         else if(k == K_OK || k == K_EXE) usel ^= 1;
         else {
             char c = ualock ? alpha_char(k) : digit_char(k);
-            if(c && n < UN_MAX) { s[n] = c; s[n + 1] = 0; }
+            if(c && n < UN_MAX) { s[n] = c; s[n + 1] = 0; os_typed(); }
         }
     }
     user_save();
@@ -1137,6 +1137,7 @@ static cgrow_t const cg_all[] = {
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
     { NULL, PG_CG, CK_LINE, 0 },        /* what Advanced adds (advanced.c): only when it adds something */
+    { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP },                 /* V200CATBACK (keywait.c) */
 };
 #define CG_ALL (int)(sizeof cg_all / sizeof *cg_all)
 static char const *const cg_titles[4] = { "Display Settings", "CG100+", "Power-off", "Cursor" };

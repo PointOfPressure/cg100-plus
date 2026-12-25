@@ -167,7 +167,7 @@ static int go(void)
     py_waiting = want == W_INPUT;
     if(py_waiting || !mpy_ok) py_drawn = false;
 #ifndef M2_HOST
-    keys_update();                      /* what was pressed meanwhile was the script's */
+    os_keys_taken();                    /* what was pressed meanwhile was the script's */
 #endif
     return py_waiting ? PY_INPUT : PY_DONE;
 }

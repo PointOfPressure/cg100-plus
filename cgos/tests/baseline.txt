@@ -233,7 +233,7 @@ v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156
 v200notefindtest 48 48
-groupstest 78 78
+groupstest 81 81
 v200carettest 307 307
 v200caretemutest 14 14
 v200dimtest 1210 1210
@@ -248,3 +248,5 @@ v200animalltest 66 66
 v200realtest 46 46
 v200subjtest 338 338
 giacparttest 53 53
+v200keyreptest 302 302
+v200catbacktest 145 145
