@@ -1376,7 +1376,7 @@ static bool t_binom(A)
             int k = 0;
             for(top = 0; top <= deg && k < (int)n; top++) k += !c_is(pc[top], 0);
         }
-        cut = deg >= top && !cas_error;
+        cut = (deg >= top || (cas_binom_first && !strncmp(c, "binomial(", 9))) && !cas_error;        /* (CRITCALCFIX: binomial( cut it already) */
         if(cut) {
             E = c_int(0);
             for(int i = 0; i < top; i++) if(!c_is(pc[i], 0)) E = c_add(E, c_mul(pc[i], c_powi(c_sym(S_X), i)));

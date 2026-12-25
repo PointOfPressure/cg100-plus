@@ -322,6 +322,7 @@ extern bool cas_work_radians;           /* the Working's values that way too */
 /* CRITCALCFIX: Calculate's Working writes a letter as the line shows it (Lowercase Letters: y). cas_work_lower: asked for;
    cas_row_lower: a row is being written; cas_letter: the letter for a line's text */
 extern bool cas_work_lower, cas_row_lower;
+extern bool cas_work_consts;            /* A and B are a differential equation's constants: capital (acos x is not A cos x) */
 char cas_letter(int s);
 extern bool cas_simult_steps;           /* simult(): the elimination line by line */
 extern bool cas_show_logb;            /* PFIX4: ln a / ln b (b whole) shown as log_b a (logcombine / simplify on typed logs) */

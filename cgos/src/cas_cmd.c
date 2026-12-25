@@ -1137,11 +1137,12 @@ static char const *rel_inside(cx a)
 static bool cas_line_(char const *ascii, expr_t *out, int *code)
 {
     cas_work_radians = false;
+    cas_work_consts = !strncmp(ascii, "dsolve", 6);
     cas_work_posfirst = !strncmp(ascii, "showthat(", 9);
     pf_ans = false;
     log_eq_shown = false;
     bool ascending = false;
-    bool indefinite = false;
+    bool indefinite = false, pi_limits = false;
     int op = -1;
     char const *s = ascii;
     for(unsigned i = 0; i < sizeof cmds / sizeof *cmds; i++) {
@@ -2192,7 +2193,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             if(formed) a = formed;
             /* EDXCALC: dy/dt with t typed as T, and no x: T is the time, not a constant */
             bool in_t = !formed && c_free_of(a, S_X) && !c_free_of(a, 19);
-            if(in_t) cas_work(cas_work_lower ? "t is the variable: dy/dt=" : "T is the variable: dY/dT=", a);
+            if(in_t) cas_work("T is the variable: dY/dT=", a);
             r = cas_dsolve(a, in_t ? 19 : S_X, 24, x0, y0);
             if(r && formed && !cas_error) r = cas_de_back(r, dep, ind);
             if(!r && !cas_error) { *code = EV_MATH; ev_reason = "Not separable or linear in Y"; return true; }
@@ -2280,12 +2281,14 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             if(hi) {
                 /* CQ1: between limits: |..| split at its zeros, an infinite limit as the limit of F(x) */
                 int st = 0;
-                if(cas_angle_unit && cas_has_trig(a, v)) {      /* CRITCALCFIX: never sin(30) that is worked out in radians */
+                /* CRITCALCFIX: never sin(30) that is worked out in radians. Limits with pi in them are radians for everybody to see */
+                pi_limits = !c_free_of(lo, S_PI) || !c_free_of(hi, S_PI);
+                if(cas_angle_unit && !pi_limits && cas_has_trig(a, v)) {
                     char t[60];
                     snprintf(t, sizeof t, "x is in radians, as in all calculus: %s is \xe6\x4f/2", cas_angle_unit == 1 ? "90\x9c" : "100 grads");
                     cas_work(t, 0);
                 }
-                cas_work_radians = true;
+                cas_work_radians = !pi_limits;
                 r = cas_defint(a, v, lo, hi, &st);
                 if(st == 1 && !cas_error) {
                     cursor_t c = { out, 0 };
@@ -2350,7 +2353,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
         cas_work_radians = false;
         if(r && !indefinite && !cas_error && cas_angle_unit) {
             cx u = cas_unit_value(r);
-            if(u != r || cas_has_trig(a, S_X) || (cas_main_symbol(a) >= 0 && cas_has_trig(a, cas_main_symbol(a)))) strcpy(cas_note, EV_CALC_NOTE);
+            if(u != r || (!pi_limits && cas_has_trig(a, S_X)) || (!pi_limits && cas_main_symbol(a) >= 0 && cas_has_trig(a, cas_main_symbol(a)))) strcpy(cas_note, EV_CALC_NOTE);
             r = u;
             if(cas_area_n && cas_area_val) cas_area_val = cas_unit_value(cas_area_val);
         }
@@ -2528,11 +2531,15 @@ void cas_work_row_text(int i, char *out, int size)
 }
 
 static void render_work_(void);
-/* a line's own Y ("General solution: Y=") as its values' */
+/* a line's own Y, T and U ("General solution: Y=", "A quadratic in U:") as its values': none of a word, a point's or a line's name */
 static void small_y(expr_t *e)
 {
+    int was = 0;
     for(int i = 0; i < e->n; i++) {
         item_t *it = &e->it[i];
+        int const next = i + 1 < e->n && e->it[i + 1].kind == IT_CHAR ? e->it[i + 1].code : 0;
+        if(it->kind == IT_CHAR && (it->code == 'T' || it->code == 'U') && (was == 'd' || !(was < 128 && isalpha(was))) && !(next < 128 && isalpha(next))) { was = it->code; it->code += 32; continue; }
+        was = it->kind == IT_CHAR ? it->code : 0;
         if(it->kind == IT_CHAR && it->code == 'Y' && !(i + 1 < e->n && e->it[i + 1].kind == IT_CHAR && e->it[i + 1].code >= 'a' && e->it[i + 1].code <= 'z')) it->code = 'y';
         if(it->kind == IT_CHAR) continue;
         if(it->a) small_y(it->a);

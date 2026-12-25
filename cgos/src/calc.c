@@ -721,7 +721,8 @@ static void as_drawn(expr_t *to, expr_t const *e)
     for(int i = 0; i < e->n && i < to->n; i++) {
         item_t const *a = &e->it[i];
         item_t *b = &to->it[i];
-        if(a->kind == IT_CHAR) { if(a->code >= 'A' && a->code <= 'Z') b->code = m2_shown_code(e, i); continue; }
+        bool name = i > 1 && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code == ' ' && e->it[i - 2].kind == IT_CHAR && e->it[i - 2].code >= 'a' && e->it[i - 2].code <= 'z';      /* Point A */
+        if(a->kind == IT_CHAR) { if(a->code >= 'A' && a->code <= 'Z' && !name) b->code = m2_shown_code(e, i); continue; }
         if(a->a && b->a) as_drawn(b->a, a->a);
         if(a->b && b->b) as_drawn(b->b, a->b);
         if(a->c && b->c) as_drawn(b->c, a->c);

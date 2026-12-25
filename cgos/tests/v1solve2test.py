@@ -157,7 +157,7 @@ for w, t in TYPE_WORDS:
 EXPECT = {
     'impl': (['(b) Point', '(2, 0)'], ['y terms get', 'dy/dx = 0 where the top is 0', 'x = 2, y = 0']),                          # 7357/2 Jun18 Q6
     'param': (['-(3×2^(2t))÷(4)', 'No stationary points'], ['dy/dx=(dy/dt)÷(dx/dt)']),                                          # 7357/1 Jun18 Q5
-    'rform': (['√(29)sin(x+68.19859051)', 'Max=19.58516481 at x=201.8014095°', 'Min=8.814835193 at x=21.80140949°'], ['R cos', 'compare coefficients']),  # 7357/3 Jun25 Q10
+    'rform': (['√(29)sin(x+68.19859051)', 'Max=19.58516481 at x', '=201.8014095°', 'Min=8.814835193 at x', '=21.80140949°'], ['R cos', 'compare coefficients']),  # 7357/3 Jun25 Q10
     'tri': (['b=20.6', 'c=24.4', 'A=125°', 'Area=206'], ['A + B + C = 180°']),                                                     # 7356/2 Jun19 Q5, 3 s.f.
     'sector': (['Arc=3.2', 'Sector=6.4'], []),                                                                                      # 7357/1 Jun19 Q3
     'de1': (['t²=(6x-2ln(x)-2)÷(x)'], ['Separate the variables', 'Integrate both sides']),                                          # 7357/2 Jun19 Q5

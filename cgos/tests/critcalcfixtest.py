@@ -37,6 +37,7 @@ JOBS = [
     # 3. calculus with sin, cos, tan is in radians
     ('3 a definite integral of cos', CMD('integrate') + 'cx),x,0,30);', 0, ['-0.9880316241', 'x in radians'], ['sin(30)']),
     ('3 its Working', CMD('integrate') + 'cx),x,0,30);' + WORK, 6, ['radians', '-0.9880316241'], ['=sin(30)']),
+    ('3 limits in pi: exact, as before', CMD('integrate') + 'sx),x,0,{SHIFT 7});', 0, ['2'], ['radians']),
     ('3 no trig: no note', CMD('integrate') + 'x²,x,0,3);', 0, ['9'], ['radians']),
     # 4. = in a power
     ('4 solve(x^(2=9))', SOLVE + 'x^2=9);', 0, ['Syntax ERROR', "= can't be inside a power"], ['No Solution']),
@@ -83,6 +84,7 @@ JOBS = [
     ('20 nproof(', CMD('nproof') + "'N²+'N);" + WORK, 4, ['n(n+1)'], ['1n(n+1)', '+0']),
     ('21 y stays small', SIMULT + "x+'Y=5,2x-'Y=1);" + WORK, 6, ['x+y=5', 'y=3'], ['Y']),
     ('21 dsolve(', CMD('dsolve') + "x'Y);" + WORK, 6, ['dsolve(xy)', 'dy='], ['Y']),
+    ('21 First Order DE: y small, A capital, on every row', '2{UP};;x{ALPHA MINUS};{NEXTTAB}', 7, ['y=Ae', '(1)÷(y)', 'Integrate both sides: ln(', 'A: any constant'], ['Y', 'ae^']),
 ]
 FORMS = [
     ('2 Question: Binomial, 3 terms', 'binomial expansion', '(1+2x)^-2>;3;$', 8, ['1-4x+12x²'], ['32x']),
@@ -110,6 +112,30 @@ def check(name, ok, info=''):
     good += bool(ok)
     if VERB or not ok: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 
+def by_sympy():
+    """the numbers above, worked out by SymPy"""
+    from sympy import (symbols, sin, cos, tan, pi, N, nsolve, series, integrate, apart, simplify, Rational, binomial, solve, sqrt, Function,
+                       dsolve, diff, summation, atan, deg)
+    x, y, k, a, b = symbols('x y k a b')
+    check('sin x = x/2', abs(nsolve(sin(x) - x/2, 1.9) - 1.895494267) < 1e-9)
+    check('(1+2x)^-2', simplify(series((1 + 2*x)**-2, x, 0, 4).removeO() - (1 - 4*x + 12*x**2 - 32*x**3)) == 0)
+    check('(1+x)^(1/2)', simplify(series(sqrt(1 + x), x, 0, 5).removeO() - (1 + x/2 - x**2/8 + x**3/16 - 5*x**4/128)) == 0)
+    check('(1+x)^5', simplify(sum(binomial(5, i)*x**i for i in range(3)) - (1 + 5*x + 10*x**2)) == 0)
+    check('cos x from 0 to 30', abs(N(integrate(cos(x), (x, 0, 30))) + 0.9880316241) < 1e-9)
+    check('1/((2x+2)(x+3))', simplify(1/((2*x + 2)*(x + 3)) - 1/(4*(x + 1)) + 1/(4*(x + 3))) == 0)
+    check('the same, over 2x+2', simplify(1/((2*x + 2)*(x + 3)) - 1/(2*(2*x + 2)) + 1/(4*(x + 3))) == 0)
+    check('3/((2x-4)(3x-4))', simplify(3/((2*x - 4)*(3*x - 4)) - 3/(4*(x - 2)) + 9/(4*(3*x - 4))) == 0)
+    for d, c in ((2, 8), (3, 27)): check('x/(%dx+%d)^3' % (d, 2*d), simplify(diff(1/(c*(x + 2)**2) - 1/(c*(x + 2)), x) - x/(d*x + 2*d)**3) == 0)
+    for s in (103.2917192, 330.4480761): check('3 sin x + 4 cos x = 2 at %s' % s, abs(N(3*sin(s*pi/180) + 4*cos(s*pi/180)) - 2) < 1e-6)
+    check('R = 5 at 36.87', abs(N(3*sin(36.86989765*pi/180) + 4*cos(36.86989765*pi/180)) - 5) < 1e-12 and abs(N(deg(atan(Rational(4, 3)))) - 53.13010235) < 1e-8)
+    check('x^2-x-1', set(solve(x**2 - x - 1)) == {(1 - sqrt(5))/2, (1 + sqrt(5))/2})
+    check('x+2y=5, 3x-y=1', solve([x + 2*y - 5, 3*x - y - 1]) == {x: 1, y: 2} and solve([x + y - 3, x - y - 1]) == {x: 2, y: 1})
+    check('x+y=5, 2x-y=1', solve([x + y - 5, 2*x - y - 1]) == {x: 2, y: 3})
+
+if __name__ == '__main__' and '--sympy' in sys.argv:
+    by_sympy()
+    print('critcalcfix, SymPy: %d of %d' % (good, total))
+    sys.exit(good != total)
 if __name__ == '__main__':
     jobs = [j for j in JOBS if not ONLY or any(j[0].startswith(o) for o in ONLY)]
     with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) // 3)) as ex: got = list(ex.map(lambda j: play(j[1], j[2]), jobs))
@@ -123,9 +149,9 @@ if __name__ == '__main__':
         raw = play(SOLVE + 'x=/1_0>);')[2][-1]
         at = {t: x for x, t in re.findall(r'^TEXT (-?\d+) -?\d+ (.*)$', raw, re.M)}
         check('19 the reason under the title', at.get('Math ERROR') and at.get('Math ERROR') == at.get('It divides by 0'), at)
-        # 17: the number under its label, not cut at the edge beside it
+        # 17: the row in the Working's font, whole: in the big one it was cut to 15
         raw = play(dict((j[0], j[1]) for j in JOBS)['17 Velocity-Time: 150 whole'])[2][-1]
-        check('17 the number on its own row', re.search(r' 150 m$', raw, re.M) and 'Displacement=150' not in raw, raw)
+        check('17 the number whole, in the small letters', re.search(r'^TEXT .*Displacement=150 m$', raw, re.M), raw)
         # + off: Casio's own. The bracket typed twice stays typed twice, SHIFT BACK does nothing after EXE, no Working
         rc, text, _, _ = play('12+3;{UP}{UP}<{DEL}8;{SHIFT BACK}', vanilla=True)
         check('+ off: the changed line stays changed', '2+8' in text and '2+3' not in text, text)
@@ -133,5 +159,5 @@ if __name__ == '__main__':
         check('+ off: no Working in Simultaneous', 'Working' not in text, text)
         rc, text, _, _ = play('1/1_0>;', vanilla=True)
         check('+ off: Math ERROR without a reason', 'Math ERROR' in text and 'divides' not in text, text)
-    print('critcalcfix: %d of %d' % (good, total))
+    print('passed %d of %d' % (good, total))
     sys.exit(good != total)

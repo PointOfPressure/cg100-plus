@@ -1404,6 +1404,10 @@ int cas_nwork;
 static bool work_asis[CAS_WORK_MAX];        /* NOV0FIX3 */
 void cas_work_mark_asis(void) { if(nwork > 0) work_asis[nwork - 1] = true; }
 bool cas_work_asis(int i) { return i >= 0 && i < nwork && work_asis[i]; }
+bool cas_work_lower;                    /* CRITCALCFIX: cas.h */
+/* (as m2_shown_letter with Lowercase Letters: X, E, I and R stay) */
+bool cas_work_consts;                   /* CRITCALCFIX: cas.h */
+char cas_letter(int s) { return cas_work_lower && !(cas_work_consts && s < 3) && s != 23 && s != 4 && s != 8 && s != 17 ? 'a' + s : 'A' + s; }
 bool cas_work_radians;                  /* CRITCALCFIX: cas.h */
 void cas_work(char const *label, cx a)
 {

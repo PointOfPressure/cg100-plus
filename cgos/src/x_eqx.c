@@ -2332,6 +2332,9 @@ static int tcol;
 /* HOMES3: the DE types keep their letters as typed (A, B, K are constants; y is Y) */
 static bool caps(void) { return which >= X_DE1 && which <= X_FRATES; }
 static bool is_de(void) { return which >= X_DE1 && which <= X_DE1F; }
+/* CRITCALCFIX: Lowercase Letters in a differential equation: y small as typed, the constants A, B, C capital on
+   every row (A cos x drawn small is acos x) */
+static bool de_small(void) { return os_extras && m2_lower && (which == X_DE1 || which == X_DE2 || which == X_DESYS); }
 static bool is_formed(void) { return which >= X_FPROP && which <= X_FRATES; }
 /* HOMES4: opened from Calculate > TOOLS (OK on the Result puts the answer in the line) */
 static bool calcx(void) { return which >= X_ISUB && which <= X_CISBIN; }
@@ -2927,8 +2930,10 @@ static expr_t *show(cx a)
     cas_show_work = which == X_SHOW || which == X_VERIFY || which == X_INDUCT || which == X_TRANSF;
     extern bool cas_show_tidy;
     cas_show_tidy = true;                          /* UX9 */
+    if(de_small()) cas_row_lower = cas_work_lower = cas_work_consts = true;
     if(show_taught >= 0) cas_work_row_expr(show_taught, e);
     else { cas_float_text = fix_text; cas_show(a, e); cas_float_text = NULL; }
+    cas_row_lower = cas_work_lower = cas_work_consts = false;
     cas_show_posfirst = cas_show_work = cas_show_tidy = false;
     cas_show_asis = was_asis;
     cas_show_paren = was_paren;
@@ -3751,14 +3756,13 @@ static expr_t *point_decimal(expr_t const *x)
 static int row_letter(row_t const *r)
 {
     char const *l = r->lab;
-    if(l[0] == '(' && l[1] >= 'a' && l[1] <= 'h' && l[2] == ')' && l[3] == ' ') return l[1];
+    if(l[0] == '(' && l[1] >= 'a' && l[1] <= 'n' && l[2] == ')' && l[3] == ' ') return l[1];
     expr_t const *e = r->x;
     if(l[0] || !e || e->n < 4) return 0;
     for(int i = 0; i < 4; i++) if(e->it[i].kind != IT_CHAR) return 0;
-    return e->it[0].code == '(' && e->it[1].code >= 'a' && e->it[1].code <= 'h' && e->it[2].code == ')' && e->it[3].code == ' ' ? e->it[1].code : 0;
+    return e->it[0].code == '(' && e->it[1].code >= 'a' && e->it[1].code <= 'n' && e->it[2].code == ')' && e->it[3].code == ' ' ? e->it[1].code : 0;
 }
-/* Letters that don't start at (a), or miss one, look like an answer lost: then none has one. And a number that would be
-   cut at the edge goes under its label, whole */
+/* Letters that don't start at (a), or miss one, look like an answer lost: then none has one */
 static void tidy_answers(void)
 {
     int last = 'a' - 1;
@@ -3774,29 +3778,6 @@ static void tidy_answers(void)
         if(!row_letter(r)) continue;
         if(r->lab[0]) memmove(r->lab, r->lab + 4, strlen(r->lab + 4) + 1);
         else m2_delete_range(r->x, 0, 4);
-    }
-    for(int i = 0; i < nrows && nrows < MAXR; i++) {     /* "(b) Displacement=150 m": one line of text */
-        expr_t *e = rows[i].x;
-        int at = -1, w, u, d;
-        if(!e || rows[i].lab[0]) continue;
-        m2_measure(e, &w, &u, &d);
-        if(RES_X + w <= at_right(359)) continue;         /* (RES_END) */
-        for(int k = 0; k < e->n; k++) { if(e->it[k].kind != IT_CHAR) { at = -1; break; } if(e->it[k].code == '=' && at < 0) at = k + 1; }
-        if(at < 1 || at >= e->n || at >= 30) continue;
-        int const c = e->it[at].code;
-        if(!((c >= '0' && c <= '9') || c == '-' || c == 0x87 || c == 0x99)) continue;
-        char t[64];
-        expr_t *head = m2_copy_range(e, 0, at);
-        if(!head) continue;
-        m2_to_linear(head, t, sizeof t);
-        m2_free(head);
-        int const was = nrows;
-        add_text(t, false);
-        if(nrows == was) return;
-        m2_delete_range(e, 0, at);
-        row_t const l = rows[nrows - 1];
-        memmove(rows + i + 1, rows + i, (nrows - 1 - i) * sizeof *rows);
-        rows[i++] = l;
     }
 }
 static bool solve_execute(void)
@@ -4246,7 +4227,7 @@ static bool run_cmd(char const *cmd)
     cas_keep_ans = true;
     cas_show_paren = which >= X_VANGLE;     /* HOMES2: (1, 2, 3), not braces, in the Working */
     cas_show_lower = which >= X_DIVA && !caps() && which != X_IFORM;    /* ... and its letters as on the Result (w, k; the lines' L, M stay) */
-    cas_work_lower = os_extras && m2_lower && which != X_SOLVE && which != X_IFORM;      /* CRITCALCFIX: ... and y small where it is typed small */
+    cas_work_lower = os_extras && m2_lower && (which == X_SIMULT || de_small());      /* CRITCALCFIX: ... and y small, as it was typed (the others' letters are their own: L, M, dN/dT) */
     int ang = ev_angle;
     if(which == X_VANGLE) ev_angle = ANGLE_DEG;      /* EDXFIX5: its rows and its Working are in degrees (the command follows Angle) */
     bool ok = which == X_LINES ? lines_line(&code) : which == X_AREA ? area_line(&code) : cas_line(cmd, out, &code);
@@ -5287,6 +5268,20 @@ static bool has_words(expr_t const *e)
     return false;
 }
 
+/* CRITCALCFIX: "(b) Displacement=150 m", a line of text too wide for the big letters: in the Working's font too. Cut at the edge it
+   said 15 */
+static bool says_number(row_t const *r, expr_t const *e)
+{
+    int at = -1;
+    if(r->lab[0]) return false;
+    for(int k = 0; k < e->n; k++) {
+        if(e->it[k].kind != IT_CHAR) return false;
+        if(e->it[k].code == '=' && at < 0) at = k + 1;
+    }
+    if(at < 0 || at >= e->n) return false;
+    int const c = e->it[at].code;
+    return (c >= '0' && c <= '9') || c == '-' || c == 0x87 || c == 0x99;
+}
 static void result_layout(void)
 {
     for(int i = 0; i < rl_npool; i++) m2_free(rl_pool[i]);
@@ -5316,7 +5311,7 @@ static void result_layout(void)
                     continue;
                 }
                 /* wider than the screen: label, value and unit as one row that LEFT/RIGHT scroll */
-                expr_t *s = which == X_SOLVE && has_words(e) ? NULL :     /* (words: wrapped below, in the Working's font) */
+                expr_t *s = which == X_SOLVE && (has_words(e) || says_number(r, e)) ? NULL :     /* (words: wrapped below, in the Working's font) */
                             rl_npool < MAXR ? row_expr(r, e) : NULL;
                 if(s) {
                     rl_pool[rl_npool++] = s;
@@ -5379,7 +5374,7 @@ static void draw_result_(void);
 static void draw_result(void)
 {
     bool lw = m2_lower;
-    if(which == X_SOLVE) m2_lower = false;
+    if(which == X_SOLVE || de_small()) m2_lower = false;
     draw_result_();
     m2_lower = lw;
 }
@@ -5436,12 +5431,25 @@ static void draw_result_(void)
     tabs(true);
 }
 
+/* a typed line's capitals as Lowercase Letters draws them, but for the constants' */
+static void small_letters(expr_t *e)
+{
+    for(int i = 0; e && i < e->n; i++) {
+        item_t *it = &e->it[i];
+        if(it->kind == IT_CHAR && it->code > 'C') it->code = m2_shown_letter(it->code);
+        small_letters(it->a);
+        small_letters(it->b);
+        small_letters(it->c);
+        small_letters(it->d);
+    }
+}
 static void show_work(void)
 {
     if(!work_n) { eq_error("No Working", NULL, draw_result); return; }
     snprintf(working_title, sizeof working_title, "Working: %s", form->title);
     bool lw = m2_lower;
-    if(which == X_SOLVE) m2_lower = false;          /* V1SOLVE: as draw_result */
+    if(de_small()) small_letters(work_q);
+    if(which == X_SOLVE || caps()) m2_lower = false;          /* V1SOLVE: as draw_result; CRITCALCFIX: N, T as in its rows */
     working_view(work_q, work_rows, work_n);
     m2_lower = lw;
 }
