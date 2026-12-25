@@ -517,7 +517,8 @@ static os_next_t power_page(int row)
                 }
                 continue;
             }
-            int p = popup_choose(wnames[wsel], o, n, cur, draw_power);
+            /* V200UX: ours open on the current choice, as the two above (OK OK to look changes nothing); Casio's on the first */
+            int p = (os_extras ? popup_choose_at : popup_choose)(wnames[wsel], o, n, cur, draw_power);
             if(p >= 0 && wsel == 0) os_casio_set_off_ms(off_ms[p]);
             if(p >= 0 && wsel == 1) os_casio_set_dim_ms(dim_ms[p]);
             if(p < 0 || p == cur || wsel < 2) continue;
@@ -1419,7 +1420,7 @@ static os_next_t cg_page(int page, int item)
             names[n] = choice_name(item, v, l->names[v]);
             val[n++] = (uint8_t)v;
         }
-        int p = popup_choose(l->title, names, n, cur, draw_cg);
+        int p = popup_choose_at(l->title, names, n, cur, draw_cg);        /* V200UX: on the current one: OK OK to look changes nothing */
         if(p < 0) continue;
         int v = val[p];
         /* Your Own: the file is looked at first; not right, it says so and nothing changes */

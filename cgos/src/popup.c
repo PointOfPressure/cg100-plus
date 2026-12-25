@@ -643,12 +643,14 @@ void popup_draw_top(char const *title, popitem_t const *items, int n, int sel, i
     drawing_only = was;
 }
 
-/* Key that picks item i directly: 1-9, 0, then A-E (XTT, FRAC, SQRT, POW, x²) */
+/* Key that picks item i directly: 1-9, 0, then A-E (XTT, FRAC, SQRT, POW, x²); F-K are CG100+'s longer lists' (V200UX: their badges
+   were there, their keys did nothing) */
+#define PICKS (BADGES + 6)
 static int pick_key(int i)
 {
-    static int const keys[BADGES] = { K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_0,
-        K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE };
-    return i < BADGES ? keys[i] : -1;
+    static int const keys[PICKS] = { K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_0,
+        K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE, K_EXP, K_COMMA, K_SIN, K_COS, K_TAN, K_LPAR };
+    return i < (os_extras ? PICKS : BADGES) ? keys[i] : -1;
 }
 
 int list_page(int k, int sel, int top, int vis, int n)
@@ -799,7 +801,7 @@ int popup_list_top(char const *title, popitem_t const *items, int n, int sel, in
                 if(i & POP_TOP) top = sel > n - POP_ROWS ? n > POP_ROWS ? n - POP_ROWS : 0 : sel;
             }
         }
-        else for(int i = 0; i < n && i < BADGES; i++)
+        else for(int i = 0; i < n && i < (os_extras ? PICKS : BADGES); i++)
             if(k == pick_key(i) && (!after_mod || (after_mod == 2 && i >= 10))) { keypad_mod_clear(); sel = i; goto done; }
         if(popup_exit_also && k == popup_exit_also) { sel = -1; popup_exit_key = k; break; }
         /* V110AUDITGRAPH: AC in a list with another title closes the ones it came from too */
@@ -947,7 +949,7 @@ static int choose(char const *title, char const *const *items, int n, int checke
         popup_whole_frame = wf;
         return r;
     }
-    int sel = 0, dx = plain ? CH_PLAIN_DX : CH_DX;
+    int sel = at > 0 && at < n ? at : 0, dx = plain ? CH_PLAIN_DX : CH_DX;
     int cy = n == 4 && !plain ? 35 : CH_Y;      /* V200COUNTRY: four rows (System > Country) start where the list popup does (measured) */
     bool first = true, big = large_items(items, n, TEXT_X + dx);  /* V110FILES: Large Text */
     key_wait_release();
@@ -1465,6 +1467,7 @@ static void (*fn_behind)(void);
 char const *popup_filename_foot;    /* V110GEOM: os.h */
 bool popup_filename_space;          /* V200NOTEFIND: [.] types a space (My files' words), and the foot is no Input Symbol */
 bool popup_filename_empty;          /* V101GEOM3: EXE with nothing typed is taken (Geometry's label: none) */
+bool popup_filename_end;            /* V200UX: the cursor after the old name (a theme's): os.h */
 static int fn_x = FN_X;
 void (*popup_filename_icon)(void);  /* V110PYTHON: os.h */
 int (*popup_filename_type)(int k);
@@ -1523,7 +1526,7 @@ bool popup_filename(char const *label, char *name, int max, void (*behind)(void)
     int dy = popup_filename_foot ? -24 : title ? 24 : 0;
     fn_x = popup_filename_foot ? popup_filename_empty ? 72 : 54 : popup_filename_x ? popup_filename_x : FN_X;     /* (cgemu: a label's line starts further in than a text's) */
     enum { M_NONE, M_ALPHA, M_LOCK };
-    int mode = M_LOCK, pos = popup_filename_space ? (int)strlen(name) : 0;      /* (My files: after the letter that opened it) */
+    int mode = M_LOCK, pos = popup_filename_space || popup_filename_end ? (int)strlen(name) : 0;      /* (My files: after the letter that opened it) */
     bool shift = false, ok = false;
     fn_from = 0;
     key_wait_release();

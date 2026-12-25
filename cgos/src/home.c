@@ -398,7 +398,18 @@ int home_open_app(int a)
 /* V200SNAP: which tile is lit and how far the page has scrolled, kept over a long off (keepscr.c) */
 int home_place(void) { return scroll << 8 | sel; }
 void home_place_set(int p) { taken_update(false); if((p & 255) < CELLS && p >> 8 < TOTAL_ROWS) { sel = p & 255; scroll = p >> 8; } }
-void home_select(int app) { if(app >= 0 && app < APP_COUNT) sel = app_cell(app); }
+/* V200UX: Question put on HOME or taken off it (System > CG100+, the tour): the lit cell stays the one it was */
+static int8_t had = -1;
+static void solve_moved(void)
+{
+    int const now = solve_n();
+    if(had >= 0 && now != had) {
+        if(now && sel >= SOLVE_AT) sel++;
+        else if(!now && sel > SOLVE_AT) sel--;
+    }
+    had = (int8_t)now;
+}
+void home_select(int app) { solve_moved(); if(app >= 0 && app < APP_COUNT) sel = app_cell(app); }
 
 /* V200SUBJ: a subject over HOME: its lists, opened where HOME left them the last time. For what asks which app is open it is Database
    (its files, its keys: its screens were there) */
@@ -441,6 +452,7 @@ static int home_pick(void)
     int was = -1, was_scroll = -1;
     key_wait_release();
     country_check();
+    solve_moved();
     {   /* the lit cell stays the one it is when there are more or fewer before it */
         int it = sel < CELLS ? cell_item(sel) : 0;
         if(taken_update(looked)) {          /* (the first HOME is on the screen before storage is searched: below) */
@@ -528,6 +540,7 @@ static int home_pick(void)
                 if(t == 2) onb_run();
                 if(t == 3) help_run();
                 /* (the tour's subjects and Question: other cells, the same one lit) */
+                solve_moved();
                 taken_update(true);
                 sel = 0;
                 for(int i = 0; i < CELLS; i++) if(cell_item(i) == it) sel = i;
@@ -581,6 +594,7 @@ static int home_pick(void)
             if(catalog_home_exit == HOME_EXIT) return HOME_EXIT;
             if(catalog_home_exit >= HOME_ADDIN_PICK && catalog_home_exit - HOME_ADDIN_PICK < nadd)
                 return HOME_ADDIN + add_index[catalog_home_exit - HOME_ADDIN_PICK];
+            solve_moved();
             if(taken_update(true)) { if(sel >= CELLS) sel = 0; if(scroll > MAX_SCROLL) scroll = MAX_SCROLL; keep_visible(); }      /* (My Subjects, found there) */
             if(search_lit >= 0) { sel = app_cell(search_lit); keep_visible(); search_lit = -1; }     /* (as after the app) */
             country_check();

@@ -569,7 +569,9 @@ int mytheme_edit(int from, bool copy, bool *home, void (*behind)(void))
             else {
                 char n[TH_NAME];
                 snprintf(n, sizeof n, "%s", E->name);
+                popup_filename_end = true;
                 if(popup_filename("Theme Name", n, TH_NAME - 1, draw_edit)) strcpy(E->name, n);
+                popup_filename_end = false;
             }
         }
         if(k == K_TOOLS) {
