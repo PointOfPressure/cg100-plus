@@ -690,7 +690,7 @@ static bool dlg_input(int kind, char *buf, int max)
                 for(int i = 0; i < 10; i++) if(k == dk[i]) c = (char)('0' + i);
                 if(kind == 1 && k == K_DOT) c = '.';
             }
-            if(c) { buf[n++] = c; buf[n] = 0; }
+            if(c) { buf[n++] = c; buf[n] = 0; os_typed(); }
         }
     }
     os_mod_own = false;

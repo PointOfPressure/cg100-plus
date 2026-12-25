@@ -46,6 +46,9 @@ static inline int key_repeat_gap(int held_ms, bool accel)
 #define KEY_HOLD_FIRST_MS 400
 #define KEY_HOLD_NEXT_MS  150
 void key_hold_on(void);
+extern bool key_type_repeats;    /* V200CATBACK (lib/cg.h): a key that typed goes on typing */
+void key_type_on(int code);
+void key_type_off(void);
 extern bool key_del_repeats;     /* KEYS1 (lib/keys.c): DEL repeats too */
 int key_held_ms(void);
 int key_repeat_left(void);      /* V200GLIDE: as lib/cg.h */

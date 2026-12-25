@@ -525,7 +525,7 @@ static void type_line(int first)
     if(k >= 0) { m2_clear(e); c = (cursor_t){ e, 0 }; }
     while(1) {
         if(k >= 0) {
-            if(k == K_XTT && !keypad_mod()) m2_insert_string(&c, var);
+            if(k == K_XTT && !keypad_mod()) { m2_insert_string(&c, var); os_typed(); }
             else if(k == K_VARIABLE) row_variable(&c);
             else if(k == K_CATALOG && !keypad_mod()) row_catalog(&c);
             /* (V110AUDITGRAPH, measured) LEFT at the start goes to the end, RIGHT at the end to the start */

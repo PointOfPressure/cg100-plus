@@ -2789,7 +2789,7 @@ static void draw_typing(void) { draw_setup_with(typing_e, typing_c); }
 
 static void type_in(field_t const *f, cursor_t *c, int k)
 {
-    if(f && f->kind == F_TEXPR && k == K_XTT && !keypad_mod()) m2_insert_string(c, "T");
+    if(f && f->kind == F_TEXPR && k == K_XTT && !keypad_mod()) { m2_insert_string(c, "T"); os_typed(); }
     else field_type(c, k, draw_typing);
 }
 

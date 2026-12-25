@@ -28,7 +28,14 @@ import (
 	"time"
 )
 
-const ips = 45_000_000
+// CG_IPS: a slower calculator; readx=N: while lib/files.c reads storage (ops=) the CPU is N times slower
+var ips = func() uint64 {
+	if n, _ := strconv.ParseUint(os.Getenv("CG_IPS"), 10, 64); n > 0 {
+		return n
+	}
+	return 45_000_000
+}()
+var readx, reading, slowed = uint64(1), false, false
 
 var seqName = "seq"
 
@@ -42,6 +49,13 @@ func ms() float64 { return float64(clock-t0) / float64(time.Millisecond) }
 
 func run(e *cg50emu.Emulator, d time.Duration) {
 	for ; d > 0; d -= slice {
+		if readx > 1 && reading != slowed {
+			if slowed = reading; slowed {
+				e.SetInstrPerSecond(ips / readx)
+			} else {
+				e.SetInstrPerSecond(ips)
+			}
+		}
 		n := int(float64(e.InstrPerSecond()) * min(d, slice).Seconds())
 		c0 := e.Cycles()
 		e.Step(n)
@@ -579,6 +593,8 @@ func main() {
 			er, _ := strconv.ParseFloat(es, 64)
 			cg50emu.FlashWordTime = time.Duration(w * float64(time.Microsecond))
 			cg50emu.FlashEraseTime = time.Duration(er * float64(time.Millisecond))
+		case "readx":
+			readx, _ = strconv.ParseUint(v, 10, 64)
 		case "flash":
 			fmt.Printf("FLASH %.2f programs %d buffered %d erases %d\n", ms(), cg50emu.FlashPrograms, cg50emu.FlashBuffered, cg50emu.FlashErases)
 		case "ops":
@@ -602,6 +618,10 @@ func main() {
 						return int(int32(uint32(j[o])<<24 | uint32(j[o+1])<<16 | uint32(j[o+2])<<8 | uint32(j[o+3])))
 					}
 					at, at0, p0, e0 = e.CyclesLocked(), ms(), cg50emu.FlashPrograms, cg50emu.FlashErases
+					switch w(400) { // reads and searches
+					case 0, 2, 5, 6, 8, 12:
+						reading = true
+					}
 					what = fmt.Sprintf("op %d %s size %d at %d of %d", w(400), name, w(408), w(412), w(416))
 					return false
 				})
@@ -609,8 +629,9 @@ func main() {
 					xa, _ := strconv.ParseUint(x, 16, 32)
 					id := e.AddBreakpoint(uint32(xa))
 					e.SetBreakpointCondition(id, func(r *cg50emu.Regs) bool {
+						reading = false
 						if what != "" {
-							fmt.Printf("OP %.0f %s: %.2f ms, %d words, %d erases\n", at0, what, float64(e.CyclesLocked()-at)/ips*1000,
+							fmt.Printf("OP %.0f %s: %.2f ms, %d words, %d erases\n", at0, what, float64(e.CyclesLocked()-at)/float64(ips)*1000,
 								cg50emu.FlashPrograms-p0, cg50emu.FlashErases-e0)
 							what = ""
 						}
