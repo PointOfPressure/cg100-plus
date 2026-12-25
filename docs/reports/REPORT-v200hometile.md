@@ -90,6 +90,8 @@ and shows while either is on.
 - `v200animtest`, `v200animalltest`, `v110mythemetest`, `v200dimtest`, `v200carettest`: the two names, one more row, no bounce, no blend at a list's end.
 - The emulator suites' settings files counted the settings after the subjects wrongly; `onbcfg.settings()` is the one list now.
 - `v1imptest` failed one check on `main` where giac isn't installed (GitHub): it never opened the page it looked for. Mended.
+- `v200powertest`: one check began to measure while the end of a script was still being drawn (until 750 ms after the key, on `main` too), and 3 ms more
+  or less decided it. It begins 200 ms later; the limit is the same.
 - `costtest`: no key needs more than on `main` (the largest difference is 0.7 %, the sum is smaller).
 
 ## For the calculator
