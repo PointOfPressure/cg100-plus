@@ -17,9 +17,9 @@ typedef short s16;
 #define UI_FB      0x8C790000u      /* 396 x 224, our own screens */
 #define VRAM2      0x8C767000u      /* 384 x 216: the second screen memory */
 #define VRAM3      0x8C73E000u      /* SaveVRAM_1's */
-#define HEAP       0x8C6B0000u      /* the add-in's malloc, up to VRAM3 */
+#define HEAP       0x8C6F0000u      /* the add-in's malloc, up to VRAM3: 312 KiB, an fx-CG50's OS has 128 */
 #define HEAP_END   VRAM3
-#define STACK      0x8C630000u      /* 512 KiB: the add-in's stack, and gint's RAM under it */
+#define STACK      0x8C670000u      /* 512 KiB: the add-in's stack, and gint's RAM under it */
 #define STACK_END  HEAP
 #define CODE_TOP   STACK            /* the add-in's code ends in the 64 KiB under this */
 #define CODE_MAX   0x200000u

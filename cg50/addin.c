@@ -54,10 +54,10 @@ static u32 moved(u32 v)
     case 0x8001FFD0: return (u32)id.product;
     case 0x8002007C: return (u32)no_table;
     case 0x8C0F0000: return STACK;
-    case 0x88000000: return 0x8C000000;         /* an fx-CG10's RAM is elsewhere: its screen memory */
-    case 0xA8000000: return 0xAC000000;
     case 0xB4000000: return 0x54000000;
     }
+    if(v >= 0xA8000000 && v <= 0xA8000000 + VRAM_SIZE) return v + 0x04000000;  /* an fx-CG10's RAM lies elsewhere: */
+    if(v >= 0x88160000 && v < 0x881E0000) return v + 0x04000000;               /* its screen memory, an add-in's own */
     if(v >= 0xA4050138 && v <= 0xA405013C) return v - 0x60000000;
     if((v & 0xFFFFFF00) == 0xA44B0000 || (v & 0xFFFFFF00) == 0xA4150000 || (v & 0xFFFFFF00) == 0xA4410000)
         return v - 0x60000000;
@@ -218,9 +218,12 @@ int addin_run(const u16 *path)
     store_load();
     mcs_load();
     keys_reset();
+    sys_clearkeys();
+    key_mod = 0;
     hardware_keep();
     trap_reset();
     if(!store_seen()) ui_keys();
+    lcd_fill(0, 395, 0, 223, 0xFFFF);
     for(i = 0; i < 384 * 216; i++) ((u16 *)0xAC000000u)[i] = 0xFFFF;
 
     os_vbr = get_vbr();

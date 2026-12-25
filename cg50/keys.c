@@ -95,6 +95,7 @@ static const u8 all[] = {
     K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE, K_EXP
 };
 static u8 was[N(all)];                          /* looks in a row the key was up: 0 down, 2 really up */
+static u8 home_held;                            /* the press that opened a dialog doesn't close it */
 static int rep_key;
 static u32 rep_at;
 static int waiting[8], n_waiting;               /* Keyboard_PutKeycode's */
@@ -103,7 +104,8 @@ void keys_reset(void)
 {
     int i;
     for(i = 0; i < N(all); i++) was[i] = key_down(all[i]) ? 0 : 2;
-    rep_key = n_waiting = key_mod = 0;
+    rep_key = 0;
+    home_held = 1;
 }
 
 static int new_key(int repeat)
@@ -135,7 +137,8 @@ int ui_key(void)
         u32 t = ticks();
         if(!(get_sr() & 0x100000F0)) __asm__ volatile("sleep");
         else while(ticks() == t) {}
-        if(home_down()) return K_HOME;
+        if(!home_down()) home_held = 0;
+        else if(!home_held) { home_held = 1; return K_HOME; }
     }
     return k;
 }

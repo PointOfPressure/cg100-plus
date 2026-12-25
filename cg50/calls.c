@@ -76,6 +76,30 @@ static void sys_rectangle(int x0, int y0, int x1, int y1, int c)
 }
 static void sys_fullrect(int x0, int y0, int x1, int y1, int c) { vfill(x0, y0 + 24, x1, y1 + 24, c); }
 
+static void sys_setpoint_dd(int x, int y, int c)
+{
+    u32 sr = get_sr();
+    set_sr(sr | 0xF0);
+    if(x >= 0 && x < 384 && y >= 0 && y < 216) lcd_fill(x + 6, x + 6, y, y, c);
+    set_sr(sr);
+}
+static void sys_fill_dd(int x0, int y0, int x1, int y1, int c)
+{
+    u32 sr = get_sr();
+    if(x0 < 0 || y0 < 0 || x1 > 383 || y1 > 215) return;
+    set_sr(sr | 0xF0);
+    lcd_fill(x0 + 6, x1 + 6, y0, y1, c);
+    set_sr(sr);
+}
+static void sys_headerline(void) { vfill(0, 23, 383, 23, 0); }
+static int sys_no_icon(const u8 *name, u16 *folder, u32 *msg, u16 *icon)
+{
+    (void)name; (void)folder;
+    if(msg) *msg = 0;
+    if(icon) memset(icon, 0xFF, 64 * 24 * 2);
+    return 0;
+}
+
 static void sys_savevram(void) { memcpy((void *)VRAM3, VRAM, VRAM_SIZE); }
 static void sys_loadvram(void) { memcpy(VRAM, (void *)VRAM3, VRAM_SIZE); }
 static void *sys_vram2(void) { return (void *)VRAM2; }
@@ -418,6 +442,11 @@ static void sys_setsetup(int n, int v)
     else setup[n & 0xFF] = v;
 }
 
+static int sys_osversion(u8 *major, u8 *minor, u16 *release, u16 *build)
+{
+    *major = 3; *minor = 60; *release = 0; *build = 0;
+    return 1;
+}
 static void sys_quit_handler(void (*f)(void)) { quit_handler = f; }
 static void sys_restart(void) { leave(-1); }
 static void sys_poweroff(int logo) { (void)logo; os.poweroff(1); keys_reset(); }
@@ -473,6 +502,9 @@ static int sys_serial_free(void) { return 256; }
 
 static const struct { u16 n; void *fn; } list[] = {
     { 0x000C, call_tlb }, { 0x0029, ret1 }, { 0x0031, sys_getsetup }, { 0x0032, sys_setsetup },
+    { 0x002B, sys_osversion }, { 0x0129, ret0 }, { 0x012B, ret0 }, { 0x026B, sys_setpoint_dd }, { 0x02AA, sys_fill_dd },
+    { 0x02BB, sys_headerline }, { 0x02BF, ret0 }, { 0x0C2C, sys_no_icon }, { 0x1300, ret0 }, { 0x1515, ret0 }, { 0x1516, ret0 },
+    { 0x17FC, ret0 }, { 0x08CA, ret0 }, { 0x1D85, ret0 }, { 0x1D86, ret0 }, { 0x1D87, ret0 },
     { 0x0111, ret0 }, { 0x0EA0, ret0 }, { 0x0EA1, ret0 },
     { 0x0131, sys_fkey_show }, { 0x12F3, sys_fkey },
     { 0x0199, ret0 }, { 0x01A2, lcd_reg }, { 0x01A3, sys_dma_range }, { 0x01A6, ret0 },
