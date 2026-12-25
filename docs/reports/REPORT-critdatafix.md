@@ -65,18 +65,19 @@ v200ux** (the help notes and Behaviour's result have the blue i) and was left al
     ![](../shots/critdatafix/14-sum-sign.png)
 15. **"H1:" is under "H0:"**, the grey hints have a gap after the "=", and Statistics writes H₀ one way.
     ![](../shots/critdatafix/15-h0-h1.png)
-16. **Small numbers in Binomial Test's results** are written as the other tests write them.
+16. **Small numbers in Binomial Test's results** are written as the other tests write them,
+    and rounded: P(X≤11) for B(25, 0.7) is 0.00599399, which was cut to 5.9939E-03 and is now 5.994×10⁻³.
     ![](../shots/critdatafix/16-small-numbers.png)
 
 ## Tests that changed with it
 
-Looked at side by side with `main`'s, then recorded: three pictures of Discrete (Table) in `homes3test` (Σ), and the Ladder form, Normal Test and Binomial Test in
-`v110edexceltest` (the hint's gap, H1 in line). `leveltest`, `searchtest`, `v1fintest`, `noparttest` and five lines of `edxsearch_aqa.txt` have the new words and the
+Looked at side by side with `main`'s, then recorded: three pictures of Discrete (Table) in `homes3test` (Σ), the Ladder form, Normal Test and Binomial Test in
+`v110edexceltest` (the hint's gap, H1 in line), and three of the χ² and Binomial Test results in `ux6test` (more lines under them, small numbers). `ux6test`, `dtabletest`, `leveltest`, `searchtest`, `v1fintest`, `noparttest` and five lines of `edxsearch_aqa.txt` have the new words and the
 new date order. One rule was turned round on purpose: `leveltest` wanted "Evidence for H1" in the 2-sample tests, which is what number 12 takes away. No count went down.
 
 ## Left
 
-- "t test" and "f test" in the search don't lead with the t and F tests: a single letter isn't looked at. "student" and "2 sample" find them.
+- "t test" and "f test" in the search don't lead with the t and F tests: a single letter isn't looked at. "student" and "sample" find them.
 - Confidence Interval's form has no TOOLS, so no Input Descriptions there.
 - Spreadsheet's 1-Variable "No Data" for a partly filled range was not in this job and was not compared with CASIO's OS.
 - The new texts are English in every language, like the others in `tools/langlist.txt`.
