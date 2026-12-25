@@ -36,10 +36,10 @@ v200g3dhwtest: cgos/src/g3d* cgos/src/parts* cgos/tests/v200real_emu/*
 v200smoothtest: cgos/src/lines* cgos/src/g3d_draw.c cgos/src/theme.*
 v200boottest: cgos/src/oshook.* cgos/hook/* cgos/src/keepscr.*
 v103powertest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/oshook.* cgos/hook/* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/keepscr.*
-v200animtest: cgos/src/menuanim.* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/theme.* cgos/src/keepscr.* cgos/tools/mkanim.py
+v200animtest: cgos/src/menuanim.* cgos/src/animstep.* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/theme.* cgos/src/keepscr.* cgos/tools/mkanim.py
 v200powertest: cgos/src/keywait.c cgos/src/batt.* cgos/src/theme.* cgos/src/offfx.* cgos/src/py_run.* cgos/src/geom.* cgos/src/dyna.* cgos/src/cudb.* cgos/mpy129/*
 v110idletest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/batt.* cgos/src/batlog.*
-v200teartest: cgos/src/theme.* cgos/src/menuanim.* cgos/src/offfx.* cgos/src/explorer.c cgos/src/cudb.*
+v200teartest: cgos/src/theme.* cgos/src/menuanim.* cgos/src/animstep.* cgos/src/offfx.* cgos/src/explorer.c cgos/src/cudb.*
 v200snaptest: cgos/src/keywait.c cgos/src/save.* cgos/src/undo.* cgos/src/vars.* cgos/src/tlog.* cgos/src/busy.c cgos/src/keepscr.* cgos/src/shortcall.*
 v101tlbtest: cgos/src/capture.c
 v101boottest: cgos/src/oshook.* cgos/hook/*
@@ -57,4 +57,4 @@ v1g3dtest: cgos/src/g3d*
 v200caretemutest: cgos/src/caret.* cgos/src/keywait.c cgos/src/math2d.* cgos/src/theme.*
 v200realtest: cgos/src/stall.* cgos/src/elog.* cgos/src/memroom.* cgos/src/parts* cgos/src/keepscr.* cgos/src/busy.c cgos/src/keywait.c cgos/src/g3d* cgos/src/usblink.* cgos/src/py_run.c cgos/src/python.c
 v110colourtest: colour18/*
-v200catbacktest: cgos/src/keywait.c cgos/src/catalog.c cgos/src/homesearch.c cgos/src/cudb.c cgos/src/menuanim.* cgos/src/popup.c cgos/src/parts*
+v200catbacktest: cgos/src/keywait.c cgos/src/catalog.c cgos/src/homesearch.c cgos/src/cudb.c cgos/src/menuanim.* cgos/src/animstep.* cgos/src/popup.c cgos/src/parts*

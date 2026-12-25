@@ -2,7 +2,8 @@
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
-/* System > Display Settings > Menu Animations (SI_MENUANIM) and Animation Speed (SI_ANIMSPEED) */
+/* System > Display Settings > Opening Animations (SI_MENUANIM; it was called Menu Animations), Selector Animation (SI_SELANIM: 1 On) and
+   Animation Speed (SI_ANIMSPEED) */
 enum { ANIM_OFF, ANIM_SLIDE, ANIM_FADE, ANIM_ZOOM, ANIM_PUSH, ANIM_CRT, ANIM_STYLES };
 enum { ANIM_FAST, ANIM_NORMAL, ANIM_RELAXED };
 
@@ -39,7 +40,9 @@ void anim_keep_box(int x0, int y0, int x1, int y1, uint16_t const *px, int strid
 bool anim_rows_ok(void);                            /* the rows that changed may be sent on their own (os_update_rows) */
 void anim_wait(void);
 void anim_key(void);                                /* a key came: what is drawn until the next wait is its doing */
-bool anim_on(void);
+bool anim_on(void);                                 /* either of the two */
+bool anim_opens(void);                              /* Opening Animations: screens, menus, popups */
+bool anim_glides(void);                             /* Selector Animation: the lit row, a list, a switch */
 void anim_forget(void);                             /* what the panel shows is not the last frame any more */
 void anim_free(void);                               /* the kept frame's memory given back (an off, a big calculation) */
 
@@ -52,7 +55,21 @@ void anim_end(void);
 void anim_group(uint16_t const *was, bool fresh);
 void anim_show(void);
 void anim_ungroup(bool show);
+void anim_stay(int y0, int y1);                     /* a key cut the steps short: rows y0-y1 as the panel has them are kept for the next ones */
 void anim_step_free(void);
+void anim_note(int x0, int y, int n, uint16_t const *px);   /* pixels that went to the panel past anim_begin */
+/* ... and what animstep.c needs of the panel: the memory for a step's picture (NULL: none), its rows sent (y and rows: whole fours), a box sent
+   as it is written */
+uint16_t *pan_alloc(void);
+void pan_free(uint16_t *step);
+void pan_wait(void);
+void pan_rows(uint16_t const *step, int y, int rows);
+void pan_begin(int x0, int y0, int x1, int y1);
+void pan_put(uint16_t const *px, int n);
+void pan_end(void);
+#ifdef M2_HOST
+extern int anim_sent;
+#endif
 #define ANIM_STEP_MS 16                             /* a refresh: more steps than that are never seen */
 uint16_t const *anim_row(uint16_t const *f, int y); /* row y of the frame f, to be read */
 void anim_step(char const *what, int dx, int dy);   /* a step is on the panel; small ones: until the next is due */
