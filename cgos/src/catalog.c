@@ -4476,6 +4476,15 @@ int catalog_solve_pick(void (*behind)(void), int last)
 bool catalog_run(cursor_t *c, int app)
 {
     LATE(catalog);
+    /* V200UX: SHIFT CATALOG is the search in every app that has a Catalog, as in Calculate and in the forms' fields (Base-N types none of it) */
+    int const m = keypad_mod();
+    if(os_extras && app != 13 && (m == 1 || m == 4)) {
+        keypad_mod_clear();
+        catalog_fields = true;
+        catalog_search(c);
+        catalog_fields = false;
+        return true;
+    }
     /* apps whose CATALOG key does nothing (Equation, Distribution, Num Ineq,
        Conic Graphs, 3D Graph, Database, Financial, Geometry, Prob Sim,
        Memory, System, Exam Mode, E-CON5), and Python, whose own is not here */

@@ -662,13 +662,13 @@ int list_page(int k, int sel, int top, int vis, int n)
 }
 
 /* cards.h's two that the menus use too: here, for cards.c is in Geometry and Financial's part, and a menu may not open that.
-   card_key: which choice a key is (0 up), from the top of the whole list as Casio's popups count; 0 the tenth, then A to E
-   with ALPHA; -1: none */
+   card_key: which choice a key is (0 up), from the top of the whole list as Casio's popups count; 0 the tenth, then A to E,
+   with ALPHA or (V200UX: as on HOME and in every popup) without; -1: none */
 int card_key(int k, int n)
 {
     bool const alpha = keypad_mod() == 2 || keypad_mod() == 3;
     if(!os_extras) return -1;
-    for(int i = alpha ? 10 : 0; i < (alpha ? BADGES : 10) && i < n; i++) if(k == pick_key(i)) return i;
+    for(int i = alpha ? 10 : 0; i < BADGES && i < n; i++) if(k == pick_key(i)) return i;
     return -1;
 }
 int card_number(int x, int y, int i, uint16_t ink, uint16_t bg, int c0, int c1)
