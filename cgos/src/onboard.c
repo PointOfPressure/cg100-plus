@@ -24,6 +24,7 @@
 #include "giac_fb.h"
 #include "oshook.h"
 #include "onboard.h"
+#include "usblink.h"
 #include <string.h>
 
 extern bopti_image_t img_sys_status;
@@ -155,7 +156,7 @@ static void draw_choices(void)
         }
         os_text(FR_X + 8, FR_Y + y, OSF_MATH, fg, choice_names[i]);
         if(i == CH_FULL || i >= CH_START) {
-            popup_toggle(at_right(344), y + 4, i == CH_FULL ? os_full_screen : set_v[i == CH_START ? SI_BOOTSTART : SI_HOMEQ] == 1, fg);
+            popup_toggle(at_right(344), y + 4, i == CH_FULL ? full_wanted() : set_v[i == CH_START ? SI_BOOTSTART : SI_HOMEQ] == 1, fg);
             continue;
         }
         char const *v = i == CH_THEME ? theme_pal(theme_cur)->name : sys_pm_names[set_v[SI_POWERMODE] % 3];
@@ -292,7 +293,7 @@ static bool run(void)
             key_wait_release();
         }
         else if(choice == CH_FULL) {
-            os_full_screen = !os_full_screen;
+            link_full_toggle();
             calc_save_settings();
         }
         else if(choice == CH_POWER) {

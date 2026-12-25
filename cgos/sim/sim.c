@@ -659,9 +659,22 @@ int cg_usb_cable(void)
     }
     return s ? atoi(s) == 2 ? 1 : atoi(s) : 0;
 }
+/* V200CASIOLINK: Screen Receiver: on until it is stopped or the cable is out. SIM_TEXTLOG: "USBSCREEN on", "USBSCREEN <why it ended>" */
+static bool sim_screen;
+void cg_screen_stop(char const *why)
+{
+    if(sim_screen && textlog) fprintf(stderr, "USBSCREEN %s\n", why);
+    sim_screen = false;
+}
+bool cg_screen_on(void)
+{
+    if(sim_screen && cg_usb_cable() != 1) cg_screen_stop("the cable is out");
+    return sim_screen;
+}
 /* (ours is opened only with When plugged in > Remote; SIM_USB=2: a computer answers it) */
 cg_cable_t cg_cable_state(void)
 {
+    if(cg_screen_on()) return cg_remote_connected() ? CG_CABLE_SHOWN : CG_CABLE_SCREEN;
     return cg_usb_cable() != 1 ? CG_CABLE_OUT : cg_remote_connected() ? CG_CABLE_LINKED : CG_CABLE_ASKING;
 }
 
@@ -669,6 +682,13 @@ cg_cable_t cg_cable_state(void)
 bool cg_usb_session(cg_usb_kind_t kind)
 {
     if(cg_usb_cable() < 0) return false;
+    if(kind == CG_USB_RECEIVER) {
+        if(cg_usb_cable() != 1) return false;
+        sim_screen = true;
+        if(textlog) fprintf(stderr, "USBSCREEN on\n");
+        return true;
+    }
+    cg_screen_stop("for Casio's screen");
     if(textlog) fprintf(stderr, kind == CG_USB_UPDATE ? "USBUPDATE (Casio's OS Update)\n" : "USBFLASH (Casio's USB Flash)\n");
     char const *page = getenv("SIM_USB_PAGE");
     if(page) {

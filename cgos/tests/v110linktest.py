@@ -33,7 +33,7 @@ def check(name, ok, why=''):
 tmp = tempfile.mkdtemp()
 exe = os.path.join(tmp, 'linkhost')
 r = subprocess.run(['gcc', '-O1', '-g', '-w', '-fsanitize=address,undefined', '-Ilinkhost', '-I../sim', '-I../../lib', '-o', exe,
-                    'linkhost/linkhost.c', '../../lib/cable.c', '../../lib/remote.c', '../../lib/remotefs.c'], capture_output=True, text=True)
+                    'linkhost/linkhost.c', '../../lib/cable.c', '../../lib/remote.c', '../../lib/remotefs.c', '../../lib/scrproto.c'], capture_output=True, text=True)
 check('host: builds', r.returncode == 0, r.stderr[-600:])
 # ... and with V200CABLE's cure taken out: what the tests below must see
 cured = open('../../lib/cable.c').read()
@@ -42,7 +42,7 @@ cures = ('        SH7305_USB.SYSCFG.DPRPU = 0;\n', '        SH7305_USB.SYSCFG.US
 check('src: the pull-up goes off before usb_close(), and after every call of the OS', all(cured.count(c) == 1 for c in cures))
 open(ill, 'w').write(cured.replace(cures[0], '').replace(cures[1], '').replace(cures[2], ''))
 r = subprocess.run(['gcc', '-O1', '-w', '-Ilinkhost', '-I../../lib', '-I../sim', '-o', exe + '-ill', 'linkhost/linkhost.c', ill,
-                    '../../lib/remote.c', '../../lib/remotefs.c'], capture_output=True, text=True)
+                    '../../lib/remote.c', '../../lib/remotefs.c', '../../lib/scrproto.c'], capture_output=True, text=True)
 check('host: ... builds without the cure', r.returncode == 0, r.stderr[-600:])
 
 
@@ -87,6 +87,22 @@ check('cable: 400 random orders of 400 things: no freeze, no hang, no ghost, nev
 bad = [(s, R[s]) for s in rs if g(s, 'up') != g(s, 'wanted')]
 check('cable: ... and at the end of each the cable put in again: up if Remote is on, nothing if not', not bad, bad[:3])
 check('cable: ... with and without Remote, and opened often enough to mean something', 50 < sum(g(s, 'wanted') for s in rs) < 350 and sum(g(s, 'opens') for s in rs) > 2000)
+# ---- V200CASIOLINK: Screen Receiver's session has the cable
+SCREEN = ['screen', 'screen 1', 'screenlazy', 'screenflash'] + ['mixed %d' % i for i in range(1, 401)]
+with ThreadPoolExecutor(8) as ex:
+    R.update(zip(SCREEN, ex.map(run, SCREEN)))
+s = R['screen']
+check('screen: ten minutes of keys and saves: one device all the time, the picture follows', quiet('screen') and s.get('started') == s.get('shown') == s.get('checks') == s.get('screens') == 1 and s.get('pics', 0) > 400, s)
+check('screen: the cable out: ended within 1.1 s; no start without one; not back by itself', s.get('ended', 9999) <= 1100 and s.get('without') == 0 and s.get('on') == 0 == s.get('opens'), s)
+check('screen: ... with Remote on: our link closed for it, and up again when it has ended', quiet('screen 1') and g('screen 1', 'opens') == 2 and g('screen 1', 'up') == 1 and g('screen 1', 'on') == 0, R['screen 1'])
+s = R['screenlazy']
+check('screen: nothing changes for ten minutes: one picture, and the key wait sleeps', quiet('screenlazy') and s.get('first') == 1 and s.get('busy') == 0, s)
+check('screen: the program closed for a minute: no pictures, asleep; opened again: a new one', s.get('then') == 1 == s.get('state') and s.get('busy2') == 0 and s.get('pics') == 2, s)
+check('screen: USB Flash ends it, and none starts beside it', quiet('screenflash') and g('screenflash', 'refused') == 1 and g('screenflash', 'on') == 0, R['screenflash'])
+ms = SCREEN[4:]
+bad = [(s, R[s]) for s in ms if not quiet(s) or g(s, 'on') or g(s, 'up') != g(s, 'wanted')]
+check('screen: 400 more random orders, with it: one owner, ended with the cable, our link up after it if Remote is on', not bad, bad[:3])
+check('screen: ... begun often, with pictures', sum(g(s, 'screens') for s in ms) > 4000 and sum(g(s, 'pics') for s in ms) > 4000, (sum(g(s, 'screens') for s in ms), sum(g(s, 'pics') for s in ms)))
 n = subprocess.run([exe, 'notes'], capture_output=True, text=True).stdout
 check('cable: what happened, for cg100-remote log: in order, a hundred saves in two lines', n.startswith('1 1\n') and re.search(
     r'link opened\n.*a computer answered\n.*the OS has work \(100 times\)\n.*link opened \(100 times\)\n.*for Casio\'s screen\n.*Casio: USB Flash\n.*USB Flash ended\n$', n), n)

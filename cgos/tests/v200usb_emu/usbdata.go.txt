@@ -1,0 +1,726 @@
+// V200CASIOLINK: data on the USB module's pipes, and a computer that uses the drive on it, for the emulator copy that tests/usbemu.py
+// builds (named .txt: not part of the driver itself). After the module's manual (R8A66597, the same core): a pipe's buffer, sent whole
+// in continuous mode, a packet at a time otherwise; BVAL, BCLR, ACLRM, PID, the data toggle at both ends; BRDY and BEMP; the
+// stages of a control transfer (CTSQ).
+// The computer is a program (a coroutine) that waits in the calculator's time. What it finds wrong it counts and says.
+package cg50emu
+
+import (
+	"fmt"
+	"iter"
+	"math/rand"
+)
+
+type usbPipe struct {
+	cfg, siz, maxp, peri uint16
+	pid                  uint16
+	seq                  bool
+	buf                  []byte // to the computer: being written, or committed; from it: what is unread
+	whole                bool   // committed, or a packet is in it
+	got                  int    // bytes of the packet read
+}
+
+type usbData struct {
+	pipe                [10]usbPipe
+	brdy, ctsq          uint16
+	idleAt              uint64 // the control transfer's end is told
+	ctl                 []byte // the last answer on the default pipe
+	drive               bool   // what is on the cable is a drive, or says it is
+	own                 bool   // a SETUP of the program's is out
+	slow, off           bool   // a full speed bus; it does not read at the moment
+	Mode                string
+	next                func() (uint64, bool)
+	stop                func()
+	at                  uint64
+	tin, tout           bool
+	tag                 uint32
+	Log                 []string
+	Cmds, Pics, Checks  int
+	Errors, Lost, Moved int // commands that failed on the bus; bytes written with no room; toggles that did not fit
+	Pic, Head, stream   []byte
+	Ack                 string
+	Times               []float64
+	Sent                int
+	rnd                 *rand.Rand
+}
+
+func (u *usbUnit) dir(p int) bool { return u.d.pipe[p].cfg&0x10 != 0 }
+func (p *usbPipe) room() int {
+	if p.cfg&0x100 != 0 {
+		return (int(p.siz>>10&31) + 1) * 64
+	}
+	return int(p.maxp & 0x7ff)
+}
+
+func (u *usbUnit) port(o uint32) int { // the pipe a FIFO port is on
+	switch o &^ 3 {
+	case 0x18, 0x28:
+		return int(u.reg(0x28) & 15)
+	case 0x1C, 0x2C:
+		return int(u.reg(0x2C) & 15)
+	}
+	return 0
+}
+
+func (u *usbUnit) dataRead(o, size uint32) (uint32, bool) {
+	d := &u.d
+	switch {
+	case o == 0x08:
+		if d.slow {
+			return u.regs[8]&^7 | 2, true
+		}
+		return u.regs[8]&^7 | 3, true
+	case o == 0x46:
+		return uint32(d.brdy), true
+	case o == 0x5E:
+		return uint32(u.reg(0x5E)), true
+	case o >= 0x18 && o < 0x20:
+		p := &d.pipe[u.port(o)]
+		v := uint32(0)
+		for i := uint32(0); i < size; i++ {
+			v <<= 8
+			if p.got < len(p.buf) && p.cfg&0x10 == 0 {
+				v |= uint32(p.buf[p.got])
+				p.got++
+			}
+		}
+		if p.whole && p.cfg&0x10 == 0 && p.got == len(p.buf) && p.got > 0 {
+			p.whole = false
+		}
+		return v, true
+	case o == 0x2A || o == 0x2E:
+		n := u.port(o - 2)
+		p := &d.pipe[n]
+		if n == 0 {
+			return 0x2000, true
+		}
+		if u.dir(n) {
+			if p.whole {
+				return 0, true
+			}
+			return 0x2000, true
+		}
+		if p.whole {
+			return 0x2000 | uint32(len(p.buf)), true
+		}
+		return 0, true
+	case o >= 0x68 && o < 0x70:
+		p := &d.pipe[u.reg(0x64)&15%10]
+		return uint32([]uint16{p.cfg, p.siz, p.maxp, p.peri}[(o-0x68)/2]), true
+	case o >= 0x70 && o < 0x82:
+		p := &d.pipe[(o-0x70)/2+1]
+		v := uint32(p.pid)
+		if p.seq {
+			v |= 0x40
+		}
+		return v, true
+	}
+	return 0, false
+}
+
+func (u *usbUnit) dataWrite(o, size uint32, val uint32) bool {
+	d, v := &u.d, uint16(val)
+	switch {
+	case o >= 0x14 && o < 0x18:
+		for i := int(size) - 1; i >= 0; i-- {
+			d.ctl = append(d.ctl, byte(val>>(8*i)))
+		}
+		return false
+	case o >= 0x18 && o < 0x20:
+		n := u.port(o)
+		p := &d.pipe[n]
+		for i := int(size) - 1; i >= 0; i-- {
+			if n == 0 || !u.dir(n) || p.whole {
+				d.Lost++
+				continue
+			}
+			p.buf = append(p.buf, byte(val>>(8*i)))
+			if len(p.buf) == p.room() {
+				p.whole = true
+			}
+		}
+		return true
+	case o == 0x2A || o == 0x2E:
+		n := u.port(o - 2)
+		p := &d.pipe[n]
+		if n == 0 {
+			return true
+		}
+		if v&0x4000 != 0 {
+			p.buf, p.whole, p.got = nil, false, 0
+		}
+		if v&0x8000 != 0 && u.dir(n) {
+			p.whole = true
+		}
+		return true
+	case o == 0x22:
+		if v&0x4000 != 0 {
+			d.ctl = nil
+		}
+		return false
+	case o == 0x46:
+		d.brdy &= v
+		return true
+	case o >= 0x68 && o < 0x70:
+		p := &d.pipe[u.reg(0x64)&15%10]
+		*[]*uint16{&p.cfg, &p.siz, &p.maxp, &p.peri}[(o-0x68)/2] = v
+		return true
+	case o >= 0x70 && o < 0x82:
+		p := &d.pipe[(o-0x70)/2+1]
+		p.pid = v & 3
+		if v&0x200 != 0 {
+			p.buf, p.whole, p.got = nil, false, 0
+		}
+		if v&0x100 != 0 {
+			p.seq = false
+		}
+		if v&0x80 != 0 {
+			p.seq = true
+		}
+		return true
+	case o == 0x60:
+		if !d.own {
+			return false
+		}
+		if u.valid {
+			v = v&^7 | u.reg(0x60)&7
+		}
+		u.regs[0x60] = uint32(v)
+		return true
+	}
+	return false
+}
+
+// The interrupt is a level: a cause that has been dealt with asks for nothing more. (Casio's handler, called once more without one, loses its
+// place in a command)
+func (u *usbUnit) withdraw() {
+	if c := u.bus.cpu; u.host && c != nil && u.ints()&u.reg(0x30) == 0 {
+		k := c.pending[:0]
+		for _, p := range c.pending {
+			if p.intevt != usbINTEVT {
+				k = append(k, p)
+			}
+		}
+		c.pending = k
+	}
+}
+
+// a control transfer's stages, told as they change
+func (u *usbUnit) stage(typ uint8, ln uint16) {
+	u.d.ctl = nil
+	u.d.ctsq = 5
+	if ln > 0 {
+		u.d.ctsq = 3
+		if typ&0x80 != 0 {
+			u.d.ctsq = 1
+		}
+	}
+	u.d.idleAt = 0
+}
+func (u *usbUnit) stageEnd(now uint64) {
+	if u.step == 3 && !u.done {
+		u.d.drive = len(u.d.ctl) > 14 && u.d.ctl[14] == 8
+	}
+	if u.d.ctsq == 1 {
+		u.d.ctsq = 2
+		u.flags |= 0x0800
+	}
+	u.d.idleAt = now + u.us(60)
+}
+
+func (u *usbUnit) dataReset() {
+	d := &u.d
+	if d.stop != nil {
+		d.stop()
+	}
+	d.next, d.stop, d.at, d.own = nil, nil, 0, false
+	d.stream = nil
+	d.ctsq, d.idleAt = 0, 0
+	for i := range d.pipe {
+		d.pipe[i].pid, d.pipe[i].seq = 0, false
+	}
+}
+
+func (u *usbUnit) dataNext() uint64 {
+	n := ^uint64(0)
+	d := &u.d
+	if d.idleAt != 0 {
+		n = d.idleAt
+	}
+	if u.done && d.Mode != "" && d.drive && u.step != -2 {
+		n = min(n, max(d.at, u.bus.cpu.cycles+200))
+	}
+	return n
+}
+
+func (u *usbUnit) dataTick(now uint64) {
+	d := &u.d
+	if d.idleAt != 0 && now >= d.idleAt {
+		d.idleAt, d.ctsq = 0, 0
+		u.flags |= 0x0800
+	}
+	if !u.done || d.Mode == "" || !d.drive || u.step == -2 || now < d.at {
+		return
+	}
+	if d.next == nil {
+		d.tin, d.tout = false, false
+		d.rnd = rand.New(rand.NewSource(7))
+		d.next, d.stop = iter.Pull(func(yield func(uint64) bool) {
+			defer func() {
+				if r := recover(); r != nil && r != "over" {
+					panic(r)
+				}
+			}()
+			h := &usbHost{u, yield}
+			h.wait(2000)
+			h.program()
+		})
+	}
+	w, ok := d.next()
+	if !ok {
+		w = u.us(1000000)
+	}
+	d.at = now + max(w, 1)
+}
+
+//--- The computer ----------------------------------------------------------------------
+
+type usbHost struct {
+	u     *usbUnit
+	yield func(uint64) bool
+}
+
+func (h *usbHost) wait(us uint64) {
+	if !h.yield(h.u.us(us)) {
+		panic("over")
+	}
+}
+func (h *usbHost) now() uint64 { return h.u.bus.cpu.cycles }
+func (h *usbHost) say(f string, a ...any) {
+	if len(h.u.d.Log) < 300 {
+		h.u.d.Log = append(h.u.d.Log, fmt.Sprintf("%.1f ms ", float64(h.now())*1000/float64(h.u.bus.instrPerSec))+fmt.Sprintf(f, a...))
+	}
+}
+func (h *usbHost) find(ep uint16, in bool) *usbPipe {
+	for i := 1; i < 10; i++ {
+		p := &h.u.d.pipe[i]
+		if p.cfg&15 == ep && (p.cfg&0x10 != 0) == in && p.cfg>>14 != 0 {
+			return p
+		}
+	}
+	return nil
+}
+func (h *usbHost) bit(p *usbPipe) uint16 {
+	for i := range h.u.d.pipe {
+		if p == &h.u.d.pipe[i] {
+			return 1 << i
+		}
+	}
+	return 0
+}
+// a packet's size; how long n bytes are on their way. It asks again within a microsecond: Casio's own "how much waits" counts on it
+func (h *usbHost) size() int {
+	if h.u.d.slow {
+		return 64
+	}
+	return 512
+}
+func (h *usbHost) carry(n int) {
+	if h.u.d.slow {
+		h.wait(uint64(4 + n*2/3))
+	} else {
+		h.wait(uint64(1 + n/50))
+	}
+}
+
+const (
+	usbOK = iota
+	usbStall
+	usbTime
+)
+
+func (h *usbHost) out(b []byte) int {
+	size := h.size()
+	t := h.now()
+	for first := true; first || len(b) > 0; first = false {
+		n := min(len(b), size)
+		for {
+			p := h.find(1, false)
+			if p != nil && p.pid >= 2 {
+				return usbStall
+			}
+			if p != nil && p.pid == 1 && !p.whole {
+				h.carry(n)
+				if p.seq != h.u.d.tout {
+					h.u.d.Moved++
+				} else {
+					p.buf, p.got, p.whole = append([]byte{}, b[:n]...), 0, true
+					h.u.d.brdy |= h.bit(p)
+				}
+				p.seq, h.u.d.tout = !h.u.d.tout, !h.u.d.tout
+				break
+			}
+			if h.now()-t > h.u.us(5000000) {
+				return usbTime
+			}
+			h.wait(1)
+		}
+		b = b[n:]
+	}
+	return usbOK
+}
+
+func (h *usbHost) in(n int) ([]byte, int) {
+	size := h.size()
+	t := h.now()
+	r := []byte{}
+	for len(r) < n {
+		p := h.find(2, true)
+		if p != nil && p.pid >= 2 {
+			return r, usbStall
+		}
+		if p != nil && p.pid == 1 && p.whole {
+			k := min(len(p.buf), size)
+			h.carry(k)
+			if p.seq != h.u.d.tin {
+				h.u.d.Moved++
+			} else {
+				r = append(r, p.buf[:k]...)
+				h.u.d.tin = !h.u.d.tin
+			}
+			p.seq = !p.seq
+			p.buf = p.buf[k:]
+			if len(p.buf) == 0 {
+				p.buf, p.whole = nil, false
+				h.u.bemp |= h.bit(p)
+				h.u.d.brdy |= h.bit(p)
+			}
+			t = h.now()
+			if k < size {
+				break
+			}
+			continue
+		}
+		if h.now()-t > h.u.us(5000000) {
+			return r, usbTime
+		}
+		h.wait(1)
+	}
+	if len(r) > n {
+		h.say("babble: %d of %d", len(r), n)
+		h.u.d.Errors++
+		r = r[:n]
+	}
+	return r, usbOK
+}
+
+// control: nil and false: refused
+func (h *usbHost) control(typ, req uint8, val, ind, ln uint16) ([]byte, bool) {
+	u := h.u
+	u.d.own = true
+	defer func() { u.d.own = false }()
+	r := usbReq{typ: typ, req: req, val: val, ln: ln}
+	u.setup(r)
+	u.regs[0x58] = uint32(ind)
+	for t := h.now(); h.now()-t < u.us(2000000); h.wait(20) {
+		if u.valid {
+			continue
+		}
+		if u.regs[0x60]&3 >= 2 {
+			u.stageEnd(h.now())
+			h.wait(200)
+			return nil, false
+		}
+		if ln > 0 && u.bval && u.regs[0x60]&3 == 1 || ln == 0 && u.regs[0x60]&4 != 0 {
+			b := append([]byte{}, u.d.ctl...)
+			u.fifo, u.bval = 0, false
+			u.regs[0x60] &^= 7
+			u.stageEnd(h.now())
+			h.wait(200)
+			return b, true
+		}
+	}
+	h.say("request %02x %02x: no answer", typ, req)
+	u.d.Errors++
+	return nil, false
+}
+
+func (h *usbHost) recover() {
+	h.control(0x21, 0xFF, 0, 0, 0)
+	h.control(0x02, 1, 0, 0x82, 0)
+	h.u.d.tin = false
+	h.control(0x02, 1, 0, 0x01, 0)
+	h.u.d.tout = false
+}
+
+// one command of the drive's: its data, its status (-1: the bus)
+func (h *usbHost) command(cdb []byte, n int, give []byte) ([]byte, int) {
+	d := &h.u.d
+	d.Cmds++
+	d.tag++
+	w := make([]byte, 31)
+	copy(w, "USBC")
+	l := n
+	if give != nil {
+		l = len(give)
+	} else {
+		w[12] = 0x80
+	}
+	for i := 0; i < 4; i++ {
+		w[4+i], w[8+i] = byte(d.tag>>(8*i)), byte(l>>(8*i))
+	}
+	w[14] = byte(len(cdb))
+	copy(w[15:], cdb)
+	r, e := []byte(nil), h.out(w)
+	if e == usbOK && give != nil && len(give) > 0 {
+		e = h.out(give)
+	} else if e == usbOK && n > 0 && give == nil {
+		r, e = h.in(n)
+	}
+	var s []byte
+	if e == usbOK {
+		s, e = h.in(13)
+	}
+	if e != usbOK || len(s) != 13 || string(s[:4]) != "USBS" || s[4] != w[4] || s[5] != w[5] {
+		d.Errors++
+		h.say("command %02x: %s, status %x", cdb[0], []string{"answered", "stopped pipe", "no answer"}[e], s)
+		h.recover()
+		return r, -1
+	}
+	return r, int(s[12])
+}
+
+func cdb(op byte, n int) []byte {
+	b := make([]byte, 16)
+	b[0], b[4], b[5], b[6], b[7] = op, byte(n>>24), byte(n>>16), byte(n>>8), byte(n)
+	return b
+}
+
+// what a computer's own driver does with any drive
+func (h *usbHost) drive() {
+	b, ok := h.control(0xA1, 0xFE, 0, 0, 1)
+	h.say("drives %x %v", b, ok)
+	b, s := h.command([]byte{0x12, 0, 0, 0, 36, 0}, 36, nil)
+	h.say("inquiry %x %d", b, s)
+	h.look()
+}
+func (h *usbHost) look() {
+	_, s := h.command(make([]byte, 6), 0, nil)
+	b, _ := h.command([]byte{3, 0, 0, 0, 18, 0}, 18, nil)
+	k := 0
+	if len(b) > 12 {
+		k = int(b[2])<<8 | int(b[12])
+	}
+	if s != 1 || k != 0x23A {
+		h.say("ready %d, sense %x", s, b)
+	}
+}
+
+func (h *usbHost) program() {
+	d := &h.u.d
+	if d.Mode == "requests" {
+		h.requests()
+	}
+	h.drive()
+	if d.Mode == "installer" {
+		h.installer()
+	}
+	looked := h.now()
+	for n := 0; ; n++ {
+		if h.now()-looked > h.u.us(2000000) {
+			h.look()
+			looked = h.now()
+		}
+		if d.Mode == "drive" || d.off { // no program of Casio's, or one that has been closed
+			d.stream = nil
+			h.wait(50000)
+			continue
+		}
+		if d.Mode == "mean" && n%60 == 59 { // no command, a new configuration, a stopped pipe: from the beginning
+			h.out([]byte("this is no command"))
+			h.wait(3000)
+			if e := h.out(make([]byte, 31)); e != usbStall {
+				h.say("no command: taken %d", e)
+				d.Errors++
+			}
+			h.recover()
+		}
+		s, e := h.command(cdb(0xC0, 0), 16, nil)
+		if e != 0 || len(s) != 16 || s[0] != 0xD0 {
+			h.wait(20000)
+			continue
+		}
+		k := int(s[4])<<24 | int(s[5])<<16 | int(s[6])<<8 | int(s[7])
+		if k == 0 {
+			h.wait(10000)
+			continue
+		}
+		if d.Mode == "mean" && d.rnd.Intn(4) == 0 {
+			k = 1 + d.rnd.Intn(k)
+		}
+		b, e := h.command(cdb(0xC1, k), k, nil)
+		if e != 0 {
+			continue
+		}
+		if len(b) != k {
+			h.say("read %d of %d", len(b), k)
+			d.Errors++
+		}
+		d.stream = append(d.stream, b...)
+		h.parse()
+	}
+}
+
+func (h *usbHost) parse() {
+	d := &h.u.d
+	sum := func(b []byte) string {
+		s := byte(0)
+		for _, x := range b {
+			s -= x
+		}
+		return fmt.Sprintf("%02X", s)
+	}
+	for len(d.stream) > 0 {
+		s := d.stream
+		switch s[0] {
+		case 0x16:
+			if len(s) < 8 {
+				return
+			}
+			d.Checks++
+			h.say("check %q %v", s[:8], sum(s[1:6]) == string(s[6:8]))
+			d.stream = s[8:]
+			if d.Ack == "none" {
+				continue
+			}
+			if d.Ack == "" {
+				d.Ack = "02001"
+			}
+			a := []byte("\x06" + d.Ack)
+			a = append(a, sum(a[1:])...)
+			h.command(cdb(0xC2, 8), 0, a)
+		case 0x0B:
+			// TYPZ2 has eight digits of length, TYPZ1 six; then height, width, the pixels' format
+			l, n := 26, 0
+			if len(s) < l {
+				return
+			}
+			if s[5] == '1' {
+				l = 24
+			}
+			fmt.Sscanf(string(s[6:l-12]), "%X", &n)
+			if string(s[1:5]) != "TYPZ" || n <= 0 || n > 400000 {
+				h.say("head %q", s[:26])
+				d.Errors++
+				d.stream = nil
+				return
+			}
+			if len(s) < l+2+n {
+				return
+			}
+			if sum(s[1:l+n]) != string(s[l+n:l+2+n]) {
+				h.say("sum of a picture")
+				d.Errors++
+			}
+			if d.Pics < 3 || string(d.Head) != string(s[:l]) {
+				h.say("picture %q", s[:l])
+			}
+			d.Head, d.Pic = append([]byte{}, s[:l]...), append([]byte{}, s[l:l+n]...)
+			d.Pics++
+			d.Times = append(d.Times, float64(h.now())*1000/float64(h.u.bus.instrPerSec))
+			d.stream = s[l+2+n:]
+		default:
+			h.say("stray %x", s[:min(len(s), 24)])
+			d.Errors++
+			d.stream = nil
+		}
+	}
+}
+
+// what a program that updates the OS asks before it sends anything: is it there, may it go on, who is it. Nothing is written
+func (h *usbHost) installer() {
+	pack := func(kind byte, body string) []byte {
+		s := byte(0)
+		for _, x := range []byte(body) {
+			s -= x
+		}
+		return append([]byte{kind}, fmt.Sprintf("%s%02X", body, s)...)
+	}
+	for _, p := range [][]byte{pack(5, "000"), pack(1, "070"), pack(1, "0A0"), pack(1, "061001C0000000000000400000000000010"), pack(1, "010")} {
+		_, s := h.command(cdb(0xC2, len(p)), 0, p)
+		b := []byte{}
+		for t := h.now(); h.now()-t < h.u.us(600000); h.wait(5000) {
+			w, e := h.command(cdb(0xC0, 0), 16, nil)
+			if e != 0 || len(w) != 16 {
+				continue
+			}
+			if n := int(w[6])<<8 | int(w[7]); n > 0 {
+				r, _ := h.command(cdb(0xC1, n), n, nil)
+				b = append(b, r...)
+			} else if len(b) > 0 {
+				break
+			}
+		}
+		h.say("asked %q %d: %q", p, s, b)
+	}
+}
+
+// every request of the default pipe's, and what a stopped pipe does
+func (h *usbHost) requests() {
+	ask := func(name string, typ, req uint8, val, ind, ln uint16) {
+		b, ok := h.control(typ, req, val, ind, ln)
+		h.say("req %s: %x %v", name, b, ok)
+	}
+	ask("device", 0x80, 6, 0x0100, 0, 64)
+	ask("config", 0x80, 6, 0x0200, 0, 255)
+	ask("config9", 0x80, 6, 0x0200, 0, 9)
+	ask("other", 0x80, 6, 0x0700, 0, 255)
+	ask("qualifier", 0x80, 6, 0x0600, 0, 10)
+	ask("text0", 0x80, 6, 0x0300, 0, 255)
+	ask("text1", 0x80, 6, 0x0301, 0x0409, 255)
+	ask("text2", 0x80, 6, 0x0302, 0x0409, 255)
+	ask("none", 0x80, 6, 0x0F00, 0, 5)
+	ask("after", 0x80, 0, 0, 0, 2)
+	ask("getconfig", 0x80, 8, 0, 0, 1)
+	ask("interface", 0x81, 10, 0, 0, 1)
+	ask("setinterface", 0x01, 11, 0, 0, 0)
+	ask("ifstatus", 0x81, 0, 0, 0, 2)
+	ask("drives", 0xA1, 0xFE, 0, 0, 1)
+	ask("vendor", 0xC0, 0x55, 0, 0, 8)
+	ask("in", 0x82, 0, 0, 0x82, 2)
+	ask("halt", 0x02, 3, 0, 0x82, 0)
+	ask("halted", 0x82, 0, 0, 0x82, 2)
+	ask("go", 0x02, 1, 0, 0x82, 0)
+	h.u.d.tin = false
+	ask("going", 0x82, 0, 0, 0x82, 2)
+	ask("again", 0x00, 9, 1, 0, 0)
+	h.u.d.tin, h.u.d.tout = false, false
+}
+
+// ---- the driver's steps
+func (e *Emulator) USBMode(m string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	d := &e.mmio.usb.d
+	if len(m) > 4 && m[:4] == "ack:" {
+		d.Ack = m[4:]
+		return
+	}
+	switch m {
+	case "off":
+		d.off = true
+	case "on":
+		d.off = false
+	case "slow":
+		d.slow = true
+	case "reset": // by the computer, everything from the beginning
+		u := e.mmio.usb
+		u.dataReset()
+		u.step, u.sent, u.tries, u.done, u.at = -1, false, 0, false, u.bus.cpu.cycles+u.us(20000)
+	case "requests":
+		d.Mode = m
+	default:
+		d.Mode = m
+	}
+}
+func (e *Emulator) USBData() *usbData { e.mu.Lock(); defer e.mu.Unlock(); return &e.mmio.usb.d }

@@ -248,6 +248,7 @@ bool cg_power_off_with(int message)
     }
 
     cg_clock_os();          /* CLK1: the OS's exact clock before its power-off */
+    cg_screen_stop("Screen Receiver ended: the calculator goes off");
     cg_remote_hold();
     /* V110FIXES: dark until the add-in's screen is up. Only with a screen to put up, and only from
        physical RAM (the loader's) with the caches written back: anything else is the OS's own way */

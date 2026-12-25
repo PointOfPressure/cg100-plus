@@ -64,9 +64,12 @@ int cg_usb_cable(void);
 /* V200CABLE (lib/usbflash.h, lib/cable.h) */
 typedef enum { CG_USB_FLASH, CG_USB_UPDATE, CG_USB_RECEIVER } cg_usb_kind_t;
 bool cg_usb_session(cg_usb_kind_t kind);
-typedef enum { CG_CABLE_OUT, CG_CABLE_IN, CG_CABLE_ASKING, CG_CABLE_LINKED, CG_CABLE_CASIO } cg_cable_t;
+typedef enum { CG_CABLE_OUT, CG_CABLE_IN, CG_CABLE_ASKING, CG_CABLE_LINKED, CG_CABLE_CASIO, CG_CABLE_SCREEN, CG_CABLE_SHOWN } cg_cable_t;
 cg_cable_t cg_cable_state(void);
 bool cg_remote_used(void);
+/* V200CASIOLINK: Screen Receiver (SIM_USB=2: a computer sees it) */
+bool cg_screen_on(void);
+void cg_screen_stop(char const *why);
 uint32_t cg_ms(void);
 uint32_t cg_us(void);
 void cg_sleep_ms(int ms);
