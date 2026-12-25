@@ -36,6 +36,8 @@
 #include "country.h"      /* V200COUNTRY */
 #include "parts.h"        /* V200CORE */
 #include "usblink.h"      /* V200KINFIX */
+#include "onboard.h"
+#include "help.h"         /* V200UX */
 #include <stdlib.h>
 #include <string.h>
 
@@ -512,6 +514,27 @@ static int home_pick(void)
             }
             if(it < APP_COUNT && app_coming(it, draw_screen)) { was = -1; continue; }
             return it < APP_COUNT ? it : HOME_ADDIN + add_index[it - APP_COUNT];
+        }
+        if(k == K_TOOLS && os_extras) {
+            /* V200UX: what HOME had only as a key or a search row, in a list. Exit is first: TOOLS OK leaves, as with the + off */
+            static popitem_t const items[] = { { "Exit CG100+", 0, 0 }, { "Search", 0, 0 }, { "Welcome Tour", 0, 0 },
+                { "CG100+ Help", 0, 0 }, { "Recent Apps", 0, POP_CHEVRON } };
+            int const t = popup_list("Tools", items, recent[0] < 0 ? 4 : 5, 0, draw_screen), it = cell_item(sel);
+            was = -1;
+            if(t == 0) return HOME_EXIT;
+            if(t == 1) k = K_CATALOG;
+            else if(t == 4) k = K_HOME;
+            else {
+                if(t == 2) onb_run();
+                if(t == 3) help_run();
+                /* (the tour's subjects and Question: other cells, the same one lit) */
+                taken_update(true);
+                sel = 0;
+                for(int i = 0; i < CELLS; i++) if(cell_item(i) == it) sel = i;
+                if(scroll > MAX_SCROLL) scroll = MAX_SCROLL;
+                keep_visible();
+                continue;
+            }
         }
         if(k == K_HOME && os_extras) {
             /* V110DAILY: Recent (above) */
