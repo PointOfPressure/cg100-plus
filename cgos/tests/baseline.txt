@@ -151,7 +151,7 @@ v110edexceltest 152 152
 v1fintest 2231 2243
 v110colourtest 35 35
 v110audituitest 59 59
-v1g3dtest 465 465
+v1g3dtest 474 474
 v110maths1test 118 118
 v101pythontest 1719 1719
 v110auditgraphtest 434 434
@@ -227,6 +227,7 @@ v200screenemu 37 37
 v200stoptest 314 314
 v200g3dtest 203 203
 v200g3dboxtest 225 225
+v200g3dhwtest 140 140
 v200smoothtest 354 354
 v200aqafmtest 208 208
 v200disctest 1550 1550

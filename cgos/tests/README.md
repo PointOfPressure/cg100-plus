@@ -121,6 +121,10 @@
 - v200g3dboxtest.py (V200G3DBOX): 3D Graph with little memory: draw, back, another Z=, draw. The box and the surface are there or "Memory ERROR" is, never
   an empty box: in the simulator (`SIM_G3ROOM=BYTES`: no block over that), in cgemu after apps that leave their parts open and with the heap eaten up.
   A minute and a half; `v200g3dboxtest.py sim` is the simulator's part, `CG_G3DBOX_G3A=` tries another build
+- v200g3dhwtest.py (V200G3DHW): a graph is there again however 3D Graph was left and opened: ways out and back in the simulator, those ways in cgemu with
+  memory full of a pattern before the start, freed blocks full of it and the caches on, then 48 walks of random keys at random paces on slower and
+  faster calculators. Half a minute. `--walk FROM TO` walks on with other seeds: the first thing to try when something is seen "only on the real
+  calculator" (a minute for 300). The driver's steps for it (v200real_emu): `fill=LO-HI:PATTERN`, `poison=ADDR:PATTERN`, `CG_IPS=` instructions a second
 - v200countrytest.py (V200COUNTRY): System > Country. Every case in the private references `ref/v200country/cases.txt`
   ("us|keys": HOME, the Catalog and its lists, the Country page and switching) is compared with the real OS's frame in
   that country (skipped without them); then the setting (an older CG100P.CFG stays on United Kingdom, a new one takes the

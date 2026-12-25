@@ -193,7 +193,7 @@ v1appstest 40 207 22 image
 v1dbtest 5 264 26 image
 v1dynatest 111 228 39 image
 v1fintest 208 1948 157 image
-v1g3dtest 98 315 75 image emulator
+v1g3dtest 98 324 64 image emulator
 v1giactest 9 24 0 image giac emulator
 v1graphtest 27 34 3 image
 v1hookstest 35 12 1 image loader
@@ -222,6 +222,7 @@ v200disctest 1550 0 15
 v200edgestest 669 86 224 image
 v200fmoptstest 156 0 13
 v200g3dboxtest 168 0 9 emulator
+v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
 v200geomboxtest 161 0 33
 v200holdtest 162 28 21 image counter
