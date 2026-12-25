@@ -189,10 +189,10 @@ v110maths2test 119 119
 imp2test 306 306
 sertest 16 16
 v200holdtest 190 190
-py129test 132 132
+py129test 149 149
 pycmptest 797 797
-py129libtest 88 88
-py129safetest 64 64
+py129libtest 93 93
+py129safetest 69 69
 v200kinbigtest 7248 7248
 v200qpicstest 412 412
 v200binomtest 735 735
@@ -254,3 +254,5 @@ v200uxsearchtest 21 21
 v200uxtasktest 100 100
 critcalcfixtest 56 56
 critdatafixtest 84 84
+critpythonfixtest 33 33
+critpythonemutest 88 88

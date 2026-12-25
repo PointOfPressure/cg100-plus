@@ -32,6 +32,7 @@
 #include "py/objstr.h"
 #include "py/objlist.h"
 #include "py/runtime.h"
+#include "py/formatfloat.h"
 #include "py/cstack.h"
 #include "py/objtuple.h"
 
@@ -460,6 +461,7 @@ const byte *find_subbytes(const byte *haystack, size_t hlen, const byte *needle,
                 // not found
                 break;
             }
+            mpy129_work(nlen >> 4);     // (CG100+: AC)
             str_index += direction;
         }
     }
@@ -1510,6 +1512,7 @@ static vstr_t mp_obj_str_format_helper(const char *str, const char *top, int *ar
         // NOTE: no else here. We need the e, f, g etc formats for integer
         //       arguments (from above if) to take this if.
         if (arg_looks_numeric(arg)) {
+            bool plain = !type;
             if (!type) {
 
                 // Even though the docs say that an unspecified type is the same
@@ -1553,6 +1556,10 @@ static vstr_t mp_obj_str_format_helper(const char *str, const char *top, int *ar
                 case 'F':
                 case 'g':
                 case 'G':
+                    if (plain && precision < 0 && flags >> PF_FLAG_SEP_POS) {   // (CG100+: "{:,}": all the figures, as str() has them)
+                        precision = MP_FLOAT_REPR_PREC;
+                        flags |= PF_FLAG_ALWAYS_DECIMAL;
+                    }
                     mp_print_float(&print, mp_obj_get_float(arg), type, flags, fill, width, precision);
                     break;
 

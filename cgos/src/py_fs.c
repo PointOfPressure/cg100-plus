@@ -24,6 +24,7 @@
 #define NOTEMPTY (-39)
 #define TMP ".cgt"                      /* NAME.cgt: the new NAME until it is whole */
 #define CHUNK 32768
+#define PIECE   4096                    /* written at a time: a key tapped inside one is seen by nobody, and 32 KB take half a second */
 #define LISTED 600
 
 bool py_files_changed;                  /* a script has changed the storage: the Editor looks at its file again */
@@ -95,8 +96,12 @@ static bool same(char const *path, char const *b, int n)
 /* path is not there: the bytes b written to it and read back, or no such file */
 static int write_new(char const *path, char const *b, int n)
 {
-    int r = n ? 0 : file_write_exact(path, "", 0);
-    for(int at = 0; at < n && r >= 0; at += CHUNK) r = file_write_part_exact(path, at, b + at, n - at > CHUNK ? CHUNK : n - at, n);
+    /* (a long one grows: made at its size at once, the OS fills it with zeros first, 200 KB in 1.6 s with no key seen) */
+    int r = n <= PIECE ? file_write_exact(path, b, n) : file_create(path);
+    for(int at = 0; n > PIECE && at < n && r >= 0; at += PIECE) {
+        r = at ? file_write_part_exact(path, at, b + at, n - at > PIECE ? PIECE : n - at, n) : file_write_at(path, 0, b, PIECE);
+        if(r >= 0 && py_ac()) r = PYFS_STOPPED;     /* (a long one takes seconds) */
+    }
     if(r >= 0 && !cg_files_sandbox && !same(path, b, n)) r = -1;
     if(r < 0) file_delete(path);
     return r < 0 ? r : 0;
@@ -205,7 +210,8 @@ static int do_write(void)
     if(r < 0) return r;
     if(kind_whole(p, &size) == PYFS_FOLDER) return ISDIR;
     py_files_changed = true;
-    return save(p, q.n ? q.data : "", q.n) < 0 ? FULL : 0;
+    r = save(p, q.n ? q.data : "", q.n);
+    return r == PYFS_STOPPED ? r : r < 0 ? FULL : 0;
 }
 static int do_remove(void)
 {

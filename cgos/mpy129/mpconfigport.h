@@ -105,7 +105,7 @@ void mpy129_out(char const *s, unsigned n);     /* port.c: a print */
 #define MP_PLAT_PRINT_STRN(str, len) mpy129_out(str, len)
 
 /* a running script looks at the keys now and then: AC stops it */
-extern int mpy129_ticks;
+extern int volatile mpy129_ticks;   // (src/py_run.c: the clock's tick makes it 0)
 void mpy129_poll(void);
 /* ... and in what runs for long with no line of the script: whole numbers of many figures, sum(range(10**9)), a long print,
    a pattern that tries for ever; n: about a line of a script each */

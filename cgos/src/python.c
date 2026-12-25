@@ -86,22 +86,13 @@ static void mod_again(int k)
     else if(k != K_SHIFT && k != K_ALPHA) { sh = shift; al = alpha; }
 }
 
-/* a small a in the status bar's icons (the OS's: one bit a pixel, 10 rows) */
 static void mod_icon(void)
 {
-    static uint16_t const al[10] = { 0x7e00, 0xff00, 0xc300, 0x0300, 0x3f00, 0x7f00, 0xe300, 0xc300, 0xff00, 0x7d00 };   /* the lock's, 8 wide */
-    static uint16_t const a1[10] = { 0x3f00, 0x7f80, 0x6180, 0x0180, 0x1f80, 0x3f80, 0x7180, 0x6180, 0x7fc0, 0x3ec0 };
     bopti_image_t const *img = shift ? &img_mod_shift : clip ? &img_mod_clip : alpha == AL_LOW || alpha == AL_UP ? &img_mod_alpha
         : alpha ? &img_mod_alock : NULL;
     if(!img) return;
-    int x = FR_X + 16, y = FR_Y;
-    dsubimage(x, y, img, 0, 0, 23, 23, DIMAGE_NONE);
-    if(shift || clip || (alpha != AL_LOW && alpha != AL_LOCK_LOW)) return;
-    bool lock = alpha == AL_LOCK_LOW;
-    int x0 = x + (lock ? 3 : 5);
-    drect(x0, y + 4, x + (lock ? 11 : 16), y + 17, OS_WHITE);
-    if(lock) drect(x + 12, y + 14, x + 12, y + 17, OS_WHITE);
-    for(int r = 0; r < 10; r++) for(int i = 0; i < 10; i++) if((lock ? al : a1)[r] >> (15 - i) & 1) dpixel(x0 + i + (lock ? 2 : 1), y + 8 + r, OS_BLACK);
+    dsubimage(FR_X + 16, FR_Y, img, 0, 0, 23, 23, DIMAGE_NONE);
+    if(!shift && !clip && (alpha == AL_LOW || alpha == AL_LOCK_LOW)) os_mod_small(alpha == AL_LOCK_LOW);
 }
 
 /* The status bar, black: the battery, and in the Editor the file's name */
@@ -1454,6 +1445,12 @@ static void copy_row(void)
 static void shell_enter(void)
 {
     line[line_n] = 0;
+    if(!py_waiting && !line[strspn(line, " ")]) {       /* (nothing typed: a new prompt) */
+        row_text(SK_IN, "");
+        line_n = line_c = line_hs = 0;
+        sh_sel = -1;
+        return;
+    }
     if(!py_waiting) { shell_line(line); return; }
     char t[PY_LINE + 1];
     strcpy(t, line);

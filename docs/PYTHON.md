@@ -8,7 +8,7 @@ all there, with the same pictures, the same decimals and the same error messages
 
 ## What is new
 
-Everything below is also in CATALOG inside the Python app, with a line that says what it does.
+The modules and their words are also in CATALOG inside the Python app.
 
 ### Files
 
@@ -69,15 +69,17 @@ A script can read and write files. They are kept beside your scripts and show in
 
 ## Good to know
 
-- **AC** stops any script. After an error, Editor opens at the line it is in.
+- **AC** stops any script, also in the middle of a long sort or a file. After an error, Editor opens at the line it is in.
 - Your own file comes before a module of the same name: with a `statistics.py` of yours, `import statistics` takes yours.
-- Whole numbers can be any length. Decimals are as exact as on a computer (about 16 figures).
+- Whole numbers can be any length. Decimals are kept as on a computer but printed to 16 figures: `0.1 + 0.2`
+  prints `0.3`, and is still not equal to `0.3` (compare with `math.isclose`).
 - A script has up to 1 MB of memory. One that needs more stops with `MemoryError`; nothing else is lost.
 - `numpy` and `pandas` are not there: they are far bigger than the calculator's memory.
 - `random` numbers differ from run to run. `random.seed(1)` first gives the same ones each time.
 
 ## Differences from Casio's Python
 
+- `sort()` and `sorted()` keep the order of what is equal, as Python does. Casio's may swap them.
 - An error for a missing colon or a wrong indent names the line it is on. Casio's names the one after it.
 - A script can call itself deeper before it stops with a `RuntimeError`.
 - `open()` opens a file. In Casio's Python it can't.

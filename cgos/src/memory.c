@@ -353,7 +353,10 @@ static void main_tools(void)
 {
     static char const *const t[3] = { "Backup", "Save As", "Delete" };
     while(1) {
-        int r = menu("Tools", t, 3, 1, draw_main);
+        /* (with the +: only what can be done here. A backup is the OS's own memory, and only a drawing can be a file) */
+        int from = !os_extras ? 0 : mn && mi[sel].kind == MK_GFILE ? 1 : 2;
+        int r = menu("Tools", t + from, 3 - from, from ? 0 : 1, draw_main);
+        if(r >= 0) r += from;
         if(r == 0) {
             static char const *const b[2] = { "Save Backup Data", "Load Backup Data" };
             if(menu("Tools > Backup", b, 2, 0, draw_main) < 0) continue;

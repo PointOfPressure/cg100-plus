@@ -18,6 +18,8 @@ cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
+critpythonemutest 0 1 0 image
+critpythonfixtest 21 12 5 image
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -105,9 +107,9 @@ pfix4test 62 44 2 image
 purehunttest 514 0 34
 puttest 23 0 5
 pwr1test 14 2 1 image loader
-py129libtest 88 0 3
-py129safetest 64 0 4
-py129test 105 27 18 image
+py129libtest 93 0 3
+py129safetest 69 0 4
+py129test 122 27 19 image
 pycmptest 797 0 3
 recurtest 2413 49 157 image
 rigtest 31 0 22
