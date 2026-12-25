@@ -454,8 +454,7 @@ static cx by_partial_fractions(cx f, int s)
             for(int j = deg[i] - 1; j >= 0; j--) {
                 cx v[PFD + 1];
                 int o = 0;
-                v[o++] = content;
-                for(int m = 0; m < nf; m++) {
+                for(int m = 0; m < nf; m++) {       /* (the number in front is in basis_den: CRITCALCFIX: here too it divided twice) */
                     int e = mult[m] - (m == i ? k : 0);
                     if(e) v[o++] = c_powi(fac[m], e);
                 }
@@ -512,7 +511,7 @@ static cx by_partial_fractions(cx f, int s)
             c++;
             continue;
         }
-        if(!c_is(M[c][dd], 0)) dec[ndec++] = c_div(M[c][dd], basis_den[c]);
+        if(!c_is(M[c][dd], 0)) dec[ndec++] = c_mul(c_div(M[c][dd], content), c_powi(fac[cfac[c]], -cpow[c]));
     }
     if(pf_only) {
         wlog = me;
@@ -522,7 +521,7 @@ static cx by_partial_fractions(cx f, int s)
     }
     for(int c = 0; c < dd; c++) {
         if(c_is(M[c][dd], 0)) continue;
-        cx term = c_div(M[c][dd], basis_den[c]);
+        cx term = c_mul(c_div(M[c][dd], content), c_powi(fac[cfac[c]], -cpow[c]));
         if(cx_s[c]) {
             /* B s/(p s^2 + q s + r): (B/2p)(2ps + q)/(..) - (Bq/2p)/(..) */
             cx t[3];
@@ -536,7 +535,6 @@ static cx by_partial_fractions(cx f, int s)
             }
             continue;
         }
-        (void)cpow;
         cx g = integ(term, s);
         if(!g) { wlog = me; return 0; }
         parts[np++] = g;

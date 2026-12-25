@@ -484,7 +484,9 @@ static cx nproof(cx f, char *word, int size)
     }
     if(d == 2 && !c_cmp(c[2], c[1])) {
         cx nn = c_mul(c_sym(sym), c_add(c_sym(sym), c_int(1)));
-        cas_work_text("", R0 " = " R1 R2 " + " R3, (cx[]){ e, c[2], nn, c[0] }, 4);
+        bool one = c_is(c[2], 1), none = c_is(c[0], 0);        /* CRITCALCFIX: N(N+1), not 1N(N+1) + 0 */
+        snprintf(t, sizeof t, "%s%s%s", one ? R0 " = " R2 : R0 " = " R1 R2, none ? "" : " + ", none ? "" : R3);
+        cas_work_text("", t, (cx[]){ e, c[2], nn, c[0] }, 4);
         snprintf(t, sizeof t, R0 " is even: one of %s, %s + 1 is even", n, n);
         cas_work_text("", t, (cx[]){ nn }, 1);
     }

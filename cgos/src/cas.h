@@ -316,6 +316,10 @@ int cas_showthat(cx l, cx r, int sym, double *where);   /* lines from l to r: 1 
 int cas_prove_ineq(cx l, cx cond, char const **why);     /* V110MATHS1: by contradiction; 1: shown */
 cx cas_rationalise(cx f);
 extern char cas_statpts_kind[8];
+extern bool cas_statpts_flat;           /* CRITCALCFIX: y = a number: a horizontal line */
+cx cas_unit_value(cx a);                /* a number with sin, cos, tan or an inverse in it as a decimal when the setting isn't Radian (calculus is) */
+extern bool cas_work_radians;           /* the Working's values that way too */
+extern bool cas_simult_steps;           /* simult(): the elimination line by line */
 extern bool cas_show_logb;            /* PFIX4: ln a / ln b (b whole) shown as log_b a (logcombine / simplify on typed logs) */
 extern int cas_log_groups;
 extern bool cas_show_lower;           /* UX4: letters A-Z (not X, R) shown lowercase (the Formula Solver's results) */      /* UX4: cas_statpts' points: 'M' max, 'm' min, 'i' inflection, '?' */
@@ -378,6 +382,7 @@ void cas_work_row_expr(int i, struct expr *out);   /* NOV0FIX3: a taught row (ca
    and write the result. Returns false if the line is not one (then the
    evaluator takes it). *code is EV_OK or the evaluator's error code. */
 bool cas_line(char const *ascii, struct expr *out, int *code);
+#define CAS_REL_POWER "= can't be inside a power"
 bool cas_is_command(char const *ascii);      /* NOV1FIX3 */
 bool cas_line_run(char const *ascii, struct expr *out, int *code);       /* (cas_line's, in the part) */
 /* V200CORE: outside a part, before any other call of this file's (cas_core.c): opens the symbolic maths, then cas_init. false: not

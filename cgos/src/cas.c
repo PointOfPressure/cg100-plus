@@ -1404,6 +1404,7 @@ int cas_nwork;
 static bool work_asis[CAS_WORK_MAX];        /* NOV0FIX3 */
 void cas_work_mark_asis(void) { if(nwork > 0) work_asis[nwork - 1] = true; }
 bool cas_work_asis(int i) { return i >= 0 && i < nwork && work_asis[i]; }
+bool cas_work_radians;                  /* CRITCALCFIX: cas.h */
 void cas_work(char const *label, cx a)
 {
     if(nwork >= CAS_WORK_MAX) return;
@@ -1412,7 +1413,7 @@ void cas_work(char const *label, cx a)
     work[nwork].label[i] = 0;
     work[nwork].txt[0] = 0;
     work_asis[nwork] = false;
-    work[nwork++].a = a;
+    work[nwork++].a = cas_work_radians && a ? cas_unit_value(a) : a;
 }
 /* UX4: a line written as taught (Casio text with the marks of cas.h), values in ref[] */
 void cas_work_text(char const *label, char const *txt, cx const *ref, int nref)
@@ -1422,7 +1423,7 @@ void cas_work_text(char const *label, char const *txt, cx const *ref, int nref)
     int i = 0;
     for(; txt[i] && i < (int)sizeof work[0].txt - 1; i++) work[nwork - 1].txt[i] = txt[i];
     work[nwork - 1].txt[i] = 0;
-    for(int k = 0; k < nref && k < CAS_WORK_REFS; k++) work[nwork - 1].ref[k] = ref[k];
+    for(int k = 0; k < nref && k < CAS_WORK_REFS; k++) work[nwork - 1].ref[k] = cas_work_radians ? cas_unit_value(ref[k]) : ref[k];
 }
 char const *cas_work_txt(int i) { return work[i].txt; }
 cx cas_work_ref(int i, int k) { return k < CAS_WORK_REFS ? work[i].ref[k] : 0; }

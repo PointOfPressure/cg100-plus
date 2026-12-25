@@ -333,8 +333,11 @@ static void log_diff(cx a, int v)
 }
 
 /* Working for solve: factorise, or the quadratic formula */
+static bool say_roots;                  /* log_solve wrote a polynomial's method: its roots end it */
+static void sym_txt(int v, char *nm);
 static void log_solve(cx a, int v)
 {
+    say_roots = false;
     cx f = c_type(a) == C_REL ? c_sub(c_arg(a, 0), c_arg(a, 1)) : a, c[4];
     int d = cas_poly(f, v, c, 3);
     if(d < 0) {         /* AS2: exponential equations: ln of both sides, or a quadratic in a^x */
@@ -375,12 +378,36 @@ static void log_solve(cx a, int v)
     if(d < 2) return;
     cx fac = cas_factor(f);
     bool split = c_type(fac) == C_MUL || (c_type(fac) == C_POW && c_type(c_arg(fac, 1)) == C_NUM);
+    say_roots = true;
     if(split) { cas_work("Factorise:", c_rel(R_EQ, fac, c_int(0))); return; }
     if(d == 2) {
+        cx D = cas_simplify(c_sub(c_mul(c[1], c[1]), c_mul(c_int(4), c_mul(c[2], c[0]))));
+        double dv = cas_eval(D, NULL);
         cas_work("Quadratic formula", 0);
-        cas_work("b\xe5\xc2" "-4ac=", cas_simplify(c_sub(c_mul(c[1], c[1]), c_mul(c_int(4), c_mul(c[2], c[0])))));
+        cas_work("b\xe5\xc2" "-4ac=", D);
+        if(!ev_complex && dv < 0) { cas_work("Less than 0: no real roots", 0); return; }
+        /* CRITCALCFIX: the numbers put in: x = (-(-1) +- sqrt 5)/(2x1) */
+        char t[60], nm[4];
+        sym_txt(v, nm);
+        snprintf(t, sizeof t, "%s = \x01%s\xb1\x05\x06" "1\x03\x02" "2\xa9\x06" "2\x03", nm, c_is(c[1], 0) ? "" : "-\x06" "0");
+        cas_work_text("", t, (cx[]){ c[1], D, c[2] }, 3);
         return;
     }
+    say_roots = false;
+}
+/* CRITCALCFIX: "x = 2 or x = 3" at the end of a polynomial's Working */
+static void roots_said(cx r, int v)
+{
+    char t[100], nm[4];
+    int k = 0, n = c_type(r) == C_LIST ? c_n(r) : 0;
+    if(!say_roots || n < 1 || n > 4 || n > CAS_WORK_REFS) return;
+    cx ref[4];
+    sym_txt(v, nm);
+    for(int i = 0; i < n; i++) {
+        k += snprintf(t + k, sizeof t - k, i ? " or %s = \x06%d" : "%s = \x06%d", nm, i);
+        ref[i] = c_arg(r, i);
+    }
+    cas_work_text("", t, ref, n);
 }
 
 
@@ -1088,8 +1115,28 @@ static bool equal_sides(cx a, int v, char const *line, expr_t *out, int *code)
     return false;
 }
 
+/* CRITCALCFIX: an = typed in a power or a root (RIGHT not pressed after it) is no equation: what is wrong, or NULL */
+static char const *rel_inside(cx a)
+{
+    for(int i = 0; i < c_n(a); i++) {
+        cx b = c_arg(a, i);
+        if(c_type(b) == C_REL && (c_type(a) == C_POW || c_type(a) == C_FN)) {
+            bool eq = c_kind(b) == R_EQ, power = c_type(a) == C_POW && i == 1;
+            int64_t p, q;
+            if(power) return eq ? CAS_REL_POWER : "< or > can't be inside a power";
+            if(c_type(a) == C_FN) return eq ? "= can't be inside a function" : "< or > can't be inside a function";
+            if(c_rational(c_arg(a, 1), &p, &q) && p < 0) return eq ? "= can't be inside a fraction" : "< or > can't be inside a fraction";
+            return eq ? "= can't be inside a root" : "< or > can't be inside a root";
+        }
+        char const *w = rel_inside(b);
+        if(w) return w;
+    }
+    return NULL;
+}
+
 static bool cas_line_(char const *ascii, expr_t *out, int *code)
 {
+    cas_work_radians = false;
     cas_work_posfirst = !strncmp(ascii, "showthat(", 9);
     pf_ans = false;
     log_eq_shown = false;
@@ -1127,6 +1174,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
     cas_chain = op == OP_SOLVE;             /* GCSE: -4<2x+1<=9 */
     cx a = cas_parse_arg(&s), r = 0;
     cas_chain = false;
+    if(a && !cas_error && (ev_reason = rel_inside(a))) return true;         /* solve(x^(2=9)): *code is EV_SYNTAX */
     int pi_kind = a && op == OP_SOLVE && cas_angle_unit ? cas_pi_in_trig(a) : -1;
     if(pi_kind >= 0) {
         /* NOV4FIX2: π inside sin (a model in t: sin(2π(t+101.75)/365)) is in radians whatever the setting,
@@ -1280,7 +1328,9 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                     if(cas_error) { cas_error = e1; r = 0; cas_work_trim(nw); }
                 }
                 eq_sym = v;
-                bool eqw = false, said_num = false, by_giac = false, every = false;
+                bool eqw = false, said_num = false;
+                say_roots = false;
+                bool by_giac = false, every = false;
                 if(!r && !cas_error && !ev_complex && c_type(a) == C_REL && unknowns(a) == 2 && cas_edx && cas_edx() && (r = cas_solve_scaled(a, v, &every)) != 0) { eqw = true; scaled_note(a, v); }
                 if(!r && !cas_error && !ev_complex) {
                     /* V101WORK: logs, exponentials, hidden quadratics, modulus, fractions, nCr as the mark scheme works
@@ -1361,6 +1411,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                 }
                 if(k < n) r = c_list(keep, k);
             }
+            if(r && !cas_error && !cas_solve_approx()) roots_said(r, v);
             break; }
         case OP_DIFF: {
             /* NOV3FIX2: an equation (x+y)²=4y+2x+8 is not a function: never 0, say where it goes */
@@ -1399,11 +1450,12 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             /* series(f[, x[, n]]) / binomial(f[, x[, n]]): terms up to x^n (default x^3) */
             int v = var_in(&s, a);
             int64_t n = 3;
+            bool upto = false;
             if(*s == ',') {
                 s++;
                 cx nn = cas_parse_arg(&s);
-                if(!nn || !c_integer(nn, &n) || n < 1 || n > 12) { *code = EV_MATH; ev_reason = "The number of terms is 1 to 12"; return true; }
-                if(op == OP_BINOMIAL) n--;      /* UX4: binomial's third argument is how many terms: up to x^(n-1) */
+                if(!nn || !c_integer(nn, &n) || n < (op == OP_SERIES) || n > 12) { *code = EV_MATH; ev_reason = "The highest power is 1 to 12"; return true; }     /* (0: Solve a Question asks for one term) */
+                upto = true;            /* CRITCALCFIX: binomial's third argument is the highest power, as series()'s (it was how many terms) */
             }
             if(v < 0 || cas_error) break;
             cx valid = 0;
@@ -1411,6 +1463,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             if(!r && !cas_error && op == OP_BINOMIAL && n <= 8) { cas_work_reset(); r = cas_seriesx(a, v, (int)n, 0); }   /* (a+bx^m)^n, a rational function */
             if(!r && !cas_error) { *code = EV_MATH; ev_reason = op == OP_SERIES ? "No Maclaurin series (a value at 0 is missing)" : "Not of the form c(a+bx)^n"; return true; }
             if(r && valid) r = c_list((cx[]){ r, valid }, 2);
+            else if(r && upto && op == OP_BINOMIAL && cas_binom_first) r = cas_binom_first;       /* (1+x)^5 up to x^2 */
             ascending = true;
             break; }
         case OP_BINOMTEST: {
@@ -1858,7 +1911,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             if(!r && !cas_error) { *code = EV_MATH; ev_reason = "dy/dx=0 cannot be solved exactly"; return true; }
             if(r && c_n(r) == 0) {
                 cursor_t c = { out, 0 };
-                m2_insert_string(&c, "No Stationary Points");
+                m2_insert_string(&c, cas_statpts_flat ? "Horizontal Line" : "No Stationary Points");
                 *code = EV_OK;
                 return true;
             }
@@ -2023,7 +2076,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                 if(letter_stops(a, v, code) || letter_stops(e[0], -1, code) || letter_stops(e[1], -1, code)) return true;
                 *code = EV_MATH; ev_reason = "f has no value at a or b"; return true;
             }
-            char t[72], na[24], nb[24], xa[24], xb[24];
+            char t[100], na[24], nb[24], xa[24], xb[24];
             ev_num_text(cas_eval(e[0], NULL), 6, '-', xa, sizeof xa);
             ev_num_text(cas_eval(e[1], NULL), 6, '-', xb, sizeof xb);
             ev_num_text(fa, 6, '-', na, sizeof na);
@@ -2033,7 +2086,12 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             bool za = fabs(fa) < 1e-12, zb = fabs(fb) < 1e-12;
             if(za || zb) { snprintf(t, sizeof t, "f(%s)=0: x=%s is itself a root", za ? xa : xb, za ? xa : xb); cas_work(t, 0); snprintf(t, sizeof t, "Root at %s", za ? xa : xb); }
             else if(jump) cas_work("f is not continuous between them: no conclusion", 0);
-            else if(k) cas_work("Continuous and the sign changes: a root lies between", 0);
+            else if(k) {
+                bool up = cas_eval(e[0], NULL) <= cas_eval(e[1], NULL);
+                cas_work("Continuous and the sign changes:", 0);
+                snprintf(t, sizeof t, "a root lies between %s and %s", up ? xa : xb, up ? xb : xa);
+                cas_work(t, 0);
+            }
             else cas_work("Same sign: no root shown (there may be an even number)", 0);
             cursor_t c = { out, 0 };
             m2_insert_string(&c, za || zb ? t : jump ? "Not Continuous" : k ? "Sign Change" : "No Sign Change");
@@ -2173,7 +2231,9 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             int ne = 1, st = 0;
             while(*s == ',' && ne < 3) { s++; e[ne] = cas_parse_arg(&s); if(!e[ne]) break; ne++; }
             if(cas_error) break;
+            cas_simult_steps = true;
             r = cas_simult(e, ne, &st);
+            cas_simult_steps = false;
             if(!r && !cas_error) { *code = EV_MATH; ev_reason = "Give 2 or 3 equations in as many unknowns"; return true; }
             if(r && st) {
                 cursor_t c = { out, 0 };
@@ -2220,6 +2280,12 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             if(hi) {
                 /* CQ1: between limits: |..| split at its zeros, an infinite limit as the limit of F(x) */
                 int st = 0;
+                if(cas_angle_unit && cas_has_trig(a, v)) {      /* CRITCALCFIX: never sin(30) that is worked out in radians */
+                    char t[60];
+                    snprintf(t, sizeof t, "x is in radians, as in all calculus: %s is \xe6\x4f/2", cas_angle_unit == 1 ? "90\x9c" : "100 grads");
+                    cas_work(t, 0);
+                }
+                cas_work_radians = true;
                 r = cas_defint(a, v, lo, hi, &st);
                 if(st == 1 && !cas_error) {
                     cursor_t c = { out, 0 };
@@ -2280,6 +2346,15 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
         }
     }
     if(*s == ')') s++;
+    if(op == OP_INTEGRATE) {
+        cas_work_radians = false;
+        if(r && !indefinite && !cas_error && cas_angle_unit) {
+            cx u = cas_unit_value(r);
+            if(u != r || cas_has_trig(a, S_X) || (cas_main_symbol(a) >= 0 && cas_has_trig(a, cas_main_symbol(a)))) strcpy(cas_note, EV_CALC_NOTE);
+            r = u;
+            if(cas_area_n && cas_area_val) cas_area_val = cas_unit_value(cas_area_val);
+        }
+    }
     if(!r || *s || cas_error) {
         if(cas_stopped()) { *code = EV_MATH; return true; }     /* V200STOP: nobody reads a cause, and a may be half made */
         /* UX3: a cause only when it is known (1/0 typed); otherwise what failed and the other route */

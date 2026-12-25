@@ -847,7 +847,7 @@ static bool t_pfrac(A, uint8_t const *ch)
         double n = 3;
         if(a[4][0] && !value_of(a[4], &n, 4, "Terms: a whole number")) return false;
         if(!(n >= 1 && n <= 8 && n == floor(n))) return fail("Range ERROR", "Terms: a whole number 1 to 8", 4);
-        snprintf(c, sizeof c, "binomial(%s,x,%d)", p, (int)n);
+        snprintf(c, sizeof c, "binomial(%s,x,%d)", p, (int)n - 1);
         if(!cmd(c, -1)) return false;
         head("Binomial expansion");
         put_rows(0, cmd_n);
@@ -1282,7 +1282,7 @@ static bool t_binom(A)
             head("Expand");
             cas_work_text("Let", "u = \x06" "0: \x06" "1", (cx[]){ ux, g }, 2);
             take();
-            snprintf(c, sizeof c, "binomial(%s,U,%d)", gt, (int)n);
+            snprintf(c, sizeof c, "binomial(%s,U,%d)", gt, (int)n - 1);
             if(!cmd(c, 0)) return false;
             r = cas_last;
             if(!r || c_type(r) != C_LIST || c_n(r) != 2) { put_rows(0, cmd_n); return fail("Math ERROR", NULL, 0); }
@@ -1318,7 +1318,7 @@ static bool t_binom(A)
     }
     if(m == 1) {
         for(int up = 0; up < 6; up++) {             /* EDXCALC: Terms counts the terms: 6x/(3+x)^2 has no constant */
-            snprintf(c, sizeof c, "binomial(%s,x,%d)", a[0], (int)n + up);
+            snprintf(c, sizeof c, "binomial(%s,x,%d)", a[0], (int)n + up - 1);
             if(!cmd(c, 0)) return false;
             cx e = cas_last && c_type(cas_last) == C_LIST && c_n(cas_last) ? c_arg(cas_last, 0) : cas_last;
             if(!board()->edx || !e || (c_type(e) == C_ADD ? c_n(e) : 1) >= (int)n) break;

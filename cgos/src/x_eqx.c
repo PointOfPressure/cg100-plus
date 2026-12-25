@@ -3514,7 +3514,7 @@ static bool execute_(void)
             if(a[5][0]) snprintf(f, sizeof f, "(%s)*(%s)", a[5], a[0]); else snprintf(f, sizeof f, "%s", a[0]);
             if(a[4][0]) snprintf(cmd, sizeof cmd, "binterm(%s,%s,%s)", f, a[3], a[4]);
             else if(a[3][0]) snprintf(cmd, sizeof cmd, "binterm(%s,%s)", f, a[3]);
-            else snprintf(cmd, sizeof cmd, "binomial(%s,x,%s)", f, a[1]);
+            else snprintf(cmd, sizeof cmd, "binomial(%s,x,%d)", f, atoi(a[1]) - 1);
         }
         break;
     case X_BTERM: snprintf(cmd, sizeof cmd, "binterm(%s,%s)", a[0], a[1]); break;

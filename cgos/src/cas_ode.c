@@ -10,6 +10,7 @@
 #include "cas.h"
 #include <math.h>
 #include <stddef.h>
+#include <stdio.h>
 
 #define CA c_sym(0)                 /* the constants: A, B, C */
 #define CB c_sym(1)
@@ -64,6 +65,8 @@ static cx fix_constant(cx rel, int Ys, int xs, cx x0, cx y0, cx k)
     return c_rel(R_EQ, c_arg(rel, 0), cas_expand(cas_subst(c_arg(rel, 1), c_kind(k), c_arg(v, 0))));
 }
 
+static char letter(int s) { return s == S_X ? 'x' : s == 24 ? 'y' : s < 26 ? 'a' + s : '?'; }
+
 cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
 {
     cx Y = c_sym(Ys);
@@ -90,6 +93,13 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
         else sep = false;
     }
     if(sep) {
+        if(!c_free_of(h, Ys)) {         /* CRITCALCFIX: with its dy and dx, before either side is integrated */
+            cx l = cas_simplify(c_pow(h, c_int(-1)));
+            char t[60];
+            int n = snprintf(t, sizeof t, c_type(l) == C_ADD ? "\xe6\xbb (\x06" "0) d%c = \xe6\xbb " : "\xe6\xbb \x06" "0 d%c = \xe6\xbb ", letter(Ys));
+            snprintf(t + n, sizeof t - n, c_type(g) == C_ADD ? "(\x06" "1) d%c" : "\x06" "1 d%c", letter(xs));
+            cas_work_text("Separate:", t, (cx[]){ l, g }, 2);
+        }
         cx G = cas_integrate(g, xs);
         if(!G) return 0;
         if(c_is(h, 1) || c_free_of(h, Ys)) {
@@ -97,7 +107,6 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
             cx r = c_rel(R_EQ, Y, c_add(c_mul(h, G), CC));
             return x0 ? fix_constant(r, Ys, xs, x0, y0, CC) : r;
         }
-        cas_work("Separate:", c_rel(R_EQ, c_pow(h, c_int(-1)), g));
         cx H = cas_integrate(c_pow(h, c_int(-1)), Ys);
         if(!H) return 0;
         cas_work("Integrate both sides:", c_rel(R_EQ, H, c_add(G, CC)));
