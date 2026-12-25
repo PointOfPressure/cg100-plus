@@ -113,6 +113,13 @@ Proposed for it: when the first question isn't answered, say "If Screen Receiver
   any more when no link is open, and it is at 4532. No limit was raised.
 - **Speed without it:** the count of work per key, against main's: 576 of costtest's 579 keys are within 1%, two are 4% cheaper, one is 1.8% dearer. (costtest's old list calls 21 keys slower; on main it is 21 too.)
 
+## Two suites of others that were changed
+
+- **v200teartest and v200caretemutest counted wrongly.** They count pictures by the emulator's stops at a function. It stops twice for one call or once, depending on where the function lies in the file.
+  Main got 16 for 8 pictures and passed; this build got 8 for the same 8, at the same moments, and failed. A call counts once now (`hits()` in v200animemu.py). The numbers to reach were
+  halved where they had been doubled (100, 90, 100, 70, 56), so they are as strict as before. Main and this build pass them with the same counts.
+- **v200realtest** chooses Remote in Link with key 4 now; Screen Receiver has taken 3.
+
 ## What stays open
 
 - v200powertest's "Geometry: the point blinks, a second each" failed twice before main was merged the last time, and passes since. It compares pictures exactly one blink apart, so I take it for the
@@ -123,7 +130,10 @@ Proposed for it: when the first question isn't answered, say "If Screen Receiver
 
 ## Notes from the inbox
 
-One, 25 Dec 03:08: the shared toolchain has a new gint (cu-365cb60), build all four again. Done, and every number under "Cost" is from builds with it on both sides, except costtest's, which is the simulator's.
+Two. 25 Dec 03:08: the shared toolchain has a new gint (cu-365cb60), build all four again. Done, and every number under "Cost" is from builds with it on both sides, except costtest's, which is the simulator's.
+
+25 Dec 03:56: v1hwtest and v200powertest fail everywhere with the new gint until v200gint has landed, don't record HwBig again. Both pass here. HwBig's four pictures had been taken again at 02:31,
+before that note, for this job's own 16 bytes. **Whoever merges v200gint:** if its pictures of HwBig and these differ, build hwbig from the merged tree and look at which are right.
 
 ## For Criftal
 

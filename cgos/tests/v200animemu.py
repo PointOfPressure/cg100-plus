@@ -34,6 +34,14 @@ def sym(name, elf=ELF):
     return _sym[elf][name]
 
 
+def hits(o, *addrs):
+    """bpt='s lines as [(address, ms)], a call once: the emulator stops twice at the same instruction or once, as the function lies"""
+    h = []
+    for a, t in re.findall(r'^BP (\w+) ([\d.]+) ', o, re.M):
+        if (not addrs or a in addrs) and not any(b == a and float(t) - u < .2 for b, u in h[-4:]): h.append((a, float(t)))
+    return h
+
+
 def cstr(a):
     """a string in the ELF, by its address"""
     global _rodata

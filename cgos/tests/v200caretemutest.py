@@ -44,8 +44,8 @@ def keys(j):
     pre, ks = KEYS[what]
     p = '%s/ct_%d_%s_%d.png' % (A.WORK, THEMES[th], re.sub(r'\W', '', what), caret)
     o = A.drv('load=' + state(th, caret, 1 if caret else 0), *pre, 'sliceus=50', 'bpt=%s:400' % FR, 'bpt=%s:800' % ST, 't0', *ks, 'wait=250', 'panel=' + p)
-    h = re.findall(r'^BP (\w+) ([\d.]+) ', ('\n' + o)[('\n' + o).rfind('\nt0\n'):], re.M)
-    return [float(t) for b, t in h if b == FR], [float(t) for b, t in h if b == ST], p
+    o = ('\n' + o)[('\n' + o).rfind('\nt0\n'):]
+    return [t for _, t in A.hits(o, FR)], [t for _, t in A.hits(o, ST)], p
 def awake(j):
     th, blink = j
     o = A.drv('load=' + state(th, 2, blink), *ONE, *[x for k in ('1', 'PLUS', '2') for x in ('press=' + k, 'wait=300')], 'wait=1000', 'awake=6000')
@@ -65,7 +65,7 @@ for i in range(0, len(J), 2):
     late = b[-1] - a[-1] if J[i][1].startswith('held') and a and b else sum(y - x for x, y in zip(a, b)) / max(len(a), 1)
     same = ImageChops.difference(Image.open(pa).convert('RGB'), Image.open(pb).convert('RGB')).getbbox() is None
     check('%s, %s: %d frames both ways, %.1f ms later, %d steps, the same picture' % (J[i][0], J[i][1], len(a), late, len(steps)),
-          len(a) == len(b) > 8 and late <= 1.6 and len(steps) > 20 and same, (len(a), len(b), late, len(steps), same))
+          len(a) == len(b) > 4 and late <= 1.6 and len(steps) > 20 and same, (len(a), len(b), late, len(steps), same))
 for th in THEMES:
     c = W[th, 0]
     for b, name, most in ((1, 'Fade', 180), (2, 'Pulse', 360), (3, 'Solid', 0)):

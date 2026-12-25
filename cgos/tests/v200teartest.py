@@ -30,8 +30,9 @@ SOME = ['files', 'question', 'table', 'turning', 'tap: files', 'tap: open, close
 GOOD = [p for p, v in L.PANELS.items() if v.endswith('yes')]
 MUTE = [p for p in L.PANELS if p not in GOOD]
 # frames (anim_frame) in 2.6 s of a held key before V200TEAR, a run: 'files' and 'home', 2 for the ones at the ends
-PACE = {('files', 'Light'): 100, ('files', 'OLED full'): 90, ('files', 'Light, no animations'): 100, ('home', 'Light'): 49, ('turning', 'Light'): 70,
-        ('turning', 'OLED full'): 56}
+# (V200CASIOLINK: a call counted once: 100, 90, 100, 49, 70 and 56 were the emulator's stops, two a call but for 'home')
+PACE = {('files', 'Light'): 50, ('files', 'OLED full'): 45, ('files', 'Light, no animations'): 50, ('home', 'Light'): 49, ('turning', 'Light'): 35,
+        ('turning', 'OLED full'): 28}
 SEES = {'Light': dict(THEME=0), 'OLED full': dict(THEME=22, full=1), 'Light large': dict(THEME=0, LARGETEXT=1), 'Dark full large': dict(THEME=1, full=1, LARGETEXT=1)}
 TORN = [(p, l, s) for p in GOOD for l in L.LOOKS for s in (ALL if p == '60 Hz' else SOME)]
 LINE = [(p, l, s) for p in MUTE for l in ('Light',) for s in ('files', 'home')]

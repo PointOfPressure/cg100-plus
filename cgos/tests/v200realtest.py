@@ -93,7 +93,7 @@ def sym(name):
 
 
 # CG100+'s own link is off until HOME > Link > When plugged in > Remote (V200CABLE)
-REMOTE = keys('CATALOG RPAR COS 8 LPAR', 300) + ['wait=500'] + keys('EXE', 1000) + keys('3', 800) + keys('3', 800) + keys('BACK BACK', 1000)
+REMOTE = keys('CATALOG RPAR COS 8 LPAR', 300) + ['wait=500'] + keys('EXE', 1000) + keys('4', 800) + keys('3', 800) + keys('BACK BACK', 1000)
 
 
 # ---------------------------------------------------------------- memory
