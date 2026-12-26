@@ -181,7 +181,8 @@ static int own_rows(unsigned c, uint32_t r[18])
     for(int i = 0; i < own_mark[mk].n; i++) r[own_letter[c].y + i] |= (uint32_t)own_mark[mk].bits[i] << 8 >> x;
     return own_mark[mk].w > 1 && x + mw + 1 > w ? x + mw + 1 : w;
 }
-static int own_char(int x, int y, unsigned c, uint16_t color, int draw)
+/* (not a part of run(), which draws every letter there is: with this in it each took longer) */
+static __attribute__((noinline)) int own_char(int x, int y, unsigned c, uint16_t color, int draw)
 {
     uint32_t r[18];
     int w = own_rows(c, r);
@@ -278,6 +279,7 @@ static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int d
     }
     propfont_t const *f = &fonts[font];
     for(; *s; s++) {
+        if((unsigned char)*s < 0x7F) { x += prop_char(x, y, f, (unsigned char)*s, color, draw); continue; }     /* (ASCII, nearly all there is) */
         if((unsigned char)*s == 0xE8 && s[1]) { s++; x += own_char(x, y, (unsigned char)*s, color, draw); continue; }
         propfont_t const *pg = (font == OSF_MENU) ? page_of((unsigned char)*s) : NULL;
         if(font != OSF_MENU && ((unsigned char)*s == 0xE5 || (unsigned char)*s == 0xE6) && s[1] >= 1 && s[1] <= 0x25) {
