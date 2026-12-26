@@ -155,6 +155,12 @@ enum {
     /* V200ONEASK: 1: "What do you study?" is answered, in the installer (CGSUBJ.TXT) or here: the welcome tour doesn't ask it again. Not a row. Appended:
        older files load as 0, not answered */
     SI_SUBJASKED,
+    /* V200MENUNUM: System > CG100+ > Menu Numbers (0 Off, the default; 1 On): the numbers beside the rows of the full-screen menus (os.h,
+       menu_nums); Casio's Show Option Numbers is for its pop-up lists alone. + on only. Appended: older files load as Off */
+    SI_MENUNUM,
+    /* V200FONT: Display Settings > Smooth Text (1 On, the default; 0 Casio's letters) and the size [+] and [-] choose on the pages that are read
+       (RT_* in readtext.h; Normal; not a row). + on only. Appended: a file without them starts as a new one */
+    SI_SMOOTHTEXT, SI_TEXTSIZE,
     SI_COUNT
 };
 

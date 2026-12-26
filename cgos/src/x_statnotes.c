@@ -17,6 +17,7 @@
 #include "fn_stat.h"
 #include "vars.h"
 #include "x_statnotes.h"
+#include "working.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -332,6 +333,7 @@ static void show(char const *title, char const *top)
         snprintf(working_title, sizeof working_title, "%s", title);
         bool lw = m2_lower;
         m2_lower = false;                   /* CRITCALCFIX: N is the population, n the sample */
+        working_notes = true;               /* V200FONT */
         working_view(q, w, n);
         m2_lower = lw;
     }

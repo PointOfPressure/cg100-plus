@@ -714,14 +714,15 @@ static void draw_version(void)
 /* V101TLB: the licence notice (GPL-3 section 5(d)) and where the source of what is in this file can be
    had, as the public README and NOTICE.md say it. Both builds: CG100+ is GPL-3.0-or-later from 1.0.0. */
 static struct { int x, y; char const *s; } const licence_lines[] = {
-    { 8, 52, "CG100+ is free software: GPL-3.0 or later," },
-    { 8, 70, "no warranty. Source:" },
-    { 22, 88, "github.com/PointOfPressure/cg100-plus" },
-    { 22, 106, "(lib/: LGPL-3.0 or later)" },
-    { 8, 132, "giac (C) Bernard Parisse, GPL-3.0 or later," },
-    { 8, 150, "and gint-cu, both on branch v1giac:" },
-    { 22, 168, "github.com/PointOfPressure/khicas-cg100" },
-    { 22, 186, "github.com/PointOfPressure/gint-cu" },
+    { 8, 47, "CG100+ is free software: GPL-3.0 or later," },
+    { 8, 64, "no warranty. Source:" },
+    { 22, 81, "github.com/PointOfPressure/cg100-plus" },
+    { 22, 98, "(lib/: LGPL-3.0 or later)" },
+    { 8, 119, "giac (C) Bernard Parisse, GPL-3.0 or later," },
+    { 8, 136, "and gint-cu, both on branch v1giac:" },
+    { 22, 153, "github.com/PointOfPressure/khicas-cg100" },
+    { 22, 170, "github.com/PointOfPressure/gint-cu" },
+    { 8, 191, "Smooth Text: Inter, (C) The Inter Project, SIL OFL 1.1" },      /* V200FONT */
 };
 static void draw_licence(void)
 {
@@ -1129,6 +1130,7 @@ static cgrow_t const cg_all[] = {
     { "Start-up", PG_DISPLAY, CK_LIST, SI_STARTANIM },          /* V200ANIM */
     /* V110FILES: bigger letters in lists and menus (popup.c), graph colours apart for colour-blind eyes (theme.c) */
     { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT },
+    { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT },       /* V200FONT (readtext.h) */
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES },           /* V200SMOOTH (lines.h) */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND },         /* V200DIM (theme.h) */
@@ -1144,6 +1146,7 @@ static cgrow_t const cg_all[] = {
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
     { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ },            /* V102; here since V200UX (Sayer, 25 Dec) */
     { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP },                 /* V200CATBACK (keywait.c) */
+    { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM },              /* V200MENUNUM (popup.c, menu_number) */
     { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
     { "CG100+ Help", PG_CG, CK_PAGE, CG_HELP },
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
@@ -1330,7 +1333,9 @@ static void cg_scroll(void)
     int want = cg_sel;
     while(want > 0 && !cg_lit(want - 1)) want--;
     if(want < cg_top) cg_top = want;
-    if(cg_sel >= cg_top + VIS) cg_top = cg_sel - VIS + 1;
+    int end = cg_sel;                       /* (and what Advanced adds, a line that can't be lit, under it) */
+    while(end < cg_n - 1 && !cg_lit(end + 1)) end++;
+    if(end >= cg_top + VIS) cg_top = end - VIS + 1;
     if(cg_top > cg_n - VIS) cg_top = cg_n > VIS ? cg_n - VIS : 0;
     if(cg_top < 0) cg_top = 0;
     if(cg_sel < cg_top) cg_top = cg_sel;

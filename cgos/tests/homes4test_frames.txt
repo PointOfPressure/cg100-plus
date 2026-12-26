@@ -4,117 +4,117 @@ integration methods popup d9e4ca15187b2a49
 by substitution setup 5399d3f388de9766
 by substitution descriptions 728e2661a39c0895
 by substitution typing cfc78d89d0841e35
-by substitution indefinite 85641a6f6b309360
-by substitution definite d5ce0e0db7faeb85
-by substitution definite, FORMAT 6985ec38d382644b
-by substitution working f35a16f37cacd863
+by substitution indefinite f6c3d55b49ccf430
+by substitution definite 8b1fa4d3126acecb
+by substitution definite, FORMAT eb3410305036e5b1
+by substitution working 7906d6f0ea16454b
 by substitution one limit 573870db02a00bfc
 by substitution missing a548bf1a39082e70
 by parts setup 625908c224650d59
 by parts descriptions 9c9eaaa616383462
-by parts indefinite 655a4863c3120ce2
-by parts definite 6e94f3c25d891f43
-by parts working 403966b30c005876
+by parts indefinite eaacfa0a6e04cc2d
+by parts definite 146e1327718e94a1
+by parts working 5513b37f8d1e1930
 match a form setup e402c1b6805c3784
 match a form descriptions 872731d1735f117f
-match a form exact 5098e66eeeda3c17
-match a form K ln A c21cc554736c70b5
+match a form exact aed04771a4529b72
+match a form K ln A 3af309f69d8ab0d9
 mean value setup 2a0e6c07f12196a8
 mean value descriptions e126bcb16ffe7db0
-mean value 15485ad48a66dae9
-mean value shown equal 0244b7376fbf3efc
-mean value not equal 97128362473c9b67
-rms value 734a7b03c1fdd3ec
-rms value, FORMAT b75ff80112d7c895
+mean value e15e604aeaaa2d82
+mean value shown equal 3d228543f4b72fd6
+mean value not equal 9cf35820ae955dcb
+rms value 9e7a0015c6f7ac01
+rms value, FORMAT 9d2db73c181a0bf0
 expansions popup 300d4d642e9de2ac
 binomial setup 45f9098e337dd1ec
 binomial descriptions f9a0bcb551abb0f1
-binomial (2+3x) to the 5 749139bee696f965
-binomial 6 terms a04859a2adf2c610
-binomial n=-1/2 001795a4c98b78cf
-binomial n=-1/2, FORMAT ffaf3e272c00ba0d
-binomial n=-1/2, down 2a0031573b6897be
-binomial working d33f0f88615a793b
+binomial (2+3x) to the 5 65d2c966898e150a
+binomial 6 terms abda71670ddad130
+binomial n=-1/2 8506d8a67fabc06e
+binomial n=-1/2, FORMAT 613bbedc839fc777
+binomial n=-1/2, down 5c2e50e687cff9d0
+binomial working ae02684cd2ccb62a
 binomial terms 0 27bff7dab5d46c2a
 binomial term in x^k setup 45f9098e337dd1ec
 binomial term in x^k descriptions 1da5acbcc1176557
-binomial term in x squared c0aea7bd6370f9ee
+binomial term in x squared 62b048162979a02f
 binomial term in x^k working 474319992e2b5172
 binomial term in x^k, not a power 1ad0e33e847751db
 maclaurin setup 1011d8bb8beccdfa
-maclaurin sin 3x 74dbf9b344a52981
-maclaurin up to 5 ba3b73340d82b8d8
+maclaurin sin 3x b6df982c0ed60170
+maclaurin up to 5 53c5c55ff9de5388
 maclaurin working ad7b335a6a612ee0
 known results setup 975fe348ba103e92
 known results descriptions 822edcd49cfd8746
-known results ln(1+2x) 59cb3c440dd8175a
-known results ln(1+2x), down 670c7eea93108f60
-known results root(1+x) at 0.02 a6d78956cfa10a69
-known results estimate, FORMAT aacf0d39efb6f74f
+known results ln(1+2x) 7979308fa7e3af06
+known results ln(1+2x), down 1f561de8d212a20d
+known results root(1+x) at 0.02 65e588dff6331e64
+known results estimate, FORMAT 8d93ba505f56b1e2
 r form setup d3acd0858ef1f78e
 r form descriptions d121fa84aa642fc9
 r form choice 4e627e8d4cf4574b
-r form R sin(x+a) 4526ddb661735f15
-r form R sin(x+a), FORMAT ad97aa67a21f19ed
-r form R sin(x+a), FORMAT, down c85d266b0fdc1ebe
-r form R cos(x-a) 72cb9d3398775608
-r form working 6d6d029e92177538
+r form R sin(x+a) 2a37b7f1b412de7f
+r form R sin(x+a), FORMAT c4222d4ccac108f1
+r form R sin(x+a), FORMAT, down 10b185a4df5bdc37
+r form R cos(x-a) 7aec4e319e7013a5
+r form working c61acd4a9c9bd8d7
 show that popup 0c0e2777b5ed8bf2
 show that setup aec24f2e20a6dfb3
 show that descriptions 59810a2ab962e6ae
-show that shown 7e759d47cf6b6a46
-show that shown, down 0250526ac969160b
-show that not equal e07756b32fde82f6
+show that shown 33f65ad6be29662f
+show that shown, down 0fc5104b6ed6a52a
+show that not equal 3bd71d596214edbe
 identity check setup 23fc902087da4696
-identity check identity b2331410968b850f
-identity check working 45274af3d7a7a6cc
+identity check identity fbb6cb819fabc985
+identity check working 4e500203d5b4947f
 ok pastes the expansion 4f17a335fcd854b7
 ok pastes the decimal 8de235f8c8dc0aa1
 a+bi tools 3327f33a10a1f8bf
 complex series popup f8a6cec3e553339a
 complex series setup e1bce36d1700ee1d
 complex series descriptions 4e9bbc8b7b70af5c
-complex series geometric b417ac66f93f207a
-complex series working 9515cfa081cd9f72
-complex series nCr 0f8ef04d34910662
+complex series geometric 9424923cb59d2eb0
+complex series working 9da08efc840fc69c
+complex series nCr 249f70561ef90a13
 recursion tools a94ab776fa3cac69
 series sum setup e3e0fc2c080b04d7
 series sum descriptions 0d47f080e19c9c82
-series sum to n 182206d0645c9dff
-series sum to 10 9c6e9d9eb702c28a
+series sum to n 00fde1c4c0dff72a
+series sum to 10 c68c1360f71e1b5b
 series sum working f845b895fa8579dc
 series sum missing de8abf7d93db26dd
 induction setup 202055bbb3c99933
 induction descriptions 23c769853bb16d7d
-induction proved 049bf3896b683d10
-induction proved, down 27e95dc3f6d28c5d
-induction step fails 608bae707fb55f97
+induction proved 56cb031a6ecc9847
+induction proved, down 7ae6327290d2ca9f
+induction step fails 192e7b0b7af83f58
 stat calc tools eb379ce40198d782
 linearise setup 2898e4dc7c4263bf
 linearise descriptions 47f4eb1e4159d86f
 linearise model choice 8cfb0424b1bb110d
-linearise power 7c935b7bb78757e0
+linearise power 2982a7ea85a50a87
 linearise power working 3040913c61d108b6
-linearise exponential bbb97c0f0c0bfcad
+linearise exponential 0fb3aaf35709a538
 linearise exponential working db001fa7db446234
 function tools on y= bcdd6ee3de4c3ee9
 transformation setup a10ce7fa4ae5d477
 transformation descriptions 62abe3df8867d756
 transformation choice be3eb78c8b70e3bb
-transformation translation 8f754751231b075c
+transformation translation e4f05160d088beb5
 transformation working 10a8cfc85287c086
-transformation stretch ab5f824806dd8788
+transformation stretch b2f0c574e9aaf89a
 graph solve list 1e54cf2b7cb85a0b
 range setup d8a947c0c45bc510
 range descriptions bfbd04c9fd40b67a
-range result 89910896fa9b44e5
-range working b4a1117b4a2ff0f1
+range result 5dea2e4f89d85543
+range working 266f6441cf47484a
 param tools ef5647481b66a00b
 cartesian setup 7667562d7f4dfe40
 cartesian descriptions a85fb2f49f37a40a
-cartesian result 5602a85112c465d7
+cartesian result 990413ed41f63dd6
 cartesian working b783468295370ee2
 area setup 8238e948eb1183a0
-area result d76954247b40b93b
+area result 80236891e1db6639
 area working 2749fe77b0c6069d
-dy/dx result a7189a0e2a9ee288
+dy/dx result c46d4ab5b118ec77

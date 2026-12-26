@@ -130,7 +130,7 @@ SYS = lambda n: 'TAN' + ' DOWN' * n + ' OK'
 ROWS = [   # name, page's title, keys from HOME
     ('Theme', 'Display Settings', SYS(4) + ' DOWN'), ('Full Screen', 'Display Settings', SYS(4) + ' DOWN' * 2),
     ('Power-off', 'Display Settings', SYS(4) + ' DOWN' * 3), ('Large Text', 'Display Settings', SYS(4) + ' DOWN' * 5),
-    ('Colour-blind Safe', 'Display Settings', SYS(4) + ' DOWN' * 6), ('Question on HOME', 'System > CG100+', SYS(10) + ' DOWN'),      # (V200UX: with CG100+'s other rows)
+    ('Smooth Text', 'Display Settings', SYS(4) + ' DOWN' * 6), ('Colour-blind Safe', 'Display Settings', SYS(4) + ' DOWN' * 7), ('Question on HOME', 'System > CG100+', SYS(10) + ' DOWN'),      # (V200UX: with CG100+'s other rows)
    
     ('Power Mode', 'Power Properties', SYS(5) + ' DOWN' * 2), ('Start in CG100+', 'Power Properties', SYS(5) + ' DOWN' * 3),
     ('Battery Warning', 'Battery Settings', SYS(6) + ' DOWN' * 2),

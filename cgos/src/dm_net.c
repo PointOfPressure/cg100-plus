@@ -652,10 +652,10 @@ static bool run_sp(void)
 
 #define EX_NET "0;A:B:7/A:D:5/B:C:8/B:D:9/B:E:7/C:E:5/D:E:15/D:F:6/E:F:8;"
 static cs_tool_t const tools[] = {
-    { "Minimum Spanning Tree", "Spanning Tree", "kruskal prim minimum connector mst spanning tree cable pipe connect connected connections install all the places least total length time cost maximum network", 8, f_mst, run_mst, s_mst, NULL, EX_NET ";0;A;0;;" },
+    { "Minimum Spanning Tree", "Spanning Tree", "kruskal prim minimum connector mst spanning tree cable pipe connect connected connections install all the places least total length time cost maximum network", 8, f_mst, run_mst, s_mst, NULL, EX_NET ";0;A;0;;", .list = "Spanning Tree" },
     { "Route Inspection", "Route Inspection", "chinese postman route inspection every each arc street road roads streets at least once travel drive odd nodes degree shortest walk along", 6, f_cpp, run_cpp, s_cpp, NULL, "0;A:B:7/A:C:9/A:D:6/B:C:5/B:E:8/C:D:4/C:E:10/D:F:11/E:F:6;;0;A;" },
-    { "Travelling Salesperson", "Travelling Salesperson", "travelling salesman salesperson tsp upper bound lower bound nearest neighbour algorithm deleting vertex hamiltonian cycle tour deliver visit every place return best bounds", 7, f_tsp, run_tsp, net_row, NULL, "1;;:12:9:15:20/::7:10:14/:::11:16/::::8;A;A" },
-    { "Least Distance: Dijkstra", "Dijkstra, Floyd", "dijkstra shortest path route quickest floyd warshall complete table of least distances", 7, f_sp, run_sp, s_sp, NULL, EX_NET ";0;A;F;0" },
+    { "Travelling Salesperson", "Salesperson Problem", "travelling salesman salesperson tsp upper bound lower bound nearest neighbour algorithm deleting vertex hamiltonian cycle tour deliver visit every place return best bounds", 7, f_tsp, run_tsp, net_row, NULL, "1;;:12:9:15:20/::7:10:14/:::11:16/::::8;A;A", .list = "Salesperson (TSP)" },
+    { "Least Distance: Dijkstra", "Dijkstra, Floyd", "dijkstra shortest path route quickest floyd warshall complete table of least distances", 7, f_sp, run_sp, s_sp, NULL, EX_NET ";0;A;F;0", .list = "Dijkstra, Floyd" },
 };
 cs_topic_t const dm_nets = { "Networks", (int)(sizeof tools / sizeof *tools), tools };
 CS_KEEP(dm_nets);

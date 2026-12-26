@@ -39,7 +39,7 @@ def files():
 def play(keys, env=None, store=None, vanilla=False):
     """(exit code, the last frame's text, the picture)"""
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_SUBJ=SUBJ)
+    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_SUBJ=SUBJ, SIM_MENUNUM='1')      # (the keys pick rows by number: a setting, off, since v200menunum)
     e.update(env or {})
     e = {k: v for k, v in e.items() if v is not None}
     if vanilla: e['SIM_VANILLA'] = '1'
@@ -107,7 +107,7 @@ SEARCH = [('resistor', 'Resistors Together', 'deforce()'), ('binary', 'Binary, D
 # ... and what maths has for a word stays first
 STAYS = [('quotient', 'diff()'), ('gradient', 'Lines and Points'), ('mean', 'Mean, SD, quartiles'), ('force', 'Forces on a Slope'), ('acceleration', 'Constant Acceleration'), ('rate', 'derates()')]
 ED = {'SIM_BOARD': '1', 'SIM_SUBJ': None}
-TITLES = [('Travelling Salesperson', S('travelling') + '{OK}'), ('Objective, constraints', S('simplex') + '{OK}_;'), ('Other Boards: Decision', DISC + '7')]
+TITLES = [('Salesperson Problem', S('travelling') + '{OK}'), ('Objective, constraints', S('simplex') + '{OK}_;'), ('Other Boards: Decision', DISC + '7')]
 
 class Pic:
     def __init__(self, ppm):

@@ -1887,7 +1887,7 @@ check('Jun19 Q16(c) E1 E1 from HOME with no data: Setup tab TOOLS > %s > %s (the
 lv_line = lv_level_line(lv_ass)
 check('Jun19 Q16(c) after the run, the same sentence with the level put in: Results tab TOOLS > Assumptions (%r), PGDOWN:'
       ' "Significance level: / %s": the mark scheme\'s "%s" (its %d%% the question\'s)' % (lv_tools, lv_line, lv_ms, lv_pc),
-      lv_ass[:1] == ['Assumptions'] and lv_line == '6. %d%%: a %d%% chance of rejecting %s when it is true (in error)' % (lv_pc, lv_pc, H0)
+      lv_ass and 'Assumptions' not in lv_ass and lv_line == '6. %d%%: a %d%% chance of rejecting %s when it is true (in error)' % (lv_pc, lv_pc, H0)
       and '%d%% chance of rejecting' % lv_pc in lv_ms and lv_ms.endswith('in error'), '-> %r' % lv_ass)
 check('+ off: LEVEL EXE draws no row or line', not any(n in t for t in off20 for n in (HYP, HYP2, HYP3, 'Search')), '-> %r' % off20)
 # 26. Jun19 Q10: "Which of the options below best describes the correlation shown in the diagram below?" Seven crosses, falling

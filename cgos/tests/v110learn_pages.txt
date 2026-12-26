@@ -81,8 +81,8 @@ T dx=ln
 M (f(x))
 T +c
 T æ»f(x)dx
-T ln
 M (sec x)
+T ln
 M (sin x)
 T Numerical solution of equations
 T Newton-Raphson, for solving f(x)=0:
@@ -191,8 +191,8 @@ T Aæ²1+cot
 T sin 2Aæ²2sin A cos A
 T cos 2Aæ²cos
 T A-sin
-M (2tan A)¹(1-tanåÂA)
 T tan 2Aæ²
+M (2tan A)¹(1-tanåÂA)
 T Mensuration
 T A circle, radius r, diameter d:
 T C=2æOr=æOd, A=æOr
@@ -217,8 +217,8 @@ T sin kx
 T k cos kx
 T cos kx
 T \x87k sin kx
-T e
 M ^(kx)
+T e
 T ke
 T ln x
 M (1)¹(x)
@@ -237,8 +237,8 @@ M (1)¹(k)
 T sin kx+c
 T \x87
 T cos kx+c
-T ln
 M (x)
+T ln
 T +c, x\x110
 T f(x)+g(x)+c
 T f(g(x))+c
@@ -284,8 +284,8 @@ T r the radius, d the diameter
 T Quadratic formula
 T The solution of ax
 T +bx+c=0 where a\x110:
-M (\x87bå¾\x86(båÂ-4ac))¹(2a)
 T x=
+M (\x87bå¾\x86(båÂ-4ac))¹(2a)
 T Pythagoras' Theorem and Trigonometry
 T In a right-angled triangle, 
 T c the hypotenuse:
@@ -300,11 +300,11 @@ M (b)¹(c)
 T , tan A=
 M (a)¹(b)
 T In any triangle ABC, sides a, b and c:
-T sine rule: 
 M (a)¹(sin A)
-T =
 M (b)¹(sin B)
 M (c)¹(sin C)
+T sine rule: 
+T =
 T cosine rule: a
 T =b
 T +c

@@ -204,13 +204,13 @@ _, b = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK', env={'SIM_LARGE': 
 check('Large Text: a choice popup too (Power-off Style: Theme 3 px higher)',
       at(a, 'Theme') and at(b, 'Theme') and at(b, 'Theme')[0][1] == at(a, 'Theme')[0][1] - 3, (at(a, 'Theme'), at(b, 'Theme')))
 
-PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; 3 DOWN Large Text, 4 Colour-blind Safe
-_, log = run(PAGE + ' DOWN DOWN DOWN DOWN DOWN')
+PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; then Large Text, Smooth Text (V200FONT), Colour-blind Safe
+_, log = run(PAGE + ' DOWN DOWN DOWN DOWN DOWN DOWN')
 t = texts(log)
 check('Display Settings: Large Text and Colour-blind Safe together, after Power-off and Start-up',
-      t[t.index('Start-up') + 2:][:2] == ['Large Text', 'Colour-blind Safe'], t)
+      t[t.index('Start-up') + 2:][:3] == ['Large Text', 'Smooth Text', 'Colour-blind Safe'], t)
 d = store()
-run(PAGE + ' DOWN DOWN DOWN DOWN DOWN OK', env={'SIM_STORE': d})
+run(PAGE + ' DOWN DOWN DOWN DOWN DOWN DOWN OK', env={'SIM_STORE': d})
 g = graph({'SIM_STORE': d})
 check('Colour-blind Safe: OK turns it on, kept in CG100P.CFG (the next start draws Light\'s set)',
       sum(c == to565(cb[0][0]) for c in g) > 100 and not any(c in casio for c in g))
@@ -231,8 +231,8 @@ check('search LARGE: Large Text', any(s.startswith('Large Text') for s in texts(
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6 EXE', app='calc')
 check('search COLOUR, EXE: Display Settings with Colour-blind Safe', 'Colour-blind Safe' in texts(log) and 'Display Settings' in texts(log), texts(log))
 allhelp = []
-for k in range(0, 10):          # each part of Help (RIGHT: the next part), and three screens down
-    for d_ in (0, 6, 12):
+for k in range(0, 10):          # each part of Help (RIGHT: the next part), and some screens down
+    for d_ in (0, 6, 12, 18, 24):
         _, lg = run('SHIFT TOOLS' + ' RIGHT' * k + ' DOWN' * d_, app='calc')
         allhelp += texts(lg)
 h = ' '.join(allhelp)

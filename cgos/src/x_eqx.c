@@ -2386,7 +2386,7 @@ static int nrows, res_first, res_shown;
 static int res_head = -1, res_hx;
 #define RES_X 18                        /* UX9: the Result tab's left edge and width */
 #define RES_W (at_right(374) - RES_X)      /* UX9: the headline's rows (-1: up to the first note), LEFT/RIGHT's offset */
-static bool res_more, res_dec, any_dec;
+static bool res_dec, any_dec;
 static char const *res_unit = "";
 static expr_t **work_rows;
 static int work_n;
@@ -5152,10 +5152,11 @@ static int put_label(int x, int y, char const *s, uint16_t fg)
      blue note), the answer, in the
      big maths font as before; a row wider than the screen is never cut silently: LEFT/RIGHT scroll it
      24 px at a time with Calculate's blue marks; a sentence (wrap, or text too wide) is wrapped in the
-     Working viewer's font instead; a dotted rule in the headline's last pixel row when more follows
+     Working viewer's font instead; a gap under the headline when more follows (HEAD_GAP; Sayer, 26 Dec: no dotted rule)
    - then everything else (explanation, steps, the other values) as the Working viewer draws it: menu
      font text, small maths, wrapped at spaces and before + - =, notes in blue, about twice the lines
    - UP/DOWN move one screen line; the scrollbar counts screen lines */
+#define HEAD_GAP 8                              /* between the headline and what follows it */
 #define RES_END at_right(359)                   /* a scrolled row is cut here, its mark after it (as Calculate) */
 /* V1SOLVE: on the heap (was static: 120 and 48), as many as the form needs: a whole solution 400 and 160 */
 static int rl_max, wl_max;
@@ -5372,6 +5373,7 @@ static void result_layout(void)
         int n = wv_wrap(s, L, 0, 12, RES_W);
         for(int k = 0; k < n && rl_n < RL_MAX; k++) rl[rl_n++] = (rline_t){ nrows, 2, wv_line_h(&L[k]), 0, 0, L[k], work_is_blue(i) ? EQ_BLUE : OS_BLACK };
     }
+    for(int i = 0; i + 1 < rl_n; i++) if(rl[i].row < head && rl[i + 1].row >= head) rl[i].h += HEAD_GAP;
     if(res_hx > res_hmax) res_hx = res_hmax;
 }
 
@@ -5385,26 +5387,29 @@ static void draw_result(void)
     draw_result_();
     m2_lower = lw;
 }
+static int rl_high(int i) { return rl[i].h; }
+static read_page_t res_page(void) { return (read_page_t){ rl_n, VALUE_Y, VALUE_Y + WINDOW + 2, rl_high, false }; }
 static void draw_result_(void)
 {
     xblank();
-    eq_put(0, 24, OSF_MATH, EQ_BLUE, form->title);
     result_layout();
-    int top = VALUE_Y, bottom = VALUE_Y + WINDOW, head = head_rows();
-    if(res_first >= rl_n) res_first = rl_n ? rl_n - 1 : 0;
-    res_more = false;
+    read_page_t const pg = res_page();
+    int const last = read_last(&pg);
+    if(res_first > last) res_first = last;
+    if(!res_first) eq_put(0, 24, OSF_MATH, EQ_BLUE, form->title);
+    int const y0 = read_y(&pg, res_first);
+    int top = y0, bottom = VALUE_Y + WINDOW;
     res_shown = 0;
-    for(int i = res_first; i < rl_n; i++) {
+    for(int i = read_line(&pg, res_first); i < rl_n; i++) {
         rline_t const *l = &rl[i];
         row_t const *r = &rows[l->row];
         /* V1SOLVE2, V200EDGES: a row that only partly fits is drawn cut at the bottom, as Calculate's history cuts a
            row at its edge, not left as a gap that looks like the end (Conditional Probability's (c)) */
         bool cut = res_shown && top + l->h > bottom;
-        if(cut) res_more = true;
-        if(cut && !page_row(top, l->h, VALUE_Y, TO_TABS)) break;
+        if(cut && !page_row(top, l->h, y0, TO_TABS)) break;
         if(l->kind == 1) eq_put(RES_X, top + 3, OSF_MENU, l->fg, r->lab);
         else if(l->kind == 4) { char at[48]; if(approx_text(r, at, sizeof at)) eq_put(at_right(372) - l->w, top, OSF_MENU, OS_BLACK, at); }
-        else if(l->kind == 2) wv_draw_at(&l->l, RES_X, top, l->fg, VALUE_Y, cut ? TABS_END : bottom);
+        else if(l->kind == 2) wv_draw_at(&l->l, RES_X, top, l->fg, y0, cut ? TABS_END : bottom);
         else if(l->kind == 3) {
             int s = res_hx, L = top + l->up;
             m2_clip_x(RES_X - 2, RES_END);
@@ -5428,13 +5433,11 @@ static void draw_result_(void)
             int aw = i < rl_n && approx_text(r, at, sizeof at) ? os_text_width(OSF_MENU, at) : 0;
             if(aw && approx_beside(x + l->w - RES_X, aw)) eq_put(at_right(372) - aw, top + l->up + 4, OSF_MENU, OS_BLACK, at);
         }
-        if(i + 1 < rl_n && l->row < head && rl[i + 1].row >= head)          /* the rule under the headline */
-            for(int x = RES_X; x < at_right(372); x += 2) eq_bar(x, top + l->h - 1, x, top + l->h - 1, OS_BLACK);     /* (its last row of pixels: no height added) */
         page_row_end();
         top += l->h;
         res_shown += !cut;
     }
-    if(res_first || res_more) scroll_bar(res_first, res_shown, rl_n);
+    read_bar(&pg, res_first);
     tabs(true);
 }
 
@@ -5713,8 +5716,7 @@ static bool result_screen(void)
             if(r == 1 && drw) { make_draw(); return false; }
             if(r == 1) { want_solve = true; return false; }
         }
-        else if(k == K_UP && res_first) res_first--;
-        else if(k == K_DOWN && res_more) res_first++;
+        else if(k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN) { read_page_t const pg = res_page(); res_first = read_key(&pg, k, res_first); }
         else if(k == K_LEFT && res_hx > 0) res_hx -= 24;           /* UX9: a headline wider than the screen */
         else if(k == K_RIGHT && res_hx < res_hmax) res_hx += 24;
     }

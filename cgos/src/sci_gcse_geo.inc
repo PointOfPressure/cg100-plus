@@ -2378,9 +2378,9 @@ enum { GS_AT, GS_BX, GS_PG, GS_CI, GS_SE, GS_CY, GS_CO, GS_SP, GS_PR, GS_PY, GS_
 
 static sci_form_t const ge_tri[] = {
     GE_CALC("Right-Angled Triangle", "right angled triangle pythagoras theorem hypotenuse trigonometry sohcahtoa sin cos tan opposite adjacent side length angle ladder diagonal rectangle lower upper bound", ra_f, ra_calc,
-        .note = "The hypotenuse faces the right angle (the little square) and is the longest side.|Opposite faces the angle you know or want; adjacent is next to it.|Only two short sides? Type them as opposite and adjacent.|The diagonal of a rectangle is the hypotenuse of a right-angled triangle.|Sides rounded to the nearest 0.1: type 0.1 for the bounds of the angle."),
+        .note = "The hypotenuse faces the right angle (the little square) and is the longest side.|Opposite faces the angle you know or want; adjacent is next to it.|Only two short sides? Type them as opposite and adjacent.|The diagonal of a rectangle is the hypotenuse of a right-angled triangle.|Sides rounded to the nearest 0.1: type 0.1 for the bounds of the angle.", .list = "Right Triangle"),
     GE_CALC("Two Right Triangles", "two right angled triangles joined shared common side pythagoras trigonometry sin cos tan", rt_f, rt_calc,
-        .note = "For two right-angled triangles with one side in common.|First say what that side is in each: the hypotenuse, facing the angle, or next to it.|Then the two values of one triangle and the one of the other."),
+        .note = "For two right-angled triangles with one side in common.|First say what that side is in each: the hypotenuse, facing the angle, or next to it.|Then the two values of one triangle and the one of the other.", .list = "2 Right Triangles"),
     GE_CALC("Sine Rule", "sine rule triangle side angle obtuse acute not right angled", sr_f, sr_calc,
         .note = "Side a faces angle A, side b faces angle B.|Two sides with the angle between them, or three sides: the cosine rule, in Solve a Question > Triangle.|Two sides and an angle that is not between them can fit two triangles: an acute and an obtuse angle."),
     GE_FORM("Area: 1/2 ab sin C", "area of triangle half ab sin c two sides angle between included equal regular", at_f, GS_AT, .note = "The angle is between the two sides.|Any one of the four can be found.|In a regular polygon two sides and a diagonal make an isosceles triangle."),
@@ -2396,10 +2396,10 @@ static sci_form_t const ge_ang[] = {
     { .name = "Angle Reasons", .keys = "angles angle reasons reason parallel lines alternate corresponding co interior vertically opposite isosceles kite rhombus quadrilateral give a reason for each stage", .page = ar_p },
     GE_FORM("Regular Polygon", "regular polygon interior exterior angle angles sides pentagon hexagon heptagon octagon nonagon decagon dodecagon sum number of sides", pg_f, GS_PG),
     GE_CALC("Circle Theorem Angle", "circle theorem theorems angle centre circumference semicircle cyclic quadrilateral tangent radius chord alternate segment ratio straight lines", ct_f, ct_calc,
-        .note = "Pick what the diagram shows, type the angle.|At the edge: its corner is on the circle.|Write the theorem's words as the working shows them: they are a mark.|Letters name the angles, the corner in the middle. Centre, edge: ACB, C at the edge. Semicircle: your angle. Two tangents from P: APB. Cyclic: ABCD in order round it, your angle is at A.|Cyclic, sides meet: AB and ED of ABDE meet at C: ABDEC. The angle is DBC, the ratio EAB : BCD.|Diameter AC: ABCDE, AD and BC meet at E, the angle is CAD."),
+        .note = "Pick what the diagram shows, type the angle.|At the edge: its corner is on the circle.|Write the theorem's words as the working shows them: they are a mark.|Letters name the angles, the corner in the middle. Centre, edge: ACB, C at the edge. Semicircle: your angle. Two tangents from P: APB. Cyclic: ABCD in order round it, your angle is at A.|Cyclic, sides meet: AB and ED of ABDE meet at C: ABDEC. The angle is DBC, the ratio EAB : BCD.|Diameter AC: ABCDE, AD and BC meet at E, the angle is CAD.", .list = "Circle Angle"),
     { .name = "Circle Theorems", .keys = "circle theorems theorem reasons centre circumference cyclic tangent chord segment sector arc radius diameter parts names region", .page = th_p },
     GE_CALC("Bearings", "bearing bearings back north south east west due", bg_f, bg_calc, .note = "A bearing is measured clockwise from north, with three figures.|\"B is south of A and west of C\": pick B from both A and C."),
-    GE_CALC("Journey, Two Bearings", "bearing bearings journey ship boat sails north distance cosine rule back to start", jy_f, jy_calc, .note = "Ship 1 and ship 2 leave the same port: both lines start at A.|A to B, then B to C, each with its distance and bearing; due north is 0.|It gives the angle of the triangle, the way back and its bearing."),
+    GE_CALC("Journey, Two Bearings", "bearing bearings journey ship boat sails north distance cosine rule back to start", jy_f, jy_calc, .note = "Ship 1 and ship 2 leave the same port: both lines start at A.|A to B, then B to C, each with its distance and bearing; due north is 0.|It gives the angle of the triangle, the way back and its bearing.", .list = "Two Bearings"),
 };
 static sci_form_t const ge_sol[] = {
     GE_FORM("Prism, Cuboid", "prism cuboid cube box hexagon hexagonal regular polygon edges face side how many needed volume surface area cross section triangular trapezium length density mass litres fill tank rate", pr_f, GS_PR, .note = SOLID_N),
@@ -2410,7 +2410,7 @@ static sci_form_t const ge_sol[] = {
     GE_FORM("Frustum", "frustum cone pyramid stand cut off removed hemisphere bowl slant height surface area volume", fr_f, GS_FR, .note = ONE_UNIT "|A frustum is a large cone or pyramid with a small one taken off its top."),
     GE_FORM("Two Solids Joined", "joined cone hemisphere cylinder on top volume total height solid compound", jo_f, GS_JO, .note = ONE_UNIT "|Both have the same radius.|A volume in terms of " G_PI ": type 120" G_PI "."),
     GE_CALC("Edges in a Ratio", "edges ratio cuboid prism volume total length of the edges surface area boxes fit pack box how many different whole numbers", er_f, er_calc, .note = "For the edges a : b : c : d of a solid, with its volume, surface area or the total of its edges.|Triangular prism: a and b meet at the right angle, c is the longest side of the end."),
-    { .name = "Filling a Container", .keys = "container filled filling water depth height time graph vase shape narrow wide steady constant rate", .page = fl_p },
+    { .name = "Filling a Container", .keys = "container filled filling water depth height time graph vase shape narrow wide steady constant rate", .page = fl_p, .list = "Fill a Container" },
     { .name = "Plans, Elevations", .keys = "plan plans elevation elevations front side solid cubes view maximum minimum", .page = pe_p },
 };
 static sci_form_t const ge_shp[] = {
@@ -2418,11 +2418,11 @@ static sci_form_t const ge_shp[] = {
     GE_CALC("Joined Shapes", "joined shapes two compound area perimeter l-shape pentagon semicircle quarter circle rectangle triangle trapezium cut out shaded floor garden track bag tin cost how many", js_f, js_calc,
         .note = "Rectangle: length, width. Triangle: base, height. Trapezium: both parallel sides, height. Circle, its parts: radius. Sector: radius, angle.|Perimeter: every side of a triangle or trapezium. A semicircle counts all round, or pick Arc only.|Joined along: a semicircle on a side of 8 shares 8. Or Arc only, and the outside edges as Straight sides."),
     GE_FORM("Circle", "circle circumference area radius diameter perimeter semicircle", ci_f, GS_CI, .note = "A rectangle in a circle: its diagonal is the diameter (Right-Angled Triangle).|Part of a circle: Arc and Sector."),
-    GE_FORM("Arc, Sector (Degrees)", "arc sector segment area length perimeter degrees angle at the centre radius semicircle quarter circle", se_f, GS_SE, .note = "Semicircle: 180" G_DEG ". Quarter circle: 90" G_DEG ".|Any two of radius, angle, arc, area."),
+    GE_FORM("Arc, Sector (Degrees)", "arc sector segment area length perimeter degrees angle at the centre radius semicircle quarter circle", se_f, GS_SE, .note = "Semicircle: 180" G_DEG ". Quarter circle: 90" G_DEG ".|Any two of radius, angle, arc, area.", .list = "Arc and Sector"),
     GE_CALC("Similar Shapes", "similar shapes triangles solids scale factor length area volume mass price cost ratio rectangles enlarged", ge_no_f, si_calc, .grid = &si_g,
         .note = "Fill in one row for two shapes: the scale factor follows.|Then what you know of a shape gives the same of the other.|Two rows of lengths: it says if the shapes are similar.|A ratio of lengths 1 : 3 : 6 may be typed as lengths.|Same price per cm" S3 ": Price by volume. Paint, foil, cloth: Price by area."),
     GE_CALC("Scale Drawing, Map", "scale drawing diagram map represents real length distance area plan", sc_f, sc_calc, .note = "A region to shade: Loci, Constructions."),
-    { .name = "Loci, Constructions", .keys = "locus loci construction constructions construct compasses ruler equidistant perpendicular bisector angle bisector arc arcs region closer nearer less than distance from scale diagram", .page = lo_p },
+    { .name = "Loci, Constructions", .keys = "locus loci construction constructions construct compasses ruler equidistant perpendicular bisector angle bisector arc arcs region closer nearer less than distance from scale diagram", .page = lo_p, .list = "Constructions" },
 };
 static sci_form_t const ge_vec[] = {
     { .name = "Enlargement", .keys = "enlargement enlarge scale factor centre negative fractional image shape transformation", .f = en_f, .nf = 3, .calc = en_calc, .grid = &en_g,
@@ -2438,7 +2438,7 @@ static sci_form_t const ge_vec[] = {
     GE_CALC("Ratio on a Line", "point points line ratio beyond extend extended between divides coordinates midpoint equally spaced straight", pl_f, pl_calc, .grid = &pl_g,
         .note = "A, B and C in order along the line. Leave empty the point you want: C is beyond B.|Equal steps: each step is one part."),
     GE_CALC("Line at Right Angles", "line perpendicular right angles parallel equation gradient through point passes", pp_f, pp_calc, .grid = &pp_g,
-        .note = "Two points of the first line (or its gradient), then the point the new line goes through.|In the last row type an x or a y of the new line: the other is found."),
+        .note = "Two points of the first line (or its gradient), then the point the new line goes through.|In the last row type an x or a y of the new line: the other is found.", .list = "Perpendicular Line"),
 };
-#define GCSE_GEO SCI_GROUP("Triangles", ge_tri), SCI_GROUP("Angles, Circle Theorems", ge_ang), SCI_GROUP("Solids: Volume, Area", ge_sol), \
+#define GCSE_GEO SCI_GROUP("Triangles", ge_tri), SCI_GROUP("Angles, Circle Theorems", ge_ang, .list = "Angles, Circles"), SCI_GROUP("Solids: Volume, Area", ge_sol, .list = "Solids, Volume"), \
     SCI_GROUP("Shapes and Scale", ge_shp), SCI_GROUP("Moves and Vectors", ge_vec),

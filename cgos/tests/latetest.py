@@ -130,6 +130,7 @@ static void look(late_t const *p, int start)           /* pointers into it, in e
 }
 %s
 /* the parts that something runs in: an address of its on the stack (an old one left there too: then it stays open, that is all) */
+static int uses[32];             /* (counted below) */
 static unsigned running(void)
 {
     extern void *__libc_stack_end;
@@ -139,8 +140,15 @@ static unsigned running(void)
     for(unsigned long *q = &here; q < end; q++)
         for(int k = 0; pack[k].p; k++) if(pack[k].part && *q >= (unsigned long)pack[k].p->ram && *q < (unsigned long)pack[k].p->ram + pack[k].p->len) on |= 1u << k;
     for(int k = 0; pack[k].p; k++) if(*pack[k].p->done && ((!strcmp(pack[k].name, "python") && mpy_running()) || (!strcmp(pack[k].name, "pyplus") && mpy129_running()))) on |= 1u << k;
+    for(int k = 0; pack[k].p; k++) if(uses[k]) on |= 1u << k;
     for(int n = 0; n < 4; n++) for(int k = 0; pack[k].p; k++) if(on >> k & 1) on |= pack[k].needs;
     return on;
+}
+/* and those whose tables are in use, as parts.c counts them */
+bool late_test_uses(late_t const *p, int more)
+{
+    for(int k = 0; pack[k].p; k++) if(pack[k].p == p && pack[k].part && *p->done) { uses[k] += more; return true; }
+    return false;
 }
 static void open_it(int k, char const *how)
 {
@@ -223,7 +231,7 @@ try:
     # keys from HOME, and the packs they need; ('a', 'b'): b after the next start
     WAYS = [('', set()), ('1 1 PLUS 2 EXE', None), ('SETTINGS', None), ('CATALOG', None), (W('MASS'), SEARCH), (W('MASS') + ' OK', SEARCH),
             (W('NORMAL') + ' OK', SEARCH), ('SQRT', set()), ('UP LEFT OK', None), (CHEM, SEARCH | {'chem'}),
-            (BIO + ' OK OK', SEARCH | {'bio'}), (CSCI + ' OK', SEARCH | {'cs'}), (CSCI + ' OK OK TOOLS OK UP OK', SEARCH | {'cs'}), (W('EIGENVALUES') + ' OK', SEARCH | {'furth', 'solve'}), (W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc'}), ('0 ' + W('KRUSKAL')[8:] + ' OK', None), (W('SELF TEST') + ' OK', SEARCH | {'test'}), ('0 ' + W('DECISION')[8:] + ' UP OK OK OK', None), (W('FLOATING') + ' OK', None), ('XTT TOOLS OK', None), ('2 TOOLS', None), ('2 TOOLS 1 1 2 0 EXE NEXTTAB', None),
+            (BIO + ' OK OK', SEARCH | {'bio'}), (CSCI + ' OK', SEARCH | {'cs'}), (CSCI + ' OK OK TOOLS OK UP OK', SEARCH | {'cs'}), (W('EIGENVALUES') + ' OK', SEARCH | {'furth', 'solve'}), (W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc', 'rfn'}), ('0 ' + W('KRUSKAL')[8:] + ' OK', None), (W('SELF TEST') + ' OK', SEARCH | {'test'}), ('0 ' + W('DECISION')[8:] + ' UP OK OK OK', None), (W('FLOATING') + ' OK', None), ('XTT TOOLS OK', None), ('2 TOOLS', None), ('2 TOOLS 1 1 2 0 EXE NEXTTAB', None),
             ('POW', set()), ('POW CATALOG', set()), ('POW NEXTTAB 2 POW 1 0 EXE', {'pyplus'}), ('1 CATALOG', {'catalog'}), ('1 CATALOG 1 OK', {'catalog'})]
     WAYS += [('HOME ' + k + e, None) for k in ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'XTT', 'FRAC', 'SQUARE', 'EXP', 'COMMA', 'SIN', 'COS')
              for e in ('', ' OK', ' TOOLS', ' TOOLS OK', ' TOOLS DOWN DOWN OK', ' CATALOG', ' VARIABLE', ' OK 2 EXE 3 EXE')]
@@ -232,6 +240,11 @@ try:
     for k in (W('MASS') + ' OK', CHEM + ' OK OK', '2 TOOLS 1 1 2 0 EXE', '0', '0 OK', '1 CATALOG', 'POW NEXTTAB', '2 DOWN OK'):
         for lang in ('fr', 'it'): jobs.append((k, None, {'SIM_LANG': lang}))
         for then in ('', 'HOME', '1 1 PLUS 2 EXE', 'SQRT', 'SHIFT BACK'): jobs.append(((k + ' PAUSE=3000', then), None, {}))
+    # Menu Numbers on (V200MENUNUM): the badges are drawn, and a row opened, from the menus that are in packs too
+    # the reading letters (V200FONT): each size when it is asked for, over a subject's page, a note and Help
+    for keys, need in ((W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc'}), (BIO + ' OK OK TOOLS OK', SEARCH | {'bio'})):
+        jobs += [(keys + ' ' + k, need | {'rfn', p}, {}) for k, p in (('PLUS', 'rfl'), ('MINUS', 'rfs'), ('PLUS MINUS DOWN', 'rfl'))]
+    jobs += [(k, None, {'SIM_MENUNUM': '1'}) for k in ('2 3', '3 DOWN 2', CHEM + ' 3', CSCI + ' 2', BIO + ' ALPHA SIN')]
     def pair(j):
         runs = j[0] if isinstance(j[0], tuple) else (j[0],)
         return shot('../sim/build/sim', runs, **j[2]), shot(tmp + '/sim', runs, **j[2])

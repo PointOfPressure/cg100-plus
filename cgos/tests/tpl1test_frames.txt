@@ -1,5 +1,5 @@
-type list: Trig Solve lit f454e8256e67be39
-type list: last row lit e3347f6ccca6534b
+type list: Trig Solve lit 10353c143076075f
+type list: last row lit a648d9658f6c1309
 trig setup, Radian (0 to 2pi) fd70cd219d6fa979
 trig setup, Degree (0 to 360) 12c8e0e008a8c985
 trig typing 567f08cb7c921028
@@ -7,43 +7,43 @@ trig setup filled 1508cfa4e8927f14
 trig tools f2431487edf19da8
 trig input descriptions 5ffceb683974b9d4
 trig input descriptions, down 3 5eaab02f1d440822
-trig result sin2x=cos x 901381004413a321
-trig result rejected 0 and 360 35eb7cfff1b62f40
-trig result rejected, FORMAT 35eb7cfff1b62f40
-trig result Radian exact 4a3652b0bf6fd77a
-trig result Radian decimal 11a6a88330a1469c
-trig result theta, -180 to 180 ad56ef971fe74482
-trig no solution a6657ad725bee611
-trig result tools a948230bc1cc7a5d
-trig working 18eb559862eff52c
+trig result sin2x=cos x 20cebae800111e4a
+trig result rejected 0 and 360 ec188157517ad9ad
+trig result rejected, FORMAT ec188157517ad9ad
+trig result Radian exact 3086bb6988fb98d2
+trig result Radian decimal 753ad13fbde63cba
+trig result theta, -180 to 180 e6d3a999c42fa5e0
+trig no solution 3f77d24e7ae86f34
+trig result tools b13d4261e3929e22
+trig working 8211bb90b5fff924
 trig missing equation c1c8fa05c2c9d03f
 trig syntax error 66f04680cd4df2a4
 simultaneous setup e6d313af4d6c29fc
 simultaneous descriptions e8d8d613f42c5eac
-simultaneous line and circle 809355bf3f360c58
-simultaneous surds dad17904a004b3c6
-simultaneous surds, FORMAT 1a3e048b73b2b80b
-circle popup 3e2e85903d96e4d5
+simultaneous line and circle b21b157dc73ccd16
+simultaneous surds e2743a7f1dba3f0e
+simultaneous surds, FORMAT dab07150922c98c7
+circle popup b9f1bd6cbfa5d18c
 circle 3 points setup 82285e3da112475a
 circle 3 points descriptions 5d8d00558d308d1b
-circle 3 points result 99dbcff871b7cc9c
+circle 3 points result 219c67c783e17813
 circle 3 points on a line 578de01f332dbf78
-circle equation result 564da68af777c435
-circle equation surd radius 6017d4e38a6838c9
-circle equation surd radius, FORMAT 5f5b7b30c52dcb21
-numerical popup 79412729a22b4483
+circle equation result 688b76e582546038
+circle equation surd radius 832abe602973061b
+circle equation surd radius, FORMAT f4fefc8374384c19
+numerical popup fdffe99c5bf5b847
 sign change setup 1700779c7a691be8
 sign change descriptions c365bde2ce935928
-sign change root abd44977e45efe44
-sign change none 25e4bf12dc793d5b
+sign change root 01802ad09b2eb3ae
+sign change none 20529a114ea95d73
 newton setup 38cc6450651e6e27
 newton descriptions 00d388aeffaaa8c7
-newton result 7de140f5e7e6a470
-newton working 692d29217f1e670a
+newton result 8175626c5802e51b
+newton working ebf9a0c6185d3c05
 newton steps out of range b691037a2ce24ba6
-fixed point result bc608d85571b37aa
+fixed point result 999e302d7bce5b6c
 fixed point descriptions 0289b24c2132964c
 trapezium setup 9b4c919eb74be7a4
 trapezium descriptions eb4039a2d3642d94
-trapezium result dc64901fec0c8490
-trapezium result, scrolled afeb2bf6ee73adcd
+trapezium result 28c6b3c71574ad28
+trapezium result, scrolled cc5256c76074b097

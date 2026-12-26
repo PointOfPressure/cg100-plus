@@ -45,6 +45,7 @@
 #include "help.h"
 #include "x_eqx.h"
 #include "working.h"
+#include "readtext.h"
 #include "art.h"          /* OPT1: the shared pictures (art.c) */
 #include <ctype.h>
 #include <stdlib.h>
@@ -459,12 +460,17 @@ static uint16_t wv_fg = OS_BLACK;         /* UX9: the Result tab draws its notes
 static int wv_y0 = 23, wv_y1 = -1;        /* UX9: the rows text may be drawn on (-1: to the frame's bottom) */
 static int wv_avail = 0;                  /* UX9: a width other than the viewer's (0: none) */
 static bool wv_plain;                     /* UX9: the Result tab: its text as one string (AB.AC, no close dot) */
+bool wv_read;                             /* V200FONT: words in the letters of what is read (readtext.h; working.h) */
+bool working_notes;                       /* V200FONT: working_view's next page is one to read (Statistics' Help), not a Working */
+#define WV_DOWN (wv_read ? rt_high() - 3 : 17)
+#define WV_BASE (wv_read ? rt_base() - 14 : 0)     /* how much lower its base line is than the menu font's, which the small maths stands on */
 
 /* the menu font's text for one character item (a token: its letters) */
 static void wv_char(uint16_t code, char *t)
 {
     if(code >= TOK_BASE) { snprintf(t, 24, "%s", m2_token_text(code)); return; }
-    if((code == 0x87 && !wv_plain) || code == 0x99) code = '-';    /* minus and the answer's negative sign: the menu font has only '-' (UX9: the Result tab's text keeps 0x87, as its rows always drew it) */
+    if(code == 0x99) code = wv_read ? 0x87 : '-';
+    if(code == 0x87 && !wv_plain && !wv_read) code = '-';    /* minus and the answer's negative sign: the menu font has only '-' (UX9: the Result tab's text keeps 0x87, as its rows always drew it) */
     if(code < 0x100) { t[0] = (char)code; t[1] = 0; }
     else { t[0] = (char)(code >> 8); t[1] = (char)code; t[2] = 0; }
 }
@@ -474,7 +480,7 @@ static void wv_char(uint16_t code, char *t)
 static bool wv_tight_dot(expr_t const *e, int i)
 {
     item_t const *it = &e->it[i];
-    if(wv_plain) return false;
+    if(wv_plain || wv_read) return false;
     return it->kind == IT_CHAR && it->code == '.' && i > 0 && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code != ' ';
 }
 
@@ -489,7 +495,8 @@ static int wv_item(expr_t const *e, int i, int *up, int *down)
     if(it->kind == IT_CHAR) {
         char t[24];
         wv_char(it->code, t);
-        *up = 0; *down = 17;
+        *up = 0; *down = WV_DOWN;
+        if(wv_read) return rt_width(t, false);
         return os_text_width(OSF_MENU, t) - (wv_tight_dot(e, i) ? 2 * WV_DOT : 0);
     }
     expr_t one = *e;
@@ -498,7 +505,8 @@ static int wv_item(expr_t const *e, int i, int *up, int *down)
     m2_small_line = true;
     m2_measure(&one, &w, up, down);
     m2_small_line = false;
-    *up -= wv_drop(it); *down += wv_drop(it);    return w;
+    *up -= wv_drop(it) + WV_BASE; *down += wv_drop(it) + WV_BASE;
+    return w;
 }
 
 /* how good a place to start a new screen line item i is: 3 after ", ", 2 before + - = < >, 1 after a space */
@@ -528,9 +536,9 @@ static int wv_break_before(expr_t const *e, int i)
 static int wv_lines(expr_t *e, wvline_t *L, int n, int max, bool rule)
 {
     int i0 = 0, first = 1;
-    if(!e->n && n < max) { L[n++] = (wvline_t){ e, 0, 0, WV_LEFT, 0, 17, rule }; return n; }
+    if(!e->n && n < max) { L[n++] = (wvline_t){ e, 0, 0, WV_LEFT, 0, WV_DOWN, rule }; return n; }
     while(i0 < e->n && n < max) {
-        int avail = (wv_avail ? wv_avail : WV_WIDTH - WV_LEFT) - (first ? 0 : WV_INDENT), w = 0, i = i0, brk = -1, bq = 0, in = -1, U = 0, D = 17;
+        int avail = (wv_avail ? wv_avail : WV_WIDTH - WV_LEFT) - (first ? 0 : WV_INDENT), w = 0, i = i0, brk = -1, bq = 0, in = -1, U = 0, D = WV_DOWN;
         while(i < e->n) {
             int u, d, iw = wv_item(e, i, &u, &d), q = i > i0 ? wv_break_before(e, i) : 0;
             /* the best place, the later one of two as good; a better one wins only in the second half */
@@ -590,7 +598,8 @@ static void wv_draw_line(wvline_t const *l, int y, int hx)
         }
         if(nb) {
             buf[nb] = 0;
-            if(wv_seen(L)) x = os_text(FR_X + x, FR_Y + L, OSF_MENU, wv_fg, buf) - FR_X;
+            if(wv_read) x += wv_seen(L) ? rt_text(FR_X + x, FR_Y + L, wv_fg, TR(buf), false) : rt_width(TR(buf), false);
+            else if(wv_seen(L)) x = os_text(FR_X + x, FR_Y + L, OSF_MENU, wv_fg, buf) - FR_X;
             else x += os_text_width(OSF_MENU, buf);
             nb = 0;
         }
@@ -605,15 +614,15 @@ static void wv_draw_line(wvline_t const *l, int y, int hx)
         int w, u, d;
         m2_small_line = true;
         m2_measure(&one, &w, &u, &d);
-        if(wv_fg != OS_BLACK) m2_draw_color(&one, x, L + wv_drop(it), wv_fg);
-        else m2_draw(&one, x, L + wv_drop(it), NULL);
+        if(wv_fg != OS_BLACK) m2_draw_color(&one, x, L + wv_drop(it) + WV_BASE, wv_fg);
+        else m2_draw(&one, x, L + wv_drop(it) + WV_BASE, NULL);
         m2_small_line = false;
         x += w;
     }
     if(l->rule) {                                   /* a dotted rule under the question */
         int ry = L + l->down + 3;
         for(int rx = 0; rx < FR_W - 8; rx += 2)
-            if(ry >= WV_BODY - 2 && ry < FR_H) gint_vram[DWIDTH * (FR_Y + ry) + FR_X + rx] = OS_BLACK;
+            if(ry >= READ_TOP && ry < FR_H) gint_vram[DWIDTH * (FR_Y + ry) + FR_X + rx] = OS_BLACK;
     }
 }
 
@@ -730,6 +739,35 @@ static void as_drawn(expr_t *to, expr_t const *e)
     }
 }
 
+static wvline_t const *wv_rows;
+static int wv_high(int i) { return wv_h(&wv_rows[i]); }
+static struct { char const *title; read_page_t pg; int top, hx; } wv_v;     /* the page on show */
+static void wv_page(void)
+{
+    if(wv_read) rt_page();
+    os_clear();
+    os_status(ev_angle == ANGLE_DEG ? &img_calc_status_deg
+              : ev_angle == ANGLE_GRA ? &img_calc_status_gra : &img_calc_status);
+    if(!wv_v.top) {
+        os_text(FR_X + WV_LEFT, FR_Y + WV_TOP, OSF_MENU, 0x001f, wv_v.title);
+        for(int x = WV_LEFT; x < FR_W - 8; x += 2) gint_vram[DWIDTH * (FR_Y + WV_BODY - 3) + FR_X + x] = OS_BLACK;
+    }
+    int const y0 = read_y(&wv_v.pg, wv_v.top);
+    int y = y0;
+    m2_clip(y0 - 1, FR_H - 1);
+    for(int i = read_line(&wv_v.pg, wv_v.top); i < wv_v.pg.n; i++) {
+        int h = wv_h(&wv_rows[i]);
+        bool whole = y + h - 3 <= FR_H;
+        if(whole || page_row(y, h, y0, TO_PAGE)) wv_draw_line(&wv_rows[i], y, wv_v.hx);      /* V200EDGES: the last one cut */
+        page_row_end();
+        if(!whole) break;
+        y += h;
+    }
+    m2_clip(23, BOTTOM);
+    read_bar(&wv_v.pg, wv_v.top);
+    if(wv_read) rt_sign();
+}
+
 void working_view(expr_t const *q, expr_t *const *work, int nwork)
 {
     char title[64];
@@ -747,68 +785,47 @@ void working_view(expr_t const *q, expr_t *const *work, int nwork)
         if(!sm[i + 1]) continue;
         m2_set_small(sm[i + 1]);
         if(i < 0) as_drawn(sm[0], q);
-        n = wv_lines(sm[i + 1], L, n, max, i < 0);
     }
-    int W = 0;
-    for(int i = 0; i < n; i++) {
-        int x = L[i].x;
-        for(int k = L[i].i0; k < L[i].i1; k++) { int u, d; x += wv_item(L[i].e, k, &u, &d); }
-        if(x > W) W = x;
-    }
-    int view = FR_H - WV_BODY + 3, last = n;          /* (as the drawing loop fits rows) */
-    /* the first line that shows the end */
-    int hsum = 0;
-    while(last > 0 && hsum + wv_h(&L[last - 1]) <= view) hsum += wv_h(&L[--last]);
-    int top = 0, hx = 0, maxx = W > WV_WIDTH ? W - WV_WIDTH : 0;
+    bool const notes = working_notes;       /* V200FONT */
+    working_notes = false;
+    if(notes) { rt_page(); wv_read = rt_smooth(); }
+    wv_rows = L;
+    wv_v.title = title;
+    wv_v.top = wv_v.hx = 0;
+    int maxx = 0;
+    expr_t const *at_e = NULL;              /* laid out again: what the first line on show began with */
+    int at_i = 0;
     wv_names = os_extras && nwork > 0 ? malloc(nwork * sizeof *wv_names) : NULL;      /* V110DAILY */
     key_wait_release();
     anim_settle(24, FR_H - 1);
     while(1) {
-        if(top > last) top = last;
-        if(top < 0) top = 0;
-        os_clear();
-        os_status(ev_angle == ANGLE_DEG ? &img_calc_status_deg
-                  : ev_angle == ANGLE_GRA ? &img_calc_status_gra : &img_calc_status);
-        os_text(FR_X + WV_LEFT, FR_Y + WV_TOP, OSF_MENU, 0x001f, title);
-        for(int x = WV_LEFT; x < FR_W - 8; x += 2) gint_vram[DWIDTH * (FR_Y + WV_BODY - 3) + FR_X + x] = OS_BLACK;
-        m2_clip(WV_BODY - 1, FR_H - 1);
-        int y = WV_BODY, shown = 0;
-        for(int i = top; i < n; i++, shown++) {
-            int h = wv_h(&L[i]);
-            bool whole = y + h - 3 <= FR_H;
-            if(whole || page_row(y, h, WV_BODY, TO_PAGE)) wv_draw_line(&L[i], y, hx);      /* V200EDGES: the last one cut */
-            page_row_end();
-            if(!whole) break;
-            y += h;
+        if(!n) {
+            int W = 0;
+            for(int i = -1; i < nwork; i++) if(sm[i + 1]) n = wv_lines(sm[i + 1], L, n, max, i < 0);
+            for(int i = 0; i < n; i++) {
+                int const x = wv_line_w(&L[i]);
+                if(x > W) W = x;
+                if(at_e == L[i].e && at_i >= L[i].i0) wv_v.top = i + 1;
+            }
+            wv_v.pg = (read_page_t){ n, WV_BODY, FR_H + 3, wv_high, false };        /* (3: the gap under a line) */
+            maxx = W > WV_WIDTH ? W - WV_WIDTH : 0;
+            if(wv_v.top > read_last(&wv_v.pg)) wv_v.top = read_last(&wv_v.pg);
+            if(!n) break;
         }
-        m2_clip(23, BOTTOM);
-        if(last > 0) {                              /* the scrollbar, as the Help page's */
-            int y0 = WV_BODY, y1 = FR_H - 3, track = y1 - y0 + 1, tot = last + shown;
-            int len = track * shown / tot, t0 = y0 + track * top / tot;
-            if(len < 4) len = 4;
-            if(t0 + len - 1 > y1) t0 = y1 - len + 1;
-            int x = FR_X + FR_W - 3;
-            drect(x, FR_Y + t0, x, FR_Y + t0 + len - 1, OS_BLACK);
-            drect(x - 1, FR_Y + t0 + 1, x - 1, FR_Y + t0 + len - 2, OS_BLACK);
-            drect(x + 1, FR_Y + t0 + 1, x + 1, FR_Y + t0 + len - 2, OS_BLACK);
-        }
+        wv_page();
         dupdate();
         if(os_extras && wv_names) { wv_work = work; clip_offer_rows(nwork, nwork - 1, wv_clip_row); }
         int k = key_wait();             /* BAT1: was a 500 ms timer that only waited again */
-        if(k == K_UP) top--;
-        else if(k == K_DOWN) top++;
-        else if(k == K_PGDOWN) { top += shown > 1 ? shown - 1 : 1; page_on(k, top, last + 1); }      /* V200HOLD */
-        else if(k == K_PGUP) {                     /* back a page: the top row becomes the last one shown */
-            if(top > last) top = last;
-            int t = top, h = wv_h(&L[top]);
-            while(t > 0 && h + wv_h(&L[t - 1]) <= view) h += wv_h(&L[--t]);
-            top = t < top ? t : top - 1;
-            page_on(k, top, last + 1);
+        if(k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN) wv_v.top = read_key(&wv_v.pg, k, wv_v.top);
+        else if(k == K_LEFT) { wv_v.hx -= 24; if(wv_v.hx < 0) wv_v.hx = 0; }
+        else if(k == K_RIGHT) { wv_v.hx += 24; if(wv_v.hx > maxx) wv_v.hx = maxx; }
+        else if(wv_read && (k == K_PLUS || k == K_MINUS || k == K_TOOLS)) {
+            int const i = read_line(&wv_v.pg, wv_v.top);
+            if(rt_tools(k, wv_page)) { at_e = wv_v.top ? L[i].e : NULL; at_i = L[i].i0; n = 0; }
         }
-        else if(k == K_LEFT) { hx -= 24; if(hx < 0) hx = 0; }
-        else if(k == K_RIGHT) { hx += 24; if(hx > maxx) hx = maxx; }
         else if(k != K_SHIFT && k != K_ALPHA) break;
     }
+    wv_read = false;
     for(int i = 0; i <= nwork; i++) if(sm[i]) m2_free(sm[i]);
     free(sm);
     free(L);

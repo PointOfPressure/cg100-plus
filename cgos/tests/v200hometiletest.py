@@ -265,7 +265,10 @@ RECENT = '2 HOME 3 HOME 4 HOME 7 HOME HOME'
 # (what, keys to it, how many of its rows, there, back, what else)
 LISTS = [('Equation', '2', 2, 'DOWN', 'UP', dict(end=192)), ('Distribution', '3', 2, 'DOWN', 'UP', dict(end=192)), ('Database', 'SQRT', 2, 'DOWN', 'UP', {}), ('System', 'TAN', 6, 'DOWN', 'UP', {}),
          ('Display Settings', DISP, 6, 'DOWN', 'UP', {}), ('SETTINGS', '1 SETTINGS', 4, 'DOWN', 'UP', {}), ('CATALOG', '1 CATALOG', 4, 'DOWN', 'UP', {}), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 4, 'DOWN', 'UP', {}),
-         ('Physics', 'SQRT UP OK', 4, 'DOWN', 'UP', {}), ('HOME\'s Recent', RECENT, 3, 'DOWN', 'UP', {}), ('Financial\'s cards', 'EXP', 2, 'RIGHT', 'LEFT', dict(end=172, edge=True))]
+         ('Physics', 'SQRT UP OK', 4, 'DOWN', 'UP', {}), ('HOME\'s Recent', RECENT, 3, 'DOWN', 'UP', {}), ('Financial\'s cards', 'EXP', 2, 'RIGHT', 'LEFT', dict(end=172, edge=True)),
+         # (V200MENUNUM: the same with Menu Numbers on)
+         ('Equation, numbers', '2', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1')), ('Database, numbers', 'SQRT', 2, 'DOWN', 'UP', dict(SIM_MENUNUM='1')),
+         ('Physics, numbers', 'SQRT UP OK', 4, 'DOWN', 'UP', dict(SIM_MENUNUM='1')), ('Conic Graphs, numbers', '8', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1'))]
 if want('lists'):
     def lists(j):
         (what, pre, n, a, b, more), th, full, env = j
@@ -306,12 +309,14 @@ if want('ends'):
     ENDS = [('HOME', '', 'DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN'), ('Equation', '2', 'UP DOWN UP UP DOWN DOWN'), ('Distribution', '3', 'UP DOWN UP UP DOWN DOWN'), ('Database', 'SQRT', 'UP DOWN UP UP DOWN DOWN'),
             ('System', 'TAN', 'UP DOWN UP UP DOWN DOWN'), ('Display Settings', DISP, 'UP DOWN UP UP DOWN DOWN PGDOWN PGDOWN PGUP'), ('SETTINGS', '1 SETTINGS', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'),
             ('CATALOG', '1 CATALOG', 'UP DOWN UP UP DOWN DOWN PGDOWN PGDOWN PGUP'), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 'UP DOWN UP UP DOWN DOWN'), ('Physics', 'SQRT UP OK', 'UP DOWN UP UP DOWN DOWN'),
-            ('HOME\'s Recent', RECENT, 'UP DOWN UP UP DOWN DOWN'), ('Question', '0', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'), ('Start-up\'s popup', DISP + ' DOWN DOWN DOWN DOWN OK', 'UP DOWN UP UP DOWN DOWN')]
+            ('HOME\'s Recent', RECENT, 'UP DOWN UP UP DOWN DOWN'), ('Question', '0', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'), ('Start-up\'s popup', DISP + ' DOWN DOWN DOWN DOWN OK', 'UP DOWN UP UP DOWN DOWN'),
+            ('Equation, numbers', '2', 'UP DOWN UP UP DOWN DOWN'), ('Distribution, numbers', '3', 'UP DOWN UP UP DOWN DOWN'), ('Database, numbers', 'SQRT', 'UP DOWN UP UP DOWN DOWN'), ('Physics, numbers', 'SQRT UP OK', 'UP DOWN UP UP DOWN DOWN')]
+    numbers = lambda what: dict(SIM_MENUNUM='1') if what.endswith(', numbers') else {}      # (V200MENUNUM)
 
     def ends(j):
         """each key's pictures: whole ones, or steps of a row's glide or a scroll by one row, never a mix"""
         (what, pre, keys), th, full, env = j
-        e = dict(SIM_HOMEQ='1', **env)
+        e = dict(SIM_HOMEQ='1', **numbers(what), **env)
         r, q = L.run(pre + ' ' + keys, 1, th, full, shots=True, **e), L.run(pre + ' ' + keys, 1, th, full, shots=True, **dict(e, SIM_ANIMKEY='0'))
         n = len(keys.split())
         g, h = groups(r)[-n:], groups(q)[-n:]
@@ -324,7 +329,7 @@ if want('ends'):
 
     def held(j):
         (what, pre, _), k = j
-        r, q = (L.run('%s %s:2600' % (pre, k), 1, 'Femboy Dark', SIM_DRAWMS='3', SIM_PUTPX='9000', **e) for e in ({}, dict(SIM_ANIMKEY='0')))
+        r, q = (L.run('%s %s:2600' % (pre, k), 1, 'Femboy Dark', SIM_DRAWMS='3', SIM_PUTPX='9000', **numbers(what), **e) for e in ({}, dict(SIM_ANIMKEY='0')))
         return r.rc, {x[0] for s in r.steps for x in s} - {'slide', 'settle'}, r.raw == q.raw
     J = [(l, k) for l in ENDS for k in ('DOWN', 'UP')]
     R = par(held, J)

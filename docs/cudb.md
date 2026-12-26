@@ -156,6 +156,14 @@ At most 64 KB (a bigger file shows its first 64 KB, then a line "(cut: over 64 K
 Inside a line, `**bold**` is bold. Long lines wrap at spaces (a word wider than the screen, a web
 address say, goes on on the next line). Nothing else is Markdown (no links, tables or images): it is drawn as typed.
 
+### The letters (V200FONT)
+
+Notes, formula sheets and tables are in CG100+'s smooth letters, in three sizes: [+] and [-] change them at once, or TOOLS > Text Size,
+and the status bar shows which one it is until the next key. The line at the top stays there. The size is kept, and is the same for
+everything that is read: Computer Science's and Discrete's results, the sciences' notes and tables, Statistics' Help, CG100+ Help. A character
+the smooth letters don't have is drawn as Casio's, and maths always is. System > Display Settings > Smooth Text off (or `CGFONT.CGP`
+not installed): all of it in Casio's menu font, one size. In pictures and PDFs + and - zoom.
+
 ## sheet: a formula sheet
 
 A note (same rules, same limit) where maths is written between dollar signs:
@@ -192,7 +200,7 @@ At most 256 KB, 26 columns and 999 rows after the headings (more: the first ones
 "(cut)"). The first row is the headings. Fields are separated by commas; if the first line has no comma but has
 a semicolon, by semicolons. A field can be in double quotes (then it may hold commas, and `""` is one quote; a
 quoted field cannot run over a line end in version 1). A row with fewer fields than the headings has empty cells;
-extra fields are ignored. A cell shows at most 14 characters.
+extra fields are ignored. A cell shows at most 14 characters, and the columns are as wide as the letters in use need.
 
 TOOLS > Send to List copies the column the cursor is in to a List of Statistics (List 1-26, current file):
 cells that are numbers (`12`, `-3.5`, `1.2e-3`) go in, in order; an empty cell or one with text stops it

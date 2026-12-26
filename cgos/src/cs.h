@@ -56,8 +56,9 @@ typedef struct {
     char const *words;          /* OK on a typed row: what to pick from, split by | ("shown\ttyped" types another text than it shows; \x1f is a | to type) */
     char const *xtt, *frac;     /* what the x and the fraction key type in CF_WORD and CF_PROG */
     char const *hint;           /* under the title's right end */
+    char const *list;           /* a shorter name for its row, where the name is too long for the big letters: 18 at most */
 } cs_tool_t;
-typedef struct { char const *name; int n; cs_tool_t const *t; } cs_topic_t;
+typedef struct { char const *name; int n; cs_tool_t const *t; char const *list; } cs_topic_t;
 
 /* What a run function reads: row i as typed, the choice of row i, the lines of the CF_PROG row */
 char const *cs_txt(int i);
@@ -85,7 +86,7 @@ void cs_say(char const *fmt, ...) __attribute__((format(printf, 1, 2)));
 void cs_note(char const *fmt, ...) __attribute__((format(printf, 1, 2)));      /* blue */
 void cs_answer(char const *fmt, ...) __attribute__((format(printf, 1, 2)));
 void cs_working(void);
-void cs_put(int kind, char const *s);                   /* one line as it is, not wrapped: 0 black, 1 blue, 2 answer */
+void cs_put(int kind, char const *s);                   /* one line as it is: 0 a letter a cell and not wrapped (code, columns of digits), 1 blue, 2 answer */
 void cs_row(char const *lab, char const *bits, int width);
 bool cs_err(char const *l1, char const *l2);            /* returns false */
 /* A table with its lines drawn: the heads, then every cell from left to right; cs_tab_end sets the widths and writes it */

@@ -294,7 +294,7 @@ static void draw_cats(void)
         int y = 48 + 24 * r;
         bool lit = r == cat;
         if(lit) lit_bar(y);
-        menu_number(1, y + 5, r, lit ? OS_WHITE : OS_BLACK);
+        menu_number(y, 24, r, lit);
         os_text(FR_X + MENU_X, FR_Y + y, OSF_MATH, lit ? OS_WHITE : OS_BLACK, cat_names[r]);
         db_chevron(y, lit ? OS_WHITE : OS_BLACK);
     }

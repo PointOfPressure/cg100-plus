@@ -150,6 +150,6 @@ try:
 finally: shutil.rmtree(T, True)
 #--- Graph&Table: a deleted function's row still pointed at its line (V200REAL) ----------------------------------------------------
 clean('View Window after a function was deleted', dict(SIM_APP='gt'), 'XTT SQUARE EXE UP DEL EXE UP OK 2')
-rc, err, _ = sim(dict(SIM_APP='os', SIM_TEXTLOG='1'), '5 XTT SQUARE EXE UP DEL EXE HOME 2 3 TOOLS 1')
+rc, err, _ = sim(dict(SIM_APP='os', SIM_TEXTLOG='1'), '5 XTT SQUARE EXE UP DEL EXE HOME 2 DOWN DOWN EXE TOOLS 1')
 check('Solver > Recall after a function was deleted', rc == 0 and ' Recall' in err.split('KEY 1')[-1], (rc, err[-300:]))
 print('passed %d of %d' % (passed, total))

@@ -18,11 +18,11 @@ cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
-critgraphfixtest 556 16 22 image
-crithomefixtest 229 0 8
+critgraphfixtest 556 16 19 image
+crithomefixtest 233 0 9
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 5 image
-critsubjectsfixtest 74 1 3 image
+critsubjectsfixtest 75 0 3
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -46,12 +46,13 @@ fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
 gcseboardtest 268 16 50 image
-gcsecardtest 121 0 23
+gcsecardtest 121 0 20
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 giacparttest 0 0 0 image giac emulator
 gint1test 39 51 0 image private
 groupstest 85 0 16
+groupstest 84 0 15
 gt4test 35 74 6 image
 gt5test 9 19 2 image
 gttest2 2 97 11 image
@@ -64,15 +65,15 @@ inflate64test 22 0 29
 inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
-latecalltest 15 0 3
-latetest 2035 0 446
+latecalltest 18 0 3
+latetest 2057 0 532
 lettertest 3264 542 233 image
 leveltest 56 0 3
 listtest 589 43 7 image
 loadertest 9 0 0
 mattest 3205 60 11 image
 memfilestest 262 0 12
-menunumtest 147 0 7
+menunumtest 608 0 68
 nb1test 57 0 2
 noexamtest 7 0 1
 noparttest 96 0 5
@@ -173,7 +174,7 @@ v110conictest 112 0 25
 v110dailytest 81 0 4
 v110edexceltest 126 26 10 image
 v110filestest 37 2 5 image installer
-v110fixtest 95 0 4
+v110fixtest 98 0 3
 v110fmmechtest 195 0 15
 v110fmpuretest 154 0 12
 v110fmstatstest 164 0 14
@@ -205,7 +206,7 @@ v1giactest 9 24 0 image giac emulator
 v1graphtest 27 34 3 image
 v1hookstest 35 12 1 image loader
 v1hwtest 3 34 0 image emulator loader
-v1imptest 100 0 2
+v1imptest 101 0 2
 v1insttest 0 1 0 image installer
 v1mergetest 11 3 1 image history
 v1pwrtest 36 10 5 image loader
@@ -220,7 +221,7 @@ v200aqamathstest 79 0 3
 v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
-v200carettest 307 0 118
+v200carettest 307 0 98
 v200catbacktest 0 1 0 image
 v200charstest 134 0 4
 v200countrytest 53 0 3 emulator
@@ -232,13 +233,14 @@ v200edgestest 669 86 224 image
 v200eqfastemutest 0 1 0 image
 v200eqfasttest 190 120 10 image
 v200fmoptstest 156 0 13
+v200fonttest 169 0 21
 v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
 v200geomboxtest 161 0 33
 v200holdtest 162 28 16 image counter
-v200hometiletest 115 0 161
-v200keyreptest 302 0 16
+v200hometiletest 127 0 160
+v200keyreptest 302 0 20
 v200kin173test 225 0 19
 v200kinbigtest 7248 0 4
 v200kinfixtest 132 0 5 image
@@ -247,6 +249,7 @@ v200notefindtest 48 0 5
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
 v200qpicstest 412 0 12
+v200readingtest 1207 0 201
 v200realtest 0 45 0 image
 v200screenemu 0 37 0 emulator
 v200screentest 82 0 18

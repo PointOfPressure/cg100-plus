@@ -251,7 +251,7 @@ static void draw_list(void)
         bool s = i == act;
         int x1 = list_end(true);              /* V101FIX */
         if(s) { bar(0, y, x1, y + 47, OS_BLACK); theme_sel_rect(FR_X, FR_Y + y, FR_X + x1, FR_Y + y + 47); }
-        menu_number(1, y + 17, i, s ? OS_WHITE : OS_BLACK);
+        menu_number(y, 48, i, s);
         put(MENU_X, y + 15, OSF_MENU, s ? OS_WHITE : OS_BLACK, act_name[i]);
         part(at_right(304), y, &img_ps_icons, 0, 48 * (i + (s ? A_N : 0)), 72, 48);
     }

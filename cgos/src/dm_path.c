@@ -404,5 +404,5 @@ static cs_tool_t const tools[] = {
     { "Critical Path", "Critical Path", "critical path analysis activity network precedence table predecessors earliest start latest finish float gantt cascade diagram minimum completion time duration project delay", 4, f_cpa, run_cpa, s_cpa, NULL, EX_ACTS ";;;" },
     { "Workers, Histogram", "Workers, Histogram", "resource histogram levelling resource levelled workers available gantt schedule project critical path", 2, f_res, run_res, NULL, NULL, EX_ACTS ";2" },
 };
-cs_topic_t const dm_paths = { "Critical Path Analysis", (int)(sizeof tools / sizeof *tools), tools };
+cs_topic_t const dm_paths = { "Critical Path Analysis", (int)(sizeof tools / sizeof *tools), tools, .list = "Critical Paths" };
 CS_KEEP(dm_paths);

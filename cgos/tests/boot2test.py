@@ -328,7 +328,7 @@ case('setting: 2 DOWN lights the Power-off Effect row (not the top one)', down3 
 w, h, d = ppm(top)
 sb = [y for y in range(0, h) if at(d, w, 381, y) == (0, 0, 0)]
 # V110MYTHEME: an eighth row, Menu Animations; V200CARET: one more, Cursor, last: the others are where they were
-case('setting: the page scrolls by its last rows (Menu Animations, Graph Lines, Behind Menus, Cursor)', 110 < len(sb) < 168, len(sb))       # (V200DIM: eleven rows)
+case('setting: the page scrolls by its last rows (Menu Animations, Graph Lines, Behind Menus, Cursor)', 100 < len(sb) < 168, len(sb))       # (V200DIM: eleven rows; V200FONT: Smooth Text too)
 _, errv = sim(PP + ROW, vanilla=True, extra={'SIM_TEXTLOG': '1'})
 case('setting: hidden with the extras off (no Power-off Effect row)', 'Power-off' not in errv.replace('Power-off Effect', 'Power-off') and 'Power-off Animation' not in errv)
 
