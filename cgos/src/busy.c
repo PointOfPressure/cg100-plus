@@ -102,12 +102,15 @@ static struct {
     int left, lo, hi, at, pos;  /* at: done; pos: shown (of METER_ONE) */
     uint32_t t0, step, since;
 } meter;
+bool volatile work_no_bar __attribute__((used));               /* (v200eqfastemutest.py: the time a graph takes without it) */
 static uint16_t bar_clean[BAR_ROWS][DWIDTH];    /* the panel's rows without it */
 
+static void bar_off(void);
 void work_meter(int left)
 {
     if(meter.on) { meter.depth = work_on; return; }
-    if(work_on != 1 || !os_extras || work_leaving || key_held_ms() > 0) return;        /* (a held key: the next picture comes) */
+    if(work_on != 1 || !os_extras || work_no_bar || work_leaving || key_held_ms() > 0) return;        /* (a held key: the next picture comes) */
+    if(meter.up) bar_off();
     meter.on = true;
     meter.depth = 1;
     meter.left = left;
@@ -216,6 +219,7 @@ static void meter_end(int how)
     meter.pos = METER_ONE;
     meter.alpha = 32;
     meter.due = true;
+    meter.step = cg_ms();
     bar_all();
 }
 bool work_bar_in(uint16_t *f)
@@ -244,7 +248,6 @@ void work_bar_out(uint16_t *f, bool in)
 void work_begin(void)
 {
     if(work_on++) return;
-    if(meter.up) bar_off();             /* (no frame was sent since) */
     work_halt = 0;
     work_quiet = false;
     looks = work_phase = 0;
@@ -262,6 +265,7 @@ void work_icon_own(void) { work_bar = false; }
 static void work_turn(void)
 {
     uint32_t now = cg_ms();
+    if(meter.due && (int)(now - meter.step) > METER_FIRST_MS) bar_off();        /* (no frame yet, but more work after it) */
     if(work_waited) {
         work_waited = work_shown = theme_busy = false;
         work_next = now + WORK_SHOW_MS;

@@ -1815,7 +1815,7 @@ static void cv_draw(int t0, int dt, bool dots)
         return;
     }
     bool trust = n >= 5;
-    for(int s = 0; s + 1 < n; s++) {
+    for(int s = 0; s + 1 < n && !work_stop(); s++) {
         work_done(s, n);
         int a8 = (t0 + s * dt) * 256, b8 = a8 + dt * 256, ra8 = r[s], rb8 = r[s + 1];
         bool ha = has[s] & 1, hb = has[s + 1] & 1;

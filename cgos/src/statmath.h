@@ -80,7 +80,7 @@ static bool sm_one_in(double const *x, double const *f, int n, sm_one_t *o, sm_p
     for(int i = 0; i < n && m < SM_MAX; i++) {
         double w = f ? f[i] : 1;
         if(w < 0 || work_stop()) return false;
-        work_done(i, n);
+        work_done(i, n + n / 16);       /* (what is worked out of them after it) */
         int j = m++;
         while(j > 0 && p[j - 1].x > x[i]) { p[j] = p[j - 1]; j--; }
         p[j].x = x[i];
@@ -297,24 +297,28 @@ static bool sm_regress_in(int type, int n, double const *xi, double const *yi,
     if(type == REG_SIN) {
         if(n < 4) return false;
         double gap = xmax - xmin;
+        /* (the loading bar: measured, the pairs take as long as 560 fits do at 21500 rows) */
+        work_span_t whole = work_part(0, n, n + 21500);
         for(int i = 0; i < n && !work_stop(); i++)
             for(int j = 0; j < n; j++) {
-                if(!j) work_done(i, 10 * n);
+                if(!j) work_done(i, n);
                 double d = fabs(xi[i] - xi[j]);
                 if(d > 0 && d < gap) gap = d;
             }
+        work_whole(whole);
+        work_part(n, n + 21500, n + 21500);
         double lo = 2 * DM_PI / (8 * (xmax - xmin)), hi = DM_PI / gap;
         double best = 1e300, bb = lo;
         int steps = 400;
         for(int i = 0; i <= steps && !work_stop(); i++) {
-            work_done(56 + i, 616);         /* (the search is steps + 2 * 80 fits, what was before it a tenth) */
+            work_done(i, 561);
             double b = lo + (hi - lo) * i / steps, s = sm_sin_at(n, X, Y, b, co);
             if(s < best * (1 - 1e-9)) { best = s; bb = b; }
         }
         double step = (hi - lo) / steps;
         double a = bb - step > lo ? bb - step : lo, c = bb + step < hi ? bb + step : hi;
         for(int i = 0; i < 80 && !work_stop(); i++) {
-            work_done(456 + 2 * i, 616);
+            work_done(401 + 2 * i, 561);
             double m1 = a + (c - a) / 3, m2 = c - (c - a) / 3;
             if(sm_sin_at(n, X, Y, m1, co) < sm_sin_at(n, X, Y, m2, co)) c = m2;
             else a = m1;
@@ -322,6 +326,7 @@ static bool sm_regress_in(int type, int n, double const *xi, double const *yi,
         double b = (a + c) / 2;
         if(sm_sin_at(n, X, Y, lo, co) <= sm_sin_at(n, X, Y, b, co)) b = lo;
         double s = sm_sin_at(n, X, Y, b, co);
+        work_whole(whole);
         if(s >= 1e299) return false;
         g->a = hypot(co[0], co[1]);
         g->b = b;

@@ -608,7 +608,7 @@ bool os_key_there(void)
 {
     key_fresh_down();           /* (a key let go is noted, and the held one's repeat goes on being counted: cg.h) */
     int k = os_key_next();
-    return (k >= 0 && k != K_ON) || key_repeat_left() == 0;
+    return (k >= 0 && k != K_ON && k != K_AC) || key_repeat_left() == 0;       /* (AC is the tick's: "Break") */
 }
 bool os_leaving(void)
 {
