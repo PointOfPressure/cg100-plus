@@ -45,12 +45,12 @@ fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
 gcseboardtest 268 16 50 image
-gcsecardtest 121 0 23
+gcsecardtest 121 0 20
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 giacparttest 0 0 0 image giac emulator
 gint1test 39 51 0 image private
-groupstest 81 0 11
+groupstest 84 0 15
 gt4test 35 74 6 image
 gt5test 9 19 2 image
 gttest2 2 97 11 image
@@ -63,7 +63,7 @@ inflate64test 22 0 29
 inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
-latecalltest 15 0 3
+latecalltest 18 0 3
 latetest 2057 0 532
 lettertest 3264 542 233 image
 leveltest 56 0 3
@@ -219,7 +219,7 @@ v200aqamathstest 79 0 3
 v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
-v200carettest 307 0 118
+v200carettest 307 0 98
 v200catbacktest 0 1 0 image
 v200charstest 134 0 4
 v200countrytest 53 0 3 emulator
@@ -231,7 +231,7 @@ v200edgestest 669 86 224 image
 v200eqfastemutest 0 1 0 image
 v200eqfasttest 190 120 10 image
 v200fmoptstest 156 0 13
-v200fonttest 165 0 18
+v200fonttest 165 0 20
 v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator

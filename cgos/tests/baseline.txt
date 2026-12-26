@@ -212,10 +212,10 @@ packstest 49 49
 v200edgestest 764 764
 roundhalftest 28939 28939
 partstest 263 263
-partsgiactest 165 165
+partsgiactest 179 179
 noparttest 96 96
 v200cstest 1933 1933
-latecalltest 15 15
+latecalltest 18 18
 partscachetest 53 53
 v200powertest 139 139
 v200crashtest 69 69
@@ -233,7 +233,7 @@ v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156
 v200notefindtest 48 48
-groupstest 81 81
+groupstest 84 84
 v200carettest 307 307
 v200caretemutest 14 14
 v200dimtest 1210 1210

@@ -17,7 +17,7 @@ All pictures are the simulator's.
 **Was:** Casio's menu font, one size, one colour a pixel.
 
 **Now:** Inter (SIL Open Font License 1.1), drawn for this screen by `tools/mkreadfont.py`: 13, 15 and 18 px, weight 580 and 700 for bold, 16 shades a pixel, whole-pixel steps. The l has a tail and the I has bars, the 0 has no stroke.
-682 characters: all that v200chars shows. What Inter lacks, or what came out blurred, is drawn in the tool. Only the four pointing hands (☜ ☞ ☝ ☟) fall back to Casio's.
+684 characters: all that v200chars shows. What Inter lacks, or what came out blurred, is drawn in the tool. Only the four pointing hands (☜ ☞ ☝ ☟) fall back to Casio's.
 
 The licence is `docs/licences/Inter-OFL.txt`. The credit is in NOTICE.md and on the calculator, System > Version > TOOLS > Licence. Menus call it Smooth Text.
 
@@ -77,7 +77,7 @@ Off, Computer Science's results are in the menu font instead of the fixed one.
 
 The first time a size is used its letters are read from storage: 70 to 130 ms, with Casio's busy sign, and the page stays on the screen meanwhile.
 
-**Size.** CGFONT.CGP is 125,876 bytes, each size a pack of its own (35, 41 and 49 KB) that is opened when it is used. The core grew by 2,780 bytes. An installer finds the new file in parts.json; `docs/PARTS-FORMAT.md` has the line.
+**Size.** CGFONT.CGP is 126,016 bytes, each size a pack of its own (35, 41 and 49 KB) that is opened when it is used. The core grew by 2,784 bytes. An installer finds the new file in parts.json; `docs/PARTS-FORMAT.md` has the line.
 
 ## 5. No dotted line under the answer (v200rule)
 
@@ -103,6 +103,8 @@ The new screens are stored. One check in `ux9test` needed one DOWN more to see t
 - `latetest` closed a part whose tables were in use. The calculator counts those and never does; the test counts them too now, and opens all three sizes.
 - `partstest` opens the new file on the emulated calculator: there, missing, damaged, from another build.
 - `v110filestest`, `v110fixtest`, `v110mergetest`: one row more in Display Settings. `v200readingtest`: its table that is wider than the screen fits now, so it is looked at in Large.
+- `boot2test` (Display Settings has a row more, so its scroll bar is shorter), `v200carettest` (two settings more in the file; searching SMOOTH has Smooth Text first, Smooth Cursor second).
+- Stored again after looking: the Licence page with its new line (`v101tlbtest`, `v1giactest`), and four pages with a formula in them, which stands 3 pixels higher (`v1dbtest`, `v1insttest`, `v101insttest`).
 
 ## For Criftal
 

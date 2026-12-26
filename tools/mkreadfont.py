@@ -28,7 +28,7 @@ def characters():
     for u, c in was['M'].items():           # (the first that has a code is the one CASIO's picture shows)
         if isinstance(c, int) and c > 0xff and u > 32: m.setdefault(c, chr(u))
     m.update({c: chr(c) for c in range(32, 127)})
-    m.update({0x10: '≤', 0x11: '≠', 0x12: '≥', 0x13: '⇒', 0x86: '√', 0x87: '−', 0x8c: '°', 0x90: 'x', 0xa9: '×', 0xb9: '÷', 0xc2: 'x̄', 0xc3: 'ȳ', 0xcb: 'x̂', 0xcc: 'ŷ',
+    m.update({0x10: '≤', 0x11: '≠', 0x12: '≥', 0x13: '⇒', 0x86: '√', 0x87: '−', 0x8c: '°', 0x9c: '°', 0xce: 'θ', 0x90: 'x', 0xa9: '×', 0xb9: '÷', 0xc2: 'x̄', 0xc3: 'ȳ', 0xcb: 'x̂', 0xcc: 'ŷ',
               0x7fc7: 'p̂', 0x7f53: '∞', 0x7f54: '∠'})
     return m
 
