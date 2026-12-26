@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 SIM = '../sim/build/sim'
 V = '-v' in sys.argv
-PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['table', 'same', 'start', 'keys', 'live', 'help', 'lang']
+PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['table', 'same', 'start', 'default', 'keys', 'live', 'help', 'lang']
 passed = total = 0
 pool = ThreadPoolExecutor(8)
 
@@ -189,6 +189,44 @@ if 'start' in PARTS:
     shutil.rmtree(d, True)
     r = sim('', SIM_VANILLA=1)
     check('start: the + off: nothing of it', title(r) not in (STUDY, NEW, YOURS, WELCOME), title(r))
+
+if 'default' in PARTS:
+    # Start in CG100+ is On for a new one (Sayer, 26 Dec), where it can work; who updates keeps what they have. The start itself: v200boottest, v103powertest
+    def left(keys, d=None, **env):
+        """(the setting saved, the loader's file is there) after these keys"""
+        t = d or tempfile.mkdtemp()
+        sim(keys, t, SIM_STARTDEF=1, **env)
+        r = values(t)['SI_BOOTSTART'], os.path.exists(t + '/CUSTART.BIN')
+        if not d: shutil.rmtree(t, True)
+        return r
+    ON, OFF = (1, True), (0, False)
+    SWITCH = 'DOWN DOWN DOWN DOWN OK '
+    for i, r in enumerate(pool.map(lambda i: left('RIGHT ' * i + 'BACK'), range(7))): check('default: a new one, the tour left at page %d: On' % (i + 1), r == ON, r)
+    check('default: ... gone through: On', left('OK ' * 7) == ON)
+    check('default: ... switched Off in the tour: Off', left(group(4, SWITCH + 'HOME')) == OFF)
+    for n in (1, 2): check('default: an OS or a loader that can\'t: Off, and no file (%d)' % n, left('BACK', SIM_NOSTART=n) == OFF)
+    shown = [sim(group(4, 'DOWN DOWN DOWN DOWN'), SIM_STARTDEF=a) for a in (1, 'None')]
+    check('default: the tour shows it On', not same(*shown) and same(shown[0], sim(group(4, SWITCH))))
+    for was in (0, 1):
+        for seen in (1, 2, 3):
+            d = tempfile.mkdtemp()
+            left('BACK', d)
+            patch(d, SI_BOOTSTART=was, SI_WELCOME=seen, SI_SUBJASKED=1)
+            r = left('BACK', d)
+            check('default: an update, it was %s, the tour %d: as it was' % (('Off', 'On')[was], seen), r == (OFF, ON)[was], r)
+            shutil.rmtree(d, True)
+    for what, f in (('damaged', lambda b: b[:20] + bytes([b[20] ^ 0x55]) + b[21:]), ('cut short', lambda b: b[:40]), ('empty', lambda b: b'')):
+        d = tempfile.mkdtemp()
+        left('BACK', d)
+        for n in ('CG100P.CFG', 'CG100P.CF2'):
+            if os.path.exists(d + '/' + n): b = open(d + '/' + n, 'rb').read(); open(d + '/' + n, 'wb').write(f(b))
+        r = left('BACK', d)
+        check('default: the settings %s: Off, Casio\'s HOME' % what, r == OFF, r)
+        for n in ('CG100P.CFG', 'CG100P.CF2'):
+            if os.path.exists(d + '/' + n): os.remove(d + '/' + n)
+        r = left('BACK', d)
+        check('default: ... its files gone, a new one: On', r == ON, r)
+        shutil.rmtree(d, True)
 
 if 'keys' in PARTS:
     def one(a):

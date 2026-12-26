@@ -210,7 +210,7 @@ else:
     def fresh(c):
         st, sh = '%s/%s.state' % (E.WORK, c), lambda n: E.shot('%s-%s' % (c, n))
         o = E.drv('load=' + first, *(pick(CTRY.index(c) + 1) if c != 'int' else []), C, 'launch=CGOS.g3a',
-                  'wait=2000', *E.TOUR, 'OK', 'wait=3000', 'shot=' + sh('home'), 'save=' + st, C)
+                  'wait=2000', *E.TOUR_START_OFF, 'shot=' + sh('home'), 'save=' + st, C)
         return o, sh('home')
 
     def lost(name, keys):

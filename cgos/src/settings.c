@@ -426,6 +426,8 @@ void settings_reset_setup(void)
 uint8_t settings_default_angle = 0;    /* GT5: Degree for a fresh CG100+ (the simulator's SIM_RAD: Radian) */
 uint8_t settings_default_full = 1;     /* V110FIXES: Full Screen On for a new setup, no CG100P.CFG (the simulator: only SIM_FULLDEF=1) */
 uint8_t settings_default_anim = 1;     /* V200ANIM: Slide for a new CG100+ and one from before the setting */
+uint8_t settings_default_start = 1;    /* V200ONB (Sayer, 26 Dec): Start in CG100+ On for a new CG100+, no settings file yet, where it can work (the simulator: only SIM_STARTDEF=1).
+                                          A damaged file, or one from before: Off, or as it is there */
 uint8_t settings_default_lower = 1;    /* EZ3: Lowercase Letters On for a fresh CG100+ (the simulator's SIM_LOWER=0: Off) */
 
 /* V101INDEX: Answer Form Index, only with CG100+'s extras on (cas_show.c asks at each answer) */
@@ -471,6 +473,7 @@ void calc_load_settings(void)
     }
     settings_fresh = got < 0;
     if(got < 0) os_full_screen = settings_default_full;
+    if(got < 0 && settings_default_start && !oshook_start_no()) set_v[SI_BOOTSTART] = 1;
     if(got == (int)sizeof(cfg0_t) && u.old.magic == CFG0_MAGIC) {
         cfg0_t c = u.old;
         ev_angle = c.angle <= ANGLE_GRA ? c.angle : ANGLE_RAD;

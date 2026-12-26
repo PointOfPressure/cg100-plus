@@ -147,7 +147,7 @@ void st_boot(void)
         cg_file_fake = (int (*)(cg_file_call_t const *))st_file;
         busy_quiet = true;              /* and no OS hourglass over the page: main.c's busy_start comes later */
         busy_start();
-        settings_default_anim = 0;
+        settings_default_anim = settings_default_start = 0;
         if(backlight_init() && st_mark->bright > 0) backlight_set(st_mark->bright);
         st_begin();
         return;

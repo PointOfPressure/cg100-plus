@@ -16,15 +16,16 @@ WORK = os.environ.get('CG_V101_WORK', os.path.join(HERE, 'out', 'v101emu'))    #
 NORMAL = os.path.join(HERE, '..', 'CGOS.g3a')
 GIAC = partfiles.GIAC            # V200GIAC: the same build with giac's file in storage too
 # the welcome tour: pages 1-6 (OK), then the settings in groups (V200ONB), Start lit: OK keeps them as they are (Start in
-# CG100+ Off), START_ON turns it On first (Extras, the group above Start, its last row)
+# CG100+ On, since V200ONB), START_OFF turns it Off first (START_SWITCH: Extras, the group above Start, its last row)
 # V110FIXES: Full Screen is On for a new setup: the suites' frames are Casio's frame, so it goes Off first (Look, the group
 # after Start, its second row); TOUR_PAGE leaves it as a new user has it
 # (V200SUBJ: on "What do you study?" every subject but GCSE Maths is ticked, as the simulator has them for the suites: sim.c)
 SUBJECTS = [x for k in 'DOWN DOWN OK UP OK DOWN OK DOWN OK DOWN OK DOWN OK RIGHT'.split() for x in (k, 'wait=300')]
 TOUR_PAGE = ['OK', 'wait=300'] * 5 + ['wait=300'] + SUBJECTS + ['wait=500']
 TOUR = TOUR_PAGE + ['DOWN', 'wait=300', 'OK', 'wait=800', 'DOWN', 'wait=300', 'OK', 'wait=500', 'BACK', 'wait=800', 'UP', 'wait=300']
-TOUR_START_OFF = TOUR + ['OK', 'wait=3000']
-TOUR_START_ON = TOUR + ['UP', 'wait=300', 'OK', 'wait=800'] + ['DOWN', 'wait=300'] * 4 + ['OK', 'wait=500', 'BACK', 'wait=800', 'DOWN', 'wait=300', 'OK', 'wait=3000']
+START_SWITCH = ['UP', 'wait=300', 'OK', 'wait=800'] + ['DOWN', 'wait=300'] * 4 + ['OK', 'wait=500', 'BACK', 'wait=800', 'DOWN', 'wait=300']
+TOUR_START_OFF = TOUR + START_SWITCH + ['OK', 'wait=3000']
+TOUR_START_ON = TOUR + ['OK', 'wait=3000']
 
 
 # V110FIXES: from HOME, CG100+'s settings on Casio's pages: Display Settings with Theme lit; Power Properties with

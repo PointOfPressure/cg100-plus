@@ -259,7 +259,7 @@ if not os.path.exists(NOHOOK) or open(NOHOOK, 'rb').read() != bytes(fb):
     open(NOHOOK, 'wb').write(bytes(fb))
     os.chmod(NOHOOK, 0o600)
 (on, onfl), (off, offfl) = installed('on', E.TOUR_START_ON), installed('off', E.TOUR_START_OFF)
-nh, _ = installed('nohook', E.TOUR_START_OFF, flash=NOHOOK)
+nh, _ = installed('nohook', E.TOUR_START_ON, flash=NOHOOK)      # (V200ONB: On by itself only where it can work: Off here)
 EXIT = ['TOOLS', 'wait=500', 'EXE', 'wait=3000', 'HOME', 'wait=1500']
 SYSROW = lambda n: ['TAN', 'wait=400'] + ['DOWN', 'wait=300'] * n + ['OK', 'wait=600']
 PAGE = SYSROW(4) + ['DOWN', 'wait=300'] * 3       # Display Settings: Power-off (V200ANIM: a page; its first row is Style)
