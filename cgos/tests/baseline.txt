@@ -143,7 +143,7 @@ v110conictest 112 112
 v110linktest 54 54
 v110idletest 54 54
 v110ontest 25 25
-v110fixtest 95 95
+v110fixtest 98 98
 v1dynatest 423 429
 v110polishtest 1469 1469
 v110mythemetest 157 157
@@ -171,7 +171,7 @@ scitabletest 1808 1808
 edxalgebratest 98 98
 edxcalctest 60 60
 edxfix3test 74 74
-latetest 2039 2039
+latetest 2057 2057
 inflate64test 22 22
 stdformtest 16 16
 v200triangletest 76 76
@@ -211,7 +211,7 @@ purehunttest 514 514
 packstest 49 49
 v200edgestest 764 764
 roundhalftest 28939 28939
-partstest 243 243
+partstest 263 263
 partsgiactest 165 165
 noparttest 96 96
 v200cstest 1933 1933
@@ -252,7 +252,7 @@ v200keyreptest 302 302
 v200catbacktest 149 149
 v200uxsearchtest 21 21
 v200uxtasktest 100 100
-crithomefixtest 231 231
+crithomefixtest 233 233
 critcalcfixtest 56 56
 critdatafixtest 84 84
 critpythonfixtest 33 33
@@ -261,6 +261,6 @@ v200hometiletest 127 127
 v200charstest 134 134
 critgraphfixtest 572 572
 v200readingtest 1207 1207
-v200fonttest 162 162
+v200fonttest 165 165
 v200eqfasttest 310 310
 v200eqfastemutest 118 118

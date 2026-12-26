@@ -19,7 +19,7 @@ cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
 critgraphfixtest 556 16 19 image
-crithomefixtest 231 0 9
+crithomefixtest 233 0 9
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 5 image
 disttest 269 52 4 image
@@ -64,7 +64,7 @@ inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
 latecalltest 15 0 3
-latetest 2039 0 482
+latetest 2057 0 532
 lettertest 3264 542 233 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -172,7 +172,7 @@ v110conictest 112 0 25
 v110dailytest 81 0 4
 v110edexceltest 126 26 10 image
 v110filestest 37 2 5 image installer
-v110fixtest 95 0 4
+v110fixtest 98 0 3
 v110fmmechtest 195 0 15
 v110fmpuretest 154 0 12
 v110fmstatstest 164 0 14
@@ -231,6 +231,7 @@ v200edgestest 669 86 224 image
 v200eqfastemutest 0 1 0 image
 v200eqfasttest 190 120 10 image
 v200fmoptstest 156 0 13
+v200fonttest 165 0 18
 v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator

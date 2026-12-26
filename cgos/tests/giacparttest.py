@@ -51,7 +51,7 @@ check('parts.json: optional, for the 15 MB storage, whole', p.get('storage') == 
 A.build()
 def sym(n):
     try: return A.sym(n)
-    except KeyError: return next(v for k, v in A._sym[A.ELF].items() if k.startswith(n + '.'))
+    except KeyError: return next(v for k, v in sorted(A._sym[A.ELF].items(), key=lambda q: q[1] >> 24 != 8) if k.startswith(n + '.'))      # (in RAM first)
 ELSE = {'other': b[:16] + b'GIACRUN0' + b[24:92], 'damaged': b[:0x200000] + bytes([b[0x200000] ^ 16]) + b[0x200001:], 'short': b[:1 << 20], 'empty': b'\0' * 40}
 ELSE['other'] += struct.pack('>I', zlib.crc32(ELSE['other'] + b'\0' * 4 + b[96:128])) + b[96:]
 FILES = {'there': FILE, 'missing': None}

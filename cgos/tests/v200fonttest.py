@@ -197,7 +197,7 @@ if 'setting' in PARTS:
     _, t = sim('HOME SETTINGS UP EXE', SIM_VANILLA=1)
     check('setting: no such row with the + off', not any('Smooth' in s for _, _, s in t))
 
-CUSTOM = {'Ocean': '081828 e0f0ff 103050 0a2038 40c0f0', 'Bubblegum': 'fff0f6 3c143c d6336c 7048e8 f06595', 'Yellow': 'ffff00 0000ff ff0000 00ff00 ffffff'}
+CUSTOM = {'Reef': '081828 e0f0ff 103050 0a2038 40c0f0', 'Bubblegum': 'fff0f6 3c143c d6336c 7048e8 f06595', 'Yellow': 'ffff00 0000ff ff0000 00ff00 ffffff'}
 if 'colours' in PARTS:
     names = re.findall(r'PALX?\("([^"]+)"', open('../src/theme.c').read())
     check('colours: the themes\' names were found', len(names) > 8, names)
@@ -223,7 +223,10 @@ if 'colours' in PARTS:
     plain = CHEM
     body = (slice(50, 150), slice(13, 376))
     for n in names: J.append(('colours: %s: words' % n, lambda n=n: mixed(plain, dict(SIM_THEME=n), body)))
-    for n, five in CUSTOM.items(): J.append(('colours: a theme of one\'s own, %s: words' % n, lambda n=n, five=five: mixed(plain, dict(SIM_THEME=n, THM=custom(n, five)), body)))
+    for n, five in CUSTOM.items():
+        want = tuple(int(five[i:i + 2], 16) for i in (0, 2, 4))
+        J.append(('colours: a theme of one\'s own, %s: it is the one on the screen' % n, lambda n=n, five=five, want=want: (abs(sim(plain, SIM_THEME=n, THM=custom(n, five))[0][205, 200] - want).max() <= 8, want)))
+        J.append(('colours: a theme of one\'s own, %s: words' % n, lambda n=n, five=five: mixed(plain, dict(SIM_THEME=n, THM=custom(n, five)), body)))
     lit = PAGES['Statistics in Words'][0]
     for n in names: J.append(('colours: %s: a lit row' % n, lambda n=n: mixed(lit, dict(SIM_THEME=n, SIM_BOARD=1), (slice(71, 86), slice(2, 340)), 25 if n[:3] == 'Gay' else 0)))      # (its lit row changes colour from left to right)
     par(J)
