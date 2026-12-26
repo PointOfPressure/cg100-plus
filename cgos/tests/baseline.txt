@@ -105,7 +105,7 @@ v1dbtest 269 269
 v1solvetest 127 127
 v1solve2test 79 79
 v1hwtest 69 69
-onbtest 184 184
+onbtest 202 202
 v1insttest 28 28
 noexamtest 7 7
 v101apptest 93 93
@@ -246,7 +246,7 @@ sizetest 4 4
 unlztest 132 132
 v200animalltest 67 67
 v200realtest 46 46
-v200subjtest 338 338
+v200subjtest 369 369
 giacparttest 53 53
 v200keyreptest 302 302
 v200catbacktest 149 149
