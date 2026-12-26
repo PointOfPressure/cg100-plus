@@ -508,6 +508,7 @@ static void start_watch(bool kept) { (void)kept; }
 static void watch_on(void) {}
 void os_keys_taken(void) {}
 int os_key_next(void) { return -1; }       /* (the simulator's keys come when they are asked for) */
+bool os_key_there(void) { return false; }
 bool os_leaving(void) { return false; }
 bool os_off_asked(void) { return false; }
 #else
@@ -602,6 +603,12 @@ int os_key_next(void)
     else { keys_raw(now); k = fresh_key(now); }
     cpu_atomic_end();
     return k;
+}
+bool os_key_there(void)
+{
+    key_fresh_down();           /* (a key let go is noted, and the held one's repeat goes on being counted: cg.h) */
+    int k = os_key_next();
+    return (k >= 0 && k != K_ON) || key_repeat_left() == 0;
 }
 bool os_leaving(void)
 {

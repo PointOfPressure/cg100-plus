@@ -70,6 +70,7 @@ static uint8_t looks, work_phase;
 static bool work_bar, work_shown;
 static bool work_quiet;                 /* SHIFT AC stopped the last one: the calculator goes off, "Break" is not said */
 static uint32_t work_next;
+static bool work_keys;                  /* work_any_key */
 static bool work_waited;                /* a message waited for its key in the middle of the work */
 
 static void work_icon(void)
@@ -89,7 +90,7 @@ void work_begin(void)
     work_halt = 0;
     work_quiet = false;
     looks = work_phase = 0;
-    work_shown = work_waited = false;
+    work_shown = work_waited = work_keys = false;
     work_bar = theme_status_bar();
     work_next = cg_ms() + WORK_SHOW_MS;
 #ifdef M2_HOST
@@ -97,6 +98,7 @@ void work_begin(void)
 #endif
 }
 
+void work_any_key(void) { if(work_on == 1) work_keys = true; }
 void work_icon_own(void) { work_bar = false; }
 
 static void work_turn(void)
@@ -128,6 +130,7 @@ bool work_look(void)
     if(work_halt) return true;
 #endif
     STALL_ALIVE();
+    if(work_keys && os_key_there()) { if(!work_halt) work_halt = WORK_KEY; return true; }
     if(++looks & 3) return false;       /* (the clock and the icon: one look in four) */
     work_turn();
     return false;

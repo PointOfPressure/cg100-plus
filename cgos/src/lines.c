@@ -21,7 +21,7 @@ static struct {
     int half;                           /* half the width, 256ths */
     int on, gap, dot, phase;            /* Broken, Dot: lengths along the line */
     uint16_t c;
-    bool raw, have, pend;
+    bool raw, have, pend, keep;
     int x, y;                           /* where the pen is, 256ths; ix, iy: inside the box's own places */
     int ix, iy;
     piece_t p;
@@ -253,8 +253,35 @@ void ln_end(void)
             else if(k) to[x] = L.raw ? theme_mix32(L.c, to[x], k) : theme_blend(L.c, to[x], k);
         }
     }
-    free(L.cov);
+    if(!L.keep) free(L.cov);
     L.cov = NULL;
+}
+
+/* V200EQFAST: the drawn line moved with the plot: its covers are kept (ln_end_keep, the caller frees them) and, a box as large
+   begun, put back dx, dy pixels further left and up (ln_from); what is drawn then joins them */
+void *ln_end_keep(void)
+{
+    void *cov = L.cov;
+    bool keep = cov && !L.raw;
+    if(keep) L.keep = true;
+    ln_end();
+    return keep ? cov : NULL;
+}
+void ln_from(void const *kept, int dx, int dy)
+{
+    int area = (L.w * L.h + 3) & ~3;
+    uint8_t const *cov = kept;
+    int16_t const *l = (int16_t const *)(void const *)(cov + area), *r = l + L.h;
+    for(int y = 0; y < L.h; y++) {
+        int from = y + dy;
+        if(from < 0 || from >= L.h || r[from] < 0) continue;
+        int a = l[from] - dx, b = r[from] - dx;
+        if(a < 0) a = 0;
+        if(b > L.w - 1) b = L.w - 1;
+        if(a > b) continue;
+        memcpy(L.cov + y * L.w + a, cov + from * L.w + a + dx, b - a + 1);
+        L.l[y] = a; L.r[y] = b;
+    }
 }
 
 /* a path that needs only the part of the box round (x0, y0) to (x1, y1) */

@@ -280,7 +280,9 @@ void theme_popup_rect(int x0, int y0, int x1, int y1);
    evaluators (ev_*, cas_*) ask by themselves and fail then. After work_end() != 0 nothing of the work may be kept or
    shown as an answer: put back what it changed, then work_break(how, behind): Casio's "Break". The AC that stopped it
    is used up. The turning icon comes by itself; no work draws its own */
-enum { WORK_BREAK = 1, WORK_OFF };
+enum { WORK_BREAK = 1, WORK_OFF, WORK_KEY };       /* WORK_KEY: work_any_key() was said, and a key was pressed: it is the next key */
+void work_any_key(void);        /* after work_begin: any key ends it, not only AC (V200EQFAST: a picture the key will change) */
+bool os_key_there(void);        /* keywait.c: a key has been pressed, or the one held is about to repeat */
 extern uint8_t volatile work_halt;
 extern uint8_t work_on;
 extern bool volatile work_in_giac;     /* giac works: the tick turns the icon, nothing else asks (keywait.c) */

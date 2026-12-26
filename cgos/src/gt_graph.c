@@ -452,6 +452,58 @@ static int eq_rel;                  /* gt_rel_text's index: 0 =, 1 >, 2 <, 3 >=,
    eq_part: the one eq_prep reads; eq_parts: how many the row has */
 static int eq_part, eq_parts;
 static double frac_row_y(double row) { return gt_clean(gt_ymin + (GY1 - row) * (gt_ymax - gt_ymin) / (GY1 - GY0), gt_ymax - gt_ymin); }
+static bool keep_on;                /* gt_graph_keep */
+/* V200EQFAST: what was drawn for a row, kept for the next quick frame (gt_pan_quick) if only the window moved since: a line's covers
+   (lines.h), an inequality's dots. Then only the dots in eq_only are worked out: the strip that came in */
+bool gt_slow, gt_key_stops, gt_stopped;
+typedef struct { uint32_t key; double x0, y0, ux, uy; void *p; } moved_t;
+enum { MOVED_MAX = 6 };
+static moved_t moved_line[MOVED_MAX], moved_dots[MOVED_MAX];
+static uint32_t samp_key;           /* gt_content_key() of this frame (draw_graph) */
+static struct { bool on; int x0, y0, x1, y1; } eq_only;
+static bool eq_coarse;              /* boxes of 6 dots, not 3 */
+static uint32_t key_add(uint32_t h, void const *data, int size);
+static void moved_free(void)
+{
+    for(int k = 0; k < MOVED_MAX; k++) {
+        free(moved_line[k].p); free(moved_dots[k].p);
+        moved_line[k].p = moved_dots[k].p = NULL;
+    }
+}
+/* the one for row i, part part (made now or later); NULL: too many */
+static moved_t *moved_of(moved_t *m, int i, int part)
+{
+    uint32_t key = key_add(samp_key, (int[2]){ i, part }, sizeof(int[2]));
+    for(int k = 0; k < MOVED_MAX; k++) if(m[k].p && m[k].key == key) return &m[k];
+    for(int k = 0; k < MOVED_MAX; k++) if(!m[k].p) { m[k].key = key; return &m[k]; }
+    return NULL;
+}
+/* how many dots the window has moved since: to the right, up. False: not only moved, or not one way by whole dots, or too far */
+static bool moved_by(moved_t const *m, int *dx, int *dy)
+{
+    if(!m || !m->p) return false;
+    double ux = (gt_xmax - gt_xmin) / (GX1 - GX0), uy = (gt_ymax - gt_ymin) / (GY1 - GY0);
+    if(!(fabs(m->ux - ux) <= 1e-12 * ux) || !(fabs(m->uy - uy) <= 1e-12 * uy)) return false;
+    double a = (gt_xmin - m->x0) / ux, b = (gt_ymin - m->y0) / uy;
+    if(!(fabs(a) < 300 && fabs(b) < 150) || fabs(a - round(a)) > 1e-3 || fabs(b - round(b)) > 1e-3) return false;
+    *dx = (int)round(a);
+    *dy = (int)round(b);
+    if(*dx && *dy) return false;
+    eq_only.on = true;
+    eq_only.x0 = *dx > 0 ? PX1 + 1 - *dx : PX0;
+    eq_only.x1 = *dx < 0 ? PX0 - 1 - *dx : *dx || *dy ? PX1 : PX0 - 1;
+    eq_only.y0 = *dy < 0 ? PY1 + 1 + *dy : PY0;
+    eq_only.y1 = *dy > 0 ? PY0 - 1 + *dy : PY1;
+    return true;
+}
+static void moved_keep(moved_t *m, void *p)
+{
+    if(!m || work_halted() || gt_modify.on || !os_extras || !keep_on) { free(p); return; }
+    if(m->p != p) free(m->p);
+    m->p = p;
+    m->x0 = gt_xmin; m->y0 = gt_ymin;
+    m->ux = (gt_xmax - gt_xmin) / (GX1 - GX0); m->uy = (gt_ymax - gt_ymin) / (GY1 - GY0);
+}
 /* row i as eq_txt and eq_rel; false: not an Equation row with one relation */
 static bool eq_prep(int i)
 {
@@ -719,15 +771,16 @@ static void eq_leaf(int u, int v, int s, int r, double lo, double hi)
             int a = u + k % s, b = v + k / s, r2 = eq_box(a - .45, a + .45, b - .45, b + .45, &lo, &hi);
             if(r2 > 0 && lo <= 0 && hi >= 0 && (touches(lo, hi) || (r2 & (EV_BOX_PART | EV_BOX_JUMP)) == EV_BOX_PART)) eq_out(a, b, a, b);
         }
-    else if(r > 0 && !n && !(r & EV_BOX_JUMP) && ok[0] && ok[1] && ok[2] && ok[3]) eq_thin(u, v, s, f);
+    else if(r > 0 && !n && !(r & EV_BOX_JUMP) && ok[0] && ok[1] && ok[2] && ok[3] && !eq_coarse) eq_thin(u, v, s, f);
 }
 static void eq_cell(int u, int v, int s)
 {
     double lo = 0, hi = 0;
+    if(eq_only.on && (u > eq_only.x1 || u + s < eq_only.x0 || v > eq_only.y1 || v + s < eq_only.y0)) return;
     if(s > 12 ? work_stop() : work_halted()) return;        /* V200STOP */
     int r = ev_box(eq_txt, eq_col_x(u), eq_col_x(u + s), eq_row_y(v + s), eq_row_y(v), &lo, &hi);
     if(!r || (r > 0 && (neg(hi) || neg(-lo)))) return;
-    bool leaf = s <= 6;         /* boxes of 6 (in quarters of 3: their corners are cheaper than their own boxes) */
+    bool leaf = s <= (eq_coarse ? 12 : 6);         /* boxes of 6 (in quarters of 3: their corners are cheaper than their own boxes) */
     if(r >= 0 || !leaf) s /= 2;
     for(int k = 0; k < (r < 0 && leaf ? 1 : 4); k++)
         if(leaf) eq_leaf(u + (k & 1) * s, v + (k >> 1) * s, s, r, lo, hi);
@@ -737,7 +790,9 @@ static void eq_cell(int u, int v, int s)
 static bool holds(int rel, double a, double b);
 /* CRITGRAPHFIX: the x and y of the dots' edges and middles worked out once for the whole window (gx, gy: two a dot), and a box
    of 4 that is neither all in nor all out goes dot by dot at once, only the dots that will be drawn (fill_all: every one) */
-static double *gx, *gy;
+static double *gx, *gy;            /* (V200EQFAST: NAN: not worked out yet) */
+static double gx_at(int k) { if(isnan(gx[k])) gx[k] = frac_col_x(PX0 - .5 + k / 2.); return gx[k]; }
+static double gy_at(int k) { if(isnan(gy[k])) gy[k] = frac_row_y(PY0 - .5 + k / 2.); return gy[k]; }
 static bool fill_all;
 static int eq_stride;                  /* bytes a row of eq_bits */
 static void eq_span(uint8_t *bits, int row, int from, int to)       /* the dots from..to-1 of a row */
@@ -754,19 +809,22 @@ static void eq_fill(int u, int v, int s)
 {
     double lo, hi, f;
     if(s > 8 ? work_stop() : work_halted()) return;         /* V200STOP */
-    double const *ex = gx + 2 * (u - PX0), *ey = gy + 2 * (v - PY0);
-    int r = ev_box(eq_txt, ex[0], ex[2 * s], ey[2 * s], ey[0], &lo, &hi);
+    if(eq_only.on && (u > eq_only.x1 || u + s <= eq_only.x0 || v > eq_only.y1 || v + s <= eq_only.y0)) return;
+    int ex = 2 * (u - PX0), ey = 2 * (v - PY0);
+    int r = ev_box(eq_txt, gx_at(ex), gx_at(ex + 2 * s), gy_at(ey + 2 * s), gy_at(ey), &lo, &hi);
     if(!r) return;
     bool all = r == EV_BOX_OK && holds(eq_rel, lo, 0) && holds(eq_rel, hi, 0);
     if(r == EV_BOX_OK && !all && !holds(eq_rel, lo, 0) && !holds(eq_rel, hi, 0)) return;
-    if(!all && s == 4) {
+    if(!all && s == 4 && eq_coarse) all = eq_pt(gx_at(ex + 4), gy_at(ey + 4), &f) && holds(eq_rel, f, 0);
+    else if(!all && s == 4) {
         for(int k = 0; k < 16; k++) {
             int a = u + (k & 3), b = v + (k >> 2);
             if(a > PX1 || b > PY1 || (!fill_all && !((a - at_mid_x(0) + b - at_mid_y(0)) & 1))) continue;
-            if(eq_pt(ex[2 * (k & 3) + 1], ey[2 * (k >> 2) + 1], &f) && holds(eq_rel, f, 0)) eq_bits[(b - PY0) * eq_stride + ((a - PX0) >> 3)] |= 1 << ((a - PX0) & 7);
+            if(eq_pt(gx_at(ex + 2 * (k & 3) + 1), gy_at(ey + 2 * (k >> 2) + 1), &f) && holds(eq_rel, f, 0)) eq_bits[(b - PY0) * eq_stride + ((a - PX0) >> 3)] |= 1 << ((a - PX0) & 7);
         }
         return;
     }
+    if(!all && s == 4) return;
     if(!all) {
         s /= 2;
         for(int k = 0; k < 4; k++) eq_fill(u + (k & 1) * s, v + (k >> 1) * s, s);
@@ -952,16 +1010,23 @@ static void eq_curve_part(int i)
             ln_end();
             return;
         }
+        moved_t *m = moved_of(moved_line, i, eq_part);
+        int dx, dy;
+        eq_coarse = gt_pan_quick;
+        if(gt_pan_quick && moved_by(m, &dx, &dy)) ln_from(m->p, dx, -dy);
         eq_p = parts ? malloc(EQ_PIECES * sizeof *eq_p) : NULL;
         eq_out = eq_p ? eq_keep : eq_line;
         if(!eq_walk(i)) gt_syntax_hit = true;
         if(eq_p) eq_chain();
         free(eq_p);
         eq_p = NULL;
-        ln_end();
+        eq_coarse = eq_only.on = false;
+        moved_keep(m, ln_end_keep());
         return;
     }
+    eq_coarse = gt_pan_quick;
     if(!eq_walk(i)) gt_syntax_hit = true;       /* no relation, or two (as a y= row with two: Syntax ERROR) */
+    eq_coarse = false;
 }
 
 //--- V110IMPLICIT (CG100+): Trace along an Equation row's curve ---------------------------------------------
@@ -1160,26 +1225,49 @@ static bool ineq_row(int i)
     return gt_fn[i].type == GT_EQ ? os_extras && eq_prep(i) && eq_rel : gt_fn[i].rel && (gt_fn[i].type == GT_Y || gt_fn[i].type == GT_X);
 }
 static uint32_t shade_shown;            /* the rows with a dot shaded (gt_empty_check) */
-static void fill_line(uint8_t *bits, int i, int w, int h, double const *rows)
+static double fill_at(bool x, int k, double *rows)
+{
+    if(x) return gx_at(2 * k + 1);
+    if(isnan(rows[k])) rows[k] = gt_row_y(PY0 + k);
+    return rows[k];
+}
+/* every: a quick frame's: the values of every third column (row) only. eq_only: the strip that came in, when it lies across them */
+static void fill_line(uint8_t *bits, int i, int w, int h, double *rows, int every)
 {
     /* a y= row column by column, an X= row row by row: where it holds is one side of its value, found by halving */
     bool y_t = gt_fn[i].type == GT_Y;
     int rel = gt_fn[i].rel, n = y_t ? h : w;
-    for(int c = 0; c < (y_t ? w : h); c++) {
-        bool ok;
-        double v = y_t ? gt_fval(i, gx[2 * c + 1], &ok) : gt_eval(gt_fn[i].e, 24, rows[c], &ok);
+    int c0 = 0, c1 = (y_t ? w : h) - 1;
+    if(eq_only.on) { c0 = y_t ? eq_only.x0 - PX0 : eq_only.y0 - PY0; c1 = y_t ? eq_only.x1 - PX0 : eq_only.y1 - PY0; }
+    bool ok = false;
+    double v = 0;
+    for(int c = c0; c <= c1; c++) {
+        if(work_stop()) return;
+        if((c - c0) % every == 0) v = y_t ? gt_fval(i, fill_at(true, c, rows), &ok) : gt_eval(gt_fn[i].e, 24, fill_at(false, c, rows), &ok);
         if(!ok) continue;
-        double const *t = y_t ? rows : gx;
-        int step = y_t ? 1 : 2, off = !y_t;
-        bool first = holds(rel, t[off], v), last = holds(rel, t[(n - 1) * step + off], v);
+        bool first = holds(rel, fill_at(!y_t, 0, rows), v), last = holds(rel, fill_at(!y_t, n - 1, rows), v);
         int a = 0, b = n - 1;           /* a is as the first, b as the last */
-        if(first != last) while(b - a > 1) { int m = (a + b) / 2; if(holds(rel, t[m * step + off], v) == first) a = m; else b = m; }
+        if(first != last) while(b - a > 1) { int m = (a + b) / 2; if(holds(rel, fill_at(!y_t, m, rows), v) == first) a = m; else b = m; }
         int from = first ? 0 : b, to = last ? n : a + 1;
         if(!first && !last) continue;
         if(first && !last) to = a + 1;
         if(!y_t) { eq_span(bits, c, from, to); continue; }
         uint8_t *p = bits + from * eq_stride + (c >> 3), b1 = 1 << (c & 7);
         for(int k = from; k < to; k++, p += eq_stride) *p |= b1;
+    }
+}
+/* the dots of a kept bitmap, for the window moved by dx, dy (moved_by) */
+static void bits_moved(uint8_t *to, uint8_t const *from, int h, int dx, int dy)
+{
+    int q = dx >> 3, s = dx & 7;
+    for(int r = 0; r < h; r++) {
+        if(r - dy < 0 || r - dy >= h) continue;
+        uint8_t const *f = from + (r - dy) * eq_stride;
+        uint8_t *t = to + r * eq_stride;
+        for(int k = 0; k < eq_stride; k++) {
+            int a = k + q, b = a + 1;
+            t[k] = (a >= 0 && a < eq_stride ? f[a] >> s : 0) | (s && b >= 0 && b < eq_stride ? f[b] << (8 - s) : 0);
+        }
     }
 }
 static void shade_inequalities(void)
@@ -1196,26 +1284,43 @@ static void shade_inequalities(void)
     if(!t || !all) { free(t); free(all); return; }
     gx = t; gy = t + 2 * wt + 1;
     double *rows = gy + 2 * ht + 1;
-    bool eqs = false;
-    for(int j = 0; j < m; j++) eqs |= gt_fn[ineq[j]].type == GT_EQ;
-    for(int k = 0; k <= 2 * (eqs ? wt : w); k++) gx[k] = frac_col_x(PX0 - .5 + k / 2.);
-    for(int k = 0; eqs && k <= 2 * ht; k++) gy[k] = frac_row_y(PY0 - .5 + k / 2.);
-    for(int k = 0; k < h; k++) rows[k] = gt_row_y(PY0 + k);
+    memset(t, 0xff, sizeof(double) * (2 * wt + 2 * ht + 2 + h));
     fill_all = m > 1 && !gt_set.intersect;
     bool memo = gt_memo(false);
     for(int j = 0; j < m; j++) {
         uint8_t *bits = all + j * nb;
-        if(gt_fn[ineq[j]].type != GT_EQ) { gt_memo(true); fill_line(bits, ineq[j], w, h, rows); gt_memo(false); continue; }
+        bool eq = gt_fn[ineq[j]].type == GT_EQ;
         eq_part = 0;
-        eq_prep(ineq[j]);
-        for(int n = eq_parts; eq_part < n; eq_part++) {
+        eq_parts = 1;
+        if(eq) eq_prep(ineq[j]);
+        moved_t *mv = eq_parts == 1 ? moved_of(moved_dots, ineq[j], 0) : NULL;
+        int dx, dy;
+        if(gt_pan_quick && moved_by(mv, &dx, &dy)) {
+            if(!eq && (gt_fn[ineq[j]].type == GT_Y ? dy : dx)) eq_only.on = false;      /* (each column's value again anyway) */
+            else bits_moved(bits, mv->p, h, dx, dy);
+        }
+        if(!eq) {
+            gt_memo(true);
+            fill_line(bits, ineq[j], w, h, rows, gt_pan_quick && !eq_only.on ? 3 : 1);
+            gt_memo(false);
+        }
+        eq_coarse = gt_pan_quick && !eq_only.on;
+        for(int n = eq ? eq_parts : 0; eq_part < n; eq_part++) {
             eq_prep(ineq[j]);
+            ev_box_hold(eq_txt);
             eq_bits = eq_part ? memset(all + m * nb, 0, nb) : bits;
             for(int v = PY0; v <= PY1; v += 64)
                 for(int u = PX0; u <= PX1; u += 64) eq_fill(u, v, 64);
             for(int k = 0; eq_part && k < nb; k++) bits[k] &= eq_bits[k];
+            ev_box_hold(NULL);
         }
         eq_part = 0;
+        eq_coarse = eq_only.on = false;
+        if(mv) {
+            uint8_t *keep = malloc(nb);
+            if(keep) memcpy(keep, bits, nb);
+            moved_keep(mv, keep);
+        }
     }
     gt_memo(memo);
     if(gt_set.intersect) {
@@ -1239,11 +1344,19 @@ static void shade_inequalities(void)
                 int b = all[j * nb + r * eq_stride + i] & ~two & odd;
                 for(uint16_t *p = to; b; b >>= 1, p++) if(b & 1) *p = col[j];
             }
-            for(int k = 0; two >> k; k++) if((two >> k) & 1) {
+            if(m == 2) {            /* (V200EQFAST: a chessboard: two passes of every other dot, no division) */
+                int first = (x0 + y) & 1 ? 0x55 : 0xaa;         /* where x + y - 1 is even */
+                uint16_t *p = to;
+                for(int b = two & first; b; b >>= 1, p++) if(b & 1) *p = col[0];
+                p = to;
+                for(int b = two & ~first; b; b >>= 1, p++) if(b & 1) *p = col[1];
+            }
+            else for(int k = 0; two >> k; k++) if((two >> k) & 1) {
                 uint8_t who[NFUNC];
                 int n = 0, x = x0 + 8 * i + k;
                 for(int j = 0; j < m; j++) if((all[j * nb + r * eq_stride + i] >> k) & 1) who[n++] = j;
-                to[k] = col[who[n == 4 ? !(x & 1) * 2 + !(y & 1) : (x + y - 1) % n]];
+                int at = x + y - 1;
+                to[k] = col[who[n == 4 ? !(x & 1) * 2 + !(y & 1) : n == 2 ? at & 1 : n == 3 ? at % 3 : at % n]];
             }
         }
     }
@@ -1501,7 +1614,6 @@ bool gt_pan_quick;
 typedef struct { uint32_t key; double x0, ux; int n; bool quick; double v[NSAMP]; uint8_t ok[NSAMP]; } samp_t;
 static samp_t *samp[NFUNC];
 static struct { int shift, n; bool use; double v[NSAMP]; uint8_t ok[NSAMP]; } sn;   /* the curve being drawn */
-static uint32_t samp_key;           /* gt_content_key() of this frame (draw_graph) */
 /* V1GRAPH: the same window drawn again (Trace, Sketch, Graph Solve, a popup closed: Full Screen's picture
    with and without the tab bar differs, so the kept picture is not the one) takes the kept values too: the
    same columns, the same values, so the same picture. The letters the plot leaves (x ...) are put back
@@ -1968,7 +2080,6 @@ static uint16_t *kept;
 static uint32_t kept_key, kept_wrote;
 static value_t kept_var[4];             /* what the plot left in T, Y, x, theta */
 static uint8_t const plot_var[4] = { 19, 24, 26, 27 };
-static bool keep_on;
 static uint32_t key_add(uint32_t h, void const *data, int size)
 {
     uint8_t const *b = data;
@@ -2063,7 +2174,7 @@ uint32_t gt_picture_key(void)
 void gt_graph_keep(bool on)
 {
     keep_on = on;
-    if(!on) { free(kept); kept = NULL; samp_free(); eq_kept_free(); ev_box_forget(); }
+    if(!on) { free(kept); kept = NULL; samp_free(); eq_kept_free(); ev_box_forget(); moved_free(); }
 }
 static bool graph_kept(void)
 {
@@ -2152,6 +2263,8 @@ static void mod_curves(void)
         if(gt_moves(i)) { if(gt_yfn(i)) y_curve(i, gt_fcol(i), gt_fn[i].style); else other_curve(i); }
 }
 
+static uint32_t moved_key;
+static bool drawn;                  /* it wasn't the kept picture */
 static void draw_graph_now(void)
 {
     bool mf = mod_fast();
@@ -2159,6 +2272,8 @@ static void draw_graph_now(void)
     if(!mf && graph_kept()) goto over;
     eval_wrote = 0;
     samp_key = content_key_tabs(true);     /* V1GRAPH: the values do not depend on the tab bar */
+    if(samp_key != moved_key) { moved_free(); moved_key = samp_key; }
+    drawn = true;
     samp_reused = false;
     if(mf && keep_on && !OS_SLOW && kept && kept_key == mod_key()) {     /* V110SLIDER */
         memcpy(gint_vram, kept, sizeof(uint16_t) * DWIDTH * DHEIGHT);
@@ -2477,6 +2592,12 @@ over:
     }
 }
 
+#ifdef M2_HOST
+/* (the simulator's clock stands still while it draws: SIM_GTSLOW=1 for the frames of a slow calculator) */
+#define GT_SLOW_ALWAYS (getenv("SIM_GTSLOW") != NULL)
+#else
+#define GT_SLOW_ALWAYS 0
+#endif
 /* V200STOP: AC while it is drawn (measured): "Break" over as much of it as there is, then the app's first screen. The
    pictures and values kept are half ones: dropped. x, T, Y and theta as they were */
 static void draw_graph(void)
@@ -2484,11 +2605,18 @@ static void draw_graph(void)
     if(work_leaving) return;
     value_t was[4];
     for(int i = 0; i < 4; i++) was[i] = ev_vars[plot_var[i]];
+    uint32_t t0 = cg_ms();
+    drawn = false;
     work_begin();
+    if(gt_key_stops) work_any_key();
     draw_graph_now();
     int how = work_end();
-    if(!how) return;
+    if(!how) {
+        if(drawn && !gt_pan_quick) { gt_slow = os_extras && (GT_SLOW_ALWAYS || cg_ms() - t0 >= GT_SLOW_MS); gt_stopped = false; }
+        return;
+    }
     for(int i = 0; i < 4; i++) ev_vars[plot_var[i]] = was[i];
+    if(how == WORK_KEY) { gt_stopped = true; return; }       /* (what is kept is from before, whole) */
     bool on = keep_on;
     gt_graph_keep(false);
     keep_on = on;
@@ -2527,11 +2655,14 @@ void gt_graph_screen(void)
 /* behind a popup the status bar has no "tab" chevron (measured) */
 void gt_behind_graph(void)
 {
-    if(!gt_graph_full) { draw_graph(); return; }
-    gt_no_tabs = true;
+    /* (V200EQFAST: the key that opens it ended the drawing: what is quick will do behind it) */
+    bool was = gt_pan_quick;
+    if(gt_stopped && gt_slow) gt_pan_quick = true;
+    gt_no_tabs = gt_graph_full;
     draw_graph();
     gt_no_tabs = false;
-    full_peek_mark();
+    gt_pan_quick = was;
+    if(gt_graph_full) full_peek_mark();
 }
 
 /* Behind a tool's popups: the graph without the tab bar or the status
@@ -3531,6 +3662,11 @@ void gt_zoom(int z)
    dots, + and - zoom about its middle by the In/Out factors; PAGE DOWN hides
    the tab bar, PAGE UP brings it back, and so does leaving the tab: any
    other key hides it too. */
+static bool has_eq(void)
+{
+    for(int i = 0; i < gt_nfn; i++) if(gt_fn[i].on && gt_fn[i].type == GT_EQ) return true;
+    return false;
+}
 void gt_graph_key(int k)
 {
     if(k == K_PGUP) { gt_graph_full = false; return; }
@@ -3547,7 +3683,7 @@ void gt_graph_key(int k)
     bool arrow = k == K_RIGHT || k == K_LEFT || k == K_UP || k == K_DOWN;
     if(arrow && os_extras)
         step = held >= GT_PAN_FAST_MS ? 144 : held > GT_PAN_MID2_MS ? 108 : held >= GT_PAN_MID_MS ? 72 : 36;
-    gt_pan_quick = arrow && held > 0;
+    gt_pan_quick = (arrow && held > 0) || (gt_slow && (arrow || ((k == K_PLUS || k == K_MINUS) && has_eq())));
     int dx = k == K_RIGHT ? step : k == K_LEFT ? -step : 0, dy = k == K_UP ? step : k == K_DOWN ? -step : 0;
     /* (V1APPS3, measured: the half window moves as far as the whole one would, 36 of its 378 dots) */
     double ux = (gt_xmax - gt_xmin) / (gt_split_live ? GW : GX1 - GX0), uy = (gt_ymax - gt_ymin) / (GY1 - GY0);
