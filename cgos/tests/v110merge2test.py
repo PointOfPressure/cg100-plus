@@ -144,9 +144,9 @@ _, s = run('HOME CATALOG {csv}')
 check('HOME search CSV: Save as CSV, Open a CSV first', rows(s[-1])[:2] == ['Save as CSV  My files', 'Open a CSV  My files'], rows(s[-1]))
 
 #--- 5. Help ---------------------------------------------------------------------------------------------------------
-_, s = run('SHIFT TOOLS' + ' RIGHT' * 30, app='calc')
+_, s = run('SHIFT TOOLS OK' + ' RIGHT' * 30, app='calc', SIM_HELP='1')
 allt = [x for seg in s for x in texts(seg)]
 check("Help: v110learn's Formulae line", any('Formulae: AQA' in x for x in allt))
-check("Help: v110daily's Every app part", any('Every app' in x for x in allt))
+check("Help: v110daily's Every app part", any('Every App' in x for x in allt))
 
 print('v110merge2test: passed %d of %d' % (passed, passed + failed))

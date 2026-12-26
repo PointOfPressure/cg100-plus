@@ -92,7 +92,8 @@ WAYS = [        # (what, keys, what the last key's frame does)
     ('... and back', PERIODIC + ' OK BACK', 'slide'),
     ('an element from the table', 'SQRT OK OK', 'slide'),
     ('Help from Calculate', 'OK SHIFT TOOLS', None),
-    ('... its next page', 'OK SHIFT TOOLS RIGHT', None),
+    ('... a part of it', 'OK SHIFT TOOLS OK', None),
+    ('... its next page', 'OK SHIFT TOOLS OK RIGHT', None),
     ('Settings by its key', '2 SHIFT SETTINGS', None),
     ('a menu\'s number', 'OK CATALOG 4', None),    ('TOOLS over an app', '4 TOOLS', 'slide'),
     ('System from HOME by its letter', 'TAN', 'slide'),
@@ -102,7 +103,7 @@ if want('ways'):
         check('%s moves (%s)' % (what, keys), k[-1] - {'JUMP'} and (not kind or kind in k[-1]), k[-1])
 
 if want('styles'):
-    jobs = [(keys, s) for keys in ('SQRT OK', PERIODIC + ' OK', 'OK SHIFT TOOLS RIGHT') for s in range(1, len(STYLES))]
+    jobs = [(keys, s) for keys in ('SQRT OK', PERIODIC + ' OK', 'OK SHIFT TOOLS OK RIGHT') for s in range(1, len(STYLES))]
     base = {k: run(k, 0).raw for k in {j[0] for j in jobs}}
     for (keys, s), r in zip(jobs, par(lambda j: run(j[0], j[1]), jobs)):
         check('%s, %s: steps, and the same screen at the end as without' % (keys, STYLES[s]), r.steps[-1] and r.raw == base[keys], len(r.steps[-1]))

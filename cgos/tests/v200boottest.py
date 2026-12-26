@@ -233,7 +233,7 @@ def main():
     build()
     new = to_image(E.FLASH, IMG, IMG1, WORK + '/new.flash')
     old5 = ['OK', 'wait=300'] * 5 + ['wait=500']                # 1.0.3's tour: a page shorter, no Full Screen row
-    oldon = old5 + E.TOUR_START_ON[len(E.TOUR):]
+    oldon = old5 + ['UP', 'wait=300', 'UP', 'wait=300', 'OK', 'wait=500', 'DOWN', 'wait=300', 'DOWN', 'wait=300', 'OK', 'wait=3000']      # (Start in CG100+ is two rows above Start there)
     pool = ThreadPoolExecutor(int(os.environ.get('CG_V200_JOBS', '6')))
     I = {'on': pool.submit(installed, 'on', new, MPM, G3A, E.TOUR_START_ON),
          'off': pool.submit(installed, 'off', new, MPM, G3A, E.TOUR_START_OFF),

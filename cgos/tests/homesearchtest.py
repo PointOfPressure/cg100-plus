@@ -169,7 +169,7 @@ check('AC in the search: HOME as it was', F('ac') == F('home right'))
 check('CATALOG in the search: HOME as it was', F('catalog again') == F('home right'))
 check('No Match, EXE, BACK: HOME as it was', F('no match back') == F('home pgdown'))
 check('BACK, then 3: Distribution', F('back then 3') == F('home 3'))
-check('TOOLS on HOME: Exit CG100+ first, then Search, the tour, Help (V200UX)', said(D('tools'))[-5:] == ['Tools', 'Exit CG100+', 'Search', 'Welcome Tour', 'CG100+ Help'], said(D('tools'))[-6:])
+check('TOOLS on HOME: Exit CG100+ first, then Search, the tour (V200UX); Help is off (V200ONB)', said(D('tools'))[-4:] == ['Tools', 'Exit CG100+', 'Search', 'Welcome Tour'], said(D('tools'))[-6:])
 # 4. + off: nothing on CATALOG, as the OS
 V = lambda n: van[n][0]
 check('+ off: CATALOG on HOME does nothing', V('v catalog') == V('v home') and SEARCH_TITLE not in said(van['v catalog'][1]))

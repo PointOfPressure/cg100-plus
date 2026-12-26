@@ -74,7 +74,7 @@ SHEETS = {
         ('HOME search CIRCLE', 'os', 'CATALOG ' + word('circle'), {}),
         ('its EXE', 'os', 'CATALOG ' + word('circle') + ' UP EXE', {}),
         ('HOME search INEQUALITY', 'os', 'CATALOG ' + word('inequality'), {}),
-        ('Help: Graph&Table', 'calc', 'SHIFT TOOLS ' + R(6) + ' DOWN' * 11, {}),
+        ('Help: Graph&Table', 'calc', 'SHIFT TOOLS OK ' + R(5) + ' DOWN' * 10, {'SIM_HELP': '1'}),
         ('from HOME: 5, typed, drawn', 'os', '5 ' + X + ' SQUARE PLUS ' + Y + ' SQUARE ' + LT + ' 9 EXE' + GR, {}),
         ('+ off: no Circle, Inequality', 'os', 'CATALOG ' + word('circle'), {'SIM_VANILLA': '1'}),
     ],

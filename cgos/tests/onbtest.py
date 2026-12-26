@@ -15,10 +15,9 @@ simulator counts the tour as shown unless SIM_ONBOARD=1 (then it keeps what was 
 3. skip      BACK on every page and HOME leave for HOME, the same frame as a start without the tour;
              OK on every page ends on HOME too (the last page's Start is lit first)
 4. once      the flag is saved when the tour is left any way; the next start goes straight to HOME
-5. choices   the last page: Power Mode (popup, saved, System > CG100+ shows it), Start in CG100+
-             (switch, saved, the loader's CUSTART.BIN written), Theme (the picker, saved), hints
-6. reopen    Help (SHIFT TOOLS in Calculate): OK opens the tour, BACK comes back to Help, EXE still
-             closes Help; search on HOME and in Calculate: welcome, tour, getting started... list
+5. choices   the last page, the settings in groups: Power Mode (popup, saved), Start in CG100+ (switch, saved, the
+             loader's CUSTART.BIN written), Theme (the picker, saved), Full Screen; the rest is in v200onbtest.py
+6. reopen    HOME's TOOLS and System > CG100+ open the tour, and it leaves them as they were; Help is a setting, off; search on HOME and in Calculate: welcome, tour, getting started... list
              "Welcome Tour" first and OK opens it; questions' words never list it
 7. vanilla   the extras off: never shown (the frame is vanilla HOME's), no Help, no search row
 8. frames    every page and the Help page against tests/onb_ref/ (--update writes them)
@@ -49,7 +48,7 @@ def check(name, ok, why=''):
 def sim(keys, app='os', extra=None, binary=SIM):
     env = dict(os.environ, SIM_APP=app, SIM_RAD='1', SIM_TEXTLOG='1', SIM_TEXTW='1', SIM_SLOW='1')
     for k in ('SIM_VANILLA', 'SIM_STORE', 'SIM_THEME', 'SIM_FULL', 'SIM_PANEL', 'SIM_FRAMEDIR', 'SIM_CLOCKLOG',
-              'SIM_PAUSELOG', 'SIM_BATT', 'SIM_OSHOOK', 'SIM_LOWER', 'SIM_ADVANCED', 'SIM_SEARCHLOG', 'SIM_ONBOARD', 'SIM_FULLDEF'):
+              'SIM_PAUSELOG', 'SIM_BATT', 'SIM_OSHOOK', 'SIM_LOWER', 'SIM_ADVANCED', 'SIM_SEARCHLOG', 'SIM_ONBOARD', 'SIM_FULLDEF', 'SIM_LINES', 'SIM_SMOOTHTEXT'):
         env.pop(k, None)
     env.update(extra or {})
     p = subprocess.run([binary] + keys.split(), env=env, capture_output=True, timeout=300)
@@ -144,7 +143,7 @@ def fresh(keys, cfg=None, extra=None, app='os', binary=SIM):
 
 
 TITLES = ['Welcome to CG100+', 'Keys that matter', 'Solve a Question', 'Also new in 2.0.0', "Casio's own screens",
-          'What do you study?', 'Your first choices']        # V200SUBJ: the subjects and their boards, a page of its own (v200subjtest.py)
+          'What do you study?', 'Make it yours']        # V200SUBJ: the subjects and their boards, a page of its own (v200subjtest.py)
 TO = [' '.join(['RIGHT'] * i) for i in range(7)]
 TOO = ' '.join(['OK'] * 6)                                         # OK alone to the last page (V200UX: Next is lit first on the subjects' page)
 NEW = {'SIM_SUBJ': 'fresh'}                                        # ... as somebody who leaves the subjects as they are: A-level Maths, no icons
@@ -277,95 +276,99 @@ for how in ('BACK', 'HOME', TOO + ' OK', TO[3] + ' BACK'):
         check('once: left with %s, the next two starts go straight to HOME' % how,
               'Welcome to CG100+' in e1 and o2 == HOME_FRAME and o3 == HOME_FRAME and title_of(e2) is None)
 
-# 5. choices ---------------------------------------------------------------------------------
+# 5. choices: the last page: the settings in five groups (V200ONB; tests/v200onbtest.py goes through all of them) -------------
+def group(n, more=''):
+    return (TO[6] + ' DOWN' * n + ' OK ' + more).strip()
+
+
+GROUPS = ['Look', 'Movement', 'Cursor', 'Typing and Reading', 'Extras']
 _, err, _, _ = fresh(TO[6])
 t = words(err)
-check('choices: Theme, Power Mode, Start in CG100+, Question on HOME and Start', all(k in t for k in ('Theme', 'Power Mode', 'Start in CG100+', 'Question on HOME', 'Start')), t)
-# V102 (Sayer, 19 Dec): Question on HOME is a choice, Off by default; On puts the cell on HOME
+check('choices: the five groups and Start', all(k in t for k in GROUPS + ['Start']), t)
+check('choices: Start lit first, and one line says that it can wait', any('now or in System' in s for s in t), t)
 out, err, cfg, _ = fresh(TO[6] + ' OK')
 check('choices: Question on HOME is Off unless chosen (HOME without the cell)', out == HOME_FRAME and (cfg is None or cfg[12 + HQ] == 0), cfg and cfg[12 + HQ])
-out, err, cfg, _ = fresh(TO[6] + ' UP OK DOWN OK')
-check('choices: Question on HOME OK: On, saved, HOME has the cell', cfg and cfg[12 + HQ] == 1 and out != HOME_FRAME and out == sim('', extra=NEW)[0], cfg and cfg[12 + HQ])
-out, err, cfg, _ = fresh(TO[6] + ' UP OK OK DOWN OK')
-check('choices: ... OK again: Off', cfg and cfg[12 + HQ] == 0 and out == HOME_FRAME)
-check('choices: the values shown (Light, Normal)', 'Light' in t and 'Normal' in t, t)
-check('choices: Start lit first, its hint', any('any time in System' in s for s in t), t)
-for k, hint in ((5, 'Light is Casio'), (4, 'the whole panel'), (3, 'quicker answers'), (2, 'switches on in CG100+'), (1, 'Question on HOME'), (0, 'any time in System')):
-    for full in ('', '1'):
-        _, err, _, _ = fresh((TO[6] + ' UP' * k).strip(), extra={'SIM_FULL': full} if full else None)
-        r = rights(err)
-        check('choices: UP x%d%s: the hint "%s", inside the screen' % (k, ' (Full Screen)' if full else '', hint),
-              any(hint in s for s in words(err)) and r and max(r) <= W_SCREEN - 4, (words(err), max(r or [0])))
 _, err, _, _ = fresh(TO[6] + ' DOWN')
-check('choices: DOWN from Start goes round to Theme', any('Light is Casio' in s for s in words(err)))
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK')
+check('choices: DOWN from Start goes round to Look, and says what is in it', any(s.startswith('Theme, Full Screen') for s in words(err)), words(err))
+out, err, cfg, _ = fresh(group(5, 'OK HOME'))
+check('choices: Question on HOME OK: On, saved, HOME has the cell', cfg and cfg[12 + HQ] == 1 and out != HOME_FRAME and out == sim('', extra=NEW)[0], cfg and cfg[12 + HQ])
+out, err, cfg, _ = fresh(group(5, 'OK OK HOME'))
+check('choices: ... OK again: Off', cfg and cfg[12 + HQ] == 0 and out == HOME_FRAME)
+out, err, cfg, _ = fresh(group(5, 'DOWN DOWN DOWN OK'))
 check('choices: OK on Power Mode opens its choices', 'Power Mode:' in words(err) and 'Fast' in words(err), words(err))
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK DOWN OK')       # (the list opens on Normal: CRITHOMEFIX)
+out, err, cfg, _ = fresh(group(5, 'DOWN DOWN DOWN OK DOWN OK'))       # (the list opens on Normal: CRITHOMEFIX)
 check('choices: Fast picked: saved', cfg and cfg[12 + PM] == 2, cfg and cfg[12 + PM])
 check('choices: ... shown on the page', 'Fast' in words(err), words(err))
-with tempfile.TemporaryDirectory() as st:
-    e = {'SIM_STORE': st, 'SIM_ONBOARD': '1'}
-    sim(TO[6] + ' UP UP UP OK DOWN OK DOWN DOWN DOWN OK', extra=e)   # Fast, then Start
-    _, e2 = sim('TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN', extra=e)            # Power Properties, Power Mode lit
-    check('choices: Power Properties shows the Power Mode picked', 'Fast' in words(e2), words(e2))
-out, err, cfg, cs = fresh(TO[6] + ' UP UP OK')
-check('choices: Start in CG100+ OK: On, saved, the loader\'s file written',
-      cfg and cfg[12 + BS] == 1 and cs is not None and cs.startswith(b'CUSTART1'), (cfg and cfg[12 + BS], cs))
-out, err, cfg, cs = fresh(TO[6] + ' UP UP OK OK')
+out, err, cfg, _ = fresh(group(5, 'DOWN DOWN DOWN OK BACK'))
+check('choices: BACK in the Power Mode popup: the group, Normal kept', 'Extras' in words(err) and (cfg is None or cfg[12 + PM] == 1))
+out, err, cfg, cs = fresh(group(5, 'UP OK'))
+check('choices: Start in CG100+ OK: On, saved, the start file written', cfg and cfg[12 + BS] == 1 and cs is not None and cs.startswith(b'CUSTART1'), (cfg and cfg[12 + BS], cs))
+out, err, cfg, cs = fresh(group(5, 'UP OK OK'))
 check('choices: ... OK again: Off, no file', cfg and cfg[12 + BS] == 0 and cs is None)
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP UP UP OK')
+out, err, cfg, _ = fresh(group(1, 'OK'))
 check('choices: OK on Theme opens the picker', title_of(err) != TITLES[6] and 'Theme' in words(err), words(err))
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP UP UP OK RIGHT OK')
-check('choices: a theme picked: saved, back on the page', cfg and cfg[12 + TH] != 0 and title_of(err) == TITLES[6], (cfg and cfg[12 + TH], title_of(err)))
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP UP UP OK BACK')
-check('choices: BACK in the picker: back on the page, Light kept', (cfg is None or cfg[12 + TH] == 0) and title_of(err) == TITLES[6])
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP UP UP OK HOME')
+out, err, cfg, _ = fresh(group(1, 'OK RIGHT OK'))
+check('choices: a theme picked: saved, back in the group', cfg and cfg[12 + TH] != 0 and 'Look' in words(err), (cfg and cfg[12 + TH], words(err)))
+out, err, cfg, _ = fresh(group(1, 'OK BACK BACK'))
+check('choices: BACK in the picker, BACK: the groups, Light kept', (cfg is None or cfg[12 + TH] == 0) and title_of(err) == TITLES[6])
+out, err, cfg, _ = fresh(group(1, 'OK HOME'))
 check('choices: HOME in the picker: HOME, the flag saved', out == HOME_FRAME and cfg and cfg[12 + WEL] == VERSION)
-_, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK BACK')
-check('choices: BACK in the Power Mode popup: the page, Normal kept', title_of(err) == TITLES[6] and (cfg is None or cfg[12 + PM] == 1))
+
+# every row of every group, in Casio's frame and in Full Screen: what it is stands under it (the cursor's have their example there), all inside
+SHOWN = {1: ['Theme', 'Full Screen', 'Power-off', 'Start-up', 'Behind Menus'], 2: ['Opening Animations', 'Selector Animation', 'Animation Speed'],
+         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Smooth Text', 'Large Text', 'Colour-blind Safe'],
+         5: ['Question on HOME', 'CG100+ Help', 'Graph Lines', 'Power Mode', 'Start in CG100+']}
+for n, names in SHOWN.items():
+    for k, name in enumerate(names):
+        for full in ('', '1'):
+            _, err, _, _ = fresh(group(n, 'DOWN ' * k), extra=dict({'SIM_ANIMDEF': '1'}, **({'SIM_FULL': full} if full else {})))
+            r, ts = rights(err), texts(err)
+            hint = [s for x, y, s in ts if 165 <= y <= 180 and x < 60]
+            check('choices: %s, %s%s: its line, inside the screen, over the keys' % (GROUPS[n - 1], name, ' (Full Screen)' if full else ''),
+                  name in words(err) and (n == 3 or len(hint) == 1) and r and max(r) <= (392 if full else W_SCREEN - 4) and any(s.strip() == 'Start' for s in words(err)), (hint, max(r or [0]), words(err)))
 
 # V110FIXES (Sayer, 21 Dec): Full Screen is a choice, On for a new setup (no CG100P.CFG), an existing file's value kept
 FD = {'SIM_FULLDEF': '1'}
 FHOME = sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1'))[0]
-out, err, cfg, _ = fresh(TO[6], extra=FD)
-check('full: a new setup starts in Full Screen, the row under Theme', ppm(out)[:2] == (396, 224) or 'Full Screen' in words(err), words(err))
-check('full: the row is second, under Theme', words(err).index('Full Screen') in (2, 3), words(err))
+out, err, cfg, _ = fresh(group(1), extra=FD)
+check('full: a new setup starts in Full Screen, the row under Theme', [w for w in words(err) if w in ('Theme', 'Full Screen')] == ['Theme', 'Full Screen'], words(err))
 out, err, cfg, _ = fresh(TO[6] + ' OK', extra=dict(FD, SIM_PANEL='1'))
 check('full: Start keeps it On: saved, HOME in Full Screen', cfg and cfg[6] == 1 and out == FHOME, cfg and cfg[6])
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP UP OK DOWN DOWN DOWN DOWN OK', extra=dict(FD, SIM_PANEL='1'))
+out, err, cfg, _ = fresh(group(1, 'DOWN OK HOME'), extra=dict(FD, SIM_PANEL='1'))
 check('full: OK on it: Off, saved, HOME in Casio\'s frame', cfg and cfg[6] == 0 and out == sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_PANEL='1'))[0], cfg and cfg[6])
-_, _, cfg2, _ = fresh(TO[6] + ' UP UP UP UP OK OK DOWN DOWN DOWN DOWN OK', extra=FD)
+_, _, cfg2, _ = fresh(group(1, 'DOWN OK OK HOME'), extra=FD)
 check('full: OK twice: On', cfg2 and cfg2[6] == 1, cfg2 and cfg2[6])
 off_cfg = cfg
 out, err, cfg, _ = fresh('', cfg=off_cfg, extra=dict(FD, SIM_PANEL='1'))
 check('full: an existing CG100P.CFG with it Off stays Off (no tour again)', title_of(err) is None and out == sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_PANEL='1'))[0])
 out, err, cfg, _ = fresh('', cfg=cfg2, extra={'SIM_PANEL': '1'})
 check('full: an existing CG100P.CFG with it On stays On', title_of(err) is None and out == FHOME)
-for th in ('Light', 'Dark', 'OLED', 'Femboy Dark'):
-    out, err, _, _ = fresh(TO[6] + ' UP UP UP UP', extra=dict(FD, SIM_THEME=th))
-    r = rights(err)
-    check('full: %s: the page fits, the hint above the button' % th, r and max(r) <= 392
-          and max(y for x, y, s in texts(err) if 'whole panel' in s) + 16 <= min(y for x, y, s in texts(err) if s == 'Start') + 1,
-          [(y, s) for x, y, s in texts(err)][-4:])
 o2, e2 = sim('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN', extra=dict(FD, SIM_HOMEQ='0'))
 check('full: the same setting is in System > Display Settings', 'Full Screen' in words(e2))
 
 # 6. reopen ----------------------------------------------------------------------------------
-_, err = sim('SHIFT TOOLS', 'calc')
-check('reopen: Help says OK opens the tour', 'OK opens the welcome tour' in words(err), words(err))
-_, err = sim('SHIFT TOOLS OK', 'calc')
-check('reopen: Help, OK: the tour', title_of(err) == TITLES[0], title_of(err))
-_, err = sim('SHIFT TOOLS OK RIGHT RIGHT', 'calc')
+_, err = sim('TOOLS 3')
+check("reopen: HOME's TOOLS, 3: the tour", title_of(err) == TITLES[0], title_of(err))
+_, err = sim('TOOLS 3 RIGHT RIGHT')
 check('reopen: ... its pages', title_of(err) == TITLES[2])
-_, err = sim('SHIFT TOOLS OK RIGHT BACK', 'calc')
-check('reopen: BACK: Help again', 'CG100+ Help' in words(err), words(err))
-_, err = sim('SHIFT TOOLS OK ' + TOO + ' OK', 'calc')
-check('reopen: Start: Help again', 'CG100+ Help' in words(err), words(err))
-o1, _ = sim('SHIFT TOOLS EXE', 'calc')
+CGP = 'TAN UP OK '                      # System > CG100+
+_, err = sim(CGP + 'UP UP OK')
+check('reopen: System > CG100+ > Welcome Tour', title_of(err) == TITLES[0], title_of(err))
+o1, _ = sim(CGP + 'UP UP')
+o2, err = sim(CGP + 'UP UP OK ' + TOO + ' DOWN DOWN OK BACK BACK')
+check('reopen: ... a group opened in it, BACK, BACK: that page as it was, the same row lit', o1 == o2 and 'CG100+' in words(err), words(err))
+o2, _ = sim(CGP + 'UP UP OK ' + TOO + ' OK')
+check('reopen: ... Start: the same', o1 == o2)
+# V200ONB: Help is a setting, off: no page, no row, and the tour doesn't speak of it (tests/v200onbtest.py has the rest)
+o1, err = sim('SHIFT TOOLS', 'calc')
 o2, _ = sim('', 'calc')
-check('reopen: EXE still closes Help', o1 == o2)
-_, err = sim('TOOLS UP OK OK', 'calc')
-check('reopen: Help from TOOLS, OK: the tour', title_of(err) == TITLES[0], title_of(err))
+check('reopen: Help is off: SHIFT TOOLS does nothing in Calculate', o1 == o2, words(err))
+_, err = sim('SHIFT TOOLS', 'calc', {'SIM_HELP': '1'})
+check('reopen: ... on: its list, without the tour in it', 'CG100+ Help' in words(err) and 'Typing' in words(err) and not any('tour' in s for s in words(err)), words(err))
+_, err, _, _ = fresh(TO[1])
+check('reopen: the page of keys has no Help in it', not any('Help' in s for s in words(err)), words(err))
+_, err, _, _ = fresh(TO[1], extra={'SIM_HELP': '1'})
+check('reopen: ... but with Help on', any('Help' in s for s in words(err)), words(err))
 for q in ('welcome', 'tour', 'getting started', 'getting', 'introduction', 'tutorial', 'guide'):
     _, err = sim('CATALOG ' + word(q))
     rows = [s for x, y, s in texts(err) if y > 40 and not s.startswith('Search:')]
@@ -400,10 +403,10 @@ check('src: main.c shows the tour at start', 'onb_first_start();' in open('../sr
 REF = 'onb_ref'
 os.makedirs(REF, exist_ok=True)
 shots = [('page%d' % (i + 1), TO[i], 'os', {'SIM_ONBOARD': '1'}) for i in range(7)]
-shots += [('page7-power-mode', TO[6] + ' UP UP', 'os', {'SIM_ONBOARD': '1'}),
+shots += [('page7-look', TO[6] + ' DOWN OK', 'os', {'SIM_ONBOARD': '1'}),
           ('page1-fullscreen', '', 'os', {'SIM_ONBOARD': '1', 'SIM_FULL': '1'}),
           ('page2-dark', TO[1], 'os', {'SIM_ONBOARD': '1', 'SIM_THEME': 'dark'}),
-          ('help-first', 'SHIFT TOOLS', 'calc', {}),
+          ('help-first', 'SHIFT TOOLS', 'calc', {'SIM_HELP': '1'}),
           ('search-welcome', 'CATALOG ' + word('welcome'), 'os', {})]
 shots += [('six-page%d' % i, TO[i - 1], 'os', {'SIM_ONBOARD': '1', 'told': '1'}) for i in (1, 5, 6)]
 shots += [('six-page5-fullscreen', TO[4], 'os', {'SIM_ONBOARD': '1', 'SIM_FULL': '1', 'told': '1'})]
@@ -463,6 +466,7 @@ def same_as_sim(shot, out):
 
 ready = all(os.path.exists(p) for p in (CGEMU, FLASH, MPM, NORMAL))
 EMU = [('first', 'wait=1500', NORMAL), ('last', 'wait=1500 ' + TO[6], NORMAL),
+       ('group', 'wait=1500 ' + group(5, 'DOWN DOWN'), NORMAL),
        ('again', 'wait=1500 BACK wait=1500 TOOLS wait=1500 1 wait=3000 EXE wait=4000', NORMAL),
        ('giac-page3', 'wait=1500 ' + TO[2], GIACB)]
 if ready:
@@ -484,6 +488,8 @@ if ready:
     check('emulator: ... started again, the tour from HOME\'s TOOLS: six pages still', ok, why)
     ok, why = same_as_sim(got['last'], sim(TO[6], extra=FS)[0])
     check('emulator: the last page, as the simulator\'s', ok, why)
+    ok, why = same_as_sim(got['group'], sim(group(5, 'DOWN DOWN'), extra=FS)[0])
+    check('emulator: a group of its settings, with the example of Graph Lines, as the simulator\'s', ok, why)
     # (V200COUNTRY: a new CG100+ takes the OS's country: International in this flash)
     ok, why = same_as_sim(got['again'], sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1', SIM_COUNTRY='int'))[0])
     check('emulator: BACK, Exit CG100+, started again: HOME (the flag read back from storage)', ok, why)

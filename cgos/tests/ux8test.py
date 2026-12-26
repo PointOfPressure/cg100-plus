@@ -179,7 +179,7 @@ SCREENS = [
     ('By Substitution', TI + 'EXE ', 'calc', 4),
     ('Mean Value', TI + 'DOWN DOWN DOWN EXE ', 'calc', 4),
     ('Binomial Expansion', TE + 'EXE ', 'calc', 5),   # NOV1FIX2: Bracket, Terms, Power of x; V200BINOM: Coefficient, In front
-    ('R Form', 'TOOLS UP UP UP EXE ', 'calc', 3),
+    ('R Form', 'TOOLS UP UP EXE ', 'calc', 3),
     ('Series Sum', 'TOOLS 2 ', 'recur', 3),
     ('Induction', 'TOOLS 3 ', 'recur', 2),
     ('Linearise', 'NEXTTAB TOOLS 2 ', 'stat', 5),

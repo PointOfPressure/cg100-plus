@@ -121,7 +121,7 @@ off = bytearray(cfg); off[8 + 4 + LOWER] = 0; resum(off)
 open(os.path.join(d, 'CG100P.CFG'), 'wb').write(off)
 rc, out, err = sim(alpha('A'), SIM_STORE=d)
 check('lower-savedoff', rc == 0 and not lines(err, 'SHOWN'), 'a file saved with it Off: capitals')
-rc, out, err = sim('SHIFT TOOLS RIGHT RIGHT RIGHT RIGHT RIGHT', **{})
+rc, out, err = sim('SHIFT TOOLS DOWN DOWN DOWN DOWN OK', SIM_APP='calc', SIM_HELP=1)      # (V200ONB: a list of its parts, a setting)
 check('lower-help', 'Lowercase Letters' in ' '.join(t for _, _, t in lines(err, 'TEXT')),
       'the Help page names the setting')
 

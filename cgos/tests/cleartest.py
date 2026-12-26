@@ -113,7 +113,7 @@ check('back', has(t, 'Y1') or has(t, '\\xe6\\xf11'), 'BACK after a held pan: the
 t = texts(G + GR + ' RIGHT:700 TOOLS 3 RIGHT RIGHT')
 check('back-trace', has(t, 'X=') and has(t, 'Y='), 'Trace after a held pan')
 # 24. the help says nothing of Explore
-t = texts('SHIFT TOOLS ' + N('RIGHT', 6), {'SIM_APP': 'calc'})
+t = texts('SHIFT TOOLS ' + N('DOWN', 5) + ' OK', {'SIM_APP': 'calc', 'SIM_HELP': '1'})      # (V200ONB: Help is a list of its parts, and a setting)
 check('help', not has(t, 'Explore') and has(t, 'Show Working'), 'the help: no Explore, Graph Solve\'s Show Working')
 # 25-26. + off: Casio's own (no Show Working, 36-dot steps however long it is held)
 t = texts(G + GR + ' TOOLS 2 1 OK TOOLS', vanilla=True)

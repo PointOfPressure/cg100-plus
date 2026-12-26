@@ -531,7 +531,13 @@ static int home_pick(void)
             /* V200UX: what HOME had only as a key or a search row, in a list. Exit is first: TOOLS OK leaves, as with the + off */
             static popitem_t const items[] = { { "Exit CG100+", 0, 0 }, { "Search", 0, 0 }, { "Welcome Tour", 0, 0 },
                 { "CG100+ Help", 0, 0 }, { "Recent Apps", 0, POP_CHEVRON } };
-            int const t = popup_list("Tools", items, recent[0] < 0 ? 4 : 5, 0, draw_screen), it = cell_item(sel);
+            /* (V200ONB: Help only if it is wanted) */
+            popitem_t shown[5];
+            int n = 0;
+            for(int i = 0; i < 5; i++) if(i == 3 ? set_v[SI_HELP] : i != 4 || recent[0] >= 0) shown[n++] = items[i];
+            int t = popup_list("Tools", shown, n, 0, draw_screen);
+            int const it = cell_item(sel);
+            if(t == 3 && !set_v[SI_HELP]) t = 4;
             was = -1;
             if(t == 0) return HOME_EXIT;
             if(t == 1) k = K_CATALOG;

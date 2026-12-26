@@ -280,7 +280,7 @@ check('Exact Values in degrees with Calculate in radians', '30\x9c' in run(F + '
 for w, want in (('must know', 'Must Know'), ('gcse formulae', 'Formulae Sheet')):
     r = run(['HOME', 'CATALOG'] + word(w) + ['EXE'], GCSE)
     check('HOME search %s opens %s' % (w.upper(), want), want in r['t'], j(r))
-h = run('HOME EXE SHIFT TOOLS' + ' PGDOWN' * 40, GCSE)['all']
+h = run('HOME EXE SHIFT TOOLS OK' + ' PGDOWN PGDOWN PGDOWN RIGHT' * 13, GCSE, SIM_HELP='1')['all']
 check('Help says what GCSE has', 'the sheet you get in the GCSE exam' in h and 'formulae booklet' not in h)
 
 #--- 5. right with Edexcel and GCSE ----------------------------------------------------------------------------------

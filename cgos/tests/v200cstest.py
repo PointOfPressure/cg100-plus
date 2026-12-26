@@ -584,7 +584,7 @@ def rates():
 @test
 def mistakes():
     err = lambda *w: lambda o: None if o.err and all(x in o.err for x in w) else 'wanted an error with %r' % (w,)
-    has = lambda *w: lambda o: None if not o.err and all(x in o.raw for x in w) else 'wanted %r' % (w,)
+    has = lambda *w: lambda o: None if not o.err and all(x in re.sub(r'\n#\+ *', ' ', o.raw) for x in w) else 'wanted %r' % (w,)
     names = subprocess.run([SIM, 'SQUARE'], capture_output=True, env=dict({k: v for k, v in env.items() if k != 'SIM_CSSTDIN'}, SIM_CSLIST='1')).stderr.decode('latin1').split('\n')
     l = [(s, err()) for s in ('Simplify;', 'Truth Table;', 'Are They Equal?;;', 'Expression from a Table;1;', 'Assembly Language;;;0;0;1;', 'Pseudocode;;', 'Sort a List;;0;0', 'Search a List;;;0',
          'Graphs, Dijkstra;;;0;0;A;B', 'Trees;0;;', 'Reverse Polish (RPN);0;', 'Reverse Polish (RPN);1;', 'Hash Table;;10;0', 'Vectors, Dot Product;;;;;', 'Finite State Machine;01;S0;S0;', 'Turing Machine;1;S0;1;SH;',

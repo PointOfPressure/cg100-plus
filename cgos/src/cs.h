@@ -86,7 +86,7 @@ void cs_say(char const *fmt, ...) __attribute__((format(printf, 1, 2)));
 void cs_note(char const *fmt, ...) __attribute__((format(printf, 1, 2)));      /* blue */
 void cs_answer(char const *fmt, ...) __attribute__((format(printf, 1, 2)));
 void cs_working(void);
-void cs_put(int kind, char const *s);                   /* one line as it is, not wrapped: 0 black, 1 blue, 2 answer */
+void cs_put(int kind, char const *s);                   /* one line as it is: 0 a letter a cell and not wrapped (code, columns of digits), 1 blue, 2 answer */
 void cs_row(char const *lab, char const *bits, int width);
 bool cs_err(char const *l1, char const *l2);            /* returns false */
 /* A table with its lines drawn: the heads, then every cell from left to right; cs_tab_end sets the widths and writes it */

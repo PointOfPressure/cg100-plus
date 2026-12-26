@@ -19,10 +19,10 @@ cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
 critgraphfixtest 556 16 19 image
-crithomefixtest 231 0 9
+crithomefixtest 233 0 9
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 5 image
-critsubjectsfixtest 74 1 3 image
+critsubjectsfixtest 75 0 3
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -45,8 +45,8 @@ fix7mechtest 78 0 9
 fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
-gcseboardtest 268 16 50 image
-gcsecardtest 121 0 23
+gcseboardtest 268 16 60 image
+gcsecardtest 121 0 20
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 giacparttest 0 0 0 image giac emulator
@@ -57,22 +57,22 @@ gt5test 9 19 2 image
 gttest2 2 97 11 image
 homes2test 177 71 4 image
 homes3test 242 98 4 image
-homes4test 248 120 5 image
+homes4test 248 120 4 image
 homesearchtest 47 1 3 image
 imp2test 306 0 18
 inflate64test 22 0 29
 inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
-latecalltest 15 0 3
-latetest 2039 0 482
-lettertest 3264 542 233 image
+latecalltest 18 0 3
+latetest 2057 0 532
+lettertest 3264 542 236 image
 leveltest 56 0 3
 listtest 589 43 7 image
 loadertest 9 0 0
 mattest 3205 60 11 image
 memfilestest 262 0 12
-menunumtest 608 0 68
+menunumtest 608 0 72
 nb1test 57 0 2
 noexamtest 7 0 1
 noparttest 96 0 5
@@ -96,14 +96,14 @@ nov4fix3test 36 0 3
 numineqtest 0 72 4 image
 oct21mechtest 38 0 3
 oct21stattest 109 0 8
-onbtest 178 20 5 image emulator
-opt1test 177 229 25 image
+onbtest 203 21 7 image emulator
+opt1test 177 229 28 image
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
 partsgiactest 0 0 0 image giac emulator
 partstest 0 0 0 image emulator
 perf2test 14 34 1 image
-pfix1test 46 21 2 image
+pfix1test 46 21 1 image
 pfix2test 66 45 2 image
 pfix3test 40 32 2 image
 pfix4test 62 44 2 image
@@ -137,10 +137,10 @@ titletest 40 0 2
 toktest 520 27 27 image
 tpl1test 95 49 2 image
 unlztest 132 0 32
-ux2test 37 97 10 image
+ux2test 37 97 9 image
 ux6test 941 32 19 image
 ux7test 79 30 2 image
-ux8test 109 5 6 image
+ux8test 109 5 5 image
 ux9test 16 39 1 image
 uxtest 496 20 12 image
 v101apptest 93 0 3
@@ -172,21 +172,21 @@ v110colourtest 0 0 1 image emulator private
 v110conictest 112 0 25
 v110dailytest 81 0 4
 v110edexceltest 126 26 10 image
-v110filestest 37 2 5 image installer
-v110fixtest 95 0 4
+v110filestest 37 2 6 image installer
+v110fixtest 98 0 4
 v110fmmechtest 195 0 15
 v110fmpuretest 154 0 12
 v110fmstatstest 164 0 14
 v110geomtest 73 3 63 image
 v110idletest 0 54 0 image emulator
-v110implicittest 66 14 27 image
+v110implicittest 66 14 38 image
 v110keystest 54 1430 116 image
-v110learntest 116 5 17 image
+v110learntest 116 5 16 image
 v110linktest 54 0 48
 v110maths1test 118 0 8
 v110maths2test 119 0 9
 v110maths3test 80 0 7
-v110merge2test 48 8 21 image
+v110merge2test 48 8 22 image
 v110mergetest 35 1 4 image
 v110mythemetest 157 0 167
 v110ontest 20 5 5 image
@@ -213,7 +213,7 @@ v1smalltest 45 2 708 image
 v1solve2test 79 0 3
 v1solvetest 127 0 4
 v1trigtest 142 0 3
-v200animalltest 67 0 97
+v200animalltest 68 0 70
 v200animtest 165 2 117 image emulator
 v200aqafmtest 208 0 7
 v200aqamathstest 79 0 3
@@ -221,6 +221,7 @@ v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
 v200carettest 327 0 114
+v200carettest 307 0 102
 v200catbacktest 0 1 0 image
 v200charstest 134 0 4
 v200countrytest 53 0 3 emulator
@@ -232,6 +233,7 @@ v200edgestest 669 86 224 image
 v200eqfastemutest 0 1 0 image
 v200eqfasttest 190 120 10 image
 v200fmoptstest 156 0 13
+v200fonttest 169 0 23
 v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
@@ -244,6 +246,7 @@ v200kinbigtest 7248 0 4
 v200kinfixtest 132 0 5 image
 v200langtest 16 11 7 image
 v200notefindtest 48 0 5
+v200onbtest 385 0 23
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
 v200pridetest 297 0 23
@@ -259,6 +262,7 @@ v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
 v200subjtest 367 2 12 counter
 v200syruptest 86 0 2
+v200subjtest 367 2 13 counter
 v200teartest 0 235 0 image
 v200timetest 90 0 4
 v200triangletest 76 0 4
