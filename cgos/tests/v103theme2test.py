@@ -101,7 +101,8 @@ OLD = ['Light', 'Dark', 'Casio Unlocked', 'High Contrast', 'Midnight', 'Ocean', 
        'Solarized Light', 'Solarized Dark', 'Mono', 'Mint', 'Femboy', 'Arctic', 'Grape', 'Coffee', 'Paper',
        'Neon', 'Lavender', 'Amber', 'Sky', 'Slate', 'OLED']
 NEW = ['Femboy Dark', 'Ember', 'Blueprint', 'Lemon', 'Retro', 'High Contrast Dark',
-       'Gay', 'Gay Dark', 'Syrup']      # (GAYTHEME, SYRUP)
+       'Gay', 'Gay Dark', 'Syrup',      # (GAYTHEME, SYRUP)
+       'Trans', 'Trans Dark', 'Lesbian', 'Lesbian Dark', 'Bi', 'Bi Dark', 'Nonbinary', 'Nonbinary Dark', 'Pride', 'Pride Dark']      # (V200PRIDE)
 check('the 23 palettes before keep their places', ORDER[:23] == OLD, ORDER[:23])
 check('the new palettes come after them, in order', ORDER[23:] == NEW, ORDER[23:])
 check('Light is Casio\'s black and white', (PAL['Light']['bg'], PAL['Light']['ink'], PAL['Light']['sel']) == (0xffff, 0, 0))
@@ -120,7 +121,7 @@ for n in NEW:
     check('%s is well apart from every other palette (page, ink, bar, lit row, accent)' % n, d >= 40, '%.1f' % d)
 FD = 'Femboy Dark' if 'Femboy Dark' in PAL else 'Femboy'       # (THEME_SIM=main's: none)
 check('Femboy Dark has Femboy\'s extras', FD in NEW and PAL[FD]['ex'] and PAL['Femboy']['ex'])
-check('only the four Femboys and Syrup have extras', [n for n in ORDER if PAL[n]['ex']] == ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark', 'Syrup'])
+check('only the LGBTQ+ themes and Syrup have extras', [n for n in ORDER if PAL[n]['ex']] == ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark'] + NEW[8:])
 fd = PAL[FD]
 check('Femboy Dark: a near-black page', lum(rgb(fd['bg'])) < 0.01, '%.4f' % lum(rgb(fd['bg'])))
 for a, b in (('ink', 'bg'), ('bar_ink', 'bar'), ('sel_ink', 'sel'), ('accent', 'bg'), ('muted', 'bg')):
@@ -239,14 +240,19 @@ for t, s, shown, chk, bad in par(bluejob, [(t, s) for t in range(1, len(ORDER)) 
 # --- 5. the Theme picker -----------------------------------------------------------------------------------
 dark = lambda n: lum(rgb(PAL[n]['bg'])) < lum(rgb(PAL[n]['ink']))
 PICK = [n for n in ORDER if not PAL[n]['ex'] and not dark(n)] + [n for n in ORDER if not PAL[n]['ex'] and dark(n)] \
-    + [n for n in ORDER if PAL[n]['ex']]
+    + ['LGBTQ+', 'Syrup']
+# V200PRIDE: the row LGBTQ+ (lit: the theme in use, Light, stays) opens the section's own list
+SECTION = [n for n in ORDER if PAL[n]['ex'] and n != 'Syrup']
+SHOWS = {'LGBTQ+': 'Light'}
+WAY = {n: ['DOWN'] * k for k, n in enumerate(PICK)}
+WAY.update({n: WAY['LGBTQ+'] + ['OK'] + ['DOWN'] * k for k, n in enumerate(SECTION)})
 ROUTE = ['TAN'] + ['DOWN'] * 4 + ['EXE', 'DOWN'] + ['OK']
 ROW0, PITCH = 48, 24
 
 
 def names(log):
     t = re.findall(r'^TEXT (\d+) (\d+) (.*)$', log, re.M)
-    i = max(k for k, (x, y, s) in enumerate(t) if s == 'Theme' and y == '24')
+    i = max(k for k, (x, y, s) in enumerate(t) if s in ('Theme', 'LGBTQ+') and (x, y) == ('0', '24'))
     return [(int(y), s) for x, y, s in t[i + 1:] if x == '80']
 
 
@@ -265,13 +271,13 @@ for i, (y, s) in enumerate(rows):
     check('the picker: %s\'s chip shows its page' % s, ok, dominant(chip))
 
 
-def pickjob(k):
-    im, _ = run(ROUTE + ['DOWN'] * k)
-    return k, im
+def pickjob(n):
+    im, _ = run(ROUTE + WAY[n])
+    return n, im
 
 
-for k, im in par(pickjob, range(len(PICK))):
-    check('the picker: DOWN x%d shows %s at once' % (k, PICK[k]), (page(im) == rgb(PAL[PICK[k]]['bg'])).all(), page(im))
+for n, im in par(pickjob, PICK + SECTION):
+    check('the picker: %s shows %s at once' % (' '.join(WAY[n]) or 'opened', n), (page(im) == rgb(PAL[SHOWS.get(n, n)]['bg'])).all(), page(im))
 
 
 def litname(t, keys):
@@ -283,7 +289,7 @@ def litname(t, keys):
     return None
 
 
-for n in ('Light', 'Dark', 'Femboy', 'Retro', 'High Contrast Dark', 'Femboy Dark', 'Gay', 'Gay Dark', 'Syrup'):
+for n in ('Light', 'Dark', 'Femboy', 'Retro', 'High Contrast Dark', 'Femboy Dark', *NEW[6:]):
     if n not in IDX:
         continue
     check('the picker opens on the theme in use, lit: %s' % n, litname(IDX[n], []) == n)
@@ -298,12 +304,12 @@ im, _ = run(ROUTE + ['PGDOWN', 'PGUP'])
 check('the picker: PGUP moves back 7 (Light)', (page(im) == rgb(0xffff)).all())
 
 B = 'Blueprint' if 'Blueprint' in PICK else 'Dark'
-FIRST = [PICK[0], next(n for n in PICK if not PAL[n]['ex'] and dark(n)), next(n for n in PICK if PAL[n]['ex'])]
-for keys, want in ((['RIGHT'], FIRST[1]), (['RIGHT', 'RIGHT'], FIRST[2]), (['RIGHT'] * 3, FIRST[0]), (['RIGHT'] * 4, FIRST[0]), (['LEFT', 'LEFT'], FIRST[2]),
+FIRST = [PICK[0], next(n for n in PICK if n in PAL and not PAL[n]['ex'] and dark(n)), 'LGBTQ+']
+for keys, want in ((['RIGHT'], FIRST[1]), (['RIGHT', 'RIGHT'], FIRST[2]), (['RIGHT'] * 3, SECTION[0]), (['RIGHT'] * 4, SECTION[0]), (['LEFT', 'LEFT'], FIRST[2]),
                    (['RIGHT', 'LEFT'], FIRST[0]), (['RIGHT', 'DOWN', 'DOWN', 'LEFT'], FIRST[1])):
     im, _ = run(ROUTE + keys)
     check('the picker: %s goes to %s (the groups\' first rows)' % (' '.join(keys), want),
-          (page(im) == rgb(PAL[want]['bg'])).all(), page(im))
+          (page(im) == rgb(PAL[SHOWS.get(want, want)]['bg'])).all(), page(im))
 K = PICK.index(B)
 for how in ('OK', 'EXE', 'BACK', 'HOME'):
     st = tempfile.mkdtemp()

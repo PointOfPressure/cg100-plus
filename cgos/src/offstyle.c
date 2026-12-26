@@ -57,6 +57,9 @@ static void theme_row_at(uint16_t *o, int y)
         sky = mix(mix(bg, lit, light ? 130 : 70), deep, (y - HORIZON) * 256 / (H - HORIZON));
     }
     sun = mix(hot, lit, (y - SUN_Y + SUN_R) * 150 / (2 * SUN_R));
+    /* V200PRIDE: a flag's theme: the sun is the flag, what is on the water its mirror image */
+    int top = SUN_Y - SUN_R, f = theme_flag(theme_cur, (y < HORIZON ? y : 2 * HORIZON - y) - top, HORIZON - top);
+    if(f >= 0) sun = rgb((uint16_t)f);
     int d = y - HORIZON, ds = y - SUN_Y;
     /* the slits across its lower half, wider towards the water */
     bool slit = y < HORIZON && ds > 2 && (ds - 2) % 8 < 1 + ds / 9;

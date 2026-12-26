@@ -159,7 +159,7 @@ ROUTE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'     # V110FIXES: System > Display Sett
 # V103THEME2: the picker's list: light themes, dark ones, then those with extras (Casio Unlocked: the second dark row)
 LIST = ([i for i, (n, p) in enumerate(PAL) if not p.get('ex') and not lum(p['bg']) < lum(p['ink'])]
         + [i for i, (n, p) in enumerate(PAL) if not p.get('ex') and lum(p['bg']) < lum(p['ink'])]
-        + [i for i, (n, p) in enumerate(PAL) if p.get('ex')])
+        + [i for i, (n, p) in enumerate(PAL) if p.get('ex')])     # (of these the test takes Casio Unlocked alone)
 with tempfile.TemporaryDirectory() as st:
     run(ROUTE + ' OK' + ' DOWN' * LIST.index(2) + ' OK', SIM_STORE=st)
     rc, ppm, log = run(ROUTE, SIM_STORE=st)
@@ -175,20 +175,25 @@ def is_dark(p):
     return lum(p['bg']) < lum(p['ink'])
 ORDER = ([i for i, (n, p) in enumerate(PAL) if not p.get('ex') and not is_dark(p)]
          + [i for i, (n, p) in enumerate(PAL) if not p.get('ex') and is_dark(p)]
-         + [i for i, (n, p) in enumerate(PAL) if p.get('ex')])
+         + [i for i, (n, p) in enumerate(PAL) if n == 'Syrup'])
+# V200PRIDE: over Syrup the row LGBTQ+ opens the section: Femboy's and Gay's two, then the flags', in palettes[]' order
+PRIDE = [i for i, (n, p) in enumerate(PAL) if p.get('ex') and n != 'Syrup']
+WAY = {t: ' DOWN' * (k + (NAMES[t] == 'Syrup')) for k, t in enumerate(ORDER)}
+WAY.update({t: ' DOWN' * (len(ORDER) - 1) + ' OK' + ' DOWN' * k for k, t in enumerate(PRIDE)})
+ALL = ORDER + PRIDE
 def cfgtheme(st):
     f = os.path.join(st, 'CG100P.CFG')
     return open(f, 'rb').read()[12 + SI_THEME] if os.path.exists(f) else 0     # (nothing saved: factory, Light)
 def choose(k):
     with tempfile.TemporaryDirectory() as st:
-        rc, ppm, log = run(ROUTE + ' OK' + ' DOWN' * k + ' OK', SIM_STORE=st)
+        rc, ppm, log = run(ROUTE + ' OK' + WAY[ALL[k]] + ' OK', SIM_STORE=st)
         v = cfgtheme(st)
     return k, rc, v, log
 with ThreadPoolExecutor(16) as ex:
     res = list(ex.map(choose, range(N)))
 for k, rc, v, log in res:
-    check('the picker: row %d chosen with DOWN x%d, OK: %s saved' % (k + 1, k, NAMES[ORDER[k]]),
-          rc == 0 and v == ORDER[k] and re.search(r'TEXT \d+ \d+ %s\n' % re.escape(NAMES[ORDER[k]]), log.split('KEY OK')[-1]),
+    check('the picker: theme %d chosen with%s, OK: %s saved' % (k + 1, WAY[ALL[k]] or ' no key', NAMES[ALL[k]]),
+          rc == 0 and v == ALL[k] and re.search(r'TEXT \d+ \d+ %s\n' % re.escape(NAMES[ALL[k]]), log.split('KEY OK')[-1]),
           'saved %d' % v)
 def saved(keys):
     with tempfile.TemporaryDirectory() as st:

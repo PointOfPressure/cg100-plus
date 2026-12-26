@@ -34,7 +34,7 @@ OKABE = {'red': (0xD5, 0x5E, 0x00), 'green': (0x00, 0x9E, 0x73), 'magenta': (0xC
 def palettes():
     src = open(os.path.join(HERE, '..', 'cgos', 'src', 'theme.c')).read()
     out = []
-    for m in re.finditer(r'PALX?\("([^"]+)",\s*((?:0x[0-9A-Fa-f]{6},\s*){19})(\d)\)', src):
+    for m in re.finditer(r'PALX?\("([^"]+)",\s*((?:0x[0-9A-Fa-f]{6},\s*){19})(\d+)\)', src):
         v = [int(x, 16) for x in m.group(2).replace(' ', '').split(',') if x]
         keys = ['bg', 'ink', 'bar', 'bar_ink', 'sel', 'sel_ink', 'accent', 'muted', 'hi', 'dim', 'bezel',
                 'red', 'green', 'magenta', 'cyan', 'yellow', 'ic1', 'ic2', 'ic3']

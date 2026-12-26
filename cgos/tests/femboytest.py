@@ -78,7 +78,7 @@ FB = [n for n, _ in PAL].index('Femboy')
 P = PAL[FB][1]
 check('Femboy keeps its number (12: a saved Femboy stays Femboy)', FB == 12, FB)
 FOUR = ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark']       # (V103THEME2, GAYTHEME)
-check('only Femboy, Femboy Dark, Gay and Gay Dark have extras, and Syrup, whose have no hearts (v200syruptest)', [n for n, p in PAL if p.get('ex')] == FOUR + ['Syrup'])
+check('only Femboy, Femboy Dark, Gay and Gay Dark have extras, and Syrup and the flags, whose have no hearts (v200syruptest, v200pridetest)', [n for n, p in PAL if p.get('ex')][:5] == FOUR + ['Syrup'])
 check('Femboy Dark, Gay and Gay Dark: numbers 23, 29, 30 (a saved one stays)', [[n for n, _ in PAL].index(n) for n in FOUR[1:]] == [23, 29, 30])
 HEART, CURSOR, G0, G1 = c8(0xFFC8E6), c8(0xD81B67), c8(0xC03A7C), c8(0x8456C0)
 
@@ -86,13 +86,12 @@ HEART, CURSOR, G0, G1 = c8(0xFFC8E6), c8(0xD81B67), c8(0xC03A7C), c8(0x8456C0)
 
 ROUTE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'     # V110FIXES: System > Display Settings, its Theme row
 # V103THEME2: the picker is one list (light themes, dark themes, then the palettes with extras): these four
-# are its last rows, but for Syrup; UP from Light is New Theme (V110MYTHEME, the first row), UP goes round to the last, UP again up to Femboy
-EX = [n for n, p in PAL if p.get('ex')]
-DOWNS = ' UP' + ' UP' * (len(EX) - EX.index('Femboy'))
+# are the first of the section LGBTQ+ (V200PRIDE), the row over Syrup, the last; UP from Light is New Theme (V110MYTHEME), UP goes round to the last
+DOWNS = ' UP UP UP OK'
 rc, ppm, log = run(ROUTE + ' OK' + DOWNS)
 last = re.split(r'KEY [A-Z0-9]+', log)[-1]       # (the last key's frame)
 rows = [n for y, n in re.findall(r'TEXT \d+ (\d+) (.+)', last) if int(y) >= 50]
-check('the Theme picker: Femboy, Femboy Dark, Gay and Gay Dark are the last rows, after every other theme but Syrup', rows[-5:] == FOUR + ['Syrup'] == EX, str(rows))
+check('the Theme picker: Femboy, Femboy Dark, Gay and Gay Dark are the first rows of LGBTQ+', rows[:4] == FOUR, str(rows))
 with tempfile.TemporaryDirectory() as st:
     rc, ppm, log = run(ROUTE + ' OK' + DOWNS + ' OK', SIM_STORE=st)
     w, h, f = frame(ppm)
@@ -114,7 +113,7 @@ with tempfile.TemporaryDirectory() as st:
 for n in FOUR[2:]:
     k = [x for x, _ in PAL].index(n)
     with tempfile.TemporaryDirectory() as st:
-        rc, ppm, log = run(ROUTE + ' OK UP' + ' UP' * (len(EX) - EX.index(n)) + ' OK', SIM_STORE=st)
+        rc, ppm, log = run(ROUTE + ' OK' + DOWNS + ' DOWN' * FOUR.index(n) + ' OK', SIM_STORE=st)
         cfg = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()
         check('%s: chosen, its name on the row, saved as %d' % (n, k), cfg[12 + si] == k and re.search(r'TEXT \d+ \d+ %s\n' % re.escape(n), log.split('KEY OK')[-1]) is not None, cfg[12 + si])
         w, h, f = frame(run('', SIM_STORE=st)[1])

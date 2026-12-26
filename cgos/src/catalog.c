@@ -1409,7 +1409,7 @@ static cat_screen_t const screens[] = {
 static bool screens_tables;                 /* (maths_board()->tables, set where a search starts: read for every row) */
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
 #define SETROW0 0xE000                      /* SET2: ... and SETROW0 + i for a setting (settings_search_*) */
-#define NSETROWS 128
+#define NSETROWS 160
 /* V110SEARCH: HOME's own rows (homesearch.h), listed only by HOME's search (catalog_home) */
 #define SOLVE0 0xD000                       /* V1SOLVE: found[] holds SOLVE0 + t for Solve a Question's type t */
 #define SCI0 0xB000                         /* + a subject's form (sci.h), or + SCISUB + a subject (subject.h), or + SCISUB + NSJ + one of Computer Science's tools */
@@ -3820,6 +3820,37 @@ static int named_first(char const *q, uint16_t *found, int n, bool home)
     if(named_is("Main Memory") || named_is("Storage Memory")) return put_first(row_by_label("Memory"), found, n);     /* (Reset's rows, and Memory's: not the one that empties them) */
     return n;
 }
+/* V200PRIDE: the themes of the section LGBTQ+ by name (with "theme" after it or not), and the section by PRIDE, LGBT, RAINBOW. A name
+   typed goes first with its dark one, but BI and TRANS, on the way to binomial and transformations, only to the last row in view (alone, without "theme"): no tool
+   moves from the top. A name's start, from three letters on, shows them where the list has room */
+static int pride_rows(char const *q, uint16_t *found, int n)
+{
+    static char const *const flag[] = { "lgbtq+", "lgbtq", "lgbt", "lgbtqia", "pride", "pride flag", "rainbow", "rainbow flag", "gay pride" };
+    int const p0 = settings_search_pride0(), np = settings_search_count() - p0;
+    char w[24];
+    size_t len = strlen(q);
+    if(len < 2 || len >= sizeof w) return n;
+    memcpy(w, q, len + 1);
+    char *th = strstr(w, " theme");
+    if(th && (!th[6] || (th[6] == 's' && !th[7]))) *th = 0;
+    named_q = w;
+    len = strlen(w);
+    uint16_t add[16];
+    int k = 0, at = -1;
+    for(unsigned i = 0; i < sizeof flag / sizeof *flag; i++) if(!k && named_same(flag[i])) { add[k++] = (uint16_t)(SETROW0 + p0); at = 0; }
+    for(int i = 1; i < np && k < 16; i++) {
+        char const *l = settings_search_label(p0 + i);
+        bool const is = named_same(l);
+        if(is && at) at = (!strcmp(l, "Bi") || !strcmp(l, "Trans")) && len == strlen(q) ? POP_ROWS - 1 : 0;
+        if(is || named_so_far(l)) add[k++] = (uint16_t)(SETROW0 + p0 + i);
+    }
+    if(at < 0 && len >= 3 && n < POP_ROWS) at = n;
+    if(!k || at < 0) return n;
+    if(at > n) at = n;
+    memmove(found + at + k, found + at, (size_t)(n - at) * sizeof *found);
+    memcpy(found + at, add, (size_t)k * sizeof *found);
+    return n + k;
+}
 /* every word of q is in the name l (what is before its two spaces) */
 static bool in_name(char const *l, char const *q)
 {
@@ -4079,7 +4110,7 @@ static int home_pick(int picked, cursor_t *c)
     return home ? HS_HOME : typed ? HOME_TYPED : HS_BACK;
 }
 
-static uint16_t found[CAT_ITEMS + SCREENS_ALL + NSETROWS + HOME_FOUND + XS_N + 2 * NSCI + BEGIN_SCI + NSJ + 3];     /* (HOME's search and Solve a Question's list share it) */
+static uint16_t found[CAT_ITEMS + SCREENS_ALL + NSETROWS + HOME_FOUND + XS_N + 2 * NSCI + BEGIN_SCI + NSJ + 3 + 16];     /* (HOME's search and Solve a Question's list share it) */
 /* V110MATHS1: nothing typed: the symbols questions print, each as printed with its name (a sum sign, |x|, > say
    nothing a search could be typed for); picked, the row's item is put in as from the Catalog */
 static struct { char const *item, *text; } const symbols[] = {
@@ -4226,7 +4257,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(home) tools_first(q, qs, found, n); }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); }
             else nother = 0;
             if(home && nq > 1 && os_extras && hs_texts() && !others_on) {
                 inside_q = q;

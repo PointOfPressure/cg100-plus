@@ -984,6 +984,17 @@ static int con_row(int c)
     for(int i = 0; i < lists[a].n; i++) if(lists[a].items[i] == conic_rows[c].item) return i;
     return 0;
 }
+/* V200PRIDE: after all of them the Theme picker's section LGBTQ+ and each theme in it: found by catalog.c's pride_rows alone (their names
+   are no question's words, but BI and TRANS start some, and a slip for "price" is no Pride) */
+static int nth_pride(int j)             /* (j 1 up: the theme) */
+{
+    int t = 0;
+    for(; t < theme_count; t++) if(theme_pride(t) && !--j) break;
+    return t;
+}
+static int npride(void) { int n = 1; for(int t = 0; t < theme_count; t++) n += theme_pride(t); return n; }
+int settings_search_pride0(void) { return geo0 + ngeo + NCONIC; }
+static int pride_at(int i) { return i >= settings_search_pride0() ? i - settings_search_pride0() : -1; }
 bool settings_search_geo(int i) { return geo_at(i) >= 0 || con_at(i) >= 0; }
 int settings_search_geo0(void) { return geo0; }
 
@@ -996,24 +1007,26 @@ int settings_search_count(void)
         static bool listed;
         if(getenv("SIM_SETLIST") && !listed) {
             listed = true;
-            for(int i = 0; i < napp + NSYS_SHOWN + ngeo + NCONIC; i++)
+            for(int i = 0; i < napp + NSYS_SHOWN + ngeo + NCONIC + npride(); i++)
                 fprintf(stderr, "SETROW %d|%s|%s|%d\n", i, settings_search_label(i), settings_search_where(i),
                     i < napp ? app_rows[i].row : geo_at(i) >= 0 ? geo_rows[geo_at(i)].row : con_at(i) >= 0 ? con_row(con_at(i)) : -1);
         }
     }
 #endif
-    return os_extras ? napp + NSYS_SHOWN + ngeo + NCONIC : 0;     /* (the plain OS has no search) */
+    return os_extras ? napp + NSYS_SHOWN + ngeo + NCONIC + npride() : 0;     /* (the plain OS has no search) */
 }
 char const *settings_search_label(int i)
 {
     search_rows();
-    int g = geo_at(i), c = con_at(i);
+    int g = geo_at(i), c = con_at(i), pr = pride_at(i);
+    if(pr >= 0) return pr ? theme_pal(nth_pride(pr))->name : "LGBTQ+";
     if(c >= 0) return defs[conic_rows[c].item].label;
     return g >= 0 ? defs[geo_rows[g].item].label : i < napp ? defs[app_rows[i].item].label : sys_row(i)->label;
 }
 char const *settings_search_where(int i)
 {
     search_rows();
+    if(pride_at(i) >= 0) return pride_at(i) ? "Theme > LGBTQ+" : "Theme";
     if(con_at(i) >= 0) return app_where[con_app(con_at(i))];
     return geo_at(i) >= 0 ? app_where[SA_GEOM] : i < napp ? app_where[app_rows[i].app] : sys_row(i)->where;
 }
@@ -1021,6 +1034,7 @@ char const *settings_search_keys(int i)
 {
     search_rows();
     int g = geo_at(i), c = con_at(i);
+    if(pride_at(i) >= 0) return "";
     if(c >= 0) return conic_rows[c].keys;
     if(g < 0 && i >= napp) return sys_row(i)->keys;
     int it = g >= 0 ? geo_rows[g].item : app_rows[i].item;
@@ -1033,7 +1047,7 @@ bool settings_search_page(int i)
     static int8_t first;
     search_rows();
     if(!first) while(strcmp(sys_rows[first].label, PAGE0)) first++;
-    return i >= napp + first && i < napp + first + NPAGE;
+    return (i >= napp + first && i < napp + first + NPAGE) || pride_at(i) >= 0;
 }
 /* System's rows only: an app's own (Angle, Grid) are a question's words too, and so is the cursor's Shape */
 bool settings_search_named(int i, bool (*is)(char const *name))
@@ -1051,7 +1065,8 @@ bool settings_search_named(int i, bool (*is)(char const *name))
 bool settings_search_open(int i, void (*behind)(void))
 {
     search_rows();
-    int g = geo_at(i), c = con_at(i);
+    int g = geo_at(i), c = con_at(i), pr = pride_at(i);
+    if(pr >= 0) return sys_open(SP_THEME, pr ? nth_pride(pr) + 1 : -1) == GO_HOME;
     if(c >= 0) { int a = con_app(c); settings_run_at(lists[a].items, lists[a].n, con_row(c), behind); return false; }
     if(g >= 0) {
         settings_run_at(lists[SA_GEOM].items, lists[SA_GEOM].n, geo_rows[g].row, behind);
