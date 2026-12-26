@@ -64,6 +64,15 @@ void subject_set(int s, int board)
     if(set_v[SI_SUBJ + s] == v) return;
     set_v[SI_SUBJ + s] = v;
     set_v[SI_BOARD] = subject_old_board();
+    subject_moved = true;
+    calc_save_settings();
+}
+bool subject_moved;
+bool subject_asked(void) { return set_v[SI_SUBJASKED] == 1; }
+void subject_answered(void)
+{
+    if(subject_asked()) return;
+    set_v[SI_SUBJASKED] = 1;
     calc_save_settings();
 }
 
@@ -116,26 +125,27 @@ static int word_in(char const **p, char const *const *words, int n, int step)   
     return -1;
 }
 /* "CG100+ subjects 1", then a line for each: "physics", "maths=edexcel". Lines it doesn't know are passed over: a newer installer's.
-   With none that it knows nothing changes */
+   With none that it knows nothing changes; the first line alone: none is taken */
 bool subject_take_text(char const *t)
 {
     static char const head[] = "CG100+ subjects ";
     if(strncmp(t, head, sizeof head - 1)) return false;
     int8_t b[NSJ];
     int n = 0;
+    bool none = strchr(t, '\n') != NULL;
     memset(b, -1, sizeof b);
     while(*t) {
         t += strcspn(t, "\n");
         if(*t) t++;
         char const *p = t;
         int s = word_in(&p, &subjects[0].key, NSJ, sizeof *subjects);
-        if(s < 0) continue;
+        if(s < 0) { t += strspn(t, " \t\r"); if(*t && *t != '\n') none = false; continue; }
         int bd = *p == '=' ? (p++, word_in(&p, bd_key, NBD, sizeof *bd_key)) : -1;
         b[s] = (int8_t)(bd >= 0 && subjects[s].boards >> bd & 1 ? bd : first_board(s));
         n++;
     }
-    for(int s = 0; n && s < NSJ; s++) subject_set(s, b[s]);
-    return n > 0;
+    for(int s = 0; (n || none) && s < NSJ; s++) subject_set(s, b[s]);
+    return n || none;
 }
 bool subject_take(void)
 {
@@ -144,9 +154,11 @@ bool subject_take(void)
     int n = file_read(ANSWERS, t, 400);
     if(n <= 0) return false;
     t[n > 400 ? 400 : n] = 0;
-    subject_took = true;                                    /* (one that can't be read goes too: it is never asked about again) */
+    subject_took = true;                                    /* (one that can't be read goes too; the tour asks then) */
     calc_save_settings();
-    return subject_take_text(t);
+    if(!subject_take_text(t)) return false;
+    subject_answered();
+    return true;
 }
 void subject_take_done(void)
 {
@@ -157,6 +169,7 @@ void subject_take_done(void)
 //--- The page -----------------------------------------------------------------------------------------------------------------
 
 #define ROW_H 20
+#define HOW_TO_ADD "Add it with the installer: Your subjects"       /* (its button's name) */
 int subject_lit;
 bool subject_next;
 static void draw_row(int s, int y)
@@ -212,9 +225,9 @@ bool subject_key(int k, void (*behind)(void))
     /* ticked, and its file isn't there: how to get it, once, here */
     if(!there && !on) {
         char t[40];
-        snprintf(t, sizeof t, "(%s)", j->file);
+        snprintf(t, sizeof t, "Your subjects (%s)", j->file);
         popup_tip = true;
-        popup_message3("This subject isn't on the calculator yet", "Casio Unlocked on a computer adds it", t, behind);
+        popup_message3("This subject isn't installed", "Add it with the installer:", t, behind);
     }
     return true;
 }
@@ -226,14 +239,14 @@ static void draw(void)
     os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "My Subjects");
     subject_rows(50);
     os_text(FR_X + 8, FR_Y + 50 + ROW_H * NSJ + 6, OSF_MENU, 0x001f,
-        !subject_taken(subject_lit) ? "OK: I study this" : subjects[subject_lit].cell ? "It has an icon on HOME" : "Its questions are in Solve a Question");
+        !subject_taken(subject_lit) ? "OK: I study this" : !subjects[subject_lit].there() ? HOW_TO_ADD : subjects[subject_lit].cell ? "It has an icon on HOME" : "Its questions are in Solve a Question");
 }
 bool subject_page(void) { return subject_page_at(0); }
 bool subject_page_at(int s)
 {
     key_wait_release();
     subject_lit = s;
-    subject_next = false;
+    subject_next = subject_moved = false;
     while(1) {
         draw();
         dupdate();
@@ -242,5 +255,6 @@ bool subject_page_at(int s)
         if(k == K_BACK || k == K_LEFT || k == K_AC) return false;
         if(k == K_RIGHT || k == K_EXE) k = K_OK;
         subject_key(k, draw);
+        if(subject_moved) subject_answered();
     }
 }

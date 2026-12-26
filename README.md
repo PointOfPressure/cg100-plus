@@ -60,7 +60,7 @@ You need an fx-CG100 / Graph Math+ and a Windows or Linux computer.
 
 New in 2.0.0 so far:
 
-- Dyna Graph, Conic Graphs, Geometry, Financial and Python. 3D Graph is being built.
+- Dyna Graph, Conic Graphs, 3D Graph, Geometry, Financial and Python.
 - Search from HOME (CATALOG) for every app, tool, formula and setting.
 - Edexcel beside AQA: its formula booklet, tables and wording.
 - Geometry with a toolbox of pictures, Financial with a card for each calculation, and numbers on the full-screen menus that open their rows.

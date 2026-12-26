@@ -96,8 +96,8 @@ def words(log):
         return ('SY' if ax == 'y' else 'SX', s, at)
     return None
 
-def holds(f, L, var, w, lo=-6.3, hi=6.3):
-    """the words w are true of y = f(x, letters L) against the plain graph (var at 0 or 1)"""
+def holds(f, L, var, start, w, lo=-6.3, hi=6.3):
+    """the words w are true of y = f(x, letters L) against the graph with var at start: the thin one on the screen"""
     def at(x, v):
         try:
             r = f(x, dict(L, **{var: v}))
@@ -108,9 +108,9 @@ def holds(f, L, var, w, lo=-6.3, hi=6.3):
     for k in range(200):
         x = lo + (hi - lo) * (k + 0.37) / 200
         y = at(x, L[var])
-        if w[0] == 'T': z = at(x - w[1], 0); z = None if z is None else z + w[2]
-        elif w[0] == 'SY': z = at(x, 1); z = None if z is None else w[2] + w[1] * (z - w[2])
-        else: z = at(w[2] + (x - w[2]) / w[1], 1)
+        if w[0] == 'T': z = at(x - w[1], start); z = None if z is None else z + w[2]
+        elif w[0] == 'SY': z = at(x, start); z = None if z is None else w[2] + w[1] * (z - w[2])
+        else: z = at(w[2] + (x - w[2]) / w[1], start)
         if y is None or z is None: continue
         if abs(y - z) > 1e-6 * (1 + abs(y)): return False
         n += 1
@@ -151,20 +151,27 @@ CASES = [
     ('sin(x)+c^2 c=2', 'SIN XTT RPAR PLUS ' + C + ' SQUARE', lambda x, L: sin(x) + L['c'] ** 2, {'c': 2}, 'c', 'T'),
 ]
 for name, keys, f, vals, pick, kind in CASES:
+    # CRITGRAPHFIX: the picked letter is typed last: the words are about the two curves there are, from its value before (start) to
+    # this one. They were about the graph at 0 or 1, which isn't on the screen; after another letter's change they say nothing
     order = sorted(vals)
     ks = keys + ' EXE' + MOD
     for i, v in enumerate(order):
-        ks += ' DOWN' * (i > 0) + ' ' + typed(vals[v])
+        ks += ' DOWN' * (i > 0) + (' ' + typed(vals[v]) if v != pick else '')
     ks += ' UP' * (len(order) - 1 - order.index(pick))
-    _, log = run(ks)
+    if len(order) > 1:
+        _, log = run(ks)
+        check('words ' + name + ': none after another letter', words(log) is None, words(log))
+    start = 1 if kind in ('SX', 'SY') else 0
+    _, log = run(ks + ' ' + typed(start) + ' UP' * (len(order) > 1) + ' DOWN' * (len(order) > 1) + ' ' + typed(vals[pick]))
     w = words(log)
+    if kind and vals[pick] == start: kind = None        # (nothing changed: no words)
     if kind is None and f is None:
         check('words ' + name, w is None or (w[0] != '?'), w)    # (|x|, x^a: no formula here to check against: shown words, if any, are read)
         continue
     if kind is None:
         check('words ' + name + ' (none)', w is None, w)
         continue
-    ok = w is not None and w[0] == kind and holds(f, vals, pick, w)
+    ok = w is not None and w[0] == kind and holds(f, vals, pick, start, w)
     check('words ' + name, ok, w)
 
 # the words' exact text for the main kinds (AQA's words)
@@ -284,6 +291,6 @@ _, log = run('SHIFT TOOLS RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT' + ' DOWN' * 8, ap
 check('Help: the Modify line', any('Modify: a slider for each letter' in t for t in texts(log)), texts(log))
 # the novice from HOME: Graph&Table, y=a(x+c)^2+d, Draw, TOOLS > Modify, c down to -2: translation by (2, 0)
 _, log = run('5 ' + Q + MOD + ' DOWN LEFT LEFT', app='os')
-check('from HOME: c=-2 is a translation by (2, 0)', words(log) == ('T', 2.0, 0.0), texts(log))
+check('from HOME: c from -1 to -2 is a translation by (1, 0)', words(log) == ('T', 1.0, 0.0), texts(log))
 
 print('v110slidertest: passed %d of %d' % (passed, passed + failed))

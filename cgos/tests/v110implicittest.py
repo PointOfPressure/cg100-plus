@@ -144,7 +144,7 @@ check('x^2+y^2=0: its one point drawn', tuple(im[120, 192]) == BLUE and len(colo
 GRID, BG = (0, 252, 248), (248, 252, 248)
 def region_check(name, im, holds, edges, colours=(BLUE, RED)):
     rr, cc = np.mgrid[28:190, 4:380]
-    sel = (rr + cc) % 2 == 0
+    sel = (rr + cc) % 2 == 1        # (CRITGRAPHFIX: the dots of OS 02.20 itself, measured: they were the other half)
     rr, cc = rr[sel], cc[sel]
     Xp, Yp = -6.3 + (cc - 3) / 30.0, -3.1 + (213 - rr) / 30.0
     d = mind(np.stack([rr, cc], 1).astype(float), edges)
@@ -152,7 +152,10 @@ def region_check(name, im, holds, edges, colours=(BLUE, RED)):
     pix = im[rr, cc]
     shaded = np.zeros(len(rr), bool)
     for c in colours: shaded |= (pix == c).all(1)
-    other = (pix.sum(1) < 100) | (pix == GRID).all(1)
+    ink = im.sum(2) < 100
+    halo = np.zeros_like(ink)
+    halo[1:, 1:] = ink[:-1, :-1]            # a number on an axis is drawn over the shading, with its white copy one dot right and down
+    other = (pix.sum(1) < 100) | (pix == GRID).all(1) | (halo[rr, cc] & (pix.sum(1) > 700))
     want = holds(Xp, Yp)
     wrong_in = far & want & ~shaded & ~other
     wrong_out = far & ~want & shaded

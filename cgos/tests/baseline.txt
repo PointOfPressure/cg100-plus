@@ -105,7 +105,7 @@ v1dbtest 269 269
 v1solvetest 127 127
 v1solve2test 79 79
 v1hwtest 69 69
-onbtest 184 184
+onbtest 202 202
 v1insttest 28 28
 noexamtest 7 7
 v101apptest 93 93
@@ -126,7 +126,7 @@ v101crashtest 54 54
 v103themetest 123 123
 v103theme2test 486 486
 v110tracetest 159 159
-v110slidertest 90 90
+v110slidertest 108 108
 v110implicittest 80 80
 v110learntest 121 121
 v103powertest 43 43
@@ -144,7 +144,7 @@ v110linktest 54 54
 v110idletest 54 54
 v110ontest 25 25
 v110fixtest 95 95
-v1dynatest 422 429
+v1dynatest 423 429
 v110polishtest 1469 1469
 v110mythemetest 157 157
 v110edexceltest 152 152
@@ -246,7 +246,7 @@ sizetest 4 4
 unlztest 132 132
 v200animalltest 67 67
 v200realtest 46 46
-v200subjtest 338 338
+v200subjtest 369 369
 giacparttest 53 53
 v200keyreptest 302 302
 v200catbacktest 149 149
@@ -259,3 +259,4 @@ critpythonfixtest 33 33
 critpythonemutest 88 88
 v200hometiletest 115 115
 v200charstest 134 134
+critgraphfixtest 572 572

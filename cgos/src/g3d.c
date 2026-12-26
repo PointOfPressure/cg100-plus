@@ -432,6 +432,8 @@ void g3_row_name(int i, char *out, int size, int line)
     if(!np || (rot && !line)) { snprintf(out, size, "%d: %s", i + 1, type_name[f->type]); return; }
     int p = rot ? 0 : line;
     if(f->e[p]) (os_extras ? m2_to_label : m2_to_os)(f->e[p], e, sizeof e);
+    /* CRITGRAPHFIX (+ on): x as y beside it, small and slanted: Z=X^2-y^2 */
+    for(char *q = e; os_extras && *q; q++) if((uint8_t)*q >= 0xE5 && (uint8_t)*q <= 0xE7 && q[1]) q++; else if(*q == 'X') *q = '\x90';
     if(np == 3) { if(line) snprintf(out, size, "%c=%s", "XYZ"[p], e); else snprintf(out, size, "%d: X=%s", i + 1, e); }
     else if(rot) snprintf(out, size, "Y=%s", e);
     else snprintf(out, size, "%d:Z=%s", i + 1, e);

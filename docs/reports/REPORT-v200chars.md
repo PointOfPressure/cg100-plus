@@ -23,7 +23,7 @@ them would open. That is a change to the base, which the SDK needs too, and ever
 | Maths between `$` in a sheet | a line with λ, ≤, ½ or ² was left as typed, dollars too | drawn as maths; ½ is a fraction |
 | Search in My files, in a file, HOME's | "eleve" found "élève" | also "zolw" for żółw, "O2" for O₂, "1/2" for ½ |
 | File and folder names in Memory | é was e, others "?" | é is é; letters past Latin-1: a box (above) |
-| Text editor | a box for what it lacked | all shown; DEL and the arrows take one character as it is seen, a family of emoji too |
+| Text editor | as in a note: e for é, "?" for the rest | all shown; DEL and the arrows take one character as it is seen, a family of emoji too |
 | Python, editor and shell | gaps, two or three for a letter | all shown, one column each |
 | casioplot `draw_string` | gaps | medium and large: all; small: letters with accents only, that font has no more |
 
@@ -60,7 +60,7 @@ Looked for in the code pages of Windows, Mac and DOS for Europe, and in Unicode'
 ## How it was checked
 
 - **Nothing blank, no "?", no box**: each character is sent through and must leave ink, inside its width. No two of ours are the same.
-- **Right, not only there**: every Casio code beside the same character of a PC's font, looked at one by one. That found a row that was one off, before it was anywhere else.
+- **Right, not only there**: every Casio code beside the same character of a PC's font, looked at one by one, all right. (A row of signs that was one off had been found before that, by the check for blank ones.)
 - **The editor**: the whole list, accents apart, broken bytes, typing at the start, in the middle and at the end, cut and paste; 40 random places with DEL against a model.
 - **Broken files**: the fuzz test of My files' readers (`v1dbtest`, with the address checker) passes.
 - Six frames of four suites were recorded again, each looked at beside the old one: £, é, boxes for "?", the quotes and the dots.
