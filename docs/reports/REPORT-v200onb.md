@@ -4,7 +4,8 @@
 - The tour's last page is five groups of settings. OK on every page still gets through it.
 - CG100+ Help is off unless switched on, also for people who update.
 - Somebody who saw the tour before gets the settings page alone, once.
-- One picture went to the private channel before landing. No answer was waited for. No notes came in the inbox. No branch in another repository. No change in `lib/`.
+- **Start in CG100+ is On for a new CG100+.** That came as a note while this job ran. It works from the first start on, also when the tour is skipped.
+- One picture went to the private channel before landing. No answer was waited for. No branch in another repository. No change in `lib/`.
 
 ![](../shots/v200onb/groups-light.png)
 
@@ -64,7 +65,20 @@ switched off on the first day. How Calculate writes answers (Exact ln and e, Err
 
 ![](../shots/v200onb/new-in-2.png)
 
-## 4. Languages
+## 4. Start in CG100+ is On for a new CG100+
+
+- **Was:** Off for everybody, unless switched on in the tour or in System.
+- **Now:** On when there is no settings file yet. Leaving the tour on any page keeps it On; in the tour (Extras) and in System it can be switched off.
+- **People who update** keep what they have. If it is Off, it is Off in the new-settings pages too, and can be switched on there.
+- **Where it can't work it stays Off:** an OS image without the start hook, or a loader from before it. Otherwise System would say On and nothing would happen.
+- **Damaged settings:** Off, so Casio's HOME. With CG100+'s files deleted it is a new one: On.
+- CG100+ has no row called "Reset CG100+". System > Reset > Settings resets Casio's settings only, and leaves this one alone, as before.
+
+Nothing in the OS image or the loader changed. What they do with the setting On is checked again in the emulator, now with the setting nobody touched: ON after a battery change and after short and long offs;
+DEL held at ON; a missing, cut or damaged file; a CG100+ that crashes or hangs; and ON with the USB cable in, which is Casio's HOME, as the installer needs. That is with the 2.0.0 image
+(`v200boottest`) and with the image of 1.0.0 (`v103powertest`). The "Select Connection Mode" box itself needs a real cable, which the emulator doesn't have.
+
+## 5. Languages
 
 The new texts are in `langlist.txt` for the translators. Until they are translated they show in English, as CG100+'s other own texts do. In Portuguese the word on the Start button was wider than the
 button; the button is now as wide as its word needs.
@@ -78,13 +92,13 @@ button; the button is now as wide as its word needs.
 
 ## Checks
 
-- `v200onbtest` is new, 361 checks. Every setting changed in the tour is in the file, and in System after a restart, as when it is changed there; who sees what at the first start; BACK, LEFT and HOME in every
-  group; the examples; Help off and on; six languages.
+- `v200onbtest` is new, 385 checks. Every setting changed in the tour is in the file, and in System after a restart, as when it is changed there; who sees what at the first start; BACK, LEFT and HOME in every
+  group; the examples; Help off and on; Start in CG100+ for a new one, an update and damaged files; six languages.
 - `onbtest` has 228 checks (202 before), in the emulator too.
 - **One limit was raised.** `v200subjtest` allows a search on HOME 1.36 million instructions, 1.33 before. The new row in the settings costs about 3,000, and the old limit was within what it varies from run to run.
   What it guards against was 1.41 million.
-- Frames recorded again, each looked at: the tour's last page, Help, and TOOLS without its Help row. In `opt1_screens.txt` 24 screens changed, all of them that menu.
-- Other suites reached rows by counting: their keys were changed, not what they check. The emulator suites turn Full Screen off through Look now.
+- Frames recorded again, each looked at: the tour's last page, Help, and TOOLS (Calculate's and HOME's) without its Help row. In `opt1_screens.txt` 24 screens changed, all of them that menu.
+- Other suites reached rows by counting: their keys were changed, not what they check. The emulator suites turn Full Screen off through Look now, and Start in CG100+ off where they were written for that.
 
 ## For Criftal
 
