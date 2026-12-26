@@ -123,13 +123,13 @@ static void logo(int cx, int y)
 /* a Casio button, black when lit; in the foot's middle */
 static void button(char const *name, bool hl)
 {
-    int w = 120, x0 = FR_X + (FR_W - w) / 2, y0 = FR_Y + at_bottom(190), x1 = x0 + w - 1, y1 = y0 + 23;
+    int tw = os_text_width(OSF_MATH, name), w = tw > 108 ? tw + 12 : 120;      /* (Portuguese: Começar) */
+    int x0 = FR_X + (FR_W - w) / 2, y0 = FR_Y + at_bottom(190), x1 = x0 + w - 1, y1 = y0 + 23;
     drect(x0 + 2, y0, x1 - 2, y1, OS_BLACK);
     drect(x0, y0 + 2, x1, y1 - 2, OS_BLACK);
     drect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, OS_BLACK);
     if(hl) theme_sel_rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
     else drect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, OS_WHITE);
-    int tw = os_text_width(OSF_MATH, name);
     os_text(x0 + (w - tw) / 2, y0 + 2, OSF_MATH, hl ? OS_WHITE : OS_BLACK, name);
 }
 

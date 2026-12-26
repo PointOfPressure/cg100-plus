@@ -11,6 +11,7 @@
 #include "board.h"
 #include "eval.h"
 #include "readtext.h"
+#include "menuanim.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -244,7 +245,7 @@ static int read_part(int n)
         else if(k == K_UP) top--;
         else if(k == K_DOWN) top++;
         else if(k == K_PGUP || k == K_PGDOWN) { top += k == K_PGUP ? 1 - page : page - 1; page_on(k, top, max + 1); }     /* V200HOLD */
-        else if((k == K_RIGHT && part < n - 1) || (k == K_LEFT && part)) { part += k == K_RIGHT ? 1 : -1; top = 0; build(); }
+        else if((k == K_RIGHT && part < n - 1) || (k == K_LEFT && part)) { part += k == K_RIGHT ? 1 : -1; top = 0; build(); anim_turn(); }
         else if(k == K_BACK || k == K_AC || k == K_EXE || k == K_HOME) break;
     }
     free(rows);

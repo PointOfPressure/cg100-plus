@@ -1,5 +1,5 @@
-calculate tools 1d10913a971798e1
-calculate tools, down 98fff9df4b6ca353
+calculate tools 6f6f4817d1704f8d
+calculate tools, down c2ee474039ba3c77
 integration methods popup d9e4ca15187b2a49
 by substitution setup 5399d3f388de9766
 by substitution descriptions 728e2661a39c0895
@@ -70,7 +70,7 @@ identity check identity fbb6cb819fabc985
 identity check working 4e500203d5b4947f
 ok pastes the expansion 4f17a335fcd854b7
 ok pastes the decimal 8de235f8c8dc0aa1
-a+bi tools 3327f33a10a1f8bf
+a+bi tools bc1078719a2ece28
 complex series popup f8a6cec3e553339a
 complex series setup e1bce36d1700ee1d
 complex series descriptions 4e9bbc8b7b70af5c

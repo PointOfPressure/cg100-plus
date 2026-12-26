@@ -107,7 +107,7 @@ SEARCH = [('resistor', 'Resistors Together', 'deforce()'), ('binary', 'Binary, D
 # ... and what maths has for a word stays first
 STAYS = [('quotient', 'diff()'), ('gradient', 'Lines and Points'), ('mean', 'Mean, SD, quartiles'), ('force', 'Forces on a Slope'), ('acceleration', 'Constant Acceleration'), ('rate', 'derates()')]
 ED = {'SIM_BOARD': '1', 'SIM_SUBJ': None}
-TITLES = [('Salesperson Problem', S('travelling') + '{OK}'), ('Objective, constraints', S('simplex') + '{OK}_;'), ('Other Boards: Decision', DISC + '7')]
+TITLES = [('Travelling Salesperson', S('travelling') + '{OK}'), ('Objective, constraints', S('simplex') + '{OK}_;'), ('Other Boards: Decision', DISC + '7')]
 
 class Pic:
     def __init__(self, ppm):

@@ -79,7 +79,7 @@ part_kept_t const *part_kept(part_keep_t const *k)
 
 extern part_t const part_list[];
 extern char const part_set[];           /* "CGSET:1a2b3c4d" */
-enum { PARTS_MAX = 16, PAGE = 4096, HEAD = 96, ROW = 32 };
+enum { PARTS_MAX = 24, PAGE = 4096, HEAD = 96, ROW = 32 };
 enum { READ_PIECE = 64 * 1024 };      /* about 36 ms on the calculator */
 static struct { void *raw; uint32_t used; bool vars; } open_[PARTS_MAX];
 uint32_t parts_turn;

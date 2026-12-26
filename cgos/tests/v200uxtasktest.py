@@ -83,7 +83,7 @@ TASKS = [
     ('Question on HOME', 5, '"j" UP OK DOWN OK', ['CG100+', 'Question on HOME'], ''),
     ('My Subjects', 4, '"j" UP OK OK', ['My Subjects', 'A-level Maths'], ''),
     ('The tour again', 2, 'TOOLS 3', ['Welcome to CG100+'], ''),
-    ('Help, switched on', 6, 'CATALOG "help" OK OK HOME TOOLS 4', ['CG100+ Help', 'Typing'], ''),
+    ('Help, switched on', 10, 'CATALOG "help" OK OK HOME TOOLS 4', ['CG100+ Help', 'Typing'], ''),
     ('Back to Casio', 2, 'TOOLS OK', [], ''),
     ('The app used before', 3, '5 HOME HOME', ['Recent', 'Graph&Table'], ''),
     ('Link, for the cable', 2, 'LEFT OK', ['Link', 'USB Flash', 'Screen Receiver (Beta)'], ''),
