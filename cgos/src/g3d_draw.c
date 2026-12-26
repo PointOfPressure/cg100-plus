@@ -177,14 +177,14 @@ static inline uint16_t over(unsigned c, unsigned n, int a)          /* n over c,
 #define SHOW 12                         /* four rows' pixels put together, where a surface is */
 #define LOOSE 16                        /* a strip at the edge of a domain */
 static bool (*step_)(int, int);
-static int work_all, work_done, work_told, work_top, work_end_;      /* the rows with a surface in them */
+static int work_all, work_gone, work_told, work_top, work_end_;      /* the rows with a surface in them */
 static bool stopped;
 static void worked(int n)
 {
-    work_done += n;
-    if(!step_ || stopped || work_done - work_told < work_all / 40) return;
-    work_told = work_done;
-    if(work_done < work_all) stopped = !step_(work_done, work_all);
+    work_gone += n;
+    if(!step_ || stopped || work_gone - work_told < work_all / 40) return;
+    work_told = work_gone;
+    if(work_gone < work_all) stopped = !step_(work_gone, work_all);
 }
 
 /* put_at for a row of an area: most of a full picture's time goes here. inside: the depth is known to stay between lo and hi */
@@ -641,7 +641,7 @@ int g3_render_ms(void)
 /* the same, now that every cell's rows are: a cell on two bands is drawn in both */
 static void count_work(void)
 {
-    work_all = g3_frame_only ? 0 : g3_nloose * LOOSE * 5 / 4; work_done = work_told = 0;
+    work_all = g3_frame_only ? 0 : g3_nloose * LOOSE * 5 / 4; work_gone = work_told = 0;
     work_top = PY1 + 1; work_end_ = PY0;
     for(int k = 0; k < g3_npa && !g3_frame_only; k++) {
         patch_t const *q = &g3_pa[k];
@@ -1100,11 +1100,11 @@ static bool quick_or_coarser(void)
 
 static void bands(int y0, int y1)
 {
-    int before = work_done;
+    int before = work_gone;
     by0 = y0; by1 = y1;
     draw_band();
     /* too many pieces for the memory there is: half the rows at a time */
-    if(full && y1 > y0 && !stopped) { wipe_band(); work_done = before; bands(y0, (y0 + y1) / 2); bands((y0 + y1) / 2 + 1, y1); return; }
+    if(full && y1 > y0 && !stopped) { wipe_band(); work_gone = before; bands(y0, (y0 + y1) / 2); bands((y0 + y1) / 2 + 1, y1); return; }
     if(!stopped) show_band();
     wipe_band();
 }

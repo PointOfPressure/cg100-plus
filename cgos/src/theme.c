@@ -642,6 +642,8 @@ static uint16_t fit(uint16_t c, uint16_t on, int need)
         }
     return theme_contrast(0xffff, on) >= theme_contrast(0x0000, on) ? 0xffff : 0x0000;
 }
+/* V200EQFAST: the loading bar's colour on the status bar's: the theme's accent, lighter or darker until it is seen */
+uint16_t theme_bar_accent(uint16_t on) { return fit(theme_cur ? cur_pal->accent : 0x001f, on, 45); }
 /* text on a coloured bar: the theme's text, else its page's colour, else white or black */
 static uint16_t text_on(uint16_t on, uint16_t ink, uint16_t bg)
 {
@@ -2364,12 +2366,31 @@ void theme_show_last(void)
     r61524_display(theme_cur && fbufs > 0 ? fbuf : gint_vram, 0, DHEIGHT, R61524_DMA);
 }
 
+/* V200EQFAST: the loading bar straight to the panel: only its own rows (busy.c) */
+uint16_t const *theme_panel_now(void) { return theme_cur ? fbuf : NULL; }
+bool theme_panel_rows(int x0, int x1, int y0, int y1, uint16_t const *px)
+{
+    if(!off_panel_take()) return false;
+    dma_transfer_wait(0);
+    r61524_start_frame(x0, x1, y0, y1);
+    volatile uint16_t *lcd = (void *)0xb4000000;
+    for(int y = y0; y <= y1; y++, px += DWIDTH) {
+        for(int x = x0; x <= x1; x++) *lcd = px[x];
+        anim_keep_box(x0, y, x1, y, px + x0, 0);
+    }
+    off_panel_give();
+    return true;
+}
+
 /* V200CASIOLINK: Screen Receiver (lib/cable.c) hears of every new picture, from the three ways to the panel below */
 static void frame_out(void);
+static uint16_t *bar_frame;     /* V200EQFAST: the loading bar is in this frame until it is sent (busy.c) */
 void __wrap_dupdate(void)
 {
+    bar_frame = NULL;
     frame_out();
     cg_screen_drawn();
+    if(bar_frame) { dma_transfer_wait(0); work_bar_out(bar_frame, true); bar_frame = NULL; }
 }
 
 __attribute__((optimize("O2")))
@@ -2381,6 +2402,7 @@ static void frame_out(void)
     if(!theme_cur || get_fbuf()) {
         uint16_t const *f = theme_cur ? fbuf : gint_vram;
         if(theme_cur) { dma_transfer_wait(0); theme_present(fbuf); }        /* (the frame before may still be read) */
+        if(work_bar_in((uint16_t *)f)) { bar_frame = (uint16_t *)f; if(theme_cur) theme_dirty(FR_Y + 20, FR_Y + 22); }
         if(start_due) start_play(f);        /* V200ANIM: Start-up: the first screen out of the black */
         caret_frame((uint16_t *)f);         /* V200CARET: the cursor where it was: the key wait moves it (caret.c) */
         /* V110MYTHEME, V200ANIM: menuanim.c. A key cut the selector's glide short: the panel keeps it there */

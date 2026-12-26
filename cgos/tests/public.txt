@@ -228,6 +228,8 @@ v200cstest 1933 0 4
 v200dimtest 1186 24 70 image
 v200disctest 1550 0 15
 v200edgestest 669 86 224 image
+v200eqfastemutest 0 1 0 image
+v200eqfasttest 190 120 10 image
 v200fmoptstest 156 0 13
 v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6

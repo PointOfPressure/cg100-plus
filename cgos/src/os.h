@@ -280,7 +280,9 @@ void theme_popup_rect(int x0, int y0, int x1, int y1);
    evaluators (ev_*, cas_*) ask by themselves and fail then. After work_end() != 0 nothing of the work may be kept or
    shown as an answer: put back what it changed, then work_break(how, behind): Casio's "Break". The AC that stopped it
    is used up. The turning icon comes by itself; no work draws its own */
-enum { WORK_BREAK = 1, WORK_OFF };
+enum { WORK_BREAK = 1, WORK_OFF, WORK_KEY };       /* WORK_KEY: work_any_key() was said, and a key was pressed: it is the next key */
+void work_any_key(void);        /* after work_begin: any key ends it, not only AC (V200EQFAST: a picture the key will change) */
+bool os_key_there(void);        /* keywait.c: a key has been pressed, or the one held is about to repeat */
 extern uint8_t volatile work_halt;
 extern uint8_t work_on;
 extern bool volatile work_in_giac;     /* giac works: the tick turns the icon, nothing else asks (keywait.c) */
@@ -294,6 +296,22 @@ int work_end(void);
 void work_break(int how, void (*behind)(void));
 bool work_no_message(char const *t);   /* popup.c */
 void work_key_used(void);       /* keywait.c */
+/* V200EQFAST: the loading bar (busy.c), with the + on, for a graph, a search or a table that takes long: work_meter(LEFT) after
+   work_begin(), then what is done of it. The bar comes only when the pace so far says that it takes over 0.4 s in all and
+   LEFT ms more. work_done(k, n): k of n parts of the piece at hand; work_part(a, b, n): what follows is parts a to b of n,
+   until work_whole() (they nest). Inside another work nothing is counted unless that one asks for work_meter() too */
+#define METER_LEFT 250
+#define METER_AGAIN 700         /* a finer picture of what is on the screen already */
+typedef struct { int lo, hi; } work_span_t;
+void work_meter(int left);
+void work_done(int k, int n);
+work_span_t work_part(int from, int to, int of);
+void work_whole(work_span_t was);
+bool work_bar_in(uint16_t *frame);     /* theme.c: a frame is sent with the bar in it, then as it was, and the bar goes */
+void work_bar_out(uint16_t *frame, bool in);
+bool theme_panel_rows(int x0, int x1, int y0, int y1, uint16_t const *px);     /* px: DWIDTH a row, the panel's own colours */
+uint16_t const *theme_panel_now(void);          /* the frame on the panel, NULL: not kept */
+uint16_t theme_bar_accent(uint16_t on);
 static inline bool work_stop(void) { return work_on && work_look(); }
 static inline bool work_halted(void) { return work_on && work_halt; }     /* (nothing worked out now may be kept) */
 /* Deep inside an app: work_leave(work_end()): the message, over the screen as it is, then every wait gets BACK, nothing

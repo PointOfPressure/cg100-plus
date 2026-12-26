@@ -21,7 +21,7 @@ static struct {
     int half;                           /* half the width, 256ths */
     int on, gap, dot, phase;            /* Broken, Dot: lengths along the line */
     uint16_t c;
-    bool raw, have, pend;
+    bool raw, have, pend, keep;
     int x, y;                           /* where the pen is, 256ths; ix, iy: inside the box's own places */
     int ix, iy;
     piece_t p;
@@ -172,7 +172,21 @@ static void pen(int x, int y)
     if(L.dot) { L.p.x0 = L.ix; L.p.y0 = L.iy; }
 }
 
-int ln_256(double v) { return v > 30000 ? 30000 * 256 : !(v > -30000) ? -30000 * 256 : (int)floor(v * 256 + .5); }     /* (no number at all: far away) */
+/* floor(v * 256 + .5), to +-30000 (no number at all: far away). V200EQFAST: from the number's own bits, a tenth of the time */
+int ln_256(double v)
+{
+    union { double d; uint64_t u; } a = { .d = v };
+    int e = (int)(a.u >> 52) & 2047, far = 30000 * 256;
+    bool minus = a.u >> 63;
+    if(e >= 1023 + 15) return !minus && e < 2047 ? far : e == 2047 && !minus && !(a.u << 12) ? far : -far;
+    if(e < 1023 - 11) return 0;
+    uint64_t m = (a.u & 0xfffffffffffffull) | 0x10000000000000ull;
+    int sh = 52 + 1023 - 9 - e;                 /* to 512ths */
+    int n = (int)(m >> sh);
+    if(minus) n = -n - ((m & ((1ull << sh) - 1)) != 0);
+    n = (n + 1) >> 1;
+    return n > far ? far : n < -far ? -far : n;
+}
 void ln_lift(void) { flush(); L.have = false; }
 static bool near_box(int x, int y)
 {
@@ -239,8 +253,35 @@ void ln_end(void)
             else if(k) to[x] = L.raw ? theme_mix32(L.c, to[x], k) : theme_blend(L.c, to[x], k);
         }
     }
-    free(L.cov);
+    if(!L.keep) free(L.cov);
     L.cov = NULL;
+}
+
+/* V200EQFAST: the drawn line moved with the plot: its covers are kept (ln_end_keep, the caller frees them) and, a box as large
+   begun, put back dx, dy pixels further left and up (ln_from); what is drawn then joins them */
+void *ln_end_keep(void)
+{
+    void *cov = L.cov;
+    bool keep = cov && !L.raw;
+    if(keep) L.keep = true;
+    ln_end();
+    return keep ? cov : NULL;
+}
+void ln_from(void const *kept, int dx, int dy)
+{
+    int area = (L.w * L.h + 3) & ~3;
+    uint8_t const *cov = kept;
+    int16_t const *l = (int16_t const *)(void const *)(cov + area), *r = l + L.h;
+    for(int y = 0; y < L.h; y++) {
+        int from = y + dy;
+        if(from < 0 || from >= L.h || r[from] < 0) continue;
+        int a = l[from] - dx, b = r[from] - dx;
+        if(a < 0) a = 0;
+        if(b > L.w - 1) b = L.w - 1;
+        if(a > b) continue;
+        memcpy(L.cov + y * L.w + a, cov + from * L.w + a + dx, b - a + 1);
+        L.l[y] = a; L.r[y] = b;
+    }
 }
 
 /* a path that needs only the part of the box round (x0, y0) to (x1, y1) */

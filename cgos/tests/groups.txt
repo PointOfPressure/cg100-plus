@@ -60,3 +60,4 @@ v200realtest: cgos/src/stall.* cgos/src/elog.* cgos/src/memroom.* cgos/src/parts
 v110colourtest: colour18/*
 v210cg50test: cg50/*
 v200catbacktest: cgos/src/keywait.c cgos/src/catalog.c cgos/src/homesearch.c cgos/src/cudb.c cgos/src/menuanim.* cgos/src/animstep.* cgos/src/popup.c cgos/src/parts*
+v200eqfastemutest: cgos/src/busy.c cgos/src/gt_graph.c cgos/src/gt_func.c cgos/src/eval.* cgos/src/lines.* cgos/src/keywait.c cgos/src/theme.*
