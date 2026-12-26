@@ -24,6 +24,7 @@ static __attribute__((unused)) void can_not(char const *title, int why, void (*b
 #ifdef CG_LATE_TEST
 void late_test_open(char const *name);          /* (tests/latetest.py: a simulator whose parts are closed until something opens them) */
 bool late_test_is_open(late_t const *p);
+bool late_test_uses(late_t const *p, int more);
 void late_test_peek(bool on);
 #endif
 #if !defined CG_COLD
@@ -324,7 +325,11 @@ bool giac_file_there(void)
 
 #else
 void part_forget_(late_t const *p) { (void)p; }
+#ifdef CG_LATE_TEST
+bool part_uses(late_t const *p, int more) { return late_test_uses(p, more); }
+#else
 bool part_uses(late_t const *p, int more) { (void)p; (void)more; return false; }
+#endif
 void parts_look_again(void) { }
 static int why_not(char const *name)            /* SIM_NOPART=name,name: not there; name=2: from another build, and so on (PART_*) */
 {

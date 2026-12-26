@@ -1677,6 +1677,8 @@ static bool read_page(char const *title, char const *const *page, char const *no
         else pg_top = read_key(&pg, k, pg_top);
     }
     note_free();
+    pg_title = pg_note = NULL;              /* (they are the subject's: tests/latetest.py) */
+    pg_rows = NULL;
     if(keep) { rr = rr0; nrr = nrr0; rtop = rtop0; nrex = nrex0; }
     return home;
 }

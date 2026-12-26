@@ -1,5 +1,5 @@
-Q14 "area" search, Area: 4pi, the area 4a2e97f2f8ddcb37
-Q14 "area" search, Area, FORMAT: decimals 9f2bf33dc132a444
+Q14 "area" search, Area: 4pi, the area a73dea572aff46da
+Q14 "area" search, Area, FORMAT: decimals 235af4c9543ae918
 Q14 "area" search, Area, Working: the area lines 736d9cf6de66468f
 Q14 integral template: no area line (not asked) c3d7b754301cb2e8
 Q14 integral template rad: no area line f99718a4c5d92da2
@@ -8,9 +8,9 @@ Q14 integral template, FORMAT twice: no area c3d7b754301cb2e8
 Q14 integral template, Working: the limits, no area 09dff52d15189862
 integral template + off: Casio only 37b48bf5e7abe645
 integral template, no crossing: no area line 931930b1bee9a40f
-Q14 By Parts with limits: no area line f83dafcaf200e702
+Q14 By Parts with limits: no area line c2f65724ef765e76
 Q14 By Parts working: no area lines e2ea8529e7e8880e
-By Substitution with limits: no area line 4bc1db73fe7e66e0
+By Substitution with limits: no area line fd9944c9ea05b8d6
 Q14 Graph Solve integral dx: both parts, the area 4b4734f72bf538e5
 Q14 Graph Solve integral dx deg acd56b68aaadbaab
 Graph Solve integral dx x^2-1, 0 to 3 61fc3663b883ccae
@@ -18,11 +18,11 @@ Graph Solve integral dx + off: Casio only bb5b2cbbaa4c04fa
 Graph Solve integral dx, no crossing b2f9ce325895bd93
 Q15 Newton-Raphson setup: Start as row 97d8c2d4c025228d
 Q15 Newton-Raphson, Start as picked: x0 f11a503e1729eb42
-Q15c Newton-Raphson from x0: x3 = 1.709452022 02b492b871d6ff22
-Newton-Raphson from x1 (picked): x4 = 1.709452022 d50dc5bf77b9ce3a
+Q15c Newton-Raphson from x0: x3 = 1.709452022 02c89227af0603b4
+Newton-Raphson from x1 (picked): x4 = 1.709452022 b228672472c5e4d0
 Q15b Newton-Raphson working: the formula as one fraction 5dd660f3f307fa8e
 Q15b Newton-Raphson working: the numbers from x0 2260be59f02daefe
 Newton-Raphson descriptions fe18953723c6a967
 Fixed-Point from x0: rows and Working 211330a966bce355
-Fixed-Point from x1 (picked) 8df418c148ff49ea
-Sign Change keeps its sentence 8e6415edecb405ef
+Fixed-Point from x1 (picked) 782068c5d0c44039
+Sign Change keeps its sentence 37866844f160ec32

@@ -44,7 +44,7 @@ SCREENS = [
     ('second order shm result', SHM + 'NEXTTAB', E, False),
     ('second order shm result, right', SHM + 'NEXTTAB RIGHT', E, False),
     ('second order shm result, right x3', SHM + 'NEXTTAB RIGHT RIGHT RIGHT', E, False),
-    ('second order shm result, down', SHM + 'NEXTTAB DOWN DOWN DOWN', E, False),
+    ('second order shm result, down', SHM + 'NEXTTAB DOWN DOWN DOWN DOWN', E, False),
     ('second order y=x result', D2C + 'NEXTTAB', E, False),
     ('second order complex roots', DE2 + '1 EXE 2 EXE 5 EXE NEXTTAB', E, False),
     ('r form sqrt17 result deg', RF17 + 'NEXTTAB', C, True),
