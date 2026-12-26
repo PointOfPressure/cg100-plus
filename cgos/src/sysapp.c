@@ -1127,6 +1127,7 @@ static cgrow_t const cg_all[] = {
     { "Start-up", PG_DISPLAY, CK_LIST, SI_STARTANIM },          /* V200ANIM */
     /* V110FILES: bigger letters in lists and menus (popup.c), graph colours apart for colour-blind eyes (theme.c) */
     { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT },
+    { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT },       /* V200FONT (readtext.h) */
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES },           /* V200SMOOTH (lines.h) */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND },         /* V200DIM (theme.h) */

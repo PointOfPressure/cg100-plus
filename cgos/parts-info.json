@@ -126,6 +126,13 @@
    "default": true,
    "required": false,
    "needs": []
+  },
+  "CGFONT.CGP": {
+   "title": "Smooth Text",
+   "about": "Smooth letters in three sizes for notes, results in lines and Help",
+   "default": true,
+   "required": false,
+   "needs": []
   }
  },
  "in_place": {
