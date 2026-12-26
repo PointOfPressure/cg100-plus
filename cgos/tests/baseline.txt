@@ -261,6 +261,7 @@ critpythonemutest 88 88
 v200hometiletest 127 127
 v200charstest 134 134
 critgraphfixtest 572 572
-v200readingtest 1207 1207
+v200readingtest 1209 1209
 v200eqfasttest 310 310
 v200eqfastemutest 118 118
+critsubjectsfixtest 75 75

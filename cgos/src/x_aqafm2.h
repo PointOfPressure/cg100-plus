@@ -277,8 +277,8 @@ static bool con_about(conic_t const *C, char const *nm)
     fw("Centre (" R0 ", " R1 ")", C->h, C->k); fa(plab(""), "Centre (" R0 ", " R1 ")", C->h, C->k);
     if(C->kind == 1) {
         fw(R0 " = 1", con_eq(C));
-        if(p > 0) { cx s = pos_roots(sm(c_sqrt(C->p))); if(c_is(C->h, 0)) fw("Level with the centre: x = \xb1" R0, s); else fw("Level with the centre: x = " R0 "\xb1" R1, C->h, s); fa(plab(""), "Cuts y = " R0 " at x = " R1 " and " R2, C->k, sm(c_sub(C->h, s)), sm(c_add(C->h, s))); }
-        if(q > 0) { cx s = pos_roots(sm(c_sqrt(C->q))); if(c_is(C->k, 0)) fw("Straight above and below it: y = \xb1" R0, s); else fw("Straight above and below it: y = " R0 "\xb1" R1, C->k, s); fa(plab(""), "Cuts x = " R0 " at y = " R1 " and " R2, C->h, sm(c_sub(C->k, s)), sm(c_add(C->k, s))); }
+        if(p > 0) { cx s = pos_roots(sm(c_sqrt(C->p))); if(c_is(C->h, 0)) fw("Level with the centre: x = \xe5\xbe" R0, s); else fw("Level with the centre: x = " R0 "\xe5\xbe" R1, C->h, s); fa(plab(""), "Cuts y = " R0 " at x = " R1 " and " R2, C->k, sm(c_sub(C->h, s)), sm(c_add(C->h, s))); }
+        if(q > 0) { cx s = pos_roots(sm(c_sqrt(C->q))); if(c_is(C->k, 0)) fw("Straight above and below it: y = \xe5\xbe" R0, s); else fw("Straight above and below it: y = " R0 "\xe5\xbe" R1, C->k, s); fa(plab(""), "Cuts x = " R0 " at y = " R1 " and " R2, C->h, sm(c_sub(C->k, s)), sm(c_add(C->k, s))); }
     }
     int n = con_asym(C, dx, dy);
     if(n && C->kind == 1) { fl("For large x and y the 1 doesn't matter:"); fw(R0 " = " R1 ", then the square root", c_powi(c_sub(c_sym(SY), C->k), 2), c_mul(sm(c_neg(c_div(C->q, C->p))), c_powi(c_sub(c_sym(S_X), C->h), 2))); }
@@ -1256,11 +1256,11 @@ static bool t_fosc(A)
     cx p = c_sym(al);
     fw("Auxiliary equation: " R0 " = 0", c_add(c_add(c_mul(m, c_powi(p, 2)), c_mul(R, p)), k));
     cx nD = sm(c_neg(D)), tm = c_mul(c_int(2), m);
-    if(c_is(R, 0)) { snprintf(rw, sizeof rw, "%s = \xb1" IU RT(FRA(R0, R1)), an_); fw(rw, k, m); }
+    if(c_is(R, 0)) { snprintf(rw, sizeof rw, "%s = \xe5\xbe" IU RT(FRA(R0, R1)), an_); fw(rw, k, m); }
     else {
-        snprintf(rw, sizeof rw, "%s = " FRA("-" R0 "\xb1" RT(R1), R2), an_); fw(rw, R, D, tm);
+        snprintf(rw, sizeof rw, "%s = " FRA("-" R0 "\xe5\xbe" RT(R1), R2), an_); fw(rw, R, D, tm);
         fw("4km>R" SQ ": the root is imaginary, " IU RT(R0), nD);
-        snprintf(rw, sizeof rw, "%s = -" FRA(R0, R1) "\xb1" FRA(RT(R2), R1) IU, an_); fw(rw, R, tm, nD);
+        snprintf(rw, sizeof rw, "%s = -" FRA(R0, R1) "\xe5\xbe" FRA(RT(R2), R1) IU, an_); fw(rw, R, tm, nD);
     }
     cx w = c_is(R, 0) ? pos_roots(sm(c_sqrt(sm(c_div(k, m))))) : c_div(c_sqrt(nD), tm), wt = c_mul(w, X);
     cx osc = c_add(c_mul(c_sym(0), c_fn(F_COS, wt)), c_mul(c_sym(1), c_fn(F_SIN, wt))), dec = c_is(R, 0) ? c_int(1) : c_pow(E, c_neg(c_div(c_mul(R, X), tm)));
@@ -1332,7 +1332,7 @@ static bool t_fhfn(A, uint8_t const *ch)
         fw(k == 6 ? "y = sinh" INV1 "x, so x = sinh y = " FRA("e^y-e^(-y)", "2") : "y = cosh" INV1 "x, so x = cosh y = " FRA("e^y+e^(-y)", "2"));
         fl("Times 2e^y:");
         fl(k == 6 ? "(e^y)" SQ "-2x(e^y)-1 = 0" : "(e^y)" SQ "-2x(e^y)+1 = 0");
-        fw(k == 6 ? "e^y = " FRA("2x\xb1" RT("4x" SQ "+4"), "2") " = x\xb1" RT("x" SQ "+1") : "e^y = " FRA("2x\xb1" RT("4x" SQ "-4"), "2") " = x\xb1" RT("x" SQ "-1"));
+        fw(k == 6 ? "e^y = " FRA("2x\xe5\xbe" RT("4x" SQ "+4"), "2") " = x\xe5\xbe" RT("x" SQ "+1") : "e^y = " FRA("2x\xe5\xbe" RT("4x" SQ "-4"), "2") " = x\xe5\xbe" RT("x" SQ "-1"));
         fw(k == 6 ? "e^y>0 and " RT("x" SQ "+1") ">x, so only the + sign" : "y" GE "0, so e^y" GE "1: only the + sign");
         fw(k == 6 ? "y = ln(x+" RT("x" SQ "+1") ")" : "y = ln(x+" RT("x" SQ "-1") ")");
     }

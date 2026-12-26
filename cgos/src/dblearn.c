@@ -189,8 +189,9 @@ static void page_draw(void)
         bool lit = i >= sel && i < e;
         uint16_t fg = lit ? OS_WHITE : OS_BLACK;
         if(lit) {
-            drect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y + l->h - 3, OS_BLACK);
-            theme_sel_rect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y + l->h - 3);
+            int y1 = y + l->h - 3 + (i + 1 < e);        /* (CRITSUBJECTSFIX: no white line between two lines of one formula) */
+            drect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y1, OS_BLACK);
+            theme_sel_rect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y1);
             if(i == sel && l->kind >= 'a') db_chevron(y + (l->h - 24) / 2, fg);
         }
         int up = l->a.up > l->b.up ? l->a.up : l->b.up;
@@ -426,8 +427,7 @@ static void circle_draw(void)
     for(int i = 0; i < 4; i++) {
         char t[2] = { cast[i], 0 };
         int x = CX + (i == 0 || i == 3 ? 24 : -32), y = CY + (i < 2 ? -40 : 22);
-        if(i == q) drect(FR_X + x - 3, FR_Y + y - 1, FR_X + x + 10, FR_Y + y + 17, OS_BLACK);
-        os_text(FR_X + x, FR_Y + y, OSF_MENU, i == q ? OS_WHITE : 0x8410, t);
+        if(i != q) os_text(FR_X + x, FR_Y + y, OSF_MENU, 0x8410, t);
     }
     /* the point, its cos (blue), sin (red), tan on the tangent at (1, 0) (green) */
     double a = deg * M_PI / 180, c = cos(a), sn = sin(a);
@@ -448,6 +448,13 @@ static void circle_draw(void)
     if(axis || !ln_line(box, CX, CY, CX + RAD * c, CY - RAD * sn, OS_BLACK, GT_NORMAL)) {
         line(CX, CY, px, py, OS_BLACK);
         line(CX + 1, CY, px + 1, py, OS_BLACK);
+    }
+    if(q >= 0) {                            /* CRITSUBJECTSFIX: this quadrant's letter over the lines (120°: sin's went through it) */
+        char t[2] = { cast[q], 0 };
+        int x = CX + (q == 0 || q == 3 ? 24 : -32), y = CY + (q < 2 ? -40 : 22);
+        drect(FR_X + x - 4, FR_Y + y - 2, FR_X + x + 11, FR_Y + y + 18, OS_WHITE);
+        drect(FR_X + x - 3, FR_Y + y - 1, FR_X + x + 10, FR_Y + y + 17, OS_BLACK);
+        os_text(FR_X + x, FR_Y + y, OSF_MENU, OS_WHITE, t);
     }
     drect(FR_X + px - 2, FR_Y + py - 2, FR_X + px + 2, FR_Y + py + 2, OS_BLACK);
     if(!ln_arc(box, CX, CY, 14, 0, a, OS_BLACK, GT_THIN))

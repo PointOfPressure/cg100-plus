@@ -26,7 +26,7 @@ HOME instead: plug in at HOME, choose USB Flash, drag the files in, eject, open 
 starting with a dot, such as `.DS_Store` and the `._` files a Mac makes, `Thumbs.db`, `desktop.ini`), are
 left out. The title is the file's name without its extension ("Photo of board.jpg" is "Photo of board"),
 at most 40 characters. The list is in order of title, A to Z with numbers in number order ("data 9" before
-"data 10") and capitals ignored, after anything an index names (below). At most 250 files of a folder are read
+"data 10") and capitals ignored, after anything an index names (below). At most 250 files of a folder are read; when there are more, a line under the last one says so
 and 400 entries listed in all.
 
 | extension | listed as | opens as |
@@ -153,8 +153,8 @@ At most 64 KB (a bigger file shows its first 64 KB, then a line "(cut: over 64 K
 | (empty) | a gap |
 | anything else | text |
 
-Inside a line, `**bold**` is bold. Long lines wrap at spaces (a word wider than the screen is cut where it
-must). Nothing else is Markdown (no links, tables or images): it is drawn as typed.
+Inside a line, `**bold**` is bold. Long lines wrap at spaces (a word wider than the screen, a web
+address say, goes on on the next line). Nothing else is Markdown (no links, tables or images): it is drawn as typed.
 
 ## sheet: a formula sheet
 

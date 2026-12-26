@@ -219,7 +219,7 @@ static bool t_fdir(A)
     if(qv < -1e-9) { fl("Less than 0: no line makes these two angles"); answer_text(plab("No such line")); return true; }
     cx r = fabs(qv) < 1e-9 ? c_int(0) : sm(c_sqrt(q));
     bool z = c_is(r, 0);
-    snprintf(t, sizeof t, z ? "%s = " R0 : "%s = \xb1" R0, lm[no]);
+    snprintf(t, sizeof t, z ? "%s = " R0 : "%s = \xe5\xbe" R0, lm[no]);
     fw(t, r);
     double an_ = round(acos(fval(r)) * 180 / M_PI * 1e8) / 1e8;
     snprintf(t, sizeof t, z ? "Angle with the %s-axis: %s" DEG : "Angle with the %s-axis: %s" DEG " or %s" DEG, ax[no], dtx(an_), dtx(180 - an_)); fl(t);
@@ -339,7 +339,7 @@ static bool t_fcnb(A, uint8_t const *ch)
     char const *rel = w ? "b" SQ " = a" SQ "(e" SQ "-1)" : "b" SQ " = a" SQ "(1-e" SQ ")";
     head(w ? "Hyperbola: what is known" : "Ellipse: what is known");
     fl(rel);
-    fl(w ? "Foci (\xb1" "ae, 0), directrices x = \xb1" "a\xb9" "e, asymptotes y = \xb1(b\xb9" "a)x" : "Foci (\xb1" "ae, 0), directrices x = \xb1" "a\xb9" "e");
+    fl(w ? "Foci (\xe5\xbe" "ae, 0), directrices x = \xe5\xbe" "a\xb9" "e, asymptotes y = \xe5\xbe(b\xb9" "a)x" : "Foci (\xe5\xbe" "ae, 0), directrices x = \xe5\xbe" "a\xb9" "e");
     if(v[cF]) fw("ae = " R0, v[cF]);
     if(v[cD]) fw(FRA("a", "e") " = " R0, v[cD]);
     if(v[cM]) fw(FRA("b", "a") " = " R0, v[cM]);
@@ -394,9 +394,9 @@ static bool t_fcnb(A, uint8_t const *ch)
         fa("", "a = " R0 ", b = " R1, A_, B_);
         fa("", "e = " R0, e);
         cx f = sm(c_mul(A_, e)), d = sm(c_div(A_, e));
-        fw("Foci (\xb1" R0 ", 0)", f); fa("", "Foci (\xe5\xbe" R0 ", 0)", f);
-        fw("Directrices x = \xb1" R0, d); fa("", "x = \xe5\xbe" R0, d);
-        if(w) { cx m = sm(c_div(B_, A_)); fw("Asymptotes y = \xb1" R0, sm(c_mul(m, X))); fa("", "Asymptotes y = \xe5\xbe" R0, sm(c_mul(m, X))); }
+        fw("Foci (\xe5\xbe" R0 ", 0)", f); fa("", "Foci (\xe5\xbe" R0 ", 0)", f);
+        fw("Directrices x = \xe5\xbe" R0, d); fa("", "x = \xe5\xbe" R0, d);
+        if(w) { cx m = sm(c_div(B_, A_)); fw("Asymptotes y = \xe5\xbe" R0, sm(c_mul(m, X))); fa("", "Asymptotes y = \xe5\xbe" R0, sm(c_mul(m, X))); }
         fl(w ? "Any point: (a sec " THETA ", b tan " THETA ") or (a cosh t, b sinh t)" : "Any point: (a cos " THETA ", b sin " THETA ")");
     }
     (void)Y;

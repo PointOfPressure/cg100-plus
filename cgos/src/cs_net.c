@@ -10,7 +10,7 @@
 
 //--- IP addresses -------------------------------------------------------------------------------------
 
-static cs_field_t const f_ip[] = { { "IP Address=", CF_TEXT, NULL, "" }, { "Mask, or Bits=", CF_TEXT, NULL, "255.255.255.0" }, { "Other IP=", CF_TEXT, NULL, "" } };
+static cs_field_t const f_ip[] = { { "IP Address=", CF_TEXT, NULL, "" }, { "Mask/Bits=", CF_TEXT, NULL, "255.255.255.0" }, { "Other IP=", CF_TEXT, NULL, "" } };
 static bool dotted(char const *s, uint32_t *v)
 {
     uint32_t r = 0;

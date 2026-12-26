@@ -13,6 +13,7 @@
 #include "catalog.h"
 #include "database.h"
 #include "theme.h"
+#include "undo.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -539,7 +540,7 @@ static void draw_form(void)
 {
     list_rows();
     status();
-    eq_put(0, 24, OSF_MATH, BLUE, T->title);
+    eq_title(T->title);
     if(T->hint) {
         int w = os_text_width(OSF_MENU, T->hint), x = at_right(374) - w;
         if(x > os_text_width(OSF_MATH, T->title) + 8) eq_put(x, 27, OSF_MENU, BLUE, T->hint);
@@ -625,7 +626,7 @@ static void draw_result(void)
     status();
     read_page_t const pg = res_page();
     int xe = at_right(374), w = wide(), room = xe - 4;
-    if(!rtop || pg.stays) eq_put(0, 24, OSF_MATH, BLUE, T->title);
+    if(!rtop || pg.stays) eq_title(T->title);
     if(rx > w - room) rx = w - room;
     if(rx < 0) rx = 0;
     int const i0 = read_line(&pg, rtop), y0 = read_y(&pg, rtop);
@@ -696,9 +697,11 @@ static char typed_char(int k, int mod, int kind)
     return 0;
 }
 char cs_typed_char(int k, int mod, int kind) { return typed_char(k, mod, kind); }
+static void step(void);
 static void add_text(int r, char const *s)
 {
     char *v = value(r);
+    step();
     int max = (LINE(r) ? CS_LLEN : CS_VLEN) - 1, n = fresh ? 0 : (int)strlen(v);
     fresh = false;
     while(*s && n < max) v[n++] = *s++;
@@ -747,6 +750,38 @@ static void pick_word(int r)
     char *e = strchr(t + 1, '\t');
     add_text(r, e ? e + 1 : t);
 }
+/* CRITSUBJECTSFIX: SHIFT BACK, SHIFT OK in a form (undo.h): what a row held before it was typed over or deleted, an example, Clear All.
+   One step is all that is typed in a row until another one is lit (stepped) */
+static bool stepped;
+static int state_bytes(void) { return (int)sizeof(state_t) + (has_prog() ? CS_LINES * CS_LLEN : 0); }
+static void *f_snap(int *size)
+{
+    int n = 1 + (int)sizeof shared + state_bytes();
+    for(int i = 0; i < T->nf; i++) if(T->f[i].kind == CF_SHEET) n += cs_sheet_bytes(T->f[i].sheet);
+    uint8_t *p = malloc(n), *o = p;
+    if(!p) return NULL;
+    *size = n;
+    *o++ = (uint8_t)line;
+    memcpy(o, shared, sizeof shared); o += sizeof shared;
+    memcpy(o, S, state_bytes()); o += state_bytes();
+    for(int i = 0; i < T->nf; i++) if(T->f[i].kind == CF_SHEET) { cs_sheet_save(T->f[i].sheet, o); o += cs_sheet_bytes(T->f[i].sheet); }
+    return p;
+}
+static void f_put(void const *d, int size)
+{
+    uint8_t const *o = d;
+    (void)size;
+    line = *o++;
+    memcpy(shared, o, sizeof shared); o += sizeof shared;
+    memcpy(S, o, state_bytes()); o += state_bytes();
+    for(int i = 0; i < T->nf; i++) if(T->f[i].kind == CF_SHEET) { cs_sheet_load(T->f[i].sheet, o); o += cs_sheet_bytes(T->f[i].sheet); }
+    list_rows();
+    fresh = rows[line] < 100;
+    stepped = false;
+}
+static undo_grid_t const f_undo = { f_snap, f_put, 1 };
+static void step(void) { if(!stepped) undo_grid_save(&f_undo); stepped = true; }
+
 static void form_tools(void)
 {
     popitem_t it[4];
@@ -758,7 +793,10 @@ static void form_tools(void)
     }
     it[n] = (popitem_t){ "Clear All", NULL, 0 }; act[n++] = 3;
     int p = popup_list("TOOLS", it, n, 0, draw_form);
-    if(p < 0) return;
+    if(p < 0 || (act[p] == 3 && !popup_clear_all(draw_form))) return;
+    stepped = false;
+    step();
+    stepped = false;
     if(act[p] == 0) { fill(T->example); line = top = 0; fresh = true; }
     if(act[p] == 1 && S->np < CS_LINES && r - 100 < S->np) {
         memmove(S->p[r - 99], S->p[r - 100], (size_t)(S->np - (r - 100)) * CS_LLEN);
@@ -779,6 +817,16 @@ static void form_tools(void)
     }
 }
 
+/* CRITSUBJECTSFIX: SHIFT 0 on a result: its answers, and the value of the one picked (calc.c, clip_value) */
+static bool clip_row(int i, popitem_t *it, expr_t *out)
+{
+    if(i < 0 || i >= nl || ln[i].kind != L_ANSWER) return false;
+    char const *s = rtext + ln[i].at;
+    if(!clip_value(s, out)) return false;
+    *it = (popitem_t){ s, NULL, 0 };
+    return true;
+}
+
 /* a tool's screens; true: HOME */
 static bool run_form(void)
 {
@@ -786,6 +834,8 @@ static bool run_form(void)
     fresh = true;
     bool result = !T->nf && execute(), home = false, locked = false;
     if(!T->nf && !result) return false;
+    undo_grid_drop();
+    stepped = false;
     key_wait_release();
     while(1) {
         if(!result) list_rows();
@@ -793,6 +843,7 @@ static bool run_form(void)
         if(nodes != locked) { cs_lock(nodes); locked = nodes; }
         if(result) draw_result(); else draw_form();
         dupdate();
+        if(result) clip_offer_rows(nl, 0, clip_row);
         int k = key_wait();
         if(k == K_HOME) { home = true; break; }
         int mod = keypad_mod();
@@ -812,6 +863,8 @@ static bool run_form(void)
         int i = rows[line];
         if(k == K_BACK) break;
         if(k == K_TOOLS) { form_tools(); continue; }
+        if(k == K_UNDO || k == K_REDO) { undo_grid(&f_undo, k); locked = false; continue; }      /* (SHIFT let go of the letters' lock) */
+        if(k == K_UP || k == K_DOWN || k == K_EXE || k == K_OK) stepped = false;
         if(k == K_UP || k == K_DOWN) { line = list_step(k, line, nrows); fresh = line < nrows && rows[line] < 100; continue; }
         if(i < 0) {
             if(k == K_EXE || k == K_OK) result = execute();
@@ -829,13 +882,14 @@ static bool run_form(void)
                     it[j] = (popitem_t){ names[j], NULL, j == *choice(i) ? POP_CHECK : 0 };
                 }
                 int p = popup_list(label_of(i), it, n, *choice(i), draw_form);
-                if(p >= 0) { *choice(i) = (uint8_t)p; line++; list_rows(); if(line >= nrows) line = nrows - 1; fresh = rows[line] < 100; }
+                if(p >= 0) { step(); stepped = false; *choice(i) = (uint8_t)p; line++; list_rows(); if(line >= nrows) line = nrows - 1; fresh = rows[line] < 100; }
             }
             continue;
         }
         if(kind == CF_SHEET) {
             if(k == K_EXE || k == K_OK || k == K_RIGHT || typed_char(k, mod, CF_WORD)) {
                 if(cs_sheet_edit(T->f[i].sheet)) { home = true; break; }
+                stepped = false;
                 line++;
                 list_rows();
                 fresh = true;
@@ -850,6 +904,7 @@ static bool run_form(void)
             continue;
         }
         char *v = value(i);
+        if(k == K_AC || k == K_DEL) step();
         if(k == K_AC) { v[0] = 0; fresh = false; if(LINE(i) && i - 100 == S->np - 1) S->np--; continue; }
         if(k == K_DEL) {
             if(fresh) v[0] = 0;
@@ -871,6 +926,7 @@ static bool run_form(void)
         if(c) add_text(i, (char[2]){ c, 0 });
     }
     if(locked) cs_lock(false);
+    undo_grid_drop();
     lines_free();
     return home;
 }

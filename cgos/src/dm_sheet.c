@@ -9,6 +9,7 @@
 #include "catalog.h"
 #include "database.h"
 #include "theme.h"
+#include "undo.h"
 
 extern bopti_image_t img_sys_status;
 bool keypad_type(cursor_t *c, int k);
@@ -103,9 +104,26 @@ static char type_of(cs_sheet_t const *s, int c)
     for(int i = 0; i < c; i++) p += strcspn(p, "|") + 1;
     return *p;
 }
+static size_t body(cs_sheet_t const *s) { return (size_t)s->rows * WIDE(s) * CELL + (s->rows + s->cols) * NAME; }
+/* CRITSUBJECTSFIX: all of a table as bytes, for Undo: its size, the cells and names (undo.h) */
+int cs_sheet_bytes(cs_sheet_t const *s) { return 2 + (int)body(s); }
+void cs_sheet_save(cs_sheet_t const *s, uint8_t *to)
+{
+    data_t *d = data(s);
+    if(!d) { memset(to, 0, cs_sheet_bytes(s)); return; }
+    to[0] = d->nr; to[1] = d->nc;
+    memcpy(to + 2, d->cell, body(s));
+}
+void cs_sheet_load(cs_sheet_t const *s, uint8_t const *from)
+{
+    data_t *d = data(s);
+    if(!d) return;
+    d->nr = from[0]; d->nc = from[1];
+    memcpy(d->cell, from + 2, body(s));
+}
 static void clear(cs_sheet_t const *s, data_t *d)
 {
-    memset(d->cell, 0, (size_t)s->rows * WIDE(s) * CELL + (s->rows + s->cols) * NAME);
+    memset(d->cell, 0, body(s));
     d->nr = 0;
     if(s->kind != SK_ROWS) d->nc = 0;
 }
@@ -162,7 +180,7 @@ void cs_sheet_text(cs_sheet_t const *s, char *out, int size)
     if(!r) snprintf(out, size, "(EXE: type them)");
     else if(s->kind == SK_ROWS) snprintf(out, size, "%d %s", r, r == 1 ? s->one : s->many);
     else if(s->kind == SK_SYM) snprintf(out, size, "%d %s", r, s->many);
-    else snprintf(out, size, "%d rows, %d columns", r, c);
+    else snprintf(out, size, "%d row%s, %d column%s", r, r == 1 ? "" : "s", c, c == 1 ? "" : "s");
 }
 
 //--- The editor ---------------------------------------------------------------------------------------
@@ -217,7 +235,7 @@ static void draw(void)
     os_clear();
     os_status(&img_sys_status);
     keypad_mod_icon(FR_X + 16, FR_Y);
-    eq_put(0, 24, OSF_MATH, 0x001f, E->name);
+    eq_title(E->name);
     int n = rows_shown(), lw = lab_w(), xe = at_right(376);
     if(er >= 0 && er < r0) r0 = er;
     if(er >= r0 + VR) r0 = er - VR + 1;
@@ -330,6 +348,21 @@ static bool next(void)
     go(er + 1, E->kind == SK_SYM ? er + 2 : 0);
     return true;
 }
+/* SHIFT BACK, SHIFT OK: a value typed over or deleted, a row, all of it */
+static void *u_snap(int *size)
+{
+    uint8_t *p = malloc(*size = 2 + cs_sheet_bytes(E));
+    if(p) { p[0] = (uint8_t)(er + 1); p[1] = (uint8_t)(ec + 1); cs_sheet_save(E, p + 2); }
+    return p;
+}
+static void u_put(void const *d, int size)
+{
+    uint8_t const *p = d;
+    (void)size;
+    cs_sheet_load(E, p + 2);
+    go(p[0] - 1, p[1] - 1);
+}
+static undo_grid_t const s_undo = { u_snap, u_put, 2 };
 static void changed(void)
 {
     if(er < 0 || ec < 0) return;
@@ -367,6 +400,8 @@ static bool tools(void)
     it[n] = (popitem_t){ "Clear All", NULL, 0 }; act[n++] = 4;
     int p = popup_list("TOOLS", it, n, 0, draw);
     if(p < 0) return true;
+    if(act[p] == 4 && !popup_clear_all(draw)) return true;
+    if(act[p] != 3) undo_grid_save(&s_undo);
     if(act[p] < 2) { move_rows(er, act[p] == 0); go(er, 0); }
     if(act[p] == 2) { ask_size(); go(0, E->kind == SK_SYM ? 1 : 0); }
     if(act[p] == 3) go(E->kind == SK_SYM ? -1 : 0, E->kind == SK_SYM ? 0 : -1);
@@ -383,6 +418,7 @@ bool cs_sheet_edit(cs_sheet_t const *s)
     D = data(s);
     if(!D) { cs_err("Not enough memory", NULL); return false; }
     r0 = c0 = er = 0; ec = 0;
+    undo_grid_drop();
     bool home = false;
     key_wait_release();
     if(s->kind != SK_ROWS && !D->nr && !ask_size()) return false;
@@ -396,6 +432,7 @@ bool cs_sheet_edit(cs_sheet_t const *s)
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
         if(mod == MOD_SHIFT || mod == MOD_ALPHA) keypad_mod_clear();
         if(k == K_TOOLS) { if(!tools()) break; continue; }
+        if(k == K_UNDO || k == K_REDO) { if(!undo_grid(&s_undo, k)) go(er, ec); continue; }        /* (SHIFT let go of the letters' lock) */
         int n = rows_shown(), least = s->kind == SK_ROWS ? 0 : -1;
         if(k == K_UP) { if(er > least && !(er == 0 && ec < 0)) go(er - 1, ec); continue; }
         if(k == K_DOWN) { if(er + 1 < n) go(er + 1, ec); continue; }
@@ -404,8 +441,9 @@ bool cs_sheet_edit(cs_sheet_t const *s)
         char t = er < 0 || ec < 0 ? 'L' : type_of(s, ec);
         int size;
         char *v = lit_text(&size);
-        if(t == 'S' && k == K_OK) { v[0] = v[0] == '2' ? '3' : v[0] == '3' ? '1' : '2'; v[1] = 0; changed(); continue; }
+        if(t == 'S' && k == K_OK) { undo_grid_save(&s_undo); v[0] = v[0] == '2' ? '3' : v[0] == '3' ? '1' : '2'; v[1] = 0; changed(); continue; }
         if(k == K_EXE || k == K_OK) { if(!next()) break; continue; }
+        if(fresh && (k == K_AC || k == K_DEL)) undo_grid_save(&s_undo);
         if(k == K_AC) { v[0] = 0; fresh = false; changed(); continue; }
         if(k == K_DEL) {
             if(fresh) v[0] = 0; else if(v[0]) v[strlen(v) - 1] = 0;
@@ -414,15 +452,20 @@ bool cs_sheet_edit(cs_sheet_t const *s)
             continue;
         }
         char c = cs_typed_char(k, mod, CF_WORD);
-        if(t == 'S') { if(c >= '1' && c <= '3') { v[0] = c; v[1] = 0; changed(); } continue; }
+        /* CRITSUBJECTSFIX: a list of names (A,B): the comma key after a name is its comma, though letters are locked; where a name begins it is
+           G, as its label says, and ALPHA G always is */
+        if(t == 'W' && k == K_COMMA && mod == MOD_ALOCK && !fresh && v[0] && v[strlen(v) - 1] != ',') c = ',';
+        if(t == 'S') { if(c >= '1' && c <= '3') { undo_grid_save(&s_undo); v[0] = c; v[1] = 0; changed(); } continue; }
         if(!c || c == ':' || c == ';' || (t == 'N' && !((c >= '0' && c <= '9') || c == '.' || c == '-' || c == '/'))) continue;
         if(s->kind == SK_SYM && er == ec && s->id != SH_ADJ) continue;       /* (a place to itself) */
         int len = fresh ? 0 : (int)strlen(v);
+        if(fresh) undo_grid_save(&s_undo);
         if(len < size - 1) { v[len++] = c; v[len] = 0; }
         fresh = false;
         changed();
     }
     cs_lock(false);
+    undo_grid_drop();
     key_wait_release();
     return home;
 }

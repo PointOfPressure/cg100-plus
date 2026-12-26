@@ -263,7 +263,7 @@ static void quad_rows(cx q, int s)
     if(cas_poly(q, s, c, 2) != 2) return;
     cx D = sm(c_sub(c_mul(c[1], c[1]), c_times(4, c_mul(c[2], c[0]))));
     fw(R0 " = 0", q);
-    fw(R0 " = " FRA(R1 "\xb1" RT(R2), R3), c_sym(s), sm(c_neg(c[1])), D, sm(c_times(2, c[2])));
+    fw(R0 " = " FRA(R1 "\xe5\xbe" RT(R2), R3), c_sym(s), sm(c_neg(c[1])), D, sm(c_times(2, c[2])));
     cx p = sm_div(c_neg(c[1]), c_times(2, c[2])), h = c_div(c_sqrt(D), c_times(2, c[2]));
     if(fval(D) < 0) h = c_mul(Ii(), c_div(c_sqrt(c_neg(D)), c_times(2, c[2])));
     h = sm(h);
