@@ -140,10 +140,7 @@ int st_file(void const *call)
     if(reads && len > 6 && !strncmp(c->name, "CG", 2) && !strcmp(c->name + len - 4, ".CGP") && strcmp(c->name, "CGGIAC.CGP")) return CG_FILE_REAL;
     if(c->op == CG_OP_FINDALL && !strncmp(c->name, "CG*", 3)) {           /* (parts.c looks for them) */
         file_find_t *e = c->buf;
-        int (*was)(cg_file_call_t const *) = cg_file_fake;
-        cg_file_fake = NULL;
-        int n = file_find(c->name, e, c->size), k = 0;
-        cg_file_fake = was;
+        int n = st_find_real(c->name, e, c->size), k = 0;
         for(int i = 0; i < n; i++) if(strcmp(e[i].name, "CGGIAC.CGP")) e[k++] = e[i];
         return n < 0 ? n : k;
     }
@@ -538,21 +535,10 @@ static void draw_runs(void)
     memset(gint_vram, 0, PX * 2);
 }
 
-static void picture_name(char *t, int size, int number) { snprintf(t, (size_t)size, "My files\\Selftest %d.png", number); }
 static int picture(int number)
 {
     out_t o = { malloc(60000), 0, 60000, 0, 0 };
-    char name[32];
-    bool ok = o.d && png(&o);
-    if(ok) {
-        int (*was)(cg_file_call_t const *) = cg_file_fake;
-        picture_name(name, sizeof name, number);
-        cg_file_fake = NULL;            /* the one file a check really writes */
-        file_mkdir("My files");
-        ok = file_write_exact(name, o.d, o.n) >= 0;
-        if(!ok) file_delete(name);
-        cg_file_fake = was;
-    }
+    bool ok = o.d && png(&o) && st_picture_write(number, o.d, o.n);
     free(o.d);
     return ok;
 }
@@ -605,7 +591,7 @@ static bool result_page(char *log)
 static bool last_result(void)
 {
     char *log = malloc(LOG_MAX);
-    int n = log ? file_read(ST_LOG, log, LOG_MAX - 1) : -1;
+    int n = log ? st_log_read(log, LOG_MAX - 1) : -1;
     bool home = false;
     if(n > 0) { log[n] = 0; home = result_page(log); }
     free(log);
@@ -648,11 +634,7 @@ static void start(void)
 #ifndef M2_HOST
     palette_t const *p = theme_pal(theme_cur);
     if(!(st_mark = calloc(1, sizeof *st_mark))) return;
-    for(int i = 1; i <= ST_PICTURES; i++) {         /* the last run's */
-        char name[32];
-        picture_name(name, sizeof name, i);
-        if(file_size(name) >= 0) file_delete(name);
-    }
+    st_pictures_drop();                 /* the last run's */
     st_mark->n = NCHECKS;
     st_mark->colour[0] = p->bg; st_mark->colour[1] = p->ink; st_mark->colour[2] = p->bar; st_mark->colour[3] = p->bar_ink;
     st_mark->colour[4] = p->accent; st_mark->colour[5] = p->hi;
@@ -670,7 +652,7 @@ static void start(void)
 bool st_page(void)
 {
     sel = 0;
-    rows = 1 + (file_size(ST_LOG) > 0);
+    rows = 1 + st_log_there();
     while(1) {
         draw_page();
         dupdate();
@@ -729,7 +711,7 @@ void st_show(void)
         PUT("\n");
     }
 #undef PUT
-    bool kept = file_write_exact(ST_LOG, log, (int)(q - log)) >= 0;
+    bool kept = st_log_write(log, (int)(q - log));
     result_page(log);
     free(log);
     if(!kept) popup_message("The result was not kept:", "storage is full.", head);

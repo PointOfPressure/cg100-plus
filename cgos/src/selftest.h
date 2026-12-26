@@ -58,6 +58,13 @@ void st_settings(void) ST_WEAK;                 /* the settings of a check: the 
 bool st_can(void);                      /* there is RAM that a start leaves alone */
 void st_leave(int state);               /* the mark as it is now, and out: CG100+ starts again. Does not return */
 uint32_t st_free(void);                 /* bytes, with everything closed that can be */
+/* ... and its files: a part leaves file calls to the core */
+int st_log_read(char *log, int max);
+bool st_log_write(char const *log, int size);
+bool st_log_there(void);
+int st_find_real(char const *pattern, void *out, int max);          /* on storage, during a check too, as the next */
+bool st_picture_write(int number, void const *png, int size);
+void st_pictures_drop(void);
 /* selftest.c, the part */
 int st_file(void const *call) ST_WEAK;          /* cg_file_fake while a check runs */
 void st_begin(void);                    /* the check's files, the page while it runs */

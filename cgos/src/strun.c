@@ -10,6 +10,7 @@
 #include "batlog.h"
 #include "elog.h"
 #include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -29,7 +30,43 @@ void st_settings(void)
     set_v[SI_SUBJ + SJ_GCSE] = SUBJ_ON(0);
 }
 
+/* The self-test's own files. A part leaves file calls to the core (tests/latetest.py): only what it hands over from the heap goes in */
+int st_log_read(char *log, int max) { return file_read(ST_LOG, log, max); }
+bool st_log_write(char const *log, int size) { return file_write_exact(ST_LOG, log, size) >= 0; }
+bool st_log_there(void) { return file_size(ST_LOG) > 0; }
+/* during a check, past the answers from RAM: */
+int st_find_real(char const *pattern, void *out, int max)
+{
+    int (*was)(cg_file_call_t const *) = cg_file_fake;
+    cg_file_fake = NULL;
+    int n = file_find(pattern, out, max);
+    cg_file_fake = was;
+    return n;
+}
+
 #ifndef M2_HOST
+static void picture_name(char *t, int size, int number) { snprintf(t, (size_t)size, "My files\\Selftest %d.png", number); }
+void st_pictures_drop(void)
+{
+    char name[32];
+    for(int i = 1; i <= ST_PICTURES; i++) {
+        picture_name(name, sizeof name, i);
+        if(file_size(name) >= 0) file_delete(name);
+    }
+}
+bool st_picture_write(int number, void const *png, int size)
+{
+    int (*was)(cg_file_call_t const *) = cg_file_fake;
+    char name[32];
+    picture_name(name, sizeof name, number);
+    cg_file_fake = NULL;                /* the one file a check really writes */
+    file_mkdir("My files");
+    bool ok = file_write_exact(name, png, size) >= 0;
+    if(!ok) file_delete(name);
+    cg_file_fake = was;
+    return ok;
+}
+
 #include "backlight.h"
 #include "memroom.h"
 #include <gint/hardware.h>

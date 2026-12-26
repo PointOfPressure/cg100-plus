@@ -57,6 +57,6 @@ v1hookstest: cgos/src/oshook.* cgos/hook/* cgos/src/offhook_bin.c cgos/src/batt.
 v1g3dtest: cgos/src/g3d*
 v200caretemutest: cgos/src/caret.* cgos/src/keywait.c cgos/src/math2d.* cgos/src/theme.*
 v200realtest: cgos/src/stall.* cgos/src/elog.* cgos/src/memroom.* cgos/src/parts* cgos/src/keepscr.* cgos/src/busy.c cgos/src/keywait.c cgos/src/g3d* cgos/src/usblink.* cgos/src/py_run.c cgos/src/python.c
-v200selftestemu: cgos/src/selftest* cgos/src/strun.c cgos/src/parts* cgos/src/keywait.c cgos/src/theme.c cgos/src/elog.* cgos/src/osfont.* cgos/src/catalog_data.h tools/selftest-sums.py tools/mkselftestfiles.py cgos/tests/v101boot_emu/* cgos/tests/v200usb_emu/*
+v200selftestemu: cgos/src/selftest* cgos/src/strun.c cgos/src/parts* cgos/src/keywait.c cgos/src/theme.* cgos/src/elog.* cgos/src/osfont.* cgos/src/catalog_data.h tools/selftest-sums.py tools/mkselftestfiles.py cgos/tests/v101boot_emu/* cgos/tests/v200usb_emu/*
 v110colourtest: colour18/*
 v200catbacktest: cgos/src/keywait.c cgos/src/catalog.c cgos/src/homesearch.c cgos/src/cudb.c cgos/src/menuanim.* cgos/src/animstep.* cgos/src/popup.c cgos/src/parts*
