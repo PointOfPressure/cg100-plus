@@ -72,7 +72,7 @@ def patch(store, **new):
 SRC = open('../src/sysapp.c').read()
 TABLE = SRC[SRC.index('static cgrow_t const cg_all[]'):SRC.index('#define CG_ALL')]
 ROWS = [dict(name=m[1], page=m[2], kind=m[3], item=m[4], group=m[5], place=int(m[6] or 0)) for m in
-        re.finditer(r'\{ "([^"]+)", (PG_\w+), (CK_\w+), (\w+)(?:, TG\((TG_\w+), (\d+)\), (?:NULL|"[^"]*"))? \}', TABLE)]
+        re.finditer(r'\{ "([^"]+)", (PG_\w+), (CK_\w+), (\w+)(?:, 0, NULL|, TG\((TG_\w+), (\d+)\), (?:NULL|"[^"]*"))? \}', TABLE)]
 GROUPS = ['TG_LOOK', 'TG_MOVE', 'TG_CURSOR', 'TG_READ', 'TG_EXTRA']
 NAMES = ['Look', 'Movement', 'Cursor', 'Typing and Reading', 'Extras']
 TOUR = [sorted((r for r in ROWS if r['group'] == g), key=lambda r: r['place']) for g in GROUPS]

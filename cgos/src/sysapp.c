@@ -1130,7 +1130,7 @@ enum { TG_LOOK, TG_MOVE, TG_CURSOR, TG_READ, TG_EXTRA };
 #define TG(g, place) (((g) + 1) << 4 | (place))
 typedef struct { char const *name; uint8_t page, kind, item, tour; char const *hint; } cgrow_t;
 static cgrow_t const cg_all[] = {
-    { "Backlight Level", PG_DISPLAY, CK_PAGE, 0 },      /* Casio's one row: first, its place */
+    { "Backlight Level", PG_DISPLAY, CK_PAGE, 0, 0, NULL },      /* Casio's one row: first, its place */
     { "Theme", PG_DISPLAY, CK_THEME, SI_THEME, TG(TG_LOOK, 1), "Colours of every screen: Light is Casio's" },
     { "Full Screen", PG_DISPLAY, CK_FULL, CG_FULL, TG(TG_LOOK, 2), "The whole panel, without Casio's border" },
     /* V1IMP: a toggle row fits 18 letters (to x 332); v1imptest checks every row */
@@ -1145,23 +1145,23 @@ static cgrow_t const cg_all[] = {
     { "Opening Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM, TG(TG_MOVE, 1), "How apps, pages and menus appear" }, /* V110MYTHEME, V200ANIM (menuanim.c) */
     { "Selector Animation", PG_DISPLAY, CK_TOG, SI_SELANIM, TG(TG_MOVE, 2), "The lit bar glides from row to row" },   /* V200HOMETILE */
     { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED, TG(TG_MOVE, 3), "How long both of them take" },   /* V200ANIM: for both; only while one is on */
-    { "Cursor", PG_DISPLAY, CK_OFF, SI_CARET },                 /* V200CARET: a page of its own */
+    { "Cursor", PG_DISPLAY, CK_OFF, SI_CARET, 0, NULL },                 /* V200CARET: a page of its own */
     { "Smooth Cursor", PG_CURSOR, CK_LIST, SI_CARET, TG(TG_CURSOR, 1), NULL },
     { "Blink", PG_CURSOR, CK_LIST, SI_CARETBLINK, TG(TG_CURSOR, 2), NULL },
     { "Shape", PG_CURSOR, CK_LIST, SI_CARETSHAPE, TG(TG_CURSOR, 3), NULL },
-    { "Style", PG_OFF, CK_LIST, SI_OFFANIM },
-    { "Effect", PG_OFF, CK_LIST, SI_OFFFX },
-    { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
+    { "Style", PG_OFF, CK_LIST, SI_OFFANIM, 0, NULL },
+    { "Effect", PG_OFF, CK_LIST, SI_OFFFX, 0, NULL },
+    { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ, 0, NULL },                 /* V200SUBJ (subject.c) */
     { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ, TG(TG_EXTRA, 1), "Solve a Question on HOME, key [0]" },            /* V102; here since V200UX (Sayer, 25 Dec) */
     { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP, TG(TG_READ, 1), "A key held down goes on typing" },                 /* V200CATBACK (keywait.c) */
     { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM, TG(TG_READ, 2), "Rows show the key that opens them" },              /* V200MENUNUM (popup.c, menu_number) */
-    { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
+    { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR, 0, NULL },                /* V200UX: they were found by search, or a key, alone */
     { "CG100+ Help", PG_CG, CK_TOG, SI_HELP, TG(TG_EXTRA, 2), "Pages about CG100+, in TOOLS" },      /* V200ONB (help.c) */
-    { "Open Help", PG_CG, CK_PAGE, CG_HELP },                   /* (only while it is on) */
+    { "Open Help", PG_CG, CK_PAGE, CG_HELP, 0, NULL },                   /* (only while it is on) */
     { "Power Mode", PG_POWER, CK_LIST, SI_POWERMODE, TG(TG_EXTRA, 4), "Fast: quicker answers, more battery use" },
     { "Start in CG100+", PG_POWER, CK_TOG, SI_BOOTSTART, TG(TG_EXTRA, 5), "The calculator switches on in CG100+" },
-    { "Level", PG_CG, CK_LIST, SI_LEVEL },
-    { NULL, PG_CG, CK_LINE, 0 },        /* what Advanced adds (advanced.c): only when it adds something */
+    { "Level", PG_CG, CK_LIST, SI_LEVEL, 0, NULL },
+    { NULL, PG_CG, CK_LINE, 0, 0, NULL },        /* what Advanced adds (advanced.c): only when it adds something */
 };
 #define CG_ALL (int)(sizeof cg_all / sizeof *cg_all)
 static char const *const cg_titles[] = { "Display Settings", "CG100+", "Power-off", "Cursor", "",
