@@ -64,15 +64,18 @@ int gt_sy(double y) { return GY1 - gt_to_px((y - gt_ymin) / (gt_ymax - gt_ymin) 
    root at 2 Not Found), where the OS has exactly 2 and draws down to the axis */
 double gt_clean(double v, double span)
 {
-    static double last = 0, p = 1;
+    /* (V200EQFAST: one for the width, one for the height: the two take turns, and each log10 is 0.4 ms) */
+    static double last[2], ps[2];
+    static uint8_t at;
     if(!(span > 0)) return v;
-    if(span != last) {
+    if(span != last[at] && span != last[at ^= 1]) {
         int k = 12 - (int)floor(log10(span));
-        p = 1;
-        for(int i = 0; i < k && i < 300; i++) p *= 10;
-        last = span;
-        if(k < 0) p = 0;
+        double q = 1;
+        for(int i = 0; i < k && i < 300; i++) q *= 10;
+        last[at] = span;
+        ps[at] = k < 0 ? 0 : q;
     }
+    double p = ps[at];
     if(p == 0) return v;
     double s = v * p;
     if(!(fabs(s) < 9e15)) return v;
@@ -95,6 +98,20 @@ static void plot(int x, int y, uint16_t c)
     if(gt_split_live && x > GX0 + GT_SPLIT_W) return;      /* V1APPS3: not over the table */
     if(x >= 0 && x < FR_W && y >= 23 && y < FR_H)
         gint_vram[DWIDTH * (FR_Y + y) + FR_X + x] = c;
+}
+
+/* plot() for an upright or a level line of dots (V200EQFAST: the limits looked at once) */
+static void line_dots(int x0, int y0, int x1, int y1, uint16_t c)
+{
+    int most = gt_split_live && GX0 + GT_SPLIT_W < FR_W ? GX0 + GT_SPLIT_W : FR_W - 1;
+    if(x0 < 0) x0 = 0;
+    if(x1 > most) x1 = most;
+    if(y0 < 23) y0 = 23;
+    if(y1 > FR_H - 1) y1 = FR_H - 1;
+    for(int y = y0; y <= y1; y++) {
+        uint16_t *to = gint_vram + DWIDTH * (FR_Y + y) + FR_X;
+        for(int x = x0; x <= x1; x++) to[x] = c;
+    }
 }
 
 bool gt_ln_begin(uint16_t c, int style);
@@ -494,6 +511,29 @@ static int eq_box(double u0, double u1, double v0, double v1, double *lo, double
 {
     return ev_box(eq_txt, frac_col_x(u0), frac_col_x(u1), frac_row_y(v1), frac_row_y(v0), lo, hi);
 }
+/* V200EQFAST: the x of each column and the y of each row, worked out once while a curve is walked */
+#define EQ_OVER 60                  /* so many dots past the plot's edges too */
+static double *eq_tab;
+static double eq_col_x(int u)
+{
+    if(!eq_tab || u < PX0 - EQ_OVER || u >= PX0 + FR_W + EQ_OVER) return frac_col_x(u);
+    double *t = eq_tab + u - PX0 + EQ_OVER;
+    if(isnan(*t)) *t = frac_col_x(u);
+    return *t;
+}
+static double eq_row_y(int v)
+{
+    if(!eq_tab || v < PY0 - EQ_OVER || v >= PY0 + FR_H + EQ_OVER) return frac_row_y(v);
+    double *t = eq_tab + FR_W + 2 * EQ_OVER + v - PY0 + EQ_OVER;
+    if(isnan(*t)) *t = frac_row_y(v);
+    return *t;
+}
+/* v < 0 (in software floating point a comparison is a call) */
+static inline bool neg(double v)
+{
+    union { double d; uint64_t u; } a = { .d = v };
+    return (int64_t)a.u < 0 && a.u << 1;
+}
 static void (*eq_out)(double u0, double v0, double u1, double v1);     /* a piece of the curve, in dots */
 /* the boxes' corners worked out once (a box shares each with three others), while a curve is walked */
 static struct eq_c { int key; bool ok; double f; } *eq_cache;
@@ -502,7 +542,7 @@ static bool eq_corner(int u, int v, double *f)
     int key = (u - PX0 + 3) / 3 * 128 + (v - PY0 + 3) / 3;
     struct eq_c *c = eq_cache ? &eq_cache[key & 1023] : NULL;
     if(c && c->key == key) { *f = c->f; return c->ok; }
-    bool ok = eq_dot(u, v, f);
+    bool ok = eq_pt(eq_col_x(u), eq_row_y(v), f);
     if(c) *c = (struct eq_c){ key, ok, *f };
     return ok;
 }
@@ -530,7 +570,7 @@ static bool eq_edge(double u0, double v0, double u1, double v1, double f0, doubl
    together). On each row (or column: across the way the values bend) of the box the least |lhs - rhs| is looked for; where the
    sign changes there the curve is on both sides of it, and those two places are joined to the next row's. A sign that never
    changes draws nothing: no false dots for cos(x)^2+0.001=0 */
-static bool thin_at(bool up, double w, double z, double *f) { return up ? eq_dot(z, w, f) : eq_dot(w, z, f); }     /* w: which row; z: along it */
+static bool thin_at(bool up, double w, double z, double *f) { return up ? eq_pt(frac_col_x(z), w, f) : eq_pt(w, frac_row_y(z), f); }     /* w: which row (its y); z: along it, in dots */
 static void eq_thin(int u, int v, int s, double const *fc)
 {
     double m, a, b, c, d;
@@ -552,17 +592,16 @@ static void eq_thin(int u, int v, int s, double const *fc)
     double pa = 0, pb = 0;
     bool had = false;
     for(int k = 0; k <= s; k++) {
-        double w = (up ? v : u) + k, z0 = up ? u : v, z[3] = { z0, z0 + h, z0 + s }, y[3];
+        double w = (up ? v : u) + k, W = up ? eq_row_y(v + k) : eq_col_x(u + k), z0 = up ? u : v, z[3] = { z0, z0 + h, z0 + s }, y[3];
         bool in = true;
-        for(int j = 0; j < 3 && in; j++) { in = thin_at(up, w, z[j], &y[j]); y[j] *= sg; }
+        for(int j = 0; j < 3 && in; j++) { in = thin_at(up, W, z[j], &y[j]); y[j] *= sg; }
         bool found = in && y[1] < 0;
         for(int n = 0; n < 6 && in && !found; n++) {
-            /* the bottom of the parabola through the three, then the three nearest it */
             double p = (z[1] - z[0]) * (y[1] - y[2]), q = (z[1] - z[2]) * (y[1] - y[0]), den = 2 * (p - q);
             if(fabs(den) < 1e-300) break;
             double t = z[1] - ((z[1] - z[0]) * p - (z[1] - z[2]) * q) / den, yt;
             if(!(t > z[0] && t < z[2]) || fabs(t - z[1]) < 1e-4) break;
-            if(!thin_at(up, w, t, &yt)) break;
+            if(!thin_at(up, W, t, &yt)) break;
             yt *= sg;
             int j = t > z[1] ? 1 : 0;
             if(yt < y[1]) { if(j) { z[0] = z[1]; y[0] = y[1]; } else { z[2] = z[1]; y[2] = y[1]; } z[1] = t; y[1] = yt; }
@@ -574,10 +613,10 @@ static void eq_thin(int u, int v, int s, double const *fc)
             double e[2] = { z0, z0 + s };
             for(int j = 0; j < 2; j++) {        /* the change of sign on each side */
                 double in_ = z[1], out = e[j], fo;
-                if(!thin_at(up, w, out, &fo) || fo * sg <= 0) { e[j] = out; continue; }
+                if(!thin_at(up, W, out, &fo) || fo * sg <= 0) { e[j] = out; continue; }
                 for(int n = 0; n < 5; n++) {
                     double t = (in_ + out) / 2, ft;
-                    if(!thin_at(up, w, t, &ft)) break;
+                    if(!thin_at(up, W, t, &ft)) break;
                     if(ft * sg < 0) in_ = t; else out = t;
                 }
                 e[j] = (in_ + out) / 2;
@@ -607,7 +646,7 @@ static void eq_leaf(int u, int v, int s, int r, double lo, double hi)
     for(int k = 0; k < 4; k++) ok[k] = eq_corner(u + cu[k] * s, v + cv[k] * s, &f[k]);
     for(int k = 0; k < 4; k++) {
         int j = (k + 1) & 3;
-        if(!ok[k] || !ok[j] || (f[k] < 0) == (f[j] < 0)) continue;
+        if(!ok[k] || !ok[j] || neg(f[k]) == neg(f[j])) continue;
         double t = f[k] / (f[k] - f[j]), U = u + s * (cu[k] + t * (cu[j] - cu[k])), V = v + s * (cv[k] + t * (cv[j] - cv[k]));
         /* a jump (a pole) changes sign too: in a box, halved down to it; point by point, the value between is not small */
         if(r > 0 && (r & EV_BOX_JUMP) && !eq_edge(u + s * cu[k], v + s * cv[k], u + s * cu[j], v + s * cv[j], f[k], f[j], &U, &V)) continue;
@@ -633,8 +672,8 @@ static void eq_cell(int u, int v, int s)
 {
     double lo = 0, hi = 0;
     if(s > 12 ? work_stop() : work_halted()) return;        /* V200STOP */
-    int r = eq_box(u, u + s, v, v + s, &lo, &hi);
-    if(!r || (r > 0 && (lo > 0 || hi < 0))) return;
+    int r = ev_box(eq_txt, eq_col_x(u), eq_col_x(u + s), eq_row_y(v + s), eq_row_y(v), &lo, &hi);
+    if(!r || (r > 0 && (neg(hi) || neg(-lo)))) return;
     bool leaf = s <= 6;         /* boxes of 6 (in quarters of 3: their corners are cheaper than their own boxes) */
     if(r >= 0 || !leaf) s /= 2;
     for(int k = 0; k < (r < 0 && leaf ? 1 : 4); k++)
@@ -687,10 +726,13 @@ static bool eq_walk(int i)
 {
     if(!eq_prep(i)) return false;
     if((eq_cache = malloc(1024 * sizeof *eq_cache))) memset(eq_cache, 0xff, 1024 * sizeof *eq_cache);
+    int tab = (FR_W + FR_H + 4 * EQ_OVER) * sizeof *eq_tab;
+    if((eq_tab = malloc(tab))) memset(eq_tab, 0xff, tab);       /* (NAN: not yet) */
     for(int v = PY0; v <= PY1; v += 48)
         for(int u = PX0; u <= PX1; u += 48) eq_cell(u, v, 48);
-    free(eq_cache);
+    free(eq_cache); free(eq_tab);
     eq_cache = NULL;
+    eq_tab = NULL;
     return true;
 }
 static uint16_t eq_col;
@@ -1928,7 +1970,7 @@ uint32_t gt_picture_key(void)
 void gt_graph_keep(bool on)
 {
     keep_on = on;
-    if(!on) { free(kept); kept = NULL; samp_free(); eq_kept_free(); }
+    if(!on) { free(kept); kept = NULL; samp_free(); eq_kept_free(); ev_box_forget(); }
 }
 static bool graph_kept(void)
 {
@@ -2058,17 +2100,19 @@ static void draw_graph_now(void)
         for(int i = 0; i < nt; i++) {
             int x = gt_sx((k0 + i) * gt_xscl);
             if(dots) for(int j = 0; j < ny; j++) dot3(x, gt_sy((l0 + j) * gt_yscl), theme_grid_colour());
-            else for(int y = PY0; y <= PY1; y++) plot(x, y, theme_grid_colour());
+            else line_dots(x, PY0, x, PY1, theme_grid_colour());
         }
-        for(int j = 0; !dots && j < ny; j++)
-            for(int x = PX0; x <= PX1; x++) plot(x, gt_sy((l0 + j) * gt_yscl), theme_grid_colour());
+        for(int j = 0; !dots && j < ny; j++) {
+            int y = gt_sy((l0 + j) * gt_yscl);          /* (V200EQFAST: once a line, not once a dot: half of a graph's time) */
+            line_dots(PX0, y, PX1, y, theme_grid_colour());
+        }
     }
     /* axes and ticks */
     int ax = gt_sy(0), ay = gt_sx(0);
     bool axes = gt_set.axes != GT_AXES_OFF, numbers = gt_set.axes == GT_AXES_SCALE && !gt_plain_axes;
     bool xon = axes && ax >= PY0 && ax <= PY1, yon = axes && ay >= PX0 && ay <= PX1;
-    if(xon) for(int x = gt_plain_axes && yon ? ay : PX0; x <= PX1; x++) plot(x, ax, OS_BLACK);     /* (measured: a bar graph's starts at the y axis) */
-    if(yon) for(int y = PY0; y <= PY1; y++) plot(ay, y, OS_BLACK);
+    if(xon) line_dots(gt_plain_axes && yon ? ay : PX0, ax, PX1, ax, OS_BLACK);     /* (measured: a bar graph's starts at the y axis) */
+    if(yon) line_dots(ay, PY0, ay, PY1, OS_BLACK);
     /* (V110KEYS, measured: ticks less than a dot apart are a solid band) */
     bool solid_x = gt_xscl * kx < 1, solid_y = gt_yscl * ky < 1;
     bool above = vy1 < 0 && !fs;        /* V110KEYS (measured): the axis above the window: its ticks along the top, no letters */
@@ -2078,13 +2122,13 @@ static void draw_graph_now(void)
         for(int x = PX0; solid_x && x <= PX1; x++) for(int d = 0; d < 3; d++) plot(x, base - d, OS_BLACK);
         nt = solid_x ? 0 : ticks_in(vx0, vx1, gt_xscl, &k0);
         for(int i = 0; i < nt; i++)
-            for(int d = 0; d < 3; d++) plot(gt_sx((k0 + i) * gt_xscl), base - d, OS_BLACK);
+            for(int d = 0, x = gt_sx((k0 + i) * gt_xscl); d < 3; d++) plot(x, base - d, OS_BLACK);
     }
     if(gt_yscl > 0 && (yon || vx0 > 0)) {
         for(int y = PY0; solid_y && y <= PY1; y++) for(int d = 1; d <= 3; d++) plot((yon ? ay : PX0 - 1) + d, y, OS_BLACK);
         nt = solid_y ? 0 : ticks_in(vy0, vy1, gt_yscl, &k0);
         for(int i = 0; i < nt; i++)
-            for(int d = 1; d <= 3; d++) plot((yon ? ay : PX0 - 1) + d, gt_sy((k0 + i) * gt_yscl), OS_BLACK);
+            for(int d = 1, y = gt_sy((k0 + i) * gt_yscl); d <= 3; d++) plot((yon ? ay : PX0 - 1) + d, y, OS_BLACK);
     }
     /* labels in the small font, x below the axis centred on the tick, y left
        of the axis centred on it. Measured: where the ticks are close (x under
