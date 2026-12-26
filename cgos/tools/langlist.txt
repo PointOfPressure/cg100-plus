@@ -348,7 +348,7 @@ Working	wraps	80	cas_tools.c:4611 cas_tools.c:6756 cas_tools.c:6757	Integral:
 Working	wraps	169	cas_tools.c:4613	Between the limits:
 Working	wraps	372	cas_tools.c:4620	Part counts as + and part as -: not one area
 Working	wraps	556	cas_tools.c:4622	It is minus: x goes right to left, or the curve is below the x-axis
-Working	wraps	49	cas_tools.c:4623 gt_graph.c:3728 x_ecalc.inc:890 +9	Area=
+Working	wraps	49	cas_tools.c:4623 gt_graph.c:4064 x_ecalc.inc:890 +9	Area=
 Working	wraps	72	cas_tools.c:4648	Iterate:
 Working	wraps	343	cas_tools.c:4655	g has no value here: the iteration stops
 Working	wraps	230	cas_tools.c:4673	The values settle on a root
@@ -613,9 +613,9 @@ Working	wraps	212	explorer.c:597	it can't be opened here.
 Working	wraps	182	explorer.c:598	Too long to open here
 Working	wraps	144	explorer.c:598 textedit.c:236	(64 KB at most).
 Working	wraps	212	geom_box.inc:326	Point at something first
-Working	wraps	69	gt_exact.c:211	Equal y:
-Working	wraps	197	gt_exact.c:246	d\xe5\xc2y/dx\xe5\xc2<0: maximum
-Working	wraps	195	gt_exact.c:246	d\xe5\xc2y/dx\xe5\xc2>0: minimum
+Working	wraps	69	gt_exact.c:264	Equal y:
+Working	wraps	197	gt_exact.c:299	d\xe5\xc2y/dx\xe5\xc2<0: maximum
+Working	wraps	195	gt_exact.c:299	d\xe5\xc2y/dx\xe5\xc2>0: minimum
 Working	wraps	229	gt_sketch.c:546	Centre (\x060, \x061), radius \x062
 Working	wraps	123	gt_sketch.c:547	Point (\x060, \x061)
 Working	wraps	367	gt_sketch.c:550	The radius is upright: the tangent is level
@@ -2709,7 +2709,7 @@ help	wraps	1035	x_statnotes.c:256	Do not reject : Insufficient evidence at the _
 line, maths font	19 characters	77	cudb.c:374	My files:
 line, maths font	19 characters	123	dyna.c:125	Variable    :%s
 line, maths font	19 characters	88	explorer.c:555	Other File
-line, maths font	19 characters	71	gt_func.c:979	%d:Line
+line, maths font	19 characters	71	gt_func.c:1136	%d:Line
 line, maths font	19 characters	95	probsim.c:1436	%s:List%d
 line, maths font	19 characters	76	stat.c:1267	Graph%d
 line, maths font	19 characters	193	stattests.c:1103 stattests.c:1246	Expected Frequencies
@@ -2742,14 +2742,16 @@ message	wraps	270	explorer.c:369	Can't open: its name is too long
 message	wraps	250	explorer.c:369	or has letters the calculator
 message	wraps	281	explorer.c:369	lacks. Rename it on a computer.
 message	wraps	186	fin_cards.inc:273	Fill in this row first:
-message	wraps	74	gt_func.c:790 x_eqx.c:6197	No Graph
-message	wraps	208	gt_func.c:790 x_eqx.c:6197	Type a y= function first
-message	wraps	151	gt_func.c:1530	Cannot solve this
-message	wraps	160	gt_func.c:1530	equation exactly.
-message	wraps	228	gt_graph.c:4566	No maximum in this window
-message	wraps	226	gt_graph.c:4566	No minimum in this window
-message	wraps	146	gt_graph.c:4606	No exact working
-message	wraps	133	gt_graph.c:4606	for this point.
+message	wraps	209	gt_func.c:896	Add = and the other side
+message	wraps	74	gt_func.c:947 x_eqx.c:6197	No Graph
+message	wraps	208	gt_func.c:947 x_eqx.c:6197	Type a y= function first
+message	wraps	151	gt_func.c:1693	Cannot solve this
+message	wraps	160	gt_func.c:1693	equation exactly.
+message	wraps	228	gt_graph.c:4902	No maximum in this window
+message	wraps	226	gt_graph.c:4902	No minimum in this window
+message	wraps	146	gt_graph.c:4942	No exact working
+message	wraps	133	gt_graph.c:4942	for this point.
+message	wraps	136	gt_graph.c:5411	No points found
 message	wraps	241	matrix_ui.c:758	A square matrix, 2x2 to 4x4
 message	wraps	173	matrix_ui.c:809	Inverse: 2x2 or 3x3
 message	wraps	140	memory.c:349	Use the OS's own
@@ -2848,8 +2850,8 @@ message	wraps	198	x_statnotes.c:944	Type the stratum sizes
 message	wraps	146	x_statnotes.c:944	in this list first
 popup title	300	105	cudb.c:1058 cudb.c:1236	Send to List
 popup title	300	71	explorer.c:427 explorer.c:606	New File
-popup title	300	202	g3d_graph.c:898	\xe6\x9e > Draw Cross Section
-popup title	300	259	gt_graph.c:2738	\xe6\x9e > Pre-set Windows > Square
+popup title	300	202	g3d_graph.c:900	\xe6\x9e > Draw Cross Section
+popup title	300	259	gt_graph.c:3072	\xe6\x9e > Pre-set Windows > Square
 popup title	300	38	sci.c:1982	Sign
 popup title	300	71	x_eqx.c:5628	x values
 popup title	300	121	x_eqx.c:5630 x_solve_stats.h:866	Probabilities
@@ -3355,7 +3357,7 @@ row	250	131	board.c:19 board.c:19	Formulae Sheet
 row	250	87	board.c:19 board.c:23	Must Know
 row	250	75	board.c:23 board.c:23	Exam Aid
 row	250	132	calc.c:99 equation.c:1075 equation.c:1076 +4	TOOLS: Working
-row	250	105	calc.c:659 fin_work.c:204 gt_exact.c:273 +2	Working: %s
+row	250	105	calc.c:659 fin_work.c:204 gt_exact.c:326 +2	Working: %s
 row	250	127	calc.c:660	Working: solve
 row	250	69	calc.c:661 cs.c:278 dm_more.c:502 +3	Working
 row	250	43	calc.c:2169 calc.c:2183	with 
@@ -4674,11 +4676,11 @@ row	250	477	catalog.c:4466	logs log logarithm logarithms laws terms base simplif
 row	250	153	compsci.c:39 cs.c:959 cs.c:1006 +2	Computer Science
 row	250	125	compsci.c:56	floating point
 row	250	71	conic.c:277	%s\xbb%sd
-row	250	90	conic_graph.c:765	Rcos (-)=P
-row	250	64	conic_graph.c:765	Rcos =P
-row	250	140	conic_graph.c:766	Rcos (-(3)\xbb2)=P
-row	250	112	conic_graph.c:766	Rcos (-\xbb2)=P
-row	250	75	conic_graph.c:947 gt_sketch.c:1284	Step=%s
+row	250	90	conic_graph.c:768	Rcos (-)=P
+row	250	64	conic_graph.c:768	Rcos =P
+row	250	140	conic_graph.c:769	Rcos (-(3)\xbb2)=P
+row	250	112	conic_graph.c:769	Rcos (-\xbb2)=P
+row	250	75	conic_graph.c:950 gt_sketch.c:1319	Step=%s
 row	250	196	cs.c:393	Try a shorter question
 row	250	188	cs.c:732	(no room for the rest)
 row	250	70	cs.c:765	Example
@@ -6286,7 +6288,7 @@ row	250	30	fn_stat.c:83	Sxy
 row	250	39	g3d.c:315	Xst=
 row	250	39	g3d.c:315	Yst=
 row	250	39	g3d.c:315	Zst=
-row	250	141	g3d_graph.c:601	Enter %s-Value:
+row	250	141	g3d_graph.c:603	Enter %s-Value:
 row	250	71	geom.c:2646 geom.c:2646 geom_box.inc:372	Slide by
 row	250	177	geom.c:2646	Right (a minus: left)
 row	250	159	geom.c:2646	Up (a minus: down)
@@ -6367,10 +6369,16 @@ row	250	74	geom_box.inc:378	Clear all
 row	250	46	geom_box.inc:396	Build
 row	250	51	geom_box.inc:397	Use it
 row	250	84	geom_box.inc:397	Next page
-row	250	91	gt_func.c:808 homesearch.c:644	Key Points
-row	250	116	gt_graph.c:3715	Crosses at x=
-row	250	187	gt_graph.c:4564	(asymptote at x = %s)
-row	250	98	gt_graph.c:4751	Drawn with 
+row	250	91	gt_func.c:965 homesearch.c:644	Key Points
+row	250	116	gt_graph.c:4051	Crosses at x=
+row	250	187	gt_graph.c:4900	(asymptote at x = %s)
+row	250	98	gt_graph.c:5109	Drawn with 
+row	250	104	gt_graph.c:5390	Trig Window
+row	250	146	gt_graph.c:5390	Change to Radian
+row	250	195	gt_graph.c:5394	Nothing here in Degree
+row	250	153	gt_graph.c:5394	from x=%s to %s.
+row	250	129	gt_graph.c:5405	Show the graph
+row	250	197	gt_graph.c:5406	Nothing in this window
 row	250	136	gt_setup.c:188 sci_gcse_geo.inc:1819 x_eqx.c:386 +1	Transformation
 row	250	90	gt_setup.c:190 x_eqx.c:403	Composite
 row	250	94	gt_sketch.c:311	Line: x=%s
@@ -6378,18 +6386,19 @@ row	250	94	gt_sketch.c:314	Line: y=%s
 row	250	129	gt_sketch.c:319	Line: y=%s\x90%s
 row	250	74	gt_sketch.c:612	Line: %s
 row	250	147	gt_sketch.c:687	Working: %s Line
-row	250	73	gt_sketch.c:1225	%s-axis
-row	250	99	gt_sketch.c:1226	line %s=%s
-row	250	177	gt_sketch.c:1228	Reflection in the %s
-row	250	297	gt_sketch.c:1230	Reflection in the %s and a stretch
-row	250	351	gt_sketch.c:1231	parallel to the %s-axis, scale factor %s
-row	250	281	gt_sketch.c:1234	Stretch parallel to the %s-axis,
-row	250	137	gt_sketch.c:1235	scale factor %s
-row	250	267	gt_sketch.c:1236	scale factor %s, with %s fixed
-row	250	109	gt_sketch.c:1343 gt_sketch.c:1345 gt_sketch.c:1445	Slider Range
+row	250	73	gt_sketch.c:1260	%s-axis
+row	250	99	gt_sketch.c:1261	line %s=%s
+row	250	177	gt_sketch.c:1263	Reflection in the %s
+row	250	297	gt_sketch.c:1265	Reflection in the %s and a stretch
+row	250	351	gt_sketch.c:1266	parallel to the %s-axis, scale factor %s
+row	250	281	gt_sketch.c:1269	Stretch parallel to the %s-axis,
+row	250	137	gt_sketch.c:1270	scale factor %s
+row	250	267	gt_sketch.c:1271	scale factor %s, with %s fixed
+row	250	109	gt_sketch.c:1389 gt_sketch.c:1391 gt_sketch.c:1491	Slider Range
 row	250	63	gt_table.c:308 gt_table.c:361	List%d
 row	250	68	gt_table.c:502	dY%ddX
-row	250	194	gt_table.c:723	Table: turn row %d off
+row	250	211	gt_table.c:721	An equation has no table
+row	250	194	gt_table.c:728	Table: turn row %d off
 row	250	119	help.c:79	#CG100+ Help
 row	250	238	help.c:81	OK opens the welcome tour.
 row	250	163	help.c:83	#Calculate: typing
