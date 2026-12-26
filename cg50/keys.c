@@ -76,13 +76,20 @@ static u32 since(u32 t0)
     return t >= t0 ? t - t0 : t + 86400u * 128 - t0;
 }
 
-void wait_a_bit(void)
+/* In the calls that add-ins make again and again: one that spends its time in the OS (pictures, waits) is seldom
+ * interrupted in its own code, where trap.c looks */
+void look_home(void)
 {
-    if(home_down() && !in_dialog) {
+    if(home_down() && !in_dialog && !(get_sr() & 0x100000F0)) {
         in_dialog = 1;
         ui_menu();
         in_dialog = 0;
     }
+}
+
+void wait_a_bit(void)
+{
+    look_home();
     if(!(get_sr() & 0x100000F0)) __asm__ volatile("sleep");
 }
 
@@ -255,6 +262,7 @@ int sys_getkeywait(int *col, int *row_, int type, int timeout, int menu, u16 *co
     int k, g;
 
     (void)menu;
+    look_home();
     for(;;) {
         if(n_waiting) {
             *code = taken();
@@ -281,7 +289,7 @@ void sys_prgm_getkey(u8 *p)                     /* p[1] = column, p[2] = row in 
     u16 six[6];
     int i, r, c, g = 0;
 
-    if(home_down()) wait_a_bit();
+    look_home();
     keys_as_cg50(six);
     for(i = 0; i < N(order) && !g; i++) {
         r = order[i] >> 4;

@@ -41,7 +41,7 @@ def words(log, addr):
 
 
 LOG = 0x8C160000            # t50.c's text: its variables' first, 0x08100000 to it
-DIALOG = symbol('in_dialog') if os.path.exists(G3A[:-8] + 'layer.syms') else 0
+DIALOG = 0                  # the layer's in_dialog, once it is built
 SENT = ['wait=700']
 
 
@@ -72,8 +72,11 @@ class Run:
 
 
 def main():
-    need = [p for p in (G3A, T50, CGOS, MPM or 'the loader') if not os.path.exists(p)] + v101emu.missing()
+    need = [p for p in (CGOS, MPM or 'the loader') if not os.path.exists(p)] + v101emu.missing()
     if need: sys.exit('v210cg50test: not there: %s' % ', '.join(need))
+    if 'CG50_G3A' not in os.environ: subprocess.run([os.path.join(HERE, '../../build.sh'), 'cg50'], check=True, stdout=subprocess.DEVNULL)
+    global DIALOG
+    DIALOG = symbol('in_dialog')
     os.makedirs(WORK, exist_ok=True)
     os.chmod(WORK, 0o700)
     v101emu.build()

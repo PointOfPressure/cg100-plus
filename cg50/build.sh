@@ -2,7 +2,7 @@
 # Builds build/CG50.g3a, the layer that runs fx-CG50 add-ins (docs/CG50-ADDINS.md).
 set -e
 cd "$(dirname "$0")"
-TC=${TC:-sh-elf-}
+TC=${TC:-sh-elf-}                # ../build.sh cg50 says where the compiler is
 command -v "${TC}gcc" > /dev/null || TC=$HOME/.local/share/cg100-toolchain/bin/sh-elf-
 CFLAGS="-m4-nofpu -mb -Os -std=gnu11 -ffreestanding -nostdlib -fno-builtin -fno-jump-tables -fno-common -Wall -Wextra"
 mkdir -p build
