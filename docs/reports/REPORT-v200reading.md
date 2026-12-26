@@ -73,7 +73,7 @@ DOWN takes the title off the top with the text. UP brings it back. One press is 
 
 **Not changed because it was so already:** My files (its title is in the status bar) and CG100+ Help. Casio's own pages are as they were.
 
-**Found on the way:** without the title a root or a tall bracket touched the black status bar. Text scrolled up starts two pixels lower for that.
+**Found on the way:** without the title a root or a tall bracket touched the black status bar. Text scrolled up starts two pixels lower for that. The numbers under a chart (Critical Paths' Gantt diagram) were left out when only their first rows were on the page; they are drawn cut now, as other rows are.
 
 **Checked:** 7,872 screens of 19 suites that were below their baseline were drawn by an older build and by this one. 4,802 were the same and 345 differ only in the scroll bar. Of the 2,725 others, all but 54 are pages after a scrolling key.
 I looked at 12 of those, and at one of each of the first 16 of the 20 kinds the 54 fall into: the title gone, big lists, or a graph change that came to main after the older build was made.

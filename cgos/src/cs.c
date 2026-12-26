@@ -459,7 +459,7 @@ static void draw_pic(int y, char const *s)
         while(*s && *s != ';') { if(k < (int)sizeof t - 1) t[k++] = *s; s++; }
         if(*s) s++;
         t[k] = 0;
-        if(y + v[1] < FR_H - 8) draw_text(v[0] + 4, y + v[1], t, col[v[2] % 6], at_right(380));
+        if(y + v[1] < FR_H) draw_text(v[0] + 4, y + v[1], t, col[v[2] % 6], at_right(380));
     }
 }
 #ifdef M2_HOST
