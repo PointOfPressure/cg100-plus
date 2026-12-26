@@ -587,31 +587,31 @@ Working	wraps	184	cudb_parse.c:846	page outside the file
 Working	wraps	118	cudb_parse.c:850	bad page size
 Working	wraps	126	cudb_parse.c:851	page over 1 MB
 Working	wraps	126	cudb_parse.c:852	page cut short
-Working	wraps	126	explorer.c:106	Protected file
-Working	wraps	154	explorer.c:106	CG100+ needs it.
-Working	wraps	182	explorer.c:378 explorer.c:407 explorer.c:442 +4	The path is too long.
-Working	wraps	214	explorer.c:383	Can't delete this folder:
-Working	wraps	293	explorer.c:383 explorer.c:453	some files in it can't be reached.
-Working	wraps	249	explorer.c:398	Not everything was deleted.
-Working	wraps	184	explorer.c:405 explorer.c:507	The name is too long.
-Working	wraps	189	explorer.c:414 explorer.c:523 explorer.c:587	Folders go three deep
-Working	wraps	76	explorer.c:414 explorer.c:523 explorer.c:587	at most.
-Working	wraps	76	explorer.c:419 explorer.c:432	Not made
-Working	wraps	114	explorer.c:419 explorer.c:432 explorer.c:536	Storage full?
-Working	wraps	218	explorer.c:453	Can't rename this folder:
-Working	wraps	105	explorer.c:466	Not renamed
-Working	wraps	143	explorer.c:522	A folder can't go
-Working	wraps	106	explorer.c:522	into itself.
-Working	wraps	292	explorer.c:526	Can't paste this folder: too deep,
-Working	wraps	273	explorer.c:526	or some files can't be reached.
-Working	wraps	165	explorer.c:528	Not enough storage
-Working	wraps	94	explorer.c:536	Not pasted
-Working	wraps	209	explorer.c:537	Copied, but the original
-Working	wraps	182	explorer.c:537	couldn't be deleted.
-Working	wraps	130	explorer.c:597 textedit.c:622	Not a text file:
-Working	wraps	212	explorer.c:597	it can't be opened here.
-Working	wraps	182	explorer.c:598	Too long to open here
-Working	wraps	144	explorer.c:598 textedit.c:236	(64 KB at most).
+Working	wraps	126	explorer.c:105	Protected file
+Working	wraps	154	explorer.c:105	CG100+ needs it.
+Working	wraps	182	explorer.c:386 explorer.c:416 explorer.c:451 +4	The path is too long.
+Working	wraps	214	explorer.c:391	Can't delete this folder:
+Working	wraps	293	explorer.c:391 explorer.c:461	some files in it can't be reached.
+Working	wraps	249	explorer.c:406	Not everything was deleted.
+Working	wraps	184	explorer.c:414 explorer.c:515	The name is too long.
+Working	wraps	189	explorer.c:423 explorer.c:531 explorer.c:595	Folders go three deep
+Working	wraps	76	explorer.c:423 explorer.c:531 explorer.c:595	at most.
+Working	wraps	76	explorer.c:428 explorer.c:441	Not made
+Working	wraps	114	explorer.c:428 explorer.c:441 explorer.c:544	Storage full?
+Working	wraps	218	explorer.c:461	Can't rename this folder:
+Working	wraps	105	explorer.c:474	Not renamed
+Working	wraps	143	explorer.c:530	A folder can't go
+Working	wraps	106	explorer.c:530	into itself.
+Working	wraps	292	explorer.c:534	Can't paste this folder: too deep,
+Working	wraps	273	explorer.c:534	or some files can't be reached.
+Working	wraps	165	explorer.c:536	Not enough storage
+Working	wraps	94	explorer.c:544	Not pasted
+Working	wraps	209	explorer.c:545	Copied, but the original
+Working	wraps	182	explorer.c:545	couldn't be deleted.
+Working	wraps	130	explorer.c:605 textedit.c:630	Not a text file:
+Working	wraps	212	explorer.c:605	it can't be opened here.
+Working	wraps	182	explorer.c:606	Too long to open here
+Working	wraps	144	explorer.c:606 textedit.c:240	(64 KB at most).
 Working	wraps	212	geom_box.inc:326	Point at something first
 Working	wraps	69	gt_exact.c:211	Equal y:
 Working	wraps	197	gt_exact.c:246	d\xe5\xc2y/dx\xe5\xc2<0: maximum
@@ -2708,7 +2708,7 @@ help	wraps	961	x_statnotes.c:255	Reject : Sufficient evidence at the __%svel to 
 help	wraps	1035	x_statnotes.c:256	Do not reject : Insufficient evidence at the __%svel to suggest a negative (positive) correlation between ___ and ___
 line, maths font	19 characters	77	cudb.c:374	My files:
 line, maths font	19 characters	123	dyna.c:125	Variable    :%s
-line, maths font	19 characters	88	explorer.c:555	Other File
+line, maths font	19 characters	88	explorer.c:563	Other File
 line, maths font	19 characters	71	gt_func.c:979	%d:Line
 line, maths font	19 characters	95	probsim.c:1436	%s:List%d
 line, maths font	19 characters	76	stat.c:1267	Graph%d
@@ -2723,7 +2723,7 @@ message	wraps	243	calc.c:3333	No working for this answer.
 message	wraps	243	calc.c:3333	solve(), diff() ... have it.
 message	wraps	283	catalog.c:3964	Bigger IQR or range: more spread
 message	wraps	214	cudb.c:190	to look inside the files.
-message	wraps	83	cudb.c:680 textedit.c:517	Not found
+message	wraps	83	cudb.c:680 textedit.c:525	Not found
 message	wraps	190	cudb.c:1424	Words in pictures and
 message	wraps	159	cudb.c:1424	PDF pages can't be
 message	wraps	196	cudb.c:1424	searched, only titles.
@@ -2738,9 +2738,9 @@ message	wraps	221	cudb.c:1554	(40 characters at most).
 message	wraps	208	cudb.c:1555	Can't open: its name has
 message	wraps	256	cudb.c:1555	letters the calculator lacks.
 message	wraps	218	cudb.c:1555	Rename it on a computer.
-message	wraps	270	explorer.c:369	Can't open: its name is too long
-message	wraps	250	explorer.c:369	or has letters the calculator
-message	wraps	281	explorer.c:369	lacks. Rename it on a computer.
+message	wraps	270	explorer.c:377	Can't open: its name is too long
+message	wraps	250	explorer.c:377	or has letters the calculator
+message	wraps	281	explorer.c:377	lacks. Rename it on a computer.
 message	wraps	186	fin_cards.inc:273	Fill in this row first:
 message	wraps	74	gt_func.c:790 x_eqx.c:6197	No Graph
 message	wraps	208	gt_func.c:790 x_eqx.c:6197	Type a y= function first
@@ -2763,10 +2763,10 @@ message	wraps	213	mytheme.c:224 mytheme.c:603	storage can't be written
 message	wraps	217	mytheme.c:548	6 custom themes at most:
 message	wraps	140	mytheme.c:548	delete one first
 message	wraps	184	mytheme.c:603	Can't save the theme:
-message	wraps	84	python.c:543 python.c:544 textedit.c:400	Not saved
-message	wraps	167	python.c:544 textedit.c:400	Storage full, or the
-message	wraps	150	python.c:544 textedit.c:400	name is too long.
-message	wraps	140	python.c:949	Needs OS 02.20
+message	wraps	84	python.c:534 python.c:535 textedit.c:407	Not saved
+message	wraps	167	python.c:535 textedit.c:407	Storage full, or the
+message	wraps	150	python.c:535 textedit.c:407	name is too long.
+message	wraps	140	python.c:940	Needs OS 02.20
 message	wraps	164	sci.c:1901	The power is empty
 message	wraps	251	sci.c:1901	Type it first: a whole number
 message	wraps	241	sci.c:1902	The power is a whole number
@@ -2804,9 +2804,9 @@ message	wraps	295	sysapp.c:1372	while Power Mode is Battery Saver
 message	wraps	568	sysapp.c:1453	Copy your animation, POWEROFF.CGA, to the My files folder first.
 message	wraps	554	sysapp.c:1454	Copy your animation, STARTUP.CGA, to the My files folder first.
 message	wraps	231	sysapp.c:1454	Your Screen needs no file.
-message	wraps	131	textedit.c:236	The text is full
-message	wraps	166	textedit.c:622	it can't be edited.
-message	wraps	168	textedit.c:629	Can't read this file
+message	wraps	131	textedit.c:240	The text is full
+message	wraps	166	textedit.c:630	it can't be edited.
+message	wraps	168	textedit.c:637	Can't read this file
 message	wraps	190	usblink.c:64 usblink.c:118 usblink.c:178 +1	Not on this OS version
 message	wraps	178	usblink.c:64 usblink.c:216	Plug in the USB cable
 message	wraps	216	usblink.c:65 usblink.c:119 usblink.c:178 +1	(02.00 and 02.20 only)
@@ -2844,7 +2844,7 @@ message	wraps	126	x_statnotes.c:721	Too few values
 message	wraps	198	x_statnotes.c:944	Type the stratum sizes
 message	wraps	146	x_statnotes.c:944	in this list first
 popup title	300	105	cudb.c:1058 cudb.c:1236	Send to List
-popup title	300	71	explorer.c:427 explorer.c:606	New File
+popup title	300	71	explorer.c:436 explorer.c:614	New File
 popup title	300	202	g3d_graph.c:898	\xe6\x9e > Draw Cross Section
 popup title	300	259	gt_graph.c:2738	\xe6\x9e > Pre-set Windows > Square
 popup title	300	38	sci.c:1982	Sign
@@ -4686,7 +4686,7 @@ row	250	219	cs_algo.c:34	19 letters or digits each
 row	250	184	cs_algo.c:34	with commas: 7,3,9,1
 row	250	148	cs_algo.c:35	An item is empty:
 row	250	180	cs_algo.c:35 cs_data.c:47	two commas together
-row	250	38	cs_algo.c:42 dm_more.c:100 explorer.c:607 +1	Sort
+row	250	38	cs_algo.c:42 dm_more.c:100 explorer.c:615 +1	Sort
 row	250	101	cs_algo.c:42	Bubble Sort
 row	250	93	cs_algo.c:42	Merge Sort
 row	250	42	cs_algo.c:42 cs_prog.c:154	Show
@@ -5393,9 +5393,9 @@ row	250	338	cudb.c:427	PDFs and pictures: only by their title.
 row	250	269	cudb.c:441	[.]: a space between two words
 row	250	80	cudb.c:487 cudb.c:1503	Add files
 row	250	81	cudb.c:644	[OK]:Next
-row	250	82	cudb.c:663 textedit.c:523	Find Next
+row	250	82	cudb.c:663 textedit.c:531	Find Next
 row	250	120	cudb.c:663	Find Previous
-row	250	46	cudb.c:672 textedit.c:508 x_eqx.c:296 +10	Find:
+row	250	46	cudb.c:672 textedit.c:516 x_eqx.c:296 +10	Find:
 row	250	147	cudb.c:841 cudb.c:935	(cut: over 64 KB)
 row	250	53	cudb.c:1055	List 1
 row	250	53	cudb.c:1055	List 2
@@ -5913,7 +5913,7 @@ row	250	260	dm_more.c:494	Two branches end at one node:
 row	250	309	dm_more.c:495	Some of its branches have a chance:
 row	250	188	dm_more.c:496	%s: they add up to %s
 row	250	215	dm_more.c:496	Chances must add up to 1
-row	250	39	dm_more.c:502 explorer.c:636 sci_gcse_num.inc:2470	Kind
+row	250	39	dm_more.c:502 explorer.c:644 sci_gcse_num.inc:2470	Kind
 row	250	124	dm_more.c:523	%s, choose %s
 row	250	286	dm_more.c:525	The branches go round in a circle
 row	250	252	dm_more.c:527	Expected monetary value: %s
@@ -6099,7 +6099,7 @@ row	250	132	dm_sheet.c:284	How many rows?
 row	250	160	dm_sheet.c:286	How many columns?
 row	250	92	dm_sheet.c:363	Insert Row
 row	250	92	dm_sheet.c:364	Delete Row
-row	250	37	dm_sheet.c:366 explorer.c:636 x_freebody.c:1941 +2	Size
+row	250	37	dm_sheet.c:366 explorer.c:644 x_freebody.c:1941 +2	Size
 row	250	52	dm_sheet.c:366	Names
 row	250	81	dm_sheet.c:492	%sd/%sd
 row	250	47	dm_simplex.c:26 sci_gcse_num.inc:2528 stattests.c:106	Ratio
@@ -6140,18 +6140,19 @@ row	250	432	eval.c:1114	A number can't follow a value:\nput \xa9 between them
 row	250	337	eval.c:1338	Input value must be a matrix\nor vector
 row	250	273	eval.c:1383 eval.c:2223	Something is in the wrong place
 row	250	124	eval.c:1555	%sd\x9c%sd'%sd
-row	250	42	explorer.c:262 explorer.c:606 fin_cards.inc:311 +3	Move
-row	250	86	explorer.c:273 explorer.c:273	First 400
-row	250	128	explorer.c:386	Delete all of it
-row	250	194	explorer.c:389	Files: %d  Folders: %d
-row	250	170	explorer.c:394	Delete this add-in?
-row	250	99	explorer.c:424	Text (.txt)
-row	250	94	explorer.c:424	Note (.md)
-row	250	99	explorer.c:554	Add-In File
-row	250	186	explorer.c:557	Files:%d  Folders:%d
-row	250	311	explorer.c:560	Protected: CG100+ needs this file.
-row	250	92	explorer.c:606	Paste Here
-row	250	93	explorer.c:606	New Folder
+row	250	42	explorer.c:259 explorer.c:614 fin_cards.inc:311 +3	Move
+row	250	165	explorer.c:265	[TOOLS]:Paste Here
+row	250	86	explorer.c:265	First 400
+row	250	128	explorer.c:394	Delete all of it
+row	250	194	explorer.c:397	Files: %d  Folders: %d
+row	250	170	explorer.c:402	Delete this add-in?
+row	250	99	explorer.c:433	Text (.txt)
+row	250	94	explorer.c:433	Note (.md)
+row	250	99	explorer.c:562	Add-In File
+row	250	186	explorer.c:565	Files:%d  Folders:%d
+row	250	311	explorer.c:568	Protected: CG100+ needs this file.
+row	250	92	explorer.c:614	Paste Here
+row	250	93	explorer.c:614	New Folder
 row	250	97	fin.c:79	Dirty Price
 row	250	134	fin.c:409	Iteration Limit
 row	250	61	fin.c:896 fin_cards.inc:225 fin_cards.inc:226 +6	Answer
@@ -6356,7 +6357,7 @@ row	250	90	geom_box.inc:376	Pick texts
 row	250	74	geom_box.inc:376	Add text
 row	250	64	geom_box.inc:377	Save as
 row	250	94	geom_box.inc:377	Delete file
-row	250	41	geom_box.inc:377 textedit.c:522	Undo
+row	250	41	geom_box.inc:377 textedit.c:530	Undo
 row	250	84	geom_box.inc:378	Select all
 row	250	100	geom_box.inc:378	Select none
 row	250	104	geom_box.inc:378	Whole shape
@@ -6524,8 +6525,8 @@ row	250	146	homesearch.c:683 sci_gcse_stat.inc:1919	Pairs of Numbers
 row	250	123	homesearch.c:684 sci_gcse_geo.inc:2418	Joined Shapes
 row	250	160	homesearch.c:684 sci_gcse_geo.inc:2387	3-D: Line and Base
 row	250	196	homesearch.c:685	hs_board_rows: codes
-row	250	77	keywait.c:297	cg-start
-row	250	72	keywait.c:311	cg-wake
+row	250	77	keywait.c:298	cg-start
+row	250	72	keywait.c:312	cg-wake
 row	250	275	letters.c:9	Type a number here, not a letter
 row	250	282	matrix.c:99	+ and - need two of the same size
 row	250	385	matrix.c:312	Powers and the inverse need a square matrix
@@ -6542,8 +6543,8 @@ row	250	180	matrix_ui.c:623	kRow m+Row n\xe6\x91Row n
 row	250	67	matrix_ui.c:908	Mat_%s
 row	250	72	matrix_ui.c:909	Mat_Ans
 row	250	125	matrix_ui.c:933 x_eqx.c:5898	Lines & Planes
-row	250	122	memory.c:272 memory.c:530	%d Bytes Free
-row	250	132	memory.c:529	%d KBytes Free
+row	250	122	memory.c:272 memory.c:533	%d Bytes Free
+row	250	132	memory.c:532	%d KBytes Free
 row	250	401	mytheme.c:21	# CG100+ themes. Colours: #rrggbb or r,g,b\n\n
 row	250	91	mytheme.c:130 mytheme.c:537	Custom %d
 row	250	91	mytheme.c:182	Line %d of
@@ -6631,8 +6632,8 @@ row	250	95	parts.c:346 sci_gcse.c:36 subject.c:43 +1	GCSE Maths
 row	250	173	parts.c:346	Geometry, Financial
 row	250	122	parts.c:346 subject.c:38	Further Maths
 row	250	119	parts.c:346 subject.c:37	A-level Maths
-row	250	64	popup.c:1200	Invalid
-row	250	34	popup.c:1200	Too 
+row	250	64	popup.c:1212	Invalid
+row	250	34	popup.c:1212	Too 
 row	250	58	powertime.c:14 powertime.c:16	2 Min.
 row	250	58	powertime.c:14 powertime.c:17	5 Min.
 row	250	70	powertime.c:14	15 Min.
@@ -6656,15 +6657,15 @@ row	250	62	probsim.c:1810	Sum %d
 row	250	88	probsim.c:1811	Sector %d
 row	250	70	probsim.c:1812	Type %s
 row	250	272	python.c:51	abcdefghijklmnopqrstuvwxyz "
-row	250	271	python.c:146	LMNOPQRSTUVWXYZabcdefghijkl
-row	250	149	python.c:985	Catalog > All > %s
-row	250	108	python.c:987	Catalog > %s
-row	250	194	python.c:1361	MicroPython v1.29.0
-row	250	182	python.c:1361	MicroPython v1.9.4
-row	250	180	python.c:1364	* SHELL Initialized *
-row	250	69	python.c:1374	from %s
-row	250	77	python.c:1377	 import *
-row	250	133	python.c:1387	File "%s", line 
+row	250	271	python.c:137	LMNOPQRSTUVWXYZabcdefghijkl
+row	250	149	python.c:976	Catalog > All > %s
+row	250	108	python.c:978	Catalog > %s
+row	250	194	python.c:1352	MicroPython v1.29.0
+row	250	182	python.c:1352	MicroPython v1.9.4
+row	250	180	python.c:1355	* SHELL Initialized *
+row	250	69	python.c:1365	from %s
+row	250	77	python.c:1368	 import *
+row	250	133	python.c:1378	File "%s", line 
 row	250	243	recur.c:179	Table Start %d is before %s
 row	250	217	recur.c:183 recur.c:611	Table End must be > Start
 row	250	290	recur.c:194	A formula uses an empty sequence
@@ -13176,15 +13177,15 @@ row	250	220	sysapp.c:1418	Selector Animation is off
 row	250	236	sysapp.c:1466	Opening Animations are off
 row	250	177	sysapp.c:1468	Smooth Cursor is off
 row	250	192	sysapp.c:1468	Fade and Pulse are off
-row	250	31	textedit.c:264	Abc
-row	250	171	textedit.c:278	[OK]:Copy  [DEL]:Cut
-row	250	146	textedit.c:312	Empty: type here
-row	250	41	textedit.c:522	Redo
-row	250	99	textedit.c:522	Select Text
-row	250	94	textedit.c:523	Go to Start
-row	250	78	textedit.c:523	Go to End
-row	250	63	textedit.c:650	Open it
-row	250	134	textedit.c:654	Text not saved:
+row	250	31	textedit.c:269	Abc
+row	250	171	textedit.c:284	[OK]:Copy  [DEL]:Cut
+row	250	146	textedit.c:318	Empty: type here
+row	250	41	textedit.c:530	Redo
+row	250	99	textedit.c:530	Select Text
+row	250	94	textedit.c:531	Go to Start
+row	250	78	textedit.c:531	Go to End
+row	250	63	textedit.c:658	Open it
+row	250	134	textedit.c:662	Text not saved:
 row	250	47	theme.c:43	Light
 row	250	39	theme.c:44	Dark
 row	250	130	theme.c:45	Casio Unlocked
@@ -18249,7 +18250,7 @@ search words	-	248	homesearch.c:133	chi association contingency
 search words	-	129	homesearch.c:134	anova analysis
 search words	-	133	homesearch.c:135 homesearch.c:136	student sample
 search words	-	171	homesearch.c:143 homesearch.c:145	confidence student
-search words	-	74	popup.c:1200	does not
+search words	-	74	popup.c:1212	does not
 search words	-	170	sci.c:2268	2nd value measured
 search words	-	111	sci_bio.c:75	per 10 years
 search words	-	103	sci_bio.c:156	amino acids

@@ -58,3 +58,18 @@ sum(g())
 ### a text without an end
 s="a"
 while 1: s.replace("a","bb")
+### a long sort
+l=list(range(20000))
+while 1: l.sort()
+### a sort with a key, again and again
+l=list(range(20000))
+while 1: l.sort(key=lambda v:-v)
+### a sort, the list without room for its keys
+l=list(range(120000))
+l.sort(key=lambda v:-v)
+### a text looked for in a long one
+s="a"*400000
+(s[:200000]+"b") in s
+### a pattern with counts of counts
+import re
+re.match("((a{0,9}){0,9}){0,9}b","a"*60)

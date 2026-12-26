@@ -405,6 +405,50 @@ int mp_print_float(const mp_print_t *print, mp_float_t f, char fmt, unsigned int
         len--;
     }
 
+    /* (CG100+: "{:,}" of a decimal: the figures before its point in threes; zeros put before them count as figures) */
+    char sep = flags >> PF_FLAG_SEP_POS, out[sizeof(buf) + sizeof(buf) / 3];
+    flags &= (1u << PF_FLAG_SEP_POS) - 1;
+    if (sep) {
+        char *o = out;
+        if (*s < '0') {
+            *o++ = *s++;
+            len--;
+        }
+        int n = 0;
+        while (n < len && s[n] >= '0' && s[n] <= '9') {
+            n++;
+        }
+        if (n) {
+            int rest = len - n;
+            if (fill == '0' && (flags & PF_FLAG_PAD_AFTER_SIGN)) {
+                for (int z = n; ; z++) {
+                    if (z + (z - 1) / 3 + rest >= width) {
+                        for (; z > n; z--) {
+                            chrs += mp_print_strn(print, "0", 1, 0, 0, 1);
+                            if (z % 3 == 1) {
+                                chrs += mp_print_strn(print, &sep, 1, 0, 0, 1);
+                            }
+                        }
+                        break;
+                    }
+                }
+                width = 0;
+            }
+            for (; n > 0; n--) {
+                *o++ = *s++;
+                if (n > 1 && n % 3 == 1) {
+                    *o++ = sep;
+                }
+            }
+            memcpy(o, s, rest);
+            s = out;
+            len = o + rest - out;
+        } else if (o > out) {   /* (-inf) */
+            s--;
+            len++;
+        }
+    }
+
     chrs += mp_print_strn(print, s, len, flags, fill, width);
 
     return chrs;

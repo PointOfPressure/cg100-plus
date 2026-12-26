@@ -26,6 +26,11 @@ MP_REGISTER_ROOT_POINTER(void *mpy129_files);
 
 static MP_NORETURN void fail(int r, char const *path)
 {
+    if(r == PYFS_STOPPED) {
+        mpy129_poll();
+        mp_handle_pending(true);        /* (KeyboardInterrupt) */
+        r = -MP_EINTR;
+    }
     if(r == PYFS_PROTECTED) mp_raise_msg_varg(&mp_type_OSError, MP_ERROR_TEXT("%s is protected"), path);
     mp_obj_t a[2] = { MP_OBJ_NEW_SMALL_INT(-r), mp_obj_new_str(path, strlen(path)) };
     nlr_raise(mp_obj_new_exception_args(&mp_type_OSError, 2, a));

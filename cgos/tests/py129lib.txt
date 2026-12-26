@@ -248,3 +248,44 @@ import time
 P(time.gmtime(0)[:6],time.localtime(1000000000)[:3],time.mktime((2026,12,23,12,0,0,0,0,0))-time.mktime((2026,12,22,12,0,0,0,0,0)))
 a=time.time()
 P(a>0,time.time()>=a,time.sleep(0))
+### re: counted repeats
+import re
+P(re.search("a{2,3}","aaaa").group(0),bool(re.match("\\d{4}","2026")),re.findall("[0-9]{2}","1234"),re.findall("a{2}","aaaaa"),re.findall("a{2,}","a aa aaaa"),re.findall("ba{,2}","baaa b"))
+P(re.search("a{2,3}?","aaaa").group(0),re.search("a{1,}?","aaa").group(0),re.search("xa{0}y","xy").group(0),re.search("(ab){2,3}c","xababababc").group(0,),re.search("(ab|c){3}","abcabc").group(1))
+P(re.match("^[A-Z]{1,2}[0-9]{1,2} ?[0-9][A-Z]{2}$","SW1 4AB").group(0),re.match("^[A-Z]{1,2}[0-9]{1,2} [0-9][A-Z]{2}$","SWA1 4AB"),re.match("(\\d{1,2})/(\\d{1,2})/(\\d{4})$","25/12/2026").groups())
+P(re.match("(a{2}){2}$","aaaa").group(1),re.match("(a{2}){2}$","aaa"),re.match("a{0,60}$","a"*60) is None,re.match("a{0,60}$","a"*61) is None,re.match("[a-zA-Z0-9]{40}$","aB3x"*10) is None,re.match("\\w{8,20}$","pass") is None)
+P(re.sub("[aeiou]{2}","_","queueing"),re.split(" {2,}","a b  c    d"),re.search("x{","ax{b").group(0),re.search("x{a}","x{a}").group(0),re.search("{","a{b").group(0),re.search("x{1,2,3}","x{1,2,3}").group(0))
+for p in ("a{3,2}","{2}","a{2}{3}","^*","a**"):
+    try: re.compile(p); P("no error",p)
+    except Exception as e: P("error")
+### re: long patterns
+import re
+P(re.search("(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)+x","one two seventeenfivex").group(0),re.match("(abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz)*$","") is None)
+P(re.findall("a|b|cd","xaybcdz"),re.match("(a|b)*c","ababc").group(0),re.match("(?:a|b)+?","abab").group(0),re.search("a*?b","aaab").group(0),re.match("a?a?a?aaa","aaa").group(0),re.match("a??b","ab").group(0))
+### formats: thousands
+P("{:,}".format(1234567.891),f"{1234567.891:,.2f}",f"{1234567:,}",f"{-1234567.5:,.1f}",f"{999.5:,.2f}",f"{1000.0:,.0f}",f"{0.5:,.3f}",f"{-12.5:,}",f"{1234.5:_.1f}",f"{25000.0:,}",f"{0.1:,}",f"{1234567.891:,.4g}",f"{12345678.25:_}")
+P(f"{1234.5:012,.1f}",f"{-1234.5:012,.1f}",f"{1234.5:013,.1f}",f"{1.5:010,.1f}",f"{1.5:08,.1f}",f"{1234567.5:>16,.2f}|{1234567.5:<16,.2f}|{1234567.5:^16,.2f}|{1234567.5:*>16,.2f}|{-1234567.5:*=16,.2f}",f"{12345.678:+,.1f}",f"{12.3456:,.1%}",f"{float('inf'):,.1f}",f"{float('-inf'):,.1f}",f"{1234567:,.2f}")
+### round a fraction
+from fractions import Fraction as F
+P(round(F(22,7),2),round(F(22,7)),round(F(-7,2)),round(F(1234,7),-1),round(F(5,2)),round(2.5),round(3.14159,2),round(7),round(1250,-2),repr(round(F(22,7),2)))
+### a sort keeps the order of what is equal
+w="the quick brown fox jumps over the lazy dog and runs far away from that big bad bear".split()
+P(sorted(w,key=len),sorted(w,key=len,reverse=True),sorted(w),sorted(w,reverse=True))
+n=0
+def k(v):
+    global n
+    n+=1
+    return v%7
+l=[(i*7919)%1000 for i in range(300)]
+P(sorted(l,key=k),n,sorted(l,key=k,reverse=True))
+for m in range(0,40):
+    a=[(i*i*31+7)%23 for i in range(m)]
+    b=a[:]; b.sort(); c=sorted(b,reverse=True); d=sorted(c)
+    P(a,b,c,d)
+P(sum(i*v for i,v in enumerate(sorted([(i*7919)%10007 for i in range(5000)]))),sorted(range(5000))==list(range(5000)),sorted(range(5000),reverse=True)[:3])
+class A:
+    def __init__(s,v): s.v=v
+    def __lt__(s,o): return s.v<o.v
+P([a.v for a in sorted([A(3),A(1),A(2)])])
+try: sorted([3,"a",1])
+except TypeError: P("TypeError")
