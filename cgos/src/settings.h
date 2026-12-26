@@ -263,6 +263,7 @@ char const *settings_search_keys(int i);
 bool settings_search_named(int i, bool (*is)(char const *name));  /* is() of a name row i has: a System page or a row on one */
 bool settings_search_page(int i);          /* a row found by its own name only: under everything, till that is typed */
 bool settings_search_geo(int i);
+int settings_search_pride0(void);           /* V200PRIDE: the row of the Theme picker's section LGBTQ+; its themes' after it, the last ones */
 int settings_search_geo0(void);             /* the first Geometry row */            /* V110GEOM: a Geometry row (found by its words, GEOMETRY typed) */
 bool settings_search_open(int i, void (*draw_behind)(void));
 extern uint8_t settings_default_angle;     /* GT5: the angle with no saved settings: 0 Degree */

@@ -227,8 +227,8 @@ static os_next_t backlight_page(void)
    theme_raw_rect) and its name; Casio's check before the theme in use. Moving previews the theme at
    once: the whole screen is shown in the theme of the lit row. OK or EXE keeps it (saved); BACK
    (or HOME) goes back to the theme there was. UP / DOWN a row (round from the last to the first),
-   PGUP / PGDOWN a page. The light themes come first, then the dark ones, then those with extras: Femboy's two, Gay's two, Syrup
-   (Sayer: "at the very bottom of the themes"); the saved value is the palette's index, so a theme
+   PGUP / PGDOWN a page. The light themes come first, then the dark ones, then a row that opens a list of its own, LGBTQ+
+   (V200PRIDE: Femboy's two, Gay's two and the flags'; BACK or LEFT there comes back to its row), and Syrup; the saved value is the palette's index, so a theme
    added later keeps every saved one. THEME2's cards (a small HOME per theme, six to a page) were a
    wall of pictures that showed the look only in miniature. */
 #define TP_VIS  7               /* rows in view (as System Manager's) */
@@ -266,22 +266,29 @@ static void theme_chip(int t, int x, int y)
     px(x, y, tp_c(0x8410)); px(x + TP_CW - 1, y, tp_c(0x8410));
 }
 
-/* the list's four groups (V110MYTHEME): one's own themes with "New Theme" on top, light themes, dark ones, then those
-   with extras (Femboy's two, Gay's two and Syrup, at the very bottom) */
+/* the list's four groups (V110MYTHEME): one's own themes with "New Theme" on top, light themes, dark ones, then
+   LGBTQ+ (a row that opens the section) and Syrup */
 #define TP_NEW 255
+#define TP_PRIDE 254
+static bool tp_sec;             /* the section's list */
 static uint8_t tp_order[TP_MAX];
 static int tp_n, tp_k, tp_top, tp_cur;
-static int theme_group(int t) { return t >= TH_CUSTOM ? 0 : palettes[t].extras ? 3 : theme_dark(t) ? 2 : 1; }
+static int theme_group(int t) { return t == TP_PRIDE ? 3 : t >= TH_CUSTOM ? 0 : palettes[t].extras ? 3 : theme_dark(t) ? 2 : 1; }
 
-/* the list's rows, theme t's lit */
+/* the list's rows, theme t's lit: the section's if t is in it */
 static void theme_rows(int t)
 {
     int n = 0;
-    tp_order[n++] = TP_NEW;
-    for(int i = 0; i < theme_customs(); i++) tp_order[n++] = (uint8_t)(TH_CUSTOM + i);
-    for(int pass = 1; pass < 4; pass++)
+    tp_sec = theme_pride(t);
+    if(!tp_sec) {
+        tp_order[n++] = TP_NEW;
+        for(int i = 0; i < theme_customs(); i++) tp_order[n++] = (uint8_t)(TH_CUSTOM + i);
+    }
+    for(int pass = tp_sec ? 3 : 1; pass < 4; pass++) {
+        if(pass == 3 && !tp_sec) tp_order[n++] = TP_PRIDE;
         for(int i = 0; i < theme_count && n < TP_MAX; i++)
-            if(theme_group(i) == pass) tp_order[n++] = (uint8_t)i;
+            if(theme_group(i) == pass && theme_pride(i) == tp_sec) tp_order[n++] = (uint8_t)i;
+    }
     tp_n = n;
     tp_k = 0;
     for(int i = 0; i < n; i++) if(tp_order[i] == t) tp_k = i;
@@ -293,7 +300,7 @@ static void theme_rows(int t)
 /* the picker: the list scrolled to tp_top, the row tp_k lit, the theme kept is tp_cur */
 static void draw_themes(void)
 {
-    title("Theme");
+    title(tp_sec ? "LGBTQ+" : "Theme");
     bool sb = tp_n > TP_VIS;
     for(int i = tp_top, y = 48; i < tp_n && page_row(y, 24, 48, TO_PAGE); i++, y += 24, page_row_end()) {
         int t = tp_order[i];
@@ -303,7 +310,7 @@ static void draw_themes(void)
             drect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + 23, OS_BLACK);
             theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + 23);
         }
-        if(t == tp_cur)
+        if(t == tp_cur || (t == TP_PRIDE && theme_pride(tp_cur)))
             for(int r = 0; r < 7; r++)
                 for(int c = 0; c < 10; c++)
                     if((check_bits[r] >> (15 - c)) & 1) px(9 + c, y + 9 + r, hl ? OS_WHITE : 0x001f);
@@ -318,9 +325,13 @@ static void draw_themes(void)
             continue;
         }
         drect(x0 - 1, y0 - 1, x0 + TP_CW, y0 + TP_CH, hl ? OS_WHITE : 0x8410);
-        theme_chip(t, TP_CX, cy);
+        if(t == TP_PRIDE) {             /* (the rainbow flag) */
+            for(int r = 0; r < TP_CH; r++) tp_rect(TP_CX, cy + r, TP_CX + TP_CW - 1, cy + r, (uint16_t)theme_flag(TH_PRIDE, r, TP_CH));
+            chevron(y, fg);
+        }
+        else theme_chip(t, TP_CX, cy);
         theme_raw_rect(x0, y0, x0 + TP_CW - 1, y0 + TP_CH - 1);
-        os_text(FR_X + TP_NX, FR_Y + y + 2, OSF_MENU, fg, theme_pal(t)->name);
+        os_text(FR_X + TP_NX, FR_Y + y + 2, OSF_MENU, fg, t == TP_PRIDE ? "LGBTQ+" : theme_pal(t)->name);
     }
     if(sb) scrollbar(tp_n, TP_VIS, tp_top);
 }
@@ -334,20 +345,35 @@ static void theme_keep(int t)
     }
 }
 
-/* Returns 1: back to Display Settings, 0: HOME */
-static int theme_page_at(bool on_new)
+/* The list is there with the theme t lit (TP_NEW: New Theme; TP_PRIDE: the section open; -1: the one in use). Returns 1: back to
+   Display Settings, 0: HOME */
+static int pride_first(void) { return theme_pride(tp_cur) ? tp_cur : TH_FEMBOY; }
+static int theme_page_at(int at)
 {
     mytheme_load();
     if(theme_cur >= TH_CUSTOM) theme_set(theme_cur);    /* (its file may have changed) */
     tp_cur = theme_cur;
-    theme_rows(tp_cur);
-    if(on_new) tp_k = tp_top = 0;                       /* (New Theme found by its name) */
+    if(at == TP_PRIDE) at = pride_first();
+    theme_rows(at < 0 || at == TP_NEW ? tp_cur : at);
+    if(at == TP_NEW) { if(tp_sec) theme_rows(TP_PRIDE); tp_k = tp_top = 0; }     /* (New Theme found by its name) */
+    else if(at >= 0) theme_set(at);
     key_wait_release();
     mytheme_note(draw_themes);
     while(1) {
         draw_themes();
         dupdate();
         int key = key_wait(), t = tp_order[tp_k], edit = -1;
+        if(tp_sec && (key == K_BACK || key == K_LEFT)) {
+            if(theme_cur != tp_cur) theme_set(tp_cur);
+            theme_rows(TP_PRIDE);
+            continue;
+        }
+        if(tp_sec && key == K_RIGHT) continue;
+        if(t == TP_PRIDE && (key == K_OK || key == K_EXE || key == K_RIGHT)) {
+            theme_rows(t = pride_first());
+            if(t != theme_cur) theme_set(t);
+            continue;
+        }
         if(key == K_HOME || key == K_BACK) {
             if(theme_cur != tp_cur) theme_set(tp_cur);
             return key == K_BACK;
@@ -365,10 +391,11 @@ static int theme_page_at(bool on_new)
         else if(key == K_TOOLS) {
             static char const *const own[4] = { "Edit", "Copy and Edit", "Delete", "Theme Files" };
             static char const *const others[2] = { "Copy and Edit", "Theme Files" };
-            int p = t >= TH_CUSTOM && t != TP_NEW ? popup_menu("Tools", own, 4, draw_themes)     /* (TP_NEW is above TH_CUSTOM) */
-                                              : popup_menu("Tools", others + (t == TP_NEW), 2 - (t == TP_NEW), draw_themes);
+            bool const none = t == TP_NEW || t == TP_PRIDE;     /* (no theme's row; both are above TH_CUSTOM) */
+            int p = t >= TH_CUSTOM && !none ? popup_menu("Tools", own, 4, draw_themes)
+                                        : popup_menu("Tools", others + none, 2 - none, draw_themes);
             if(p < 0) continue;
-            if(t < TH_CUSTOM || t == TP_NEW) p = p || t == TP_NEW ? 3 : 1;
+            if(t < TH_CUSTOM || none) p = p || none ? 3 : 1;
             if(p == 3) { mytheme_files(); continue; }
             if(p == 2) {
                 static char const *const yn[2] = { "OK", "Cancel" };
@@ -408,13 +435,13 @@ static int theme_page_at(bool on_new)
         }
         if(k < tp_top) tp_top = k;
         if(k >= tp_top + TP_VIS) tp_top = k - TP_VIS + 1;
-        /* the preview: the whole screen in that theme (New Theme: the one in use, which it starts from) */
-        if(k != tp_k) theme_set(tp_order[k] == TP_NEW ? tp_cur : tp_order[k]);
+        /* the preview: the whole screen in that theme (New Theme: the one in use, which it starts from; LGBTQ+ too) */
+        if(k != tp_k) theme_set(tp_order[k] >= TP_PRIDE ? tp_cur : tp_order[k]);
         tp_k = k;
     }
 }
 
-static int theme_page(void) { return theme_page_at(false); }
+static int theme_page(void) { return theme_page_at(-1); }
 void sys_preview(void) { draw_manager(); }      /* (mytheme.c) */
 
 /* V1ONB: the Theme picker for the welcome tour's first choices (onboard.c); 0 when left with HOME */
@@ -1584,7 +1611,7 @@ os_next_t sys_open(int page, int row)
         if(row == 3) return exact_page();
         sup_top = 0;
         return row ? text_page(row == 1 ? draw_licence : draw_supporters) : version_page();
-    case SP_THEME:     return theme_page_at(true) ? GO_QUIT : GO_HOME;
+    case SP_THEME:     return theme_page_at(row < 0 ? TP_PRIDE : row ? row - 1 : TP_NEW) ? GO_QUIT : GO_HOME;    /* (row: settings.c pride_open) */
     case SP_CURSOR:    return cg_page(PG_DISPLAY, SI_CARET);
     case SP_OFF:       return cg_page(PG_OFF, row);
     case SP_DISPLAY:   if(row == SI_ANIMSPEED && !set_v[SI_MENUANIM]) row = SI_MENUANIM;      /* (no speed while there are none) */

@@ -336,6 +336,8 @@ for n, (keys, extra, store, kinds) in S.items():
         lim = max(float(lum(sel)), float(lum(bg))) + 0.03
         stray = edge & (lum(im) > lim) & ~near(im, p['sel_ink'], 2) & ~near(im, p['ink'], 2)
         stray &= L.max(axis=-1) - L.min(axis=-1) <= 60      # (V110POLISH: a lit icon's own colour in Casio's picture is no fringe)
+        if tag.split(' / ')[0].rsplit(' ', 1)[0] in ('Trans', 'Lesbian', 'Bi', 'Nonbinary', 'Pride'):
+            stray[20:24] = stray[190:196] = False         # (V200PRIDE: the bars' edge is the flag, its stripe beside a stripe the lit row's colour)
         if stray.sum():
             ys, xs = np.nonzero(stray)
             bad['edge'].append('%s: %d px, e.g. %d,%d %s' % (tag, stray.sum(), xs[0], ys[0], im[ys[0], xs[0]].tolist()))

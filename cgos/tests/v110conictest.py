@@ -79,7 +79,7 @@ check('search GRID: none of its rows', t and not any('Conic Graphs Settings' in 
 rc, _, err = run(SEARCH + 'COMMA', SIM_SETLIST='1')
 rows = re.findall(r'^SETROW (\d+)\|([^|]*)\|([^|]*)\|(-?\d+)', err, re.M)
 con = [int(i) for i, l, w, r in rows if w == 'Conic Graphs Settings']
-oth = [int(i) for i, l, w, r in rows if w not in ('Conic Graphs Settings', 'Dyna Graph Settings', 'Financial Settings', '3D Graph Settings')]     # (V110DYNA, V110FIN: after these)
+oth = [int(i) for i, l, w, r in rows if w not in ('Conic Graphs Settings', 'Dyna Graph Settings', 'Financial Settings', '3D Graph Settings') and 'LGBTQ+' not in (l, w[-6:])]     # (V110DYNA, V110FIN, V200PRIDE: after these)
 check('Settings search: its %d rows after every other' % len(con), len(con) == 9 and min(con) > max(oth), con)
 
 #--- 3. themes ---------------------------------------------------------------------------------------

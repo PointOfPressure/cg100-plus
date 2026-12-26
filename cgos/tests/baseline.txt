@@ -73,7 +73,7 @@ searchtest 692 692
 homesearchtest 48 48
 ez1test 53 53
 ez2test 29 29
-themetest 893 893
+themetest 1163 1163
 femboytest 424 424
 pwr1test 130 130
 boot1test 63 63
@@ -82,7 +82,7 @@ clk1test 84 84
 ez3test 24 24
 boot2test 72 72
 keys1test 62 62
-theme2test 469 469
+theme2test 599 599
 basen1test 205 205
 apps1test 112 112
 gint1test 126 126
@@ -124,7 +124,7 @@ v101filestest 112 112
 v101insttest 40 40
 v101crashtest 54 54
 v103themetest 123 123
-v103theme2test 486 486
+v103theme2test 647 647
 v110tracetest 159 159
 v110slidertest 108 108
 v110implicittest 80 80
@@ -145,7 +145,7 @@ v110idletest 54 54
 v110ontest 25 25
 v110fixtest 98 98
 v1dynatest 423 429
-v110polishtest 1469 1469
+v110polishtest 1919 1919
 v110mythemetest 157 157
 v110edexceltest 152 152
 v1fintest 2231 2243
@@ -228,15 +228,15 @@ v200stoptest 314 314
 v200g3dtest 203 203
 v200g3dboxtest 225 225
 v200g3dhwtest 140 140
-v200smoothtest 354 354
+v200smoothtest 374 374
 v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156
 v200notefindtest 48 48
 groupstest 85 85
-v200carettest 307 307
+v200carettest 327 327
 v200caretemutest 14 14
-v200dimtest 1210 1210
+v200dimtest 1520 1520
 menunumtest 608 608
 v200geomboxtest 161 161
 v200kin173test 225 225
@@ -269,3 +269,4 @@ v200eqfastemutest 118 118
 critsubjectsfixtest 75 75
 v200readingtest 1209 1209
 v200onbtest 385 385
+v200pridetest 297 297

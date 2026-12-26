@@ -80,7 +80,7 @@ for name, keys in (('HOME at the start', ''), ('HOME', 'RIGHT'), ('Calculate, a 
 #--- 3. chosen, saved, started in
 with tempfile.TemporaryDirectory() as st:
     im, t = run('TAN DOWN DOWN DOWN DOWN OK DOWN OK UP UP', SIM_STORE=st)
-    check('the picker: Syrup is the last row, after Gay Dark', t[-2:] == ['Gay Dark', 'Syrup'], t)
+    check('the picker: Syrup is the last row, after LGBTQ+', t[-2:] == ['LGBTQ+', 'Syrup'], t)
     im, t = run('TAN DOWN DOWN DOWN DOWN OK DOWN OK UP UP OK', SIM_STORE=st)
     check('OK: Display Settings says Syrup', 'Syrup' in t, t)
     im, _ = run('', SIM_STORE=st)

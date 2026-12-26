@@ -38,6 +38,13 @@ typedef struct {
     uint8_t extras;            /* FEMBOY: 1 = the palette's own extras (theme.c: gradient bars, hearts,
                                   sparkles, the heart cursor, pastel icons, the splash line; theme.c fbx: 5, Syrup's, only the bars and a drip) */
 } palette_t;
+#define EX_SYRUP 5
+#define TH_FEMBOY 12            /* the first of the section LGBTQ+ */
+#define TH_PRIDE 40             /* the rainbow (its flag is the section's picture) */
+/* V200PRIDE: palette t is in the Theme picker's section LGBTQ+ (its own extras, and not Syrup's); its flag's colour (RGB565) at k of
+   d along it, -1: it has none */
+bool theme_pride(int t);
+int theme_flag(int t, int k, int d);
 
 extern palette_t const palettes[];
 /* V110MYTHEME: custom themes, numbers TH_CUSTOM up (the saved Theme setting; far past palettes[], so a new built-in

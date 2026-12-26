@@ -73,7 +73,7 @@ for w in ('reflection', 'construction', 'perpendicular'):
 rc, _, err = run(SEARCH + 'COMMA', SIM_SETLIST='1')     # (listed once search counts the settings)
 rows = re.findall(r'^SETROW (\d+)\|([^|]*)\|([^|]*)\|', err, re.M)
 geo = [int(i) for i, l, w in rows if w == 'Geometry Settings']
-other = [int(i) for i, l, w in rows if w not in ('Geometry Settings', 'Conic Graphs Settings', 'Dyna Graph Settings', 'Financial Settings', '3D Graph Settings')]     # (V110CONIC, V110DYNA, V110FIN: theirs come after these)
+other = [int(i) for i, l, w in rows if w not in ('Geometry Settings', 'Conic Graphs Settings', 'Dyna Graph Settings', 'Financial Settings', '3D Graph Settings') and 'LGBTQ+' not in (l, w[-6:])]     # (V110CONIC, V110DYNA, V110FIN, V200PRIDE: theirs come after these)
 check('Settings search: Geometry\'s rows (%d) after every other (%d)' % (len(geo), len(other)),
       len(geo) >= 5 and other and min(geo) > max(other), (geo, max(other) if other else None))
 

@@ -40,7 +40,7 @@ ex1test 57 0 2
 ez1test 12 34 3 image
 ez2test 24 5 1 image counter
 ez3test 24 0 2
-femboytest 421 3 24 image
+femboytest 421 3 23 image
 fix7mechtest 78 0 9
 fndisttest 1799 16 5 image
 fntest 1870 0 2
@@ -131,8 +131,8 @@ stattest2 6 144 9 image
 statvartest 84 0 1
 stdformtest 16 0 1
 tailtest 25 0 1
-theme2test 396 60 34 image counter
-themetest 863 0 40
+theme2test 517 82 44 image counter
+themetest 1163 0 59
 titletest 40 0 2
 toktest 520 27 27 image
 tpl1test 95 49 2 image
@@ -163,8 +163,8 @@ v101sheettest 30 221 13 image
 v101tlbtest 20 28 0 image emulator
 v101worktest 273 0 7 giac
 v103powertest 19 24 1 image emulator
-v103theme2test 468 0 30
-v103themetest 117 6 557 image
+v103theme2test 647 0 42
+v103themetest 117 6 630 image
 v110auditgraphtest 24 410 40 image
 v110auditmathstest 60 1 3 image
 v110audituitest 57 2 3 image
@@ -190,7 +190,7 @@ v110merge2test 48 8 22 image
 v110mergetest 35 1 4 image
 v110mythemetest 157 0 167
 v110ontest 20 5 5 image
-v110polishtest 1405 64 127 image
+v110polishtest 1848 71 178 image
 v110searchtest 337 31 5 image
 v110slidertest 100 8 4 image counter
 v110tracetest 159 0 8
@@ -220,13 +220,14 @@ v200aqamathstest 79 0 3
 v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
+v200carettest 327 0 114
 v200carettest 307 0 102
 v200catbacktest 0 1 0 image
 v200charstest 134 0 4
 v200countrytest 53 0 3 emulator
 v200crashtest 69 0 685
 v200cstest 1933 0 4
-v200dimtest 1186 24 70 image
+v200dimtest 1496 24 71 image
 v200disctest 1550 0 15
 v200edgestest 669 86 224 image
 v200eqfastemutest 0 1 0 image
@@ -248,6 +249,7 @@ v200notefindtest 48 0 5
 v200onbtest 385 0 23
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
+v200pridetest 297 0 23
 v200qpicstest 412 0 12
 v200readingtest 1209 0 226
 v200realtest 0 45 0 image
@@ -258,6 +260,8 @@ v200selftestemu 0 1 0 image
 v200smoothtest 346 8 10 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
+v200subjtest 367 2 12 counter
+v200syruptest 86 0 2
 v200subjtest 367 2 13 counter
 v200teartest 0 235 0 image
 v200timetest 90 0 4
