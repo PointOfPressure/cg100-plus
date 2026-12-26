@@ -128,7 +128,7 @@ def pieces(m):              # joined by a side or a corner
 
 if 'curves' in PARTS or 'styles' in PARTS:
     # the page without a curve: a graph far away
-    base = sim('1 EXP 5' + D)
+    base = sim('1 EXP 5' + D + ' BACK')
 if 'curves' in PARTS:
     R = dict(zip(CURVES, pool.map(lambda k: sim(CURVES[k][0] + D), CURVES)))
     for n, (k, want) in CURVES.items():
@@ -171,7 +171,7 @@ if 'styles' in PARTS:
 if 'themes' in PARTS:
     n = int(re.search(r'THEMES (\d+)', subprocess.run([SIM, '--palettes'], capture_output=True, text=True).stdout).group(1))
     J = [(t, k) for t in range(n) for k in ('XTT SQUARE MINUS 2', 'SIN XTT RPAR')]
-    bases = dict(zip(range(n), pool.map(lambda t: sim('1 EXP 5' + D, SIM_THEME=t), range(n))))
+    bases = dict(zip(range(n), pool.map(lambda t: sim('1 EXP 5' + D + ' BACK', SIM_THEME=t), range(n))))
     for (t, k), im in zip(J, pool.map(lambda j: sim(j[1] + D, SIM_THEME=j[0]), J)):
         b = bases[t]
         d = np.abs(im[PLOT] - b[PLOT]).sum(-1)
