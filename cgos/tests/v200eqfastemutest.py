@@ -82,6 +82,7 @@ def lit(path, full):
     d = [max(abs(a - b) for a, b in zip(p, bare)) for p in row]
     if min(d) < 4: return None                              # (a track is all along it)
     top = max(d)
+    if top > 100 and min(d) >= .49 * top: return 1000       # (no track: all lit, though a step of the fade may be half sent)
     return 1000 * sum(v > .75 * top for v in d) // len(d) if top > 100 else 0
 
 

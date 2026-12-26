@@ -2366,16 +2366,7 @@ void theme_show_last(void)
     r61524_display(theme_cur && fbufs > 0 ? fbuf : gint_vram, 0, DHEIGHT, R61524_DMA);
 }
 
-/* V200CASIOLINK: Screen Receiver (lib/cable.c) hears of every new picture, from the three ways to the panel below */
-static void frame_out(void);
-static uint16_t *bar_frame;     /* V200EQFAST: the loading bar is in this frame until it is sent (busy.c) */
-void __wrap_dupdate(void)
-{
-    bar_frame = NULL;
-    frame_out();
-    cg_screen_drawn();
-    if(bar_frame) { dma_transfer_wait(0); work_bar_out(bar_frame, true); bar_frame = NULL; }
-}
+/* V200EQFAST: the loading bar straight to the panel: only its own rows (busy.c) */
 uint16_t const *theme_panel_now(void) { return theme_cur ? fbuf : NULL; }
 bool theme_panel_rows(int x0, int x1, int y0, int y1, uint16_t const *px)
 {
@@ -2389,6 +2380,17 @@ bool theme_panel_rows(int x0, int x1, int y0, int y1, uint16_t const *px)
     }
     off_panel_give();
     return true;
+}
+
+/* V200CASIOLINK: Screen Receiver (lib/cable.c) hears of every new picture, from the three ways to the panel below */
+static void frame_out(void);
+static uint16_t *bar_frame;     /* V200EQFAST: the loading bar is in this frame until it is sent (busy.c) */
+void __wrap_dupdate(void)
+{
+    bar_frame = NULL;
+    frame_out();
+    cg_screen_drawn();
+    if(bar_frame) { dma_transfer_wait(0); work_bar_out(bar_frame, true); bar_frame = NULL; }
 }
 
 __attribute__((optimize("O2")))
