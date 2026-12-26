@@ -1929,6 +1929,7 @@ int main(int argc, char **argv)
     if(getenv("SIM_LINES")) set_v[SI_LINES] = atoi(getenv("SIM_LINES"));     /* V200SMOOTH: 0 Smooth, 1 Casio (the suites': run.sh) */
     /* V200HOMETILE: SIM_MENUANIM=n Opening Animations, and Selector Animation with it as a saved Menu Animations has it; SIM_SELANIM=0, 1: that one */
     if(getenv("SIM_MENUANIM")) set_v[SI_SELANIM] = (set_v[SI_MENUANIM] = atoi(getenv("SIM_MENUANIM"))) != 0;
+    if(getenv("SIM_MENUNUM")) set_v[SI_MENUNUM] = atoi(getenv("SIM_MENUNUM"));    /* V200MENUNUM: Menu Numbers: 0 Off, 1 On */
     if(getenv("SIM_SELANIM")) set_v[SI_SELANIM] = atoi(getenv("SIM_SELANIM"));
     if(getenv("SIM_CARET")) set_v[SI_CARET] = atoi(getenv("SIM_CARET"));
     if(getenv("SIM_BLINK")) set_v[SI_CARETBLINK] = atoi(getenv("SIM_BLINK"));

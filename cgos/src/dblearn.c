@@ -677,8 +677,12 @@ static char const *const word_names[2] = { "Large Data Set", "Statistics in Word
 
 /* a list of pages: Formulae's own, the tables' */
 static int list_at, left_item = -1;     /* V110AUDITMATHS: the row lit first; the item HOME left (db_resume) */
+static char const *const *run_names;
+static char const *run_name(int i) { return run_names[i]; }
 static bool list_run(char const *title, char const *const *names, int n, bool (*open)(int))
 {
+    run_names = names;
+    osfont_t f = menu_fit(run_name, n);
     int at = list_at;
     list_at = 0;
     db_resume = false;
@@ -690,8 +694,8 @@ static bool list_run(char const *title, char const *const *names, int n, bool (*
             int y = 48 + 24 * r;
             bool lit = r == at;
             if(lit) db_lit_bar(y);
-            menu_number(1, y + 5, r, lit ? OS_WHITE : OS_BLACK);
-            os_text(FR_X + MENU_X, FR_Y + y, OSF_MATH, lit ? OS_WHITE : OS_BLACK, names[r]);
+            menu_number(y, 24, r, lit);
+            os_text(FR_X + MENU_X, FR_Y + (f == OSF_MATH ? y : y + 3), f, lit ? OS_WHITE : OS_BLACK, names[r]);
             db_chevron(y, lit ? OS_WHITE : OS_BLACK);
         }
         dupdate();

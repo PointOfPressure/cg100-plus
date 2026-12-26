@@ -14,7 +14,7 @@ transformation result deg 5bae356a852671dd
 transformation result deg, down 2353c86b08f21b8b
 induction result 3c90517e33b45cef
 induction result, down 120990c62a5dadb7
-equation type list d22818d899ad477a
+equation type list b2668128e8893649
 chi two-way observed list 704e1419a8239628
 chi two-way expected list 7f451abeb27095bf
 chi goodness of fit 288e177f0ec325f3
@@ -26,7 +26,7 @@ binomial setup 45f9098e337dd1ec
 binomial (2+3x)^5 result 749139bee696f965
 moments setup 9057b532cc507942
 moments setup, down acca65db1a110339
-equation type list, down 94c03b726ae37ab1
+equation type list, down 10d8f7eda737ddaf
 equation type list, vanilla f0678e61edd239ec
 chi two-way edit first row 4c163fb251ea275d
 chi two-way typed a9dce34d9f2284f8

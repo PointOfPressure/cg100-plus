@@ -896,8 +896,8 @@ static char const *topic_name(int i) { return TOPIC(i)->name; }
 static char const *tool_name(int i) { return lt->t[i].name; }
 static int list(char const *title, char const *(*name)(int), int n, int *at)      /* the row; -1 BACK, -2 HOME */
 {
-    int vis = (FR_H - ROW0) / 24, first = 0, x;
-    osfont_t f = menu_fit(name, n, &x);
+    int vis = (FR_H - ROW0) / 24, first = 0;
+    osfont_t f = menu_fit(name, n);
     key_wait_release();
     while(1) {
         if(*at < first) first = *at;
@@ -908,8 +908,8 @@ static int list(char const *title, char const *(*name)(int), int n, int *at)    
         for(int r = 0, y = ROW0; first + r < n && page_row(y, 24, ROW0, TO_PAGE); r++, y += 24, page_row_end()) {
             bool lit = first + r == *at;
             if(lit) { eq_bar(0, y, list_end(sb), y + 23, OS_BLACK); theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + 23); }
-            menu_number(1, y + 5, first + r, lit ? OS_WHITE : OS_BLACK);
-            eq_put(x, f == OSF_MATH ? y : y + 3, f, lit ? OS_WHITE : OS_BLACK, name(first + r));
+            menu_number(y, 24, first + r, lit);
+            eq_put(MENU_X, f == OSF_MATH ? y : y + 3, f, lit ? OS_WHITE : OS_BLACK, name(first + r));
             db_chevron(y, lit ? OS_WHITE : OS_BLACK);
         }
         if(sb) side_bar(first, vis, n);

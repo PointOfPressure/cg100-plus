@@ -62,7 +62,7 @@ for w, row in (('KRUSKAL', 'Minimum Spanning Tree'), ('TANGENT', 'Tangent and No
 import v200animlib as L
 for style in (1, 2):
     for a, b, n in (('HOME 3', '3', 'DOWN DOWN'), ('HOME SQRT', '4', 'DOWN DOWN DOWN'), ('EXP', '2', 'RIGHT'), ('EXP', '7', 'DOWN DOWN')):
-        x, y = L.run('%s %s' % (a, b), style, shots=True), L.run('%s %s EXE' % (a, n), style, shots=True)
+        x, y = L.run('%s %s' % (a, b), style, shots=True, SIM_MENUNUM='1'), L.run('%s %s EXE' % (a, n), style, shots=True, SIM_MENUNUM='1')
         A, B = [x.shots[i] for i in x.pics[-1]], [y.shots[i] for i in y.pics[-1]]
         check('%s then %s, %s: the frames of EXE on that row' % (a, b, L.STYLES[style]), len(A) > 3 and A[-1] == B[-1] and len(A) == len(B), (len(A), len(B)))
 

@@ -23,7 +23,6 @@
 
 extern bopti_image_t img_mod_shift, img_mod_alpha, img_mod_alock, img_mod_clip;
 extern bopti_image_t const img_status_list;
-void catalog_badge(int y, int k, bool sel);     /* catalog.c: the badges A-Z (10-35) */
 
 #define ED_MAX   (PY_LINES * (PY_LINE + 1) + 4)     /* a file's most bytes */
 #define INK_NUM  OS_BLACK
@@ -853,7 +852,7 @@ static void ring_art(int i, int y, bool sel)
     int x0 = OS_X + 43, y0 = OS_Y + y;
     drect(OS_X + 40, y0 - 1, OS_X + 63, y0 + 20, OS_WHITE);
     int let = first_letter(ring_label(i));
-    catalog_badge(y - 1, 10 + let, !sel);
+    popup_badge(40, y - 1, 10 + let, !sel);
     for(int r = -1; r <= 20; r++) {
         uint16_t *p = gint_vram + DWIDTH * (y0 + r) + OS_X + 40;
         memmove(p + 1, p, 23 * 2);      /* (one column to the right of the disc's) */
@@ -888,7 +887,7 @@ static int ring_key(int k)
 }
 static uint8_t all_letter[26];
 static int n_letters;
-static void letter_art(int i, int y, bool sel) { catalog_badge(y - 2, 10 + all_letter[i], sel); }
+static void letter_art(int i, int y, bool sel) { popup_badge(40, y - 2, 10 + all_letter[i], sel); }
 static int letter_key(int k)
 {
     char c = letter(k);
@@ -900,7 +899,7 @@ static int letter_key(int k)
 static bool in_all(py_word_t const *w) { return !(w->mask & PW_HIDDEN) && w->mask & ((PW_ALL - 1) | PW_OWN); }
 
 /* numbers and letters on every row (popup_list has them for 15), and a name too long for the row cut (measured) */
-static void number_art(int i, int y, bool sel) { if(i < 36) catalog_badge(y - 2, i, sel); cut_art(i, y, sel); }
+static void number_art(int i, int y, bool sel) { popup_badge(40, y - 2, i, sel); cut_art(i, y, sel); }
 static int number_key(int k)
 {
     char const *s = typed(k, false);

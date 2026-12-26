@@ -2342,8 +2342,7 @@ static int list(char const *title, char const *(*name)(int), int n, int *lit_at,
 {
     int at = *lit_at;
     int vis = (FR_H - VALUE_Y) / 24;
-    int x;
-    osfont_t f = menu_fit(name, n, &x);
+    osfont_t f = menu_fit(name, n);
     key_wait_release();
     while(1) {
         if(at < *top) *top = at;
@@ -2354,8 +2353,8 @@ static int list(char const *title, char const *(*name)(int), int n, int *lit_at,
         for(int r = 0, y = VALUE_Y; r < n - *top && page_row(y, 24, VALUE_Y, TO_PAGE); r++, y += 24, page_row_end()) {
             bool lit = *top + r == at;
             if(lit) { eq_bar(0, y, list_end(sb), y + 23, OS_BLACK); theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + 23); }
-            menu_number(1, y + 5, *top + r, lit ? OS_WHITE : OS_BLACK);
-            eq_put(x, f == OSF_MATH ? y : y + 3, f, lit ? OS_WHITE : OS_BLACK, name(*top + r));
+            menu_number(y, 24, *top + r, lit);
+            eq_put(MENU_X, f == OSF_MATH ? y : y + 3, f, lit ? OS_WHITE : OS_BLACK, name(*top + r));
             db_chevron(y, lit ? OS_WHITE : OS_BLACK);
         }
         if(sb) {

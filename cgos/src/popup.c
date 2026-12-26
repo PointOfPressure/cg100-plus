@@ -122,13 +122,6 @@ static void px(int x, int y, uint16_t c)
         gint_vram[DWIDTH * (OS_Y + y) + OS_X + x] = c;
 }
 
-static void blit(int x, int y, uint16_t const *src, int w, int h)
-{
-    for(int r = 0; r < h; r++)
-        for(int c = 0; c < w; c++)
-            px(x + c, y + r, src[w * r + c]);
-}
-
 void popup_dim(void)
 {
     m2_blink_drop();            /* INP2: nothing blinks behind a popup */
@@ -211,12 +204,19 @@ static void bits1(int x, int y, uint32_t const *rows, int h, int w, uint16_t c)
             if(b >> 31) px(x + i, y + r, c);
 }
 
+/* row r (0 to 21) of number k's badge (0 up: 1 to 9, 0, A to Z), 24 pixels, the top bit the left one: a disc with the number cut out */
+static uint32_t badge_ink(int k, int r)
+{
+    static uint8_t const edge[22] = { 12, 12, 10, 8, 6, 5, 5, 4, 4, 3, 3, 3, 3, 4, 4, 5, 5, 6, 8, 10, 12, 12 };
+    uint32_t disc = 0xffffff >> 2 * edge[r] << edge[r];
+    return r >= 4 && r <= 16 ? disc & ~((uint32_t)badge_marks[k][r - 4] << 7) : disc;
+}
+
 static void badge(int x, int y, int k, bool sel)
 {
-    if(k >= BADGES || !set_v[SI_OPTNUM]) return;
+    if(k < 0 || k >= BADGES || !set_v[SI_OPTNUM]) return;
     for(int r = 0; r < 22; r++)
-        for(int i = 0, b = badge_bits[k][3 * r] << 16 | badge_bits[k][3 * r + 1] << 8 | badge_bits[k][3 * r + 2];
-            i < 24 && (b || sel); i++, b = b << 1 & 0xffffff) {
+        for(int i = 0, b = badge_ink(k, r); i < 24 && (b || sel); i++, b = b << 1 & 0xffffff) {
             bool on = b >> 23;
             if(sel) on = !on;
             if(on) px(x + i, y + r, OS_BLACK);
@@ -304,12 +304,12 @@ static uint32_t const toggle_sel_bits[17] = { 0x07fffe00, 0x1c000380, 0x300000c0
    on the selected row the same picture inverted */
 static void badge_grey(int x, int y, int k, bool sel)
 {
-    if(k >= BADGES + 6 || !set_v[SI_OPTNUM]) return;
+    if(k >= BADGES || !set_v[SI_OPTNUM]) return;
     uint32_t on[24] = { 0 }, disc[24] = { 0 };
     for(int r = 0; r < 22; r++) {
         int first = -1, last = -1;
         for(int i = 0; i < 24; i++)
-            if(k < BADGES ? (badge_bits[k][3 * r + i / 8] >> (7 - i % 8)) & 1 : (badge_fk[k - BADGES][r] >> (23 - i)) & 1) {
+            if(badge_ink(k, r) >> (23 - i) & 1) {
                 on[r] |= 1u << i;
                 if(first < 0) first = i;
                 last = i;
@@ -655,14 +655,16 @@ void popup_draw_top(char const *title, popitem_t const *items, int n, int sel, i
     drawing_only = was;
 }
 
-/* Key that picks item i directly: 1-9, 0, then A-E (XTT, FRAC, SQRT, POW, x²); F-K are CG100+'s longer lists' (V200UX: their badges
-   were there, their keys did nothing) */
-#define PICKS (BADGES + 6)
-static int pick_key(int i)
+/* The row of n that key k picks: 1-9, 0, then the letters on the keys, A to Z; or -1. Measured in the OS's lists of 19, 21 and 29 rows:
+   A to L also without ALPHA, M on (the digits' and × ÷ + -) only after it */
+int popup_pick(int k, int n, bool alpha)
 {
-    static int const keys[PICKS] = { K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_0,
-        K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE, K_EXP, K_COMMA, K_SIN, K_COS, K_TAN, K_LPAR };
-    return i < (os_extras ? PICKS : BADGES) ? keys[i] : -1;
+    static uint8_t const keys[BADGES] = { K_1, K_2, K_3, K_4, K_5, K_6, K_7, K_8, K_9, K_0,
+        K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE, K_EXP, K_COMMA, K_SIN, K_COS, K_TAN, K_LPAR, K_RPAR,
+        K_7, K_8, K_9, K_4, K_5, K_6, K_MUL, K_DIV, K_1, K_2, K_3, K_PLUS, K_MINUS, K_0 };
+    int const end = alpha ? BADGES : 22;
+    for(int i = alpha ? 10 : 0; i < n && i < end; i++) if(k == keys[i]) return i;
+    return -1;
 }
 
 int list_page(int k, int sel, int top, int vis, int n)
@@ -680,8 +682,7 @@ int card_key(int k, int n)
 {
     bool const alpha = keypad_mod() == 2 || keypad_mod() == 3;
     if(!os_extras) return -1;
-    for(int i = alpha ? 10 : 0; i < BADGES && i < n; i++) if(k == pick_key(i)) return i;
-    return -1;
+    return popup_pick(k, n < 15 ? n : 15, alpha);
 }
 int card_number(int x, int y, int i, uint16_t ink, uint16_t bg, int c0, int c1)
 {
@@ -696,24 +697,28 @@ int card_number(int x, int y, int i, uint16_t ink, uint16_t bg, int c0, int c1)
     return 19;
 }
 
-void menu_number(int x, int y, int i, uint16_t ink)
+/* V200MENUNUM: the numbers of the full-screen menus (os.h): a badge of the OS's lists on the row, as there: its disc 12 px from the
+   row's end and 6 from the text, in the middle of the row's height */
+bool menu_nums(void) { return os_extras && set_v[SI_MENUNUM]; }
+void menu_number(int y, int h, int i, bool lit)
 {
-    if(os_extras) card_number(x, y, i, ink, gint_vram[DWIDTH * (FR_Y + y) + FR_X + x], 0, FR_H - 1);     /* (the row's own colour, the theme's too) */
+    if(!menu_nums() || i < 0 || i >= BADGES) return;
+    y += FR_Y + (h - 22) / 2;
+    for(int r = 0; r < 22 && y + r < DHEIGHT; r++)
+        for(uint32_t b = badge_ink(i, r) << 8, c = FR_X + MENU_NUM_X; b; b <<= 1, c++)
+            if(b >> 31) gint_vram[DWIDTH * (y + r) + c] = lit ? OS_WHITE : OS_BLACK;
 }
-osfont_t menu_fit(char const *(*name)(int), int n, int *x)
+osfont_t menu_fit(char const *(*name)(int), int n)
 {
-    /* V200UX: always the menu letters. It was the maths ones where every name of a list had room in them: Chemistry's own list large,
-       every list it opens small */
-    int const end = at_right(360);
-    *x = MENU_X;
-    for(int i = 0; i < n; i++) if(*x + os_text_width(OSF_MENU, name(i)) > end) *x = 18;
-    return OSF_MENU;
+    for(int i = 0; i < n; i++) if(MENU_X + os_text_width(OSF_MATH, name(i)) > at_right(360)) return OSF_MENU;
+    return OSF_MATH;
 }
 int menu_num_key(int k, int n)
 {
-    if(!os_extras) return -1;
-    if(k == K_ALPHA && n > 10) { keypad_type(&(cursor_t){ NULL, 0 }, k); return -1; }
-    int i = card_key(k, n);
+    if(!menu_nums()) return -1;
+    if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); return -1; }
+    int const mod = keypad_mod();       /* (a number after SHIFT or ALPHA picks no row, as in the pop-up lists) */
+    int i = mod == 1 || mod == 4 ? -1 : popup_pick(k, n, mod != 0);
     keypad_mod_clear();
     if(i >= 0) os_key_last = K_EXE;     /* (the row opens as with EXE: its animation too) */
     return i;
@@ -813,8 +818,10 @@ int popup_list_top(char const *title, popitem_t const *items, int n, int sel, in
                 if(i & POP_TOP) top = sel > n - POP_ROWS ? n > POP_ROWS ? n - POP_ROWS : 0 : sel;
             }
         }
-        else for(int i = 0; i < n && i < (os_extras ? PICKS : BADGES); i++)
-            if(k == pick_key(i) && (!after_mod || (after_mod == 2 && i >= 10))) { keypad_mod_clear(); sel = i; goto done; }
+        else if(after_mod != 1) {
+            int i = popup_pick(k, n, after_mod == 2);
+            if(i >= 0) { keypad_mod_clear(); sel = i; goto done; }
+        }
         if(popup_exit_also && k == popup_exit_also) { sel = -1; popup_exit_key = k; break; }
         /* V110AUDITGRAPH: AC in a list with another title closes the ones it came from too */
         if((menu && k == menu) || k == K_AC) { popup_closing = k; sel = -1; popup_exit_key = k; break; }

@@ -299,7 +299,7 @@ static void draw_select(void)
         bool s = (i == cur);
         int x1 = list_end(nselect() > 3);          /* V101FIX */
         if(s) { bar(0, y, x1, y + 47, OS_BLACK); theme_sel_rect(FR_X, FR_Y + y, FR_X + x1, FR_Y + y + 47); }
-        menu_number(1, y + 17, i, s ? OS_WHITE : OS_BLACK);
+        menu_number(y, 48, i, s);
         if(i >= D_COUNT) {
             put_text(MENU_X, y + 15, OSF_MENU, s ? OS_WHITE : OS_BLACK, xq_dist_name(i - D_COUNT));
             xq_dist_icon(i - D_COUNT, at_right(304), y, s);

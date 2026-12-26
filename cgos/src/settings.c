@@ -119,6 +119,7 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_LARGETEXT]  = { "Large Text", NULL, T_TOG },               /* V110FILES */
     [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
     [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
+    [SI_MENUNUM]    = { "Menu Numbers", NULL, T_TOG },     /* V200MENUNUM */
     [SI_ANIMSPEED]  = { "Animation Speed", "Fast\nNormal\nRelaxed", T_LIST },
     [SI_OFFFX]      = { "Power-off Effect", "CRT\nFade\nShutter\nDissolve\nGlitch\nRings", T_LIST },
     [SI_STARTANIM]  = { "Start-up", "Your Screen\nCG100+\nFade\nCRT\nYour Own", T_LIST },
@@ -530,7 +531,6 @@ static void ptext(int x, int y, uint16_t c, char const *s)
 
 /* Fraction Result pictures: d/c and a b/c */
 /* Sketch Line: the stroke inside its box, at (4, 3) of the 28 x 17 box */
-/* Badges F to K (past popup.c's 1-9, 0, A-E), as Statistics measured them */
 
 static void stroke_box(int x, int y, int k, bool sel)
 {
@@ -541,18 +541,6 @@ static void stroke_box(int x, int y, int k, bool sel)
             if((stroke_art[k][j] >> (19 - i)) & 1) ppx(x + 4 + i, y + 3 + j, fg);
 }
 
-static void badge_fk_at(int x, int y, int k, bool sel)
-{
-    if(k < 15 || k >= 21 || !set_v[SI_OPTNUM]) return;
-    for(int r = 0; r < 22; r++)
-        for(int i = 0; i < 24; i++) {
-            bool on = (badge_fk[k - 15][r] >> (23 - i)) & 1;
-            if(sel) on = !on;
-            if(on) ppx(x + i, y + r, OS_BLACK);
-            else if(sel) ppx(x + i, y + r, OS_WHITE);
-        }
-}
-
 /* What popup_art draws: the pictures a label cannot hold */
 static uint8_t const *art_items;     /* main list: the item on each row */
 static int art_sub = -1;             /* a sub list: its item */
@@ -561,7 +549,6 @@ static void art(int i, int y, bool sel)
 {
     uint16_t fg = sel ? OS_WHITE : OS_BLACK;
     int num = popup_num_dx();       /* V110KEYS (measured): no badges: the pictures move left with the text */
-    if(i >= 15) badge_fk_at(40, y - 2, i, sel);
     if(art_items) {
         int it = art_items[i];
         if(it == SI_PLOTCOL) popup_swatch(296 + FR_DR / 2, y + FR_DB / 2, popup_colours[set_v[it] % POPUP_COLOURS], fg);
@@ -886,6 +873,7 @@ static srow_t const sys_rows[] = {
     { "Old Calculations", "Calculate Settings", "copy history redo repeat rerun again work out", W_CG, SP_CALC, SI_OLDEXE },   /* V200STOP */
     { "My Subjects", "System > CG100+", "subject study studying take ocr mei", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "Key Repeat", "System > CG100+", "repeat keys hold held holding keep typing type keyboard", W_CG, SP_CG, SI_KEYREP },   /* V200CATBACK */
+    { "Menu Numbers", "System > CG100+", "number numbers numbered menus badge badges label labels letters digits row rows shortcut shortcuts", W_CG, SP_CG, SI_MENUNUM },   /* V200MENUNUM */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
 #define PAGE0 "Display Settings"        /* (settings_search_page) */
 #define NPAGE 12
