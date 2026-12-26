@@ -173,7 +173,7 @@ def faults(fill):
     st, d = user(BAD, fill), tmp('full' if fill else 'fault')
     crash = drv(st, START + 'wait=120000 shot=%s-crash.png save=%s.state' % (d, d))
     # its crash screen (it has been there for more than 20 s: stall.c has nothing to say to that): AC, and CG100+ once more from the loader's list
-    return crash + drv(d + '.state', 'AC wait=6000 shot=%s-after.png EXE wait=6000 shot=%s.png BACK wait=1200 BACK wait=1200 ' % (d, d) + LEAVE + 'ls=* all=%s' % d)
+    return crash + drv(d + '.state', 'AC wait=6000 shot=%s-after.png EXE wait=6000 shot=%s.png BACK wait=1200 shot=%s-kept.png BACK wait=1200 BACK wait=1200 ' % (d, d, d) + LEAVE + 'ls=* all=%s' % d)
 
 
 jobs = {k: ex.submit(faults, k == 'full') for k in ('fault', 'full') if want(k) and BAD} if bad_build else {}
@@ -240,6 +240,8 @@ if 'fault' in jobs:
 if 'full' in jobs:
     s, d = jobs['full'].result(), tmp('full')
     now = files(d)
+    a, b = (np.asarray(Image.open(tmp(x) + '-kept.png').convert('L')).astype(int) for x in ('full', 'fault')) if 'fault' in jobs else (np.zeros(1), np.ones(1) * 99)
+    check('full: it says that the result was not kept (a crash once: the box had no picture yet)', (abs(a - b) > 60).mean() > 0.1, 'the same screen as with room')
     check('full: the storage was full', 'A0.bin' in now and len(now) > 10, (sorted(now), s[-900:]))
     check('full: the files are as they were', all(now.get(n, b'')[:len(b)] == b for n, b in MINE.items()), [n for n in MINE if n not in now])
     check('full: the fillers too', all(b == b[:256] * (len(b) // 256) for n, b in now.items() if re.match(r'[ABCD]\d+\.bin', n)))

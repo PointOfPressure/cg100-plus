@@ -53,6 +53,7 @@ int main(void)
     int resume = os_resume_app();   /* INP1: turned off (SHIFT+AC) in an app: open it again */
     if(resume >= 0 && resume < APP_COUNT && !apps[resume].run) resume = -1;
     onb_first_start();              /* V1ONB: the welcome tour, the first time this CG100+ starts (onboard.c) */
+    if(st_due) assets_unpack_rest(); /* (its message boxes come before HOME) */
     if(st_due) st_show();           /* V200SELFTEST: how it went */
     if(resume < 0 && !st_on) theme_splash();  /* FEMBOY: its line on HOME's status bar until a key (theme.c) */
     busy_quiet = st_on;
