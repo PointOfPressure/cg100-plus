@@ -115,7 +115,7 @@ def emu():
         T = run('light', *GO, 'press=OK', 'wait=3500', *P('LEFT', 60), 'press=AC', 'wait=1500', 't0', 'down=LEFT', 'trace=5:22', 'up=LEFT', 'trace=5:400')
         # ... and that AC is the last thing that changes the picture
         Q = run('light', *GO, 'press=OK', 'wait=3500', 'down=LEFT', 'wait=60', 'up=LEFT', 'wait=60', 't0', 'down=AC', 'trace=5:22', 'up=AC', 'trace=5:1500')
-        at = next(v for k, v in ((k, A.sym(k)) for k in ['arenas'] if k in A._sym[A.ELF]))
+        at = next(v for k, v in A._sym[A.ELF].items() if k.startswith('arenas') and v >> 24 == 8)       # (in RAM; LTO may add to its name)
         ptr = re.search(r'^peek \S+ ((?:[0-9a-f]{2} ?)+)', A.drv('load=' + S['light'], 'peek=%08x:32' % at), re.M).group(1).replace(' ', '')
         heaps = ['peek=%08x:20' % (int(x, 16) + 36) for x in re.findall('.{8}', ptr) if int(x, 16)]
         # (straight to the graph: OK on a row of the Function tab leaves an Undo step, which is kept)

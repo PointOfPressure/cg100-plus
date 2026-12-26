@@ -105,6 +105,8 @@ the sketches count their work too, but were quick in everything tried, so the ba
 - 800 pictures compared dot by dot with main's: 0 different. Every Trace and Graph Solve result in the table is main's too.
 - The bar looked at in six themes and in Full Screen.
 - `v200smoothtest.py` failed 82 of its checks on main already: a key list was out of date since critgraphfix. Mended, all 354 pass.
+- `v200stoptest.py` and `v200g3dtest.py` look up a table of the calculator build by name, and the compiler has called it something else since v200chars. They
+  find it under both names now.
 - **Not checked:** a real calculator. The checks for it are in the maintainer's list.
 
 ## Left as it was, worth a look
