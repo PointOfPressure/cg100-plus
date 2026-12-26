@@ -104,7 +104,7 @@ LETTER = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ-', 'XTT FRAC SQRT POW SQUARE EXP C
 word = lambda w: ' '.join(LETTER[c] for c in w)
 D = lambda n: 'DOWN ' * n
 F12 = 'XTT SQUARE PLUS 5 EXE SQRT XTT RIGHT EXE '              # y1 = x^2+5 (f), y2 = sqrt x (g): Q12
-RQ12 = 'XTT SQUARE PLUS 5 EXE NEXTTAB OK TOOLS 2 9 '          # Draw, TOOLS > Graph Solve > Range: From, To empty
+RQ12 = 'XTT SQUARE PLUS 5 EXE NEXTTAB OK BACK TOOLS 2 9 '     # Draw (nothing in the window: CRITGRAPHFIX's box, away with BACK; + off: no box), TOOLS > Graph Solve > Range: From, To empty
 Y9 = 'FRAC 6 0 DOWN XTT MINUS XTT SQUARE RIGHT EXE NEXTTAB OK '  # y1 = 60/(x-x^2), drawn: Q9b(iii)
 RQ9 = Y9 + 'TOOLS 2 9 DOWN 0 EXE 1 EXE '
 INVK = F12 + 'UP UP TOOLS UP UP EXE '                          # on y1: TOOLS > Inverse
@@ -165,7 +165,7 @@ SCREENS = [  # (name, keys, vanilla, app, words drawn, words not drawn)
     ('search ONE', 'SHIFT CATALOG ' + word('ONE'), False, None, ['inverse()  Inverse Function'], []),
     ('search MANY', 'SHIFT CATALOG ' + word('MANY'), False, None, ['inverse()  Inverse Function'], ['No Match']),
     ('+ off: no Inverse, Composite in TOOLS', F12 + 'UP UP TOOLS UP', True, 'gt', [], ['Inverse', 'Composite', 'Transformation']),
-    ('+ off: Graph Solve has no Range', RQ12.replace('TOOLS 2 9 ', 'TOOLS 2 UP'), True, 'gt', [], ['Range']),
+    ('+ off: Graph Solve has no Range', RQ12.replace('BACK TOOLS 2 9 ', 'TOOLS 2 UP'), True, 'gt', [], ['Range']),
     ("Casio's Sketch > Inverse kept", 'SQRT XTT RIGHT EXE NEXTTAB OK TOOLS 6 4 EXE', False, 'gt', [], ['ERROR']),
 ]
 exp = {}

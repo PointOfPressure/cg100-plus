@@ -28,7 +28,6 @@ static int heap_n;
 static uint8_t *pystack;
 static char *stack_top;
 static bool err_out;
-int mpy129_ticks;
 void mpy129_files_settle(char const *path);
 void mpy129_files_end(void);            /* modfiles.c: what was written goes to the storage */
 

@@ -184,9 +184,11 @@ typedef struct { int32_t at, out, in; } change_t;
 #define UNDO_BYTES 32768
 static char *undo_buf;
 static int undo_n, undo_at;
+static int undo_saved;                  /* undo_at when the text was the file's; -1: no Undo leads there */
 static void note(int at, char const *out, int nout, char const *in, int nin)
 {
-    if(!undo_buf && !(undo_buf = malloc(UNDO_BYTES))) return;
+    if(!undo_buf && !(undo_buf = malloc(UNDO_BYTES))) { undo_saved = -1; return; }
+    if(undo_saved > undo_at) undo_saved = -1;       /* (it was a Redo away) */
     int const head = (int)sizeof(change_t), need = nout + nin + 2 * head;
     undo_n = undo_at;
     change_t l;
@@ -196,19 +198,21 @@ static void note(int at, char const *out, int nout, char const *in, int nin)
             char *p = undo_buf + undo_n - l.in - 2 * head;
             memcpy(p + head + l.in, in, nin);
             l.in += nin;
+            if(undo_saved == undo_n) undo_saved = -1;
             memcpy(p, &l, sizeof l);
             memcpy(p + head + l.in, &l, sizeof l);
             undo_at = undo_n += nin;
             return;
         }
     }
-    if(need > UNDO_BYTES) { undo_n = undo_at = 0; return; }
+    if(need > UNDO_BYTES) { undo_n = undo_at = 0; undo_saved = -1; return; }
     while(undo_n + need > UNDO_BYTES) {             /* the oldest goes */
         change_t c;
         memcpy(&c, undo_buf, sizeof c);
         int l = c.in + c.out + 2 * head;
         memmove(undo_buf, undo_buf + l, undo_n - l);
         undo_n -= l;
+        undo_saved = undo_saved >= l ? undo_saved - l : -1;
     }
     change_t c = { at, nout, nin };
     char *p = undo_buf + undo_n;
@@ -248,6 +252,7 @@ static void undo(bool redo)
     if(redo) swap_in(c.at, c.out, b + c.out, c.in);
     else swap_in(c.at, c.in, b, c.out);
     undo_at += redo ? l : -l;
+    dirty = undo_at != undo_saved;
 }
 
 //--- the screen --------------------------------------------------------------------------------
@@ -271,6 +276,7 @@ static void draw_with(bool cursor)
     drect(FR_X + 16, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     bopti_image_t const *img = shift ? &img_mod_shift : marking ? &img_mod_clip : letters ? &img_mod_alock : NULL;
     if(cursor && img) dsubimage(FR_X + 16, FR_Y, img, 0, 0, 23, 23, DIMAGE_NONE);
+    if(cursor && img == &img_mod_alock && (letter_case == 2 || (letter_case == 0 && !sentence_start()))) os_mod_small(true);
     char const *m = letters ? cases[letter_case] : "123";
     int mx = at_right(376) - os_text_width(OSF_MENU, m);
     os_text(FR_X + mx, FR_Y + 3, OSF_MENU, OS_WHITE, m);
@@ -349,7 +355,7 @@ static bool take(char const *b, int n)
     crlf = lf && lf == both;
     tn = 0;
     for(int i = 0; i < n; i++) if(!(crlf && b[i] == '\r' && i + 1 < n && b[i + 1] == '\n')) tb[tn++] = b[i];
-    cur = top = undo_n = undo_at = nrow = 0;
+    cur = top = undo_n = undo_at = undo_saved = nrow = 0;
     want_x = -1;
     dirty = changed = marking = shift = false;
     letters = true;
@@ -377,6 +383,7 @@ static void forget_draft(void) { if(drafted) file_delete(DRAFT); drafted = false
 static void keep_draft(void)
 {
     int n = 0;
+    if(!dirty && changed) { forget_draft(); changed = false; }       /* (Undo has taken it all back) */
     if(!dirty || !changed) return;
     char *b = file_bytes(&n);
     int h = 5 + (int)strlen(path) + 1;
@@ -399,6 +406,7 @@ static bool save(void)
     free(b);
     if(r < 0) { popup_message3("Not saved", "Storage full, or the", "name is too long.", draw); return false; }
     dirty = changed = false;
+    undo_saved = undo_at;
     forget_draft();
     return true;
 }
@@ -658,6 +666,7 @@ bool ted_restore(void (*behind)(void))
     if(r == 0 && take(b + h, n - h)) {
         set_path(b + 5);
         dirty = drafted = true;
+        undo_saved = -1;
         free(b);
         return edit();
     }

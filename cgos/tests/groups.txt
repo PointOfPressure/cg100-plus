@@ -38,6 +38,7 @@ v200boottest: cgos/src/oshook.* cgos/hook/* cgos/src/keepscr.*
 v103powertest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/oshook.* cgos/hook/* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/keepscr.*
 v200animtest: cgos/src/menuanim.* cgos/src/animstep.* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/theme.* cgos/src/keepscr.* cgos/tools/mkanim.py
 v200powertest: cgos/src/keywait.c cgos/src/batt.* cgos/src/theme.* cgos/src/offfx.* cgos/src/py_run.* cgos/src/geom.* cgos/src/dyna.* cgos/src/cudb.* cgos/mpy129/*
+critpythonemutest: cgos/src/py_run.* cgos/src/py_fs.* cgos/src/keywait.c cgos/src/stall.* cgos/src/save.* cgos/mpy129/*
 v110idletest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/batt.* cgos/src/batlog.*
 v200teartest: cgos/src/theme.* cgos/src/menuanim.* cgos/src/animstep.* cgos/src/offfx.* cgos/src/explorer.c cgos/src/cudb.*
 v200snaptest: cgos/src/keywait.c cgos/src/save.* cgos/src/undo.* cgos/src/vars.* cgos/src/tlog.* cgos/src/busy.c cgos/src/keepscr.* cgos/src/shortcall.*

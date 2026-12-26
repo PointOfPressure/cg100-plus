@@ -287,7 +287,7 @@ check('trace-start-yicept', st and st[0] == ('ROOT, Y-ICEPT', 'X=0'), 'x^3-x: Tr
 st, t = trace_stops(C3 + ' TOOLS 3 ' + R(5))
 check('trace-columns', last_x(t) == 'X=0.5' and t[-1] != 'MIN', 'between points the OS\'s steps: 5 RIGHT = X=0.5: %s' % last_x(t))
 st, t = trace_stops(C3 + ' TOOLS 3 ' + R(6))
-check('trace-snap-min', st[-1] == ('MIN', 'X=0.5773502691') and 'X=(\x863)/3' in t and 'Y=\x87(2\x863)/9' in t,
+check('trace-snap-min', st[-1] == ('MIN', 'X=0.5773502691') and 'X=\x863/3' in t and 'Y=\x87(2\x863)/9' in t,
       'the 6th RIGHT stops on the minimum, (sqrt3/3, -2sqrt3/9) exactly: %s' % st[-1:])
 st, t = trace_stops(C3 + ' TOOLS 3 ' + R(7))
 check('trace-past', last_x(t) == 'X=0.6', 'the next RIGHT goes on to the next column (0.6): %s' % last_x(t))
@@ -353,12 +353,12 @@ r = rows(C3 + ' TOOLS 2 UP', vanilla=True)
 check('kp-menu-vanilla', 'Key Points' not in r and r[-1] == 'y-Cal', '+ off: Casio\'s 8 rows: %s' % r)
 _, log = run(C3 + ' TOOLS 2 UP OK')
 t = texts(log)
-lab = ['(\x871,0)', '(\x87(\x863)/3,(2\x863)/9)', '(0,0)', '((\x863)/3,\x87(2\x863)/9)', '(1,0)']
+lab = ['(\x871,0)', '(\x87\x863/3,(2\x863)/9)', '(0,0)', '(\x863/3,\x87(2\x863)/9)', '(1,0)']
 check('kp-labels', all(l in t for l in lab), 'x^3-x: every point labelled exactly: %s' % [l for l in lab if l not in t])
 _, log = run(C3 + ' TOOLS 2 UP OK BACK')
 after = texts(log[max(i for i, l in enumerate(log) if l.startswith('KEY ')):])
 check('kp-back', not any(s.startswith('(') for s in after), 'BACK: the graph again, no labels: %s' % after[-4:])
-_, log = run('SQRT XTT MINUS 1 0 0 RIGHT EXE' + GR + ' TOOLS 2 UP OK')
+_, log = run('SQRT XTT MINUS 1 0 0 RIGHT EXE' + GR + ' BACK TOOLS 2 UP OK')      # (BACK: CRITGRAPHFIX's pop-up offers a window that shows it)
 check('kp-not-found', 'Not Found' in texts(log), 'nothing in the window: Not Found')
 _, log = run('XTT SQUARE EXE XTT PLUS 2 EXE' + GR + ' TOOLS 2 UP OK OK')
 t = texts(log)

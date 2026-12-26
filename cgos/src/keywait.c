@@ -39,6 +39,7 @@
 #ifndef M2_HOST
 #include "backlight.h"
 #include "power.h"
+extern int volatile mpy129_ticks;       /* (py_run.c) */
 #include <gint/cpu.h>
 #endif
 
@@ -371,14 +372,16 @@ static void keys_at_on(void)
 #endif
 }
 
-/* ON while an off is under way: the calculator stays on */
+/* ON while an off is under way: the calculator stays on. The looks are between the steps of the save, and one step can take longer
+   than a tap (storage full: Python's files): the tick keeps it (on_hit) */
+static volatile bool on_hit;
 static bool on_pressed(void)
 {
 #ifdef M2_HOST
     return false;
 #else
     keys_update();
-    return key_pressed(K_ON);
+    return key_pressed(K_ON) || on_hit;
 #endif
 }
 
@@ -402,6 +405,7 @@ static void power_off(bool autooff)
 {
     uint32_t t0 = ac_at ? ac_at : cg_ms();
     ac_at = 0;
+    on_hit = false;
     shift_on = false;
     CARET(caret_restore)();
     os_mod_unpatch(gint_vram);  /* V103POWER: ON shows the screen without SHIFT's indicator (cgemu: 10 ms of it at ON) */
@@ -544,6 +548,28 @@ static int fresh_key(uint8_t const now[12])
 
 bool os_off_asked(void) { return off_due; }
 
+/* A script runs (py_run.c). The interpreter counts its steps between two looks at AC, and one step may be a sort or a file: so the
+   tick asks for the next look (mpy129_ticks: 0), sees an AC tapped between two of them, and tells stall.c that the script goes on.
+   With an AC waiting it does not: a script that never comes to look still gets stall.c's way out */
+static volatile bool script_on, script_ac;
+void os_script_on(bool on)
+{
+    script_ac = false;
+    script_on = on;
+}
+bool os_script_ac(void)
+{
+    cpu_atomic_start();
+    bool ac = script_ac;
+    script_ac = false;
+    if(key_down(K_AC)) {        /* (seen here: the tick must not count the same press again) */
+        ac = true;
+        seen[K_AC >> 4] |= 1 << (7 - (K_AC & 15));
+    }
+    cpu_atomic_end();
+    return ac;
+}
+
 static void watch_from(uint8_t const rows[12])
 {
     cpu_atomic_start();
@@ -605,11 +631,16 @@ static void watch(void)
 {
     uint8_t now[12];
     keys_raw(now);
+    if(key_in(now, K_ON) && !key_in(seen, K_ON)) on_hit = true;
     if(by_now == TR_WAIT && !in_step) { memcpy(seen, now, sizeof seen); return; }       /* (the key wait sees them itself) */
     int fresh = fresh_key(now);
     for(int r = 0; r < 12; r++) seen[r] &= now[r];
     if(fresh >= 0) seen[fresh >> 4] |= 1 << (7 - (fresh & 15));     /* (two at once: the other at the next tick, or watch_take) */
     if(in_step) { if(fresh >= 0) tap(fresh); return; }
+    if(script_on) {
+        mpy129_ticks = 0;
+        if(!script_ac && !off_due) STALL_ALIVE();
+    }
     if(off_due) {
         if(fresh == K_ON) {
             off_due = false;
@@ -634,6 +665,7 @@ static void watch(void)
         tap_n = 0;
         return;
     }
+    if(fresh == K_AC && script_on && !busy_shift) { script_ac = true; tap_n = 0; return; }
     if(!(fresh == K_AC && busy_shift)) tap(fresh);
     if(fresh == K_SHIFT) { busy_shift = !busy_shift; busy_shift_at = cg_ms(); return; }
     if(fresh == K_AC && busy_shift) {
@@ -1343,6 +1375,16 @@ int os_key_wait_watch(int ms)
 bool os_script_off_due(void)
 {
     return (int)(cg_ms() - key_at) >= os_off_ms() && !cg_remote_busy();
+}
+/* ... and one that has run for as long as a pause: what changed before it is saved once, as in a pause */
+bool os_script_save_due(void)
+{
+    return since && (int)(cg_ms() - last) >= idle_ms;
+}
+int os_script_save(void)
+{
+    os_save_now();
+    return 0;
 }
 int os_script_off(void)
 {

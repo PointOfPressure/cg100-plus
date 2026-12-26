@@ -158,6 +158,7 @@ void keypad_mod_clear(void);
 bool keypad_types_none(int k);
 void keypad_mod_used(bool one);     /* keywait.c: a key goes to the app with SHIFT or ALPHA on */
 extern bool os_mod_own;                 /* keywait.c: the screen draws SHIFT/ALPHA itself (V1APPS) */
+void os_mod_small(bool lock);   /* a small a in the status bar's ALPHA icon (popup.c) */
 void os_alpha_off(void);                /* keywait.c: no ALPHA indicator after this ALPHA (V110GEOM) */
 void os_mod_unpatch(uint16_t *frame);       /* keywait.c: the status-bar indicator taken out of a saved frame */
 struct expr;
@@ -203,6 +204,10 @@ bool os_dimmed(void);
 int os_quiet_ms(void);          /* since the last key */
 bool os_script_off_due(void);
 int os_script_off(void);
+void os_script_on(bool on);     /* a script runs: the tick has it look at AC (keywait.c) */
+bool os_script_ac(void);        /* AC was tapped since the last look, or is down */
+bool os_script_save_due(void);
+int os_script_save(void);
 int os_idle_next(void);
 void os_idle_step(void);
 bool os_off_asked(void);        /* V200SNAP: SHIFT AC while the program works: what AC stops, stops (keywait.c) */

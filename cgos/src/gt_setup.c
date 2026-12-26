@@ -227,6 +227,7 @@ static int func_tools(int f, void (*under)(void))
             }
             if(c < 0) continue;
             g->rel = c;
+            g->style = gt_strict(c) ? GT_BROKEN : GT_NORMAL;
             if(g->type == GT_EQ) gt_eq_symbol(g->e, c);
             continue;
         case 2: {

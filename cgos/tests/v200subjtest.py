@@ -8,11 +8,12 @@
   5. search: a profile's own rows first, its subject by its name, the others under "Other subjects", never "No Match"
   6. every place that asks for a board asks for the board of its subject
   7. a part that isn't there: no icon, "Not installed", which file
-  8. CGSUBJ.TXT, the installer's answers (docs/PARTS-FORMAT.md)
+  8. CGSUBJ.TXT, the installer's answers (docs/PARTS-FORMAT.md); asked once, there or here (V200ONEASK)
   9. the tour asks: skipped, answered, only that page for whoever saw the tour before
  10. a letter typed in HOME's search costs what it did
     python3 tests/v200subjtest.py [-v]"""
 import os, re, struct, subprocess, sys, tempfile
+import onbcfg
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -106,6 +107,9 @@ torn = bytearray(cfg(1, more=OLD)); torn[100] ^= 1
 check('a damaged second part: by the board', boards(with_file(bytes(torn), PAGE)) == want('Edexcel', 'All boards'))
 
 #--- 2. the page, kept ----------------------------------------------------------------------------------------------
+ASK = 'What do you study?'
+ASKED = onbcfg.settings().index('SI_SUBJASKED') - 80
+def asked(d): return open(d + '/CG100P.CFG', 'rb').read()[96 + ASKED]
 def saved(d):
     b = open(d + '/CG100P.CFG', 'rb').read()
     return list(b[96 + SUBJ - 80:96 + SUBJ - 80 + 7]), b[12 + BOARD]
@@ -209,6 +213,7 @@ n = {b: others('maths,further=' + b) for b in SHOWN}
 check("... to AQA, OCR and MEI it is another board's", n['aqa'] > n['edexcel'] and n['ocr'] > n['edexcel'] and n['mei'] > n['edexcel'] and n['all'] == 0, n)
 
 #--- 7. a part that is missing --------------------------------------------------------------------------------------
+HOW = 'Add it with the installer: Your subjects'
 PART = {'further': 'furth', 'biology': 'bio', 'chemistry': 'chem', 'physics': 'phys', 'computing': 'cs', 'gcse': 'gcse'}
 FILE = {'further': 'CGFURTH.CGP', 'biology': 'CGBIO.CGP', 'chemistry': 'CGCHEM.CGP', 'physics': 'CGPHYS.CGP', 'computing': 'CGCS.CGP', 'gcse': 'CGGCSE.CGP'}
 for k, part in PART.items():
@@ -218,9 +223,10 @@ for k, part in PART.items():
     r = run('HOME UP', SIM_NOPART=part, SIM_SUBJ=ALL)
     check('... no icon, the others stay', cells(r) == [c for c in CELLS if not (i > 1 and c == CELLS[i - 2])], r['t'])
     r = run(PAGE + 'DOWN ' * i + 'OK', SIM_NOPART=part, SIM_SUBJ='none')
-    check('... ticked: which file', '(%s)' % FILE[k] in r['t'], r['t'])
+    check('... ticked: which file, and how it gets there', 'Your subjects (%s)' % FILE[k] in r['t'] and 'Add it with the installer:' in r['t'], r['t'])
     r = run(PAGE + 'DOWN ' * i + 'OK BACK', SIM_NOPART=part, SIM_SUBJ='none')
     check('... and it is ticked', r['t'][0] == 'My Subjects', r['t'])
+    check('... the line under the list says how to get it', r['t'][-1] == HOW, r['t'])
 r = find('complex', SIM_NOPART='furth', SIM_SUBJ=ALL)
 check("without CGFURTH.CGP: none of Further Maths' types", not any(x.startswith('Further') for x in rows(r)), r['t'])
 r = find('discrete random variable', SIM_NOPART='furth', SIM_SUBJ='maths=edexcel')
@@ -244,7 +250,9 @@ CASES = [
     ('a board it has not', H + b'maths=ocr\ncomputing\n', want('AQA'), ['Comp Science']),
     ('nothing it knows: no change', H + b'music\n', want('AQA'), []),
     ('another file: no change', b'physics\nbiology\n', want('AQA'), []),
-    ('empty lines only: no change', H + b'\n\n', want('AQA'), []),
+    ('the first line alone: none is taken', H, want(), []),
+    ('... and empty lines', H + b'\r\n\n', want(), []),
+    ('... cut off in it: no change', H[:-1], want('AQA'), []),
 ]
 for (name, text, page, home), a, b in zip(CASES, pool.map(lambda c: answers(c[1]), CASES), pool.map(lambda c: answers(c[1], 'HOME UP'), CASES)):
     check('CGSUBJ.TXT, %s: the page' % name, boards(a[0]) == page, (boards(a[0]), page))
@@ -255,9 +263,50 @@ check('with the + off it waits', there)
 with tempfile.TemporaryDirectory() as d:
     open(d + '/CGSUBJ.TXT', 'wb').write(H + b'maths=edexcel\nchemistry\ngcse\n')
     r = run('OK OK OK OK OK', SIM_STORE=d, SIM_ONBOARD='1')
-    check('a first start: the tour shows them ticked', r['t'][0] == 'What do you study?' and boards(r) == want('Edexcel', '', 'AQA'), r['t'])
-    run('BACK', SIM_STORE=d, SIM_ONBOARD='1')
-    check('... the file is gone, and it stays so when the tour is skipped', not os.path.exists(d + '/CGSUBJ.TXT') and saved(d)[0] == [3, 1, 1, 2, 1, 1, 2], saved(d))
+    check('a first start: the tour goes from page 5 to the first choices', r['t'][0] == 'Your first choices' and ASK not in r['all'], r['t'])
+    check('... the file is gone, the answers and that they were given are kept (it was switched off in the tour)', not os.path.exists(d + '/CGSUBJ.TXT') and saved(d)[0] == [3, 1, 1, 2, 1, 1, 2] and asked(d) == 1, (saved(d), asked(d)))
+    r = run('OK OK OK OK OK', SIM_STORE=d, SIM_ONBOARD='1')
+    check('... the next start: the tour again, still without it', r['t'][0] == 'Your first choices' and ASK not in r['all'], r['t'])
+    check('... LEFT on the first choices is page 5', run('OK OK OK OK OK LEFT', SIM_STORE=d, SIM_ONBOARD='1')['t'][0] == "Casio's own screens")
+    r = run('OK OK OK OK OK OK', SIM_STORE=d, SIM_ONBOARD='1')
+    check('... six OK: HOME, with Chemistry and GCSE Maths', ASK not in r['all'] and cells(run('HOME UP', SIM_STORE=d, SIM_ONBOARD='1')) == ['Chemistry', 'GCSE Maths'], r['t'])
+    r = run(PAGE, SIM_STORE=d, SIM_ONBOARD='1')
+    check('... My Subjects has them', r['t'][0] == 'My Subjects' and boards(r) == want('Edexcel', '', 'AQA'), r['t'])
+
+def there(before, text, keys, **env):
+    """CG100P.CFG (None: a first start) and CGSUBJ.TXT there, then the starts one after the other; (each one's frames, asked)"""
+    with tempfile.TemporaryDirectory() as d:
+        if before is not None: open(d + '/CG100P.CFG', 'wb').write(before)
+        if text is not None: open(d + '/CGSUBJ.TXT', 'wb').write(text)
+        return [run(k, SIM_STORE=d, SIM_ONBOARD='1', **env) for k in keys], asked(d), saved(d)[0]
+def seen_cfg(v, **k):
+    b = bytearray(cfg(1, **k)); b[12 + WELCOME] = v
+    return bytes(b[:92]) + total_of(b[:92]) + bytes(b[96:])
+GO = 'OK OK OK OK OK OK OK HOME'
+for name, before, text, n in (
+        ('new, answered in the installer', None, H + b'maths=edexcel\n', 0),
+        ('new, none taken in the installer', None, H, 0),
+        ('new, files copied by hand', None, None, 1),
+        ('new, a file with nothing CG100+ knows', None, H + b'music\n', 1),
+        ('from 1.0, answered in the installer', seen_cfg(0, count=WELCOME), H + b'maths=edexcel\n', 0),
+        ('from 1.0, by hand', seen_cfg(0, count=WELCOME), None, 1),
+        ('the first tour seen, answered in the installer', seen_cfg(1, more=OLD), H + b'maths=edexcel\n', 0),
+        ('the first tour seen, by hand', seen_cfg(1, more=OLD), None, 1),
+        ('this tour seen, new answers from the installer', seen_cfg(2, more=OLD), H + b'maths=edexcel\n', 0),
+        ('this tour seen, by hand', seen_cfg(2, more=OLD), None, 0)):
+    rs, a, s = there(before, text, [GO, GO, 'HOME TOOLS DOWN DOWN OK ' + GO])
+    got = [r['all'].count(ASK) > 0 for r in rs]
+    check('asked %d times in three starts and a tour opened by hand: %s' % (n, name), got[:2] == [n == 1, False] and (got[2] is False or name.startswith('this tour seen, by')), got)
+rs, a, s = there(None, None, ['BACK', 'HOME TOOLS DOWN DOWN OK ' + GO, 'HOME TOOLS DOWN DOWN OK ' + GO])
+check('the tour skipped, not answered: only a tour opened by hand asks, until it is answered', [ASK in r['all'] for r in rs] == [False, True, False] and a == 1, a)
+rs, a, s = there(None, None, ['OK OK OK OK OK DOWN DOWN DOWN OK BACK', 'HOME TOOLS DOWN DOWN OK ' + GO])
+check('ticked, then BACK: answered', ASK not in rs[1]['all'] and a == 1 and s == [2, 1, 2, 1, 1, 1, 1], (a, s))
+rs, a, s = there(None, None, ['BACK', PAGE + 'DOWN DOWN OK BACK', 'HOME TOOLS DOWN DOWN OK ' + GO])
+check('changed in My Subjects: answered', ASK not in rs[2]['all'] and a == 1, a)
+rs, a, s = there(None, None, ['BACK', PAGE + 'DOWN DOWN BACK'])
+check('... only looked at: not', a == 0, a)
+rs, a, s = there(None, H + b'physics\n', ['BACK', 'HOME TAN OK OK OK OK DOWN OK OK OK HOME', GO])
+check('System > Reset: the subjects stay, nothing is asked', s == [1, 1, 1, 1, 2, 1, 1] and ASK not in rs[2]['all'] and rs[1]['all'].count('Reset!') >= 2, (s, rs[1]['all'][-8:]))
 
 #--- 9. the tour ----------------------------------------------------------------------------------------------------
 with tempfile.TemporaryDirectory() as d:

@@ -925,15 +925,16 @@ static void letters(expr_t const *e, uint32_t *set)
     }
 }
 
-/* the letters of every y= graph that is on into mod_var; how many graphs
+/* the letters of every graph that is on (CRITGRAPHFIX: of any type; what the graph runs through is none: Y, a Param's T) into mod_var; how many graphs
    have any, with the first of them in *first */
+static uint32_t slide_letters(int i);
 static int find_letters(int *first)
 {
     uint32_t set = 0;
     int graphs = 0;
     for(int i = 0; i < gt_nfn; i++) {
         uint32_t own = 0;
-        if(gt_yfn(i)) letters(gt_fn[i].e, &own);
+        if(gt_slides(i)) own = slide_letters(i);
         if(own && !graphs++) *first = i;
         set |= own;
     }
@@ -960,12 +961,12 @@ uint32_t gt_letter_set(int i)        /* V110DYNA */
     return own;
 }
 
-bool gt_has_letters(int i)
+static uint32_t slide_letters(int i)
 {
-    uint32_t own = 0;
-    letters(gt_fn[i].e, &own);
-    return own != 0;
+    int t = gt_fn[i].type;
+    return gt_letter_set(i) & ~(t == GT_PARAM ? 1u << 19 : t == GT_X || t == GT_EQ ? 1u << 24 : 0);
 }
+bool gt_has_letters(int i) { return slide_letters(i) != 0; }
 
 /* V110SLIDER (CG100+'s extras on): Modify's sliders.
    Each letter's row gets a thin bar showing where its value lies in its Slider Range (Modify's TOOLS > Slider
@@ -1023,6 +1024,7 @@ static double fat(double L, double x, bool *ok)
 }
 static bool sl_near(double a, double b) { return fabs(a - b) <= 1e-7 * (1 + fabs(a) + fabs(b)); }
 #define NP 12
+static uint32_t rl_start;           /* Modify opened so many times: other rows, perhaps */
 static double xs[NP], b0[NP], b1[NP], P[3][NP];
 static bool o0[NP], o1[NP], po[3][NP];
 static double const probe[3] = { 2.5, -1.75, 0.6 };
@@ -1178,7 +1180,10 @@ static void sl_vector(int x, int y, char const *a, char const *b)
     gt_readout(x + 6 + (w - wa) / 2, y, OS_BLACK, a);
     gt_readout(x + 6 + (w - wb) / 2, y + 16, OS_BLACK, b);
 }
-static void sl_say(double L, double const *y, bool const *yo);
+/* CRITGRAPHFIX: the sentence is about the two curves on the screen: from the thin one (the letter's value before, L0) to the graph now.
+   It was measured from the graph at the letter's plain value (0, 1), which isn't there: a from 2 to 3 said (3,0) beside curves 1 apart.
+   Nothing is said while there is one curve only, or when another letter was the last to change */
+static void sl_say(double L0, double const *y0, bool const *yo0, double L, double const *y, bool const *yo);
 static void sl_words(void)
 {
     if(mod_sel >= mod_n) return;
@@ -1192,31 +1197,61 @@ static void sl_words(void)
     for(int u = 0; u < 26; u++) if(u != v) key = (key ^ (uint32_t)(int64_t)(ev_vars[u].d * 4096)) * 16777619u;
     key = ((key ^ (uint32_t)(v * 64 + fi)) * 16777619u) ^ (uint32_t)(int64_t)(gt_xmin * 4096 + gt_xmax * 8192) ^ 1;
     bool memo = gt_memo(true);
-    if(rl.key != key) { rl.kind = classify(); rl.key = key; }
-    double L = ev_vars[v].d, y[NP];
-    bool yo[NP];
-    for(int j = 0; j < NP; j++) y[j] = fat(L, xs[j], &yo[j]);
-    sl_say(L, y, yo);
+    if(rl.key != key) { rl.kind = classify(); rl.key = key; }       /* (as soon as a letter is picked: its first step is quick then) */
+    double L0 = gt_modify.old[v];
+    bool say = gt_modify.prev && L0 != ev_vars[v].d;
+    for(int u = 0; u < 26 && say; u++) if(u != v && uses(fi, u) && gt_modify.old[u] != ev_vars[u].d) say = false;
+    if(!say) { gt_memo(memo); return; }
+    double L = ev_vars[v].d;
+    /* (speed: the graph as it was is the last key's graph as it is) */
+    static struct { uint32_t key; double y[NP]; bool yo[NP]; } at[2];
+    static int cur;
+    uint32_t now[2] = { 2166136261u, 2166136261u };             /* all the letters: before, now */
+    for(int n = 0; n < 2; n++) {
+        for(int u = 0; u < 26; u++) {
+            double val = u == v && !n ? L0 : ev_vars[u].d;
+            for(unsigned k = 0; k < sizeof val; k++) now[n] = (now[n] ^ ((uint8_t const *)&val)[k]) * 16777619u;
+        }
+        now[n] = (now[n] ^ rl_start ^ fi) * 16777619u ^ (uint32_t)(int64_t)(gt_xmin * 4096 + gt_xmax * 8192);
+    }
+    int b = at[cur].key == now[0] ? cur : at[!cur].key == now[0] ? !cur : -1;
+    if(b < 0) {
+        b = cur;
+        at[b].key = now[0];
+        for(int j = 0; j < NP; j++) at[b].y[j] = fat(L0, xs[j], &at[b].yo[j]);
+    }
+    if(at[!b].key != now[1]) {
+        at[!b].key = now[1];
+        for(int j = 0; j < NP; j++) at[!b].y[j] = fat(L, xs[j], &at[!b].yo[j]);
+    }
+    cur = !b;
+    sl_say(L0, at[b].y, at[b].yo, L, at[!b].y, at[!b].yo);
     gt_memo(memo);
 }
-static void sl_say(double L, double const *y, bool const *yo)
+static void sl_say(double L0, double const *y0, bool const *yo0, double L, double const *y, bool const *yo)
 {
-    double d;
+    double d, d0;
     char l1[48] = "", l2[48] = "", a[24], b[24];
     int top = gt_modify.fi >= 0 && gt_set.showeq ? 42 : 24;
     if(rl.kind == R_TY || rl.kind == R_TX) {
-        if(rl.kind == R_TY ? !shifted(R_TY, y, yo, &d) : !moved(R_TX, L, y, yo)) return;
-        sl_num(rl.kind == R_TY ? 0 : -rl.k * L, a, sizeof a);
-        sl_num(rl.kind == R_TY ? d : 0, b, sizeof b);
+        if(rl.kind == R_TY ? !shifted(R_TY, y, yo, &d) || !shifted(R_TY, y0, yo0, &d0) : !moved(R_TX, L, y, yo) || !moved(R_TX, L0, y0, yo0)) return;
+        if(rl.kind == R_TY && sl_near(d, d0)) return;
+        sl_num(rl.kind == R_TY ? 0 : -rl.k * (L - L0), a, sizeof a);
+        sl_num(rl.kind == R_TY ? sl_snap(d - d0) : 0, b, sizeof b);
         char const *t = "Translation by the vector";
         gt_readout(0, top + 8, OS_BLACK, t);
         sl_vector(os_text_width(OSF_MENU, t) + 10, top, a, b);
         return;
     }
-    if(rl.kind == R_SY) { if(!shifted(R_SY, y, yo, &d)) return; }
-    else if(rl.kind == R_SX) { if(L == 0 || !moved(R_SX, L, y, yo)) return; d = rl.inv ? L : 1 / L; }
+    if(rl.kind == R_SY) { if(!shifted(R_SY, y, yo, &d) || !shifted(R_SY, y0, yo0, &d0)) return; }
+    else if(rl.kind == R_SX) {
+        if(L == 0 || L0 == 0 || !moved(R_SX, L, y, yo) || !moved(R_SX, L0, y0, yo0)) return;
+        d = rl.inv ? L : 1 / L; d0 = rl.inv ? L0 : 1 / L0;
+    }
     else return;
-    if(d == 0) return;
+    if(d == 0 || d0 == 0) return;           /* (from or to the flat line at 0: no stretch does that) */
+    d = sl_snap(d / d0);
+    if(sl_near(d, 1)) return;
     /* the line that stays put: the axis, or (a translation in the formula too) the line y=h or x=x0 */
     bool sy = rl.kind == R_SY;
     double at = sy ? rl.h : rl.x0;
@@ -1303,7 +1338,18 @@ static void sl_starts(void)
         int v = mod_var[i], fi = -1;
         if(ev_vars[v].d != 0) continue;
         for(int f = 0; f < gt_nfn && fi < 0; f++) if(gt_yfn(f) && uses(f, v)) fi = f;
-        if(fi < 0) continue;
+        if(fi < 0) {            /* CRITGRAPHFIX: x^2+y^2=a with a=0 is a point, or nothing: from 1 */
+            for(int f = 0; f < gt_nfn && fi < 0; f++) if(gt_fn[f].type == GT_EQ && gt_slides(f) && uses(f, v)) fi = f;
+            if(fi < 0) continue;
+            memcpy(keep, ev_vars, sizeof gt_vars_spare);
+            for(int k = 0; k < mod_n; k++) if(k != i && ev_vars[mod_var[k]].d == 0) gt_set_var(mod_var[k], 1);
+            int n0 = gt_eq_pieces(fi), n1;
+            gt_set_var(v, 1);
+            n1 = n0 > 4 ? 0 : gt_eq_pieces(fi);
+            memcpy(ev_vars, keep, sizeof gt_vars_spare);
+            if(n0 <= 4 && n1 > 4) vars_set_alpha_d(v, 1);
+            continue;
+        }
         memcpy(keep, ev_vars, sizeof gt_vars_spare);
         bool memo = gt_memo(true);
         for(int k = 0; k < mod_n; k++) if(k != i && ev_vars[mod_var[k]].d == 0) gt_set_var(mod_var[k], 1);
@@ -1466,6 +1512,7 @@ bool gt_modify_run(void)
     gt_modify.fi = graphs == 1 ? first : -1;
     gt_modify.prev = false;
     rl.key = 0;
+    rl_start++;
     if(os_extras) { sl_load(); sl_starts(); }
     key_wait_release();
     while(1) {
