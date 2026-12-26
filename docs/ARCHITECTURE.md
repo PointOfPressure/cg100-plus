@@ -15,6 +15,7 @@ drawing, search, settings. A part is a subject or an app that is opened now and 
 | `CGCS.CGP` | Computer Science (AQA 7517), and Base-N's TOOLS | |
 | `CGDISC.CGP` | Discrete (AQA Further Maths 7367, and what Edexcel's and OCR's Decision ask beyond it) in Solve a Question | `CGCS.CGP` |
 | `CGAPPS.CGP` | The Geometry and Financial apps | |
+| `CGFONT.CGP` | Smooth Text: the letters of what is read, in three sizes (`readtext.h`). Each size is a pack, only the one in use is in RAM. Without it Casio's letters | |
 | `CGGIAC.CGP` | giac: exact answers for what CG100+'s own maths can't do. 3 MB, so only with the 15 MB storage unlock | `CGMATHS.CGP` |
 
 There is **one build**. People differ only in which parts are on their calculator (below), and in the subjects they take. giac is a part too, but

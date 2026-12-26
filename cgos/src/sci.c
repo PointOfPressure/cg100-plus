@@ -13,6 +13,7 @@
 #include "theme.h"
 #include "math2d.h"
 #include "working.h"
+#include "readtext.h"
 #include "database.h"
 #include "catalog.h"
 #include "eqapp.h"
@@ -1572,74 +1573,110 @@ static void draw_result(void)
 //--- Pages: tables to read, notes ---------------------------------------------------------------------
 
 extern bopti_image_t img_sys_status;
-static int line_high(int i) { (void)i; return 22; }
+/* V200FONT: in the letters of readtext.h; GCSE's rows with fractions and powers in them stay Casio's, on the same base line */
+static char const *const *pg_rows;          /* the page's rows, or NULL: the note's lines */
+static char const *pg_title, *pg_note;
+static char *lines[24];                     /* the note, wrapped at its spaces: '-' begins a sentence, ' ' goes on */
+static int pg_n, pg_top;
+static int line_high(int i) { (void)i; return rt_smooth() ? rt_high() + 3 : 22; }
+static read_page_t page_now(void) { return (read_page_t){ pg_n, VALUE_Y, FR_H, line_high, false }; }
+static bool page_maths(char const *s) { return !rt_smooth() || (ls == &sci_gcse && strpbrk(s, "\1\3\4^")); }
+static int page_put(int x, int y, uint16_t c, char const *s, bool bold)
+{
+    if(page_maths(s)) return put_maths(x, y + 1 + rt_base() - 14, OSF_MENU, c, s, true);
+    return x + rt_text(FR_X + x, FR_Y + y + 1, c, TR(s), bold);
+}
+static int page_width(char const *s, bool bold) { return page_maths(s) ? maths_width(OSF_MENU, s) : rt_width(TR(s), bold); }
+
+static void note_free(void) { if(!pg_rows) while(pg_n) free(lines[--pg_n]); }
+/* at: a place in the note; its line now */
+static int note_wrap(int at)
+{
+    int line = 0;
+    note_free();
+    for(char const *p = pg_note; *p && pg_n < 24; ) {
+        char t[120];
+        int o = 0, sp = -1;
+        bool dot = p == pg_note || p[-1] == '|';
+        while(p[o] && p[o] != '|' && o < 110) {
+            t[o] = p[o]; t[o + 1] = 0;
+            if(rt_width(t, false) > FR_W - 30) break;
+            if(p[o] == ' ') sp = o;
+            o++;
+        }
+        bool cut = p[o] && p[o] != '|';
+        if(cut && sp > 0) o = sp;
+        char *l = malloc(o + 3);
+        if(!l) break;
+        l[0] = dot ? '-' : ' ';
+        memcpy(l + 1, p, o);
+        l[o + 1] = 0;
+        if(p - pg_note <= at) line = pg_n;
+        lines[pg_n++] = l;
+        p += o;
+        if(*p == ' ' || *p == '|') p++;
+    }
+    return line;
+}
+static int note_at(int line)                /* where line begins in the note */
+{
+    int at = 0;
+    for(int i = 0; i < line; i++) at += (int)strlen(lines[i] + 1) + 1;
+    return at;
+}
+static void page_draw(void)
+{
+    rt_page();
+    os_clear();
+    if(pg_top) os_status(&img_sys_status); else db_title(pg_title);
+    read_page_t const pg = page_now();
+    int const y0 = read_y(&pg, pg_top), high = line_high(0);
+    for(int r = read_line(&pg, pg_top), y = y0; r < pg_n && page_row(y, high, y0, TO_PAGE); r++, y += high, page_row_end()) {
+        char const *s = pg_rows ? pg_rows[r] : lines[r];
+        if(!pg_rows) { if(s[0] == '-') eq_bar(6, y + rt_base() - 6, 8, y + rt_base() - 4, EQ_BLUE); page_put(14, y, OS_BLACK, s + 1, false); continue; }
+        char const *tab = strchr(s, '\t');
+        bool const head = s[0] == '#', bold = head && rt_smooth();
+        uint16_t const c = head ? EQ_BLUE : OS_BLACK;
+        char a[64];
+        snprintf(a, sizeof a, "%s", s + head);
+        if(tab && tab - s - head < (int)sizeof a) a[tab - s - head] = 0;
+        page_put(6, y, c, a, bold);
+        if(tab) page_put(at_right(head ? 376 : 368) - page_width(tab + 1, bold), y, c, tab + 1, bold);
+        if(head) eq_bar(0, y + high - 1, list_end(true), y + high - 1, GREY);
+    }
+    read_bar(&pg, pg_top);
+    rt_sign();
+}
 static bool read_page(char const *title, char const *const *page, char const *note)
 {
-    int n = 0, top = 0;
     bool keep = rr != NULL;
     rrow_t *rr0 = rr;
     int nrr0 = nrr, rtop0 = rtop, nrex0 = nrex;
-    if(page) while(page[n]) n++;
-    static char *lines[24];
-    int nl = 0;
-    if(note) {                              /* each sentence wrapped at its spaces */
-        for(char const *p = note; *p && nl < 24; ) {
-            char t[120];
-            int o = 0, sp = -1;
-            bool dot = p == note || p[-1] == '|';
-            while(p[o] && p[o] != '|' && o < 110) {
-                t[o] = p[o]; t[o + 1] = 0;
-                if(os_text_width(OSF_MENU, t) > FR_W - 30) break;
-                if(p[o] == ' ') sp = o;
-                o++;
-            }
-            bool cut = p[o] && p[o] != '|';
-            if(cut && sp > 0) o = sp;
-            char *l = malloc(o + 3);
-            if(!l) break;
-            l[0] = dot ? '-' : ' ';
-            memcpy(l + 1, p, o);
-            l[o + 1] = 0;
-            lines[nl++] = l;
-            p += o;
-            if(*p == ' ' || *p == '|') p++;
-        }
-        n = nl;
-    }
+    pg_title = title;
+    pg_rows = page;
+    pg_note = note;
+    pg_n = pg_top = 0;
+    rt_page();
+    if(page) while(page[pg_n]) pg_n++;
+    else note_wrap(0);
     bool home = false;
-    read_page_t const pg = { n, VALUE_Y, FR_H, line_high, false };
     key_wait_release();
     while(1) {
-        os_clear();
-        if(top) os_status(&img_sys_status); else db_title(title);
-        int const y0 = read_y(&pg, top);
-        for(int r = read_line(&pg, top), y = y0; r < n && page_row(y, 22, y0, TO_PAGE); r++, y += 22, page_row_end()) {
-            char const *s = note ? lines[r] : page[r];
-            if(note) { if(s[0] == '-') eq_bar(6, y + 9, 8, y + 11, EQ_BLUE); eq_put(14, y + 2, OSF_MENU, OS_BLACK, s + 1); continue; }
-            if(s[0] == '#') {
-                char const *tb1 = strchr(s, '\t');
-                char hd[60];
-                snprintf(hd, sizeof hd, "%s", s + 1);
-                if(tb1) hd[tb1 - s - 1] = 0;
-                eq_put(6, y + 2, OSF_MENU, EQ_BLUE, hd);
-                if(tb1) eq_put(at_right(376) - os_text_width(OSF_MENU, tb1 + 1), y + 2, OSF_MENU, EQ_BLUE, tb1 + 1);
-                eq_bar(0, y + 21, list_end(true), y + 21, GREY); continue; }
-            char const *tab = strchr(s, '\t');
-            char a[64];
-            int l = tab ? (int)(tab - s) : (int)strlen(s);
-            memcpy(a, s, l);
-            a[l] = 0;
-            put_maths(6, y + 2, OSF_MENU, OS_BLACK, a, true);
-            if(tab) put_maths(at_right(368) - maths_width(OSF_MENU, tab + 1), y + 2, OSF_MENU, OS_BLACK, tab + 1, true);
-        }
-        read_bar(&pg, top);
+        page_draw();
         dupdate();
         int k = key_wait();
         if(k == K_HOME) { home = true; break; }
         if(k == K_BACK || k == K_AC || (note && (k == K_OK || k == K_EXE))) break;
-        top = read_key(&pg, k, top);
+        read_page_t const pg = page_now();
+        int const at = note && pg_top ? note_at(read_line(&pg, pg_top)) : 0;
+        if(rt_tools(k, page_draw)) {
+            if(note) { int const l = note_wrap(at); pg_top = pg_top ? l + 1 : 0; }
+            read_page_t const now = page_now();
+            if(pg_top > read_last(&now)) pg_top = read_last(&now);
+        }
+        else pg_top = read_key(&pg, k, pg_top);
     }
-    for(int i = 0; i < nl; i++) free(lines[i]);
+    note_free();
     if(keep) { rr = rr0; nrr = nrr0; rtop = rtop0; nrex = nrex0; }
     return home;
 }

@@ -13,6 +13,7 @@ OUT = HERE + '/../cgos/src/'
 SIZES = (('small', 13), ('normal', 15), ('large', 18))
 WEIGHTS = (580, 700)
 FEATURES = ['cv05', 'cv08', 'tnum']         # (not 'zero': 10 must not look like 1 and an empty set)
+def feat(ch): return FEATURES[:2] if ch == '-' else FEATURES          # (figures all one width; a hyphen isn't one: n-bit)
 K = 8                                       # drawn signs: 8 x 8 points a pixel
 
 
@@ -117,6 +118,9 @@ DRAWN['∉'] = (6.4, DRAWN['∈'][1] + [SL]); DRAWN['∌'] = (6.4, DRAWN['∋'][
 DRAWN['⊄'] = (6.4, DRAWN['⊂'][1] + [SL]); DRAWN['⊅'] = (6.4, DRAWN['⊃'][1] + [SL])
 DRAWN['⊈'] = (6.4, DRAWN['⊆'][1] + [SL]); DRAWN['⊉'] = (6.4, DRAWN['⊇'][1] + [SL])
 
+for _c in '⊕⊖⊗⊘':            # (half a unit more air on each side: A⊕B)
+    DRAWN[_c] = (9, [('a', s[1] + .5) + s[2:] if s[0] == 'a' else ('l', s[1] + .5, s[2], s[3] + .5, s[4]) for s in DRAWN[_c][1]])
+
 # --- Put right by hand: (size, weight, character) -> (left, top, step, rows), a row a hex figure a pixel; weight 0: both. SIDE: a letter's step
 # made longer or shorter by so many pixels (0 or a size: which one) ---------------------------------------------------------------------------------
 MEND = {}
@@ -134,7 +138,7 @@ def font(px, w):
 def inked(px, w, ch, dx=0.0, scale=1.0):
     """(left, top, picture) of a letter of Inter's: from the pen, down from the base line"""
     if scale != 1: w = min(900, int(w + 160))
-    m, o = font(max(6, round(px * scale)), w).getmask2(ch, mode='L', features=FEATURES, anchor='ls', start=(dx % 1, 0))
+    m, o = font(max(6, round(px * scale)), w).getmask2(ch, mode='L', features=feat(ch), anchor='ls', start=(dx % 1, 0))
     if not (m.size[0] and m.size[1]): return None
     return o[0] + math.floor(dx), o[1], Image.frombytes('L', m.size, bytes(m))
 
@@ -215,7 +219,7 @@ def glyph(px, w, ch):
             return x, y, len(rows[0]), len(rows), adv, [int(c, 16) for r in rows for c in r]
     if ch in DRAWN: x, y, im, adv = drawn(px, w, ch)
     else:
-        adv = max(1, round(font(px, w).getlength(ch, features=FEATURES)))
+        adv = max(1, round(font(px, w).getlength(ch, features=feat(ch))))
         g = sharp(px, w, ch)
         if not g: return 0, 0, 0, 0, adv, []
         x, y, im = g

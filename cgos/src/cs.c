@@ -945,11 +945,7 @@ static bool run_form(void)
         if(mod == MOD_SHIFT || mod == MOD_ALPHA) keypad_mod_clear();
         if(result) {
             if(k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN) { read_page_t const pg = res_page(); rtop = read_key(&pg, k, rtop); }
-            else if(rt_key(k)) show_again();
-            else if(k == K_TOOLS && rt_smooth()) {
-                popitem_t const it = rt_item();
-                if(popup_list("TOOLS", &it, 1, 0, draw_result) == 0 && rt_choose(draw_result)) show_again();
-            }
+            else if(rt_tools(k, draw_result)) show_again();
             else if(k == K_LEFT) rx -= 50;
             else if(k == K_RIGHT) rx += 50;
             else if(k == K_BACK || k == K_EXE || k == K_AC || k == K_PREVTAB) {

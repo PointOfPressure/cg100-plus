@@ -13,6 +13,7 @@
 #include "onboard.h"
 #include "board.h"
 #include "eval.h"
+#include "readtext.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -20,12 +21,12 @@
 extern bopti_image_t img_calc_status, img_calc_status_deg, img_calc_status_gra;
 
 enum { H_BODY, H_HEAD, H_MORE };            /* H_MORE: the rest of a wrapped line (indented) */
-typedef struct { char t[64]; uint8_t style; } hline_t;
+typedef struct { char t[84]; uint8_t style; uint16_t from; } hline_t;      /* from: which of the page's lines it is a row of */
 static hline_t *rows;
-static int nrows, cap;
+static int nrows, cap, from, top;
 
 #define TOP    27
-#define PITCH  19
+#define PITCH  (rt_smooth() ? rt_high() : 19)
 #define LEFT_X 4
 #define INDENT 14
 #define MAXW   (FR_W - 12)
@@ -40,6 +41,7 @@ static void push(char const *t, int style)
         cap = c;
     }
     snprintf(rows[nrows].t, sizeof rows[nrows].t, "%s", t);
+    rows[nrows].from = (uint16_t)from;
     rows[nrows++].style = (uint8_t)style;
 }
 
@@ -47,19 +49,20 @@ static void push(char const *t, int style)
 static void add(char const *s, int style)
 {
     s = TR(s);
-    char buf[64] = "";
+    from++;
+    char buf[84] = "";
     int n = 0, first = 1;
     while(*s) {
         int w = 0;
         while(s[w] && s[w] != ' ') w++;
-        char try_[64];
+        char try_[84];
         if(n + w + 1 >= (int)sizeof try_) w = sizeof try_ - n - 2;
         memcpy(try_, buf, n);
         if(n) try_[n] = ' ';
         memcpy(try_ + n + (n ? 1 : 0), s, w);
         try_[n + (n ? 1 : 0) + w] = 0;
         int room = MAXW - (style == H_HEAD ? 0 : INDENT) - (first ? 0 : INDENT);
-        if(n && os_text_raw_width(OSF_MENU, try_) > room) {
+        if(n && rt_width(try_, style == H_HEAD && rt_smooth()) > room) {
             push(buf, first ? style : H_MORE);
             first = 0;
             n = 0;
@@ -109,6 +112,7 @@ static char const *const help_page[] = {
     "Lowercase Letters: ALPHA letters show as a, b, c. They are the same memories A, B, C.",
     "In System > Display Settings:",
     "Large Text: bigger letters in the lists TOOLS opens, in lists of choices and in OK or Cancel questions, where every row has room. The search, the Catalog and the pages keep their letters.",
+    "Smooth Text: notes, result pages with lines to read and this Help in smooth letters. On those pages + and - make the letters bigger or smaller, and TOOLS has Text Size.",     /* V200FONT */
     "Colour-blind Safe: graph colours that stay apart for colour-blind eyes.",     /* V110FILES */
     "Theme > New Theme: your own colours. TOOLS there edits or copies a theme, or says how to share one as a file.",     /* V110MYTHEME */
     "#Graph&Table",
@@ -164,7 +168,8 @@ static void body(char const *s)
 
 static void build(void)
 {
-    nrows = 0;
+    rt_page();
+    nrows = from = 0;
     for(int i = 0; help_page[i]; i++) {
         char const *s = help_page[i];
         if(!strcmp(s, "@EQ")) {
@@ -187,23 +192,26 @@ static void build(void)
     }
 }
 
-static void draw(int top, int shown)
+static int shown(void) { return (FR_H - TOP) / PITCH; }
+static void draw(void)
 {
+    rt_page();
+    int const shown_ = shown();
     os_clear();
     os_status(ev_angle == ANGLE_DEG ? &img_calc_status_deg : ev_angle == ANGLE_GRA ? &img_calc_status_gra : &img_calc_status);     /* V110FIXES: it said Rad in Degree */
     for(int k = 0, y = TOP; k < nrows - top && page_row(y, PITCH, TOP, TO_PAGE); k++, y += PITCH, page_row_end()) {
         hline_t const *r = &rows[top + k];
         if(r->style == H_HEAD) {
-            os_text_raw(FR_X + LEFT_X, FR_Y + y, OSF_MENU, 0x001f, r->t);
+            rt_text(FR_X + LEFT_X, FR_Y + y - !rt_smooth(), 0x001f, r->t, rt_smooth());
             if(k > 0)                           /* a dotted rule over a heading */
                 for(int x = LEFT_X; x < FR_W - 8; x += 2) gint_vram[DWIDTH * (FR_Y + y - 2) + FR_X + x] = OS_BLACK;
         }
-        else os_text_raw(FR_X + LEFT_X + INDENT + (r->style == H_MORE ? INDENT : 0), FR_Y + y, OSF_MENU, OS_BLACK, r->t);
+        else rt_text(FR_X + LEFT_X + INDENT + (r->style == H_MORE ? INDENT : 0), FR_Y + y - !rt_smooth(), OS_BLACK, r->t, false);
     }
     /* the scrollbar, as Calculate's */
     int y0 = 24, y1 = FR_H - 3, track = y1 - y0 + 1;
-    if(nrows > shown) {
-        int len = track * shown / nrows, t0 = y0 + track * top / nrows;
+    if(nrows > shown_) {
+        int len = track * shown_ / nrows, t0 = y0 + track * top / nrows;
         if(t0 + len - 1 > y1) t0 = y1 - len + 1;
         y0 = t0; y1 = t0 + len - 1;
     }
@@ -211,26 +219,32 @@ static void draw(int top, int shown)
     drect(x, FR_Y + y0, x, FR_Y + y1, OS_BLACK);
     drect(x - 1, FR_Y + y0 + 1, x - 1, FR_Y + y1 - 1, OS_BLACK);
     drect(x + 1, FR_Y + y0 + 1, x + 1, FR_Y + y1 - 1, OS_BLACK);
-    dupdate();
+    rt_sign();
 }
 
 bool help_gt_equations = true;
 
 void help_run(void)
 {
-    int top = 0, shown = (FR_H - TOP) / PITCH;
+    top = 0;
     build();
     if(!nrows) return;
     key_wait_release();
     while(1) {
-        int max = nrows > shown ? nrows - shown : 0;
+        int const page = shown(), max = nrows > page ? nrows - page : 0;
         if(top > max) top = max;
         if(top < 0) top = 0;
-        draw(top, shown);
+        draw();
+        dupdate();
         int k = key_wait();
-        if(k == K_UP) top--;
+        int const at = rows[top].from;
+        if(rt_tools(k, draw)) {                 /* V200FONT: other letters: the line at the top stays there */
+            build();
+            if(top) for(top = 0; top < nrows - 1 && rows[top].from < at; top++) ;
+        }
+        else if(k == K_UP) top--;
         else if(k == K_DOWN) top++;
-        else if(k == K_PGUP || k == K_PGDOWN) { top += k == K_PGUP ? 1 - shown : shown - 1; page_on(k, top, max + 1); }     /* V200HOLD */
+        else if(k == K_PGUP || k == K_PGDOWN) { top += k == K_PGUP ? 1 - page : page - 1; page_on(k, top, max + 1); }     /* V200HOLD */
         else if(k == K_RIGHT) {
             for(int i = top + 1; i < nrows; i++) if(rows[i].style == H_HEAD) { top = i; break; }
         }

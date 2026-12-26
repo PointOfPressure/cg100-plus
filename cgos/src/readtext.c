@@ -90,3 +90,14 @@ bool rt_choose(void (*behind)(void))
     popup_whole_frame = whole;
     return r >= 0 && set_size(r);
 }
+bool rt_tools(int k, void (*behind)(void))
+{
+    if(k != K_TOOLS) return rt_key(k);
+    if(!smooth) return false;
+    popitem_t const it = rt_item();
+    bool const whole = popup_whole_frame;
+    popup_whole_frame = true;
+    int const r = popup_list("Tools", &it, 1, 0, behind);
+    popup_whole_frame = whole;
+    return r == 0 && rt_choose(behind);
+}

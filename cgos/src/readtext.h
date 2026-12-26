@@ -26,3 +26,4 @@ bool rt_key(int k);                     /* [+] or [-], taken; true: another size
 void rt_sign(void);
 popitem_t rt_item(void);
 bool rt_choose(void (*behind)(void));   /* true: another size */
+bool rt_tools(int k, void (*behind)(void));     /* a page with nothing else in its TOOLS: [+], [-] and TOOLS, taken; true: another size */
