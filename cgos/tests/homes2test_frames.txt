@@ -4,9 +4,9 @@ angle setup 276fea15ab7f9d3a
 angle descriptions a75820caa92aeef6
 angle typing 7450633637e00314
 angle setup filled 26abd843a67c4b26
-angle result 680270064cf25d4d
-angle result FORMAT aeb8816fc7e9b1c4
-angle working ae719f5541f5256a
+angle result 5f697ffc8fa1aeca
+angle result FORMAT bc9fbfa09eaa475f
+angle working 15642b48ec3fa760
 angle 2D perpendicular a6a4291f5de0a8ec
 angle missing value f0c09c8fd63293f3
 angle VARIABLE none stored 02a19387bc2f1485
@@ -16,7 +16,7 @@ meet setup 8cb3d72836ddfa22
 meet descriptions bf787e14fd5d11cc
 meet result 01d25b9127379b91
 meet working 7f10325956b2e150
-meet skew 404b036edfae839a
+meet skew 4accafbdb74d0c5f
 meet parallel 24494798f217a720
 plane setup a6c6950fe5c22d77
 plane result f59754fff2880006
@@ -25,17 +25,17 @@ distance setup d5d83d53242fba97
 distance result b8050c7d046479ff
 distance result FORMAT cd9f25c25ea15c55
 triangle setup e52219ca837df8c5
-triangle result 7762eb08e1ac78db
-triangle working f9a451873a555c02
+triangle result 6f83a8f8063f7961
+triangle working 1616c642fd69dbb8
 matrix editor tools bd1de976518b5fdd
 with letters editor ce3edec92be3d41f
 with letters x typed fe795ed6379b0297
 with letters typing 165d9792eb32f74c
 with letters tools e32c2e765ec9c2ca
-determinant result 3a219bc7e5a60e24
+determinant result 38f67081fdf9630f
 determinant working 3eabcfd5a6b6fbc8
 inverse result b77f4028721ed00e
-inverse FORMAT a5f8d4f008cac671
+inverse FORMAT fba88b1096c09719
 inverse working 52ad6cc24def6250
 inverse 3x3 cb272b1cfcf494f4
 inverse 3x3 FORMAT a9b0ba173a554f1e
@@ -48,7 +48,7 @@ divide x-a descriptions abbee024e3699a66
 divide x-a result a43de1758c376937
 divide x-a factor c15943dfbec54e66
 divide x-a working c532002bc48d65eb
-divide px+q result aa8762ce89e42359
+divide px+q result 5f4a8ae2a14e5abc
 divide quadratic setup 88103aff2105f234
 divide quadratic result a0e17d1b3ad88ef5
 factor setup 96d5d944560c374f
@@ -60,12 +60,12 @@ factor missing a 37c783318741147a
 root patterns popup 3e35487980a5b3e1
 roots k setup a48d565e20fb085b
 roots k descriptions 357b23c610ca7f1d
-roots 2 alpha 8d7d9c72796f1904
-roots 2 alpha working 3928163c05d310df
-roots alpha+1 cce5c52c205d2b1c
-roots alpha-3 29b985d0778291b2
-roots 1 over alpha 6c8fec893fcd2311
+roots 2 alpha 636022f1ea410f90
+roots 2 alpha working ed6dd84ef837c19a
+roots alpha+1 16e64cf13d76925d
+roots alpha-3 0192feb7701030ba
+roots 1 over alpha 96c7e36f83303529
 roots 1 over alpha working 0c6c58f0ce7a99ff
-roots alpha squared 0036b1d6f9386d38
-roots alpha squared working 0a18cfd944175717
+roots alpha squared 9be0b44408c543cd
+roots alpha squared working 3fedc603299e224b
 simultaneous tools unchanged a52d2aee582506e6

@@ -345,7 +345,7 @@ static bool run_comp(void)
 
 static cs_tool_t const tools[] = {
     { "IP Address, Subnet", "IP and Subnet Mask", "ip address subnet mask network id host broadcast ipv4 router private", N_(f_ip), f_ip, run_ip, NULL, NULL, "192.168.37.9;20;192.168.50.1" },
-    { "Bit Rate, Baud Rate", "Bit Rate", "bit rate baud rate bandwidth latency transmission time data signals", N_(f_rate), f_rate, run_rate, s_rate, l_rate, "0;1200;16;4;2" },
+    { "Bit Rate, Baud Rate", "Bit Rate", "bit rate baud rate bandwidth latency transmission time data signals", N_(f_rate), f_rate, run_rate, s_rate, l_rate, "0;1200;16;4;2", .list = "Bit and Baud Rate" },
     { "Caesar Cipher", "Caesar Cipher", "caesar cipher encryption encrypt decrypt key plaintext ciphertext", N_(f_caesar), f_caesar, run_caesar, s_caesar, NULL, "HELLO;0;3" },
     { "Vernam Cipher", "Vernam Cipher", "vernam cipher one-time pad xor encryption encrypt decrypt perfect security", N_(f_vern), f_vern, run_vern, s_vern, NULL, "HI;0;QZ;0;0" },
     { "Compression", "Compression", "run length encoding rle dictionary compression lossless lossy", N_(f_comp), f_comp, run_comp, s_comp, NULL, "WWWWBBBWWWWWWB;;0;8;8" },

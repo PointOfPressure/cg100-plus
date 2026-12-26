@@ -127,7 +127,7 @@ SCREENS = [  # (name, keys, vanilla, angle, app, words drawn, words not drawn)
      ['d/dx(%s' % X, ') = 2%sY + %s' % (X, X), 'dy/dx + 12Y', 'dy/dx = 8'], []),
     ('Q11 statpts Working page 2: dy/dx = 0, y = 4/x', STATP + 'TOOLS 5 PGDOWN', False, 'deg', None, ['Stationary points: dy/dx = 0: 8-2%sY = 0,' % X, 'so y ='], []),
     ('Q11 statpts Working page 3: into the curve, x^4 = 64, sqrt 8', STATP + 'TOOLS 5 PGDOWN PGDOWN', False, 'deg', None, ['Put into the curve:', 'So ', '=64', ' or x = 2'], []),
-    ('Q11 statpts Working page 4: the nature', STATP + 'TOOLS 5 PGDOWN PGDOWN PGDOWN', False, 'deg', None, ['Differentiate again,', 'minimum'], []),
+    ('Q11 statpts Working page 4: the nature', STATP + 'TOOLS 5 PGDOWN PGDOWN PGDOWN UP', False, 'deg', None, ['Differentiate again,', 'minimum'], []),
     ('Q11a implicit Working: term by term', IMPLI + 'TOOLS 5', False, 'deg', None, ['dy/dx + 12Y', 'dy/dx = 8'], ['Treating']),
     ('Q11b Simultaneous (Curves) result: Other form sqrt 8', SIMC + 'NEXTTAB ' + D(3), False, 'deg', 'equation', ['Solution 2', 'Other form:'], []),     # NOV0FIX3: the Working follows
     ('Q11b Simultaneous (Curves) Working', SIMC + 'NEXTTAB TOOLS EXE', False, 'deg', 'equation', ['Substitute:', 'So ', '=64', 'Solve: x = -2'], []),

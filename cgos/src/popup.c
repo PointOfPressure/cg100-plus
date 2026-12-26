@@ -23,6 +23,8 @@
 #include "theme.h"
 #include "elog.h"
 #include "menuanim.h"
+#include "database.h"
+#include <stdlib.h>
 bool eq_types_something(int k);         /* equation.c: a key that types */
 bool keypad_type(cursor_t *c, int k);
 extern bool keypad_flat, keypad_line;   /* calc.c */
@@ -708,10 +710,66 @@ void menu_number(int y, int h, int i, bool lit)
         for(uint32_t b = badge_ink(i, r) << 8, c = FR_X + MENU_NUM_X; b; b <<= 1, c++)
             if(b >> 31) gint_vram[DWIDTH * (y + r) + c] = lit ? OS_WHITE : OS_BLACK;
 }
-osfont_t menu_fit(char const *(*name)(int), int n)
+/* V200READING: a row's words (os.h, menu_list): the name, the shorter one, or the name on two small lines, broken at the space nearest its
+   middle, as the OS breaks "Fundamental / Physical Constants" in a row twice as high */
+static void menu_words(int y, bool lit, char const *full, char const *list)
 {
-    for(int i = 0; i < n; i++) if(MENU_X + os_text_width(OSF_MATH, name(i)) > at_right(360)) return OSF_MENU;
-    return OSF_MATH;
+    uint16_t c = lit ? OS_WHITE : OS_BLACK;
+    int const room = at_right(360) - MENU_X, x = FR_X + MENU_X;
+    y += FR_Y;
+#ifdef M2_HOST
+    if(getenv("SIM_LONGNAME") && lit) { full = getenv("SIM_LONGNAME"); list = NULL; }     /* (v200readingtest: no name of ours is that long) */
+#endif
+    if(list && os_text_width(OSF_MATH, full) > room) full = list;
+    if(os_text_width(OSF_MATH, full) <= room) { os_text(x, y, OSF_MATH, c, full); return; }
+    if(os_text_raw_width(OSF_MATH, full) <= room) { os_text_raw(x, y, OSF_MATH, c, full); return; }      /* (only the OS's words for it in this language are too long: English, as the names around it) */
+    char const *s = TR(full);
+    char a[64];
+    int n = (int)strlen(s), cut = 0;
+    if(n > (int)sizeof a - 1) n = sizeof a - 1;
+    for(int i = 1; i < n; i++) if(s[i] == ' ' && abs(2 * i - n) < abs(2 * cut - n)) cut = i;
+    memcpy(a, s, n);
+    a[n] = 0;
+    if(cut) a[cut] = 0;
+    os_text_raw(x, y + (cut ? 1 : 6), OSF_SMALL, c, a);
+    if(cut) os_text_raw(x, y + 12, OSF_SMALL, c, a + cut + 1);
+}
+int menu_list(char const *title, menu_name_t name, int n, int *at, int *top)
+{
+    enum { Y = 48, H = 24 };
+    int const vis = (FR_H - Y) / H;
+    key_wait_release();
+    while(1) {
+        if(*at < *top) *top = *at;
+        if(*at >= *top + vis) *top = *at - vis + 1;
+        bool sb = n > vis;
+        os_clear();
+        db_title(title);
+        for(int r = *top, y = Y; r < n && page_row(y, H, Y, TO_PAGE); r++, y += H, page_row_end()) {
+            bool lit = r == *at;
+            if(lit) {
+                drect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + H - 1, OS_BLACK);
+                theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + H - 1);
+            }
+            menu_number(y, H, r, lit);
+            menu_words(y, lit, name(r, false), name(r, true));
+            db_chevron(y, lit ? OS_WHITE : OS_BLACK);
+        }
+        if(sb) {
+            int track = FR_H - Y - 2, t0 = Y + track * *top / n, t1 = Y + track * (*top + vis) / n - 1, x = FR_X + LIST_SB_X;
+            drect(x, FR_Y + t0, x, FR_Y + t1, OS_BLACK);
+            drect(x - 1, FR_Y + t0 + 1, x + 1, FR_Y + t1 - 1, OS_BLACK);
+        }
+        dupdate();
+        int k = key_wait();
+        if(k == K_HOME) return -2;
+        if(k == K_BACK) return -1;
+        if(k == K_UP || k == K_DOWN) *at = list_step(k, *at, n);
+        *at = list_page(k, *at, *top, vis, n);
+        int key = menu_num_key(k, n);
+        if(key >= 0) *at = key;
+        if(key >= 0 || k == K_OK || k == K_RIGHT || k == K_EXE) return *at;
+    }
 }
 int menu_num_key(int k, int n)
 {

@@ -538,11 +538,11 @@ static bool run_tree(void)
 #define EX_COST "=A:B:C|1:2:3/8:6:7/5:9:4/6:7:8"
 static cs_tool_t const tools[] = {
     { "Bin Packing", "Bin Packing", "bin packing first fit decreasing full bin lower bound number of bins lengths cut", 3, f_bin, run_bin, NULL, NULL, "8,7,14,9,6,9,5,15,6,7,8;;20" },
-    { "Quick Sort, Shuttle Sort", "Sorting", "quick sort quicksort shuttle sort bubble sort pivot pass comparisons swaps descending ascending order", 3, f_sort, run_sort, NULL, NULL, "9,4,12,7,3,10,6;2;0" },
-    { "Allocation, Hungarian", "Allocation", "allocation hungarian algorithm assignment workers tasks reduce rows columns opportunity cost", 2, f_alloc, run_alloc, NULL, NULL, EX_COST ";0" },
+    { "Quick Sort, Shuttle Sort", "Sorting", "quick sort quicksort shuttle sort bubble sort pivot pass comparisons swaps descending ascending order", 3, f_sort, run_sort, NULL, NULL, "9,4,12,7,3,10,6;2;0", .list = "Sorting" },
+    { "Allocation, Hungarian", "Allocation", "allocation hungarian algorithm assignment workers tasks reduce rows columns opportunity cost", 2, f_alloc, run_alloc, NULL, NULL, EX_COST ";0", .list = "Allocation" },
     { "Transportation", "Transportation", "transportation problem north west corner stepping stone shadow costs improvement indices supply demand", 3, f_trans, run_trans, NULL, NULL, EX_COST ";20,30,25;25,30,20" },
-    { "Dynamic Programming", "Dynamic Programming", "dynamic programming stage state action minimax maximin bellman longest shortest route", 4, f_dp, run_dp, NULL, NULL, "S:A:4/S:B:3/A:C:5/A:D:2/B:C:6/B:D:7/C:T:3/D:T:8;0;;" },
+    { "Dynamic Programming", "Dynamic Programming", "dynamic programming stage state action minimax maximin bellman longest shortest route", 4, f_dp, run_dp, NULL, NULL, "S:A:4/S:B:3/A:C:5/A:D:2/B:C:6/B:D:7/C:T:3/D:T:8;0;;", .list = "Dynamic Prog." },
     { "Decision Tree, EMV", "Decision Tree", "decision tree expected monetary value emv utility chance node decision node", 2, f_tree, run_tree, NULL, NULL, "A:B/A:C/B:D:0.6:50/B:E:0.4:-20/C:F:0.3:90/C:G:0.7:-5;0" },
 };
-cs_topic_t const dm_more = { "Other Boards: Decision", (int)(sizeof tools / sizeof *tools), tools };
+cs_topic_t const dm_more = { "Other Boards: Decision", (int)(sizeof tools / sizeof *tools), tools, .list = "Other Boards" };
 CS_KEEP(dm_more);

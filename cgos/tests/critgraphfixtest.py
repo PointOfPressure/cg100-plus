@@ -111,7 +111,7 @@ PAR = '5 UP EXE 1 3 DOWN 3 COS XTT RPAR EXE 2 SIN XTT RPAR' + G
 for deg in (True, False):
     u = 'Degree' if deg else 'Radian'
     for n, k, pts in (('r=2', R2, [(2 * c, 2 * s) for c, s in C36]), ('Param ellipse', PAR, [(3 * c, 2 * s) for c, s in C36]),
-                      ('Conic Graphs circle', '8 1 5 1 EXE 2 EXE 3 EXE EXE EXE', [(1 + 3 * c, 2 + 3 * s) for c, s in C36])):
+                      ('Conic Graphs circle', '8 EXE DOWN DOWN DOWN DOWN EXE 1 EXE 2 EXE 3 EXE EXE EXE', [(1 + 3 * c, 2 + 3 * s) for c, s in C36])):
         ok, m = on_curve(run(k, deg)[0], pts)
         check('2 %s whole in %s' % (n, u), ok == m and m > 12, (ok, m))
 

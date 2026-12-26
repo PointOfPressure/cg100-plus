@@ -525,7 +525,7 @@ static bool run_fun(void)
 
 static cs_tool_t const tools[] = {
     { "Finite State Machine", "State Machine", "fsm finite state machine automaton transition table diagram accepting state mealy", N_(f_fsm), f_fsm, run_fsm, NULL, NULL,
-      "10110;S0;S0;S0,0,S0\nS0,1,S1\nS1,0,S1\nS1,1,S0", ",", "S", ",", "from,input,to" },
+      "10110;S0;S0;S0,0,S0\nS0,1,S1\nS1,0,S1\nS1,1,S0", ",", "S", ",", "from,input,to", .list = "State Machine" },
     { "Turing Machine", "Turing Machine", "turing machine tape head transition function halt universal", N_(f_tm), f_tm, run_tm, NULL, NULL,
       "101;S0;1;SH;S0,0,S0,1,R\nS0,1,S0,0,R\nS0,_,SH,_,L", "_ (blank)\t_|,|L|R", "S", "_", "state,read,next,write,L/R" },
     { "Regular Expression", "Regular Expression", "regex regular expression match string pattern language", N_(f_rx), f_rx, run_rx, NULL, NULL, "A(B|C)*D+;AD,ABCD,ABC,ACBDD", "* (0 or more)\t*|+ (1 or more)\t+|? (0 or 1)\t?|\x1f (or)\t\x1f|(|)|[|]|." },
@@ -534,5 +534,5 @@ static cs_tool_t const tools[] = {
     { "Map, Filter, Fold", "Map, Filter, Fold", "functional programming map filter fold reduce higher order function head tail list", N_(f_fun), f_fun, run_fun, NULL, NULL, "4,7,2,9;MAP *2\nFILTER >8\nFOLD + 0",
       "MAP |FILTER |FOLD |+|-|*|>|<|>=|<=|=|SQUARE|EVEN|ODD|MOD |DIV " },
 };
-cs_topic_t const cs_theory = { "Theory of Computation", N_(tools), tools };
+cs_topic_t const cs_theory = { "Theory of Computation", N_(tools), tools, .list = "Computation Theory" };
 CS_KEEP(cs_theory);

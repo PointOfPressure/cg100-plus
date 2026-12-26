@@ -1501,15 +1501,15 @@ static bool run_bits(void)
 }
 
 static cs_tool_t const tools[] = {
-    [T_CONVERT] = { "Binary, Denary, Hex", "Convert a Number", "number base bases convert conversion decimal hexadecimal two's twos complement sign magnitude unsigned signed", N_(f_convert), f_convert, run_convert },
+    [T_CONVERT] = { "Binary, Denary, Hex", "Convert a Number", "number base bases convert conversion decimal hexadecimal two's twos complement sign magnitude unsigned signed", N_(f_convert), f_convert, run_convert, .list = "Binary, Hex" },
     [T_ARITH] = { "Binary +, -, \xa9", "Binary Arithmetic", "binary addition subtraction multiplication add subtract multiply two's twos complement carry overflow", N_(f_arith), f_arith, run_arith },
     [T_FLOAT] = { "Floating Point", "Floating Point", "mantissa exponent normalise normalised normalized normalisation underflow overflow absolute relative rounding error precision range", N_(f_float), f_float, run_float, s_float },
     [T_FIXED] = { "Fixed Point", "Fixed Point", "binary fraction point", N_(f_fixed), f_fixed, run_fixed, s_fixed },
     [T_SHIFT] = { "Shifts and Masks", "Shifts and Masks", "bitwise logical arithmetic circular shift mask and or xor", N_(f_shift), f_shift, run_shift, s_shift },
     [T_SIZE] = { "File Size, Units", "File Size and Units", "sound image bitmap sample sampling rate resolution colour depth colours pixels storage kibibyte mebibyte gibibyte kilobyte megabyte gigabyte bytes duration recording", N_(f_size), f_size, run_size, s_size, l_size },
-    [T_CHECK] = { "Parity, Checksum, Digits", "Error Checking", "parity bit majority voting check digit checksum bcd isbn error detection correction", N_(f_check), f_check, run_check, s_check, l_check },
-    [T_CHAR] = { "Character Codes (ASCII)", "Character Codes", "ascii unicode character code", N_(f_char), f_char, run_char, s_char },
-    [T_BITS] = { "Bits, Buses, Opcodes", "Bits, Buses, Opcodes", "address bus data bus width word length opcode operand instruction addressable memory locations how many bits values", N_(f_bits), f_bits, run_bits, s_bits, l_bits },
+    [T_CHECK] = { "Parity, Checksum, Digits", "Error Checking", "parity bit majority voting check digit checksum bcd isbn error detection correction", N_(f_check), f_check, run_check, s_check, l_check, .list = "Parity, Checksum" },
+    [T_CHAR] = { "Character Codes (ASCII)", "Character Codes", "ascii unicode character code", N_(f_char), f_char, run_char, s_char, .list = "Character Codes" },
+    [T_BITS] = { "Bits, Buses, Opcodes", "Bits, Buses, Opcodes", "address bus data bus width word length opcode operand instruction addressable memory locations how many bits values", N_(f_bits), f_bits, run_bits, s_bits, l_bits, .list = "Buses, Opcodes" },
 };
-cs_topic_t const cs_basen = { "Binary, Files, Bits", N_(tools), tools };
+cs_topic_t const cs_basen = { "Binary, Files, Bits", N_(tools), tools, .list = "Binary, Files" };
 CS_KEEP(cs_basen);
