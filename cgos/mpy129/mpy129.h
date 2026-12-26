@@ -27,6 +27,7 @@ void mpy_app_sleep(int ms);             /* a short pause, the processor asleep *
 
 /* The storage (src/py_fs.c). Paths as Python has them ("notes.txt", "/Data/a.csv"); below 0: -MP_E... or PYFS_... */
 enum { PYFS_FILE = 1, PYFS_FOLDER = 2 };
+#define PYFS_STOPPED (-1001)            /* AC came while it was written: the old file is there, whole */
 #define PYFS_PROTECTED (-1000)          /* CG100+'s own file, the password's or the OS's */
 #define MPY_FS_KEY 96
 bool mpy_fs_key(char const *path, char out[MPY_FS_KEY]);         /* the path in its one spelling ("data\\a.csv") */

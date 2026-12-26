@@ -33,7 +33,6 @@
 
 static file_find_t *ent;
 static int n_ent;
-static bool small;                      /* a name here is too long for Casio's letters: the menu's, for all */
 static bool more;                       /* the folder has more than LISTED */
 static int sel, top;
 static char dir[FX_PATH + 1];           /* "" (the root), "DATA", "DATA\\OLD" */
@@ -76,11 +75,12 @@ static bool child(char *out, char const *name) { return join(out, dir, name); }
 
 void fx_shown(char const *name, char *out, int size)
 {
-    char u[2 * FX_PATH + 2];
+    char u[3 * FX_PATH + 2];
     int k = 0;
-    for(; *name && k < (int)sizeof u - 3; name++) {
+    for(; *name && k < (int)sizeof u - 4; name++) {
         uint8_t c = (uint8_t)*name;
-        if(c < 0x80) u[k++] = (char)c;
+        if(c == '?') { memcpy(u + k, "\xef\xbf\xbd", 3); k += 3; }      /* (a letter past Latin-1, which lib/files.c hands over so) */
+        else if(c < 0x80) u[k++] = (char)c;
         else { u[k++] = (char)(0xc0 | c >> 6); u[k++] = (char)(0x80 | (c & 0x3f)); }
     }
     cudb_text(u, k, out, size);
@@ -205,12 +205,6 @@ static void read_dir(void)
     read_names();
     if(recover()) read_names();
     qsort(ent, n_ent, sizeof *ent, by_order);
-    small = false;
-    for(int i = 0; i < n_ent && !small; i++) {
-        char s[2 * FILE_NAME_MAX + 2];
-        fx_shown(ent[i].name, s, sizeof s);
-        small = os_text_raw_width(OSF_MATH, s) > (ent[i].folder ? at_right(350) - 36 : NAME_W);
-    }
     mem_count_free();
 }
 static void light(char const *name)
@@ -229,10 +223,9 @@ static void again(char const *name)
 }
 
 /* s in width px, its end left out for "..." */
-static void put_cut(int x, int y, osfont_t f, uint16_t c, char const *s, int width)
+static void cut_to(char t[2 * FX_PATH + 4], osfont_t f, char const *s, int width)
 {
-    char t[2 * FX_PATH + 4];
-    snprintf(t, sizeof t - 3, "%s", s);
+    snprintf(t, 2 * FX_PATH + 1, "%s", s);
     if(os_text_raw_width(f, t) > width) {
         int fit = 0;
         for(int n = 0; s[n]; ) {
@@ -245,6 +238,11 @@ static void put_cut(int x, int y, osfont_t f, uint16_t c, char const *s, int wid
         memcpy(t, s, fit);
         strcpy(t + fit, "...");
     }
+}
+static void put_cut(int x, int y, osfont_t f, uint16_t c, char const *s, int width)
+{
+    char t[2 * FX_PATH + 4];
+    cut_to(t, f, s, width);
     os_text_raw(FR_X + x, FR_Y + y, f, c, t);
 }
 
@@ -264,13 +262,16 @@ static void draw(void)
     }
     os_text(FR_X, FR_Y + 24, OSF_MATH, BLUE, "SMEM");
     char s[2 * FX_PATH + 4];
+    /* (after Copy or Move: what is left to do, where the eye is) */
+    char const *how = held[0] ? "[TOOLS]:Paste Here" : more ? "First 400" : "";
+    int how_x = at_right(376) - os_text_width(OSF_MENU, how);
+    if(*how) os_text(FR_X + how_x, FR_Y + 30, OSF_MENU, held[0] ? BLUE : 0x8410, how);
     if(dir[0]) {
         char p[FX_PATH + 2];
         snprintf(p, sizeof p, "\\%s", dir);
         fx_shown(p, s, sizeof s);
-        put_cut(84, 30, OSF_MENU, OS_BLACK, s, at_right(376) - 84);
+        put_cut(84, 30, OSF_MENU, OS_BLACK, s, how_x - 84 - (*how ? 8 : 0));
     }
-    if(more) os_text(FR_X + at_right(376) - os_text_width(OSF_MENU, "First 400"), FR_Y + 30, OSF_MENU, 0x8410, "First 400");
     if(!n_ent)
         os_text(FR_X + (at_right(384) - os_text_width(OSF_MATH, "No Data")) / 2 - 3, FR_Y + at_mid_y(96), OSF_MATH, 0x8c51, "No Data");
     for(int i = top, y = 48; i < n_ent && page_row(y, 24, 48, TO_TABS); i++, y += 24, page_row_end()) {
@@ -279,6 +280,7 @@ static void draw(void)
         mem_row(y, e->name, e->folder ? -1 : (int)e->size, e->folder, lit, n_ent > VIS);
         fx_shown(e->name, s, sizeof s);
         int room = e->folder ? at_right(350) - 36 : NAME_W;
+        bool small = os_text_raw_width(OSF_MATH, s) > room;     /* (this one only: Casio's letters for the others) */
         put_cut(36, y + (small ? 3 : 0), small ? OSF_MENU : OSF_MATH, lit ? OS_WHITE : OS_BLACK, s, room);
     }
     mem_scrollbar(n_ent, top);
@@ -356,10 +358,17 @@ static int copy_all(char const *from, char const *to, bool folder, uint32_t size
 
 //--- what TOOLS does ---------------------------------------------------------------------------
 
+/* a name in a box: what its panel has room for, a scroll bar beside it too */
+static void in_box(char out[2 * FX_PATH + 4], char const *name)
+{
+    char s[2 * FILE_NAME_MAX + 2];
+    fx_shown(name, s, sizeof s);
+    cut_to(out, OSF_MENU, s, 290);
+}
 static bool ask(char const *q, char const *name)
 {
-    char t[2 * FILE_NAME_MAX + 40], s[2 * FILE_NAME_MAX + 2];
-    fx_shown(name, s, sizeof s);
+    char t[2 * FX_PATH + 40], s[2 * FX_PATH + 4];
+    in_box(s, name);
     snprintf(t, sizeof t, "%s\n%s", TR(q), s);
     return popup_ask(t, ok_cancel, 2, draw) == 0;
 }
@@ -384,8 +393,8 @@ static void delete_one(void)
         if(t.files + t.folders) {
             /* (Cancel is lit: everything in it goes) */
             static char const *const no_yes[2] = { "Cancel", "Delete all of it" };
-            char s[2 * FILE_NAME_MAX + 2], q[2 * FILE_NAME_MAX + 60];
-            fx_shown(e->name, s, sizeof s);
+            char s[2 * FX_PATH + 4], q[2 * FX_PATH + 60];
+            in_box(s, e->name);
             snprintf(q, sizeof q, "%s\nFiles: %d  Folders: %d", s, t.files, t.folders);
             if(popup_ask(q, no_yes, 2, draw) != 1) return;
         }
@@ -401,7 +410,8 @@ static void delete_one(void)
 /* the name typed, with ext; false: BACK, or no good (said) */
 static bool ask_name(char const *label, char *base, char const *ext, char *name, char *path)
 {
-    if(!popup_filename(label, base, NAME_IN, draw)) return false;
+    int had = (int)strlen(base);            /* (a name from a computer may be longer: none of it is lost) */
+    if(!popup_filename(label, base, had > NAME_IN ? had : NAME_IN, draw)) return false;
     if(strlen(base) + strlen(ext) > FILE_NAME_MAX) { say("The name is too long.", NULL); return false; }
     snprintf(name, FILE_NAME_MAX + 1, "%s%s", base, ext);
     if(!child(path, name)) { say("The path is too long.", NULL); return false; }
@@ -444,7 +454,6 @@ static void rename_one(void)
     snprintf(ext, sizeof ext, "%s", e->folder ? "" : ext_of(e->name));      /* (the kind stays) */
     snprintf(base, sizeof base, "%s", e->name);
     base[strlen(base) - strlen(ext)] = 0;
-    if(strlen(base) > NAME_IN) base[NAME_IN] = 0;
     for(char const *c = base; *c; c++) if((uint8_t)*c >= 0x80) { base[0] = 0; break; }
     if(e->folder) {
         /* (what is in it must still be reached by its new, longer name) */
@@ -508,8 +517,8 @@ static void paste(void)
     }
     else if(at >= 0) {
         if(held_folder || ent[at].folder) { say("Already Exists", NULL); return; }
-        char q[2 * FILE_NAME_MAX + 60], s[2 * FILE_NAME_MAX + 2];
-        fx_shown(name, s, sizeof s);
+        char q[2 * FX_PATH + 60], s[2 * FX_PATH + 4];
+        in_box(s, name);
         snprintf(q, sizeof q, "[%s]\nAlready Exists\nOverwrite OK?", s);
         if(guarded(to) || popup_ask(q, ok_cancel, 2, draw) != 0) return;
         child(to, ent[at].name);                        /* (its own capitals) */

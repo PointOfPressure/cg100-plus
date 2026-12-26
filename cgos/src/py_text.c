@@ -2,6 +2,9 @@
    Casio's own words, badges and module texts are read from the OS image in flash, as its fonts are: none is in here. */
 #include "python.h"
 #include "osfont.h"
+#include "os.h"
+#include "math2d.h"
+#include "cudb.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -152,6 +155,63 @@ void py_char(int x, int y, uint16_t c, unsigned ch)
     }
 }
 
+int py_step(char const *s, int n)
+{
+    char o[4];
+    int k;
+    return n < 2 || !os_extras || (uint8_t)s[1] < 0x80 ? 1 : cudb_next(s, n, o, &k);
+}
+/* a character's columns: 1, or the letters it is shown with (0: a mark on nothing) */
+static int wide(char const *s, int n, char o[4], int *len)
+{
+    int k = 1, w = 0;
+    *len = 1;
+    if(!os_extras || (uint8_t)*s < ' ' || ((uint8_t)*s < 0x7f && (n < 2 || (uint8_t)s[1] < 0x80))) { o[0] = *s; o[1] = 0; return 1; }
+    *len = cudb_next(s, n, o, &k);
+    o[k] = 0;
+    for(int i = 0; i < k; i += cudb_char_len(o + i)) w++;
+    return w;
+}
+int py_columns(char const *s, int n)
+{
+    int w = 0;
+    char o[4];
+    for(int i = 0, l; i < n; i += l) w += wide(s + i, n - i, o, &l);
+    return w;
+}
+int py_place(char const *s, int n, int col)
+{
+    int i = 0, l;
+    char o[4];
+    while(i < n && col > 0) { col -= wide(s + i, n - i, o, &l); i += l; }
+    return i;
+}
+int py_back(char const *s, int at)
+{
+    int a = at - 1, n;
+    if(!os_extras || at < 2 || (uint8_t)s[a] < 0x80) return 1;
+    while(a > 0 && (uint8_t)s[a] >= 0x80) a--;
+    while(a + (n = py_step(s + a, at - a)) < at) a += n;
+    return at - a;
+}
+int py_put(int x, int y, uint16_t c, char const *s, int n)
+{
+    char o[4];
+    int len, w = wide(s, n, o, &len), x0;
+    if(w == 1 && !o[1] && (uint8_t)*o < 0x7f) { py_char(x, y, c, (uint8_t)*o); return 1; }
+    if(!os_extras) return 1;
+    for(int i = 0, l; o[i]; i += l, x += PY_COL) {
+        l = cudb_char_len(o + i);
+        char one[3] = { o[i], l == 2 ? o[i + 1] : 0, 0 };
+        uint16_t code = l == 2 ? (uint16_t)((uint8_t)o[i] << 8 | (uint8_t)o[i + 1]) : (uint8_t)o[i];
+        if(x + PY_COL > FR_W) break;
+        /* (the Editor's font is Calculate's small one; what that has not: the menus') */
+        if(m2_small_ink(code, &x0)) m2_small_char(x, y, code, c);
+        else os_text_raw(FR_X + x, FR_Y + y, OSF_MENU, c, one);
+    }
+    return w;
+}
+
 #define WORDS     0x806f6a44u           /* OS 02.20: 293 rows of five words: before, after, where it is listed, label, label in All */
 #define WORDS_N   293
 static uint32_t rd32(uint32_t a) { uint8_t const *p = OS_AT(a); return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
@@ -164,7 +224,7 @@ static char const *rd_str(uint32_t a) { return a >= 0x80000000u && a < 0x81ff000
 static struct { uint32_t mask; char const *module, *words; } const own[] = {
     { PW_MATH | PW_ALL, NULL, "cbrt() comb(,) degrees() dist(,) factorial() fsum() gcd(,) hypot(,) isclose(,) lcm(,) log10() log2() perm(,) prod() radians() trunc()" },
     { PW_RANDOM | PW_ALL, NULL, "choices() gauss(,) sample(,) shuffle()" },
-    { PW_OS | PW_ALL, "os", ".close() listdir() mkdir() open(,) .read() .readline() .readlines() remove() rename(,) rmdir() .write()" },
+    { PW_OS | PW_ALL, "os", ".close() listdir() mkdir() open(,) path.exists() .read() .readline() .readlines() remove() rename(,) rmdir() .write()" },
     { PW_TIME | PW_ALL, "time", "localtime() sleep() sleep_ms() ticks_diff(,) ticks_ms() time()" },
     { PW_ARRAY, "array", "array(,)" },
     { PW_BINASCII, "binascii", "a2b_base64() b2a_base64() hexlify() unhexlify()" },
@@ -185,12 +245,11 @@ static struct { uint32_t mask; char const *module, *words; } const own[] = {
     { PW_STRUCT, "struct", "calcsize() pack(,) unpack(,)" },
     { PW_SYS, "sys", "exit() maxsize path stdout version" },
 };
-#define OWN_MAX 190
 static int words_n(void);
 static bool rom_word(int i, py_word_t *w);
 static py_word_t *mine;                 /* own[]'s words, on the heap from the first look on */
 static short *place;                    /* the row of both lists as one: Casio's i, or -1 - mine's */
-static int n_mine;
+static int n_mine, cap_mine;
 /* by letter; Casio's word first where they are alike */
 static int order_of(char const *a, char const *b)
 {
@@ -203,7 +262,7 @@ static int order_of(char const *a, char const *b)
 }
 static void add_mine(uint32_t mask, char const *all, int n, char const *pre, int np)
 {
-    char *t = n_mine < OWN_MAX ? malloc(n + np + 2) : NULL;
+    char *t = n_mine < cap_mine ? malloc(n + np + 2) : NULL;
     if(!t) return;
     memcpy(t, all, n);
     t[n] = 0;
@@ -217,8 +276,13 @@ static void add_mine(uint32_t mask, char const *all, int n, char const *pre, int
 static void make_mine(void)
 {
     int n = words_n(), r = 0, k = 0;
-    mine = malloc(OWN_MAX * sizeof *mine);
-    place = malloc((n + OWN_MAX) * sizeof *place);
+    cap_mine = 0;                       /* (counted: a number that was too small left out sys, the last) */
+    for(unsigned i = 0; i < sizeof own / sizeof *own; i++) {
+        cap_mine += 5;                  /* import, from, "sys.", with open:, the first word */
+        for(char const *s = own[i].words; *s; s++) cap_mine += *s == ' ';
+    }
+    mine = malloc(cap_mine * sizeof *mine);
+    place = malloc((n + cap_mine) * sizeof *place);
     if(!mine || !place) { free(mine); free(place); mine = NULL; place = NULL; return; }
     for(unsigned i = 0; i < sizeof own / sizeof *own; i++) {
         uint32_t m = own[i].mask;

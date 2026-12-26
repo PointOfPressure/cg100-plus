@@ -53,6 +53,56 @@ static void tidy(char *t)
     *o = 0;
 }
 
+/* CRITGRAPHFIX: a root of a higher order in the linear text was its two halves with a comma: X=3,2 for the cube root of 2.
+   In the readouts' font it is the small 3, the root sign and 2; in the small font (Key Points' labels), which has no small 3,
+   it is 2^(1/3) (kp_num) */
+static void roots_flat(expr_t *e)
+{
+    for(int i = 0; i < e->n; i++) {
+        item_t *it = &e->it[i];
+        expr_t *sub[4] = { it->a, it->b, it->c, it->d };
+        for(int q = 0; q < 4; q++) if(sub[q]) roots_flat(sub[q]);
+        if(it->kind != IT_NROOT || it->a->n != 1 || it->a->it[0].kind != IT_CHAR || it->a->it[0].code < '3' || it->a->it[0].code > '9') continue;
+        uint16_t sup = 0xE5C0 + (it->a->it[0].code - '0');
+        expr_t *in = m2_copy(it->b, NULL, 0);
+        if(!in) continue;
+        m2_delete_range(e, i, i + 1);
+        cursor_t c = { e, i };
+        m2_insert_char(&c, sup);
+        m2_insert_char(&c, 0x86);
+        m2_insert_char(&c, '(');
+        m2_insert_expr(&c, in);
+        m2_insert_char(&c, ')');
+        m2_free(in);
+        i = c.pos - 1;
+    }
+}
+/* brackets round a whole top or bottom of a fraction that is one thing already, once tidy() has been over it: (\x8610)/2 is
+   \x8610/2, (ln(5))/(ln(2)) is ln(5)/ln(2); not (1+\x865)/2, 1/(2\x863) */
+static void untop(char *t)
+{
+    for(char *s = t; *s; s++) {
+        if(*s != '(' || (s > t && !strchr("/+-(", s[-1]) && (unsigned char)s[-1] != 0x87)) continue;
+        int depth = 0, top = 0, things = 0;
+        char *e = s;
+        for(; *e; e++) {
+            if(*e == '(') depth++;
+            else if(*e == ')') { if(!--depth) break; }
+            else if(depth == 1) {
+                if(strchr("+-/^*", *e) || (unsigned char)*e == 0x87) top++;
+                if((unsigned char)*e == 0x86) things++;
+            }
+        }
+        if(!*e || top || (e[1] != '/' && !(s > t && s[-1] == '/'))) continue;
+        bool call = s[1] >= 'a' && s[1] <= 'z' && e[-1] == ')', below = s > t && s[-1] == '/';
+        bool root = (unsigned char)s[1] == 0x86 || ((unsigned char)s[1] == 0xe5 && (unsigned char)s[3] == 0x86);
+        if(!(call || root) || things > 1 || (below && e[1] == '/')) continue;
+        memmove(e, e + 1, strlen(e));
+        memmove(s, s + 1, strlen(s));
+    }
+}
+static int shown_len(char const *t) { int n = 0; for(; *t; t++, n++) if((unsigned char)*t >= 0xe5 && (unsigned char)*t <= 0xe7 && t[1]) t++; return n; }
+
 static bool exact_text(cx a, double want, char *out, int size)
 {
     if(!a || cas_error || c_has_float(a)) return false;
@@ -61,14 +111,17 @@ static bool exact_text(cx a, double want, char *out, int size)
     expr_t *e = m2_new(NULL, 0, false);
     if(!e) return false;
     cas_show(a, e);
+    roots_flat(e);
     char lin[96];
     m2_to_linear(e, lin, sizeof lin);
     m2_free(e);
     tidy(lin);
-    if(cas_error || (int)strlen(lin) >= size || strlen(lin) > 16) return false;
+    untop(lin);
+    if(cas_error || (int)strlen(lin) >= size || shown_len(lin) > 16) return false;
     for(char const *q = lin; *q; q++) {          /* of the two-byte characters only pi can be drawn small */
         unsigned char b = (unsigned char)*q;
         if(b == 0xe6 && (unsigned char)q[1] == 0x4f) { q++; continue; }
+        if(b == 0xe5 && (unsigned char)q[1] >= 0xc3 && (unsigned char)q[1] <= 0xc9 && (unsigned char)q[2] == 0x86) { q++; continue; }
         if(b == 0xe5 || b == 0xe6 || b == 0xe7 || b == 0x7f) return false;
     }
     snprintf(out, size, "%s", lin);

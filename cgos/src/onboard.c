@@ -2,7 +2,7 @@
    onboarding screen". A new user landed on HOME with no idea what was new, where it was, or how to
    get back to Casio's own screens.
 
-   Seven pages, one screen each, no scrolling. The look is CG100+'s System pages (the System status
+   Six or seven pages, one screen each, no scrolling. The look is CG100+'s System pages (the System status
    bar, a blue title in the maths font at y 24) with the Help page's menu-font rows; a key is drawn
    as a small key cap so the words match the keyboard. Under the rows: BACK Skip on the left, the
    page dots in the middle, OK Next on the right.
@@ -13,6 +13,8 @@
    the tour. Leaving it any way sets SI_WELCOME, so it is not shown at start again.
    V200SUBJ: the page before the last asks what the person studies (subject.c's rows); somebody who saw the tour before there was
    that page gets it alone. Left without an answer it is A-level Maths, AQA.
+   V200ONEASK (Sayer, 26 Dec: "there's a double chooser now"): the installer asks it; the page is there only while nobody has answered
+   (SI_SUBJASKED): files copied by hand, another installer. Without it the tour has six pages.
 
    Every line says only what is built (REPORT-v1solve*, v1db, v1giac, v1pwr, v1hooks, set2): the
    giac line only in a giac build. Colours are Casio's (the theme recolours them, as every page). */
@@ -41,6 +43,8 @@ bool sys_start_no(void (*behind)(void));       /* V103POWER (sysapp.c) */
 #define NPAGES 7
 enum { PG_SUBJ = NPAGES - 2, PG_CHOICES };      /* the subjects, then the first choices */
 static bool alone;                      /* only the subjects' page */
+static bool asks;                       /* the subjects' page is in this tour */
+static int beside(int p, int d) { p += d; return p == PG_SUBJ && !asks ? p + d : p; }     /* the page after (1) or before (-1) */
 
 static int page, choice;                /* the page shown; the lit row of the last page (NCH: Start) */
 
@@ -251,10 +255,11 @@ static void draw(void)
         int w = rich(0, fy, t, false);
         rich(at_right(378) - w, fy, t, true);
     }
-    int dots = NPAGES * 12 + 8, x = page >= PG_SUBJ ? 8 : (FR_W - dots) / 2, y = fy + 6;
-    for(int i = 0; i < NPAGES; i++) {
-        int w = i == page ? 14 : 6;
-        uint16_t c = i == page ? BLUE : GREY;
+    int n = NPAGES - !asks, at = page - (page > PG_SUBJ && !asks);
+    int dots = n * 12 + 8, x = page >= PG_SUBJ ? 8 : (FR_W - dots) / 2, y = fy + 6;
+    for(int i = 0; i < n; i++) {
+        int w = i == at ? 14 : 6;
+        uint16_t c = i == at ? BLUE : GREY;
         drect(FR_X + x + 1, FR_Y + y, FR_X + x + w - 2, FR_Y + y + 5, c);
         drect(FR_X + x, FR_Y + y + 1, FR_X + x + w - 1, FR_Y + y + 4, c);
         x += w + 6;
@@ -266,6 +271,8 @@ static void draw_behind(void) { draw(); }
 static bool run(void)
 {
     page = alone ? PG_SUBJ : 0;
+    asks = !subject_asked();
+    subject_moved = false;
     choice = NCH;
     subject_next = true;
     subject_lit = NSJ;          /* V200UX: on Next, as the last page is on Start: OK, OK, OK reads the tour through */
@@ -279,10 +286,12 @@ static bool run(void)
         if(k == K_BACK) break;
         if(page == PG_SUBJ && subject_key(k, draw_behind)) continue;
         if(alone && k != K_OK && k != K_EXE && k != K_RIGHT) continue;
+        bool const on = k == K_RIGHT || k == K_OK || k == K_EXE;
+        if(page == PG_SUBJ && on) subject_answered();
         if(alone) break;
-        if(k == K_LEFT) { if(page) page--; continue; }
+        if(k == K_LEFT) { if(page) page = beside(page, -1); continue; }
         if(page < NPAGES - 1) {
-            if(k == K_RIGHT || k == K_OK || k == K_EXE) page++;
+            if(on) page = beside(page, 1);
             continue;
         }
         if(k == K_UP) choice = list_step(k, choice, NCH + 1);
@@ -319,6 +328,7 @@ static bool run(void)
             calc_save_settings();
         }
     }
+    if(asks && subject_moved) subject_answered();       /* (ticked, then BACK or HOME) */
     if(set_v[SI_WELCOME] < ONB_VERSION) {
         set_v[SI_WELCOME] = ONB_VERSION;
         calc_save_settings();
@@ -327,15 +337,16 @@ static bool run(void)
     return home;
 }
 
-bool onb_run(void) { alone = false; return run(); }
+/* (the installer's answers may not be read yet: Calculate was opened at the start, not HOME) */
+bool onb_run(void) { subject_take(); alone = false; return run(); }
 
 void onb_first_start(void)
 {
     if(os_extras && set_v[SI_WELCOME] < ONB_VERSION) {
         assets_unpack_rest();       /* V110CONIC: the tour opens before HOME */
-        subject_take();             /* V200SUBJ: what was answered on the computer is ticked */
+        subject_take();             /* V200SUBJ: the installer's answers */
         alone = set_v[SI_WELCOME] > 0;
-        if(alone && subject_took) { set_v[SI_WELCOME] = ONB_VERSION; calc_save_settings(); return; }     /* (all of it was asked there) */
+        if(alone && subject_asked()) { set_v[SI_WELCOME] = ONB_VERSION; calc_save_settings(); return; }     /* (nothing is left to ask) */
         run();
     }
 }

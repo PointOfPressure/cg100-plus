@@ -86,22 +86,13 @@ static void mod_again(int k)
     else if(k != K_SHIFT && k != K_ALPHA) { sh = shift; al = alpha; }
 }
 
-/* a small a in the status bar's icons (the OS's: one bit a pixel, 10 rows) */
 static void mod_icon(void)
 {
-    static uint16_t const al[10] = { 0x7e00, 0xff00, 0xc300, 0x0300, 0x3f00, 0x7f00, 0xe300, 0xc300, 0xff00, 0x7d00 };   /* the lock's, 8 wide */
-    static uint16_t const a1[10] = { 0x3f00, 0x7f80, 0x6180, 0x0180, 0x1f80, 0x3f80, 0x7180, 0x6180, 0x7fc0, 0x3ec0 };
     bopti_image_t const *img = shift ? &img_mod_shift : clip ? &img_mod_clip : alpha == AL_LOW || alpha == AL_UP ? &img_mod_alpha
         : alpha ? &img_mod_alock : NULL;
     if(!img) return;
-    int x = FR_X + 16, y = FR_Y;
-    dsubimage(x, y, img, 0, 0, 23, 23, DIMAGE_NONE);
-    if(shift || clip || (alpha != AL_LOW && alpha != AL_LOCK_LOW)) return;
-    bool lock = alpha == AL_LOCK_LOW;
-    int x0 = x + (lock ? 3 : 5);
-    drect(x0, y + 4, x + (lock ? 11 : 16), y + 17, OS_WHITE);
-    if(lock) drect(x + 12, y + 14, x + 12, y + 17, OS_WHITE);
-    for(int r = 0; r < 10; r++) for(int i = 0; i < 10; i++) if((lock ? al : a1)[r] >> (15 - i) & 1) dpixel(x0 + i + (lock ? 2 : 1), y + 8 + r, OS_BLACK);
+    dsubimage(FR_X + 16, FR_Y, img, 0, 0, 23, 23, DIMAGE_NONE);
+    if(!shift && !clip && (alpha == AL_LOW || alpha == AL_LOCK_LOW)) os_mod_small(alpha == AL_LOCK_LOW);
 }
 
 /* The status bar, black: the battery, and in the Editor the file's name */
@@ -243,7 +234,8 @@ static void index_lines(void)
         int b = e ? (int)(e - ed) : ed_n;
         start[nlines] = a;
         open_str[nlines++] = st;
-        if(b - a > widest) widest = b - a;
+        int w = py_columns(ed + a, b - a);
+        if(w > widest) widest = w;
         st = py_colour(ed + a, b - a, st, col);
         if(!e) return;
         a = b + 1;
@@ -343,7 +335,7 @@ static bool new_line(void)
 static bool type_text(char const *s, int n)
 {
     int del = 0;
-    if(over) while(del < n && cur + del < ed_n && ed[cur + del] != '\n') del++;
+    if(over) for(int i = 0; i < n && cur + del < ed_n && ed[cur + del] != '\n'; i++) del += py_step(ed + cur + del, ed_n - cur - del);
     if(!put(cur, del, s, n)) return false;
     cur += n;
     return true;
@@ -443,10 +435,11 @@ static void draw_editor(bool with_cursor)
     py_status(true);
     if(with_cursor) mod_icon();
     int l = line_of(cur), c = cur - start[l], w = cols();
+    int cc = py_columns(ed + start[l], c);  /* (V200CHARS: c in bytes, cc and hs in columns) */
     if(l < top) top = l;
     if(l >= top + PY_ROWS) top = l - PY_ROWS + 1;
-    if(c < hs) hs = c;
-    if(c > hs + w - 1) hs = c - w + 1;
+    if(cc < hs) hs = cc;
+    if(cc > hs + w - 1) hs = cc - w + 1;
     /* a line runs on past an edge */
     for(int r = 0; r < 15; r++) {
         int k = r < 7 ? 2 * (r + 1) : r == 7 ? 15 : 2 * (15 - r);
@@ -471,19 +464,20 @@ static void draw_editor(bool with_cursor)
         if(ghost) for(int j = word_start() - start[i]; j < c; j++) col[j] = PC_TEXT;       /* (measured) */
         if(m0 < m1 && m0 < start[i] + n + (i + 1 < nlines) && m1 > start[i]) {     /* the marked stretch */
             int a = m0 > start[i] ? m0 - start[i] : 0, b = m1 - start[i];
-            int xa = x + PY_COL * a, xb = b > n ? at_right(378) : x + PY_COL * b - 1;
+            int xa = x + PY_COL * py_columns(s, a), xb = b > n ? at_right(378) : x + PY_COL * py_columns(s, b) - 1;
             if(xa < 30) xa = 30;
             if(xb > at_right(378)) xb = at_right(378);
             if(xb >= xa) drect(FR_X + xa, FR_Y + y, FR_X + xb, FR_Y + y + PY_ROW - 1, OS_BLACK);
         }
-        for(int j = hs; j < n; j++) {
+        for(int j = 0, k = 0; j < n; j += py_step(s + j, n - j)) {
             if(ghost && j == c) x += PY_COL * (int)strlen(ghost);
-            if(x + PY_COL * j > FR_W - 4 - PY_COL) break;     /* (whole characters only, beside the scroll bar) */
+            if(k < hs) { k += py_columns(s + j, py_step(s + j, n - j)); continue; }
+            if(x + PY_COL * k > FR_W - 4 - PY_COL) break;     /* (whole characters only, beside the scroll bar) */
             int at = start[i] + j;
-            py_char(x + PY_COL * j, y, at >= m0 && at < m1 ? OS_WHITE : py_ink[col[j]], (uint8_t)s[j]);
+            k += py_put(x + PY_COL * k, y, at >= m0 && at < m1 ? OS_WHITE : py_ink[col[j]], s + j, n - j);
         }
         if(ghost) {
-            int gx = 30 + PY_COL * (c - hs), ge = gx + PY_COL * (int)strlen(ghost) - 1;
+            int gx = 30 + PY_COL * (cc - hs), ge = gx + PY_COL * (int)strlen(ghost) - 1;
             for(int j = 0; ghost[j]; j++) py_char(gx + PY_COL * j, y, GHOST, (uint8_t)ghost[j]);
             if(ge >= FR_W) ge = FR_W - 1;
             drect(FR_X + gx, FR_Y + y + 16, FR_X + ge, FR_Y + y + 17, GHOST);
@@ -493,7 +487,7 @@ static void draw_editor(bool with_cursor)
     cut();
     scrollbar(nlines, top);
     tabs();
-    if(with_cursor && !clip) draw_cursor(30 + PY_COL * (c - hs), PY_TOP + PY_ROW * (l - top), over);
+    if(with_cursor && !clip) draw_cursor(30 + PY_COL * (cc - hs), PY_TOP + PY_ROW * (l - top), over);
 }
 static void editor_behind(void) { bool s = strip; draw_editor(false); strip = s; }
 
@@ -1078,10 +1072,10 @@ static void clip_take(bool take_out)
 
 static void move(int k)
 {
-    int l = line_of(cur), c = cur - start[l], to = l;
+    int l = line_of(cur), c = py_columns(ed + start[l], cur - start[l]), to = l;
     switch(k) {
-    case K_LEFT: if(cur > 0) cur--; return;
-    case K_RIGHT: if(cur < ed_n) cur++; return;
+    case K_LEFT: if(cur > 0) cur -= py_back(ed, cur); return;
+    case K_RIGHT: if(cur < ed_n) cur += py_step(ed + cur, ed_n - cur); return;
     case K_UP: to = l - 1; break;
     case K_DOWN: to = l + 1; break;
     case K_PGUP: to = l > top ? top : l - PY_ROWS; if(to < top) top = to < 0 ? 0 : to; break;
@@ -1090,8 +1084,7 @@ static void move(int k)
     if(k == K_UP && l == 0) return;
     if(to >= nlines) to = k == K_DOWN ? l : nlines - 1;
     if(to < 0) to = 0;
-    int n = line_len(to);
-    cur = start[to] + (c < n ? c : n);
+    cur = start[to] + py_place(ed + start[to], line_len(to), c);
     page_on(k, to, nlines);     /* V200HOLD */
 }
 static bool is_move(int k) { return k == K_LEFT || k == K_RIGHT || k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN; }
@@ -1177,7 +1170,7 @@ static void editor(void)
     switch(k) {
     case K_EXE: case K_OK: new_line(); return;
     case K_DEL:
-        if(cur > 0) { cur--; if(put(cur, 1, "", 0)) suggest(); }
+        if(cur > 0) { int n = py_back(ed, cur); cur -= n; if(put(cur, n, "", 0)) suggest(); }
         return;
     case K_AC: delete_all(); return;
     case K_TOOLS: editor_tools(); return;
@@ -1232,8 +1225,19 @@ static void row_put(char c)
         r->room *= 2;
         rows[n_rows - 1] = r;
     }
+    /* V200CHARS: a character of several bytes: its first takes the place of the one that is there (after \r), the others follow */
+    int was = row_at < r->n && ((uint8_t)c & 0xc0) != 0x80 ? py_step(r->s + row_at, r->n - row_at) : 0;
+    if(was != 1) {
+        if(r->n + 1 - was > r->room) {
+            r = realloc(r, sizeof *r + 2 * r->room);
+            if(!r) return;
+            r->room *= 2;
+            rows[n_rows - 1] = r;
+        }
+        memmove(r->s + row_at + 1, r->s + row_at + was, r->n - row_at - was);
+        r->n += 1 - was;
+    }
     r->s[row_at++] = c;
-    if(row_at > r->n) r->n = row_at;
 }
 void py_shell_out(char const *s, int n, bool error)
 {
@@ -1242,8 +1246,8 @@ void py_shell_out(char const *s, int n, bool error)
         if(error && n_rows) rows[n_rows - 1]->kind = SK_ERROR;      /* (measured: the whole row) */
         if(s[i] == '\n') row_open = false;
         else if(s[i] == '\r') row_at = 0;
-        else if(s[i] == '\b') row_at -= row_at > 0;               /* (measured: the next takes its place) */
-        else row_put(s[i] >= ' ' && s[i] <= '~' ? s[i] : ' ');      /* (measured: a space for any other) */
+        else if(s[i] == '\b') { if(row_at > 0 && n_rows) row_at -= py_back(rows[n_rows - 1]->s, row_at); }     /* (measured: the next takes its place) */
+        else row_put((s[i] >= ' ' && s[i] <= '~') || (os_extras && (uint8_t)s[i] >= 0x80) ? s[i] : ' ');      /* (measured: a space for any other) */
     }
 }
 static void row_text(int kind, char const *s)
@@ -1282,19 +1286,20 @@ static void draw_shell(bool with_cursor)
         int x0 = 0;
         uint16_t c = ink[p->kind];
         if(p->kind == SK_IN) { for(int j = 0; j < 3; j++) py_char(PY_COL * j, y, OS_BLACK, '>'); x0 = 30; }
-        int room = w - x0 / PY_COL, off = 0;
+        int room = w - x0 / PY_COL, off = 0, wide = py_columns(p->s, p->n);
         bool left = false, right = false;
         if(i == sh_sel) {
-            int over_by = p->n - (room - 1);
-            off = p->n >= room ? sh_hs : 0;
+            int over_by = wide - (room - 1);
+            off = wide >= room ? sh_hs : 0;
             left = off > 0;
-            right = p->n >= room && off < over_by;
+            right = wide >= room && off < over_by;
             drect(FR_X + x0, FR_Y + y, FR_X + at_right(378), FR_Y + y + PY_ROW - 1, OS_BLACK);
             theme_sel_rect(FR_X + x0, FR_Y + y, FR_X + at_right(378), FR_Y + y + PY_ROW - 1);
             c = OS_WHITE;
         }
-        for(int j = 0; off + j < p->n && x0 + PY_COL * j <= FR_W - 4 - PY_COL; j++)
-            if(i != sh_sel || (j < room - 1 && !(left && !j))) py_char(x0 + PY_COL * j, y, c, (uint8_t)p->s[off + j]);
+        for(int b = py_place(p->s, p->n, off), j = 0; b < p->n && x0 + PY_COL * j <= FR_W - 4 - PY_COL; b += py_step(p->s + b, p->n - b))
+            if(i != sh_sel || (j < room - 1 && !(left && !j))) j += py_put(x0 + PY_COL * j, y, c, p->s + b, p->n - b);
+            else j++;
         int xr = PY_COL * (room - 1) + x0;
         if(left) drect(FR_X + x0, FR_Y + y, FR_X + x0 + 11, FR_Y + y + PY_ROW - 1, OS_BLACK);
         if(right) drect(FR_X + xr - 1, FR_Y + y, FR_X + at_right(378), FR_Y + y + PY_ROW - 1, OS_BLACK);
@@ -1307,11 +1312,18 @@ static void draw_shell(bool with_cursor)
     if(!py_live() || with_cursor || line_n || sh_sel >= 0 || !running) if(page_row(PY_TOP + PY_ROW * (prompt - sh_top), PY_ROW, PY_TOP, TO_TABS)) {
         int y = PY_TOP + PY_ROW * (prompt - sh_top), l = lead(), room = w - 1 - l;
         if(!py_waiting) for(int j = 0; j < 3; j++) py_char(PY_COL * j, y, OS_BLACK, '>');
-        else if(n_rows) for(int j = 0; j < l; j++) py_char(PY_COL * j, y, OS_BLACK, prompt_n > 16 && j == 15 ? '~' : (uint8_t)rows[prompt]->s[j]);
-        if(line_c > line_hs + room) line_hs = line_c - room;
-        if(line_c <= line_hs) line_hs = line_c ? line_c - 1 : 0;
-        for(int j = line_hs; j < line_n && j - line_hs <= room; j++) py_char(PY_COL * (l + j - line_hs), y, OS_BLACK, (uint8_t)line[j]);
-        if(with_cursor && sh_sel < 0) draw_cursor(PY_COL * (l + line_c - line_hs), y, sh_over);
+        else if(n_rows) {
+            row_t const *q = rows[prompt];
+            for(int b = 0, j = 0; j < l && b < q->n; b += py_step(q->s + b, q->n - b))
+                if(prompt_n > 16 && j == 15) { py_char(PY_COL * j, y, OS_BLACK, '~'); break; }
+                else j += py_put(PY_COL * j, y, OS_BLACK, q->s + b, q->n - b);
+        }
+        int at = py_columns(line, line_c);
+        if(at > line_hs + room) line_hs = at - room;
+        if(at <= line_hs) line_hs = at ? at - 1 : 0;
+        for(int b = py_place(line, line_n, line_hs), j = 0; b < line_n && j <= room; b += py_step(line + b, line_n - b))
+            j += py_put(PY_COL * (l + j), y, OS_BLACK, line + b, line_n - b);
+        if(with_cursor && sh_sel < 0) draw_cursor(PY_COL * (l + at - line_hs), y, sh_over);
         page_row_end();
     }
     cut();
@@ -1326,7 +1338,7 @@ static void after(int r)
     running = false;
     if(r == PY_INPUT) {
         running = true;                 /* (measured: no scroll bar while input() waits) */
-        prompt_n = row_open && n_rows ? rows[n_rows - 1]->n : 0;
+        prompt_n = row_open && n_rows ? py_columns(rows[n_rows - 1]->s, rows[n_rows - 1]->n) : 0;
         if(!row_open) { row_add(SK_OUT); row_open = true; }
     }
     else row_open = false;
@@ -1412,7 +1424,7 @@ static void to_editor(void)
 static bool line_put(char const *s, int n)
 {
     int del = 0;
-    if(sh_over) del = line_n - line_c < n ? line_n - line_c : n;
+    if(sh_over) for(int i = 0; i < n && line_c + del < line_n; i++) del += py_step(line + line_c + del, line_n - line_c - del);
     if(line_n - del + n > PY_LINE) return false;
     memmove(line + line_c + n, line + line_c + del, line_n - line_c - del);
     memcpy(line + line_c, s, n);
@@ -1454,6 +1466,12 @@ static void copy_row(void)
 static void shell_enter(void)
 {
     line[line_n] = 0;
+    if(!py_waiting && !line[strspn(line, " ")]) {       /* (nothing typed: a new prompt) */
+        row_text(SK_IN, "");
+        line_n = line_c = line_hs = 0;
+        sh_sel = -1;
+        return;
+    }
     if(!py_waiting) { shell_line(line); return; }
     char t[PY_LINE + 1];
     strcpy(t, line);
@@ -1491,9 +1509,9 @@ static void shell(void)
         if(py_waiting && k != K_LEFT && k != K_RIGHT) return;       /* (measured: nothing) */
         int was = sh_sel, at = sh_sel < 0 ? prompt : sh_sel;
         if(k == K_LEFT || k == K_RIGHT) {
-            if(sh_sel < 0) { if(k == K_LEFT ? line_c > 0 : line_c < line_n) line_c += k == K_LEFT ? -1 : 1; return; }
+            if(sh_sel < 0) { if(k == K_LEFT ? line_c > 0 : line_c < line_n) line_c += k == K_LEFT ? -py_back(line, line_c) : py_step(line + line_c, line_n - line_c); return; }
             row_t const *r = rows[sh_sel];
-            int room = (FR_W - 4) / PY_COL - (r->kind == SK_IN ? 3 : 0), max = r->n >= room ? r->n - (room - 1) : 0;
+            int room = (FR_W - 4) / PY_COL - (r->kind == SK_IN ? 3 : 0), wide = py_columns(r->s, r->n), max = wide >= room ? wide - (room - 1) : 0;
             sh_hs += k == K_LEFT ? -1 : 1;
             if(sh_hs > max) sh_hs = max;
             if(sh_hs < 0) sh_hs = 0;
@@ -1534,7 +1552,7 @@ static void shell(void)
     case K_EXE: case K_OK: shell_enter(); return;
     case K_DEL:
         sh_sel = -1;
-        if(line_c > 0) { memmove(line + line_c - 1, line + line_c, line_n - line_c); line_c--; line_n--; }
+        if(line_c > 0) { int n = py_back(line, line_c); memmove(line + line_c - n, line + line_c, line_n - line_c); line_c -= n; line_n -= n; }
         return;
     case K_AC:
         if(py_waiting) {                /* (measured: the line first, then the script) */

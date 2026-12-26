@@ -18,8 +18,12 @@ so that a script written for Casio's Python prints the same here (tests/pycmptes
   py/modmath.c       + mathmore.h: gcd, lcm, comb, perm, prod, fsum, hypot, dist, cbrt
   extmod/modrandom.c + randmore.h: shuffle, sample, choices, gauss, normalvariate
   extmod/modre.c     re.split() and findall()
+  py/objlist.c       sort() is a stable merge sort: equal ones keep their order, and a list in order already is quick
+  py/mpprint.c objstr.c  "{:,}" and "{:_}" of a decimal
+  py/modbuiltins.c   round() asks an object's __round__ (Fraction)
+  lib/re1.5/         {n} {n,} {n,m} in a pattern; jumps of two bytes, so a long pattern is no longer "too complex"
   AC stops what runs for long inside one call (mpy129_work() in port.c), and what is too deep for the scripts' stack is an
-  error: py/compile.c mpprint.c mpz.c obj.c objtuple.c runtime.c, extmod/modre.c
+  error: py/compile.c objlist.c objstr.c mpprint.c mpz.c obj.c objtuple.c runtime.c, extmod/modre.c
 port.c (the start, a line run, the clock, the Shell as sys.stdout), modfiles.c (open(), os, os.path), modcasioplot.c,
 mathmore.h, randmore.h, mpconfigport.h, mphalport.h, modtime_cg.h, mpy129.h: CG100+'s own.
 pylib/: CG100+'s own modules written in Python: statistics, datetime, itertools, functools, string, fractions. pylib.c is

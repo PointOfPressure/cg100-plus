@@ -20,6 +20,12 @@ enum { PC_TEXT, PC_WORD, PC_CLASS, PC_NUMBER, PC_OP, PC_COMMENT, PC_STRING, PC_T
 extern uint16_t const py_ink[];
 int py_colour(char const *s, int n, int state, uint8_t *col);
 void py_char(int x, int y, uint16_t c, unsigned ch);     /* frame coordinates */
+/* V200CHARS: with the + on a text is UTF-8: a character may be several bytes and is one column (off, as Casio's: a byte each) */
+int py_step(char const *s, int n);          /* the bytes of the character at s, n left */
+int py_back(char const *s, int at);         /* ... of the one before s[at] */
+int py_columns(char const *s, int n);       /* the columns s[0..n) takes */
+int py_place(char const *s, int n, int col);    /* the byte at column col (n: past the end) */
+int py_put(int x, int y, uint16_t c, char const *s, int n);     /* the character at s drawn; its columns */
 /* Casio's table (Catalog and the suggestions), read from the OS in flash; 0: another OS, no table */
 typedef struct { char const *pre, *post, *label, *all; uint32_t mask; } py_word_t;
 enum { PW_BUILTIN = 1, PW_MATH = 2, PW_SYMBOL = 4, PW_RANDOM = 8, PW_CASIOPLOT = 0x10, PW_PYPLOT = 0x20, PW_TURTLE = 0x40,
@@ -58,6 +64,7 @@ int py_app_call(int (*f)(void));
 //--- py_fs.c --------------------------------------------------------------------------------
 extern bool py_files_changed;
 #define FX_PATH 92                      /* the longest path of a script's file: folders three deep */
+bool py_ac(void);                       /* AC stops the script: asked for inside a long call of its (py_run.c) */
 bool py_fs_path(char const *path, char *out);       /* out: FX_PATH + 1 */
 
 //--- python.c, for py_run.c -----------------------------------------------------------------

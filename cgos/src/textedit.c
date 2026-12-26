@@ -6,7 +6,7 @@
    - SHIFT 0 marks from the cursor on: OK copies, DEL cuts; SHIFT . pastes. SHIFT BACK and SHIFT OK: Undo and Redo.
      SHIFT LEFT, RIGHT: the row's ends. As in Python.
    - A file keeps its way of ending lines (a PC's CR LF) and every byte that was not edited, letters the calculator
-     cannot show too ("?" on the screen).
+     cannot show too (an empty box on the screen).
    - Saved with TOOLS > Save, or when it is left (asked). On a pause and at power-off what is not saved goes to
      CG100P.DFT, not to the file; Memory asks about it the next time (ted_restore). */
 #include "os.h"
@@ -58,19 +58,24 @@ bool ted_is_text(char const *b, int n)
     return true;
 }
 
-/* the bytes of the character at p: a whole UTF-8 one, or 1 */
+/* the bytes of the character at p, as people see it (cudb_next: its accents and all) */
 static int len_at(int p)
 {
-    uint8_t c = (uint8_t)tb[p];
-    int n = c >= 0xf0 ? 4 : c >= 0xe0 ? 3 : c >= 0xc2 ? 2 : 1;
-    if(c < 0x80 || c > 0xf4 || p + n > tn) return 1;
-    for(int i = 1; i < n; i++) if(((uint8_t)tb[p + i] & 0xc0) != 0x80) return 1;
-    return n;
+    char o[4];
+    int k;
+    if(p + 1 >= tn || (uint8_t)tb[p + 1] < 0x80) return 1;
+    return cudb_next(tb + p, tn - p, o, &k);
 }
+/* the character before p. From an ASCII one on, which always starts one (a long stretch without: from 200 bytes back) */
 static int before(int p)
 {
-    for(int k = 4; k > 1; k--) if(p >= k && len_at(p - k) == k) return p - k;
-    return p > 0 ? p - 1 : 0;
+    if(p <= 1) return 0;
+    if((uint8_t)tb[p - 1] < 0x80) return p - 1;
+    int a = p - 1;
+    while(a > 0 && p - a < 200 && (uint8_t)tb[a] >= 0x80) a--;
+    while(a < p - 1 && ((uint8_t)tb[a] & 0xc0) == 0x80) a++;
+    for(int n; a + (n = len_at(a)) < p; ) a += n;
+    return a;
 }
 /* ... and what is drawn for it */
 static void shown(int p, int n, char *out)
@@ -184,9 +189,11 @@ typedef struct { int32_t at, out, in; } change_t;
 #define UNDO_BYTES 32768
 static char *undo_buf;
 static int undo_n, undo_at;
+static int undo_saved;                  /* undo_at when the text was the file's; -1: no Undo leads there */
 static void note(int at, char const *out, int nout, char const *in, int nin)
 {
-    if(!undo_buf && !(undo_buf = malloc(UNDO_BYTES))) return;
+    if(!undo_buf && !(undo_buf = malloc(UNDO_BYTES))) { undo_saved = -1; return; }
+    if(undo_saved > undo_at) undo_saved = -1;       /* (it was a Redo away) */
     int const head = (int)sizeof(change_t), need = nout + nin + 2 * head;
     undo_n = undo_at;
     change_t l;
@@ -196,19 +203,21 @@ static void note(int at, char const *out, int nout, char const *in, int nin)
             char *p = undo_buf + undo_n - l.in - 2 * head;
             memcpy(p + head + l.in, in, nin);
             l.in += nin;
+            if(undo_saved == undo_n) undo_saved = -1;
             memcpy(p, &l, sizeof l);
             memcpy(p + head + l.in, &l, sizeof l);
             undo_at = undo_n += nin;
             return;
         }
     }
-    if(need > UNDO_BYTES) { undo_n = undo_at = 0; return; }
+    if(need > UNDO_BYTES) { undo_n = undo_at = 0; undo_saved = -1; return; }
     while(undo_n + need > UNDO_BYTES) {             /* the oldest goes */
         change_t c;
         memcpy(&c, undo_buf, sizeof c);
         int l = c.in + c.out + 2 * head;
         memmove(undo_buf, undo_buf + l, undo_n - l);
         undo_n -= l;
+        undo_saved = undo_saved >= l ? undo_saved - l : -1;
     }
     change_t c = { at, nout, nin };
     char *p = undo_buf + undo_n;
@@ -248,6 +257,7 @@ static void undo(bool redo)
     if(redo) swap_in(c.at, c.out, b + c.out, c.in);
     else swap_in(c.at, c.in, b, c.out);
     undo_at += redo ? l : -l;
+    dirty = undo_at != undo_saved;
 }
 
 //--- the screen --------------------------------------------------------------------------------
@@ -271,6 +281,7 @@ static void draw_with(bool cursor)
     drect(FR_X + 16, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     bopti_image_t const *img = shift ? &img_mod_shift : marking ? &img_mod_clip : letters ? &img_mod_alock : NULL;
     if(cursor && img) dsubimage(FR_X + 16, FR_Y, img, 0, 0, 23, 23, DIMAGE_NONE);
+    if(cursor && img == &img_mod_alock && (letter_case == 2 || (letter_case == 0 && !sentence_start()))) os_mod_small(true);
     char const *m = letters ? cases[letter_case] : "123";
     int mx = at_right(376) - os_text_width(OSF_MENU, m);
     os_text(FR_X + mx, FR_Y + 3, OSF_MENU, OS_WHITE, m);
@@ -280,7 +291,7 @@ static void draw_with(bool cursor)
     else {
         char t[sizeof title + 2];
         snprintf(t, sizeof t, "%s%s", dirty ? "*" : "", title);
-        while(os_text_raw_width(OSF_MENU, t) > mx - 50 && t[1]) t[strlen(t) - 1] = 0;
+        while(os_text_raw_width(OSF_MENU, t) > mx - 50 && t[1]) cudb_chop(t);
         os_text_raw(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, t);
     }
     int m0 = !marking ? -1 : mark < cur ? mark : cur, m1 = !marking ? -1 : mark < cur ? cur : mark;
@@ -349,7 +360,7 @@ static bool take(char const *b, int n)
     crlf = lf && lf == both;
     tn = 0;
     for(int i = 0; i < n; i++) if(!(crlf && b[i] == '\r' && i + 1 < n && b[i + 1] == '\n')) tb[tn++] = b[i];
-    cur = top = undo_n = undo_at = nrow = 0;
+    cur = top = undo_n = undo_at = undo_saved = nrow = 0;
     want_x = -1;
     dirty = changed = marking = shift = false;
     letters = true;
@@ -377,6 +388,7 @@ static void forget_draft(void) { if(drafted) file_delete(DRAFT); drafted = false
 static void keep_draft(void)
 {
     int n = 0;
+    if(!dirty && changed) { forget_draft(); changed = false; }       /* (Undo has taken it all back) */
     if(!dirty || !changed) return;
     char *b = file_bytes(&n);
     int h = 5 + (int)strlen(path) + 1;
@@ -399,6 +411,7 @@ static bool save(void)
     free(b);
     if(r < 0) { popup_message3("Not saved", "Storage full, or the", "name is too long.", draw); return false; }
     dirty = changed = false;
+    undo_saved = undo_at;
     forget_draft();
     return true;
 }
@@ -500,7 +513,6 @@ static void take_mark(bool cut)
     if(cut) put(a, n, "", 0);
 }
 
-static int low(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
 static void find(bool ask)
 {
     if(ask || !word[0]) {
@@ -508,11 +520,9 @@ static void find(bool ask)
         if(!popup_filename("Find:", w, 20, draw)) return;
         strcpy(word, w);
     }
-    int n = (int)strlen(word);
     for(int i = 1; i <= tn; i++) {              /* from after the cursor, round to it */
-        int p = (cur + i - (ask ? 1 : 0)) % (tn ? tn : 1), k = 0;
-        while(k < n && p + k < tn && low((uint8_t)tb[p + k]) == low((uint8_t)word[k])) k++;
-        if(k == n) { cur = p; want_x = -1; return; }
+        int p = (cur + i - (ask ? 1 : 0)) % (tn ? tn : 1);
+        if(((uint8_t)tb[p] & 0xc0) != 0x80 && cudb_here(tb + p, tn - p, word)) { cur = p; want_x = -1; return; }
     }
     popup_message("Not found", word, draw);
 }
@@ -658,6 +668,7 @@ bool ted_restore(void (*behind)(void))
     if(r == 0 && take(b + h, n - h)) {
         set_path(b + 5);
         dirty = drafted = true;
+        undo_saved = -1;
         free(b);
         return edit();
     }

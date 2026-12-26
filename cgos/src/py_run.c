@@ -5,6 +5,7 @@
    the screen when the script ends, until BACK or AC; an error, or input(), brings the Shell back. */
 #include "python.h"
 #include "osfont.h"
+#include "cudb.h"
 #include "parts.h"
 #include "elog.h"
 #include <stdlib.h>
@@ -140,6 +141,9 @@ void py_stop(void)
     py_waiting = py_drawn = false;
 }
 
+/* the steps left until the interpreter looks at AC (mpy129/port.c); here, since the tick's interrupt sets it (keywait.c) */
+int volatile mpy129_ticks;
+
 static uint32_t busy_at;
 static int turn;
 static bool stopped;
@@ -151,6 +155,9 @@ static int go(void)
 {
     busy_at = cg_ms();
     stopped = false;
+#ifndef M2_HOST
+    os_script_on(true);
+#endif
     while(1) {
         to_script();
         if(want == W_CALL) w_n = w_call();
@@ -167,6 +174,7 @@ static int go(void)
     py_waiting = want == W_INPUT;
     if(py_waiting || !mpy_ok) py_drawn = false;
 #ifndef M2_HOST
+    os_script_on(false);
     os_keys_taken();                    /* what was pressed meanwhile was the script's */
 #endif
     return py_waiting ? PY_INPUT : PY_DONE;
@@ -252,6 +260,14 @@ void mpy_app_sleep(int ms) { waited_at = cg_ms(); cg_nap(ms, 10); }      /* (a k
 #endif
 uint32_t mpy_app_clock(void) { return os_rtc_s(); }
 
+bool py_ac(void)
+{
+#ifndef M2_HOST
+    if(os_script_ac() || os_off_asked()) stopped = true;
+#endif
+    return stopped;
+}
+
 /* AC, looked for every few milliseconds */
 bool mpy_app_ac(void)
 {
@@ -270,9 +286,10 @@ bool mpy_app_ac(void)
     if(now - last >= 10) {
         last = now;
         keys_update();
-        if(key_down(K_AC) || os_off_asked()) stopped = true;
+        if(os_script_ac() || os_off_asked()) stopped = true;
         /* V200POWER: a script that only waits for someone: Auto Power Off as on any screen; it goes on at ON */
         if(plus && !stopped && now - waited_at < 1000 && os_script_off_due()) { py_app_call(os_script_off); waited_at = busy_at = cg_ms(); }
+        else if(plus && !stopped && os_script_save_due()) { py_app_call(os_script_save); busy_at = cg_ms(); }
     }
 #endif
     if((int)(now - busy_at) >= 200 && !(plus && os_dimmed())) {     /* V200POWER: nothing turns on a dimmed screen */
@@ -320,9 +337,17 @@ void mpy_draw_text(int x, int y, char const *s, uint16_t c, int size)
     if(!keep) return;
     memcpy(keep, at, n);
     for(int r = y; r < y1; r++) memcpy(at + DWIDTH * (r - y), canvas + DRAW_W * r, DRAW_W * 2);
-    char one[2] = { 0, 0 };
-    for(; *s && x < DRAW_W; s++) {
-        one[0] = *s >= ' ' && *s <= '~' ? *s : ' ';     /* (measured: a space for any other) */
+    for(int left = (int)strlen(s), len; *s && x < DRAW_W; s += len, left -= len) {
+        char one[4] = { *s >= ' ' && *s <= '~' ? *s : ' ' };    /* (measured: a space for any other) */
+        int k = 1;
+        len = 1;
+        if(os_extras && left > 1 && (uint8_t)s[1] >= 0x80 && f != OSF_SMALL && *s >= ' ') len = cudb_next(s, left, one, &k);
+        else if(os_extras && (uint8_t)*s >= 0x80) {
+            len = cudb_next(s, left, one, &k);
+            /* (V200CHARS: Casio's small letters have accents, no other sign) */
+            if(f == OSF_SMALL && !(k == 2 && ((uint8_t)*one == 0xe5 || (uint8_t)*one == 0xe6) && (uint8_t)one[1] <= 0x25)) { one[0] = ' '; k = 1; }
+        }
+        one[k] = 0;
         x = os_text_raw(x, 0, f, c, one);
     }
     for(int r = y; r < y1; r++) memcpy(canvas + DRAW_W * r, at + DWIDTH * (r - y), DRAW_W * 2);

@@ -263,6 +263,18 @@ int popup_typed = -1;
 bool popup_right_picks = true;          /* v110g3d: off, RIGHT, LEFT and TOOLS do nothing (3D Graph's "Type:", measured) */
 bool popup_settings_key;                /* v110g3d: the SETTINGS key closes the list (Settings itself, measured) */
 int popup_from;
+/* The status bar's ALPHA icon (lock: A-LOCK's), drawn there already: a small a in place of its A: Python, Memory's text editor.
+   (the OS's: one bit a pixel, 10 rows) */
+void os_mod_small(bool lock)
+{
+    static uint16_t const al[10] = { 0x7e00, 0xff00, 0xc300, 0x0300, 0x3f00, 0x7f00, 0xe300, 0xc300, 0xff00, 0x7d00 };   /* the lock's, 8 wide */
+    static uint16_t const a1[10] = { 0x3f00, 0x7f80, 0x6180, 0x0180, 0x1f80, 0x3f80, 0x7180, 0x6180, 0x7fc0, 0x3ec0 };
+    int x = FR_X + 16, y = FR_Y, x0 = x + (lock ? 3 : 5);
+    drect(x0, y + 4, x + (lock ? 11 : 16), y + 17, OS_WHITE);
+    if(lock) drect(x + 12, y + 14, x + 12, y + 17, OS_WHITE);
+    for(int r = 0; r < 10; r++) for(int i = 0; i < 10; i++) if((lock ? al : a1)[r] >> (15 - i) & 1) dpixel(x0 + i + (lock ? 2 : 1), y + 8 + r, OS_BLACK);
+}
+
 int popup_ask_title_y = 45;
 bool popup_ask_stretched;       /* V101SHEET2: the stretched panel with another title row (Delete Sheet?) */
 bool popup_ask_framed;          /* V1DB: popup_frame's panel with the title at 45 (Database's Init All Atomic) */
@@ -1494,7 +1506,7 @@ char const *popup_filename_title;
 /* the dialog's panel, its words and the name (V101SHEET2: also drawn again, dimmed, under the
    question that follows it: popup_filename_again) */
 static char const *fn_label, *fn_title;
-static char fn_name[24];
+static char fn_name[FILE_NAME_MAX + 1];
 static void (*fn_behind)(void);
 char const *popup_filename_foot;    /* V110GEOM: os.h */
 bool popup_filename_space;          /* V200NOTEFIND: [.] types a space (My files' words), and the foot is no Input Symbol */

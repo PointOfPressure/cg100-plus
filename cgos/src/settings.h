@@ -152,6 +152,9 @@ enum {
        lists scroll (menuanim.c). SI_MENUANIM is for screens, menus and popups alone. Appended: a file without it as its Menu Animations were:
        Off is Off, any style On */
     SI_SELANIM,
+    /* V200ONEASK: 1: "What do you study?" is answered, in the installer (CGSUBJ.TXT) or here: the welcome tour doesn't ask it again. Not a row. Appended:
+       older files load as 0, not answered */
+    SI_SUBJASKED,
     SI_COUNT
 };
 

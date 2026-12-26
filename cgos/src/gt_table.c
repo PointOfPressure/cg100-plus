@@ -716,7 +716,12 @@ void gt_table_key(int k)
 char const *gt_table_invalid_why(void)
 {
     static char t[40];
-    if(!os_extras || !set_reasons) return NULL;
+    if(!os_extras) return NULL;
+    for(int i = 0, n = 0; i <= gt_nfn; i++) {       /* CRITGRAPHFIX: said always: Casio's three words are about other types */
+        if(i == gt_nfn) { if(n) return "An equation has no table"; break; }
+        if(gt_fn[i].on && !m2_empty(gt_fn[i].e)) { if(gt_fn[i].type != GT_EQ) break; n++; }
+    }
+    if(!set_reasons) return NULL;
     for(int i = 0; i < gt_nfn; i++) {
         if(!gt_fn[i].on || m2_empty(gt_fn[i].e)) continue;
         if(gt_fn[i].type == GT_X || (gt_fn[i].type == GT_Y && gt_has_form(i))) {
@@ -729,6 +734,12 @@ char const *gt_table_invalid_why(void)
 
 bool gt_table_invalid(void)
 {
+    /* CRITGRAPHFIX (+ on): equations alone: a table of x and nothing beside it; with a row that has one, that row's */
+    if(os_extras) {
+        int n = 0, eq = 0;
+        for(int i = 0; i < gt_nfn; i++) if(gt_fn[i].on && !m2_empty(gt_fn[i].e)) { n++; eq += gt_fn[i].type == GT_EQ; }
+        if(eq && eq == n) return true;
+    }
     for(int i = 0; i < gt_nfn; i++) {
         if(!gt_fn[i].on || m2_empty(gt_fn[i].e)) continue;
         if(gt_fn[i].type == GT_X) return true;

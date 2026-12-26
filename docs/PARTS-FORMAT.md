@@ -8,7 +8,8 @@ The sizes and the list still move: read them from parts.json, never from this pa
   that starts 1.0.x (it is under the loader's 0x370000 bytes, so it is copied to RAM as before). No new mpm.bin, no OS write.
 - Each subject is a file of its own beside it, in the root of the storage: CG*.CGP (8.3 names). The loader's menu doesn't list them.
 - There is one build. People differ only in which .CGP files are on the calculator, and in the subjects and exam boards they take.
-- The installer can ask "What do you study?" itself and put the answers beside the parts, as CGSUBJ.TXT. CG100+ then doesn't ask again.
+- The installer can ask "What do you study?" itself and put the answers beside the parts, as CGSUBJ.TXT. CG100+ then doesn't ask at all:
+  its welcome has no such page, now or later. Without the file it asks, once.
 - Core and parts fit each other only when they are of the same build: they carry the same set id (8 hex digits).
 
 ## Asking "What do you study?"
@@ -42,8 +43,9 @@ A text file in the root of the storage, beside the parts. At most 400 bytes, ASC
 - Then a line for each subject the person takes: its name from the table, and =board where there is a choice. Small or capital letters.
 - A subject that is not in the file is not taken: the file is the whole list, not a change to it.
 - No board, or one the subject hasn't got: the subject's first (aqa).
-- A line CG100+ doesn't know is passed over (a newer installer's). If it knows none of them, nothing changes.
-- When: CG100+ reads it once, at the next start: at a first start its welcome shows the answers ticked, later they are simply in the settings. It saves them
+- A line CG100+ doesn't know is passed over (a newer installer's). If it knows none of them, nothing changes, and CG100+ asks itself.
+- The first line alone (its line end too): the person takes none of them. That is an answer as well. No file means "not asked".
+- When: CG100+ reads it once, at the next start. It saves the answers with its settings, and that they were given,
   and then deletes the file. If the calculator loses power between the two, it reads the file again: the answers are the same.
 - While CG100+'s extras are switched off (System > CG100+), the file waits.
 - Write it after the parts and before CGOS.g3a. Write it only when the person has chosen something in the installer: an update that only brings new files
@@ -136,6 +138,7 @@ There is no giac build any more (v200giac): CGOS-giac.g3a and its parts are gone
   Geometry and Financial. parts.json says subject, level and boards. CGSUBJ.TXT, the installer's answers, is new. The part files' format did not change.
 - 24 Dec 22:15: "how it is packed" is 2 since the parts are packed with CG100+'s own method (they were LZ4, 1). The number for giac's part below is not settled:
   the job that brings it wrote 2 for "not packed" before this. An installer doesn't need the number: the CRCs are over the bytes as they are in the file.
+- 26 Dec (v200oneask): with CGSUBJ.TXT there CG100+ doesn't ask "What do you study?" any more (it showed the page, ticked). Its first line alone is an answer: none.
 
 ## CGGIAC.CGP: giac, a part with a mark of its own
 - In parts.json its entry has two more fields: "mark": "GIACRUN1" and "storage": "15 MB", and a "version" of its own.

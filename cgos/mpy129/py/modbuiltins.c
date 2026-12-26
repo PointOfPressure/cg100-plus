@@ -504,6 +504,12 @@ static mp_obj_t mp_builtin_round(size_t n_args, const mp_obj_t *args) {
         }
         #endif
     }
+    mp_obj_t own[3];            // (CG100+: a Fraction rounds itself, exactly)
+    mp_load_method_maybe(o_in, MP_QSTR___round__, own);
+    if (own[0] != MP_OBJ_NULL) {
+        own[2] = n_args > 1 ? args[1] : MP_OBJ_NULL;
+        return mp_call_method_n_kw(n_args - 1, 0, own);
+    }
     #if MICROPY_PY_BUILTINS_FLOAT
     mp_float_t val = mp_obj_get_float(o_in);
     if (n_args > 1) {

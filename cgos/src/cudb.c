@@ -105,10 +105,14 @@ static int add_index(int where)
 static int by_title(void const *a, void const *b)
 {
     cudb_entry_t const *x = a, *y = b;
-    /* a name only in letters the calculator lacks ("??") goes last, not first */
+    /* a name in letters the calculator lacks goes last */
     bool qx = x->raw == RAW_WIDE, qy = y->raw == RAW_WIDE;
     if(qx != qy) return qx ? 1 : -1;
-    int c = cudb_natcmp(x->title, y->title);
+    char a1[3 * CUDB_TITLE], b1[3 * CUDB_TITLE];       /* V200CHARS: by their plain letters: after d comes e with its accent */
+    cudb_plain(x->title, a1, sizeof a1);
+    cudb_plain(y->title, b1, sizeof b1);
+    int c = cudb_natcmp(a1, b1);
+    if(!c) c = cudb_natcmp(x->title, y->title);
     return c ? c : cudb_natcmp(x->file, y->file);
 }
 
@@ -325,7 +329,7 @@ static void cut_to(char *s, int w)
         if(at > w) break;
         n += k;
     }
-    while(n && s[n - 1] == ' ') n--;
+    while(n && s[n - 1] == ' ' && !(n > 1 && (uint8_t)s[n - 2] >= 0xe5)) n--;       /* (the second byte of Casio's y with two dots is a space's) */
     strcpy(s + n, DOTS);
 }
 
@@ -1030,14 +1034,13 @@ static void view_note(cudb_entry_t const *e)
 
 static void cell_text(char const *b, int n, cudb_csv_t const *t, int r, int c, char *out, int size)
 {
-    char raw[CUDB_CELL * 4 + 8];
+    char raw[CUDB_CELL * 4 + 160];          /* (accents apart, emoji of five parts) */
     cudb_csv_cell(b, n, t, r, c, raw, sizeof raw);
     char tmp[CUDB_CELL * 2 + 8];
     cudb_text(raw, (int)strlen(raw), tmp, sizeof tmp);
     /* at most CUDB_CELL characters */
-    int k = 0, i = 0;
-    while(tmp[i] && k < CUDB_CELL) { i += cudb_char_len(tmp + i); k++; }
-    if(i >= size) i = size - 1;
+    int k = 0, i = 0, l;
+    while(tmp[i] && k < CUDB_CELL && i + (l = cudb_char_len(tmp + i)) < size) { i += l; k++; }
     memcpy(out, tmp, i);
     out[i] = 0;
 }
@@ -1144,7 +1147,7 @@ static void draw_table(void)
             if(lit) fill(x, y, x + w[c] - 1, y + 19, OS_BLACK);
             else if(fnd.n && hit_of(r, c, false) >= 0) fill(x, y, x + w[c] - 1, y + 19, MARK);
             cell_marked(r, c, s, sizeof s);
-            for(int m = (int)strlen(s); m > 0 && os_text_raw_width(OSF_MENU, s) > w[c] - 8; ) s[--m] = 0;   /* (never over the next column) */
+            while(s[0] && os_text_raw_width(OSF_MENU, s) > w[c] - 8) cudb_chop(s);      /* (never over the next column) */
             double v;
             int tx = x + 4;
             if(cudb_cell_number(t, s, &v)) tx = x + w[c] - 6 - os_text_raw_width(OSF_MENU, s);
@@ -1199,7 +1202,8 @@ static void view_table(cudb_entry_t const *e)
             char s[CUDB_CELL * 2 + 8];
             cell_text(b, n, t, r, c, s, sizeof s);
             /* (every row: a long number far down must fit too; only the longest are measured) */
-            int len = (int)strlen(s);
+            int len = 0;
+            for(int i = 0; s[i]; i += cudb_char_len(s + i)) len++;
             if(len + 2 < longest) continue;
             if(len > longest) longest = len;
             int k = os_text_raw_width(OSF_MENU, s) + 10 + (r < f);
@@ -1615,6 +1619,23 @@ static int args(mp_t *p, expr_t **out, int max)
 
 static void free_all(expr_t **v, int n) { for(int i = 0; i < n; i++) if(v[i]) m2_free(v[i]); }
 
+/* V200CHARS: a sign or a letter past ASCII at p, as Casio's character (0: none, or one that the maths font has not); *len its
+   bytes. op: it stands between two operands */
+static uint16_t sign_at(mp_t *p, int *len, bool *op)
+{
+    char o[4];
+    int k;
+    if(p->s >= p->e || (uint8_t)*p->s < 0x80) return 0;
+    *len = cudb_next(p->s, (int)(p->e - p->s), o, &k);
+    if(k != cudb_char_len(o) || k < 1) return 0;
+    uint16_t c = k == 2 ? (uint16_t)((uint8_t)o[0] << 8 | (uint8_t)o[1]) : (uint8_t)o[0];
+    if(c == 0xd8 || c >> 8 == 0xe8) return 0;
+    *op = strchr("-*:<>/|~", c < 0x80 ? c : ' ') || (c >= 0x10 && c <= 0x13) || c == 0xa9 || c == 0xb9 || c == 0xe5be || c == 0xe5bf || c == 0xe6aa
+        || (c >= 0xe690 && c <= 0xe699) || (c >= 0xe6b0 && c <= 0xe6b6) || (c >= 0xe6bd && c <= 0xe6ca) || c == 0xe6ce || c == 0xe6cf
+        || (c >= 0xe6d1 && c <= 0xe6dc);
+    return c;
+}
+
 /* one operand into e: a number, a name, a function, a bracket; returns false at none */
 static bool operand(mp_t *p, expr_t *e, bool *group)
 {
@@ -1636,6 +1657,31 @@ static bool operand(mp_t *p, expr_t *e, bool *group)
         put(e, ')');
         m2_free(in);
         *group = true;
+        return true;
+    }
+    if((uint8_t)c >= 0x80) {
+        int len, k;
+        bool op;
+        uint16_t code = sign_at(p, &len, &op);
+        if(!code) {                             /* a half in one character: a fraction */
+            char o[4], w[12];
+            len = cudb_next(p->s, (int)(p->e - p->s), o, &k);
+            o[k] = 0;
+            cudb_plain(o, w, sizeof w);
+            char *bar = strchr(w, '/');
+            if((uint8_t)o[0] != 0xe8 || !bar || !bar[1]) return false;
+            expr_t *a = m2_new(NULL, 0, false), *b = m2_new(NULL, 0, false);
+            for(char *q = w; a && b && *q; q++) if(q != bar) put(q < bar ? a : b, (uint8_t)*q);
+            if(a && b) put_tpl(e, IT_FRAC, a, b, NULL, NULL);
+            else p->bad = true;
+            if(a) m2_free(a);
+            if(b) m2_free(b);
+            p->s += len;
+            return !p->bad;
+        }
+        if(op) return false;
+        p->s += len;
+        put(e, code);
         return true;
     }
     static struct { char const *name; int tok; } const fns[] = {
@@ -1770,7 +1816,10 @@ static expr_t *seq(mp_t *p, char stop)
             { "<=", 0x10 }, { ">=", 0x12 }, { "<>", 0x11 }, { "+", '+' }, { "-", '-' }, { "*", 0xA9 },
             { "=", '=' }, { "<", '<' }, { ">", '>' }, { "!", '!' }, { ".", '.' },
         };
-        bool found = false;
+        bool found = false, op;
+        int len;
+        uint16_t sign = sign_at(p, &len, &op);
+        if(sign && op) { p->s += len; put(e, sign); continue; }
         for(unsigned i = 0; i < sizeof ops / sizeof *ops; i++) if(at(p, ops[i].w)) {
             uint16_t code = ops[i].code;
             p->s += strlen(ops[i].w);
@@ -1805,6 +1854,28 @@ expr_t *cudb_math(char const *s, int n)
 //--- Fuzz test (simulator only: sim --cudb-fuzz SEED N; tests/v1dbtest.py builds it with ASan) -----
 
 #ifdef M2_HOST
+/* V200CHARS: sim --cudb-chars: each line of stdin as the menu font shows it: "BYTES|WIDTH|its 18 rows in hex, 0 to 47 columns|its
+   plain letters"; a line's bytes as they are, however broken (tests/v200charstest.py) */
+int cudb_chars(void)
+{
+    char in[600], t[600], q[600];
+    while(fgets(in, sizeof in, stdin)) {
+        int n = (int)strcspn(in, "\n");
+        cudb_text(in, n, t, sizeof t);
+        cudb_plain(t, q, sizeof q);
+        for(int i = 0; t[i]; i++) printf("%02x", (uint8_t)t[i]);
+        printf("|%d|", os_text_raw_width(OSF_MENU, t));
+        drect(0, 0, DWIDTH - 1, 20, 0xffff);
+        os_text_raw(0, 0, OSF_MENU, 0, t);
+        for(int y = 0; y < 18; y++) {
+            unsigned long long v = 0;
+            for(int x = 0; x < 48; x++) v = v << 1 | (gint_vram[DWIDTH * y + x] == 0);
+            printf("%s%012llx", y ? " " : "", v);
+        }
+        printf("|%s\n", q);
+    }
+    return 0;
+}
 static uint32_t rs;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 
