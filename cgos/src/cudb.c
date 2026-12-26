@@ -501,6 +501,20 @@ static bool delete_entry(cudb_entry_t const *e)
     return true;
 }
 
+/* the lit file, asked first. CRITSUBJECTSFIX: which file, as the OS names one before "Overwrite OK?"; DEL asks too */
+static void delete_lit(void)
+{
+    static char const *const ok[2] = { "OK", "Cancel" };
+    char name[2 * CUDB_TITLE + 4], ask[2 * CUDB_TITLE + 16];
+    snprintf(name, sizeof name, "%s", ent[shown[sel]].title);
+    cut_to(name, 270);
+    snprintf(ask, sizeof ask, "[%s]\nDelete?", name);
+    if(popup_ask(ask, ok, 2, redraw_list) != 0) return;
+    delete_entry(&ent[shown[sel]]);
+    read_index(false);
+    filter();
+}
+
 static void tools(void)
 {
     static char const *const t[3] = { "Search", "Delete", "Add files" };
@@ -512,19 +526,7 @@ static void tools(void)
     int r = popup_list("Tools", it, 3, 0, redraw_list);
     popup_whole_frame = whole;
     if(r == 0 && nent) search(0);
-    if(r == 1 && nshown) {
-        static char const *const ok[2] = { "OK", "Cancel" };
-        /* CRITSUBJECTSFIX: which file, as the OS names one before "Overwrite OK?" */
-        char name[2 * CUDB_TITLE + 4], ask[2 * CUDB_TITLE + 16];
-        snprintf(name, sizeof name, "%s", ent[shown[sel]].title);
-        cut_to(name, 270);
-        snprintf(ask, sizeof ask, "[%s]\nDelete?", name);
-        if(popup_ask(ask, ok, 2, redraw_list) == 0) {
-            delete_entry(&ent[shown[sel]]);
-            read_index(false);
-            filter();
-        }
-    }
+    if(r == 1 && nshown) delete_lit();
     if(r == 2) add_files_screen();
 }
 
@@ -583,6 +585,7 @@ bool cudb_run(void)
         else if((k == K_OK || k == K_EXE) && !nent) add_files_screen();
         if(go_home) break;
         if(k == K_TOOLS) tools();
+        if(k == K_DEL && nshown) delete_lit();
         if(go_home) break;
         char c = key_letter(k);
         if(c && nent) search(c);
@@ -1574,9 +1577,9 @@ static void add_files_draw(int cable)
     };
     char const *const *t = cable < 0 ? home : now;
     for(int i = 0; i < 5; i++)
-        os_text(pxx(12), pxy(48 + 20 * i), OSF_MENU, OS_BLACK, t[i]);
+        os_text(pxx(12), pxy(50 + 20 * i), OSF_MENU, OS_BLACK, t[i]);
     /* (CRITSUBJECTSFIX: said here, not only once a PDF is on it) */
-    os_text(pxx(12), pxy(152), OSF_MENU, GREY, "Convert PDFs on a PC with Casio Unlocked.");
+    os_text(pxx(12), pxy(153), OSF_MENU, GREY, "Convert PDFs on a PC with Casio Unlocked.");
     if(cable == 0) os_text(pxx(12), pxy(176), OSF_MENU, BLUE, "Waiting for the cable...");
     if(cable == 1) os_text(pxx(12), pxy(176), OSF_MENU, BLUE, "Plugged in. Press EXE to start");
 }

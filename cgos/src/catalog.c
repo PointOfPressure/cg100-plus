@@ -3925,12 +3925,24 @@ static bool others_list(char const *q, bool on)
     return true;
 }
 
-/* CRITSUBJECTSFIX: one word, and a subject's tool named so (RESISTOR: Resistors Together) under rows that only have a word like it among their key words
-   (deforce(): resistance): the tool goes over those. One whose name is the word itself (BINARY: Binary, Denary, Hex) goes over the apps, the
-   types of question and the other tools too, but none that begins with it. What maths has for exactly that word stays where it is (QUOTIENT: diff()) */
+static char const *row_named(int it, char const **keys);
+/* CRITSUBJECTSFIX: one word, and a subject's tool named so (RESISTOR: Resistors Together) under rows that only have a word like it among their key
+   words (deforce(): resistance): the subjects' rows go over those together. Computer Science's whose name is the word itself (BINARY: Binary, Denary,
+   Hex) goes over the apps, the types of question and the other tools too. What maths has for exactly that word, or was put first for it, stays
+   where it is (QUOTIENT: diff()) */
 static bool word_whole(char const *s, char const *q, int ql)
 {
-    for(char const *p = s; p && *p; p++) if((p == s || !word_char(p[-1])) && same(p, q, ql) && !word_char(p[ql])) return true;
+    if(ql > 4 && q[ql - 1] == 's') ql--;    /* (one or more of them) */
+    for(char const *p = s; p && *p; p++) if((p == s || !word_char(p[-1])) && same(p, q, ql) && (!word_char(p[ql]) || (p[ql] == 's' && !word_char(p[ql + 1])))) return true;
+    return false;
+}
+/* row it is on the list only for a key word like q, or like what the search made of q (qs: REFRACTION, a slip for reflection to maths) */
+static bool like_only(int it, char const *q, int ql, char const *qs)
+{
+    char w[72];
+    char const *k, *l = row_named(it, &k), *x = it >= SOLVE0 && it < SOLVE0 + XS_N ? edx_keys(it - SOLVE0) : "";
+    if(!l || in_name(l, q) || word_whole(k, q, ql) || word_whole(x, q, ql)) return false;
+    for(char const *p = qs; next_word(&p, w); ) if(find_in(x, (int)strlen(x), w, true) || find_in(l, (int)strlen(l), w, false) || (k && find_in(k, (int)strlen(k), w, true))) return true;
     return false;
 }
 static char const *row_named(int it, char const **keys)
@@ -3946,25 +3958,38 @@ static char const *row_named(int it, char const **keys)
     if(h >= 0) *keys = help_keys(h);
     return item_name(it) ? item_name(it) : item_label(it);
 }
-static void tools_first(char const *q, uint16_t *found, int n)
+#define SCI_ROW(it) ((it) >= SCI0 && (it) < HROW0)
+static void rows_up(uint16_t *found, int to, int from, int n)      /* n rows at from go up to to */
+{
+    for(; n--; to++, from++) {
+        uint16_t const it = found[from];
+        memmove(found + to + 1, found + to, (size_t)(from - to) * sizeof *found);
+        found[to] = it;
+    }
+}
+static void tools_first(char const *q, char const *qs, uint16_t *found, int n)
 {
     int const ql = (int)strlen(q);
+    char const *k;
     if(ql < 4 || others_on || strchr(q, ' ')) return;
-    for(int i = 1; i < n; i++) {
-        uint16_t const it = found[i];
-        char const *k, *l = it >= SCI0 && it < HROW0 ? row_named(it, &k) : NULL;
-        if(!l || !in_name(l, q)) continue;
-        bool const itself = same(l, q, ql) && (!l[ql] || l[ql] == ',');
+    for(int i = 0, e; i < n; i = e) {
+        for(e = i + 1; SCI_ROW(found[i]) && e < n && SCI_ROW(found[e]); ) e++;
+        if(!SCI_ROW(found[i]) || !in_name(row_named(found[i], &k), q)) continue;
         int at = i;
-        for(; at > 0; at--) {
-            int const over = found[at - 1];
-            char const *m = row_named(over, &k);
-            if(!m) break;
-            bool const tool = over >= SCI0 && over < HROW0, begins = same(m, q, ql), like = !in_name(m, q) && !word_whole(k, q, ql) && !(over >= SOLVE0 && over < SOLVE0 + XS_N && word_whole(edx_keys(over - SOLVE0), q, ql));
-            if(!(like || (itself && (tool ? !(begins && (!m[ql] || m[ql] == ',')) : !begins && ((over >= HROW0 && over < SOLVE0 + XS_N)))))) break;
+        while(at > 0 && like_only(found[at - 1], q, ql, qs)) at--;
+        rows_up(found, at, i, e - i);
+    }
+    for(int i = 1; i < n; i++) {
+        if(found[i] < SCI0 + SCISUB + NSJ || !SCI_ROW(found[i])) continue;
+        char const *l = row_named(found[i], &k);
+        if(!same(l, q, ql) || (l[ql] && l[ql] != ',')) continue;
+        int at = i;
+        while(at > 0 && ((found[at - 1] >= HROW0 && found[at - 1] < SOLVE0 + XS_N) || SCI_ROW(found[at - 1]))) {
+            char const *over = row_named(found[at - 1], &k);
+            if(!over || (same(over, q, ql) && (!SCI_ROW(found[at - 1]) || !over[ql] || over[ql] == ','))) break;
+            at--;
         }
-        memmove(found + at + 1, found + at, (size_t)(i - at) * sizeof *found);
-        found[at] = it;
+        rows_up(found, at, i, 1);
     }
 }
 
@@ -4201,7 +4226,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(home) tools_first(q, found, n); }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(home) tools_first(q, qs, found, n); }
             else nother = 0;
             if(home && nq > 1 && os_extras && hs_texts() && !others_on) {
                 inside_q = q;

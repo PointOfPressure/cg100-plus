@@ -5257,7 +5257,7 @@ static int approx_text(row_t const *r, char *t, int size)
     if(!k) return 0;
     t[2 + k] = 0;
     if(exact) { memmove(t + 1, t + 2, k + 1); t[0] = '='; }
-    else { t[0] = '\xe6'; t[1] = '\xe5\xbe'; }
+    else { t[0] = '\xe6'; t[1] = '\xb1'; }
     return os_text_width(OSF_MENU, t);
 }
 static bool approx_beside(int tw, int aw) { return RES_X + tw + 14 + aw <= at_right(372); }

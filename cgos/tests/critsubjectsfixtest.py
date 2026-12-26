@@ -8,6 +8,7 @@
    Keys: critcalcfixtest.py. The files My files shows are made here, in a folder thrown away after."""
 import os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
+import scratch
 import critcalcfixtest as C
 from critcalcfixtest import check, flat
 
@@ -95,6 +96,7 @@ JOBS = [
     ('16 an empty note', MF + '{OK}', ['This note is empty'], [], 'a'),
     ('18 Further Maths', S('further') + '{OK}', ['Further: Complex Numbers', 'Further: Regular Polygon'], ['Large Data Set']),
     ('19 Delete names it', MF + '__{TOOLS}2', ['[Cafe]', 'Delete?'], [], 'a'),
+    ('19 DEL asks too', MF + '__{DEL}', ['[Cafe]', 'Delete?'], [], 'a'),
     ('19 a long name', MF, ['A very long file name about the whole o\xe5\x94'], [], 'a'),
     ('20 PDFs', MF + '{TOOLS}3', ['Convert PDFs on a PC with Casio Unlocked'], [], 'a'),
     ('25 one row', DISC + '51;1;{BACK}', ['1 row, 3 columns'], ['1 rows']),
