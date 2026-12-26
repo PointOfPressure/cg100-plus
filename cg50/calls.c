@@ -31,9 +31,7 @@ static void shown(void)                         /* what lcd_repaint shows again 
     last_x = 6; last_y = 0; last_w = 384; last_h = 216;
 }
 
-static void sys_putdisp(void) { os.putdisp(); shown(); look_home(); }
-static void sys_wait_ms(int ms) { look_home(); os.wait_ms(ms); }
-static u32 sys_ticks(void) { look_home(); return ticks(); }
+static void sys_putdisp(void) { os.putdisp(); shown(); }
 static void sys_putdisp_stripe(int a, int b) { (void)a; (void)b; sys_putdisp(); }
 static void sys_allclr(void) { vfill(0, 0, 383, 215, 0xFFFF); }
 static void sys_fill(int color, int mode)
@@ -516,7 +514,7 @@ static const struct { u16 n; void *fn; } list[] = {
     { 0x02A3, sys_framecolor }, { 0x02A8, sys_drawframe }, { 0x02B2, sys_areaclr },
     { 0x02B7, sys_status_enable }, { 0x02B8, sys_status_flags }, { 0x1D77, sys_status_message },
     { 0x1D7F, ret0 }, { 0x1D81, sys_status_show },
-    { 0x02C0, sys_time }, { 0x02C1, sys_ticks }, { 0x02C2, sys_elapsed }, { 0x02C7, ret0 }, { 0x11DE, ret0 },
+    { 0x02C0, sys_time }, { 0x02C1, ticks }, { 0x02C2, sys_elapsed }, { 0x02C7, ret0 }, { 0x11DE, ret0 },
     { 0x08C7, ret0 }, { 0x08C8, ret0 }, { 0x08D9, sys_timer_install },
     { 0x0921, ret0 }, { 0x0924, sys_rectangle }, { 0x0926, sys_fullrect },
     { 0x0C01, sys_error_message }, { 0x12FC, sys_localize }, { 0x18EC, sys_printxy2 }, { 0x1E4B, sys_message_box },
@@ -525,7 +523,7 @@ static const struct { u16 n; void *fn; } list[] = {
     { 0x1511, memset }, { 0x1DD0, memcpy }, { 0x1DD1, memcmp }, { 0x115E, memcmp }, { 0x1635, sys_strcmpi },
     { 0x1163, mb_count }, { 0x1170, sys_itoa }, { 0x1349, sys_strlen },
     { 0x1187, sys_restart }, { 0x1839, sys_poweroff }, { 0x1E6E, sys_quit_handler },
-    { 0x1BB4, sys_wait_ms }, { 0x11D6, sys_wait_us }, { 0x11D7, sys_wait_100us },
+    { 0x11D6, sys_wait_us }, { 0x11D7, sys_wait_100us },
     { 0x120E, sys_mb_ctrl }, { 0x121D, sys_mb_show }, { 0x1224, sys_mb_char },
     { 0x151A, mcs_write_item }, { 0x1532, sys_mcsfree }, { 0x1529, sys_mcsstate }, { 0x154B, ret0 },
     { 0x154D, mcs_put }, { 0x1552, mcs_overwrite }, { 0x1558, mcs_delete }, { 0x1562, mcs_get_len },
@@ -548,6 +546,7 @@ static const struct { u16 n; u8 at; } direct[] = {      /* the OS's own, by thei
     { 0x1DAC, AT(read) }, { 0x1DAF, AT(write) },
     { 0x1DB6, AT(findfirst) }, { 0x1DB7, AT(findfirst) }, { 0x1DB8, AT(findnext) }, { 0x1DB9, AT(findnext) },
     { 0x1DBA, AT(findclose) }, { 0x08DA, AT(timer_remove) }, { 0x08DB, AT(timer_start) }, { 0x08DC, AT(timer_stop) },
+    { 0x1BB4, AT(wait_ms) },
 };
 
 static void sys_mmprint(int x, int y, const char *s, int mode, int xl, int p6, int p7, int fg, int bg, int wr, int p11)

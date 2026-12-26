@@ -191,6 +191,20 @@ static u32 dma_addr(u32 v)
     return v;
 }
 
+/* May this transfer write where it is about to? The screen's port, on-chip memory, and the RAM that is the add-in's: the
+ * DMA goes past the MMU, and over the OS's data or this code there is no way back. */
+static int dma_allowed(u32 base, u32 chcr)
+{
+    static const u8 unit[8] = { 0, 1, 2, 4, 5, 7, 7, 3 };           /* bytes of one transfer, as a power of 2 */
+    u32 to = R32(base + 4) & 0x1FFFFFFF, mode = chcr >> 14 & 3, len;
+
+    if((to >> 24) != 0x0C && (to >> 24) != 0x08) return 1;
+    len = mode ? (R32(base + 8) & 0xFFFFFF) << unit[(chcr >> 18 & 4) | (chcr >> 3 & 3)] : 32;
+    if(mode == 2) return 0;
+    if(to >= 0x0C000000 && to + len <= 0x0C000000 + VRAM_SIZE) return 1;
+    return to >= (URAM_P1 & 0x1FFFFFFF) && to + len <= (UI_FB & 0x1FFFFFFF);
+}
+
 static void dma_write(u32 a, int size, u32 v)
 {
     u32 r = a & 0xFF;                           /* channels at 20, 30, 40, 50, 70, 80 */
@@ -200,6 +214,7 @@ static void dma_write(u32 a, int size, u32 v)
         u32 base = 0xFE008000u + (r & 0xF0);
         if((r & 15) < 8) v = dma_addr(v);
         if((r & 15) == 4) dar[ch] = v;
+        if((r & 15) == 12 && (v & 1) && !dma_allowed(base, v)) v &= ~1u;
         if((r & 15) == 12 && (v & 1) && (dar[ch] >> 24) == 0x14 && windowed) {
             int w = win[1] - win[0] + 1, h = win[3] - win[2] + 1;
             if((R32(base) & 0x1C000000) == 0x0C000000 && w >= 320 && h >= 160) {   /* a whole picture */
@@ -406,6 +421,7 @@ u32 exc_c(struct frame *f, int what)
             to_dialog(f, ui_home_entry);
             return 0;
         }
+        if(running && !own && !in_dialog && home_down()) home_wanted = 1;
         return os_vbr + 0x600;
     }
     if(what == 1) {

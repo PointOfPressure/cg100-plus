@@ -248,7 +248,7 @@ v200animalltest 67 67
 v200realtest 46 46
 v200subjtest 338 338
 giacparttest 53 53
-v210cg50test 65 65
+v210cg50test 69 69
 v200keyreptest 302 302
 v200catbacktest 149 149
 v200uxsearchtest 21 21

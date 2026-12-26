@@ -15,7 +15,7 @@ static void scan(struct scan *s, const u8 *p, int n)
     for(i = 0; i + 12 <= n; i += 2) {
         u32 w = p[i] << 24 | p[i + 1] << 16 | p[i + 2] << 8 | p[i + 3];
         if(w == 0x80020070) s->fx50 = 1;
-        else if(w == 0x803CBFB0 || w == 0x803985FC || w == 0x803338D0) s->native = 1;
+        else if(w == 0x4D504D30 || w == 0x803CBFB0 || w == 0x803985FC || w == 0x803338D0) s->native = 1;
         else if(w == 0x30322E32 && !memcmp(p + i, "02.20.0000", 10)) s->native = 1;
         else if(w == 0x30322E30 && !memcmp(p + i, "02.00.0000", 10)) s->native = 1;
     }
@@ -55,10 +55,13 @@ static u32 moved(u32 v)
     case 0x8002007C: return (u32)no_table;
     case 0x8C0F0000: return cur.stack;
     case 0xB4000000: return 0x54000000;
-    case 0xD4000000: return 0xD6000000;         /* half of 0xA8000000, doubled later: a compiler's way to it */
     }
     if(v == 0xA0000AAA || v == 0xA0000554 || v == 0xA0000555 || v == 0xA00002AA) return v - 0x60000000;  /* the flash chip's commands */
-    if(v >= 0xA8000000 && v <= 0xA8000000 + VRAM_SIZE) return v + 0x04000000;  /* an fx-CG10's RAM lies elsewhere: */
+    if(v >= 0xA8000000 && v <= 0xA8000000 + VRAM_SIZE) return v + 0x04000000;  /* an fx-CG10's RAM lies elsewhere */
+    if((v & 0x7FFFFFFF) >= 0x54000000 && (v & 0x7FFFFFFF) <= 0x54000000 + VRAM_SIZE / 2 && v != 0x54000000)
+        return v + 0x02000000;                  /* half of such an address, doubled later: a compiler's way to it */
+                                                /* (0x54000000 is the screen's port, moved above) */
+    if(v >= 0x88000000 && v < 0x88160000) return v - 0x40000000;               /* its OS's data: nothing there, and no harm */
     if(v >= 0x88160000 && v < 0x881E0000) return v + 0x04000000;               /* its screen memory, an add-in's own */
     if(v >= 0xA4050138 && v <= 0xA405013C) return v - 0x60000000;
     if((v & 0xFFFFFF00) == 0xA44B0000 || (v & 0xFFFFFF00) == 0xA4150000 || (v & 0xFFFFFF00) == 0xA4410000)
@@ -93,7 +96,7 @@ static void put_right(u32 base, u32 size)
         u32 at;
         if((R16(a) & 0xF000) != 0xD000) continue;
         at = (a & ~3u) + 4 + 4 * (R16(a) & 0xFF);
-        if(at + 4 <= base + size && R32(at) >= 0x80000000u) {
+        if(at + 4 <= base + size && R32(at) >= 0x54000000u) {
             u32 v = R32(at), w = moved(v);
             if(v != w) R32(at) = w;
         }

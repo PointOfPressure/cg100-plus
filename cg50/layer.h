@@ -138,7 +138,8 @@ void sys_prgm_getkey(u8 *p);
 int sys_putkeycode(int x, int y, int code);
 int sys_clearkeys(void);
 extern int key_mod;                 /* setup setting 0x14: 1 SHIFT, 4 ALPHA, 0x84 ALPHA locked */
-void look_home(void);               /* HOME pressed: our menu, which may not come back */
+extern u8 home_wanted;              /* HOME was down in an interrupt inside a call: the next one opens our menu */
+void look_home(void);
 void wait_a_bit(void);              /* until the next interrupt, HOME looked at */
 u32 ticks(void);                    /* 128 a second */
 

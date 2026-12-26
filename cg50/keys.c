@@ -76,20 +76,22 @@ static u32 since(u32 t0)
     return t >= t0 ? t - t0 : t + 86400u * 128 - t0;
 }
 
-/* In the calls that add-ins make again and again: one that spends its time in the OS (pictures, waits) is seldom
- * interrupted in its own code, where trap.c looks */
+/* From the call gate (start.S), when an interrupt found HOME down while a call was at work: an add-in that spends
+ * its time in calls is seldom interrupted in its own code, where trap.c opens the menu itself. (Asked for in the gate
+ * and not in the calls: a call that needs more stack leaves other bytes there, and Minesweeper 2.0 reads them.) */
+u8 home_wanted;
 void look_home(void)
 {
-    if(home_down() && !in_dialog && !(get_sr() & 0x100000F0)) {
-        in_dialog = 1;
-        ui_menu();
-        in_dialog = 0;
-    }
+    home_wanted = 0;
+    if(in_dialog || (get_sr() & 0x100000F0)) return;
+    in_dialog = 1;
+    ui_menu();
+    in_dialog = 0;
 }
 
 void wait_a_bit(void)
 {
-    look_home();
+    if(home_down()) look_home();
     if(!(get_sr() & 0x100000F0)) __asm__ volatile("sleep");
 }
 
@@ -262,7 +264,6 @@ int sys_getkeywait(int *col, int *row_, int type, int timeout, int menu, u16 *co
     int k, g;
 
     (void)menu;
-    look_home();
     for(;;) {
         if(n_waiting) {
             *code = taken();
@@ -289,7 +290,7 @@ void sys_prgm_getkey(u8 *p)                     /* p[1] = column, p[2] = row in 
     u16 six[6];
     int i, r, c, g = 0;
 
-    look_home();
+    if(home_down()) wait_a_bit();
     keys_as_cg50(six);
     for(i = 0; i < N(order) && !g; i++) {
         r = order[i] >> 4;

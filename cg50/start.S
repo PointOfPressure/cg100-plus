@@ -83,6 +83,11 @@ _leave:                             /* (from the add-in, a call of its or a dial
    stack its arguments; r1-r3 are free. */
     .global _gate
 _gate:
+    mov.l   .Lwanted, r1
+    mov.b   @r1, r1
+    tst     r1, r1
+    bf      home_first
+gate_on:
     mov.l   .Lnums, r1
     cmp/hs  r1, r0
     bt      unknown
@@ -106,6 +111,26 @@ unknown:
 .Lindex:   .long _call_index
 .Lcalls:   .long _call_table
 .Lunknown: .long _call_unknown
+.Lwanted:  .long _home_wanted
+
+home_first:                     /* the menu, then the call as it was */
+    sts.l   pr, @-r15
+    mov.l   r0, @-r15
+    mov.l   r4, @-r15
+    mov.l   r5, @-r15
+    mov.l   r6, @-r15
+    mov.l   .Llook, r1
+    jsr     @r1
+    mov.l   r7, @-r15
+    mov.l   @r15+, r7
+    mov.l   @r15+, r6
+    mov.l   @r15+, r5
+    mov.l   @r15+, r4
+    mov.l   @r15+, r0
+    bra     gate_on
+    lds.l   @r15+, pr
+    .align 2
+.Llook:    .long _look_home
 
 /* Call 12: gint's TLB-miss handler, with its four registers pushed (macl, mach, gbr, pr) */
     .global _call_tlb

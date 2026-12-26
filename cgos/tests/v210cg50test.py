@@ -98,6 +98,7 @@ def main():
         bad=keys('6', 'wait=900', '@ask', 'EXE', *out),
         flash=keys('DOT', 'wait=900', '@ask', 'EXE', *out),
         loop=keys('7', 'wait=900', *menu, '@ask', '3', *out, 'launch=T50.g3a', '1'),
+        dma=keys('MINUS', 'wait=900', '1', '@after'),
         busy=keys('PLUS', 'wait=900', *menu, '@ask', '3', *out),
         goon=keys(*menu, '@ask', '1', 'wait=600', '@after', '1', 'wait=900'),
         keyset=keys(*menu, '2', '@ask', '2', 'EXE', 'wait=600', '1', 'wait=600', '@after', 'XTT', *menu, '3', *out, 'launch=T50.g3a', 'XTT', 'wait=600'),
@@ -145,6 +146,8 @@ def main():
     said('keys', exit=1)
     left('keys')
     said('held', kiu=0x40, six=0)
+    said('dma', half=0x56000010, own=2, red=0xF800, heap=0)
+    said('dma', **{'not': 0})
     # 3. what isn't its own
     said('dont', other=0xFFFFFFF3)
     asked('dont')

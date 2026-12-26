@@ -13,9 +13,9 @@ CALL(GetKey, 0x0EAB); CALL(PutDisp, 0x025F); CALL(AllClr, 0x0272); CALL(PrintXY,
 CALL(malloc, 0x1F44); CALL(free, 0x1F42); CALL(realloc, 0x1F46); CALL(Ticks, 0x02C1); CALL(Wait_ms, 0x1BB4);
 CALL(Open, 0x1DA3); CALL(Close, 0x1DA4); CALL(Size, 0x1DA6); CALL(Read, 0x1DAC); CALL(Write, 0x1DAF);
 CALL(Create, 0x1DAE); CALL(Remove, 0x1DB4); CALL(McsPut, 0x154D); CALL(McsLen, 0x1562); CALL(McsGet, 0x1563);
-CALL(McsDel, 0x1558); CALL(Nothing, 0x1FFE);
+CALL(McsDel, 0x1558); CALL(SetPoint, 0x0263); CALL(Nothing, 0x1FFE);
 int GetKey(int *), PrintXY(int, int, const char *, int, int), Ticks(void), Nothing(void);
-void PutDisp(void), AllClr(void), free(void *), Wait_ms(int);
+void SetPoint(int, int, int), PutDisp(void), AllClr(void), free(void *), Wait_ms(int);
 void *malloc(int), *realloc(void *, int);
 int Open(const u16 *, int), Close(int), Size(int), Read(int, void *, int, int), Write(int, const void *, int);
 int Create(const u16 *, int, int *), Remove(const u16 *);
@@ -114,6 +114,33 @@ static void keyboard(void)                      /* F1 held: row 9, column 6 on a
     say("six", R16(0xA44B0000) | R16(0xA44B0002) | R16(0xA44B0004) | R16(0xA44B0006));
 }
 
+/* The DMA, as gint and libfxcg use it: over its own memory, then over the layer's code */
+static int dma_to(u32 to)
+{
+    int t = Ticks();
+    R32(0xA4150030) &= ~(1 << 21);
+    R16(0xFE008060) = 1;
+    R32(0xFE00802C) = 0;
+    R32(0xFE008020) = 0x0C000000 + 100 * 768;
+    R32(0xFE008024) = to;
+    R32(0xFE008028) = 24;                       /* a row: 24 times 32 bytes */
+    R32(0xFE00802C) = 0x00105401;
+    while(!(R32(0xFE00802C) & 2) && Ticks() - t < 30) {}
+    t = R32(0xFE00802C) & 2;
+    R32(0xFE00802C) = 0;
+    return t;
+}
+
+static void dma(void)
+{
+    u32 half = 0x54000010;                      /* a compiler's way to 0xA8000020: doubled where it is used */
+    __asm__("" : "+r"(half));
+    say("half", half);
+    say("own", dma_to(0x0C170000));
+    say("red", R16(0xAC170000));
+    say("not", dma_to(0x0C7E2000));
+}
+
 int main(void)
 {
     extern char _end[];
@@ -133,7 +160,8 @@ int main(void)
         case '5': say("unknown", Nothing()); break;
         case '6': say("before", 1); say("bad", R32(0x20000000)); break;
         case '7': say("loop", 1); for(;;) __asm__ volatile("");
-        case 0x89: say("busy", 1); for(;;) PutDisp();      /* + */
+        case 0x89: say("busy", 1); for(;;) SetPoint(5, 5, 0);      /* + */
+        case 0x99: dma(); break;                          /* - */
         case '8': keyboard(); break;
         case '9': t = Ticks(); Wait_ms(500); say("ticks", Ticks() - t); break;
         case '0': mcs(); break;
