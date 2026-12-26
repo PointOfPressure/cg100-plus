@@ -98,11 +98,13 @@ def main():
         bad=keys('6', 'wait=900', '@ask', 'EXE', *out),
         flash=keys('DOT', 'wait=900', '@ask', 'EXE', *out),
         loop=keys('7', 'wait=900', *menu, '@ask', '3', *out, 'launch=T50.g3a', '1'),
+        busy=keys('PLUS', 'wait=900', *menu, '@ask', '3', *out),
         goon=keys(*menu, '@ask', '1', 'wait=600', '@after', '1', 'wait=900'),
         keyset=keys(*menu, '2', '@ask', '2', 'EXE', 'wait=600', '1', 'wait=600', '@after', 'XTT', *menu, '3', *out, 'launch=T50.g3a', 'XTT', 'wait=600'),
     )
     with ThreadPoolExecutor(6) as ex:
         first = ex.submit(Run, base, 'first', 'launch=T50.g3a', '@ask', 'EXE', 'wait=900', '@after')
+        ex.submit(Run, base, 'list', 'launch=CG50.g3a', '@list', 'BACK', 'wait=1500', 'TOOLS', 'wait=1500', 'LEFT', 'wait=300', 'VARIABLE', 'wait=900', '@details')
         cg100 = ex.submit(Run, base, 'cg100', '@home', 'launch=CGOS.g3a', 'wait=2000', '@after')
         none = ex.submit(Run, emustore.after(emustore.stored(CGOS, loader=MPM), 'put=%s:T50.g3a' % T50, 'wait=500'), 'none', 'launch=T50.g3a', 'wait=900',
                          '@ask', 'EXE', *out)
@@ -157,10 +159,11 @@ def main():
     asked('unknown')
     check('unknown: asked once, then it goes on', R['unknown'].text.count('unknown=0') == 2 and R['unknown'].bars('after'), R['unknown'].text)
     check('bad: stopped there', R['bad'].said('before') == 1 and R['bad'].said('bad') is None, R['bad'].text)
-    for n in 'bad flash loop'.split():
+    for n in 'bad flash loop busy'.split():
         asked(n)
         left(n)
     said('loop', heap=0)
+    said('busy', busy=1)
     asked('goon')
     said('goon', heap=0)
     check('goon: its screen again', R['goon'].picture('after').tobytes() == plain)

@@ -102,6 +102,9 @@
 - v200snaptest.py (V200SNAP): switching off and on. The power cut in every storage call of a save (simulator, SIM_CUT); the
   timing record and the kept screen on the PC; SHIFT AC and ON at many moments in cgemu, whose flash takes time (the branch
   its docstring names; CG_EMU_GO)
+- v210cg50test.py (V210CG50): an fx-CG50 add-in of our own (cg50/test/t50.c) in the emulator, started by the loader through the layer (cg50/):
+  calls, keys, files that aren't its own, what goes wrong, HOME out of an endless loop. It builds cg50/ itself; the loader has to be one that
+  knows such add-ins (`CU_MPM50`)
 - v200crashtest.py (V200CRASH): every crash the crash hunt found, once more on the memory-checked simulator (`sim/build-hunt`,
   built by the suite: gcc's address and undefined-behaviour checks), and what the screen says now on the ordinary one.
 - crashhunt.py (not in run.sh): the hunt itself, one command, about 25 minutes: `python3 cgos/tests/crashhunt.py`. The tour of

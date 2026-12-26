@@ -56,3 +56,4 @@ v1g3dtest: cgos/src/g3d*
 v200caretemutest: cgos/src/caret.* cgos/src/keywait.c cgos/src/math2d.* cgos/src/theme.*
 v200realtest: cgos/src/stall.* cgos/src/elog.* cgos/src/memroom.* cgos/src/parts* cgos/src/keepscr.* cgos/src/busy.c cgos/src/keywait.c cgos/src/g3d* cgos/src/usblink.* cgos/src/py_run.c cgos/src/python.c
 v110colourtest: colour18/*
+v210cg50test: cg50/*

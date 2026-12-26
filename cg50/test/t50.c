@@ -133,6 +133,7 @@ int main(void)
         case '5': say("unknown", Nothing()); break;
         case '6': say("before", 1); say("bad", R32(0x20000000)); break;
         case '7': say("loop", 1); for(;;) __asm__ volatile("");
+        case 0x89: say("busy", 1); for(;;) PutDisp();      /* + */
         case '8': keyboard(); break;
         case '9': t = Ticks(); Wait_ms(500); say("ticks", Ticks() - t); break;
         case '0': mcs(); break;
