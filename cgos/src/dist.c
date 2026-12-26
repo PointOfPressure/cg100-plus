@@ -673,7 +673,8 @@ static char const *compute_list(void)
     double *p = malloc(n * sizeof *p);
     if(!p) return "Memory ERROR";
     work_begin();
-    for(int i = 0; i < n && !work_stop(); i++) p[i] = prob_of(a[i], range ? b[i] : 0);
+    work_meter(METER_LEFT);
+    for(int i = 0; i < n && !work_stop(); i++) work_done(i, n), p[i] = prob_of(a[i], range ? b[i] : 0);
     if(work_end()) { free(p); return "Break"; }      /* V200STOP */
     free(lres);
     lres = p;
@@ -929,6 +930,7 @@ static void draw_graph(void)
     static int ys[DWIDTH];          /* (V200SMOOTH: in 256ths of a row) */
     if(!disc) {
         for(int c = cl; c <= cr && !work_stop(); c++) {
+            work_done(c - cl, cr - cl);
             double x = w.cmin + (c - WX0) * (w.cmax - w.cmin) / 378;
             if(fabs(x) < 1e-9 * (w.xmax - w.xmin)) x = 0;
             double v = dm_pdf(&D, x);
@@ -1025,7 +1027,7 @@ static void draw_graph(void)
             k1 = hi > s1 ? s1 : hi;
         }
         for(double k = k0; k <= k1 && !work_stop(); k += step)
-            draw_bar(&w, gcol(&w, k), grow(&w, dm_pdf(&D, k)), chosen(k), colour);
+            work_done((int)(1000 * (k - k0) / (k1 - k0 + step)), 1000), draw_bar(&w, gcol(&w, k), grow(&w, dm_pdf(&D, k)), chosen(k), colour);
     }
     else if(ln_begin(DX0, 72, DX1, w.bottom, colour, GT_NORMAL)) {
         for(int c = cl; c <= cr; c++) ln_to(c, ys[c] / 256. - (w.cbase - AXIS));      /* (0 is the axis's own row) */
@@ -1818,6 +1820,7 @@ os_next_t dist_run(void)
         else if(screen == 1) draw_setup(NULL, NULL);
         else {
             work_begin();
+            work_meter(METER_LEFT);
             draw_results();
             work_leave(work_end());
             if(work_left()) { screen = 1; continue; }       /* V200STOP (measured): Break over the graph, then Setup, Execute lit */

@@ -250,7 +250,7 @@ def emu():
         ELF = {'normal': '../build-cg/cgos', 'giac': '../build-cg/cgos'}
         M = {}
         for st in ELF:
-            at = next(v for k, v in nm(ELF[st]).items() if k.startswith('_arenas'))
+            at = next(v for k, v in nm(ELF[st]).items() if k.startswith('_arenas') and v >> 24 == 8)       # (in RAM; LTO may add to its name)
             ptr = [int(x, 16) for x in re.findall('.{8}', blocks(drv('load=' + S[st], 'peek=%08x:32' % at))[0].replace(' ', ''))]
             heaps = ['peek=%08x:20' % (p + 36) for p in ptr if p]
             for n, keys, go, wait in (('a sum', EMU[0][1], 'EXE', 350), ('solve(', EMU[2][1], 'EXE', 900), ('a graph', EMU[3][1], 'EXE', 300)):

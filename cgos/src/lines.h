@@ -25,6 +25,8 @@ void ln_to8(int x, int y);
 void ln_lift(void);                     /* the pen up, till the next ln_move, or ln_to, which then only goes there */
 void ln_dot(double x, double y);        /* a round dot, of a Dot line's size (else as wide as the line) */
 void ln_end(void);
+void *ln_end_keep(void);                /* ... and what the path covered, for free() or: */
+void ln_from(void const *kept, int dx, int dy);         /* after ln_begin with a box as large: that path, dx to the left and dy up; go on with it */
 /* one straight line */
 bool ln_line(int const box[4], double x0, double y0, double x1, double y1, uint16_t c, int style);
 /* a filled round dot, radius r */

@@ -1,0 +1,150 @@
+d1b1a614 cx)"=sx)", std, Rad
+cd2b60cd cx)"=sx)", uneven, Rad, Casio, RIGHT
+1e808015 cx)"=sx)", tiny, Deg, Full, UP LEFT LEFT
+f78ed887 cx)"=sy)", trig, Deg, PLUS
+913fc60a cx)"=sy)", wide, Rad, MINUS
+2e3e75f9 cx)"=sy)", std, Rad, Casio
+dcebe60e x"+y"=9, uneven, Deg, RIGHT
+bbee9ad6 x"+y"=9, tiny, Deg, UP LEFT LEFT
+a445b57b x"+y"=9, trig, Rad, PLUS
+382da15d c2x)=0, wide, Rad, Casio, Full, MINUS
+32fa841a c2x)=0, std, Deg
+c4fe35d0 c2x)=0, uneven, Deg, RIGHT
+a23741b5 xy=4, tiny, Rad, UP LEFT LEFT
+8f8bd112 xy=4, trig, Rad, Casio, PLUS
+7a38bbd6 xy=4, wide, Deg, MINUS
+c7472ead y"=x^3~-x, std, Deg
+853668a1 y"=x^3~-x, uneven, Rad, Full, RIGHT
+a23741b5 y"=x^3~-x, tiny, Rad, Casio, UP LEFT LEFT
+2b66a682 sx)=cy), trig, Deg, PLUS
+ca2e3050 sx)=cy), wide, Deg, MINUS
+4d9d3ddb sx)=cy), std, Rad
+1e539c62 (x-y)"=0, uneven, Rad, Casio, RIGHT
+bbee9ad6 (x-y)"=0, tiny, Deg, UP LEFT LEFT
+166ae48a (x-y)"=0, trig, Deg, Full, PLUS
+184c0e5a y"=x"(x+1), wide, Rad, MINUS
+7bbe7d93 y"=x"(x+1), std, Rad, Casio
+8eeaf46a y"=x"(x+1), uneven, Deg, RIGHT
+33f70c6f y-tx)=0, tiny, Deg, UP LEFT LEFT
+c015737b y-tx)=0, trig, Rad, PLUS
+f6095b28 y-tx)=0, wide, Rad, Casio, MINUS
+9eef1149 y-f1_x~=0, std, Deg, Full
+dcebe60e y-f1_x~=0, uneven, Deg, RIGHT
+0cd1430e y-f1_x~=0, tiny, Rad, UP LEFT LEFT
+8d4c70d7 x"+y"=0, trig, Rad, Casio, PLUS
+27ae53c1 x"+y"=0, wide, Deg, MINUS
+46d96291 x"+y"=0, std, Deg
+795fae57 (x"+y"-4)"=0, uneven, Rad, RIGHT
+07213e7f (x"+y"-4)"=0, tiny, Rad, Casio, Full, UP LEFT LEFT
+f50f7821 (x"+y"-4)"=0, trig, Deg, PLUS
+27ae53c1 lx)=y", wide, Deg, MINUS
+80691ea2 lx)=y", std, Rad
+c5323d6d lx)=y", uneven, Rad, Casio, RIGHT
+bbee9ad6 lx)+ly)=1, tiny, Deg, UP LEFT LEFT
+9eeb97fb lx)+ly)=1, trig, Deg, PLUS
+913cff05 lx)+ly)=1, wide, Rad, Full, MINUS
+5133ba58 sxy)=0, std, Rad, Casio
+cdd689ef sxy)=0, uneven, Deg, RIGHT
+33f70c6f sxy)=0, tiny, Deg, UP LEFT LEFT
+733bcb5f x^y~=y^x~, trig, Rad, PLUS
+3e7788a2 x^y~=y^x~, wide, Rad, Casio, MINUS
+b1f09e20 x^y~=y^x~, std, Deg
+2341b955 x^y~=2, uneven, Deg, Full, RIGHT
+de93cd0e x^y~=2, tiny, Rad, UP LEFT LEFT
+cf9724c0 x^y~=2, trig, Rad, Casio, PLUS
+27ae53c1 qx~+qy~=2, wide, Deg, MINUS
+540a9c92 qx~+qy~=2, std, Deg
+c5323d6d qx~+qy~=2, uneven, Rad, RIGHT
+a23741b5 qx"+y"~=3, tiny, Rad, Casio, UP LEFT LEFT
+c95a7a3c qx"+y"~=3, trig, Deg, Full, PLUS
+27ae53c1 qx"+y"~=3, wide, Deg, MINUS
+67103fab x^3~=y", std, Rad
+278e8e67 x^3~=y", uneven, Rad, Casio, RIGHT
+bbee9ad6 x^3~=y", tiny, Deg, UP LEFT LEFT
+ab912216 tx)=ty), trig, Deg, PLUS
+7d698fd6 tx)=ty), wide, Rad, MINUS
+0650fa5a tx)=ty), std, Rad, Casio, Full
+c4fe35d0 tx)"=1, uneven, Deg, RIGHT
+f3954001 tx)"=1, tiny, Deg, UP LEFT LEFT
+c202c821 tx)"=1, trig, Rad, PLUS
+29f12b3d xy(x+y-1)=0, wide, Rad, Casio, MINUS
+990a5aeb xy(x+y-1)=0, std, Deg
+f536bc9f xy(x+y-1)=0, uneven, Deg, RIGHT
+8ea7762d (x"+y"-1)(x-2)=0, tiny, Rad, Full, UP LEFT LEFT
+8d78584f (x"+y"-1)(x-2)=0, trig, Rad, Casio, PLUS
+14d22c93 (x"+y"-1)(x-2)=0, wide, Deg, MINUS
+ed172f7c (x"+y")"=9(x"-y"), std, Deg
+05428c77 (x"+y")"=9(x"-y"), uneven, Rad, RIGHT
+a23741b5 (x"+y")"=9(x"-y"), tiny, Rad, Casio, UP LEFT LEFT
+364dbc5a x=3, trig, Deg, PLUS
+c2504272 x=3, wide, Deg, Full, MINUS
+288123bb x=3, std, Rad
+c5323d6d sx)=0.5, uneven, Rad, Casio, RIGHT
+f3954001 sx)=0.5, tiny, Deg, UP LEFT LEFT
+e65cc4c4 sx)=0.5, trig, Deg, PLUS
+f30ea593 cx)"+0.001=0, wide, Rad, MINUS
+30df0e83 cx)"+0.001=0, std, Rad, Casio
+bbd5b49d cx)"+0.001=0, uneven, Deg, Full, RIGHT
+bbee9ad6 y"=4, tiny, Deg, UP LEFT LEFT
+1fe142c7 y"=4, trig, Rad, PLUS
+3e7788a2 y"=4, wide, Rad, Casio, MINUS
+01f1ee09 x"-y"=1, std, Deg
+c3d55e94 x"-y"=1, uneven, Deg, RIGHT
+a23741b5 x"-y"=1, tiny, Rad, UP LEFT LEFT
+0be255c8 fx_y~=2, trig, Rad, Casio, Full, PLUS
+5c12f7c3 fx_y~=2, wide, Deg, MINUS
+87616fd8 fx_y~=2, std, Deg
+828a8d0d f1_x~+f1_y~=1, uneven, Rad, RIGHT
+a23741b5 f1_x~+f1_y~=1, tiny, Rad, Casio, UP LEFT LEFT
+d41f8ac5 f1_x~+f1_y~=1, trig, Deg, PLUS
+98941015 x^3~+y^3~=6xy, wide, Deg, MINUS
+d0e0014a x^3~+y^3~=6xy, std, Rad, Full
+b59cacf7 x^3~+y^3~=6xy, uneven, Rad, Casio, RIGHT
+f3954001 sx)+sy)=1, tiny, Deg, UP LEFT LEFT
+d512699b sx)+sy)=1, trig, Deg, PLUS
+ae291eb1 sx)+sy)=1, wide, Rad, MINUS
+5995a916 x"sy)=1, std, Rad, Casio
+dcebe60e x"sy)=1, uneven, Deg, RIGHT
+1fee4a4e x"sy)=1, tiny, Deg, Full, UP LEFT LEFT
+cf4bacc7 2.7^x~=y"+1, trig, Rad, PLUS
+1a2286f9 2.7^x~=y"+1, wide, Rad, Casio, MINUS
+72f9a374 2.7^x~=y"+1, std, Deg
+c1972610 x"+y"<9, uneven, Deg, RIGHT
+5fbb61f2 x"+y"<9, tiny, Rad, UP LEFT LEFT
+0657bca0 x"+y"<9, trig, Rad, Casio, PLUS
+b0b2ce8c x"+y"}4, wide, Deg, Full, MINUS
+c4e028ba x"+y"}4, std, Deg
+99023463 x"+y"}4, uneven, Rad, RIGHT
+0b2d758b xy>1, tiny, Rad, Casio, UP LEFT LEFT
+2cebd96a xy>1, trig, Deg, PLUS
+269fe89c xy>1, wide, Deg, MINUS
+0621c7b4 sx)<cy), std, Rad
+e76625d3 sx)<cy), uneven, Rad, Casio, Full, RIGHT
+4662ba91 sx)<cy), tiny, Deg, UP LEFT LEFT
+88a2c45b x"<4, trig, Deg, PLUS
+3ff39144 x"<4, wide, Rad, MINUS
+72fd01b2 x"<4, std, Rad, Casio
+753ae99b f1_x~<y", uneven, Deg, RIGHT
+44055d13 f1_x~<y", tiny, Deg, UP LEFT LEFT
+2051b43e f1_x~<y", trig, Rad, Full, PLUS
+3e7788a2 lx)>y", wide, Rad, Casio, MINUS
+5b817727 lx)>y", std, Deg
+dcebe60e lx)>y", uneven, Deg, RIGHT
+5fbb61f2 x"+y"<9|y>x, tiny, Rad, UP LEFT LEFT
+241de481 x"+y"<9|y>x, trig, Rad, Casio, PLUS
+3a33ffd5 x"+y"<9|y>x, wide, Deg, MINUS
+230857ed x"+y"{9|xy>1|x>1, std, Deg, Full
+d84efd73 x"+y"{9|xy>1|x>1, uneven, Rad, RIGHT
+565e44f5 x"+y"{9|xy>1|x>1, tiny, Rad, Casio, UP LEFT LEFT
+433a448f 1<x<3, trig, Deg, PLUS
+68a0f3aa 1<x<3, wide, Deg, MINUS
+4248562c 1<x<3, std, Rad
+d72669b6 1<x"+y"<4, uneven, Rad, Casio, RIGHT
+90ede275 1<x"+y"<4, tiny, Deg, Full, UP LEFT LEFT
+4419c2d6 1<x"+y"<4, trig, Deg, PLUS
+49e176a9 x"+y"=9|xy=1, wide, Rad, MINUS
+3b5b24c3 x"+y"=9|xy=1, std, Rad, Casio
+dcebe60e x"+y"=9|xy=1, uneven, Deg, RIGHT
+177b656f x"+y"=4|sx)=y|x"-y"=1, tiny, Deg, UP LEFT LEFT
+7e9e1a8e x"+y"=4|sx)=y|x"-y"=1, trig, Rad, PLUS
+3327b096 x"+y"=4|sx)=y|x"-y"=1, wide, Rad, Casio, Full, MINUS

@@ -331,8 +331,17 @@ separate characters, as builds before TOK1 typed it) gives the same text to the 
 
 - `v200geomboxtest.py`: Geometry with the + on: the first cards, the toolbox, the measurements against sums made here. `v101geomtest.py` has the OS's screens, + off.
 - `menunumtest.py`: a number on a full-screen menu opens its row; past the last row, with Show Option Numbers off, with the + off.
+- `v200fonttest.py`: Smooth Text: the pages that are read in three sizes, [+] [-] and TOOLS, the place kept, every theme's edges, off and without its file;
+  that menus, lists, forms and results have the same pixels with it on and off. The other suites have it off (run.sh, SIM_SMOOTHTEXT=0).
 - `v200kin173test.py`: HOME behind its search; constants from the search; Question's letters; a number has EXE's animation; every calculation of
   Financial with its cards against the + off (144 random ones); what can be typed there and in Geometry's strip, wrong input, BACK and AC half way.
 - `v200syruptest.py`: the theme Syrup (its colours, bars and the drip, chosen and saved) and Version > TOOLS > Supporters (every name, scrolling, + off).
 - `ref_index.py`: the scraped frames for a suite. Where they can't be, the suite says "skipped N: ..." and score.py counts those neither way; where
   they belong (`ref/`, `CG_REF` or the maintainer's folder is there) a missing frame is a failure.
+
+### v200eqfast
+
+- `v200eqfasttest.py`: Equation rows, 150 pictures the same dot by dot as before they were made quick (`v200eqfast_ref.txt`); an arrow's quick picture
+  settles to the exact one; the loading bar on a heavy graph of each kind (never backwards, full at the end), never on a quick one.
+- `v200eqfastemutest.py`: the same on the emulated calculator: milliseconds for a drawing, an arrow, a held arrow; the bar, a key and AC half way, what the
+  bar costs. Words after its name run those parts only (`v200eqfastemutest.py heavy stop`).

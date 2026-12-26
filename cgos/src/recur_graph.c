@@ -117,6 +117,7 @@ static void points(int a, int b, bool sums, bool joined)
     int lx = 0, ly = 0;
     bool have = false;
     for(int r = 0; r < rc_rows; r++) {
+        work_done(r, rc_rows);
         rc_cell_t u = rc_term(r, a, b >= 0 && sums);
         rc_cell_t v = b < 0 ? u : rc_term(r, b, sums);
         if(u.err || v.err) { have = false; if(smooth) ln_lift(); continue; }
@@ -238,11 +239,19 @@ static void readout(int x, char const *head, double v)
 static void draw_extra(void)
 {
     if(rg_mode == RG_POINTS || rg_mode == RG_JOINED)
-        for(int i = 0; i < rc_ncol; i++) points(rc_cols[i], -1, false, rg_mode == RG_JOINED);
+        for(int i = 0; i < rc_ncol; i++) {
+            work_span_t was = work_part(i, i + 1, rc_ncol);
+            points(rc_cols[i], -1, false, rg_mode == RG_JOINED);
+            work_whole(was);
+        }
     if(rg_mode == RG_PHASE) points(ph_a, ph_b, ph_sums, false);
     if(rg_mode == RG_WEB) {
         double x, y;
-        for(int i = 0; i < rc_ncol; i++) formula_curve(rc_cols[i]);
+        for(int i = 0; i < rc_ncol; i++) {
+            work_span_t was = work_part(i, i + 1, rc_ncol + 1);
+            formula_curve(rc_cols[i]);
+            work_whole(was);
+        }
         diagonal();
         for(int i = 0; i < rc_ncol; i++) web_walk(rc_cols[i], web_lines[rc_cols[i]], 0, &x, &y);
     }

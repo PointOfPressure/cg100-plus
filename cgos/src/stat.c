@@ -2017,7 +2017,7 @@ static void npp_points(int n)
         while(j > 0 && gx[j - 1] > v) { gx[j] = gx[j - 1]; j--; }
         gx[j] = v;
     }
-    for(int i = 0; i < n && !work_stop(); i++) gy[i] = sm_invnorm((i + 0.5) / n);
+    for(int i = 0; i < n && !work_stop(); i++) { work_done(i, n); gy[i] = sm_invnorm((i + 0.5) / n); }
 }
 
 /* a histogram's classes: hist_width each from hist_start; how many, cnt[] their counts, *top the largest */
@@ -2105,7 +2105,7 @@ static void plot_graph(graph_t const *g)
             else if(t == G_XYLINE)
                 for(int i = 1; i < n; i++)
                     line(gcol(gx[i - 1]), grow(gy[i - 1]), gcol(gx[i]), grow(gy[i]), c);
-            for(int i = 0; i < n && !work_stop(); i++) mark(gcol(gx[i]), grow(gy[i]), g->mark, c);
+            for(int i = 0; i < n && !work_stop(); i++) { work_done(i, n); mark(gcol(gx[i]), grow(gy[i]), g->mark, c); }
             return;
         }
         static int const kind[] = { REG_AXB, REG_MEDMED, REG_QUAD, REG_CUBIC, REG_QUART, REG_LOG,
@@ -2152,8 +2152,10 @@ static void plot_graph(graph_t const *g)
         return;
     }
     if(t == G_NPP) {
+        work_span_t was = work_part(0, 3, 4);
         npp_points(n);
-        for(int i = 0; i < n && !work_stop(); i++) mark(gcol(gx[i]), grow(gy[i]), g->mark, c);
+        work_whole(was);
+        for(int i = 0; i < n && !work_stop(); i++) work_done(3 * n + i, 4 * n), mark(gcol(gx[i]), grow(gy[i]), g->mark, c);
         return;
     }
     if(t == G_NORMAL) {
@@ -2213,7 +2215,15 @@ static int graph_tabs(void)
 static void st3_overlay(int ty);
 static void sg_draw(void)
 {
-    for(int i = 0; i < 3; i++) if(graphs[i].type != G_NONE) plot_graph(&graphs[i]);
+    int parts = 0, at = 0;              /* the loading bar's: a graph each, the regression as much again */
+    for(int i = 0; i < 3; i++) parts += graphs[i].type != G_NONE;
+    parts += out_kind == O_RGRAPH;
+    for(int i = 0; i < 3; i++) if(graphs[i].type != G_NONE) {
+        work_span_t was = work_part(at, at + 1, parts);
+        plot_graph(&graphs[i]);
+        work_whole(was);
+        at++;
+    }
     if(out_kind == O_RGRAPH) {
         if(ctype >= C_REG0) st3_overlay(ctype - C_REG0);
         if(st3_rg_extra >= 0) st3_overlay(st3_rg_extra);
@@ -2315,6 +2325,7 @@ static bool show_out(void)
 {
     if(work_left()) { out_leave(); return false; }      /* (Trace, stopped) */
     work_begin();
+    work_meter(METER_LEFT);
     draw_out();
     int how = work_end();
     if(!how) return true;
@@ -2485,6 +2496,7 @@ static void execute(void)
         }
         if(hist && !hist_setting()) return;
         work_begin();
+        work_meter(METER_LEFT);
         bool fits = sg_auto();
         int how = work_end();
         if(how) { work_break(how, draw_form); return; }
@@ -2493,6 +2505,7 @@ static void execute(void)
     }
     else {
         work_begin();                   /* V200STOP */
+        work_meter(METER_LEFT);
         if(stype == ST_CALC) { why = calculate(); out_kind = O_CALC; }
         else {
             bool binom = stype == ST_TEST && st_test == SK_BINOM;
@@ -2518,6 +2531,7 @@ static void graph_results(int c)
     int old = ctype;
     ctype = c;
     work_begin();
+    work_meter(METER_LEFT);
     char const *why = calculate();
     if(work_end()) why = "Break";
     if(why) { ctype = old; popup_message(why, NULL, draw_graph); return; }
@@ -3270,6 +3284,7 @@ static void st3_picture(void)
     if(work_leaving) return;
     st3_stale = false;
     work_begin();                       /* V200STOP */
+    work_meter(METER_LEFT);
     gt_draw_bare();
     if(st3_stale && st3t.g != ST3_FN) st3_load(st3t.g);
     work_leave(work_end());
