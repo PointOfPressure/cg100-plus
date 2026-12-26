@@ -240,7 +240,7 @@ if 'fault' in jobs:
 if 'full' in jobs:
     s, d = jobs['full'].result(), tmp('full')
     now = files(d)
-    check('full: the storage was full', 'A0.bin' in now and len(now) > 10, sorted(now))
+    check('full: the storage was full', 'A0.bin' in now and len(now) > 10, (sorted(now), s[-900:]))
     check('full: the files are as they were', all(now.get(n, b'')[:len(b)] == b for n, b in MINE.items()), [n for n in MINE if n not in now])
     check('full: the fillers too', all(b == b[:256] * (len(b) // 256) for n, b in now.items() if re.match(r'[ABCD]\d+\.bin', n)))
     check('full: no half picture is left', not any(n.startswith('My files') and not b for n, b in now.items()), sorted(now))
@@ -251,8 +251,11 @@ if 'full' in jobs:
 if less:
     s, d = less.result(), tmp('parts')
     named = [l for l in first(d) if l.startswith('- ')]
-    check('parts: what needs Physics is named, and as that', '- Physics: a part isn\'t installed' in named and all(l.endswith(': a part isn\'t installed') for l in named), (first(d), s[-300:]))
-    check('parts: the rest is as expected', len(named) <= 12 and re.match(r'\d+ of %d screens' % SCREENS, first(d)[0]), first(d))
+    check('parts: what needs Physics is said as that, nothing is called wrong', not named and any(re.match(r"\d+ checks need a part that isn't installed\.", l) for l in first(d)), (first(d), s[-300:]))
+    lines = [l for l in log_of(d).split('\n') if ": a part isn't installed, " in l]
+    check('parts: the log has which', any(': '.join(('Physics', "a part isn't installed")) in l for l in lines) and len(lines) <= 12, lines)
+    check('parts: the rest is as expected', re.match(r'\d+ of %d screens' % SCREENS, first(d)[0]) and log_of(d).count(': as expected, ') == len(CHECKS) - len(lines), first(d))
+    check('parts: no picture', not [n for n in files(d) if 'Selftest' in n], sorted(files(d)))
     check('parts: giac was there', os.path.exists(d + '/CGGIAC.CGP') and not os.path.exists(d + '/CGPHYS.CGP'))
 
 # 7 -------------------------------------------------------------------------------------------------------------------------------------
@@ -261,8 +264,9 @@ if old:
     d = tmp('200')
     # the first line as the 02.20 run has it (that page is in another theme: only what is text counts)
     ink = lambda x: np.abs(x.astype(int) - int(np.median(x))) > 90
-    a = ink(np.asarray(Image.open(d + '.png').convert('L').crop((6, 54, 390, 72)))) if os.path.exists(d + '.png') else None
-    b = ink(np.asarray(Image.open(tmp('good') + '.png').convert('L').crop((0, 50, 384, 68)))) if want('good') else None
+    a = ink(np.asarray(Image.open(d + '.png').convert('L').crop((10, 54, 300, 74)))) if os.path.exists(d + '.png') else None
+    g = np.asarray(Image.open(tmp('good') + '.png').convert('L')) if want('good') else None        # (the OS's 384 x 216 of the 396 x 224)
+    b = max((ink(g[y:y + 20, x:x + 290]) for x in range(9) for y in range(44, 60)), key=lambda q: (q == a).mean()) if want('good') and a is not None else None
     check('02.00: all screens as expected', a is not None and a.sum() > 300 and (b is None or (a == b).mean() > 0.99), (s[-300:], a is not None and int(a.sum()), a is not None and b is not None and float((a == b).mean())))
 for n in ('good', '200', 'cable', 'fault', 'fault-crash', 'fault-after', 'full', 'full-crash', 'ac10'):
     if os.path.exists(tmp(n) + '.png'): shutil.copy(tmp(n) + '.png', W + '/%s.png' % n)

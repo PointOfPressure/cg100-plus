@@ -435,6 +435,8 @@ static void look(void)
     if(r->first) return;
     r->first = r->all;
     r->drawn = s;
+    char t[8];
+    if(parts_missed(t, sizeof t)) return;       /* (what isn't installed is not drawn: no fault, no picture) */
     if(st_mark->pictures < ST_PICTURES && picture(st_mark->pictures + 1)) r->picture = ++st_mark->pictures;
 }
 static void ended(void)
@@ -689,12 +691,13 @@ void st_show(void)
     static char const *const what[] = { "not run", "as expected", "another screen", "an error was noted", "a part isn't installed", "CG100+ ended here" };
     char *log = malloc(LOG_MAX), *q = log;
     if(!st_mark || !log) return;
-    int good = 0, bad = 0, ran = 0;
+    int good = 0, bad = 0, ran = 0, part = 0;
     for(int i = 0; i < st_mark->n; i++) {
         st_row_t const *r = &st_mark->row[i];
         good += r->good;
         ran += r->how != ST_NOT;
         bad += r->how > ST_GOOD;
+        part += r->how == ST_PART;
     }
 #define PUT(...) (q += snprintf(q, (size_t)(log + LOG_MAX - q), __VA_ARGS__))
     int y, mo, d;
@@ -707,11 +710,12 @@ void st_show(void)
         "Stopped by the USB cable" : "CG100+ ended", ran, (int)st_mark->n);
     for(int i = 0; i < st_mark->n; i++) {
         st_row_t const *r = &st_mark->row[i];
-        if(r->how <= ST_GOOD) continue;
+        if(r->how <= ST_GOOD || r->how == ST_PART) continue;
         PUT("- %s: ", st_checks[i].name);
         if(r->picture) PUT("Selftest %d\n", r->picture);
         else PUT("%s\n", what[r->how]);
     }
+    if(part) PUT("%d %s a part that isn't installed.\n", part, part == 1 ? "check needs" : "checks need");
     if(st_mark->pictures) PUT("What was drawn is in Database, My files.\n");
     PUT("%d min %02d s\nCG100+ %s %s\nOS %.10s\n--\n", (int)(took / 60), (int)(took % 60), ST_VERSION, cg_build_id + 8, cg_os_version());
     PUT("battery %d, then %d; state %d\n", st_mark->batt[0], os_batlog_adc(), st_mark->state);

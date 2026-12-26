@@ -34,7 +34,7 @@
 #define KEYSC ((volatile uint16_t *)0xa44b0000)
 
 extern bool volatile work_in_giac;
-uint8_t volatile stall_alive;
+uint32_t volatile stall_alive;
 static enum { RUNS, TOLD, WENT_ON } volatile state;
 static int timer = -1;
 static uint32_t looks_were, at;

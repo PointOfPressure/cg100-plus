@@ -256,3 +256,4 @@ crithomefixtest 229 229
 critcalcfixtest 56 56
 critdatafixtest 84 84
 v200hometiletest 115 115
+v200selftest 415 415
