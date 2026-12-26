@@ -57,6 +57,6 @@ translation job. Looked at in French and Dutch.
 
 - v200subjtest 338 -> 369: one check (the tour showing the installer's answers ticked) now checks that the page isn't there; "empty lines only" is now "none taken".
 - onbtest 184 -> 202: six pages, four new frames, two runs on the emulated calculator. The frames that were there didn't change.
-- v200carettest: the settings file has one value more.
+- v200carettest, v200dimtest, v200hometiletest: the settings file has one value more; the last two took Selector Animation for the last one and now go by its place.
 
 Nothing was run on a real calculator. No other repository was changed. No inbox notes.
