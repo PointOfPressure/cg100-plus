@@ -2158,6 +2158,7 @@ help	wraps	961	sci_phys.c:2528	inductance resonant resonance frequency lc filter
 help	wraps	646	sci_phys.c:2528	fB is the width at half the greatest energy: 0.71 of the greatest voltage.
 help	wraps	1637	sci_phys.c:2529	kilobytes bytes text message characters transmit sampling rate bits quantisation levels pcm bit rate digital audio file size channels pulse code modulation bits per sample digital signal
 help	wraps	783	sci_phys.c:2530	carrier wave bandwidth am fm amplitude frequency modulation carrier stations deviation
+help	wraps	818	selftest.c:704	check: result, screens, time, KB free before and after, errors, first wrong screen and its sum\n
 help	wraps	537	stat.c:2827	1-Variable: one list. 2-Variable and the regressions: x and y
 help	wraps	580	stat.c:2829	1Var Freq: 1, or the list that says how many times each value comes
 help	wraps	571	stat.c:2832	2Var Freq: 1, or the list that says how many times each pair comes
@@ -2711,6 +2712,7 @@ line, maths font	19 characters	123	dyna.c:125	Variable    :%s
 line, maths font	19 characters	88	explorer.c:564	Other File
 line, maths font	19 characters	71	gt_func.c:1136	%d:Line
 line, maths font	19 characters	95	probsim.c:1436	%s:List%d
+line, maths font	19 characters	99	selftest.c:618	Last Result
 line, maths font	19 characters	76	stat.c:1249	Graph%d
 line, maths font	19 characters	193	stattests.c:1103 stattests.c:1246	Expected Frequencies
 line, maths font	19 characters	204	stattests.c:1103	Contribution (O-E)\xe5\xc2/E
@@ -2787,25 +2789,27 @@ message	wraps	165	sci.c:2208	It has no more rows
 message	wraps	170	sci.c:2226 sci.c:2250	That is not a choice
 message	wraps	343	sci.c:2226	Not a row for numbers: LEFT, RIGHT or OK
 message	wraps	171	sci.c:2250	OK changes the side
+message	wraps	209	selftest.c:717	The result was not kept:
+message	wraps	139	selftest.c:717	storage is full.
 message	wraps	118	sheet.c:698	Invalid Range
 message	wraps	192	stat.c:2459	Unequal class widths?
 message	wraps	278	stat.c:2459	Then use GCSE Maths > Histogram
 message	wraps	244	subject.c:230	This subject isn't installed
 message	wraps	220	subject.c:230	Add it with the installer:
-message	wraps	240	sysapp.c:434	This OS can't start CG100+:
-message	wraps	244	sysapp.c:434	flash it with Casio Unlocked
-message	wraps	276	sysapp.c:435	This loader can't start CG100+:
-message	wraps	255	sysapp.c:435	Add apps with Casio Unlocked
-message	wraps	230	sysapp.c:518	the same as Auto Power Off
-message	wraps	221	sysapp.c:857	English only: the texts of
-message	wraps	255	sysapp.c:857	this OS version are not known
-message	wraps	253	sysapp.c:982	The name could not be saved.
-message	wraps	167	sysapp.c:1099	Storage is reset by
-message	wraps	207	sysapp.c:1099	the OS's own System app
-message	wraps	295	sysapp.c:1375	while Power Mode is Battery Saver
-message	wraps	568	sysapp.c:1456	Copy your animation, POWEROFF.CGA, to the My files folder first.
-message	wraps	554	sysapp.c:1457	Copy your animation, STARTUP.CGA, to the My files folder first.
-message	wraps	231	sysapp.c:1457	Your Screen needs no file.
+message	wraps	240	sysapp.c:435	This OS can't start CG100+:
+message	wraps	244	sysapp.c:435	flash it with Casio Unlocked
+message	wraps	276	sysapp.c:436	This loader can't start CG100+:
+message	wraps	255	sysapp.c:436	Add apps with Casio Unlocked
+message	wraps	230	sysapp.c:519	the same as Auto Power Off
+message	wraps	221	sysapp.c:859	English only: the texts of
+message	wraps	255	sysapp.c:859	this OS version are not known
+message	wraps	253	sysapp.c:984	The name could not be saved.
+message	wraps	167	sysapp.c:1101	Storage is reset by
+message	wraps	207	sysapp.c:1101	the OS's own System app
+message	wraps	295	sysapp.c:1377	while Power Mode is Battery Saver
+message	wraps	568	sysapp.c:1458	Copy your animation, POWEROFF.CGA, to the My files folder first.
+message	wraps	554	sysapp.c:1459	Copy your animation, STARTUP.CGA, to the My files folder first.
+message	wraps	231	sysapp.c:1459	Your Screen needs no file.
 message	wraps	131	textedit.c:245	The text is full
 message	wraps	166	textedit.c:632	it can't be edited.
 message	wraps	168	textedit.c:639	Can't read this file
@@ -3375,7 +3379,7 @@ row	250	143	calc.c:3327 catalog.c:1324 onboard.c:180 +2	Solve a Question
 row	250	55	calc.c:3328 x_eqx.c:356 x_eqx.c:356	R Form
 row	250	85	calc.c:3328 catalog.c:1824 catalog.c:1827 +6	Show That
 row	250	131	calc.c:3328 x_eqx.c:367 x_eqx.c:6213	Complex Series
-row	250	108	calc.c:3328 home.c:533 sysapp.c:1147	CG100+ Help
+row	250	108	calc.c:3328 home.c:533 sysapp.c:1149	CG100+ Help
 row	250	125	calc.c:3504 sci_gcse_num.inc:2510	Standard Form
 row	250	144	calc.c:3504	Ordinary Number
 row	250	161	capture.c:104	Capt\\Capt%d.bmp
@@ -4623,7 +4627,7 @@ row	250	88	catalog.c:2746	fifth time
 row	250	145	catalog.c:2746	probability plot
 row	250	167	catalog.c:2749	recurrence general
 row	250	135	catalog.c:2751	highest common
-row	250	105	catalog.c:2935 catalog.c:3832 settings.c:874 +2	My Subjects
+row	250	105	catalog.c:2935 catalog.c:3832 settings.c:875 +2	My Subjects
 row	250	91	catalog.c:3297	least most
 row	250	133	catalog.c:3365	3d dimensional
 row	250	88	catalog.c:3449	Constants
@@ -4631,7 +4635,7 @@ row	250	194	catalog.c:3456	Search my files for %s
 row	250	206	catalog.c:3457	Search my files for this
 row	250	132	catalog.c:3460	Other subjects
 row	250	242	catalog.c:3462	%s (%s, %d)  Periodic Table
-row	250	70	catalog.c:3465 cudb.c:385 database.c:170	My files
+row	250	70	catalog.c:3465 cudb.c:385 database.c:170 +2	My files
 row	250	60	catalog.c:3466	Add-in
 row	250	89	catalog.c:3481	Question: 
 row	250	127	catalog.c:3490	type its words
@@ -6441,7 +6445,7 @@ row	250	130	help.c:143	#The commands
 row	250	38	home.c:169 homesearch.c:120 usblink.c:214	Link
 row	250	59	home.c:230	Recent
 row	250	107	home.c:532	Exit CG100+
-row	250	114	home.c:532 sysapp.c:1146	Welcome Tour
+row	250	114	home.c:532 sysapp.c:1148	Welcome Tour
 row	250	116	home.c:572	Exit CG100+?
 row	250	158	homesearch.c:63	My files  Database
 row	250	281	homesearch.c:70	Simultaneous (Curves)  Equation
@@ -6592,7 +6596,7 @@ row	250	162	mytheme.c:309	primary=#103050
 row	250	181	mytheme.c:309	secondary=#0a2038
 row	250	177	mytheme.c:309	accent=64,192,240
 row	250	313	mytheme.c:310	Colours: #rrggbb or r,g,b. 6 at most
-row	250	101	mytheme.c:312 sysapp.c:362 sysapp.c:363	Theme Files
+row	250	101	mytheme.c:312 sysapp.c:363 sysapp.c:364	Theme Files
 row	250	94	mytheme.c:324	Edit Theme
 row	250	372	mytheme.c:439	Arrows and + -, or type its number: 0-9 A-F
 row	250	69	mytheme.c:520 mytheme.c:578	Preview
@@ -6612,11 +6616,11 @@ row	250	97	offfx.c:229	start-anim
 row	250	58	offstyle.c:230	No file
 row	250	101	offstyle.c:230	File too big
 row	250	193	offstyle.c:230	Longer than 2 seconds
-row	250	52	onboard.c:127 settings.c:103 settings.c:107 +8	Theme
-row	250	97	onboard.c:127 settings.c:844 sysapp.c:1124	Full Screen
-row	250	98	onboard.c:127 settings.c:105 settings.c:846	Power Mode
-row	250	139	onboard.c:127 settings.c:104 settings.c:847	Start in CG100+
-row	250	149	onboard.c:127 settings.c:117 settings.c:856 +1	Question on HOME
+row	250	52	onboard.c:127 settings.c:104 settings.c:108 +8	Theme
+row	250	97	onboard.c:127 settings.c:845 sysapp.c:1126	Full Screen
+row	250	98	onboard.c:127 settings.c:106 settings.c:847	Power Mode
+row	250	139	onboard.c:127 settings.c:105 settings.c:848	Start in CG100+
+row	250	149	onboard.c:127 settings.c:118 settings.c:857 +1	Question on HOME
 row	250	353	onboard.c:129	Colours of every screen: Light is Casio's
 row	250	345	onboard.c:130	On: the whole panel; Off: Casio's border
 row	250	350	onboard.c:131	Fast: quicker answers, more battery use
@@ -6640,20 +6644,20 @@ row	250	77	onboard.c:242	Tick [OK]
 row	250	98	onboard.c:245	[UP] Change
 row	250	97	onboard.c:246 onboard.c:249	[BACK] Skip
 row	250	86	onboard.c:254	Start [OK]
-row	250	105	onboard.c:311 sysapp.c:441	Power Mode:
+row	250	105	onboard.c:311 sysapp.c:442	Power Mode:
 row	250	150	parts.c:10	It isn't installed
 row	250	313	parts.c:11	It's from another version of CG100+
 row	250	165	parts.c:12	Its file is damaged
 row	250	119	parts.c:20	Can't open %s
-row	250	56	parts.c:175	 in use
-row	250	81	parts.c:237	icbi @%0
-row	250	68	parts.c:346 sci_phys.c:2537 subject.c:41 +1	Physics
-row	250	65	parts.c:346 sci_bio.c:1926 subject.c:39 +1	Biology
-row	250	88	parts.c:346 sci_chem.c:2757 subject.c:40 +1	Chemistry
-row	250	95	parts.c:346 sci_gcse.c:36 subject.c:43 +1	GCSE Maths
-row	250	173	parts.c:346	Geometry, Financial
-row	250	122	parts.c:346 subject.c:38	Further Maths
-row	250	119	parts.c:346 subject.c:37	A-level Maths
+row	250	56	parts.c:176	 in use
+row	250	81	parts.c:247	icbi @%0
+row	250	68	parts.c:357 sci_phys.c:2537 subject.c:41 +1	Physics
+row	250	65	parts.c:357 sci_bio.c:1926 subject.c:39 +1	Biology
+row	250	88	parts.c:357 sci_chem.c:2757 subject.c:40 +1	Chemistry
+row	250	95	parts.c:357 sci_gcse.c:36 subject.c:43 +1	GCSE Maths
+row	250	173	parts.c:357	Geometry, Financial
+row	250	122	parts.c:357 subject.c:38	Further Maths
+row	250	119	parts.c:357 subject.c:37	A-level Maths
 row	250	64	popup.c:1286	Invalid
 row	250	34	popup.c:1286	Too 
 row	250	58	powertime.c:14 powertime.c:16	2 Min.
@@ -13033,100 +13037,128 @@ row	250	140	sci_phys.c:2535	Medical Physics
 row	250	105	sci_phys.c:2535	Engineering
 row	250	128	sci_phys.c:2535	Turning Points
 row	250	103	sci_phys.c:2535	Electronics
-row	250	165	settings.c:60 settings.c:851	Unlimited Integers
-row	250	121	settings.c:61 settings.c:852	Error Reasons
-row	250	119	settings.c:62 settings.c:850	Exact ln and e
-row	250	144	settings.c:85	Beginning=Begin
-row	250	141	settings.c:87	Annually=Annual
-row	250	174	settings.c:87	Semi-annually=Semi
-row	250	120	settings.c:105 sysapp.c:445	Battery Saver
-row	250	162	settings.c:106 settings.c:849	Lowercase Letters
-row	250	139	settings.c:107	Power-off Style
-row	250	48	settings.c:107 settings.c:127 settings.c:128 +7	Casio
-row	250	102	settings.c:107 settings.c:125 sysapp.c:1156 +1	Your Screen
-row	250	67	settings.c:107 sysapp.c:1156	Minimal
-row	250	76	settings.c:107 settings.c:125 sysapp.c:1156 +1	Your Own
-row	250	69	settings.c:112 sysapp.c:1154	Student
-row	250	82	settings.c:112 sysapp.c:1154	Advanced
-row	250	97	settings.c:113 settings.c:897	giac Digits
-row	250	140	settings.c:114 settings.c:848 sysapp.c:561	Battery Warning
-row	250	71	settings.c:115	Welcome
-row	250	106	settings.c:116 settings.c:854	Answer Form
-row	250	49	settings.c:116	Index
-row	250	156	settings.c:118 settings.c:860 sysapp.c:1130	Colour-blind Safe
-row	250	92	settings.c:119 settings.c:858 sysapp.c:1129	Large Text
-row	250	171	settings.c:120 settings.c:862 sysapp.c:1133	Opening Animations
-row	250	46	settings.c:120 sysapp.c:1159	Slide
-row	250	41	settings.c:120 settings.c:124 settings.c:125 +5	Fade
-row	250	40	settings.c:120 sysapp.c:1159	Push
-row	250	166	settings.c:121 settings.c:863 sysapp.c:1134	Selector Animation
-row	250	118	settings.c:122 settings.c:876 sysapp.c:1145	Menu Numbers
-row	250	143	settings.c:123 settings.c:864 sysapp.c:1135	Animation Speed
-row	250	68	settings.c:123 sysapp.c:1160	Relaxed
-row	250	150	settings.c:124	Power-off Effect
-row	250	67	settings.c:124 sysapp.c:1158	Shutter
-row	250	75	settings.c:124 sysapp.c:1158	Dissolve
-row	250	54	settings.c:124 sysapp.c:1158	Glitch
-row	250	48	settings.c:124 sysapp.c:1158	Rings
-row	250	78	settings.c:125 settings.c:865 sysapp.c:1127	Start-up
-row	250	123	settings.c:126 settings.c:868 sysapp.c:1137	Smooth Cursor
-row	250	63	settings.c:126 sysapp.c:1164	Medium
-row	250	45	settings.c:127 settings.c:869 sysapp.c:1138	Blink
-row	250	47	settings.c:127 sysapp.c:1165	Pulse
-row	250	47	settings.c:128 sysapp.c:1166	Block
-row	250	65	settings.c:128 sysapp.c:1166	Outline
-row	250	85	settings.c:128 sysapp.c:1166	Underline
-row	250	96	settings.c:129 settings.c:872	Exam Board
-row	250	69	settings.c:130	Subject
-row	250	165	settings.c:131	Subjects answered
-row	250	134	settings.c:134	Saved by the OS
-row	250	117	settings.c:137	Casio's times
-row	250	144	settings.c:138 settings.c:873	Old Calculations
-row	250	178	settings.c:138	Work Out Again=Redo
-row	250	102	settings.c:139 settings.c:866 sysapp.c:1131	Graph Lines
-row	250	61	settings.c:139 sysapp.c:1161	Smooth
-row	250	115	settings.c:140 settings.c:871 sysapp.c:1132	Behind Menus
-row	250	88	settings.c:140 sysapp.c:1162	Automatic
-row	250	59	settings.c:140 sysapp.c:1162	Darken
-row	250	104	settings.c:140 sysapp.c:1162	Darken More
-row	250	94	settings.c:141 settings.c:875 sysapp.c:1144	Key Repeat
-row	250	93	settings.c:620	Settings > 
-row	250	87	settings.c:644	Sci2: 1.2
-row	250	99	settings.c:644	Sci3: 1.23
-row	250	111	settings.c:645	Sci4: 1.234
-row	250	123	settings.c:645	Sci5: 1.2345
-row	250	135	settings.c:645	Sci6: 1.23456
-row	250	147	settings.c:645	Sci7: 1.234567
-row	250	159	settings.c:646	Sci8: 1.2345678
-row	250	171	settings.c:646	Sci9: 1.23456789
-row	250	195	settings.c:646	Sci10: 1.234567890
-row	250	163	settings.c:793 settings.c:796 settings.c:849 +6	Calculate Settings
-row	250	158	settings.c:793	Equation Settings
-row	250	192	settings.c:793	Distribution Settings
-row	250	173	settings.c:794	Statistics Settings
-row	250	190	settings.c:794	Graph&Table Settings
-row	250	155	settings.c:794	Num Ineq Settings
-row	250	167	settings.c:794	Recursion Settings
-row	250	192	settings.c:794	Conic Graphs Settings
-row	250	156	settings.c:795	3D Graph Settings
-row	250	174	settings.c:795	Dyna Graph Settings
-row	250	190	settings.c:795	Spreadsheet Settings
-row	250	163	settings.c:795	Financial Settings
-row	250	160	settings.c:795	Geometry Settings
-row	250	154	settings.c:796	Prob Sim Settings
-row	250	89	settings.c:845 sysapp.c:1126 sysapp.c:1152	Power-off
-row	250	144	settings.c:856 settings.c:872 settings.c:874 +3	System > CG100+
-row	250	138	settings.c:868 settings.c:869 settings.c:870	Cursor Settings
-row	250	101	settings.c:886 sysapp.c:561	Battery Log
-row	250	88	settings.c:887 sysapp.c:313	New Theme
-row	250	58	settings.c:888 sysapp.c:1136 sysapp.c:1152	Cursor
-row	250	46	settings.c:889 sysapp.c:1140	Style
-row	250	169	settings.c:889 settings.c:890	Power-off Settings
-row	250	57	settings.c:890 sysapp.c:1141	Effect
-row	250	68	settings.c:891 sysapp.c:727 sysapp.c:812	Licence
-row	250	99	settings.c:892 sysapp.c:748 sysapp.c:812	Supporters
-row	250	104	settings.c:893 sysapp.c:778 sysapp.c:812	Exact Maths
-row	250	295	settings.c:1071	0123456789NormFixSc/Ea+bI<Tt
+row	250	135	selftest.c:41	the mark's rows
+row	250	84	selftest.c:526 selftest.c:559 settings.c:895 +1	Self-test
+row	250	113	selftest.c:532	Hold AC: Stop
+row	250	289	selftest.c:627	Its screens are for OS 02.20 and
+row	250	297	selftest.c:627	02.00: not for this calculator's.
+row	250	259	selftest.c:628	Install CG100+ again with the
+row	250	256	selftest.c:628	newest Casio Unlocked first.
+row	250	253	selftest.c:629	Take the USB cable out first.
+row	250	231	selftest.c:630	The batteries are too low.
+row	250	298	selftest.c:632	This CG100+ was built without the
+row	250	223	selftest.c:632	screens to compare with.
+row	250	62	selftest.c:673	not run
+row	250	186	selftest.c:673	a part isn't installed
+row	250	165	selftest.c:673	CG100+ ended here
+row	250	318	selftest.c:688	\n== %d-%d-%d %d:%d:%d selftest\n
+row	250	292	selftest.c:689	All %d screens are as expected.\n
+row	250	317	selftest.c:690	%d of %d screens are as expected.\n
+row	250	235	selftest.c:691	%s after %d of %d checks.
+row	250	139	selftest.c:691	Stopped with AC
+row	250	216	selftest.c:692	Stopped by the USB cable
+row	250	122	selftest.c:692	CG100+ ended
+row	250	104	selftest.c:697	Selftest %d
+row	250	310	selftest.c:700	%d %s a part that isn't installed.\n
+row	250	105	selftest.c:700	check needs
+row	250	105	selftest.c:700	checks need
+row	250	364	selftest.c:701	What was drawn is in Database, My files.\n
+row	250	104	selftest.c:702	%d min %d s
+row	250	277	selftest.c:703	battery %d, then %d; state %d\n
+row	250	165	settings.c:61 settings.c:852	Unlimited Integers
+row	250	121	settings.c:62 settings.c:853	Error Reasons
+row	250	119	settings.c:63 settings.c:851	Exact ln and e
+row	250	144	settings.c:86	Beginning=Begin
+row	250	141	settings.c:88	Annually=Annual
+row	250	174	settings.c:88	Semi-annually=Semi
+row	250	120	settings.c:106 sysapp.c:446	Battery Saver
+row	250	162	settings.c:107 settings.c:850	Lowercase Letters
+row	250	139	settings.c:108	Power-off Style
+row	250	48	settings.c:108 settings.c:128 settings.c:129 +7	Casio
+row	250	102	settings.c:108 settings.c:126 sysapp.c:1158 +1	Your Screen
+row	250	67	settings.c:108 sysapp.c:1158	Minimal
+row	250	76	settings.c:108 settings.c:126 sysapp.c:1158 +1	Your Own
+row	250	69	settings.c:113 sysapp.c:1156	Student
+row	250	82	settings.c:113 sysapp.c:1156	Advanced
+row	250	97	settings.c:114 settings.c:899	giac Digits
+row	250	140	settings.c:115 settings.c:849 sysapp.c:562	Battery Warning
+row	250	71	settings.c:116	Welcome
+row	250	106	settings.c:117 settings.c:855	Answer Form
+row	250	49	settings.c:117	Index
+row	250	156	settings.c:119 settings.c:861 sysapp.c:1132	Colour-blind Safe
+row	250	92	settings.c:120 settings.c:859 sysapp.c:1131	Large Text
+row	250	171	settings.c:121 settings.c:863 sysapp.c:1135	Opening Animations
+row	250	46	settings.c:121 sysapp.c:1161	Slide
+row	250	41	settings.c:121 settings.c:125 settings.c:126 +5	Fade
+row	250	40	settings.c:121 sysapp.c:1161	Push
+row	250	166	settings.c:122 settings.c:864 sysapp.c:1136	Selector Animation
+row	250	118	settings.c:123 settings.c:877 sysapp.c:1147	Menu Numbers
+row	250	143	settings.c:124 settings.c:865 sysapp.c:1137	Animation Speed
+row	250	68	settings.c:124 sysapp.c:1162	Relaxed
+row	250	150	settings.c:125	Power-off Effect
+row	250	67	settings.c:125 sysapp.c:1160	Shutter
+row	250	75	settings.c:125 sysapp.c:1160	Dissolve
+row	250	54	settings.c:125 sysapp.c:1160	Glitch
+row	250	48	settings.c:125 sysapp.c:1160	Rings
+row	250	78	settings.c:126 settings.c:866 sysapp.c:1129	Start-up
+row	250	123	settings.c:127 settings.c:869 sysapp.c:1139	Smooth Cursor
+row	250	63	settings.c:127 sysapp.c:1166	Medium
+row	250	45	settings.c:128 settings.c:870 sysapp.c:1140	Blink
+row	250	47	settings.c:128 sysapp.c:1167	Pulse
+row	250	47	settings.c:129 sysapp.c:1168	Block
+row	250	65	settings.c:129 sysapp.c:1168	Outline
+row	250	85	settings.c:129 sysapp.c:1168	Underline
+row	250	96	settings.c:130 settings.c:873	Exam Board
+row	250	69	settings.c:131	Subject
+row	250	165	settings.c:132	Subjects answered
+row	250	134	settings.c:135	Saved by the OS
+row	250	117	settings.c:138	Casio's times
+row	250	144	settings.c:139 settings.c:874	Old Calculations
+row	250	178	settings.c:139	Work Out Again=Redo
+row	250	102	settings.c:140 settings.c:867 sysapp.c:1133	Graph Lines
+row	250	61	settings.c:140 sysapp.c:1163	Smooth
+row	250	115	settings.c:141 settings.c:872 sysapp.c:1134	Behind Menus
+row	250	88	settings.c:141 sysapp.c:1164	Automatic
+row	250	59	settings.c:141 sysapp.c:1164	Darken
+row	250	104	settings.c:141 sysapp.c:1164	Darken More
+row	250	94	settings.c:142 settings.c:876 sysapp.c:1146	Key Repeat
+row	250	93	settings.c:621	Settings > 
+row	250	87	settings.c:645	Sci2: 1.2
+row	250	99	settings.c:645	Sci3: 1.23
+row	250	111	settings.c:646	Sci4: 1.234
+row	250	123	settings.c:646	Sci5: 1.2345
+row	250	135	settings.c:646	Sci6: 1.23456
+row	250	147	settings.c:646	Sci7: 1.234567
+row	250	159	settings.c:647	Sci8: 1.2345678
+row	250	171	settings.c:647	Sci9: 1.23456789
+row	250	195	settings.c:647	Sci10: 1.234567890
+row	250	163	settings.c:794 settings.c:797 settings.c:850 +6	Calculate Settings
+row	250	158	settings.c:794	Equation Settings
+row	250	192	settings.c:794	Distribution Settings
+row	250	173	settings.c:795	Statistics Settings
+row	250	190	settings.c:795	Graph&Table Settings
+row	250	155	settings.c:795	Num Ineq Settings
+row	250	167	settings.c:795	Recursion Settings
+row	250	192	settings.c:795	Conic Graphs Settings
+row	250	156	settings.c:796	3D Graph Settings
+row	250	174	settings.c:796	Dyna Graph Settings
+row	250	190	settings.c:796	Spreadsheet Settings
+row	250	163	settings.c:796	Financial Settings
+row	250	160	settings.c:796	Geometry Settings
+row	250	154	settings.c:797	Prob Sim Settings
+row	250	89	settings.c:846 sysapp.c:1128 sysapp.c:1154	Power-off
+row	250	144	settings.c:857 settings.c:873 settings.c:875 +3	System > CG100+
+row	250	138	settings.c:869 settings.c:870 settings.c:871	Cursor Settings
+row	250	101	settings.c:887 sysapp.c:562	Battery Log
+row	250	88	settings.c:888 sysapp.c:314	New Theme
+row	250	58	settings.c:889 sysapp.c:1138 sysapp.c:1154	Cursor
+row	250	46	settings.c:890 sysapp.c:1142	Style
+row	250	169	settings.c:890 settings.c:891	Power-off Settings
+row	250	57	settings.c:891 sysapp.c:1143	Effect
+row	250	68	settings.c:892 sysapp.c:728 sysapp.c:813	Licence
+row	250	99	settings.c:893 sysapp.c:749 sysapp.c:813	Supporters
+row	250	104	settings.c:894 sysapp.c:779 sysapp.c:813	Exact Maths
+row	250	295	settings.c:1080	0123456789NormFixSc/Ea+bI<Tt
 row	250	82	sheet_calc.c:720	%sd\xbb%sd
 row	250	100	solver.c:345	Lft-Rgt=0: 
 row	250	164	solver.c:364	Root found: %s=%s
@@ -13279,6 +13311,7 @@ row	250	112	stattests.c:1244 stattests.c:1248	Show Results
 row	250	191	stattests.c:1244	Show Expected & Cells
 row	250	124	stattests.c:1247	Contributions
 row	250	110	stattests.c:1250 x_formula.c:2825 x_formula.c:3210 +1	Assumptions
+row	250	135	strun.c:79	the mark's room
 row	250	115	subject.c:42	Comp Science
 row	250	231	subject.c:45	SI_SUBJ has no number left
 row	250	89	subject.c:47	All boards
@@ -13291,48 +13324,48 @@ row	250	167	subject.c:228	Your subjects (%s)
 row	250	135	subject.c:242	OK: I study this
 row	250	188	subject.c:242	It has an icon on HOME
 row	250	321	subject.c:242	Its questions are in Solve a Question
-row	250	118	sysapp.c:362 sysapp.c:363	Copy and Edit
-row	250	121	sysapp.c:371	Delete Theme?
-row	250	146	sysapp.c:441	Start in CG100+:
-row	250	146	sysapp.c:516	Backlight is now 
-row	250	378	sysapp.c:716	CG100+ is free software: GPL-3.0 or later,
-row	250	185	sysapp.c:717	no warranty. Source:
-row	250	369	sysapp.c:718	github.com/PointOfPressure/cg100-plus
-row	250	220	sysapp.c:719	(lib/: LGPL-3.0 or later)
-row	250	376	sysapp.c:720	giac (C) Bernard Parisse, GPL-3.0 or later,
-row	250	311	sysapp.c:721	and gint-cu, both on branch v1giac:
-row	250	389	sysapp.c:722	github.com/PointOfPressure/khicas-cg100
-row	250	332	sysapp.c:723	github.com/PointOfPressure/gint-cu
-row	250	150	sysapp.c:734	OverheatedSyrup
-row	250	332	sysapp.c:749	Thank you for boosting Casio Unlocked
-row	250	417	sysapp.c:773	For answers CG100+ can't find by itself: harder
-row	250	371	sysapp.c:773	integrals, limits and roots, in exact form.
-row	250	379	sysapp.c:774	It is giac, by Bernard Parisse: CGGIAC.CGP.
-row	250	425	sysapp.c:776	Not installed. It needs 3 MB, so Casio Unlocked's
-row	250	430	sysapp.c:777	15 MB storage. Everything else works without it:
-row	250	400	sysapp.c:777	those answers are decimals, or none is found.
-row	250	89	sysapp.c:825	Fran\xe6\x08ais
-row	250	72	sysapp.c:826	Italiano
-row	250	99	sysapp.c:826	Portugu\xe6\x0bs
-row	250	98	sysapp.c:826	Nederlands
-row	250	229	sysapp.c:903	are allowed for sub name .
-row	250	115	sysapp.c:1170	Your Own File
-row	250	168	sysapp.c:1171	Solid (least power)
-row	250	146	sysapp.c:1176	Power-off Style:
-row	250	157	sysapp.c:1176	Power-off Effect:
-row	250	178	sysapp.c:1177	Opening Animations:
-row	250	150	sysapp.c:1177	Animation Speed:
-row	250	176	sysapp.c:1178	Start-up Animation:
-row	250	109	sysapp.c:1179	Graph Lines:
-row	250	130	sysapp.c:1180	Smooth Cursor:
-row	250	52	sysapp.c:1180	Blink:
-row	250	58	sysapp.c:1180 x_eqx.c:638 x_eqx.c:1680 +1	Shape:
-row	250	122	sysapp.c:1181	Behind Menus:
-row	250	253	sysapp.c:1212	The calculator's own screen.
-row	250	220	sysapp.c:1421	Selector Animation is off
-row	250	236	sysapp.c:1469	Opening Animations are off
-row	250	177	sysapp.c:1471	Smooth Cursor is off
-row	250	192	sysapp.c:1471	Fade and Pulse are off
+row	250	118	sysapp.c:363 sysapp.c:364	Copy and Edit
+row	250	121	sysapp.c:372	Delete Theme?
+row	250	146	sysapp.c:442	Start in CG100+:
+row	250	146	sysapp.c:517	Backlight is now 
+row	250	378	sysapp.c:717	CG100+ is free software: GPL-3.0 or later,
+row	250	185	sysapp.c:718	no warranty. Source:
+row	250	369	sysapp.c:719	github.com/PointOfPressure/cg100-plus
+row	250	220	sysapp.c:720	(lib/: LGPL-3.0 or later)
+row	250	376	sysapp.c:721	giac (C) Bernard Parisse, GPL-3.0 or later,
+row	250	311	sysapp.c:722	and gint-cu, both on branch v1giac:
+row	250	389	sysapp.c:723	github.com/PointOfPressure/khicas-cg100
+row	250	332	sysapp.c:724	github.com/PointOfPressure/gint-cu
+row	250	150	sysapp.c:735	OverheatedSyrup
+row	250	332	sysapp.c:750	Thank you for boosting Casio Unlocked
+row	250	417	sysapp.c:774	For answers CG100+ can't find by itself: harder
+row	250	371	sysapp.c:774	integrals, limits and roots, in exact form.
+row	250	379	sysapp.c:775	It is giac, by Bernard Parisse: CGGIAC.CGP.
+row	250	425	sysapp.c:777	Not installed. It needs 3 MB, so Casio Unlocked's
+row	250	430	sysapp.c:778	15 MB storage. Everything else works without it:
+row	250	400	sysapp.c:778	those answers are decimals, or none is found.
+row	250	89	sysapp.c:827	Fran\xe6\x08ais
+row	250	72	sysapp.c:828	Italiano
+row	250	99	sysapp.c:828	Portugu\xe6\x0bs
+row	250	98	sysapp.c:828	Nederlands
+row	250	229	sysapp.c:905	are allowed for sub name .
+row	250	115	sysapp.c:1172	Your Own File
+row	250	168	sysapp.c:1173	Solid (least power)
+row	250	146	sysapp.c:1178	Power-off Style:
+row	250	157	sysapp.c:1178	Power-off Effect:
+row	250	178	sysapp.c:1179	Opening Animations:
+row	250	150	sysapp.c:1179	Animation Speed:
+row	250	176	sysapp.c:1180	Start-up Animation:
+row	250	109	sysapp.c:1181	Graph Lines:
+row	250	130	sysapp.c:1182	Smooth Cursor:
+row	250	52	sysapp.c:1182	Blink:
+row	250	58	sysapp.c:1182 x_eqx.c:638 x_eqx.c:1680 +1	Shape:
+row	250	122	sysapp.c:1183	Behind Menus:
+row	250	253	sysapp.c:1214	The calculator's own screen.
+row	250	220	sysapp.c:1423	Selector Animation is off
+row	250	236	sysapp.c:1471	Opening Animations are off
+row	250	177	sysapp.c:1473	Smooth Cursor is off
+row	250	192	sysapp.c:1473	Fade and Pulse are off
 row	250	31	textedit.c:274	Abc
 row	250	171	textedit.c:289	[OK]:Copy  [DEL]:Cut
 row	250	146	textedit.c:323	Empty: type here
@@ -13342,38 +13375,38 @@ row	250	94	textedit.c:533	Go to Start
 row	250	78	textedit.c:533	Go to End
 row	250	63	textedit.c:660	Open it
 row	250	134	textedit.c:664	Text not saved:
-row	250	47	theme.c:43	Light
-row	250	39	theme.c:44	Dark
-row	250	130	theme.c:45	Casio Unlocked
-row	250	119	theme.c:46	High Contrast
-row	250	78	theme.c:47	Midnight
-row	250	51	theme.c:48	Ocean
-row	250	58	theme.c:49	Forest
-row	250	59	theme.c:50	Sunset
-row	250	135	theme.c:51	Solarized Light
-row	250	127	theme.c:52	Solarized Dark
-row	250	42	theme.c:53	Mono
-row	250	39	theme.c:54	Mint
-row	250	63	theme.c:60	Femboy
-row	250	56	theme.c:62	Arctic
-row	250	50	theme.c:63	Grape
-row	250	58	theme.c:64	Coffee
-row	250	50	theme.c:65	Paper
-row	250	80	theme.c:67	Lavender
-row	250	52	theme.c:68	Amber
-row	250	30	theme.c:69	Sky
-row	250	46	theme.c:70	Slate
-row	250	106	theme.c:80	Femboy Dark
-row	250	52	theme.c:85	Ember
-row	250	84	theme.c:86	Blueprint
-row	250	52	theme.c:87	Lemon
-row	250	48	theme.c:88	Retro
-row	250	162	theme.c:89	High Contrast Dark
-row	250	30	theme.c:93	Gay
-row	250	73	theme.c:94	Gay Dark
-row	250	50	theme.c:98	Syrup
-row	250	187	theme.c:1563	you've got this, cutie
-row	250	83	theme.c:2082	ocbi @%0
+row	250	47	theme.c:44	Light
+row	250	39	theme.c:45	Dark
+row	250	130	theme.c:46	Casio Unlocked
+row	250	119	theme.c:47	High Contrast
+row	250	78	theme.c:48	Midnight
+row	250	51	theme.c:49	Ocean
+row	250	58	theme.c:50	Forest
+row	250	59	theme.c:51	Sunset
+row	250	135	theme.c:52	Solarized Light
+row	250	127	theme.c:53	Solarized Dark
+row	250	42	theme.c:54	Mono
+row	250	39	theme.c:55	Mint
+row	250	63	theme.c:61	Femboy
+row	250	56	theme.c:63	Arctic
+row	250	50	theme.c:64	Grape
+row	250	58	theme.c:65	Coffee
+row	250	50	theme.c:66	Paper
+row	250	80	theme.c:68	Lavender
+row	250	52	theme.c:69	Amber
+row	250	30	theme.c:70	Sky
+row	250	46	theme.c:71	Slate
+row	250	106	theme.c:81	Femboy Dark
+row	250	52	theme.c:86	Ember
+row	250	84	theme.c:87	Blueprint
+row	250	52	theme.c:88	Lemon
+row	250	48	theme.c:89	Retro
+row	250	162	theme.c:90	High Contrast Dark
+row	250	30	theme.c:94	Gay
+row	250	73	theme.c:95	Gay Dark
+row	250	50	theme.c:99	Syrup
+row	250	187	theme.c:1564	you've got this, cutie
+row	250	83	theme.c:2083	ocbi @%0
 row	250	199	usblink.c:185	Screen Receiver (Beta)
 row	250	137	usblink.c:185 usblink.c:235	When plugged in
 row	250	30	usblink.c:187 usblink.c:234	Ask
@@ -18641,100 +18674,104 @@ search words	-	203	sci_phys.c:2176	or efficiency as engine
 search words	-	130	sci_phys.c:2177	max efficiency
 search words	-	93	sci_phys.c:2323	per minute
 search words	-	91	sci_phys.c:2323	duty cycle
-search words	-	583	settings.c:799	degree degrees radian radians gradian gradians deg rad unit units
-search words	-	533	settings.c:801	geometry angle angles degree degrees radian radians deg rad
-search words	-	351	settings.c:802	geometry angle unit units degree symbol
-search words	-	508	settings.c:803	geometry length unit units cm mm metre metres inch inches
-search words	-	328	settings.c:804	geometry grid gridlines dots squared
-search words	-	230	settings.c:805	geometry grid spacing gap
-search words	-	217	settings.c:806	geometry axes axis scale
-search words	-	212	settings.c:807	complex imaginary polar
-search words	-	659	settings.c:808	fix sci norm decimal places significant figures sf dp digits rounding round
-search words	-	303	settings.c:809	mixed improper fraction fractions
-search words	-	225	settings.c:810	cancel fraction fractions
-search words	-	211	settings.c:811	pi root roots surd surds
-search words	-	294	settings.c:812	ten times exponent standard form
-search words	-	200	settings.c:813	option numbers badges
-search words	-	123	settings.c:816	gradient dydx
-search words	-	236	settings.c:818	colour color colours colors
-search words	-	218	settings.c:819	line thickness thick thin
-search words	-	107	settings.c:820	view window
-search words	-	154	settings.c:821	connect plot dots
-search words	-	86	settings.c:822	sigma sum
-search words	-	107	settings.c:823	units length
-search words	-	402	settings.c:830	brightness bright brighter dim dimmer screen
-search words	-	330	settings.c:831	sleep turn switch off minutes timeout
-search words	-	298	settings.c:832	dims dim dimming timeout seconds
-search words	-	442	settings.c:833	battery batteries alkaline nimh rechargeable type
-search words	-	179	settings.c:834	csv comma semicolon
-search words	-	203	settings.c:835	csv comma period point
-search words	-	337	settings.c:837	screenshot screen capture bitmap bmp
-search words	-	219	settings.c:839	uk us usa portugal region
-search words	-	214	settings.c:840	name owner organization
-search words	-	338	settings.c:841	factory default defaults clear restore
-search words	-	922	settings.c:843	themes colour colours color colors dark light look appearance oled black night amoled custom personalise
-search words	-	272	settings.c:844	fullscreen border bigger frame
-search words	-	685	settings.c:845	power off poweroff animation animations effect effects screen shutdown boot
-search words	-	550	settings.c:846	speed fast faster slow slower battery saver clock performance
-search words	-	263	settings.c:847	startup autostart launch boot
-search words	-	406	settings.c:848	low battery batteries flat replace alert power
-search words	-	385	settings.c:849	small capital capitals uppercase case alpha
-search words	-	256	settings.c:850	log logs logarithm logarithms
-search words	-	379	settings.c:851	big large integer digits long whole numbers
-search words	-	252	settings.c:852	error errors reason why math
-search words	-	487	settings.c:854	index indices negative fraction fractions tower towers
-search words	-	122	settings.c:856	home icon cell
-search words	-	877	settings.c:858	big bigger larger font size text letters read reading see eyesight vision zoom magnify accessibility
-search words	-	1374	settings.c:860	colour color colours colors blind colourblind colorblind blindness graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility
-search words	-	655	settings.c:862	menu animation animate slide transition transitions motion effect effects
-search words	-	347	settings.c:863	menu animations glide gliding highlight
-search words	-	194	settings.c:864	animations transition
-search words	-	777	settings.c:865	startup animation animations transition effect effects boot last screen none off resume
-search words	-	500	settings.c:866	smooth smoother thin thinner line jagged edges antialias
-search words	-	417	settings.c:868	caret smooth typing glide animation animations
-search words	-	396	settings.c:869	cursor caret blinking fade pulse solid typing
-search words	-	456	settings.c:870	cursor caret block outline underline thin bar typing
-search words	-	631	settings.c:871	dim dimmed darken dark darker shadow background grid dots menu popup
-search words	-	551	settings.c:872	exam board aqa edexcel pearson specification gcse 8300 1ma1
-search words	-	400	settings.c:873	copy history redo repeat rerun again work out
-search words	-	315	settings.c:874	subject study studying take ocr mei
-search words	-	493	settings.c:875	repeat keys hold held holding keep typing type keyboard
-search words	-	891	settings.c:876	number numbers numbered menus badge badges label labels letters digits row rows shortcut shortcuts
-search words	-	62	settings.c:877	cg plus
-search words	-	379	settings.c:895	student advanced university research tube
-search words	-	405	settings.c:897	giac digits decimal places precision accuracy
-search words	-	403	settings.c:907	conic graphs show v-win view window settings
-search words	-	277	settings.c:907	conic graphs coord coordinates
-search words	-	154	settings.c:908	conic graphs grid
-search words	-	198	settings.c:908	conic graphs axes axis
-search words	-	220	settings.c:908	conic graphs label labels
-search words	-	240	settings.c:909	conic graphs show equation
-search words	-	302	settings.c:909	conic graphs plot line color colour
-search words	-	214	settings.c:910	conic graphs sketch line
-search words	-	202	settings.c:910	conic graphs draw type
-search words	-	270	settings.c:912	dyna graph looping loop repeat
-search words	-	193	settings.c:912	dyna graph locus trail
-search words	-	253	settings.c:912	dyna graph processing speed
-search words	-	386	settings.c:913	dyna graph show v-win view window settings
-search words	-	137	settings.c:913	dyna graph grid
-search words	-	181	settings.c:913	dyna graph axes axis
-search words	-	203	settings.c:914	dyna graph label labels
-search words	-	223	settings.c:914	dyna graph show equation
-search words	-	285	settings.c:914	dyna graph plot line color colour
-search words	-	185	settings.c:915	dyna graph draw type
-search words	-	674	settings.c:917	financial payment point beginning begin end compound interest amortization
-search words	-	339	settings.c:918	financial number of days year 365 360
-search words	-	434	settings.c:918	financial interest paid annual annually semi bond
-search words	-	478	settings.c:920	3d dimensional graph show v-win view window settings
-search words	-	273	settings.c:920	3d dimensional graph axes axis
-search words	-	321	settings.c:920	3d dimensional graph box cube frame
-search words	-	295	settings.c:921	3d dimensional graph label labels
-search words	-	377	settings.c:921	3d dimensional graph plot line color colour
-search words	-	87	settings.c:1021	dark mode
-search words	-	91	settings.c:1021	light mode
-search words	-	94	settings.c:1021	night mode
-search words	-	115	settings.c:1021	initialize all
-search words	-	113	settings.c:1022	cursor shape
+search words	-	105	selftest.c:673	as expected
+search words	-	131	selftest.c:673	another screen
+search words	-	161	selftest.c:673	an error was noted
+search words	-	583	settings.c:800	degree degrees radian radians gradian gradians deg rad unit units
+search words	-	533	settings.c:802	geometry angle angles degree degrees radian radians deg rad
+search words	-	351	settings.c:803	geometry angle unit units degree symbol
+search words	-	508	settings.c:804	geometry length unit units cm mm metre metres inch inches
+search words	-	328	settings.c:805	geometry grid gridlines dots squared
+search words	-	230	settings.c:806	geometry grid spacing gap
+search words	-	217	settings.c:807	geometry axes axis scale
+search words	-	212	settings.c:808	complex imaginary polar
+search words	-	659	settings.c:809	fix sci norm decimal places significant figures sf dp digits rounding round
+search words	-	303	settings.c:810	mixed improper fraction fractions
+search words	-	225	settings.c:811	cancel fraction fractions
+search words	-	211	settings.c:812	pi root roots surd surds
+search words	-	294	settings.c:813	ten times exponent standard form
+search words	-	200	settings.c:814	option numbers badges
+search words	-	123	settings.c:817	gradient dydx
+search words	-	236	settings.c:819	colour color colours colors
+search words	-	218	settings.c:820	line thickness thick thin
+search words	-	107	settings.c:821	view window
+search words	-	154	settings.c:822	connect plot dots
+search words	-	86	settings.c:823	sigma sum
+search words	-	107	settings.c:824	units length
+search words	-	402	settings.c:831	brightness bright brighter dim dimmer screen
+search words	-	330	settings.c:832	sleep turn switch off minutes timeout
+search words	-	298	settings.c:833	dims dim dimming timeout seconds
+search words	-	442	settings.c:834	battery batteries alkaline nimh rechargeable type
+search words	-	179	settings.c:835	csv comma semicolon
+search words	-	203	settings.c:836	csv comma period point
+search words	-	337	settings.c:838	screenshot screen capture bitmap bmp
+search words	-	219	settings.c:840	uk us usa portugal region
+search words	-	214	settings.c:841	name owner organization
+search words	-	338	settings.c:842	factory default defaults clear restore
+search words	-	922	settings.c:844	themes colour colours color colors dark light look appearance oled black night amoled custom personalise
+search words	-	272	settings.c:845	fullscreen border bigger frame
+search words	-	685	settings.c:846	power off poweroff animation animations effect effects screen shutdown boot
+search words	-	550	settings.c:847	speed fast faster slow slower battery saver clock performance
+search words	-	263	settings.c:848	startup autostart launch boot
+search words	-	406	settings.c:849	low battery batteries flat replace alert power
+search words	-	385	settings.c:850	small capital capitals uppercase case alpha
+search words	-	256	settings.c:851	log logs logarithm logarithms
+search words	-	379	settings.c:852	big large integer digits long whole numbers
+search words	-	252	settings.c:853	error errors reason why math
+search words	-	487	settings.c:855	index indices negative fraction fractions tower towers
+search words	-	122	settings.c:857	home icon cell
+search words	-	877	settings.c:859	big bigger larger font size text letters read reading see eyesight vision zoom magnify accessibility
+search words	-	1374	settings.c:861	colour color colours colors blind colourblind colorblind blindness graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility
+search words	-	655	settings.c:863	menu animation animate slide transition transitions motion effect effects
+search words	-	347	settings.c:864	menu animations glide gliding highlight
+search words	-	194	settings.c:865	animations transition
+search words	-	777	settings.c:866	startup animation animations transition effect effects boot last screen none off resume
+search words	-	500	settings.c:867	smooth smoother thin thinner line jagged edges antialias
+search words	-	417	settings.c:869	caret smooth typing glide animation animations
+search words	-	396	settings.c:870	cursor caret blinking fade pulse solid typing
+search words	-	456	settings.c:871	cursor caret block outline underline thin bar typing
+search words	-	631	settings.c:872	dim dimmed darken dark darker shadow background grid dots menu popup
+search words	-	551	settings.c:873	exam board aqa edexcel pearson specification gcse 8300 1ma1
+search words	-	400	settings.c:874	copy history redo repeat rerun again work out
+search words	-	315	settings.c:875	subject study studying take ocr mei
+search words	-	493	settings.c:876	repeat keys hold held holding keep typing type keyboard
+search words	-	891	settings.c:877	number numbers numbered menus badge badges label labels letters digits row rows shortcut shortcuts
+search words	-	62	settings.c:878	cg plus
+search words	-	407	settings.c:895	selftest faulty broken diagnostic diagnostics
+search words	-	379	settings.c:897	student advanced university research tube
+search words	-	405	settings.c:899	giac digits decimal places precision accuracy
+search words	-	403	settings.c:909	conic graphs show v-win view window settings
+search words	-	277	settings.c:909	conic graphs coord coordinates
+search words	-	154	settings.c:910	conic graphs grid
+search words	-	198	settings.c:910	conic graphs axes axis
+search words	-	220	settings.c:910	conic graphs label labels
+search words	-	240	settings.c:911	conic graphs show equation
+search words	-	302	settings.c:911	conic graphs plot line color colour
+search words	-	214	settings.c:912	conic graphs sketch line
+search words	-	202	settings.c:912	conic graphs draw type
+search words	-	270	settings.c:914	dyna graph looping loop repeat
+search words	-	193	settings.c:914	dyna graph locus trail
+search words	-	253	settings.c:914	dyna graph processing speed
+search words	-	386	settings.c:915	dyna graph show v-win view window settings
+search words	-	137	settings.c:915	dyna graph grid
+search words	-	181	settings.c:915	dyna graph axes axis
+search words	-	203	settings.c:916	dyna graph label labels
+search words	-	223	settings.c:916	dyna graph show equation
+search words	-	285	settings.c:916	dyna graph plot line color colour
+search words	-	185	settings.c:917	dyna graph draw type
+search words	-	674	settings.c:919	financial payment point beginning begin end compound interest amortization
+search words	-	339	settings.c:920	financial number of days year 365 360
+search words	-	434	settings.c:920	financial interest paid annual annually semi bond
+search words	-	478	settings.c:922	3d dimensional graph show v-win view window settings
+search words	-	273	settings.c:922	3d dimensional graph axes axis
+search words	-	321	settings.c:922	3d dimensional graph box cube frame
+search words	-	295	settings.c:923	3d dimensional graph label labels
+search words	-	377	settings.c:923	3d dimensional graph plot line color colour
+search words	-	87	settings.c:1030	dark mode
+search words	-	91	settings.c:1030	light mode
+search words	-	94	settings.c:1030	night mode
+search words	-	115	settings.c:1030	initialize all
+search words	-	113	settings.c:1031	cursor shape
 search words	-	316	subject.c:37	maths math mathematics alevel level
 search words	-	341	subject.c:38	further maths mathematics alevel level
 search words	-	99	subject.c:39	biology bio
@@ -18819,8 +18856,11 @@ small print	-	79	mytheme.c:268	Text 123
 small print	-	77	mytheme.c:270	Selected
 small print	-	37	mytheme.c:272	Hint
 small print	-	31	mytheme.c:282 mytheme.c:283	Tab
-small print	-	143	sysapp.c:783	It can't be used:
-small print	-	246	sysapp.c:783	Installed, and ready to use.
-small print	-	300	sysapp.c:785	Install CG100+ again to repair it.
+small print	-	403	selftest.c:606	CG100+ presses its own keys in every app, and
+small print	-	440	selftest.c:607	compares %d screens. It takes about %d minutes.
+small print	-	320	selftest.c:609	Nothing of yours is used or changed.
+small print	-	143	sysapp.c:784	It can't be used:
+small print	-	246	sysapp.c:784	Installed, and ready to use.
+small print	-	300	sysapp.c:786	Install CG100+ again to repair it.
 status bar	339	95	dblearn.c:413 dblearn.c:573 dblearn.c:685	Unit Circle
 status bar	339	110	dblearn.c:544 dblearn.c:572 dblearn.c:573 +1	Exact Values
