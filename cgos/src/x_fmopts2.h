@@ -330,7 +330,8 @@ static void base_row(char const *s, int64_t b, int64_t v)
 static bool t_fbase(A, uint8_t const *ch)
 {
     int64_t p, q, v, w = 0;
-    if(!whole_of(a, 1, &p) || !whole_of(a, 2, &q)) return false;
+    p = q = 10;                             /* (as the empty rows say) */
+    if((a[1][0] && !whole_of(a, 1, &p)) || (a[2][0] && !whole_of(a, 2, &q))) return false;
     if(p < 2 || p > 36 || q < 2 || q > 36) return fail("Range ERROR", "A base from 2 to 36", p < 2 || p > 36 ? 1 : 2);
     int op = ch[3] < 4 ? ch[3] : 0;
     if(!base_val(a[0], p, 0, &v) || (op && !base_val(a[4], p, 4, &w))) return false;
@@ -1211,7 +1212,7 @@ static bool t_fdsb(A)
                     cas_error = 0;
                 }
                 pm = pm && !x0 && c_is(sm(cas_subst(g, SZ, z0)), 0);
-                if(good) { fw(pm ? "y = \xb1" R0 : "y = " R0, v); fa(plab(pm ? "y=\xe5\xbe" : "y="), R0, v); }
+                if(good) { fw(pm ? "y = \xe5\xbe" R0 : "y = " R0, v); fa(plab(pm ? "y=\xe5\xbe" : "y="), R0, v); }
                 else { fa(plab(""), R0 " = " R1, c_arg(sol, 0), rhs); }
                 return !cas_error || fail("Math ERROR", NULL, 5);
             }
@@ -1244,7 +1245,7 @@ static bool t_fdsb(A)
         r = sm(cas_subst(cas_subst(r, p, va), q, vb));
     }
     two = two && !x0;
-    fw(two ? "y = \xb1" R0 : "y = " R0, r);
+    fw(two ? "y = \xe5\xbe" R0 : "y = " R0, r);
     fa(plab(two ? "y=\xe5\xbe" : "y="), R0, r);
     return !cas_error || fail("Math ERROR", NULL, 5);
 }

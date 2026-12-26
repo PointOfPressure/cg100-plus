@@ -27,6 +27,7 @@
 #include "cas.h"
 #include "equation.h"
 #include "eqapp.h"
+#include "undo.h"
 #include "settings.h"
 #include "board.h"
 #include "subject.h"
@@ -5641,11 +5642,36 @@ static void fill_from_lists(void)
 
 //--- Keys ----------------------------------------------------------------------------------
 
+/* CRITSUBJECTSFIX: an answer that is one line, "HCF=18", "(b) 101101 in base 2": what stands after its last =, or its number; not a sentence */
+static bool text_clip_row(int i, popitem_t *it, expr_t *out)
+{
+    static char (*txt)[48];
+    if(!txt && !(txt = malloc(MAXR * sizeof *txt))) return false;
+    expr_t const *e = rows[i].x;
+    char t[160];
+    m2_to_linear(e, t, sizeof t);
+    int eq = -1, word = 0;
+    for(int k = 0; k < e->n; k++) if(e->it[k].kind == IT_CHAR && e->it[k].code == '=') eq = k;
+    for(int k = eq + 1; eq >= 0 && k < e->n && word < 2; k++) word = e->it[k].kind == IT_CHAR && ((e->it[k].code >= 'a' && e->it[k].code <= 'z') || e->it[k].code == ',') ? word + 1 + (e->it[k].code == ',') : 0;
+    bool part = eq >= 0 && word < 2 && eq + 1 < e->n;
+    if(!part && !clip_value(t, out)) return false;
+    snprintf(txt[i], sizeof *txt, "%s", t + (row_letter(&rows[i]) ? 4 : 0));
+    *it = (popitem_t){ txt[i], NULL, 0 };
+    if(part && out) {
+        while(eq + 2 < e->n && e->it[eq + 1].kind == IT_CHAR && e->it[eq + 1].code == ' ') eq++;
+        expr_t *v = m2_copy_range(e, eq + 1, e->n);
+        cursor_t c = { out, 0 };
+        if(v) m2_insert_expr(&c, v);
+        m2_free(v);
+    }
+    return true;
+}
 /* V110DAILY: the answers (labelled rows) for SHIFT 0's Clipboard list, each as shown (exact or decimal) */
 static bool res_clip_row(int i, popitem_t *it, expr_t *out)
 {
     static char (*val)[20];                     /* (the heap: static RAM is short in the giac build) */
-    if(i < 0 || i >= nrows || !rows[i].x || !rows[i].lab[0]) return false;
+    if(i < 0 || i >= nrows || !rows[i].x) return false;
+    if(!rows[i].lab[0]) return which == X_SOLVE && text_clip_row(i, it, out);
     if(!val && !(val = malloc(MAXR * sizeof *val))) return false;
     expr_t const *e = res_dec && rows[i].d ? rows[i].d : rows[i].x;
     char a[64];
@@ -5750,6 +5776,30 @@ static void open_formed(void)
     enter_form(X_DE1F);
 }
 
+/* CRITSUBJECTSFIX: SHIFT BACK, SHIFT OK in a form (undo.h): its fields and choices, and Discrete (Table)'s cells */
+static void *u_snap(int *size)
+{
+    vpack_t w;
+    memset(&w, 0, sizeof w);
+    vp_u8(&w, line); vp_u8(&w, tcol);
+    for(int i = 0; i < MAXF; i++) { vp_u8(&w, ch[which][i]); vp_expr(&w, fv[i]); }
+    if(which == X_DTABLE) for(int i = 0; i < 2 * TMAX; i++) vp_expr(&w, tcell[i / 2][i % 2]);
+    if(w.fail) { free(w.p); return NULL; }
+    *size = w.n;
+    return w.p;
+}
+static void u_put(void const *d, int size)
+{
+    vread_t r = { d, size, 0, false };
+    int l = vr_u8(&r), tc = vr_u8(&r);
+    for(int i = 0; i < MAXF; i++) { ch[which][i] = (uint8_t)vr_u8(&r); m2_free(fv[i]); fv[i] = vr_expr(&r); }
+    if(which == X_DTABLE) for(int i = 0; i < 2 * TMAX; i++) { m2_free(tcell[i / 2][i % 2]); tcell[i / 2][i % 2] = vr_expr(&r); }
+    if(which == X_AREA) area_rows();
+    line = l; tcol = tc;
+    shared_put(0);
+}
+static undo_grid_t const f_undo = { u_snap, u_put, 2 };
+
 static bool run_form(int w);
 
 /* HOMES3: TOOLS > Form a DE on a Differential Equation's Setup. True: HOME */
@@ -5773,8 +5823,17 @@ static bool form_a_de(void)
 }
 
 /* One form until it is left. True: HOME */
+static bool run_form1(int w);
 static bool run_form(int w)
 {
+    undo_grid_drop();
+    bool home = run_form1(w);
+    undo_grid_drop();
+    return home;
+}
+static bool run_form1(int w)
+{
+    bool undo_due = false;
     enter_form(w);
     bool result = false;
     key_wait_release();
@@ -5785,14 +5844,17 @@ static bool run_form(int w)
             result = false;
             if(want_solve || pasted || xq_draw_e) return false;
         }
+        if(undo_due) { undo_due = false; undo_grid_done(&f_undo); }
         draw_setup();
         dupdate();
         int k = hs_key();           /* V110SEARCH: the search row's facts first (homesearch.c) */
         if(k < 0) continue;
         if(k == K_HOME) return true;
+        if(k == K_UNDO || k == K_REDO) { undo_grid(&f_undo, k); continue; }
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
         if(k == K_BACK || k == K_PREVTAB) return false;
         if(k == K_SETTINGS) { settings_menu(draw_setup); continue; }
+        if(k != K_UP && k != K_DOWN && k != K_NEXTTAB) { undo_grid_save(&f_undo); undo_due = true; }
         if(k == K_TOOLS) {
             popitem_t it[2] = { { "Input Descriptions", NULL, 0 } };
             int n = 1;

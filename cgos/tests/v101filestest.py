@@ -134,7 +134,7 @@ def folder(d):
     return s
 
 
-LIST = ['A very long file name that goes on and o', 'Board photo', 'book', r'Caf\xe6\x0a notes', 'data 9', 'data 10',
+LIST = [r'A very long file name that goes on and\xe5\x94', 'Board photo', 'book', r'Caf\xe6\x0a notes', 'data 9', 'data 10',
         'essay', 'interlaced', 'photo', 'progressive', r'\xd8\xd8']
 
 

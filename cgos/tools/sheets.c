@@ -179,7 +179,7 @@ char const sheet_edx[] =        /* Pearson Edexcel 9MA0 formulae booklet, Issue 
     "a(1+x)" P "n" N "=1+nx+" F "n(n" M "1)" N "1" TM "2" N "x" SQ "+" DOTS "+" F "n(n" M "1)" DOTS "(n" M "r+1)" N "1" TM "2" TM DOTS TM "r" N "x" P "r" N "+" DOTS " for " AB "x" N "<1, n real\0"
     "#Logarithms and exponentials\0"
     "=" LG "a" N "x" N "=" F LG "b" N "x" N N LG "b" N "a" N N "\0"
-    "=e" P "x ln a" N "=a" P "x" N "\0"
+    "=e" P "xln(a)" N "=a" P "x" N "\0"
     "#Geometric series\0"
     "cS" SN "=" F "a(1" M "r" P "n" N ")" N "1" M "r" N "\0"
     "cS" INF "=" F "a" N "1" M "r" N " for " AB "r" N "<1\0"
