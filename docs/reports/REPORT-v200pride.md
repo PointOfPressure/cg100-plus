@@ -36,8 +36,8 @@ Pictures: [the ten: HOME, Calculate, a list](../shots/v200pride/themes.png), [th
 - **Cost:** CGOS.g3a is 4,788 bytes longer than main's (1,941,328; the limit is 2,097,152), the parts are the same to 16 bytes, and 928 bytes of static RAM. Changing screens takes 7 to 10 %
   more instructions a frame than Amber, as Femboy does (8 %); Femboy's and Gay's own went up by 0.5 %.
 
-**Found and mended on the way:** the flag's edge ran into tab separators and into the Periodic Table's signs (it now stops beside a line, and is left out under a black
-page); the greyed-out sign on that page's bar was too faint on the brighter flags (the bar is darker there); two shades of Nonbinary Dark's icons were nearly the same; Bi's first mark, two moons, looked like an X.
+**Found and mended on the way:** the flag's edge ran into tab separators, the Periodic Table's signs and Python's row of characters (it now stops beside a line, and the bottom bar
+has it only under tabs); the greyed-out sign on that page's bar was too faint on the brighter flags (the bar is darker there); two shades of Nonbinary Dark's icons were nearly the same; a letter in HOME's search took longer, as the themes were counted again for every row (now 0.2 % over main's); Bi's first mark, two moons, looked like an X.
 
 **Left as it is:** a 3D graph and the pictures of its line types keep the colours the graph has, in these themes as in every other.
 

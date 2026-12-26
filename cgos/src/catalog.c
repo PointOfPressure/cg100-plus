@@ -1366,7 +1366,7 @@ static cat_screen_t const screens[] = {
 static bool screens_tables;                 /* (maths_board()->tables, set where a search starts: read for every row) */
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
 #define SETROW0 0xE000                      /* SET2: ... and SETROW0 + i for a setting (settings_search_*) */
-#define NSETROWS 160
+#define NSETROWS 128
 /* V110SEARCH: HOME's own rows (homesearch.h), listed only by HOME's search (catalog_home) */
 #define SOLVE0 0xD000                       /* V1SOLVE: found[] holds SOLVE0 + t for Solve a Question's type t */
 #define SCI0 0xB000                         /* + a subject's form (sci.h), or + SCISUB + a subject (subject.h), or + SCISUB + NSJ + one of Computer Science's tools */
@@ -3357,6 +3357,7 @@ static int search_fill(char const *q, uint16_t *found)
     /* SET2: every setting by its name, after everything above (so no tool moves for it), and only
        one that has every word of the query ("dark theme": Theme; "decimal places": Display) */
     int ns = *q && !catalog_fields ? settings_search_count() : 0;
+    if(ns) ns = settings_search_pride0();           /* (V200PRIDE: the themes by name are pride_rows') */
     if(ns > NSETROWS) ns = NSETROWS;
     /* V110GEOM: then Geometry's own settings: every word one of a row's words, GEOMETRY one of them
        (one words_score call: a second one un-inlines it, OPT1's cost) */

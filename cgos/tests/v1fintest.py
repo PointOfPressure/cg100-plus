@@ -277,7 +277,7 @@ for w, row in (('payment point', 'Payment Point'), ('interest paid', 'Interest P
 
 rows = re.findall(r'^SETROW (\d+)\|([^|]*)\|([^|]*)\|(-?\d+)', run(SEARCH + 'COMMA', SIM_SETLIST='1')[2], re.M)
 mine = [int(i) for i, l, w, r in rows if w == 'Financial Settings']
-oth = [int(i) for i, l, w, r in rows if w not in ('Financial Settings', '3D Graph Settings')]     # (V110G3D: after these)
+oth = [int(i) for i, l, w, r in rows if w not in ('Financial Settings', '3D Graph Settings') and 'LGBTQ+' not in (l, w[-6:])]     # (V110G3D, V200PRIDE: after these)
 check('Settings search: its 3 rows after every other, in the 128 search holds', len(mine) == 3 and min(mine) > max(oth) and max(mine) < 128, (mine, max(oth)))
 #--- 6. themes and Full Screen -------------------------------------------------------------------------
 out = subprocess.run([SIM, '--palettes'], capture_output=True, text=True, env=dict(clean, SIM_APP='os')).stdout

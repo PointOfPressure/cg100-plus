@@ -207,7 +207,7 @@ t = last(run(SEARCH + typed('dimensional box'))[2])
 check('search DIMENSIONAL BOX: Box, 3D Graph Settings', any('Box' in x and '3D Graph Settings' in x for x in t), t[:8])
 rows = re.findall(r'^SETROW (\d+)\|([^|]*)\|([^|]*)\|(-?\d+)', run(SEARCH + 'COMMA', SIM_SETLIST='1')[2], re.M)
 g3 = [int(i) for i, l, w, r in rows if w == '3D Graph Settings']
-oth = [int(i) for i, l, w, r in rows if w != '3D Graph Settings']
+oth = [int(i) for i, l, w, r in rows if w != '3D Graph Settings' and 'LGBTQ+' not in (l, w[-6:])]     # (V200PRIDE: the themes by name after these)
 check('Settings search: its 5 rows after every other, in the 128 search holds', len(g3) == 5 and min(g3) > max(oth) and max(g3) < 128, g3)
 
 #--- 8. themes and Full Screen ----------------------------------------------------------------------------
@@ -250,8 +250,8 @@ for t, n, im in res:
 check("themes: the graph is on the theme's page, black ones too", not bad, bad[:4])
 bad = []
 for t, n, im in res:
-    if n == 'graph' and len({tuple(x) for x in im[200:212, 365:371].reshape(-1, 3)}) > 1 and t not in (12, 23, 29, 30, 31): bad.append(t)
-check('themes: the arrow after the lit Graph tab has no ghost (not Femboy, Gay, Syrup: their bar is a gradient)', not bad, bad)
+    if n == 'graph' and len({tuple(x) for x in im[200:212, 365:371].reshape(-1, 3)}) > 1 and t not in (12, 23, *range(29, 42)): bad.append(t)
+check('themes: the arrow after the lit Graph tab has no ghost (not Femboy, Gay, Syrup, the flags: their bar is a gradient)', not bad, bad)
 bad = []
 for t, n, im in res:
     if n == 'templates':

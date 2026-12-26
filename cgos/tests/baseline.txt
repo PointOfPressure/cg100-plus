@@ -228,7 +228,7 @@ v200stoptest 314 314
 v200g3dtest 203 203
 v200g3dboxtest 225 225
 v200g3dhwtest 140 140
-v200smoothtest 354 354
+v200smoothtest 374 374
 v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156

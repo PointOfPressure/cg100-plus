@@ -15,6 +15,7 @@ import io, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
+import scratch
 import v200animlib as A
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.environ.get('CG_SIM') or HERE + '/../sim/build/sim'

@@ -2032,8 +2032,8 @@ static int seg_paint(seg_t *s, int n, int a, int b, int m)
 
 static bool edge_row(int y)
 {
-    /* (not under a black page, the Periodic Table's: its keys' signs reach up to the bar's first row) */
-    return fbx[cur_pal->extras].flag && !bar_rule && ((bar0_y1 >= 0 && (y == bar0_y1 || y == bar0_y1 - 1)) || (bar1_y1 >= 0 && !blk_on && (y == bar1_y0 || y == bar1_y0 + 1)));
+    /* (the bottom one under tabs only: the Periodic Table's signs and Python's row of characters reach up to the bar's first rows) */
+    return fbx[cur_pal->extras].flag && !bar_rule && ((bar0_y1 >= 0 && (y == bar0_y1 || y == bar0_y1 - 1)) || (bar1_y1 >= 0 && tab_x0 >= 0 && (y == bar1_y0 || y == bar1_y0 + 1)));
 }
 
 /* the bar under a black page (the Periodic Table's) at half its light: its grey signs keep their contrast on the brighter flags */
