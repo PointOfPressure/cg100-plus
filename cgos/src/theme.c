@@ -2399,7 +2399,7 @@ static void frame_out(void)
 {
     if(work_leaving) return;    /* V200STOP: on the way back from stopped work */
     caret_restore();
-    if(st_on) return;           /* V200SELFTEST: the panel has the self-test's own page (rows_out, rect_out too) */
+    if(st_on) return;
     batt_frame();               /* BAT2: the battery icon of the level last read */
     if(!theme_cur || get_fbuf()) {
         uint16_t const *f = theme_cur ? fbuf : gint_vram;
@@ -2446,7 +2446,7 @@ static void frame_out(void)
 __attribute__((optimize("O2")))
 static void rows_out(int y0, int y1, int x0, int x1)
 {
-    if(st_on) return;
+    if(st_on) return;           /* V200SELFTEST: the panel has the self-test's own page (frame_out and rect_out too) */
     if((theme_cur && !get_fbuf()) || start_due || !anim_rows_ok() || caret_away()) { frame_out(); return; }
     uint16_t *f = theme_cur ? fbuf : gint_vram;
     if(theme_cur) { dma_transfer_wait(0); theme_present_in(fbuf, y0, y1, x0, x1); }

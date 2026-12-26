@@ -106,7 +106,7 @@ check('Version > TOOLS has it, last', texts(run(VERSION)[1])[-1:] == ['Self-test
 check('... and opens it', SAID in texts(run(VERSION + ' 5')[1]), texts(run(VERSION + ' 5')[1]))
 check('+ off: Casio\'s list', 'Self-test' not in texts(run(VERSION, SIM_VANILLA='1')[1]) and 'OS Update' in texts(run(VERSION, SIM_VANILLA='1')[1]))
 check('without its part: not there', 'Self-test' not in texts(run(VERSION, SIM_NOPART='test')[1]) and 'Licence' in texts(run(VERSION, SIM_NOPART='test')[1]))
-for w in ('self test', 'selftest', 'check', 'faulty', 'broken'):
+for w in ('self test', 'selftest', 'self', 'faulty', 'broken', 'diagnostics'):
     t = texts(run('CATALOG ' + WORD(w))[1])
     check('search "%s" lists it' % w, any(x.startswith('Self-test') for x in t), t)
     check('... not with the + off', not any(x.startswith('Self-test') for x in texts(run('CATALOG ' + WORD(w), SIM_VANILLA='1')[1])))

@@ -888,9 +888,8 @@ static srow_t const sys_rows[] = {
     { "My Subjects", "System > CG100+", "subject study studying take ocr mei", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "Key Repeat", "System > CG100+", "repeat keys hold held holding keep typing type keyboard", W_CG, SP_CG, SI_KEYREP },   /* V200CATBACK */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
-    { "Self-test", "System > Version", "selftest self test check checks working works properly broken faulty diagnostic diagnostics", W_CG, SP_TEST, 0 },   /* V200SELFTEST */
 #define PAGE0 "Display Settings"        /* (settings_search_page) */
-#define NPAGE 12
+#define NPAGE 13
     /* System's pages, and the rows on them that had no row of their own here: each is found by its name
        (tests/crithomefixtest.py types them all: a new one goes here too) */
     { PAGE0, "System", "", W_SYS, SP_DISPLAY, -1 },
@@ -905,6 +904,7 @@ static srow_t const sys_rows[] = {
     { "Licence", "Version", "license", W_CG, SP_VERSION, 1 },
     { "Supporters", "Version", "", W_CG, SP_VERSION, 2 },
     { "Exact Maths", "Version", "giac", W_CG, SP_VERSION, 3 },
+    { "Self-test", "Version", "selftest faulty broken diagnostic diagnostics", W_CG, SP_TEST, 0 },   /* V200SELFTEST: here, or TEST lists it over the maths */
     /* Level stays after it: left out of search while the Advanced tube adds nothing (adv_count) */
     { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },
     /* GIAC2: giac Digits last: listed only in the Advanced tube of a giac build (adv_digits_shown) */
