@@ -6,7 +6,7 @@
 #include <stdbool.h>
 
 /* the tour's version: SI_WELCOME below it shows the tour at start (1: CG100+ 1.0.0; 2: with
-   "What do you study?", which somebody who saw 1 gets alone) */
+   "What do you study?", which somebody who saw 1 gets alone, unless the installer asked it) */
 #define ONB_VERSION 2
 
 /* the tour, then the flag set and saved; true when it was left with HOME */
