@@ -195,8 +195,8 @@ if os.path.exists(E.GIAC):
     goff = E.installed(E.GIAC, 'g-start-off', E.TOUR_START_OFF)
     emu_cases('giac', goff, [])
     D = lambda n: os.path.join(SHOTS, 'giac-' + n + '.png')
-    # Level Advanced (System > CG100+: the giac build's page), then Calculate's Settings, its last row
-    E.drv('load=' + goff, *SYS_CG, *['DOWN', 'wait=300'] * 5, 'OK', 'wait=600', 'DOWN', 'wait=300', 'OK', 'wait=800', 'HOME', 'wait=1500',
+    # Level Advanced (System > CG100+: the giac build's page, its last row), then Calculate's Settings, its last row
+    E.drv('load=' + goff, *SYS_CG, 'UP', 'wait=800', 'OK', 'wait=600', 'DOWN', 'wait=300', 'OK', 'wait=800', 'HOME', 'wait=1500',
           '1', 'wait=1500', 'SETTINGS', 'wait=1000', 'UP', 'wait=500', 'shot=' + D('row'), 'OK', 'wait=800', 'shot=' + D('digits'), '4', 'wait=800', 'shot=' + D('row50'),
           'OK', 'wait=800', 'DOWN', 'DOWN', 'wait=500', 'shot=' + D('digits-lit'), 'EXIT', 'wait=800')
     os.makedirs(REF, exist_ok=True)

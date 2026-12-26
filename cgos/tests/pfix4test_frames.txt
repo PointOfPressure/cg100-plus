@@ -1,14 +1,14 @@
 Q11 statpts typed: min and max (was No Stationary Points) 068e89ae9c7a8ff1
 Q11 statpts + off: search is + on only, typed the same 5ac3a485e39bc850
-Q11 statpts Working page 1: term by term b51783974eac0b6e
-Q11 statpts Working page 2: dy/dx = 0, y = 4/x 66e4161df6a09c6b
-Q11 statpts Working page 3: into the curve, x^4 = 64, sqrt 8 4193081428318db9
-Q11 statpts Working page 4: the nature e4127e6379df13dc
-Q11a implicit Working: term by term a68b6777dedaccc7
-Q11b Simultaneous (Curves) result: Other form sqrt 8 b867002ee4efa2b1
-Q11b Simultaneous (Curves) Working 7246b6c3da6c14a1
-Q13b Param dy/dx At T=0: the point and Tangent 283478ba215b138e
-Q13b Param dy/dx At T=0: Normal e2107dc44625d5da
+Q11 statpts Working page 1: term by term a22e72e4497ecbe6
+Q11 statpts Working page 2: dy/dx = 0, y = 4/x e71e81870d27b3e8
+Q11 statpts Working page 3: into the curve, x^4 = 64, sqrt 8 5886a6291f75e428
+Q11 statpts Working page 4: the nature 8e75d0e9fe0db2cf
+Q11a implicit Working: term by term 082925bff52eaf87
+Q11b Simultaneous (Curves) result: Other form sqrt 8 84d603e0673a8907
+Q11b Simultaneous (Curves) Working 9862c9b8afcea95c
+Q13b Param dy/dx At T=0: the point and Tangent 0dff556e09859357
+Q13b Param dy/dx At T=0: Normal 48f9b4029526883c
 Q13b Sketch Tangent on the Param graph: on T, the equation f110e4020298bce6
 Q13b Sketch Normal on the Param graph e1fc1e71ad3affde
 Sketch Tangent on the Param graph, T=0.25 typed b48932e6944c406a
@@ -16,9 +16,9 @@ Sketch Tangent on the Param graph, + off: nothing (as before) c2384b62fe910685
 Sketch Tangent on y=x^2, X=1 typed: y=2x-1 dbc2534c2c11f874
 Sketch Tangent on y=x^2, + off: no equation 5ca6aee50d001bbb
 Q13c Cartesian setup: For T from, to rows d6b91398152c1107
-Q13c Cartesian with the range: positive root, why 5319242af894090a
-Q13c Cartesian with the range: the range line ecb3294c6bd940a0
-Cartesian with no range: says the range decides 250b38a2ad7ae0bb
+Q13c Cartesian with the range: positive root, why 9d0e36f9a9c87b2b
+Q13c Cartesian with the range: the range line 2aa19ca11dc0a0bd
+Cartesian with no range: says the range decides bec3cbcca67f5384
 Cartesian one end only: asks for both 8152ec3790f2794d
 Q2 Recursion Behaviour: convergent to 0, oscillating a7ce20d5ab0a1c54
 Recursion Behaviour u+2: divergent, increasing d2400aeb73d0c438
@@ -29,7 +29,7 @@ Recursion TOOLS + off: no Behaviour b28fc7dee3c5ca98
 Q3 logcombine typed: log_3 2 d5516ee56977264b
 Q3 simplify typed: log_3 2 6ed03954c7c56298
 d/dx template at x=1: the tangent row 1e78a45cfc21d53f
-d/dx template: Working with tangent and normal a3bf56b3d526c096
+d/dx template: Working with tangent and normal 4723fbdbe485449f
 d/dx template + off: Casio only 43f8a712fc3386ca
 search ARITH: Arithmetic Series first 859b84daec37fd07
 search ARITH EXE: the form opens d7065cae666bfc55

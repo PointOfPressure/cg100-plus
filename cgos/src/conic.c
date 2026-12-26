@@ -207,14 +207,14 @@ static void draw_list(void)
         int x1 = list_end(true) - 1;      /* (measured: to 378, the scroll bar's middle at 381) */
         if(s) { bar(0, y, x1, y + 47, OS_BLACK); theme_sel_rect(FR_X, FR_Y + y, FR_X + x1, FR_Y + y + 47); }
         uint16_t fg = s ? OS_WHITE : OS_BLACK;
-        menu_number(1, y + 17, i, fg);
+        menu_number(y, 48, i, s);
         if(types) {
             put(MENU_X, y + 15, OSF_MENU, fg, type_name[i]);
             cell(conic_icon_of[30 + i][s], at_right(304), y);
         }
         else {
             int f = conic_type_first(ctype) + i;
-            conic_mask(conic_text_of[f], 0, y, fg);
+            conic_mask(conic_text_of[f], MENU_DX, y, fg);
             cell(conic_icon_of[f][s], at_right(304), y);
         }
     }

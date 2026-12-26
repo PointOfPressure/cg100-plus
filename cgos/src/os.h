@@ -52,6 +52,21 @@ enum { TO_PAGE = -1, TO_TABS = -2 };
 bool page_row(int y, int h, int y0, int y1);
 void page_row_end(void);
 
+/* V200READING: a page that is read (readpage.c): its title is its first line and goes with the text, so what is read has the whole
+   screen. p is the place, kept by the page: 0 shows the title at row 24 and the text from row body on; later the text begins at READ_TOP.
+       os_clear(), the status bar;  if(!p) the title;
+       for(i = read_line(&r, p), y = read_y(&r, p); i < r.n && page_row(y, high(i), y0, TO_PAGE); y += high(i++), page_row_end()) line i at y;
+       read_bar(&r, p);  ...  p = read_key(&r, key, p);
+   stays: the title doesn't go (a table wider than the screen, whose arrows stand beside it) */
+#define READ_TOP 24
+typedef struct { int n, body, end; int (*high)(int i); bool stays; } read_page_t;      /* n lines; end: the row they must end before; line i's height */
+int read_line(read_page_t const *r, int p);             /* the first line on show */
+int read_y(read_page_t const *r, int p);                /* its top */
+int read_fits(read_page_t const *r, int p);             /* the line after the last whole one */
+int read_last(read_page_t const *r);                    /* the last place: the end of the text is on show */
+int read_key(read_page_t const *r, int k, int p);       /* UP DOWN a line, PGUP PGDOWN what is on show less a line; other keys: p in its limits */
+void read_bar(read_page_t const *r, int p);             /* the scroll bar, when there is more than the page holds */
+
 /* V101FIX: ONE WIDTH FOR EVERY LIST (Sayer, 18 Dec: his rule wins over Casio's, so it
    holds with SIM_VANILLA too). With no scrollbar a list's lit bar and its rows run the
    whole width, to the frame's right edge (x 383; 395 in Full Screen). With one, its 3 px
@@ -368,13 +383,21 @@ int popup_list(char const *title, popitem_t const *items, int n, int sel, void (
    Database): the first / last row on show, then a page at a time. top: the first row on show, vis: how many
    fit, n: all of them. Any other key: sel as it was */
 int list_page(int k, int sel, int top, int vis, int n);
-/* + on: a screen's own menu has the numbers the pop-up lists have. menu_number: row i's, 15 x 15 at (x, y) on the row as it
-   is there, in its text's colour (nothing with Show Option Numbers off). menu_num_key: the row of n that key k opens, or -1 */
-void menu_number(int x, int y, int i, uint16_t ink);
+/* V200MENUNUM: System > CG100+ > Menu Numbers (off as it starts): the rows of a full-screen menu have the numbers of the OS's own lists.
+   menu_number: row i's, on the row as it is there, its top at y, h high (from the 37th on: none). menu_num_key: the row of n that key k
+   opens, or -1. MENU_X: where the rows' words begin, with a number or not; MENU_DX: how far that is from where they begin without */
+bool menu_nums(void);
+void menu_number(int y, int h, int i, bool lit);
 int menu_num_key(int k, int n);
-/* for a list of n names over the whole screen: its font, and where they begin after the number (18, as the OS's, when only that fits) */
-osfont_t menu_fit(char const *(*name)(int), int n, int *x);
-#define MENU_X (os_extras && !popup_num_dx() ? 21 : 18)          /* where the row's words begin */
+#define MENU_NUM_X 9            /* the 24 px badge's: from the lit row's end as in the pop-up lists */
+#define MENU_DX (menu_nums() ? MENU_NUM_X + 27 - 18 : 0)
+#define MENU_X (18 + MENU_DX)
+/* V200READING: a list over the whole screen, 24 px rows with chevrons as Physical Constants' (the subjects' topics and forms, Formulae): the row
+   picked, -1 BACK, -2 HOME; *at the lit row and *top the first one on show, kept for the next time. Every row has the big letters. name(i, false):
+   row i's name; name(i, true): a shorter one for a row it is too long for, or NULL. A row whose names are both too long has two small lines */
+typedef char const *(*menu_name_t)(int i, bool list);
+int menu_list(char const *title, menu_name_t name, int n, int *at, int *top);
+int popup_pick(int k, int n, bool alpha);       /* the row of n a list's number or letter key picks (alpha: after ALPHA), or -1 */
 int popup_value_key(int k);        /* 1: k starts a number, -1: SHIFT or ALPHA, kept, 0: neither */
 int popup_list_top(char const *title, popitem_t const *items, int n, int sel, int *top, void (*behind)(void));
 /* BAT1: Casio's compact choice popup (System > Power Properties), popup.c */

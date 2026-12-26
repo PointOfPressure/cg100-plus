@@ -39,7 +39,7 @@ def files():
 def play(keys, env=None, store=None, vanilla=False):
     """(exit code, the last frame's text, the picture)"""
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_SUBJ=SUBJ)
+    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_SUBJ=SUBJ, SIM_MENUNUM='1')       # (MENUNUM: a digit picks a row)
     e.update(env or {})
     e = {k: v for k, v in e.items() if v is not None}
     if vanilla: e['SIM_VANILLA'] = '1'

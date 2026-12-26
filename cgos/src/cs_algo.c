@@ -625,7 +625,7 @@ static cs_tool_t const tools[] = {
     { "Search a List", "Search a List", "binary search linear search algorithm low high midpoint", N_(f_search), f_search, run_search, NULL, NULL, "3,8,12,17,25,31,40;25;0;0" },
     { "Graphs, Dijkstra", "Graphs", "dijkstra shortest path graph traversal breadth first depth first adjacency matrix list bfs dfs queue stack nodes edges", N_(f_graph), f_graph, run_graph, s_graph, NULL, "AB4,AC2,BC1,BD5,CD8,CE10,DE2;;0;0;A;E" },
     { "Trees", "Trees", "binary tree traversal pre-order in-order post-order preorder inorder postorder search tree", N_(f_tree), f_tree, run_tree, s_tree, NULL, "0;M,D,T,B,G,R;G", "-" },
-    { "Reverse Polish (RPN)", "Reverse Polish", "rpn infix postfix reverse polish notation stack evaluate expression", N_(f_rpn), f_rpn, run_rpn, NULL, l_rpn, "0;(3+4)*2-5" , "+|-|*|/|^|(|)|,", NULL, "/" },
+    { "Reverse Polish (RPN)", "Reverse Polish", "rpn infix postfix reverse polish notation stack evaluate expression", N_(f_rpn), f_rpn, run_rpn, NULL, l_rpn, "0;(3+4)*2-5" , "+|-|*|/|^|(|)|,", NULL, "/", .list = "Reverse Polish" },
     { "Big-O, Complexity", "Big-O", "big o time complexity order polynomial exponential logarithmic tractable intractable halting", N_(f_bigo), f_bigo, run_bigo },
 };
 cs_topic_t const cs_algo = { "Algorithms", N_(tools), tools };

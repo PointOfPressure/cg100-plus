@@ -90,7 +90,7 @@ opt1test 406 406
 batlogtest 105 105
 giac1test 131 131
 nb1test 57 57
-v1imptest 93 93
+v1imptest 94 94
 v1giactest 52 52
 v1smalltest 47 47
 v1pwrtest 46 46
@@ -237,7 +237,7 @@ groupstest 85 85
 v200carettest 307 307
 v200caretemutest 14 14
 v200dimtest 1210 1210
-menunumtest 147 147
+menunumtest 608 608
 v200geomboxtest 161 161
 v200kin173test 225 225
 v200syruptest 86 86
@@ -253,12 +253,12 @@ v200keyreptest 302 302
 v200catbacktest 149 149
 v200uxsearchtest 21 21
 v200uxtasktest 100 100
-crithomefixtest 229 229
+crithomefixtest 231 231
 critcalcfixtest 56 56
 critdatafixtest 84 84
 critpythonfixtest 33 33
 critpythonemutest 88 88
-v200hometiletest 115 115
+v200hometiletest 127 127
 v200charstest 134 134
 critgraphfixtest 572 572
 v200selftest 417 417
@@ -266,3 +266,4 @@ v200selftestemu 94 94
 v200eqfasttest 310 310
 v200eqfastemutest 118 118
 critsubjectsfixtest 75 75
+v200readingtest 1209 1209

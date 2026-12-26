@@ -151,7 +151,8 @@ for n in sorted(want_p):
     check('packed image %s' % n, imgs.get(n) == want_p[n], 'its palette and packed pixels as on main')
 check('packed images: no array twice', len(arrays) == len(set(arrays)), '%d arrays' % len(arrays))
 srcs = {f: open(os.path.join('../src', f)).read() for f in os.listdir('../src') if f.endswith('.c')}
-for name in ['badge_fk[6][22]', 'stroke_art[5][11]', 'frac_art[16]', 'mixed_art[16]', 'more_icon[24]']:   # (recur.c's more_icon[17] is another picture)
+check('shared picture badge_marks[BADGES][13]', [f for f in os.listdir('../src') if 'const badge_marks[' in open('../src/' + f, errors='replace').read()] == ['badges.h'] and not any(w in t for t in srcs.values() for w in ('badge_fk', 'more_badges', 'badge_letters', 'badge_bits')), 'one table of the numbers\' discs')
+for name in ['stroke_art[5][11]', 'frac_art[16]', 'mixed_art[16]', 'more_icon[24]']:   # (recur.c's more_icon[17] is another picture)
     where = sorted(f for f, t in srcs.items() if 'uint32_t const ' + name in t)
     check('shared picture %s' % name, where == ['art.c'], 'defined in %s' % ', '.join(where))
 check('frac_icon_bits is frac_art', '#define frac_icon_bits frac_art' in open('../src/badges.h').read())

@@ -45,10 +45,10 @@ e
 ^(x)
 Geometric series
 (a(1-r^(n)))÷(1-r)
-S∞=
 (a)÷(1-r)
- for 
 (r)
+S∞=
+ for 
 <1
 Trigonometric identities
 sin(A±B)=sin A cos B±cos A sin B
@@ -57,17 +57,17 @@ tan(A±B)=
 (tan A±tan B)÷(1∓tan A tan B)
 for A±B≠(k+
 )π
-sin A+sin B=2sin 
 (A+B)÷(2)
- cos 
 (A-B)÷(2)
+sin A+sin B=2sin 
+ cos 
 sin A-sin B=2cos 
  sin 
 cos A+cos B=2cos 
 cos A-cos B=-2sin 
 Small angle approximations
-sin θ≈θ,  cos θ≈1-
 (θ²)÷(2)
+sin θ≈θ,  cos θ≈1-
 ,  tan θ≈θ
 where θ is measured in radians
 Differentiation: First Principles
@@ -122,8 +122,8 @@ Statistics: probability
 P(A')=1-P(A)
 P(A∪B)=P(A)+P(B)-P(A∩B)
 P(A∩B)=P(A)P(B|A)
-(P(B|A)P(A))÷(P(B|A)P(A)+P(B|A')P(A'))
 P(A|B)=
+(P(B|A)P(A))÷(P(B|A)P(A)+P(B|A')P(A'))
 For independent events A and B:
 P(B|A)=P(B), P(A|B)=P(A)
 P(A∩B)=P(A)P(B)
@@ -132,9 +132,9 @@ Standard deviation=
 √(Variance)
 Interquartile range=IQR=Q₃-Q₁
 For a set of n values of x:
+((Σx)²)÷(n)
 Sxx=Σ(x-x̄)
 =Σx
-((Σx)²)÷(n)
 Standard deviation
 √((Sxx)÷(n))
  or 
