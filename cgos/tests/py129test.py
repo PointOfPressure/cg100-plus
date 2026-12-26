@@ -245,7 +245,7 @@ if part('power'):
     OLD, NEW = b'old ' * 20000, b'new!' * 21000
     W = 'f=open("d.txt","w")\nf.write("new!"*21000)\nf.close()\n'
     seen = set()
-    for n in range(1, 12):
+    for n in range(1, 90):              # (4 KB a step)
         r = Run(W, {'d.txt': OLD}, SIM_CUT=str(n), SIM_CUTIN='d.txt')
         left = {k: v for k, v in r.tree.items() if k.startswith('d.txt')}
         r2 = Run('o=open("out.txt","w")\nb=open("d.txt").read()\no.write(b[:4]+str(len(b)))', left)

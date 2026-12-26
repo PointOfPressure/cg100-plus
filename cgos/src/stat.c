@@ -1719,6 +1719,13 @@ static char const *calculate(void)
 }
 
 /* CG100+: the exact binomial test (STH01) with its conclusion (STH02) */
+static void tail_p(char const *name, double v)      /* (small ones as the other tests write theirs) */
+{
+    char t[40];
+    st_result_text(v, t, sizeof t);
+    stat_line(name, '=', t);
+    stat_note_value(v);
+}
 static char const *binom_run(void)
 {
     nrl = 0;
@@ -1738,7 +1745,7 @@ static char const *binom_run(void)
     /* the tail probability of x, named: P(X\x12x) or P(X\x10x) (UX6; was "Prob") */
     bool upper = tdata_tail == 2 || (tdata_tail == 0 && !(x < n * bin_p));
     snprintf(t, sizeof t, "P(X%c%d)", upper ? '\x12' : '\x10', x);
-    add(t, b.p);
+    tail_p(t, b.p);
     if(b.lo_c >= 0 && b.hi_c <= n) snprintf(t, sizeof t, "CR: X\x10%d or X\x12%d", b.lo_c, b.hi_c);
     else if(b.lo_c >= 0) snprintf(t, sizeof t, "CR: X\x10%d", b.lo_c);
     else if(b.hi_c <= n) snprintf(t, sizeof t, "CR: X\x12%d", b.hi_c);
@@ -1750,21 +1757,21 @@ static char const *binom_run(void)
        explained. An empty region in a tail keeps only the first one past it (P(X<=0), P(X>=n)): why it is
        empty. "P(X>=1999)=" and 10 characters is 21 cells */
     if(b.tail != 1) {
-        if(b.lo_c >= 0) { snprintf(t, sizeof t, "P(X\x10%d)", b.lo_c); add(t, b.lo_sig); }
-        if(b.lo_c < n) { snprintf(t, sizeof t, "P(X\x10%d)", b.lo_c + 1); add(t, b.lo_next); }
+        if(b.lo_c >= 0) { snprintf(t, sizeof t, "P(X\x10%d)", b.lo_c); tail_p(t, b.lo_sig); }
+        if(b.lo_c < n) { snprintf(t, sizeof t, "P(X\x10%d)", b.lo_c + 1); tail_p(t, b.lo_next); }
     }
     if(b.tail != -1) {          /* hi_c is n + 1 for no region */
-        if(b.hi_c <= n) { snprintf(t, sizeof t, "P(X\x12%d)", b.hi_c); add(t, b.hi_sig); }
-        if(b.hi_c > 0) { snprintf(t, sizeof t, "P(X\x12%d)", b.hi_c - 1); add(t, b.hi_next); }
+        if(b.hi_c <= n) { snprintf(t, sizeof t, "P(X\x12%d)", b.hi_c); tail_p(t, b.hi_sig); }
+        if(b.hi_c > 0) { snprintf(t, sizeof t, "P(X\x12%d)", b.hi_c - 1); tail_p(t, b.hi_next); }
     }
     /* G10: the comparison for the M1 ("0.169 > 0.10"), as the Z tests' "p=...<0.05": the P(X...)
        value above against the level, half of it for p not equal. Its label stays on that row:
        "P(X>=18)=" in front makes 22+ cells, past the 21 left of the scroll bar */
-    fit_text(b.p, 10, pv, sizeof pv);
+    st_result_text(b.p, pv, sizeof pv);
     fit_text(b.compare, 10, lv, sizeof lv);
     snprintf(t, sizeof t, "%s%c%s", pv, !b.reject ? '>' : b.p < b.compare ? '<' : '\x10', lv);
     add_text(t);
-    add_text(b.reject ? "Reject H0" : "Do not reject H0");
+    add_text(b.reject ? "Reject H\xe5\xd0" : "Do not reject H\xe5\xd0");
     /* G9: in context, as the 1-Proportion test's (stattests.c conclusion()): 21 cells a line */
     char c[TC_MAX], ln[6][TC_W];
     test_conclusion(c, sizeof c, b.reject, TC_PROP, tdata_tail == 1 ? '<' : tdata_tail == 2 ? '>' : '\x11', tlevel);
@@ -2463,9 +2470,11 @@ static bool hist_setting(void)
 
 static int out_from = SC_SETUP;         /* V110KEYS (measured): the form a graph was drawn from, where BACK goes */
 static void out_leave(void) { screen = out_from; if(screen == SC_SETUP && gsel >= 0) rtop = 0; }
+static bool rows_ok(void);
 static void execute(void)
 {
     char const *why = NULL;
+    if(screen != SC_SUB && !rows_ok()) return;
     otop = 0;
     st3_reset();
     if(screen == SC_SUB || stype == ST_GRAPH) {
@@ -2815,6 +2824,71 @@ static void key_list(int k)
     }
 }
 
+/* CRITDATAFIX: TOOLS > Input Descriptions: the rows of this form, as Distribution's */
+static char const *desc_of(int f)
+{
+    switch(f) {
+    case F_CTYPE: return "1-Variable: one list. 2-Variable and the regressions: x and y";
+    case F_XL1: return "1Var XList: the list with the values";
+    case F_FR1: return "1Var Freq: 1, or the list that says how many times each value comes";
+    case F_XL2: return "2Var XList: the list with the x values";
+    case F_YL2: return "2Var YList: the list with the y values";
+    case F_FR2: return "2Var Freq: 1, or the list that says how many times each pair comes";
+    case F_MU: return "H1: < decreased, > increased, \x11 changed (the question's word)";
+    case F_BP: return "p: the proportion before, in H\xe5\xd0, from 0 to 1";
+    case F_BX: return "x: how many in the sample have it";
+    case F_BN: return "n: how many are in the sample";
+    case F_LEVEL: return "Level: the significance level, 0.05 for 5%";
+    }
+    return f >= ST_FIELD ? st_describe(f) : NULL;
+}
+static char (*desc_t)[48];
+static char const *desc_line(int i) { return desc_t[i]; }
+static void descriptions(void)
+{
+    int kind[20], nk = form_lines(kind), n = 0;
+    if(!(desc_t = malloc(4 * 20 * sizeof *desc_t))) return;
+    for(int i = 0; i < nk; i++) {
+        char const *d = desc_of(kind[i]);
+        if(!d) continue;
+        if(n) desc_t[n++][0] = 0;
+        for(int l = 0; l < 3 && *d; l++) {
+            /* as many words as go into the panel */
+            int best = 0;
+            for(int k = 1; k < (int)sizeof *desc_t; k++) {
+                if(d[k] && d[k] != ' ') continue;
+                memcpy(desc_t[n], d, k);
+                desc_t[n][k] = 0;
+                if(best && os_text_width(OSF_MENU, desc_t[n]) > 298) break;
+                best = k;
+                if(!d[k]) break;
+            }
+            desc_t[n++][best] = 0;
+            d += best + (d[best] == ' ');
+        }
+    }
+    if(popup_lines(desc_line, n, 0, draw_form) == K_HOME) go_home = true;
+    free(desc_t);
+}
+/* what a test's own rows (+ on: Level, and the binomial test's) can't be, said by the row's name; its row is lit. True: all right */
+static bool rows_ok(void)
+{
+    char const *why = NULL;
+    char t[48];
+    int f = 0, kind[20];
+    if(!os_extras || stype != ST_TEST) return true;
+    if(st_test == SK_BINOM) {
+        if(!(bin_p >= 0 && bin_p <= 1)) f = F_BP, why = "p: from 0 to 1";
+        else if(bin_n != floor(bin_n) || bin_n < 1 || bin_n > BINOM_MAXN) { f = F_BN; snprintf(t, sizeof t, "n: a whole number, 1 to %d", BINOM_MAXN); why = t; }
+        else if(bin_x != floor(bin_x) || bin_x < 0 || bin_x > bin_n) f = F_BX, why = "x: a whole number from 0 to n";
+    }
+    if(!why && !(tlevel > 0 && tlevel < 1)) f = F_LEVEL, why = "Level: under 1, 0.05 for 5%";
+    if(!why) return true;
+    for(int i = 0, n = form_lines(kind); i < n; i++) if(kind[i] == f) row = i + 1;
+    popup_message("Range ERROR", why, draw_form);
+    return false;
+}
+
 static void key_form(int k)
 {
     if(modifier(k)) return;
@@ -2839,10 +2913,13 @@ static void key_form(int k)
         if(os_extras && stype == ST_CALC) {
             /* HOMES4: Linearise a Model (x_eqx.c) */
             static char const *const tc[2] = { "Input Descriptions", "Linearise a Model" };
-            if(labels_menu("Tools", tc, 2, 0, draw_form) == 1 && xq_linmodel(draw_form)) go_home = true;
+            int r = labels_menu("Tools", tc, 2, 0, draw_form);
+            if(r == 0) descriptions();
+            if(r == 1 && xq_linmodel(draw_form)) go_home = true;
             return;
         }
         int r = labels_menu("Tools", t, os_extras && stype == ST_TEST ? 3 : 1, 0, draw_form);
+        if(r == 0) descriptions();
         if(r == 1) sn_which_test(draw_form);
         if(r == 2) { st_test = SK_BINOM; row = 2; rtop = 0; }
         return;
@@ -2976,6 +3053,7 @@ static void key_out(int k)
     if(k == K_BACK || k == K_PREVTAB) { out_leave(); return; }
     if(k == K_TOOLS) { out_tools(); return; }
     if(out_kind == O_GRAPH) { st3_graph_key(k); return; }
+    if(k == K_UP && !otop && out_kind == O_TEST && st_text_up()) return;
     if(k == K_UP && otop > 0) otop--;
     if(k == K_DOWN && otop + 6 < nrl) otop++;
     if(k == K_PGUP) otop = otop > 6 ? otop - 6 : 0;
@@ -3018,9 +3096,9 @@ os_next_t stat_run(void)
         row = rtop = 0;
         if(stype == ST_CALC) { ctype = preset_which; screen = SC_LIST; }
         else {
-            if(preset_which >= 0) st_test = preset_which;
+            if(preset_which >= 0) *(stype == ST_INTERVAL ? &st_interval : &st_test) = preset_which;
             screen = SC_SETUP;
-            row = st_test == SK_BINOM ? 2 : 1;      /* (the binomial test's H1 line, as Distribution's Tools open it) */
+            row = stype == ST_TEST && st_test == SK_BINOM ? 2 : 1;      /* (the binomial test's H1 line, as Distribution's Tools open it) */
         }
         preset_st = -1;
     }

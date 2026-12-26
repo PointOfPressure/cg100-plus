@@ -105,6 +105,7 @@ static cx ln_joined(cx a)
 }
 
 extern bool cas_show_lower;
+bool cas_row_lower;                     /* CRITCALCFIX (cas.h) */
 static void put_sym(int s)
 {
     static char const *const names[S_F0 - 26] = {
@@ -118,7 +119,8 @@ static void put_sym(int s)
     }
     if(s >= S_F0) { str(cas_slot_name[s - S_F0] ? cas_slot_name[s - S_F0] : "?"); return; }
     /* UX4: the Formula Solver: G typed for g is shown as g (X stays: x is a letter of its own) */
-    if(s < 26) { char t[2] = { (char)((cas_show_lower && s != 'X' - 'A' ? 'a' : 'A') + s), 0 }; str(t); }
+    if(s < 26 && cas_row_lower) { char t[2] = { cas_letter(s), 0 }; str(t); }
+    else if(s < 26) { char t[2] = { (char)((cas_show_lower && s != 'X' - 'A' ? 'a' : 'A') + s), 0 }; str(t); }
     else str(names[s - 26]);
 }
 bool cas_show_lower;

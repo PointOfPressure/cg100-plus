@@ -205,7 +205,7 @@ bool subject_key(int k, void (*behind)(void))
         if(on) { val[n] = -1; names[n++] = "Not taken"; }
         char t[32];
         snprintf(t, sizeof t, "%s:", TR(j->name));
-        int p = popup_choose(t, names, n, on ? cur : -1, behind);
+        int p = popup_choose_at(t, names, n, on ? cur : -1, behind);
         if(p < 0) return true;
         subject_set(lit, val[p]);
     }
@@ -213,6 +213,7 @@ bool subject_key(int k, void (*behind)(void))
     if(!there && !on) {
         char t[40];
         snprintf(t, sizeof t, "(%s)", j->file);
+        popup_tip = true;
         popup_message3("This subject isn't on the calculator yet", "Casio Unlocked on a computer adds it", t, behind);
     }
     return true;

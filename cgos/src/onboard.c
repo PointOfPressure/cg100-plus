@@ -141,7 +141,7 @@ static void button(char const *name, bool hl)
     if(hl) theme_sel_rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
     else drect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, OS_WHITE);
     int tw = os_text_width(OSF_MATH, name);
-    os_text(x0 + (w - tw) / 2, y0, OSF_MATH, hl ? OS_WHITE : OS_BLACK, name);
+    os_text(x0 + (w - tw) / 2, y0 + 2, OSF_MATH, hl ? OS_WHITE : OS_BLACK, name);
 }
 
 static void draw_choices(void)
@@ -238,6 +238,7 @@ static void draw(void)
         char const *t = hl ? (alone ? "Done [OK]" : "Next [OK]") : subject_taken(subject_lit) ? "Change [OK]" : "Tick [OK]";
         int w = rich(0, fy, t, false);
         rich(at_right(378) - w, fy, t, true);
+        if(hl) { rich(6, fy, "[UP] Change", true); return; }     /* (on Next, nothing else says that the subjects can be changed) */
         if(alone) { rich(6, fy, "[BACK] Skip", true); return; }
     }
     else if(page < NPAGES - 1) {
@@ -266,8 +267,8 @@ static bool run(void)
 {
     page = alone ? PG_SUBJ : 0;
     choice = NCH;
-    subject_lit = 0;
     subject_next = true;
+    subject_lit = NSJ;          /* V200UX: on Next, as the last page is on Start: OK, OK, OK reads the tour through */
     bool home = false;
     key_wait_release();
     while(1) {
@@ -298,7 +299,7 @@ static bool run(void)
         }
         else if(choice == CH_POWER) {
             int cur = set_v[SI_POWERMODE] % 3;
-            int p = popup_choose("Power Mode:", sys_pm_names, 3, cur, draw_behind);
+            int p = popup_choose_at("Power Mode:", sys_pm_names, 3, cur, draw_behind);
             if(p >= 0 && p != cur) {
                 set_v[SI_POWERMODE] = (uint8_t)p;
                 calc_save_settings();

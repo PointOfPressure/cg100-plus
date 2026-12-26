@@ -109,12 +109,12 @@ for w, t in TYPE_WORDS: job('word ' + w, PICK + word(w))
 # 2-6. the questions (key lists as a student types them from HOME)
 Q = {"param":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","4","XTT","6","XTT","7","SQUARE","DIV","6","COS","SQRT","EXE","4","MUL","2","POW","MINUS","ALPHA","DIV","RIGHT","PLUS","3","EXE","3","MUL","2","POW","ALPHA","DIV","RIGHT","MINUS","5","EXE","EXE","EXE","EXE","EXE"],
     "rform":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SIN","XTT","6","7","9","8","COS","SQRT","EXE","2","SIN","XTT","RPAR","PLUS","5","COS","XTT","RPAR","EXE","EXE","EXE","1","4","DOT","2","MINUS","LPAR","2","SIN","XTT","RPAR","PLUS","5","COS","XTT","RPAR","RPAR","EXE","EXE","EXE","EXE"],
-    "tri":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","MUL","COS","8","SQUARE","DOT","6","1","RPAR","SQUARE","EXE","4","0","EXE","EXE","EXE","EXE","2","5","EXE","3","0","EXE","EXE","EXE","DOWN","EXE","EXE"],
+    "tri":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","MUL","COS","8","SQUARE","DOT","6","1","RPAR","SQUARE","EXE","4","0","EXE","EXE","EXE","EXE","2","5","EXE","3","0","EXE","EXE","OK","DOWN","EXE","EXE","EXE"],
     "sector":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","MUL","SQUARE","SQRT","DIV","9","6","EXE","4","EXE","0","DOT","8","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE","EXE"],
     "de1":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","POW","COS","EXP","EXP","SQUARE","6","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","EXE","DOWN","FRAC","SHIFT","EXP","XTT","RPAR","DOWN","XTT","SQUARE","ALPHA","DIV","RIGHT","EXE","1","EXE","2","EXE","NEXTTAB"],
     "de2":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","POW","COS","EXP","EXP","SQUARE","6","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","DOWN","DOWN","DOWN","EXE","DOWN","MINUS","0","DOT","0","1","2","LPAR","ALPHA","SIN","MINUS","5","RPAR","EXE","0","EXE","1","3","0","EXE","NEXTTAB"],
     "model":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SQUARE","PLUS","4","9","8","SQUARE","8","DIV","COS","XTT","RPAR","EXE","EXE","EXE","EXE","DOWN","EXE","EXE","EXE","MINUS","0","DOT","0","8","EXE","5","DOT","3","0","EXE","DOWN","EXE","EXE","EXE","EXE","EXE"],
-    "bdist":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","FRAC","COS","8","9","7","COS","XTT","RPAR","DOT","POW","COS","MUL","DIV","6","COS","FRAC","1","DIV","COS","9","8","EXE","4","8","EXE","0","DOT","1","7","5","EXE","EXE","EXE","1","0","EXE","6","EXE","EXE","9","EXE","1","5","EXE","EXE","EXE","EXE","EXE","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","EXE","EXE"],
+    "bdist":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","FRAC","COS","8","9","7","COS","XTT","RPAR","DOT","POW","COS","MUL","DIV","6","COS","FRAC","1","DIV","COS","9","8","EXE","4","8","EXE","0","DOT","1","7","5","EXE","EXE","EXE","1","0","EXE","6","EXE","EXE","9","EXE","1","5","EXE","EXE","EXE","EXE","OK","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","DOWN","EXE","EXE","EXE"],
     "corr":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SQRT","9","6","6","SQUARE","RPAR","XTT","DIV","COS","9","8","EXE","MINUS","0","DOT","4","5","EXE","5","0","EXE","EXE","EXE","2","DOT","5","EXE","0","DOT","2","7","8","7","EXE","EXE"],
     "corr2":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","SQRT","9","6","6","SQUARE","RPAR","XTT","DIV","COS","9","8","EXE","MINUS","0","DOT","4","5","EXE","5","0","EXE","EXE","EXE","2","DOT","5","EXE","EXE","EXE"],
     "varacc":["HOME","CATALOG","5","1","SQUARE","MUL","DIV","COS","9","8","EXE","2","XTT","6","COS","XTT","FRAC","RPAR","SQUARE","DOT","XTT","SQRT","SQRT","SQUARE","RPAR","SQUARE","6","XTT","DIV","COS","9","8","EXE","EXE","DOWN","DOWN","EXE","6","ALPHA","DIV","EXE","7","EXE","EXE","0","EXE","4","EXE","EXE","EXE","2","EXE","NEXTTAB"],
@@ -157,7 +157,7 @@ for w, t in TYPE_WORDS:
 EXPECT = {
     'impl': (['(b) Point', '(2, 0)'], ['y terms get', 'dy/dx = 0 where the top is 0', 'x = 2, y = 0']),                          # 7357/2 Jun18 Q6
     'param': (['-(3×2^(2t))÷(4)', 'No stationary points'], ['dy/dx=(dy/dt)÷(dx/dt)']),                                          # 7357/1 Jun18 Q5
-    'rform': (['√(29)sin(x+68.19859051)', 'Max=19.58516481 at x=201.8014095°', 'Min=8.814835193 at x=21.80140949°'], ['R cos', 'compare coefficients']),  # 7357/3 Jun25 Q10
+    'rform': (['√(29)sin(x+68.19859051)', 'Max=19.58516481 at x', '=201.8014095°', 'Min=8.814835193 at x', '=21.80140949°'], ['R cos', 'compare coefficients']),  # 7357/3 Jun25 Q10
     'tri': (['b=20.6', 'c=24.4', 'A=125°', 'Area=206'], ['A + B + C = 180°']),                                                     # 7356/2 Jun19 Q5, 3 s.f.
     'sector': (['Arc=3.2', 'Sector=6.4'], []),                                                                                      # 7357/1 Jun19 Q3
     'de1': (['t²=(6x-2ln(x)-2)÷(x)'], ['Separate the variables', 'Integrate both sides']),                                          # 7357/2 Jun19 Q5
@@ -187,11 +187,11 @@ check('param: no 32^(2t)', not any('-(32^' in t for t in res['param']['texts']),
 check('carry: a=1.2 typed by the slope, not retyped', 'Constant Acceleration' in res['carry']['texts'])
 srow = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and y >= 60 and not t.startswith('Search')]
 check('HOME search: PULLEY (No Match before) lists Connected Particles', srow(res['home pulley'])[:1] == ['Connected Particles: Pulley'], srow(res['home pulley']))
-check('HOME search: SECTOR lists Arc and Sector', srow(res['home sector'])[:1] == ['Arc and Sector  Solve a Question'], srow(res['home sector']))
-check('HOME search: PROJECTILE lists Projectiles', srow(res['home projectile'])[:1] == ['Projectiles  Solve a Question'], srow(res['home projectile']))
+check('HOME search: SECTOR lists Arc and Sector', srow(res['home sector'])[:1] == ['Arc and Sector  Question'], srow(res['home sector']))
+check('HOME search: PROJECTILE lists Projectiles', srow(res['home projectile'])[:1] == ['Projectiles  Question'], srow(res['home projectile']))
 check('HOME search: TOW BAR lists Connected Particles', srow(res['home tow bar'])[:1] == ['Connected Particles: Pulley'], srow(res['home tow bar']))
 check('HOME search: a word that finds a command is as before', srow(res['home stationary'])[:1] == ['statpts()  Stationary Points'], srow(res['home stationary']))
-check('HOME search: INTEGER is not INTEGRATE (whole words only)', not any('Solve a Question' in t or 'Integration' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
+check('HOME search: INTEGER is not INTEGRATE (whole words only)', not any('Integra' in t or 'Integral' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
 check('HOME search: no word, still No Match', 'No Match' in res['home qqq']['texts'])
 check('HOME search: EXE opens the type', 'Connected Particles' in res['home pulley open']['texts'] and 'Set-up:' in res['home pulley open']['texts'], res['home pulley open']['texts'][:4])
 # V110SEARCH: HOME's search opens the type alone: BACK goes back to HOME's list, as it was

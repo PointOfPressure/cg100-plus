@@ -77,22 +77,22 @@ static bool modifier(int k)
     return true;
 }
 
-/* a small a in the status bar's icons (the OS's: one bit a pixel, 10 rows) */
+/* V200CATBACK: a key held types on with the ALPHA or SHIFT it was pressed with */
+static void mod_again(int k)
+{
+    static bool sh;
+    static uint8_t al;
+    if(os_type_again()) { shift = sh; alpha = al; }
+    else if(k != K_SHIFT && k != K_ALPHA) { sh = shift; al = alpha; }
+}
+
 static void mod_icon(void)
 {
-    static uint16_t const al[10] = { 0x7e00, 0xff00, 0xc300, 0x0300, 0x3f00, 0x7f00, 0xe300, 0xc300, 0xff00, 0x7d00 };   /* the lock's, 8 wide */
-    static uint16_t const a1[10] = { 0x3f00, 0x7f80, 0x6180, 0x0180, 0x1f80, 0x3f80, 0x7180, 0x6180, 0x7fc0, 0x3ec0 };
     bopti_image_t const *img = shift ? &img_mod_shift : clip ? &img_mod_clip : alpha == AL_LOW || alpha == AL_UP ? &img_mod_alpha
         : alpha ? &img_mod_alock : NULL;
     if(!img) return;
-    int x = FR_X + 16, y = FR_Y;
-    dsubimage(x, y, img, 0, 0, 23, 23, DIMAGE_NONE);
-    if(shift || clip || (alpha != AL_LOW && alpha != AL_LOCK_LOW)) return;
-    bool lock = alpha == AL_LOCK_LOW;
-    int x0 = x + (lock ? 3 : 5);
-    drect(x0, y + 4, x + (lock ? 11 : 16), y + 17, OS_WHITE);
-    if(lock) drect(x + 12, y + 14, x + 12, y + 17, OS_WHITE);
-    for(int r = 0; r < 10; r++) for(int i = 0; i < 10; i++) if((lock ? al : a1)[r] >> (15 - i) & 1) dpixel(x0 + i + (lock ? 2 : 1), y + 8 + r, OS_BLACK);
+    dsubimage(FR_X + 16, FR_Y, img, 0, 0, 23, 23, DIMAGE_NONE);
+    if(!shift && !clip && (alpha == AL_LOW || alpha == AL_LOCK_LOW)) os_mod_small(alpha == AL_LOCK_LOW);
 }
 
 /* The status bar, black: the battery, and in the Editor the file's name */
@@ -554,6 +554,7 @@ static void set_text(char const *name, char const *t, int n)
 /* File Name: with the Editor's letters (measured) */
 static int name_type(int k)
 {
+    mod_again(k);
     if(modifier(k)) return -1;
     bool sh = shift;
     shift = false;
@@ -1090,7 +1091,7 @@ static bool is_move(int k) { return k == K_LEFT || k == K_RIGHT || k == K_UP || 
 static void editor_type(char const *s)
 {
     char const *bar = strchr(s, '|');
-    if(!bar) { type_text(s, (int)strlen(s)); return; }
+    if(!bar) { if(type_text(s, (int)strlen(s)) && !s[1]) os_typed(); return; }
     char pre[8];
     int n = (int)(bar - s);
     memcpy(pre, s, n);
@@ -1102,6 +1103,7 @@ static int wait_key(void)
     os_mod_own = true;
     int k = key_wait();
     os_mod_own = false;
+    mod_again(k);
     if(k == K_HOME) home = true;
     return k;
 }
@@ -1112,7 +1114,7 @@ static void editor(void)
     draw_editor(true);
     dupdate();
     int k = wait_key();
-    key_no++;
+    if(!os_type_again()) key_no++;      /* (held: one Undo) */
     if(k == K_HOME) return;
     if(k == K_UNDO || k == K_REDO) { cand = -1; shift = clip = false; undo(k == K_REDO); return; }
     if(modifier(k)) return;
@@ -1156,7 +1158,7 @@ static void editor(void)
         if((alpha == AL_UP || alpha == AL_LOCK_UP) && c >= 'a' && c <= 'z') c -= 32;
         if(alpha == AL_LOW || alpha == AL_UP) alpha = AL_OFF;
         cand = -1;
-        type_text(&c, 1);
+        if(type_text(&c, 1)) os_typed();
         if(idch(c)) suggest();
         return;
     }
@@ -1425,7 +1427,7 @@ static void line_word(char const *pre, char const *post)
 static void line_type(char const *s)
 {
     char const *bar = strchr(s, '|');
-    if(!bar) { line_put(s, (int)strlen(s)); return; }
+    if(!bar) { if(line_put(s, (int)strlen(s)) && !s[1]) os_typed(); return; }
     char pre[8];
     memcpy(pre, s, bar - s);
     pre[bar - s] = 0;
@@ -1443,6 +1445,12 @@ static void copy_row(void)
 static void shell_enter(void)
 {
     line[line_n] = 0;
+    if(!py_waiting && !line[strspn(line, " ")]) {       /* (nothing typed: a new prompt) */
+        row_text(SK_IN, "");
+        line_n = line_c = line_hs = 0;
+        sh_sel = -1;
+        return;
+    }
     if(!py_waiting) { shell_line(line); return; }
     char t[PY_LINE + 1];
     strcpy(t, line);
@@ -1514,7 +1522,7 @@ static void shell(void)
         if((alpha == AL_UP || alpha == AL_LOCK_UP) && c >= 'a' && c <= 'z') c -= 32;
         if(alpha == AL_LOW || alpha == AL_UP) alpha = AL_OFF;
         sh_sel = -1;
-        line_put(&c, 1);
+        if(line_put(&c, 1)) os_typed();
         return;
     }
     py_word_t w;

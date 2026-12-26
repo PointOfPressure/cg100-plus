@@ -203,7 +203,7 @@ same('search: an OS function', 'AC ' + SEARCH + word('gcd') + ' OK', 'AC CATALOG
 same('search: by a keyword (hcf)', 'AC ' + SEARCH + word('hcf') + ' OK', 'AC CATALOG 4 2')
 same('search: by a category name (stationary)', 'AC ' + SEARCH + word('stationary') + ' OK', 'AC ' + PICK['statpts'])
 same('search: DEL takes a letter back', 'AC ' + SEARCH + word('circx') + ' DEL', 'AC ' + SEARCH + word('circ'))
-same('search: DOWN wraps', 'AC ' + SEARCH + word('circ') + ' DOWN DOWN DOWN', 'AC ' + SEARCH + word('circ'))     # (V110IMPLICIT: three rows, Circle, Inequality the third)
+same('search: DOWN wraps', 'AC ' + SEARCH + word('circ') + ' UP DOWN', 'AC ' + SEARCH + word('circ'))     # (however many rows there are)
 same('search: AC closes it', 'AC 1 ' + SEARCH + word('ci') + ' AC 2', 'AC 1 2')
 same('search: BACK closes it', 'AC 1 ' + SEARCH + word('ci') + ' BACK 2', 'AC 1 2')
 same('search: OK with no match does nothing', 'AC 1 ' + SEARCH + word('zzq') + ' OK AC 2', 'AC 1 2')

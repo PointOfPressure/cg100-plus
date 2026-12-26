@@ -38,8 +38,9 @@ COST = {
     ('Python sleep()', 'rest'): (82.2, 3571, 0),
     # (V200TEAR: a step a refresh, its rows whole and by the DMA, in step with the panel: more pixels for the bar, which are sent asleep, and
     # a nap before some; awake for a quarter less than before: 195863 and 135347)
-    ('menu slides in', 'idle'): (72.5, 147353, 1156485),
-    ('bar glides', 'idle'): (166.7, 95797, 733920),
+    # (V200CATBACK: a key is looked for at every tick for 0.2 s after one, 12 short wakes a press: 8 of them are in these: 72.5 and 166.7 before)
+    ('menu slides in', 'idle'): (88, 147353, 1156485),
+    ('bar glides', 'idle'): (178, 98500, 733920),
     ('Calculate, cable in', 'idle'): (5.6, 1288, 132),
     ('Calculate, cable in', 'rest'): (4.1, 330, 0),
     ('off', 'idle'): (2.0, 254, 0),
@@ -89,8 +90,8 @@ VANILLA = 'poke=%x:00' % A.sym('os_extras')
 J = {
     'work': (work, P.PY + ['wait=20000', PICK, 'wait=15000', PICK, 'wait=20000', PICK]),
     'work, a key': (work, P.PY + ['wait=35000', PICK, 'press=1', 'wait=300', PICK]),
-    'getkey': (key, P.PY + ['wait=6000', 'press=1', 'wait=700', 'meter=after:3000', 'press=BACK', 'wait=700', pic('getkey')]),
-    'getkey, AC': (key, P.PY + ['wait=6000', 'meter=before:3000', 'press=AC', 'wait=700', 'meter=after:3000']),
+    'getkey': (key, P.PY + ['wait=6000', 'press=1', 'wait=900', 'meter=after:3000', 'press=BACK', 'wait=700', pic('getkey')]),        # (the script's end is drawn until 750 ms after the key)
+    'getkey, AC': (key, P.PY + ['wait=6000', 'meter=before:3000', 'press=AC', 'wait=1500', 'meter=after:3000']),
     'sleep, AC': (sleep, P.PY + ['wait=6000', 'press=AC', 'wait=700', 'meter=after:3000']),
     'script off': (minute, P.PY + ['wait=45000', PICK, 'wait=35000', 'meter=off:5000', PICK, 'press=ON', 'wait=3000', PICK, 'meter=on:3000',
                                    'press=1', 'wait=1500', 'meter=after:3000', 'press=BACK', 'wait=700', pic('scriptoff')]),
@@ -112,7 +113,8 @@ for name, (r, o) in zip(J, ThreadPoolExecutor(8).map(lambda j: P.meter(j[0], *j[
     R[name] = r
     B[name] = [int(x.replace(' ', ''), 16) for x in re.findall(r'^peek 8c04d7cc ((?:\w\w ){4})', o, re.M)]
     if 'FAULT' in o: print(name, o[-300:])
-idle = lambda m: m['wakes'] / m['seconds'] < 3 and m['awake_us'] / m['seconds'] < 3000
+# (12: the ticks looked at after the save, V200CATBACK)
+idle = lambda m: (m['wakes'] - 12) / m['seconds'] < 3 and m['awake_us'] / m['seconds'] < 3000
 check('a long script: lit, dimmed after 30 s, lit with the answer', B['work'] == [LIGHT, DIM, LIGHT], B['work'])
 check('a key lights it again while the script works', B['work, a key'] == [DIM, LIGHT], B['work, a key'])
 check('getkey() that sleeps sees a key: the script ends', idle(R['getkey']['after']), R['getkey'])

@@ -3,6 +3,7 @@
 pycmp_scripts.txt's scripts, and v101python_ref's (what was run on the emulated OS), on Casio's 1.9.4 (pyharness.c) and on
 the + 's 1.29 (pyharness129.c): every character printed, errors and their lines too. "| new": an error on 1.9.4 that works
 on 1.29. "| line": a bad line named by 1.9.4 as the one after it (3 for a colon missing in 2); 1.29 names the line itself.
+(sorted() of what is equal: 1.29 keeps its order, as Python's, 1.9.4 does not: no program here has any; py129lib.txt does)
 The expressions of v101python_ref/language.json: 1.29 answers what OS 02.20 answered.
 The pictures of casioplot, turtle and pyplot are in py129test.py."""
 import glob, json, os, re, subprocess, sys, tempfile

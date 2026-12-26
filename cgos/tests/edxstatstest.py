@@ -88,7 +88,9 @@ def form(t, *f):
     own = {'conditional': 9, 'binomial distribution': 13, 'normally distributed': 13}.get(t, 99)      # Edexcel's extra rows: UP from Execute
     if len(f) > own: f, more = f[:own], f[own:]
     else: more = ()
-    for v in f: ks += ['EXE'] if v is None else ['EXE'] + ['DOWN'] * v + ['EXE'] if isinstance(v, int) else tok(v) + ['EXE']
+    acc = {'two normals': len(f) - 1, 'expected profit': len(f) - 1, 'curve on a histogram': len(f) - 1, 'binomial distribution': 12, 'normally distributed': 12}.get(t, 99)
+    for i, v in enumerate(f):               # (V200UX: EXE goes past the Accuracy row, OK opens its list)
+        ks += ['EXE'] if v is None else (['OK'] + ['DOWN'] * v + ['OK', 'EXE'] if i == acc else ['EXE'] + ['DOWN'] * v + ['EXE']) if isinstance(v, int) else tok(v) + ['EXE']
     if any(v is not None for v in more):
         ks += ['UP'] * len(more)
         for v in more: ks += (tok(v) if v else []) + ['EXE']

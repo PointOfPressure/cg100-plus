@@ -212,7 +212,7 @@ check('+ off: Casio\'s four TOOLS items, no Solve a Question', 'Solve a Question
 # 2. what each mark scheme gives (answers in the headline, method lines in the Working)
 EXPECT = {
     'stat 7357/1 Jun19 Q13': (['(b) min'], ['Quotient rule', 'dy/dx = 0: x = (2)÷(3)', 'Rejected (undefined): x=0', 'minimum']),
-    'stat cubic': (['(a) dy/dx=', '(b) max ', '(-1, 10)', 'min ', '(3, -22)'], ['dy/dx=3x²-6x-9', 'x = -1 or x = 3', 'maximum', 'minimum']),
+    'stat cubic': (['dy/dx=', 'max ', '(-1, 10)', 'min ', '(3, -22)'], ['dy/dx=3x²-6x-9', 'x = -1 or x = 3', 'maximum', 'minimum']),
     'tangent 7357/1 Jun22 Q5': (['(b) Gradient=', '-32', 'Point ', '(0, 16)', 'y=-32x+16'], ['dy/dx = 4(0-2)³ = -32', 'y = (0-2)', 'y=-32x+16']),
     'normal 7356/1 Jun19 Q9b': (['y=3x-6'], ['dy/dx = (24)÷(8) = 3', 'y=-(x)÷(3)+(2)÷(3)', 'x+3y=2']),
     'area 7356/2 Nov20 Q9c': (['(a) x=', '(-2, 0, 2)', '(b) Area=', '8'], ['-x(x-2)(x+2)=0', '= -4', '= 4', 'Area = |-4| + 4 = 8']),

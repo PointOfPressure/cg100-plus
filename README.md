@@ -11,8 +11,10 @@
 </div>
 
 CG100+ redraws CASIO's OS 02.20 for the fx-CG100 / Graph Math+, so the apps, menus and keys work the way they already do.
-On top of that it adds exact answers, written Working and A-level tools, inside the apps you already use. Turn the + off
-in Settings and it behaves like the stock calculator. For revision and homework.
+On top of that it adds exact answers, written Working and A-level tools, inside the apps you already use. For revision and homework.
+
+CASIO's own OS stays on the calculator. To use it, leave CG100+: HOME, TOOLS, OK, then HOME. To come back: TOOLS on CASIO's
+HOME, then EXE on CG100+.
 
 **`main` is 2.0.0, in progress.** The released version is the one [Casio Unlocked](https://casio-unlocked.pages.dev) installs.
 

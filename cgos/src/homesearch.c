@@ -23,6 +23,7 @@
 /* Statistics' own numbers (stat.c): ST_CALC, ST_TEST; C_1VAR, C_REG0 */
 #define ST_CALC 0
 #define ST_TEST 2
+#define ST_INTERVAL 3
 #define C_1VAR 0
 #define C_REG0 2
 
@@ -46,13 +47,13 @@ hs_row_t const hs_rows[] = {
     { "Dyna Graph", "dynamic vary varying family coefficient", HS_APP, 0, 9, 0 },
     { "Spreadsheet", "cell sheet excel", HS_APP, 0, 10, 0 },
     { "Database", "periodic elements constants", HS_APP, 0, 11, 0 },
-    { "Python", "program programs programming code coding script", HS_APP, 0, 12, 0 },
+    { "Python", "program programs programming code coding script turtle", HS_APP, 0, 12, 0 },
     { "Base-N", "base binary hexadecimal hex octal denary bits twos complement", HS_APP, 0, 13, 0 },
     { "Financial", "finance", HS_APP, 0, 14, 0 },
     { "Geometry", "construct construction constructions compass ruler bisector perpendicular midpoint locus polygon "
       "transformation transformations reflection rotation enlargement translation", HS_APP, 0, 15, 0 },
     { "Prob Sim", "probability simulation dice die coin spinner card marble", HS_APP, 0, 16, 0 },
-    { "Memory", "storage backup", HS_APP, 0, 17, 0 },
+    { "Memory", "storage backup rename delete free space", HS_APP, 0, 17, 0 },
     { "System", "settings setup version", HS_APP, 0, 18, 0 },
     { "E-CON5", "econ", HS_APP, 0, 20, 0 },
 
@@ -86,18 +87,19 @@ hs_row_t const hs_rows[] = {
     /* Calculate > TOOLS forms the topic rows do not open */
     { "R Form  Calculate TOOLS", "rsin rcos harmonic express", HS_CALCF, 0, 2, -1 },
     { "Identity Check  Show That", "identities", HS_CALCF, 0, 2, 1 },
-    { "Help  Calculate", "command manual", HS_HELP, 0, 0, 0 },
+    { "CG100+ Help  System > CG100+", "help command manual keys", HS_HELP, 0, 0, 0 },
 
     /* V110FIN: Financial's calculations (GCSE's compound interest and depreciation too), after every other row */
     { "Compound Interest  Financial", "savings investment invest invested loan mortgage repayment annuity growth decay", HS_FIN, 0, 1, 0 },
     { "Simple Interest  Financial", "savings investment invest invested loan", HS_FIN, 0, 0, 0 },
-    { "Amortization  Financial", "amortisation loan mortgage repayment balance", HS_FIN, 0, 3, 0 },
-    { "Conversion  Financial", "apr aer effective rate interest", HS_FIN, 0, 4, 0 },
-    { "Cost/Sell/Margin  Financial", "cost price sell selling profit margin", HS_FIN, 0, 5, 0 },
+    /* (CRITDATAFIX: named as their cards are; Casio's names find them too) */
+    { "Loan Payments  Financial", "amortization amortisation loan mortgage repayment balance", HS_FIN, 0, 3, 0 },
+    { "Convert Rates  Financial", "convert conversion apr aer effective interest", HS_FIN, HSF_KEYS, 4, 0 },
+    { "Cost and Profit  Financial", "cost price sell selling profit margin", HS_FIN, 0, 5, 0 },
     { "Depreciation  Financial", "depreciate depreciates", HS_FIN, 0, 7, 0 },
-    { "Days Calculation  Financial", "days between dates date calendar", HS_FIN, 0, 6, 0 },
+    { "Days and Dates  Financial", "days between dates date calendar calculation", HS_FIN, 0, 6, 0 },
     { "Cash Flow  Financial", "npv irr net present value payback investment", HS_FIN, 0, 2, 0 },
-    { "Bond Calculation  Financial", "bonds yield coupon", HS_FIN, 0, 8, 0 },
+    { "Bonds  Financial", "bond yield coupon calculation", HS_FIN, 0, 8, 0 },
 
     /* catalog.c's topic rows that open their screen from HOME (they say where it is from Calculate) */
     { "Normal  Distribution", "", HS_DIST, HSF_OVERRIDE, D_NORMAL, 0 },
@@ -118,6 +120,33 @@ hs_row_t const hs_rows[] = {
     { "Link", "usb cable connect connection transfer computer", HS_LINK, 0, -1, 0 },
     { "USB Flash  Link", "usb cable connect drive transfer computer files", HS_LINK, 0, 0, 0 },
     { "Screen Receiver  Link", "usb cable connect computer projector mirror", HS_LINK, 0, 2, 0 },
+    /* Link's other rows, lit there: what is under them isn't started by a search */
+    { "OS Update  Link", "", HS_LINK, 0, LINK_LIT + 1, 0 },
+    { "When plugged in  Link", "remote", HS_LINK, 0, LINK_LIT + 3, 0 },
+    /* V200UX: HOME's TOOLS has it; who looks for the way out types it */
+    { "Exit CG100+  HOME TOOLS", "exit quit leave close stop", HS_EXIT, 0, 0, 0 },
+
+    /* CRITDATAFIX: Statistics' other tests and intervals. Only for a word of their own (HSF_KEYS): not under TEST, LINE or SUITABLE INTERVAL */
+#define T_(name, keys, k) { name "  Statistics", keys, HS_STAT, HSF_KEYS, ST_TEST, k }
+#define I_(name, keys, k) { name "  Statistics", keys, HS_STAT, HSF_KEYS, ST_INTERVAL, k }
+    T_("\xe6\x56\xe5\xc2 Goodness of Fit Test", "chi goodness", SK_GOF),
+    T_("\xe6\x56\xe5\xc2 Two-Way Test", "chi association contingency", SK_TW),
+    T_("ANOVA", "anova analysis", SK_ANOVA),
+    T_("1-Sample t Test", "student sample", SK_T1),
+    T_("2-Sample t Test", "student sample", SK_T2),
+    T_("LinearReg t Test", "student", SK_LR),
+    T_("2-Sample F Test", "sample", SK_F),
+    T_("2-Sample Z Test", "sample", SK_Z2),
+    T_("1-Prop Z Test", "prop", SK_P1),
+    T_("2-Prop Z Test", "prop", SK_P2),
+    I_("1-Sample Z Interval", "confidence", SK_IZ1),
+    I_("1-Sample t Interval", "confidence student", SK_IT1),
+    I_("2-Sample Z Interval", "confidence", SK_IZ2),
+    I_("2-Sample t Interval", "confidence student", SK_IT2),
+    I_("1-Prop Z Interval", "confidence", SK_IP1),
+    I_("2-Prop Z Interval", "confidence", SK_IP2),
+#undef T_
+#undef I_
 };
 int const hs_nrows = (int)(sizeof hs_rows / sizeof *hs_rows);
 
@@ -182,7 +211,7 @@ static int nfile = -1;
 int hs_files(void)
 {
     if(nfile < 0) nfile = cudb_search_titles(&ftitle);
-    return nfile;
+    return nfile < 0 ? 0 : nfile;            /* (-1: a key came first; read at the next letter) */
 }
 char const *hs_file_title(int i) { return i >= 0 && i < nfile && ftitle ? ftitle[i] : ""; }
 void hs_files_forget(void)
@@ -617,7 +646,7 @@ char const *const hs_board_label[] = {
     [L_PMCC - HS_LABEL] = "Correlation r (pmcc)", [L_REGR - HS_LABEL] = "Regression",
     [L_DISCRETE - HS_LABEL] = "Discrete  Distribution", [L_VENN - HS_LABEL] = "\xe6\xc4 \xe6\xc3 ' |  Venn symbols",
     [L_SUMS - HS_LABEL] = "Mean, SD from sums", [L_POPN - HS_LABEL] = "Population (census",
-    [L_COMPOUND - HS_LABEL] = "Compound Interest", [L_AMORT - HS_LABEL] = "Amortization",
+    [L_COMPOUND - HS_LABEL] = "Compound Interest", [L_AMORT - HS_LABEL] = "Loan Payments",
     [L_VRATIO - HS_LABEL] = "vratio()", [L_PROBSIM - HS_LABEL] = "Prob Sim", [L_COSEC - HS_LABEL] = "cosec()",
     [L_SIMPLIFY - HS_LABEL] = "simplify()", [L_QUADTP - HS_LABEL] = "quadtp()", [L_ANGLE - HS_LABEL] = "Angle",
     [L_NEWTON - HS_LABEL] = "Newton-Raphson", [L_EXPAN - HS_LABEL] = "Binomial  Expansions",
@@ -669,6 +698,7 @@ int hs_card_key(void)
     if(!card[0]) return -1;
     char const *l1 = card[0];
     card[0] = NULL;
+    popup_tip = true;
     popup_message3(l1, card[1], card[2], NULL);
     return os_key_last;
 }
@@ -692,6 +722,7 @@ static int hs_open1(int r, void (*behind)(void))
     hs_row_t const *h = &hs_rows[r];
     switch(h->kind) {
     case HS_APP: return home_open_app(h->a);
+    case HS_EXIT: return HS_QUIT;
     case HS_DIST: dist_preset(h->a); return home_open_app(2);
     case HS_XDIST: return home_of(xq_dist(h->a, behind));
     case HS_STAT: stat_preset(h->a, h->b); return home_open_app(3);

@@ -140,6 +140,9 @@ void py_stop(void)
     py_waiting = py_drawn = false;
 }
 
+/* the steps left until the interpreter looks at AC (mpy129/port.c); here, since the tick's interrupt sets it (keywait.c) */
+int volatile mpy129_ticks;
+
 static uint32_t busy_at;
 static int turn;
 static bool stopped;
@@ -151,6 +154,9 @@ static int go(void)
 {
     busy_at = cg_ms();
     stopped = false;
+#ifndef M2_HOST
+    os_script_on(true);
+#endif
     while(1) {
         to_script();
         if(want == W_CALL) w_n = w_call();
@@ -167,7 +173,8 @@ static int go(void)
     py_waiting = want == W_INPUT;
     if(py_waiting || !mpy_ok) py_drawn = false;
 #ifndef M2_HOST
-    keys_update();                      /* what was pressed meanwhile was the script's */
+    os_script_on(false);
+    os_keys_taken();                    /* what was pressed meanwhile was the script's */
 #endif
     return py_waiting ? PY_INPUT : PY_DONE;
 }
@@ -252,6 +259,14 @@ void mpy_app_sleep(int ms) { waited_at = cg_ms(); cg_nap(ms, 10); }      /* (a k
 #endif
 uint32_t mpy_app_clock(void) { return os_rtc_s(); }
 
+bool py_ac(void)
+{
+#ifndef M2_HOST
+    if(os_script_ac() || os_off_asked()) stopped = true;
+#endif
+    return stopped;
+}
+
 /* AC, looked for every few milliseconds */
 bool mpy_app_ac(void)
 {
@@ -270,9 +285,10 @@ bool mpy_app_ac(void)
     if(now - last >= 10) {
         last = now;
         keys_update();
-        if(key_down(K_AC) || os_off_asked()) stopped = true;
+        if(os_script_ac() || os_off_asked()) stopped = true;
         /* V200POWER: a script that only waits for someone: Auto Power Off as on any screen; it goes on at ON */
         if(plus && !stopped && now - waited_at < 1000 && os_script_off_due()) { py_app_call(os_script_off); waited_at = busy_at = cg_ms(); }
+        else if(plus && !stopped && os_script_save_due()) { py_app_call(os_script_save); busy_at = cg_ms(); }
     }
 #endif
     if((int)(now - busy_at) >= 200 && !(plus && os_dimmed())) {     /* V200POWER: nothing turns on a dimmed screen */

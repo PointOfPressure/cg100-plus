@@ -115,6 +115,9 @@
 - v200realtest.py (V200REAL): what stopped CG100+ on a real calculator on 24 Dec 2026, in the emulator: memory that runs short, a loop that
   never ends (cgos/src/stall.c: the message after 20 s, AC, the record), a computer on the cable that sends a request twice. Needs the
   emulator's USB host (the branch its docstring names; CG_REAL_EMU). A minute. `CG_REAL_G3A=..` runs it on another build
+- v200keyreptest.py (V200CATBACK): a key that types, held, goes on typing: every key, every kind of field, SHIFT and ALPHA, one undo, what must not
+  repeat, + off, the setting and its file. v200catbacktest.py: the calculator's build in the emulator: BACK at every 10 ms after CATALOG in each
+  animation style, HOME, AC and the next letter while the search works, every pop-up, a storage 20 times as slow, rolled and held keys. A minute
 - v200stoptest.py (V200STOP): long work of every app stopped with AC at several looks (simulator, SIM_STOPAT), the answer after it,
   "Break" against the OS's frames (v200stop_ref); in cgemu with both builds the time from AC, the busy ring's moment, place and
   turning, memory after many stops. About 10 minutes; `v200stoptest.py stop ans casio` is the simulator's part, a minute
@@ -124,6 +127,10 @@
 - v200g3dboxtest.py (V200G3DBOX): 3D Graph with little memory: draw, back, another Z=, draw. The box and the surface are there or "Memory ERROR" is, never
   an empty box: in the simulator (`SIM_G3ROOM=BYTES`: no block over that), in cgemu after apps that leave their parts open and with the heap eaten up.
   A minute and a half; `v200g3dboxtest.py sim` is the simulator's part, `CG_G3DBOX_G3A=` tries another build
+- v200g3dhwtest.py (V200G3DHW): a graph is there again however 3D Graph was left and opened: ways out and back in the simulator, those ways in cgemu with
+  memory full of a pattern before the start, freed blocks full of it and the caches on, then 48 walks of random keys at random paces on slower and
+  faster calculators. Half a minute. `--walk FROM TO` walks on with other seeds: the first thing to try when something is seen "only on the real
+  calculator" (a minute for 300). The driver's steps for it (v200real_emu): `fill=LO-HI:PATTERN`, `poison=ADDR:PATTERN`, `CG_IPS=` instructions a second
 - v200countrytest.py (V200COUNTRY): System > Country. Every case in the private references `ref/v200country/cases.txt`
   ("us|keys": HOME, the Catalog and its lists, the Country page and switching) is compared with the real OS's frame in
   that country (skipped without them); then the setting (an older CG100P.CFG stays on United Kingdom, a new one takes the

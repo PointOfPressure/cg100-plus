@@ -31,7 +31,7 @@ APPS = ['HOME, questions', 'Calculate', 'Equation', 'Distribution', 'Statistics'
         'Dynamic Graph', 'Spreadsheet', 'Database', 'Python', 'Base-N', 'Financial', 'Geometry', 'Prob Sim', 'Memory', 'System']      # os_cur_app + 1
 MOVES = 'UP DOWN LEFT RIGHT PGUP PGDOWN OK EXE BACK NEXTTAB PREVTAB'.split()
 NOT_TYPING = 'OK EXE BACK HOME TOOLS CATALOG VARIABLE FORMAT SETTINGS NEXTTAB PREVTAB PGUP PGDOWN'.split()
-J = collections.namedtuple('J', 'x0 y0 x1 y1 rows pixels app held typed graph')
+J = collections.namedtuple('J', 'x0 y0 x1 y1 rows pixels app held typed graph once')
 F = collections.namedtuple('F', 'key before last_shift texts jump anims path')
 
 # what may change at once, and why
@@ -40,6 +40,7 @@ ALLOWED = [
     ('typing', 'letters and digits: the text must be there with the key, also the list a search finds with each letter',
      lambda f: (f.jump.typed and f.key not in NOT_TYPING) or (f.texts and f.texts[0].startswith(('Search', 'Question')))),
     ('a held key', 'a repeat comes before a step could end (V200GLIDE moves the selector and lists, nothing else)', lambda f: f.jump.held),
+    ('a list\'s other end', 'the new page, whole, at once: a mix melted one row\'s icon into another\'s (v200hometiletest)', lambda f: f.jump.once and f.key in MOVES),
     ('graph windows', 'zoom, trace and scroll move the picture themselves, as Casio has it', lambda f: f.jump.graph),
     ('HOME\'s shortcut', 'the app comes at once, with its own slide: not its tile first', lambda f: f.jump.app < 0 and f.key not in MOVES and (not f.texts or ' ' not in f.path)),     # (some languages write names on tiles)
     ('off and on', 'the off and start animations are others (v200animtest)', lambda f: f.key == 'ON' or f.key.startswith('PAUSE=') or (f.key == 'AC' and f.last_shift)),

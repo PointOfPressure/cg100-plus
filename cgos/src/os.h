@@ -80,6 +80,19 @@ int os_key_wait_timeout(int ms);
 #define key_wait_timeout(ms) os_key_wait_timeout(ms)
 #endif
 
+/* V200CATBACK (keywait.c). Every press is kept, whatever the program does meanwhile, and comes at the next key waits.
+   os_key_next: the one that comes next, -1 none; os_leaving: is a BACK, HOME or AC among them: work that only fills the screen it
+   leaves can be left out. os_keys_taken: the keys up to now were the app's own (a script, an animation): none of them comes.
+   os_typed: every editor calls it where the key just given put a character in: held, the key goes on typing. Not for what puts in a
+   template or a word, and not when there was no room */
+int os_key_next(void);
+bool os_leaving(void);
+void os_keys_taken(void);
+void os_typed(void);
+bool os_type_again(void);       /* the key just given is one held, typing on: an editor with a SHIFT or ALPHA of its own puts it back */
+void os_type_stop(void);        /* a panel opens over the line: the key held types no more (a popup's own "release") */
+void keypad_mod_put(int m);     /* calc.c: SHIFT or ALPHA as they were */
+
 /* V200HOLD: keys held down in a list. list_step: UP or DOWN (LEFT or RIGHT) by one, round to the other end on a fresh
    press only: a held key stops at the end (extras; Casio's own goes round). page_on: call it after PAGE UP or
    PAGE DOWN has moved to row at of n: the key goes on while held until the end is reached (cg.h, key_hold_on).
@@ -145,6 +158,7 @@ void keypad_mod_clear(void);
 bool keypad_types_none(int k);
 void keypad_mod_used(bool one);     /* keywait.c: a key goes to the app with SHIFT or ALPHA on */
 extern bool os_mod_own;                 /* keywait.c: the screen draws SHIFT/ALPHA itself (V1APPS) */
+void os_mod_small(bool lock);   /* a small a in the status bar's ALPHA icon (popup.c) */
 void os_alpha_off(void);                /* keywait.c: no ALPHA indicator after this ALPHA (V110GEOM) */
 void os_mod_unpatch(uint16_t *frame);       /* keywait.c: the status-bar indicator taken out of a saved frame */
 struct expr;
@@ -189,6 +203,10 @@ bool os_dimmed(void);
 int os_quiet_ms(void);          /* since the last key */
 bool os_script_off_due(void);
 int os_script_off(void);
+void os_script_on(bool on);     /* a script runs: the tick has it look at AC (keywait.c) */
+bool os_script_ac(void);        /* AC was tapped since the last look, or is down */
+bool os_script_save_due(void);
+int os_script_save(void);
 int os_idle_next(void);
 void os_idle_step(void);
 bool os_off_asked(void);        /* V200SNAP: SHIFT AC while the program works: what AC stops, stops (keywait.c) */
@@ -332,7 +350,7 @@ int list_page(int k, int sel, int top, int vis, int n);
    is there, in its text's colour (nothing with Show Option Numbers off). menu_num_key: the row of n that key k opens, or -1 */
 void menu_number(int x, int y, int i, uint16_t ink);
 int menu_num_key(int k, int n);
-/* for a list of n names over the whole screen: the font they all fit in, and where they begin after the number (18, as the OS's, when only that fits) */
+/* for a list of n names over the whole screen: its font, and where they begin after the number (18, as the OS's, when only that fits) */
 osfont_t menu_fit(char const *(*name)(int), int n, int *x);
 #define MENU_X (os_extras && !popup_num_dx() ? 21 : 18)          /* where the row's words begin */
 int popup_value_key(int k);        /* 1: k starts a number, -1: SHIFT or ALPHA, kept, 0: neither */
@@ -357,6 +375,7 @@ extern bool popup_art_whole;
 void popup_message(char const *l1, char const *l2, void (*behind)(void));
 void popup_message3(char const *l1, char const *l2, char const *l3, void (*behind)(void));
 extern int popup_msg3_y;
+extern bool popup_tip;          /* V200UX: set before a message that is a tip, not a mistake: a blue i, no red triangle */
 struct expr;
 /* The list popups' colour swatches: a label "\x03<n>Name" draws swatch n */
 #define POPUP_COLOURS 7
@@ -403,6 +422,7 @@ void popup_progress(char const *name, int permille);
 void popup_progress_bar(int permille, int was);     /* only its bar, longer than it was */
 void popup_csv_error(int row, int col, void (*behind)(void));
 bool popup_filename(char const *label, char *name, int max, void (*behind)(void));
+extern bool popup_filename_end;     /* V200UX: the cursor after the old name, which is lit: a letter typed takes its place, an arrow or DEL keeps it */
 extern bool popup_filename_space;   /* V200NOTEFIND: [.] types a space */
 extern bool popup_filename_empty;   /* V101GEOM3: EXE with nothing typed is taken */
 extern char const *popup_filename_title;
@@ -428,6 +448,9 @@ extern int popup_filename_x;
 extern bool popup_art_rule;     /* V110FILES: popup_art only draws a rule (Large Text may use the whole row) */
 /* For popups with their own rows (Distribution's Tail list) */
 void popup_frame(int y, int h);
+/* CRITDATAFIX: Input Descriptions' panel: five of the n lines (line(i); a tab first: indented) from top on, over an OK row;
+   UP, DOWN and the page keys move. behind draws the screen under it. The key that closed it */
+int popup_lines(char const *(*line)(int i), int n, int top, void (*behind)(void));
 void popup_row(int y, bool sel, bool dotted, bool checked);
 void popup_badge(int x, int y, int k, bool sel);
 int popup_num_dx(void);         /* V110KEYS (measured): 0; -24 with Show Option Numbers off: the text after a badge moves left */

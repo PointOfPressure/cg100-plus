@@ -525,7 +525,7 @@ static void type_line(int first)
     if(k >= 0) { m2_clear(e); c = (cursor_t){ e, 0 }; }
     while(1) {
         if(k >= 0) {
-            if(k == K_XTT && !keypad_mod()) m2_insert_string(&c, var);
+            if(k == K_XTT && !keypad_mod()) { m2_insert_string(&c, var); os_typed(); }
             else if(k == K_VARIABLE) row_variable(&c);
             else if(k == K_CATALOG && !keypad_mod()) row_catalog(&c);
             /* (V110AUDITGRAPH, measured) LEFT at the start goes to the end, RIGHT at the end to the start */
@@ -1201,12 +1201,26 @@ bool g3_make(void (*under)(void), int what)
     if(err) { g3_free(); popup_message(ev_message(err), NULL, behind_error); return false; }
     return live = true;
 }
+/* the graph as it was left (measured). Its points went when the app was left: worked out again, with the view as it was */
+static bool back_to_it(void)
+{
+    if(g3_points_stage() != G3_NONE_YET) return true;
+    double t = g3_theta, p = g3_phi;
+    bool ok = g3_make(draw_function, G3_AS_IT_WAS);
+    g3_theta = t; g3_phi = p;
+    return ok;
+}
 static bool go_graph(void)
 {
     bool any = false;
     for(int i = 0; i < G3_N; i++) any |= g3_drawn(i);
     if(!any) { popup_message("No item is selected", NULL, draw_function); return false; }
-    if(live) { tab = 1; return true; }
+    if(live) {                  /* (V200G3DHW: after BACK, HOME and the app again this went to the tab without points: an empty box) */
+        if(!back_to_it()) return false;
+        g3_show_tabs();
+        tab = 1;
+        return true;
+    }
     if(set_v[SI_VWIN] && !g3_view_window(draw_function, true, false)) return false;
     if(!g3_make(set_v[SI_VWIN] ? gt_behind_form : draw_function, G3_NEW_GRAPH)) return false;
     tab = 1;
@@ -1365,12 +1379,9 @@ os_next_t g3d_run(void)
     if(!conic_open() || !art_open()) { conic_close(); popup_message("Memory ERROR", NULL, NULL); popup_whole_frame = whole; return GO_HOME; }
     g3_load();
     vars_app_hook(g3_pack);
+    if(!os_extras && os_last_app != os_cur_app) { fsel = fpart = tab = 0; live = false; }       /* V200G3DHW (measured): after another app its first row, and a new graph */
     run_preset();
-    if(tab && live) {           /* the graph as it was left (measured): its points are worked out again */
-        double t = g3_theta, p = g3_phi;
-        if(!g3_make(draw_function, G3_AS_IT_WAS)) tab = 0;
-        g3_theta = t; g3_phi = p;
-    }
+    if(tab && live && !back_to_it()) tab = 0;
     while(!g3_go_home) {
         if(!tab) function_tab();
         else {

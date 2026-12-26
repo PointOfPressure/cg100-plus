@@ -200,7 +200,7 @@ def find(w, b, n=4):
     log = subprocess.run([SIM, 'HOME', 'CATALOG'] + word(w), env=env, capture_output=True, timeout=120).stderr.decode('latin-1')
     r = [re.match(r'TEXT (-?\d+) (-?\d+) (.*)', l) for l in log[log.rfind('\nKEY '):].split('\n')]
     return [t for _, t in sorted((int(m[2]), decode(m[3])) for m in r if m and 'Search:' not in m[3] and m[3].strip())][:n]
-for w, a, e in (('venn diagram', 'Venn Diagram: Three Sets', 'Venn Diagram  Solve'), ('two way table', 'Two-Way Table', 'Two-Way Table'), ('composite function', 'Function: Domain', 'Functions f and g'),
+for w, a, e in (('venn diagram', 'Venn Diagram: Three Sets', 'Venn Diagram  Question'), ('two way table', 'Two-Way Table', 'Two-Way Table'), ('composite function', 'Function: Domain', 'Functions f and g'),
                 ('discriminant', 'Discriminant', 'Range of k'), ('large data set', 'Large Data Set', 'Large Data Set  Formulae'), ('recurrence relation', 'Sequence: p and q', 'Sequence u(n+1): Find k'),
                 ('proof by contradiction', 'Proof, Counter Example', 'Proof, Counter Example'), ('speed time graph', 'Velocity-Time Graph', 'Speed-Time Graph')):
     for b, want in ((0, a), (1, e)):

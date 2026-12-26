@@ -46,6 +46,7 @@ int main(void)
     if(backlight_init() && os_backlight > 0) backlight_set(os_backlight);
     batt_start();             /* BAT2: the battery level, before the first screen (batt.c) */
     vars_save_if_dirty();       /* shared variables: loaded here at start */
+    link_watch(true);           /* the cable as it is now: one put in later is asked about on HOME, also when an app opens first */
     int resume = os_resume_app();   /* INP1: turned off (SHIFT+AC) in an app: open it again */
     if(resume >= 0 && resume < APP_COUNT && !apps[resume].run) resume = -1;
     onb_first_start();              /* V1ONB: the welcome tour, the first time this CG100+ starts (onboard.c) */

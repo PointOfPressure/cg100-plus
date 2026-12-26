@@ -45,7 +45,7 @@ functions defined	Function: Domain, Range, Inverse	inverse()  Inverse Function	F
 infinity geometric	Geometric Series  Formula Solver	Further: Series C+\x7fPS  Question
 maximum number	Stationary Points  Question	FMax(,,)  Function Maximum	maxX  X-Data Maximum	maxY  Y-Data Maximum	Ran#  Random Number (0 to 1)
 positive	Vectors: Points A, B, C  Question	Motion with Vectors i, j  Question	Points: Parallel, Which Shape?	Further: Root by Iteration	Further: Motion with Vectors
-month repay	Compound Interest  Financial	Amortization  Financial
+month repay	Compound Interest  Financial	Loan Payments  Financial
 approximate value	Small Angles  Expansions	Binomial Expansion  Question	Root: Sign Change, Iteration	Percentage Error  Question	Further: Simpson's Rule  Question
 prove that	Show That  (Start, Target)	verify()  Verify Identity	Proof, Counter Example  Question	Further: Induction, Divisible	Further: Induction, Sum  Question
 limitation	Exponential Model  Question	limit()  Limit	Lower  Confidence Int Lower Limit	Upper  Confidence Int Upper Limit	firstp()  First Principles
@@ -55,7 +55,7 @@ estimate population	Exponential Model  Question	Further: Confidence Interval	Fur
 random variable	dtable()  Discrete Table E, Var	cpdf()  Continuous pdf E, Var	Discrete  Distribution	Further: Total of Normal Values	Further: pdf f(x), cdf F(x)
 mean standard deviation	Mean, SD, quartiles  1-Variable	Mean, SD from sums	Normal Distribution  Question	Mean, SD, Outliers, Compare	Further: Poisson Distribution
 accepted	Further: Test, Type I and II
-statistics calculate	Calculate	Statistics	Days Calculation  Financial	Bond Calculation  Financial	Further: t Test, Wilcoxon Test
+statistics calculate	Calculate	Statistics	Days and Dates  Financial	Further: t Test, Wilcoxon Test	Further: r and Regression Line
 hypothesis	Binomial Hypothesis Test	Normal Hypothesis Test  Question	Hypothesis Test	binomtest()  Binomial Test	Correlation Hypothesis Test
 level of significance	Binomial Hypothesis Test	Normal Hypothesis Test  Question	Hypothesis Test	Further: t Test, Wilcoxon Test	Further: Test, Type I and II
 complete venn	Venn Diagram: Three Sets	\xe6\xc4 \xe6\xc3 ' |  Venn symbols	compsq()  Complete Square	circle()  Circle: Centre, Radius	Conditional Probability  Question
@@ -66,7 +66,7 @@ cleaned
 claim mean	Normal Hypothesis Test  Question
 spinner distribution	Further: Uniform Distribution
 use integration	Integration by Substitution
-number of days	Days Calculation  Financial	Ran#  Random Number (0 to 1)	Random Number (Binomial)	Random Number (Normal)	Histogram: number from a to b
+number of days	Days and Dates  Financial	Ran#  Random Number (0 to 1)	Random Number (Binomial)	Random Number (Normal)	Histogram: number from a to b
 interpret gradient	Lines and Points  Equation	gradpt()  Point With Gradient k	diff()  dy/dx: Differentiate	paramdiff()  Parametric dy/dx	linmodel()  Linearise a Model
 incorrect variable	Mean, SD, quartiles  1-Variable	1-Variable: frequencies in List 2	dtable()  Discrete Table E, Var	cpdf()  Continuous pdf E, Var	Discrete  Distribution
 height distributed	Normal Distribution  Question	Normal  Distribution	Binomial  Distribution	Distribution	\xe6V\xe5\xc2 Cumulative Distribution
@@ -84,7 +84,7 @@ resultant rod	Further: Rod, Peg or Hinge
 race
 direction	Forces as Vectors: F=ma  Question	Motion with Vectors i, j  Question	Further: Direction Cosines	Further: Collision in a Line	Further: Forces at a Point
 peg	Further: Rod, Peg or Hinge	Connected Particles: Pulley
-carbon dating	Carbon (C, 6)  Periodic Table	Days Calculation  Financial
+carbon dating	Carbon (C, 6)  Periodic Table	Days and Dates  Financial
 reflection	transf()  Name a Transformation	Transformations of a Graph	Geometry	Further: Matrices  Question	Further: Transformation to Matr\xe5\x94
 equation of circle	Circle: Centre, Radius, Points	circle3()  Circle Through 3 Points	Circle, Inequality  Function tab	Tangent to y=f(x)
 oscillates	Sequence Behaviour  Recursion	Further: Springs, Elastic Strings	Further: Simple Harmonic Motion

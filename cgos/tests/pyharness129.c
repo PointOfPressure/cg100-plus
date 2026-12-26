@@ -9,6 +9,7 @@
 static char const *dir;
 static bool bol = true;
 int mpy_pystack = 8192;
+int volatile mpy129_ticks;
 bool mpy_stopped, mpy_ok = true;
 static uint32_t ms;
 void mpy_app_out(char const *s, unsigned n, bool e) { for(unsigned i = 0; i < n; i++) { if(bol && e) putchar('!'); putchar(s[i]); bol = s[i] == '\n'; } }

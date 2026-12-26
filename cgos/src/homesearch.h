@@ -27,8 +27,10 @@ enum { HS_APP,          /* a: the app (apps.h, HOME order) */
        HS_DB,           /* Database: a 0 the Periodic Table, 1 the Physical Constants, 2 My files */
        HS_LINK,         /* V200KINFIX: Link (usblink.h link_run's go) */
        HS_HELP,         /* Calculate's Help page */
+       HS_EXIT,         /* V200UX: leaves CG100+, as HOME's TOOLS does */
        HS_FIN };        /* Financial's calculation a (fin.h FM_*), its Setup */
 #define HSF_OVERRIDE 1  /* not listed itself: what catalog.c's topic row of the same label opens from HOME */
+#define HSF_KEYS 4      /* listed only when a word of the search is one of its keys */
 #define HSF_AQA 2       /* (documentation only) */
 
 typedef struct { char const *label, *keys; uint8_t kind, flags; int8_t a, b; } hs_row_t;

@@ -71,6 +71,7 @@ extern bool g3_go_home;
 void g3_settings(void (*under)(void));
 void g3_new_graph(void);                /* Zoom Original, no section, no sketch, the tab bar shown */
 void g3_new_window(void);               /* no section, no sketch */
+void g3_show_tabs(void);                /* (measured) the tab key shows the tab bar, over the graph as it was left too */
 bool g3_in_steps(void);                 /* the picture gets finer while no key comes (not in the simulator) */
 bool g3_plot(bool quick, bool (*step)(int done, int of));      /* the plot drawn, not yet shown; false: stopped */
 /* the rows worked out in this window, as far as the first picture; if that takes long, "One Moment Please" over under. false: an

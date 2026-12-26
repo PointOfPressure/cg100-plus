@@ -25,6 +25,8 @@
 #include "mytheme.h"
 #include "country.h"
 #include "usblink.h"
+#include "onboard.h"
+#include "help.h"
 #include "menuanim.h"
 #include "offstyle.h"
 #include <stdlib.h>
@@ -329,12 +331,13 @@ static void theme_keep(int t)
 }
 
 /* Returns 1: back to Display Settings, 0: HOME */
-static int theme_page(void)
+static int theme_page_at(bool on_new)
 {
     mytheme_load();
     if(theme_cur >= TH_CUSTOM) theme_set(theme_cur);    /* (its file may have changed) */
     tp_cur = theme_cur;
     theme_rows(tp_cur);
+    if(on_new) tp_k = tp_top = 0;                       /* (New Theme found by its name) */
     key_wait_release();
     mytheme_note(draw_themes);
     while(1) {
@@ -407,6 +410,7 @@ static int theme_page(void)
     }
 }
 
+static int theme_page(void) { return theme_page_at(false); }
 void sys_preview(void) { draw_manager(); }      /* (mytheme.c) */
 
 /* V1ONB: the Theme picker for the welcome tour's first choices (onboard.c); 0 when left with HOME */
@@ -515,7 +519,8 @@ static os_next_t power_page(int row)
                 }
                 continue;
             }
-            int p = popup_choose(wnames[wsel], o, n, cur, draw_power);
+            /* V200UX: ours open on the current choice, as the two above (OK OK to look changes nothing); Casio's on the first */
+            int p = (os_extras ? popup_choose_at : popup_choose)(wnames[wsel], o, n, cur, draw_power);
             if(p >= 0 && wsel == 0) os_casio_set_off_ms(off_ms[p]);
             if(p >= 0 && wsel == 1) os_casio_set_dim_ms(dim_ms[p]);
             if(p < 0 || p == cur || wsel < 2) continue;
@@ -555,7 +560,7 @@ static void draw_battery(void)
         }
         os_text(FR_X + 18, FR_Y + y, OSF_MATH, fg, i == 0 ? batt_names[os_batt_type() == 2] : i == 1 ? "Battery Log" : "Battery Warning");
         if(i == 2) popup_toggle(at_right(344), y + 4, set_v[SI_BATTWARN] == 1, fg);
-        else if(hl) chevron(y, fg);
+        else if(hl || i == 1) chevron(y, fg);       /* (Casio's row has it when lit; the log's says that it is a page) */
     }
 }
 
@@ -1046,7 +1051,7 @@ static os_next_t user_page(void)
         else if(k == K_OK || k == K_EXE) usel ^= 1;
         else {
             char c = ualock ? alpha_char(k) : digit_char(k);
-            if(c && n < UN_MAX) { s[n] = c; s[n + 1] = 0; }
+            if(c && n < UN_MAX) { s[n] = c; s[n + 1] = 0; os_typed(); }
         }
     }
     user_save();
@@ -1105,8 +1110,8 @@ static os_next_t reset_page(void)
 /* V110FIXES: CG100+'s own settings are on Casio's pages, after Casio's rows and only with the extras
    (Sayer, 21 Dec): the look in Display Settings (display_page), Power Mode and Start in CG100+ in Power
    Properties, Battery Warning in Battery Settings, how answers are written and read in Calculate's
-   Settings (settings.c, l_calc). System Manager > CG100+ keeps the one Casio has no page for, Level (the
-   tube: advanced.h), and is there only when Level does something (a giac build). The same values (set_v, os_full_screen), so a CG100P.CFG keeps
+   Settings (settings.c, l_calc). System Manager > CG100+ keeps those Casio has no page for (My Subjects,
+   Question on HOME, the tour, Help) and Level (the tube: advanced.h), only when Level does something. The same values (set_v, os_full_screen), so a CG100P.CFG keeps
    them. Display Settings and CG100+ are drawn here: rows of 24 px as the System Manager's. A switch is
    Casio's toggle (OK flips it); a choice shows its value before the chevron and OK opens Casio's list
    popup (Theme: the picker). */
@@ -1124,10 +1129,10 @@ static cgrow_t const cg_all[] = {
     { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT },
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES },           /* V200SMOOTH (lines.h) */
-    { "Question on HOME", PG_DISPLAY, CK_TOG, SI_HOMEQ },       /* V102 */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND },         /* V200DIM (theme.h) */
-    { "Menu Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM },    /* V110MYTHEME, V200ANIM (menuanim.c) */
-    { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED },   /* V200ANIM: only while there are any */
+    { "Opening Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM }, /* V110MYTHEME, V200ANIM (menuanim.c) */
+    { "Selector Animation", PG_DISPLAY, CK_TOG, SI_SELANIM },   /* V200HOMETILE */
+    { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED },   /* V200ANIM: for both; only while one is on */
     { "Cursor", PG_DISPLAY, CK_OFF, SI_CARET },                 /* V200CARET: a page of its own */
     { "Smooth Cursor", PG_CURSOR, CK_LIST, SI_CARET },
     { "Blink", PG_CURSOR, CK_LIST, SI_CARETBLINK },
@@ -1135,6 +1140,10 @@ static cgrow_t const cg_all[] = {
     { "Style", PG_OFF, CK_LIST, SI_OFFANIM },
     { "Effect", PG_OFF, CK_LIST, SI_OFFFX },
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
+    { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ },            /* V102; here since V200UX (Sayer, 25 Dec) */
+    { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP },                 /* V200CATBACK (keywait.c) */
+    { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
+    { "CG100+ Help", PG_CG, CK_PAGE, CG_HELP },
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
     { NULL, PG_CG, CK_LINE, 0 },        /* what Advanced adds (advanced.c): only when it adds something */
 };
@@ -1164,7 +1173,7 @@ static char const *choice_name(int item, int v, char const *name)
 typedef struct { uint8_t item, n; char const *const *names; char const *title; } cglist_t;
 static cglist_t const cg_lists[] = {
     { SI_OFFANIM, ST_COUNT, style_names, "Power-off Style:" }, { SI_OFFFX, FX_COUNT, fx_names, "Power-off Effect:" },
-    { SI_MENUANIM, ANIM_STYLES, anim_names, "Menu Animations:" }, { SI_ANIMSPEED, 3, speed_names, "Animation Speed:" },
+    { SI_MENUANIM, ANIM_STYLES, anim_names, "Opening Animations:" }, { SI_ANIMSPEED, 3, speed_names, "Animation Speed:" },
     { SI_STARTANIM, SU_COUNT, start_names, "Start-up Animation:" }, { SI_LEVEL, 2, level_names, "Level:" },
     { SI_LINES, 2, line_names, "Graph Lines:" },
     { SI_CARET, CARET_SPEEDS, caret_names, "Smooth Cursor:" }, { SI_CARETBLINK, BLINK_COUNT, blink_names, "Blink:" }, { SI_CARETSHAPE, SHAPE_COUNT, shape_names, "Shape:" },
@@ -1300,6 +1309,8 @@ static void draw_cg(void)
         }
         /* the value before the chevron (a long theme name in the menu font, as it was in Display Settings) */
         char const *v = cg_value(r);
+        /* V200HOMETILE: a name that leaves its value no room (Opening Animations): the chevron alone, as Backlight Level; its list opens on the value */
+        if(FR_X + at_right(352) - os_text_width(OSF_MENU, v) < FR_X + 8 + os_text_width(OSF_MATH, r->name) + 12) { chevron(y, fg); continue; }
         int vw = os_text_width(OSF_MATH, v);
         if(FR_X + at_right(352) - vw < FR_X + 8 + os_text_width(OSF_MATH, r->name) + 18)
             os_text(FR_X + at_right(352) - os_text_width(OSF_MENU, v), FR_Y + y + 3, OSF_MENU, fg, v);
@@ -1334,13 +1345,31 @@ static void cg_rows_build(int item)
         /* Level and its line only once the Advanced tube adds something (advanced.c): a
            switch that changes nothing would only confuse */
         if(r->item == SI_LEVEL && r->kind == CK_LIST && !adv_count()) continue;
-        if(r->item == SI_ANIMSPEED && !set_v[SI_MENUANIM]) continue;        /* V200ANIM */
+        if(r->item == SI_ANIMSPEED && !set_v[SI_MENUANIM] && !set_v[SI_SELANIM]) continue;     /* V200ANIM */
         if(r->item == SI_OFFFX && !off_pair(off_style(), FX_CRT)) continue; /* (Casio, Off: nothing of ours) */
         if(r->kind != CK_LINE || adv_summary()) cg_rows[cg_n++] = r;
     }
     cg_sel = 0;
     while(cg_sel < cg_n - 1 && !cg_lit(cg_sel)) cg_sel++;
     for(int i = 0; i < cg_n; i++) if(cg_lit(i) && cg_rows[i]->item == item) cg_sel = i;
+}
+
+/* a row that opens a page; true: HOME was pressed there */
+static bool cg_open(int item)
+{
+    if(item == SI_SUBJ) return subject_page();
+    if(item == CG_TOUR) return onb_run();
+    if(item != CG_HELP) return backlight_page() == GO_HOME;
+    help_run();
+    return os_key_last == K_HOME;
+}
+
+/* something was switched on that Battery Saver keeps off */
+static void saver_tip(char const *what)
+{
+    if(set_v[SI_POWERMODE]) return;
+    popup_tip = true;
+    popup_message(what, "while Power Mode is Battery Saver", draw_cg);
 }
 
 /* item: the setting to light first (SI_*, CG_FULL; anything else: the first row) */
@@ -1373,7 +1402,7 @@ static os_next_t cg_page(int page, int item)
         }
         if(k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         cgrow_t const *r = cg_rows[cg_sel];
-        if(r->kind == CK_PAGE) { if(r->item == SI_SUBJ ? subject_page() : backlight_page() == GO_HOME) return GO_HOME; key_wait_release(); continue; }
+        if(r->kind == CK_PAGE) { if(cg_open(r->item)) return GO_HOME; key_wait_release(); continue; }
         if(r->kind == CK_THEME) { if(!theme_page()) return GO_HOME; continue; }
         if(r->kind == CK_FULL || r->kind == CK_TOG) {
             if(k == K_RIGHT) continue;                       /* (a switch: OK, as Full Screen's was) */
@@ -1381,6 +1410,13 @@ static os_next_t cg_page(int page, int item)
             else set_v[r->item] = set_v[r->item] != 1;
             calc_save_settings();
             if(r->item == SI_GRAPHCOL) theme_graph_colours();     /* V110FILES */
+            if(r->item == SI_SELANIM) {                           /* V200HOMETILE (Animation Speed comes and goes with it) */
+                int top = cg_top;
+                cg_rows_build(SI_SELANIM);
+                cg_top = top;
+                cg_scroll();
+                if(set_v[SI_SELANIM]) saver_tip("Selector Animation is off");
+            }
             continue;
         }
         if(r->kind == CK_OFF) {             /* V200ANIM: its page; back here with this row lit */
@@ -1405,7 +1441,7 @@ static os_next_t cg_page(int page, int item)
             names[n] = choice_name(item, v, l->names[v]);
             val[n++] = (uint8_t)v;
         }
-        int p = popup_choose(l->title, names, n, cur, draw_cg);
+        int p = popup_choose_at(l->title, names, n, cur, draw_cg);        /* V200UX: on the current one: OK OK to look changes nothing */
         if(p < 0) continue;
         int v = val[p];
         /* Your Own: the file is looked at first; not right, it says so and nothing changes */
@@ -1427,10 +1463,9 @@ static os_next_t cg_page(int page, int item)
             cg_rows_build(item);
             cg_scroll();
             if(page == PG_CURSOR) demo_start();
-            if(item == SI_MENUANIM && v && !set_v[SI_POWERMODE])
-                popup_message("Menu Animations are off", "while Power Mode is Battery Saver", draw_cg);
-            if(((item == SI_CARET && v) || (item == SI_CARETBLINK && (v == BLINK_FADE || v == BLINK_PULSE))) && !set_v[SI_POWERMODE])
-                popup_message(item == SI_CARET ? "Smooth Cursor is off" : "Fade and Pulse are off", "while Power Mode is Battery Saver", draw_cg);
+            if(item == SI_MENUANIM && v) saver_tip("Opening Animations are off");
+            if((item == SI_CARET && v) || (item == SI_CARETBLINK && (v == BLINK_FADE || v == BLINK_PULSE)))
+                saver_tip(item == SI_CARET ? "Smooth Cursor is off" : "Fade and Pulse are off");
         }
         /* what was picked, as it will be: any key ends it */
         if(cg_pg == PG_OFF && os_off_anim()) { draw_cg(); dupdate(); off_preview(); anim_none(); }
@@ -1447,7 +1482,15 @@ os_next_t sys_open(int page, int row)
     case SP_BACKLIGHT: return backlight_page();
     case SP_POWER:     return power_page(row);
     case SP_BATTERY:   return battery_page(row);
-    case SP_DISPLAY:   return cg_page(row == SI_CARET || row == SI_CARETBLINK || row == SI_CARETSHAPE ? PG_CURSOR : PG_DISPLAY, row);
+    case SP_VERSION:
+        if(row == 3) return exact_page();
+        sup_top = 0;
+        return row ? text_page(row == 1 ? draw_licence : draw_supporters) : version_page();
+    case SP_THEME:     return theme_page_at(true) ? GO_QUIT : GO_HOME;
+    case SP_CURSOR:    return cg_page(PG_DISPLAY, SI_CARET);
+    case SP_OFF:       return cg_page(PG_OFF, row);
+    case SP_DISPLAY:   if(row == SI_ANIMSPEED && !set_v[SI_MENUANIM]) row = SI_MENUANIM;      /* (no speed while there are none) */
+                       return cg_page(row == SI_CARET || row == SI_CARETBLINK || row == SI_CARETSHAPE ? PG_CURSOR : PG_DISPLAY, row);
     case SP_CSV:       csv_att = false; return csv_page(row);
     case SP_CAPTURE:   return one_value_page(draw_capture, "Capture Format:", capture_names, 2, cur_capture, pick_capture);
     case SP_LANGUAGE:  return one_value_page(draw_language, "Language:", lang_names, 6, cur_language, pick_language);

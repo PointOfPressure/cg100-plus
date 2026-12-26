@@ -83,7 +83,7 @@ def part(s):
 def unread_equal(a, b):
     """a row the sim could not read back (a label it cannot strip): split both at the labels and compare part by part"""
     if not sympy or a is None or b is None: return False
-    cut = lambda s: [re.sub(r'^([A-Za-z]{2,}[a-z ]*?\s)+', '', p).strip() for p in re.split(r', so |: ', s)]
+    cut = lambda s: [re.sub(r'^([A-Za-z]{2,}[a-z ]*?\s)+|^x = ', '', p).strip() for p in re.split(r', so |: | or (?=x = )', s)]
     pa, pb = cut(a), cut(b)
     if len(pa) != len(pb): return False
     try:
