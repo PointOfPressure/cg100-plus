@@ -22,6 +22,7 @@ critgraphfixtest 556 16 22 image
 crithomefixtest 229 0 8
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 5 image
+critsubjectsfixtest 74 1 3 image
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7

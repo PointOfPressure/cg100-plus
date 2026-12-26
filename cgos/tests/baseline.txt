@@ -265,3 +265,4 @@ v200selftest 415 415
 v200selftestemu 94 94
 v200eqfasttest 310 310
 v200eqfastemutest 118 118
+critsubjectsfixtest 75 75

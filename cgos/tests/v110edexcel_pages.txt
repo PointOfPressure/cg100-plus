@@ -41,7 +41,7 @@ Logarithms and exponentials
 =
 ((b,x))÷((b,a))
 e
-^(x ln a)
+^(xln(a))
 ^(x)
 Geometric series
 (a(1-r^(n)))÷(1-r)

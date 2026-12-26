@@ -1122,7 +1122,7 @@ static bool t_projectile(A)
         next_part();
         headf("At height %s m: v" SQ "=u" SQ "+2as", gg(z));
         sy("Up: v" SQ "=%E" SQ "+2(" MMN "%J)(%J)=%E", uy, g, z - h, D2);
-        sy("v=\xb1" "%E m/s up; still %E m/s across", sqrt(D2), ux);
+        sy("v=\xe5\xbe" "%E m/s up; still %E m/s across", sqrt(D2), ux);
         sy("Speed=" ROOT "(%E" SQ "+%E" SQ ")=%E m/s", ux, sqrt(D2), hypot(ux, sqrt(D2)));
         ans_num("Speed=", hypot(ux, sqrt(D2)), "m/s");
         double ta = (uy - sqrt(D2)) / g, tb = (uy + sqrt(D2)) / g;

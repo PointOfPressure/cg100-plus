@@ -168,6 +168,9 @@ extern unsigned clip_gen;               /* goes up with each copy */
 /* V110DAILY: a result screen offers its lit answer each time it draws it: SHIFT 0 copies it (calc.c) */
 void clip_offer(struct expr const *e);
 void clip_offer_num(double d);
+/* CRITSUBJECTSFIX: a result written as text, "A + B = 10001 (17)", "Hex: C8", "1.2x10^-5", "300 kB": its value into out (NULL: only asked);
+   false: it has none (a sentence, a list) */
+bool clip_value(char const *s, struct expr *out);
 bool clip_offered(void);
 void clip_offer_drop(void);
 void clip_offer_copy(void);
@@ -477,6 +480,7 @@ int popup_num_dx(void);         /* V110KEYS (measured): 0; -24 with Show Option 
 bool popup_value(char const *title, struct expr *e, void (*behind)(void), int first);
 /* A question ("Delete All?" OK / Cancel) in the smaller dialog */
 int popup_ask(char const *title, char const *const *items, int n, void (*behind)(void));
+bool popup_clear_all(void (*behind)(void));     /* a form's TOOLS > Clear All asks first, as the OS's Delete All does: true: OK */
 void popup_ask_draw(char const *title, char const *const *items, int n, int sel);
 extern bopti_image_t const *popup_fn_icon;
 /* Number entry dialog; e is edited in place (first: a key already typed, or -1); true on EXE */

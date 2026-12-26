@@ -28,6 +28,7 @@
 #include "osfont.h"
 #include "theme.h"
 #include "vars.h"
+#include "eqapp.h"
 #include "eval.h"
 #include "db_assets.h"
 #include "database.h"
@@ -187,7 +188,7 @@ static void sym(int i, int y, bool lit)
 void db_title(char const *t)
 {
     os_status(&img_sys_status);
-    os_text(FR_X + 0, FR_Y + 24, OSF_MATH, BLUE, t);
+    eq_title(t);
 }
 
 static void lit_bar(int y)
