@@ -126,7 +126,7 @@ v101crashtest 54 54
 v103themetest 123 123
 v103theme2test 486 486
 v110tracetest 159 159
-v110slidertest 90 90
+v110slidertest 108 108
 v110implicittest 80 80
 v110learntest 121 121
 v103powertest 43 43
@@ -144,7 +144,7 @@ v110linktest 54 54
 v110idletest 54 54
 v110ontest 25 25
 v110fixtest 95 95
-v1dynatest 422 429
+v1dynatest 423 429
 v110polishtest 1469 1469
 v110mythemetest 157 157
 v110edexceltest 152 152
@@ -258,3 +258,4 @@ critdatafixtest 84 84
 critpythonfixtest 33 33
 critpythonemutest 88 88
 v200hometiletest 115 115
+critgraphfixtest 572 572

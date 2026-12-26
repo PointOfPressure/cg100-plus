@@ -75,6 +75,8 @@ void g3_show_tabs(void) { tabs = true; }
 
 static void halo(int x, int y, osfont_t f, char const *t, bool on)
 {
+    /* CRITGRAPHFIX (+ on): a number the tab bar would cut through isn't drawn (Trace and every key bring the whole screen) */
+    if(os_extras && tabs && f == OSF_SMALL && y < TABS_ROW && y + 9 >= TABS_ROW) return;
     if(y < 24 || y + 16 >= TABS_ROW) over_bar = true;
     if(x < 1 || x + 40 > FR_W || y + 16 > FR_H) over_edge = true;
     if(on) for(int dy = -1; dy <= 1; dy++) for(int dx = -1; dx <= 1; dx++) if(dx || dy) os_text(FR_X + x + dx, FR_Y + y + dy, f, g3_page, t);
