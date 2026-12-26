@@ -154,6 +154,11 @@ so, and don't try it on a calculator with anything on it. The fx-CG50 edition st
 - Overclocking does nothing here, link cables aren't there, sound isn't either.
 - Speed and tearing are only known from the emulator.
 
+## Also mended: two suites that `main` had broken
+
+`partstest` (and with it `partsgiactest`) and `giacparttest` gave no score on `main` either: the compiler names gint's heap table differently now and puts other data behind it. They look for it in RAM and
+read its eight entries, not sixteen.
+
 ## Branches in other repositories
 
 - cu-loader: `v210cg50` (not pushed; it is based on the state of 25 Dec).
