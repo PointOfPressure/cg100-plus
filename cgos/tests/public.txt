@@ -61,7 +61,7 @@ inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
 latecalltest 15 0 3
-latetest 2035 0 446
+latetest 2039 0 482
 lettertest 3264 542 233 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -201,7 +201,7 @@ v1giactest 9 24 0 image giac emulator
 v1graphtest 27 34 3 image
 v1hookstest 35 12 1 image loader
 v1hwtest 3 34 0 image emulator loader
-v1imptest 100 0 2
+v1imptest 101 0 2
 v1insttest 0 1 0 image installer
 v1mergetest 11 3 1 image history
 v1pwrtest 36 10 5 image loader

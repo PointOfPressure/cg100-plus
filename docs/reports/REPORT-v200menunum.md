@@ -61,7 +61,8 @@ their numbers whatever the switch says.
 ## Found on the way
 
 - System > CG100+ has one row more, so the line that explains Advanced under the last row fell off the page. It is on the page now when that row is lit.
-- Tests that typed a number in a menu now use the arrows, or switch the numbers on. Four took the newest setting for the last in the file; they look for their own now.
+- Tests that typed a number in a menu now use the arrows, or switch the numbers on. Four took the newest setting for the last in the file; they look for their own now. `v101settest`
+  reaches the Advanced row from the end of the page, not by counting rows. `latetest` opens the numbered menus too: 2039 checks (2035).
 - Speed: `costtest` gives 22 keys over its baseline, the same 22 on main. Opening an intersection in Graph & Table measured 6% more than on main. That code is not touched here, and such keys
   move by about as much whenever the program's addresses change.
 
