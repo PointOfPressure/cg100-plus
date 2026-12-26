@@ -143,6 +143,8 @@ extern volatile uint32_t *cg_mark_at;
 void cg_mark(int id);
 /* V200REAL: counts every look at the keys (any of the functions below), for a watch over a program that hangs */
 extern volatile uint32_t cg_key_looks;
+/* V200SELFTEST: true: every key counts as up, the cable's too (keys_raw() still says how they are) */
+extern bool cg_keys_off;
 
 //--- Keys ---------------------------------------------------------------------
 
@@ -235,6 +237,7 @@ bool key_any_down(void);
 /* V200SNAP: the matrix this moment (12 rows; from an interrupt too), a key in it, and: these were down already, any
    other key down at the next scan is a new press */
 void keys_raw(uint8_t rows[12]);
+extern uint8_t cg_start_keys[12];       /* V200SELFTEST: what was down as cg_init() began to wait for the release */
 bool key_in(uint8_t const rows[12], int code);
 void keys_known(uint8_t const rows[12]);
 void keys_seen(uint8_t rows[12]);      /* V200CATBACK: as the last scan found it */
@@ -402,6 +405,14 @@ extern bool (*cg_file_busy)(int what);
 /* RIG1: true while the rig replays keys over the cable: writes and deletes do
    nothing and return 0 (lib/remote.c "sandbox"; a restart ends it) */
 extern bool cg_files_sandbox;
+/* V200SELFTEST: while this is set it is asked first about every call here, and what it returns is the call's answer (nothing reaches
+   storage then), unless that is CG_FILE_REAL. buf, size, offset, total as the call has them (an even size, where the OS wants one);
+   CG_OP_FIND and CG_OP_FINDALL: name is the pattern, buf the caller's array, size its places */
+enum { CG_OP_READ, CG_OP_WRITE, CG_OP_SIZE, CG_OP_DELETE, CG_OP_WRITE_PART, CG_OP_READ_PART, CG_OP_FIND, CG_OP_MKDIR, CG_OP_FINDALL,
+    CG_OP_RENAME, CG_OP_CREATE, CG_OP_WRITE_AT, CG_OP_PAGES };
+typedef struct { int op; char const *name, *to; void *buf; int size, offset, total; } cg_file_call_t;
+#define CG_FILE_REAL (-32768)
+extern int (*cg_file_fake)(cg_file_call_t const *c);
 
 /* Save data with a length and a checksum, so a damaged or foreign file is
    refused instead of loaded. save_read() returns the size, or an error

@@ -87,6 +87,7 @@ uint32_t parts_turn;
 static uint8_t part_failed[PARTS_MAX];
 static uint8_t part_seen[PARTS_MAX];        /* its file: 1 there, 2 not; 0 nobody asked yet */
 static uint8_t giac_seen;                   /* the same for giac's */
+static uint32_t missed;                     /* V200SELFTEST: those that were asked for and not there */
 
 static int index_of(late_t const *p)
 {
@@ -176,6 +177,15 @@ int parts_open_names(char *t, int size)
     return n;
 }
 
+int parts_missed(char *t, int size)
+{
+    int n = 0, k = 0;
+    t[0] = 0;
+    for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++)
+        if(missed >> i & 1) { if(k < size) k += snprintf(t + k, (size_t)(size - k), "%s%s", n ? ", " : "", part_list[i].title); n++; }
+    return n;
+}
+
 void *parts_alloc(uint32_t size) { return room(size, -1); }
 void parts_make_room(uint32_t size)
 {
@@ -247,7 +257,7 @@ int part_open_(late_t const *p, char const *name)
     if(!*p->done) {
         int why = open_part(i);
         part_failed[i] = why == PART_MEMORY ? 0 : (uint8_t)why;      /* (there may be memory the next time, and asking for it reads nothing) */
-        if(why == PART_MISSING) part_seen[i] = 2;
+        if(why == PART_MISSING) { part_seen[i] = 2; missed |= 1u << i; }
         if(why) return why;
     }
     open_[i].used = ++parts_turn;
@@ -311,6 +321,7 @@ bool part_there_(late_t const *p, char const *name)
     int i = index_of(p);
     if(i < 0 || *p->done) return true;
     if(!part_seen[i]) look();
+    if(part_seen[i] != 1) missed |= 1u << i;
     return part_seen[i] == 1;
 }
 /* most have no giac: "not there" is kept when a search opens (parts_look_again), or each one would ask the OS, which also takes a computer

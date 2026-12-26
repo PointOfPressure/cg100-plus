@@ -13,6 +13,10 @@ rsync -a --delete --exclude build-cg/ --exclude '*.g3a' "$root/lib/" "$stage/lib
 for d in src assets tools giac mpy mpy129; do rsync -a --delete "$root/cgos/$d/" "$stage/cgos/$d/"; done
 cp "$root/cgos/CMakeLists.txt" "$root/cgos/parts-info.json" "$stage/cgos/"
 cp "$root/build.sh" "$stage/"
+mkdir -p "$stage/tools"
+cp "$root/tools/selftest-sums.py" "$stage/tools/"
+python3 "$root/tools/selftest-sums.py" cgos "$stage/selftest_sums.h"       # (V200SELFTEST: the same source, the same checksums)
+export CG_SELFTEST_SUMS=$stage/selftest_sums.h
 CG_NO_GIAC=1 "$stage/build.sh" cgos      # (giac's file is the same for every build)
 cp "$stage/cgos/CGOS.g3a" "$root/cgos/CGOS-cmtest.g3a"
 mkdir -p "$root/cgos/parts-cmtest"

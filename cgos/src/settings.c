@@ -7,6 +7,7 @@
 #include "os.h"
 #include "eval.h"
 #include "settings.h"
+#include "parts.h"
 #include "board.h"
 #include "subject.h"
 #include "numfmt.h"
@@ -888,7 +889,7 @@ static srow_t const sys_rows[] = {
     { "Key Repeat", "System > CG100+", "repeat keys hold held holding keep typing type keyboard", W_CG, SP_CG, SI_KEYREP },   /* V200CATBACK */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
 #define PAGE0 "Display Settings"        /* (settings_search_page) */
-#define NPAGE 12
+#define NPAGE 13
     /* System's pages, and the rows on them that had no row of their own here: each is found by its name
        (tests/crithomefixtest.py types them all: a new one goes here too) */
     { PAGE0, "System", "", W_SYS, SP_DISPLAY, -1 },
@@ -903,6 +904,7 @@ static srow_t const sys_rows[] = {
     { "Licence", "Version", "license", W_CG, SP_VERSION, 1 },
     { "Supporters", "Version", "", W_CG, SP_VERSION, 2 },
     { "Exact Maths", "Version", "giac", W_CG, SP_VERSION, 3 },
+    { "Self-test", "Version", "selftest faulty broken diagnostic diagnostics", W_CG, SP_TEST, 0 },   /* V200SELFTEST: here, or TEST lists it over the maths */
     /* Level stays after it: left out of search while the Advanced tube adds nothing (adv_count) */
     { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },
     /* GIAC2: giac Digits last: listed only in the Advanced tube of a giac build (adv_digits_shown) */
@@ -967,6 +969,13 @@ static void search_rows(void)
    each row's name), and the Geometry row index i is (-1: an app's or System's) */
 static int geo0 = 0x7fff;
 static int geo_at(int i) { return i >= geo0 && i < geo0 + ngeo ? i - geo0 : -1; }
+/* V200SELFTEST: a row whose part isn't installed has no name and no words: nothing finds it */
+static srow_t const *sys_row(int i)
+{
+    static srow_t const none = { "", "", "", W_CG, 0, 0 };
+    srow_t const *r = &sys_rows[i - napp];
+    return r->a == SP_TEST && !PART_THERE(test) ? &none : r;
+}
 static int con_at(int i) { return i >= geo0 + ngeo && i < geo0 + ngeo + NCONIC ? i - geo0 - ngeo : -1; }
 static int con_app(int c) { return c < DYNA0 ? SA_CONIC : c < FIN0 ? SA_DYNA : c < G3D0 ? SA_FIN : SA_3D; }
 static int con_row(int c)
@@ -1000,20 +1009,20 @@ char const *settings_search_label(int i)
     search_rows();
     int g = geo_at(i), c = con_at(i);
     if(c >= 0) return defs[conic_rows[c].item].label;
-    return g >= 0 ? defs[geo_rows[g].item].label : i < napp ? defs[app_rows[i].item].label : sys_rows[i - napp].label;
+    return g >= 0 ? defs[geo_rows[g].item].label : i < napp ? defs[app_rows[i].item].label : sys_row(i)->label;
 }
 char const *settings_search_where(int i)
 {
     search_rows();
     if(con_at(i) >= 0) return app_where[con_app(con_at(i))];
-    return geo_at(i) >= 0 ? app_where[SA_GEOM] : i < napp ? app_where[app_rows[i].app] : sys_rows[i - napp].where;
+    return geo_at(i) >= 0 ? app_where[SA_GEOM] : i < napp ? app_where[app_rows[i].app] : sys_row(i)->where;
 }
 char const *settings_search_keys(int i)
 {
     search_rows();
     int g = geo_at(i), c = con_at(i);
     if(c >= 0) return conic_rows[c].keys;
-    if(g < 0 && i >= napp) return sys_rows[i - napp].keys;
+    if(g < 0 && i >= napp) return sys_row(i)->keys;
     int it = g >= 0 ? geo_rows[g].item : app_rows[i].item;
     for(unsigned k = 0; k < sizeof app_keys / sizeof *app_keys; k++)
         if(app_keys[k].item == it) return app_keys[k].keys;

@@ -21,6 +21,7 @@
 #include "osfont.h"
 #include "memroom.h"
 #include "parts.h"
+#include "stall.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -172,6 +173,17 @@ static void keys(area_t *a)
     if(n) put(a, "\n");
 }
 
+void elog_date(uint32_t days, int *year, int *month, int *day)
+{
+    int y = 2000, m = 0;
+    static uint8_t const ml[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
+    for(;; y++) { uint32_t n = y % 4 ? 365 : 366; if(days < n) break; days -= n; }      /* (2000-2099) */
+    for(; m < 11; m++) { uint32_t n = ml[m] + (m == 1 && !(y % 4)); if(days < n) break; days -= n; }
+    *year = y;
+    *month = m + 1;
+    *day = (int)days + 1;
+}
+
 /* the record's first lines. Room is made for need bytes: the oldest record waiting goes first */
 static area_t *begin(char const *kind, int need)
 {
@@ -183,12 +195,10 @@ static area_t *begin(char const *kind, int need)
         for(uint32_t k = i; k < a->len; k++) a->text[k - i] = a->text[k];
         a->len -= i;
     }
-    uint32_t s = os_rtc_s(), days = s / 86400, t = s % 86400;       /* since 1 Jan 2000 */
-    int y = 2000, m = 0;
-    static uint8_t const ml[12] = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 };
-    for(;; y++) { uint32_t n = y % 4 ? 365 : 366; if(days < n) break; days -= n; }      /* (2000-2099) */
-    for(; m < 11; m++) { uint32_t n = ml[m] + (m == 1 && !(y % 4)); if(days < n) break; days -= n; }
-    put(a, "== %d-%02d-%02d %02d:%02d:%02d %s\n", y, m + 1, (int)days + 1, (int)(t / 3600), (int)(t / 60 % 60),
+    uint32_t s = os_rtc_s(), t = s % 86400;
+    int y, m, d;
+    elog_date(s / 86400, &y, &m, &d);
+    put(a, "== %d-%02d-%02d %02d:%02d:%02d %s\n", y, m, d, (int)(t / 3600), (int)(t / 60 % 60),
         (int)(t % 60), kind);
     put(a, "build %s %s, OS %s\n", cg_build_id + 8, giac_used() ? "giac" : "normal", cg_os_version());     /* (V200GIAC: giac has run since the start) */
     put(a, "in %s, screen %08X", app_now ? app_now : "HOME", (unsigned)screen_now);
@@ -460,7 +470,7 @@ static char const *exc_name(uint32_t code)
 #define R64CNT (*(volatile uint8_t *)0xa413fec0)
 static bool any_key(void) { for(int i = 0; i < 6; i++) if(KEYSC[i]) return true; return false; }
 /* about 1/64 s on the RTC: no interrupt or timer needed */
-static void tick(void) { uint8_t t = R64CNT; for(uint32_t i = 0; i < 2000000 && R64CNT == t; i++) {} }
+static void tick(void) { STALL_ALIVE(); uint8_t t = R64CNT; for(uint32_t i = 0; i < 2000000 && R64CNT == t; i++) {} }
 
 /* gint-cu's crash handler (src/cu/panic.c) ends in cu_panic_show(), on a stack of its own with the registers in
    cu_panic_regs(); the linker sends that call here (CMakeLists.txt, --wrap). A crash in here: gint-cu's own screen */

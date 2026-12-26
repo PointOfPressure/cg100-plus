@@ -52,6 +52,7 @@ bool giac_file_there(void);                             /* giac's file (giac_run
 /* V200REAL: for memroom.c (a malloc that would fail does the same by itself) and for the error log */
 bool parts_close_one(void);                             /* the one used least recently that nothing runs in; false: there is none */
 uint32_t parts_idle(void);                              /* the bytes that would free */
+int parts_missed(char *t, int size);                    /* V200SELFTEST: asked for since the start and not there: how many, their titles */
 int parts_open_names(char *t, int size);                /* the files' titles of those that are open, and " (in use)" */
 /* malloc, and if there is no memory left, parts that are only open go first (V200SMOOTH: with all of them open, the symbolic maths found
    no 300 KB: "Memory ERROR" on a plain question) */

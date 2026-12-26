@@ -239,6 +239,57 @@ func main() {
 			for _, f := range l {
 				fmt.Printf("  %s %d %d\n", f.Name, f.Type, f.Size)
 			}
+		case "get":
+			// NAME:FILE: a file of the storage
+			name, dst, _ := strings.Cut(v, ":")
+			b, err := e.ReadStorage(name)
+			if err == nil {
+				err = os.WriteFile(dst, b, 0o600)
+			}
+			fmt.Println("get", name, len(b), err)
+		case "all":
+			// DIR: every file of the storage, folders as folders
+			var walk func(in, to string)
+			walk = func(in, to string) {
+				os.MkdirAll(to, 0o700)
+				l, err := e.ListStorage(in + "*")
+				if err != nil {
+					fmt.Println("all", in, err)
+				}
+				for _, f := range l {
+					if f.Name == "." || f.Name == ".." {
+						continue
+					}
+					if f.Type == 0 {
+						walk(in+f.Name+"\\", to+"/"+f.Name)
+						continue
+					}
+					b, err := e.ReadStorage(in + f.Name)
+					if err != nil {
+						fmt.Println("all", in+f.Name, err)
+					}
+					os.WriteFile(to+"/"+f.Name, b, 0o600)
+				}
+			}
+			walk("", v)
+			fmt.Println("all", v)
+		case "until":
+			// ADDR:HEX:SEC: until the word there is that and stays so for a second, SEC at most
+			p := strings.Split(v, ":")
+			a, _ := strconv.ParseUint(p[0], 16, 32)
+			sec, _ := strconv.Atoi(p[2])
+			buf := make([]byte, 4)
+			n, t := 0, 0
+			for ; n < 10 && t < 10*sec && e.Fault() == ""; t++ {
+				run(e, 100*time.Millisecond)
+				e.ReadMemory(uint32(a), buf, false)
+				if fmt.Sprintf("%x", buf) == p[1] {
+					n++
+				} else {
+					n = 0
+				}
+			}
+			fmt.Printf("until %s %v %d ms\n", p[0], n == 10, t*100)
 		case "peek":
 			as, ns, _ := strings.Cut(v, ":")
 			a, _ := strconv.ParseUint(as, 16, 32)

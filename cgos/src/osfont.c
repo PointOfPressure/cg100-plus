@@ -79,15 +79,20 @@ extern uint8_t const *m2_os;      /* simulator: the OS image, file offset = addr
 /* OS 02.00 (model 875; Critor's Graph Math+, 6 Dec: big text was garbage).
    Checked byte for byte against os-2.00-cu-875.bin: the font block
    0x8049b184-0x804be000 (math cells, math2d's small cells, the proportional
-   fonts) is 472056 bytes lower, the string block 0x801a1e00-0x801a6000
-   (catalog.c, dist.c) 366584 lower. Any other version: as 02.20. */
+   fonts) is 472056 bytes lower, the string block 0x801a1e00-0x801aa880
+   (catalog.c, dist.c) 366584 lower. Any other version: as 02.20.
+   V200SELFTEST: and the other places the Catalog's names are in (catalog_data.h,
+   cat_windows): 288 of its 482 were read from where 02.00 has something else. */
 static int rom_ver = -1;          /* 0: 02.20 addresses, 1: 02.00 */
 uint32_t os_rom(uint32_t a)
 {
     if(rom_ver < 0) rom_ver = !memcmp(OS_AT(0x80020020u), "02.00.0000", 10);
     if(!rom_ver) return a;
     if(a >= 0x8049b184u && a < 0x804bf000u) return a - 472056u;
-    if(a >= 0x801a1e00u && a < 0x801a6000u) return a - 366584u;
+    if(a >= 0x801a1e00u && a < 0x801aa880u) return a - 366584u;
+    if(a >= 0x801af6d0u && a < 0x801afa00u) return a - 365376u;
+    if(a >= 0x804e4100u && a < 0x804e7400u) return a - 488904u;
+    if(a >= 0x80405b00u && a < 0x80407600u) return a - 417000u;
     return a;
 }
 

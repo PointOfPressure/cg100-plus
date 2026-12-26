@@ -88,6 +88,14 @@ int file_write_part_exact(char const *name, int offset, void const *data, int si
 typedef struct { char name[FILE_NAME_MAX + 1]; bool folder; uint32_t size; uint8_t cut; } file_find_t;
 int file_find(char const *pattern, file_find_t *out, int max);
 int file_find_all(char const *pattern, file_find_t *out, int max);     /* V101FILES (lib/cg.h) */
+/* V200SELFTEST: as lib/cg.h's */
+enum { CG_OP_READ, CG_OP_WRITE, CG_OP_SIZE, CG_OP_DELETE, CG_OP_WRITE_PART, CG_OP_READ_PART, CG_OP_FIND, CG_OP_MKDIR, CG_OP_FINDALL,
+    CG_OP_RENAME, CG_OP_CREATE, CG_OP_WRITE_AT, CG_OP_PAGES };
+typedef struct { int op; char const *name, *to; void *buf; int size, offset, total; } cg_file_call_t;
+#define CG_FILE_REAL (-32768)
+extern int (*cg_file_fake)(cg_file_call_t const *c);
+extern bool cg_keys_off;
+extern volatile uint32_t cg_key_looks;
 int file_write_exact(char const *name, void const *data, int size);
 int file_size(char const *name);
 int file_delete(char const *name);

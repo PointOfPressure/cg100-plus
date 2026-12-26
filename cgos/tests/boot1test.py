@@ -302,7 +302,7 @@ kw = open(os.path.join(src, 'keywait.c')).read()
 boot = open(os.path.join(src, 'boot.c')).read() + open(os.path.join(src, 'boot.h')).read()
 allsrc = ''.join(open(os.path.join(src, f)).read() for f in os.listdir(src) if f.endswith(('.c', '.h')))
 case('src: main.c puts black up at a power-on start right after the settings are read, and plays nothing',
-     re.search(r'calc_load_settings\(\);\s*os_power_on_black\(\);', main) is not None and 'os_boot' not in main)
+     re.search(r'calc_load_settings\(\);\s*(?:if\(st_on\) st_settings\(\);\s*else )?os_power_on_black\(\);', main) is not None and 'os_boot' not in main)
 case('src: black only with the extras and the loader\'s power-on tag',
      re.search(r'if\(!os_extras \|\| !cg_power_on_start\(\)\) return;\s*int place;\s*bool kept = keep_show\(&place\);[^\n]*\s*if\(!kept\) \{ show_black\("cg-start"\);', kw)
      is not None)       # V200SNAP: or the last screen, kept over a long off
