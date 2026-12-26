@@ -101,7 +101,7 @@ The new screens are stored. One check in `ux9test` needed one DOWN more to see t
 
 - `run.sh` has Smooth Text off for the older suites, whose pictures are in Casio's letters.
 - `latetest` closed a part whose tables were in use. The calculator counts those and never does; the test counts them too now, and opens all three sizes.
-- `partstest` opens the new file on the emulated calculator: there, missing, damaged, from another build. It and `giacparttest` find gint's heap table under its new name, as two other suites do on main.
+- `partstest` opens the new file on the emulated calculator: there, missing, damaged, from another build.
 - `v110filestest`, `v110fixtest`, `v110mergetest`: one row more in Display Settings. `v200readingtest`: its table that is wider than the screen fits now, so it is looked at in Large.
 
 ## For Criftal
