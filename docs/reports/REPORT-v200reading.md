@@ -3,7 +3,7 @@
 - **Nothing here has run on a real calculator.** Simulator and calculator builds only.
 - Every list of topics and forms is in Casio's big letters now. In our own 528 names no row falls back to small ones.
 - A page that is read (notes, results, Workings, formula sheets) scrolls its title away with the text.
-- New test: `v200readingtest`, 1207 checks. Most of it fails on the build from before.
+- New test: `v200readingtest`, 1209 checks. Most of it fails on the build from before.
 - This branch has v200menunum merged in, which was finished but not on main.
 - One picture went to the private channel before landing. No notes came in the inbox. No branch in another repository, no change in `lib/`.
 
@@ -22,8 +22,7 @@ Left before, right after. All pictures here are the simulator's.
 3. The English name, if only Casio's own words for it in the chosen language are too long.
 4. Two small lines in that one row. Its neighbours stay big. None of our names needs this today; the test forces it.
 
-The whole name stays the form's title and what search shows. Three titles were wider than the screen and lost their last letter: "Travelling Salesperson" is "Salesperson Problem" on its screens now, "Identity: Find a and b"
-and "nth Term of a Sequence" use the short name. Physics's five option topics are called by their subject: "Option: Astrophysics" is "Astrophysics", and so on.
+The whole name stays the form's title and what search shows. Physics's five option topics are called by their subject: "Option: Astrophysics" is "Astrophysics", and so on.
 
 The three copies of the list's code (sciences, Computer Science, Formulae) are one now, `menu_list()` in popup.c.
 
@@ -94,11 +93,11 @@ The bottom row of the picture above shows the tab bar.
 
 - A step in Biology's list costs 18% more in the simulator's count: more pixels in bigger letters. The keys I counted on notes, Workings, results and sheets cost at most 3% more, most of them less.
 - `costtest` says SLOWER for the same keys as on main.
-- The core is 1,893,876 bytes, under 2 MiB.
+- The core is 1,933,932 bytes, under 2 MiB.
 
-## 5. A suite that came red with v200menunum
+## 5. Two suites that chose rows with digits
 
-`critgraphfixtest` was at 570 of 572 after that merge: it chose Conic Graphs' rows with digits, which do nothing with Menu Numbers off. It uses DOWN and EXE now: 572.
+`critgraphfixtest` was at 570 of 572 after that merge: it chose Conic Graphs' rows with digits, which do nothing with Menu Numbers off. It uses DOWN and EXE now: 572. `critsubjectsfixtest` did the same; it switches Menu Numbers on now: 75 of 75.
 
 ## For Criftal
 

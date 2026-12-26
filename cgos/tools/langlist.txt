@@ -2766,24 +2766,24 @@ message	wraps	84	python.c:536 python.c:537 textedit.c:412	Not saved
 message	wraps	167	python.c:537 textedit.c:412	Storage full, or the
 message	wraps	150	python.c:537 textedit.c:412	name is too long.
 message	wraps	140	python.c:942	Needs OS 02.20
-message	wraps	164	sci.c:1929	The power is empty
-message	wraps	251	sci.c:1929	Type it first: a whole number
-message	wraps	241	sci.c:1930	The power is a whole number
-message	wraps	130	sci.c:1930	RIGHT leaves it
-message	wraps	231	sci.c:1951	Leave it empty: it is found
-message	wraps	163	sci.c:2019	Can't use this here
-message	wraps	243	sci.c:2019	Only + -  \xb9, powers and roots
-message	wraps	144	sci.c:2028 sci_gcse_alg.inc:1455 sci_gcse_alg.inc:2475 +5	Too many letters
-message	wraps	131	sci.c:2028 sci_gcse_alg.inc:1030 sci_gcse_alg.inc:2393	No letters here
-message	wraps	80	sci.c:2028	At most 5
-message	wraps	150	sci.c:2028	Type the numbers
-message	wraps	114	sci.c:2059 sci.c:2077 sci_chem.c:378 +2	Not a formula
-message	wraps	231	sci.c:2059 sci.c:2077	Check capitals, eg Co or CO
-message	wraps	140	sci.c:2248 sci_gcse_stat.inc:884	The table is full
-message	wraps	165	sci.c:2248	It has no more rows
-message	wraps	170	sci.c:2266 sci.c:2290	That is not a choice
-message	wraps	343	sci.c:2266	Not a row for numbers: LEFT, RIGHT or OK
-message	wraps	171	sci.c:2290	OK changes the side
+message	wraps	164	sci.c:1928	The power is empty
+message	wraps	251	sci.c:1928	Type it first: a whole number
+message	wraps	241	sci.c:1929	The power is a whole number
+message	wraps	130	sci.c:1929	RIGHT leaves it
+message	wraps	231	sci.c:1950	Leave it empty: it is found
+message	wraps	163	sci.c:2018	Can't use this here
+message	wraps	243	sci.c:2018	Only + -  \xb9, powers and roots
+message	wraps	144	sci.c:2027 sci_gcse_alg.inc:1455 sci_gcse_alg.inc:2475 +5	Too many letters
+message	wraps	131	sci.c:2027 sci_gcse_alg.inc:1030 sci_gcse_alg.inc:2393	No letters here
+message	wraps	80	sci.c:2027	At most 5
+message	wraps	150	sci.c:2027	Type the numbers
+message	wraps	114	sci.c:2058 sci.c:2076 sci_chem.c:378 +2	Not a formula
+message	wraps	231	sci.c:2058 sci.c:2076	Check capitals, eg Co or CO
+message	wraps	140	sci.c:2247 sci_gcse_stat.inc:884	The table is full
+message	wraps	165	sci.c:2247	It has no more rows
+message	wraps	170	sci.c:2265 sci.c:2289	That is not a choice
+message	wraps	343	sci.c:2265	Not a row for numbers: LEFT, RIGHT or OK
+message	wraps	171	sci.c:2289	OK changes the side
 message	wraps	209	selftest.c:717	The result was not kept:
 message	wraps	139	selftest.c:717	storage is full.
 message	wraps	118	sheet.c:698	Invalid Range
@@ -2849,7 +2849,7 @@ popup title	300	71	explorer.c:437 explorer.c:615	New File
 popup title	300	202	g3d_graph.c:900	\xe6\x9e > Draw Cross Section
 popup title	300	259	gt_graph.c:3417	\xe6\x9e > Pre-set Windows > Square
 popup title	300	87	readtext.c:96	Text Size:
-popup title	300	38	sci.c:2010	Sign
+popup title	300	38	sci.c:2009	Sign
 popup title	300	71	x_eqx.c:5632	x values
 popup title	300	121	x_eqx.c:5634 x_solve_stats.h:866	Probabilities
 popup title	300	79	x_eqx.c:5813 x_eqx.c:5863	Form a DE
@@ -6038,8 +6038,7 @@ row	250	130	dm_net.c:630	Working values
 row	250	198	dm_net.c:655	Minimum Spanning Tree
 row	250	122	dm_net.c:655 dm_net.c:655	Spanning Tree
 row	250	149	dm_net.c:656 dm_net.c:656	Route Inspection
-row	250	202	dm_net.c:657	Travelling Salesperson
-row	250	180	dm_net.c:657	Salesperson Problem
+row	250	202	dm_net.c:657 dm_net.c:657	Travelling Salesperson
 row	250	157	dm_net.c:657	Salesperson (TSP)
 row	250	216	dm_net.c:658	Least Distance: Dijkstra
 row	250	133	dm_net.c:658 dm_net.c:658	Dijkstra, Floyd
@@ -6733,12 +6732,12 @@ row	250	285	sci.c:745	is below absolute zero (-273 \x9cC)
 row	250	199	sci.c:748 sci_bio.c:208 sci_bio.c:1186 +2	must be a whole number
 row	250	133	sci.c:774 sci.c:1082	%s would be %s
 row	250	198	sci.c:775	%s can't be worked out
-row	250	151	sci.c:776 sci.c:2349 sci.c:2350 +79	Check the values:
+row	250	151	sci.c:776 sci.c:2348 sci.c:2349 +79	Check the values:
 row	250	249	sci.c:816	Check the unit: %s K is %s \x9cC
-row	250	184	sci.c:906 sci.c:2123	Fill in one more value
+row	250	184	sci.c:906 sci.c:2122	Fill in one more value
 row	250	105	sci.c:916	Also fill in: 
 row	250	65	sci.c:923 sci.c:1072	Fill in: 
-row	250	154	sci.c:929 sci.c:1075 sci.c:2123 +233	Not enough values
+row	250	154	sci.c:929 sci.c:1075 sci.c:2122 +233	Not enough values
 row	250	218	sci.c:952	!Check the %s: %s=%s %s
 row	250	364	sci.c:971	!Taken as 1 : 1. Is the equation balanced?
 row	250	351	sci.c:982	%s: %s %. A proportion? Choose (0 to 1)
@@ -6747,33 +6746,33 @@ row	250	194	sci.c:1038 sci.c:1083 sci_bio.c:837 +25	The values don't agree
 row	250	132	sci.c:1050 sci_chem.c:188 sci_chem.c:1006 +27	Nothing to find
 row	250	256	sci.c:1050 sci_chem.c:1175 sci_chem.c:1416 +16	Clear the one you want ([DEL])
 row	250	186	sci.c:1084	!Check the values: %s
-row	250	79	sci.c:1417 sci.c:2258	Accuracy
-row	250	137	sci.c:1456	[OK]: changes it
-row	250	173	sci.c:1457 x_formula.c:2539	[DEL]: make unknown
-row	250	183	sci.c:2122	Too long to show here
-row	250	284	sci.c:2122	Do it in parts, or a smaller power
-row	250	49	sci.c:2160	Notes
-row	250	192	sci.c:2322	Uncertainty each time
-row	250	117	sci.c:2322 x_eqx.c:498	(or the total)
-row	250	167	sci.c:2323	Number of readings
-row	250	318	sci.c:2323	Readings counted: %s (a titre has 2)
-row	250	133	sci.c:2324 sci_phys.c:171	Value measured
-row	250	207	sci.c:2325 sci_phys.c:173 sci_phys.c:244 +3	Percentage uncertainty
-row	250	192	sci.c:2326	2nd one's uncertainty
-row	250	141	sci.c:2326 sci_chem.c:834 sci_chem.c:835 +3	(if there is one)
-row	250	165	sci.c:2327	2nd one's readings
-row	250	208	sci.c:2327	Readings of the 2nd: %s
-row	250	158	sci.c:2329	2nd %dncertainty
-row	250	171	sci.c:2330	Total %dncertainty
-row	250	64	sci.c:2330	total %
-row	250	175	sci.c:2331	Result found from it
-row	250	186	sci.c:2332	Uncertainty in result
-row	250	261	sci.c:2337	Fill in the 2nd value measured
-row	250	283	sci.c:2337	Fill in the 2nd one's uncertainty
-row	250	177	sci.c:2342	Distance of the spot
-row	250	170	sci.c:2343	Distance of solvent
-row	250	322	sci.c:2349	The spot can't pass the solvent front
-row	250	165	sci.c:2350	Rf is never above 1
+row	250	79	sci.c:1416 sci.c:2257	Accuracy
+row	250	137	sci.c:1455	[OK]: changes it
+row	250	173	sci.c:1456 x_formula.c:2539	[DEL]: make unknown
+row	250	183	sci.c:2121	Too long to show here
+row	250	284	sci.c:2121	Do it in parts, or a smaller power
+row	250	49	sci.c:2159	Notes
+row	250	192	sci.c:2321	Uncertainty each time
+row	250	117	sci.c:2321 x_eqx.c:498	(or the total)
+row	250	167	sci.c:2322	Number of readings
+row	250	318	sci.c:2322	Readings counted: %s (a titre has 2)
+row	250	133	sci.c:2323 sci_phys.c:171	Value measured
+row	250	207	sci.c:2324 sci_phys.c:173 sci_phys.c:244 +3	Percentage uncertainty
+row	250	192	sci.c:2325	2nd one's uncertainty
+row	250	141	sci.c:2325 sci_chem.c:834 sci_chem.c:835 +3	(if there is one)
+row	250	165	sci.c:2326	2nd one's readings
+row	250	208	sci.c:2326	Readings of the 2nd: %s
+row	250	158	sci.c:2328	2nd %dncertainty
+row	250	171	sci.c:2329	Total %dncertainty
+row	250	64	sci.c:2329	total %
+row	250	175	sci.c:2330	Result found from it
+row	250	186	sci.c:2331	Uncertainty in result
+row	250	261	sci.c:2336	Fill in the 2nd value measured
+row	250	283	sci.c:2336	Fill in the 2nd one's uncertainty
+row	250	177	sci.c:2341	Distance of the spot
+row	250	170	sci.c:2342	Distance of solvent
+row	250	322	sci.c:2348	The spot can't pass the solvent front
+row	250	165	sci.c:2349	Rf is never above 1
 row	250	56	sci_bio.c:37 sci_bio.c:39	cm min
 row	250	57	sci_bio.c:37 sci_bio.c:39	dm min
 row	250	56	sci_bio.c:42 sci_bio.c:190 sci_bio.c:1147 +1	per cm
@@ -18469,7 +18468,7 @@ search words	-	129	homesearch.c:135	anova analysis
 search words	-	133	homesearch.c:136 homesearch.c:137	student sample
 search words	-	171	homesearch.c:144 homesearch.c:146	confidence student
 search words	-	74	popup.c:1286	does not
-search words	-	170	sci.c:2328	2nd value measured
+search words	-	170	sci.c:2327	2nd value measured
 search words	-	111	sci_bio.c:75	per 10 years
 search words	-	103	sci_bio.c:156	amino acids
 search words	-	126	sci_bio.c:157	pairs in a turn

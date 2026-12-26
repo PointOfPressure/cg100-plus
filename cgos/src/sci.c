@@ -1367,11 +1367,10 @@ static void status_hint(char const *h)
     eq_bar(36, 1, 43 + w > 232 ? 43 + w : 232, 22, OS_WHITE);
     eq_put(40, 3, OSF_MENU, OS_BLACK, h);
 }
-static char const *title_of(sci_form_t const *f) { return f->list && os_text_width(OSF_MATH, f->name) > at_right(384) ? f->list : f->name; }    /* (a name wider than the screen) */
 static void draw_form(void)
 {
     eq_blank();
-    eq_put(0, 24, OSF_MATH, EQ_BLUE, title_of(F));
+    eq_title(F->name);
     items();
     int extra = edit_extra(), total = nit * 24;
     int first = F->grid && line == 1 ? 0 : line;
@@ -1567,7 +1566,7 @@ static void draw_rows(void)
 static void draw_result(void)
 {
     eq_blank();
-    if(!rtop) eq_put(0, 24, OSF_MATH, EQ_BLUE, title_of(F));
+    if(!rtop) eq_title(F->name);
     draw_rows();
     eq_tab_bar(TB_SOLVED);
 }
@@ -2163,7 +2162,7 @@ static bool tools(bool result)              /* true: HOME */
     int r = popup_list("Tools", p, n, 0, result ? draw_result : draw_form);
     if(r < 0) return false;
     if(act[r] == 0 && popup_clear_all(draw_form)) { undo_grid_save(&f_undo); state_new(); line = off = col = 0; }
-    if(act[r] == 1) return read_page(title_of(F), NULL, F->note);
+    if(act[r] == 1) return read_page(F->name, NULL, F->note);
     if(act[r] == 2) {
         F->graph();
         dupdate();
