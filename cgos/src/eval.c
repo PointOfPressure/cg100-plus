@@ -1938,15 +1938,15 @@ static iv_t iv_fn(int fn, iv_t u, double ang)
     return u;
 }
 /* one step: p (and q) are its arguments. (For two plain numbers the ends are worked out once) */
+__attribute__((optimize("O2")))
 static iv_t iv_op(int k, int fn, iv_t p, iv_t q, double ang, int root)
 {
     switch(k) {
     case EC_NEG: return (iv_t){ -p.b, -p.a };
     case EC_ADD: { double a = p.a + q.a; return (iv_t){ a, iv_pt(&p) && iv_pt(&q) ? a : p.b + q.b }; }
     case EC_SUB: { double a = p.a - q.b; return (iv_t){ a, iv_pt(&p) && iv_pt(&q) ? a : p.b - q.a }; }
-    case EC_DIV:
-        q = iv_inv(q);          /* and on */
-    case EC_MUL:
+    case EC_DIV: case EC_MUL:
+        if(k == EC_DIV) q = iv_inv(q);
         if(iv_pt(&p) && iv_pt(&q)) { double a = p.a * q.a; if(no_num(a)) a = 0; return (iv_t){ a, a }; }
         return iv_mul(p, q);
     case EC_POW: return iv_pow(p, q, root < 0 ? q.a == q.b ? iv_root(q.a) : 0 : root);
@@ -1970,7 +1970,7 @@ typedef struct {
     char text[EC_TEXT];
     int exts, angle;
     double ang;
-    uint8_t n, none, fl;                /* fl: flags of the parts without letters */
+    uint8_t n, first3, none, fl;                /* fl: flags of the parts without letters */
     bool ok;                            /* false: a line for box_steps */
     uint8_t nf[2];                      /* how many a slot keeps, x and Y */
     uint32_t vars;                      /* the other letters in it */
@@ -2048,6 +2048,7 @@ static bool box_read(box_t *b, ec_line_t const *l)
     }
     bn_t *g = &b->g[b->n - 1];
     if(g->dep == 1 || g->dep == 2) g->at = (int8_t)b->nf[g->dep - 1]++;
+    while(b->first3 < b->n && b->g[b->first3].dep != 3) b->first3++;
     for(int w = 0; w < 2; w++) if(b->nf[w] && !(b->slot[w] = calloc(BS_N, BS_SIZE(b, w)))) return false;
     return true;
 }
@@ -2077,6 +2078,7 @@ static box_t *box_find(char const *ascii)
     return b->ok ? b : NULL;
 }
 /* the parts with only x (w 0) or only Y between a and c */
+__attribute__((optimize("O2")))
 static bs_t *box_side(box_t *b, int w, double a, double c)
 {
     bits_t h = { .d = a }, i = { .d = c };
@@ -2095,6 +2097,7 @@ static bs_t *box_side(box_t *b, int w, double a, double c)
     s->fl = (uint8_t)iv_fl;
     return s;
 }
+__attribute__((optimize("O2")))
 static int box_run(box_t *b, double x0, double x1, double y0, double y1, double *lo, double *hi)
 {
     if(b->none) return 0;
@@ -2107,7 +2110,7 @@ static int box_run(box_t *b, double x0, double x1, double y0, double y1, double 
     }
     iv_fl = 0;
 #define BOX_V(j) (b->g[j].at >= 0 ? s[b->g[j].dep - 1]->r[b->g[j].at] : b->g[j].v)
-    for(int j = 0; j < b->n; j++) {
+    for(int j = b->first3; j < b->n; j++) {
         bn_t *g = &b->g[j];
         if(g->dep != 3) continue;
         g->v = iv_op(g->k, g->fn, BOX_V(g->p), g->q >= 0 ? BOX_V(g->q) : (iv_t){ 0, 0 }, b->ang, g->root);
