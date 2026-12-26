@@ -233,7 +233,7 @@ v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156
 v200notefindtest 48 48
-groupstest 83 83
+groupstest 84 84
 v200carettest 307 307
 v200caretemutest 14 14
 v200dimtest 1210 1210
@@ -261,6 +261,6 @@ v200hometiletest 115 115
 v200charstest 134 134
 critgraphfixtest 572 572
 v200selftest 415 415
-v200selftestemu 93 93
+v200selftestemu 94 94
 v200eqfasttest 310 310
 v200eqfastemutest 118 118

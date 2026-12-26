@@ -224,7 +224,7 @@ if want('cable'):
     d = tmp('cablein')
     s = drv(ME, OPEN + 'save=%s.state' % d)
     s += usbemu.drv(usb.result(), W, emustore.FLASH, 'load=%s.state wait=1000 cable=1 wait=2000 hold=OK:60 wait=8000 panel=%s.png cable=0 wait=2000 save=%s.state' % (d, d, d))
-    s += drv(d + '.state', 'BACK wait=1200 BACK wait=1200 ' + LEAVE + 'all=' + d)
+    s += drv(d + '.state', 'BACK wait=1200 BACK wait=1200 BACK wait=1200 shot=%s-back.png ' % d + LEAVE + 'all=' + d)
     check('cable in already: Start does not begin', files(d) and 'CG100T.LOG' not in files(d) and os.path.exists(d + '.png'), (sorted(files(d)), s[-300:]))
 
 # 4, 5 ----------------------------------------------------------------------------------------------------------------------------------
@@ -275,7 +275,7 @@ if old:
     g = np.asarray(Image.open(tmp('good') + '.png').convert('L')) if want('good') else None        # (the OS's 384 x 216 of the 396 x 224)
     b = max((ink(g[y:y + 20, x:x + 290]) for x in range(9) for y in range(44, 60)), key=lambda q: (q == a).mean()) if want('good') and a is not None else None
     check('02.00: all screens as expected', a is not None and a.sum() > 300 and (b is None or (a == b).mean() > 0.99), (s[-300:], a is not None and int(a.sum()), a is not None and b is not None and float((a == b).mean())))
-for n in ('good', '200', 'cable', 'fault', 'fault-crash', 'fault-after', 'full', 'full-crash', 'ac10'):
+for n in ('good', '200', 'cable', 'cablein', 'cablein-back', 'fault', 'fault-crash', 'fault-after', 'full', 'full-crash', 'ac10'):
     if os.path.exists(tmp(n) + '.png'): shutil.copy(tmp(n) + '.png', W + '/%s.png' % n)
 print('v200selftestemu: passed %d of %d' % (passed, total))
 sys.exit(passed != total)

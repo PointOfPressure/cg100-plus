@@ -50,7 +50,7 @@ gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 giacparttest 0 0 0 image giac emulator
 gint1test 39 51 0 image private
-groupstest 83 0 16
+groupstest 84 0 16
 gt4test 35 74 6 image
 gt5test 9 19 2 image
 gttest2 2 97 11 image
