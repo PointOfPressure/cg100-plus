@@ -70,7 +70,7 @@ Casio's own add-ins, 3-pin accessories (ESP32 bridges, link cables) and overcloc
 
 ## What was built (stages 2 and 3)
 
-**Most fx-CG50 add-ins run: of the 48 most downloaded on Cemetech, 44 start, take keys and are left with HOME**, and Doom plays. All of it was seen in the emulator with OS 02.20 only; nothing has been on a real
+**Most fx-CG50 add-ins run: of the 48 most downloaded on Cemetech, 41 run, 2 run with a fault, 2 don't, 3 wait for data files that weren't tried**. Doom plays. All of it was seen in the emulator with OS 02.20 only; nothing has been on a real
 calculator. This is for 2.1 (note of 25 Dec): it stays on this branch until 2.0.0 is cut.
 
 | item | what was wrong or missing | what there is now | checked |
@@ -101,11 +101,11 @@ Most downloaded on Cemetech first, then others. *Runs*: its screens are right, k
 | [Tetrizm](https://www.cemetech.net/downloads/files/659/x659) | KermMartian | runs | |
 | [Snake 1.02](https://www.cemetech.net/downloads/files/885/x885), [Chess](https://www.cemetech.net/downloads/files/933/x933), [15-game](https://www.cemetech.net/downloads/files/844/x844), [Othello](https://www.cemetech.net/downloads/files/763/x763) | balping | run | |
 | [Space Invaders](https://www.cemetech.net/downloads/files/925/x925) | Pragma1001 | runs | |
-| [CGDoom, fx-CG50 build](https://git.planet-casio.com/Lephenixnoir/CGDoom) | Lephenixnoir, after MPoupe | **runs** | title, menu, walking in the first level, with a 3.3 MB shareware WAD |
+| [CGDoom, fx-CG50 build](https://github.com/msbrickle/fx-CG50-games) | Lephenixnoir, after MPoupe | **runs** | title, menu, walking in the first level, with a 3.3 MB shareware WAD |
 | [CGDoom, first version](https://www.cemetech.net/downloads/files/755/x755) | MPoupe | doesn't | written for the fx-CG10's own OS memory; stopped with a message |
 | [Gravity Duck](https://www.cemetech.net/downloads/files/732/x732) | PierrotLL | runs | |
-| [PacMan](https://www.cemetech.net/downloads/files/2011/x2011) | not named there | runs | |
-| [Cookie Clicker](https://www.cemetech.net/downloads/files/1127/x1127), [Zombie Chase](https://www.cemetech.net/downloads/files/891/x891), [Flappy Bird](https://www.cemetech.net/downloads/files/1102/x1102), [Catylizm](https://www.cemetech.net/downloads/files/1224/x1224) | Spenceboy98 | run | |
+| [PacMan](https://www.cemetech.net/downloads/files/2011/x2163) | not named there | runs | |
+| [Cookie Clicker](https://www.cemetech.net/downloads/files/1127/x3369), [Zombie Chase](https://www.cemetech.net/downloads/files/891/x3157), [Flappy Bird](https://www.cemetech.net/downloads/files/1102/x1102), [Catylizm](https://www.cemetech.net/downloads/files/1224/x1224) | Spenceboy98 | run | |
 | [Image viewer](https://www.cemetech.net/downloads/files/1153/x1153), [Utilities](https://www.cemetech.net/downloads/files/934/x934), [Eigenmath](https://www.cemetech.net/downloads/files/1144/x1144) | gbl08ma | run | viewer: no picture tried |
 | [Pokemon+](https://www.cemetech.net/downloads/files/1502/x1502) | amazonka | runs with a fault | asks for call 1E6A, goes on without |
 | [Tic-Tac-Toe](https://www.cemetech.net/downloads/files/838/x838), [Connect Four](https://www.cemetech.net/downloads/files/868/x868) | krazylegodrummer56 | run | |
@@ -114,22 +114,23 @@ Most downloaded on Cemetech first, then others. *Runs*: its screens are right, k
 | [Minesweeper 2019](https://www.cemetech.net/downloads/files/1836/x1836) | Firefluid | runs | |
 | [Snake](https://www.cemetech.net/downloads/files/1688/x1688) | Firefluid | runs with a fault | stops with a message at the top wall: it reads memory before its own |
 | [TicTacToe](https://www.cemetech.net/downloads/files/1771/x1771) | Firefluid | doesn't | an empty screen, reason not found; HOME gets out |
-| [NESizm](https://www.cemetech.net/downloads/files/1950/x1950) | tswilliamson | runs, no game tried | its menu; no .nes here |
+| [NESizm](https://www.cemetech.net/downloads/files/1950/x2055) | tswilliamson | runs, no game tried | its menu; no .nes here |
 | [2048](https://www.cemetech.net/downloads/files/1808/x1808), [2048 for 10/20/50](https://www.cemetech.net/downloads/files/1912/x1912) | wjtje | run | |
 | [Obliterate](https://www.cemetech.net/downloads/files/591/x591), [Graph3DP](https://www.cemetech.net/downloads/files/727/x727) | KermMartian | run | |
 | [3D Checkers](https://www.cemetech.net/downloads/files/739/x739) | AHelper | runs | |
 | [Bomberman](https://www.cemetech.net/downloads/files/1804/x1804) | maxwrlr | runs | |
-| [PRIZM racing](https://www.cemetech.net/downloads/files/2319/x2319) | duartec | runs | one player; the other one needs the cable |
-| [Blackjack](https://www.cemetech.net/downloads/files/2341/x2341) | QuietRiot | runs | |
-| [Snake](https://www.cemetech.net/downloads/files/2313/x2313) | THE-REAL-JERE639 | runs | |
+| [PRIZM racing](https://www.cemetech.net/downloads/files/2319/x2749) | duartec | runs | one player; the other one needs the cable |
+| [Blackjack](https://www.cemetech.net/downloads/files/2341/x3289) | QuietRiot | runs | |
+| [Snake](https://www.cemetech.net/downloads/files/2313/x2684) | THE-REAL-JERE639 | runs | |
 | [G-CLOCK](https://www.cemetech.net/downloads/files/1359/x1359) | amazonka | runs | another, older build of it stops with a message |
-| [PrizmWordle](https://www.cemetech.net/downloads/files/2233/x2233) | rickymat8 | runs | |
-| [Oiram](https://www.cemetech.net/downloads/files/2017/x2017), [Open Jazz](https://www.cemetech.net/downloads/files/1085/x1085), [PJumpingCube](https://www.cemetech.net/downloads/files/786/x786) | not named there, ProgrammerNerd, AHelper | not known | they start and ask for their data files, which weren't tried |
+| [PrizmWordle](https://www.cemetech.net/downloads/files/2233/x2570) | rickymat8 | runs | |
+| [Oiram](https://www.cemetech.net/downloads/files/2017/x2070), [Open Jazz](https://www.cemetech.net/downloads/files/1085/x2358), [PJumpingCube](https://www.cemetech.net/downloads/files/786/x786) | not named there, ProgrammerNerd, AHelper | not known | they start and ask for their data files, which weren't tried |
+| [CG50tiles](https://www.cemetech.net/downloads/files/2766/x3638) (a Scrabble) | scratching_claws | runs | its settings page |
 | [Bench](https://github.com/sarang-cmd/bench), [Raymarcher](https://github.com/Hecmac/Raymarcher-fx-CG50), [BlockBlast](https://github.com/varunaditya-plus/cg50-blockblast), [DASM](https://github.com/hexbinoct/cg50-dasm), [diffeq](https://github.com/omegalpha210/fx-cg50-diffeq), [TI68k](https://github.com/fxprgm/ti68k-cg50) | the names in the links | run | TI68k: its file list only |
-| KhiCAS, fx-CG50 build | B. Parisse | runs | |
+| [KhiCAS, fx-CG50 build](https://github.com/lucavalli/casio-fx-CG50-content) | B. Parisse | runs | |
 | [BloonsCG](https://github.com/varunaditya-plus/cg50-bloonscg) | varunaditya-plus | doesn't | needs 3.4 MB in one piece where this calculator has its code |
 | [Photocasio](https://github.com/Linux0Hat/photocasio) | Linux0Hat | not known | uses instructions the emulator lacks |
-| Zelda | not named in the file | doesn't | stops with a message |
+| [mini Zelda](https://github.com/RH-Henry/mini-zelda-like-casio-graph-90e) | RH-Henry | doesn't | stops with a message |
 | Geometry, Physium, Prob Sim, Picture Plot, 3D Graph | Casio | don't | need functions without a public name; built in here |
 
 Of all 287 files collected (many are versions of one another), 234 started and were left with HOME in the last run over everything. The mends after it (HOME, half addresses) were checked on 69 files,
