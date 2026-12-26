@@ -134,8 +134,8 @@ def folder(d):
     return s
 
 
-LIST = ['A very long file name that goes on and o', 'Board photo', 'book', 'Cafe notes', 'data 9', 'data 10',
-        'essay', 'interlaced', 'photo', 'progressive', '??']
+LIST = ['A very long file name that goes on and o', 'Board photo', 'book', r'Caf\xe6\x0a notes', 'data 9', 'data 10',
+        'essay', 'interlaced', 'photo', 'progressive', r'\xd8\xd8']
 
 
 def list_cases(d):
@@ -145,7 +145,7 @@ def list_cases(d):
     code, out, log = sim(MY, s)
     top = last_screen(log)
     case('list: the folder, in order', code == 0 and top[1:] == LIST[:7], top)
-    case('list: a name in other letters last', last_screen(sim(MY + ['UP'], s)[2])[-1:] == ['??'], '')
+    case('list: a name in other letters last', last_screen(sim(MY + ['UP'], s)[2])[-1:] == [r'\xd8\xd8'], '')
     case('list frame', frame('list', out) == 0, 'differs')
     code, out, log = sim(MY + ['UP'], s)
     case('list: UP wraps to the last', last_screen(log)[1:] == LIST[4:], last_screen(log))
@@ -195,7 +195,7 @@ OPEN = {
     0: (["Can't open: its name is too", '(40 characters at most).'], []),
     1: (['Board photo'], ["Can't open", 'damaged']),
     2: (['PDFs need converting:', 'add them with Casio Unlocked', 'on a PC.'], []),
-    3: (['Cafe au lait'], []),
+    3: ([r'Caf\xe6\x0a '], []),
     4: (['Height', 'Mass'], []),
     6: (["Can't open this kind of file.", 'These open: .txt .md .csv', '.png .jpg .bmp'], []),
     7: (["Can't open this picture:", 'convert it with Casio Unlocked', '(interlaced PNG)'], []),

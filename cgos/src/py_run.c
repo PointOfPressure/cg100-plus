@@ -5,6 +5,7 @@
    the screen when the script ends, until BACK or AC; an error, or input(), brings the Shell back. */
 #include "python.h"
 #include "osfont.h"
+#include "cudb.h"
 #include "parts.h"
 #include "elog.h"
 #include <stdlib.h>
@@ -336,9 +337,17 @@ void mpy_draw_text(int x, int y, char const *s, uint16_t c, int size)
     if(!keep) return;
     memcpy(keep, at, n);
     for(int r = y; r < y1; r++) memcpy(at + DWIDTH * (r - y), canvas + DRAW_W * r, DRAW_W * 2);
-    char one[2] = { 0, 0 };
-    for(; *s && x < DRAW_W; s++) {
-        one[0] = *s >= ' ' && *s <= '~' ? *s : ' ';     /* (measured: a space for any other) */
+    for(int left = (int)strlen(s), len; *s && x < DRAW_W; s += len, left -= len) {
+        char one[4] = { *s >= ' ' && *s <= '~' ? *s : ' ' };    /* (measured: a space for any other) */
+        int k = 1;
+        len = 1;
+        if(os_extras && left > 1 && (uint8_t)s[1] >= 0x80 && f != OSF_SMALL && *s >= ' ') len = cudb_next(s, left, one, &k);
+        else if(os_extras && (uint8_t)*s >= 0x80) {
+            len = cudb_next(s, left, one, &k);
+            /* (V200CHARS: Casio's small letters have accents, no other sign) */
+            if(f == OSF_SMALL && !(k == 2 && ((uint8_t)*one == 0xe5 || (uint8_t)*one == 0xe6) && (uint8_t)one[1] <= 0x25)) { one[0] = ' '; k = 1; }
+        }
+        one[k] = 0;
         x = os_text_raw(x, 0, f, c, one);
     }
     for(int r = y; r < y1; r++) memcpy(canvas + DRAW_W * r, at + DWIDTH * (r - y), DRAW_W * 2);

@@ -17,6 +17,7 @@
 #include "osfont.h"
 #include "lang.h"
 #include "cost.h"
+#include "chars_own.h"
 #include <gint/display.h>
 #include <stddef.h>
 #include <string.h>
@@ -129,6 +130,66 @@ static int prop_char(int x, int y, propfont_t const *f, unsigned c, uint16_t col
     return w;
 }
 
+/* V200CHARS: our own characters (E8 21 on; no Casio character starts with E8): tools/mkchars.py. r[0..17]: the rows of the
+   menu font's character code, the leftmost column in bit 23; its width, 0: none */
+static int menu_rows(unsigned code, uint32_t r[18])
+{
+    propfont_t const *f = code > 0xff ? page_of((unsigned char)(code >> 8)) : &fonts[OSF_MENU];
+    uint8_t const *e = OS_AT(os_rom(f->index + 4 * (code & 0xff)));
+    int w = e[2] << 8 | e[3], bpr = (w + 7) / 8;
+    uint8_t const *g = OS_AT(os_rom(f->data + (e[0] << 8 | e[1])));
+    if(w > 24) return 0;
+    for(int i = 0; i < 18; i++) {
+        r[i] = 0;
+        for(int k = 0; k < bpr; k++) r[i] |= (uint32_t)*g++ << (16 - 8 * k);
+    }
+    return w;
+}
+static int own_rows(unsigned c, uint32_t r[18])
+{
+    memset(r, 0, 18 * sizeof *r);
+    if(c < OWN_FIRST || c >= OWN_FIRST + OWN_ALL) return 0;
+    c -= OWN_FIRST;
+    if(c < OWN_PICS) {
+        uint8_t const *b = own_bits + 3 * own_pic[c].at;
+        for(int i = 0; i < own_pic[c].n; i++, b += 3) r[own_pic[c].y + i] = ((uint32_t)b[0] << 16 | b[1] << 8 | b[2]) >> 1;
+        return own_pic[c].w + 2;                /* (a column free on each side, as Casio's have) */
+    }
+    c -= OWN_PICS;
+    int w = menu_rows(own_letter[c].base, r), how = own_letter[c].how, x = own_letter[c].x;
+    if(!w) return 0;
+    if(how & OWN_DOTLESS) for(int i = 0; i < 5; i++) r[i] = 0;
+    if(how & OWN_SQUEEZE) for(int t = 0; t < 2; t++) {      /* two rows out of its long strokes, the rest one lower */
+        int at = t ? 11 : 4, d = t ? -1 : 1;
+        while(at > 2 && at < 13 && (r[at] != r[at - 1] || r[at] != r[at + 1])) at += d;
+        if(at <= 2 || at >= 13) at = t ? 10 : 5;
+        for(; at > 0; at--) r[at] = r[at - 1];
+    }
+    if(how & OWN_MIRROR) for(int i = 0; i < 18; i++) {
+        uint32_t m = 0;
+        for(int k = 0; k < w; k++) if(r[i] >> (23 - k) & 1) m |= 1u << (24 - w + k);
+        r[i] = m;
+    }
+    uint32_t all = 0;
+    for(int i = 0; i < 18; i++) all |= r[i];
+    int a = 0, b = 23, mk = own_letter[c].mark, mw = own_mark[mk].w;
+    while(a < 23 && !(all >> (23 - a) & 1)) a++;
+    while(b > 0 && !(all >> (23 - b) & 1)) b--;
+    if(x == -1) x = (a + b + 1 - mw) / 2;
+    if(x == -2) x = b + 1 - mw;
+    if(x < 0) x = 0;
+    for(int i = 0; i < own_mark[mk].n; i++) r[own_letter[c].y + i] |= (uint32_t)own_mark[mk].bits[i] << 8 >> x;
+    return own_mark[mk].w > 1 && x + mw + 1 > w ? x + mw + 1 : w;
+}
+static int own_char(int x, int y, unsigned c, uint16_t color, int draw)
+{
+    uint32_t r[18];
+    int w = own_rows(c, r);
+    if(draw) for(int i = 0; i < 18; i++) for(int k = 0; r[i]; k++, r[i] = (r[i] << 1) & 0xffffff)
+        if(r[i] & 0x800000) plot(x + k, y + i, color);
+    return w;
+}
+
 /* Cell of a Casio character at s; *len gets its byte length. -1 if none. */
 int math_cell(unsigned char const *s, int *len)
 {
@@ -140,6 +201,7 @@ int math_cell(unsigned char const *s, int *len)
             *len = 2;
             return (s[1] <= pages[i].last) ? pages[i].first + s[1] : -1;
         }
+    if(s[0] == 0xE8 && s[1]) { *len = 2; return 0xD8; }     /* (ours: not in this font: the empty box) */
     *len = 1;
     return (s[0] <= 0xD8) ? s[0] : -1;
 }
@@ -216,6 +278,7 @@ static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int d
     }
     propfont_t const *f = &fonts[font];
     for(; *s; s++) {
+        if((unsigned char)*s == 0xE8 && s[1]) { s++; x += own_char(x, y, (unsigned char)*s, color, draw); continue; }
         propfont_t const *pg = (font == OSF_MENU) ? page_of((unsigned char)*s) : NULL;
         if(font != OSF_MENU && ((unsigned char)*s == 0xE5 || (unsigned char)*s == 0xE6) && s[1] >= 1 && s[1] <= 0x25) {
             if(font == OSF_NARROW) pg = &narrow_pages[(unsigned char)*s - 0xE5];
