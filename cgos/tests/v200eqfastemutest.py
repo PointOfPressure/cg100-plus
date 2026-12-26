@@ -32,6 +32,7 @@ def check(name, ok, why=''):
 
 if A.missing():
     print('v200eqfastemutest: not run, no ' + ', '.join(A.missing()))
+    print('v200eqfastemutest: passed 0 of 1')
     sys.exit(0)
 A.build()
 CSV = A.WORK + '/LONG.CSV'
