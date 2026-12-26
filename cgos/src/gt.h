@@ -267,6 +267,12 @@ void gt_exact_one(int kind, int fi, int fb, double x, double y, char *xs, char *
    go: gt_run waits GT_QUIET_MS for the next repeat); held this long, a pan step is 72, then (past
    GT_PAN_MID2_MS, V110DAILY: no doubling at once) 108, then 144 dots */
 extern bool gt_pan_quick;
+/* V200EQFAST: with the + on a graph that takes over GT_SLOW_MS (gt_slow) is drawn the quick way after each arrow, + or - too: at once
+   what was there, moved, and what came in as a coarse curve; then, when no key comes, the exact one. gt_key_stops (gt_run): any key
+   ends a drawing, and gt_stopped says that one did */
+#define GT_SLOW_MS 90
+#define GT_TAP_MS 10
+extern bool gt_slow, gt_key_stops, gt_stopped;
 #define GT_QUIET_MS 120
 #define GT_PAN_MID_MS 1000
 #define GT_PAN_MID2_MS 1500

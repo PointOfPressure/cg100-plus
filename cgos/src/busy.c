@@ -9,6 +9,7 @@
    for it, and nothing waits for it. */
 #include "os.h"
 #include "theme.h"
+#include "menuanim.h"
 #include <string.h>
 #include "cg.h"
 #include "stall.h"
@@ -71,6 +72,7 @@ static uint8_t looks, work_phase;
 static bool work_bar, work_shown;
 static bool work_quiet;                 /* SHIFT AC stopped the last one: the calculator goes off, "Break" is not said */
 static uint32_t work_next;
+static bool work_keys;                  /* work_any_key */
 static bool work_waited;                /* a message waited for its key in the middle of the work */
 
 static void work_icon(void)
@@ -84,13 +86,176 @@ static void work_icon(void)
     for(int j = 0; j < 22; j++) memcpy(gint_vram + DWIDTH * (y + j) + x, keep[j], sizeof keep[j]);
 }
 
+/* ---- V200EQFAST: the loading bar (os.h, work_meter): three rows along the status bar's lower edge, where nothing is
+   written on any page. It is drawn on the panel alone, from the work's own looks: VRAM is the program's, half a picture.
+   It shows the part of the work that is done, glides to it, and never goes back. A frame that is sent has it (work_bar_in);
+   with the picture it is full, then fades. */
+#define METER_ONE 65536
+#define METER_ALL_MS 400
+#define METER_FIRST_MS 100      /* judged from here on */
+#define METER_SURE_MS 200       /* ... and until here only what is far longer */
+#define METER_STEP_MS 32
+#define METER_SEEN_MS 250
+#define BAR_ROWS 3
+static struct {
+    bool on, up, due;           /* counted; on the panel; full, to go with the next frame */
+    uint8_t depth, alpha;       /* alpha: 32nds */
+    int left, lo, hi, at, pos;  /* at: done; pos: shown (of METER_ONE) */
+    uint32_t t0, step, since;
+} meter;
+bool volatile work_no_bar __attribute__((used));               /* (v200eqfastemutest.py: the time a graph takes without it) */
+static uint16_t bar_clean[BAR_ROWS][DWIDTH];    /* the panel's rows without it */
+
+static void bar_off(void);
+void work_meter(int left)
+{
+#ifndef M2_HOST
+    if(st_on) return;           /* V200SELFTEST: the panel has the self-test's page */
+#endif
+    if(meter.on) { meter.depth = work_on; return; }
+    if(work_on != 1 || !os_extras || work_no_bar || work_leaving || key_held_ms() > 0) return;        /* (a held key: the next picture comes) */
+    if(meter.up) bar_off();
+    meter.on = true;
+    meter.depth = 1;
+    meter.left = left;
+    meter.lo = meter.at = 0;
+    meter.hi = METER_ONE;
+    meter.t0 = meter.step = cg_ms();
+}
+void work_done(int k, int n)
+{
+    if(!meter.on || work_on != meter.depth || n <= 0) return;
+    int d = meter.hi - meter.lo;
+    if(n > 32767) { k /= n / 16384; n /= n / 16384; }
+    k = k >= n ? meter.hi : meter.lo + (int)((unsigned)d * (unsigned)k / (unsigned)n);
+    if(k > meter.at) meter.at = k;
+}
+work_span_t work_part(int from, int to, int of)
+{
+    work_span_t was = { meter.lo, meter.hi };
+    if(meter.on && work_on == meter.depth && of > 0) {
+        int d = meter.hi - meter.lo;
+        meter.hi = meter.lo + d * to / of;
+        meter.lo += d * from / of;
+    }
+    return was;
+}
+void work_whole(work_span_t was)
+{
+    if(!meter.on || work_on != meter.depth) return;
+    if(meter.hi > meter.at) meter.at = meter.hi;
+    meter.lo = was.lo;
+    meter.hi = was.hi;
+}
+
+/* columns x0..x1 of the bar into px: a track, the accent up to pos with an end three pixels soft */
+static void bar_mix(uint16_t *px, int x0, int x1)
+{
+    static uint16_t on, accent;
+    uint16_t back = bar_clean[1][DWIDTH / 2];
+    if(on != back || !accent) { on = back; accent = theme_bar_accent(back); }
+    int end = (int)((unsigned)meter.pos * (unsigned)(FR_W + 3) >> 11);         /* in 32nds of a pixel */
+    for(int x = x0; x <= x1; x++) {
+        int k = (end - 32 * (x - FR_X)) / 3;
+        k = k < 0 ? 0 : k > 32 ? 32 : k;
+        k = (6 + 26 * k / 32) * meter.alpha / 32;
+        for(int r = 0; r < BAR_ROWS; r++) px[DWIDTH * r + x] = theme_mix32(accent, bar_clean[r][x], k);
+    }
+}
+#define BAR_Y (FR_Y + 23 - BAR_ROWS)
+static void bar_send(int x0, int x1)
+{
+    static uint16_t px[BAR_ROWS * DWIDTH];
+    if(x0 < FR_X) x0 = FR_X;
+    if(x1 > FR_X + FR_W - 1) x1 = FR_X + FR_W - 1;
+    if(x0 > x1 || os_dimmed()) return;
+    bar_mix(px, x0, x1);
+    theme_panel_rows(x0, x1, BAR_Y, BAR_Y + BAR_ROWS - 1, px);
+}
+#ifdef M2_HOST
+int work_bar_at(void) { return meter.up ? meter.pos * 1000 / METER_ONE : -1; }      /* (sim.c's SIM_BARLOG) */
+#endif
+static void bar_off(void)
+{
+    bool up = meter.up;
+    meter.up = meter.due = false;
+    if(up) theme_panel_rows(FR_X, FR_X + FR_W - 1, BAR_Y, BAR_Y + BAR_ROWS - 1, bar_clean[0]);
+}
+static void bar_all(void) { bar_send(FR_X, FR_X + FR_W - 1); }
+
+static void meter_turn(void)
+{
+    uint32_t now = cg_ms();
+    int since = (int)(now - meter.step), gone = (int)(now - meter.t0);
+    if(!meter.up) {
+        if(!since || gone < METER_FIRST_MS) return;
+        meter.step = now;
+        int part = meter.at >> 6;       /* of 1024 */
+        int all = part ? (gone < 1 << 20 ? gone * 1024 / part : gone) : gone < 2 * METER_FIRST_MS ? 0 : 1 << 20;
+        if(all < (gone < METER_SURE_MS ? 2 : 1) * METER_ALL_MS || all - gone < meter.left) return;
+        uint16_t const *f = theme_panel_now();
+        if(!f && theme_cur) return;
+        for(int r = 0; r < BAR_ROWS; r++)
+            if(f) memcpy(bar_clean[r], f + DWIDTH * (BAR_Y + r), sizeof bar_clean[r]);
+            else memset(bar_clean[r], 0, sizeof bar_clean[r]);          /* (Casio's status bar) */
+        meter.up = true;
+        meter.pos = 0;
+        meter.alpha = anim_opens() ? 11 : 32;
+        meter.since = now;
+        bar_all();
+        return;
+    }
+    if(since < METER_STEP_MS) return;
+    meter.step = now;
+    int was = meter.pos, go = meter.at - was;
+    meter.pos += since >= 3 * METER_STEP_MS ? go * 7 / 8 : since >= 2 * METER_STEP_MS ? go * 3 / 4 : go / 2;
+    if(meter.alpha < 32) { meter.alpha = meter.alpha > 21 ? 32 : meter.alpha + 11; bar_all(); return; }
+    int a = was * (FR_W + 3) / METER_ONE, b = meter.pos * (FR_W + 3) / METER_ONE;
+    if(meter.pos != was) bar_send(FR_X + a - 4, FR_X + b + 1);
+}
+/* the work is over: full, to go with the picture (stopped: gone) */
+static void meter_end(int how)
+{
+    bool up = meter.up;
+    meter.on = false;
+    if(!up) return;
+    if(how) { bar_off(); return; }
+    meter.pos = METER_ONE;
+    meter.alpha = 32;
+    meter.due = true;
+    meter.step = cg_ms();
+    bar_all();
+}
+bool work_bar_in(uint16_t *f)
+{
+    if(!meter.up) return false;
+    for(int r = 0; r < BAR_ROWS; r++) memcpy(bar_clean[r], f + DWIDTH * (BAR_Y + r), sizeof bar_clean[r]);
+    if(meter.due && !(anim_opens())) { meter.up = meter.due = false; return false; }
+    bar_mix(f + DWIDTH * BAR_Y, FR_X, FR_X + FR_W - 1);
+    return true;
+}
+void work_bar_out(uint16_t *f, bool in)
+{
+    if(!in) return;
+    for(int r = 0; r < BAR_ROWS; r++) memcpy(f + DWIDTH * (BAR_Y + r), bar_clean[r], sizeof bar_clean[r]);
+    if(!meter.due) return;
+    /* the picture is there: the bar stays until it has been seen, then fades; a key ends it at once */
+    for(int left = METER_SEEN_MS - (int)(cg_ms() - meter.since); left > 0 && !key_fresh_down(); left -= METER_STEP_MS / 2) cg_sleep_ms(METER_STEP_MS / 2);
+    while(meter.alpha > 8 && !key_fresh_down()) {
+        meter.alpha -= 8;
+        bar_all();
+        cg_sleep_ms(METER_STEP_MS);
+    }
+    bar_off();
+}
+
 void work_begin(void)
 {
     if(work_on++) return;
     work_halt = 0;
     work_quiet = false;
     looks = work_phase = 0;
-    work_shown = work_waited = false;
+    work_shown = work_waited = work_keys = false;
     work_bar = theme_status_bar();
     work_next = cg_ms() + WORK_SHOW_MS;
 #ifdef M2_HOST
@@ -98,6 +263,7 @@ void work_begin(void)
 #endif
 }
 
+void work_any_key(void) { if(work_on == 1) work_keys = true; }
 void work_icon_own(void) { work_bar = false; }
 
 static void work_turn(void)
@@ -106,6 +272,7 @@ static void work_turn(void)
     if(st_on) return;           /* V200SELFTEST: it comes by the clock */
 #endif
     uint32_t now = cg_ms();
+    if(meter.due && (int)(now - meter.step) > METER_FIRST_MS) bar_off();        /* (no frame yet, but more work after it) */
     if(work_waited) {
         work_waited = work_shown = theme_busy = false;
         work_next = now + WORK_SHOW_MS;
@@ -113,7 +280,10 @@ static void work_turn(void)
     }
     if((int32_t)(now - work_next) < 0) return;
     work_next = now + WORK_TURN_MS;
-    if(work_bar && !os_dimmed()) work_icon();       /* (V200POWER: on a dimmed screen nothing moves) */
+    if(work_bar && !os_dimmed()) {      /* (V200POWER: on a dimmed screen nothing moves) */
+        work_icon();
+        if(meter.up) bar_all();         /* (its box goes down to the bar's rows) */
+    }
 }
 /* the screen has just been drawn and says that it will take a while: the icon at once */
 void work_icon_now(void) { work_next = cg_ms(); work_turn(); }
@@ -132,15 +302,17 @@ bool work_look(void)
     if(work_halt) return true;
 #endif
     STALL_ALIVE();
+    if(work_keys && os_key_there()) { if(!work_halt) work_halt = WORK_KEY; return true; }
     if(++looks & 3) return false;       /* (the clock and the icon: one look in four) */
     work_turn();
+    if(meter.on) meter_turn();
     return false;
 }
 
 /* 0: the work is done; WORK_BREAK: AC; WORK_OFF: SHIFT AC (no message: the calculator goes off at the next key wait) */
 int work_end(void)
 {
-    if(!work_on || --work_on) return work_halt;
+    if(!work_on || --work_on) { if(meter.depth > work_on) meter.depth = work_on; return work_halt; }
     int how = work_halt;
     work_halt = 0;
     if(work_shown) {                    /* the bar as the screen has it, if nothing is drawn after this */
@@ -148,6 +320,7 @@ int work_end(void)
         work_shown = theme_busy = false;
         if(theme_status_bar()) cg_update_rect(x, y, x + 29, y + 21);
     }
+    if(meter.on) meter_end(how);
     if(how == WORK_BREAK) work_key_used();
     work_quiet = how == WORK_OFF;
     return how;

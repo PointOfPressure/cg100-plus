@@ -260,6 +260,7 @@ static char const *build_table_now(void)
     int total = dom_start + rows - base;
     for(int step = 0; step < total && !err && !work_stop(); step++) {
         int m = base + step, row = m - dom_start;
+        work_done(step, total);
         for(int j = 0; j < no; j++) {
             int i = order[j], K = rc_kind(i);
             value_t v = ev_real(0);
@@ -310,6 +311,7 @@ static char const *build_table_now(void)
 static char const *build_table(void)
 {
     work_begin();
+    work_meter(METER_LEFT);
     char const *err = build_table_now();
     if(!work_end()) return err;
     have_table = false;
@@ -1067,11 +1069,14 @@ static void table_view(void)
 static char const *build_with_period(void)
 {
     period = 0;
-    int s0 = dom_start, e0 = dom_end;
+    int s0 = dom_start, e0 = dom_end, all = (e0 - s0) & 1023;
     work_begin();
+    work_meter(METER_LEFT);
+    work_span_t was = work_part(0, 1, 1);
     if(os_extras && dom_start >= 0 && dom_end - dom_start < 60) {
         dom_start = pure_general() ? 1 : rc_first;
         dom_end = dom_start + 25;
+        work_part(0, 26, 27 + all);
         bool ok = !build_table() && rc_ncol;
         for(int p = 1; ok && p <= 12 && !period; p++) {
             period = p;
@@ -1082,8 +1087,11 @@ static char const *build_with_period(void)
         }
         dom_start = s0;
         dom_end = e0;
+        work_whole(was);
+        work_part(26, 27 + all, 27 + all);
     }
     char const *err = build_table();
+    work_whole(was);
     if(!work_end()) return err;
     have_table = false;
     period = 0;
@@ -1260,6 +1268,7 @@ static void behaviour(void)
     dom_start = pure_general() ? (dom_start > 0 ? dom_start : 0) : rc_first;
     dom_end = dom_start + 499;
     work_begin();
+    work_meter(METER_LEFT);
     char const *err = build_table();
     for(int r = 0; !err && r < rc_rows && n < 500; r++) {
         rc_cell_t c = rc_term(r, seq, false);

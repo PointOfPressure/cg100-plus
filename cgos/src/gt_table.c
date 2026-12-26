@@ -174,16 +174,21 @@ static void table_screen_now(bool tabs)
 {
     bool split = gt_set.with_table;          /* GT4: Table with Graph */
     if(split && gt_split_graph_on && !linking) { gt_split_screen(); return; }    /* V1APPS3: the graph window is the active one */
+    work_span_t was = work_part(0, split, 2);
     if(split) gt_split_graph();
     else os_clear();
+    work_whole(was);
     os_status(&img_status_list);
+    work_part(split, 2, 2);
     table_cells(split);
+    work_whole(was);
     if(tabs) os_tabs(&img_gt_tabs_table);
 }
 static void table_screen(bool tabs)         /* V200STOP */
 {
     if(work_leaving) return;
     work_begin();
+    work_meter(METER_LEFT);
     table_screen_now(tabs);
     work_leave(work_end());
 }
@@ -228,6 +233,7 @@ static void table_cells(bool split)
         double x = gt_tx[ri];
         for(int c = 0; c < nc; c++) {
             int x0 = sh + 48 + 84 * c + FR_DR * c / 3, x1 = x0 + 71;
+            work_done(r * nc + c, 4 * nc);
             bool s = (ri == gt_trow && c == selc) && !(split && gt_split_graph_on);
             char t[32];
             uint16_t col = c ? gt_fcol(COLROW(cols[c])) : OS_BLACK;
