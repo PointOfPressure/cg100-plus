@@ -147,7 +147,7 @@ v101boottest 0 15 0 image emulator
 v101conictest 0 1058 102 image
 v101crashtest 39 15 5 image emulator
 v101darktest 0 16 0 image emulator
-v101filestest 102 10 11 image
+v101filestest 102 10 10 image
 v101geom3test 25 0 3
 v101geomtest 10 649 31 image
 v101indextest 451 98 9 image
@@ -196,7 +196,7 @@ v110tracetest 159 0 8
 v1apps2test 6 80 7 image
 v1apps3test 0 141 12 image
 v1appstest 40 207 22 image
-v1dbtest 5 264 26 image
+v1dbtest 5 264 25 image
 v1dynatest 111 228 38 image
 v1fintest 208 1948 157 image
 v1g3dtest 98 324 64 image emulator
@@ -221,6 +221,7 @@ v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
 v200carettest 307 0 118
 v200catbacktest 0 1 0 image
+v200charstest 134 0 4
 v200countrytest 53 0 3 emulator
 v200crashtest 69 0 685
 v200cstest 1933 0 4

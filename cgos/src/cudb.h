@@ -72,11 +72,21 @@ int cudb_index_parse(char const *b, int n, cudb_entry_t *out, int max);
 /* INDEX.TXT without line 'line' (from 0) into out (size: n is enough); its length */
 int cudb_index_drop(char const *b, int n, int line, char *out);
 
+/* V200CHARS: the character at s (n bytes left, 1 at least) as people see it: with the accents after it, a joined emoji whole.
+   Its Casio characters in out, *k bytes of them (0 to 3; not NUL-ended); an empty box for one there is no picture of. The bytes
+   it takes. Whatever goes through a user's text a character at a time (a cursor, DEL, a line's end) uses this */
+int cudb_next(char const *s, int n, char out[4], int *k);
 /* UTF-8 text (n bytes) -> Casio's characters for os_text, NUL-ended, at most size
-   bytes with the NUL; a character the fonts lack is '?'. Returns the bytes of s used. */
+   bytes with the NUL. Returns the bytes of s used. */
 int cudb_text(char const *s, int n, char *out, int size);
 /* the bytes of the Casio character at s (1 or 2) */
 int cudb_char_len(char const *s);
+/* a Casio text without its last character */
+void cudb_chop(char *s);
+/* a Casio text with plain letters for what the keys can't type: "eleve", "O2", "theta" (sorting, HOME's search) */
+void cudb_plain(char const *s, char *out, int size);
+/* a file's text at s starts with word, capitals and accents alike */
+bool cudb_here(char const *s, int n, char const *word);
 
 //--- V200NOTEFIND: words in titles and in the files --------------------------------
 
