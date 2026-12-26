@@ -115,6 +115,10 @@ for deg in (True, False):
         ok, m = on_curve(run(k, deg)[0], pts)
         check('2 %s whole in %s' % (n, u), ok == m and m > 12, (ok, m))
 
+k = '5 UP EXE 1 3 DOWN 4 LPAR 4 XTT PLUS 1 RPAR SQUARE EXE EXP MINUS 4 XTT RIGHT' + G
+a, b = run(k, True)[0], run(k)[0]
+check('2 Param without trig in Degree: as in Radian', (a[24:190] == b[24:190]).all() and blue(a)[24:190].any())
+
 #--- 3 -----------------------------------------------------------------------------------------
 def cover(im, f, lo, hi):
     """how much of y=f(x) is drawn in the row's own blue"""
@@ -398,6 +402,14 @@ ROWS = [('x^2', '{x} SQUARE', YN, '='), ('2x+1', '2 {x} PLUS 1', YN, '='), ('y=2
         ('y^2', '{y} SQUARE', XN, '='), ('x=3', '{x} {eq} 3', XN, '='), ('x=y^2', '{x} {eq} {y} SQUARE', XN, '='), ('y<x', '{y} {lt} {x}', YN, '<'),
         ('2>x', '2 {gt} {x}', XN, '<'), ('x+1<=y', '{x} PLUS 1 {le} {y}', YN, '\x12'), ('x^2+y^2=9', '{x} SQUARE PLUS {y} SQUARE {eq} 9', 'Eq', ':'),
         ('x^2=4', '{x} SQUARE {eq} 4', 'Eq', ':'), ('1<x<3', '1 {lt} {x} {lt} 3', 'Eq', ':'), ('2theta', '2 {th}', RN, '='), ('r=3', '{r} {eq} 3', RN, '='),
+        ('x^3-x', '{x} POW 3 RIGHT MINUS {x}', YN, '='), ('y=x^2', '{y} {eq} {x} SQUARE', YN, '='), ('y=3', '{y} {eq} 3', YN, '='),
+        ('sin(x)', 'SIN {x} RPAR', YN, '='), ('y=1/x', '{y} {eq} 1 DIV {x}', YN, '='), ('x^2-4x+3', '{x} SQUARE MINUS 4 {x} PLUS 3', YN, '='),
+        ('y>x^2', '{y} {gt} {x} SQUARE', YN, '>'), ('y<=2x', '{y} {le} 2 {x}', YN, '\x10'), ('3-x', '3 MINUS {x}', YN, '='), ('2x=y', '2 {x} {eq} {y}', YN, '='),
+        ('x>1', '{x} {gt} 1', XN, '>'), ('x<=4', '{x} {le} 4', XN, '\x10'), ('x=2y', '{x} {eq} 2 {y}', XN, '='), ('2y+1', '2 {y} PLUS 1', XN, '='),
+        ('x^2-y^2=1', '{x} SQUARE MINUS {y} SQUARE {eq} 1', 'Eq', ':'), ('xy=4', '{x} {y} {eq} 4', 'Eq', ':'), ('y^2=4x', '{y} SQUARE {eq} 4 {x}', 'Eq', ':'),
+        ('x^2+4y^2=4', '{x} SQUARE PLUS 4 {y} SQUARE {eq} 4', 'Eq', ':'), ('x^2+y^2<9', '{x} SQUARE PLUS {y} SQUARE {lt} 9', 'Eq', ':'),
+        ('(x-1)^2+(y-1)^2=1', 'LPAR {x} MINUS 1 RPAR SQUARE PLUS LPAR {y} MINUS 1 RPAR SQUARE {eq} 1', 'Eq', ':'),
+        ('r=2cos(theta)', '{r} {eq} 2 COS {th} RPAR', RN, '='), ('1+cos(theta)', '1 PLUS COS {th} RPAR', RN, '='), ('r=theta', '{r} {eq} {th}', RN, '='),
         ('r=2theta', '{r} {eq} 2 {th}', RN, '='), ('(cos(t),sin(t))', 'LPAR COS {t} RPAR COMMA SIN {t} RPAR RPAR', XN + 't', '=')]
 def keys(row, x): return row.format(x=x, y=Y, eq=EQ, lt=LT, gt=GT, le=LE, th=TH, r=R, t=T_)
 for n, k, lab, sign in ROWS:

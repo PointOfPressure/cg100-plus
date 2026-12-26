@@ -255,5 +255,5 @@ v200uxtasktest 100 100
 crithomefixtest 229 229
 critcalcfixtest 56 56
 critdatafixtest 84 84
-critgraphfixtest 364 364
+critgraphfixtest 572 572
 v200hometiletest 115 115

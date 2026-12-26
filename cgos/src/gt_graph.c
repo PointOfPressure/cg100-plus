@@ -359,9 +359,8 @@ static double tmin = 0, tmax = 2 * M_PI, tpitch = M_PI / 50;
    of it a step. It goes with the unit until another is typed, and a pre-set window brings it back. (It stayed 2π in Degree: a
    circle was a speck.) half: Conic Graphs' parabola has -π to π */
 static double full_turn(int unit) { return unit == ANGLE_DEG ? 360 : unit == ANGLE_GRA ? 400 : 2 * M_PI; }
-void gt_t_follow(double t[3])
+static void follow(double t[3], double now)
 {
-    double now = full_turn(ev_angle);
     for(int u = 0; u < 3; u++) {
         double w = full_turn((int[3]){ ANGLE_RAD, ANGLE_DEG, ANGLE_GRA }[u]);
         if(fabs(t[2] - w / 100) > 1e-9) continue;
@@ -369,10 +368,29 @@ void gt_t_follow(double t[3])
         if(fabs(t[0] + w / 2) < 1e-9 && fabs(t[1] - w / 2) < 1e-9) { t[0] = -now / 2; t[1] = now / 2; t[2] = now / 100; return; }
     }
 }
+void gt_t_follow(double t[3]) { follow(t, full_turn(ev_angle)); }
+/* + on: Param rows only and no sin, cos or tan in them: T is no angle. In steps of 3 (Casio's in Degree) x=4(4T+1)², y=e^(-4T) is a flat line */
+static bool t_plain(void)
+{
+    if(!os_extras || ev_angle == ANGLE_RAD) return false;
+    bool any = false;
+    for(int i = 0; i < gt_nfn; i++) {
+        if(!gt_fn[i].on || m2_empty(gt_fn[i].e)) continue;
+        if(gt_fn[i].type == GT_R) return false;
+        if(gt_fn[i].type != GT_PARAM) continue;
+        any = true;
+        for(int k = 0; k < 2; k++) {
+            char s[256];
+            m2_to_ascii(k ? gt_fn[i].e2 : gt_fn[i].e, s, sizeof s);
+            if(strstr(s, "sin(") || strstr(s, "cos(") || strstr(s, "tan(")) return false;
+        }
+    }
+    return any;
+}
 static void t_follow(void)
 {
     double t[3] = { tmin, tmax, tpitch };
-    gt_t_follow(t);
+    follow(t, full_turn(t_plain() ? ANGLE_RAD : ev_angle));
     tmin = t[0]; tmax = t[1]; tpitch = t[2];
 }
 

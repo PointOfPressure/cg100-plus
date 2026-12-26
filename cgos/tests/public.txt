@@ -18,6 +18,7 @@ cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
+critgraphfixtest 348 16 15 image
 crithomefixtest 229 0 8
 disttest 269 52 4 image
 dtabletest 43 0 2
@@ -93,7 +94,7 @@ numineqtest 0 72 4 image
 oct21mechtest 38 0 3
 oct21stattest 109 0 8
 onbtest 166 16 5 image emulator
-opt1test 177 229 31 image
+opt1test 177 229 25 image
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
 partsgiactest 0 0 0 image giac emulator
@@ -175,7 +176,7 @@ v110fmpuretest 154 0 12
 v110fmstatstest 164 0 14
 v110geomtest 73 3 63 image
 v110idletest 0 54 0 image emulator
-v110implicittest 72 8 46 image
+v110implicittest 66 14 27 image
 v110keystest 54 1430 116 image
 v110learntest 116 5 17 image
 v110linktest 54 0 48
@@ -188,13 +189,13 @@ v110mythemetest 157 0 167
 v110ontest 20 5 5 image
 v110polishtest 1405 64 127 image
 v110searchtest 337 31 5 image
-v110slidertest 82 8 4 image counter
-v110tracetest 159 0 13
+v110slidertest 100 8 4 image counter
+v110tracetest 159 0 8
 v1apps2test 6 80 7 image
 v1apps3test 0 141 12 image
 v1appstest 40 207 22 image
 v1dbtest 5 264 26 image
-v1dynatest 111 228 39 image
+v1dynatest 111 228 38 image
 v1fintest 208 1948 157 image
 v1g3dtest 98 324 64 image emulator
 v1giactest 9 24 0 image giac emulator

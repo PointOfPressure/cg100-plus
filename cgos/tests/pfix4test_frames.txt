@@ -12,7 +12,7 @@ Q13b Param dy/dx At T=0: Normal e2107dc44625d5da
 Q13b Sketch Tangent on the Param graph: on T, the equation f110e4020298bce6
 Q13b Sketch Normal on the Param graph e1fc1e71ad3affde
 Sketch Tangent on the Param graph, T=0.25 typed b48932e6944c406a
-Sketch Tangent on the Param graph, + off: nothing (as before) 5b6a456dd0704ad1
+Sketch Tangent on the Param graph, + off: nothing (as before) c2384b62fe910685
 Sketch Tangent on y=x^2, X=1 typed: y=2x-1 dbc2534c2c11f874
 Sketch Tangent on y=x^2, + off: no equation 5ca6aee50d001bbb
 Q13c Cartesian setup: For T from, to rows d6b91398152c1107
