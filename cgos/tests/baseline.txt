@@ -262,3 +262,4 @@ v200charstest 134 134
 critgraphfixtest 572 572
 v200eqfasttest 310 310
 v200eqfastemutest 118 118
+critsubjectsfixtest 74 74
