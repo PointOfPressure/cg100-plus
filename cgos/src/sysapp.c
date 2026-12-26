@@ -1132,7 +1132,7 @@ typedef struct { char const *name; uint8_t page, kind, item, tour; char const *h
 static cgrow_t const cg_all[] = {
     { "Backlight Level", PG_DISPLAY, CK_PAGE, 0 },      /* Casio's one row: first, its place */
     { "Theme", PG_DISPLAY, CK_THEME, SI_THEME, TG(TG_LOOK, 1), "Colours of every screen: Light is Casio's" },
-    { "Full Screen", PG_DISPLAY, CK_FULL, CG_FULL, TG(TG_LOOK, 2), "On: the whole panel; Off: Casio's border" },
+    { "Full Screen", PG_DISPLAY, CK_FULL, CG_FULL, TG(TG_LOOK, 2), "The whole panel, without Casio's border" },
     /* V1IMP: a toggle row fits 18 letters (to x 332); v1imptest checks every row */
     { "Power-off", PG_DISPLAY, CK_OFF, SI_OFFANIM, TG(TG_LOOK, 3), "What you see when it switches off" },     /* V1PWR: was Power-off Effect; V200ANIM: a page of its own */
     { "Start-up", PG_DISPLAY, CK_LIST, SI_STARTANIM, TG(TG_LOOK, 4), "What you see when it switches on" },          /* V200ANIM */
@@ -1143,7 +1143,7 @@ static cgrow_t const cg_all[] = {
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES, TG(TG_EXTRA, 3), "Curves drawn like this" },           /* V200SMOOTH (lines.h) */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND, TG(TG_LOOK, 5), "The screen behind an open menu" },         /* V200DIM (theme.h) */
     { "Opening Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM, TG(TG_MOVE, 1), "How apps, pages and menus appear" }, /* V110MYTHEME, V200ANIM (menuanim.c) */
-    { "Selector Animation", PG_DISPLAY, CK_TOG, SI_SELANIM, TG(TG_MOVE, 2), "On: the black bar glides from row to row" },   /* V200HOMETILE */
+    { "Selector Animation", PG_DISPLAY, CK_TOG, SI_SELANIM, TG(TG_MOVE, 2), "The lit bar glides from row to row" },   /* V200HOMETILE */
     { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED, TG(TG_MOVE, 3), "How long both of them take" },   /* V200ANIM: for both; only while one is on */
     { "Cursor", PG_DISPLAY, CK_OFF, SI_CARET },                 /* V200CARET: a page of its own */
     { "Smooth Cursor", PG_CURSOR, CK_LIST, SI_CARET, TG(TG_CURSOR, 1), NULL },
@@ -1152,14 +1152,14 @@ static cgrow_t const cg_all[] = {
     { "Style", PG_OFF, CK_LIST, SI_OFFANIM },
     { "Effect", PG_OFF, CK_LIST, SI_OFFFX },
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
-    { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ, TG(TG_EXTRA, 1), "On: Solve a Question on HOME, key [0]" },            /* V102; here since V200UX (Sayer, 25 Dec) */
-    { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP, TG(TG_READ, 1), "On: a key held down goes on typing" },                 /* V200CATBACK (keywait.c) */
-    { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM, TG(TG_READ, 2), "On: rows show the key that opens them" },              /* V200MENUNUM (popup.c, menu_number) */
+    { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ, TG(TG_EXTRA, 1), "Solve a Question on HOME, key [0]" },            /* V102; here since V200UX (Sayer, 25 Dec) */
+    { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP, TG(TG_READ, 1), "A key held down goes on typing" },                 /* V200CATBACK (keywait.c) */
+    { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM, TG(TG_READ, 2), "Rows show the key that opens them" },              /* V200MENUNUM (popup.c, menu_number) */
     { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
-    { "CG100+ Help", PG_CG, CK_TOG, SI_HELP, TG(TG_EXTRA, 2), "On: pages about CG100+, in TOOLS" },      /* V200ONB (help.c) */
+    { "CG100+ Help", PG_CG, CK_TOG, SI_HELP, TG(TG_EXTRA, 2), "Pages about CG100+, in TOOLS" },      /* V200ONB (help.c) */
     { "Open Help", PG_CG, CK_PAGE, CG_HELP },                   /* (only while it is on) */
     { "Power Mode", PG_POWER, CK_LIST, SI_POWERMODE, TG(TG_EXTRA, 4), "Fast: quicker answers, more battery use" },
-    { "Start in CG100+", PG_POWER, CK_TOG, SI_BOOTSTART, TG(TG_EXTRA, 5), "On: the calculator switches on in CG100+" },
+    { "Start in CG100+", PG_POWER, CK_TOG, SI_BOOTSTART, TG(TG_EXTRA, 5), "The calculator switches on in CG100+" },
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
     { NULL, PG_CG, CK_LINE, 0 },        /* what Advanced adds (advanced.c): only when it adds something */
 };

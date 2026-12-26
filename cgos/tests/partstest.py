@@ -66,8 +66,8 @@ OPEN = {'python': ['press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=4500'],
         'cs': word('TURING') + ['press=OK', 'wait=2500'],
         'disc': word('KRUSKAL') + ['press=OK', 'wait=2500'],
         'apps': ['press=COMMA', 'wait=2500'],
-        'font': word('HELP') + ['press=OK', 'wait=2500'],
-        'test': word('SELF') + ['press=OK', 'wait=2500']}          # (V200FONT: Help, in the letters of what is read)
+        'font': word('HELP') + ['press=OK', 'wait=1500', 'press=OK', 'wait=700', 'press=DOWN', 'wait=700', 'press=OK', 'wait=900', 'press=OK', 'wait=2500'],
+        'test': word('SELF') + ['press=OK', 'wait=2500']}          # (V200FONT: Help, in the letters of what is read; V200ONB: switched on, then a part of it)
 PACK = {'python': 'pyplus', 'maths': 'solve', 'further': 'furth', 'sciences': 'chem', 'biology': 'bio', 'physics': 'phys', 'gcse': 'gcse', 'cs': 'cs', 'disc': 'disc', 'apps': 'apps', 'font': 'rfn', 'test': 'test'}
 DONE = ['peek=%x:4' % sym('late_%s_done' % n) for n, _ in packs]
 WHYS = ['peek=%x:%d' % (sym('part_failed'), len(packs))]

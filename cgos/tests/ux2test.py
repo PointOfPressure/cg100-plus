@@ -31,8 +31,8 @@ def check(name, ok, why=''):
     good += bool(ok)
     if not ok: print('FAIL %s %s' % (name, why))
 
-def run(keys, app=None, vanilla=False):
-    env = dict(os.environ)
+def run(keys, app=None, vanilla=False, **more):
+    env = dict(os.environ, **more)
     env.pop('SIM_VANILLA', None)
     env.pop('SIM_APP', None)
     if app: env['SIM_APP'] = app
@@ -129,12 +129,13 @@ FRAMES = [
     ('gsolve-ycal', 'gt', 'XTT SQUARE EXE ' + GS + ' 8 1 DOT 5 EXE'),
     ('gsolve-xcal', 'gt', 'XTT SQUARE EXE ' + GS + ' 7 2 EXE'),
     ('gsolve-max-fraction', 'gt', 'XTT POW 3 RIGHT MINUS 3 XTT PLUS FRAC 1 DOWN 3 EXE ' + GS + ' 2'),
+    # V200ONB: Help is a setting (on here), a list of its parts
     ('help-tools-menu', 'calc', 'TOOLS UP'),
     ('help-first', 'calc', 'TOOLS UP OK'),
-    ('help-shift-tools', 'calc', 'SHIFT TOOLS RIGHT RIGHT'),
-    ('help-graph', 'calc', 'SHIFT TOOLS RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT'),
-    ('help-commands', 'calc', 'SHIFT TOOLS ' + 'RIGHT ' * 12),       # (V110LEARN: Help's Database part is before it; V110DAILY: and "Every app"; PY129: and "Python")
-    ('help-end', 'calc', 'SHIFT TOOLS ' + 'PGDOWN ' * 40),
+    ('help-shift-tools', 'calc', 'SHIFT TOOLS DOWN DOWN OK'),
+    ('help-graph', 'calc', 'SHIFT TOOLS DOWN DOWN DOWN DOWN DOWN OK'),
+    ('help-commands', 'calc', 'SHIFT TOOLS UP OK'),
+    ('help-end', 'calc', 'SHIFT TOOLS OK' + ' RIGHT' * 14 + ' PGDOWN' * 20),
     ('eq-type-menu', 'gt', 'UP OK 1 UP'),
     ('eq-rows', 'gt', EQT + CIRC + TRIG),
     ('eq-graph', 'gt', EQT + CIRC + TRIG + 'NEXTTAB OK'),
@@ -157,7 +158,7 @@ FRAMES = [
 os.makedirs('ux2_frames', exist_ok=True)
 for name, app, keys in FRAMES:
     if not want(name): continue
-    im = run(keys, app)
+    im = run(keys, app, **({'SIM_HELP': '1'} if name.startswith('help') else {}))
     path = 'ux2_frames/%s.png' % name
     if update and im: im.save(path)
     ok = im is not None and os.path.exists(path) and diff(Image.open(path).convert('RGB'), im, cursor=False) == 0

@@ -233,7 +233,7 @@ check('search COLOUR, EXE: Display Settings with Colour-blind Safe', 'Colour-bli
 allhelp = []
 for k in range(0, 10):          # each part of Help (RIGHT: the next part), and some screens down
     for d_ in (0, 6, 12, 18, 24):
-        _, lg = run('SHIFT TOOLS' + ' RIGHT' * k + ' DOWN' * d_, app='calc')
+        _, lg = run('SHIFT TOOLS OK' + ' RIGHT' * k + ' DOWN' * d_, app='calc', env={'SIM_HELP': 1})
         allhelp += texts(lg)
 h = ' '.join(allhelp)
 check('Help: Large Text and Colour-blind Safe', 'Large Text' in h and 'Colour-blind Safe' in h, '')

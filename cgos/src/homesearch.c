@@ -88,7 +88,7 @@ hs_row_t const hs_rows[] = {
     /* Calculate > TOOLS forms the topic rows do not open */
     { "R Form  Calculate TOOLS", "rsin rcos harmonic express", HS_CALCF, 0, 2, -1 },
     { "Identity Check  Show That", "identities", HS_CALCF, 0, 2, 1 },
-    { "Open Help  System > CG100+", "help command manual keys", HS_HELP, 0, 0, 0 },        /* (V200ONB: only while CG100+ Help is on: hs_gone) */
+    { "Open Help  System > CG100+", "manual", HS_HELP, 0, 0, 0 },        /* (V200ONB: only while CG100+ Help is on: hs_gone) */
 
     /* V110FIN: Financial's calculations (GCSE's compound interest and depreciation too), after every other row */
     { "Compound Interest  Financial", "savings investment invest invested loan mortgage repayment annuity growth decay", HS_FIN, 0, 1, 0 },
@@ -149,7 +149,6 @@ hs_row_t const hs_rows[] = {
 #undef T_
 #undef I_
 };
-bool hs_gone(int r) { return hs_rows[r].kind == HS_HELP && !set_v[SI_HELP]; }
 int const hs_nrows = (int)(sizeof hs_rows / sizeof *hs_rows);
 
 int hs_override(char const *label)

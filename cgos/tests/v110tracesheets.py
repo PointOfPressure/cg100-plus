@@ -58,7 +58,7 @@ SHEETS = {
     'find': [
         ('Search KEY', 'calc', '1 SHIFT CATALOG LPAR SQUARE MINUS', {}),
         ('EXE: where it is', 'calc', '1 SHIFT CATALOG LPAR SQUARE MINUS EXE', {}),
-        ('Help: Graph&Table', 'calc', 'SHIFT TOOLS ' + R(6), {}),
+        ('Help: Graph&Table', 'calc', 'SHIFT TOOLS OK ' + R(5), {'SIM_HELP': '1'}),
     ],
 }
 

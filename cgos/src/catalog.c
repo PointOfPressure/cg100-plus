@@ -1629,7 +1629,7 @@ static uint32_t firsts(char const *s)
 static int hrow_score1(int r, char const *q)
 {
     static uint32_t first[256];             /* (worked out once; a row past them is looked at in full) */
-    if((hs_rows[r].flags & HSF_OVERRIDE) || hs_gone(r) || (hs_rows[r].kind == HS_APP && !home_has(hs_rows[r].a))) return 255;
+    if((hs_rows[r].flags & HSF_OVERRIDE) || (hs_rows[r].kind == HS_APP && !home_has(hs_rows[r].a))) return 255;
     if(r < 256 && q[0] && q[1] && q[2] && q[3]) {
         if(!first[r]) first[r] = firsts(hs_rows[r].label) | firsts(hs_rows[r].keys);
         if(!(first[r] & 1u << (*q & 31))) return 255;
@@ -1638,7 +1638,8 @@ static int hrow_score1(int r, char const *q)
     uint8_t *s = kept_score(&m, r, q);
     char const *l = hs_rows[r].label;
     if(!*s) { char const *cat = strstr(l, "  "); *s = keep(name_score(l, cat ? (int)(cat - l) : (int)strlen(l), hs_rows[r].keys, q, true)); }
-    return kept(*s);
+    int const v = kept(*s);
+    return v < 255 && hs_gone(r) ? 255 : v;
 }
 static bool q_alone;                        /* the query is one word (a symbol or a number names an element) */
 static bool all_digits(char const *q) { if(!*q) return false; for(; *q; q++) if(*q < '0' || *q > '9') return false; return true; }
@@ -3284,7 +3285,7 @@ static int search_fill(char const *q, uint16_t *found)
     for(int r = 0; home && r < hs_nrows && r < 256; r++) {
         char const *l = hs_rows[r].label, *cut = strstr(l, "  ");
         size_t k = cut ? (size_t)(cut - l) : strlen(l);
-        if(!(hs_rows[r].flags & HSF_OVERRIDE) && !hs_gone(r) && k == strlen(q) && same(l, q, (int)k)) { found[n++] = (uint16_t)(HROW0 + r); hsc[r] = 255; }
+        if(!(hs_rows[r].flags & HSF_OVERRIDE) && k == strlen(q) && same(l, q, (int)k) && !hs_gone(r)) { found[n++] = (uint16_t)(HROW0 + r); hsc[r] = 255; }
     }
     /* NOV3FIX3: "gradient of C" (AQA 7357/1 Jun21 Q14a, a parametric C): the letter names the curve, and nothing
        else (single letters match nothing): paramdiff() first, as NOV3FIX2 had it */
@@ -3718,7 +3719,7 @@ static __attribute__((noinline)) int begin_rows(char const *q, uint16_t *found, 
     if(home) {
         for(int r = 0; r < hs_nrows; r++) {
             hs_row_t const *h = &hs_rows[r];
-            if(!(h->flags & HSF_OVERRIDE) && !hs_gone(r) && row_begins(row + r, h->label, h->keys, NULL) && (h->kind != HS_APP || home_has(h->a))) n = begin_add(found, n, HROW0 + r);
+            if(!(h->flags & HSF_OVERRIDE) && row_begins(row + r, h->label, h->keys, NULL) && !hs_gone(r) && (h->kind != HS_APP || home_has(h->a))) n = begin_add(found, n, HROW0 + r);
         }
         row += hs_nrows;
         for(int i = 0; i < HS_NCONST; i++) if(row_begins(row + i, hs_const_name(i), hs_const_keys(i), NULL)) n = begin_add(found, n, CONST0 + i);

@@ -18,7 +18,7 @@ def run(keys, style=1, theme='Light', full=True, shots=False, store=None, files=
     for n, b in (files or {}).items():
         os.makedirs(os.path.dirname(st + '/' + n), exist_ok=True)
         open(st + '/' + n, 'wb').write(b)
-    e.update(SIM_APP='os', SIM_RAD='1', SIM_HOMEQ='0', SIM_STORE=st, SIM_ANIMLOG='1', SIM_TEXTLOG='1', SIM_THEME=theme)
+    e.update(SIM_APP='os', SIM_RAD='1', SIM_HOMEQ='0', SIM_STORE=st, SIM_ANIMLOG='1', SIM_TEXTLOG='1', SIM_THEME=theme, SIM_HELP='1')
     if style:
         e['SIM_MENUANIM'] = str(style)
     if full:

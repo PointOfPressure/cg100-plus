@@ -263,10 +263,10 @@ check('with the + off it waits', there)
 with tempfile.TemporaryDirectory() as d:
     open(d + '/CGSUBJ.TXT', 'wb').write(H + b'maths=edexcel\nchemistry\ngcse\n')
     r = run('OK OK OK OK OK', SIM_STORE=d, SIM_ONBOARD='1')
-    check('a first start: the tour goes from page 5 to the first choices', r['t'][0] == 'Your first choices' and ASK not in r['all'], r['t'])
+    check('a first start: the tour goes from page 5 to the first choices', r['t'][0] == 'Make it yours' and ASK not in r['all'], r['t'])
     check('... the file is gone, the answers and that they were given are kept (it was switched off in the tour)', not os.path.exists(d + '/CGSUBJ.TXT') and saved(d)[0] == [3, 1, 1, 2, 1, 1, 2] and asked(d) == 1, (saved(d), asked(d)))
     r = run('OK OK OK OK OK', SIM_STORE=d, SIM_ONBOARD='1')
-    check('... the next start: the tour again, still without it', r['t'][0] == 'Your first choices' and ASK not in r['all'], r['t'])
+    check('... the next start: the tour again, still without it', r['t'][0] == 'Make it yours' and ASK not in r['all'], r['t'])
     check('... LEFT on the first choices is page 5', run('OK OK OK OK OK LEFT', SIM_STORE=d, SIM_ONBOARD='1')['t'][0] == "Casio's own screens")
     r = run('OK OK OK OK OK OK', SIM_STORE=d, SIM_ONBOARD='1')
     check('... six OK: HOME, with Chemistry and GCSE Maths', ASK not in r['all'] and cells(run('HOME UP', SIM_STORE=d, SIM_ONBOARD='1')) == ['Chemistry', 'GCSE Maths'], r['t'])
@@ -335,6 +335,6 @@ def cost(keys, **env):
     return min(int(x[-1][2]) for x in c) if all(c) and c[0][-1][2].isdigit() else None
 for name, env in (('all but GCSE Maths', {}), ('A-level Maths alone', dict(SIM_SUBJ='maths'))):
     c = cost('CATALOG COMMA FRAC XTT DEL DEL DEL COMMA', **env)     # (1.19 M before the list; whose each form is asked at every letter: 1.41 M, 24 ms more in the emulated calculator)
-    check('a letter in HOME\'s search, %s' % name, c and c < 1330000, c)
+    check('a letter in HOME\'s search, %s' % name, c and c < 1360000, c)     # (the count moves by 6 K from run to run; 1.33 M with the settings of 2.0.0 in the list)
 
 print('passed %d of %d' % (passed, total))

@@ -98,7 +98,7 @@ static char const *const help_page[] = {
     "Error Reasons: a line under Math ERROR that says why.",
     "Lowercase Letters: ALPHA letters show as a, b, c. They are the same memories A, B, C.",
     "In System > Display Settings:",
-    "Large Text: bigger letters in lists and questions, where every row has room.",
+    "Large Text: bigger letters in lists and questions, where every row has room. The search, the Catalog and the pages keep theirs.",
     "Smooth Text: notes, results in lines and this Help in smooth letters. There + and - change their size.",     /* V200FONT */
     "Colour-blind Safe: graph colours that stay apart for colour-blind eyes.",     /* V110FILES */
     "Theme > New Theme: your own colours. TOOLS there edits or copies a theme, or says how to share one as a file.",     /* V110MYTHEME */

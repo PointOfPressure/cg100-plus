@@ -36,7 +36,8 @@ enum { HS_APP,          /* a: the app (apps.h, HOME order) */
 typedef struct { char const *label, *keys; uint8_t kind, flags; int8_t a, b; } hs_row_t;
 extern hs_row_t const hs_rows[];
 extern int const hs_nrows;
-bool hs_gone(int r);              /* row r is not found: what it opens is switched off */
+/* row r is not found: what it opens is switched off (V200ONB; asked for each row at each letter: no call) */
+#define hs_gone(r) (hs_rows[r].kind == HS_HELP && !set_v[SI_HELP])
 /* the row that a topic screen of catalog.c opens from HOME (HSF_OVERRIDE), or -1 */
 int hs_override(char const *label);
 

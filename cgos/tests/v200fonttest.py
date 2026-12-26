@@ -45,7 +45,7 @@ def sim(keys, store=None, **e):
     if not store: shutil.copytree(STORE, d, dirs_exist_ok=True)
     thm = e.pop('THM', None)
     if thm: open(d + '/CG100P.THM', 'w').write(thm)
-    p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=120, env=dict(env, SIM_APP='os', SIM_STORE=d, SIM_TEXTLOG='1', **{k: str(v) for k, v in e.items()}))
+    p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=120, env=dict(env, SIM_APP='os', SIM_STORE=d, SIM_TEXTLOG='1', SIM_HELP='1', **{k: str(v) for k, v in e.items()}))
     if not store: shutil.rmtree(d, True)
     if p.returncode: return np.zeros((216, 384, 3), int), [(0, 0, 'rc %d' % p.returncode)]
     log = p.stderr.decode('latin-1')
@@ -62,7 +62,7 @@ FORMULAE = 'HOME SQRT DOWN DOWN DOWN EXE'
 def example(tool): return Q(tool) + ' OK TOOLS OK UP OK'                        # a tool of Computer Science with its example, worked out
 CHEM = Q('CHEMISTRY') + ' EXE EXE EXE TOOLS 1'
 PAGES = {'a note': (MY + 'DOWN OK', {}), 'a table': (MY + 'DOWN DOWN OK', {}), 'Computer Science': (example('TRUTH TABLE'), {}),
-         'Computer Science, a drawing': (example('DIJKSTRA'), {}), 'a science note': (CHEM, {}), 'a data table': (Q('INFRARED') + ' OK', {}), 'Help': (Q('HELP') + ' OK', {}),
+         'Computer Science, a drawing': (example('DIJKSTRA'), {}), 'a science note': (CHEM, {}), 'a data table': (Q('INFRARED') + ' OK', {}), 'Help': (Q('HELP') + ' OK DOWN DOWN DOWN DOWN DOWN OK', {}),
          'Statistics in Words': (FORMULAE + ' DOWN' * 6 + ' EXE DOWN EXE', dict(SIM_BOARD=1)), 'Large Data Set': (FORMULAE + ' DOWN' * 6 + ' EXE EXE', dict(SIM_BOARD=1))}
 SIGN = (slice(0, 22), slice(310, 384))                                          # where the sign is
 def greys(a):

@@ -183,8 +183,8 @@ check('settings: CG100P.CFG: every value where 1.0.0 to 1.1.0 had it (%d of them
 
 # 4. help -------------------------------------------------------------------------------------------------
 deg, rad = sim('1')[0], sim('1', SIM_RAD='1')[0]
-check('help: Deg in Degree', bar(sim('1 SHIFT TOOLS')[0]) == bar(deg) and bar(deg) != bar(rad))
-check('help: Rad in Radian', bar(sim('1 SHIFT TOOLS', SIM_RAD='1')[0]) == bar(rad))
+check('help: Deg in Degree', bar(sim('1 SHIFT TOOLS OK', SIM_HELP='1')[0]) == bar(deg) and bar(deg) != bar(rad))
+check('help: Rad in Radian', bar(sim('1 SHIFT TOOLS OK', SIM_RAD='1', SIM_HELP='1')[0]) == bar(rad))
 
 print('v110fixtest: passed %d of %d' % (passed, total))
 sys.exit(0 if passed == total else 1)

@@ -83,7 +83,7 @@ TASKS = [
     ('Question on HOME', 5, '"j" UP OK DOWN OK', ['CG100+', 'Question on HOME'], ''),
     ('My Subjects', 4, '"j" UP OK OK', ['My Subjects', 'A-level Maths'], ''),
     ('The tour again', 2, 'TOOLS 3', ['Welcome to CG100+'], ''),
-    ('Help', 2, 'TOOLS 4', ['CG100+ Help'], ''),
+    ('Help, switched on', 6, 'CATALOG "help" OK OK HOME TOOLS 4', ['CG100+ Help', 'Typing'], ''),
     ('Back to Casio', 2, 'TOOLS OK', [], ''),
     ('The app used before', 3, '5 HOME HOME', ['Recent', 'Graph&Table'], ''),
     ('Link, for the cable', 2, 'LEFT OK', ['Link', 'USB Flash', 'Screen Receiver (Beta)'], ''),
@@ -132,9 +132,9 @@ for (name, most, k, want, *_), rc, got, ck, cwant, cas in done:
 #--- the same thing the same way
 def last(k, **kw): return run(keys(k), **kw)[1]
 r = last('TOOLS')
-check('HOME TOOLS lists what had no row', r[:5] == ['Tools', 'Exit CG100+', 'Search', 'Welcome Tour', 'CG100+ Help'], r)
+check('HOME TOOLS lists what had no row (Help only when it is on: V200ONB)', r[:4] == ['Tools', 'Exit CG100+', 'Search', 'Welcome Tour'] and 'CG100+ Help' not in r, r)
 r = last('5 HOME TOOLS')
-check('... and Recent Apps once there is one', r[5:6] == ['Recent Apps'], r)
+check('... and Recent Apps once there is one', r[4:5] == ['Recent Apps'], r)
 r = last('1 #2+3 EXE TOOLS 5')
 check('Show Working with none to show says so', any('No working' in t for t in r), r)
 r = last('"j" UP OK DOWN OK HOME OK')
