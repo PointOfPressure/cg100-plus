@@ -80,6 +80,7 @@ static bool sm_one_in(double const *x, double const *f, int n, sm_one_t *o, sm_p
     for(int i = 0; i < n && m < SM_MAX; i++) {
         double w = f ? f[i] : 1;
         if(w < 0 || work_stop()) return false;
+        work_done(i, n);
         int j = m++;
         while(j > 0 && p[j - 1].x > x[i]) { p[j] = p[j - 1]; j--; }
         p[j].x = x[i];
@@ -298,6 +299,7 @@ static bool sm_regress_in(int type, int n, double const *xi, double const *yi,
         double gap = xmax - xmin;
         for(int i = 0; i < n && !work_stop(); i++)
             for(int j = 0; j < n; j++) {
+                if(!j) work_done(i, 10 * n);
                 double d = fabs(xi[i] - xi[j]);
                 if(d > 0 && d < gap) gap = d;
             }
@@ -305,12 +307,14 @@ static bool sm_regress_in(int type, int n, double const *xi, double const *yi,
         double best = 1e300, bb = lo;
         int steps = 400;
         for(int i = 0; i <= steps && !work_stop(); i++) {
+            work_done(56 + i, 616);         /* (the search is steps + 2 * 80 fits, what was before it a tenth) */
             double b = lo + (hi - lo) * i / steps, s = sm_sin_at(n, X, Y, b, co);
             if(s < best * (1 - 1e-9)) { best = s; bb = b; }
         }
         double step = (hi - lo) / steps;
         double a = bb - step > lo ? bb - step : lo, c = bb + step < hi ? bb + step : hi;
         for(int i = 0; i < 80 && !work_stop(); i++) {
+            work_done(456 + 2 * i, 616);
             double m1 = a + (c - a) / 3, m2 = c - (c - a) / 3;
             if(sm_sin_at(n, X, Y, m1, co) < sm_sin_at(n, X, Y, m2, co)) c = m2;
             else a = m1;
@@ -343,6 +347,7 @@ static bool sm_regress_in(int type, int n, double const *xi, double const *yi,
         double lam = 1e-3, cur = 1e300;
         for(int it = 0; it < 300; it++) {
             if(work_stop()) return false;
+            work_done(it, 300);
             double M[3][4] = { { 0 } }, sse = 0;
             for(int i = 0; i < n; i++) {
                 double u = exp(-p[1] * X[i]), den = 1 + p[0] * u, r = Y[i] - p[2] / den;

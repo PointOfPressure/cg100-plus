@@ -773,18 +773,23 @@ static void eq_leaf(int u, int v, int s, int r, double lo, double hi)
         }
     else if(r > 0 && !n && !(r & EV_BOX_JUMP) && ok[0] && ok[1] && ok[2] && ok[3] && !eq_coarse) eq_thin(u, v, s, f);
 }
+/* the loading bar: how much of the window is settled, of eq_all (dots) */
+static int eq_done, eq_all;
+static void eq_settled(int s) { eq_done += s * s; work_done(eq_done >> 4, eq_all >> 4); }
 static void eq_cell(int u, int v, int s)
 {
     double lo = 0, hi = 0;
     if(eq_only.on && (u > eq_only.x1 || u + s < eq_only.x0 || v > eq_only.y1 || v + s < eq_only.y0)) return;
     if(s > 12 ? work_stop() : work_halted()) return;        /* V200STOP */
     int r = ev_box(eq_txt, eq_col_x(u), eq_col_x(u + s), eq_row_y(v + s), eq_row_y(v), &lo, &hi);
-    if(!r || (r > 0 && (neg(hi) || neg(-lo)))) return;
+    if(!r || (r > 0 && (neg(hi) || neg(-lo)))) { if(s >= 12) eq_settled(s); return; }
+    int const all = s;
     bool leaf = s <= (eq_coarse ? 12 : 6);         /* boxes of 6 (in quarters of 3: their corners are cheaper than their own boxes) */
     if(r >= 0 || !leaf) s /= 2;
     for(int k = 0; k < (r < 0 && leaf ? 1 : 4); k++)
         if(leaf) eq_leaf(u + (k & 1) * s, v + (k >> 1) * s, s, r, lo, hi);
         else eq_cell(u + (k & 1) * s, v + (k >> 1) * s, s);
+    if(all == 12) eq_settled(12);
 }
 /* an inequality: the dots u..u+s-1, v..v+s-1 where it holds, set in eq_bits */
 static bool holds(int rel, double a, double b);
@@ -812,9 +817,9 @@ static void eq_fill(int u, int v, int s)
     if(eq_only.on && (u > eq_only.x1 || u + s <= eq_only.x0 || v > eq_only.y1 || v + s <= eq_only.y0)) return;
     int ex = 2 * (u - PX0), ey = 2 * (v - PY0);
     int r = ev_box(eq_txt, gx_at(ex), gx_at(ex + 2 * s), gy_at(ey + 2 * s), gy_at(ey), &lo, &hi);
-    if(!r) return;
+    if(!r) { if(s >= 8) eq_settled(s); return; }
     bool all = r == EV_BOX_OK && holds(eq_rel, lo, 0) && holds(eq_rel, hi, 0);
-    if(r == EV_BOX_OK && !all && !holds(eq_rel, lo, 0) && !holds(eq_rel, hi, 0)) return;
+    if(r == EV_BOX_OK && !all && !holds(eq_rel, lo, 0) && !holds(eq_rel, hi, 0)) { if(s >= 8) eq_settled(s); return; }
     if(!all && s == 4 && eq_coarse) all = eq_pt(gx_at(ex + 4), gy_at(ey + 4), &f) && holds(eq_rel, f, 0);
     else if(!all && s == 4) {
         for(int k = 0; k < 16; k++) {
@@ -828,8 +833,10 @@ static void eq_fill(int u, int v, int s)
     if(!all) {
         s /= 2;
         for(int k = 0; k < 4; k++) eq_fill(u + (k & 1) * s, v + (k >> 1) * s, s);
+        if(s == 4) eq_settled(8);
         return;
     }
+    if(s >= 8) eq_settled(s);
     for(int b = v; b < v + s && b <= PY1; b++) eq_span(eq_bits, b - PY0, u - PX0, u + s <= PX1 ? u + s - PX0 : PX1 + 1 - PX0);
 }
 /* V200EQFAST: a row with only x (cos(x)^2=sin(x)^2) is the same in every band of 48 rows, one with only Y in every 48 columns:
@@ -872,7 +879,9 @@ static bool eq_walk(int i)
     int tab = 2 * (FR_W + FR_H + 4 * EQ_OVER) * sizeof *eq_tab;
     if((eq_tab = malloc(tab))) memset(eq_tab, 0xff, tab);       /* (NAN: not yet) */
     if((eq_thins = malloc(sizeof *eq_thins))) memset(eq_thins, 0xff, sizeof *eq_thins);
-    int letters = ev_box_hold(eq_txt);
+    int letters = ev_box_hold(eq_txt), across = (PX1 - PX0 + 48) / 48 * 48, down = (PY1 - PY0 + 48) / 48 * 48;
+    eq_done = 0;
+    eq_all = letters == 1 ? across * 48 : letters == 2 ? 48 * down : across * down;
     eq_band = letters == 1 || letters == 2 ? malloc(EQ_BAND * sizeof *eq_band) : NULL;
     if(eq_band) eq_bands(letters);
     else for(int v = PY0; v <= PY1; v += 48)
@@ -1073,6 +1082,7 @@ static void et_start_now(int fi)
     /* from the window's middle row out, the first point on the curve */
     double x = gt_col_x((GX0 + GX1) / 2);
     for(int k = 0; k < 2 * GH && !et.ok; k++) {
+        work_done(k, 2 * GH);
         double y = frac_row_y((GY0 + GY1) / 2 + (k & 1 ? -(k + 1) / 2 : k / 2)), xx = x;
         et.ok = et_snap(&xx, &y, 0) && fabs(gt_sx(xx) - gt_sx(x)) < GW / 2;
         if(et.ok) et.x = xx, et.y = y;
@@ -1084,6 +1094,7 @@ static void et_start(int fi)
 {
     if(work_leaving) return;
     work_begin();
+    work_meter(METER_LEFT);
     et_start_now(fi);
     work_leave(work_end());
 }
@@ -1243,6 +1254,7 @@ static void fill_line(uint8_t *bits, int i, int w, int h, double *rows, int ever
     double v = 0;
     for(int c = c0; c <= c1; c++) {
         if(work_stop()) return;
+        work_done(c - c0, c1 - c0 + 1);
         if((c - c0) % every == 0) v = y_t ? gt_fval(i, fill_at(true, c, rows), &ok) : gt_eval(gt_fn[i].e, 24, fill_at(false, c, rows), &ok);
         if(!ok) continue;
         bool first = holds(rel, fill_at(!y_t, 0, rows), v), last = holds(rel, fill_at(!y_t, n - 1, rows), v);
@@ -1301,7 +1313,9 @@ static void shade_inequalities(void)
         }
         if(!eq) {
             gt_memo(true);
+            work_span_t was = work_part(j, j + 1, m);
             fill_line(bits, ineq[j], w, h, rows, gt_pan_quick && !eq_only.on ? 3 : 1);
+            work_whole(was);
             gt_memo(false);
         }
         eq_coarse = gt_pan_quick && !eq_only.on;
@@ -1309,8 +1323,12 @@ static void shade_inequalities(void)
             eq_prep(ineq[j]);
             ev_box_hold(eq_txt);
             eq_bits = eq_part ? memset(all + m * nb, 0, nb) : bits;
+            work_span_t was = work_part(eq_parts * j + eq_part, eq_parts * j + eq_part + 1, eq_parts * m);
+            eq_done = 0;
+            eq_all = ((PX1 - PX0) / 64 + 1) * ((PY1 - PY0) / 64 + 1) * 4096;
             for(int v = PY0; v <= PY1; v += 64)
                 for(int u = PX0; u <= PX1; u += 64) eq_fill(u, v, 64);
+            work_whole(was);
             for(int k = 0; eq_part && k < nb; k++) bits[k] &= eq_bits[k];
             ev_box_hold(NULL);
         }
@@ -1798,6 +1816,7 @@ static void cv_draw(int t0, int dt, bool dots)
     }
     bool trust = n >= 5;
     for(int s = 0; s + 1 < n; s++) {
+        work_done(s, n);
         int a8 = (t0 + s * dt) * 256, b8 = a8 + dt * 256, ra8 = r[s], rb8 = r[s + 1];
         bool ha = has[s] & 1, hb = has[s + 1] & 1;
         if(!ha && !hb) { ln_lift(); continue; }
@@ -1845,8 +1864,12 @@ bool gt_ln_curve(ln_fn_t at, bool upright, uint16_t c, int style)
     cv.fn = at; cv.swap = upright;
     cv.lo = (upright ? PX0 : PY0) - 4; cv.hi = (upright ? PX1 : PY1) + 4;
     sn.n = upright ? (PY1 - PY0) / 3 + 1 : (CX1 - CX0) / 3 + 1;
-    for(int k = 0; k < sn.n; k++) sn.ok[k] = cv_at(upright ? PY1 - 3 * k : CX0 + 3 * k, &sn.v[k]);
+    work_span_t was = work_part(0, 3, 4);
+    for(int k = 0; k < sn.n; k++) { work_done(k, sn.n); sn.ok[k] = cv_at(upright ? PY1 - 3 * k : CX0 + 3 * k, &sn.v[k]); }
+    work_whole(was);
+    work_part(3, 4, 4);
     cv_draw(upright ? PY1 : CX0, upright ? -3 : 3, gt_set.plot_type && style != GT_DOT);
+    work_whole(was);
     ln_end();
     cv.fn = NULL;
     return true;
@@ -1859,8 +1882,12 @@ static bool smooth_y(int i, uint16_t c, int style)
     cv.lo = PY0 - 4; cv.hi = PY1 + 4;
     samp_begin(i);
     memo_on = true; memo_e = NULL;
-    for(int x = CX0; x <= CX1; x += 3) { double v; samp_val(i, x, &v); }
+    work_span_t was = work_part(0, 3, 4);
+    for(int x = CX0; x <= CX1; x += 3) { double v; work_done(x - CX0, CX1 - CX0); samp_val(i, x, &v); }
+    work_whole(was);
+    work_part(3, 4, 4);
     cv_draw(CX0, 3, gt_set.plot_type && style != GT_DOT);
+    work_whole(was);
     ln_end();
     samp_end(i);
     memo_on = false;
@@ -1876,6 +1903,7 @@ static void y_curve(int i, uint16_t c, int style)
     samp_begin(i);
     for(int x = CX0; x <= CX1; x += 3) {
         double r = 0;
+        work_done(x - CX0, CX1 - CX0);
         bool ok = samp_row(i, x, &r);
         int s = (x - CX0) / 3;
         /* Dot, and Settings > Draw Type > Plot, join nothing: a dot at every
@@ -1972,6 +2000,7 @@ static void pt_draw(double lo, double hi, double pitch)
     double before = 0;                  /* how much the curve turned at p[0] */
     bool alone = true;                  /* nothing drawn from p[1] yet */
     for(int k = 0; k <= n; k++) {
+        work_done(k, n);
         bool cut = false;               /* p[1] and p[2] are on two branches */
         p[2].ok = false;
         if(k < n) {
@@ -2018,6 +2047,7 @@ static bool smooth_other(int i)
         sn.n = (PY1 - PY0) / 3 + 1;
         for(int k = 0; k < sn.n; k++) {
             bool ok;
+            work_done(k * 3, sn.n * 4);
             sn.v[k] = gt_eval(f->e, 24, gt_row_y(PY1 - 3 * k), &ok);
             sn.ok[k] = ok;
         }
@@ -2263,11 +2293,16 @@ static void mod_curves(void)
         if(gt_moves(i)) { if(gt_yfn(i)) y_curve(i, gt_fcol(i), gt_fn[i].style); else other_curve(i); }
 }
 
+static int row_parts(int i) { return !gt_fn[i].on || !gt_fn[i].type || m2_empty(gt_fn[i].e) ? 0 : gt_fn[i].type == GT_EQ ? 6 : gt_yfn(i) ? 2 * gt_members(i) : 2; }
 static uint32_t moved_key;
 static bool drawn;                  /* it wasn't the kept picture */
 static void draw_graph_now(void)
 {
     bool mf = mod_fast();
+    /* the loading bar's parts: the shaded inequalities, the rows, a data graph's or an app's own */
+    enum { DATA_PARTS = 4 };
+    int rows = 0, parts = 0;
+    work_span_t const whole = work_part(0, 1, 1);
     anim_view();                /* V200ANIMALL */
     if(!mf && graph_kept()) goto over;
     eval_wrote = 0;
@@ -2286,7 +2321,12 @@ static void draw_graph_now(void)
     if(gt_under_draw) gt_under_draw();
     eq_shown = shade_shown = 0;
     ax_n = 0;
+    for(int i = 0; i < gt_nfn && !gt_points_mode; i++) if(ineq_row(i)) rows += row_parts(i);
+    parts = rows + DATA_PARTS * ((gt_data_draw != NULL) + (gt_extra_draw != NULL));
+    for(int i = 0; i < gt_nfn; i++) parts += row_parts(i);
+    work_part(0, rows, parts);
     if(!gt_points_mode) shade_inequalities();
+    work_whole(whole);
     if(gt_shade_fn >= 0 && gt_shade_fn < gt_nfn && gt_shade_fn2 < gt_nfn) shade_area();
     if(gt_data_under) gt_data_under();
     double kx = (GX1 - GX0) / (gt_xmax - gt_xmin), ky = (GY1 - GY0) / (gt_ymax - gt_ymin);
@@ -2512,7 +2552,12 @@ static void draw_graph_now(void)
     else
     for(int pass = 0; pass < 2; pass++)       /* the highlighted graphs go on top */
     for(int i = 0; i < gt_nfn; i++) {
-        if(pass == 0 && gt_fn[i].on && gt_fn[i].type && !m2_empty(gt_fn[i].e) && !(mf && gt_moves(i))) other_curve(i);
+        if(pass == 0 && gt_fn[i].on && gt_fn[i].type && !m2_empty(gt_fn[i].e) && !(mf && gt_moves(i))) {
+            work_part(rows, rows + row_parts(i), parts);
+            other_curve(i);
+            work_whole(whole);
+            if(!gt_yfn(i)) rows += row_parts(i);
+        }
         if(!gt_yfn(i) || (mf && gt_moves(i))) continue;
         /* (speed: the picked graphs are drawn again over the kept picture,
            below; here every graph goes in its own colour, in one pass) */
@@ -2522,11 +2567,19 @@ static void draw_graph_now(void)
         int nm = gt_members(i), keep_m = gt_member;
         for(int m = 0; m < nm; m++) {
             gt_member = m;
+            work_part(rows, rows + 2, parts);
             y_curve(i, gt_member_col(i, m), gt_fn[i].style);
+            work_whole(whole);
+            rows += 2;
         }
         gt_member = keep_m;
     }
-    if(gt_data_draw) gt_data_draw();         /* V110KEYS */
+    if(gt_data_draw) {                  /* V110KEYS */
+        work_part(rows, rows + DATA_PARTS, parts);
+        gt_data_draw();
+        work_whole(whole);
+        rows += DATA_PARTS;
+    }
     if(paste_e && gt_nfn < NFUNC && !gt_points_mode && !split_draw && !gt_split_live) {      /* KEYS1: the pasted graph */
         int i = gt_nfn++;
         gt_fn[i] = (func_t){ .e = paste_e, .e2 = NULL, .on = true, .type = GT_Y, .rel = 0, .colour = GT_CYCLE[0] };
@@ -2561,7 +2614,9 @@ over:
             y_curve(i, (uint16_t)~gt_fcol(gt_hilite), gt_fn[i].style);
             lit_over = false;
         }
+    if(drawn && parts > rows) work_part(rows, parts, parts);
     if(gt_extra_draw) gt_extra_draw();       /* V110CONIC */
+    work_whole(whole);
     /* Trace and G-Solve: dotted lines from the point to both axes */
     if(gt_guide_on) guides(gt_guide_x, gt_guide_y);
     gt_sketch_draw();
@@ -2609,9 +2664,12 @@ static void draw_graph(void)
     drawn = false;
     work_begin();
     if(gt_key_stops) work_any_key();
+    static bool rough;              /* a quick frame is on the screen: this one only makes it finer */
+    if(!gt_pan_quick && !gt_dyna && !gt_modify.on) work_meter(rough ? METER_AGAIN : METER_LEFT);
     draw_graph_now();
     int how = work_end();
     if(!how) {
+        if(drawn) rough = gt_pan_quick;
         if(drawn && !gt_pan_quick) { gt_slow = os_extras && (GT_SLOW_ALWAYS || cg_ms() - t0 >= GT_SLOW_MS); gt_stopped = false; }
         return;
     }
@@ -3597,7 +3655,9 @@ void gt_zoom(int z)
         /* the x range stays; y runs exactly from the lowest value to the highest */
         double lo = 1e300, hi = -1e300;
         work_begin();           /* V200STOP */
+        work_meter(METER_LEFT);
         for(int i = 0; i < gt_nfn; i++) {
+            work_done(i, gt_nfn);
             if(!gt_yfn(i)) continue;
             if(gt_split_live || gt_points_mode) {             /* V1APPS3 (measured): the half window's: the table's points */
                 for(int r = 0; r < gt_ntx; r++) {
@@ -3609,6 +3669,7 @@ void gt_zoom(int z)
             }
             for(int x = GX0; x <= GX1; x++) {
                 bool ok;
+                work_done(i * 32 + (x - GX0) * 32 / (GX1 - GX0), gt_nfn * 32);
                 double v = gt_fval(i, gt_col_x(x), &ok);
                 if(ok && !isnan(v) && fabs(v) < 1e50) { if(v < lo) lo = v; if(v > hi) hi = v; }
             }
@@ -3925,11 +3986,13 @@ static int find_zeros_now(int a, int b, int deriv, double *out, int max)
     static double gx_[GW + 1];
     static bool ok_[GW + 1];
     for(int i = 0; i <= cols; i++) {
+        work_done(3 * i, 4 * cols);
         gx_[i] = gfun(a, b, deriv, gt_col_x(GX0 + i), &ok_[i]);
         if(ok_[i] && fabs(gx_[i]) > scale && fabs(gx_[i]) < 1e30) scale = fabs(gx_[i]);
     }
     double tiny = 1e-9 * (scale > 1 ? scale : 1);
     for(int i = 0; i <= cols && n < max; i++) {
+        work_done(3 * cols + i, 4 * cols);
         double x = gt_col_x(GX0 + i);
         if(!ok_[i]) continue;
         if(gx_[i] == 0) { out[n++] = x; continue; }
@@ -3981,6 +4044,7 @@ static int find_zeros(int a, int b, int deriv, double *out, int max)
 {
     if(work_leaving) return 0;
     work_begin();
+    work_meter(METER_LEFT);
     int r = find_zeros_now(a, b, deriv, out, max);
     solve_leave(work_end());
     return r;
@@ -3996,8 +4060,9 @@ static int find_turns_now(int a, double *out, int max)
     int n = 0, cols = GX1 - GX0;
     static double v_[GW + 1];
     static bool ok_[GW + 1];
-    for(int i = 0; i <= cols; i++) v_[i] = gt_fval(a, gt_col_x(GX0 + i), &ok_[i]), ok_[i] = ok_[i] && !isnan(v_[i]);
+    for(int i = 0; i <= cols; i++) work_done(3 * i, 4 * cols), v_[i] = gt_fval(a, gt_col_x(GX0 + i), &ok_[i]), ok_[i] = ok_[i] && !isnan(v_[i]);
     for(int i = 1; i < cols && n < max; i++) {
+        work_done(3 * cols + i, 4 * cols);
         if(!(ok_[i - 1] && ok_[i] && ok_[i + 1])) continue;
         double d1 = v_[i] - v_[i - 1], d2 = v_[i + 1] - v_[i];
         if(!((d1 > 0 && d2 <= 0) || (d1 < 0 && d2 >= 0))) continue;
@@ -4028,6 +4093,7 @@ static int find_turns(int a, double *out, int max)
 {
     if(work_leaving) return 0;
     work_begin();
+    work_meter(METER_LEFT);
     int r = find_turns_now(a, out, max);
     solve_leave(work_end());
     return r;
@@ -4132,6 +4198,7 @@ static double simpson(int fi, double lo, double hi, bool *ok)
     double h = (hi - lo) / N, sum = 0;
     *ok = true;
     for(int i = 0; i <= N; i++) {
+        work_done(i, N);
         bool o;
         double v = gt_fval(fi, lo + i * h, &o);
         if(!o) { *ok = false; return 0; }
@@ -4153,11 +4220,16 @@ static int calc_rad_fn(int fi)
 static double calc_area_now(int fi, double lo, double hi, bool *ok, bool *rad)
 {
     int was = calc_rad_fn(fi);
+    bool two = was != ev_angle;
+    work_span_t part = work_part(0, 1, 1 + two);
     double a = simpson(fi, lo, hi, ok);
-    if(was != ev_angle) {
+    work_whole(part);
+    if(two) {
         ev_angle = was;
         bool o2;
+        work_part(1, 2, 2);
         double a2 = simpson(fi, lo, hi, &o2);
+        work_whole(part);
         if(*ok && (!o2 || fabs(a - a2) > 1e-9 * (fabs(a) > 1 ? fabs(a) : 1))) *rad = true;
     }
     return a;
@@ -4166,6 +4238,7 @@ static double calc_area(int fi, double lo, double hi, bool *ok, bool *rad)
 {
     if(work_leaving) return 0;
     work_begin();
+    work_meter(METER_LEFT);
     double r = calc_area_now(fi, lo, hi, ok, rad);
     solve_leave(work_end());
     return r;
@@ -4248,6 +4321,7 @@ static int area_parts_now(int fi, double lo, double hi, double *x, double *part)
     double px = lo, pv = gt_fval(fi, lo, &o);
     if(!o) pv = NAN;
     for(int k = 1; k <= 600 && n < AREA_MAX; k++) {
+        work_done(k, 1200);
         double t = lo + (hi - lo) * k / 600, v = gt_fval(fi, t, &o);
         if(!o) v = NAN;
         if(v == 0 && k < 600) continue;         /* exactly on the axis: the last value off it is kept (px, pv) */
@@ -4266,7 +4340,9 @@ static int area_parts_now(int fi, double lo, double hi, double *x, double *part)
     }
     for(int j = 0; j <= n && n; j++) {
         bool ok = true;
+        work_span_t was = work_part(n + 1 + j, n + 2 + j, 2 * n + 2);
         part[j] = simpson(fi, j ? x[j - 1] : lo, j < n ? x[j] : hi, &ok);
+        work_whole(was);
         if(!ok) n = 0;
     }
     ev_angle = was;
@@ -4276,6 +4352,7 @@ static int area_parts(int fi, double lo, double hi, double *x, double *part)
 {
     if(work_leaving) return 0;
     work_begin();
+    work_meter(METER_LEFT);
     int r = area_parts_now(fi, lo, hi, x, part);
     solve_leave(work_end());
     return r;
@@ -4305,11 +4382,19 @@ static void area_sign(int x, int y)
 static void integral_of(int fi, int fb, double lo, double hi, double size)
 {
     bool ok, ok2 = true, rad = false;
+    if(work_leaving) return;
+    work_begin();               /* (V200EQFAST: one loading bar for all of it) */
+    work_meter(METER_LEFT);
+    work_span_t was = work_part(0, 1, 3);
     double area = calc_area(fi, lo, hi, &ok, &rad);                 /* UX7 */
+    work_whole(was);
+    work_part(1, 3, 3);
     if(fb >= 0) area -= calc_area(fb, lo, hi, &ok2, &rad);
     ok = ok && ok2;
     double cx_[AREA_MAX], part[AREA_MAX + 1];
     int ncross = fb < 0 && ok ? area_parts(fi, lo < hi ? lo : hi, lo < hi ? hi : lo, cx_, part) : 0;    /* PFIX3 */
+    work_whole(was);
+    solve_leave(work_end());
     key_wait_release();
     while(1) {
         gt_no_tabs = true;
@@ -4516,12 +4601,17 @@ static void integral_between(int kind, int fa, int fb)
        counts as positive */
     double size = 0;
     bool ok = true, ok2 = true, rad;
+    work_begin();
+    work_meter(METER_LEFT);
     for(int i = 0; i < iv.at; i++) {
         if(bnd[i].x < iv.a) continue;
+        work_span_t was = work_part(i, i + 1, iv.at);
         double p = calc_area(fa, bnd[i].x, bnd[i + 1].x, &ok, &rad);
         if(kind != 1 && fb >= 0) p -= calc_area(fb, bnd[i].x, bnd[i + 1].x, &ok2, &rad);
         size += fabs(p);
+        work_whole(was);
     }
+    solve_leave(work_end());
     integral_of(fa, kind != 1 ? fb : -1, iv.a, bnd[iv.at].x, size);
 }
 
@@ -4574,9 +4664,11 @@ static void gsolve_r(int kind, int fi)
         if(!gt_ask_number("r:", &v, -1, gt_draw_bare)) return;
         double step = tpitch / 4, tp = tmin, x, y, rp = 0;
         work_begin();           /* V200STOP */
+        work_meter(METER_LEFT);
         bool okp = tpitch > 0 && t_point(fi, tp, &x, &y, &rp);
         for(int i = 1; tpitch > 0 && n < 64 && tmin + i * step <= tmax + step / 2; i++) {
             double t = tmin + i * step, r;
+            work_done((int)(100 * i * step / (tmax - tmin + step)), 100);
             if(t > tmax) t = tmax;
             bool ok = t_point(fi, t, &x, &y, &r);
             if(ok && okp && (rp - v == 0 || (rp - v < 0) != (r - v < 0))) {
@@ -4629,6 +4721,7 @@ static bool window_asymptote_now(int fi, double *ax)
     bool okp = false, gap = false;
     double vp = 0;
     for(int i = 0; i <= GX1 - GX0; i++) {
+        work_done(i, GX1 - GX0);
         double x = gt_col_x(GX0 + i);
         bool ok;
         double v = gt_fval(fi, x, &ok);
@@ -4644,6 +4737,7 @@ static bool window_asymptote(int fi, double *ax)
 {
     if(work_leaving) return false;
     work_begin();
+    work_meter(METER_LEFT);
     bool r = window_asymptote_now(fi, ax);
     solve_leave(work_end());
     return r;
@@ -4809,6 +4903,7 @@ static int kp_asymptotes(int fi, double *out, int max)
     if(!v_) return 0;
     bool *ok_ = (bool *)(v_ + GW + 1);
     for(int i = 0; i <= cols; i++) {
+        work_done(3 * i, 4 * cols);
         v_[i] = gt_fval(fi, gt_col_x(GX0 + i), &ok_[i]);
         ok_[i] = ok_[i] && isfinite(v_[i]);
     }
@@ -4851,8 +4946,12 @@ static void kp_compute_now(int fi)
     kp_m = gt_member;
     if(!kp && !(kp = malloc(KP_N * sizeof *kp))) { memo_on = memo_was; return; }
     double h = kp_h(), c[64], as[16];
-    int na = kp_asymptotes(fi, as, 16);
-    int m = find_turns(fi, c, 64);
+    int others = 0, at = 0;
+    for(int j = 0; j < gt_nfn && gt_members(fi) <= 1; j++) others += j != fi && gt_yfn(j) && gt_members(j) <= 1;
+#define KP_PART(what) do { work_span_t was = work_part(at, at + 1, 3 + others); at++; what; work_whole(was); } while(0)
+    int na, m;
+    KP_PART(na = kp_asymptotes(fi, as, 16));
+    KP_PART(m = find_turns(fi, c, 64));
     for(int i = 0; i < m; i++) {
         bool ok, okl, okr, by = false;
         double x = c[i], ax;
@@ -4874,12 +4973,12 @@ static void kp_compute_now(int fi)
         }
         kp_add(x, isMax ? KP_MAX : KP_MIN, -1);
     }
-    m = find_zeros(fi, -1, 0, c, 64);
+    KP_PART(m = find_zeros(fi, -1, 0, c, 64));
     for(int i = 0; i < m; i++) kp_add(c[i], KP_ROOT, -1);
     if(gt_members(fi) <= 1)
         for(int j = 0; j < gt_nfn; j++) {
             if(j == fi || !gt_yfn(j) || gt_members(j) > 1) continue;
-            m = find_zeros(fi, j, 0, c, 64);
+            KP_PART(m = find_zeros(fi, j, 0, c, 64));
             for(int i = 0; i < m; i++) kp_add(c[i], KP_ISECT, j);
         }
     if(gt_xmin <= 0 && gt_xmax >= 0) {
@@ -4910,6 +5009,7 @@ static void kp_compute_now(int fi)
 static bool kp_compute(int fi)
 {
     work_begin();
+    work_meter(METER_LEFT);
     kp_compute_now(fi);
     if(!work_end()) return true;
     nkp = 0;
@@ -5082,6 +5182,7 @@ static int eq_gsolve(int kind, int fi, int fb, double *xs, double *ys)
     gq_xs = xs; gq_ys = ys; gs_n = 0; gs_kind = kind;
     eq_out = gs_piece;
     work_begin();               /* V200STOP */
+    work_meter(METER_LEFT);
     eq_walk(fi);
     solve_leave(work_end());
     return gs_n;
@@ -5149,7 +5250,11 @@ static void gsolve(int kind)
     if(kind == 0 || kind == 3) n = find_zeros(fi, fb, 0, xs, 64);
     if(kind == 1 || kind == 2) {
         double c[64];
+        work_begin();           /* (V200EQFAST: one loading bar for both searches) */
+        work_meter(METER_LEFT);
+        work_span_t was = work_part(0, 2, 3);
         int m = find_turns(fi, c, 64);
+        work_whole(was);
         for(int i = 0; i < m; i++) {
             bool ok;
             double h = (gt_xmax - gt_xmin) / (GX1 - GX0);
@@ -5161,7 +5266,10 @@ static void gsolve(int kind)
             if(os_extras && near_asymptote(fi, c[i], h, &ax)) { if(!asym) asym_x = ax; asym = true; continue; }
             xs[n++] = c[i];
         }
+        work_part(2, 3, 3);
         if(os_extras && n == 0 && !asym) asym = window_asymptote(fi, &asym_x);
+        work_whole(was);
+        solve_leave(work_end());
     }
     if(kind == 4) { integral(fi); return; }
     if(kind == 5) { xs[0] = 0; n = 1; }

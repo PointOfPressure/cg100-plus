@@ -296,6 +296,22 @@ int work_end(void);
 void work_break(int how, void (*behind)(void));
 bool work_no_message(char const *t);   /* popup.c */
 void work_key_used(void);       /* keywait.c */
+/* V200EQFAST: the loading bar (busy.c), with the + on, for a graph, a search or a table that takes long: work_meter(LEFT) after
+   work_begin(), then what is done of it. The bar comes only when the pace so far says that it takes over 0.4 s in all and
+   LEFT ms more. work_done(k, n): k of n parts of the piece at hand; work_part(a, b, n): what follows is parts a to b of n,
+   until work_whole() (they nest). Inside another work nothing is counted unless that one asks for work_meter() too */
+#define METER_LEFT 250
+#define METER_AGAIN 700         /* a finer picture of what is on the screen already */
+typedef struct { int lo, hi; } work_span_t;
+void work_meter(int left);
+void work_done(int k, int n);
+work_span_t work_part(int from, int to, int of);
+void work_whole(work_span_t was);
+bool work_bar_in(uint16_t *frame);     /* theme.c: a frame is sent with the bar in it, then as it was, and the bar goes */
+void work_bar_out(uint16_t *frame, bool in);
+bool theme_panel_rows(int x0, int x1, int y0, int y1, uint16_t const *px);     /* px: DWIDTH a row, the panel's own colours */
+uint16_t const *theme_panel_now(void);          /* the frame on the panel, NULL: not kept */
+uint16_t theme_bar_accent(uint16_t on);
 static inline bool work_stop(void) { return work_on && work_look(); }
 static inline bool work_halted(void) { return work_on && work_halt; }     /* (nothing worked out now may be kept) */
 /* Deep inside an app: work_leave(work_end()): the message, over the screen as it is, then every wait gets BACK, nothing

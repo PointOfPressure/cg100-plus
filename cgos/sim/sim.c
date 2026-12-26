@@ -430,6 +430,9 @@ extern bool anim_on(void) __attribute__((weak));
 extern bool anim_viewed, anim_at_once;
 static uint16_t anim_pan[DWIDTH * DHEIGHT];
 static int anim_n, anim_steps;
+int work_bar_at(void) __attribute__((weak));
+static void frame_sent(void);
+static uint16_t *bar_f;
 static void anim_shot(void)
 {
     char const *d = getenv("SIM_ANIMDIR");
@@ -512,6 +515,7 @@ uint16_t const *theme_ready_frame(void) { return theme_cur ? sim_panel : gint_vr
 static void sim_anim(void)
 {
     uint16_t const *f = theme_cur ? sim_panel : gint_vram;
+    if(work_bar_in && work_bar_in((uint16_t *)f)) { bar_f = (uint16_t *)f; if(theme_cur) theme_dirty(FR_Y + 20, FR_Y + 22); }
     if(&start_due && start_due) start_play(f);
     anim_steps = 0;
     if(held_ms) sim_now += env_ms("SIM_DRAWMS");
@@ -552,8 +556,21 @@ void caret_shown(int x, int y, int w, int h, int level)
     anim_sent = 0;
     anim_shot();
 }
+/* V200EQFAST: the loading bar (busy.c). SIM_BARLOG=1: "BAR ms done" for each time its rows are sent (done: how many columns are the
+   accent's, in tenths of a percent; -1: it is gone); SIM_ANIMDIR has them as the others' steps */
+bool work_bar_in(uint16_t *f) __attribute__((weak));
+void work_bar_out(uint16_t *f, bool in) __attribute__((weak));
+uint16_t const *theme_panel_now(void) { return theme_cur ? sim_panel : NULL; }
+bool theme_panel_rows(int x0, int x1, int y0, int y1, uint16_t const *px)
+{
+    for(int y = y0; y <= y1; y++) memcpy(anim_pan + DWIDTH * y + x0, px + DWIDTH * (y - y0) + x0, (x1 - x0 + 1) * 2);
+    if(getenv("SIM_BARLOG")) fprintf(stderr, "BAR %u %d %d %d %d\n", cg_ms(), work_bar_at(), x0, x1, y0);
+    anim_shot();
+    return true;
+}
 extern bool work_leaving __attribute__((weak));
-void dupdate(void) { static int ll = -1; if(&work_leaving && work_leaving) return; if(caret_restore) caret_restore(); if(ll < 0) ll = getenv("SIM_LANGLOG") != NULL; if(row_check()) memcpy(row_sent, gint_vram, sizeof row_sent); if(ll) fprintf(stderr, "LANGFRAME\n"); if(batt_frame) batt_frame(); /* BAT2: as theme.c's */ cost_frames++; pz_frames++; if(theme_cur) panel_frame(); /* THEME1/THEME2: as the calculator's (theme.c) */ if(anim_frame) sim_anim(); }
+void dupdate(void) { bar_f = NULL; frame_sent(); if(bar_f) work_bar_out(bar_f, true); }
+static void frame_sent(void) { static int ll = -1; if(&work_leaving && work_leaving) return; if(caret_restore) caret_restore(); if(ll < 0) ll = getenv("SIM_LANGLOG") != NULL; if(row_check()) memcpy(row_sent, gint_vram, sizeof row_sent); if(ll) fprintf(stderr, "LANGFRAME\n"); if(batt_frame) batt_frame(); /* BAT2: as theme.c's */ cost_frames++; pz_frames++; if(theme_cur) panel_frame(); /* THEME1/THEME2: as the calculator's (theme.c) */ if(anim_frame) sim_anim(); }
 /* V200HOLD (os.h): the rows sent. SIM_ROWCHECK=1: a line on stderr for each ("ROWS y0 y1"), and "ROWS MISSED y" when a row
    outside them (or in them, a column outside x0-x1) is not what the panel had */
 void os_update_rows(int y0, int y1, int x0, int x1)
