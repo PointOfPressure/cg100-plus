@@ -1,5 +1,6 @@
-/* V110MYTHEME, V200ANIM: menu animations (System > Display Settings > Menu Animations; never in Battery Saver or with
-   the extras off).
+/* V110MYTHEME, V200ANIM: menu animations (System > Display Settings; never in Battery Saver or with the extras off). V200HOMETILE: two
+   settings: Opening Animations (what appears and closes: apps, pages, tabs, menus, popups) and Selector Animation (what moves in a screen
+   that stays: the lit row or tile, a list under it, a switch).
 
    The frame is drawn first, as always; only its way to the panel changes. The frame before it is kept (was), so every
    step is put together from the two finished pictures, pixel by pixel, in the panel's own colours: no screen draws
@@ -42,6 +43,7 @@ static box_t ring, ring_was;            /* a frame round the cell that is lit */
 static box_t pan, pan_was, lit_box, home_box, home_was, tog, settle;     /* x1 = 0: none; home_was: HOME's tile in the last frame */
 static int8_t dims, dims_was, app_was = -2;
 static int16_t theme_was = -1;
+bool anim_at_once;                      /* this frame came at once on purpose: a list's other end (the simulator tells the tests) */
 static bool shake, none, cleared, tog_on, tick, going_back;
 static uint16_t *was;                   /* the last frame, as the panel shows it */
 static bool was_ok, full_was;
@@ -106,7 +108,10 @@ void anim_back(void) { going_back = true; }
 void anim_none(void) { none = true; }
 void anim_forget(void) { was_ok = false; owed = NULL; }
 
-bool anim_on(void) { return os_extras && set_v[SI_MENUANIM] && set_v[SI_MENUANIM] < ANIM_STYLES && set_v[SI_POWERMODE] != 0; }
+static bool may(void) { return os_extras && set_v[SI_POWERMODE] != 0; }
+bool anim_opens(void) { return may() && set_v[SI_MENUANIM] && set_v[SI_MENUANIM] < ANIM_STYLES; }
+bool anim_glides(void) { return may() && set_v[SI_SELANIM] == 1; }
+bool anim_on(void) { return anim_opens() || anim_glides(); }
 
 /* how long a screen takes; the selector and the other small things take less */
 static int screen_ms(void) { int s = set_v[SI_ANIMSPEED]; return s == ANIM_FAST ? 50 : s == ANIM_RELAXED ? 180 : 90; }
@@ -306,7 +311,6 @@ typedef struct {
     uint16_t fill;                      /* the selector's own colour, between them */
     int16_t ca[ROUND], cb[ROUND];       /* the corners of a and of b: columns left out on their first rows (a button is all round) */
     int go;                             /* how far it is from a's shape to b's, of 256 */
-    int lift;                           /* the tile's picture this much higher */
     int ring;                           /* a frame this thick, not a filled box */
     bool moved;                         /* the rows moved as well: what was there before is no use */
 } sel_t;
@@ -330,6 +334,8 @@ static void over_tile(int16_t const *c, uint16_t const *src, box_t const *b, int
 }
 /* the selector's own corner on its row e: a's shape becomes b's on the way */
 static inline int sel_in(sel_t const *g, int e) { return e < ROUND ? g->ca[e] + ((g->cb[e] - g->ca[e]) * g->go + 128) / 256 : 0; }
+
+static struct { bool on; sel_t g; box_t s; } tabgl;      /* the lit tab, on its way in the tab bar */
 
 /* the box u with the selector at s */
 static void sel_draw(uint16_t const *f, sel_t const *g, box_t const *s, box_t const *u)
@@ -369,8 +375,9 @@ static void sel_draw(uint16_t const *f, sel_t const *g, box_t const *s, box_t co
                     over_tile(g->ca, gl.k[i].px + (y - k->y0) * (k->x1 - k->x0 + 1) - k->x0, k, y, l, r);
             }
             if(!g->moved && y >= g->a.y0 && y <= g->a.y1) over_tile(g->ca, o, &g->a, y, l, r);
-            int yb = y + g->lift;
-            if(yb >= g->b.y0 && yb <= g->b.y1) over_tile(g->cb, g->lift ? anim_row(f, yb) : n, &g->b, yb, l, r);
+            if(y >= g->b.y0 && y <= g->b.y1) over_tile(g->cb, n, &g->b, y, l, r);
+            /* (two tabs share the columns of the arrow between them, half of it in each picture: under the selector it is neither's) */
+            if(tabgl.on) for(int x = g->a.x0 > g->b.x0 ? g->a.x0 : g->b.x0, i = 0; i < 8; i++, x++) if(x >= l && x <= r) row_px[x] = g->fill;
         }
         anim_put(row_px + u->x0, u->x1 - u->x0 + 1);
     }
@@ -449,7 +456,8 @@ static void sel_step(uint16_t const *f, sel_t *g, box_t const *s0, box_t *s, int
     if(!memcmp(&p, s, sizeof p)) return;
     g->go = 256 - ease_fine(256, ms, all);
     box_t u = both(p, s);
-    sel_draw(f, g, s, &u);
+    if(!memcmp(s, &g->b, sizeof *s)) send_box(f, u.x0, u.y0, u.x1, u.y1);      /* (there: with the soft corners of its own picture) */
+    else sel_draw(f, g, s, &u);
 }
 
 /* The lit box among the rows y0-y1 that differ: rows whose first and last differing pixels are the selector's colour in
@@ -587,7 +595,7 @@ static bool sel_find(uint16_t const *f, uint16_t c, uint16_t page, int y0, int y
 {
     uint16_t ca = c;
     g->fill = c;
-    g->lift = g->ring = g->go = 0;
+    g->ring = g->go = 0;
     g->moved = false;
     if(home_tiles(f, g, y0, y1)) return true;
     if(!lit_beside(f, c, y0, y1, &g->a, &g->b)
@@ -655,7 +663,6 @@ static bool ring_find(uint16_t const *f, sel_t *g)
     g->a = ring_was;
     g->b = ring;
     g->ring = ring_px;
-    g->lift = 0;
     if(!ring_px) {
         box_t const *a = &g->a, *b = &g->b;
         if(meets(a, b)) return false;
@@ -698,6 +705,7 @@ static void gl_cut(sel_t const *g, box_t const *at, box_t const *way)
     }
     for(int i = 0; i < n; i++) { gl.k[i].b = c[i]; gl.k[i].px = px[i]; }
     gl.u = gl.on ? both(gl.u, &u) : u;
+    anim_stay(gl.u.y0, gl.u.y1);        /* (from here on the kept frame is one the panel doesn't show) */
     gl.on = true;
     gl.s = s;
 }
@@ -728,7 +736,8 @@ static bool glide_held(uint16_t const *f, sel_t *g)
         g->go = 256 - left / 4;
         if(memcmp(&p, &s, sizeof p)) {
             box_t e = both(p, &s);
-            sel_draw(f, g, &s, &e);
+            if(!memcmp(&s, &b, sizeof s)) send_box(f, e.x0, e.y0, e.x1, e.y1);
+            else sel_draw(f, g, &s, &e);
             hold_took(0, t);
         }
         anim_until("hold", s.x0 - b.x0, s.y0 - b.y0, hold_next());
@@ -743,11 +752,13 @@ static bool glide(uint16_t const *f, sel_t *g)
     box_t s = g->a;
     bool on = gl.on && gl.s.x1 && !none;
     if(on) s = gl.s;
-    /* the end of a list to its start: not across the screen */
-    int gap = g->b.y0 > g->a.y1 ? g->b.y0 - g->a.y1 : g->a.y0 - g->b.y1, high = g->b.y1 - g->b.y0 + 1;
-    bool wrap = gap > high && ((k == K_DOWN && g->b.y0 < g->a.y0) || (k == K_UP && g->b.y0 > g->a.y0) || (k == K_RIGHT && g->b.y1 < g->a.y0) || (k == K_LEFT && g->b.y0 > g->a.y1));
+    /* the end of a list to its start: not across the screen, and not over a page that is another one now. It is there at once: a mix of the
+       two pages melted one row's icon into another's (Sayer, 25 Dec) */
+    int gap = g->b.y0 > g->a.y1 ? g->b.y0 - g->a.y1 : g->a.y0 - g->b.y1, high = g->b.y1 - g->b.y0 + 1, other = 0;
+    for(int y = PY0; y <= PY1; y++) other += d1[y] >= 0 && !(y >= g->a.y0 - 2 && y <= g->a.y1 + 2) && !(y >= g->b.y0 - 2 && y <= g->b.y1 + 2);
+    bool wrap = (gap > high || other > high) && ((k == K_DOWN && g->b.y0 < g->a.y0) || (k == K_UP && g->b.y0 > g->a.y0) || (k == K_RIGHT && g->b.y1 < g->a.y0) || (k == K_LEFT && g->b.y0 > g->a.y1));
     if(!wrap && (k == K_RIGHT || k == K_LEFT) && g->a.y0 != g->b.y0 && ((os_cur_app < 0 && !dims) || (ring.x1 && !ring_px))) wrap = true;   /* (HOME, cards: the next row's first tile) */
-    if(wrap && (on || held)) return false;
+    if(wrap) { anim_at_once = true; return false; }
     cell.b = g->b;
     cell.c = g->fill;
     cell.app = ring.x1 ? -1 : (int8_t)os_cur_app;
@@ -755,20 +766,6 @@ static bool glide(uint16_t const *f, sel_t *g)
     box_t u = both(g->a, &g->b);
     send_rest(f, 0, H - 1, &u);
     uint32_t t0 = cg_ms();
-    if(wrap) {
-        for(int last = 0; ; ) {
-            int n = 2 + (int)(cg_ms() - t0) * 8 / all;
-            if(n >= 8) return false;
-            if(n != last) {
-                mix_box(f, g->a.x0, g->a.y0, g->a.x1, g->a.y1, n);
-                mix_box(f, g->b.x0, g->b.y0, g->b.x1, g->b.y1, n);
-                last = n;
-            }
-            anim_step("wrap", n, 0);
-            if(key_fresh_down()) return false;
-        }
-    }
-    bool lift = os_cur_app < 0 && !dims && high > 30 && high < 50;       /* HOME's tile: a little up at the end */
     box_t s0 = s;
     bool cut = false;
     while(1) {
@@ -779,32 +776,16 @@ static bool glide(uint16_t const *f, sel_t *g)
         if(key_fresh_down()) { cut = true; break; }
     }
     if(cut) { gl_cut(g, &s, &u); return true; }
-    if(lift) {
-        t0 = cg_ms();
-        for(int l = 0; ; ) {
-            int ms = (int)(cg_ms() - t0), n = ms < 24 ? 1 : ms < 56 ? 2 : ms < 80 ? 1 : 0;
-            if(!n) break;
-            if(n != l) {
-                box_t up = g->b;
-                up.y0 -= (int16_t)n; up.y1 -= (int16_t)n;
-                box_t v = both(up, &g->b);
-                v.y0 = (int16_t)(g->b.y0 - 2);
-                g->lift = n;
-                g->go = 256;
-                sel_draw(f, g, &up, &v);
-                l = n;
-            }
-            anim_step("lift", 0, -n);
-            if(key_fresh_down()) break;
-        }
-    }
     return false;
 }
 
-/* V200EDGES: a row past the page's cut edge that no frame has but as the lit one: its two colours change places */
-static void unlit(box_t const *s, uint16_t c, uint16_t page)
+/* V200EDGES: a row past the page's cut edge that no frame has but as the lit one: its two colours change places. y: which of its rows. V200HOMETILE:
+   not outside its round corners (in): they show the page (turned into the selector's colour they were four small marks beside HOME's tile) */
+static void unlit(box_t const *s, int16_t const *in, int y, uint16_t c, uint16_t page)
 {
-    for(int x = s->x0; x <= s->x1; x++) row_px[x] = row_px[x] == c ? page : row_px[x] == page ? c : row_px[x];
+    int e = edge_row(s, y), k = e < ROUND ? in[e] : 0;
+    for(int x = s->x0 + k; x <= s->x1 - k; x++) row_px[x] = row_px[x] == c ? page : row_px[x] == page ? c : row_px[x];
+    for(int x = 0; x < k; x++) row_px[s->x0 + x] = row_px[s->x1 - x] = page;       /* (nor the soft pixels between the two) */
 }
 
 /* ---- a list scrolls: its rows move and the selector stays where it is */
@@ -925,9 +906,9 @@ static bool scroll(uint16_t const *f, box_t const *d)
                 else for(int x = rx0; x <= rx1; x++) row_px[x] = page;
                 if(p == pn && lit_n) {                  /* (under the selector: the item as it was before it was lit) */
                     if(po && !lit_o) over(po, s.x0, s.x1, rx0, rx1);
-                    else unlit(&s, c, page);
+                    else unlit(&s, in_s, ny, c, page);
                 }
-                else if(p == po && lit_o) unlit(&s, c, page);
+                else if(p == po && lit_o) unlit(&s, in_s, oy, c, page);
                 if(y >= s.y0 && y <= s.y1) {
                     int near = edge_row(&s, y), in = near < ROUND ? in_s[near] : 0;
                     for(int x = s.x0 + in; x <= s.x1 - in; x++) row_px[x] = c;
@@ -1240,7 +1221,6 @@ static int crt(uint16_t const *f, go_t const *g, int ms, int all)
 }
 
 /* the bright tab goes along the bar as its page comes */
-static struct { bool on; sel_t g; box_t s; } tabgl;
 
 /* all the steps of the chosen style. Ends early at a key */
 static void go(uint16_t const *f, go_t const *g, int style)
@@ -1345,7 +1325,7 @@ static bool new_title(uint16_t const *f)
     for(int y = FR_Y; y < PY0; y++) t += d1[y] >= 0 && memcmp(was + W * y + PX0 + 40, anim_row(f, y) + PX0 + 40, 270 * 2);
     return t >= 6;
 }
-/* a short fade: a list that is somewhere else at once (its end, the next screenful), a form that moved up */
+/* a short fade: a form that moved up, a list at another letter. Never an arrow's or a page key's: rows of icons melted into each other */
 static bool melt(uint16_t const *f)
 {
     for(uint32_t t0 = cg_ms(), all = small_ms(), last = 0; ; ) {
@@ -1367,8 +1347,56 @@ static bool new_sub(void)
     return top >= 8 && 2 * n >= pan.y1 - pan.y0;
 }
 
+/* the lit tab goes along the bar */
+static bool tab_find(uint16_t const *f, int t)
+{
+    enum { X0 = 26, X1 = 357 };                 /* the tabs: beside them is an arrow, there only while there are more that way */
+    uint16_t c = theme_cur ? theme_map(0xffff, TH_ON_TAB) : 0xffff;
+    int16_t l[24], r[24];
+    int n = PY1 - t + 1;
+    if(n > 24) return false;
+    /* (above the words: one tab was lit and the other is. When the bar moved on under the lit one, it is the left one both times) */
+    uint16_t const *now = anim_row(f, t + 1), *old = was + W * (t + 1);
+    if((old[X0 + 80] == c) == (now[X0 + 80] == c) || (old[X1 - 80] == c) == (now[X1 - 80] == c)) return false;
+    memcpy(l, d0 + t, n * 2); memcpy(r, d1 + t, n * 2);
+    for(int y = t; y <= PY1; y++) {
+        uint16_t const *p = anim_row(f, y), *o = was + W * y;
+        int a = X0, b = X1;
+        while(a <= X1 && p[a] == o[a]) a++;
+        while(b > a && p[b] == o[b]) b--;
+        d0[y] = (int16_t)a; d1[y] = (int16_t)(a > X1 ? -1 : b);
+    }
+    bool there = lit_beside(f, c, t, PY1, &tabgl.g.a, &tabgl.g.b);
+    memcpy(d0 + t, l, n * 2); memcpy(d1 + t, r, n * 2);
+    if(!there) return false;
+    tabgl.s = tabgl.g.a;
+    tabgl.g.fill = c;
+    memset(tabgl.g.ca, 0, sizeof tabgl.g.ca);
+    memset(tabgl.g.cb, 0, sizeof tabgl.g.cb);
+    tabgl.g.ring = 0;
+    tabgl.g.moved = false;
+    return true;
+}
+/* ... by itself, its page there at once (Opening Animations Off) */
+static bool tab_glide(uint16_t const *f)
+{
+    int t = FR_Y + at_bottom(193), all = small_ms();
+    diff(f);
+    if(!tab_find(f, t)) return false;
+    tabgl.on = true;
+    send_rest(f, 0, t - 1, NULL);
+    for(uint32_t t0 = cg_ms(); ; ) {
+        int ms = (int)(cg_ms() - t0) + ANIM_STEP_MS;
+        if(ms >= all) return false;
+        sel_step(f, &tabgl.g, &tabgl.g.a, &tabgl.s, ms, all);
+        anim_step("tab", tabgl.s.x0 - tabgl.g.b.x0, 0);
+        if(key_fresh_down()) return false;
+    }
+}
+
 static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
 {
+    bool const opens = anim_opens(), glides = anim_glides();
     int k = os_key_last, style = set_v[SI_MENUANIM];
     go_t g = { { (int16_t)PX0, (int16_t)PY0, (int16_t)PX1, (int16_t)PY1 }, false, false, false, from };
     bool kept = was && was_ok && full_was == os_full_screen;
@@ -1378,6 +1406,7 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
     }
     box_t d = { 0, 0, 0, 0 };
     tabgl.on = false;
+    if(r && !opens) return r == AN_TAB && kept && glides && tabs ? tab_glide(f) : false;
     if(!r) {
         /* V200ANIMALL: what a key did that is no typing. (HOME's shortcut: the app comes at once, not its tile first) */
         bool go_on = fresh && !typed(k) && k != K_SHIFT && k != K_ALPHA && !(view && view_was && !dims);
@@ -1392,8 +1421,8 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
             || (go_on && !still && !lit_box.x1 && !was_lit.x1 && !ring.x1 && (k == K_LEFT || k == K_RIGHT)));
         sel_t s;
         if(held && ((page && new_page()) || settle.x1)) return false;
-        if(tick) return draw_tick(f, &d);
-        if(settle.x1 && !dims) return settle_in(f, &d);
+        if(tick) return opens ? draw_tick(f, &d) : false;
+        if(settle.x1 && !dims) return opens ? settle_in(f, &d) : false;
         /* (a tab's key: the title under the status bar can be the same) */
         if(title || (page && (new_page() || (go_on && (k == K_NEXTTAB || k == K_PREVTAB) && 2 * rows_new >= PY1 - PY0)))) {
             r = AN_PAGE;
@@ -1409,25 +1438,25 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
             if(g.from.x0 < g.r.x0) g.from.x0 = g.r.x0;
             if(g.from.x1 > g.r.x1) g.from.x1 = g.r.x1;
         }
-        else if(tog.x1 && d.y0 >= tog.y0 && d.y1 <= tog.y1 && d.x0 >= tog.x0 && d.x1 <= tog.x1) return slide_switch(f);
+        else if(!glides && !opens) return false;
+        else if(tog.x1 && d.y0 >= tog.y0 && d.y1 <= tog.y1 && d.x0 >= tog.x0 && d.x1 <= tog.x1) return glides ? slide_switch(f) : false;
         /* the lit row is where it was: the list scrolled under it (a piece of a row's picture was taken for a selector) */
-        else if(lit_box.x1 && !memcmp(&lit_box, &was_lit, sizeof lit_box) && scroll(f, &d)) return false;
+        else if(glides && lit_box.x1 && !memcmp(&lit_box, &was_lit, sizeof lit_box) && scroll(f, &d)) return false;
         /* (a shortcut's: only when both screens name what is lit in them: a number or a mark is no selector) */
-        else if((moves(k) || (lit_box.x1 && was_lit.x1)) && (ring_find(f, &s) || sel_find(f, lit_colour(), page_colour(), FR_Y, PY1, &s))) return glide(f, &s);
-        else if(scroll(f, &d)) return false;
-        else if((os_cur_app >= 0 || !at_home) && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || k == K_EXE || k == K_OK)
+        else if(glides && (moves(k) || (lit_box.x1 && was_lit.x1)) && (ring_find(f, &s) || sel_find(f, lit_colour(), page_colour(), FR_Y, PY1, &s))) return glide(f, &s);
+        else if(glides && scroll(f, &d)) return false;
+        else if(glides && (os_cur_app >= 0 || !at_home) && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || k == K_EXE || k == K_OK)
                 && lit_alone(f, &s, lit_colour(), PY0, FR_Y + at_bottom(193) - 1)) return glide(f, &s);
-        else if(!held && (k == K_UP || k == K_DOWN) && d.y1 - d.y0 > 60 && ((lit_box.x1 && was_lit.x1) || (os_cur_app < 0 && !dims))) {
-            return melt(f);             /* from one end of a long list to the other */
-        }
-        else if((k == K_OK || k == K_EXE) && os_cur_app && d.y1 - d.y0 < 26 && d.x1 - d.x0 < 200 && d.y1 - d.y0 > 3 && d.x1 - d.x0 > 3) {
+        /* V200HOMETILE: from one end of a long list to the other, the next screenful: the new page is there at once, whole */
+        else if(arrow(k)) { anim_at_once = true; return false; }
+        else if(glides && (k == K_OK || k == K_EXE) && os_cur_app && d.y1 - d.y0 < 26 && d.x1 - d.x0 < 200 && d.y1 - d.y0 > 3 && d.x1 - d.x0 > 3) {
             if(d.x1 - d.x0 < 26) return pop_in(f, &d);
             return roll(f, &d);
         }
         /* V200ANIMALL: whatever else a key made of a good part of the screen: a form that went on to its next field, a page of
            text that moved, a list at another letter. Not a line that the arrows go along or AC clears */
-        else if(!held && go_on && (rows_new > 60 || (lit_box.x1 && was_lit.x1 && memcmp(&lit_box, &was_lit, sizeof lit_box))) && k != K_AC && !(still && (k == K_LEFT || k == K_RIGHT || k == K_UP || k == K_DOWN))) return melt(f);
-        if(!r) return false;
+        else if(opens && !held && go_on && (rows_new > 60 || (lit_box.x1 && was_lit.x1 && memcmp(&lit_box, &was_lit, sizeof lit_box))) && k != K_AC) return melt(f);
+        if(!r || !opens) return false;
     }
     else if(kept && (style == ANIM_FADE || r == AN_THEME || r == AN_TAB)) diff(f);
     if(r == AN_THEME) { style = ANIM_FADE; go(f, &g, style); return false; }
@@ -1473,14 +1502,7 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
         if(tabs && (r != AN_APP || style == ANIM_SLIDE)) {
             int t = FR_Y + at_bottom(193);
             g.r.y1 = (int16_t)(t - 1);
-            if(r == AN_TAB && kept && lit_beside(f, theme_cur ? theme_map(0xffff, TH_ON_TAB) : 0xffff, t, PY1, &tabgl.g.a, &tabgl.g.b)) {
-                tabgl.on = true;
-                tabgl.s = tabgl.g.a;
-                tabgl.g.fill = theme_cur ? theme_map(0xffff, TH_ON_TAB) : 0xffff;
-                memset(tabgl.g.ca, 0, sizeof tabgl.g.ca);
-                memset(tabgl.g.cb, 0, sizeof tabgl.g.cb);
-                tabgl.g.lift = tabgl.g.ring = 0;
-            }
+            if(r == AN_TAB && kept && glides && tab_find(f, t)) tabgl.on = true;
             else send_box(f, PX0, t, PX1, PY1);
         }
     }
@@ -1495,6 +1517,7 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     box_t from = lit_was, before = lit_was;
     bool cut = false;
     rows_new = 0;
+    anim_at_once = false;
     /* a popup's list names its own lit row: what it opened from is the screen's */
     if(r == AN_POPDOWN) from = lit_box;
     part0 = y0;
@@ -1503,7 +1526,7 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     int k = os_key_last, late = key_held_ms() ? key_repeat_left() : -1;
     held = key_held_ms() > 0;
     all_sent = false;
-    bool play = !held || (!r && !gl.on && !tick && !tog.x1 && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT) && (late < 0 || late > HOLD_STEP + HOLD_SPARE));
+    bool play = !held || (anim_glides() && !r && !gl.on && !tick && !tog.x1 && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT) && (late < 0 || late > HOLD_STEP + HOLD_SPARE));
     if(r || dims) cell.b.x1 = 0;
     if(anim_on() && !none && play && !key_fresh_down()) {
         anim_group(was && was_ok ? was : NULL, !gl.on);
@@ -1542,6 +1565,6 @@ void anim_wait(void)
     int left = owed ? key_repeat_left() : -1;
     if(owed && (left < 0 || left > HOLD_STEP)) anim_keep(owed);
     if(!gl.on || key_fresh_down()) return;
-    if(was && was_ok) send_box(was, gl.u.x0, gl.u.y0, gl.u.x1, gl.u.y1);
+    if(was && was_ok) send_box(was, 0, gl.u.y0, W - 1, gl.u.y1);         /* (all of these rows: a scroll bar beside them too) */
     gl_drop();
 }

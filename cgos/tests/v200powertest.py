@@ -90,7 +90,7 @@ VANILLA = 'poke=%x:00' % A.sym('os_extras')
 J = {
     'work': (work, P.PY + ['wait=20000', PICK, 'wait=15000', PICK, 'wait=20000', PICK]),
     'work, a key': (work, P.PY + ['wait=35000', PICK, 'press=1', 'wait=300', PICK]),
-    'getkey': (key, P.PY + ['wait=6000', 'press=1', 'wait=700', 'meter=after:3000', 'press=BACK', 'wait=700', pic('getkey')]),
+    'getkey': (key, P.PY + ['wait=6000', 'press=1', 'wait=900', 'meter=after:3000', 'press=BACK', 'wait=700', pic('getkey')]),        # (the script's end is drawn until 750 ms after the key)
     'getkey, AC': (key, P.PY + ['wait=6000', 'meter=before:3000', 'press=AC', 'wait=1500', 'meter=after:3000']),
     'sleep, AC': (sleep, P.PY + ['wait=6000', 'press=AC', 'wait=700', 'meter=after:3000']),
     'script off': (minute, P.PY + ['wait=45000', PICK, 'wait=35000', 'meter=off:5000', PICK, 'press=ON', 'wait=3000', PICK, 'meter=on:3000',

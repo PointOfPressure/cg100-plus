@@ -17,8 +17,8 @@ clk1test 64 4 1 image loader private
 cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
-crithomefixtest 227 0 9
 critdatafixtest 84 0 2
+crithomefixtest 229 0 8
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -93,7 +93,7 @@ numineqtest 0 72 4 image
 oct21mechtest 38 0 3
 oct21stattest 109 0 8
 onbtest 166 16 5 image emulator
-opt1test 177 229 28 image
+opt1test 177 229 31 image
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
 partsgiactest 0 0 0 image giac emulator
@@ -184,7 +184,7 @@ v110maths2test 119 0 9
 v110maths3test 80 0 7
 v110merge2test 48 8 21 image
 v110mergetest 35 1 4 image
-v110mythemetest 157 0 150
+v110mythemetest 157 0 167
 v110ontest 20 5 5 image
 v110polishtest 1405 64 127 image
 v110searchtest 337 31 5 image
@@ -201,7 +201,7 @@ v1giactest 9 24 0 image giac emulator
 v1graphtest 27 34 3 image
 v1hookstest 35 12 1 image loader
 v1hwtest 3 34 0 image emulator loader
-v1imptest 94 0 2
+v1imptest 100 0 2
 v1insttest 0 1 0 image installer
 v1mergetest 11 3 1 image history
 v1pwrtest 36 10 5 image loader
@@ -209,19 +209,19 @@ v1smalltest 45 2 708 image
 v1solve2test 79 0 3
 v1solvetest 127 0 4
 v1trigtest 142 0 3
-v200animalltest 66 0 90
-v200animtest 165 2 96 image emulator
+v200animalltest 67 0 97
+v200animtest 165 2 117 image emulator
 v200aqafmtest 208 0 7
 v200aqamathstest 79 0 3
 v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
-v200carettest 307 0 88
+v200carettest 307 0 118
 v200catbacktest 0 1 0 image
 v200countrytest 53 0 3 emulator
 v200crashtest 69 0 685
 v200cstest 1933 0 4
-v200dimtest 1186 24 50 image
+v200dimtest 1186 24 70 image
 v200disctest 1550 0 15
 v200edgestest 669 86 224 image
 v200fmoptstest 156 0 13
@@ -230,11 +230,12 @@ v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
 v200geomboxtest 161 0 33
 v200holdtest 162 28 16 image counter
+v200hometiletest 115 0 161
 v200keyreptest 302 0 16
 v200kin173test 225 0 19
 v200kinbigtest 7248 0 4
 v200kinfixtest 132 0 5 image
-v200langtest 16 11 5 image
+v200langtest 16 11 7 image
 v200notefindtest 48 0 5
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
