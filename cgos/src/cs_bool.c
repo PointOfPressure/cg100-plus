@@ -724,7 +724,7 @@ static cs_tool_t const tools[] = {
     { "Simplify", "Simplify", "boolean algebra expression simplify de morgan laws identities absorption logic", N_(f_simp), f_simp, run_simp, NULL, NULL, "-(-A*-B)+A*B", NULL, NULL, NULL, KEYS_HINT },
     { "Truth Table", "Truth Table", "boolean logic gate gates circuit truth table and or not xor nand nor", N_(f_table), f_table, run_table, NULL, NULL, "A*-B+C;0", NULL, NULL, NULL, KEYS_HINT },
     { "Are They Equal?", "Are They Equal?", "boolean equivalent equivalence logic circuits expressions same prove", N_(f_same), f_same, run_same, NULL, NULL, "-(A+B);-A*-B", NULL, NULL, NULL, KEYS_HINT },
-    { "Expression from a Table", "From a Truth Table", "boolean expression from truth table sum of products karnaugh", N_(f_from), f_from, run_from, NULL, NULL, "1;00010111" },
+    { "Expression from a Table", "From a Truth Table", "boolean expression from truth table sum of products karnaugh", N_(f_from), f_from, run_from, NULL, NULL, "1;00010111", .list = "From a Truth Table" },
 };
 cs_topic_t const cs_boolean = { "Boolean Algebra", N_(tools), tools };
 CS_KEEP(cs_boolean);

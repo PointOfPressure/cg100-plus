@@ -111,7 +111,8 @@ static expr_t *made(char const *s, char const *end)
 
 //--- A page ----------------------------------------------------------------------------
 
-#define BODY 48
+#define BODY READ_TOP       /* V200READING: the title is line 0 (row -1, no head) and scrolls away */
+#define LINE_Y (BODY + !!top)            /* (scrolled: a row for the lit bar, which begins a pixel above its line) */
 #define COL 150             /* the booklet's tables: where the second column starts */
 typedef struct { wvline_t a, b; char const *head; int16_t row; uint8_t h, kind; } ln_t;
 static ln_t *ln;
@@ -139,6 +140,7 @@ static void page_build(char const *s)
             if(!p) break;
             ln = p;
         }
+        if(!nln) ln[nln++] = (ln_t){ .row = -1, .h = 24, .kind = '#' };
         if(*s == '#') { ln[nln++] = (ln_t){ .head = s + 1, .row = row, .h = 22, .kind = '#' }; continue; }
         char const *end = s + strlen(s), *tab = memchr(s, '\t', end - s);
         if(nex + 2 > (int)(sizeof ex / sizeof *ex)) break;
@@ -163,7 +165,7 @@ static int row_start(int i) { int r = ln[i].row; while(i > 0 && ln[i - 1].row ==
 /* the last line that fits from line t */
 static int fits_to(int t)
 {
-    int y = BODY;
+    int y = BODY + !!t;
     while(t < nln && y + ln[t].h - 3 <= FR_H) y += ln[t++].h;
     return t;
 }
@@ -172,16 +174,17 @@ static char const *page_title;
 static void page_draw(void)
 {
     os_clear();
-    db_title(page_title);
-    int end = fits_to(top), y = BODY, e = row_end(sel);
+    os_status(&img_sys_status);
+    int end = fits_to(top), y = LINE_Y, e = row_end(sel);
     bool sb = top > 0 || end < nln;
     int c0, c1, c2, c3;
     bool lw = m2_lower;
     m2_lower = false;
     m2_clip_get(&c0, &c1, &c2, &c3);
     m2_clip(BODY - 1, FR_H - 1);
-    for(int i = top; i < nln && (i < end || page_row(y, ln[i].h, BODY, TO_PAGE)); page_row_end(), y += ln[i++].h) {
+    for(int i = top; i < nln && (i < end || page_row(y, ln[i].h, LINE_Y, TO_PAGE)); page_row_end(), y += ln[i++].h) {
         ln_t const *l = &ln[i];
+        if(l->row < 0) { os_text(FR_X, FR_Y + y, OSF_MATH, 0x001f, page_title); continue; }
         if(l->kind == '#') { os_text(FR_X + 4, FR_Y + y + 2, OSF_MENU, 0x001f, l->head); continue; }
         bool lit = i >= sel && i < e;
         uint16_t fg = lit ? OS_WHITE : OS_BLACK;
@@ -226,8 +229,9 @@ static bool page_run(int sheet, char const *title)
     left_sheet = -1;
     key_wait_release();
     while(nln) {
-        /* the lit row in view, with its heading when it is the first under it */
+        /* the lit row in view, with its heading when it is the first under it, and the title over the first of those */
         int s0 = sel > 0 && ln[sel - 1].kind == '#' ? sel - 1 : sel;
+        if(s0 == 1) s0 = 0;
         if(s0 < top) top = s0;
         while(top < sel && fits_to(top) < row_end(sel)) top++;
         page_title = title;
@@ -677,33 +681,28 @@ static char const *const word_names[2] = { "Large Data Set", "Statistics in Word
 
 /* a list of pages: Formulae's own, the tables' */
 static int list_at, left_item = -1;     /* V110AUDITMATHS: the row lit first; the item HOME left (db_resume) */
+static char const *const *run_names;
+/* (the names too long for a row's big letters, with the numbers on or without) */
+static char const *run_name(int i, bool list)
+{
+    static char const *const small[][2] = { { "Binomial Cumulative", "Binomial Tables" }, { "Statistics in Words", "Stats in Words" } };
+    if(list) {
+        for(unsigned k = 0; k < sizeof small / sizeof *small; k++) if(!strcmp(run_names[i], small[k][0])) return small[k][1];
+        return NULL;
+    }
+    return run_names[i];
+}
 static bool list_run(char const *title, char const *const *names, int n, bool (*open)(int))
 {
-    int at = list_at;
+    int at = list_at, top = 0;
     list_at = 0;
     db_resume = false;
-    key_wait_release();
     while(1) {
-        os_clear();
-        db_title(title);
-        for(int r = 0; r < n; r++) {
-            int y = 48 + 24 * r;
-            bool lit = r == at;
-            if(lit) db_lit_bar(y);
-            menu_number(1, y + 5, r, lit ? OS_WHITE : OS_BLACK);
-            os_text(FR_X + MENU_X, FR_Y + y, OSF_MATH, lit ? OS_WHITE : OS_BLACK, names[r]);
-            db_chevron(y, lit ? OS_WHITE : OS_BLACK);
-        }
-        dupdate();
-        int k = key_wait();
-        if(k == K_HOME) { list_at = at; return true; }
-        if(k == K_BACK) return false;
-        if(k == K_UP) at = list_step(k, at, n);
-        if(k == K_DOWN) at = list_step(k, at, n);
-        at = list_page(k, at, 0, n, n);
-        int key = menu_num_key(k, n);
-        if(key >= 0) at = key;
-        if((key >= 0 || k == K_OK || k == K_RIGHT || k == K_EXE) && open(at)) return true;
+        run_names = names;
+        int p = menu_list(title, run_name, n, &at, &top);
+        if(p == -2) { list_at = at; return true; }
+        if(p < 0) return false;
+        if(open(at)) return true;
     }
 }
 

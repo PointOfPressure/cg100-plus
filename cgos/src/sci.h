@@ -147,12 +147,13 @@ typedef struct sci_form {
     void (*sync)(void);             /* before the form is drawn or worked out: names its units after a choice (sci_bio.c) */
     bool exact;                     /* its answers are not rounded: no row Accuracy */
     bool lets;                      /* a number with one letter, 3a, may be typed: sci_typed has the letter, the calc reads it */
+    char const *list;               /* a shorter name for its row in the topic's list, where the name is too long for the big letters: 18 at most */
 } sci_form_t;
 /* (fld no_f, an array of one empty field: a form with a table only) */
 #define SCI_FORM(n, k, fld, e, ...) { .name = n, .keys = k, .f = fld, .nf = sizeof fld / sizeof *fld, .eq = e, __VA_ARGS__ }
 
-typedef struct { char const *name; sci_form_t const *forms; uint8_t n; } sci_group_t;
-#define SCI_GROUP(n, a) { n, a, sizeof a / sizeof *a }
+typedef struct { char const *name; sci_form_t const *forms; uint8_t n; char const *list; } sci_group_t;       /* (list: as a form's) */
+#define SCI_GROUP(n, a, ...) { n, a, sizeof a / sizeof *a, __VA_ARGS__ }
 typedef struct {
     char const *name;
     sci_group_t const *groups;

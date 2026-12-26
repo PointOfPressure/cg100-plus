@@ -316,7 +316,7 @@ static void draw_list(char const *title, char const *question, char const *curre
         int y = 96 + 24 * i;
         bool s = (i == sel);
         if(s) eq_bar(0, y, list_end(false), y + 23, OS_BLACK);       /* V101FIX */
-        menu_number(1, y + 5, i, s ? OS_WHITE : OS_BLACK);
+        menu_number(y, 24, i, s);
         char label[64];
         char *p = form_label(label, n == 4 ? degree : i + 2);
         if(n == 4) { p = put(put(p, rel_text[i]), "0"); *p = 0; }

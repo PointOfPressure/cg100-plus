@@ -130,19 +130,19 @@ PAGE(p_num, "#Number sets|Natural: 0, 1, 2, 3... Integer: whole, below 0 too. Ra
     "In the same bits: more precise with bits moved from the exponent to the mantissa, a larger range the other way")
 
 static cs_tool_t const tools[] = {
-    { "Adders, Flip-Flop, Laws", "Adders, Flip-Flop", "half adder full adder d-type flip flop identities laws of boolean algebra", 0, NULL, p_gates },
-    { "Sound, Images, Coding", "Sound, Images", "midi nyquist analogue digital adc dac vector graphics bitmap metadata unicode", 0, NULL, p_data },
+    { "Adders, Flip-Flop, Laws", "Adders, Flip-Flop", "half adder full adder d-type flip flop identities laws of boolean algebra", 0, NULL, p_gates, .list = "Adders, Flip-Flop" },
+    { "Sound, Images, Coding", "Sound, Images", "midi nyquist analogue digital adc dac vector graphics bitmap metadata unicode", 0, NULL, p_data, .list = "Sound, Images" },
     { "Numbers, Functions", "Numbers, Functions", "natural integer rational irrational real ordinal number sets domain co-domain codomain first class object higher order partial application composition rounding error underflow overflow", 0, NULL, p_num },
     { "Processor", "Processor", "fetch execute cycle registers mar mbr cir pc interrupt cache von neumann harvard stored program control bus io controller immediate direct addressing", 0, NULL, p_cpu },
     { "Storage, Devices", "Storage, Devices", "hard disk ssd solid state optical laser printer digital camera barcode rfid secondary storage", 0, NULL, p_devices },
-    { "Software, Translators", "Software", "operating system utility compiler interpreter assembler bytecode high level language", 0, NULL, p_soft },
+    { "Software, Translators", "Software", "operating system utility compiler interpreter assembler bytecode high level language", 0, NULL, p_soft, .list = "Software" },
     { "Programming, OOP", "Programming", "object oriented class inheritance polymorphism encapsulation aggregation composition recursion stack frame static dynamic queue", 0, NULL, p_oop },
     { "SQL", "SQL", "sql select from where insert update delete create table query database", 0, NULL, p_sql },
     { "Databases", "Databases", "database normalisation normalised primary foreign key entity relationship crud rest json xml record lock", 0, NULL, p_db },
     { "Big Data, Ethics", "Big Data", "big data volume velocity variety fact based model ethical legal moral", 0, NULL, p_big },
     { "Networks, Internet", "Networks", "tcp ip stack protocol packet switching router topology star bus client server peer thin client dhcp nat dns ipv6 gateway port smtp pop3 imap http ftp ssh url domain name registry websocket socket", 0, NULL, p_net },
     { "WiFi, Transmission", "WiFi", "csma ca rts cts wireless wifi ssid serial parallel synchronous asynchronous start bit stop bit", 0, NULL, p_wifi },
-    { "Security, Encryption", "Security", "symmetric asymmetric encryption public private key digital signature certificate firewall virus worm trojan", 0, NULL, p_sec },
+    { "Security, Encryption", "Security", "symmetric asymmetric encryption public private key digital signature certificate firewall virus worm trojan", 0, NULL, p_sec, .list = "Security" },
 };
 cs_topic_t const cs_facts = { "Facts to Learn", N_(tools), tools };
 CS_KEEP(cs_facts);
