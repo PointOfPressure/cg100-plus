@@ -82,7 +82,7 @@ static void answer(char const *name, double v, bool money)
     row("%s=%s", name, num(v, t), "", "");
     if(!money || fabs(v) >= 1e9 || fabs(v * 100 - floor(v * 100 + 0.5)) < 1e-6) return;
     char u[40];
-    snprintf(u, sizeof u, "%.2f", fabs(v) * (1 + 1e-13));
+    snprintf(u, sizeof u, "%.2f", fin_round(fabs(v), 2));
     row("%s=%s%s (2 d.p.)", name, v < 0 ? "\x87" : "", u, "");
 }
 

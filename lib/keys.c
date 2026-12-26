@@ -36,10 +36,13 @@ bool key_accel;                 /* V110DAILY (cg.h: key_repeat_gap) */
 /* V200HOLD (cg.h: key_hold_on): the key last handed out, and when its next repeat is due if it is asked for again */
 static int g_given = -1;
 static uint32_t g_hold_at;
-static bool g_held_on;          /* the repeating key is one of these */
+/* V200CATBACK (cg.h: key_type_on): a key that typed goes on typing: DEL's delay and pace */
+bool key_type_repeats;
+static uint32_t g_type_at;
+static enum { HELD_NOT, HELD_STEP, HELD_TYPE } g_held_on;      /* the repeating key was asked for, and how */
 static int rep_gap(uint32_t now)
 {
-    if(g_held_on) return KEY_HOLD_NEXT_MS;
+    if(g_held_on) return g_held_on == HELD_TYPE ? KEY_REPEAT_NEXT_MS : KEY_HOLD_NEXT_MS;
     return key_repeat_gap((int)(now - g_rep_down), key_accel && g_rep_code != K_DEL);
 }
 
@@ -97,8 +100,9 @@ void keys_update(void)
         g_rep_started = false;
         g_rep_down = now;
         g_given = -1;
-        g_held_on = false;
+        g_held_on = HELD_NOT;
         g_hold_at = now + KEY_HOLD_FIRST_MS;
+        g_type_at = now + KEY_REPEAT_FIRST_MS;
     }
     else if(g_rep_code >= 0) {
         if(!in(g_now, g_rep_code))
@@ -136,6 +140,9 @@ void keys_known(uint8_t const rows[12])
     g_rep_code = -1;
     g_last_scan = cg_ms();
 }
+
+/* V200CATBACK: what the last scan found (the remote keys too) */
+void keys_seen(uint8_t rows[12]) { memcpy(rows, g_now, sizeof g_now); }
 
 bool key_in(uint8_t const rows[12], int code) { return in(rows, code); }
 
@@ -203,9 +210,16 @@ static int give(int code, bool repeat)
 {
     g_last_rep = repeat;
     g_given = code;
+    /* V200CATBACK: another key that went down in the same scan: not seen yet, the next scan finds it */
+    if(!repeat)
+        for(int i = 0; i < 12; i++) {
+            uint8_t other = g_now[i] & ~g_prev[i];
+            if(i == code >> 4) other &= ~(1 << (7 - (code & 15)));
+            g_now[i] &= ~other;
+        }
     if(g_held_on) {
-        g_held_on = false;
-        g_hold_at = g_rep_at;
+        g_held_on = HELD_NOT;
+        g_hold_at = g_type_at = g_rep_at;
         g_rep_code = -1;
     }
     return code;
@@ -216,7 +230,21 @@ void key_hold_on(void)
     g_rep_code = g_given;
     g_rep_at = g_hold_at;
     g_rep_started = g_last_rep;
-    g_held_on = true;
+    g_held_on = HELD_STEP;
+}
+void key_type_on(int code)
+{
+    if(!key_type_repeats || code < 0 || g_given != code || g_rep_code >= 0 || key_repeats(code) || !in(g_now, code)) return;
+    g_rep_code = code;
+    g_rep_at = g_type_at;
+    g_rep_started = g_last_rep;
+    g_held_on = HELD_TYPE;
+}
+void key_type_off(void)
+{
+    if(g_held_on != HELD_TYPE) return;
+    g_held_on = HELD_NOT;
+    g_rep_code = -1;
 }
 
 /* V200GLIDE (cg.h) */

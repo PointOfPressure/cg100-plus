@@ -12,7 +12,7 @@ WORK = os.environ.get('CG_V200ANIM_WORK', os.path.join(os.path.dirname(os.path.a
 os.environ['CG_V101_WORK'] = WORK + '/base'
 import emustore                                         # noqa: E402
 import v101emu as E                                     # noqa: E402
-from onbcfg import seen_cfg                             # noqa: E402
+from onbcfg import seen_cfg, settings                             # noqa: E402
 ELF = os.path.join(HERE, '..', 'build-cg', 'cgos')
 NM = next((p for p in (os.path.join(HOMED, 'dev/cgdoom-cg100/toolchain/bin/sh-elf-nm'),) if os.path.exists(p)), 'sh-elf-nm')
 THEMES = {'Light': 0, 'Amber': 19, 'OLED': 22, 'Femboy Dark': 23}
@@ -77,8 +77,8 @@ def cfg(name, vals):
     with _lock:
         if not _seen: _seen.append(open(seen_cfg(), 'rb').read())
     d = bytearray(_seen[0])
-    enum = re.sub(r'/\*.*?\*/', '', open(HERE + '/../src/settings.h').read(), flags=re.S)
-    si = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
+    si = settings()
+    if 'MENUANIM' in vals: vals = dict(dict(SELANIM=int(vals['MENUANIM'] != 0)), **vals)      # (V200HOMETILE: both, as before there were two)
     for k, v in vals.items():
         if k == 'full': d[6] = v
         else: i = si.index('SI_' + k); d[12 + i if i < 80 else 96 + i - 80] = v

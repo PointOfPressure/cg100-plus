@@ -30,7 +30,7 @@ equation type list, down 94c03b726ae37ab1
 equation type list, vanilla f0678e61edd239ec
 chi two-way edit first row 4c163fb251ea275d
 chi two-way typed a9dce34d9f2284f8
-first order sqrt(4-x^2) 4520ca2dfd6993c6
+first order sqrt(4-x^2) b2c1221e35eae3c1
 calculate a+bi roots sqrt3+i 5207cbf7bce9d7d7
 by substitution sqrt(4-x^2) fc0b6b498491c57f
 show that result 7e759d47cf6b6a46

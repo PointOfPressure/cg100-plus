@@ -956,7 +956,7 @@ static bool e_pfrac(A, uint8_t const *ch)
         double n = 3;
         if(a[4][0] && !value_of(a[4], &n, 4, "Terms: a whole number")) return false;
         if(!(n >= 1 && n <= 8 && n == floor(n))) return fail("Range ERROR", "Terms: a whole number 1 to 8", 4);
-        snprintf(c, sizeof c, "binomial(%s,x,%d)", p, (int)n);
+        snprintf(c, sizeof c, "binomial(%s,x,%d)", p, (int)n - 1);
         if(!cmd(c, -1)) return false;
         head("Binomial expansion");
         put_rows(0, cmd_n);

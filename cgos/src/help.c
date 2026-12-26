@@ -91,7 +91,7 @@ static char const *const help_page[] = {
     "#Calculate: old lines",
     "UP highlights an old line. LEFT or RIGHT puts the cursor in it.",
     "Change it, press EXE: that line and every line under it are worked out again.",
-    "BACK undoes the change.",
+    "Before EXE, BACK undoes the change. After it, SHIFT BACK does.",
     "UP to a calculation or an answer, then OK or EXE: it is copied into the new line. (SETTINGS, Old Calculations: Copy, or Work Out Again as Casio does.)",
     "SHIFT 0 on it: Copy. SHIFT . pastes it in any app.",
     "AC on an empty line asks before it clears the history.",
@@ -108,7 +108,8 @@ static char const *const help_page[] = {
     "Error Reasons: a line under Math ERROR that says why.",
     "Lowercase Letters: ALPHA letters show as a, b, c. They are the same memories A, B, C.",
     "In System > Display Settings:",
-    "Large Text: bigger letters in menus, lists and questions. Colour-blind Safe: graph colours that stay apart for colour-blind eyes.",     /* V110FILES */
+    "Large Text: bigger letters in the lists TOOLS opens, in lists of choices and in OK or Cancel questions, where every row has room. The search, the Catalog and the pages keep their letters.",
+    "Colour-blind Safe: graph colours that stay apart for colour-blind eyes.",     /* V110FILES */
     "Theme > New Theme: your own colours. TOOLS there edits or copies a theme, or says how to share one as a file.",     /* V110MYTHEME */
     "#Graph&Table",
     "Graph tab, TOOLS > Graph Solve: Root, Maximum, Minimum, Intersection, x-Cal and y-Cal show the exact value in blue above Casio's decimals. TOOLS on a result: Show Working.",

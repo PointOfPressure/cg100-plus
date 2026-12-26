@@ -10,6 +10,7 @@
 #include "codemap.h"
 
 #include <gint/bfile.h>
+#include <gint/cpu.h>
 #include <gint/gint.h>
 #include <gint/kmalloc.h>
 #include <gint/usb.h>
@@ -395,6 +396,12 @@ static void os_call(job_t *job)
     uint32_t hg_was = 0;
     if(hg) { hg_was = *hg; *hg = 0; }
     cg_os_run(GINT_CALL(os_job, (void *)job));
+    cg_keys_unsettled();
+    if(cg_tick_hook) {      /* V200CATBACK: no tick came while the OS had the calculator: a key pressed meanwhile is seen now */
+        cpu_atomic_start();
+        cg_tick_hook();
+        cpu_atomic_end();
+    }
     if(hg) *hg = hg_was;
     if(cg_file_busy) cg_file_busy(-1);
     g_os_calls++;

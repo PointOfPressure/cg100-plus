@@ -427,7 +427,7 @@ extern int anim_frame(uint16_t const *f, int y0, int y1) __attribute__((weak));
 extern void anim_keep(uint16_t const *f) __attribute__((weak));
 extern void anim_keep_box(int x0, int y0, int x1, int y1, uint16_t const *px, int stride) __attribute__((weak));
 extern bool anim_on(void) __attribute__((weak));
-extern bool anim_viewed;
+extern bool anim_viewed, anim_at_once;
 static uint16_t anim_pan[DWIDTH * DHEIGHT];
 static int anim_n, anim_steps;
 static void anim_shot(void)
@@ -447,39 +447,50 @@ static void anim_shot(void)
 }
 static int held_ms;
 static int env_ms(char const *n) { char const *v = getenv(n); return v ? atoi(v) : 0; }
-static int anim_win[4], anim_x, anim_y, anim_sent;
-void anim_begin(int x0, int y0, int x1, int y1)
+static int anim_win[4], anim_x, anim_y;
+int anim_sent;
+/* V200HOMETILE: the panel behind animstep.c, which is the calculator's own. SIM_NOSTEP=1: no memory for a step's picture */
+static void sim_put_time(void)
+{
+    static int px;
+    if(!held_ms || !env_ms("SIM_PUTPX")) { px = 0; return; }
+    px += anim_sent;
+    sim_now += px / env_ms("SIM_PUTPX");
+    px %= env_ms("SIM_PUTPX");
+}
+uint16_t *pan_alloc(void) { return getenv("SIM_NOSTEP") ? NULL : malloc(DWIDTH * DHEIGHT * 2); }
+void pan_free(uint16_t *step) { free(step); }
+void pan_wait(void) {}
+void pan_rows(uint16_t const *step, int y, int rows)
+{
+    if(y & 3 || rows & 3 || y < 0 || y + rows > DHEIGHT) abort();
+    memcpy(anim_pan + DWIDTH * y, step + DWIDTH * y, DWIDTH * 2 * rows);
+}
+void pan_begin(int x0, int y0, int x1, int y1)
 {
     if(x0 < 0 || y0 < 0 || x1 >= DWIDTH || y1 >= DHEIGHT || x1 < x0 || y1 < y0 || anim_win[3]) abort();
     anim_win[0] = anim_x = x0; anim_win[1] = anim_y = y0; anim_win[2] = x1; anim_win[3] = y1 + 1;
 }
-void anim_put(uint16_t const *px, int n)
+void pan_put(uint16_t const *px, int n)
 {
     if(n < 0) abort();
-    anim_sent += n;
     while(n-- > 0) {
         if(anim_y >= anim_win[3]) abort();
         anim_pan[DWIDTH * anim_y + anim_x] = *px++;
         if(++anim_x > anim_win[2]) { anim_x = anim_win[0]; anim_y++; }
     }
 }
-void anim_end(void)
+void pan_end(void)
 {
     if(anim_y != anim_win[3] || anim_x != anim_win[0]) abort();     /* (the box is filled, no more and no less) */
     anim_win[3] = 0;
-    static int px;
-    px += (anim_win[2] - anim_win[0] + 1) * (anim_y - anim_win[1]);
-    if(!held_ms || !env_ms("SIM_PUTPX")) px = 0;
-    else { sim_now += px / env_ms("SIM_PUTPX"); px %= env_ms("SIM_PUTPX"); }
 }
-void anim_group(uint16_t const *was, bool fresh) { (void)was; (void)fresh; }
-void anim_show(void) {}
-void anim_ungroup(bool show) { (void)show; }
-void anim_step_free(void) {}
 uint16_t const *anim_row(uint16_t const *f, int y) { if(y < 0 || y >= DHEIGHT) abort(); return f + DWIDTH * y; }
 void anim_step(char const *what, int dx, int dy)
 {
     anim_steps++;
+    anim_show();
+    sim_put_time();
     if(getenv("SIM_ANIMLOG")) fprintf(stderr, "ANIM %s %d %d %u %d\n", what, dx, dy, cg_ms(), anim_sent);
     anim_sent = 0;
     anim_shot();
@@ -513,7 +524,7 @@ static void sim_anim(void)
         if(n) { if(jump[1] < 0) jump[1] = y; jump[3] = y; jump[4]++; jump[5] += n; }
     }
     int r = anim_frame(f, part_x1 ? part_y0 : 0, part_x1 ? part_y1 : DHEIGHT - 1);
-    if(jump[4] && !anim_steps) fprintf(stderr, "JUMP %d %d %d %d %d %d %d %d %d %d\n", jump[0], jump[1], jump[2], jump[3], jump[4], jump[5], os_cur_app, held_ms, m2_line_live || m2_blink_shown() || (caret_away && caret_away()), anim_viewed);
+    if(jump[4] && !anim_steps) fprintf(stderr, "JUMP %d %d %d %d %d %d %d %d %d %d %d\n", jump[0], jump[1], jump[2], jump[3], jump[4], jump[5], os_cur_app, held_ms, m2_line_live || m2_blink_shown() || (caret_away && caret_away()), anim_viewed, anim_at_once);
     bool cut = r == ANIM_CUT;
     if(cut && caret_frame) { caret_restore(); caret_frame(NULL); }
     if(anim_keep && r != ANIM_DONE && r != ANIM_LATER) anim_keep(f);
@@ -1303,14 +1314,22 @@ bool key_del_repeats;            /* KEYS1: as lib/keys.c (set by keywait.c: CG10
 bool key_accel;                  /* V110DAILY: as lib/keys.c */
 static bool sim_repeats(int k) { return k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || (k == K_DEL && key_del_repeats); }
 /* V200HOLD: as lib/keys.c: hold_ask: this key's next repeat was asked for (at hold_due) */
-static bool hold_ask;
-static uint32_t hold_due;
+static enum { HOLD_NOT, HOLD_STEP, HOLD_TYPE } hold_ask;
+static uint32_t hold_due, hold_type_due;
+bool key_type_repeats;           /* V200CATBACK: as lib/keys.c */
 void key_hold_on(void)
 {
     if(!key_accel || hold_code < 0 || hold_ask || sim_repeats(hold_code)) return;
     hold_next = hold_due;
-    hold_ask = true;
+    hold_ask = HOLD_STEP;
 }
+void key_type_on(int code)
+{
+    if(!key_type_repeats || hold_code != code || hold_ask || sim_repeats(code)) return;
+    hold_next = hold_type_due;
+    hold_ask = HOLD_TYPE;
+}
+void key_type_off(void) { if(hold_ask == HOLD_TYPE) hold_ask = HOLD_NOT; }
 static bool hold_repeats(void) { return (sim_repeats(hold_code) || hold_ask) && hold_next <= hold_end; }
 /* V200GLIDE */
 int key_repeat_left(void)
@@ -1322,6 +1341,8 @@ void anim_until(char const *what, int dx, int dy, uint32_t t)
 {
     bool held = key_repeat_left() >= 0;
     anim_steps++;
+    anim_show();
+    sim_put_time();
     if(getenv("SIM_ANIMLOG")) fprintf(stderr, "ANIM %s %d %d %u %d\n", what, dx, dy, cg_ms(), anim_sent);
     anim_sent = 0;
     anim_shot();
@@ -1780,9 +1801,9 @@ static int sim_key(void)
             if(sim_now > hold_next) { if(getenv("SIM_ANIMLOG")) fprintf(stderr, "LATE %u\n", sim_now - hold_next); }
             else sim_now = hold_next;
             held_ms = (int)(hold_next - hold_t0);
-            hold_next += hold_ask ? KEY_HOLD_NEXT_MS : key_repeat_gap(held_ms, key_accel && hold_code != K_DEL);     /* V110DAILY */
-            hold_due = hold_next;
-            hold_ask = false;
+            hold_next += hold_ask == HOLD_TYPE ? KEY_REPEAT_NEXT_MS : hold_ask ? KEY_HOLD_NEXT_MS : key_repeat_gap(held_ms, key_accel && hold_code != K_DEL);     /* V110DAILY */
+            hold_due = hold_type_due = hold_next;
+            hold_ask = HOLD_NOT;
             if(textlog) fprintf(stderr, "KEY (repeat %d ms)\n", held_ms);
             m2_blink_key();
             return hold_code;
@@ -1827,7 +1848,8 @@ static int sim_key(void)
                     hold_end = sim_now + (uint32_t)atol(colon + 1);
                     hold_next = sim_now + KEY_REPEAT_FIRST_MS;
                     hold_due = sim_now + KEY_HOLD_FIRST_MS;
-                    hold_ask = false;
+                    hold_type_due = sim_now + KEY_REPEAT_FIRST_MS;
+                    hold_ask = HOLD_NOT;
                     hold_on = colon[strlen(colon) - 1] == '+';
                 }
                 return names[i].code;
@@ -1990,9 +2012,12 @@ int main(int argc, char **argv)
     if(getenv("SIM_LARGE")) set_v[SI_LARGETEXT] = 1;
     if(getenv("SIM_BEHIND")) set_v[SI_BEHIND] = atoi(getenv("SIM_BEHIND"));  /* V200DIM: Behind Menus (theme.h BM_*) */
     if(getenv("SIM_LINES")) set_v[SI_LINES] = atoi(getenv("SIM_LINES"));     /* V200SMOOTH: 0 Smooth, 1 Casio (the suites': run.sh) */
-    if(getenv("SIM_MENUANIM")) set_v[SI_MENUANIM] = atoi(getenv("SIM_MENUANIM"));
+    /* V200HOMETILE: SIM_MENUANIM=n Opening Animations, and Selector Animation with it as a saved Menu Animations has it; SIM_SELANIM=0, 1: that one */
+    if(getenv("SIM_MENUANIM")) set_v[SI_SELANIM] = (set_v[SI_MENUANIM] = atoi(getenv("SIM_MENUANIM"))) != 0;
+    if(getenv("SIM_SELANIM")) set_v[SI_SELANIM] = atoi(getenv("SIM_SELANIM"));
     if(getenv("SIM_CARET")) set_v[SI_CARET] = atoi(getenv("SIM_CARET"));
     if(getenv("SIM_BLINK")) set_v[SI_CARETBLINK] = atoi(getenv("SIM_BLINK"));
+    if(getenv("SIM_KEYREP")) set_v[SI_KEYREP] = atoi(getenv("SIM_KEYREP"));     /* V200CATBACK: 0 Off, 1 On */
     if(getenv("SIM_SHAPE")) set_v[SI_CARETSHAPE] = atoi(getenv("SIM_SHAPE"));
     if(getenv("SIM_ANIMSPEED")) set_v[SI_ANIMSPEED] = atoi(getenv("SIM_ANIMSPEED"));
     /* V200ANIM: SIM_OFFSTYLE, SIM_OFFFX, SIM_STARTANIM: the Power-off page's Style and Effect, Start-up Animation */

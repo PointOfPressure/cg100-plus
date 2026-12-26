@@ -192,13 +192,13 @@ Q17 = NOV + ' OK 3' + NOVR                                                      
 has('Q17 from HOME: binomial increased, H1 p>0.7', 'os', Q17, 'p | > | 0.7')
 has('Q17 from HOME: binomial increased, P(X>=21)', 'os', Q17, 'P(X\\x1221) | = | 0.09047191')
 has('Q17 from HOME: binomial increased, CR X>=23', 'os', Q17, 'CR: X\\x1223')
-has('Q17 from HOME: binomial increased, do not reject H0', 'os', Q17 + ' PGDOWN', 'Do not reject H0')
+has('Q17 from HOME: binomial increased, do not reject H0', 'os', Q17 + ' PGDOWN', 'Do not reject H\\xe5\\xd0')
 TWO = NOV + NOVR                                                                        # H1 left alone: changed, two-tailed
 has('Q17 from HOME: binomial left at the default, H1 p not equal', 'os', TWO, 'p | \\x11 | 0.7')
 has('Q17 from HOME: binomial left at the default, CR in both tails', 'os', TWO, 'CR: X\\x1011 or X\\x1223')
 has('Q17 from HOME: binomial left at the default, both tails\' boundary probabilities', 'os', TWO,
-    'P(X\\x1011) | = | 5.9939\\x0f\\x8703 | P(X\\x1012) | = | 0.01746974 | P(X\\x1223) | = | 8.9605\\x0f\\x8703')
-has('Q17 from HOME: binomial left at the default, do not reject H0', 'os', TWO + ' PGDOWN', 'Do not reject H0')
+    'P(X\\x1011) | = | 5.994\\xe6\\xfc\\xe6\\xfe\\xe5\\xc0\\xe5\\xc3 | P(X\\x1012) | = | 0.01746974 | P(X\\x1223) | = | 8.9605\\xe6\\xfc\\xe6\\xfe\\xe5\\xc0\\xe5\\xc3')
+has('Q17 from HOME: binomial left at the default, do not reject H0', 'os', TWO + ' PGDOWN', 'Do not reject H\\xe5\\xd0')
 # the typed route (search "binomtest" -> binomtest(), by its own name: with #14, SIGNIFICAN lists the
 # Hypothesis Test screen first): H1 asked for in words, and never guessed from x
 BTT = 'HOME OK SHIFT CATALOG FRAC COS 8 9 7 DIV SQUARE MUL DIV EXE 2 1 COMMA 2 5 COMMA 0 DOT 7 COMMA 0 DOT 0 2 5 COMMA'

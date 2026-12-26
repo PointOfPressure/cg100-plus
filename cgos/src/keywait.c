@@ -66,6 +66,8 @@ static bool shift_on;
 /* BOOT1: a key handed on: the next key the app gets (BOOT3: the key that
    stopped the power-off picture; KEYS1: one pressed during a capture's box) */
 static int boot_key = -1;
+static uint8_t early_n, early_at;       /* V200CATBACK: presses kept, the next to hand on (below) */
+static void watch_on(void);
 static bool shift_held;         /* V110DAILY: os_key_filter */
 static int handed = -1;         /* V110DAILY: os_key_filter: the key after a held SHIFT, the next key */
 int os_key_handed(void) { int h = handed; handed = -1; return h; }
@@ -389,6 +391,8 @@ static void stay_on(bool dark)
     vars_resume = -1;
     activity();                 /* (the idle time starts again; the backlight back; the rest saved in the next pause) */
     key_wait_release();
+    early_n = early_at = 0;
+    watch_on();                 /* (the key that called it off was looked for by the off itself) */
 }
 
 /* V200SNAP, in this order: the picture (ready since before the key: offfx.c), the backlight dark, and only then what
@@ -497,36 +501,90 @@ static uint8_t step_by;
 #ifdef M2_HOST
 static void watch_from(uint8_t const rows[12]) { (void)rows; }
 static void start_watch(bool kept) { (void)kept; }
+static void watch_on(void) {}
+void os_keys_taken(void) {}
+int os_key_next(void) { return -1; }       /* (the simulator's keys come when they are asked for) */
+bool os_leaving(void) { return false; }
 bool os_off_asked(void) { return false; }
 #else
-static volatile bool tap_shift;
 static bool busy_shift;         /* SHIFT is on, as the next key will find it */
-static volatile uint32_t tap_at;
-static volatile int tap_key = -1;
+static uint32_t busy_shift_at;  /* ... since */
 static uint8_t seen[12];
-/* A pack being unpacked (coldstr.h) takes up to 0.1 s, and nothing scans the keys then: who typed PULLEY at once got PLLEY. What is
-   tapped meanwhile is kept, and handed on at the next key wait, in its order, and so on until the work has caught up with the typing. Only
-   when a pack was unpacked since the last key: a tap in any other work is lost, as it always was */
-static volatile uint8_t tap_q[12], tap_n;
-static uint8_t early[12], early_n, early_at, runs_at;
-static bool behind_keys;        /* keys came while the last one was worked on */
+/* V200CATBACK: no press is lost. Nothing scans the keys while the program draws, searches, opens a part or saves, so a key tapped wholly
+   inside such work was gone (BACK in the search of HOME: "it did nothing, then it worked"). The tick sees it, it is kept, and handed on at
+   the next key waits in its order, as the OS does with its own 16. Only two things are not: what was tapped over TAP_MS ago in a
+   calculation (work_begin: the ring turned, and who waits taps at anything), but for one BACK or HOME; and what an app took itself
+   (os_keys_taken: a script, an animation that keys do not end) */
+#define TAPS 16
+static volatile struct { uint8_t key; bool work; uint32_t at; } tap_q[TAPS];
+static volatile uint8_t tap_n;
+static uint8_t early[TAPS];
+static bool in_step;            /* os_idle_step runs: the keys are kept, no more (it may be drawing the off's picture itself) */
 static int early_key(void)
 {
-    if(early_at >= early_n) return -1;
-    behind_keys = true;
-    return early[early_at++];
+    return early_at < early_n ? early[early_at++] : -1;
+}
+static bool leaves(int k) { return k == K_BACK || k == K_HOME || k == K_AC; }
+/* (in the interrupt, or with it off) */
+static void tap(int k)
+{
+    if(k == K_ON) return;
+    int i = tap_n < TAPS ? tap_n++ : leaves(k) ? TAPS - 1 : -1;     /* (full: the way out is worth more than the last of them) */
+    if(i < 0) return;
+    tap_q[i].key = (uint8_t)k;
+    tap_q[i].work = work_on;
+    tap_q[i].at = cg_ms();
+}
+static int fresh_key(uint8_t const now[12])
+{
+    for(int r = 0; r < 12; r++)
+        for(int c = 0; c < 8; c++) if((now[r] & ~seen[r]) >> c & 1) return r << 4 | (7 - c);
+    return -1;
 }
 
 bool os_off_asked(void) { return off_due; }
 
 static void watch_from(uint8_t const rows[12])
 {
+    cpu_atomic_start();
     memcpy(seen, rows, sizeof seen);
     busy_shift = shift_on;
-    tap_shift = false;
-    tap_key = -1;
     tap_n = 0;
-    runs_at = late_runs;
+    cpu_atomic_end();
+}
+/* the keys as the last scan had them: one that went down after it is still to come */
+static void watch_on(void)
+{
+    uint8_t rows[12];
+    keys_seen(rows);
+    watch_from(rows);
+}
+void os_keys_taken(void)
+{
+    keys_update();
+    early_n = early_at = 0;
+    watch_on();
+}
+int os_key_next(void)
+{
+    uint8_t now[12];
+    int k = -1;
+    if(boot_key >= 0) return boot_key;
+    if(early_at < early_n) return early[early_at];
+    cpu_atomic_start();
+    if(tap_n) k = tap_q[0].key;
+    else { keys_raw(now); k = fresh_key(now); }
+    cpu_atomic_end();
+    return k;
+}
+bool os_leaving(void)
+{
+    uint8_t now[12];
+    for(int i = early_at; i < early_n; i++) if(leaves(early[i])) return true;
+    for(int i = 0; i < tap_n; i++) if(leaves(tap_q[i].key)) return true;
+    keys_raw(now);
+    int k = fresh_key(now);
+    return leaves(k);
 }
 
 /* in the tick's interrupt; a frame on its way to the panel comes first (the backlight's commands take the same bus) */
@@ -546,16 +604,16 @@ static void work_light(bool down)
 static void watch(void)
 {
     uint8_t now[12];
-    int fresh = -1;
     keys_raw(now);
-    for(int r = 0; r < 12 && fresh < 0; r++)
-        for(int c = 0; c < 8; c++) if((now[r] & ~seen[r]) >> c & 1) { fresh = r << 4 | (7 - c); break; }
-    memcpy(seen, now, sizeof seen);
-    if(by_now == TR_WAIT) return;       /* (the key wait sees them itself) */
+    if(by_now == TR_WAIT && !in_step) { memcpy(seen, now, sizeof seen); return; }       /* (the key wait sees them itself) */
+    int fresh = fresh_key(now);
+    for(int r = 0; r < 12; r++) seen[r] &= now[r];
+    if(fresh >= 0) seen[fresh >> 4] |= 1 << (7 - (fresh & 15));     /* (two at once: the other at the next tick, or watch_take) */
+    if(in_step) { if(fresh >= 0) tap(fresh); return; }
     if(off_due) {
         if(fresh == K_ON) {
             off_due = false;
-            busy_shift = tap_shift = false;
+            busy_shift = false;
             off_done();
             if(off_dark) { off_dark = false; os_hw_dim(false); }
             theme_show_last();
@@ -573,13 +631,11 @@ static void watch(void)
     if(fresh < 0) { work_tick(); return; }
     if(fresh == K_AC && work_on && !busy_shift) {       /* V200STOP: AC ends the work, and what was typed ahead of it goes too */
         if(!work_halt) { work_halt = WORK_BREAK; WORK_HALT_GIAC(); }
-        tap_shift = false;
-        tap_key = -1;
         tap_n = 0;
         return;
     }
-    if(tap_n < sizeof tap_q && fresh != K_ON && !(fresh == K_AC && busy_shift)) tap_q[tap_n++] = (uint8_t)fresh;
-    if(fresh == K_SHIFT) { busy_shift = !busy_shift; tap_shift = !tap_shift; tap_at = cg_ms(); return; }
+    if(!(fresh == K_AC && busy_shift)) tap(fresh);
+    if(fresh == K_SHIFT) { busy_shift = !busy_shift; busy_shift_at = cg_ms(); return; }
     if(fresh == K_AC && busy_shift) {
         off_due = true;
         if(work_on) { work_halt = WORK_OFF; WORK_HALT_GIAC(); }
@@ -588,17 +644,14 @@ static void watch(void)
         if(!os_off_casio()) off_show_first();
         return;
     }
-    busy_shift = tap_shift = false;
-    if((on_wait & 1) && fresh != K_ON) { tap_key = fresh; tap_at = cg_ms(); }    /* the first key after ON */
+    busy_shift = false;
 }
 
 /* a key wait begins: what was tapped while nobody looked (a key still down, the wait finds itself). True: an off, and
    the app had taken the SHIFT before it (it gets a second one, as in os_key_filter) */
 /* V200SNAP: started by the loader at ON: a key pressed while CG100+ starts is a key too, and ON's times are logged */
-static bool starting;           /* until the first key wait of a start at ON */
 static void start_watch(bool kept)
 {
-    starting = true;
     uint8_t on[12] = { 0 };
     on[K_ON >> 4] = 1 << (7 - (K_ON & 15));
     watch_from(on);
@@ -614,59 +667,51 @@ static void start_watch(bool kept)
 
 static bool watch_take(void)
 {
-    if(!cg_tick_hook) cg_tick_hook = watch;
-    bool keep = late_runs != runs_at || behind_keys;
+    if(!cg_tick_hook) { watch_on(); cg_tick_hook = watch; }     /* (what is still held from before CG100+ is no press) */
     uint8_t now[12];
     cpu_atomic_start();         /* a key that went down since the last tick: it waits its turn behind those kept */
     keys_raw(now);
-    for(int r = 0; keep && by_now != TR_WAIT && r < 12; r++)
-        for(int c = 0; c < 8; c++)
-            if((now[r] & ~seen[r]) >> c & 1 && tap_n < sizeof tap_q && (r << 4 | (7 - c)) != K_ON) tap_q[tap_n++] = (uint8_t)(r << 4 | (7 - c));
+    if(by_now != TR_WAIT || in_step)
+        for(int k; (k = fresh_key(now)) >= 0; seen[k >> 4] |= 1 << (7 - (k & 15))) tap(k);
     memcpy(seen, now, sizeof seen);
     by_now = TR_WAIT;
+    in_step = false;
     cpu_atomic_end();
     if(off_due) {
         bool had = shift_on;
         off_due = false;
-        if(tap_shift) { shift_by = TR_APP; shift_took = ac_at - tap_at; }
-        tap_shift = false;
+        for(int i = 0; i < tap_n; i++) if(tap_q[i].key == K_SHIFT) { shift_by = TR_APP; shift_took = ac_at - busy_shift_at; break; }
+        early_n = early_at = 0;
         power_off(false);
         return had;
     }
-    bool old = (int)(cg_ms() - tap_at) > TAP_MS;
-    behind_keys = false;
-    if(keep && tap_n) {
-        behind_keys = true;
-        int n = tap_n, was = early_n - early_at;
+    int n = 0, was = early_n - early_at;
+    uint8_t keys[TAPS];
+    bool out = false;
+    for(int i = 0; i < tap_n; i++) {
+        int k = tap_q[i].key;
+        if(tap_q[i].work && (int)(cg_ms() - tap_q[i].at) > TAP_MS) {
+            if((k != K_BACK && k != K_HOME) || out) continue;
+            out = true;
+        }
+        keys[n++] = (uint8_t)k;
+    }
+    if(tap_n) {
         bool down = false;
-        if(n == 1 && !was && key_in(now, tap_q[0])) {   /* the only one, still down: a new press for the scan. (With others before it,
+        if(n == 1 && !was && key_in(now, keys[0])) {    /* the only one, still down: a new press for the scan. (With others before it,
                                                            it is up again by the time they are done: kept like them) */
             down = true;
             n--;
-            now[tap_q[n] >> 4] &= ~(1 << (7 - (tap_q[n] & 15)));
+            now[keys[n] >> 4] &= ~(1 << (7 - (keys[n] & 15)));
         }
         memmove(early, early + early_at, (size_t)was);
         early_at = 0;
         early_n = (uint8_t)was;
-        for(int i = 0; i < n; i++) {
-            down |= key_in(now, tap_q[i]);
-            if(early_n < sizeof early) early[early_n++] = tap_q[i];
-        }
+        for(int i = 0; i < n; i++) if(early_n < TAPS) early[early_n++] = keys[i];
+        for(int i = 0; i < tap_n; i++) down |= key_in(now, tap_q[i].key);
         if(down) keys_known(now);
-        tap_shift = false;
-        tap_key = -1;
     }
     tap_n = 0;
-    runs_at = late_runs;
-    if(tap_shift && !old && !key_in(now, K_SHIFT) && handed < 0) handed = K_SHIFT;
-    if(tap_key >= 0 && !old && !key_in(now, tap_key) && boot_key < 0) boot_key = tap_key;
-    if(starting && tap_key >= 0 && !old && key_in(now, tap_key)) {     /* still down: a new press for the scan */
-        now[tap_key >> 4] &= ~(1 << (7 - (tap_key & 15)));
-        keys_known(now);
-    }
-    starting = false;
-    tap_shift = false;
-    tap_key = -1;
     return false;
 }
 #endif
@@ -679,7 +724,6 @@ void work_key_used(void)
     keys_raw(now);
     keys_known(now);
     key_wait_release();
-    tap_key = -1;
 #endif
 }
 
@@ -823,15 +867,53 @@ static bool plain_key(int k)
     return k != K_SHIFT && k != K_ALPHA && k != K_FORMAT && !eq_types_something(k);
 }
 
+/* V200CATBACK: a key that typed a character goes on typing while it is held (lib: key_type_on; Key Repeat in System > CG100+). The editor
+   says so where the character goes in (os_typed), so a key that chooses, opens or does something never repeats, nor does one that found
+   no room. SHIFT and ALPHA are over after one key: a repeat finds them as the press did, and types the same */
+static bool typed;
+static int rep_key = -1, rep_mod;
+static bool rep_shift, rep_alpha, rep_lock;
+static bool held;       /* a release was asked for: no repeats until a fresh press */
+static void type_repeats(void) { key_type_repeats = os_extras && set_v[SI_KEYREP] != 0; }
+void os_typed(void)
+{
+    if(!key_type_repeats || os_key_last != rep_key || !eq_types_something(rep_key)) return;
+    typed = true;
+    held = false;
+    key_type_on(rep_key);
+}
+static bool again;
+bool os_type_again(void) { return again; }
+void os_type_stop(void) { typed = again = false; key_type_off(); key_wait_release(); }
+static void repeat_as_pressed(int k)
+{
+    typed = again = false;
+    if(k == rep_key && key_held_ms() > 0 && key_type_repeats && eq_types_something(k)) {
+        shift_on = rep_shift;
+        alpha_on = rep_alpha;
+        alpha_lock_key = rep_lock;
+        keypad_mod_put(rep_mod);
+        again = true;
+        return;
+    }
+    rep_key = k;
+    rep_shift = shift_on;
+    rep_alpha = alpha_on;
+    rep_lock = alpha_lock_key;
+    rep_mod = keypad_mod();
+}
+
 int os_key_filter(int k)
 {
     key_del_repeats = key_accel = os_extras;        /* KEYS1: held DEL repeats with CG100+'s extras (lib/keys.c) */
+    type_repeats();
     if(k < 0) return k;
     popup_closing = 0;
     os_shift_unused = false;
     activity();
     anim_key();                 /* V200ANIMALL */
     keypad_mod_used(false);
+    repeat_as_pressed(k);
     line_live = m2_line_live || (line_live && shift_on);
     if(!os_extras && shift_on && k == K_HOME) { shift_on = false; os_shift_unused = true; return K_SHIFT; }
     if(k == K_HOME && (os_cur_app >= 0 || home_nest)) home_due = 1;      /* V110DAILY */
@@ -1090,9 +1172,7 @@ void os_hw_off(void)
 #undef key_wait_timeout
 #undef key_wait_release
 
-static bool held;       /* a release was asked for: no repeats until a fresh press */
-
-void os_keys_released(void) { held = true; }
+void os_keys_released(void) { if(!typed) held = true; }      /* (typed: a cell's first digit: its line opens with it) */
 
 /* k as key_wait gave it: itself, or -2 for the repeat of a key held since
    before the release */
@@ -1112,6 +1192,7 @@ static bool wait_start(void)    /* true: an off the app had taken the SHIFT of *
 {
     stall_back();
     key_del_repeats = key_accel = os_extras;        /* KEYS1 (lib/keys.c) */
+    type_repeats();
     os_wait_begin();
     uint32_t now = cg_ms();
     if((int)(now - wait_end) > BUSY_MS && !(os_extras && ran_out)) key_at = now;
@@ -1127,11 +1208,9 @@ static bool wait_start(void)    /* true: an off the app had taken the SHIFT of *
 /* out of the wait with k past the filter */
 static int wait_leave(int k)
 {
-    uint8_t now[12];
     by_now = TR_APP;
     wait_end = cg_ms();
-    keys_raw(now);
-    watch_from(now);
+    watch_on();
     return k;
 }
 static int wait_done(int k)
@@ -1141,17 +1220,21 @@ static int wait_done(int k)
     if(k < 0) caret_pause();
     if(k >= 0) m2_blink_key();          /* INP2: the cursor is shown again */
     if(k >= 0 && (on_wait & 1)) { on_log.v[1] = tlog_ms((int32_t)(key_last_at - on_at)); on_wait &= ~1; }
-    uint8_t now[12];
-    keys_raw(now);
-    watch_from(now);            /* (no tick came while the wait slept: this key is not new to watch()) */
+    watch_on();                 /* (no tick came while the wait slept: this key is not new to watch()) */
     by_now = TR_APP;
     off_ran = false;
     k = os_key_filter(k);
-    if(!off_ran) {              /* (after an off keys_at_on() has said what is new) */
-        keys_raw(now);
-        watch_from(now);
-    }
+    if(!off_ran && !tap_n) busy_shift = shift_on;       /* (after an off keys_at_on() has said what is new) */
     return k;
+}
+
+/* V200CATBACK: one of our own steps between two looks at the keys: what is tapped in it is kept, as in the app's work */
+static bool idle_step(void)
+{
+    watch_on();
+    in_step = true;
+    os_idle_step();
+    return watch_take();
 }
 
 /* INP2: the cursor of any input line blinks here (math2d.h, m2_blink), 0.5 s
@@ -1192,7 +1275,7 @@ int os_key_wait(void)
             keys_raw(now);
             for(int r = 0; r < 12; r++) down |= now[r];
             if(!down) {
-                watch_from(now);
+                watch_on();
                 by_now = TR_APP;
                 late_step();
                 if(watch_take()) return wait_leave(K_SHIFT);
@@ -1206,7 +1289,7 @@ int os_key_wait(void)
             continue;
         }
         if(k == -1) {
-            if(!down || os_idle_next() == 0) os_idle_step();
+            if((!down || os_idle_next() == 0) && idle_step()) return wait_leave(K_SHIFT);
             continue;
         }
         if(k == -2) continue;
@@ -1239,7 +1322,7 @@ int os_key_wait_timeout(int ms)
         else if(k == -1 && soft) caret_blink((int)(cg_ms() - t0));
         else if(k == -1 && demo && (gone = (int)(cg_ms() - t0) / BLINK_MS & 1) != m2_blink.off) m2_blink_set(gone);
         if(k == -1) {
-            if(os_idle_next() == 0) os_idle_step();
+            if(os_idle_next() == 0 && idle_step()) return wait_leave(K_SHIFT);
             if((int)(cg_ms() - t0) < ms || (dimmed && os_extras && !os_wait_live)) continue;
         }
         if((k = wait_done(k)) == K_SWALLOWED) { if(wait_start()) return wait_leave(K_SHIFT); continue; }    /* V110DAILY */
@@ -1266,6 +1349,7 @@ int os_script_off(void)
     by_now = TR_WAIT;
     power_off(true);
     (key_wait_release)();       /* (lib's: ON is not a key for the script) */
+    os_keys_taken();
     wait_end = cg_ms();
     by_now = TR_APP;
     return 0;

@@ -2253,81 +2253,34 @@ static bool get_fbuf(void)
     return true;
 }
 
-/* V200TEAR: a step of an animation is several boxes, worked out as they are written. Written to the panel one after the other they were
-   seen one after the other. So while menuanim.c plays (anim_group), a step is put together in a picture of its own, step: what the
-   panel shows, row by row as steps touch it (step_ok; from the frame before, was). anim_show() sends the rows that changed, in one go,
-   in step with the refresh. No memory for it: box by box, as before. */
-static uint16_t *step;                  /* P1: the DMA driver writes the cache back */
+/* animstep.c's way to the panel. The step's picture: P1, the DMA driver writes the cache back */
 static void *step_block;
-static bool step_on;
-static uint8_t step_ok[DHEIGHT];
-static uint16_t const *step_was;
-static int step_y0 = DHEIGHT, step_y1 = -1;
-static struct { int x0, x1, x, y; } sb;
-
-void anim_group(uint16_t const *was, bool fresh)
+uint16_t *pan_alloc(void)
 {
-    step_on = false;
-    if(!was) return;
-    if(!step) {
-        uint32_t r = (uint32_t)(step_block = kmalloc(DWIDTH * DHEIGHT * 2 + 32, kmalloc_get_arena("_ld1") ? "_ld1" : NULL));
-        if(!r) return;
-        if(r < 0x80000000u || r >= 0xc0000000u) { kfree(step_block); step_block = NULL; return; }
-        step = (uint16_t *)((((r + 31) & ~31u) & 0x1fffffff) | 0x80000000);
-        fresh = true;
-    }
-    if(fresh) memset(step_ok, 0, sizeof step_ok);
-    step_was = was;
-    step_on = true;
-    step_y0 = DHEIGHT;
-    step_y1 = -1;
+    uint32_t r = (uint32_t)(step_block = kmalloc(DWIDTH * DHEIGHT * 2 + 32, kmalloc_get_arena("_ld1") ? "_ld1" : NULL));
+    if(!r) return NULL;
+    if(r < 0x80000000u || r >= 0xc0000000u) { kfree(step_block); step_block = NULL; return NULL; }
+    return (uint16_t *)((((r + 31) & ~31u) & 0x1fffffff) | 0x80000000);
 }
-static void step_row(int y)
+void pan_wait(void) { dma_transfer_wait(0); }
+void pan_free(uint16_t *step)
 {
-    if(step_ok[y]) return;
-    step_ok[y] = 1;
-    memcpy(step + DWIDTH * y, step_was + DWIDTH * y, DWIDTH * 2);
-}
-void anim_show(void)
-{
-    if(!step_on || step_y1 < 0) return;
-    int y0 = step_y0 & ~3, y1 = step_y1 | 3;
-    for(int y = y0; y <= y1; y++) step_row(y);
-    step_y0 = DHEIGHT;
-    step_y1 = -1;
-    if(!off_panel_take()) return;
-    cg_panel_send(step, y0, y1 - y0 + 1, false);
-    off_panel_give();
-}
-/* the steps are over. show: no whole frame follows */
-void anim_ungroup(bool show)
-{
-    if(show) anim_show();
-    step_on = false;
-}
-void anim_step_free(void)
-{
-    if(!step) return;
+    (void)step;
     dma_transfer_wait(0);
     kfree(step_block);
-    step_block = step = NULL;
-    step_on = false;
+    step_block = NULL;
 }
-/* pixels that went to the panel past the steps */
-static void step_note(int x0, int y, int n, uint16_t const *s) { if(step && step_ok[y]) memcpy(step + DWIDTH * y + x0, s, n * 2); }
-
-/* V200ANIM: menuanim.c: a box of the panel, its pixels in order; the cursor's (caret.c) by the CPU. Nothing of ours reaches the panel between
-   anim_begin and anim_end but this; false from off_panel_take (the power-off has the panel): the pixels are dropped */
-static bool anim_mine;
-void anim_begin(int x0, int y0, int x1, int y1)
+void pan_rows(uint16_t const *step, int y, int rows)
 {
-    sb.x0 = sb.x = x0; sb.x1 = x1; sb.y = y0;
-    if(step_on) {
-        dma_transfer_wait(0);           /* (the step before may still be read) */
-        if(y0 < step_y0) step_y0 = y0;
-        if(y1 > step_y1) step_y1 = y1;
-        return;
-    }
+    if(!off_panel_take()) return;
+    cg_panel_send(step, y, rows, false);
+    off_panel_give();
+}
+/* A box by the CPU. Nothing of ours reaches the panel between pan_begin and pan_end but this; false from off_panel_take (the power-off has
+   the panel): the pixels are dropped */
+static bool anim_mine;
+void pan_begin(int x0, int y0, int x1, int y1)
+{
     anim_mine = off_panel_take();
     if(!anim_mine) return;
     dma_transfer_wait(0);
@@ -2336,21 +2289,15 @@ void anim_begin(int x0, int y0, int x1, int y1)
     r61524_start_frame(x0, x1, y0, y1);
 }
 __attribute__((optimize("O2")))
-void anim_put(uint16_t const *s, int n)
+void pan_put(uint16_t const *s, int n)
 {
     volatile uint16_t *lcd = (void *)0xb4000000;
-    if(step_on && n < DWIDTH) step_row(sb.y);
-    else if(step_on) step_ok[sb.y] = 1;
-    if(step_on) memcpy(step + DWIDTH * sb.y + sb.x, s, n * 2);
-    else step_note(sb.x, sb.y, n, s);
-    if((sb.x += n) > sb.x1) { sb.x = sb.x0; sb.y++; }
-    if(step_on || !anim_mine) return;
+    if(!anim_mine) return;
     for(; n >= 4; n -= 4, s += 4) { *lcd = s[0]; *lcd = s[1]; *lcd = s[2]; *lcd = s[3]; }
     while(n-- > 0) *lcd = *s++;
 }
-void anim_end(void)
+void pan_end(void)
 {
-    if(step_on) return;
     if(anim_mine) off_panel_give();
     anim_mine = false;
 }
@@ -2525,13 +2472,13 @@ static void rect_out(int x0, int y0, int x1, int y1)
         if(!off_panel_take()) return;
         __real_cg_update_rect(x0, y0, x1, y1);
         off_panel_give();
-        if(anim_on() || step) {
+        if(anim_on() || step_block) {
             if(x0 < 0) x0 = 0;
             if(y0 < 0) y0 = 0;
             if(x1 > DWIDTH - 1) x1 = DWIDTH - 1;
             if(y1 > DHEIGHT - 1) y1 = DHEIGHT - 1;
             if(x1 >= x0) for(int y = y0; y <= y1; y++) {
-                step_note(x0, y, x1 - x0 + 1, gint_vram + DWIDTH * y + x0);
+                anim_note(x0, y, x1 - x0 + 1, gint_vram + DWIDTH * y + x0);
                 anim_keep_box(x0, y, x1, y, gint_vram + DWIDTH * y + x0, 0);
             }
         }
@@ -2561,7 +2508,7 @@ static void rect_out(int x0, int y0, int x1, int y1)
     volatile uint16_t *lcd = (void *)0xb4000000;
     for(int y = y0; y <= y1; y++) {
         theme_row(rowbuf, gint_vram + DWIDTH * y + x0, x0, x1 - x0 + 1, y);
-        step_note(x0, y, w, rowbuf);
+        anim_note(x0, y, w, rowbuf);
         for(int x = 0; x <= x1 - x0; x++) *lcd = rowbuf[x];
         anim_keep_box(x0, y, x1, y, rowbuf, 0);         /* V200ANIM */
     }

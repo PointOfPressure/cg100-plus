@@ -194,9 +194,10 @@ check('Large Text: a list where one row would not fit (Graph&Table\'s Tools) is 
 fa, _ = run('TOOLS', app='calc', vanilla=True)
 fb, _ = run('TOOLS', app='calc', env={'SIM_LARGE': 1}, vanilla=True)
 check('+ off: Large Text changes nothing', fa == fb)
-_, a = run('TOOLS')
-_, b = run('TOOLS', env={'SIM_LARGE': 1})
-check('Large Text: a question\'s choices too (HOME\'s Exit CG100+?: Cancel 3 px higher)',
+ASK = '5 XTT EXE AC DEL'                # (HOME's Exit CG100+? until V200UX: with the + on that is a list now)
+_, a = run(ASK)
+_, b = run(ASK, env={'SIM_LARGE': 1})
+check('Large Text: a question\'s choices too (Delete All?: Cancel 3 px higher)',
       at(a, 'Cancel') and at(b, 'Cancel') and at(b, 'Cancel')[0][1] == at(a, 'Cancel')[0][1] - 3, (at(a, 'Cancel'), at(b, 'Cancel')))
 _, a = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK')
 _, b = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK', env={'SIM_LARGE': 1})
@@ -230,8 +231,8 @@ check('search LARGE: Large Text', any(s.startswith('Large Text') for s in texts(
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6 EXE', app='calc')
 check('search COLOUR, EXE: Display Settings with Colour-blind Safe', 'Colour-blind Safe' in texts(log) and 'Display Settings' in texts(log), texts(log))
 allhelp = []
-for k in range(0, 10):          # each part of Help (RIGHT: the next part), and two screens down
-    for d_ in (0, 6):
+for k in range(0, 10):          # each part of Help (RIGHT: the next part), and three screens down
+    for d_ in (0, 6, 12):
         _, lg = run('SHIFT TOOLS' + ' RIGHT' * k + ' DOWN' * d_, app='calc')
         allhelp += texts(lg)
 h = ' '.join(allhelp)

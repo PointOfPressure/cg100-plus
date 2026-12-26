@@ -847,7 +847,7 @@ static bool t_pfrac(A, uint8_t const *ch)
         double n = 3;
         if(a[4][0] && !value_of(a[4], &n, 4, "Terms: a whole number")) return false;
         if(!(n >= 1 && n <= 8 && n == floor(n))) return fail("Range ERROR", "Terms: a whole number 1 to 8", 4);
-        snprintf(c, sizeof c, "binomial(%s,x,%d)", p, (int)n);
+        snprintf(c, sizeof c, "binomial(%s,x,%d)", p, (int)n - 1);
         if(!cmd(c, -1)) return false;
         head("Binomial expansion");
         put_rows(0, cmd_n);
@@ -1282,7 +1282,7 @@ static bool t_binom(A)
             head("Expand");
             cas_work_text("Let", "u = \x06" "0: \x06" "1", (cx[]){ ux, g }, 2);
             take();
-            snprintf(c, sizeof c, "binomial(%s,U,%d)", gt, (int)n);
+            snprintf(c, sizeof c, "binomial(%s,U,%d)", gt, (int)n - 1);
             if(!cmd(c, 0)) return false;
             r = cas_last;
             if(!r || c_type(r) != C_LIST || c_n(r) != 2) { put_rows(0, cmd_n); return fail("Math ERROR", NULL, 0); }
@@ -1318,7 +1318,7 @@ static bool t_binom(A)
     }
     if(m == 1) {
         for(int up = 0; up < 6; up++) {             /* EDXCALC: Terms counts the terms: 6x/(3+x)^2 has no constant */
-            snprintf(c, sizeof c, "binomial(%s,x,%d)", a[0], (int)n + up);
+            snprintf(c, sizeof c, "binomial(%s,x,%d)", a[0], (int)n + up - 1);
             if(!cmd(c, 0)) return false;
             cx e = cas_last && c_type(cas_last) == C_LIST && c_n(cas_last) ? c_arg(cas_last, 0) : cas_last;
             if(!board()->edx || !e || (c_type(e) == C_ADD ? c_n(e) : 1) >= (int)n) break;
@@ -1376,7 +1376,7 @@ static bool t_binom(A)
             int k = 0;
             for(top = 0; top <= deg && k < (int)n; top++) k += !c_is(pc[top], 0);
         }
-        cut = deg >= top && !cas_error;
+        cut = (deg >= top || (cas_binom_first && !strncmp(c, "binomial(", 9))) && !cas_error;        /* (CRITCALCFIX: binomial( cut it already) */
         if(cut) {
             E = c_int(0);
             for(int i = 0; i < top; i++) if(!c_is(pc[i], 0)) E = c_add(E, c_mul(pc[i], c_powi(c_sym(S_X), i)));
@@ -1662,12 +1662,25 @@ static void dec_answer(char const *labelled, char const *name, double v)
 
 //--- Statistics ----------------------------------------------------------------------------
 
+static double level_as;                 /* the level as a decimal, when it was typed as one */
 bool level_of(char const *s, double *lv, int f)
 {
     if(!value_of(s, lv, f, "Level: a percentage, e.g. 5")) return false;
-    if(*lv >= 1) *lv /= 100;                        /* 5 is 5% (0.05 too) */
+    /* CRITDATAFIX: the row is in %: 0.5 is 0.5%, a level like any other. Under 0.1 it is the level as a decimal, 0.05 for 5%: the
+       answer says so (level_said) */
+    level_as = *lv < 0.1 ? *lv : 0;
+    if(!level_as) *lv /= 100;
     if(!(*lv > 0 && *lv < 0.5)) return fail("Range ERROR", "Level: a percentage, e.g. 5", f);
     return true;
+}
+/* the first answer row when the level was typed as a decimal */
+static void level_said(void)
+{
+    char t[40];
+    if(!(level_as > 0)) return;
+    snprintf(t, sizeof t, "Level %.6g is %.6g%%", level_as, level_as * 100);
+    level_as = 0;
+    answer_text(t);
 }
 
 /* a conclusion's ___: the mark scheme's E1/R1 needs the question's own words there (AQA: "the proportion
@@ -1815,13 +1828,14 @@ static bool t_btest(A, uint8_t const *ch)
         row_text(cmd_rows[i], t, sizeof t);
         if(strstr(t, "reject H0") || strstr(t, "Reject H0") || strstr(t, "critical region:") || strstr(t, "critical region.")) { concl = i; break; }
     }
+    level_said();
     head("Hypotheses");
     int nh = 0;
     for(int i = 0; i < concl; i++) {
         if(!cmd_rows[i]) continue;
         row_text(cmd_rows[i], t, sizeof t);
         if(!strncmp(t, "H0:", 3) || !strncmp(t, "H1:", 3)) {      /* each also an answer row: "(a) H0: p=0.42", "H1: p>0.42" */
-            expr_t *r = text_row(nh++ ? "" : lab("")), *cp = m2_copy(cmd_rows[i], NULL, 0);
+            expr_t *r = text_row(nh++ ? "    " : lab("")), *cp = m2_copy(cmd_rows[i], NULL, 0);
             if(r && cp) { cursor_t cu = { r, r->n }; m2_insert_expr(&cu, cp); S->shown(NULL, r); r = NULL; }
             m2_free(r);
             m2_free(cp);
@@ -1915,12 +1929,13 @@ static bool t_ntest(A, uint8_t const *ch)
     char m[32], s[32], ns[32], x[32], t[160], pv[32], cv[32], z[32], lvs[32];
     nb(mu, 10, m); nb(sg, 10, s); nb(n, 10, ns); nb(xb, 10, x);
     if(!cas_ready()) return false;
+    level_said();
     head("Hypotheses");
     snprintf(t, sizeof t, "H0: " MU "=%s", m); line(t, false);
     char ta[180];
     snprintf(ta, sizeof ta, "(%c) %s", part, t); answer_text(ta);
     snprintf(t, sizeof t, "H1: " MU "%s%s", h == 0 ? "<" : h == 1 ? ">" : NE, m); line(t, false);
-    answer_text(t);
+    snprintf(ta, sizeof ta, "    %s", t); answer_text(ta);        /* (under H0) */
     part++;
     head(cr ? "Critical region" : "The test");
     double se = sg / sqrt(n), zz = cr ? 0 : (xb - mu) / se, lo, hi;
@@ -4429,12 +4444,13 @@ static bool t_corr(A, uint8_t const *ch)
     int h = ch[2] < 3 ? ch[2] : 0;                 /* 0 negative, 1 positive, 2 any */
     char t[160], rs[32], cs[32];
     nb(r, 10, rs);
+    level_said();
     head("Hypotheses");
     snprintf(t, sizeof t, "H0: " "\xe6\x50" "=0"); line(t, false);
     char ta[60];
     snprintf(ta, sizeof ta, "(%c) %s", part, t); answer_text(ta);
     snprintf(t, sizeof t, "H1: " "\xe6\x50" "%s0", h == 0 ? "<" : h == 1 ? ">" : NE); line(t, false);
-    answer_text(t);
+    snprintf(ta, sizeof ta, "    %s", t); answer_text(ta);
     line("(" "\xe6\x50" ": the population's correlation)", false);
     part_head("Compare with the critical value");
     if(a[4][0]) {

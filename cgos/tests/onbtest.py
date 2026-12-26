@@ -145,7 +145,7 @@ def fresh(keys, cfg=None, extra=None, app='os', binary=SIM):
 TITLES = ['Welcome to CG100+', 'Keys that matter', 'Solve a Question', 'Also new in 2.0.0', "Casio's own screens",
           'What do you study?', 'Your first choices']        # V200SUBJ: the subjects and their boards, a page of its own (v200subjtest.py)
 TO = [' '.join(['RIGHT'] * i) for i in range(7)]
-TOO = ' '.join(['OK'] * 5 + ['UP', 'OK'])                          # OK alone to the last page: the subjects' page has its rows first, Next is above the first
+TOO = ' '.join(['OK'] * 6)                                         # OK alone to the last page (V200UX: Next is lit first on the subjects' page)
 NEW = {'SIM_SUBJ': 'fresh'}                                        # ... as somebody who leaves the subjects as they are: A-level Maths, no icons
 HOME_FRAME = sim('', extra=dict(NEW, SIM_HOMEQ='0'))[0]            # HOME at start, the tour counted as shown (as every suite)
 VHOME = sim('', extra={'SIM_VANILLA': '1'})[0]
@@ -198,7 +198,8 @@ for i in range(7):
             xs = [x0 + 12 * k + (8 if k > i else 0) for k in range(7)]
             px = [pixel(out, xs[k] + (6 if k == i else 2), 194 + 6 + 2) for k in range(7)]
             blue = [p is not None and p[2] > 200 and p[0] < 60 for p in px]
-            check('pages: page %d: its dot lit, the others grey' % (i + 1), blue == [k == i for k in range(7)], px)
+            if i == 5: check('pages: page 6, Next lit: how to change a subject is where the dots were (CRITHOMEFIX)', not any(blue) and [w.strip() for w in words(err)][-2:] == ['UP', 'Change'], (px, words(err)))
+            else: check('pages: page %d: its dot lit, the others grey' % (i + 1), blue == [k == i for k in range(7)], px)
 for i in range(1, 7):
     _, err, _, _ = fresh(TO[i] + ' LEFT')
     check('pages: LEFT on page %d goes to page %d' % (i + 1, i), title_of(err) == TITLES[i - 1], title_of(err))
@@ -268,12 +269,12 @@ _, err, _, _ = fresh(TO[6] + ' DOWN')
 check('choices: DOWN from Start goes round to Theme', any('Light is Casio' in s for s in words(err)))
 out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK')
 check('choices: OK on Power Mode opens its choices', 'Power Mode:' in words(err) and 'Fast' in words(err), words(err))
-out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK DOWN DOWN OK')
+out, err, cfg, _ = fresh(TO[6] + ' UP UP UP OK DOWN OK')       # (the list opens on Normal: CRITHOMEFIX)
 check('choices: Fast picked: saved', cfg and cfg[12 + PM] == 2, cfg and cfg[12 + PM])
 check('choices: ... shown on the page', 'Fast' in words(err), words(err))
 with tempfile.TemporaryDirectory() as st:
     e = {'SIM_STORE': st, 'SIM_ONBOARD': '1'}
-    sim(TO[6] + ' UP UP UP OK DOWN DOWN OK DOWN DOWN DOWN OK', extra=e)   # Fast, then Start
+    sim(TO[6] + ' UP UP UP OK DOWN OK DOWN DOWN DOWN OK', extra=e)   # Fast, then Start
     _, e2 = sim('TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN', extra=e)            # Power Properties, Power Mode lit
     check('choices: Power Properties shows the Power Mode picked', 'Fast' in words(e2), words(e2))
 out, err, cfg, cs = fresh(TO[6] + ' UP UP OK')
@@ -337,7 +338,7 @@ check('reopen: Help from TOOLS, OK: the tour', title_of(err) == TITLES[0], title
 for q in ('welcome', 'tour', 'getting started', 'getting', 'introduction', 'tutorial', 'guide'):
     _, err = sim('CATALOG ' + word(q))
     rows = [s for x, y, s in texts(err) if y > 40 and not s.startswith('Search:')]
-    check('reopen: search "%s" lists Welcome Tour first' % q, rows[:1] == ['Welcome Tour'], rows[:4])
+    check('reopen: search "%s" lists Welcome Tour first' % q, rows[:1] == ['Welcome Tour  System > CG100+'], rows[:4])
     _, err = sim('CATALOG ' + word(q) + ' OK')
     check('reopen: ... OK opens the tour', title_of(err) == TITLES[0], title_of(err))
 # V110SEARCH: what HOME's search opens comes back to its list on BACK; BACK there is HOME
@@ -346,7 +347,7 @@ check('reopen: BACK from the tour opened in search: the search again', o == sim(
 o, err = sim('CATALOG ' + word('welcome') + ' OK BACK BACK', extra={'SIM_HOMEQ': '0'})
 check('reopen: ... BACK again: HOME', o == sim('', extra={'SIM_HOMEQ': '0'})[0])
 _, err = sim('SHIFT CATALOG ' + word('welcome'), 'calc')
-check('reopen: Calculate\'s search lists it', any(s == 'Welcome Tour' for s in words(err)), words(err))
+check('reopen: Calculate\'s search lists it', any(s.startswith('Welcome Tour') for s in words(err)), words(err))
 for q in ('tangent', 'solve', 'area', 'stationary points', 'normal distribution', 'differentiate', 'exam', 'theme', 'power',
           'new', 'newton', 'help', 'start', 'starting value'):
     _, err = sim('CATALOG ' + word(q))

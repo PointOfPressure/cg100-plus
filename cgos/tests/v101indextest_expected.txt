@@ -335,8 +335,8 @@ inverse(1/(x-3))
 dsolve(Y/x)
   STD Y=Ax
   IDX Y=Ax
-  row STD Separate: (1)÷(Y)=(1)÷(x)
-  row IDX Separate: Y^(-1)=x^(-1)
+  row STD Separate: ∫ (1)÷(Y) dy = ∫ (1)÷(x) dx
+  row IDX Separate: ∫ Y^(-1) dy = ∫ x^(-1) dx
 solve(A/x+B=0,x)
   STD {-(A)÷(B)}
   IDX {-AB^(-1)}

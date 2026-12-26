@@ -79,6 +79,7 @@ part_kept_t const *part_kept(part_keep_t const *k)
 extern part_t const part_list[];
 extern char const part_set[];           /* "CGSET:1a2b3c4d" */
 enum { PARTS_MAX = 16, PAGE = 4096, HEAD = 96, ROW = 32 };
+enum { READ_PIECE = 64 * 1024 };      /* about 36 ms on the calculator */
 static struct { void *raw; uint32_t used; bool vars; } open_[PARTS_MAX];
 uint32_t parts_turn;
 /* A part that would not open: its stubs say so at once, with no look at storage each time. part_open_ (its app is
@@ -225,7 +226,13 @@ static int open_part(int i)
     if(!raw) return PART_MEMORY;
     uint8_t *mem = (uint8_t *)(((uint32_t)raw + PAGE - 1) & ~(uint32_t)(PAGE - 1)), *z = mem + at;
     /* the sum the add-in was linked with says whether it will do; what the file says it is, only why it won't */
-    int why = PART_OK, n = file_read_part(q->file, q->at, z, q->zlen);
+    /* V200CATBACK: in pieces: no key is seen while the OS reads, and one tapped in the middle of a long read would be lost */
+    int why = PART_OK, n = 0;
+    while(n < q->zlen) {
+        int got = file_read_part(q->file, q->at + n, z + n, q->zlen - n < READ_PIECE ? q->zlen - n : READ_PIECE);
+        if(got <= 0) { if(!n) n = got; break; }
+        n += got;
+    }
     if(n < 0) why = PART_MISSING;
     else if(n != q->zlen || sum(z, n) != q->sum) {
         n = file_read_part(q->file, 0, mem, HEAD);
@@ -236,7 +243,6 @@ static int open_part(int i)
     else if(!cg_codemap_part(q->pack->ram, size, mem)) why = PART_MEMORY;
     if(why) { kfree(raw); return why; }
     open_[i].raw = raw;
-    late_runs++;
     uint32_t a = (uint32_t)q->pack->ram;
     for(uint32_t l = a; l < a + size; l += 32) __asm__ volatile("icbi @%0" :: "r"(l) : "memory");
     *q->pack->done = 1;

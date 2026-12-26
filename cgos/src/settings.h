@@ -101,7 +101,7 @@ enum {
     /* V110FILES: System > CG100+ > Large Text (0 Off, the default; 1 On): menus and lists in the maths font's
        letters (the larger ones Calculate types in, set close: OSF_LARGE), where every row of the list fits (popup.c). + on only. Appended */
     SI_LARGETEXT,
-    /* V110MYTHEME: System > Display Settings > Menu Animations (0 Off, the default; 1 On): menuanim.c. + on only,
+    /* V110MYTHEME: System > Display Settings > Opening Animations, until V200HOMETILE Menu Animations (0 Off, the default; 1 On): menuanim.c. + on only,
        never in Battery Saver. Appended */
     SI_MENUANIM,
     /* V110EDEXCEL: Calculate's SETTINGS > Exam Board (board.h: 0 AQA, the default; 1 Edexcel), asked in the welcome
@@ -145,6 +145,13 @@ enum {
        for an older CG100+), 1 not taken, 2 + its board. Not rows: My Subjects. NSJ_MAX of them, some for subjects to come. Appended */
 #define NSJ_MAX 12
     SI_SUBJ, SI_SUBJ_LAST = SI_SUBJ + NSJ_MAX - 1,
+    /* V200CATBACK: System > CG100+ > Key Repeat (1 On, the default; 0 Off): a key held in a line goes on typing (keywait.c os_typed).
+       + on only. Appended: older files load as On */
+    SI_KEYREP,
+    /* V200HOMETILE: System > Display Settings > Selector Animation (1 On, the default; 0 Off): the lit row, tile, tab, button or cell glides,
+       lists scroll (menuanim.c). SI_MENUANIM is for screens, menus and popups alone. Appended: a file without it as its Menu Animations were:
+       Off is Off, any style On */
+    SI_SELANIM,
     SI_COUNT
 };
 
@@ -231,18 +238,22 @@ void settings_run_at(uint8_t const *items, int n, int sel, void (*draw_behind)(v
    app's Settings list with the row lit, or the System page with its row lit) and returns true
    when it was left with HOME */
 enum { SP_BACKLIGHT, SP_POWER, SP_BATTERY, SP_CSV, SP_CAPTURE, SP_LANGUAGE, SP_COUNTRY, SP_USER, SP_RESET, SP_CG, SP_DISPLAY,
-       SP_TEST, SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
+       SP_TEST, SP_VERSION, SP_THEME, SP_CURSOR, SP_OFF, SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
 #define CG_FULL 254          /* Display Settings' Full Screen row (not in set_v: os_full_screen) */
+#define CG_TOUR 253          /* V200UX: CG100+'s Welcome Tour and CG100+ Help rows */
+#define CG_HELP 252
 extern bool set_full_waits;  /* V200CASIOLINK: Full Screen is chosen, but waits for Screen Receiver to end (usblink.c) */
 static inline bool full_wanted(void) { return os_full_screen || set_full_waits; }
 int settings_search_count(void);
 char const *settings_search_label(int i);
 char const *settings_search_where(int i);
 char const *settings_search_keys(int i);
+bool settings_search_named(int i, bool (*is)(char const *name));  /* is() of a name row i has: a System page or a row on one */
+bool settings_search_page(int i);          /* a row found by its own name only: under everything, till that is typed */
 bool settings_search_geo(int i);
 int settings_search_geo0(void);             /* the first Geometry row */            /* V110GEOM: a Geometry row (found by its words, GEOMETRY typed) */
 bool settings_search_open(int i, void (*draw_behind)(void));
 extern uint8_t settings_default_angle;     /* GT5: the angle with no saved settings: 0 Degree */
 extern uint8_t settings_default_full;      /* V110FIXES: Full Screen with no CG100P.CFG: 1 On (the simulator: only SIM_FULLDEF=1) */
-extern uint8_t settings_default_anim;      /* V200ANIM: Menu Animations with no saved value: 1 Slide (the simulator: only SIM_ANIMDEF=1) */
+extern uint8_t settings_default_anim;      /* V200ANIM: Opening and Selector Animations with no saved value: 1 Slide, On (the simulator: only SIM_ANIMDEF=1) */
 extern uint8_t settings_default_lower;     /* EZ3: Lowercase Letters with no saved value: 1 On (the suites' SIM_LOWER=0: Off) */

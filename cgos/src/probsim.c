@@ -307,6 +307,7 @@ static bool number_panel(char const *title, int lo, int hi, int maxlen, int32_t 
             m2_clear(e);
             c.e = e; c.pos = 0;
             m2_insert_char(&c, '0' + first);
+            os_typed();
             first = -1;
         }
         else if(!e->n && !np_empty) {
@@ -649,7 +650,7 @@ static void simulate(int n, bool again)
     int how = work_end();
     if(n > 1 && !how && done && PS_WATCH()) PS_WAIT(300);      /* (the last frame stays a while before the Result: measured) */
 #ifndef M2_HOST
-    if(anim) keys_update();     /* (a key pressed during the animation does nothing, as on the OS: its press is taken here) */
+    if(anim) os_keys_taken();   /* (a key pressed during the animation does nothing, as on the OS: its press is taken here) */
 #endif
     {
         /* (what the table showed at the last refresh, drawn or not) */
