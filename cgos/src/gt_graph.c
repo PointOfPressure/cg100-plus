@@ -2293,7 +2293,7 @@ static void mod_curves(void)
         if(gt_moves(i)) { if(gt_yfn(i)) y_curve(i, gt_fcol(i), gt_fn[i].style); else other_curve(i); }
 }
 
-static int row_parts(int i) { return !gt_fn[i].on || !gt_fn[i].type || m2_empty(gt_fn[i].e) ? 0 : gt_fn[i].type == GT_EQ ? 6 : gt_yfn(i) ? 2 * gt_members(i) : 2; }
+static int row_parts(int i) { return !gt_fn[i].on || m2_empty(gt_fn[i].e) ? 0 : gt_fn[i].type == GT_EQ ? 6 : gt_yfn(i) ? 2 * gt_members(i) : 2; }
 static uint32_t moved_key;
 static bool drawn;                  /* it wasn't the kept picture */
 static void draw_graph_now(void)
@@ -2553,10 +2553,11 @@ static void draw_graph_now(void)
     for(int pass = 0; pass < 2; pass++)       /* the highlighted graphs go on top */
     for(int i = 0; i < gt_nfn; i++) {
         if(pass == 0 && gt_fn[i].on && gt_fn[i].type && !m2_empty(gt_fn[i].e) && !(mf && gt_moves(i))) {
-            work_part(rows, rows + row_parts(i), parts);
+            int n = gt_yfn(i) ? 0 : row_parts(i);       /* (a y= row is drawn below) */
+            work_part(rows, rows + n, parts);
             other_curve(i);
             work_whole(whole);
-            if(!gt_yfn(i)) rows += row_parts(i);
+            rows += n;
         }
         if(!gt_yfn(i) || (mf && gt_moves(i))) continue;
         /* (speed: the picked graphs are drawn again over the kept picture,
@@ -4948,11 +4949,12 @@ static void kp_compute_now(int fi)
     double h = kp_h(), c[64], as[16];
     int others = 0, at = 0;
     for(int j = 0; j < gt_nfn && gt_members(fi) <= 1; j++) others += j != fi && gt_yfn(j) && gt_members(j) <= 1;
-#define KP_PART(what) do { work_span_t was = work_part(at, at + 1, 3 + others); at++; what; work_whole(was); } while(0)
+#define KP_PART(what) do { work_span_t was = work_part(at, at + 1, 4 + others); at++; what; work_whole(was); } while(0)
     int na, m;
     KP_PART(na = kp_asymptotes(fi, as, 16));
     KP_PART(m = find_turns(fi, c, 64));
     for(int i = 0; i < m; i++) {
+        work_done(2 * m + i, (4 + others) * m);
         bool ok, okl, okr, by = false;
         double x = c[i], ax;
         for(int k = 0; k < na; k++) by |= fabs(as[k] - x) <= 2 * h;
@@ -4973,6 +4975,7 @@ static void kp_compute_now(int fi)
         }
         kp_add(x, isMax ? KP_MAX : KP_MIN, -1);
     }
+    at++;
     KP_PART(m = find_zeros(fi, -1, 0, c, 64));
     for(int i = 0; i < m; i++) kp_add(c[i], KP_ROOT, -1);
     if(gt_members(fi) <= 1)
@@ -5257,6 +5260,7 @@ static void gsolve(int kind)
         work_whole(was);
         for(int i = 0; i < m; i++) {
             bool ok;
+            work_done(4 * m + i, 6 * m);
             double h = (gt_xmax - gt_xmin) / (GX1 - GX0);
             double y0 = gt_fval(fi, c[i], &ok), yl = gt_fval(fi, c[i] - h, &ok), yr = gt_fval(fi, c[i] + h, &ok);
             bool isMax = y0 >= yl && y0 >= yr;
@@ -5266,7 +5270,7 @@ static void gsolve(int kind)
             if(os_extras && near_asymptote(fi, c[i], h, &ax)) { if(!asym) asym_x = ax; asym = true; continue; }
             xs[n++] = c[i];
         }
-        work_part(2, 3, 3);
+        work_part(5, 6, 6);
         if(os_extras && n == 0 && !asym) asym = window_asymptote(fi, &asym_x);
         work_whole(was);
         solve_leave(work_end());
