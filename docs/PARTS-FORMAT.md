@@ -106,8 +106,9 @@ Damaged = wrong magic, size at 0x08 not the file's size, or a wrong CRC.
 | CGGCSE.CGP | GCSE Maths | 224 | CGMATHS.CGP | gcse | no | yes |
 | CGPYTHON.CGP | Python | 203 | | | no | yes |
 | CGAPPS.CGP | Geometry, Financial | 124 | | | no | yes |
+| CGFONT.CGP | Smooth Text (the letters notes and Help are read in, three sizes) | 123 | | | no | yes |
 | CGGIAC.CGP | giac (see its own section) | 3061 | CGMATHS.CGP | | no | no: only for the 15 MB storage |
-All of it without giac: 4.1 MB. A-level Maths alone: 2.7 MB. A-level Maths is not split by board: Edexcel's code is in the same functions as AQA's.
+All of it without giac: 4.2 MB. A-level Maths alone: 2.7 MB. A-level Maths is not split by board: Edexcel's code is in the same functions as AQA's.
 There is no giac build any more (v200giac): CGOS-giac.g3a and its parts are gone, everyone gets the one core.
 
 ## What may be missing
@@ -151,3 +152,4 @@ There is no giac build any more (v200giac): CGOS-giac.g3a and its parts are gone
 - Order of an update: as every other .CGP, before the core. For whoever comes from the giac build: the old core still starts with the new parts beside it (it says that
   they are of another version), as before.
 - Room: from the giac build it needs none more: 7.5 MB before and after.
+- 26 Dec 07:00 (v200font): CGFONT.CGP is new, no subject's, ticked by default. Without it those pages are in Casio's letters. The format did not change.
