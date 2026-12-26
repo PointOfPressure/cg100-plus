@@ -11,6 +11,7 @@ simulator counts the tour as shown unless SIM_ONBOARD=1 (then it keeps what was 
 2. pages     the seven titles in order (RIGHT, OK and EXE go on, LEFT back, LEFT on page 1 stays); the
              page dots light the page shown; every row ends inside the screen (normal and Full
              Screen); the giac rows only in a giac build (sim-giac when run.sh built it)
+2b. six      with CGSUBJ.TXT, the installer's answers: six pages, their dots, LEFT and RIGHT, never the question (V200ONEASK)
 3. skip      BACK on every page and HOME leave for HOME, the same frame as a start without the tour;
              OK on every page ends on HOME too (the last page's Start is lit first)
 4. once      the flag is saved when the tour is left any way; the next start goes straight to HOME
@@ -223,6 +224,36 @@ if os.path.exists(SIMG):
     r = rights(eg)
     check('pages: a giac build: its rows inside', r and max(r) <= W_SCREEN - 4, max(r or [0]))
 
+# 2b. six pages: "What do you study?" was answered in the installer (V200ONEASK) -------------------
+ANSWERS = b'CG100+ subjects 1\r\nmaths=edexcel\r\n'
+
+
+def told(keys, extra=None):
+    with tempfile.TemporaryDirectory() as st:
+        open(os.path.join(st, 'CGSUBJ.TXT'), 'wb').write(ANSWERS)
+        out, err = sim(keys, 'os', dict(extra or {}, SIM_STORE=st, SIM_ONBOARD='1'))
+        return out, err, file_of(st, 'CG100P.CFG')
+
+
+SIX = [t for t in TITLES if t != 'What do you study?']
+for how in ('RIGHT', 'OK', 'EXE'):
+    got = [title_of(told(' '.join([how] * i))[1]) for i in range(6)]
+    check('six: %s goes through six pages' % how, got == SIX, got)
+for i in range(6):
+    out, err, _ = told(' '.join(['RIGHT'] * i))
+    x0, y = 8 if i == 5 else (W_SCREEN - (6 * 12 + 8)) // 2, 194 + 6 + 2
+    xs = [x0 + 12 * k + (8 if k > i else 0) for k in range(7)]
+    px = [pixel(out, xs[k] + (6 if k == i else 2), y) for k in range(6)]
+    blue = [q is not None and q[2] > 200 and q[0] < 60 for q in px]
+    grey = [q is not None and q[0] == q[2] and 100 < q[0] < 160 for q in px]
+    end = pixel(out, xs[6] + 2, y)
+    check('six: page %d: six dots, its own lit' % (i + 1), blue == [k == i for k in range(6)] and grey == [k != i for k in range(6)] and end is not None and min(end) >= 248, (px, end))
+got = [title_of(told(' '.join(['RIGHT'] * 5 + ['LEFT'] * i))[1]) for i in range(7)]
+check('six: LEFT goes back through them, and stays on page 1', got == SIX[::-1] + SIX[:1], got)
+out, err, cfg = told('OK OK OK OK OK OK')
+check('six: OK on every page ends on HOME', out == HOME_FRAME and cfg and cfg[12 + WEL] == VERSION, title_of(err))
+check('six: nothing of the question is drawn on the way', 'What do you study?' not in err)
+
 # 3. skip ------------------------------------------------------------------------------------
 for i in range(7):
     out, err, cfg, _ = fresh((TO[i] + ' BACK').strip())
@@ -374,8 +405,11 @@ shots += [('page7-power-mode', TO[6] + ' UP UP', 'os', {'SIM_ONBOARD': '1'}),
           ('page2-dark', TO[1], 'os', {'SIM_ONBOARD': '1', 'SIM_THEME': 'dark'}),
           ('help-first', 'SHIFT TOOLS', 'calc', {}),
           ('search-welcome', 'CATALOG ' + word('welcome'), 'os', {})]
+shots += [('six-page%d' % i, TO[i - 1], 'os', {'SIM_ONBOARD': '1', 'told': '1'}) for i in (1, 5, 6)]
+shots += [('six-page5-fullscreen', TO[4], 'os', {'SIM_ONBOARD': '1', 'SIM_FULL': '1', 'told': '1'})]
 for name, keys, app, extra in shots:
     with tempfile.TemporaryDirectory() as st:
+        if extra.pop('told', None): open(os.path.join(st, 'CGSUBJ.TXT'), 'wb').write(ANSWERS)
         out, _ = sim(keys, app, dict(extra, SIM_STORE=st))
     f = os.path.join(REF, name + '.png')
     if UPDATE:
@@ -404,12 +438,12 @@ NORMAL, GIACB = os.path.join(ROOT, 'cgos', 'CGOS.g3a'), partfiles.GIAC
 EOUT = os.path.join(HERE, 'out', 'onb')
 
 
-def emu(name, keys, g3a):
+def emu(name, keys, g3a, more=()):
     os.makedirs(EOUT, exist_ok=True)
     shot = os.path.join(EOUT, name + '.png')
     if os.path.exists(shot):
         os.remove(shot)
-    emustore.cgemu(keys.split() + ['panel=' + shot], g3a, [(MPM, 'mpm.bin')])
+    emustore.cgemu(keys.split() + ['panel=' + shot], g3a, [(MPM, 'mpm.bin')] + list(more))
     return shot
 
 
@@ -432,12 +466,22 @@ EMU = [('first', 'wait=1500', NORMAL), ('last', 'wait=1500 ' + TO[6], NORMAL),
        ('again', 'wait=1500 BACK wait=1500 TOOLS wait=1500 1 wait=3000 EXE wait=4000', NORMAL),
        ('giac-page3', 'wait=1500 ' + TO[2], GIACB)]
 if ready:
+    os.makedirs(EOUT, exist_ok=True)
+    ANSF = os.path.join(EOUT, 'CGSUBJ.TXT')
+    open(ANSF, 'wb').write(ANSWERS)
+    EMU += [('told-last', 'wait=1500 ' + TO[5], NORMAL, [(ANSF, 'CGSUBJ.TXT')]),
+            ('told-again', 'wait=1500 BACK wait=6000 TOOLS wait=1500 1 wait=3000 EXE wait=4000 TOOLS wait=900 DOWN DOWN OK wait=1500 ' + TO[5], NORMAL, [(ANSF, 'CGSUBJ.TXT')])]
     with ThreadPoolExecutor(4) as ex:
-        got = dict(zip([n for n, _, _ in EMU], ex.map(lambda c: emu(*c), EMU)))
+        got = dict(zip([n for n, *_ in EMU], ex.map(lambda c: emu(*c), EMU)))
     FS = {'SIM_ONBOARD': '1', 'SIM_FULLDEF': '1', 'SIM_PANEL': '1'}       # V110FIXES: a new setup is in Full Screen
     sim1 = sim('', extra=FS)[0]
     ok, why = same_as_sim(got['first'], sim1)
     check('emulator: the calculator build\'s first start: the tour, as the simulator\'s page 1', ok, why)
+    six = told(TO[5], {'SIM_FULLDEF': '1', 'SIM_PANEL': '1'})[0]
+    ok, why = same_as_sim(got['told-last'], six)
+    check('emulator: CGSUBJ.TXT there at the first start: the sixth page is the last, as the simulator\'s', ok, why)
+    ok, why = same_as_sim(got['told-again'], six)
+    check('emulator: ... started again, the tour from HOME\'s TOOLS: six pages still', ok, why)
     ok, why = same_as_sim(got['last'], sim(TO[6], extra=FS)[0])
     check('emulator: the last page, as the simulator\'s', ok, why)
     # (V200COUNTRY: a new CG100+ takes the OS's country: International in this flash)
@@ -449,7 +493,7 @@ if ready:
     else:
         check('emulator: the giac build\'s page 3', False, 'needs cgos/CGGIAC.CGP (tools/build-giac.sh) and sim-giac')
 else:
-    for n, _, _ in EMU:
+    for n, *_ in EMU:
         check('emulator: %s' % n, False, 'needs %s' % ', '.join(p for p in (CGEMU, FLASH, MPM, NORMAL) if not os.path.exists(p)))
 
 print('onbtest: passed %d of %d' % (passed, total))

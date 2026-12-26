@@ -75,11 +75,12 @@ static bool child(char *out, char const *name) { return join(out, dir, name); }
 
 void fx_shown(char const *name, char *out, int size)
 {
-    char u[2 * FX_PATH + 2];
+    char u[3 * FX_PATH + 2];
     int k = 0;
-    for(; *name && k < (int)sizeof u - 3; name++) {
+    for(; *name && k < (int)sizeof u - 4; name++) {
         uint8_t c = (uint8_t)*name;
-        if(c < 0x80) u[k++] = (char)c;
+        if(c == '?') { memcpy(u + k, "\xef\xbf\xbd", 3); k += 3; }      /* (a letter past Latin-1, which lib/files.c hands over so) */
+        else if(c < 0x80) u[k++] = (char)c;
         else { u[k++] = (char)(0xc0 | c >> 6); u[k++] = (char)(0x80 | (c & 0x3f)); }
     }
     cudb_text(u, k, out, size);

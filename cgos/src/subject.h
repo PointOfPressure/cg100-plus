@@ -60,7 +60,11 @@ extern bool subject_next;           /* there is one */
 /* Settings: a file from before the list (board: its SI_BOARD, -1 it has none: CG100+ 1.0), the number older versions keep the board as */
 void subject_carry(int board);
 uint8_t subject_old_board(void);
-/* CGSUBJ.TXT, the installer's answers: taken over once. subject_take_done: the settings are saved, so the file goes */
+/* "What do you study?" is asked once, by the installer or by the tour (onboard.c): it is answered now, and was it? */
+void subject_answered(void);
+bool subject_asked(void);
+extern bool subject_moved;          /* a tick or a board was changed (whoever wants to know clears it) */
+/* CGSUBJ.TXT, the installer's answers: taken over once; true: there were some. subject_take_done: the settings are saved, so the file goes */
 bool subject_take(void);
 bool subject_take_text(char const *t);
 void subject_take_done(void);

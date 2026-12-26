@@ -127,6 +127,7 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_CARETSHAPE] = { "Shape", "Casio\nThin\nBlock\nOutline\nUnderline", T_LIST },
     [SI_BOARD]      = { "Exam Board", NULL, T_SUBJ },              /* V200SUBJ: the maths' one; My Subjects (subject.c) */
     [SI_SUBJ ... SI_SUBJ_LAST] = { "Subject", NULL, T_VALUE },
+    [SI_SUBJASKED]  = { "Subjects answered", NULL, T_VALUE },     /* V200ONEASK: not a row (onboard.c) */
     [SI_LANG]       = { "Language", NULL, T_VALUE },             /* V200LANG: not a row (lang.c) */
     [SI_REGION]    = { "Country", NULL, T_VALUE },              /* V200COUNTRY: not a row (country.c) */
     [SI_OSSAVE]     = { "Saved by the OS", NULL, T_VALUE },

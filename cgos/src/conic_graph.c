@@ -311,7 +311,9 @@ static void t_range(int f, double *lo, double *hi, double *pitch)
 /* (measured: drawing a parametric parabola turns the window's T from 0 .. 2π to -π .. π, for good) */
 void conic_window_for(int f)
 {
-    if((f == 24 || f == 25) && win[6] == 0 && fabs(win[7] - 2 * M_PI) < 1e-9) { win[6] = -M_PI; win[7] = M_PI; }
+    gt_t_follow(win + 6);
+    double pi = ev_angle == ANGLE_DEG ? 180 : ev_angle == ANGLE_GRA ? 200 : M_PI;
+    if((f == 24 || f == 25) && win[6] == 0 && fabs(win[7] - 2 * pi) < 1e-9) { win[6] = -pi; win[7] = pi; }
 }
 
 /* V200SMOOTH: the form being drawn, as gt.h's gt_ln_curve and gt_ln_param ask for it */
@@ -574,7 +576,8 @@ static void coords_beside(double x, double y)
     point_text(x, y, t, sizeof t);
     int cx = gt_sx(x), cy = gt_sy(y);
     int w = os_text_width(OSF_SMALL, t);
-    gt_graph_label(gt_beside(cx, 9, w), cy + 2, t);          /* (measured: always at the right, cut off at the edge) */
+    (void)w;
+    gt_point_label(cx, cy, t);          /* (measured: always at the right, cut off at the edge) */
 }
 
 static void name_right(char const *what)

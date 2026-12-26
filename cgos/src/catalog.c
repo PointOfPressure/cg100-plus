@@ -38,6 +38,7 @@
 #include "onboard.h"         /* V1ONB: the welcome tour */
 #include "database.h"        /* V110LEARN: Formulae */
 #include "homesearch.h"      /* V110SEARCH: HOME's own rows */
+#include "cudb.h"            /* V200CHARS: a title in plain letters */
 #include "country.h"         /* V200COUNTRY: the lists' order */
 #include "cs.h"              /* Computer Science */
 #include "sci.h"             /* Database's sciences */
@@ -1709,7 +1710,10 @@ static int const_score1(int i, char const *q)
 static int file_score1(int i, char const *q)
 {
     char const *t = hs_file_title(i);
-    return name_score(t, (int)strlen(t), NULL, q, true);
+    int v = name_score(t, (int)strlen(t), NULL, q, true), w = 255;
+    char f[256];                            /* V200CHARS: and with plain letters: "eleve", "O2" */
+    for(char const *s = t; *s; s++) if((uint8_t)*s >= 0x80) { cudb_plain(t, f, sizeof f); w = name_score(f, (int)strlen(f), NULL, q, true); break; }
+    return w < v ? w : v;
 }
 int home_addins(void) __attribute__((weak));
 char const *home_addin_name(int i) __attribute__((weak));
