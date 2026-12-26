@@ -33,7 +33,7 @@ Pictures: [the ten: HOME, Calculate, a list](../shots/v200pride/themes.png), [th
   flag's real stripes are on the bar's edge, two pixels high. Trans and Nonbinary's light bars are the flag itself and have a thin line there instead.
 - **The extras** are that small mark, on the bar alone and not where a screen or the busy ring has something, and the power-off style Theme, whose sun is the flag.
 - **Colour-blind-safe graph colours** are made for each by tools/cbpalette.py, the icons by cgos/tools/iconpal.py.
-- **Cost:** CGOS.g3a is 4,788 bytes longer than main's (1,941,328; the limit is 2,097,152), the parts are the same to 16 bytes, and 928 bytes of static RAM. Changing screens takes 7 to 10 %
+- **Cost:** CGOS.g3a is 4,780 bytes longer than main's was (1,941,320 before the last merge; the limit is 2,097,152), the parts are the same to 16 bytes, and 928 bytes of static RAM. Changing screens takes 7 to 10 %
   more instructions a frame than Amber, as Femboy does (8 %); Femboy's and Gay's own went up by 0.5 %.
 
 **Found and mended on the way:** the flag's edge ran into tab separators, the Periodic Table's signs and Python's row of characters (it now stops beside a line, and the bottom bar
