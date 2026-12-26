@@ -1438,6 +1438,7 @@ static void test_plot(bool curve)
         tail_ends(&lo, &hi);
         int ay = stat_row(0);
         for(int c = PX0; c <= PX1 && !work_stop(); c++) {
+            work_done(c - PX0, 2 * (PX1 - PX0));
             if((isnan(lo) || c > stat_col(lo)) && (isnan(hi) || c < stat_col(hi))) continue;
             if(graph.dist >= SD_CHI2 && c < stat_col(0)) continue;
             double y = dens(gt_col_x(c));
@@ -1449,6 +1450,7 @@ static void test_plot(bool curve)
     int prev = 0;
     bool smooth = gt_ln_begin(col, GT_NORMAL);
     for(int c = PX0; c <= PX1 && !work_stop(); c++) {
+        work_done(c - PX0, PX1 - PX0);
         double y = dens(gt_col_x(c));
         if(smooth) { ln_to(c, y > 1e6 ? -999 : gt_py(y)); continue; }
         int r = y > 1e6 ? -999 : stat_row(y);

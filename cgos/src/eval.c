@@ -1838,8 +1838,30 @@ static iv_t iv_inv(iv_t q)
     iv_fl |= EV_BOX_JUMP | EV_BOX_PART;
     return q.a == 0 ? (iv_t){ 1 / q.b, IV_INF } : q.b == 0 ? (iv_t){ -IV_INF, 1 / q.a } : (iv_t){ -IV_INF, IV_INF };
 }
+/* V200EQFAST: what sin, log, a power ... of a number was, kept by the number: a box's two sides are the corners of its
+   quarters and of its neighbours, and after an arrow key they are the same numbers again (one table for all of them) */
+/* (as whole numbers: in software floating point a comparison is a call, and so is memcmp) */
+typedef union { double d; uint64_t u; uint32_t h[2]; } bits_t;
+static inline bool same_bits(double a, double b) { bits_t x = { .d = a }, y = { .d = b }; return x.u == y.u; }
+static inline bool no_num(double a) { bits_t x = { .d = a }; return x.u << 1 > 0xffe0000000000000ull; }
+typedef struct { double x, e, r; double (*f)(double); } fk_t;
+#define FK_N 512
+static fk_t *fk;
+static fk_t *fk_at(double (*f)(double), double x, double e)
+{
+    bits_t v = { .d = x };
+    uint32_t h = (v.h[0] ^ v.h[1] * 0x9e3779b1u ^ (uint32_t)(uintptr_t)f * 5) * 0x85ebca6bu;
+    fk_t *k = &fk[h >> 23];
+    if(k->f == f && same_bits(k->x, x) && same_bits(k->e, e)) return k;
+    k->x = x; k->e = e; k->f = f;
+    k->r = f ? f(x) : pow(x, e);
+    return k;
+}
+static double fkeep(double (*f)(double), double x) { return fk ? fk_at(f, x, 0)->r : f(x); }
+static double pkeep(double x, double e) { return fk ? fk_at(NULL, x, e)->r : pow(x, e); }
 /* a function rising (or falling) over all of v */
-static iv_t iv_mono(iv_t v, double (*f)(double)) { double a = f(v.a); return v.a == v.b ? (iv_t){ a, a } : iv(a, f(v.b)); }
+static inline bool iv_pt(iv_t const *v) { return same_bits(v->a, v->b); }
+static iv_t iv_mono(iv_t v, double (*f)(double)) { double a = fkeep(f, v.a); return v.a == v.b ? (iv_t){ a, a } : iv(a, fkeep(f, v.b)); }
 /* sin over v (radians) */
 static iv_t iv_sin(iv_t v)
 {
@@ -1851,95 +1873,275 @@ static iv_t iv_sin(iv_t v)
     return r;
 }
 /* t^e for a number e: e = k/d with d odd is a real root (as Calculate: (-8)^(1/3) = -2), else t >= 0 */
-static iv_t iv_pow(iv_t p, iv_t q)
+/* 0: not such a k/d; 1: k even; 2: k odd */
+static int iv_root(double e)
 {
-    if(q.a == q.b) {
+    for(int d = 1; d < 10; d += 2) {
+        double k = e * d;
+        if(fabs(k - round(k)) > 1e-9 || fabs(k) > 1e6) continue;
+        return fmod(fabs(round(k)), 2) == 1 ? 2 : 1;
+    }
+    return 0;
+}
+/* root: iv_root(q) for a number q */
+static iv_t iv_pow(iv_t p, iv_t q, int root)
+{
+    if(root) {
         double e = q.a;
-        for(int d = 1; d < 10; d += 2) {
-            double k = e * d;
-            if(fabs(k - round(k)) > 1e-9 || fabs(k) > 1e6) continue;
-            bool odd = fmod(fabs(round(k)), 2) == 1;
-            double fa = pow(fabs(p.a), e), fb = p.a == p.b ? fa : pow(fabs(p.b), e);
-            if(odd && p.a < 0) fa = -fa;
-            if(odd && p.b < 0) fb = -fb;
-            if(e == 0) return (iv_t){ 1, 1 };
-            if(p.a < 0 && p.b > 0) {
-                if(e < 0) { iv_fl |= EV_BOX_JUMP | EV_BOX_PART; return odd ? (iv_t){ -IV_INF, IV_INF } : (iv_t){ fa < fb ? fa : fb, IV_INF }; }
-                return odd ? (iv_t){ fa, fb } : (iv_t){ 0, fa > fb ? fa : fb };
-            }
-            if(e < 0 && (p.a == 0 || p.b == 0)) { if(p.a == p.b) return iv_none(); iv_fl |= EV_BOX_JUMP | EV_BOX_PART; }
-            return iv(fa, fb);
+        bool odd = root == 2;
+        double fa = pkeep(fabs(p.a), e), fb = iv_pt(&p) ? fa : pkeep(fabs(p.b), e);
+        if(odd && p.a < 0) fa = -fa;
+        if(odd && p.b < 0) fb = -fb;
+        if(e == 0) return (iv_t){ 1, 1 };
+        if(p.a < 0 && p.b > 0) {
+            if(e < 0) { iv_fl |= EV_BOX_JUMP | EV_BOX_PART; return odd ? (iv_t){ -IV_INF, IV_INF } : (iv_t){ fa < fb ? fa : fb, IV_INF }; }
+            return odd ? (iv_t){ fa, fb } : (iv_t){ 0, fa > fb ? fa : fb };
         }
+        if(e < 0 && (p.a == 0 || p.b == 0)) { if(p.a == p.b) return iv_none(); iv_fl |= EV_BOX_JUMP | EV_BOX_PART; }
+        return iv(fa, fb);
     }
     p = iv_dom(p, 0, IV_INF);
     if(iv_fl & 8) return p;
     return iv_mono(iv_mul(q, iv_mono(p, log)), exp);
 }
-int ev_box(char const *ascii, double x0, double x1, double y0, double y1, double *lo, double *hi)
+static double iv_ang(void) { return ev_angle == ANGLE_RAD ? 1 : ev_angle == ANGLE_DEG ? M_PI / 180 : M_PI / 200; }
+/* function fn of u; what it can't do is not asked for (iv_knows) */
+static bool iv_knows(int fn) { return (fn >= 1 && fn <= 9) || fn == 13 || (fn >= 27 && fn <= 29); }
+static iv_t iv_fn(int fn, iv_t u, double ang)
 {
-    if(!ext_ready) { ext_ready = true; ev_init(); }
+    switch(fn) {
+    case 1: case 2:             /* asin, acos (in the angle unit) */
+        u = iv_mono(iv_dom(u, -1, 1), fn == 1 ? asin : acos);
+        return (iv_t){ u.a / ang, u.b / ang };
+    case 3: u = iv_mono(u, atan); return (iv_t){ u.a / ang, u.b / ang };
+    case 4: case 5: case 6: case 27: case 28: case 29: {
+        u = iv_pt(&u) ? iv(u.a * ang, u.a * ang) : (iv_t){ u.a * ang, u.b * ang };
+        if(fn == 6) {                    /* tan: a pole between */
+            if(!(u.b - u.a < M_PI) || M_PI / 2 + M_PI * ceil((u.a - M_PI / 2) / M_PI) <= u.b) {
+                if(u.a == u.b) return iv_none();
+                iv_fl |= EV_BOX_JUMP | EV_BOX_PART;
+                return (iv_t){ -IV_INF, IV_INF };
+            }
+            return iv_mono(u, tan);
+        }
+        iv_t s = { 0, 0 }, c = { 0, 0 };
+        if(fn != 5 && fn != 28) s = iv_sin(u);
+        if(fn != 4 && fn != 27) c = iv_sin((iv_t){ u.a + M_PI / 2, u.b + M_PI / 2 });
+        return fn == 4 ? s : fn == 5 ? c : fn == 27 ? iv_inv(s) : fn == 28 ? iv_inv(c) : iv_mul(c, iv_inv(s));
+    }
+    case 7: return iv_mono(iv_dom(u, 0, IV_INF), sqrt);
+    case 8: case 9:
+        u = iv_mono(iv_dom(u, 0, IV_INF), log);
+        return fn == 9 ? (iv_t){ u.a / 2.302585092994046, u.b / 2.302585092994046 } : u;
+    case 13: return u.a >= 0 ? u : u.b <= 0 ? (iv_t){ -u.b, -u.a } : (iv_t){ 0, -u.a > u.b ? -u.a : u.b };
+    }
+    return u;
+}
+/* one step: p (and q) are its arguments. (For two plain numbers the ends are worked out once) */
+__attribute__((optimize("O2")))
+static iv_t iv_op(int k, int fn, iv_t p, iv_t q, double ang, int root)
+{
+    switch(k) {
+    case EC_NEG: return (iv_t){ -p.b, -p.a };
+    case EC_ADD: { double a = p.a + q.a; return (iv_t){ a, iv_pt(&p) && iv_pt(&q) ? a : p.b + q.b }; }
+    case EC_SUB: { double a = p.a - q.b; return (iv_t){ a, iv_pt(&p) && iv_pt(&q) ? a : p.b - q.a }; }
+    case EC_DIV: case EC_MUL:
+        if(k == EC_DIV) q = iv_inv(q);
+        if(iv_pt(&p) && iv_pt(&q)) { double a = p.a * q.a; if(no_num(a)) a = 0; return (iv_t){ a, a }; }
+        return iv_mul(p, q);
+    case EC_POW: return iv_pow(p, q, root < 0 ? q.a == q.b ? iv_root(q.a) : 0 : root);
+    }
+    return iv_fn(fn, p, ang);
+}
+
+/* The line as it is asked for thousands of times (V200EQFAST): its steps as nodes, the same one only once (cos(x) twice). What holds
+   only x, or only Y, is worked out once for each side of a box and kept by its two ends (a slot): most lines are f(x) + g(y), and
+   what is left for a box is one sum. The numbers are those of the steps one by one, to the last bit. */
+typedef struct {
+    uint8_t k, fn, dep;                 /* EC_*; dep: 1 x, 2 Y */
+    int8_t p, q;                        /* its arguments, nodes before it */
+    int8_t at;                          /* in its slot (what a node that holds more letters, or the line itself, asks for), or -1 */
+    int8_t root;                        /* EC_POW: iv_root of a number */
+    iv_t v;
+} bn_t;
+typedef struct { double a, b; uint8_t set, fl; iv_t r[]; } bs_t;
+#define BS_N 256
+typedef struct {
+    char text[EC_TEXT];
+    int exts, angle;
+    double ang;
+    uint8_t n, first3, none, fl;                /* fl: flags of the parts without letters */
+    bool ok;                            /* false: a line for box_steps */
+    uint8_t nf[2];                      /* how many a slot keeps, x and Y */
+    uint32_t vars;                      /* the other letters in it */
+    double var[29];
+    uint8_t *slot[2];
+    bn_t g[EC_STEPS];
+} box_t;
+static box_t *bx[2];
+static int bx_at;
+#define BS_SIZE(b, w) (sizeof(bs_t) + (b)->nf[w] * sizeof(iv_t))
+static char const *box_text;             /* ev_box_hold */
+static box_t *box_held;
+static void box_drop(int i)
+{
+    if(!bx[i]) return;
+    if(bx[i] == box_held) box_held = NULL;
+    free(bx[i]->slot[0]); free(bx[i]->slot[1]); free(bx[i]);
+    bx[i] = NULL;
+}
+void ev_box_forget(void)
+{
+    box_drop(0); box_drop(1);
+    free(fk);
+    fk = NULL;
+}
+static bool box_same(box_t const *b)
+{
+    if(b->angle != ev_angle || b->exts != next_ext) return false;
+    for(int v = 0; b->vars >> v; v++)
+        if((b->vars >> v) & 1 && (ev_vars[v].kind || ev_vars[v].im || memcmp(&b->var[v], &ev_vars[v].d, sizeof(double)))) return false;
+    return true;
+}
+static bool box_read(box_t *b, ec_line_t const *l)
+{
+    int st[EC_DEPTH], sp = 0;
+    for(int i = 0; i < l->n; i++) {
+        int k = l->s[i].k, a = l->s[i].a;
+        bn_t q = { .k = (uint8_t)k, .p = -1, .q = -1, .at = -1, .root = -1 };
+        if(k == EC_CONST || (k == EC_VAR && a != 26 && a != 24)) {
+            value_t const *c = k == EC_CONST ? &l->c[a] : &ev_vars[a];
+            if(c->kind || c->im) return false;
+            if(k == EC_VAR) { b->vars |= 1u << a; b->var[a] = c->d; }
+            q.k = EC_CONST;
+            q.v = (iv_t){ c->d, c->d };
+        }
+        else if(k == EC_VAR) { q.fn = (uint8_t)a; q.dep = a == 26 ? 1 : 2; }
+        else {
+            if(k == EC_FN) { if(l->s[i].b != 1 || !iv_knows(a)) return false; q.fn = (uint8_t)a; }
+            if(k != EC_NEG && k != EC_FN) q.q = (int8_t)st[--sp];
+            q.p = (int8_t)st[--sp];
+            q.dep = b->g[q.p].dep | (q.q >= 0 ? b->g[q.q].dep : 0);
+            if(k == EC_POW && !b->g[q.q].dep) q.root = (int8_t)iv_root(b->g[q.q].v.a);
+            if(!q.dep) {
+                iv_fl = 0;
+                q.v = iv_op(k, q.fn, b->g[q.p].v, q.q >= 0 ? b->g[q.q].v : (iv_t){ 0, 0 }, b->ang, q.root);
+                if(iv_fl & 8 || isnan(q.v.a) || isnan(q.v.b)) b->none = 1;
+                b->fl |= iv_fl;
+                q.k = EC_CONST; q.p = q.q = q.root = -1; q.fn = 0;
+            }
+        }
+        int j = 0;
+        while(j < b->n && (b->g[j].k != q.k || b->g[j].fn != q.fn || b->g[j].p != q.p || b->g[j].q != q.q
+                           || (q.k == EC_CONST && memcmp(&b->g[j].v, &q.v, sizeof q.v)))) j++;
+        if(j == b->n) b->g[b->n++] = q;
+        st[sp++] = j;
+    }
+    /* the last node is the line (one worked out before it is moved up: x-x) */
+    if(st[0] != b->n - 1) return false;
+    for(int i = 0; i < b->n; i++) {
+        bn_t *g = &b->g[i];
+        for(int j = 0; j < 2; j++) {
+            int a = j ? g->q : g->p;
+            if(a >= 0 && g->dep == 3 && b->g[a].dep && b->g[a].dep != 3 && b->g[a].at < 0) b->g[a].at = (int8_t)b->nf[b->g[a].dep - 1]++;
+        }
+    }
+    bn_t *g = &b->g[b->n - 1];
+    if(g->dep == 1 || g->dep == 2) g->at = (int8_t)b->nf[g->dep - 1]++;
+    while(b->first3 < b->n && b->g[b->first3].dep != 3) b->first3++;
+    for(int w = 0; w < 2; w++) if(b->nf[w] && !(b->slot[w] = calloc(BS_N, BS_SIZE(b, w)))) return false;
+    return true;
+}
+/* the line of this text; NULL: not one for box_find (box_steps does it) */
+static box_t *box_find(char const *ascii)
+{
+    if(inject || ev_busy) return NULL;
+    for(int k = 0; k < 2; k++) {
+        box_t *b = bx[bx_at ^ k];
+        if(!b || strcmp(b->text, ascii)) continue;
+        if(!box_same(b)) { box_drop(bx_at ^ k); break; }
+        bx_at ^= k;
+        return b->ok ? b : NULL;
+    }
     ec_line_t const *l = ec_find(ascii);
-    if(!l) return -1;
+    if(!l) return NULL;
+    if(!fk && (fk = malloc(FK_N * sizeof *fk))) memset(fk, 0xff, FK_N * sizeof *fk);
+    bx_at ^= 1;
+    if(bx[bx_at]) box_drop(bx_at);
+    box_t *b = bx[bx_at] = calloc(1, sizeof *b);
+    if(!b) return NULL;
+    strcpy(b->text, ascii);
+    b->exts = next_ext;
+    b->angle = ev_angle;
+    b->ang = iv_ang();
+    b->ok = box_read(b, l);
+    return b->ok ? b : NULL;
+}
+/* the parts with only x (w 0) or only Y between a and c */
+__attribute__((optimize("O2")))
+static bs_t *box_side(box_t *b, int w, double a, double c)
+{
+    bits_t h = { .d = a }, i = { .d = c };
+    uint32_t n = (h.h[0] ^ h.h[1] * 0x9e3779b1u ^ i.h[0] * 0xc2b2ae35u ^ i.h[1] * 0x27d4eb2fu) * 0x85ebca6bu;
+    bs_t *s = (bs_t *)(b->slot[w] + (n >> 24) * BS_SIZE(b, w));
+    if(s->set && same_bits(s->a, a) && same_bits(s->b, c)) return s;
+    s->a = a; s->b = c; s->set = 1;
+    iv_fl = 0;
+    for(int j = 0; j < b->n && !(iv_fl & 8); j++) {
+        bn_t *g = &b->g[j];
+        if(g->dep != w + 1) continue;
+        g->v = g->k == EC_VAR ? iv(a, c) : iv_op(g->k, g->fn, b->g[g->p].v, g->q >= 0 ? b->g[g->q].v : (iv_t){ 0, 0 }, b->ang, g->root);
+        if(no_num(g->v.a) || no_num(g->v.b)) iv_fl |= 8;
+        if(g->at >= 0) s->r[g->at] = g->v;
+    }
+    s->fl = (uint8_t)iv_fl;
+    return s;
+}
+__attribute__((optimize("O2")))
+static int box_run(box_t *b, double x0, double x1, double y0, double y1, double *lo, double *hi)
+{
+    if(b->none) return 0;
+    bs_t *s[2] = { NULL, NULL };
+    int fl = b->fl;
+    for(int w = 0; w < 2; w++) if(b->nf[w]) {
+        s[w] = w ? box_side(b, 1, y0, y1) : box_side(b, 0, x0, x1);
+        if(s[w]->fl & 8) return 0;
+        fl |= s[w]->fl;
+    }
+    iv_fl = 0;
+#define BOX_V(j) (b->g[j].at >= 0 ? s[b->g[j].dep - 1]->r[b->g[j].at] : b->g[j].v)
+    for(int j = b->first3; j < b->n; j++) {
+        bn_t *g = &b->g[j];
+        if(g->dep != 3) continue;
+        g->v = iv_op(g->k, g->fn, BOX_V(g->p), g->q >= 0 ? BOX_V(g->q) : (iv_t){ 0, 0 }, b->ang, g->root);
+        if(iv_fl & 8 || no_num(g->v.a) || no_num(g->v.b)) return 0;
+    }
+    iv_t r = BOX_V(b->n - 1);
+    *lo = r.a;
+    *hi = r.b;
+    return EV_BOX_OK | ((fl | iv_fl) & (EV_BOX_PART | EV_BOX_JUMP));
+}
+/* step by step: what box_find doesn't take */
+static int box_steps(ec_line_t const *l, double x0, double x1, double y0, double y1, double *lo, double *hi)
+{
     iv_t st[EC_DEPTH];
     int sp = 0;
-    double ang = ev_angle == ANGLE_RAD ? 1 : ev_angle == ANGLE_DEG ? M_PI / 180 : M_PI / 200;
+    double ang = iv_ang();
     iv_fl = 0;
     for(int i = 0; i < l->n; i++) {
-        int a = l->s[i].a;
-        iv_t *t = st + (sp ? sp - 1 : 0), u;
-        switch(l->s[i].k) {
-        case EC_CONST:
-            if(l->c[a].im || l->c[a].kind) return -1;
-            st[sp++] = (iv_t){ l->c[a].d, l->c[a].d };
-            break;
-        case EC_VAR:
-            if(a == 26) st[sp++] = iv(x0, x1);
-            else if(a == 24) st[sp++] = iv(y0, y1);
-            else { if(ev_vars[a].kind || ev_vars[a].im) return -1; st[sp++] = (iv_t){ ev_vars[a].d, ev_vars[a].d }; }
-            break;
-        case EC_NEG: *t = (iv_t){ -t->b, -t->a }; break;
-        case EC_ADD: sp--; t[-1] = (iv_t){ t[-1].a + t->a, t[-1].b + t->b }; break;
-        case EC_SUB: sp--; t[-1] = (iv_t){ t[-1].a - t->b, t[-1].b - t->a }; break;
-        case EC_MUL: sp--; t[-1] = iv_mul(t[-1], *t); break;
-        case EC_DIV: sp--; t[-1] = iv_mul(t[-1], iv_inv(*t)); break;
-        case EC_POW: sp--; t[-1] = iv_pow(t[-1], *t); break;
-        case EC_FN:
-            sp -= l->s[i].b;
-            t = &st[sp];
-            u = *t;
-            switch(a) {
-            case 1: case 2:             /* asin, acos (in the angle unit) */
-                u = iv_mono(iv_dom(u, -1, 1), a == 1 ? asin : acos);
-                u = (iv_t){ u.a / ang, u.b / ang };
-                break;
-            case 3: u = iv_mono(u, atan); u = (iv_t){ u.a / ang, u.b / ang }; break;
-            case 4: case 5: case 6: case 27: case 28: case 29:
-                u = (iv_t){ u.a * ang, u.b * ang };
-                if(a == 6) {                    /* tan: a pole between */
-                    if(!(u.b - u.a < M_PI) || M_PI / 2 + M_PI * ceil((u.a - M_PI / 2) / M_PI) <= u.b) {
-                        if(u.a == u.b) return 0;
-                        iv_fl |= EV_BOX_JUMP | EV_BOX_PART;
-                        u = (iv_t){ -IV_INF, IV_INF };
-                    }
-                    else u = iv_mono(u, tan);
-                    break;
-                }
-                {
-                    iv_t s = iv_sin(u), c = iv_sin((iv_t){ u.a + M_PI / 2, u.b + M_PI / 2 });
-                    u = a == 4 ? s : a == 5 ? c : a == 27 ? iv_inv(s) : a == 28 ? iv_inv(c) : iv_mul(c, iv_inv(s));
-                }
-                break;
-            case 7: u = iv_mono(iv_dom(u, 0, IV_INF), sqrt); break;
-            case 8: case 9:
-                u = iv_mono(iv_dom(u, 0, IV_INF), log);
-                if(a == 9) u = (iv_t){ u.a / 2.302585092994046, u.b / 2.302585092994046 };
-                break;
-            case 13: u = u.a >= 0 ? u : u.b <= 0 ? (iv_t){ -u.b, -u.a } : (iv_t){ 0, -u.a > u.b ? -u.a : u.b }; break;
-            default: return -1;             /* (logb, root, the hyperbolic functions ...: point by point) */
-            }
-            *t = u;
+        int k = l->s[i].k, a = l->s[i].a;
+        if(k == EC_CONST || k == EC_VAR) {
+            value_t const *c = k == EC_CONST ? &l->c[a] : &ev_vars[a];
+            if(k == EC_VAR && a == 26) st[sp++] = iv(x0, x1);
+            else if(k == EC_VAR && a == 24) st[sp++] = iv(y0, y1);
+            else { if(c->im || c->kind) return -1; st[sp++] = (iv_t){ c->d, c->d }; }
+        }
+        else {
+            iv_t q = { 0, 0 };
+            if(k == EC_FN) { sp -= l->s[i].b; if(l->s[i].b != 1 || !iv_knows(a)) return -1; }     /* (logb, root, the hyperbolic functions ...: point by point) */
+            else { if(k != EC_NEG) q = st[--sp]; sp--; }
+            st[sp] = iv_op(k, a, st[sp], q, ang, -1);
             sp++;
-            break;
         }
         if(iv_fl & 8) return 0;
         if(isnan(st[sp - 1].a) || isnan(st[sp - 1].b)) return 0;
@@ -1947,6 +2149,23 @@ int ev_box(char const *ascii, double x0, double x1, double y0, double y1, double
     *lo = st[0].a;
     *hi = st[0].b;
     return EV_BOX_OK | (iv_fl & (EV_BOX_PART | EV_BOX_JUMP));
+}
+/* the same text is about to be asked for many times, and neither it nor a letter changes meanwhile (NULL: that is over) */
+int ev_box_hold(char const *ascii)
+{
+    if(!ext_ready) { ext_ready = true; ev_init(); }
+    box_held = ascii ? box_find(ascii) : NULL;
+    box_text = box_held ? ascii : NULL;
+    return box_held ? box_held->g[box_held->n - 1].dep : 3;
+}
+int ev_box(char const *ascii, double x0, double x1, double y0, double y1, double *lo, double *hi)
+{
+    if(ascii == box_text && box_held) return box_run(box_held, x0, x1, y0, y1, lo, hi);
+    if(!ext_ready) { ext_ready = true; ev_init(); }
+    box_t *b = box_find(ascii);
+    if(b) return box_run(b, x0, x1, y0, y1, lo, hi);
+    ec_line_t const *l = ec_find(ascii);
+    return l ? box_steps(l, x0, x1, y0, y1, lo, hi) : -1;
 }
 
 /* V200G3D (eval.h): a line over a grid of two letters. The steps of the line cache as a list of nodes, each with the letters
