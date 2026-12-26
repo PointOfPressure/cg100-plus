@@ -171,7 +171,7 @@ scitabletest 1808 1808
 edxalgebratest 98 98
 edxcalctest 60 60
 edxfix3test 74 74
-latetest 2057 2057
+latetest 2065 2065
 inflate64test 22 22
 stdformtest 16 16
 v200triangletest 76 76
