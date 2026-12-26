@@ -258,6 +258,7 @@ critdatafixtest 84 84
 critpythonfixtest 33 33
 critpythonemutest 88 88
 v200hometiletest 115 115
+v200charstest 134 134
 critgraphfixtest 572 572
 v200selftest 415 415
 v200selftestemu 93 93
