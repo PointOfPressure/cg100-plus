@@ -251,7 +251,7 @@ if want('pages'):
     check('... Shape\'s', [x for x in t if x in SHAPES][-5:] == SHAPES, t)
     st = new()
     v0, d0 = cfg(st)
-    check('the file: 80 values where they were, the rest after them (12 are kept for My Subjects, then Key Repeat, Selector Animation, whether they were asked for)', len(d0) == 128 and d0[5] == 80 and d0[123] == SI.index('SI_SUBJ') + 15 - 80 and csum(d0[:92]) == d0[92:96], (len(d0), d0[5], d0[123:124]))
+    check('the file: 80 values where they were, the rest after them (12 are kept for My Subjects, then Key Repeat, Selector Animation, whether they were asked for, Menu Numbers)', len(d0) == 128 and d0[5] == 80 and d0[123] == SI.index('SI_SUBJ') + 16 - 80 and csum(d0[:92]) == d0[92:96], (len(d0), d0[5], d0[123:124]))
     for what, keys, si, val in (('Smooth Cursor: Fast', 'OK DOWN OK', 'SI_CARET', 3), ('Smooth Cursor: Off', 'OK UP UP OK', 'SI_CARET', 0), ('Blink: Solid', 'DOWN OK DOWN DOWN OK', 'SI_CARETBLINK', 3),
                                 ('Shape: Underline', 'DOWN DOWN OK UP OK', 'SI_CARETSHAPE', 4)):
         s2 = tempfile.mkdtemp()

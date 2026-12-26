@@ -268,7 +268,7 @@ def drawn_sim(sim, keys, **kw):
     return p.stderr.decode('latin-1')
 check('catalog: without giac in the build, Advanced\'s search has no giac()', 'giac()' not in drawn_sim(SIM, srch, SIM_ADVANCED='1'), '')
 # the Level setting says what Advanced adds only when giac is in the build (SET2's line under Level)
-sysp = 'TAN UP OK'
+sysp = 'TAN UP OK UP'            # (Level, the last row that can be lit: the line under it is on the page then)
 check('level: with giac, "Advanced adds: giac commands" under Level', 'Advanced adds: giac commands' in drawn_sim(SIMG, sysp, SIM_APP='os'), '')
 check('level: without giac, no such line (System > CG100+ as before)', 'Advanced adds' not in drawn_sim(SIM, sysp, SIM_APP='os'), '')
 

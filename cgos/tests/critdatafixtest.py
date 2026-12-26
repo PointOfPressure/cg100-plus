@@ -54,16 +54,16 @@ JOBS = [
     ('3 1.001u', rec('1.001', '', '1'), 0, ['iverge'], ['Convergent', 'converge']),
     ('3 -1.5u', rec('-1.5', '', '1'), 0, ['iverge'], ['Convergent', 'converge']),
     # 4. no distribution
-    ('4 a probability under 0', '391;-0.5;2;1.5;$', 0, ['A probability is from 0 to 1'], ['E(X)']),
-    ('4 a total that is not 1', '391;0.5;2;0.6;$', 0, ['Not a distribution: P adds to 1.1'], []),
-    ('4 a total of 1', '391;0.5;2;0.5;$', 0, ['E(X)=(3)÷(2)'], ['Not a']),
-    ('4 an area that is not 1', '30x;0;1;$', 0, ['Not a pdf: its area is 0.5, not 1'], []),
+    ('4 a probability under 0', '3________;1;-0.5;2;1.5;$', 0, ['A probability is from 0 to 1'], ['E(X)']),
+    ('4 a total that is not 1', '3________;1;0.5;2;0.6;$', 0, ['Not a distribution: P adds to 1.1'], []),
+    ('4 a total of 1', '3________;1;0.5;2;0.5;$', 0, ['E(X)=(3)÷(2)'], ['Not a']),
+    ('4 an area that is not 1', '3_________;x;0;1;$', 0, ['Not a pdf: its area is 0.5, not 1'], []),
     # 5. Input Descriptions, each form its own rows
     ('5 1-Variable', '47;8;$' + DESC, 0, ['1Var XList: the list with the values'], []),
     ('5 the rest, by DOWN', '47;8;$' + DESC, 4, ['1Var Freq: 1, or the list that says'], []),
     ('5 1-Sample Z', '47;8;${OK}3' + DESC, 24, ['the mean before, in', "the population's standard", 'List: the list with the sample', 'Level: the significance level'], []),
     ('5 Binomial Test', SBIN + DESC, 16, ['p: the proportion before', 'x: how many in the sample have it', '0.05 for 5%'], []),
-    ('5 Distribution, as before', '32' + DESC, 0, ['OK'], []),
+    ('5 Distribution, as before', '3_;' + DESC, 0, ['OK'], []),
     # 6. ANOVA to its end
     ('6 the table first', LISTS + ANOVA + '$', 0, ['75', 'DOWN: conclusion'], []),
     ('6 the conclusion', LISTS + ANOVA + '$', 14, ['means all equal', 'not all are equal', 'p=5.6896', '<0.05', 'Reject H', 'at the 5% level to', 'means are not all'], ['Do not reject']),
@@ -94,7 +94,7 @@ JOBS = [
     ('13 its row is lit after', SBIN + '_0.3;1;20;5;$;0.05;$', 0, ['P(X≤1)'], ['ERROR']),
     ('16 one form for small numbers', SBIN + '_0.3;1;20;0.05;$', 0, ['P(X≤1)=7.6373'], ['E-', '0.0076']),
     # 14. the sum sign
-    ('14 the sum sign is there', '391;0.5;2;0.5;$', 4, ['\xe5\x51'], ['\xe5\x9b']),
+    ('14 the sum sign is there', '3________;1;0.5;2;0.5;$', 4, ['\xe5\x51'], ['\xe5\x9b']),
     # 15. H0 and H1 in line
     ('15 H1 under H0', BIN + '20;0.3;_5;1;$', 0, ['(a) H0: p=0.3', 'H1: p<0.3'], ['(a) H1']),
 ]

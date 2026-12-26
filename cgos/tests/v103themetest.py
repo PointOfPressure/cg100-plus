@@ -483,7 +483,7 @@ sys.path.insert(0, HERE)
 from conform import strip_keep          # noqa: E402
 import json                             # noqa: E402
 REF = os.path.join(HERE, 'v1db_ref')
-CASES = {n: c for n, c in json.load(open(os.path.join(REF, 'cases.json'))).items() if not n.startswith('top') and n != 'pc_cat'}     # (pc_cat: the constants' list has its rows' numbers; v1dbtest has it with the + off)
+CASES = {n: c for n, c in json.load(open(os.path.join(REF, 'cases.json'))).items() if not n.startswith('top')}
 MARKS = {(0, g, 0) for g in (8, 12, 16, 20, 24)}
 
 

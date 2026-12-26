@@ -1171,6 +1171,7 @@ static cgrow_t const cg_all[] = {
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
     { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ },            /* V102; here since V200UX (Sayer, 25 Dec) */
     { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP },                 /* V200CATBACK (keywait.c) */
+    { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM },              /* V200MENUNUM (popup.c, menu_number) */
     { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
     { "CG100+ Help", PG_CG, CK_PAGE, CG_HELP },
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
@@ -1357,7 +1358,9 @@ static void cg_scroll(void)
     int want = cg_sel;
     while(want > 0 && !cg_lit(want - 1)) want--;
     if(want < cg_top) cg_top = want;
-    if(cg_sel >= cg_top + VIS) cg_top = cg_sel - VIS + 1;
+    int end = cg_sel;                       /* (and what Advanced adds, a line that can't be lit, under it) */
+    while(end < cg_n - 1 && !cg_lit(end + 1)) end++;
+    if(end >= cg_top + VIS) cg_top = end - VIS + 1;
     if(cg_top > cg_n - VIS) cg_top = cg_n > VIS ? cg_n - VIS : 0;
     if(cg_top < 0) cg_top = 0;
     if(cg_sel < cg_top) cg_top = cg_sel;

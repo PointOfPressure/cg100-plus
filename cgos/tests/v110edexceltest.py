@@ -222,7 +222,7 @@ check('random numbers: all 20 rows of 20', got == want['D'], (len(got), got[:1])
 r = run(['HOME', 'CATALOG'] + word('percentage points') + ['EXE'], 1)
 check('HOME search PERCENTAGE POINTS opens the tables', 'Statistical Tables' in r['texts'], joined(r))
 r = run(FORM + ' EXE' + ' RIGHT' * 14 + ' EXE BACK', 1, **DB)
-check('a table opened from the booklet, BACK: the booklet', 'Edexcel: Booklet' in r['texts'], joined(r))
+check('a table opened from the booklet, BACK: the booklet, where it was', 'Statistical tables' in r['texts'], joined(r))
 
 #--- 5. the words ----------------------------------------------------------------------------------------------------
 def all_text(keys, board, **env): return ' '.join(t for f in run(keys, board, **env)['frames'] for x, y, t in f)

@@ -163,7 +163,7 @@ def opens(a):
     _, log = run(OPEN[p] + ' DOWN' * k + ' EXE BACK')
     fr, h = frames(log), hashes(log)
     t = [t for kind, x, y, t in fr[-2] if kind == 'TEXT' and y in (3, 24) and x in (0, 39)]
-    return (t[0] if t else None), h[-1] == h[-3]
+    return (t[0] if t else TITLE[p]), h[-1] == h[-3]        # (V200READING: no title: the page itself, scrolled)
 for p in TITLE:
     n = got[p][0] or 0
     res = par(opens, [(p, k) for k in range(n)])
@@ -354,6 +354,6 @@ _, h1 = run('SQRT DOWN DOWN DOWN OK EXE EXE HOME', app='os')
 _, h2 = run('SQRT HOME', app='os')
 check('from HOME: a formula row opened, then HOME: HOME', hashes(h1)[-1] == hashes(h2)[-1])
 _, log = run('SQRT DOWN DOWN DOWN OK DOWN EXE' + ' DOWN' * 8, app='os')
-check('from HOME: Must Know scrolls', title(log) == 'A-level: Must Know', texts(log)[:3])
+check('from HOME: Must Know scrolls, its title with it', title(log) is None and 'Laws of logarithms' in texts(log), texts(log)[:3])
 
 print('v110learntest: passed %d of %d' % (passed, passed + failed))

@@ -217,7 +217,7 @@ static bool run_set(void)
 
 static cs_tool_t const tools[] = {
     { "Hash Table", "Hash Table", "hashing hash function collision rehash mod dictionary load factor", N_(f_hash), f_hash, run_hash, NULL, NULL, "27,18,29,37,48;10;0;0;37" },
-    { "Vectors, Dot Product", "Vectors", "vector addition scalar dot product convex combination computer science", N_(f_vec), f_vec, run_vec, NULL, NULL, "4,2;0,6;2;0.25;0.75", ",|-|." },
+    { "Vectors, Dot Product", "Vectors", "vector addition scalar dot product convex combination computer science", N_(f_vec), f_vec, run_vec, NULL, NULL, "4,2;0,6;2;0.25;0.75", ",|-|.", .list = "Vectors" },
     { "Sets", "Sets", "set union intersection difference subset proper cartesian product cardinality comprehension", N_(f_set), f_set, run_set, NULL, NULL, "1,2,3,4;3,4,5" },
 };
 cs_topic_t const cs_data = { "Data Structures", N_(tools), tools };

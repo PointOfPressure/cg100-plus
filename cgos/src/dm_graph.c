@@ -619,9 +619,9 @@ static bool run_deg(void)
 }
 
 static cs_tool_t const tools[] = {
-    { "Properties of a Graph", "Properties of a Graph", "eulerian semi-eulerian hamiltonian planar graph simple-connected kuratowski ore theorem bipartite complement adjacency matrix degree vertex vertices edges faces simple connected tree k5 k3,3 subdivision", 3, f_props, run_props, s_props, NULL, "0;A:B/A:C/A:E/B:C/B:E/C:D/C:E/D:E;" },
+    { "Properties of a Graph", "Properties of a Graph", "eulerian semi-eulerian hamiltonian planar graph simple-connected kuratowski ore theorem bipartite complement adjacency matrix degree vertex vertices edges faces simple connected tree k5 k3,3 subdivision", 3, f_props, run_props, s_props, NULL, "0;A:B/A:C/A:E/B:C/B:E/C:D/C:E/D:E;", .list = "Graph Properties" },
     { "Isomorphic Graphs", "Isomorphic Graphs", "isomorphism isomorphic graphs same graph correspondence", 2, f_iso, run_iso, NULL, NULL, "A:B/B:C/C:D/D:A/A:C;P:Q/Q:R/R:S/S:P/Q:S" },
-    { "Euler's Formula, v-e+f=2", "Euler's Formula", "euler formula connected planar graph faces vertices edges x y", 3, f_euler, run_euler, NULL, NULL, "2X+1;X^2+X-1;2X", NULL, "X", NULL, "v-e+f=2" },
+    { "Euler's Formula, v-e+f=2", "Euler's Formula", "euler formula connected planar graph faces vertices edges x y", 3, f_euler, run_euler, NULL, NULL, "2X+1;X^2+X-1;2X", NULL, "X", NULL, "v-e+f=2", .list = "Euler's Formula" },
     { "Kn, Trees, Degrees", "Kn, Trees, Degrees", "handshaking lemma complete graph kn km,n k6 bipartite tree degree sequence number of edges hamiltonian cycles", 5, f_deg, run_deg, s_deg, NULL, "0;1,2,2,3,4;;;" },
 };
 cs_topic_t const dm_graphs = { "Graphs", (int)(sizeof tools / sizeof *tools), tools };

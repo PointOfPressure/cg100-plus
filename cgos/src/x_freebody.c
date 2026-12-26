@@ -2247,15 +2247,17 @@ static bool solve(void)
 static void draw_result(void)
 {
     eq_blank();
-    eq_put(0, 24, OSF_MATH, EQ_BLUE, "Free Body");
-    int y = VALUE_Y, shown = 0, count = nres - nwork_rows, wide = 0;
+    /* V200READING: res_top 0 has the title, then the rows from the res_top - 1st on have its place too */
+    if(!res_top) eq_put(0, 24, OSF_MATH, EQ_BLUE, "Free Body");
+    int const first = res_top ? res_top - 1 : 0, y0 = res_top ? READ_TOP : VALUE_Y;
+    int y = y0, shown = 0, count = nres - nwork_rows, wide = 0;
     res_more = false;
-    for(int i = nwork_rows + res_top; i < nres; i++) {
+    for(int i = nwork_rows + first; i < nres; i++) {
         int w, up, down;
         m2_measure(res[i], &w, &up, &down);
         if(down < 24) down = 24;
         bool more = y + up + down > VALUE_Y + 24 * VISIBLE && shown;       /* V200EDGES: the row the page cuts */
-        if(!more || page_row(y, up + down, VALUE_Y, TO_TABS)) {
+        if(!more || page_row(y, up + down, y0, TO_TABS)) {
             m2_clip_x(0, at_right(377));
             m2_draw(res[i], 6 - res_x, y + up, NULL);
             m2_clip_x(-1000, 1000);
@@ -2269,10 +2271,10 @@ static void draw_result(void)
     }
     if(res_x && wide - res_x < at_right(377) - 48) { res_x = wide > at_right(377) ? wide - at_right(377) + 24 : 0; }
     if((res_top || res_more) && count) {
-        int track = at_bottom(192) - VALUE_Y;
-        int y0 = VALUE_Y + track * res_top / count, y1 = VALUE_Y + track * (res_top + shown) / count - 1;
-        eq_bar(LIST_SB_X, y0, LIST_SB_X, y1, OS_BLACK);
-        eq_bar(LIST_SB_X - 1, y0 + 1, LIST_SB_X + 1, y1 - 1, OS_BLACK);
+        int track = at_bottom(190) - READ_TOP;
+        int b0 = READ_TOP + track * res_top / (count + 1), b1 = READ_TOP + track * (first + shown + 1) / (count + 1) - 1;
+        eq_bar(LIST_SB_X, b0, LIST_SB_X, b1, OS_BLACK);
+        eq_bar(LIST_SB_X - 1, b0 + 1, LIST_SB_X + 1, b1 - 1, OS_BLACK);
     }
     eq_tab_bar(TB_SOLVED);
 }

@@ -43,7 +43,7 @@ page); two shades of Nonbinary Dark's icons were nearly the same; Bi's first mar
 
 ## Femboy, Gay and saved settings
 
-- Femboy, Femboy Dark, Gay, Gay Dark and Syrup are pixel for pixel main's on 29 screens each, among them HOME, graphs, forms, switching off and Full Screen; the other themes on 8 each.
+- Femboy, Femboy Dark, Gay, Gay Dark and Syrup are pixel for pixel main's on 28 screens each, among them HOME, graphs, forms, switching off and Full Screen; the other themes on 8 or more.
 - The new themes are numbers 32 to 41, after every older one. Files saved by main with each of those five and with an own theme open the same and are not rewritten.
   A file written by CG100+ 1.0.2 with Femboy (tests/v102_femboy.cfg) is still Femboy.
 

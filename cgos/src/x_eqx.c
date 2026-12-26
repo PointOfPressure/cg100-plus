@@ -2386,7 +2386,7 @@ static int nrows, res_first, res_shown;
 static int res_head = -1, res_hx;
 #define RES_X 18                        /* UX9: the Result tab's left edge and width */
 #define RES_W (at_right(374) - RES_X)      /* UX9: the headline's rows (-1: up to the first note), LEFT/RIGHT's offset */
-static bool res_more, res_dec, any_dec;
+static bool res_dec, any_dec;
 static char const *res_unit = "";
 static expr_t **work_rows;
 static int work_n;
@@ -5385,26 +5385,29 @@ static void draw_result(void)
     draw_result_();
     m2_lower = lw;
 }
+static int rl_high(int i) { return rl[i].h; }
+static read_page_t res_page(void) { return (read_page_t){ rl_n, VALUE_Y, VALUE_Y + WINDOW + 2, rl_high, false }; }
 static void draw_result_(void)
 {
     xblank();
-    eq_put(0, 24, OSF_MATH, EQ_BLUE, form->title);
     result_layout();
-    int top = VALUE_Y, bottom = VALUE_Y + WINDOW, head = head_rows();
-    if(res_first >= rl_n) res_first = rl_n ? rl_n - 1 : 0;
-    res_more = false;
+    read_page_t const pg = res_page();
+    int const last = read_last(&pg);
+    if(res_first > last) res_first = last;
+    if(!res_first) eq_put(0, 24, OSF_MATH, EQ_BLUE, form->title);
+    int const y0 = read_y(&pg, res_first);
+    int top = y0, bottom = VALUE_Y + WINDOW, head = head_rows();
     res_shown = 0;
-    for(int i = res_first; i < rl_n; i++) {
+    for(int i = read_line(&pg, res_first); i < rl_n; i++) {
         rline_t const *l = &rl[i];
         row_t const *r = &rows[l->row];
         /* V1SOLVE2, V200EDGES: a row that only partly fits is drawn cut at the bottom, as Calculate's history cuts a
            row at its edge, not left as a gap that looks like the end (Conditional Probability's (c)) */
         bool cut = res_shown && top + l->h > bottom;
-        if(cut) res_more = true;
-        if(cut && !page_row(top, l->h, VALUE_Y, TO_TABS)) break;
+        if(cut && !page_row(top, l->h, y0, TO_TABS)) break;
         if(l->kind == 1) eq_put(RES_X, top + 3, OSF_MENU, l->fg, r->lab);
         else if(l->kind == 4) { char at[48]; if(approx_text(r, at, sizeof at)) eq_put(at_right(372) - l->w, top, OSF_MENU, OS_BLACK, at); }
-        else if(l->kind == 2) wv_draw_at(&l->l, RES_X, top, l->fg, VALUE_Y, cut ? TABS_END : bottom);
+        else if(l->kind == 2) wv_draw_at(&l->l, RES_X, top, l->fg, y0, cut ? TABS_END : bottom);
         else if(l->kind == 3) {
             int s = res_hx, L = top + l->up;
             m2_clip_x(RES_X - 2, RES_END);
@@ -5434,7 +5437,7 @@ static void draw_result_(void)
         top += l->h;
         res_shown += !cut;
     }
-    if(res_first || res_more) scroll_bar(res_first, res_shown, rl_n);
+    read_bar(&pg, res_first);
     tabs(true);
 }
 
@@ -5713,8 +5716,7 @@ static bool result_screen(void)
             if(r == 1 && drw) { make_draw(); return false; }
             if(r == 1) { want_solve = true; return false; }
         }
-        else if(k == K_UP && res_first) res_first--;
-        else if(k == K_DOWN && res_more) res_first++;
+        else if(k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN) { read_page_t const pg = res_page(); res_first = read_key(&pg, k, res_first); }
         else if(k == K_LEFT && res_hx > 0) res_hx -= 24;           /* UX9: a headline wider than the screen */
         else if(k == K_RIGHT && res_hx < res_hmax) res_hx += 24;
     }
