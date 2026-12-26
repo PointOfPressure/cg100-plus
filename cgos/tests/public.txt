@@ -257,6 +257,7 @@ v200triangletest 76 0 4
 v200usbtest 0 158 0 emulator
 v200uxsearchtest 21 0 65
 v200uxtasktest 97 3 3 image
+v210cg50test 0 0 0 image loader emulator
 vartest 122 31 31 image
 wa1test 614 0 59
 wk1test 39 0 1
