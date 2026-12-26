@@ -237,10 +237,11 @@ void help_run(void)
         draw();
         dupdate();
         int k = key_wait();
-        int const at = rows[top].from;
+        int const from = rows[top].from;
         if(rt_tools(k, draw)) {                 /* V200FONT: other letters: the line at the top stays there */
+            int const at = rt_hold(top ? from : -1);
             build();
-            if(top) for(top = 0; top < nrows - 1 && rows[top].from < at; top++) ;
+            for(top = 0; top < nrows - 1 && rows[top].from < at; top++) ;
         }
         else if(k == K_UP) top--;
         else if(k == K_DOWN) top++;

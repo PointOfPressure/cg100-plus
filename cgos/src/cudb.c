@@ -732,7 +732,7 @@ static void casio_of(int at, int len, char *out, int size)
 
 static int indent_of(int kind) { return kind == ML_BULLET ? 20 : kind == ML_QUOTE ? 14 : kind == ML_NUMBER ? 4 : 4; }
 static int row_h(int kind) { int const h = rt_high(); return kind == ML_H1 ? h + 4 : kind == ML_H2 ? h + 2 : kind == ML_GAP ? h * 2 / 5 : kind == ML_RULE ? 10 : h; }
-#define MATH_BASE 17                        /* the base line of the maths font, from its line's top */
+#define MATH_BASE 20                        /* the base line of the maths font, from its line's top */
 
 static int row_at, row_base;                /* for the rows added now */
 static bool add_row(int a0, int na, int kind, bool first, int h)
@@ -961,7 +961,7 @@ static bool note_again(bool sheet, bool cut, int *scroll)
 {
     int r = 0;
     while(r < nvrows - 1 && vrows[r].y + vrows[r].h <= *scroll) r++;
-    int const at = *scroll && nvrows ? vrows[r].na ? atoms[vrows[r].a0].at : vrows[r].at : 0;
+    int const at = rt_hold(*scroll && nvrows ? vrows[r].na ? atoms[vrows[r].a0].at : vrows[r].at : 0);
     layout_free();
     if(!note_layout(sheet, cut)) return false;
     for(r = nvrows - 1; r > 0 && (vrows[r].na ? atoms[vrows[r].a0].at : vrows[r].at) > at; ) r--;

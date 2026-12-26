@@ -1670,7 +1670,7 @@ static bool read_page(char const *title, char const *const *page, char const *no
         read_page_t const pg = page_now();
         int const at = note && pg_top ? note_at(read_line(&pg, pg_top)) : 0;
         if(rt_tools(k, page_draw)) {
-            if(note) { int const l = note_wrap(at); pg_top = pg_top ? l + 1 : 0; }
+            if(note) { int const was = rt_hold(at + (pg_top > 0)), l = note_wrap(was - (was > 0)); pg_top = was ? l + 1 : 0; }
             read_page_t const now = page_now();
             if(pg_top > read_last(&now)) pg_top = read_last(&now);
         }

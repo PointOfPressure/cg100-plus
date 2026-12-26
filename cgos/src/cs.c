@@ -793,12 +793,11 @@ static void show_again(void)
 {
     read_page_t pg = res_page();
     int const i = read_line(&pg, rtop);
-    uint32_t const at = i < nd ? dl[i].at : 0;
-    bool const title = !rtop;
+    uint32_t const at = (uint32_t)rt_hold(rtop && i < nd ? (int)dl[i].at + 1 : 0);      /* (0: the title) */
     show_lines();
-    if(title) return;
+    if(!at) { rtop = 0; return; }
     int j = nd - 1;
-    while(j > 0 && dl[j].at > at) j--;
+    while(j > 0 && dl[j].at + 1 > at) j--;
     pg = res_page();
     rtop = pg.stays ? j : j + 1;
     if(rtop > read_last(&pg)) rtop = read_last(&pg);

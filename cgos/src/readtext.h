@@ -23,6 +23,7 @@ int rt_base(void);                      /* the base line, from a line's top */
 int rt_text(int x, int y, uint16_t color, char const *s, bool bold);       /* panel coordinates, as os_text; gives the width */
 int rt_width(char const *s, bool bold);
 bool rt_key(int k);                     /* [+] or [-], taken; true: another size, lay it out again */
+int rt_hold(int at);                    /* the place (a page's own number) at the first of several size keys in a row: up and down again is where it was */
 void rt_sign(void);
 popitem_t rt_item(void);
 bool rt_choose(void (*behind)(void));   /* true: another size */

@@ -9,6 +9,8 @@
 
 static bool smooth;
 static uint8_t sign;                    /* 1: the size is to be said, 2: it is on the screen */
+static bool held;
+static int held_at;
 static uint8_t const high[RT_SIZES] = { 16, 19, 23 }, base[RT_SIZES] = { 12, 14, 17 };
 
 int rt_size(void) { return smooth && set_v[SI_TEXTSIZE] < RT_SIZES ? set_v[SI_TEXTSIZE] : RT_NORMAL; }
@@ -62,10 +64,15 @@ bool rt_key(int k)
     sign = 1;
     return set_size(rt_size() + (k == K_PLUS ? 1 : -1));
 }
+int rt_hold(int at)
+{
+    if(!held) { held = true; held_at = at; }
+    return held_at;
+}
 /* Three letters A in the status bar, small to large, the one in use lit: until the next key */
 void rt_sign(void)
 {
-    if(sign != 1 || !smooth) { sign = 0; return; }
+    if(sign != 1 || !smooth) { sign = 0; held = false; return; }
     sign = 2;
     static osfont_t const f[RT_SIZES] = { OSF_SMALL, OSF_MENU, OSF_MATH };
     static int8_t const top[RT_SIZES] = { 7, 2, -1 };     /* (on one base line) */
