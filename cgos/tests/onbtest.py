@@ -48,7 +48,7 @@ def check(name, ok, why=''):
 def sim(keys, app='os', extra=None, binary=SIM):
     env = dict(os.environ, SIM_APP=app, SIM_RAD='1', SIM_TEXTLOG='1', SIM_TEXTW='1', SIM_SLOW='1')
     for k in ('SIM_VANILLA', 'SIM_STORE', 'SIM_THEME', 'SIM_FULL', 'SIM_PANEL', 'SIM_FRAMEDIR', 'SIM_CLOCKLOG',
-              'SIM_PAUSELOG', 'SIM_BATT', 'SIM_OSHOOK', 'SIM_LOWER', 'SIM_ADVANCED', 'SIM_SEARCHLOG', 'SIM_ONBOARD', 'SIM_FULLDEF'):
+              'SIM_PAUSELOG', 'SIM_BATT', 'SIM_OSHOOK', 'SIM_LOWER', 'SIM_ADVANCED', 'SIM_SEARCHLOG', 'SIM_ONBOARD', 'SIM_FULLDEF', 'SIM_LINES', 'SIM_SMOOTHTEXT'):
         env.pop(k, None)
     env.update(extra or {})
     p = subprocess.run([binary] + keys.split(), env=env, capture_output=True, timeout=300)

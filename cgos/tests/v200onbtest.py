@@ -15,6 +15,7 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 import onbcfg
+import scratch           # noqa: F401
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 SIM = '../sim/build/sim'

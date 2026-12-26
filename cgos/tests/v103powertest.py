@@ -71,7 +71,7 @@ check('src: lib/sys.c: cg_init waits for keys only when one is down (30 ms of ev
       re.search(r'if\(key_any_down\(\)\)\s*key_wait_release\(\);', sy) is not None)
 sa, ob, ohk = open('../src/sysapp.c').read(), open('../src/onboard.c').read(), open('../src/oshook.c').read()
 check('src: Start in CG100+ refused with a reason in Power Properties and the welcome tour (sys_start_no)',
-      'sys_start_no(draw_power)' in sa and 'sys_start_no(draw_behind)' in ob and 'cg_load_tag(0x21)' in ohk
+      'sys_start_no(draw_power)' in sa and 'sys_start_no(draw_cg)' in sa and 'cg_load_tag(0x21)' in ohk
       and '(oshook_present() & 4)' in ohk)
 pr = open('../../lib/putrecv.c').read()
 lz = re.search(r'(__attribute__\(\(optimize\("O2"\)\)\)\s*)?int cg_lz_unpack\(.*?\n}\n', pr, re.S)
@@ -186,9 +186,9 @@ ROW = 'TAN DOWN DOWN DOWN DOWN DOWN OK UP'      # V110FIXES: System, Power Prope
 jobs = {
     'row': (ROW, {}), 'ok': (ROW + ' OK 1', {}), 'ns1': (ROW + ' OK 1', {'SIM_NOSTART': '1'}),
     'ns2': (ROW + ' OK 1', {'SIM_NOSTART': '2'}), 'ns1b': (ROW + ' OK 1 EXE', {'SIM_NOSTART': '1'}),
-    'tour': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP UP OK', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
-    'tourb': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP UP OK EXE', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
-    'tour0': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP UP', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
+    'tour': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP OK DOWN DOWN DOWN DOWN OK', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
+    'tourb': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP OK DOWN DOWN DOWN DOWN OK EXE', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
+    'tour0': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP OK DOWN DOWN DOWN DOWN', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
     'off': ('SHIFT AC', {}), 'offcalc': ('1 2 SHIFT AC', {}),
 }
 with ThreadPoolExecutor(8) as ex:
