@@ -1,21 +1,21 @@
 expansions popup 6a5545047513a157
 small angles setup 70ec03f3601c8a19
 small angles descriptions 5aca111881354e86
-small angles result Q8 41acdb5a5e58e007
-small angles result Q8 rad f9381e181db9f036
+small angles result Q8 bbdfe1a224a02242
+small angles result Q8 rad 25664e768520f760
 small angles working Q8 730a455d5939d012
 small angles working Q8, down 1efd611291969327
 maclaurin Q8 working: a line per factor e804cfcc4bb92287
 maclaurin Q8 working, down e804cfcc4bb92287
-search SMALL 44ff382bdd521e96
+search SMALL 61c415c9cb6fa693
 search ANGLE 28472dd08e2e538b
 search APPROX 5422e4994cbe8499
-show that Q10a result 616504d24ada6be9
+show that Q10a result 8850653d2ba7caf6
 show that Q10a result, down 5622baa390535e8c
 show that Q10a result, end 5622baa390535e8c
-show that Q9b(i) result 032f640fc7f681ed
-show that Q9b(i) result, end 032f640fc7f681ed
-show that Q9b(i) FORMAT: no 1r 032f640fc7f681ed
-by substitution Q17a result 4bb35c56fb36473c
+show that Q9b(i) result 035d842544cc9a6c
+show that Q9b(i) result, end 035d842544cc9a6c
+show that Q9b(i) FORMAT: no 1r 035d842544cc9a6c
+by substitution Q17a result 28bc442754ac5ab9
 by substitution Q17a working 99061120ea9098e2
 + off: no Expansions in TOOLS 607f7b11c670ee38

@@ -10,6 +10,7 @@
 5. setting  its row, its words in HOME's search, kept in the file, an older file has it off
 6. popups   Casio's lists past the 15th row: the letters F on, their keys, as measured on OS 02.20, the + off too
 Prints 'passed N of M'."""
+import onbcfg
 import scratch
 import io, os, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -193,7 +194,8 @@ if 'setting' in PARTS:
         sim('os', CG + ' OK HOME IDLE', SIM_STORE=d)
         check('setting: written', os.path.exists(cfg))
         b = bytearray(open(cfg, 'rb').read()); n = b[123]
-        check('setting: On, the last value of the file', b[96 + n - 1] == 1, list(b[96:124]))
+        at = onbcfg.settings().index('SI_MENUNUM')
+        check('setting: On, its value in the file\'s second part', at >= 80 and n > at - 80 and b[96 + at - 80] == 1, list(b[96:124]))
         on = pic('os', 'HOME SQRT', **ON); off = pic('os', 'HOME SQRT')
         check('setting: On is kept', same(pic('os', 'HOME SQRT', SIM_STORE=d), on) and not same(on, off))
         b[96 + n - 1] = 0; b[123] = n - 1                          # as 2.0.0 before this wrote it

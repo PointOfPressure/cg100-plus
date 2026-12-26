@@ -239,7 +239,7 @@ if 'stays' in PARTS:
         ('Physical Constants', 'os', 'HOME SQRT DOWN EXE EXE', 9, {}), ('Binomial tables', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE EXE RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 4, dict(SIM_BOARD=1)),
         ('Random Numbers', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN DOWN EXE', 6, dict(SIM_BOARD=1)),
         ('the topics of Physics', 'physics', 'DOWN UP', 12, {}),
-        ('a table wider than the screen (Sort a List)', 'computing', 'DOWN UP DOWN DOWN DOWN EXE DOWN UP EXE TOOLS EXE UP EXE', 3, {}),
+        ('a table wider than the screen (Sort a List)', 'computing', 'DOWN UP DOWN DOWN DOWN EXE DOWN UP EXE TOOLS EXE UP EXE', 3, dict(SIM_TEXTSIZE=2)),
         ('another (Game as Linear Prog.)', *SUBJ['discrete'][:1], SUBJ['discrete'][1] + ' DOWN DOWN DOWN DOWN EXE DOWN UP DOWN EXE TOOLS EXE UP EXE', 3, {}))])
 
 if 'place' in PARTS:

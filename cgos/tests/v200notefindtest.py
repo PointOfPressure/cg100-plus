@@ -135,7 +135,7 @@ NOTE = MY + ' DOWN DOWN OK'                             # (Chain drive, Chain ru
 r = rows(run(NOTE + ' TOOLS OK ' + word('PRODUCT') + ' OK', d)[2][-1])
 check('Find in a note opened from the list', any('PRODUCT  1 of 1' in t for t in r), r)
 r = rows(run(NOTE + ' TOOLS OK ' + word('BANANA') + ' OK', d)[2][-1])
-check('Find: Not found, and the word', 'Not found' in r and 'BANANA' in r, r)
+check('Find: Not found, and the word', any('Not found' in t for t in r) and 'BANANA' in r, r)      # (over the note: a row of it may be level with the message)
 r = rows(run(NOTE, d)[2][-1])
 check('a note opened from the list: nothing marked, no count', not any(' of ' in t and 'OK' in t for t in r), r)
 

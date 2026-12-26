@@ -82,7 +82,7 @@ Q = [
     ('free body', None, 'Free Body  Formula Solver', ['+ Force']),
     ('r form', None, 'R Form  Calculate TOOLS', ['R Form', 'Best fit']),
     ('identity check', None, 'Identity Check  Show That', ['Left side:', 'Right side:']),
-    ('help', None, 'CG100+ Help  System > CG100+', ['CG100+ Help']),
+    ('help', None, 'CG100+ Help  System > CG100+', ['CG100+ Help', 'Menu Numbers']),       # (V200ONB: the switch, with Help off)
     ('suvat', None, 'Constant Acceleration  Question', ['Constant Acceleration', 'u=']),
     ('projectile', None, 'Projectiles  Question', ['Projectile']),
     ('pulley', None, 'Connected Particles: Pulley', ['Connected Particles']),

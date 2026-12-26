@@ -38,7 +38,7 @@ def tap(k, ms=100, after=600): return ['down=' + k, 'wait=%d' % ms, 'up=' + k, '
 
 def started(files=()):
     """HOME, with these files in storage: a state that is kept"""
-    return emustore.after(emustore.stored(G3A), *['put=%s:%s' % x for x in files], 'launch=CGOS.g3a', 'wait=2000', *A.E.TOUR_PAGE, 'OK', 'wait=3000', say=[emustore.STARTED])
+    return emustore.after(emustore.stored(G3A), *['put=%s:%s' % x for x in files], 'launch=CGOS.g3a', 'wait=2000', *A.E.TOUR_PAGE, *A.E.START_SWITCH, 'OK', 'wait=3000', say=[emustore.STARTED])
 
 
 def script(name, text):

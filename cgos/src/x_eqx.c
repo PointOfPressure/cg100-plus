@@ -5152,10 +5152,11 @@ static int put_label(int x, int y, char const *s, uint16_t fg)
      blue note), the answer, in the
      big maths font as before; a row wider than the screen is never cut silently: LEFT/RIGHT scroll it
      24 px at a time with Calculate's blue marks; a sentence (wrap, or text too wide) is wrapped in the
-     Working viewer's font instead; a dotted rule in the headline's last pixel row when more follows
+     Working viewer's font instead; a gap under the headline when more follows (HEAD_GAP; Sayer, 26 Dec: no dotted rule)
    - then everything else (explanation, steps, the other values) as the Working viewer draws it: menu
      font text, small maths, wrapped at spaces and before + - =, notes in blue, about twice the lines
    - UP/DOWN move one screen line; the scrollbar counts screen lines */
+#define HEAD_GAP 8                              /* between the headline and what follows it */
 #define RES_END at_right(359)                   /* a scrolled row is cut here, its mark after it (as Calculate) */
 /* V1SOLVE: on the heap (was static: 120 and 48), as many as the form needs: a whole solution 400 and 160 */
 static int rl_max, wl_max;
@@ -5372,6 +5373,7 @@ static void result_layout(void)
         int n = wv_wrap(s, L, 0, 12, RES_W);
         for(int k = 0; k < n && rl_n < RL_MAX; k++) rl[rl_n++] = (rline_t){ nrows, 2, wv_line_h(&L[k]), 0, 0, L[k], work_is_blue(i) ? EQ_BLUE : OS_BLACK };
     }
+    for(int i = 0; i + 1 < rl_n; i++) if(rl[i].row < head && rl[i + 1].row >= head) rl[i].h += HEAD_GAP;
     if(res_hx > res_hmax) res_hx = res_hmax;
 }
 
@@ -5396,7 +5398,7 @@ static void draw_result_(void)
     if(res_first > last) res_first = last;
     if(!res_first) eq_put(0, 24, OSF_MATH, EQ_BLUE, form->title);
     int const y0 = read_y(&pg, res_first);
-    int top = y0, bottom = VALUE_Y + WINDOW, head = head_rows();
+    int top = y0, bottom = VALUE_Y + WINDOW;
     res_shown = 0;
     for(int i = read_line(&pg, res_first); i < rl_n; i++) {
         rline_t const *l = &rl[i];
@@ -5431,8 +5433,6 @@ static void draw_result_(void)
             int aw = i < rl_n && approx_text(r, at, sizeof at) ? os_text_width(OSF_MENU, at) : 0;
             if(aw && approx_beside(x + l->w - RES_X, aw)) eq_put(at_right(372) - aw, top + l->up + 4, OSF_MENU, OS_BLACK, at);
         }
-        if(i + 1 < rl_n && l->row < head && rl[i + 1].row >= head)          /* the rule under the headline */
-            for(int x = RES_X; x < at_right(372); x += 2) eq_bar(x, top + l->h - 1, x, top + l->h - 1, OS_BLACK);     /* (its last row of pixels: no height added) */
         page_row_end();
         top += l->h;
         res_shown += !cut;

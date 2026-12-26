@@ -212,7 +212,7 @@ t = last(run('CATALOG ' + word('csv') + ' EXE'))
 check('... EXE: its card says where, whole (TOOLS > CSV > Save As > My files)', has(t, 'TOOLS > CSV > Save As > My files'), t)
 t = last(run('CATALOG ' + word('colour') + ' EXE DOWN'))       # (V200ANIM: one row lower, after Start-up)
 check('HOME\'s search COLOUR, EXE: Display Settings with Graph Lines and the two accessibility rows together',
-      'Display Settings' in t and t[-4:-1] == ['Large Text', 'Colour-blind Safe', 'Graph Lines'], t)      # (V200SMOOTH: Question on HOME one below)
+      'Display Settings' in t and t[-5:-1] == ['Large Text', 'Smooth Text', 'Colour-blind Safe', 'Graph Lines'], t)      # (V200SMOOTH: Question on HOME one below)
 for name, keys in (('Clipboard (Copy)', (BD + ' SHIFT 0', 'Copy')), ('Recent (Distribution)', (BD + ' HOME HOME', 'Distribution'))):
     _, a = run2(keys[0]); _, b = run2(keys[0], {'SIM_LARGE': '1'})
     ya, yb = ys(a, keys[1]), ys(b, keys[1])

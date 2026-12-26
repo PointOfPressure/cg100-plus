@@ -119,8 +119,8 @@ for w, t in TYPE_WORDS: job('word ' + w, PICK + word(w))
 job('tools', ['HOME', 'OK', 'TOOLS'])
 job('tools down', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 8)
 job('tools pick', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 7 + ['EXE'])
-job('tools R Form', ['HOME', 'OK', 'TOOLS', 'UP', 'UP', 'UP', 'EXE'])
-job('tools Show That', ['HOME', 'OK', 'TOOLS', 'UP', 'UP', 'EXE'])
+job('tools R Form', ['HOME', 'OK', 'TOOLS', 'UP', 'UP', 'EXE'])      # (V200ONB: Help isn't the last row any more)
+job('tools Show That', ['HOME', 'OK', 'TOOLS', 'UP', 'EXE'])
 job('tools Expansions', ['HOME', 'OK', 'TOOLS'] + ['DOWN'] * 6 + ['EXE'])
 job('tools vanilla', ['HOME', 'OK', 'TOOLS'], vanilla=True)
 
@@ -202,8 +202,8 @@ tl = [t for k, x, y, t in res['tools']['shown'] if k == 'TEXT' and y >= 72]
 check('Calculate TOOLS: the list opens on its first item as before', tl[:1] == ['m×n'] or tl[:1] == ['m\xa9n'], tl[:3])
 td = [t for k, x, y, t in res['tools down']['shown'] if k == 'TEXT' and y >= 72]
 check('Calculate TOOLS: Solve a Question after Expansions, before R Form', 'Solve a Question' in td and 'Expansions' in td and 'R Form' in td and td.index('Expansions') + 1 == td.index('Solve a Question') == td.index('R Form') - 1, td)
-check('Calculate TOOLS: UP UP UP is still R Form', 'R Form' in res['tools R Form']['texts'] and 'Question: type its words' not in res['tools R Form']['texts'], res['tools R Form']['texts'][:2])
-check('Calculate TOOLS: UP UP is still Show That', 'Show That' in res['tools Show That']['texts'], res['tools Show That']['texts'][:2])
+check('Calculate TOOLS: UP UP is R Form', 'R Form' in res['tools R Form']['texts'] and 'Question: type its words' not in res['tools R Form']['texts'], res['tools R Form']['texts'][:2])
+check('Calculate TOOLS: UP is Show That', 'Show That' in res['tools Show That']['texts'], res['tools Show That']['texts'][:2])
 check('Calculate TOOLS: DOWN x6 is still Expansions', any('Binomial' in t or 'Expansion' in t for t in res['tools Expansions']['texts']), res['tools Expansions']['texts'][:3])
 check('Calculate TOOLS > Solve a Question opens the types', 'Question: type its words' in res['tools pick']['texts'], res['tools pick']['texts'][:2])
 tv = [t for k, x, y, t in res['tools vanilla']['shown'] if k == 'TEXT' and y >= 60]

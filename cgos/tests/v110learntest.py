@@ -342,7 +342,7 @@ for q in ('circle', 'surd', 'iterative formula'):
     check('search %s: none of these rows' % q.upper(), not any(t.startswith(('Formulae', 'Must Know', 'GCSE Formulae', 'Unit Circle', 'Exact Values')) for t in ts), ts)
 _, log = run('CATALOG ' + word('formula'), vanilla=True, app='os')
 check('+ off search FORMULA: no Formulae row', not any(t.startswith('Formulae') for t in texts(log)), texts(log))
-_, log = run('SHIFT TOOLS' + ' RIGHT' * 30, app='calc')
+_, log = run('SHIFT TOOLS OK' + ' RIGHT' * 30, env={'SIM_HELP': '1'}, app='calc')
 alltext = [t for f in frames(log) for k, x, y, t in f]
 check("Help: Database's Formulae line", any('Formulae: AQA' in t for t in alltext))
 # the novice: HOME > Database (SQRT) > Formulae, the unit circle at 150 degrees; HOME goes home

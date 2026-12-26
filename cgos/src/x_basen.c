@@ -364,8 +364,8 @@ static void place_table(uint64_t v, int n, int mode)
             else { i64_text(pv, t); snprintf(row1 + strlen(row1), 6, "%4s", t); }
             snprintf(row2 + strlen(row2), 6, "%4c", (int)('0' + ((v >> (n - 1 - i)) & 1)));
         }
-        cs_say("%s", row1);
-        cs_say("%s", row2);
+        cs_put(0, row1);
+        cs_put(0, row2);
     }
 }
 

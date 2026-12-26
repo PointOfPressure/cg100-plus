@@ -30,7 +30,7 @@ E, C, RC, ST, GT = 'equation', 'calc', 'recur', 'stat', 'gt'
 DE2 = 'UP EXE DOWN EXE '                                          # Equation > Differential Equation > Second Order
 SHM = DE2 + '1 EXE 2 EXE 2 EXE 2 COS 2 XTT RPAR EXE 2 EXE 1 EXE '  # OCR Y420 Jun22: x''+2x'+2x=2cos2t, 2, 1
 D2C = DE2 + '1 EXE MINUS 3 EXE 2 EXE XTT EXE 0 EXE 1 EXE '        # y''-3y'+2y=x, 0, 1
-TR = 'TOOLS UP UP UP EXE '                                        # Calculate > TOOLS > R Form
+TR = 'TOOLS UP UP EXE '                                        # Calculate > TOOLS > R Form
 RF17 = TR + 'MINUS 4 EXE 1 EXE '                                  # -4 sin x + cos x
 G2 = 'SIN XTT RPAR EXE SQRT 3 RIGHT SIN XTT RPAR MINUS 3 COS XTT RPAR PLUS 4 EXE UP TOOLS 8 '   # AQA 7357/2 Jun18 Q8a
 R, N = 'ALPHA 6 ', 'ALPHA 8 '
@@ -44,7 +44,7 @@ SCREENS = [
     ('second order shm result', SHM + 'NEXTTAB', E, False),
     ('second order shm result, right', SHM + 'NEXTTAB RIGHT', E, False),
     ('second order shm result, right x3', SHM + 'NEXTTAB RIGHT RIGHT RIGHT', E, False),
-    ('second order shm result, down', SHM + 'NEXTTAB DOWN DOWN DOWN', E, False),
+    ('second order shm result, down', SHM + 'NEXTTAB DOWN DOWN DOWN DOWN', E, False),
     ('second order y=x result', D2C + 'NEXTTAB', E, False),
     ('second order complex roots', DE2 + '1 EXE 2 EXE 5 EXE NEXTTAB', E, False),
     ('r form sqrt17 result deg', RF17 + 'NEXTTAB', C, True),
@@ -76,7 +76,7 @@ SCREENS = [
     ('first order sqrt(4-x^2)', 'UP EXE EXE MINUS FRAC XTT DOWN ALPHA MINUS RIGHT EXE 0 EXE 2 EXE NEXTTAB', E, False),
     ('calculate a+bi roots sqrt3+i', 'SETTINGS 2 2 BACK XTT SQUARE MINUS 2 SQRT 3 RIGHT XTT PLUS 4 SHIFT LPAR 0 EXE', C, False),
     ('by substitution sqrt(4-x^2)', 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE EXE FRAC XTT DOWN SQRT 4 MINUS XTT SQUARE RIGHT RIGHT EXE 4 MINUS XTT SQUARE EXE NEXTTAB', C, False),
-    ('show that result', 'TOOLS UP UP EXE EXE FRAC SIN 2 XTT RPAR DOWN 1 PLUS COS 2 XTT RPAR RIGHT EXE TAN XTT RPAR EXE NEXTTAB', C, False),
+    ('show that result', 'TOOLS UP EXE EXE FRAC SIN 2 XTT RPAR DOWN 1 PLUS COS 2 XTT RPAR RIGHT EXE TAN XTT RPAR EXE NEXTTAB', C, False),
 ]
 
 def final_text(log):

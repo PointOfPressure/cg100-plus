@@ -34,7 +34,7 @@
     [SI_ANIM] = 1, [SI_SPEED] = 1, [SI_3DAXES] = 1, [SI_BOX] = 1, [SI_3DLABEL] = 1, \
     [SI_ANGLEUNIT] = 1, [SI_LENUNIT] = 8, [SI_GEO_GRID] = 1, [SI_GEO_AXES] = 1, [SI_POWERMODE] = 1, [SI_LOWER] = 1, \
     [SI_OFFANIM] = 1, [SI_BATTWARN] = 1, [SI_MENUANIM] = 1, [SI_ANIMSPEED] = 1, \
-    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, [SI_SELANIM] = 1, \
+    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, [SI_SELANIM] = 1, [SI_SMOOTHTEXT] = 1, [SI_TEXTSIZE] = 1, \
     [SI_SUBJ ... SI_SUBJ_LAST] = SUBJ_NO, [SI_SUBJ + SJ_MATHS] = SUBJ_ON(BD_AQA) }
 uint8_t set_v[SI_COUNT] = FACTORY;
 static uint8_t const factory[SI_COUNT] = FACTORY;
@@ -120,7 +120,10 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_LARGETEXT]  = { "Large Text", NULL, T_TOG },               /* V110FILES */
     [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
     [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
+    [SI_SMOOTHTEXT] = { "Smooth Text", NULL, T_TOG },     /* V200FONT */
+    [SI_TEXTSIZE]   = { "Text Size", "Small\n" LANG_ID(474, "Normal") "\nLarge", T_LIST },
     [SI_MENUNUM]    = { "Menu Numbers", NULL, T_TOG },     /* V200MENUNUM */
+    [SI_HELP]       = { "CG100+ Help", NULL, T_TOG },      /* V200ONB */
     [SI_ANIMSPEED]  = { "Animation Speed", "Fast\nNormal\nRelaxed", T_LIST },
     [SI_OFFFX]      = { "Power-off Effect", "CRT\nFade\nShutter\nDissolve\nGlitch\nRings", T_LIST },
     [SI_STARTANIM]  = { "Start-up", "Your Screen\nCG100+\nFade\nCRT\nYour Own", T_LIST },
@@ -423,6 +426,8 @@ void settings_reset_setup(void)
 uint8_t settings_default_angle = 0;    /* GT5: Degree for a fresh CG100+ (the simulator's SIM_RAD: Radian) */
 uint8_t settings_default_full = 1;     /* V110FIXES: Full Screen On for a new setup, no CG100P.CFG (the simulator: only SIM_FULLDEF=1) */
 uint8_t settings_default_anim = 1;     /* V200ANIM: Slide for a new CG100+ and one from before the setting */
+uint8_t settings_default_start = 1;    /* V200ONB (Sayer, 26 Dec): Start in CG100+ On for a new CG100+, no settings file yet, where it can work (the simulator: only SIM_STARTDEF=1).
+                                          A damaged file, or one from before: Off, or as it is there */
 uint8_t settings_default_lower = 1;    /* EZ3: Lowercase Letters On for a fresh CG100+ (the simulator's SIM_LOWER=0: Off) */
 
 /* V101INDEX: Answer Form Index, only with CG100+'s extras on (cas_show.c asks at each answer) */
@@ -468,6 +473,7 @@ void calc_load_settings(void)
     }
     settings_fresh = got < 0;
     if(got < 0) os_full_screen = settings_default_full;
+    if(got < 0 && settings_default_start && !oshook_start_no()) set_v[SI_BOOTSTART] = 1;
     if(got == (int)sizeof(cfg0_t) && u.old.magic == CFG0_MAGIC) {
         cfg0_t c = u.old;
         ev_angle = c.angle <= ANGLE_GRA ? c.angle : ANGLE_RAD;
@@ -858,6 +864,7 @@ static srow_t const sys_rows[] = {
     /* V110FILES: found by what a student has: their eyes, the colours, the size */
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
+    { "Smooth Text", "Display Settings", "font fonts typeface letters text size smooth sharp notes reading read bigger smaller", W_CG, SP_DISPLAY, SI_SMOOTHTEXT },   /* V200FONT */
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
       "graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility", W_CG, SP_DISPLAY, SI_GRAPHCOL },
     { "Opening Animations", "Display Settings", "menu animation animate slide transition transitions motion effect effects", W_CG, SP_DISPLAY, SI_MENUANIM },   /* V110MYTHEME */
@@ -875,6 +882,7 @@ static srow_t const sys_rows[] = {
     { "My Subjects", "System > CG100+", "subject study studying take ocr mei", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "Key Repeat", "System > CG100+", "repeat keys hold held holding keep typing type keyboard", W_CG, SP_CG, SI_KEYREP },   /* V200CATBACK */
     { "Menu Numbers", "System > CG100+", "number numbers numbered menus badge badges label labels letters digits row rows shortcut shortcuts", W_CG, SP_CG, SI_MENUNUM },   /* V200MENUNUM */
+    { "CG100+ Help", "System > CG100+", "manual command", W_CG, SP_CG, SI_HELP },   /* V200ONB */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
 #define PAGE0 "Display Settings"        /* (settings_search_page) */
 #define NPAGE 13

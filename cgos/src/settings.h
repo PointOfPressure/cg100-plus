@@ -158,6 +158,12 @@ enum {
     /* V200MENUNUM: System > CG100+ > Menu Numbers (0 Off, the default; 1 On): the numbers beside the rows of the full-screen menus (os.h,
        menu_nums); Casio's Show Option Numbers is for its pop-up lists alone. + on only. Appended: older files load as Off */
     SI_MENUNUM,
+    /* V200FONT: Display Settings > Smooth Text (1 On, the default; 0 Casio's letters) and the size [+] and [-] choose on the pages that are read
+       (RT_* in readtext.h; Normal; not a row). + on only. Appended: a file without them starts as a new one */
+    SI_SMOOTHTEXT, SI_TEXTSIZE,
+    /* V200ONB: System > CG100+ > CG100+ Help (0 Off, the default, for everybody; 1 On): the pages about CG100+ (help.c), in Calculate's and HOME's
+       TOOLS, SHIFT TOOLS and the search. + on only. Appended: older files load as Off */
+    SI_HELP,
     SI_COUNT
 };
 
@@ -261,5 +267,6 @@ int settings_search_geo0(void);             /* the first Geometry row */        
 bool settings_search_open(int i, void (*draw_behind)(void));
 extern uint8_t settings_default_angle;     /* GT5: the angle with no saved settings: 0 Degree */
 extern uint8_t settings_default_full;      /* V110FIXES: Full Screen with no CG100P.CFG: 1 On (the simulator: only SIM_FULLDEF=1) */
+extern uint8_t settings_default_start;     /* V200ONB: Start in CG100+ with no settings file yet: 1 On (the simulator: only SIM_STARTDEF=1) */
 extern uint8_t settings_default_anim;      /* V200ANIM: Opening and Selector Animations with no saved value: 1 Slide, On (the simulator: only SIM_ANIMDEF=1) */
 extern uint8_t settings_default_lower;     /* EZ3: Lowercase Letters with no saved value: 1 On (the suites' SIM_LOWER=0: Off) */

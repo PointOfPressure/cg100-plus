@@ -87,7 +87,7 @@ SHEETS = {
         ('HOME search EXACT: solve() first, as main', 'os', 'CATALOG ' + word('exact'), {}),
         ('HOME search GCSE', 'os', 'CATALOG ' + word('gcse'), {}),
         ('Calculate SHIFT CATALOG MUST KNOW', 'calc', 'SHIFT CATALOG ' + word('must know'), {}),
-        ('Help (SHIFT TOOLS): Database', 'calc', 'SHIFT TOOLS ' + R(8), {}),
+        ('Help (SHIFT TOOLS): Database', 'calc', 'SHIFT TOOLS OK ' + R(7), {'SIM_HELP': '1'}),
         ('+ off: Calculate SHIFT CATALOG FORMULA', 'calc', 'SHIFT CATALOG ' + word('formula'), {'SIM_VANILLA': '1'}),
     ],
 }

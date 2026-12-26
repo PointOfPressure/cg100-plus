@@ -33,10 +33,10 @@ def run(keys, app='calc', vanilla=False, deg=False):
 C, RC, ST, GT = 'calc', 'recur', 'stat', 'gt'
 TI = 'TOOLS DOWN DOWN DOWN DOWN DOWN EXE '         # Calculate > TOOLS > Integration Methods
 TE = 'TOOLS DOWN DOWN DOWN DOWN DOWN DOWN EXE '    # ... Expansions
-TR = 'TOOLS UP UP UP EXE '                         # ... R Form
-TS = 'TOOLS UP UP EXE '                            # ... Show That
+TR = 'TOOLS UP UP EXE '                            # ... R Form
+TS = 'TOOLS UP EXE '                               # ... Show That
 CPL = 'SETTINGS 2 2 BACK '                         # Complex Mode a+bi
-TC = CPL + 'TOOLS UP UP EXE '                      # ... Complex Series
+TC = CPL + 'TOOLS UP EXE '                         # ... Complex Series
 K, N, R, A = 'ALPHA LPAR ', 'ALPHA 8 ', 'ALPHA 6 ', 'ALPHA XTT '
 SUB = TI + 'EXE 2 XTT LPAR XTT SQUARE PLUS 1 RPAR POW 3 RIGHT EXE XTT SQUARE PLUS 1 EXE '
 SUBD = TI + 'EXE XTT LPAR 2 XTT PLUS 1 RPAR POW 4 RIGHT EXE 2 XTT PLUS 1 EXE 0 EXE 1 EXE '
@@ -140,7 +140,7 @@ SCREENS = [
     ('identity check working', IDENT + 'NEXTTAB TOOLS EXE', C),
     ('ok pastes the expansion', BIN + 'NEXTTAB OK', C),
     ('ok pastes the decimal', SUBD + 'NEXTTAB FORMAT OK', C),
-    ('a+bi tools', CPL + 'TOOLS UP UP', C),
+    ('a+bi tools', CPL + 'TOOLS UP', C),
     ('complex series popup', TC, C),
     ('complex series setup', TC + 'EXE', C),
     ('complex series descriptions', TC + 'EXE TOOLS EXE', C),
@@ -190,7 +190,7 @@ SCREENS = [
     ('dy/dx result', PAR + 'TOOLS 9 NEXTTAB', GT),
 ]
 TEXTS = {
-    'calculate tools, down': ['Expansions', 'Solve a Question', 'R Form', 'Show That', 'CG100+ Help'],     # V1SOLVE: Solve a Question after Expansions
+    'calculate tools, down': ['Expansions', 'Solve a Question', 'R Form', 'Show That', 'Integration Methods'],     # (V200ONB: Help is a setting, off) V1SOLVE: Solve a Question after Expansions
     'integration methods popup': ['By Substitution', 'By Parts', 'Match a Form', 'Mean Value', 'RMS Value'],
     'by substitution setup': ['f(x)=', 'u=', 'Limits (empty: none)', 'From=', 'To='],
     'by substitution descriptions': ['f(x): what to integrate,', 'u: the substitution, in x,'],
@@ -220,7 +220,7 @@ TEXTS = {
     'show that shown': ['Start:'],
     'show that not equal': ['True only for some x', 'Solution: x=0'],     # NOV1FIX3: not an identity: solved as an equation
     'identity check setup': ['Left side:', 'Right side:'],
-    'a+bi tools': ['Complex Series', 'CG100+ Help'],
+    'a+bi tools': ['Complex Series', 'Show That'],
     'complex series popup': ['Geometric', 'With nCr'],
     'complex series setup': ['Term=', 'From k=', 'To k='],
     'recursion tools': ['Delete', 'Series Sum', 'Induction'],

@@ -44,7 +44,7 @@ static box_t pan, pan_was, lit_box, home_box, home_was, tog, settle;     /* x1 =
 static int8_t dims, dims_was, app_was = -2;
 static int16_t theme_was = -1;
 bool anim_at_once;                      /* this frame came at once on purpose: a list's other end (the simulator tells the tests) */
-static bool shake, none, cleared, tog_on, tick, going_back;
+static bool shake, none, cleared, tog_on, tick, going_back, turned;
 static uint16_t *was;                   /* the last frame, as the panel shows it */
 static bool was_ok, full_was;
 static struct { box_t b; uint16_t c; int8_t app; } cell;     /* the box the selector went to last: a table's cell is named by no screen */
@@ -105,6 +105,7 @@ void anim_shake(void) { shake = true; }
 void anim_settle(int y0, int y1) { settle = in_frame(0, FR_Y + y0, W - 1, FR_Y + y1); }
 void anim_tick(void) { tick = true; }
 void anim_back(void) { going_back = true; }
+void anim_turn(void) { turned = true; }
 void anim_none(void) { none = true; }
 void anim_forget(void) { was_ok = false; owed = NULL; }
 
@@ -1416,7 +1417,7 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
         if(os_cur_app == 0 && !dims && (k == K_LEFT || k == K_RIGHT) && !settle.x1 && (still || !go_on)) return false;     /* Calculate's cursor */
         d = diff(f);
         if(d.y0 < 0) return false;
-        bool title = go_on && !dims && !tick && k != K_UP && k != K_DOWN && !settle.x1 && new_title(f);
+        bool title = go_on && !dims && !tick && k != K_UP && k != K_DOWN && !settle.x1 && (turned || new_title(f));
         bool ok = k == K_OK || k == K_EXE || (go_on && !arrow(k) && k != K_BACK && k != K_AC && k != K_FORMAT), page = cleared && !dims && (os_cur_app || (go_on && !still)) && (ok || k == K_BACK || (lit_box.x1 && was_lit.x1 && !(ring.x1 && !ring_px) && (k == K_LEFT || k == K_RIGHT))
             || (go_on && !still && !lit_box.x1 && !was_lit.x1 && !ring.x1 && (k == K_LEFT || k == K_RIGHT)));
         sel_t s;
@@ -1546,7 +1547,7 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     if((r || rows_new > 60) && os_key_last != K_HOME) fresh = false;       /* (a key's first new screen: what comes by itself after it is not its) */
     line_was = line_here;
     view = line_here = at_home = false;
-    none = cleared = shake = tick = going_back = false;
+    none = cleared = shake = tick = going_back = turned = false;
     settle.x1 = lit_box.x1 = tog.x1 = 0;        /* (a popup draws its list again without dimming what is behind it again) */
     if(!cut && !all_sent && held && anim_on() && !y0 && y1 == H - 1) {
         owed = f;

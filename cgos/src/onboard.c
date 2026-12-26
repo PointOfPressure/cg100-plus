@@ -8,9 +8,10 @@
    page dots in the middle, OK Next on the right.
 
    Keys: RIGHT, OK or EXE the next page; LEFT the one before; BACK or HOME leave the tour from any
-   page (straight to HOME). The last page has five first choices, saved as System's own pages save
-   them (the same rows, the same values), and a Start button, lit first, so OK on every page ends
-   the tour. Leaving it any way sets SI_WELCOME, so it is not shown at start again.
+   page (straight to HOME). The last page has the settings in five groups (V200ONB, Sayer, 26 Dec: "a lot has been added and people might
+   never see some of the features") and a Start button, lit first, so OK on every page ends the tour. A group opens System's own rows
+   (sysapp.c, cg_page): the same table, values and saving. BACK is back at the groups, HOME is Start from anywhere.
+   Leaving the tour any way sets SI_WELCOME, so it is not shown at start again. Somebody who saw it before gets the groups alone, once.
    V200SUBJ: the page before the last asks what the person studies (subject.c's rows); somebody who saw the tour before there was
    that page gets it alone. Left without an answer it is A-level Maths, AQA.
    V200ONEASK (Sayer, 26 Dec: "there's a double chooser now"): the installer asks it; the page is there only while nobody has answered
@@ -30,9 +31,6 @@
 #include <string.h>
 
 extern bopti_image_t img_sys_status;
-int sys_theme_page(void);               /* sysapp.c: the Theme picker; 0 when left with HOME */
-extern char const *const sys_pm_names[3];
-bool sys_start_no(void (*behind)(void));       /* V103POWER (sysapp.c) */
 
 #define BLUE   0x001f
 #define GREY   0x8410
@@ -41,12 +39,13 @@ bool sys_start_no(void (*behind)(void));       /* V103POWER (sysapp.c) */
 #define TAB_X  118                      /* the second column of a key row ('\t') */
 #define FOOT_Y (at_bottom(194))
 #define NPAGES 7
-enum { PG_SUBJ = NPAGES - 2, PG_CHOICES };      /* the subjects, then the first choices */
-static bool alone;                      /* only the subjects' page */
+enum { PG_SUBJ = NPAGES - 2, PG_CHOICES };      /* the subjects, then the settings */
+static enum { AL_NO, AL_SUBJ, AL_NEW } alone;   /* only one page: the subjects, or the settings as what is new */
 static bool asks;                       /* the subjects' page is in this tour */
 static int beside(int p, int d) { p += d; return p == PG_SUBJ && !asks ? p + d : p; }     /* the page after (1) or before (-1) */
 
 static int page, choice;                /* the page shown; the lit row of the last page (NCH: Start) */
+#define NCH SYS_TOUR_GROUPS
 
 /* a key as a small key cap: its name in the small font in a rounded box, as tall as a menu-font
    capital; returns the x after it */
@@ -119,32 +118,18 @@ static void logo(int cx, int y)
     drect(ox - 2, oy - 8, ox + 2, oy + 8, 0xFD20);
 }
 
-/* the first choices' rows, as System's Display Settings draws them, from the same y (48) */
-/* V102 (Sayer, 19 Dec): Question on HOME is a choice here, Off by default, not a cell forced onto HOME */
-/* V110FIXES (Sayer, 21 Dec): Full Screen, On for a new setup (settings.c, settings_default_full) */
-enum { CH_THEME, CH_FULL, CH_POWER, CH_START, CH_HOMEQ, NCH };
 #define CH_Y0 48
-static char const *const choice_names[NCH] = { "Theme", "Full Screen", "Power Mode", "Start in CG100+", "Question on HOME" };
-static char const *const choice_hint[NCH + 1] = {
-    "Colours of every screen: Light is Casio's",
-    "On: the whole panel; Off: Casio's border",
-    "Fast: quicker answers, more battery use",
-    "On: the calculator switches on in CG100+",
-    "On: Solve a Question on HOME, key [0]",
-    "Change these any time in System",
-};
-void popup_toggle(int x, int y, bool on, uint16_t c);
 
 /* a Casio button, black when lit; in the foot's middle */
 static void button(char const *name, bool hl)
 {
-    int w = 120, x0 = FR_X + (FR_W - w) / 2, y0 = FR_Y + at_bottom(190), x1 = x0 + w - 1, y1 = y0 + 23;
+    int tw = os_text_width(OSF_MATH, name), w = tw > 108 ? tw + 12 : 120;      /* (Portuguese: Começar) */
+    int x0 = FR_X + (FR_W - w) / 2, y0 = FR_Y + at_bottom(190), x1 = x0 + w - 1, y1 = y0 + 23;
     drect(x0 + 2, y0, x1 - 2, y1, OS_BLACK);
     drect(x0, y0 + 2, x1, y1 - 2, OS_BLACK);
     drect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, OS_BLACK);
     if(hl) theme_sel_rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1);
     else drect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, OS_WHITE);
-    int tw = os_text_width(OSF_MATH, name);
     os_text(x0 + (w - tw) / 2, y0 + 2, OSF_MATH, hl ? OS_WHITE : OS_BLACK, name);
 }
 
@@ -158,34 +143,40 @@ static void draw_choices(void)
             drect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 23, OS_BLACK);     /* V101FIX */
             theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 23);
         }
-        os_text(FR_X + 8, FR_Y + y, OSF_MATH, fg, choice_names[i]);
-        if(i == CH_FULL || i >= CH_START) {
-            popup_toggle(at_right(344), y + 4, i == CH_FULL ? full_wanted() : set_v[i == CH_START ? SI_BOOTSTART : SI_HOMEQ] == 1, fg);
-            continue;
-        }
-        char const *v = i == CH_THEME ? theme_pal(theme_cur)->name : sys_pm_names[set_v[SI_POWERMODE] % 3];
-        int vw = os_text_width(OSF_MENU, v);
-        os_text(FR_X + at_right(356) - vw, FR_Y + y + 3, OSF_MENU, fg, v);
+        menu_number(y, 24, i, hl);      /* (Menu Numbers shows here at once) */
+        os_text(FR_X + (menu_nums() ? MENU_X : 8), FR_Y + y, OSF_MATH, fg, sys_tour_name(i));
         /* a chevron, as the System pages' (7 rows each way) */
         for(int r = 0; r < 7; r++) {
             drect(FR_X + at_right(362) + r, FR_Y + y + 5 + r, FR_X + at_right(363) + r, FR_Y + y + 5 + r, fg);
             drect(FR_X + at_right(362) + r, FR_Y + y + 18 - r, FR_X + at_right(363) + r, FR_Y + y + 18 - r, fg);
         }
     }
-    os_text(FR_X + 8, FR_Y + CH_Y0 + 24 * NCH + 1, OSF_MENU, BLUE, choice_hint[choice]);
-    button("Start", choice == NCH);
+    char what[96];
+    if(choice < NCH) sys_tour_what(choice, what, sizeof what);
+    int const y = FR_Y + CH_Y0 + 24 * NCH + 1;
+    if(choice < NCH) os_text_raw(FR_X + 8, y, OSF_MENU, BLUE, what);
+    else os_text(FR_X + 8, y, OSF_MENU, BLUE, alone ? "New settings: change any, now or in System" : "Change what you like, now or in System");
+    button(alone ? "Done" : "Start", choice == NCH);
 }
+
+/* the foot's two sides */
+static void foot(char const *left, char const *right)
+{
+    rich(6, FOOT_Y, left, true);
+    rich(at_right(378) - rich(0, FOOT_Y, right, false), FOOT_Y, right, true);
+}
+void onb_group_keys(void) { foot("[BACK] Back", alone ? "Done [HOME]" : "Start [HOME]"); }
 
 static char const *const titles[NPAGES] = {
     "Welcome to CG100+", "Keys that matter", "Solve a Question", "Also new in 2.0.0",
-    "Casio's own screens", "What do you study?", "Your first choices",
+    "Casio's own screens", "What do you study?", "Make it yours",
 };
 
 static void draw(void)
 {
     os_clear();
     os_status(&img_sys_status);
-    os_text(FR_X, FR_Y + 24, OSF_MATH, BLUE, titles[page]);
+    os_text(FR_X, FR_Y + 24, OSF_MATH, BLUE, alone == AL_NEW ? "New in CG100+ 2.0.0" : titles[page]);
     switch(page) {
     case 0:
         logo(FR_W / 2, 56);
@@ -200,7 +191,7 @@ static void draw(void)
         row(2, "[SHIFT] [ALPHA]\tThe words above the keys");
         row(3, "[TOOLS]\tOn an answer: Show Working");
         row(4, "[FORMAT]\tExact answer or decimal");
-        row(5, "[SHIFT] [TOOLS]\tHelp, in Calculate");
+        if(set_v[SI_HELP]) row(5, "[SHIFT] [TOOLS]\tHelp, in Calculate");
         break;
     case 2:
         row(0, "Whole exam questions, part by part");
@@ -251,9 +242,10 @@ static void draw(void)
         rich(at_right(378) - w, fy, "Next [OK]", true);
     }
     else {
-        char const *t = choice == NCH ? "Start [OK]" : "Change [OK]";
+        char const *t = choice < NCH ? "Open [OK]" : alone ? "Done [OK]" : "Start [OK]";
         int w = rich(0, fy, t, false);
         rich(at_right(378) - w, fy, t, true);
+        if(alone) { rich(6, fy, "[BACK] Skip", true); return; }
     }
     int n = NPAGES - !asks, at = page - (page > PG_SUBJ && !asks);
     int dots = n * 12 + 8, x = page >= PG_SUBJ ? 8 : (FR_W - dots) / 2, y = fy + 6;
@@ -270,7 +262,7 @@ static void draw_behind(void) { draw(); }
 
 static bool run(void)
 {
-    page = alone ? PG_SUBJ : 0;
+    page = alone == AL_SUBJ ? PG_SUBJ : alone ? PG_CHOICES : 0;
     asks = !subject_asked();
     subject_moved = false;
     choice = NCH;
@@ -285,10 +277,11 @@ static bool run(void)
         if(k == K_HOME) { home = true; break; }
         if(k == K_BACK) break;
         if(page == PG_SUBJ && subject_key(k, draw_behind)) continue;
-        if(alone && k != K_OK && k != K_EXE && k != K_RIGHT) continue;
+        if(alone == AL_SUBJ && k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         bool const on = k == K_RIGHT || k == K_OK || k == K_EXE;
         if(page == PG_SUBJ && on) subject_answered();
-        if(alone) break;
+        if(alone == AL_SUBJ) break;
+        if(alone && k == K_LEFT) continue;
         if(k == K_LEFT) { if(page) page = beside(page, -1); continue; }
         if(page < NPAGES - 1) {
             if(on) page = beside(page, 1);
@@ -296,41 +289,17 @@ static bool run(void)
         }
         if(k == K_UP) choice = list_step(k, choice, NCH + 1);
         if(k == K_DOWN) choice = list_step(k, choice, NCH + 1);
-        if(k != K_OK && k != K_EXE) continue;
+        int const key = menu_num_key(k, NCH);
+        if(key >= 0) choice = key;
+        else if(k != K_OK && k != K_EXE && (k != K_RIGHT || choice == NCH)) continue;
         if(choice == NCH) break;
-        if(choice == CH_THEME) {
-            if(!sys_theme_page()) { home = true; break; }
-            key_wait_release();
-        }
-        else if(choice == CH_FULL) {
-            link_full_toggle();
-            calc_save_settings();
-        }
-        else if(choice == CH_POWER) {
-            int cur = set_v[SI_POWERMODE] % 3;
-            int p = popup_choose_at("Power Mode:", sys_pm_names, 3, cur, draw_behind);
-            if(p >= 0 && p != cur) {
-                set_v[SI_POWERMODE] = (uint8_t)p;
-                calc_save_settings();
-                settings_power_apply();
-            }
-        }
-        else if(choice == CH_START) {
-            if(set_v[SI_BOOTSTART] != 1 && sys_start_no(draw_behind)) {     /* V103POWER: it stays Off */
-                key_wait_release();
-                continue;
-            }
-            set_v[SI_BOOTSTART] = set_v[SI_BOOTSTART] != 1;
-            settings_files_later();     /* V101FIX: written later (settings.c) */
-        }
-        else {
-            set_v[SI_HOMEQ] = set_v[SI_HOMEQ] != 1;     /* V102 */
-            calc_save_settings();
-        }
+        if(sys_tour_page(choice)) { home = true; break; }
+        key_wait_release();
     }
     if(asks && subject_moved) subject_answered();       /* (ticked, then BACK or HOME) */
-    if(set_v[SI_WELCOME] < ONB_VERSION) {
-        set_v[SI_WELCOME] = ONB_VERSION;
+    int const seen = alone == AL_SUBJ ? ONB_STUDY : ONB_VERSION;      /* (after the subjects the settings wait for the next start) */
+    if(set_v[SI_WELCOME] < seen) {
+        set_v[SI_WELCOME] = (uint8_t)seen;
         calc_save_settings();
     }
     key_wait_release();
@@ -338,15 +307,15 @@ static bool run(void)
 }
 
 /* (the installer's answers may not be read yet: Calculate was opened at the start, not HOME) */
-bool onb_run(void) { subject_take(); alone = false; return run(); }
+bool onb_run(void) { subject_take(); alone = AL_NO; return run(); }
 
 void onb_first_start(void)
 {
     if(os_extras && set_v[SI_WELCOME] < ONB_VERSION) {
         assets_unpack_rest();       /* V110CONIC: the tour opens before HOME */
         subject_take();             /* V200SUBJ: the installer's answers */
-        alone = set_v[SI_WELCOME] > 0;
-        if(alone && subject_asked()) { set_v[SI_WELCOME] = ONB_VERSION; calc_save_settings(); return; }     /* (nothing is left to ask) */
+        alone = !set_v[SI_WELCOME] ? AL_NO : set_v[SI_WELCOME] < ONB_STUDY && !subject_asked() ? AL_SUBJ : AL_NEW;     /* never both at one start */
         run();
+        alone = AL_NO;
     }
 }

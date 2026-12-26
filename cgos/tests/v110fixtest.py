@@ -130,7 +130,7 @@ SYS = lambda n: 'TAN' + ' DOWN' * n + ' OK'
 ROWS = [   # name, page's title, keys from HOME
     ('Theme', 'Display Settings', SYS(4) + ' DOWN'), ('Full Screen', 'Display Settings', SYS(4) + ' DOWN' * 2),
     ('Power-off', 'Display Settings', SYS(4) + ' DOWN' * 3), ('Large Text', 'Display Settings', SYS(4) + ' DOWN' * 5),
-    ('Colour-blind Safe', 'Display Settings', SYS(4) + ' DOWN' * 6), ('Question on HOME', 'System > CG100+', SYS(10) + ' DOWN'),      # (V200UX: with CG100+'s other rows)
+    ('Smooth Text', 'Display Settings', SYS(4) + ' DOWN' * 6), ('Colour-blind Safe', 'Display Settings', SYS(4) + ' DOWN' * 7), ('Question on HOME', 'System > CG100+', SYS(10) + ' DOWN'),      # (V200UX: with CG100+'s other rows)
    
     ('Power Mode', 'Power Properties', SYS(5) + ' DOWN' * 2), ('Start in CG100+', 'Power Properties', SYS(5) + ' DOWN' * 3),
     ('Battery Warning', 'Battery Settings', SYS(6) + ' DOWN' * 2),
@@ -183,8 +183,8 @@ check('settings: CG100P.CFG: every value where 1.0.0 to 1.1.0 had it (%d of them
 
 # 4. help -------------------------------------------------------------------------------------------------
 deg, rad = sim('1')[0], sim('1', SIM_RAD='1')[0]
-check('help: Deg in Degree', bar(sim('1 SHIFT TOOLS')[0]) == bar(deg) and bar(deg) != bar(rad))
-check('help: Rad in Radian', bar(sim('1 SHIFT TOOLS', SIM_RAD='1')[0]) == bar(rad))
+check('help: Deg in Degree', bar(sim('1 SHIFT TOOLS OK', SIM_HELP='1')[0]) == bar(deg) and bar(deg) != bar(rad))
+check('help: Rad in Radian', bar(sim('1 SHIFT TOOLS OK', SIM_RAD='1', SIM_HELP='1')[0]) == bar(rad))
 
 print('v110fixtest: passed %d of %d' % (passed, total))
 sys.exit(0 if passed == total else 1)

@@ -7,43 +7,43 @@ trig setup filled 1508cfa4e8927f14
 trig tools f2431487edf19da8
 trig input descriptions 5ffceb683974b9d4
 trig input descriptions, down 3 5eaab02f1d440822
-trig result sin2x=cos x baa127a3843187b3
-trig result rejected 0 and 360 afe60fe779b02a2d
-trig result rejected, FORMAT afe60fe779b02a2d
-trig result Radian exact ba2a9069301126fc
-trig result Radian decimal 0166186e4cf2722b
-trig result theta, -180 to 180 97d68d36c8024b8d
-trig no solution a6657ad725bee611
-trig result tools 93d8fff451bbdd2f
+trig result sin2x=cos x 20cebae800111e4a
+trig result rejected 0 and 360 ec188157517ad9ad
+trig result rejected, FORMAT ec188157517ad9ad
+trig result Radian exact 3086bb6988fb98d2
+trig result Radian decimal 753ad13fbde63cba
+trig result theta, -180 to 180 e6d3a999c42fa5e0
+trig no solution 3f77d24e7ae86f34
+trig result tools b13d4261e3929e22
 trig working 8211bb90b5fff924
 trig missing equation c1c8fa05c2c9d03f
 trig syntax error 66f04680cd4df2a4
 simultaneous setup e6d313af4d6c29fc
 simultaneous descriptions e8d8d613f42c5eac
-simultaneous line and circle e3fca033ba5e8f91
+simultaneous line and circle b21b157dc73ccd16
 simultaneous surds e2743a7f1dba3f0e
-simultaneous surds, FORMAT bbafab6071157032
+simultaneous surds, FORMAT dab07150922c98c7
 circle popup b9f1bd6cbfa5d18c
 circle 3 points setup 82285e3da112475a
 circle 3 points descriptions 5d8d00558d308d1b
-circle 3 points result 5b1224ad0b1d1a9f
+circle 3 points result 219c67c783e17813
 circle 3 points on a line 578de01f332dbf78
-circle equation result 3763d2167fbe4cf8
-circle equation surd radius c2c2eb6df43d03b3
-circle equation surd radius, FORMAT dcdbceb10d8d190d
+circle equation result 688b76e582546038
+circle equation surd radius 832abe602973061b
+circle equation surd radius, FORMAT f4fefc8374384c19
 numerical popup fdffe99c5bf5b847
 sign change setup 1700779c7a691be8
 sign change descriptions c365bde2ce935928
-sign change root abd44977e45efe44
-sign change none 25e4bf12dc793d5b
+sign change root 01802ad09b2eb3ae
+sign change none 20529a114ea95d73
 newton setup 38cc6450651e6e27
 newton descriptions 00d388aeffaaa8c7
-newton result e458a95813f6bf6c
+newton result 8175626c5802e51b
 newton working ebf9a0c6185d3c05
 newton steps out of range b691037a2ce24ba6
-fixed point result 9fb3d0957f7ec2e9
+fixed point result 999e302d7bce5b6c
 fixed point descriptions 0289b24c2132964c
 trapezium setup 9b4c919eb74be7a4
 trapezium descriptions eb4039a2d3642d94
-trapezium result 9f51fd6d00b59914
+trapezium result 28c6b3c71574ad28
 trapezium result, scrolled cc5256c76074b097

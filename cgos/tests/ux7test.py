@@ -122,7 +122,7 @@ def run(keys, app, angle='deg', vanilla=False):
 
 INT = 'CATALOG 2 3 XTT SIN 4 XTT RPAR RIGHT 0 RIGHT SHIFT 7 FRAC 2 EXE'        # the integral template (CATALOG > Function Analysis)
 DDX = 'CATALOG 2 1 SIN XTT RPAR RIGHT 0 EXE'
-RF = 'TOOLS UP UP UP EXE SQRT 3 RIGHT EXE MINUS 3 EXE '                       # Calculate > TOOLS > R Form, a=root 3, b=-3
+RF = 'TOOLS UP UP EXE SQRT 3 RIGHT EXE MINUS 3 EXE '                       # Calculate > TOOLS > R Form, a=root 3, b=-3
 G2 = 'SIN XTT RPAR EXE SQRT 3 RIGHT SIN XTT RPAR MINUS 3 COS XTT RPAR PLUS 4 EXE UP TOOLS 8 '   # y1, y2, cursor on y2, Transformation
 PAR = 'UP EXE EXE 3 BACK DOWN 2 PLUS XTT POW 3 RIGHT EXE XTT SQUARE MINUS 1 EXE UP '            # Param row x=2+T^3, y=T^2-1
 GS = 'XTT SIN 4 XTT RPAR EXE NEXTTAB OK TOOLS 2 5 1 0 EXE 7 DIV 2 EXE'     # Graph Solve > integral, 0 to 3.5
