@@ -1840,15 +1840,19 @@ static iv_t iv_inv(iv_t q)
 }
 /* V200EQFAST: what sin, log, a power ... of a number was, kept by the number: a box's two sides are the corners of its
    quarters and of its neighbours, and after an arrow key they are the same numbers again (one table for all of them) */
+/* (as whole numbers: in software floating point a comparison is a call, and so is memcmp) */
+typedef union { double d; uint64_t u; uint32_t h[2]; } bits_t;
+static inline bool same_bits(double a, double b) { bits_t x = { .d = a }, y = { .d = b }; return x.u == y.u; }
+static inline bool no_num(double a) { bits_t x = { .d = a }; return x.u << 1 > 0xffe0000000000000ull; }
 typedef struct { double x, e, r; double (*f)(double); } fk_t;
 #define FK_N 512
 static fk_t *fk;
 static fk_t *fk_at(double (*f)(double), double x, double e)
 {
-    union { double d; uint32_t u[2]; } v = { .d = x };
-    uint32_t h = (v.u[0] ^ v.u[1] * 0x9e3779b1u ^ (uint32_t)(uintptr_t)f * 5) * 0x85ebca6bu;
+    bits_t v = { .d = x };
+    uint32_t h = (v.h[0] ^ v.h[1] * 0x9e3779b1u ^ (uint32_t)(uintptr_t)f * 5) * 0x85ebca6bu;
     fk_t *k = &fk[h >> 23];
-    if(!memcmp(&k->x, &x, sizeof x) && k->f == f && !memcmp(&k->e, &e, sizeof e)) return k;
+    if(k->f == f && same_bits(k->x, x) && same_bits(k->e, e)) return k;
     k->x = x; k->e = e; k->f = f;
     k->r = f ? f(x) : pow(x, e);
     return k;
@@ -1856,7 +1860,7 @@ static fk_t *fk_at(double (*f)(double), double x, double e)
 static double fkeep(double (*f)(double), double x) { return fk ? fk_at(f, x, 0)->r : f(x); }
 static double pkeep(double x, double e) { return fk ? fk_at(NULL, x, e)->r : pow(x, e); }
 /* a function rising (or falling) over all of v */
-static bool iv_pt(iv_t const *v) { return !memcmp(&v->a, &v->b, sizeof v->a); }
+static inline bool iv_pt(iv_t const *v) { return same_bits(v->a, v->b); }
 static iv_t iv_mono(iv_t v, double (*f)(double)) { double a = fkeep(f, v.a); return v.a == v.b ? (iv_t){ a, a } : iv(a, fkeep(f, v.b)); }
 /* sin over v (radians) */
 static iv_t iv_sin(iv_t v)
@@ -1943,7 +1947,7 @@ static iv_t iv_op(int k, int fn, iv_t p, iv_t q, double ang, int root)
     case EC_DIV:
         q = iv_inv(q);          /* and on */
     case EC_MUL:
-        if(iv_pt(&p) && iv_pt(&q)) { double a = p.a * q.a; if(isnan(a)) a = 0; return (iv_t){ a, a }; }
+        if(iv_pt(&p) && iv_pt(&q)) { double a = p.a * q.a; if(no_num(a)) a = 0; return (iv_t){ a, a }; }
         return iv_mul(p, q);
     case EC_POW: return iv_pow(p, q, root < 0 ? q.a == q.b ? iv_root(q.a) : 0 : root);
     }
@@ -1977,9 +1981,12 @@ typedef struct {
 static box_t *bx[2];
 static int bx_at;
 #define BS_SIZE(b, w) (sizeof(bs_t) + (b)->nf[w] * sizeof(iv_t))
+static char const *box_text;             /* ev_box_hold */
+static box_t *box_held;
 static void box_drop(int i)
 {
     if(!bx[i]) return;
+    if(bx[i] == box_held) box_held = NULL;
     free(bx[i]->slot[0]); free(bx[i]->slot[1]); free(bx[i]);
     bx[i] = NULL;
 }
@@ -2072,17 +2079,17 @@ static box_t *box_find(char const *ascii)
 /* the parts with only x (w 0) or only Y between a and c */
 static bs_t *box_side(box_t *b, int w, double a, double c)
 {
-    union { double d; uint32_t u[2]; } h = { .d = a }, i = { .d = c };
-    uint32_t n = (h.u[0] ^ h.u[1] * 0x9e3779b1u ^ i.u[0] * 0xc2b2ae35u ^ i.u[1] * 0x27d4eb2fu) * 0x85ebca6bu;
+    bits_t h = { .d = a }, i = { .d = c };
+    uint32_t n = (h.h[0] ^ h.h[1] * 0x9e3779b1u ^ i.h[0] * 0xc2b2ae35u ^ i.h[1] * 0x27d4eb2fu) * 0x85ebca6bu;
     bs_t *s = (bs_t *)(b->slot[w] + (n >> 24) * BS_SIZE(b, w));
-    if(s->set && !memcmp(&s->a, &a, sizeof a) && !memcmp(&s->b, &c, sizeof c)) return s;
+    if(s->set && same_bits(s->a, a) && same_bits(s->b, c)) return s;
     s->a = a; s->b = c; s->set = 1;
     iv_fl = 0;
     for(int j = 0; j < b->n && !(iv_fl & 8); j++) {
         bn_t *g = &b->g[j];
         if(g->dep != w + 1) continue;
         g->v = g->k == EC_VAR ? iv(a, c) : iv_op(g->k, g->fn, b->g[g->p].v, g->q >= 0 ? b->g[g->q].v : (iv_t){ 0, 0 }, b->ang, g->root);
-        if(isnan(g->v.a) || isnan(g->v.b)) iv_fl |= 8;
+        if(no_num(g->v.a) || no_num(g->v.b)) iv_fl |= 8;
         if(g->at >= 0) s->r[g->at] = g->v;
     }
     s->fl = (uint8_t)iv_fl;
@@ -2104,7 +2111,7 @@ static int box_run(box_t *b, double x0, double x1, double y0, double y1, double 
         bn_t *g = &b->g[j];
         if(g->dep != 3) continue;
         g->v = iv_op(g->k, g->fn, BOX_V(g->p), g->q >= 0 ? BOX_V(g->q) : (iv_t){ 0, 0 }, b->ang, g->root);
-        if(iv_fl & 8 || isnan(g->v.a) || isnan(g->v.b)) return 0;
+        if(iv_fl & 8 || no_num(g->v.a) || no_num(g->v.b)) return 0;
     }
     iv_t r = BOX_V(b->n - 1);
     *lo = r.a;
@@ -2140,8 +2147,16 @@ static int box_steps(ec_line_t const *l, double x0, double x1, double y0, double
     *hi = st[0].b;
     return EV_BOX_OK | (iv_fl & (EV_BOX_PART | EV_BOX_JUMP));
 }
+/* the same text is about to be asked for many times, and neither it nor a letter changes meanwhile (NULL: that is over) */
+void ev_box_hold(char const *ascii)
+{
+    if(!ext_ready) { ext_ready = true; ev_init(); }
+    box_held = ascii ? box_find(ascii) : NULL;
+    box_text = box_held ? ascii : NULL;
+}
 int ev_box(char const *ascii, double x0, double x1, double y0, double y1, double *lo, double *hi)
 {
+    if(ascii == box_text && box_held) return box_run(box_held, x0, x1, y0, y1, lo, hi);
     if(!ext_ready) { ext_ready = true; ev_init(); }
     box_t *b = box_find(ascii);
     if(b) return box_run(b, x0, x1, y0, y1, lo, hi);

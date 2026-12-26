@@ -502,7 +502,8 @@ static bool eq_ptx(char const *t, double x, double y, double *f)
         r = ev_value(t, f);
         if(!r && ev_value_err == EV_SYNTAX) gt_syntax_hit = true;
     }
-    return r > 0 && fabs(*f) < 1e12;
+    union { double d; uint64_t u; } a = { .d = *f };
+    return r > 0 && (((int)(a.u >> 52) & 2047) < 1023 + 39 || fabs(*f) < 1e12);        /* (speed: 2^39 is less) */
 }
 static bool eq_pt(double x, double y, double *f) { return eq_ptx(eq_txt, x, y, f); }
 /* ... at a point given in dots (columns and rows, fractions too), and over a box of dots */
@@ -511,23 +512,28 @@ static int eq_box(double u0, double u1, double v0, double v1, double *lo, double
 {
     return ev_box(eq_txt, frac_col_x(u0), frac_col_x(u1), frac_row_y(v1), frac_row_y(v0), lo, hi);
 }
-/* V200EQFAST: the x of each column and the y of each row, worked out once while a curve is walked */
+/* V200EQFAST: the x of each column and the y of each row, and of the places half way between two, worked out once while a curve is
+   walked (u2, v2: in half dots) */
 #define EQ_OVER 60                  /* so many dots past the plot's edges too */
 static double *eq_tab;
-static double eq_col_x(int u)
+static double eq_x2(int u2)
 {
-    if(!eq_tab || u < PX0 - EQ_OVER || u >= PX0 + FR_W + EQ_OVER) return frac_col_x(u);
-    double *t = eq_tab + u - PX0 + EQ_OVER;
-    if(isnan(*t)) *t = frac_col_x(u);
+    int k = u2 - 2 * (PX0 - EQ_OVER);
+    if(!eq_tab || k < 0 || k >= 2 * (FR_W + 2 * EQ_OVER)) return frac_col_x(u2 / 2.);
+    double *t = eq_tab + k;
+    if(isnan(*t)) *t = frac_col_x(u2 / 2.);
     return *t;
 }
-static double eq_row_y(int v)
+static double eq_y2(int v2)
 {
-    if(!eq_tab || v < PY0 - EQ_OVER || v >= PY0 + FR_H + EQ_OVER) return frac_row_y(v);
-    double *t = eq_tab + FR_W + 2 * EQ_OVER + v - PY0 + EQ_OVER;
-    if(isnan(*t)) *t = frac_row_y(v);
+    int k = v2 - 2 * (PY0 - EQ_OVER);
+    if(!eq_tab || k < 0 || k >= 2 * (FR_H + 2 * EQ_OVER)) return frac_row_y(v2 / 2.);
+    double *t = eq_tab + 2 * (FR_W + 2 * EQ_OVER) + k;
+    if(isnan(*t)) *t = frac_row_y(v2 / 2.);
     return *t;
 }
+static double eq_col_x(int u) { return eq_x2(2 * u); }
+static double eq_row_y(int v) { return eq_y2(2 * v); }
 /* v < 0 (in software floating point a comparison is a call) */
 static inline bool neg(double v)
 {
@@ -571,6 +577,7 @@ static bool eq_edge(double u0, double v0, double u1, double v1, double f0, doubl
    sign changes there the curve is on both sides of it, and those two places are joined to the next row's. A sign that never
    changes draws nothing: no false dots for cos(x)^2+0.001=0 */
 static bool thin_at(bool up, double w, double z, double *f) { return up ? eq_pt(frac_col_x(z), w, f) : eq_pt(w, frac_row_y(z), f); }     /* w: which row (its y); z: along it, in dots */
+static bool eq_half(int u2, int v2, double *f) { return eq_pt(eq_x2(u2), eq_y2(v2), f); }           /* in half dots */
 static void eq_thin(int u, int v, int s, double const *fc)
 {
     double m, a, b, c, d;
@@ -583,26 +590,29 @@ static void eq_thin(int u, int v, int s, double const *fc)
     if(!dip) return;
     double h = s / 2.0, least = fabs(fc[0]);
     for(int k = 1; k < 4; k++) if(fabs(fc[k]) < least) least = fabs(fc[k]);
-    if(!eq_dot(u + h, v + h, &m)) return;
-    m *= sg;
+    if(!eq_half(2 * u + s, 2 * v + s, &m)) return;
+    if(sg < 0) m = -m;
     /* (nearly flat between the corners: the least is at one of them) */
     if(m > 0 && (fabs(fc[0]) + fabs(fc[1]) + fabs(fc[2]) + fabs(fc[3])) / 4 - m < 0.2 * least) return;
-    if(!eq_dot(u, v + h, &a) || !eq_dot(u + s, v + h, &b) || !eq_dot(u + h, v, &c) || !eq_dot(u + h, v + s, &d)) return;
+    if(!eq_half(2 * u, 2 * v + s, &a) || !eq_half(2 * (u + s), 2 * v + s, &b) || !eq_half(2 * u + s, 2 * v, &c) || !eq_half(2 * u + s, 2 * (v + s), &d)) return;
     bool up = (a + b) * sg >= (c + d) * sg;           /* across the columns: each row by itself */
     double pa = 0, pb = 0;
     bool had = false;
     for(int k = 0; k <= s; k++) {
         double w = (up ? v : u) + k, W = up ? eq_row_y(v + k) : eq_col_x(u + k), z0 = up ? u : v, z[3] = { z0, z0 + h, z0 + s }, y[3];
         bool in = true;
-        for(int j = 0; j < 3 && in; j++) { in = thin_at(up, W, z[j], &y[j]); y[j] *= sg; }
-        bool found = in && y[1] < 0;
+        for(int j = 0; j < 3 && in; j++) {
+            in = up ? eq_half(2 * u + j * s, 2 * (v + k), &y[j]) : eq_half(2 * (u + k), 2 * v + j * s, &y[j]);
+            if(sg < 0) y[j] = -y[j];
+        }
+        bool found = in && neg(y[1]);
         for(int n = 0; n < 6 && in && !found; n++) {
             double p = (z[1] - z[0]) * (y[1] - y[2]), q = (z[1] - z[2]) * (y[1] - y[0]), den = 2 * (p - q);
             if(fabs(den) < 1e-300) break;
             double t = z[1] - ((z[1] - z[0]) * p - (z[1] - z[2]) * q) / den, yt;
             if(!(t > z[0] && t < z[2]) || fabs(t - z[1]) < 1e-4) break;
             if(!thin_at(up, W, t, &yt)) break;
-            yt *= sg;
+            if(sg < 0) yt = -yt;
             int j = t > z[1] ? 1 : 0;
             if(yt < y[1]) { if(j) { z[0] = z[1]; y[0] = y[1]; } else { z[2] = z[1]; y[2] = y[1]; } z[1] = t; y[1] = yt; }
             else { z[j * 2] = t; y[j * 2] = yt; }
@@ -633,6 +643,9 @@ static void eq_thin(int u, int v, int s, double const *fc)
 /* one end is 0: a square, |...| or the like that only touches it (CRITGRAPHFIX: but for ev_box's rounding outwards: (x^2+y^2-4)^2=0) */
 static bool touches(double lo, double hi)
 {
+    union { double d; uint64_t u; } a = { .d = lo }, b = { .d = hi };
+    int ea = (int)(a.u >> 52) & 2047, eb = (int)(b.u >> 52) & 2047;
+    if(ea && eb && ea != 2047 && eb != 2047 && abs(ea - eb) < 28) return false;         /* (speed: 1e-9 is 2^-29.9) */
     if(lo == 0 || hi == 0) return true;
     if(!(fabs(lo) < 1e9 && fabs(hi) < 1e9)) return false;           /* (a pole's) */
     return fabs(lo) <= 1e-9 * fabs(hi) || fabs(hi) <= 1e-9 * fabs(lo);
@@ -647,7 +660,9 @@ static void eq_leaf(int u, int v, int s, int r, double lo, double hi)
     for(int k = 0; k < 4; k++) {
         int j = (k + 1) & 3;
         if(!ok[k] || !ok[j] || neg(f[k]) == neg(f[j])) continue;
-        double t = f[k] / (f[k] - f[j]), U = u + s * (cu[k] + t * (cu[j] - cu[k])), V = v + s * (cv[k] + t * (cv[j] - cv[k]));
+        /* (one of the two is a corner's own: a whole number) */
+        double t = f[k] / (f[k] - f[j]), w = s * (cu[k] + cv[k] > cu[j] + cv[j] ? 1 - t : t);
+        double U = cu[k] == cu[j] ? u + s * cu[k] : u + w, V = cv[k] == cv[j] ? v + s * cv[k] : v + w;
         /* a jump (a pole) changes sign too: in a box, halved down to it; point by point, the value between is not small */
         if(r > 0 && (r & EV_BOX_JUMP) && !eq_edge(u + s * cu[k], v + s * cv[k], u + s * cu[j], v + s * cv[j], f[k], f[j], &U, &V)) continue;
         if(r < 0 && (!eq_dot(U, V, &m) || fabs(m) > 0.75 * fmax(fabs(f[k]), fabs(f[j])))) continue;
@@ -726,10 +741,12 @@ static bool eq_walk(int i)
 {
     if(!eq_prep(i)) return false;
     if((eq_cache = malloc(1024 * sizeof *eq_cache))) memset(eq_cache, 0xff, 1024 * sizeof *eq_cache);
-    int tab = (FR_W + FR_H + 4 * EQ_OVER) * sizeof *eq_tab;
+    int tab = 2 * (FR_W + FR_H + 4 * EQ_OVER) * sizeof *eq_tab;
     if((eq_tab = malloc(tab))) memset(eq_tab, 0xff, tab);       /* (NAN: not yet) */
+    ev_box_hold(eq_txt);
     for(int v = PY0; v <= PY1; v += 48)
         for(int u = PX0; u <= PX1; u += 48) eq_cell(u, v, 48);
+    ev_box_hold(NULL);
     free(eq_cache); free(eq_tab);
     eq_cache = NULL;
     eq_tab = NULL;

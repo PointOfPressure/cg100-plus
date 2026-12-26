@@ -172,7 +172,21 @@ static void pen(int x, int y)
     if(L.dot) { L.p.x0 = L.ix; L.p.y0 = L.iy; }
 }
 
-int ln_256(double v) { return v > 30000 ? 30000 * 256 : !(v > -30000) ? -30000 * 256 : (int)floor(v * 256 + .5); }     /* (no number at all: far away) */
+/* floor(v * 256 + .5), to +-30000 (no number at all: far away). V200EQFAST: from the number's own bits, a tenth of the time */
+int ln_256(double v)
+{
+    union { double d; uint64_t u; } a = { .d = v };
+    int e = (int)(a.u >> 52) & 2047, far = 30000 * 256;
+    bool minus = a.u >> 63;
+    if(e >= 1023 + 15) return !minus && e < 2047 ? far : e == 2047 && !minus && !(a.u << 12) ? far : -far;
+    if(e < 1023 - 11) return 0;
+    uint64_t m = (a.u & 0xfffffffffffffull) | 0x10000000000000ull;
+    int sh = 52 + 1023 - 9 - e;                 /* to 512ths */
+    int n = (int)(m >> sh);
+    if(minus) n = -n - ((m & ((1ull << sh) - 1)) != 0);
+    n = (n + 1) >> 1;
+    return n > far ? far : n < -far ? -far : n;
+}
 void ln_lift(void) { flush(); L.have = false; }
 static bool near_box(int x, int y)
 {

@@ -60,6 +60,7 @@ bool ev_value(char const *ascii, double *out);
    can read (use ev_value), 0: no value in the box */
 enum { EV_BOX_OK = 1, EV_BOX_PART = 2, EV_BOX_JUMP = 4 };
 int ev_box(char const *ascii, double x0, double x1, double y0, double y1, double *lo, double *hi);
+void ev_box_hold(char const *ascii);    /* this text next, many times; NULL: over */
 void ev_box_forget(void);       /* gives back what it kept of the last lines (about 30 KB) */
 /* V200G3D: a line over a grid of two letters (their numbers in ev_vars; lv -1: only one): read once, and at each point only
    what depends on both is worked out. V: the second letter's nv values. NULL: not a line the line cache takes, or an error
