@@ -348,7 +348,7 @@ Working	wraps	80	cas_tools.c:4611 cas_tools.c:6756 cas_tools.c:6757	Integral:
 Working	wraps	169	cas_tools.c:4613	Between the limits:
 Working	wraps	372	cas_tools.c:4620	Part counts as + and part as -: not one area
 Working	wraps	556	cas_tools.c:4622	It is minus: x goes right to left, or the curve is below the x-axis
-Working	wraps	49	cas_tools.c:4623 gt_graph.c:4064 x_ecalc.inc:890 +9	Area=
+Working	wraps	49	cas_tools.c:4623 gt_graph.c:4082 x_ecalc.inc:890 +9	Area=
 Working	wraps	72	cas_tools.c:4648	Iterate:
 Working	wraps	343	cas_tools.c:4655	g has no value here: the iteration stops
 Working	wraps	230	cas_tools.c:4673	The values settle on a root
@@ -2747,11 +2747,11 @@ message	wraps	74	gt_func.c:947 x_eqx.c:6197	No Graph
 message	wraps	208	gt_func.c:947 x_eqx.c:6197	Type a y= function first
 message	wraps	151	gt_func.c:1693	Cannot solve this
 message	wraps	160	gt_func.c:1693	equation exactly.
-message	wraps	228	gt_graph.c:4902	No maximum in this window
-message	wraps	226	gt_graph.c:4902	No minimum in this window
-message	wraps	146	gt_graph.c:4942	No exact working
-message	wraps	133	gt_graph.c:4942	for this point.
-message	wraps	136	gt_graph.c:5411	No points found
+message	wraps	228	gt_graph.c:4920	No maximum in this window
+message	wraps	226	gt_graph.c:4920	No minimum in this window
+message	wraps	146	gt_graph.c:4960	No exact working
+message	wraps	133	gt_graph.c:4960	for this point.
+message	wraps	136	gt_graph.c:5429	No points found
 message	wraps	241	matrix_ui.c:758	A square matrix, 2x2 to 4x4
 message	wraps	173	matrix_ui.c:809	Inverse: 2x2 or 3x3
 message	wraps	140	memory.c:349	Use the OS's own
@@ -2848,7 +2848,7 @@ message	wraps	146	x_statnotes.c:944	in this list first
 popup title	300	105	cudb.c:1058 cudb.c:1236	Send to List
 popup title	300	71	explorer.c:427 explorer.c:606	New File
 popup title	300	202	g3d_graph.c:900	\xe6\x9e > Draw Cross Section
-popup title	300	259	gt_graph.c:3072	\xe6\x9e > Pre-set Windows > Square
+popup title	300	259	gt_graph.c:3090	\xe6\x9e > Pre-set Windows > Square
 popup title	300	38	sci.c:1982	Sign
 popup title	300	71	x_eqx.c:5628	x values
 popup title	300	121	x_eqx.c:5630 x_solve_stats.h:866	Probabilities
@@ -6367,15 +6367,15 @@ row	250	46	geom_box.inc:396	Build
 row	250	51	geom_box.inc:397	Use it
 row	250	84	geom_box.inc:397	Next page
 row	250	91	gt_func.c:965 homesearch.c:644	Key Points
-row	250	116	gt_graph.c:4051	Crosses at x=
-row	250	187	gt_graph.c:4900	(asymptote at x = %s)
-row	250	98	gt_graph.c:5109	Drawn with 
-row	250	104	gt_graph.c:5390	Trig Window
-row	250	146	gt_graph.c:5390	Change to Radian
-row	250	195	gt_graph.c:5394	Nothing here in Degree
-row	250	153	gt_graph.c:5394	from x=%s to %s.
-row	250	129	gt_graph.c:5405	Show the graph
-row	250	197	gt_graph.c:5406	Nothing in this window
+row	250	116	gt_graph.c:4069	Crosses at x=
+row	250	187	gt_graph.c:4918	(asymptote at x = %s)
+row	250	98	gt_graph.c:5127	Drawn with 
+row	250	104	gt_graph.c:5408	Trig Window
+row	250	146	gt_graph.c:5408	Change to Radian
+row	250	195	gt_graph.c:5412	Nothing here in Degree
+row	250	153	gt_graph.c:5412	from x=%s to %s.
+row	250	129	gt_graph.c:5423	Show the graph
+row	250	197	gt_graph.c:5424	Nothing in this window
 row	250	136	gt_setup.c:188 sci_gcse_geo.inc:1819 x_eqx.c:386 +1	Transformation
 row	250	90	gt_setup.c:190 x_eqx.c:403	Composite
 row	250	94	gt_sketch.c:311	Line: x=%s

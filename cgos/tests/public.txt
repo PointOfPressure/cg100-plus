@@ -18,7 +18,7 @@ cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
-critgraphfixtest 348 16 15 image
+critgraphfixtest 556 16 22 image
 crithomefixtest 229 0 8
 disttest 269 52 4 image
 dtabletest 43 0 2
