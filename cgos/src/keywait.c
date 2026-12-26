@@ -33,6 +33,7 @@
 #include "coldstr.h"
 #include "giac_run.h"
 #include "stall.h"
+#include "selftest.h"
 #include <stdlib.h>
 #include <string.h>
 #ifndef M2_HOST
@@ -66,7 +67,6 @@ static bool shift_on;
    stopped the power-off picture; KEYS1: one pressed during a capture's box) */
 static int boot_key = -1;
 static bool shift_held;         /* V110DAILY: os_key_filter */
-#define K_SWALLOWED (-3)        /* os_key_filter: the key was used up there; the wait goes on */
 static int handed = -1;         /* V110DAILY: os_key_filter: the key after a held SHIFT, the next key */
 int os_key_handed(void) { int h = handed; handed = -1; return h; }
 
@@ -1161,6 +1161,7 @@ static int wait_done(int k)
 #define LATE_MS 60          /* no key for so long: time to unpack a pack (up to 30 ms) before the next */
 int os_key_wait(void)
 {
+    if(st_on) return st_key(-1);        /* V200SELFTEST */
     { int h = os_home_forced(); if(h < 0) h = work_back(); if(h >= 0) return h; }     /* V110DAILY, V200STOP */
     if(wait_start()) return wait_leave(K_SHIFT);
     uint32_t bt = cg_ms();
@@ -1216,6 +1217,7 @@ int os_key_wait(void)
 
 int os_key_wait_timeout(int ms)
 {
+    if(st_on) return st_key(ms);        /* V200SELFTEST */
     { int h = os_home_forced(); if(h < 0) h = work_back(); if(h >= 0) return h; }     /* V110DAILY, V200STOP */
     if(wait_start()) return wait_leave(K_SHIFT);
     uint32_t t0 = cg_ms();
@@ -1274,6 +1276,7 @@ int os_script_off(void)
    key the app gets, as the OS has it */
 void os_capture_hold(int ms)
 {
+    if(st_on) { st_key(ms); return; }
     uint32_t t0 = cg_ms();
     int left;
     while((left = ms - (int)(cg_ms() - t0)) > 0) {

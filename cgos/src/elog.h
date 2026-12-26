@@ -42,6 +42,8 @@ void elog_error(char const *what) ELOG_FN;
 void elog_message(char const *l1, char const *l2) ELOG_FN;
 /* lib/files.c's cg_file_error */
 void elog_file(int op, int rc, int size, char const *name) ELOG_FN;
+/* a date from the days since 1 Jan 2000 */
+void elog_date(uint32_t days, int *year, int *month, int *day) ELOG_FN;
 /* the records waiting in RAM into the file: a pause, an off, leaving CG100+, before USB Flash */
 void elog_flush(void) ELOG_FN;
 /* the crash screen: the record in RAM (false: no RAM for it), then the picture in gint_vram */

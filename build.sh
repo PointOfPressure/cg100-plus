@@ -32,6 +32,8 @@ export CMAKE_BUILD_PARALLEL_LEVEL=${CG_JOBS:-8} MAKEFLAGS=-j${CG_JOBS:-8}
 mkdir -p build-cg
 id="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo nogit)-$(git describe --always --dirty --abbrev=7 2>/dev/null || echo 0)-$(date +%m%d-%H%M)"
 echo "#define CG_BUILD \"$id\"" > build-cg/cg_build.h
+# V200SELFTEST: what the self-test's screens are, by the simulator
+[ ! -f src/selftest.c ] || [ ! -f ../tools/selftest-sums.py ] || python3 ../tools/selftest-sums.py "$(basename "$PWD")" "$PWD/build-cg/selftest_sums.h"
 fxsdk build-cg "$@"
 # V200CORE: the add-in's parts, files of their own beside it (docs/ARCHITECTURE.md), and what they are for whoever sends them
 for f in ./*.CGP; do [ "$f" = ./CGGIAC.CGP ] || rm -f "$f"; done

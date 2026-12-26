@@ -772,8 +772,31 @@ static FILE *store_open(char const *n, char const *mode)
 }
 /* KEYS1: a folder in storage (SIM_STORE: a real one; SIM_FILELOG=1: a line per write) */
 #include <sys/stat.h>
+/* V200SELFTEST: the self-test's own files (selftest.c st_file), asked as lib/files.c asks: even sizes, 0 for a write that went well */
+#include "selftest.h"
+int (*cg_file_fake)(cg_file_call_t const *c);
+bool cg_keys_off;
+volatile uint32_t cg_key_looks;
+static int fake(int op, char const *n, char const *to, void const *b, int size, int offset, int total)
+{
+    bool pad = (op == CG_OP_WRITE || op == CG_OP_WRITE_PART) && (size & 1);
+    char *t = pad ? calloc(1, (size_t)size + 1) : NULL;
+    if(pad) memcpy(t, b, (size_t)size);
+    int rc = cg_file_fake(&(cg_file_call_t){ op, n, to, pad ? t : (void *)b, size + pad, offset, total + (op == CG_OP_WRITE_PART && (total & 1)) });
+    free(t);
+    if(rc < 0) ELOG(elog_file, op, rc, size, n);
+    return rc == CG_FILE_REAL ? -1 : rc;
+}
+/* (lib's write with the size as it is) */
+static int fake_exact(int op, char const *n, void const *b, int size, int offset, int total)
+{
+    int rc = cg_file_fake(&(cg_file_call_t){ op, n, NULL, (void *)b, size, offset, total });
+    if(rc < 0) ELOG(elog_file, op, rc, size, n);
+    return rc;
+}
 int file_mkdir(char const *n)
 {
+    if(cg_file_fake) return fake(CG_OP_MKDIR, n, NULL, NULL, 0, 0, 0);
     char path[512];
     if(getenv("SIM_FILELOG")) fprintf(stderr, "FILE MKDIR %s\n", n);
     if(!getenv("SIM_STORE")) return 0;
@@ -798,6 +821,7 @@ static bool sim_cut_in(char const *n)
 static bool sim_cut(void) { return !getenv("SIM_CUTIN") && sim_cut_n(); }
 int file_read(char const *n, void *b, int m)
 {
+    if(cg_file_fake) return m ? fake(CG_OP_READ, n, NULL, b, m, 0, 0) : 0;
     int bad = file_fail(0, "read", n, m);
     if(bad) return bad;
     FILE *f = store_open(n, "rb");
@@ -808,6 +832,7 @@ int file_read(char const *n, void *b, int m)
 }
 int file_write(char const *n, void const *d, int s)
 {
+    if(cg_file_fake) return fake(CG_OP_WRITE, n, NULL, d, s, 0, 0);
     int bad = file_fail(1, "write", n, s);
     if(getenv("SIM_FILELOG")) fprintf(stderr, "FILE WRITE %s %d\n", n, s);
     if(bad) return bad;
@@ -828,6 +853,7 @@ int file_write(char const *n, void const *d, int s)
 #include <strings.h>
 int file_find(char const *pattern, file_find_t *out, int max)
 {
+    if(cg_file_fake) return fake(CG_OP_FINDALL, pattern, NULL, out, max, 0, 0);
     char dir[512];
     if(!getenv("SIM_STORE")) return 0;
     char const *sep = strrchr(pattern, '\\');
@@ -861,6 +887,7 @@ int file_find(char const *pattern, file_find_t *out, int max)
    cut 1: longer than FILE_NAME_MAX, cut; cut 2: a letter over U+00FF, as '?') */
 int file_find_all(char const *pattern, file_find_t *out, int max)
 {
+    if(cg_file_fake) return fake(CG_OP_FINDALL, pattern, NULL, out, max, 1, 0);
     char dir[512];
     if(!getenv("SIM_STORE")) return -1;
     char const *sep = strrchr(pattern, '\\');
@@ -912,6 +939,7 @@ int file_find_all(char const *pattern, file_find_t *out, int max)
 }
 int file_size(char const *n)
 {
+    if(cg_file_fake) return fake(CG_OP_SIZE, n, NULL, NULL, 0, 0, 0);
     FILE *f = store_open(n, "rb");
     if(!f) return -1;
     fseek(f, 0, SEEK_END);
@@ -919,10 +947,11 @@ int file_size(char const *n)
     fclose(f);
     return s;
 }
-int file_write_exact(char const *n, void const *d, int s) { return file_write(n, d, s) == s ? 0 : -1; }
+int file_write_exact(char const *n, void const *d, int s) { if(cg_file_fake) return fake_exact(CG_OP_WRITE, n, d, s, 0, 0); return file_write(n, d, s) == s ? 0 : -1; }
 
 int file_delete(char const *n)
 {
+    if(cg_file_fake) return fake(CG_OP_DELETE, n, NULL, NULL, 0, 0, 0);
     if(sim_cut_in(n)) _exit(0);
     char path[512];
     cg_clock_os();          /* CLK1: as lib/files.c's os_call */
@@ -937,6 +966,7 @@ int file_delete(char const *n)
 /* V1APPS2: Storage Memory's Rename Folder (SIM_FILELOG=1: a line) */
 int file_rename(char const *from, char const *to)
 {
+    if(cg_file_fake) return fake(CG_OP_RENAME, from, to, NULL, 0, 0, 0);
     if(sim_cut_in(from)) _exit(0);
     char a[512], b[512];
     if(getenv("SIM_FILELOG")) fprintf(stderr, "FILE RENAME %s %s\n", from, to);
@@ -951,6 +981,7 @@ int file_rename(char const *from, char const *to)
 
 int file_read_part(char const *n, int offset, void *b, int size)
 {
+    if(cg_file_fake) return size ? fake(CG_OP_READ_PART, n, NULL, b, size, offset, 0) : 0;
     FILE *f = store_open(n, "rb");
     if(!f) return -1;
     int got = fseek(f, offset, SEEK_SET) ? -1 : (int)fread(b, 1, size, f);
@@ -961,6 +992,7 @@ int file_read_part(char const *n, int offset, void *b, int size)
 int file_write_part_exact(char const *n, int offset, void const *d, int size, int total)
 {
     if(size < 0 || offset < 0 || total < offset + size) return -102;
+    if(cg_file_fake) return fake_exact(CG_OP_WRITE_PART, n, d, size, offset, total);
     if(getenv("SIM_FILELOG")) fprintf(stderr, "FILE PART %s %d %d %d\n", n, offset, size, total);
     if(sim_cut_in(n)) { file_write_part(n, offset, d, size / 2, total); _exit(0); }
     int rc = file_write_part(n, offset, d, size, total);
@@ -974,6 +1006,7 @@ int file_write_part_exact(char const *n, int offset, void const *d, int size, in
 /* V200SNAP: lib/files.c's two for save.c */
 int file_create(char const *n)
 {
+    if(cg_file_fake) return fake(CG_OP_CREATE, n, NULL, NULL, 0, 0, 0);
     int bad = file_fail(10, "write", n, 0);
     if(getenv("SIM_FILELOG")) fprintf(stderr, "FILE CREATE %s\n", n);
     if(bad) return bad;
@@ -986,6 +1019,7 @@ int file_create(char const *n)
 }
 int file_write_at(char const *n, int offset, void const *d, int size)
 {
+    if(cg_file_fake) return fake(CG_OP_WRITE_AT, n, NULL, d, size, offset, 0);
     int bad = file_fail(11, "write", n, size);
     if(getenv("SIM_FILELOG")) fprintf(stderr, "FILE WRITE AT %s %d %d\n", n, offset, size);
     if(bad) return bad;
@@ -1005,6 +1039,7 @@ int file_write_at(char const *n, int offset, void const *d, int size)
 }
 int file_write_part(char const *n, int offset, void const *d, int size, int total)
 {
+    if(cg_file_fake) return fake(CG_OP_WRITE_PART, n, NULL, d, size, offset, total);
     (void)total;
     cg_clock_os();          /* CLK1: as lib/files.c's os_call */
     FILE_BUSY(1); FILE_BUSY(-1);
@@ -1310,6 +1345,7 @@ static bool sim_soft(void) { return caret_blink_style && m2_blink.text && caret_
 /* ARR1: the key "BLINK" is the cursor's blink timer firing (its off phase) instead of a key */
 int key_wait_timeout(int ms)
 {
+    if(&st_on && st_on) return st_key(ms);      /* V200SELFTEST */
     if(hold_code >= 0) {
         /* held: the next repeat if it comes within ms, else nothing; let go: one time-out */
         bool more = hold_repeats();
@@ -1418,6 +1454,7 @@ extern void home_opened(int app) __attribute__((weak));     /* V110DAILY (home.c
 extern void os_home_clear(void) __attribute__((weak));
 int key_wait(void)
 {
+    if(&st_on && st_on) return st_key(-1);      /* V200SELFTEST */
     if(os_home_forced) { int h = os_home_forced(); if(h < 0 && work_back) h = work_back(); if(h >= 0) return h; }     /* V110DAILY: HOME from anywhere (keywait.c) */
     if(os_wait_begin) os_wait_begin();      /* KEYS1: a capture asked for (keywait.c) */
     sim_caret();
@@ -1835,6 +1872,52 @@ static void solve_shown(char const *lab, expr_t *e)
     fprintf(stderr, "= %s%s\n", lab ? lab : "", t);
 }
 void home_preview(void) __attribute__((weak));   /* (tests/recurvalues.py links without home.c) */
+/* V200SELFTEST: the self-test's checks (selftest.c), its own player pressing the keys, as main.c starts one. SIM_SELFTEST=n: the nth, a line
+   "ST n sum" for each screen it compares; SIM_STDIR=<folder>: those screens as pictures too, n-look.ppm; SIM_SELFTEST=list: their names */
+static int st_from(void) { char const *s = getenv("SIM_SELFTEST"); return s ? atoi(s) : -1; }
+void sim_selftest(int what, int check, int look, uint32_t sum)
+{
+    if(what) { fflush(stdout); _exit(0); }
+    printf("ST %d %08x\n", check, sum);
+    if(!getenv("SIM_STDIR")) return;
+    char p[600];
+    snprintf(p, sizeof p, "%s/%03d-%d.ppm", getenv("SIM_STDIR"), check, look);
+    FILE *f = fopen(p, "wb");
+    if(!f) return;
+    static uint16_t line[DWIDTH];
+    fprintf(f, "P6\n%d %d\n255\n", DWIDTH, DHEIGHT);
+    if(theme_cur) theme_frame();
+    for(int y = 0; y < DHEIGHT; y++) {
+        uint16_t const *r = gint_vram + DWIDTH * y;
+        if(theme_cur) { theme_row(line, r, 0, DWIDTH, y); r = line; }
+        for(int x = 0; x < DWIDTH; x++) { fputc((r[x] >> 11) << 3, f); fputc(((r[x] >> 5) & 63) << 2, f); fputc((r[x] & 31) << 3, f); }
+    }
+    fclose(f);
+}
+void sim_selftest_png(int check, int look, void const *d, int n)
+{
+    if(!getenv("SIM_STDIR")) return;
+    char p[600];
+    snprintf(p, sizeof p, "%s/%03d-%d.png", getenv("SIM_STDIR"), check, look);
+    FILE *f = fopen(p, "wb");
+    if(f) { fwrite(d, 1, (size_t)n, f); fclose(f); }
+}
+int st_checks_n(void) __attribute__((weak));
+char const *st_title(int i) __attribute__((weak));
+void st_host(int check) __attribute__((weak));
+static void sim_selftest_start(void)
+{
+    if(st_from() < 0 || !st_checks_n) return;
+    if(!strcmp(getenv("SIM_SELFTEST"), "list")) { for(int i = 0; i < st_checks_n(); i++) printf("%d %s\n", i, st_title(i)); exit(0); }
+    if(st_from() >= st_checks_n()) exit(3);
+    st_on = true;
+    cg_file_fake = (int (*)(cg_file_call_t const *))st_file;
+    settings_default_angle = settings_default_anim = 0;
+    settings_default_full = settings_default_lower = 1;
+    setenv("SIM_APP", "os", 1);
+    st_host(st_from());
+}
+
 int main(int argc, char **argv)
 {
     static uint8_t os[12 << 20];
@@ -1858,7 +1941,9 @@ int main(int argc, char **argv)
     char const *sl = getenv("SIM_LANG") ? getenv("SIM_LANG") : getenv("SIM_OSLANG");
     for(int i = 0; sl && i < 6; i++) if(!strncmp(ln + 2 * i, sl, 2)) sim_os_lang = i;
     { extern int cold_unpack(void) __attribute__((weak)); if(cold_unpack) cold_unpack(); }   /* V110G3D: as main.c, first */
+    sim_selftest_start();
     calc_load_settings();
+    if(&st_on && st_on) st_settings();
     if(getenv("SIM_LANG")) set_v[SI_LANG] = 1;
     lang_start(settings_fresh);
     /* V200COUNTRY: SIM_COUNTRY=int|pt|uk|us: the OS's country, CG100+'s too; SIM_OSCOUNTRY=: only the OS's. Without them

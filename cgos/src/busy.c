@@ -12,6 +12,7 @@
 #include <string.h>
 #include "cg.h"
 #include "stall.h"
+#include "selftest.h"
 
 extern uint32_t const psa_busy[4][22];      /* probsim_anim_data.c: its four turns, 30 x 22 */
 bool busy_quiet;
@@ -101,6 +102,9 @@ void work_icon_own(void) { work_bar = false; }
 
 static void work_turn(void)
 {
+#ifndef M2_HOST
+    if(st_on) return;           /* V200SELFTEST: it comes by the clock */
+#endif
     uint32_t now = cg_ms();
     if(work_waited) {
         work_waited = work_shown = theme_busy = false;

@@ -27,7 +27,7 @@
 #define WRITE_CHUNK (32 << 10)
 
 enum { OP_READ, OP_WRITE, OP_SIZE, OP_DELETE, OP_WRITE_PART, OP_READ_PART, OP_FIND, OP_MKDIR, OP_FINDALL, OP_RENAME,
-    OP_CREATE, OP_WRITE_AT, OP_PAGES };
+    OP_CREATE, OP_WRITE_AT, OP_PAGES };     /* (cg.h has them too: CG_OP_READ ...) */
 static bool op_writes(int op)
 {
     return op == OP_WRITE || op == OP_WRITE_PART || op == OP_DELETE || op == OP_MKDIR || op == OP_RENAME || op == OP_CREATE || op == OP_WRITE_AT;
@@ -411,10 +411,20 @@ static void os_call(job_t *job)
    reads everything back from storage. */
 bool cg_files_sandbox;
 
+/* V200SELFTEST (cg.h): somebody else answers the calls */
+int (*cg_file_fake)(cg_file_call_t const *c);
+static char const *g_to;        /* OP_RENAME's new name, for it */
+
 static int run(int op, char const *name, uint8_t *p1buf, int size)
 {
     if(!valid_name(name))
         return ERR_NAME;
+    if(cg_file_fake) {
+        cg_file_call_t c = { op, name, g_to, p1buf, size, g_job ? g_job->offset : 0, g_job ? g_job->total : 0 };
+        int rc = cg_file_fake(&c);
+        if(rc < 0 && rc != CG_FILE_REAL && cg_file_error) cg_file_error(op, rc, size, name);
+        if(rc != CG_FILE_REAL) return rc;
+    }
     if(cg_files_sandbox && op_writes(op))
         return 0;
     if(cg_file_watch && op_writes(op) && same_name(name, cg_file_watch)) cg_file_touched = true;
@@ -468,6 +478,7 @@ int file_rename(char const *from, char const *to)
     for(int i = 0; to[i] && n < PATH_MAX_U16 - 1; i++) g_job->path2[n++] = (uint8_t)to[i];
     g_job->path2[n] = 0;
     if(cg_file_watch && same_name(to, cg_file_watch)) cg_file_touched = true;
+    g_to = to;
     return run(OP_RENAME, from, NULL, 0);
 }
 
@@ -696,6 +707,10 @@ int file_list(char const *pattern, file_entry_t *out, int max)
 {
     if(max <= 0)
         return 0;
+    if(cg_file_fake) {
+        int rc = cg_file_fake(&(cg_file_call_t){ OP_FIND, pattern, NULL, out, max, 0, 0 });
+        if(rc != CG_FILE_REAL) return rc;
+    }
     if(!g_job && !(g_job = p1_alloc(sizeof *g_job)))
         return ERR_MEMORY;
     uint8_t *buf = p1_alloc(max * sizeof(file_entry_t));
@@ -727,6 +742,10 @@ static int find_all(char const *pattern, file_find_t *out, int max, bool cut)
 {
     if(max <= 0)
         return 0;
+    if(cg_file_fake) {
+        int rc = cg_file_fake(&(cg_file_call_t){ OP_FINDALL, pattern, NULL, out, max, cut, 0 });
+        if(rc != CG_FILE_REAL) return rc;
+    }
     if(!g_job && !(g_job = p1_alloc(sizeof *g_job)))
         return ERR_MEMORY;
     uint8_t *buf = p1_alloc(max * sizeof(file_find_t));

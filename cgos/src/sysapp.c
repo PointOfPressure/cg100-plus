@@ -27,6 +27,7 @@
 #include "usblink.h"
 #include "menuanim.h"
 #include "offstyle.h"
+#include "selftest.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -804,10 +805,11 @@ static os_next_t version_page(void)
             /* V1GIAC: the licence's notice (GPL-3 section 5(d)) as one more Tools item, with the extras only
                (Casio's own list stays one item). V101TLB: in both builds (CG100+ is GPL-3 without giac too),
                a page of its own with where the source is */
-            static popitem_t const t[4] = { { "OS Update", NULL, 0 }, { "Licence", NULL, 0 }, { "Supporters", NULL, 0 }, { "Exact Maths", NULL, 0 } };
-            int p = sys_list("Tools", t, os_extras ? 4 : 1, draw_version);
+            static popitem_t const t[5] = { { "OS Update", NULL, 0 }, { "Licence", NULL, 0 }, { "Supporters", NULL, 0 }, { "Exact Maths", NULL, 0 }, { "Self-test", NULL, 0 } };
+            int p = sys_list("Tools", t, !os_extras ? 1 : PART_THERE(test) ? 5 : 4, draw_version);
             if(p == 0) link_update(draw_version);       /* V200CABLE: Casio's own, as Link's */
             else if(p == 3) { if(exact_page() == GO_HOME) return GO_HOME; }
+            else if(p == 4) { if(st_page()) return GO_HOME; }       /* V200SELFTEST */
             else if(p > 0) {
                 sup_top = 0;
                 if(text_page(p == 1 ? draw_licence : draw_supporters) == GO_HOME) return GO_HOME;
@@ -1454,6 +1456,7 @@ os_next_t sys_open(int page, int row)
     case SP_COUNTRY:   return one_value_page(draw_country, "Country:", country_names, CTRY_COUNT, cur_country, pick_country);
     case SP_USER:      return user_page();
     case SP_RESET:     return reset_page();
+    case SP_TEST:      return st_page() ? GO_HOME : GO_QUIT;       /* V200SELFTEST */
     case SP_CG:        if(row == SI_SUBJ) return subject_page() ? GO_HOME : GO_QUIT;
                        return cg_page(PG_CG, row);
     }

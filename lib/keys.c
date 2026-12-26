@@ -56,9 +56,13 @@ void cg_remote_poll(void);
 /* V200REAL: every look at the keys counts: a program that has not looked for long hangs (CG100+: stall.c) */
 volatile uint32_t cg_key_looks;
 
+/* V200SELFTEST (cg.h): nobody's keys count */
+bool cg_keys_off;
+
 static void scan(uint8_t rows[12])
 {
     cg_key_looks++;
+    if(cg_keys_off) { memset(rows, 0, 12); return; }
     cg_remote_poll();
     for(int i = 0; i < 6; i++) {
         uint16_t w = KEYSC[i];

@@ -157,6 +157,7 @@ void clip_offer_num(double d);
 bool clip_offered(void);
 void clip_offer_drop(void);
 void clip_offer_copy(void);
+#define K_SWALLOWED (-3)        /* os_key_filter: the key was used up there; the wait goes on */
 int os_key_handed(void);
 /* BAT1 (keywait.c): the clock's tick in CG100+ (lib: cg_tick_ms), and while off */
 #define OS_TICK_MS  16

@@ -126,6 +126,13 @@
    "default": true,
    "required": false,
    "needs": []
+  },
+  "CGTEST.CGP": {
+   "title": "Self-test",
+   "about": "System > Version > TOOLS > Self-test: CG100+ tries itself out on the calculator and says what is not as it should be",
+   "default": true,
+   "required": false,
+   "needs": []
   }
  },
  "in_place": {

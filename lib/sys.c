@@ -367,6 +367,8 @@ uint32_t cg_load_tag(uint32_t tag)
 /* fxlibc leaves %f/%e/%g out of printf unless asked (it saves space) */
 extern void __printf_enable_fp(void);
 
+uint8_t cg_start_keys[12];
+
 bool cg_init(void)
 {
     __printf_enable_fp();
@@ -437,6 +439,7 @@ bool cg_init(void)
     /* V103POWER: only when a key is down. Its three clean scans 10 ms apart were 30 ms
        of every start (cgemu, the start in CG100+ at power-on: 2213 to 2243 ms) with
        nothing held; a key still down (ON, EXE from the menu) is waited for as before. */
+    keys_raw(cg_start_keys);
     if(key_any_down())
         key_wait_release();
     keys_update();
