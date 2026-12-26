@@ -28,8 +28,10 @@ def check(name, ok, info=''):
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, str(info)[:400]))
 
 LINES = ['Line %d of the note, with words enough that it does not fit in one row of the screen and goes on in the next' % i for i in range(1, 31)]
+LINK = 'https://www.example.org/maths/a-level/further/mechanics/elastic-strings-and-springs/worked-examples.html'
 FILES = {'Note.md': '# Chain rule\nThe **chain rule** is for a function of a function.\n- Not for a product\n\n' + '\n\n'.join(LINES) + '\n',
          'Formulas.md': '# In a line\nHHH $3$ HHH\n',
+         'Zlink.md': 'See ' + LINK + ' for more.\n',
          'Table.csv': 'Word,Meaning,Marks\nderivative,the gradient function,12\nchain,one after the other,3.5\n' + 'mean,the sum over the number,4\n' * 20}
 STORE = tempfile.mkdtemp()
 os.makedirs(STORE + '/My files')
@@ -134,6 +136,15 @@ if 'place' in PARTS:
             w = [first(sim(note + ' PGDOWN' * down + k)[1]) for k in (' PLUS MINUS', ' MINUS PLUS', ' PLUS MINUS MINUS PLUS', ' PLUS PLUS MINUS')]
             return len(set(w)) == 1 and w[0], w
         J.append(('place: a note, %d pages down: there and back' % down, back))
+    def left():                                                             # (critsubjectsfix keeps a note's place while My files is open)
+        w = [top_line(sim(note + ' PGDOWN PGDOWN PGDOWN BACK UP OK' + k + ' BACK DOWN OK')[1]) for k in ('', ' PLUS', ' MINUS')]
+        return None not in w and w[0] > 3 and max(w) - min(w) <= 1, w
+    J.append(('place: a note left and opened again, another size since', left))
+    for size in ('', ' PLUS', ' MINUS'):
+        def link(size=size):
+            a, t = sim(MY + 'DOWN DOWN DOWN OK' + size + ' SHIFT')
+            return LINK in words(t) and (a[24:, 378:] == a[-1, -1]).all(), words(t)
+        J.append(('place: an address wider than the screen goes on in the next row%s' % size, link))
     for name in ('Help', 'Statistics in Words'):
         def there(keys=PAGES[name][0], env=PAGES[name][1]):
             a, ta = sim(keys + ' PGDOWN' * 2, **env)

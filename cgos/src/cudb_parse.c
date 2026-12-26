@@ -1050,6 +1050,8 @@ void cudb_title_of(char const *name, char *out, int size)
     while(t[i] && chars < CUDB_TITLE && i + cudb_char_len(t + i) < size) { i += cudb_char_len(t + i); chars++; }
     memcpy(out, t, i);
     out[i] = 0;
+    /* (CRITSUBJECTSFIX: a longer name ends in the OS's dots, in its last character's place) */
+    if(t[i] && i) { cudb_chop(out); i = (int)strlen(out); while(i > 1 && out[i - 1] == ' ' && (uint8_t)out[i - 2] < 0xe5) i--; strcpy(out + i, "\xe5\x94"); }
 }
 
 int cudb_natcmp(char const *a, char const *b)

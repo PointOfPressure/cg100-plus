@@ -996,6 +996,15 @@ int popup_ask(char const *title, char const *const *items, int n, void (*behind)
     key_wait_release();
     return sel;
 }
+bool popup_clear_all(void (*behind)(void))
+{
+    static char const *const yes[2] = { "OK", "Cancel" };
+    int was = popup_ask_title_y;
+    popup_ask_title_y = 49;                 /* ("Delete All?", measured) */
+    bool ok = popup_ask("Clear All?", yes, 2, behind) == 0;
+    popup_ask_title_y = was;
+    return ok;
+}
 
 
 /* BAT1: Casio's compact choice popup (System > Power Properties): the panel

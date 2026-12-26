@@ -17,6 +17,7 @@
 #include "database.h"
 #include "catalog.h"
 #include "eqapp.h"
+#include "undo.h"
 #include "eval.h"
 #include "letters.h"
 #include "printed.h"
@@ -2126,6 +2127,31 @@ static bool execute(void)
     return false;
 }
 
+/* CRITSUBJECTSFIX: SHIFT BACK, SHIFT OK in a form (undo.h): a value typed over or deleted, a unit, a choice, a row of its table, Clear All */
+static void *u_snap(int *size)
+{
+    uint8_t *p = malloc(*size = 2 + (int)state_size());
+    if(p) { p[0] = (uint8_t)line; p[1] = (uint8_t)col; memcpy(p + 2, S, state_size()); }
+    return p;
+}
+static void u_put(void const *d, int size)
+{
+    uint8_t const *p = d;
+    (void)size;
+    memcpy(S, p + 2, state_size());
+    line = p[0]; col = p[1];
+    items();
+    if(line >= nit) line = nit - 1;
+}
+static undo_grid_t const f_undo = { u_snap, u_put, 2 };
+/* SHIFT 0 on a result: its answers, the value of the one picked is copied */
+static bool clip_row(int i, popitem_t *it, expr_t *out)
+{
+    if(i < 0 || i >= nans || !clip_value(ans[i].val, out)) return false;
+    *it = (popitem_t){ ans[i].name, ans[i].val, 0 };
+    return true;
+}
+
 static bool tools(bool result)              /* true: HOME */
 {
     popitem_t p[3];
@@ -2136,7 +2162,7 @@ static bool tools(bool result)              /* true: HOME */
     if(!n) return false;
     int r = popup_list("Tools", p, n, 0, result ? draw_result : draw_form);
     if(r < 0) return false;
-    if(act[r] == 0) { state_new(); line = off = col = 0; }
+    if(act[r] == 0 && popup_clear_all(draw_form)) { undo_grid_save(&f_undo); state_new(); line = off = col = 0; }
     if(act[r] == 1) return read_page(title_of(F), NULL, F->note);
     if(act[r] == 2) {
         F->graph();
@@ -2188,12 +2214,16 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
         result = left_result && execute();
     }
     back_in = false;
+    undo_grid_drop();
+    bool undo_due = false;
     key_wait_release();
     while(1) {
+        if(undo_due) { undo_due = false; undo_grid_done(&f_undo); }
         if(F->grid && col >= grid_cols()) col = first_col();
         if(!result) close_up(false);
         if(result) draw_result(); else draw_form();
         dupdate();
+        if(result) clip_offer_rows(nans, 0, clip_row);
         int k = key_wait();
         if(k == K_HOME) { home = true; break; }
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
@@ -2204,6 +2234,8 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
             continue;
         }
         if(k == K_BACK || k == K_PREVTAB) break;
+        if(k == K_UNDO || k == K_REDO) { undo_grid(&f_undo, k); continue; }
+        if(k != K_UP && k != K_DOWN && k != K_PGUP && k != K_PGDOWN && k != K_NEXTTAB && k != K_EXE) { undo_grid_save(&f_undo); undo_due = true; }
         int t = it[line].t, i = it[line].i, first = F->grid ? 1 : 0;
         gone = 0;
         bool opt = t == I_FIELD && F->f[i].opts;
@@ -2275,6 +2307,7 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
             if(rc == E_DONE) line += !gone ? 1 : line + gone >= first ? gone : 0;
         }
     }
+    undo_grid_drop();
     rows_free();
     out_clear();
     key_wait_release();

@@ -4,9 +4,9 @@
 - **Nothing here has run on a real calculator.** Simulator, calculator builds and the emulated calculator only. Which weight reads best on the real screen is for eyes: section 6.
 - What is read (notes, tables, results in lines, Help) is in smooth letters, in three sizes. [+] and [-] change the size at once.
 - Menus, lists, titles, HOME, the status bar, Results of the question solver and Show Working keep Casio's letters, pixel for pixel.
-- It costs 126 KB of storage in a file of its own, CGFONT.CGP, and 2.8 KB of the core. Without the file, or with Smooth Text off, the pages are in Casio's letters.
+- It costs 126 KB of storage in a file of its own, CGFONT.CGP, and about 3 KB of the core. Without the file, or with Smooth Text off, the pages are in Casio's letters.
 - No dotted line under a Result's headline any more, a gap instead (v200rule).
-- New test: `v200fonttest`, 165 checks. One picture went to the private channel. No notes came in the inbox. No branch in another repository, no change in `lib/`.
+- New test: `v200fonttest`, 169 checks. One picture went to the private channel. No notes came in the inbox. No branch in another repository, no change in `lib/`.
 
 ![](../shots/v200font/sizes.png)
 
@@ -77,7 +77,7 @@ Off, Computer Science's results are in the menu font instead of the fixed one.
 
 The first time a size is used its letters are read from storage: 70 to 130 ms, with Casio's busy sign, and the page stays on the screen meanwhile.
 
-**Size.** CGFONT.CGP is 126,016 bytes, each size a pack of its own (35, 41 and 49 KB) that is opened when it is used. The core grew by 2,784 bytes. An installer finds the new file in parts.json; `docs/PARTS-FORMAT.md` has the line.
+**Size.** CGFONT.CGP is 126,016 bytes, each size a pack of its own (35, 41 and 49 KB) that is opened when it is used. The core grew by about 3 KB. An installer finds the new file in parts.json; `docs/PARTS-FORMAT.md` has the line.
 
 ## 5. No dotted line under the answer (v200rule)
 
@@ -105,6 +105,9 @@ The new screens are stored. One check in `ux9test` needed one DOWN more to see t
 - `v110filestest`, `v110fixtest`, `v110mergetest`: one row more in Display Settings. `v200readingtest`: its table that is wider than the screen fits now, so it is looked at in Large.
 - `boot2test` (Display Settings has a row more, so its scroll bar is shorter), `v200carettest` (two settings more in the file; searching SMOOTH has Smooth Text first, Smooth Cursor second).
 - Stored again after looking: the Licence page with its new line (`v101tlbtest`, `v1giactest`), and four pages with a formula in them, which stands 3 pixels higher (`v1dbtest`, `v1insttest`, `v101insttest`).
+- `critsubjectsfixtest` came from `main` and picks rows by number. Here that is a setting (Menu Numbers, off), so the test switches it on, and one title it looks for has its shorter name.
+
+**With main's newest work joined in:** My files opens a note where it was left. That holds here when the text size was changed in between, and a long address is cut to rows by the smooth letters' own widths. `v200fonttest` checks both.
 
 ## For Criftal
 

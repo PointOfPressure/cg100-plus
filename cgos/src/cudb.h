@@ -53,6 +53,9 @@ typedef struct {
     char file[CUDB_NAME];               /* "TRIG.MD", "Photo 3.jpg" */
     char title[2 * CUDB_TITLE + 1];     /* in Casio's characters (cudb_text) */
     int line;                           /* its line of INDEX.TXT, from 0; -1: none */
+    int place;                          /* CRITSUBJECTSFIX: how far down its note was left (My files is open: cudb.c) */
+    int place_at;                       /* V200FONT: the byte that was at the top, and the letters' height then: another size since moves the rows */
+    uint8_t place_high;
 } cudb_entry_t;
 
 /* V101FILES: a file found in a folder: its type and RAW_ (myfiles: any file is
