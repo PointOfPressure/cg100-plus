@@ -27,7 +27,7 @@ if need:
 A.build()
 def sym(n):
     try: return A.sym(n, ELF)
-    except KeyError: return next(v for k, v in A._sym[ELF].items() if k.startswith(n + '.'))       # (link-time optimised: name.lto_priv.0)
+    except KeyError: return next(v for k, v in sorted(A._sym[ELF].items(), key=lambda s: '.lto_priv' not in s[0]) if k.startswith(n + '.'))       # (link-time optimised: name.lto_priv.0; before a function's own name.2)
 FILE = {'python': 'CGPYTHON.CGP', 'maths': 'CGMATHS.CGP', 'further': 'CGFURTH.CGP', 'sciences': 'CGCHEM.CGP', 'biology': 'CGBIO.CGP', 'physics': 'CGPHYS.CGP', 'gcse': 'CGGCSE.CGP', 'cs': 'CGCS.CGP', 'disc': 'CGDISC.CGP', 'apps': 'CGAPPS.CGP', 'test': 'CGTEST.CGP'}
 def setting(n):                         # its number in set_v (settings.h's list, in order)
     h = re.sub(r'/\*.*?\*/', '', open(os.path.join(CG, 'src', 'settings.h')).read(), flags=re.S)
@@ -209,8 +209,8 @@ check('two files open at once', len(got) == 4 and {'pyplus', 'chem'} <= got[2] a
 check('one after the other: each opens, closing what it needs the memory of', len(got) == 4 and 'solve' in got[0] and 'pyplus' in got[1] and 'solve' in got[3], got)
 
 #--- no memory: what is open and not in use is closed; too little even then is said, and all goes on once there is memory again
-o = A.drv('load=' + state(), 'peek=%x:64' % sym('arenas'))
-ptrs = struct.unpack('>16I', bytes.fromhex(re.search(r'^peek \w+ ((?:\w\w ?)+)', o, re.M).group(1).replace(' ', '')))
+o = A.drv('load=' + state(), 'peek=%x:32' % sym('arenas'))
+ptrs = struct.unpack('>8I', bytes.fromhex(re.search(r'^peek \w+ ((?:\w\w ?)+)', o, re.M).group(1).replace(' ', '')))
 ptrs = [p for p in ptrs if p]
 o = A.drv('load=' + state(), *['peek=%x:20' % p for p in ptrs])
 arenas = [struct.unpack('>5I', bytes.fromhex(x.replace(' ', ''))) for x in re.findall(r'^peek \w+ ((?:\w\w ?)+)', o, re.M)]

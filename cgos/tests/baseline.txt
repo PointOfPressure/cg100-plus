@@ -212,7 +212,7 @@ packstest 49 49
 v200edgestest 764 764
 roundhalftest 28939 28939
 partstest 261 261
-partsgiactest 165 165
+partsgiactest 177 177
 noparttest 96 96
 v200cstest 1933 1933
 latecalltest 15 15

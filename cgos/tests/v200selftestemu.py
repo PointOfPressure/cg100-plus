@@ -221,6 +221,11 @@ if want('cable'):
     s += drv(d + '.state', 'BACK wait=1200 BACK wait=1200 ' + LEAVE + 'all=' + d)
     check('cable: it stops and says so', re.search(r'\nStopped by the USB cable after \d+ of', log_of(d)), (first(d), s[-300:]))
     check('cable: the storage is as before', differ(before, files(d), OURS) == [], differ(before, files(d), OURS))
+    d = tmp('cablein')
+    s = drv(ME, OPEN + 'save=%s.state' % d)
+    s += usbemu.drv(usb.result(), W, emustore.FLASH, 'load=%s.state wait=1000 cable=1 wait=2000 hold=OK:60 wait=8000 panel=%s.png cable=0 wait=2000 save=%s.state' % (d, d, d))
+    s += drv(d + '.state', 'BACK wait=1200 BACK wait=1200 ' + LEAVE + 'all=' + d)
+    check('cable in already: Start does not begin', files(d) and 'CG100T.LOG' not in files(d) and os.path.exists(d + '.png'), (sorted(files(d)), s[-300:]))
 
 # 4, 5 ----------------------------------------------------------------------------------------------------------------------------------
 if 'fault' in jobs:
