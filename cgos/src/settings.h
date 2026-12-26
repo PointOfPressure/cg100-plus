@@ -161,6 +161,9 @@ enum {
     /* V200FONT: Display Settings > Smooth Text (1 On, the default; 0 Casio's letters) and the size [+] and [-] choose on the pages that are read
        (RT_* in readtext.h; Normal; not a row). + on only. Appended: a file without them starts as a new one */
     SI_SMOOTHTEXT, SI_TEXTSIZE,
+    /* V200ONB: System > CG100+ > CG100+ Help (0 Off, the default, for everybody; 1 On): the pages about CG100+ (help.c), in Calculate's and HOME's
+       TOOLS, SHIFT TOOLS and the search. + on only. Appended: older files load as Off */
+    SI_HELP,
     SI_COUNT
 };
 

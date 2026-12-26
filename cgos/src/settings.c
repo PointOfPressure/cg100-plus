@@ -123,6 +123,7 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_SMOOTHTEXT] = { "Smooth Text", NULL, T_TOG },     /* V200FONT */
     [SI_TEXTSIZE]   = { "Text Size", "Small\n" LANG_ID(474, "Normal") "\nLarge", T_LIST },
     [SI_MENUNUM]    = { "Menu Numbers", NULL, T_TOG },     /* V200MENUNUM */
+    [SI_HELP]       = { "CG100+ Help", NULL, T_TOG },      /* V200ONB */
     [SI_ANIMSPEED]  = { "Animation Speed", "Fast\nNormal\nRelaxed", T_LIST },
     [SI_OFFFX]      = { "Power-off Effect", "CRT\nFade\nShutter\nDissolve\nGlitch\nRings", T_LIST },
     [SI_STARTANIM]  = { "Start-up", "Your Screen\nCG100+\nFade\nCRT\nYour Own", T_LIST },
@@ -878,6 +879,7 @@ static srow_t const sys_rows[] = {
     { "My Subjects", "System > CG100+", "subject study studying take ocr mei", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "Key Repeat", "System > CG100+", "repeat keys hold held holding keep typing type keyboard", W_CG, SP_CG, SI_KEYREP },   /* V200CATBACK */
     { "Menu Numbers", "System > CG100+", "number numbers numbered menus badge badges label labels letters digits row rows shortcut shortcuts", W_CG, SP_CG, SI_MENUNUM },   /* V200MENUNUM */
+    { "CG100+ Help", "System > CG100+", "help command manual keys", W_CG, SP_CG, SI_HELP },   /* V200ONB */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
 #define PAGE0 "Display Settings"        /* (settings_search_page) */
 #define NPAGE 13

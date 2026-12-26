@@ -30,7 +30,10 @@
 #include "menuanim.h"
 #include "offstyle.h"
 #include "selftest.h"
+#include "readtext.h"
+#include "lines.h"
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>
 
 #define BATT_ASK_H 159          /* measured (bat2_ref/bat_confirm.png) */
@@ -1119,42 +1122,58 @@ static os_next_t reset_page(void)
    Casio's toggle (OK flips it); a choice shows its value before the chevron and OK opens Casio's list
    popup (Theme: the picker). */
 enum { CK_PAGE, CK_LINE, CK_TOG, CK_LIST, CK_THEME, CK_FULL, CK_OFF };
-enum { PG_DISPLAY, PG_CG, PG_OFF, PG_CURSOR };
-typedef struct { char const *name; uint8_t page, kind, item; } cgrow_t;
+/* PG_POWER: Power Properties draws its own rows (above): these two are here for the tour. PG_TOUR + g: the tour's group g */
+enum { PG_DISPLAY, PG_CG, PG_OFF, PG_CURSOR, PG_POWER, PG_TOUR };
+/* V200ONB: the welcome tour's last page (onboard.c) opens these same rows in groups: tour is TG(group, place in it), hint its line there.
+   A row without: tests/v200onbtest.py has the reason, and fails when a new setting is in neither */
+enum { TG_LOOK, TG_MOVE, TG_CURSOR, TG_READ, TG_EXTRA };
+#define TG(g, place) (((g) + 1) << 4 | (place))
+typedef struct { char const *name; uint8_t page, kind, item, tour; char const *hint; } cgrow_t;
 static cgrow_t const cg_all[] = {
     { "Backlight Level", PG_DISPLAY, CK_PAGE, 0 },      /* Casio's one row: first, its place */
-    { "Theme", PG_DISPLAY, CK_THEME, SI_THEME },
-    { "Full Screen", PG_DISPLAY, CK_FULL, CG_FULL },
+    { "Theme", PG_DISPLAY, CK_THEME, SI_THEME, TG(TG_LOOK, 1), "Colours of every screen: Light is Casio's" },
+    { "Full Screen", PG_DISPLAY, CK_FULL, CG_FULL, TG(TG_LOOK, 2), "On: the whole panel; Off: Casio's border" },
     /* V1IMP: a toggle row fits 18 letters (to x 332); v1imptest checks every row */
-    { "Power-off", PG_DISPLAY, CK_OFF, SI_OFFANIM },     /* V1PWR: was Power-off Effect; V200ANIM: a page of its own */
-    { "Start-up", PG_DISPLAY, CK_LIST, SI_STARTANIM },          /* V200ANIM */
+    { "Power-off", PG_DISPLAY, CK_OFF, SI_OFFANIM, TG(TG_LOOK, 3), "What you see when it switches off" },     /* V1PWR: was Power-off Effect; V200ANIM: a page of its own */
+    { "Start-up", PG_DISPLAY, CK_LIST, SI_STARTANIM, TG(TG_LOOK, 4), "What you see when it switches on" },          /* V200ANIM */
     /* V110FILES: bigger letters in lists and menus (popup.c), graph colours apart for colour-blind eyes (theme.c) */
-    { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT },
-    { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT },       /* V200FONT (readtext.h) */
-    { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL },
-    { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES },           /* V200SMOOTH (lines.h) */
-    { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND },         /* V200DIM (theme.h) */
-    { "Opening Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM }, /* V110MYTHEME, V200ANIM (menuanim.c) */
-    { "Selector Animation", PG_DISPLAY, CK_TOG, SI_SELANIM },   /* V200HOMETILE */
-    { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED },   /* V200ANIM: for both; only while one is on */
+    { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT, TG(TG_READ, 4), "Lists in these letters" },
+    { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT, TG(TG_READ, 3), "Notes in these letters" },       /* V200FONT (readtext.h) */
+    { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL, TG(TG_READ, 5), "Graphs in these colours" },
+    { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES, TG(TG_EXTRA, 3), "Curves drawn like this" },           /* V200SMOOTH (lines.h) */
+    { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND, TG(TG_LOOK, 5), "The screen behind an open menu" },         /* V200DIM (theme.h) */
+    { "Opening Animations", PG_DISPLAY, CK_LIST, SI_MENUANIM, TG(TG_MOVE, 1), "How apps, pages and menus appear" }, /* V110MYTHEME, V200ANIM (menuanim.c) */
+    { "Selector Animation", PG_DISPLAY, CK_TOG, SI_SELANIM, TG(TG_MOVE, 2), "On: the black bar glides from row to row" },   /* V200HOMETILE */
+    { "Animation Speed", PG_DISPLAY, CK_LIST, SI_ANIMSPEED, TG(TG_MOVE, 3), "How long both of them take" },   /* V200ANIM: for both; only while one is on */
     { "Cursor", PG_DISPLAY, CK_OFF, SI_CARET },                 /* V200CARET: a page of its own */
-    { "Smooth Cursor", PG_CURSOR, CK_LIST, SI_CARET },
-    { "Blink", PG_CURSOR, CK_LIST, SI_CARETBLINK },
-    { "Shape", PG_CURSOR, CK_LIST, SI_CARETSHAPE },
+    { "Smooth Cursor", PG_CURSOR, CK_LIST, SI_CARET, TG(TG_CURSOR, 1), NULL },
+    { "Blink", PG_CURSOR, CK_LIST, SI_CARETBLINK, TG(TG_CURSOR, 2), NULL },
+    { "Shape", PG_CURSOR, CK_LIST, SI_CARETSHAPE, TG(TG_CURSOR, 3), NULL },
     { "Style", PG_OFF, CK_LIST, SI_OFFANIM },
     { "Effect", PG_OFF, CK_LIST, SI_OFFFX },
     { "My Subjects", PG_CG, CK_PAGE, SI_SUBJ },                 /* V200SUBJ (subject.c) */
-    { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ },            /* V102; here since V200UX (Sayer, 25 Dec) */
-    { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP },                 /* V200CATBACK (keywait.c) */
-    { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM },              /* V200MENUNUM (popup.c, menu_number) */
+    { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ, TG(TG_EXTRA, 1), "On: Solve a Question on HOME, key [0]" },            /* V102; here since V200UX (Sayer, 25 Dec) */
+    { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP, TG(TG_READ, 1), "On: a key held down goes on typing" },                 /* V200CATBACK (keywait.c) */
+    { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM, TG(TG_READ, 2), "On: rows show the key that opens them" },              /* V200MENUNUM (popup.c, menu_number) */
     { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR },                /* V200UX: they were found by search, or a key, alone */
-    { "CG100+ Help", PG_CG, CK_PAGE, CG_HELP },
+    { "CG100+ Help", PG_CG, CK_TOG, SI_HELP, TG(TG_EXTRA, 2), "On: pages about CG100+, in TOOLS" },      /* V200ONB (help.c) */
+    { "Open Help", PG_CG, CK_PAGE, CG_HELP },                   /* (only while it is on) */
+    { "Power Mode", PG_POWER, CK_LIST, SI_POWERMODE, TG(TG_EXTRA, 4), "Fast: quicker answers, more battery use" },
+    { "Start in CG100+", PG_POWER, CK_TOG, SI_BOOTSTART, TG(TG_EXTRA, 5), "On: the calculator switches on in CG100+" },
     { "Level", PG_CG, CK_LIST, SI_LEVEL },
     { NULL, PG_CG, CK_LINE, 0 },        /* what Advanced adds (advanced.c): only when it adds something */
 };
 #define CG_ALL (int)(sizeof cg_all / sizeof *cg_all)
-static char const *const cg_titles[4] = { "Display Settings", "CG100+", "Power-off", "Cursor" };
+static char const *const cg_titles[] = { "Display Settings", "CG100+", "Power-off", "Cursor", "",
+    "Look", "Movement", "Cursor", "Typing and Reading", "Extras" };
+_Static_assert(sizeof cg_titles / sizeof *cg_titles == PG_TOUR + SYS_TOUR_GROUPS, "a title for each group");
 static int cg_pg;
+/* row r's place on page pg, from 1; 0: it isn't there */
+static int cg_place(cgrow_t const *r, int pg)
+{
+    if(pg < PG_TOUR) return r->page == pg;
+    return r->tour >> 4 == pg - PG_TOUR + 1 ? r->tour & 15 : 0;
+}
 static char const *const level_names[2] = { "Student", "Advanced" };
 /* V200ANIM: the choices of a list by their saved numbers, and the order they are shown in (V1PWR: Off last) */
 static char const *const style_names[ST_COUNT] = { "Off", "CG100+", "Casio", "Your Screen", "Theme", "Minimal", "Name", "Your Own" };
@@ -1182,7 +1201,7 @@ static cglist_t const cg_lists[] = {
     { SI_STARTANIM, SU_COUNT, start_names, "Start-up Animation:" }, { SI_LEVEL, 2, level_names, "Level:" },
     { SI_LINES, 2, line_names, "Graph Lines:" },
     { SI_CARET, CARET_SPEEDS, caret_names, "Smooth Cursor:" }, { SI_CARETBLINK, BLINK_COUNT, blink_names, "Blink:" }, { SI_CARETSHAPE, SHAPE_COUNT, shape_names, "Shape:" },
-    { SI_BEHIND, BM_STYLES, behind_names, "Behind Menus:" },
+    { SI_BEHIND, BM_STYLES, behind_names, "Behind Menus:" }, { SI_POWERMODE, 3, sys_pm_names, "Power Mode:" },
 };
 static cglist_t const *cg_list(int item)
 {
@@ -1272,7 +1291,7 @@ static void demo_start(void)
 }
 static void demo_draw(void)
 {
-    int y0 = FR_Y + 128, y1 = FR_Y + 207, x0 = FR_X + 8, x1 = FR_X + at_right(367);
+    int y0 = FR_Y + 128, y1 = FR_Y + (cg_pg < PG_TOUR ? 207 : 189), x0 = FR_X + 8, x1 = FR_X + at_right(367);     /* (the tour has its keys under it) */
     drect(x0, y0, x1, y0, OS_BLACK);
     drect(x0, y1, x1, y1, OS_BLACK);
     drect(x0, y0, x0, y1, OS_BLACK);
@@ -1280,6 +1299,7 @@ static void demo_draw(void)
     if(demo_e) m2_draw(demo_e, 20, 157, &demo_c);
 }
 static void draw_cg(void);
+static bool cg_demo(void) { return cg_pg == PG_CURSOR || cg_pg == PG_TOUR + TG_CURSOR; }
 static int demo_wait(void)
 {
     int ms = 500;
@@ -1291,6 +1311,41 @@ static int demo_wait(void)
         if(demo_at && ms == DEMO_REST) continue;        /* (nothing new to draw) */
         draw_cg();
         dupdate();
+    }
+}
+
+/* V200ONB: under a group's rows in the tour: what the lit one is, as it is set now, and the keys */
+static void tour_foot(cgrow_t const *r)
+{
+    int const x = FR_X + 8, y = FR_Y + 169, it = r->item;
+    uint16_t const c = 0x001f;
+    char const *s = r->hint;
+    onb_group_keys();
+    if(!s) return;
+    if(it == SI_SMOOTHTEXT) {
+        rt_page();
+        int const w = rt_text(x, y, c, TR(s), false);
+        if(rt_smooth()) rt_text(x + w, y, c, TR(" (size: + and -)"), false);
+        rt_sign();
+        return;
+    }
+    if(it == SI_LARGETEXT && set_v[it]) { os_text(x, y, OSF_LARGE, c, s); return; }
+    if(it == SI_MENUNUM && menu_nums()) { menu_number(169, 24, 0, false); os_text(FR_X + MENU_X, y + 3, OSF_MENU, c, s); return; }
+    os_text(x, y + 3, OSF_MENU, c, s);
+    int const x1 = FR_X + at_right(367);
+    if(it == SI_GRAPHCOL) {
+        for(int i = 0; i < 5; i++) drect(x1 - 26 * (5 - i) + 4, y + 9, x1 - 26 * (4 - i), y + 13, popup_colours[2 + i]);
+    }
+    if(it == SI_LINES) {
+        bool const smooth = ln_begin(x1 - 130, y, x1, y + 21, c, 0);
+        for(int i = 0, was = y + 11; i <= 126; i++) {
+            double const at = y + 11 - 9 * sin(i / 10.0);
+            int const Y = (int)(at + 0.5);
+            if(smooth) ln_to(x1 - 128 + i, at);
+            else drect(x1 - 128 + i, Y < was ? Y : was, x1 - 127 + i, Y > was ? Y : was, c);       /* (two pixels wide, as Casio's Normal) */
+            was = Y;
+        }
+        if(smooth) ln_end();
     }
 }
 
@@ -1324,7 +1379,8 @@ static void draw_cg(void)
     }
     mgr_scrollbar(cg_n, VIS, cg_top);
     if(cg_pg == PG_OFF) off_thumb();
-    if(cg_pg == PG_CURSOR) demo_draw();
+    if(cg_demo()) demo_draw();
+    if(cg_pg >= PG_TOUR) tour_foot(cg_rows[cg_sel]);
 }
 
 /* the lit row in view, with Level's line just above it */
@@ -1345,14 +1401,16 @@ static void cg_scroll(void)
 static void cg_rows_build(int item)
 {
     cg_n = 0;
-    for(int i = 0; i < CG_ALL; i++)
+    for(int i = 0, place = 1; i < CG_ALL; i++)
     {
         cgrow_t const *r = &cg_all[i];
-        if(r->page != cg_pg || (r->kind != CK_PAGE && !os_extras)) continue;
+        if(cg_place(r, cg_pg) != place) { if(cg_pg >= PG_TOUR && i == CG_ALL - 1 && place < 15) { i = -1; place++; } continue; }
+        if(r->kind != CK_PAGE && !os_extras) continue;
         /* Level and its line only once the Advanced tube adds something (advanced.c): a
            switch that changes nothing would only confuse */
         if(r->item == SI_LEVEL && r->kind == CK_LIST && !adv_count()) continue;
         if(r->item == SI_ANIMSPEED && !set_v[SI_MENUANIM] && !set_v[SI_SELANIM]) continue;     /* V200ANIM */
+        if(r->item == CG_HELP && r->kind == CK_PAGE && !set_v[SI_HELP]) continue;
         if(r->item == SI_OFFFX && !off_pair(off_style(), FX_CRT)) continue; /* (Casio, Off: nothing of ours) */
         if(r->kind != CK_LINE || adv_summary()) cg_rows[cg_n++] = r;
     }
@@ -1386,12 +1444,12 @@ static os_next_t cg_page(int page, int item)
     cg_rows_build(item);
     cg_top = 0;
     cg_scroll();
-    if(page == PG_CURSOR) demo_start();
+    if(cg_demo()) demo_start();
     key_wait_release();
     while(1) {
         draw_cg();
         dupdate();
-        int k = page == PG_CURSOR ? demo_wait() : key_wait();
+        int k = cg_demo() ? demo_wait() : key_wait();
         if(k == K_HOME) return GO_HOME;
         if(k == K_BACK || k == K_LEFT) return GO_QUIT;      /* back to the manager */
         if(k == K_UP || k == K_DOWN) {
@@ -1407,15 +1465,28 @@ static os_next_t cg_page(int page, int item)
             cg_scroll();
             continue;
         }
-        if(k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         cgrow_t const *r = cg_rows[cg_sel];
-        if(r->kind == CK_PAGE) { if(cg_open(r->item)) return GO_HOME; key_wait_release(); continue; }
+        if(page >= PG_TOUR && r->item == SI_SMOOTHTEXT) rt_key(k);      /* V200ONB: as on the pages it is for */
+        if(k != K_OK && k != K_EXE && k != K_RIGHT) continue;
+        if(r->kind == CK_PAGE) {
+            int const top = cg_top;
+            if(cg_open(r->item)) return GO_HOME;
+            cg_pg = page;                   /* (the tour has pages of these rows too) */
+            cg_rows_build(r->item);
+            cg_top = top;
+            cg_scroll();
+            key_wait_release();
+            continue;
+        }
         if(r->kind == CK_THEME) { if(!theme_page()) return GO_HOME; continue; }
         if(r->kind == CK_FULL || r->kind == CK_TOG) {
             if(k == K_RIGHT) continue;                       /* (a switch: OK, as Full Screen's was) */
+            if(r->item == SI_BOOTSTART && set_v[SI_BOOTSTART] != 1 && sys_start_no(draw_cg)) continue;      /* V103POWER: it stays Off */
             if(r->kind == CK_FULL) link_full_toggle();
             else set_v[r->item] = set_v[r->item] != 1;
-            calc_save_settings();
+            if(r->item == SI_BOOTSTART) settings_files_later();     /* (and the start hook's entry) */
+            else calc_save_settings();
+            if(r->item == SI_HELP) { int const top = cg_top; cg_rows_build(SI_HELP); cg_top = top; cg_scroll(); }       /* (Open Help comes and goes) */
             if(r->item == SI_GRAPHCOL) theme_graph_colours();     /* V110FILES */
             if(r->item == SI_SELANIM) {                           /* V200HOMETILE (Animation Speed comes and goes with it) */
                 int top = cg_top;
@@ -1429,7 +1500,7 @@ static os_next_t cg_page(int page, int item)
         if(r->kind == CK_OFF) {             /* V200ANIM: its page; back here with this row lit */
             int top = cg_top, it = r->item;
             if(cg_page(it == SI_CARET ? PG_CURSOR : PG_OFF, it) == GO_HOME) return GO_HOME;
-            cg_pg = PG_DISPLAY;
+            cg_pg = page;
             cg_rows_build(it);
             cg_top = top;
             cg_scroll();
@@ -1469,7 +1540,8 @@ static os_next_t cg_page(int page, int item)
             settings_files_later();         /* V101FIX: CG100P.CFG and CUHOOKS.BIN, written later */
             cg_rows_build(item);
             cg_scroll();
-            if(page == PG_CURSOR) demo_start();
+            if(cg_demo()) demo_start();
+            if(item == SI_POWERMODE) settings_power_apply();
             if(item == SI_MENUANIM && v) saver_tip("Opening Animations are off");
             if((item == SI_CARET && v) || (item == SI_CARETBLINK && (v == BLINK_FADE || v == BLINK_PULSE)))
                 saver_tip(item == SI_CARET ? "Smooth Cursor is off" : "Fade and Pulse are off");
@@ -1477,6 +1549,25 @@ static os_next_t cg_page(int page, int item)
         /* what was picked, as it will be: any key ends it */
         if(cg_pg == PG_OFF && os_off_anim()) { draw_cg(); dupdate(); off_preview(); anim_none(); }
         if(item == SI_STARTANIM && v) { draw_cg(); if(theme_make_ready()) start_preview(theme_ready_frame()); anim_none(); }
+    }
+}
+
+/* V200ONB: the tour's groups (onboard.c): group g's page, true when it was left with HOME; its name; the settings in it, as many as a line holds */
+bool sys_tour_page(int g) { return cg_page(PG_TOUR + g, 0) == GO_HOME; }
+char const *sys_tour_name(int g) { return cg_titles[PG_TOUR + g]; }
+void sys_tour_what(int g, char *s, int size)
+{
+    int n = 0;
+    *s = 0;
+    for(int place = 1; place < 15; place++) for(int i = 0; i < CG_ALL; i++) {
+        if(cg_place(&cg_all[i], PG_TOUR + g) != place) continue;
+        char const *name = TR(cg_all[i].name);
+        int const l = (int)strlen(name);
+        if(n + l + 6 > size) return;
+        strcpy(s + n, n ? ", " : "");
+        strcat(s + n, name);
+        if(os_text_raw_width(OSF_MENU, s) > FR_W - 16) { s[n] = 0; return; }
+        n = (int)strlen(s);
     }
 }
 

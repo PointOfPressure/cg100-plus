@@ -1,16 +1,13 @@
-/* CG100+ Help (UX2): one scrolling page that says, in short plain lines, what
-   CG100+ adds to each app and how to type each of its commands. The command
-   list is read from the Catalog's help table (tools/mkcatalog.py HELP), so a
-   new command shows here without a line of its own.
+/* CG100+ Help (UX2): what CG100+ adds to each app and how to type its commands, in short plain lines. The command
+   list is read from the Catalog's help table (tools/mkcatalog.py HELP), so a new command shows here without a line of its own.
+   V200ONB (Sayer, 26 Dec: "sucks"): a list of its parts, OK opens one, BACK is back at the list; and only for who wants it: SI_HELP, Off.
 
-   Reached from Calculate: TOOLS > CG100+ Help, or SHIFT TOOLS.
-   Keys: UP / DOWN a row, PGUP / PGDOWN a page, LEFT / RIGHT the part before /
-   after, BACK, AC or EXE close. V1ONB: OK opens the welcome tour (onboard.c). */
+   Reached from Calculate's and HOME's TOOLS, SHIFT TOOLS in Calculate, System > CG100+ and the search.
+   In a part: UP / DOWN a row, PGUP / PGDOWN a page, LEFT / RIGHT the part before / after. */
 #include "os.h"
 #include "osfont.h"
 #include "catalog.h"
 #include "help.h"
-#include "onboard.h"
 #include "board.h"
 #include "eval.h"
 #include "readtext.h"
@@ -77,50 +74,40 @@ static void add(char const *s, int style)
     if(n) push(buf, first ? style : H_MORE);
 }
 
-/* The page. A line starting with '#' is a part's heading. */
+/* The parts: a line starting with '#' is a part's name, in the list and over it. */
 static char const *const help_page[] = {
-    "#CG100+ Help",
-    "UP and DOWN scroll. LEFT and RIGHT jump to the next part. BACK closes.",
-    "OK opens the welcome tour.",          /* V1ONB (onboard.c) */
-    "Everything here is extra: Casio's own keys and menus work as they always do.",
-    "#Calculate: typing",
-    "6 then the fraction key gives 6 over an empty box, as on Casio.",
+    "#Typing",
     "= is SHIFT then the ( key. Letters are ALPHA then a key.",
     "A point or a list is typed in brackets: (3,4).",
-    "#Calculate: solving",
+    "#Solving",
     "Type an equation and press EXE: x^2-5x+6=0 gives {2,3}.",
     "It solves for x, or for the one letter in it.",
     "More control: solve( , trigsolve( and simult( in the Catalog.",
-    "#Calculate: old lines",
-    "UP highlights an old line. LEFT or RIGHT puts the cursor in it.",
+    "#Old Calculations",
+    "UP lights an old line. LEFT or RIGHT puts the cursor in it.",
     "Change it, press EXE: that line and every line under it are worked out again.",
     "Before EXE, BACK undoes the change. After it, SHIFT BACK does.",
-    "UP to a calculation or an answer, then OK or EXE: it is copied into the new line. (SETTINGS, Old Calculations: Copy, or Work Out Again as Casio does.)",
-    "SHIFT 0 on it: Copy. SHIFT . pastes it in any app.",
-    "AC on an empty line asks before it clears the history.",
-    "#Calculate: commands",
+    "OK or EXE on an old calculation or answer copies it into the new line. SETTINGS, Old Calculations can make it Work Out Again, as Casio does.",
+    "#Finding Commands",
     "CATALOG > Algebra and CATALOG > Calculus hold CG100+'s commands.",
     "SHIFT CATALOG searches them all: type part of a name or a word like area.",
-    "Inside a command's brackets a bar above the tabs says what to type next.",
-    "Under an answer with a method, a grey row says TOOLS: Working. FORMAT turns it exact or decimal.",
-    "A wrong argument gives Argument ERROR with what was expected.",
-    "#Settings: Calculate's and System's",
+    "#Settings",
     "In Calculate, SETTINGS:",
     "Unlimited Integers: whole numbers up to 2700 digits (1000!).",
     "Exact ln and e: answers like ln(2) and e^2 stay exact.",
     "Error Reasons: a line under Math ERROR that says why.",
     "Lowercase Letters: ALPHA letters show as a, b, c. They are the same memories A, B, C.",
     "In System > Display Settings:",
-    "Large Text: bigger letters in the lists TOOLS opens, in lists of choices and in OK or Cancel questions, where every row has room. The search, the Catalog and the pages keep their letters.",
-    "Smooth Text: notes, result pages with lines to read and this Help in smooth letters. On those pages + and - make the letters bigger or smaller, and TOOLS has Text Size.",     /* V200FONT */
+    "Large Text: bigger letters in lists and questions, where every row has room.",
+    "Smooth Text: notes, results in lines and this Help in smooth letters. There + and - change their size.",     /* V200FONT */
     "Colour-blind Safe: graph colours that stay apart for colour-blind eyes.",     /* V110FILES */
     "Theme > New Theme: your own colours. TOOLS there edits or copies a theme, or says how to share one as a file.",     /* V110MYTHEME */
     "#Graph&Table",
     "Graph tab, TOOLS > Graph Solve: Root, Maximum, Minimum, Intersection, x-Cal and y-Cal show the exact value in blue above Casio's decimals. TOOLS on a result: Show Working.",
-    "Trace stops on roots, turning points, intercepts, crossings and asymptotes as it passes them, and names them.",     /* v110trace */
+    "Trace stops on roots, turning points, intercepts, crossings and asymptotes, and names them.",     /* v110trace */
     "Graph Solve > Key Points labels them all at once, for a sketch.",
     "TOOLS > Modify: a slider for each letter in y= (a, b, c). LEFT/RIGHT move it; the words at the top name the transformation.",     /* v110slider */
-    "Any relation in x and y can be typed in a row: x\xe5\xc2+y\xe5\xc2=9, xy=4, y\xe5\xc2=x\xe5\xc3-x. The = is SHIFT (. With < or > from CATALOG (or TOOLS > Change Symbol) its region is shaded. Trace and Graph Solve go along the curve.",     /* v110implicit */
+    "Any relation in x and y can be typed in a row: x\xe5\xc2+y\xe5\xc2=9, xy=4, y\xe5\xc2=x\xe5\xc3-x. With < or > from CATALOG (or TOOLS > Change Symbol) its region is shaded. Trace and Graph Solve go along the curve.",     /* v110implicit */
     "@EQ",
     "#Equation",
     "TOOLS > Formula Solver: Mechanics, Normal Distribution and Pure forms. Fill in what you know, Execute finds the rest.",
@@ -128,13 +115,13 @@ static char const *const help_page[] = {
     "Mechanics > Free Body: forces on a slope or a pulley, with the diagram and the Working.",
     "#Database",       /* V110LEARN */
     "@BD",              /* V110EDEXCEL: the exam board's line (board.c) */
-    "#Statistics and Distribution",
+    "#Statistics",
     "A test's result ends with H0, H1 and the conclusion in words.",
     "Distribution > Normal > TOOLS: find x, P, mu or sigma.",
-    /* V110FILES: tables to a computer (in this part: a new part would move every part after it for RIGHT) */
+    "#Tables and Files",                                            /* V110FILES */
     "Lists, Matrix, Spreadsheet and the Table: TOOLS > CSV > Save As puts the table in My files. The computer's installer copies it to Documents.",
     "Database > My files opens a CSV; TOOLS > CSV > Load reads one into the app.",
-    "#Every app",                                                   /* V110DAILY */
+    "#Every App",                                                   /* V110DAILY */
     "SHIFT BACK undoes the last change in an editor. SHIFT OK redoes it.",
     "On a result, SHIFT 0 then Copy. Then (SHIFT .) pastes it into any app.",
     "On HOME, HOME again lists the apps used last.",
@@ -144,11 +131,20 @@ static char const *const help_page[] = {
     "More to import: statistics, fractions, datetime, time, itertools, json, re, cmath and others. CATALOG lists what each one has.",
     "print(f\"{x:.2f}\") shows x to two decimals.",
     "AC stops a script. After an error, Editor opens at the line it is in.",
-    "#The commands",
+    "#All Commands",
     "Each is typed as shown. What comes after \"if you like\" can be left out.",
     "@CMD",
     NULL
 };
+static int part;                        /* the one that is open */
+/* the i-th part's name in help_page; past the last one: where the list ends */
+static char const *const *part_at(int i)
+{
+    char const *const *s = help_page;
+    for(; *s; s++) if(**s == '#' && i-- == 0) break;
+    return s;
+}
+static char const *part_name(int i, bool list) { return list ? NULL : *part_at(i) + 1; }
 
 /* body text: one row group per sentence, without its full stop (the menu font's is a wide cell) */
 static void body(char const *s)
@@ -170,8 +166,10 @@ static void build(void)
 {
     rt_page();
     nrows = from = 0;
-    for(int i = 0; help_page[i]; i++) {
-        char const *s = help_page[i];
+    char const *const *at = part_at(part);
+    add(*at + 1, H_HEAD);
+    while(*++at && **at != '#') {
+        char const *s = *at;
         if(!strcmp(s, "@EQ")) {
             if(help_gt_equations)
                 body("Function tab, header, Setup > Type > Equation: type any equation in x and Y, like x^2+Y^2=9 or cos(x)=sin(x), and it is drawn. TOOLS > Solve gives its exact solutions.");
@@ -187,7 +185,6 @@ static void build(void)
             }
             continue;
         }
-        if(*s == '#') { add(s + 1, H_HEAD); continue; }
         body(s);
     }
 }
@@ -224,11 +221,12 @@ static void draw(void)
 
 bool help_gt_equations = true;
 
-void help_run(void)
+/* one part; LEFT and RIGHT go on to its neighbours. K_BACK: the list again, K_HOME: HOME */
+static int read_part(int n)
 {
+    int k;
     top = 0;
     build();
-    if(!nrows) return;
     key_wait_release();
     while(1) {
         int const page = shown(), max = nrows > page ? nrows - page : 0;
@@ -236,29 +234,33 @@ void help_run(void)
         if(top < 0) top = 0;
         draw();
         dupdate();
-        int k = key_wait();
-        int const from = rows[top].from;
+        k = key_wait();
+        int const line = nrows ? rows[top].from : 0;
         if(rt_tools(k, draw)) {                 /* V200FONT: other letters: the line at the top stays there */
-            int const at = rt_hold(top ? from : -1);
+            int const at = rt_hold(top ? line : -1);
             build();
             for(top = 0; top < nrows - 1 && rows[top].from < at; top++) ;
         }
         else if(k == K_UP) top--;
         else if(k == K_DOWN) top++;
         else if(k == K_PGUP || k == K_PGDOWN) { top += k == K_PGUP ? 1 - page : page - 1; page_on(k, top, max + 1); }     /* V200HOLD */
-        else if(k == K_RIGHT) {
-            for(int i = top + 1; i < nrows; i++) if(rows[i].style == H_HEAD) { top = i; break; }
-        }
-        else if(k == K_LEFT) {
-            for(int i = top - 1; i >= 0; i--) if(rows[i].style == H_HEAD) { top = i; break; }
-        }
-        else if(k == K_OK) {                    /* V1ONB: the welcome tour, then this page again */
-            if(onb_run()) break;
-        }
+        else if((k == K_RIGHT && part < n - 1) || (k == K_LEFT && part)) { part += k == K_RIGHT ? 1 : -1; top = 0; build(); }
         else if(k == K_BACK || k == K_AC || k == K_EXE || k == K_HOME) break;
     }
     free(rows);
     rows = NULL;
     nrows = cap = 0;
+    key_wait_release();
+    return k == K_HOME ? K_HOME : K_BACK;
+}
+
+void help_run(void)
+{
+    int n = 0, first = 0;
+    while(*part_at(n)) n++;
+    for(part = 0; ; ) {
+        int const p = menu_list("CG100+ Help", part_name, n, &part, &first);
+        if(p < 0 || read_part(n) == K_HOME) break;
+    }
     key_wait_release();
 }

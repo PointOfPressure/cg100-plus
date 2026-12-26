@@ -3347,7 +3347,7 @@ os_next_t calc_run(void)
         }
         if(k == K_TOOLS && mod == MOD_SHIFT) {
             mod = MOD_NONE;
-            if(os_extras) help_run();           /* CG100+: SHIFT TOOLS (nothing on the OS) opens the Help page */
+            if(os_extras && set_v[SI_HELP]) help_run();     /* CG100+: SHIFT TOOLS (nothing on the OS) opens Help, if it is wanted */
             continue;
         }
         if(k == K_TOOLS && !tab) {
@@ -3362,7 +3362,7 @@ os_next_t calc_run(void)
             /* HOMES4: Complex Series in a+bi only; c is the item's index in items[] */
             popitem_t it[12];
             int n = 0, id[12];
-            for(int i = 0; i < 12 && os_extras; i++) if(i != 10 || ev_complex == 1) { id[n] = i; it[n++] = items[i]; }
+            for(int i = 0; i < 12 && os_extras; i++) if((i != 10 || ev_complex == 1) && (i != 11 || set_v[SI_HELP])) { id[n] = i; it[n++] = items[i]; }
             /* NOV1FIX1: the answer the grey row "TOOLS: Working" is under: the list opens on Show Working */
             int at = os_extras && nhist > 0 && hist[menu_entry()].nwork > 0 ? 4 : 0;
             int c = os_extras ? calc_popup_at("Tools", it, n, at) : calc_popup("Tools", items, 4);
