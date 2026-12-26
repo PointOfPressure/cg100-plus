@@ -1,6 +1,6 @@
 # v200selftest: the calculator tests itself
 
-**System > Version > TOOLS > Self-test** (search: SELF TEST, CHECK, BROKEN, FAULTY ...). CG100+ presses its own keys through 99 short jobs in every app and
+**System > Version > TOOLS > Self-test** (search: SELF TEST, FAULTY, BROKEN, DIAGNOSTICS). CG100+ presses its own keys through 99 short jobs in every app and
 part and compares 261 screens with what the same source draws in the simulator. About 1 min 40 s. AC, held, stops it. The result says how many screens are
 as expected, names the others, keeps a picture of each (up to ten) in Database > My files, and says which build and OS this is.
 
@@ -35,7 +35,7 @@ need no instructions at all. It needs a line in the installer and about 20 lines
 - After a crash the run does not go on to the next check. It says where it ended; that is what matters, and a calculator that has just crashed should not be driven further.
 
 **The rule for everything new.** Joins System > Version > TOOLS as its fifth row (OS Update, Licence, Supporters, Exact Maths), where one looks for what this CG100+ is. Replaces nothing: there was no such thing. One row
-more there, one in search. With the + off, or without its part, neither is there. 15 KB, a part of its own (CGTEST.CGP), 3 KB in the core.
+more there, one in search, found by its own words only: with "check" and "test" as its words it stood among the maths (TEST listed it over Binomial Hypothesis Test), so those are not its words. With the + off, or without its part, neither is there. 15 KB, a part of its own (CGTEST.CGP), 3 KB in the core.
 
 ## What was checked, and how
 - **The real files on the emulated calculator** (`v200selftestemu.py`, 94 of 94, on this branch with main merged):
@@ -45,11 +45,12 @@ more there, one in search. With the + off, or without its part, neither is there
   - Storage with no room left (filled until nothing goes in; not tried: a few KB left): the run ends, its result is shown, it says that it was not kept, and no file of the user's or half a picture is touched or left.
   - The user's files are byte for byte the same after a good run, AC, a crash and the power taken away in the middle.
   - Physics' part deleted: "checks need a part that isn't installed", no fault named. giac's file there: nothing changes. A cable put in during a run stops it, and with one in, Start does not begin.
-- **The simulator** (`v200selftest.py`, 415 of 415): every check runs twice with the same screens; each app and part is in at least one; the words that find it; not there with the + off or without its part.
+- **The simulator** (`v200selftest.py`, 417 of 417): every check runs twice with the same screens; each app and part is in at least one; the words that find it; not there with the + off or without its part.
 - All 261 screens looked at, so that none of the checksums is of a wrong or empty screen.
 - **Suites that know the parts** had to learn the new one: partstest (261), partsgiactest (177), latetest (2040), groupstest (85). latetest was right about one thing: a part must leave file calls to the core. The self-test's are in `strun.c` now.
   partstest also read 16 entries of a list that has 8, which worked until the linker put something else behind it.
-- The core is 1,935,004 bytes (limit 2,097,152).
+- HwBig's four pictures (v1hwtest) are recorded again: the base has 16 and 32 bytes more static data, nothing else in them is different.
+- The core is 1,939,012 bytes (limit 2,097,152).
 
 **Not run on a real calculator.** Everything above is the simulator and Casio's OS in the emulator.
 
