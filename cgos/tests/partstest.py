@@ -27,7 +27,7 @@ if need:
 A.build()
 def sym(n):
     try: return A.sym(n, ELF)
-    except KeyError: return next(v for k, v in sorted(A._sym[ELF].items(), key=lambda s: '.lto_priv' not in s[0]) if k.startswith(n + '.'))       # (link-time optimised: name.lto_priv.0; before a function's own name.2)
+    except KeyError: return max(v for k, v in A._sym[ELF].items() if k.startswith(n + '.'))       # (link-time optimised: name.lto_priv.0)
 FILE = {'python': 'CGPYTHON.CGP', 'maths': 'CGMATHS.CGP', 'further': 'CGFURTH.CGP', 'sciences': 'CGCHEM.CGP', 'biology': 'CGBIO.CGP', 'physics': 'CGPHYS.CGP', 'gcse': 'CGGCSE.CGP', 'cs': 'CGCS.CGP', 'disc': 'CGDISC.CGP', 'apps': 'CGAPPS.CGP', 'test': 'CGTEST.CGP'}
 def setting(n):                         # its number in set_v (settings.h's list, in order)
     h = re.sub(r'/\*.*?\*/', '', open(os.path.join(CG, 'src', 'settings.h')).read(), flags=re.S)

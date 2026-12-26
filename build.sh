@@ -12,6 +12,7 @@ TC=$(cd "$TC" && pwd -P)
 export PATH=$TC/bin:$PATH
 cd "$(dirname "$0")/${1:?usage: ./build.sh <addin-folder>}"
 shift
+if [ -x ./build.sh ]; then TC="$TC/bin/sh-elf-" exec ./build.sh "$@"; fi    # V210CG50: cg50/ has no gint and its own way
 if [ -f build-cg/CMakeCache.txt ] && ! grep -q "=$TC/" build-cg/CMakeCache.txt; then
     rm -rf build-cg
 fi
