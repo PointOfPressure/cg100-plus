@@ -6,7 +6,7 @@
    - SHIFT 0 marks from the cursor on: OK copies, DEL cuts; SHIFT . pastes. SHIFT BACK and SHIFT OK: Undo and Redo.
      SHIFT LEFT, RIGHT: the row's ends. As in Python.
    - A file keeps its way of ending lines (a PC's CR LF) and every byte that was not edited, letters the calculator
-     cannot show too ("?" on the screen).
+     cannot show too (an empty box on the screen).
    - Saved with TOOLS > Save, or when it is left (asked). On a pause and at power-off what is not saved goes to
      CG100P.DFT, not to the file; Memory asks about it the next time (ted_restore). */
 #include "os.h"
@@ -58,19 +58,24 @@ bool ted_is_text(char const *b, int n)
     return true;
 }
 
-/* the bytes of the character at p: a whole UTF-8 one, or 1 */
+/* the bytes of the character at p, as people see it (cudb_next: its accents and all) */
 static int len_at(int p)
 {
-    uint8_t c = (uint8_t)tb[p];
-    int n = c >= 0xf0 ? 4 : c >= 0xe0 ? 3 : c >= 0xc2 ? 2 : 1;
-    if(c < 0x80 || c > 0xf4 || p + n > tn) return 1;
-    for(int i = 1; i < n; i++) if(((uint8_t)tb[p + i] & 0xc0) != 0x80) return 1;
-    return n;
+    char o[4];
+    int k;
+    if(p + 1 >= tn || (uint8_t)tb[p + 1] < 0x80) return 1;
+    return cudb_next(tb + p, tn - p, o, &k);
 }
+/* the character before p. From an ASCII one on, which always starts one (a long stretch without: from 200 bytes back) */
 static int before(int p)
 {
-    for(int k = 4; k > 1; k--) if(p >= k && len_at(p - k) == k) return p - k;
-    return p > 0 ? p - 1 : 0;
+    if(p <= 1) return 0;
+    if((uint8_t)tb[p - 1] < 0x80) return p - 1;
+    int a = p - 1;
+    while(a > 0 && p - a < 200 && (uint8_t)tb[a] >= 0x80) a--;
+    while(a < p - 1 && ((uint8_t)tb[a] & 0xc0) == 0x80) a++;
+    for(int n; a + (n = len_at(a)) < p; ) a += n;
+    return a;
 }
 /* ... and what is drawn for it */
 static void shown(int p, int n, char *out)
@@ -286,7 +291,7 @@ static void draw_with(bool cursor)
     else {
         char t[sizeof title + 2];
         snprintf(t, sizeof t, "%s%s", dirty ? "*" : "", title);
-        while(os_text_raw_width(OSF_MENU, t) > mx - 50 && t[1]) t[strlen(t) - 1] = 0;
+        while(os_text_raw_width(OSF_MENU, t) > mx - 50 && t[1]) cudb_chop(t);
         os_text_raw(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, t);
     }
     int m0 = !marking ? -1 : mark < cur ? mark : cur, m1 = !marking ? -1 : mark < cur ? cur : mark;
@@ -508,7 +513,6 @@ static void take_mark(bool cut)
     if(cut) put(a, n, "", 0);
 }
 
-static int low(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
 static void find(bool ask)
 {
     if(ask || !word[0]) {
@@ -516,11 +520,9 @@ static void find(bool ask)
         if(!popup_filename("Find:", w, 20, draw)) return;
         strcpy(word, w);
     }
-    int n = (int)strlen(word);
     for(int i = 1; i <= tn; i++) {              /* from after the cursor, round to it */
-        int p = (cur + i - (ask ? 1 : 0)) % (tn ? tn : 1), k = 0;
-        while(k < n && p + k < tn && low((uint8_t)tb[p + k]) == low((uint8_t)word[k])) k++;
-        if(k == n) { cur = p; want_x = -1; return; }
+        int p = (cur + i - (ask ? 1 : 0)) % (tn ? tn : 1);
+        if(((uint8_t)tb[p] & 0xc0) != 0x80 && cudb_here(tb + p, tn - p, word)) { cur = p; want_x = -1; return; }
     }
     popup_message("Not found", word, draw);
 }

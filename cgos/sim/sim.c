@@ -2057,6 +2057,7 @@ int main(int argc, char **argv)
         int cudb_cimg_file(char const *path, int w, int h);
         return cudb_cimg_file(argv[2], atoi(argv[3]), atoi(argv[4]));
     }
+    if(argc > 1 && !strcmp(argv[1], "--cudb-chars")) { int cudb_chars(void); return cudb_chars(); }     /* V200CHARS */
     if(argc > 3 && !strcmp(argv[1], "--cudb-fuzz")) {       /* V1DB: the My files readers on broken files */
         int cudb_fuzz(uint32_t seed, int count);
         int cudb_fuzz_img(uint32_t seed, int count, char **files, int nfiles);

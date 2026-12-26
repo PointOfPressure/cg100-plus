@@ -7,70 +7,124 @@
 
 //--- Text ------------------------------------------------------------------------
 
+static int low(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
+
 int cudb_char_len(char const *s)
 {
     uint8_t c = (uint8_t)s[0];
-    return (c == 0x7f || (c >= 0xe5 && c <= 0xe7)) && s[1] ? 2 : 1;
+    return (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[1] ? 2 : 1;     /* (E8: ours, osfont.c) */
+}
+void cudb_chop(char *s)
+{
+    int last = 0;
+    for(int i = 0; s[i]; i += cudb_char_len(s + i)) last = i;
+    s[last] = 0;
 }
 
-/* a code point -> Casio's character (1 to 3 bytes in out), 0 if the fonts lack it */
-static int casio_of(uint32_t u, char *out)
+/* V200CHARS: every character people write (docs/cudb.md, "Text"). The tables: tools/mkchars.py */
+#include "chars_map.h"
+#define BOX '\xd8'                      /* Casio's empty box: a character nobody has a picture of */
+#define NONE 0xfffd
+
+/* the row of a table, sorted by its first uint16_t, that is the last at or before u */
+static int row_of(void const *t, int n, int size, uint32_t u)
 {
-    static struct { uint16_t u; uint16_t c; } const map[] = {
-        { 0xb0, 0x8c },  { 0xd7, 0xa9 },  { 0xf7, 0xb9 },          /* ° × ÷ */
-        { 0x3c0, 0xe64f }, { 0x3b8, 0xe647 },                       /* π θ */
-        { 0xb2, 0xe5c2 }, { 0xb3, 0xe5c3 },                         /* ² ³ */
-        { 0x2264, 0x10 }, { 0x2265, 0x12 }, { 0x2260, 0x11 }, { 0x2248, 0xe6b1 },   /* ≤ ≥ ≠ ≈ */
-        /* V110AUDITUI: what maths notes have (a page on roots showed "?3") */
-        { 0x221a, 0x86 }, { 0x222b, 0xe6bb }, { 0x2192, 0xe691 }, { 0x3a3, 0xe551 }, { 0x2211, 0xe551 },   /* √ ∫ → Σ ∑ */
-        { 0x394, 0xe543 }, { 0x2206, 0xe543 }, { 0x221e, 0x7f53 },  /* Δ ∆ ∞ */
-        { 0x3b1, 0xe640 }, { 0x3b2, 0xe641 }, { 0x3b3, 0xe642 }, { 0x3b4, 0xe643 }, { 0x3b5, 0xe644 }, { 0x3bb, 0xe64a },   /* α β γ δ ε λ */
-        { 0x3bc, 0xe64b }, { 0xb5, 0xe64b }, { 0x3c1, 0xe650 }, { 0x3c3, 0xe651 }, { 0x3c6, 0xe655 }, { 0x3c9, 0xe658 },   /* μ µ ρ σ φ ω */
-    };
-    if(u >= 32 && u < 127) { out[0] = (char)u; return 1; }
-    /* V1INST: what Word and Notepad put in ordinary text, as the nearest ASCII (the fonts have none of it) */
-    static struct { uint16_t u; char s[4]; } const plain[] = {
-        { 0xa0, " " }, { 0x2009, " " }, { 0x202f, " " },                                  /* no-break and thin spaces */
-        { 0x2010, "-" }, { 0x2011, "-" }, { 0x2012, "-" }, { 0x2013, "-" }, { 0x2014, "-" }, { 0x2015, "-" },
-        { 0x2212, "-" },                                                                  /* dashes, the minus sign */
-        { 0x2018, "'" }, { 0x2019, "'" }, { 0x201a, "'" }, { 0x201b, "'" }, { 0x2032, "'" }, /* single quotes, prime */
-        { 0x201c, "\"" }, { 0x201d, "\"" }, { 0x201e, "\"" }, { 0x201f, "\"" }, { 0x2033, "\"" },
-        { 0xab, "\"" }, { 0xbb, "\"" },                                                    /* double quotes */
-        { 0x2026, "..." }, { 0x2022, "*" }, { 0xb7, "*" },                                 /* ellipsis, bullets */
-    };
-    for(unsigned i = 0; i < sizeof plain / sizeof *plain; i++) if(plain[i].u == u) {
-        int k = (int)strlen(plain[i].s);
-        memcpy(out, plain[i].s, k);
-        return k;
+    int a = 0, b = n - 1;
+    while(a < b) {
+        int m = (a + b + 1) / 2;
+        uint16_t v;
+        memcpy(&v, (char const *)t + m * size, 2);
+        if(v <= u) a = m; else b = m - 1;
     }
-    for(unsigned i = 0; i < sizeof map / sizeof *map; i++) if(map[i].u == u) {
-        if(map[i].c > 0xff) { out[0] = (char)(map[i].c >> 8); out[1] = (char)map[i].c; return 2; }
-        out[0] = (char)map[i].c;
-        return 1;
-    }
-    /* Latin letters with accents: the letter */
-    static char const lat[] = "AAAAAAACEEEEIIIIDNOOOOO*OUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty";
-    if(u >= 0xc0 && u <= 0xff && lat[u - 0xc0] != '*' && lat[u - 0xc0] != '/') { out[0] = lat[u - 0xc0]; return 1; }
+    return a;
+}
+#define ROW(t, u) row_of(t, (int)(sizeof t / sizeof *t), sizeof *t, u)
+
+/* the character at s (n bytes left): its code point, *len its bytes. A byte that is no UTF-8 is read as Windows-1252, what
+   Excel and old Notepad write; a character cut off at the end is NONE */
+static uint32_t decode(char const *t, int n, int *len)
+{
+    uint8_t const *s = (uint8_t const *)t;
+    static uint16_t const win[32] = { 0x20ac, NONE, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030, 0x160, 0x2039, 0x152, NONE, 0x17d, NONE,
+        NONE, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x2dc, 0x2122, 0x161, 0x203a, 0x153, NONE, 0x17e, 0x178 };
+    uint8_t c = s[0];
+    *len = 1;
+    if(c < 0x80) return c;
+    int k = c >= 0xf5 ? 0 : c >= 0xf0 ? 4 : c >= 0xe0 ? 3 : c >= 0xc2 ? 2 : 0, i = 1;
+    uint32_t u = c & (0x7f >> k);
+    while(i < k && i < n && (s[i] & 0xc0) == 0x80) u = u << 6 | (s[i++] & 0x3f);
+    if(k && i == n && i > 1 && i < k) { *len = i; return NONE; }
+    if(!k || i < k || (k == 3 && u < 0x800) || (k == 4 && (u < 0x10000 || u > 0x10ffff)) || (u >= 0xd800 && u < 0xe000))
+        return c < 0xa0 ? win[c - 0x80] : c;
+    *len = k;
+    return u;
+}
+
+/* an accent or a sign with no width of its own: it belongs to the character before it */
+static bool is_mark(uint32_t u)
+{
+    if(u < 0x300) return u == 0xad;
+    if(u > 0xffff) return u >= 0xe0001 && u <= 0xe01ef;
+    int r = ROW(char_marks, u);
+    return u >= char_marks[r].u && u - char_marks[r].u <= char_marks[r].more;
+}
+static uint32_t joined(uint32_t a, uint32_t m)
+{
+    if(a > 0xffff || m < 0x300 || m > 0x36f) return 0;
+    int r = ROW(char_join, a);
+    for(; r >= 0 && char_join[r].a == a; r--) if(char_join[r].m == m) return char_join[r].u;
     return 0;
 }
 
-/* one UTF-8 character at s (n bytes left): its code point, *len its bytes; -1 if broken (len 1) */
-static int32_t utf8(uint8_t const *s, int n, int *len)
+/* a code point as Casio's characters (1 to 3 bytes in out) */
+static int casio_of(uint32_t u, char *out)
 {
-    *len = 1;
-    uint8_t c = s[0];
-    if(c < 0x80) return c;
-    int k = c >= 0xf0 && c < 0xf5 ? 4 : c >= 0xe0 ? 3 : c >= 0xc2 && c < 0xe0 ? 2 : 0;
-    if(c >= 0xf5) k = 0;
-    if(!k || k > n) return -1;
-    uint32_t u = c & (0x7f >> k);
-    for(int i = 1; i < k; i++) {
-        if((s[i] & 0xc0) != 0x80) return -1;
-        u = u << 6 | (s[i] & 0x3f);
+    if(u >= 32 && u < 127) { out[0] = (char)u; return 1; }
+    if(u >= 0xff01 && u <= 0xff5e) { out[0] = (char)(u - 0xfee0); return 1; }       /* (full width ASCII) */
+    if(u >= 0x1d400 && u < 0x1d6a4) { u = (u - 0x1d400) % 52; out[0] = (char)(u < 26 ? 'A' + u : 'a' + u - 26); return 1; }    /* (Word's equations: bold and italic letters) */
+    if(u >= 0x1d6a8 && u < 0x1d7ca) {
+        u = (u - 0x1d6a8) % 58;
+        u = u < 25 ? 0x391 + u : u == 25 ? 0x2207 : u < 51 ? 0x3b1 + u - 26 : (uint16_t const[]){ 0x2202, 0x3b5, 0x3b8, 0x3ba, 0x3c6, 0x3c1, 0x3c0 }[u - 51];
+        if(u == 0x3a2) u = 0x398;
     }
-    if((k == 3 && u < 0x800) || (k == 4 && (u < 0x10000 || u > 0x10ffff)) || (u >= 0xd800 && u < 0xe000)) return -1;
-    *len = k;
-    return (int32_t)u;
+    if(u >= 0x1d7ce && u < 0x1d800) { out[0] = (char)('0' + (u - 0x1d7ce) % 10); return 1; }
+    int r = ROW(char_map, u), c = char_map[r].c;
+    if(char_map[r].u != u) { out[0] = BOX; return 1; }
+    if(c >= 0xf000) { int k = (int)strlen(char_text[c - 0xf000]); memcpy(out, char_text[c - 0xf000], k); return k; }
+    if(c > 0xff) { out[0] = (char)(c >> 8); out[1] = (char)c; return 2; }
+    out[0] = (char)c;
+    return 1;
+}
+
+int cudb_next(char const *s, int n, char out[4], int *k)
+{
+    uint8_t c = (uint8_t)s[0];
+    *k = 1;
+    out[0] = (char)c;
+    if(c < 0x80 && (n < 2 || (uint8_t)s[1] < 0x80 || c < 32)) {
+        if(c < 32 || c == 127) out[0] = BOX;
+        return 1;
+    }
+    int at, len;
+    uint32_t u = decode(s, n, &at), first = u;
+    bool flag = u >= 0x1f1e6 && u <= 0x1f1ff;
+    while(at < n && (uint8_t)s[at] >= 0x80) {
+        uint32_t v = decode(s + at, n - at, &len), w;
+        if((w = joined(u, v)) != 0) u = w;
+        else if(is_mark(v)) {
+            if(v == 0x200d && first >= 0x2190 && at + len < n) {        /* (emoji joined into one) */
+                int more;
+                if(decode(s + at + len, n - at - len, &more) >= 0x2190) len += more;
+            }
+        }
+        else if(v >= 0x1f3fb && v <= 0x1f3ff && first >= 0x2190) ;      /* (its colour) */
+        else if(flag && v >= 0x1f1e6 && v <= 0x1f1ff) flag = false;     /* (two letters: a flag) */
+        else break;
+        at += len;
+    }
+    /* (1 to 4 are ours, for a letter with a line over it: nobody's text has them) */
+    *k = is_mark(first) ? 0 : first < 32 || first == 127 ? (out[0] = BOX, 1) : casio_of(u, out);
+    return at;
 }
 
 int cudb_text(char const *s, int n, char *out, int size)
@@ -79,13 +133,10 @@ int cudb_text(char const *s, int n, char *out, int size)
     if(size <= 0) return 0;
     if(n >= 3 && !memcmp(s, "\xef\xbb\xbf", 3)) i = 3;
     while(i < n) {
-        int len;
-        int32_t u = utf8((uint8_t const *)s + i, n - i, &len);
         char c[4];
-        int k;
-        if(u == '\t') { if(o + 4 >= size) break; memcpy(out + o, "    ", 4); o += 4; i += len; continue; }
-        k = u < 0 ? 0 : casio_of((uint32_t)u, c);
-        if(!k) { c[0] = '?'; k = 1; }
+        int k, len;
+        if(s[i] == '\t') { if(o + 4 >= size) break; memcpy(out + o, "    ", 4); o += 4; i++; continue; }
+        len = cudb_next(s + i, n - i, c, &k);
         if(o + k >= size) break;
         memcpy(out + o, c, k);
         o += k;
@@ -95,7 +146,46 @@ int cudb_text(char const *s, int n, char *out, int size)
     return i;
 }
 
-static int low(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
+/* a Casio character as a search has it, "" for what is not looked for; NULL: as it is */
+static char const *said(char const *c)
+{
+    uint32_t code = cudb_char_len(c) == 2 ? (uint32_t)(uint8_t)c[0] << 8 | (uint8_t)c[1] : (uint8_t)c[0];
+    if(code < 0x80) return NULL;
+    int r = ROW(char_said, code);
+    return char_said[r].c == code ? char_words + char_said[r].at : NULL;
+}
+void cudb_plain(char const *s, char *out, int size)
+{
+    int o = 0;
+    for(int k; *s; s += k) {
+        k = cudb_char_len(s);
+        char const *w = said(s);
+        int n = w ? (int)strlen(w) : k;
+        if(o + n >= size) break;
+        memcpy(out + o, w ? w : s, n);
+        o += n;
+    }
+    out[o] = 0;
+}
+bool cudb_here(char const *s, int n, char const *word)
+{
+    while(*word) {
+        char c[4];
+        int k;
+        if(n <= 0 || *s == '\n') return false;
+        int len = cudb_next(s, n, c, &k);
+        for(int i = 0; i < k; i += cudb_char_len(c + i)) {
+            c[k] = 0;
+            char const *w = said(c + i);
+            if(!w) { if(low((uint8_t)c[i]) != low((uint8_t)*word)) return false; word++; }
+            else for(; *w && *word; w++, word++) if(*w != low((uint8_t)*word)) return false;
+            if(!*word) return true;
+        }
+        s += len;
+        n -= len;
+    }
+    return true;
+}
 
 //--- The index ---------------------------------------------------------------------
 
@@ -177,16 +267,15 @@ int cudb_index_parse(char const *b, int n, cudb_entry_t *out, int max)
         int used = 0, chars = 0, tn = te - ts, o = 0;
         if(tn >= 3 && !memcmp(b + ts, "\xef\xbb\xbf", 3)) used = 3;
         while(used < tn && chars < CUDB_TITLE) {
-            int len;
-            char one[8];
-            utf8((uint8_t const *)b + ts + used, tn - used, &len);
-            cudb_text(b + ts + used, len, one, sizeof one);
-            int k = (int)strlen(one);
+            int len = 1, k = 4;
+            char one[4];
+            if(b[ts + used] == '\t') memcpy(one, "    ", 4);
+            else len = cudb_next(b + ts + used, tn - used, one, &k);
             if(o + k >= (int)sizeof x->title) break;
             memcpy(x->title + o, one, k);
             o += k;
             used += len;
-            chars++;
+            chars += k > 0;
         }
         x->title[o] = 0;
         if(!o) continue;
@@ -474,49 +563,42 @@ static int walk(walk_t *w, char const *s, int n, char c[4], int *k)
         return *k;
     }
     if(u >= 0x80) {
-        int len;
-        int32_t cp = utf8((uint8_t const *)s, n, &len);
-        *k = cp == 0xfeff ? 0 : cp < 0 ? 0 : casio_of((uint32_t)cp, c);
-        if(!*k && cp != 0xfeff) { c[0] = '?'; *k = 1; }
-        return len;
+        return cudb_next(s, n, c, k);
     }
-    if(u < 32) { c[0] = u == '\t' ? ' ' : '?'; return 1; }
+    if(u < 32) { c[0] = u == '\t' ? ' ' : BOX; return 1; }
     if(w->how == H_TABLE) {
         if(u == '"') { w->quoted = !w->quoted; *k = 0; }
         else if(u == (uint8_t)w->sep && !w->quoted) c[0] = '\n';
+        else if(n > 1 && (uint8_t)s[1] >= 0x80) return cudb_next(s, n, c, k);
         return 1;
     }
     if(w->how >= H_NOTE) {
         if(u == '*' && n > 1 && s[1] == '*') { *k = 0; return 2; }
         if(u == '\\' && n > 1 && (s[1] == '$' || s[1] == '*')) { c[0] = s[1]; return 2; }
-        if(u == '$' && w->how == H_SHEET) *k = 0;
+        if(u == '$' && w->how == H_SHEET) { *k = 0; return 1; }
     }
+    if(n > 1 && (uint8_t)s[1] >= 0x80) return cudb_next(s, n, c, k);       /* (an accent may follow) */
     return 1;
 }
 
-/* a shown character as it is compared: 0 to 8 bytes in o. A second byte has its high bit set, so it is never a letter */
-static int folded(char const c[4], int k, char o[8])
+/* a shown character (or the few that stand for it) as it is compared: 0 to 8 bytes in o. A second byte has its high bit set,
+   so it is never a letter */
+static int folded(char c[4], int k, char o[8])
 {
-    static struct { uint16_t c; char s[9]; } const said[] = {
-        { 0xe64f, "pi" }, { 0xe647, "theta" }, { 0xe5c2, "2" }, { 0xe5c3, "3" }, { 0x86, "sqrt" }, { 0x90, "x" }, { 0xe551, "sigma" },
-        { 0xe543, "delta" }, { 0x7f53, "infinity" }, { 0xe640, "alpha" }, { 0xe641, "beta" }, { 0xe642, "gamma" }, { 0xe643, "delta" },
-        { 0xe644, "epsilon" }, { 0xe64a, "lambda" }, { 0xe64b, "mu" }, { 0xe650, "rho" }, { 0xe651, "sigma" }, { 0xe655, "phi" },
-        { 0xe658, "omega" },
-    };
-    uint8_t a = (uint8_t)c[0];
-    if(k == 1 && a < 0x7f) {
-        if(a == '\'') return 0;
-        o[0] = a == '-' || a == '_' ? ' ' : (char)low(a);
-        return 1;
+    int n = 0;
+    c[k] = 0;
+    for(int i = 0, l; i < k; i += l) {
+        l = cudb_char_len(c + i);
+        uint8_t a = (uint8_t)c[i];
+        char const *w = said(c + i);
+        if(w) while(*w && n < 8) { o[n] = *w++; if(n++ && (uint8_t)o[n - 2] >= 0x80) o[n - 1] |= (char)0x80; }
+        else if(a == '\'') continue;
+        else if(n + l <= 8) {
+            o[n++] = a == '-' || a == '_' ? ' ' : (char)low(a);
+            if(l == 2) o[n++] = (char)((uint8_t)c[i + 1] | 0x80);
+        }
     }
-    int code = k == 2 ? a << 8 | (uint8_t)c[1] : a;
-    if(k <= 2) for(unsigned i = 0; i < sizeof said / sizeof *said; i++) if(said[i].c == code) {
-        int n = (int)strnlen(said[i].s, 8);
-        memcpy(o, said[i].s, n);
-        return n;
-    }
-    for(int i = 0; i < k; i++) o[i] = (char)(i ? low((uint8_t)c[i]) | (k == 2 ? 0x80 : 0) : low(a));     /* (3: "...") */
-    return k;
+    return n;
 }
 
 /* s[0..n) folded into out, one space for several; from[i]: where byte i comes from, from[length]: n */
@@ -949,14 +1031,15 @@ int cudb_kind_of(char const *name, bool myfiles, int *raw)
 void cudb_title_of(char const *name, char *out, int size)
 {
     /* Latin-1 -> UTF-8, without the extension, then as cudb_text draws UTF-8 */
-    char u[2 * CUDB_NAME + 2];
+    char u[3 * CUDB_NAME + 2];
     int n = (int)strlen(name), k = 0;
     char const *dot = NULL;
     for(char const *s = name + 1; *s; s++) if(*s == '.') dot = s;
     if(dot) n = (int)(dot - name);
-    for(int i = 0; i < n && k < (int)sizeof u - 3; i++) {
+    for(int i = 0; i < n && k < (int)sizeof u - 4; i++) {
         uint8_t c = (uint8_t)name[i];
-        if(c < 0x80) u[k++] = (char)c;
+        if(c == '?') { memcpy(u + k, "\xef\xbf\xbd", 3); k += 3; }      /* (no name has one: a letter past Latin-1, which lib/files.c hands over so) */
+        else if(c < 0x80) u[k++] = (char)c;
         else { u[k++] = (char)(0xc0 | c >> 6); u[k++] = (char)(0x80 | (c & 0x3f)); }
     }
     u[k] = 0;
