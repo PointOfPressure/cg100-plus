@@ -1618,7 +1618,7 @@ static char const *lin_txt(cx const *c, char const *const *nm, int n, cx *ref)
 /* p +- h i as text's refs p, h */
 static char const *root_txt(cx p, cx h)
 {
-    return c_is(p, 0) ? c_is(h, 1) ? "m = \xb1" IU : "m = \xb1" R1 IU : c_is(h, 1) ? "m = " R0 "\xb1" IU : "m = " R0 "\xb1" R1 IU;
+    return c_is(p, 0) ? c_is(h, 1) ? "m = \xe5\xbe" IU : "m = \xe5\xbe" R1 IU : c_is(h, 1) ? "m = " R0 "\xe5\xbe" IU : "m = " R0 "\xe5\xbe" R1 IU;
 }
 /* the first order: divide, the integrating factor, integrate, the constant */
 static double lev(cx e, int s, double v);   /* e's value, letters as numbers */
@@ -2920,7 +2920,7 @@ static bool t_fhyp(A)
                 if(!isfinite(k1) || (!t && k1 < 1 - 1e-12)) { fw("cosh x = " R0 ": no solution, cosh x is at least 1", v[i]); continue; }
                 cx L = c_fn(F_LN, sm(c_add(v[i], sm(c_sqrt(sm_ex(t ? c_add(c_mul(v[i], v[i]), one) : c_sub(c_mul(v[i], v[i]), one)))))));
                 if(t || fabs(k1 - 1) < 1e-12) { fw("x = " R0, L); xs[nx++] = L; }
-                else { fw("x = \xb1" R0, L); xs[nx++] = L; xs[nx++] = c_neg(L); }
+                else { fw("x = \xe5\xbe" R0, L); xs[nx++] = L; xs[nx++] = c_neg(L); }
             }
             break;
         }

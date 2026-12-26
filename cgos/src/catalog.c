@@ -3925,6 +3925,49 @@ static bool others_list(char const *q, bool on)
     return true;
 }
 
+/* CRITSUBJECTSFIX: one word, and a subject's tool named so (RESISTOR: Resistors Together) under rows that only have a word like it among their key words
+   (deforce(): resistance): the tool goes over those. One whose name is the word itself (BINARY: Binary, Denary, Hex) goes over the apps, the
+   types of question and the other tools too, but none that begins with it. What maths has for exactly that word stays where it is (QUOTIENT: diff()) */
+static bool word_whole(char const *s, char const *q, int ql)
+{
+    for(char const *p = s; p && *p; p++) if((p == s || !word_char(p[-1])) && same(p, q, ql) && !word_char(p[ql])) return true;
+    return false;
+}
+static char const *row_named(int it, char const **keys)
+{
+    *keys = NULL;
+    if(it >= SCI0 && it < HROW0) return sci_name(it - SCI0 >= SCISUB ? it - SCI0 - SCISUB + sci_count() : it - SCI0, keys);
+    if(it >= SCREEN0 && it < SCREEN0 + NSCREENS) { *keys = screens[it - SCREEN0].keys; return screens[it - SCREEN0].label; }
+    if(it >= SETROW0 && it < SCREEN0) { *keys = settings_search_keys(it - SETROW0); return settings_search_label(it - SETROW0); }
+    if(it >= SOLVE0 && it < SOLVE0 + XS_N) { *keys = solve_keys[it - SOLVE0]; return xq_solve_name(it - SOLVE0); }
+    if(it >= HROW0 && it < HROW0 + hs_nrows) { *keys = hs_rows[it - HROW0].keys; return hs_rows[it - HROW0].label; }
+    if(it >= CAT_ITEMS) return NULL;        /* (an element, a constant, a file: by its name) */
+    int const h = help_of(it);
+    if(h >= 0) *keys = help_keys(h);
+    return item_name(it) ? item_name(it) : item_label(it);
+}
+static void tools_first(char const *q, uint16_t *found, int n)
+{
+    int const ql = (int)strlen(q);
+    if(ql < 4 || others_on || strchr(q, ' ')) return;
+    for(int i = 1; i < n; i++) {
+        uint16_t const it = found[i];
+        char const *k, *l = it >= SCI0 && it < HROW0 ? row_named(it, &k) : NULL;
+        if(!l || !in_name(l, q)) continue;
+        bool const itself = same(l, q, ql) && (!l[ql] || l[ql] == ',');
+        int at = i;
+        for(; at > 0; at--) {
+            int const over = found[at - 1];
+            char const *m = row_named(over, &k);
+            if(!m) break;
+            bool const tool = over >= SCI0 && over < HROW0, begins = same(m, q, ql), like = !in_name(m, q) && !word_whole(k, q, ql) && !(over >= SOLVE0 && over < SOLVE0 + XS_N && word_whole(edx_keys(over - SOLVE0), q, ql));
+            if(!(like || (itself && (tool ? !(begins && (!m[ql] || m[ql] == ',')) : !begins && ((over >= HROW0 && over < SOLVE0 + XS_N)))))) break;
+        }
+        memmove(found + at + 1, found + at, (size_t)(i - at) * sizeof *found);
+        found[at] = it;
+    }
+}
+
 /* V110SEARCH: HOME's search, ALPHA's keys (the OS's text fields): the letters first (A-LOCK); ALPHA, then
    the keys type what is printed on them (digits, x, the operators: an element's number, x²+y²); ALPHA there
    types one letter; SHIFT ALPHA the letters again */
@@ -4158,7 +4201,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(home) tools_first(q, found, n); }
             else nother = 0;
             if(home && nq > 1 && os_extras && hs_texts() && !others_on) {
                 inside_q = q;
@@ -4601,7 +4644,7 @@ int catalog_solve_pick(void (*behind)(void), int last)
             if(*q || subject_maths()) n = others_row(found, others_apart(q, found, n));    /* V200SUBJ (with no A-level maths taken the whole list is what was asked for) */
             else nother = 0;
             search_log(q, n);
-            for(int i = 0; !*q && i < n; i++) if(found[i] == SOLVE0 + last) sel = i;
+            for(int i = 0; !*q && i < n; i++) if(found[i] == SOLVE0 + last) { sel = i; if(i && i + POP_ROWS <= n && FURTHER(found[i]) && !FURTHER(found[i - 1])) top = i; }     /* CRITSUBJECTSFIX: Further Maths' first is the top row, not under Large Data Set */
             if(back) sel = n - 1;
             fresh = back = false;
             win_new = true;

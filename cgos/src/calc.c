@@ -1391,6 +1391,55 @@ void clip_offer_rows(int n, int sel, bool (*row)(int, popitem_t *, expr_t *))
     clip_offer_drop();
     offer_row = row; offer_n = n; offer_sel = sel;
 }
+bool clip_value(char const *s, expr_t *out)
+{
+    /* after its last = or :, else its last word */
+    char const *v = NULL, *base = strstr(s, " in base ");
+    if(s[0] == '(' && s[1] && s[2] == ')' && s[3] == ' ') s += 4;       /* (the letter of a part) */
+    if(base) v = s;
+    for(char const *p = base ? "" : s; *p; p++) {
+        unsigned char u = (unsigned char)*p;
+        if(u == '(') break;                             /* (a second reading: "10001 (17)") */
+        if(u == '=' || u == ':') v = p + 1;
+        if((u == 0xe5 || u == 0xe6) && p[1]) p++;
+    }
+    bool named = v != NULL, digit = false, two = true;
+    if(!v) { v = strrchr(s, ' '); v = v ? v + 1 : s; }
+    while(*v == ' ') v++;
+    char t[72], e[8] = "";
+    int n = 0, m = 0;
+    if(*v == '-' || *v == '\x87') { t[n++] = '\x87'; v++; }
+    int const first = n;
+    for(; n < (int)sizeof t - 1; v++) {
+        if(*v >= '0' && *v <= '9') { digit = true; two &= *v < '2'; }
+        else if(*v >= 'A' && *v <= 'F') two = false;
+        else if(*v == '/' && n > first && v[1] >= '0' && v[1] <= '9') { t[n++] = '\xb9'; two = false; continue; }
+        else if(*v == ' ' && two && n > first && strspn(v + 1, "01") == 4) continue;       /* bits in fours */
+        else if(*v != '.') break;
+        t[n++] = *v;
+    }
+    t[n] = 0;
+    if(n == first || (!digit && !base && !strstr(s, "Hex") && !strstr(s, "hex"))) return false;
+    if(!strncmp(v, "\xa9" "10", 3)) {                    /* x10 to a power: ^-5, or raised digits */
+        v += 3;
+        if(*v == '^') { v++; while(m < 6 && (*v == '-' || (*v >= '0' && *v <= '9'))) e[m++] = *v++; }
+        else while(m < 6 && (unsigned char)*v == 0xe5 && ((unsigned char)v[1] == 0xcc || (unsigned char)(v[1] - 0xc0) < 10)) { e[m++] = (unsigned char)v[1] == 0xcc ? '-' : (char)('0' + (unsigned char)v[1] - 0xc0); v += 2; }
+        if(!m) return false;
+        e[m] = 0;
+    }
+    if(*v && !(named && (*v == ' ' || *v == ',')) && strncmp(v, " (", 2)) return false;       /* (its unit may follow) */
+    if(!out) return true;
+    cursor_t c = { out, 0 };
+    m2_insert_string(&c, t);
+    if(e[0]) {
+        for(char *p = e; *p; p++) if(*p == '-') *p = '\x87';
+        m2_insert_string(&c, "\xa9" "10");
+        m2_insert_template(&c, IT_POW);
+        m2_insert_string(&c, e);
+        m2_right(&c);
+    }
+    return true;
+}
 bool clip_offered(void) { return offer != NULL || offer_row != NULL; }
 void clip_offer_drop(void) { if(offer) m2_free(offer); offer = NULL; offer_row = NULL; }
 /* SHIFT 0 on a screen of values: Clipboard lists them (name, value), the one picked is copied */

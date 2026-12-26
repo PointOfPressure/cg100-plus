@@ -106,6 +106,9 @@ char const *cs_rname(cs_sheet_t const *s, int r);
 char const *cs_cname(cs_sheet_t const *s, int c);
 void cs_sheet_fill(cs_sheet_t const *s, char const *v, int n);      /* "A:B:5/A:C:7"; a grid may begin with its names: "=A:B:C/" or "=A:B|X:Y/"; n < 0: emptied */
 void cs_sheet_text(cs_sheet_t const *s, char *out, int size);
+int cs_sheet_bytes(cs_sheet_t const *s);                    /* all of a table as bytes, for Undo */
+void cs_sheet_save(cs_sheet_t const *s, uint8_t *to);
+void cs_sheet_load(cs_sheet_t const *s, uint8_t const *from);
 void cs_lock(bool on);                                      /* letters without ALPHA, or not */
 bool cs_sheet_edit(cs_sheet_t const *s);                    /* true: HOME */
 char cs_typed_char(int k, int mod, int kind);
