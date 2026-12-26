@@ -2,6 +2,9 @@
    Casio's own words, badges and module texts are read from the OS image in flash, as its fonts are: none is in here. */
 #include "python.h"
 #include "osfont.h"
+#include "os.h"
+#include "math2d.h"
+#include "cudb.h"
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -150,6 +153,63 @@ void py_char(int x, int y, uint16_t c, unsigned ch)
         uint16_t *p = gint_vram + DWIDTH * (FR_Y + y + r) + FR_X + x;
         for(int i = 0; bits && i < w; i++, bits = (bits << 1) & 0xffff) if(bits & 0x8000) p[i] = c;
     }
+}
+
+int py_step(char const *s, int n)
+{
+    char o[4];
+    int k;
+    return n < 2 || !os_extras || (uint8_t)s[1] < 0x80 ? 1 : cudb_next(s, n, o, &k);
+}
+/* a character's columns: 1, or the letters it is shown with (0: a mark on nothing) */
+static int wide(char const *s, int n, char o[4], int *len)
+{
+    int k = 1, w = 0;
+    *len = 1;
+    if(!os_extras || (uint8_t)*s < ' ' || ((uint8_t)*s < 0x7f && (n < 2 || (uint8_t)s[1] < 0x80))) { o[0] = *s; o[1] = 0; return 1; }
+    *len = cudb_next(s, n, o, &k);
+    o[k] = 0;
+    for(int i = 0; i < k; i += cudb_char_len(o + i)) w++;
+    return w;
+}
+int py_columns(char const *s, int n)
+{
+    int w = 0;
+    char o[4];
+    for(int i = 0, l; i < n; i += l) w += wide(s + i, n - i, o, &l);
+    return w;
+}
+int py_place(char const *s, int n, int col)
+{
+    int i = 0, l;
+    char o[4];
+    while(i < n && col > 0) { col -= wide(s + i, n - i, o, &l); i += l; }
+    return i;
+}
+int py_back(char const *s, int at)
+{
+    int a = at - 1, n;
+    if(!os_extras || at < 2 || (uint8_t)s[a] < 0x80) return 1;
+    while(a > 0 && (uint8_t)s[a] >= 0x80) a--;
+    while(a + (n = py_step(s + a, at - a)) < at) a += n;
+    return at - a;
+}
+int py_put(int x, int y, uint16_t c, char const *s, int n)
+{
+    char o[4];
+    int len, w = wide(s, n, o, &len), x0;
+    if(w == 1 && !o[1] && (uint8_t)*o < 0x7f) { py_char(x, y, c, (uint8_t)*o); return 1; }
+    if(!os_extras) return 1;
+    for(int i = 0, l; o[i]; i += l, x += PY_COL) {
+        l = cudb_char_len(o + i);
+        char one[3] = { o[i], l == 2 ? o[i + 1] : 0, 0 };
+        uint16_t code = l == 2 ? (uint16_t)((uint8_t)o[i] << 8 | (uint8_t)o[i + 1]) : (uint8_t)o[i];
+        if(x + PY_COL > FR_W) break;
+        /* (the Editor's font is Calculate's small one; what that has not: the menus') */
+        if(m2_small_ink(code, &x0)) m2_small_char(x, y, code, c);
+        else os_text_raw(FR_X + x, FR_Y + y, OSF_MENU, c, one);
+    }
+    return w;
 }
 
 #define WORDS     0x806f6a44u           /* OS 02.20: 293 rows of five words: before, after, where it is listed, label, label in All */
