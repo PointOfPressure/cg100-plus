@@ -233,7 +233,7 @@ v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156
 v200notefindtest 48 48
-groupstest 84 84
+groupstest 85 85
 v200carettest 307 307
 v200caretemutest 14 14
 v200dimtest 1210 1210

@@ -47,7 +47,7 @@ more there, one in search. With the + off, or without its part, neither is there
   - Physics' part deleted: "checks need a part that isn't installed", no fault named. giac's file there: nothing changes. A cable put in during a run stops it, and with one in, Start does not begin.
 - **The simulator** (`v200selftest.py`, 415 of 415): every check runs twice with the same screens; each app and part is in at least one; the words that find it; not there with the + off or without its part.
 - All 261 screens looked at, so that none of the checksums is of a wrong or empty screen.
-- **Suites that know the parts** had to learn the new one: partstest (261), partsgiactest (177), latetest (2040), groupstest (84). latetest was right about one thing: a part must leave file calls to the core. The self-test's are in `strun.c` now.
+- **Suites that know the parts** had to learn the new one: partstest (261), partsgiactest (177), latetest (2040), groupstest (85). latetest was right about one thing: a part must leave file calls to the core. The self-test's are in `strun.c` now.
   partstest also read 16 entries of a list that has 8, which worked until the linker put something else behind it.
 - The core is 1,935,004 bytes (limit 2,097,152).
 
