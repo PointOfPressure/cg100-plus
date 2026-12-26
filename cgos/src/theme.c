@@ -2036,6 +2036,9 @@ static bool edge_row(int y)
     return fbx[cur_pal->extras].flag && !bar_rule && ((bar0_y1 >= 0 && (y == bar0_y1 || y == bar0_y1 - 1)) || (bar1_y1 >= 0 && !blk_on && (y == bar1_y0 || y == bar1_y0 + 1)));
 }
 
+/* the bar under a black page (the Periodic Table's) at half its light: its grey signs keep their contrast on the brighter flags */
+static bool bar_deep(int y) { return blk_on && fbx[cur_pal->extras].flag && !bar_rule && y >= bar1_y0; }
+
 /* the bar's own black, and not beside a line or a letter that runs up to the edge */
 static inline bool bar_free(uint16_t const *src, int i, int a, int b)
 {
@@ -2102,7 +2105,13 @@ again:
            moves with it as far as it is dark, so nothing on it is a patch of the bar's middle colour */
         if(s[k].m == 1 && p->extras) {
             uint16_t const *g = fb_grad[y & 1];
-            bool w2 = wide && !(x0 & 1);
+            bool const deep = bar_deep(y);
+            bool w2 = wide && !(x0 & 1) && !deep;
+            for(; deep && i < e; i++) {
+                uint16_t const c = src[i], d = (uint16_t)(g[x0 + i] >> 1 & 0x7bef);
+                if(c == 0x0000) dst[i] = d;
+                else if(c != 0xffff) dst[i] = grad_shift(dst[i], c, d, p->bar);
+            }
             for(; i < e; i++) {
                 /* (two black pixels at once: most of a bar) */
                 if(w2 && !(i & 1) && i + 1 < e && *(u32a const *)(src + i) == 0) {
@@ -2145,7 +2154,7 @@ static uint32_t row_context(int y)
     for(int k = 0; k < rawn; k++)
         if(y >= rawr[k][1] && y <= rawr[k][3]) { MIXH(rawr[k][0]); MIXH(rawr[k][2]); }
     if(fb_on()) {
-        MIXH(theme_fb_plain); MIXH(edge_row(y));
+        MIXH(theme_fb_plain); MIXH(edge_row(y)); MIXH(bar_deep(y));
         for(int k = 0; k < fb_n; k++)
             if(y >= fb_spr[k].y && y < fb_spr[k].y + fb_spr[k].h) {
                 MIXH(fb_spr[k].x); MIXH(y - fb_spr[k].y); MIXH(fb_spr[k].w); MIXH(fb_spr[k].c);

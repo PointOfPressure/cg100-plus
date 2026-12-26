@@ -33,17 +33,17 @@ Pictures: [the ten: HOME, Calculate, a list](../shots/v200pride/themes.png), [th
   flag's real stripes are on the bar's edge, two pixels high. Trans and Nonbinary's light bars are the flag itself and have a thin line there instead.
 - **The extras** are that small mark, on the bar alone and not where a screen or the busy ring has something, and the power-off style Theme, whose sun is the flag.
 - **Colour-blind-safe graph colours** are made for each by tools/cbpalette.py, the icons by cgos/tools/iconpal.py.
-- **Cost:** CGOS.g3a is 4,516 bytes longer (1,943,520; the limit is 2,097,152), the parts are the same to 16 bytes, and 928 bytes of static RAM. Changing screens takes 7 to 10 %
+- **Cost:** CGOS.g3a is 4,788 bytes longer than main's (1,941,328; the limit is 2,097,152), the parts are the same to 16 bytes, and 928 bytes of static RAM. Changing screens takes 7 to 10 %
   more instructions a frame than Amber, as Femboy does (8 %); Femboy's and Gay's own went up by 0.5 %.
 
 **Found and mended on the way:** the flag's edge ran into tab separators and into the Periodic Table's signs (it now stops beside a line, and is left out under a black
-page); two shades of Nonbinary Dark's icons were nearly the same; Bi's first mark, two moons, looked like an X.
+page); the greyed-out sign on that page's bar was too faint on the brighter flags (the bar is darker there); two shades of Nonbinary Dark's icons were nearly the same; Bi's first mark, two moons, looked like an X.
 
 **Left as it is:** a 3D graph and the pictures of its line types keep the colours the graph has, in these themes as in every other.
 
 ## Femboy, Gay and saved settings
 
-- Femboy, Femboy Dark, Gay, Gay Dark and Syrup are pixel for pixel main's on 28 screens each, among them HOME, graphs, forms, switching off and Full Screen; the other themes on 8 or more.
+- Femboy, Femboy Dark, Gay, Gay Dark and Syrup are pixel for pixel main's on 29 screens each, among them HOME, graphs, forms, switching off and Full Screen; the other themes on 8 or more.
 - The new themes are numbers 32 to 41, after every older one. Files saved by main with each of those five and with an own theme open the same and are not rewritten.
   A file written by CG100+ 1.0.2 with Femboy (tests/v102_femboy.cfg) is still Femboy.
 

@@ -13417,7 +13417,7 @@ row	250	131	theme.c:113	Nonbinary Dark
 row	250	48	theme.c:114	Pride
 row	250	91	theme.c:115	Pride Dark
 row	250	187	theme.c:1645	you've got this, cutie
-row	250	83	theme.c:2196	ocbi @%0
+row	250	83	theme.c:2205	ocbi @%0
 row	250	199	usblink.c:185	Screen Receiver (Beta)
 row	250	137	usblink.c:185 usblink.c:235	When plugged in
 row	250	30	usblink.c:187 usblink.c:234	Ask
