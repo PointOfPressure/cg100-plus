@@ -38,9 +38,9 @@ def word(w):                    # (the search starts with ALPHA locked: digits n
 
 #--- 1. the setting, from HOME ------------------------------------------------------------------------------------
 ROW = 'HOME 1 SETTINGS UP UP UP UP UP UP UP '            # Calculate > SETTINGS, its last rows
-# My Subjects, whatever is ticked there: a subject's list opens on its first board, "Not taken" is the last row of one that is taken
-def take(b): return 'OK ' + 'DOWN ' * b + 'OK '
-DROP = 'OK OK OK UP OK '
+# My Subjects, whatever is ticked there: a subject's list opens on the board it has (CRITHOMEFIX), a figure picks a row, "Not taken" is the last row of one that is taken
+def take(b): return 'OK %d ' % (b + 1)
+DROP = 'OK 1 OK UP OK '
 def choose(b): return 'EXE ' + (DROP + 'DOWN ' + DROP + 'UP UP ' + take(0) if b == GCSE else take(b) + 'DOWN ' + take(4) + 'UP UP ' + DROP) + 'BACK '
 r = run(ROW + 'EXE')
 check('it opens My Subjects, on A-level Maths', r['t'][:3] == ['My Subjects', 'A-level Maths', 'AQA'], j(r))

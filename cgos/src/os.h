@@ -422,7 +422,7 @@ void popup_progress(char const *name, int permille);
 void popup_progress_bar(int permille, int was);     /* only its bar, longer than it was */
 void popup_csv_error(int row, int col, void (*behind)(void));
 bool popup_filename(char const *label, char *name, int max, void (*behind)(void));
-extern bool popup_filename_end;     /* V200UX: it opens with the cursor after the old name */
+extern bool popup_filename_end;     /* V200UX: the cursor after the old name, which is lit: a letter typed takes its place, an arrow or DEL keeps it */
 extern bool popup_filename_space;   /* V200NOTEFIND: [.] types a space */
 extern bool popup_filename_empty;   /* V101GEOM3: EXE with nothing typed is taken */
 extern char const *popup_filename_title;

@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory() as d:
     run(PAGE + 'OK DOWN OK BACK', SIM_STORE=d, SIM_SUBJ='fresh')
     check('saved: Edexcel', saved(d) == ([3, 1, 1, 1, 1, 1, 1], 1), saved(d))
     check('... a restart later', boards(run(PAGE, SIM_STORE=d)) == want('Edexcel'))
-    run(PAGE + 'OK UP OK BACK', SIM_STORE=d)
+    run(PAGE + 'OK DOWN OK BACK', SIM_STORE=d)      # (the list opens on Edexcel)
     check('"Not taken" is under its boards', saved(d)[0][0] == 1, saved(d))
     r = run(PAGE + 'DOWN DOWN DOWN DOWN OK BACK BACK HOME HOME UP', SIM_STORE=d)
     check('Physics ticked: on HOME at once', cells(r) == ['Physics'], r['t'])

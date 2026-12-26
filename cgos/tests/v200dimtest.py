@@ -15,6 +15,7 @@ import scratch
 import io, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
+from onbcfg import settings
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -51,7 +52,7 @@ THEMES = [t for t in dict.fromkeys(THEMES) if t != 'Light']
 lum = lambda c: float(np.asarray(c) @ [.2126, .7152, .0722])
 BASE = '1 1 1 PLUS 2 EXE SQRT 8 EXE'
 # (what is behind has no blinking cursor in the rows compared: a lit row or an answer)
-SET = 'TAN DOWN DOWN DOWN DOWN OK UP UP UP'     # (Display Settings, on Behind Menus)
+SET = 'TAN DOWN DOWN DOWN DOWN OK UP UP UP UP'  # (Display Settings, on Behind Menus)
 POP = {'a list': BASE + ' TOOLS', 'the catalog': BASE + ' CATALOG', 'settings': BASE + ' SETTINGS', 'a choice': SET + ' DOWN OK', 'a question': 'TOOLS',
        'an error': '1 1 DIV 0 EXE', 'over a tab bar': '5 XTT SQUARE EXE TOOLS', 'a constant': 'SQRT DOWN OK OK DOWN OK', 'database search': 'SQRT OK OK TOOLS 2'}
 
@@ -227,8 +228,7 @@ if 'setting' in PARTS:
         x = 0x5a
         for c in b: x = (x * 31 + c) & 0xffffffff
         return struct.pack('<I', x)       # (the simulator's byte order)
-    enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-    SI = re.findall(r'\bSI_\w+', enum[enum.index('SI_ANGLE'):enum.index('SI_COUNT')])
+    SI = settings()
     at = SI.index('SI_BEHIND')
     check('setting: after every value there was before (older files keep their places)', at > max(SI.index(x) for x in ('SI_OLDEXE', 'SI_CARET', 'SI_CARETBLINK', 'SI_CARETSHAPE')), at)
     d = tempfile.mkdtemp()
@@ -239,7 +239,7 @@ if 'setting' in PARTS:
             check('setting: %s chosen and kept after the end' % v, value(SET, SIM_STORE=d) == v, value(SET, SIM_STORE=d))
         texts(SET + ' OK 3 HOME', SIM_STORE=d)
         c = bytearray(open(f, 'rb').read())
-        check('setting: in the file\'s second part, its first 96 bytes as before', c[96 + at - 80] == DARKEN and c[5] == 80 and c[123] == SI.index('SI_SUBJ') + 13 - 80 and c[92:96] == csum(c[:92]) and c[124:128] == csum(c[96:124]), c.hex())
+        check('setting: in the file\'s second part, its first 96 bytes as before', c[96 + at - 80] == DARKEN and c[5] == 80 and c[123] == SI.index('SI_SELANIM') + 1 - 80 and c[92:96] == csum(c[:92]) and c[124:128] == csum(c[96:124]), c.hex())
         c[96 + at - 80] = 0; c[123] = at - 80; c[12 + SI.index('SI_THEME')] = 1
         c[92:96] = csum(c[:92]); c[124:128] = csum(c[96:124])
         open(f, 'wb').write(c)

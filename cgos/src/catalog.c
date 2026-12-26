@@ -1927,7 +1927,9 @@ static void home_query(char const *q, char *out, int size)
             if(*c == 0xe5 || *c == '^') f |= (c[1] == 0xc2 || c[1] == '2') << 2 | (c[1] == 0xc3 || c[1] == '3') << 3;
         }
         char const *say = w;                                    /* (digits: an element's number) */
-        if((f & 48) == 48) say = (f & 7) == 7 ? "circle" : (f & 9) == 9 ? "cubic" : (f & 5) == 5 ? "quadratic"
+        if((f & 48) == 48 && !strncmp(w, "3d", 2)) say = w;                                    /* (3D Graph, not a sum) */
+        else if((f & 48) == 48 && !strncmp(w, "cg1", 3)) w[strcspn(w, "+")] = 0;                /* (CG100+) */
+        else if((f & 48) == 48) say = (f & 7) == 7 ? "circle" : (f & 9) == 9 ? "cubic" : (f & 5) == 5 ? "quadratic"
                                : f & 3 ? "graph" : "calculate";
         else if(!(f & 16) && hs_synonym(w)) say = hs_synonym(w);
         add_word(t, sizeof t, say);
@@ -3401,7 +3403,7 @@ static int search_fill(char const *q, uint16_t *found)
     int geo = ns > g0 && (query_has(q, "geometry") || query_has(q, "conic") || query_has(q, "dyna")
         || (query_has(q, "3d dimensional") && strchr(q, ' ') && !strstr(q, "three")) || query_has(q, "financial") || query_has(q, "payment") || query_has(q, "paid"));     /* (V110CONIC: and Conic Graphs', CONIC typed; Dyna Graph's; V110FIN: Financial's; V110G3D: 3D Graph's) */
     static uint8_t set[NSETROWS];           /* (scored once a key, not once for each step: a third of what a letter took) */
-    for(int i = 0; i < (geo ? ns : n0); i++) { int s = words_score(set_score1, i, q); set[i] = (uint8_t)(s > 255 ? 255 : s); }
+    for(int i = 0; i < (geo ? ns : n0); i++) { int s = settings_search_page(i) ? 255 : words_score(set_score1, i, q); set[i] = (uint8_t)(s > 255 ? 255 : s); }
     for(int p = 0; p <= geo; p++)
         for(int s = 0; s < MISS && ns; s++)
             for(int i = p ? g0 : 0; i < (p ? ns : n0); i++) if(set[i] == s) found[n++] = (uint16_t)(SETROW0 + i);
@@ -3642,7 +3644,9 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
         if(todo >> k & 1) search_row(top + k, k, found[top + k], n, top + k == sel);
     popup_scrolls = false;
     int y0 = n ? 68 + 126 * top / n : 0, y1 = n ? 68 + 126 * (top + POP_ROWS) / n - 1 : 0;
-    win_end(n > POP_ROWS, y0, y1 < y0 + 2 ? y0 + 2 : y1);
+    /* Casio's longest list (47 rows, the Catalog's) has a thumb of 13 rows; hundreds of rows found made it a dot */
+    if(n > 47) { y0 = 68 + (126 - 13) * top / (n - POP_ROWS); y1 = y0 + 12; }
+    win_end(n > POP_ROWS, y0, y1);
 }
 
 /* V200UX: a search never says "No Match" on the way to a word: a row one of whose words begins with what is typed (TOU: tour,
@@ -3780,6 +3784,69 @@ static __attribute__((noinline)) int begin_rows(char const *q, uint16_t *found, 
 }
 
 static int solve_exact1(int t, char const *q);
+//--- A row's own name typed, and the rows that only say where something is -------------------------------------------------------
+
+static char const *named_q;
+/* spaces, hyphens and capitals aside: POWER OFF and POWEROFF are Power-off */
+static bool named_same(char const *l)
+{
+    char const *q = named_q;
+    while(1) {
+        while(*l == ' ' || *l == '-') { if(l[0] == ' ' && l[1] == ' ') return !*q; l++; }
+        while(*q == ' ' || *q == '-') q++;
+        if(!*l || !*q) return !*l && !*q;
+        if(lower(*l++) != lower(*q++)) return false;
+    }
+}
+static bool named_is(char const *l) { return named_same(l) || (lang_cur && named_same(lang_name(l, LANG_SETTINGS))); }
+static bool named_so_far(char const *l) { return !strncasecmp(l, named_q, strlen(named_q)); }
+/* The whole name of a page of System's, a row on one, or of what HOME's own TOOLS and Link have: it first, whatever maths has one of
+   the words (POWER PROPERTIES: Binomial's powers). A page's, once its second word is begun (POWER PRO) */
+static int named_first(char const *q, uint16_t *found, int n, bool home)
+{
+    int const len = (int)strlen(q);
+    named_q = q;
+    if(len < 4) return n;
+    for(int i = 0, ns = settings_search_count(), g0 = settings_search_geo0(); i < ns && i < g0 && i < NSETROWS; i++)
+        if(settings_search_named(i, named_is) || (len >= 7 && strchr(q, ' ') && settings_search_page(i) && named_so_far(settings_search_label(i))))
+            return put_first(SETROW0 + i, found, n);
+    if(!home) return n;
+    for(int r = 0; r < hs_nrows; r++)
+        if((hs_rows[r].kind == HS_LINK || hs_rows[r].kind == HS_HELP || hs_rows[r].kind == HS_EXIT) && named_is(hs_rows[r].label)) return put_first(HROW0 + r, found, n);
+    if(named_is("Main Memory") || named_is("Storage Memory")) return put_first(row_by_label("Memory"), found, n);     /* (Reset's rows, and Memory's: not the one that empties them) */
+    return n;
+}
+/* every word of q is in the name l (what is before its two spaces) */
+static bool in_name(char const *l, char const *q)
+{
+    char const *cut = strstr(l, "  ");
+    int const ln = cut ? (int)(cut - l) : (int)strlen(l);
+    char w[72];
+    for(char const *p = q; next_word(&p, w); ) if(!stop_word(w) && find_in(l, ln, w, false) < 2) return false;
+    return true;
+}
+/* A note that only says where a tool is never leads the list when a row there opens something and is named so: a type of question, a
+   screen, a setting. An app needs only the word (ELLIPSE: Conic Graphs); a setting
+   comes under a note that is named so too (KEY: Key Points). (The histogram's two
+   notes are the facts themselves, not the way to them) */
+static bool only_says(int it) { return it >= SCREEN0 && screens[it - SCREEN0].kind == SC_SAY && strncmp(screens[it - SCREEN0].label, "Histogram", 9); }
+static int opens_first(char const *q, uint16_t *found, int n)
+{
+    if(!n || !only_says(found[0])) return n;
+    bool const own = in_name(screens[found[0] - SCREEN0].label, q);
+    for(int pass = 0; pass < 2; pass++)
+        for(int j = 1; j < n; j++) {
+            int const it = found[j], k = it >= SCREEN0 ? screens[it - SCREEN0].kind : -1, r = it - HROW0;
+            bool yes = false;
+            if(k >= 0) yes = !pass && k != SC_SAY && k != SC_TOPIC && k != SC_TYPE && in_name(screens[it - SCREEN0].label, q);
+            else if(it >= SETROW0) yes = pass && !own && in_name(settings_search_label(it - SETROW0), q);
+            else if(it >= SOLVE0) yes = !pass && it < SOLVE0 + XS_N && in_name(xq_solve_name(it - SOLVE0), q);
+            else if(r >= 0 && r < hs_nrows && !pass)
+                yes = hs_rows[r].kind == HS_APP ? words_score(hrow_score1, r, q) < MISS : hs_rows[r].kind != HS_HELP && in_name(hs_rows[r].label, q);
+            if(yes) return put_first(it, found, n);
+        }
+    return n;
+}
 //--- V200SUBJ: the subjects in a search --------------------------------------------------------------------------------------
 
 /* q is subject s's name: every word one of its own ("a level maths", "physics", "comp science") and not only words that say nothing alone */
@@ -4087,7 +4154,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = subject_first(q, found, n); }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); }
             else nother = 0;
             if(home && nq > 1 && os_extras && hs_texts() && !others_on) {
                 inside_q = q;

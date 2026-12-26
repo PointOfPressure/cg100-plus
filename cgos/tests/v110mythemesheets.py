@@ -52,7 +52,7 @@ sheet('editor.png', [('Theme list, none of your own', L, {'thm': ''}), ('New The
     ('Name', N + ' UP OK', {'thm': ''}), ('BACK after a change', N + ' OK 0 8 1 8 2 8 OK BACK', {'thm': ''}), ('saved, in use', N + ' OK 0 8 1 8 2 8 OK BACK OK', {'thm': ''})])
 sheet('list-and-file.png', [('themes from CG100P.THM', L, {}), ('Tools on your own', L + ' UP TOOLS', {}), ('Tools on a built-in one', L + ' TOOLS', {}), ('Theme Files', L + ' TOOLS 2', {}),
     ('Delete', L + ' UP TOOLS 3', {}), ('a bad line in the file', L, {'thm': MINE + 'colour=red\n'}), ('8 in the file', L, {'thm': MINE * 3}), ('a seventh', L + ' UP UP UP UP UP UP UP OK', {'thm': MINE * 2}),
-    ('Menu Animations', 'TAN DOWN DOWN DOWN DOWN OK UP', {})])
+    ('Opening Animations', 'TAN DOWN DOWN DOWN DOWN OK UP UP UP', {})])
 SCR = [('HOME', ''), ('popup', '1 TOOLS'), ('list', 'TAN DOWN DOWN DOWN'), ('Calculate', '1 1 FRAC 2 RIGHT PLUS SQRT 3 EXE'), ('graph', 'RIGHT RIGHT RIGHT RIGHT OK XTT SQUARE MINUS 2 EXE DOWN OK OK'), ('Statistics', '4')]
 for out, f, names in (('screens-nice.png', MINE, ('Ocean', 'Bubblegum', 'Reactor')), ('screens-wild.png', WILD, ('AllGrey', 'Red', 'BlueYellow', 'MidBlue', 'AllWhite', 'Yellow'))):
     sheet(out, [('%s: %s' % (n, s), k, {'thm': f, 'SIM_THEME': n}) for n in names for s, k in SCR], 6)

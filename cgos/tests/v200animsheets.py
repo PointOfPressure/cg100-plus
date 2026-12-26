@@ -151,6 +151,6 @@ if want('gif-menu'):
     gif('selector-oled.gif', seq('RIGHT RIGHT DOWN LEFT DOWN DOWN UP TAN DOWN DOWN DOWN UP DOWN DOWN OK DOWN DOWN DOWN UP', 1, 'OLED', 250)[0])
 if want('settings'):
     D = 'TAN DOWN DOWN DOWN DOWN OK '
-    J = [('Display Settings', D, {}), ('... its end', D + 'DOWN ' * 9, {}), ('Start-up', D + 'DOWN ' * 4 + 'OK', {}), ('Animation Speed', D + 'DOWN ' * 9 + 'OK', {}), ('Menu Animations', D + 'DOWN ' * 8 + 'OK', {}), ('Power-off: Theme', D + 'DOWN ' * 3 + 'OK', dict(SIM_OFFSTYLE='4')), ('Power-off: Style', D + 'DOWN ' * 3 + 'OK OK', dict(SIM_OFFSTYLE='4')),
+    J = [('Display Settings', D, {}), ('... its end', D + 'DOWN ' * 9, {}), ('Start-up', D + 'DOWN ' * 4 + 'OK', {}), ('Animation Speed', D + 'DOWN ' * 10 + 'OK', {}), ('Opening Animations', D + 'DOWN ' * 8 + 'OK', {}), ('Power-off: Theme', D + 'DOWN ' * 3 + 'OK', dict(SIM_OFFSTYLE='4')), ('Power-off: Style', D + 'DOWN ' * 3 + 'OK OK', dict(SIM_OFFSTYLE='4')),
          ('Power-off: Name', D + 'DOWN ' * 3 + 'OK', dict(SIM_OFFSTYLE='6')), ('Power-off: Effect', D + 'DOWN ' * 3 + 'OK DOWN OK', dict(SIM_OFFSTYLE='4', SIM_OFFFX='3'))]
     grid('settings.png', [(w, run(k, 1, 'Amber', shots=True, files=owner(), **e).shots[-1]) for w, k, e in J], 3)

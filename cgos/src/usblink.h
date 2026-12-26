@@ -14,8 +14,9 @@ int link_flash(void (*draw)(int cable));
    cable by itself, as in Casio's System; AC there leaves it */
 void link_update(void (*behind)(void));
 /* The Link screen: true when HOME closed it */
+#define LINK_LIT 10             /* + a row: only lit */
 bool link_run(int go);          /* go: 0 USB Flash at once (HOME's search), -1 the list */
-/* HOME: a cable put in while HOME is showing. link_watch(true) as HOME appears; link_watch(false) at each look, link_look()
+/* HOME: a cable put in while HOME is showing, or in an app before it. link_watch(true) as CG100+ starts and as HOME appears; link_watch(false) at each look, link_look()
    ms apart: true once, when the box is due (link_box: which of them, over behind()) */
 bool link_watch(bool start);
 int link_look(void);

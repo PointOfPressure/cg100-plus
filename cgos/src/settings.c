@@ -33,7 +33,7 @@
     [SI_ANIM] = 1, [SI_SPEED] = 1, [SI_3DAXES] = 1, [SI_BOX] = 1, [SI_3DLABEL] = 1, \
     [SI_ANGLEUNIT] = 1, [SI_LENUNIT] = 8, [SI_GEO_GRID] = 1, [SI_GEO_AXES] = 1, [SI_POWERMODE] = 1, [SI_LOWER] = 1, \
     [SI_OFFANIM] = 1, [SI_BATTWARN] = 1, [SI_MENUANIM] = 1, [SI_ANIMSPEED] = 1, \
-    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, \
+    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, [SI_SELANIM] = 1, \
     [SI_SUBJ ... SI_SUBJ_LAST] = SUBJ_NO, [SI_SUBJ + SJ_MATHS] = SUBJ_ON(BD_AQA) }
 uint8_t set_v[SI_COUNT] = FACTORY;
 static uint8_t const factory[SI_COUNT] = FACTORY;
@@ -117,7 +117,8 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_HOMEQ]      = { "Question on HOME", NULL, T_TOG },         /* V102 */
     [SI_GRAPHCOL]   = { "Colour-blind Safe", NULL, T_TOG },   /* V110FILES */
     [SI_LARGETEXT]  = { "Large Text", NULL, T_TOG },               /* V110FILES */
-    [SI_MENUANIM]   = { "Menu Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM */
+    [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
+    [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
     [SI_ANIMSPEED]  = { "Animation Speed", "Fast\nNormal\nRelaxed", T_LIST },
     [SI_OFFFX]      = { "Power-off Effect", "CRT\nFade\nShutter\nDissolve\nGlitch\nRings", T_LIST },
     [SI_STARTANIM]  = { "Start-up", "Your Screen\nCG100+\nFade\nCRT\nYour Own", T_LIST },
@@ -448,7 +449,7 @@ void calc_load_settings(void)
     memcpy(set_v, factory, SI_COUNT);
     set_v[SI_ANGLE] = settings_default_angle;
     set_v[SI_LOWER] = settings_default_lower;
-    if(!settings_default_anim) set_v[SI_MENUANIM] = set_v[SI_CARET] = set_v[SI_CARETBLINK] = 0;
+    if(!settings_default_anim) set_v[SI_MENUANIM] = set_v[SI_SELANIM] = set_v[SI_CARET] = set_v[SI_CARETBLINK] = 0;
     set_gridspace = 100;
     push();
     union { cfg0_t old; cfg_t c; cfg2_t f; } u;
@@ -494,6 +495,7 @@ void calc_load_settings(void)
     memcpy(set_v, c->v, n);
     for(int i = CFG_VALUES; i < SI_COUNT && i - CFG_VALUES < u.f.n; i++)
         if(u.f.v[i - CFG_VALUES] < count_opts(i)) set_v[i] = u.f.v[i - CFG_VALUES];
+    if(c->count < CFG_VALUES || CFG_VALUES + u.f.n <= SI_SELANIM) set_v[SI_SELANIM] = set_v[SI_MENUANIM] != 0;     /* V200HOMETILE: from before the two were apart */
     /* V200SUBJ: from before the list. A board of a later version: AQA, the other settings stay */
     if(c->count < CFG_VALUES || CFG_VALUES + u.f.n <= SI_SUBJ || !set_v[SI_SUBJ]) subject_carry(c->count > SI_BOARD ? set_v[SI_BOARD] : -1);
     set_gridspace = c->gridspace;
@@ -869,7 +871,8 @@ static srow_t const sys_rows[] = {
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
       "graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility", W_CG, SP_DISPLAY, SI_GRAPHCOL },
-    { "Menu Animations", "Display Settings", "animation animate slide transition transitions motion effect effects", W_CG, SP_DISPLAY, SI_MENUANIM },   /* V110MYTHEME */
+    { "Opening Animations", "Display Settings", "menu animation animate slide transition transitions motion effect effects", W_CG, SP_DISPLAY, SI_MENUANIM },   /* V110MYTHEME */
+    { "Selector Animation", "Display Settings", "menu animations glide gliding highlight", W_CG, SP_DISPLAY, SI_SELANIM },   /* V200HOMETILE */
     { "Animation Speed", "Display Settings", "animations transition", W_CG, SP_DISPLAY, SI_ANIMSPEED },    /* V200ANIM */
     { "Start-up", "Display Settings", "startup animation animations transition effect effects boot last screen none off resume", W_CG, SP_DISPLAY, SI_STARTANIM },
     { "Graph Lines", "Display Settings", "smooth smoother thin thinner line jagged edges antialias", W_CG, SP_DISPLAY, SI_LINES },    /* V200SMOOTH */
@@ -883,6 +886,22 @@ static srow_t const sys_rows[] = {
     { "My Subjects", "System > CG100+", "subject study studying take ocr mei", W_CG, SP_CG, SI_SUBJ },   /* V200SUBJ */
     { "Key Repeat", "System > CG100+", "repeat keys hold held holding keep typing type keyboard", W_CG, SP_CG, SI_KEYREP },   /* V200CATBACK */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
+#define PAGE0 "Display Settings"        /* (settings_search_page) */
+#define NPAGE 12
+    /* System's pages, and the rows on them that had no row of their own here: each is found by its name
+       (tests/crithomefixtest.py types them all: a new one goes here too) */
+    { PAGE0, "System", "", W_SYS, SP_DISPLAY, -1 },
+    { "Power Properties", "System", "", W_SYS, SP_POWER, 0 },
+    { "CSV Format", "System", "", W_SYS, SP_CSV, 0 },
+    { "Version", "System", "", W_SYS, SP_VERSION, 0 },
+    { "Battery Log", "Battery Settings", "", W_CG, SP_BATTERY, 1 },
+    { "New Theme", "Theme", "", W_CG, SP_THEME, 0 },
+    { "Cursor", "Display Settings", "", W_CG, SP_CURSOR, 0 },
+    { "Style", "Power-off Settings", "", W_CG, SP_OFF, SI_OFFANIM },
+    { "Effect", "Power-off Settings", "", W_CG, SP_OFF, SI_OFFFX },
+    { "Licence", "Version", "license", W_CG, SP_VERSION, 1 },
+    { "Supporters", "Version", "", W_CG, SP_VERSION, 2 },
+    { "Exact Maths", "Version", "giac", W_CG, SP_VERSION, 3 },
     /* Level stays after it: left out of search while the Advanced tube adds nothing (adv_count) */
     { "Level", "System > CG100+", "student advanced university research tube", W_CG, SP_CG, SI_LEVEL },
     /* GIAC2: giac Digits last: listed only in the Advanced tube of a giac build (adv_digits_shown) */
@@ -998,6 +1017,26 @@ char const *settings_search_keys(int i)
     for(unsigned k = 0; k < sizeof app_keys / sizeof *app_keys; k++)
         if(app_keys[k].item == it) return app_keys[k].keys;
     return "";
+}
+bool settings_search_page(int i)
+{
+    static int8_t first;
+    search_rows();
+    if(!first) while(strcmp(sys_rows[first].label, PAGE0)) first++;
+    return i >= napp + first && i < napp + first + NPAGE;
+}
+/* System's rows only: an app's own (Angle, Grid) are a question's words too, and so is the cursor's Shape */
+bool settings_search_named(int i, bool (*is)(char const *name))
+{
+    static struct { char const *label, *too; } const also[] = {
+        { "Theme", "dark mode" }, { "Theme", "light mode" }, { "Theme", "night mode" }, { "Reset", "initialize all" },
+        { "Shape", "cursor shape" } };
+    search_rows();
+    if(i < napp || i >= geo0) return false;
+    char const *l = sys_rows[i - napp].label;
+    if(strcmp(l, "Shape") && strcmp(l, "Level") && is(l)) return true;
+    for(unsigned k = 0; k < sizeof also / sizeof *also; k++) if(!strcmp(also[k].label, l) && is(also[k].too)) return true;
+    return false;
 }
 bool settings_search_open(int i, void (*behind)(void))
 {
