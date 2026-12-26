@@ -101,16 +101,16 @@ def main():
         dma=keys('MINUS', 'wait=900', '1', '@after'),
         busy=keys('PLUS', 'wait=900', *menu, '@ask', '3', *out),
         goon=keys(*menu, '@ask', '1', 'wait=600', '@after', '1', 'wait=900'),
-        keyset=keys(*menu, '2', '@ask', '2', 'EXE', 'wait=600', '1', 'wait=600', '@after', 'XTT', *menu, '3', *out, 'launch=T50.g3a', 'XTT', 'wait=600'),
+        keyset=keys(*menu, '2', '@ask', '2', '@swapped', 'EXE', 'wait=600', '1', 'wait=600', '@after', 'XTT', *menu, '3', *out, 'launch=T50.g3a', 'XTT', 'wait=600'),
     )
     with ThreadPoolExecutor(6) as ex:
         first = ex.submit(Run, base, 'first', 'launch=T50.g3a', '@ask', 'EXE', 'wait=900', '@after')
-        ex.submit(Run, base, 'list', 'launch=CG50.g3a', '@list', 'BACK', 'wait=1500', 'TOOLS', 'wait=1500', 'LEFT', 'wait=300', 'VARIABLE', 'wait=900', '@details')
+        lists = ex.submit(Run, base, 'list', 'launch=CG50.g3a', '@list', 'BACK', 'wait=2500', '@loader', 'RIGHT', 'wait=300', 'VARIABLE', 'wait=900', '@details')
         cg100 = ex.submit(Run, base, 'cg100', '@home', 'launch=CGOS.g3a', 'wait=2000', '@after')
         none = ex.submit(Run, emustore.after(emustore.stored(CGOS, loader=MPM), 'put=%s:T50.g3a' % T50, 'wait=500'), 'none', 'launch=T50.g3a', 'wait=900',
                          '@ask', 'EXE', *out)
         runs = dict(zip(jobs, ex.map(lambda n: Run(here, n, *jobs[n]), jobs)))
-        runs.update(first=first.result(), cg100=cg100.result(), none=none.result())
+        runs.update(first=first.result(), list=lists.result(), cg100=cg100.result(), none=none.result())
     if VERB:
         for n, r in runs.items(): print('    ', n, r.dialog, r.text)
     R = runs
@@ -136,6 +136,7 @@ def main():
     check('CG100+ starts from the same loader', emustore.STARTED in R['cg100'].log and R['cg100'].picture('after').tobytes() != R['cg100'].picture('home').tobytes())
     check('without CG50.g3a: a message, nothing run', 'start' not in R['none'].text and R['none'].picture('ask').tobytes() != R['none'].picture('out').tobytes())
     left('none')
+    check('list: opened, left, then the loader and the details', len({R['list'].picture(p).tobytes() for p in ('list', 'loader', 'details')}) == 3)
     # 2. calls and hardware
     said('calls', heap=0, huge=0, put=0, len=0, n=5, same=1, create=0, write=6, size=6, read=6, remove=0, gone=1)
     check('calls: 500 ms are 64 ticks', 60 <= (R['calls'].said('ticks') or 0) <= 70, R['calls'].said('ticks'))

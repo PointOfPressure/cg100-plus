@@ -67,3 +67,96 @@ So: `CG50.g3a`, an add-in like any other. Started by itself it lists the fx-CG50
 
 An endless loop in a gint add-in that never looks at the keys needs the RESTART button, as on the fx-CG50. An add-in that writes to flash by itself, past the OS, can't be held by the MMU (no such add-in was found).
 Casio's own add-ins, 3-pin accessories (ESP32 bridges, link cables) and overclocking don't come along.
+
+## What was built (stages 2 and 3)
+
+**Most fx-CG50 add-ins run: of the 48 most downloaded on Cemetech, 44 start, take keys and are left with HOME**, and Doom plays. All of it was seen in the emulator with OS 02.20 only; nothing has been on a real
+calculator. This is for 2.1 (note of 25 Dec): it stays on this branch until 2.0.0 is cut.
+
+| item | what was wrong or missing | what there is now | checked |
+|---|---|---|---|
+| the layer | no fx-CG50 add-in started | `cg50/`: `CG50.g3a`, 60 KB, separate from CG100+; how it works: [CG50-ADDINS.md](../CG50-ADDINS.md) | `v210cg50test.py`, 70 checks, with an add-in of our own; 287 files of other people's |
+| the loader | "can't be opened" | it recognises such a file, hands it to `CG50.g3a`, says *Made for fx-CG50* under VARIABLE; without `CG50.g3a` it says what is missing | the loader's own 8 test groups, and in the emulator |
+| getting out | an add-in that never looks at HOME kept the calculator | HOME opens *Go on / Keys / Exit* from an endless loop, inside a call, or while it draws | endless loop, busy in the OS, 60 real add-ins |
+| keys | no F1 to F6 on this calculator | the top row stands in; the sheet comes up at the first start and under HOME > Keys; 2 swaps the row, remembered for each add-in | every key of the test add-in; the choice after a new start |
+| files | an old add-in could change any file | its own files freely; others only after a question; add-ins, CG100+'s and the loader's never | question, refusal, both remembered |
+| what is missing | | *needs something that this calculator hasn't got (call ...)*: go on without, or exit | unknown call, wrong address, flash command: message, then Casio's HOME as before |
+| DMA | it goes past the memory protection | a transfer over the OS's memory or the layer isn't started | a transfer at the layer: not done |
+
+CG100+'s core, HOME and Calculate are not touched: no byte of `cgos/src` changed. HOME hasn't listed other add-ins since an earlier decision, so they start from the loader's list, like the others.
+The new screens are Casio's black, blue and white like the loader's list. They run without CG100+, so its themes don't reach them and there are no Amber, Femboy Dark or OLED pictures.
+
+Pictures: [the first start](../shots/v210cg50/key-sheet.png), [keys swapped](../shots/v210cg50/keys-swapped.png), [HOME](../shots/v210cg50/home-menu.png), [a file that isn't its own](../shots/v210cg50/file-question.png),
+[one that is never changed](../shots/v210cg50/file-refused.png), [a missing function](../shots/v210cg50/missing-call.png), [stopped](../shots/v210cg50/stopped.png), [its own list](../shots/v210cg50/list.png),
+[the loader's list](../shots/v210cg50/loader-list.png), [details](../shots/v210cg50/loader-details.png), [CG50.g3a missing](../shots/v210cg50/no-addins.png). They show our own test add-in only; other people's stay out of the repository.
+
+## The add-ins that were tried
+
+Most downloaded on Cemetech first, then others. *Runs*: its screens are right, keys work, HOME gets out. Each had a short try (a few keys), not a whole game.
+
+| add-in | author | verdict | why, or what was seen |
+|---|---|---|---|
+| [Flappy Bird](https://www.cemetech.net/downloads/files/1041/x1041) | Lancelot | runs | |
+| [Prizoop](https://www.cemetech.net/downloads/files/1569/x1569) (Game Boy Color) | tswilliamson | runs, no game tried | its file menu; no .gb here |
+| [Tetrizm](https://www.cemetech.net/downloads/files/659/x659) | KermMartian | runs | |
+| [Snake 1.02](https://www.cemetech.net/downloads/files/885/x885), [Chess](https://www.cemetech.net/downloads/files/933/x933), [15-game](https://www.cemetech.net/downloads/files/844/x844), [Othello](https://www.cemetech.net/downloads/files/763/x763) | balping | run | |
+| [Space Invaders](https://www.cemetech.net/downloads/files/925/x925) | Pragma1001 | runs | |
+| [CGDoom, fx-CG50 build](https://git.planet-casio.com/Lephenixnoir/CGDoom) | Lephenixnoir, after MPoupe | **runs** | title, menu, walking in the first level, with a 3.3 MB shareware WAD |
+| [CGDoom, first version](https://www.cemetech.net/downloads/files/755/x755) | MPoupe | doesn't | written for the fx-CG10's own OS memory; stopped with a message |
+| [Gravity Duck](https://www.cemetech.net/downloads/files/732/x732) | PierrotLL | runs | |
+| [PacMan](https://www.cemetech.net/downloads/files/2011/x2011) | not named there | runs | |
+| [Cookie Clicker](https://www.cemetech.net/downloads/files/1127/x1127), [Zombie Chase](https://www.cemetech.net/downloads/files/891/x891), [Flappy Bird](https://www.cemetech.net/downloads/files/1102/x1102), [Catylizm](https://www.cemetech.net/downloads/files/1224/x1224) | Spenceboy98 | run | |
+| [Image viewer](https://www.cemetech.net/downloads/files/1153/x1153), [Utilities](https://www.cemetech.net/downloads/files/934/x934), [Eigenmath](https://www.cemetech.net/downloads/files/1144/x1144) | gbl08ma | run | viewer: no picture tried |
+| [Pokemon+](https://www.cemetech.net/downloads/files/1502/x1502) | amazonka | runs with a fault | asks for call 1E6A, goes on without |
+| [Tic-Tac-Toe](https://www.cemetech.net/downloads/files/838/x838), [Connect Four](https://www.cemetech.net/downloads/files/868/x868) | krazylegodrummer56 | run | |
+| [PONG](https://www.cemetech.net/downloads/files/701/x701), [Raptor](https://www.cemetech.net/downloads/files/690/x690), [PrizmCity](https://www.cemetech.net/downloads/files/671/x671), [Rainbow Dash Attack](https://www.cemetech.net/downloads/files/721/x721) | Ashbad | run | the last one overwrote the layer until the end of its loop was moved too |
+| [Minesweeper](https://www.cemetech.net/downloads/files/576/x576), [2.0](https://www.cemetech.net/downloads/files/684/x684), [PrizmLife](https://www.cemetech.net/downloads/files/579/x579), [Periodic Table](https://www.cemetech.net/downloads/files/650/x650) | merthsoft | run | |
+| [Minesweeper 2019](https://www.cemetech.net/downloads/files/1836/x1836) | Firefluid | runs | |
+| [Snake](https://www.cemetech.net/downloads/files/1688/x1688) | Firefluid | runs with a fault | stops with a message at the top wall: it reads memory before its own |
+| [TicTacToe](https://www.cemetech.net/downloads/files/1771/x1771) | Firefluid | doesn't | an empty screen, reason not found; HOME gets out |
+| [NESizm](https://www.cemetech.net/downloads/files/1950/x1950) | tswilliamson | runs, no game tried | its menu; no .nes here |
+| [2048](https://www.cemetech.net/downloads/files/1808/x1808), [2048 for 10/20/50](https://www.cemetech.net/downloads/files/1912/x1912) | wjtje | run | |
+| [Obliterate](https://www.cemetech.net/downloads/files/591/x591), [Graph3DP](https://www.cemetech.net/downloads/files/727/x727) | KermMartian | run | |
+| [3D Checkers](https://www.cemetech.net/downloads/files/739/x739) | AHelper | runs | |
+| [Bomberman](https://www.cemetech.net/downloads/files/1804/x1804) | maxwrlr | runs | |
+| [PRIZM racing](https://www.cemetech.net/downloads/files/2319/x2319) | duartec | runs | one player; the other one needs the cable |
+| [Blackjack](https://www.cemetech.net/downloads/files/2341/x2341) | QuietRiot | runs | |
+| [Snake](https://www.cemetech.net/downloads/files/2313/x2313) | THE-REAL-JERE639 | runs | |
+| [G-CLOCK](https://www.cemetech.net/downloads/files/1359/x1359) | amazonka | runs | another, older build of it stops with a message |
+| [PrizmWordle](https://www.cemetech.net/downloads/files/2233/x2233) | rickymat8 | runs | |
+| [Oiram](https://www.cemetech.net/downloads/files/2017/x2017), [Open Jazz](https://www.cemetech.net/downloads/files/1085/x1085), [PJumpingCube](https://www.cemetech.net/downloads/files/786/x786) | not named there, ProgrammerNerd, AHelper | not known | they start and ask for their data files, which weren't tried |
+| [Bench](https://github.com/sarang-cmd/bench), [Raymarcher](https://github.com/Hecmac/Raymarcher-fx-CG50), [BlockBlast](https://github.com/varunaditya-plus/cg50-blockblast), [DASM](https://github.com/hexbinoct/cg50-dasm), [diffeq](https://github.com/omegalpha210/fx-cg50-diffeq), [TI68k](https://github.com/fxprgm/ti68k-cg50) | the names in the links | run | TI68k: its file list only |
+| KhiCAS, fx-CG50 build | B. Parisse | runs | |
+| [BloonsCG](https://github.com/varunaditya-plus/cg50-bloonscg) | varunaditya-plus | doesn't | needs 3.4 MB in one piece where this calculator has its code |
+| [Photocasio](https://github.com/Linux0Hat/photocasio) | Linux0Hat | not known | uses instructions the emulator lacks |
+| Zelda | not named in the file | doesn't | stops with a message |
+| Geometry, Physium, Prob Sim, Picture Plot, 3D Graph | Casio | don't | need functions without a public name; built in here |
+
+Of all 287 files collected (many are versions of one another), 234 started and were left with HOME in the last run over everything. The mends after it (HOME, half addresses) were checked on 69 files,
+the popular ones and those that had failed: 63 are all right, the rest are in the table.
+
+## C.Basic (note of 25 Dec)
+
+Yes, there is an fx-CG100 edition: "CG/CW 1.51 build 2" of 30 June 2026, [C.Basic releases](https://git.planet-casio.com/CalcLoverHK/C.Basic/releases), by CalcLoverHK after Sentaro21, **GPL-2.0**. Nothing is bundled.
+Our loader lists and starts it, but with OS 02.20 in the emulator **the calculator restarted into Casio's first-start screen (Language)**. Its notes say it is made for OS 02.00. So: don't tell people to use it on 02.20 until its author says
+so, and don't try it on a calculator with anything on it. The fx-CG50 edition stops with a message in our layer.
+
+## What a release needs
+
+- `CG50.g3a` (`./build.sh cg50`) and the new loader (branch below). With an old loader, *CG50 add-ins* in its list has a list of its own. The installer and the release scripts are **not** changed.
+- A try on a real calculator first; the list is in DEVICE-TODO under `v210cg50`.
+
+## What can still go wrong
+
+- An add-in can write past its screen memory at an address the memory protection doesn't see. Rainbow Dash Attack did, and stopped the emulated calculator until its loop was mended. Another one with such a mistake can make the
+  calculator restart. Any add-in for this calculator can do the same.
+- Overclocking does nothing here, link cables aren't there, sound isn't either.
+- Speed and tearing are only known from the emulator.
+
+## Branches in other repositories
+
+- cu-loader: `v210cg50` (not pushed; it is based on the state of 25 Dec).
+
+## For Criftal
+
+Nothing here touches a report of theirs.

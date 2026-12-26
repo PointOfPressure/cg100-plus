@@ -21,7 +21,10 @@ int font_text(u16 *fb, int w, int h, int x, int y, int font, const char *s, u16 
     for(; *s; s++) {
         const u8 *e = (const u8 *)os_font(fonts[font].index) + 4 * (u8)*s, *g;
         int gw = e[2] << 8 | e[3], b = gw <= 8 ? 1 : gw <= 16 ? 2 : 3, r, i;
-        if(*s == 2) x += font_text(fb, w, h, x, y + 1, F_SMALL, "2", c, draw);      /* a raised 2 */
+        if(*s == 2) {                           /* a raised 2 */
+            x += font_text(fb, w, h, x, y + 1, F_SMALL, "2", c, draw);
+            continue;
+        }
         if(!gw) continue;
         g = (const u8 *)os_font(fonts[font].data) + (e[0] << 8 | e[1]);
         if(draw)
