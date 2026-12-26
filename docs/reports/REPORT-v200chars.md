@@ -55,7 +55,7 @@ Looked for in the code pages of Windows, Mac and DOS for Europe, and in Unicode'
 ## To know
 
 - **`len("é")` is 2 in Python here**, and "é"[0] is half a letter: this MicroPython counts bytes. It was so before; only the picture is new.
-- The core is 1.9 MB, about 100 bytes more than `main`'s.
+- The core is 1,916,504 bytes, 20,432 more than `main`'s: 17 KB of tables and drawings, the rest code. 180 KB are left under 2 MiB.
 
 ## How it was checked
 
