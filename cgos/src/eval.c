@@ -2148,11 +2148,12 @@ static int box_steps(ec_line_t const *l, double x0, double x1, double y0, double
     return EV_BOX_OK | (iv_fl & (EV_BOX_PART | EV_BOX_JUMP));
 }
 /* the same text is about to be asked for many times, and neither it nor a letter changes meanwhile (NULL: that is over) */
-void ev_box_hold(char const *ascii)
+int ev_box_hold(char const *ascii)
 {
     if(!ext_ready) { ext_ready = true; ev_init(); }
     box_held = ascii ? box_find(ascii) : NULL;
     box_text = box_held ? ascii : NULL;
+    return box_held ? box_held->g[box_held->n - 1].dep : 3;
 }
 int ev_box(char const *ascii, double x0, double x1, double y0, double y1, double *lo, double *hi)
 {

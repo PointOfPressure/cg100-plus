@@ -576,68 +576,106 @@ static bool eq_edge(double u0, double v0, double u1, double v1, double f0, doubl
    together). On each row (or column: across the way the values bend) of the box the least |lhs - rhs| is looked for; where the
    sign changes there the curve is on both sides of it, and those two places are joined to the next row's. A sign that never
    changes draws nothing: no false dots for cos(x)^2+0.001=0 */
-static bool thin_at(bool up, double w, double z, double *f) { return up ? eq_pt(frac_col_x(z), w, f) : eq_pt(w, frac_row_y(z), f); }     /* w: which row (its y); z: along it, in dots */
+/* V200EQFAST: while a curve is walked: the x (y) of a place between two dots, and what a row of a box had: the box under it has that row
+   too. For f(x) = g(y) every row looks at the same places */
+static struct eq_t { double z[256], at[256]; struct { int key; bool found; double a, b; } row[128]; } *eq_thins;
+static bool thin_at(bool up, double w, double z, double *f)        /* w: which row (its y); z: along it, in dots */
+{
+    double at;
+    if(eq_thins) {
+        union { double d; uint32_t u[2]; } a = { .d = z }, b;
+        int k = ((a.u[0] ^ a.u[1] * 0x9e3779b1u) * 0x85ebca6bu >> 24) ^ up;
+        double *had = &eq_thins->z[k];
+        b.d = *had;
+        if(b.u[0] == a.u[0] && b.u[1] == a.u[1]) at = eq_thins->at[k];
+        else {
+            *had = z;
+            at = eq_thins->at[k] = up ? frac_col_x(z) : frac_row_y(z);
+        }
+    }
+    else at = up ? frac_col_x(z) : frac_row_y(z);
+    return up ? eq_pt(at, w, f) : eq_pt(w, at, f);
+}
 static bool eq_half(int u2, int v2, double *f) { return eq_pt(eq_x2(u2), eq_y2(v2), f); }           /* in half dots */
+static inline double signed_(double v, bool minus) { union { double d; uint64_t u; } a = { .d = v }; a.u ^= (uint64_t)minus << 63; return a.d; }
+/* a row (up: of dots, else a column) through a box from z0 on, s dots long: the two places where the sign changes; false: it doesn't */
+static bool thin_row(bool up, int row, int iz, int s, bool minus, double *A, double *B)
+{
+    double h = s / 2.0, W = up ? eq_row_y(row) : eq_col_x(row), z0 = iz, z[3] = { z0, z0 + h, z0 + s }, y[3];
+    for(int j = 0; j < 3; j++) {
+        if(!(up ? eq_half(2 * iz + j * s, 2 * row, &y[j]) : eq_half(2 * row, 2 * iz + j * s, &y[j]))) return false;
+        y[j] = signed_(y[j], minus);
+    }
+    double e[2] = { z0, z0 + s }, ye[2] = { y[0], y[2] };
+    bool found = neg(y[1]);
+    for(int n = 0; n < 6 && !found; n++) {
+        /* the bottom of the parabola through the three, then the three nearest it */
+        double p = (z[1] - z[0]) * (y[1] - y[2]), q = (z[1] - z[2]) * (y[1] - y[0]), den = 2 * (p - q);
+        if(fabs(den) < 1e-300) break;
+        union { double d; uint64_t u; } t = { .d = z[1] - ((z[1] - z[0]) * p - (z[1] - z[2]) * q) / den };
+        t.u = (t.u + 0x800) & ~0xfffull;        /* (to 1e-9 dots: the next row's is the same place, not one a last bit away) */
+        double yt;
+        if(!(t.d > z[0] && t.d < z[2]) || fabs(t.d - z[1]) < 1e-4) break;
+        if(!thin_at(up, W, t.d, &yt)) break;
+        yt = signed_(yt, minus);
+        int j = t.d > z[1] ? 1 : 0;
+        if(yt < y[1]) { if(j) { z[0] = z[1]; y[0] = y[1]; } else { z[2] = z[1]; y[2] = y[1]; } z[1] = t.d; y[1] = yt; }
+        else { z[j * 2] = t.d; y[j * 2] = yt; }
+        found = neg(y[1]);
+    }
+    if(!found) return false;
+    for(int j = 0; j < 2; j++) {        /* the change of sign on each side */
+        double in = z[1], out = e[j];
+        if(ye[j] <= 0) continue;
+        for(int n = 0; n < 5; n++) {
+            double t = (in + out) / 2, ft;
+            if(!thin_at(up, W, t, &ft)) break;
+            if(neg(signed_(ft, minus))) in = t; else out = t;
+        }
+        e[j] = (in + out) / 2;
+    }
+    *A = e[0]; *B = e[1];
+    return true;
+}
 static void eq_thin(int u, int v, int s, double const *fc)
 {
     double m, a, b, c, d;
-    int sg = fc[0] < 0 ? -1 : 1;
+    bool minus = neg(fc[0]);
     /* (speed: only where the values fall into the box from both sides, across or down: the next corners are the next boxes' own) */
     bool dip = false;
     for(int k = 0; k < 2 && !dip; k++)
         dip = !eq_corner(k ? u : u - s, k ? v - s : v, &a)
-              || ((a - fc[0]) * sg > 0 && (!eq_corner(k ? u : u + 2 * s, k ? v + 2 * s : v, &b) || (b - fc[k ? 3 : 1]) * sg > 0));
+              || ((minus ? a < fc[0] : a > fc[0]) && (!eq_corner(k ? u : u + 2 * s, k ? v + 2 * s : v, &b) || (minus ? b < fc[k ? 3 : 1] : b > fc[k ? 3 : 1])));
     if(!dip) return;
-    double h = s / 2.0, least = fabs(fc[0]);
+    double least = fabs(fc[0]);
     for(int k = 1; k < 4; k++) if(fabs(fc[k]) < least) least = fabs(fc[k]);
     if(!eq_half(2 * u + s, 2 * v + s, &m)) return;
-    if(sg < 0) m = -m;
+    m = signed_(m, minus);
     /* (nearly flat between the corners: the least is at one of them) */
     if(m > 0 && (fabs(fc[0]) + fabs(fc[1]) + fabs(fc[2]) + fabs(fc[3])) / 4 - m < 0.2 * least) return;
     if(!eq_half(2 * u, 2 * v + s, &a) || !eq_half(2 * (u + s), 2 * v + s, &b) || !eq_half(2 * u + s, 2 * v, &c) || !eq_half(2 * u + s, 2 * (v + s), &d)) return;
-    bool up = (a + b) * sg >= (c + d) * sg;           /* across the columns: each row by itself */
+    bool up = minus ? a + b <= c + d : a + b >= c + d;           /* across the columns: each row by itself */
     double pa = 0, pb = 0;
     bool had = false;
     for(int k = 0; k <= s; k++) {
-        double w = (up ? v : u) + k, W = up ? eq_row_y(v + k) : eq_col_x(u + k), z0 = up ? u : v, z[3] = { z0, z0 + h, z0 + s }, y[3];
-        bool in = true;
-        for(int j = 0; j < 3 && in; j++) {
-            in = up ? eq_half(2 * u + j * s, 2 * (v + k), &y[j]) : eq_half(2 * (u + k), 2 * v + j * s, &y[j]);
-            if(sg < 0) y[j] = -y[j];
+        int row = (up ? v : u) + k, iz = up ? u : v;
+        double w = row, A = 0, B = 0;
+        bool found;
+        if(eq_thins) {
+            int key = (((row + 64) << 10 | (iz + 64)) << 2 | up << 1 | minus) << 3 | s;
+            typeof(eq_thins->row[0]) *r = &eq_thins->row[(row * 5 + iz) & 127];
+            if(r->key != key) { r->found = thin_row(up, row, iz, s, minus, &r->a, &r->b); r->key = key; }
+            found = r->found; A = r->a; B = r->b;
         }
-        bool found = in && neg(y[1]);
-        for(int n = 0; n < 6 && in && !found; n++) {
-            double p = (z[1] - z[0]) * (y[1] - y[2]), q = (z[1] - z[2]) * (y[1] - y[0]), den = 2 * (p - q);
-            if(fabs(den) < 1e-300) break;
-            double t = z[1] - ((z[1] - z[0]) * p - (z[1] - z[2]) * q) / den, yt;
-            if(!(t > z[0] && t < z[2]) || fabs(t - z[1]) < 1e-4) break;
-            if(!thin_at(up, W, t, &yt)) break;
-            if(sg < 0) yt = -yt;
-            int j = t > z[1] ? 1 : 0;
-            if(yt < y[1]) { if(j) { z[0] = z[1]; y[0] = y[1]; } else { z[2] = z[1]; y[2] = y[1]; } z[1] = t; y[1] = yt; }
-            else { z[j * 2] = t; y[j * 2] = yt; }
-            found = y[1] < 0;
-        }
-        double A = 0, B = 0;
+        else found = thin_row(up, row, iz, s, minus, &A, &B);
         if(found) {
-            double e[2] = { z0, z0 + s };
-            for(int j = 0; j < 2; j++) {        /* the change of sign on each side */
-                double in_ = z[1], out = e[j], fo;
-                if(!thin_at(up, W, out, &fo) || fo * sg <= 0) { e[j] = out; continue; }
-                for(int n = 0; n < 5; n++) {
-                    double t = (in_ + out) / 2, ft;
-                    if(!thin_at(up, W, t, &ft)) break;
-                    if(ft * sg < 0) in_ = t; else out = t;
-                }
-                e[j] = (in_ + out) / 2;
-            }
-            A = e[0]; B = e[1];
             if(!had) { if(up) eq_out(A, w, B, w); else eq_out(w, A, w, B); }      /* (its end, or its one dot) */
             else if(up) { eq_out(pa, w - 1, A, w); eq_out(pb, w - 1, B, w); }
             else { eq_out(w - 1, pa, w, A); eq_out(w - 1, pb, w, B); }
         }
         else if(had) { if(up) eq_out(pa, w - 1, pb, w - 1); else eq_out(w - 1, pa, w - 1, pb); }
-        had = found; pa = A; pb = B;
+        had = found;
+        if(found) { pa = A; pb = B; }
     }
 }
 /* one end is 0: a square, |...| or the like that only touches it (CRITGRAPHFIX: but for ev_box's rounding outwards: (x^2+y^2-4)^2=0) */
@@ -736,6 +774,38 @@ static void eq_fill(int u, int v, int s)
     }
     for(int b = v; b < v + s && b <= PY1; b++) eq_span(eq_bits, b - PY0, u - PX0, u + s <= PX1 ? u + s - PX0 : PX1 + 1 - PX0);
 }
+/* V200EQFAST: a row with only x (cos(x)^2=sin(x)^2) is the same in every band of 48 rows, one with only Y in every 48 columns:
+   one is walked, its pieces are the others' too, in the order they would come in */
+enum { EQ_BAND = 1500 };
+typedef struct { double u0, v0, u1, v1; } band_t;
+static band_t *eq_band;
+static int eq_bn;
+static void eq_in_band(double u0, double v0, double u1, double v1)
+{
+    if(eq_bn < EQ_BAND) eq_band[eq_bn] = (band_t){ u0, v0, u1, v1 };
+    eq_bn++;
+}
+static void eq_bands(int letters)
+{
+    void (*out)(double, double, double, double) = eq_out;
+    int const du = letters == 1 ? 0 : 48, dv = 48 - du;
+    for(int b = 0; b <= (letters == 1 ? 0 : PY1 - PY0); b += 48) {
+        eq_bn = 0;
+        eq_out = eq_in_band;
+        for(int u = PX0; u <= (letters == 1 ? PX1 : PX0); u += 48) eq_cell(u, PY0 + b, 48);
+        eq_out = out;
+        for(int k = 0; k <= (letters == 1 ? PY1 - PY0 : PX1 - PX0); k += 48) {
+            int cu = du * (k / 48), cv = dv * (k / 48);
+            if(work_halted()) return;
+            if(eq_bn > EQ_BAND) {       /* (too many to keep: one by one) */
+                if(letters == 1) for(int u = PX0; u <= PX1; u += 48) eq_cell(u, PY0 + k, 48);
+                else eq_cell(PX0 + k, PY0 + b, 48);
+                continue;
+            }
+            for(band_t const *q = eq_band; q < eq_band + eq_bn; q++) eq_out(q->u0 + cu, q->v0 + cv, q->u1 + cu, q->v1 + cv);
+        }
+    }
+}
 /* every piece of row i's curve to eq_out (false: not an Equation row) */
 static bool eq_walk(int i)
 {
@@ -743,11 +813,17 @@ static bool eq_walk(int i)
     if((eq_cache = malloc(1024 * sizeof *eq_cache))) memset(eq_cache, 0xff, 1024 * sizeof *eq_cache);
     int tab = 2 * (FR_W + FR_H + 4 * EQ_OVER) * sizeof *eq_tab;
     if((eq_tab = malloc(tab))) memset(eq_tab, 0xff, tab);       /* (NAN: not yet) */
-    ev_box_hold(eq_txt);
-    for(int v = PY0; v <= PY1; v += 48)
+    if((eq_thins = malloc(sizeof *eq_thins))) memset(eq_thins, 0xff, sizeof *eq_thins);
+    int letters = ev_box_hold(eq_txt);
+    eq_band = letters == 1 || letters == 2 ? malloc(EQ_BAND * sizeof *eq_band) : NULL;
+    if(eq_band) eq_bands(letters);
+    else for(int v = PY0; v <= PY1; v += 48)
         for(int u = PX0; u <= PX1; u += 48) eq_cell(u, v, 48);
+    free(eq_band);
+    eq_band = NULL;
     ev_box_hold(NULL);
-    free(eq_cache); free(eq_tab);
+    free(eq_cache); free(eq_tab); free(eq_thins);
+    eq_thins = NULL;
     eq_cache = NULL;
     eq_tab = NULL;
     return true;
