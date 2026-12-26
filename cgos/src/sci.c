@@ -1528,7 +1528,7 @@ static void rows_build(void)
 #endif
 }
 static int row_high(int i) { return rr[i].h; }
-static read_page_t res_page(void) { return (read_page_t){ nrr, VALUE_Y, VALUE_Y + WINDOW + 3, row_high }; }      /* (3: the gap under a line) */
+static read_page_t res_page(void) { return (read_page_t){ nrr, VALUE_Y, VALUE_Y + WINDOW + 3, row_high, false }; }      /* (3: the gap under a line) */
 static void draw_rows(void)
 {
     read_page_t const pg = res_page();
@@ -1607,7 +1607,7 @@ static bool read_page(char const *title, char const *const *page, char const *no
         n = nl;
     }
     bool home = false;
-    read_page_t const pg = { n, VALUE_Y, FR_H, line_high };
+    read_page_t const pg = { n, VALUE_Y, FR_H, line_high, false };
     key_wait_release();
     while(1) {
         os_clear();

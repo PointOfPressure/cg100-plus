@@ -759,7 +759,7 @@ void working_view(expr_t const *q, expr_t *const *work, int nwork)
         if(x > W) W = x;
     }
     wv_rows = L;
-    read_page_t const pg = { n, WV_BODY, FR_H + 3, wv_high };        /* (3: the gap under a line) */
+    read_page_t const pg = { n, WV_BODY, FR_H + 3, wv_high, false };        /* (3: the gap under a line) */
     int top = 0, hx = 0, maxx = W > WV_WIDTH ? W - WV_WIDTH : 0;
     wv_names = os_extras && nwork > 0 ? malloc(nwork * sizeof *wv_names) : NULL;      /* V110DAILY */
     key_wait_release();

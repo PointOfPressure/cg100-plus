@@ -8490,7 +8490,7 @@ row	250	112	sci_chem.c:2718	ln k Gradient
 row	250	135	sci_chem.c:2719	ln k Graph: Data
 row	250	428	sci_chem.c:2719	arrhenius ln k table plot graph activation energy
 row	250	187	sci_chem.c:2726	K of Another Equation
-row	250	151	sci_chem.c:2726	K, Other Equation
+row	250	151	sci_chem.c:2726	K of New Equation
 row	250	60	sci_chem.c:2729	pH and 
 row	250	455	sci_chem.c:2729	ph hydrogen ion concentration convert oh hydroxide
 row	250	163	sci_chem.c:2730	pH of a Strong Acid
@@ -12919,7 +12919,7 @@ row	250	120	sci_phys.c:2453	Point Charges
 row	250	151	sci_phys.c:2454	Closest Approach
 row	250	118	sci_phys.c:2455	Uniform Field
 row	250	171	sci_phys.c:2456	Deflected by Plates
-row	250	131	sci_phys.c:2456	Between Plates
+row	250	150	sci_phys.c:2456	Deflect by Plates
 row	250	149	sci_phys.c:2459	Capacitor: Q, V, E
 row	250	137	sci_phys.c:2460	Plate Capacitor
 row	250	178	sci_phys.c:2461	Capacitor Discharge

@@ -112,21 +112,22 @@ if 'lists' in PARTS:
         check('lists: ... its neighbours as they were, numbers %d' % nums, (a[24:72, :378] == b[24:72, :378]).all() and (a[96:, :378] == b[96:, :378]).all())
 
 if 'found' in PARTS:
-    ALSO = {'Salesperson (TSP)': 'Travelling Salesperson'}          # (its search's name, not its title)
+    ALSO = {'Salesperson (TSP)': 'Travelling Salesperson', 'Binary, Hex': 'Binary, Denary, Hex'}          # (search's names, where they are not the title)
     letters = lambda s: re.sub('[^A-Za-z]', '', s).lower()
-    def names(app, o, env, g):
+    def names(app, o, env, g, nums):
         """a topic's rows, and the title of the form behind each"""
-        ok, l = list_ok(app, o + ' DOWN' * g + ' EXE DOWN UP', 0, env, 0)
+        ok, l = list_ok(app, o + ' DOWN' * g + ' EXE DOWN UP', 0, env, nums)
+        env = dict(env, SIM_MENUNUM=1) if nums else env
         out = []
         for i in range(len(l)):
             at = o + ' DOWN' * g + ' EXE DOWN UP' + ' DOWN' * i
-            s = rows_of(sim(app, at, **env)[1], 18)[min(i, 6)][1]
+            s = rows_of(sim(app, at, **env)[1], 36 if nums else 18)[min(i, 6)][1]
             _, t = sim(app, at + ' EXE', **env)
             out.append((s, next((s for x, y, s in t if y == 24 and x < 5), '')))
         return out
-    L = [(n, app, o, env, g) for n, (app, o, env, k) in SUBJ.items() for g in range(k)]
+    L = [(n, app, o, env, g, nums) for n, (app, o, env, k) in SUBJ.items() for g in range(k) for nums in (0, 1)]
     J, forms = {}, 0
-    for (n, app, o, env, g), r in zip(L, pool.map(lambda a: names(*a[1:]), L)):
+    for (n, app, o, env, g, nums), r in zip(L, pool.map(lambda a: names(*a[1:]), L)):
         for short, full in r:
             forms += 1
             if short != full: J[short, full] = (n, env)
@@ -137,7 +138,7 @@ if 'found' in PARTS:
             if any(letters(n)[:14] in letters(s) for _, _, s in t for n in (full, short, ALSO.get(short, full)) if not s.startswith('Search:')): return True, k
         if not w: return True, 'only letters'
         return False, (w, full, [s for _, _, s in t][:12])
-    check('found: every form was opened', forms > 250, forms)
+    check('found: every form was opened', forms > 800, forms)
     par([('found: %s: "%s" finds %s' % (n, a, b), lambda a=a, b=b, e=e: found(a, b, e)) for (a, b), (n, e) in J.items()])
 
 # pages that are read: app, keys, whether the title is in the maths font at 0, 24, the end of the text's rows
@@ -237,7 +238,9 @@ if 'stays' in PARTS:
         ('a form (Moles)', 'chemistry', 'DOWN UP EXE EXE', 5, {}), ('a form (Computer Science)', 'computing', 'DOWN DOWN EXE EXE TOOLS EXE', 5, {}),
         ('Physical Constants', 'os', 'HOME SQRT DOWN EXE EXE', 9, {}), ('Binomial tables', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE EXE RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 4, dict(SIM_BOARD=1)),
         ('Random Numbers', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN DOWN EXE', 6, dict(SIM_BOARD=1)),
-        ('the topics of Physics', 'physics', 'DOWN UP', 12, {}))])
+        ('the topics of Physics', 'physics', 'DOWN UP', 12, {}),
+        ('a table wider than the screen (Sort a List)', 'computing', 'DOWN UP DOWN DOWN DOWN EXE DOWN UP EXE TOOLS EXE UP EXE', 3, {}),
+        ('another (Game as Linear Prog.)', *SUBJ['discrete'][:1], SUBJ['discrete'][1] + ' DOWN DOWN DOWN DOWN EXE DOWN UP DOWN EXE TOOLS EXE UP EXE', 3, {}))])
 
 if 'place' in PARTS:
     def again(app, keys, more, back, **e):

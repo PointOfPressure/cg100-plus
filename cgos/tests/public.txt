@@ -18,11 +18,10 @@ cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
-critgraphfixtest 556 16 22 image
-crithomefixtest 229 0 8
+critgraphfixtest 556 16 19 image
+crithomefixtest 231 0 9
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 5 image
-crithomefixtest 231 0 9
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -244,6 +243,7 @@ v200notefindtest 48 0 5
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
 v200qpicstest 412 0 12
+v200readingtest 1207 0 201
 v200realtest 0 45 0 image
 v200screenemu 0 37 0 emulator
 v200screentest 82 0 18

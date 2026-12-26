@@ -5385,7 +5385,7 @@ static void draw_result(void)
     m2_lower = lw;
 }
 static int rl_high(int i) { return rl[i].h; }
-static read_page_t res_page(void) { return (read_page_t){ rl_n, VALUE_Y, VALUE_Y + WINDOW + 2, rl_high }; }
+static read_page_t res_page(void) { return (read_page_t){ rl_n, VALUE_Y, VALUE_Y + WINDOW + 2, rl_high, false }; }
 static void draw_result_(void)
 {
     xblank();
