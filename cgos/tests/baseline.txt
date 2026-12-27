@@ -303,3 +303,4 @@ v210notestest 159 159
 v210notesemutest 9 9
 v210landtest 22 22
 v210newcoretest 64 64
+chemteststest 31 31

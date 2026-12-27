@@ -306,3 +306,4 @@ wa1test 614 0 59
 wk1test 39 0 1
 worktest 77 10 3 image
 wronganstest 137 0 16
+chemteststest 31 0 2
