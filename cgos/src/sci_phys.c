@@ -11,6 +11,16 @@
 #define CONST SF_HIDE | SF_DEF | SF_EXACT | SF_3       /* a constant: off the form, in the working */
 #define EXACT SF_HIDE | SF_DEF | SF_EXACT       /* one of more than 3 figures */
 #define GIVEN SF_DEF | SF_EXACT | SF_POS        /* one that is on the form, to change */
+/* The data sheet (sci.h, HOW TO ADD A BOARD). First value: AQA's Data and Formulae Booklet (7408), pages 1 and 2; a board whose sheet has another
+   gets a line of its own under it, with the sheet and the page */
+enum { K_c = 1, K_h, K_e, K_G, K_eps, K_g, K_me, K_mn, K_R, K_NA, K_k, K_SB, K_WIEN, K_mpu, K_mnu, K_meu, K_MEV };
+static sci_const_t const consts[] = {
+    { K_c, 0, 3e8 }, { K_h, 0, 6.63e-34 }, { K_e, 0, 1.6e-19 }, { K_G, 0, 6.67e-11 }, { K_eps, 0, 8.85e-12 }, { K_g, 0, 9.81 },
+    { K_me, 0, 9.11e-31 }, { K_mn, 0, 1.67e-27 },                          /* an electron, a nucleon (kg) */
+    { K_R, 0, 8.31 }, { K_NA, 0, 6.02e23 }, { K_k, 0, 1.38e-23 }, { K_SB, 0, 5.67e-8 }, { K_WIEN, 0, 2.9e-3 },
+    { K_mpu, 0, 1.00728 }, { K_mnu, 0, 1.00867 }, { K_meu, 0, 5.5e-4 },    /* proton, neutron, electron (u) */
+    { K_MEV, 0, 931.5 },                                                   /* MeV for 1 u */
+    { 0 } };
 #define COUNT SF_SOFT | SF_EXACT | SF_POS | SF_WHOLE     /* how many: empty is .def, and it can be what is asked */
 #define DG "\x9c"
 #define al_ "\xe6\x40"
@@ -32,13 +42,13 @@
 #define s1_ "\xe5\xd1"
 #define s2_ "\xe5\xd2"
 
-#define C_C { 'c', "Speed of light", "c", U_V, CONST, .def = 3e8 }
-#define C_H { 'h', "Planck constant", "h", U_JS, CONST, .def = 6.63e-34 }
-#define C_E { 'e', "Electron charge", "e", U_Q, CONST, .def = 1.6e-19 }
-#define C_G { 'G', "Gravitational constant", "G", NULL, CONST, .def = 6.67e-11 }
-#define C_Z { 'z', "Permittivity", ep_ s0_, NULL, CONST, .def = 8.85e-12 }
+#define C_C { 'c', "Speed of light", "c", U_V, CONST, .k = K_c }
+#define C_H { 'h', "Planck constant", "h", U_JS, CONST, .k = K_h }
+#define C_E { 'e', "Electron charge", "e", U_Q, CONST, .k = K_e }
+#define C_G { 'G', "Gravitational constant", "G", NULL, CONST, .k = K_G }
+#define C_Z { 'z', "Permittivity", ep_ s0_, NULL, CONST, .k = K_eps }
 #define SAY_g .say = "g used: %s N kg" S_1 " (Earth: 9.81)"
-#define C_g { 'g', "g", "g", U_g, GIVEN | SF_3, .def = 9.81, SAY_g }
+#define C_g { 'g', "g", "g", U_g, GIVEN | SF_3, .k = K_g, SAY_g }
 
 static sci_unit_t const U_T[] = { { "s", 1, 0 }, { "ms", 1e-3, 0 }, { mu_ "s", 1e-6, 0 }, { "ns", 1e-9, 0 }, { "min", 60, 0 }, { "h", 3600, 0 }, { "days", 86400, 0 }, { "years", 31557600, 0 }, { 0 } };
 static sci_unit_t const U_V[] = { { "m s" S_1, 1, 0 }, { "km h" S_1, 1 / 3.6, 0 }, { "km s" S_1, 1e3, 0 }, { "mm s" S_1, 1e-3, 0 }, { "c", 3e8, 0 }, { "cm s" S_1, 1e-2, 0 }, { 0 } };
@@ -146,7 +156,7 @@ static void particle(void)
 #define PARTICLE_N "Electron|Proton|Alpha particle|Neutron|Another"
 #define P_M { 'm', "Mass", "m", U_MK, SF_POS, .when = 'X', .on = 8 }
 #define P_Q { 'q', "Charge", "Q", U_Q, 0, 5, .lo = -1e-6f, .hi = 1e-6f, .when = 'X', .on = 8 }
-#define LIGHT 3e8
+#define LIGHT sci_k(K_c)
 static bool too_fast(char v)                /* sci_fail when a speed worked out without relativity is impossible */
 {
     double x = sci_v(v);
@@ -436,8 +446,8 @@ static sci_field_t const spec_f[] = {
     { 'Q', "Charge", "Q", U_Q, 0, .lo = -1e-6f, .hi = 1e-6f },
     { 'm', "Mass", "m", U_MK, SF_POS, .lo = 1e-31f, .hi = 1e-20f },
     { 'S', "Specific charge", "specific charge", U_SC },
-    { 'F', "Field that holds it up", "E", U_EF, SF_POS, .when = 'X', .on = 6 }, { 'g', "g", "g", U_g, CONST, .def = 9.81 },
-    C_E, { 'u', "Mass of a nucleon", "m(nucleon)", U_MK, CONST, .def = 1.67e-27 },
+    { 'F', "Field that holds it up", "E", U_EF, SF_POS, .when = 'X', .on = 6 }, { 'g', "g", "g", U_g, CONST, .k = K_g },
+    C_E, { 'u', "Mass of a nucleon", "m(nucleon)", U_MK, CONST, .k = K_mn },
 };
 static char const *const spec_e[] = { "X0:Q=Z*e", "X1:Q=n*e", "X0:m=A*u", "X1:m=A*u", "S=Q/m", "F=g/abs(S)", 0 };
 static bool specific(void)                  /* counts alone are values too here */
@@ -457,7 +467,7 @@ static bool specific(void)                  /* counts alone are values too here 
     if(x < 2 && !sci_has('Q') && !sci_has('m') && !sci_has('S')) {
         char k = x ? 'n' : 'Z';
         if(!sci_has(k) || !sci_has('A')) return sci_fail("Not enough values", x ? "Fill in the charge and A" : "Fill in Z and A");
-        double q = sci_v(k) * 1.6e-19, m = sci_v('A') * 1.67e-27;
+        double q = sci_v(k) * sci_k(K_e), m = sci_v('A') * sci_k(K_mn);
         sci_line("Q=%s" S_X "1.60" S_X "10\xe5\xcc\xe5\xc1\xe5\xc9=%s C", sci_n(sci_v(k), 0), sci_n(q, 0));
         sci_line("m=%s" S_X "1.67" S_X "10\xe5\xcc\xe5\xc2\xe5\xc7=%s kg", sci_n(sci_v('A'), 0), sci_n(m, 0));
         sci_line("Specific charge=" SFRAC("Q", "m") "=" SFRAC("%s", "%s") "=%s C kg" S_1, sci_n(q, 0), sci_n(m, 0), sci_n(q / m, 0));
@@ -525,7 +535,7 @@ static sci_field_t const phot_f[] = {
     { 'L', "Wavelength", la_, SU_LEN, SF_POS, 4 }, { 'f', "Frequency", "f", U_F_, SF_POS },
     { 'E', "Photon energy", "E", U_EV, SF_POS, .hi = 1e-8f }, { 'V', "Voltage of an LED", "V", U_VT, SF_POS | SF_STEP, .ph = "(that just lights it)" }, { 'p', "Photon momentum", "p", U_P, SF_POS, .hi = 1e-15f },
     { 'P', "Power of the light", "P", U_W, SF_POS }, { 'n', "Photons per second", "n", U_PS, SF_POS },
-    { 'h', "Planck constant h", "h", U_JS, GIVEN | SF_3, .def = 6.63e-34, .lo = 5e-34f, .hi = 8e-34f }, C_C, C_E,
+    { 'h', "Planck constant h", "h", U_JS, GIVEN | SF_3, .k = K_h, .lo = 5e-34f, .hi = 8e-34f }, C_C, C_E,
 };
 static char const *const phot_e[] = { "f=c/L", "E=e*V", "E=h*f", "p=h/L", "n=P/E", 0 };
 
@@ -534,12 +544,12 @@ static sci_field_t const pe_f[] = {
     { 'W', "Work function " ph_, ph_, U_EV, SF_POS, 1, .lo = 1e-19f, .hi = 2e-18f }, { 'F', "Threshold frequency", "f" s0_, U_F_, SF_POS },
     { 'K', "Maximum KE", "Ek(max)", U_EV, SF_GE0, .hi = 1e-15f }, { 'V', "Stopping potential", "Vs", U_VT, SF_GE0 }, { 'v', "Maximum speed", "v", U_V, SF_GE0 },
     { 'I', "Photocurrent", "I", U_A, SF_POS, 2 }, { 'n', "Electrons per second", "n", U_PS, SF_POS },
-    C_H, C_C, C_E, { 'm', "Electron mass", "m", U_MK, CONST, .def = 9.11e-31 },
+    C_H, C_C, C_E, { 'm', "Electron mass", "m", U_MK, CONST, .k = K_me },
 };
 static char const *const pe_e[] = { "f=c/L", "E=h*f", "W=h*F", "E=W+K", "K=e*V", "K=m*v^2/2", "I=n*e", 0 };
 static bool photoelectric(void)
 {
-    double h = 6.63e-34, E = sci_has('E') ? sci_v('E') : sci_has('f') ? h * sci_v('f') : sci_has('L') ? h * LIGHT / sci_v('L') : NAN,
+    double h = sci_k(K_h), E = sci_has('E') ? sci_v('E') : sci_has('f') ? h * sci_v('f') : sci_has('L') ? h * LIGHT / sci_v('L') : NAN,
         W = sci_has('W') ? sci_v('W') : sci_has('F') ? h * sci_v('F') : NAN;
     if(E < W * (1 - 1e-9) && !sci_has('K') && !sci_has('V') && !sci_has('v')) {
         sci_conv("LfEWF");
@@ -563,7 +573,7 @@ static sci_field_t const dbr_f[] = {
     { 'X', "Particle", NULL, NULL, 0, .opts = PARTICLE_N },
     { 'm', "Mass", "m", U_MK, SF_POS, .when = 'X', .on = 16 }, { 'q', "Charge", "Q", U_Q, 0, 5, .lo = -1e-6f, .hi = 1e-6f, .when = 'X', .on = 16 },
     { 'V', "Accelerated through", "V", U_VT, SF_POS, .lo = 0.001f, .hi = 1e7f, .when = 'X', .on = 23 }, { 'K', "Kinetic energy", "Ek", U_EV, SF_POS }, { 'v', "Speed", "v", U_V, SF_POS },
-    { 'p', "Momentum", "p", U_P, SF_POS }, { 'L', "de Broglie wavelength", la_, SU_LEN, SF_POS }, { 'h', "Planck constant", "h", U_JS, GIVEN | SF_3, .def = 6.63e-34 },
+    { 'p', "Momentum", "p", U_P, SF_POS }, { 'L', "de Broglie wavelength", la_, SU_LEN, SF_POS }, { 'h', "Planck constant", "h", U_JS, GIVEN | SF_3, .k = K_h },
 };
 static char const *const dbr_e[] = { "K=q*V", "K=m*v^2/2", "p=m*v", "L=h/p", 0 };
 static sci_field_t const pair_f[] = {
@@ -981,7 +991,7 @@ static sci_field_t const proj_f[] = {
     { 'e', "Time to some point", "t(point)", U_T, SF_POS, .when = 'X', .on = 4 }, { 'Y', "Its height", "y(point)", SU_LEN, 0, .ph = "(above the launch)", .when = 'X', .on = 4 }, { 'Z', "Its distance along", "x(point)", SU_LEN, SF_POS, .when = 'X', .on = 4 },
     { 'v', "Speed when it lands", "v", U_V, SF_POS }, { 'B', "Angle below horizontal", al_, U_DEG, SF_POS },
     { 'x', "Horizontal velocity", "ux", U_V, SF_POS | SF_STEP, .when = 'X', .on = 4 }, { 'y', "Vertical at launch", "uy", U_V, SF_POS | SF_STEP, .when = 'X', .on = 4 },
-    { 'w', "Vertical when it lands", "vy", U_V, SF_POS | SF_STEP }, { 'g', "g (or acceleration)", "g", U_a, GIVEN | SF_3, .def = 9.81, .say = "Acceleration used: %s m s" S_2 },
+    { 'w', "Vertical when it lands", "vy", U_V, SF_POS | SF_STEP }, { 'g', "g (or acceleration)", "g", U_a, GIVEN | SF_3, .k = K_g, .say = "Acceleration used: %s m s" S_2 },
 };
 static char const *const proj_e[] = {
     "X1:h=g*t^2/2", "X1:R=U*t", "X1:w=g*t", "X1:v=sqrt(U^2+w^2)", "X1:w=U*tan(B)",
@@ -1142,7 +1152,7 @@ static char const *const dens_e[] = { "W=m*g", "X1:V=pi*d^2*l/4", "X2:V=pi*d^3/6
 static sci_field_t const pres_f[] = {
     { 'X', "Pressure of", NULL, NULL, 0, .opts = "a force on an area|a depth of liquid" }, { 'p', "Pressure", "p", U_GP, SF_POS },
     { 'F', "Force", "F", U_F, SF_POS }, { 'A', "Area", "A", U_AR, SF_POS }, { 'D', "Density of liquid", rh_, U_D, SF_POS, .when = 'X', .on = 2, .lo = 100, .hi = 3e4f }, { 'h', "Depth", "h", SU_LEN, SF_POS, .when = 'X', .on = 2 },
-    { 'g', "g", "g", U_g, GIVEN | SF_3, .def = 9.81, .when = 'X', .on = 2, SAY_g },
+    { 'g', "g", "g", U_g, GIVEN | SF_3, .k = K_g, .when = 'X', .on = 2, SAY_g },
 };
 static char const *const pres_e[] = { "p=F/A", "X1:p=h*D*g", 0 };
 
@@ -1371,7 +1381,7 @@ static sci_field_t const pend_f[] = {
     { 'X', "It is", NULL, NULL, 0, .opts = "a simple pendulum|a mass on a spring" },
     { 'l', "Length of pendulum", "l", SU_LEN, SF_POS, .when = 'X', .on = 1 }, { 'm', "Mass", "m", SU_KG, SF_POS, .when = 'X', .on = 2 }, { 'k', "Stiffness k", "k", U_KM, SF_POS, .when = 'X', .on = 2 },
     { 'x', "Its extension at rest", D_ "L", SU_LEN, SF_POS, .when = 'X', .on = 2, .hi = 10 }, { 'T', "Period", "T", U_T, SF_POS }, { 'f', "Frequency", "f", U_F_, SF_POS }, { 'A', "Amplitude", "A", SU_LEN, SF_POS | SF_IN }, { 'w', "Angular frequency", om_, U_OM, SF_POS | SF_STEP }, { 'v', "Maximum speed", "v(max)", U_V, SF_POS }, { 'a', "Maximum acceleration", "a(max)", U_a, SF_POS },
-    { 'n', "Oscillations timed", "n", NULL, SF_POS | SF_EXACT | SF_IN }, { 't', "in time", "t", U_T, SF_POS | SF_IN }, { 'g', "g", "g", U_g, SF_SOFT | SF_POS | SF_EXACT | SF_3, .def = 9.81, .ph = "(Earth: 9.81)", .say = "g taken: 9.81 N kg" S_1 " (Earth)" },
+    { 'n', "Oscillations timed", "n", NULL, SF_POS | SF_EXACT | SF_IN }, { 't', "in time", "t", U_T, SF_POS | SF_IN }, { 'g', "g", "g", U_g, SF_SOFT | SF_POS | SF_EXACT | SF_3, .k = K_g, .ph = "(Earth: 9.81)", .say = "g taken: 9.81 N kg" S_1 " (Earth)" },
 };
 static char const *const pend_e[] = { "T=t/n", "f=1/T", "X0:T=2*pi*sqrt(l/g)", "X1:k*x=m*g", "X1:T=2*pi*sqrt(m/k)", "X1:T=2*pi*sqrt(x/g)", "w=2*pi/T", "v=w*A", "a=w^2*A", 0 };
 
@@ -1411,7 +1421,7 @@ static bool mix_heat(void)
 static sci_field_t const gas_f[] = {
     { 'p', "Pressure", "p", SU_PRES, SF_POS, .lo = 200, .hi = 1e10f }, { 'V', "Volume", "V", U_VO, SF_POS, .hi = 200 }, { 'T', "Temperature", "T", SU_TEMP, SF_POS }, { 'n', "Moles", "n", SU_MOL, SF_POS },
     { 'N', "Number of molecules", "N", NULL, SF_POS }, { 'm', "Mass of gas", "m", SU_KG, SF_POS }, { 'M', "Molar mass", "M", U_MM, SF_POS, .lo = 9e-4f, .hi = 1 }, { 'D', "Density", rh_, U_D, SF_POS }, { 'P', "Then p changes to", "p" s2_, SU_PRES, SF_POS | SF_IN }, { 'l', "Moles let in or out", D_ "n", SU_MOL, SF_POS }, { 'k', "Mass let in or out", D_ "m", SU_KG, SF_POS },
-    { 'R', "Gas constant", "R", NULL, CONST, .def = 8.31 }, { 'A', "Avogadro constant", "NA", NULL, CONST, .def = 6.02e23 },
+    { 'R', "Gas constant", "R", NULL, CONST, .k = K_R }, { 'A', "Avogadro constant", "NA", NULL, CONST, .k = K_NA },
 };
 static char const *const gas_e[] = { "n=N/A", "n=m/M", "D=m/V", "p*V=n*R*T", "p*M=D*R*T", "l=abs(P-p)*V/(R*T)", "M=k/l", 0 };
 
@@ -1427,7 +1437,7 @@ static sci_field_t const kin_f[] = {
     { 'T', "Temperature", "T", SU_TEMP, SF_POS }, { 'E', "Mean KE of a molecule", "Ek", U_EV, SF_POS }, { 'M', "Molar mass", "M", U_MM, SF_POS, .lo = 9e-4f, .hi = 1 }, { 'm', "Mass of a molecule", "m", U_MK, SF_POS },
     { 'c', "rms speed", "c(rms)", U_V, SF_POS, .lo = 1, .hi = 1e7f }, { 'p', "Pressure", "p", SU_PRES, SF_POS }, { 'D', "Density", rh_, U_D, SF_POS }, { 'V', "Volume", "V", U_VO, SF_POS },
     { 'N', "Number of molecules", "N", NULL, SF_POS }, { 'n', "Moles", "n", SU_MOL, SF_POS }, { 'U', "Internal energy", "U", U_J, SF_POS },
-    { 'k', "Boltzmann constant", "k", NULL, CONST, .def = 1.38e-23 }, { 'A', "Avogadro constant", "NA", NULL, CONST, .def = 6.02e23 },
+    { 'k', "Boltzmann constant", "k", NULL, CONST, .k = K_k }, { 'A', "Avogadro constant", "NA", NULL, CONST, .k = K_NA },
 };
 static char const *const kin_e[] = { "m=M/A", "n=N/A", "E=3*k*T/2", "E=m*c^2/2", "p=D*c^2/3", "p*V=2*N*E/3", "U=N*E", 0 };
 
@@ -1449,7 +1459,7 @@ static bool with_body(void)
         bool other = false;
         for(char const *p = "gFVEvTw"; *p; p++) other |= sci_has(*p);
         if(!other) {
-            double M = sci_v('M'), r = sci_v('R'), g = 6.67e-11 * M / r / r, V = -6.67e-11 * M / r;
+            double M = sci_v('M'), r = sci_v('R'), g = sci_k(K_G) * M / r / r, V = -sci_k(K_G) * M / r;
             sci_line("At the surface r is its radius; G=6.67" S_X "10\xe5\xcc\xe5\xc1\xe5\xc1");
             sci_line("g=" SFRAC("GM", "r\4" "2\2") "=%s N kg" S_1, sci_n(g, 3));
             sci_line("V=-" SFRAC("GM", "r") "=%s J kg" S_1, sci_n(V, 3));
@@ -1463,7 +1473,7 @@ static bool with_body(void)
     }
     if(sci_arg && sci_has('g') && sci_has('R') && (sci_has('M') || sci_opt('X')) && !sci_has('r') && !sci_has('h')) {
         /* g as well as the mass and radius: the g at the surface, or a height is to be found from it */
-        double s = 6.67e-11 * sci_v('M') / pow(sci_v('R'), 2), q = sci_v('g') / s;
+        double s = sci_k(K_G) * sci_v('M') / pow(sci_v('R'), 2), q = sci_v('g') / s;
         char t[80];
         snprintf(t, sizeof t, "M and R give g=%s at the surface", sci_n(s, 3));
         if(q > 1.02) return sci_fail("The values don't agree", t);
@@ -1687,7 +1697,7 @@ static sci_field_t const far_f[] = {
     { 'G', "Gradient of B, distance", D_ "B/" D_ "x", U_TM, SF_POS, .when = 'X', .on = 8 },
     { 'b', "Flux density", "B", U_B, SF_POS, .when = 'X', .on = 6, .hi = 50 }, { 'a', "Field to the motion", th_, U_DEG, SF_SOFT | SF_POS, .def = 90, .ph = "(empty: 90" DG ")", .when = 'X', .on = 6, .say = "The field taken at 90" DG " to the motion" }, { 'l', "Length of wire", "l", SU_LEN, SF_POS, .when = 'X', .on = 6 }, { 'v', "Its speed", "v", U_V, SF_POS, .when = 'X', .on = 10 },
     { 'h', "Height it falls", "h", SU_LEN, SF_POS, .when = 'X', .on = 4 }, { 't', "Time it takes", D_ "t", U_T, SF_POS, .when = 'X', .on = 5 },
-    { 'E', "Induced emf", ep_, U_VT, SF_POS }, { 'R', "Resistance", "R", U_O, SF_POS, .ph = "(of the circuit)" }, { 'I', "Induced current", "I", U_A, SF_POS }, { 'g', "g", "g", U_g, GIVEN | SF_3, .def = 9.81, .when = 'X', .on = 4, SAY_g },
+    { 'E', "Induced emf", ep_, U_VT, SF_POS }, { 'R', "Resistance", "R", U_O, SF_POS, .ph = "(of the circuit)" }, { 'I', "Induced current", "I", U_A, SF_POS }, { 'g', "g", "g", U_g, GIVEN | SF_3, .k = K_g, .when = 'X', .on = 4, SAY_g },
 };
 static char const *const far_e[] = { "X0:A=pi*D^2/4", "X3:A=pi*D^2/4", "X0:f=A*abs(C-B)", "X0:E=N*f/t", "X1:E=b*l*v*sin(a)", "X2:t=sqrt(2*h/g)", "X2:E=b*l*h*sin(a)/t", "X3:E=N*A*G*v", "E=I*R", "X0:?B:B=C+f/A", "X0:?C:C=B-f/A", 0 };
 static bool induced(void)
@@ -1779,7 +1789,7 @@ static bool half_life(void)
 
 static sci_field_t const act_f[] = {
     { 'A', "Activity", "A", U_BQ, SF_POS }, { 'N', "Number of nuclei", "N", NULL, SF_POS }, { 'l', "Decay constant", la_, U_PS, SF_POS }, { 'T', "Half-life", "T\xe5\xc1/\xe5\xd2", U_T, SF_POS },
-    { 'm', "Mass of the isotope", "m", SU_KG, SF_POS, 1 }, { 'M', "Its molar mass", "M", U_MM, SF_POS, 1, .lo = 9e-4f, .hi = 0.4f }, { 'E', "Energy of a decay", "E", U_EV, SF_POS, 3, .hi = 1e-10f }, { 'P', "Power of the source", "P", U_W, SF_POS }, { 'L', "Avogadro constant", "NA", NULL, CONST, .def = 6.02e23 },
+    { 'm', "Mass of the isotope", "m", SU_KG, SF_POS, 1 }, { 'M', "Its molar mass", "M", U_MM, SF_POS, 1, .lo = 9e-4f, .hi = 0.4f }, { 'E', "Energy of a decay", "E", U_EV, SF_POS, 3, .hi = 1e-10f }, { 'P', "Power of the source", "P", U_W, SF_POS }, { 'L', "Avogadro constant", "NA", NULL, CONST, .k = K_NA },
 };
 static char const *const act_e[] = { "T=ln(2)/l", "N=m*L/M", "A=l*N", "P=A*E", 0 };
 
@@ -1799,14 +1809,14 @@ static bool inverse_sq(void)
 static sci_field_t const nrad_f[] = {
     { 'A', "Nucleons A", "A", NULL, SF_POS | SF_WHOLE | SF_EXACT }, { 'R', "Its radius", "R", U_FM, SF_POS, 1, .lo = 3e-16f, .hi = 3e-14f }, { 'r', "R" s0_, "R" s0_, U_FM, SF_POS, 1, .ph = "(in the question)" },
     { 'B', "Nucleons, another one", "A" s2_, NULL, SF_POS | SF_WHOLE | SF_EXACT }, { 'S', "Radius of that one", "R" s2_, U_FM, SF_POS, 1 }, { 'D', "Density of nucleus", rh_, U_D, SF_POS },
-    { 'u', "Mass of a nucleon", "m", U_MK, CONST, .def = 1.67e-27 },
+    { 'u', "Mass of a nucleon", "m", U_MK, CONST, .k = K_mn },
 };
 static char const *const nrad_e[] = { "R=r*A^(1/3)", "S=r*B^(1/3)", "D=3*u/(4*pi*r^3)", 0 };
 
 static sci_field_t const bind_f[] = {
     { 'Z', "Protons Z", "Z", NULL, SF_POS | SF_WHOLE | SF_EXACT }, { 'A', "Nucleons A", "A", NULL, SF_POS | SF_WHOLE | SF_EXACT }, { 'X', "The mass is of", NULL, NULL, SF_ASK, .opts = "(choose)|the nucleus|the whole atom" }, { 'M', "Mass", "M", U_u, SF_POS, .lo = 0.9f, .hi = 400 },
     { 'D', "Mass defect", D_ "m", U_u, SF_POS }, { 'E', "Binding energy", "BE", U_MEV, SF_POS }, { 'B', "BE per nucleon", "BE/A", U_MEV, SF_POS },
-    { 'p', "Proton mass", "mp", U_u, EXACT, .def = 1.00728 }, { 'n', "Neutron mass", "mn", U_u, EXACT, .def = 1.00867 }, { 'e', "Electron mass", "me", U_u, EXACT, .def = 5.5e-4 }, { 'u', "Energy of 1 u", "931.5", NULL, EXACT, .def = 931.5 },
+    { 'p', "Proton mass", "mp", U_u, EXACT, .k = K_mpu }, { 'n', "Neutron mass", "mn", U_u, EXACT, .k = K_mnu }, { 'e', "Electron mass", "me", U_u, EXACT, .k = K_meu }, { 'u', "Energy of 1 u", "931.5", NULL, EXACT, .k = K_MEV },
 };
 static char const *const bind_e[] = { "X1:D=Z*p+(A-Z)*n-M", "X2:D=Z*(p+e)+(A-Z)*n-M", "E=D*u", "B=E/A", 0 };
 static bool binding(void)
@@ -1936,7 +1946,7 @@ static char const *const brig_e[] = { "R=2.51^(a-b)", 0 };
 
 static sci_field_t const star_f[] = {
     { 'L', "Peak wavelength", la_ "(max)", SU_LEN, SF_POS, 4, .lo = 1e-12f, .hi = 1 }, { 'T', "Surface temperature", "T", SU_TEMP, SF_POS, .lo = 100, .hi = 1e9f }, { 'r', "Radius", "r", U_AS, SF_POS, .lo = 5e3f, .hi = 1e13f }, { 'A', "Surface area", "A", U_AR, SF_POS | SF_STEP }, { 'P', "Power output", "P", U_W, SF_POS },
-    { 'd', "Distance from Earth", "d", U_AS, SF_POS, .lo = 1e7f, .hi = 1e28f }, { 'I', "Intensity at Earth", "I", U_IN, SF_POS }, { 's', "Stefan constant", si_, NULL, CONST, .def = 5.67e-8 }, { 'w', "Wien constant", "0.0029", NULL, CONST, .def = 2.9e-3 },
+    { 'd', "Distance from Earth", "d", U_AS, SF_POS, .lo = 1e7f, .hi = 1e28f }, { 'I', "Intensity at Earth", "I", U_IN, SF_POS }, { 's', "Stefan constant", si_, NULL, CONST, .k = K_SB }, { 'w', "Wien constant", "0.0029", NULL, CONST, .k = K_WIEN },
 };
 static char const *const star_e[] = { "L*T=w", "A=4*pi*r^2", "P=s*A*T^4", "I=P/(4*pi*d^2)", 0 };
 static sci_field_t const star2_f[] = {
@@ -2217,7 +2227,7 @@ static bool millikan(void)
             double x = f == 'm' ? Q * V / d / g : f == 'd' ? Q * V / m / g : f == 'V' ? m * g * d / Q : m * g * d / V;
             sci_line(f == 'm' ? "m=" SFRAC("QV", "gd") "=%s kg" : f == 'd' ? "d=" SFRAC("QV", "mg") "=%s m" : f == 'V' ? "V=" SFRAC("mgd", "Q") "=%s V" : "Q=" SFRAC("mgd", "V") "=%s C", sci_n(x, 0));
             sci_ans_in(f, NULL, x);
-            if(f == 'Q') { sci_ans("Charge in e", x / 1.6e-19, "", 0); sci_check("The nearest whole number of e: %s", sci_n(round(x / 1.6e-19), 0)); }
+            if(f == 'Q') { sci_ans("Charge in e", x / sci_k(K_e), "", 0); sci_check("The nearest whole number of e: %s", sci_n(round(x / sci_k(K_e)), 0)); }
             return true;
         }
     }
@@ -2264,7 +2274,7 @@ static bool light(void)
         sci_ans_in('f', "Dark again at", 3 * sci_v('f'));
         return true;
     }
-    double c = 1 / sqrt(4e-7 * M_PI * 8.85e-12);
+    double c = 1 / sqrt(4e-7 * M_PI * sci_k(K_eps));
     sci_line("c=" SFRAC("1", "\3" mu_ s0_ ep_ s0_ "\2"));
     sci_line("=" SFRAC("1", "\3" "4" pi_ S_X "10\xe5\xcc\xe5\xc7" S_X "8.85" S_X "10\xe5\xcc\xe5\xc1\xe5\xc2" "\2") "=%s m s" S_1, sci_n(c, 5));
     sci_line("The booklet's c is 3.00" S_X "10\xe5\xc8 m s" S_1 ": they agree to 3 figures, so light is an electromagnetic wave");
@@ -2534,5 +2544,5 @@ static sci_group_t const groups[] = {
     SCI_GROUP("Circular Motion, SHM", circular, .list = "Circular and SHM"), SCI_GROUP("Thermal Physics", thermal), SCI_GROUP("Gravity, Electric Fields", fields, .list = "Gravity, E Fields"), SCI_GROUP("Capacitors", capac), SCI_GROUP("Magnetic Fields, AC", magnet, .list = "Magnetism, AC"), SCI_GROUP("Nuclear Physics", nuclear),
     SCI_GROUP("Astrophysics", astro), SCI_GROUP("Medical Physics", medic), SCI_GROUP("Engineering", engin), SCI_GROUP("Turning Points", turning), SCI_GROUP("Electronics", electro),
 };
-sci_subject_t const sci_phys = { "Physics", groups, N_(groups) };
+sci_subject_t const sci_phys = { "Physics", groups, N_(groups), .k = consts };
 SCI_KEEP(sci_phys);

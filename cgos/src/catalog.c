@@ -3032,14 +3032,18 @@ static struct {
     kept_t m[SCI_MOST / 256 + 1];                           /* (256 rows each) */
     uint8_t whose[SCI_MOST];                                /* sci_owner: asked for every row at every letter */
 } *has;                                                     /* (on the heap from the first search on) */
+static int sci_read;                        /* counts that: what was kept of their words is of no use then */
 static void sci_rows_same(void)             /* a part put there since: its rows have their names now */
 {
     static int was = -1;
-    int now = cs_count();
-    for(int s = 0; s < NSJ; s++) now = now << 1 | subjects[s].there();
-    if(now == was) return;
+    static int boards;                      /* ... or another exam board: other forms, names and words */
+    int now = cs_count(), bd = 0;
+    for(int s = 0; s < NSJ; s++) { now = now << 1 | subjects[s].there(); bd = bd << 3 | subject_board(s); }
+    if(now == was && bd == boards) return;
     if(was < 0) has = malloc(sizeof *has);
     was = now;
+    boards = bd;
+    sci_read++;
     if(!has) return;
     memset(has, 0, sizeof *has);
     int const b = sci_first(&sci_bio), p = sci_first(&sci_phys), g = sci_first(&sci_gcse), f = sci_count();       /* (as sci_owner, which asks each time) */
@@ -3179,7 +3183,8 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
     if(all > SCI_MOST) all = SCI_MOST;
     static struct { char typed[24], read[32]; } was[8];     /* the words before the one being typed: read once, not at each letter */
     static find_t const *was_scope;
-    if(was_scope != scope) { was_scope = scope; memset(was, 0, sizeof was); }
+    static int was_read;
+    if(was_scope != scope || was_read != sci_read) { was_scope = scope; was_read = sci_read; memset(was, 0, sizeof was); }
     int j = 0;
     for(char const *p = raw; next_word(&p, w); j++) {
         bool known = strlen(w) < 5 || stop_word(w), keep_it = !known && j < 8 && strlen(w) < sizeof was->typed;
@@ -3961,6 +3966,8 @@ static __attribute__((noinline)) int begin_rows(char const *q, uint16_t *found, 
     if(types && !own) return n;
     if(home) row += hs_elements() + 1;
     sci_rows_same();
+    static int was_read;
+    if(was_read != sci_read) { was_read = sci_read; memset(bg_last.seen, 0, sizeof bg_last.seen); }
     unsigned const c = (unsigned)bq.w[0][0] - 'a';
     int const forms = sci_count();
     for(int i = 0, all = sci_all(), at = 0; i < all && at < BEGIN_SCI && (home || own || most > 2); i++) {
@@ -4927,7 +4934,7 @@ bool catalog_open_link(char const *link)
         for(int t = 0; t < XS_N; t++) if(!strcmp(xq_solve_name(t), w)) return xq_solve_only(t);
     }
     else for(int i = 0; i < sci_all(); i++) if(i < sci_count() || i >= sci_count() + NSJ) {
-        if(!strcmp(sci_name(i, &(char const *){ 0 }), w)) return sci_pick(sci_item(i));
+        if(!strcmp(sci_name(i, &(char const *){ 0 }), w) || (i < sci_count() && !strcmp(sci_known(i), w))) return sci_pick(sci_item(i));
     }
     popup_tip = true;
     popup_message("Can't open this", "It isn't installed", os_clear);

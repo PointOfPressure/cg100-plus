@@ -16,8 +16,7 @@ static char const *text_of(int s)
 {
     if(all[s]) return all[s];
     int *l = &all_len[s];
-    all[s] = s == NS_CHEM ? PART_TEXTS(sci_chem_notes, l) : s == NS_BIO ? PART_TEXTS(sci_bio_notes, l) : s == NS_PHYS ? PART_TEXTS(sci_phys_notes, l)
-           : s == NS_GCSE ? PART_TEXTS(sci_gcse_notes, l) : s == NS_CS ? PART_TEXTS(cs_facts_notes, l) : sheets_text(l);
+    all[s] = s <= NS_GCSE ? sci_notes(s, l) : s == NS_CS ? PART_TEXTS(cs_facts_notes, l) : sheets_text(l);
     return all[s];
 }
 bool note_ready(uint32_t src)

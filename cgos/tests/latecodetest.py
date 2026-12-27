@@ -102,8 +102,8 @@ def forms(sub, want, gcse=False):
     src = ''.join(open(f, encoding='latin1').read() for f in glob.glob('../src/sci_%s*' % sub))
     own = {sciplay.plain(re.sub(r'\\x([0-9a-f]{2})', lambda g: chr(int(g[1], 16)), x)) for x in re.findall(r'SCI_FORM\("([^"]*)"[^;]*?\.(?:calc|sync|graph) *=', src)}
     out, seen = [], set()
-    longest = max(len(m.CASES) for m in ms)
-    for c in [m.CASES[i] for i in range(longest) for m in ms if i < len(m.CASES)]:
+    cases = [[c for c in m.CASES if 'AQA' in sciplay.boards(c)] for m in ms]
+    for c in [q[i] for i in range(max(map(len, cases))) for q in cases if i < len(q)]:
         if len(out) == want: break
         if c[0] in seen or c[0] not in own: continue
         start = route(c[0], board)

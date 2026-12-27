@@ -2246,6 +2246,8 @@ int main(int argc, char **argv)
     /* V200SUBJ: the subjects taken (subject.h). The suites were recorded with all of them there but GCSE Maths, as a settings file from before
        the list is carried over: SIM_BOARD=0 AQA (the default), 1 Edexcel, 2 GCSE. SIM_SUBJ=maths=edexcel,physics: those, as the installer
        writes them; SIM_SUBJ=none; SIM_SUBJ=fresh, or the tour's own runs (SIM_ONBOARD): as a new CG100+ is */
+    /* SIM_NEWBOARDS=1: the sciences with Edexcel and OCR too, before subject.c offers them (sci.h, HOW TO ADD A BOARD) */
+    if(getenv("SIM_NEWBOARDS") && atoi(getenv("SIM_NEWBOARDS"))) { extern uint8_t subject_more[NSJ]; subject_more[SJ_BIO] = subject_more[SJ_CHEM] = subject_more[SJ_PHYS] = 1 << BD_EDEXCEL | 1 << BD_OCR; }
     if(sim_showing()) {}
     else if(getenv("SIM_SUBJ")) {
         char const *s = getenv("SIM_SUBJ");
@@ -2821,8 +2823,11 @@ int main(int argc, char **argv)
             sci_subject_t const *const all[] = { &sci_chem, &sci_bio, &sci_phys, &sci_gcse };
             for(int s = 0; s < 4; s++) for(int g = 0; g < all[s]->ngroups; g++) for(int i = 0; i < all[s]->groups[g].n; i++) {
                 sci_form_t const *f = all[s]->groups[g].forms + i;          /* a form, the names of its rows behind it */
-                printf("form %s", f->name);
-                for(int k = 0; k < f->nf; k++) if(f->f[k].name && !(f->f[k].flags & SF_HIDE)) printf("\t%s", f->f[k].name);
+                char t[80];
+                sci_course = ON_AQA;                                        /* (as a link names it: sci_known) */
+                while(sci_course < ON_GAQA && !sci_has_name(f->name)) sci_course <<= 1;
+                printf("form %s", sci_text_for(f->name, t, sizeof t));
+                for(int k = 0; k < f->nf; k++) if(f->f[k].name && !(f->f[k].flags & SF_HIDE) && *sci_text_for(f->f[k].name, t, sizeof t)) printf("\t%s", sci_text_for(f->f[k].name, t, sizeof t));
                 printf("\n");
             }
             for(int i = 0; i < cs_count(); i++) printf("form %s\n", cs_name(i, NULL));

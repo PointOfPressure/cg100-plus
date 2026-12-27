@@ -59,6 +59,7 @@ best = {}
 for p in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sci_*_cases.py'))):
     m = importlib.import_module(os.path.basename(p)[:-3])
     for c in m.CASES:
+        if 'AQA' not in sciplay.boards(c): continue
         t = c[3].get('table')
         if t and (m.SUBJECT, c[0]) in forms and not c[3].get('acc'):
             t = t if not isinstance(t, str) else [[x.strip() for x in r.split(',')] for r in t.split(';')]
@@ -78,6 +79,7 @@ plainly = {}
 for p in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sci_*_cases.py'))):
     m = importlib.import_module(os.path.basename(p)[:-3])
     for c in m.CASES:
+        if 'AQA' not in sciplay.boards(c): continue
         v = [b.partition(' ')[0] for a, b in values(c[1])]
         f = forms.get((m.SUBJECT, c[0]))
         if f and not f['grid'] and not f['page'] and (m.SUBJECT, c[0]) not in plainly and not c[3].get('acc') and sum(bool(re.fullmatch(r'-?[\d.]+', x)) for x in v) > 1 and not any(re.match(r'[A-Z][a-z]?([A-Z0-9(]|$)', x) or re.search(r'\d[e^/*]|\(', x) for x in v): plainly[m.SUBJECT, c[0]] = c[1]
