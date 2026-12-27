@@ -481,6 +481,7 @@ c('Op-Amp', 'Amplifier=a current; Feedback=1.00 Mohm; Current=2.00 \xb5A', {'Out
 c('LC Filter, Q Factor', 'Peak=5.00 mV; Resonant=100; Bandwidth=5.00', {'Read its width at': a(5/sqrt(2), 3, 'mV'), 'Q factor': '20.0'}, work=['0.71 of the peak'])
 c('Pulses: Rate, Duty', 'On for=3.00 ms; Off for=2.00 ms', {'Duty cycle': '60.0 %', 'Frequency': '200 Hz'}, zero='On for=0; Off for=0', miss='On for=3', bad='On for=3; Off for=-1', unit='On for=0.00300 s; Off for=0.00200 s')
 c('Pulses: Rate, Duty', 'Pulses or=5; in time=4.00', {'Pulses in a minute': '75'})
+c('Pulses: Rate, Duty', 'Frequency=1.2', {'Pulses in a minute': '72'}, work=['=60x1.2=72 '])
 p('23-P1 2.3', 'Gradient of a Graph', 'x of point 1=0; y of point 1=0; x of point 2=5600; y of point 2=450; Speed there=450', {'Acceleration there': '36.2'})
 c('Stationary Waves', 'Node to next=0.0150; Frequency=1.00e10', {'Wave speed': '3.00e8 m s-1'})
 c('Test a Relationship', '', {}, table=[['1.00', '2.00'], ['2.00', '4.10']], work=['within 10 % of each'])
@@ -557,6 +558,16 @@ c('Specific Charge', 'It is=another; Charge=-1.60e-19; Mass=9.11e-31', {'Specifi
 c('Specific Charge', 'It is=an ion; Specific charge=-5.99e6; Nucleons=16', {'Charge': a(-5.99e6*16*1.67e-27, 3, 'C')})
 c('Uniform Field', 'Particle=Another; Mass=2.00e-26; Charge=-2 e; Voltage=500; Plates=0.0200', {'Force on it': a(2*e*25000, 3, 'N')}, work=['Its size is used'], zero='Charge', unit='Particle=Another; Mass=2.00e-23 g; Charge=-3.20e-19 C; Voltage=0.500 kV; Plates=2.00 cm')
 c('Uniform Field', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Voltage=200; Plates=0.0100', {'Its acceleration': a(e*2e4/3e-26, 3, 'm s-2')})
+# a - charge: its size is used, and the working has that size too; where the sign counts it stays
+c('Uniform Field', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Voltage=200; Plates=0.0100 m', {'Force on it': '3.20x10-15 N', 'Energy gained': '3.20x10-17 J', 'Speed from rest': '46200 m s-1'},
+  work=['=1.60x10-19x20000=3.2x10-15', '=1.60x10-19x200=3.2x10-17', 'Its size is used'], zero='Charge', unit='Particle=Another; Mass=3.00e-26; Charge=-1 e; Voltage=200; Plates=1.00 cm')     # sqrt(2*3.2e-17/3e-26)
+c('Charge in a Field', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Speed=2.00e5; Flux=0.250 T', {'Force on it': '8.00x10-15 N', 'Radius of its circle': '0.150 m'}, work=['=0.250x1.60x10-19x2.00x105=', '{0.250x1.60x10-19}=0.15'])      # 6e-21/4e-20
+c('Charge in a Field', 'Particle=Another; Mass=3.00e-26; Charge=-2 e; Speed=2.00e5; Flux=0.250 T', {'Radius of its circle': '0.075 m'}, work=['Q=-2 e=-3.2x10-19 C', '{0.250x3.2x10-19}=0.075'])
+c('de Broglie Wavelength', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Accelerated=500', {'Kinetic energy': '8.00x10-17 J', 'de Broglie wavelength': '3.03x10-13 m'}, work=['=1.60x10-19x500='])        # 6.63e-34/sqrt(4.8e-42)
+c('Deflected by Plates', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Speed going=2.00e5; Length=0.0500 cm; Voltage=100; Plates=0.0200 cm', {'Field strength': '5.00x105 V m-1', 'Sideways distance': '8.33x10-6 m'}, work=['={1.60x10-19x5x105}/{3.00x10-26}='])       # 2.667e12*(2.5e-9)^2/2
+c("Millikan's Oil Drop", 'Charge on=-4.80e-19 C; Mass of the=3.00e-15; Plates=0.0100 mm; Viscosity=1.80e-5; Radius=9.00e-7; Speed rising=1.00e-4', {'Voltage across plates': '1.25 V', 'Charge in e': '3.00'}, work=['={4.80x10-19}/{1.6x10-19}=3'])       # (2.943e-14+3.054e-14)*1e-5/4.8e-19
+c('Point Charges', 'Charge 1=-2.00e-9 C; Charge 2=3.00e-9 C; Distance=0.100', {'Force': '-5.40x10-6 N'}, work=['={(-2.00x10-9)x3.00x10-9}/'])
+c('Specific Charge', 'It is=another; Charge=-1.60e-19 C; Mass=3.00e-26', {'Specific charge': '-5.33x106 C kg-1'}, work=['={-1.60x10-19}/{3.00x10-26}='])
 c("Millikan's Oil Drop", 'Mass=9.80e-16; Charge on it=-4.80e-19; Plates=10.0', {'Voltage across plates': a(9.8e-16*g*.01/4.8e-19, 3, 'V')}, zero='Charge on it')
 c('Moments', 'Distances=cm', {'Resultant moment': '0: they balance'}, table=[['R', '6.0', '20', ''], ['P', '4.0', '30', '']], work=['forces must too'])
 c('Moments', 'All forces up=10; All forces down=10', {'Resultant moment': '0: they balance'}, table=[['R', '6.0', '0.20', ''], ['P', '4.0', '0.30', '']], work=['left and right balance'])

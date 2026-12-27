@@ -98,7 +98,8 @@ def sci_script(n, f, values, grid, acc, how=0):
                 row[0] = '#%d' % now
             rows.append('\t'.join(c if c[:1] == '#' or G['kind'][i] in 'ftv' else number_of(c) for i, c in enumerate(row)))
         s.append(('set', 0, '\n'.join(rows)))
-    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & sciplay.HIDE and (x['when'] < 0 or x['on'] >> opt[x['when']] & 1) and (not x['flags'] & sciplay.LETTER or x['on'] < len(let))]
+    on = lambda x: x['when'] < 0 or on(f['f'][x['when']]) and x['on'] >> opt[x['when']] & 1       # (as sciplay's)
+    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & sciplay.HIDE and on(x) and (not x['flags'] & sciplay.LETTER or x['on'] < len(let))]
     called = lambda i: f['f'][i]['name'].replace('%c', let[f['f'][i]['on']]) if f['f'][i]['flags'] & sciplay.LETTER else f['f'][i]['name']
     for name, v in values:
         c = [i for i in show() if called(i) == name] or [i for i in show() if called(i).startswith(name)]

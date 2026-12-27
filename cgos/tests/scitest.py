@@ -154,6 +154,23 @@ with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex:
             at = [(int(m.group(2)), m.group(3)) for m in re.finditer(r'TEXT (\d+) (\d+) (.*)', log[log.rfind('\nKEY '):]) if m.group(1) != '900']
             y = [min([k for k, t in at if x in t] or [999]) for x in (w, q)]
             check('%s: %r above the answers' % (n, w), y[0] < y[1] < 999, '-> %s %s' % (y, at))
+        # OK on an empty row for a formula or a number: the next key says which, as when it is typed at once
+        pic = lambda k: sim(k)[0].stdout
+        mrs = [i for i, x in enumerate(form('Moles')['f']) if x['flags'] & sciplay.MR][0]
+        row = path(form('Moles')) + ['DOWN'] * mrs
+        for w, k in (('H2O', sciplay.formula('H2O')), ('(NH4)2SO4', sciplay.formula('(NH4)2SO4')), ('18.0', sciplay.num('18.0')), ('2x18', sciplay.num('2*18')), ('a square root', ['SHIFT', 'SQUARE', '9'])):
+            check('Moles: %s typed after OK' % w, pic(row + ['OK'] + k + ['EXE']) == pic(row + k + ['EXE']) != pic(row + ['EXE']))
+        for k in (['EXE'], ['OK'], ['BACK']): check('Moles: OK, then %s, on an empty row' % k[0], pic(row + ['OK'] + k) == pic(row + (['DOWN'] if k != ['BACK'] else [])))
+        # + and - after a formula in a table are its charge
+        half = path(form('Cell from Half-Cells'))
+        for w, k in (('Fe^3+', 'Fe3+'), ('Fe^2+', 'Fe2+'), ('Ag^+', 'Ag+'), ('O^2-', 'O2-'), ('SO4^2-', 'SO42-'), ('Cr2O7^2-', 'Cr2O72-'), ('MnO4^-', 'MnO4-'), ('I3^-', 'I3-'), ('Cl^-', 'Cl-'), ('NH4^+', 'NH4+')):
+            check('%s typed as %s' % (w, k), pic(half + sciplay.formula(k) + ['EXE']) == pic(half + sciplay.formula(w) + ['EXE']))
+        # a wrong number in the table put right: the answer is the right one's alone
+        tb = lambda n: [['1', '', '12.0'], [n, '', '26.0'], ['1', '', '90.0']]
+        kp = [sciplay.play('Kp', values('The table=partial'), tb(n), 0, subject='Chemistry', run=False) for n in ('1/2', '0.37')]
+        fix = kp[1] + ['NEXTTAB', 'OK'] + ['UP'] * 4 + ['LEFT', 'LEFT', 'DEL', '1', 'DIV', '2', 'EXE', 'NEXTTAB']
+        r = [plain(x[x.rfind('\nKEY '):]) for x in (sim(kp[0] + ['NEXTTAB'])[1], sim(fix)[1])]
+        check('Kp: 0.37 put right to 1/2', 'Kp = 1.47 kPa-1/2' in r[0] and 'Kp = 1.47 kPa-1/2' in r[1], '-> %s' % r[1][:600])
         # the tables, and every form's picture in Light and OLED has nothing past the screen's edge (sim's own clip test is v103themetest's)
         for (s, n), f in forms.items():
             if not f['page']: continue

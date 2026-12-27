@@ -193,6 +193,7 @@ bool sci_ascii(char const *coded, char *out, int size);     /* coded text as cas
 char const *sci_flat(char const *coded);    /* on one line, for an answer: (a+b)/c (the text stays for 2 calls) */
 bool sci_ex_value(char const *coded, double const *v, double *out);     /* its value with the letters at v (NULL: none); false: none */
 char const *sci_unit(char sym);             /* the unit picked on its row */
+void sci_unit_as(char sym, char as);        /* this result has sym in the unit of as (both rows have the same list of units) */
 char const *sci_cell(int r, int c);         /* the table's cell as typed ("" empty); a side: "0" or "1" */
 double sci_num(int r, int c);               /* its number, NAN empty */
 void sci_line(char const *fmt, ...);        /* a line of working */
@@ -200,6 +201,7 @@ void sci_check(char const *fmt, ...);       /* a line between the answers and th
 /* an answer: sf 0: the least significant figures given (2 or more), else that many; -2: 2 decimal places */
 #define SCI_PLAIN -99       /* sf: the value as it is, no 0s at its end (unless the row Accuracy says) */
 void sci_ans(char const *name, double v, char const *unit, int sf);
+void sci_ans_drop(void);                    /* takes the last answer back: sci_solve_eqs gave it, the calc has a better one */
 void sci_ans_in(char sym, char const *name, double v);  /* v (in the equations' unit) in the unit picked on sym's row; name NULL: the row's */
 void sci_doubt(char sym, double lo, double hi);     /* "Check the unit ... Is it in km?" above the answers, when the value is outside */
 double sci_z(double v, double of);          /* v, or 0 when it is only the rounding of terms as large as of */
