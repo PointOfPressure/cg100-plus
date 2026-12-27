@@ -17,6 +17,7 @@
  gra
  import *
  is a factor
+ mol dm⁻³
  rad
  rad (%s°)
  rad)
@@ -388,6 +389,8 @@ Domain: %s
 Domain: all real x
 E(1 mol)
 E(Y) = aE(X)+b = ⑥0, Var(Y) = a²Var(X) = ⑥1
+E(cell)=E(+)-E(-)=%s-(%s)=%s V
+E(cell)=E(right)-E(left)=%s-(%s)=%s V
 Each number's minor
 Each term is the two before it added: %s
 Each year=[PV-FV
@@ -1007,6 +1010,7 @@ abY1
 abc.Z9 _-.txtmdcsvpngjpegbmppdf
 abcdefghijklmnopqrstuvwxyz "
 accent=64,192,240
+accepted value percentage error data book
 amax÷vmax = ω = ⑥0
 arcosh k = ln(k+√(k²-1))
 arcosh x=ln(x+√(x²-1))
@@ -1016,6 +1020,7 @@ arsinh k = ln(k+√(k²+1))
 arsinh x=ln(x+√(x²+1))
 artanh x=(1/2)ln((1+x)/(1-x))
 atom economy percentage desired product waste sustainable
+average bond enthalpy
 b = Sxy÷Sxx = %s÷%s = %s
 b = r√(Syy÷Sxx) = %s×√(%s÷%s) = %s
 background=#081828
@@ -1110,6 +1115,9 @@ det≠
 distance=|AP×d|/
 dm³ min⁻¹
 dm³ mol⁻¹
+dm³ mol⁻¹ s⁻¹
+dm⁶ mol⁻² s⁻¹
+dm⁻³ mol
 drawing at byte %d
 dsolvec(a, b, c[, f][, L=0][, Y=1][, D=0])
 dsolvesys(p, q, r, s[, x(0), y(0)]): x'=px+qy, y'=rx+sy
@@ -1121,6 +1129,7 @@ e:#Area
 e:#Coefficient
 e:#Gradient
 effective biological physical half life tracer
+elemental analysis
 entropy change absolute s standard entropy
 eulerian semi-eulerian hamiltonian planar graph simple-connected kuratowski ore theorem bipartite complement adjacency matrix degree vertex vertices edges faces simple connected tree k5 k3,3 subdivision
 f'(x) = lim (h→0) (⑥0) = ⑥1
@@ -1164,11 +1173,14 @@ kg min⁻¹
 kg mol⁻¹
 km s⁻¹ Mpc⁻¹
 kw ionic product water neutral ph temperature
+lattice energy
 lbf/in²
+ln rate time clock reaction temperature experiment
 log
 log b=(log y2-log y1)/(x2-x1), b
 log b=log %s÷%s=%s
 log\xe5\x25s
+log₁₀
 m/min
 maths in a table: a cell that is one formula, $...$
 maths outside the drawing
@@ -1193,9 +1205,11 @@ mod %s: x \xe6\xb2 %s
 mod n
 mol cm⁻³
 mol dm⁻³
+mol dm⁻³ min⁻¹
 mol dm⁻³ s⁻¹
 mol kg⁻¹
 mol/dm³
+moles produced
 mol² dm⁻⁶
 mol⁻² dm⁶ s⁻¹
 mol⁻¹
@@ -1233,7 +1247,9 @@ p-value=%s
 p-value=2×%s=%s
 pH=-log[H⁺]=%s
 passes through point points find value of k a b c p r w exponential graph sketch y=ab④x② k④x② x²+c equation form constants lies on check substitute
+peak integration gas chromatogram external standard
 ph hydrogen ion concentration convert oh hydroxide
+polymer condensation addition monomer repeat units chain
 practise\x00practice\x00practising\x00quiz\x00quizzes\x00test me\x00revise\x00revision\x00revising\x00exercises\x00homework\x00
 pressure force area depth liquid column
 primary=#103050
@@ -1309,6 +1325,7 @@ sin²x + cos²x = 1
 sin²y = 1-cos²y = 1-x²
 sin²θ = 1-cos²θ
 sin²θ=⑥0
+solute prepare
 specific charge nucleus ion mass ratio particle
 speed angular impulse momentum change torque time
 start-anim
@@ -1358,6 +1375,7 @@ thermistor constant resistance temperature exponential ntc initial
 transf(f, g)
 u.v = ⑥0, cos θ = u.v÷(|u|
 u=[2..9];v=[20..60:5];t=[4..12];?'Average acceleration'
+useful by product
 v - %sd + %sd = 2
 vnwmsMcugAOh
 vplane(P, Q, R)
@@ -1411,6 +1429,10 @@ zLow
 |w-1|² = 4sin² ⑥0, |w-1| = 2sin ⑥0
 |zw| = ⑥0×⑥1 = ⑥2, arg = ⑥3+⑥4 = ⑥5
 ° (%s rad)
+ΔG=ΔH-TΔSsystem
+ΔSsurroundings
+ΔSsystem
+ΔStotal
 ΔVout
 ΔlatH
 ΔsolH

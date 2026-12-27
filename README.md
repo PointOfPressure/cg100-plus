@@ -28,7 +28,7 @@ On HOME, press CATALOG and type what the question asks for, like stationary poin
 
 A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science and GCSE Maths. Only the ones you tick are shown.
 
-Maths is for AQA or Edexcel, and Further Maths for OCR and OCR MEI too. The sciences and Computer Science are made for AQA.
+Maths is for AQA or Edexcel, and Further Maths for OCR and OCR MEI too. Chemistry is for AQA, Edexcel or OCR A. The other sciences and Computer Science are made for AQA.
 
 <p><img src="docs/img/subjects.png" width="792" alt="My Subjects, with a tick and an exam board for each subject"></p>
 

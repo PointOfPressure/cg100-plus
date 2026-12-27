@@ -11,8 +11,9 @@ drawing, search, settings. A part is a subject or an app that is opened now and 
 | `CGPYTHON.CGP` | Python: MicroPython 1.29, and Casio's 1.9.4 with the + off (only the tests have it off) | |
 | `CGNUMPY.CGP` | numpy for scripts of the + 's Python (1.29): opened by their `import numpy`, held until the script ends | `CGPYTHON.CGP` |
 | `CGFURTH.CGP` | Further Maths' question types in Solve a Question | `CGMATHS.CGP` |
-| `CGBIO.CGP`, `CGCHEM.CGP`, `CGPHYS.CGP` | Biology, Chemistry, Physics: their forms (the engine that draws and solves them is in the core) | |
-| `CGGCSE.CGP` | GCSE Maths: its question types | `CGMATHS.CGP` |
+| `CGFORMS.CGP` | The engine of the subjects' forms: what lists, draws and solves those of the next four (`sci.c`, `sci_io.inc`, `sci_mr.c`; their names, key words and numbers, which searches ask for, are in the core: `sci_core.c`). In every installation | |
+| `CGBIO.CGP`, `CGCHEM.CGP`, `CGPHYS.CGP` | Biology, Chemistry, Physics: their forms | `CGFORMS.CGP` |
+| `CGGCSE.CGP` | GCSE Maths: its question types | `CGMATHS.CGP`, `CGFORMS.CGP` |
 | `CGCS.CGP` | Computer Science (AQA 7517), and Base-N's TOOLS | |
 | `CGDISC.CGP` | Discrete (AQA Further Maths 7367, and what Edexcel's and OCR's Decision ask beyond it) in Solve a Question | `CGCS.CGP` |
 | `CGAPPS.CGP` | The Geometry and Financial apps | |
@@ -36,6 +37,11 @@ not made like the others: "giac", below.
 their own in it, its part, its icon, what opens it, the words that find it. The installer asks "What do you study?" (CGSUBJ.TXT; the welcome has the page only when nobody asked: `SI_SUBJASKED`), and System > CG100+ > My Subjects tick them;
 HOME's icons, the searches and every place that asks for a board (`cgos/src/board.h`) read them there. A part on the calculator is what *can* be used,
 a tick is what somebody *wants* to see: what isn't ticked is in no list, and at the end of a search under "Other subjects".
+
+**A science at another exam board** (`cgos/src/sci.h`, HOW TO ADD A BOARD) is the same forms and the same part, never a copy: what the board has otherwise stands beside
+the common text, number or constant in the subject's own file. A course is a level at a board; six fit in the mark, so GCSE sciences can use the same tables. The engine
+(`cgos/src/sci.c`) makes a copy of a form as its course has it when it is opened, and lists, titles and searches ask for the course's names
+(`sci_core.c`: no search opens the engine). A form's number doesn't depend on the board. `tests/sciboardtest.py` tries each kind of line on forms that only the simulator has; `tests/scitest.py -b Chemistry` the real ones at each board.
 
 **The self-test** (`selftest.c`; its checks: `selftest_checks.inc`, a name and the keys each, `@` where a screen is compared). Every check is a fresh start of
 CG100+ whose files are all in memory. The build works out what each screen should be with its own simulator (`tools/selftest-sums.py`), so a changed
@@ -105,9 +111,10 @@ until the script ends.
 | Solve a Question, formula forms | the symbolic maths, each other | in one file for that reason |
 | Further Maths | Solve a Question's helpers | its types are in no list |
 | Python 1.29 | Casio's 1.9.4 (the shell's helpers) | in one file |
-| Chemistry, Biology, Physics | the core only | |
+| The engine of the subjects' forms | the core only: notes and Practise by way of `sci_core.c`, or all that Practise calls would stay in memory with it | the next two rows count as not there |
+| Chemistry, Biology, Physics | the forms' engine | My Subjects names the file that is missing |
 | Computer Science | the core only | Base-N's TOOLS says so |
-| GCSE Maths | the symbolic maths | My Subjects says that it isn't installed |
+| GCSE Maths | the symbolic maths, the forms' engine | My Subjects says that it isn't installed |
 | Discrete | Computer Science's screens (`cs_run_for`: it hands over its topics for the length of the call) | no Further: Discrete |
 | Slope Field | the symbolic maths (it reads the equations and solves the exact ones) | no row for it in Equation's Differential Equation, none in the search |
 | Geometry, Financial | the core only | the app says so; its rows are in no search |

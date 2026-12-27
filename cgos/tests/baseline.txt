@@ -166,12 +166,12 @@ v200animtest 204 204
 edxstatstest 90 90
 lettertest 3818 3818
 edxmechtest 132 132
-scitest 11374 11374
-scitabletest 1808 1808
+scitest 15652 15652
+scitabletest 1816 1816
 edxalgebratest 98 98
 edxcalctest 60 60
 edxfix3test 74 74
-latetest 2810 2810
+latetest 2820 2820
 inflate64test 22 22
 stdformtest 16 16
 v200triangletest 76 76
@@ -213,9 +213,9 @@ v200edgestest 764 764
 roundhalftest 28939 28939
 partstest 468 468
 partsgiactest 336 336
-noparttest 108 108
+noparttest 116 116
 v200cstest 1933 1933
-latecalltest 28 28
+latecalltest 29 29
 partscachetest 53 53
 v201cachetest 8 8
 v200powertest 182 182
@@ -247,7 +247,7 @@ sizetest 4 4
 unlztest 132 132
 v200animalltest 68 68
 v200realtest 46 46
-v200subjtest 369 369
+v200subjtest 387 387
 giacparttest 53 53
 v210detest 137 137
 v210cg50test 70 70
@@ -267,7 +267,7 @@ critpythonemutest 88 88
 v200hometiletest 127 127
 v200charstest 134 134
 critgraphfixtest 572 572
-v200selftest 459 459
+v200selftest 460 460
 v200selftestemu 95 95
 v200fonttest 189 189
 v200eqfasttest 310 310
@@ -288,7 +288,8 @@ v210checkemutest 22 22
 v200pridetest 297 297
 simanytest 350 350
 v200subjsearchtest 287 287
-v210formstest 7436 7436
+sciboardtest 251 251
+v210formstest 9158 9158
 v210showtest 530 530
 v210showemu 56 56
 v210practest 1923 1923
