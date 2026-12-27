@@ -147,7 +147,7 @@ static bool shown(int i)
     if(f->flags & SF_LETTER) { char l[8]; return f->on < ex_letters(S->ex, l); }
     if(!f->when) return true;
     int c = field_of(f->when);
-    return c < 0 || (f->on >> (int)S->v[c] & 1);
+    return c < 0 || ((!F->f[c].when || shown(c)) && (f->on >> (int)S->v[c] & 1));      /* (a choice that isn't shown shows nothing) */
 }
 
 static int nrow_max(void) { return F->grid ? F->grid->rows : 0; }
@@ -498,7 +498,7 @@ static double value(int n)
     }
 }
 /* the figures a sum keeps: -641-150-736-1450-242+728 is -2491 though every value has 3; a product keeps the least */
-typedef struct { bool ex, sum; int sf, e;
+typedef struct { bool ex, sum; int sf, e, low;      /* low: sf before a count made the number longer (6 of 0.0250 is 0.1500: 3) */
     bool mr;                                /* exact, but a constant (a whole Mr), not a count */
 } fig_t;       /* ex: exact; sum: only added (or times a count); sf 0: not known; e: the
                                                            last figure's place (1450 g: units, though it may have 3 figures) */
@@ -510,7 +510,7 @@ static fig_t figures(int n)
     if(p->op == 'n') return (fig_t){ .ex = true };
     if(p->op == 's') { int i = field_of(p->s); return i < 0 ? (fig_t){ .ex = true } : fig[i]; }
     fig_t a = figures(p->a), b = kids(p->op) > 1 ? figures(p->b) : (fig_t){ .ex = true };
-    if(a.ex && b.ex) return a;
+    if(a.ex && b.ex) { a.mr |= p->op == '/'; return a; }       /* (60/2.40 s is a rate, not 25 things) */
     if(p->op == '~') return a;
     if(p->op == '+' || p->op == '-') {
         double x = value(p->a), y = value(p->b);
@@ -519,7 +519,7 @@ static fig_t figures(int n)
         if(!b.ex) { if(!b.sf) return (fig_t){ 0 }; f = b.sum ? b.e : lead(y) - b.sf; }
         if(f > e) e = f;
         f = lead(value(n)) - e;
-        return (fig_t){ .sum = (a.ex || a.sum) && (b.ex || b.sum), .sf = f < 1 ? 1 : f, .e = e };
+        return (fig_t){ .sum = (a.ex || a.sum) && (b.ex || b.sum), .sf = f < 1 ? 1 : f, .e = e, .low = f < 1 ? 1 : f };
     }
     if(p->op == '*' || p->op == '/') {
         bool ca = a.ex, cb = b.ex;
@@ -527,7 +527,7 @@ static fig_t figures(int n)
         fig_t k = ca ? a : b;
         if(ca) a = b;
         if(c != floor(c) || c > 99 || (p->op == '/' && !cb) || ((ca || cb) && k.mr)) a.sum = false;       /* a constant, not a count */
-        if(!ca && !cb) a = (fig_t){ .sf = !a.sf || !b.sf ? 0 : a.sf < b.sf ? a.sf : b.sf };
+        if(!ca && !cb) a = (fig_t){ .sf = !a.sf || !b.sf ? 0 : min_i(a.sf, b.sf), .low = min_i(a.low, b.low) };
         if(a.sum && p->op == '/') a.e = lead(value(n)) - a.sf;           /* halved, it keeps its figures: 0.012/2 = 0.0060 */
         else if(a.sum) { int f = lead(value(n)) - a.e; a.sf = f < 1 ? 1 : f; }
         return a;
@@ -574,11 +574,14 @@ static char tb[240];
 static int tn;
 static void tx(char const *s) { while(*s && tn < (int)sizeof tb - 2) tb[tn++] = *s++; tb[tn] = 0; }
 static bool given(int i) { return !isnan(S->v[i]); }
+static bool one_number(char const *s) { char *e; strtod(s, &e); return e != s && !*e; }
+static bool difference(char const *s) { return !one_number(s) && strspn(s, "0123456789.-") == strlen(s); }        /* 245-49: as typed, (245-49) beside x, / and a power */
 static void val_text(int i, char *t, int size)       /* field i's value as a line puts it in */
 {
     sci_unit_t const *u = F->f[i].units ? &F->f[i].units[S->unit[i]] : NULL;
-    if(shown(i) && given(i) && S->txt[i][0] && (!u || (u->k == 1 && !u->a)) && strspn(S->txt[i], "0123456789.E-") == strlen(S->txt[i]))
-        typed_text(S->txt[i], t, size);
+    bool size_of = S->txt[i][0] == '-' && val[i] == -S->v[i];       /* a calc took its size (a - charge): without its - */
+    if(shown(i) && given(i) && S->txt[i][0] && (!u || (u->k == 1 && !u->a)) && (one_number(S->txt[i]) || (difference(S->txt[i]) && !size_of)) && (size_of || val[i] == S->v[i]))
+        typed_text(S->txt[i] + size_of, t, size);
     else num_text(val[i], 0, t, size);
 }
 /* V200LANGTEXT: field i as the Working writes it, its word in the language ("c(stock)"); in t: the lookup's own place is taken again soon */
@@ -599,7 +602,7 @@ static void tree(int n, bool num, int prec)
         char t[64];
         if(!num) { tx(sh_of(i, t, sizeof t)); return; }
         val_text(i, t, sizeof t);
-        bool wrap = (t[0] == '-' && prec > 0) || (prec > 2 && strstr(t, S_X));
+        bool wrap = ((t[0] == '-' || difference(t)) && prec > 0) || (prec > 2 && strstr(t, S_X));
         if(wrap) tx("(");
         tx(t);
         if(wrap) tx(")");
@@ -675,7 +678,7 @@ static void load(void)
         sci_field_t const *f = &F->f[i];
         gdep[i] = sdep[i] = 0;
         if(f->flags & SF_3) three |= 1u << i;
-        fig[i] = (fig_t){ .ex = true };
+        fig[i] = (fig_t){ .ex = true, .mr = f->units && (f->flags & SF_DEF) };       /* (24 dm3 for 1 mol is a constant, not 24 of them) */
         fsf[i] = 0;
         if(f->opts) { val[i] = S->v[i]; continue; }
         if(!shown(i)) { val[i] = f->flags & SF_DEF ? f->def * (f->units ? f->units[f->unit].k : 1) : NAN; continue; }
@@ -686,7 +689,7 @@ static void load(void)
         if((f->flags & SF_MR) && val[i] == floor(val[i]) && !strchr(S->txt[i], '.')) {       /* Mr 28 is 28.0 */
             if(!S->sf[i]) { fig[i].mr = true; continue; }
             fsf[i] = S->sf[i] < 3 ? 3 : S->sf[i];
-            fig[i] = (fig_t){ .sf = fsf[i] };
+            fig[i] = (fig_t){ .sf = fsf[i], .low = fsf[i] };
             continue;
         }
         if(!(f->flags & SF_EXACT) && S->sf[i]) {
@@ -697,7 +700,7 @@ static void load(void)
             else fsf[i] = (uint8_t)typed_sf(S->sf[i], S->v[i], S->txt[i]);
             int e = lead(val[i]) - fsf[i];
             if(e > 0 && !strchr(S->txt[i], 'E') && (!f->units || f->units[S->unit[i]].k == 1)) e = 0;
-            fig[i] = (fig_t){ .sum = true, .sf = fsf[i], .e = e };
+            fig[i] = (fig_t){ .sum = true, .sf = fsf[i], .e = e, .low = fsf[i] };
         }
     }
 }
@@ -708,6 +711,7 @@ void sci_set(char sym, double v) { int i = field_of(sym); if(i >= 0) { val[i] = 
 int sci_opt(char sym) { int i = field_of(sym); return i < 0 ? 0 : (int)S->v[i]; }
 char const *sci_unit(char sym) { int i = field_of(sym); return i < 0 || !F->f[i].units ? "" : F->f[i].units[S->unit[i]].name; }
 int sci_sf(char sym) { int i = field_of(sym); return i < 0 || isnan(S->v[i]) ? 0 : S->sf[i]; }
+bool sci_as_data(void) { return !S->acc; }
 char const *sci_typed(char sym) { int i = field_of(sym); if(i < 0) return ""; seen |= 1u << i; return S->txt[i]; }
 char const *sci_alg(char sym) { int i = field_of(sym); if(i < 0 || !shown(i) || isnan(S->v[i])) return ""; seen |= 1u << i; return ex_of(i); }
 char const *sci_sum(char sym)
@@ -830,12 +834,12 @@ static void convert_line(int i)                         /* a typed value in the 
     if(u->k == 1 && !u->a) return;
     while(b->name && (b->k != 1 || b->a)) b++;
     typed_text(S->txt[i], t, sizeof t);
-    if(strspn(S->txt[i], "0123456789.E-") != strlen(S->txt[i])) num_text(S->v[i], 0, t, sizeof t);
+    if(!one_number(S->txt[i])) num_text(S->v[i], 0, t, sizeof t);
     if(u->a) sci_line("%s=%s+%.10g=%s %s", sh, t, u->a, sci_n(val[i], -7), b->name ? b->name : "");
     else sci_line("%s=%s %s=%s %s", sh, t, u->name, sci_n(val[i], -7), b->name ? b->name : "");
 }
 
-static int out_sf(int u)
+static int most_sf(int u)
 {
     int n = 99;
     if(fig[u].sum && fig[u].sf) return fig[u].sf > 7 ? 7 : fig[u].sf;
@@ -848,6 +852,18 @@ static double in_unit(int i)                            /* field i's value in th
 {
     sci_unit_t const *u = F->f[i].units ? &F->f[i].units[S->unit[i]] : NULL;
     return u ? (val[i] - u->a) / u->k : val[i];
+}
+static int out_sf(int u)
+{
+    int sf = most_sf(u), low = fig[u].low, n = 99;
+    double v = fabs(in_unit(u));
+    for(int i = 0; i < F->nf; i++) if((gdep[u] >> i & 1) && fsf[i]) n = min_i(n, fsf[i]);
+    if(low < n) low = n;                    /* (never fewer than the data have) */
+    if(low < 2) low = 2;
+    if(!fig[u].low || sf <= low || v == 0) return sf;
+    /* longer by a count (9 of 1.23 is 11.07), but not by 0s: 6 of 0.0250 is 0.150, as the data */
+    for(double x = round(v * pow(10, sf - lead(v))); sf > low && fmod(x, 10) == 0; sf--) x /= 10;
+    return sf;
 }
 static int ans_sf(int u)                                /* the figures field u is answered to */
 {
@@ -917,7 +933,7 @@ void sci_conv(char const *syms) { for(; *syms; syms++) { int i = field_of(*syms)
 static void not_enough(void)
 {
     /* the equation nearest to being usable: name what is missing in it */
-    int best = 99;
+    int best = 199;
     char b[80] = "Fill in one more value";
     for(int e = 0; F->eq && F->eq[e]; e++) {
         bool on;
@@ -927,6 +943,8 @@ static void not_enough(void)
         if(!on || soft) continue;
         int n = symbols(body, &all), names = 0, o;
         if(n < 2 || !(all & real)) continue;
+        o = isalpha((unsigned char)body[1]) ? -1 : field_of(*body);                /* (of two alike the one that leads on: the change filled in, not where it started) */
+        n = 2 * n + (o >= 0 && !isnan(val[o]));
         char t[80];
         o = snprintf(t, sizeof t, "Also fill in: ");
         for(int i = 0; i < F->nf; i++) if((all >> i & 1) && isnan(val[i]) && shown(i) && !(F->f[i].flags & SF_SOFT) && o < 60)
@@ -958,7 +976,7 @@ static bool doubt(int i, double lo, double hi)
     if(lo == hi || (val[i] >= lo && val[i] <= hi)) return false;
     char t[40], w[44] = "";
     typed_text(S->txt[i], t, sizeof t);
-    if(!given(i) || strspn(S->txt[i], "0123456789.E-") != strlen(S->txt[i])) snprintf(t, sizeof t, "%s", sci_n(in_unit(i), 3));
+    if(!given(i) || !one_number(S->txt[i])) snprintf(t, sizeof t, "%s", sci_n(in_unit(i), 3));
     /* the units that would make it usual */
     if(given(i) && f->units) for(int k = 0, n = 0; f->units[k].name && n < 4; k++) {
         double x = S->v[i] * f->units[k].k + f->units[k].a;
@@ -1109,7 +1127,7 @@ enum { I_HEAD, I_GRID, I_FIELD, I_ACC, I_EXEC };
 static struct { uint8_t t, i; } it[SCI_NF + SCI_ROWS + 4];
 static int nit, line, col, off;
 
-static int grid_cols(void) { return F->grid->cols - (F->grid->more && !sci_opt(F->grid->more)); }
+static int grid_cols(void) { return F->grid->cols - (F->grid->more && sci_opt(F->grid->more) == F->grid->without); }
 static bool row_filled(int r)
 {
     for(int c = 0; c < grid_cols(); c++) if(F->grid->kind[c] != 's' && S->row[r].cell[c][0]) return true;
@@ -1952,7 +1970,7 @@ static int enter_number(char *txt, double *v, uint8_t *sf, int first)
     }
     else if(!isnan(*v)) {
         char t[40], *x;
-        if(strspn(txt, "0123456789.E-") == strlen(txt)) snprintf(t, sizeof t, "%s", txt); else snprintf(t, sizeof t, "%.10g", *v);
+        if(one_number(txt) || difference(txt)) snprintf(t, sizeof t, "%s", txt); else snprintf(t, sizeof t, "%.10g", *v);
         x = strpbrk(t, "Ee");
         if(x) *x = 0;
         neg(t);
@@ -2488,7 +2506,7 @@ static void dump(void)
         s = subj[k].s;
         sci_form_t const *f = &s->groups[g].forms[j];
         fprintf(stderr, "SCI\t%s\t%d\t%d\t%s\t%s\t%d\n", s->name, g, j, f->name, f->keys, f->page != NULL);
-        if(f->grid) fprintf(stderr, "SCIG\t%d\t%s\t%d\t%s\t%c\n", f->grid->rows, f->grid->kind, f->grid->names != NULL, f->grid->sides ? f->grid->sides : "", f->grid->more ? f->grid->more : f->grid->down ? '+' : '-');
+        if(f->grid) fprintf(stderr, "SCIG\t%d\t%s\t%d\t%s\t%c\t%d\n", f->grid->rows, f->grid->kind, f->grid->names != NULL, f->grid->sides ? f->grid->sides : "", f->grid->more ? f->grid->more : f->grid->down ? '+' : '-', f->grid->without);
         for(int i = 0; i < f->nf; i++) {
             sci_field_t const *q = &f->f[i];
             if(!q->sym) continue;

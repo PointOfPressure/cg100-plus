@@ -183,6 +183,12 @@ static sci_field_t const dil_f[] = {
     { 'F', "Dilution factor", "dilution factor", NULL, SF_POS },
 };
 static char const *const dil_e[] = { "Q0:v=d*V/c", "Q1:v=h*V/g", "w=V-v", "F=V/v", 0 };
+static bool diluted(void)                   /* 0.001 typed for 1 in 1000 would make the answer a million times too small */
+{
+    if(sci_peek('D') < 1 || sci_peek('F') < 1) return sci_fail("Dilution factor", "must be 1 or more (1 in 1000 is 1000)");
+    if(!sci_solve_eqs()) return false;
+    return sci_peek('D') < 1 - 1e-9 || sci_peek('F') < 1 - 1e-9 ? sci_fail("Check the values:", "They give a dilution factor under 1") : true;
+}
 
 #define ANY_CONC "mol dm" S_3 "|g dm" S_3 "|%|cells per cm" S3 "|units"
 static char const *any_conc(int o)
@@ -565,6 +571,13 @@ static bool chromosomes(void)
 /* one column, so that EXE goes from a value to the next; the frequencies are asked for */
 static sci_grid_t const mean_g = { 15, 2, { "Value", "Frequency" }, "nx", .more = 'F' };
 static sci_field_t const mean_f[] = { { 'F', "Frequencies", NULL, NULL, 0, .opts = "none: each value once|in a second column" } };
+/* the figures of v that end at decimal place dp: one place more than the data for a mean and a median, the same for a range. The SD has 3 figures, as in the boards'
+   examples (OCR's handbook: 2.53 from whole numbers) */
+static int places(double v, int dp)
+{
+    int const n = v ? (int)floor(log10(fabs(v)) + 1e-9) + 1 + dp : 1;
+    return n < 1 ? 1 : n > 10 ? 10 : n;
+}
 static bool mean_sd(void)
 {
     double x[SCI_ROWS], f[SCI_ROWS];
@@ -586,24 +599,27 @@ static bool mean_sd(void)
     double n = ok ? o->count : 0;
     if(n < 2) { free(o); return sci_fail("Not enough values", "Fill in 2 values or more"); }
     double ss = o->ssd * o->ssd * (n - 1);
-    int d = 0, w = 1;                                   /* one more decimal place than the data have */
+    int d = 0;                                          /* the data's decimal places, 0s at the end too: 2.0 has 1 */
     for(int i = 0; i < k; i++) for(; d < 5 && fabs(x[i] * pow(10, d) - floor(x[i] * pow(10, d) + 0.5)) > 1e-6; d++) { }
-    for(double a = fabs(o->mean); a >= 10; a /= 10) w++;
-    int sf = w + d + 1 < 3 ? 3 : w + d + 1 > 7 ? 7 : w + d + 1;
+    for(int r = 0; r < SCI_ROWS; r++) {
+        char const *p = strchr(sci_cell(r, 0), '.');
+        int const z = p ? (int)strspn(p + 1, "0123456789") : 0;
+        if(z > d && !p[z + 1]) d = z < 5 ? z : 5;
+    }
     sci_line("Mean " XBAR "=" SFRAC(SUM "x", "n") "=" SFRAC("%s", "%s") "=%s", sci_n(o->sum, -7), sci_n(n, 0), sci_n(o->mean, 0));
     sci_line(SUM "(x-" XBAR ")" S2 "=%s", sci_n(ss, 0));
     sci_line("s=\3" SFRAC(SUM "(x-" XBAR ")" S2, "n-1") "\2=\3" SFRAC("%s", "%s") "\2=%s", sci_n(ss, 0), sci_n(n - 1, 0), sci_n(o->ssd, 0));
     sci_line("Mean" PM "2 SD: %s to %s (over 95 %% of the data)", sci_n(o->mean - 2 * o->ssd, 0), sci_n(o->mean + 2 * o->ssd, 0));
-    sci_ans("Mean", o->mean, "", sf);
+    sci_ans("Mean", o->mean, "", places(o->mean, d + 1));
     sci_ans("Standard deviation", o->ssd, "", 3);
     sci_ans("Standard error", o->ssd / sqrt(n), "", 3);
-    sci_ans("Median", o->med, "", sf);
+    sci_ans("Median", o->med, "", places(o->med, d + 1));
     if(o->modef > 1 && o->nmode <= 3) {
         for(int i = 0; i < o->nmode; i++) snprintf(t + strlen(t), sizeof t - strlen(t), "%s%s", i ? ", " : "", sci_n(o->mode[i], 0));
         sci_ans_text("Mode", t);
     }
     else sci_ans_text("Mode", "none");
-    sci_ans("Range", o->max - o->min, "", sf);
+    sci_ans("Range", o->max - o->min, "", places(o->max - o->min, d));
     free(o);
     return true;
 }
@@ -815,10 +831,10 @@ static char const *const last_e[] = { "t=a/r", 0 };
 //=== Genetics and populations (3.7) ========================================================================
 
 static sci_field_t const hw_f[] = {
-    { 'Q', "Recessive feature, aa", "q" S2, U_GEN, SF_PCT, .say = "!%s taken as: recessive feature, aa" },
+    { 'Q', "Recessive feature, aa", "q" S2 " (%)", U_GEN, SF_PCT, .say = "!%s taken as: recessive feature, aa" },
     { 'D', "Dominant feature", "dominant", U_GEN, SF_PCT, .say = "!%s taken as: dominant feature, AA or Aa" },
-    { 'H', "Aa, carriers: 2pq", "2pq", U_GEN, SF_PCT },
-    { 'P', "AA, homozygous: p" S2, "p" S2, U_GEN, SF_PCT },
+    { 'H', "Aa, carriers: 2pq", "2pq (%)", U_GEN, SF_PCT },
+    { 'P', "AA, homozygous: p" S2, "p" S2 " (%)", U_GEN, SF_PCT },
     { 'q', "Allele a (recessive), q", "q", U_ALL, SF_GE0 },
     { 'p', "Allele A (dominant), p", "p", U_ALL, SF_GE0 },
     { 'N', "Number in population", "N", NULL, SF_POS | SF_EXACT | SF_CNT, .ph = "(if given)" },
@@ -1249,10 +1265,10 @@ static bool kgrow(void)                     /* AQA: natural logs (June 2021 pape
 }
 
 static sci_field_t const logs_f[] = {
-    { 'x', "Number", "N(1)", NULL, SF_POS },
-    { 'L', "log\xe5\xd1\xe5\xd0 of it", "log\xe5\xd1\xe5\xd0(1)", NULL, SF_EXACT },
-    { 'y', "Another number", "N(2)", NULL, SF_POS },
-    { 'M', "log\xe5\xd1\xe5\xd0 of that", "log\xe5\xd1\xe5\xd0(2)", NULL, SF_EXACT },
+    { 'x', "Number", "N\xe5\xd1", NULL, SF_POS },
+    { 'L', "log\xe5\xd1\xe5\xd0 of it", "log N\xe5\xd1", NULL, SF_EXACT },
+    { 'y', "Another number", "N\xe5\xd2", NULL, SF_POS },
+    { 'M', "log\xe5\xd1\xe5\xd0 of that", "log N\xe5\xd2", NULL, SF_EXACT },
     { 'R', "First/second", "ratio", NULL, SF_POS },
     { 'P', "First, % of second", "%", U_GEN, SF_POS },
 };
@@ -1266,7 +1282,9 @@ static sci_field_t const which_f[] = {
     { 'P', "The two groups are", NULL, NULL, SF_ASK, .opts = "(choose)|different ones|the same ones, twice", .when = 'D', .on = 4 },
     { 'R', "The link looks", NULL, NULL, SF_ASK, .opts = "(choose)|a straight line|only up or down", .when = 'D', .on = 8 },
     { 'k', "Categories or n", NULL, NULL, SF_POS | SF_WHOLE, .ph = "(for df)", .when = 'D', .on = 2 },
-    { 'n', "Values in all", NULL, NULL, SF_POS | SF_WHOLE, .ph = "(for df)", .when = 'D', .on = 12 },
+    { 'n', "Values in all", NULL, NULL, SF_POS | SF_WHOLE, .ph = "(for df)", .when = 'P', .on = 2 },
+    { 'p', "Number of pairs", NULL, NULL, SF_POS | SF_WHOLE, .ph = "(for df)", .when = 'P', .on = 4 },
+    { 'q', "Number of pairs", NULL, NULL, SF_POS | SF_WHOLE, .ph = "(for df)", .when = 'D', .on = 8 },
 };
 static bool which(void)
 {
@@ -1292,8 +1310,8 @@ static bool which(void)
     sci_line("Null hypothesis: %s", nul[k]);
     sci_line("Use the form: %s", form[k]);
     sci_ans_text("Statistical test", test[k]);
-    if(sci_has('k') || sci_has('n')) {
-        double n = d ? sci_v('n') : sci_v('k');
+    double const n = sci_v(d == 0 ? 'k' : d == 2 ? 'q' : k == 3 ? 'p' : 'n');
+    if(!isnan(n)) {
         if(k == 1) { sci_line("Degrees of freedom=(rows-1)" S_X "(columns-1)"); return true; }
         double df = k == 0 || k == 3 ? n - 1 : k == 2 || k == 4 ? n - 2 : 0;
         if(k == 3) sci_line("n is the number of pairs");
@@ -1320,7 +1338,7 @@ static void test_answers(char const *stat, double s, double df, double c, double
     if(!isnan(p)) { if(p < 0.0001) sci_ans_text("P", "less than 0.0001"); else sci_ans("P", p, "", 3); }
 }
 
-static sci_grid_t const chir_g = { 9, 2, { "Observed", "Expected, or ratio" }, "xx" };
+static sci_grid_t const chir_g = { 9, 2, { "Observed", "Expected, or ratio" }, "xx", .more = 'X', .without = 2 };
 static sci_field_t const chir_f[] = {
     { 'X', "Second column", NULL, NULL, 0, .opts = "a ratio (9:3:3:1)|expected numbers|none: all equal" },
     { 'l', "Probability", NULL, NULL, 0, .opts = LEVELS },
@@ -1427,6 +1445,8 @@ static bool t_unpaired(void)
     st_two_t z = { 0 };
     if(sci_opt('X')) {
         for(char const *p = "msnMSN"; *p; p++) if(!sci_has(*p)) return sci_fail("Not enough values", "Mean, SD and number of both groups");
+        double v[SCI_ROWS];
+        if(column(0, v) || column(1, v)) sci_check("Not used: the table");
         z = (st_two_t){ { sci_v('m'), sci_v('M') }, { sci_v('s'), sci_v('S') }, { sci_v('n'), sci_v('N') }, { 0 } };
     }
     else for(int c = 0; c < 2; c++) {
@@ -1441,7 +1461,7 @@ static bool t_unpaired(void)
     sci_line("Null hypothesis: there is no significant difference between the means");
     for(int i = 0; i < 2; i++) sci_line("Group %d: mean=%s, SD=%s, n=%s", i + 1, sci_n(z.mean[i], 0), sci_n(z.sx[i], 0), sci_n(z.n[i], -7));
     sci_line("t=" SFRAC("difference of means", "\3" SFRAC("SD1" S2, "n1") "+" SFRAC("SD2" S2, "n2") "\2") "=" SFRAC("%s", "%s") "=%s",
-             sci_n(fabs(z.mean[0] - z.mean[1]), 0), sci_n(fabs((z.mean[0] - z.mean[1]) / r.stat), 0), sci_n(fabs(r.stat), 4));
+             sci_n(fabs(z.mean[0] - z.mean[1]), 0), sci_n(sqrt(z.sx[0] * z.sx[0] / z.n[0] + z.sx[1] * z.sx[1] / z.n[1]), 0), sci_n(fabs(r.stat), 4));
     sci_line("Degrees of freedom=%s+%s-2", sci_n(z.n[0], -7), sci_n(z.n[1], -7));
     df_line(df, c);
     test_answers("t", fabs(r.stat), df, c, st_pvalue(SD_T, df, 0, fabs(r.stat), ST_NE));
@@ -1699,7 +1719,7 @@ static bool times(void)
     if(!sci_solve_eqs()) return false;
     int s = sci_sf('a') < sci_sf('b') ? sci_sf('a') : sci_sf('b');
     double r = sci_v('R');
-    if(s == 2 && fabs(r - strtod(sci_n(r, 2), NULL)) > 1e-9 * r) sci_ans("to 2 s.f., as the data", r, ": 1", 2);
+    if(s == 2 && sci_as_data() && fabs(r - strtod(sci_n(r, 2), NULL)) > 1e-9 * r) sci_ans("to 2 s.f., as the data", r, ": 1", 2);
     sci_check("Are both in the same unit, or %% of the same amount?");
     return true;
 }
@@ -1786,7 +1806,7 @@ static bool line_calc(void)
 #define UNC_NOTE "Readings: 2 for a difference (start and end), 1 for one reading.|Both values in the same unit.|A ruler with mm marks: " PM "1 mm for a length, or what the question says."
 
 static sci_form_t const mols[] = {
-    SCI_FORM("Dilution, Stock", "dilution dilute diluted stock solution distilled water concentration volume make up ppm parts per million percent dilutions undiluted tablespoons make up solution", dil_f, dil_e,
+    SCI_FORM("Dilution, Stock", "dilution dilute diluted stock solution distilled water concentration volume make up ppm parts per million percent dilutions undiluted tablespoons make up solution", dil_f, dil_e, .calc = diluted,
         .note = "c(stock)" S_X "V(stock)=c(wanted)" S_X "V(total).|1 g dm" S_3 " is 1000 ppm (parts per million); 1 % is 10 g dm" S_3 "."),
     SCI_FORM("Serial Dilution", "serial dilution dilutions series dilute tenfold tubes calibration concentration step", series_f, series_e, .calc = series, .sync = series_sync,
         .note = "A 1 in 10 (tenfold) dilution is 10, a half (doubling) dilution is 2.|Volume moved on: from each tube to the next."),
@@ -1810,7 +1830,7 @@ static sci_form_t const cells[] = {
     SCI_FORM("Eyepiece Graticule", "eyepiece graticule stage micrometer divisions calibrate microscope epu units", eye_f, eye_e),
     SCI_FORM("Mitotic Index", "mitotic index mitosis cells dividing root tip squash cell cycle time stage prophase metaphase anaphase length cell cycle", mit_f, mit_e, .calc = mitotic,
         .note = "The mitotic index is a decimal: mark schemes reject a percentage.|Time in a stage: the same fraction of the cell cycle."),
-    SCI_FORM("Counting Cells", "haemocytometer number bacteria cells per cm3 colonies colony agar plate yeast count dilution factor culture original depth well undiluted", count_f, count_e,
+    SCI_FORM("Counting Cells", "haemocytometer number bacteria cells per cm3 colonies colony agar plate yeast count dilution factor culture original depth well undiluted", count_f, count_e, .calc = diluted,
         .note = "Dilution factor: 100 for 1 in 100, 10000 for 10\xe5\xcc\xe5\xc4."),
     SCI_FORM("Water Potential", "water potential solute pressure osmosis turgid plasmolysis kpa mpa which way osmosis direction solute potential", wp_f, wp_e, .calc = water, .note = PSI "=" PSI "s+" PSI "p.|Pure water is 0; every solution is negative."),
     SCI_FORM("Osmosis: Mass Change", "osmosis percentage change mass potato tissue sucrose solution water potential no change intercept isotonic", osm_f, NULL, .calc = osmosis, .grid = &osm_g,

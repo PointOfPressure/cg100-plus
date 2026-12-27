@@ -20,7 +20,7 @@ def check(name, ok, info=''):
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 def values(s): return [tuple(x.strip().split('=', 1)) for x in s.split(';') if x.strip()]
 def alike(a, b, near=0):                        # the same figure however it is written (0.0016, 1.6x10-3; near: to so many parts)
-    if a is None: return False
+    if a is None or b is None: return a is b        # (None: that answer must not be there)
     if a == b: return True
     x, _, u = a.partition(' '); y, _, w = b.partition(' ')
     f = lambda s: float(re.sub(r'x10(-?\d+)$', r'e\1', s))
@@ -52,6 +52,7 @@ def one(job):
         else: v, tt = '; '.join('%s=0' % a if a == m else '%s=%s' % (a, b) for a, b in values(vals)), t
         g, _, e, _ = run(subj, form, v, tt)
         out.append(('%s %s: %s %s' % (form, kind, v, tt or ''), not g and e and not e.startswith(('CASE', 'exit')), '-> %s %s' % (g, e)))
+        if kind == 'miss' and 'says' in more: out.append(('%s miss: %s says %s' % (form, v, more['says']), more['says'] in (e or ''), '-> %s' % e))
     return out
 
 forms = sciplay.load()

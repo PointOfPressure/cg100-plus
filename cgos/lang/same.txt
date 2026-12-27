@@ -1166,6 +1166,8 @@ km s⁻¹ Mpc⁻¹
 kw ionic product water neutral ph temperature
 lbf/in²
 log
+log N₁
+log N₂
 log b=(log y2-log y1)/(x2-x1), b
 log b=log %s÷%s=%s
 log\xe5\x25s

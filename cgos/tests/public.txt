@@ -118,8 +118,8 @@ pycmptest 797 0 3
 recurtest 2413 49 157 image
 rigtest 31 0 22
 roundhalftest 28939 0 1
-scitabletest 1808 0 131
-scitest 11372 2 316 image
+scitabletest 1814 0 131
+scitest 11611 2 316 image
 searchtest 690 2 17 image
 seriestest 372 0 24
 sertest 16 0 75
@@ -283,7 +283,7 @@ v210detest 137 0 25
 v210docemutest 0 0 0 image emulator
 v210doctest 87 0 6
 v210findtest 835 0 17
-v210formstest 7436 0 163
+v210formstest 7541 0 163
 v210landtest 22 0 201
 v210matrixtest 90 0 5
 v210newcoretest 10 54 1 image

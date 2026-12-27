@@ -384,6 +384,7 @@ static bool area(void)
     if(sci_opt('X')) {
         if(!sci_has('n') || !sci_has('a') || !sci_has('b')) return sci_fail("Not enough values", "Fill in the squares counted, and the width and height of one");
         double q = sci_v('a') * sci_v('b');
+        for(int r = 0; r < 12; r++) if(!isnan(sci_num(r, 0)) || !isnan(sci_num(r, 1))) { sci_check("Not used: the table"); break; }
         sci_line("One square=%s" S_X "%s=%s", sci_n(sci_v('a'), 0), sci_n(sci_v('b'), 0), sci_n(q, 0));
         sci_line("Area=%s" S_X "%s=%s", sci_n(sci_v('n'), 0), sci_n(q, 0), sci_n(sci_v('n') * q, 0));
         sci_ans("Area", sci_v('n') * q, "", 0);

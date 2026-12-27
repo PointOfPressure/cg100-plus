@@ -166,8 +166,8 @@ v200animtest 204 204
 edxstatstest 90 90
 lettertest 3818 3818
 edxmechtest 132 132
-scitest 11374 11374
-scitabletest 1808 1808
+scitest 11613 11613
+scitabletest 1814 1814
 edxalgebratest 98 98
 edxcalctest 60 60
 edxfix3test 74 74
@@ -288,7 +288,7 @@ v210checkemutest 22 22
 v200pridetest 297 297
 simanytest 350 350
 v200subjsearchtest 287 287
-v210formstest 7436 7436
+v210formstest 7541 7541
 v210showtest 530 530
 v210showemu 56 56
 v210practest 1923 1923

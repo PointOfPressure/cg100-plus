@@ -393,6 +393,42 @@ CASES = [
  ('PCR: Copies of DNA', 'Number of cycles=10', {'Copies at the end': '1024'}, dict(bad='Number of cycles=20.5')),
  ('Allele Frequencies', 'Number with AA=50; Number with Aa=10; Number with aa=40', {'Allele A, p': '0.55', 'Expected Aa': '49.5'}, dict(work=["don't fit Hardy-Weinberg"])),       # chi2 63.7
  ('Allele Frequencies', 'Number with AA=38; Number with Aa=44; Number with aa=18', {'Allele A, p': '0.6', 'Expected Aa': '48'}, dict(work=['fit those expected'])),       # chi2 0.69
+ # as many figures as the data have, though the volume is a whole number (10 of 0.50 is 5.0)
+ ('Dilution, Stock', 'Conc. of stock=1.00; Conc. wanted=0.50; Total=10', {'Volume of stock': '5.0 cm3'}, dict(work=['=5=5.0 cm3'])),
+ # --- What an independent check found (Dec 2026): each showed something wrong before
+ # a dilution factor under 1 is the dilution itself: 0.0001 for 1 in 10000 gave an answer 10^8 times too small
+ ('Counting Cells', 'Cells or colonies=36; Volume counted=0.20; Dilution factor=1e4', {'Cells in the original': '1800000 per cm3'}, dict(bad='Cells or colonies=36; Volume counted=0.20; Dilution factor=0.0001')),
+ ('Counting Cells', 'Cells or colonies=36; Volume counted=0.20; Dilution factor=; Cells in the original=9000', {'Dilution factor': '50'}, dict(bad='Cells or colonies=36; Volume counted=0.20; Dilution factor=; Cells in the original=90')),      # 9000x0.2/36; 90: 0.5
+ ('Dilution, Stock', 'Total=50; Dilution factor=50', {'Volume of stock': '1.0 cm3', 'Volume of water': '49 cm3'}, dict(bad='Total=50; Dilution factor=0.02')),
+ # a mean, a median and a range: one decimal place more than the data at most, and never fewer than the data
+ ('Mean and SD', '', {'Mean': '4.8', 'Standard deviation': '1.47', 'Standard error': '0.601', 'Median': '4.5', 'Mode': '4', 'Range': '4'}, dict(table=[['3'], ['5'], ['4'], ['4'], ['7'], ['6']])),      # 29/6, sqrt(10.8333/5)
+ ('Mean and SD', '', {'Mean': '0.317', 'Standard deviation': '0.0344', 'Median': '0.315', 'Mode': 'none', 'Range': '0.09'}, dict(table=[['0.31'], ['0.27'], ['0.36'], ['0.32'], ['0.35'], ['0.29']])),      # 1.90/6
+ ('Mean and SD', '', {'Mean': '2.67', 'Standard deviation': '0.577', 'Median': '3', 'Range': '1'}, dict(table=[['2.0'], ['3.0'], ['3.0']])),      # typed to 0.1: 8/3 to 0.01
+ ('Mean and SD', '', {'Mean': '6.1', 'Standard deviation': '648', 'Median': '3.6', 'Range': '1295.7'}, dict(table=[['-640.5'], ['655.2'], ['3.6']])),      # (the range was 1300)
+ # equal means: the working divides by the root of 1/3+4/3
+ ('t-Test, Unpaired', '', {'t': '0', 'Degrees of freedom': '4', 'Critical value': '2.776', 'Result': 'not significant'}, dict(work=['={0}/{1.291}=0'], table=[['7.0', '6.0'], ['9.0', '8.0'], ['8.0', '10.0']])),
+ # 60/2.50 s comes out as 24, but it is no count: three figures from three
+ ('Pulmonary Ventilation', 'Time of one breath=2.50; Tidal=0.685', {'Breathing rate': '24 min-1', 'Pulmonary ventilation': '16.4 dm3 min-1'}, {}),      # 16.44
+ ('Cardiac Output', 'Time of one beat=0.75; Stroke=68.2', {'Heart rate': '80 min-1', 'Cardiac output': '5460 cm3 min-1'}, {}),      # 5456
+ # paired data and correlations ask for the pairs, not for all the values
+ ('Which Test?', 'The data=measurements; The two=the same; Number of pairs=12', {'Statistical test': "Student's t-test (paired)", 'Degrees of freedom': '11'}, dict(bad='The data=measurements; The two=the same; Number of pairs=1')),
+ ('Which Test?', 'The data=2 measured; The link=a straight; Number of pairs=14', {'Statistical test': 'Correlation coefficient (r)', 'Degrees of freedom': '12'}, dict(bad='The data=2 measured; The link=a straight; Number of pairs=2')),
+ ('Which Test?', 'The data=2 measured; The link=only; Number of pairs=9', {'Statistical test': 'Correlation coefficient (rs)'}, dict(work=['Look up n=9 pairs'])),
+ ('Which Test?', 'The data=measurements; The two=the same; The data=2 measured; The link=a straight; Number of pairs=14', {'Degrees of freedom': '12'}, {}),      # the row of the choice before has gone
+ # --- After real papers were sat with the boards' tools (Dec 2026)
+ # a difference typed as a value stands in brackets beside x, / and a power: it read 100x36500-9125
+ ('Percentage', 'Part=36500-9125; Whole=48000', {'Percentage': '57.0 %'}, dict(work=['={100x(36500-9125)}/{48000}'])),       # 27375/48000
+ ('Percentage', 'Part=24; Whole=250-10', {'Percentage': '10 %'}, dict(work=['={100x24}/{250-10}'])),
+ ('Percentage', 'Part=2.4E-3; Whole=1.6E-2', {'Percentage': '15.0 %'}, dict(work=['={100x2.4x10-3}/{1.6x10-2}'])),
+ ('Percentage Change', 'Original=62.5-12.5; New=80-16.4', {'Change': '13.6', 'Percentage change': '27.2 %'}, dict(work=['=80-16.4-(62.5-12.5)=13.6'])),
+ ('Hardy-Weinberg', 'Recessive feature=20-4', {'Aa, carriers: 2pq': '48.0 %', 'Dominant feature': '84.00 %'}, dict(work=['=100-(20-4)=84', 'p2 (%)=100xp^{2}', '2pq (%)=100x2xpxq'])),       # q=.4
+ ('Log Scale', 'Number=2500; log10 of that=1.7', {'log10 of it': '3.40', 'Another number': '50.1', 'First/second': '49.9'}, dict(work=['log N1=log(N1)', 'N2=10^{log N2}'])),       # 10^1.7=50.119
+ # with "none" there is no second column: EXE goes to the next row, and nothing can be typed that isn't counted
+ ('Chi2: Ratio', 'Second column=none: all equal', {'Chi-squared': '4.400', 'Degrees of freedom': '3', 'Result': 'not significant'}, dict(table=[['24'], ['31'], ['17'], ['28']])),       # (1+36+64+9)/25
+ # the change is there and no time: the time is asked for, not the amounts
+ ('Rate', 'or the change=5.5; Time=2.0', {'Rate': '2.8 cm3 min-1'}, dict(miss='or the change=5.5', says='Time taken')),       # 2.75
+ ('How Many Times', 'The greater one=14; The other one=18', {'Times greater (ratio)': '0.8 : 1', 'to 2 s.f., as the data': None}, dict(acc=4)),
+ ('t-Test, Unpaired', 'Data=means and SDs; Mean 1=5; SD 1=1; Number in 1=9; Mean 2=6; SD 2=1.2; Number in 2=8', {'t': '1.853'}, dict(table=[['1', '2'], ['3', '5']], work=['Not used: the table'])),       # 1/sqrt(1/9+1.44/8)
 ]
 # a question's words, and a form that they must find
 WORDS = {'pcr': 'PCR: Copies of DNA', 'amplified': 'PCR: Copies of DNA', 'polymerase chain reaction': 'PCR: Copies of DNA', 'cycles': 'PCR: Copies of DNA', 'copies': 'PCR: Copies of DNA',

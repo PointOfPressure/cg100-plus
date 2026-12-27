@@ -19,7 +19,8 @@ def cell(kind, v): return sciplay.point_letters(v) if kind == 'v' else formula(v
 def variants(subj, name, vals, rows):
     f = sciplay.form(name, subj)
     G = f['grid']
-    kind, first = G['kind'], min(i for i, c in enumerate(G['kind']) if c != 's')
+    kind = sciplay.table_of(f, values(vals))[0]
+    first = min(i for i, c in enumerate(G['kind']) if c != 's')
     fill = lambda t, v=vals: play(name, values(v), t, 0, subject=subj, run=False)
     whole = fill(rows)
     at = lambda r, c: ['PGUP'] * 5 + ['LEFT'] * 4 + ['RIGHT'] * c + ['DOWN'] * r           # from wherever the cursor is
@@ -52,7 +53,7 @@ def variants(subj, name, vals, rows):
             if not any(len(row) > c and row[c] for row in rows): continue
             for r in range(n):
                 if len(rows[r]) > c and rows[r][c]: k += at(r, c) + cell(kind[c], rows[r][c]) + ['DOWN']
-        if not vals and not G['more']: out.append(('down the columns', k, whole))
+        if not vals and len(kind) == len(G['kind']): out.append(('down the columns', k, whole))
     return out
 forms = sciplay.load()
 best = {}

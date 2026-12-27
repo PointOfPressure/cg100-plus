@@ -40,7 +40,7 @@ def load():
             if t[1] not in names: names.append(t[1])
             f = dict(subject=t[1], si=names.index(t[1]), g=int(t[2]), j=int(t[3]), name=plain(t[4]), keys=t[5], page=t[6] == '1', grid=None, f=[])
             FORMS[(t[1], f['name'])] = f
-        elif t[0] == 'SCIG': f['grid'] = dict(rows=int(t[1]), kind=t[2], names=t[3] == '1', sides=t[4].split('|'), more=len(t) > 5 and t[5] not in '-+', down=len(t) > 5 and t[5] == '+')
+        elif t[0] == 'SCIG': f['grid'] = dict(rows=int(t[1]), kind=t[2], names=t[3] == '1', sides=t[4].split('|'), more=len(t) > 5 and t[5] not in '-+', without=int(t[6]) if len(t) > 6 else 0, down=len(t) > 5 and t[5] == '+')
         elif t[0] == 'SCIF': f['f'].append(dict(name=plain(t[1]), flags=int(t[2]), when=int(t[3]), on=int(t[4]), d=float(t[5]), unit=int(t[6]), opts=[plain(o) for o in t[7].split('|')] if t[7] else None, units=[plain(u) for u in t[8].split('|')] if t[8] else []))
     return FORMS
 
@@ -104,6 +104,14 @@ def point_letters(s): return [k for c in s for k in ((['ALPHA'] if c in 'DKLMNOP
 numeric = lambda s: re.match(r'[-+.\d(]', s) is not None
 FREE = object()
 
+def table_of(f, values):
+    """a table's columns with these values, and the option of the form's first choice, which may take the last column away"""
+    G = f['grid']
+    if not G['more']: return G['kind'], None
+    x = f['f'][0]
+    k = next((i for i, o in enumerate(x['opts']) if any(v and o.startswith(v) for _, v in values)), int(x['d']))
+    return G['kind'][:-1] if k == G['without'] else G['kind'], k
+
 def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, **env):
     """the form's result: ({answer: 'value unit'}, [working], error text, keys)"""
     f = form(name, subject)
@@ -113,10 +121,9 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
     let = []
     if f['grid']:
         G = f['grid']
-        kind, side, gr = G['kind'], 'R', G['rows'] if G['names'] else 1
-        if G['more']:                           # (the form's one choice shows the last column)
-            if any(v == f['f'][0]['opts'][1] or f['f'][0]['opts'][1].startswith(v) for _, v in values): keys += ['DOWN', 'RIGHT', 'UP']; opt[0] = 1
-            else: kind = kind[:-1]
+        kind, pick = table_of(f, values)
+        side, gr = 'R', G['rows'] if G['names'] else 1
+        if pick and pick != opt[0]: keys += ['DOWN'] + ['RIGHT'] * pick + ['UP']; opt[0] = pick       # (the last column first)
         first = min([i for i, c in enumerate(kind) if c != 's'])
         r = 0
         if G['down'] and not G['names']:        # its lists one after the other: EXE goes down, RIGHT to the top of the next one
@@ -133,6 +140,7 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
                 side = row[0]
                 row = row[1:]
             at, any_ = first, False
+            row = row[:len(kind) - first]          # (a column that the choice takes away)
             if G['down']:                       # EXE goes to the row below
                 keys += (num(row[0]) if row[0] else []) + ['EXE']
                 if len(row) > 1 and row[1]: keys += ['UP', 'RIGHT'] + num(row[1]) + ['EXE', 'LEFT']
@@ -153,7 +161,8 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
             if not G['names']: gr = min(G['rows'], r + 1)
         if not (G['down'] and not G['names']): line = r if r < gr else gr              # (past the last row: the first field)
         if not G['names'] and r >= G['rows'] and (not G['down'] or line >= G['rows']): keys += ['DOWN']; line = 0      # (a full table: Execute is lit)
-    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & HIDE and (x['when'] < 0 or x['on'] >> opt[x['when']] & 1) and (not x['flags'] & LETTER or x['on'] < len(let))]
+    on = lambda x: x['when'] < 0 or on(f['f'][x['when']]) and x['on'] >> opt[x['when']] & 1       # (a choice that isn't shown shows nothing)
+    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & HIDE and on(x) and (not x['flags'] & LETTER or x['on'] < len(let))]
     called = lambda i: f['f'][i]['name'].replace('%c', let[f['f'][i]['on']]) if f['f'][i]['flags'] & LETTER else f['f'][i]['name']
     def go(to):
         nonlocal line

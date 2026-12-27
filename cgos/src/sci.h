@@ -130,6 +130,7 @@ typedef struct {
     char const *sides;
     char down;                      /* EXE goes to the row below, not to the next column */
     char more;                      /* the last column is there only while this choice is not on its first option */
+    uint8_t without;                /* ... or not on this one, from 0 */
 } sci_grid_t;
 
 typedef struct sci_form {
@@ -186,6 +187,7 @@ extern int sci_table_sf;                    /* the figures of the next sci_ans(.
 int sci_sf(char sym);                       /* the significant figures it was typed with (0: empty) */
 char const *sci_typed(char sym);            /* the field's text as typed (a formula) */
 char const *sci_sum(char sym);              /* what was typed, when it is a calculation (1000-700); else NULL */
+bool sci_as_data(void);                     /* Accuracy is "As the data" */
 char const *sci_ex(void);                   /* the SF_EXPR field, coded as sci_line's text ("" empty) */
 int sci_letters(char *l);                   /* its letters in their order (l: 8 bytes, as drawn) */
 char const *sci_alg(char sym);              /* an SF_ALG field, coded; "" empty */
