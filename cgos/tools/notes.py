@@ -23,7 +23,7 @@ SIM = os.environ.get('CG_SIM') or os.path.join(CGOS, 'sim', 'build', 'sim')
 BOARDS = ['aqa', 'edexcel', 'ocr', 'mei']
 # a subject's folder (its key in src/subject.c) and the boards it has
 SUBJECTS = {'maths': ['aqa', 'edexcel'], 'further': ['aqa', 'edexcel', 'ocr', 'mei'], 'biology': ['aqa'], 'chemistry': ['aqa'],
-            'physics': ['aqa'], 'computing': ['aqa'], 'gcse': ['aqa', 'edexcel']}
+            'physics': ['aqa'], 'computing': ['aqa'], 'gcse': ['aqa', 'edexcel'], 'gcsechem': ['aqa']}
 KINDS = ('note', 'form', 'solve', 'practise', 'show', 'search')
 
 
@@ -338,9 +338,9 @@ def line_of_row(r, row, line_of):
 # src/notes.c reads it.
 
 FILES = {'maths': 'CGNMATHS.CGP', 'further': 'CGNFURTH.CGP', 'biology': 'CGNBIO.CGP', 'chemistry': 'CGNCHEM.CGP', 'physics': 'CGNPHYS.CGP',
-         'computing': 'CGNCS.CGP', 'gcse': 'CGNGCSE.CGP'}
+         'computing': 'CGNCS.CGP', 'gcse': 'CGNGCSE.CGP', 'gcsechem': 'CGNGCHEM.CGP'}
 TITLES = {'maths': 'A-level Maths', 'further': 'Further Maths', 'biology': 'Biology', 'chemistry': 'Chemistry', 'physics': 'Physics',
-          'computing': 'Computer Science', 'gcse': 'GCSE Maths'}
+          'computing': 'Computer Science', 'gcse': 'GCSE Maths', 'gcsechem': 'GCSE Chemistry'}
 VERSION = '1'
 BLOCK = 24576           # texts are packed so many bytes at a time: a topic opens in a few ms, and they pack nearly as well as all together
 # what an entry of the search words says about its place: the last three bits of a posting
