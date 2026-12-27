@@ -12,6 +12,8 @@
 #include <string.h>
 
 #define N_(x) (int)(sizeof x / sizeof *x)
+enum { K_SHC = 1 };                         /* the data sheet's (sci.h, HOW TO ADD A BOARD) */
+static sci_const_t const consts[] = { { K_SHC, 0, 4.18 }, { K_WHOLE3, ON_ALEVEL, 1 }, { 0 } };
 #define MU "\xe6\x4b"
 #define PI_ "\xe6\x4f"
 #define PSI "\xe6\x57"
@@ -736,7 +738,7 @@ static sci_field_t const cal_f[] = {
     { 'S', "Temperature at start", "T(start)", U_DEG },
     { 'E', "Temperature at end", "T(end)", U_DEG },
     { 'D', "Temperature rise", "rise", U_DEG, SF_POS },
-    { 'c', "J for 1 cm" S3 " and 1 " DEG, "c", U_HEATC, SF_DEF | SF_EXACT | SF_POS, .def = 4.18 },
+    { 'c', "J for 1 cm" S3 " and 1 " DEG, "c", U_HEATC, SF_DEF | SF_EXACT | SF_POS, .k = K_SHC },
     { 'Q', "Heat released", "heat", SU_ENERGY, SF_POS, 1 },
     { 'm', "Mass burned", "mass burned", SU_MASS, SF_POS | SF_EXACT },
     { 'H', "Energy in 1 g", "energy in 1 g", U_PERG, SF_POS, 1 },
@@ -1923,5 +1925,5 @@ static sci_group_t const groups[] = {
     SCI_GROUP("Energy Transfers", enrg), SCI_GROUP("Nerves and Responses", resp, .list = "Responses, Nerves"), SCI_GROUP("Genetics, Populations", gene_l, .list = "Genes, Populations"), SCI_GROUP("Gene Technology", gtech), SCI_GROUP("Statistical Tests", stats),
     SCI_GROUP("Percentages, Graphs", maths, .list = "Maths Skills"),
 };
-sci_subject_t const sci_bio = { "Biology", groups, N_(groups), .whole3 = true };
+sci_subject_t const sci_bio = { "Biology", groups, N_(groups), .k = consts };
 SCI_KEEP(sci_bio);

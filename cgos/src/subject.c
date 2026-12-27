@@ -20,11 +20,17 @@ extern bopti_image_t img_sys_status;
 
 static bool maths_there(void) { return PART_THERE(solve); }
 static bool further_there(void) { return PART_THERE(solve) && PART_THERE(furth); }
-static bool bio_there(void) { return PART_THERE(bio); }
-static bool chem_there(void) { return PART_THERE(chem); }
-static bool phys_there(void) { return PART_THERE(phys); }
+static bool bio_there(void) { return PART_THERE(bio) && PART_THERE(sci); }
+static bool chem_there(void) { return PART_THERE(chem) && PART_THERE(sci); }
+static bool phys_there(void) { return PART_THERE(phys) && PART_THERE(sci); }
 static bool cs_is_there(void) { return PART_THERE(cs); }
-static bool gcse_there(void) { return PART_THERE(gcse) && PART_THERE(cas); }
+static bool gcse_there(void) { return PART_THERE(gcse) && PART_THERE(cas) && PART_THERE(sci); }
+/* the file to ask for when a subject isn't there: its own, or the sciences' forms, when only that one is missing */
+static char const *file_missing(int s)
+{
+    bool const own = s == SJ_BIO ? PART_THERE(bio) : s == SJ_CHEM ? PART_THERE(chem) : s == SJ_PHYS ? PART_THERE(phys) : s == SJ_GCSE && PART_THERE(gcse) && PART_THERE(cas);
+    return own && !PART_THERE(sci) ? "CGFORMS.CGP" : subjects[s].file;
+}
 static bool maths_run(void) { return xq_solve_from(XS_STAT, catalog_behind); }
 static bool further_run(void) { return xq_solve_from(XS_FZ, catalog_behind); }
 static bool bio_run(void) { return sci_run(&sci_bio); }
@@ -45,6 +51,13 @@ subject_t const subjects[NSJ] = {
 };
 _Static_assert(NSJ <= NSJ_MAX, "SI_SUBJ has no number left");
 
+#ifdef M2_HOST
+uint8_t subject_more[NSJ];                  /* the simulator's SIM_NEWBOARDS: boards a subject's file has, but that nobody is offered yet */
+#define BOARDS(s) (subjects[s].boards | subject_more[s])
+#else
+#define BOARDS(s) subjects[s].boards
+#endif
+
 static char const *const bd_name[NBD] = { "AQA", "Edexcel", "OCR", "OCR MEI", "All boards" };
 static char const *const bd_key[NBD] = { "aqa", "edexcel", "ocr", "mei", "all" };
 char const *board_name(int b) { return bd_name[b]; }
@@ -52,16 +65,16 @@ char const *board_name(int b) { return bd_name[b]; }
 bool subject_taken(int s) { return os_extras && set_v[SI_SUBJ + s] > SUBJ_NO; }
 bool subject_on(int s) { return subject_taken(s) && subjects[s].there(); }
 bool subject_maths(void) { return subject_taken(SJ_MATHS) || subject_taken(SJ_FURTHER); }
-static int first_board(int s) { int b = 0; while(!(subjects[s].boards >> b & 1)) b++; return b; }
+static int first_board(int s) { int b = 0; while(!(BOARDS(s) >> b & 1)) b++; return b; }
 int subject_board(int s)
 {
     int b = set_v[SI_SUBJ + s] - SUBJ_ON(0);
-    return subject_taken(s) && b < NBD && subjects[s].boards >> b & 1 ? b : first_board(s);
+    return subject_taken(s) && b < NBD && BOARDS(s) >> b & 1 ? b : first_board(s);
 }
-bool subject_choice(int s) { return subjects[s].boards & (subjects[s].boards - 1); }
+bool subject_choice(int s) { return BOARDS(s) & (BOARDS(s) - 1); }
 void subject_set(int s, int board)
 {
-    uint8_t v = board < 0 ? SUBJ_NO : (uint8_t)SUBJ_ON(subjects[s].boards >> board & 1 ? board : first_board(s));
+    uint8_t v = board < 0 ? SUBJ_NO : (uint8_t)SUBJ_ON(BOARDS(s) >> board & 1 ? board : first_board(s));
     if(set_v[SI_SUBJ + s] == v) return;
     set_v[SI_SUBJ + s] = v;
     set_v[SI_BOARD] = subject_old_board();
@@ -154,7 +167,7 @@ bool subject_take_text(char const *t)
         int s = word_in(&p, &subjects[0].key, NSJ, sizeof *subjects);
         if(s < 0) { t += strspn(t, " \t\r"); if(*t && *t != '\n') none = false; continue; }
         int bd = *p == '=' ? (p++, word_in(&p, bd_key, NBD, sizeof *bd_key)) : -1;
-        b[s] = (int8_t)(bd >= 0 && subjects[s].boards >> bd & 1 ? bd : first_board(s));
+        b[s] = (int8_t)(bd >= 0 && BOARDS(s) >> bd & 1 ? bd : first_board(s));
         n++;
     }
     for(int s = 0; (n || none) && s < NSJ; s++) subject_set(s, b[s]);
@@ -227,7 +240,7 @@ bool subject_key(int k, void (*behind)(void))
         char const *names[NBD + 1];
         int8_t val[NBD + 1];
         int n = 0, cur = 0;
-        for(int b = 0; b < NBD; b++) if(j->boards >> b & 1) { if(on && b == subject_board(lit)) cur = n; val[n] = (int8_t)b; names[n++] = bd_name[b]; }
+        for(int b = 0; b < NBD; b++) if(BOARDS(lit) >> b & 1) { if(on && b == subject_board(lit)) cur = n; val[n] = (int8_t)b; names[n++] = bd_name[b]; }
         if(on) { val[n] = -1; names[n++] = "Not taken"; }
         char t[32];
         snprintf(t, sizeof t, "%s:", TR(j->name));
@@ -238,7 +251,7 @@ bool subject_key(int k, void (*behind)(void))
     /* ticked, and its file isn't there: how to get it, once, here */
     if(!there && !on) {
         char t[40];
-        snprintf(t, sizeof t, "Your subjects (%s)", j->file);
+        snprintf(t, sizeof t, "Your subjects (%s)", file_missing(lit));
         popup_tip = true;
         popup_message3("This subject isn't installed", "Add it with the installer:", t, behind);
     }

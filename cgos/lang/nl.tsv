@@ -8049,6 +8049,7 @@ H: more than the start's height	H: meer dan de beginhoogte
 H: the greatest height	H: de grootste hoogte
 H: the ones in the percentage	H: die van het percentage
 H=%s m above where it lands	H=%s m boven de landing
+H=%s here: type the question's Ar	Hier H=%s: typ de Ar van de vraag
 H=value or the printed form	H=waarde of de gegeven vorm
 HA in the buffer	HA in de buffer
 HA left=%s-%s=%s mol, A⁻=%s mol	HA over=%s-%s=%s mol, A⁻=%s mol
@@ -9414,7 +9415,7 @@ Known x	Bekende x
 Known x, its probability: to\nfind an empty mean or SD	Bekende x, de kans: om een leeg\ngemiddelde of lege st.afw. te vinden
 Known: finds t (or a letter, at\nthe time above) from this	Bekend: vindt hieruit t (of een letter,\nop de tijd hierboven)
 Kp needs an amount at equilibrium of each	Kp vraagt van elk een hoeveelheid bij evenwicht
-Kp=①%s②%s②, with p=mole fraction×P	Kp=①%s②%s②, met p=molfractie×P
+Kp=%s, with p=mole fraction×P	Kp=%s, met p=molfractie×P
 Kruskal: arcs from the %s on, leaving out one that makes a cycle	Kruskal: kanten vanaf de %s, zonder een die een cykel geeft
 Kruskal: shortest first	Kruskal: kortste eerst
 Kw is 1.00×10⁻¹⁴ at 25 °C: type the question's own if it gives one	Kw is 1.00×10⁻¹⁴ bij 25 °C: typ die van de vraag als die er een geeft
@@ -9679,6 +9680,7 @@ Let u = e④x③, multiply up: ⑥0 = 0	Stel u = e④x③, vermenigvuldig: ⑥0 
 Let u = ⑥0	Stel u = ⑥0
 Let v = the value of the game, and	Stel v = de waarde van het spel, en
 Let x be the change in concentration (%s)	Stel x is de concentratieverandering (%s)
+Let x be the change in pressure (%s)	Stel x is de drukverandering (%s)
 Let y=(x+%s)÷2, halfway from x to %s.	Stel y=(x+%s)÷2, halverwege x en %s.
 Let y=f(x), make x the subject, swap	Stel y=f(x), maak x vrij, wissel om
 Letter Sequence	Rij met letters
@@ -10545,6 +10547,7 @@ More than n tries	Meer dan n pogingen
 More than one case (this OR that)? Work out each case, then add them	Meer dan één geval (dit OF dat)? Bereken elk geval en tel op
 More than one change: Repeated % Change	Meer dan één verandering: Herhaalde %-verandering
 More than one end	Meer dan één einde
+More than one fits: the closest is first	Er past er meer dan één: de beste eerst
 More than one is unknown	Er is meer dan één onbekend
 More than one letter	Meer dan één letter
 More than one start	Meer dan één begin
@@ -12041,6 +12044,7 @@ Only B	Alleen B
 Only C	Alleen C
 Only C, H and O. Anything else: Empirical Formula with the masses	Alleen C, H en O. Iets anders: Empirische formule met de massa's
 Only C, H, N and O are tried; check the Ar used	Alleen C, H, N en O worden geprobeerd; controleer de gebruikte Ar
+Only C, H, N and O tried: not S, Cl, Br, F	Alleen C, H, N en O: niet S, Cl, Br, F
 Only Q	Alleen Q
 Only [A] changes, order %d. The rate is %s× the old one	Alleen [A] verandert, orde %d. De snelheid is %s× de oude
 Only a gas has a volume here	Alleen een gas heeft hier een volume
@@ -12088,6 +12092,8 @@ Only powers of x	Alleen machten van x
 Only powers of x and numbers	Alleen machten van x en getallen
 Only powers with whole numbers	Alleen machten met gehele getallen
 Only real root	Enige reële wortel
+Only solids on one side: Number 0 for them	Aan één kant alleen vaste stoffen: Getal 0 daarvoor
+Only solids there? Number 0 for them	Alleen vaste stoffen? Getal 0 daarvoor
 Only that coordinate changes sign	Alleen die coördinaat verandert van teken
 Only that the values are independent. It uses the signs, not how far off they are, so it is less powerful than a Wilcoxon test	Alleen dat de waarden onafhankelijk zijn. De toets gebruikt de tekens, niet hoe groot de verschillen zijn, en heeft dus minder onderscheidend vermogen dan een Wilcoxon-toets
 Only the %s parts change:	Alleen de %s-delen veranderen:

@@ -8110,6 +8110,7 @@ H: more than the start's height	H: más que la altura inicial
 H: the greatest height	H: la altura máxima
 H: the ones in the percentage	H: los del porcentaje
 H=%s m above where it lands	H=%s m sobre donde cae
+H=%s here: type the question's Ar	Aquí H=%s: use la Ar de la pregunta
 H=value or the printed form	H=valor o la forma dada
 HA in the buffer	HA en el tampón
 HA left=%s-%s=%s mol, A⁻=%s mol	HA que queda=%s-%s=%s mol, A⁻=%s mol
@@ -9478,7 +9479,7 @@ Known x	x conocido
 Known x, its probability: to\nfind an empty mean or SD	x conocido, su probabilidad: para\nhallar la media o la desv. típica\nvacía
 Known: finds t (or a letter, at\nthe time above) from this	Conocido: halla t (o una letra, en el\ntiempo de arriba) con esto
 Kp needs an amount at equilibrium of each	Kp necesita la cantidad de cada uno en el equilibrio
-Kp=①%s②%s②, with p=mole fraction×P	Kp=①%s②%s②, con p=fracción molar×P
+Kp=%s, with p=mole fraction×P	Kp=%s, con p=fracción molar×P
 Kruskal: arcs from the %s on, leaving out one that makes a cycle	Kruskal: aristas desde la %s, sin la que forma un ciclo
 Kruskal: shortest first	Kruskal: primero la más corta
 Kw is 1.00×10⁻¹⁴ at 25 °C: type the question's own if it gives one	Kw es 1.00×10⁻¹⁴ a 25 °C: escriba la de la pregunta si da una
@@ -9744,6 +9745,7 @@ Let u = e④x③, multiply up: ⑥0 = 0	Sea u = e④x③, multiplique: ⑥0 = 0
 Let u = ⑥0	Sea u = ⑥0
 Let v = the value of the game, and	Sea v = el valor del juego, y
 Let x be the change in concentration (%s)	Sea x el cambio de concentración (%s)
+Let x be the change in pressure (%s)	Sea x el cambio de presión (%s)
 Let y=(x+%s)÷2, halfway from x to %s.	Sea y=(x+%s)÷2, a medio camino de x a %s.
 Let y=f(x), make x the subject, swap	Sea y=f(x), despeje x, intercambie
 Letter Sequence	Sucesión: letras
@@ -10623,6 +10625,7 @@ More than n tries	Más de n intentos
 More than one case (this OR that)? Work out each case, then add them	¿Más de un caso (esto O aquello)? Calcule cada caso, luego súmelos
 More than one change: Repeated % Change	Más de un cambio: Cambios de % repetidos
 More than one end	Más de un final
+More than one fits: the closest is first	Encaja más de una: primero la más cercana
 More than one is unknown	Hay más de una incógnita
 More than one letter	Más de una letra
 More than one start	Más de un inicio
@@ -12121,6 +12124,7 @@ Only B	Solo B
 Only C	Solo C
 Only C, H and O. Anything else: Empirical Formula with the masses	Solo C, H y O. Otra cosa: Fórmula empírica con las masas
 Only C, H, N and O are tried; check the Ar used	Solo se prueban C, H, N y O; compruebe las Ar usadas
+Only C, H, N and O tried: not S, Cl, Br, F	Solo se prueban C, H, N y O: no S, Cl, Br, F
 Only Q	Solo Q
 Only [A] changes, order %d. The rate is %s× the old one	Solo cambia [A], orden %d. La velocidad es %s× la anterior
 Only a gas has a volume here	Solo un gas tiene volumen aquí
@@ -12168,6 +12172,8 @@ Only powers of x	Solo potencias de x
 Only powers of x and numbers	Solo potencias de x y números
 Only powers with whole numbers	Solo potencias con números enteros
 Only real root	Única raíz real
+Only solids on one side: Number 0 for them	Solo sólidos en un lado: Número 0 para ellos
+Only solids there? Number 0 for them	¿Solo sólidos ahí? Número 0 para ellos
 Only that coordinate changes sign	Solo esa coordenada cambia de signo
 Only that the values are independent. It uses the signs, not how far off they are, so it is less powerful than a Wilcoxon test	Solo que los valores son independientes. Usa los signos, no el tamaño de las diferencias, así que es menos potente que un test de Wilcoxon
 Only the %s parts change:	Solo cambian las partes %s:

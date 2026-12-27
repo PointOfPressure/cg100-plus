@@ -96,15 +96,16 @@ Damaged = wrong magic, size at 0x08 not the file's size, or a wrong CRC.
 ## The list as it stands (2.1, built 27 Dec)
 | file | title | about KB | needs | subject | required | default |
 |---|---|---|---|---|---|---|
-| CGOS.g3a | CG100+ | 2082 (the build stops at 2097) | | | yes | |
+| CGOS.g3a | CG100+ | 2038 (the build stops at 2097) | | | yes | |
 | CGMATHS.CGP | A-level Maths (exact maths, Solve a Question, the formula forms; both boards) | 1006 | | maths | yes | yes |
 | CGFURTH.CGP | Further Maths | 472 | CGMATHS.CGP | further | no | yes |
 | CGDISC.CGP | Discrete (Further Maths' option) | 95 | CGCS.CGP | further | no | yes |
-| CGBIO.CGP | Biology | 45 | | biology | no | yes |
-| CGCHEM.CGP | Chemistry | 66 | | chemistry | no | yes |
-| CGPHYS.CGP | Physics | 74 | | physics | no | yes |
+| CGFORMS.CGP | Subject Forms (what draws and solves the forms of the next three and of GCSE Maths) | 42 | | | yes | yes |
+| CGBIO.CGP | Biology | 45 | CGFORMS.CGP | biology | no | yes |
+| CGCHEM.CGP | Chemistry | 66 | CGFORMS.CGP | chemistry | no | yes |
+| CGPHYS.CGP | Physics | 74 | CGFORMS.CGP | physics | no | yes |
 | CGCS.CGP | Computer Science | 105 | | computing | no | yes |
-| CGGCSE.CGP | GCSE Maths | 229 | CGMATHS.CGP | gcse | no | yes |
+| CGGCSE.CGP | GCSE Maths | 229 | CGMATHS.CGP, CGFORMS.CGP | gcse | no | yes |
 | CGPYTHON.CGP | Python | 215 | | | no | yes |
 | CGNUMPY.CGP | numpy for Python scripts | 45 | CGPYTHON.CGP | | no | yes |
 | CGAPPS.CGP | Geometry, Financial | 128 | | | no | yes |
@@ -177,5 +178,7 @@ are still in the language, and choosing it in System > Language says which file 
 - 26 Dec 07:00 (v200font): CGFONT.CGP is new, no subject's, ticked by default. Without it those pages are in Casio's letters. The format did not change.
 - v210numpy (for 2.1): CGNUMPY.CGP is new. Its pack is only opened from inside CGPYTHON.CGP's; an installer sends it like any other. There can be 32 packs in all the parts together (26 now).
 - v210check (for 2.1): CGMATHS.CGP has a pack more, Check My Working.
+- 27 Dec (v210sciengine): CGFORMS.CGP is new: the engine of the sciences' and GCSE Maths' forms, until now in the core. "required": true, so an installer that reads parts.json
+  sends it to everyone and shows no tick; the four subjects have it in "needs". Without it they count as not installed. The format did not change; 27 packs now.
 - 27 Dec (v210land, for 2.1): all of these are together. CGDOCS.CGP and CGCAS.CGP are "default": false. The pictures beside Solve a Question's list moved from the core into
   CGMATHS.CGP, which only its list draws. The format did not change.

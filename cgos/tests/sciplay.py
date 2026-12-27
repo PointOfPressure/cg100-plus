@@ -4,8 +4,9 @@
     tests/sciplay.py "Empirical Formula" "[C,40.0;H,6.7;O,53.3]"         (a table: rows ; cells , sides R or P)
     tests/sciplay.py -l [NAME]                                               lists the forms, or one's fields
 A field is named by its first letters; its value may have a unit (typed as on the form: mol dm-3), a formula, or an option's
-first letters; empty clears it. -s 3 sets Accuracy's 3rd choice, -o FILE a picture of the result."""
-import os, re, subprocess, sys
+first letters; empty clears it. -s 3 sets Accuracy's 3rd choice, -o FILE a picture of the result. -b OCR (first): the sciences at that exam board,
+offered or not (src/sci.h, HOW TO ADD A BOARD); the names are that board's then."""
+import os, re, subprocess, sys, threading
 import scratch
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.environ.get('COST_SIM', HERE + '/../sim/build/sim')
@@ -22,30 +23,50 @@ def plain(s):
     for a, b in (('\x81(', 'sin('), ('\x82(', 'cos('), ('\x83(', 'tan('), ('\x10', '\u2264'), ('\x12', '\u2265'), ('\xe5\xcb', '+'), ('\xe5\xcc', '-'), ('\xe5\x43', 'D'), ('\xe6\x43', 'd'), ('\xe6\x91', '->'), ('\xe6\xb2', '#'), ('\xe6\x4b', '\xb5'), ('\xe5\xbe', '\xb1'), ('\xe6\x4f', 'pi'), ('\xe6\x57', 'psi'), ('\xe6\x56', 'chi'), ('\xe5\x51', 'S'), ('\xe5\x58', 'ohm'), ('\xe6\x42', 'gamma'), ('\xe6\x47', 'theta'), ('\xe6\x4a', 'lambda'), ('\xe6\x55', 'phi'), ('\xe6\x58', 'omega'), ('\xa9', 'x'), ('\x87', '-'), ('\x9c', '\xb0')): s = s.replace(a, b)
     return s
 
-def sim(keys, **env):
+EXTRA = {}                                      # (sciboardtest.py: its own forms)
+def board_env(board):                           # the three sciences at an exam board, whether subject.c offers it or not
+    return {} if board == 'AQA' else dict(SIM_NEWBOARDS='1', SIM_SUBJ='maths,further=all,biology={0},chemistry={0},physics={0},computing'.format(board.lower()))
+def boards(case):                               # those that a case is for: board='OCR', or a list; AQA's without
+    b = case[3].get('board', 'AQA')
+    return [b] if isinstance(b, str) else list(b)
+def sim(keys, board='AQA', **env):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
     if list(keys[:3]) == GCSE: e['SIM_BOARD'] = '2'
+    e.update(EXTRA)
+    e.update(board_env(board))
     e.update(SIM_APP='os', SIM_TEXTLOG='1', **env)
     p = subprocess.run([SIM] + keys, capture_output=True, timeout=120, env=e, cwd=scratch.DIR)
     return p, p.stderr.decode('latin-1')
 
-FORMS = {}
-def load():
-    if FORMS: return FORMS
+LOADED = {}
+LOADING = threading.Lock()                       # (scitest's threads ask at once: they wait for a whole list)
+SHEET = {}                                      # board -> {subject: dict(k={constant: value}, topics=[(name, its name in the list)], bad=[])}
+def load(board='AQA'):
+    """the forms that the board lists, by (subject, name)"""
+    with LOADING:
+        if board not in LOADED: LOADED[board] = read_dump(board)
+    return LOADED[board]
+def read_dump(board):
+    FORMS, sheet = {}, SHEET.setdefault(board, {})
     f = None
     names = []
-    for l in sim(HOME['Chemistry'], SIM_SCIDUMP='1')[1].split('\n'):
+    for l in sim(HOME['Chemistry'], board, SIM_SCIDUMP='1')[1].split('\n'):
         t = l.split('\t')
+        if t[0] == 'SCIS': here = sheet[t[1]] = dict(k={}, topics=[], bad=[])
+        elif t[0] == 'SCIK': here['k'][int(t[1])] = float(t[2])
+        elif t[0] == 'SCIT': here['topics'].append((plain(t[1]), plain(t[2])))
+        elif t[0] == 'SCIBAD': here['bad'].append(f['name'] + ': ' + t[1])
+        elif t[0] in ('SCIE', 'SCIP'): f['eq' if t[0] == 'SCIE' else 'lines'].append(plain('\t'.join(t[1:])))
         if t[0] == 'SCI':
             if t[1] not in names: names.append(t[1])
-            f = dict(subject=t[1], si=names.index(t[1]), g=int(t[2]), j=int(t[3]), name=plain(t[4]), keys=t[5], page=t[6] == '1', grid=None, f=[])
+            f = dict(subject=t[1], si=names.index(t[1]), g=int(t[2]), j=int(t[3]), name=plain(t[4]), keys=t[5], page=t[6] == '1', grid=None, f=[], id=int(t[7]), list=plain(t[8]), note=plain(t[9]), eq=[], lines=[])
             FORMS[(t[1], f['name'])] = f
         elif t[0] == 'SCIG': f['grid'] = dict(rows=int(t[1]), kind=t[2], names=t[3] == '1', sides=t[4].split('|'), more=len(t) > 5 and t[5] not in '-+', down=len(t) > 5 and t[5] == '+')
         elif t[0] == 'SCIF': f['f'].append(dict(name=plain(t[1]), flags=int(t[2]), when=int(t[3]), on=int(t[4]), d=float(t[5]), unit=int(t[6]), opts=[plain(o) for o in t[7].split('|')] if t[7] else None, units=[plain(u) for u in t[8].split('|')] if t[8] else []))
     return FORMS
 
-def form(name, subject=None):
-    c = [f for (s, n), f in load().items() if n == name and subject in (None, s)]
+def form(name, subject=None, board='AQA'):
+    c = [f for (s, n), f in load(board).items() if n == name and subject in (None, s)]
     if not c: sys.exit('no form called %r' % name)
     return c[0]
 
@@ -104,11 +125,11 @@ def point_letters(s): return [k for c in s for k in ((['ALPHA'] if c in 'DKLMNOP
 numeric = lambda s: re.match(r'[-+.\d(]', s) is not None
 FREE = object()
 
-def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, **env):
+def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, board='AQA', **env):
     """the form's result: ({answer: 'value unit'}, [working], error text, keys)"""
-    f = form(name, subject)
+    f = form(name, subject, board)
     keys = list(start) if start is not None else path(f)
-    opt = [int(x['d']) for x in f['f']]
+    opt = [int(x['d']) if x['opts'] else 0 for x in f['f']]
     line, gr = 0, 0
     let = []
     if f['grid']:
@@ -195,7 +216,7 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
     if acc: go(gr + len(show())); keys += ['RIGHT'] * acc
     if not run: return keys
     keys.append('NEXTTAB')
-    p, log = sim(keys, **env)
+    p, log = sim(keys, board, **env)
     if p.returncode: return {}, [], 'exit %d' % p.returncode, keys
     last = plain(log[log.rfind('\nKEY '):])
     ans, work, err = {}, [], []
@@ -214,8 +235,10 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
 if __name__ == '__main__':
     a, acc, out, env = sys.argv[1:], 0, None, {}
     if not a: sys.exit(__doc__)
+    board = 'AQA'
+    if a[0] == '-b': board, a = a[1], a[2:]
     if a[0] == '-l':
-        for (s, n), f in load().items():
+        for (s, n), f in load(board).items():
             if len(a) > 1 and n != a[1]: continue
             print('%s > %s' % (s, n))
             if len(a) > 1:
@@ -232,7 +255,7 @@ if __name__ == '__main__':
     for t in a[1:]:
         if t.startswith('['): grid = [[c.strip() for c in r.split(',')] for r in t.strip('[]').split(';')]
         else: vals.append(tuple(t.split('=', 1)))
-    ans, work, err, keys = play(a[0], vals, grid, acc, **env)
+    ans, work, err, keys = play(a[0], vals, grid, acc, board=board, **env)
     print(' '.join(keys))
     for k, v in ans.items(): print('  %s = %s' % (k, v))
     for l in work: print('    ' + l)

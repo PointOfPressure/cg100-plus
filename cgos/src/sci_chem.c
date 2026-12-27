@@ -10,6 +10,12 @@
 #include <string.h>
 
 #define N_(x) (int)(sizeof x / sizeof *x)
+/* The data sheet (sci.h, HOW TO ADD A BOARD). First value: AQA's Data Booklet (7405) and the values its papers print; a board that has another gets
+   a line of its own under it, with the sheet and the page. Its Ar: K_AR(29), only the elements that differ (sci_mr.c has AQA's) */
+enum { K_R = 1, K_L, K_VM, K_KW, K_SHC, K_h, K_c };
+static sci_const_t const consts[] = {
+    { K_R, 0, 8.31 }, { K_L, 0, 6.022e23 }, { K_VM, 0, 24 },               /* (dm3 of a gas at room temperature) */
+    { K_KW, 0, 1e-14 }, { K_SHC, 0, 4.18 }, { K_h, 0, 6.63e-34 }, { K_c, 0, 3e8 }, { 0 } };
 #define RATIO SF_EXACT | SF_POS | SF_ASK      /* a number of the question's equation */
 #define IONS SF_DEF | SF_EXACT | SF_POS       /* H+ in an acid: starts at 1, and the result says so */
 #define H_ "[H\xe5\xcb]"
@@ -42,7 +48,7 @@ static sci_field_t const moles_f[] = {
     { 'V', "Volume of solution", "V", SU_VOL, SF_POS },
     { 'g', "Conc. in g dm" S_3, "conc.", SU_GDM, SF_POS },
     { 'P', "Number of particles", "N", NULL, SF_POS },
-    { 'L', "Avogadro constant", "L", U_L, SF_DEF | SF_EXACT | SF_POS, .def = 6.022e23, .lo = 6e23, .hi = 6.1e23 },
+    { 'L', "Avogadro constant", "L", U_L, SF_DEF | SF_EXACT | SF_POS, .k = K_L, .lo = 6e23, .hi = 6.1e23 },
     { 'i', "Such ions in 1 formula", "ions", NULL, SF_EXACT | SF_POS | SF_IN, .ph = "(if asked)" },
     { 'I', "Moles of the ion", "n(ion)", SU_MOL, SF_POS },
     { 'J', "Conc. of the ion", "c(ion)", SU_CONC, SF_POS },
@@ -64,7 +70,7 @@ static sci_field_t const gas_f[] = {
     { 'n', "Moles of gas", "n", SU_MOL, SF_POS },
     { 'm', "Mass of gas", "m", SU_MASS, SF_POS },
     { 'M', "Mr of gas", "Mr", NULL, SF_POS | SF_MR },
-    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .def = 8.31, .lo = 8, .hi = 9 },
+    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .k = K_R, .lo = 8, .hi = 9 },
     { 'X', "Another substance", NULL, NULL, 0, .opts = "No|Yes: by the equation" },
     { 'a', "Gas in equation", "gas", NULL, RATIO, .ph = "(1, 2, 3...)", .when = 'X', .on = 2 },
     { 'b', "Other in equation", "other", NULL, RATIO, .ph = "(1, 2, 3...)", .when = 'X', .on = 2 },
@@ -77,7 +83,7 @@ static char const *const gas_e[] = { "X1:q=r/S", "X1:n=q*a/b", "n=m/M", "n=p*V/(
 static sci_field_t const gas24_f[] = {
     { 'V', "Volume of gas", "V", SU_VOL, SF_POS, 1, .lo = 1e-4, .hi = 100 },
     { 'n', "Moles of gas", "n", SU_MOL, SF_POS },
-    { 'Q', "Volume of 1 mol", "molar volume", U_GAS24, SF_DEF | SF_EXACT | SF_POS, .def = 24, .lo = 10, .hi = 100 },
+    { 'Q', "Volume of 1 mol", "molar volume", U_GAS24, SF_DEF | SF_EXACT | SF_POS, .k = K_VM, .lo = 10, .hi = 100 },
     { 'm', "Mass of gas", "m", SU_MASS, SF_POS },
     { 'M', "Mr of gas", "Mr", NULL, SF_POS | SF_MR },
 };
@@ -1049,7 +1055,7 @@ static sci_field_t const tof_f[] = {
     { 't', "Time of flight", "t", SU_TIME, SF_POS, .lo = 1e-8, .hi = 1e-2 },
     { 'v', "Speed", "v", SU_SPEED, SF_POS | SF_STEP },
     { 'm', "Mass of one ion", "m", SU_KG, SF_POS | SF_STEP },
-    { 'L', "Avogadro constant", "L", U_L, SF_DEF | SF_EXACT | SF_POS, .def = 6.022e23, .lo = 6e23, .hi = 6.1e23 },
+    { 'L', "Avogadro constant", "L", U_L, SF_DEF | SF_EXACT | SF_POS, .k = K_L, .lo = 6e23, .hi = 6.1e23 },
 };
 static char const *const tof_e[] = { "m=M/(1000*L)", "v=d/t", "E=m*v^2/2", 0 };
 
@@ -1086,7 +1092,7 @@ static sci_field_t const cal_f[] = {
     { 'm', "Mass heated", "m", SU_MASS, SF_POS, .when = 'X', .on = 1 },
     { 'V', "or its volume", "V", SU_VOLCM, SF_POS | SF_IN, .when = 'X', .on = 1 },
     { 'D', "Its density", "density", SU_DENS, SF_DEF | SF_EXACT | SF_POS, .def = 1, .when = 'X', .on = 1 },
-    { 'c', "Specific heat capacity", "c", U_C, SF_DEF | SF_EXACT | SF_POS, .def = 4.18, .when = 'X', .on = 1, .lo = 0.1, .hi = 50 },
+    { 'c', "Specific heat capacity", "c", U_C, SF_DEF | SF_EXACT | SF_POS, .k = K_SHC, .when = 'X', .on = 1, .lo = 0.1, .hi = 50 },
     { 'C', "Heat capacity", "C", U_CAL, SF_POS, .when = 'X', .on = 2 },
     { 'S', "Temperature at start", "start", U_DEG, SF_IN, .when = 'X', .on = 3, .lo = -100, .hi = 200 },
     { 'E', "Temperature at end", "end", U_DEG, SF_IN, .when = 'X', .on = 3, .lo = -100, .hi = 200 },
@@ -1535,7 +1541,7 @@ static sci_field_t const arr_f[] = {
     { 'L', "or ln A", "ln A", NULL, SF_IN },
     { 'E', "Activation energy Ea", "Ea", U_EA, SF_GE0, 1, .lo = 1000, .hi = 1e6 },
     { 'T', "Temperature", "T", SU_TEMP, SF_POS, .lo = 150, .hi = 6000 },
-    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .def = 8.31, .lo = 8, .hi = 9 },
+    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .k = K_R, .lo = 8, .hi = 9 },
 };
 static char const *const arr_e[] = { "k=exp(l)", "A=exp(L)", "k=A*exp(-E/(R*T))", 0 };
 
@@ -1545,7 +1551,7 @@ static sci_field_t const arr2_f[] = {
     { 'l', "k at temperature 2", "k\xe5\xd2", NULL, SF_POS },
     { 'U', "Temperature 2", "T\xe5\xd2", SU_TEMP, SF_POS, .lo = 150, .hi = 6000 },
     { 'E', "Activation energy Ea", "Ea", U_EA, SF_GE0, 1, .lo = 1000, .hi = 1e6 },
-    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .def = 8.31, .lo = 8, .hi = 9 },
+    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .k = K_R, .lo = 8, .hi = 9 },
 };
 static char const *const arr2_e[] = { "ln(k/l)=E/R*(1/U-1/T)", 0 };
 static bool arr_two(void)
@@ -1565,14 +1571,14 @@ static sci_field_t const lnk_f[] = {
     { 'E', "Activation energy Ea", "Ea", U_EA, SF_GE0, 1, .lo = 1000, .hi = 1e6 },
     { 'C', "Intercept (ln A)", "ln A", NULL, 0 },
     { 'A', "Arrhenius constant A", "A", U_K, SF_POS },
-    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .def = 8.31, .lo = 8, .hi = 9 },
+    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .k = K_R, .lo = 8, .hi = 9 },
 };
 static char const *const lnk_e[] = { "X0:M=-E/R", "X1:G=(v-y)/(u-x)", "X1:G=-E/R", "X1:C=y-G*x", "A=exp(C)", 0 };
 
 static sci_grid_t const lnt_g = { 8, 2, { "T / K", "k" }, "nn" };
 static sci_field_t const lnt_f[] = {
     { 'X', "Second column is", NULL, NULL, 0, .opts = "k|ln k" },
-    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .def = 8.31, .lo = 8, .hi = 9 },
+    { 'R', "Gas constant R", "R", U_R, SF_DEF | SF_EXACT | SF_POS, .k = K_R, .lo = 8, .hi = 9 },
 };
 static double lx[8], ly[8], lm, lc;
 static int lnn;
@@ -1671,6 +1677,12 @@ static void in_x(char *t, int size, double k, int num, int den)
     else if(!n || fabs(k) > 1e-9) snprintf(t, size, "%s%s%s", sci_n(fabs(k) > 1e-9 ? k : 0, -7), n ? neg ? "-" : "+" : "", c);
     else snprintf(t, size, "%s%s", neg ? "-" : "", c);
 }
+/* a/b as it is written: nothing over 1, 1 for nothing (only solids on that side) */
+static char const *over(char *t, int size, char const *a, char const *b)
+{
+    snprintf(t, size, b[0] ? SFRAC("%s", "%s") : "%s", a[0] ? a : "1", b);
+    return t;
+}
 /* the table with x in it: x the change, or what is there of one of them at equilibrium */
 static bool table_in_x(double const *s, double const *e, int const *nu, int z, char const *u, char const *top, char const *bot, bool kp)
 {
@@ -1703,7 +1715,8 @@ static bool table_in_x(double const *s, double const *e, int const *nu, int z, c
     }
     in_x(t, sizeof t, k, num, r < 0 ? 1 : nu[r]);
     if(kp) sci_line("Total=%s, mole fraction=" SFRAC("amount", "total"), t);
-    sci_line("%s=" SFRAC("%s", "%s"), kp ? "Kp" : "Kc", top, bot);
+    char ex[180];
+    sci_line("%s=%s", kp ? "Kp" : "Kc", over(ex, sizeof ex, top, bot));
     return true;
 }
 static bool equilibrium(void)
@@ -1712,7 +1725,7 @@ static bool equilibrium(void)
     static char const *const pu[] = { "kPa", "Pa", "MPa", "atm" };
     double s[5], e[5], x = NAN, K = sci_v('K');
     int nu[5], dn = 0, ne = 0, last = -1, any = 0;
-    bool startgiven = false, was[5];
+    bool none = true, startgiven = false, was[5];
     for(int i = 0; i < 5; i++) {
         double c = sci_num(i, 0);
         s[i] = sci_num(i, 1);
@@ -1724,11 +1737,13 @@ static bool equilibrium(void)
         if(s[i] < 0 || e[i] < 0) return sci_fail("Check the table:", "Amounts can't be negative");
         nu[i] = on ? (i < 2 ? -1 : 1) * (int)c : 0;
         dn += nu[i];
-        any |= nu[i] ? (i < 2 ? 1 : 2) : 0;
+        any |= on ? (i < 2 ? 1 : 2) : 0;       /* (Number 0: a solid, it is in the equation and not in K) */
+        none &= !nu[i];
         startgiven |= on && !isnan(s[i]);
         was[i] = !isnan(e[i]);
     }
-    if(any != 3) return sci_fail("Not enough values", "Fill in a reactant and a product");
+    if(any != 3 && !none) return sci_fail("Fill in a reactant and a product", "Only solids there? Number 0 for them");
+    if(none) return sci_fail("Not enough values", "Fill in a reactant and a product");
     static char const L[] = "ABCDE";
     char const *u = kp && !amounts ? pu[sci_opt('U')] : amounts ? "mol" : "mol dm" S_3;
     /* the change, from a substance with both */
@@ -1778,6 +1793,7 @@ static bool equilibrium(void)
     }
     for(int i = 0; i < 5; i++) if(nu[i] && isnan(e[i])) { ne++; last = i; }
     char const *Kn = kp ? "Kp" : "Kc";
+    char ex[180], ey[300];
     /* scale: what turns an amount into a concentration or a partial pressure */
     double scale = 1, tot = 0;
     bool hasscale = !amounts || dn == 0;
@@ -1794,8 +1810,8 @@ static bool equilibrium(void)
             for(int i = 0; i < 5; i++) if(nu[i] && i != last) { k *= pow(e[i] * scale, nu[i]); if(e[i] <= 0) return sci_fail("Check the table:", "Amounts must be more than 0"); }
             double c = pow(K / k, 1.0 / nu[last]);
             for(int i = 0; i < 5; i++) if(nu[i] && i != last) snprintf(p1 + strlen(p1), sizeof p1 - strlen(p1), "%s%c=%s", p1[0] ? ", " : "", L[i], sci_n(e[i] * scale, 0));
-            sci_line("%s=" SFRAC("%s", "%s"), Kn, top, bot);
-            sci_line("%s (%s)", p1, cu);
+            sci_line("%s=%s", Kn, over(ex, sizeof ex, top, bot));
+            if(p1[0]) sci_line("%s (%s)", p1, cu);
             int g = abs(nu[last]);
             double cg = pow(c, g);
             char const *w = kp ? "p" : "";
@@ -1810,7 +1826,7 @@ static bool equilibrium(void)
                 }
                 char *kt = prod ? num : den;
                 snprintf(kt + strlen(kt), 80 - strlen(kt), "%s%s", kt[0] ? S_X : "", sci_n(K, 0));
-                sci_line("(%s%c)\xe5%c=" SFRAC("%s", "%s") "=%s", w, L[last], 0xc0 + g, num, den[0] ? den : "1", sci_n(cg, -6));
+                sci_line("(%s%c)\xe5%c=%s=%s", w, L[last], 0xc0 + g, over(ex, sizeof ex, num, den), sci_n(cg, -6));
             }
             sci_line("%s%c=%s %s", w, L[last], sci_n(c, -7), cu);
             char nm[48];
@@ -1848,8 +1864,8 @@ static bool equilibrium(void)
             if(s[i] == 0) snprintf(sx, sizeof sx, "%sx", gx); else snprintf(sx, sizeof sx, "%s%s%sx", sci_n(s[i] * scale, 0), nu[i] < 0 ? "-" : "+", gx);
             snprintf(t + strlen(t), 120 - strlen(t), g == 1 && !t[0] && s[i] == 0 ? "%s%s" : "(%s)%s", sx, g == 1 ? "" : g == 2 ? S2 : S3);
         }
-        sci_line("Let x be the change in concentration (%s)", cu);
-        sci_line("%s=" SFRAC("%s", "%s") "=" SFRAC("%s", "%s") "=%s", Kn, top, bot, t2[0], t2[1], sci_n(K, 0));
+        sci_line(kp ? "Let x be the change in pressure (%s)" : "Let x be the change in concentration (%s)", cu);
+        sci_line("%s=%s=%s=%s", Kn, over(ex, sizeof ex, top, bot), over(ey, sizeof ey, t2[0], t2[1]), sci_n(K, 0));
         sci_line("Solve: x=%s", sci_n(x * scale, -7));
         for(int i = 0; i < 5; i++) if(nu[i]) {
             char nm[48];
@@ -1884,7 +1900,7 @@ static bool equilibrium(void)
         if(isnan(P) && dn) {                    /* P from Kp */
             double q = eq_quot(mf, nu, 1, 0);
             P = pow(K / q, 1.0 / dn);
-            sci_line("Kp=" SFRAC("%s", "%s") ", with p=mole fraction" S_X "P", top, bot);
+            sci_line("Kp=%s, with p=mole fraction" S_X "P", over(ex, sizeof ex, top, bot));
             char pw[8] = "", kt[60];
             if(dn != 1) snprintf(pw, sizeof pw, "\4%d\2", dn);
             snprintf(kt, sizeof kt, "%s", sci_n(q, 0));
@@ -1905,7 +1921,7 @@ static bool equilibrium(void)
         if(startgiven) return true;             /* the amounts were the question */
         if(isnan(K)) return sci_fail("Not enough values", "Fill in the volume");
         double q = eq_quot(e, nu, 1, 0), V = pow(q / K, 1.0 / dn);
-        sci_line("Kc=" SFRAC("%s", "%s") ", with [ ]=" SFRAC("moles", "V"), top, bot);
+        sci_line("Kc=%s, with [ ]=" SFRAC("moles", "V"), over(ex, sizeof ex, top, bot));
         sci_line("V=%s dm" S3, sci_n(V, -7));
         sci_ans("Volume", V, "dm" S3, 0);
         return true;
@@ -1923,8 +1939,8 @@ static bool equilibrium(void)
         snprintf(t + strlen(t), 140 - strlen(t), "%s%s%s%s%s", t[0] ? S_X : "", g > 1 || strstr(sci_n(e[i] * scale, 0), S_X) ? "(" : "", sci_n(e[i] * scale, 0), g > 1 || strstr(sci_n(e[i] * scale, 0), S_X) ? ")" : "", pw);
     }
     char const *ku = sci_unit_pow(cu, dn);
-    sci_line("%s=" SFRAC("%s", "%s"), Kn, top, bot);
-    sci_line("  =" SFRAC("%s", "%s") "=%s %s", t2[0], t2[1], sci_n(Kq, -7), ku);
+    sci_line("%s=%s", Kn, over(ex, sizeof ex, top, bot));
+    sci_line("  =%s=%s %s", over(ey, sizeof ey, t2[0], t2[1]), sci_n(Kq, -7), ku);
     if(!kp && dn == 0 && amounts && !sci_has('V')) sci_line("(the volume cancels)");
     if(dn == 0) sci_line("The units cancel: no units");
     sci_ans(Kn, Kq, ku, 0);
@@ -2183,17 +2199,24 @@ static void ox_part(char const *s, char const *end, double k)
         s = p;
     }
 }
+/* a charge or a total in the working: +2, -1, 0 */
+static char const *signed_n(char *t, double v)
+{
+    snprintf(t, 12, v ? "%+.0f" : "%.0f", fabs(v) < 0.5 ? 0 : v);
+    return t;
+}
 static bool ox_complex(char const *s, int charge)
 {
+    char c[3][12];
     memset(&oxg, 0, sizeof oxg);
     char const *e = strchr(s, '^');
     oxg.s = s;
     ox_part(s, e ? e : s + strlen(s), 1);
     if(oxg.bad || !oxg.z) return sci_fail("More than one is unknown", "The rules don't fix this formula");
     double x = (charge - oxg.sum) / oxg.nm;
-    sci_line("The total is the charge, %+d", charge);
-    if(oxg.nm == 1) sci_line("%s=%+d-(%+.0f)=%+.0f", sci_el(oxg.z), charge, oxg.sum, x);
-    else sci_line("%s=" SFRAC("%+d-(%+.0f)", "%s") "=%s", sci_el(oxg.z), charge, oxg.sum, sci_n(oxg.nm, 0), sci_n(x, 3));
+    sci_line(charge ? "The total is the charge, %+d" : "The total is the charge, %d", charge);
+    if(oxg.nm == 1) sci_line("%s=%s-(%s)=%s", sci_el(oxg.z), signed_n(c[0], charge), signed_n(c[1], oxg.sum), signed_n(c[2], x));
+    else sci_line("%s=" SFRAC("%s-(%s)", "%s") "=%s", sci_el(oxg.z), signed_n(c[0], charge), signed_n(c[1], oxg.sum), sci_n(oxg.nm, 0), sci_n(x, 3));
     if(x < 0 || x > 8 || fabs(x - round(x)) > 1e-6) return sci_fail("Check the formula:", "The metal would not have a usual state");
     char p[40], t[12];
     snprintf(p, sizeof p, "Oxidation state of %s", sci_el(oxg.z));
@@ -2232,12 +2255,13 @@ static bool oxidation(void)
     }
     if(left > 1) return ox_complex(s, m.charge);
     double x = 0;
+    char c[3][12];
     if(left) {
         x = (m.charge - sum) / m.n[u];
         for(int i = 0; i < m.nel; i++) if(known[i]) sci_line("%s is %+d: %s" S_X "(%+d)=%+.0f", sci_el(m.z[i]), st[i], sci_n(m.n[i], 0), st[i], st[i] * m.n[i]);
-        sci_line("The total is the charge, %+d", m.charge);
-        if(m.n[u] == 1) sci_line("%s=%+d-(%+.0f)=%+.0f", sci_el(m.z[u]), m.charge, sum, x);
-        else sci_line("%s=" SFRAC("%+d-(%+.0f)", "%s") "=%s", sci_el(m.z[u]), m.charge, sum, sci_n(m.n[u], 0), sci_n(x, 3));
+        sci_line(m.charge ? "The total is the charge, %+d" : "The total is the charge, %d", m.charge);
+        if(m.n[u] == 1) sci_line("%s=%s-(%s)=%s", sci_el(m.z[u]), signed_n(c[0], m.charge), signed_n(c[1], sum), signed_n(c[2], x));
+        else sci_line("%s=" SFRAC("%s-(%s)", "%s") "=%s", sci_el(m.z[u]), signed_n(c[0], m.charge), signed_n(c[1], sum), sci_n(m.n[u], 0), sci_n(x, 3));
         if(fabs(x - round(x)) > 1e-6) sci_line("Not whole: the atoms of %s are not all in the same state", sci_el(m.z[u]));
         if(fabs(x) > 8) return sci_fail("Check the formula:", "No oxidation state is above 8");
     }
@@ -2254,7 +2278,7 @@ static bool oxidation(void)
 //--- Acids and bases (3.1.12) --------------------------------------------------------------------------------------
 
 #define PH_F(s) { s, "pH", "pH", NULL, SF_DP2, .lo = -1.5, .hi = 15.5 }
-#define KW_F { 'W', "Kw", "Kw", U_KW, SF_DEF | SF_EXACT | SF_POS, .def = 1e-14, .lo = 1e-17, .hi = 1e-11 }
+#define KW_F { 'W', "Kw", "Kw", U_KW, SF_DEF | SF_EXACT | SF_POS, .k = K_KW, .lo = 1e-17, .hi = 1e-11 }
 
 static sci_field_t const ph_f[] = {
     PH_F('P'),
@@ -2279,7 +2303,7 @@ static bool pure_water(void)
 }
 
 /* the row's own value, with nobody's mind on the temperature */
-static void kw_check(void) { if(sci_has('W') && sci_v('W') == 1e-14 && !sci_sf('W')) sci_check("Kw taken: 1.00" S_X "10\xe5\xcc\xe5\xc1\xe5\xc4, right at 25 \x9c" "C"); }
+static void kw_check(void) { if(sci_has('W') && sci_v('W') == sci_k(K_KW) && !sci_sf('W')) sci_check("Kw taken: 1.00" S_X "10\xe5\xcc\xe5\xc1\xe5\xc4, right at 25 \x9c" "C"); }
 /* under 10^-6 mol dm-3 the water's own ions count: these forms would say an acid of pH 8 */
 static bool strong_ph(void)
 {
@@ -2574,9 +2598,9 @@ static sci_field_t const colour_f[] = {
     { 'f', "Frequency", "f", SU_HZ, SF_POS, .lo = 1e12, .hi = 1e17 },
     { 'w', "Wavelength", "wavelength", U_NM, SF_POS, 1, .lo = 1e-8, .hi = 1e-4 },
     { 'M', "Energy for 1 mol", "E(1 mol)", SU_KJMOL, SF_POS, .ph = "(optional)", .lo = 1, .hi = 1e5 },
-    { 'h', "Planck constant h", "h", U_H, SF_DEF | SF_EXACT | SF_POS, .def = 6.63e-34, .lo = 6e-34, .hi = 7e-34 },
-    { 'c', "Speed of light c", "c", SU_SPEED, SF_DEF | SF_EXACT | SF_POS, .def = 3e8, .lo = 2.9e8, .hi = 3.1e8 },
-    { 'L', "Avogadro constant", "L", U_L, SF_DEF | SF_EXACT | SF_POS, .def = 6.022e23, .lo = 6e23, .hi = 6.1e23 },
+    { 'h', "Planck constant h", "h", U_H, SF_DEF | SF_EXACT | SF_POS, .k = K_h, .lo = 6e-34, .hi = 7e-34 },
+    { 'c', "Speed of light c", "c", SU_SPEED, SF_DEF | SF_EXACT | SF_POS, .k = K_c, .lo = 2.9e8, .hi = 3.1e8 },
+    { 'L', "Avogadro constant", "L", U_L, SF_DEF | SF_EXACT | SF_POS, .k = K_L, .lo = 6e23, .hi = 6.1e23 },
 };
 static char const *const colour_e[] = { "f=c/w", "E=h*f", "M=E*L/1000", 0 };
 
@@ -2604,36 +2628,78 @@ static bool absorbance(void)
 /* high-resolution mass spectra: every CHNO formula with that precise Mr */
 static sci_field_t const pre_f[] = {
     { 'M', "Precise Mr", "Mr", NULL, SF_POS },
-    { 'H', "Precise Ar of H", "H", NULL, SF_DEF | SF_EXACT | SF_POS, .def = 1.00794 },
+    { 'H', "Precise Ar of H", "H", NULL, SF_DEF | SF_EXACT | SF_POS, .def = 1.00783 },
     { 'C', "Precise Ar of C", "C", NULL, SF_DEF | SF_EXACT | SF_POS, .def = 12 },
     { 'N', "Precise Ar of N", "N", NULL, SF_DEF | SF_EXACT | SF_GE0, .def = 14.0031 },
     { 'O', "Precise Ar of O", "O", NULL, SF_DEF | SF_EXACT | SF_GE0, .def = 15.9949 },
 };
+/* is the Ar x the true mass t of the isotope, rounded (3 to 6 places)? */
+static bool is_rounded(double x, double t)
+{
+    for(double p = 1e3; p < 2e6; p *= 10) if(fabs(x - round(t * p) / p) < 1e-9) return true;
+    return false;
+}
+typedef struct { double d, h; short c, n, o, hn; } prec_t;
+/* those that fit go into b, the closest first; c0: without carbon (N2, H2O). How many fit */
+static int precise_with(prec_t *b, int nb, int found, double h, double low, bool c0)
+{
+    double M = sci_v('M'), c = sci_v('C'), nn = sci_has('N') ? sci_v('N') : 0, o = sci_has('O') ? sci_v('O') : 0;
+    /* a question's Mr is the sum of its Ar, or the true mass (12C, 1H, 14N, 16O: their masses in u), which rounded Ar miss a little */
+    bool real = is_rounded(h, 1.00782503) && (!nn || is_rounded(nn, 14.0030740)) && (!o || is_rounded(o, 15.9949146)) && c == 12;
+    for(int C = !c0; c0 ? !C : C * c <= M + 1; C++) for(int N = 0; N * nn <= M + 0.01 && N <= (nn > 0 && sci_has('N') ? 6 : 0); N++) for(int O = 0; O <= (o > 0 && sci_has('O') ? 12 : 0); O++) {
+        double left = M - C * c - N * nn - O * o;
+        if(left < -0.01) break;
+        int H = (int)fmax(0, round(left / h));
+        prec_t f = { fabs(left - H * h), h, C, N, O, H };
+        if(real) f.d = fmin(f.d, fabs(M - C * 12 - H * 1.00782503 - N * 14.0030740 - O * 15.9949146));
+        if(f.d > low + 1e-9) continue;
+        if(H > 2 * C + 2 + N || ((H + N) % 2 && (C || H))) continue;      /* (NO and NO2 have an odd electron) */
+        int at = 0;
+        while(at < found && at < nb && (b[at].c != C || b[at].n != N || b[at].o != O || b[at].hn != H)) at++;
+        if(at < found && at < nb) continue;         /* (with the other H already) */
+        for(at = found < nb ? found : nb; at > 0 && b[at - 1].d > f.d; at--) if(at < nb) b[at] = b[at - 1];
+        if(at < nb) b[at] = f;
+        found++;
+    }
+    return found;
+}
 static bool precise(void)
 {
-    double M = sci_v('M'), h = sci_v('H'), c = sci_v('C'), nn = sci_v('N'), o = sci_v('O');
+    double M = sci_v('M'), h = sci_v('H'), c = sci_v('C'), nn = sci_has('N') ? sci_v('N') : 0, o = sci_has('O') ? sci_v('O') : 0;      /* (an empty row: without that element) */
     if(!sci_has('M') || !sci_has('H') || !sci_has('C')) return sci_fail("Not enough values", "Fill in the precise Mr and the Ar of H and C");
     if(M > 400) return sci_fail("Mr is too big", "Only up to 400");
     char const *t = sci_typed('M'), *dot = strchr(t, '.');
     int dp = dot ? (int)strspn(dot + 1, "0123456789") : 0;
     if(dp < 3) return sci_fail("Mr must be precise", "At least 3 decimal places");
-    double tol = 1.5 * pow(10, -(dp > 4 ? 4 : dp));
+    /* 4 places: half the last one, and a little for Ar that had 5. Wider finds more that isn't there: S or Cl taken for C, H, N, O */
+    double low = dp == 3 ? 1.5e-3 : 7e-5;
+    /* The H of a molecular ion is 1H, 1.007825. Questions print 1.0078, 1.00783 or 1.00794 (hydrogen's Ar, with its 2H): the row left
+       as it is, all of them are tried */
+    bool usual = !sci_sf('H');
+    prec_t b[8];
     int found = 0;
-    for(int C = 1; C * c <= M + 1; C++) for(int N = 0; N * nn <= M && N <= (nn > 0 && sci_has('N') ? 6 : 0); N++) for(int O = 0; O <= (o > 0 && sci_has('O') ? 10 : 0); O++) {
-        double left = M - C * c - N * nn - O * o;
-        if(left < -tol) break;
-        int H = (int)round(left / h);
-        if(H > 2 * C + 2 + N || (H + N) % 2 || fabs(left - H * h) > tol) continue;
-        char f[48] = "", p[64];
-        put_formula(f, sizeof f, "C", C, false);
-        if(H) put_formula(f, sizeof f, "H", H, false);
-        if(N) put_formula(f, sizeof f, "N", N, false);
-        if(O) put_formula(f, sizeof f, "O", O, false);
-        sci_pretty(f, p, sizeof p);
-        sci_line("%s: %d" S_X "%.6g+%d" S_X "%.6g+%d" S_X "%.6g+%d" S_X "%.6g=%.4f", p, C, c, H, h, N, nn, O, o, C * c + H * h + N * nn + O * o);
-        if(found++ < 8) sci_ans_text("Molecular formula", p);
+    for(int c0 = 0; c0 <= (M < 64) && !found; c0++) {        /* (HNO3 is 63) */
+        found = precise_with(b, 8, 0, h, low, c0);
+        if(usual) found = precise_with(b, 8, precise_with(b, 8, found, 1.00794, low, c0), 1.0078, low, c0);
     }
-    return found ? true : sci_fail("No formula fits", "Only C, H, N and O are tried; check the Ar used");
+    if(!found) return sci_fail("No formula fits", "Only C, H, N and O are tried; check the Ar used");
+    for(int i = 0; i < found && i < 8; i++) {
+        char f[48] = "", p[64];
+        prec_t const *q = &b[i];
+        bool n1 = !q->c && !q->o && q->hn >= q->n;          /* NH3, but HNO3 */
+        if(q->c) put_formula(f, sizeof f, "C", q->c, false);
+        if(n1) put_formula(f, sizeof f, "N", q->n, false);
+        if(q->hn) put_formula(f, sizeof f, "H", q->hn, false);
+        if(q->n && !n1) put_formula(f, sizeof f, "N", q->n, false);
+        if(q->o) put_formula(f, sizeof f, "O", q->o, false);
+        sci_pretty(f, p, sizeof p);
+        sci_line("%s: %d" S_X "%.6g+%d" S_X "%.6g+%d" S_X "%.6g+%d" S_X "%.6g=%.4f", p, q->c, c, q->hn, q->h, q->n, nn, q->o, o, q->c * c + q->hn * q->h + q->n * nn + q->o * o);
+        sci_ans_text("Molecular formula", p);
+    }
+    sci_check("!%s", "Only C, H, N and O tried: not S, Cl, Br, F");      /* (a "!" in the text itself: not found in the languages) */
+    if(found > 1) sci_check("More than one fits: the closest is first");
+    if(b[0].hn && b[0].h != h) sci_check("H=%.6g here: type the question's Ar", b[0].h);
+    return true;
 }
 
 static char const *const ir_p[] = { "#Bond\tWavenumber / cm" S_1, "N-H (amines)\t3300-3500", "O-H (alcohols)\t3230-3550", "C-H\t2850-3300",
@@ -2720,9 +2786,9 @@ static sci_form_t const kinet[] = {
 };
 static sci_form_t const equil[] = {
     SCI_FORM("Kc", "kc equilibrium homogeneous equilibrium constant concentration amount moles mixture units start initial terms x change", kc_f, NULL, .calc = equilibrium, .grid = &eq_g, .arg = 0,
-        .note = "Number: the one in front in the equation; empty is 1.|Start and one equilibrium amount: the others are found.|A product with no start counts as 0.|A reactant's start empty: found from what was made of a product (its start 0).|Leave out water or a solid that is not in Kc."),
+        .note = "Number: the one in front in the equation; empty is 1.|Start and one equilibrium amount: the others are found.|A product with no start counts as 0.|A reactant's start empty: found from what was made of a product (its start 0).|Leave out water or a solid that is not in Kc.|Only solids on one side: Number 0 for them."),
     SCI_FORM("Kp", "kp equilibrium constant partial pressure mole fraction total pressure gas units start initial terms x", kp_f, NULL, .calc = equilibrium, .grid = &eq_g, .arg = 1,
-        .note = "Number: the one in front in the equation; empty is 1.|Start and one equilibrium amount: the others are found.|p=mole fraction" S_X "total pressure."),
+        .note = "Number: the one in front in the equation; empty is 1.|Start and one equilibrium amount: the others are found.|p=mole fraction" S_X "total pressure.|Only solids on one side: Number 0 for them."),
     SCI_FORM("K of Another Equation", "kc kp equilibrium constant reverse reversed halved equation new reverse equation reversed reaction", krel_f, NULL, .calc = k_related, .note = "Halved equation: 0.5.|Its unit: kPa\xe5\xcc\xe5\xc2 is kPa to the power -2.", .list = "K of New Equation"),
 };
 static sci_form_t const acids[] = {
@@ -2754,5 +2820,5 @@ static sci_group_t const groups[] = {
     SCI_GROUP("Amount of Substance", amount, .list = "Moles and Amounts"), SCI_GROUP("Atomic Structure", atomic), SCI_GROUP("Energetics", energ), SCI_GROUP("Kinetics", kinet),
     SCI_GROUP("Equilibria", equil), SCI_GROUP("Acids and Bases", acids), SCI_GROUP("Redox and Cells", redox), SCI_GROUP("Analysis", analys),
 };
-sci_subject_t const sci_chem = { "Chemistry", groups, N_(groups) };
+sci_subject_t const sci_chem = { "Chemistry", groups, N_(groups), .k = consts };
 SCI_KEEP(sci_chem);

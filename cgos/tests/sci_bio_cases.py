@@ -393,6 +393,8 @@ CASES = [
  ('PCR: Copies of DNA', 'Number of cycles=10', {'Copies at the end': '1024'}, dict(bad='Number of cycles=20.5')),
  ('Allele Frequencies', 'Number with AA=50; Number with Aa=10; Number with aa=40', {'Allele A, p': '0.55', 'Expected Aa': '49.5'}, dict(work=["don't fit Hardy-Weinberg"])),       # chi2 63.7
  ('Allele Frequencies', 'Number with AA=38; Number with Aa=44; Number with aa=18', {'Allele A, p': '0.6', 'Expected Aa': '48'}, dict(work=['fit those expected'])),       # chi2 0.69
+ # as many figures as the data have, though the volume is a whole number (10 of 0.50 is 5.0)
+ ('Dilution, Stock', 'Conc. of stock=1.00; Conc. wanted=0.50; Total=10', {'Volume of stock': '5.0 cm3'}, dict(work=['=5=5.0 cm3'])),
 ]
 # a question's words, and a form that they must find
 WORDS = {'pcr': 'PCR: Copies of DNA', 'amplified': 'PCR: Copies of DNA', 'polymerase chain reaction': 'PCR: Copies of DNA', 'cycles': 'PCR: Copies of DNA', 'copies': 'PCR: Copies of DNA',

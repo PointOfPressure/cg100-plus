@@ -2246,6 +2246,8 @@ int main(int argc, char **argv)
     /* V200SUBJ: the subjects taken (subject.h). The suites were recorded with all of them there but GCSE Maths, as a settings file from before
        the list is carried over: SIM_BOARD=0 AQA (the default), 1 Edexcel, 2 GCSE. SIM_SUBJ=maths=edexcel,physics: those, as the installer
        writes them; SIM_SUBJ=none; SIM_SUBJ=fresh, or the tour's own runs (SIM_ONBOARD): as a new CG100+ is */
+    /* SIM_NEWBOARDS=1: the sciences with Edexcel and OCR too, before subject.c offers them (sci.h, HOW TO ADD A BOARD) */
+    if(getenv("SIM_NEWBOARDS") && atoi(getenv("SIM_NEWBOARDS"))) { extern uint8_t subject_more[NSJ]; subject_more[SJ_BIO] = subject_more[SJ_CHEM] = subject_more[SJ_PHYS] = 1 << BD_EDEXCEL | 1 << BD_OCR; }
     if(sim_showing()) {}
     else if(getenv("SIM_SUBJ")) {
         char const *s = getenv("SIM_SUBJ");

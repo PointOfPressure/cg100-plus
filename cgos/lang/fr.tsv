@@ -8002,6 +8002,7 @@ H: more than the start's height	H : plus que la hauteur de départ
 H: the greatest height	H : la hauteur maximale
 H: the ones in the percentage	H : ceux du pourcentage
 H=%s m above where it lands	H=%s m au-dessus de l'arrivée
+H=%s here: type the question's Ar	Ici H=%s : tapez l'Ar de l'énoncé
 H=value or the printed form	H=valeur ou la forme donnée
 HA in the buffer	HA dans le tampon
 HA left=%s-%s=%s mol, A⁻=%s mol	HA restant=%s-%s=%s mol, A⁻=%s mol
@@ -9372,7 +9373,7 @@ Known x	x connu
 Known x, its probability: to\nfind an empty mean or SD	x connu, sa probabilité : pour\ntrouver la moyenne ou l'écart-type\nlaissé vide
 Known: finds t (or a letter, at\nthe time above) from this	Connu : trouve t (ou une lettre, au\ntemps ci-dessus) avec ceci
 Kp needs an amount at equilibrium of each	Kp demande la quantité de chacun à l'équilibre
-Kp=①%s②%s②, with p=mole fraction×P	Kp=①%s②%s②, avec p=fraction molaire×P
+Kp=%s, with p=mole fraction×P	Kp=%s, avec p=fraction molaire×P
 Kruskal: arcs from the %s on, leaving out one that makes a cycle	Kruskal : les arêtes depuis %s, en omettant celle qui fait un cycle
 Kruskal: shortest first	Kruskal : plus courte d'abord
 Kw is 1.00×10⁻¹⁴ at 25 °C: type the question's own if it gives one	Kw vaut 1.00×10⁻¹⁴ à 25 °C : tapez celui de l'énoncé s'il en donne un
@@ -9640,6 +9641,7 @@ Let u = e④x③, multiply up: ⑥0 = 0	Posez u = e④x③, multipliez : ⑥0 = 
 Let u = ⑥0	Posons u = ⑥0
 Let v = the value of the game, and	Soit v = la valeur du jeu, et
 Let x be the change in concentration (%s)	Soit x la variation de concentration (%s)
+Let x be the change in pressure (%s)	Soit x la variation de pression (%s)
 Let y=(x+%s)÷2, halfway from x to %s.	Soit y=(x+%s)÷2, à mi-chemin de x à %s.
 Let y=f(x), make x the subject, swap	Poser y=f(x), isoler x, échanger
 Letter Sequence	Suite en lettres
@@ -10507,6 +10509,7 @@ More than n tries	Plus de n essais
 More than one case (this OR that)? Work out each case, then add them	Plus d'un cas (ceci OU cela) ? Calculez chaque cas, puis additionnez
 More than one change: Repeated % Change	Plus d'une variation : Variations en % répétées
 More than one end	Plus d'une arrivée
+More than one fits: the closest is first	Plusieurs : la plus proche d'abord
 More than one is unknown	Plus d'un est inconnu
 More than one letter	Plus d'une lettre
 More than one start	Plus d'un départ
@@ -12003,6 +12006,7 @@ Only B	Seulement B
 Only C	Seulement C
 Only C, H and O. Anything else: Empirical Formula with the masses	Seulement C, H et O. Autre chose : Formule empirique avec les masses
 Only C, H, N and O are tried; check the Ar used	Seuls C, H, N et O sont essayés ; vérifiez les Ar utilisés
+Only C, H, N and O tried: not S, Cl, Br, F	Seuls C, H, N, O essayés : pas S, Cl, Br, F
 Only Q	Q seulement
 Only [A] changes, order %d. The rate is %s× the old one	Seul [A] change, ordre %d. La vitesse est %s× l'ancienne
 Only a gas has a volume here	Seul un gaz a un volume ici
@@ -12050,6 +12054,8 @@ Only powers of x	Seulement des puissances de x
 Only powers of x and numbers	Seulement des puissances de x et des nombres
 Only powers with whole numbers	Seulement des puissances avec des nombres entiers
 Only real root	Seule racine réelle
+Only solids on one side: Number 0 for them	Que des solides d'un côté : Nombre 0 pour eux
+Only solids there? Number 0 for them	Que des solides ? Nombre 0 pour eux
 Only that coordinate changes sign	Seule cette coordonnée change de signe
 Only that the values are independent. It uses the signs, not how far off they are, so it is less powerful than a Wilcoxon test	Seulement que les valeurs sont indépendantes. Il utilise les signes, pas l'ampleur des écarts, donc il est moins puissant qu'un test de Wilcoxon
 Only the %s parts change:	Seules les parties %s changent :

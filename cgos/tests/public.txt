@@ -65,8 +65,8 @@ inflate64test 22 0 29
 inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
-latecalltest 28 0 4
-latetest 2810 0 342
+latecalltest 29 0 4
+latetest 2820 0 342
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -76,7 +76,7 @@ memfilestest 262 0 12
 menunumtest 608 0 61
 nb1test 57 0 2
 noexamtest 7 0 1
-noparttest 108 0 6
+noparttest 116 0 6
 normgttest 44 1 2 image
 notestest 94 3 4 image
 nov0fix1test 37 0 1
@@ -118,8 +118,9 @@ pycmptest 797 0 3
 recurtest 2413 49 157 image
 rigtest 31 0 22
 roundhalftest 28939 0 1
-scitabletest 1808 0 131
-scitest 11372 2 316 image
+sciboardtest 220 0 1
+scitabletest 1810 0 131
+scitest 11535 2 316 image
 searchtest 690 2 17 image
 seriestest 372 0 24
 sertest 16 0 75
@@ -258,13 +259,13 @@ v200readingtest 1209 0 226
 v200realtest 0 45 0 image
 v200screenemu 0 37 0 emulator
 v200screentest 82 0 18
-v200selftest 459 0 13
+v200selftest 460 0 13
 v200selftestemu 0 1 0 image
 v200smoothtest 366 8 16 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
 v200subjsearchtest 287 0 14
-v200subjtest 367 2 12 counter
+v200subjtest 374 2 12 counter
 v200syruptest 86 0 2
 v200teartest 0 235 0 image
 v200timetest 90 0 4
@@ -283,7 +284,7 @@ v210detest 137 0 25
 v210docemutest 0 0 0 image emulator
 v210doctest 87 0 6
 v210findtest 835 0 17
-v210formstest 7436 0 163
+v210formstest 7508 0 163
 v210landtest 22 0 201
 v210matrixtest 90 0 5
 v210notesemutest 0 0 0 image

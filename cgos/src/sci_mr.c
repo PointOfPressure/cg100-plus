@@ -1,5 +1,5 @@
 /* CG100+: chemical formulae for the science forms (sci.h): reading them, Mr with AQA's relative atomic masses
-   (the periodic table of the 7405 Data Booklet, 1 decimal place). */
+   (the periodic table of the 7405 Data Booklet, 1 decimal place); another board's that differ: the subject's .k (K_AR). */
 #include "sci.h"
 #include <math.h>
 #include <stdio.h>
@@ -21,7 +21,8 @@ static struct { char s[3]; uint16_t a; } const el[] = {
     { "Pu", 2440 }, { "Am", 2430 },
 };
 #define NEL (int)(sizeof el / sizeof *el)
-double sci_ar(int z) { return z > 0 && z < NEL ? el[z].a / 10.0 : NAN; }
+static int ar10(int z) { double const a = sci_k(K_AR(z)); return isnan(a) ? el[z].a : (int)(a * 10 + .5); }
+double sci_ar(int z) { return z > 0 && z < NEL ? ar10(z) / 10.0 : NAN; }
 char const *sci_el(int z) { return z > 0 && z < NEL ? el[z].s : ""; }
 
 static int find_el(char const *s, int n)
@@ -95,7 +96,7 @@ bool sci_formula(char const *s, sci_mol_t *m)
 double sci_mr(sci_mol_t const *m)
 {
     double t = 0;
-    for(int i = 0; i < m->nel; i++) t += m->n[i] * el[m->z[i]].a;
+    for(int i = 0; i < m->nel; i++) t += m->n[i] * ar10(m->z[i]);
     return t / 10;
 }
 void sci_mr_sum(sci_mol_t const *m, char *out, int size)
@@ -103,34 +104,9 @@ void sci_mr_sum(sci_mol_t const *m, char *out, int size)
     int o = 0;
     out[0] = 0;
     for(int i = 0; i < m->nel && o < size - 20; i++) {
-        if(m->n[i] == 1) o += snprintf(out + o, size - o, "%s%.1f", i ? "+" : "", el[m->z[i]].a / 10.0);
-        else o += snprintf(out + o, size - o, "%s%.0f\xa9%.1f", i ? "+" : "", m->n[i], el[m->z[i]].a / 10.0);
+        if(m->n[i] == 1) o += snprintf(out + o, size - o, "%s%.1f", i ? "+" : "", ar10(m->z[i]) / 10.0);
+        else o += snprintf(out + o, size - o, "%s%.0f\xa9%.1f", i ? "+" : "", m->n[i], ar10(m->z[i]) / 10.0);
     }
-}
-
-/* the small numbers below the line are \xe5\xd0.., above \xe5\xc0.. */
-void sci_pretty(char const *s, char *out, int size)
-{
-    LATE(sci);
-    int o = 0;
-    char last = 0;
-    bool sup = false;
-    for(; *s && o < size - 3; s++) {
-        if(*s == '^') { sup = true; continue; }
-        if(sup && (dig(*s) || *s == '+' || *s == '-')) {
-            out[o++] = '\xe5';
-            out[o++] = (char)(*s == '+' ? 0xcb : *s == '-' ? 0xcc : 0xc0 + *s - '0');
-        }
-        else if(dig(*s) && (up(last) || low(last) || last == ')' || last == ']' || (uint8_t)last == 0xd0)) {
-            out[o++] = '\xe5';
-            out[o++] = (char)(0xd0 + *s - '0');
-            last = '\xd0';
-            continue;
-        }
-        else out[o++] = *s;
-        last = *s;
-    }
-    out[o] = 0;
 }
 
 /* The keys have capitals only: the letter c after s[0..n) is a small one when the two make an element and the

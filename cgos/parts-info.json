@@ -1,6 +1,13 @@
 {
  "version": "2.0.1",
  "parts": {
+  "CGFORMS.CGP": {
+   "title": "Subject Forms",
+   "about": "What draws and solves the forms of Biology, Chemistry, Physics and GCSE Maths. None of them opens without it",
+   "default": true,
+   "required": true,
+   "needs": []
+  },
   "CGMATHS.CGP": {
    "title": "A-level Maths",
    "about": "Solve a Question, its tools in Equation, Distribution, Calculate and Graph&Table, and the formula forms",
@@ -53,7 +60,9 @@
    "about": "Biology on HOME: AQA A-level (7402)",
    "default": true,
    "required": false,
-   "needs": [],
+   "needs": [
+    "CGFORMS.CGP"
+   ],
    "subject": "biology",
    "level": "A-level",
    "boards": [
@@ -65,7 +74,9 @@
    "about": "Chemistry on HOME: AQA A-level (7405)",
    "default": true,
    "required": false,
-   "needs": [],
+   "needs": [
+    "CGFORMS.CGP"
+   ],
    "subject": "chemistry",
    "level": "A-level",
    "boards": [
@@ -77,7 +88,9 @@
    "about": "Physics on HOME: AQA A-level (7408)",
    "default": true,
    "required": false,
-   "needs": [],
+   "needs": [
+    "CGFORMS.CGP"
+   ],
    "subject": "physics",
    "level": "A-level",
    "boards": [
@@ -90,7 +103,8 @@
    "default": true,
    "required": false,
    "needs": [
-    "CGMATHS.CGP"
+    "CGMATHS.CGP",
+    "CGFORMS.CGP"
    ],
    "subject": "gcse",
    "level": "GCSE",

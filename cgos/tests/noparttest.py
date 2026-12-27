@@ -15,7 +15,7 @@ def check(name, ok, info=''):
     if not ok or '-v' in sys.argv: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, str(info)[:400] if not ok else ''))
 MATHS, PYTHON, SCI, GCSE, CS, DISC, APP2, DOCS, UNITS = 'cas,solve,formula', 'python,pyplus,numpy', 'bio,chem,phys', 'gcse', 'cs', 'disc', 'apps', 'docs', 'units'
 FURTH = 'furth'
-ALL = ','.join((MATHS, FURTH, PYTHON, SCI, GCSE, CS, DISC, 'diff', APP2, DOCS, UNITS))
+ALL = ','.join((MATHS, FURTH, PYTHON, SCI, GCSE, CS, DISC, 'diff', APP2, DOCS, UNITS, 'sci'))
 def run(keys, no='', board=0, **env):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD=str(board), **env)
@@ -140,6 +140,21 @@ check("... not in Calculate's Tools", 'Units' in a['t'] and 'Units' not in b['t'
 a, b = run(find('UNITS')), run(find('UNITS'), UNITS)
 check('... nor in the search', any(x.startswith('Units') for x in a['t'][1:]) and not any(x.startswith('Units') for x in b['t'][1:]), j(a) + ' / ' + j(b))
 check('... sums are as with it', run('HOME 1 5 MUL 2 0 EXE', UNITS)['img'] == run('HOME 1 5 MUL 2 0 EXE')['img'])
+
+#--- what draws the forms of the sciences and of GCSE Maths (V210SCIENGINE): without it they count as not there, nothing says anything, the rest is as with it
+FORMS = 'sci'
+a, b, c = run('UP', SIM_SUBJ='maths,biology,chemistry,physics,computing,gcse'), run('UP', FORMS, SIM_SUBJ='maths,biology,chemistry,physics,computing,gcse'), run('UP', SCI + ',' + GCSE, SIM_SUBJ='maths,biology,chemistry,physics,computing,gcse')
+check("The forms' engine not installed: HOME is as without the four subjects", 'Physics' in a['t'] and 'Physics' not in b['t'] and 'Comp Science' in b['t'] and b['img'] == c['img'], j(b))
+for w, name in (('TITRATION', 'Titration'), ('MITOTIC', 'Mitotic'), ('PHOTON', 'Photon')):
+    a, b, c = run(find(w)), run(find(w), FORMS), run(find(w), SCI)
+    check('%s: in the search with it, without it what is left without the sciences' % w, any(name in x for x in a['t'][1:]) and b['rc'] == 0 and b['t'] == c['t'] and a['t'] != b['t'], j(b) + ' / ' + j(c))
+r = run(find('TAGGED'), FORMS, 2)
+check('... none of GCSE Maths', 'No Match' in r['t'], j(r))
+a, b, c = run(find('PRACTISE') + ['OK']), run(find('PRACTISE') + ['OK'], FORMS), run(find('PRACTISE') + ['OK'], SCI)
+check('... Practise opens, without the sciences', a['img'] != b['img'] == c['img'] and b['rc'] == 0, j(b))
+check('... and nothing said a word', not any("Can't open" in x for r in (b, run('UP', FORMS), run(find('TITRATION') + ['OK'], FORMS)) for x in r['t']))
+check('... Computer Science, Question and Calculate are as with it', all(run(k, FORMS)['img'] == run(k)['img'] for k in (find('TURING') + ['OK'], 'HOME 0 OK', 'HOME 1 1 PLUS 2 EXE')))
+# (a damaged file is partstest.py's: here everything is linked in, and only the stubs of the calculator's build say it)
 
 #--- none of them: the + off is Casio's OS as before; every app opens
 WALK = ['HOME', 'HOME 1 5 PLUS 2 EXE', 'HOME 1 SETTINGS', 'HOME 1 CATALOG UP UP UP', 'HOME SQRT', 'HOME 2', 'HOME 5']
