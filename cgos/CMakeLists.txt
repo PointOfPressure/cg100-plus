@@ -27,10 +27,11 @@ cg100_addin(TARGET cgos FILE "CGOS.g3a" NAME "CG100+" ROM 3 ROM_K 2020
   HEAP catalog
   # (mpy/switch.S is not in one: both interpreters go through it)
   # and these, code and all, are files of their own, read when they are opened (docs/ARCHITECTURE.md, src/parts.h)
-  PARTS CGPYTHON.CGP=python,pyplus CGNUMPY.CGP=numpy CGMATHS.CGP=solve,formula,cas,check CGFURTH.CGP=furth CGBIO.CGP=bio CGCHEM.CGP=chem CGPHYS.CGP=phys CGGCSE.CGP=gcse CGCS.CGP=cs CGDISC.CGP=disc CGAPPS.CGP=apps CGUNITS.CGP=units CGDIFF.CGP=diff CGFONT.CGP=rfs,rfn,rfl CGTEST.CGP=test CGPRACT.CGP=pract CGSHOW.CGP=show CGDOCS.CGP=docs CGCAS.CGP=casapp CGNOTES.CGP=nview
+  PARTS CGFORMS.CGP=sci CGPYTHON.CGP=python,pyplus CGNUMPY.CGP=numpy CGMATHS.CGP=solve,formula,cas,check CGFURTH.CGP=furth CGBIO.CGP=bio CGCHEM.CGP=chem CGPHYS.CGP=phys CGGCSE.CGP=gcse CGCS.CGP=cs CGDISC.CGP=disc CGAPPS.CGP=apps CGUNITS.CGP=units CGDIFF.CGP=diff CGFONT.CGP=rfs,rfn,rfl CGTEST.CGP=test CGPRACT.CGP=pract CGSHOW.CGP=show CGDOCS.CGP=docs CGCAS.CGP=casapp CGNOTES.CGP=nview
   PARTS_NOTE parts-info.json
   PART_INSIDE numpy=pyplus
-  PART_TABLES sci_chem sci_bio sci_phys sci_gcse xf_forms
+  # (SU_... and the forms that several subjects have: the engine's, that the subjects' tables point to; only its own code reads those)
+  PART_TABLES sci_chem sci_bio sci_phys sci_gcse xf_forms SU_MASS SU_KG SU_VOL SU_VOLCM SU_M3 SU_CONC SU_GDM SU_PRES SU_TEMP SU_ENERGY SU_KJ SU_TIME SU_LEN SU_MOL SU_DENS SU_PC SU_KJMOL SU_VOLT SU_HZ SU_SPEED sci_rf_f sci_rf_e sci_unc_f sci_unc_e
   SOURCES ${CGOS_SOURCES})
 # THEME1: the active theme's palette goes on the way to the display (src/theme.c)
 target_link_options(cgos PRIVATE -Wl,--wrap=dupdate -Wl,--wrap=cg_update_rect)
@@ -67,7 +68,7 @@ foreach(f ${CGOS_OWN})
   get_filename_component(n "${f}" NAME_WE)
   if(NOT n MATCHES "^(g3d_draw|cudb_img|fxdraw|theme|inflate|keywait|boot)$")
     set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -fno-move-loop-invariants -fno-tree-loop-im -fno-tree-dominator-opts -fno-caller-saves -fmerge-all-constants -fno-tree-sra -fno-reorder-blocks -fno-tree-pre -frename-registers -fno-tree-forwprop -fno-optimize-sibling-calls)
-    if(n MATCHES "^(sci.*|x_formula|x_freebody|x_solve|x_fbase|x_fdrv|x_furth|x_eqx|x_usual|x_alg|x_mech|qpics|x_statnotes|catalog|cs|cs_.*|x_basen|dm|dm_.*|geom|fin|finmath|fin_work|fin_art|cards|rfont_.|doc|doc_.*|cw_.*|de|de_.*|units|nfig|notes|selftest|practise|showme)$")          # (LATE, above)
+    if(n MATCHES "^(sci|sci_(mr|chem|bio|phys|gcse)|x_formula|x_freebody|x_solve|x_fbase|x_fdrv|x_furth|x_eqx|x_usual|x_alg|x_mech|qpics|x_statnotes|catalog|cs|cs_.*|x_basen|dm|dm_.*|geom|fin|finmath|fin_work|fin_art|cards|rfont_.|doc|doc_.*|cw_.*|de|de_.*|units|nfig|notes|selftest|practise|showme)$")          # (LATE, above)
       set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -fno-merge-constants -fno-guess-branch-probability)
       if(NOT n MATCHES "^(x_formula|sci_chem|sci_bio|sci_phys)$")          # (1 KB less; x_formula: 0.1 KB more; the others: LATE_CODE, below)
         set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -fno-tree-fre)
@@ -89,7 +90,7 @@ foreach(f ${CGOS_OWN})
       endif()
       # V200SIZE: parts are packed, and code whose registers and order are not shuffled packs 10 to 14 % smaller for 0.4 % more of it. Forms:
       # both; Geometry and Financial, which draw while a key is held, and the symbolic maths (below) keep the order, which is there for speed
-      if(n MATCHES "^(x_formula|x_freebody|x_solve|x_eqx|x_usual|x_alg|x_mech|cs|cs_.*|x_basen|dm|dm_.*|doc|doc_.*|cw_.*|units|selftest|practise|showme)$")
+      if(n MATCHES "^(sci|sci_mr|x_formula|x_freebody|x_solve|x_eqx|x_usual|x_alg|x_mech|cs|cs_.*|x_basen|dm|dm_.*|doc|doc_.*|cw_.*|units|selftest|practise|showme)$")
         set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -fno-rename-registers -fno-schedule-insns2)
       elseif(n MATCHES "^(geom|fin|finmath|fin_work|fin_art|cards|de|de_.*)$")
         set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS -fno-rename-registers)

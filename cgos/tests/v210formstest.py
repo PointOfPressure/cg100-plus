@@ -2,7 +2,7 @@
 """v210formstest: every form of every engine through src/formio.h (docs/FORMS.md), REPORT-v210forms.md.
     tests/v210formstest.py [-v] [--only sci,...] [--sim PATH] [--log FILE]
 A form filled in through the interface has to give what the same values typed on its screen give: the same answers, the same lines of
-Working, the same words when it refuses. sci: every case of the subjects' tests (sci_*_cases.py), and what each of them does with a 0, a
+Working, the same words when it refuses. sci: every case of the subjects' tests (sci_*_cases.py) at its exam board, and what each of them does with a 0, a
 value missing and an impossible one, typed key by key from HOME (sciplay.py) and through the interface.
 others: every form of the other three engines (v210forms_cases.py) with the same values in its own screen: that screen's result, read as it
 is shown, against the one a new form gives, the words of a refusal against those drawn, and the student's values after it as before.
@@ -84,7 +84,7 @@ def sci_script(n, f, values, grid, acc, how=0):
     """the calls for one of scitest's cases, its fields found as sciplay.play finds them"""
     s = [('open', 0, n, how)]
     base = 1 if f['grid'] else 0
-    opt, let = [int(x['d']) for x in f['f']], []
+    opt, let = [int(x['d']) if x['opts'] else 0 for x in f['f']], []
     at = lambda i: base + sum(not x['flags'] & sciplay.HIDE for x in f['f'][:i])
     G = f['grid']
     if G and G['more'] and any(v == f['f'][0]['opts'][1] or f['f'][0]['opts'][1].startswith(v) for _, v in values): s.append(('set', at(0), '#1')); opt[0] = 1
@@ -98,7 +98,8 @@ def sci_script(n, f, values, grid, acc, how=0):
                 row[0] = '#%d' % now
             rows.append('\t'.join(c if c[:1] == '#' or G['kind'][i] in 'ftv' else number_of(c) for i, c in enumerate(row)))
         s.append(('set', 0, '\n'.join(rows)))
-    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & sciplay.HIDE and (x['when'] < 0 or x['on'] >> opt[x['when']] & 1) and (not x['flags'] & sciplay.LETTER or x['on'] < len(let))]
+    on = lambda x: x['when'] < 0 or on(f['f'][x['when']]) and x['on'] >> opt[x['when']] & 1       # (as sciplay's)
+    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & sciplay.HIDE and on(x) and (not x['flags'] & sciplay.LETTER or x['on'] < len(let))]
     called = lambda i: f['f'][i]['name'].replace('%c', let[f['f'][i]['on']]) if f['f'][i]['flags'] & sciplay.LETTER else f['f'][i]['name']
     for name, v in values:
         c = [i for i in show() if called(i) == name] or [i for i in show() if called(i).startswith(name)]
@@ -119,31 +120,41 @@ def sci_script(n, f, values, grid, acc, how=0):
     if acc: s.append(('set', base + sum(not x['flags'] & sciplay.HIDE for x in f['f']), '#%d' % acc))
     return s
 
-def sciplay_forms():
-    F = list(sciplay.load().values())
-    log = sciplay.sim(sciplay.HOME['Chemistry'], SIM_SCIDUMP='1')[1]        # (the units as the calculator has them)
+def sciplay_forms(board='AQA'):
+    """the board's forms by their number, which is the same at every board"""
+    F = list(sciplay.load(board).values())
+    log = sciplay.sim(sciplay.HOME['Chemistry'], board, SIM_SCIDUMP='1')[1]        # (the units as the calculator has them)
     raw = [[u for u in l.split('\t')[8].split('|')] for l in log.split('\n') if l.startswith('SCIF\t')]
     for f in F:
         for x in f['f']: x['units_raw'] = raw.pop(0)
-    return F
+    return {f['id']: f for f in F}
+def sciplay_ids(board): return [f['id'] for f in sciplay.load(board).values()]
 split = lambda s: [tuple(x.strip().split('=', 1)) for x in s.split(';') if x.strip()]
 def first_cases(F):
-    number, seen = {(f['subject'], f['name']): n for n, f in enumerate(F)}, set()
+    number, seen = {(f['subject'], f['name']): n for n, f in F.items()}, set()
     for p in sorted(glob.glob(HERE + '/sci_*_cases.py')):
         m = importlib.import_module(os.path.basename(p)[:-3])
-        for form, vals, want, more in (c[:4] for c in m.CASES):
+        for form, vals, want, more in (c[:4] for c in m.CASES if 'AQA' in sciplay.boards(c)):
             n = number[(m.SUBJECT, form)]
             if n not in seen: yield n, F[n], split(vals), more.get('table')
             seen.add(n)
 def sci():
-    F = sciplay_forms()
-    names = {int(t[2]): plain(t[3]) for t in (l.split('\t') for l in forms([('list', 0)])) if t[0] == 'FORM'}
-    check('sci: every form is listed, by its name', names == {n: f['name'] for n, f in enumerate(F) if not f['page']}, set(names.values()) ^ {f['name'] for f in F if not f['page']})
-    number = {(f['subject'], f['name']): n for n, f in enumerate(F)}
+    for board in ('AQA', 'Edexcel', 'OCR'): sci_at(board)
+def sci_at(board):
+    """the cases that are for this exam board (scitest.py)"""
+    F, sci_ = sciplay_forms(board), 'sci' if board == 'AQA' else 'sci, ' + board
+    names = {int(t[2]): plain(t[3]) for t in (l.split('\t') for l in forms([('list', 0)], **sciplay.board_env(board))) if t[0] == 'FORM'}
+    check(sci_ + ': every form is listed, by its name', names == {n: f['name'] for n, f in F.items() if not f['page']}, set(names.values()) ^ {f['name'] for f in F.values() if not f['page']})
+    # a form that the board doesn't list, or a page: no title, and it can't be opened (Practise and a note ask by number)
+    not_here = [n for n in range(max(max(sciplay_ids(b)) for b in ('AQA', 'Edexcel', 'OCR')) + 1) if n not in names]
+    got = [l for l in forms([w for n in not_here for how in (0, 1) for w in (('echo', '@%d %d' % (n, how)), ('open', 0, n, how), ('solve',), ('dump',), ('close',))], **sciplay.board_env(board))]
+    bad = [l for l in got if l.startswith(('FIELD\t', 'ANS\t', 'EXIT\t'))]
+    check(sci_ + ': no other form opens', not_here and not bad, bad[:3])
+    number = {(f['subject'], f['name']): n for n, f in F.items()}
     jobs = []
     for p in sorted(glob.glob(HERE + '/sci_*_cases.py')):
         m = importlib.import_module(os.path.basename(p)[:-3])
-        for form, vals, want, more in (c[:4] for c in m.CASES):
+        for form, vals, want, more in (c[:4] for c in m.CASES if board in sciplay.boards(c)):
             n, t = number[(m.SUBJECT, form)], more.get('table')
             jobs.append((n, vals, t, more.get('acc', 0)))
             if 'unit' in more: jobs.append((n, more['unit'], t, 0))
@@ -155,20 +166,21 @@ def sci():
                 else: jobs.append((n, '; '.join('%s=0' % a if a == k else '%s=%s' % (a, b) for a, b in split(vals)), t, 0))
     jobs = [j for j in jobs if not j[2] or any(c for r in j[2] for c in r)]          # (an empty table: play() counts a row that isn't there)
     done = {n for n, *_ in jobs}
-    for n in names: check('sci: %s is tried' % names[n], n in done)
+    if board == 'AQA':
+        for n in names: check('sci: %s is tried' % names[n], n in done)
     script = {'0': [], '2': []}
     for q, (n, vals, t, acc) in enumerate(jobs):
         gcse = F[n]['subject'] == 'GCSE Maths'
         script['2' if gcse else '0'] += [('echo', '@%d' % q)] + sci_script(n, F[n], split(vals), t, acc) + [('solve',), ('dump',), ('close',)]
     got = {}
-    for b, s in script.items(): got.update(results(forms(s, SIM_BOARD=b)))
+    for b, s in script.items(): got.update(results(forms(s, **(dict(SIM_BOARD=b) if board == 'AQA' else sciplay.board_env(board)))))
     def typed(j):
         n, vals, t, acc = j
-        return sciplay.play(F[n]['name'], split(vals), t, acc, subject=F[n]['subject'])
+        return sciplay.play(F[n]['name'], split(vals), t, acc, subject=F[n]['subject'], board=board)
     with ThreadPoolExecutor(JOBS) as ex:
         for q, (j, (ans, work, err, _)) in enumerate(zip(jobs, ex.map(typed, jobs))):
             g = got.get(str(q)) or dict(ans=[], lines=[], err='no result', refused=[])
-            tag = 'sci %s: %s %s' % (F[j[0]]['name'], j[1], j[2] or '')
+            tag = sci_ + ' %s: %s %s' % (F[j[0]]['name'], j[1], j[2] or '')
             mine = {plain(a[0]): bare(a[1] + a[2]) for a in g['ans']}
             grey = work[len(g['lines']):]           # (beside an answer: its value before rounding, which play() finds as drawn)
             check(tag, mine == {a: bare(v) for a, v in ans.items()} and [bare(l) for _, l in g['lines']] == [bare(w) for w in work[:len(g['lines'])]] and all(re.fullmatch(r'\(-?\d.*\)|\(.*\)', w) for w in grey)

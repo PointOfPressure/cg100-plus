@@ -17,6 +17,7 @@
  gra
  import *
  is a factor
+ mol dm⁻³
  rad
  rad (%s°)
  rad)
@@ -179,7 +180,14 @@ A=[238,232,226];Z=[&92,90,88];a=[2..4];b=[1..3];?'Protons Z'
 A=[238,234,230,226];Z=[&92,92,90,88];a=[1..3];?'Nucleons A'
 AA: p²N=%s, Aa: 2pqN=%s, aa: q²N=%s
 AB = r÷tan %s+r÷tan %s, r = ⑥0
+AB and AB
+AB and Ab
+AB and aB
+AB and ab
 ABCri
+Ab and Ab
+Ab and aB
+Ab and ab
 Abc
 About: a number
 Abs
@@ -270,6 +278,8 @@ Bias = E(T)-⑥0 = ⑥1
 Big Data
 Bin holds: a number
 Binary: %s
+Biology A
+Biology B
 Bits for a Run: 1 to 32
 Bits for a Value: 1 to 64
 Bits: 1 to 16
@@ -285,6 +295,7 @@ C = cos\xe5\xca(⑥0) = ⑥1%s
 C/mol
 CAS  App
 CAS (Experimental)
+CFU cm⁻³
 CG100+ ended
 Called With: numbers
 Capt%d
@@ -388,6 +399,8 @@ Domain: %s
 Domain: all real x
 E(1 mol)
 E(Y) = aE(X)+b = ⑥0, Var(Y) = a²Var(X) = ⑥1
+E(cell)=E(+)-E(-)=%s-(%s)=%s V
+E(cell)=E(right)-E(left)=%s-(%s)=%s V
 Each number's minor
 Each term is the two before it added: %s
 Each year=[PV-FV
@@ -658,6 +671,7 @@ P(at least one)=1-(1-p)^n > t
 P(exactly one)=%s+%s=%s
 P(none) = (1-%s)^%s = %s
 P+F−mg sin θ = ma
+PFU cm⁻³
 Particular solution: ⑥0
 Path: y
 Percentage: %s×100=%s %
@@ -961,6 +975,7 @@ Vout
 Vout'
 Vpp
 W=Fs cos θ, P=Fv
+W=Fx cos θ, P=Fv
 WARNING a matrix under a fraction's line: 1/16*[[1,2],[3,4]] puts it behind\n
 Wanted near point: %s
 What was drawn is in Database, My files.\n
@@ -1001,12 +1016,16 @@ a table's row is too low
 a text outside the drawing
 a title for each group
 a(max)
+aB and aB
+aB and ab
 aaB-
+ab and ab
 abC
 abY1
 abc.Z9 _-.txtmdcsvpngjpegbmppdf
 abcdefghijklmnopqrstuvwxyz "
 accent=64,192,240
+accepted value percentage error data book
 amax÷vmax = ω = ⑥0
 arcosh k = ln(k+√(k²-1))
 arcosh x=ln(x+√(x²-1))
@@ -1016,15 +1035,19 @@ arsinh k = ln(k+√(k²+1))
 arsinh x=ln(x+√(x²+1))
 artanh x=(1/2)ln((1+x)/(1-x))
 atom economy percentage desired product waste sustainable
+average bond enthalpy
 b = Sxy÷Sxx = %s÷%s = %s
 b = r√(Syy÷Sxx) = %s×√(%s÷%s) = %s
 background=#081828
 bash-zip
 battery %d, then %d; state %d\n
+best fit
+biomass intake transfer efficiency
 bit s⁻¹
 bit/s
 brightness magnitude ratio brighter dimmer star intensity
 c(base)
+capture index
 cal\xe7\x74\xe7\x68
 can't work out
 cdZ2
@@ -1036,6 +1059,7 @@ checks need
 circle circumference area radius diameter perimeter semicircle
 circle tangent equation radius centre origin x²+y² point on crosses axis gradient at
 cm³ min⁻¹
+compensation point
 cos %s
 cos %s=
 cos %s°
@@ -1078,6 +1102,7 @@ cosh²u-1=sinh²u
 cosh²x = 1+sinh²x
 cosh²x-sinh²x = 1
 cosh²y = 1+sinh²y = 1+x²
+cost price unit electricity bill
 cos² = 1-sin²
 cos²(⑥0) = 1 - sin²(⑥0) = ⑥1
 cos²=1-sin²
@@ -1110,6 +1135,9 @@ det≠
 distance=|AP×d|/
 dm³ min⁻¹
 dm³ mol⁻¹
+dm³ mol⁻¹ s⁻¹
+dm⁶ mol⁻² s⁻¹
+dm⁻³ mol
 drawing at byte %d
 dsolvec(a, b, c[, f][, L=0][, Y=1][, D=0])
 dsolvesys(p, q, r, s[, x(0), y(0)]): x'=px+qy, y'=rx+sy
@@ -1123,6 +1151,7 @@ e:#Gradient
 effective biological physical half life tracer
 entropy change absolute s standard entropy
 eulerian semi-eulerian hamiltonian planar graph simple-connected kuratowski ore theorem bipartite complement adjacency matrix degree vertex vertices edges faces simple connected tree k5 k3,3 subdivision
+extrapolate predict
 f'(x) = lim (h→0) (⑥0) = ⑥1
 fill in nth term: n
 fog
@@ -1134,6 +1163,7 @@ g mol⁻¹
 g/mol
 g=[20..60];h=[30..80];r=[10..40];?'Allele A, p'
 gas volume molar 24 room temperature rtp
+generation time doubling absorbance culture
 giac: %s
 github.com/PointOfPressure/cg100-plus
 github.com/PointOfPressure/gint-cu
@@ -1145,17 +1175,21 @@ greater than, exceeds
 handshaking lemma complete graph kn km,n k6 bipartite tree degree sequence number of edges hamiltonian cycles
 hcNer
 hess law enthalpy change combustion cycle reaction
+heterozygosity index heterozygotes heterozygous population
 hs_board_rows: codes
 hs_board_words: the lines' boards
 https://wes.casio.com/calc/cg/?q
 i part=p
 icbi @%0
 impulses s⁻¹
+incomplete dominance
+index of diversity species evenness
 integrate( parea( ∫(
 j part=q
 kJ K⁻¹ mol⁻¹
 kJ mol⁻¹
 kJ/mol
+kPa cm³
 kbit s⁻¹
 kbit/s
 kcal\xe7\x74\xe7\x68
@@ -1164,16 +1198,23 @@ kg min⁻¹
 kg mol⁻¹
 km s⁻¹ Mpc⁻¹
 kw ionic product water neutral ph temperature
+lattice energy
 lbf/in²
+ln rate time clock reaction temperature experiment
 log
 log b=(log y2-log y1)/(x2-x1), b
 log b=log %s÷%s=%s
 log\xe5\x25s
+log₁₀
+log₁₀Nt
+log₁₀N₀
+luminosity peak wavelength wien
 m/min
 maths in a table: a cell that is one formula, $...$
 maths outside the drawing
 maths with a sign that is not drawn
 max
+mean c²
 mg sin %s
 mg sin θ
 mg sin θ - P
@@ -1193,6 +1234,7 @@ mod %s: x \xe6\xb2 %s
 mod n
 mol cm⁻³
 mol dm⁻³
+mol dm⁻³ min⁻¹
 mol dm⁻³ s⁻¹
 mol kg⁻¹
 mol/dm³
@@ -1202,6 +1244,7 @@ mol⁻¹
 mol⁻¹ dm³ s⁻¹
 moment inertia point masses sum axis
 msnMSN
+muMUv
 m³/mol
 n = Σf = %s, Σfx = %s, Σfx² = %s
 n > log(1-t)/log(1-p)
@@ -1227,17 +1270,21 @@ ocbwb @%0
 off-black
 off-crt
 off-still
+osmotic potential
 only 64 points a line
 oz%sKTC
 p-value=%s
 p-value=2×%s=%s
 pH=-log[H⁺]=%s
 passes through point points find value of k a b c p r w exponential graph sketch y=ab④x② k④x② x²+c equation form constants lies on check substitute
+peak integration gas chromatogram external standard
 ph hydrogen ion concentration convert oh hydroxide
+polymorphic gene loci locus proportion alleles
 practise\x00practice\x00practising\x00quiz\x00quizzes\x00test me\x00revise\x00revision\x00revising\x00exercises\x00homework\x00
 pressure force area depth liquid column
 primary=#103050
 probability tree diagram branch branches independent events first second both happen at least one neither exactly one win wins lose late rain given that conditional complete the tree replaces passes fails
+pulse echo ultrasound scan radar sonar distance depth time there and back resolution wavelength pulse length duration reflection
 pyramid volume height base square surface area
 r = AB tan %s = ⑥0 tan %s
 r = Sxy÷√(Sxx×Syy) = %s÷√(%s×%s) = %s
@@ -1249,6 +1296,7 @@ rad s⁻¹
 rad/s
 rate=%s
 represent represents meaning interpret what does mean gradient intercept distance-time velocity-time speed-time graph constant k roots straight line cost fixed charge read
+respiratory minute ventilation
 ritical region
 rmdVQ
 rqPt
@@ -1309,6 +1357,7 @@ sin²x + cos²x = 1
 sin²y = 1-cos²y = 1-x²
 sin²θ = 1-cos²θ
 sin²θ=⑥0
+size of real object
 specific charge nucleus ion mass ratio particle
 speed angular impulse momentum change torque time
 start-anim
@@ -1356,9 +1405,14 @@ the mark's room
 the mark's rows
 thermistor constant resistance temperature exponential ntc initial
 transf(f, g)
+true length image length
+turgor pressure osmotic potential plasmolysed
 u.v = ⑥0, cos θ = u.v÷(|u|
 u=[2..9];v=[20..60:5];t=[4..12];?'Average acceleration'
+ultimate strength
+useful by product
 v - %sd + %sd = 2
+vital capacity
 vnwmsMcugAOh
 vplane(P, Q, R)
 x = %s + %sk: %s + %sk \xe6\xb2 %s (mod %s)
@@ -1392,6 +1446,7 @@ y=tan(u), dy/du=sec²(u)
 y=x tan α-
 y=|%s sin(%st%s)%s|
 y=|b sin(kt+α)|
+yield percentage yield actual theoretical
 zLow
 {H} = {R} - {R} cos {T}
 {H} = {S} sin {T}
@@ -1411,6 +1466,11 @@ zLow
 |w-1|² = 4sin² ⑥0, |w-1| = 2sin ⑥0
 |zw| = ⑥0×⑥1 = ⑥2, arg = ⑥3+⑥4 = ⑥5
 ° (%s rad)
+ΔE=Δmc²
+ΔG=ΔH-TΔSsystem
+ΔSsurroundings
+ΔSsystem
+ΔStotal
 ΔVout
 ΔlatH
 ΔsolH

@@ -146,6 +146,12 @@ def literals(path):
     return found
 
 
+def by_course(found):
+    """a science form's text has every exam board's in it, each behind its mark (sci.h, HOW TO ADD A BOARD): one is drawn"""
+    for line, text, calls, before in found:
+        for t in [t for t in re.split(r'(?:\x1e.)+', text) if t] or [text]: yield line, t, calls, before
+
+
 WORD = re.compile(r'[A-Za-z]{3,}')
 
 
@@ -299,7 +305,7 @@ def collect():
             continue
         path = os.path.join(SRC, f)
         lines = open(path, encoding='latin-1').read().split('\n')
-        for line, text, calls, before in literals(path):
+        for line, text, calls, before in by_course(literals(path)):
             pieces = [text]
             if f == 'settings.c' and text.count('\n') >= 1 and max(map(len, text.split('\n'))) < 26 and 'popup_message' not in ''.join(calls[:1]):
                 pieces = text.split('\n')           # a setting's choices

@@ -68,7 +68,7 @@ for a in re.findall(r'"([^"]+)"', apps):
 for w in 'Biology|Chemistry|Physics|Computer Science|GCSE Maths|Discrete|polar curve|Python|Financial|3D Graph|a document|pictures|saving|Theme|Full Screen|Large Text|Search|Link'.split('|'):
     check('and of %s' % w, w in names)
 # (V210LAND: every part of the installer's list has one that needs it: five of 2.1's had none, and nothing said so)
-NEEDS = {'CGMATHS': 'Question: tangent', 'CGFURTH': 'polar curve', 'CGPYTHON': 'Python: typing', 'CGNUMPY': 'Python: numpy', 'CGBIO': 'Biology', 'CGCHEM': 'Chemistry', 'CGPHYS': 'Physics',
+NEEDS = {'CGMATHS': 'Question: tangent', 'CGFURTH': 'polar curve', 'CGPYTHON': 'Python: typing', 'CGNUMPY': 'Python: numpy', 'CGBIO': 'Biology', 'CGCHEM': 'Chemistry', 'CGFORMS': 'Chemistry', 'CGPHYS': 'Physics',
          'CGGCSE': 'GCSE Maths', 'CGCS': 'Computer Science', 'CGDISC': 'Discrete', 'CGAPPS': 'Geometry', 'CGFONT': 'My files: text', 'CGDIFF': 'Slope Field', 'CGUNITS': 'Calculate: units',
          'CGTEST': 'System: Version', 'CGPRACT': 'Practise', 'CGDOCS': 'CAS', 'CGCAS': 'CAS', 'CGSHOW': 'Show Me', 'CGNOTES': 'My files: text'}
 for p in __import__('json').load(open('../parts-info.json'))['parts']:

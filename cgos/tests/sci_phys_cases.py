@@ -259,7 +259,7 @@ p('J22-3BA 3.2', 'Magnitude, Distance', 'Apparent=12.8; Distance=760 Mpc', {'Abs
 p('J22-3BA 3.3', 'Brightness of Stars', "Dimmer=-22.8; Brighter=-26.6", {'Times brighter': '33.0'}, miss='Dimmer=1', zero='Times=0', bad='Dimmer=1; Times=-2')
 c('Star: Wien and Stefan', 'Surface=5800; Radius=6.96e8', {'Peak wavelength': '500 nm', 'Power output': a(5.67e-8*4*pi*6.96e8**2*5800**4, 3, 'W')}, unit='Surface=5527 \xb0C; Radius=696000 km', zero='Surface', miss='Distance=5', bad='Surface=-5')
 p('J20-3BA 4.1', 'Two Stars Compared', 'Radius of star 1=1.4e10; Temperature of star 1=53000; Radius of star 2=7.0e8; Temperature of star 2=5700', {'Power 1 / power 2': '3.0e6'}, unit='Radius of star 1=1.4e7 km; Temperature of star 1=53000; Radius of star 2=7.0e5 km; Temperature of star 2=5700', zero='Radius of star 2', miss='Radius of star 1=5', bad='Radius of star 1=-5; Radius of star 2=1')
-c('Doppler, Red Shift', 'Wavelength in=656.3; Wavelength seen=662.9', {'Red shift z': a(6.6/656.3, 4), 'Speed away': a(6.6/656.3*C, 3, 'm s-1')}, unit='Wavelength in=6.563e-7 m; Wavelength seen=6.629e-7 m', zero='Wavelength in', miss='Wavelength in=656', bad='Wavelength in=400; Wavelength seen=900', work=['moves away'])
+c('Doppler, Red Shift', 'Wavelength in=656.3; Wavelength seen=662.9', {'Red shift z': a(6.6/656.3, 3), 'Speed away': a(6.6/656.3*C, 3, 'm s-1')}, unit='Wavelength in=6.563e-7 m; Wavelength seen=6.629e-7 m', zero='Wavelength in', miss='Wavelength in=656', bad='Wavelength in=400; Wavelength seen=900', work=['moves away'])
 c('Doppler, Red Shift', 'Measured=frequency; Frequency sent=1420 MHz; Frequency seen=1421 MHz', {'Speed away': a(-C/1420, 3, 'm s-1')}, work=['towards'])
 c("Hubble's Law", 'Red shift=0.0500', {'Speed away': '1.50e4 km s-1', 'Distance': a(1.5e4/65, 3, 'Mpc'), 'Age of the Universe': a(3.08e19/65/31557600, 3, 'years')}, zero='Red shift', miss='Hubble=', bad='Red shift=-1')
 p('J22-3BA 2.3', "Binary Star's Orbit", 'Wavelength in=486.136; Longest=486.498; Shortest=485.672; Period=2.5', {'Speed in the orbit': '255 km s-1', 'Radius of the orbit': '8.8e9 m'}, unit='Wavelength in=4.86136e-7 m; Longest=4.86498e-7 m; Shortest=4.85672e-7 m; Period=60 h', zero='Wavelength in', miss='Longest=486', bad='Wavelength in=486; Longest=485; Shortest=486')
@@ -481,6 +481,7 @@ c('Op-Amp', 'Amplifier=a current; Feedback=1.00 Mohm; Current=2.00 \xb5A', {'Out
 c('LC Filter, Q Factor', 'Peak=5.00 mV; Resonant=100; Bandwidth=5.00', {'Read its width at': a(5/sqrt(2), 3, 'mV'), 'Q factor': '20.0'}, work=['0.71 of the peak'])
 c('Pulses: Rate, Duty', 'On for=3.00 ms; Off for=2.00 ms', {'Duty cycle': '60.0 %', 'Frequency': '200 Hz'}, zero='On for=0; Off for=0', miss='On for=3', bad='On for=3; Off for=-1', unit='On for=0.00300 s; Off for=0.00200 s')
 c('Pulses: Rate, Duty', 'Pulses or=5; in time=4.00', {'Pulses in a minute': '75'})
+c('Pulses: Rate, Duty', 'Frequency=1.2', {'Pulses in a minute': '72'}, work=['=60x1.2=72 '])
 p('23-P1 2.3', 'Gradient of a Graph', 'x of point 1=0; y of point 1=0; x of point 2=5600; y of point 2=450; Speed there=450', {'Acceleration there': '36.2'})
 c('Stationary Waves', 'Node to next=0.0150; Frequency=1.00e10', {'Wave speed': '3.00e8 m s-1'})
 c('Test a Relationship', '', {}, table=[['1.00', '2.00'], ['2.00', '4.10']], work=['within 10 % of each'])
@@ -557,6 +558,16 @@ c('Specific Charge', 'It is=another; Charge=-1.60e-19; Mass=9.11e-31', {'Specifi
 c('Specific Charge', 'It is=an ion; Specific charge=-5.99e6; Nucleons=16', {'Charge': a(-5.99e6*16*1.67e-27, 3, 'C')})
 c('Uniform Field', 'Particle=Another; Mass=2.00e-26; Charge=-2 e; Voltage=500; Plates=0.0200', {'Force on it': a(2*e*25000, 3, 'N')}, work=['Its size is used'], zero='Charge', unit='Particle=Another; Mass=2.00e-23 g; Charge=-3.20e-19 C; Voltage=0.500 kV; Plates=2.00 cm')
 c('Uniform Field', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Voltage=200; Plates=0.0100', {'Its acceleration': a(e*2e4/3e-26, 3, 'm s-2')})
+# a - charge: its size is used, and the working has that size too; where the sign counts it stays
+c('Uniform Field', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Voltage=200; Plates=0.0100 m', {'Force on it': '3.20x10-15 N', 'Energy gained': '3.20x10-17 J', 'Speed from rest': '46200 m s-1'},
+  work=['=1.60x10-19x20000=3.2x10-15', '=1.60x10-19x200=3.2x10-17', 'Its size is used'], zero='Charge', unit='Particle=Another; Mass=3.00e-26; Charge=-1 e; Voltage=200; Plates=1.00 cm')     # sqrt(2*3.2e-17/3e-26)
+c('Charge in a Field', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Speed=2.00e5; Flux=0.250 T', {'Force on it': '8.00x10-15 N', 'Radius of its circle': '0.150 m'}, work=['=0.250x1.60x10-19x2.00x105=', '{0.250x1.60x10-19}=0.15'])      # 6e-21/4e-20
+c('Charge in a Field', 'Particle=Another; Mass=3.00e-26; Charge=-2 e; Speed=2.00e5; Flux=0.250 T', {'Radius of its circle': '0.075 m'}, work=['Q=-2 e=-3.2x10-19 C', '{0.250x3.2x10-19}=0.075'])
+c('de Broglie Wavelength', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Accelerated=500', {'Kinetic energy': '8.00x10-17 J', 'de Broglie wavelength': '3.03x10-13 m'}, work=['=1.60x10-19x500='])        # 6.63e-34/sqrt(4.8e-42)
+c('Deflected by Plates', 'Particle=Another; Mass=3.00e-26; Charge=-1.60e-19 C; Speed going=2.00e5; Length=0.0500 cm; Voltage=100; Plates=0.0200 cm', {'Field strength': '5.00x105 V m-1', 'Sideways distance': '8.33x10-6 m'}, work=['={1.60x10-19x5x105}/{3.00x10-26}='])       # 2.667e12*(2.5e-9)^2/2
+c("Millikan's Oil Drop", 'Charge on=-4.80e-19 C; Mass of the=3.00e-15; Plates=0.0100 mm; Viscosity=1.80e-5; Radius=9.00e-7; Speed rising=1.00e-4', {'Voltage across plates': '1.25 V', 'Charge in e': '3.00'}, work=['={4.80x10-19}/{1.6x10-19}=3'])       # (2.943e-14+3.054e-14)*1e-5/4.8e-19
+c('Point Charges', 'Charge 1=-2.00e-9 C; Charge 2=3.00e-9 C; Distance=0.100', {'Force': '-5.40x10-6 N'}, work=['={(-2.00x10-9)x3.00x10-9}/'])
+c('Specific Charge', 'It is=another; Charge=-1.60e-19 C; Mass=3.00e-26', {'Specific charge': '-5.33x106 C kg-1'}, work=['={-1.60x10-19}/{3.00x10-26}='])
 c("Millikan's Oil Drop", 'Mass=9.80e-16; Charge on it=-4.80e-19; Plates=10.0', {'Voltage across plates': a(9.8e-16*g*.01/4.8e-19, 3, 'V')}, zero='Charge on it')
 c('Moments', 'Distances=cm', {'Resultant moment': '0: they balance'}, table=[['R', '6.0', '20', ''], ['P', '4.0', '30', '']], work=['forces must too'])
 c('Moments', 'All forces up=10; All forces down=10', {'Resultant moment': '0: they balance'}, table=[['R', '6.0', '0.20', ''], ['P', '4.0', '0.30', '']], work=['left and right balance'])
@@ -595,6 +606,76 @@ c('Test a Relationship', 'Is it=y^2', {'The readings': 'fit', 'Least k': '4.00'}
 c('Gas Before and After', 'The same=volume; Pressure before=1.50e5; Temperature before=300; Pressure after=1.07e5', {'Change of temperature': '-86 K'})
 c('Energy Levels', 'Levels=4', {'Different photons': '6'}, zero='Levels', bad='Levels=2.5')
 c('Induced EMF', 'Number of turns=50; Diameter=0.040; Flux density at start=0.30; Flux density at end=0; Time=0.20', {'Induced emf': a(50*pi*.02**2*.3/.2, 2, 'V')}, zero='Diameter', miss='Diameter=0.04; Flux density at start=0.3; Time=0.2')
+
+# --- what the check of Physics for Edexcel and OCR A found, and AQA had too
+for _f, _v in (('Uniform Field', 'Voltage across=250; Plates=0.0080'), ('Charge in a Field', 'Speed=2.0e6; Flux=0.25'), ('Deflected by Plates', 'Speed=3.0e6; Length=4.0; Voltage across=60; Plates apart=1.5'), ('de Broglie Wavelength', 'Accelerated=450')):
+    _p = 'Particle=Another; Mass=%s; Charge=%s; '
+    c(_f, _p % ('6.64e-27', '3.2e-19 C') + _v, {}, bad=_p % ('6.64e-27', '3.2e-19') + _v)
+c('Uniform Field', 'Particle=Another; Mass=5.0e-27; Charge=0.33; Field strength=2.0e4', {'Force on it': a(.33*e*2e4, 2, 'N')}, bad='Particle=Another; Mass=5.0e-27; Charge=1e-19; Field strength=2.0e4')       # a quark's
+c('Uniform Field', 'Particle=Another; Mass=5.0e-27; Charge=-0.67; Field strength=2.0e4', {'Force on it': a(.67*e*2e4, 2, 'N')}, bad='Particle=Another; Mass=5.0e-27; Charge=-3.2e-19; Field strength=2.0e4')
+c('Point Charges', 'Charge 1=1.6e-19 C; Charge 2=-1.6e-19 C; Distance=2.0e-10', {'Force': a(-e*e/(4*pi*eps*4e-20), 2, 'N')}, bad='Charge 1=1.6e-19; Charge 2=-1.6e-19; Distance=2.0e-10')      # (the rows start in nC)
+c('Moving in a Field', 'The field is=electric, V known; Potential at start=0; Potential at end=250; Charge moved=1 e', {'Work done on it': '4.0e-17 J'}, bad='The field is=electric, V known; Potential at start=0; Potential at end=250; Charge moved=1.6e-19 e')
+_r = [['R', '1', '239.0522'], ['R', '1', '1.0087'], ['P', '1', '133.9054'], ['P', '1', '102.9266']]
+c('Energy of a Reaction', '', {'Energy released': a((239.0522-133.9054-102.9266-2*1.0087)*931.5, 3, 'MeV')}, table=_r + [['P', '3', '1.0087']], bad=_r)                    # the neutrons left out
+c('Energy of a Reaction', '', {'Energy released': a((1.00867-1.00728-.00055)*931.5, 3, 'MeV')}, table=[['R', '1', '1.00867'], ['P', '1', '1.00728'], ['P', '1', '0.00055']], bad=[['R', '1', '2.0141'], ['R', '1', '20.141'], ['P', '1', '3.0160'], ['P', '1', '1.0087']])
+c('Energy of a Reaction', '', {'Energy released': a((26*1.00728+30*1.00867-55.92068)*931.5, 3, 'MeV')}, table=[['R', '26', '1.00728'], ['R', '30', '1.00867'], ['P', '1', '55.92068']])       # a nucleus put together: far more, and right
+c('Energy of a Reaction', '', {'Energy released': a((2*1.00728-2.01355-.00055)*931.5, 3, 'MeV')}, table=[['R', '2', '1.00728'], ['P', '1', '2.01355'], ['P', '1', '0.00055']])                 # a positron (the neutrino has no mass)
+c('Energy of a Reaction', 'The table=masses in kg', {'Energy released': '17.7 MeV'}, table=[['R', '1', '3.3436e-27'], ['R', '1', '5.0074e-27'], ['P', '1', '6.6447e-27'], ['P', '1', '1.6749e-27']], bad=[['R', '1', '3.3436e-27'], ['R', '1', '5.0074e-27'], ['P', '1', '6.6447e-27']])
+c('Energy of a Reaction', 'The table=binding', {'Energy released': a(134*8.4+103*8.5-239*7.56, 3, 'MeV')}, table=[['R', '239', '7.56'], ['P', '134', '8.4'], ['P', '103', '8.5']], bad=[['R', '1', '7.56'], ['P', '134', '8.4'], ['P', '103', '8.5']])
+c('Energy of a Reaction', 'Energy=3.27', {'Mass': a(2*2.0141-3.27/931.5-1.0087, 5, 'u')}, table=[['R', '2', '2.0141'], ['P', '1', ''], ['P', '1', '1.0087']])                                # as many decimals as the table has
+c('Annihilation, Pairs', 'Energy of a photon=0.511', {'KE of each particle': '0 MeV', 'Its frequency': a(.511*1.6e-13/h, 3, 'Hz')}, work=['just the rest energy'], bad='Energy of a photon=0.42')
+c('Annihilation, Pairs', 'It is=Pair; Energy of a photon=1.02', {'KE of each particle': '0 MeV', 'Its frequency': a(1.02*1.6e-13/h, 3, 'Hz')}, bad='It is=Pair; Energy of a photon=0.98')
+c('Annihilation, Pairs', 'It is=Pair; Its wavelength=1.22e-12', {'KE of each particle': '0 MeV'})
+c('Annihilation, Pairs', 'It is=Pair; Energy of a photon=3.00', {'KE of each particle': a(1.5-.510999, 2, 'MeV')})
+c('Mean of Readings', 'Use=Root', {'Root mean square': a(sqrt((36+4+16)/3), 2)}, table=[['-6.0'], ['2.0'], ['-4.0']], work=['{(-6)^{2}+2^{2}+(-4)^{2}}'])
+c('Mean of Readings', '', {'Mean': '-0.30'}, table=[['0.5'], ['-1.1'], ['-0.3']], work=['{0.5+(-1.1)+(-0.3)}', '{0.5-(-1.1)}'])
+c('Area Under a Graph', '', {'Area under the line': '-9.0'}, table=[['0', '-1.0'], ['3.0', '-5.0']], work=['{-1+(-5)}/{2}'])
+c('Two Stars Compared', 'Radius of star 1=3.0e9; Temperature of star 1=4000; Radius of star 2=1.5e9; Temperature of star 2=4000', {'Power 1 / power 2': '4.0'}, work=['(r1/r2)^{2}'])
+c('Capacitor Discharge', 'It is=charging; Resistance=2.0e4; Capacitance=50; Time=1.5; Voltage then=4.8', {'Supply voltage': a(4.8/(1-exp(-1.5)), 2, 'V')})
+c('Capacitor Discharge', 'It is=charging; Resistance=2.0e4; Capacitance=50; Time=1.5; Voltage at start=1.0; Voltage then=4.8', {'Supply voltage': a((4.8-exp(-1.5))/(1-exp(-1.5)), 2, 'V')}, bad='It is=charging; Voltage at start=5; Voltage then=4.8')
+c('Capacitor Discharge', 'Gradient=0.040; Capacitance=220', {'Time constant': '25 s'}, work=['gradient is -'])
+c('Half-Life and Decay', 'or gradient=0.0125', {'Half-life': a(log(2)/.0125, 3, 's')}, work=['gradient is -'])
+c('Binding Energy', 'Protons=20; Nucleons=40; The mass=the nucleus; Mass=39.95162', {'Binding energy': a((20*1.00728+20*1.00867-39.95162)*931.5, 5, 'MeV')}, work=['20x1.00728+(40-20)x1.00867-39.95162'])
+c('Exponential, Log-Log', 'The law=y=Ax; A=3.0; k=2.0; x=4.0', {'y': '48'}, bad='The law=y=Ax; A=3.0; k=2.0; x=-4.0')
+c('Doppler, Red Shift', 'Wavelength in the lab=486.1; Wavelength seen=489.4', {'Red shift z': a(3.3/486.1, 3), 'Speed away': a(3.3/486.1*C, 3, 'm s-1')})
+c('Doppler, Red Shift', 'Wavelength in the lab=486.1; Red=0.00679', {'Wavelength seen': '489.4 nm'})
+
+# --- Edexcel and OCR A. Their own cases, with their values worked out, are in v210phys_check.py. And where a form differs from AQA's only in its
+# name and letters, AQA's cases again (what they expect is worked out above); the lines of the working have the board's letters and are left out.
+import v210phys_check
+CASES += v210phys_check.CASES
+# what the independent check found: more of the same, own numbers
+c('SHM', 'It starts=in the; Maximum speed=0.300; Frequency=0.500; Acceleration there=0.200', {'Time t': a(1+asin(.2/.3/pi)/pi, 3, 's'), 'Displacement': a(-.2/pi**2, 3, 'm')}, work=['after half a swing'], board='OCR')
+c('SHM', 'It starts=in the; Amplitude=0.0800; Period=2.40; Displacement=-0.0800', {'Time t': '1.80 s', 'Speed there': '0 m s-1'}, bad='It starts=in the; Amplitude=0.0800; Period=2.40; Displacement=-0.0900', board='Edexcel')
+c('EMF, Internal R', 'Cells=two, opp; Emf=9.0; Emf of the second=9.0; Internal=1; Resistance in it=1; External=2', {'Current': '0 A', 'Terminal pd': '9.0 V'}, bad='Cells=two, opp; Emf=6.0; Emf of the second=9.0; Internal=1; Resistance in it=1; External=2', board='OCR')
+c('Collisions in 2D', 'Known after it=they stick; Mass 1=0.50; Speed of 1 before=1.2; Mass 2=0.30; Speed of 2 before=2.0; Direction of 2 before=180', {'Speed together': '0 m s-1'}, bad='Known after it=they stick; Mass 1=0.50; Speed of 1 before=0; Mass 2=0.30; Speed of 2 before=0', board='Edexcel')
+c('Charge in a Field', 'Particle=Proton; Speed=2.00e6; Radius of its circle=2.50 cm; Angle to the field=45.0; Flux density= T', {'Flux density': a(1.67e-27*2e6*sin(pi/4)/1.6e-19/.025, 3, 'T')}, board='Edexcel')
+c('Charge in a Field', 'Particle=Electron; Flux density=0.500; Radius of its circle=1.20; Angle to the field=30.0', {'Momentum': a(.5*1.6e-19*1.2/.5, 3, 'kg m s-1')}, work=['only its momentum here'], board='Edexcel')
+c('Binding Energy', 'Protons Z=26; Nucleons A=56; The mass is of=the nucleus; Mass=9.2880e-26 kg; Mass of a proton=1.67262e-27 kg; Mass of a neutron=1.67493e-27 kg', {'Mass deficit': a(26*1.67262e-27+30*1.67493e-27-9.288e-26, 3, 'kg')}, miss='Protons Z=26; Nucleons A=56; The mass is of=the nucleus; Mass=9.2880e-26 kg', board='Edexcel')
+c('Pulse-Echo', 'Speed of the wave=3e8; Time there and back=40.0', {'Distance to it': '6.00e3 m'}, bad='Speed of the wave=4e8; Time there and back=40.0', board='Edexcel')
+c('Energy of a Reaction', 'The table has=BE per', {'Energy released': a(141*8.33+92*8.51-235*7.59, 3, 'MeV')}, table=[['R', '235', '7.59'], ['P', '141', '8.33'], ['P', '92', '8.51']], bad=[['R', '235', '7.59'], ['P', '141', '8.33'], ['P', '9', '8.51']], board=['Edexcel', 'OCR'])
+c('% Uncertainty', 'Value=5.00; Uncertainty=0.05', {'Percentage uncertainty': '1 %'}, work=['repeatable, if from repeats'], board='Edexcel')
+c('Graphs: Circuits', 'Graph=V against I; Gradient=0.50; Intercept on V=1.5', {'Internal resistance': '0.50 ohm', 'Emf': '1.5 V'}, work=['The gradient is -r'], board='OCR')
+c('Graphs: Gas and Decay', 'Graph=ln count; Gradient=0.50', {'Thickness that halves it': '1.4 m'}, work=["gradient is -"], board='Edexcel')
+c('Graphs: Waves', 'Graph=KE(max); Gradient=6.6e-34; Intercept on Ek=2.1', {'Work function phi': '2.1 eV'}, work=['The intercept is -'], board='OCR')
+AGAIN = """% Uncertainty; Combine Uncertainties; Area Under a Graph; Change, %, Ratio; Proportional, Powers; Test a Relationship; Exponential, Log-Log
+Photons; Photoelectric Effect; Energy Levels; Wave Speed and Phase; Double Slit; Two Sources: Path; Diffraction Grating; Refraction, Critical; Speed in a Material
+Components; Resultant of Forces; Moments; Beam on Two Supports; Constant Acceleration; Projectile Motion; Newton's Second Law; Momentum, Collisions; Impulse and Force
+Kinetic Energy; Energy Conservation; Work and Efficiency; Density; Pressure; Two Wires, One Bar; Current, V, R, Power; Resistivity; Resistors Together; Potential Divider
+Thermistor: B, R, T; EMF: Two Readings; Resistor for an LED; Circular Motion; Banked, Vertical; SHM; Heating, Melting; Mixing Hot and Cold; Gas Before and After
+Moving in a Field; Two Orbits Compared; Zero Field Point; Point Charges; Closest Approach; Capacitor Discharge; Force on a Wire; Velocity Selector; Flux and Linkage
+Induced EMF; Rotating Coil; Half-Life and Decay; E=mc2"""
+for _b, _more in (('Edexcel', "Stationary Waves; Springs: Hooke's Law; Young Modulus; Pendulum and Spring; Charge in a Field; AC: rms, Oscilloscope; Doppler, Red Shift"),
+                  ('OCR', """Mean of Readings; Gradient of a Graph; de Broglie Wavelength; Ideal Gas; Speed of Molecules; Uniform Field; Deflected by Plates; Capacitor: Q, V, E; Plate Capacitor
+Transformer; Power Lines; Parallax; Ultrasound Reflection; Ultrasound Scan; X-ray Tube""")):
+    _again = (AGAIN + '; ' + _more).replace('\n', '; ').split('; ')
+    for _f, _v, _want, _m in [x for x in CASES if x[0] in _again and 'board' not in x[3]]:
+        _more = {k: v for k, v in _m.items() if k not in ('paper', 'work') and 'Earths' not in str(v)}
+        if any('Check the' in x for x in _m.get('work', [])): _more['work'] = ['Check the']
+        CASES.append(('Standing Waves' if _b == 'Edexcel' and _f == 'Stationary Waves' else _f, _v, _want, dict(_more, board=_b)))
+BOARD_WORDS = {
+    'Edexcel': {'stokes law': 'Viscosity, Stokes', 'terminal velocity': 'Viscosity, Stokes', 'upthrust': 'Upthrust, Floating', 'archimedes': 'Upthrust, Floating', 'drift velocity': 'Drift Velocity', 'number density': 'Drift Velocity', 'standing wave': 'Standing Waves', 'black body': 'Black Body Radiation', 'background radiation': 'Background Count', 'trigonometric parallax': 'Parallax', 'power of a lens': 'Lens Equation', 'converging lens': 'Lens Equation', 'thin lenses': 'Lenses in Contact', 'pulse echo': 'Pulse-Echo', 'intensity of radiation': 'Intensity', 'inverse square': 'Intensity', 'mass deficit': 'Binding Energy', 'potentiometer': 'Potentiometer Wire', 'kirchhoff': 'EMF, Internal R', 'base units': 'Base Units', 'gradient': 'Gradient of a Graph', 'half thickness': 'Gamma Absorption', 'recoil angle': 'Collisions in 2D', 'boltzmann': 'Ideal Gas', 'fusion': 'Energy of a Reaction', 'pair production': 'Annihilation, Pairs'},
+    'OCR': {'stopping distance': 'Stopping Distance', 'thinking distance': 'Stopping Distance', 'capacitors in series': 'Capacitors Together', 'mean drift velocity': 'Drift Velocity', 'upthrust': 'Upthrust, Floating', 'closed tube': 'Stationary Waves', 'end correction': 'Stationary Waves', 'oscilloscope': 'Oscilloscope', 'time base': 'Oscilloscope', 'attenuation': 'X-ray Attenuation', 'doppler ultrasound': 'Ultrasound Doppler', 'acoustic impedance': 'Ultrasound Reflection', 'intensity': 'Intensity', 'kilowatt hour cost': 'Current, V, R, Power', 'force constant': "Springs: Hooke's Law", 'ultimate tensile strength': 'Young Modulus', 'luminosity': 'Star: Wien and Stefan', 'mass defect': 'Binding Energy', 'base units': 'Base Units', 'kirchhoff': 'EMF, Internal R', 'background count': 'Background Count', 'fission': 'Energy of a Reaction', 'two dimensions': 'Collisions in 2D', 'parsec': 'Parallax'}}
 WORDS = {'mev': 'Kinetic Energy', 'kilowatt hour': 'Current, V, R, Power', 'mica': 'Capacitor: Q, V, E', 'core cladding': 'Refraction, Critical', 'spacecraft': 'Moving in a Field', 'oven': 'Speed of Molecules', 'deceleration': 'Constant Acceleration',
  'electrostatic': 'Point Charges', 'efficient': 'Work and Efficiency', 'tritium': 'Activity', 'pellet': 'E=mc2', 'supernova': 'Magnitude, Distance', 'mosfet': 'Current, V, R, Power', 'protractor': '% Uncertainty', 'moment of inertia': 'Rotational Energy',
  'stationary waves': 'Stationary Waves', 'de broglie': 'de Broglie Wavelength', 'duty cycle': 'Pulses: Rate, Duty', 'parallax': 'Parallax', 'light intensity': 'Inverse Square Law', 'count rate': 'Count Rate, Dead Time', 'dead time': 'Count Rate, Dead Time',

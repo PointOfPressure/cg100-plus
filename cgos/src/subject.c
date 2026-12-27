@@ -13,6 +13,7 @@
 #include "sci.h"           /* (last: its letters would be cas.h's names) */
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 void calc_save_settings(void);
@@ -20,11 +21,17 @@ extern bopti_image_t img_sys_status;
 
 static bool maths_there(void) { return PART_THERE(solve); }
 static bool further_there(void) { return PART_THERE(solve) && PART_THERE(furth); }
-static bool bio_there(void) { return PART_THERE(bio); }
-static bool chem_there(void) { return PART_THERE(chem); }
-static bool phys_there(void) { return PART_THERE(phys); }
+static bool bio_there(void) { return PART_THERE(bio) && PART_THERE(sci); }
+static bool chem_there(void) { return PART_THERE(chem) && PART_THERE(sci); }
+static bool phys_there(void) { return PART_THERE(phys) && PART_THERE(sci); }
 static bool cs_is_there(void) { return PART_THERE(cs); }
-static bool gcse_there(void) { return PART_THERE(gcse) && PART_THERE(cas); }
+static bool gcse_there(void) { return PART_THERE(gcse) && PART_THERE(cas) && PART_THERE(sci); }
+/* the file to ask for when a subject isn't there: its own, or the sciences' forms, when only that one is missing */
+static char const *file_missing(int s)
+{
+    bool const own = s == SJ_BIO ? PART_THERE(bio) : s == SJ_CHEM ? PART_THERE(chem) : s == SJ_PHYS ? PART_THERE(phys) : s == SJ_GCSE && PART_THERE(gcse) && PART_THERE(cas);
+    return own && !PART_THERE(sci) ? "CGFORMS.CGP" : subjects[s].file;
+}
 static bool maths_run(void) { return xq_solve_from(XS_STAT, catalog_behind); }
 static bool further_run(void) { return xq_solve_from(XS_FZ, catalog_behind); }
 static bool bio_run(void) { return sci_run(&sci_bio); }
@@ -33,17 +40,25 @@ static bool phys_run(void) { return sci_run(&sci_phys); }
 static bool gcse_run(void) { return sci_run(&sci_gcse); }
 
 #define B(b) (1 << BD_##b)
-/* (Biology, Chemistry, Physics and Computer Science were made from AQA's specifications: no other board has anything of its own there) */
+/* (Computer Science was made from AQA's specification: no other board has anything of its own there. A science's OCR is
+   its course A: OCR_IS_A below) */
 subject_t const subjects[NSJ] = {
     [SJ_MATHS] = { "A-level Maths", "maths", NULL, "maths math mathematics alevel level", "CGMATHS.CGP", B(AQA) | B(EDEXCEL), false, maths_there, maths_run, "Solve a Question" },
     [SJ_FURTHER] = { "Further Maths", "further", NULL, "further maths mathematics alevel level", "CGFURTH.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI) | B(ALL), false, further_there, further_run, "Solve a Question" },
-    [SJ_BIO] = { "Biology", "biology", "Biology", "biology bio", "CGBIO.CGP", B(AQA), false, bio_there, bio_run, NULL },
-    [SJ_CHEM] = { "Chemistry", "chemistry", "Chemistry", "chemistry chem", "CGCHEM.CGP", B(AQA), false, chem_there, chem_run, NULL },
-    [SJ_PHYS] = { "Physics", "physics", "Physics", "physics", "CGPHYS.CGP", B(AQA), false, phys_there, phys_run, NULL },
+    [SJ_BIO] = { "Biology", "biology", "Biology", "biology bio", "CGBIO.CGP", B(AQA) | B(EDEXCEL) | B(OCR), false, bio_there, bio_run, NULL },
+    [SJ_CHEM] = { "Chemistry", "chemistry", "Chemistry", "chemistry chem", "CGCHEM.CGP", B(AQA) | B(EDEXCEL) | B(OCR), false, chem_there, chem_run, NULL },
+    [SJ_PHYS] = { "Physics", "physics", "Physics", "physics", "CGPHYS.CGP", B(AQA) | B(EDEXCEL) | B(OCR), false, phys_there, phys_run, NULL },
     [SJ_CS] = { "Computer Science", "computing", "Comp Science", "computer science computing", "CGCS.CGP", B(AQA), false, cs_is_there, cs_run, NULL },
     [SJ_GCSE] = { "GCSE Maths", "gcse", "GCSE Maths", "gcse maths mathematics higher", "CGGCSE.CGP", B(AQA) | B(EDEXCEL), true, gcse_there, gcse_run, NULL },
 };
 _Static_assert(NSJ <= NSJ_MAX, "SI_SUBJ has no number left");
+
+#ifdef M2_HOST
+uint8_t subject_more[NSJ];                  /* the simulator's SIM_NEWBOARDS: boards a subject's file has, but that nobody is offered yet */
+#define BOARDS(s) (subjects[s].boards | subject_more[s])
+#else
+#define BOARDS(s) subjects[s].boards
+#endif
 
 static char const *const bd_name[NBD] = { "AQA", "Edexcel", "OCR", "OCR MEI", "All boards" };
 static char const *const bd_key[NBD] = { "aqa", "edexcel", "ocr", "mei", "all" };
@@ -52,16 +67,16 @@ char const *board_name(int b) { return bd_name[b]; }
 bool subject_taken(int s) { return os_extras && set_v[SI_SUBJ + s] > SUBJ_NO; }
 bool subject_on(int s) { return subject_taken(s) && subjects[s].there(); }
 bool subject_maths(void) { return subject_taken(SJ_MATHS) || subject_taken(SJ_FURTHER); }
-static int first_board(int s) { int b = 0; while(!(subjects[s].boards >> b & 1)) b++; return b; }
+static int first_board(int s) { int b = 0; while(!(BOARDS(s) >> b & 1)) b++; return b; }
 int subject_board(int s)
 {
     int b = set_v[SI_SUBJ + s] - SUBJ_ON(0);
-    return subject_taken(s) && b < NBD && subjects[s].boards >> b & 1 ? b : first_board(s);
+    return subject_taken(s) && b < NBD && BOARDS(s) >> b & 1 ? b : first_board(s);
 }
-bool subject_choice(int s) { return subjects[s].boards & (subjects[s].boards - 1); }
+bool subject_choice(int s) { return BOARDS(s) & (BOARDS(s) - 1); }
 void subject_set(int s, int board)
 {
-    uint8_t v = board < 0 ? SUBJ_NO : (uint8_t)SUBJ_ON(subjects[s].boards >> board & 1 ? board : first_board(s));
+    uint8_t v = board < 0 ? SUBJ_NO : (uint8_t)SUBJ_ON(BOARDS(s) >> board & 1 ? board : first_board(s));
     if(set_v[SI_SUBJ + s] == v) return;
     set_v[SI_SUBJ + s] = v;
     set_v[SI_BOARD] = subject_old_board();
@@ -80,7 +95,16 @@ void subject_answered(void)
 /* V210NOTES (notes.h) */
 char const *const notes_file[NSJ] = { [SJ_MATHS] = "CGNMATHS.CGP", [SJ_FURTHER] = "CGNFURTH.CGP", [SJ_BIO] = "CGNBIO.CGP", [SJ_CHEM] = "CGNCHEM.CGP",
     [SJ_PHYS] = "CGNPHYS.CGP", [SJ_CS] = "CGNCS.CGP", [SJ_GCSE] = "CGNGCSE.CGP" };
-bool notes_there(int s) { return os_extras && s >= 0 && s < NSJ && notes_files() >> s & 1 && PART_THERE(nview); }
+/* (the sciences' notes are AQA's: tools/notes.py makes a list for no other board of theirs, and OK on an empty list opened AQA's first topic.
+   Whoever writes them for another board takes this away) */
+static bool noted(int s)
+{
+#ifdef M2_HOST
+    if(getenv("SIM_NOTESBOARDS")) return true;
+#endif
+    return (s != SJ_BIO && s != SJ_CHEM && s != SJ_PHYS) || subject_board(s) == BD_AQA;
+}
+bool notes_there(int s) { return os_extras && s >= 0 && s < NSJ && notes_files() >> s & 1 && noted(s) && PART_THERE(nview); }
 bool notes_home_can(void)
 {
     bool any = false;
@@ -154,7 +178,7 @@ bool subject_take_text(char const *t)
         int s = word_in(&p, &subjects[0].key, NSJ, sizeof *subjects);
         if(s < 0) { t += strspn(t, " \t\r"); if(*t && *t != '\n') none = false; continue; }
         int bd = *p == '=' ? (p++, word_in(&p, bd_key, NBD, sizeof *bd_key)) : -1;
-        b[s] = (int8_t)(bd >= 0 && subjects[s].boards >> bd & 1 ? bd : first_board(s));
+        b[s] = (int8_t)(bd >= 0 && BOARDS(s) >> bd & 1 ? bd : first_board(s));
         n++;
     }
     for(int s = 0; (n || none) && s < NSJ; s++) subject_set(s, b[s]);
@@ -183,6 +207,8 @@ void subject_take_done(void)
 
 #define ROW_H 20
 #define HOW_TO_ADD "Add it with the installer: Your subjects"       /* (its button's name) */
+/* (OCR has two courses in a science, and no row here for its B; Further Maths has one for each) */
+#define OCR_IS_A(s) (subject_board(s) == BD_OCR && !(BOARDS(s) >> BD_MEI & 1))
 int subject_lit;
 bool subject_next;
 static void draw_row(int s, int y)
@@ -227,7 +253,7 @@ bool subject_key(int k, void (*behind)(void))
         char const *names[NBD + 1];
         int8_t val[NBD + 1];
         int n = 0, cur = 0;
-        for(int b = 0; b < NBD; b++) if(j->boards >> b & 1) { if(on && b == subject_board(lit)) cur = n; val[n] = (int8_t)b; names[n++] = bd_name[b]; }
+        for(int b = 0; b < NBD; b++) if(BOARDS(lit) >> b & 1) { if(on && b == subject_board(lit)) cur = n; val[n] = (int8_t)b; names[n++] = bd_name[b]; }
         if(on) { val[n] = -1; names[n++] = "Not taken"; }
         char t[32];
         snprintf(t, sizeof t, "%s:", TR(j->name));
@@ -238,7 +264,7 @@ bool subject_key(int k, void (*behind)(void))
     /* ticked, and its file isn't there: how to get it, once, here */
     if(!there && !on) {
         char t[40];
-        snprintf(t, sizeof t, "Your subjects (%s)", j->file);
+        snprintf(t, sizeof t, "Your subjects (%s)", file_missing(lit));
         popup_tip = true;
         popup_message3("This subject isn't installed", "Add it with the installer:", t, behind);
     }
@@ -252,7 +278,7 @@ static void draw(void)
     os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "My Subjects");
     subject_rows(50);
     os_text(FR_X + 8, FR_Y + 50 + ROW_H * NSJ + 6, OSF_MENU, 0x001f,
-        !subject_taken(subject_lit) ? "OK: I study this" : !subjects[subject_lit].there() ? HOW_TO_ADD : subjects[subject_lit].cell ? "It has an icon on HOME" : "Its questions are in Solve a Question");
+        !subject_taken(subject_lit) ? "OK: I study this" : !subjects[subject_lit].there() ? HOW_TO_ADD : OCR_IS_A(subject_lit) ? "OCR here is OCR A, not OCR B" : subjects[subject_lit].cell ? "It has an icon on HOME" : "Its questions are in Solve a Question");
 }
 bool subject_page(void) { return subject_page_at(0); }
 bool subject_page_at(int s)

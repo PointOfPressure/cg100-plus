@@ -11,7 +11,7 @@
    - LATE(name) lasts until the function it is in returns: if a pack was at work outside, that one is put back then. So
      whatever a screen of one pack opens, its own constants are there when it goes on.
    - Nothing outside a pack's files may keep a pointer into it. What they need for longer is a copy: late_text(), and
-     the names and search words of the science forms (sci.c, the index). tests/latetest.py looks for such pointers in
+     the names and search words of the science forms (sci_core.c, the index). tests/latetest.py looks for such pointers in
      all the memory at each change, and the pack that is not there can't be read.
 
    LATE_CODE: the machine code of a file may be in its pack too, behind the constants (30 % smaller there). The same rules make
