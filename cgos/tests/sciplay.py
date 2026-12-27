@@ -153,7 +153,8 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
             if not G['names']: gr = min(G['rows'], r + 1)
         if not (G['down'] and not G['names']): line = r if r < gr else gr              # (past the last row: the first field)
         if not G['names'] and r >= G['rows'] and (not G['down'] or line >= G['rows']): keys += ['DOWN']; line = 0      # (a full table: Execute is lit)
-    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & HIDE and (x['when'] < 0 or x['on'] >> opt[x['when']] & 1) and (not x['flags'] & LETTER or x['on'] < len(let))]
+    on = lambda x: x['when'] < 0 or on(f['f'][x['when']]) and x['on'] >> opt[x['when']] & 1       # (a choice that isn't shown shows nothing)
+    show = lambda: [i for i, x in enumerate(f['f']) if not x['flags'] & HIDE and on(x) and (not x['flags'] & LETTER or x['on'] < len(let))]
     called = lambda i: f['f'][i]['name'].replace('%c', let[f['f'][i]['on']]) if f['f'][i]['flags'] & LETTER else f['f'][i]['name']
     def go(to):
         nonlocal line

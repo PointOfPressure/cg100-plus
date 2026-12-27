@@ -444,6 +444,73 @@ CASES = [
  ('Rate Equation', 'Concentration of A=0.200; Order for A=2; New rate=4.00', {'New concentration of A': '0.400 mol dm-3'}, dict(miss='Order for A=2; New rate=4.00')),
  ('Calorimetry q=mcDT', 'or its volume=0.025; Change=6.0', {}, dict(work=['Check the unit: or its volume=0.025 cm3. Is it in dm3'])),
  ('Arrhenius Equation', 'Rate constant k=1.20e5; Arrhenius constant A=3.00e11; Activation energy Ea=52000', {}, dict(work=['Check the unit: Activation', 'Is it in J mol-1?'])),
+ # --- 2.1, wrong answers and refusals mended. True masses for the precise Mr: 1H 1.00782503, 12C 12, 14N 14.0030740, 16O 15.9949146 (AME tables), added up
+ # by a script of their own. Figures: "work" has the unit behind the number, so that a 0 too many fails (an answer is compared as a number)
+ ('Gas Volume (24 dm3)', 'Moles of gas=0.0100', {'Volume of gas': '0.240 dm3'}, dict(work=['=0.24=0.240 dm3'], zero='Moles of gas', miss='Mr of gas=44.0', bad='Moles=-0.0100')),
+ ('Gas Volume (24 dm3)', 'Moles of gas=1.25', {'Volume of gas': '30.0 dm3'}, dict(work=['=30=30.0 dm3'])),
+ ('Gas Volume (24 dm3)', 'Moles of gas=1.5', {'Volume of gas': '36 dm3'}, dict(work=['=1.5x24=36 dm3'])),
+ ('Gas Volume (24 dm3)', 'Moles of gas=0.55', {'Volume of gas': '13 dm3'}, dict(work=['=13.2=13 dm3', '(13.2)'])),       # two figures given
+ ('Gas Volume (24 dm3)', 'Mass of gas=8.80; Mr of gas=CO2', {'Moles of gas': '0.200 mol', 'Volume of gas': '4.80 dm3'}, dict(work=['=4.8=4.80 dm3'], unit='Mass of gas=0.00880 kg; Mr of gas=44.0')),
+ ('Gas Volume (24 dm3)', 'Moles of gas=0.0500; Volume of 1 mol=24.5', {'Volume of gas': '1.23 dm3'}, dict(work=['=1.225=1.23 dm3'])),
+ ('Gas Volume (24 dm3)', 'Volume of gas=480 cm3', {'Moles of gas': '0.0200 mol'}, dict(work=['=0.0200 mol'])),
+ ('Moles', 'Moles=0.0250; Such ions=6', {'Moles of the ion': '0.150 mol'}, dict(work=['=0.15=0.150 mol'])),
+ ('Reacting Mass, Yield', 'Moles of reactant=0.0250; Reactant in=1; Product in=6; Mr of product=CO2', {'Mass of product': '6.60 g'}, dict(work=['=6.6=6.60 g'])),
+ ('Precise Mr', 'Precise Mr=74.0368', {'Molecular formula': 'C3H6O2'}, dict(work=['=74.0368'], zero='Precise Mr', miss='', bad='Precise Mr=-74.0368')),
+ ('Precise Mr', 'Precise Mr=74.0368; Precise Ar of H=1.0078', {'Molecular formula': 'C3H6O2'}, {}),        # six H, each 0.000025 out
+ ('Precise Mr', 'Precise Mr=74.0374; Precise Ar of H=1.00794', {'Molecular formula': 'C3H6O2'}, {}),       # 36+6.04764+31.9898
+ ('Precise Mr', 'Precise Mr=74.037', {'Molecular formula': 'C3H6O2'}, {}),
+ ('Precise Mr', 'Precise Mr=142.1722', {'Molecular formula': 'C10H22'}, {}),
+ ('Precise Mr', 'Precise Mr=123.0320', {'Molecular formula': 'C6H5NO2'}, {}),
+ ('Precise Mr', 'Precise Mr=151.0633; Precise Ar of H=1.0078; Precise Ar of N=14.003; Precise Ar of O=15.995', {'Molecular formula': 'C8H9NO2'}, {}),
+ ('Precise Mr', 'Precise Mr=180.0423', {'Molecular formula': 'C9H8O4'}, {}),
+ ('Precise Mr', 'Precise Mr=342.1186; Precise Ar of H=1.00794', {'Molecular formula': 'C12H22O11'}, {}),       # 144+22.17468+175.9439; eleven O
+ ('Precise Mr', 'Precise Mr=43.9898', {'Molecular formula': 'CO2'}, {}),
+ ('Precise Mr', 'Precise Mr=28.0061', {'Molecular formula': 'N2'}, dict(bad='Precise Mr=63.9619')),       # (sulfur dioxide)
+ ('Precise Mr', 'Precise Mr=27.9949', {'Molecular formula': 'CO'}, dict(bad='Precise Mr=64.0080')),       # (chloroethane)
+ ('Precise Mr', 'Precise Mr=17.0265', {'Molecular formula': 'NH3'}, dict(bad='Precise Mr=33.9877')),      # (hydrogen sulfide)
+ ('Precise Mr', 'Precise Mr=62.9956', {'Molecular formula': 'HNO3'}, dict(bad='Precise Mr=78.0236')),     # (a chloropropane)
+ ('Precise Mr', 'Precise Mr=60.0216; Precise Ar of O=15.9949', {'Molecular formula': 'C2H4O2'}, dict(work=['H=1.00794 here'])),
+ ('Precise Mr', 'Precise Mr=164.0698', {}, dict(work=['Only C, H, N and O tried', 'More than one fits', 'C7H8N4O: ', 'C6H12O5: '])),        # 84+8.0626+56.0123+15.9949; 72+12.09528+79.9745
+ ('Precise Mr', 'Precise Mr=164.0698; Precise Ar of N=', {'Molecular formula': 'C6H12O5'}, {}),      # (an empty row: without N)
+ ('Precise Mr', 'Precise Mr=142.1716', {'Molecular formula': 'C10H22'}, dict(work=['H=1.0078 here'], bad='Precise Mr=74.0369')),        # 120+22.1716; C3H6O2 is 74.0368
+ ('Precise Mr', 'Precise Mr=74.0366; Precise Ar of H=1.0078', {'Molecular formula': 'C3H6O2'}, dict(work=['Only C, H, N and O tried'], bad='Precise Mr=76.0347')),     # 36+6.0468+31.9898; (propanethiol, C3H8S)
+ ('Precise Mr', 'Precise Mr=88.0524; Precise Ar of H=1.008; Precise Ar of O=15.995', {'Molecular formula': 'C4H8O2'}, dict(bad='Precise Mr=88.0532')),       # the true mass, Ar with 3 places
+ ('Kp', 'The table=partial', {'Kp': '23.0 kPa'}, dict(table=[['0', '', ''], ['', '', ''], ['1', '', '23.0']], work=['Kp=(pC)', '=23=23 kPa'], miss=[['', '', ''], ['', '', ''], ['1', '', '23.0']])),
+ ('Kp', 'Total pressure=60.0', {'Partial pressure of C': '30.0 kPa', 'Kp': '900 kPa2'}, dict(table=[['0', '', ''], ['', '', ''], ['1', '', '0.300'], ['1', '', '0.300']], bad=[['0', '', ''], ['', '', ''], ['1', '', '-0.300'], ['1', '', '0.300']])),
+ ('Kp', 'Total pressure=9.00', {'Partial pressure of C': '6.00 kPa', 'Partial pressure of D': '3.00 kPa', 'Kp': '108 kPa3'}, dict(table=[['0', '', ''], ['', '', ''], ['2', '', '0.200'], ['1', '', '0.100']])),       # 36*3
+ ('Kp', 'The table=partial; Pressures=Pa; Kp=3600', {'Partial pressure of C': '60.0 Pa', 'Partial pressure of D': '60.0 Pa'}, dict(table=[['0', '', ''], ['', '', ''], ['1', '0', ''], ['1', '0', '']], work=['Let x be the change in pressure (Pa)'])),
+ ('Kp', 'The table=partial; Kp=0.0500', {'Partial pressure of A': '20.0 kPa'}, dict(table=[['1', '30.0', ''], ['', '', ''], ['0', '', '']], work=['={1}/{(30-x)}=0.05'])),       # 1/20
+ ('Kc', 'The table is in=mol dm', {'Kc': '2500 mol-2 dm6'}, dict(table=[['2', '', '0.0200'], ['', '', ''], ['0', '', '']], work=['Kc={1}/{[A]2}'], zero=[['2', '', '0'], ['', '', ''], ['0', '', '']], miss=[['2', '', '0.0200'], ['', '', ''], ['', '', '']], bad=[['0', '', ''], ['', '', ''], ['0', '', '']])),
+ ('Kc', 'Volume=0.250', {'Kc': '0.0400 mol2 dm-6'}, dict(table=[['0', '', ''], ['', '', ''], ['1', '', '0.0500'], ['1', '', '0.0500']], work=['Kc=[C][D]'], unit='Volume=250 cm3')),       # .2^2
+ ('Kc', 'Kc=0.0400', {'Volume': '0.250 dm3'}, dict(table=[['0', '', ''], ['', '', ''], ['1', '', '0.0500'], ['1', '', '0.0500']])),
+ ('Kc', 'The table is in=mol dm; Kc=0.0400', {'Concentration of D': '0.160 mol dm-3'}, dict(table=[['0', '', ''], ['0', '', ''], ['1', '', '0.250'], ['1', '', '']])),
+ ('Oxidation State', 'Formula=CH2O', {'Oxidation state of C': '0'}, dict(work=['The total is the charge, 0', 'C=0-(0)=0'])),
+ ('Oxidation State', 'Formula=H2SO4', {'Oxidation state of S': '+6'}, dict(work=['S=0-(-6)=+6'])),
+ # faults an independent check found (December): the pH values are from the balance of all the charges, solved by bisection in Python
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.150; Volume of acid=20.0; Ka=3.98e-3; Conc. of base=0.120; Volume added=1.50', {'pH': '1.76'}, dict(work=["isn't small beside"])),       # Ka[HA]/[A-] says 0.98, lower than before any alkali
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.150; Volume of acid=20.0; Ka=3.98e-3; Conc. of base=0.120', {'Volume at equivalence': '25.0 cm3', 'pH at the start': '1.65', 'pH at half-equivalence': '2.46'}, dict(work=['pH=pKa=2.4', "isn't small beside"])),
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.0800; Volume of acid=20.0; Ka=1.34e-5; Conc. of base=0.110; Volume added=0.100', {'pH': '3.10'}, dict(work=["isn't small beside"])),
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.0800; Volume of acid=20.0; Ka=1.34e-5; Conc. of base=0.110; Volume added=8.00', {'pH': '4.96'}, {}),       # half-way the usual equation holds
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.0800; Volume of acid=20.0; Ka=1.34e-5; Conc. of base=0.110; Volume added=14.546', {'pH': '8.83'}, dict(work=['charges in balance'])),
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.0800; Volume of acid=20.0; Ka=1.34e-5; Conc. of base=0.110; Volume added=14.545', {'pH': '8.72'}, dict(work=['charges in balance'])),
+ ('Titration Curve', 'Acid=Strong; Conc. of acid=0.0500; Volume of acid=20.0; Conc. of base=0.0500; Volume added=20.0001', {'pH': '7.26'}, dict(work=["water's own"])),
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.080; Volume of acid=20.0; Ka=1.3e-5; Conc. of base=0.0621', {'Volume at equivalence': '26 cm3'}, {}),       # 25.76: the 2 figures of 0.080
+ ('Titration Curve', 'Acid=Weak; Conc. of acid=0.0800; Volume of acid=20.0; Ka=1.3e-5; Conc. of base=0.0621', {'Volume at equivalence': '25.8 cm3'}, {}),       # Ka's 2 figures have no part in it
+ ('Buffer', 'Ka=3.98e-3; Conc. of weak acid=0.150; Volume of acid=20.0; Conc. of alkali=0.120; Its volume=1.50', {'pH': '1.76'}, dict(work=["isn't small beside"], bad='Ka=3.98e-3; Moles of weak acid=0.00300; Moles of salt=1.80e-4')),
+ ('Buffer', 'Ka=3.98e-3; Conc. of weak acid=0.0100; Conc. of salt=0.0100; Volume of acid=50.0; Volume of salt=50.0', {'pH': '2.74'}, {}),       # .00500 each: H2+.00898H-1.99e-5=0
+ ('Weak Acid: Ka, pH', 'pH=6.70; Concentration=0.00200', {'Ka': '1.49x10-11 mol dm-3'}, dict(work=["Less the water's own"], bad='pH=7.60; Concentration=0.0300')),       # H 2.00e-7, A- 1.49e-7
+ ('Weak Acid: Ka, pH', 'Ka=1.34e-5; Conc. before=0.300; Volume before=50.0; Total volume=250', {'pH': '3.05'}, dict(bad='Ka=1.34e-5; Conc. before=0.300; Volume before=250; Total volume=50.0')),       # .06
+ ('pH of a Strong Acid', 'Conc. before=0.300; Volume before=50.0; Total volume=250', {'pH': '1.22'}, dict(bad='Conc. before=0.300; Volume before=250; Total volume=50.0')),
+ ('pH of a Strong Base', 'Conc. before=0.300; Volume before=50.0; Total volume=250', {'pH': '12.78'}, dict(bad='Conc. before=0.300; Volume before=250; Total volume=50.0')),
+ ('Arrhenius Equation', 'Rate constant k=4.10e-4 mol-1 dm3 s-1; Activation=71.5; Temperature=320', {'Arrhenius constant A': '1.95x108 mol-1 dm3 s-1'}, {}),
+ ('Arrhenius Equation', 'Arrhenius=6.20e8 mol-1 dm3 s-1; Activation=71.5; Temperature=320', {'Rate constant k': '0.00130 mol-1 dm3 s-1'}, dict(work=['mol-1 dm3 s-1'])),
+ ('Arrhenius Equation', 'Rate constant k=4.10e-4 mol-1 dm3 s-1; Arrhenius=1.95e8; Temperature=320', {'Activation energy Ea': '71.5 kJ mol-1'}, dict(work=['Give k and A the same unit'])),
+ ('Arrhenius: Two k', 'k at temperature 1=3.20e-4; Temperature 1=300; k at temperature 2=1.50e-3; Temperature 2=318', {'Activation energy Ea': '68.0 kJ mol-1'}, dict(bad='k at temperature 1=3.20e-4; Temperature 1=300; k at temperature 2=1.50e-3; Temperature 2=318; Activation=95.0')),
+ ('Gibbs Free Energy', 'Enthalpy=-73.4; Entropy=0; Temperature=295', {'Gibbs change DG': '-73.4 kJ mol-1'}, {}),       # 295 x 0 takes no figure from DH
+ ('Rate from a Graph', 'Time at point 1=0; Value at point 1=0.450; Time at point 2=60.0; Value at point 2=0.150', {'Rate': '0.00500 s-1'}, dict(bad='Time at point 1=0; Value at point 1=0.450; Time at point 2=60.0; Value at point 2=-0.150')),
+ ('Protons and Electrons', 'Atomic=118', {'Protons': '118'}, dict(bad='Atomic=119')),
+ ('Mean Titre', '', {'Mean titre': '22.45 cm3'}, dict(table=[['', '', '22.40'], ['', '', '22.50']])),
+ ('ln k Graph: Data', 'Second=ln k', {'Activation energy Ea': '91.9 kJ mol-1'}, dict(table=[['400', '-9.00'], ['440', '-6.40'], ['480', '-4.40']])),
 ]
 WORDS = {'vaporisation': 'Calorimetry', 'solubility': 'Moles', 'heater': 'Calorimetry', 'hydrolysed': 'Back Titration', 'anhydrous': 'n or M', 'back titration': 'Back Titration', 'excess': 'Back Titration', 'gas volumes': 'Reacting Gas',
  'combustion analysis': 'Combustion Analysis', 'hydrocarbon': 'CxHy', 'mole fraction': 'Mole Fraction', 'overall yield': 'Overall Yield', 'cell representation': 'Cell from', 'ligand': 'Oxidation State', 'atomisation': 'Bond Enthalpies', 'isotopes': 'Relative Atomic Mass',
