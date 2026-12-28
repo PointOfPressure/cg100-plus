@@ -6310,8 +6310,8 @@ int xq_solve_options(int t, int i)
     return n;
 }
 #endif
-/* Edexcel and both OCR A-level Maths specifications require non-exact Statistics and Mechanics answers to 3 s.f. */
-static bool three_figures(void) { return board()->edx || board() == &boards[BOARD_OCR] || board() == &boards[BOARD_MEI]; }
+/* Edexcel and OCR A-level Maths require non-exact Statistics and Mechanics answers to 3 s.f. */
+static bool three_figures(void) { return board()->edx || board() == &boards[BOARD_OCR]; }
 static bool solve_form(int t)
 {
     if(t == XS_DISCR) return dm_run();
