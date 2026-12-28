@@ -1519,7 +1519,9 @@ bool theme_give(void)
 {
     if(sage_held()) { sage_give(); return true; }       /* GREATSAGE: HOME's picture first */
     if(!behind_held()) return false;
+#ifndef M2_HOST
     kfree(behind);
+#endif
     behind = NULL;
     return true;
 }
