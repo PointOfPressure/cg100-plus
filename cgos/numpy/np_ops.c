@@ -332,7 +332,7 @@ arr_t *np_un(int op, arr_t *a)
     else if(op == U_INVERT) { if(k != K_I) TYPE("ufunc 'invert' not supported for the input types"); if(out == T_BOOL) op = U_LNOT; }
     else if(out == T_BOOL && op == U_NEG) TYPE("The numpy boolean negative, the '-' operator, is not supported, use the '~' operator or the logical_not function instead.");
     if(k == K_C && (op == U_ABS || op == U_REAL || op == U_IMAG)) out = T_F64;
-    else if(k == K_C && out != T_BOOL && !strchr((char const[]){ U_POS, U_NEG + 100, U_SIN, U_COS, U_TAN, U_SINH, U_COSH, U_EXP, U_LOG, U_LOG10, U_SQRT, U_RINT, 0 }, op ? op : 100))
+    else if(k == K_C && out != T_BOOL && !(strchr)((char const[]){ U_POS, U_NEG + 100, U_SIN, U_COS, U_TAN, U_SINH, U_COSH, U_EXP, U_LOG, U_LOG10, U_SQRT, U_RINT, 0 }, op ? op : 100))
         TYPE("this function is not available for complex numbers");
     int kr = out == T_BOOL ? k : k == K_C ? K_C : np_kind[out];      /* reckoned in */
     ko = np_kind[out];

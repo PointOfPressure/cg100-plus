@@ -55,6 +55,8 @@ int key_repeat_left(void);      /* V200GLIDE: as lib/cg.h */
 extern uint32_t key_last_at;     /* V110FIXES: cg_ms() of the last press (0: none) */
 void key_wait_release(void);
 bool cg_remote_connected(void);
+bool cg_remote_busy(void);
+bool cg_power_on_start(void);
 bool cg_remote_open(void);
 bool cg_remote_start(void);
 void cg_remote_stop(void);
@@ -86,6 +88,9 @@ void cg_update_rect(int x0, int y0, int x1, int y1);
 int file_read(char const *name, void *buf, int max);
 int file_read_part(char const *name, int offset, void *buf, int size);
 int file_write(char const *name, void const *data, int size);
+int file_mkdir(char const *name);
+int file_create(char const *name);
+int file_write_at(char const *name, int offset, void const *data, int size);
 int file_write_part(char const *name, int offset, void const *data, int size, int total);
 int file_write_part_exact(char const *name, int offset, void const *data, int size, int total);/* V1APPS: as lib/cg.h's */
 #define FILE_NAME_MAX 40

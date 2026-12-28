@@ -1508,7 +1508,11 @@ int theme_held(void)
 bool theme_give(void)
 {
     if(!theme_held()) return false;
+    if(sage_held()) { sage_give(); return true; }       /* GREATSAGE: HOME's picture first */
+    if(!theme_held()) return false;
+#ifndef M2_HOST
     kfree(behind);
+#endif
     behind = NULL;
     return true;
 }

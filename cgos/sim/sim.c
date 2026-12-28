@@ -26,6 +26,7 @@
 #include <stdint.h>
 #include <setjmp.h>
 #include <math.h>
+#include "osfont.h"
 static jmp_buf restart;
 extern int sim_os_lang;
 extern int os_cur_app;
@@ -93,6 +94,7 @@ void sim_lang_miss(char const *s)
 #include "cg.h"
 #include "os.h"
 #include "apps.h"
+#include "lines.h"
 #undef dimage           /* (V200LANG: os.h's, which draw the words of a picture again; here the real ones) */
 #undef dsubimage
 #include "math2d.h"
