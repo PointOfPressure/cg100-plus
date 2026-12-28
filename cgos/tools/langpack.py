@@ -8,20 +8,23 @@ lang/xx.tsv, UTF-8: a line is the English text, a tab, its translation. Casio's 
 %d a number, %s anything: the same ones as in the English, in its order, or by their number: %2 ... %1. %r: a %s that is never
 translated itself (a file's name).
 
-The file: a part file's header and row (docs/PARTS-FORMAT.md; mark CGLANG_1), then from byte 128, big-endian:
+The file: a part file's header and row (docs/PARTS-FORMAT.md; mark CGLANG_2), then from byte 128, big-endian:
     sum of all that follows, language, exact texts, patterns, of these without an end or a beginning to know them by, blocks;
-    which lengths (3 to 40) the patterns' beginnings have, two words, and their ends, two words; zeros up to 64;
-    the exact texts' hashes in order; their places; the patterns' hashes; their places; their pairs
-    of letters, two words each; the blocks' places in the file; the blocks.
-A place is block << 13 | byte. A block is 4 KB of texts, packed as the parts are (lib/host/lzpack.c). lang_own.c reads it."""
-import os, re, struct, subprocess, sys, tempfile, zlib
+    which lengths (3 to 40) the patterns' beginnings have, two words, and their ends, two words; the shared words' bytes, packed and not; zeros up to 64;
+    how many of the exact texts' hashes begin with less than 0, 1 ... 256 (two bytes each), two bytes more; the exact texts' hashes in order,
+    three bytes each, without that first one; their places; the patterns' hashes, four bytes; their places; their pairs
+    of letters, two words each; the blocks' places in the file, a word each; the shared words, packed; the blocks.
+A place is block << 13 | byte, three bytes. A block is 4 KB of texts, packed as the parts are (lib/host/lzpack.c). lang_own.c reads it.
+V210PACK: 4 KB by itself is too little to find much twice in, so all blocks have the same 16 KB before them: pieces of the language's own
+texts, those with the most in them that other blocks have too (shared()). A block is unpacked right behind them, and as fast as before."""
+import collections, heapq, os, re, struct, subprocess, sys, tempfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, HERE + '/../../lib/host')
 LANG = os.path.join(HERE, '../lang')
 CODES = ['en', 'fr', 'es', 'pt', 'it', 'nl']                        # the OS's own numbers
 NAMES = ['', 'Français', 'Español', 'Português', 'Italiano', 'Nederlands']
-BLOCK, LONGEST = 4096, 40
+BLOCK, LONGEST, SHARED = 4096, 40, 16384
 
 SIGNS = {'×': 'a9', '÷': 'b9', 'ₙ': 'e5de', '√': '86', 'π': 'e64f', 'θ': 'e647', 'μ': 'e64b', 'σ': 'e651', 'λ': 'e64a', 'α': 'e640', 'β': 'e641', 'γ': 'e642',
          'δ': 'e643', 'ρ': 'e650', 'φ': 'e655', 'χ': 'e656', 'ω': 'e658', 'ψ': 'e657', 'Σ': 'e551', 'Δ': 'e543', 'Ω': 'e558', '−': '87', '°': '9c',
@@ -126,14 +129,33 @@ def pairs(en):
 
 
 _packer = None
-def pack_block(raw):
+def pack_block(raw, known=b''):
     global _packer
     if not _packer:
         _packer = tempfile.mkdtemp(prefix='langpack-')
         subprocess.check_call(['gcc', '-O2', '-w', '-o', _packer + '/lzpack', HERE + '/../../lib/host/lzpack.c'])
-    open(_packer + '/in', 'wb').write(raw)
-    subprocess.check_call([_packer + '/lzpack', _packer + '/in', _packer + '/out'])
+    open(_packer + '/in', 'wb').write(known + raw)
+    subprocess.check_call([_packer + '/lzpack', _packer + '/in', _packer + '/out'] + ([str(BLOCK), '0', str(len(known))] if known else []), stdout=subprocess.DEVNULL)
     return open(_packer + '/out', 'rb').read()
+
+
+def shared(blocks):
+    """the bytes all blocks have before them: pieces of 64, each time the one whose groups of six bytes are in the most other blocks and in no piece yet"""
+    six = lambda s: {s[i:i + 6] for i in range(len(s) - 5)}
+    in_blocks = collections.Counter(g for b in blocks for g in six(b))
+    every = b''.join(blocks)
+    piece = [every[i:i + 64] for i in range(0, len(every) - 64, 24)]
+    worth = lambda s: sum(in_blocks[g] - 1 for g in six(s))
+    left = [(-worth(s), i) for i, s in enumerate(piece)]
+    heapq.heapify(left)
+    out = []
+    while left and len(out) < SHARED // 64:
+        _, i = heapq.heappop(left)
+        now = -worth(piece[i])                  # (less than it was, if another piece has some of it)
+        if left and now > left[0][0]: heapq.heappush(left, (now, i)); continue
+        out.append(piece[i])
+        for g in six(piece[i]): in_blocks[g] = 1
+    return b''.join(reversed(out))
 
 
 def search_words(lang):
@@ -178,17 +200,21 @@ def build(lang):
     lens = [0] * 4
     for *_, l in pats:
         if l: lens[(2 if l < 0 else 0) + (abs(l) >> 5)] |= 1 << (abs(l) & 31)
-    packed = [pack_block(b) for b in blocks]
+    known = shared(blocks)
+    packed, known_z = [pack_block(b, known) for b in blocks], pack_block(known)
     n = len(exact)
-    body = struct.pack('>%dI' % n, *[h for h, _ in exact]) + struct.pack('>%dI' % n, *[l for _, l in exact])
-    body += struct.pack('>%dI' % len(pats), *[p[1] for p in pats]) + struct.pack('>%dI' % len(pats), *[p[3] for p in pats])
+    three = lambda v: struct.pack('>I', v)[1:]
+    if n > 65535 or len(blocks) > 2047: sys.exit('%s: too many texts for the file' % lang)
+    body = struct.pack('>258H', *[sum(h >> 24 < k for h, _ in exact) for k in range(257)], 0)
+    body += b''.join(three(h & 0xffffff) for h, _ in exact) + b''.join(three(l) for _, l in exact)
+    body += struct.pack('>%dI' % len(pats), *[p[1] for p in pats]) + b''.join(three(p[3]) for p in pats)
     body += b''.join(struct.pack('>2I', *masks[p[3]]) for p in pats)
-    at = 128 + 64 + len(body) + 4 * (len(blocks) + 1)
+    at = 128 + 64 + len(body) + 4 * (len(blocks) + 1) + len(known_z)
     places = [at]
     for p in packed: places.append(places[-1] + len(p))
-    body += struct.pack('>%dI' % len(places), *places) + b''.join(packed)
+    body += struct.pack('>%dI' % len(places), *places) + known_z + b''.join(packed)
     body += b'\0' * (-len(body) % 4)
-    head = struct.pack('>5I', CODES.index(lang), n, len(pats), sum(p[0] for p in pats), len(blocks)) + struct.pack('>4I', *lens)
+    head = struct.pack('>5I', CODES.index(lang), n, len(pats), sum(p[0] for p in pats), len(blocks)) + struct.pack('>4I', *lens) + struct.pack('>2I', len(known_z), len(known))
     data = head.ljust(60, b'\0') + body
     s = 0x43472B
     for w in struct.unpack('>%dI' % (len(data) // 4), data): s = ((s << 1 | s >> 31) + w) & 0xffffffff
@@ -196,7 +222,7 @@ def build(lang):
     import json
     info = json.load(open(HERE + '/../parts-info.json'))['in_place'][name(lang)]
     crc = zlib.crc32(data)
-    f = b'CGPARTS\x01' + struct.pack('>II', 128 + len(data), 128) + b'CGLANG_1' + info['version'].encode()[:7].ljust(8, b'\0')
+    f = b'CGPARTS\x01' + struct.pack('>II', 128 + len(data), 128) + b'CGLANG_2' + info['version'].encode()[:7].ljust(8, b'\0')
     f += info['title'].encode()[:31].ljust(32, b'\0') + struct.pack('>HHI', 1, 0, crc) + b'\0' * 20
     row = b'lang'.ljust(12, b'\0') + struct.pack('>5I', 128, len(data), len(data), crc, 2)
     return f + struct.pack('>I', zlib.crc32(f + b'\0' * 4 + row)) + row + data, n, len(pats), sum(map(len, blocks))

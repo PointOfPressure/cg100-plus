@@ -368,7 +368,7 @@ bool conic_valid(int f)
 
 static void behind_setup(void) { draw_setup(); }
 
-bool eq_types_something(int k);     /* equation.c: a key that types */
+bool eq_types_something(int k);     /* popup.c: a key that types */
 /* ... and shown at (x, y): with nothing in it just the cursor (measured) */
 void conic_edit_draw(int x, int y)
 {

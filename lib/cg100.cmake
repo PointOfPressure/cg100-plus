@@ -102,7 +102,7 @@ function(cg100_addin)
   # V110FIN: COLD file ...: source files whose string literals the add-in holds deflated (coldlink.py), to save size; the
   # add-in says when they are unpacked (cgos/src/coldstr.c). DEFLATE: cgos/tools/deflate.py.
   # An add-in with any of this is copied to RAM: over 3 MiB it would run from flash, where the memory behind it is another
-  if(A_COLD)
+  if(A_COLD OR A_LATE)
     if(rom AND rom GREATER 3)
       message(FATAL_ERROR "COLD, LATE and PARTS are for an add-in that is copied to RAM (ROM 3 at most)")
     endif()
@@ -116,7 +116,9 @@ function(cg100_addin)
     endforeach()
     # V110G3D: and of every file that is link-time optimised (their literals come out of GCC's own units, so the listed
     # files may be too; the add-in unpacks before anything of theirs runs)
-    string(APPEND cold "\t\t*.ltrans.o(.rodata.str1.4 .rodata.*.str1.4)\n")
+    if(A_COLD)
+      string(APPEND cold "\t\t*.ltrans.o(.rodata.str1.4 .rodata.*.str1.4)\n")
+    endif()
     # LATE name=pattern[,pattern] ...: all the constants (tables and text) of the object files that match are packed on their own and
     # unpacked by the add-in when it first needs them (LATE(name), cgos/src/coldstr.h). Those files must not be
     # link-time optimised (their constants would come out of GCC's units) and take -fno-merge-constants (ld would move

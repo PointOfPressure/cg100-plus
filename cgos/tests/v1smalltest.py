@@ -177,22 +177,11 @@ if want('lower'):
 
 # --- crash (AddressSanitizer build) ------------------------------------------------------------
 def asan_sim():
-    d = tempfile.mkdtemp(prefix='v1asan')
-    src = sorted(f for f in os.listdir('../src') if f.endswith('.c') and f not in ('main.c', 'packed_assets.c'))
-    flags = ['-w', '-O1', '-g', '-fsanitize=address,undefined', '-DM2_HOST', '-DSIM_COST_ON', '-I', '../sim', '-I', '../src',
-             '-include', 'fxprintf.h', '-DSIM_WRAP_TEXT']
-    def cc(f):
-        return subprocess.run(['gcc'] + flags + ['-c', f, '-o', os.path.join(d, os.path.basename(f) + '.o')],
-                              capture_output=True, text=True, cwd='../sim').returncode
-    with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 8) as ex:
-        rcs = list(ex.map(cc, ['sim.c'] + ['../src/' + f for f in src]))
-    if any(rcs): return None
-    exe = os.path.join(d, 'sim')
-    r = subprocess.run(['gcc', '-fsanitize=address,undefined', '-Wl,--wrap=os_text', '-Wl,--wrap=m2_draw',
-                        '-Wl,--wrap=m2_draw_color', '-o', exe] + [os.path.join(d, f) for f in os.listdir(d) if f.endswith('.o')]
-                       + [f'../sim/build/{d}/{f}' for d in ('objpy', 'objpy129') for f in sorted(os.listdir('../sim/build/' + d))]       # (V110PYTHON, PY129: the interpreters)
-                       + ['../sim/build/assets.o', '-lm'], capture_output=True, text=True)
-    return exe if r.returncode == 0 else None
+    """the crash hunt's simulator (V210GHFAST: this suite made one of its own, the same but for the record of the code reached)"""
+    import crashhunt
+    try: crashhunt.build()
+    except subprocess.CalledProcessError: return None
+    return crashhunt.SIM
 CRASH = [
     ('crash-gt-linear', 'TOOLS 2 EXE MUL OK', dict(SIM_VANILLA=1, SIM_APP='gt'), 'Syntax ERROR'),
     ('crash-formula-first-terms', 'TOOLS 3 EXE', dict(SIM_THEME='Dark', SIM_APP='equation'), None),

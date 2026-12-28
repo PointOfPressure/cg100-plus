@@ -10,6 +10,7 @@
      folder is copied or deleted only if everything in it can be. */
 #include "os.h"
 #include "osfont.h"
+#include "slide.h"
 #include "theme.h"
 #include "memory.h"
 #include "explorer.h"
@@ -89,7 +90,7 @@ void fx_shown(char const *name, char *out, int size)
 bool fx_protected(char const *path)
 {
     /* the add-in, what starts it, the loader's program, an update by cable under way (all in the root) */
-    static char const *const own[] = { "CGOS.g3a", "CUSTART.BIN", "CUHOOKS.BIN", "mpm.bin", "PUTPART.BIN", "PUTROOM.BIN" };
+    static char const *const own[] = { "CGOS.g3a", "CUSTART.BIN", "CUHOOKS.BIN", "CUKEYS.BIN", "mpm.bin", "PUTPART.BIN", "PUTROOM.BIN" };
     if(strchr(path, '\\')) return false;
     for(unsigned i = 0; i < sizeof own / sizeof *own; i++) if(!ci_cmp(path, own[i])) return true;
     if(ext_is(path, ".CGP")) return true;   /* V200CORE: its parts */
@@ -222,30 +223,6 @@ static void again(char const *name)
     if(name) light(name);
 }
 
-/* s in width px, its end left out for "..." */
-static void cut_to(char t[2 * FX_PATH + 4], osfont_t f, char const *s, int width)
-{
-    snprintf(t, 2 * FX_PATH + 1, "%s", s);
-    if(os_text_raw_width(f, t) > width) {
-        int fit = 0;
-        for(int n = 0; s[n]; ) {
-            n += cudb_char_len(s + n);
-            memcpy(t, s, n);
-            strcpy(t + n, "...");
-            if(os_text_raw_width(f, t) > width) break;
-            fit = n;
-        }
-        memcpy(t, s, fit);
-        strcpy(t + fit, "...");
-    }
-}
-static void put_cut(int x, int y, osfont_t f, uint16_t c, char const *s, int width)
-{
-    char t[2 * FX_PATH + 4];
-    cut_to(t, f, s, width);
-    os_text_raw(FR_X + x, FR_Y + y, f, c, t);
-}
-
 static void draw(void)
 {
     if(sel >= n_ent) sel = n_ent - 1;
@@ -270,7 +247,7 @@ static void draw(void)
         char p[FX_PATH + 2];
         snprintf(p, sizeof p, "\\%s", dir);
         fx_shown(p, s, sizeof s);
-        put_cut(84, 30, OSF_MENU, OS_BLACK, s, how_x - 84 - (*how ? 8 : 0));
+        row_fit_raw(FR_X + 84, FR_Y + 30, OSF_MENU, OS_BLACK, s, how_x - 84 - (*how ? 8 : 0), ROW_TITLE);
     }
     if(!n_ent)
         os_text(FR_X + (at_right(384) - os_text_width(OSF_MATH, "No Data")) / 2 - 3, FR_Y + at_mid_y(96), OSF_MATH, 0x8c51, "No Data");
@@ -281,7 +258,7 @@ static void draw(void)
         fx_shown(e->name, s, sizeof s);
         int room = e->folder ? at_right(350) - 36 : NAME_W;
         bool small = os_text_raw_width(OSF_MATH, s) > room;     /* (this one only: Casio's letters for the others) */
-        put_cut(36, y + (small ? 3 : 0), small ? OSF_MENU : OSF_MATH, lit ? OS_WHITE : OS_BLACK, s, room);
+        row_fit_raw(FR_X + 36, FR_Y + y + (small ? 3 : 0), small ? OSF_MENU : OSF_MATH, lit ? OS_WHITE : OS_BLACK, s, room, lit);
     }
     mem_scrollbar(n_ent, top);
     mem_tabs();
@@ -363,7 +340,7 @@ static void in_box(char out[2 * FX_PATH + 4], char const *name)
 {
     char s[2 * FILE_NAME_MAX + 2];
     fx_shown(name, s, sizeof s);
-    cut_to(out, OSF_MENU, s, 290);
+    text_cut(out, 2 * FX_PATH + 4, OSF_MENU, s, 290);
 }
 static bool ask(char const *q, char const *name)
 {
@@ -558,7 +535,7 @@ static void detail(void)
         mem_status();
         fx_shown(e->name, s, sizeof s);
         bool big = os_text_raw_width(OSF_MATH, s) <= at_right(376) - 18;
-        put_cut(18, big ? 24 : 27, big ? OSF_MATH : OSF_MENU, OS_BLACK, s, at_right(376) - 18);
+        row_fit_raw(FR_X + 18, FR_Y + (big ? 24 : 27), big ? OSF_MATH : OSF_MENU, OS_BLACK, s, at_right(376) - 18, ROW_TITLE);
         char const *kind = e->folder ? "Folder" : ext_is(e->name, ".txt") || ext_is(e->name, ".md") ? "Text File"
             : ext_is(e->name, ".g3a") ? "Add-In File" : mem_type(e->name);
         if(!strcmp(kind, "Unavailable File")) kind = "Other File";

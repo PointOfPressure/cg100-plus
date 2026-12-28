@@ -48,6 +48,10 @@ subject_t const subjects[NSJ] = {
     [SJ_PHYS] = { "Physics", "physics", "Physics", "physics", "CGPHYS.CGP", B(AQA), false, phys_there, phys_run, NULL },
     [SJ_CS] = { "Computer Science", "computing", "Comp Science", "computer science computing", "CGCS.CGP", B(AQA), false, cs_is_there, cs_run, NULL },
     [SJ_GCSE] = { "GCSE Maths", "gcse", "GCSE Maths", "gcse maths mathematics higher", "CGGCSE.CGP", B(AQA) | B(EDEXCEL), true, gcse_there, gcse_run, NULL },
+    /* (notes only. Combined Science is in them, marked: who takes it finds them by that name) */
+    [SJ_GBIO] = { "GCSE Biology", "gcsebio", NULL, "gcse biology bio combined science trilogy higher", "CGNGBIO.CGP", B(AQA), true, NULL, NULL, "Notes" },
+    [SJ_GCHEM] = { "GCSE Chemistry", "gcsechem", NULL, "gcse chemistry chem combined science trilogy higher", "CGNGCHEM.CGP", B(AQA), true, NULL, NULL, "Notes" },
+    [SJ_GPHYS] = { "GCSE Physics", "gcsephys", NULL, "gcse physics combined science trilogy higher", "CGNGPHYS.CGP", B(AQA), true, NULL, NULL, "Notes" },
 };
 _Static_assert(NSJ <= NSJ_MAX, "SI_SUBJ has no number left");
 
@@ -55,8 +59,11 @@ static char const *const bd_name[NBD] = { "AQA", "Edexcel", "OCR", "OCR MEI", "A
 static char const *const bd_key[NBD] = { "aqa", "edexcel", "ocr", "mei", "all" };
 char const *board_name(int b) { return bd_name[b]; }
 
+bool subject_there(int s) { return subjects[s].there ? subjects[s].there() : notes_there(s); }
+bool subject_run(int s) { return subjects[s].run ? subjects[s].run() : notes_run(s); }
+bool subject_listed(int s) { return subjects[s].there || notes_there(s); }
 bool subject_taken(int s) { return os_extras && set_v[SI_SUBJ + s] > SUBJ_NO; }
-bool subject_on(int s) { return subject_taken(s) && subjects[s].there(); }
+bool subject_on(int s) { return subject_taken(s) && subject_there(s); }
 bool subject_maths(void) { return subject_taken(SJ_MATHS) || subject_taken(SJ_FURTHER); }
 static int first_board(int s) { int b = 0; while(!(subjects[s].boards >> b & 1)) b++; return b; }
 int subject_board(int s)
@@ -85,7 +92,8 @@ void subject_answered(void)
 
 /* V210NOTES (notes.h) */
 char const *const notes_file[NSJ] = { [SJ_MATHS] = "CGNMATHS.CGP", [SJ_FURTHER] = "CGNFURTH.CGP", [SJ_BIO] = "CGNBIO.CGP", [SJ_CHEM] = "CGNCHEM.CGP",
-    [SJ_PHYS] = "CGNPHYS.CGP", [SJ_CS] = "CGNCS.CGP", [SJ_GCSE] = "CGNGCSE.CGP" };
+    [SJ_PHYS] = "CGNPHYS.CGP", [SJ_CS] = "CGNCS.CGP", [SJ_GCSE] = "CGNGCSE.CGP",
+    [SJ_GBIO] = "CGNGBIO.CGP", [SJ_GCHEM] = "CGNGCHEM.CGP", [SJ_GPHYS] = "CGNGPHYS.CGP" };
 bool notes_there(int s) { return os_extras && s >= 0 && s < NSJ && notes_files() >> s & 1 && PART_THERE(nview); }
 bool notes_home_can(void)
 {
@@ -118,7 +126,7 @@ int subject_cells(void)
    others (they are new, and the tour asks) */
 void subject_carry(int board)
 {
-    for(int s = 0; s < NSJ; s++) set_v[SI_SUBJ + s] = board < 0 ? SUBJ_NO : SUBJ_ON(first_board(s));
+    for(int s = 0; s < NSJ; s++) set_v[SI_SUBJ + s] = board < 0 || !subjects[s].there ? SUBJ_NO : SUBJ_ON(first_board(s));
     if(board < 0 || board != 2) set_v[SI_SUBJ + SJ_GCSE] = SUBJ_NO;
     set_v[SI_SUBJ + SJ_MATHS] = board == 2 ? SUBJ_NO : SUBJ_ON(board == 1 ? BD_EDEXCEL : BD_AQA);
     if(board >= 0) set_v[SI_SUBJ + SJ_FURTHER] = board == 2 ? SUBJ_NO : SUBJ_ON(BD_ALL);
@@ -191,13 +199,13 @@ void subject_take_done(void)
 #define HOW_TO_ADD "Add it with the installer: Your subjects"       /* (its button's name) */
 int subject_lit;
 bool subject_next;
-static void draw_row(int s, int y)
+static void draw_row(int s, int y, bool sb)
 {
-    bool on = subject_taken(s), hl = s == subject_lit, there = subjects[s].there();
+    bool on = subject_taken(s), hl = s == subject_lit, there = subject_there(s);
     uint16_t fg = hl ? OS_WHITE : OS_BLACK, dim = hl ? OS_WHITE : 0x7bef;
     if(hl) {
-        drect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + ROW_H - 1, OS_BLACK);
-        theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + ROW_H - 1);
+        drect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + ROW_H - 1, OS_BLACK);
+        theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + ROW_H - 1);
     }
     /* the box, 13 x 13, 2 px lines; ticked: Casio's tick in it */
     int x0 = FR_X + 9, y0 = FR_Y + y + 3;
@@ -219,15 +227,45 @@ static void draw_row(int s, int y)
         drect(FR_X + at_right(362) + r, FR_Y + y + 15 - r, FR_X + at_right(363) + r, FR_Y + y + 15 - r, fg);
     }
 }
-void subject_rows(int y0) { for(int s = 0; s < NSJ; s++) draw_row(s, y0 + ROW_H * s); }
+/* the subjects that have a row, and which of them is lit (their number: the tour's Next) */
+static int rows(int8_t *at, int *lit)
+{
+    int n = 0;
+    for(int s = 0; s < NSJ; s++) if(subject_listed(s)) at[n++] = (int8_t)s;
+    for(*lit = 0; *lit < n && at[*lit] < subject_lit; ) ++*lit;
+    return n;
+}
+#define ROWS 7                          /* on the page, above its last line or the tour's button */
+static int top;
+void subject_rows(int y0)
+{
+    int8_t at[NSJ];
+    int lit, n = rows(at, &lit);
+    if(lit < n && lit >= top + ROWS) top = lit - ROWS + 1;
+    if(lit < top) top = lit;
+    if(top > n - ROWS) top = n > ROWS ? n - ROWS : 0;
+    bool const sb = n > ROWS;
+    for(int i = 0; i < ROWS && top + i < n; i++) draw_row(at[top + i], y0 + ROW_H * i, sb);
+    if(sb) {
+        int const high = ROW_H * ROWS, a = FR_Y + y0 + high * top / n, b = FR_Y + y0 + high * (top + ROWS) / n - 1, x = FR_X + LIST_SB_X;
+        drect(x, a, x, b, OS_BLACK);
+        drect(x - 1, a + 1, x + 1, b - 1, OS_BLACK);
+    }
+}
 
 bool subject_key(int k, void (*behind)(void))
 {
-    if(k == K_UP || k == K_DOWN) { subject_lit = list_step(k, subject_lit, NSJ + subject_next); return true; }
+    if(k == K_UP || k == K_DOWN) {
+        int8_t at[NSJ];
+        int r, n = rows(at, &r);
+        r = list_step(k, r, n + subject_next);
+        subject_lit = r < n ? at[r] : NSJ;
+        return true;
+    }
     int const lit = subject_lit;
     if(k != K_OK || lit == NSJ) return false;
     subject_t const *j = &subjects[lit];
-    bool on = subject_taken(lit), there = j->there();
+    bool on = subject_taken(lit), there = subject_there(lit);
     if(!there || !subject_choice(lit)) subject_set(lit, on ? -1 : first_board(lit));
     else {
         char const *names[NBD + 1];
@@ -257,8 +295,8 @@ static void draw(void)
     os_status(&img_sys_status);
     os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "My Subjects");
     subject_rows(50);
-    os_text(FR_X + 8, FR_Y + 50 + ROW_H * NSJ + 6, OSF_MENU, 0x001f,
-        !subject_taken(subject_lit) ? "OK: I study this" : !subjects[subject_lit].there() ? HOW_TO_ADD : subjects[subject_lit].cell ? "It has an icon on HOME" : "Its questions are in Solve a Question");
+    os_text(FR_X + 8, FR_Y + 50 + ROW_H * ROWS + 6, OSF_MENU, 0x001f,
+        !subject_taken(subject_lit) ? "OK: I study this" : !subject_there(subject_lit) ? HOW_TO_ADD : !subjects[subject_lit].run ? "Its notes: Notes on HOME, or HOME's search" : subjects[subject_lit].cell ? "It has an icon on HOME" : "Its questions are in Solve a Question");
 }
 bool subject_page(void) { return subject_page_at(0); }
 bool subject_page_at(int s)
@@ -270,8 +308,7 @@ bool subject_page_at(int s)
         draw();
         dupdate();
         int k = key_wait();
-        if(k == K_HOME) return true;
-        if(k == K_BACK || k == K_LEFT || k == K_AC) return false;
+        if(k == K_HOME || k == K_BACK || k == K_LEFT || k == K_AC) { top = 0; return k == K_HOME; }
         if(k == K_RIGHT || k == K_EXE) k = K_OK;
         subject_key(k, draw);
         if(subject_moved) subject_answered();

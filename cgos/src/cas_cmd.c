@@ -2556,8 +2556,11 @@ static void put_taught_(cursor_t *c, int i)
             /* (after "=", ",", ":", "(" or an inequality a value needs no brackets unless it is raised to a power) */
             bool sep = !last || last == '=' || last == ',' || last == ':' || last == '(' || last == '[' || last == '|'     /* PFIX3: |-3pi| */
                 || last == '<' || last == '>' || last == 0x10 || last == 0x12;
-            if(c_type(v) == C_ADD && (*t == '(' || (unsigned char)*t == 0xA9)) sep = false;     /* EDXFIX9: = (1+ln 2)(x-2) */
-            bool br = ref_brackets(v, *t == 4) && (*t == 4 || !sep) && !(slot_was && (*t == 2 || *t == 3));
+            if(c_type(v) == C_ADD && (*t == '(' || *t == '/' || (unsigned char)*t == 0xA9 || (unsigned char)*t == 0xB9)) sep = false;     /* EDXFIX9: = (1+ln 2)(x-2); V210NIGHTLY: and (1+ln 2)÷3 */
+            bool const pow = *t == 4 || ((unsigned char)*t == 0xE5 && ((unsigned char)t[1] == 0xC2 || (unsigned char)t[1] == 0xC3));     /* V210NIGHTLY: a small 2 or 3 after it as well: (-4)² */
+            int64_t rp, rq;
+            bool const root = pow && *t != 4 && c_type(v) == C_POW && c_rational(c_arg(v, 1), &rp, &rq) && rp == 1 && rq == 2;     /* (√3² needs none) */
+            bool br = !root && ref_brackets(v, pow) && (pow || !sep) && !(slot_was && (*t == 2 || *t == 3));
             last = 'a';
             if(br) m2_insert_char(c, '(');
             m2_insert_expr(c, e);

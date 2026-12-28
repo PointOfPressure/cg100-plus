@@ -209,18 +209,18 @@ check('setting: the Power-off row shows its choice, "CG100+" for a fresh CG100+,
       % (v[0] if v else '?'), v and v[1] == 'CG100+' and v[0] >= 200, v)
 t = [s for x, y, s in texts(res['popup'][1])]
 i = t.index('Power-off Style:') if 'Power-off Style:' in t else -1
-check('setting: Style\'s OK opens "Power-off Style:" with CG100+, Your Screen, Theme ... (V200ANIM)', i >= 0 and t[i + 1:i + 4] == ['CG100+', 'Your Screen', 'Theme'], t[-6:])
+check('setting: Style\'s OK opens "Power-off Style:" with CG100+, Your Screen, Your Own File, Casio, Off (V210OFF)', i >= 0 and t[i + 1:] == ['CG100+', 'Your Screen', 'Your Own File', 'Casio', 'Off'], t[-6:])
 
 with tempfile.TemporaryDirectory() as st:
-    _, e = sim(PAGE + ' OK OK 6', extra={'SIM_STORE': st})
+    _, e = sim(PAGE + ' OK OK 4', extra={'SIM_STORE': st})
     cfg = open(os.path.join(st, 'CG100P.CFG'), 'rb').read() if os.path.exists(os.path.join(st, 'CG100P.CFG')) else b''
     v2 = row_value(e)
-    check('setting: 6 picks Casio: the row says Casio, kept in CG100P.CFG (its slot, %d, is 2)' % CFGSLOT,
+    check('setting: 4 picks Casio: the row says Casio, kept in CG100P.CFG (its slot, %d, is 2)' % CFGSLOT,
           v2 and v2[1] == 'Casio' and v2[0] >= 200 and len(cfg) > 12 + CFGSLOT and cfg[12 + CFGSLOT] == 2, (v2, cfg[12 + CFGSLOT] if cfg else None))
-    _, e3 = sim(PAGE + ' OK OK 7', extra={'SIM_STORE': st})
+    _, e3 = sim(PAGE + ' OK OK 5', extra={'SIM_STORE': st})
     v3 = row_value(e3)
-    check('setting: 7 picks Off: the row says Off', v3 and v3[1] == 'Off' and v3[0] >= 200, v3)
-    _, e4 = sim(PAGE + ' OK OK 6', extra={'SIM_STORE': st})
+    check('setting: 5 picks Off: the row says Off', v3 and v3[1] == 'Off' and v3[0] >= 200, v3)
+    _, e4 = sim(PAGE + ' OK OK 4', extra={'SIM_STORE': st})
     # Casio: the OS's own off
     cfgc = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()
 with tempfile.TemporaryDirectory() as st:
@@ -281,10 +281,10 @@ with tempfile.TemporaryDirectory() as st:
           acc == (48, plen, 0x8C000000 + pentry), acc)
     _, e = sim('AC', 'os', hk)
     check('file: the next start, the file right: not written again', 'FILE WRITE CUHOOKS.BIN' not in e and 'FILE DELETE CUHOOKS.BIN' not in e)
-    _, e = sim(PAGE + ' OK OK 7', 'os', hk)
+    _, e = sim(PAGE + ' OK OK 5', 'os', hk)
     f0 = open(os.path.join(st, HF), 'rb').read() if os.path.exists(os.path.join(st, HF)) else b''
     check('file: Off: written again in mode 0 (black at once), the stub takes it', f0 == want_file(0) and stub_accepts(f0))
-    _, e = sim(PAGE + ' OK OK 6', 'os', hk)
+    _, e = sim(PAGE + ' OK OK 4', 'os', hk)
     check('file: Casio: deleted (the OS\'s own off outside CG100+ too)', not os.path.exists(os.path.join(st, HF)) and 'FILE DELETE CUHOOKS.BIN' in e)
     _, e = sim('AC', 'os', hk)
     check('file: Casio, the next start: nothing written or deleted', 'CUHOOKS' not in e)

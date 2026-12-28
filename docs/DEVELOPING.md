@@ -16,6 +16,31 @@
 Rules and checks for changes: ../AGENTS.md. Hardware background: cgdoom-cg100's
 [PLATFORM.md](https://github.com/cheparukhin/cgdoom-cg100/blob/main/docs/PLATFORM.md).
 
+## In the browser (GitHub Codespaces)
+
+Nothing to install, on Windows, a Mac or a Chromebook: [open this repository in a Codespace](https://codespaces.new/PointOfPressure/cg100-plus). It is a Linux
+machine at GitHub with an editor and a terminal. Making it takes some minutes, once: it gets the packages and the toolchain (`.devcontainer/`). Then, in its terminal:
+
+    cgos/sim/page.py                          # the simulator: its page opens beside the code, with the screen and the keys
+    ./build.sh cgos                           # the add-in: cgos/CGOS.g3a and its parts, cgos/CG*.CGP
+    cgos/tests/run.sh --public cqtest         # one suite; without a name all of them (over an hour on 2 cores: GitHub runs them for a pull request)
+
+- **The page.** After an edit run `cgos/sim/build.sh` in a second terminal, then press Run again: the same keys, in the new code. The keys under the screen are
+  what the simulator takes, so they can go straight into a report or a test. Every press starts from HOME again, so files saved are only kept while the keys that saved them are there.
+- **It looks a little different from the calculator.** CASIO's fonts can't be published. Without them the simulator uses a stand-in made from this repository: some
+  letters and pictures differ, and some are small boxes. With your own OS image (see "The simulator's OS image") they are right.
+- **Onto the calculator.** Put the files of one build in one zip, find it in the list of files on the left, right-click it and choose Download:
+
+      python3 -m zipfile -c cgos/build-cg/cg100-plus.zip cgos/CGOS.g3a cgos/CG*.CGP
+
+  Unpack it and copy `CGOS.g3a` and all the `CG*.CGP` files to the top folder of the calculator ("Put it on the calculator" below). Always all of them: the core and
+  its parts must come from the same build. `CGGIAC.CGP` isn't made there ("With giac" below).
+- **Your changes.** When you commit, the editor offers to make a fork of your own, and a pull request from it.
+- **The hours are yours.** GitHub gives every personal account some free hours a month; the project neither pays nor sees them. The smallest machine (2 cores) is
+  enough and uses them slowest. Stop the Codespace when you are done (github.com/codespaces): it also stops by itself after a while.
+
+The page works on any PC with the simulator, too: `cgos/sim/page.py`, then open the address it prints.
+
 ## Build
 
     tools/get-toolchain.sh          # once, and again after a pull (it does only what changed)

@@ -1,0 +1,129 @@
+# Every night 16 of GitHub's free machines look for wrong answers: questions made from the date, typed into the simulator, checked by SymPy and
+# mpmath (cgos/tests/nightly.py). Green: nothing new. Red: the page of the run has each new one with the command to see it again. Known ones
+# are in cgos/tests/nightly-known.txt. It is this project's own testing, with an end to every job. As in build.yml: nothing of CASIO's in here,
+# in a cache or in an artifact, in any form, and only standard machines.
+name: nightly
+on:
+  schedule:
+    - cron: '40 2 * * *'
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: 'letters and digits; empty: the date'
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+env:
+  PACKAGES: cmake make gcc g++ python3-pil python3-numpy python3-sympy libpng16-16t64
+
+jobs:
+  # A week has three nights' seeds for one state of main: after three good ones it waits for a change or for Monday. A good night leaves an empty
+  # cache with its name, which is all that is asked for here (a run may only read, so it can't leave a note anywhere else).
+  plan:
+    if: github.repository == 'PointOfPressure/cg100-plus'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.plan.outputs.go }}
+      seed: ${{ steps.plan.outputs.seed }}
+      mark: ${{ steps.plan.outputs.mark }}
+    steps:
+      - id: week
+        run: echo "week=$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - id: one
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: nightly-good, key: "nightly-${{ steps.week.outputs.week }}-${{ github.sha }}-1", lookup-only: true }
+      - id: two
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: nightly-good, key: "nightly-${{ steps.week.outputs.week }}-${{ github.sha }}-2", lookup-only: true }
+      - id: three
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: nightly-good, key: "nightly-${{ steps.week.outputs.week }}-${{ github.sha }}-3", lookup-only: true }
+      - id: plan
+        env:
+          WEEK: ${{ steps.week.outputs.week }}
+          SEED: ${{ inputs.seed }}
+          HAVE: "${{ steps.one.outputs.cache-hit }},${{ steps.two.outputs.cache-hit }},${{ steps.three.outputs.cache-hit }}"
+        run: |
+          case "$HAVE" in true,true,true) n=0;; true,true,*) n=3;; true,*) n=2;; *) n=1;; esac
+          go=true; [ $n != 0 ] || [ "$GITHUB_EVENT_NAME" != schedule ] || go=false
+          [ -n "$SEED" ] || SEED=$(date -u +%Y%m%d)
+          [[ "$SEED" =~ ^[A-Za-z0-9]{1,20}$ ]] || { echo "::error::a seed is letters and digits"; exit 1; }
+          { echo "go=$go"; echo "seed=$SEED"; echo "mark=nightly-$WEEK-$GITHUB_SHA-$n"; } >> "$GITHUB_OUTPUT"
+          [ $go = true ] || echo "main is as it was, and this week's three nights were good: nothing to do" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.go == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: Host packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
+      - name: Build the simulator
+        run: cgos/sim/build.sh && python3 cgos/sim/standin.py cgos/sim/build/standin.bin
+      - run: tar -czf built.tgz cgos/sim/build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: built, path: built.tgz, retention-days: 1, compression-level: 0 }
+
+  look:
+    needs: [plan, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: Host packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: built }
+      - run: tar -xzf built.tgz && rm built.tgz
+      # (1: it found something; the last job says so, once for all of them. Without its file that job fails)
+      - name: Look, part ${{ matrix.part }} of 16
+        env:
+          SEED: ${{ needs.plan.outputs.seed }}
+        run: python3 cgos/tests/nightly.py run --minutes 18 --seed "$SEED" --part ${{ matrix.part }}/16 --jobs 4 --out found/findings-${{ matrix.part }}.json || [ $? = 1 ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: "findings-${{ matrix.part }}", path: "found/findings-${{ matrix.part }}.json", retention-days: 1 }
+
+  # The one to look at
+  result:
+    needs: [plan, build, look]
+    if: ${{ !cancelled() && needs.plan.outputs.go == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - name: Did it build?
+        if: ${{ needs.build.result != 'success' }}
+        run: |
+          echo "## The simulator does not build: nothing was looked for" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+      - name: Host packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { pattern: "findings-*", merge-multiple: true, path: found }
+      - name: One page
+        run: |
+          python3 cgos/tests/nightly.py merge findings.json found/*.json
+          r=0; python3 cgos/tests/nightly.py show findings.json > page.md || r=$?
+          n=$(ls found | wc -l); [ "$n" = 16 ] || { r=1; echo "**$((16 - n)) of the 16 machines gave no answer: see the job on the left**" >> "$GITHUB_STEP_SUMMARY"; }
+          head -c 1000000 page.md >> "$GITHUB_STEP_SUMMARY"; sed '/^<details>/,$d' page.md
+          mkdir nightly-good; echo good > nightly-good/good
+          exit $r
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: ${{ !cancelled() && needs.build.result == 'success' }}
+        with: { name: findings.json, path: findings.json, retention-days: 14 }
+      # only after a good one (a step runs when those before it did not fail). A mark that is there already, or number 0, is no matter
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: nightly-good, key: "${{ needs.plan.outputs.mark }}" }

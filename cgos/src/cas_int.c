@@ -1513,6 +1513,7 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
             g = replace(g, c_fn(F_ABS, inside[i]), v < 0 ? c_neg(inside[i]) : inside[i]);
         }
         int nw = cas_work_n();
+        parts_V = parts_T = parts_rest = 0;     /* V210NIGHTLY: an earlier integral's: (x+5)e^(-3x) after x^2 ln(x) had F(x)=~5(x+5)+1/3 */
         cx F = cas_integrate(g, s);
         if(!F) { *status = 2; return 0; }
         lastF = F;

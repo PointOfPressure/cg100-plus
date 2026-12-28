@@ -28,7 +28,7 @@
 #include <string.h>
 
 void db_status(char const *text);           /* database.c */
-bool eq_types_something(int k);             /* equation.c */
+bool eq_types_something(int k);             /* popup.c */
 
 #define BLUE    0x001f
 #define GREY    0x8410
@@ -1558,7 +1558,7 @@ bool doc_open(char const *p, int at)
             if(l && l->kind == DL_DEF && plain_number(l->e, l->rhs)) edit_formula(k);
             else if(new_line("= ")) type_line(k, true);
         }
-        if(home) { if(leave()) break; home = false; }
+        if(home) { if(leave()) break; home = false; os_leave_drop(); }
     }
     vars_app_hook(NULL);
     if(ed) ed_end();

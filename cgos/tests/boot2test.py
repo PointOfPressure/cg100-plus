@@ -308,7 +308,7 @@ case('keys: dead batteries: no picture, the OS\'s quiet off over a black screen'
 # setting ------------------------------------------------------------------------------------
 # COMBO9: SET2 moved Power-off Animation from Power Properties to System > CG100+, where it is a toggle (OK flips it,
 # the setting is saved at once; no On/Off text): its state is read from CG100P.CFG and from what SHIFT AC does.
-# V200ANIM: a page of its own: OK opens it, OK its first row, Style: CG100+, Your Screen, Theme, Minimal, Your Own, Casio, Off
+# V200ANIM: a page of its own: OK opens it, OK its first row, Style: CG100+, Your Screen, Your Own, Casio, Off
 # V1PWR: a list now (CG100+, Casio, Off): OK opens it, 1 / 2 / 3 picks (v1pwrtest.py checks Casio)
 PP = 'TAN DOWN DOWN DOWN DOWN OK DOWN'       # V110FIXES: System (TAN), Display Settings (4 DOWN, OK), Theme lit
 ROW = ' DOWN DOWN'                  # Theme, Full Screen, then Power-off Effect
@@ -342,9 +342,9 @@ def with_cfg(cfg, fn):
 
 
 with tempfile.TemporaryDirectory() as st:
-    sim(PP + ROW + ' OK OK 7', extra={'SIM_STORE': st})
+    sim(PP + ROW + ' OK OK 5', extra={'SIM_STORE': st})
     cfg_off = open(os.path.join(st, 'CG100P.CFG'), 'rb').read()
-case('setting: OK and 3 (Off, V1PWR: its list) turn it Off, kept in CG100P.CFG (its slot, %d, is 0)' % slot, cfg_off[12 + slot] == 0, cfg_off[12 + slot])
+case('setting: OK and 5 (Off, V1PWR: its list) turn it Off, kept in CG100P.CFG (its slot, %d, is 0)' % slot, cfg_off[12 + slot] == 0, cfg_off[12 + slot])
 fr4, after4, err4 = with_cfg(cfg_off, lambda st: framedir(CALC + ' SHIFT AC ON', {'SIM_STORE': st, 'SIM_PANEL': '1'}))
 f4 = frames(err4)
 case('setting: Off: SHIFT AC is instant: black at once (every pixel), no picture, then the OS\'s off without its message',

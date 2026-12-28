@@ -113,7 +113,7 @@ def first(d): return log_of(d).split('--')[0].split('\n')[3:]
 def fault_build():
     root, stage = os.path.abspath('../..'), os.path.join(W, 'fault')
     os.makedirs(stage + '/cgos', exist_ok=True)
-    for a, b in (('lib/', 'lib/'), ('tools/', 'tools/'), *(('cgos/%s/' % d, 'cgos/%s/' % d) for d in ('src', 'assets', 'tools', 'giac', 'mpy', 'mpy129', 'numpy'))):
+    for a, b in (('lib/', 'lib/'), ('tools/', 'tools/'), *(('cgos/%s/' % d, 'cgos/%s/' % d) for d in ('src', 'stub', 'assets', 'tools', 'giac', 'mpy', 'mpy129', 'numpy'))):
         subprocess.run(['rsync', '-a', '--checksum', '--delete', '--exclude', 'numineq.c', '--exclude', 'sheet.c', root + '/' + a, stage + '/' + b], check=True)
     for f in ('cgos/CMakeLists.txt', 'cgos/parts-info.json', 'build.sh'): shutil.copy2(root + '/' + f, stage + '/' + f)
     for f, old, new in (('numineq.c', 'rel_text[4] = { ">", "<"', 'rel_text[4] = { "<", "<"'),
@@ -151,7 +151,7 @@ if want('good') or want('AC') or want('battery') or want('cable'):
 
 # (its storage is the 4.7 MB one, and all the parts don't fit in it: with too little left Calculate can't keep its history, an error that the
 # self-test tells. So twice, each time without other parts; those that are still being made stay out, as in an installer: parts-info.json, "listed")
-OUT_200 = {'200': {'CGFURTH.CGP'}, '200b': {'CGDOCS.CGP', 'CGCAS.CGP', 'CGDIFF.CGP', 'CGGCSE.CGP'}}
+OUT_200 = {'200': {'CGFURTH.CGP'}, '200b': {'CGDOCS.CGP', 'CGCAS.CGP', 'CGDIFF.CGP', 'CGGCSE.CGP', 'CGAPPS.CGP'}}       # (V210TEX: Geometry too: CGFONT.CGP is 112 KB larger)
 
 
 def on_200(name):

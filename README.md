@@ -133,7 +133,15 @@ CG100+ has no switch that turns its additions off. Leave it instead, and you are
 
 ## Build
 
-Linux x86_64, with curl, xz, git, cmake, make, gcc, libpng, and python3 with Pillow:
+**Without installing anything:** [open it in GitHub Codespaces](https://codespaces.new/PointOfPressure/cg100-plus), a Linux machine in your browser. The free hours are those of your own GitHub account. When it is ready, type in its terminal:
+
+    cgos/sim/page.py                    # try it: the simulator's screen and keys, on a page
+    ./build.sh cgos                     # build the files for the calculator
+    cgos/tests/run.sh --public cqtest   # run a test suite
+
+[More on that](docs/DEVELOPING.md#in-the-browser-github-codespaces), with how to get the files onto your calculator.
+
+**On your own PC:** Linux x86_64, with curl, xz, git, cmake, make, gcc, libpng, and python3 with Pillow:
 
     git clone https://github.com/PointOfPressure/cg100-plus && cd cg100-plus
     tools/get-toolchain.sh          # the compiler and fxSDK, prebuilt, and gint-cu, built from source
@@ -167,10 +175,12 @@ Copy those files to the top folder of the calculator in USB Flash mode. Add-ins 
 - [gint](https://git.planet-casio.com/Lephenixnoir/gint) and the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk) by Lephenixnoir, with the fx-CG100 port of gint from [cgdoom-cg100](https://github.com/cheparukhin/cgdoom-cg100) by Sasha Cheparukhin.
 - [giac and KhiCAS](https://www-fourier.univ-grenoble-alpes.fr/~parisse/giac.html) by Bernard Parisse.
 - [MicroPython](https://micropython.org) by Damien P. George and others.
-- [Inter](https://rsms.me/inter/) by Rasmus Andersson, for the name on the power-off picture.
+- [Inter](https://rsms.me/inter/) by Rasmus Andersson, for Smooth Text; [Michroma](https://github.com/googlefonts/Michroma-font) and
+  [Orbitron](https://github.com/theleagueof/orbitron), for the name on the power-off picture.
+- Computer Modern by Donald Knuth, in the [AMS's version](https://ctan.org/pkg/amsfonts), for the maths in notes.
 
 ## Licence
 
-CG100+ (`cgos/`) is GPL-3.0-or-later. The add-in base (`lib/`) and the rest are LGPL-3.0-or-later. MicroPython is MIT, Inter is OFL 1.1. Casio's screen artwork isn't covered by these, and its OS and fonts aren't included. The details are in [NOTICE.md](NOTICE.md).
+CG100+ (`cgos/`) is GPL-3.0-or-later. The add-in base (`lib/`) and the rest are LGPL-3.0-or-later. MicroPython is MIT, Inter, Michroma, Orbitron and Computer Modern are OFL 1.1. Casio's screen artwork isn't covered by these, and its OS and fonts aren't included. The details are in [NOTICE.md](NOTICE.md).
 
 Not affiliated with or endorsed by Casio.

@@ -7,9 +7,9 @@
 #include "offfx.h"
 
 /* the saved numbers (SI_OFFANIM; 0 to 2 as before): only append */
-enum { ST_OFF, ST_CG, ST_CASIO, ST_SCREEN, ST_THEME, ST_MINIMAL, ST_NAME, ST_OWN, ST_COUNT };
+enum { ST_OFF, ST_CG, ST_CASIO, ST_SCREEN, ST_GONE1, ST_GONE2, ST_NAME, ST_OWN, ST_COUNT };     /* (V210OFF: 4 was Theme, 5 Minimal: CG100+ now) */
 /* SI_STARTANIM */
-enum { SU_NONE, SU_CG, SU_FADE, SU_CRT, SU_OWN, SU_COUNT };
+enum { SU_NONE, SU_CG, SU_FADE, SU_CRT, SU_OWN, SU_SAGE, SU_COUNT };     /* (SU_SAGE: only in its theme, greatsage.h; in another none) */
 
 /* People's own animations, in the My files folder (docs/ANIMATIONS.md, tools/mkanim.py) */
 #define OWN_OFF   "My files\\POWEROFF.CGA"
@@ -24,7 +24,9 @@ char const *own_error(int e);
 /* The Style and Effect set now, as they can be done: Name without a name, or a file that is not right: CG100+'s */
 int off_style(void);
 int off_fx(void);
-bool off_pair(int style, int fx);       /* they look right together */
+bool off_moves(void);                   /* a picture of ours: it has an Effect (not Casio's, not Off) */
+void off_tint(uint8_t c[3]);            /* V210OFF: the beam's colour, the theme's */
+bool off_tinted(void);                  /* it is in what is shown: another theme, another picture */
 bool off_name_set(void);
 off_effect_t const *off_chosen(void);   /* NULL: black at once (Off) */
 uint32_t off_key(void);                 /* another number: the picture has to be made again */
@@ -35,9 +37,6 @@ uint32_t off_sum(void);
 uint16_t const *off_goes(bool first);
 bool off_goes_wait(void);
 void off_goes_done(void);
-
-/* a style's picture, 4 rows a step, into a black frame; false: that was the last step */
-bool still_step(int style, uint16_t *pic, int step);
 
 /* Start-up Animation: due once after os_power_on_black; f is the first screen, finished, in the panel's colours. It plays
    out of black, and any key ends it (the key is the screen's next one) */

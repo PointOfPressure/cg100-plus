@@ -152,12 +152,15 @@ static uint32_t page_sum(uint32_t const *w)
     }
     return s;
 }
-static bool same_text(uint32_t const *at, int size, char const *t)      /* at the place it has in what runs */
+/* V210PACK: the file is packed, and what unpacks it has the marks as they are (cgos/stub): in its first 16 KB. One that is not packed has them
+   at the place they have in what runs */
+static bool same_text(uint32_t const *at, int size, char const *t)
 {
-    uint32_t o = (uint32_t)(uintptr_t)t - 0x00300000u + G3A_CODE;
-    for(; ; o++, t++) {
-        if(o >= (uint32_t)size || ((char const *)(uintptr_t)at[o >> 12])[o & 4095] != *t) return false;
-        if(!*t) return true;
+    uint32_t own = (uint32_t)(uintptr_t)t - 0x00300000u + G3A_CODE;
+    for(uint32_t from = G3A_CODE; ; from++) {
+        if(from == G3A_CODE + 16384) from = own;
+        for(uint32_t i = 0; from + i < (uint32_t)size && ((char const *)(uintptr_t)at[(from + i) >> 12])[(from + i) & 4095] == t[i]; i++) if(!t[i]) return true;
+        if(from == own) return false;
     }
 }
 static int core_look(void)

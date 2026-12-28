@@ -11,6 +11,8 @@
    (db_os.c): nothing of Casio's is in CG100+. */
 #include "os.h"
 #include "osfont.h"
+#include "slide.h"
+#include <stdio.h>
 #include "theme.h"
 #include "menuanim.h"
 #include "db_assets.h"
@@ -139,28 +141,6 @@ void db_blit_rect(int id, int x, int y, int sx, int sy, int w, int h)
         uint16_t const *s = p + (sy + r) * iw + sx;
         uint16_t *d = gint_vram + DWIDTH * yy + FR_X + x;
         key_row(d, s, FR_X + x + w > DWIDTH ? DWIDTH - FR_X - x : w);
-    }
-}
-
-/* the status bar (System's), with text in white after the battery */
-void db_status(char const *text)
-{
-    os_status(&img_sys_status);
-    if(text && text[0]) {
-        /* cut to the bar */
-        char t[80];
-        int n = text[0] == LANG_MARK && text[1] == LANG_MARK ? 2 : 0, w = 0;     /* V200LANG: LANG_RAW: a file's own title */
-        while(text[n] && n < (int)sizeof t - 1) {
-            int k = cudb_char_len(text + n);
-            char one[3] = { text[n], k > 1 ? text[n + 1] : 0, 0 };
-            int cw = os_text_width(OSF_MENU, one);
-            if(40 + w + cw > at_right(380)) break;
-            w += cw;
-            n += k;
-        }
-        memcpy(t, text, n);
-        t[n] = 0;
-        os_text(FR_X + 39, FR_Y + 3, OSF_MENU, OS_WHITE, t);
     }
 }
 

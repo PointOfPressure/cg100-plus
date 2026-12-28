@@ -3864,7 +3864,6 @@ static bool check_lines(void)
 }
 
 bool gt_draw_these(expr_t *const *e, int n, int type, int rel, double const *shape);     /* gt_func.c */
-void gt_close_brackets(expr_t *e);
 enum { GT_Y_ROW = 0, GT_EQ_ROW = 4 };           /* (gt.h's types; its names are Statistics' and Calculate's too) */
 static void fit_add(fits_t *f, int fit) { if(f->n < FITS_MAX) f->fit[f->n++] = (uint8_t)fit; }
 
@@ -3911,25 +3910,6 @@ static void fit_answer(entry_t const *h, fits_t *f)
     for(int i = 0; i < a.n; i++) {
         if(f->n == FITS_MAX - 1 && a.fit[a.n - 1] == FIT_DRAW) { fit_add(f, FIT_DRAW); break; }     /* (Draw stays the last one) */
         fit_add(f, a.fit[i]);
-    }
-}
-
-/* the heading: what the rows are about, on one line */
-static void fit_heading(expr_t const *e, char *t, int size)
-{
-    m2_to_label(e, t, size);
-    if(os_text_raw_width(OSF_MENU, t) <= 280) return;
-    int n = 0;
-    while(t[n]) {
-        int step = (uint8_t)t[n] == 0xE5 || (uint8_t)t[n] == 0xE6 || (uint8_t)t[n] == 0xE7 || (uint8_t)t[n] == 0x7F || (uint8_t)t[n] == 0xF7 || (uint8_t)t[n] == 0xF9 ? 2 : 1;
-        char was[4];
-        if(n + step + 3 > size) break;
-        memcpy(was, t + n + step, 3);
-        strcpy(t + n + step, "\xe5\x94");
-        bool fits = os_text_raw_width(OSF_MENU, t) <= 280;
-        if(!fits) { strcpy(t + n, "\xe5\x94"); return; }
-        memcpy(t + n + step, was, 3);
-        n += step;
     }
 }
 
@@ -4163,7 +4143,7 @@ os_next_t calc_run(void)
                 fe = fit_subject(&fh);
                 if(fh) fit_answer(fh, &fits); else fits_find(fe, &fits);
                 if(fits.n) {
-                    fit_heading(fe, fhead, sizeof fhead);
+                    m2_to_label(fe, fhead, sizeof fhead);     /* the heading: what the rows are about */
                     for(int i = 0; i < fits.n; i++) { id[n] = 100 + i; it[n++] = (popitem_t){ fits_name(fits.fit[i]), NULL, 0 }; }
                 }
             }

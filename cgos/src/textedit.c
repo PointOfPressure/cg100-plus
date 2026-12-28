@@ -11,6 +11,7 @@
      CG100P.DFT, not to the file; Memory asks about it the next time (ted_restore). */
 #include "os.h"
 #include "osfont.h"
+#include "slide.h"
 #include "math2d.h"
 #include "theme.h"
 #include "vars.h"
@@ -291,8 +292,7 @@ static void draw_with(bool cursor)
     else {
         char t[sizeof title + 2];
         snprintf(t, sizeof t, "%s%s", dirty ? "*" : "", title);
-        while(os_text_raw_width(OSF_MENU, t) > mx - 50 && t[1]) cudb_chop(t);
-        os_text_raw(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, t);
+        row_fit_raw(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, t, mx - 50, ROW_TITLE);
     }
     int m0 = !marking ? -1 : mark < cur ? mark : cur, m1 = !marking ? -1 : mark < cur ? cur : mark;
     for(int i = top; i < top + ROWS && i < nrow; i++) {
@@ -578,7 +578,7 @@ static bool edit(void)
         os_mod_own = false;
         if(os_type_again()) shift = shift_was;
         else if(k != K_SHIFT) shift_was = shift;
-        if(k == K_HOME) { os_home_clear(); if(leave()) { home = true; break; } continue; }
+        if(k == K_HOME) { os_home_clear(); if(leave()) { home = true; break; } os_leave_drop(); continue; }
         if(k == K_UNDO || k == K_REDO) { shift = marking = false; undo(k == K_REDO); continue; }
         if(k == K_SHIFT) { shift = !shift; continue; }
         bool sh = shift;

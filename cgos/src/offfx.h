@@ -33,6 +33,7 @@ void start_preview(uint16_t const *f);
 bool off_prep_due(void);
 void off_prep_step(void);
 void off_prep_drop(void);
+void off_prep_again(void);              /* V210OFF: what was made ahead has been used for something else */
 
 /* The first picture (or black, Power-off Effect Off) to the panel now: from the tick interrupt too. True: it is on
    its way, and nothing else reaches the panel until off_done() */

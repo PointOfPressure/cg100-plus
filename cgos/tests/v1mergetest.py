@@ -121,8 +121,8 @@ if not words or any(w in 'both-poly both-power-off both-vanilla' for w in words)
     rc2, s2 = sim('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK')
     names = [w for x, y, w in texts(s2)]
     i = names.index('Power-off Style:') if 'Power-off Style:' in names else -1
-    check('both-power-off', rc == 0 and val and val[-1][1] == 'CG100+' and i >= 0 and names[i + 1:i + 4] == ['CG100+', 'Your Screen', 'Theme'],
-          'System > CG100+ > Power-off = CG100+, its Style lists CG100+ / Your Screen / Theme ... (v1pwr, V200ANIM) [%s %s]' % (val[-1:], names[i + 1:i + 4] if i >= 0 else None))
+    check('both-power-off', rc == 0 and val and val[-1][1] == 'CG100+' and i >= 0 and names[i + 1:i + 4] == ['CG100+', 'Your Screen', 'Your Own File'],
+          'System > CG100+ > Power-off = CG100+, its Style lists CG100+ / Your Screen / Your Own File ... (v1pwr, V200ANIM) [%s %s]' % (val[-1:], names[i + 1:i + 4] if i >= 0 else None))
 
 # --- previews: python3 tests/v1mergetest.py --previews -> docs/shots/v1merge/ ---------------------------
 if '--previews' in sys.argv:

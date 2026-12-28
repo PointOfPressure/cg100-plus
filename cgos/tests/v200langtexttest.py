@@ -66,7 +66,7 @@ with ThreadPoolExecutor(10) as ex:
 # 2. screens
 FIT_OK = {                          # looked at: they touch what they may (the form's grey hint, a tab, a drawing), and can be read
     'Circle', '(none)', '(x-axis)', 'From=', 'Backlight:', 'Next', 'Start', 'Param', 'cos \\xe6G', 'CROSS X', '(not needed)', '.', 'Equation'}
-LEFT_OK = re.compile(r'(?!)')
+LEFT_OK = re.compile(r'^Great Sage by ')     # (a theme's name and who drew it)
 ENGLISH = set('the and for with from not are that which there than so by more its to each because both they has have or cannot must between '
               'without most least only if when where how at then into out you your one two first second below above no yes'.split())
 THEIRS = {'fr': {'or', 'if', 'a', 'plus', 'second', 'est'}, 'es': {'no', 'a', 'me'}, 'pt': {'no', 'a', 'as', 'se', 'for'}, 'it': {'no', 'a', 'me'},

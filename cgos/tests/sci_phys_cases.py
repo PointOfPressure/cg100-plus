@@ -612,7 +612,7 @@ WORDS = {'mev': 'Kinetic Energy', 'kilowatt hour': 'Current, V, R, Power', 'mica
  'heart rate': 'Pulses: Rate, Duty', 'thermistor': 'Thermistor: B, R, T', 'tensions': 'Resultant of Forces', 'percentage change': 'Change, %, Ratio', 'root mean square': 'Mean of Readings', 'area under': 'Area Under a Graph', 'yoyo': 'Falling and Spinning',
  'maxwell': 'Speed of Light', 'pillars': 'Beam on Two Supports', 'ldr': 'Potential Divider', 'dielectric': 'Capacitor: Q, V, E', 'search coil': 'Flux and Linkage', 'photodiode': 'Op-Amp', 'kilobytes': 'Digital Sampling'}
 # the specification's terms: each is among the first three science rows of HOME's search
-TERMS = """Specific Charge: specific charge, charge to mass ratio, ion
+TERMS = """Specific Charge: specific charge, charge to mass ratio, mass of an ion
 Nuclide After Decays: alpha decay, beta decay, proton number, nucleon number, isotope, electron capture, neutron number, beta plus
 Photons: photon, photon energy, planck constant, laser power, light emitting diode, photon momentum, photons per second
 Photoelectric Effect: photoelectric effect, work function, threshold frequency, stopping potential, photoelectron, maximum kinetic energy

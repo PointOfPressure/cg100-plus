@@ -1019,7 +1019,7 @@ static bool catalog(py_word_t *out)
                 for(int j = n_found - 1; l >= 0 && w.mask & PW_OWN && j >= 0 && j >= n_found - 4; j--) twin |= !strcmp(found[j].all, w.all);
                 if(twin) continue;
                 it[n_found] = (popitem_t){ w.all, NULL, POP_RAW };
-                if(os_text_raw_width(OSF_MENU, w.all) > 279 && !cut_name && (cut_name = long_name(w.all))) { it[n_found].label = cut_name; cut_row = n_found; }
+                if(!os_extras && os_text_raw_width(OSF_MENU, w.all) > 279 && !cut_name && (cut_name = long_name(w.all))) { it[n_found].label = cut_name; cut_row = n_found; }
                 found[n_found++] = w;
             }
             bool rings = l < 0 && g != 6;

@@ -7,6 +7,7 @@
 #include "osfont.h"
 #include "sys_assets.h"
 #include "theme.h"
+#include "greatsage.h"
 #include "settings.h"
 #include "subject.h"
 #include "notes.h"
@@ -268,14 +269,14 @@ static void theme_chip(int t, int x, int y)
     px(x, y, tp_c(0x8410)); px(x + TP_CW - 1, y, tp_c(0x8410));
 }
 
-/* the list's four groups (V110MYTHEME): one's own themes with "New Theme" on top, light themes, dark ones, then
-   LGBTQ+ (a row that opens the section) and Syrup */
+/* the list's four groups (V110MYTHEME): one's own themes with "New Theme" on top, light themes, dark ones (Great Sage by Wukong
+   the last of them), then LGBTQ+ (a row that opens the section) and Syrup */
 #define TP_NEW 255
 #define TP_PRIDE 254
 static bool tp_sec;             /* the section's list */
 static uint8_t tp_order[TP_MAX];
 static int tp_n, tp_k, tp_top, tp_cur;
-static int theme_group(int t) { return t == TP_PRIDE ? 3 : t >= TH_CUSTOM ? 0 : palettes[t].extras ? 3 : theme_dark(t) ? 2 : 1; }
+static int theme_group(int t) { return t == TP_PRIDE ? 3 : t >= TH_CUSTOM ? 0 : palettes[t].extras && palettes[t].extras != EX_SAGE ? 3 : theme_dark(t) ? 2 : 1; }
 
 /* the list's rows, theme t's lit: the section's if t is in it */
 static void theme_rows(int t)
@@ -342,7 +343,9 @@ static void theme_keep(int t)
 {
     if(t != set_v[SI_THEME]) {
         set_v[SI_THEME] = (uint8_t)t;
-        if(off_style() == ST_THEME || off_style() == ST_NAME) settings_files_later();     /* (the OS hook's picture is in its colours) */
+        /* GREATSAGE: chosen, it starts its own way, where there was no animation (Start-up has it as any other; in another theme it is none) */
+        if(theme_pal(t)->extras == EX_SAGE && set_v[SI_STARTANIM] == SU_NONE) { set_v[SI_STARTANIM] = SU_SAGE; start_changed(); }
+        if(off_tinted()) settings_files_later();     /* (the OS hook's picture is in its colours) */
         else calc_save_settings();
     }
 }
@@ -747,14 +750,15 @@ static void draw_version(void)
    had, as the public README and NOTICE.md say it. Both builds: CG100+ is GPL-3.0-or-later from 1.0.0. */
 static struct { int x, y; char const *s; } const licence_lines[] = {
     { 8, 47, "CG100+ is free software: GPL-3.0 or later," },
-    { 8, 64, "no warranty. Source:" },
-    { 22, 81, "github.com/PointOfPressure/cg100-plus" },
-    { 22, 98, "(lib/: LGPL-3.0 or later)" },
-    { 8, 119, "giac (C) Bernard Parisse, GPL-3.0 or later," },
-    { 8, 136, "and gint-cu, both on branch v1giac:" },
-    { 22, 153, "github.com/PointOfPressure/khicas-cg100" },
-    { 22, 170, "github.com/PointOfPressure/gint-cu" },
-    { 8, 191, "Smooth Text: Inter, (C) The Inter Project, SIL OFL 1.1" },      /* V200FONT */
+    { 8, 62, "no warranty. Source:" },
+    { 22, 77, "github.com/PointOfPressure/cg100-plus" },
+    { 22, 92, "(lib/: LGPL-3.0 or later)" },
+    { 8, 109, "giac (C) Bernard Parisse, GPL-3.0 or later," },
+    { 8, 124, "and gint-cu, both on branch v1giac:" },
+    { 22, 139, "github.com/PointOfPressure/khicas-cg100" },
+    { 22, 154, "github.com/PointOfPressure/gint-cu" },
+    { 8, 172, "Smooth Text: Inter, (C) The Inter Project, SIL OFL 1.1" },      /* V200FONT */
+    { 8, 188, "Its maths: Computer Modern, (C) AMS, SIL OFL 1.1" },            /* V210TEX */
 };
 static void draw_licence(void)
 {
@@ -1117,8 +1121,8 @@ static os_next_t user_page(void)
 }
 
 /* Reset: the OS's five kinds. Settings and Main Memory are CG100+'s own (its
-   settings, and its variables, lists, matrices, functions and history); the
-   storage ones would wipe the calculator's files, CG100+ included, so they
+   settings, and its variables, lists, matrices, functions and history), and with
+   CG100+ on Initialize All is both; the storage ones would wipe the calculator's files, CG100+ included, so they
    are left to the OS's own System app, and the page says so. */
 static int rsel;
 static char const *const reset_names[5] = { "Settings", "Main Memory", "Storage Memory", "Main&Storage",
@@ -1152,6 +1156,15 @@ static os_next_t reset_page(void)
         /* V110KEYS (measured): it asks first */
         static char const *const ask[3] = { "Reset OK?\nStorage Memory", "Reset OK?\nMain Memory\nStorage Memory", "Reset OK?\nInitialize All" };
         static char const *const yn2[2] = { "OK", "Cancel" };
+        /* RESETALL: Initialize All is all that is CG100+'s own, settings and memory. The files stay (CG100+ is one of them), and it says so */
+        if(rsel == 4 && os_extras) {
+            if(popup_ask(ask[2], yn2, 2, draw_reset) != 0) continue;
+            settings_reset_all();
+            vars_reset_all();
+            calc_reset_memory();
+            popup_message("Reset!", "Your files are still there.", draw_reset);
+            continue;
+        }
         if(rsel >= 2) {
             if(!os_extras && popup_ask(ask[rsel - 2], yn2, 2, draw_reset) != 0) continue;
             popup_message("Storage is reset by", "the OS's own System app", draw_reset);
@@ -1159,7 +1172,7 @@ static os_next_t reset_page(void)
         }
         static char const *const yn[2] = { "OK", "Cancel" };
         if(popup_ask(rsel ? "Reset OK?\nMain Memory" : "Reset OK?\nSettings", yn, 2, draw_reset) != 0) continue;
-        if(rsel == 0) settings_reset_setup();
+        if(rsel == 0) settings_reset_all();
         else { vars_reset_all(); calc_reset_memory(); }
         popup_message("Reset!", NULL, draw_reset);
     }
@@ -1175,7 +1188,7 @@ static os_next_t reset_page(void)
    popup (Theme: the picker). */
 enum { CK_PAGE, CK_LINE, CK_TOG, CK_LIST, CK_THEME, CK_FULL, CK_OFF };
 /* PG_POWER: Power Properties draws its own rows (above): these two are here for the tour. PG_TOUR + g: the tour's group g */
-enum { PG_DISPLAY, PG_CG, PG_OFF, PG_CURSOR, PG_POWER, PG_TOUR };
+enum { PG_DISPLAY, PG_CG, PG_OFF, PG_CURSOR, PG_POWER, PG_KEYS, PG_TOUR };
 /* V200ONB: the welcome tour's last page (onboard.c) opens these same rows in groups: tour is TG(group, place in it), hint its line there.
    A row without: tests/v200onbtest.py has the reason, and fails when a new setting is in neither */
 enum { TG_LOOK, TG_MOVE, TG_CURSOR, TG_READ, TG_EXTRA };
@@ -1191,6 +1204,7 @@ static cgrow_t const cg_all[] = {
     /* V110FILES: bigger letters in lists and menus (popup.c), graph colours apart for colour-blind eyes (theme.c) */
     { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT, TG(TG_READ, 4), "Lists in these letters" },
     { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT, TG(TG_READ, 3), "Notes in these letters" },       /* V200FONT (readtext.h) */
+    { "Bold Maths", PG_DISPLAY, CK_TOG, SI_BOLDMATHS, 0, NULL },         /* V210TEX (tex.h): beside Smooth Text; also in a note's TOOLS */
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL, TG(TG_READ, 5), "Graphs in these colours" },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES, TG(TG_EXTRA, 3), "Curves drawn like this" },           /* V200SMOOTH (lines.h) */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND, TG(TG_LOOK, 5), "The screen behind an open menu" },         /* V200DIM (theme.h) */
@@ -1207,9 +1221,13 @@ static cgrow_t const cg_all[] = {
     { "Question on HOME", PG_CG, CK_TOG, SI_HOMEQ, TG(TG_EXTRA, 1), "Solve a Question on HOME, key [0]" },            /* V102; here since V200UX (Sayer, 25 Dec) */
     { "Key Repeat", PG_CG, CK_TOG, SI_KEYREP, TG(TG_READ, 1), "A key held down goes on typing" },                 /* V200CATBACK (keywait.c) */
     { "Menu Numbers", PG_CG, CK_TOG, SI_MENUNUM, TG(TG_READ, 2), "Rows show the key that opens them" },              /* V200MENUNUM (popup.c, menu_number) */
+    { "TOOLS Key", PG_KEYS, CK_LIST, SI_TOOLSOPEN, 0, NULL },            /* (settings.c, keys_sync; what they do: keys_say) */
+    { "Extra Key", PG_KEYS, CK_LIST, SI_INKEY, 0, NULL },
+    { "Exit Key", PG_KEYS, CK_LIST, SI_OUTKEY, 0, NULL },                /* (keywait.c, os_leave_take) */
     { "Welcome Tour", PG_CG, CK_PAGE, CG_TOUR, 0, NULL },                /* V200UX: they were found by search, or a key, alone */
     { "CG100+ Help", PG_CG, CK_TOG, SI_HELP, TG(TG_EXTRA, 2), "Pages about CG100+, in TOOLS" },      /* V200ONB (help.c) */
     { "Open Help", PG_CG, CK_PAGE, CG_HELP, 0, NULL },                   /* (only while it is on) */
+    { "Shortcut Keys", PG_CG, CK_PAGE, SI_TOOLSOPEN, 0, NULL },          /* V210KEYS: a page of its own */
     { "Power Mode", PG_POWER, CK_LIST, SI_POWERMODE, TG(TG_EXTRA, 4), "Fast: quicker answers, more battery use" },
     { "Start in CG100+", PG_POWER, CK_TOG, SI_BOOTSTART, TG(TG_EXTRA, 5), "The calculator switches on in CG100+" },
     { "CAS (Experimental)", PG_CG, CK_TOG, SI_CASHOME, 0, NULL },        /* V210CAS (cw_doc.c) */
@@ -1230,7 +1248,7 @@ void cg_fit_all(void)
     }
 }
 #endif
-static char const *const cg_titles[] = { "Display Settings", "CG100+", "Power-off", "Cursor", "",
+static char const *const cg_titles[] = { "Display Settings", "CG100+", "Power-off", "Cursor", "", "Shortcut Keys",
     "Look", "Movement", "Cursor", "Typing and Reading", "Extras" };
 _Static_assert(sizeof cg_titles / sizeof *cg_titles == PG_TOUR + SYS_TOUR_GROUPS, "a title for each group");
 static int cg_pg;
@@ -1242,14 +1260,14 @@ static int cg_place(cgrow_t const *r, int pg)
 }
 static char const *const level_names[2] = { "Student", "Advanced" };
 /* V200ANIM: the choices of a list by their saved numbers, and the order they are shown in (V1PWR: Off last) */
-static char const *const style_names[ST_COUNT] = { "Off", "CG100+", "Casio", "Your Screen", "Theme", "Minimal", "Name", "Your Own" };
-static uint8_t const style_order[ST_COUNT] = { ST_CG, ST_SCREEN, ST_THEME, ST_MINIMAL, ST_NAME, ST_OWN, ST_CASIO, ST_OFF };
-static char const *const fx_names[FX_COUNT] = { "CRT", "Fade", "Shutter", "Dissolve", "Glitch", "Rings" };
+static char const *const style_names[ST_COUNT] = { "Off", "CG100+", "Casio", "Your Screen", "", "", "Name", "Your Own" };
+static uint8_t const style_order[] = { ST_CG, ST_SCREEN, ST_NAME, ST_OWN, ST_CASIO, ST_OFF };
+static char const *const fx_names[FX_COUNT] = { "CRT", "Fade" };
 static char const *const anim_names[ANIM_STYLES] = { "Off", "Slide", "Fade", "Zoom", "Push", "CRT" };
 static char const *const speed_names[3] = { "Fast", "Normal", "Relaxed" };
 static char const *const line_names[2] = { "Smooth", "Casio" };
 static char const *const behind_names[BM_STYLES] = { "Automatic", "Casio", "Darken", "Darken More" };
-static char const *const start_names[SU_COUNT] = { "Your Screen", "CG100+", "Fade", "CRT", "Your Own" };   /* V200CARET: was "None": the screen you left, at once */
+static char const *const start_names[SU_COUNT] = { "Your Screen", "CG100+", "Fade", "CRT", "Your Own", "Great Sage" };   /* V200CARET: was "None": the screen you left, at once */
 static char const *const caret_names[CARET_SPEEDS] = { "Off", "Slow", "Medium", "Fast" };
 static char const *const blink_names[BLINK_COUNT] = { "Casio", "Fade", "Pulse", "Solid" };
 static char const *const shape_names[SHAPE_COUNT] = { "Casio", "Thin", "Block", "Outline", "Underline" };
@@ -1261,6 +1279,9 @@ static char const *choice_name(int item, int v, char const *name)
     if(item == SI_STARTANIM && v == SU_NONE) return "Your Screen (no animation)";
     return name;
 }
+static char const *const tools_names[2] = { "Add-in Menu", "CG100+" };
+static char const *const inkey_names[3] = { "Off", "CATALOG", "VARIABLE" };
+static char const *const outkey_names[3] = { "Off", "SHIFT HOME", "ALPHA HOME" };
 typedef struct { uint8_t item, n; char const *const *names; char const *title; } cglist_t;
 static cglist_t const cg_lists[] = {
     { SI_OFFANIM, ST_COUNT, style_names, "Power-off Style:" }, { SI_OFFFX, FX_COUNT, fx_names, "Power-off Effect:" },
@@ -1269,6 +1290,7 @@ static cglist_t const cg_lists[] = {
     { SI_LINES, 2, line_names, "Graph Lines:" },
     { SI_CARET, CARET_SPEEDS, caret_names, "Smooth Cursor:" }, { SI_CARETBLINK, BLINK_COUNT, blink_names, "Blink:" }, { SI_CARETSHAPE, SHAPE_COUNT, shape_names, "Shape:" },
     { SI_BEHIND, BM_STYLES, behind_names, "Behind Menus:" }, { SI_POWERMODE, 3, sys_pm_names, "Power Mode:" },
+    { SI_TOOLSOPEN, 2, tools_names, "TOOLS on Casio's HOME opens:" }, { SI_INKEY, 3, inkey_names, "Extra key on Casio's HOME:" }, { SI_OUTKEY, 3, outkey_names, "Exit to Casio's HOME:" },
 };
 static cglist_t const *cg_list(int item)
 {
@@ -1279,6 +1301,7 @@ static cglist_t const *cg_list(int item)
 static int cg_now(int item)
 {
     int v = item == SI_OFFANIM ? off_style() : item == SI_OFFFX ? off_fx() : item == SI_LEVEL ? set_v[item] & 1 : set_v[item];
+    if(item == SI_STARTANIM && v == SU_SAGE && !sage_on()) return SU_NONE;
     return v < cg_list(item)->n ? v : 0;
 }
 static cgrow_t const *cg_rows[CG_ALL];
@@ -1416,6 +1439,24 @@ static void tour_foot(cgrow_t const *r)
     }
 }
 
+/* V210KEYS: under the Shortcut Keys page's rows: what the lit one does */
+static void keys_say(int item, int y)
+{
+    char const *a, *b = NULL;
+    if(item == SI_TOOLSOPEN) {
+        a = "What TOOLS opens on Casio's HOME.";
+        if(set_v[item] == 1) b = "Hold it down for the add-in menu.";
+    }
+    else if(item == SI_INKEY) { a = "On Casio's HOME it does what TOOLS does."; b = "TOOLS always works too."; }
+    else {
+        /* (a loader from before this: to its menu, if CG100+ was opened there) */
+        a = settings_key_caps() & 1 ? "From any page straight to Casio's HOME." : "Leaves CG100+ from any page.";
+        b = "Your work is saved.";
+    }
+    os_text(FR_X + 8, y, OSF_MENU, OS_BLACK, a);
+    if(b) os_text(FR_X + 8, y + 22, OSF_MENU, OS_BLACK, b);
+}
+
 static void draw_cg(void)
 {
     title(cg_titles[cg_pg]);
@@ -1447,6 +1488,7 @@ static void draw_cg(void)
     mgr_scrollbar(cg_n, VIS, cg_top);
     if(cg_pg == PG_OFF) off_thumb();
     if(cg_demo()) demo_draw();
+    if(cg_pg == PG_KEYS) keys_say(cg_rows[cg_sel]->item, FR_Y + 48 + 24 * cg_n + 9);
     if(cg_pg >= PG_TOUR) tour_foot(cg_rows[cg_sel]);
 }
 
@@ -1477,9 +1519,11 @@ static void cg_rows_build(int item)
            switch that changes nothing would only confuse */
         if(r->item == SI_LEVEL && r->kind == CK_LIST && !adv_count()) continue;
         if(r->item == SI_ANIMSPEED && !set_v[SI_MENUANIM] && !set_v[SI_SELANIM]) continue;     /* V200ANIM */
+        if(r->item == SI_BOLDMATHS && !(set_v[SI_SMOOTHTEXT] && PART_THERE(tex))) continue;     /* V210TEX: Casio's letters have no second weight */
         if(r->item == CG_HELP && r->kind == CK_PAGE && !set_v[SI_HELP]) continue;
         if(r->item == SI_NOTESHOME && r->kind == CK_TOG && !notes_home_can()) continue;
-        if(r->item == SI_OFFFX && !off_pair(off_style(), FX_CRT)) continue; /* (Casio, Off: nothing of ours) */
+        if(r->kind == CK_LIST && ((r->item == SI_TOOLSOPEN && !(settings_key_caps() & 1)) || (r->item == SI_INKEY && !(settings_key_caps() & 2)))) continue;     /* V210KEYS: a loader, an OS image without it */
+        if(r->item == SI_OFFFX && !off_moves()) continue; /* (Casio, Off: nothing of ours) */
         if(r->kind != CK_LINE || adv_summary()) cg_rows[cg_n++] = r;
     }
     cg_sel = 0;
@@ -1488,8 +1532,10 @@ static void cg_rows_build(int item)
 }
 
 /* a row that opens a page; true: HOME was pressed there */
+static os_next_t cg_page(int page, int item);
 static bool cg_open(int item)
 {
+    if(item == SI_TOOLSOPEN) return cg_page(PG_KEYS, 0) == GO_HOME;
     if(item == SI_SUBJ) return subject_page();
     if(item == CG_TOUR) return onb_run();
     if(item != CG_HELP) return backlight_page() == GO_HOME;
@@ -1556,7 +1602,7 @@ static os_next_t cg_page(int page, int item)
             else set_v[r->item] = set_v[r->item] != 1;
             if(r->item == SI_BOOTSTART) settings_files_later();     /* (and the start hook's entry) */
             else calc_save_settings();
-            if(r->item == SI_HELP) { int const top = cg_top; cg_rows_build(SI_HELP); cg_top = top; cg_scroll(); }       /* (Open Help comes and goes) */
+            if(r->item == SI_HELP || r->item == SI_SMOOTHTEXT) { int const top = cg_top; cg_rows_build(r->item); cg_top = top; cg_scroll(); }       /* (Open Help, Bold Maths come and go) */
             if(r->item == SI_GRAPHCOL) theme_graph_colours();     /* V110FILES */
             if(r->item == SI_SELANIM) {                           /* V200HOMETILE (Animation Speed comes and goes with it) */
                 int top = cg_top;
@@ -1581,10 +1627,10 @@ static os_next_t cg_page(int page, int item)
         char const *names[8];
         uint8_t val[8];
         int n = 0, cur = 0;
-        for(int i = 0; i < l->n; i++) {
+        for(int i = 0; i < (item == SI_OFFANIM ? (int)sizeof style_order : l->n); i++) {
             int v = item == SI_OFFANIM ? style_order[i] : i;
             if(item == SI_OFFANIM && v == ST_NAME && !off_name_set()) continue;
-            if(item == SI_OFFFX && !off_pair(off_style(), v)) continue;
+            if(item == SI_STARTANIM && v == SU_SAGE && !sage_on()) continue;     /* (GREATSAGE: its theme's own) */
             if(v == cg_now(item)) cur = n;
             names[n] = choice_name(item, v, l->names[v]);
             val[n++] = (uint8_t)v;
@@ -1666,7 +1712,8 @@ os_next_t sys_open(int page, int row)
     case SP_USER:      return user_page();
     case SP_RESET:     return reset_page();
     case SP_TEST:      return st_page() ? GO_HOME : GO_QUIT;       /* V200SELFTEST */
-    case SP_CG:        if(row == SI_SUBJ) return subject_page() ? GO_HOME : GO_QUIT;
+    case SP_CG:        if(row == SI_TOOLSOPEN) return cg_page(PG_KEYS, 0);
+                       if(row == SI_SUBJ) return subject_page() ? GO_HOME : GO_QUIT;
                        return cg_page(PG_CG, row);
     }
     return GO_QUIT;

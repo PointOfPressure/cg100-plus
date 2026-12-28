@@ -46,6 +46,7 @@
 #include "vars.h"
 #include "db_assets.h"
 #include "database.h"
+#include "elements.h"
 #include "inflate.h"
 #include "homesearch.h"   /* V110SEARCH */
 #include <stdio.h>
@@ -53,95 +54,6 @@
 #include <string.h>
 
 extern bopti_image_t img_sys_status, img_mod_alock;
-
-//--- The OS's data ---------------------------------------------------------------------
-
-#ifdef M2_HOST
-extern uint8_t const *m2_os;
-static uint8_t const *os_at(uint32_t a) { return m2_os + (a - 0x80000000u); }
-#else
-static uint8_t const *os_at(uint32_t a) { return (uint8_t const *)a; }
-#endif
-#define REC_AT    0x8069f58cu       /* 118 records of 52 bytes: symbol, configuration, flags, weight */
-#define NAMES_AT  0x801a8be2u       /* 118 names, then two caption lines each */
-#define PHOTO_AT  0x8072d87cu       /* 118 pointers to the photos' records */
-#define OS_SIZE   11927552u
-#define NSTR      (118 * 3)
-#define PHOTO_W   192
-#define PHOTO_H   96
-#define PHOTO_B   (PHOTO_W * PHOTO_H * 2)
-
-static uint8_t const *recs;
-static char const **strs;
-static uint8_t const *photos;
-static bool tried;
-
-static uint32_t be16(uint8_t const *p) { return (uint32_t)p[0] << 8 | p[1]; }
-static uint32_t be32(uint8_t const *p) { return be16(p) << 16 | be16(p + 2); }
-static bool in_os(uint32_t a, uint32_t n) { return a >= 0x80000000u && a - 0x80000000u + n <= OS_SIZE && n <= OS_SIZE; }
-
-/* a photo's record (192 x 96, 16 bits, kind 9, a zlib stream in the OS), or NULL */
-static uint8_t const *photo_rec(uint32_t a)
-{
-    if(!in_os(a, 16) || (a & 3)) return NULL;
-    uint8_t const *r = os_at(a);
-    if(be16(r) != PHOTO_W || be16(r + 2) != PHOTO_H || be16(r + 4) != 16 || r[6] != 9) return NULL;
-    uint32_t n = be32(r + 8), p = be32(r + 12);
-    if(n < 8 || n > PHOTO_B + 1024 || !in_os(p, n) || os_at(p)[0] != 0x78) return NULL;
-    return r;
-}
-
-static bool photos_ok(uint8_t const *t)
-{
-    for(int i = 0; i < 118; i++) if(!photo_rec(be32(t + 4 * i))) return false;
-    return true;
-}
-
-static bool recs_ok(uint8_t const *p)
-{
-    return !memcmp(p, "H\0\0\0", 4) && !memcmp(p + 52, "He\0\0", 4) && !memcmp(p + 104, "Li\0\0", 4)
-        && !memcmp(p + 117 * 52, "Og\0\0", 4);
-}
-
-static bool strs_at(char const *p)
-{
-    if(memcmp(p, "Hydrogen\0Helium\0Lithium\0", 24)) return false;
-    if(!strs) strs = malloc(NSTR * sizeof *strs);
-    if(!strs) return false;
-    for(int i = 0; i < NSTR; i++) {
-        int n = 0;
-        while(n < 64 && p[n]) n++;
-        if(n == 64) { free(strs); strs = NULL; return false; }
-        strs[i] = p;
-        p += n + 1;
-    }
-    return true;
-}
-
-static void find_data(void)
-{
-    if(tried) return;
-    tried = true;
-    if(recs_ok(os_at(REC_AT))) recs = os_at(REC_AT);
-    bool s = strs_at((char const *)os_at(NAMES_AT));
-    if(photos_ok(os_at(PHOTO_AT))) photos = os_at(PHOTO_AT);
-#ifndef M2_HOST
-    /* another OS (02.00): the same bytes elsewhere */
-    for(uint32_t a = 0x80000000u; (!recs || !s || !photos) && a + 8192 < 0x80000000u + OS_SIZE; a += 2) {
-        uint8_t const *p = os_at(a);
-        if(!recs && !(a & 3) && p[0] == 'H' && recs_ok(p)) recs = p;
-        if(!s && p[0] == 'H' && p[1] == 'y') s = strs_at((char const *)p);
-        if(!photos && !(a & 3) && p[0] == 0x80 && photos_ok(p)) photos = p;
-    }
-#endif
-}
-
-static char const *sym(int n) { return recs ? (char const *)recs + 52 * (n - 1) : ""; }
-static uint8_t const *config(int n) { return recs ? recs + 52 * (n - 1) + 4 : (uint8_t const *)""; }
-static int flags(int n) { return recs ? recs[52 * (n - 1) + 34] << 8 | recs[52 * (n - 1) + 35] : 0; }
-static char const *def_weight(int n) { return recs ? (char const *)recs + 52 * (n - 1) + 36 : ""; }
-static char const *ename(int n) { return strs ? strs[n - 1] : ""; }
-static char const *caption(int n, int line) { return strs ? strs[118 + 2 * (n - 1) + line] : ""; }
 
 //--- Weights: edited, brackets shown or not (saved with the constants: dbconst.c) -------
 
@@ -453,11 +365,11 @@ static void draw_photo(int n)
 {
     if(photo_n != n && photo_n != -n) {
         photo_n = (int16_t)-n;
-        uint8_t const *r = photos ? photo_rec(be32(photos + 4 * (n - 1))) : NULL;
+        uint8_t const *r = el_photos ? el_photo_rec(be32(el_photos + 4 * (n - 1))) : NULL;
         if(!r) return;
         if(!photo) photo = malloc(PHOTO_B);
         if(!photo) { photo_n = 0; return; }
-        if(zinflate(photo, PHOTO_B, os_at(be32(r + 12)), (int)be32(r + 8)) != PHOTO_B) return;
+        if(zinflate(photo, PHOTO_B, el_os_at(be32(r + 12)), (int)be32(r + 8)) != PHOTO_B) return;
         photo_n = (int16_t)n;
     }
     if(photo_n != n) return;
@@ -783,7 +695,7 @@ static void sort_list(int by)
 static int search_list(int by)
 {
     sort_list(by);
-    if(!sorted || !keys || !recs || !strs) return 0;
+    if(!sorted || !keys || !el_recs || !el_strs) return 0;
     /* (on the heap: the giac build's static RAM is full) */
     char (*labels)[16] = malloc(118 * sizeof *labels);
     popitem_t *it = malloc(118 * sizeof *it);
@@ -974,10 +886,7 @@ static void zoom_in(void)
     view = draw_zoom;
 }
 
-/* V110SEARCH: the elements for HOME's search (the OS's own names and symbols), and one element's page */
-int hs_elements(void) { find_data(); return strs && recs ? 118 : 0; }
-char const *hs_elem_name(int n) { find_data(); return strs && n >= 1 && n <= 118 ? ename(n) : ""; }
-char const *hs_elem_sym(int n) { find_data(); return recs && n >= 1 && n <= 118 ? sym(n) : ""; }
+/* V110SEARCH: one element's page */
 static int open_n;                          /* the element's page db_table_run opens (BACK leaves) */
 bool db_elem_open(int n) { open_n = n; return db_table_run(); }
 
@@ -986,7 +895,7 @@ bool db_table_run(void)
     int n = open_n;
     open_n = 0;
     db_load();
-    find_data();
+    el_find();
     bool home = false, resume = db_resume && !n;
     db_resume = false;
     if(!resume) {
@@ -995,7 +904,7 @@ bool db_table_run(void)
     }
     key_wait_release();
     if(resume && in_detail) home = detail();
-    if(n >= 1 && n <= 118 && strs && recs) { cur = n; home = detail(); }     /* V110SEARCH */
+    if(n >= 1 && n <= 118 && el_strs && el_recs) { cur = n; home = detail(); }     /* V110SEARCH */
     while(!n && !home) {
         view();
         dupdate();

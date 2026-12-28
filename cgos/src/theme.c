@@ -13,6 +13,7 @@
 #include "parts.h"
 #include "selftest.h"
 #include "showme.h"
+#include "greatsage.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -115,6 +116,10 @@ palette_t const palettes[] = {
     PALX("Nonbinary Dark",  0x262626, 0xFFF8B4, 0x5D4D59, 0xFFFFFF, 0x9850D0, 0xFFFFFF, 0x9CBCFF, 0xBAB6A4, 0x4A3860, 0x080808, 0x080808, 0xFF8078, 0x86E096, 0xF094EC, 0x70DCEA, 0xFFE040, 0xB47CFF, 0xFF9A50, 0xFCF434, 13),
     PALX("Pride",           0xFFFFFF, 0x20203A, 0x5F4E31, 0xFFFFFF, 0x732982, 0xFFFFFF, 0x24408E, 0x5C5C70, 0xD6E6FF, 0x20203A, 0x20203A, 0xD00A0A, 0x008026, 0xB02098, 0x0A7C96, 0x8C7000, 0x2A5CC8, 0xE03A10, 0x008A3A, 14),
     PALX("Pride Dark",      0x0E0E12, 0xF4F4F6, 0x3D3425, 0xFFFFFF, 0xFF7F20, 0x140A00, 0x7CA8FF, 0xA6A6B0, 0x30244A, 0x000000, 0x000000, 0xFF6A5C, 0x50E07C, 0xE888F8, 0x50D4F0, 0xFFE03C, 0x6CA0FF, 0xFF8C3C, 0xFFE03C, 15),
+    /* GREATSAGE (27 Dec: a theme for Criftal, as thanks for the work on CG100+): Sun Wukong's armour of his journey's last chapter.
+       A dark blue page with gold text, red lit rows trimmed with gold, dark blue bars under his gold mail; the icons are gold and red
+       with blue in them. extras = 16: its own, all in greatsage.c */
+    PALX("Great Sage by \xe8\x80\xe8\x81", 0x0A1030, 0xFFE2A0, 0x16245C, 0xFFE9B4, 0xB0141E, 0xFFEBB8, 0x86A8FF, 0xC0A268, 0x5C1420, 0x000000, 0x03050E, 0xFF6656, 0x74DC96, 0xF08CE4, 0x4ED8E4, 0xFFD23C, 0xF0B432, 0xE8301E, 0x4A74F0, 16),
 };
 int const theme_count = sizeof palettes / sizeof palettes[0];
 int theme_cur;
@@ -306,8 +311,9 @@ static fbx_t const fbx[] = {
     { .n = 4, .flag = 4, .g = { 0x6E6800, 0x686868, 0x6A3C94, 0x1C1C1C }, .m0 = 0xFCF434 },
     { .n = 6, .flag = 5, .g = { 0xC80404, 0xA45000, 0x786800, 0x007824, 0x24408E, 0x732982 } },
     { .n = 6, .flag = 5, .g = { 0x700606, 0x683400, 0x504600, 0x00481A, 0x1C3070, 0x4C1C58 } },
+    G2(0x16245C, 0x16245C, FX(0, 0, 0)),                   /* Great Sage: one blue, the mail is over it (greatsage.c) */
 };
-/* V200PRIDE: the flags' real colours, in stripes: on the bars' edge, and the sun of the power-off style Theme */
+/* V200PRIDE: the flags' real colours, in stripes: on the bars' edge */
 static struct { uint8_t n; uint16_t c[6]; } const flags[] = {
     { 5, { C8(0x5BCEFA), C8(0xF5A9B8), C8(0xFFFFFF), C8(0xF5A9B8), C8(0x5BCEFA) } },
     { 5, { C8(0xD52D00), C8(0xFF9A56), C8(0xFFFFFF), C8(0xD362A4), C8(0xA30262) } },
@@ -315,7 +321,7 @@ static struct { uint8_t n; uint16_t c[6]; } const flags[] = {
     { 4, { C8(0xFCF434), C8(0xFFFFFF), C8(0x9C59D1), C8(0x2C2C2C) } },
     { 6, { C8(0xE40303), C8(0xFF8C00), C8(0xFFED00), C8(0x008026), C8(0x24408E), C8(0x732982) } },
 };
-bool theme_pride(int t) { return t < TH_CUSTOM && theme_pal(t)->extras && theme_pal(t)->extras != EX_SYRUP; }
+bool theme_pride(int t) { return t < TH_CUSTOM && theme_pal(t)->extras && theme_pal(t)->extras != EX_SYRUP && theme_pal(t)->extras != EX_SAGE; }
 /* flag f's (1 up) colour at k of d */
 static uint16_t flag_at(int f, int k, int d) { return flags[f - 1].c[k * flags[f - 1].n / d]; }
 int theme_flag(int t, int k, int d)
@@ -375,6 +381,7 @@ uint16_t theme_card_bar(int t, int i, int w, int y)
 /* the extras' state (below, FEMBOY) */
 static bool fb_on(void);
 static void fb_frame(int nsel);
+static bool fb_sage(void) { return cur_pal->extras == EX_SAGE; }
 static int fb_n, fb_seln;
 static uint16_t fb_grad[3][DWIDTH];   /* (V103THEME2: two rows of the dither; V200PRIDE: the flag, for the bars' edge) */
 static int16_t fb_cx, fb_cy, fb_cw, fb_ch;
@@ -838,6 +845,7 @@ void theme_set(int t)
         for(int i = 0; i < DWIDTH * DHEIGHT; i++) gint_vram[i] = theme_untag(gint_vram[i]);
     cache_clear();
     dcache_clear();
+    if(theme_cur != was) sage_set();
     dim_c = cur_pal->dim;
     fb_n = fb_seln = 0;
     fb_cw = 0;
@@ -1200,6 +1208,7 @@ void theme_sel_drop(void)
     shn = 0;
     no_tabs = tabs_told = false;
     canvas = false;
+    sage_wall = false;
     for(int y = 0; y < DHEIGHT; y++) lit_on[y] = false;
 }
 
@@ -1495,7 +1504,7 @@ static bool get_behind(void)
     return behind;
 }
 /* V210PARTERR (parts.c, shut_one): memory is short: given back when no pixel in VRAM is one of it */
-int theme_held(void)
+static int behind_held(void)
 {
 #ifndef M2_HOST
     if(!behind || popn) return 0;
@@ -1505,14 +1514,12 @@ int theme_held(void)
     return 0;
 #endif
 }
+int theme_held(void) { return sage_held() + behind_held(); }
 bool theme_give(void)
 {
-    if(!theme_held()) return false;
     if(sage_held()) { sage_give(); return true; }       /* GREATSAGE: HOME's picture first */
-    if(!theme_held()) return false;
-#ifndef M2_HOST
+    if(!behind_held()) return false;
     kfree(behind);
-#endif
     behind = NULL;
     return true;
 }
@@ -1689,6 +1696,7 @@ void theme_popup_dim(void)
         }
         if(ch) row_ok[y] = false;       /* (its tags are the same, what they stand for is not) */
     }
+    sage_wall = false;                  /* (it is in what was kept; the popup's panel is the page) */
     seln = popn = 0;                    /* (a photo behind keeps its place for when it is put back: rawn stays) */
     no_tabs = false;
 }
@@ -1815,16 +1823,18 @@ static bool fb_empty(int x0, int y0, int x1, int y1, uint16_t c)
 static void fb_lit(int x0, int y0, int x1, int y1)
 {
     int w = x1 - x0 + 1, h = y1 - y0 + 1;
+    bool const sage = fb_sage();        /* (GREATSAGE: a ruyi's head and one of his hairs; on a row the cloud he rides) */
+    uint16_t const c = sage ? SAGE_GOLD : fb_heart_c;
     /* V103THEME2: only on a HOME tile (a tall list row, Equation's or Prob Sim's types, got them as
        stray marks), and soft: pastel arms round a white core */
     if(h >= 28 && w >= 40) {
-        if(w > 120) return;
+        if(w > 120 || (sage && !sage_wall)) return;     /* (sage_wall: HOME is on the screen, not only the last lit box) */
         if(fb_empty(x0 + 2, y0 + 1, x0 + 11, y0 + 10, TH_T_SEL)) {
-            fb_add(x0 + 4, y0 + 3, 7, 7, fb_heart_c, fb_spark7);
+            fb_add(x0 + 4, y0 + 3, 7, 7, c, sage ? sage_ruyi : fb_spark7);
             fb_add(x0 + 6, y0 + 5, 3, 3, cur_pal->sel_ink, fb_core3);
         }
         if(fb_empty(x1 - 9, y1 - 8, x1 - 1, y1 - 1, TH_T_SEL)) {
-            fb_add(x1 - 7, y1 - 6, 5, 5, fb_heart_c, fb_spark5);
+            fb_add(x1 - 7, y1 - 6, 5, 5, c, sage ? sage_hair : fb_spark5);
             fb_add(x1 - 5, y1 - 4, 1, 1, cur_pal->sel_ink, fb_core3 + 1);
         }
         return;
@@ -1854,7 +1864,7 @@ static void fb_lit(int x0, int y0, int x1, int y1)
     if(seen && run >= 44) { rs = x1 - run; re = x1 - 1; }
     if(rs < 0 || last - re > 16) return;
     /* (pastel pink, not the row's text colour: it reads as a decoration, never as part of the row) */
-    fb_add(rs + 8, ty, 7, 6, fb_heart_c, fb_heart7);
+    fb_add(rs + 8, ty, sage ? 16 : 7, 6, c, sage ? sage_cloudlet : fb_heart7);
 }
 
 /* the cursor: math2d.c's blink box while its bar is on the screen (all black),
@@ -1936,7 +1946,7 @@ static void fb_frame(int nsel)
             }
         return;
     }
-    if(!fb_hearts()) {
+    if(!fb_hearts() && !fb_sage()) {
         /* SYRUP: a drip in the bar's right end, where Femboy has its heart */
         int x = FR_X + FR_W - 16;
         if(bar0_y1 >= 0 && fb_empty(x - 3, FR_Y, x + 15, FR_Y + 14, 0x0000)) {
@@ -1948,8 +1958,12 @@ static void fb_frame(int nsel)
     if(bar0_y1 >= 0) {
         /* the heart: 8 columns in from the bar's right end, if nothing is there */
         int hx = FR_X + FR_W - 17, hy = FR_Y + 7;
-        bool heart = fb_empty(hx - 3, hy - 2, hx + 11, hy + 9, 0x0000);
-        if(heart) fb_add(hx, hy, 9, 8, fb_heart_c, fb_heart9);
+        if(fb_sage()) {                 /* GREATSAGE: the form he has now */
+            sage_form_t const *f = sage_form();
+            hx = FR_X + FR_W - 22;
+            if(fb_empty(hx - 3, FR_Y + 2, hx + 18, FR_Y + 19, 0x0000)) { fb_add(hx, FR_Y + 4, 16, 14, f->c[0], f->a); fb_add(hx, FR_Y + 4, 16, 14, f->c[1], f->b); }
+        }
+        else if(fb_empty(hx - 3, hy - 2, hx + 11, hy + 9, 0x0000)) fb_add(hx, hy, 9, 8, fb_heart_c, fb_heart9);
         /* the splash line, ending 8 columns left of the heart (on HOME: right of its title) */
         if(fb_splash_w) {
             int sx = hx - 8 - fb_splash_w, sy = FR_Y + 6;
@@ -1986,14 +2000,16 @@ static void fb_row(uint16_t *dst, uint16_t const *src, int x0, int y, int a, int
     int r = y - fb_cy;
     if(fb_cw && r >= 0 && r < fb_ch) {
         static uint8_t const top[4] = { 0x36, 0x7f, 0x7f, 0x3e };   /* bit 6 = column -2 */
+        bool const sage = fb_sage();    /* (GREATSAGE: his staff, gold at both ends) */
+        uint16_t const c = !sage ? fb_cursor_c : r < 3 || r >= fb_ch - 3 ? SAGE_GOLD : SAGE_RED;
         for(int k = -2; k <= fb_cw + 1; k++) {
             int i = fb_cx + k - x0;
             if(i < a || i >= b) continue;
             bool side = k < 0 || k >= fb_cw;
-            bool on = fb_cw == 3 && r < 4 ? (top[r] >> (4 - k)) & 1 : !side;
+            bool on = fb_cw == 3 && r < 4 && !sage ? (top[r] >> (4 - k)) & 1 : !side;
             if(!on && !side && r == 0) { dst[i] = cur_pal->bg; continue; }   /* the notch */
             if(!on || (side && src[i] != 0xffff)) continue;
-            dst[i] = fb_cursor_c;
+            dst[i] = c;
         }
     }
 }
@@ -2003,11 +2019,12 @@ static void fb_row(uint16_t *dst, uint16_t const *src, int x0, int y, int a, int
 void theme_splash(void)
 {
     fb_splash_w = 0;
-    if(!fb_hearts()) return;
-    int w = os_text_width(OSF_SMALL, theme_splash_text);
+    if(!fb_hearts() && !fb_sage()) return;
+    char const *text = fb_sage() ? sage_line() : theme_splash_text;
+    int w = os_text_width(OSF_SMALL, text);
     if(w <= 0 || w > FB_SPW) return;
     drect(0, 0, FB_SPW + 1, FB_SPH + 1, OS_WHITE);
-    os_text(0, 0, OSF_SMALL, OS_BLACK, theme_splash_text);
+    os_text(0, 0, OSF_SMALL, OS_BLACK, text);
     for(int y = 0; y < FB_SPH; y++)
         for(int x = 0; x < FB_SPW; x++) {
             bool on = x < w && gint_vram[DWIDTH * y + x] != OS_WHITE;
@@ -2022,6 +2039,7 @@ void theme_splash(void)
 void theme_key(void)
 {
     fb_splash_w = 0;
+    sage_press();
 }
 
 /* THEME2: 32 bits at a time (two pixels), without breaking aliasing rules */
@@ -2211,7 +2229,7 @@ static void map_span(uint16_t *dst, uint16_t const *src, int i, int e, int bar, 
 }
 
 /* the stretches of a row: [x0, x1) with a surface; -1 = a preview area, copied as it is */
-typedef struct { int16_t a, b; int8_t m; } seg_t;
+/* (seg_t: greatsage.h) */
 #define SEG_MAX (2 * RAW_MAX + 2 * DSP_MAX + 6)
 #define SEG_BEHIND -2          /* (behind_row) */
 static int seg_paint(seg_t *s, int n, int a, int b, int m)
@@ -2237,6 +2255,12 @@ static int seg_paint(seg_t *s, int n, int a, int b, int m)
     return k;
 }
 
+/* GREATSAGE: a row with a gold edge: a bar's next to the page (the Periodic Table has a line of its own there), the first and last of a lit box */
+bool sage_trim(int y)
+{
+    return fb_sage() && (y == bar0_y1 || (y == bar1_y0 && !blk_on) || (!theme_fb_plain && lit_on[y] && !(lit_on[y - 1] && lit_on[y + 1])));
+}
+
 static bool edge_row(int y)
 {
     /* (the bottom one under tabs only: the Periodic Table's signs and Python's row of characters reach up to the bar's first rows) */
@@ -2251,6 +2275,7 @@ static inline bool bar_free(uint16_t const *src, int i, int a, int b)
 {
     return src[i] == 0x0000 && (i == a || src[i - 1] == 0x0000) && (i + 1 >= b || src[i + 1] == 0x0000);
 }
+
 
 __attribute__((optimize("O2")))
 void theme_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y)
@@ -2340,6 +2365,7 @@ again:
             if(rule) for(i = s[k].a < a ? a : s[k].a; i < e; i++) if(p->extras ? bar_free(src, i, a, b) : src[i] == 0x0000) dst[i] = rule;
         }
     }
+    if(p->extras == EX_SAGE) sage_over(dst, src, x0, y, s, ns);
     if(dim) behind_row(dst, src, x0, y);
     if(p->extras) fb_row(dst, src, x0, y, a, b);
 }
@@ -2361,7 +2387,7 @@ static uint32_t row_context(int y)
     for(int k = 0; k < rawn; k++)
         if(y >= rawr[k][1] && y <= rawr[k][3]) { MIXH(rawr[k][0]); MIXH(rawr[k][2]); }
     if(fb_on()) {
-        MIXH(theme_fb_plain); MIXH(edge_row(y)); MIXH(bar_deep(y));
+        MIXH(theme_fb_plain); MIXH(edge_row(y)); MIXH(bar_deep(y)); MIXH(sage_look(y)); MIXH(sage_trim(y));
         for(int k = 0; k < fb_n; k++)
             if(y >= fb_spr[k].y && y < fb_spr[k].y + fb_spr[k].h) {
                 MIXH(fb_spr[k].x); MIXH(y - fb_spr[k].y); MIXH(fb_spr[k].w); MIXH(fb_spr[k].c);
@@ -2517,6 +2543,7 @@ uint16_t theme_grid_colour(void)
 
 #include "offfx.h"
 #include "caret.h"
+#include "slide.h"
 #include "cable.h"
 void __real_dupdate(void);
 void __real_cg_update_rect(int x0, int y0, int x1, int y1);
@@ -2730,6 +2757,7 @@ static void frame_out(void)
     caret_restore();
     if(st_on) return;
     if(show_on) { show_out(); return; }         /* V210SHOW: with a lesson's bar (rows_out and rect_out too) */
+    slide_sent(0, 0, DWIDTH - 1, DHEIGHT - 1);  /* V210GLIDE */
     batt_frame();               /* BAT2: the battery icon of the level last read */
     if(!theme_cur || get_fbuf()) {
         uint16_t const *f = theme_cur ? fbuf : gint_vram;
@@ -2792,7 +2820,8 @@ static void rows_out(int y0, int y1, int x0, int x1)
 {
     if(st_on) return;           /* V200SELFTEST: the panel has the self-test's own page (frame_out and rect_out too) */
     if(show_on) { show_out(); return; }
-    if((theme_cur && !get_fbuf()) || start_due || !anim_rows_ok() || caret_away()) { frame_out(); return; }
+    if((theme_cur && !get_fbuf()) || start_due || !anim_rows_ok() || caret_away() || slide_out()) { frame_out(); return; }
+    slide_sent(x0, y0, x1, y1);
     uint16_t *f = theme_cur ? fbuf : gint_vram;
     if(theme_cur) { dma_transfer_wait(0); theme_present_in(fbuf, y0, y1, x0, x1); }
     caret_frame_part(f, y0, y1, x0, x1);        /* V200CARET: a search's line is typed in its rows */
@@ -2836,6 +2865,7 @@ static void rect_out(int x0, int y0, int x1, int y1)
     if(st_on) return;
     if(show_on) { show_out(); return; }
     batt_frame();               /* BAT2: as dupdate (a status bar sent on its own) */
+    slide_sent(x0, y0, x1, y1);
     if(!theme_cur) {
         if(!off_panel_take()) return;
         __real_cg_update_rect(x0, y0, x1, y1);

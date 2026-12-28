@@ -306,7 +306,7 @@ int cas_menu(cursor_t *c, bool all, void (*behind_)(void))
 
 /*--- VARIABLE in the CAS app: the letters as Calculate lists them, those that stand for something first ---------------------------------------------------*/
 static void letter_name(int i, char *t) { static char const *const s[3] = { "x", "\xe6\x47", "r" }; if(i < 26) { t[0] = m2_shown_letter('A' + i); t[1] = 0; } else strcpy(t, s[i - 26]); }
-static void flat(expr_t const *e, char *t, int size, int width)       /* e on one line, as long as it fits */
+static void flat(expr_t const *e, char *t, int size)        /* e on one line */
 {
     char a[160];
     m2_to_ascii(e, a, sizeof a);
@@ -317,17 +317,15 @@ static void flat(expr_t const *e, char *t, int size, int width)       /* e on on
         t[n++] = *p;
     }
     t[n] = 0;
-    while(n > 3 && os_text_width(OSF_MENU, t) > width) { n--; t[n - 1] = t[n - 2] = '.'; t[n] = 0; }
 }
 bool cas_letters(cursor_t *c, void (*behind_)(void))
 {
     LATE(casapp);
-    enum { VALUE_W = 190 };
     static char const *const known[] = { "", ">0", "<0", "\x12""0", "Integer" };
     int at = 0;
     while(1) {
         popitem_t it[CWD_LETTERS + 1];
-        char name[CWD_LETTERS][16], value[CWD_LETTERS][64];
+        char name[CWD_LETTERS][16], value[CWD_LETTERS][160];
         int id[CWD_LETTERS + 1], n = 0, set = 0;
         for(int pass = 0; pass < 2; pass++) {
             for(int i = 0; i < CWD_LETTERS; i++) {
@@ -342,7 +340,7 @@ bool cas_letters(cursor_t *c, void (*behind_)(void))
                     for(int k = 0; k < d->nargs; k++) { if(k) name[i][l++] = ','; letter_name(d->arg[k], name[i] + l); l += (int)strlen(name[i] + l); }
                     name[i][l++] = ')'; name[i][l] = 0;
                 }
-                if(d->e) flat(d->e, value[i], sizeof value[i], VALUE_W);
+                if(d->e) flat(d->e, value[i], sizeof value[i]);
                 else if(something) snprintf(value[i], sizeof value[i], "%s", cas_assumed[i] < sizeof known / sizeof *known ? known[cas_assumed[i]] : "");
                 id[n] = i;
                 it[n++] = (popitem_t){ name[i], value[i][0] ? value[i] : NULL, POP_RAW };

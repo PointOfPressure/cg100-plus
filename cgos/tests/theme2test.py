@@ -173,11 +173,12 @@ with tempfile.TemporaryDirectory() as st:
 
 def is_dark(p):
     return lum(p['bg']) < lum(p['ink'])
+SAGE = r'Great Sage by \xe8\x80\xe8\x81'         # (GREATSAGE: extras of its own, the last of the dark ones)
 ORDER = ([i for i, (n, p) in enumerate(PAL) if not p.get('ex') and not is_dark(p)]
-         + [i for i, (n, p) in enumerate(PAL) if not p.get('ex') and is_dark(p)]
+         + [i for i, (n, p) in enumerate(PAL) if (not p.get('ex') or n == SAGE) and is_dark(p)]
          + [i for i, (n, p) in enumerate(PAL) if n == 'Syrup'])
 # V200PRIDE: over Syrup the row LGBTQ+ opens the section: Femboy's and Gay's two, then the flags', in palettes[]' order
-PRIDE = [i for i, (n, p) in enumerate(PAL) if p.get('ex') and n != 'Syrup']
+PRIDE = [i for i, (n, p) in enumerate(PAL) if p.get('ex') and n not in ('Syrup', SAGE)]
 WAY = {t: ' DOWN' * (k + (NAMES[t] == 'Syrup')) for k, t in enumerate(ORDER)}
 WAY.update({t: ' DOWN' * (len(ORDER) - 1) + ' OK' + ' DOWN' * k for k, t in enumerate(PRIDE)})
 ALL = ORDER + PRIDE
@@ -242,6 +243,8 @@ def panel(args):
     rc2, _, log2 = run(keys, SIM_THEME=str(t), SIM_PANELCOST='1')
     rows = [tuple(map(int, m)) for m in re.findall(r'^PANEL (\d+) (\d+)$', log2, re.M)]
     return t, keys, rc == rc2 == 0, bad, rows
+COUNTER = not os.environ.get('HOST_NO_COUNTER')        # (a machine that counts no instructions, GitHub's: what a frame costs is not known, in any theme)
+uncounted = 0
 with ThreadPoolExecutor(16) as ex:
     res = list(ex.map(panel, [(t, k) for t in range(N) for k in (SWITCH, TYPING)]))
 for t, keys, ok, bad, rows in res:
@@ -254,10 +257,14 @@ for t, keys, ok, bad, rows in res:
     if not rows: continue
     ins = sum(a for a, _ in rows) / len(rows)
     r = sum(b for _, b in rows) / len(rows)
+    uncounted += not COUNTER
     if keys == TYPING:
         check('%s, typing: only changed rows mapped (%.0f of 224 a frame)' % (nm, r), r <= 60)
-        check('%s, typing: under theme1\'s cost (%.0f < 838,000 instructions a frame)' % (nm, ins), 0 < ins < 838000 * 0.75)
+        if COUNTER: check('%s, typing: under theme1\'s cost (%.0f < 838,000 instructions a frame)' % (nm, ins), 0 < ins < 838000 * 0.75)
     else:
-        check('%s, switching: no dearer than theme1 (%.0f <= 1,330,000 instructions a frame)' % (nm, ins), 0 < ins <= 1330000)
+        # (Great Sage has a picture behind HOME, laid under its icons on every whole frame: 1,563,000 with the finished picture kept, 6,734,000 without)
+        top = 1650000 if nm.startswith('Great Sage') else 1330000
+        if COUNTER: check('%s, switching: no dearer than theme1 (%.0f <= %d instructions a frame)' % (nm, ins, top), 0 < ins <= top)
 
+if uncounted: print("skipped %d: the processor's instruction counter is not here" % uncounted)
 print('passed %d of %d' % (passed, total))

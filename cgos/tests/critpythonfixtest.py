@@ -96,7 +96,7 @@ def memory():
 
 def looks():
     w, p, _ = run('COS NEXTTAB TOOLS 7', FILES)
-    check('looks: Delete: the name ends before the box does', any(t.startswith('averyvery') and t.endswith('...') for _, _, t in w), say(w))
+    check('looks: Delete: the name ends before the box does', any(t.startswith('averyvery') and t.endswith('\\xe5\\x94') for _, _, t in w), say(w))
     check('looks: Delete: nothing at the edge of the box beside it', (p[66:94, 342:352] > 200).all())
     a = run('COS NEXTTAB DOWN', {'BIG.BIN': b'x', 'b.txt': b'abc'})[1]      # (b.txt first, not lit)
     b = run('COS NEXTTAB', FILES)[1]                                        # (b.txt second, not lit)

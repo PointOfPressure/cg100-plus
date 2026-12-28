@@ -4072,6 +4072,7 @@ Body 2	Corps 2
 Body mass	Masse corporelle
 Body mass in	Masse corporelle en
 Boiling or melting, by a heater: What is heated, The substance. ΔH=+q/n, heat=power×time	Ébullition ou fusion, avec un chauffage : Ce qui est chauffé, La substance. ΔH=+q/n, chaleur=puissance×temps
+Bold Maths	Formules en gras
 Bond Enthalpies	Enthalpies de liaison
 Bond Enthalpies (list)	Enth. de liaison
 Bond enthalpies are positive	Les enthalpies de liaison sont positives
@@ -5557,7 +5558,6 @@ Displacement	Élongation
 Displacement = area (below the axis: minus)	Déplacement = aire (sous l'axe : moins)
 Displacement s	Déplacement s
 Displacement: end - start	Déplacement : arrivée - départ
-Dissolve	Dissoudre
 Distance %s to %s=	Distance de %s à %s=
 Distance = area under the graph	Distance = aire sous le graphe
 Distance A to B	Distance de A à B
@@ -7641,10 +7641,13 @@ G(t): with T (ALPHA ÷)	G(t) : avec T (ALPHA ÷)
 G(t): with T (ALPHA ÷),\nor choose X's distribution	G(t) : avec T (ALPHA ÷),\nou choisissez la loi de X
 G(t): with T (ALPHA ÷); a\nconstant to find: K	G(t) : avec T (ALPHA ÷) ; une\nconstante à trouver : K
 G: the centre of mass	G : le centre de masse
+GCSE Biology	Biologie GCSE
+GCSE Chemistry	Chimie GCSE
 GCSE Formulae	Formulaire GCSE
 GCSE Formulae  Database	Formulaire GCSE  Phys-Chimie
 GCSE Maths	Maths GCSE
 GCSE Maths on HOME has the exam's question types. My Subjects in System > CG100+ changes the board	GCSE Maths dans HOME a les types de question de l'examen. Mes matières, dans Paramètres > CG100+, change l'examen
+GCSE Physics	Physique GCSE
 GCSE graphs only slide or reflect	Au GCSE, les graphes ne font que glisser ou se réfléchir
 GCSE: Formulae	GCSE: formules
 Gain × bandwidth	Gain × bande passante
@@ -7777,7 +7780,6 @@ Given: ⑥0 is %s. To show: %s is %s	Donné : ⑥0 est %s. À montrer : %s est %
 Gives	Donne
 Glasses for an Eye	Lunettes pour un œil
 Glasses for an Eye (list)	Lunettes
-Glitch	Parasites
 Go from A along n, at right angles to the plane	Partir de A selon n, perpendiculairement au plan
 Go on year by year	Continuer année par année
 Go to End	Aller à la fin
@@ -9221,6 +9223,7 @@ Its near point	Son punctum proximum
 Its new duration	Sa nouvelle durée
 Its normal	Sa normale
 Its normal: when its equation is\ngiven, to find the letters p, q\nin the curve	Sa normale : quand son équation est\ndonnée, pour trouver les lettres p, q\nde la courbe
+Its notes: Notes on HOME, or HOME's search	Ses notes : Notes sur HOME, ou la recherche
 Its nth power, to prove	Sa puissance n-ième, à démontrer
 Its number of sides	Son nombre de côtés
 Its numbers	Ses nombres
@@ -13728,7 +13731,6 @@ Rigid or lamina	Rigide ou plaque
 Rigid, lamina	Rigide, plaque
 Rigid: it does not bend. Lamina: it is flat, with no thickness	Rigide : il ne plie pas. Plaque : elle est plane, sans épaisseur
 Ring on a string	Anneau sur un fil
-Rings	Anneaux
 Rise of internal energy	Hausse d'énergie interne
 Rises by	Monte de
 Rises to h	Remonte à h
@@ -14230,7 +14232,6 @@ Shown	Démontré
 Shown (below)	Démontré (ci-dessous)
 Shown if %s0	Démontré si %s0
 Shown: stationary there	Démontré : stationnaire là
-Shutter	Obturateur
 Shuttle sort	Tri par insertion (shuttle)
 Shuttle: the next number moves back until it is in place. At most n(n - 1)/2 = %d comparisons	Shuttle : le nombre suivant recule jusqu'à sa place. Au plus n(n - 1)/2 = %d comparaisons
 Side	Côté
@@ -22864,3 +22865,64 @@ It starts again now.	Il redémarre maintenant.
 CG100+'s file is damaged	Le fichier de CG100+ est endommagé
 CG100+'s file is missing	Le fichier de CG100+ manque
 %s is from another version of CG100+	%s vient d'une autre version de CG100+
+TOOLS Key	Touche TOOLS
+Add-in Menu	Menu des add-ins
+Extra Key	Autre touche
+Exit Key	Touche sortie
+Shortcut Keys	Touches rapides
+TOOLS on Casio's HOME opens	TOOLS sur le HOME de Casio ouvre
+Extra key on Casio's HOME	Autre touche sur le HOME de Casio
+Exit to Casio's HOME	Sortie vers le HOME de Casio
+What TOOLS opens on Casio's HOME	Ce que TOOLS ouvre sur le HOME de Casio
+Hold it down for the add-in menu	Maintenez-la pour le menu des add-ins
+On Casio's HOME it does what TOOLS does	Sur le HOME de Casio : comme TOOLS
+TOOLS always works too	TOOLS marche toujours aussi
+From any page straight to Casio's HOME	De toute page au HOME de Casio
+Leaves CG100+ from any page	Quitte CG100+ depuis toute page
+Your work is saved	Votre travail est enregistré
+#You see (test added)\tIt is	#On voit (réactif ajouté)\tC'est
+#Bromine water	#Eau de brome
+Orange to colourless\tAlkene	Orange à incolore\tAlcène
+#Tollens', warm	#Tollens, à chaud
+Silver mirror\tAldehyde	Miroir d'argent\tAldéhyde
+#Fehling's, warm	#Fehling, à chaud
+Blue to brick-red solid\tAldehyde	Bleu à solide rouge brique\tAldéhyde
+#NaHCO₃ solution	#Solution de NaHCO₃
+Fizzes\tCarboxylic acid	Effervescence\tAcide carboxylique
+#Acidified K₂Cr₂O\xe5\xd7, warm	#K₂Cr₂O\xe5\xd7 acidifié, à chaud
+Orange to green\tPrimary or sec. alcohol	Orange à vert\tAlcool prim. ou sec.
+Orange to green\tAldehyde	Orange à vert\tAldéhyde
+Stays orange\tTertiary alcohol, ketone	Reste orange\tAlcool tert., cétone
+#NaOH warm, HNO₃, then AgNO₃	#NaOH à chaud, HNO₃, puis AgNO₃
+White solid\tChloroalkane	Solide blanc\tChloroalcane
+Cream solid\tBromoalkane	Solide crème\tBromoalcane
+Yellow solid\tIodoalkane	Solide jaune\tIodoalcane
+#HNO₃, then AgNO₃	#HNO₃, puis AgNO₃
+White, dissolves in dil. NH₃\tCl⁻	Blanc, soluble dans NH₃ dil.\tCl⁻
+Cream, dissolves in conc. NH₃\tBr⁻	Crème, soluble dans NH₃ conc.\tBr⁻
+Yellow, does not dissolve\tI⁻	Jaune, insoluble\tI⁻
+#HCl, then BaCl₂	#HCl, puis BaCl₂
+White solid\tSO₄²⁻	Solide blanc\tSO₄²⁻
+#Dilute acid	#Acide dilué
+Fizzes, limewater goes cloudy\tCO₃²⁻	Gaz qui trouble l'eau de chaux\tCO₃²⁻
+#Warm with NaOH	#Chauffer avec NaOH
+Gas turns damp red litmus blue\tNH₄⁺	Gaz: tournesol rouge bleuit\tNH₄⁺
+#Red litmus paper	#Papier tournesol rouge
+Goes blue\tOH⁻	Bleuit\tOH⁻
+#Dilute H₂SO₄	#H₂SO₄ dilué
+White solid\tBa²⁺, Sr²⁺	Solide blanc\tBa²⁺, Sr²⁺
+Green solid\tFe²⁺	Solide vert\tFe²⁺
+Brown solid\tFe³⁺	Solide brun\tFe³⁺
+Blue solid\tCu²⁺	Solide bleu\tCu²⁺
+White, dissolves in excess\tAl³⁺	Blanc, soluble dans l'excès\tAl³⁺
+White, stays in excess\tMg²⁺	Blanc, reste dans l'excès\tMg²⁺
+Faint white solid\tCa²⁺	Léger solide blanc\tCa²⁺
+Blue-green solid\tCu²⁺	Solide bleu-vert\tCu²⁺
+Brown solid, fizzes\tFe³⁺	Solide brun, effervescence\tFe³⁺
+White solid, fizzes\tAl³⁺	Solide blanc, effervescence\tAl³⁺
+#Excess NH₃	#NH₃ en excès
+Deep blue solution\tCu²⁺	Solution bleu foncé\tCu²⁺
+Organic Tests	Tests organiques
+Tests for Ions	Tests des ions
+Casio's apps	Applis Casio
+Your files are still there.	Vos fichiers sont toujours là.

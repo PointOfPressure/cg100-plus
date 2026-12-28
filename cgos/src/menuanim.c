@@ -20,6 +20,7 @@
    and on its way to the last row. No time for two steps: the row jumps, as without animations. */
 #include "os.h"
 #include "settings.h"
+#include "greatsage.h"
 #include "theme.h"
 #include "menuanim.h"
 #include "math2d.h"
@@ -560,16 +561,22 @@ static bool lit_beside(uint16_t const *f, uint16_t c, int y0, int y1, box_t *a, 
     return true;
 }
 
-/* b's corners in this frame (now) or the last one: on each of its first rows, the columns before its colour c starts */
-static void corners(uint16_t const *f, bool now, box_t const *b, uint16_t c, int16_t *in)
+/* b's corners in this frame (now) or the last one: on each of its first rows, the columns before its colour c starts.
+   GREATSAGE: its gold edges are of the box too, and were not found by the colour */
+static void corners(uint16_t const *f, bool now, box_t *b, uint16_t c, int16_t *in)
 {
+    int const gold = sage_on() ? SAGE_TRIM : c, mid = (b->x0 + b->x1) / 2;
+    if(gold != c) {
+        if((now ? anim_row(f, b->y0 - 1) : was + W * (b->y0 - 1))[mid] == gold) b->y0--;
+        if(b->y1 < H - 1 && (now ? anim_row(f, b->y1 + 1) : was + W * (b->y1 + 1))[mid] == gold) b->y1++;
+    }
     int half = (b->x1 - b->x0) / 2, high = (b->y1 - b->y0 + 1) / 2;
     for(int k = 0; k < ROUND; k++) {
         in[k] = 0;
         if(k >= high || (k && !in[k - 1])) continue;
         uint16_t const *p = (now ? anim_row(f, b->y0 + k) : was + W * (b->y0 + k)) + b->x0;
         int x = 0;
-        while(x < half && p[x] != c) x++;
+        while(x < half && p[x] != c && p[x] != gold) x++;
         /* (a corner only gets smaller; a row without the colour is a picture's) */
         if(x == half) x = k ? in[k - 1] : 0;
         in[k] = (int16_t)(k && x > in[k - 1] ? in[k - 1] : x);
@@ -580,18 +587,22 @@ static bool home_tiles(uint16_t const *f, sel_t *g, int y0, int y1)
 {
     if(os_cur_app >= 0 || dims || !home_was.x1 || !home_box.x1 || !memcmp(&home_was, &home_box, sizeof home_box)) return false;
     if(meets(&home_was, &home_box)) return false;
-    /* only the two tiles changed (and Femboy Dark's stars in the status bar): HOME didn't scroll */
+    /* only the two tiles changed (and Femboy Dark's stars in the status bar): HOME didn't scroll. GREATSAGE: and in the picture
+       behind it his eyes, that follow the tile, and a hair of his: no more rows than those are */
+    int more = sage_on() ? 45 : 0;
     for(int y = y0 < PY0 ? PY0 : y0; y <= y1; y++) {
         if(d1[y] < 0) continue;
         bool a = y >= home_was.y0 && y <= home_was.y1, b = y >= home_box.y0 && y <= home_box.y1;
-        if(!a && !b) return false;
         int l = a && b ? home_was.x0 < home_box.x0 ? home_was.x0 : home_box.x0 : a ? home_was.x0 : home_box.x0;
         int r = a && b ? home_was.x1 > home_box.x1 ? home_was.x1 : home_box.x1 : a ? home_was.x1 : home_box.x1;
-        if(d0[y] < l || d1[y] > r) return false;
+        if((!a && !b) || d0[y] < l || d1[y] > r) {
+            if(!more--) return false;
+            g->moved = true;
+        }
     }
     g->a = home_was;
     g->b = home_box;
-    g->fill = anim_row(f, home_box.y0)[(home_box.x0 + home_box.x1) / 2];
+    g->fill = anim_row(f, home_box.y0 + sage_on())[(home_box.x0 + home_box.x1) / 2];     /* (GREATSAGE: under the gold) */
     corners(f, true, &g->b, g->fill, g->cb);
     corners(f, false, &g->a, g->fill, g->ca);
     return true;
@@ -669,7 +680,7 @@ static bool ring_find(uint16_t const *f, sel_t *g)
     g->b = ring;
     g->ring = ring_px;
     if(!ring_px) {
-        box_t const *a = &g->a, *b = &g->b;
+        box_t *a = &g->a, *b = &g->b;
         if(meets(a, b)) return false;
         int m = (b->x0 + b->x1) / 2;
         corners(f, true, b, anim_row(f, b->y0)[m], g->cb);
@@ -1303,7 +1314,7 @@ static int kind(void)
     return r;
 }
 
-bool eq_types_something(int k);         /* equation.c: a key that types */
+bool eq_types_something(int k);         /* popup.c: a key that types */
 static bool arrow(int k) { return k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT || k == K_PGUP || k == K_PGDOWN; }
 static bool moves(int k)
 {

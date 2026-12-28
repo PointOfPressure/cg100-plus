@@ -35,7 +35,7 @@ extern bopti_image_t const img_calc_status;
 #define RED 0xf800
 #define ROWS 5
 
-bool eq_types_something(int k);         /* equation.c: a key that types */
+bool eq_types_something(int k);         /* popup.c: a key that types */
 bool stat_list_no(int *l, char const *title, void (*behind)(void));     /* stat.c */
 extern bool stat_list_stay;
 

@@ -9,7 +9,7 @@ Check a note, or a folder, and get a picture of every screen of it:
     cgos/tools/notes.py check cgos/notes/physics/3.6.1.3-shm.md
 
 It prints what is wrong with the line's number, and writes cgos/notes/build/SUBJECT-NAME.png. **Look at the picture.** More: --cover (the answers
-covered), --theme OLED, --theme Amber, --board edexcel, --no-picture. WRONG must be mended. A WARNING is only worth a look.
+covered), --theme OLED, --theme Amber, --letters small, --letters large, --board edexcel, --no-picture. WRONG must be mended. A WARNING is only worth a look.
 
 ## Rules
 
@@ -34,6 +34,9 @@ covered), --theme OLED, --theme Amber, --board edexcel, --no-picture. WRONG must
 | cgos/notes/physics | Physics | aqa |
 | cgos/notes/computing | Computer Science | aqa |
 | cgos/notes/gcse | GCSE Maths (Higher) | aqa, edexcel |
+| cgos/notes/gcsebio | GCSE Biology (Higher; Combined Science marked) | aqa |
+| cgos/notes/gcsechem | GCSE Chemistry (the same) | aqa |
+| cgos/notes/gcsephys | GCSE Physics (the same) | aqa |
 
 One file is one topic: what a student would revise in one go, about 200 to 600 words and 3 to 10 screens. The file's name is the topic's number and a
 short name: 3.6.1.3-shm.md. A new file is all it takes. There is no list to add it to.
@@ -59,6 +62,9 @@ short name: 3.6.1.3-shm.md. A new file is all it takes. There is no list to add 
 Where the boards differ, name them, with a comma between: "ref: aqa 3.6.1.3, edexcel 5.1". The same goes for group: and option:. A value without a board
 is for the boards not named. (So a comma can't be in a ref: or a group:.)
 
+A required practical is a topic of its own: "ref: RP7", "group: Required practicals", the file RP7-short-name.md. They stand last in the subject, RP1 to RP12, and
+"required practical 7", "practical 7" and "rp7" find it. What the practical is about stays in its own topic: link both ways.
+
 Numbers that start with 0 are for what goes with no topic, and stand first in the list without their number: 0.1 command words, 0.2 maths skills,
 0.3 practical questions.
 
@@ -74,6 +80,7 @@ Numbers that start with 0 are for what goes with no topic, and stand first in th
 | ! text | A red cross: a usual mistake |
 | > text | A line at its left: a statement to know as it stands |
 | **words** | Bold: the key words. "Cover the Answers" covers them |
+| **$x=2$**, **$$x=2$$** | A formula that is covered too: the result of an example. Without "Cover the Answers" it looks as it does without the stars |
 | Word :: what it means | A definition. Its meaning is covered as a whole |
 | $a=F/m$ | Maths in a line |
 | $$a=-ω^2x$$ | Maths on a line of its own |
@@ -85,8 +92,50 @@ An empty line is a small gap. Every line of the file is a line on the page, whic
 
 **Characters.** Write Greek, ², ₂, ⁻¹, ×, ÷, ±, √, ≤, →, ⇌, °, Δ as they are: H₂SO₄, m s⁻¹, 10⁻³. The check names one the calculator doesn't have.
 
-**Maths** between $ signs: use it for fractions, roots, integrals, sums, matrices and anything with a bar. In a line of words it is drawn small, on a line of
-its own ($$) large; a formula too wide for the page is drawn small too, and reported if that isn't enough. x² + 3x − 4 = 0 is fine as plain text.
+### Maths is drawn
+
+Maths looks as it does in a printed book: letters slanted, numbers and names (sin, ln, lim) upright, + and = with room round them. All of that comes by itself; what is typed is in
+the table below. Names of more than one letter are upright too: v_(max), pH, E_(total). Typed out in a line of words it is very hard to follow, so:
+
+- **Drawn**, between $ signs: every fraction, root, integral, sum, matrix and column vector, every derivative dy/dx, every power that isn't one plain digit, and
+  every step that is worked out.
+- **Plain text**: single letters and numbers in a sentence, x = 3, units (m s⁻¹), H₂SO₄, 3 × 10⁸.
+- **One step a line.** The words say what was done, the line under them ($$) shows it. Not three steps with = between them in one row.
+- Steps that begin with = stand under each other, their = signs in one column, also with words between them. A heading, a drawing, a table, a link or a $$ line that
+  doesn't begin with = ends the column.
+
+Bad:
+
+    3. ∫ 2u/(1 + u) du = ∫ (2 − 2/(1 + u)) du
+    4. = [2u − 2 ln|1 + u|] from 0 to 2
+    5. = **4 − 2 ln 3**
+
+Good:
+
+    3. Divide:
+    $$∫_0^2 (2u)/(1+u)*du=∫_0^2 (2-2/(1+u))*du$$
+    4. Integrate:
+    $$=[2u-2ln(1+u)]_0^2$$
+    5. Put the ends in:
+    $$=4-2ln(3)$$
+
+![The same five lines, typed out and drawn](shots/v210typeset/bad-good.png)
+
+The check has a WARNING, with the line's number, for maths that is typed out: a / between letters or brackets, ∫ or √ outside $ signs, ½e²ˣ, more than one = in a line. It
+leaves units (m/s), and/or and dates alone. It is sometimes wrong: then leave the line as it is.
+
+Five formulas can be read but are drawn as something else, and the check has a WARNING for them too:
+
+- What stands straight after a fraction goes under its line: 2/3x is 2/(3x), and so are words, a/b "and" r. Write 2/3*x and a/b*" and "*r. The same after [..]: [H⁺]/[HA]*", "*pK_a.
+- |a/b| comes apart at the line. Write abs(a/b).
+- 5*6 is drawn with nothing between the numbers. Write 5×6.
+- What stands straight before a fraction goes on top of it: "at "1/c and lim_(x→0) y/x. Write "at "*1/c and lim_(x→0) (y/x).
+- root(3-x,3) is the (3 − x)th root of 3: the index comes first. Write root(3,3-x).
+
+Words in a formula need their own spaces, inside the quotes: x=1" or "x=2.
+
+In a line of words maths is small, on a line of its own ($$) large. Steps that are too wide are all drawn small, and one that still is goes on in the next row, before an = or a +.
+A formula in a line of words can't go on: the check reports it. A page turn never cuts a formula, a line or a table's row: what doesn't fit is on the next page.
 
 | Written between $ signs | Drawn |
 |---|---|
@@ -95,12 +144,20 @@ its own ($$) large; a formula too wide for the page is drawn small too, and repo
 | dy/dx, d^2*y/dx^2 | Each one fraction |
 | x^2, e^(-kt), u_n, u_(n+1) | Raised, lowered. z* with nothing behind it to multiply: the conjugate |
 | sqrt(x), √(x), root(3,x) | Roots |
-| int(f(x),a,b), sum(x_i,i,1,n) | An integral over x, a sum, with their ends. Any other integral with its sign: ∫y*dx/dt*dt |
+| ∫_0^2 u*du, ∑_(r=1)^n r^2, ∏_(k=1)^n k | The large sign with its ends. An end longer than one letter or number in brackets: ∫_0^(π/2). Without ends: ∫y*dx/dt*dt |
+| int(f,u,0,2), int(f,u), int(f,0,2) | The same: f by u from 0 to 2; without ends; by x |
+| sum(r^2,r,1,n) | The sum of r² for r = 1 to n |
+| [x^3/3]_0^2 | What is left after integrating: square brackets, the ends at their right |
 | lim(h→0, f(h)) | lim, with h→0 under it |
+| abs(a/b) | Bars as high as what is between them |
+| col(1,2,3), col([[1,2],[3,4]]) | A column vector, or a matrix, in round brackets |
+| cases([[x^2,x<0],[2x,x>=0]]) | One brace, a row for each case: the value, then when |
+| "if", "m s⁻¹" | Words and units inside a formula: upright, with a space round them |
+| ≠ ≈ ≤ ≥ ≡ ⇒ ⇔ → ± | As they are, or <> <= >= |
 | [[1,2],[3,4]] and [[1],[2]] | A matrix, a row in each inner bracket; a column. Up to 36 numbers. A fraction before it: 1/16*[[1,2],[3,4]], with the * |
 | det([[a,b],[c,d]]) | The same between bars. det(A-λI), of anything else: the word det |
 | bar(x), bar(A·B) | A line over it: a mean, NOT |
-| vec(a) | A line under it: a vector, as written by hand |
+| vec(a) | Bold and upright: a vector, as print has it (with Smooth Text off: a line under it, as written by hand) |
 | dot(x), ddot(x) | One dot, two dots over it |
 | abs(x), P(A\|B), f'(x), (a, b) | As they are written |
 | theta, pi, ω, λ, ·, ⊕, ∩, ≤, → | Greek by name or as it is, and signs |
@@ -190,7 +247,7 @@ is centred or ends at its place). Only these colours: they are right in every th
 |---|---|
 | text x y "words" | Small letters; y is their middle |
 | label x y tox toy "words" | A name with a thin line to what it names. "Cover the Answers" makes it a question mark, OK brings back one after the other. Use it for everything a student has to be able to name |
-| math x y "F=ma" | Maths as between $ signs. It is large: text is usually better |
+| math x y "F=ma" | Maths as between $ signs. It is large: text is usually better. y is the top of an ordinary letter: a fraction starts about 12 above it and ends about 36 below, so 48 from one to the next |
 | num x y "T = " number figures "s" | A number that is worked out, to so many significant figures |
 | cap words | The caption under the drawing. It wraps, and has ** for bold. No quotes |
 
@@ -238,9 +295,12 @@ Letters are capitals, A to Z; x is only for plot. A drawing can have steps, or s
 ## The files
 
 `cgos/tools/notes.py build DIR` packs the notes for the calculator, one file a subject, so that nobody carries a subject they don't take: CGNMATHS.CGP, CGNFURTH.CGP,
-CGNBIO.CGP, CGNCHEM.CGP, CGNPHYS.CGP, CGNCS.CGP, CGNGCSE.CGP. A subject without notes gets no file. `--notes FOLDER` takes notes from another folder too, `--sizes` says what
-each takes. What draws, lists and searches them is one part, CGNOTES.CGP, which `./build.sh cgos` makes. While the notes are being written no build makes the subjects' files
-and no installer is told of the part.
+CGNBIO.CGP, CGNCHEM.CGP, CGNPHYS.CGP, CGNCS.CGP, CGNGCSE.CGP, CGNGBIO.CGP, CGNGCHEM.CGP, CGNGPHYS.CGP. A subject without notes gets no file. `--notes FOLDER` takes notes from another folder too, `--sizes` says what
+each takes. What draws, lists and searches them is one part, CGNOTES.CGP.
+
+`./build.sh cgos` makes all of these beside CGOS.g3a and lists them in parts.json, each with its subject: whoever takes the subject gets its notes. So a changed note is on
+the calculator with the next build, and a new subject needs its folder here, its lines in `tools/notes.py` and its entry in `cgos/parts-info.json`.
+`tests/v210notesbuildtest.py` says when one is missing or old.
 
 **To try them** in the simulator, as on a calculator that has the files:
 
@@ -271,7 +331,7 @@ subject is read once, in a moment without keys after the search is opened; a blo
 ## Keys
 
 UP and DOWN go through the page and choose a drawing or a link on the way; LEFT and RIGHT work the chosen drawing, else they turn the page. OK opens a link, starts and
-stops movement, goes to the next slider, and with the answers covered brings back the next one. TOOLS has Contents, Cover the Answers, Find and Text Size. BACK leaves.
+stops movement, goes to the next slider, and with the answers covered brings back the next one. TOOLS has Contents, Cover the Answers, Find, Text Size and Bold Maths. BACK leaves.
 
 ## What it was chosen over
 

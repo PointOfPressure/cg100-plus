@@ -33,7 +33,8 @@ def main():
         b = base.get(n)
         # (ref_index.py: checks that need the real OS's frames, on a machine that can't have them: neither passed nor failed)
         skipped = sum(map(int, re.findall(r'^skipped (\d+):', text, re.M)))
-        worse = b is not None and (tot - got > b[1] - b[0] if skipped else got < b[0] or tot < b[1])
+        # (a check that fails is one too many also when the suite got new ones that pass)
+        worse = b is not None and (tot - got > b[1] - b[0] or not skipped and (got < b[0] or tot < b[1]))
         note = '%s/%s.left' % (OUT, n)
         left = open(note).read().split('\n')[:-1] if os.path.exists(note) else []
         bad |= worse or bool(left)

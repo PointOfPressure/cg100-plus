@@ -94,7 +94,7 @@ check('fit: the toggle starts at x %d, the menu font has %d px cells (Full Scree
 
 STATES = [('Student, the top', CG, SIM, {}),
           ('Student, the last row lit', CG + ' UP UP', SIM, {}),
-          ('Power-off Style Casio', CG + ' DOWN DOWN OK OK 6 BACK', SIM, {}),
+          ('Power-off Style Casio', CG + ' DOWN DOWN OK OK 4 BACK', SIM, {}),
           ('Power-off Style Your Screen', CG + ' DOWN DOWN OK OK 2 BACK', SIM, {}),
           ('Animations on, slow', CG + ' UP UP UP UP', SIM, {'SIM_MENUANIM': '3', 'SIM_ANIMSPEED': '2', 'SIM_STARTANIM': '4'}),
           ('Battery Settings', BAT, SIM, {'x0': 18}),

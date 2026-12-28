@@ -18,6 +18,8 @@
 #include "lang.h"
 #include "cost.h"
 #include "chars_own.h"
+#include "slide.h"
+#include "os.h"
 #include <gint/display.h>
 #include <stddef.h>
 #include <string.h>
@@ -336,6 +338,51 @@ int os_text_raw(int x, int y, osfont_t font, uint16_t color, char const *str)
 int os_text_raw_width(osfont_t font, char const *str)
 {
     return run(0, 0, font, 0, str, 0);
+}
+
+/* V210GLIDE (slide.h) */
+#define CUT(f) ((f) == OSF_MENU || (f) >= OSF_MATH ? "\xe5\x94" : "...")
+static int fit(osfont_t f, char const *s, int w)        /* the bytes of s that leave room for the dots; -1: all of it fits. (once along it: a held arrow draws eight of them a frame) */
+{
+    int const gap = f == OSF_LARGE ? 2 : 0, d = run(0, 0, f, 0, CUT(f), 0) + gap;
+    int n = 0, cut = 0, at = -gap;
+    while(1) {
+        if(at + d <= w) cut = n;
+        if(at > w) return cut;
+        uint8_t const c = (uint8_t)s[n];
+        if(!c) return -1;
+        if(c < 0x7f && f < OSF_MATH) { at += prop_char(0, 0, &fonts[f], c, 0, 0); n++; continue; }
+        int const k = (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[n + 1] ? 2 : 1;
+        char const one[3] = { s[n], k > 1 ? s[n + 1] : 0, 0 };
+        at += run(0, 0, f, 0, one, 0) + gap;
+        n += k;
+    }
+}
+static void cut_at(char *out, int size, osfont_t f, char const *s, int n)
+{
+    if(n < 0) { n = (int)strlen(s); if(n > size - 1) n = size - 1; memmove(out, s, (size_t)n); out[n] = 0; return; }
+    if(n > size - 4) n = size - 4;
+    while(os_extras && n && s[n - 1] == ' ' && !(n > 1 && (uint8_t)s[n - 2] >= 0xe5)) n--;    /* (a character's second byte may be a space's) */
+    memmove(out, s, (size_t)n);
+    strcpy(out + n, CUT(f));
+}
+void text_cut(char *out, int size, osfont_t f, char const *s, int w) { cut_at(out, size, f, s, fit(f, s, w)); }
+int row_fit_raw(int x, int y, osfont_t f, uint16_t c, char const *s, int w, int how)
+{
+    char t[160];
+    int const n = fit(f, s, w);
+    if(n < 0) return os_text_raw(x, y, f, c, s);
+    if(how) SLIDE(slide_line)(x, y, f, c, s, w, 0, how, NULL);
+    cut_at(t, sizeof t, f, s, n);
+    return os_text_raw(x, y, f, c, t);
+}
+int row_fit(int x, int y, osfont_t f, uint16_t c, char const *s, int w, int how)
+{
+    char const *t = TR(s);
+#ifdef M2_HOST
+    if(sim_lang_log) sim_lang_log(x, y, f, s, t);
+#endif
+    return row_fit_raw(x, y, f, c, t, w, how);
 }
 
 int os_text_height(osfont_t font)

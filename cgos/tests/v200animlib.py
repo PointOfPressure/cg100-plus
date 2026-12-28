@@ -58,14 +58,28 @@ def run(keys, style=1, theme='Light', full=True, shots=False, store=None, files=
     return r
 
 
-OFF_STYLES = ['Off', 'CG100+', 'Casio', 'Your Screen', 'Theme', 'Minimal', 'Name', 'Your Own File']
-EFFECTS = ['CRT', 'Fade', 'Shutter', 'Dissolve', 'Glitch', 'Rings']
+OFF_STYLES = ['Off', 'CG100+', 'Casio', 'Your Screen', '(Theme, gone)', '(Minimal, gone)', 'Name', 'Your Own File']     # (V210OFF)
+EFFECTS = ['CRT', 'Fade']
 STARTS = ['Your Screen', 'CG100+', 'Fade', 'CRT', 'Your Own File']
 
 
 def owner(name='Alex Morgan', org=''):
     """the simulator's User Name file"""
-    return {'CG100P.USR': name.encode().ljust(20, b'\0') + org.encode().ljust(20, b'\0')}
+    return {'CG100P.USR': casio(name).ljust(20, b'\0') + casio(org).ljust(20, b'\0')}
+
+
+ACCENTS = ' ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏ ÑÒÓÔÕÖØÙÚÛÜ'        # Casio's page E5, the small ones E6 (tools/langlist.py)
+
+
+def casio(s):
+    """a text in Casio's codes"""
+    b = b''
+    for c in s:
+        if c == 'ß': b += b'\xe6\x1f'
+        elif c != ' ' and c in ACCENTS: b += bytes([0xe5, ACCENTS.index(c)])
+        elif ord(c) > 127: b += bytes([0xe6, ACCENTS.index(c.upper())])
+        else: b += c.encode()
+    return b
 
 
 def frames(keys, theme='Light', style=1, effect=0, start=0, files=None, **env):

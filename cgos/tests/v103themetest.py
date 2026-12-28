@@ -25,7 +25,7 @@ Question, the tour, the crash screen, Version and Licence, Calculate's Tools, Se
     real OS's frame with CG100+ on in Light, in Dark and in OLED (the frame in Casio's colours,
     SIM_THEMECHECK), and with Question off HOME (the other HOME layout).
 Prints 'passed N of M'."""
-import io, os, re, subprocess, sys, tempfile, shutil, colorsys
+import io, multiprocessing, os, re, subprocess, sys, tempfile, shutil, colorsys
 import scratch
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -93,9 +93,12 @@ def lin(v):
     return np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
 
 
+LIN = lin(np.arange(256))
+
+
 def lum(a):
-    a = np.asarray(a, dtype=np.float64)
-    l = lin(a)
+    a = np.asarray(a)
+    l = LIN[a] if a.dtype.kind in 'iu' else lin(a.astype(np.float64))
     return 0.2126 * l[..., 0] + 0.7152 * l[..., 1] + 0.0722 * l[..., 2]
 
 
@@ -217,14 +220,12 @@ jobs = [(n, t) for n in S for t in ['Light'] + DARK]
 def render(j):
     n, t = j
     keys, extra, store, kinds = S[n]
-    im, err = run(keys, dict(extra, SIM_THEME=t), store)
-    log = ''
-    if t != 'Light':
-        fd, path = tempfile.mkstemp()
-        os.close(fd)
-        run(keys, dict(extra, SIM_THEME=t, SIM_THEMECHECK='1', SIM_THEMELOG=path), store)
-        log = open(path).read()
-        os.unlink(path)
+    if t == 'Light': return j, run(keys, dict(extra, SIM_THEME=t), store)[0], ''
+    fd, path = tempfile.mkstemp()
+    os.close(fd)
+    im, err = run(keys, dict(extra, SIM_THEME=t, SIM_THEMECHECK='2', SIM_THEMELOG=path), store)      # (V210GHFAST: one run for the frame and the check)
+    log = open(path).read()
+    os.unlink(path)
     return j, im, log
 
 
@@ -234,7 +235,12 @@ shutil.rmtree(FILES, ignore_errors=True)
 
 
 def near(im, c, tol=0):
-    return np.all(np.abs(im - rgb(c)) <= tol, axis=-1)
+    r, g, b = rgb(c)                   # (channel by channel: numpy is slow along an axis of three)
+    return (np.abs(im[..., 0] - r) <= tol) & (np.abs(im[..., 1] - g) <= tol) & (np.abs(im[..., 2] - b) <= tol)
+
+
+def all3(m):
+    return m[..., 0] & m[..., 1] & m[..., 2]
 
 
 def neighbours(mask, diag=True):
@@ -258,7 +264,7 @@ def dilate(mask, r):
 def white_inside(L):
     """Light pixels white with their four neighbours white (rows below the status bar): a page's or a
     popup's inside, never dimmed (the dots are every other pixel) nor thin text"""
-    w = np.all(L >= 240, axis=-1)
+    w = all3(L >= 240)
     m = w.copy()
     m[1:, :] &= w[:-1, :]; m[:-1, :] &= w[1:, :]; m[:, 1:] &= w[:, :-1]; m[:, :-1] &= w[:, 1:]
     m[:24, :] = False
@@ -266,13 +272,14 @@ def white_inside(L):
     return m
 
 
-bad = {k: [] for k in ('pt_lit', 'pt_page', 'pt_contrast', 'pop_body', 'pop_behind', 'edge', 'clip', 'text', 'light_tags')}
-missing = []
-for n, (keys, extra, store, kinds) in S.items():
+KINDS = ('pt_lit', 'pt_page', 'pt_contrast', 'pop_body', 'pop_behind', 'edge', 'clip', 'text', 'light_tags')
+
+
+def judge(n):
+    """what is wrong on that screen, in all themes: ({kind: [...]}, [what did not run])"""
+    kinds, bad, missing = S[n][3], {k: [] for k in KINDS}, []
     L, _ = R[(n, 'Light')]
-    if L is None:
-        missing.append(n)
-        continue
+    if L is None: return bad, [n]
     tags = sum(int(near(L, c).sum()) for c in (0x0040, 0x0060, 0xff9f, 0x0080, 0x00a0, 0x00c0, 0xfebf))
     if tags and 'photo' not in kinds.split():     # (an element's photo has every colour)
         bad['light_tags'].append('%s %d' % (n, tags))
@@ -286,27 +293,27 @@ for n, (keys, extra, store, kinds) in S.items():
         sel, bg, ink = rgb(p['sel']), rgb(p['bg']), rgb(p['ink'])
         is_sel = near(im, p['sel'], 2)
         is_bg = near(im, p['bg'], 2)
-        same = np.all(im == L, axis=-1)            # a picture in its own colours (a photo, a theme card)
+        same = all3(im == L)            # a picture in its own colours (a photo, a theme card)
         tag = '%s / %s' % (t, n)
         if 'pt' in kinds.split():
             area = slice(24, 191)
             k = int(is_sel[area].sum())
             if k:
                 bad['pt_lit'].append('%s: %d px' % (tag, k))
-            Lb = np.all(L[area] <= 8, axis=-1)     # Casio's black page
+            Lb = all3(L[area] <= 8)     # Casio's black page
             pl = lum(im[area][Lb])
             if pl.size and np.median(pl) > 0.2:
                 bad['pt_page'].append('%s: page lum %.2f' % (tag, np.median(pl)))
             # every edge between Casio's white or black and another colour keeps its contrast
             a, b = L[area, :-1], L[area, 1:]
             A, B = im[area, :-1], im[area, 1:]
-            ext = lambda x: np.all(x >= 240, axis=-1) | np.all(x <= 8, axis=-1)
+            ext = lambda x: all3(x >= 240) | all3(x <= 8)
             diff = np.any(np.abs(a - b) > 24, axis=-1) & (ext(a) | ext(b))
             cl = cr(lum(a), lum(b))
             ct = cr(lum(A), lum(B))
             # text (Casio's white on a tile or the page): its own contrast or 4.5; a tile's edge on the
             # black page (a shape): Casio's 3:1 or near it
-            text = np.all(a >= 240, axis=-1) | np.all(b >= 240, axis=-1)
+            text = all3(a >= 240) | all3(b >= 240)
             need = np.where(text, np.minimum(cl, 4.5) - 0.15, np.minimum(cl, 3) - 0.4)
             weak = diff & (cl >= 3) & (ct < need)
             if weak.sum():
@@ -338,6 +345,8 @@ for n, (keys, extra, store, kinds) in S.items():
         stray &= L.max(axis=-1) - L.min(axis=-1) <= 60      # (V110POLISH: a lit icon's own colour in Casio's picture is no fringe)
         if tag.split(' / ')[0].rsplit(' ', 1)[0] in ('Trans', 'Lesbian', 'Bi', 'Nonbinary', 'Pride'):
             stray[20:24] = stray[190:196] = False         # (V200PRIDE: the bars' edge is the flag, its stripe beside a stripe the lit row's colour)
+        if tag.startswith('Great Sage'):
+            stray &= ~near(im, 0xD567, 2)                  # (GREATSAGE: a lit box has a gold edge: greatsage.h SAGE_TRIM)
         if stray.sum():
             ys, xs = np.nonzero(stray)
             bad['edge'].append('%s: %d px, e.g. %d,%d %s' % (tag, stray.sum(), xs[0], ys[0], im[ys[0], xs[0]].tolist()))
@@ -359,11 +368,21 @@ for n, (keys, extra, store, kinds) in S.items():
                 if len(g) < 12:
                     continue
                 xs = np.nonzero(is_sel[g].any(axis=0))[0]
-                frac = light[g][:, xs.min():xs.max() + 1].mean(axis=0)
+                # (GREATSAGE: its first and last row are the gold edge, not the lit colour, and count as the row's height as in any theme)
+                frac = light[g][:, xs.min():xs.max() + 1].sum(axis=0) / (len(g) + 2 * tag.startswith('Great Sage'))
                 if frac.max() >= 0.8:
                     bad['clip'].append('%s: rows %d-%d: column %d light on %.0f%% of the lit row' % (tag, g[0], g[-1], xs.min() + frac.argmax(), 100 * frac.max()))
         if log.strip():
             bad['text'].append('%s: %s' % (tag, log.strip().splitlines()[0][:160]))
+    return bad, missing
+
+
+bad, missing = {k: [] for k in KINDS}, []
+# (V210GHFAST: minutes of arithmetic for one processor. In processes that have the pictures from this one)
+with multiprocessing.get_context('fork').Pool(os.cpu_count() or 4) as pool:
+    for b, m in pool.imap(judge, S, 1):
+        missing += m
+        for k in KINDS: bad[k] += b[k]
 
 if os.environ.get('V103_DUMP'):
     import json
@@ -484,7 +503,7 @@ from conform import strip_keep          # noqa: E402
 import json                             # noqa: E402
 REF = os.path.join(HERE, 'v1db_ref')
 CASES = {n: c for n, c in json.load(open(os.path.join(REF, 'cases.json'))).items() if not n.startswith('top')}
-MARKS = {(0, g, 0) for g in (8, 12, 16, 20, 24)}
+MARKS = (8, 12, 16, 20, 24)               # (0, that, 0)
 
 
 def keys_case(j):
@@ -496,13 +515,12 @@ def keys_case(j):
     ref = np.asarray(Image.open(os.path.join(REF, CASES[n]['ref'])).convert('RGB'), dtype=np.int32)
     if im is None or im.shape != ref.shape:
         return n, how, -1
-    a, b = im.reshape(-1), ref.reshape(-1)
-    bad = 0
-    for i in strip_keep(len(a)):
-        if abs(a[i] - b[i]) + abs(a[i + 1] - b[i + 1]) + abs(a[i + 2] - b[i + 2]) > 48 and \
-                not (how in ('Dark', 'OLED') and ((b[i], b[i + 1], b[i + 2]) in MARKS or n == 's_no_bad' and i // 1152 == 168)):      # (V200DIM: the shadow's last row, not in the OS's picture)
-            bad += 1
-    return n, how, bad
+    off = np.abs(im - ref).sum(-1) > 48
+    if how in ('Dark', 'OLED'):
+        off &= ~((ref[..., 0] == 0) & (ref[..., 2] == 0) & np.isin(ref[..., 1], MARKS))
+        if n == 's_no_bad': off[168] = False      # (V200DIM: the shadow's last row, not in the OS's picture)
+    keep = np.fromiter(strip_keep(im.size), dtype=np.int64)
+    return n, how, int(off.reshape(-1)[keep // 3].sum())
 
 
 with ThreadPoolExecutor(os.cpu_count() or 8) as ex:

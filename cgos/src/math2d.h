@@ -28,8 +28,18 @@ typedef enum {
    limits, with d it is d of that letter; IT_DERIV with d is d/d of that letter (code: how many times, 2 to 9), without b not at a point;
    IT_SUM with code 1 is a product */
 enum { M2_INT = 32, M2_INTLIM, M2_DIFF, M2_DIFFAT, M2_PROD };
-enum { ND_BAR, ND_DOT, ND_DOTS, ND_LINE, ND_SUB, ND_LIM, ND_DET };      /* a line, a dot, two dots over a; a line under it (a vector); a below the
+enum { ND_BAR, ND_DOT, ND_DOTS, ND_LINE, ND_SUB, ND_LIM, ND_DET,       /* a line, a dot, two dots over a; a line under it (a vector); a below the
                                                                            line; lim and a under it; a matrix between the bars of a determinant */
+       ND_COL, ND_CASES,                                                /* V210TYPESET: a matrix between round brackets (a column vector), behind one brace */
+       ND_INT, ND_SUM, ND_PROD, ND_ENDS };                              /* the sign alone, from b to c (NULL: none); a in square brackets, from b to c */
+extern int m2_tex_size;                 /* V210TEX: -1: off. Else maths is TeX's (tex.h), of this size: readtext.h's rt_maths() says which. A page that is read has it on while
+                                           it is laid out and drawn, nothing else ever: M2_TEX() */
+extern bool m2_tex_bold;                /* Bold Maths */
+/* until the block it is in ends, whichever way that is left */
+static inline void m2_tex_back(int *was) { m2_tex_size = *was; }
+#define M2_TEX(size) int m2_tex_was __attribute__((cleanup(m2_tex_back), unused)) = m2_tex_size; m2_tex_size = (size)
+bool m2_notes_face(bool on);            /* maths is drawn as in a note (letters set close, room round = and +), not as Casio does; what it was */
+int m2_sign_kind(uint16_t code);        /* 2: = and what stands like it, 1: + and the like, 0: neither */
 
 /* Tokens: several characters typed and deleted as one (sin(, Ans...) */
 #define TOK_BASE 0xF000
@@ -45,6 +55,7 @@ typedef struct expr expr_t;
 
 typedef struct {
     uint8_t kind;
+    uint8_t up;             /* V210TEX: IT_CHAR of a note: it was in "quotes": a word, not letters for numbers */
     uint16_t code;          /* IT_CHAR: Casio code (one byte, or lead << 8 | second) */
     expr_t *a, *b, *c, *d;  /* slots, in typing order */
 } item_t;
@@ -55,6 +66,7 @@ struct expr {
     expr_t *parent;         /* NULL for a line */
     int parent_item;        /* index of the template in the parent */
     bool small;             /* drawn in the small font (exponents, indices) */
+    uint8_t less;           /* V210TEX: a page's formula: how many sizes smaller than the page's, so that it fits (tex.c) */
     uint8_t why;            /* a line of a Working: 1 + its reason's place in cas_why.c's table, 0: not looked up */
 };
 
@@ -85,6 +97,7 @@ extern bool m2_look;                    /* (true: signs are looked at; not for e
 extern uint16_t m2_blank;               /* V210NSEARCH: a sign that was drawn without a picture for it; the simulator's */
 #endif
 void m2_insert_note(cursor_t *c, int nd, expr_t const *a);        /* an IT_NOTE; the cursor goes behind it */
+void m2_insert_ends(cursor_t *c, int nd, expr_t const *a, expr_t const *lo, expr_t const *hi);     /* ... with ends (each may be NULL) */
 /* A rows x cols matrix template (at most 255 each); the cursor goes in its first entry */
 void m2_insert_grid(cursor_t *c, int rows, int cols);
 expr_t *m2_grid_cell(item_t const *grid, int i);           /* row by row */
@@ -97,6 +110,7 @@ bool m2_down(cursor_t *c);
 
 /* Layout: width, rows above and below the main line's top L */
 void m2_measure(expr_t const *e, int *w, int *up, int *down);
+int m2_x_of(expr_t const *e, int i);            /* where item i's ink begins */
 /* Rows really drawn above L (a fraction with a flat numerator: one less) */
 int m2_ink_up(expr_t const *e);
 int m2_operand_start(expr_t const *e, int i);   /* start of the operand ending before item i */
@@ -151,6 +165,7 @@ extern int m2_sel_a, m2_sel_b;
 expr_t *m2_copy_range(expr_t const *e, int a, int b);
 void m2_delete_range(expr_t *e, int a, int b);
 bool m2_opens(int code);                        /* "(", or a function's name with it: sin( */
+void gt_close_brackets(expr_t *e);              /* an entered row's open brackets closed at its end */
 void m2_as_stored(expr_t *e);                   /* V110AUDITGRAPH: a formula as Graph&Table keeps it once entered (a/b for a÷b) */
 bool m2_in_exp10(cursor_t const *c);            /* the cursor is in a ×10 number's exponent box (digits only) */
 

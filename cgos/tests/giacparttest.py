@@ -163,11 +163,14 @@ def closed():
 def memory():
     """Most of the heap taken by a block of ours, so that giac can't start (176 KB of variables, 128 KB to begin with), or can but has no more"""
     eq, r = press(cmd('SOLVE') + 'XTT SQUARE MINUS 9 SHIFT LPAR 0 EXE wait=1500'), []       # (the symbolic maths is open then)
+    eq = [call('shut_one', 999)] * 14 + eq        # (V210PACK: Casio's apps, which HOME opened ahead, would be closed for it. The places they
+        # leave are free: more blocks take those that giac could use)
     most = int(re.search(r'heap free \d+ largest (\d+)', A.drv('load=' + state(), *CALC, *eq, 'heap=%x' % LD1_START))[1])
     for left, what in ((200 << 10, 'too little memory to start it'), (420 << 10, 'enough to start it and not much more')):
         s, take = [pic() for _ in range(2)], call('kmalloc', most - left, '_ld1')
-        block = int(re.search(r'call ok (-?\d+)', A.drv('load=' + state(), *CALC, *eq, take))[1]) & 0xffffffff
-        o = A.drv('load=' + state(), *CALC, *eq, take, *AGAIN, *MEM, 'panel=' + s[0], call('kfree', block), *AGAIN, *MEM, 'panel=' + s[1])
+        block = int(re.findall(r'call ok (-?\d+)', A.drv('load=' + state(), *CALC, *eq, take))[-1]) & 0xffffffff
+        more = [call('kmalloc', n << 10, '_ld1') for n in [128] * 6] if left < 300 << 10 else []
+        o = A.drv('load=' + state(), *CALC, *eq, take, *more, *AGAIN, *MEM, 'panel=' + s[0], call('kfree', block), *AGAIN, *MEM, 'panel=' + s[1])
         m = mems(o)
         r += [(what + ': an answer, no crash', block > LD1_START and len(m) == 2 and frame(s[0]) in ((frame(NONE),) if left < 300 << 10 else (frame(GOOD), frame(NONE))) and 'FAULT' not in o, (hex(block), m, o[-300:])),
               (what + ', then there is more: right', len(m) == 2 and frame(s[1]) == frame(GOOD), m)]

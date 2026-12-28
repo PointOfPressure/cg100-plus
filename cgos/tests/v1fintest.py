@@ -12,8 +12,7 @@
 3. keeps   the app's record over an exit; one memory for each letter; P/Y sets C/Y
 4. extras  Show Working's lines (and none with the + off, or once a value changes); an IRR the OS gives up on
 5. search  each calculation by its words, BACK from it; the three settings
-7. cold    the deflated text is unpacked (src/coldstr.c) before main() and anything else runs, by files with
-           their own text; and a build with the COLD files and popup.c reporting, started fresh and with what other apps stored
+7. text    CGOS.g3a's text is packed with the rest of it (cgos/stub), not by itself
 4b cards   the + 's own screens (fin_cards.inc): the numbered cards, the form, its signs, the answer, the bars
 6. themes  every theme: no colour a theme does not map (SIM_THEMECHECK); Full Screen"""
 import json, re, sys, numpy as np, subprocess, io, os, tempfile, shutil
@@ -314,48 +313,14 @@ for n in SCR:
     rc, out, err = run(SCR[n], n[0] == '+', SIM_FULL='1')
     im = Image.open(io.BytesIO(out)) if out else None
     check('Full Screen: %s' % n, rc == 0 and im and im.size == (396, 224), im and im.size)
-#--- 7. cold -------------------------------------------------------------------------------------------
-cold = re.search(r'\n  COLD (.*?) DEFLATE', open('../CMakeLists.txt').read(), re.S).group(1).split()
-own = re.search(r'if\(NOT n MATCHES "\^\(([\w|]*)\)\$"\)\n *set_property\(SOURCE "\$\{f\}" APPEND PROPERTY COMPILE_OPTIONS -flto', open('../CMakeLists.txt').read())
-body = open('../src/coldstr.c').read()
-check('cold: the text is unpacked before main(), by files that keep their own',
-      own and {'coldstr', 'inflate'} <= set(own.group(1).split('|')) and re.search(r'__attribute__\(\(constructor\)\)\n#endif\nint cold_unpack\(void\)', body), own and own.group(1))
-tmp = tempfile.mkdtemp()
-try:
-    open(tmp + '/hook.c', 'w').write('''#define _GNU_SOURCE
-#include <dlfcn.h>
-#include <stdio.h>
-#include <string.h>
-#define N __attribute__((no_instrument_function))
-static int on = 1;
-N void __cyg_profile_func_enter(void *f, void *c) {
-    Dl_info i;
-    if(!on || !dladdr(f, &i)) return;
-    if(i.dli_sname && !strcmp(i.dli_sname, "cold_unpack")) { on = 0; fprintf(stderr, "COLD now\\n"); }
-    else fprintf(stderr, "COLD %s %lx\\n", i.dli_sname ? i.dli_sname : "?", (long)((char *)f - (char *)i.dli_fbase));
-}
-N void __cyg_profile_func_exit(void *f, void *c) {}
-''')
-    def cc(f):
-        return subprocess.run('gcc -w -O1 -DM2_HOST -DSIM_COST_ON -finstrument-functions -I../sim -I../src -include fxprintf.h -DSIM_WRAP_TEXT'.split()
-                              + ['-c', '../src/' + f, '-o', '%s/%s.o' % (tmp, f[:-2])]).returncode
-    with ThreadPoolExecutor(8) as ex: rcs = list(ex.map(cc, cold + ['popup.c', 'coldstr.c']))
-    objs = [p for p in sorted(os.listdir('../sim/build/obj')) if p.endswith('.o') and p[:-2] + '.c' not in cold + ['popup.c', 'coldstr.c']]
-    rc = subprocess.run(['gcc', '-w', '-rdynamic', '-Wl,--wrap=os_text', '-Wl,--wrap=m2_draw', '-Wl,--wrap=m2_draw_color', '-o', tmp + '/sim', tmp + '/hook.c']
-                        + [tmp + '/' + f[:-2] + '.o' for f in cold + ['popup.c', 'coldstr.c']] + ['../sim/build/obj/' + o for o in objs]
-                        + [f'../sim/build/{d}/{o}' for d in ('objpy', 'objpy129') for o in sorted(os.listdir('../sim/build/' + d))] + ['../sim/build/assets.o', '-lm', '-ldl']).returncode
-    check('cold: %d files, the reporting build' % len(cold), len(cold) >= 4 and not any(rcs) and rc == 0, (rcs, rc))
-    e = dict(clean, SIM_APP='os')
-    early, starts = set(), 0
-    for ks in ('', '1 1 PLUS 2 EXE', 'EXP OK DOWN DOWN 5 EXE', '4 OK 1 EXE', '9 OK DOWN', '7', '8 OK', 'SQRT OK 1', 'POW', '3', '2 1 EXE', '5', '6', 'XTT', 'FRAC'):
-        st = tempfile.mkdtemp(dir=tmp)
-        subprocess.run([SIM] + (ks + ' HOME PAUSE=6000').split(), capture_output=True, env=dict(e, SIM_STORE=st))
-        err = subprocess.run([tmp + '/sim'], capture_output=True, env=dict(e, SIM_STORE=st)).stderr.decode('latin1')
-        starts += 'COLD now' in err
-        early |= set(re.findall(r'COLD (\S+) [0-9a-f]+', err.split('COLD now')[0]))
-    check('cold: nothing in them runs before their text is unpacked', starts == 15 and not early, (starts, sorted(early)))
-    err = subprocess.run([tmp + '/sim', '1', 'CATALOG'], capture_output=True, env=e).stderr.decode('latin1')
-    check('cold: ... and the build does report (cold_unpack seen)', 'COLD now' in err)
-finally:
-    shutil.rmtree(tmp, ignore_errors=True)
+#--- 7. the text ---------------------------------------------------------------------------------------
+# (V110FIN's was deflated by itself and unpacked before main(); V210PACK packs all of the add-in, cgos/stub, and packed twice costs twice)
+sys.path.insert(0, '../tools')
+import packcore
+made = open('../CGOS.g3a', 'rb').read() if os.path.exists('../CGOS.g3a') else b''
+image = packcore.image(made) if made else b''
+check('the text: no file is packed by itself', not re.search(r'\n  COLD ', open('../CMakeLists.txt').read()))
+check('the text: CGOS.g3a is packed', made and packcore.head_of(made), len(made))
+check('the text: not readable in it', made and b'It isn\'t installed' not in made)
+check('the text: as it is in what it unpacks to', b'It isn\'t installed' in image)
 print('v1fintest: passed %d of %d' % (passed, total))

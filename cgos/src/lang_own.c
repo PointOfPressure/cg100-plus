@@ -3,7 +3,8 @@
    A language is a file of its own beside CGOS.g3a (CGLANGFR.CGP ...), made from lang/fr.tsv by tools/langpack.py, which says
    how it is laid out. It is read whole when its language is chosen, packed as it is, and needs nothing in English:
 
-   - a text is found by its hash (32 bits); its translation lies in a block of 4 KB, unpacked when it is first wanted;
+   - a text is found by its hash (32 bits); its translation lies in a block of 4 KB, unpacked when it is first wanted, behind
+     the 16 KB of words that all blocks share (V210PACK: a fifth less to send and to keep);
    - a text with numbers or names in it is a pattern: %d takes a number, %s anything, matched against what is drawn. The
      translation has them in the same order, or by number (%1, %2). A name put in is translated itself if it is a text of
      ours; %r in the translation: never (a file's name);
@@ -18,12 +19,14 @@
 
 enum { AT = 128, HEAD = 64, BLOCK = 4096, KEPT = 8, LONGEST = 40, OUT = 640, HOLES = 8 };
 static uint8_t *pack;                   /* the file */
-static uint32_t const *xhash, *xloc, *phash, *ploc, *pmask, *blk;
-static int nx, np, nmid, nblk;
+static uint8_t const *xfirst, *xhash, *xloc, *phash, *ploc, *pmask, *blk;
+static int nx, np, nmid, nblk, nshared;
+static uint8_t *shared;                 /* the shared words, and room for a block behind them */
 static uint32_t lens[4];                /* which lengths the patterns' beginnings have, and their ends */
 static struct { uint8_t *t; int no; uint32_t used; } kept[KEPT];
 static uint32_t turn;
 
+static uint32_t be3(uint8_t const *b) { return (uint32_t)b[0] << 16 | b[1] << 8 | b[2]; }
 static uint32_t be(void const *p) { uint8_t const *b = p; return (uint32_t)b[0] << 24 | b[1] << 16 | b[2] << 8 | b[3]; }
 
 #ifdef M2_HOST
@@ -79,13 +82,16 @@ bool lang_own_load(int l)
     uint8_t *b = load(names[l], &n);
     if(!b) return false;
     uint8_t const *d = b + AT;          /* (the part file's own header and its table's one row before it: docs/PARTS-FORMAT.md) */
-    if(n < AT + HEAD || memcmp(b, "CGPARTS\1", 8) || memcmp(b + 16, "CGLANG_1", 8) || (int)be(b + 8) != n || (int)be(d + 4) != l
+    if(n < AT + HEAD || memcmp(b, "CGPARTS\1", 8) || memcmp(b + 16, "CGLANG_2", 8) || (int)be(b + 8) != n || (int)be(d + 4) != l
        || sum(d + 4, n - AT - 4) != be(d)) { free(b); return false; }
     pack = b;
     nx = (int)be(d + 8); np = (int)be(d + 12); nmid = (int)be(d + 16); nblk = (int)be(d + 20);
     for(int i = 0; i < 4; i++) lens[i] = be(d + 24 + 4 * i);
-    xhash = (uint32_t const *)(void const *)(d + HEAD);
-    xloc = xhash + nx; phash = xloc + nx; ploc = phash + np; pmask = ploc + np; blk = pmask + 2 * np;
+    nshared = (int)be(d + 44);
+    xfirst = d + HEAD; xhash = xfirst + 2 * 258; xloc = xhash + 3 * nx;
+    phash = xloc + 3 * nx; ploc = phash + 4 * np; pmask = ploc + 3 * np; blk = pmask + 8 * np;
+    shared = malloc((size_t)nshared + BLOCK + 16);
+    if(!shared || unlz(shared, blk + 4 * (nblk + 1), (int)be(d + 40)) != nshared) { drop(); return false; }
     return true;
 }
 bool lang_own_there(void) { return pack != NULL; }
@@ -99,8 +105,9 @@ static char const *text_at(uint32_t loc)
         if(kept[best].t && (!kept[i].t || kept[i].used < kept[best].used)) best = i;
     }
     if(!kept[best].t && !(kept[best].t = malloc(BLOCK + 16))) return NULL;
-    uint32_t a = be(blk + no), z = be(blk + no + 1);
-    unlz(kept[best].t, pack + a, (int)(z - a));
+    uint32_t a = be(blk + 4 * no), z = be(blk + 4 * no + 4);
+    unlz(shared + nshared, pack + a, (int)(z - a));
+    memcpy(kept[best].t, shared + nshared, BLOCK);
     kept[best].no = no;
     kept[best].used = ++turn;
     return (char const *)kept[best].t + (loc & 8191);
@@ -109,12 +116,21 @@ static char const *text_at(uint32_t loc)
 static uint32_t step(uint32_t h, char c) { return (h ^ (uint8_t)c) * 16777619u; }
 #define SEED 2166136261u
 
-/* the first of h among n hashes in order, -1: none */
-static int find(uint32_t const *t, int n, uint32_t h)
+/* the first of h among the patterns' hashes, which are in order, those without one left out; -1: none */
+static int find(uint32_t h)
 {
-    int lo = 0, hi = n;
-    while(lo < hi) { int m = (lo + hi) / 2; if(be(t + m) < h) lo = m + 1; else hi = m; }
-    return lo < n && be(t + lo) == h ? lo : -1;
+    int lo = 0, n = np - nmid, hi = n;
+    while(lo < hi) { int m = (lo + hi) / 2; if(be(phash + 4 * m) < h) lo = m + 1; else hi = m; }
+    return lo < n && be(phash + 4 * lo) == h ? lo : -1;
+}
+/* the text with the hash h, NULL: none */
+static char const *text_of(uint32_t h)
+{
+    uint8_t const *f = xfirst + 2 * (h >> 24);
+    int lo = f[0] << 8 | f[1], end = f[2] << 8 | f[3], hi = end;
+    h &= 0xffffff;
+    while(lo < hi) { int m = (lo + hi) / 2; if(be3(xhash + 3 * m) < h) lo = m + 1; else hi = m; }
+    return lo < end && be3(xhash + 3 * lo) == h ? text_at(be3(xloc + 3 * lo)) : NULL;
 }
 
 static char *out(void)
@@ -138,8 +154,7 @@ static int whole(char const *s, int n, char *o, int size)
     }
     end[0] = h;
     for(int t = 0; t <= tail; t++) {
-        int i = find(xhash, nx, end[t]);
-        char const *r = i < 0 ? NULL : text_at(be(xloc + i));
+        char const *r = text_of(end[t]);
         if(!r) continue;
         int k = 0;
         for(; *r && k < size - 8; r++) o[k++] = *r;
@@ -157,8 +172,7 @@ int lang_search(char const *w, char (*to)[32], int most)
 {
     int n = (int)strlen(w), got = 0;
     if(!pack || n < 3) return 0;
-    int at = find(xhash, nx, step(step(SEED, '\x1e'), w[0]));
-    char const *t = at < 0 ? NULL : text_at(be(xloc + at));
+    char const *t = text_of(step(step(SEED, '\x1e'), w[0]));
     for(int pass = 0; t && pass < 2 && !got; pass++) for(char const *p = t; *p; ) {
         char const *eq = strchr(p, '='), *end = eq ? eq : p + strlen(p);
         while(*end && *end != '|') end++;
@@ -250,10 +264,10 @@ static void pairs_of(char const *s, int n)
         pairs[b >> 5] |= 1u << (b & 31);
     }
 }
-static bool may(int i) { return !(be(pmask + 2 * i) & ~pairs[0]) && !(be(pmask + 2 * i + 1) & ~pairs[1]); }
+static bool may(int i) { return !(be(pmask + 8 * i) & ~pairs[0]) && !(be(pmask + 8 * i + 4) & ~pairs[1]); }
 static char const *fill(int i, char const *s, int n)
 {
-    char const *p = text_at(be(ploc + i)), *at[HOLES + 1];
+    char const *p = text_at(be3(ploc + 3 * i)), *at[HOLES + 1];
     int len[HOLES + 1] = { 0 };
     if(!p || !match(p, s, s + n, at, len, 0)) return NULL;
     char *o = out();
@@ -283,7 +297,7 @@ static char const *fill(int i, char const *s, int n)
                 inner = false;
                 if(in) { snprintf(big, OUT, "%s", in); m = (int)strlen(big); }
             }
-            if(!(p = text_at(be(ploc + i)))) return NULL;
+            if(!(p = text_at(be3(ploc + 3 * i)))) return NULL;
             t = p + back;
             if(m >= 0) { for(int j = 0; j < m && k < OUT - 2; j++) o[k++] = big[j]; continue; }
             if(strict && small(w)) return NULL;
@@ -305,7 +319,7 @@ static char const *pattern(char const *s, int n)
         for(int i = 0; i < m; i++) h[i + 1] = step(h[i], back ? s[n - 1 - i] : s[i]);
         for(int l = m; l >= 3; l--) {
             if(!(lens[2 * back + (l >> 5)] >> (l & 31) & 1)) continue;
-            for(int i = find(phash, np - nmid, h[l]); i >= 0 && i < np - nmid && be(phash + i) == h[l]; i++) {
+            for(int i = find(h[l]); i >= 0 && i < np - nmid && be(phash + 4 * i) == h[l]; i++) {
                 char const *t = may(i) ? fill(i, s, n) : NULL;
                 if(t) return t;
                 pairs_of(s, n);         /* (fill() asks for a hole's words, which have their own) */

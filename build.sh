@@ -36,6 +36,13 @@ echo "#define CG_BUILD \"$id\"" > build-cg/cg_build.h
 # V200SELFTEST: what the self-test's screens are, by the simulator
 [ ! -f src/selftest.c ] || [ ! -f ../tools/selftest-sums.py ] || python3 ../tools/selftest-sums.py "$(basename "$PWD")" "$PWD/build-cg/selftest_sums.h"
 fxsdk build-cg "$@"
+# V210PACK: what is copied to a calculator is the add-in packed (cgos/stub/README.md). As it was linked it stays in build-cg
+if [ -f tools/packcore.py ]; then
+    for f in *.g3a; do
+        head -c 28712 "$f" | tail -c 36 | grep -q CGPK || cp "$f" "build-cg/$f"         # (a build with nothing to link leaves the packed one)
+        [ ! -f "build-cg/$f" ] || CG_TOOLCHAIN=$TC python3 tools/packcore.py pack "build-cg/$f" "$f"
+    done
+fi
 # V200CORE: the add-in's parts, files of their own beside it (docs/ARCHITECTURE.md), and what they are for whoever sends them
 for f in ./*.CGP; do [ "$f" = ./CGGIAC.CGP ] || rm -f "$f"; done
 rm -f parts.json
@@ -45,6 +52,8 @@ if [ -f build-cg/parts/parts.json ]; then
     [ ! -d giac ] || [ -n "${CG_NO_GIAC:-}" ] || CG_TOOLCHAIN=$TC CG_GIAC_OPTIONAL=0 ../tools/build-giac.sh
     # V200LANGTEXT: and CG100+'s own words in the OS's other languages
     [ ! -d lang ] || python3 tools/langpack.py .
+    # V210NOTESLAND: and the notes, a file a subject
+    [ ! -d notes ] || python3 ../tools/notes-files.py "$(basename "$PWD")" "$PWD"
     python3 ../lib/partsjson.py build-cg/parts/parts.json "$(grep -l "CGSET:$(sed -n 's/.*"set": "\([0-9a-f]*\)".*/\1/p' build-cg/parts/parts.json)" ./*.g3a | head -1 | cut -c3-)" "$id" parts.json
     ls -la ./*.CGP
 fi

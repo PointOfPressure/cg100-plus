@@ -10,7 +10,7 @@ export CG_CODEMAP_TEST=1
 stage=$root/build-cmtest
 mkdir -p "$stage/cgos"
 rsync -a --delete --exclude build-cg/ --exclude '*.g3a' "$root/lib/" "$stage/lib/"
-for d in src assets tools giac mpy mpy129 numpy; do rsync -a --delete "$root/cgos/$d/" "$stage/cgos/$d/"; done
+for d in src stub assets tools giac mpy mpy129 numpy; do rsync -a --delete "$root/cgos/$d/" "$stage/cgos/$d/"; done
 cp "$root/cgos/CMakeLists.txt" "$root/cgos/parts-info.json" "$stage/cgos/"
 cp "$root/build.sh" "$stage/"
 mkdir -p "$stage/tools"

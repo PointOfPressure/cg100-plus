@@ -102,7 +102,9 @@ OLD = ['Light', 'Dark', 'Casio Unlocked', 'High Contrast', 'Midnight', 'Ocean', 
        'Neon', 'Lavender', 'Amber', 'Sky', 'Slate', 'OLED']
 NEW = ['Femboy Dark', 'Ember', 'Blueprint', 'Lemon', 'Retro', 'High Contrast Dark',
        'Gay', 'Gay Dark', 'Syrup',      # (GAYTHEME, SYRUP)
-       'Trans', 'Trans Dark', 'Lesbian', 'Lesbian Dark', 'Bi', 'Bi Dark', 'Nonbinary', 'Nonbinary Dark', 'Pride', 'Pride Dark']      # (V200PRIDE)
+       'Trans', 'Trans Dark', 'Lesbian', 'Lesbian Dark', 'Bi', 'Bi Dark', 'Nonbinary', 'Nonbinary Dark', 'Pride', 'Pride Dark',      # (V200PRIDE)
+       r'Great Sage by \xe8\x80\xe8\x81']      # (GREATSAGE)
+SAGE = NEW[-1]
 check('the 23 palettes before keep their places', ORDER[:23] == OLD, ORDER[:23])
 check('the new palettes come after them, in order', ORDER[23:] == NEW, ORDER[23:])
 check('Light is Casio\'s black and white', (PAL['Light']['bg'], PAL['Light']['ink'], PAL['Light']['sel']) == (0xffff, 0, 0))
@@ -121,7 +123,7 @@ for n in NEW:
     check('%s is well apart from every other palette (page, ink, bar, lit row, accent)' % n, d >= 40, '%.1f' % d)
 FD = 'Femboy Dark' if 'Femboy Dark' in PAL else 'Femboy'       # (THEME_SIM=main's: none)
 check('Femboy Dark has Femboy\'s extras', FD in NEW and PAL[FD]['ex'] and PAL['Femboy']['ex'])
-check('only the LGBTQ+ themes and Syrup have extras', [n for n in ORDER if PAL[n]['ex']] == ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark'] + NEW[8:])
+check('only the LGBTQ+ themes, Syrup and Great Sage have extras', [n for n in ORDER if PAL[n]['ex']] == ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark'] + NEW[8:])
 fd = PAL[FD]
 check('Femboy Dark: a near-black page', lum(rgb(fd['bg'])) < 0.01, '%.4f' % lum(rgb(fd['bg'])))
 for a, b in (('ink', 'bg'), ('bar_ink', 'bar'), ('sel_ink', 'sel'), ('accent', 'bg'), ('muted', 'bg')):
@@ -239,10 +241,10 @@ for t, s, shown, chk, bad in par(bluejob, [(t, s) for t in range(1, len(ORDER)) 
 
 # --- 5. the Theme picker -----------------------------------------------------------------------------------
 dark = lambda n: lum(rgb(PAL[n]['bg'])) < lum(rgb(PAL[n]['ink']))
-PICK = [n for n in ORDER if not PAL[n]['ex'] and not dark(n)] + [n for n in ORDER if not PAL[n]['ex'] and dark(n)] \
+PICK = [n for n in ORDER if not PAL[n]['ex'] and not dark(n)] + [n for n in ORDER if (not PAL[n]['ex'] or n == SAGE) and dark(n)] \
     + ['LGBTQ+', 'Syrup']
 # V200PRIDE: the row LGBTQ+ (lit: the theme in use, Light, stays) opens the section's own list
-SECTION = [n for n in ORDER if PAL[n]['ex'] and n != 'Syrup']
+SECTION = [n for n in ORDER if PAL[n]['ex'] and n not in ('Syrup', SAGE)]
 SHOWS = {'LGBTQ+': 'Light'}
 WAY = {n: ['DOWN'] * k for k, n in enumerate(PICK)}
 WAY.update({n: WAY['LGBTQ+'] + ['OK'] + ['DOWN'] * k for k, n in enumerate(SECTION)})

@@ -42,7 +42,21 @@ extern boot_owner_t const *boot_owner;
    gives them back. */
 bool off_begin(uint16_t const *still);
 void off_end(void);
-bool boot_still_step(uint16_t *first, int step);     /* V200ANIM: the still, a few rows a step; false: done */
+/* V200ANIM: the still, a few rows a step; false: done, or no memory. name: V210OFF: the User Name's, not CG100+'s own */
+typedef struct { uint8_t c[3], pad; int16_t cx, box[2][4]; } boot_look_t;     /* its colour, where the big letter is, its two boxes */
+void boot_look(boot_look_t *o);
+bool boot_still_step(uint16_t *first, int step, bool name);
+void boot_still_drop(void);             /* (stopped half-way: its memory back) */
 int off_frame(int ms, uint16_t *out, int rows[2]);
+
+/* V210OFF: the same tube for any picture, in the colour c: src gives its row y, 4-byte aligned (TUBE_ROWS of them are used at a
+   time; NULL: it can't be read, only what is round it is drawn). It is on the panel already; then off_frame from
+   OFF_HOLD_MS + 1 to OFF_MS, rising or falling (a start). tube_ahead: the memory, any time before; off_end gives it back */
+#define TUBE_ROWS 9
+typedef uint16_t const *(*tube_src_t)(int y);
+bool tube_ahead(void);
+bool tube_begin(tube_src_t src, uint8_t const c[3], uint16_t const *pal, int npal);      /* pal: the rows are numbers of these colours, not colours */
+/* off_frame is run backwards from here (a start): nothing is lit yet */
+void off_backwards(void);
 
 /* Played by offfx.c (off_play), from its table of effects. */

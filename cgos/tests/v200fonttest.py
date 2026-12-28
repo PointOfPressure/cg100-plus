@@ -224,6 +224,8 @@ if 'colours' in PARTS:
         g, v = np.array(ground), np.array(ink) - np.array(ground)
         k = ((a - g) @ v) / float(v @ v)
         far = np.abs(a - g - k[:, None] * v).max(1) - spread
+        cloud = (a == (0xf8, 0xd0, 0x60)).all(1) & ('Great Sage' in env['SIM_THEME'])     # (GREATSAGE: the cloud he rides, behind a lit row's words: greatsage.h SAGE_GOLD)
+        if cloud.sum() <= 60: far, k = far[~cloud], k[~cloud]
         full = (k > 0.95).sum()
         some = (k > 0.1).sum()
         bad = []

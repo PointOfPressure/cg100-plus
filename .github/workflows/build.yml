@@ -2,6 +2,12 @@
 # CASIO's (cgos/tests/public.py; which ones and how much of each: cgos/tests/public.txt), split over several machines, then one page that says
 # what this change made worse. Never put CASIO's OS image, frames or fonts made from it, the emulator or its states in here, in a cache or in
 # an artifact, in any form. Only standard runners: the larger ones cost money.
+#
+# Why it is fast, in GitHub's cache (what a pull request puts there only that pull request sees; what main puts there, everybody):
+#   host-        the packages the machines lack (tools/ci-host.sh)
+#   cg100-toolchain-   the compiler and gint-cu
+#   ccache-      what the compiler made of files that are still the same
+#   results-SHA  what every suite said on that commit of main: the next change is compared with it, and the suites are shared out by its seconds
 name: build
 on:
   push:
@@ -10,43 +16,54 @@ on:
 # a pull request from a fork gets this and nothing more: read, no secrets
 permissions:
   contents: read
-# a newer push to the same branch stops the older run
+# a newer push to a pull request stops its older run. On main every push is run to its end: the next one is compared with it
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
-  PACKAGES: cmake make gcc g++ 7zip python3-pil python3-numpy python3-sympy libpng16-16t64
+  CCACHE_DIR: /home/runner/.cache/ccache
+  CCACHE_MAXSIZE: 200M
+  CCACHE_COMPILERCHECK: content
 
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
+    outputs:
+      said: ${{ steps.made.outputs.said }}
+      parts: ${{ steps.plan.outputs.parts }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
-      - name: Host packages
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.local/share/cg100-toolchain
-          key: cg100-toolchain-${{ hashFiles('tools/get-toolchain.sh') }}
+        with: { path: ~/.local/share/cg100-host, key: "host-1-${{ hashFiles('tools/ci-host.sh', 'tools/ci-python.txt') }}" }
+      - name: What the machine needs
+        run: tools/ci-host.sh
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: ~/.local/share/cg100-toolchain, key: "cg100-toolchain-${{ hashFiles('tools/get-toolchain.sh') }}" }
       - name: Toolchain
         run: tools/get-toolchain.sh
-      - name: Build CGOS.g3a and the simulator
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: ccache
+        with: { path: ~/.cache/ccache, key: "ccache-build-${{ hashFiles('lib/**', 'cgos/src/**', 'cgos/sim/**', 'cgos/mpy*/**', 'cgos/numpy/**') }}", restore-keys: ccache-build- }
+      - name: Build CGOS.g3a and the simulator, check size and printf
+        id: made
+        run: tools/ci-build.sh
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ github.event_name == 'push' && steps.ccache.outputs.cache-hit != 'true' }}
+        with: { path: ~/.cache/ccache, key: "${{ steps.ccache.outputs.cache-primary-key }}" }
+      # (the newest there are of main: only the seconds count here)
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: kept, key: results-any, restore-keys: results- }
+      - name: Share the suites out
+        id: plan
         run: |
-          cgos/sim/build.sh > sim.log 2>&1 & sim=$!
-          ./build.sh cgos
-          wait $sim || { cat sim.log; echo "::error::the simulator does not build"; exit 1; }
-      - name: Size and printf checks
-        run: |
-          s=$(stat -c %s cgos/CGOS.g3a); echo "CGOS.g3a $s bytes"
-          [ "$s" -le 2097152 ] || { echo "::error::the core is over 2 MiB: a subject or an app of its own belongs in a part (docs/ARCHITECTURE.md)"; exit 1; }
-          if grep -rnE 'printf *\([^;]*"[^"]*%[-+ #0]*([0-9]*\.)?\*' lib cgos/src --include=*.c --include=*.h; then
-            echo "::error::starred printf width/precision: fxlibc doesn't support it"; exit 1; fi
+          python3 cgos/tests/public.py plan 14 plan.json kept/results.json
+          echo "parts=$(python3 -c 'import json; print(list(range(1, len(json.load(open("plan.json"))) + 1)))')" >> "$GITHUB_OUTPUT"
       - name: Pack the builds for the suites
-        run: tar -czf built.tgz --exclude=cgos/build-cg/lto --exclude=cgos/build-cg/CMakeFiles cgos/sim/build cgos/build-cg cgos/CGOS.g3a cgos/CG*.CGP cgos/parts.json
+        run: tar --zstd -cf built.tar.zst --exclude=cgos/build-cg/lto --exclude=cgos/build-cg/CMakeFiles plan.json cgos/sim/build cgos/build-cg cgos/CGOS.g3a cgos/CG*.CGP cgos/parts.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: built, path: built.tgz, retention-days: 1, compression-level: 0 }
+        with: { name: built, path: built.tar.zst, retention-days: 1, compression-level: 0 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: CGOS.g3a
@@ -55,40 +72,69 @@ jobs:
             cgos/CG*.CGP
             cgos/parts.json
 
-  suites:
-    needs: build
+  # The simulator once more, one that checks its memory (crashhunt.py), and the two suites that use it. It takes as long to build as all the
+  # rest, so it goes beside the others and nothing waits for it
+  checking:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [1, 2, 3, 4, 5, 6]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false }
-      - name: Host packages
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: ~/.local/share/cg100-host, key: "host-1-${{ hashFiles('tools/ci-host.sh', 'tools/ci-python.txt') }}" }
+      - name: What the machine needs
+        run: tools/ci-host.sh
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: ccache
+        with: { path: ~/.cache/ccache, key: "ccache-checking-${{ hashFiles('lib/**', 'cgos/src/**', 'cgos/sim/**', 'cgos/mpy*/**', 'cgos/numpy/**') }}", restore-keys: ccache-checking- }
+      - name: Both simulators
+        run: python3 cgos/tests/crashhunt.py --build && cgos/sim/build.sh > /dev/null
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ github.event_name == 'push' && steps.ccache.outputs.cache-hit != 'true' }}
+        with: { path: ~/.cache/ccache, key: "${{ steps.ccache.outputs.cache-primary-key }}" }
+      - name: Its suites
+        run: python3 cgos/tests/public.py run --in-place --checking --out "$PWD/results-checking.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: results-checking, path: results-checking.json, retention-days: 7 }
+
+  suites:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.build.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: ~/.local/share/cg100-host, key: "host-1-${{ hashFiles('tools/ci-host.sh', 'tools/ci-python.txt') }}" }
+      - name: What the machine needs
+        run: tools/ci-host.sh
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: built }
-      - run: tar -xzf built.tgz && rm built.tgz
+      - run: tar --zstd -xf built.tar.zst && rm built.tar.zst
       # (this never fails for a suite that got worse: the last job says so, once for all of them)
-      - name: Suites, part ${{ matrix.part }} of 6
-        run: python3 cgos/tests/public.py run --in-place --shard ${{ matrix.part }}/6 --out "$PWD/results-${{ matrix.part }}.json"
+      - name: Suites, part ${{ matrix.part }}
+        run: python3 cgos/tests/public.py run --in-place --plan plan.json ${{ matrix.part }} --out "$PWD/results-${{ matrix.part }}.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: "results-${{ matrix.part }}", path: "results-${{ matrix.part }}.json", retention-days: 7 }
 
   # The one to look at: its summary has every suite that got worse, which check, what it said before and what it says now
   result:
-    needs: [build, suites]
+    needs: [build, checking, suites]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - name: Did it build?
         if: ${{ needs.build.result != 'success' }}
+        env:
+          SAID: ${{ needs.build.outputs.said }}
         run: |
-          echo "## It does not build" >> "$GITHUB_STEP_SUMMARY"
-          echo "No suite ran. The job \"build\" on the left has the compiler's message." >> "$GITHUB_STEP_SUMMARY"
+          { echo '## Red: it does not build'; echo; echo "**What:** \`$(printf %s "${SAID:-a step before the compiler failed: the job build, on the left}" | tr '\`' "'")\`"; echo
+            echo '**What to do:** `./build.sh cgos` and `cgos/sim/build.sh` show it on your PC. Mend it and push again. No suite ran.'; } | tee -a "$GITHUB_STEP_SUMMARY"
           exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { persist-credentials: false, fetch-depth: 2 }
@@ -96,30 +142,50 @@ jobs:
         with: { pattern: "results-*", merge-multiple: true, path: results }
       - name: Anything worse?
         id: worse
-        run: echo "suites=$(python3 cgos/tests/public.py worse results/*.json)" >> "$GITHUB_OUTPUT"
-      # only then: the same suites on the commit before, to say what is this change's doing and what was red already
-      - if: ${{ steps.worse.outputs.suites != '' }}
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.local/share/cg100-toolchain
-          key: cg100-toolchain-${{ hashFiles('tools/get-toolchain.sh') }}
-      - name: The same suites before this change
-        if: ${{ steps.worse.outputs.suites != '' }}
         env:
-          SUITES: ${{ steps.worse.outputs.suites }}
           BEFORE: ${{ github.event.before }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends $PACKAGES
-          if [ -n "$BEFORE" ] && git fetch -q --depth 1 origin "$BEFORE"; then base=$BEFORE; else base=$(git rev-parse HEAD^1); fi
-          git worktree add -q --detach ../before "$base"
-          cp -n cgos/sim/standin.py ../before/cgos/sim/ || true
-          ( cd ../before && tools/get-toolchain.sh && { cgos/sim/build.sh & ./build.sh cgos > /dev/null; wait; } ) || echo "the commit before does not build"
-          python3 cgos/tests/public.py run --in-place --root ../before --out "$PWD/before.json" $SUITES || true
+          echo "suites=$(python3 cgos/tests/public.py worse results/*.json)" >> "$GITHUB_OUTPUT"
+          [ "$GITHUB_EVENT_NAME" = push ] || BEFORE=$(git rev-parse HEAD^1)
+          echo "before=$BEFORE" >> "$GITHUB_OUTPUT"
+      # What the same suites said on the commit before. main keeps that of every push; if that push's own run is still going, it gets two minutes
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: kept
+        if: ${{ steps.worse.outputs.suites != '' }}
+        with: { path: kept, key: "results-${{ steps.worse.outputs.before }}" }
+      - if: ${{ steps.worse.outputs.suites != '' && steps.kept.outputs.cache-hit != 'true' }}
+        run: sleep 120
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        id: late
+        if: ${{ steps.worse.outputs.suites != '' && steps.kept.outputs.cache-hit != 'true' }}
+        with: { path: kept, key: "results-${{ steps.worse.outputs.before }}" }
+      # ... and only if there is nothing kept of it, it is built and they run on it: that takes minutes
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ steps.worse.outputs.suites != '' && steps.kept.outputs.cache-hit != 'true' && steps.late.outputs.cache-hit != 'true' }}
+        with: { path: ~/.local/share/cg100-host, key: "host-1-${{ hashFiles('tools/ci-host.sh', 'tools/ci-python.txt') }}" }
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ steps.worse.outputs.suites != '' && steps.kept.outputs.cache-hit != 'true' && steps.late.outputs.cache-hit != 'true' }}
+        with: { path: ~/.local/share/cg100-toolchain, key: "cg100-toolchain-${{ hashFiles('tools/get-toolchain.sh') }}" }
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ steps.worse.outputs.suites != '' && steps.kept.outputs.cache-hit != 'true' && steps.late.outputs.cache-hit != 'true' }}
+        with: { path: ~/.cache/ccache, key: ccache-build-any, restore-keys: ccache-build- }
+      - name: The same suites before this change
+        if: ${{ steps.worse.outputs.suites != '' && steps.kept.outputs.cache-hit != 'true' && steps.late.outputs.cache-hit != 'true' }}
+        env:
+          SUITES: ${{ steps.worse.outputs.suites }}
+          BEFORE: ${{ steps.worse.outputs.before }}
+        run: tools/ci-before.sh "$BEFORE" kept/results.json $SUITES
       - name: What changed
+        id: page
         env:
           MAIN: ${{ github.event_name == 'push' && '--main' || '' }}
         run: |
-          [ ! -f before.json ] || BASE="--base before.json"
+          BASE=; [ ! -f kept/results.json ] || BASE="--base kept/results.json"
           r=0; python3 cgos/tests/public.py report results/*.json $BASE $MAIN > report.md || r=$?
           cat report.md >> "$GITHUB_STEP_SUMMARY"; sed '/^<details>/,$d' report.md
+          rm -rf kept; python3 cgos/tests/public.py join results/*.json --out kept/results.json && echo keep=yes >> "$GITHUB_OUTPUT"
           exit $r
+      # (of a red main too: the next change is not to blame for that)
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        if: ${{ !cancelled() && github.event_name == 'push' && steps.page.outputs.keep == 'yes' }}
+        with: { path: kept, key: "results-${{ github.sha }}" }

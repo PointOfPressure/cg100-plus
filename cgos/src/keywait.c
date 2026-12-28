@@ -34,6 +34,7 @@
 #include "elog.h"
 #include "keepscr.h"
 #include "caret.h"
+#include "slide.h"
 #include "coldstr.h"
 #include "giac_run.h"
 #include "stall.h"
@@ -413,6 +414,7 @@ static void power_off(bool autooff)
     on_hit = false;
     shift_on = false;
     CARET(caret_restore)();
+    SLIDE(slide_key)();
     os_mod_unpatch(gint_vram);  /* V103POWER: ON shows the screen without SHIFT's indicator (cgemu: 10 ms of it at ON) */
     bool own = !os_off_casio() && !off_quiet;
     tlog_t e = { 0, { 0xFFFF, 0xFFFF, 0xFFFF, tlog_ms((int32_t)shift_took), tlog_ms((int32_t)(cg_ms() - t0)) }, shift_by, ac_by };
@@ -809,6 +811,7 @@ static void mod_patch(uint16_t *buf, bool get)
 bool os_mod_own;                /* V1APPS: the screen draws its own (File Name) */
 /* V110GEOM: ALPHA is a command there (Geometry's Select Figure): no ALPHA indicator after it */
 void os_alpha_off(void) { alpha_on = alpha_lock_key = false; }
+static bool alpha_last;                    /* V210KEYS: ALPHA was the last key, there too; not its lock */
 int os_key_last = -1;           /* V110SEARCH: os.h */
 bool os_from_search;                       /* V110SEARCH: an app opened by HOME's search (home.c home_open_app) */
 static void mod_indicator(void)
@@ -838,7 +841,9 @@ static void mod_indicator(void)
         mod_patch(mod_drawn, true);
         mod_shown = changed = true;
     }
-    if(changed) dupdate();
+    if(!changed) return;
+    SLIDE(slide_again)();       /* V210GLIDE */
+    dupdate();
 }
 
 void os_mod_unpatch(uint16_t *frame)
@@ -874,11 +879,15 @@ void os_wait_begin(void)
 #define HOME_TRIES 40
 static int home_due;
 static bool home_nest;
+static bool leave_due;          /* V210KEYS (os.h) */
+bool os_leave_take(void) { bool const b = leave_due; leave_due = false; return b; }
+void os_leave_drop(void) { leave_due = false; }
 int os_home_forced(void)
 {
     if(!home_due || (os_cur_app < 0 && !home_nest)) return -1;
-    if(++home_due > HOME_TRIES) { home_due = 0; return -1; }
-    return K_HOME;
+    if(++home_due > HOME_TRIES) { home_due = 0; leave_due = false; return -1; }
+    /* V210KEYS: Casio's Catalog, Variable and dialogs don't take HOME (as on the OS): on the way out BACK closes them */
+    return leave_due && home_due > 6 && home_due % 3 == 0 ? K_BACK : K_HOME;
 }
 void os_home_clear(void) { home_due = 0; work_left(); }
 /* a screen HOME opens over itself (Solve a Question, the search): HOME there comes back to HOME too */
@@ -959,10 +968,15 @@ int os_key_filter(int k)
     os_shift_unused = false;
     activity();
     anim_key();                 /* V200ANIMALL */
+    SLIDE(slide_key)();         /* V210GLIDE: a row on its way: as it was drawn */
     keypad_mod_used(false);
     repeat_as_pressed(k);
     line_live = m2_line_live || (line_live && shift_on);
     if(!os_extras && shift_on && k == K_HOME) { shift_on = false; os_shift_unused = true; return K_SHIFT; }
+    if(k == K_HOME) {           /* V210KEYS: (ALPHA's lock is for typing: not that) */
+        leave_due = os_extras && (set_v[SI_OUTKEY] == 1 ? shift_on : set_v[SI_OUTKEY] == 2 && alpha_last);
+        if(leave_due) { shift_on = alpha_on = alpha_last = shift_held = false; keypad_mod_clear(); }
+    }
     if(k == K_HOME && (os_cur_app >= 0 || home_nest)) home_due = 1;      /* V110DAILY */
     /* V110DAILY: SHIFT 0 on an answer an app offers (calc.c clip_offer): SHIFT is held back from the app
        (its indicator shown) until the next key; 0 then opens Clipboard > Copy, anything else (SHIFT again too)
@@ -1028,6 +1042,7 @@ int os_key_filter(int k)
     if(k == K_SHIFT || k == K_ALPHA) mod_before = keypad_mod();
     alpha_lock_key = k == K_ALPHA && shift_on;
     alpha_on = k == K_ALPHA ? (alpha_lock_key || !alpha_on) : false;
+    alpha_last = alpha_on && !alpha_lock_key;
     shift_on = k == K_SHIFT ? !shift_on : false;
     cg_clock_work();            /* CLK1: a key starts work: Fast raises the clock (lib/clock.c) */
     os_key_last = k;            /* V110SEARCH */
@@ -1314,11 +1329,34 @@ static bool idle_step(void)
     return watch_take();
 }
 
+#define LATE_MS 60          /* no key for so long: time to unpack a pack (up to 30 ms) before the next */
+#define AHEAD_MS 400        /* ... at HOME: to open a block of Casio's apps (parts_ahead: 20 to 70 ms, a key in it counts) */
+
+/* What is made ready while no key comes: the late packs, then at HOME Casio's apps. How long until the next (-1: there is none) */
+static int quiet_wait(void) { return !late_quiet ? LATE_MS : parts_ahead_on ? AHEAD_MS : -1; }
+static int quiet_left(void)
+{
+    int w = quiet_wait();
+    if(w < 0) return -1;                    /* (before the clock is read: this is every wait of a blinking cursor) */
+    int left = w - (int)(cg_ms() - key_at);
+    return left > 20 ? left : 20;           /* (20: a look at the keys between two) */
+}
+static bool quiet_due(void) { int w = quiet_wait(); return w >= 0 && (int)(cg_ms() - key_at) >= w; }
+static void quiet_step(void)
+{
+    if(!late_quiet) { late_step(); return; }
+    /* the reads are nobody's: no busy icon, and the cable's link comes back after them */
+    cg_remote_hold();
+    busy_quiet = true;
+    parts_ahead_on = parts_ahead();
+    busy_quiet = false;
+    cg_remote_release();
+}
+
 /* INP2: the cursor of any input line blinks here (math2d.h, m2_blink), 0.5 s
    off, 0.5 s on, as on the OS; with no cursor drawn since the last key
    (a list, a popup, a result) there is no timer at all */
 #define BLINK_MS 500
-#define LATE_MS 60          /* no key for so long: time to unpack a pack (up to 30 ms) before the next */
 int os_key_wait(void)
 {
     if(st_on) return st_key(-1);        /* V200SELFTEST */
@@ -1346,21 +1384,27 @@ int os_key_wait(void)
         if(left < 0) left = 0;
         if(blink && left < next) t = left;
         else blink = false;
+        int go = slide_next();          /* V210GLIDE: a step of a long row; the timers and the saves go on between two */
+        if(go >= 0 && go < t) { t = go; blink = false; }
+        else go = -1;
         if(!late_quiet && t > LATE_MS) t = LATE_MS;
+        int soon = late_quiet ? quiet_left() : -1;
+        if(soon >= 0 && t > soon) { t = soon; go = -1; blink = false; }
         int k = taken(key_wait_timeout(t));
         uint8_t down = 0;       /* V200DIM: a key that came this very moment is the wait's: "seen" here, a short tap was lost */
-        if(k == -1 && !late_quiet) {                    /* (coldstr.h: the search's and the formulas' tables) */
+        if(k == -1 && (!late_quiet || quiet_due())) {     /* (coldstr.h: the search's and the formulas' tables) */
             uint8_t now[12];
             keys_raw(now);
             for(int r = 0; r < 12; r++) down |= now[r];
             if(!down) {
                 watch_on();
                 by_now = TR_APP;
-                late_step();
+                quiet_step();
                 if(watch_take()) return wait_leave(K_SHIFT);
                 continue;
             }
         }
+        if(k == -1 && go >= 0 && !down) { slide_step(); if(os_idle_next() > 0) continue; }
         if(k == -1 && blink && !down) {
             if(soft) { caret_blink((int)(cg_ms() - bt)); continue; }
             m2_blink_set(!m2_blink.off);
@@ -1396,9 +1440,25 @@ int os_key_wait_timeout(int ms)
         int glide = caret_next(), t = still || next < left ? next : left, gone = (int)(cg_ms() - t0);
         bool demo = !still && glide < 0 && caret_demo && m2_blink_live() && m2_blink.text, soft = demo && caret_blink_style() != BLINK_CASIO;
         int look = glide >= 0 ? glide : soft ? caret_blink_left(gone) : demo ? BLINK_MS - gone % BLINK_MS : t;
+        int go = still ? -1 : slide_next();
+        if(go >= 0 && go < look && go < t) look = go; else go = -1;
+        int soon = os_wait_live || parts_ahead_on ? quiet_left() : -1;      /* V210PACK: (HOME's waits with a time: a cable, a picture that moves) */
+        if(soon >= 0 && soon < look) { look = soon; go = -1; }
         int k = taken(key_wait_timeout(look < t ? look : t));
         if(k == -2) continue;
-        if(k == -1 && glide >= 0) caret_step();
+        if(k == -1 && soon >= 0 && quiet_due()) {
+            uint8_t now[12], down = 0;
+            keys_raw(now);
+            for(int r = 0; r < 12; r++) down |= now[r];
+            if(!down) {
+                watch_on();
+                by_now = TR_APP;
+                quiet_step();
+                if(watch_take()) return wait_leave(K_SHIFT);
+            }
+        }
+        if(k == -1 && go >= 0) slide_step();
+        else if(k == -1 && glide >= 0) caret_step();
         else if(k == -1 && soft) caret_blink((int)(cg_ms() - t0));
         else if(k == -1 && demo && (gone = (int)(cg_ms() - t0) / BLINK_MS & 1) != m2_blink.off) m2_blink_set(gone);
         if(k == -1) {

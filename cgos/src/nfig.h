@@ -11,6 +11,7 @@ enum { NF_FIG, NF_TABLE, NF_CODE };         /* (code: lines as they are, all let
 nfig_t *nfig_open(int kind, char const *arg, int narg, char const *s, int n, int w);
 void nfig_close(nfig_t *f);
 int nfig_high(nfig_t const *f);
+int nfig_stop(nfig_t const *f, int y, int d);       /* the nearest row from y on that a page may begin at, down (d 1) or up (-1): between a table's rows or lines of code; a drawing: y */
 /* drawn with its top left corner at (x, y) of the panel; lit: the keys are its */
 void nfig_draw(nfig_t *f, int x, int y, bool lit);
 bool nfig_lights(nfig_t const *f);          /* it has something to do with keys */

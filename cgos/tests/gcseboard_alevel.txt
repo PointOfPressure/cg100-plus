@@ -3,7 +3,7 @@ a cylinder:Density  Physics|Surface Area: Volume  Biology|Falling and Spinning  
 a run inside the line:
 abc is isosceles:
 ac is a diameter:Strong Acid + Base  Chemistry|pH of a Strong Acid  Chemistry|Weak Acid: Ka, pH  Chemistry|Activity  Physics|AC: rms, Oscilloscope  Physics|DNA to Amino Acids  Biology|Telescope Resolution  Physics|Magnification  Biology|Circle: Area  Biology|Resistivity  Physics|Angular Acceleration  Physics|Constant Acceleration  Physics
-acid:Weak Acid: Ka, pH  Chemistry|pH of a Strong Acid  Chemistry|Strong Acid + Base  Chemistry|DNA to Amino Acids  Biology|Back Titration  Chemistry|Buffer  Chemistry|pH of a Solution  Biology|Rf Value  Biology|Share in a Ratio  Biology|Titration  Chemistry|Hess: Same Products  Chemistry
+acid:Weak Acid: Ka, pH  Chemistry|pH of a Strong Acid  Chemistry|Strong Acid + Base  Chemistry|DNA to Amino Acids  Biology|Back Titration  Chemistry|Buffer  Chemistry|pH of a Solution  Biology|Rf Value  Biology|Share in a Ratio  Biology|Titration  Chemistry|Hess: Same Products  Chemistry|Organic Tests  Chemistry
 added:Dilution  Chemistry|Mass in a Solution  Biology|Buffer  Chemistry|Back Titration  Chemistry|Strong Acid + Base  Chemistry|Resultant of Forces  Physics
 alkaline batteries:
 all as main:
@@ -63,7 +63,7 @@ efficiency:Transfer Efficiency  Biology|Work and Efficiency  Physics|Heat Engine
 electron mass constants:Protons and Electrons  Chemistry|Kinetic Energy  Physics|Activity  Physics|Ideal Gas pV=nRT  Chemistry|Ideal Gas  Physics|Half-Life and Decay  Physics|Empirical Formula  Chemistry|Gravity: Force, g, V  Physics|Moles  Chemistry
 empty field:Velocity Selector  Physics|Deflected by Plates  Physics|Zero Field Point  Physics|Uniform Field  Physics|Force on a Wire  Physics|Charge in a Field  Physics|Quadrats, Density  Biology|Point Charges  Physics|Circle: Area  Biology|Gravity: Force, g, V  Physics|Moving in a Field  Physics
 enthalpy of solution:Enthalpy of Solution  Chemistry|Hess: Same Products  Chemistry|Calorimetry q=mcåCT  Chemistry
-eq solver:Rate Equation  Chemistry|Arrhenius Equation  Chemistry|Balance an Equation  Chemistry|K of Another Equation  Chemistry|Lens Equation  Physics
+eq solver:Rate Equation  Chemistry|Arrhenius Equation  Chemistry|Balance an Equation  Chemistry|K of Another Equation  Chemistry|Lens Equation  Physics|Tests for Ions  Chemistry
 eqgraph:
 eqresult:
 eqsolverhomeback:
@@ -87,7 +87,7 @@ giacoffonhw:
 graph:Exponential, Log-Log  Physics|Area Under a Graph  Physics|åCG Against T Graph  Chemistry|Rate from a Graph  Chemistry|ln k Graph: Gradient  Chemistry|ln k Graph: Data  Chemistry|Gradient of a Graph  Physics|Log Scale  Biology|Titration Curve  Chemistry|Conc. from Absorbance  Chemistry|Gradient, y=mx+c  Biology|Young Modulus  Physics
 graph solve integral deg:
 graticule:Eyepiece Graticule  Biology
-group a:Blood Group Cross  Biology|Three Alleles, ABO  Biology|Compare % of Totals  Biology|t-Test, Unpaired  Biology|n or M in a Formula  Chemistry
+group a:Blood Group Cross  Biology|Organic Tests  Chemistry|Three Alleles, ABO  Biology|Compare % of Totals  Biology|t-Test, Unpaired  Biology|n or M in a Formula  Chemistry
 gsolveintersection:
 gsolveminwhole:
 gtshiftbutton:
@@ -238,7 +238,7 @@ system manager:Pendulum and Spring  Physics
 table of probabilities:Carbon-13 NMR Table  Chemistry|ln k Graph: Data  Chemistry|Proton NMR Table  Chemistry|Infrared Table  Chemistry|Gibbs from a Table  Chemistry|Critical Values  Biology|ChiåÂ: Table  Biology|Orders from Rates  Chemistry|Dose for Body Mass  Biology|Dilution, Stock  Biology|Back Titration  Chemistry|Titration  Chemistry
 take ln:ln k Graph: Data  Chemistry|ln k Graph: Gradient  Chemistry|Growth Rate Constant  Biology|Arrhenius Equation  Chemistry|In Proportion  Biology|Exponential, Log-Log  Physics
 temperature rise:Heating, Melting  Physics|Calorimetry q=mcåCT  Chemistry
-tests:t-Test, Unpaired  Biology|t-Test, Paired  Biology|Test a Relationship  Physics|Which Test?  Biology|Critical Values  Biology|Genetic Cross  Biology
+tests:Tests for Ions  Chemistry|t-Test, Unpaired  Biology|t-Test, Paired  Biology|Test a Relationship  Physics|Organic Tests  Chemistry|Which Test?  Biology|Critical Values  Biology|Genetic Cross  Biology
 the last screens texts:
 the page:
 the term and the sum:Moment of Inertia  Physics|Index of Diversity  Biology|Kp  Chemistry|Kc  Chemistry

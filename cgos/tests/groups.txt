@@ -12,13 +12,13 @@
 # Paths are from the top of the repository; * is any text, / too.
 
 # a change here counts for every suite: the add-in base, the builds, what runs at the start
-all: lib/* tools/build-* build.sh cgos/CMakeLists.txt cgos/parts-info.json cgos/src/main.c cgos/src/boot.c cgos/src/boot.h cgos/src/coldstr.c cgos/src/coldstr.h cgos/src/inflate.c cgos/src/inflate.h cgos/src/parts.c cgos/src/parts.h cgos/src/unlz.S cgos/src/unlz.h cgos/tools/deflate.py cgos/tools/lzpack.py
+all: lib/* tools/build-* build.sh cgos/stub/* cgos/tools/packcore.py cgos/CMakeLists.txt cgos/parts-info.json cgos/src/main.c cgos/src/boot.c cgos/src/boot.h cgos/src/coldstr.c cgos/src/coldstr.h cgos/src/inflate.c cgos/src/inflate.h cgos/src/parts.c cgos/src/parts.h cgos/src/unlz.S cgos/src/unlz.h cgos/tools/deflate.py cgos/tools/lzpack.py
 
 # and here for no slow one: texts, other programs, the simulator (every quick suite uses it), what makes files that are in the repository
 # themselves (those are looked at)
-none: cgos/notes/* cgos/sim/* docs/* *.md .github/* .gitignore .gitattributes LICENSE */COPYING COPYING */LICENSE */CHANGES badapple/* tear/* cucheck/* demo/* hello/* voxel/* new-addin.sh tools/get-* tools/mk* tools/cbpalette.py tools/cudb.py cgos/tools/*
+none: cgos/notes/* cgos/sim/* docs/* *.md .github/* .devcontainer/* .gitignore .gitattributes LICENSE */COPYING COPYING */LICENSE */CHANGES badapple/* tear/* cucheck/* demo/* hello/* voxel/* new-addin.sh tools/get-* tools/ci-* tools/mk* tools/cbpalette.py tools/cudb.py cgos/tools/*
 
-# only the subjects' notes changed: this one suite and nothing else (docs/NOTES.md)
+# only the subjects' notes changed: v210notestest, v210practicaltest and nothing else (docs/NOTES.md)
 notes: cgos/notes/* docs/NOTES.md
 
 # compiled away in the simulator, or only there
@@ -29,6 +29,7 @@ latetest: +cgos/src/* +cgos/mpy* +cgos/assets/* +cgos/sim/* +cgos/tools/*
 v200stoptest: cgos/src/busy.c cgos/src/keywait.c cgos/src/eval.* cgos/src/giac_fb.* cgos/src/bigint.*
 v200g3dtest: cgos/src/g3d* cgos/src/eval.* cgos/src/busy.c
 v200usbtest: cgos/src/giac_run.* cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/cudb.c cgos/src/sysapp.c
+packcoreemutest: cgos/src/parts* cgos/src/home.c cgos/src/keywait.c
 v210newcoretest: cgos/src/usblink.* cgos/src/popup.c cgos/src/giac_run.*
 v210usbscreensemutest: cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/cudb.c cgos/src/sysapp.c cgos/src/theme.*
 v200screenemu: cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/theme.* cgos/src/sysapp.c
@@ -41,9 +42,10 @@ giacparttest: cgos/src/giac_* cgos/giac/*
 v200g3dboxtest: cgos/src/g3d* cgos/src/parts*
 v200g3dhwtest: cgos/src/g3d* cgos/src/parts* cgos/tests/v200real_emu/*
 v200smoothtest: cgos/src/lines* cgos/src/g3d_draw.c cgos/src/theme.* +cgos/src/gt_*.c
+v210keysemutest: cgos/src/settings.* cgos/src/keywait.c cgos/src/home.c cgos/src/sysapp.c
 v200boottest: cgos/src/oshook.* cgos/hook/* cgos/src/keepscr.*
 v103powertest: cgos/src/keywait.c cgos/src/powertime.c cgos/src/oshook.* cgos/hook/* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/keepscr.*
-v200animtest: cgos/src/menuanim.* cgos/src/animstep.* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/theme.* cgos/src/keepscr.* cgos/tools/mkanim.py cgos/tests/sizes.txt
+v200animtest: cgos/src/menuanim.* cgos/src/animstep.* cgos/src/offfx.* cgos/src/offstyle.* cgos/src/boot.c cgos/src/fxdraw.* cgos/src/namefont.c cgos/src/oshook.* cgos/hook/* cgos/src/theme.* cgos/src/keepscr.* cgos/tools/mkanim.py cgos/tests/sizes.txt
 v200powertest: cgos/src/keywait.c cgos/src/batt.* cgos/src/theme.* cgos/src/offfx.* cgos/src/py_run.* cgos/src/geom.* cgos/src/dyna.* cgos/src/cudb.* cgos/mpy129/*
 v103perftest: cgos/src/keywait.c cgos/src/blit.* cgos/src/theme.* +cgos/src/popup.c +cgos/src/eval.* +cgos/src/gt_*.c +cgos/src/os.h +cgos/src/osfont.* +cgos/src/cards.c +cgos/src/conic.c +cgos/src/db_*.c +cgos/src/home.c +cgos/src/homesearch.c +cgos/src/math2d.* +cgos/src/stat*.c +cgos/src/parts*
 critpythonemutest: cgos/src/py_run.* cgos/src/py_fs.* cgos/src/keywait.c cgos/src/stall.* cgos/src/save.* cgos/mpy129/* cgos/numpy/*
@@ -65,13 +67,14 @@ packstest: cgos/src/packed_assets.c cgos/assets/*
 v1hookstest: cgos/src/oshook.* cgos/hook/* cgos/src/offhook_bin.c cgos/src/batt.*
 v1g3dtest: cgos/src/g3d*
 v200caretemutest: cgos/src/caret.* cgos/src/keywait.c cgos/src/math2d.* cgos/src/theme.*
+v210glideemutest: cgos/src/slide.* cgos/src/menuanim.* cgos/src/popup.c cgos/src/keywait.c cgos/src/theme.*
 v200realtest: cgos/src/stall.* cgos/src/elog.* cgos/src/memroom.* cgos/src/parts* cgos/src/keepscr.* cgos/src/busy.c cgos/src/keywait.c cgos/src/g3d* cgos/src/usblink.* cgos/src/py_run.c cgos/src/python.c
 v200selftestemu: cgos/src/selftest* cgos/src/strun.c cgos/src/parts* cgos/src/keywait.c cgos/src/theme.* cgos/src/elog.* cgos/src/osfont.* cgos/src/catalog_data.h tools/selftest-sums.py tools/mkselftestfiles.py cgos/tests/v101boot_emu/* cgos/tests/v200usb_emu/* cgos/tests/sizes.txt
 v210showemu: cgos/src/showme* cgos/lessons/* cgos/src/strun.c cgos/src/selftest_player.inc cgos/src/parts* cgos/src/keywait.c cgos/src/theme.* cgos/tests/v101boot_emu/* cgos/tests/v200usb_emu/*
 v110colourtest: colour18/*
 v210docemutest: cgos/src/doc* cgos/src/cudb.* cgos/src/textedit.c cgos/src/keywait.c cgos/src/math2d.* cgos/src/eval.*
 v210checkemutest: cgos/src/chk.* cgos/src/doc.* cgos/src/doc_calc.c cgos/src/doc_text.c cgos/src/math2d.* cgos/src/eval.*
-v210notesemutest: cgos/src/notes.* cgos/src/nfig.* cgos/src/cudb.* cgos/src/lines.* cgos/src/math2d.* cgos/tools/notes.py
+v210notesemutest: cgos/src/notes.* cgos/src/nfig.* cgos/src/notepage.* cgos/src/cudb.* cgos/src/lines.* cgos/src/math2d.* cgos/src/tex* cgos/src/txfont* cgos/src/readtext.* cgos/tools/notes.py tools/notes-files.py
 v210casemutest: cgos/src/cw_* cgos/src/cw.h cgos/src/casapp.h cgos/src/doc_cas.* cgos/src/giac_* cgos/giac/*
 v210cg50test: cg50/*
 v200catbacktest: cgos/src/keywait.c cgos/src/catalog.c cgos/src/homesearch.c cgos/src/cudb.c cgos/src/menuanim.* cgos/src/animstep.* cgos/src/popup.c cgos/src/parts*

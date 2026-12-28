@@ -2,7 +2,7 @@
 """V200SIZE: what takes the space in a build, by app: code, tables, pictures and text, and what of the storage that is.
     cgos/tools/sizes.py [BUILD_FOLDER] [--files]        (cgos/build-cg)
 --files: by source file instead. Read from the linker's map, the symbols (with the source file that link-time optimisation kept) and parts.json.
-In the core a byte is a byte of storage and of RAM. In a part it is one of RAM while the part is open; "storage" is its share of the packed file."""
+A byte of the core is one of RAM, one of a part is while the part is open; "storage" is its share of the packed file (V210PACK: the core is packed too)."""
 import bisect, collections, json, os, re, shutil, struct, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 KINDS = 'code', 'tables', 'pictures', 'text'
@@ -106,8 +106,9 @@ def table(b, files=False):
     r = measure(b)
     j = json.load(open(b + '/parts/parts.json'))
     size = {p['file']: p['size'] for p in j['parts']}
-    core = b + '/cgos.bin'
-    size = {'CGOS.g3a': os.path.getsize(core) + 0x7000 + 4, **size}
+    plain = os.path.getsize(b + '/cgos.bin') + 0x7000 + 4
+    core = b + '/../CGOS.g3a' if os.path.exists(b + '/CGOS.g3a') else None         # (a build from before V210PACK, or another add-in's, isn't packed)
+    size = {'CGOS.g3a': os.path.getsize(core) if core else plain, **size}
     packed = {}                         # {pack: packed bytes for each of memory}
     for p in j['parts']:
         d = open(b + '/parts/' + p['file'], 'rb').read()
@@ -118,7 +119,7 @@ def table(b, files=False):
     for (where, name, k, out), n in r.items():
         x = rows.setdefault(name if files else app(name), [dict.fromkeys(KINDS, 0), 0])
         x[0][k] += n
-        x[1] += n * packed.get(out, 1)
+        x[1] += n * packed.get(out, size['CGOS.g3a'] / plain)
     return sorted(((a, k, round(z)) for a, (k, z) in rows.items()), key=lambda x: -x[2]), size
 
 

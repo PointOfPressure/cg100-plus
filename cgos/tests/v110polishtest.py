@@ -22,6 +22,7 @@ POLISH_THM=<a CG100P.THM> (V110MYTHEME, from v110mythemetest.py): 1 to 6 on that
 Prints 'passed N of M'."""
 import colorsys, glob, io, os, re, subprocess, sys, tempfile, shutil
 import scratch
+import ref_index
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -444,6 +445,7 @@ FLAG_END = {'Trans': (0x5B, 0xCE, 0xFA), 'Trans Dark': (0x1A, 0x5C, 0x80), 'Lesb
             'Bi': (0x00, 0x38, 0xA8), 'Bi Dark': (0x06, 0x24, 0x68), 'Nonbinary': (0xAC, 0x70, 0xDC), 'Nonbinary Dark': (0x1C, 0x1C, 0x1C),
             'Pride': (0x73, 0x29, 0x82), 'Pride Dark': (0x4C, 0x1C, 0x58)}
 GAY_END.update(FLAG_END)
+GOLD_END = r'Great Sage by \xe8\x80\xe8\x81'       # (GREATSAGE: the bar's last row is its gold edge)
 def end_tol(t): return 72 if t == 'Trans' else 40 if 'Femboy' in t or t in GAY_END else 12      # (Trans: pink to blue in the bar's last quarter)
 def bar_end(t): r, g, b = GAY_END.get(t, (0, 0, 0)); return rgb((r >> 3) << 11 | (g >> 2) << 5 | b >> 3) if t in GAY_END else rgb(PAL[t]['bar'])
 for t, full, n, ims, last in par(busy, [(t, f) for t in THEMES + ['Light'] for f in (0, 1)]):
@@ -458,7 +460,7 @@ for t, full, n, ims, last in par(busy, [(t, f) for t in THEMES + ['Light'] for f
     H, Wd = ims[0].shape[:2]                    # (the panel's own 396 x 224)
     fx, fy = (0, 0) if full else ((Wd - 384) // 2, (H - 216) // 2)
     x1 = Wd - fx
-    a = ims[0][fy:fy + (21 if t in FLAG_END else 23), x1 - 40:x1]
+    a = ims[0][fy:fy + (21 if t in FLAG_END or t == GOLD_END else 23), x1 - 40:x1]
     ok = between(a, bar, ink, end_tol(t))
     inkpx = (np.abs(a - bar).max(2) > 60).sum()
     yy, xx = np.nonzero(np.abs(a - bar).max(2) > 60)     # (the ring: the four corners round it are bare bar, not a box)
@@ -470,13 +472,13 @@ GO = 'XTT TOOLS 1 1 NEXTTAB TOOLS 1 1 EXE 3 EXE BACK 2 4 BACK UP OK OK PAUSE=900
 for (t, full), im in zip([(t, f) for t in THEMES + ['Light'] for f in (0, 1)],
                          par(lambda j: run(GO, SIM_THEME=j[0], **dict(Q0, **({'SIM_FULL': '1'} if j[1] else {}))), [(t, f) for t in THEMES + ['Light'] for f in (0, 1)])):
     bar, ink = bar_end(t), rgb(PAL[t]['bar_ink'])
-    a = im[1:21 if t in FLAG_END else 23, im.shape[1] - 30:]
+    a = im[1:21 if t in FLAG_END or t == GOLD_END else 23, im.shape[1] - 30:]
     n = int((np.abs(a - bar).max(2) > 60).sum())
     edge = max(int(np.abs(a[y, x] - bar).max()) for y in (0, len(a) - 1) for x in (0, 29))
     check('busy: Dyna Graph: %s%s: the ring at the bar\'s end, on its own colour' % (t, ', Full Screen' if full else ''),
           between(a, bar, ink, end_tol(t)).mean() > .995 and 25 < n < 420 and edge <= 60, (n, edge))
 SRCS = {os.path.basename(f): open(f, encoding='latin1').read() for f in glob.glob(os.path.join(HERE, '..', 'src', '*.c'))}
-check('busy: one drawing of it (busy.c) for every app', [f for f in sorted(SRCS) if 'psa_busy' in SRCS[f]] == ['busy.c', 'probsim_anim_data.c'])
+check('busy: one drawing of it (busy.c) for every app', [f for f in sorted(SRCS) if 'psa_busy' in SRCS[f]] == ['busy.c', 'busy_pic.c'])
 
 if THM:
     print('v110polishtest: passed %d of %d' % (passed, total))
@@ -538,7 +540,9 @@ with tempfile.TemporaryDirectory() as st:
     for t, im in zip(THEMES, par(lambda t: run(keys, SIM_STORE=st, SIM_THEME=t), THEMES)):
         check('photos: %s: a picture in My files keeps its own colours' % t, (im[pic] == ref[pic]).all(), int((im[pic] != ref[pic]).any(2).sum()))
 ref = run('SQRT OK OK', **Q0)[24:52, 200:380]
-for t, im in zip(THEMES, par(lambda t: run('SQRT OK OK TOOLS', SIM_THEME=t, **Q0), THEMES)):
+# (CASIO's photos are in the OS image: without it there is none to look at, in any theme)
+photo = len(np.unique(ref[:9].reshape(-1, 3), axis=0)) > 8 or not ref_index.skip('the photos of the elements', len(THEMES))
+for t, im in zip(THEMES if photo else (), par(lambda t: run('SQRT OK OK TOOLS', SIM_THEME=t, **Q0), THEMES)):
     a = im[24:33, 200:380].reshape(-1, 3).astype(float)
     r = ref[:9].reshape(-1, 3).astype(float)
     # (dimmed: brighter pixels stay the brighter: the photo's light and dark, not turned over)

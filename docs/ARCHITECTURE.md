@@ -6,9 +6,11 @@ drawing, search, settings. A part is a subject or an app that is opened now and 
 
 | file | what | needs |
 |---|---|---|
-| `CGOS.g3a` | the core | |
+| `CGOS.g3a` | the core; packed, it unpacks itself ("The core is packed", below) | `CGCASIO.CGP`: always sent |
+| `CGCASIO.CGP` | Casio's apps but Calculate, Memory and System: Graph&Table, Dyna Graph, Statistics, Distribution, Recursion, Equation, Num Ineq, Spreadsheet, Database with My files, Prob Sim, 3D Graph, Conic Graphs, in six packs | |
 | `CGMATHS.CGP` | A-level Maths: the symbolic maths (exact answers, equations, the Working), Solve a Question, the formula forms, Check My Working (`chk.c`) | |
-| `CGPYTHON.CGP` | Python: MicroPython 1.29, and Casio's 1.9.4 with the + off (only the tests have it off) | |
+| `CGPYTHON.CGP` | Python: MicroPython 1.29 | |
+| `CGPY194.CGP` | Casio's MicroPython 1.9.4, which is Python with the + off. Only the tests have it off, so no installer is told of it (`"listed": false`) | |
 | `CGNUMPY.CGP` | numpy for scripts of the + 's Python (1.29): opened by their `import numpy`, held until the script ends | `CGPYTHON.CGP` |
 | `CGFURTH.CGP` | Further Maths' question types in Solve a Question | `CGMATHS.CGP` |
 | `CGFORMS.CGP` | The engine of the subjects' forms: what lists, draws and solves those of the next four (`sci.c`, `sci_io.inc`, `sci_mr.c`; their names, key words and numbers, which searches ask for, are in the core: `sci_core.c`). In every installation | |
@@ -17,13 +19,13 @@ drawing, search, settings. A part is a subject or an app that is opened now and 
 | `CGCS.CGP` | Computer Science (AQA 7517), and Base-N's TOOLS | |
 | `CGDISC.CGP` | Discrete (AQA Further Maths 7367, and what Edexcel's and OCR's Decision ask beyond it) in Solve a Question | `CGCS.CGP` |
 | `CGAPPS.CGP` | The Geometry and Financial apps | |
-| `CGFONT.CGP` | Smooth Text: the letters of what is read, in three sizes (`readtext.h`). Each size is a pack, only the one in use is in RAM. Without it Casio's letters | |
+| `CGFONT.CGP` | Smooth Text: the letters of what is read, in three sizes (`readtext.h`). Each size is a pack, only the one in use is in RAM. And its maths, in TeX's letters (`tex.h`): `tex` has what sets it and the three smaller sets of letters, `texm` and `texl` the larger. Without it Casio's letters | |
 | `CGDOCS.CGP` | Documents: notes of My files with lines that are worked out (docs/documents.md) | equations, CAS pages and pages that check working: `CGMATHS.CGP` |
 | `CGCAS.CGP` | CAS: what works a line out with giac, the menus by task, all commands, Working for matrices and Laplace (`cw_*.c`, docs/documents.md) | the app's screen is Calculate's (`calc.c`, `cas_on`); a CAS page is `CGDOCS.CGP`; fallback `CGMATHS.CGP`; exact answers beyond Calculate's: `CGGIAC.CGP` |
 | `CGDIFF.CGP` | Slope Field, Phase Plane: differential equations drawn (`de*.c`), from Equation and the search | `CGMATHS.CGP` |
 | `CGUNITS.CGP` | Units in Calculate: their arithmetic, lists, conversions (`units.c`; the letters' and Ans's units and what a line needs to know of them are `unit.c`, in the core) | |
-| `CGNOTES.CGP` | What draws, lists and searches the subjects' notes (docs/NOTES.md). Not finished: `"listed": false` in parts-info.json keeps it out of `parts.json`, so no installer offers it | |
-| `CGNMATHS.CGP`, `CGNFURTH.CGP`, `CGNBIO.CGP`, `CGNCHEM.CGP`, `CGNPHYS.CGP`, `CGNCS.CGP`, `CGNGCSE.CGP` | A subject's notes; no code in them, no build makes them yet: `tools/notes.py build` (docs/NOTES.md, "The files") | `CGNOTES.CGP` |
+| `CGNOTES.CGP` | What draws, lists and searches the subjects' notes (docs/NOTES.md). In every installation: `"required": true` | |
+| `CGNMATHS.CGP`, `CGNFURTH.CGP`, `CGNBIO.CGP`, `CGNCHEM.CGP`, `CGNPHYS.CGP`, `CGNCS.CGP`, `CGNGCSE.CGP`, `CGNGBIO.CGP`, `CGNGCHEM.CGP`, `CGNGPHYS.CGP` | A subject's notes; no code in them. `./build.sh cgos` makes one of each folder of `cgos/notes/` that has topics (`tools/notes-files.py`; docs/NOTES.md, "The files"), and an installer sends it with its subject | `CGNOTES.CGP` |
 | `CGTEST.CGP` | System > Version > TOOLS > Self-test (what every start needs of it is in the core: `strun.c`) | |
 | `CGSHOW.CGP` | Show Me: the lessons and what plays them (docs/LESSONS.md; what every start needs of it is in the core: `strun.c`) | |
 | `CGPRACT.CGP` | Practise: questions with new numbers each time, a verdict on the answer, the Working (docs/PRACTISE.md) | what it asks about: the sciences' parts, `CGMATHS.CGP` |
@@ -47,6 +49,18 @@ screen needs nothing done. A new app gets a check: `tests/v200selftest.py` count
 lesson's CG100+ has all its files in memory, so nothing of the student's can change. The next start opens what was open. The lessons are text files in
 `cgos/lessons/` (docs/LESSONS.md); every build plays all of them and stops if one doesn't get to its answer.
 `SIM_SHOW=number[,turn] cgos/sim/build/sim PLAY` plays one (`PLAY=3 EXE LEFT`: three keys, then the student's).
+
+## Maths that is read, and maths that is worked with
+
+One tree (`expr_t`, `math2d.h`), two ways to draw it:
+
+- `math2d.c`: as Casio's OS does, pixel for pixel: Calculate, every app, forms, lists, Show Working. It has a cursor, and is in the core.
+- `tex.c` (V210TEX): as TeX does, in Computer Modern: a note's page and drawings, My files. A page says so with `M2_TEX(rt_maths())` round its layout and round its drawing;
+  `m2_measure`, `m2_draw` and `m2_x_of` then ask `tex.c` first. What it can't do (no memory, a sign it doesn't know) is drawn by `math2d.c` as a whole. One pass makes a
+  list of letters and lines and how large it is: nothing is measured twice.
+
+The letters are made by `tools/mktexfont.py` from the AMS's fonts (it says where they are from): five sets, each letter moved to whole rows so that its foot and its
+middle are sharp. Bold Maths thickens them while drawing: a second set would be 93 KB. `tests/v210textest.py` looks at all of it. A new form of maths needs both files.
 
 ## Languages
 
@@ -83,6 +97,7 @@ It goes in a part, not in the core. What it costs everyone is its names and key 
 5. It may not be installed. Rows of it: only if `PART_THERE(name)`. An app of its own: `if(!PART_READY(name, behind)) return;` says why it
    can't be opened. An extra to something else (an exact form beside a decimal): `PART_QUIET(name)`, and nothing is said.
 6. A school subject: its row in the list of subjects, `cgos/src/subject.h` says how. My Subjects, HOME and the searches follow.
+   One with notes and no tools (GCSE Biology) is a row there and nothing else: no part, no icon of its own; about 300 bytes of the core each.
    `subject`, `level` and `boards` in parts-info.json are what the installer asks by (docs/PARTS-FORMAT.md): the same names as in the table.
 7. `tests/latetest.py` (no pointer into it is left outside), `tests/partstest.py` (its files on the emulated calculator),
    `tests/noparttest.py` (CG100+ without it): add its case to the last two. A subject: `tests/v200subjtest.py` too.
@@ -105,7 +120,7 @@ until the script ends.
 |---|---|---|
 | Solve a Question, formula forms | the symbolic maths, each other | in one file for that reason |
 | Further Maths | Solve a Question's helpers | its types are in no list |
-| Python 1.29 | Casio's 1.9.4 (the shell's helpers) | in one file |
+| Python 1.29 | the core only | |
 | The engine of the subjects' forms | the core only: notes and Practise by way of `sci_core.c`, or all that Practise calls would stay in memory with it | the next two rows count as not there |
 | Chemistry, Biology, Physics | the forms' engine | My Subjects names the file that is missing |
 | Computer Science | the core only | Base-N's TOOLS says so |
@@ -121,6 +136,16 @@ Discrete is a file of its own, not a piece of Further Maths': it needs Computer 
 **A part that isn't installed is not an error.** Its rows are in no list, menu or search. What needs it all the same says one plain line
 (“Can't open Python / It isn't installed”). A subject can be ticked without its part: My Subjects says that it isn't installed, HOME has no icon for it, and the tick
 stays. Copy the file to the calculator and it is there the next time its list is opened: nothing to switch on.
+
+## The core is packed
+
+What `build.sh` puts in `cgos/CGOS.g3a` is a stub of 9 KB and the linked core in blocks of 64 KB, packed (V210PACK; `cgos/stub/README.md`: the ways that were compared, the
+format, what the stub does). The loader copies it to RAM like any add-in; the stub unpacks the core to where the loader would have put it and starts it, so the
+core can't tell, and no loader needs renewing. HOME comes 14 ms later in the emulated calculator, and sooner than before where storage is slow: there is 0.85 MB less to
+read. A file that was cut off or damaged is never started: the stub says so, and AC goes back.
+
+The core as it was linked is `cgos/build-cg/CGOS.g3a`: the limits below are about that one, and its addresses are the ones in the ELF. `cgos/tools/packcore.py` packs and unpacks.
+`CGBUILD:` and `CGSET:` are plain text in the first 16 KB behind the header; a second copy may be further on, so take the first.
 
 ## How a part gets into memory
 
@@ -145,6 +170,13 @@ be open at once and call each other, for no part ever lies where another one is 
 A part's variables have addresses behind its code. They get memory from the heap at its first opening, set to 0, and keep it: they have their values while the
 part is closed. (The core's own are in static RAM, which has 512 KiB for the add-in and gint together. The few variables of a part that something else names are
 there too: lib/coldlink.py finds them.)
+
+**Casio's apps are opened ahead** (`parts_ahead`): while HOME waits and no key has come for 0.4 s, it opens a block of `CGCASIO.CGP` or `CGAPPS.CGP` at a time, each once after a start, as long
+as 1 MB of the heap stays free in one piece. All are open 0.7 s after HOME, so an app opens as fast as when it was in the core. Whoever chooses one sooner waits for its
+block (10 to 60 ms). They are closed like any other when memory runs short.
+
+**A function of a part that the core calls by its address** (an app's state is packed when it is left: `vars_app_hook`) goes through `part_run()`: no stub counts such a call, and the
+part could be closed under it.
 
 File calls hand control to the OS, so a part is read once, when it is opened, never at a key or a frame. A plain sum in Calculate
 opens nothing; the first equation opens the symbolic maths.

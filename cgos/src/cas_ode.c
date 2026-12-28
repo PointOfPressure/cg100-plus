@@ -55,10 +55,11 @@ static cx exp_of(cx E)
     return r;
 }
 
-static cx fix_constant(cx rel, int Ys, int xs, cx x0, cx y0, cx k)
+static cx fix_constant(cx from, cx rel, int Ys, int xs, cx x0, cx y0, cx k)
 {
-    /* rel: Y = expr(x, k) or H(Y) = G(x)+k: put x0, y0 in, solve for k */
-    cx eq = cas_subst(cas_subst(rel, xs, x0), Ys, y0);
+    /* rel: Y = expr(x, k) or H(Y) = G(x)+k, the answer: k put into it. from: the line k is found from, x0 and y0 put in: rel itself, or
+       H(Y) = G(x)+k when rel is solved for Y (V210NIGHTLY: Y = (x/2 + k/2)^2 has two k, and only one of them has dy/dx = +sqrt(Y)) */
+    cx eq = cas_subst(cas_subst(from, xs, x0), Ys, y0);
     cx v = cas_solve(eq, c_kind(k));
     if(!v || c_n(v) < 1 || cas_error) return 0;
     cas_work("Using the condition:", c_rel(R_EQ, k, c_arg(v, 0)));
@@ -105,7 +106,7 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
         if(c_is(h, 1) || c_free_of(h, Ys)) {
             cas_work("Integrate:", c_rel(R_EQ, Y, c_add(c_mul(h, G), CC)));
             cx r = c_rel(R_EQ, Y, c_add(c_mul(h, G), CC));
-            return x0 ? fix_constant(r, Ys, xs, x0, y0, CC) : r;
+            return x0 ? fix_constant(r, r, Ys, xs, x0, y0, CC) : r;
         }
         cx H = cas_integrate(c_pow(h, c_int(-1)), Ys);
         if(!H) return 0;
@@ -118,13 +119,13 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
             cx e = exp_of(c_div(G, k));
             r = c_rel(R_EQ, Y, cas_simplify(c_div(c_sub(c_mul(CA, e), co[0]), co[1])));
             cas_work("Take e of both sides (A = \xe5\xbe" "e^C):", r);
-            return x0 ? fix_constant(r, Ys, xs, x0, y0, CA) : r;
+            return x0 ? fix_constant(r, r, Ys, xs, x0, y0, CA) : r;
         }
         cx sol = cas_solve(c_rel(R_EQ, H, c_add(G, CC)), Ys);
-        if(sol && !cas_error && c_n(sol) == 1) r = c_rel(R_EQ, Y, c_arg(sol, 0));
-        else r = c_rel(R_EQ, H, c_add(G, CC));
+        cx const both = c_rel(R_EQ, H, c_add(G, CC));
+        r = sol && !cas_error && c_n(sol) == 1 ? c_rel(R_EQ, Y, c_arg(sol, 0)) : both;
         cas_error = 0;
-        return x0 ? fix_constant(r, Ys, xs, x0, y0, CC) : r;
+        return x0 ? fix_constant(both, r, Ys, xs, x0, y0, CC) : r;
     }
     /* linear: f = -P Y + Q */
     cx co[2];
@@ -142,7 +143,7 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
         if(!x0) return r;
         /* UX3: with the constant found, one fraction over the integrating factor when I is a
            power of a polynomial: (asin(x/2)+2)/sqrt(4-x^2), as the mark scheme writes it */
-        cx rr = fix_constant(r, Ys, xs, x0, y0, CC);
+        cx rr = fix_constant(r, r, Ys, xs, x0, y0, CC);
         int64_t p, q;
         if(rr && c_type(I) == C_POW && c_rational(c_arg(I, 1), &p, &q) && q > 1 && !cas_error) {
             cx num = cas_simplify(cas_expand(c_mul(c_arg(rr, 1), I)));

@@ -26,6 +26,7 @@
 
    The power-off (BOOT3, below boot_still): that picture, held, then an old
    TV's switch-off in red. */
+#include <stddef.h>
 #include <stdint.h>
 #include <string.h>
 #include "os.h"
@@ -44,6 +45,7 @@
 uint16_t *boot_row(int y);
 void boot_row_done(int y, uint16_t *row);
 void boot_rows(int y0, int y1);
+void *boot_hook_alloc(unsigned n);       /* (offhook.c: from the hook's area) */
 #define BOOT_ROW(base, y)       boot_row(y)
 #define BOOT_ROW_DONE(y, row)   boot_row_done(y, row)
 #define BOOT_ROWS(y0, y1)       boot_rows(y0, y1)
@@ -55,6 +57,9 @@ void boot_rows(int y0, int y1);
 
 #define W DWIDTH
 #define H DHEIGHT
+#define CX (W / 2)              /* the panel's middle: the line and the dot */
+#define CY (H / 2)
+#define MARK_PX 19456           /* the pixels of the still's two boxes (off_boxes) */
 
 /* ---- layout (panel pixels) */
 #define MARK_CX   94            /* the C's centre at rest */
@@ -83,26 +88,81 @@ typedef struct {
 #define MAXBIG 10
 typedef struct { uint16_t next, nact; uint16_t act[40]; } aet_t;
 
+/* V210OFF: the picture "Name" (name_begin) has other letters: a big one, and up to 38 small ones */
+#if defined(BOOT_HOOK) || defined(BOOT_NO_PLAY)
+#define MAXPT BOOT_MARK_N
 #define MAXE  (3 * BOOT_MARK_N + BOOT_TEXT_PTS + 8)
 #define MAXEI (6 * BOOT_MARK_N + BOOT_TEXT_PTS + 8)
 #define MAXP  (BOOT_MARK_N + 2 + BOOT_TEXT_GLYPHS)
-static edge_t E[MAXE];
-static uint16_t eidx[MAXEI];
-static poly_t P[MAXP];
-static uint8_t order[MAXP];     /* the order they are drawn in */
-static aet_t A[MAXBIG];
-static int ne, nei, np, nbig;
+#else
+#define WITH_NAME
+#define MAXPT 200
+#define MAXE  5100
+#define MAXEI 5700
+#define MAXP  (MAXPT + 2 + 40)
+#endif
 
 /* ids: 0 the background, 1 the front face (shaded per pixel), 2.. flat colours */
 #define ID_BG    0
 #define ID_FRONT 1
 #define ID_PAL   2
 #define MAXID    (ID_PAL + MAXP + 2)
-/* a flat id: colour premultiplied (r | b << 16, g | bgweight << 16),
-   bgweight = 256 - alpha: what is left of the background under it */
-static uint32_t pal_rb[MAXID], pal_gw[MAXID];
-static uint16_t pal565[MAXID][16];      /* an opaque id's pixel, per dither step */
-static int nid;
+
+/* the shapes: only while the still is drawn (V210OFF: from the heap; they stood in static RAM) */
+typedef struct {
+    edge_t E[MAXE];
+    poly_t P[MAXP];
+    aet_t A[MAXBIG];
+    uint16_t eidx[MAXEI], tmp[MAXEI];
+    uint8_t order[MAXP];        /* the order they are drawn in */
+    /* a flat id: colour premultiplied (r | b << 16, g | bgweight << 16),
+       bgweight = 256 - alpha: what is left of the background under it */
+    uint32_t pal_rb[MAXID], pal_gw[MAXID];
+    uint16_t pal565[MAXID][16];         /* an opaque id's pixel, per dither step */
+    int32_t fx[MAXPT], fy[MAXPT], bx[MAXPT], by[MAXPT], fz[MAXPT], bz[MAXPT];
+    int16_t fe[MAXPT], be[MAXPT], ce[MAXPT];
+    uint8_t sb[4][W * 4 + 4] __attribute__((aligned(4)));       /* a row's samples: four sub-rows of 4 a pixel, an id each */
+} shapes_t;
+static shapes_t *sh;
+#define E      (sh->E)
+#define P      (sh->P)
+#define A      (sh->A)
+#define eidx   (sh->eidx)
+#define order  (sh->order)
+#define pal_rb (sh->pal_rb)
+#define pal_gw (sh->pal_gw)
+#define pal565 (sh->pal565)
+#define sb     (sh->sb)
+static int ne, nei, np, nbig, nid;
+
+/* the light's colour: the glow, the beam, the big letter. CG100+'s own is the brand's red; the other pictures have the
+   theme's (V210OFF: tint_from) */
+typedef struct {
+    uint8_t c[3], hot[3], rim[3], glow[3];      /* itself, and the beam's core, rim and glow */
+    uint8_t fall[3];            /* how far each channel falls away as the picture closes (Q8) */
+    uint8_t main;               /* the channel that is full: past full ... */
+    uint8_t white[3];           /* ... the others get so much of it (Q2): it turns white */
+} tint_t;
+#define RED_TINT { { RED_R, RED_G, RED_B }, { 255, 232, 218 }, { 255, 44, 24 }, { 255, 22, 6 }, { 0, 225, 240 }, 0, { 0, 4, 3 } }
+static tint_t const red = RED_TINT;
+static tint_t tint = RED_TINT;
+static void tint_from(uint8_t const c[3])
+{
+    if(!c || (c[0] == RED_R && c[1] == RED_G && c[2] == RED_B)) { tint = red; return; }
+    for(int i = 0; i < 3; i++) {
+        int v = c[i], w = 255 - v;
+        tint.c[i] = (uint8_t)v;
+        tint.hot[i] = (uint8_t)(255 - (w * 31 >> 8));
+        tint.rim[i] = (uint8_t)(v + (w * 18 >> 8));
+        tint.glow[i] = (uint8_t)(v - (v * w >> 11));
+        tint.fall[i] = (uint8_t)(w * 250 >> 8);
+    }
+    int m = tint.main = c[0] == 255 ? 0 : c[1] == 255 ? 1 : 2;
+    tint.white[0] = !m ? 0 : m == 1 ? 4 : 3;
+    tint.white[1] = m == 1 ? 0 : 4;
+    tint.white[2] = m == 2 ? 0 : 3;
+}
+static int mark_cx = MARK_CX;           /* the big letter's middle: the glow's */
 
 static uint8_t const bayer[4][4] = { {0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5} };
 
@@ -156,7 +216,7 @@ static void poly_pt(poly_t *p, int32_t x, int32_t y)
 static void poly_end(poly_t *p)
 {
     if(!p->big || p->n < 2) return;
-    static uint16_t count[H + 2], tmp[MAXEI];
+    static uint16_t count[H + 2];
     uint16_t *s = &eidx[p->e0];
     int r0 = p->py0 < 0 ? 0 : p->py0, r1 = p->py1 > H ? H : p->py1;
     if(r1 <= r0) return;
@@ -170,9 +230,9 @@ static void poly_end(poly_t *p)
     for(int i = 0; i < p->n; i++) {
         int r = E[s[i]].y0 >> 6;
         r = r < r0 ? 0 : r > r1 ? r1 - r0 + 1 : r - r0;
-        tmp[count[r]++] = s[i];
+        sh->tmp[count[r]++] = s[i];
     }
-    memcpy(s, tmp, p->n * sizeof *s);
+    memcpy(s, sh->tmp, p->n * sizeof *s);
 }
 
 static int new_id(int r, int g, int b, int alpha)
@@ -197,8 +257,12 @@ static uint8_t bg8[64][3];
 static uint16_t bglut[64][16];
 
 /* ---- the 3D part: model -> camera -> panel */
-static int32_t fx[BOOT_MARK_N], fy[BOOT_MARK_N], bx[BOOT_MARK_N], by[BOOT_MARK_N];
-static int32_t fz[BOOT_MARK_N], bz[BOOT_MARK_N];   /* camera depth, model units */
+#define fx (sh->fx)
+#define fy (sh->fy)
+#define bx (sh->bx)
+#define by (sh->by)
+#define fz (sh->fz)                             /* camera depth, model units */
+#define bz (sh->bz)
 
 static void project(int x, int y, int z, int cy, int sy, int cp, int sp, int dist, int32_t *ox, int32_t *oy, int32_t *oz)
 {
@@ -210,7 +274,7 @@ static void project(int x, int y, int z, int cy, int sy, int cp, int sp, int dis
     int Z = z2 + dist;
     if(Z < 256) Z = 256;
     int inv = (1 << 30) / Z;                     /* one division a point */
-    *ox = MARK_CX * 64 + (int32_t)(((int64_t)x1 * (FOCAL * 64) * inv) >> 30);
+    *ox = mark_cx * 64 + (int32_t)(((int64_t)x1 * (FOCAL * 64) * inv) >> 30);
     *oy = MARK_CY * 64 - (int32_t)(((int64_t)y2 * (FOCAL * 64) * inv) >> 30);
     *oz = Z;
 }
@@ -227,33 +291,36 @@ static int lit(int nx, int ny, int nz)          /* normal Q14 -> brightness Q8, 
     return (b * 256) / (4096 + ((12288 * 13355) >> 14));
 }
 
-/* the C at rest: face-on (no yaw, no pitch: cos 32767, sin 0, Q15) */
-static void build_mark(void)
+/* the C at rest: face-on (no yaw, no pitch: cos 32767, sin 0, Q15). pt: its outline, ring: how many points each of its
+   rings has (V210OFF: a letter with holes has more than one; they go the other way round) */
+static void build_mark(int16_t const (*pt)[2], uint8_t const *ring, int rings)
 {
     int const dist = CAM_D;
     int const cy = 32767, sy = 0, cp = 32767, sp = 0;
 
-    for(int k = 0; k < BOOT_MARK_N; k++) {
-        project(boot_mark[k][0], boot_mark[k][1], -DEPTH / 2, cy, sy, cp, sp, dist, &fx[k], &fy[k], &fz[k]);
-        project(boot_mark[k][0], boot_mark[k][1], DEPTH / 2, cy, sy, cp, sp, dist, &bx[k], &by[k], &bz[k]);
+    int n = 0;
+    for(int i = 0; i < rings; i++) n += ring[i];
+    for(int k = 0; k < n; k++) {
+        project(pt[k][0], pt[k][1], -DEPTH / 2, cy, sy, cp, sp, dist, &fx[k], &fy[k], &fz[k]);
+        project(pt[k][0], pt[k][1], DEPTH / 2, cy, sy, cp, sp, dist, &bx[k], &by[k], &bz[k]);
     }
     /* the front face's normal (0,0,-1) (it faces us) */
     int nfx = -sy, nfy = (int)(((int64_t)cy * sp) >> 15), nfz = -(int)(((int64_t)cy * cp) >> 15);
 
     /* edges: front ring, back ring, front-to-back joins */
-    static int16_t fe[BOOT_MARK_N], be[BOOT_MARK_N], ce[BOOT_MARK_N];
-    for(int k = 0; k < BOOT_MARK_N; k++) {
-        int j = k + 1 < BOOT_MARK_N ? k + 1 : 0;
+    int16_t *fe = sh->fe, *be = sh->be, *ce = sh->ce;
+#define EACH_POINT(k, j) for(int i_ = 0, a_ = 0; i_ < rings; a_ += ring[i_++]) \
+        for(int k = a_, j; j = k + 1 < a_ + ring[i_] ? k + 1 : a_, k < a_ + ring[i_]; k++)
+    EACH_POINT(k, j) {
         fe[k] = add_edge(fx[k], fy[k], fx[j], fy[j]);
         be[k] = add_edge(bx[k], by[k], bx[j], by[j]);
         ce[k] = add_edge(fx[k], fy[k], bx[k], by[k]);
     }
 
     int w0 = np;
-    for(int k = 0; k < BOOT_MARK_N; k++) {
-        int j = k + 1 < BOOT_MARK_N ? k + 1 : 0;
+    EACH_POINT(k, j) {
         /* the wall under edge k: its outward normal (the ring is anticlockwise, y up) */
-        int ex = boot_mark[j][0] - boot_mark[k][0], ey = boot_mark[j][1] - boot_mark[k][1];
+        int ex = pt[j][0] - pt[k][0], ey = pt[j][1] - pt[k][1];
         int a = ex < 0 ? -ex : ex, b = ey < 0 ? -ey : ey;
         int len = a > b ? a + (b >> 1) - (b >> 3) : b + (a >> 1) - (a >> 3);   /* ~|e| */
         if(len < 1) continue;
@@ -261,13 +328,13 @@ static void build_mark(void)
         int tx = (nx * cy) >> 15, tz = (-nx * sy) >> 15;
         int ty = (ny * cp - tz * sp) >> 15, tz2 = (ny * sp + tz * cp) >> 15;
         /* faces us if the normal points against the line of sight to the wall */
-        int mx = (boot_mark[k][0] + boot_mark[j][0]) / 2, my = (boot_mark[k][1] + boot_mark[j][1]) / 2;
+        int mx = (pt[k][0] + pt[j][0]) / 2, my = (pt[k][1] + pt[j][1]) / 2;
         int x1 = (mx * cy) >> 15, z1 = (-mx * sy) >> 15;
         int y2 = (my * cp - z1 * sp) >> 15, z2 = (my * sp + z1 * cp) >> 15;
         if((int64_t)tx * x1 + (int64_t)ty * y2 + (int64_t)tz2 * (z2 + dist) >= 0) continue;
         /* the walls a little darker than the face, so the edge reads */
         int s = lit(tx, ty, tz2) * 78 / 100;
-        poly_t *p = poly_begin(new_id(RED_R * s >> 8, RED_G * s >> 8, RED_B * s >> 8, 256), false);
+        poly_t *p = poly_begin(new_id(tint.c[0] * s >> 8, tint.c[1] * s >> 8, tint.c[2] * s >> 8, 256), false);
         poly_edge(p, fe[k]); poly_edge(p, ce[j]); poly_edge(p, be[k]); poly_edge(p, ce[k]);
         poly_pt(p, fx[k], fy[k]); poly_pt(p, fx[j], fy[j]); poly_pt(p, bx[k], by[k]); poly_pt(p, bx[j], by[j]);
         p->key = fz[k] + fz[j] + bz[k] + bz[j];
@@ -281,11 +348,13 @@ static void build_mark(void)
         order[j + 1] = v;
     }
     poly_t *p = poly_begin(ID_FRONT, true);
-    for(int k = 0; k < BOOT_MARK_N; k++) { poly_edge(p, fe[k]); poly_pt(p, fx[k], fy[k]); }
+    for(int k = 0; k < n; k++) { poly_edge(p, fe[k]); poly_pt(p, fx[k], fy[k]); }
     poly_end(p);
     int l = lit(nfx >> 1, nfy >> 1, nfz >> 1);
-    front_r = RED_R * l >> 8; front_g = RED_G * l >> 8; front_b = RED_B * l >> 8;
+    front_r = tint.c[0] * l >> 8; front_g = tint.c[1] * l >> 8; front_b = tint.c[2] * l >> 8;
     if(front_r > 255) front_r = 255;
+    if(front_g > 255) front_g = 255;
+    if(front_b > 255) front_b = 255;
 }
 
 /* the wordmark: white, the + red */
@@ -310,9 +379,244 @@ static void build_text(void)
     }
 }
 
-/* ---- rasterising: four sub-rows of 4 samples a pixel, an id a sample */
-static uint8_t sb[4][W * 4 + 4] __attribute__((aligned(4)));
+#ifdef WITH_NAME
+/* ---- V210OFF: the picture "Name": the first letter of the User Name as the C is, in the theme's colour, and the name beside
+   it as the wordmark is. The letters are outlines, tools/mknamefont.py says how they are kept */
+#include "owner.h"
+#include "inflate.h"
+#include "offstyle.h"
+extern uint8_t const namefont_z[];
+extern int const namefont_len, namefont_zlen, namefont_n;
+#define NAME_CAP    80          /* a capital's height in the outlines: the name's ... */
+#define BIG_CAP     180         /* ... and the big letter's */
+#define BIG_PX      84          /* the big letter on the panel (the C: 88) */
+#define NAME_PX     26          /* the name's capitals at most, as CG100+'s */
+#define NAME_LEAST  11          /* smaller than this: the first word alone */
+#define NAME_GAP    16
+#define NAME_EDGE   24          /* a margin each side */
+typedef struct {
+    int n;
+    uint8_t const *at[256];     /* each glyph, from its set */
+    int16_t pt[MAXPT][2];       /* the big letter, model units */
+    uint8_t ring[8];
+    uint8_t d[];
+} letters_t;
 
+/* a glyph's end */
+static uint8_t const *glyph_end(uint8_t const *p)
+{
+    int rings = p[4];
+    p += 5;
+    if(rings == 0xff) return p + 4;
+    for(; rings > 0; rings--) {
+        int n = *p++;
+        p += (n + 7) / 8;
+        for(n *= 2; n > 0; n--) p += *p == 0x80 ? 3 : 1;
+    }
+    return p;
+}
+static uint8_t const *glyph(letters_t const *l, int set, int page, int code)
+{
+    for(int i = 0; i < l->n; i++) if(l->at[i][0] == set && l->at[i][1] == page && l->at[i][2] == code) return l->at[i];
+    return NULL;
+}
+static int outline_num(uint8_t const **p)
+{
+    int v = (int8_t)*(*p)++;
+    if(v != -128) return v;
+    v = (int16_t)((*p)[0] << 8 | (*p)[1]);
+    *p += 2;
+    return v;
+}
+/* glyph g, moved by dx, dy, each curve as segs lines: each point to put(x, y, start of a ring), 16 to a unit */
+static void outline(letters_t const *l, uint8_t const *g, int dx, int dy, int segs, void (*put)(int x, int y, bool start))
+{
+    int rings = g[4], x = dx, y = dy;
+    uint8_t const *p = g + 5;
+    if(rings == 0xff) {
+        outline(l, l->at[p[0]], dx, dy, segs, put);
+        outline(l, l->at[p[1]], dx + (int8_t)p[2], dy + (int8_t)p[3], segs, put);
+        return;
+    }
+    for(; rings > 0; rings--) {
+        int n = *p++, x0 = 0, y0 = 0, cx = 0, cy = 0, px = 0, py = 0;
+        uint8_t const *on = p;
+        bool ctrl = false;
+        p += (n + 7) / 8;
+        for(int i = 0; i <= n; i++) {
+            bool line = i == n || (on[i >> 3] & (0x80 >> (i & 7)));
+            int qx = x0, qy = y0;
+            if(i < n) { x += outline_num(&p); y += outline_num(&p); qx = x * 16; qy = y * 16; }
+            if(!i) { x0 = px = qx; y0 = py = qy; put(qx, qy, true); continue; }
+            if(ctrl) {
+                /* the curve from p, bent by c, to here or to the middle of two control points */
+                int ex = line ? qx : (cx + qx) / 2, ey = line ? qy : (cy + qy) / 2;
+                for(int s = 1; s <= segs; s++) {
+                    int a = segs - s, w = segs * segs;
+                    if(s == segs && i == n) break;                      /* (the ring's start again) */
+                    put((px * a * a + cx * 2 * a * s + ex * s * s) / w, (py * a * a + cy * 2 * a * s + ey * s * s) / w, false);
+                }
+                px = ex; py = ey;
+            }
+            else if(line && i < n) { put(qx, qy, false); px = qx; py = qy; }
+            ctrl = !line;
+            cx = qx; cy = qy;
+        }
+    }
+}
+
+/* the big letter's points */
+static letters_t *big_to;
+static int big_n, big_rings, big_x0, big_x1, big_y0, big_y1;
+static void big_put(int x, int y, bool start)
+{
+    if(start && big_rings < 8) big_to->ring[big_rings++] = 0;
+    if(big_n >= MAXPT) { big_n++; return; }
+    big_to->ring[big_rings - 1]++;
+    if(x < big_x0) big_x0 = x;
+    if(x > big_x1) big_x1 = x;
+    if(y < big_y0) big_y0 = y;
+    if(y > big_y1) big_y1 = y;
+    big_to->pt[big_n][0] = (int16_t)x; big_to->pt[big_n++][1] = (int16_t)y;
+}
+
+/* the name's: straight into a polygon, at text_x, text_y (1/64 px), text_q: Q12 1/64 px to a point's step */
+static poly_t *text_poly;
+static int text_x, text_y, text_q, ring_x, ring_y, last_x, last_y;
+static void text_close(void) { poly_edge(text_poly, add_edge(last_x, last_y, ring_x, ring_y)); }
+static bool text_open;
+static void text_put(int x, int y, bool start)
+{
+    x = text_x + (x * text_q >> 12);
+    y = text_y - (y * text_q >> 12);
+    if(start) { if(text_open) text_close(); ring_x = x; ring_y = y; text_open = true; }
+    else poly_edge(text_poly, add_edge(last_x, last_y, x, y));
+    poly_pt(text_poly, x, y);
+    last_x = x; last_y = y;
+}
+
+/* a text's next letter; the big set has capitals only */
+static uint8_t const *letter_at(letters_t const *l, char const *s, int set, int *len)
+{
+    int c = (uint8_t)s[0], page = 0;
+    *len = 1;
+    if(c >= 0xe5 && c <= 0xe8 && s[1]) { page = c; c = (uint8_t)s[1]; *len = 2; }
+    else if(c == 0x7f && s[1]) { *len = 2; c = '?'; }
+    if(set && page == 0xe6) page = 0xe5;
+    if(set && !page && c >= 'a' && c <= 'z') c -= 32;
+    uint8_t const *g = glyph(l, set, page, c);
+    return g || set ? g : glyph(l, 0, 0, '?');
+}
+static int text_units(letters_t const *l, char const *s)
+{
+    int w = 0;
+    for(int len; *s; s += len) w += letter_at(l, s, 0, &len)[3];
+    return w;
+}
+static void text_line(letters_t const *l, char const *s, int x, int base, int cap, int grey, int segs)
+{
+    int id = new_id(grey, grey, grey, 256);
+    text_x = x * 64; text_y = base * 64;
+    text_q = cap * 64 * 4096 / (NAME_CAP * 16);
+    for(int len; *s; s += len) {
+        uint8_t const *g = letter_at(l, s, 0, &len);
+        text_poly = poly_begin(id, false);
+        text_open = false;
+        outline(l, g, 0, 0, segs, text_put);
+        if(text_open) text_close();
+        if(!text_poly->n) np--;
+        text_x += g[3] * 16 * text_q >> 12;
+    }
+}
+/* s without spaces at its ends */
+static char *trim(char *s)
+{
+    while(*s == ' ') s++;
+    for(int n = (int)strlen(s); n > 0 && s[n - 1] == ' ' && !(n > 1 && (uint8_t)s[n - 2] >= 0xe5); ) s[--n] = 0;
+    return s;
+}
+
+static int name_begin(void)
+{
+    char b[2][OWNER_MAX];
+    uint8_t c[3];
+    off_tint(c);
+    tint_from(c);
+    mark_cx = CX;
+    owner_read(b[0], b[1]);
+    char *name = trim(b[0]), *org = trim(b[1]);
+    if(!*name) { name = org; org = b[1] + OWNER_MAX - 1; *org = 0; }
+    letters_t *l = malloc(sizeof *l + namefont_len);
+    if(!l || zinflate(l->d, namefont_len, namefont_z, namefont_zlen) != namefont_len) { free(l); return 0; }
+    l->n = 0;
+    for(uint8_t const *p = l->d; l->n < namefont_n && l->n < 256; p = glyph_end(p)) l->at[l->n++] = p;
+
+    /* the first letter or digit; a name of signs only has none, and stands alone in the glow */
+    uint8_t const *big = NULL;
+    int len = 0, all = (int)strlen(name);
+    for(char const *s = name; *s && !big; s += len) big = letter_at(l, s, 1, &len);
+    int iw = 0, ih = 0;
+    if(big) {
+        big_to = l;
+        for(int segs = 4; segs; segs--) {
+            big_n = big_rings = 0;
+            big_x0 = big_y0 = 0x7fff; big_x1 = big_y1 = -0x7fff;
+            outline(l, big, 0, 0, segs, big_put);
+            if(big_n <= MAXPT) break;
+        }
+        /* to model units about its middle: 2048 of them are 88 px on its front face */
+        int const q = BIG_PX * (CAM_D - DEPTH / 2) * 16 / FOCAL, mid = (big_x0 + big_x1) / 2;     /* (Q4 units a capital) */
+        for(int i = 0; i < big_n; i++) {
+            l->pt[i][0] = (int16_t)((l->pt[i][0] - mid) * q / (BIG_CAP * 256));
+            l->pt[i][1] = (int16_t)((l->pt[i][1] - BIG_CAP * 8) * q / (BIG_CAP * 256));
+        }
+        iw = (big_x1 - big_x0) * BIG_PX / (BIG_CAP * 16);
+        ih = (big_y1 - big_y0) * BIG_PX / (BIG_CAP * 16) + 6;
+        if(all == len) *name = 0;       /* one letter: itself */
+    }
+    int room = W - 2 * NAME_EDGE - (iw ? iw + NAME_GAP : 0), most = big ? NAME_PX : NAME_PX + 8, cap = 0, tw = 0, cap2 = 0, w2 = 0;
+    for(int cut = 0; *name; cut++) {
+        int u = text_units(l, name);
+        cap = room * NAME_CAP / (u ? u : 1);
+        if(cap > most) cap = most;
+        char *sp = strchr(name, ' ');
+        if(cut || cap >= NAME_LEAST || !sp) { tw = u * cap / NAME_CAP; break; }
+        *sp = 0;
+    }
+    if(big && cap < 7) cap = tw = 0;    /* (nobody can read that: the big letter alone) */
+    if(*org) {
+        int u = text_units(l, org);
+        cap2 = room * NAME_CAP / u;
+        int m = cap ? cap * 6 / 10 : 12;
+        if(m < 8) m = 8;
+        if(cap2 > m) cap2 = m;
+    }
+    /* (the closing picture has room for so many pixels of its boxes: off_boxes) */
+    int gap = 0;
+    while(1) {
+        gap = cap && cap2 ? cap * 9 / 20 + 3 : 0;
+        w2 = cap2 ? text_units(l, org) * cap2 / NAME_CAP : 0;
+        int w = tw > w2 ? tw : w2, h = (cap + cap2) * 14 / 10 + gap + 2;
+        if(cap <= NAME_LEAST || (iw + 4) * ih + (w + 4) * h <= MARK_PX) break;
+        cap--;
+        if(cap2 > 8 && cap2 > cap * 6 / 10) cap2--;
+        tw = text_units(l, name) * cap / NAME_CAP;
+    }
+    int w = tw > w2 ? tw : w2, x = (W - (iw + (iw && w ? NAME_GAP : 0) + w)) / 2;
+    if(big) {
+        mark_cx = x + iw / 2;
+        build_mark((int16_t const (*)[2])l->pt, l->ring, big_rings);
+        x += iw + NAME_GAP;
+    }
+    int const first = np, base = CY - (cap + gap + cap2) / 2 + cap, segs = all + strlen(org) > 14 ? 2 : 3;
+    if(cap) text_line(l, name, x, base, cap, 255, segs);
+    if(cap2) text_line(l, org, x, base + gap + cap2, cap2, 170, segs);
+    free(l);
+    return first;
+}
+#endif
+
+/* ---- rasterising: four sub-rows of 4 samples a pixel, an id a sample */
 /* n bytes of v from p: the middle in words, 4 at a time */
 static inline void fill(uint8_t *p, int v, int n)
 {
@@ -539,11 +843,16 @@ static int mark_box[2][4];      /* the C's and the wordmark's boxes, x0 y0 x1 y1
 /* V200SNAP: in two steps, so that it can be drawn ahead a few rows at a time (offfx.c): the shapes, then the rows in
    order, from 0 */
 static int still_y0, still_y1;
-static void still_begin(void)
+#ifdef WITH_NAME
+static int name_begin(void);            /* (its text's first shape) */
+static bool name_on;                    /* the picture is Name's, not CG100+'s */
+#endif
+/* the glow about the big letter, in its colour */
+static void glow_begin(void)
 {
     for(int x = 0; x < W; x++) {
         /* one value for 4 pixels (background() draws them together) */
-        int d = ((x & ~3) | 2) - MARK_CX; if(d < 0) d = -d;
+        int d = ((x & ~3) | 2) - mark_cx; if(d < 0) d = -d;
         int i = d * 64 / GLOW_SX;
         gx[x] = i > 256 ? 0 : boot_gauss[i];
     }
@@ -552,13 +861,37 @@ static void still_begin(void)
         int i = d * 64 / GLOW_SY;
         gy[y] = i > 256 ? 0 : boot_gauss[i];
     }
+    for(int i = 0; i < 64; i++) {
+        int v = i * GLOW_AMP;                    /* x 63 x 256 */
+        int r = tint.c[0] * v / (63 * 256), g = tint.c[1] * v / (63 * 256), b = tint.c[2] * v / (63 * 256);
+        bg8[i][0] = r; bg8[i][1] = g; bg8[i][2] = b;
+        for(int d = 0; d < 16; d++) bglut[i][d] = out565(r * 16, g * 16, b * 16, d);
+    }
+}
+static void still_begin(void)
+{
+#if defined(BOOT_NO_PLAY) && !defined(BOOT_HOOK)
+    static shapes_t shapes;
+    sh = &shapes;
+#endif
     ne = nei = np = nbig = 0;
     nid = ID_PAL;
     pal_rb[ID_BG] = 0; pal_gw[ID_BG] = 256u << 16;
     pal_rb[ID_FRONT] = 0; pal_gw[ID_FRONT] = 0;
-    build_mark();
-    int nmark = np;
-    build_text();
+    int nmark;
+#ifdef WITH_NAME
+    if(name_on) nmark = name_begin();
+    else
+#endif
+    {
+        static uint8_t const one[1] = { BOOT_MARK_N };
+        tint = red;
+        mark_cx = MARK_CX;
+        build_mark(boot_mark, one, 1);
+        nmark = np;
+        build_text();
+    }
+    glow_begin();
     /* the boxes the C and the wordmark are in (BOOT3: outside them the
        picture is the glow alone) */
     for(int b = 0; b < 2; b++) {
@@ -589,13 +922,6 @@ static void still_begin(void)
         frow[y][0] = r > 255 ? 255 : r; frow[y][1] = g > 255 ? 255 : g; frow[y][2] = b > 255 ? 255 : b;
         for(int k = 0; k < 4; k++) frow565[y][k] = out565(frow[y][0] << 4, frow[y][1] << 4, frow[y][2] << 4, bayer[y & 3][k]);
     }
-    for(int i = 0; i < 64; i++) {
-        int v = i * GLOW_AMP;                    /* x 63 x 256 */
-        int r = RED_R * v / (63 * 256), g = RED_G * v / (63 * 256), b = RED_B * v / (63 * 256);
-        bg8[i][0] = r; bg8[i][1] = g; bg8[i][2] = b;
-        for(int d = 0; d < 16; d++) bglut[i][d] = out565(r * 16, g * 16, b * 16, d);
-    }
-
     still_y0 = H; still_y1 = 0;
     for(int i = 0; i < np; i++) {
         if(P[i].py0 < still_y0) still_y0 = P[i].py0;
@@ -654,6 +980,7 @@ static void still_rows_to(uint16_t *out, int from, int to)
     }
 }
 
+#ifndef WITH_NAME
 void boot_still(void)
 {
     still_begin();
@@ -663,6 +990,23 @@ void boot_still(void)
     still_rows_to(gint_vram, 0, H);
 #endif
 }
+#endif
+/* (the shapes' own names end here) */
+#undef E
+#undef P
+#undef A
+#undef eidx
+#undef order
+#undef pal_rb
+#undef pal_gw
+#undef pal565
+#undef sb
+#undef fx
+#undef fy
+#undef bx
+#undef by
+#undef fz
+#undef bz
 
 /* ==== BOOT3: the power-off (Sayer, 9 Dec: "our power off screen js be the
    still image, and then a crt close, like the power off on old tvs, but red";
@@ -696,8 +1040,6 @@ void boot_still(void)
    player's second buffer). Each frame draws only the rows lit now or lit in
    the frame before (those go black), and says which: the player sends just
    those, in one transfer. */
-#define CX (W / 2)              /* the line and the dot: the panel's middle */
-#define CY (H / 2)
 #define T_SQUASH OFF_HOLD_MS
 #define T_BEAT   (T_SQUASH + OFF_SQUASH_MS)
 #define T_SHRINK (T_BEAT + OFF_BEAT_MS)
@@ -718,9 +1060,17 @@ void boot_still(void)
 #define G1_LINE  170            /* the glow (sigma 4.5 px): on the line ... */
 #define G1_DOT   230            /* ... at the dot */
 #define G2_DOT   80             /* the halo (sigma 14 px), at the dot only */
-static uint8_t const HOT[3] = { 255, 232, 218 };    /* red-white */
-static uint8_t const RIM[3] = { 255, 44, 24 };
-static uint8_t const GLOW[3] = { 255, 22, 6 };
+/* V210OFF: any picture goes the same way, in the theme's colour (tube_begin): its rows are added up pixel by pixel, its
+   colours go over into the beam's, its upper and lower end are soft and light spills past them */
+#define EDGE_MIN 2              /* how soft the ends are, px: at first ... */
+#define EDGE_MAX 9              /* ... and closed */
+#define VEIL     1300           /* the beam's own light all over a dark picture as it closes (16 x 8-bit) */
+#define SPILL_SG 7              /* the spilt light's sigma, px */
+#define SPILL_REACH 17
+#define PAST_N    76            /* (255 x SPILL_AMP >> 9, and one) */
+#define PAL_MOST  2048          /* a screen has 5 to 250 colours */
+#define SPILL_AMP 150           /* ... and how much of the ends' own light it is (Q8) */
+#define TAPS TUBE_ROWS          /* rows of the picture in one: 224 to 37 is the most */
 
 /* the beam's tables: the glows by distance squared (Q2 px^2), the root (Q4
    px) of i / 16 px^2 for the core */
@@ -735,7 +1085,6 @@ static uint8_t const GLOW[3] = { 255, 22, 6 };
    word), and on each of their rows where they are more than the glow; the
    glow's light (8-bit red, 0..GLUT_N-1) as a pixel per dither step (its red
    past full turning white) */
-#define MARK_PX 16384
 #define GLUT_N  512
 static int box[2][4], box_at[2];
 static int glow_x1;             /* the glow's columns: [0, glow_x1) */
@@ -747,17 +1096,34 @@ static bool off_shown;           /* the first frame (the still, whole) has gone 
 /* the tables and rows above, 87 KB: only while it plays (off_begin to
    off_end), not standing in RAM */
 typedef struct {
-    uint32_t markpx[MARK_PX];
-    uint16_t glut[4][GLUT_N][4];        /* [row & 3][light][column & 3] */
-    uint16_t mspan[2][H][2];
     int32_t lr[W], lg[W], lb[W];        /* a row's light, 16 x 8-bit per channel */
     uint32_t acc[W], trb[W], tg[W];     /* a box's sums: packed (32 rows' shares at most), then red | blue << 16 and green */
+    uint16_t bar[GLUT_N][3];            /* the glow's light per channel */
     uint8_t glow1[G1_N], glow2[G2_N], sq4[CORE_N];
+    uint8_t ends[2][W / 4];             /* a whole picture: the light of its upper and lower end, 4 columns each */
+    union {
+        struct {
+            uint16_t glut[4][GLUT_N][4];        /* [row & 3][light][column & 3] */
+            uint16_t mspan[2][H][2];
+        };
+        struct {                        /* a whole picture (whole_line): */
+            uint32_t row_new[H][4];     /* which four pixels aren't as the four before them, a bit each */
+            uint16_t pal_key[PAL_MOST];         /* the colours it has */
+            uint16_t past_px[4][PAST_N][4];     /* [row & 3]: the light past its ends */
+        };
+    };
+    uint32_t markpx[];                  /* (as many as its boxes have) */
 } crt_t;
+enum { CRT_STILL = offsetof(crt_t, markpx) };
 static crt_t *crt;
+static void beam_tables(void);
 #define markpx (crt->markpx)
 #define glut   (crt->glut)
 #define mspan  (crt->mspan)
+#define row_new  (crt->row_new)
+#define pal_key  (crt->pal_key)
+#define past_px  (crt->past_px)
+#define pal_now  ((uint16_t *)markpx)   /* what each is now */
 #define lr     (crt->lr)
 #define lg     (crt->lg)
 #define lb     (crt->lb)
@@ -767,6 +1133,16 @@ static crt_t *crt;
 #define glow1  (crt->glow1)
 #define glow2  (crt->glow2)
 #define sq4    (crt->sq4)
+#define bar    (crt->bar)
+#define ends   (crt->ends)
+
+static bool whole;              /* a whole picture (tube_begin), not the still with its boxes and glow */
+static tube_src_t whole_row;    /* its rows; NULL: it can't be read (the OS hook's Your Screen) */
+static uint16_t const *whole_pal;       /* its rows are numbers of these colours (NULL: colours) */
+static int pal_n;
+static bool pal_all;            /* too many colours for the list */
+static int whole_lit;           /* how light it is, Q8 */
+static int whole_grey;          /* how much of it isn't black, Q8: black stays black, as the still's does */
 
 static int isqrt(uint32_t v)
 {
@@ -790,37 +1166,71 @@ static int prog16(int t, int t0, int len)
     return (int)(((int64_t)(t - t0) << 16) / len);
 }
 
-/* light (16 x 8-bit) to a pixel: red past full turns white by spill */
+/* light (16 x 8-bit) to a pixel: the tint's own channel past full turns white by spill */
 static inline uint16_t emit(int R, int G, int B, int spill, int d)
 {
-    if(R > 4080 && spill) { int s = ((R - 4080) * spill) >> 8; G += s; B += (s * 3) >> 2; }
+    int top = tint.main == 0 ? R : tint.main == 1 ? G : B;
+    if(top > 4080 && spill) {
+        int s = ((top - 4080) * spill) >> 8;
+        R += (s * tint.white[0]) >> 2; G += (s * tint.white[1]) >> 2; B += (s * tint.white[2]) >> 2;
+    }
     return out565(R, G, B, d);
 }
+/* emit() where it isn't called for every pixel: one copy, not one each */
+static uint16_t __attribute__((noinline)) emit_some(int r, int g, int b, int spill, int d) { return emit(r, g, b, spill, d); }
 
 #if defined(BOOT_HOOK)
-void *boot_hook_alloc(unsigned n);       /* (offhook.c: from the hook's area) */
-static void *crt_alloc(void) { return boot_hook_alloc(sizeof(crt_t)); }
+static void *crt_alloc(unsigned n) { return boot_hook_alloc(n); }
 static void crt_free(void *p) { (void)p; }
 #elif defined(M2_HOST) || defined(BOOT_NO_PLAY)
-static void *crt_alloc(void) { return malloc(sizeof(crt_t)); }
+static void *crt_alloc(unsigned n) { return malloc(n); }
 static void crt_free(void *p) { free(p); }
 #else
 #include <gint/kmalloc.h>
 /* from the loader's free RAM (_ld1) if it has room, else the default arena */
-static void *crt_alloc(void)
+static void *crt_alloc(unsigned n)
 {
-    void *p = kmalloc_get_arena("_ld1") ? kmalloc(sizeof(crt_t), "_ld1") : NULL;
-    return p ? p : kmalloc(sizeof(crt_t), NULL);
+    void *p = kmalloc_get_arena("_ld1") ? kmalloc(n, "_ld1") : NULL;
+    return p ? p : kmalloc(n, NULL);
 }
 static void crt_free(void *p) { kfree(p); }
 #endif
 
+/* memory for the still with so many pixels in its boxes; or for a whole picture: PAL_PX */
+#ifdef BOOT_HOOK
+#define PAL_PX (512 / 2)        /* (the packed picture's colours, oshook.c) */
+#else
+#define PAL_PX (65536 / 2)
+#endif
+static int crt_px;
+static bool crt_get(int px)
+{
+    if(crt && px > crt_px) off_end();
+    if(crt) return true;
+    crt = crt_alloc(CRT_STILL + px * 4);
+    crt_px = px;
+    if(crt) beam_tables();
+    return crt != NULL;
+}
+static int box_px(void)
+{
+    int n = 0;
+    for(int b = 0; b < 2; b++) {
+        int w = mark_box[b][2] - mark_box[b][0], h = mark_box[b][3] - mark_box[b][1];
+        if(w > 0 && h > 0) n += w * h;
+    }
+    return n < MARK_PX ? n : MARK_PX;
+}
+
 static void off_rewind(uint16_t const *still)
 {
+    whole = false;
     off_src = still;
     off_shown = false;
     lit0 = 0; lit1 = H;
 }
+
+void off_backwards(void) { off_shown = true; lit0 = lit1 = 0; }
 
 void off_end(void)
 {
@@ -836,7 +1246,7 @@ static void off_boxes(void)
     for(int b = 0; b < 2; b++) {
         memcpy(box[b], mark_box[b], sizeof box[b]);
         int w = box[b][2] - box[b][0], h = box[b][3] - box[b][1];
-        if(w <= 0 || h <= 0 || at + w * h > MARK_PX) { box[b][2] = box[b][0]; box[b][3] = box[b][1]; continue; }
+        if(w <= 0 || h <= 0 || at + w * h > crt_px) { box[b][2] = box[b][0]; box[b][3] = box[b][1]; continue; }
         box_at[b] = at;
         at += w * h;
     }
@@ -862,26 +1272,93 @@ static void off_still_row(int r, uint16_t const *row)
     }
 }
 
-/* the tables that do not depend on the still */
+/* the glow's tables, in its colour */
 static void off_tables(void)
 {
     glow_x1 = W;
     while(glow_x1 > 0 && !gx[glow_x1 - 1]) glow_x1--;
     glow_x1 = (glow_x1 + 3) & ~3;       /* (gx is one value for 4 columns) */
-    for(int p = 0; p < 4; p++)
-        for(int i = 0; i < GLUT_N; i++)
-            for(int j = 0; j < 4; j++)
-                glut[p][i][j] = emit(i * 16, i * 16 * RED_G / RED_R, i * 16 * RED_B / RED_R, SPILL, bayer[p][j]);
+    for(int i = 0; i < GLUT_N; i++) {
+        for(int j = 0; j < 3; j++) bar[i][j] = (uint16_t)(i * 16 * tint.c[j] / 255);
+        for(int p = 0; p < 4; p++)
+            for(int j = 0; j < 4; j++) glut[p][i][j] = emit_some(bar[i][0], bar[i][1], bar[i][2], SPILL, bayer[p][j]);
+    }
+}
+static void beam_tables(void)
+{
     /* sigma 4.5 px and 14 px: boot_gauss's index is distance x 64 / sigma */
     for(int j = 0; j < G1_N; j++) { int i = isqrt((uint32_t)j << 8) * 4 / 9; glow1[j] = i > 256 ? 0 : boot_gauss[i]; }
     for(int j = 0; j < G2_N; j++) { int i = isqrt((uint32_t)j << 8) * 2 / 14; glow2[j] = i > 256 ? 0 : boot_gauss[i]; }
     for(int i = 0; i < CORE_N; i++) sq4[i] = isqrt((uint32_t)i << 4);
 }
 
+/* V210OFF: the same for any picture. ahead(): its memory and the beam's tables, any time before; then tube_begin and off_frame
+   from OFF_HOLD_MS on (the picture is on the panel already) */
+bool tube_ahead(void) { return crt_get(PAL_PX); }
+static int light_of(uint16_t c)         /* its brightest channel, 0 to 31 */
+{
+    int r = c >> 11, g = c >> 6 & 31, b = c & 31;
+    return r > g ? r > b ? r : b : g > b ? g : b;
+}
+bool tube_begin(tube_src_t src, uint8_t const c[3], uint16_t const *pal, int npal)
+{
+    if(!tube_ahead()) return false;
+    whole = true;
+    whole_row = src;
+    whole_pal = pal;
+    pal_n = npal;
+    pal_all = false;
+    tint_from(c);
+    off_shown = true;
+    lit0 = 0; lit1 = H;
+    whole_lit = whole_grey = 0;
+    memset(ends, 90, sizeof ends);      /* (not to be read: a light of its own) */
+    for(int i = 0; i < PAST_N; i++) for(int j = 0; j < 16; j++)
+        past_px[j >> 2][i][j & 3] = out565(i * tint.c[0] >> 3, i * tint.c[1] >> 3, i * tint.c[2] >> 3, bayer[j >> 2][j & 3]);
+    if(!src) return true;
+    int sum[2][W / 4], all = 0, some = 0;
+    memset(sum, 0, sizeof sum);
+    if(!pal) memset(pal_now, 0, 65536 * 2);
+    for(int y = 0; y < H; y++) {
+        uint16_t const *s = src(y);
+        uint32_t const *l = (uint32_t const *)s;
+        uint32_t *m = row_new[y], a = ~l[0], b = 0;
+        memset(m, 0, 16);
+        for(int x = 0; x < W / 4; x++, l += 2) {
+            if(l[0] == a && l[1] == b) continue;
+            m[x >> 5] |= 1u << (31 - (x & 31));
+            a = l[0]; b = l[1];
+            for(int i = 0; i < 4 && !pal; i++) {
+                uint16_t c = s[x * 4 + i];
+                if(pal_now[c]) continue;
+                pal_now[c] = 1;
+                if(pal_n < PAL_MOST) pal_key[pal_n++] = c; else pal_all = true;
+            }
+        }
+        if(y % 6 != 2) continue;
+        for(int x = 0; x < W / 4; x++) {
+            int c = s[x * 4 + (y & 3)], v = light_of(pal ? pal[c] : (uint16_t)c);
+            all += v;
+            some += v > 0;
+            if(y < 30) sum[0][x] += v;
+            else if(y >= H - 30) sum[1][x] += v;
+        }
+    }
+    if(pal_all) pal_n = 4096;
+    whole_lit = all * 256 / (37 * (W / 4) * 31);
+    whole_grey = some * 256 / (37 * (W / 4));
+    /* each end's light, smeared sideways as light is */
+    for(int e = 0; e < 2; e++) for(int x = 0; x < W / 4; x++) {
+        int a = 0, n = 0;
+        for(int d = -6; d <= 6; d++) if(x + d >= 0 && x + d < W / 4) { int w = 7 - (d < 0 ? -d : d); a += sum[e][x + d] * w; n += w; }
+        ends[e][x] = (uint8_t)(a * 255 / (n * 5 * 31));
+    }
+    return true;
+}
+
 bool off_begin(uint16_t const *still)
 {
-    if(!crt) crt = crt_alloc();
-    if(!crt) return false;
+    if(!crt_get(box_px())) return false;
     off_rewind(still);
     /* the boxes' pixels (boot_still drew the still: its boxes and glow are
        this picture's) */
@@ -897,6 +1374,8 @@ typedef struct {
     int mr, mg, mb, spill;      /* its sums to light (Q8), its spill */
     int hl, rc;                 /* the beam: half length, core radius (Q4 px) */
     int ci, g1, g2;             /* core, glow, halo (Q8; all 0: no beam) */
+    int own, sum[3];            /* a whole picture: its own colours' part and the tint's, Q12 light to a sum's step */
+    int veil, soft, end;        /* the beam's light all over it; how soft its ends are (Q8 px), the light past them (Q8) */
 } look_t;
 
 static void look_at(int ms, look_t *k)
@@ -914,8 +1393,23 @@ static void look_at(int ms, look_t *k)
         k->kq = kq; k->g = g;
         int64_t base = (int64_t)4080 * 256 * g;
         k->mr = (int)(base / (31 * 16 * (int64_t)kq));
-        k->mg = (int)(base / (63 * 16 * (int64_t)kq) * (256 - ((REDDEN_G * m) >> 8)) >> 8);
-        k->mb = (int)(base / (31 * 16 * (int64_t)kq) * (256 - ((REDDEN_B * m) >> 8)) >> 8);
+        k->mr = (int)((int64_t)k->mr * (256 - ((tint.fall[0] * m) >> 8)) >> 8);
+        k->mg = (int)(base / (63 * 16 * (int64_t)kq) * (256 - ((tint.fall[1] * m) >> 8)) >> 8);
+        k->mb = (int)(base / (31 * 16 * (int64_t)kq) * (256 - ((tint.fall[2] * m) >> 8)) >> 8);
+        if(whole) {
+            /* a dark picture gets brighter as it narrows, as the still does; a light one has the colour sooner and dims:
+               it must not flash */
+            int dark = 256 - whole_lit, gain = 256 + ((g - 256) * (dark * dark >> 8) >> 8), t = 256 - m;
+            t = (t * dark + (t * t >> 8) * whole_lit) >> 8;
+            gain = gain * (256 - (whole_lit * (256 - t) >> 10)) >> 8;
+            int one = 4080 * 4096 / 992;                /* (a sum of 32 shares: 992 is full) */
+            k->own = (one * gain >> 8) * t >> 8;
+            for(int i = 0; i < 3; i++) k->sum[i] = ((one * gain >> 8) * (256 - t) >> 8) * tint.c[i] / 255;
+            k->soft = (EDGE_MIN * 256 + (EDGE_MAX - EDGE_MIN) * m) * (128 + whole_lit) >> 7;       /* (the lighter, the softer: it would be seen) */
+            if(k->soft > hh / 2) k->soft = hh / 2;
+            k->veil = ((VEIL * (dark * dark >> 8) >> 8) * (m * m >> 8) >> 8) * whole_grey >> 8;
+            k->end = (SPILL_AMP * (m < 64 ? m * 4 : 256) >> 8) * (256 - (whole_lit * 5 >> 3)) >> 8;    /* (never brighter than itself) */
+        }
         k->spill = (SPILL * m) >> 8;
         int b = prog16(BEAM_HH - hh, 0, BEAM_HH - LINE_HH);
         k->ci = smooth16(b) >> 8;
@@ -962,18 +1456,40 @@ static int beam_reach(look_t const *k)
     return cr > reach ? cr : reach;
 }
 
+/* n times 4 columns of the glow (apart: with registers of its own it takes half the time) */
+static void __attribute__((noinline, optimize("O2"))) glow_row(uint32_t *o, uint8_t const *g, int n, int crow, uint32_t const *t)
+{
+    int const most = (GLUT_N - 1) * 2;
+    for(; n > 0; n--, g += 4, o += 2) {
+        int i = *g * crow >> 16 << 1;
+        if(i > most) i = most;
+        o[0] = t[i]; o[1] = t[i + 1];
+    }
+}
+
+/* emit() for a pixel whose tint channel is over full, apart: the boxes' four copies below share it. That channel stays full; what is
+   over goes into the other two. sd: the spill and the dither */
+static uint16_t __attribute__((noinline, optimize("O2"))) emit_px(int r, int g, int b, int sd)
+{
+    int const m = tint.main, d = sd & 255, s = ((m == 0 ? r : m == 1 ? g : b) - 4080) * (sd >> 8) >> 8;
+    int r5 = 31, g6 = 63, b5 = 31;
+    if(m != 0) { r5 = (r + (s * tint.white[0] >> 2) + d * 8) >> 7; if(r5 > 31) r5 = 31; }
+    if(m != 1) { g6 = (g + (s * tint.white[1] >> 2) + d * 4) >> 6; if(g6 > 63) g6 = 63; }
+    if(m != 2) { b5 = (b + (s * tint.white[2] >> 2) + d * 8) >> 7; if(b5 > 31) b5 = 31; }
+    return (uint16_t)(r5 << 11 | g6 << 5 | b5);
+}
+
 /* the squash on output row y: false if it is black there. light: its light
    into lr/lg/lb over [*e0, *e1) (the beam is added after); else its pixels
    straight into o, all of the row */
-__attribute__((optimize("O2")))
-static bool squash_row(look_t const *k, int y, uint16_t *o, bool light, int *e0, int *e1)
+static bool __attribute__((noinline, optimize("O2"))) squash_row(look_t const *k, int y, uint16_t *o, bool light, int *e0, int *e1)
 {
     int top = CY * 256 - k->hh, bot = CY * 256 + k->hh;
     int v0 = y * 256 > top ? y * 256 : top, v1 = (y + 1) * 256 < bot ? (y + 1) * 256 : bot;
     if(v1 <= v0) return false;
     /* the rows of the picture under it, Q8, and their shares (Q4) */
-    int64_t span = 2 * (int64_t)k->hh;
-    int s0 = (int)(((int64_t)(v0 - top) * (H * 256)) / span), s1 = (int)(((int64_t)(v1 - top) * (H * 256)) / span);
+    uint32_t span = 2 * k->hh;      /* (both at most H * 256: the product has room in 32 bits, and a 64-bit division takes 5 times as long) */
+    int s0 = (int)((uint32_t)(v0 - top) * (H * 256) / span), s1 = (int)((uint32_t)(v1 - top) * (H * 256) / span);
     if(s1 > H * 256) s1 = H * 256;
     int r0 = s0 >> 8, r1 = (s1 - 1) >> 8;
     if(r1 - r0 > 255) r1 = r0 + 255;
@@ -1007,7 +1523,8 @@ static bool squash_row(look_t const *k, int y, uint16_t *o, bool light, int *e0,
         *e0 = a; *e1 = z;
         for(int x = a; x < z; x++) {
             int i = (gx[x] * crow) >> 16;
-            lr[x] = i << 4; lg[x] = (i * 16 * RED_G) / RED_R; lb[x] = (i * 16 * RED_B) / RED_R;
+            if(i >= GLUT_N) i = GLUT_N - 1;
+            lr[x] = bar[i][0]; lg[x] = bar[i][1]; lb[x] = bar[i][2];
         }
     }
     else {
@@ -1018,12 +1535,7 @@ static bool squash_row(look_t const *k, int y, uint16_t *o, bool light, int *e0,
         memset(o + z, 0, (W - z) * 2);
         uint16_t const (*g)[4] = glut[y & 3];
         int gz = crow ? (z < glow_x1 ? z : glow_x1) : a;
-        for(int x = a; x < gz; x += 4) {
-            int i = (gx[x] * crow) >> 16;
-            uint32_t const *s = (uint32_t const *)g[i < GLUT_N ? i : GLUT_N - 1];
-            uint32_t *d = (uint32_t *)(o + x);
-            d[0] = s[0]; d[1] = s[1];
-        }
+        glow_row((uint32_t *)(o + a), gx + a, (gz - a) >> 2, crow, (uint32_t const *)g);
         if(gz < z) memset(o + gz, 0, (z - gz) * 2);
     }
     /* the boxes: the picture's own pixels added up (and the glow's where a
@@ -1060,11 +1572,19 @@ static bool squash_row(look_t const *k, int y, uint16_t *o, bool light, int *e0,
             if(r >= box[b][1] && r < box[b][3]) {
                 uint32_t const *p = markpx + box_at[b] + (r - box[b][1]) * bw - x0;
                 int e = named && box[b][2] < m1 ? box[b][2] : m1;     /* (past the box: the glow, too faint to add) */
-                for(int x = named && x0 > m0 ? x0 : m0; x < e; x++) acc[x] += wr * p[x];
+                int x = named && x0 > m0 ? x0 : m0;
+                for(; x + 4 <= e; x += 4) {     /* (four at a time: a third less, and it is most of a frame) */
+                    acc[x] += wr * p[x]; acc[x + 1] += wr * p[x + 1]; acc[x + 2] += wr * p[x + 2]; acc[x + 3] += wr * p[x + 3];
+                }
+                for(; x < e; x++) acc[x] += wr * p[x];
             }
             else if(named && r >= OWNER_Y && r < OWNER_Y + OWNER_H) {
                 uint8_t const *nb = own->bits[r - OWNER_Y];
-                for(int x = nx0; x < nx1; x++) if(owner_bit(nb, x)) acc[x] += wr * (31u | 0x7e0u << 6 | 31u << 22);
+                uint32_t const c = wr * (31u | 0x7e0u << 6 | 31u << 22);
+                for(int i = own->x0 >> 3; i <= (own->x1 - 1) >> 3; i++) {
+                    uint32_t *a8 = acc + OWNER_X + i * 8;
+                    for(uint32_t m = (uint32_t)nb[i] << 24; m; m <<= 1, a8++) if((int32_t)m < 0) *a8 += c;
+                }
             }
             else if(gy[r]) {
                 uint8_t const *d = bayer[r & 3];
@@ -1091,29 +1611,35 @@ static bool squash_row(look_t const *k, int y, uint16_t *o, bool light, int *e0,
         }
         /* out565 and emit with the sums' scaling in one step:
            ((s x m >> 8) + d x 8) >> 7 is (s x m + d x 2048) >> 15 */
-        int const mr = k->mr, mg = k->mg, mb = k->mb, spill = k->spill;
-        int const rmax = spill ? 4080 * 256 + 255 : 0x7fffffff;     /* past it, red spills (emit) */
-        if(nfl) {               /* (sums of more than 32 shares: fewer rows) */
-            for(int x = m0; x < m1; x++)
-                o[x] = emit(((int)(trb[x] & 0xffff) * mr) >> 8, ((int)tg[x] * mg) >> 8, ((int)(trb[x] >> 16) * mb) >> 8, spill, br[x & 3]);
-            continue;
-        }
+        int const mr = k->mr, mg = k->mg, mb = k->mb, spill = k->spill, lead = tint.main;
+        int const most = spill ? 4080 * 256 + 255 : 0x7fffffff;     /* past it the tint's channel spills (emit) */
 #define SUMS_PIX(X, D) do { \
             uint32_t c = acc[X]; \
             int sr = c & 2047, sg = (c >> 11) & 2047, sb = c >> 22; \
-            int vr = sr * mr; \
-            if(vr > rmax) { o[X] = emit(vr >> 8, (sg * mg) >> 8, (sb * mb) >> 8, spill, (D)); break; } \
-            int r5 = (vr + (D) * 2048) >> 15, g6 = (sg * mg + (D) * 1024) >> 14, b5 = (sb * mb + (D) * 2048) >> 15; \
-            if(r5 > 31) r5 = 31; \
-            if(g6 > 63) g6 = 63; \
-            if(b5 > 31) b5 = 31; \
+            int vr = sr * mr, vg = sg * mg, vb = sb * mb; \
+            int r5 = (vr + (D) * 2048) >> 15, g6 = (vg + (D) * 1024) >> 14, b5 = (vb + (D) * 2048) >> 15; \
+            if(r5 >= 31 || g6 >= 63 || b5 >= 31) {      /* full: cut off, or the tint's channel spills */ \
+                if((lead == 0 ? vr : lead == 1 ? vg : vb) > most) { o[X] = emit_px(vr >> 8, vg >> 8, vb >> 8, spill << 8 | (D)); break; } \
+                if(r5 > 31) r5 = 31; \
+                if(g6 > 63) g6 = 63; \
+                if(b5 > 31) b5 = 31; \
+            } \
             o[X] = (uint16_t)(r5 << 11 | g6 << 5 | b5); \
         } while(0)
         int x = m0;
-        for(; x < m1 && (x & 3); x++) SUMS_PIX(x, br[x & 3]);
-        int const d0 = br[0], d1 = br[1], d2 = br[2], d3 = br[3];
-        for(; x + 4 <= m1; x += 4) { SUMS_PIX(x, d0); SUMS_PIX(x + 1, d1); SUMS_PIX(x + 2, d2); SUMS_PIX(x + 3, d3); }
-        for(; x < m1; x++) SUMS_PIX(x, br[x & 3]);
+        while(x < m1) {
+            if(!nfl && !(x & 3)) {
+                int const d0 = br[0], d1 = br[1], d2 = br[2], d3 = br[3];
+                for(; x + 4 <= m1; x += 4) { SUMS_PIX(x, d0); SUMS_PIX(x + 1, d1); SUMS_PIX(x + 2, d2); SUMS_PIX(x + 3, d3); }
+                if(x >= m1) break;
+            }
+            /* the odd ones at the ends; and sums of more than 32 shares (fewer rows) */
+            uint32_t c = acc[x];
+            uint32_t rb = nfl ? trb[x] : (c & 2047) | (c >> 22) << 16;
+            int sg = nfl ? (int)tg[x] : (int)(c >> 11 & 2047);
+            o[x] = emit_some(((int)(rb & 0xffff) * mr) >> 8, (sg * mg) >> 8, ((int)(rb >> 16) * mb) >> 8, spill, br[x & 3]);
+            x++;
+        }
 #undef SUMS_PIX
     }
     return true;
@@ -1126,7 +1652,7 @@ static inline void beam_at(look_t const *k, int dx, int dy2, int c3[6], int *R, 
     int r = 0, g = 0, b = 0;
     int j = d2 >> 6;
     int gl = (j < G1_N ? k->g1 * glow1[j] : 0) + (j < G2_N ? k->g2 * glow2[j] : 0);   /* Q16 */
-    if(gl) { gl >>= 8; r = GLOW[0] * gl; g = GLOW[1] * gl; b = GLOW[2] * gl; }
+    if(gl) { gl >>= 8; r = tint.glow[0] * gl; g = tint.glow[1] * gl; b = tint.glow[2] * gl; }
     int i = d2 >> 4;
     if(k->ci && i < CORE_N) {
         int d = sq4[i];
@@ -1138,12 +1664,10 @@ static inline void beam_at(look_t const *k, int dx, int dy2, int c3[6], int *R, 
     *R = r >> 4; *G = g >> 4; *Bl = b >> 4;
 }
 
-/* the beam on row y. light: added to lr/lg/lb, widening [*e0, *e1) (the
-   new part dark first); else its pixels straight into o, all of the row.
-   Along the segment the light is the same on the whole row: worked out
+/* the beam alone on row y: its pixels, all of the row. Along the segment the light is the same on the whole row: worked out
    once; only the two ends pixel by pixel */
 __attribute__((optimize("O2")))
-static void beam_row(look_t const *k, int y, uint16_t *o, bool light, int *e0, int *e1)
+static void beam_row(look_t const *k, int y, uint16_t *o)
 {
     int dy = y * 16 + 8 - CY * 16; if(dy < 0) dy = -dy;        /* Q4 px */
     int reach = beam_reach(k);
@@ -1154,34 +1678,15 @@ static void beam_row(look_t const *k, int y, uint16_t *o, bool light, int *e0, i
         if(a < 0) a = 0;
         if(b > W) b = W;
     }
-    if(b <= a) { if(!light) memset(o, 0, W * 2); return; }
+    if(b <= a) { memset(o, 0, W * 2); return; }
     /* the segment: |x * 16 + 8 - CX * 16| <= hl */
     int ia = (CX * 16 - k->hl - 8 + 15 + 4096) / 16 - 256, ib = (CX * 16 + k->hl - 8 + 4096) / 16 - 256 + 1;
     if(ia < a) ia = a;
     if(ib > b) ib = b;
     if(ib < ia) ib = ia;
-    int c3[6] = { (HOT[0] * k->ci) >> 8, (HOT[1] * k->ci) >> 8, (HOT[2] * k->ci) >> 8,
-                  (RIM[0] * k->ci) >> 8, (RIM[1] * k->ci) >> 8, (RIM[2] * k->ci) >> 8 };
+    int c3[6];
+    for(int i = 0; i < 3; i++) { c3[i] = (tint.hot[i] * k->ci) >> 8; c3[i + 3] = (tint.rim[i] * k->ci) >> 8; }
     int dy2 = dy * dy, R, G, Bl;
-    if(light) {
-        if(*e1 <= *e0) *e0 = *e1 = a;
-        for(int x = a; x < *e0; x++) lr[x] = lg[x] = lb[x] = 0;
-        for(int x = *e1; x < b; x++) lr[x] = lg[x] = lb[x] = 0;
-        if(a < *e0) *e0 = a;
-        if(b > *e1) *e1 = b;
-        for(int x = a; x < b; x++) {
-            if(x == ia && ib > ia) {
-                beam_at(k, 0, dy2, c3, &R, &G, &Bl);
-                for(; x < ib; x++) { lr[x] += R; lg[x] += G; lb[x] += Bl; }
-                if(x >= b) break;
-            }
-            int dx = x * 16 + 8 - CX * 16; if(dx < 0) dx = -dx;
-            dx -= k->hl; if(dx < 0) dx = 0;
-            beam_at(k, dx, dy2, c3, &R, &G, &Bl);
-            lr[x] += R; lg[x] += G; lb[x] += Bl;
-        }
-        return;
-    }
     uint8_t const *br = bayer[y & 3];
     memset(o, 0, a * 2);
     memset(o + b, 0, (W - b) * 2);
@@ -1189,7 +1694,7 @@ static void beam_row(look_t const *k, int y, uint16_t *o, bool light, int *e0, i
         if(x == ia && ib > ia) {
             beam_at(k, 0, dy2, c3, &R, &G, &Bl);
             uint16_t v[4];
-            for(int j = 0; j < 4; j++) v[j] = emit(R, G, Bl, k->spill, br[j]);
+            for(int j = 0; j < 4; j++) v[j] = emit_some(R, G, Bl, k->spill, br[j]);
             for(; x < ib; x++) o[x] = v[x & 3];
             if(x >= b) break;
         }
@@ -1200,26 +1705,141 @@ static void beam_row(look_t const *k, int y, uint16_t *o, bool light, int *e0, i
     }
 }
 
+/* the beam's light on row y while it is as wide as the panel: the same all along */
+static void beam_in(look_t const *k, int y, int v[3])
+{
+    int dy = y * 16 + 8 - CY * 16, c3[6];
+    for(int i = 0; i < 3; i++) { c3[i] = (tint.hot[i] * k->ci) >> 8; c3[i + 3] = (tint.rim[i] * k->ci) >> 8; }
+    beam_at(k, 0, dy * dy, c3, &v[0], &v[1], &v[2]);
+}
+
+/* V210OFF: the same for a whole picture. A row of it is keys (its colours; in the OS hook the numbers of its colours), and what
+   each colour is by now is worked out once a frame (whole_map), so a pixel is looked up. A row of the frame is one, two or four
+   of the picture's, evenly over what it covers. Nearly all of a screen is runs: four pixels as the four before them are
+   copied (row_new says which are not). As squash_row does it a frame of HOME took 95 ms */
+static void whole_map(look_t const *k)
+{
+    int v0 = k->veil * tint.c[0] >> 8, v1 = k->veil * tint.c[1] >> 8, v2 = k->veil * tint.c[2] >> 8;
+    for(int i = 0; i < pal_n; i++) {
+        /* (more colours than a list holds: 4096 stand for all) */
+        uint32_t key = pal_all ? (uint32_t)((i & 0xf00) << 4 | (i & 0xf0) << 3 | (i & 15) << 1) : whole_pal ? (uint32_t)i : pal_key[i];
+        uint32_t c = whole_pal ? whole_pal[i] : key;
+        int r = c >> 11, g = c >> 5 & 63, b = c & 31, l = light_of((uint16_t)c);
+        uint16_t o = out565(((r * k->own + l * k->sum[0]) >> 7) + v0, (((g * k->own >> 1) + l * k->sum[1]) >> 7) + v1,
+                            ((b * k->own + l * k->sum[2]) >> 7) + v2, 8);
+        pal_now[key] = o;
+        if(pal_all) for(uint32_t j = 1; j < 16; j++) pal_now[key | (j & 8) << 8 | (j & 6) << 4 | (j & 1)] = o;
+    }
+}
+static void __attribute__((noinline, optimize("O2"))) fill4(uint32_t *q, uint32_t a, uint32_t b, int n)
+{
+    for(; n >= 4; n -= 4, q += 8) { q[0] = a; q[1] = b; q[2] = a; q[3] = b; q[4] = a; q[5] = b; q[6] = a; q[7] = b; }
+    for(; n > 0; n--, q += 2) { q[0] = a; q[1] = b; }
+}
+/* n rows of the picture in one: two pixels a word */
+static inline uint32_t two_now(uint16_t const *now, uint32_t c) { return (uint32_t)now[c >> 16] << 16 | now[c & 0xffff]; }
+static inline uint32_t half(uint32_t a, uint32_t b) { return (a & b) + (((a ^ b) & 0xf7def7deu) >> 1); }
+static void __attribute__((noinline, optimize("O2"))) rows_in_one(uint32_t const *const *p, int n, uint32_t const *fresh, uint32_t *o)
+{
+    uint16_t const *now = pal_now;
+    uint32_t bits = 0;
+    for(int x = 0; x < W / 2; ) {
+        if(!(x & 63)) bits = *fresh++;
+        if((int32_t)bits >= 0) {
+            int e = x;
+            do { x += 2; bits += bits; } while((int32_t)bits >= 0 && (x & 63) && x < W / 2);
+            fill4(o + e, o[e - 2], o[e - 1], (x - e) >> 1);
+            continue;
+        }
+        bits += bits;
+        for(int e = x + 2; x < e; x++) {
+            uint32_t c = p[0][x], v = two_now(now, c);
+            if(n == 2) { uint32_t d = p[1][x]; if(d != c) v = half(v, two_now(now, d)); }
+            else if(n > 2) {
+                uint32_t d = p[1][x], e = p[2][x], f = p[3][x];
+                if((c ^ d) | (c ^ e) | (c ^ f)) v = half(half(v, two_now(now, d)), half(two_now(now, e), two_now(now, f)));
+            }
+            o[x] = v;
+        }
+    }
+}
+static bool __attribute__((noinline, optimize("O2"))) whole_line(look_t const *k, int y, uint16_t *o, bool beam)
+{
+    int dy = y * 256 + 128 - CY * 256, in = k->hh - (dy < 0 ? -dy : dy);        /* how far inside its end, Q8 px */
+    int f = in <= 0 ? 0 : in >= k->soft ? 256 : in * 256 / k->soft, i = -in * 64 / (SPILL_SG * 256);
+    f = f * f * (768 - 2 * f) >> 16;
+    int const spilt = in > 0 ? k->end * (256 - f) >> 8 : i <= 256 ? boot_gauss[i] * k->end >> 8 : 0;
+    uint32_t fresh[4] = { 0 };
+    if(!f && !spilt && !beam) return false;
+    if(f && whole_row) {
+        uint32_t const *p[4];
+        int step = (H * 128 * 256) / k->hh;     /* the picture's rows in one, Q8 */
+        int n = step < 640 ? 2 : 4, at = (y * 256 - CY * 256 + k->hh) * step / 256 + step / (2 * n);
+        for(int i = 0; i < n; i++, at += step / n) {
+            int r = at < 0 ? 0 : at >> 8;
+            if(r >= H) r = H - 1;
+            p[i] = (uint32_t const *)whole_row(r);
+            for(int j = 0; j < 4; j++) fresh[j] |= row_new[r][j];
+        }
+        if(n == 2 && p[0] == p[1]) n = 1;
+        rows_in_one(p, n, fresh, (uint32_t *)o);
+        if(f == 256 && !beam) return true;
+    }
+    else memset(o, 0, W * 2);
+    uint8_t const *side = ends[dy > 0], *br = bayer[y & 3];
+    if(!beam) {
+        /* its soft end and the light past it: never more than full together */
+        uint32_t const part = (uint32_t)f >> 3, two = 0x7e0f81f;
+        for(int g = 0; g < W / 4; g++, o += 4) {
+            uint16_t const *s = past_px[y & 3][side[g] * spilt >> 9];
+            if(!f) { ((uint32_t *)o)[0] = ((uint32_t const *)s)[0]; ((uint32_t *)o)[1] = ((uint32_t const *)s)[1]; continue; }
+            for(int j = 0; j < 4; j++) {
+                uint32_t c = o[j];
+                c = ((c | c << 16) & two) * part >> 5 & two;
+                o[j] = (uint16_t)((c | c >> 16) + s[j]);
+            }
+        }
+        return true;
+    }
+    /* the beam over it, as wide as the panel: the same light all along */
+    int add[3], was = -1;
+    beam_in(k, y, add);
+    for(int g = 0; g < W / 4; g++, o += 4) {
+        int e = side[g] * spilt >> 9 << 5;
+        if(e == was && !(fresh[g >> 5] << (g & 31) >> 31)) { ((uint32_t *)o)[0] = ((uint32_t *)o)[-2]; ((uint32_t *)o)[1] = ((uint32_t *)o)[-1]; continue; }
+        was = e;
+        int e0 = add[0] + (e * tint.c[0] >> 8), e1 = add[1] + (e * tint.c[1] >> 8), e2 = add[2] + (e * tint.c[2] >> 8);
+        for(int j = 0; j < 4; j++) {
+            int c = o[j];
+            o[j] = emit(((c >> 11) * 132 * f >> 8) + e0, ((c >> 5 & 63) * 65 * f >> 8) + e1, ((c & 31) * 132 * f >> 8) + e2, k->spill, br[j]);
+        }
+    }
+    return true;
+}
+
 /* row y of the frame k: lit rows [n0, n1), the beam's [b0, b1) */
 __attribute__((optimize("O2")))
 static inline void off_row(look_t const *k, int y, uint16_t *o, int n0, int n1, int b0, int b1)
 {
     if(y < n0 || y >= n1) { memset(o, 0, W * 2); return; }
     bool beam = y >= b0 && y < b1;
-    if(!beam) {
-        if(!k->hh || !squash_row(k, y, o, false, NULL, NULL)) memset(o, 0, W * 2);
-        return;
-    }
     int e0 = W, e1 = 0;
-    if(!k->hh || !squash_row(k, y, o, true, &e0, &e1)) {
-        beam_row(k, y, o, false, NULL, NULL);          /* the beam alone */
+    if(whole && k->hh) { if(!whole_line(k, y, o, beam)) memset(o, 0, W * 2); return; }
+    if(!k->hh || !squash_row(k, y, o, beam, &e0, &e1)) {
+        if(beam) beam_row(k, y, o);           /* the beam alone */
+        else memset(o, 0, W * 2);
         return;
     }
-    beam_row(k, y, o, true, &e0, &e1);
-    memset(o, 0, e0 * 2);
-    memset(o + e1, 0, (W - e1) * 2);
+    if(!beam) return;
+    /* the beam's light over it: as wide as the panel now, the same all along */
+    int v[3];
+    uint16_t alone[4];
     uint8_t const *br = bayer[y & 3];
-    for(int x = e0; x < e1; x++) o[x] = emit(lr[x], lg[x], lb[x], k->spill, br[x & 3]);
+    beam_in(k, y, v);
+    for(int j = 0; j < 4; j++) alone[j] = emit_some(v[0], v[1], v[2], k->spill, br[j]);
+    for(int x = 0; x < e0; x++) o[x] = alone[x & 3];
+    for(int x = e0; x < e1; x++) o[x] = emit(lr[x] + v[0], lg[x] + v[1], lb[x] + v[2], k->spill, br[x & 3]);
+    for(int x = e1; x < W; x++) o[x] = alone[x & 3];
 }
 
 __attribute__((optimize("O2")))
@@ -1240,6 +1860,7 @@ int off_frame(int ms, uint16_t *out, int rows[2])
     /* the rows lit now: the picture's band and the beam's */
     int n0 = H, n1 = 0, b0 = H, b1 = 0;
     if(k.hh) { n0 = (CY * 256 - k.hh) >> 8; n1 = (CY * 256 + k.hh + 255) >> 8; }
+    if(k.hh && whole) { n0 -= SPILL_REACH; n1 += SPILL_REACH; }
     if(beam_on(&k)) {
         int r = (beam_reach(&k) + 15) / 16;
         b0 = CY - r; b1 = CY + r;
@@ -1256,8 +1877,12 @@ int off_frame(int ms, uint16_t *out, int rows[2])
     if(s1 <= s0) { lit0 = lit1 = 0; return 0; }
     s0 &= ~3; s1 = (s1 + 3) & ~3;
     if(s1 > H) s1 = H;
-    BOOT_ROWS(s0, s1);
+    if(k.hh && whole) whole_map(&k);
+    int const over = whole && !whole_row ? k.hh : 0;    /* (a picture that can't be read: its rows stay as they are) */
+    bool open = false;
     for(int y = s0; y < s1; y++) {
+        if((y < CY ? CY - 1 - y : y - CY) * 256 + 256 <= over) { open = false; continue; }
+        if(!open) { BOOT_ROWS(y, s1); open = true; }
         uint16_t *o = BOOT_ROW(out, y);
         off_row(&k, y, o, n0, n1, b0, b1);
         BOOT_ROW_DONE(y, o);
@@ -1272,20 +1897,27 @@ int off_frame(int ms, uint16_t *out, int rows[2])
 #include "offfx.h"
 #define STEP_ROWS 4
 /* V200ANIM: the still alone (offstyle.c: with the other effects, and at the start) */
-bool boot_still_step(uint16_t *first, int step)
+void boot_still_drop(void) { free(sh); sh = NULL; }
+bool boot_still_step(uint16_t *first, int step, bool name)
 {
-    if(step == 0) { still_begin(); return true; }
-    if(step > H / STEP_ROWS) return false;
+    if(step == 0) {
+        if(!sh) sh = malloc(sizeof *sh);
+        if(!sh) return false;
+        name_on = name;
+        still_begin();
+        return true;
+    }
+    if(step > H / STEP_ROWS || !sh) return false;
     still_rows_to(first, (step - 1) * STEP_ROWS, step * STEP_ROWS);
+    if(step == H / STEP_ROWS) boot_still_drop();
     return true;
 }
 static bool crt_prep(uint16_t *first, int step)
 {
     int const rows = H / STEP_ROWS;
-    if(step == 0) { still_begin(); return true; }
-    if(step <= rows) { still_rows_to(first, (step - 1) * STEP_ROWS, step * STEP_ROWS); return true; }
+    if(step <= rows) return boot_still_step(first, step, off_style() == ST_NAME);
     step -= rows + 1;
-    if(step == 0) { if(!crt) crt = crt_alloc(); if(crt) off_boxes(); return crt != NULL; }
+    if(step == 0) { if(crt_get(box_px())) off_boxes(); return crt != NULL; }
     if(step <= rows) {
         for(int r = (step - 1) * STEP_ROWS; r < step * STEP_ROWS; r++) off_still_row(r, first + r * W);
         return true;
@@ -1301,5 +1933,13 @@ static bool crt_begin(uint16_t const *first)
     off_frame(0, (uint16_t *)first, r);         /* (the first picture is on the panel already) */
     return true;
 }
-off_effect_t const off_crt = { "CG100+", OFF_HOLD_MS, OFF_MS, false, crt_prep, crt_begin, off_frame, off_end };
+/* for the OS hook (oshook.c): what the still ready now is made with, and only its colour */
+void boot_look(boot_look_t *o)
+{
+    memcpy(o->c, tint.c, 3);
+    o->cx = (int16_t)mark_cx;
+    for(int b = 0; b < 2; b++) for(int i = 0; i < 4; i++) o->box[b][i] = (int16_t)mark_box[b][i];
+}
+static void crt_end(void) { off_end(); boot_still_drop(); }
+off_effect_t const off_crt = { "CG100+", OFF_HOLD_MS, OFF_MS, false, crt_prep, crt_begin, off_frame, crt_end };
 #endif

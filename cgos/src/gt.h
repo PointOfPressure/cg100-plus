@@ -207,7 +207,7 @@ bool gt_moves(int i);                  /* V110SLIDER: a y= graph on with a lette
 bool gt_memo(bool on);                 /* V110SLIDER: gt_eval keeps the formula's text (as a curve does); the old setting back */
 extern value_t gt_vars_spare[26];   /* V110SLIDER: scratch copy of ev_vars (gt_graph.c), for one call at a time */
 bool gt_has_letters(int i);
-void gt_close_brackets(expr_t *e);     /* gt_func.c: an entered row's open brackets closed at its end */
+void gt_close_brackets(expr_t *e);     /* math2d.c: an entered row's open brackets closed at its end */
 void gt_fn_copy(int from, int to);     /* gt_func.c: into an unused function memory */
 extern gt_modify_t gt_modify;
 void gt_set_var(int v, double d);

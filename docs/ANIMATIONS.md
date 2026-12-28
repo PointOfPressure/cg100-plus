@@ -17,6 +17,12 @@ Animation On, so nothing looks different after the update.
 **Animation Speed** is Fast, Normal or Relaxed, for both; the row is there while one of them is on. An animation never holds you up: press
 the next key and it ends at once. Battery Saver and the + switched off show none at all.
 
+## Long names
+
+A name or a line that is too long for its row ends in `···`. Stay on it: after 0.4 s it slides past, to its end, waits there for a second and
+starts again, three times. The title of a page does it once, when the page opens. Any key puts it back and is acted on at once. With Selector
+Animation off, or with Battery Saver, it shows its end after a second instead of sliding. A row that fits never moves.
+
 ## The typing cursor
 
 **Cursor** has a page of its own, with a line that types by itself and shows what you choose. Search on HOME: "cursor", "caret",
@@ -35,12 +41,15 @@ With Battery Saver the cursor doesn't glide or fade. Solid and the shapes stay.
 **Power-off** has a **Style** (what is shown) and an **Effect** (how it goes to black). A small picture under the two shows
 the choice, and it plays when you pick it.
 
-- Styles: CG100+, Casio, Your Screen (the quickest: what you were doing goes to black), Theme, Minimal, Name (your User
-  Name, when one is set), Your Own File, Off.
-- Effects: CRT, Fade, Shutter, Dissolve, Glitch, Rings.
+- Styles: CG100+, Your Screen (the quickest: what you were doing goes to black), Name (your User Name, when one is set: its first
+  letter big, the name beside it), Your Own File, Casio, Off.
+- Effects: CRT closes the picture as an old television does, to a line and then a dot that lingers, in the theme's colour (CG100+'s own
+  picture keeps its red). Fade goes to black.
 
-**Start-up Animation** starts as Your Screen (no animation): the screen you left is there at once. The others are CG100+, Fade,
-CRT and Your Own File. Any key ends an animation. Your Screen needs no file, here or in Power-off.
+A long name gets smaller; when that isn't enough, only its first word is shown.
+
+**Start-up Animation** starts as Your Screen (no animation): the screen you left is there at once. The others are CG100+ (its
+picture comes on as an old television does, then your screen), Fade, CRT (the one of Power-off, backwards) and Your Own File. Any key ends an animation. Your Screen needs no file, here or in Power-off.
 
 ## Your Own File
 

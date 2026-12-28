@@ -104,7 +104,7 @@ def inst200():
 
 def look(name, g3a, full, theme, more_files=''):
     c = usbemu.cfg(W, full, theme)
-    more = partfiles.of(g3a) if g3a == E.GIAC else []
+    more = partfiles.of(g3a)
     def make(st):
         usbemu.drv(EMU, W, E.FLASH, 'load=%s put=%s:CGOS.g3a put=%s:CG100P.CFG' % (CASIO, g3a, c), *('put=%s:%s' % f for f in more), more_files, 'launch=CGOS.g3a wait=2500 save=' + st)
     return E.cached(name, E.sha(CASIO, g3a, c, EMU, more_files, *(p for p, _ in more)), make)

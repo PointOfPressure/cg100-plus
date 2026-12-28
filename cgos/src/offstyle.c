@@ -5,6 +5,7 @@
 #include "boot.h"
 #include "owner.h"
 #include "offstyle.h"
+#include "greatsage.h"
 #include "inflate.h"
 #include <stdlib.h>
 #include <string.h>
@@ -15,181 +16,22 @@
 int file_read(char const *name, void *buf, int max);
 int file_size(char const *name);
 
-static uint8_t const bayer[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } };
-typedef struct { int r, g, b; } rgb_t;  /* 0 to 255 */
-static rgb_t rgb(uint16_t c) { return (rgb_t){ (c >> 11) * 255 / 31, (c >> 5 & 63) * 255 / 63, (c & 31) * 255 / 31 }; }
-static rgb_t mix(rgb_t a, rgb_t b, int k)       /* k of 256 of b */
-{
-    if(k < 0) k = 0;
-    if(k > 256) k = 256;
-    return (rgb_t){ a.r + ((b.r - a.r) * k >> 8), a.g + ((b.g - a.g) * k >> 8), a.b + ((b.b - a.b) * k >> 8) };
-}
-static uint16_t dither(rgb_t c, int x, int y)
-{
-    int d = bayer[y & 3][x & 3], r = c.r * 2 + d, g = c.g * 4 + d, b = c.b * 2 + d;     /* 16 to a step of the panel's */
-    r >>= 4; g >>= 4; b >>= 4;
-    return (uint16_t)((r > 31 ? 31 : r) << 11 | (g > 63 ? 63 : g) << 5 | (b > 31 ? 31 : b));
-}
-static int root(uint32_t v)
-{
-    uint32_t r = 0, b = 1u << 30;
-    while(b > v) b >>= 2;
-    for(; b; b >>= 2) {
-        if(v >= r + b) { v -= r + b; r = (r >> 1) + b; }
-        else r >>= 1;
-    }
-    return (int)r;
-}
-
-/* ---- Theme: a low sun over water, in the theme's own colours */
-#define SUN_X 198
-#define SUN_Y 118
-#define SUN_R 46
-#define HORIZON 142
-static void theme_row_at(uint16_t *o, int y)
+/* V210OFF: the theme's own colour, as light: its lit row's, or, where that is black or a grey, its icons'. The brightest
+   channel is full. (Its "accent" is a blue in every theme) */
+void off_tint(uint8_t c[3])
 {
     palette_t const *p = theme_pal(theme_cur);
-    rgb_t bg = rgb(p->bg), hot = rgb(p->accent), lit = rgb(theme_cur ? p->sel : p->hi), sky, sun;
-    bool light = bg.r + bg.g + bg.b > 384;
-    if(y < HORIZON) sky = mix(bg, lit, y * y * (light ? 90 : 110) / (HORIZON * HORIZON));
-    else {
-        rgb_t deep = light ? mix(bg, lit, 90) : mix(bg, (rgb_t){ 0, 0, 0 }, 90);
-        sky = mix(mix(bg, lit, light ? 130 : 70), deep, (y - HORIZON) * 256 / (H - HORIZON));
+    uint16_t const from[2] = { p->sel, p->ic1 };
+    int v[3] = { 0 }, top = 0;
+    for(int k = 0; k < 2; k++) {
+        v[0] = (from[k] >> 11) * 255 / 31; v[1] = (from[k] >> 5 & 63) * 255 / 63; v[2] = (from[k] & 31) * 255 / 31;
+        int low = 255;
+        top = 1;
+        for(int i = 0; i < 3; i++) { if(v[i] > top) top = v[i]; if(v[i] < low) low = v[i]; }
+        if(top - low > 40) break;
     }
-    sun = mix(hot, lit, (y - SUN_Y + SUN_R) * 150 / (2 * SUN_R));
-    /* V200PRIDE: a flag's theme: the sun is the flag, what is on the water its mirror image */
-    int top = SUN_Y - SUN_R, f = theme_flag(theme_cur, (y < HORIZON ? y : 2 * HORIZON - y) - top, HORIZON - top);
-    if(f >= 0) sun = rgb((uint16_t)f);
-    int d = y - HORIZON, ds = y - SUN_Y;
-    /* the slits across its lower half, wider towards the water */
-    bool slit = y < HORIZON && ds > 2 && (ds - 2) % 8 < 1 + ds / 9;
-    /* its light on the water: short lines, narrower and fainter as they come nearer */
-    int rw = 0, ra = 0;
-    if(d >= 3 && (d - 3) % 7 < 3) {
-        int k = (d - 3) / 7;
-        static int8_t const wob[12] = { 0, 5, -4, 7, -6, 3, -3, 5, -5, 2, 0, 0 };
-        rw = k < 11 ? SUN_R - 4 * k + wob[k] : 0;
-        ra = 200 - k * 16;
-    }
-    for(int x = 0; x < W; x++) {
-        rgb_t c = sky;
-        int dx = x - SUN_X, ax = dx < 0 ? -dx : dx;
-        if(y < HORIZON && ax < 2 * SUN_R + 30) {
-            int r = root((uint32_t)(dx * dx + ds * ds) << 8);       /* Q4 */
-            int in = SUN_R * 16 + 8 - r;                            /* how far inside its edge */
-            if(in >= 16 && !slit) c = sun;
-            else {
-                int out = r - SUN_R * 16, far = 76 * 16;
-                if(out < 0) out = 0;
-                if(out < far) { int g = (far - out) * 256 / far; c = mix(c, hot, (g * g >> 8) * (light ? 40 : 60) >> 8); }
-                if(in > 0 && !slit) c = mix(c, sun, in * 16);
-            }
-        }
-        else if(ax < rw + 6) c = mix(c, sun, ax < rw ? ra : ra * (rw + 6 - ax) / 6);
-        if(y == HORIZON) c = mix(c, hot, 90 - ax / 4);
-        o[x] = dither(c, x, y);
-    }
-}
-
-/* ---- Minimal: a small power sign, on black */
-static void minimal_row_at(uint16_t *o, int y)
-{
-    enum { R = 21 * 16, T = 22 };       /* its radius, half its stroke, Q4 */
-    int dy = y * 16 + 8 - (H / 2 + 1) * 16;
-    if(dy < -40 * 16 || dy > 30 * 16) return;
-    for(int x = W / 2 - 30; x < W / 2 + 30; x++) {
-        int dx = x * 16 + 8 - W / 2 * 16, ax = dx < 0 ? -dx : dx;
-        int r = root((uint32_t)(dx * dx + dy * dy)), e = r - R;
-        int k = T + 8 - (e < 0 ? -e : e);                   /* the ring ... */
-        if(dy < 0) { int gap = ax * 2 + dy + 60; if(gap < k) k = gap; }     /* ... open at the top */
-        int s = T + 8 - ax, t = dy < -28 * 16 + 8 ? dy + 28 * 16 + 8 : 16, b = -4 * 16 - dy;    /* the stem */
-        if(t < s) s = t;
-        if(b < s) s = b;
-        if(s > k) k = s;
-        if(k <= 0) continue;
-        if(k > 16) k = 16;
-        o[x] = dither((rgb_t){ 13 * k, 13 * k, 14 * k }, x, y);
-    }
-}
-
-/* ---- Name: the User Name, large. The letters are Inter's (SIL OFL), 48 px high in 16 greys, made smaller to fit */
-extern uint8_t const namefont_z[];
-extern int const namefont_zlen, namefont_len;
-extern uint32_t const namefont_at[96];  /* a letter's first byte: its width, how far to the next, then its rows */
-#define NF_H 60
-#define NF_BASE 46                      /* rows above the line they stand on */
-static struct { uint8_t *px; int w, h, y; } line[2];    /* a line, 0 to 255 */
-
-static void name_free(void) { for(int i = 0; i < 2; i++) { free(line[i].px); line[i].px = NULL; } }
-static void name_line(int i, char const *t, uint8_t const *font, int most, int size)
-{
-    int w = 0, n = (int)strlen(t);
-    for(int k = 0; k < n; k++) { int c = (uint8_t)t[k]; if(c < 32 || c > 126) c = '?'; w += font[namefont_at[c - 32] + 1]; }
-    if(!w) return;
-    int q = w * size > most * 256 ? most * 256 / w : size;                  /* Q8 */
-    uint8_t *big = calloc(w + 8, NF_H);
-    int ow = (w * q >> 8) + 2, oh = (NF_H * q >> 8) + 1;
-    uint8_t *out = calloc(ow, oh);
-    if(!big || !out) { free(big); free(out); return; }
-    for(int k = 0, x = 0; k < n; k++) {
-        int c = (uint8_t)t[k];
-        if(c < 32 || c > 126) c = '?';
-        uint8_t const *g = font + namefont_at[c - 32];
-        int gw = g[0], at = 0;
-        for(int y = 0; y < NF_H; y++) for(int j = 0; j < gw; j++, at++) {
-            int v = (g[2 + (at >> 1)] >> (at & 1 ? 0 : 4) & 15) * 17;
-            if(v && x + j < w + 8) big[y * (w + 8) + x + j] = (uint8_t)v;
-        }
-        x += g[1];
-    }
-    /* each small pixel: what it covers of the large ones */
-    for(int y = 0; y < oh; y++) for(int x = 0; x < ow; x++) {
-        int y0 = y * 65536 / q, y1 = (y + 1) * 65536 / q, x0 = x * 65536 / q, x1 = (x + 1) * 65536 / q, s = 0, a = 0;   /* Q8 */
-        for(int v = y0 >> 8; v << 8 < y1 && v < NF_H; v++) {
-            int hy = (y1 < (v + 1) << 8 ? y1 : (v + 1) << 8) - (y0 > v << 8 ? y0 : v << 8);
-            for(int u = x0 >> 8; u << 8 < x1; u++) {
-                int hx = (x1 < (u + 1) << 8 ? x1 : (u + 1) << 8) - (x0 > u << 8 ? x0 : u << 8), k = hx * hy >> 6;
-                a += k;
-                if(u < w + 8) s += k * big[v * (w + 8) + u];
-            }
-        }
-        out[y * ow + x] = (uint8_t)(a ? s / a : 0);
-    }
-    free(big);
-    line[i].px = out; line[i].w = ow; line[i].h = oh;
-    line[i].y = NF_BASE * q >> 8;       /* (for now: its base) */
-}
-static void name_begin(void)
-{
-    char t[2][OWNER_MAX];
-    name_free();
-    owner_read(t[0], t[1]);
-    if(!t[0][0]) { memcpy(t[0], t[1], sizeof t[0]); t[1][0] = 0; }
-    uint8_t *font = malloc(namefont_len);
-    if(font && zinflate(font, namefont_len, namefont_z, namefont_zlen) == namefont_len) {
-        name_line(0, t[0], font, W - 48, 256);
-        name_line(1, t[1], font, W - 120, 96);
-    }
-    free(font);
-    line[0].y = (line[1].px ? 112 : 120) - line[0].y;
-    line[1].y = 164 - line[1].y;
-}
-static void name_row_at(uint16_t *o, int y)
-{
-    palette_t const *p = theme_pal(theme_cur);
-    rgb_t ink = theme_cur && !theme_dark(theme_cur) ? (rgb_t){ 255, 255, 255 } : theme_cur ? rgb(p->ink) : (rgb_t){ 255, 255, 255 };
-    for(int i = 0; i < 2; i++) {
-        int r = y - line[i].y, x0 = (W - line[i].w) / 2;
-        if(!line[i].px || r < 0 || r >= line[i].h) continue;
-        rgb_t c = i ? mix((rgb_t){ 0, 0, 0 }, ink, 150) : ink;
-        for(int x = 0; x < line[i].w; x++) {
-            int v = line[i].px[r * line[i].w + x];
-            if(v) o[x0 + x] = dither(mix((rgb_t){ 0, 0, 0 }, c, v + 1), x0 + x, y);
-        }
-    }
-    /* a short line in the theme's colour between them, or under it */
-    int ry = 134;
-    if(y >= ry && y < ry + 3) for(int x = W / 2 - 24; x < W / 2 + 24; x++) o[x] = theme_cur ? p->accent : 0x4c9f;
+    for(int i = 0; i < 3; i++) c[i] = (uint8_t)(v[i] * 255 / top);
+    if(c[2] == 255 && c[1] < 96) c[1] = 96;             /* (pure blue is too dark to glow) */
 }
 
 /* ---- Your Own: a file made by tools/mkanim.py. All numbers big-endian:
@@ -295,7 +137,8 @@ bool off_name_set(void)
 {
     char t[2][OWNER_MAX];
     owner_read(t[0], t[1]);
-    return t[0][0] || t[1][0];
+    for(int i = 0; i < 2; i++) for(char const *s = t[i]; *s; s++) if(*s != ' ') return true;
+    return false;
 }
 static int8_t own_bad;                  /* 1: the file is not right: CG100+'s, until something changes */
 static int name_there = -1;             /* (asked once: owner_changed asks again) */
@@ -303,7 +146,7 @@ void off_styles_changed(void) { own_bad = 0; name_there = -1; own_free(&own_off)
 int off_style(void)
 {
     int s = set_v[SI_OFFANIM];
-    if(s >= ST_COUNT) return ST_CG;
+    if(s >= ST_COUNT || s == ST_GONE1 || s == ST_GONE2) return ST_CG;
     if(s == ST_NAME) {
         if(name_there < 0) name_there = off_name_set();
         if(!name_there) return ST_CG;
@@ -311,22 +154,22 @@ int off_style(void)
     if(s == ST_OWN && own_bad) return ST_CG;
     return s;
 }
-/* (Rings and Shutter need a picture that fills the panel: on a small sign in the dark they are bars and circles) */
-bool off_pair(int style, int e)
+bool off_moves(void) { int s = off_style(); return s != ST_OFF && s != ST_CASIO; }
+int off_fx(void) { return off_moves() && set_v[SI_OFFFX] == FX_FADE ? FX_FADE : FX_CRT; }
+/* the theme's colour is in it: 0x1000000 and the colour, else 0 */
+static uint32_t tint_of(int s, int fx)
 {
-    if(style == ST_OFF || style == ST_CASIO) return false;
-    if(style == ST_MINIMAL || style == ST_NAME) return e != FX_SHUTTER;
-    return true;
+    if(s < ST_SCREEN || (s != ST_NAME && fx == FX_FADE)) return 0;      /* (Off, CG100+, Casio) */
+    uint8_t c[3];
+    off_tint(c);
+    return 1u << 24 | (uint32_t)c[0] << 16 | c[1] << 8 | c[2];
 }
-int off_fx(void)
-{
-    int e = set_v[SI_OFFFX];
-    return e < FX_COUNT && off_pair(off_style(), e) ? e : FX_CRT;
-}
+bool off_tinted(void) { return tint_of(off_style(), off_fx()) != 0; }
+/* (asked at every wake-up: the style once) */
 uint32_t off_key(void)
 {
-    int s = off_style();
-    return (uint32_t)(s | off_fx() << 4 | (s == ST_THEME || s == ST_NAME ? theme_cur << 8 : 0) | 1 << 24);
+    int s = off_style(), fx = set_v[SI_OFFFX] == FX_FADE ? FX_FADE : FX_CRT;
+    return tint_of(s, fx) ^ (uint32_t)(s | fx << 4 | 1 << 7) << 24;
 }
 
 /* what the picture is made of, in a word (the OS hook's file keeps it, oshook.c): the style, the effect and the theme's
@@ -339,12 +182,8 @@ static uint32_t sum(uint32_t h, void const *p, int n)
 uint32_t off_sum(void)
 {
     int s = off_style();
-    uint32_t h = (0x811C9DC5u ^ (uint32_t)(s | off_fx() << 4)) * 0x01000193;
-    if(s == ST_THEME || s == ST_NAME) {
-        palette_t const *p = theme_pal(theme_cur);      /* (the colours the two pictures use) */
-        uint16_t const c[5] = { p->bg, p->ink, p->sel, p->hi, p->accent };
-        h = sum(h ^ (uint32_t)theme_cur, c, sizeof c);
-    }
+    uint32_t h = (0x811C9DC5u ^ (uint32_t)(s | off_fx() << 4)) * 0x01000193, c = tint_of(s, off_fx());
+    h = sum(h, &c, sizeof c);
     if(s == ST_CG || s == ST_NAME) {
         char t[2][OWNER_MAX];
         memset(t, 0, sizeof t);
@@ -359,24 +198,6 @@ uint32_t off_sum(void)
         h = sum(h ^ (uint32_t)n, b, k > 0 ? k : 0);
     }
     return h;
-}
-
-static void clear_rows(uint16_t *o, int y) { memset(o + y * W, 0, W * 2); }
-bool still_step(int style, uint16_t *pic, int step)
-{
-    if(style == ST_CG) return boot_still_step(pic, step);
-    if(step == 0 && style == ST_NAME) { name_begin(); return true; }
-    if(style == ST_NAME) step--;
-    int y0 = step * ROWS;
-    if(y0 >= H) { if(style == ST_NAME) name_free(); return false; }
-    for(int y = y0; y < y0 + ROWS; y++) {
-        uint16_t *o = pic + y * W;
-        clear_rows(pic, y);
-        if(style == ST_THEME) theme_row_at(o, y);
-        else if(style == ST_MINIMAL) minimal_row_at(o, y);
-        else if(style == ST_NAME) name_row_at(o, y);
-    }
-    return true;
 }
 
 /* ---- as an effect of offfx.c: the picture (or the file's frames), then the effect */
@@ -395,21 +216,24 @@ static void uncache(uint16_t const *p)
 
 static uint16_t const *pic;             /* what goes to black */
 static uint16_t const *pic_row(int y) { return pic + y * W; }
-static fx_mem_t *fxm;
 static int lit0, lit1;
+#define LIVE_HOLD 112                   /* Your Screen stands so long: several frames are ready before the first one goes out */
 static bool dirty;                      /* the first picture has been drawn over (a file's frames) */
 
 static bool gen_prep(uint16_t *first, int step);
 static bool gen_begin(uint16_t const *first);
 static int gen_frame(int ms, uint16_t *out, int rows[2]);
-static void gen_end(void) { free(fxm); fxm = NULL; }
+static void gen_end(void) { off_end(); boot_still_drop(); }
 static off_effect_t gen = { "style", 0, 0, false, gen_prep, gen_begin, gen_frame, gen_end };
+
+/* how long a picture takes to go */
+static int fx_len(int fx) { return fx == FX_CRT ? OFF_MS - OFF_HOLD_MS : FADE_MS; }
 
 off_effect_t const *off_chosen(void)
 {
     if(!os_off_anim()) return NULL;
     int s = off_style(), e = off_fx();
-    if(s == ST_CG && e == FX_CRT) return &off_crt;
+    if((s == ST_CG || s == ST_NAME) && e == FX_CRT) return &off_crt;
     gen.live = s == ST_SCREEN;
     return &gen;
 }
@@ -418,50 +242,46 @@ static bool gen_prep(uint16_t *first, int step)
 {
     int s = off_style();
     if(step == 0) {
-        if(!fxm) fxm = malloc(sizeof *fxm);
+        if(off_fx() == FX_CRT) tube_ahead(); else off_end();
         dirty = false;
-        gen.hold = s == ST_SCREEN ? 0 : OFF_HOLD_MS;
-        gen.ms = gen.hold + fx_ms(off_fx());
+        gen.hold = s == ST_SCREEN ? off_fx() == FX_CRT ? LIVE_HOLD : 0 : OFF_HOLD_MS;
+        gen.ms = gen.hold + fx_len(off_fx());
         if(s == ST_OWN) {
             if(own_load(&own_off, OWN_OFF)) { own_bad = 1; return false; }     /* (off_key is another now: CG100+'s is made) */
             own_next(&own_off, first);
-            if(own_off.frames > 1) gen.hold = own_off.frames * own_off.per;
-            gen.ms = gen.hold + fx_ms(off_fx());
+            if(own_off.frames > 1) gen.hold = (own_off.frames * own_off.per + OFF_FRAME_MS - 1) / OFF_FRAME_MS * OFF_FRAME_MS;
+            gen.ms = gen.hold + fx_len(off_fx());
         }
         return s != ST_SCREEN && s != ST_OWN;
     }
-    return still_step(s, first, step - 1);
+    return boot_still_step(first, step - 1, s == ST_NAME);
 }
 
+static bool pic_tube(void)
+{
+    uint8_t c[3];
+    off_tint(c);
+    return tube_begin(pic_row, c, NULL, 0);
+}
 static bool gen_begin(uint16_t const *first)
 {
-    if(!fxm) return false;
     if(gen.live) {
         if(!theme_make_ready()) return false;
         pic = cached(theme_ready_frame());
     }
     else { uncache(first); pic = cached(first); }
-    fx_whole = true;
-    fx_start(off_fx(), fxm);
     lit0 = 0; lit1 = H;
-    return true;
+    return off_fx() == FX_FADE || pic_tube();
 }
 
-/* the effect's moment t into out: the rows lit now or just before */
-static int fx_frame(int t, uint16_t *out, int rows[2])
+/* Fade's moment t into out */
+static int fade_frame(int t, uint16_t *out, int rows[2])
 {
-    int y0, y1, s0 = lit0, s1 = lit1;
-    fx_at(t);
-    fx_lit(&y0, &y1);
-    if(y1 > y0) { if(y0 < s0) s0 = y0; if(y1 > s1) s1 = y1; }
-    lit0 = y0; lit1 = y1;
-    s0 &= ~3; s1 = (s1 + 3) & ~3;
-    if(s1 <= s0) { rows[0] = rows[1] = 0; return 0; }
-    for(int y = s0; y < s1; y++) {
-        if(y >= y0 && y < y1) fx_row(y, out + y * W, pic_row);
-        else clear_rows(out, y);
-    }
-    rows[0] = s0; rows[1] = s1;
+    if(t >= FADE_MS && lit1 == lit0) { rows[0] = rows[1] = 0; return 0; }
+    for(int y = 0; y < H; y++) fade_row(t, y, out + y * W, pic + y * W);
+    lit0 = lit1 = 0;
+    if(t < FADE_MS) lit1 = H;
+    rows[0] = 0; rows[1] = H;
     return 1;
 }
 
@@ -481,6 +301,7 @@ static int gen_frame(int ms, uint16_t *out, int rows[2])
     if(own_off.d && !gen.live && off_style() == ST_OWN && own_off.k < own_off.frames) {
         dirty = true;
         bool more = own_to(&own_off, ms, (uint16_t *)pic);
+        if(own_off.k == own_off.frames && off_fx() == FX_CRT) pic_tube();      /* (its last frame is what closes) */
         if(ms < gen.hold) {
             if(!more) return 0;
             memcpy(out, pic, W * H * 2);
@@ -489,7 +310,8 @@ static int gen_frame(int ms, uint16_t *out, int rows[2])
         }
     }
     if(ms < gen.hold) return 0;
-    return fx_frame(ms - gen.hold, out, rows);
+    ms -= gen.hold;
+    return off_fx() == FX_FADE ? fade_frame(ms, out, rows) : off_frame(ms + OFF_HOLD_MS, out, rows);
 }
 /* after it has played (or was stopped): is the first picture still there? */
 bool off_first_whole(void)
@@ -522,24 +344,27 @@ uint16_t const *off_goes(bool first)
 }
 
 /* ---- Start-up Animation */
-#define SU_HOLD 80                     /* the mark stands */
+#define SU_DOT  80                      /* the dot: four times as fast as it goes out */
+#define SU_AHEAD 96                     /* CG100+'s picture opens in frames of 35 ms: so far ahead when it starts */
+#define SU_HOLD 192                     /* CG100+'s mark stands */
 #define SU_MIX  112                     /* then the screen comes through it */
+#define SU_TUBE (SU_DOT + OFF_SHRINK_MS + OFF_BEAT_MS + OFF_SQUASH_MS)
 bool start_due;
 static uint16_t const *su_f;            /* the first screen */
-static int su_kind, su_ms;
+static int su_kind, su_ms, sage_ms;
 static uint16_t *su_first;
-bool start_anim_on(void) { return os_extras && set_v[SI_STARTANIM] && set_v[SI_STARTANIM] < SU_COUNT && set_v[SI_POWERMODE] != 0; }
+bool start_anim_on(void) { return os_extras && set_v[SI_STARTANIM] && set_v[SI_STARTANIM] < SU_COUNT && set_v[SI_POWERMODE] != 0
+    && (set_v[SI_STARTANIM] != SU_SAGE || sage_on()); }
 
 static bool su_prep(uint16_t *first, int step) { (void)first; (void)step; return false; }
 static bool su_begin(uint16_t const *first)
 {
     (void)first;
-    if(!fxm) fxm = malloc(sizeof *fxm);
-    if(!fxm) return false;
-    fx_whole = true;
-    pic = su_kind == SU_CG || su_kind == SU_OWN ? cached(su_first) : cached(su_f);
-    fx_start(su_kind == SU_CG ? FX_DISSOLVE : su_kind == SU_CRT ? FX_CRT : FX_FADE, fxm);
+    pic = su_kind == SU_CG || su_kind == SU_OWN || su_kind == SU_SAGE ? cached(su_first) : cached(su_f);
     lit0 = lit1 = 0;
+    if(su_kind == SU_CG && !off_begin(pic)) return false;
+    if(su_kind == SU_CRT && !pic_tube()) return false;
+    if(su_kind == SU_CG || su_kind == SU_CRT) off_backwards();
     return true;
 }
 void anim_mix(uint16_t *d, uint16_t const *a, uint16_t const *b, int k);       /* menuanim.c: a row, k eighths of b */
@@ -564,10 +389,21 @@ static int su_frame(int ms, uint16_t *out, int rows[2])
         rows[1] = H;
         return 1;
     }
-    int len = fx_ms(su_kind == SU_CG ? FX_DISSOLVE : su_kind == SU_CRT ? FX_CRT : FX_FADE);
-    if(ms <= len) return fx_frame(len - ms, out, rows);
-    ms -= len;
-    return ms < SU_HOLD ? 0 : mix_at(ms - SU_HOLD, SU_MIX, out, rows);
+    if(su_kind == SU_SAGE) return ms < sage_ms ? sage_start(ms, out, pic, rows) : mix_at(ms - sage_ms, SU_MIX, out, rows);
+    if(su_kind == SU_FADE) return fade_frame(FADE_MS - ms, out, rows);
+    if(ms < SU_TUBE) {
+        /* the tube backwards: the dot, the line, the picture opens */
+        int t = SU_TUBE - ms, dot = t - (SU_TUBE - SU_DOT);
+        return off_frame(dot > 0 ? OFF_MS - OFF_DOT_MS + dot * (OFF_DOT_MS / SU_DOT) : OFF_HOLD_MS + t - 1, out, rows);
+    }
+    ms -= SU_TUBE;
+    if(ms < SU_HOLD) {                  /* open: the mark itself, once */
+        if(ms >= OFF_FRAME_MS) return 0;
+        memcpy(out, pic, W * H * 2);
+        rows[1] = H;
+        return 1;
+    }
+    return mix_at(ms - SU_HOLD, SU_MIX, out, rows);
 }
 static off_effect_t su = { "start", 0, 0, false, su_prep, su_begin, su_frame, gen_end };
 
@@ -575,25 +411,31 @@ off_effect_t const *start_effect(uint16_t const *f)
 {
     if(!start_anim_on()) return NULL;
     su_kind = set_v[SI_STARTANIM];
+    if(su_kind != SU_FADE) off_prep_again();    /* (the tube and its colour are the off's too) */
     su_f = f;
-    if(!fxm) fxm = malloc(sizeof *fxm);     /* V200CRASH: before the frame buffers take the free RAM (su_begin was refused it) */
-    if(su_kind == SU_OWN || su_kind == SU_CG) {
-        if(su_kind == SU_OWN && !own_start.d && own_load(&own_start, OWN_START)) su_kind = SU_CG;
-        if(!(su_first = off_first_frame())) su_kind = SU_FADE;
+    /* V200CRASH: before the frame buffers take the free RAM (su_begin was refused it) */
+    if(su_kind == SU_CG || su_kind == SU_CRT) { if(!tube_ahead()) su_kind = SU_FADE; }
+    if(su_kind == SU_OWN || su_kind == SU_CG || su_kind == SU_SAGE) {
+        if(su_kind == SU_OWN && !own_start.d && own_load(&own_start, OWN_START)) su_kind = tube_ahead() ? SU_CG : SU_FADE;
+        if(su_kind == SU_FADE) {}
+        else if(!(su_first = off_first_frame())) su_kind = SU_FADE;
         else {
             memset(su_first, 0, W * H * 2);
             if(su_kind == SU_CG) {
                 free((void *)boot_owner);       /* (no name on it; the off makes its own again) */
                 boot_owner = NULL;
-                for(int i = 0; still_step(ST_CG, su_first, i); i++) {}
+                for(int i = 0; boot_still_step(su_first, i, false); i++) {}
             }
+            else if(su_kind == SU_SAGE) sage_ms = sage_start_pic(su_first);
             else own_rewind(&own_start);
             uncache(su_first);
         }
     }
-    su_ms = su_kind == SU_OWN ? own_start.frames * own_start.per + SU_MIX : su_kind == SU_CG ? fx_ms(FX_DISSOLVE) + SU_HOLD + SU_MIX
-          : fx_ms(su_kind == SU_CRT ? FX_CRT : FX_FADE);
+    su_ms = su_kind == SU_OWN ? own_start.frames * own_start.per + SU_MIX : su_kind == SU_SAGE ? sage_ms + SU_MIX
+          : su_kind == SU_CG ? SU_TUBE + SU_HOLD + SU_MIX
+          : su_kind == SU_CRT ? SU_TUBE : FADE_MS;
     su.ms = su_ms;
+    su.hold = su_kind == SU_CG ? SU_AHEAD : 0;
     return &su;
 }
 void start_changed(void) { own_free(&own_start); }

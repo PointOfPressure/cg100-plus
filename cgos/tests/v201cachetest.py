@@ -36,6 +36,9 @@ def places(st):
 keys = lambda s, w=900: [x for k in s.split() for x in ('press=' + k, 'wait=%d' % w)]
 home = A.installed('cache', {'CASHOME': 1}, files=((partfiles.GIAC_FILE, 'CGGIAC.CGP'),))
 at = [('HOME', '')] + [('CAS, 9 x 9', 'LEFT LEFT OK 9 MUL 9 EXE'), ('... and again', '9 MUL 9 EXE'), ('... then Python', 'HOME XTT'), ]
+# V210PACK: HOME opens Casio's apps ahead, which giac's memory closes again: closed here first, so that the pages after it are the maths' and giac's
+A.drv('load=' + home, *['call=%x@%x:#999' % (sym('shut_one'), sym('key_wait_timeout'))] * 14, 'wait=300', 'save=%s/s0.state' % WORK)
+home = '%s/s0.state' % WORK
 st, was = home, 0
 for i, (name, k) in enumerate(at):
     if k:

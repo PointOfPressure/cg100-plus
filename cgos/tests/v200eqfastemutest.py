@@ -85,7 +85,8 @@ def lit(path, full):
     if min(d) < 4: return None                              # (a track is all along it)
     top = max(d)
     if top > 100 and min(d) >= .49 * top: return 1000       # (no track: all lit, though a step of the fade may be half sent)
-    return 1000 * sum(v > .75 * top for v in d) // len(d) if top > 100 else 0
+    # (a picture taken while a row is being sent has the fade's next step in its left part: what is lit in the rest is .5 of that or more, the track .2 at most)
+    return 1000 * sum(v > .45 * top for v in d) // len(d) if top > 100 else 0
 
 
 def look(j, tag, steps=None):
@@ -109,7 +110,7 @@ if 'heavy' in PARTS:
         v = [x for _, x in b]
         still = j[1] == 'still'                                 # (the full bar and the picture come together)
         check(n + ': ... after 100 ms, in the first half second', 95 <= b[0][0] <= 520, b[:3])
-        check(n + ': ... only grows', all(q >= p for p, q in zip(v, v[1:])), v)
+        check(n + ': ... only grows', all(q >= p - 3 for p, q in zip(v, v[1:])), v)     # (a pixel is 2.6, cut to a whole number: its soft end is read no closer)
         check(n + ': ... begins empty and is full in the end', v[0] < 300 and (still or j[4] == 10000 or v[-1] >= 990), (v[0], v[-1]))
         check(n + ': ... glides', max([q - p for p, q in zip(v, v[1:-1])] or [0]) <= 330, v)
         if j[4] == 10000: continue

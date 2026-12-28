@@ -12,6 +12,7 @@
 #include "math2d.h"
 #include "vars.h"
 #include "osfont.h"
+#include "slide.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -98,19 +99,18 @@ static uint8_t const kind_rows[5] = { 29, VARS_FUNCS, 27, 27, 27 };
 #define TEXT_X   (67 + popup_num_dx())
 #define VALUE_R  336                /* a value's right edge */
 #define LINE_W   (VALUE_R - TEXT_X) /* a row's room: longer ends in "..." */
-#define DOTS     "\xE5\x94"
-#define LINE_MAX 96
+static int line_max;                /* bytes: 96 are more than fit; the lit row has room for what slides past */
 
 static void append(char *s, char const *more)
 {
-    if(strlen(s) + strlen(more) < LINE_MAX) strcat(s, more);
+    if(strlen(s) + strlen(more) < line_max) strcat(s, more);
 }
 
 /* Elements v[0..n-1], comma separated, while the line can still use them */
 static void elements(char *s, double const *v, int n)
 {
     char t[16];
-    for(int i = 0; i < n && strlen(s) < LINE_MAX - 16; i++) {
+    for(int i = 0; i < n && strlen(s) < line_max - 16; i++) {
         if(i) append(s, ",");
         vars_element_text(v[i], t, sizeof t);
         append(s, t);
@@ -126,22 +126,22 @@ static void fn_name(int i, char *out, int size)
     snprintf(out, size, "%s%d", names[t < 5 ? t : 0], i + 1);
 }
 
-/* Row i's name and contents, cut to the row's width */
+/* Row i's name and contents */
 static void line_row(int kind, int i, char *s)
 {
     s[0] = 0;
     if(kind == KIND_FN) {
-        fn_name(i, s, LINE_MAX);
+        fn_name(i, s, line_max);
         append(s, ": ");
         if(!vars_fn_empty(i)) {
-            char t[LINE_MAX];
+            char t[line_max];
             vars_fn_text(i, 0, t, sizeof t - 8);
             append(s, t);
         }
     }
     else if(kind == KIND_LIST) {
         if(i == VARS_ANS) strcpy(s, LANG_RAW("List Ans: "));
-        else snprintf(s, LINE_MAX, LANG_RAW("List %d: "), i + 1);    /* (the OS has it so in every language) */
+        else snprintf(s, line_max, LANG_RAW("List %d: "), i + 1);    /* (the OS has it so in every language) */
         if(vars_list_len(i)) {
             append(s, "{");
             elements(s, vars_list_data(i), vars_list_len(i));
@@ -150,12 +150,12 @@ static void line_row(int kind, int i, char *s)
     }
     else {
         char const *pre = kind == KIND_VCT ? "Vct" : "Mat";
-        if(i == VARS_ANS) snprintf(s, LINE_MAX, "%s Ans: ", pre);
-        else snprintf(s, LINE_MAX, "%s %c: ", pre, 'A' + i);
+        if(i == VARS_ANS) snprintf(s, line_max, "%s Ans: ", pre);
+        else snprintf(s, line_max, "%s %c: ", pre, 'A' + i);
         vars_mat_t const *m = kind == KIND_VCT ? vars_vct(i) : vars_mat(i);
         if(m) {
             append(s, "[");
-            for(int r = 0; r < m->rows && strlen(s) < LINE_MAX - 16; r++) {
+            for(int r = 0; r < m->rows && strlen(s) < line_max - 16; r++) {
                 append(s, "[");
                 elements(s, m->v + r * m->cols, m->cols);
                 append(s, "]");
@@ -163,19 +163,6 @@ static void line_row(int kind, int i, char *s)
             append(s, "]");
         }
     }
-    if(os_text_width(OSF_MENU, s) <= LINE_W) return;
-    /* drop whole characters until it and the dots fit */
-    int at = strlen(s), room = LINE_W - os_text_width(OSF_MENU, DOTS);
-    while(at > 0 && os_text_width(OSF_MENU, s) > room) {
-        int k = 0, last = 0;
-        while(k < at) {
-            last = k;
-            unsigned char c = s[k];
-            k += (c == 0x7F || (c >= 0xE5 && c <= 0xE7)) ? 2 : 1;
-        }
-        s[at = last] = 0;
-    }
-    strcat(s, DOTS);
 }
 
 /* name: "A".."Z", r, theta, Ans; value: 96 bytes */
@@ -254,7 +241,8 @@ static void list_draw(int kind, int sel, int top, void (*behind)(void))
         if(k == 0 && !s) popup_row(y - 25, false, true, false);    /* the line above */
         popup_badge(40, y - 2, i, s);
         uint16_t fg = s ? OS_WHITE : OS_BLACK;
-        char text[LINE_MAX + 4], value[96] = "";
+        char text[424], value[96] = "";
+        line_max = s && os_extras ? 420 : 96;
         if(kind == KIND_TOP) {
             strcpy(text, kind_names[i]);
             chevron(333, y + 4, fg);
@@ -264,7 +252,7 @@ static void list_draw(int kind, int sel, int top, void (*behind)(void))
             os_text(OS_X + VALUE_R - os_text_width(OSF_MENU, value), OS_Y + y, OSF_MENU, fg, value);
         }
         else line_row(kind, i, text);
-        os_text(OS_X + TEXT_X, OS_Y + y, OSF_MENU, fg, text);
+        row_fit(OS_X + TEXT_X, OS_Y + y, OSF_MENU, fg, text, LINE_W, s);
     }
     popup_scrolls = false;
     if(n > 5) {          /* the scroll bar: both ends cut from 126 rows (measured) */

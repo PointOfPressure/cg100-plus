@@ -191,13 +191,6 @@ static void sym(int i, int y, bool lit)
     }
 }
 
-/* V110LEARN: shared with dblearn.c (database.h) */
-void db_title(char const *t)
-{
-    os_status(&img_sys_status);
-    eq_title(t);
-}
-
 static void lit_bar(int y)
 {
     drect(FR_X, FR_Y + y, FR_X + list_end(nrows > 7), FR_Y + y + 23, OS_BLACK);       /* V101FIX */
@@ -207,16 +200,6 @@ void db_lit_bar(int y)          /* V110LEARN: a row of a list without a scrollba
 {
     drect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 23, OS_BLACK);
     theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 23);
-}
-
-/* the chevron (measured: 10 rows from 7 down, 3 px strokes at x 366) */
-void db_chevron(int y, uint16_t fg)
-{
-    static uint8_t const cs[10] = { 0, 0, 1, 2, 3, 3, 2, 1, 0, 0 }, cl[10] = { 2, 3, 3, 3, 3, 3, 3, 3, 3, 2 };
-    for(int k = 0; k < 10; k++) {
-        int x = FR_X + at_right(366) + cs[k];
-        drect(x, FR_Y + y + 7 + k, x + cl[k] - 1, FR_Y + y + 7 + k, fg);
-    }
 }
 
 void db_badge_at(int x, int y)
@@ -354,14 +337,6 @@ static void describe(int i)
     }
     db_img_drop(DBI_CD00 + i);
     key_wait_release();
-}
-
-char db_letter_of(int k)
-{
-    static int const keys[26] = { K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE, K_EXP, K_COMMA, K_SIN, K_COS,
-        K_TAN, K_LPAR, K_RPAR, K_7, K_8, K_9, K_4, K_5, K_6, K_MUL, K_DIV, K_1, K_2, K_3, K_PLUS, K_MINUS, K_0 };
-    for(int i = 0; i < 26; i++) if(keys[i] == k) return (char)('A' + i);
-    return 0;
 }
 
 /* "Store Alpha Mem." / "[A~Z]:": the letter, or 0 */

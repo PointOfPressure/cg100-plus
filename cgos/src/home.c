@@ -24,8 +24,10 @@
 #include "os.h"
 #include "catalog.h"
 #include "theme.h"
+#include "greatsage.h"
 #include "menuanim.h"
 #include "osfont.h"
+#include "slide.h"
 #include "website.h"
 #include "settings.h"     /* V102: SI_HOMEQ */
 #include "casapp.h"       /* V210CAS */
@@ -217,11 +219,8 @@ static void draw_addin(int k, int x, int y, bool selected)
         memcpy(gint_vram + DWIDTH * (y + r) + x, src + 92 * r, 92 * 2);
     drect(x, y + 44, x + CELL_W - 1, y + CELL_H - 1, selected ? OS_BLACK : OS_WHITE);
     if(selected) lit_tile(x, y);
-    int len = (int)strlen(add_name[k]);
-    char t[17];
-    memcpy(t, add_name[k], len + 1);
-    while(len > 1 && os_text_raw_width(OSF_NARROW, t) > CELL_W - 2) t[--len] = 0;
-    cell_text(x, y, selected, t);
+    if(os_text_raw_width(OSF_NARROW, add_name[k]) <= CELL_W - 2) cell_text(x, y, selected, add_name[k]);
+    else row_fit_raw(x + 1, y + 45, OSF_NARROW, selected ? OS_WHITE : OS_BLACK, add_name[k], CELL_W - 2, selected);
 }
 
 /* Badge keys: 1-9 then A-L (the letters printed above these keys), by place. */
@@ -291,6 +290,7 @@ static int8_t recent[RECENT] = { -1, -1, -1, -1 };
 static void draw_screen(void);
 void home_opened(int app)
 {
+    sage_opened();
     int i = 0;
     while(i < RECENT - 1 && recent[i] != app) i++;
     memmove(recent + 1, recent, i);
@@ -392,6 +392,7 @@ static void draw_screen(void)
 {
     theme_blend_tidy();         /* V200SMOOTH */
     os_clear();
+    sage_home(sel % COLS, sel / COLS - scroll);
     /* the title stays in the middle; the battery and "UK" stay left */
     os_status(&img_statusbar_home);
     draw_country_badge();
@@ -434,6 +435,7 @@ static void cells(int was)
         int y = FR_Y + 24 + CELL_H * row + FR_DB * row / (ROWS - 1);
         draw_item(i, x, y);
     }
+    sage_home(sel % COLS, sel / COLS - scroll);
     dupdate();
 }
 
@@ -502,9 +504,9 @@ static void subject_open(int s)
     parts_look_again();
     os_key_last = -1;
     db_resume = left == s;
-    left = subjects[s].run() ? (int8_t)s : -1;
+    left = subject_run(s) ? (int8_t)s : -1;
     db_resume = false;
-    db_img_free();
+    if(PART_IS_OPEN(data)) db_img_free();
     os_cur_app = os_cur_subject = -1;
     os_home_clear();
     ELOG(elog_app, NULL);
@@ -523,7 +525,7 @@ static void notes_app_open(void)
     parts_look_again();
     os_key_last = -1;
     notes_home();
-    db_img_free();
+    if(PART_IS_OPEN(data)) db_img_free();
     os_cur_app = os_cur_subject = -1;
     os_home_clear();
     ELOG(elog_app, NULL);
@@ -597,6 +599,7 @@ static int home_pick(void)
     link_watch(true);
     bool alpha = false;         /* ALPHA was the last key */
     while(1) {
+        if(os_leave_take()) return HOME_EXIT;       /* V210KEYS: pressed in what is closed now */
         cas_free();
         if(set_full_waits && !cg_screen_on()) { link_full_back(); was = -1; }      /* V200CASIOLINK */
         if(was >= 0 && was_scroll == scroll && !OS_SLOW) cells(was);
@@ -613,7 +616,13 @@ static int home_pick(void)
         }
     wait:;
         /* V200KINFIX: a cable put in while HOME is showing: "Select Connection Mode", as on Casio's HOME */
-        int k = link_watched() ? os_key_wait_watch(link_look()) : key_wait();
+        static bool ahead = true;
+        parts_ahead_on = ahead;
+        int move = sage_wait(), look = link_watched() ? link_look() : -1;      /* GREATSAGE: the picture behind HOME moves now and then */
+        int k = look >= 0 ? os_key_wait_watch(move >= 0 && move < look ? move : look) : move >= 0 ? key_wait_timeout(move) : key_wait();
+        ahead = parts_ahead_on;
+        parts_ahead_on = false;
+        if(k < 0 && sage_step()) goto wait;
         if(k < 0) {
             if(set_full_waits && !cg_screen_on()) { link_watch(false); continue; }
             if(!link_watched() || !link_watch(false)) goto wait;
@@ -621,6 +630,8 @@ static int home_pick(void)
             was = -1;
             continue;
         }
+        if(os_leave_take()) return HOME_EXIT;
+        sage_key(k);
         if(k == K_ALPHA && os_extras) { alpha = !alpha; was = sel; continue; }
         if(alpha) {                 /* V201HOMEKEYS: as OK on that cell */
             int c = letter_cell(k);

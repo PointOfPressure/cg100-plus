@@ -21,7 +21,7 @@ SIM = os.environ.get('SIM_BIN') or os.path.join(HERE, '..', 'sim', 'build', 'sim
 VERB = '-v' in sys.argv
 ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
 results = []
-SAFE = ['CG100P.CFG', 'CG100P.VAR', 'CG100P.LOG', 'CG100P.THM', 'CUSTART.BIN', 'CUHOOKS.BIN', 'mpm.bin', 'CGOS.g3a', 'CGMATHS.CGP']
+SAFE = ['CG100P.CFG', 'CG100P.VAR', 'CG100P.LOG', 'CG100P.THM', 'CUSTART.BIN', 'CUHOOKS.BIN', 'CUKEYS.BIN', 'mpm.bin', 'CGOS.g3a', 'CGMATHS.CGP']
 
 
 def case(name, ok, detail=''):

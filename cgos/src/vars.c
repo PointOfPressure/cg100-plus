@@ -18,6 +18,7 @@
 #include "tlog.h"
 #include "batlog.h"
 #include "elog.h"
+#include "parts.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -959,7 +960,7 @@ static void (*app_pack)(void);
 void vars_app_hook(void (*pack)(void)) { app_pack = pack; }
 void vars_app_leave(void)
 {
-    if(app_pack) app_pack();
+    if(app_pack) part_run(app_pack);
     app_pack = NULL;
 }
 /* V200SNAP: what the pause save has to write: true while there is a piece (vars_idle_step). A save a key cut short
@@ -971,7 +972,7 @@ bool vars_idle_begin(bool force)
     if(!loaded) return false;
     if(!force && save_busy(&vfile)) return true;
     vars_off = force;
-    if(app_pack) app_pack();
+    if(app_pack) part_run(app_pack);
     vars_off = false;
     return begin(false, !force);
 }

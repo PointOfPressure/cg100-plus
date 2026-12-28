@@ -11,7 +11,10 @@
   8. CGSUBJ.TXT, the installer's answers (docs/PARTS-FORMAT.md); asked once, there or here (V200ONEASK)
   9. the tour asks: skipped, answered, only that page for whoever saw the tour before
  10. a letter typed in HOME's search costs what it did
+ 11. subjects that have notes and no tools (GCSE Biology, Chemistry, Physics; V210GCSESCI): nowhere without their file, off until picked, a list
+     that scrolls, no icon of their own, found by name
     python3 tests/v200subjtest.py [-v]"""
+import scratch
 import os, re, struct, subprocess, sys, tempfile
 import onbcfg
 from concurrent.futures import ThreadPoolExecutor
@@ -37,11 +40,13 @@ find = lambda w, **env: run('CATALOG ' + word(w), **env)
 PAGE = 'CATALOG ' + word('subjects') + ' OK '
 NAMES = ['A-level Maths', 'Further Maths', 'Biology', 'Chemistry', 'Physics', 'Computer Science', 'GCSE Maths']
 KEYS = ['maths', 'further', 'biology', 'chemistry', 'physics', 'computing', 'gcse']
+NOTED = ['GCSE Biology', 'GCSE Chemistry', 'GCSE Physics']         # notes and no tools (part 11)
+NKEYS = ['gcsebio', 'gcsechem', 'gcsephys']
 CELLS = ['Biology', 'Chemistry', 'Physics', 'Comp Science', 'GCSE Maths']
 SHOWN = {'aqa': 'AQA', 'edexcel': 'Edexcel', 'ocr': 'OCR', 'mei': 'OCR MEI', 'all': 'All boards'}
 def boards(r):
     """the page's text: {subject: what stands right of it}"""
-    at = [(r['t'].index(n), n) for n in NAMES if n in r['t']]
+    at = [(r['t'].index(n), n) for n in NAMES + NOTED if n in r['t']]
     return {n: r['t'][i + 1] if r['t'][i + 1] in list(SHOWN.values()) + ['Made for AQA', 'Not installed'] else '' for i, n in at}
 def cells(r): return [x for x in r['t'] if x in CELLS]
 MADE = 'Made for AQA'
@@ -347,5 +352,75 @@ def cost(keys, **env):
 for name, env in (('all but GCSE Maths', {}), ('A-level Maths alone', dict(SIM_SUBJ='maths'))):
     c = cost('CATALOG COMMA FRAC XTT DEL DEL DEL COMMA', **env)     # (1.19 M before the list; whose each form is asked at every letter: 1.41 M, 24 ms more in the emulated calculator)
     check('a letter in HOME\'s search, %s' % name, c and c < 1360000, c)     # (the count moves by 6 K from run to run; 1.33 M with the settings of 2.0.0 in the list)
+
+#--- 11. notes and no tools -------------------------------------------------------------------------------------------
+sys.path.insert(0, HERE + '/../tools')
+import contextlib, io, json, notes
+for k, n, f in zip(NKEYS, NOTED, ('CGNGBIO.CGP', 'CGNGCHEM.CGP', 'CGNGPHYS.CGP')):       # (the notes' own jobs put them there)
+    notes.SUBJECTS.setdefault(k, ['aqa']); notes.FILES.setdefault(k, f); notes.TITLES.setdefault(k, n)
+nsrc, nout, nbio = tempfile.mkdtemp(), tempfile.mkdtemp(), tempfile.mkdtemp()
+for k, w in zip(NKEYS, ('Osmosis', 'Electrolysis', 'Momentum')):
+    os.mkdir(nsrc + '/' + k)
+    open('%s/%s/a.md' % (nsrc, k), 'w').write('ref: 4.1.3.2\ngroup: Higher\n\n# %s\n\nWater moves through the membrane.\n\n[Beside it](note:gcsebio/4.1.3.2)\n' % w)
+with contextlib.redirect_stdout(io.StringIO()): notes.build(nout, [nsrc], False)
+open(nbio + '/CGNGBIO.CGP', 'wb').write(open(nout + '/CGNGBIO.CGP', 'rb').read())
+N, G3 = dict(SIM_NOTES=nout), 'gcse,gcsebio,gcsechem,gcsephys'
+def shown(r): return list(boards(r))
+info = json.load(open('../parts-info.json'))
+for k, n in zip(NKEYS, NOTED):
+    i = [(f, p) for f, p in info['in_place'].items() if p.get('subject') == k]
+    check(n + ': the installer\'s entry', len(i) == 1 and i[0][0] == notes.FILES[k] and i[0][1]['title'] == n and i[0][1]['level'] == 'GCSE' and i[0][1]['boards'] == ['aqa'] and i[0][1]['default'] and i[0][1].get('listed', True) and i[0][1]['needs'] == ['CGNOTES.CGP'], i)
+without = run(PAGE, SIM_SUBJ=G3)
+check('no file: no row, the page as it was', shown(without) == NAMES and without['img'] == run(PAGE, SIM_SUBJ='gcse')['img'], without['t'])
+check('... no row in the tour', run('OK OK OK OK OK', SIM_SUBJ='fresh', SIM_ONBOARD='1')['img'] == run('OK OK OK OK OK', SIM_SUBJ='fresh', SIM_ONBOARD='1', SIM_NOTES='/nowhere')['img'])
+for q in ('gcse biology', 'trilogy', 'gcse physics'):
+    r = find(q, SIM_SUBJ=G3)
+    check('... not found: ' + q, not any(x.startswith(n) for x in r['t'] for n in NOTED), r['t'])
+check('... nor the icon Notes', 'Notes' not in run('HOME LEFT', SIM_SUBJ=G3)['t'])
+r = run(PAGE + 'UP', SIM_SUBJ='none', SIM_NOTES=nbio)
+check('one file: one row', shown(r) == NAMES[1:] + NOTED[:1] and boards(r)[NOTED[0]] == MADE, r['t'])
+r, e = run(PAGE, SIM_SUBJ='none', **N), run(PAGE + 'UP', SIM_SUBJ='none', **N)
+check('three files: ten rows, seven at a time', shown(r) == NAMES and shown(e) == NAMES[3:] + NOTED, (r['t'], e['t']))
+check('... DOWN goes through all of them and round', shown(run(PAGE + 'DOWN ' * 9, SIM_SUBJ='none', **N)) == NAMES[3:] + NOTED and run(PAGE + 'DOWN ' * 10, SIM_SUBJ='none', **N)['img'] == r['img'])
+check('... off until picked', run(PAGE + 'UP', SIM_SUBJ='fresh', **N)['t'][-1] == 'OK: I study this')
+def cfgs(d): b = open(d + '/CG100P.CFG', 'rb').read(); return list(b[96 + SUBJ - 80:96 + SUBJ - 80 + 10])
+with tempfile.TemporaryDirectory() as d:
+    r = run(PAGE + 'UP OK UP UP OK', SIM_STORE=d, SIM_SUBJ='none', **N)
+    check('ticked: what it has', r['t'][-1] == "Its notes: Notes on HOME, or HOME's search", r['t'])
+    run(PAGE + 'UP OK UP UP OK BACK', SIM_STORE=d, SIM_SUBJ='none', **N)
+    check('... saved', cfgs(d) == [1] * 7 + [2, 1, 2], cfgs(d))
+    run(PAGE + 'DOWN DOWN OK BACK', SIM_STORE=d)
+    check('... its file taken away: the tick stays', cfgs(d) == [1, 1, 2, 1, 1, 1, 1, 2, 1, 2], cfgs(d))
+    r = run('HOME LEFT OK', SIM_STORE=d, **N)
+    check('... put back: in Notes again', r['t'][:3] == ['Notes', NOTED[0], NOTED[2]], r['t'])
+for name, data in (('CG100+ 1.0', cfg(None, count=BOARD)), ('all boards', cfg(0, more=OLD)), ('GCSE', cfg(2, more=OLD)), ('the list with seven', cfg(0, more=SUBJ - 80 + 7, subj=[2, 2, 2, 2, 2, 2, 2]))):
+    with tempfile.TemporaryDirectory() as d:
+        open(d + '/CG100P.CFG', 'wb').write(data)
+        a, b = run(PAGE + 'UP', SIM_STORE=d, **N), run(PAGE + 'BACK HOME LEFT', SIM_STORE=d, **N)
+        check('an older file (%s): none of the three' % name, a['t'][-1] == 'OK: I study this' and shown(a) == NAMES[3:] + NOTED and 'Notes' not in b['t'], (a['t'], b['t']))
+with tempfile.TemporaryDirectory() as d:
+    open(d + '/CGSUBJ.TXT', 'wb').write(H + b'gcse=edexcel\ngcsechem\n')
+    r = run('HOME ' + PAGE + 'UP BACK', SIM_STORE=d, **N)
+    check("the installer's answers", cfgs(d) == [1] * 6 + [3, 1, 2, 1], cfgs(d))
+r = run('HOME LEFT OK', SIM_SUBJ=G3, **N)
+check('HOME: no icon but Notes, with the three', cells(run('HOME LEFT', SIM_SUBJ=G3, **N)) == ['GCSE Maths'] and r['t'] == ['Notes'] + NOTED, r['t'])
+for i, n in enumerate(NOTED):
+    r = run('HOME LEFT OK ' + 'DOWN ' * i + 'OK', SIM_SUBJ=G3, **N)
+    s = run('CATALOG ' + word(n) + ' OK', SIM_SUBJ=G3, **N)
+    check(n + ': its topics, from Notes and by its name', r['t'][0] == n + ': Notes' and s['img'] == r['img'], (r['t'], s['t']))
+    r = run('CATALOG ' + word(n) + ' OK', SIM_SUBJ='maths', **N)
+    check(n + ': not taken, its row in My Subjects', r['t'][0] == 'My Subjects' and n in r['t'] and r['t'][-1] == 'OK: I study this', r['t'])
+check('a link into another of them', 'Osmosis' in ' '.join(run('CATALOG ' + word('momentum') + ' OK DOWN OK', SIM_SUBJ='gcsebio,gcsephys', **N)['all']))
+for q in ('trilogy', 'combined science'): check(q + ': all three', [x.split('  ')[0] for x in rows(find(q, SIM_SUBJ=G3, **N))[:3]] == NOTED, find(q, SIM_SUBJ=G3, **N)['t'])
+r = rows(find('osmosis', SIM_SUBJ='gcsebio', **N))
+check("a note of theirs is over A-level Biology's tools, which they don't take", r[0].startswith('Osmosis  GCSE Biology'), r)
+r = rows(find('biology', SIM_SUBJ='biology,gcsebio', **N))
+check('biology with both: A-level first', [x.split('  ')[0] for x in r[:2]] == ['Biology', 'GCSE Biology'], r)
+r = run('OK OK OK OK OK UP', SIM_SUBJ='fresh', SIM_ONBOARD='1', **N)
+check('the tour: UP from Next is the last of ten', r['t'][0] == ASK and shown(r) == NAMES[3:] + NOTED and 'Tick ' in r['t'], r['t'])
+with tempfile.TemporaryDirectory() as d:
+    run('OK OK OK OK OK UP OK DOWN OK OK HOME', SIM_STORE=d, SIM_ONBOARD='1', **N)
+    check('... ticked there, then Next', cfgs(d) == [2, 1, 1, 1, 1, 1, 1, 1, 1, 2] and asked(d) == 1, cfgs(d))
+check('+ off: the same HOME', run('HOME LEFT', SIM_VANILLA='1', SIM_SUBJ=G3, **N)['img'] == run('HOME LEFT', SIM_VANILLA='1', SIM_SUBJ='none')['img'])
 
 print('passed %d of %d' % (passed, total))

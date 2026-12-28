@@ -7,6 +7,8 @@ say the same.
     tests/loadertest.py [ADD-IN.g3a]        CU_LOADER=a cu-loader checkout (../../../cu-loader, ~/dev/cu-loader): its numbers are compared too
 Prints 'passed N of M'."""
 import os, re, struct, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import packcore
 g3a = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else None
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 g3a = g3a or '../CGOS.g3a'
@@ -27,7 +29,11 @@ if os.path.exists(g3a):
     check('CGOS.g3a: the loader copies it to RAM', copied(len(b)), '%d bytes, %d too many' % (len(b), len(b) - MOST))
     check('CGOS.g3a: header, image, 4 bytes of checksum', struct.unpack('>I', b[0x2e:0x32])[0] + G3A_HEADER + 4 == len(b) and b[-4:] == b[0x20:0x24], len(b))
     check('CGOS.g3a: under the core\'s own limit', len(b) <= CORE, '%d bytes, %d too many: docs/ARCHITECTURE.md, "how to add one"' % (len(b), len(b) - CORE))
-    print('CGOS.g3a: %d bytes, %d left of the core\'s limit' % (len(b), CORE - len(b)))
+    # V210PACK: what it is once it has unpacked itself lies where a file of that size would (cgos/stub): the same limits
+    w = packcore.unpack(b)
+    check('unpacked: the loader would copy it to RAM', copied(len(w)), len(w))
+    check('unpacked: under the core\'s own limit', len(w) <= CORE, '%d bytes, %d too many: docs/ARCHITECTURE.md, "how to add one"' % (len(w), len(w) - CORE))
+    print('CGOS.g3a: %d bytes, %d unpacked, %d left of the core\'s limit' % (len(b), len(w), CORE - len(w)))
 else: print('no CGOS.g3a: ./build.sh cgos')
 # V200BATCH: any file can fill the static RAM (v1hwtest looks too, but it is a slow suite: groups.txt)
 def symbol(elf, name):
@@ -48,7 +54,7 @@ if os.path.exists(elf):
     print('CGOS.g3a: %d bytes of static RAM left' % (0x08180000 - end))
 else: print('no CGOS.g3a: ./build.sh cgos')
 check('ROM_K: the linker allows no larger image', re.findall(r'ROM_K (\d+)', read('../CMakeLists.txt')) == [str(CORE - G3A_HEADER >> 10)])
-check('CI looks for the same number', re.findall(r'-le (\d+) \]', read('../../.github/workflows/build.yml')) == [str(CORE)])
+check('CI looks for the same number', re.findall(r'-le (\d+) \]', read('../../tools/ci-build.sh')) == [str(CORE)])
 for f in ('../../AGENTS.md', '../../docs/DEVELOPING.md'): check(f[6:] + ' says it', '2,097,152' in read(f) and '3548 KiB' not in read(f))
 src = next((d + '/src/' for d in (os.environ.get('CU_LOADER', ''), '../../../cu-loader', os.path.expanduser('~/dev/cu-loader')) if d and os.path.exists(d + '/src/loader.h')), None)
 if src:

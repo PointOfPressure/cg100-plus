@@ -329,8 +329,10 @@ def build_cases(d):
     case('build: the crash handler and abort() go to CG100+', '--wrap=cu_panic_show' in cm and '--wrap=abort' in cm, '')
     n = os.path.getsize(V.NORMAL) if os.path.exists(V.NORMAL) else 0
     case('build: the normal one is in what the loader copies to RAM', 0 < n <= 0x377000, n)
+    sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+    import packcore
     for k, g in (('normal', V.NORMAL), ('giac', V.GIAC)):
-        b = open(g, 'rb').read() if os.path.exists(g) else b''
+        b = packcore.unpack(open(g, 'rb').read()) if os.path.exists(g) else b''       # (V210PACK: as it is once it has unpacked itself)
         case('build: %s has the log' % k, b'CG100P.LOG 1\n' in b and b'Saved to CG100P.LOG.' in b, '')
 
 

@@ -24,6 +24,7 @@
 #include "lines.h"
 #include "menuanim.h"
 #include "osfont.h"
+#include "slide.h"
 #include "math2d.h"
 #include "catalog.h"
 #include "conic.h"
@@ -518,7 +519,7 @@ static void error_box(char const *title, void (*behind)(void))
     popup_message(title, NULL, behind);         /* V110AUDITMATHS: the OS's box (measured) */
 }
 
-bool eq_types_something(int k);         /* equation.c: a key that types */
+bool eq_types_something(int k);         /* popup.c: a key that types */
 static bool types_something(int k) { return eq_types_something(k); }
 
 #define FIRST_VARIABLE (-3)     /* enter_cell: the VARIABLE key on a cell */
@@ -3789,26 +3790,13 @@ static void sf_build(cursor_t *c, int t, double const *k)
 static int fn_pick(char const *title, void (*behind)(void))
 {
     /* each row "y1:" and the function on it, cut to the row with "..." (as VARIABLE > Function) */
-    char (*rows)[100] = malloc(20 * sizeof *rows);      /* (V110FIN: the heap: the giac build's static RAM is full) */
+    char (*rows)[200] = malloc(20 * sizeof *rows);      /* (V110FIN: the heap: the giac build's static RAM is full) */
     if(!rows) return -1;
     popitem_t it[20];
     for(int i = 0; i < 20; i++) {
         int n = snprintf(rows[i], sizeof rows[i], "\xe6\xf1%d: ", i + 1);
         if(!vars_fn_empty(i)) vars_fn_text(i, 0, rows[i] + n, (int)sizeof rows[i] - n - 3);
-        char *s = rows[i];
-        if(os_text_width(OSF_MENU, s) > 269) {
-            int at = strlen(s), room = 269 - os_text_width(OSF_MENU, "\xE5\x94");
-            while(at > n && os_text_width(OSF_MENU, s) > room) {
-                int k = 0, last = 0;
-                while(k < at) {
-                    last = k;
-                    unsigned char ch = s[k];
-                    k += (ch == 0x7F || (ch >= 0xE5 && ch <= 0xE7)) ? 2 : 1;
-                }
-                s[at = last] = 0;
-            }
-            strcat(s, "\xE5\x94");
-        }
+        if(!os_extras) text_cut(rows[i], sizeof rows[i], OSF_MENU, rows[i], 269);   /* (else popup.c does) */
         it[i] = (popitem_t){ rows[i], NULL, 0 };
     }
     int q = menu(title, it, 20, 0, behind);

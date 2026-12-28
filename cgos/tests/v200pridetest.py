@@ -8,7 +8,7 @@
    to its row with the theme as it was; it has the check, and the picker opens inside, with a theme of it in use;
 4. HOME's search: every theme by name, the section by PRIDE, LGBT, LGBTQ, RAINBOW; BI, TRANS, GAY push no tool off the top;
 5. saved files: every older number and one's own theme stay; CG100+ 1.0.2's file (v102_femboy.cfg, written by 1.0.2) is still Femboy;
-6. the power-off style Theme: the sun is the flag;   7. nothing of it with the + off.
+6. the power-off: CRT glows in each theme's colour;   7. nothing of it with the + off.
     tests/v200pridetest.py [-v]
 Prints 'passed N of M'."""
 import io, os, re, shutil, subprocess, sys, tempfile
@@ -64,7 +64,7 @@ FOUR = ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark']
 SECTION = FOUR + NEW
 
 #--- 1. the palettes
-check('numbers 32 to 41, in order, after the older ones', NAME[32:] == NEW, NAME[32:])
+check('numbers 32 to 41, in order, after the older ones', NAME[32:42] == NEW, NAME[32:42])
 check('the older ones keep their numbers', [NAME.index(n) for n in FOUR + ['Syrup', 'OLED']] == [12, 23, 29, 30, 31, 22])
 CB = re.findall(r'/\* (.+?) *\*/ \{ (.+?) \}', open(HERE + '/../src/cb_cols.h').read())
 CB = {n: [int(x, 16) for x in re.findall(r'0x([0-9A-F]{6})', v)] for n, v in CB}
@@ -113,7 +113,7 @@ T = 'TAN DOWN DOWN DOWN DOWN OK DOWN OK '
 im, t, _ = run(T + 'UP UP')
 check('the list ends LGBTQ+, Syrup', t[-2:] == ['LGBTQ+', 'Syrup'], t)
 seen = set()
-for x in par(lambda k: run(T + 'DOWN ' * k)[1], range(0, 34, 3)): seen |= set(x)
+for x in par(lambda k: run(T + 'DOWN ' * k)[1], range(0, 34, 2)): seen |= set(x)
 check('none of the section in the first list', not seen & set(SECTION) and 'LGBTQ+' in seen, seen & set(SECTION))
 IN = T + 'UP UP UP '
 row = run(IN)
@@ -179,18 +179,20 @@ def keep(n):
     return n, (bg(im) == rgb(P[n]['bg'])).all() and n in t and t[0] == ('LGBTQ+' if n in SECTION else 'Theme')
 for n, ok in par(keep, NAME): check('in use, the picker opens on it in its list: ' + n, ok)
 
-#--- 6. the power-off style Theme
+#--- 6. the power-off (V210OFF: the style Theme, whose sun was the flag, is gone): CRT's glow is the theme's own colour
 A.SIM = SIM
 def off(n):
-    fs, _ = A.frames('OK 1 SHIFT AC', n, 4)
-    best = 0
-    F = {tuple(c8(c)) for c in FLAGS[n.replace(' Dark', '')]}
-    for _, b in fs:
-        im = np.asarray(Image.open(io.BytesIO(b)).convert('RGB')).astype(int)
-        c = im[:, im.shape[1] // 2]
-        best = max(best, len(F & {tuple(x) for x in c}))
-    return n, best, len(F)
-for n, b, k in par(off, NEW): check('power-off: %s: the sun is the flag, every colour' % n, b == k, (b, k))
+    """the colour of the picture as it closes and of the line's glow, each against the lit row's: 1 the same mix of red, green and blue"""
+    like = []
+    sel = rgb(P[n]['sel']).astype(float)
+    if np.ptp(sel) <= 40: sel = rgb(P[n]['ic1']).astype(float)        # (Nonbinary's lit row is grey: its icons' violet)
+    fs = [b for w, b in A.frames('OK 1 SHIFT AC', n, 3)[0] if w.startswith('off-')]
+    for b in (fs[14], fs[17]):
+        im = np.asarray(Image.open(io.BytesIO(b)).convert('RGB')).astype(float).reshape(-1, 3)
+        c = im[(im.max(1) > 40) & (im.min(1) < 200)].sum(0)
+        like.append(round(float(c @ sel / np.linalg.norm(c) / np.linalg.norm(sel)), 3))
+    return n, like
+for n, like in par(off, NEW): check('power-off: %s: it closes in the theme\'s colour' % n, min(like) > .97, like)
 
 #--- 7. the + off
 for w in ('TAN DOWN DOWN DOWN DOWN OK', 'TAN DOWN DOWN DOWN DOWN OK DOWN OK', 'CATALOG'):

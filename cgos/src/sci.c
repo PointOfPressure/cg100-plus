@@ -1605,15 +1605,16 @@ static char const *const *pg_rows;          /* the page's rows, or NULL: the not
 static char const *pg_title, *pg_note;
 static char *lines[24];                     /* the note, wrapped at its spaces: '-' begins a sentence, ' ' goes on */
 static int pg_n, pg_top;
+static bool pg_own;                         /* the row being drawn is in the language already: a table's row is translated whole, not each side */
 static int line_high(int i) { (void)i; return rt_smooth() ? rt_high() + 3 : 22; }
 static read_page_t page_now(void) { return (read_page_t){ pg_n, VALUE_Y, FR_H, line_high, false }; }
 static bool page_maths(char const *s) { return !rt_smooth() || (ls == &sci_gcse && strpbrk(s, "\1\3\4^")); }
 static int page_put(int x, int y, uint16_t c, char const *s, bool bold)
 {
     if(page_maths(s)) return put_maths(x, y + 1 + rt_base() - 14, OSF_MENU, c, s, true);
-    return x + rt_text(FR_X + x, FR_Y + y + 1, c, pg_rows ? TR(s) : s, bold);      /* (a note is in the language already) */
+    return x + rt_text(FR_X + x, FR_Y + y + 1, c, pg_rows && !pg_own ? TR(s) : s, bold);      /* (a note is in the language already) */
 }
-static int page_width(char const *s, bool bold) { return page_maths(s) ? maths_width(OSF_MENU, s) : rt_width(TR(s), bold); }
+static int page_width(char const *s, bool bold) { return page_maths(s) ? maths_width(OSF_MENU, s) : rt_width(pg_own ? s : TR(s), bold); }
 
 static void note_free(void) { if(!pg_rows) while(pg_n) free(lines[--pg_n]); }
 /* at: a place in the note; its line now */
@@ -1661,16 +1662,21 @@ static void page_draw(void)
     for(int r = read_line(&pg, pg_top), y = y0; r < pg_n && page_row(y, high, y0, TO_PAGE); r++, y += high, page_row_end()) {
         char const *s = pg_rows ? pg_rows[r] : lines[r];
         if(!pg_rows) { if(s[0] == '-') eq_bar(6, y + rt_base() - 6, 8, y + rt_base() - 4, EQ_BLUE); page_put(14, y, OS_BLACK, s + 1, false); continue; }
-        char const *tab = strchr(s, '\t');
+        s = TR(s);
+        pg_own = s != pg_rows[r];
+        char const *tab = s;                    /* (not strchr: the second byte of Casio's e with a grave accent is a tab too) */
+        while(*tab && *tab != '\t') tab += (*tab == '\x7f' || (uint8_t)(*tab - 0xe5) < 4) && tab[1] ? 2 : 1;
+        if(!*tab) tab = NULL;
         bool const head = s[0] == '#', bold = head && rt_smooth();
         uint16_t const c = head ? EQ_BLUE : OS_BLACK;
-        char a[64];
+        char a[96];
         snprintf(a, sizeof a, "%s", s + head);
         if(tab && tab - s - head < (int)sizeof a) a[tab - s - head] = 0;
         page_put(6, y, c, a, bold);
         if(tab) page_put(at_right(head ? 376 : 368) - page_width(tab + 1, bold), y, c, tab + 1, bold);
         if(head) eq_bar(0, y + high - 1, list_end(true), y + high - 1, GREY);
     }
+    pg_own = false;
     read_bar(&pg, pg_top);
     rt_sign();
 }

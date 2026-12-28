@@ -6,6 +6,7 @@
 #include "lang.h"
 #include "parts.h"
 #include "apps.h"
+#include "tex.h"
 
 static bool smooth;
 static uint8_t sign;                    /* 1: the size is to be said, 2: it is on the screen */
@@ -50,6 +51,20 @@ int rt_text(int x, int y, uint16_t color, char const *s, bool bold)
 int rt_width(char const *s, bool bold)
 {
     return smooth ? run(0, 0, 0, s, bold, 0) : os_text_raw_width(OSF_MENU, s) + bold;
+}
+
+int rt_maths(void)
+{
+    if(!smooth || !PART_QUIET(tex)) return -1;
+    m2_tex_bold = set_v[SI_BOLDMATHS] == 1;
+    int const s = rt_size();
+    return tex_letters(s) ? s : -1;
+}
+popitem_t rt_bold_item(void) { return (popitem_t){ "Bold Maths", set_v[SI_BOLDMATHS] == 1 ? "On" : "Off", 0 }; }
+void rt_bold_turn(void)
+{
+    set_v[SI_BOLDMATHS] = set_v[SI_BOLDMATHS] != 1;
+    calc_save_settings();
 }
 
 static bool small;

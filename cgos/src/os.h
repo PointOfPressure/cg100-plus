@@ -162,6 +162,10 @@ void os_capture(void);
 int os_home_forced(void);
 void os_home_clear(void);
 void os_home_nest(bool on);
+/* V210KEYS: SHIFT HOME or ALPHA HOME, as chosen (SI_OUTKEY): HOME, and from CG100+'s HOME on to Casio's. take: was it pressed (asked once,
+   by HOME); drop: the person stays after all (a question on the way out was answered so) */
+bool os_leave_take(void);
+void os_leave_drop(void);
 int keypad_clip_filter(int k);
 bool keypad_clip(void);
 /* the status bar's SHIFT / ALPHA / alpha-lock / CLIP icon at x, y (screen coordinates) */
@@ -361,7 +365,10 @@ typedef enum { GO_HOME, GO_QUIT } os_next_t;
 extern bool os_extras;
 
 /* What the HOME screen asks main() to do */
-#define HOME_EXIT      -2      /* leave CG100+, back to the add-in list */
+#define HOME_EXIT      -2      /* leave CG100+, to Casio's HOME (HOME_OUT) */
+/* V210KEYS: the exit code for it: the loader goes to Casio's HOME however CG100+ was opened (cu-loader src/loader.h; an older one: to its add-in
+   menu if it was opened there, as before) */
+#define HOME_OUT       (-0x48)
 #define HOME_ADDIN     1000    /* + n: start add-in n of MPM's list */
 
 /* HOME screen. Returns the index of the app to open. */

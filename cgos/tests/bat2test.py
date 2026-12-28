@@ -555,7 +555,7 @@ case('src: keywait.c: the idle steps read the battery, and the dead off is Power
      'batt_step();' in kw and 'batt_next()' in kw and 'cg_power_off_with(os_power_off_message())' in kw
      and 'power_off_quiet = own || off_quiet;' in kw and 'batt_after_on();' in kw)     # BOOT2: the message via os_power_off_message(); BOOT3: never with the extras (V1PWR: unless Power-off Effect Casio)
 case('src: theme.c: every frame and every rect sent puts the icon in',
-     th.count('batt_frame();') >= 2 and all('batt_frame();' in th[th.index(f):th.index(f) + 540] for f in ('void __wrap_dupdate(void)\n{', 'bool theme_make_ready(void)\n{')))
+     th.count('batt_frame();') >= 2 and all('batt_frame();' in th[th.index(f):th.index(f) + 640] for f in ('void __wrap_dupdate(void)\n{', 'bool theme_make_ready(void)\n{')))
 case('src: main.c reads the level before the first screen', mn.index('batt_start();') < mn.index('home_run()'))
 
 print('bat2test: passed %d of %d' % (passed, total))

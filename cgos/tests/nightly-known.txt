@@ -1,0 +1,4 @@
+# What GitHub's search for wrong answers (nightly.py) finds and is known: one a line,
+#     CAUSE  why it is not mended, or in which report it is
+# two spaces between them. CAUSE is what a finding's page says after "cause:" (every number an n); * stands for anything. A line here only stops
+# the night's run from being red: take it out with the change that mends it.

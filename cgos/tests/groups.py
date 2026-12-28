@@ -120,7 +120,7 @@ def pick(b=None, log=None):
         return split(suites() + SLOW)
     if files and all(hit(f, R.get('notes', [])) for f in files):
         if log: log("only the subjects' notes changed")
-        return split(['v210notestest'])
+        return split(['v210notestest', 'v210practicaltest'])
     want = set()
     for f in files:
         n, why = needs(f, b)

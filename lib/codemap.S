@@ -306,6 +306,8 @@ _cg_codemap_drop:
     add     r4, r1
     dt      r5
     bf      3b
+    mov.l   .Ltp2, r4
+    icbi    @r4                 /* V210PACK: the SH-4A's rule: after a write to the TLB's arrays an icbi (or rte) before the next address that goes through it */
     ldc     r7, sr
     rts
     nop
@@ -314,3 +316,4 @@ _cg_codemap_drop:
 .Ltmask:   .long 0xFFFFF000
 .Ltutlba:  .long 0xF6000000
 .Ltitlba:  .long 0xF2000000
+.Ltp2:     .long 0xA0000000

@@ -25,7 +25,9 @@ for d in (os.environ.get('CG_REAL_EMU'), os.path.join(H, 'dev/casio-cg100-v200re
         os.environ['CG_EMU_GO'] = d
         break
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '../tools'))
 import emustore as S                    # noqa: E402
+import packcore                         # noqa: E402
 import v101emu as V                     # noqa: E402
 from PIL import Image                   # noqa: E402
 G3A = os.environ.get('CG_REAL_G3A', V.NORMAL)
@@ -90,7 +92,7 @@ def sym(name):
             if len(p) == 3: _syms.setdefault(re.sub(r'\..*', '', p[2]), int(p[0], 16))
     a = _syms[name]
     if a >= 0x08100000: return a - 0x08100000 + 0x8C160000
-    return ((0x8C7F0000 - (os.path.getsize(G3A) - 0x7000)) & ~0xFFFF) + a - 0x00300000
+    return ((0x8C7F0000 - (len(packcore.unpack(open(G3A, 'rb').read())) - 0x7000)) & ~0xFFFF) + a - 0x00300000
 
 
 # CG100+'s own link is off until HOME > Link > When plugged in > Remote (V200CABLE)
@@ -164,7 +166,7 @@ def stuck(ex):
         tag, steps = j
         return drv('load=' + st, *steps, *[log_of(tag) if x is None else x.replace('%s', tag) for x in end])
     # (the wait: the pause save, or the next start is the welcome tour)
-    jobs = [('stuck-3d', ['wait=15000', *cone, 'poke=%X:%s' % (sym('_sample_row'), LOOP), *draw]),
+    jobs = [('stuck-3d', ['wait=15000', *cone, 'poke=%X:%s' % (sym('_ev_grid_row'), LOOP), *draw]),
             ('stuck-usb', [*REMOTE, 'wait=15000', *cone, *draw, 'wait=3000', 'poke=%X:%s' % (sym('_usb_interrupt_handler'), LOOP), 'usb=0:1', 'wait=22000'])]        # (its link opens, closes for the pause save, and opens again after 21 s)
     for (tag, _), o in zip(jobs, ex.map(go, jobs)):
         t = log_text(tag)

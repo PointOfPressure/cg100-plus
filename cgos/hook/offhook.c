@@ -21,14 +21,15 @@
 
    V200ANIM: the other styles and effects (System > Display Settings > Power-off): mode 3 is a picture CG100+ packed
    behind the payload in the file (oshook.c, still_row here), then fxdraw.c's effect, the same code and the same frames
-   as in CG100+. Mode 4 is Your Screen: the screen is Casio's, and it can't be read here (the VRAM's memory is this
-   payload's), so the effect only draws over it: CRT and Shutter; the others close as CRT.
+   as in CG100+: Fade, or (V210OFF) boot.c's tube for a whole picture. Mode 4 is Your Screen: the screen is Casio's, and it
+   can't be read here (the VRAM's memory is this payload's), so the tube closes over it, whatever the Effect. Mode 5 is Name with
+   CRT: its picture packed, then the very code CG100+'s own goes through. The beam's colour is in hook_look.
 
    Modes (the word at +8 of the payload, set by CG100+ as it writes the
    file), its low byte: 1 = the picture (Power-off Effect "CG100+"), 0 = the
    panel black at once (Power-off Effect "Off"), 2 = nothing drawn: the OS's
    own off message (Power-off Effect "Casio" with bit 8; "Casio" alone: no
-   entry for this payload at all). V200ANIM: 3 and 4, with the effect's number (fxdraw.h) in bits 16 to 19.
+   entry for this payload at all). V200ANIM: 3, 4 and 5; 3 with the effect's number (fxdraw.h) in bits 16 to 19.
 
    V101FIX: bit 8 (HOOK_RESTART) = Start in CG100+ is On. The image's start
    hook (id 2) opens CG100+ only when the OS itself starts, and a short off
@@ -242,8 +243,10 @@ extern uint32_t hook_mode;      /* (offhook_start.S: the header's word) */
 /* V110FIXES: the User Name, filled in by CG100+ when it writes the file (oshook.c; x1 0: none) */
 #ifndef HOOK_HOST
 __attribute__((section(".text.owner"), used)) boot_owner_t const volatile hook_owner = { 0 };
+__attribute__((section(".text.owner"), used, aligned(4))) boot_look_t const volatile hook_look = { { 255, 26, 8 }, 0, 0, { { 0 } } };
 #else
 boot_owner_t hook_owner;
+boot_look_t hook_look = { { 255, 26, 8 }, 0, 0, { { 0 } } };
 uint8_t const *host_still;      /* (the packed picture) */
 #endif
 
@@ -299,8 +302,10 @@ extern uint8_t __bss_start[], __bss_end[];
    starts, from the first row's), then the rows. A row is tokens: 0b0Bnnnnnn: n + 1 colours follow, a byte each, + 256 B;
    0b1PPnnnnn: n + 2 pixels as the ones 1 << PP before (n 31: and as many more as the next byte says) */
 static uint8_t const *st_at, *st_pal, *st_row, *st_px;
-static uint16_t strow[W] __attribute__((aligned(4)));
-static int st_y;
+static uint16_t (*strows)[W];           /* the last TUBE_ROWS rows */
+static int16_t st_y[TUBE_ROWS];
+static uint16_t st_cols[512];
+static bool st_keys;                    /* rows of the colours' numbers (the tube looks them up itself, boot.c) */
 static uint16_t rd16(uint8_t const *p) { return (uint16_t)(p[0] << 8 | p[1]); }
 static void still_open(uint8_t const *p)
 {
@@ -308,14 +313,26 @@ static void still_open(uint8_t const *p)
     st_pal = p + 8;
     st_row = st_pal + 2 * rd16(p + 4);
     st_px = st_row + 2 * H;
-    st_y = -1;
+    for(int i = 0; i < rd16(p + 4) && i < 512; i++) st_cols[i] = rd16(st_pal + 2 * i);
+    st_keys = false;
+    for(int i = 0; i < TUBE_ROWS; i++) st_y[i] = -1;
+    strows = boot_hook_alloc(TUBE_ROWS * sizeof *strows);
+}
+static uint16_t const *still_row(int y);
+static bool still_tube(uint8_t const c[3])
+{
+    st_keys = true;
+    for(int i = 0; i < TUBE_ROWS; i++) st_y[i] = -1;
+    return tube_begin(still_row, c, st_cols, rd16(st_at + 4));
 }
 static uint16_t const *still_row(int y)
 {
-    if(y == st_y) return strow;
+    int k = y % TUBE_ROWS;
+    uint16_t *const strow = strows[k];
+    if(y == st_y[k]) return strow;
     uint8_t const *p = st_px + rd16(st_row + 2 * y);
     uint16_t *o = strow, *e = strow + W;
-    st_y = y;
+    st_y[k] = (int16_t)y;
     while(o < e) {
         int c = *p++;
         if(c & 0x80) {
@@ -326,45 +343,33 @@ static uint16_t const *still_row(int y)
             while(n-- > 0 && o < e) *o++ = *s++;
         }
         else {
-            uint8_t const *pal = st_pal + (c & 0x40 ? 512 : 0);
-            for(int n = (c & 63) + 1; n > 0 && o < e; n--) *o++ = rd16(pal + 2 * *p++);
+            int bank = c << 2 & 256;
+            for(int n = (c & 63) + 1; n > 0 && o < e; n--, p++) *o++ = st_keys ? (uint16_t)(bank + *p) : st_cols[bank + *p];
         }
     }
     return strow;
 }
-static uint16_t const *no_row(int y) { (void)y; return strow; }
 
-/* the picture (none: what is on the panel), then effect fx to black */
-static void styled(int fx, bool picture, fx_mem_t *mem)
+/* frames from the moment t0 on, one every OFF_FRAME_MS from hold, each at its moment, the last at end (black); a late one goes
+   at once and the next is the one after the time it is then */
+static void play(uint32_t t0, int hold, int end, void (*frame)(int t))
 {
-    if(picture) {
-        panel_window(0, H - 1);
-        for(int y = 0; y < H; y++) panel_row(still_row(y));
-        HOST_FRAME(0);
-    }
-    uint32_t t0 = now_ms();
-    int hold = picture ? OFF_HOLD_MS : 0, ms = fx_ms(fx), l0 = 0, l1 = H;
-    fx_start(fx, mem);
-    for(int k = picture ? (hold + OFF_FRAME_MS - 1) / OFF_FRAME_MS : 1; ; ) {
-        int t = k * OFF_FRAME_MS - hold < ms ? k * OFF_FRAME_MS - hold : ms, y0, y1;
-        while((int)(now_ms() - t0) < t + hold) {}
-        fx_at(t);
-        fx_lit(&y0, &y1);
-        int s0 = l0, s1 = l1;
-        if(y1 > y0) { if(y0 < s0) s0 = y0; if(y1 > s1) s1 = y1; }
-        l0 = y0; l1 = y1;
-        for(int y = s0, open = 0; y < s1; y++) {
-            if(!picture && !fx_covers(y)) { open = 0; continue; }
-            if(!open) { panel_window(y, s1 - 1); open = 1; }
-            if(y >= y0 && y < y1) fx_row(y, rowbuf, picture ? still_row : no_row);
-            else memset(rowbuf, 0, sizeof rowbuf);
-            panel_row(rowbuf);
-        }
-        HOST_FRAME(t + hold);
-        if(t >= ms) break;
+    for(int k = hold / OFF_FRAME_MS + 1; ; ) {
+        int t = k * OFF_FRAME_MS < end ? k * OFF_FRAME_MS : end;
+        while((int)(now_ms() - t0) < t) {}
+        frame(t);
+        HOST_FRAME(t);
+        if(t >= end) break;
         int now = (int)(now_ms() - t0);
         k = now >= (k + 1) * OFF_FRAME_MS ? now / OFF_FRAME_MS + 1 : k + 1;
     }
+}
+static void tube_at(int t) { int r[2]; off_frame(t, NULL, r); }
+static void screen_at(int t) { tube_at(t + OFF_HOLD_MS); }       /* (nothing is shown first) */
+static void fade_at(int t)
+{
+    panel_window(0, H - 1);
+    for(int y = 0; y < H; y++) { fade_row(t - OFF_HOLD_MS, y, rowbuf, still_row(y)); panel_row(rowbuf); }
 }
 
 #ifndef HOOK_HOST
@@ -380,10 +385,10 @@ int hook_main(hook_ctx_t const *ctx)
     if((uintptr_t)__bss_end > ctx->area1) return 1;
     /* the packed picture lies behind the payload's own bytes, where the bss is: up to the end of the area */
     uint32_t end = ctx->area1;
-    if(mode == 3) {
+    if(mode == 3 || mode == 5) {
         uint8_t *s = __bss_start;
         uint32_t n = (rd32(s) + 3) & ~3u;
-        if((uintptr_t)s + n > ctx->area0 + ctx->payload || (uintptr_t)__bss_end + n + sizeof(fx_mem_t) + 64 > ctx->area1) mode = 1;
+        if((uintptr_t)s + n > ctx->area0 + ctx->payload || (uintptr_t)__bss_end + n + CRT_STILL + PAL_PX * 4 + TUBE_ROWS * W * 2 + 128 > ctx->area1) mode = 1;
         else {
             end -= n;
             for(int i = (int)n / 4 - 1; i >= 0; i--) ((uint32_t *)end)[i] = ((uint32_t *)s)[i];
@@ -392,27 +397,52 @@ int hook_main(hook_ctx_t const *ctx)
     memset(__bss_start, 0, __bss_end - __bss_start);
     heap = __bss_end;
     heap_end = (uint8_t *)end;
-    if(mode == 3) still_open((uint8_t *)end);
+    if(mode == 3 || mode == 5) still_open((uint8_t *)end);
 #else
     static uint8_t host_heap[0x20000];
     heap = host_heap; heap_end = host_heap + sizeof host_heap;
     crt = NULL;
-    if(mode == 3) still_open(host_still);
+    if(mode == 3 || mode == 5) still_open(host_still);
 #endif
     panel_open();
     clock_start();
-    if(mode == 3 || mode == 4) {
-        fx_mem_t *mem = boot_hook_alloc(sizeof *mem);
-        if(mode == 4 && fx != FX_SHUTTER) fx = FX_CRT;
-        if(mem) {
-            styled(fx, mode == 3, mem);
-            panel_dark(ctx->os);
-            panel_close();
-            return 0;
+    uint8_t const c[3] = { hook_look.c[0], hook_look.c[1], hook_look.c[2] };
+    bool shown = false;
+    uint32_t t0;
+    if(mode == 5) {
+        tint_from(c);
+        mark_cx = hook_look.cx;
+        for(int b = 0; b < 2; b++) for(int i = 0; i < 4; i++) mark_box[b][i] = hook_look.box[b][i];
+        mode = 3;                       /* (no room for the still's tables: as any other picture) */
+        fx = FX_CRT;
+        if(strows && crt_get(box_px())) {
+            glow_begin();
+            still_rows = true;
+            panel_window(0, H - 1);
+            for(int y = 0; y < H; y++) { memcpy(rowbuf, still_row(y), sizeof rowbuf); boot_row_done(y, rowbuf); }
+            still_rows = false;
+            HOST_FRAME(0);
+            goto close;
         }
-        mode = 0;
     }
-    if(mode != 1 || !(crt = crt_alloc())) {
+    if((mode == 3 && strows && (fx == FX_FADE || tube_ahead())) || (mode == 4 && tube_begin(NULL, c, NULL, 0))) {
+        if(mode == 3) {
+            panel_window(0, H - 1);
+            for(int y = 0; y < H; y++) panel_row(still_row(y));
+            HOST_FRAME(0);
+            if(fx != FX_FADE) still_tube(c);
+        }
+        if(mode == 4) play(now_ms(), 0, OFF_MS - OFF_HOLD_MS, screen_at);
+        else if(fx == FX_FADE) play(now_ms(), OFF_HOLD_MS, OFF_HOLD_MS + FADE_MS, fade_at);
+        else play(now_ms(), OFF_HOLD_MS, OFF_MS, tube_at);
+        shown = true;
+    }
+    if(shown) {
+        panel_dark(ctx->os);
+        panel_close();
+        return 0;
+    }
+    if(mode != 1 || !crt_get(16384)) {
         /* Off (or no room for the tables, which the test rules out): black */
         panel_window(0, H - 1);
         panel_black(W * H);
@@ -424,27 +454,20 @@ int hook_main(hook_ctx_t const *ctx)
     boot_owner = hook_owner.x1 ? (boot_owner_t const *)&hook_owner : NULL;
     /* the still, to the panel as it is drawn (the cut) */
     panel_window(0, H - 1);
+    /* its shapes lie where the tables come after it: both don't fit */
+    _Static_assert(sizeof(shapes_t) + sizeof mspan <= CRT_STILL, "the shapes in the tables' place");
+    sh = (shapes_t *)crt;
     still_rows = true;
     boot_still();
     still_rows = false;
+    beam_tables();
     HOST_FRAME(0);
-    uint32_t t0 = now_ms();
+close:
+    t0 = now_ms();
     off_tables();
-    off_src = NULL;
+    off_rewind(NULL);
     off_shown = true;
-    lit0 = 0; lit1 = H;
-    /* a frame every OFF_FRAME_MS from the cut, each at its moment; a late
-       one goes at once and the next is the one after the time it is then */
-    for(int k = 1; ; ) {
-        int t = k * OFF_FRAME_MS < OFF_MS ? k * OFF_FRAME_MS : OFF_MS;
-        while((int)(now_ms() - t0) < t) {}
-        int r[2];
-        off_frame(t, NULL, r);
-        HOST_FRAME(t);
-        if(t >= OFF_MS) break;
-        int now = (int)(now_ms() - t0);
-        k = now >= (k + 1) * OFF_FRAME_MS ? now / OFF_FRAME_MS + 1 : k + 1;
-    }
+    play(t0, 0, OFF_MS, tube_at);
     panel_dark(ctx->os);
     panel_close();
     return 0;

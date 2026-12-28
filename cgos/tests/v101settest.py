@@ -47,7 +47,7 @@ def check(name, ok, why=''):
 DISP, POWER, BATT = ('TAN' + ' DOWN' * n + ' OK' for n in (4, 5, 6))
 SETT = '1 SETTINGS'
 ROWS = [('Theme', 'OK RIGHT OK', DISP + ' DOWN'), ('Full Screen', 'OK', DISP + ' DOWN DOWN'),
-        ('Power-off', 'OK OK 6 BACK', DISP + ' DOWN DOWN DOWN'),
+        ('Power-off', 'OK OK 4 BACK', DISP + ' DOWN DOWN DOWN'),
         ('Power Mode', 'OK 3', POWER + ' DOWN DOWN'), ('Start in CG100+', 'OK 1', POWER + ' UP'),
         ('Battery Warning', 'OK', BATT + ' UP'), ('Lowercase Letters', 'OK', SETT + ' UP' * 2),      # (V200STOP: Old Calculations is last)
         ('Answer Form', 'OK 2', SETT + ' UP' * 6),          # (2: Index)

@@ -10,7 +10,7 @@ r"""V210NEWCORE: CGOS.g3a is replaced in a USB Flash session of the CG100+ that 
 The new build is this one with other marks, its parts with the same: what is compared is all that differs. The files are put there through the OS
 while Casio's "Complete!" waits for a key, as v200usbtest.py does. PRIVATE: the flash stays out of the repo.
     python3 tests/v210newcoretest.py [-v]"""
-import os, re, struct, subprocess, sys, zlib
+import hashlib, os, re, struct, subprocess, sys, zlib
 import numpy as np
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -98,14 +98,23 @@ def summed(b):
     return bytes(b)
 
 
+sys.path.insert(0, '../tools')
+import packcore
 core = open(G3A, 'rb').read()
 check('the sums of a .g3a are what the test takes them for', summed(core) == core)
+def packed(b):
+    """V210PACK: it is packed again, as build.sh does it"""
+    b = summed(b)
+    k = os.path.join(W, 'packed-%s' % hashlib.sha256(b + open('../tools/packcore.py', 'rb').read()).hexdigest()[:16])
+    if not os.path.exists(k): open(k, 'wb').write(packcore.pack(b))
+    return open(k, 'rb').read()
+raw = packcore.unpack(core)
 mark = re.search(rb'CGSET:([0-9a-f]{8})', core).group(1)
 build = re.search(rb'CGBUILD:([^\0]+)', core).group(1)
-NEW = variant('new.g3a', summed(core.replace(b'CGSET:' + mark, b'CGSET:0123abcd').replace(b'CGBUILD:' + build, b'CGBUILD:' + b'N' * len(build))))
-CORE_ONLY = variant('coreonly.g3a', summed(core.replace(b'CGBUILD:' + build, b'CGBUILD:' + b'N' * len(build))))
+NEW = variant('new.g3a', packed(raw.replace(b'CGSET:' + mark, b'CGSET:0123abcd').replace(b'CGBUILD:' + build, b'CGBUILD:' + b'N' * len(build))))
+CORE_ONLY = variant('coreonly.g3a', packed(raw.replace(b'CGBUILD:' + build, b'CGBUILD:' + b'N' * len(build))))
 CUT = variant('cut.g3a', open(NEW, 'rb').read()[:900000])
-b = bytearray(open(NEW, 'rb').read()); b[0x7000 + 1234567] ^= 0x10
+b = bytearray(open(NEW, 'rb').read()); b[0x7000 + 765432] ^= 0x10
 FLIP = variant('flip.g3a', bytes(b))
 def part(p, to):
     b = bytearray(open(p, 'rb').read())
@@ -120,7 +129,8 @@ CSOTHER = variant('other_CGCS.CGP', bytes(b))                           # (its c
 
 S = E.installed(G3A, 'newcore', E.TOUR_START_OFF)
 ELF = '../build-cg/cgos'
-ID = usbemu.symbol(ELF, '_cg_build_id')
+# (_cg_build_id at its place in RAM: its page may not have been used yet, and is in no TLB then; the loader puts the file's code under the 64 KB before 8C7F0000)
+ID = '%x' % (((0x8C7F0000 - (len(raw) - 0x7000)) & ~0xFFFF) + int(usbemu.symbol(ELF, '_cg_build_id'), 16) - 0x300000)
 FILLER = '802A77EA'                                                    # (v200usbtest.py: Casio's pages, whose last box waits for a key)
 w = lambda keys, ms=700: ' '.join('%s wait=%d' % (k, ms) for k in keys.split()) + ' '
 SUM = w('OK', 1500) + w('1 PLUS 2 EXE') + w('HOME', 1500)

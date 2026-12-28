@@ -492,7 +492,8 @@ WORDS = {'vaporisation': 'Calorimetry', 'solubility': 'Moles', 'heater': 'Calori
  'colorimeter': 'Conc. from', 'mean titre': 'Mean Titre', 'relative atomic mass': 'Relative Atomic', 'limiting reagent': 'Limiting', 'percentage by mass': 'Mr from', 'equilibrium constant': 'Kc', 'rate constant': 'Rate Equation', 'minimum temperature': 'Gibbs', 'ph': 'pH',
  'ph of water': 'Kw', 'standard electrode potential': 'Cell EMF', 'mean bond enthalpy': 'Bond', 'enthalpies of formation': 'Hess', 'relative molecular mass': 'Mr from', 'gradient': 'Rate from', 'ionic product': 'Kw', 'mass number': 'Protons'}
 # the specification's calculation terms: each is among the first three science rows of HOME's search
-TERMS = '''Moles: mole, amount of substance, avogadro constant, concentration, number of particles, solubility, moles of ions, number of atoms, number of molecules, molar mass, mass of solute, mol dm
+TERMS = '''Tests for Ions: ion, test for ions, halide ions, sulfate ions
+Moles: mole, amount of substance, avogadro constant, concentration, number of particles, solubility, moles of ions, number of atoms, number of molecules, molar mass, mass of solute, mol dm
 Reacting Mass, Yield: percentage yield, reacting mass, theoretical yield, mass of product, theoretical mass, stoichiometry, yield
 Limiting Reactant: limiting reactant, limiting reagent, excess reagent, in excess
 Titration: titration, titre, burette, pipette, volumetric flask, redox titration, manganate, thiosulfate, iodine, purity, percentage purity, second titration, neutralisation, potassium manganate, standard solution, iron tablets

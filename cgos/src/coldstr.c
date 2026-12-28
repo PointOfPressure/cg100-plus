@@ -1,7 +1,6 @@
-/* CG100+ (V110FIN, V110G3D): the text of nearly every file (those CMakeLists.txt lists as COLD and all that are link-time
-   optimised), 170 KB, is in the add-in deflated, for its 2 MiB, and inflated once to where the code expects it
-   (lib/coldlink.py): before main(), as a constructor, for main() starts with gint's and lib/'s own files and those are
-   optimised so too. Nothing before that reads a literal of theirs; this file and inflate.c are not among them. (In the simulator and the giac build the text is as is.) */
+/* CG100+: the text and tables that are in the add-in deflated, each pack inflated when it is first needed (coldstr.h, lib/coldlink.py).
+   V110FIN, V110G3D: the text of the files that CMakeLists.txt lists as COLD is inflated once, before main(), as a constructor.
+   V210PACK: no file is listed now: all of CGOS.g3a is packed (cgos/stub), so theirs would be packed twice. */
 #include "inflate.h"
 #include "coldstr.h"
 #include "parts.h"

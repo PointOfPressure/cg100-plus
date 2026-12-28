@@ -18,6 +18,7 @@
 #include "theme.h"
 #include "advanced.h"
 #include "oshook.h"
+#include "usblink.h"
 #include "save.h"
 #include "cas.h"
 #include "elog.h"
@@ -123,6 +124,7 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
     [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
     [SI_SMOOTHTEXT] = { "Smooth Text", NULL, T_TOG },     /* V200FONT */
+    [SI_BOLDMATHS]  = { "Bold Maths", NULL, T_TOG },     /* V210TEX */
     [SI_TEXTSIZE]   = { "Text Size", "Small\n" LANG_ID(474, "Normal") "\nLarge", T_LIST },
     [SI_MENUNUM]    = { "Menu Numbers", NULL, T_TOG },     /* V200MENUNUM */
     [SI_HELP]       = { "CG100+ Help", NULL, T_TOG },      /* V200ONB */
@@ -481,6 +483,41 @@ void settings_reset_setup(void)
     calc_save_settings();
 }
 
+/* RESETALL (Sayer, 28 Dec): with CG100+ on, Reset > Settings is every setting as a new CG100+ has it: the look, the keys, HOME and the power
+   ones too, not only Casio's (until then the theme stayed, and it looked as if nothing was reset). What stays is no setting: answers
+   (subjects, the tour seen), the language and the country, what the OS has to save, and the brightness, which nobody wants to jump.
+   Themes and pictures of one's own are files: they stay to be chosen again */
+static bool reset_keeps(int i)
+{
+    return i == SI_WELCOME || i == SI_BOARD || i == SI_LANG || i == SI_REGION || i == SI_OSSAVE || i == SI_SUBJASKED
+        || i == SI_OFFTIME || i == SI_DIMTIME || i == SI_CASIOTIMES || (i >= SI_SUBJ && i <= SI_SUBJ_LAST);
+}
+static void settings_new(void)
+{
+    set_v[SI_ANGLE] = settings_default_angle;
+    set_v[SI_LOWER] = settings_default_lower;
+    if(!settings_default_anim) set_v[SI_MENUANIM] = set_v[SI_SELANIM] = set_v[SI_CARET] = set_v[SI_CARETBLINK] = 0;
+}
+void settings_reset_all(void)
+{
+    if(!os_extras) { settings_reset_setup(); return; }
+    for(int i = 0; i < SI_COUNT; i++) if(!reset_keeps(i)) set_v[i] = factory[i];
+    settings_new();
+    set_v[SI_OSSAVE] &= 1;          /* (its other bits: Link's "When plugged in", back to Ask) */
+    set_v[SI_BOOTSTART] = settings_default_start && !oshook_start_no();
+    if(set_v[SI_OFFTIME]) pt_set_off(3);         /* 10 minutes and 30 seconds, Casio's */
+    if(set_v[SI_DIMTIME]) pt_set_dim(2);
+    set_gridspace = 100;
+    push();
+    if(full_wanted() != (settings_default_full != 0)) link_full_toggle();
+    theme_set(0);
+    theme_graph_colours();
+    off_styles_changed();
+    start_changed();
+    settings_power_apply();
+    settings_files_later();         /* CG100P.CFG, and the loader's and the OS hook's files */
+}
+
 uint8_t settings_default_angle = 0;    /* GT5: Degree for a fresh CG100+ (the simulator's SIM_RAD: Radian) */
 uint8_t settings_default_full = 1;     /* V110FIXES: Full Screen On for a new setup, no CG100P.CFG (the simulator: only SIM_FULLDEF=1) */
 uint8_t settings_default_anim = 1;     /* V200ANIM: Slide for a new CG100+ and one from before the setting */
@@ -516,9 +553,7 @@ void calc_load_settings(void)
     cas_edx = board_edx;
     cas_gcse = board_gcse;
     memcpy(set_v, factory, SI_COUNT);
-    set_v[SI_ANGLE] = settings_default_angle;
-    set_v[SI_LOWER] = settings_default_lower;
-    if(!settings_default_anim) set_v[SI_MENUANIM] = set_v[SI_SELANIM] = set_v[SI_CARET] = set_v[SI_CARETBLINK] = 0;
+    settings_new();
     set_gridspace = 100;
     push();
     union { cfg0_t old; cfg_t c; cfg2_t f; cfg3_t t; } u;
@@ -935,6 +970,7 @@ static srow_t const sys_rows[] = {
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
     { "Smooth Text", "Display Settings", "font fonts typeface letters text size smooth sharp notes reading read bigger smaller", W_CG, SP_DISPLAY, SI_SMOOTHTEXT },   /* V200FONT */
+    { "Bold Maths", "Display Settings", "formula formulas equations tex latex thick thicker thin heavier weight notes", W_CG, SP_DISPLAY, SI_BOLDMATHS },   /* V210TEX */
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
       "graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility", W_CG, SP_DISPLAY, SI_GRAPHCOL },
     { "Opening Animations", "Display Settings", "menu animation animate slide transition transitions motion effect effects", W_CG, SP_DISPLAY, SI_MENUANIM },   /* V110MYTHEME */
@@ -1043,7 +1079,8 @@ static srow_t const *sys_row(int i)
 {
     static srow_t const none = { "", "", "", W_CG, 0, 0 };
     srow_t const *r = &sys_rows[i - napp];
-    return (r->a == SP_TEST && !PART_THERE(test)) || (r->a == SP_CG && r->b == SI_NOTESHOME && !notes_home_can()) ? &none : r;
+    return (r->a == SP_TEST && !PART_THERE(test)) || (r->a == SP_CG && r->b == SI_NOTESHOME && !notes_home_can())
+        || (r->a == SP_DISPLAY && r->b == SI_BOLDMATHS && !(set_v[SI_SMOOTHTEXT] && PART_THERE(tex))) ? &none : r;
 }
 static int con_at(int i) { return i >= geo0 + ngeo && i < geo0 + ngeo + NCONIC ? i - geo0 - ngeo : -1; }
 static int con_app(int c) { return c < DYNA0 ? SA_CONIC : c < FIN0 ? SA_DYNA : c < G3D0 ? SA_FIN : SA_3D; }

@@ -7,8 +7,8 @@ import hashlib, json, os, re, sys
 src, g3a, build, out = sys.argv[1:]
 def digest(f): b = open(f, 'rb').read(); return {'size': len(b), 'sha256': hashlib.sha256(b).hexdigest()}
 j = json.load(open(src))
-marks = re.findall(rb'CGSET:([0-9a-f]{8})', open(g3a, 'rb').read())
-if marks != [j['set'].encode()]: sys.exit('partsjson: %s has the marks %s, the parts %s' % (g3a, marks, j['set']))
+mark = re.search(rb'CGSET:([0-9a-f]{8})', open(g3a, 'rb').read())       # (the first: a packed one may have it again, or a piece of it: cgos/tools/packcore.py)
+if not mark or mark[1] != j['set'].encode(): sys.exit('partsjson: %s has the mark %s, the parts %s' % (g3a, mark and mark[1], j['set']))
 # (those that are used in place: files with a mark of their own, which fit more than one build. Only what is there: they need a library that not
 # everybody who builds this has)
 for f, info in json.load(open('parts-info.json')).get('in_place', {}).items() if os.path.exists('parts-info.json') else ():
@@ -21,7 +21,9 @@ json.dump({'format': j['format'], 'version': j['version'], 'build': build, 'set'
 k = re.search(r'ROM_K (\d+)', open('CMakeLists.txt').read())
 most = (int(k.group(1)) + 28) * 1024 if k else 0            # (28 KiB: the file's header and icons)
 parts = sum(p['size'] for p in j['parts'])
-print('core %s: %d bytes%s' % (g3a, core['size'], ', %d left of %d' % (most - core['size'], most) if core['size'] <= most else ' (from flash)'))
+whole = 'build-cg/' + os.path.basename(g3a)                  # (V210PACK: a packed one as it was linked: the limit is about that)
+whole = os.path.getsize(whole) if os.path.exists(whole) else core['size']
+print('core %s: %d bytes%s%s' % (g3a, core['size'], '' if whole == core['size'] else ', unpacked %d' % whole, ', %d left of %d' % (most - whole, most) if whole <= most else ' (from flash)'))
 print('parts: %d bytes in %d files (%s)' % (parts, len(j['parts']), ', '.join('%s %d' % (p['file'], p['size']) for p in j['parts'])))
 if unlisted: print('not in %s: %s' % (out, ', '.join(p['file'] for p in unlisted)))
 print('together %d bytes of storage' % (core['size'] + parts))

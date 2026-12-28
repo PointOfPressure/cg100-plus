@@ -69,9 +69,9 @@ clean('a graph with a huge amount', dict(SIM_APP='os'), 'EXP DOWN OK DOWN RIGHT 
       '2 9 9 9 DOT 2 3 EXE DOWN 1 EXE 1 2 EXE PGUP OK PGDOWN PGDOWN NEXTTAB TOOLS OK RIGHT RIGHT')
 
 #--- Power Off: every style and effect -------------------------------------------------------------------------------------
-for fx in range(6):
-    clean('power-off effect %d' % fx, dict(SIM_APP='os', SIM_FULL='1', SIM_BOOTLOG='1', SIM_ANIMLOG='1', SIM_HOMEQ='0', SIM_OFFFX=str(fx),
-          SIM_OFFSTYLE='5', SIM_STARTANIM='0'), 'OK 1 PLUS 2 SHIFT AC')
+for style, fx in ((1, 0), (1, 1), (3, 0), (3, 1), (4, 2), (5, 5)):      # (V210OFF: 4, 5 and effects 2 to 5 are only in old settings files)
+    clean('power-off style %d, effect %d' % (style, fx), dict(SIM_APP='os', SIM_FULL='1', SIM_BOOTLOG='1', SIM_ANIMLOG='1', SIM_HOMEQ='0', SIM_OFFFX=str(fx),
+          SIM_OFFSTYLE=str(style), SIM_STARTANIM='0'), 'OK 1 PLUS 2 SHIFT AC')
 
 #--- Matrix: the entries kept for Undo ---------------------------------------------------------------------------------------
 clean('a list sorted, then undone', dict(SIM_APP='stat'), 'NEXTTAB PGUP PGUP OK 3 PGUP PGUP DOWN OK 3 2 DOWN OK UP OK 2 EXE 3 EXE EXE 9 EXE '

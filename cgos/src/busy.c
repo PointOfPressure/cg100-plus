@@ -16,7 +16,7 @@
 #include "selftest.h"
 #include "showme.h"
 
-extern uint32_t const psa_busy[4][22];      /* probsim_anim_data.c: its four turns, 30 x 22 */
+extern uint32_t const psa_busy[4][22];      /* busy_pic.c: its four turns, 30 x 22 */
 bool busy_quiet;
 
 static int busy_x(void) { return FR_X + (FR_W > 384 ? FR_W - 30 : 354); }

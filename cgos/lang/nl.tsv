@@ -4085,6 +4085,7 @@ Body 2	Lichaam 2
 Body mass	Lichaamsmassa
 Body mass in	Lichaamsmassa in
 Boiling or melting, by a heater: What is heated, The substance. ΔH=+q/n, heat=power×time	Koken of smelten, met een verwarmer: Wat wordt verwarmd, De stof. ΔH=+q/n, warmte=vermogen×tijd
+Bold Maths	Vette formules
 Bond Enthalpies	Bindingsenthalpieën
 Bond Enthalpies (list)	Bindingsenthalpie
 Bond enthalpies are positive	Bindingsenthalpieën zijn positief
@@ -5592,7 +5593,6 @@ Displacement	Uitwijking
 Displacement = area (below the axis: minus)	Verplaatsing = oppervlakte (onder de as: min)
 Displacement s	Verplaatsing s
 Displacement: end - start	Verplaatsing: eind - begin
-Dissolve	Oplossen
 Dist	Afst
 Distance	Afstand
 Distance %s to %s=	Afstand %s tot %s=
@@ -7687,10 +7687,13 @@ G(t): with T (ALPHA ÷)	G(t): met T (ALPHA ÷)
 G(t): with T (ALPHA ÷),\nor choose X's distribution	G(t): met T (ALPHA ÷),\nof kies de verdeling van X
 G(t): with T (ALPHA ÷); a\nconstant to find: K	G(t): met T (ALPHA ÷); een\nonbekende constante: K
 G: the centre of mass	G: het zwaartepunt
+GCSE Biology	GCSE biologie
+GCSE Chemistry	GCSE scheikunde
 GCSE Formulae	GCSE Formuleblad
 GCSE Formulae  Database	GCSE-formuleblad  Database
 GCSE Maths	GCSE wiskunde
 GCSE Maths on HOME has the exam's question types. My Subjects in System > CG100+ changes the board	GCSE Maths op HOME heeft de vraagtypen van het examen. Mijn vakken in Systeem > CG100+ wijzigt het examen
+GCSE Physics	GCSE natuurkunde
 GCSE graphs only slide or reflect	Bij GCSE schuiven of spiegelen grafieken alleen
 GCSE: Formulae	GCSE: formules
 Gain	Versterking
@@ -7824,7 +7827,6 @@ Given: ⑥0 is %s. To show: %s is %s	Gegeven: ⑥0 is %s. Te tonen: %s is %s
 Gives	Geeft
 Glasses for an Eye	Bril voor een oog
 Glasses for an Eye (list)	Bril voor een oog
-Glitch	Storing
 Go from A along n, at right angles to the plane	Ga vanuit A langs n, loodrecht op het vlak
 Go on year by year	Ga jaar voor jaar verder
 Go to End	Naar einde
@@ -9263,6 +9265,7 @@ Its near point	Nabijheidspunt ervan
 Its new duration	Nieuwe duur ervan
 Its normal	De normaal
 Its normal: when its equation is\ngiven, to find the letters p, q\nin the curve	De normaal: als de vergelijking gegeven\nis, om de letters p, q in de kromme\nte vinden
+Its notes: Notes on HOME, or HOME's search	Notities: op HOME, of via zoeken op HOME
 Its nth power, to prove	De n-de macht, om te bewijzen
 Its number of sides	Aantal zijden ervan
 Its numbers	De getallen
@@ -10355,7 +10358,6 @@ Millikan Oil Drop	Millikan-druppel
 Millikan's Oil Drop	Oliedruppel van Millikan
 Min -R when	Min -R als
 Min area	Min oppervlakte
-Minimal	Minimaal
 Minimax: least worst	Minimax: minst slechte
 Minimise	Minimaliseer
 Minimising P is maximising Q = -P	P minimaliseren is Q = -P maximaliseren
@@ -13783,7 +13785,6 @@ Rigid or lamina	Star of plaat
 Rigid, lamina	Star, plaat
 Rigid: it does not bend. Lamina: it is flat, with no thickness	Star: het buigt niet. Plaat: vlak, zonder dikte
 Ring on a string	Ring aan een koord
-Rings	Ringen
 Rise of internal energy	Toename inwendige energie
 Rises by	Stijgt
 Rises to h	Stijgt tot h
@@ -14282,7 +14283,6 @@ Shown	Aangetoond
 Shown (below)	Aangetoond (hieronder)
 Shown if %s0	Aangetoond als %s0
 Shown: stationary there	Aangetoond: daar stationair
-Shutter	Sluiter
 Shuttle sort	Shuttlesort
 Shuttle: the next number moves back until it is in place. At most n(n - 1)/2 = %d comparisons	Shuttle: het volgende getal schuift terug tot het op zijn plaats staat. Hoogstens n(n - 1)/2 = %d vergelijkingen
 Side	Zijde
@@ -22902,3 +22902,64 @@ It starts again now.	Het start nu opnieuw.
 CG100+'s file is damaged	Het bestand van CG100+ is beschadigd
 CG100+'s file is missing	Het bestand van CG100+ ontbreekt
 %s is from another version of CG100+	%s hoort bij een andere versie van CG100+
+TOOLS Key	TOOLS-toets
+Add-in Menu	Add-in-menu
+Extra Key	Extra toets
+Exit Key	Afsluittoets
+Shortcut Keys	Sneltoetsen
+TOOLS on Casio's HOME opens	TOOLS op Casio's HOME opent
+Extra key on Casio's HOME	Extra toets op Casio's HOME
+Exit to Casio's HOME	Naar Casio's HOME afsluiten
+What TOOLS opens on Casio's HOME	Wat TOOLS opent op Casio's HOME
+Hold it down for the add-in menu	Houd ingedrukt voor het add-in-menu
+On Casio's HOME it does what TOOLS does	Doet op Casio's HOME wat TOOLS doet
+TOOLS always works too	TOOLS werkt ook altijd
+From any page straight to Casio's HOME	Van elke pagina naar Casio's HOME
+Leaves CG100+ from any page	Sluit CG100+ af vanaf elke pagina
+Your work is saved	Uw werk wordt opgeslagen
+#You see (test added)\tIt is	#Je ziet (reagens erbij)\tHet is
+#Bromine water	#Broomwater
+Orange to colourless\tAlkene	Oranje wordt kleurloos\tAlkeen
+#Tollens', warm	#Tollens, warm
+Silver mirror\tAldehyde	Zilverspiegel\tAldehyde
+#Fehling's, warm	#Fehling, warm
+Blue to brick-red solid\tAldehyde	Blauw wordt rode vaste stof\tAldehyde
+#NaHCO₃ solution	#NaHCO₃-oplossing
+Fizzes\tCarboxylic acid	Bruist\tCarbonzuur
+#Acidified K₂Cr₂O\xe5\xd7, warm	#Aangezuurd K₂Cr₂O\xe5\xd7, warm
+Orange to green\tPrimary or sec. alcohol	Oranje wordt groen\tPrim. of sec. alcohol
+Orange to green\tAldehyde	Oranje wordt groen\tAldehyde
+Stays orange\tTertiary alcohol, ketone	Blijft oranje\tTert. alcohol, keton
+#NaOH warm, HNO₃, then AgNO₃	#NaOH warm, HNO₃, dan AgNO₃
+White solid\tChloroalkane	Witte vaste stof\tChlooralkaan
+Cream solid\tBromoalkane	Crème vaste stof\tBroomalkaan
+Yellow solid\tIodoalkane	Gele vaste stof\tJoodalkaan
+#HNO₃, then AgNO₃	#HNO₃, dan AgNO₃
+White, dissolves in dil. NH₃\tCl⁻	Wit, lost op in verd. NH₃\tCl⁻
+Cream, dissolves in conc. NH₃\tBr⁻	Crème, lost op in gec. NH₃\tBr⁻
+Yellow, does not dissolve\tI⁻	Geel, lost niet op\tI⁻
+#HCl, then BaCl₂	#HCl, dan BaCl₂
+White solid\tSO₄²⁻	Witte vaste stof\tSO₄²⁻
+#Dilute acid	#Verdund zuur
+Fizzes, limewater goes cloudy\tCO₃²⁻	Bruist, kalkwater troebel\tCO₃²⁻
+#Warm with NaOH	#Verwarmen met NaOH
+Gas turns damp red litmus blue\tNH₄⁺	Gas: rood lakmoes wordt blauw\tNH₄⁺
+#Red litmus paper	#Rood lakmoespapier
+Goes blue\tOH⁻	Wordt blauw\tOH⁻
+#Dilute H₂SO₄	#Verdund H₂SO₄
+White solid\tBa²⁺, Sr²⁺	Witte vaste stof\tBa²⁺, Sr²⁺
+Green solid\tFe²⁺	Groene vaste stof\tFe²⁺
+Brown solid\tFe³⁺	Bruine vaste stof\tFe³⁺
+Blue solid\tCu²⁺	Blauwe vaste stof\tCu²⁺
+White, dissolves in excess\tAl³⁺	Wit, lost op in overmaat\tAl³⁺
+White, stays in excess\tMg²⁺	Wit, blijft in overmaat\tMg²⁺
+Faint white solid\tCa²⁺	Beetje witte vaste stof\tCa²⁺
+Blue-green solid\tCu²⁺	Blauwgroene vaste stof\tCu²⁺
+Brown solid, fizzes\tFe³⁺	Bruine vaste stof, bruist\tFe³⁺
+White solid, fizzes\tAl³⁺	Witte vaste stof, bruist\tAl³⁺
+#Excess NH₃	#Overmaat NH₃
+Deep blue solution\tCu²⁺	Diepblauwe oplossing\tCu²⁺
+Organic Tests	Organische tests
+Tests for Ions	Ionen aantonen
+Casio's apps	Casio-apps
+Your files are still there.	Uw bestanden zijn er nog.

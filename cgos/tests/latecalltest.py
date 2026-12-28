@@ -69,7 +69,17 @@ def calls(x):
             if d: break                                                 # (the delay slot of the end has been read)
             last = 1 if gone or h == 0xA or o == 0x000B or o == 0x002B or o & 0xF0FF in (0x402B, 0x0023) else 0  # bra, rts, rte, jmp, braf
             a += 2
-    return [c for c in found if c[0] not in table]
+    # (nor is half of a function's address, in a table whose loads weren't come by: what is behind a switch is not followed)
+    whole = lambda a: struct.unpack_from('>I', f, off + (a & ~3) - base)[0]
+    return [c for c in found if c[0] not in table and whole(c[0]) not in known]
+
+loaded = [(s[3], s[3] + s[5]) for s in sh if s[3]]
+def in_table(x, a):
+    """a "call" that is the low half of an address, with an address before it and one behind it: a switch's table, not code
+    (three in a row; as instructions their first halves would be mov.w and mul.l on R0, which no compiler writes)"""
+    p = a & ~3
+    if a == p or p - 4 < sh[x][3] or p + 8 > sh[x][3] + sh[x][5]: return False
+    return all(any(lo <= v < hi for lo, hi in loaded) for v in struct.unpack_from('>3I', f, sh[x][4] + p - 4 - sh[x][3]))
 
 for x in sorted(where):
     n, wrong, at = [0, 0], [], sorted(starts[x])
@@ -78,6 +88,7 @@ for x in sorted(where):
         if not any(lo <= to < hi for lo, hi in code): continue          # (the OS's functions)
         mine = lambda q: starts[x][at[bisect.bisect_right(at, q) - 1]]
         ok = to in known or base <= to < end and (mine(to) == mine(a) or mine(a) in OWN)      # (OWN: assembler that calls labels of its own, under more names)
+        if not ok and in_table(x, a): continue
         n[not ok] += 1
         if not ok: wrong.append('%x in %s calls %x in %s' % (a, mine(a), to, mine(to) if base <= to < end else '?'))
     if n == [0, 0]: continue

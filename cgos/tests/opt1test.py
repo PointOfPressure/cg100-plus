@@ -28,7 +28,7 @@ def check(name, ok, why=''):
     if V or not ok: print('%s %-28s %s' % ('ok  ' if ok else 'FAIL', name, why))
 
 def env(extra=None):
-    e = dict(os.environ, SIM_APP='os')
+    e = dict(os.environ, SIM_APP='os', SIM_LINES='1', SIM_SMOOTHTEXT='0')      # (as run.sh sets them: --update by hand records the same)
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_LOWER', 'SIM_SLOW', 'SIM_TEXTLOG', 'SIM_THEME', 'SIM_STORE', 'SIM_FULL',
               'SIM_COST', 'SIM_SEARCHLOG', 'SIM_NOEVCACHE'):
         e.pop(k, None)

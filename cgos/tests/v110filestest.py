@@ -201,8 +201,8 @@ check('Large Text: a question\'s choices too (Delete All?: Cancel 3 px higher)',
       at(a, 'Cancel') and at(b, 'Cancel') and at(b, 'Cancel')[0][1] == at(a, 'Cancel')[0][1] - 3, (at(a, 'Cancel'), at(b, 'Cancel')))
 _, a = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK')
 _, b = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK', env={'SIM_LARGE': 1})
-check('Large Text: a choice popup too (Power-off Style: Theme 3 px higher)',
-      at(a, 'Theme') and at(b, 'Theme') and at(b, 'Theme')[0][1] == at(a, 'Theme')[0][1] - 3, (at(a, 'Theme'), at(b, 'Theme')))
+check('Large Text: a choice popup too (Power-off Style: Your Own File 3 px higher)',
+      at(a, 'Your Own File') and at(b, 'Your Own File') and at(b, 'Your Own File')[0][1] == at(a, 'Your Own File')[0][1] - 3, (at(a, 'Your Own File'), at(b, 'Your Own File')))
 
 PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; then Large Text, Smooth Text (V200FONT), Colour-blind Safe
 _, log = run(PAGE + ' DOWN DOWN DOWN DOWN DOWN DOWN')

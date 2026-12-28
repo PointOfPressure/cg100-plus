@@ -5,11 +5,15 @@ it for every pull request and every push to main (.github/workflows/build.yml). 
 the others need: those are "skipped", never "passed".
     public.py run [suite...]          these (none: all) in a copy of this checkout, with an empty home folder, so that nothing private helps:
                                       out-public/results.json, and the report. tests/run.sh --public does the same
-        --shard K/N                   the K-th of N parts that take about as long       --out FILE    the results go there
+        --plan FILE K                 the K-th part of that plan                        --out FILE    the results go there
+        --checking                    those that are in no part of it (CHECKING)
         --in-place [--root DIR]       here (or in that checkout), not in a copy: on GitHub's machines there is nothing private
+    public.py plan N FILE [RESULTS]   shares the suites out into N parts that take about as long: by the seconds in those results, of an earlier
+                                      run on the same kind of machine; without them by public.txt's
     public.py report FILE... [--base FILE]    what a person reads (Markdown); --base: the results of the commit before, for the suites that got
                                       worse. Exit 1 if this change made a suite worse (--main: if any is)
     public.py worse FILE...           the names of the suites that are below public.txt
+    public.py join FILE... --out FILE the parts' results in one file, what the next change is compared with. Exit 1, and no file, if a suite has none
     public.py update FILE... [-- suite...]    writes the results into public.txt
     public.py touched [BASE]          runs the suites whose own test files changed, and says what public.txt should have"""
 import glob, json, os, re, shutil, signal, subprocess, sys, tempfile
@@ -42,13 +46,29 @@ def write(r):
     with open(LIST, 'w') as f: f.write(head + ''.join('%s %d %d %d %s\n' % (n, *r[n][:3], ' '.join(r[n][3])) for n in sorted(r)).replace(' \n', '\n'))
 
 
-def shard(names, k, n):
-    """the k-th (from 1) of n parts: the longest suites first, each to the part that has least to do"""
-    rec, parts = recorded(), [[0, []] for _ in range(n)]
-    for s in sorted(names, key=lambda s: (-rec.get(s, (0, 0, 30))[2], s)):
+# those that need the simulator that checks its memory (crashhunt.py): it takes as long to build as everything else together, so on GitHub a machine of its
+# own builds it and runs them, beside the others, which don't wait for it
+CHECKING = ('v1smalltest', 'v200crashtest')
+
+
+def theirs():
+    """the suites that can check something without the image"""
+    rec = recorded()
+    return [n for n in full() if n not in rec or rec[n][0]]
+
+
+def plan(names, n, took=None):
+    """n parts, [[suite]]: the longest suites first, each to the part that has least to do. took: {suite: CPU seconds} on the machines it is for;
+    a suite that is not in it counts as public.txt says, as much slower or faster as the others were"""
+    rec, took = recorded(), {s: t for s, t in (took or {}).items() if t}
+    both = [s for s in took if s in rec and rec[s][2]]
+    pace = sum(took[s] for s in both) / sum(rec[s][2] for s in both) if both else 1
+    secs = {s: took.get(s) or rec.get(s, (0, 0, 30))[2] * pace for s in names}
+    parts = [[0, []] for _ in range(n)]
+    for s in sorted(names, key=lambda s: (-secs[s], s)):
         p = min(parts, key=lambda p: p[0])
-        p[0] += rec.get(s, (0, 0, 30))[2] + 2; p[1].append(s)
-    return parts[k - 1][1]
+        p[0] += secs[s] + 1; p[1].append(s)
+    return [p[1] for p in parts]
 
 
 # ---- running
@@ -66,13 +86,15 @@ def copy(to):
         a, b = ROOT + '/cgos/' + p, to + '/cgos/' + p
         if os.path.isdir(a): shutil.copytree(a, b, symlinks=True, ignore=shutil.ignore_patterns('sim-giac', 'giac_host.o', 'objg'))      # (GitHub has no giac)
         elif os.path.exists(a): shutil.copy2(a, b)
+    if os.path.isdir(ROOT + '/cgos/sim/build-hunt'): shutil.copytree(ROOT + '/cgos/sim/build-hunt', to + '/cgos/sim/build-hunt', ignore=shutil.ignore_patterns('obj*', 'lock'))     # (crashhunt.py: made again if it is an old one)
     if os.path.isdir(ROOT + '/cgos/build-cg'):
         shutil.copytree(ROOT + '/cgos/build-cg', to + '/cgos/build-cg', ignore=lambda d, n: {'lto', 'CMakeFiles'} & set(n))
 
 
 def python_path():
-    """SymPy, if this python has none but the PC does (CG_VENV)"""
-    if subprocess.run([sys.executable, '-c', 'import sympy'], capture_output=True).returncode == 0: return ''
+    """SymPy, if this python has none but the PC does (PYTHONPATH, CG_VENV)"""
+    p = subprocess.run([sys.executable, '-c', 'import os, sympy; print(os.path.dirname(os.path.dirname(sympy.__file__)))'], capture_output=True, text=True)
+    if p.returncode == 0: return p.stdout.strip() if p.stdout.strip() in os.environ.get('PYTHONPATH', '').split(':') else ''
     d = glob.glob(os.path.join(os.environ.get('CG_VENV', os.path.expanduser('~/dev/cg100/venv')), 'lib/python3*/site-packages/sympy'))
     return os.path.dirname(d[0]) if d else ''
 
@@ -115,17 +137,19 @@ def verdict(n, r, rec):
 
 
 def run(a):
-    here, root, part, out = '--in-place' in a, ROOT, None, HERE + '/out-public/results.json'
+    here, root, out = '--in-place' in a, ROOT, HERE + '/out-public/results.json'
     a = [x for x in a if x != '--in-place']
-    for k in ('--root', '--shard', '--out'):
+    for k in ('--root', '--out'):
         if k in a:
             i = a.index(k); v = a[i + 1]; del a[i:i + 2]
             if k == '--root': root = os.path.abspath(v)
-            elif k == '--out': out = os.path.abspath(v)
-            else: part = tuple(map(int, v.split('/')))
+            else: out = os.path.abspath(v)
     rec = recorded()
-    names = a or [n for n in full() if n not in rec or rec[n][0]]          # (nothing of the others can run)
-    if part: names = shard(names, *part)
+    names = a or theirs()
+    if a == ['--checking']: names = list(CHECKING)
+    if '--plan' in a:
+        i = a.index('--plan')
+        with open(a[i + 1]) as f: names = json.load(f)[int(a[i + 2]) - 1]
     tmp = tempfile.mkdtemp(prefix='cg100-public-')
     try:
         if not here:
@@ -166,12 +190,14 @@ def told(n, now, was):
 
 
 def report(files, base=None, main=False, whole=True):
-    """(the text, whether this change is to blame for something)"""
+    """(the text, whether this change is to blame for something, [suite, its first new line]). Its first three lines are what somebody new here reads:
+    what is wrong, where it shows, what to do"""
     rec, res, was, tot = recorded(), load(files), load([base]) if base else {}, full()
-    missing = [n for n in tot if (n not in rec or rec[n][0]) and n not in res] if whole else []
+    missing = [n for n in theirs() if n not in res] if whole else []
     kind = {n: verdict(n, r, rec) for n, r in res.items()}
     worse = [n for n in res if kind[n] == 'worse']
-    show = lambda r: 'no score' if r['passed'] is None else '%d pass, %d don\'t' % (r['passed'], r['total'] - r['passed'])
+    count = lambda p, no: '%d pass, %d fail' % (p, no)
+    show = lambda r: 'stopped before its end' if r['passed'] is None else count(r['passed'], r['total'] - r['passed'])
     def at_fault(n):                                                    # no better before this change: not its fault
         r, w = res[n], was.get(n)
         if not w: return True
@@ -179,32 +205,48 @@ def report(files, base=None, main=False, whole=True):
         return r['passed'] is None or bool(r.get('left')) > bool(w.get('left')) or r['passed'] < w['passed'] or r['total'] - r['passed'] > w['total'] - w['passed']
     mine, old = [n for n in worse if at_fault(n)], [n for n in worse if not at_fault(n)]
     bad = bool(mine or missing or (main and old))
-    o = ['## ' + ('%d suite%s got worse' % (len(mine), 's' * (len(mine) > 1)) if mine else 'Not every suite ran' if missing else 'Red already before this change' if old else 'Every suite is as it should be'), '']
+    some = lambda x: ', '.join(x[:4]) + (' and %d more' % (len(x) - 4) if len(x) > 4 else '')
+    news = {n: told(n, res[n], was.get(n) if n in mine else None) for n in worse}      # (of an old one everything is said again)
+    def first(n):
+        """the line that says it best: a check that fails; of a suite that stopped, its last"""
+        now = [x[8:] for x in news[n] if x.startswith('now:')]
+        fails = [x for x in now if re.match('FAIL|wrong', x, re.I)]
+        if res[n].get('left') and not fails: return 'it left files in its temporary folder: ' + ', '.join(res[n]['left'])
+        said = (fails or now[-1:] or ['fewer checks pass than before (%s), and it names none' % show(res[n])])[0]
+        return re.sub(r'^(FAIL|wrong)\s+', '', said.replace('`', "'"), flags=re.I)
+    again = lambda x: '`cgos/tests/run.sh --public %s`' % ' '.join(x[:4])
+    if mine:
+        o = ['## Red: %s got worse' % some(mine), '**What:** `%s`' % first(mine[0])[:200],
+             '**What to do:** %s shows it on your PC. Mend it and push again. Is the new behaviour the right one? Then change the check, and say so in the pull request.' % again(mine)]
+    elif missing:
+        o = ['## Red: not every suite ran', '**What:** one of GitHub\'s machines stopped before %s %s run. Nothing is known to be wrong with this change.' % (some(missing), 'was' if len(missing) == 1 else 'were'),
+             '**What to do:** "Re-run failed jobs", at the top right.']
+    elif old:
+        o = ['## %s: this change made nothing worse' % ('Still red' if main else 'Green'), '**What:** %s %s red before it already: `%s`' % (some(old), 'was' if len(old) == 1 else 'were', first(old[0])[:200]),
+             '**What to do:** ' + ('main stays red until that is mended: %s shows it.' % again(old) if main else 'nothing. It is mended on main.')]
+    else: o = ['## Green: every suite is as it should be']
+    o = [x for l in o for x in (l, '')]
     ran = {n: r for n, r in res.items() if r['passed'] is not None}
     skip = {n: max(0, tot.get(n, ran[n]['total'] if n in ran else 0) - (ran[n]['passed'] if n in ran else 0)) for n in (list(tot) if whole else list(res)) if n not in worse}
-    o += ['%d checks in %d suites passed. **%d were skipped**: they need %s, which is not public. Only the maintainer\'s PC runs those.'
-          % (sum(r['passed'] for r in ran.values()), len(ran), sum(skip.values()), NEEDS['image'] + ' or more'), '']
-    if missing: o += ['**Did not run** (a job was stopped or failed): ' + ', '.join(missing), '']
+    if missing and mine: o += ['**Did not run**, one of the machines stopped: ' + some(missing), '']
     def block(n):
-        r = res[n]
-        o.extend(['### ' + n, '', '| should be | before this change | now |', '|---|---|---|', '| %s | %s | %s |' % (
-            '%d pass, %d don\'t' % rec[n][:2] if n in rec else 'not in public.txt yet', show(was[n]) if n in was else 'not looked at', show(r)), ''])
-        if r.get('left'): o.append('It left files in its temporary folder: `%s` (`import scratch`, tests/scratch.py)\n' % ', '.join(r['left']))
-        rows = told(n, r, was.get(n))
-        if rows and n in was and not any(x.startswith('before:') for x in rows): o.append('None of this was said before the change:\n')
-        if rows: o.extend(['````'] + [x.replace('````', "''''") for x in rows[:40]] + (['... %d more lines' % (len(rows) - 40)] if len(rows) > 40 else []) + ['````', ''])
+        rows = news[n]
+        o.extend(['### ' + n, '', 'Now %s. Before this change: %s.%s' % (show(res[n]), show(was[n]) if n in was else 'not known', ' Should be: %d pass%s.' % (rec[n][0], ', %d can\'t without the OS image' % rec[n][1] if rec[n][1] else '') if n in rec else ''), ''])
+        if res[n].get('left'): o.extend(['It left files in its temporary folder: `%s` (`import scratch`, tests/scratch.py)' % ', '.join(res[n]['left']), ''])
+        if rows: o.extend(['````'] + [x.replace('````', "''''")[:240] for x in rows[:20]] + (['... %d more lines' % (len(rows) - 20)] if len(rows) > 20 else []) + ['````', ''])
     for n in mine: block(n)
-    if old:
-        o += ['## Not this change\'s fault', '', 'Below their numbers before it as well: ' + ', '.join('%s (%s)' % (n, show(res[n])) for n in old), '']
+    if old and (mine or missing): o += ['**Not this change\'s fault**, below their numbers before it as well: ' + ', '.join('%s (%s)' % (n, show(res[n])) for n in old), '']
     new, better, second = [n for n in res if kind[n] == 'new'], [n for n in res if kind[n] == 'better'], [n for n in res if res[n].get('second')]
-    if new: o += ['**Not in tests/public.txt yet:** ' + ', '.join('%s (%s)' % (n, show(res[n])) for n in new) + '. Look at those that don\'t pass, then `cgos/tests/run.sh --public --update %s`.' % ' '.join(new), '']
+    if new: o += ['**Not in tests/public.txt yet:** ' + ', '.join('%s (%s)' % (n, show(res[n])) for n in new) + '. Look at those that fail, then `cgos/tests/run.sh --public --update %s`.' % ' '.join(new), '']
     if better: o += ['**Better than tests/public.txt:** ' + ', '.join('%s (%s)' % (n, show(res[n])) for n in better) + '. `cgos/tests/run.sh --public --update %s` records it.' % ' '.join(better), '']
     if second: o += ['Passed only at the second try: ' + ', '.join(second), '']
+    o += ['%d checks in %d suites passed. **%d were skipped**: they need %s, which is not public; the maintainer\'s PC runs those.'
+          % (sum(r['passed'] for r in ran.values()), len(ran), sum(skip.values()), NEEDS['image'] + ' or more'), '']
     if whole:
         why = lambda n: ', '.join(NEEDS.get(x, x) for x in (rec[n][3] if n in rec else [])) or '-'
         o += ['<details><summary>Every suite: what ran, what was skipped and why</summary>', '', '| suite | passed here | skipped | they need |', '|---|---|---|---|']
         o += ['| %s | %s | %s | %s |' % (n, ran[n]['passed'] if n in ran else 0, skip[n] or '', why(n) if skip[n] else '') for n in sorted(skip)] + ['', '</details>']
-    return '\n'.join(o) + '\n', bad, mine
+    return '\n'.join(o) + '\n', bad, [(n, first(n)) for n in mine]
 
 
 def update(files, only):
@@ -235,12 +277,26 @@ def cli(k, a):
         up = '--update' in a
         a = [x for x in a if x != '--update']
         out = os.path.abspath(a[a.index('--out') + 1]) if '--out' in a else HERE + '/out-public/results.json'
-        whole = all(x.startswith('--') or a[i - 1] in ('--out', '--root', '--shard') for i, x in enumerate(a)) and '--shard' not in a
+        whole = all(x.startswith('--') or a[i - 1] in ('--out', '--root') for i, x in enumerate(a)) and not {'--plan', '--checking'} & set(a)
         res = run(a)
         if up: update([out], list(res))
         text, bad, _ = report([out], whole=whole)
         print(text)
         return bad and '--in-place' not in a
+    if k == 'plan':
+        took = {}
+        if len(a) > 2 and os.path.exists(a[2]): took = {n: r['secs'] for n, r in load(a[2:]).items()}
+        with open(a[1], 'w') as f: json.dump(plan([n for n in theirs() if n not in CHECKING], int(a[0]), took), f)
+        print('%s parts by %s' % (a[0], 'the seconds of an earlier run here' if took else "public.txt's seconds"))
+        return 0
+    if k == 'join':
+        i = a.index('--out'); out = a[i + 1]; del a[i:i + 2]
+        res = load(a)
+        left = [n for n in theirs() if n not in res]
+        if left: print('not every suite ran: ' + ' '.join(left)); return 1
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        with open(out, 'w') as f: json.dump(res, f)
+        return 0
     if k in ('report', 'worse'):
         base = main = None
         if '--main' in a: a.remove('--main'); main = True
@@ -250,7 +306,8 @@ def cli(k, a):
             print(' '.join(n for n in res if verdict(n, res[n], rec) == 'worse')); return 0
         text, bad, mine = report(a, base, main)
         print(text)
-        for n in mine if os.environ.get('GITHUB_ACTIONS') else []: print('::error title=%s::%s is worse than before, see the summary' % (n, n), file=sys.stderr)
+        # (what a test says is anybody's text: one line, and nothing GitHub reads as a command)
+        for n, said in mine if os.environ.get('GITHUB_ACTIONS') else []: print('::error title=%s got worse::%s' % (n, said[:300].replace('%', '%25').replace('\r', ' ').replace('\n', ' ')), file=sys.stderr)
         return bad
     if k == 'update':
         i = a.index('--') if '--' in a else len(a)

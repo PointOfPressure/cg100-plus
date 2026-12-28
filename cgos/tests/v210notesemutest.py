@@ -26,15 +26,25 @@ if need: print('needs: %s' % need); sys.exit(1)
 A.build()
 D = A.WORK + '/packs'
 os.makedirs(D, exist_ok=True)
-with contextlib.redirect_stdout(io.StringIO()): notes.build(D, [os.path.join(HERE, '..', 'notes')], False)
+X = A.WORK + '/more/physics'                              # (V210TYPESET: three pages of twelve formulas each, drawn small and full size)
+os.makedirs(X, exist_ok=True)
+SMALL = 'Then $x=-b/(2a)$ and $∫_0^2 3x^2 dx$ with $√(l/g)$ is it.'
+open(X + '/zz.md', 'w', encoding='utf-8').write('ref: 3.99.1\ngroup: Further mechanics\n\n# Zebra Formulas\n\n' + (SMALL + '\n') * 12)
+with contextlib.redirect_stdout(io.StringIO()): notes.build(D, [os.path.join(HERE, '..', 'notes'), A.WORK + '/more'], False)
+for f in os.listdir(D):                                 # (physics alone, in the simulator as on the calculator)
+    if f.startswith('CGN') and f != 'CGNPHYS.CGP': os.remove(D + '/' + f)
 P = D + '/CGNPHYS.CGP'
 b = bytearray(open(P, 'rb').read())
-b[-9] ^= 0x41
+body = int.from_bytes(b[128 + 16:128 + 20], 'big')        # (every block of the texts has a wrong byte: which one a topic is in depends on how long the notes are)
+for i in range(len(b) - 9, len(b) - body, -4096): b[i] ^= 0x41
 open(D + '/bad.cgp', 'wb').write(b)
+os.makedirs(D + '/bad', exist_ok=True)
+open(D + '/bad/CGNPHYS.CGP', 'wb').write(b)
 open(D + '/s.txt', 'w').write('CG100+ subjects 1\nmaths=aqa\nphysics\n')
 OPTS = {'full': 1, 'CASHOME': 1, 'STARTANIM': 0, 'MENUANIM': 0}
 SUBJ = ((D + '/s.txt', 'CGSUBJ.TXT'),)
 none, there, bad = [A.installed(n, OPTS, files=SUBJ + f) for n, f in (('none', ()), ('there', ((P, 'CGNPHYS.CGP'),)), ('bad', ((D + '/bad.cgp', 'CGNPHYS.CGP'),)))]
+heavy = A.installed('heavy', dict(OPTS, BOLDMATHS=1), files=SUBJ + ((P, 'CGNPHYS.CGP'),))
 LET = dict(zip('abcdefghijklmnopqrstuvwxyz ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0 DOT'.split()))
 T = lambda w: ' '.join(LET[c] for c in w)
 keys = lambda s, w=700: [x for k in s.split() for x in ('press=' + k, 'wait=%d' % w)]
@@ -49,29 +59,35 @@ def run(name, state, before, key, wait=2500, w=700):
     return t[0] if t else 0, None if 'FAULT' in o or not os.path.exists(p) else Image.open(p).convert('RGB'), o
 
 
-def sim(*k):
+def sim(*k, d=D, **more):
     e = {n: v for n, v in os.environ.items() if not n.startswith('SIM_')}
-    r = subprocess.run([notes.SIM, *' '.join(k).split()], env=dict(e, SIM_APP='os', SIM_NOTES=D, SIM_SUBJ='maths=aqa,physics', SIM_FULL='1'), capture_output=True, timeout=120)
+    r = subprocess.run([notes.SIM, *' '.join(k).split()], env=dict(e, SIM_APP='os', SIM_NOTES=d, SIM_SUBJ='maths=aqa,physics', SIM_FULL='1', **more), capture_output=True, timeout=120)
     return Image.open(io.BytesIO(r.stdout)).convert('RGB')
 
 
-def same(a, b):                                          # below the title. (the driver's shot is the OS's part of the panel, 384 x 216)
-    cut = lambda i: i.crop((6, 22, 390, 216) if i.width == 396 else (0, 22, 384, 216)).tobytes()
+def same(a, b, y0=22, y1=216):                           # below the title. (the driver's shot is the OS's part of the panel, 384 x 216)
+    cut = lambda i: i.crop((6, y0, 390, y1) if i.width == 396 else (0, y0, 384, y1)).tobytes()
     return a is not None and cut(a) == cut(b)
 
 
 S = 'SHIFT CATALOG '
 W = 'resonance'
-jobs = dict(open=(there, S + T('simple harmonic') + ' DOWN', 'EXE', 4000), next=(there, S + T('simple harmonic') + ' DOWN' + ' EXE', 'PGDOWN'), fig=(there, S + T('simple harmonic') + ' DOWN' + ' EXE PGDOWN', 'PGDOWN'),
+jobs = dict(open=(there, S + T('simple harmonic') + ' DOWN', 'EXE', 4000), fig=(there, S + T('simple harmonic') + ' DOWN' + ' EXE', 'PGDOWN'), next=(there, S + T('simple harmonic') + ' DOWN' + ' EXE PGDOWN', 'PGDOWN'),
+            twelve=(there, S + T('zebra formulas') + ' EXE', 'PGDOWN'), heavy=(heavy, S + T('zebra formulas') + ' EXE', 'PGDOWN'),
             bad=(bad, S + T('simple harmonic') + ' DOWN', 'EXE'), home0=(none, 'RIGHT', 'RIGHT'), home1=(there, 'RIGHT', 'RIGHT'),
             icon=(there, 'LEFT', 'EXE'),
             **{'%s%d' % (n, i): (s, S + T(W[:i]), LET[W[i]]) for n, s in (('none', none), ('there', there)) for i in range(len(W))})
 with ThreadPoolExecutor(6) as pool: R = dict(zip(jobs, pool.map(lambda n: run(n, *jobs[n]), jobs)))
 check('a topic opens in 250 ms', 0 < R['open'][0] < 250, '%.0f ms %s' % (R['open'][0], R['open'][2][-200:] if not R['open'][0] else ''))
-for n, more in (('open', ''), ('next', ' PGDOWN'), ('fig', ' PGDOWN PGDOWN')):
+for n, more in (('open', ''), ('next', ' PGDOWN PGDOWN')):          # (V210TEX: the drawing is on the page before)
     check('... as in the simulator: ' + n, same(R[n][1], sim('CATALOG', T('simple harmonic'), 'DOWN EXE', more)), '%s/%s.png' % (A.WORK, n))
+s = sim('CATALOG', T('simple harmonic'), 'DOWN EXE PGDOWN')      # (V210TYPESET: the page stops at the whole drawing, so its clock runs here; the simulator's stands)
+check('... as in the simulator: fig, what stands still; the rest moves', same(R['fig'][1], s, 165) and not same(R['fig'][1], s, 22, 150), '%s/fig.png' % A.WORK)
 check('a page on in 100 ms', 0 < R['next'][0] < 100 and 0 < R['fig'][0] < 100, '%.0f %.0f ms' % (R['next'][0], R['fig'][0]))
-check('a damaged file: a message, and it goes on', R['bad'][1] is not None and not same(R['bad'][1], R['open'][1]) and len(R['bad'][1].getcolors(99999)) > 1, 'bad.png')
+check('a page of twelve formulas: as in the simulator', same(R['twelve'][1], sim('CATALOG', T('zebra formulas'), 'EXE PGDOWN')), '%s/twelve.png' % A.WORK)
+check('... in 100 ms', 0 < R['twelve'][0] < 100, '%.0f ms' % R['twelve'][0])
+check('... with Bold Maths: as in the simulator, in 100 ms', same(R['heavy'][1], sim('CATALOG', T('zebra formulas'), 'EXE PGDOWN', SIM_BOLDMATHS='1')) and not same(R['heavy'][1], R['twelve'][1]) and 0 < R['heavy'][0] < 100, '%.0f ms' % R['heavy'][0])
+check('a damaged file: a message, as in the simulator', not same(R['bad'][1], R['open'][1]) and same(R['bad'][1], sim('CATALOG', T('simple harmonic'), 'DOWN EXE', d=D + '/bad')), '%s/bad.png' % A.WORK)
 check('Notes on HOME opens: as in the simulator', same(R['icon'][1], sim('LEFT EXE')) and 0 < R['icon'][0] < 250, '%.0f ms %s/icon.png' % (R['icon'][0], A.WORK))
 check('HOME is as fast', abs(R['home1'][0] - R['home0'][0]) < 5, '%.0f ms, without %.0f' % (R['home1'][0], R['home0'][0]))
 a, b = [[R['%s%d' % (n, i)][0] for i in range(len(W))] for n in ('there', 'none')]

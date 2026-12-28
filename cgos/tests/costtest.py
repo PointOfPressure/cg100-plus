@@ -79,6 +79,8 @@ SEQ = [
     ('os-numineq',       'os', '6', 'HOME 6 HOME'),
     ('os-recur',         'os', '7', 'HOME 7 HOME'),
     ('os-sys',           'os', 'SIN', 'HOME SIN HOME'),
+    ('search-rearrange', 'os', 'HOME CATALOG', '6 SQUARE XTT 6 6 XTT 8 COMMA SQUARE'),       # V210FINDGCSE: HOME's search, REARRANGE, STATIONARY
+    ('search-stationary', 'os', 'HOME CATALOG', 'MUL DIV XTT DIV COS 9 8 XTT 6 MINUS'),
 ]
 
 def run(app, keys, extra=None):

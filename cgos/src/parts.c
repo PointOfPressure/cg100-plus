@@ -26,6 +26,8 @@ char const *part_why(int why)
    those make of it ("Memory ERROR", "No Solution") isn't so: popup.c and calc.c show nothing until the next key wait (os_wait_begin) */
 bool part_told;
 
+bool parts_ahead_on;
+
 static __attribute__((unused)) void can_not(char const *title, int why, void (*behind)(void))
 {
     void popup_message(char const *l1, char const *l2, void (*behind)(void));
@@ -139,7 +141,7 @@ char *part_texts(part_kept_t const *k, int *len)
 }
 extern part_t const part_list[];
 extern char const part_set[];           /* "CGSET:1a2b3c4d" */
-enum { PARTS_MAX = 32, PAGE = 4096, HEAD = 96, ROW = 32 };        /* (a bit each in users and missed; coldlink.py stops a build with more) */
+enum { PARTS_MAX = 64, PAGE = 4096, HEAD = 96, ROW = 32 };        /* (a bit each in users; coldlink.py stops a build with more) */
 enum { READ_PIECE = 64 * 1024 };      /* about 36 ms on the calculator */
 enum { PIECES = 16, LEAST = 5 * PAGE, IO = 32 * 1024 };
 static struct { void *raw, **more; uint32_t used; bool vars; } open_[PARTS_MAX];        /* more: the blocks of a part that is in pieces */
@@ -149,7 +151,7 @@ uint32_t parts_turn;
 static uint8_t part_failed[PARTS_MAX];
 static uint8_t part_seen[PARTS_MAX];        /* its file: 1 there, 2 not; 0 nobody asked yet */
 static uint8_t giac_seen;                   /* the same for giac's */
-static uint32_t missed;                     /* V200SELFTEST: those that were asked for and not there */
+static bool missed[PARTS_MAX];              /* V200SELFTEST: those that were asked for and not there */
 
 static int index_of(late_t const *p)
 {
@@ -174,7 +176,7 @@ static uint32_t sum(uint8_t const *p, int n)
 /* Is anything running in it, or in a part that calls it? The stubs count the calls (coldlink.py, stubs) */
 static bool busy(part_t const *q)
 {
-    for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if((q->users >> i & 1) && part_list[i].pack->done[1]) return true;
+    for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if((q->users[i >> 5] >> (i & 31) & 1) && part_list[i].pack->done[1]) return true;
     return false;
 }
 bool part_uses(late_t const *p, int more)
@@ -288,7 +290,7 @@ int parts_missed(char *t, int size)
     int n = 0, k = 0;
     t[0] = 0;
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++)
-        if(missed >> i & 1) { if(k < size) k += snprintf(t + k, (size_t)(size - k), "%s%s", n ? ", " : "", part_list[i].title); n++; }
+        if(missed[i]) { if(k < size) k += snprintf(t + k, (size_t)(size - k), "%s%s", n ? ", " : "", part_list[i].title); n++; }
     return n;
 }
 
@@ -382,7 +384,7 @@ int part_open_(late_t const *p, char const *name)
     if(!*p->done) {
         int why = open_part(i);
         part_failed[i] = why == PART_MEMORY ? 0 : (uint8_t)why;      /* (there may be memory the next time, and asking for it reads nothing) */
-        if(why == PART_MISSING) { part_seen[i] = 2; missed |= 1u << i; }
+        if(why == PART_MISSING) { part_seen[i] = 2; missed[i] = true; }
         if(why) return why;
     }
     open_[i].used = ++parts_turn;
@@ -411,6 +413,33 @@ int part_state_(late_t const *p, char const *name)
     if(i < 0 || *p->done) return PART_OK;
     if(!part_there_(p, name)) return PART_MISSING;
     return part_failed[i] ? part_failed[i] : PART_MEMORY;
+}
+void part_run(void (*f)(void))
+{
+    for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) {
+        late_t const *p = part_list[i].pack;
+        if((uint32_t)f - (uint32_t)p->ram >= (uint32_t)part_list[i].len) continue;
+        if(part_open_(p, "")) return;
+        p->done[1]++;
+        f();
+        p->done[1]--;
+        return;
+    }
+    f();
+}
+bool parts_ahead(void)
+{
+    enum { SPARE = 1024 * 1024 };           /* (what a script takes: nothing has to be closed for it) */
+    static int at;
+    while(at < PARTS_MAX && part_list[at].pack) {
+        part_t const *q = &part_list[at++];
+        mem_area_t a;
+        if(*q->pack->done || (strcmp(q->file, "CGCASIO.CGP") && strcmp(q->file, "CGAPPS.CGP")) || !part_there_(q->pack, "")) continue;
+        if(!mem_big(&a) || a.largest < (uint32_t)q->len + SPARE) break;
+        if(part_open_(q->pack, "") == PART_OK) return true;
+    }
+    at = PARTS_MAX;
+    return false;
 }
 bool part_quiet_(late_t const *p, char const *name)
 {
@@ -455,10 +484,10 @@ void parts_look_again(void)
     giac_look_again();
 }
 /* One search of storage for all of them (V210NOTES: and for the subjects' notes, which are asked for again when giac's is) */
-static uint8_t notes_seen;                      /* a bit each; NSJ's: looked */
+static uint16_t notes_seen;                     /* a bit each; NSJ's: looked */
 static void look(void)
 {
-    enum { FILES = PARTS_MAX + 24 };            /* (the languages' too) */
+    enum { FILES = PARTS_MAX + 24 };            /* (giac's, the languages' and the notes' too: 16 now) */
     file_find_t *f = malloc(FILES * sizeof *f);
     cg_file_watch = GIAC_PART_FILE;             /* (from now on) */
     int n = f ? file_find("CG*.CGP", f, FILES) : -1;
@@ -469,7 +498,7 @@ static void look(void)
         for(int j = 0; j < n; j++) if(!strcmp(f[j].name, k < 0 ? GIAC_PART_FILE : part_list[k].file)) *seen = 1;
     }
     notes_seen = 1 << NSJ;
-    for(int j = 0; j < n; j++) for(int s = 0; s < NSJ; s++) if(!strcmp(f[j].name, notes_file[s])) notes_seen |= (uint8_t)(1 << s);
+    for(int j = 0; j < n; j++) for(int s = 0; s < NSJ; s++) if(!strcmp(f[j].name, notes_file[s])) notes_seen |= (uint16_t)(1 << s);
     free(f);
 }
 uint32_t notes_files(void) { if(!notes_seen) look(); return notes_seen; }
@@ -479,7 +508,7 @@ bool part_there_(late_t const *p, char const *name)
     int i = index_of(p);
     if(i < 0 || *p->done) return true;
     if(!part_seen[i]) look();
-    if(part_seen[i] != 1) missed |= 1u << i;
+    if(part_seen[i] != 1) missed[i] = true;
     return part_seen[i] == 1;
 }
 /* most have no giac: "not there" is kept when a search opens (parts_look_again), or each one would ask the OS, which also takes a computer
@@ -534,13 +563,15 @@ bool part_there_(late_t const *p, char const *name) { (void)p; return why_not(na
 bool part_ready_(late_t const *p, char const *name, void (*behind)(void))
 {
     int why = part_open_(p, name);
-    if(why) can_not(name[0] == 'p' && name[1] == 'y' ? "Python" : name[0] == 'p' ? "Physics" : name[0] == 'b' ? "Biology" : name[0] == 'c' && name[1] == 'h' ? "Chemistry" : name[0] == 'g' ? "GCSE Maths" : !strcmp(name, "casapp") ? "CAS" : name[0] == 'c' && name[1] == 's' ? "Computer Science" : name[0] == 'a' ? "Geometry, Financial" : name[0] == 'f' && name[1] == 'u' ? "Further Maths" : name[0] == 'u' ? "Units" : !strcmp(name, "sci") ? "Subject Forms" : "A-level Maths", why, behind);
+    static char const casio[] = "graph solid stat sheet data prob";         /* (CGCASIO.CGP's) */
+    if(why) can_not(strstr(casio, name) ? "Casio's apps" : name[0] == 'p' && name[1] == 'y' ? "Python" : name[0] == 'p' ? "Physics" : name[0] == 'b' ? "Biology" : name[0] == 'c' && name[1] == 'h' ? "Chemistry" : name[0] == 'g' ? "GCSE Maths" : !strcmp(name, "casapp") ? "CAS" : name[0] == 'c' && name[1] == 's' ? "Computer Science" : name[0] == 'a' ? "Geometry, Financial" : name[0] == 'f' && name[1] == 'u' ? "Further Maths" : name[0] == 'u' ? "Units" : !strcmp(name, "sci") ? "Subject Forms" : "A-level Maths", why, behind);
     return !why;
 }
 bool part_need(late_t const *p) { (void)p; return true; }
 void parts_make_room(uint32_t size) { (void)size; }
 bool parts_close_one(void) { return false; }
 uint32_t parts_idle(void) { return 0; }
+bool parts_ahead(void) { return false; }
 int parts_open_names(char *t, int size) { (void)size; t[0] = 0; return 0; }
 #ifdef CG_LATE_TEST
 bool part_is_open_(late_t const *p) { return late_test_is_open(p); }

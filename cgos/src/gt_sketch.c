@@ -6,7 +6,7 @@
 #include "cas.h"
 #include "conic.h"
 #include "lines.h"
-bool eq_types_something(int k);         /* equation.c: a key that types */
+bool eq_types_something(int k);         /* popup.c: a key that types */
 bool keypad_type(cursor_t *c, int k);
 
 /* Settings > Plot/Line Color (green to begin with) and Sketch Line */

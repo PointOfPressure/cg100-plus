@@ -28,7 +28,9 @@ mp = read('../build-cg/cgos.map')
 at = {n: int(a, 16) for a, n in re.findall(r'^\s+0x0*([0-9a-f]+)\s+(_far_ram|_far_end|_euram)\b', mp, re.M)}
 check('build: the packs start past the largest image (0x370000) and have at most 1 MiB', at.get('_far_ram') == 0x00680000 < at.get('_far_end', 0) <= 0x00780000, at)
 check('build: 15 KB of static RAM are left', 0 < at.get('_euram', 0) <= 0x08180000 - 15 * 1024, hex(at.get('_euram', 0)))
-g = os.path.getsize('../CGOS.g3a') if os.path.exists('../CGOS.g3a') else 0
+sys.path.insert(0, '../tools')
+import packcore
+g = len(packcore.unpack(open('../CGOS.g3a', 'rb').read())) if os.path.exists('../CGOS.g3a') else 0       # (V210PACK: as it is once it runs)
 check('build: the loader copies the add-in to RAM (%d B of code, %d at most)' % (g - 0x7000, 0x370000), 0 < g - 0x7000 <= 0x370000)
 
 # --- 2. normal

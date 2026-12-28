@@ -38,7 +38,7 @@ typedef struct { uint16_t left[23][192], arrow[2][23][21]; popitem_t it[G3_VWN +
 static work_t *tabs_work;
 static uint8_t *art;                    /* the pictures and the formulas cut from the OS, while the app is open */
 
-bool eq_types_something(int k);         /* equation.c: a key that types */
+bool eq_types_something(int k);         /* popup.c: a key that types */
 static int put(int x, int y, osfont_t f, uint16_t c, char const *s) { return os_text(FR_X + x, FR_Y + y, f, c, s) - FR_X; }
 static void box(int x0, int y0, int x1, int y1, uint16_t c) { drect(FR_X + x0, FR_Y + y0, FR_X + x1, FR_Y + y1, c); }
 

@@ -24,6 +24,8 @@ MPM0 = os.path.expanduser('~/dev/cg100/handoff/flash3-test/mpm-0.5.15-backup.bin
 sys.path.insert(0, HERE)
 import partfiles
 from partfiles import GIAC
+sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+import packcore
 NORMAL = os.path.join(ROOT, 'cgos', 'CGOS.g3a')
 ELF = os.path.join(ROOT, 'cgos', 'build-cg', 'cgos')
 GELF = os.path.join(ROOT, 'build-giac', 'giac.elf')
@@ -45,7 +47,7 @@ bg = os.path.join(ROOT, 'tools', 'build-giac.sh')
 check('build: tools/build-giac.sh, executable, writes CGGIAC.CGP and leaves CGOS.g3a', os.access(bg, os.X_OK)
       and 'CGGIAC.CGP' in open(bg).read() and '.g3a' not in re.sub(r'#.*', '', open(bg).read()))
 if os.path.exists(NORMAL):
-    n = open(NORMAL, 'rb').read()
+    n = packcore.unpack(open(NORMAL, 'rb').read())       # (V210PACK: as it is once it has unpacked itself)
     check('build: the normal CGOS.g3a stays in what the loader copies to RAM (%d B)' % len(n), len(n) <= 0x377000)
     check('build: the normal CGOS.g3a has no giac in it', b'giac_cg' not in n and b'Xcas' not in n and b'libbf' not in n)
 else:

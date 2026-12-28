@@ -1,0 +1,13 @@
+// A GitHub Codespace for CG100+ (docs/DEVELOPING.md, "In the browser"). No machine size is asked for: the smallest one (2 cores) is enough,
+// and uses the person's free hours the slowest.
+{
+    "name": "CG100+",
+    "build": { "dockerfile": "Dockerfile" },
+    "remoteUser": "vscode",
+    // once, when the Codespace is made: the compiler, the fxSDK and gint-cu
+    "onCreateCommand": "tools/get-toolchain.sh",
+    // the simulator's page (cgos/sim/page.py), private to the person
+    "forwardPorts": [8100],
+    "portsAttributes": { "8100": { "label": "CG100+ simulator", "onAutoForward": "openPreview" } },
+    "customizations": { "vscode": { "extensions": ["ms-vscode.cpptools", "ms-python.python"] } }
+}

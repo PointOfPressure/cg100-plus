@@ -28,7 +28,7 @@ A.build()
 def sym(n):
     try: return A.sym(n, ELF)
     except KeyError: return min((not k.startswith(n + '.lto_priv'), v) for k, v in A._sym[ELF].items() if k.startswith(n + '.'))[1]      # (link-time optimised: name.lto_priv.0, before a function's own static name.2)
-FILE = {'python': 'CGPYTHON.CGP', 'numpy': 'CGNUMPY.CGP', 'maths': 'CGMATHS.CGP', 'further': 'CGFURTH.CGP', 'sciences': 'CGCHEM.CGP', 'forms': 'CGFORMS.CGP', 'biology': 'CGBIO.CGP', 'physics': 'CGPHYS.CGP', 'gcse': 'CGGCSE.CGP', 'cs': 'CGCS.CGP', 'disc': 'CGDISC.CGP', 'diff': 'CGDIFF.CGP', 'apps': 'CGAPPS.CGP', 'font': 'CGFONT.CGP', 'test': 'CGTEST.CGP', 'practise': 'CGPRACT.CGP', 'docs': 'CGDOCS.CGP', 'cas': 'CGCAS.CGP', 'show': 'CGSHOW.CGP', 'units': 'CGUNITS.CGP'}
+FILE = {'casio': 'CGCASIO.CGP', 'py194': 'CGPY194.CGP', 'python': 'CGPYTHON.CGP', 'numpy': 'CGNUMPY.CGP', 'maths': 'CGMATHS.CGP', 'further': 'CGFURTH.CGP', 'sciences': 'CGCHEM.CGP', 'forms': 'CGFORMS.CGP', 'biology': 'CGBIO.CGP', 'physics': 'CGPHYS.CGP', 'gcse': 'CGGCSE.CGP', 'cs': 'CGCS.CGP', 'disc': 'CGDISC.CGP', 'diff': 'CGDIFF.CGP', 'apps': 'CGAPPS.CGP', 'font': 'CGFONT.CGP', 'test': 'CGTEST.CGP', 'practise': 'CGPRACT.CGP', 'docs': 'CGDOCS.CGP', 'cas': 'CGCAS.CGP', 'show': 'CGSHOW.CGP', 'units': 'CGUNITS.CGP'}
 UNLISTED = [f for f, i in json.load(open(os.path.join(CG, 'parts-info.json')))['parts'].items() if not i.get('listed', True)]     # being made: no installer is told of it
 def setting(n):                         # its number in set_v (settings.h's list, in order)
     import onbcfg
@@ -39,9 +39,10 @@ data = lambda f: open(os.path.join(DIR, f), 'rb').read()
 j = json.load(open(DIR + '/parts.json'))
 core = open(G3A, 'rb').read()
 if not GIAC: check('the core is under what every loader copies to RAM', len(core) - 0x7000 <= 0x370000, len(core))
-check('the core has the mark once', re.findall(rb'CGSET:([0-9a-f]{8})', core) == [j['set'].encode()])
+check('the core has the mark once', set(re.findall(rb'CGSET:([0-9a-f]{8})', core)) == {j['set'].encode()})
 check('every part has its file', sorted([p['file'] for p in j['parts']] + UNLISTED) == sorted(f for f in os.listdir(DIR) if f.endswith('.CGP')))
-packs = []                              # as in part_list: [(pack, file)]
+# as in part_list, the files that no installer is told of too: [(pack, file)]
+packs = [(n, f) for f, names in re.findall(r'(CG\w+\.CGP)=(\S+)', re.search(r'\n  PARTS (.*)', open(CG + '/CMakeLists.txt').read())[1]) for n in names.split(',')]
 for p in j['parts']:
     b = data(p['file'])
     size, head = struct.unpack('>II', b[8:16])
@@ -50,7 +51,6 @@ for p in j['parts']:
     check('%s: sums' % p['file'], struct.unpack('>I', b[92:96])[0] == zlib.crc32(b[:92] + b'\0' * 4 + b[96:head]) and struct.unpack('>I', b[68:72])[0] == zlib.crc32(b[head:]))
     for i in range(n):
         at, zlen, ln, crc, _ = struct.unpack('>5I', b[96 + 32 * i + 12:96 + 32 * i + 32])
-        if 'mark' not in p: packs.append((b[96 + 32 * i:96 + 32 * i + 12].rstrip(b'\0').decode(), p['file']))
         check('%s: part %d' % (p['file'], i), at + zlen <= len(b) and zlib.crc32(b[at:at + zlen]) == crc and at % 4 == 0)
 
 #--- on the emulated calculator
@@ -58,7 +58,8 @@ LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA
 word = lambda w: ['press=CATALOG', 'wait=900'] + [x for c in w for x in ('press=' + LET[c], 'wait=900')]
 # how each file is opened from HOME, and a pack that is open then
 CASON = ['poke=%x:01' % (sym('set_v') + setting('SI_CASHOME'))]        # CAS (Experimental) and its documents are off by default
-OPEN = {'python': ['press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=4500'],
+OPEN = {'casio': ['press=2', 'wait=2500'],
+        'python': ['press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=4500'],
         'numpy': ['press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=4500'],       # (with the script that imports it, below)
         'maths': word('TANGENT') + ['press=OK', 'wait=3500'],
         'sciences': word('TITRATION') + ['press=OK', 'wait=2500'],
@@ -78,14 +79,15 @@ OPEN = {'python': ['press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=4500'],
         'docs': CASON + [x for k in 'SQRT DOWN DOWN OK TOOLS 4'.split() for x in ('press=' + k, 'wait=1500')],
         'cas': CASON + word('CAS') + ['press=OK', 'wait=2500'],
         'units': ['press=1', 'wait=1500', 'press=SHIFT', 'wait=600', 'press=VARIABLE', 'wait=1500']}
-PACK = {'python': 'pyplus', 'numpy': 'numpy', 'maths': 'solve', 'further': 'furth', 'sciences': 'chem', 'forms': 'sci', 'biology': 'bio', 'physics': 'phys', 'gcse': 'gcse', 'cs': 'cs', 'disc': 'disc', 'diff': 'diff', 'apps': 'apps', 'font': 'rfn', 'test': 'test', 'practise': 'pract', 'docs': 'docs', 'cas': 'casapp', 'show': 'show', 'units': 'units'}
+PACK = {'casio': 'prob', 'python': 'pyplus', 'numpy': 'numpy', 'maths': 'solve', 'further': 'furth', 'sciences': 'chem', 'forms': 'sci', 'biology': 'bio', 'physics': 'phys', 'gcse': 'gcse', 'cs': 'cs', 'disc': 'disc', 'diff': 'diff', 'apps': 'apps', 'font': 'rfn', 'test': 'test', 'practise': 'pract', 'docs': 'docs', 'cas': 'casapp', 'show': 'show', 'units': 'units'}
 DONE = ['peek=%x:4' % sym('late_%s_done' % n) for n, _ in packs]
 WHYS = ['peek=%x:%d' % (sym('part_failed'), len(packs))]
 def peeks(o): return [int(x.replace(' ', ''), 16) for x in re.findall(r'^peek \w+ ((?:\w\w ?)+)', o, re.M)]
 def calls(o):                           # when a watched function was called (the emulator can stop twice at one call, a slice of 1 ms apart)
     t = sorted({float(t) for t in re.findall(r'^BP \w+ ([\d.]+) ', o, re.M)})
     return [x for i, x in enumerate(t) if not i or x - t[i - 1] > 1.5]
-def opened(v): return {n for (n, _), x in zip(packs, v) if x}
+AHEAD = {n for n, f in packs if f in ('CGCASIO.CGP', 'CGAPPS.CGP')}      # HOME opens these while it waits for a key (parts_ahead; packcoreemutest.py is about it)
+def opened(v): return {n for (n, _), x in zip(packs, v) if x} - AHEAD
 def why(v, n): return v >> 8 * (len(packs) - 1 - [p for p, _ in packs].index(n)) & 255
 # (how the test knows that a script ran, and ran right: 'right' ends in an error if the sum is wrong, 'wrong' if it is right)
 SCRIPTS = {k: os.path.join(A.WORK, 'job_%s.py' % k) for k in ('right', 'wrong')}
@@ -106,7 +108,7 @@ def damaged(good):
         at, zlen = struct.unpack('>II', b[96 + 32 * i + 12:96 + 32 * i + 20])
         b[at + zlen // 2] ^= 0x10
     return bytes(b)
-MAKE = {'there': lambda g: g, 'missing': None, 'other': other, 'damaged': damaged, 'short': lambda g: g[:len(g) // 3], 'empty': lambda g: b'\0' * 40}
+MAKE = {'there': lambda g: g, 'missing': None, 'other': other, 'damaged': damaged, 'short': lambda g: g[:len(g) // 4], 'empty': lambda g: b'\0' * 40}
 WHY = {'there': 0, 'missing': 1, 'other': 2, 'damaged': 3, 'short': 3, 'empty': 3}
 def variant(name, f):
     p = os.path.join(A.WORK, '%s_%s' % (name, f))
@@ -125,7 +127,7 @@ def with_(name, which, more=()):
 
 def run_python(name, plus, script='right'):
     shot = os.path.join(A.WORK, 's_%s_%d_%s.png' % (name, plus, script))
-    o = A.drv(*with_(name, 'python', [(SCRIPTS[script], 'module.py')] if script != 'right' else []), 'poke=%x:%s' % (sym('os_extras'), '01' if plus else '00'),
+    o = A.drv(*with_(name, 'python' if plus else 'py194', [(SCRIPTS[script], 'module.py')] if script != 'right' else []), 'poke=%x:%s' % (sym('os_extras'), '01' if plus else '00'),
               *OPEN['python'], *DONE, 'peek=%x:1' % sym('mpy_ok'), *WHYS, 'shot=' + shot)
     return peeks(o), o
 def run_other(name, which):
@@ -134,7 +136,7 @@ def run_other(name, which):
 for a in ((), (False,), (True, False), (False, False)): state(*a)
 names = ['there', 'missing', 'other', 'damaged'] + ([] if GIAC else ['short', 'empty'])
 jobs = [('py', n, p, 'right') for n in names for p in ((1,) if GIAC and n != 'there' else (1, 0))] + [('py', 'there', p, 'wrong') for p in (1, 0)]
-jobs += [('of', n, w) for n in names for w in ('numpy', 'maths', 'further', 'sciences', 'forms', 'biology', 'physics', 'gcse', 'cs', 'disc', 'diff', 'apps', 'font', 'test', 'practise', 'docs', 'cas', 'show', 'units') if n != 'missing']
+jobs += [('of', n, w) for n in names for w in ('casio', 'numpy', 'maths', 'further', 'sciences', 'forms', 'biology', 'physics', 'gcse', 'cs', 'disc', 'diff', 'apps', 'font', 'test', 'practise', 'docs', 'cas', 'show', 'units') if n != 'missing']
 ex = ThreadPoolExecutor(int(os.environ.get('CG_PARTS_JOBS', '4')))
 for job, (v, o) in zip(jobs, ex.map(lambda a: (run_python if a[0] == 'py' else run_other)(*a[1:]), jobs)):
     kind, name, arg, *script = job
@@ -148,7 +150,7 @@ for job, (v, o) in zip(jobs, ex.map(lambda a: (run_python if a[0] == 'py' else r
         pack, w = PACK[arg], '%s, %s' % (name, FILE[arg])
         if len(v) < n + 1: check(w + ': ran', False, o[-300:]); continue
     check(w + ': no crash', 'FAULT' not in o, o[-400:])
-    check(w + (': opened' if not WHY[name] else ': not opened'), (pack in opened(v)) == (not WHY[name]), v)
+    check(w + (': opened' if not WHY[name] else ': not opened'), (pack in {n for (n, _), x in zip(packs, v) if x}) == (not WHY[name]), v)
     check(w + ': why', why(v[-1], pack) == WHY[name], v)
 
 #--- a file that isn't there: no row of it in the search, and no message; storage is asked when an app is opened or the search, not at each key
@@ -158,7 +160,7 @@ o = A.drv('load=' + state(False), 'slice=1', *['bpt=%s:50' % f for f in fr], 't0
 v = peeks(o)
 hits = calls(o)
 check('nothing installed: the search has looked once', v[:1] == [int('02' * len(packs), 16)] and len(hits) == 1 and hits[0] < 900, (v, hits))
-check('nothing installed: nothing opened', not opened(v[1:]) and 'FAULT' not in o, v)
+check('nothing installed: nothing opened', not any(v[1:]) and 'FAULT' not in o, v)
 o = A.drv('load=' + state(), 'slice=1', *['bpt=%s:50' % f for f in fr], 't0', *word('TITR'), *DONE)
 check('all installed: the search opens no part, and HOME had looked for its icons', len(peeks(o)) == len(packs) and not opened(peeks(o)) and not calls(o), o[-300:])
 o = A.drv(*with_('missing', 'python'), 'press=POW', 'wait=2500', 'press=NEXTTAB', 'wait=2000', 'press=OK', 'wait=1000', 'slice=1', *['bpt=%s:50' % f for f in fr], 't0',
@@ -167,7 +169,7 @@ check('missing: no file calls at a key', 't0' in o and not calls(o), o[-300:])
 
 #--- the numbers on the full-screen menus are the core's: Database and Distribution don't open Geometry and Financial's file (V200KIN173)
 o = A.drv('load=' + state(), 'press=SQRT', 'wait=2500', 'press=HOME', 'wait=1500', 'press=3', 'wait=1500', *DONE)
-check('a menu with numbers opens nothing of the apps', len(peeks(o)) == len(packs) and 'apps' not in opened(peeks(o)) and 'FAULT' not in o, o[-300:])
+check('a menu with numbers opens nothing of the subjects', len(peeks(o)) == len(packs) and not opened(peeks(o)) and 'FAULT' not in o, o[-300:])
 
 #--- Calculate: a plain sum opens nothing and reads nothing; an equation opens the symbolic maths once; without it, one message and the sum before stands
 keys = lambda s: [x for k in s.split() for x in ('press=' + k, 'wait=400')]

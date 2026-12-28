@@ -162,7 +162,8 @@ address say, goes on on the next line). Nothing else is Markdown (no links, tabl
 Notes, formula sheets and tables are in CG100+'s smooth letters, in three sizes: [+] and [-] change them at once, or TOOLS > Text Size,
 and the status bar shows which one it is until the next key. The line at the top stays there. The size is kept, and is the same for
 everything that is read: Computer Science's and Discrete's results, the sciences' notes and tables, Statistics' Help, CG100+ Help. A character
-the smooth letters don't have is drawn as Casio's, and maths always is. System > Display Settings > Smooth Text off (or `CGFONT.CGP`
+the smooth letters don't have is drawn as Casio's. Maths in notes and sheets is in TeX's letters (V210TEX: Computer Modern, `tex.h`), heavier with TOOLS > Bold Maths or
+System > Display Settings > Bold Maths. System > Display Settings > Smooth Text off (or `CGFONT.CGP`
 not installed): all of it in Casio's menu font, one size. In pictures and PDFs + and - zoom.
 
 ## sheet: a formula sheet
@@ -183,12 +184,14 @@ The maths is CG100+'s line form (what Calculate's `m2_to_ascii` writes):
 |---|---|
 | `a/b`, `(a+1)/(b-2)` | a fraction; brackets round a whole top or bottom are dropped |
 | `x^2`, `e^(2x)` | a power; brackets round a whole exponent are dropped |
-| `sqrt(x)`, `root(3,x)` | √x, ³√x |
+| `sqrt(x)`, `√(x)`, `√2`, `root(3,x)` | √x, √x, √2, ³√x |
 | `abs(x)` | \|x\| |
 | `sin(x)` `cos` `tan` `asin` `acos` `atan` `ln` `log` | as Calculate |
 | `log(2,x)` | log₂x |
-| `int(f,a,b)` | ∫ from a to b of f dx |
+| `int(f,a,b)` | ∫ from a to b of f dx; `int(f,u,a,b)` of f du; `int(f,u)` without ends |
 | `sum(f,k,a,b)` | Σ for k = a to b of f |
+| `∫_0^2 x*dx`, `∑_(r=1)^n r` | the large sign with its ends |
+| `[x^2]_0^2`, `col(1,2)`, `cases([[1,x<0],[2,x>0]])` | square brackets with ends; a column vector; one brace |
 | `*` | × between two numbers (`2*3`), else nothing (`2*pi*r` is 2πr) |  `<=` `>=` `<>` | ≤ ≥ ≠ |
 | `pi` `theta` | π θ |
 

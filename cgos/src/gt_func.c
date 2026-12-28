@@ -766,30 +766,6 @@ static int new_row(void)
     return gt_nfn++;
 }
 
-/* V1APPS3 (measured, OS 02.20): an entered row has its open brackets closed at its end:
-   sin(x+cos(x becomes sin(x+cos(x)), cos(T becomes cos(T) */
-void gt_close_brackets(expr_t *e)
-{
-    if(!e) return;
-    int depth = 0;
-    for(int k = 0; k < e->n; k++) {
-        item_t const *it = &e->it[k];
-        if(it->a) gt_close_brackets(it->a);
-        if(it->b) gt_close_brackets(it->b);
-        if(it->c) gt_close_brackets(it->c);
-        if(it->d) gt_close_brackets(it->d);
-        if(it->kind != IT_CHAR) continue;
-        if(it->code == '(') depth++;
-        else if(it->code == ')') { if(depth) depth--; }
-        else if(it->code >= TOK_BASE || (it->code >= 0xD000 && it->code < 0xE000)) {
-            char const *t = m2_token_text(it->code);
-            if(t && *t && t[strlen(t) - 1] == '(') depth++;
-        }
-    }
-    cursor_t c = { e, e->n };
-    while(depth-- > 0) m2_insert_char(&c, ')');
-}
-
 /* V110AUDIT: the functions go to their memories on a pause and at a power off too, as the other apps' records do
    (they went only when the app was left: a RESTART after the off lost them). Not the row being typed: edit_row
    saved the list before it. */

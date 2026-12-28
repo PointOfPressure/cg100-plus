@@ -76,18 +76,24 @@ _lock, _seen = threading.Lock(), []
 def cfg(name, vals):
     with _lock:
         if not _seen: _seen.append(open(seen_cfg(), 'rb').read())
-    d = bytearray(_seen[0])
+    d = bytearray(_seen[0]).ljust(168, b'\0')
     si = settings()
     if 'MENUANIM' in vals: vals = dict(dict(SELANIM=int(vals['MENUANIM'] != 0)), **vals)      # (V200HOMETILE: both, as before there were two)
     for k, v in vals.items():
         if k == 'full': d[6] = v
-        else: i = si.index('SI_' + k); d[12 + i if i < 80 else 96 + i - 80] = v
+        else: i = si.index('SI_' + k); d[12 + i if i < 80 else 96 + i - 80 if i < 107 else 128 + i - 107] = v
     s = 0x5a
     for x in d[:92]: s = (s * 31 + x) & 0xffffffff
     d[92:96] = struct.pack('>I', s)
     s = 0x5a                                # (V200CARET: the values past the 80th)
     for x in d[96:124]: s = (s * 31 + x) & 0xffffffff
     d[124:128] = struct.pack('>I', s)
+    if any(d[128:160]):                     # (V210KEYS: and past the 107th, a third)
+        d[160] = len(si) - 107
+        s = 0x5b
+        for x in d[128:161]: s = (s * 31 + x) & 0xffffffff
+        d[164:168] = struct.pack('>I', s)
+    else: d = d[:128]
     p = os.path.join(WORK, name + '.cfg')
     open(p, 'wb').write(d)
     return p

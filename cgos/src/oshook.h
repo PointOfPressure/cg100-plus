@@ -7,7 +7,7 @@
 
 /* the payload (offhook_bin.c, built by hook/build.sh) */
 extern uint8_t const offhook_z[];       /* V110FIXES: a zlib stream of offhook_len bytes */
-extern uint32_t const offhook_len, offhook_need, offhook_entry, offhook_zlen, offhook_sum, offhook_owner;
+extern uint32_t const offhook_len, offhook_need, offhook_entry, offhook_zlen, offhook_sum, offhook_owner, offhook_look;
 
 /* the ids the OS image's hook table has (layout 1, this OS version's), as a
    mask: 1 << 1 power-off, 1 << 2 start (V1HOOKS); 0 no table. The simulator:
@@ -32,7 +32,7 @@ bool oshook_busy(void);
 int oshook_start_no(void);
 
 /* the file's bytes for a mode (1 the picture, 0 black, 2 nothing drawn: the OS's own off message, V200ANIM: 3 the packed
-   picture still (still_n bytes) and 4 Your Screen, | the effect << 16;
+   picture still (still_n bytes) | the effect << 16, 4 Your Screen, 5 Name with CRT, its picture packed;
    -1 no power-off entry; V101FIX: | 0x100: ON restarts the OS, into CG100+)
    and the start entry into buf (oshook_size() bytes, 0: no file); for the tests too */
 int oshook_size(int mode, bool start, int still_n);

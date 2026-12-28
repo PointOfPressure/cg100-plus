@@ -25,9 +25,10 @@
 #include "theme.h"
 #include "elog.h"
 #include "menuanim.h"
+#include "slide.h"
 #include "database.h"
 #include <stdlib.h>
-bool eq_types_something(int k);         /* equation.c: a key that types */
+#include "eqapp.h"
 bool keypad_type(cursor_t *c, int k);
 extern bool keypad_flat, keypad_line;   /* calc.c */
 
@@ -49,6 +50,7 @@ __attribute__((noinline)) void os_clear(void)
     theme_sel_drop();           /* THEME1: a lit row drawn before is gone */
     theme_black_drop();         /* V103THEME: ... and a black page */
     anim_clear();               /* V110MYTHEME */
+    SLIDE(slide_clear)();       /* V210GLIDE */
     dclear(OS_WHITE);
     if(FR_Y > 0) {
         drect(0, 0, DWIDTH - 1, FR_Y - 1, OS_BLACK);
@@ -142,6 +144,7 @@ void popup_dim(void)
 {
     m2_blink_drop();            /* INP2: nothing blinks behind a popup */
     anim_popup();               /* V110MYTHEME */
+    SLIDE(slide_clear)();
     if(theme_cur) { theme_popup_dim(); return; }    /* (what is lit behind it stays lit, dimmed: V110POLISH) */
     if(theme_behind_style() != BM_CASIO) { theme_dim_plain(); return; }     /* V200DIM: Behind Menus */
     /* Content rows only: the status bar stays as it is. One checkerboard
@@ -455,6 +458,20 @@ static bool large_items(char const *const *items, int n, int x)
     return true;
 }
 
+/* V210GLIDE: a row's words, up to end; without the + as Casio has them, however long */
+static void row_words(int x, int y, osfont_t f, uint16_t c, char const *s, int end, bool lit, bool raw)
+{
+    int const w = os_extras ? end - x : 999;
+    (raw ? row_fit_raw : row_fit)(OS_X + x, OS_Y + y, f, c, s, w, lit);
+}
+/* a title's, in the middle of the panel; too long: it slides once */
+#define TITLE_W 290
+static void title_words(uint16_t c, char const *s, int left)
+{
+    int const w = os_extras ? TITLE_W : 999, tw = os_text_width(OSF_MENU, s);
+    row_fit(OS_X + (left ? left : 191 - (tw < w ? tw : w) / 2), OS_Y + 45, OSF_MENU, c, s, w, ROW_TITLE);
+}
+
 static bool new_title;
 static void draw_rows(char const *title, popitem_t const *items, int n, int sel, int top,
                  void (*behind)(void), int rows)
@@ -520,23 +537,24 @@ static void draw_rows(char const *title, popitem_t const *items, int n, int sel,
         head(first, sizeof first, title, (int)(gt - title));
         /* V200LANG: too long for the title (278 is, 275 is not: measured in five languages): "..." for the first */
         if(lang_cur && (gt == title || !strcmp(first, "\xe6\x9e") || os_text_width(OSF_MENU, first) + 20 + os_text_width(OSF_MENU, gt + 3) > 275)) strcpy(first, "\xe5\x94");
-        int w1 = os_text_width(OSF_MENU, first);
-        int x = 191 - (w1 + 20 + os_text_width(OSF_MENU, gt + 3)) / 2;
+        int w1 = os_text_width(OSF_MENU, first), w2 = os_text_width(OSF_MENU, gt + 3);
+        if(os_extras && w2 > TITLE_W - w1 - 20) w2 = TITLE_W - w1 - 20;
+        int x = 191 - (w1 + 20 + w2) / 2;
         os_text(OS_X + x, OS_Y + 45, OSF_MENU, OS_BLACK, first);
         for(int r = 0; r < 10; r++)
             for(int b = 0; b < 6; b++)
                 if((chevron_bits[r] >> (7 - b)) & 1) px(x + w1 + 7 + b, 49 + r, OS_BLACK);
-        os_text(OS_X + x + w1 + 20, OS_Y + 45, OSF_MENU, OS_BLACK, gt + 3);
+        row_fit(OS_X + x + w1 + 20, OS_Y + 45, OSF_MENU, OS_BLACK, gt + 3, w2, ROW_TITLE);
     }
-    else if(sel < popup_lead) os_text_raw(OS_X + 191 - os_text_raw_width(OSF_MENU, popup_head) / 2, OS_Y + 45, OSF_MENU, 0x001f, popup_head);
+    else if(sel < popup_lead) {
+        int const w = os_text_raw_width(OSF_MENU, popup_head);
+        row_fit_raw(OS_X + 191 - (w < 280 ? w : 280) / 2, OS_Y + 45, OSF_MENU, 0x001f, popup_head, 280, ROW_TITLE);
+    }
     else if(popup_title_left && popup_title_more) {
         os_text(OS_X + 43, OS_Y + 45, OSF_MENU, 0x001f, title);
         os_text(OS_X + 45 + os_text_width(OSF_MENU, title), OS_Y + 45, OSF_MENU, OS_BLACK, popup_title_more);
     }
-    else {
-        int tw = os_text_width(OSF_MENU, title);
-        os_text(OS_X + (popup_title_left ? 43 : 191 - tw / 2), OS_Y + 45, OSF_MENU, OS_BLACK, title);
-    }
+    else title_words(OS_BLACK, title, popup_title_left ? 43 : 0);
     if(n == 0 && popup_whole_frame) title_rule();       /* V110PYTHON: Python's empty Variable (measured) */
     if(n == 0 && FILE_LIST) {
         /* V1APPS: an empty file list (measured: Matrix Tools > CSV > Load); other popups draw
@@ -606,6 +624,19 @@ list:;
                     if((check_bits[r] >> (15 - b)) & 1) px(44 + b, y + 5 + r, s ? OS_WHITE : 0x001f);
         uint8_t lang = lang_cur;
         if(it->flags & POP_RAW) lang_cur = LANG_EN;     /* V200LANG */
+        int end = 344;                      /* where the words must end: before what stands at the row's right */
+        int const vend = it->flags & POP_VALUE ? 336 : 322;
+        lang_last = it->value != NULL;
+        int vw = it->value ? os_text_width(LF, it->value) : 0;
+        lang_last = false;
+        if(os_extras && vw > 190) {         /* (a long value too: it has what its name leaves, half the row at least) */
+            int const left = vend - 8 - TEXT_X - bx - os_text_width(LF, it->label);
+            if(vw > left) vw = left > 190 ? left : 190;
+        }
+        if(it->value && it->value[0] == '\x01') end = 300;
+        else if(it->value) end = vend - vw - 8;
+        if(it->flags & (POP_TOGGLE_ON | POP_TOGGLE_OFF) && end > 290) end = 290;
+        if(it->flags & POP_CHEVRON && end > 328) end = 328;
         if(it->label[0] == '\x02') {           /* a label cut from the OS (icons) */
             uint8_t const *b = it->label[1] == '0' ? fmt_label0 : fmt_label1;
             int w = it->label[1] == '0' ? FMT_LABEL0_W : FMT_LABEL1_W, nb = (w + 7) / 8;
@@ -621,26 +652,24 @@ list:;
             for(int r = 0; r < 13; r++)
                 for(int b = 0; b < 12; b++)
                     if(((folder ? folder_bits : doc_bits)[r] >> (15 - b)) & 1) px(ix + b, y + 2 + r, fg);
-            os_text_raw(OS_X + TEXT_X + bx + (it->label[0] == '\x06' ? 16 : 20), OS_Y + y + ly, LF, fg, it->label + 1);
+            row_words(TEXT_X + bx + (it->label[0] == '\x06' ? 16 : 20), y + ly, LF, fg, it->label + 1, end, s, true);
         }
         else if(it->label[0] == '\x03') {      /* a colour swatch and its name */
             uint16_t fill = it->label[1] == '7' ? OS_WHITE : popup_colours[(it->label[1] - '0') % POPUP_COLOURS];   /* V101SHEET2: 7 White */
             swatch(TEXT_X + dx, y, s && fill == OS_BLACK ? theme_ink_colour() : fill, s && fill == OS_WHITE ? OS_BLACK : fg);   /* V101SHEET2: White lit, its edge black (measured) */
             os_text(OS_X + TEXT_X + dx + 34, OS_Y + y + ly, LF, fg, it->label + 2);
         }
-        else os_text(OS_X + TEXT_X + bx, OS_Y + y + ly, LF, fg, it->label);
+        else row_words(TEXT_X + bx, y + ly, LF, fg, it->label, it->flags & POP_PILL ? 999 : end, s, false);
         if(popup_art) popup_art(i, y, (it->flags & POP_PILL) ? lit : s);
         lang_last = it->value != NULL;
         if(it->value && it->value[0] == '\x01')          /* icon: Fraction Result */
             bits1(304, y + 1, frac_icon_bits, 16, 17, fg);
         else if(it->value && (it->flags & POP_VALUE)) {
-            int vw = os_text_width(LF, it->value);
             os_text(OS_X + 336 - vw, OS_Y + y + ly, LF, fg, it->value);
             for(int x = 337 - vw; x < 335; x++) px(x, y + 18, fg);
         }
         else if(it->value) {
-            int vw = os_text_width(LF, it->value);
-            os_text(OS_X + 322 - vw, OS_Y + y + ly, LF, fg, it->value);
+            row_fit(OS_X + 322 - vw, OS_Y + y + ly, LF, fg, it->value, vw, s ? ROW_UNDER : ROW_PLAIN);
         }
         lang_last = false;
         lang_cur = lang;
@@ -829,17 +858,53 @@ static int small_col(menu_name_t name, int n)
 }
 static void small_words(int y, bool lit, char const *s, int col, bool sb)
 {
-    char t[120];
-    snprintf(t, sizeof t, "%s", s);
-    char *tab = strchr(t, '\t');
+    char const *tab = strchr(s, '\t');
     int const x = FR_X + (menu_nums() ? MENU_X : 10);
     uint16_t const c = lit ? OS_WHITE : OS_BLACK;
-    if(tab) { *tab = 0; os_text_raw(x, y, OSF_MENU, lit ? OS_WHITE : 0x7bef, t); }
-    char *l = tab ? tab + 1 : t;
-    int const room = FR_X + list_end(sb) - 6 - x - col;
-    for(int k = (int)strlen(l); k > 4 && os_text_width(OSF_MENU, l) > room; ) { while(k > 4 && l[k - 1] != ' ') k--; while(k > 4 && l[k - 1] == ' ') k--; strcpy(l + k, "..."); }
-    os_text(x + col, y, OSF_MENU, c, l);
+    if(tab) {
+        char t[24];
+        snprintf(t, sizeof t, "%s", s);
+        if(tab - s < (int)sizeof t) t[tab - s] = 0;
+        os_text_raw(x, y, OSF_MENU, lit ? OS_WHITE : 0x7bef, t);
+        s = tab + 1;
+    }
+    row_fit(x + col, y, OSF_MENU, c, s, FR_X + list_end(sb) - 6 - x - col, lit);
 }
+/* V210PACK: what menus and the key wait need of Equation's and Database's files, which are a part (CGCASIO.CGP) */
+void eq_title(char const *s)
+{
+    row_fit(FR_X, FR_Y + 24, os_text_width(OSF_MATH, s) > FR_W ? OSF_LARGE : OSF_MATH, EQ_BLUE, s, FR_W, ROW_TITLE);
+}
+extern bopti_image_t img_sys_status;
+void db_title(char const *t)
+{
+    os_status(&img_sys_status);
+    eq_title(t);
+}
+/* the chevron (measured: 10 rows from 7 down, 3 px strokes at x 366) */
+void db_chevron(int y, uint16_t fg)
+{
+    static uint8_t const cs[10] = { 0, 0, 1, 2, 3, 3, 2, 1, 0, 0 }, cl[10] = { 2, 3, 3, 3, 3, 3, 3, 3, 3, 2 };
+    for(int k = 0; k < 10; k++) {
+        int x = FR_X + at_right(366) + cs[k];
+        drect(x, FR_Y + y + 7 + k, x + cl[k] - 1, FR_Y + y + 7 + k, fg);
+    }
+}
+bool eq_types_something(int k)
+{
+    switch(k) {
+    case K_UP: case K_DOWN: case K_LEFT: case K_RIGHT: case K_OK: case K_EXE: case K_BACK:
+    case K_HOME: case K_ON: case K_TOOLS: case K_SETTINGS: case K_CATALOG: case K_VARIABLE:
+    case K_PGUP: case K_PGDOWN: case K_PREVTAB: case K_NEXTTAB: case K_AC:
+    case K_DEL: case K_UNDO: case K_REDO: case K_SHIFT: case K_ALPHA:
+        return false;
+    case K_FORMAT:
+        return keypad_mod() == 2 /* MOD_ALPHA */;      /* V110KEYS (measured): Ans */
+    default:
+        return !keypad_types_none(k);
+    }
+}
+
 int menu_list(char const *title, menu_name_t name, int n, int *at, int *top)
 {
     bool const small = menu_small;

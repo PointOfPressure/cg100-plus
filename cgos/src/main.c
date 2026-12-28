@@ -75,8 +75,10 @@ int main(void)
         link_full_back();               /* V200CASIOLINK */
         int app = resume >= 0 ? resume : home_run();
         if(resume >= 0) { home_select(resume); resume = -1; }
-        if(app == HOME_EXIT)
-            break;                  /* back to the loader's add-in list */
+        if(app == HOME_EXIT) {
+            rc = HOME_OUT;          /* V210KEYS: Casio's HOME, not the add-in menu */
+            break;
+        }
         if(app >= HOME_ADDIN) {
             rc = 0x40 + (app - HOME_ADDIN);   /* the loader starts it, then CG100+ again */
             break;
@@ -91,8 +93,10 @@ int main(void)
         os_home_clear();        /* V110DAILY: HOME has come back to HOME */        elog_app(NULL);
         os_last_app = app;
         vars_app_leave();       /* SAVE1: the app's state record (written at the top of the loop) */
-        if(next == GO_QUIT)
+        if(next == GO_QUIT) {
+            rc = HOME_OUT;
             break;
+        }
     }
     /* V101FIX: every key up before CG100+ ends: the EXE of "Exit CG100+?" still down reached the loader's
        add-in list, which started CG100+ again (cgemu: the exit right after the welcome tour; os.h's

@@ -256,16 +256,16 @@ with tempfile.TemporaryDirectory() as st:
     check('file: ... and the loader\'s CUSTART.BIN, as before', file_of(st, 'CUSTART.BIN') == b'CUSTART1CGOS.g3a' + bytes(16))
     _, e = sim('AC', 'os', hk)
     check('file: the next start, the file right: not written again', 'FILE WRITE CUHOOKS' not in e and 'FILE DELETE CUHOOKS' not in e)
-    _, e = sim(PAGE_PFX + ' OK OK 6', 'os', hk)
+    _, e = sim(PAGE_PFX + ' OK OK 4', 'os', hk)
     f = file_of(st, HF)
     FILES['start'] = f
     check('file: Power-off Effect Casio, Start On: id 1 (mode 2 | 0x100: the OS\'s own off, then the restart; V101FIX) and id 2',
           f == want_file(0x102, True), f and f[:16])
     _, e = sim('AC', 'os', hk)
     check('file: ... the next start: not written again', 'FILE WRITE CUHOOKS' not in e and 'FILE DELETE CUHOOKS' not in e)
-    _, e = sim(PAGE_PFX + ' OK OK 7', 'os', hk)
+    _, e = sim(PAGE_PFX + ' OK OK 5', 'os', hk)
     check('file: Off (black) with Start On: mode 0 | 0x100 (V101FIX) and id 2', file_of(st, HF) == want_file(0x100, True))
-    _, e = sim(PAGE_PFX + ' OK OK 6', 'os', hk)
+    _, e = sim(PAGE_PFX + ' OK OK 4', 'os', hk)
     _, e = sim(PAGE_START + ' OK 2', 'os', hk)
     check('file: Casio and Start Off: deleted (the OS\'s own off and start)', file_of(st, HF) is None and 'FILE DELETE CUHOOKS.BIN' in e)
     _, e = sim(PAGE_START + ' OK 1', 'os', hk)
@@ -277,7 +277,7 @@ with tempfile.TemporaryDirectory() as st:
     _, e = sim(PAGE_START + ' OK 1', 'os', hk)
     FILES['pwr'] = f = file_of(st, HF)
     check('file: v1pwr image (no id 2 in its table), Start On: no id 2, the v1pwr file exactly', f == want_file(1, False), f and f[:8])
-    _, e = sim(PAGE_PFX + ' OK OK 6', 'os', hk)
+    _, e = sim(PAGE_PFX + ' OK OK 4', 'os', hk)
     check('file: ... Casio: deleted, Start On or not', file_of(st, HF) is None)
 with tempfile.TemporaryDirectory() as st:
     _, e = sim(PAGE_START + ' OK 1', 'os', {'SIM_STORE': st, 'SIM_CLOCKLOG': '1'})

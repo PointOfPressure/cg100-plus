@@ -207,7 +207,7 @@ f=open("a.txt"); f.close(); t(f.read); t(f.close)
 
 #--- 3. protected ----------------------------------------------------------------------------------------
 if part('protected'):
-    SAFE = {n: b'SAFE' + n.encode() for n in ('CG100P.LOG', 'CG100P.ZZZ', 'CUSTART.BIN', 'CUHOOKS.BIN', 'PUTPART.BIN', 'CGOS.g3a', 'KhiCAS.g3a', 'CGMATHS.CGP', 'CGGIAC.CGP')}
+    SAFE = {n: b'SAFE' + n.encode() for n in ('CG100P.LOG', 'CG100P.ZZZ', 'CUSTART.BIN', 'CUHOOKS.BIN', 'CUKEYS.BIN', 'PUTPART.BIN', 'CGOS.g3a', 'KhiCAS.g3a', 'CGMATHS.CGP', 'CGGIAC.CGP')}
     SAFE['@MainMem/PICT/x.g3p'] = b'mm'
     OPS = '''names = %r
 bad = []
@@ -325,7 +325,7 @@ if part('off'):
     for i, n in enumerate(('Built-in', 'math', 'random', 'matplotlib.pyplot', 'turtle', 'casioplot', 'Symbol'), 1):
         a, b = (re.findall(r'TEXT 6\d \d+ (\S.*)\n', Run('', plus=p, keys='CATALOG %d' % i + ' DOWN' * 170).log) for p in (False, True))
         more = set(MODS.get(n.upper(), []))
-        a, b = list(dict.fromkeys(a)), list(dict.fromkeys(b))
+        a, b = [list(dict.fromkeys(re.sub(r'(matplotlib\.pyplot impo).*', r'\1', w) for w in l)) for l in (a, b)]     # (Casio's one cut word: V210GLIDE's cut is a letter longer)
         check('on: %s is as with the + off%s' % (n, ', and what 1.29 has more' if more else ''), [x for x in b if x not in more or x in a] == a and set(b) - set(a) == more - set(a) and len(set(a)) > 5, set(a) ^ set(b))
     #    each word of the lists is one its module has (a .word: something the module makes)
     q = 'import kandinsky,ion,array,binascii,cmath,collections,datetime,errno,fractions,functools,gc,heapq,io,itertools,json,re,statistics,string,struct,sys,os,time,math,random\nD=datetime.datetime(2026,1,2)\nT=[open("out.txt","w"),io.StringIO(),D,D-D,collections.deque([],3),fractions.Fraction(1,2),re.match("a","a"),statistics.NormalDist()]\nbad=[]\n'

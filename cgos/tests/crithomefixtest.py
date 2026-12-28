@@ -99,7 +99,7 @@ for r in ('Licence', 'Contributors', 'Exact Maths'): check('Version > TOOLS has 
 LINK = [r for r in walk('LEFT OK') if r not in ('Link', 'Not connected')]
 check('Link: its rows', len(LINK) >= 4, LINK)
 for r in LINK: jobs.append((ALIAS.get(r, r), 'Link', r))
-OWN = {'Welcome Tour': 'Welcome to CG100+', 'My Subjects': 'My Subjects'}     # these rows' own pages, at once
+OWN = {'Welcome Tour': 'Welcome to CG100+', 'My Subjects': 'My Subjects', 'Shortcut Keys': 'Shortcut Keys'}     # these rows' own pages, at once
 def one(job):
     word, page, row = job
     ks = typed(word.replace('-', ' '))

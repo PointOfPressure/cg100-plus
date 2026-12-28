@@ -29,10 +29,17 @@ bool app_coming(int app, void (*behind)(void))
 os_next_t fin_run(void) { return PART_READY(apps, NULL) ? fin_main() : GO_HOME; }
 os_next_t geom_run(void) { return PART_READY(apps, NULL) ? geom_main() : GO_HOME; }
 
+/* V210PACK: and these (CGCASIO.CGP) */
+#define IN_PART(app, pack) static os_next_t app##_open(void) { return PART_READY(pack, NULL) ? app##_run() : GO_HOME; }
+IN_PART(eq, prob) IN_PART(numineq, prob) IN_PART(probsim, prob)
+IN_PART(dist, stat) IN_PART(stat, stat) IN_PART(recur, stat)
+IN_PART(gt, graph) IN_PART(dyna, graph) IN_PART(conic, solid) IN_PART(g3d, solid)
+IN_PART(sheet, sheet) IN_PART(db, data)
+
 app_t const apps[APP_COUNT] = {
-    {"calc", calc_run}, {"equation", eq_run}, {"dist", dist_run}, {"stat", stat_run}, {"gt", gt_run},
-    {"numineq", numineq_run}, {"recur", recur_run}, {"conic", conic_run}, {"g3d", g3d_run}, {"dyna", dyna_run},
-    {"sheet", sheet_run}, {"db", db_run}, {"python", python_run}, {"basen", basen_run}, {"fin", fin_run},
-    {"geom", geom_run}, {"probsim", probsim_run}, {"memory", memory_run}, {"sys", sys_run},
+    {"calc", calc_run}, {"equation", eq_open}, {"dist", dist_open}, {"stat", stat_open}, {"gt", gt_open},
+    {"numineq", numineq_open}, {"recur", recur_open}, {"conic", conic_open}, {"g3d", g3d_open}, {"dyna", dyna_open},
+    {"sheet", sheet_open}, {"db", db_open}, {"python", python_run}, {"basen", basen_run}, {"fin", fin_run},
+    {"geom", geom_run}, {"probsim", probsim_open}, {"memory", memory_run}, {"sys", sys_run},
     {"exam", exam_run}, {"econ", econ_run},
 };

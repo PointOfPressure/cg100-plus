@@ -1,6 +1,6 @@
 /* CG100+ (V210NOTES): the subjects' notes: a topic of the specification each, read on My files' page (cudb.c), with drawings (nfig.c).
    docs/NOTES.md: how a note is written, kept and found. The texts are files beside CGOS.g3a, one a subject (CGNBIO.CGP ...), made from
-   cgos/notes/ by tools/notes.py; notes.c and nfig.c are the part CGNOTES.CGP */
+   cgos/notes/ by tools/notes.py; notes.c, nfig.c and notepage.c are the part CGNOTES.CGP */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

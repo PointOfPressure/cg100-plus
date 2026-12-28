@@ -24,7 +24,7 @@ void host_frame(int t)
 
 int main(int argc, char **argv)
 {
-    if(argc < 5) return 2;
+    if(argc < 5) { printf("CRT_STILL %d\n", (int)CRT_STILL); return 2; }
     test_owner(&hook_owner);
     hook_mode = (uint32_t)strtoul(argv[1], NULL, 0);
     step = atoi(argv[2]);
@@ -36,9 +36,15 @@ int main(int argc, char **argv)
     FILE *f = argc > 5 && *argv[5] ? fopen(argv[5], "rb") : NULL;
     if(f) { if(!fread(still, 1, sizeof still, f)) return 2; fclose(f); host_still = still; }
     if((f = argc > 6 ? fopen(argv[6], "rb") : NULL)) { if(!fread(host_panel, 2, W * H, f)) return 2; fclose(f); }
+    char const *look = getenv("HOOK_LOOK");      /* V210OFF: what CG100+ wrote into the payload: its bytes in hex */
+    for(unsigned i = 0; look && i < sizeof hook_look && look[2 * i]; i++) {
+        unsigned v = 0;
+        sscanf(look + 2 * i, "%2x", &v);
+        ((uint8_t *)&hook_look)[i] = (uint8_t)v;
+    }
     hook_ctx_t ctx = { 32, 1, 1, 0, 0x0220, 1, 0x8C000000, 0x8C028800, 0 };
     int r = hook_main(&ctx);
     fclose(out);
-    printf("%d %d %d %d\n", r, (int)sizeof(crt_t), host_window_calls, host_rows);
+    printf("%d %d %d %d\n", r, (int)(CRT_STILL + 16384 * 4), host_window_calls, host_rows);
     return 0;
 }

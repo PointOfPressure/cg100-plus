@@ -148,6 +148,8 @@ void off_prep_drop(void)
     off_styles_changed();
 }
 
+void off_prep_again(void) { begun = false; }
+
 void off_prep_step(void)
 {
     off_effect_t const *e = off_effect();
@@ -240,10 +242,20 @@ static int bufs;
 static volatile int in, out;
 
 static int hold, off_from;             /* ms after shown_at of the first frame drawn */
+/* V210OFF: a whole picture closes in frames that take as long as it has detail: 12 ms for a screen of text, 70 for a photo. It stands until
+   what is left to draw of the closing will be done by the time it is due, at the speed so far: then no frame is late, on any picture */
+#define CLOSING (OFF_SQUASH_MS / OFF_FRAME_MS)
+static int gate;                        /* the closing's first frame; -1: none */
+static volatile uint32_t gate_at;       /* when its drawing began */
+static bool gate_shut(void)
+{
+    int a = in - out;
+    return out == gate && a < CLOSING && a < bufs - 1 && (CLOSING - a) * (int)(cg_ms() - gate_at) >= a * a * OFF_FRAME_MS;
+}
 
 static void send_next(void)             /* cg_tick_hook, in the interrupt: from the end of the hold, a frame a tick */
 {
-    if(out >= in || (int)(cg_ms() - shown_at) < hold) return;
+    if(out >= in || (int)(cg_ms() - shown_at) < hold || gate_shut()) return;
     int i = out % bufs, r0 = buf[i].r0, r1 = buf[i].r1;
     if(r1 > r0) {
         if(dma_busy()) return;          /* (a whole frame takes less than a tick) */
@@ -284,6 +296,7 @@ static int run(off_effect_t const *e, int (*ended)(void))
             if(t > e->ms) t = e->ms;
             /* drawn through the cache (a write past it costs about 14 cycles), then written back */
             uint16_t *px = p1(buf[i].px);
+            if(n == gate) gate_at = cg_ms();
             if(!e->frame(t, px, r)) r[0] = r[1] = 0;
             for(uint32_t l = (uint32_t)(px + r[0] * W); l < (uint32_t)(px + r[1] * W); l += 32)
                 __asm__ volatile("ocbp @%0" :: "r"(l) : "memory");
@@ -335,6 +348,7 @@ int off_play(bool any)
     /* (a file's frames go out from the start: their own moments are in them) */
     off_from = off_style() == ST_OWN && e != &off_crt ? OFF_FRAME_MS : e->hold;
     if(e->live) shown_at = cg_ms();
+    gate = e != &off_crt && off_fx() == FX_CRT ? (e->hold - off_from) / OFF_FRAME_MS : -1;
     any_key = any;
     int ret = run(e, off_ended);
     if(ret == -3) { off_black(); ret = -1; }
@@ -351,8 +365,9 @@ void start_play(uint16_t const *f)
     off_effect_t const *e = start_effect(f);
     if(!e || !off_panel_take()) return;
     dma_transfer_wait(0);
-    shown_at = cg_ms();
+    shown_at = cg_ms() + e->hold;       /* (black meanwhile: the first frames are ready before one goes out) */
     off_from = 0;
+    gate = -1;
     run(e, start_ended);
     off_panel_give();
     ((off_effect_t *)e)->end();

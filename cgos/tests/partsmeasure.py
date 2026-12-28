@@ -16,8 +16,11 @@ def sym(*n):
         try: return A.sym(n[0], elf)
         except KeyError: s = [k for k in A._sym[elf] for x in n if k == x or k.startswith(x + '.')]
     return max(A.sym(x, elf) for x in s) if s else A.sym(n[0], elf)
+sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+import packcore
 size, parts = os.path.getsize(g3a), partfiles.of(g3a)
-ram = size - 0x7000 if size - 0x7000 <= 0x370000 else 0
+ram = len(packcore.unpack(open(g3a, 'rb').read())) - 0x7000
+if ram > 0x370000: ram = 0
 print('file %d, parts %d, together %d; copied to RAM %d' % (size, sum(os.path.getsize(p) for p, _ in parts), size + sum(os.path.getsize(p) for p, _ in parts), ram))
 script = os.path.join(A.WORK, 'module.py')
 open(script, 'w').write('print(1+1)\n')

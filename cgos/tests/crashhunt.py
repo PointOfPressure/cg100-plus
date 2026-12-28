@@ -19,7 +19,7 @@ once, with its keys cut down to the fewest that still show it. Exit code 1 when 
 What this cannot show, as a PC is not a calculator: too deep a stack, byte order, reads from odd
 addresses that the compiler does not see, too little memory, and the time things take."""
 import scratch
-import argparse, array, json, os, random, re, shutil, subprocess, sys, threading, time
+import argparse, array, fcntl, hashlib, json, os, random, re, shutil, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,8 +42,31 @@ SETTINGS = [('SIM_FULL', '1'), ('SIM_VANILLA', '1'), ('SIM_LARGE', '1'), ('SIM_G
 STORES = scratch.memory()
 
 
+def sources():
+    """one number for all that the simulator is made from, and how"""
+    h = hashlib.sha256(' '.join(FLAGS).encode())
+    for d in ('sim', 'src', 'mpy', 'mpy129', 'numpy', 'assets', 'lang', 'tools'):
+        for p, sub, names in os.walk(os.path.join(SIMDIR, '..', d)):
+            sub[:] = sorted(x for x in sub if not x.startswith(('build', '__pycache__')))
+            for n in sorted(names):
+                with open(os.path.join(p, n), 'rb') as f: h.update(('%s/%s %d ' % (os.path.relpath(p, SIMDIR), n, os.fstat(f.fileno()).st_size)).encode() + f.read())
+    return h.hexdigest()
+
+
 def build():
+    """the simulator that checks its memory. Two suites use it (v200crashtest, v1smalltest): made once, whoever comes first, and not again
+    while the sources are the same (GitHub's machines get it made)"""
     os.makedirs(os.path.dirname(SIM), exist_ok=True)
+    with open(os.path.join(SIMDIR, HUNT, 'lock'), 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        made, now = os.path.join(SIMDIR, HUNT, 'made-from.txt'), sources()
+        if os.path.exists(SIM) and os.path.exists(made) and open(made).read() == now: return
+        if os.path.exists(made): os.remove(made)
+        make()
+        with open(made, 'w') as f: f.write(now)
+
+
+def make():
     cov = os.path.join(SIMDIR, HUNT, 'crashcov.o')
     subprocess.run(['gcc', '-O2', '-c', os.path.join(SIMDIR, 'crashcov.c'), '-o', cov], check=True)
     subprocess.run([os.path.join(SIMDIR, 'build.sh')] + FLAGS, check=True,
@@ -297,8 +320,10 @@ def main():
     p.add_argument('--commands', type=float, default=2, help='minutes of maths commands and questions typed in one go')
     p.add_argument('--seed', default='200'); p.add_argument('--no-build', action='store_true'); p.add_argument('--no-tour', action='store_true')
     p.add_argument('--keys', help='one run: "SIM_APP=stat | HOME 4 OK": its findings, whole'); p.add_argument('--shrink', action='store_true')
+    p.add_argument('--build', action='store_true', help='make the simulator for it and stop')
     a = p.parse_args()
     if not a.no_build: build()
+    if a.build: return 0
     try:
         if a.keys:
             e, k = a.keys.split('|', 1) if '|' in a.keys else ('SIM_APP=os', a.keys)

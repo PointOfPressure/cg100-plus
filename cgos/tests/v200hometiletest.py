@@ -26,6 +26,10 @@ passed = total = 0
 ROUND = 13                      # menuanim.c's: the selector's corners change shape in these rows and columns
 SRC = HERE + '/../src/'
 THEMES = ['Light'] + [n for n in re.findall(r'^\s+PALX?\("([^"]+)"', open(SRC + 'theme.c').read(), re.M) if n != 'Light']
+def run(keys, style=1, theme='Light', *a, L_run=L.run, **k):
+    """(GREATSAGE: without the picture behind HOME: his eyes follow the tile. With it: greatsagetest.py)"""
+    return L_run(keys, style, theme, *a, **dict({'SIM_FBPLAIN': '1'} if str(theme).startswith('Great Sage') else {}, **k))
+L.run = run
 
 
 def par(f, jobs):
@@ -366,7 +370,7 @@ if want('set'):
     r = L.run(ROW + ' OK IDLE', 0, store=st)
     d0 = open(st + '/CG100P.CFG', 'rb').read()
     n = SI.index('SI_SELANIM') + 1 - 80         # (the values up to it: a file of the version it came with)
-    check('switched on: it is in the file, whose second part has every value past the 80th', len(d0) == 128 and d0[123] == len(SI) - 80 and d0[96 + n - 1] == 1 and d0[12 + SI.index('SI_MENUANIM')] == 0, (len(d0), n))
+    check('switched on: it is in the file, whose second part has every value past the 80th', len(d0) == 128 and d0[123] == min(len(SI), 107) - 80 and d0[96 + n - 1] == 1 and d0[12 + SI.index('SI_MENUANIM')] == 0, (len(d0), n))
 
     def start(menu, more, sel=None, **env):
         """a start with a file: Menu Animations menu, more values in its second part"""

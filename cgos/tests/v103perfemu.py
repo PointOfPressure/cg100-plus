@@ -267,15 +267,18 @@ def measured():
             for i, d in enumerate(f.result()):              # (without the cursor's blinks, every half second after the key)
                 sent = d['bursts'] or [d['first']]
                 last = [x for x, y in zip(sent, [-1e9] + sent) if not 485 < x - y < 515][-1]
-                blink = d['busy'] > last + 400 and ((d['busy'] - last + 15) % 500 < 30 or 995 < d['busy'] < 1010)       # (the clock's second)
-                r['%s | %d %s' % (n, i + 1, d['key'])] = [d['first'], last, last if blink else d['busy']]
+                blink = d['busy'] > last + 400 and ((d['busy'] - last + 15) % 500 < 30 or 995 < d['busy'] < 1010 or d['awake'] < last + 6)       # (the clock's second: 5 ms awake, whenever it comes)
+                # (V210PACK: the same second after a key whose work goes on behind its last change: awake all in all, less those 5 ms)
+                far = not blink and d['busy'] > last + 400 and d['awake'] < last + 60
+                r['%s | %d %s' % (n, i + 1, d['key'])] = [d['first'], last, last if blink else max(last, d['awake'] - 5) if far else d['busy']]
         for n, f in b:
             for d in f.result(): r['%s | held %s' % (n, d['key'])] = [d['mean'], d['awake']]
     return r
 
 
 # what reads the storage as it opens (Python's list of files): where they lie, and so the length of CGOS.g3a, is 20 ms of it
-FLASH = {'key | Apps, two | 9 POW'}
+# (Memory's second tab is the list of the storage itself: 4 ms a file, and V210PACK has two more, 124 ms for 115 with the same storage)
+FLASH = {'key | Apps, two | 9 POW', 'key | Memory | 2 NEXTTAB'}
 
 
 def compare(update):

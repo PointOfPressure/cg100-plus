@@ -109,7 +109,9 @@ for f, what in (('files.c', 'file calls'), ('power.c', 'power-off'), ('battery.c
 
 # --- 2. builds ---------------------------------------------------------------------------------------
 s = syms(ELF)
-n = open(NORMAL, 'rb').read() if os.path.exists(NORMAL) else b''
+sys.path.insert(0, os.path.join(HERE, '..', 'tools'))
+import packcore
+n = packcore.unpack(open(NORMAL, 'rb').read()) if os.path.exists(NORMAL) else b''       # (V210PACK: as it is once it has unpacked itself)
 check('build: the normal CGOS.g3a is in what the loader copies to RAM (%d B of %d)' % (len(n), RAM_MAX), 0 < len(n) <= RAM_MAX, 'not built' if not n else '')
 check('build: the test build is one the loader copies to RAM', os.path.exists(CMT) and 0 < os.path.getsize(CMT) <= RAM_MAX, 'tools/build-codemap-test.sh')
 check('build: it links codemap', all(sym(s, x) for x in ('cg_codemap_init', 'cg_codemap_quit', 'cg_codemap_blob')),

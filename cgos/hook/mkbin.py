@@ -28,6 +28,7 @@ out = ['/* V1PWR: the OS hook\'s power-off payload (cgos/hook: offhook.c, boot.c
        'uint32_t const offhook_need = %d;      /* bytes from 0x8C000000, bss included */' % need,
        'uint32_t const offhook_entry = %d;     /* hook_start */' % entry,
        'uint32_t const offhook_owner = %d;     /* hook_owner: the User Name, filled in */' % (syms['_hook_owner'] - 0x8C000000),
+       'uint32_t const offhook_look = %d;     /* hook_look: V210OFF: the colour, filled in */' % (syms['_hook_look'] - 0x8C000000),
        'uint32_t const offhook_sum = 0x%08x;' % (zlib.crc32(b) & 0xffffffff),
        '/* V110FIXES: a zlib stream (inflate.c), only read when the file is written */',
        'uint32_t const offhook_zlen = %d;' % len(z),

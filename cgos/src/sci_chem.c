@@ -2704,6 +2704,24 @@ static char const *const h1_p[] = { "#Type of proton\t\xe6\x43 / ppm", "ROH\t0.5
 static char const *const c13_p[] = { "#Type of carbon\t\xe6\x43 / ppm", "C-C\t5-40", "R-C-Cl or Br\t10-70", "R-CO-C (next to C=O)\t20-50", "R-C-N\t25-60", "C-O (alcohol, ether, ester)\t50-90",
     "C=C\t90-150", "R-C\xe6\xb2N\t110-125", "Benzene ring\t110-160", "R-CO- (ester or acid)\t160-185", "R-CO- (aldehyde, ketone)\t190-220", 0 };
 
+static char const *const orgt_p[] = { "#You see (test added)\tIt is",
+    "#Bromine water", "Orange to colourless\tAlkene",
+    "#Tollens', warm", "Silver mirror\tAldehyde",
+    "#Fehling's, warm", "Blue to brick-red solid\tAldehyde",
+    "#NaHCO\xe5\xd3 solution", "Fizzes\tCarboxylic acid",
+    "#Acidified K\xe5\xd2" "Cr\xe5\xd2O\xe5\xd7, warm", "Orange to green\tPrimary or sec. alcohol", "Orange to green\tAldehyde", "Stays orange\tTertiary alcohol, ketone",
+    "#NaOH warm, HNO\xe5\xd3, then AgNO\xe5\xd3", "White solid\tChloroalkane", "Cream solid\tBromoalkane", "Yellow solid\tIodoalkane", 0 };
+static char const *const iont_p[] = { "#You see (test added)\tIt is",
+    "#HNO\xe5\xd3, then AgNO\xe5\xd3", "White, dissolves in dil. NH\xe5\xd3\tCl\xe5\xcc", "Cream, dissolves in conc. NH\xe5\xd3\tBr\xe5\xcc", "Yellow, does not dissolve\tI\xe5\xcc",
+    "#HCl, then BaCl\xe5\xd2", "White solid\tSO\xe5\xd4\xe5\xc2\xe5\xcc",
+    "#Dilute acid", "Fizzes, limewater goes cloudy\tCO\xe5\xd3\xe5\xc2\xe5\xcc",
+    "#Warm with NaOH", "Gas turns damp red litmus blue\tNH\xe5\xd4\xe5\xcb",
+    "#Red litmus paper", "Goes blue\tOH\xe5\xcc",
+    "#Dilute H\xe5\xd2SO\xe5\xd4", "White solid\tBa\xe5\xc2\xe5\xcb, Sr\xe5\xc2\xe5\xcb",
+    "#NaOH", "Green solid\tFe\xe5\xc2\xe5\xcb", "Brown solid\tFe\xe5\xc3\xe5\xcb", "Blue solid\tCu\xe5\xc2\xe5\xcb", "White, dissolves in excess\tAl\xe5\xc3\xe5\xcb", "White, stays in excess\tMg\xe5\xc2\xe5\xcb", "Faint white solid\tCa\xe5\xc2\xe5\xcb",
+    "#Na\xe5\xd2" "CO\xe5\xd3", "Green solid\tFe\xe5\xc2\xe5\xcb", "Blue-green solid\tCu\xe5\xc2\xe5\xcb", "Brown solid, fizzes\tFe\xe5\xc3\xe5\xcb", "White solid, fizzes\tAl\xe5\xc3\xe5\xcb",
+    "#Excess NH\xe5\xd3", "Deep blue solution\tCu\xe5\xc2\xe5\xcb", 0 };
+
 static sci_field_t const no_f[1];
 
 //--- The lists -----------------------------------------------------------------------------------------------------------------
@@ -2809,6 +2827,8 @@ static sci_form_t const analys[] = {
     { .name = "Infrared Table", .keys = "infrared ir spectrum spectroscopy wavenumber absorption bond data", .page = ir_p },
     { .name = "Proton NMR Table", .keys = "nmr proton hydrogen chemical shift spectrum data ppm", .page = h1_p },
     { .name = "Carbon-13 NMR Table", .keys = "nmr carbon 13c chemical shift spectrum data ppm", .page = c13_p, .list = "C-13 NMR Table" },
+    { .name = "Organic Tests", .keys = "test functional group observation distinguish identify bromine water tollens fehling alkene aldehyde ketone alcohol carboxylic acid haloalkane", .page = orgt_p },
+    { .name = "Tests for Ions", .keys = "test ion identify precipitate observation halide chloride bromide iodide sulfate carbonate ammonium silver nitrate barium hydroxide iron copper", .page = iont_p },
 };
 static sci_group_t const groups[] = {
     SCI_GROUP("Amount of Substance", amount, .list = "Moles and Amounts"), SCI_GROUP("Atomic Structure", atomic), SCI_GROUP("Energetics", energ), SCI_GROUP("Kinetics", kinet),

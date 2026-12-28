@@ -1,5 +1,8 @@
 /* V200SIZE: packs a part (lib/coldlink.py), the smallest its format can say: every way to cut the bytes into literals and matches is
-   weighed. cgos/src/unlz.S unpacks it on the calculator, lib/host/unlz.py on the PC. A program for the PC: lzpack IN OUT
+   weighed. cgos/src/unlz.S unpacks it on the calculator, lib/host/unlz.py on the PC. A program for the PC: lzpack IN OUT [BLOCK PRICE [KNOWN]]
+   BLOCK (V210PACK, cgos/tools/packcore.py): a stream for each BLOCK bytes, whose matches may lie in the blocks before it; how long each is, is printed.
+   KNOWN (cgos/tools/langpack.py): so many bytes at the beginning are there already when it is unpacked: they are not packed, only matched
+   PRICE: a token costs so many 16ths of a byte more than it is long: fewer and longer ones, which are unpacked sooner
 
    The format is LZ4's idea with three things that suit parts (up to 1.5 MB of code, 65 KB back is not far): a match may lie 256 KB
    back, a near one takes one byte less, and one as far back as the last takes no distance at all. In bytes, so as quick as LZ4:
@@ -12,7 +15,7 @@
 #include <string.h>
 #include <stdint.h>
 
-enum { FAR = 262144, NEAR = 768, DEEP = 4000, LONG = 5000, NONE = 1 << 30 };
+enum { FAR = 262144, NEAR = 768, DEEP = 4000, LONG = 5000, NONE = 1 << 30, B = 16 };         /* (costs are in 16ths of a byte) */
 typedef struct { int off, len; } match;
 typedef struct { int cost, lit, off, len; } step;       /* the cheapest way to a place that ends in a match: literals before it, the match */
 
@@ -23,24 +26,29 @@ static int same(uint8_t const *a, uint8_t const *b, int max) { int l = 0; while(
 
 int main(int argc, char **argv)
 {
-    FILE *f = argc == 3 ? fopen(argv[1], "rb") : NULL;
+    FILE *f = argc == 3 || argc == 5 || argc == 6 ? fopen(argv[1], "rb") : NULL;
     if(!f) return 2;
     fseek(f, 0, SEEK_END);
     int n = (int)ftell(f);
     rewind(f);
-    uint8_t *d = calloc(1, n + 8), *z = malloc(n + n / 100 + 64);
+    int block = argc >= 5 ? atoi(argv[3]) : n, price = B + (argc >= 5 ? atoi(argv[4]) : 0), known = argc == 6 ? atoi(argv[5]) : 0;       /* (price: of a token) */
+    if(block < 1) block = 1;
+    uint8_t *d = calloc(1, n + 8), *z = malloc(n + n / 100 + 64 + 8 * (n / block));
     if(fread(d, 1, n, f) != (size_t)n) return 2;
     int *head2 = malloc(sizeof(int) << 16), *prev2 = malloc(sizeof(int) * (n + 1)), *head3 = malloc(sizeof(int) << 18), *prev3 = malloc(sizeof(int) * (n + 1));
     for(int i = 0; i < 65536; i++) head2[i] = -1;
     for(int i = 0; i < 1 << 18; i++) head3[i] = -1;
     static match m[LONG + 2];
-    step *at = malloc(sizeof(step) * (n + 1));
-    for(int i = 0; i <= n; i++) at[i].cost = NONE;
-    at[0] = (step){ 0, 0, 0, 0 };
+    step *at = malloc(sizeof(step) * (n + 1)), *way = malloc(sizeof(step) * (n + 1));
+    o = z;
+    for(int first = 0, end; first == 0 || first < n; first = end) {
+    end = first < known ? known : n - first < block ? n : first + block;
+    for(int i = first; i <= end; i++) at[i].cost = NONE;
+    at[first] = (step){ 0, 0, 0, 0 };
     /* the cheapest ways here that end in one literal, in two, in three or more (those cost length bytes): how many, the distance before them */
     struct { int cost, lit, last; } run[4] = { [1 ... 3] = { NONE, 0, 0 } };
-    for(int i = 0; i < n; i++) {
-        int max = n - i < LONG ? n - i : LONG, ms = 0, best = 1;
+    for(int i = first; i < end; i++) {
+        int max = end - i < LONG ? end - i : LONG, ms = 0, best = 1;
         /* the matches that begin here, each longer than all that are nearer */
         if(max >= 2) {
             int h = d[i] | d[i + 1] << 8;
@@ -64,32 +72,30 @@ int main(int argc, char **argv)
         for(int s = 0; s < 4; s++) {
             int l0 = s ? run[s].lit : 0, off0 = s ? run[s].last : at[i].off, c0 = s ? run[s].cost : at[i].cost;
             if(c0 >= NONE) continue;
-            c0++;
+            c0 += price;
             #define TRY(l, c, d_) do { int c_ = (c); if(c_ < at[i + (l)].cost) at[i + (l)] = (step){ c_, l0, (d_), (l) }; } while(0)
             if(off0) {
                 int l = same(d + i - off0, d + i, max);
-                for(int k = 2; k <= l; k++) { if(k > 300 && k < l) k = l; TRY(k, c0 + more(k - 2, 7), off0); }
+                for(int k = 2; k <= l; k++) { if(k > 300 && k < l) k = l; TRY(k, c0 + B * more(k - 2, 7), off0); }
             }
             for(int j = 0, k = 2; j < ms; j++) {
                 int two = m[j].off > NEAR, least = 2 + two;
-                for(k = k < least ? least : k; k <= m[j].len; k++) { if(k > 300 && k < m[j].len) k = m[j].len; TRY(k, c0 + 1 + two + more(k - least, 7), m[j].off); }
+                for(k = k < least ? least : k; k <= m[j].len; k++) { if(k > 300 && k < m[j].len) k = m[j].len; TRY(k, c0 + B * (1 + two + more(k - least, 7)), m[j].off); }
             }
         }
-        if(run[3].cost < NONE) { run[3].cost += 1 + more(run[3].lit + 1, 3) - more(run[3].lit, 3); run[3].lit++; }
-        if(run[2].cost < NONE && run[2].cost + 2 <= run[3].cost) { run[3] = run[2]; run[3].cost += 2; run[3].lit = 3; }
+        if(run[3].cost < NONE) { run[3].cost += B * (1 + more(run[3].lit + 1, 3) - more(run[3].lit, 3)); run[3].lit++; }
+        if(run[2].cost < NONE && run[2].cost + 2 * B <= run[3].cost) { run[3] = run[2]; run[3].cost += 2 * B; run[3].lit = 3; }
         run[2] = run[1];
-        if(run[2].cost < NONE) { run[2].cost++; run[2].lit = 2; }
-        run[1].cost = at[i].cost < NONE ? at[i].cost + 1 : NONE;
+        if(run[2].cost < NONE) { run[2].cost += B; run[2].lit = 2; }
+        run[1].cost = at[i].cost < NONE ? at[i].cost + B : NONE;
         run[1].lit = 1;
         run[1].last = at[i].off;
     }
     /* the way there, from its end */
-    int steps = 0, tail = 0, least = at[n].cost;
+    int steps = 0, tail = 0, least = at[end].cost;
     for(int s = 1; s < 4; s++) if(run[s].cost < least) { least = run[s].cost; tail = run[s].lit; }
-    step *way = malloc(sizeof(step) * (n + 1));
-    for(int i = n - tail; i > 0; i -= at[i].len + at[i].lit) way[steps++] = at[i];
-    o = z;
-    uint8_t const *from = d;
+    for(int i = end - tail; i > first; i -= at[i].len + at[i].lit) way[steps++] = at[i];
+    uint8_t const *from = d + first, *began = o;
     for(int before = 0; steps--; ) {
         step s = way[steps];
         int far = s.off - 1, two = s.off > NEAR, cls = s.off == before ? 0 : two ? 4 + (far >> 16) : 1 + (far >> 8), l = s.len - (cls >= 4 ? 3 : 2);
@@ -107,6 +113,9 @@ int main(int argc, char **argv)
     put_more(tail, 3);
     memcpy(o, from, tail);
     o += tail;
+    if(first < known) o = began;
+    else if(argc >= 5) printf("%d\n", (int)(o - began));
+    }
     FILE *g = fopen(argv[2], "wb");
     return !g || fwrite(z, 1, o - z, g) != (size_t)(o - z) || fclose(g);
 }

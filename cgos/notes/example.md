@@ -137,6 +137,23 @@ FOR i ← 0 TO LEN(a) - 1
 ENDFOR
 ```
 
+## Maths is drawn
+$$∫_0^4 1/(1+sqrt(x))*dx$$
+1. Put $u=sqrt(x)$, so $x=u^2$ and $dx/du=2u$
+2. Change the ends as well:
+$$=∫_0^2 (2u)/(1+u)*du$$
+3. Divide, then integrate:
+$$=[2u-2ln(1+u)]_0^2$$
+$$=4-2ln(3)$$
+
+## Other signs
+$$sum(2r+1,r,1,n)=∑_(r=1)^n 2r+n$$
+$$=n(n+1)+n$$
+$$f(x)=cases([[x^2,x<0],[2x+1,x≥0]])$$
+$$vec(r)=col(1,2,3)+λ*col(4,-1,1/2)$$
+$$abs((x-1)/2)<3 ⇒ x≠7$$
+A place $col(3,-4)$ in a line, and $abs(a/b)$ beside it.
+
 ## Maths
 A matrix times a column: $[[1,2],[0,3]][[x],[y]]=[[x+2y],[3y]]$, its determinant $det([[a,b],[c,d]])=ad-bc$.
 $bar(A·B)=bar(A)+bar(B)$, $bar(x)=sum(x_i,i,1,n)/n$, $ddot(x)=-ω^2x$, $vec(r)=vec(a)+λvec(b)$, $u_(n+1)=2u_n$

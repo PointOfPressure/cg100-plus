@@ -13,6 +13,7 @@
    any letter key goes straight to that letter, with or without ALPHA. */
 #include "os.h"
 #include "osfont.h"
+#include "slide.h"
 #include "catalog.h"
 #include "coldstr.h"
 #include "advanced.h"
@@ -398,7 +399,6 @@ int cat_hint_find(expr_t const *line, cursor_t const *cur, int *arg)
     return -1;
 }
 
-static void label(int x, int y, uint16_t color, char const *s, int limit);
 
 void cat_hint_draw(int h, int arg, int x0, int y0, int w)
 {
@@ -415,7 +415,7 @@ void cat_hint_draw(int h, int arg, int x0, int y0, int w)
         signature(h, sig, sizeof sig, arg, &a0, &a1, words);
         f = hint_font(sig, w - 6);
     }
-    if(f < 0) label(x - OS_X, y - OS_Y, OS_BLACK, sig, x0 + w - 3 - OS_X);
+    if(f < 0) row_fit(x, y, OSF_MENU, OS_BLACK, sig, x0 + w - 3 - x, ROW_PLAIN);
     else {
         char c = sig[a0];
         sig[a0] = 0;
@@ -447,7 +447,7 @@ void cat_hint_draw(int h, int arg, int x0, int y0, int w)
     if(arg == 0 && cat_hint_typed && !strcmp(item_label(cat_help_item[h]), "solve()"))
         snprintf(t, sizeof t, "> < \x12 \x10 |x|: SHIFT CATALOG, then the list");
     int f2 = hint_font(t, w - 6);
-    if(f2 < 0) label(x0 + 3 - OS_X, y0 + 22 - OS_Y, OS_BLACK, t, x0 + w - 3 - OS_X);
+    if(f2 < 0) row_fit(x0 + 3, y0 + 22, OSF_MENU, OS_BLACK, t, w - 6, ROW_PLAIN);
     else os_text(x0 + 3, y0 + 22, f2, OS_BLACK, t);
 }
 
@@ -726,30 +726,6 @@ static int put_text(int x, int y, uint16_t color, char const *s)
     return os_text(OS_X + x, OS_Y + y, OSF_MENU, color, s) - OS_X;
 }
 
-/* A label, cut with "\u00b7\u00b7\u00b7" (into t) if it is wider than room */
-static char const *fitted(char const *s, char t[64], int room)
-{
-    if(os_text_width(OSF_MENU, s) <= room) return s;
-    int n = (int)strlen(s);
-    room -= os_text_width(OSF_MENU, DOTS);
-    if(n > 60) n = 60;
-    while(n > 0) {
-        memcpy(t, s, n);
-        t[n] = 0;
-        if(os_text_width(OSF_MENU, t) <= room) break;
-        n--;
-        if(n > 0 && char_len(s + n - 1) == 2) n--;
-    }
-    strcpy(t + n, DOTS);
-    return t;
-}
-/* ... if it would pass x = limit */
-static void label(int x, int y, uint16_t color, char const *s, int limit)
-{
-    char t[64];
-    put_text(x, y, color, fitted(s, t, limit - x));
-}
-
 /* "Catalog > A > B", centred, the front replaced by dots if it is too wide */
 static void title(char const **part, int n)
 {
@@ -890,7 +866,7 @@ static void draw_list(list_t const *l, level_t const *v, char const **part, int 
         if(v->kind == L_HIST) {
             int h = hist_find(l->ref[i]);
             if(h >= 0 && (hist[h] & PIN)) put_text(TEXT_X, y + 1, fg, "\xe6\xea");
-            label(TEXT_X + 18, y, fg, s, 320);
+            row_fit(OS_X + TEXT_X + 18, OS_Y + y, OSF_MENU, fg, s, 302 - TEXT_X, lit);
             if(lit)
                 for(int r = 0; r < 17; r++)
                     for(int j = 0; j < 17; j++)
@@ -902,7 +878,7 @@ static void draw_list(list_t const *l, level_t const *v, char const **part, int 
             put_text(322 - os_text_width(OSF_MENU, os_str(0x801a2077u)), y, fg, os_str(0x801a2077u));     /* "No Data" */
             chev = false;
         }
-        label(TEXT_X, y, fg, s, chev ? 328 : 336);
+        row_fit(OS_X + TEXT_X, OS_Y + y, OSF_MENU, fg, s, (chev ? 328 : 336) - TEXT_X, lit);
         if(chev) bits16(333, y + 4, chevron, 10, fg);
     }
     lang_page = LANG_APP;
@@ -1020,7 +996,7 @@ static bool stop_word(char const *w)
     static char const *const stop[] = { "a", "an", "the", "of", "to", "and", "for", "in", "on", "by", "with", "find",
         "is", "that", "which", "value", "values", "exact", "exactly", "show", "fully", "justify", "smallest", "positive",
         "only", "first", "three", "given", "your", "answer", "hence" };
-    for(unsigned i = 0; i < sizeof stop / sizeof *stop; i++) if(!strcmp(w, stop[i])) return true;
+    for(unsigned i = 0; i < sizeof stop / sizeof *stop; i++) if(*w == *stop[i] && !strcmp(w, stop[i])) return true;
     if(lang_cur) {                  /* V200LANG: the little words of the language's own names */
         static char const *const little[] = { "le", "la", "les", "de", "du", "des", "un", "une", "et", "ou", "el", "los", "las", "del",
             "al", "os", "as", "do", "da", "dos", "das", "em", "il", "lo", "gli", "di", "della", "het", "een", "van", "en" };
@@ -1567,6 +1543,7 @@ static int set_score1(int i, char const *q)
     if(strlen(q) < 4 && strcmp(q, "aqa") && !strcmp(l, "Exam Board")) return 255;
     int w = find_in(l, (int)strlen(l), q, false);
     if(w >= 2) return 3 - w;
+    if(w && !strcmp(l, "Shortcut Keys")) w = 0;       /* V210KEYS: CUT is a circle's or a network's */
     if(*k && find_in(k, (int)strlen(k), q, true) >= 2) return 2;
     if(any_hit) return 3;
     return w ? 4 : 255;
@@ -3006,6 +2983,7 @@ static char const *sci_name(int i, char const **keys)
     sci_subject_t const *sb = NULL;
     int s = i - sci_count(), own = s - NSJ;             /* behind the forms: the subjects, then Computer Science's tools */
     char const *k = "", *l, *where;
+    if(s >= 0 && s < NSJ && !subject_listed(s)) { if(keys) *keys = k; return k; }        /* (it has no name while there is nothing of it) */
     if(s < 0) {
         sci_row_t const *f = sci_form(i, &sb);
         l = f->name; k = f->keys; where = sb->name;
@@ -3036,7 +3014,7 @@ static void sci_rows_same(void)             /* a part put there since: its rows 
 {
     static int was = -1;
     int now = cs_count();
-    for(int s = 0; s < NSJ; s++) now = now << 1 | subjects[s].there();
+    for(int s = 0; s < NSJ; s++) now = now << 1 | subject_there(s);
     if(now == was) return;
     if(was < 0) has = malloc(sizeof *has);
     was = now;
@@ -3552,6 +3530,7 @@ static int installed(uint16_t *found, int n)
 /* V200NOTEFIND: the words inside My files, HOME's last row. The files are read when it is picked, not at a key: a letter
    typed on HOME costs what it did. inside_q: what is typed; inside_maths: with signs in it, so its letters stay small */
 static int nother;                          /* V200SUBJ: how many rows "Other subjects" stands for (others_apart) */
+static bool only_others;                    /* ... or the whole list is theirs: nobody here takes any of what was found */
 static char const *inside_q = "";
 /* V200SUBJSEARCH: the lines found inside the pages, for NOTE0's rows */
 static note_hit_t notes[NNOTES];
@@ -3665,10 +3644,11 @@ static void search_title(char const *q)
 }
 /* V200HOLD: the rows on show keep their text (named, translated and cut once) */
 static struct { int i; char t[112]; } srow[POP_ROWS];
+static char row_all[176];                   /* V210GLIDE: the last one named, before it was cut */
 static char const *search_text(int i, int item, int n)
 {
     if(srow[i % POP_ROWS].i == i) return srow[i % POP_ROWS].t;
-    char t[96], cut[64];
+    char t[96];
     int open;
         if(i < symbol_list && !solve_pick) snprintf(t, sizeof t, "%s", symbol_text[i]);
         else if(item >= SCREEN0) snprintf(t, sizeof t, "%s", scope ? learn_row_name(item - SCREEN0) : screens[item - SCREEN0].label);     /* PFIX4 */
@@ -3732,18 +3712,20 @@ static char const *search_text(int i, int item, int n)
             gap = os_text_width(OSF_MENU, cw) > room ? strstr(cw, "  ") : NULL;
         }
     }
-    for(int k = gap ? (int)(gap - w) : 0; k > 4; k--) {
-        while(k > 4 && w[k - 1] == ' ') k--;
+    w = TR(w);
+    if((int)strlen(w) < (int)sizeof row_all) strcpy(row_all, w); else *row_all = 0;
+    if(gap && (gap = strstr(w, "  ")) && gap - w > 4) {
         snprintf(tw, sizeof tw, "%s", w);
-        snprintf(tw + k, sizeof tw - k, DOTS "%s", gap);
-        if(os_text_width(OSF_MENU, tw) <= room) { w = tw; break; }
+        tw[gap - w] = 0;
+        text_cut(tw, sizeof tw, OSF_MENU, tw, room - os_text_raw_width(OSF_MENU, gap));
+        size_t const at = strlen(tw);
+        snprintf(tw + at, sizeof tw - at, "%s", gap);
+        w = tw;
     }
-    char const *s = TR(fitted(w, cut, room));
+    char s[sizeof srow->t];
+    text_cut(s, sizeof s, OSF_MENU, w, room);
     char *o = srow[i % POP_ROWS].t;
-    size_t len = strlen(s);
-    if(len > sizeof srow->t - 1) len = sizeof srow->t - 1;
-    memcpy(o, s, len);
-    o[len] = 0;
+    strcpy(o, s);
     srow[i % POP_ROWS].i = i;
     return o;
 }
@@ -3778,6 +3760,22 @@ void catalog_fit_all(void)
     srow[0].i = -1;
 }
 #endif
+/* a line of a page, the words looked for in blue (on the lit row in bold) */
+static void marked(int x, int y, char const *t, bool lit)
+{
+    char part[420];
+    for(int at = 0, end = 0, len = (int)strlen(t); at < len; ) {
+        int const m = note_mark(t, at, &end), to = m < 0 ? len : m > at ? m : end;
+        bool const hit = m == at;
+        memcpy(part, t + at, (size_t)(to - at));
+        part[to - at] = 0;
+        os_text_raw(x, y, OSF_MENU, lit ? OS_WHITE : hit ? 0x001f : 0x8410, part);
+        if(lit && hit) os_text_raw(x + 1, y, OSF_MENU, OS_WHITE, part);
+        x += os_text_raw_width(OSF_MENU, part) + (lit && hit);
+        at = to;
+    }
+}
+static void marked_lit(int x, int y, char const *t) { marked(x, y, t, true); }
 /* row i of the list, k-th on show; its place is white */
 static uint16_t const *found_;              /* the list drawn */
 static void search_row(int i, int k, int item, int n, bool lit)
@@ -3786,23 +3784,28 @@ static void search_row(int i, int k, int item, int n, bool lit)
     if(lit) popup_row(y, true, false, false);
     int x = 44;
     if(item == NOTE_LINE) {                 /* V200SUBJSEARCH: the line, its words found in blue, as My files has it (on the lit row in bold) */
-        char t[120], part[120];
+        char t[420];
+        note_hit_t const *h = &notes[found_[i - 1] - NOTE0];
+        int const room = (n > POP_ROWS ? 340 : 344) - 44;
         if(lit) os_fill(OS_X + 31, OS_Y + y - 4, OS_X + POP_BAR_END, OS_Y + y - 4, OS_BLACK);
-        note_line(&notes[found_[i - 1] - NOTE0], t, sizeof t, (n > POP_ROWS ? 340 : 344) - 44);
-        for(int at = 0, end = 0, len = (int)strlen(t); at < len; ) {
-            int const m = note_mark(t, at, &end), to = m < 0 ? len : m > at ? m : end;
-            bool const hit = m == at;
-            memcpy(part, t + at, (size_t)(to - at));
-            part[to - at] = 0;
-            os_text_raw(OS_X + x, OS_Y + y - 2, OSF_MENU, lit ? OS_WHITE : hit ? 0x001f : 0x8410, part);
-            if(lit && hit) os_text_raw(OS_X + x + 1, OS_Y + y - 2, OSF_MENU, OS_WHITE, part);
-            x += os_text_raw_width(OSF_MENU, part) + (lit && hit);
-            at = to;
-        }
+        int const from = note_line(h, t, 120, room);
+        marked(OS_X + x, OS_Y + y - 2, t, lit);
+        if(!lit || !strstr(t, DOTS)) return;
+        note_line(h, t, sizeof t, 0);       /* V210GLIDE: all of it slides past, from where it is now */
+        char const was = t[from];
+        t[from] = 0;
+        int const before = from ? os_text_raw_width(OSF_MENU, t) - os_text_raw_width(OSF_MENU, DOTS) : 0;
+        t[from] = was;
+        SLIDE(slide_line)(OS_X + x, OS_Y + y - 2, OSF_MENU, OS_WHITE, t, room, before, ROW_UNDER, marked_lit);
         return;
     }
     if(with_pic(item)) { qpic_draw(item - SOLVE0, 34, y - 2, lit); x = PIC_TEXT; }
-    os_text_raw(OS_X + x, OS_Y + y, OSF_MENU, lit ? OS_WHITE : OS_BLACK, search_text(i, item, n));
+    char const *s = search_text(i, item, n);
+    os_text_raw(OS_X + x, OS_Y + y, OSF_MENU, lit ? OS_WHITE : OS_BLACK, s);
+    if(!lit || !strstr(s, DOTS)) return;
+    srow[i % POP_ROWS].i = -1;
+    search_text(i, item, n);
+    SLIDE(slide_line)(OS_X + x, OS_Y + y, OSF_MENU, OS_WHITE, row_all, (x == PIC_TEXT ? 342 : n > POP_ROWS ? 340 : 344) - x, 0, ROW_LIT, NULL);
 }
 static void draw_search(char const *q, uint16_t const *found, int n, int sel, int top)
 {
@@ -4097,7 +4100,7 @@ static int subject_first(char const *q, uint16_t *found, int n)
     if(!strcasecmp(q, "subjects")) return put_first(row_by_label("My Subjects"), found, n);      /* (the list itself, not "Change the Subject") */
     for(int other = 0; other < 2 && !put; other++)
         for(int s = NSJ - 1; s >= 0; s--)
-            if(subject_taken(s) != other && subject_named(s, q)) { n = put_first(SCI0 + SCISUB + s, found, n); put++; }
+            if(subject_taken(s) != other && subject_listed(s) && subject_named(s, q)) { n = put_first(SCI0 + SCISUB + s, found, n); put++; }
     return n;
 }
 /* Is this row of subjects nobody here takes? What GCSE Maths has is no other subject to somebody who takes A-level maths: 2, told only when there is
@@ -4118,6 +4121,7 @@ static char others_q[72];                   /* ... in the search for this */
 static int others_apart(char const *q, uint16_t *found, int n)
 {
     nother = 0;
+    only_others = false;
     if(!os_extras) return n;
     if(!other && !(other = malloc(OTHER_MAX * sizeof *other))) return n;
     if(strcmp(others_q, q)) others_on = false;
@@ -4130,8 +4134,119 @@ static int others_apart(char const *q, uint16_t *found, int n)
     if(k && !(others_on && nother)) { others_on = false; return k; }
     memcpy(found, other, (size_t)nother * sizeof *found);
     k = nother;
+    only_others = k && !others_on;
     nother = 0;
     return k;
+}
+#define SCI_ROW(it) ((it) >= SCI0 && (it) < HROW0)
+static char const *row_named(int it, char const **keys);
+#define PAIR(a, b) (1u << (((a) * 3 + (b)) & 31))      /* V200FMOPTS: a word's first two letters in one of 32 bits */
+/* V210FINDGCSE: GCSE Maths' tools to somebody with A-level maths who types what one is called ("rearrange formula"), whether or not that subject is
+   ticked: every word is a whole one of its name or of its first key words, what it is most often called. A word further back in them stays
+   with the others' (TRIANGLE, CURVE), and so does a tool of whose name A-level maths has one of its own */
+enum { CALLED = 4, NAMED_MOST = 2, OWN_FIRST = 5 };     /* so many key words, the fillers not counted; the most rows; A-level's first rows, which stay */
+static struct { uint32_t pairs; uint8_t keys, words; } *gcse_called;   /* a tool's words by their first two letters (0: not read yet), how long those key words are (0: not known yet), and its name's words */
+static int called_name, called_keys;        /* how many of the words are in each */
+static sci_row_t const *gcse_row(int i) { return (sci_row_t const *)sci_forms_of(sci_subject_of(&sci_gcse))->text + i; }     /* (in the core: the names are known without the file) */
+static int gcse_called1(int i, char const *q)
+{
+    sci_row_t const *f = gcse_row(i);
+    bool const name = find_in(f->name, (int)strlen(f->name), q, true) >= 2, keys = find_in(f->keys, gcse_called[i].keys, q, true) >= 2;
+    called_name += name;
+    called_keys += keys;
+    return name || keys ? 0 : 255;
+}
+/* the words of its name and those key words, a bit each: most tools have none that starts as q's do, and nothing more of them is looked at */
+static uint32_t gcse_pairs(int i)
+{
+    if(gcse_called[i].pairs) return gcse_called[i].pairs;
+    sci_row_t const *f = gcse_row(i);
+    char w[72];
+    char const *p = f->keys;
+    for(int k = 0; k < CALLED && next_word(&p, w); ) k += !stop_word(w);
+    int const n[2] = { (int)(p - f->keys), (int)strlen(f->name) };          /* (four words: far under 255) */
+    gcse_called[i].keys = (uint8_t)n[0];
+    for(p = f->name; next_word(&p, w); ) gcse_called[i].words += !stop_word(w);
+    uint32_t m = 0;
+    for(int part = 0; part < 2; part++) {
+        char const *s = part ? f->name : f->keys;
+        for(int k = 0; k < n[part]; k++) if(word_char(s[k]) && (!k || !word_char(s[k - 1]))) m |= PAIR(s[k] & 31, s[k + 1] & 31);
+    }
+    return gcse_called[i].pairs = m;
+}
+static bool gcse_room(void)
+{
+    if(!gcse_called) gcse_called = calloc((size_t)(sci_count() - sci_first(&sci_gcse)), sizeof *gcse_called);
+    return gcse_called != NULL;
+}
+/* between two keys: a few of them read ahead; false: all are */
+static bool gcse_ready(void)
+{
+    static int at;
+    int const all = sci_count() - sci_first(&sci_gcse);
+    if(at == all || !subject_maths() || !gcse_room()) return false;
+    for(int k = 0; k < 8 && at < all; k++) gcse_pairs(at++);
+    return at < all;
+}
+/* 0: its whole name is typed, with or without some of those key words (CHANGE THE SUBJECT OF THE FORMULA); 1: all the words are in the name; 2: in the
+   key words. 255: it isn't called that (some in each: TWO FORCES isn't Two Pressures, Ratios) */
+static int gcse_called_so(int i, char const *q)
+{
+    called_name = called_keys = 0;
+    if(words_score(gcse_called1, i, q) >= MISS) return 255;
+    return called_name >= gcse_called[i].words ? 0 : called_name >= wq.n ? 1 : called_keys >= wq.n ? 2 : 255;
+}
+static int gcse_named(char const *q, uint16_t *found, int n, bool behind)
+{
+    if(!os_extras || scope || others_on || strlen(q) < 3 || !subject_maths()) return n;
+    if(!gcse_room()) return n;
+    int const g = sci_first(&sci_gcse), all = sci_count() - g;
+    uint32_t const hit = words_hit;
+    uint16_t pick[NAMED_MOST];
+    int at[NAMED_MOST], k = 0, whole = 0, own = 0, to = 0;
+    bool const there = sci_there(sci_subject_of(&sci_gcse));
+    uint32_t need = 0;
+    char w[72];
+    if(!lang_cur) for(char const *p = q; next_word(&p, w); ) if(!stop_word(w)) need |= PAIR(w[0] & 31, w[1] & 31);     /* (in a language each word may be another one) */
+    for(int i = 0; i < all; i++) {
+        if(need & ~gcse_pairs(i)) continue;
+        int s = gcse_called_so(i, q), j = k;
+        if(s == 255) continue;
+        s *= 2 * APART;
+        if(there) s += sci_order(g + i);
+        if(k < NAMED_MOST) k++;
+        else if(at[--j] <= s) continue;
+        for(; j > 0 && at[j - 1] > s; j--) { at[j] = at[j - 1]; pick[j] = pick[j - 1]; }
+        at[j] = s;
+        pick[j] = (uint16_t)(SCI0 + g + i);
+    }
+    words_hit = hit;
+    if(!k) return n;
+    for(int i = 0; i < n; i++) {
+        int const it = found[i];
+        char const *keys, *l = SCI_ROW(it) ? NULL : row_named(it, &keys);
+        if(!l) continue;
+        bool const thing = (it >= SETROW0 && it < SCREEN0) || (it >= HROW0 && it < HROW0 + hs_nrows && hs_rows[it - HROW0].kind == HS_APP);
+        if(!thing && in_name(l, q)) return n;
+        bool has = true;
+        for(int j = 0; j < wq.n && has; j++) has = find_in(l, (int)strlen(l), wq.w[j], false) >= 2 || (keys && find_in(keys, (int)strlen(keys), wq.w[j], true) >= 2);
+        whole += has;
+    }
+    bool const called = at[0] < 2 * APART && !whole;            /* its name, and nothing else has all of it: the first */
+    if(at[0] >= 2 * APART && whole >= OWN_FIRST) return n;      /* (an everyday word of A-level maths) */
+    if(!there) { pick[0] = SCI0 + SCISUB + SJ_GCSE; k = 1; }    /* (not installed: the row that leads to where it says so, and how it gets there) */
+    if(behind) to = n;
+    else if(called) for(to = edx_rows; to < n && named_so(found[to], q); ) to++;
+    else for(; to < n && own < OWN_FIRST; to++) own += !(SCI_ROW(found[to]) && sci_whose(sci_index(found[to])) == SJ_GCSE);
+    for(int i = 0; i < k; i++) {
+        int was = 0;
+        while(was < n && found[was] != pick[i]) was++;
+        if(was < to) continue;
+        if(was == n) n++;
+        memmove(found + to + 1, found + to, (size_t)(was - to) * sizeof *found);
+        found[to++] = pick[i];
+    }
+    return n;
 }
 static int others_row(uint16_t *found, int n)
 {
@@ -4221,7 +4336,6 @@ static char const *row_named(int it, char const **keys)
     if(h >= 0) *keys = help_keys(h);
     return item_name(it) ? item_name(it) : item_label(it);
 }
-#define SCI_ROW(it) ((it) >= SCI0 && (it) < HROW0)
 static void rows_up(uint16_t *found, int to, int from, int n)      /* n rows at from go up to to */
 {
     for(; n--; to++, from++) {
@@ -4307,7 +4421,7 @@ static bool screen_open(cat_screen_t const *sc, cursor_t *c, bool *typed)
 static bool sci_pick(int picked)
 {
     int i = picked - SCI0, s = i - SCISUB;
-    return s < 0 ? sci_open(i) : s >= NSJ ? cs_open_any(s - NSJ) : subject_on(s) ? subjects[s].run() : subject_page_at(s);
+    return s < 0 ? sci_open(i) : s >= NSJ ? cs_open_any(s - NSJ) : subject_on(s) ? subject_run(s) : subject_page_at(s);
 }
 static int home_pick(int picked, cursor_t *c)
 {
@@ -4437,6 +4551,7 @@ static int row_has(int it, char const (*w)[32], int8_t const *stem, int k, bool 
     bool const element = !l && it >= ELEM0 && it < ELEM0 + 119;
     if(element) l = hs_elem_name(it - ELEM0);
     if(!l) return FULL;                     /* (a constant, a file: by its name) */
+    if(it >= SCI0 + SCISUB && it < SCI0 + SCISUB + NSJ) keys = subjects[it - SCI0 - SCISUB].keys;       /* (COMBINED SCIENCE: subject_first put it there) */
     for(int j = 0; j < k; j++) {
         int const n = stem[j] > 3 ? stem[j] : (int)strlen(w[j]);
         if(notes_asks(w[j])) continue;
@@ -4490,7 +4605,7 @@ static int topic_rows(char const *q, char const (*w)[32], int8_t const *stem, in
     }
     int at = scope ? n : 0, rows = 0;
     bool const titled = ntopics && notes[0].id >= 0 && in_name(notes_title(notes[0].src - NS_TOPIC, notes[0].id, false), q);
-    if(said >= 0 && ntopics && notes[0].id < 0) at = 0;
+    if(ntopics && ((said >= 0 && notes[0].id < 0) || only_others)) at = 0;        /* (a note of a subject taken, over the tools of one that isn't) */
     else if(!scope) {
         int r = 0;
         for(int some = 0; at < n && (r = row_has(found[at], mw, mstem, mk, titled)) && (r == FULL || some++ < (titled ? 2 : 5)); ) at++;
@@ -4555,7 +4670,7 @@ static bool topics_ready(void)
 static uint32_t note_sources(void)
 {
     uint32_t src = 0;
-    for(int i = 0; i < NS_SHEETS; i++) if(subject_taken(note_sj[i]) && subjects[note_sj[i]].there()) src |= 1u << i;
+    for(int i = 0; i < NS_SHEETS; i++) if(subject_taken(note_sj[i]) && subject_there(note_sj[i])) src |= 1u << i;
     return src | (uint32_t)(subject_maths() || subject_taken(SJ_GCSE)) << NS_SHEETS;
 }
 /* q has a word that is not one of the little ones (EXACT VALUES has none) */
@@ -4741,7 +4856,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); } }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home) n = gcse_named(q, found, n, false); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); } }
             else nother = 0;
             if(home && nq > 1 && !others_on) {   /* V200SUBJSEARCH (two letters: LN, pH; the subjects' own pages from three) */
                 if(search_ahead()) { fresh = true; continue; }
@@ -4766,7 +4881,7 @@ again:
         int mod = home ? shift ? 1 : amode == 2 ? 2 : 0 : 0;
         if(mod != home_mod) { home_mod = mod; cat_under = true; }
         if(!fresh) draw_search(q, found, n, sel, top);
-        if(home && !sc && nq && !fresh && os_extras) while(!search_ahead() && ((nq > 1 && note_ready(note_sources())) || topics_ready())) {}     /* V200SUBJSEARCH (V210NOTES: the topics are looked for from two letters on, so read behind the first) */
+        if(home && !sc && nq && !fresh && os_extras) while(!search_ahead() && ((nq > 1 && note_ready(note_sources())) || topics_ready() || (nq > 1 && gcse_ready()))) {}     /* V200SUBJSEARCH (V210NOTES: the topics are looked for from two letters on, so read behind the first) */
         int k = key_wait(), l = letter_of(k);
         if(home) {
             if(os_type_again()) amode = amode_was;
@@ -5147,7 +5262,6 @@ static char const *const solve_keys[XS_N] = {
     [XS_WAVE] = "sine cosine model wave period periodic amplitude revolution wheel tide height oscillate maximum minimum repeats daylight",
 };
 /* the first letters of type t's words, of its name's and of Edexcel's words: worked out once, they stay as they are with one board */
-#define PAIR(a, b) (1u << (((a) * 3 + (b)) & 31))      /* V200FMOPTS: a word's first two letters in one of 32 bits */
 static uint32_t const *type_firsts(int t)
 {
     static uint32_t const any[4] = { ~0u, ~0u, ~0u, ~0u };         /* (no memory: every type is looked at) */
@@ -5274,7 +5388,7 @@ int catalog_solve_pick(void (*behind)(void), int last)
             n = solve_fill(q);
             if(fill_cut || search_ahead()) continue;
             if(*q) n = begin_rows(q, found, n, catalog_solve_home ? BG_HOME : BG_TYPES);
-            if(*q || subject_maths()) n = others_row(found, others_apart(q, found, n));    /* V200SUBJ (with no A-level maths taken the whole list is what was asked for) */
+            if(*q || subject_maths()) { n = others_apart(q, found, n); if(catalog_solve_home) n = gcse_named(q, found, n, true); n = others_row(found, n); }    /* V200SUBJ (with no A-level maths taken the whole list is what was asked for) */
             else nother = 0;
             search_log(q, n);
             for(int i = 0; !*q && i < n; i++) if(found[i] == SOLVE0 + last) { sel = i; if(i && i + POP_ROWS <= n && FURTHER(found[i]) && !FURTHER(found[i - 1])) top = i; }     /* CRITSUBJECTSFIX: Further Maths' first is the top row, not under Large Data Set */

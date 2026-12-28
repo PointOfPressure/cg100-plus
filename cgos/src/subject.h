@@ -6,13 +6,15 @@
       level, the boards that have something of their own in it, its part, what opens it, the words that find it.
    2. Its icon: a drawing in tools/mksubjects.py, in the enum's order (none: .cell stays NULL and HOME has no icon for it).
    3. Its part: docs/ARCHITECTURE.md. A science also has its forms (sci.h).
+   One that has notes and no tools (GCSE Biology): 1 alone, with .there and .run NULL and its notes' file (notes_file) as its part. It has no icon of
+   its own, and while that file isn't there it is in no list at all, My Subjects neither: there is nothing an installer could add for it.
    A board is offered only where something follows it: a bit in .boards. A subject with one board says "Made for AQA" and asks nothing. */
 #ifndef SUBJECT_H
 #define SUBJECT_H
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { SJ_MATHS, SJ_FURTHER, SJ_BIO, SJ_CHEM, SJ_PHYS, SJ_CS, SJ_GCSE, NSJ };      /* (saved: SI_SUBJ + each; settings.h has room for NSJ_MAX) */
+enum { SJ_MATHS, SJ_FURTHER, SJ_BIO, SJ_CHEM, SJ_PHYS, SJ_CS, SJ_GCSE, SJ_GBIO, SJ_GCHEM, SJ_GPHYS, NSJ };      /* (saved: SI_SUBJ + each; settings.h has room for NSJ_MAX) */
 enum { BD_AQA, BD_EDEXCEL, BD_OCR, BD_MEI, BD_ALL, NBD };                          /* (saved) BD_ALL: every board's topics */
 /* A setting's value: 0 the file has none (carried over at the start), 1 not taken, 2 + board */
 #define SUBJ_NO 1
@@ -26,12 +28,15 @@ typedef struct {
     char const *file;               /* its part's */
     uint8_t boards;                 /* 1 << BD_*: those it follows. One: nothing to choose */
     bool gcse;                      /* its level; the others are A-levels */
-    bool (*there)(void);            /* its part is on the calculator */
-    bool (*run)(void);              /* its icon, its name in a search; true: HOME was pressed */
+    bool (*there)(void);            /* its part is on the calculator; NULL: it has only notes (ask subject_there) */
+    bool (*run)(void);              /* its icon, its name in a search; true: HOME was pressed; NULL: its notes (call subject_run) */
     char const *opens;              /* where run leads, in a search's row; NULL: its own screens */
 } subject_t;
 extern subject_t const subjects[NSJ];
 
+bool subject_there(int s);          /* what it opens is on the calculator */
+bool subject_run(int s);            /* ... opened; true: HOME was pressed */
+bool subject_listed(int s);         /* it has a row in My Subjects and is found by its name */
 bool subject_taken(int s);          /* ticked (the + on) */
 bool subject_on(int s);             /* ... and on the calculator: what lists and searches show */
 bool subject_maths(void);           /* A-level Maths is somebody's: taken, or Further Maths, which stands on it */
@@ -52,7 +57,7 @@ int subject_cells(void);
 bool subject_page(void);
 bool subject_page_at(int s);        /* ... with row s lit */
 /* ... and as a page of the tour: its rows; a key of its own: true when it was one */
-void subject_rows(int y0);
+void subject_rows(int y0);          /* seven at most, the lit one among them */
 bool subject_key(int k, void (*behind)(void));
 extern int subject_lit;             /* the lit row; NSJ: the tour's Next, below them */
 extern bool subject_next;           /* there is one */

@@ -46,7 +46,7 @@ static bool typing;
 static uint8_t let[26];                 /* the letters in the functions on, the moving one first */
 static int nlet;
 
-bool eq_types_something(int k);         /* equation.c: a key that types */
+bool eq_types_something(int k);         /* popup.c: a key that types */
 static void put(int x, int y, osfont_t f, uint16_t c, char const *s) { os_text(FR_X + x, FR_Y + y, f, c, s); }
 static bool on(int i) { return gt_fn[i].on && !m2_empty(gt_fn[i].e); }
 /* the one function on; -1: more */
