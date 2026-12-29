@@ -37,13 +37,13 @@ Add aqueous sodium hydroxide dropwise, then in excess. Use a fresh sample for th
 
 | Ion | With NaOH, dropwise | In excess NaOH |
 |---|---|---|
-| Cu²⁺ | Blue precipitate | Insoluble |
+| Cu²⁺ | Pale blue precipitate | Insoluble |
 | Fe²⁺ | Green precipitate | Insoluble |
 | Fe³⁺ | Brown precipitate | Insoluble |
-| Mn²⁺ | Pale brown precipitate | Insoluble |
+| Mn²⁺ | Pale brown precipitate (darkens in air) | Insoluble |
 | Cr³⁺ | Grey-green precipitate | Dissolves to a dark green solution |
 
-With aqueous ammonia, Cu²⁺ gives a pale blue precipitate that dissolves in excess ammonia to a deep blue solution. Cr³⁺ gives a grey-green precipitate which dissolves in excess ammonia to a violet solution. The other listed metal hydroxides remain insoluble in excess ammonia.
+With aqueous ammonia, Cu²⁺ gives a pale blue precipitate that dissolves in excess ammonia to a deep blue solution. Cr³⁺ gives a grey-green precipitate which dissolves in excess ammonia to a purple solution. Mn²⁺ gives an off-white to pale-brown precipitate that darkens in air. The other listed metal hydroxides remain insoluble in excess ammonia.
 
 ## Write the ionic equation
 find: ionic equation for precipitation of metal hydroxide, silver halide, barium sulfate
@@ -64,5 +64,3 @@ find: sequence of tests unknown salt carbonate sulfate halide
 2. On a fresh portion, acidify and test for sulfate with Ba²⁺.
 3. On another fresh portion, acidify with nitric acid and test for halides with AgNO₃; use ammonia to distinguish them.
 4. Test cations separately with NaOH and, where needed, excess ammonia.
-
-[OCR transition-metal reactions](note:ocr-5.3.1)
