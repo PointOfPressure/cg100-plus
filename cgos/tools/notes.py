@@ -53,7 +53,7 @@ class Note:
         while self.lines and not self.lines[-1].strip():
             self.lines.pop()
         has = SUBJECTS.get(self.subject, BOARDS)
-        self.boards = (' '.join(self.head['boards'])).replace(',', ' ').split() or has
+        self.boards = (' '.join(self.head['boards'])).replace(',', ' ').split() or (['aqa'] if self.subject in ('biology', 'chemistry', 'physics') else has)
         for b in self.boards:
             if b not in has:
                 self.wrong.append('boards: %s has no board "%s"' % (self.subject, b))
