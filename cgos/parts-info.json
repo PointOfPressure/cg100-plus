@@ -65,7 +65,7 @@
   },
   "CGBIO.CGP": {
    "title": "Biology",
-   "about": "Biology on HOME: AQA A-level (7402)",
+   "about": "Biology on HOME: AQA (7402) and OCR A (H420) A-level",
    "default": true,
    "required": false,
    "needs": [
@@ -74,12 +74,13 @@
    "subject": "biology",
    "level": "A-level",
    "boards": [
-    "aqa"
+    "aqa",
+    "ocr"
    ]
   },
   "CGCHEM.CGP": {
    "title": "Chemistry",
-   "about": "Chemistry on HOME: AQA A-level (7405)",
+   "about": "Chemistry on HOME: AQA (7405) and OCR A (H432) A-level",
    "default": true,
    "required": false,
    "needs": [
@@ -88,12 +89,13 @@
    "subject": "chemistry",
    "level": "A-level",
    "boards": [
-    "aqa"
+    "aqa",
+    "ocr"
    ]
   },
   "CGPHYS.CGP": {
    "title": "Physics",
-   "about": "Physics on HOME: AQA A-level (7408)",
+   "about": "Physics on HOME: AQA (7408) and OCR A (H556) A-level",
    "default": true,
    "required": false,
    "needs": [
@@ -102,7 +104,8 @@
    "subject": "physics",
    "level": "A-level",
    "boards": [
-    "aqa"
+    "aqa",
+    "ocr"
    ]
   },
   "CGGCSE.CGP": {
