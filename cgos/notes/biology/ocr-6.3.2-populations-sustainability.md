@@ -66,5 +66,3 @@ For an evaluation:
 + Consider effects on biodiversity and the habitat.
 + Weigh economic and social benefits against ecological costs.
 + Use monitoring data to judge whether the method is working.
-
-[Populations and sampling](note:3.7.4b)
