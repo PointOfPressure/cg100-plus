@@ -3,7 +3,7 @@ group: ocr Populations and sustainability
 boards: ocr
 find: carrying capacity, limiting factors, population size, predator prey cycles, interspecific competition, intraspecific competition, conservation preservation, sustainable fishing, sustainable forestry, ecosystem management
 
-# Populations and Sustainability
+# Population Sustainability
 
 A population is all organisms of one species in an area. Its size changes with **births, deaths, immigration and emigration**. The environment limits how large it can become.
 
