@@ -14,6 +14,10 @@ This report tracks CG100+ note coverage for OCR A Biology (H420), Chemistry (H43
 | Physics | 3.4 | `cgos/notes/physics/ocr-3.4-materials.md` | Springs, force–extension graphs, stress, strain, Young modulus and material behaviour |
 | Physics | 4.1.2 | `cgos/notes/physics/ocr-4.1.2-drift-velocity.md` | Mean drift velocity, current equation and charge-carrier density |
 
+| Biology | Practical endorsement | `cgos/notes/biology/ocr-practical-endorsement.md` | PAG 1–12, CPAC competencies, practical planning and evaluation |
+| Chemistry | Practical endorsement | `cgos/notes/chemistry/ocr-practical-endorsement.md` | PAG 1–12, CPAC competencies, quantitative, synthesis, kinetics and electrochemistry skills |
+| Physics | Practical endorsement | `cgos/notes/physics/ocr-practical-endorsement.md` | PAG 1–12, CPAC competencies, measurement, uncertainty and investigation skills |
+
 ## Still to audit
 
 - **Biology:** all of Modules 2–5 and remaining Module 6 topics; Module 1 practical skills and the OCR PAG requirements.
