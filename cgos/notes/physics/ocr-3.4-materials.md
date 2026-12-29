@@ -70,5 +70,3 @@ find: choose a material based on stress strain properties
 + Use the graph to identify the relevant behaviour.
 + State whether deformation must be elastic or whether permanent deformation is acceptable.
 + Compare the material's measured properties, not just its name.
-
-[Young modulus practical](note:3.4.2.2)
