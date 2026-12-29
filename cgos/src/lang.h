@@ -57,6 +57,7 @@ int lang_os(void);                      /* the OS's own language, -1 unknown */
 
 /* V200LANGTEXT: CG100+'s own words, from the language's file (lang_own.c). NULL: none (yet) */
 char const *lang_own(char const *en, int lang);
+char const *lang_our_sense(char const *s);
 char const *lang_short(char const *en); /* a name's short form for a row of a list, its entry "name (list)"; NULL: none */
 bool lang_own_load(int l);              /* false: no file, or not a whole one */
 bool lang_own_there(void);

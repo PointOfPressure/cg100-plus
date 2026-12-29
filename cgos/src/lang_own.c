@@ -283,7 +283,8 @@ static char const *fill(int i, char const *s, int n)
             char w[96];
             memcpy(w, at[h], (size_t)len[h]);
             w[len[h]] = 0;
-            char const *os = lang_os_word(w);
+            char const *os = lang_our_sense(w);
+            if(!os) os = lang_os_word(w);
             int m = os ? (int)strlen(os) : -1;
             if(os && m < OUT - 2 - k) { memcpy(o + k, os, (size_t)m); k += m; continue; }
             /* (whole() asks for other blocks: t's own may go) */
@@ -371,7 +372,8 @@ static char const *labelled(char const *en, int n, int lang)
         int k = l;
         while(k && w[k - 1] == ' ') w[--k] = 0;
         if(!wordy(w, k)) continue;
-        char const *t = lang_os_word(w), *r = e + 1;
+        char const *t = lang_our_sense(w), *r = e + 1;
+        if(!t) t = lang_os_word(w);
         if(!t) t = lang_own(w, lang);
         if(!t && lang_joins(r)) t = w;          /* ("Solutions" is French as well; the "or" after it is not) */
         if(!t) continue;
