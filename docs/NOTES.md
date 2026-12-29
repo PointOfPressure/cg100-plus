@@ -11,6 +11,11 @@ Check a note, or a folder, and get a picture of every screen of it:
 It prints what is wrong with the line's number, and writes cgos/notes/build/SUBJECT-NAME.png. **Look at the picture.** More: --cover (the answers
 covered), --theme OLED, --theme Amber, --letters small, --letters large, --board edexcel, --no-picture. WRONG must be mended. A WARNING is only worth a look.
 
+
+## OCR A
+
+Biology (H420), Chemistry (H432) and Physics (H556) can be selected as OCR A subjects. Existing AQA notes remain AQA-only by default: matching-looking topic numbers are not proof that a note covers the OCR specification. To share a note, add `boards: aqa, ocr` only after checking every learning outcome and practical requirement against both specifications. For OCR-only material, use `boards: ocr` and OCR module/topic references in `ref:` and `group:`. Do not change the default board list for existing science notes to make them appear complete for OCR.
+
 ## Rules
 
 - **The top answers.** What stands before the first ## is about one screen: the answer to the question most people open the page with. The detail is
@@ -29,9 +34,9 @@ covered), --theme OLED, --theme Amber, --letters small, --letters large, --board
 |---|---|---|
 | cgos/notes/maths | A-level Maths | aqa, edexcel |
 | cgos/notes/further | Further Maths | aqa, edexcel, ocr, mei |
-| cgos/notes/biology | Biology | aqa |
-| cgos/notes/chemistry | Chemistry | aqa |
-| cgos/notes/physics | Physics | aqa |
+| cgos/notes/biology | Biology | aqa (OCR topics must be explicitly mapped) |
+| cgos/notes/chemistry | Chemistry | aqa (OCR topics must be explicitly mapped) |
+| cgos/notes/physics | Physics | aqa (OCR topics must be explicitly mapped) |
 | cgos/notes/computing | Computer Science | aqa |
 | cgos/notes/gcse | GCSE Maths (Higher) | aqa, edexcel |
 | cgos/notes/gcsebio | GCSE Biology (Higher; Combined Science marked) | aqa |
