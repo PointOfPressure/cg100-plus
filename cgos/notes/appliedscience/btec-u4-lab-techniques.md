@@ -29,7 +29,11 @@ $$magnification=eyepiece\ magnification*objective\ magnification$$
 
 Fieldwork can investigate distribution or abundance. Sampling should be systematic or random as appropriate, use a suitable sample size and avoid bias. Quadrat and transect approaches answer different ecological questions.
 
-A cooling curve plots temperature against time as a substance loses thermal energy. A plateau or change in gradient can indicate a phase change, when energy is transferred without a temperature change. Record at regular intervals and keep the mass, container and surroundings controlled.
+A cooling curve plots temperature against time as a substance loses thermal energy. A plateau or change in gradient can indicate a phase change, when energy is transferred without a temperature change. Record at regular intervals and keep the mass, container and surroundings controlled. When heating a liquid, the energy transferred can be related to mass, specific heat capacity and temperature change:
+
+$E=mcΔθ$
+
+Use mass in kg, specific heat capacity in J kg⁻¹ °C⁻¹ and temperature change in °C to obtain energy in joules. For a fair comparison, keep the electrical input and insulation conditions controlled.
 
 Electrical investigations may determine resistance or resistivity. For a uniform wire:
 
