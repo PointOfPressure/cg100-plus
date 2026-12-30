@@ -31,7 +31,7 @@ The notes include revision material for both optional units because a learner ma
 
 | Unit | Revision topics |
 |---:|---|
-| 1 | Cell ultrastructure; specialised cells and tissues; Gram-positive and Gram-negative bacteria; cell transport; surface-area-to-volume ratio; homeostasis; biological molecules; nucleic acids; biochemical tests |
+| 1 | Cell ultrastructure; specialised cells and tissues; Gram-positive and Gram-negative bacteria; microscopy and magnification calculations; cell transport; surface-area-to-volume ratio; homeostasis; protein structure and enzyme kinetics; biological molecules; nucleic acids; biochemical tests |
 | 2 | Atomic structure, periodicity and bonding; energetics, kinetics, equilibrium, mole calculations and organic chemistry |
 | 3 | Waves and optics; motion, forces, accelerometers and electrical circuits |
 | 4 | Solution preparation, titration, chromatography, colorimetry, microscopy, cooling curves, circuits, calibration and laboratory practice |
