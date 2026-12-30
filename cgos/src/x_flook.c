@@ -1029,7 +1029,7 @@ fv_look_t const *xl_flook(int t)
     case XS_MAIR: return &air_look;
     case XS_MSAY: return &say_look;
     }
-    return NULL;
+    return lk_fpure(t);
 }
 void xl_fdraw(int t, fp_t const *p)
 {

@@ -24013,3 +24013,201 @@ For parts of a circle, with angles in radians	Partes de um círculo, ângulos em
 Radius 5, angle 1.2. Find the arc and the area	Raio 5, ângulo 1.2. Ache o arco e a área
 Perimeter of the sector	Perímetro do setor
 The arc and two radii	O arco e dois raios
+Complex numbers: modulus, argument, sums, products	Vazio: não há mais linhas
+For work with one or two complex numbers	Complexos: módulo, argumento, somas, produtos
+z=3+4i, w=1-2i. Find z/w	Para um ou dois números complexos
+First number	z=3+4i, w=1-2i. Ache z/w
+Such as 2+3i or 3e^(iπ/4)	Primeiro número
+Empty: only one number	Como 2+3i ou 3e^(iπ/4)
+What to find	Achar
+In Z and W, such as Z/W. Conjg(Z) is z*	O que achar
+|z|, arg z	Em Z e W, como Z/W. Conjg(Z) é z*
+Solves an equation with complex numbers	abs z, arg z
+For roots of z, or two equations in z and w	Resolve uma equação com complexos
+Solve z^3=-8i	Para raízes de z, ou duas equações
+In Z, with W for z*: such as Z^6=-64	Resolva z^3=-8i
+One the question gives, such as 1+2i	Em Z, com W para z*: como Z^6=-64
+Second equation	Uma que a pergunta dá, como 1+2i
+Two unknowns: Z, W, with U for z*, V for w*	Segunda equação
+The corners of a regular polygon on an Argand diagram	Duas incógnitas: Z, W, U é z*, V é w*
+For one corner given, find the others	Vértices de um polígono regular em Argand
+A square centred at 0 has a corner 1+i	Dado um vértice, ache os outros
+5 for a pentagon, 6 for a hexagon	Quadrado centrado em 0 com vértice 1+i
+As a complex number, such as 2+i	5 para pentágono, 6 para hexágono
+As a complex number. Empty: 0	Como número complexo, como 2+i
+Draws loci on an Argand diagram	Como número complexo. Vazio: 0
+For |z-a|=r, arg(z-a) and regions	Desenha lugares no plano de Argand
+Show |Z-2|=3 and arg Z=π/4	Para abs(z-a)=r, arg(z-a) e regiões
+First locus	Lugar 1
+In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	Primeiro lugar
+Second locus	Lugar 2
+Where they meet, or the region with both	Segundo lugar
+Works out sums, products, determinants and inverses	Onde se cruzam, ou a região com ambos
+For questions on one or two matrices	Somas, produtos, determinantes e inversas
+M has rows 2,1 and 1,3. Find its inverse	Para perguntas sobre uma ou duas matrizes
+M: row 1	M tem linhas 2,1 e 1,3. Ache a inversa
+Commas between, such as 2,1	M: linha 1
+M: row 2	Com vírgulas, como 2,1
+Empty: no more rows	M: linha 2
+M: row 3	M: linha 3
+N: row 1	N: linha 1
+A second matrix, or a shape: (0,0),(1,0)	Segunda matriz, ou figura: (0,0),(1,0)
+N: row 2	N: linha 2
+N: row 3	N: linha 3
+How three planes meet	Como três planos se cruzam
+For three equations in x, y and z	Para três equações em x, y e z
+x+y+z=3, x-y=0 and 2x+z=3	x+y+z=3, x-y=0 e 2x+z=3
+First plane	Primeiro plano
+In x, y, z as printed, letters allowed	Em x, y, z, como está; aceita letras
+Second plane	Segundo plano
+Third plane	Terceiro plano
+Lines, planes and points in three dimensions	Retas, planos e pontos em 3D
+For angles, distances and where they meet	Ângulos, distâncias e interseções
+A(1,0,2), B(3,1,0). Find the line AB	A(1,0,2), B(3,1,0). Ache a reta AB
+With commas, such as (1,0,-2)	Com vírgulas, como (1,0,-2)
+With commas	Com vírgulas
+A vector	Um vetor
+Such as (2,-1,3) or 2i-j+3k	Como (2,-1,3) ou 2i-j+3k
+First line	Primeira reta
+Second line	Segunda reta
+Written like the first	Escrita como a primeira
+In x, y, z, such as 2x-y+3z=4	Em x, y, z, como 2x-y+3z=4
+With A and B: their plane and triangle	Com A e B: o plano e o triângulo
+Sine or cosine of angle	Seno ou cosseno do ângulo
+To find a letter, such as cos(60)	Para achar uma letra, como cos(60)
+The vector product and what comes from it	O produto vetorial e o que dele sai
+For areas, volumes and normals	Para áreas, volumes e normais
+u=(2,1,0), v=(1,0,3). Find u×v	u=(2,1,0), v=(1,0,3). Ache u×v
+First vector	Primeiro vetor
+With commas, letters allowed: (A,0,1)	Com vírgulas; aceita letras: (A,0,1)
+Second vector	Segundo vetor
+Given value of u×v	Valor dado de u×v
+To find the letters	Para achar as letras
+Third vector	Terceiro vetor
+For volumes and triple products	Para volumes e produtos triplos
+A curve given by r and θ: its shape and area	Curva dada por r e θ: forma e área
+For polar curves, tangents and areas	Para curvas polares, tangentes e áreas
+r=1+cos θ. Find the area inside	r=1+cos θ. Ache a área interior
+Equation of the curve	Equação da curva
+In θ (SHIFT 2), or in x and y as printed	Em θ (SHIFT 2), ou em x e y como está
+From angle	Ângulo inicial
+In radians. Empty: 0	Em radianos. Vazio: 0
+To angle	Ângulo final
+In radians. Empty: 2π	Em radianos. Vazio: 2π
+Proof by induction that a number always divides	Prova por indução de divisibilidade
+For prove that f(n) is divisible by a number	Para provar que f(n) é divisível por
+Prove 8^n-3^n is divisible by 5	Prove que 8^n-3^n é divisível por 5
+In N (ALPHA 8), such as 8^N-3^N	Em N (ALPHA 8), como 8^N-3^N
+The number that divides it	O número que o divide
+Proof by induction of a formula for a sum	Prova por indução de uma soma
+For prove that a series adds up to a formula	Para provar que uma série soma a fórmula
+Prove 1+2+...+n is n(n+1)/2	Prove 1+2+...+n = n(n+1)/2
+Term being added	Termo somado
+In R (ALPHA 6), such as R(R+1)	Em R (ALPHA 6), como R(R+1)
+Formula for the sum	Fórmula da soma
+Up to n, in N (ALPHA 8)	Até n, em N (ALPHA 8)
+Proof by induction of a power of a matrix	Prova por indução de uma potência de M
+For prove the formula for M to the power n	Para provar a fórmula de M elevada a n
+M has rows 1,1 and 0,1. Prove M^n	M tem linhas 1,1 e 0,1. Prove M^n
+Commas between	Com vírgulas
+M^n: row 1	M^n: linha 1
+The formula, in N (ALPHA 8): 2^N,0	A fórmula, em N (ALPHA 8): 2^N,0
+M^n: row 2	M^n: linha 2
+In N, commas between	Em N, com vírgulas
+M^n: row 3	M^n: linha 3
+Proof by induction of an nth term formula	Prova por indução do termo geral
+For a sequence given by its next term	Para uma sequência dada pelo próximo
+u1=1, next=2u+1. Prove u(n)=2^n-1	u1=1, próx.=2u+1. Prove u(n)=2^n-1
+The value given	O valor dado
+From U, the one before: 3U+2	A partir de U, o anterior: 3U+2
+nth term to prove	Termo geral a provar
+Proof by induction of the nth derivative	Prova por indução da derivada n-ésima
+For prove a formula for the nth derivative	Para provar a fórmula da derivada n
+Prove for the nth derivative of xe^x	Prove a derivada n-ésima de xe^x
+The function that is differentiated	A função que se deriva
+Formula to prove	Fórmula a provar
+The nth derivative, in N and x	A derivada n-ésima, em N e x
+Adds up a series, often by differences	Soma uma série, muitas vezes por diferenças
+For a sum from r=1 to n	Para uma soma de r=1 a n
+Sum 1/(r(r+1)) from 1 to n	Some 1/(r(r+1)) de 1 a n
+After the \xce\xa3, in R (ALPHA 6)	Depois do Σ, em R (ALPHA 6)
+First value of r	Primeiro valor de r
+Below the \xce\xa3. Empty: 1	Abaixo do Σ. Vazio: 1
+Last value of r	Último valor de r
+Above the \xce\xa3. Empty: n	Acima do Σ. Vazio: n
+Value to go past	Valor a ultrapassar
+Finds the least n. Empty: not asked	Acha o menor n. Vazio: não pedido
+Sums C and S together using C+iS	Soma C e S juntos com C+iS
+For series of cos or sin of multiple angles	Séries de cos ou sin de ângulos múltiplos
+Sum (1/2)^r cos(rθ) for ever	Some (1/2)^r cos(rθ) até o infinito
+Term of C or S	Termo de C ou S
+In R from 0 and θ: (1/2)^R cos(Rθ)	Em R desde 0 e θ: (1/2)^R cos(Rθ)
+Empty: 0	Vazio: 0
+Such as N. Empty: goes on for ever	Como N. Vazio: até o infinito
+Maclaurin series, and estimates from it	Séries de Maclaurin e estimativas
+For a function as powers of x	Para uma função em potências de x
+Expand ln(1+x) up to x^3	Desenvolva ln(1+x) até x^3
+What is to be expanded	O que se desenvolve
+Highest power	Maior potência
+2 for up to x². Empty: first 3 terms	2: até x². Vazio: 3 primeiros termos
+3 terms	3 termos
+Its value there and the percentage error	O valor ali e o erro percentual
+Number to estimate	Número a estimar
+Such as ln(1.1): finds which x to use	Como ln(1.1): acha qual x usar
+Roots of a polynomial without solving it	Raízes de um polinômio sem o resolver
+For sums, products and new equations	Para somas, produtos e novas equações
+x^3-4x^2+7x-2=0 has roots a, b, c	x^3-4x^2+7x-2=0 tem raízes a, b, c
+In x or Z, letters allowed	Em x ou Z; aceita letras
+Its roots as written	As raízes como são escritas
+Such as A,B,A+B, if the question names them	Como A,B,A+B, se a pergunta as nomeia
+A root of new equation	Uma raiz da nova equação
+Such as 2A-1: finds that equation	Como 2A-1: acha essa equação
+Sum to find	Soma a achar
+Over the roots, such as 1/A+1/B+1/C	Sobre as raízes, como 1/A+1/B+1/C
+Fact about the roots	Dado sobre as raízes
+Such as A+B=4	Como A+B=4
+Solves a linear differential equation	Resolve uma equação diferencial linear
+For first and second order equations	Equações de primeira e segunda ordem
+y''-3y'+2y=0 with y=1 and y'=0 at x=0	y''-3y'+2y=0, y=1, y'=0 em x=0
+Letters used	Letras usadas
+The question's letters for the rate	As letras da pergunta para a derivada
+Times the second rate	Fator da segunda derivada
+What multiplies it. Empty: not there	O que a multiplica. Vazio: ausente
+Times the first rate	Fator da primeira derivada
+What multiplies dy/dx. Empty: not there	O que multiplica dy/dx. Vazio: ausente
+Times y	Fator de y
+What multiplies y. Empty: not there	O que multiplica y. Vazio: ausente
+The terms without y or rates. Empty: 0	Termos sem y nem derivadas. Vazio: 0
+Empty: general solution	Vazio: solução geral
+Start: y	Inicial: y
+Its value at that x	O valor nesse x
+Start: dy/dx	Inicial: dy/dx
+The rate at that x	A derivada nesse x
+If it says what y does far out	Se diz o que y faz ao longe
+With the start values filled in	Com os valores iniciais usados
+Two linked differential equations	Duas equações diferenciais ligadas
+For dx/dt and dy/dt that use each other	Para dx/dt e dy/dt que se usam
+dx/dt=3x-2y and dy/dt=2x-y	dx/dt=3x-2y e dy/dt=2x-y
+Rate of x	Derivada de x
+In x and Y, letters allowed: KX-AY	Em x e Y; aceita letras: KX-AY
+Rate of y	Derivada de y
+In x and Y	Em x e Y
+Find values at time	Achar valores no tempo
+x and y at that time	x e y nesse instante
+Integrals, mean values and volumes of revolution	Integrais, médias e volumes de revolução
+For area, mean, RMS or volume	Para área, média, RMS ou volume
+Volume when y=x² from 0 to 2 turns about x	Volume de y=x² de 0 a 2 em torno de x
+What the question asks for	O que a pergunta pede
+In x. About the y-axis: x in terms of Y	Em x. Em torno de y: x em função de Y
+Lower limit. Empty: with +c	Limite inferior. Vazio: com +c
+Upper limit. Empty: infinity	Limite superior. Vazio: infinito
+If it is given: finds a letter	Se for dado: acha uma letra
+de Moivre: multiple angles and powers of sin and cos	de Moivre: ângulos múltiplos e potências
+For express sin 5θ in powers, or the reverse	Para escrever sin 5θ em potências ou o inverso
+Express cos 3θ in powers of cos θ	Escreva cos 3θ em potências de cos θ
+What to rewrite	O que reescrever
+sin^3 θ or sin 5θ, say	sin^3 θ ou sin 5θ, por exemplo
+Solves or proves with sinh, cosh and tanh	Resolve ou prova com sinh, cosh e tanh
+For hyperbolic equations and identities	Equações e identidades hiperbólicas
+Solve cosh x = 3	Resolva cosh x = 3
+As printed. An identity is proved	Como está impresso. A identidade é provada

@@ -23824,3 +23824,201 @@ For parts of a circle, with angles in radians	Delen van een cirkel, hoeken in ra
 Radius 5, angle 1.2. Find the arc and the area	Straal 5, hoek 1.2. Bepaal boog en oppervlakte
 Perimeter of the sector	Omtrek van de sector
 The arc and two radii	De boog en twee stralen
+Complex numbers: modulus, argument, sums, products	Leeg: geen rijen meer
+For work with one or two complex numbers	Complexe getallen: modulus, argument, rekenen
+z=3+4i, w=1-2i. Find z/w	Voor een of twee complexe getallen
+First number	z=3+4i, w=1-2i. Bepaal z/w
+Such as 2+3i or 3e^(iπ/4)	Eerste getal
+Empty: only one number	Zoals 2+3i of 3e^(iπ/4)
+What to find	Zoek
+In Z and W, such as Z/W. Conjg(Z) is z*	Wat je zoekt
+|z|, arg z	In Z en W, zoals Z/W. Conjg(Z) is z*
+Solves an equation with complex numbers	abs z, arg z
+For roots of z, or two equations in z and w	Lost een vergelijking met complexe op
+Solve z^3=-8i	Voor wortels van z, of twee vergelijkingen
+In Z, with W for z*: such as Z^6=-64	Los z^3=-8i op
+One the question gives, such as 1+2i	In Z, met W voor z*: zoals Z^6=-64
+Second equation	Een die gegeven is, zoals 1+2i
+Two unknowns: Z, W, with U for z*, V for w*	Tweede vergelijking
+The corners of a regular polygon on an Argand diagram	Twee onbekenden: Z, W, U is z*, V is w*
+For one corner given, find the others	Hoekpunten van een regelmatige veelhoek
+A square centred at 0 has a corner 1+i	Eén hoekpunt gegeven, zoek de andere
+5 for a pentagon, 6 for a hexagon	Vierkant rond 0 met een hoekpunt 1+i
+As a complex number, such as 2+i	5 voor een vijfhoek, 6 voor een zeshoek
+As a complex number. Empty: 0	Als complex getal, zoals 2+i
+Draws loci on an Argand diagram	Als complex getal. Leeg: 0
+For |z-a|=r, arg(z-a) and regions	Tekent meetkundige plaatsen (Argand)
+Show |Z-2|=3 and arg Z=π/4	Voor abs(z-a)=r, arg(z-a) en gebieden
+First locus	Plaats 1
+In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	Eerste plaats
+Second locus	Plaats 2
+Where they meet, or the region with both	Tweede plaats
+Works out sums, products, determinants and inverses	Waar ze snijden, of het gebied
+For questions on one or two matrices	Sommen, producten, determinanten, inversen
+M has rows 2,1 and 1,3. Find its inverse	Voor vragen over een of twee matrices
+M: row 1	M heeft rijen 2,1 en 1,3. Inverse?
+Commas between, such as 2,1	M: rij 1
+M: row 2	Met komma's, zoals 2,1
+Empty: no more rows	M: rij 2
+M: row 3	M: rij 3
+N: row 1	N: rij 1
+A second matrix, or a shape: (0,0),(1,0)	Tweede matrix, of een figuur: (0,0),(1,0)
+N: row 2	N: rij 2
+N: row 3	N: rij 3
+How three planes meet	Hoe drie vlakken elkaar snijden
+For three equations in x, y and z	Voor drie vergelijkingen in x, y en z
+x+y+z=3, x-y=0 and 2x+z=3	x+y+z=3, x-y=0 en 2x+z=3
+First plane	Eerste vlak
+In x, y, z as printed, letters allowed	In x, y, z zoals gedrukt; letters mogen
+Second plane	Tweede vlak
+Third plane	Derde vlak
+Lines, planes and points in three dimensions	Lijnen, vlakken en punten in 3D
+For angles, distances and where they meet	Hoeken, afstanden en snijpunten
+A(1,0,2), B(3,1,0). Find the line AB	A(1,0,2), B(3,1,0). Bepaal lijn AB
+With commas, such as (1,0,-2)	Met komma's, zoals (1,0,-2)
+With commas	Met komma's
+A vector	Een vector
+Such as (2,-1,3) or 2i-j+3k	Zoals (2,-1,3) of 2i-j+3k
+First line	Eerste lijn
+Second line	Tweede lijn
+Written like the first	Geschreven als de eerste
+In x, y, z, such as 2x-y+3z=4	In x, y, z, zoals 2x-y+3z=4
+With A and B: their plane and triangle	Met A en B: hun vlak en driehoek
+Sine or cosine of angle	Sinus of cosinus van de hoek
+To find a letter, such as cos(60)	Om een letter te vinden, zoals cos(60)
+The vector product and what comes from it	Het uitwendig product en wat eruit volgt
+For areas, volumes and normals	Voor oppervlaktes, volumes en normalen
+u=(2,1,0), v=(1,0,3). Find u×v	u=(2,1,0), v=(1,0,3). Bepaal u×v
+First vector	Eerste vector
+With commas, letters allowed: (A,0,1)	Met komma's, letters mogen: (A,0,1)
+Second vector	Tweede vector
+Given value of u×v	Gegeven waarde van u×v
+To find the letters	Om de letters te vinden
+Third vector	Derde vector
+For volumes and triple products	Voor volumes en tripelproducten
+A curve given by r and θ: its shape and area	Kromme met r en θ: vorm en oppervlakte
+For polar curves, tangents and areas	Voor poolkrommen, raaklijnen en opp
+r=1+cos θ. Find the area inside	r=1+cos θ. Bepaal de oppervlakte erin
+Equation of the curve	Vergelijking van de kromme
+In θ (SHIFT 2), or in x and y as printed	In θ (SHIFT 2), of in x en y
+From angle	Beginhoek
+In radians. Empty: 0	In radialen. Leeg: 0
+To angle	Eindhoek
+In radians. Empty: 2π	In radialen. Leeg: 2π
+Proof by induction that a number always divides	Bewijs met inductie van deelbaarheid
+For prove that f(n) is divisible by a number	Voor: bewijs dat f(n) deelbaar is door
+Prove 8^n-3^n is divisible by 5	Bewijs dat 8^n-3^n deelbaar is door 5
+In N (ALPHA 8), such as 8^N-3^N	In N (ALPHA 8), zoals 8^N-3^N
+The number that divides it	Het getal dat erop deelt
+Proof by induction of a formula for a sum	Bewijs met inductie van een somformule
+For prove that a series adds up to a formula	Voor: bewijs de somformule van een reeks
+Prove 1+2+...+n is n(n+1)/2	Bewijs 1+2+...+n = n(n+1)/2
+Term being added	Opgetelde term
+In R (ALPHA 6), such as R(R+1)	In R (ALPHA 6), zoals R(R+1)
+Formula for the sum	Somformule
+Up to n, in N (ALPHA 8)	Tot n, in N (ALPHA 8)
+Proof by induction of a power of a matrix	Bewijs met inductie van een matrixmacht
+For prove the formula for M to the power n	Voor: bewijs de formule voor M tot n
+M has rows 1,1 and 0,1. Prove M^n	M heeft rijen 1,1 en 0,1. Bewijs M^n
+Commas between	Met komma's ertussen
+M^n: row 1	M^n: rij 1
+The formula, in N (ALPHA 8): 2^N,0	De formule, in N (ALPHA 8): 2^N,0
+M^n: row 2	M^n: rij 2
+In N, commas between	In N, met komma's
+M^n: row 3	M^n: rij 3
+Proof by induction of an nth term formula	Bewijs met inductie van de n-de term
+For a sequence given by its next term	Voor een rij gegeven door de volgende term
+u1=1, next=2u+1. Prove u(n)=2^n-1	u1=1, volgende=2u+1. Bewijs u(n)=2^n-1
+The value given	De gegeven waarde
+From U, the one before: 3U+2	Uit U, de vorige: 3U+2
+nth term to prove	Te bewijzen n-de term
+Proof by induction of the nth derivative	Bewijs met inductie van de n-de afgeleide
+For prove a formula for the nth derivative	Voor: bewijs de n-de afgeleide
+Prove for the nth derivative of xe^x	Bewijs de n-de afgeleide van xe^x
+The function that is differentiated	De functie die je afleidt
+Formula to prove	Te bewijzen formule
+The nth derivative, in N and x	De n-de afgeleide, in N en x
+Adds up a series, often by differences	Telt een reeks op, vaak met verschillen
+For a sum from r=1 to n	Voor een som van r=1 tot n
+Sum 1/(r(r+1)) from 1 to n	Tel 1/(r(r+1)) op van 1 tot n
+After the \xce\xa3, in R (ALPHA 6)	Na de Σ, in R (ALPHA 6)
+First value of r	Eerste waarde van r
+Below the \xce\xa3. Empty: 1	Onder de Σ. Leeg: 1
+Last value of r	Laatste waarde van r
+Above the \xce\xa3. Empty: n	Boven de Σ. Leeg: n
+Value to go past	Te passeren waarde
+Finds the least n. Empty: not asked	Zoekt de kleinste n. Leeg: niet gevraagd
+Sums C and S together using C+iS	Telt C en S samen op met C+iS
+For series of cos or sin of multiple angles	Reeksen van cos of sin van veelvouden
+Sum (1/2)^r cos(rθ) for ever	Tel (1/2)^r cos(rθ) op tot oneindig
+Term of C or S	Term van C of S
+In R from 0 and θ: (1/2)^R cos(Rθ)	In R vanaf 0 en θ: (1/2)^R cos(Rθ)
+Empty: 0	Leeg: 0
+Such as N. Empty: goes on for ever	Zoals N. Leeg: tot oneindig
+Maclaurin series, and estimates from it	Maclaurinreeksen en schattingen
+For a function as powers of x	Voor een functie in machten van x
+Expand ln(1+x) up to x^3	Ontwikkel ln(1+x) tot x^3
+What is to be expanded	Wat je ontwikkelt
+Highest power	Hoogste macht
+2 for up to x². Empty: first 3 terms	2: tot x². Leeg: eerste 3 termen
+3 terms	3 termen
+Its value there and the percentage error	De waarde daar en de procentuele fout
+Number to estimate	Te schatten getal
+Such as ln(1.1): finds which x to use	Zoals ln(1.1): zoekt de juiste x
+Roots of a polynomial without solving it	Wortels van een veelterm zonder oplossen
+For sums, products and new equations	Voor sommen, producten, nieuwe vergelijking
+x^3-4x^2+7x-2=0 has roots a, b, c	x^3-4x^2+7x-2=0 heeft wortels a, b, c
+In x or Z, letters allowed	In x of Z, letters mogen
+Its roots as written	De wortels zoals geschreven
+Such as A,B,A+B, if the question names them	Zoals A,B,A+B, als ze genoemd zijn
+A root of new equation	Een wortel van de nieuwe vergelijking
+Such as 2A-1: finds that equation	Zoals 2A-1: zoekt die vergelijking
+Sum to find	Te zoeken som
+Over the roots, such as 1/A+1/B+1/C	Over de wortels, zoals 1/A+1/B+1/C
+Fact about the roots	Gegeven over de wortels
+Such as A+B=4	Zoals A+B=4
+Solves a linear differential equation	Lost een lineaire differentiaalvgl. op
+For first and second order equations	Vergelijkingen van orde één en twee
+y''-3y'+2y=0 with y=1 and y'=0 at x=0	y''-3y'+2y=0 met y=1, y'=0 bij x=0
+Letters used	Gebruikte letters
+The question's letters for the rate	De letters van de vraag voor de afgeleide
+Times the second rate	Keer de tweede afgeleide
+What multiplies it. Empty: not there	Wat ervoor staat. Leeg: ontbreekt
+Times the first rate	Keer de eerste afgeleide
+What multiplies dy/dx. Empty: not there	Wat voor dy/dx staat. Leeg: ontbreekt
+Times y	Keer y
+What multiplies y. Empty: not there	Wat voor y staat. Leeg: ontbreekt
+The terms without y or rates. Empty: 0	Termen zonder y of afgeleiden. Leeg: 0
+Empty: general solution	Leeg: algemene oplossing
+Start: y	Begin: y
+Its value at that x	De waarde bij die x
+Start: dy/dx	Begin: dy/dx
+The rate at that x	De afgeleide bij die x
+If it says what y does far out	Als staat wat y ver weg doet
+With the start values filled in	Met de beginwaarden ingevuld
+Two linked differential equations	Twee gekoppelde differentiaalvgl
+For dx/dt and dy/dt that use each other	Voor dx/dt en dy/dt die elkaar gebruiken
+dx/dt=3x-2y and dy/dt=2x-y	dx/dt=3x-2y en dy/dt=2x-y
+Rate of x	Afgeleide van x
+In x and Y, letters allowed: KX-AY	In x en Y, letters mogen: KX-AY
+Rate of y	Afgeleide van y
+In x and Y	In x en Y
+Find values at time	Waarden op tijdstip
+x and y at that time	x en y op dat moment
+Integrals, mean values and volumes of revolution	Integralen, gemiddelden, omwentelingsvolumes
+For area, mean, RMS or volume	Voor oppervlakte, gemiddelde, RMS, volume
+Volume when y=x² from 0 to 2 turns about x	Volume: y=x² van 0 tot 2 om de x-as
+What the question asks for	Wat de vraag vraagt
+In x. About the y-axis: x in terms of Y	In x. Om de y-as: x uitgedrukt in Y
+Lower limit. Empty: with +c	Ondergrens. Leeg: met +c
+Upper limit. Empty: infinity	Bovengrens. Leeg: oneindig
+If it is given: finds a letter	Als die gegeven is: zoekt een letter
+de Moivre: multiple angles and powers of sin and cos	de Moivre: veelvoudige hoeken en machten
+For express sin 5θ in powers, or the reverse	Voor sin 5θ in machten, of andersom
+Express cos 3θ in powers of cos θ	Schrijf cos 3θ in machten van cos θ
+What to rewrite	Wat je herschrijft
+sin^3 θ or sin 5θ, say	sin^3 θ of sin 5θ, bijvoorbeeld
+Solves or proves with sinh, cosh and tanh	Oplossen of bewijzen met sinh, cosh, tanh
+For hyperbolic equations and identities	Hyperbolische vergelijkingen, identiteiten
+Solve cosh x = 3	Los cosh x = 3 op
+As printed. An identity is proved	Zoals gedrukt. Een identiteit wordt bewezen
