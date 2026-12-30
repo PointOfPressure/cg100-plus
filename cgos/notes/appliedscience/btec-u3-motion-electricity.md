@@ -64,3 +64,46 @@ An ammeter is connected in series and has low resistance. A voltmeter is connect
 + State the direction of acceleration from the resultant force.
 + Identify series or parallel rules before combining circuit values.
 ! Do not confuse mass with weight or connect an ammeter in parallel.
+
+## Momentum, stopping distance and safety
+
+Momentum is mass multiplied by velocity:
+
+$$p=mv$$
+
+A change in momentum occurs when a resultant force acts over time. Impulse is force multiplied by the time for which it acts and equals the change in momentum:
+
+$$FΔt=Δp$$
+
+For the same change in momentum, increasing stopping time reduces average force. Seat belts stretch slightly, airbags deform and crumple zones collapse in a controlled way; these features increase the time over which momentum changes and spread forces over a larger area. They reduce risk but do not eliminate injury.
+
+Stopping distance is thinking distance plus braking distance. Thinking distance increases with speed and can be affected by fatigue, alcohol, drugs and distraction. Braking distance increases with speed and is affected by tyre condition, road surface, weather, brake condition and vehicle mass. A vehicle's kinetic energy is:
+
+$$E_k=1/2 mv^2$$
+
+Because speed is squared, doubling speed gives four times the kinetic energy that must be dissipated during braking.
+
+## Circuit calculations and component behaviour
+
+In a series circuit, total resistance is the sum of the component resistances. In a parallel circuit, the reciprocal of total resistance equals the sum of the reciprocals of branch resistances. Adding a parallel branch reduces total resistance because there is another path for charge flow. The supply current is the sum of branch currents.
+
+Electrical energy transferred can also be calculated using:
+
+$$E=Pt$$
+
+and for a resistor:
+
+$$P=I^2R=V^2/R$$
+
+An ohmic resistor has a straight-line current-voltage relationship through the origin when temperature is constant. A filament lamp becomes hotter as current increases, so its resistance rises and the graph curves. An NTC thermistor's resistance falls as temperature rises. An LDR's resistance falls as light intensity increases. A diode has very high resistance in reverse bias and conducts in forward bias once the threshold region is reached.
+
+## Electrical safety
+
+A fuse is designed to melt and break a circuit if current becomes too large. The earth wire provides a low-resistance path for fault current so that protective devices can disconnect the supply. Double-insulated equipment uses two layers of insulation and does not require an earth connection. A circuit breaker can reset after a fault has been cleared, whereas a fuse must be replaced. Never bypass a protective device or assume a low voltage is automatically safe in every context.
+
+## More exam checks
+
++ Use impulse to explain why airbags reduce average force during a collision.
++ Explain why kinetic energy rises more rapidly than speed.
++ For parallel circuits, state that potential difference is shared equally across each branch, while current divides.
++ Select a fuse rating above normal operating current but low enough to protect the circuit, following the equipment specification.
