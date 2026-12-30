@@ -21,11 +21,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CGOS = os.path.dirname(HERE)
 NOTES = os.path.join(CGOS, 'notes')
 SIM = os.environ.get('CG_SIM') or os.path.join(CGOS, 'sim', 'build', 'sim')
-BOARDS = ['aqa', 'edexcel', 'ocr', 'mei']
+BOARDS = ['aqa', 'edexcel', 'ocr', 'mei','all', 'ocrct', 'btec']
 # a subject's folder (its key in src/subject.c) and the boards it has
 SUBJECTS = {'maths': ['aqa', 'edexcel', 'ocr', 'mei'], 'further': ['aqa', 'edexcel', 'ocr', 'mei'], 'biology': ['aqa'], 'chemistry': ['aqa'],
             'physics': ['aqa'], 'computing': ['aqa'], 'gcse': ['aqa', 'edexcel'],
-            'gcsebio': ['aqa'], 'gcsechem': ['aqa'], 'gcsephys': ['aqa']}
+            'gcsebio': ['aqa'], 'gcsechem': ['aqa'], 'gcsephys': ['aqa'],
+            'appliedscience': ['ocrct', 'btec']}
 KINDS = ('note', 'form', 'solve', 'practise', 'show', 'search')
 
 
@@ -413,9 +414,11 @@ def line_of_row(r, row, line_of):
 # src/notes.c reads it.
 
 FILES = {'maths': 'CGNMATHS.CGP', 'further': 'CGNFURTH.CGP', 'biology': 'CGNBIO.CGP', 'chemistry': 'CGNCHEM.CGP', 'physics': 'CGNPHYS.CGP',
-         'computing': 'CGNCS.CGP', 'gcse': 'CGNGCSE.CGP', 'gcsebio': 'CGNGBIO.CGP', 'gcsechem': 'CGNGCHEM.CGP', 'gcsephys': 'CGNGPHYS.CGP'}
+         'computing': 'CGNCS.CGP', 'gcse': 'CGNGCSE.CGP', 'gcsebio': 'CGNGBIO.CGP', 'gcsechem': 'CGNGCHEM.CGP', 'gcsephys': 'CGNGPHYS.CGP',
+         'appliedscience': 'CGNAPP.CGP'}
 TITLES = {'maths': 'A-level Maths', 'further': 'Further Maths', 'biology': 'Biology', 'chemistry': 'Chemistry', 'physics': 'Physics',
-          'computing': 'Computer Science', 'gcse': 'GCSE Maths', 'gcsebio': 'GCSE Biology', 'gcsechem': 'GCSE Chemistry', 'gcsephys': 'GCSE Physics'}
+          'computing': 'Computer Science', 'gcse': 'GCSE Maths', 'gcsebio': 'GCSE Biology', 'gcsechem': 'GCSE Chemistry', 'gcsephys': 'GCSE Physics',
+          'appliedscience': 'Applied Science'}
 VERSION = '1'
 BLOCK = 24576           # texts are packed so many bytes at a time: a topic opens in a few ms, and they pack nearly as well as all together
 # what an entry of the search words says about its place: the last three bits of a posting
@@ -511,7 +514,7 @@ class Compiled:
         self.n = n
         self.mask = sum(1 << BOARDS.index(b) for b in n.boards)
         self.words, self.sections, self.links = {}, [], []        # {(section, word): weight}, (byte, heading, mask), (kind, raw name, section)
-        out, size, on, fence, lead = [], 0, 15, False, ''
+        out, size, on, fence, lead = [], 0, (1 << len(BOARDS)) - 1, False, ''
         self.sections.append((0, None, self.mask))
 
         def add(row):
@@ -536,7 +539,7 @@ class Compiled:
                 continue
             if r.startswith('@ '):
                 w = r[2:].replace(',', ' ').split()
-                on = 15 if 'all' in w else sum(1 << BOARDS.index(b) for b in set(w) if b in BOARDS)
+                on = (1 << len(BOARDS)) - 1 if 'all' in w else sum(1 << BOARDS.index(b) for b in set(w) if b in BOARDS)
                 if out and not out[-1].strip():
                     size -= len(out.pop()) + 1
                 add(b'\x01' + bytes([0x30 + on]))

@@ -191,3 +191,5 @@ Copy those files to the top folder of the calculator in USB Flash mode. Add-ins 
 CG100+ (`cgos/`) is GPL-3.0-or-later. The add-in base (`lib/`) and the rest are LGPL-3.0-or-later. MicroPython is MIT, Inter, Michroma, Orbitron, Computer Modern and JetBrains Mono are OFL 1.1. Casio's screen artwork isn't covered by these, and its OS and fonts aren't included. The details are in [NOTICE.md](NOTICE.md).
 
 Not affiliated with or endorsed by Casio.
+
+Applied Science (OCR Cambridge Technicals and Pearson BTEC Level 3): see [the specification and coverage notes](docs/exam-boards/APPLIED-SCIENCE.md).

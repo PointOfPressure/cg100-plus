@@ -450,6 +450,22 @@
    "required": false,
    "needs": [],
    "language": "nl"
+  },
+  "CGNAPP.CGP": {
+   "version": "1",
+   "title": "Applied Science: notes",
+   "about": "Notes for OCR Cambridge Technicals and Pearson BTEC Level 3 Applied Science",
+   "default": false,
+   "required": false,
+   "needs": [
+    "CGNOTES.CGP"
+   ],
+   "subject": "appliedscience",
+   "level": "Level 3",
+   "boards": [
+    "ocrct",
+    "btec"
+   ]
   }
  }
 }

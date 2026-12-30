@@ -53,11 +53,13 @@ subject_t const subjects[NSJ] = {
     [SJ_GBIO] = { "GCSE Biology", "gcsebio", NULL, "gcse biology bio combined science trilogy higher", "CGNGBIO.CGP", B(AQA), true, NULL, NULL, "Notes" },
     [SJ_GCHEM] = { "GCSE Chemistry", "gcsechem", NULL, "gcse chemistry chem combined science trilogy higher", "CGNGCHEM.CGP", B(AQA), true, NULL, NULL, "Notes" },
     [SJ_GPHYS] = { "GCSE Physics", "gcsephys", NULL, "gcse physics combined science trilogy higher", "CGNGPHYS.CGP", B(AQA), true, NULL, NULL, "Notes" },
+    /* Notes-only Level 3 subject: the two awarding-body specifications have separate topic sets. */
+    [SJ_APPSCI] = { "Applied Science", "appliedscience", NULL, "applied science applied-science science ocr cambridge technicals pearson btec", "CGNAPP.CGP", B(OCRCT) | B(BTEC), false, NULL, NULL, "Notes" },
 };
 _Static_assert(NSJ <= NSJ_MAX, "SI_SUBJ has no number left");
 
-static char const *const bd_name[NBD] = { "AQA", "Edexcel", "OCR", "OCR MEI", "All boards" };
-static char const *const bd_key[NBD] = { "aqa", "edexcel", "ocr", "mei", "all" };
+static char const *const bd_name[NBD] = { "AQA", "Edexcel", "OCR", "OCR MEI", "All boards", "OCR Cambridge", "Pearson BTEC" };
+static char const *const bd_key[NBD] = { "aqa", "edexcel", "ocr", "mei", "all", "ocrct", "btec" };
 char const *board_name(int b) { return bd_name[b]; }
 
 bool subject_there(int s) { return subjects[s].there ? subjects[s].there() : notes_there(s); }
@@ -94,7 +96,7 @@ void subject_answered(void)
 /* V210NOTES (notes.h) */
 char const *const notes_file[NSJ] = { [SJ_MATHS] = "CGNMATHS.CGP", [SJ_FURTHER] = "CGNFURTH.CGP", [SJ_BIO] = "CGNBIO.CGP", [SJ_CHEM] = "CGNCHEM.CGP",
     [SJ_PHYS] = "CGNPHYS.CGP", [SJ_CS] = "CGNCS.CGP", [SJ_GCSE] = "CGNGCSE.CGP",
-    [SJ_GBIO] = "CGNGBIO.CGP", [SJ_GCHEM] = "CGNGCHEM.CGP", [SJ_GPHYS] = "CGNGPHYS.CGP" };
+    [SJ_GBIO] = "CGNGBIO.CGP", [SJ_GCHEM] = "CGNGCHEM.CGP", [SJ_GPHYS] = "CGNGPHYS.CGP", [SJ_APPSCI] = "CGNAPP.CGP" };
 /* V210PERF: the indexes the search and the lists use (notes.c) */
 nindex_t notes_ix[NSJ];
 bool notes_used;

@@ -37,6 +37,7 @@ covered), --theme OLED, --theme Amber, --letters small, --letters large, --board
 | cgos/notes/gcsebio | GCSE Biology (Higher; Combined Science marked) | aqa |
 | cgos/notes/gcsechem | GCSE Chemistry (the same) | aqa |
 | cgos/notes/gcsephys | GCSE Physics (the same) | aqa |
+| cgos/notes/appliedscience | Applied Science | ocrct, btec |
 
 One file is one topic: what a student would revise in one go, about 200 to 600 words and 3 to 10 screens. The file's name is the topic's number and a
 short name: 3.6.1.3-shm.md. A new file is all it takes. There is no list to add it to.
