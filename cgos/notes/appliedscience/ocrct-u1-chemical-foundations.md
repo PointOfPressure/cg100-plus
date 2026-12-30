@@ -69,3 +69,32 @@ Reaction rate usually increases when temperature, concentration, gas pressure or
 + Explain a rate change using collision frequency and activation energy.
 ! Isotopes are not different elements: their proton number is unchanged.
 ! Do not change formula subscripts when balancing an equation.
+
+## Mixtures, alloys and further reactions
+
+A **solution** is a homogeneous mixture; a **colloid** contains dispersed particles that do not readily settle; a **suspension** has larger particles that may settle. Alloys are mixtures of metals (sometimes with other elements) designed to alter properties such as strength, hardness or corrosion resistance.
+
+Other reaction types in the specification include:
+- **Addition:** atoms add across a C=C bond; show a balanced symbol equation.
+- **Substitution:** an atom or group is replaced, for example in alkane or haloalkane chemistry.
+- **Displacement:** a more reactive metal displaces a less reactive metal from its salt; halogens can displace less reactive halides.
+- **Radical reactions:** radicals are highly reactive species with an unpaired electron. UV light can produce chlorine radicals from CFCs; a chain reaction can destroy ozone.
+- **Condensation polymerisation:** monomers join with elimination of a small molecule. Identify the monomers and repeating unit, and balance the overall equation.
+
+## Organic structures and isomerism
+
+OCR includes alkynes (C≡C), structural formulae and skeletal formulae, plus the first members of the homologous series. Aldehydes and ketones contain C=O; carboxylic acids contain -COOH; esters contain -COO-. Alcohol oxidation can produce aldehydes or ketones. An ester can form from an alcohol and carboxylic acid.
+
+Isomers have the same molecular formula but different arrangements:
+- Structural isomers have different structural formulae.
+- Geometric isomers arise from restricted rotation around C=C and different groups on each carbon.
+- Optical isomers are non-superimposable mirror images associated with a chiral centre (a carbon attached to four different groups).
+
+Complex biomolecules include carbohydrates, proteins and lipids. Monosaccharides join by glycosidic bonds; amino acids join by peptide bonds; glycerol and fatty acids form ester bonds in triglycerides. Condensation joins units; hydrolysis breaks the bond using water.
+
+## Inorganic chemistry in living systems
+
+Inorganic ions have specific biological roles. Mg²⁺ can act as an enzyme cofactor; Fe ions are important in haemoglobin and myoglobin; Na⁺ and K⁺ contribute to osmotic balance and nerve impulses; Ca²⁺ contributes to bones and muscle contraction; phosphate occurs in DNA and phospholipids; sulfate is present in sulfur-containing amino acids. Carbon dioxide is used in photosynthesis and helps regulate ventilation. Nitrate ions can be assimilated by plants to make amino acids.
+
++ Link an ion to its actual biological role, rather than saying only that it is “needed”.
+! Do not confuse an element's role as an ion with the properties of its neutral atom.
