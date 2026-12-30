@@ -89,9 +89,7 @@ For equal-amplitude waves, constructive interference can produce a resultant amp
 
 A diffraction grating has many equally spaced, parallel slits. Each slit acts as a source of diffracted waves. The waves interfere: bright principal maxima occur at angles where waves from adjacent slits arrive in phase. Because there are many slits, the bright maxima are narrow and well defined.
 
-The grating equation is:
-
-$$d\ sinθ=nλ$$
+The grating equation states that the slit spacing multiplied by the sine of the diffraction angle equals the diffraction order multiplied by the wavelength. In symbols, d is the slit spacing, θ is the diffraction angle, n is the order and λ is the wavelength.
 
 Here d is the distance between adjacent slits in metres, θ is the angle between the central direction and the maximum, n is the order (0, 1, 2, ...) and λ is the wavelength. Use consistent units. If a grating has N lines per metre, the slit spacing is d = 1/N. If the line density is given in lines per millimetre, convert it to lines per metre before calculating d.
 
