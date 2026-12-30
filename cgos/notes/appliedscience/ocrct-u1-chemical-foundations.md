@@ -1,33 +1,71 @@
 ref: ocrct U1.1
 boards: ocrct
 group: OCR Cambridge Technicals: Unit 1 Science fundamentals
-find: atoms elements isotopes electron configuration periodic table ionic covalent metallic bonding redox organic chemistry
+find: atoms elements isotopes electron configuration periodic table ionic covalent metallic bonding redox organic chemistry moles equations
 
 # Chemical Foundations
 
-An atom has a tiny nucleus of **protons** and **neutrons**, with **electrons** in energy levels around it. Proton number identifies the element; nucleon number is protons plus neutrons. Isotopes have the same proton number but different neutron numbers. For a neutral atom, electrons equal protons.
+## Atomic structure
+
+An atom contains a tiny, positively charged nucleus surrounded by electrons. The nucleus contains protons and neutrons.
+
+| Particle | Relative charge | Relative mass | Location |
+|---|---:|---:|---|
+| Proton | +1 | 1 | Nucleus |
+| Neutron | 0 | 1 | Nucleus |
+| Electron | -1 | Very small (about 1/1836) | Outside nucleus |
+
+- **Proton number** (atomic number, (Z)) is the number of protons and identifies the element.
+- **Nucleon number** (mass number, (A)) is protons + neutrons.
+- Neutrons = (A-Z). In a neutral atom, electrons = protons.
+- **Isotopes** are atoms of the same element with the same proton number but different neutron numbers.
+- Electron configurations for the first 20 elements use main energy levels: 2, 8, 8, 2.
+
+The nucleus is much smaller than the atom. For a nucleus, OCR includes the relationship (R=r_0A^{1/3}), where (r_0) is a constant and (A) is the nucleon number.
 
 ## The periodic table
 
-- Elements are arranged by increasing proton number.
-- Elements in the same group have the same number of outer-shell electrons and often similar reactions.
-- Periods show the filling of electron shells. Across a period, nuclear charge increases; down a group, an extra occupied shell is added.
-- For the first 20 elements, use the shell pattern 2, 8, 8, 2 where appropriate.
+- Elements are arranged in increasing proton number.
+- Elements in the same group have the same number of outer-shell electrons and often show similar chemical behaviour.
+- The period indicates the number of occupied electron shells for the simple main-group model.
+- Across a period, proton number and nuclear charge increase. Down a group, atoms have additional occupied shells.
+- Metals tend to lose electrons to form positive ions; non-metals tend to gain or share electrons.
 
-## Bonding
+## Bonding and structure
 
-- **Ionic:** electrons are transferred; oppositely charged ions attract. The formula balances total positive and negative charge.
-- **Covalent:** atoms share electron pairs. A coordinate bond is a shared pair supplied by one atom.
-- **Metallic:** positive metal ions are attracted to delocalised electrons. The mobile electrons explain electrical conductivity.
+- **Ionic bonding:** electrons transfer from one atom to another. Positive and negative ions attract electrostatically. Ionic compounds form giant lattices; they conduct when molten or dissolved because ions can move.
+- **Covalent bonding:** atoms share pairs of electrons. Simple molecular substances generally have low melting and boiling points because intermolecular forces are overcome, not the covalent bonds within molecules.
+- **Metallic bonding:** positive metal ions are attracted to delocalised electrons. Mobile electrons explain electrical conductivity; layers of ions can slide, explaining malleability.
+- A dot-and-cross diagram shows outer-shell electrons. For ions, use square brackets and show the charge. For covalent molecules, show each shared pair.
 
-A dot-and-cross diagram shows outer electrons only. Show transferred electrons in brackets with charges for ions; show every shared pair between covalently bonded atoms.
+## Chemical quantities and equations
 
-## Reactions and carbon compounds
+- Relative formula mass, (M_r), is the sum of the relative atomic masses in the formula.
+- Amount of substance: (n=m/M_r), where mass is in grams and (n) is in moles.
+- Concentration: (c=n/V), with volume in dm³. Convert cm³ to dm³ by dividing by 1000.
+- Balance equations using coefficients. Never change a formula's subscripts to balance an equation.
+- In a balanced equation, coefficients give the mole ratio between reactants and products.
 
-Oxidation can mean electron loss; reduction is electron gain. In organic chemistry, alkanes are saturated, alkenes contain a C=C bond, alcohols contain -OH, aldehydes and ketones contain C=O, and carboxylic acids contain -COOH. Addition polymerisation opens alkene double bonds; the repeating unit must show continuation bonds.
+## Reactions and redox
+
+Oxidation can be described as gain of oxygen, loss of hydrogen or loss of electrons. Reduction is the reverse: loss of oxygen, gain of hydrogen or gain of electrons. In electron-transfer reactions, identify which species loses electrons (oxidised) and which gains them (reduced).
+
+Reaction rate usually increases when temperature, concentration, gas pressure or solid surface area increases. These changes increase the frequency or success of particle collisions. A catalyst provides an alternative reaction pathway with lower activation energy and is not used up overall.
+
+## Organic chemistry
+
+- **Alkanes** are saturated hydrocarbons with only C–C single bonds.
+- **Alkenes** contain a C=C double bond and undergo addition reactions.
+- **Alcohols** contain the -OH functional group.
+- **Aldehydes and ketones** contain a carbonyl group, C=O, at different positions.
+- **Carboxylic acids** contain -COOH.
+- Addition polymerisation opens alkene double bonds. Draw the repeating unit in brackets with continuation bonds through the brackets.
 
 ## Exam checks
 
-+ State the particle and its charge, not just its location.
-+ Balance equations with coefficients; do not change formula subscripts.
++ Define a particle using its charge, relative mass and location.
++ Calculate neutrons from mass number minus proton number.
++ Show mole calculations with the formula, substitution, units and final answer.
++ Explain a rate change using collision frequency and activation energy.
 ! Isotopes are not different elements: their proton number is unchanged.
+! Do not change formula subscripts when balancing an equation.
