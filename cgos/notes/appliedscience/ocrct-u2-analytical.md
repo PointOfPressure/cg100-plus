@@ -71,7 +71,11 @@ Select a method based on the target analyte, concentration range, required sensi
 
 Choose the indicator whose colour-change range overlaps the steep pH change near the equivalence point. Typical choices include bromothymol blue for strong acid/strong base, phenolphthalein for weak acid/strong base, and methyl orange for strong acid/weak base. A pH curve can be used to select an indicator. A pH meter must be calibrated with suitable buffers. An autotitrator uses an electrode and controlled titrant additions; it can improve endpoint precision but costs more and needs setup and calibration.
 
-For a titration, obtain concordant titres (OCR's Unit 2 specification uses readings within 0.1 cm³), calculate the mean, use $$n=cV$$ with volume in dm³, and apply the balanced equation's mole ratio. To prepare a solution, calculate the required mass, weigh accurately, dissolve and make up to the mark in a volumetric flask.
+For a titration, obtain concordant titres (OCR's Unit 2 specification uses readings within 0.1 cm³), calculate the mean, and use:
+
+$$n=cV$$
+
+Use volume in dm³ and apply the balanced equation's mole ratio. To prepare a solution, calculate the required mass, weigh accurately, dissolve and make up to the mark in a volumetric flask.
 
 ## Biological samples and microscopy
 

@@ -11,7 +11,7 @@ This unit develops practical and mathematical physics through waves, motion and 
 
 Wave speed is $v=flambda$. Frequency is the number of cycles per second; wavelength is the distance between equivalent points on adjacent waves. At a boundary, refraction occurs because wave speed changes. For light moving from glass into air, the critical angle satisfies:
 
-$$\sin C=\frac{1}{n}$$
+$$sin(C)=1/n$$
 
 Optical fibres use total internal reflection to guide light. The core has a higher refractive index than the cladding, helping keep light inside the core.
 
@@ -19,7 +19,11 @@ Optical fibres use total internal reflection to guide light. The core has a high
 
 Average speed is distance divided by time. Acceleration is change in velocity divided by time. For constant acceleration:
 
-$$v=u+at\qquad s=ut+\frac12at^2\qquad v^2=u^2+2as$$
+$$v=u+at$$
+
+$$s=ut+1/2* a*t^2$$
+
+$$v^2=u^2+2*a*s$$
 
 On a velocity-time graph, gradient is acceleration and area under the graph is displacement. Resultant force is $F=ma$; weight is $W=mg$.
 

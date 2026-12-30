@@ -15,7 +15,9 @@ Atoms contain protons and neutrons in a nucleus and electrons in shells. Proton 
 
 The amount of substance is measured in moles. Use:
 
-$$n=\frac{m}{M}\qquad n=cV$$
+$$n=m/M$$
+
+$$n=cV$$
 
 where mass $m$ and molar mass $M$ use consistent units, and concentration $c$ in mol dm-3 uses volume $V$ in dm3. Use the balanced equation to find the mole ratio. The limiting reactant is used up first and determines the maximum product amount.
 

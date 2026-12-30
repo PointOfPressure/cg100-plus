@@ -21,7 +21,7 @@ Biological investigations may measure the concentration or distribution of a com
 
 Chromatography separates mixture components because they distribute differently between stationary and mobile phases. For a chromatogram, calculate:
 
-$$R_f=\frac{\text{distance travelled by substance}}{\text{distance travelled by solvent front}}$$
+$$R_f=distance_substance/distance_solvent$$
 
 Colorimetry measures absorbance. A blank sets the reference; a calibration curve made from known concentrations can estimate an unknown concentration within the calibrated range.
 
