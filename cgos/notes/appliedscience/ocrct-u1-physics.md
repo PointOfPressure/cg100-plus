@@ -62,3 +62,25 @@ Ionising radiation can remove electrons from atoms. Alpha, beta and gamma radiat
 + Convert units before substituting (for example, minutes to seconds and cm³ to m³ where required).
 ! Do not confuse current with potential difference, or mass with weight.
 ! Frequency stays constant when a wave crosses a boundary; speed and wavelength may change.
+
+## Materials and mechanical properties
+
+Materials are selected by their properties. Mechanical properties include tensile and compressive strength, stiffness, malleability, ductility, brittleness, hardness and density. A stress-strain graph shows how a material responds to loading. The gradient in the linear elastic region is Young's modulus:
+
+$$E=\frac{\text{stress}}{\text{strain}}$$
+
+Stress is force per cross-sectional area; strain is extension divided by original length. Repeated loading can cause fatigue, sometimes below the yield strength. Polymers' properties depend on chain length, cross-linking, plasticisers and crystallinity. Metals, ceramics, composites and polymers have different combinations of strength, density, stiffness and toughness.
+
+## Electrical properties of materials
+
+Conductors allow charge to flow readily; insulators strongly resist charge flow; semiconductors have intermediate behaviour that can be controlled. Current is charge flow per unit time, $$I=Q/t$$. Potential difference is energy transferred per unit charge. Apply Ohm's law only where the component behaves ohmically under the stated conditions.
+
+For resistors:
+- Series: $$R_T=R_1+R_2+\cdots$$
+- Parallel: $$1/R_T=1/R_1+1/R_2+\cdots$$
+
+Kirchhoff's current law expresses conservation of charge at a junction; the total current entering equals the total leaving. Energy transferred is $$E=QV$$ or $$E=Pt$$; power is $$P=VI$$. Distinguish e.m.f. (energy supplied per unit charge by a source) from potential difference (energy transferred per unit charge by a component).
+
++ Interpret a stress-strain graph and identify its elastic region, yield behaviour and failure.
++ State whether a material is a conductor, insulator or semiconductor and justify its use.
+! Do not assume every conductor obeys Ohm's law at every temperature.
