@@ -58,3 +58,29 @@ Select a method based on the target analyte, concentration range, required sensi
 + Explain why a blank or calibration curve is used.
 ! An (R_f) value is not a universal identifier independent of conditions.
 ! Magnification and resolution are different properties.
+
+## Advanced separation and identification
+
+- **Electrophoresis** separates charged molecules in an electric field. DNA is negatively charged and moves towards the positive electrode through a gel; shorter fragments generally move faster. PCR can amplify DNA before separation.
+- **Gas chromatography (GC)** separates volatile compounds; **HPLC** separates compounds carried in a liquid mobile phase. Retention time can support identification under stated conditions; peak area is related to the amount present.
+- **Mass spectrometry (MS)** ionises molecules, separates ions by mass-to-charge ratio and detects them. Coupling GC-MS or HPLC-MS combines separation with stronger identification.
+- **Ion chromatography** separates ions using ion-exchange interactions and can quantify anions and cations.
+- Atomic emission methods, including ICP-AES, identify/quantify elements from characteristic emitted wavelengths.
+
+## Titration and solution preparation
+
+Choose the indicator whose colour-change range overlaps the steep pH change near the equivalence point. Typical choices include bromothymol blue for strong acid/strong base, phenolphthalein for weak acid/strong base, and methyl orange for strong acid/weak base. A pH curve can be used to select an indicator. A pH meter must be calibrated with suitable buffers. An autotitrator uses an electrode and controlled titrant additions; it can improve endpoint precision but costs more and needs setup and calibration.
+
+For a titration, obtain concordant titres (OCR's Unit 2 specification uses readings within 0.1 cm³), calculate the mean, use $$n=cV$$ with volume in dm³, and apply the balanced equation's mole ratio. To prepare a solution, calculate the required mass, weigh accurately, dissolve and make up to the mark in a volumetric flask.
+
+## Biological samples and microscopy
+
+Record sample features such as colour, texture, shape and dimensions. A light microscope can examine living specimens and stained slides; use a temporary slide and suitable magnification. An eyepiece graticule is calibrated against a stage micrometer. Electron microscopy provides higher resolution: TEM shows internal ultrastructure and SEM surface features. X-rays can reveal dense internal structures; ultrasound uses reflected sound waves to image soft tissues.
+
+## Qualitative ion tests
+
+Use observations to identify unknown ions. Flame tests distinguish selected metal ions by characteristic colours. Sodium hydroxide precipitates can help identify Al³⁺, Cu²⁺, Fe²⁺, Fe³⁺ and Pb²⁺. Carbonate releases carbon dioxide with dilute acid; sulfate can be tested using acidified barium chloride; halides can be distinguished using acidified silver nitrate. Use only the supervised, approved practical method.
+
++ Explain what a chromatogram, electrophoresis gel or spectrum shows and how identification is made.
++ Match the technique to the sample and analytical question.
+! Retention time or a colour alone is not conclusive without suitable reference data and controls.
