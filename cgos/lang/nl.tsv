@@ -23335,3 +23335,314 @@ TeX Typing	TeX-invoer
 TeX Typing (Experimental)	TeX-invoer (experimenteel)
 Typed maths looks like print.	Formules zien er gedrukt uit.
 × is shown as a dot.	× wordt een punt.
+Its equation as the question prints it	De vergelijking zoals afgedrukt
+Where a curve is flat: dy/dx=0	Waar een kromme vlak is: dy/dx=0
+For turning points, maximum or minimum, and their nature	Voor toppen, maximum of minimum, en hun aard
+Find the stationary points of y=x³-3x	Bepaal de stationaire punten van y=x³-3x
+Point it goes through	Punt op de kromme
+Only to find letters such as p and q	Alleen om p en q te vinden
+Flat at x	Vlak bij x
+Where dy/dx is 0, if the question says so	Waar dy/dx 0 is, als gegeven
+The line that touches a curve, or is at right angles to it	De raaklijn of normaal aan een kromme
+For the equation of a tangent or a normal	Vergelijking van raaklijn of normaal
+Find the tangent to y=x²+3x at x=2	Raaklijn aan y=x²+3x in x=2
+x of the point	x van het punt
+Where the line touches. Its y is found	Waar de lijn raakt. y wordt gevonden
+Or a line it is parallel to: y=3x+1	Of een evenwijdige lijn: y=3x+1
+Or y of the point	Of y van het punt
+If y is given instead of x	Als y is gegeven in plaats van x
+The area between a curve and a line, or the x-axis	De oppervlakte tussen kromme en lijn of x-as
+For a shaded region bounded by curves	Voor een gebied begrensd door krommen
+Find the area between y=4-x² and the x-axis	Oppervlakte tussen y=4-x² en de x-as
+Other edge	Andere rand
+The x-axis, a line, or a flat line on the curve	De x-as, een lijn of een horizontale
+Its right side, for y	Het rechterlid, voor y
+Left end. Empty: where they meet	Linkergrens. Leeg: waar ze snijden
+Right end. Empty: where they meet	Rechtergrens. Leeg: waar ze snijden
+An equation with sin, cos or tan	Een vergelijking met sin, cos of tan
+For every solution in a range of angles	Alle oplossingen op een interval
+Solve 2cos x=1 for 0 to 360	Los 2cos x=1 op van 0 tot 360
+In x or θ, as printed	In x of θ, zoals afgedrukt
+The start of the range	Begin van het interval
+The end of the range	Einde van het interval
+Show it can be written as	Toon dat het te schrijven is als
+The equation part (a) gives	De vergelijking uit onderdeel (a)
+Splits one fraction into simpler ones	Splitst een breuk in eenvoudigere
+Before integrating or expanding a fraction	Voor het integreren of uitwerken
+Split (5x+1)/((x-1)(x+2))	Splits (5x+1)/((x-1)(x+2))
+Top and bottom as printed	Teller en noemer zoals afgedrukt
+What the next part asks	Wat het volgende deel vraagt
+Empty: no limits, +c	Leeg: geen grenzen, +c
+Number of terms	Aantal termen
+For the expansion. Empty: 3	Voor de ontwikkeling. Leeg: 3
+Expands a bracket to a power as a series in x	Werkt een macht uit als reeks in x
+For (1+ax) to the n, and estimates from it	Voor (1+ax) tot de n en schattingen
+Expand (1+3x)³ up to x²	Werk (1+3x)³ uit tot x²
+With its power, as printed	Met de macht, zoals afgedrukt
+How many, or the last power: x²	Hoeveel, of de laatste macht: x²
+The small x that gives the number wanted	De kleine x die het getal geeft
+Integrate from	Integreer van
+Only if the expansion is integrated	Alleen als de ontwikkeling wordt geïntegreerd
+Integrate to	Integreer tot
+One coefficient of an expansion, or the k that gives it	Eén coëfficiënt, of de k die die geeft
+When a question gives or asks one coefficient	Als een coëfficiënt wordt gegeven of gevraagd
+Find the x² coefficient of (1-5x)⁷	Coëfficiënt van x² in (1-5x)⁷
+Bracket with a power	Haakjes met een macht
+Type the letter k with ALPHA	Typ de letter k met ALPHA
+Bracket in front	Haakjes ervoor
+One that multiplies it. None: empty	Die ermee vermenigvuldigt. Geen: leeg
+2 for the coefficient of x²	2 voor de coëfficiënt van x²
+Given: finds k or n. Empty: it is found	Gegeven: vindt k of n. Leeg: berekend
+Both empty: no limits, +c	Beide leeg: geen grenzen, +c
+Integrates a product, one part times the other	Integreert een product in delen
+For things like x sin x or x² ln x	Voor x sin x of x² ln x
+Integrate x sin x	Integreer x sin x
+Function to integrate	Te integreren functie
+The whole product	Het hele product
+Part to differentiate	Deel om te differentiëren
+Empty: chosen for you	Leeg: wordt gekozen
+Integrates by changing to a new letter u	Integreert met een nieuwe letter u
+When the question gives the substitution	Als de substitutie gegeven is
+Integrate 2x(x²+1)³ with u=x²+1	Integreer 2x(x²+1)³ met u=x²+1
+As the question prints it	Zoals afgedrukt
+The one the question gives	Die uit de vraag
+Finds a root of f(x)=0 by trying values	Vindt een nulpunt van f(x)=0 door proberen
+For show there is a root, Newton-Raphson or iteration	Nulpunt, Newton-Raphson of iteratie
+Show x³-2x-5=0 has a root between 2 and 3	x³-2x-5=0 heeft een nulpunt tussen 2 en 3
+A root is where this is 0	Een nulpunt is waar dit 0 is
+Root lies from	Nulpunt vanaf
+For the sign change. Empty: no check	Voor de tekenwissel. Leeg: geen
+Root lies to	Nulpunt tot
+The one the question names	Die de vraag noemt
+Iteration formula	Iteratieformule
+x=g(x), for iteration only	x=g(x), alleen voor iteratie
+First value is called	Eerste waarde heet
+x0 or x1, as the question says	x0 of x1, zoals de vraag zegt
+Empty: no iterations	Leeg: geen iteraties
+How many new values, 1 to 20	Hoeveel waarden, 1 tot 20
+Its x	De x ervan
+Its y	De y ervan
+Empty: in 2D	Leeg: in 2D
+Two or three points and what joins them	Twee of drie punten en hun verbanden
+For distance, direction, angle or area from points	Afstand, richting, hoek of oppervlakte
+A(1,2,0), B(4,6,0): find AB and its length	A(1,2,0), B(4,6,0): AB en de lengte
+A curve whose equation mixes x and y	Een kromme met x en y door elkaar
+For dy/dx, a tangent or the flat points	Voor dy/dx, raaklijn of vlakke punten
+Find the tangent to x²+xy+y²=7 at (1,2)	Raaklijn aan x²+xy+y²=7 in (1,2)
+Its equation. y is ALPHA Y	De vergelijking. y is ALPHA Y
+One of x, y is enough	Eén van x, y is genoeg
+y of the point	y van het punt
+Flat points	Vlakke punten
+Where dy/dx is 0	Waar dy/dx 0 is
+A curve given by x and y in terms of t	Een kromme met x en y in t
+x=t², y=2t: find the tangent at t=3	x=t², y=2t: raaklijn bij t=3
+x in terms of t	x uitgedrukt in t
+t is the x,θ,T key	t is de toets x,θ,T
+y in terms of t	y uitgedrukt in t
+Value of t	Waarde van t
+For the tangent and normal there	Voor raaklijn en normaal daar
+Where dy/dt is 0	Waar dy/dt 0 is
+Turns a sin x+b cos x into one wave	Maakt van a sin x+b cos x één golf
+For R and the angle, and the biggest and smallest	Voor R en de hoek, grootste en kleinste
+Write 2sin x+5cos x as R sin(x+α)	Schrijf 2sin x+5cos x als R sin(x+α)
+Like a sin x+b cos x	Zoals a sin x+b cos x
+The one the question asks	Die de vraag vraagt
+Max and min of	Max en min van
+Made from it, like 14-(...). Empty: the same	Daaruit gemaakt, bv. 14-(...). Leeg: zelfde
+A triangle without a right angle	Een driehoek zonder rechte hoek
+For missing sides, angles or the area	Voor zijden, hoeken of oppervlakte
+Sides 7 and 8 with 60° between: find the third	Zijden 7 en 8 met 60°: de derde
+Opposite angle A	Tegenover hoek A
+Opposite angle B	Tegenover hoek B
+Opposite angle C	Tegenover hoek C
+Opposite side a	Tegenover zijde a
+Opposite side b	Tegenover zijde b
+Opposite side c	Tegenover zijde c
+Of the triangle	Van de driehoek
+A slice of a circle	Een taartpunt van een cirkel
+For arc length, areas and perimeter, in radians	Booglengte, oppervlakte, omtrek, in radialen
+Of the circle	Van de cirkel
+In radians	In radialen
+The curved edge	De gebogen rand
+The whole slice	De hele sector
+Between the chord and the arc	Tussen koorde en boog
+Chord length	Lengte van de koorde
+The straight line across	De rechte lijn erdoor
+Arc and two radii	Boog en twee stralen
+An equation with a rate, solved for the curve	Vergelijking met een snelheid, opgelost
+For dy/dx=something, with separating the letters	Voor dy/dx=..., door scheiden
+dh/dt=24-5h with h=2 when t=0. Find h	dh/dt=24-5h met h=2 bij t=0. Vind h
+Which d over d the question uses	Welke d door d de vraag gebruikt
+1200 in 1200dh/dt. Empty: 1	1200 in 1200dh/dt. Leeg: 1
+Rest of the equation	Rest van de vergelijking
+The other side, ALPHA for letters	De andere kant, ALPHA voor letters
+Start: when x is	Begin: als x gelijk is aan
+Empty: the answer has +c	Leeg: het antwoord heeft +c
+Start: y is	Begin: y is
+Then y when x is	Dan y als x gelijk is aan
+A later value, if asked	Een latere waarde, als gevraagd
+not asked	niet gevraagd
+Then x when y is	Dan x als y gelijk is aan
+Links two rates with the chain rule	Koppelt twee snelheden met de kettingregel
+For a shape growing or draining over time	Een vorm die groeit of leegloopt
+A sphere grows at dr/dt=2. Find dV/dt at r=5	Bol: dr/dt=2. Vind dV/dt bij r=5
+With its letter, like V	Met de letter, zoals V
+Rate given	Gegeven snelheid
+Which rate the question gives	Welke snelheid is gegeven
+The rate, like 5	De snelheid, zoals 5
+Empty: the answer in terms of x	Leeg: antwoord uitgedrukt in x
+Growth and decay, or a straight line on a log graph	Groei en verval, of lijn op logschaal
+For y=Ae^(kx), ab^x or ax^n from data	Voor y=Ae^(kx), ab^x of ax^n uit data
+y=Ae^(kx) goes through (0,3) and (2,12)	y=Ae^(kx) gaat door (0,3) en (2,12)
+As the question writes it	Zoals de vraag het schrijft
+Given by	Gegeven door
+What the question tells you	Wat de vraag je geeft
+Logs used	Gebruikte logaritmen
+ln, or log base 10	ln, of log met grondtal 10
+First point, x	Eerste punt, x
+A point on the model	Een punt van het model
+First point, y	Eerste punt, y
+Second point, x	Tweede punt, x
+Second point, y	Tweede punt, y
+Gradient of log graph	Helling van de loggrafiek
+Of the straight line	Van de rechte lijn
+Intercept of log graph	Snijpunt van de loggrafiek
+Where the line meets the axis	Waar de lijn de as snijdt
+Find y when x is	Vind y als x gelijk is aan
+Empty: nothing to find	Leeg: niets te vinden
+Find x when y is	Vind x als y gelijk is aan
+Number added	Opgeteld getal
+The 21 in 21+Ae^(-kt)	De 21 in 21+Ae^(-kt)
+The largest or smallest a shape can be	Het grootste of kleinste van een vorm
+For maximum area or volume, or least material	Grootste oppervlakte of minste materiaal
+A rectangle has perimeter 40. Find its largest area	Rechthoek met omtrek 40: grootste oppervlakte
+The one in the question	Die uit de vraag
+Value given	Gegeven waarde
+A number or a letter	Een getal of een letter
+a value	een waarde
+In x and y, for Other	In x en y, voor Anders
+Rule joining x and y	Verband tussen x en y
+Like 2x+y=100, for Other	Zoals 2x+y=100, voor Anders
+A circle from its equation, centre or points	Een cirkel uit vergelijking, middelpunt of punten
+For centre, radius, tangents and cuts	Middelpunt, straal, raaklijnen en snijpunten
+Find the centre of x²+y²-4x+6y=12	Middelpunt van x²+y²-4x+6y=12
+Or give centre and radius, or points	Of geef middelpunt en straal, of punten
+A point, like (3,-2)	Een punt, zoals (3,-2)
+A point on the circle	Een punt op de cirkel
+A and B only: ends of a diameter	Alleen A en B: uiteinden van een middellijn
+A third point on the circle	Een derde punt op de cirkel
+Test point	Testpunt
+Inside, on or outside it	Binnen, erop of erbuiten
+Cuts the axis	Snijdt de as
+The chord AB where it crosses	De koorde AB waar hij snijdt
+Line to test	Te testen lijn
+Does it cut or touch the circle	Snijdt of raakt hij de cirkel
+The gradient from the chord as h goes to 0	De helling van de koorde als h naar 0 gaat
+For a proof of dy/dx from first principles	Bewijs van dy/dx uit de definitie
+Prove the gradient of y=x² is 2x	Bewijs dat de helling van y=x² 2x is
+x of point A	x van punt A
+Empty: any x, so you get dy/dx	Leeg: elke x, je krijgt dy/dx
+any x	elke x
+How far out a model or estimate is	Hoe ver een model of schatting ernaast zit
+For percentage error	Voor de procentuele fout
+The model gives 48 and the true value is 50	Het model geeft 48, de echte waarde is 50
+Value found	Gevonden waarde
+By the model or method	Met het model of de methode
+The exact one	De exacte
+A sequence: its terms, limit and sum	Een rij: termen, limiet en som
+For uₙ rules, sum formulas and three terms	Voor regels uₙ, somformules en drie termen
+u1=2 and each term is 3 times the last, plus 1	u1=2, elke term is 3 keer de vorige plus 1
+How the question gives it	Hoe de vraag haar geeft
+Multiplier	Vermenigvuldiger
+In the next term pu+q	In de volgende term pu+q
+The first term	De eerste term
+Second term	Tweede term
+The second term	De tweede term
+Third term	Derde term
+The third term	De derde term
+Fourth term	Vierde term
+The fourth term	De vierde term
+Sum formula	Somformule
+Of n terms, like n²+2n	Van n termen, zoals n²+2n
+Domain, range, inverse and composites of f	Domein, bereik, inverse en samenstellingen van f
+For range, inverse or gf and fg	Bereik, inverse, gf en fg
+f(x)=2x+3 with x≥0. Find the range and the inverse	f(x)=2x+3 met x≥0: bereik en inverse
+x starts at	x begint bij
+Empty: found from the function	Leeg: uit de functie gevonden
+x ends at	x eindigt bij
+Second function	Tweede functie
+For gf and fg. Empty: only f	Voor gf en fg. Leeg: alleen f
+only f	alleen f
+Also its inverse	Ook de inverse
+Inverse to show	Te tonen inverse
+The form the question gives	De vorm die de vraag geeft
+How many roots a quadratic has	Hoeveel wortels een kwadratische heeft
+For equal roots, no roots or a value of k	Gelijke wortels, geen, of een waarde van k
+Find k if x²-6x+k=0 has equal roots	Vind k als x²-6x+k=0 gelijke wortels heeft
+In x. A letter like k stays	In x. Een letter zoals k blijft
+What the question says about them	Wat de vraag erover zegt
+A proof, or one case that breaks a statement	Een bewijs, of een tegenvoorbeeld
+For prove that, or give a counter example	Voor bewijzen of een tegenvoorbeeld
+Prove n²+n is even for every whole n	Bewijs dat n²+n even is voor elk geheel getal n
+The one in the statement	Die uit de bewering
+my own	eigen
+Statement says it is	De bewering zegt dat het is
+What the statement claims	Wat de bewering stelt
+Of what number	Van welk getal
+For a multiple of, or more than	Voor een veelvoud van, of meer dan
+What the question says they are	Wat de vraag zegt dat ze zijn
+Prove it, or show it is false	Bewijs het, of toon dat het onwaar is
+Standard proof	Standaardbewijs
+A proof to learn by heart	Een bewijs om te onthouden
+New integrals from ones you are given	Nieuwe integralen uit gegeven integralen
+When integrals are given but not the function	Als de functie niet gegeven is
+Given the integral from 1 to 3 is 7, find it for 3f(x)+2	Integraal van 1 tot 3 is 7: die van 3f(x)+2
+Given from	Gegeven van
+Given to	Gegeven tot
+Given value	Gegeven waarde
+What it equals	Waaraan het gelijk is
+Second given from	Tweede gegeven van
+Empty: only one given	Leeg: maar één gegeven
+Second given to	Tweede gegeven tot
+Find to	Gevraagd tot
+Times f(x) by	f(x) keer
+The 3 in 3f(x)+2	De 3 in 3f(x)+2
+Then add	Daarna optellen
+The 2 in 3f(x)+2	De 2 in 3f(x)+2
+What a modelling assumption means	Wat een modelaanname betekent
+For state an assumption, or criticise the model	Een aanname noemen of het model bekritiseren
+Why is the string said to be light?	Waarom heet het touw licht?
+What the question asks about	Waar de vraag over gaat
+The factor theorem: p(a)=0 means x-a is a factor	Factorstelling: p(a)=0 geeft factor x-a
+For show a factor, or find letters from factors	Een factor tonen of letters vinden
+p(x)=x³-7x+k has factor x-2. Find k	p(x)=x³-7x+k heeft factor x-2. Vind k
+With its letters, as printed	Met de letters, zoals afgedrukt
+Like x-3 or 2x+1	Zoals x-3 of 2x+1
+Second factor	Tweede factor
+Only if one is given	Alleen als er een gegeven is
+An equation with logs, all of one base	Een vergelijking met logaritmen van één grondtal
+For log equations in x	Voor logaritmische vergelijkingen in x
+Solve log(x)+log(x-3)=1	Los log(x)+log(x-3)=1 op
+Every log in the same base	Elke log met hetzelfde grondtal
+Letter wanted	Gevraagde letter
+If there are two. Empty: x	Als er twee zijn. Leeg: x
+Points as vectors: in line, parallel or which shape	Punten als vectoren: op één lijn of welke vorm
+For parallel, straight line or name the shape	Evenwijdig, op één lijn of naam van de vorm
+Is A(1,2), B(3,4), C(5,6) a straight line?	Liggen A(1,2), B(3,4), C(5,6) op één lijn?
+Its position vector	De plaatsvector
+Is A, B, C one straight line	Liggen A, B, C op een lijn
+Point D	Punt D
+Which shape is ABCD	Welke vorm ABCD is
+A direction to test	Een richting om te testen
+Where a graph goes under y=af(bx+c)+d	Waar een grafiek komt bij y=af(bx+c)+d
+For stretches, shifts and reflections	Rekken, verschuiven en spiegelen
+Where does (2,5) on y=f(x) go on y=3f(x)-1?	Waar komt (2,5) van y=f(x) op y=3f(x)-1?
+Old function	Oude functie
+Only if it is printed	Alleen als die gedrukt is
+Times outside	Factor buiten
+Times x	Factor bij x
+Added inside	Binnen opgeteld
+Added outside	Buiten opgeteld
+Point on the old curve	Punt op de oude kromme
+Where does it move to	Waar het naartoe gaat
+Constant in the power	Constante in de macht

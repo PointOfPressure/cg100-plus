@@ -23524,3 +23524,314 @@ TeX Typing	Escrita TeX
 TeX Typing (Experimental)	Escrita TeX (experimental)
 Typed maths looks like print.	As fórmulas parecem impressas.
 × is shown as a dot.	× aparece como um ponto.
+Its equation as the question prints it	A equação, como está impressa
+Where a curve is flat: dy/dx=0	Onde uma curva é plana: dy/dx=0
+For turning points, maximum or minimum, and their nature	Pontos críticos, máximo ou mínimo, e sua natureza
+Find the stationary points of y=x³-3x	Ache os pontos críticos de y=x³-3x
+Point it goes through	Um ponto da curva
+Only to find letters such as p and q	Só para achar p e q
+Flat at x	Plana em x
+Where dy/dx is 0, if the question says so	Onde dy/dx é 0, se for dado
+The line that touches a curve, or is at right angles to it	A reta tangente ou normal a uma curva
+For the equation of a tangent or a normal	Equação de uma tangente ou normal
+Find the tangent to y=x²+3x at x=2	Tangente a y=x²+3x em x=2
+x of the point	x do ponto
+Where the line touches. Its y is found	Onde a reta toca. Acha-se y
+Or a line it is parallel to: y=3x+1	Ou uma reta paralela: y=3x+1
+Or y of the point	Ou o y do ponto
+If y is given instead of x	Se derem y em vez de x
+The area between a curve and a line, or the x-axis	A área entre uma curva e uma reta ou o eixo x
+For a shaded region bounded by curves	Para uma região limitada por curvas
+Find the area between y=4-x² and the x-axis	Área entre y=4-x² e o eixo x
+Other edge	A outra borda
+The x-axis, a line, or a flat line on the curve	O eixo x, uma reta ou uma horizontal
+Its right side, for y	O lado direito, para y
+Left end. Empty: where they meet	Extremo esquerdo. Vazio: onde se cruzam
+Right end. Empty: where they meet	Extremo direito. Vazio: onde se cruzam
+An equation with sin, cos or tan	Uma equação com sin, cos ou tan
+For every solution in a range of angles	Todas as soluções num intervalo
+Solve 2cos x=1 for 0 to 360	Resolva 2cos x=1 de 0 a 360
+In x or θ, as printed	Em x ou θ, como está impressa
+The start of the range	Início do intervalo
+The end of the range	Fim do intervalo
+Show it can be written as	Mostrar que se escreve
+The equation part (a) gives	A equação da alínea (a)
+Splits one fraction into simpler ones	Separa uma fração em mais simples
+Before integrating or expanding a fraction	Antes de integrar ou expandir uma fração
+Split (5x+1)/((x-1)(x+2))	Separe (5x+1)/((x-1)(x+2))
+Top and bottom as printed	Em cima e em baixo como está
+What the next part asks	O que se pede a seguir
+Empty: no limits, +c	Vazio: sem limites, +c
+Number of terms	Número de termos
+For the expansion. Empty: 3	Para a expansão. Vazio: 3
+Expands a bracket to a power as a series in x	Expande uma potência em série em x
+For (1+ax) to the n, and estimates from it	Para (1+ax) elevado a n e estimativas
+Expand (1+3x)³ up to x²	Expanda (1+3x)³ até x²
+With its power, as printed	Com a potência, como está
+How many, or the last power: x²	Quantos, ou a última potência: x²
+The small x that gives the number wanted	O x pequeno que dá o número
+Integrate from	Integrar de
+Only if the expansion is integrated	Só se a expansão for integrada
+Integrate to	Integrar até
+One coefficient of an expansion, or the k that gives it	Um coeficiente, ou o k que o dá
+When a question gives or asks one coefficient	Quando se dá ou pede um coeficiente
+Find the x² coefficient of (1-5x)⁷	Coeficiente de x² em (1-5x)⁷
+Bracket with a power	Parênteses com potência
+Type the letter k with ALPHA	A letra k digita-se com ALPHA
+Bracket in front	Parênteses à frente
+One that multiplies it. None: empty	O que multiplica. Nenhum: vazio
+2 for the coefficient of x²	2 para o coeficiente de x²
+Given: finds k or n. Empty: it is found	Dado: acha k ou n. Vazio: calcula-se
+Both empty: no limits, +c	Ambos vazios: sem limites, +c
+Integrates a product, one part times the other	Integra um produto, parte por parte
+For things like x sin x or x² ln x	Para x sin x ou x² ln x
+Integrate x sin x	Integre x sin x
+Function to integrate	Função a integrar
+The whole product	O produto todo
+Part to differentiate	Parte a derivar
+Empty: chosen for you	Vazio: escolhido por si
+Integrates by changing to a new letter u	Integra mudando para uma letra u
+When the question gives the substitution	Quando dão a substituição
+Integrate 2x(x²+1)³ with u=x²+1	Integre 2x(x²+1)³ com u=x²+1
+As the question prints it	Como está impressa
+The one the question gives	A que a pergunta dá
+Finds a root of f(x)=0 by trying values	Acha uma raiz de f(x)=0 por tentativas
+For show there is a root, Newton-Raphson or iteration	Raiz, Newton-Raphson ou iteração
+Show x³-2x-5=0 has a root between 2 and 3	x³-2x-5=0 tem raiz entre 2 e 3
+A root is where this is 0	Há raiz onde isto é 0
+Root lies from	Raiz desde
+For the sign change. Empty: no check	Para a mudança de sinal. Vazio: nenhuma
+Root lies to	Raiz até
+The one the question names	O que a pergunta indica
+Iteration formula	Fórmula de iteração
+x=g(x), for iteration only	x=g(x), só para iteração
+First value is called	O primeiro valor chama-se
+x0 or x1, as the question says	x0 ou x1, como a pergunta disser
+Empty: no iterations	Vazio: sem iterações
+How many new values, 1 to 20	Quantos valores, de 1 a 20
+Its x	O seu x
+Its y	O seu y
+Empty: in 2D	Vazio: em 2D
+Two or three points and what joins them	Dois ou três pontos e o que os liga
+For distance, direction, angle or area from points	Distância, direção, ângulo ou área
+A(1,2,0), B(4,6,0): find AB and its length	A(1,2,0), B(4,6,0): AB e o comprimento
+A curve whose equation mixes x and y	Uma curva cuja equação mistura x e y
+For dy/dx, a tangent or the flat points	Para dy/dx, tangente ou pontos planos
+Find the tangent to x²+xy+y²=7 at (1,2)	Tangente a x²+xy+y²=7 em (1,2)
+Its equation. y is ALPHA Y	A equação. y é ALPHA Y
+One of x, y is enough	Basta um de x, y
+y of the point	y do ponto
+Flat points	Pontos planos
+Where dy/dx is 0	Onde dy/dx é 0
+A curve given by x and y in terms of t	Uma curva dada por x e y em t
+x=t², y=2t: find the tangent at t=3	x=t², y=2t: tangente em t=3
+x in terms of t	x em função de t
+t is the x,θ,T key	t é a tecla x,θ,T
+y in terms of t	y em função de t
+Value of t	Valor de t
+For the tangent and normal there	Para a tangente e a normal aí
+Where dy/dt is 0	Onde dy/dt é 0
+Turns a sin x+b cos x into one wave	Transforma a sin x+b cos x numa onda
+For R and the angle, and the biggest and smallest	Para R e o ângulo, o máximo e mínimo
+Write 2sin x+5cos x as R sin(x+α)	Escreva 2sin x+5cos x como R sin(x+α)
+Like a sin x+b cos x	Como a sin x+b cos x
+The one the question asks	A que a pergunta pede
+Max and min of	Máximo e mínimo de
+Made from it, like 14-(...). Empty: the same	Feita com ela, p.ex. 14-(...). Vazio: igual
+A triangle without a right angle	Um triângulo sem ângulo reto
+For missing sides, angles or the area	Para lados, ângulos ou a área
+Sides 7 and 8 with 60° between: find the third	Lados 7 e 8 com 60°: ache o terceiro
+Opposite angle A	Oposto ao ângulo A
+Opposite angle B	Oposto ao ângulo B
+Opposite angle C	Oposto ao ângulo C
+Opposite side a	Oposto ao lado a
+Opposite side b	Oposto ao lado b
+Opposite side c	Oposto ao lado c
+Of the triangle	Do triângulo
+A slice of a circle	Uma fatia de círculo
+For arc length, areas and perimeter, in radians	Arco, áreas e perímetro, em radianos
+Of the circle	Do círculo
+In radians	Em radianos
+The curved edge	A borda curva
+The whole slice	A fatia inteira
+Between the chord and the arc	Entre a corda e o arco
+Chord length	Comprimento da corda
+The straight line across	A reta que atravessa
+Arc and two radii	O arco e dois raios
+An equation with a rate, solved for the curve	Equação com uma taxa, resolvida
+For dy/dx=something, with separating the letters	Para dy/dx=..., separando variáveis
+dh/dt=24-5h with h=2 when t=0. Find h	dh/dt=24-5h com h=2 em t=0. Ache h
+Which d over d the question uses	O d sobre d da pergunta
+1200 in 1200dh/dt. Empty: 1	1200 em 1200dh/dt. Vazio: 1
+Rest of the equation	Resto da equação
+The other side, ALPHA for letters	O outro lado, ALPHA para letras
+Start: when x is	Início: quando x é
+Empty: the answer has +c	Vazio: a resposta tem +c
+Start: y is	Início: y é
+Then y when x is	Depois y quando x é
+A later value, if asked	Um valor posterior, se pedido
+not asked	não pedido
+Then x when y is	Depois x quando y é
+Links two rates with the chain rule	Liga duas taxas com a regra da cadeia
+For a shape growing or draining over time	Uma forma que cresce ou esvazia
+A sphere grows at dr/dt=2. Find dV/dt at r=5	Esfera: dr/dt=2. Ache dV/dt em r=5
+With its letter, like V	Com a sua letra, como V
+Rate given	Taxa dada
+Which rate the question gives	Que taxa a pergunta dá
+The rate, like 5	A taxa, como 5
+Empty: the answer in terms of x	Vazio: resposta em função de x
+Growth and decay, or a straight line on a log graph	Crescimento, ou reta em escala log
+For y=Ae^(kx), ab^x or ax^n from data	Para y=Ae^(kx), ab^x ou ax^n com dados
+y=Ae^(kx) goes through (0,3) and (2,12)	y=Ae^(kx) passa por (0,3) e (2,12)
+As the question writes it	Como a pergunta escreve
+Given by	Dado por
+What the question tells you	O que a pergunta dá
+Logs used	Logaritmos
+ln, or log base 10	ln, ou log de base 10
+First point, x	Primeiro ponto, x
+A point on the model	Um ponto do modelo
+First point, y	Primeiro ponto, y
+Second point, x	Segundo ponto, x
+Second point, y	Segundo ponto, y
+Gradient of log graph	Declive da reta log
+Of the straight line	Da reta
+Intercept of log graph	Ordenada na origem
+Where the line meets the axis	Onde a reta corta o eixo
+Find y when x is	Achar y quando x é
+Empty: nothing to find	Vazio: nada a achar
+Find x when y is	Achar x quando y é
+Number added	Número somado
+The 21 in 21+Ae^(-kt)	O 21 em 21+Ae^(-kt)
+The largest or smallest a shape can be	O maior ou menor que uma forma pode ser
+For maximum area or volume, or least material	Área ou volume máximo, ou menos material
+A rectangle has perimeter 40. Find its largest area	Retângulo de perímetro 40: área máxima
+The one in the question	A da pergunta
+Value given	Valor dado
+A number or a letter	Um número ou uma letra
+a value	um valor
+In x and y, for Other	Em x e y, para Outro
+Rule joining x and y	Regra que liga x e y
+Like 2x+y=100, for Other	Como 2x+y=100, para Outro
+A circle from its equation, centre or points	Um círculo pela equação, centro ou pontos
+For centre, radius, tangents and cuts	Centro, raio, tangentes e cortes
+Find the centre of x²+y²-4x+6y=12	Ache o centro de x²+y²-4x+6y=12
+Or give centre and radius, or points	Ou dê centro e raio, ou pontos
+A point, like (3,-2)	Um ponto, como (3,-2)
+A point on the circle	Um ponto do círculo
+A and B only: ends of a diameter	Só A e B: extremos de um diâmetro
+A third point on the circle	Um terceiro ponto do círculo
+Test point	Ponto de teste
+Inside, on or outside it	Dentro, em cima ou fora
+Cuts the axis	Corta o eixo
+The chord AB where it crosses	A corda AB onde o corta
+Line to test	Reta de teste
+Does it cut or touch the circle	Corta ou toca o círculo?
+The gradient from the chord as h goes to 0	O declive da corda quando h tende a 0
+For a proof of dy/dx from first principles	Demonstrar dy/dx pela definição
+Prove the gradient of y=x² is 2x	Prove que o declive de y=x² é 2x
+x of point A	x do ponto A
+Empty: any x, so you get dy/dx	Vazio: qualquer x, obtém dy/dx
+any x	qualquer x
+How far out a model or estimate is	Quanto erra um modelo ou estimativa
+For percentage error	Para o erro percentual
+The model gives 48 and the true value is 50	O modelo dá 48 e o valor real é 50
+Value found	Valor achado
+By the model or method	Pelo modelo ou método
+The exact one	O exato
+A sequence: its terms, limit and sum	Uma sucessão: termos, limite e soma
+For uₙ rules, sum formulas and three terms	Para regras uₙ, somas e três termos
+u1=2 and each term is 3 times the last, plus 1	u1=2 e cada termo é 3 vezes o anterior mais 1
+How the question gives it	Como a pergunta a dá
+Multiplier	Multiplicador
+In the next term pu+q	No termo seguinte pu+q
+The first term	O primeiro termo
+Second term	Segundo termo
+The second term	O segundo termo
+Third term	Terceiro termo
+The third term	O terceiro termo
+Fourth term	Quarto termo
+The fourth term	O quarto termo
+Sum formula	Fórmula da soma
+Of n terms, like n²+2n	De n termos, como n²+2n
+Domain, range, inverse and composites of f	Domínio, contradomínio, inversa e compostas de f
+For range, inverse or gf and fg	Contradomínio, inversa, gf e fg
+f(x)=2x+3 with x≥0. Find the range and the inverse	f(x)=2x+3 com x≥0: contradomínio e inversa
+x starts at	x começa em
+Empty: found from the function	Vazio: obtido da função
+x ends at	x acaba em
+Second function	Segunda função
+For gf and fg. Empty: only f	Para gf e fg. Vazio: só f
+only f	só f
+Also its inverse	Também a inversa
+Inverse to show	Inversa a mostrar
+The form the question gives	A forma que a pergunta dá
+How many roots a quadratic has	Quantas raízes tem uma quadrática
+For equal roots, no roots or a value of k	Raízes iguais, nenhuma ou valor de k
+Find k if x²-6x+k=0 has equal roots	Ache k se x²-6x+k=0 tem raízes iguais
+In x. A letter like k stays	Em x. Uma letra como k fica
+What the question says about them	O que a pergunta diz delas
+A proof, or one case that breaks a statement	Uma demonstração, ou um contraexemplo
+For prove that, or give a counter example	Para provar ou dar um contraexemplo
+Prove n²+n is even for every whole n	Prove que n²+n é par para todo inteiro n
+The one in the statement	A do enunciado
+my own	a minha
+Statement says it is	O enunciado diz que é
+What the statement claims	O que o enunciado afirma
+Of what number	De que número
+For a multiple of, or more than	Para múltiplo de, ou mais que
+What the question says they are	O que a pergunta diz que são
+Prove it, or show it is false	Provar, ou mostrar que é falso
+Standard proof	Demonstração clássica
+A proof to learn by heart	Uma demonstração para saber de cor
+New integrals from ones you are given	Novos integrais a partir de outros
+When integrals are given but not the function	Quando a função não é dada
+Given the integral from 1 to 3 is 7, find it for 3f(x)+2	O integral de 1 a 3 é 7: o de 3f(x)+2
+Given from	Dado de
+Given to	Dado até
+Given value	Valor do integral
+What it equals	Quanto vale
+Second given from	Segundo dado de
+Empty: only one given	Vazio: só um dado
+Second given to	Segundo dado até
+Find to	Achar até
+Times f(x) by	f(x) multiplicada por
+The 3 in 3f(x)+2	O 3 de 3f(x)+2
+Then add	Depois somar
+The 2 in 3f(x)+2	O 2 de 3f(x)+2
+What a modelling assumption means	O que significa uma hipótese de um modelo
+For state an assumption, or criticise the model	Indicar uma hipótese ou criticar o modelo
+Why is the string said to be light?	Porque se diz que o fio é leve?
+What the question asks about	Sobre o que se pergunta
+The factor theorem: p(a)=0 means x-a is a factor	Teorema do fator: p(a)=0 dá o fator x-a
+For show a factor, or find letters from factors	Mostrar um fator ou achar letras
+p(x)=x³-7x+k has factor x-2. Find k	p(x)=x³-7x+k tem fator x-2. Ache k
+With its letters, as printed	Com as letras, como está
+Like x-3 or 2x+1	Como x-3 ou 2x+1
+Second factor	Segundo fator
+Only if one is given	Só se derem um
+An equation with logs, all of one base	Uma equação com logaritmos de uma base
+For log equations in x	Para equações logarítmicas em x
+Solve log(x)+log(x-3)=1	Resolva log(x)+log(x-3)=1
+Every log in the same base	Todos na mesma base
+Letter wanted	Letra pedida
+If there are two. Empty: x	Se houver duas. Vazio: x
+Points as vectors: in line, parallel or which shape	Pontos como vetores: alinhados ou que forma
+For parallel, straight line or name the shape	Paralelas, alinhados ou nome da forma
+Is A(1,2), B(3,4), C(5,6) a straight line?	A(1,2), B(3,4), C(5,6) estão alinhados?
+Its position vector	O vetor posição
+Is A, B, C one straight line	A, B, C estão numa reta?
+Point D	Ponto D
+Which shape is ABCD	Que forma é ABCD
+A direction to test	Uma direção a testar
+Where a graph goes under y=af(bx+c)+d	Para onde vai o gráfico com y=af(bx+c)+d
+For stretches, shifts and reflections	Ampliações, translações e reflexões
+Where does (2,5) on y=f(x) go on y=3f(x)-1?	Para onde vai (2,5) de y=f(x) em y=3f(x)-1?
+Old function	Função original
+Only if it is printed	Só se estiver impressa
+Times outside	Fator exterior
+Times x	Fator de x
+Added inside	Somado dentro
+Added outside	Somado fora
+Point on the old curve	Ponto da curva original
+Where does it move to	Para onde vai
+Constant in the power	Constante do expoente

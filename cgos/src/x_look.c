@@ -652,7 +652,7 @@ fv_look_t const *xl_look(int t, int how)
     case XS_VARACC: return &varacc_look;
     case XS_FMA: return &fma_look;
     }
-    return NULL;
+    return lk_pure(t);
 }
 void xl_draw(int t, fp_t const *p)
 {

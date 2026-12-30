@@ -23298,3 +23298,314 @@ TeX Typing	Saisie TeX
 TeX Typing (Experimental)	Saisie TeX (expérimental)
 Typed maths looks like print.	Les formules sont imprimées.
 × is shown as a dot.	× est affiché par un point.
+Its equation as the question prints it	Son équation, telle qu'imprimée
+Where a curve is flat: dy/dx=0	Là où une courbe est plate : dy/dx=0
+For turning points, maximum or minimum, and their nature	Points stationnaires, maximum ou minimum, et leur nature
+Find the stationary points of y=x³-3x	Trouver les points stationnaires de y=x³-3x
+Point it goes through	Point de la courbe
+Only to find letters such as p and q	Seulement pour trouver p et q
+Flat at x	Plate en x
+Where dy/dx is 0, if the question says so	Où dy/dx vaut 0, si donné
+The line that touches a curve, or is at right angles to it	La droite tangente ou normale à une courbe
+For the equation of a tangent or a normal	Équation d'une tangente ou d'une normale
+Find the tangent to y=x²+3x at x=2	Tangente à y=x²+3x en x=2
+x of the point	x du point
+Where the line touches. Its y is found	Où la droite touche. On trouve y
+Or a line it is parallel to: y=3x+1	Ou une droite parallèle : y=3x+1
+Or y of the point	Ou y du point
+If y is given instead of x	Si y est donné au lieu de x
+The area between a curve and a line, or the x-axis	L'aire entre une courbe et une droite ou l'axe x
+For a shaded region bounded by curves	Pour une région bornée par des courbes
+Find the area between y=4-x² and the x-axis	Aire entre y=4-x² et l'axe x
+Other edge	Autre bord
+The x-axis, a line, or a flat line on the curve	L'axe x, une droite, ou une horizontale
+Its right side, for y	Son membre de droite, pour y
+Left end. Empty: where they meet	Borne gauche. Vide : où ils se coupent
+Right end. Empty: where they meet	Borne droite. Vide : où ils se coupent
+An equation with sin, cos or tan	Une équation avec sin, cos ou tan
+For every solution in a range of angles	Toutes les solutions sur un intervalle
+Solve 2cos x=1 for 0 to 360	Résoudre 2cos x=1 de 0 à 360
+In x or θ, as printed	En x ou θ, telle qu'imprimée
+The start of the range	Début de l'intervalle
+The end of the range	Fin de l'intervalle
+Show it can be written as	Montrer qu'elle s'écrit
+The equation part (a) gives	L'équation donnée à la question (a)
+Splits one fraction into simpler ones	Décompose une fraction en plus simples
+Before integrating or expanding a fraction	Avant d'intégrer ou de développer une fraction
+Split (5x+1)/((x-1)(x+2))	Décomposer (5x+1)/((x-1)(x+2))
+Top and bottom as printed	Haut et bas tels qu'imprimés
+What the next part asks	Ce que demande la suite
+Empty: no limits, +c	Vide : sans bornes, +c
+Number of terms	Nombre de termes
+For the expansion. Empty: 3	Pour le développement. Vide : 3
+Expands a bracket to a power as a series in x	Développe une puissance en série en x
+For (1+ax) to the n, and estimates from it	Pour (1+ax) puissance n et ses estimations
+Expand (1+3x)³ up to x²	Développer (1+3x)³ jusqu'à x²
+With its power, as printed	Avec sa puissance, telle qu'imprimée
+How many, or the last power: x²	Combien, ou la dernière puissance : x²
+The small x that gives the number wanted	Le petit x qui donne le nombre voulu
+Integrate from	Intégrer de
+Only if the expansion is integrated	Seulement si on intègre le développement
+Integrate to	Intégrer jusqu'à
+One coefficient of an expansion, or the k that gives it	Un coefficient, ou le k qui le donne
+When a question gives or asks one coefficient	Quand on donne ou demande un coefficient
+Find the x² coefficient of (1-5x)⁷	Coefficient de x² dans (1-5x)⁷
+Bracket with a power	Parenthèse avec puissance
+Type the letter k with ALPHA	Taper la lettre k avec ALPHA
+Bracket in front	Parenthèse devant
+One that multiplies it. None: empty	Celle qui multiplie. Aucune : vide
+2 for the coefficient of x²	2 pour le coefficient de x²
+Given: finds k or n. Empty: it is found	Donné : trouve k ou n. Vide : calculé
+Both empty: no limits, +c	Les deux vides : sans bornes, +c
+Integrates a product, one part times the other	Intègre un produit, facteur par facteur
+For things like x sin x or x² ln x	Pour x sin x ou x² ln x
+Integrate x sin x	Intégrer x sin x
+Function to integrate	Fonction à intégrer
+The whole product	Le produit entier
+Part to differentiate	Facteur à dériver
+Empty: chosen for you	Vide : choisi pour vous
+Integrates by changing to a new letter u	Intègre avec une nouvelle lettre u
+When the question gives the substitution	Quand la question donne la substitution
+Integrate 2x(x²+1)³ with u=x²+1	Intégrer 2x(x²+1)³ avec u=x²+1
+As the question prints it	Telle qu'imprimée
+The one the question gives	Celle que donne la question
+Finds a root of f(x)=0 by trying values	Trouve une racine de f(x)=0 par essais
+For show there is a root, Newton-Raphson or iteration	Racine, Newton-Raphson ou itération
+Show x³-2x-5=0 has a root between 2 and 3	x³-2x-5=0 a une racine entre 2 et 3
+A root is where this is 0	Une racine est là où ceci vaut 0
+Root lies from	Racine à partir de
+For the sign change. Empty: no check	Pour le changement de signe. Vide : aucun
+Root lies to	Racine jusqu'à
+The one the question names	Celle que nomme la question
+Iteration formula	Formule d'itération
+x=g(x), for iteration only	x=g(x), pour l'itération seulement
+First value is called	Première valeur nommée
+x0 or x1, as the question says	x0 ou x1, selon la question
+Empty: no iterations	Vide : pas d'itérations
+How many new values, 1 to 20	Combien de valeurs, de 1 à 20
+Its x	Son x
+Its y	Son y
+Empty: in 2D	Vide : en 2D
+Two or three points and what joins them	Deux ou trois points et leurs liens
+For distance, direction, angle or area from points	Distance, direction, angle ou aire
+A(1,2,0), B(4,6,0): find AB and its length	A(1,2,0), B(4,6,0) : AB et sa longueur
+A curve whose equation mixes x and y	Une courbe dont l'équation mêle x et y
+For dy/dx, a tangent or the flat points	Pour dy/dx, une tangente ou les points plats
+Find the tangent to x²+xy+y²=7 at (1,2)	Tangente à x²+xy+y²=7 en (1,2)
+Its equation. y is ALPHA Y	Son équation. y : ALPHA Y
+One of x, y is enough	Un seul de x, y suffit
+y of the point	y du point
+Flat points	Points plats
+Where dy/dx is 0	Où dy/dx vaut 0
+A curve given by x and y in terms of t	Une courbe donnée par x et y selon t
+x=t², y=2t: find the tangent at t=3	x=t², y=2t : la tangente en t=3
+x in terms of t	x en fonction de t
+t is the x,θ,T key	t est la touche x,θ,T
+y in terms of t	y en fonction de t
+Value of t	Valeur de t
+For the tangent and normal there	Pour la tangente et la normale là
+Where dy/dt is 0	Où dy/dt vaut 0
+Turns a sin x+b cos x into one wave	Change a sin x+b cos x en une seule onde
+For R and the angle, and the biggest and smallest	Pour R et l'angle, le plus grand et petit
+Write 2sin x+5cos x as R sin(x+α)	Écrire 2sin x+5cos x comme R sin(x+α)
+Like a sin x+b cos x	Comme a sin x+b cos x
+The one the question asks	Celle que demande la question
+Max and min of	Max et min de
+Made from it, like 14-(...). Empty: the same	Qui en dépend, ex. 14-(...). Vide : la même
+A triangle without a right angle	Un triangle sans angle droit
+For missing sides, angles or the area	Pour les côtés, angles ou l'aire manquants
+Sides 7 and 8 with 60° between: find the third	Côtés 7 et 8, angle 60° : le troisième
+Opposite angle A	En face de l'angle A
+Opposite angle B	En face de l'angle B
+Opposite angle C	En face de l'angle C
+Opposite side a	En face du côté a
+Opposite side b	En face du côté b
+Opposite side c	En face du côté c
+Of the triangle	Du triangle
+A slice of a circle	Une part de disque
+For arc length, areas and perimeter, in radians	Arc, aires et périmètre, en radians
+Of the circle	Du cercle
+In radians	En radians
+The curved edge	Le bord courbe
+The whole slice	La part entière
+Between the chord and the arc	Entre la corde et l'arc
+Chord length	Longueur de la corde
+The straight line across	Le segment droit entre les bouts
+Arc and two radii	L'arc et deux rayons
+An equation with a rate, solved for the curve	Équation avec un taux, résolue en courbe
+For dy/dx=something, with separating the letters	Pour dy/dx=..., en séparant les lettres
+dh/dt=24-5h with h=2 when t=0. Find h	dh/dt=24-5h, h=2 à t=0. Trouver h
+Which d over d the question uses	Le d sur d de la question
+1200 in 1200dh/dt. Empty: 1	1200 dans 1200dh/dt. Vide : 1
+Rest of the equation	Reste de l'équation
+The other side, ALPHA for letters	L'autre membre, ALPHA pour les lettres
+Start: when x is	Départ : quand x vaut
+Empty: the answer has +c	Vide : la réponse a +c
+Start: y is	Départ : y vaut
+Then y when x is	Puis y quand x vaut
+A later value, if asked	Une valeur plus tard, si demandée
+not asked	non demandé
+Then x when y is	Puis x quand y vaut
+Links two rates with the chain rule	Relie deux taux avec la dérivée en chaîne
+For a shape growing or draining over time	Une forme qui grandit ou se vide
+A sphere grows at dr/dt=2. Find dV/dt at r=5	Sphère : dr/dt=2. Trouver dV/dt à r=5
+With its letter, like V	Avec sa lettre, comme V
+Rate given	Taux donné
+Which rate the question gives	Quel taux donne la question
+The rate, like 5	Le taux, comme 5
+Empty: the answer in terms of x	Vide : réponse en fonction de x
+Growth and decay, or a straight line on a log graph	Croissance, décroissance ou droite en log
+For y=Ae^(kx), ab^x or ax^n from data	Pour y=Ae^(kx), ab^x ou ax^n avec données
+y=Ae^(kx) goes through (0,3) and (2,12)	y=Ae^(kx) passe par (0,3) et (2,12)
+As the question writes it	Tel que la question l'écrit
+Given by	Donné par
+What the question tells you	Ce que la question vous donne
+Logs used	Logs utilisés
+ln, or log base 10	ln, ou log de base 10
+First point, x	Premier point, x
+A point on the model	Un point du modèle
+First point, y	Premier point, y
+Second point, x	Deuxième point, x
+Second point, y	Deuxième point, y
+Gradient of log graph	Pente du graphe log
+Of the straight line	De la droite
+Intercept of log graph	Ordonnée à l'origine du log
+Where the line meets the axis	Où la droite coupe l'axe
+Find y when x is	Trouver y quand x vaut
+Empty: nothing to find	Vide : rien à trouver
+Find x when y is	Trouver x quand y vaut
+Number added	Nombre ajouté
+The 21 in 21+Ae^(-kt)	Le 21 dans 21+Ae^(-kt)
+The largest or smallest a shape can be	Le plus grand ou petit qu'une forme peut être
+For maximum area or volume, or least material	Aire ou volume maximal, ou moins de matière
+A rectangle has perimeter 40. Find its largest area	Rectangle de périmètre 40 : aire maximale
+The one in the question	Celle de la question
+Value given	Valeur donnée
+A number or a letter	Un nombre ou une lettre
+a value	une valeur
+In x and y, for Other	En x et y, pour Autre
+Rule joining x and y	Règle liant x et y
+Like 2x+y=100, for Other	Comme 2x+y=100, pour Autre
+A circle from its equation, centre or points	Un cercle par son équation, centre ou points
+For centre, radius, tangents and cuts	Centre, rayon, tangentes et intersections
+Find the centre of x²+y²-4x+6y=12	Centre de x²+y²-4x+6y=12
+Or give centre and radius, or points	Ou le centre et le rayon, ou des points
+A point, like (3,-2)	Un point, comme (3,-2)
+A point on the circle	Un point du cercle
+A and B only: ends of a diameter	A et B seuls : bouts d'un diamètre
+A third point on the circle	Un troisième point du cercle
+Test point	Point à tester
+Inside, on or outside it	Dedans, dessus ou dehors
+Cuts the axis	Coupe l'axe
+The chord AB where it crosses	La corde AB là où il le coupe
+Line to test	Droite à tester
+Does it cut or touch the circle	Coupe-t-elle ou touche-t-elle le cercle
+The gradient from the chord as h goes to 0	La pente de la corde quand h tend vers 0
+For a proof of dy/dx from first principles	Démontrer dy/dx par la définition
+Prove the gradient of y=x² is 2x	Prouver que la pente de y=x² est 2x
+x of point A	x du point A
+Empty: any x, so you get dy/dx	Vide : x quelconque, on a dy/dx
+any x	x quelconque
+How far out a model or estimate is	L'écart d'un modèle ou d'une estimation
+For percentage error	Pour l'erreur en pourcentage
+The model gives 48 and the true value is 50	Le modèle donne 48, la vraie valeur est 50
+Value found	Valeur trouvée
+By the model or method	Par le modèle ou la méthode
+The exact one	La valeur exacte
+A sequence: its terms, limit and sum	Une suite : termes, limite et somme
+For uₙ rules, sum formulas and three terms	Pour les règles uₙ, sommes et trois termes
+u1=2 and each term is 3 times the last, plus 1	u1=2, puis 3 fois le précédent, plus 1
+How the question gives it	Comment la question la donne
+Multiplier	Multiplicateur
+In the next term pu+q	Dans le terme suivant pu+q
+The first term	Le premier terme
+Second term	Deuxième terme
+The second term	Le deuxième terme
+Third term	Troisième terme
+The third term	Le troisième terme
+Fourth term	Quatrième terme
+The fourth term	Le quatrième terme
+Sum formula	Formule de la somme
+Of n terms, like n²+2n	Des n termes, comme n²+2n
+Domain, range, inverse and composites of f	Domaine, image, réciproque et composées de f
+For range, inverse or gf and fg	Image, réciproque, gf et fg
+f(x)=2x+3 with x≥0. Find the range and the inverse	f(x)=2x+3, x≥0 : image et réciproque
+x starts at	x commence à
+Empty: found from the function	Vide : trouvé d'après la fonction
+x ends at	x finit à
+Second function	Deuxième fonction
+For gf and fg. Empty: only f	Pour gf et fg. Vide : f seule
+only f	f seule
+Also its inverse	Et sa réciproque
+Inverse to show	Réciproque à montrer
+The form the question gives	La forme donnée par la question
+How many roots a quadratic has	Combien de racines a un trinôme
+For equal roots, no roots or a value of k	Racine double, aucune racine ou valeur de k
+Find k if x²-6x+k=0 has equal roots	k pour que x²-6x+k=0 ait une racine double
+In x. A letter like k stays	En x. Une lettre comme k reste
+What the question says about them	Ce que la question en dit
+A proof, or one case that breaks a statement	Une preuve, ou un contre-exemple
+For prove that, or give a counter example	Pour prouver ou donner un contre-exemple
+Prove n²+n is even for every whole n	Prouver que n²+n est pair pour tout entier n
+The one in the statement	Celle de l'énoncé
+my own	la mienne
+Statement says it is	L'énoncé dit qu'elle est
+What the statement claims	Ce que l'énoncé affirme
+Of what number	De quel nombre
+For a multiple of, or more than	Pour un multiple de, ou plus que
+What the question says they are	Ce que la question en dit
+Prove it, or show it is false	Le prouver, ou montrer que c'est faux
+Standard proof	Preuve classique
+A proof to learn by heart	Une preuve à savoir par cœur
+New integrals from ones you are given	De nouvelles intégrales à partir de données
+When integrals are given but not the function	Quand la fonction n'est pas donnée
+Given the integral from 1 to 3 is 7, find it for 3f(x)+2	Intégrale de 1 à 3 = 7 : celle de 3f(x)+2
+Given from	Donnée de
+Given to	Donnée à
+Given value	Valeur donnée
+What it equals	Ce qu'elle vaut
+Second given from	Deuxième donnée de
+Empty: only one given	Vide : une seule donnée
+Second given to	Deuxième donnée à
+Find to	Chercher à
+Times f(x) by	f(x) multipliée par
+The 3 in 3f(x)+2	Le 3 de 3f(x)+2
+Then add	Puis ajouter
+The 2 in 3f(x)+2	Le 2 de 3f(x)+2
+What a modelling assumption means	Ce que signifie une hypothèse de modèle
+For state an assumption, or criticise the model	Énoncer une hypothèse ou critiquer le modèle
+Why is the string said to be light?	Pourquoi la ficelle est-elle légère ?
+What the question asks about	Ce que la question vise
+The factor theorem: p(a)=0 means x-a is a factor	Théorème du facteur : p(a)=0 donne x-a
+For show a factor, or find letters from factors	Montrer un facteur ou trouver des lettres
+p(x)=x³-7x+k has factor x-2. Find k	p(x)=x³-7x+k a le facteur x-2 : k ?
+With its letters, as printed	Avec ses lettres, tel qu'imprimé
+Like x-3 or 2x+1	Comme x-3 ou 2x+1
+Second factor	Deuxième facteur
+Only if one is given	Seulement si on en donne un
+An equation with logs, all of one base	Une équation avec des logs de même base
+For log equations in x	Pour les équations logarithmiques en x
+Solve log(x)+log(x-3)=1	Résoudre log(x)+log(x-3)=1
+Every log in the same base	Tous les logs de même base
+Letter wanted	Lettre cherchée
+If there are two. Empty: x	S'il y en a deux. Vide : x
+Points as vectors: in line, parallel or which shape	Points en vecteurs : alignés, parallèles, forme
+For parallel, straight line or name the shape	Parallèle, alignés ou nom de la figure
+Is A(1,2), B(3,4), C(5,6) a straight line?	A(1,2), B(3,4), C(5,6) sont-ils alignés ?
+Its position vector	Son vecteur position
+Is A, B, C one straight line	A, B, C sont-ils sur une droite
+Point D	Point D
+Which shape is ABCD	Quelle figure est ABCD
+A direction to test	Une direction à tester
+Where a graph goes under y=af(bx+c)+d	Où va un graphe avec y=af(bx+c)+d
+For stretches, shifts and reflections	Étirements, translations et symétries
+Where does (2,5) on y=f(x) go on y=3f(x)-1?	Où va (2,5) de y=f(x) sur y=3f(x)-1 ?
+Old function	Ancienne fonction
+Only if it is printed	Seulement si elle est imprimée
+Times outside	Facteur extérieur
+Times x	Facteur de x
+Added inside	Ajouté dedans
+Added outside	Ajouté dehors
+Point on the old curve	Point sur l'ancienne courbe
+Where does it move to	Où va-t-il
+Constant in the power	Constante de l'exposant
