@@ -1,30 +1,52 @@
-ref: btec U4
+ref: BTEC U4A
 boards: btec
-group: Pearson BTEC AAQ: Unit 4 Practical Scientific Procedures and Techniques
-find: practical laboratory procedures titration calibration chromatography colorimetry cooling curves pH pipette safety
+group: Unit 4 Practical techniques
+find: solution preparation dilution titration standard solution burette pipette concordant titres concentration purity
 
-# Practical Scientific Procedures and Techniques
+# Solutions and Titration
 
-Unit 4 brings together quantitative laboratory work, biological procedures and physical investigations. The assessed work requires a reliable procedure, accurate records, analysis and reflection on scientific skills. Follow the centre's risk assessment and supervisor's instructions for every practical activity.
+Unit 4 is internally assessed and practical. These notes explain the science behind the techniques; they are not a laboratory method. Carry out practical work only under your centre's current risk assessment and supervisor's instructions.
 
-## Preparing and analysing solutions
+## Preparing a solution
 
-A volumetric pipette transfers a fixed volume; a burette delivers a measured variable volume. Read the meniscus at eye level. In titration, obtain concordant titres and calculate a mean from the concordant results. Convert cm3 to dm3 before using $n=cV$, then use the balanced equation's mole ratio to determine an unknown concentration.
+A solution has a solute dissolved in a solvent. Molar concentration is amount of solute per volume of solution:
 
-Calibration checks an instrument against a known standard. It is relevant to balances, pipettes, pH meters and thermometers. Record the calibration standard and any correction or offset.
+$$c=n/V$$
 
-## Biological and physical procedures
+Rearranging gives:
 
-Biological investigations may measure the concentration or distribution of a component in a sample. Control contamination, label samples and use suitable controls. Physical procedures can investigate energy transfer, for example by recording temperature against time to obtain a cooling curve. Keep conditions consistent and record measurements at regular intervals.
+$$n=cV$$
 
-## Chromatography and colorimetry
+Use volume in dm³. To prepare a solution from a solid, calculate the required mass from moles and molar mass, dissolve the measured solid in a small volume of solvent, transfer quantitatively to a volumetric flask, rinse transfer vessels into the flask, make up to the calibration mark and mix thoroughly. The meniscus should be read at eye level. A volumetric flask is designed to contain one accurate volume.
 
-Chromatography separates mixture components because they distribute differently between stationary and mobile phases. For a chromatogram, calculate:
+A dilution reduces concentration while conserving the amount of solute transferred:
 
-$$R_f=distance_substance/distance_solvent$$
+$$c_1V_1=c_2V_2$$
 
-Colorimetry measures absorbance. A blank sets the reference; a calibration curve made from known concentrations can estimate an unknown concentration within the calibrated range.
+A pipette transfers a fixed volume accurately; a burette delivers a measured variable volume. A measuring cylinder is less precise than volumetric glassware.
 
-## Review of skills
+## Titration
 
-Evaluate accuracy, reliability, repeatability and reproducibility. Identify a specific weakness and explain how a change to apparatus, calibration, sampling or control would improve the method.
+Titration determines an unknown concentration by reacting it with a solution of known concentration. A primary standard should be pure, stable, soluble and have a sufficiently high molar mass to reduce weighing uncertainty. A standard solution is prepared accurately. A secondary standard is standardised against a primary standard because its concentration may not be known accurately from preparation alone.
+
+The endpoint is indicated by a suitable indicator changing colour. The endpoint should be close to the equivalence point, where reactants have combined in the stoichiometric ratio. A rough titre locates the endpoint; accurate titres are repeated until concordant. Calculate a mean from concordant titres, not from every reading automatically.
+
+Example: if 25.0 cm³ of acid reacts with 20.0 cm³ of 0.100 mol dm⁻³ alkali in a 1:1 reaction, first convert volumes to dm³ and calculate the alkali amount:
+
+$$n=0.100*0.0200=0.00200\ mol$$
+
+The acid amount is also 0.00200 mol, so:
+
+$$c=0.00200/0.0250=0.0800\ mol\ dm^{-3}$$
+
+For a different balanced equation, apply its mole ratio before calculating the unknown concentration.
+
+## Quality of results
+
+Rinse a burette with the solution it will contain and a pipette with the solution it will transfer, following the approved method. Remove air bubbles from the burette tip. Read the bottom of a colourless liquid's meniscus at eye level. Record initial and final readings to the correct resolution.
+
+## Exam checks
+
++ Include the balanced equation, volumes, mole ratio and units.
++ Explain why concordant titres improve confidence in the mean.
+! The indicator endpoint is an observed colour change, not the exact theoretical equivalence point.
