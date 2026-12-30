@@ -11,12 +11,12 @@
 
 enum { SL_T, SL_M, SL_G, SL_Q, SL_P, SL_A, SL_R, SL_F, SL_B, SL_W, SL_MOVE, SL_ACC };
 static fv_row_t const slope_r[] = {
-    { SL_T, 0, "Slope angle", TH, "From the horizontal. Empty: the ground is flat", "flat", "0", "Taken as flat ground (no angle given)" },
+    { SL_T, 0, "Slope angle", TH, "From the horizontal. Empty: the ground is flat", "flat", NULL, "Taken as flat ground (no angle given)" },
     { SL_M, FV_LETTER, "Mass", "m", "Not given: leave empty, or type its letter", NULL, "M" },
     { SL_Q, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
     { SL_F, 0, "Friction", "F", "In newtons, if it is given: a resistance too" },
     { SL_P, 0, "Pull up the slope", "P", "A pull or push along the slope. None: leave empty", "none" },
-    { SL_A, 0, "Acceleration", "a", "At rest, steady, about to move: 0. " WAY_KEYS, NULL, NULL, NULL, way_slope },
+    { SL_A, 0, "Acceleration", "a", "0: still, or steady. " WAY_KEYS, NULL, NULL, NULL, way_slope },
     { SL_R, 0, "Normal reaction", "R", "The push of the slope on it, at a right angle to it" },
     { SL_W, FV_MORE, "Weight", "W", "In newtons, if the question gives it in place of the mass" },
     { SL_B, FV_MORE, "Angle of the pull", AL, "Between P and the slope. Along the slope: leave empty", "0" },
@@ -25,7 +25,7 @@ static fv_row_t const slope_r[] = {
     ROW_ACC(SL_ACC),
 };
 static fv_ans_t const slope_a[] = {
-    { "\xce\xbc", "Friction coeff.", MU, SL_Q },
+    { "\xce\xbc", "Friction coeff.", MU, SL_Q }, { "At rest: a", "Acceleration", "a", SL_A },
 };
 static void slope_d(fp_t const *p)
 {

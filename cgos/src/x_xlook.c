@@ -140,7 +140,7 @@ static fv_look_t const elastic_look = {
 };
 
 static fv_row_t const shm_r[] = {
-    { 2, 0, "Amplitude", "a", "The furthest from the centre" }, { 1, 0, "Period", "T", "The time for one there and back" }, { 0, 0, "Angular frequency", OM, "2\xe6\x4f\xb9T" },
+    { 2, 0, "Amplitude", "a", "The furthest from the centre" }, { 1, 0, "Period", "T", "The time for one there and back" }, { 0, 0, "Angular frequency", OM, "2\xe6\x4f divided by the period" },
     { 3, 0, "Distance from the centre", "x", "Where it is" }, { 4, 0, "Speed there", "v", "At that distance" },
     { 5, 0, "Greatest speed", "", "At the centre" }, { 6, 0, "Greatest acceleration", "", "At the ends" },
 };

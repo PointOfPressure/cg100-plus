@@ -407,7 +407,7 @@ bool fv_settle(fv_form_t const *f, bool now)
     }
     if(state == FV_WRONG) {
         snprintf(vw.say, sizeof vw.say, "%s", why);
-        if(!why[0] || field == -3) {    /* (the engine only knows that they don't agree) */
+        if(!why[0] || field == -3 || !strncmp(why, "No solution", 11)) {    /* (the engine only knows that they don't agree) */
             uint32_t odd = 0;
             for(int i = 0; i < k->n; i++) {
                 int const a = k->row[i].field;
@@ -1145,13 +1145,13 @@ char const *fv_text(fv_form_t const *f, int i, bool answer)
         char l[100];
         bool const neg = r->way && negative(f->v[i]);
         m2_to_shown(f->v[i], l, sizeof l);
-        if(strlen(l) > 40) return NULL;
+        if(strlen(l) > 40 || strchr(l, '=')) return NULL;      /* (sin(θ)=1/40: its letter, in a drawing) */
         snprintf(t, sizeof b[0], "%s%s", l + neg, *u == '\x9c' ? u : "");
         return t;
     }
     ans_t const *a = answer ? found_for(i) : NULL;
     if(!a) return NULL;
-    char const *s = a->sf3[0] && (!res.all || a->e) ? a->sf3 : a->full;
+    char const *s = a->sf3[0] ? a->sf3 : a->full;      /* (all the digits are in the rows, a drawing has no room for them) */
     if(strlen(s) > 40 || (strlen(s) > 12 && strchr(s, '('))) return NULL;     /* (49sin(2A)/g: its letter, in a drawing) */
     snprintf(t, sizeof b[0], "%s%s", s, *u == '\x9c' ? u : "");
     return t;

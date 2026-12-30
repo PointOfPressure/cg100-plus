@@ -274,7 +274,7 @@ static fv_look_t const pow_look = {
 
 enum { WE_M, WE_U, WE_V, WE_S, WE_T, WE_WAY, WE_Q, WE_R, WE_P, WE_PA, WE_W, WE_G };
 static fv_row_t const we_r[] = {
-    { WE_WAY, 0, "It moves", "", "Along the level, on a slope, or thrown, dropped or lifted" },
+    { WE_WAY, 0, "It moves", "", "Level, on a slope, or thrown, dropped, lifted" },
     { WE_T, 0, "Slope angle", TH, ANGLE_SAY, .unit = DEG, .only = 6 },
     { WE_M, 0, "Mass", "m", "Letters too: m", .unit = "kg" },
     { WE_U, FV_MUST, "Start speed", "u", "From rest: 0", .unit = "m/s" },
@@ -921,7 +921,7 @@ static fv_look_t const spr_look = {
 static fv_row_t const shm_r[] = {
     { 0, 0, "Amplitude", "a", "The furthest from the centre", .unit = "m" },
     { 1, 0, "Period", "T", "The time for one there and back", .unit = "s" },
-    { 2, 0, "Angular frequency", OM, "2\xe6\x4f\xb9T", .unit = "rad/s" },
+    { 2, 0, "Angular frequency", OM, "2\xe6\x4f divided by the period", .unit = "rad/s" },
     { 3, 0, "Distance from the centre", "x", "Where it is", .unit = "m" },
     { 4, 0, "Speed there", "v", "At that distance", .unit = "m/s" },
     { 5, 0, "Greatest speed", "", "At the centre", .unit = "m/s" },
