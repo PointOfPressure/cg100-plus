@@ -42,3 +42,28 @@ Communication systems encode information onto a carrier wave by modulation. Digi
 + State which medium is faster and relate it to bending towards or away from the normal.
 + Check that a total internal reflection question has light travelling from higher to lower refractive index.
 ! Frequency does not change when a wave crosses a stationary boundary.
+
+## Wave behaviour and practical measurements
+
+Reflection occurs when a wave meets a boundary and returns to its original medium. The angle of incidence equals the angle of reflection, measured from the normal. Refraction occurs when wave speed changes at a boundary. Frequency remains fixed by the source, so wavelength changes according to the wave equation. Diffraction is the spreading of waves around an obstacle or through a gap; it is most noticeable when the gap size is similar to the wavelength.
+
+For light entering a more optically dense medium, its speed decreases and the ray bends towards the normal. The refractive index can also be written as the ratio of the sine of the angle of incidence to the sine of the angle of refraction for a suitable pair of media. Angles must be measured from the normal, not from the surface.
+
+## Electromagnetic spectrum and risk
+
+All electromagnetic waves transfer energy and can travel through a vacuum. Their frequency and wavelength are linked by c = fλ in a vacuum. Higher-frequency photons carry more energy. Radio, microwave, infrared and visible radiation are generally non-ionising; ultraviolet, X-rays and gamma rays have enough energy to cause electronic or molecular changes, with X-rays and gamma rays being strongly ionising.
+
+Risk depends on frequency, intensity, exposure time and the tissue or material exposed. Excessive ultraviolet exposure can damage skin and eyes. X-rays and gamma rays can damage DNA and increase cancer risk, so medical use is justified by benefit and controlled by minimising exposure. Microwaves can heat water-containing tissue; shielding and controlled power reduce exposure. Do not assume that every electromagnetic wave has the same biological effect.
+
+## Optical fibres and communication
+
+In a fibre, the core has a higher refractive index than the cladding. Light entering within the acceptance range is guided by repeated total internal reflection at the core-cladding boundary. Bending a fibre too sharply can allow light to escape and increase signal loss. Fibres are useful because they can carry high data rates, are relatively resistant to electromagnetic interference and can have low attenuation over long distances.
+
+A communication system converts information into a signal, transmits it through a medium and detects it at the receiver. Attenuation reduces signal strength; noise adds unwanted variation. Repeaters or amplifiers may restore a signal over long distances, although amplifiers can also amplify noise. Digital systems can use error detection and correction to improve reliability.
+
+## More exam checks
+
++ On a refraction diagram, draw the normal first and measure both angles from it.
++ Explain diffraction by comparing gap size with wavelength.
++ Compare electromagnetic risks using photon energy, intensity and exposure rather than wavelength alone.
++ Explain how the core and cladding make total internal reflection possible.
