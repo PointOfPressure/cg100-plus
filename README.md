@@ -28,7 +28,7 @@ The letters printed on the keys type straight away. If you would rather have the
 
 ### Choose your subjects
 
-A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science and GCSE Maths. Only the ones you tick are shown.
+A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science, GCSE Maths and Level 3 Applied Science (OCR Cambridge Technicals and Pearson BTEC). Only the ones you tick are shown.
 
 A-level Maths and Further Maths have AQA, Edexcel, OCR and OCR MEI: each with its own formulae, its rounding and its order of topics. [OCR's page](docs/exam-boards/OCR-MATHS.md) says what is different there, what was checked and what is not there yet. The sciences and Computer Science are made for AQA.
 
