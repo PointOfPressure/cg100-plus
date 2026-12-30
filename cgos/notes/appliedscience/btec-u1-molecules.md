@@ -105,3 +105,34 @@ A mutation changes the DNA base sequence. It may change an amino acid, create a 
 + Explain why a control sample helps show that a colour change is due to the molecule being tested.
 + Use complementary base pairing to explain how DNA can be copied accurately.
 + Distinguish transcription (DNA to RNA) from translation (mRNA to polypeptide).
+
+
+## Protein functions and protein types
+
+Proteins perform many roles because their amino-acid sequences fold into shapes suited to particular tasks.
+
+- **Muscle proteins:** actin and myosin interact to produce contraction and movement.
+- **Antibodies:** globular proteins made by plasma cells. They bind specifically to antigens and can neutralise pathogens or toxins, cause pathogens to clump, or mark them for destruction.
+- **Antigens:** molecules or molecular regions recognised by antibodies or immune-cell receptors. They are often proteins or polysaccharides on a pathogen's surface; an antigen is not itself an antibody.
+- **Carrier proteins:** bind and transport particular substances, for example across cell membranes or in blood. Membrane carriers change shape to move solutes across the bilayer; haemoglobin is a transport protein that carries oxygen in blood.
+- **Hormones:** some hormones are proteins or peptides, such as insulin, which travels in blood and binds to receptors on target cells. Not all hormones are proteins; steroid hormones are lipid-derived.
+- **Blood clotting:** fibrinogen is a soluble plasma protein converted to insoluble fibrin strands, which form a mesh that stabilises a clot. Other clotting factors are also proteins.
+- **Growth and repair:** proteins provide structural material and enzymes that build, maintain and replace tissues. Collagen supports connective tissues; enzymes drive reactions needed for cell growth and repair.
+
+**Globular proteins** fold into compact, roughly spherical shapes. Many are soluble and have metabolic, transport, signalling or defence roles, such as enzymes, haemoglobin, insulin and antibodies.
+
+**Fibrous proteins** form long strands or sheets, often with repeating structures and extensive cross-linking. They are usually insoluble and provide strength or support. Examples include collagen in tendons and connective tissue, keratin in hair and nails, and elastin in elastic tissues. Actin and myosin form contractile filaments in muscle.
+
+## Forces stabilising tertiary protein structure
+
+Tertiary structure is the overall three-dimensional folding of one polypeptide chain. It is stabilised by interactions between amino-acid R groups, including hydrogen bonds, ionic attractions between charged groups, covalent disulfide bridges between cysteine residues, and hydrophobic interactions.
+
+**Van der Waals forces** also contribute. These are weak attractions between atoms that are very close together, caused by temporary or induced dipoles. Individually they are weak, but many can act together where parts of a folded protein fit closely. They help stabilise precise packing in the protein's three-dimensional structure. Non-polar side chains also tend to cluster away from water, helping the protein fold with hydrophobic groups inside and many polar groups exposed.
+
+## Waxes
+
+Waxes are lipids made from a long-chain fatty acid joined to a long-chain alcohol by an ester bond. They are very hydrophobic and water-repellent. Waxes form protective waterproof coatings on plant leaves, stems and fruits, reducing water loss by evaporation. They also occur on animal surfaces, including feathers, fur and skin, where they help repel water. Their long hydrocarbon chains make them insoluble in water.
+
+## Water's structural formula
+
+The structural formula of water is H–O–H: one oxygen atom joined to two hydrogen atoms by single covalent bonds. The molecule is bent, with a bond angle of about 104.5°, because oxygen has two lone pairs of electrons. Oxygen is more electronegative than hydrogen, so each O–H bond is polar: oxygen carries a partial negative charge (δ−) and each hydrogen a partial positive charge (δ+). The bent shape means the bond dipoles do not cancel, so the whole water molecule is polar. Hydrogen bonds form between the δ+ hydrogen of one water molecule and a lone pair on the δ− oxygen of another.
