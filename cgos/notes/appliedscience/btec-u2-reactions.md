@@ -410,3 +410,80 @@ When predicting an oxide or chloride:
 + Keep g dm⁻³ and mol dm⁻³ distinct; convert using molar mass.
 + Determine rate orders from experimental rate changes, not from the balanced equation.
 + Derive the units of k from the rate equation and the units of rate and concentration.
+
+
+## Period 3: oxide and chloride properties, reactions and uses
+
+### Oxide structures, melting points and conductivity
+
+The Period 3 oxides illustrate the change from giant ionic or covalent structures to simple molecular covalent substances. Relate melting point to the strength and number of attractions that must be overcome; do not assume every covalent substance has a low melting point.
+
+- Sodium oxide, Na₂O, and magnesium oxide, MgO, are giant ionic lattices. They have high melting points because strong electrostatic attractions act in all directions. They do not conduct when solid because their ions are fixed, but conduct when molten because ions can move.
+- Aluminium oxide, Al₂O₃, has a giant lattice with substantial ionic character and some covalent character. It has a very high melting point and does not conduct as a solid; molten material can conduct through mobile ions.
+- Silicon dioxide, SiO₂, is a giant covalent network. It has a very high melting point because many strong Si–O covalent bonds must be broken. It does not conduct electricity because it has no mobile ions or delocalised electrons.
+- Phosphorus(V) oxide, P₄O₁₀, and sulfur dioxide, SO₂, are covalent molecular substances. SO₂ has a low melting point; P₄O₁₀ is a molecular solid with a much higher melting point than SO₂, but far below giant-lattice oxides. They do not conduct electricity because they have no mobile charged particles.
+- Sulfur trioxide, SO₃, is molecular and has a relatively low melting point; it does not conduct electricity. Chlorine oxides are also covalent molecular substances and do not conduct electricity.
+
+### Chloride structures, melting points and conductivity
+
+- Sodium chloride, NaCl, and magnesium chloride, MgCl₂, form giant ionic lattices with high melting points. They do not conduct as solids, but conduct when molten or dissolved in water because ions are mobile.
+- Aluminium chloride, AlCl₃, is largely covalent in its anhydrous form and exists as molecular/dimeric Al₂Cl₆ under appropriate conditions. Its melting point is much lower than those of NaCl and MgCl₂. Pure anhydrous aluminium chloride does not conduct like an ionic melt.
+- Silicon tetrachloride, SiCl₄, phosphorus trichloride, PCl₃, phosphorus pentachloride, PCl₅, and sulfur chlorides such as S₂Cl₂ are covalent. SiCl₄, PCl₃ and S₂Cl₂ are simple molecular substances with relatively low melting points and do not conduct. Solid PCl₅ has an ionic lattice description, [PCl₄]⁺[PCl₆]⁻, and can conduct when molten if ions are mobile.
+- Across the period, the trend is not a simple steady fall in melting point: giant ionic and giant covalent structures have high melting points, while simple molecular chlorides generally have lower melting points. Explain each value using its actual structure.
+
+### Chlorides reacting with water and pH
+
+- Sodium chloride dissolves: NaCl(s) → Na⁺(aq) + Cl⁻(aq). The solution is approximately neutral because these ions do not significantly react with water.
+- Magnesium chloride dissolves to give hydrated Mg²⁺ and Cl⁻ ions. The hydrated magnesium ion can make the solution slightly acidic; the chloride ion is the conjugate base of a strong acid and has negligible basicity.
+- Aluminium chloride hydrolyses in water. Hydrated Al³⁺ ions release H⁺, so the solution is acidic. A simplified ionic representation is [Al(H₂O)₆]³⁺ ⇌ [Al(H₂O)₅OH]²⁺ + H⁺.
+- Silicon tetrachloride reacts vigorously with water, producing silicon dioxide (hydrated silica) and hydrogen chloride: SiCl₄ + 2H₂O → SiO₂ + 4HCl. The solution is strongly acidic due to HCl.
+- Phosphorus trichloride hydrolyses: PCl₃ + 3H₂O → H₃PO₃ + 3HCl. Both acids contribute to an acidic solution.
+- Phosphorus pentachloride hydrolyses overall: PCl₅ + 4H₂O → H₃PO₄ + 5HCl. The solution is strongly acidic.
+- Disulfur dichloride hydrolyses to a mixture of sulfur-containing products and HCl; the formation of HCl makes the mixture acidic. Do not treat this as simple dissolution.
+- State the difference between dissolving and hydrolysis: dissolving separates particles into solution, whereas hydrolysis involves chemical reaction with water.
+
+### Acid-base reactions of Period 3 oxides and hydroxides
+
+Basic oxides react with acids to form a salt and water:
+- Na₂O + 2HCl → 2NaCl + H₂O.
+- MgO + 2HCl → MgCl₂ + H₂O.
+
+Sodium oxide reacts with water to form a strongly alkaline hydroxide solution:
+- Na₂O + H₂O → 2NaOH.
+
+Magnesium oxide reacts only sparingly with water, forming slightly soluble magnesium hydroxide:
+- MgO + H₂O → Mg(OH)₂.
+
+Aluminium oxide is amphoteric: it reacts with both acids and strong alkalis. For example:
+- Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O.
+- Al₂O₃ + 2NaOH + 3H₂O → 2NaAl(OH)₄ (aq).
+
+Silicon dioxide and the oxides of phosphorus and sulfur are acidic oxides. For example:
+- SiO₂ + 2NaOH → Na₂SiO₃ + H₂O (requires strong heating/concentrated alkali).
+- P₄O₁₀ + 6H₂O → 4H₃PO₄.
+- SO₃ + H₂O → H₂SO₄.
+- SO₂ + H₂O ⇌ H₂SO₃ (sulfurous acid; weak and unstable in solution).
+
+Hydroxides:
+- Sodium hydroxide, NaOH, is a soluble strong alkali and dissociates essentially completely: NaOH(aq) → Na⁺(aq) + OH⁻(aq).
+- Magnesium hydroxide, Mg(OH)₂, is sparingly soluble. The dissolved portion dissociates: Mg(OH)₂(s) ⇌ Mg²⁺(aq) + 2OH⁻(aq). It neutralises acids: Mg(OH)₂ + 2HCl → MgCl₂ + 2H₂O.
+- Aluminium hydroxide, Al(OH)₃, is insoluble and amphoteric. It reacts with acid: Al(OH)₃ + 3HCl → AlCl₃ + 3H₂O. In excess hydroxide it forms aluminate: Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻.
+
+Acid strength examples:
+- Perchloric acid, HClO₄, is a strong acid: HClO₄(aq) + H₂O(l) → H₃O⁺(aq) + ClO₄⁻(aq). It ionises essentially completely in dilute aqueous solution.
+- Hypochlorous acid, HClO, is a weak acid: HClO(aq) + H₂O(l) ⇌ H₃O⁺(aq) + ClO⁻(aq). It only partially ionises, so the equilibrium arrow is appropriate.
+- Hydrochloric acid is also a strong acid: HCl(aq) + H₂O(l) → H₃O⁺(aq) + Cl⁻(aq).
+Acid strength describes the extent of ionisation, not simply concentration. A concentrated weak acid can contain more acid per unit volume than a dilute strong acid.
+
+### Predicting chemistry in other periods and uses
+
+Use position and structure to make cautious predictions: Group 1 oxides are generally basic and react with water to form alkaline hydroxides; Group 2 oxides are generally basic, with basicity and reaction with water increasing down the group; Group 13 oxides can be amphoteric near the top and become more basic down the group; non-metal oxides are commonly acidic. Chlorides of metals are often ionic, while chlorides of non-metals are commonly covalent and may hydrolyse to give acidic solutions. Explain predictions from metallic character, bonding and structure, and allow for exceptions.
+
+Examples of uses:
+- MgO is used in refractory furnace linings because of its high melting point.
+- Al₂O₃ is used as an abrasive and in ceramics; it is also used in aluminium extraction.
+- SiO₂ is used in glass, ceramics and construction materials.
+- SO₂ is used as a preservative/bleaching agent in controlled applications and as a feedstock for sulfuric acid manufacture.
+- P₄O₁₀ is a powerful drying agent because it removes water.
+- NaCl is used as food seasoning/preservation and as a chemical feedstock.
+- SiCl₄ is used as a precursor in producing high-purity silica and optical-fibre materials; it must be handled carefully because it fumes and hydrolyses.
