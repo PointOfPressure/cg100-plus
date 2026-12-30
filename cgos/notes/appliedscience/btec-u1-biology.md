@@ -11,6 +11,8 @@ Cells are the basic structural and functional units of living organisms. **Ultra
 
 A bacterial cell is prokaryotic: it has no membrane-bound nucleus. Its DNA is usually a circular molecule in the nucleoid, and it may contain smaller plasmids. Its 70S ribosomes make proteins. The cell wall supports the cell; a capsule can protect it; pili help attachment or transfer of DNA; a flagellum can provide movement. Some older descriptions list mesosomes; these are generally regarded as artefacts of preparation rather than genuine bacterial organelles. The plasma membrane controls exchange and the cytoplasm is where many reactions occur.
 
+A **Gram stain** helps classify bacteria by differences in their cell walls. Gram-positive bacteria have a thick peptidoglycan layer outside the cell membrane. They retain the crystal-violet stain after the decolourising step and appear purple. Gram-negative bacteria have a thinner peptidoglycan layer and an additional outer membrane containing lipopolysaccharide. They lose the crystal violet during decolourisation and take up the counterstain, appearing pink or red. The outer membrane can act as a barrier to some antibiotics and chemicals. The stain is a useful first classification, but it does not identify every species or determine whether a bacterium causes disease.
+
 Eukaryotic cells have a nucleus containing linear chromosomes. The nucleolus makes ribosomal components. 80S ribosomes translate mRNA; those on rough endoplasmic reticulum make proteins for membranes or secretion. Smooth ER makes lipids and is involved in detoxification. The Golgi modifies, sorts and packages products into vesicles. Lysosomes contain digestive enzymes. Mitochondria carry out aerobic respiration and make ATP. Centrioles help organise spindle microtubules in animal-cell division; cilia move fluid across cell surfaces.
 
 Plant cells also have a cellulose wall, chloroplasts, a large vacuole and a tonoplast around that vacuole. Amyloplasts store starch. Plasmodesmata connect neighbouring cells; pits are thinner regions in walls that help transport.
@@ -24,6 +26,14 @@ Erythrocytes have a biconcave shape and no nucleus when mature, leaving room for
 Squamous epithelium is thin, so alveoli provide a short diffusion distance for oxygen and carbon dioxide. Goblet cells secrete mucus and ciliated cells move it away from the lungs. In COPD, damage and inflammation reduce airflow and gas exchange. Endothelial cells line blood vessels; damage from factors such as smoking, high blood pressure and raised LDL can promote atherosclerosis.
 
 Skeletal muscle fibres contain myofibrils. Slow-twitch fibres have many mitochondria, capillaries and myoglobin for sustained aerobic work; fast-twitch fibres contract rapidly and are suited to short, powerful activity. Myelinated neurones conduct impulses faster because action potentials jump between nodes of Ranvier. At synapses, neurotransmitters cross a gap and bind receptors. Agonists activate receptors; antagonists block them; precursors can be used to make neurotransmitters.
+
+## Microscopy and magnification
+
+A light microscope uses visible light and glass lenses. It can show cells and larger structures, often in colour after staining, but its resolution is limited. An electron microscope uses electrons and has much greater resolving power, revealing cell ultrastructure. A transmission electron microscope (TEM) shows internal detail in a thin section; a scanning electron microscope (SEM) shows surface detail with a three-dimensional appearance. Electron micrographs are normally monochrome and specimens must be prepared in a vacuum, so they are not viewed alive.
+
+**Magnification** compares the size of an image with the actual size of the object. Calculate it by dividing image size by actual size. Rearrange the relationship to find image size (magnification multiplied by actual size) or actual size (image size divided by magnification). Convert both measurements to the same unit before dividing. For example, an image 30 mm long represents a cell that is 0.03 mm long; the magnification is 1000 times. A scale bar is often more reliable than measuring a printed image because the image may have been resized. If a 20 mm scale bar represents 5 µm, first convert 20 mm to 20,000 µm; the magnification is 4,000 times.
+
+Resolution is the ability to distinguish two close points as separate. Do not confuse it with magnification: making an image larger does not necessarily reveal more detail. When comparing micrographs, check the scale bar and magnification rather than judging size from the page alone.
 
 ## Cell-surface membranes and transport (C1)
 
