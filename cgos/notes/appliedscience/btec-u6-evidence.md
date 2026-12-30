@@ -34,3 +34,37 @@ Use a consistent referencing style and make it possible for readers to locate th
 + Evaluate the source, method and evidence separately.
 + Explain how the intended audience affects language and level of detail.
 ! Peer-reviewed does not mean unquestionably true; findings still need critical evaluation.
+
+## Evaluating sources and scientific claims
+
+Start with the exact claim being made. Trace it to the original report, dataset or research paper rather than relying only on a headline or repost. Check who produced the evidence, when it was produced, how it was funded, what methods were used and whether the data are available for scrutiny. A source may be authoritative in one subject but outside its expertise in another.
+
+Peer review involves other specialists evaluating a manuscript before publication. It can identify weaknesses, but reviewers may not have access to all raw data and errors can remain. Stronger confidence comes from transparent methods, appropriate sample sizes, independent replication, converging evidence and consistency with established scientific understanding.
+
+A study's limitations matter. A small or self-selected sample may not represent a wider population. A laboratory result may not transfer directly to real-world conditions. A statistically significant difference may be too small to matter practically. A conflict of interest does not automatically make a result false, but it should be declared and considered alongside the methods and independent evidence.
+
+## Statistics, graphs and misleading presentation
+
+Check the axes, units, scale, sample size and uncertainty bars on a graph. A truncated vertical axis can make a small difference look dramatic. A percentage change can appear large when the starting value is small. Averages can hide variation between groups. Ask whether the comparison uses equivalent time periods and whether relevant variables have been omitted.
+
+Distinguish:
+- **Accuracy:** closeness to an accepted or true value.
+- **Precision:** closeness of repeated measurements.
+- **Reliability:** consistency of findings or methods.
+- **Validity:** whether the method and evidence support the conclusion.
+- **Generalisability:** whether findings can reasonably apply beyond the studied sample or setting.
+
+Correlation is not proof of causation. A third variable may influence both measured variables, or the direction of influence may be reversed. Strong causal evidence usually needs a suitable design, temporal order, control of confounding factors and replication.
+
+## Communicating science responsibly
+
+Adapt communication to the audience without changing the underlying evidence. A public summary should explain the issue, why it matters, the main finding and its uncertainty in accessible language. A technical report should provide methods, units, data, statistical treatment, limitations and references so that specialists can scrutinise the work.
+
+Use a clear structure: question or issue, background, evidence and method, findings, limitations, conclusion and implications. Define abbreviations, label figures and tables, cite sources consistently and distinguish direct quotations from paraphrase. Do not cherry-pick results or present a prediction as an observed fact.
+
+## More exam checks
+
++ Evaluate the evidence itself, not only the reputation of the organisation that published it.
++ Explain how sample selection, confounding variables and uncertainty affect a claim.
++ Identify how a graph could mislead and state what information is missing.
++ Tailor language to the audience while retaining accuracy and uncertainty.
