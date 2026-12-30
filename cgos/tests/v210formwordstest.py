@@ -18,27 +18,29 @@ def check(name, ok, why=''):
     if V or not ok: print(('%s %s %s' % ('ok  ' if ok else 'FAIL', name, '' if ok else why))[:600])
 clean = lambda t: re.sub(r'/\*.*?\*/', '', t, flags=re.S)
 TYPES = ['XS_STAT'] + [t.strip() for t in clean(open('../src/x_solve.h').read()).split('enum { XS_STAT')[1].split('}')[0].split(',') if t.strip()]
-MINE = sorted({TYPES.index(t) for f in glob.glob('../src/lk_*.c') for t in re.findall(r'case (XS_\w+):', open(f).read())})
+MINE = [(1, n) for n in sorted({TYPES.index(t) for f in glob.glob('../src/lk_*.c') for t in re.findall(r'case (XS_\w+):', open(f).read())})]
+MINE += [(2, int(n)) for n in re.findall(r'case (\d+):', open('../src/lk_form.c').read())]    # Formula Solver
 def forms(script, **more):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
     e.update(SIM_APP='forms', SIM_TEXTLOG='1', SIM_SUBJ='maths,further', **{k: str(v) for k, v in more.items()})
     p = subprocess.run([sciplay.SIM], input=('\n'.join('\t'.join(map(str, l)) for l in script) + '\n').encode('latin-1'), capture_output=True, timeout=300, env=e)
     return p.returncode, p.stderr.decode('latin-1')
-def one(n):
+def one(j):
+    e, n = j
     walk = 'DOWN ' * 24
-    out = {l: forms([('open', 1, n, 1), ('fields',), ('show', 1, n, walk)], **({'SIM_LANG': l} if l else {})) for l in LANGS}
-    return n, out
+    out = {l: forms([('open', e, n, 1), ('fields',), ('show', e, n, walk)], **({'SIM_LANG': l} if l else {})) for l in LANGS}
+    return j, out
 with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '8'))) as ex: results = list(ex.map(one, MINE))
-for n, out in results:
+for (engine, n), out in results:
     rc, t = out['']
-    name = 'type %d %s' % (n, TYPES[n])
+    name = 'type %d %s' % (n, TYPES[n]) if engine == 1 else 'formula %d' % n
     head = re.search(r'(?m)^LOOK\t(.*)\t(.*)\t(.*)\t(.*)$', t)
     rows = [l.split('\t') for l in re.findall(r'(?m)^LOOKROW\t(.*)$', t)]
     nf = re.search(r'(?m)^LOOKEND\t(\d+)', t)
     check(name + ' has its look', head and rows and nf, (rc, t[-200:]))
     if not (head and rows and nf): continue
     if WORDS:
-        print(n, TYPES[n], head[1], '|', head[2], '|', head[3], '|', head[4])
+        print(name, head[1], '|', head[2], '|', head[3], '|', head[4])
         for r in rows: print('   ', ' | '.join(r))
     check(name + ': what it is, when, one example', all(len(x) > 12 for x in head.groups()[1:]), head.groups())
     fields = len(re.findall(r'(?m)^FIELD\t', t))
@@ -57,7 +59,7 @@ def filled(j):
     c, l = j
     script = [('open', 1, c[1], 1)] + [('set', i, v) for i, v in sorted(c[3].items(), key=lambda q: (q[1][:1] != '#', q[0]))] + [('show', 1, c[1], 'DOWN ' * 24 + 'NEXTTAB')]
     return c, l, forms(script, **({'SIM_LANG': l} if l else {}))
-jobs = [(c, l) for c in CASES if c[0] == 1 and c[1] in MINE and c[2] == 0 and len(c) < 5 for l in LANGS]
+jobs = [(c, l) for c in CASES if c[0] == 1 and (1, c[1]) in MINE and c[2] == 0 and len(c) < 5 for l in LANGS]
 with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '8'))) as ex: outs = list(ex.map(filled, jobs))
 for c, l, (rc, t) in outs:
     bad = sorted({x for x in t.split('\n') if x[:5] == 'OVER ' and x[5:] or x[:4] == 'CUT ' and x[4:11] != 'Under 1' and not l})

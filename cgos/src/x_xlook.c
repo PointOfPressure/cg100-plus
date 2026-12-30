@@ -234,5 +234,5 @@ fv_look_t const *xl_formula(int which)
         [1] = &proj_look, [2] = &up_look, [3] = &down_look, [4] = &beam_look, [5] = &col_look, [6] = &energy_look, [7] = &power_look, [8] = &circ_look, [9] = &elastic_look,
         [10] = &shm_look, [17] = &obl_look, [18] = &wall_look, [19] = &wup_look, [20] = &wdown_look, [21] = &vc_look, [22] = &vo_look, [23] = &com_look,
     };
-    return of[which];
+    return of[which] ? of[which] : lk_formula(which);
 }
