@@ -192,4 +192,4 @@ CG100+ (`cgos/`) is GPL-3.0-or-later. The add-in base (`lib/`) and the rest are 
 
 Not affiliated with or endorsed by Casio.
 
-Applied Science (OCR Cambridge Technicals and Pearson BTEC Level 3): see [the specification and coverage notes](docs/exam-boards/APPLIED-SCIENCE.md).
+Applied Science (Pearson BTEC AAQ Extended Certificate): see [the specification and coverage notes](docs/exam-boards/APPLIED-SCIENCE.md).
