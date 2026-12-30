@@ -76,3 +76,32 @@ Do not confuse the sugar or bases: DNA contains deoxyribose and thymine; RNA con
 + State the complementary DNA base pairs (A–T and C–G) and identify uracil as an RNA base.
 ! A negative Benedict's result does not prove that no carbohydrate is present: it tests for reducing sugars, not all carbohydrates.
 ! DNA is usually double-stranded; RNA is usually single-stranded. Do not write that RNA contains thymine.
+
+## Food tests and interpreting results
+
+A food test must be described with both the reagent and the observation. Iodine tests for starch; Benedict's reagent with heating tests for reducing sugars; Biuret reagent tests for peptide bonds in proteins; the ethanol emulsion test tests for lipids. A negative result means the tested substance was not detected under those conditions, not necessarily that the entire food group is absent. For example, sucrose is a non-reducing sugar and may require hydrolysis before a reducing-sugar test detects its constituent monosaccharides.
+
+For a fair comparison, use the same sample mass or volume, reagent volume, heating time and temperature where relevant. Include a positive control known to contain the target molecule and a negative control such as distilled water. A colorimeter can quantify colour intensity more consistently than visual judgement, provided it is blanked and calibrated appropriately.
+
+## DNA replication and protein synthesis
+
+Before cell division, DNA is replicated so that each daughter cell can receive a copy of the genetic information. The double helix unwinds and the strands separate. Each original strand acts as a template. Free nucleotides pair with exposed bases by complementary base pairing (A with T, C with G), and enzymes join the nucleotides into new strands. Each new DNA molecule contains one original strand and one newly synthesised strand; this is described as semi-conservative replication.
+
+During transcription, RNA polymerase uses one DNA strand as a template to build a complementary RNA sequence. In RNA, uracil pairs with adenine. In eukaryotic cells, the initial RNA transcript is processed before mature mRNA leaves the nucleus. During translation, a ribosome reads mRNA in three-base codons. tRNA molecules with complementary anticodons deliver particular amino acids. The ribosome forms peptide bonds, producing a polypeptide that later folds into a functional protein.
+
+A mutation changes the DNA base sequence. It may change an amino acid, create a stop codon or have no effect on the amino-acid sequence. The effect depends on the mutation and where it occurs. A changed primary structure can alter protein folding and function, but not every mutation produces a noticeable effect.
+
+## Structure explains biological function
+
+- Starch and glycogen are compact energy stores; their glucose units can be hydrolysed when energy is needed. Glycogen is highly branched, allowing rapid enzyme access at many chain ends.
+- Cellulose contains beta-glucose joined by beta-1,4 glycosidic bonds. Straight chains form hydrogen bonds with neighbouring chains, producing strong microfibrils in plant cell walls.
+- Triglycerides contain many energy-rich C–H bonds and are insoluble in water, making them suitable long-term energy stores.
+- Phospholipids are amphipathic: the phosphate head interacts with water while the fatty-acid tails avoid it. This drives bilayer formation in aqueous environments.
+- A protein's amino-acid sequence determines folding and therefore its binding, structural or catalytic role.
+
+## More exam checks
+
++ State the target molecule, reagent, method and positive observation for each food test.
++ Explain why a control sample helps show that a colour change is due to the molecule being tested.
++ Use complementary base pairing to explain how DNA can be copied accurately.
++ Distinguish transcription (DNA to RNA) from translation (mRNA to polypeptide).
