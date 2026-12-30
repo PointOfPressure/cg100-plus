@@ -85,3 +85,63 @@ Structural isomers have the same molecular formula but different connectivity. E
 + For calorimetry, state the sign of the reaction enthalpy and identify likely heat losses.
 + Explain an equilibrium shift using the change imposed and the direction that opposes it.
 + Distinguish a catalyst's effect on rate from its lack of effect on equilibrium position.
+
+
+## Oxidation numbers and redox half-equations
+
+Oxidation is loss of electrons and an increase in oxidation number. Reduction is gain of electrons and a decrease in oxidation number. They occur together in a redox reaction. An oxidising agent causes oxidation and is itself reduced; a reducing agent causes reduction and is itself oxidised.
+
+Useful oxidation-number rules:
+- An element in its uncombined form has oxidation number 0, for example Na, O₂ or Cl₂.
+- A monatomic ion has an oxidation number equal to its charge.
+- Group 1 metals are +1 and Group 2 metals are +2 in their compounds.
+- Oxygen is usually −2; in peroxides it is −1.
+- Hydrogen is usually +1 with non-metals and −1 in metal hydrides.
+- The sum of oxidation numbers is 0 in a neutral compound and equals the overall charge in an ion.
+
+Assign oxidation numbers and identify which element changes. An increase is oxidation; a decrease is reduction. The species whose oxidation number increases is the reducing agent, and the species whose oxidation number decreases is the oxidising agent.
+
+A half-equation shows the electrons transferred in one part of a redox reaction. For oxidation, electrons appear on the right; for reduction, electrons appear on the left. For example:
+- Na → Na⁺ + e⁻ (oxidation)
+- Cl₂ + 2e⁻ → 2Cl⁻ (reduction)
+
+When balancing a half-equation, balance atoms first, then balance charge by adding electrons. For equations involving oxygen and hydrogen in acidic solution, balance oxygen using H₂O, hydrogen using H⁺, and charge using electrons. In alkaline solution, use OH⁻ and H₂O to remove any H⁺. Check that both atoms and total charge balance. Multiply half-equations if needed so the electrons lost equal the electrons gained, then add them and cancel species appearing on both sides.
+
+## Period 3 elements reacting with oxygen, water and chlorine
+
+The reactions of sodium to chlorine show a change from metallic, largely ionic chemistry on the left of Period 3 to non-metallic, largely covalent chemistry on the right. State the conditions and product formula carefully; some elements form more than one oxide or chloride.
+
+**Reactions with oxygen**
+- Sodium burns to form mainly sodium oxide, Na₂O, in a limited supply of oxygen; in excess oxygen it can form sodium peroxide, Na₂O₂.
+- Magnesium burns with a bright white flame to form magnesium oxide, MgO.
+- Aluminium forms a protective aluminium oxide layer, Al₂O₃, which prevents rapid further reaction.
+- Silicon burns when strongly heated to form silicon dioxide, SiO₂, a giant covalent solid.
+- Phosphorus burns to form phosphorus(V) oxide, commonly written P₄O₁₀, in excess oxygen; limited oxygen can produce P₄O₆.
+- Sulfur burns with a blue flame to form sulfur dioxide, SO₂. Further oxidation can form SO₃ under suitable conditions.
+- Chlorine does not react directly with oxygen under ordinary conditions to form a simple stable oxide in the way the earlier elements do.
+
+**Reactions with water**
+- Sodium reacts vigorously with cold water to form sodium hydroxide and hydrogen: 2Na + 2H₂O → 2NaOH + H₂.
+- Magnesium reacts very slowly with cold water to form magnesium hydroxide and hydrogen; with steam it forms magnesium oxide and hydrogen: Mg + H₂O(g) → MgO + H₂.
+- Aluminium is protected by its oxide layer and does not noticeably react with cold water. Removing the oxide layer changes its behaviour; do not describe it as freely reacting with water under ordinary conditions.
+- Silicon does not react with water under ordinary conditions.
+- Phosphorus and sulfur do not react with water under ordinary conditions.
+- Chlorine reacts reversibly with water to form hydrochloric acid and chloric(I) acid (hypochlorous acid): Cl₂ + H₂O ⇌ HCl + HClO. This is a disproportionation reaction because chlorine is both oxidised and reduced.
+
+**Reactions with chlorine**
+- Sodium reacts vigorously with chlorine to form ionic sodium chloride: 2Na + Cl₂ → 2NaCl.
+- Magnesium burns in chlorine to form ionic magnesium chloride: Mg + Cl₂ → MgCl₂.
+- Aluminium reacts with chlorine to form aluminium chloride: 2Al + 3Cl₂ → 2AlCl₃. Anhydrous aluminium chloride has substantial covalent character.
+- Silicon reacts with chlorine when heated to form covalent silicon tetrachloride: Si + 2Cl₂ → SiCl₄.
+- Phosphorus reacts with chlorine to form phosphorus(III) chloride, PCl₃, in limited chlorine, or phosphorus(V) chloride, PCl₅, in excess chlorine.
+- Sulfur reacts with chlorine to form sulfur chlorides, including disulfur dichloride, S₂Cl₂; the product depends on conditions.
+- Chlorine does not react with itself; it is the diatomic element Cl₂.
+
+Across the period, oxides and chlorides change from predominantly ionic compounds for metals to covalent molecular or giant covalent compounds for non-metals. This affects melting points, electrical conductivity and reactions with water. Sodium and magnesium oxides are basic; aluminium oxide is amphoteric; silicon dioxide and the oxides of phosphorus and sulfur are acidic. Chlorine's reaction with water is a separate reversible disproportionation reaction, not an oxide-forming reaction.
+
+## More exam checks
+
++ For a redox question, assign oxidation numbers before deciding which species is oxidised and reduced.
++ In a half-equation, balance atoms and then charge; electrons must balance when the half-equations are combined.
++ For Period 3 reactions, give a balanced equation, the product, and any important condition or protective oxide layer.
++ Explain the trend using the change from metallic ionic structures to covalent non-metal structures, rather than memorising product names alone.
