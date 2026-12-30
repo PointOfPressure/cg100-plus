@@ -24001,42 +24001,42 @@ For parts of a circle, with angles in radians	Partes de un círculo, ángulos en
 Radius 5, angle 1.2. Find the arc and the area	Radio 5, ángulo 1.2. Halla arco y área
 Perimeter of the sector	Perímetro del sector
 The arc and two radii	El arco y dos radios
-Complex numbers: modulus, argument, sums, products	Vacío: no hay más filas
-For work with one or two complex numbers	Complejos: módulo, argumento, sumas, productos
-z=3+4i, w=1-2i. Find z/w	Para uno o dos números complejos
-First number	z=3+4i, w=1-2i. Halla z/w
-Such as 2+3i or 3e^(iπ/4)	Primer número
-Empty: only one number	Como 2+3i o 3e^(iπ/4)
+Complex numbers: modulus, argument, sums, products	Complejos: módulo, argumento, sumas, productos
+For work with one or two complex numbers	Para uno o dos números complejos
+z=3+4i, w=1-2i. Find z/w	z=3+4i, w=1-2i. Halla z/w
+First number	Primer número
+Such as 2+3i or 3e^(iπ/4)	Como 2+3i o 3e^(iπ/4)
+Empty: only one number	Vacío: un solo número
 What to find	Hallar
-In Z and W, such as Z/W. Conjg(Z) is z*	Qué hallar
-|z|, arg z	En Z y W, como Z/W. Conjg(Z) es z*
-Solves an equation with complex numbers	abs z, arg z
-For roots of z, or two equations in z and w	Resuelve una ecuación con complejos
-Solve z^3=-8i	Para raíces de z, o dos ecuaciones
-In Z, with W for z*: such as Z^6=-64	Resuelve z^3=-8i
-One the question gives, such as 1+2i	En Z, con W por z*: como Z^6=-64
-Second equation	Una que da la pregunta, como 1+2i
-Two unknowns: Z, W, with U for z*, V for w*	Segunda ecuación
-The corners of a regular polygon on an Argand diagram	Dos incógnitas: Z, W, U es z*, V es w*
-For one corner given, find the others	Vértices de un polígono regular en Argand
-A square centred at 0 has a corner 1+i	Dado un vértice, halla los otros
-5 for a pentagon, 6 for a hexagon	Cuadrado centrado en 0 con vértice 1+i
-As a complex number, such as 2+i	5 para pentágono, 6 para hexágono
-As a complex number. Empty: 0	Como número complejo, como 2+i
-Draws loci on an Argand diagram	Como número complejo. Vacío: 0
-For |z-a|=r, arg(z-a) and regions	Dibuja lugares en el plano de Argand
-Show |Z-2|=3 and arg Z=π/4	Para abs(z-a)=r, arg(z-a) y regiones
+In Z and W, such as Z/W. Conjg(Z) is z*	En Z y W, como Z/W. Conjg(Z) es z*
+|z|, arg z	abs z, arg z
+Solves an equation with complex numbers	Resuelve una ecuación con complejos
+For roots of z, or two equations in z and w	Para raíces de z, o dos ecuaciones
+Solve z^3=-8i	Resuelve z^3=-8i
+In Z, with W for z*: such as Z^6=-64	En Z, con W por z*: como Z^6=-64
+One the question gives, such as 1+2i	Una que da la pregunta, como 1+2i
+Second equation	Segunda ecuación
+Two unknowns: Z, W, with U for z*, V for w*	Dos incógnitas: Z, W, U es z*, V es w*
+The corners of a regular polygon on an Argand diagram	Vértices de un polígono regular en Argand
+For one corner given, find the others	Dado un vértice, halla los otros
+A square centred at 0 has a corner 1+i	Cuadrado centrado en 0 con vértice 1+i
+5 for a pentagon, 6 for a hexagon	5 para pentágono, 6 para hexágono
+As a complex number, such as 2+i	Como número complejo, como 2+i
+As a complex number. Empty: 0	Como número complejo. Vacío: 0
+Draws loci on an Argand diagram	Dibuja lugares en el plano de Argand
+For |z-a|=r, arg(z-a) and regions	Para abs(z-a)=r, arg(z-a) y regiones
+Show |Z-2|=3 and arg Z=π/4	Muestra abs(Z-2)=3 y arg Z=π/4
 First locus	Lugar 1
-In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	Primer lugar
+In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	En Z: Abs(Z-2)=3, Arg(Z+i)=π/4
 Second locus	Lugar 2
-Where they meet, or the region with both	Segundo lugar
-Works out sums, products, determinants and inverses	Donde se cortan, o la región con ambos
-For questions on one or two matrices	Sumas, productos, determinantes e inversas
-M has rows 2,1 and 1,3. Find its inverse	Para preguntas sobre una o dos matrices
-M: row 1	M tiene filas 2,1 y 1,3. Halla su inversa
-Commas between, such as 2,1	M: fila 1
-M: row 2	Con comas, como 2,1
-Empty: no more rows	M: fila 2
+Where they meet, or the region with both	Donde se cortan, o la región con ambos
+Works out sums, products, determinants and inverses	Sumas, productos, determinantes e inversas
+For questions on one or two matrices	Para preguntas sobre una o dos matrices
+M has rows 2,1 and 1,3. Find its inverse	M tiene filas 2,1 y 1,3. Halla su inversa
+M: row 1	M: fila 1
+Commas between, such as 2,1	Con comas, como 2,1
+M: row 2	M: fila 2
+Empty: no more rows	Vacío: no hay más filas
 M: row 3	M: fila 3
 N: row 1	N: fila 1
 A second matrix, or a shape: (0,0),(1,0)	Segunda matriz, o figura: (0,0),(1,0)

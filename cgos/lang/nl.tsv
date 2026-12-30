@@ -23824,42 +23824,42 @@ For parts of a circle, with angles in radians	Delen van een cirkel, hoeken in ra
 Radius 5, angle 1.2. Find the arc and the area	Straal 5, hoek 1.2. Bepaal boog en oppervlakte
 Perimeter of the sector	Omtrek van de sector
 The arc and two radii	De boog en twee stralen
-Complex numbers: modulus, argument, sums, products	Leeg: geen rijen meer
-For work with one or two complex numbers	Complexe getallen: modulus, argument, rekenen
-z=3+4i, w=1-2i. Find z/w	Voor een of twee complexe getallen
-First number	z=3+4i, w=1-2i. Bepaal z/w
-Such as 2+3i or 3e^(iπ/4)	Eerste getal
-Empty: only one number	Zoals 2+3i of 3e^(iπ/4)
+Complex numbers: modulus, argument, sums, products	Complexe getallen: modulus, argument, rekenen
+For work with one or two complex numbers	Voor een of twee complexe getallen
+z=3+4i, w=1-2i. Find z/w	z=3+4i, w=1-2i. Bepaal z/w
+First number	Eerste getal
+Such as 2+3i or 3e^(iπ/4)	Zoals 2+3i of 3e^(iπ/4)
+Empty: only one number	Leeg: maar één getal
 What to find	Zoek
-In Z and W, such as Z/W. Conjg(Z) is z*	Wat je zoekt
-|z|, arg z	In Z en W, zoals Z/W. Conjg(Z) is z*
-Solves an equation with complex numbers	abs z, arg z
-For roots of z, or two equations in z and w	Lost een vergelijking met complexe op
-Solve z^3=-8i	Voor wortels van z, of twee vergelijkingen
-In Z, with W for z*: such as Z^6=-64	Los z^3=-8i op
-One the question gives, such as 1+2i	In Z, met W voor z*: zoals Z^6=-64
-Second equation	Een die gegeven is, zoals 1+2i
-Two unknowns: Z, W, with U for z*, V for w*	Tweede vergelijking
-The corners of a regular polygon on an Argand diagram	Twee onbekenden: Z, W, U is z*, V is w*
-For one corner given, find the others	Hoekpunten van een regelmatige veelhoek
-A square centred at 0 has a corner 1+i	Eén hoekpunt gegeven, zoek de andere
-5 for a pentagon, 6 for a hexagon	Vierkant rond 0 met een hoekpunt 1+i
-As a complex number, such as 2+i	5 voor een vijfhoek, 6 voor een zeshoek
-As a complex number. Empty: 0	Als complex getal, zoals 2+i
-Draws loci on an Argand diagram	Als complex getal. Leeg: 0
-For |z-a|=r, arg(z-a) and regions	Tekent meetkundige plaatsen (Argand)
-Show |Z-2|=3 and arg Z=π/4	Voor abs(z-a)=r, arg(z-a) en gebieden
+In Z and W, such as Z/W. Conjg(Z) is z*	In Z en W, zoals Z/W. Conjg(Z) is z*
+|z|, arg z	abs z, arg z
+Solves an equation with complex numbers	Lost een vergelijking met complexe op
+For roots of z, or two equations in z and w	Voor wortels van z, of twee vergelijkingen
+Solve z^3=-8i	Los z^3=-8i op
+In Z, with W for z*: such as Z^6=-64	In Z, met W voor z*: zoals Z^6=-64
+One the question gives, such as 1+2i	Een die gegeven is, zoals 1+2i
+Second equation	Tweede vergelijking
+Two unknowns: Z, W, with U for z*, V for w*	Twee onbekenden: Z, W, U is z*, V is w*
+The corners of a regular polygon on an Argand diagram	Hoekpunten van een regelmatige veelhoek
+For one corner given, find the others	Eén hoekpunt gegeven, zoek de andere
+A square centred at 0 has a corner 1+i	Vierkant rond 0 met een hoekpunt 1+i
+5 for a pentagon, 6 for a hexagon	5 voor een vijfhoek, 6 voor een zeshoek
+As a complex number, such as 2+i	Als complex getal, zoals 2+i
+As a complex number. Empty: 0	Als complex getal. Leeg: 0
+Draws loci on an Argand diagram	Tekent meetkundige plaatsen (Argand)
+For |z-a|=r, arg(z-a) and regions	Voor abs(z-a)=r, arg(z-a) en gebieden
+Show |Z-2|=3 and arg Z=π/4	Toon abs(Z-2)=3 en arg Z=π/4
 First locus	Plaats 1
-In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	Eerste plaats
+In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	In Z: Abs(Z-2)=3, Arg(Z+i)=π/4
 Second locus	Plaats 2
-Where they meet, or the region with both	Tweede plaats
-Works out sums, products, determinants and inverses	Waar ze snijden, of het gebied
-For questions on one or two matrices	Sommen, producten, determinanten, inversen
-M has rows 2,1 and 1,3. Find its inverse	Voor vragen over een of twee matrices
-M: row 1	M heeft rijen 2,1 en 1,3. Inverse?
-Commas between, such as 2,1	M: rij 1
-M: row 2	Met komma's, zoals 2,1
-Empty: no more rows	M: rij 2
+Where they meet, or the region with both	Waar ze snijden, of het gebied
+Works out sums, products, determinants and inverses	Sommen, producten, determinanten, inversen
+For questions on one or two matrices	Voor vragen over een of twee matrices
+M has rows 2,1 and 1,3. Find its inverse	M heeft rijen 2,1 en 1,3. Inverse?
+M: row 1	M: rij 1
+Commas between, such as 2,1	Met komma's, zoals 2,1
+M: row 2	M: rij 2
+Empty: no more rows	Leeg: geen rijen meer
 M: row 3	M: rij 3
 N: row 1	N: rij 1
 A second matrix, or a shape: (0,0),(1,0)	Tweede matrix, of een figuur: (0,0),(1,0)
