@@ -53,8 +53,8 @@ subject_t const subjects[NSJ] = {
     [SJ_GBIO] = { "GCSE Biology", "gcsebio", NULL, "gcse biology bio combined science trilogy higher", "CGNGBIO.CGP", B(AQA), true, NULL, NULL, "Notes" },
     [SJ_GCHEM] = { "GCSE Chemistry", "gcsechem", NULL, "gcse chemistry chem combined science trilogy higher", "CGNGCHEM.CGP", B(AQA), true, NULL, NULL, "Notes" },
     [SJ_GPHYS] = { "GCSE Physics", "gcsephys", NULL, "gcse physics combined science trilogy higher", "CGNGPHYS.CGP", B(AQA), true, NULL, NULL, "Notes" },
-    /* Notes-only Level 3 subject: the two awarding-body specifications have separate topic sets. */
-    [SJ_APPSCI] = { "Applied Science", "appliedscience", NULL, "applied science applied-science science ocr cambridge technicals pearson btec", "CGNAPP.CGP", B(OCRCT) | B(BTEC), false, NULL, NULL, "Notes" },
+    /* Notes-only Level 3 subject: Pearson BTEC National Applied Science AAQ Extended Certificate. */
+    [SJ_APPSCI] = { "Applied Science", "appliedscience", NULL, "applied science applied-science science pearson btec", "CGNAPP.CGP", B(BTEC), false, NULL, NULL, "Notes" },
 };
 _Static_assert(NSJ <= NSJ_MAX, "SI_SUBJ has no number left");
 
