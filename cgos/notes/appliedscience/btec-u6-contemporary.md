@@ -1,30 +1,32 @@
-ref: btec U6
+ref: BTEC U6A
 boards: btec
-group: Pearson BTEC AAQ: Unit 6 Contemporary Issues in Science (optional)
-find: contemporary issues science evidence ethics technology sustainability risk public health environment evaluate
+group: Unit 6 Contemporary Issues in Science
+find: climate change anthropogenic mitigation carbon neutral food security energy renewable nuclear ethical environmental impacts
 
-# Contemporary Issues in Science
+# Scientific Issues and Impacts
 
-This optional unit applies scientific knowledge to a current issue. A strong response distinguishes scientific evidence from opinion, identifies uncertainty and considers the consequences of different decisions.
+Unit 6 is an optional internally assessed unit. It considers how scientific developments affect people and the environment, and how organisations influence decisions. Current examples change, so use up-to-date sources when researching a chosen issue.
 
-## Evaluate evidence
+## Climate change
 
-Check who produced the evidence, how data were collected, the sample size, controls, repeatability and whether the results have been independently reviewed. Correlation alone does not show that one factor causes another. Consider alternative explanations, confounding variables and the limits of the method.
+The enhanced greenhouse effect occurs when increased concentrations of greenhouse gases reduce the rate at which Earth loses infrared radiation to space. Human activities include burning fossil fuels, deforestation, agriculture and industrial processes. Effects include rising average temperatures, changing rainfall patterns, sea-level rise, heat stress and ecosystem disruption. Impacts vary by region and by the ability of communities to adapt.
 
-## Risk and decision-making
+Mitigation reduces the causes of climate change: renewable electricity, energy efficiency, electrification, public transport, reforestation and carbon capture can all contribute. Carbon neutrality means balancing emissions with removals; it does not mean that no emissions are produced. Evaluate the scale, permanence, cost and unintended effects of proposed measures.
 
-Risk depends on both the likelihood of harm and its severity. A hazard is something with the potential to cause harm; risk is the chance and consequence of that harm in particular circumstances. Risk assessments consider who may be affected, exposure, control measures and residual risk.
+## Food security
 
-## Science in society
+Food security concerns reliable access to sufficient, safe and nutritious food. Modern farming can increase yields through mechanisation, fertilisers, irrigation, selective breeding and controlled environments. These methods may also create costs: soil degradation, water demand, pesticide resistance, nutrient pollution and reduced biodiversity. Genetic modification can introduce a desired trait, but assessment should consider evidence for safety, ecological effects, regulation, ownership and public acceptance. Animal welfare, land use and conservation are also relevant.
 
-Scientific developments can bring benefits and unintended consequences. Evaluate impacts on individuals, communities, industry and the environment. Consider sustainability, cost, access, privacy, fairness and the quality of evidence. Explain trade-offs rather than presenting a one-sided argument.
+## Energy technologies
 
-## Communicating a conclusion
+Solar and wind generate electricity without combustion during operation, but output varies with weather and time. Storage and grid balancing are important. Hydroelectric power can be dispatchable but dams alter habitats and river systems. Nuclear fission provides reliable low-carbon electricity but creates radioactive waste and requires robust safety systems. Fusion has potential as a low-carbon energy source but remains a developing technology. Lithium-ion batteries support electric vehicles and storage; evaluate mineral extraction, supply chains, recycling, fire risk and lifecycle emissions rather than considering only use-phase emissions.
 
-Define the issue, summarise relevant scientific principles, compare evidence from credible sources, discuss limitations and present a reasoned conclusion. Cite sources clearly and distinguish measured results from predictions or value judgements.
+## Evaluate impacts
+
+A balanced evaluation considers social, economic, political, ethical and environmental effects. Identify who benefits, who bears the risks and whether effects are short- or long-term. Separate measured evidence from predictions and value judgements. Consider uncertainty, scale, reversibility and alternatives.
 
 ## Exam checks
 
-+ Support claims with evidence and acknowledge uncertainty.
-+ Compare benefits and risks for more than one stakeholder.
-! A published claim is not automatically reliable; evaluate its method and evidence.
++ Compare a development's benefits and drawbacks for more than one stakeholder.
++ Use evidence and explain how a proposed mitigation measure works.
+! “Renewable” does not automatically mean impact-free or sustainable.
