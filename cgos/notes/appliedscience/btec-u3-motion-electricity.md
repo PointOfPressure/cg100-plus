@@ -168,3 +168,20 @@ A photodiode differs from an LED: an LED emits light when forward biased, wherea
 + Distinguish a temperature value in kelvin from a temperature change in kelvin.
 + Choose Q = mcΔT for a temperature change and Q = mL for a change of state.
 + Explain why a photodiode's reverse current responds to light and distinguish it from an LED and an LDR.
+
+
+## Communication technologies: satellites, GPS, mobile, Bluetooth and Wi-Fi
+
+Communication systems encode information onto electromagnetic waves, transmit it through a channel and recover the information at a receiver. Radio and microwave signals can carry information over long distances; the choice of frequency, bandwidth, power and antenna affects range and data capacity.
+
+**Satellites** relay radio or microwave signals between ground stations. A geostationary satellite orbits above the equator with the same angular speed as Earth's rotation, so it appears fixed above one point on the surface; it is useful for broadcast and communications but has a relatively long signal delay. Low-Earth-orbit satellites are closer and can give lower delay, but a network needs multiple satellites and handovers to provide continuous coverage.
+
+**GPS** uses signals transmitted by satellites containing precise timing and orbital information. A receiver compares signal arrival times from several satellites to estimate its distance from each one; distances are called pseudoranges because receiver-clock error is also involved. Signals from at least four satellites are normally needed to determine three-dimensional position and correct the receiver clock. GPS is a one-way receive-only positioning system: the phone does not need to transmit to the satellites. Accuracy is affected by satellite geometry, atmospheric delay, reflections from buildings and clock/orbit errors.
+
+**Mobile phones** communicate by radio with nearby base stations. A cellular network divides a region into cells, each served by a base station. As a user moves, the network can hand the connection from one cell to another. Reusing radio frequencies in sufficiently separated cells increases network capacity. Digital signals can be compressed, encoded and encrypted; obstacles, distance and interference can reduce signal quality.
+
+**Bluetooth** is a short-range, low-power radio technology commonly used to connect devices such as headphones, keyboards, watches and sensors. It operates in the 2.4 GHz ISM band and uses techniques including frequency hopping to reduce the effects of interference. Bluetooth is designed for nearby device connections and generally uses less power than Wi-Fi.
+
+**Wi-Fi** provides wireless local-area networking, typically connecting devices to a wireless access point or router. It uses radio waves, commonly in the 2.4 GHz, 5 GHz and 6 GHz bands depending on the standard and region. Higher-frequency bands can offer more bandwidth but generally have shorter range and poorer penetration through obstacles. Wi-Fi is designed for local network access and usually supports higher data rates than low-power Bluetooth, but performance depends on distance, interference, channel congestion and walls.
+
+Do not confuse the technologies: GPS receives satellite timing signals to calculate position; mobile networks provide wide-area voice/data connectivity through cells; Bluetooth links nearby personal devices; Wi-Fi links devices to a local network; communications satellites relay signals between distant locations.
