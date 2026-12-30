@@ -150,3 +150,18 @@ The inverse-square relationship assumes a point-like source, uniform radiation i
 + On a stationary-wave diagram, label nodes and antinodes and use their spacing to determine wavelength.
 + In the string-speed equation, use tension in newtons and mass per unit length in kg m⁻¹.
 + State the assumptions behind the inverse-square law before applying it to a real source.
+
+
+## Periodic time, resonance and stationary waves in pipes
+
+The **periodic time**, T, is the time for one complete oscillation or cycle, measured in seconds. Frequency is the number of cycles per second, so T = 1/f and f = 1/T. A shorter period means a higher frequency. On a displacement-time graph, measure the time between equivalent points on successive cycles, such as adjacent peaks.
+
+**Resonance** occurs when a system is driven at or near one of its natural frequencies. Energy transfer becomes especially effective and the oscillation amplitude can become large. The natural frequencies depend on the system's properties and boundary conditions. Damping removes energy and limits the amplitude; stronger damping gives a smaller, broader resonance response.
+
+Stationary waves in air columns form when incident and reflected sound waves superpose. At a closed end of a pipe, air displacement is a node and pressure variation is an antinode. At an open end, air displacement is an antinode and pressure variation is a node.
+
+For a pipe open at both ends, the fundamental mode has half a wavelength along the pipe: L = λ/2, so f₁ = v/(2L). All integer harmonics can occur: fₙ = nv/(2L), where n = 1, 2, 3, ... .
+
+For a pipe closed at one end and open at the other, the fundamental has one quarter of a wavelength in the pipe: L = λ/4, so f₁ = v/(4L). Only odd harmonics occur in the ideal model: fₙ = nv/(4L), where n = 1, 3, 5, ... . End correction may make the effective air-column length slightly greater than the measured pipe length.
+
+Wind instruments use resonances of air columns. Flutes and many organ pipes behave approximately as open pipes; clarinets behave approximately as closed-at-one-end pipes. Changing the effective length by opening holes changes the resonant frequencies and therefore the notes. Brass instruments use resonances in an air column whose effective length is changed by valves or a slide. A reed or the player's lips supplies the vibration that drives the air column; resonance selects and reinforces particular frequencies.
