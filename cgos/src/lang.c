@@ -288,6 +288,11 @@ static char const *our_sense(char const *s)
     return NULL;
 }
 
+char const *lang_our_sense(char const *s)
+{
+    return lang_ours && lang_page == LANG_APP ? our_sense(s) : NULL;
+}
+
 char const *lang_find(char const *s)
 {
     int want = 0;
@@ -302,7 +307,7 @@ char const *lang_find(char const *s)
     /* a digit or a sign on its own, x, y: most of what is drawn */
     if(!lang_cur || !s[0] || (!s[1] && !want)) return s;
     int n = trimmed(s);
-    char const *t = lang_ours && lang_page == LANG_APP ? our_sense(s) : NULL;
+    char const *t = lang_our_sense(s);
     if(t || (t = in_table(s, n, want))) return t;
     char const *c = strchr(s, ':');
     if(c && !c[1] && (t = composed(s))) return t;       /* the OS's word before CG100+'s own: "Donn\xe6\x0a" "es:", as it writes it */

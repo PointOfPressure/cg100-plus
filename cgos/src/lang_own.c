@@ -283,11 +283,14 @@ static char const *fill(int i, char const *s, int n)
             char w[96];
             memcpy(w, at[h], (size_t)len[h]);
             w[len[h]] = 0;
-            char const *os = lang_os_word(w);
+            uint32_t back = (uint32_t)(t - p);
+            char const *os = lang_our_sense(w);
+            if(!(p = text_at(be3(ploc + 3 * i)))) return NULL;
+            t = p + back;
+            if(!os) os = lang_os_word(w);
             int m = os ? (int)strlen(os) : -1;
             if(os && m < OUT - 2 - k) { memcpy(o + k, os, (size_t)m); k += m; continue; }
             /* (whole() asks for other blocks: t's own may go) */
-            uint32_t back = (uint32_t)(t - p);
             char big[OUT];
             m = whole(w, len[h], big, OUT);
             if(m < 0 && !inner) {       /* ("the median ___ is less than 5" in "... to suggest that %s") */
@@ -332,14 +335,15 @@ static char const *pattern(char const *s, int n)
 
 /* A screen asks for the same texts at every drawing: what was found is kept (NULL: nothing was), a text a hash */
 enum { ASKED = 256 };
-static struct { uint32_t h, n; char *t; } *asked;       /* n: its length (and a hash alone can look like a pointer to tests/latetest.py) */
-static char const *keep(uint32_t h, int n, char const *t)
+static struct { uint32_t h, n; char *t; bool ours; } *asked;       /* n: its length (and a hash alone can look like a pointer to tests/latetest.py) */
+static char const *keep(uint32_t h, int n, char const *t, bool ours)
 {
     if(!asked) return t;
     free(asked[h & (ASKED - 1)].t);
     char *c = t ? malloc(strlen(t) + 1) : NULL;
     asked[h & (ASKED - 1)].h = t && !c ? 0 : h;
     asked[h & (ASKED - 1)].n = (uint32_t)n;
+    asked[h & (ASKED - 1)].ours = ours;
     if(c) strcpy(c, t);
     asked[h & (ASKED - 1)].t = c;
     return t;
@@ -371,7 +375,8 @@ static char const *labelled(char const *en, int n, int lang)
         int k = l;
         while(k && w[k - 1] == ' ') w[--k] = 0;
         if(!wordy(w, k)) continue;
-        char const *t = lang_os_word(w), *r = e + 1;
+        char const *t = lang_our_sense(w), *r = e + 1;
+        if(!t) t = lang_os_word(w);
         if(!t) t = lang_own(w, lang);
         if(!t && lang_joins(r)) t = w;          /* ("Solutions" is French as well; the "or" after it is not) */
         if(!t) continue;
@@ -474,29 +479,30 @@ char const *lang_own(char const *en, int lang)
 {
     if(!pack) return NULL;
     int n = (int)strlen(en);
+    bool ours = lang_ours && lang_page == LANG_APP;
     if(n < 2) return NULL;
     uint32_t h = SEED;
     for(int i = 0; i < n; i++) h = step(h, en[i]);
     if(!asked) asked = calloc(ASKED, sizeof *asked);
     char *o = out();
     if(!o) return NULL;
-    if(asked && asked[h & (ASKED - 1)].h == h && asked[h & (ASKED - 1)].n == (uint32_t)n) {
+    if(asked && asked[h & (ASKED - 1)].h == h && asked[h & (ASKED - 1)].n == (uint32_t)n && asked[h & (ASKED - 1)].ours == ours) {
         char const *t = asked[h & (ASKED - 1)].t;
         if(!t) return NULL;
         strcpy(o, t);           /* (its own place: the kept one may go while the caller still draws it) */
         return o;
     }
-    if(whole(en, n, o, OUT) >= 0) return keep(h, n, o);
+    if(whole(en, n, o, OUT) >= 0) return keep(h, n, o, ours);
     char const *t;
     int k = before(en);
     if(k && en[k] && ((t = lang_os_word(en + k)) || (t = lang_own(en + k, lang)))) {
         o = out();
         snprintf(o, OUT, "%s", en);
         snprintf(o + k, (size_t)(OUT - k), "%s", t);
-        return keep(h, n, o);
+        return keep(h, n, o, ours);
     }
-    if((t = pattern(en, n)) || (t = labelled(en, n, lang)) || (t = joined(en, lang))) return keep(h, n, t);
-    return keep(h, n, NULL);
+    if((t = pattern(en, n)) || (t = labelled(en, n, lang)) || (t = joined(en, lang))) return keep(h, n, t, ours);
+    return keep(h, n, NULL, ours);
 }
 char const *lang_short(char const *en)
 {
