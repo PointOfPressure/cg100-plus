@@ -1,53 +1,52 @@
-# Applied Science: OCR Cambridge Technicals and Pearson BTEC
+# Applied Science: Pearson BTEC AAQ Extended Certificate
 
-CG100+ treats Applied Science as one subject with two separately selectable awarding-body specifications in **System > CG100+ > My Subjects**.
+CG100+ supports the **Pearson Level 3 Alternative Academic Qualification BTEC National in Applied Science (Extended Certificate)** only.
 
-## OCR Cambridge Technicals (2016 suite)
+- Qualification number: **610/3965/2**
+- Specification used: **Issue 7, May 2026**
+- First teaching: September 2025
+- Guided learning: 360 hours; total qualification time: 500 hours
+- Equivalent in size to one A level
 
-The OCR Level 3 Cambridge Technicals in Applied Science suite has five qualification sizes. The unit combinations below are taken from OCR's current units page and the June 2026 Version 9 Centre Handbook.
+This is the current BTEC AAQ, not the older 2016 BTEC National and not OCR Cambridge Technicals.
 
-| Qualification | GLH | Structure |
-|---|---:|---|
-| Certificate (603/0394/3) | 180 | Units 01 and 02 |
-| Extended Certificate (601/7458/4) | 360 | Units 01, 02, 06, 18 and 21 |
-| Foundation Diploma (601/7460/2) | 540 | Units 01, 02 and 03, plus four mandatory units from one pathway |
-| Diploma (601/7461/4) | 720 | Units 01, 02 and 03, plus three mandatory pathway units and four optional pathway units |
-| Extended Diploma (603/0695/6) | 1080 | Units 01, 02, 03, 04, 05, 06, 07, 08, 13, 14, 16, 22 and 23, plus two optional units |
+## Qualification structure
 
-The three specialist pathways are **Human Science**, **Environmental Science** and **Food Science**. For the Foundation Diploma, the four pathway units are:
+Learners complete all four mandatory units and one of the two optional units.
 
-- Human Science: Units 04, 05, 06 and 10.
-- Environmental Science: Units 06, 13, 14 and 16.
-- Food Science: Units 06, 07, 10 and 17.
+| Unit | Title | GLH | Assessment | Status |
+|---:|---|---:|---|---|
+| 1 | Principles and Applications of Biology | 60 | External examination | Mandatory |
+| 2 | Principles and Applications of Chemistry | 60 | External examination | Mandatory |
+| 3 | Principles and Applications of Physics | 60 | External examination | Mandatory |
+| 4 | Practical Scientific Procedures and Techniques | 90 | Internal Pearson Set Assignment Brief | Mandatory |
+| 5 | Science Investigation Skills | 90 | Internal Pearson Set Assignment Brief | Choose one |
+| 6 | Contemporary Issues in Science | 90 | Internal Pearson Set Assignment Brief | Choose one |
 
-For the Diploma, the mandatory pathway units are:
+The notes include revision material for both optional units because a learner may take either one. This does not mean a learner must complete both.
 
-- Human Science: Units 05, 06 and 10.
-- Environmental Science: Units 06, 13 and 14.
-- Food Science: Units 06, 10 and 17.
+## Notes included
 
-The Diploma then requires four optional units from its selected pathway. The Extended Diploma has the thirteen mandatory units shown in the table and requires two optional units from the OCR list.
+`CGNAPP.CGP` is built from `cgos/notes/appliedscience/`. All notes are tagged for the single `btec` board.
 
-Units 01, 02, 03, 22 and 23 are externally assessed. The other units are internally assessed by the centre and externally moderated by OCR. A unit's appearance in the overall unit catalogue does not mean it is mandatory for every qualification.
+| Unit | Revision topics |
+|---:|---|
+| 1 | Cell ultrastructure; specialised cells and tissues; biological molecules; biochemical tests |
+| 2 | Atomic structure, periodicity and bonding; energetics, kinetics, equilibrium, mole calculations and organic chemistry |
+| 3 | Waves and optics; motion, forces, accelerometers and electrical circuits |
+| 4 | Solution preparation, titration, chromatography, colorimetry, microscopy, cooling curves, circuits, calibration and laboratory practice |
+| 5 | Research question, literature review, project planning, methods, data handling and evaluation |
+| 6 | Climate change, food security, energy, scientific organisations, evidence quality, misinformation and communication |
 
-## Pearson BTEC
+The notes are a revision resource, not a replacement for Pearson's specification, teaching, external assessment or internally assessed practical work. Unit 4 is synoptic: it draws on biology, chemistry and physics from Units 1–3.
 
-The current Pearson Level 3 Alternative Academic Qualification BTEC National in Applied Science is a separate specification from the older 2016 BTEC Nationals. The existing notes target the current AAQ Extended Certificate (610/3965/2), first taught in September 2025, with four mandatory units and one optional unit (Unit 5 or Unit 6).
+## Coverage and assessment boundaries
 
-The Pearson Certificate AAQ is a distinct 180 GLH qualification. Its structure and teaching dates must be checked against its own current specification; do not assume that the Extended Certificate unit structure applies to it.
+The notes explain key concepts, methods and calculations and identify the relevant unit/learning-aim areas. They are not a reproduction of Pearson's specification or Pearson Set Assignment Briefs. They do not provide completed assignment evidence, model answers to live assignments or a substitute for supervised practical work. Learners must follow their centre's current risk assessments and teacher instructions; these notes are not laboratory procedures.
 
-## Package and coverage status
+The current note set should be treated as **developing revision coverage**, not a claim that every teaching-content bullet, assessment criterion or possible context has been exhaustively covered. Check the current specification and the learner's selected optional unit before using the notes as a revision checklist.
 
-`CGNAPP.CGP` is generated by `cgos/tools/notes.py` from `cgos/notes/appliedscience/`. The subject has no separate calculator tools or HOME tile: it appears in My Subjects and notes search, and its awarding-body filter selects the relevant notes.
+## Official sources
 
-The OCR catalogue contains Units 01–08, 10–11 and 13–23. The initial notes currently cover selected introductory topics from Units 01–03, not every unit or learning outcome. The unit-by-unit scope and qualification map is maintained in [OCR Applied Science unit map](OCR-APPLIED-SCIENCE-MAP.md). Do not describe the package as comprehensive until every relevant learning outcome has been mapped to revision content and reviewed.
-
-The notes are revision summaries, not a replacement for the awarding body's specification, practical assessment, centre teaching or current assessment materials. Practical work must be carried out under a teacher's or laboratory supervisor's risk assessment and instructions. Never use this revision package as a laboratory safety procedure.
-
-## Official specification references
-
-- OCR [Applied Science qualification and unit catalogue](https://www.ocr.org.uk/qualifications/cambridge-technicals/applied-science/units/).
-- OCR [Level 3 Cambridge Technicals in Applied Science Centre Handbook, Version 9, June 2026](https://www.ocr.org.uk/Images/260246-centre-handbook.pdf).
-- Pearson [BTEC National Applied Science AAQ](https://qualifications.pearson.com/en/qualifications/btec-nationals/applied-science-aaq.html).
-
-Specification versions can change. Before relying on a topic list for an assessment, compare it with the current specification and the learner's exact qualification size and pathway.
+- [Pearson BTEC Nationals Applied Science AAQ qualification page](https://qualifications.pearson.com/en/qualifications/btec-nationals/applied-science-aaq.html)
+- [Pearson specification: Issue 7, May 2026 (PDF)](https://qualifications.pearson.com/content/dam/pdf/btec-aaqs/applied-science/2025/specification-and-sample-assessments/btec-national-in-applied-science-specification.pdf)
