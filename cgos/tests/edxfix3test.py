@@ -3,6 +3,7 @@
 numbers (its mark scheme's answers) and at least two more of the same kind, worked by hand.
 
     python3 tests/edxfix3test.py [-v]          (SIM=... another build)"""
+from said import Said
 import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -126,7 +127,7 @@ F('numbers alone: as before', *S, ['5', '1.2'], ['Arc=6', 'Segment=3.349511425',
 M = 'Implicit Curve', 'implicit curve'
 F('Q8b: p=2, q=-5', *M, ['px^{3}+qxy+3y^2=26', '-1', '-4', '-', '-', '19x+26y+123=0'], ['p= | 2 | q= | -5', '4q-p+22 = 0', '57p-102q-624'], ['ERROR'])
 F('from the tangent: x^2+xy+y^2=7 at (2,1)', *M, ['x^2+pxy+qy^2=7', '2', '1', '-', '-', '-', '5x+4y=14'], ['p= | 1 | q=', '2p+q-3 = 0', 'q = 1'], ['ERROR'])
-F('one letter, y from the normal: a=1', *M, ['x^2+axy+y^2=7', '2', '-', '-', '-', '4x-5y=3'], ['x = 2: y = 1', 'Solve | a = 1'], ['ERROR'])
+F('one letter, y from the normal: a=1', *M, ['x^2+axy+y^2=7', '2', '-', '-', '-', '4x-5y=3'], ['x = 2: y = 1', 'so -6a+6=0', '(c) Solve: | a=1'], ['ERROR'])
 F('a point that does not fit', *M, ['x^2+axy+y^2=8', '2', '1', '-', '-', '4x-5y=3'], ['No Solution'], ['a= |'])
 
 #--- a positive constant in an equation (Q11b) ----------------------------------------------------------
@@ -148,7 +149,7 @@ passed = 0
 with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '6'))) as ex: got = list(ex.map(lambda c: c[1](), C))
 for (name, _, want, no), g in zip(C, got):
     flat = re.sub(r' *\| *', ' ', g)                      # (a line cut in two on the screen)
-    miss = [w for w in want if w not in g and w not in flat] + ['NOT ' + w for w in no if w in g]
+    miss = [w for w in want if w not in Said(g) and w not in flat] + ['NOT ' + w for w in no if w in g]
     passed += not miss
     if V or miss: print('ok  ' if not miss else 'FAIL', name, miss, g[:1200] if miss else '')
 print('passed %d of %d' % (passed, len(C)))

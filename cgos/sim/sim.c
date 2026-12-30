@@ -10,6 +10,7 @@
      SIM_FULL=1       Full Screen on.   SIM_PANEL=1  write the whole 396x224
                       panel instead of the OS's 384x216 area (SIM_FULL implies it).
      SIM_X=<number>   variable x before the app starts (Equation's Solver).
+     SIM_TYPED=text   Calculate opens with that on its line: integrate(x^2*sin(x)).
      SIM_TEXTLOG=1    the strings drawn, on stderr (see __wrap_os_text below).
      SIM_THEME=<n|name>  a theme (theme.c), as if chosen in Display Settings;
                       SIM_FBPLAIN=1: Femboy's extras over the frame left out (tests);
@@ -19,6 +20,7 @@
      RESTART (a key)  leave to a fresh start of the app from anywhere. */
 #define FXPRINTF_IMPL
 #include "fxprintf.h"
+#include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -159,6 +161,7 @@ int sim_sprintf(char *out, char const *fmt, ...)
 static int textlog;
 static void forms_saw(char const *s);       /* V210FORMS: forms.inc */
 /* (V200LANG: without LANG_ID's mark; text drawn as it is, os_text_raw, is logged here too) */
+extern bool rt_hush __attribute__((weak));           /* V210WORKING: a Working's line is logged whole (workview.c say_line), not in pieces too */
 extern bool slide_making __attribute__((weak));      /* V210GLIDE: a long row's picture is made: nothing of it is on the screen */
 /* GREATSAGE: a theme's name, a character of ours as SIM_TEXTLOG and the source write it */
 static char const *plain_name(char const *s)
@@ -168,19 +171,23 @@ static char const *plain_name(char const *s)
     for(*e = 0; *s && e < name + 88; s++) e += sprintf(e, (unsigned char)*s < 0x7f ? "%c" : "\\x%02x", (unsigned char)*s);
     return name;
 }
+bool sim_log_on(void) { return textlog || getenv("FORMIO_LOG"); }       /* V210WORKING: is there anybody to say it to: working a line out as text costs, which the calculator never does */
 void sim_raw_log(int x, int y, int font, char const *str)
 {
+    if(&rt_hush && rt_hush) return;
     if(&slide_making && slide_making) return;
     if(*str == LANG_MARK && strchr(str + 1, LANG_MARK)) str = strchr(str + 1, LANG_MARK) + 1;
     forms_saw(str);
     if(!textlog) return;
-    fprintf(stderr, "TEXT %d %d ", x - OS_X, y - OS_Y);
+    static int ml = -1;
+    if(ml < 0) ml = getenv("SIM_MATHLOG") != NULL;
+    fprintf(stderr, "%s %d %d ", font < 0 && font > -2000 && ml ? "MATH" : "TEXT", x - OS_X, y - OS_Y);
     for(unsigned char const *p = (unsigned char const *)str; *p; p++)
         fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);
     fputc('\n', stderr);
     static int tw = -1;          /* NOV1FIX2: SIM_TEXTW=1: and where it ends, "TEXTW x y right" */
     if(tw < 0) tw = getenv("SIM_TEXTW") != NULL;
-    if(tw) fprintf(stderr, "TEXTW %d %d %d\n", x - OS_X, y - OS_Y, x - OS_X + os_text_raw_width(font, str));
+    if(tw) fprintf(stderr, "TEXTW %d %d %d\n", x - OS_X, y - OS_Y, x - OS_X + (font <= -2000 ? -2000 - font : font < 0 ? -1 - font : os_text_raw_width(font, str)));      /* (font < 0: the width, of maths; -2000 and less: of words with maths) */
 }
 #ifdef SIM_WRAP_TEXT      /* (build.sh; the harnesses that compile sim.c themselves leave it out) */
 int __real_os_text(int x, int y, osfont_t font, uint16_t color, char const *str);
@@ -269,7 +276,7 @@ void __wrap_m2_draw(expr_t const *e, int x, int L, cursor_t const *c)
 {
     static int on = -1;
     if(on < 0) on = getenv("SIM_MATHLOG") != NULL;
-    if(on && e) {
+    if(on && e && !(&rt_hush && rt_hush)) {
         char lin[600];
         m2_to_linear((expr_t *)e, lin, sizeof lin);
         fprintf(stderr, "MATH %d %d ", x - OS_X, L - OS_Y);
@@ -295,7 +302,7 @@ void __wrap_m2_draw_color(expr_t const *e, int x, int L, uint16_t color)
 {
     static int on = -1;
     if(on < 0) on = getenv("SIM_FIELDLOG") != NULL;
-    if(on && e) {
+    if(on && e && !(&rt_hush && rt_hush)) {
         char lin[600];
         m2_to_linear((expr_t *)e, lin, sizeof lin);
         fprintf(stderr, "FIELD %d %d ", x - OS_X, L - OS_Y);
@@ -310,6 +317,49 @@ void __wrap_m2_draw_color(expr_t const *e, int x, int L, uint16_t color)
 uint8_t const *m2_os;
 static char **keys;
 static int nkeys, ki;
+
+/* V210WORKING: SIM_TYPED="integrate(x^2*sin(x))": Calculate opens with that on its line, as if it had been typed: powers raised, / a fraction, sin( one item */
+static char const *typed_one(cursor_t *c, char const *s);
+static char const *typed_run(cursor_t *c, char const *s, char const *stop)
+{
+    while(*s && !strchr(stop, *s)) s = typed_one(c, s);
+    return s;
+}
+static char const *typed_atom(cursor_t *c, char const *s)       /* what a ^ or / takes: a number, a letter, a bracket (which goes) */
+{
+    if(*s == '-') { m2_insert_char(c, 0x87); s++; }
+    if(*s == '(') { s = typed_run(c, s + 1, ")"); return *s ? s + 1 : s; }
+    if(isdigit((unsigned char)*s)) { while(isdigit((unsigned char)*s) || *s == '.') m2_insert_char(c, *s++); return s; }
+    return typed_one(c, s);
+}
+static char const *typed_one(cursor_t *c, char const *s)
+{
+    static struct { char const *t; int code; } const names[] = { { "asin(", TOK_ASIN }, { "acos(", TOK_ACOS }, { "atan(", TOK_ATAN }, { "sin(", TOK_SIN }, { "cos(", TOK_COS }, { "tan(", TOK_TAN }, { "ln(", TOK_LN }, { "log(", TOK_LOG } };
+    for(unsigned i = 0; i < sizeof names / sizeof *names; i++) if(!strncmp(s, names[i].t, strlen(names[i].t))) { m2_insert_char(c, (uint16_t)names[i].code); s = typed_run(c, s + strlen(names[i].t), ")"); if(*s) { m2_insert_char(c, ')'); s++; } return s; }
+    if(!strncmp(s, "sqrt(", 5)) { m2_insert_template(c, IT_SQRT); s = typed_run(c, s + 5, ")"); m2_right(c); return *s ? s + 1 : s; }
+    if(!strncmp(s, "pi", 2)) { m2_insert_string(c, "\xe6\x4f"); return s + 2; }
+    if(islower((unsigned char)*s) && *s != 'x' && *s != 'e' && islower((unsigned char)s[1])) {         /* a command's name */
+        char t[24]; int n = 0;
+        while((isalnum((unsigned char)s[n])) && n < 22) { t[n] = s[n]; n++; }
+        t[n] = 0;
+        m2_insert_string(c, t);
+        return s + n;
+    }
+    if(*s == '^') { m2_insert_template(c, IT_POW); s = typed_atom(c, s + 1); m2_right(c); return s; }
+    if(*s == '/') { m2_insert_capture(c, IT_FRAC); s = typed_atom(c, s + 1); m2_right(c); return s; }
+    if(*s == '(') { m2_insert_char(c, '('); s = typed_run(c, s + 1, ")"); if(*s) { m2_insert_char(c, ')'); s++; } return s; }
+    if(*s == '<' || *s == '>') { bool const e = s[1] == '='; m2_insert_char(c, e ? *s == '<' ? 0x10 : 0x12 : *s); return s + 1 + e; }
+    if(*s == '*') { if(isdigit((unsigned char)s[1])) m2_insert_char(c, 0xA9); return s + 1; }
+    m2_insert_char(c, *s == 'x' ? 0x90 : islower((unsigned char)*s) && *s != 'e' ? *s - 32 : *s);
+    return s + 1;
+}
+void sim_typed(cursor_t *c)
+{
+    char const *s = getenv("SIM_TYPED");
+    if(!s || !*s) return;
+    typed_run(c, s, "");
+    unsetenv("SIM_TYPED");
+}
 
 /* Cost counter (SIM_COST=1): one line on stderr per key press, with what the
    program did between taking that key and asking for the next one:
@@ -2727,6 +2777,8 @@ int main(int argc, char **argv)
         dclear(0xffff);
         int y = OS_Y + 30;
         cas_area_wanted = true;         /* NOV1FIX3: the engine's every line; Calculate asks only after an "area" search */
+        extern bool cas_work_answer;
+        if(getenv("SIM_WORKANS")) { cas_area_wanted = false; cas_work_answer = true; }     /* V210WORKING: as Calculate has it, the answer its last row */
         for(int i = 2; i < argc; i++) {
             expr_t *out = m2_new(NULL, 0, false);
             int code = 0, w, up, down;
@@ -2750,6 +2802,17 @@ int main(int argc, char **argv)
                 extern int cas_work_nrows;
                 for(int w = 0; w < cas_work_nrows; w++) {
                     char t[600] = "";
+                    expr_t const *const wr = cas_work_rows[w];
+                    if(wr && getenv("SIM_WORKKIND")) fprintf(stderr, "    # %d %d\n", wr->step, wr->lab);       /* V210WORKING: what the row says it is */
+                    if(wr && wr->step == 2 && wr->n && wr->it[0].kind == IT_GRID) {          /* u, v, du/dx, dv/dx: one by one */
+                        for(int g = 0; g < (wr->it[0].code >> 8) * (wr->it[0].code & 255); g++) {
+                            expr_t *const gc = m2_grid_cell(&wr->it[0], g);
+                            if(!gc->n) continue;
+                            (getenv("SIM_WORKASCII") ? m2_to_ascii : m2_to_linear)(gc, t, sizeof t);
+                            fprintf(stderr, "    | %s\n", t);
+                        }
+                        continue;
+                    }
                     if(cas_work_rows[w]) (getenv("SIM_WORKASCII") ? m2_to_ascii : m2_to_linear)(cas_work_rows[w], t, sizeof t);     /* (as typed: v210worksweep.py puts it into verify() */
                     fprintf(stderr, "    | %s\n", t);
                     if(getenv("SIM_WORKWHY")) {         /* v210work: and what OK says about each */

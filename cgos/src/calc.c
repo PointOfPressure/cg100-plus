@@ -474,463 +474,7 @@ static void scrollbar(int H)          /* H: total_height() */
 
 static void draw_screen(void);
 
-/* UX4: the Working viewer (Calculate, Formula Solver, Graph&Table Equation rows, Explore).
-   Drawn like the Help page: the menu font for words and numbers, the small
-   maths size for fractions, roots and powers, a row too wide for the screen
-   carried on indented. A title row says what is being worked ("Working:
-   trigsolve"; callers may set working_title first), then the question, a
-   dotted rule, the method lines. UP/DOWN a row, PGUP/PGDOWN a page,
-   LEFT/RIGHT a 2D piece wider than the screen; any other key returns. */
-char working_title[48];
-
-#define WV_TOP    24                      /* the title row */
-#define WV_BODY   44                      /* the first row under it */
-#define WV_LEFT   4
-#define WV_INDENT 16
-#define WV_WIDTH  (FR_W - 14)             /* text ends before the scrollbar */
-
-/* wvline_t: working.h (UX9) */
-static uint16_t wv_fg = OS_BLACK;         /* UX9: the Result tab draws its notes in blue */
-static int wv_y0 = 23, wv_y1 = -1;        /* UX9: the rows text may be drawn on (-1: to the frame's bottom) */
-static int wv_avail = 0;                  /* UX9: a width other than the viewer's (0: none) */
-static bool wv_plain;                     /* UX9: the Result tab: its text as one string (AB.AC, no close dot) */
-bool wv_read;                             /* V200FONT: words in the letters of what is read (readtext.h; working.h) */
-bool working_notes;                       /* V200FONT: working_view's next page is one to read (Statistics' Help), not a Working */
-#define WV_DOWN (wv_read ? rt_high() - 3 : 17)
-#define WV_BASE (wv_read ? rt_base() - 14 : 0)     /* how much lower its base line is than the menu font's, which the small maths stands on */
-
-/* the menu font's text for one character item (a token: its letters) */
-static void wv_char(uint16_t code, char *t)
-{
-    if(code >= TOK_BASE || (code >= 0xD000 && code < 0xE000)) { snprintf(t, 24, "%s", m2_token_text(code)); return; }     /* V210UNITS: and a unit's */
-    if(code == 0x99) code = wv_read ? 0x87 : '-';
-    if(code == 0x87 && !wv_plain && !wv_read) code = '-';    /* minus and the answer's negative sign: the menu font has only '-' (UX9: the Result tab's text keeps 0x87, as its rows always drew it) */
-    if(code < 0x100) { t[0] = (char)code; t[1] = 0; }
-    else { t[0] = (char)(code >> 8); t[1] = (char)code; t[2] = 0; }
-}
-
-/* the menu font's '.' has wide sides: a point after a digit or a word is drawn closer, 9.8 not 9 .8 */
-#define WV_DOT 2
-static bool wv_tight_dot(expr_t const *e, int i)
-{
-    item_t const *it = &e->it[i];
-    if(wv_plain || wv_read) return false;
-    return it->kind == IT_CHAR && it->code == '.' && i > 0 && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code != ' ';
-}
-
-/* a fraction in the small maths font is made for an exponent: its bar is 5 rows above its line; in the
-   Working it stands in a line of menu-font text, so it is drawn lower, its bar level with the middle of the text */
-#define WV_FRAC_DROP 13
-static int wv_drop(item_t const *it) { return it->kind == IT_FRAC ? WV_FRAC_DROP : 0; }
-
-static int wv_item(expr_t const *e, int i, int *up, int *down)
-{
-    item_t const *it = &e->it[i];
-    if(it->kind == IT_CHAR) {
-        char t[24];
-        wv_char(it->code, t);
-        *up = 0; *down = WV_DOWN;
-        if(wv_read) return rt_width(t, false);
-        return os_text_width(OSF_MENU, t) - (wv_tight_dot(e, i) ? 2 * WV_DOT : 0);
-    }
-    expr_t one = *e;
-    one.it = (item_t *)it; one.n = 1; one.cap = 1;
-    int w;
-    m2_small_line = true;
-    m2_measure(&one, &w, up, down);
-    m2_small_line = false;
-    *up -= wv_drop(it) + WV_BASE; *down += wv_drop(it) + WV_BASE;
-    return w;
-}
-
-/* how good a place to start a new screen line item i is: 3 after ", ", 2 before + - = < >, 1 after a space */
-static int wv_break_before(expr_t const *e, int i)
-{
-    if(i <= 0 || i >= e->n) return 0;
-    item_t const *p = &e->it[i - 1], *it = &e->it[i];
-    #define IS(k, c) (e->it[k].kind == IT_CHAR && e->it[k].code == (c))
-    if(IS(i - 1, '(')) return 0;                            /* V200BINOM: never (|-3x), nor a line of "+..." alone; */
-    if(i + 1 < e->n && IS(i, '+') && IS(i + 1, '.')) return 0;
-    bool op = it->kind == IT_CHAR && (it->code == '+' || it->code == 0x99 || it->code == 0x87 || it->code == '-' || it->code == '='
-                                      || it->code == 0x10 || it->code == 0x12 || it->code == '<' || it->code == '>');
-    if(p->kind == IT_CHAR && p->code == ',') return 3;
-    if(p->kind == IT_CHAR && p->code == ' ' && i >= 2 && e->it[i - 2].kind == IT_CHAR && e->it[i - 2].code == ',') return 3;
-    if(op && p->kind == IT_CHAR && p->code == ' ') return 2;
-    if(op && i > 1) {                                       /* between terms; inside a bracket (-1) only if there is nowhere else */
-        int depth = 0;
-        for(int k = 0; k < i; k++) depth += IS(k, '(') - IS(k, ')');
-        return depth > 0 && p->kind == IT_CHAR ? -1 : 2;
-    }
-    #undef IS
-    if(p->kind == IT_CHAR && p->code == ' ') return 1;
-    return 0;
-}
-
-/* a row cut into screen lines; returns the new count */
-static int wv_lines(expr_t *e, wvline_t *L, int n, int max, bool rule)
-{
-    int i0 = 0, first = 1;
-    if(!e->n && n < max) { L[n++] = (wvline_t){ e, 0, 0, WV_LEFT, 0, WV_DOWN, rule }; return n; }
-    while(i0 < e->n && n < max) {
-        int avail = (wv_avail ? wv_avail : WV_WIDTH - WV_LEFT) - (first ? 0 : WV_INDENT), w = 0, i = i0, brk = -1, bq = 0, in = -1, U = 0, D = WV_DOWN;
-        while(i < e->n) {
-            int u, d, iw = wv_item(e, i, &u, &d), q = i > i0 ? wv_break_before(e, i) : 0;
-            /* the best place, the later one of two as good; a better one wins only in the second half */
-            if(q < 0) in = i;
-            else if(q && (q >= bq || w < avail / 2)) { brk = i; bq = q; }
-            if(w + iw > avail && i > i0) break;
-            w += iw;
-            i++;
-        }
-        if(i < e->n && (brk > i0 || in > i0)) i = brk > i0 ? brk : in;
-        else if(i < e->n) {                                     /* nowhere: at least not in the middle of a number, (-0.1153 */
-            #define NUM(k) (e->it[k].kind == IT_CHAR && ((e->it[k].code >= '0' && e->it[k].code <= '9') || e->it[k].code == '.'))
-            #define CH(k, c) (e->it[k].kind == IT_CHAR && e->it[k].code == (c))
-            int k = i;
-            if(NUM(k)) while(k > i0 && NUM(k - 1)) k--;
-            if(k < i && k > i0 && (CH(k - 1, 0x87) || CH(k - 1, 0x99) || CH(k - 1, '-'))) k--;
-            if(k < i && k > i0 && CH(k - 1, '(')) k--;
-            if(k > i0) i = k;
-            #undef NUM
-            #undef CH
-        }
-        for(int k = i0; k < i; k++) {
-            int u, d;
-            wv_item(e, k, &u, &d);
-            if(u > U) U = u;
-            if(d > D) D = d;
-        }
-        L[n++] = (wvline_t){ e, i0, i, WV_LEFT + (first ? 0 : WV_INDENT), U, D, false };
-        first = 0;
-        i0 = i;
-        while(i0 < e->n && e->it[i0].kind == IT_CHAR && e->it[i0].code == ' ') i0++;
-    }
-    if(rule && n) L[n - 1].rule = true;
-    return n;
-}
-
-static int wv_h(wvline_t const *l) { return l->up + l->down + 3 + (l->rule ? 4 : 0); }
-
-/* V200EDGES: a line of text at least partly on the page (the row that only partly fits is drawn between page_row()
-   and page_row_end(), which cut it) */
-static bool wv_seen(int L) { return L + 17 >= wv_y0 && L < (wv_y1 < 0 ? FR_H : wv_y1); }
-
-static void wv_draw_line(wvline_t const *l, int y, int hx)
-{
-    int x = l->x - hx, L = y + l->up;
-    char buf[200];
-    int nb = 0;
-    for(int i = l->i0; i <= l->i1; i++) {
-        item_t const *it = i < l->i1 ? &l->e->it[i] : NULL;
-        bool dot = it && wv_tight_dot(l->e, i);
-        if(it && it->kind == IT_CHAR && !dot) {
-            char t[24];
-            wv_char(it->code, t);
-            int tl = (int)strlen(t);
-            if(nb + tl < (int)sizeof buf) { memcpy(buf + nb, t, tl); nb += tl; }
-            continue;
-        }
-        if(nb) {
-            buf[nb] = 0;
-            if(wv_read) x += wv_seen(L) ? rt_text(FR_X + x, FR_Y + L, wv_fg, TR(buf), false) : rt_width(TR(buf), false);
-            else if(wv_seen(L)) x = os_text(FR_X + x, FR_Y + L, OSF_MENU, wv_fg, buf) - FR_X;
-            else x += os_text_width(OSF_MENU, buf);
-            nb = 0;
-        }
-        if(!it) break;
-        if(dot) {
-            if(wv_seen(L)) os_text(FR_X + x - WV_DOT, FR_Y + L, OSF_MENU, wv_fg, ".");
-            x += os_text_width(OSF_MENU, ".") - 2 * WV_DOT;
-            continue;
-        }
-        expr_t one = *l->e;
-        one.it = (item_t *)it; one.n = 1; one.cap = 1;
-        int w, u, d;
-        m2_small_line = true;
-        m2_measure(&one, &w, &u, &d);
-        if(wv_fg != OS_BLACK) m2_draw_color(&one, x, L + wv_drop(it) + WV_BASE, wv_fg);
-        else m2_draw(&one, x, L + wv_drop(it) + WV_BASE, NULL);
-        m2_small_line = false;
-        x += w;
-    }
-    if(l->rule) {                                   /* a dotted rule under the question */
-        int ry = L + l->down + 3;
-        for(int rx = 0; rx < FR_W - 8; rx += 2)
-            if(ry >= READ_TOP && ry < FR_H) gint_vram[DWIDTH * (FR_Y + ry) + FR_X + rx] = OS_BLACK;
-    }
-}
-
-/* UX9: the same lines for the setup forms' Result tab (working.h) */
-int wv_wrap(expr_t *e, wvline_t *L, int n, int max, int width)
-{
-    wv_avail = width;
-    wv_plain = true;
-    int n0 = n;
-    n = wv_lines(e, L, n, max, false);
-    wv_avail = 0;
-    wv_plain = false;
-    for(int i = n0; i < n; i++) L[i].x -= WV_LEFT;
-    return n;
-}
-int wv_line_h(wvline_t const *l) { return wv_h(l); }
-int wv_line_w(wvline_t const *l)
-{
-    int x = l->x;
-    for(int k = l->i0; k < l->i1; k++) { int u, d; x += wv_item(l->e, k, &u, &d); }
-    return x;
-}
-void wv_draw_at(wvline_t const *l, int x, int y, uint16_t fg, int y0, int y1)
-{
-    wv_fg = fg; wv_y0 = y0; wv_y1 = y1; wv_plain = true;
-    wv_draw_line(l, y, -x);
-    wv_fg = OS_BLACK; wv_y0 = 23; wv_y1 = -1; wv_plain = false;
-}
-
-static void wv_title(expr_t const *q, char *t, int size)
-{
-    if(working_title[0]) { snprintf(t, size, "%s", working_title); return; }
-    char a[64];
-    m2_to_ascii(q, a, sizeof a);
-    int n = 0;
-    while(n < 20 && ((a[n] >= 'a' && a[n] <= 'z') || (a[n] >= 'A' && a[n] <= 'Z'))) n++;
-    /* a command around the whole line (trigsolve(...)), not sin(2x)/sin(x)+... */
-    int depth = 0, end = -1;
-    for(int i = n; a[i] && n >= 2 && a[n] == '('; i++) {
-        if(a[i] == '(') depth++;
-        if(a[i] == ')' && --depth == 0) { end = i; break; }
-    }
-    if(end > 0 && (!a[end + 1] || (a[end + 1] == ')' && !a[end + 2]))) { a[n] = 0; snprintf(t, size, "Working: %s", a); }
-    else if(strchr(a, '=')) snprintf(t, size, "Working: solve");
-    else snprintf(t, size, "Working");
-}
-
-#ifdef M2_HOST
-#include <ctype.h>
-#include <stdlib.h>
-static void wv_log(expr_t const *e, char const *what)     /* SIM_TEXTLOG: each row whole (tests/worktest.py) */
-{
-    if(!getenv("SIM_TEXTLOG")) return;
-    char a[400];
-    m2_to_linear(e, a, sizeof a);
-    fprintf(stderr, "%s ", what);
-    for(unsigned char const *p = (unsigned char const *)a; *p; p++)
-        fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);
-    fputc('\n', stderr);
-}
-#else
-#define wv_log(e, what) ((void)0)
-#endif
-
-/* V110DAILY: the Working's rows with an "=" for SHIFT 0's Clipboard list, each named by its text; the
-   value copied is what comes after its last "=" */
-static expr_t *const *wv_work;
-static char (*wv_names)[30];
-static int wv_eq(expr_t const *e)               /* where the value starts (0: no "=") */
-{
-    int from = 0;
-    for(int i = 0; e && i < e->n; i++) if(e->it[i].kind == IT_CHAR && e->it[i].code == '=') from = i + 1;
-    while(e && from < e->n && e->it[from].kind == IT_CHAR && e->it[from].code == ' ') from++;
-    if(!e || from >= e->n) return 0;
-    /* a value: no ":" "," "<" ">" after it, no word ("12 > 0: minimum" is not one) */
-    int run = 0;
-    for(int i = from; i < e->n; i++) {
-        int c = e->it[i].kind == IT_CHAR ? e->it[i].code : -1;
-        if(c == ':' || c == ',' || c == '<' || c == '>' || c == '\x10' || c == '\x12') return 0;
-        run = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ? run + 1 : 0;
-        if(run >= 3) return 0;
-    }
-    return from;
-}
-static bool wv_clip_row(int i, popitem_t *it, expr_t *out)
-{
-    expr_t const *e = wv_work[i];
-    int from = wv_eq(e);
-    if(!from) return false;
-    char t[120];
-    m2_to_linear(e, t, sizeof t);
-    size_t m = sizeof wv_names[i] - 1;
-    if(strlen(t) > m) { memcpy(wv_names[i], t, m - 3); strcpy(wv_names[i] + m - 3, "..."); }
-    else strcpy(wv_names[i], t);
-    it->label = wv_names[i];
-    it->value = NULL;
-    it->flags = 0;
-    if(out) { expr_t *v = m2_copy_range(e, from, e->n); if(v) { cursor_t c = { out, 0 }; m2_insert_expr(&c, v); m2_free(v); } }
-    return true;
-}
-
-/* CRITCALCFIX: the letters of a copy as the line it came from shows them (Lowercase Letters): the menu font draws them as they are */
-static void as_drawn(expr_t *to, expr_t const *e)
-{
-    for(int i = 0; i < e->n && i < to->n; i++) {
-        item_t const *a = &e->it[i];
-        item_t *b = &to->it[i];
-        bool name = i > 1 && e->it[i - 1].kind == IT_CHAR && e->it[i - 1].code == ' ' && e->it[i - 2].kind == IT_CHAR && e->it[i - 2].code >= 'a' && e->it[i - 2].code <= 'z';      /* Point A */
-        if(a->kind == IT_CHAR) { if(a->code >= 'A' && a->code <= 'Z' && !name) b->code = m2_shown_code(e, i); continue; }
-        if(a->a && b->a) as_drawn(b->a, a->a);
-        if(a->b && b->b) as_drawn(b->b, a->b);
-        if(a->c && b->c) as_drawn(b->c, a->c);
-        if(a->d && b->d) as_drawn(b->d, a->d);
-    }
-}
-
-static wvline_t const *wv_rows;
-static int wv_high(int i) { return wv_h(&wv_rows[i]); }
-static struct { char const *title; read_page_t pg; int top, hx; } wv_v;     /* the page on show */
-/* v210work: "Why?": OK lights a line, UP and DOWN go to the next one there is a text for (cas_why.c), OK again shows it */
-#define WHY_HINT "OK: Why?"
-static struct { bool any; expr_t const *lit; } wv_why;
-static bool why_row(expr_t const *row, char *out)
-{
-    char t[200];
-    if(row->why) {
-        char const *why = cas_why_text(row->why - 1);
-        if(why) strcpy(out, why);
-        return why != NULL;
-    }
-    m2_to_linear(row, t, sizeof t);
-    return cas_why_of(t, out, CAS_WHY_MAX);
-}
-static void wv_page(void)
-{
-    if(wv_read) rt_page();
-    os_clear();
-    os_status(cas_on ? &img_calc_status : ev_angle == ANGLE_DEG ? &img_calc_status_deg
-              : ev_angle == ANGLE_GRA ? &img_calc_status_gra : &img_calc_status);
-    int y, title;
-    int const first = read_from(&wv_v.pg, wv_v.top, &y, &title), y0 = read_y(&wv_v.pg, wv_v.top);
-    if(title > -99) {
-        os_text(FR_X + WV_LEFT, FR_Y + title, OSF_MENU, 0x001f, wv_v.title);
-        int const line = title + WV_BODY - WV_TOP - 3;
-        for(int x = WV_LEFT; line >= 0 && x < FR_W - 8; x += 2) gint_vram[DWIDTH * (FR_Y + line) + FR_X + x] = OS_BLACK;
-        int const hint = FR_W - 14 - os_text_width(OSF_MENU, WHY_HINT);
-        if(wv_why.any && WV_LEFT + os_text_width(OSF_MENU, wv_v.title) + 12 < hint) os_text(FR_X + hint, FR_Y + title, OSF_MENU, 0x7bef, WHY_HINT);
-    }
-    m2_clip(y0 - 1, FR_H - 1);
-    for(int i = first; i < wv_v.pg.n; i++) {
-        int h = wv_h(&wv_rows[i]);
-        bool whole = y + h - 3 <= FR_H;
-        bool const lit = wv_why.lit && wv_rows[i].e == wv_why.lit && whole;
-        if(lit) {
-            drect(FR_X, FR_Y + y - 1, FR_X + WV_WIDTH, FR_Y + y + h - 2, OS_BLACK);
-            theme_sel_rect(FR_X, FR_Y + y - 1, FR_X + WV_WIDTH, FR_Y + y + h - 2);
-            wv_fg = OS_WHITE;
-        }
-        if(whole || page_row(y, h, y0, TO_PAGE)) wv_draw_line(&wv_rows[i], y, wv_v.hx);      /* V200EDGES: the last one cut */
-        wv_fg = OS_BLACK;
-        page_row_end();
-        if(!whole) break;
-        y += h;
-    }
-    read_bar(&wv_v.pg, wv_v.top);
-    m2_clip(23, BOTTOM);
-    if(wv_read) rt_sign();
-}
-
-/* the next row there is a text for, from row at by step (1, -1); at itself when there is none */
-static int why_next(expr_t *const *work, int nwork, int at, int step)
-{
-    char t[CAS_WHY_MAX];
-    for(int i = at + step; i >= 0 && i < nwork; i += step) if(why_row(work[i], t)) return i;
-    return at;
-}
-/* its lines on the page, all of them if they fit */
-static void why_in_sight(expr_t const *e)
-{
-    int a = 0, b;
-    while(a < wv_v.pg.n && wv_rows[a].e != e) a++;
-    for(b = a; b < wv_v.pg.n && wv_rows[b].e == e; b++) ;
-    if(a == wv_v.pg.n) return;
-    while(wv_v.top < read_last(&wv_v.pg) && read_fits(&wv_v.pg, wv_v.top) < b) wv_v.top++;
-    while(wv_v.top > 0 && read_line(&wv_v.pg, wv_v.top) > a) wv_v.top--;
-}
-
-void working_view(expr_t const *q, expr_t *const *work, int nwork)
-{
-    char title[64];
-    wv_title(q, title, sizeof title);
-    working_title[0] = 0;
-    hint_h = 0;
-    int max = 8 * (nwork + 1) + 8, n = 0;
-    wvline_t *L = malloc(max * sizeof *L);
-    expr_t **sm = malloc((nwork + 1) * sizeof *sm);
-    if(!L || !sm) { free(L); free(sm); return; }
-    for(int i = -1; i < nwork; i++) {
-        expr_t const *e = i < 0 ? q : work[i];
-        wv_log(e, i < 0 ? "WORKQ" : "WORK");
-        sm[i + 1] = m2_copy(e, NULL, 0);
-        if(!sm[i + 1]) continue;
-        m2_set_small(sm[i + 1]);
-        if(i < 0) as_drawn(sm[0], q);
-    }
-    bool const notes = working_notes;       /* V200FONT */
-    working_notes = false;
-    if(notes) { rt_page(); wv_read = rt_smooth(); }
-    wv_rows = L;
-    wv_v.title = title;
-    wv_v.top = wv_v.hx = 0;
-    int maxx = 0, lit = -1;
-    wv_why.lit = NULL;
-    wv_why.any = os_extras && !notes && nwork > 0 && PART_QUIET(cas) && why_next(work, nwork, -1, 1) >= 0;
-    expr_t const *at_e = NULL;              /* laid out again: what the first line on show began with */
-    int at_i = 0;
-    wv_names = os_extras && nwork > 0 ? malloc(nwork * sizeof *wv_names) : NULL;      /* V110DAILY */
-    key_wait_release();
-    anim_settle(24, FR_H - 1);
-    while(1) {
-        if(!n) {
-            int W = 0;
-            for(int i = -1; i < nwork; i++) if(sm[i + 1]) n = wv_lines(sm[i + 1], L, n, max, i < 0);
-            for(int i = 0; i < n; i++) {
-                int const x = wv_line_w(&L[i]);
-                if(x > W) W = x;
-                if(at_e == L[i].e && at_i >= L[i].i0) wv_v.top = i + 1;
-            }
-            wv_v.pg = (read_page_t){ n, WV_BODY, FR_H + 3, wv_high, false };        /* (3: the gap under a line) */
-            maxx = W > WV_WIDTH ? W - WV_WIDTH : 0;
-            if(wv_v.top > read_last(&wv_v.pg)) wv_v.top = read_last(&wv_v.pg);
-            if(!n) break;
-        }
-        wv_page();
-        dupdate();
-        if(os_extras && wv_names) { wv_work = work; clip_offer_rows(nwork, nwork - 1, wv_clip_row); }
-        int k = key_wait();             /* BAT1: was a 500 ms timer that only waited again */
-        if(wv_why.any && (k == K_OK || (lit >= 0 && (k == K_UP || k == K_DOWN || k == K_BACK)))) {
-            char t[CAS_WHY_MAX];
-            if(k == K_BACK) lit = -1;
-            else if(lit >= 0 && k == K_OK) {
-                if(why_row(work[lit], t)) { popup_tip = true; popup_message3("Why?", t, NULL, wv_page); }
-            }
-            else if(lit >= 0) lit = why_next(work, nwork, lit, k == K_UP ? -1 : 1);
-            else {                      /* the first one on the page */
-                int const from = read_line(&wv_v.pg, wv_v.top);
-                int r = -1;
-                for(int i = 0; i < nwork; i++) if(L[from].e == sm[i + 1]) r = i - 1;
-                lit = why_next(work, nwork, r, 1);
-                if(lit < 0 || lit == r) lit = why_next(work, nwork, nwork, -1);
-            }
-            wv_why.lit = lit >= 0 ? sm[lit + 1] : NULL;
-            if(wv_why.lit) why_in_sight(wv_why.lit);
-        }
-        else if(k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN) wv_v.top = read_key(&wv_v.pg, k, wv_v.top);
-        else if(k == K_LEFT) { wv_v.hx -= 24; if(wv_v.hx < 0) wv_v.hx = 0; }
-        else if(k == K_RIGHT) { wv_v.hx += 24; if(wv_v.hx > maxx) wv_v.hx = maxx; }
-        else if(wv_read && (k == K_PLUS || k == K_MINUS || k == K_TOOLS)) {
-            int const i = read_line(&wv_v.pg, wv_v.top);
-            if(rt_tools(k, wv_page)) { at_e = wv_v.top ? L[i].e : NULL; at_i = L[i].i0; n = 0; }
-        }
-        else if(k != K_SHIFT && k != K_ALPHA) break;
-    }
-    wv_read = false;
-    wv_why.any = false;
-    wv_why.lit = NULL;
-    for(int i = 0; i <= nwork; i++) if(sm[i]) m2_free(sm[i]);
-    free(sm);
-    free(L);
-    clip_offer_drop();          /* V110DAILY: (its rows are going) */
-    free(wv_names);
-    wv_names = NULL;
-}
-static void show_working(entry_t const *h) { working_view(h->expr, h->work, h->nwork); }
+static void show_working(entry_t const *h) { hint_h = 0; working_view(h->expr, h->work, h->nwork); }
 
 /* What a popup sees behind it: the screen without the cursor */
 static void draw_behind(void)
@@ -2625,7 +2169,9 @@ static void fmin_working(entry_t *h, char const *ascii)
     if(!ft || fn_var_used < 0 || fn_var_used > 26) return;
     double xv = mat_of(h->val)->v[0].d, yv = mat_of(h->val)->v[1].d;
     char nm[2] = { fn_var_used == 26 ? 'x' : (char)('A' + fn_var_used), 0 }, t[96], xs[32], ys[32];
-    char const *vn = fn_value_name ? (char[]){ fn_value_name, 0 } : "value";
+    int const small = os_extras && m2_lower ? 32 : 0;       /* V210WORKING: the letters as the line shows them */
+    nm[0] |= (char)small;
+    char const *vn = fn_value_name ? (char[]){ (char)(fn_value_name | small), 0 } : "value";
     if(!cas_here()) return;
     cas_reset();
     cas_work_reset();
@@ -3093,6 +2639,7 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
     ev_stored = -1;
     work_begin();
     cas_work_lower = os_extras && m2_lower;             /* CRITCALCFIX: y in the Working too, as the line shows it */
+    cas_work_answer = true;
     /* V210UNITS: a line with a unit in it (or, below, a letter that has one) is worked out by units.c, and by nothing else */
     bool units = unit_line && !cut && unit_wanted(ascii);
     bool symbolic = !long_exp && !units && cas_line(ascii, res, &e);     /* expand(, factor(, solve(, diff( ...: cas_cmd.c */
@@ -3129,6 +2676,7 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
         else if(PART_QUIET(units)) { e = units_eval(ascii, res); if(e && ev_reason && os_extras) cas_reason_show = true; }
         else if(os_extras) { ev_reason = "Units aren't installed"; cas_reason_show = true; }
     }
+    cas_work_answer = false;
     if(!units && !e) unit_plain();
     {   /* NOV4FIX2: FMin(f,0,350,,) says why (+ on) */
         extern char const fn_commas_why[];
@@ -4045,6 +3593,9 @@ static bool fit_run(int fit, fits_t const *f, expr_t const *e, entry_t *h)
     return false;
 }
 
+#ifdef M2_HOST
+void sim_typed(cursor_t *c) __attribute__((weak));      /* the simulator's SIM_TYPED */
+#endif
 os_next_t calc_run(void)
 {
     if(!line) {
@@ -4056,6 +3607,9 @@ os_next_t calc_run(void)
     left_back = false;
     vars_app_hook(hist_save);           /* V200SNAP: kept by a pause and an off too: it was gone after a long one */
     key_wait_release();
+#ifdef M2_HOST
+    if(sim_typed) sim_typed(&cur);
+#endif
     while(1) {
         if(!m2_empty(line) || sel >= 0 || edit >= 0) ans_fresh = false;     /* HIST1 */
         keep_visible();

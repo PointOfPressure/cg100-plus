@@ -5,6 +5,7 @@
    whole number of periods; otherwise a decimal. half = the angle unit's half
    turn (pi, 180 or 200): the functions take radians, so s is scaled. */
 #include "cas.h"
+#include "working.h"
 #include <math.h>
 #include <string.h>
 #include <stdio.h>
@@ -617,10 +618,11 @@ static void angle_steps(cx A, int s, cx a, cx b, cx lo, cx hi, cx const *x, int 
     }
     if(!one) {
         bool times = c_rational(a, &p, &q) && p == 1 && q > 1;      /* x/2: times 2 */
-        k += snprintf(t + k, sizeof t - k, times ? "\xa9 \x06%d" : "\xb9 \x06%d", nr);
+        k += snprintf(t + k, sizeof t - k, times ? k ? "times \x06%d" : "Multiply by \x06%d" : k ? "divide by \x06%d" : "Divide by \x06%d", nr);
         ref[nr++] = times ? c_int(q) : a;
     }
     cas_work_text("", t, ref, nr);
+    cas_work_mark(WK_STEP, 0);
     work_values("", c_sym(s), keep, nkeep);
     return;
 plain:
@@ -979,7 +981,14 @@ cx cas_trigsolve(cx eq, int s, cx lo, cx hi, cx half)
         if(id && id_ref) cas_work_text(id, "\x06" "0", &id_ref, 1);
         else if(id) cas_work(id, 0);
         if(fac) cas_work("Factorise:", c_rel(R_EQ, fac, c_int(0)));
-        else cas_work("In one function:", c_rel(R_EQ, top, c_int(0)));
+        else {
+            /* V210WORKING: sin 2x = 1/2 is in one function already: "So sin 2x = 1/2" is the first line */
+            int const err = cas_error;
+            cx co[2];
+            bool const now = !id && nfac == 1 && c_free_of(top, 20) && cas_poly(replace(tops[0], Ks[0], c_sym(20)), 20, co, 1) == 1;
+            cas_error = err;
+            if(!now) cas_work("In one function:", c_rel(R_EQ, top, c_int(0)));
+        }
         if(!fac && nfac == 1) {                     /* v210work: 2s²-s-1 = 0 in it: factorised, or the formula */
             int const err = cas_error;
             cx co[3];

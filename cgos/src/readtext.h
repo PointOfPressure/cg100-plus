@@ -17,6 +17,7 @@
 enum { RT_SMALL, RT_NORMAL, RT_LARGE, RT_SIZES };
 void rt_page(void);
 bool rt_smooth(void);                   /* smooth letters, not Casio's (after rt_page) */
+void rt_casio(void);                    /* until the next rt_page: Casio's letters after all: a picture's words, whose places are for those */
 int rt_size(void);                      /* RT_*; Casio's letters: RT_NORMAL */
 void rt_at_most(int size);              /* a table too wide for the page: no letters above that size, until RT_LARGE is said again */
 int rt_high(void);                      /* 16, 19, 23; Casio's: 20 */
@@ -38,9 +39,13 @@ void rt_code_page(void);                /* as rt_page, for these */
 void rt_code(int x, int y, uint16_t color, char const *s);      /* s in Casio's codes; a space draws nothing */
 /* V210TEX: maths on such a page: which size m2_tex_size (math2d.h) is to have, -1: Casio's letters. After rt_page, and as it: opens the letters */
 int rt_maths(void);
+int rt_maths_of(bool line);              /* line: none on a line of its own at that size (a form's), 45 KB less */
+#define RT_ROOM (256 * 1024)
+bool rt_room(void);
 popitem_t rt_bold_item(void);           /* Bold Maths, for its TOOLS, if rt_maths() >= 0; chosen: rt_bold_turn(), then lay it out again as after another size */
 void rt_bold_turn(void);
 void rt_sign(void);
+bool rt_signed(void);                     /* it is on the screen */
 popitem_t rt_item(void);
 bool rt_choose(void (*behind)(void));   /* true: another size */
 bool rt_tools(int k, void (*behind)(void));     /* a page with nothing else in its TOOLS: [+], [-] and TOOLS, taken; true: another size */

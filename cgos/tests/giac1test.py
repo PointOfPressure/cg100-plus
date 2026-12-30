@@ -15,6 +15,7 @@ host's giac (libgiac-dev) in place of the calculator's (khicas-cg100's giaccore)
 4. advanced  giac(...) only in the Advanced tube: giac's commands, CG100+'s letters, 2D answers, giac's digits
 5. catalog   giac() is found by the Catalog's search in Advanced only"""
 import os, subprocess, sys
+from said import Said
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 SIM, SIMG = '../sim/build/sim', '../sim/build/sim-giac'
@@ -57,17 +58,17 @@ STUDENT = [  # (name, command, words in the answer, words not in it)
     ('sqrt(x)/(1+x)', 'integrate(sqrt(x)/(1+x),x)', ['= (((-2)*atan((x**(1/2))))+(2*(x**(1/2))))'], ['ERROR']),
     ('1/(2+cos x) (too long for the text line: the 2D answer)', 'integrate(1/(2+cos(x)),x)', ['tan\xe5\xca(', ')+C'], ['ERROR']),
     ('definite 0..2pi of 1/(2+cos x) = 2pi/sqrt 3, Working', 'integrate(1/(2+cos(x)),x,0,2*pi)',
-     ['= ((2/3)*(3**(1/2))*pi)', 'F(x)=', 'F(b)-F(a)= ((2/3)*(3**(1/2))*pi)'], ['ERROR']),
+     ['= ((2/3)*(3**(1/2))*pi)', 'Put the limits in', '= ((2/3)*(3**(1/2))*pi)'], ['ERROR']),
     ('definite 0..1 of sqrt(x)/(1+x) = 2-pi/2 (tanh-sinh check)', 'integrate(sqrt(x)/(1+x),x,0,1)',
-     ['= (2+((-1/2)*pi))', 'F(b)-F(a)= (2+((-1/2)*pi))'], ['ERROR']),
+     ['= (2+((-1/2)*pi))', 'Put the limits in', '= (2+((-1/2)*pi))'], ['ERROR']),
     ('definite 0..1 of 1/(x^4+1): the value; no Working (giac\'s F too long to read)', 'integrate(1/(x^(4)+1),x,0,1)',
-     ['= (((1/8)*(2**(1/2))*pi)+'], ['ERROR', 'F(x)=']),
+     ['= (((1/8)*(2**(1/2))*pi)+'], ['ERROR', 'F(x)=', 'Put the limits in']),
     ('a letter as a limit: F(K)-F(1) with giac\'s F', 'integrate(sqrt(x)/(1+x),x,1,K)',
-     ['F(b)-F(a)=', 'K'], ['ERROR']),
+     ['Put the limits in', 'K'], ['ERROR']),
 ]
 for name, cmd, yes, no in STUDENT:
     o = answer(cas(cmd))
-    check('student: ' + name, all(w in o for w in yes) and not any(w in o for w in no), repr(o[:300]))
+    check('student: ' + name, all(w in Said(o) for w in yes) and not any(w in o for w in no), repr(o[:300]))
 
 # 2. CG100+'s checks turn giac's answer away: the message without giac stays
 NOGIAC = 'No exact integral. A decimal:'
@@ -89,7 +90,7 @@ for name, cmd, fake, want in CHECKS:
     check('checks: ' + name, want in o and 'Math ERROR' in o, repr(o[:200]))
 # the jump: giac's true value with a jumping F: the value, but no F(b)-F(a) Working
 o = cas('integrate(1/(2+cos(x)),x,0,2*pi)')
-check('checks: F with a jump is never in the Working', 'F(b)-F(a)= ((2/3)*(3**(1/2))*pi)' in o or 'F(b)' not in o, repr(o[:200]))
+check('checks: F with a jump is never in the Working', 'Put the limits in' not in o or '(0+\xe6O)' in o, repr(o[:200]))
 
 # 3. what CG100+ answers itself: the same with giac, and giac not asked
 SAME = ['integrate(x^(2),x)', 'integrate(x*atan(x),x)', 'integrate(1/(x^(3)+1),x)', 'integrate(sin(x)^(5),x)',
@@ -133,7 +134,7 @@ SOLVE = [  # (name, command, words in the answer, words not in it)
 ]
 for name, cmd, yes, no in SOLVE:
     o = answer(cas(cmd))
-    check('solve: ' + name, all(w in o for w in yes) and not any(w in o for w in no), repr(o[:300]))
+    check('solve: ' + name, all(w in Said(o) for w in yes) and not any(w in o for w in no), repr(o[:300]))
 # the checks: giac's roots turned away, CG100+'s own answer stays (as sim without giac prints it)
 SOLVE_CHECKS = [  # (name, command, SIM_GIAC_FAKE or None)
     ('a root that is not one', 'solve(x^(4)-10x^(2)+1=0)', 'list[-sqrt(2)-sqrt(3),sqrt(2)-sqrt(3),-sqrt(2)+sqrt(3),1]'),
@@ -242,7 +243,7 @@ ADV = [  # (command, words in the answer)
 ]
 for cmd, yes in ADV:
     o = answer(cas(cmd, SIM_ADVANCED='1'))
-    check('advanced: ' + cmd, all(w in o for w in yes) and 'ERROR' not in o, repr(o[:200]))
+    check('advanced: ' + cmd, all(w in Said(o) for w in yes) and 'ERROR' not in o, repr(o[:200]))
 o = answer(cas('giac(IFACTOR(12))'))
 check('student: giac() is refused, with where Advanced is', 'Argument ERROR' in o and 'System > CG100+ > Level' in o, repr(o[:120]))
 o = answer(cas('giac(IFACTOR(12))', SIM))

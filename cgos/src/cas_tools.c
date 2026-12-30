@@ -5,6 +5,7 @@
 #include "gcse_on.h"
 #include "cas.h"
 #include "cas_steps.h"
+#include "working.h"
 #include <math.h>
 #include <stddef.h>
 #include <string.h>
@@ -32,7 +33,19 @@ cx cas_compsq(cx f, int s)
     return r;
 }
 
+/* V210WORKING: a, in brackets when it is a sum, as reference k of a line */
+static char const *br(char *t, cx a, int k) { snprintf(t, 8, c_type(a) == C_ADD ? "(\x06%c)" : "\x06%c", '0' + k); return t; }
+
 #define PD 16
+static cx left_over(cx const *c, int top, int s)        /* the polynomial with these numbers */
+{
+    cx t[PD + 1];
+    int n = 0;
+    for(int k = top; k >= 0; k--) if(!c_is(c[k], 0)) t[n++] = c_mul(c[k], c_powi(c_sym(s), k));
+    return c_sum(t, n);
+}
+/* the text of a begins with a minus */
+static bool lead_minus(cx a) { char t[200]; cas_text(a, t, sizeof t); return *t == '-' || *t == '\x99' || *t == '\x87'; }
 /* p / d: {quotient, remainder} */
 cx cas_polydiv(cx p, cx d, int s)
 {
@@ -41,12 +54,22 @@ cx cas_polydiv(cx p, cx d, int s)
     if(dp < 0 || dd < 1) return 0;
     cx q = ZERO, r;
     if(dp >= dd) {
+        cas_step("Divide, the highest power first", 0);
         cx qt[PD + 1];
         int nq = 0;
         for(int k = dp - dd; k >= 0; k--) {
             qc[k] = cas_simplify(c_div(pc[k + dd], dc[dd]));
+            cx const was = c_is(qc[k], 0) ? 0 : left_over(pc, k + dd, s);
             for(int j = 0; j <= dd; j++) pc[k + j] = cas_simplify(c_sub(pc[k + j], c_mul(qc[k], dc[j])));
-            if(!c_is(qc[k], 0)) qt[nq++] = c_mul(qc[k], c_powi(c_sym(s), k));
+            if(c_is(qc[k], 0)) continue;
+            cx const t = c_mul(qc[k], c_powi(c_sym(s), k)), rest = left_over(pc, k + dd - 1, s);
+            qt[nq++] = t;
+            /* x^3-2x+1 = x^2(x-1) + x^2-2x+1: what is left is divided next */
+            char l[24], b1[8], b2[8];
+            bool const bare = c_is(t, 1) || c_is(t, -1), nil = c_is(rest, 0);
+            snprintf(l, sizeof l, "\x06" "0 = %s%s%s", bare ? c_is(t, -1) ? "-" : "" : br(b1, t, 1), c_is(t, 1) ? "\x06" "2" : br(b2, d, 2), nil ? "" : lead_minus(rest) ? "\x06" "3" : "+\x06" "3");
+            cas_work_text("", l, (cx[]){ was, t, d, rest }, 4);
+            cas_work_mark(WK_LINE, 0);
         }
         q = c_sum(qt, nq);
         dp = dd - 1;
@@ -56,7 +79,9 @@ cx cas_polydiv(cx p, cx d, int s)
     for(int k = dp; k >= 0; k--) if(!c_is(pc[k], 0)) rt[nr++] = c_mul(pc[k], c_powi(c_sym(s), k));
     r = c_sum(rt, nr);
     cas_work("Quotient:", q);
+    cas_work_mark(WK_NOTE | WK_END, 0);
     cas_work("Remainder:", r);
+    cas_work_mark(WK_NOTE | WK_END, 0);
     if(c_is(r, 0)) cas_work("Remainder 0: it is a factor", 0);
     return c_list((cx[]){ q, r }, 2);
 }
@@ -97,6 +122,9 @@ static cx sumseries_sym(cx f, int s, cx lo, cx hi)
     cx g = cas_expand(f), terms[24], out[24];
     int n = c_type(g) == C_ADD ? c_n(g) : 1, no = 0;
     cx lo1 = c_sub(lo, ONE);
+    struct { cx k; int j; } q[9];
+    int nq = 0;                              /* the parts k r^j as they came */
+    int used = 0;                            /* the powers of r whose sums were */
     bool geo = false, std = false;           /* std: a sum of r, r\xe5\xc2 ... was used */
     for(int i = 0; i < n && i < 24; i++) terms[i] = c_type(g) == C_ADD ? c_arg(g, i) : g;
     for(int i = 0; i < n && i < 24; i++) {
@@ -107,7 +135,8 @@ static cx sumseries_sym(cx f, int s, cx lo, cx hi)
                 if(c_is(pc[j], 0)) continue;
                 cx up = power_sum(j, hi), dn = c_is(lo, 1) ? ZERO : power_sum(j, lo1);
                 out[no++] = c_mul(pc[j], c_sub(up, dn));
-                std |= j > 0;
+                std |= j > 0; used |= 1 << j;
+                if(nq < 5) { q[nq].k = pc[j]; q[nq++].j = j; } else nq = 9;
             }
             continue;
         }
@@ -144,7 +173,41 @@ static cx sumseries_sym(cx f, int s, cx lo, cx hi)
     if(!no) return ZERO;
     cx r = c_sum(out, no);
     if(geo) return cas_tidy_surd(cas_simplify(r));      /* UX4: rationalised, the common number out */
-    if(std) cas_work("Standard results for the sums of r, r\xe5\xc2" ", r\xe5\xc3", 0);
+    if(std) {
+        static char const *const res[] = { "", "\xe5\x51r = \x01n(n+1)\x02" "2\x03", "\xe5\x51r\x04" "2\x03 = \x01n(n+1)(2n+1)\x02" "6\x03",
+            "\xe5\x51r\x04" "3\x03 = \x01n\x04" "2\x03(n+1)\x04" "2\x03\x02" "4\x03", "\xe5\x51r\x04" "4\x03 = \x01n(n+1)(2n+1)(3n\x04" "2\x03+3n-1)\x02" "30\x03" };
+        cas_step("Standard results", 0);
+        for(int j = 1; j <= 4; j++) if(used & 1 << j) { cas_work_text("", res[j], NULL, 0); cas_work_mark(WK_LINE, 0); }
+        cas_step("Put them in", 0);
+        int64_t H, L;
+        if(!c_integer(hi, &H) || !c_integer(lo, &L)) { cas_work("=", r); cas_work_mark(WK_LINE, 0); }
+        else {                              /* 20×21×41/6 - 4×5×9/6: up to the last, less those before the first */
+            char t[100];
+            cx ref[CAS_WORK_REFS];
+            int k = snprintf(t, sizeof t, "= "), nr = 0;
+            bool fits = true;
+            if(nq > 5) fits = false;
+            for(int i = 0; i < nq && fits; i++) for(int up = 1; up >= (L == 1 ? 1 : 0); up--) {
+                int const j = q[i].j;
+                int64_t const N = up ? H : L - 1;
+                if(!j && !up) continue;
+                bool const neg = c_float(q[i].k) < 0, minus = neg == (up == 1);
+                cx const m = neg ? c_neg(q[i].k) : q[i].k;
+                if(k > 60 || nr + 4 > CAS_WORK_REFS) { fits = false; break; }
+                k += snprintf(t + k, sizeof t - k, "%s", minus ? "-" : k > 2 ? "+" : "");
+                if(!c_is(m, 1)) { k += snprintf(t + k, sizeof t - k, "\x06%c\xa9", '0' + nr); ref[nr++] = m; }
+                ref[nr] = c_int(j ? N : H - L + 1);
+                if(!j) { k += snprintf(t + k, sizeof t - k, "\x06%c", '0' + nr); nr++; continue; }
+                ref[nr + 1] = c_int(N + 1); ref[nr + 2] = c_int(2 * N + 1);
+                if(j == 1) k += snprintf(t + k, sizeof t - k, "\x01\x06%c\xa9\x06%c\x02" "2\x03", '0' + nr, '1' + nr);
+                else if(j == 2) k += snprintf(t + k, sizeof t - k, "\x01\x06%c\xa9\x06%c\xa9\x06%c\x02" "6\x03", '0' + nr, '1' + nr, '2' + nr);
+                else if(j == 3) k += snprintf(t + k, sizeof t - k, "\x01\x06%c\x04" "2\x03\xa9\x06%c\x04" "2\x03\x02" "4\x03", '0' + nr, '1' + nr);
+                else { fits = false; break; }
+                nr += j == 2 ? 3 : 2;
+            }
+            if(fits) { cas_work_text("", t, ref, nr); cas_work_mark(WK_LINE, 0); }
+        }
+    }
     cx ex = cas_expand(r);
     cx fa = cas_factor(ex);
     return fa ? fa : ex;
@@ -432,13 +495,39 @@ static cx value_at(cx e, int s, cx a, double *v)
     return r;
 }
 
+static void put_in(int s, cx a)              /* Put x = 2 in */
+{
+    cas_work_text("", "Put \x06" "1 = \x06" "0 in", (cx[]){ a, c_sym(s) }, 2);
+    cas_work_mark(WK_STEP, 0);
+}
 /* lim f as s -> a (a finite): substitution, then L'Hopital on top/bottom */
 cx cas_limit(cx f, int s, cx a)
 {
     double v;
     cx r = value_at(f, s, a, &v);
-    if(r) { cas_work("Substituting gives a value", 0); return r; }
+    if(r) { put_in(s, a); return r; }
     cx nu, de;
+    {   /* V210WORKING: (x^2-4)/(x-2) at 2: 0/0, so factorised and cancelled */
+        int const e0 = cas_error;
+        double n1, d1;
+        frac_split(f, &nu, &de);
+        cx const top = cas_expand(nu), bot = cas_expand(de), n0 = value_at(top, s, a, &n1), d0 = value_at(bot, s, a, &d1);
+        cx pc[PD + 1];
+        if(!cas_error && n0 && d0 && c_is(n0, 0) && c_is(d0, 0) && cas_poly(top, s, pc, PD) > 0 && cas_poly(bot, s, pc, PD) > 0) {
+            cx const ft = cas_factor(top), fb = cas_factor(bot), g = cas_together(f);
+            r = value_at(g, s, a, &v);
+            if(!cas_error && ft && fb && r) {
+                put_in(s, a);
+                cas_work_text("", "= \x01" "0\x02" "0\x03, which has no value yet", NULL, 0);
+                cas_step("Factorise, then cancel", 0);
+                cas_work_text("", "\x01\x06" "0\x02\x06" "1\x03 = \x06" "2", (cx[]){ ft, fb, g }, 3);
+                cas_work_mark(WK_LINE, 0);
+                cas_work_text("", "As \x06" "2 \xe6\x9e \x06" "0: \x06" "1", (cx[]){ a, r, c_sym(s) }, 3);
+                return r;
+            }
+        }
+        cas_error = e0;
+    }
     frac_split(cas_together(f), &nu, &de);
     for(int k = 0; k < 6; k++) {
         double nv, dv;
@@ -503,6 +592,32 @@ static bool has_tan(cx a)
     for(int i = 0; i < c_n(a); i++) if(has_tan(c_arg(a, i))) return true;
     return false;
 }
+/* V210WORKING: the formula used, of the first sum or multiple angle in it */
+bool cas_say_angle(cx a, int depth)
+{
+    if(c_type(a) == C_FN && c_kind(a) <= F_TAN) {
+        cx const u = c_arg(a, 0);
+        int const f = c_kind(a);
+        int64_t k;
+        if(c_type(u) == C_ADD) {
+            static char const *const t[] = { "sin(A+B) = sin A cos B+cos A sin B", "cos(A+B) = cos A cos B-sin A sin B", "tan(A+B) = \x01" "tan~A+tan~B\x02" "1-tan~A~tan~B\x03" };
+            cas_step("Compound angle formula", 0);
+            cas_work_text("", t[f - F_SIN], NULL, 0);
+            cas_work_mark(WK_LINE, 0);
+            return true;
+        }
+        if(c_type(u) == C_MUL && c_integer(c_arg(u, 0), &k) && (k == 2 || k == -2)) {
+            static char const *const t[] = { "sin 2A = 2 sin A cos A", "cos 2A = cos\x04" "2\x03A-sin\x04" "2\x03A", "tan 2A = \x01" "2 tan~A\x02" "1-tan\x04" "2\x03A\x03" };
+            cas_step("Double angle formula", 0);
+            cas_work_text("", t[f - F_SIN], NULL, 0);
+            cas_work_mark(WK_LINE, 0);
+            return true;
+        }
+        if(c_type(u) == C_MUL && c_integer(c_arg(u, 0), &k)) { cas_step("Split the angle, then the compound angle formula", 0); return true; }
+    }
+    for(int i = 0; i < c_n(a) && depth < 8; i++) if(cas_say_angle(c_arg(a, i), depth + 1)) return true;
+    return false;
+}
 cx cas_trigexpand(cx f)
 {
     cx r = texp(f, 0);
@@ -540,9 +655,10 @@ cx cas_rationalise(cx f)
             conj = c_sum(t, n);
         }
         else conj = de;                    /* k sqrt(a): times itself */
-        cas_work("Multiply top and bottom by", conj);
+        cx const n0 = nu, d0 = de;
         nu = cas_expand(c_mul(nu, conj));
         de = cas_expand(c_mul(de, conj));
+        cas_steps_conj(n0, d0, conj, nu, de);
         if(cas_error) return 0;
     }
     return cas_simplify(c_div(nu, de));
@@ -604,8 +720,10 @@ cx cas_logcombine(cx f)
 {
     cx g = cas_expand(f), other[24], base[6], prod[6];
     int n = c_type(g) == C_ADD ? c_n(g) : 1, no = 0, logs = 0, nb = 0, cnt[6] = { 0 };
-    bool ln_only = true, moved = false;
+    bool ln_only = true, moved = false, power = false;
     cas_log_groups = 0;
+    struct { cx t; bool minus; } one[6];
+    int nl = 0;
     for(int i = 0; i < n && i < 24; i++) {
         cx t = c_type(g) == C_ADD ? c_arg(g, i) : g, k = ONE, l = 0, B = ONE;
         for(int j = 0; j < (c_type(t) == C_MUL ? c_n(t) : 1); j++) {
@@ -620,8 +738,14 @@ cx cas_logcombine(cx f)
         if(!l || j >= 6) { other[no++] = t; continue; }
         if(j == nb) { base[nb] = B; prod[nb] = ONE; nb++; }
         prod[j] = c_mul(prod[j], c_pow(c_arg(l, 0), k));
+        if(nl < 6) {                        /* (V210WORKING: this term by itself, its number up) */
+            one[nl].minus = c_type(k) == C_NUM && c_float(k) < 0;
+            one[nl].t = c_mul(B, c_fn_raw(F_LN, cas_simplify(c_pow(c_arg(l, 0), one[nl].minus ? c_neg(k) : k))));
+            nl++;
+        }
         if(!c_is(B, 1)) ln_only = false;
         if(!c_is(k, 1)) moved = true;
+        if(!c_is(k, 1) && !c_is(k, -1)) power = true;
         cnt[j]++;
         logs++;
     }
@@ -629,7 +753,25 @@ cx cas_logcombine(cx f)
     int most = 0;
     for(int j = 0; j < nb; j++) if(cnt[j] > most) most = cnt[j];
     if(!ln_only && most < 2 && !moved) return 0;          /* log_2 x + log_3 x: no two of one base */
-    cas_work(ln_only ? "k ln a = ln a^k, then ln a + ln b = ln ab" : "Same base: k log a = log a^k, log a + log b = log ab", 0);
+    if(nl == logs && !no && !cas_error) {
+        char t[60];
+        int k = snprintf(t, sizeof t, "= ");
+        cx ref[6];
+        bool less = false;
+        for(int q = 0; q < 2; q++) for(int i = 0; i < nl; i++) {     /* (what is added first) */
+            if(one[i].minus != q) continue;
+            ref[i] = one[i].t;
+            k += snprintf(t + k, sizeof t - k, "%s\x06%d", one[i].minus ? "-" : k > 2 ? "+" : "", i);
+            less |= one[i].minus;
+        }
+        if(power) {
+            cas_step("Power law", WR_LOG_POWER);
+            cas_work_text("", t, ref, nl);
+            cas_work_mark(WK_LINE, 0);
+        }
+        if(most > 1) cas_step(less ? "One log: add is times, take away is divide" : "One log: add is times", less ? WR_LOG_LESS : WR_LOG_ADD);
+    }
+    else cas_work(ln_only ? "k ln a = ln a^k, then ln a + ln b = ln ab" : "Same base: k log a = log a^k, log a + log b = log ab", 0);
     for(int j = 0; j < nb && no < 24; j++) other[no++] = c_mul(base[j], one_log(cas_simplify(prod[j])));
     cas_log_groups = nb;
     return c_sum(other, no);
@@ -3706,6 +3848,7 @@ cx cas_inverse(cx f, int s)
         tb(&b, "f(");  tbv(&b, x0); tb(&b, ") = f("); tbv(&b, x1); tb(&b, ") = "); tbv(&b, y0);
         tb_put("f is not one-to-one:", &b);
         cas_work_text("So f has no inverse for all real x", "", NULL, 0);
+        cas_work_mark(WK_NOTE, 0);          /* (a sentence, in every language) */
     }
     if(np == 1) {
         /* each side of the turning point: one branch, the domain of the inverse = the range of f there */
@@ -3720,6 +3863,7 @@ cx cas_inverse(cx f, int s)
                 tb(&b, side > 0 ? "On x \x12 " : "On x \x10 "); tbv(&b, c); tb(&b, ": f\xe5\xca(x) = "); tbv(&b, out[j]);
                 tb(&b, ", "); tb_ineq(&b, &RG.out[0], "x");
                 tb_put("", &b);
+                cas_work_mark(WK_NOTE, 0);
                 if(!keep) { keep = out[j]; keepdom = cas_subst(rg_relation(&RG.out[0]), S_F0, c_sym(s)); cas_draw_fn = keep; cas_draw_lo = RG.out[0].lo; cas_draw_hi = RG.out[0].hi; }
                 break;
             }

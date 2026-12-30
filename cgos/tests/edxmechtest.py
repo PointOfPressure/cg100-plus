@@ -9,6 +9,7 @@
 5. AQA        the same types with AQA: its own forms, no new types
 Prints 'passed N of M'."""
 import os, re, sys, subprocess, tempfile
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -194,7 +195,7 @@ HAND = [
 ]
 for (n, k, ans, wk), (a, w) in zip(PAPERS + HAND, par(lambda q: every(q[1]), PAPERS + HAND)):
     check(n + ': the answers', all(s in a for s in ans), ([s for s in ans if s not in a], a[:400]))
-    if wk: check(n + ': the method', all(s in w for s in wk), ([s for s in wk if s not in w], w[:500]))
+    if wk: check(n + ': the method', all(s in Said(w) for s in wk), ([s for s in wk if s not in Said(w)], w[:500]))
 W = {q[0]: w for q, (a, w) in zip(PAPERS + HAND, par(lambda q: every(q[1]), PAPERS + HAND))}
 check('no angle while a letter is unknown', 'BAC' not in W['p for a straight line'])
 check('p is not shown when it is never a line', 'p=2' not in W['never a straight line'])

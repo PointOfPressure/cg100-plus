@@ -10,6 +10,7 @@ and errors, no [ ] { } or command name on any of them, and behaviours (FORMAT
 twice, BACK, fields kept, the table's DEL, extras off = Casio's lists and tools).
     python3 tests/homes3test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -240,9 +241,9 @@ for (name, keys, app), (h, ppm, log) in zip(SCREENS, res):
             Image.open(io.BytesIO(ppm)).save('homes3_frames/' + name.replace(' ', '-').replace(',', '').replace('/', '').replace(':', '') + '.png')
         except Exception as e: print('png', e)
     for t in TEXTS.get(name, []):
-        check('text: %s: "%s"' % (name, t), t in log)
+        check('text: %s: "%s"' % (name, t), t in Said(log))
     shown = '\n'.join(l for l in log.splitlines() if not l.startswith('SIM'))
-    check('no [ ] { } or command name: ' + name, not any(c in shown for c in '[]{}') and not any(b in shown for b in BAD))
+    check('no [ ] { } or command name: ' + name, not any(c in no_grid(shown) for c in '[]{}') and not any(b in shown for b in BAD))
 
 # behaviours
 h = lambda k, app=E, vanilla=False: run(k, app, vanilla)[0]

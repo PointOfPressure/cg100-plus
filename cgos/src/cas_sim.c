@@ -429,6 +429,13 @@ cx cas_simult(cx const *eqs, int n, int *status)
                 cx top = cas_top(other);
                 if(!cas_error && cas_poly(top, o, (cx[13]){ 0 }, 12) >= 1) cas_work("So", cas_poly_line(top, o));
                 else cas_work("So", c_rel(R_EQ, cas_together(cas_expand(other)), c_int(0)));
+                /* V210WORKING: a quadratic that factorises: its brackets */
+                if(!cas_error && cas_poly(top, o, (cx[3]){ 0 }, 2) == 2) {
+                    cx const l = cas_poly_line(top, o), fc = cas_factor(c_type(l) == C_REL ? c_arg(l, 0) : top);
+                    int lin = 0;
+                    for(int k = 0; fc && !cas_error && c_type(fc) == C_MUL && k < c_n(fc); k++) lin += cas_poly(c_arg(fc, k), o, (cx[2]){ 0 }, 1) == 1;
+                    if(lin == 2) cas_work("Factorise:", c_rel(R_EQ, fc, c_int(0)));
+                }
                 cas_error = e0;
             }
             cas_roots_lines(roots, o);

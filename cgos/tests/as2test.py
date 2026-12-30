@@ -9,6 +9,7 @@
    on screen, the integral template in an equation (int from 1 to K of 2x+1 = 18), the Working rows.
 Prints 'passed N of M'."""
 import os, subprocess, sys
+from said import Said
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 SIM = '../sim/build/sim'
@@ -50,7 +51,7 @@ CAS = [  # (name, command, words in the output, words not in it)
     ('d2y/dx2 of a cubic', 'diff(x^(3)-12x,x,2)', ['= (6*x)'], []),
     ('diff order out of range', 'diff(x^(3),x,9)', ['Math ERROR', 'n is 1 to 5'], []),
     ('diff(f) unchanged', 'diff(x^(3))', ['= (3*(x**2))'], ['again']),
-    ('integral 1 to K', 'integrate(2x+1,x,1,K)', ['= ((-2)+K+(K**2))', 'F(b)-F(a)='], ['ERROR']),
+    ('integral 1 to K', 'integrate(2x+1,x,1,K)', ['= ((-2)+K+(K**2))', 'Put the limits in'], ['ERROR']),
     ('integral 0 to 4 unchanged', 'integrate(4x-x^(2),x,0,4)', ['= (32/3)'], []),
     ('factor 1681 = 41^2', 'factor(1681)', ['41^(2)'], []),
     ('factor 2047 = 23 x 89', 'factor(2047)', ['23\xa989'], []),
@@ -66,7 +67,7 @@ CAS = [  # (name, command, words in the output, words not in it)
 ]
 for name, cmd, want, bad in CAS:
     out = cas(cmd)
-    miss = [w for w in want if w not in out] + ['NOT ' + b for b in bad if b in out]
+    miss = [w for w in want if w not in Said(out)] + ['NOT ' + b for b in bad if b in out]
     check('cas ' + name, not miss, ('missing %r in\n%s' % (miss, out)) if miss else '')
 
 # ---- 2. key routes ----------------------------------------------------------------------------------------------
@@ -104,7 +105,7 @@ ROUTES = [  # (name, keys, words drawn)
     ('Show That HW10 2a from the search (its form: NOV0FIX2)', 'srch:SHOWT EXE 3 SIN x ) TAN x ) = 5 COS x ) - 2 EXE ( 4 COS x ) - 3 ) ( 2 COS x ) + 1 ) = 0 EXE EXE', ['Shown']),
     ('Show That HW10 2a Working', 'srch:SHOWT EXE 3 SIN x ) TAN x ) = 5 COS x ) - 2 EXE ( 4 COS x ) - 3 ) ( 2 COS x ) + 1 ) = 0 EXE EXE TOOLS EXE',
      ['tan = sin/cos:', 'Multiply by', 'All on one side:']),
-    ('integral template: Working', 'CATALOG 2 3 3 sqrt x > - 1 > 1 > 4 EXE TOOLS 5 v v v v', ['F(x)=', 'F(4)', 'F(1)', 'F(b)-F(a)=11']),     # V210WORK: each term's integral first, the limits a few rows down
+    ('integral template: Working', 'CATALOG 2 3 3 sqrt x > - 1 > 1 > 4 EXE TOOLS 5 v v v v', ['Put the limits in', '=11']),     # V210WORK: each term's integral first, the limits a few rows down
     ('x^4 - 5x^2 + 4: Let U = x^2', 'x ^ 4 > - 5 x sq + 4 = 0 EXE TOOLS 5', ['Let U = ', 'Factorise: (U-1)(U-4)=0']),
     ('ln(2x+1) = 3: undo the log', 'ln 2 x + 1 ) = 3 EXE TOOLS 5', ['Undo the log: 2\\x90+1=e']),
     ('3^(2x+1) - 10 3^x + 3: Let U = 3^x', '3 ^ 2 x + 1 > - 10 * 3 ^ x > + 3 = 0 EXE TOOLS 5', ['Let U = 3', 'Factorise: (3U-1)(U-3)=0']),
@@ -114,6 +115,6 @@ ROUTES = [  # (name, keys, words drawn)
 for name, keys, want in ROUTES:
     out = drawn(keys)
     shown = ''.join(ch if ' ' <= ch < '\x7f' else '\\x%02x' % ord(ch) for ch in out)
-    miss = [w for w in want if w not in shown]
+    miss = [w for w in want if w not in Said(shown)]
     check('keys ' + name, not miss, ('missing %r in\n%s' % (miss, shown[-600:])) if miss else '')
 print('passed %d of %d' % (passed, total))

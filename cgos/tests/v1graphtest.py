@@ -22,6 +22,7 @@
    same picture as drawn with no caches, SIM_SLOW); Max works y out once per column.
     python3 tests/v1graphtest.py [-v]"""
 import io, os, subprocess, sys
+from said import Said, ordered
 import numpy as np
 from conform import list_strip_mask
 import numpy as np
@@ -54,13 +55,6 @@ def strings(log):
         if p[0] in ('TEXT', 'MATH') and len(p) == 4 and p[3].strip(): out.append(p[3])
     return out
 def work(log): return [l[5:] for l in log.splitlines() if l.startswith('WORK ')]
-def ordered(have, want):
-    at, miss = 0, []
-    for w in want:
-        for i in range(at, len(have) + 1):
-            if i == len(have): miss.append(w); break
-            if w in have[i]: at = i + 1; break
-    return miss
 def pixels(ppm, png):
     a = np.asarray(Image.open(io.BytesIO(ppm)).convert('RGB'), int)
     b = np.asarray(Image.open(png).convert('RGB'), int)
@@ -159,7 +153,7 @@ for (name, keys, allow), ppm in zip(FRAMES, fr):
     check('OS frame %s: %d pixels differ (at most %d)' % (name, n, allow), n <= allow)
 for (name, keys, rad, want, lack, wl), log in zip(PLUS, pl):
     have = strings(log)
-    miss = ordered(have, want) + ['NOT ' + w for w in lack if any(w in s for s in have)]
+    miss = ordered(have, want) + ['NOT ' + w for w in lack if any(w in Said(s) for s in have)]
     if wl: miss += ['WORK ' + w for w in ordered(work(log), wl)]
     check(name, not miss, '%s\n     drawn: %s\n     work: %s' % (miss, ' | '.join(have)[:600], ' | '.join(work(log))[:500]))
 

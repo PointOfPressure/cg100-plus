@@ -201,7 +201,7 @@ void fin_work(char const *title, char const *what, int mode, int item)
 {
     if(!lines(mode, item) || !(top = m2_new(NULL, 0, false))) { clear(); return; }
     build(top, what, 0);
-    snprintf(working_title, 64, "Working: %s", title);
+    snprintf(working_title, 48, "Working: %s", title);
     bool lower = m2_lower;                  /* PV, FV and A as written, not Lowercase Letters' */
     m2_lower = false;
     working_view(top, rows, nrows);

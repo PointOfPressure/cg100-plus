@@ -24,6 +24,7 @@ void cat_token_ascii(uint16_t code, char *out, int size);
 typedef struct { char name[16]; char type; bool opt; char note[64]; } cat_arg_t;
 /* The help row of a CG100+ command given as "circle3(", or -1 */
 int cat_help_by_name(char const *name);
+char const *cat_command_name(char const *name);
 /* Its arguments (at most max are written; the count is returned); *more: others may follow */
 int cat_help_args(int h, cat_arg_t *a, int max, bool *more);
 /* "a point, typed (x,y)" for an argument type letter */

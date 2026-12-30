@@ -9,6 +9,7 @@ Issue 98, AQA 7357/3 Nov21 Q16: two letters (7c, 5c, 3c, c, k): 16c+k=1 and P(X>
 value, then Equation > Simultaneous gives c=1/40, k=3/5.
     python3 tests/dtabletest.py [-v]"""
 import math, os, re, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as F
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -56,7 +57,7 @@ def run(keys, vanilla=False):
     return shown, work
 
 def strings(shown, work): return [s for _, _, s in shown] + ['WORK ' + w for w in work]
-def has(*want): return lambda sh, wk: [w for w in want if not any(w in s for s in strings(sh, wk))]
+def has(*want): return lambda sh, wk: [w for w in want if not any(w in Said(s) for s in strings(sh, wk))]
 def exact(*want): return lambda sh, wk: [w for w in want if w not in strings(sh, wk)]     # a whole string drawn
 def lacks(*never): return lambda sh, wk: [n + ' (drawn)' for n in never if any(n in s for s in strings(sh, wk))]
 def both(*t): return lambda sh, wk: sum((f(sh, wk) for f in t), [])

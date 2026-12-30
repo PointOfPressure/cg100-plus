@@ -6,6 +6,7 @@ board, and between its questions every row it has is filled in (a row no questio
 The answers are worked out here, from the question's own mathematics and Python's math alone. Also here: what the two boards
 must not share (a form's values, its rows in the search, the way it is found). Prints 'passed N of M'."""
 import os, re, sys
+from said import Said
 from math import *
 from statistics import NormalDist
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -168,7 +169,7 @@ def path(t, b):
     return ['HOME', 'CATALOG'] + word('question') + ['EXE'] + ['DOWN'] * here.index('XS_' + t) + ['EXE']
 def rows(t, b, vals, more=('NEXTTAB',), store=''): return play(path(t, b) + fill(vals) + list(more), b, store)[0]
 def shows(text, w):
-    if isinstance(w, str): return (w[1:] not in text) if w[:1] == '!' else w in text
+    if isinstance(w, str): return (w[1:] not in text) if w[:1] == '!' else w in Said(text)
     return any(isclose(float(x), w, rel_tol=2e-4, abs_tol=1e-9) for x in re.findall(r'-?\d+\.?\d*(?:e-?\d+)?', text.replace('(-', '-'))) or \
         any(isclose(float(a) / float(b), w, rel_tol=1e-9) for a, b in re.findall(r'(-?\d+)\)÷\((\d+)', text) if float(b)) or \
         any(isclose(-float(a) / float(b), w, rel_tol=1e-9) for a, b in re.findall(r'-\((\d+)\)÷\((\d+)', text) if float(b))

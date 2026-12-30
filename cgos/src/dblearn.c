@@ -137,14 +137,16 @@ static void page_free(void)
 }
 
 /* V200LANGTEXT: the sheets are the British exam's: a line under the title says so in the language */
+static bool read_on;                    /* its headings in the letters of what is read */
 static char const in_english[] = "These pages are in English, as in the exam";
 static void page_build(char const *s)
 {
     int cap = 0, row = 0;
     if(words) rt_page();
-    wv_read = words && rt_smooth();
+    read_on = words && rt_smooth();
     bool lw = m2_lower;
     int lang = lang_cur;
+    wv_flat = 1;
     lang_cur = LANG_EN;                     /* (its words are the paper's: measured and drawn as they are) */
     m2_lower = false;                       /* (sin A, not sin a: the documents' capitals) */
     for(; *s; s += strlen(s) + 1, row++) {
@@ -156,9 +158,9 @@ static void page_build(char const *s)
         }
         if(!nln) {
             ln[nln++] = (ln_t){ .row = -1, .h = 24, .kind = '#' };
-            if(lang) ln[nln++] = (ln_t){ .head = in_english, .row = row++, .h = wv_read ? rt_high() + 3 : 22, .kind = '#' };
+            if(lang) ln[nln++] = (ln_t){ .head = in_english, .row = row++, .h = read_on ? rt_high() + 3 : 22, .kind = '#' };
         }
-        if(*s == '#') { ln[nln++] = (ln_t){ .head = s + 1, .row = row, .h = wv_read ? rt_high() + 3 : 22, .kind = '#' }; continue; }
+        if(*s == '#') { ln[nln++] = (ln_t){ .head = s + 1, .row = row, .h = read_on ? rt_high() + 3 : 22, .kind = '#' }; continue; }
         char const *end = s + strlen(s), *tab = memchr(s, '\t', end - s);
         if(nex + 2 > (int)(sizeof ex / sizeof *ex)) break;
         expr_t *a = ex[nex++] = made(s + 1, tab ? tab : end), *b = tab ? (ex[nex++] = made(tab + 1, end)) : NULL;
@@ -173,7 +175,8 @@ static void page_build(char const *s)
             l->h = ha > hb ? ha : hb;
         }
     }
-    wv_read = false;
+    read_on = false;
+    wv_flat = 0;
     m2_lower = lw;
     lang_cur = lang;
 }
@@ -193,7 +196,7 @@ static char const *page_title;
 static void page_draw(void)
 {
     if(words) rt_page();
-    wv_read = words && rt_smooth();
+    read_on = words && rt_smooth();
     os_clear();
     os_status(&img_sys_status);
     int end = fits_to(top), y = LINE_Y, e = row_end(sel);
@@ -212,7 +215,7 @@ static void page_draw(void)
         if(l->row < 0) { lang_cur = lang; os_text(FR_X, FR_Y + y, OSF_MATH, 0x001f, page_title); lang_cur = LANG_EN; continue; }
         if(l->kind == '#') {
             if(l->head == in_english) lang_cur = lang;
-            if(wv_read) rt_text(FR_X + 4, FR_Y + y + 1, 0x001f, TR(l->head), true);
+            if(read_on) rt_text(FR_X + 4, FR_Y + y + 1, 0x001f, TR(l->head), true);
             else os_text(FR_X + 4, FR_Y + y + 2, OSF_MENU, 0x001f, l->head);
             lang_cur = LANG_EN;
             continue;
@@ -220,7 +223,7 @@ static void page_draw(void)
         bool lit = i >= sel && i < e;
         uint16_t fg = lit ? OS_WHITE : OS_BLACK;
         if(lit) {
-            int y1 = y + l->h - 3 + (i + 1 < e);        /* (CRITSUBJECTSFIX: no white line between two lines of one formula) */
+            int y1 = y + l->h - wv_gap() + (i + 1 < e);        /* (CRITSUBJECTSFIX: no white line between two lines of one formula) */
             drect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y1, OS_BLACK);
             theme_sel_rect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y1);
             if(i == sel && l->kind >= 'a') db_chevron(y + (l->h - 24) / 2, fg);
@@ -239,8 +242,8 @@ static void page_draw(void)
         drect(x, FR_Y + t0, x, FR_Y + t0 + len - 1, OS_BLACK);
         drect(x - 1, FR_Y + t0 + 1, x + 1, FR_Y + t0 + len - 2, OS_BLACK);
     }
-    if(wv_read) rt_sign();
-    wv_read = false;
+    if(read_on) rt_sign();
+    read_on = false;
 }
 
 /* the next row (d 1) or the one before (d -1) that is not a heading, from line i; -1 none */
@@ -448,6 +451,7 @@ static int row(int y, int n, char const *const *s, int const *x, uint16_t const 
     wvline_t l[6];
     expr_t *e[6];
     int U = 0, D = 0;
+    wv_flat = 2;                            /* (the columns' places are for Casio's letters) */
     for(int i = 0; i < n; i++) {
         e[i] = made(s[i], s[i] + strlen(s[i]));
         l[i].e = NULL;
@@ -466,6 +470,7 @@ static int row(int y, int n, char const *const *s, int const *x, uint16_t const 
         }
         m2_free(e[i]);
     }
+    wv_flat = 0;
     return U + D + 3 + under;
 }
 

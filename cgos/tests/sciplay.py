@@ -201,6 +201,7 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
     ans, work, err = {}, [], []
     for l in last.split('\n'):
         m = re.match(r'TEXT 900 (\d+) (.*)', l)
+        if m and int(m.group(1)) >= 1000: continue      # (a Working's line written out whole, workview.c)
         if m and m.group(2).startswith('| '): work.append(m.group(2)[2:])
         elif m: a, _, b = m.group(2).partition(' = '); ans[a] = b.strip()
         else:

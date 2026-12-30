@@ -8,6 +8,7 @@ types it.    tests/v110fmpuretest.py [-v]                     COST_SIM=path: ano
 3. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from said import plain
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -43,7 +44,7 @@ def check(name, ok, info=''):
     total += 1
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
-flat = lambda s: re.sub(r'\s+', '', s)
+flat = plain
 
 
 # 1. (the part, the keys, what the result must show)
@@ -71,7 +72,7 @@ Q = [
     ("Jun23 q12", "0 7 1 RPAR DIV COS 4 RPAR SQUARE DOT XTT 8 COMMA RPAR SQUARE MUL EXE SIN SHIFT 2 RPAR POW 5 RIGHT EXE EXE",
      ["z^(n)-(1)÷(z^(n)) = 2i sin nθ","= z⁵-5z³+10z-(10)÷(z)+(5)÷(z³)-(1)÷(z⁵)","sin(θ)⁵ = (1)÷(16)sin 5θ-(5)÷(16)sin 3θ+(5)÷(8)sin θ"]),
     ("Jun23 q15", "0 SQUARE 2 XTT RPAR 1 XTT DIV SQUARE DOT COS 8 DIV SQUARE COMMA 6 XTT RPAR EXE FRAC 1 DOWN SQRT 1 PLUS 2 XTT MINUS XTT SQUARE RIGHT RIGHT COMMA XTT COMMA 1 COMMA 2 EXE TOOLS EXE",
-     ["-x²+2x+1 = 2-(x-1)²","a = √(2), u = x-1","F(b)-F(a)=(π)÷(4)"]),
+     ["-x²+2x+1 = 2-(x-1)²","a = √(2), u = x-1","=(π)÷(4)"]),
     ("Jun23 q2", "0 XTT 8 COMMA RPAR SQUARE DOT FRAC SQUARE DIV 3 SQUARE SQUARE 8 DOT RPAR COS 8 SQUARE DOT XTT 8 POW DOT 4 RPAR XTT 8 SQUARE EXE DOWN DOWN LPAR 3 COMMA 2 COMMA 1 RPAR EXE DOWN DOWN MINUS XTT PLUS 3 ALPHA MINUS PLUS 2 ALPHA 0 SHIFT LPAR 5 EXE EXE NEXTTAB",
      ["Normal n = (-1, 3, 2)","cosα = (5)÷(√(14)×√(14)) = (5)÷(14)","θ = 20.92483243°"]),
     ("Jun23 q13", "0 XTT 6 COMMA XTT 8 POW EXE SHIFT CATALOG 7 9 POW 1 RPAR 1 MUL EXE ALPHA 0 RIGHT SHIFT CATALOG DOWN DOWN DOWN DOWN DOWN EXE SQRT 5 RIGHT EXE SHIFT CATALOG 7 9 POW 1 RPAR 1 MUL EXE ALPHA 0 PLUS 2 MINUS 4 SHIFT 9 RIGHT SHIFT CATALOG DOWN DOWN DOWN DOWN EXE SHIFT CATALOG 7 9 POW 1 RPAR 1 MUL EXE ALPHA 0 MINUS 2 MINUS 6 SHIFT 9 RIGHT EXE EXE",

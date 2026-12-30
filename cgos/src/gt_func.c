@@ -14,6 +14,7 @@
 #include "cas.h"
 #include "vars.h"
 #include "catalog.h"
+#include "working.h"
 #include "fn_fnmem.h"
 #include "art.h"          /* OPT1: the shared pictures (art.c) */
 #include "conic.h"
@@ -1728,9 +1729,13 @@ void gt_eq_solve(int f, void (*under)(void))
     int n = cas_work_nrows;
     expr_t **rows = malloc((n + 1) * sizeof *rows);
     if(rows) {
-        rows[0] = res;
-        for(int i = 0; i < n; i++) rows[i + 1] = cas_work_rows[i];
-        working_view(gt_fn[f].e, rows, n + 1);
+        /* V210WORKING: the answer last, when the lines don't end with it themselves */
+        bool said = false;
+        for(int i = 0; i < n; i++) { rows[i] = cas_work_rows[i]; said |= rows[i]->step & WK_END || (rows[i]->step & 0x3f) == WK_ANS; }
+        res->step = WK_ANS;
+        rows[n] = res;
+        strcpy(working_title, "Solve");
+        working_view(gt_fn[f].e, rows, said ? n : n + 1);
         free(rows);
     }
     for(int i = 0; i < n; i++) m2_free(cas_work_rows[i]);

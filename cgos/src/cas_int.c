@@ -6,6 +6,8 @@
    fractions, integration by parts (repeated), e^(ax).sin(bx). Every answer is
    checked: its derivative must equal f at several points, or it is refused. */
 #include "cas.h"
+#include "cas_steps.h"
+#include "working.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -27,6 +29,121 @@ static char const *method;         /* the first method used (for the working) */
 char const *cas_int_method(void) { return method; }
 
 static cx integ(cx f, int s);
+
+/* V210WORKING: the integral so far, for the line under a step: "= -x² cos x + ∫2x cos x dx". t: what is done, k: the number in front of the integral that is
+   left, wait: the integrals of a sum that come after it. def: between limits, so the lines are F(x) = ... until the limits go in. Only what is logged keeps it */
+static struct { cx t[8], wait[4]; int n, nw, parts; cx k, lo, hi; bool def, inner; int outer; cx olo, ohi; } now;      /* lo, hi: the limits, for the letter the integral is in at the moment; 0: none */
+#define UL (S_F0 + 14)                      /* the u of a substitution as it is written: letters nobody types (cas_steps_chain has it too) */
+#define WL (S_F0 + 13)
+static bool below0(cx a)
+{
+    int64_t p, q;
+    if(c_type(a) == C_MUL && c_n(a)) return below0(c_arg(a, 0));
+    if(c_rational(a, &p, &q)) return p < 0;
+    return c_type(a) == C_FLT && c_float(a) < 0;
+}
+static char const *name_of(int s)
+{
+    static char nm[3];
+    strcpy(nm, "x");
+    if(s == S_THETA) strcpy(nm, "\xe6\x47");
+    else if(s == S_R) strcpy(nm, "r");
+    else if(s == UL) strcpy(nm, "u");
+    else if(s == WL) strcpy(nm, "w");
+    else if(s >= 0 && s < 26) nm[0] = cas_letter(s);
+    return nm;
+}
+bool cas_int_between;
+cx cas_int_lo, cas_int_hi;
+static bool cas_int_in_u;                   /* the last line is [ ] in u with u's limits already */
+static void now_begin(bool def) { memset(&now, 0, sizeof now); now.k = c_int(1); now.def = def; now.lo = cas_int_lo; now.hi = cas_int_hi; cas_int_in_u = false; cas_slot_name[UL - S_F0] = "u"; }
+static void now_add(cx a)                   /* k times a is done */
+{
+    a = c_mul(now.k, a);
+    if(c_type(a) != C_ADD) { if(now.n < 8) now.t[now.n++] = a; else now.t[7] = c_add(now.t[7], a); return; }
+    int const m = c_n(a);
+    bool const lead = !now.n && below0(c_arg(a, m - 1));        /* (a sum begins with a term that has no minus, if there is one) */
+    for(int j = 0; j < (lead ? 2 * m : m); j++) {
+        cx const x = c_arg(a, m - 1 - j % m);
+        if(lead && below0(x) != (j >= m)) continue;
+        if(now.n < 8) now.t[now.n++] = x; else now.t[7] = c_add(now.t[7], x);
+    }
+}
+static struct { char t[100]; cx r[CAS_WORK_REFS]; int k; bool bad; } nl;
+static void ns(char const *s) { if(strlen(nl.t) + strlen(s) >= sizeof nl.t - 1) nl.bad = true; else strcat(nl.t, s); }
+static void nv(cx a)
+{
+    if(nl.k >= CAS_WORK_REFS) { nl.bad = true; return; }
+    ns((char[]){ 6, (char)('0' + nl.k), 0 });
+    nl.r[nl.k++] = a;
+}
+static void nint(cx k, cx g, int s, bool first)     /* k∫g ds: a whole number goes inside, a fraction stands in front */
+{
+    int64_t p, q;
+    if(c_type(g) == C_MUL && c_n(g) && c_rational(c_arg(g, 0), &p, &q)) { k = c_mul(k, c_rat(p, q)); g = c_div(g, c_rat(p, q)); }
+    bool const neg = below0(k);
+    if(neg) k = c_neg(k);
+    ns(neg ? "-" : first ? "" : "+");
+    if(c_integer(k, &p)) g = c_mul(k, g); else nv(k);
+    if(now.hi && nl.k + 3 < CAS_WORK_REFS) {
+        nl.r[nl.k] = now.lo; nl.r[nl.k + 1] = now.hi;
+        ns((char[]){ 6, 'J', (char)('0' + nl.k), (char)('1' + nl.k), 0 });
+        nl.k += 2;
+    }
+    else ns(INT_TERM);
+    if(!c_is(g, 1)) nv(g);
+    ns("d"); ns(name_of(s));
+}
+/* the line: what is done, then what is left (g, 0: nothing) */
+static void now_line(cx g, int s)
+{
+    int const e0 = cas_error;
+    nl.t[0] = 0; nl.k = 0; nl.bad = false;
+    if(now.def && !now.inner && !now.hi) { ns("F("); ns(name_of(s)); ns(") = "); } else ns("= ");
+    int const n0 = (int)strlen(nl.t);
+    if(now.hi && now.n) {                       /* [what is done] between the limits */
+        cx p[8];
+        int m = 0;
+        for(int i = 0; i < now.n; i++) if(!c_is(now.t[i], 0)) p[m++] = now.t[i];
+        nl.r[0] = m > 1 ? c_raw(C_ADD, p, m) : m ? p[0] : ZERO; nl.r[1] = now.lo; nl.r[2] = now.hi;
+        nl.k = 3;
+        ns("\x06" "E012");
+    }
+    else for(int i = 0; i < now.n; i++) {
+        cx a = now.t[i];
+        bool const neg = below0(a);
+        if(c_is(a, 0)) continue;
+        ns(neg ? "-" : (int)strlen(nl.t) > n0 ? "+" : "");
+        nv(neg ? c_neg(a) : a);
+    }
+    if(g) nint(now.k, g, s, (int)strlen(nl.t) == n0);
+    for(int i = 0; i < now.nw; i++) {           /* (it waits in x while this one is done in u) */
+        bool const out = now.inner && c_free_of(now.wait[i], s);
+        cx const lo = now.lo, hi = now.hi;
+        if(out) { now.lo = now.olo; now.hi = now.ohi; }
+        nint(ONE, now.wait[i], out ? now.outer : s, false);
+        now.lo = lo; now.hi = hi;
+    }
+    if(!nl.bad && !cas_error) { cas_work_text("", nl.t, nl.r, nl.k); if(now.hi && now.n) cas_work_mark_asis(); cas_work_mark(WK_LINE, 0); }
+    cas_error = e0;
+}
+/* the integral of g that a step has left: its own steps now (it is known to work: the caller has the answer) */
+static cx parts_V, parts_T, parts_rest;    /* NOV2FIX2: the last by-parts (u = ln): v, u and the integral left */
+static bool parts_top;                    /* NOV2FIX2: the integral was done by parts as a whole (F(x) as written) */
+static int nested;
+static void go_on(cx g, int s)
+{
+    int const d = depth, e0 = cas_error;
+    cx const V = parts_V, T = parts_T, R = parts_rest;
+    bool const top = parts_top;
+    if(nested > 6) return;
+    depth = 0; wlog = true; nested++;
+    cx F = integ(g, s);
+    (void)F;
+    nested--; depth = d; wlog = false;
+    parts_V = V; parts_T = T; parts_rest = R; parts_top = top;
+    cas_error = e0;
+}
 static cx cq_more(cx f, int s);    /* CQ1: sqrt of a quadratic, even powers, sec^2 by parts, U = e^x */
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -92,12 +209,13 @@ void cas_square_rows(cx b, cx p, cx X, cx K, bool root)
     bool cen = c_type(X) == C_SYM, neg = pv < 0;
     cx ap = neg ? c_neg(p) : p, q = cas_simplify(c_div(K, ap)), aa = cas_simplify(c_div(kv < 0 ? c_neg(K) : K, ap));
     if(!cen || !c_is(ap, 1)) {
-        cas_work(cen ? "Take out the number:" : "Complete the square:", 0);
+        cas_step(cen ? "Take out the number" : "Complete the square", 0);
         char t[60];
         snprintf(t, sizeof t, c_is(ap, 1) ? neg ? "\x06" "0 = \x06" "2-%s" : "\x06" "0 = %s\x06" "2" : neg ? "\x06" "0 = \x06" "1(\x06" "2-%s)" : "\x06" "0 = \x06" "1(%s\x06" "2)",
                  neg ? cen ? "\x06" "3\xe5\xc2" : "(\x06" "3)\xe5\xc2" : cen ? kv < 0 ? "\x06" "3\xe5\xc2-" : "\x06" "3\xe5\xc2+" : kv < 0 ? "(\x06" "3)\xe5\xc2-" : "(\x06" "3)\xe5\xc2+");
         cas_work_text("", t, (cx[]){ b, ap, neg ? q : aa, X }, 4);
     }
+    cas_step("Standard integral", 0);
     cas_work_text("", !root ? "\xe6\xbb\x01" "1\x02" "a\xe5\xc2+u\xe5\xc2\x03" "du = \x01" "1\x02" "a\x03" "arctan(\x01u\x02" "a\x03)"
                       : neg ? "\xe6\xbb\x01" "1\x02\x05" "a\xe5\xc2-u\xe5\xc2\x03\x03" "du = arcsin(\x01u\x02" "a\x03)"
                       : kv > 0 ? "\xe6\xbb\x01" "1\x02\x05" "u\xe5\xc2+a\xe5\xc2\x03\x03" "du = arsinh(\x01u\x02" "a\x03)"
@@ -263,6 +381,44 @@ static int collect(cx a, int s, cx *out, int n, int max)
     return n;
 }
 
+/* a substitution's rows: u and du/dx, the integral in u, its own steps, u put back. r: the integral in TMP */
+static void say_subst(cx u, cx du, cx r, int s)
+{
+    int const l = s == UL ? WL : UL;
+    if(s == WL) return;
+    cas_slot_name[l - S_F0] = l == UL ? "u" : "w";
+    char const *const nm = l == UL ? "u" : "w", *const rate = l == UL ? "du/d@" : "dw/d@";
+    cas_step("Substitution", 0);
+    cas_let(s, 2, (char const *const[]){ nm, rate }, (cx[]){ u, du });
+    r = cas_subst(r, TMP, c_sym(l));
+    int const n0 = now.n;
+    bool const in0 = now.inner;
+    cx const lo = now.lo, hi = now.hi;
+    if(!in0) { now.outer = s; now.olo = lo; now.ohi = hi; }
+    if(hi) {                                    /* the limits as values of u */
+        int const e0 = cas_error;
+        cx a = cas_simplify(cas_subst(u, s, lo)), b = cas_simplify(cas_subst(u, s, hi));
+        if(!a || !b || cas_error || (!cas_has_letter(a) && !isfinite(cas_eval(a, NULL))) || (!cas_has_letter(b) && !isfinite(cas_eval(b, NULL)))) { cas_error = e0; now.lo = now.hi = 0; }
+        else {
+            char t[70];
+            snprintf(t, sizeof t, "When %s = \x06" "0, %s = \x06" "1. When %s = \x06" "2, %s = \x06" "3.", name_of(s), nm, name_of(s), nm);
+            cas_work_text("", t, (cx[]){ lo, a, hi, b }, 4);
+            cas_work_mark(WK_NOTE, 0);
+            now.lo = a; now.hi = b;
+        }
+        for(int i = 0; i < n0 && now.hi; i++) { now.lo = now.hi = 0; }      /* (what is done is in x: no one pair of limits) */
+    }
+    now.inner = true;
+    now_line(r, l);
+    go_on(r, l);
+    now.inner = in0;
+    bool const in_u = now.hi != 0;
+    now.lo = lo; now.hi = hi;
+    for(int i = n0; i < now.n; i++) now.t[i] = cas_subst(now.t[i], l, u);
+    if(hi && in_u && !nested && !n0 && !now.nw && !in0) { cas_int_in_u = true; return; }        /* the limits are u's: u needn't go back */
+    cas_step(l == UL ? "Put u back" : "Put w back", 0);
+    if(now.nw || s >= S_F0 || now.inner) now_line(0, s);
+}
 static cx by_substitution(cx f, int s)
 {
     cx cand[24];
@@ -284,12 +440,7 @@ static cx by_substitution(cx f, int s)
             cx F = integ(r, TMP);
             if(cas_error) { cas_error = e0; wlog = me; continue; }
             if(F) {
-                if(me) {
-                    cas_work("Substitution: U=", u);
-                    cas_work("dU/dx=", du);
-                    cas_work("Integral in U:", cas_subst(r, TMP, USYM));
-                    cas_work("Integrated:", cas_subst(F, TMP, USYM));
-                }
+                if(me) say_subst(u, du, r, s);
                 return cas_subst(F, TMP, u);
             }
             wlog = me;
@@ -320,10 +471,7 @@ static cx linear_root_sub(cx f, int s, int k, cx const *cand0)
                 wlog = false;
                 cx F = integ(g, TMP);
                 if(F && me) {
-                    cas_work("Substitution: U=", b);
-                    if(s == S_X) cas_work_text("", "So x = \x06" "0 and dU/dx = \x06" "1", (cx[]){ cas_subst(back, TMP, USYM), coef[1] }, 2);
-                    cas_work("Integral in U:", cas_subst(g, TMP, USYM));
-                    cas_work("Integrated:", cas_subst(F, TMP, USYM));
+                    say_subst(b, coef[1], g, s);
                 }
                 if(!F) wlog = me;
                 return F ? cas_subst(F, TMP, b) : 0;
@@ -418,6 +566,7 @@ static void split_frac(cx a, cx *nu, cx *de)
 
 #define PFD 12
 /* Partial fractions of a rational function, then each piece from the table */
+static void say_powers(cx f, int s, bool shown);
 static bool pf_only;               /* cas_partfrac: stop at the decomposition */
 static cx by_partial_fractions(cx f, int s)
 {
@@ -426,6 +575,8 @@ static cx by_partial_fractions(cx f, int s)
     if(c_free_of(de, s)) return 0;
     cx nc[PFD + 1], dc[PFD + 1], qc[PFD + 1];
     int dn = cas_poly(nu, s, nc, PFD), dd = cas_poly(de, s, dc, PFD);
+    bool mono = true;                               /* a power of x alone at the bottom: each term over it, nothing to find */
+    for(int i = 0; i < dd; i++) mono &= c_is(dc[i], 0);
     if(dn < 0 || dd < 1) return 0;
     cx parts[48];
     int np = 0;
@@ -544,14 +695,33 @@ static cx by_partial_fractions(cx f, int s)
         if(!g) { wlog = me; return 0; }
         parts[np++] = g;
     }
-    if(me) cas_work("Partial fractions:", ndec > 1 ? c_raw(C_ADD, dec, ndec) : dec[0]);
+    if(me) {
+        cx const all = ndec > 1 ? c_raw(C_ADD, dec, ndec) : dec[0];
+        cas_step(mono ? "Split the fraction" : "Partial fractions", 0);
+        if(!mono) cas_steps_split(f, s, all);
+        now_line(all, s);
+        if(mono) say_powers(all, s, true);
+        int const n = cas_work_n();
+        now_add(c_sum(parts, np));
+        if(ndec > 1) {
+            cas_step("Integrate each term", 0);
+            for(int j = 0; j < 2 * ndec; j++) {         /* the positive ones first, as they are shown */
+                int const i = j % ndec;
+                if(below0(dec[i]) != (j >= ndec)) continue;
+                cx const g = integ(dec[i], s);
+                char t[24];
+                snprintf(t, sizeof t, INT_TERM "\x06" "0d%s = \x06" "1", name_of(s));
+                if(g && !cas_error) { cas_work_text("", t, (cx[]){ dec[i], g }, 2); cas_work_mark(WK_LINE, 0); }
+            }
+        }
+        else { cas_step("Integrate", 0); (void)n; }
+        if(now.nw || now.inner) now_line(0, s);
+    }
     return c_sum(parts, np);
 }
 
 static bool is_poly(cx a, int s) { cx c[PFD + 1]; return !c_free_of(a, s) && cas_poly(a, s, c, PFD) >= 0; }
 
-static cx parts_V, parts_T, parts_rest;    /* NOV2FIX2: the last by-parts (u = ln): v, u and the integral left */
-static bool parts_top;                    /* NOV2FIX2: the integral was done by parts as a whole (F(x) as written) */
 static bool ln_product(cx f, int s)
 {
     if(c_type(f) != C_MUL) return false;
@@ -585,6 +755,20 @@ static bool sum_product(cx f, int s)
     return fn == 1 && sum == 1;
 }
 
+/* by parts, said: u and dv/dx, du/dx and v beside each other, then uv less the integral that is left, and that one's steps */
+static void say_parts(cx u, cx dv, cx v, cx vdu, int s)
+{
+    int64_t k;
+    bool const neg = below0(now.k);
+    cx K = neg ? c_neg(now.k) : now.k;
+    if(c_integer(K, &k) && k > 1) { u = c_mul(K, u); vdu = c_mul(K, vdu); now.k = c_int(neg ? -1 : 1); }     /* 4x sin 2x: u = 4x, as it is written in a paper */
+    cas_step(now.parts++ ? "By parts again" : "By parts", WR_PARTS);
+    cas_let(s, 4, (char const *const[]){ "u", "dv/d@", "du/d@", "v" }, (cx[]){ u, dv, cas_diff(u, s), v });
+    now_add(c_mul(u, v));
+    now.k = c_neg(now.k);
+    now_line(vdu, s);
+    go_on(vdu, s);
+}
 static cx by_parts(cx f, int s)
 {
     cx P = ONE, T = 0;
@@ -609,13 +793,7 @@ static cx by_parts(cx f, int s)
         cx rest = integ(du, s);
         if(!rest) rest = integ(du = c_mul(cas_diff(T, s), V), s);
         if(!rest) { wlog = me; return 0; }
-        if(me) {
-            /* NOV2FIX2: u, dv/dx, du/dx, v, then uv - the integral left, as the mark scheme sets it up */
-            cas_work("By parts: u=", T); cas_work("dv/dx=", P); cas_work("du/dx=", cas_diff(T, s)); cas_work("v=", V);
-            bool br = c_type(V) == C_ADD;
-            cas_work_text("", br ? "uv - \xe6\xbb" "v(du/dx)dx=(\x06" "0)\x06" "1-\xe6\xbb(\x06" "2)dx"
-                                 : "uv - \xe6\xbb" "v(du/dx)dx=\x06" "0\x06" "1-\xe6\xbb(\x06" "2)dx", (cx[]){ V, T, du }, 3);
-        }
+        if(me) say_parts(T, P, V, du, s);           /* NOV2FIX2: u, dv/dx, du/dx, v, then uv - the integral left, as the mark scheme sets it up */
         parts_V = V; parts_T = T; parts_rest = rest;   /* NOV2FIX2: F(x) shown as (x^2-8x)ln x - ... */
         return c_sub(c_mul(T, V), rest);
     }
@@ -630,18 +808,7 @@ static cx by_parts(cx f, int s)
     wlog = false;
     cx vdu = c_mul(cas_diff(P, s), V), rest = integ(vdu, s);
     if(!rest) { wlog = me; return 0; }
-    if(me) {
-        cas_work("By parts: u=", P); cas_work("dv/dx=", T); cas_work("du/dx=", cas_diff(P, s)); cas_work("v=", V);
-        cas_work_text("", c_type(P) == C_ADD ? "uv - \xe6\xbb" "v(du/dx)dx=(\x06" "0)\x06" "1-\xe6\xbb(\x06" "2)dx"
-                                             : "uv - \xe6\xbb" "v(du/dx)dx=\x06" "0\x06" "1-\xe6\xbb(\x06" "2)dx", (cx[]){ P, V, vdu }, 3);
-        if(!c_free_of(cas_diff(P, s), s)) {         /* v210work: x² e^x: the integral left, by parts too */
-            cas_work("The integral left, by parts again", 0);
-            wlog = true;
-            by_parts(vdu, s);
-            wlog = false;
-            cas_work_text("", INT_TERM "\x06" "0 dx = \x06" "1", (cx[]){ vdu, rest }, 2);
-        }
-    }
+    if(me) say_parts(P, T, V, vdu, s);
     return c_sub(c_mul(P, V), rest);
 }
 
@@ -662,23 +829,186 @@ static cx exp_trig(cx f, int s)
 //--- The driver ----------------------------------------------------------------------------
 
 /* v210work: a standard integral of ax+b: the rule, and what the a does */
-static void inner_rows(cx f, int s)
+static void inner_rows(cx f, cx r, int s)
 {
     cx in = 0, a = 0;
     bool const pw = c_type(f) == C_POW && c_type(c_arg(f, 1)) == C_NUM && !c_is(c_arg(f, 1), -1);
     if(c_type(f) == C_POW) in = c_arg(f, c_free_of(c_arg(f, 0), s) && is_sym(c_arg(f, 0), S_E));
     else if(is_fn(f, F_SIN) || is_fn(f, F_COS)) in = c_arg(f, 0);
     if(in && (c_type(in) == C_SYM || !linear(in, s, &a) || (c_type(f) == C_POW && c_type(c_arg(f, 1)) != C_NUM && !is_sym(c_arg(f, 0), S_E)))) in = 0;
-    cas_work(in && pw ? INT_POWER : "Standard integral", 0);
-    if(!in || !a || c_is(a, 1)) return;
-    char t[60], nm[3] = "x";
-    if(s == S_THETA) strcpy(nm, "\xe6\x47");
-    else if(s < 26) nm[0] = cas_letter(s);
+    if(!in || !a || c_is(a, 1)) {
+        cas_step(in && pw ? INT_POWER : "Standard integral", in && pw ? WR_POWER_INT : 0);
+        if(!(in && pw) && !trig_std) {              /* the result itself */
+            char t[24];
+            snprintf(t, sizeof t, INT_TERM "\x06" "0d%s = \x06" "1", name_of(s));
+            cas_work_text("", t, (cx[]){ f, r }, 2);
+            cas_work_mark(WK_LINE, 0);
+        }
+        return;
+    }
+    if(pw) cas_step(INT_POWER, WR_POWER_INT);
+    char t[60];
     int64_t p, q;
     bool const neg = c_rational(a, &p, &q) && p < 0;
     if(neg) a = c_neg(a);
-    snprintf(t, sizeof t, "divide by %s\x06" "0, the number in front of %s", neg ? "-" : "", nm);
+    snprintf(t, sizeof t, "divide by %s\x06" "0, the number in front of %s", neg ? "-" : "", name_of(s));
     cas_work_text(INT_INNER, t, &a, 1);
+}
+/* ∫(4/x³+√x)dx = ∫(4x^(-3)+x^(1/2))dx: f's terms (k times it, when it is one), the positive ones first; shown: in the order of the line above */
+static void say_powers(cx f, int s, bool shown)
+{
+    if(nested || now.inner || now.nw || now.n) return;
+    int const n = c_type(f) == C_ADD ? c_n(f) : 1;
+    cx t[6];
+    int m = 0;
+    if(n > 6 || (n > 1 && !c_is(now.k, 1))) return;
+    for(int j = 0; j < 2 * n; j++) {
+        cx const x = n > 1 ? c_arg(f, shown ? j % n : n - 1 - j % n) : c_mul(now.k, f);
+        if(shown ? j < n : below0(x) == (j >= n)) t[m++] = x;
+    }
+    cas_steps_as_powers(t, m, s, true, now.hi ? (cx[]){ now.lo, now.hi } : NULL);
+}
+/* the rows of an integral that is in the table: f is r */
+static void say_table(cx f, cx r, int s)
+{
+    if(sq_Q) { cas_square_rows(sq_Q, sq_p, sq_X, sq_K, sq_root); }     /* V110FMPURE */
+    else if(nested && !trig_std) cas_step("Integrate", 0);
+    else if(c_type(f) == C_SYM || (c_type(f) == C_POW && c_type(c_arg(f, 0)) == C_SYM && c_type(c_arg(f, 1)) == C_NUM && !c_is(c_arg(f, 1), -1))) { say_powers(f, s, false); cas_step(INT_POWER, WR_POWER_INT); }
+    else inner_rows(f, r, s);
+    if(trig_std && c_type(trig_arg) == C_SYM && c_kind(trig_arg) == s) {     /* V1TRIG: the result used, as the formula book prints it (of x itself) */
+        char t[80], nm[3];
+        int n = 0;
+        strcpy(nm, s == S_X ? "\x90" : name_of(s));
+        for(char const *p = trig_std; *p && n < (int)sizeof t - 3; p++) {
+            if(*p == '@') for(char const *q = nm; *q && n < (int)sizeof t - 3; q++) t[n++] = *q;
+            else t[n++] = *p;
+        }
+        t[n] = 0;
+        cas_work_text("", t, NULL, 0);
+        cas_work_mark(WK_LINE, 0);
+    }
+}
+static bool in_table(cx f, int s)           /* a number times something in the table (its logs are written by nobody) */
+{
+    cx k = ONE, v = ONE;
+    for(int i = 0; i < (c_type(f) == C_MUL ? c_n(f) : 1); i++) { cx x = c_type(f) == C_MUL ? c_arg(f, i) : f; if(c_free_of(x, s)) k = c_mul(k, x); else v = c_mul(v, x); }
+    int const e0 = cas_error;
+    cx r = c_free_of(v, s) ? v : table(v, s);
+    bool const ok = r && !cas_error && !sq_Q;
+    cas_error = e0; sq_Q = 0; trig_std = NULL;
+    return ok;
+}
+/* a sum: the easy terms at once, each of the others by its own steps, with the rest waiting behind it */
+static void say_sum(cx f, cx const *v, int n, int s)
+{
+    int hard[4], nh = 0;
+    bool easy[n];
+    for(int i = n - 1; i >= 0; i--) { easy[i] = nh == 4 || in_table(c_arg(f, i), s); if(!easy[i]) hard[nh++] = i; }
+    if(!nh) say_powers(f, s, false);
+    cas_step(nh == n ? "Split it up" : nested ? "Integrate" : "Integrate each term", 0);
+    cx const k = now.k;
+    for(int i = n - 1; i >= 0; i--) if(easy[i] && !cas_error) {
+        now_add(v[i]);
+        if(nested || n > 6 || now.inner) continue;
+        char t[24];
+        snprintf(t, sizeof t, INT_TERM "\x06" "0d%s = \x06" "1", name_of(s));
+        cas_work_text("", t, (cx[]){ c_arg(f, i), v[i] }, 2);
+        cas_work_mark(WK_LINE, 0);
+    }
+    int const w0 = now.nw;
+    if(!nh) { if(now.nw || now.inner) now_line(0, s); return; }
+    if(w0 + nh > 4) { for(int i = 0; i < nh; i++) now_add(v[hard[i]]); return; }
+    /* the others wait in front of those that wait already */
+    memmove(now.wait + nh - 1, now.wait, w0 * sizeof *now.wait);
+    for(int i = 1; i < nh; i++) now.wait[i - 1] = c_mul(k, c_arg(f, hard[i]));
+    now.nw += nh - 1;
+    now_line(c_arg(f, hard[0]), s);
+    for(int i = 0; i < nh; i++) {
+        if(i) { memmove(now.wait, now.wait + 1, --now.nw * sizeof *now.wait); }
+        now.k = k; now.parts = 0;
+        go_on(c_arg(f, hard[i]), s);
+    }
+}
+static void say_as(char const *name, cx g, int s)       /* the same integral in another form, then its own steps */
+{
+    if(name) cas_step(name, 0);
+    now_line(g, s);
+    say_powers(g, s, true);
+    go_on(g, s);
+}
+/* e^(ax) sin(bx): by parts twice, and the integral is there again: I */
+static void say_exp_trig(cx f, int s)
+{
+    cx E = c_arg(f, 0), T = c_arg(f, 1), a, b;
+    if(c_type(T) == C_POW) { cx t = E; E = T; T = t; }
+    if(!linear(c_arg(E, 1), s, &a) || !linear(c_arg(T, 0), s, &b)) return;
+    cx V = c_div(E, a), T1 = cas_diff(T, s), T2 = cas_diff(T1, s), u1 = c_div(T1, a), k = c_div(T2, c_mul(a, T)), kk;
+    char const *const nm[4] = { "u", "dv/d@", "du/d@", "v" };
+    kk = cas_simplify(c_div(k, a));                /* I = V T - (V T1/a) + kk' I */
+    char t[60];
+    cas_step("By parts", WR_PARTS);
+    cas_let(s, 4, nm, (cx[]){ T, E, T1, V });
+    cx vdu = c_mul(V, T1), uv = c_mul(V, T), uv2 = c_mul(V, u1), one = cas_simplify(c_sub(ONE, kk));
+    bool const m1 = below0(vdu), m2 = below0(uv2), m3 = below0(kk);
+    snprintf(t, sizeof t, "I = \x06" "0%s" INT_TERM "\x06" "1d%s", m1 ? "+" : "-", name_of(s));
+    cas_work_text("", t, (cx[]){ uv, m1 ? c_neg(vdu) : vdu }, 2);
+    cas_work_mark(WK_LINE, 0);
+    cas_step("By parts again", 0);
+    cas_let(s, 4, nm, (cx[]){ u1, E, cas_diff(u1, s), V });
+    cx const c3 = m3 ? c_neg(kk) : kk;
+    snprintf(t, sizeof t, c_is(c3, 1) ? "I = \x06" "0%s\x06" "1%sI" : "I = \x06" "0%s\x06" "1%s\x06" "2I", m2 ? "+" : "-", m3 ? "-" : "+");
+    cas_work_text("", t, (cx[]){ uv, m2 ? c_neg(uv2) : uv2, c3 }, c_is(c3, 1) ? 2 : 3);
+    cas_work_mark(WK_LINE, 0);
+    cas_step("The integral is back: collect I", 0);
+    snprintf(t, sizeof t, "\x06" "0I = \x06" "1%s\x06" "2", m2 ? "+" : "-");
+    cas_work_text("", t, (cx[]){ one, uv, m2 ? c_neg(uv2) : uv2 }, 3);
+    cas_work_mark(WK_LINE, 0);
+    cas_step("Divide by the number in front of I", 0);
+}
+
+/* 1/(x²-1): the table has it as one log, but a paper wants the partial fractions: said so, then the logs put together */
+static cx by_partial_fractions(cx f, int s);
+static bool say_factors(cx f, cx Q, int s)
+{
+    int const e0 = cas_error, n0 = cas_work_n();
+    __typeof__(now) const was = now;
+    cx c[3];
+    int64_t p, q;
+    if(cas_poly(cas_expand(Q), s, c, 2) != 2) { cas_error = e0; return false; }
+    cx D = cas_simplify(c_sub(c_mul(c[1], c[1]), c_mul(c_int(4), c_mul(c[2], c[0]))));
+    if(c_is(D, 0) || !c_rational(D, &p, &q) || p < 0 || !c_rational(cas_simplify(c_sqrt(D)), &p, &q)) { cas_error = e0; return false; }
+    quad_pf = true;
+    cx const r = by_partial_fractions(f, s);
+    quad_pf = false;
+    if(!r || cas_error) { cas_work_trim(n0); now = was; cas_error = e0; wlog = true; return false; }
+    if(!now.nw && !now.inner) now_line(0, s);
+    cas_step("Write as one log", 0);
+    return true;
+}
+/* the double angle the powers of sin and cos go by */
+static void say_double(cx f)
+{
+    int64_t k;
+    if(c_type(f) == C_POW && c_integer(c_arg(f, 1), &k) && k % 2 == 0 && (is_fn(c_arg(f, 0), F_SIN) || is_fn(c_arg(f, 0), F_COS))) {
+        bool const sn = is_fn(c_arg(f, 0), F_SIN);
+        cx const u = c_arg(c_arg(f, 0), 0);
+        cas_work_text("", sn ? "cos(\x06" "0) = 1-2sin\xe5\xc2(\x06" "1)" : "cos(\x06" "0) = 2cos\xe5\xc2(\x06" "1)-1", (cx[]){ c_mul(c_int(2), u), u }, 2);
+        cas_work_mark(WK_NOTE, 0);
+        return;
+    }
+    /* tan²x = sec²x - 1, cot²x = cosec²x - 1 (1/tan²x, cos²x/sin²x) */
+    if(c_type(f) == C_POW && is_fn(c_arg(f, 0), F_TAN) && (c_is(c_arg(f, 1), 2) || c_is(c_arg(f, 1), -2))) {
+        cas_work_text("", c_is(c_arg(f, 1), 2) ? "tan\xe5\xc2(\x06" "0) = sec\xe5\xc2(\x06" "0) - 1" : "cot\xe5\xc2(\x06" "0) = cosec\xe5\xc2(\x06" "0) - 1", (cx[]){ c_arg(c_arg(f, 0), 0) }, 1);
+        cas_work_mark(WK_NOTE, 0);
+        return;
+    }
+    if(c_type(f) != C_MUL) return;
+    for(int i = 0; i < c_n(f); i++) for(int j = 0; j < c_n(f); j++) {
+        cx const a = c_arg(f, i), b = c_arg(f, j);
+        if(c_type(a) == C_POW && c_type(b) == C_POW && c_is(c_arg(a, 1), 2) && c_is(c_arg(b, 1), -2) && is_fn(c_arg(a, 0), F_COS) && is_fn(c_arg(b, 0), F_SIN)
+            && c_arg(c_arg(a, 0), 0) == c_arg(c_arg(b, 0), 0)) { say_double(c_pow(c_fn(F_TAN, c_arg(c_arg(a, 0), 0)), c_int(-2))); return; }
+    }
+    for(int i = 0; i < c_n(f); i++) if(c_type(c_arg(f, i)) == C_POW) { say_double(c_arg(f, i)); return; }
 }
 
 static cx integ(cx f, int s)
@@ -686,47 +1016,31 @@ static cx integ(cx f, int s)
     if(cas_error || depth >= MAXDEPTH) return 0;
     depth++;
     cx r = 0;
+    bool const me = wlog;
+    int const nw0 = me ? cas_work_n() : 0;
+    __typeof__(now) was;
+    if(me) was = now;
     do {
         sq_Q = 0;
         /* (ln x: by parts with 1 as the other part, as it is taught) */
         if(wlog && is_fn(f, F_LN) && c_type(c_arg(f, 0)) == C_SYM && (r = by_parts(f, s))) break;
         if((r = table(f, s))) {
+            if(wlog && c_type(f) == C_POW && c_is(c_arg(f, 1), -1) && say_factors(f, c_arg(f, 0), s)) { wlog = false; break; }
             if(wlog) {
                 wlog = false;
-                if(sq_Q) cas_square_rows(sq_Q, sq_p, sq_X, sq_K, sq_root);     /* V110FMPURE */
-                else if(c_type(f) == C_SYM || (c_type(f) == C_POW && c_type(c_arg(f, 0)) == C_SYM && c_type(c_arg(f, 1)) == C_NUM && !c_is(c_arg(f, 1), -1)))
-                    cas_work(INT_POWER, 0);
-                else inner_rows(f, s);
-                if(trig_std && c_type(trig_arg) == C_SYM && c_kind(trig_arg) == s) {     /* V1TRIG: the result used, as the formula book prints it (of x itself) */
-                    char t[80], nm[3] = "\x90";
-                    int n = 0;
-                    if(s == S_THETA) strcpy(nm, "\xe6\x47");
-                    else if(s < 26) nm[0] = cas_letter(s);
-                    else if(s == S_R) nm[0] = 'r';
-                    for(char const *p = trig_std; *p && n < (int)sizeof t - 3; p++) {
-                        if(*p == '@') for(char const *q = nm; *q && n < (int)sizeof t - 3; q++) t[n++] = *q;
-                        else t[n++] = *p;
-                    }
-                    t[n] = 0;
-                    cas_work_text("", t, NULL, 0);
-                }
+                say_table(f, r, s);
+                now_add(r);
+                if(now.nw || now.inner) now_line(0, s);
             }
             break;
         }
         if(c_type(f) == C_ADD) {
-            bool const me = wlog;
-            if(wlog) { wlog = false; cas_work("Integrate term by term", 0); }
+            wlog = false;
             int n = c_n(f);
             cx v[n];
             bool ok = true;
             for(int i = 0; i < n && ok; i++) ok = (v[i] = integ(c_arg(f, i), s)) != 0;
-            if(ok && me && depth == 1 && n <= 6)
-                for(int i = n - 1; i >= 0; i--) if(!cas_error) {
-                    char t[40];
-                    char const nm = s < 26 ? cas_letter(s) : 0;
-                    snprintf(t, sizeof t, INT_TERM "\x06" "0 d%s = \x06" "1", nm ? (char[]){ nm, 0 } : s == S_THETA ? "\xe6\x47" : "x");
-                    cas_work_text("", t, (cx[]){ c_arg(f, i), v[i] }, 2);
-                }
+            if(ok && me) say_sum(f, v, n, s);
             if(ok) r = c_sum(v, n);
             break;
         }
@@ -735,17 +1049,14 @@ static cx integ(cx f, int s)
             cx k[n], v[n];
             for(int i = 0; i < n; i++) { cx x = c_arg(f, i); if(c_free_of(x, s)) k[nk++] = x; else v[nv++] = x; }
             if(nk) {
-                /* PFIX1: the number taken out in the Working: "Take out 4: ∫x sin(2x) dx" */
-                int64_t kp, kq;
-                if(wlog && depth == 1 && c_rational(c_prod(k, nk), &kp, &kq) && !(kq == 1 && (kp == 1 || kp == -1)))
-                    cas_work_text("", "Take out \x06" "0: \xe6\xbb\x06" "1 dx", (cx[]){ c_prod(k, nk), c_prod(v, nv) }, 2);
+                if(wlog) now.k = c_mul(now.k, c_prod(k, nk));
                 cx g = integ(c_prod(v, nv), s);
                 if(g) r = c_mul(c_prod(k, nk), g);
                 break;
             }
         }
         int e0 = cas_error;
-        if((r = exp_trig(f, s))) { if(!method) method = "Parts, twice"; if(wlog) { wlog = false; cas_work("By parts twice (the integral comes back)", 0); } break; }
+        if((r = exp_trig(f, s))) { if(!method) method = "Parts, twice"; if(wlog) { wlog = false; say_exp_trig(f, s); now_add(r); if(now.nw || now.inner) now_line(0, s); } break; }
         if((r = by_substitution(f, s))) { if(!method) method = "Substitution"; break; }
         cas_error = e0;
         /* NOV2FIX2: a polynomial times ln (or an inverse trig): by parts, not expanded and term by term */
@@ -756,14 +1067,20 @@ static cx integ(cx f, int s)
         bool rational = !c_free_of(de_, s);            /* a fraction: partial fractions first */
         if(rational && (r = by_partial_fractions(f, s))) break;
         cas_error = e0;
-        if(c_cmp(g, f) && c_type(g) == C_ADD) { if((r = integ(g, s))) break; }
+        if(c_cmp(g, f) && c_type(g) == C_ADD) {
+            wlog = false;
+            r = integ(g, s);
+            wlog = me;
+            bool under = rational;          /* (x+1)/√x too */
+            for(int i = 0; c_type(f) == C_MUL && i < c_n(f); i++) under |= c_type(c_arg(f, i)) == C_POW && !c_free_of(c_arg(c_arg(f, i), 0), s) && below0(c_arg(c_arg(f, i), 1));
+            if(r) { if(me) say_as(under ? "Split the fraction" : "Expand the brackets", g, s); break; }
+        }
         bool ch = false;
         g = trig_rewrite(f, s, &ch);
         if(ch) {
             if(!method) method = "Trig identities";
-            bool me = wlog;
             wlog = false;
-            if((r = integ(cas_expand(g), s))) { if(me) cas_work("Identity:", g); break; }
+            if((r = integ(cas_expand(g), s))) { if(me) { cas_step("Use an identity", 0); say_double(f); say_as(NULL, cas_expand(g), s); } break; }
             wlog = me;
         }
         cas_error = e0;
@@ -776,6 +1093,7 @@ static cx integ(cx f, int s)
         if((r = cq_more(f, s))) break;             /* CQ1 */
         cas_error = e0;
     } while(0);
+    if(me && !r) { now = was; wlog = true; cas_work_trim(nw0); }       /* (nothing came of it: its rows neither) */
     depth--;
     return r;
 }
@@ -828,10 +1146,11 @@ cx cas_partfrac(cx f, int s)
 
 cx cas_integrate(cx f, int s)
 {
-    depth = 0;
+    depth = nested = 0;
     method = NULL;
     parts_top = false;
     wlog = true;
+    now_begin(cas_int_between);
     int e0 = cas_error;
     int nw = cas_work_n();
     cx F = integ(f, s);
@@ -842,6 +1161,7 @@ cx cas_integrate(cx f, int s)
         if(quad_pf) return 0;
         depth = 0; method = NULL; parts_top = false; wlog = true;
         cas_work_trim(nw);
+        now_begin(cas_int_between);
         quad_pf = true;
         F = integ(f, s);
         quad_pf = false;
@@ -867,6 +1187,55 @@ static bool quad_parts(cx b, int s, cx *p, cx *X, cx *K, bool *centred)
     return c_type(*K) == C_NUM && !c_is(*K, 0);
 }
 
+/* V210WORKING: the rows of the integral of sqrt(b), b = pX²+K: x = a sin u (a sinh u, a cosh u), cos² by the double angle, u put back */
+static bool say_trig_sub(cx b, cx p, cx X, cx K, int s)        /* true: the limits are u's, nothing is to go back */
+{
+    if(s == UL || s == WL) return false;
+    bool const circle = c_float(p) < 0, sinh = !circle && c_float(K) > 0;
+    cx const ap = circle ? c_neg(p) : p, aK = c_float(K) < 0 ? c_neg(K) : K, a = cas_simplify(c_sqrt(c_div(aK, ap))), u = c_sym(UL);
+    cx const f = c_fn(circle ? F_SIN : sinh ? F_SINH : F_COSH, u), g = c_fn(circle ? F_COS : sinh ? F_COSH : F_SINH, u), x = c_mul(a, f), h = c_sub(X, c_sym(s));
+    cx const back = c_fn(circle ? F_ASIN : sinh ? F_ASINH : F_ACOSH, cas_simplify(c_div(X, a)));
+    int const e0 = cas_error, n0 = now.n;
+    bool const in0 = now.inner;
+    cx const lo = now.lo, hi = now.hi;
+    if(!in0) { now.outer = s; now.olo = lo; now.ohi = hi; }
+    cas_slot_name[UL - S_F0] = "u";
+    if(!c_is(h, 0)) cas_work_text("Complete the square:", "\x06" "0 = \x06" "1", (cx[]){ b, c_add(c_mul(p, c_pow(X, c_int(2))), K) }, 2);
+    cas_step("Substitution", 0);
+    cas_let(s, 2, (char const *const[]){ "@", "d@/du" }, (cx[]){ c_sub(x, h), c_mul(a, g) });
+    cas_work_text("", "\x05\x06" "0\x03 = \x06" "1", (cx[]){ b, c_mul(cas_simplify(c_sqrt(aK)), g) }, 2);
+    cas_work_mark(WK_LINE, 0);
+    if(hi) {                                    /* the limits as values of u */
+        cx const l1 = cas_simplify(cas_subst(back, s, lo)), h1 = cas_simplify(cas_subst(back, s, hi));
+        if(!l1 || !h1 || cas_error || n0 || !isfinite(cas_eval(l1, NULL)) || !isfinite(cas_eval(h1, NULL))) { cas_error = e0; now.lo = now.hi = 0; }
+        else {
+            char t[70];
+            snprintf(t, sizeof t, "When %s = \x06" "0, u = \x06" "1. When %s = \x06" "2, u = \x06" "3.", name_of(s), name_of(s));
+            cas_work_text("", t, (cx[]){ lo, l1, hi, h1 }, 4);
+            cas_work_mark(WK_NOTE, 0);
+            now.lo = l1; now.hi = h1;
+        }
+    }
+    cx const r = c_mul(cas_simplify(c_div(aK, c_sqrt(ap))), c_pow(g, c_int(2)));
+    now.inner = true;
+    now_line(r, UL);
+    go_on(r, UL);
+    bool const in_u = now.hi != 0;
+    now.inner = in0; now.lo = lo; now.hi = hi;
+    if(hi && in_u && !nested && !n0 && !now.nw && !in0) {
+        for(int i = 0; i < now.n; i++) now.t[i] = cas_subst(now.t[i], UL, back);
+        cas_int_in_u = true;
+        return true;
+    }
+    now.n = n0;                                 /* (the caller has it in x) */
+    cas_step("Put u back", 0);
+    cas_work_text("", "u = \x06" "0", (cx[]){ back }, 1);
+    cas_work_mark(WK_LINE, 0);
+    cas_work_text("", circle ? "sin 2u = 2 sin u cos u = \x06" "0" : "sinh 2u = 2 sinh u cosh u = \x06" "0", (cx[]){ cas_simplify(c_mul(c_mul(c_int(2), c_div(X, a)), c_div(c_sqrt(b), c_sqrt(aK)))) }, 1);
+    cas_work_mark(WK_LINE, 0);
+    cas_error = e0;
+    return false;
+}
 /* the integral of sqrt(b), b a quadratic */
 static cx root_quad(cx b, int s)
 {
@@ -875,12 +1244,11 @@ static cx root_quad(cx b, int s)
     if(!quad_parts(b, s, &p, &X, &K, &cen)) return 0;
     double pv = c_float(p), kv = c_float(K);
     cx half = c_mul(c_rat(1, 2), c_mul(X, c_sqrt(b))), t;
-    char const *how;
-    if(pv < 0 && kv > 0) { t = c_mul(c_div(K, c_mul(c_int(2), c_sqrt(c_neg(p)))), c_fn(F_ASIN, c_mul(X, c_sqrt(c_div(c_neg(p), K))))); how = "Standard result (from x = a sin u)"; }
-    else if(pv > 0 && kv > 0) { t = c_mul(c_div(K, c_mul(c_int(2), c_sqrt(p))), c_fn(F_ASINH, c_mul(X, c_sqrt(c_div(p, K))))); how = "Standard result (from x = a sinh u)"; }
-    else if(pv > 0 && kv < 0) { t = c_mul(c_div(K, c_mul(c_int(2), c_sqrt(p))), c_fn(F_ACOSH, c_mul(X, c_sqrt(c_div(p, c_neg(K)))))); how = "Standard result (from x = a cosh u)"; }
+    if(pv < 0 && kv > 0) { t = c_mul(c_div(K, c_mul(c_int(2), c_sqrt(c_neg(p)))), c_fn(F_ASIN, c_mul(X, c_sqrt(c_div(c_neg(p), K))))); }
+    else if(pv > 0 && kv > 0) { t = c_mul(c_div(K, c_mul(c_int(2), c_sqrt(p))), c_fn(F_ASINH, c_mul(X, c_sqrt(c_div(p, K))))); }
+    else if(pv > 0 && kv < 0) { t = c_mul(c_div(K, c_mul(c_int(2), c_sqrt(p))), c_fn(F_ACOSH, c_mul(X, c_sqrt(c_div(p, c_neg(K)))))); }
     else return 0;
-    if(wlog) { wlog = false; cas_work(how, 0); }
+    if(wlog) { wlog = false; if(!say_trig_sub(b, p, X, K, s)) now_add(c_add(half, t)); }
     return c_add(half, t);
 }
 
@@ -971,7 +1339,7 @@ static cx cq_more(cx f, int s)
                 wlog = false;
                 cx r = integ(g, s);
                 if(cas_error) { cas_error = e0; r = 0; }
-                if(r) { if(me) cas_work("Top rewritten with the bottom:", g); return r; }
+                if(r) { if(me) say_as("Write the top with the bottom in it", g, s); return r; }
                 wlog = me;
             }
         }
@@ -983,7 +1351,7 @@ static cx cq_more(cx f, int s)
             wlog = false;
             cx r = integ(cas_expand(g), s);
             if(cas_error) { cas_error = e0; r = 0; }
-            if(r) { if(me) cas_work("Identity:", g); if(!method) method = "Identities"; return r; }
+            if(r) { if(me) { cas_step("Use an identity", 0); say_double(f); say_as(NULL, cas_expand(g), s); } if(!method) method = "Identities"; return r; }
             wlog = me;
         }
     }
@@ -1005,10 +1373,7 @@ static cx cq_more(cx f, int s)
                 cx vdu = cas_expand(c_mul(cas_diff(P, s), V)), rest = integ(vdu, s);
                 if(cas_error) { cas_error = e0; rest = 0; }
                 if(rest) {
-                    if(me) {
-                        cas_work("By parts: u=", P); cas_work("dv/dx=", T); cas_work("v=", V);
-                        cas_work("uv - \xe6\xbb" "" "v(du/dx)dx, with v(du/dx)=", vdu);
-                    }
+                    if(me) say_parts(P, T, V, vdu, s);
                     if(!method) method = "Parts";
                     return c_sub(c_mul(P, V), rest);
                 }
@@ -1027,12 +1392,7 @@ static cx cq_more(cx f, int s)
             if(cas_error) { cas_error = e0; F = 0; }
             if(F) {
                 cx ex = c_pow(c_sym(S_E), c_sym(s));
-                if(me) {
-                    cas_work("Substitution: U=", ex);
-                    cas_work("dU/dx=", ex);
-                    cas_work("Integral in U:", cas_subst(g, TMP, USYM));
-                    cas_work("Integrated:", cas_subst(F, TMP, USYM));
-                }
+                if(me) say_subst(ex, ex, g, s);
                 if(!method) method = "Substitution";
                 F = replace(F, ln_abs(c_sym(TMP)), c_fn(F_LN, c_sym(TMP)));
                 return abs_off(cas_subst(F, TMP, ex));
@@ -1423,23 +1783,26 @@ void cas_work_limits(cx F, int s, cx lo, cx hi)
     limits_fn = false;
     cx b = subst_shown(F, s, hi, &si), a = subst_shown(F, s, lo, &si);
     if(cas_error || !a || !b) { cas_error = e0; return; }
-    if(limits_fn) {
-        /* NOV1FIX3: sin, cos, tan, ln kept with the limit in: each end on a line of its own (one line is too
-           wide): F(pi/2)=sin(2pi)/16-pi cos(2pi)/8, F(0)=sin(0)/16 */
-        cas_work_text("", "F(\x06" "0)=\x06" "1", (cx[]){ hi, b }, 2);
-        cas_work_mark_asis();
-        cas_work_text("", "F(\x06" "0)=\x06" "1", (cx[]){ lo, a }, 2);
-        cas_work_mark_asis();
-        return;
-    }
-    char t[80];
-    snprintf(t, sizeof t, "F(\x06" "0)-F(\x06" "1)=%s\x06" "2%s-%s\x06" "3%s",
-             c_type(b) == C_ADD ? "(" : "", c_type(b) == C_ADD ? ")" : "", c_type(a) == C_ADD ? "(" : "", c_type(a) == C_ADD ? ")" : "");
-    cas_work_text("", t, (cx[]){ hi, lo, b, a }, 4);
+    /* (each end as it is put in: = (sin(2π)/16 - π cos(2π)/8) - (sin(0)/16); the page breaks a long one) */
+    bool const ab = c_type(a) == C_ADD || below0(a);
+    char t[40];
+    snprintf(t, sizeof t, "= %s-%s", c_type(b) == C_ADD ? "(\x06" "0)" : "\x06" "0", ab ? "(\x06" "1)" : "\x06" "1");
+    cas_work_text("", t, (cx[]){ b, a }, 2);
     cas_work_mark_asis();
+    cas_work_mark(WK_LINE, 0);
 }
 
 
+/* V210WORKING: the last lines of an integral between limits when F was found elsewhere: [F] from lo to hi, the limits put in, the value */
+void cas_work_boxed(cx F, int s, cx lo, cx hi, cx val)
+{
+    cas_work_text("", "= \x06" "E012", (cx[]){ F, lo, hi }, 3);
+    cas_work_mark(WK_LINE, 0);
+    cas_step("Put the limits in", 0);
+    cas_work_limits(F, s, lo, hi);
+    cas_work("=", val);
+    cas_work_mark(WK_ANS, 0);
+}
 /* NOV2FIX2: a sum written term by term as Working text (cas_show sorts sums): each term's ref from ref[*nr],
    "-" before a negative one; first: no "+" before the first */
 static void sum_text(cx A, char *t, int size, cx *ref, int *nr, bool first)
@@ -1496,16 +1859,23 @@ static void parts_limits(cx F, int s, cx lo, cx hi)
     int e0 = cas_error;
     cx b = parts_end(F, s, hi), a = parts_end(F, s, lo);
     if(cas_error || !a || !b) { cas_error = e0; return; }
-    int64_t p, q;
-    bool ab = c_type(a) == C_ADD || (c_rational(a, &p, &q) && p < 0);
     char t[60];
-    cx tot = split_sum(cas_simplify(c_sub(cas_subst(F, s, hi), cas_subst(F, s, lo)))), ref[CAS_WORK_REFS] = { hi, lo, b, a };
-    int n = 4;
-    snprintf(t, sizeof t, "F(\x06" "0)-F(\x06" "1)=%s\x06" "2%s-%s\x06" "3%s=",
-             c_type(b) == C_ADD ? "(" : "", c_type(b) == C_ADD ? ")" : "", ab ? "(" : "", ab ? ")" : "");
-    sum_text(tot, t, sizeof t, ref, &n, true);
-    cas_work_text("", t, ref, n);
+    bool const ab = c_type(a) == C_ADD || below0(a);
+    snprintf(t, sizeof t, "= %s-%s", c_type(b) == C_ADD ? "(\x06" "0)" : "\x06" "0", ab ? "(\x06" "1)" : "\x06" "1");
+    cas_work_text("", t, (cx[]){ b, a }, 2);
     cas_work_mark_asis();
+    cas_work_mark(WK_LINE, 0);
+    cx const whole = cas_simplify(c_sub(cas_subst(F, s, hi), cas_subst(F, s, lo))), tot = split_sum(whole);
+    if(tot && c_cmp(tot, whole) && !cas_error) {        /* 33/2-32 ln(2), and then over one bottom */
+        cx ref[CAS_WORK_REFS];
+        int n = 0;
+        strcpy(t, "= ");
+        sum_text(tot, t, sizeof t, ref, &n, true);
+        cas_work_text("", t, ref, n);
+        cas_work_mark_asis();
+        cas_work_mark(WK_LINE, 0);
+    }
+    cas_error = e0;
 }
 
 /* EDXCALC: the integrand's other letters (∫(Ax)dx from 0 to 2). They have no value here, so f is looked at with
@@ -1639,7 +2009,7 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
         cas_work("Split where the inside of |..| is 0: x=", nb == 3 ? mid[0] : c_list(mid, nb - 2));
     }
     cx total = ZERO, lastF = 0;
-    bool by_limit = false;
+    bool by_limit = false, box_on = false;
     for(int j = 0; j + 1 < nb; j++) {
         double ml = isinf(bx[j]) ? fmin(bx[j + 1], 0) - 60 : bx[j], mh = isinf(bx[j + 1]) ? fmax(bx[j], 0) + 60 : bx[j + 1];
         cx g = f;
@@ -1650,16 +2020,46 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
         }
         int nw = cas_work_n();
         parts_V = parts_T = parts_rest = 0;     /* V210NIGHTLY: an earlier integral's: (x+5)e^(-3x) after x^2 ln(x) had F(x)=~5(x+5)+1/3 */
+        cas_int_between = !na;
+        if(!na && !cas_area_wanted && !isinf(bx[j]) && !isinf(bx[j + 1])) { cas_int_lo = bp[j]; cas_int_hi = bp[j + 1]; }
         cx F = cas_integrate(g, s);
+        cas_int_between = false;
+        cas_int_lo = cas_int_hi = 0;
         if(!F) { *status = 2; return 0; }
         lastF = F;
+        /* [F(x)] from a to b, unless F(x) is needed by name: a limit, an area in parts, a function in pieces */
+        bool boxed = !na && !cas_area_wanted && !isinf(bx[j]) && !isinf(bx[j + 1]);
+        if(boxed && !nl) {
+            int const e0 = cas_error;
+            for(int k = 0; k < 2; k++) { cx const v = cas_subst(F, s, bp[j + k]); if(cas_error || !isfinite(cas_eval(v, NULL))) boxed = false; }
+            cas_error = e0;
+        }
+        box_on = boxed;
         if(na) {
             cas_work_trim(nw);
             cas_work("For", c_rel(R_LT, c_rel(R_LT, bp[j], c_sym(s)), bp[j + 1]));
             cas_work("the function is", g);
         }
         bool pt = parts_top && !na && parts_V && parts_T;
-        if(pt) {                                    /* NOV2FIX2: F(x)=(x^2-8x)ln(x)-x^2/2+8x, as by parts gives it */
+        if(boxed) {
+            cx Fs = F;
+            if(pt) {                                /* NOV2FIX2: [(x^2-8x)ln(x)-x^2/2+8x], as by parts gives it */
+                cx const nr = c_neg(parts_rest);
+                cx k[9];
+                int n = 1;
+                k[0] = c_raw(C_MUL, (cx[]){ parts_V, parts_T }, 2);
+                if(c_is(parts_V, 1)) k[0] = parts_T;
+                for(int i = c_type(nr) == C_ADD ? c_n(nr) - 1 : 0; i >= 0 && n < 9; i--) { cx const x = c_type(nr) == C_ADD ? c_arg(nr, i) : nr; if(!c_is(x, 0)) k[n++] = x; }
+                Fs = n > 1 ? c_raw(C_ADD, k, n) : k[0];
+            }
+            if(!cas_int_in_u) {
+                cas_work_text("", "= \x06" "E012", (cx[]){ Fs, bp[j], bp[j + 1] }, 3);
+                if(pt) cas_work_mark_asis();
+                cas_work_mark(WK_LINE, 0);
+            }
+            cas_step("Put the limits in", 0);
+        }
+        else if(pt) {                                    /* NOV2FIX2: F(x)=(x^2-8x)ln(x)-x^2/2+8x, as by parts gives it */
             cx nr = c_neg(parts_rest), ref[CAS_WORK_REFS] = { parts_V, parts_T };
             char t[80];
             int n = 2;
@@ -1668,6 +2068,8 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
             cas_work_text("", t, ref, n);
         }
         else cas_work("F(x)=", F);
+        bool const to_inf = !na && !cas_area_wanted && (isinf(bx[j]) || isinf(bx[j + 1]));
+        if(to_inf) cas_step("Put the limits in", 0);
         cx end[2];
         for(int k = 0; k < 2; k++) {
             cx at = bp[j + k];
@@ -1698,6 +2100,12 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
         if(piece && !cas_error) piece = cas_simplify(cas_tidy(piece));
         if(cas_error || !piece) return 0;
         if(na && nb > 2) cas_work("Integral of this part=", piece);
+        if(to_inf) {
+            bool const br = c_type(end[0]) == C_ADD || below0(end[0]);
+            cas_work_text("", br ? "= \x06" "0-(\x06" "1)" : "= \x06" "0-\x06" "1", (cx[]){ end[1], end[0] }, 2);
+            cas_work_mark(WK_LINE, 0);
+            box_on = true;
+        }
         total = c_add(total, piece);
     }
     total = cas_simplify(total);
@@ -1718,7 +2126,8 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
            && fabs(fine - tv) > 1e-3 * (1 + fabs(fine))) { *status = 2; return 0; }
         if(by_limit && !(fabs(fine - tv) < 2e-2 * (1 + fabs(fine)))) { *status = 2; return 0; }
     }
-    cas_work(na && nb > 2 ? "Total=" : "F(b)-F(a)=", total);
+    if(box_on) { cas_work("=", total); cas_work_mark(WK_ANS, 0); }
+    else cas_work(na && nb > 2 ? "Total=" : "F(b)-F(a)=", total);
     if(!ia && !ib) cas_area_check(f, s, na ? 0 : lastF, lo, hi);    /* PFIX3: the area when f crosses the x-axis */
     /* NOV2FIX2: negative with the curve under the axis all the way: the area is minus it (in the Working only) */
     if(!na && !ia && !ib && !cas_area_n && cas_eval(total, NULL) < 0) {
@@ -1879,20 +2288,14 @@ static cx area_raw(cx a, int s, cx with)
     }
     return c_free_of(a, s) ? a : cas_subst(a, s, with);
 }
-/* tan²: integrate's "Identity:" row as the student writes it, tan²x = sec²x - 1 */
-static void area_identity(cx f, int s, int from)
+int cas_work_recip;                     /* V1TRIG: the Working shown with cas_show_recip (cas_line): 1 every row,
+                                           2 the first and last rows with a value only (Show That's tan = sin/cos rows stay) */
+static bool has_tan(cx f)
 {
-    char lab[40];
-    for(int i = from; i < cas_work_n(); i++) {
-        if(!cas_work_expr(i) || strcmp(cas_work_label(i), "Identity:") || i != cas_work_n() - 1) continue;
-        bool tan2 = c_type(f) == C_POW && c_type(c_arg(f, 0)) == C_FN && c_kind(c_arg(f, 0)) == F_TAN && c_is(c_arg(f, 1), 2)
-                    && c_type(c_arg(c_arg(f, 0), 0)) == C_SYM && c_kind(c_arg(c_arg(f, 0), 0)) == s;
-        if(!tan2) return;
-        cas_work_trim(i);
-        snprintf(lab, sizeof lab, "tan\xe5\xc2%s = sec\xe5\xc2%s - 1", s == S_X ? "\x90" : "\xe6\x47", s == S_X ? "\x90" : "\xe6\x47");
-        cas_work(lab, 0);
-        return;
-    }
+    if(is_fn(f, F_TAN)) return true;
+    int const t = c_type(f), n = t == C_ADD || t == C_MUL || t == C_POW || t == C_FN ? c_n(f) : 0;
+    for(int i = 0; i < n; i++) if(has_tan(c_arg(f, i))) return true;
+    return false;
 }
 /* NOV4FIX1: a term as its sign and the rest, nothing worked out: -2e^(x/2) -> (-, 2e^(x/2)) */
 typedef struct { bool neg; cx v; } aterm;
@@ -1973,8 +2376,9 @@ static void area_trim_plain(int from)
 {
     for(int i = from; i < cas_work_n(); i++) {
         char const *l = cas_work_label(i);
+        if(i > from && !*l && !strcmp(cas_work_label(i - 1), "Write as a power")) continue;
         if(cas_work_expr(i) || (cas_work_txt(i)[0] && strcmp(l, INT_INNER) && strncmp(cas_work_txt(i), INT_TERM, sizeof INT_TERM - 1)) || !(!*l || !strcmp(l, INT_INNER) || !strcmp(l, INT_POWER) || !strcmp(l, "Standard integral") || !strcmp(l, "Integrate term by term")
-           || !strcmp(l, "Standard result") || !strcmp(l, "Standard integrals") || !strncmp(l, "Take out", 8))) return;
+           || !strcmp(l, "Standard result") || !strcmp(l, "Write as a power") || !strcmp(l, "Standard integrals") || !strncmp(l, "Take out", 8))) return;
     }
     cas_work_trim(from);
 }
@@ -2364,7 +2768,7 @@ cx cas_area_region(cx f, int s, cx lo, cx hi, int mode, cx g)
         cx G = F && !cas_error ? (flat ? c_mul(k, c_sym(s)) : cas_integrate(k, s)) : 0;
         if(F && G && !cas_error) {
             F = cas_simplify(F);
-            area_identity(f, s, nwf);
+            cas_work_recip = has_tan(f);         /* its rows in sec, cosec, as Calculate's */
             /* ∫tan²x dx = tan x - x */
             ref[0] = f; n = 1;
             snprintf(t, sizeof t, "\xe6\xbb\x06" "0 dx = ");

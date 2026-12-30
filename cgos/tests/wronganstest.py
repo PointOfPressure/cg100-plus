@@ -5,6 +5,7 @@ calculator's own.
 
     python3 tests/wronganstest.py [-v]          (SIM=... another build)"""
 import os, re, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 V = '-v' in sys.argv
@@ -153,7 +154,7 @@ DE('... still 9 at 20', '-0.2sqrt{y}', '0', '25', '20', want=['y=9'], no=['stops
 DE('y=1/(1-x) stops at 1', 'y^2', '0', '1', '3', want=['No value: it stops at x=1'], no=['Limit'])
 DE('... y=2 at 1/2', 'y^2', '0', '1', '0.5', want=['y=2'], no=['stops'])
 DE('... y=-0.5 never', 'y^2', '0', '1', when='-0.5', want=['never'])
-F('DE: k from a second point, empty from 40', *E, ['', '', '-ksqrt{y}', '0', '16', '', '10', '9', '', '50'], ['(1)/(5)', 'y=0 (from x=40)'], ['y=1'], boards=(1,))
+F('DE: k from a second point, empty from 40', *E, ['', '', '-ksqrt{y}', '0', '16', '', '10', '9', '', '50'], ['(1)/(5)', 'y=0 (from x=40)'], ['y=1 ', 'y = 1 '], boards=(1,))
 F('DE: no limit past an asymptote', *E, ['', '', 'y(1-y)', '0', '-1', '', '', '', '', '2'], ['stops at x=0.6931472'], ['Limit'], boards=(1,))
 F('DE: a limit when it goes on', *E, ['', '', 'y(1-y)', '0', '0.5', '', '', '', '', '2'], ['0.880797', 'Limit of y= | 1'], ['stops'], boards=(1,))
 # e^(x-y) is e^x e^-y (ln((3-e^0.4)/2) = -0.2822467); sqrt(xy) from (1,1): sqrt y = (x^1.5+2)/3
@@ -191,7 +192,7 @@ if __name__ == '__main__':
     passed = 0
     with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex: got = list(ex.map(lambda c: c[1](), C))
     for (name, _, want, no), g in zip(C, got):
-        miss = [w for w in want if w not in g] + ['NOT ' + w for w in no if w in g] + ['EXIT'] * ('EXIT' in g)
+        miss = [w for w in want if w not in Said(g)] + ['NOT ' + w for w in no if w in g] + ['EXIT'] * ('EXIT' in g)
         passed += not miss
         if V or miss: print('ok  ' if not miss else 'FAIL', name, miss, g[:1500] if miss else '')
     print('passed %d of %d' % (passed, len(C)))

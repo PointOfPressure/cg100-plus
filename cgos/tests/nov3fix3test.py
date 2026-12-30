@@ -11,6 +11,7 @@ replayed from HOME (SIM_APP=os, + on, Degree) with a novice's keys.
   rootpat, mdet), no category-word or mid-word matches, single letters match nothing, every row fits in full.
     python3 tests/nov3fix3test.py [-v]"""
 import hashlib, os, subprocess, sys
+from said import ordered
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 
@@ -63,13 +64,6 @@ def too_wide(log, edge=384):
         if p[0] in ('TEXTW', 'MATHW') and len(p) == 4 and int(p[3]) > edge: bad.append(l)
     return bad
 
-def ordered(have, want):
-    at, miss = 0, []
-    for w in want:
-        for i in range(at, len(have) + 1):
-            if i == len(have): miss.append(w); break
-            if w in have[i]: at = i + 1; break
-    return miss
 
 L = dict(A='XTT', B='FRAC', C='SQRT', D='POW', E='SQUARE', F='EXP', G='COMMA', H='SIN', I='COS', J='TAN', K='LPAR', L='RPAR',
          M='7', N='8', O='9', P='4', Q='5', R='6', S='MUL', T='DIV', U='1', V='2', W='3', X='PLUS', Y='MINUS', Z='0')
@@ -87,14 +81,14 @@ def area(curve, line, a, b): return AREA + curve + ' EXE ' + line + a + ' EXE ' 
 Q10B = area('TAN SQUARE XTT', THROUGH, 'MINUS SHIFT 7 FRAC 4 RIGHT', 'SHIFT 7 FRAC 4 RIGHT')
 Q10B_LINES = ['Line: y = tan((' + PI + ')' + FR + '(4))' + SQ + ' = 1',
               'Rectangle: ((' + PI + ')' + FR + '(4) - (' + NEG + '(' + PI + ')' + FR + '(4))) ' + TIMES + ' 1 = (' + PI + ')' + FR + '(2)',
-              'tan' + SQ + X + ' = sec' + SQ + X + ' - 1',
+              'tan' + SQ + '(' + X + ') = sec' + SQ + '(' + X + ') - 1',
               INT + 'tan(' + X + ')' + SQ + ' dx = tan(' + X + ')-' + X,
               '[tan(' + X + ')-' + X + '] from (' + NEG + '(' + PI + ')' + FR + '(4)) to (' + PI + ')' + FR + '(4) = 2-(' + PI + ')' + FR + '(2)',
               'Area = (' + PI + ')' + FR + '(2) - (2-(' + PI + ')' + FR + '(2)) = ' + PI + '-2']
 # nov2 (AQA 7357/1 Jun22) Q14b
 Q14B = area('LPAR 2 XTT MINUS 8 RPAR SHIFT EXP XTT', X_AXIS, '1', '4')
 Q14B_LINES = ['By parts: u=ln(' + X + ')', 'dv/dx=2' + X + '-8', 'du/dx=(1)' + FR + '(' + X + ')', 'v=' + X + SQ + '-8' + X,
-              'F(4)-F(1)=(24-16ln(4))-(15)' + FR + '(2)', 'Negative: the region is below the x-axis, so Area=32ln(2)-(33)' + FR + '(2)']
+              '=(24-16ln(4))-(15)' + FR + '(2)', 'Negative: the region is below the x-axis, so Area=32ln(2)-(33)' + FR + '(2)']
 FLAT = area('XTT SQUARE', LINE_Y + '4 EXE ', '0', '2')              # x², 0 to 2, y=4: 16/3
 SLOPE = area('XTT SQUARE', LINE_Y + '2 XTT EXE ', '0', '2')          # x², 0 to 2, y=2x: 4/3
 CROSS = area('XTT SQUARE', LINE_Y + '1 EXE ', '0', '2')              # x², 0 to 2, y=1: crosses at 1, area 2
@@ -105,7 +99,7 @@ EQ_TYPES = 'HOME 2 '
 
 SCREENS = [  # (name, keys, vanilla, words drawn in order, words not drawn, Working lines in order)
     ('Q10b: "area of the shaded region" opens Area', AREA, False, ['Area Between', 'Curve y=', 'Line:', 'x-axis', 'Line y=', '(for Line: y=)', 'From=', 'To='], ['Missing', 'Through'], []),
-    ('Q10b: Area = pi-2, the lines on the Result', Q10B, False, ['Area=', PI + '-2', 'Line: y = tan(', ' = 1', 'Rectangle: ('],
+    ('Q10b: Area = pi-2, the lines on the Result', Q10B, False, ['Area=', PI + '-2', 'Line: y = tan' + SQ + '(', ' = 1'],
      ['ERROR', 'No exact'], []),
     ('Q10b [W]: line, rectangle, identity, integral, limits, area', Q10B + W, False, ['Working: Area'], [], Q10B_LINES),
     ('Q10b: Line: shows Through curve at From and To', Q10B + ' BACK', False, ['Line:', 'Through curve at From and To', '(for Line: y=)'], ['Missing'], []),

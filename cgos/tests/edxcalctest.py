@@ -4,6 +4,7 @@ Every form is found by its search words and filled in as a student would; the nu
 (9MA0 Jun22, Jun23, Jun24) or worked by hand for the variants, never the calculator's own.
 
     python3 tests/edxcalctest.py [-v]          (SIM=... another build)"""
+from said import Said
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,7 +83,7 @@ def K(name, cmd, want, no=(), **kw): C.append((name, lambda: cas(cmd, **kw), wan
 #--- integrals with letters (they said "undefined between the limits") ---------------------------
 K('integrate: k through 1 of 1/(x+4)', 'integrate(K/(X+4),X,0,1)', ['Kln('], ['undefined'])        # k ln(5/4)
 K('integrate: Ax from 0 to 2 is 2A', 'integrate(A*X,X,0,2)', ['2A'], ['undefined'])
-K('integrate: a letter limit is F(n)-F(1)', 'integrate(X*ln(X),X,1,N)', ['F(N)=', '+(1)/(4)'])
+K('integrate: a letter limit is F(n)-F(1)', 'integrate(X*ln(X),X,1,N)', ['Put the limits in', '+(1)/(4)'])
 K('integrate: 1/(2x^2+x-1) by partial fractions', 'integrate(1/(2X^(2)+X-1),X)', ['ln((2X-1))', 'ln((X+1))', '/(3)'], ['ERROR'])
 K('integrate: 2 ln 3 is ln 9', 'integrate(2/X,X,2.1,6.3)', ['= ln(9)'])
 K('integrate: 3 ln 2 is ln 8', 'integrate(3/X,X,1.2,2.4)', ['= ln(8)'])
@@ -97,7 +98,7 @@ K('fixedpt: ... cos x', 'fixedpt(cos(X),1,5)', ['0.739 (3 d.p.)'])
 K('dsolve: T is the time', 'dsolve(T*Y,0,3)', ['T is the variable', 'Y=3e^((T^2)/(2))'])
 K('dsolve: x is still x', 'dsolve(x*Y,0,3)', ['Y=3e^((x^2)/(2))'], ['T is the variable'])
 #--- Show That -----------------------------------------------------------------------------------
-F('show that: 1-sin^2 is cos^2', 'Show That', 'show that', ['frac{1}{frac{1}{sin(x)}-1}+frac{1}{frac{1}{sin(x)}+1}', '2tan(x)frac{1}{cos(x)}'], ['1 - sin(x)^2 = cos(x)^2', '(2sin(x))/(cos(x)^2)', 'As required'])
+F('show that: 1-sin^2 is cos^2', 'Show That', 'show that', ['frac{1}{frac{1}{sin(x)}-1}+frac{1}{frac{1}{sin(x)}+1}', '2tan(x)frac{1}{cos(x)}'], ['1 - sin^2(x) = cos^2(x)', '(2sin(x))/(cos^2(x))', 'As required'])
 F('show that: ln of a product', 'Show That', 'show that', ['8xe^{4x^2-1}=frac{8}{x}', '4x^2+2ln(x)-1=0'], ['Take ln', 'As required'])
 F('show that: ... to ln 2', 'Show That', 'show that', ['3xe^{2x}=frac{12}{x}', 'x+ln(x)=ln(2)'], ['As required'])
 F('show that: not ln 3', 'Show That', 'show that', ['3xe^{2x}=frac{12}{x}', 'x+ln(x)=ln(3)'], [], ['As required'])
@@ -157,7 +158,7 @@ F('implicit: ... an ellipse it does meet', 'Implicit Curve', 'implicit curve', [
 passed = 0
 with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '8'))) as ex: got = list(ex.map(lambda c: c[1](), C))
 for (name, _, want, no), g in zip(C, got):
-    miss = [w for w in want if w not in g] + ['NOT ' + w for w in no if w in g]
+    miss = [w for w in want if w not in Said(g)] + ['NOT ' + w for w in no if w in g]
     passed += not miss
     if V or miss: print('ok  ' if not miss else 'FAIL', name, miss, g[:1500] if miss else '')
 print('passed %d of %d' % (passed, len(C)))

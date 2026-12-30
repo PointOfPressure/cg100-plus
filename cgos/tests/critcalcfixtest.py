@@ -25,10 +25,10 @@ RAD = '1{SETTINGS}{OK}_{OK}{BACK}'
 # (name, keys, DOWNs, what must be there, what must not; env)
 JOBS = [
     # 1. x inside and outside sin, cos, tan
-    ('1 sin x = x/2, radians', RAD + SOLVE[1:] + 'sx)=/x_2>);' + WORK, 6, ['found numerically'], ['Solve sin']),
+    ('1 sin x = x/2, radians', RAD + SOLVE[1:] + 'sx)=/x_2>);' + WORK, 6, ['found numerically'], ['principal value']),
     ('1 its answer', RAD + SOLVE[1:] + 'sx)=/x_2>);', 0, ['{0,1.895494267}'], []),
-    ('1 tan x = 2x', RAD + SOLVE[1:] + 'tx)=2x);' + WORK, 6, ['found numerically'], ['Solve tan']),
-    ('1 trigsolve sin x = x/90', TRIG + 'sx)=/x_90>,x,0,360);' + WORK, 6, ['found numerically'], ['Solve sin']),
+    ('1 tan x = 2x', RAD + SOLVE[1:] + 'tx)=2x);' + WORK, 6, ['found numerically'], ['principal value']),
+    ('1 trigsolve sin x = x/90', TRIG + 'sx)=/x_90>,x,0,360);' + WORK, 6, ['found numerically'], ['principal value']),
     ('1 x sin x = 0 still has its method', SOLVE + 'xsx)=0);' + WORK, 9, ['A product is 0', 'x = 0'], ['found numerically', '(180)']),
     # 2. the highest power
     ('2 binomial(..,3)', BINOM + '(1+2x)^-2>,x,3);', 0, ['1-4x+12x²-32x³'], ['80x']),
@@ -83,7 +83,7 @@ JOBS = [
     # 20, 21
     ('20 nproof(', CMD('nproof') + "'N²+'N);" + WORK, 4, ['n(n+1)'], ['1n(n+1)', '+0']),
     ('21 y stays small', SIMULT + "x+'Y=5,2x-'Y=1);" + WORK, 6, ['x+y=5', 'y=3'], ['Y']),
-    ('21 dsolve(', CMD('dsolve') + "x'Y);" + WORK, 6, ['dsolve(xy)', 'dy='], ['Y']),
+    ('21 dsolve(', CMD('dsolve') + "x'Y);" + WORK, 6, ['(dy)÷(dx)=xy', 'dy='], ['Y']),
     ('21 First Order DE: y small, A capital, on every row', '2{UP};;x{ALPHA MINUS};{NEXTTAB}', 7, ['y=Ae', '(1)÷(y)', 'Integrate both sides: ln(', 'A: any constant'], ['Y', 'ae^']),
 ]
 FORMS = [
@@ -151,7 +151,7 @@ if __name__ == '__main__':
         check('19 the reason under the title', at.get('Math ERROR') and at.get('Math ERROR') == at.get('It divides by 0'), at)
         # 17: the row in the Working's font, whole: in the big one it was cut to 15
         raw = play(dict((j[0], j[1]) for j in JOBS)['17 Velocity-Time: 150 whole'])[2][-1]
-        check('17 the number whole, in the small letters', re.search(r'^TEXT .*Displacement=150 m$', raw, re.M), raw)
+        check('17 the number whole, in the small letters', re.search(r'^TEXT .*Displacement ?=150 m$', raw, re.M), raw)
         # + off: Casio's own. The bracket typed twice stays typed twice, SHIFT BACK does nothing after EXE, no Working
         rc, text, _, _ = play('12+3;{UP}{UP}<{DEL}8;{SHIFT BACK}', vanilla=True)
         check('+ off: the changed line stays changed', '2+8' in text and '2+3' not in text, text)

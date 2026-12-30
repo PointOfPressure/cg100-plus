@@ -2,6 +2,7 @@
    factorising over the rationals, and solving equations exactly.
    Built on cas.h's public interface only. */
 #include "cas.h"
+#include "cas_steps.h"
 #include <math.h>
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -1432,9 +1433,10 @@ cx cas_simplify_more(cx a)
                 if(allneg) conj = c_neg(conj);
             }
             else conj = d;
-            cas_work("Multiply top and bottom by", conj);
+            cx const n0 = n, d0 = d;
             n = cas_expand(c_mul(n, conj));
             d = cas_expand(c_mul(d, conj));
+            cas_steps_conj(n0, d0, conj, n, d);
         }
         if(cas_error) return 0;
         if(c_type(d) == C_NUM) t = cas_expand(c_div(n, d));

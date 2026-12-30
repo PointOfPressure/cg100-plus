@@ -10,6 +10,7 @@
    (NOV0_SIM=path --update records them from another build).
     python3 tests/nov0fix2test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -67,7 +68,7 @@ SIGN = '1 SHIFT CATALOG MUL COS COMMA 8 EXE'
 PATHS = [
  # name, keys, pieces the last screen must show (tidied), pieces it must not
  ('Q6 dy/dx: diff from "dy", answer', DIFF, ['7(3x²+5)(x³+5x)⁶'], ['ERROR']),
- ('Q6 dy/dx: the Working has the chain rule', DIFF + ' TOOLS 5', ['Chain rule: u=', 'du/dx=3x', 'dy/dx = dy/du × du/dx'.replace('×', '\\xa9')], []),
+ ('Q6 dy/dx: the Working has the chain rule', DIFF + ' TOOLS 5', ['Chain rule: u=', 'du/dx=3x', 'Multiply, and put u back'], []),
  ('Q6 "chain" lists diff first', S('chain'), ['diff()  dy/dx: Differentiate'], ['derates']),
  ('Q14a "sign" EXE: the Sign Change screen', SIGN, ['Sign Change', 'f(x)=', 'a=', 'b='], ['signchange(']),
  ('Q14a Sign Change: f(0), f(4), the conclusion', SIGN + ' XTT POW 3 RIGHT MINUS EXP 6 MINUS 2 XTT RIGHT EXE 0 EXE 4 EXE EXE',
@@ -137,7 +138,7 @@ def check(name, ok, info=''):
 def path(c):
     name, keys, want, bad = c
     t = ' | '.join(tidy(s) for s in last(sim(keys)))
-    return name, [w for w in want if w not in t], [b for b in bad if b in t], t
+    return name, [w for w in want if w not in Said(t)], [b for b in bad if b in t], t
 def word(c):
     w, first, more, bad = c
     title, r = rows(sim(S(w)))

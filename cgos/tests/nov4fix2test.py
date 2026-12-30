@@ -12,6 +12,7 @@ AQA 7357/1 June 2020 Q8a, Q8b, Q4b), replayed from HOME (SIM_APP=os, + on, Degre
 - Old: x in Radian {172, 783/100}; SIM_VANILLA=1: Casio's FMin (degrees, T not the variable, no Working row).
     python3 tests/nov4fix2test.py [-v]"""
 import os, subprocess, sys
+from said import Said, ordered
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,13 +64,6 @@ def too_wide(log, edge=384):
         if p[0] in ('TEXTW', 'MATHW') and len(p) == 4 and int(p[3]) > edge: bad.append(l)
     return bad
 
-def ordered(have, want):
-    at, miss = 0, []
-    for w in want:
-        for i in range(at, len(have) + 1):
-            if i == len(have): miss.append(w); break
-            if w in have[i]: at = i + 1; break
-    return miss
 
 L = dict(A='XTT', B='FRAC', C='SQRT', D='POW', E='SQUARE', F='EXP', G='COMMA', H='SIN', I='COS', J='TAN', K='LPAR', L='RPAR',
          M='7', N='8', O='9', P='4', Q='5', R='6', S='MUL', T='DIV', U='1', V='2', W='3', X='PLUS', Y='MINUS', Z='0')
@@ -111,7 +105,7 @@ with ThreadPoolExecutor(8) as ex:
     futs = {k: ex.submit(run, v[0], **v[1]) for k, v in jobs.items()}
     L = {k: f.result() for k, f in futs.items()}
 
-def has(log, *subs): return all(any(s in t for t in strings(log)) for s in subs)
+def has(log, *subs): return all(any(s in Said(t) for t in strings(log)) for s in subs)
 def none_of(log, sub): return not any(sub in t for t in strings(log))
 
 # --- Q8a: FMin of the model in T, Degree

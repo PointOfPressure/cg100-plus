@@ -1869,6 +1869,7 @@
 3. Pairings	3. Koppelingen
 3. Sent with the message, all encrypted with B's public key	3. Meegestuurd met het bericht, alles versleuteld met de openbare sleutel van B
 34 sarcomeres that each get 20 % shorter: -20 in Each changes by	34 sarcomeren die elk 20 % korter worden: -20 bij Elk verandert met
+3A is 2A+A, so the formula for a sum works. The double angle that is left is split the same way	3A is 2A+A, dus de somformule werkt. De dubbele hoek die overblijft splits je net zo
 3D Cone	3D-kegel
 3D Cone  3D Graph	3D-kegel  3D-grafiek
 3D Cylinder	3D-cilinder
@@ -1999,6 +2000,7 @@
 = the surd times	= de wortel keer
 = total × bar squares a to b ÷ all	= totaal × hokjes van a tot b ÷ alle
 = π×⑥0 (from ⑥1 to ⑥2) = π×⑥3	= π×⑥0 (van ⑥1 tot ⑥2) = π×⑥3
+= ①0②0③, which has no value yet	= ①0②0③, nog zonder waarde
 = ⑥0   (in terms of g)	= ⑥0   (uitgedrukt in g)
 = ⑥0  in the direction of %s	= ⑥0  in de richting van %s
 = ⑥0 (from ⑥1 to ⑥2) = ⑥3	= ⑥0 (van ⑥1 tot ⑥2) = ⑥3
@@ -2019,8 +2021,86 @@
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x|: SHIFT CATALOG, dan de lijst
 >1, not possible	>1, niet mogelijk
 ? Find this	? Dit vinden
+A number in front stays there when you differentiate. It multiplies the result	Een getal ervoor blijft staan bij het differentiëren. Het vermenigvuldigt de uitkomst
+A sum over one bottom is the sum of its terms, each over that bottom	Een som boven één noemer is de som van de termen, elk boven die noemer
 A-level Maths is damaged:\n%s	A-level Maths is beschadigd\n%s
+Add them up	Tel ze op
+Both forms have the same value for every x. The new one can be integrated term by term	Beide vormen hebben voor elke x dezelfde waarde. De nieuwe integreer je term voor term
+Both sides are divided by the same number (not 0), so each value of the angle is divided by it too	Beide kanten worden door hetzelfde getal (niet 0) gedeeld, dus elke waarde van de hoek ook
+By parts	Partieel
+By parts again	Nog eens partieel
+By parts twice gives the same integral again. Called I, it is found like the unknown in an equation	Twee keer partieel geeft weer dezelfde integraal. Die heet I en je vindt hem als een onbekende
+Close to the value, but not at it, the common factor is not 0. So it can be cancelled there	Vlak bij de waarde, maar niet erop, is de factor niet 0. Dus mag je hem wegstrepen
+Compare the %s terms: %s, so %s	Vergelijk de termen met %s: %s, dus %s
+Compare the numbers	Vergelijk de getallen
+Compare the numbers: %s, so %s	Vergelijk de getallen: %s, dus %s
+Compound angle formula	Somformule
+Differentiate from first principles	Differentieer met de definitie
+Differentiate both sides	Differentieer beide leden
+ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) hangt van y af: de kettingregel geeft 1/y keer dy/dx. Het andere lid gaat zoals altijd
+Differentiate implicitly	Differentieer impliciet
+Differentiate, and put 0 in	Differentieer en vul 0 in
+Divide by the number in front of I	Deel door het getal voor I
+Divide by ⑥%d	Deel door ⑥%d
+Divide first	Deel eerst
+Divide, the highest power first	Deel, de hoogste macht eerst
+Double angle formula	Verdubbelingsformule
+Factorise, then cancel	Ontbind en streep weg
+I is a number times itself on the left now. Dividing by that number leaves the integral alone	Links staat een getal maal I. Delen door dat getal laat de integraal alleen over
+Integrate each term	Integreer elke term
+Inverse matrix	Inverse matrix
+It is in the formula booklet and holds for every A and B. A sum in the bracket can't be split term by term	Hij geldt voor elke A en B. Een som tussen haakjes kun je niet per term splitsen
+It is one of the derivatives you learn by heart or find in the formula booklet	Het is een van de afgeleiden die je uit je hoofd kent of op het formuleblad vindt
+It is the compound angle formula with A and B equal, so it is true for every angle	Het is de somformule met A en B gelijk, dus hij geldt voor elke hoek
+Laws of logs: log(a)+log(b) is log(ab), because powers of the base are added when you multiply	Rekenregel: log(a)+log(b) is log(ab), want bij vermenigvuldigen tel je de machten op
+Maclaurin series	Maclaurinreeks
+Multiply by ⑥%d	Vermenigvuldig met ⑥%d
+Multiply, and put u back	Vermenigvuldig en zet u terug
+One hard integral becomes several easier ones with the same total	Eén moeilijke integraal wordt een paar makkelijke met hetzelfde totaal
+One log: add is times	Eén log: plus wordt maal
+One log: add is times, take away is divide	Eén log: plus wordt maal, min wordt gedeeld door
+Put %s = %s: %s, so %s	Neem %s = %s: %s, dus %s
+Put in	Vul in
+Put the limits in	Vul de grenzen in
+Put u	Neem u
+Put u back	Zet u terug
+Put w back	Zet w terug
+Put ⑥1 = ⑥0 in	Vul ⑥1 = ⑥0 in
 Repair it with Casio Unlocked	Herstel het met Casio Unlocked
+So	Dus
+Solve (complex)	Los op (complex)
+Split it up	Splits het op
+Split the angle	Splits de hoek
+Split the angle, then the compound angle formula	Splits de hoek, dan de somformule
+Split the fraction	Splits de breuk
+Standard derivative	Standaardafgeleide
+Sum of the series	Som van de reeks
+The chain rule read backwards. The inside becomes u, and dx is replaced by du over the derivative of u	De kettingregel andersom. De binnenkant wordt u, en dx wordt du gedeeld door de afgeleide van u
+The first term of what is left is divided by the first term of the divisor. That times the divisor is taken away	De eerste term van wat over is delen door die van de deler. Dat maal de deler gaat eraf
+The integral is back	De integraal is terug
+The integral is back: collect I	De integraal is terug: neem I samen
+The integral or gradient of a sum is the sum of the parts. The terms are written together again	De integraal of afgeleide van een som is de som van de delen. De termen komen weer bij elkaar
+The integral that is left is one you know, or one of the rules does it	De integraal die over is ken je, of hij gaat met een van de regels
+The letters are replaced by what the table says they are. The rule itself does not change	De letters worden vervangen door wat in de tabel staat. De regel blijft dezelfde
+The limits belong to x. With a new letter, they have to be the values of that letter	De grenzen horen bij x. Met een nieuwe letter moeten het waarden van die letter zijn
+The question was in x, so the answer has to be too: u is replaced by what it stands for	De vraag was in x, dus het antwoord ook: u wordt vervangen door wat het is
+The question was in x, so the answer has to be too: w is replaced by what it stands for	De vraag was in x, dus het antwoord ook: w wordt vervangen door wat het is
+The series has the same value and the same derivatives at 0 as the function. So these are the numbers it needs	De reeks heeft in 0 dezelfde waarde en afgeleiden als de functie. Dit zijn dus de getallen die nodig zijn
+The top keeps its value. Now a part of it cancels with the bottom	De teller houdt zijn waarde. Nu valt een deel weg tegen de noemer
+The top's power is not below the bottom's. Dividing leaves a fraction that can be split	De graad boven is niet lager dan onder. Na het delen blijft een breuk over die je kunt splitsen
+The two rates are multiplied. The question was in x, so u is replaced by what it stands for	De twee afgeleiden worden vermenigvuldigd. De vraag was in x, dus u wordt weer vervangen
+The value at the top limit less the value at the bottom one. A constant +c would cancel, so it is left out	De waarde boven min de waarde onder. Een constante +c valt weg, dus die laat je weg
+The value stays the same. It is only written shorter: like terms collected, common factors cancelled	De waarde blijft gelijk. Het is alleen korter: termen samengenomen, factoren weggestreept
+This is how many times the divisor goes in. Quotient times divisor plus remainder gives the start again	Zo vaak past de deler erin. Quotiënt maal deler plus rest geeft weer het begin
+Times the number in front	Maal het getal ervoor
+Use an identity	Gebruik een identiteit
+What was found goes into the general formula in place of its letters	Wat gevonden is, komt in de algemene formule op de plaats van de letters
+When %s = ⑥0, %s = ⑥1. When %s = ⑥2, %s = ⑥3.	Als %s = ⑥0, %s = ⑥1. Als %s = ⑥2, %s = ⑥3.
+Where a function has a value and no jump, its limit is just that value. So this is tried first	Waar een functie een waarde heeft en niet springt, is dat de limiet. Dus dit probeer je eerst
+Write as a fraction	Schrijf als breuk
+Write as one log	Schrijf als één log
+Write as one sin or cos	Schrijf als één sin of cos
+Write the top with the bottom in it	Schrijf de teller met de noemer erin
 [CATALOG]: Search	[CATALOG]: Zoeken
 A (reactant)	A (beginstof)
 A 0 for each: %s	Een 0 voor elk: %s
@@ -9858,7 +9938,7 @@ Linear Search	Lineair zoeken
 Linear interpolation	Lineaire interpolatie
 Linear programme	Lineair programma
 Linear search: O(n), at most %d here. The list can be in any order	Lineair zoeken: O(n), hier hoogstens %d. De lijst mag in elke volgorde staan
-Linear: dY/dx+PY=Q with P	Lineair: dY/dx+PY=Q met P
+Linear: dy/dx+Py=Q with P	Lineair: dy/dx+Py=Q met P
 Linear: eliminate one unknown at a time	Lineair: elimineer één onbekende tegelijk
 Linear: the integrating factor is	Lineair: de integrerende factor is
 Linear: use an integrating factor	Lineair: gebruik een integrerende factor
@@ -18539,6 +18619,7 @@ What is heated	Wat wordt verwarmd
 What is in it	Wat erin staat
 What is measured is Normal;\nor fill in P(below), P(above)	Wat gemeten wordt is normaal verdeeld; of\nvul P(eronder), P(erboven) in
 What is selected	Wat geselecteerd is
+What is true for every u is true for this one. It is chosen so that all but one letter disappear	Wat voor elke u geldt, geldt ook voor deze. Hij is zo gekozen dat er één letter overblijft
 What is true for every x is true for this one. It is chosen so that all but one letter disappear	Wat voor elke x geldt, geldt ook voor deze. Hij is zo gekozen dat er één letter overblijft
 What it assumes	Wat het aanneemt
 What it is used for	Waarvoor het dient
@@ -19847,6 +19928,7 @@ distances	afstanden
 distance² to the centre = ⑥0, r² = ⑥1	afstand² tot het middelpunt = ⑥0, r² = ⑥1
 divide by %s, the number in front of %s	deel door %s, het getal voor %s
 divide by %s⑥0, the number in front of %s	deel door %s⑥0, het getal voor %s
+divide by ⑥%d	deel door ⑥%d
 division time	delingstijd
 divisions	hokjes
 divisor	deler
@@ -21703,6 +21785,7 @@ tan of A's turn	tan van de draaiing van A
 tan θ: more than 0	tan θ: meer dan 0
 tan(x/2) has no value between\nthe limits: split it at π	tan(x/2) heeft geen waarde tussen\nde grenzen: splits bij π
 tan(y-direction, vertical)	tan(y-richting, verticaal)
+tan, sec, cosec and cot are fractions made of sin and cos. Then the quotient rule can be used	tan, sec, cosec en cot zijn breuken met sin en cos. Dan werkt de quotiëntregel
 tan=sin÷cos: cos cancels	tan=sin÷cos: cos valt weg
 tangent	tangens
 tangent at %s	raaklijn in %s
@@ -21986,6 +22069,7 @@ time=amount/rate. Per g and per kg are changed into the same unit	tijd=hoeveelhe
 times	keer
 times %s	keer %s
 times U\xe5\xca = #	keer U\xe5\xca = #
+times ⑥%d	maal ⑥%d
 to	tot
 to 2 s.f., as the data	op 2 s.f., zoals de gegevens
 to 2nd angle	tot 2e hoek
@@ -22994,3 +23078,4 @@ Formulae: the formulae on pages 2 and 3 of every OCR MEI paper, what you must le
 MEI: Booklet	MEI: boekje
 One value has no standard\ndeviation: it divides by n-1	Eén waarde heeft geen standaard-\nafwijking: er wordt door n-1 gedeeld
 Sxx = Σ%s²-n×(mean of %s)² = %s-%s×%s² = %s	Sxx = Σ%s²-n×(gemiddelde van %s)² = %s-%s×%s² = %s
+When %s = ⑥0, u = ⑥1. When %s = ⑥2, u = ⑥3.	Als %s = ⑥0, u = ⑥1. Als %s = ⑥2, u = ⑥3.

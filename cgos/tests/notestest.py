@@ -16,6 +16,7 @@ also: the words on the prompts of Systematic, Simple Random and Stratified, and 
     tests/notestest.py --update               write notestest_expected.txt again (check each new line first)
 """
 import os, re, subprocess, sys, tempfile
+from said import Said
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('COST_SIM', '../sim/build/sim')
 
@@ -293,7 +294,7 @@ def main():
         with tempfile.TemporaryDirectory() as store:
             seen = last_screen(run('os', keys, store), want is not WT_ROWS)
         if want is WT_ROWS: good = want[0] in seen and seen[seen.index(want[0]):] == want
-        elif isinstance(want, str): good = any(want in s for s in seen)
+        elif isinstance(want, str): good = any(want in Said(s) for s in seen)
         elif isinstance(want, tuple): good = all(any(w in s for s in seen + unwrapped(seen)) for w in want)   # imp1: wraps
         else: good = all(w in seen for w in want)
         if verbose: print(name, seen)

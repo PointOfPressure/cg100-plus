@@ -438,6 +438,13 @@ uint32_t parts_idle(uint32_t enough)
     n += (uint32_t)anim_held() + py_held() + notes_held();
     return n >= enough ? n : n + (uint32_t)theme_held();        /* (which looks at every pixel in a dark theme, 20 ms) */
 }
+/* that much is free, or would be with what nothing runs in closed */
+bool parts_spare(uint32_t size)
+{
+    mem_area_t a;
+    if(!mem_big(&a)) return true;
+    return a.free >= size || a.free + parts_idle(size - a.free) >= size;
+}
 int parts_open_names(char *t, int size)
 {
     int n = 0;
@@ -756,6 +763,7 @@ void *parts_room_(late_t const *with, uint32_t size, char **mine, uint32_t n) { 
 bool parts_close_one(void) { return false; }
 bool parts_make_hole(uint32_t size) { (void)size; return false; }
 uint32_t parts_idle(uint32_t enough) { (void)enough; return 0; }
+bool parts_spare(uint32_t size) { (void)size; return true; }
 bool parts_ahead(void) { return false; }
 int parts_open_names(char *t, int size) { (void)size; t[0] = 0; return 0; }
 #ifdef CG_LATE_TEST

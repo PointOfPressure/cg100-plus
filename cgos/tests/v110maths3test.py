@@ -8,6 +8,7 @@
 4. what is typed wrong is said at once;  5. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from said import plain
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('COST_SIM', '../sim/build/sim')
@@ -43,7 +44,7 @@ def check(name, ok, info=''):
     total += 1
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
-flat = lambda s: re.sub(r'\s+', '', s)
+flat = plain
 
 
 
@@ -52,7 +53,7 @@ Q = [
     ("Jun24 q5 sector, segment, chord", "CATALOG XTT 6 SQUARE XTT DOT 9 EXP DOT MUL SQUARE COMMA 7 SQUARE 8 DIV OK 1 8 EXE SHIFT 7 DIV 6 EXE NEXTTAB",
      ["Arc = rθ = 18×", "= 27π", "Segment = 27π - 81", "= 27(π-3)", "Perimeter=36+3π"]),
     ("Jun24 q6b dsolve with a point", "CATALOG POW MINUS DOT POW PLUS DOWN OK 6 XTT SQUARE MINUS 5 DIV SQRT XTT RIGHT COMMA 4 COMMA 9 0 EXE TOOLS OK",
-     ["Integrate term by term", "Using the condition: C=-18"]),
+     ["Integrate each term", "Using the condition: C=-18"]),
     ("Jun24 q7b where the curves meet", "CATALOG COS 8 DIV SQUARE 6 MUL SQUARE SQRT DIV DOWN OK ALPHA MINUS SHIFT LPAR 2 PLUS 3 XTT MINUS 2 XTT SQUARE EXE XTT PLUS ALPHA MINUS SHIFT LPAR 1 EXE EXE EXE",
      ["Substitute: x+(-2x", "x=(2-√(6))÷(2)", "x=(2+√(6))÷(2)"]),
     ("Jun24 q8 cooling model", "HOME 0 7 9 POW SQUARE RPAR RPAR SQUARE POW DOT DIV SQUARE 7 4 SQUARE 6 XTT DIV 1 6 SQUARE OK SHIFT 2 SHIFT LPAR 2 0 LPAR 1 1 MINUS 1 0 EXP MINUS ALPHA LPAR ALPHA DIV RIGHT RPAR EXE 1 EXE 8 6 EXE DOWN DOWN 1 EXE NEXTTAB",
@@ -116,7 +117,7 @@ Q = [
     ("Jun25 q8 fractions, then the integral", "CATALOG 4 XTT 6 DIV COS XTT RPAR DOT EXP 6 XTT SQRT DIV COS 9 8 MUL OK XTT DIV LPAR 2 XTT SQUARE PLUS 3 XTT PLUS 1 RPAR EXE OK 2 DOWN 0 EXE 4 EXE NEXTTAB",
      ["x = -1: -1 = -A, so A = 1", "so B = -1", "Integral=ln((5)÷(3))"]),
     ("Jun25 q9a two transformations", "CATALOG MUL SQUARE 5 1 SQUARE 8 SQRT SQUARE DOT 9 EXP DOT DIV 3 9 DOT DIV 6 XTT 8 MUL EXP 9 6 7 XTT DIV COS 9 8 MUL OK 1 DIV XTT COMMA 3 DIV LPAR XTT MINUS 4 RPAR EXE TOOLS OK",
-     ["Stretch parallel to the y-axis, scale factor 3", "then translation by the vector {4,0}"]),
+     ["Stretch parallel to the y-axis, scale factor 3", "then translation by the vector (4,0)"]),
     ("Jun25 q9c not continuous", "CATALOG SQRT SIN XTT 8 COMMA SQUARE DOT 9 EXP DOT MUL COS COMMA 8 DOWN OK 3 DIV LPAR XTT MINUS 4 RPAR MINUS XTT EXE 3 EXE 5 EXE NEXTTAB",
      ["f(3)=-6", "f(5)=-2", "f is not continuous between them: no conclusion"]),
     ("Jun25 q11 connected rates", "CATALOG 7 SQUARE RPAR DIV COS 8 COMMA DOT 6 XTT DIV SQUARE DOT 4 6 9 4 9 6 DIV COS 9 8 XTT RPAR DOWN OK 4 XTT MUL 2 XTT MUL XTT EXE DOWN MINUS 0 DOT 4 3 7 5 XTT SQUARE EXE NEXTTAB",

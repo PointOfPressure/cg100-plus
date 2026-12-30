@@ -172,7 +172,7 @@ scitabletest 1810 1810
 edxalgebratest 98 98
 edxcalctest 60 60
 edxfix3test 74 74
-latetest 3811 3811
+latetest 3813 3813
 inflate64test 22 22
 stdformtest 16 16
 v200triangletest 76 76
@@ -229,7 +229,7 @@ v200screenemu 37 37
 v200stoptest 314 314
 v200g3dtest 203 203
 v200g3dboxtest 225 225
-v200g3dhwtest 140 140
+v200g3dhwtest 158 158
 v200smoothtest 376 376
 v200aqafmtest 208 208
 v200disctest 1550 1550
@@ -260,7 +260,7 @@ v200keyreptest 302 302
 v200catbacktest 151 151
 v200uxsearchtest 21 21
 v200uxtasktest 100 100
-crithomefixtest 242 242
+crithomefixtest 244 244
 critcalcfixtest 56 56
 critdatafixtest 84 84
 critpythonfixtest 33 33
@@ -280,7 +280,7 @@ v103perftest 93 93
 v200langtexttest 161 161
 v200onbtest 406 406
 v210workingtest 47 47
-v210whytest 1026 1026
+v210whytest 1266 1266
 v210matrixtest 90 90
 v210worksweep 675 675
 v210findtest 835 835
@@ -326,5 +326,7 @@ v210codespacetest 42 42
 resetalltest 241 241
 v210ocrmathstest 161 161
 v210memtest 273 273
-v210perftest 147 147
+v210perftest 162 162
 v210wrongtest 194 194
+v210workviewtest 76 76
+v210workinglines 249 249

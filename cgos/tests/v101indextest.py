@@ -195,7 +195,19 @@ def parted(r2):
     for p in PARTED:
         m = [p.match(r2.get(k) or '') for k in ('std', 'idx')]
         if all(m): return list(zip(m[0].groups(), m[1].groups()))
+    # V210WORKING: u, v and their derivatives are a table, d/dx is a fraction: what stands between = , ∫ and the table's lines, with the same signs between in both
+    a, b = pieces(r2.get('std') or ''), pieces(r2.get('idx') or '')
+    if a and a[1] == b[1] and len(a[0]) == len(b[0]) and len(a[0]) > 1: return [(x, y) for x, y in zip(a[0], b[0]) if x != y]
     return None
+def pieces(t):
+    out, seps, cur, deep = [], [], '', 0
+    for c in t:
+        if c == '(': deep += 1
+        if c == ')': deep -= 1
+        if not deep and c in '[],=∫|': seps.append(c); out.append(cur); cur = ''
+        else: cur += c
+    out.append(cur)
+    return [re.sub(r'^\(d\)÷\(dx\)|\s*d[xyu]$|[+-]$', '', x.strip()) for x in out], seps
 def row_equal(r2):
     """a changed row: read back by the simulator, or its parts by SymPy"""
     if r2.get('chk', '').startswith('equal'): return True
@@ -259,7 +271,7 @@ SQ = {   # v1solvetest's keys, and what the Index answer and Working show
     ['(b) 6x-9x²', 'Valid for'], ['(8)÷(3)(2-3x)^(-1)-(4)÷(3)(3x+1)^(-1)', '(b) 6x-9x²', 'Valid for'], []),
  'stat 7357/1 Jun19 Q13': (solveq('stationary', '{frac{e^{3x-5}}{x²}}', 'EXE NEXTTAB'),
     ['(b) min'], ['(a) dy/dx=e^(3x-5)(3x-2)x^(-3)', '(b) min', '((2)÷(3), (9)÷(4e³))'],
-    ['dy/dx=e^(3x-5)(3x-2)x^(-3)', 'd²y/dx² = e^(3x-5)((9x²-12x+6)x^(-4))', 'dy/dx = 0: x = (2)÷(3)', 'Quotient rule: u=e^(3x-5)', '(v du/dx - u dv/dx)/v²']),
+    ['dy/dx=e^(3x-5)(3x-2)x^(-3)', 'd²y/dx² = e^(3x-5)((9x²-12x+6)x^(-4))', 'dy/dx = 0: x = (2)÷(3)', 'Quotient rule', 'u=e^(3x-5)', '(v(du)÷(dx)-u(dv)÷(dx))÷(v²)']),
  'normal 7356/1 Jun19 Q9b': (solveq('tangent', '{frac{-12}{x²}+3}', 'EXE 2 EXE NEXTTAB'),
     ['y=3x-6'], ['24x^(-3)', 'y=3x-6', 'y=-(x)÷(3)+(2)÷(3)'], ['dy/dx=24x^(-3)', 'When x = 2: dy/dx = (24)÷(8) = 3', 'x+3y=2']),
  'subst 7357/3 Jun23 Q8': (solveq('substitution', '{frac{x^{9}}{(x^{5}+2)^{3}}}', 'EXE', '{x^{5}+2}', 'EXE 0 EXE 1 EXE EXE'),
@@ -370,7 +382,7 @@ for c in ANSWERS:
     if sympy and diff_rows:
         bad = [r2['sym'] for r2 in diff_rows if not parted(r2) and (len(r2['sym']) != 2 or not sym_equal(*r2['sym']))]
         check('%s: SymPy: simplify(Standard - Index) = 0 for each of them' % c, not bad, bad)
-    taller = [(r2['std'], r2['sh'], r2['idx'], r2['ih']) for r2 in rr if r2['ih'] > r2['sh']]
+    taller = [(r2['std'], r2['sh'], r2['idx'], r2['ih']) for r2 in rr if r2['ih'] > r2['sh'] and not r2['std'].startswith('(d)÷(dx)')]        # (V210WORKING: beside d over dx a power's height adds to its depth)
     check('%s: no row taller in Index (answer %d px -> %d px)' % (c, ans['sh'], ans['ih']), not taller, taller)
     left = [b for b in bars(ans['idx']) if LETTER.search(b) and '÷(' + b + ')' not in ans['std']]
     kept_taller += any(LETTER.search(b) for b in bars(ans['idx']))
@@ -414,11 +426,11 @@ for n, (ks, std_want, idx_want, work_want) in SQ.items():
 # --- 4. Show Working in Calculate, giac -----------------------------------------------------------------------
 wi, ws = res['working index'], res['working standard']
 mi, ms = maths(wi), maths(ws)
-check('Show Working (Calculate TOOLS, integrate(xe^(-x))): Index: dv/dx, v, v(du/dx) and the answer as e^(-x), no bar', mi.count('^(-x)') >= 5 and not [t for t in mi if '÷' in t], mi)
+check('Show Working (Calculate TOOLS, integrate(xe^(-x))): Index: dv/dx, v, v(du/dx) and the answer as e^(-x), no bar', ' '.join(mi).count('^(-x)') >= 3 and not [t for t in mi if '÷' in re.sub(r'\(d[uv]\)÷\(dx\)', '', t)], mi)
 check('Show Working: Standard as before: e^(-x) under a bar ((1)÷(e^(x)))', any('(1)÷(e^(x))' in t for t in ms) and '^(-x)' not in ms[1:], ms)
-check('Show Working: the method words the same in both (By parts: u=x)', all('By parts: u=x' in r['texts'] for r in (wi, ws)))
-check('Show Working: Index fits every row, to the answer (+c), on the first screen; Standard\'s taller rows do not',
-      '+c' in wi['texts'] and any('uv - ∫v(du/dx)dx' in t for t in wi['texts']) and '+c' not in ws['texts'], (wi['texts'], ws['texts']))
+check('Show Working: the method words the same in both (By parts: u=x)', all(any(t.startswith('By parts: u=x') for t in r['texts']) for r in (wi, ws)))
+check('Show Working: Index: uv less the integral, then the answer, both without a bar; Standard with one',
+      {'=-xe^(-x)+∫e^(-x)dx', '=-xe^(-x)-e^(-x)+c'} <= {t.replace(' ', '') for t in wi['texts']} and any(t.endswith('+c') and '÷(e^(x))' in t for t in ws['texts']), (wi['texts'], ws['texts']))
 frame('working-index', ppm_image(wi['ppm']))
 frame('working-standard', ppm_image(ws['ppm']))
 for n in ('tower', 'sqrt'):

@@ -14,7 +14,8 @@ PNGs in tests/homes4_frames/), the text drawn (SIM_TEXTLOG) for labels, hints
 and errors, no [ ] { } or command name on any of them, and behaviours (FORMAT
 twice, BACK, fields kept, OK pastes, extras off = Casio's menus).
     python3 tests/homes4test.py [-v] [--update]"""
-import hashlib, os, subprocess, sys
+import hashlib, os, re, subprocess, sys
+from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -274,14 +275,14 @@ for (name, keys, app), (h, ppm, log) in zip(SCREENS, res):
             Image.open(io.BytesIO(ppm)).save('homes4_frames/' + name.replace(' ', '-').replace(',', '').replace('/', '').replace(':', '') + '.png')
         except Exception as e: print('png', e)
     for t in TEXTS.get(name, []):
-        check('text: %s: "%s"' % (name, t), t in log)
+        check('text: %s: "%s"' % (name, t), t in Said(log))
     shown = '\n'.join(l for l in log.splitlines() if not l.startswith('SIM') and not l.startswith('KEY'))
     # (WORK lines are the Working's 2D rows written out: a power there is drawn raised, not as ^)
     flat = '\n'.join(l for l in shown.splitlines() if not l.startswith('WORK'))
     # PFIX2: the Range result gives set notation {y : y >= 5} and the interval [5, oo): those lines may hold { } [ ]
     noset = '\n'.join(l for l in shown.splitlines() if not l.startswith(('Set notation:', 'Interval:')) and 'Set notation:' not in l and 'Interval:' not in l)
-    check('no [ ] { } or command name: ' + name, not any(c in noset for c in '[]{}') and not any(b in shown for b in BAD[:-1])
-          and '^' not in flat)
+    check('no [ ] { } or command name: ' + name, not any(c in no_grid(noset) for c in '[]{}') and not any(b in shown for b in BAD[:-1])
+          and not re.search(r'\^[^(]', flat))      # (V210WORKING: ^( is a raised power in a line written out whole)
 
 # behaviours
 h = lambda k, app=C, vanilla=False, deg=False: run(k, app, vanilla, deg)[0]

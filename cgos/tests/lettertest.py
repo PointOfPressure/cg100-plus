@@ -437,7 +437,7 @@ if not ONLY:
 EXP = 'lettertest_expected.txt'
 if UPDATE:
     with open(EXP, 'w', newline='\n') as f:
-        f.write("# lettertest.py's controls: each question without a letter and CASIO's own screens, the md5 of the frames\n# (AQA: the same as commit 36690517's simulator shows; Edexcel: this build's, checked against 9522766b's and 36690517's)\n")
+        f.write("# lettertest.py's controls: each question without a letter and CASIO's own screens, the md5 of the frames\n# (AQA: the same as commit 36690517's simulator shows; Edexcel: this build's, checked against 9522766b's and 36690517's;\n# V210WORKING: every question again, its method typeset: each number of the answer and the method is on both)\n")
         for k, h in KEEP: f.write('%s | %s\n' % (h, k))
 else:
     exp = dict(reversed(l.rstrip('\n').split(' | ')) for l in open(EXP) if l[0] != '#')

@@ -15,7 +15,7 @@ from v210workingtest import table
 import critcalcfixtest as K
 VERB = '-v' in sys.argv
 # lines that only say what is so, not what is done
-NONE = [r'^= ', r'^[xuvyYABCUn] ?=', r'^[xuvyABCUn] ?≠', r'^x ?[<>≤≥]', r'^du/dx ?=', r'^dv/dx ?=', r'^dU', r'^dx', r'is prime$', r'^\(\d\) ', r'^Y\+']
+NONE = [r'^= ', r'^[xuvyYABCUn] ?=', r'^[xuvyABCUn] ?≠', r'^x ?[<>≤≥]', r'^du/dx ?=', r'^dv/dx ?=', r'^dy/du ?=', r'^cos\(2x\) ?= ', r'^dU', r'^dx', r'is prime$', r'^\(\d\) ', r'^Y\+']
 good = total = 0
 def check(name, ok, info=''):
     global good, total

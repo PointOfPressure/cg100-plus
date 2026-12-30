@@ -851,6 +851,7 @@ static void draw_working(void)
     if(wtop) read_title(title, "Working");
     for(int i = first; i < nwr && (i < end || page_row(y, wr[i].h, y0, TO_PAGE)); page_row_end(), y += wr[i++].h) {
         if(wr[i].what == 2) draw_answer(4, y + 2);
+        else if(i >= end && !wv_words(&wr[i].w)) break;       /* (maths is there whole or not at all) */
         else wv_draw_at(&wr[i].w, 4, y, OS_BLACK, y0, FR_H - 1);
     }
     read_bar(&pg, wtop);

@@ -4,6 +4,7 @@ questions that had none before wk1 (cas_wk1.c, linmodel's gradient/intercept, th
 Each case: the keys, then the text drawn (SIM_TEXTLOG) must hold every expected piece, in Degree.
     python3 tests/wk1test.py [-v]"""
 import os, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -39,18 +40,18 @@ def run(keys):
     return t
 
 W = ' TOOLS 5'                                   # Calculate: TOOLS > Show Working
-P2 = W + ' PGDOWN'
+P2 = W                                          # (all of it is on the first page, or logged as if)
 LP = 'AC NEXTTAB TOOLS DOWN DOWN DOWN EXE '      # Vector tab > TOOLS > Lines & Planes
 CASES = [
  # id, keys (K form unless raw), the pieces the page must show
  ('Q10 quadtp', K('srch:QUADT EXE ( neg 2 , 18 ) , ( neg 8 , 0 ) EXE') + W,
-  ['Working: quadtp', 'Turning point form: y = a(x - p)² + q', 'Through (-8, 0): 0 = ', '0=36A+18', 'a = -']),
+  ['Turning point form: y = a(x - p)² + q', 'Through (-8, 0): 0 = ', '0=36A+18', 'a = -']),
  ('T15 trigexact', K('srch:TRIGE EXE cos x ) = frac 5 v 6 EXE') + W,
   ['Use: sin²x + cos²x = 1', 'sin²x = 1 - (', 'x acute, so sin x > 0', '(√(11))/(6)']),
  ('T15 tan line', K('srch:TRIGE EXE cos x ) = frac 5 v 6 EXE') + P2, ['tan x = ', '(√(11))/(5)']),
  ('T16 cosrule', K('srch:COSRU EXE 7 , 8 , 60 EXE') + W,
   ['Cosine rule: c² = a² + b² - 2ab cos C', 'c² = 7² + 8² - 2×7×8×cos 60°', 'c² = 49 + 64 - 56', 'c² = 57', '55 (3 s']),
- ('T19 trisin', K('srch:TRISI EXE 5 , 7 , 120 EXE') + W, ['Area: Area = ', 'ab sin C', '×5×7×sin 120°', 'sin 120° = ', '(√(3))/(2)']),
+ ('T19 trisin', K('srch:TRISI EXE 5 , 7 , 120 EXE') + W, ['Area = ', 'ab sin C', '×5×7×sin 120°', 'sin 120° = ', '(√(3))/(2)']),
  ('T20 cosrulea', K('srch:COSRULEA EXE 5 , 6 , 8 EXE') + W,
   ['The largest angle is opposite the longest', 'side, 8', '(5²+6²-8²)/(2×5×6)', '(1)/(20)', 'cos C < 0, so C is obtuse']),
  ('T20 angle', K('srch:COSRULEA EXE 5 , 6 , 8 EXE') + P2, ['C = cos⁻¹(', '86598398°']),
@@ -98,7 +99,7 @@ CASES = [
 def go(c):
     name, keys, want = c
     t = run(keys)
-    return name, [w for w in want if w not in t], t
+    return name, [w for w in want if w not in Said(t)], t
 
 with ThreadPoolExecutor(16) as ex: res = list(ex.map(go, CASES))
 bad = 0

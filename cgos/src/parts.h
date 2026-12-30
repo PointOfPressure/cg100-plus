@@ -68,6 +68,7 @@ bool giac_file_there(void);                             /* giac's file (giac_run
 /* V200REAL: for memroom.c (a malloc that would fail does the same by itself) and for the error log */
 bool parts_close_one(void);                             /* the one used least recently that nothing runs in; false: there is none */
 bool parts_make_hole(uint32_t size);                     /* V210PERF: the fewest of them, so that so much is free in one piece; false: it can't be */
+bool parts_spare(uint32_t size);                         /* that much is free, or would be */
 uint32_t parts_idle(uint32_t enough);                    /* the bytes that would free (counted no further than enough) */
 int parts_missed(char *t, int size);                    /* V200SELFTEST: asked for since the start and not there: how many, their titles */
 int parts_open_names(char *t, int size);                /* the files' titles of those that are open, and " (in use)" */

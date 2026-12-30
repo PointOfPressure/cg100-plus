@@ -10,6 +10,7 @@
 6. k×n^x is written with its × (3×2^(2t), not 32^(2t)).
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -148,7 +149,7 @@ if os.environ.get('V1DUMP'):
     sys.exit(0)
 def miss(r, *subs, where='texts'):
     blob = '\n'.join(r[where])
-    return [s for s in subs if s not in blob]
+    return [s for s in subs if s not in Said(blob)]
 
 for w, t in TYPE_WORDS:
     r = rows(res['word ' + w])

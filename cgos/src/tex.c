@@ -40,6 +40,7 @@ static void ask(int set, int id, tx_glyph_t *g)
     default:  tx_28(id, g, NULL, 0, 0, 0, 0, 0, NULL, 0);
     }
 }
+bool tex_letters_line(int size) { return size < 2 || PART_QUIET(texm); }       /* maths in lines of words, or a size smaller: never the largest of its size */
 bool tex_letters(int size)                 /* (the three smaller sets are the engine's own pack: every page has them) */
 {
     unsigned want = 0;
@@ -148,6 +149,15 @@ static int plain(expr_t const *e, int i)    /* the letter item i is, 0: none */
     if(e->it[i].kind != IT_CHAR || e->it[i].up) return 0;
     int const c = m2_shown_code(e, i);
     return c == 0x90 ? 'x' : (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ? c : 0;
+}
+/* a function's name is what comes next: TeX's own thin space stands before it, a typed one goes */
+static bool name_next(expr_t const *e, int i, int b, bool raised)
+{
+    char t[8];
+    int k = 0, skip;
+    if(i < b && e->it[i].kind == IT_CHAR) { int const c = m2_shown_code(e, i); if(c >= TOK_SIN && c <= TOK_LN) return true; }
+    while(k < 7 && i + k < b && plain(e, i + k)) { t[k] = (char)plain(e, i + k); k++; }
+    return k < 6 && name_in(t, k, raised, &skip) && !skip;
 }
 /* [H⁺], [NO_2]: a concentration, its letters upright: it begins with a capital, and has only letters, numbers, charges */
 static bool chemical(expr_t const *e, int a, int b)
@@ -327,7 +337,8 @@ static int raised_of(int c)                 /* ² ₂ ⁺ ₋ as a character: wh
 {
     if(c >= 0xE5C0 && c <= 0xE5C9) return '0' + c - 0xE5C0;
     if(c >= 0xE5D0 && c <= 0xE5D9) return 0x10000 + '0' + c - 0xE5D0;
-    static struct { uint16_t c; uint8_t is, low; } const odd[] = { { 0xE5CB, '+', 0 }, { 0xE5CC, '-', 0 }, { 0xE5DB, '+', 1 }, { 0xE5DC, '-', 1 }, { 0xE5DD, 'x', 0 }, { 0xE5DE, 'n', 1 },
+    if(c >= 0xE730 && c <= 0xE739) return 0x10000 + '0' + c - 0xE730;      /* (the small ones of u₂) */
+    static struct { uint16_t c; uint8_t is, low; } const odd[] = { { 0xE5CB, '+', 0 }, { 0xE5CC, '-', 0 }, { 0xE5DB, '+', 1 }, { 0xE5DC, '-', 1 }, { 0xE5DD, 'x', 0 }, { 0xE5CE, '1', 1 }, { 0xE5DE, 'n', 1 },
         { 0xE82E, 'n', 0 }, { 0xE829, 'i', 0 }, { 0xE84C, 'x', 1 }, { 0xE840, 'i', 1 }, { 0xE83D, 'a', 1 }, { 0xE83C, 'T', 0 } };
     for(unsigned k = 0; k < sizeof odd / sizeof *odd; k++) if(odd[k].c == c) return odd[k].is + (odd[k].low ? 0x10000 : 0);
     return 0;
@@ -467,7 +478,7 @@ static box_t accent(item_t const *it, int s, int look)
 static box_t put(expr_t const *e, int a, int b, int s, int look, bool low)
 {
     box_t o = { 0, 0, 0 };
-    int x = 0, was = NONE, bars = 0;
+    int x = 0, was = NONE, bars = 0, bar = 0;
     bool integral = false, words = false;
     int *const mark = marks;
     marks = NULL;
@@ -573,8 +584,9 @@ static box_t put(expr_t const *e, int a, int b, int s, int look, bool low)
                 break;
             }
             cl = class_of(c);
-            if(c == ' ' && was == PUNCT) { if(mark) mark[from] = x; continue; }
+            if(c == ' ' && (was == PUNCT || was == OP || name_next(e, i, b, s >= SS))) { if(mark) mark[from] = x; continue; }
             if(c == '|' && bars == 1) { before = part(s, 167); rule(s, 1, -part(s, 740), 1, part(s, 980)); n = (box_t){ 3 + before, part(s, 740), part(s, 240) }; break; }
+            if(c == '|' && !(bars & 1)) cl = bar++ & 1 ? CLOSE : OPEN;      /* |-3|: its minus is a sign */
             if(cl == BIN && (was == NONE || was == BIN || was == REL || was == OPEN || was == PUNCT || was == OP || i == b)) cl = ORD;     /* a sign, not a sum */
             n = letter((uint16_t)c, look == L_BOLD && !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == 0x90 || (c >= 0xE640 && c < 0xE659)) ? L_UP : look, s, 0, &over);
             flat = true;
@@ -654,6 +666,7 @@ static box_t put(expr_t const *e, int a, int b, int s, int look, bool low)
         else if(over > 1 && cl == ORD && i < b && e->it[i].kind == IT_CHAR && !plain(e, i)) n.w += over / 2;     /* (f( and V): a lean that would touch what is next) */
         int gap = room(was, cl == CLOSE && it->kind != IT_CHAR ? ORD : it->kind == IT_CHAR && cl == CLOSE && it->code != ')' && it->code != ']' && it->code != '}' && it->code != '!' ? OPEN : cl, s) + before;
         if((words || spaced) && was != NONE && gap < part(s, 280)) gap = part(s, 280);
+        if(was == OP && it->kind == IT_CHAR && it->code == '(' && from > a && e->it[from - 1].kind == IT_NOTE && e->it[from - 1].code == ND_INT && n.h > part(s, 900)) gap += part(s, 140);       /* V210WORKING: a tall bracket touched the ∫ */
         words = spaced;
         x += gap;
         move(at, x, 0);
@@ -698,6 +711,17 @@ bool tex_x_of(expr_t const *e, int size, int i, int *x)
     while(i > 0 && m[i] < 0) i--;
     *x = m[i];
     free(m);
+    return !bad;
+}
+
+bool tex_places(expr_t const *e, int size, int *x)
+{
+    LATE(tex);
+    memset(x, 0, ((size_t)e->n + 1) * sizeof *x);
+    marks = x;
+    box_t const b = all(e, size);
+    marks = NULL;
+    x[e->n] = b.w;
     return !bad;
 }
 

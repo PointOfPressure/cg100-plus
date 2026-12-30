@@ -10,6 +10,7 @@ on main 3b7f047, UX9_SIM=<main's sim> --png ux9_frames/before), the text drawn (
 scrolling, and the + off screens pixel for pixel as main's.
     python3 tests/ux9test.py [-v] [--update] [--png DIR]"""
 import hashlib, os, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('UX9_SIM', '../sim/build/sim')     # UX9_SIM: main's simulator, for the before/ frames
@@ -136,7 +137,7 @@ if __name__ == '__main__':
         tot += 1
         if ok_: ok += 1
         else: print('FAIL', what)
-    for n, s in HAS: check(any(s in t for t in final_text(by[n][2])), 'text: %s: %r' % (n, s))
+    for n, s in HAS: check(any(s in Said(t) for t in final_text(by[n][2])), 'text: %s: %r' % (n, s))
     for n, s in LACKS: check(not any(s in t for t in final_text(by[n][2])), 'drawn: %s: %r' % (n, s))
     for a, b in SAME: check(by[a][0] == by[b][0], 'not the same: %s / %s' % (a, b))
     for a, b in DIFF: check(by[a][0] != by[b][0], 'the same: %s / %s' % (a, b))

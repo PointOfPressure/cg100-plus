@@ -123,7 +123,7 @@ _, s = run('HOME CATALOG {unit circle} EXE 1 5 0 EXE')
 t = texts(s[-1])
 DEG, TH = '\\x9c', '\\xe6G'          # (TEXTLOG's escapes: the degree sign, theta)
 check('novice: HOME CATALOG UNIT CIRCLE EXE 150 EXE: theta=150, sin\'s angles 30 and 150, S: only sin is +',
-      TH + '=150' + DEG + '=' in t and t[t.index('sin ' + TH + '=') + 1] == '30' + DEG + ', 150' + DEG and 'S: only sin is +' in t, t)
+      any(l.startswith(TH + '=150' + DEG + '=') for l in t) and t[t.index('sin ' + TH + '=') + 2].replace('\\x9c', DEG) == '30' + DEG + ', 150' + DEG and 'S: only sin is +' in t, t)
 
 #--- 4. Database ---------------------------------------------------------------------------------------------------
 h0, s0 = run('SQRT')

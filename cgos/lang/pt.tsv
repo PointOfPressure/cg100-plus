@@ -1891,6 +1891,7 @@
 3. Pairings	3. Emparelhamentos
 3. Sent with the message, all encrypted with B's public key	3. Enviada com a mensagem, tudo cifrado com a chave pública de B
 34 sarcomeres that each get 20 % shorter: -20 in Each changes by	34 sarcómeros que encurtam 20 % cada: -20 em Cada um muda
+3A is 2A+A, so the formula for a sum works. The double angle that is left is split the same way	3A é 2A+A, por isso serve a fórmula da soma. O ângulo duplo que fica separa-se igual
 3D Cone	Cone 3D
 3D Cone  3D Graph	Cone 3D  Gráfico 3D
 3D Cylinder	Cilindro 3D
@@ -2025,6 +2026,7 @@
 = the surd times	= o radical vezes
 = total × bar squares a to b ÷ all	= total × quadrados de a a b ÷ todos
 = π×⑥0 (from ⑥1 to ⑥2) = π×⑥3	= π×⑥0 (de ⑥1 a ⑥2) = π×⑥3
+= ①0②0③, which has no value yet	= ①0②0③, ainda sem valor
 = ⑥0   (in terms of g)	= ⑥0   (em função de g)
 = ⑥0  in the direction of %s	= ⑥0  na direção de %s
 = ⑥0 (from ⑥1 to ⑥2) = ⑥3	= ⑥0 (de ⑥1 a ⑥2) = ⑥3
@@ -2045,8 +2047,86 @@
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x|: SHIFT CATALOG e a lista
 >1, not possible	>1, impossível
 ? Find this	? Achar isto
+A number in front stays there when you differentiate. It multiplies the result	Um número à frente fica lá ao derivar. Multiplica o resultado
+A sum over one bottom is the sum of its terms, each over that bottom	Uma soma sobre um denominador é a soma dos termos, cada um sobre ele
 A-level Maths is damaged:\n%s	A-level Maths: ficheiro danificado\n%s
+Add them up	Somá-los
+Both forms have the same value for every x. The new one can be integrated term by term	As duas formas valem o mesmo para todo o x. A nova integra-se termo a termo
+Both sides are divided by the same number (not 0), so each value of the angle is divided by it too	Os dois lados dividem-se pelo mesmo número (não 0), por isso cada valor do ângulo também
+By parts	Por partes
+By parts again	De novo por partes
+By parts twice gives the same integral again. Called I, it is found like the unknown in an equation	Duas vezes por partes dá o mesmo integral. Chamado I, acha-se como a incógnita de uma equação
+Close to the value, but not at it, the common factor is not 0. So it can be cancelled there	Perto do valor, mas não nele, o fator comum não é 0. Por isso pode simplificar-se
+Compare the %s terms: %s, so %s	Comparar os termos em %s: %s, logo %s
+Compare the numbers	Comparar os números
+Compare the numbers: %s, so %s	Comparar os números: %s, logo %s
+Compound angle formula	Fórmula da soma de ângulos
+Differentiate from first principles	Derivar pela definição
+Differentiate both sides	Derivar ambos os membros
+ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) depende de y: a regra da cadeia dá 1/y vezes dy/dx. O outro membro deriva-se como de costume
+Differentiate implicitly	Derivar implicitamente
+Differentiate, and put 0 in	Derivar e pôr 0
+Divide by the number in front of I	Dividir pelo número à frente de I
+Divide by ⑥%d	Dividir por ⑥%d
+Divide first	Dividir primeiro
+Divide, the highest power first	Dividir, primeiro a maior potência
+Double angle formula	Fórmula do ângulo duplo
+Factorise, then cancel	Fatorizar e simplificar
+I is a number times itself on the left now. Dividing by that number leaves the integral alone	À esquerda, I está multiplicado por um número. Ao dividir por ele, o integral fica só
+Integrate each term	Integrar cada termo
+Inverse matrix	Matriz inversa
+It is in the formula booklet and holds for every A and B. A sum in the bracket can't be split term by term	Vale para todos os A e B. Uma soma entre parênteses não se separa termo a termo
+It is one of the derivatives you learn by heart or find in the formula booklet	É uma das derivadas que se sabem de cor ou estão no formulário
+It is the compound angle formula with A and B equal, so it is true for every angle	É a fórmula da soma com A e B iguais, por isso vale para qualquer ângulo
+Laws of logs: log(a)+log(b) is log(ab), because powers of the base are added when you multiply	Regra dos logs: log(a)+log(b) é log(ab), porque ao multiplicar somam-se os expoentes
+Maclaurin series	Série de Maclaurin
+Multiply by ⑥%d	Multiplicar por ⑥%d
+Multiply, and put u back	Multiplicar e repor u
+One hard integral becomes several easier ones with the same total	Um integral difícil passa a vários mais fáceis com o mesmo total
+One log: add is times	Um só log: somar é multiplicar
+One log: add is times, take away is divide	Um só log: somar é multiplicar, subtrair é dividir
+Put %s = %s: %s, so %s	Pôr %s = %s: %s, logo %s
+Put in	Substituir
+Put the limits in	Substituir os limites
+Put u	Pôr u
+Put u back	Repor u
+Put w back	Repor w
+Put ⑥1 = ⑥0 in	Substituir ⑥1 = ⑥0
 Repair it with Casio Unlocked	Repare-o com o Casio Unlocked
+So	Logo
+Solve (complex)	Resolver (complexos)
+Split it up	Separar
+Split the angle	Separar o ângulo
+Split the angle, then the compound angle formula	Separar o ângulo e usar a fórmula da soma
+Split the fraction	Separar a fração
+Standard derivative	Derivada imediata
+Sum of the series	Soma da série
+The chain rule read backwards. The inside becomes u, and dx is replaced by du over the derivative of u	A regra da cadeia ao contrário. O interior passa a u, e dx a du sobre a derivada de u
+The first term of what is left is divided by the first term of the divisor. That times the divisor is taken away	Divide-se o primeiro termo do que resta pelo do divisor. Isso vezes o divisor subtrai-se
+The integral is back	O integral volta
+The integral is back: collect I	O integral volta: agrupar I
+The integral or gradient of a sum is the sum of the parts. The terms are written together again	O integral ou a derivada de uma soma é a soma das partes. Juntam-se os termos
+The integral that is left is one you know, or one of the rules does it	O integral que fica é conhecido, ou faz-se com uma das regras
+The letters are replaced by what the table says they are. The rule itself does not change	As letras trocam-se pelo que diz a tabela. A regra não muda
+The limits belong to x. With a new letter, they have to be the values of that letter	Os limites são de x. Com outra letra têm de ser os valores dessa letra
+The question was in x, so the answer has to be too: u is replaced by what it stands for	A pergunta era em x, por isso a resposta também: troca-se u pelo que vale
+The question was in x, so the answer has to be too: w is replaced by what it stands for	A pergunta era em x, por isso a resposta também: troca-se w pelo que vale
+The series has the same value and the same derivatives at 0 as the function. So these are the numbers it needs	A série tem em 0 o mesmo valor e as mesmas derivadas que a função. São estes os números precisos
+The top keeps its value. Now a part of it cancels with the bottom	O numerador vale o mesmo. Agora uma parte simplifica-se com o denominador
+The top's power is not below the bottom's. Dividing leaves a fraction that can be split	O grau de cima não é menor que o de baixo. Ao dividir fica uma fração que se pode separar
+The two rates are multiplied. The question was in x, so u is replaced by what it stands for	Multiplicam-se as duas derivadas. A pergunta era em x, por isso troca-se u pelo que vale
+The value at the top limit less the value at the bottom one. A constant +c would cancel, so it is left out	O valor em cima menos o valor em baixo. Uma constante +c anulava-se, por isso não se escreve
+The value stays the same. It is only written shorter: like terms collected, common factors cancelled	O valor é o mesmo. Só se escreve mais curto: termos agrupados, fatores comuns simplificados
+This is how many times the divisor goes in. Quotient times divisor plus remainder gives the start again	É quantas vezes cabe o divisor. Quociente vezes divisor mais resto dá o início
+Times the number in front	Vezes o número à frente
+Use an identity	Usar uma identidade
+What was found goes into the general formula in place of its letters	O que se achou põe-se na fórmula geral no lugar das letras
+When %s = ⑥0, %s = ⑥1. When %s = ⑥2, %s = ⑥3.	Quando %s = ⑥0, %s = ⑥1. Quando %s = ⑥2, %s = ⑥3.
+Where a function has a value and no jump, its limit is just that value. So this is tried first	Onde uma função tem valor e não salta, o limite é esse valor. Por isso tenta-se primeiro
+Write as a fraction	Escrever como fração
+Write as one log	Escrever como um só log
+Write as one sin or cos	Escrever como um só sin ou cos
+Write the top with the bottom in it	Escrever o numerador com o denominador
 [CATALOG]: Search	[CATALOG]: Pesquisar
 A (reactant)	A (reagente)
 A 0 for each: %s	Um 0 para cada: %s
@@ -9930,7 +10010,7 @@ Linear Search	Pesquisa linear
 Linear interpolation	Interpolação linear
 Linear programme	Programa linear
 Linear search: O(n), at most %d here. The list can be in any order	Pesquisa linear: O(n), no máximo %d aqui. A lista pode estar em qualquer ordem
-Linear: dY/dx+PY=Q with P	Linear: dY/dx+PY=Q com P
+Linear: dy/dx+Py=Q with P	Linear: dy/dx+Py=Q com P
 Linear: eliminate one unknown at a time	Linear: eliminar uma incógnita de cada vez
 Linear: the integrating factor is	Linear: o fator integrante é
 Linear: use an integrating factor	Linear: use um fator integrante
@@ -18661,6 +18741,7 @@ What is heated	O que é aquecido
 What is in it	O que contém
 What is measured is Normal;\nor fill in P(below), P(above)	O que se mede é normal; ou preencha\nP(abaixo), P(acima)
 What is selected	O que está selecionado
+What is true for every u is true for this one. It is chosen so that all but one letter disappear	O que vale para todo o u vale para este. Escolhe-se para que só reste uma letra
 What is true for every x is true for this one. It is chosen so that all but one letter disappear	O que vale para todo o x vale para este. Escolhe-se para que só reste uma letra
 What it assumes	O que supõe
 What it is used for	Para que serve
@@ -19974,6 +20055,7 @@ distances	distâncias
 distance² to the centre = ⑥0, r² = ⑥1	distância² ao centro = ⑥0, r² = ⑥1
 divide by %s, the number in front of %s	dividir por %s, o número antes de %s
 divide by %s⑥0, the number in front of %s	dividir por %s⑥0, o número antes de %s
+divide by ⑥%d	dividir por ⑥%d
 division time	tempo de divisão
 divisions	divisões
 do not agree: clear one of them	não concordam: apague um deles
@@ -21877,6 +21959,7 @@ tan of A's turn	tan da rotação de A
 tan θ: more than 0	tan θ: mais de 0
 tan(x/2) has no value between\nthe limits: split it at π	tan(x/2) não tem valor entre\nos limites: divida em π
 tan(y-direction, vertical)	tan(direção y, vertical)
+tan, sec, cosec and cot are fractions made of sin and cos. Then the quotient rule can be used	tan, sec, cosec e cot são frações de sin e cos. Assim serve a regra do quociente
 tan=sin÷cos: cos cancels	tan=sin÷cos: cos cancela-se
 tangent	tangente
 tangent at %s	tangente em %s
@@ -22161,6 +22244,7 @@ time=amount/rate. Per g and per kg are changed into the same unit	tempo=quantida
 times	vezes
 times %s	vezes %s
 times U\xe5\xca = #	vezes U\xe5\xca = #
+times ⑥%d	multiplicar por ⑥%d
 to	a
 to 2 s.f., as the data	a 2 s.f., como os dados
 to 2nd angle	para o 2.° ângulo
@@ -23183,3 +23267,4 @@ Formulae: the formulae on pages 2 and 3 of every OCR MEI paper, what you must le
 MEI: Booklet	MEI: caderno
 One value has no standard\ndeviation: it divides by n-1	Um só valor não tem desvio\npadrão: divide-se por n-1
 Sxx = Σ%s²-n×(mean of %s)² = %s-%s×%s² = %s	Sxx = Σ%s²-n×(média de %s)² = %s-%s×%s² = %s
+When %s = ⑥0, u = ⑥1. When %s = ⑥2, u = ⑥3.	Se %s = ⑥0, u = ⑥1. Se %s = ⑥2, u = ⑥3.

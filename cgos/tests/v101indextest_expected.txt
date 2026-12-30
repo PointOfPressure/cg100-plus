@@ -19,40 +19,32 @@ diff(e^(x)/(1+e^(x)))
 diff(ln(x)/x)
   STD (1-ln(x))÷(x²)
   IDX (1-ln(x))x^(-2)
-  row STD du/dx=(1)÷(x)
-  row IDX du/dx=x^(-1)
-  row STD = (x×(1)÷(x)-ln(x)×1)÷(x²)
-  row IDX = (x×x^(-1)-ln(x)×1)÷(x²)
+  row STD [[u=ln(x),v=x][du/dx=(1)÷(x),dv/dx=1]]
+  row IDX [[u=ln(x),v=x][du/dx=x^(-1),dv/dx=1]]
 diff(x/sqrt(x^(2)+1))
   STD (1)÷((x²+1)^((3)÷(2)))
   IDX (x²+1)^(-(3)÷(2))
-  row STD v=(1)÷(√(x²+1))
-  row IDX v=(x²+1)^(-(1)÷(2))
-  row STD dv/dx=-(x)÷((x²+1)^((3)÷(2)))
-  row IDX dv/dx=-x(x²+1)^(-(3)÷(2))
-  row STD = x×(-(x)÷((x²+1)^((3)÷(2))))+(1)÷(√(x²+1))×1
-  row IDX = x×(-x(x²+1)^(-(3)÷(2)))+(x²+1)^(-(1)÷(2))×1
+  row STD [[u=x,v=(1)÷(√(x²+1))][du/dx=1,dv/dx=-(x)÷((x²+1)^((3)÷(2)))]]
+  row IDX [[u=x,v=(x²+1)^(-(1)÷(2))][du/dx=1,dv/dx=-x(x²+1)^(-(3)÷(2))]]
+  row STD = -(x²)÷((x²+1)^((3)÷(2)))+(1)÷(√(x²+1))
+  row IDX = -x²(x²+1)^(-(3)÷(2))+(x²+1)^(-(1)÷(2))
 diff(sqrt(1+x^(2)))
   STD (x)÷(√(x²+1))
   IDX x(x²+1)^(-(1)÷(2))
 diff(ln(2x+1))
   STD (2)÷(2x+1)
   IDX 2(2x+1)^(-1)
-  row STD y = ln(u), dy/du = (1)÷(u)
-  row IDX y = ln(u), dy/du = u^(-1)
-  row STD dy/dx = dy/du × du/dx = (1)÷(2x+1)×2
-  row IDX dy/dx = dy/du × du/dx = (2x+1)^(-1)×2
+  row STD [[u=2x+1,y=ln(u)][du/dx=2,dy/du=(1)÷(u)]]
+  row IDX [[u=2x+1,y=ln(u)][du/dx=2,dy/du=u^(-1)]]
+  row STD = (1)÷(2x+1)×2
+  row IDX = (2x+1)^(-1)×2
 diff(1/(1+e^(-x)))
   STD (1)÷(e^(x)((1)÷(e^(x))+1)²)
   IDX e^(-x)(e^(-x)+1)^(-2)
-  row STD Chain rule: u=(1)÷(e^(x))+1
-  row IDX Chain rule: u=e^(-x)+1
-  row STD du/dx=-(1)÷(e^(x))
-  row IDX du/dx=-e^(-x)
-  row STD y=((1)÷(e^(x))+1)^(-1)
-  row IDX y=(e^(-x)+1)^(-1)
-  row STD dy/dx=-((1)÷(e^(x))+1)^(-2)(-(1)÷(e^(x)))
-  row IDX dy/dx=-(e^(-x)+1)^(-2)(-e^(-x))
+  row STD [[u=(1)÷(e^(x))+1,y=(1)÷(u)][du/dx=-(1)÷(e^(x)),dy/du=-(1)÷(u²)]]
+  row IDX [[u=e^(-x)+1,y=u^(-1)][du/dx=-e^(-x),dy/du=-u^(-2)]]
+  row STD = -(1)÷(((1)÷(e^(x))+1)²)×(-(1)÷(e^(x)))
+  row IDX = -(e^(-x)+1)^(-2)×(-e^(-x))
 diff(tan(x)/x)
   STD (xsec(x)²-tan(x))÷(x²)
   IDX (xsec(x)²-tan(x))x^(-2)
@@ -65,46 +57,44 @@ diff(2x/(x^(2)+4))
 diff((2x-1)^(-3))
   STD -(6)÷((2x-1)⁴)
   IDX -6(2x-1)^(-4)
-  row STD y = (1)÷(u³), dy/du = -(3)÷(u⁴)
-  row IDX y = u^(-3), dy/du = -3u^(-4)
-  row STD dy/dx = dy/du × du/dx = -(3)÷((2x-1)⁴)×2
-  row IDX dy/dx = dy/du × du/dx = -3(2x-1)^(-4)×2
+  row STD [[u=2x-1,y=(1)÷(u³)][du/dx=2,dy/du=-(3)÷(u⁴)]]
+  row IDX [[u=2x-1,y=u^(-3)][du/dx=2,dy/du=-3u^(-4)]]
+  row STD = -(3)÷((2x-1)⁴)×2
+  row IDX = -3(2x-1)^(-4)×2
 diff(x^(3)-4/x)
   STD 3x²+(4)÷(x²)
   IDX 3x²+4x^(-2)
-  row STD d/dx of -(4)÷(x) = (4)÷(x²)
-  row IDX d/dx of -4x^(-1) = 4x^(-2)
+  row STD (d)÷(dx)(-(4)÷(x)) = (4)÷(x²)
+  row IDX (d)÷(dx)(-4x^(-1)) = 4x^(-2)
 diff(1/(3x+2)^(2))
   STD -(6)÷((3x+2)³)
   IDX -6(3x+2)^(-3)
-  row STD y = (1)÷(u²), dy/du = -(2)÷(u³)
-  row IDX y = u^(-2), dy/du = -2u^(-3)
-  row STD dy/dx = dy/du × du/dx = -(2)÷((3x+2)³)×3
-  row IDX dy/dx = dy/du × du/dx = -2(3x+2)^(-3)×3
+  row STD [[u=3x+2,y=(1)÷(u²)][du/dx=3,dy/du=-(2)÷(u³)]]
+  row IDX [[u=3x+2,y=u^(-2)][du/dx=3,dy/du=-2u^(-3)]]
+  row STD = -(2)÷((3x+2)³)×3
+  row IDX = -2(3x+2)^(-3)×3
 diff(sin(x)/(1+cos(x)))
   STD (1)÷(cos(x)+1)
   IDX (cos(x)+1)^(-1)
 diff(x*ln(x))
   STD ln(x)+1
   IDX ln(x)+1
-  row STD dv/dx=(1)÷(x)
-  row IDX dv/dx=x^(-1)
-  row STD = x×(1)÷(x)+ln(x)×1
-  row IDX = x×x^(-1)+ln(x)×1
+  row STD [[u=x,v=ln(x)][du/dx=1,dv/dx=(1)÷(x)]]
+  row IDX [[u=x,v=ln(x)][du/dx=1,dv/dx=x^(-1)]]
 diff(ln(x^(2)+1))
   STD (2x)÷(x²+1)
   IDX 2x(x²+1)^(-1)
-  row STD y = ln(u), dy/du = (1)÷(u)
-  row IDX y = ln(u), dy/du = u^(-1)
-  row STD dy/dx = dy/du × du/dx = (1)÷(x²+1)×2x
-  row IDX dy/dx = dy/du × du/dx = (x²+1)^(-1)×2x
+  row STD [[u=x²+1,y=ln(u)][du/dx=2x,dy/du=(1)÷(u)]]
+  row IDX [[u=x²+1,y=ln(u)][du/dx=2x,dy/du=u^(-1)]]
+  row STD = (1)÷(x²+1)×2x
+  row IDX = (x²+1)^(-1)×2x
 diff(5/x+2sqrt(x))
   STD (1)÷(√(x))-(5)÷(x²)
   IDX x^(-(1)÷(2))-5x^(-2)
-  row STD d/dx of 2√(x) = (1)÷(√(x))
-  row IDX d/dx of 2√(x) = x^(-(1)÷(2))
-  row STD d/dx of (5)÷(x) = -(5)÷(x²)
-  row IDX d/dx of 5x^(-1) = -5x^(-2)
+  row STD (d)÷(dx)(2√(x)) = (1)÷(√(x))
+  row IDX (d)÷(dx)(2√(x)) = x^(-(1)÷(2))
+  row STD (d)÷(dx)((5)÷(x)) = -(5)÷(x²)
+  row IDX (d)÷(dx)(5x^(-1)) = -5x^(-2)
 diff((x^(2)+3)/(x-1)^(2))
   STD (-2x-6)÷((x-1)³)
   IDX (-2x-6)(x-1)^(-3)
@@ -120,13 +110,17 @@ diff(sqrt(x)/(x+1))
 diff(1/(x^(2)+1)^(3))
   STD -(6x)÷((x²+1)⁴)
   IDX -6x(x²+1)^(-4)
+  row STD [[u=x²+1,y=(1)÷(u³)][du/dx=2x,dy/du=-(3)÷(u⁴)]]
+  row IDX [[u=x²+1,y=u^(-3)][du/dx=2x,dy/du=-3u^(-4)]]
+  row STD = -(3)÷((x²+1)⁴)×2x
+  row IDX = -3(x²+1)^(-4)×2x
 diff(1/x,x,2)
   STD (2)÷(x³)
   IDX 2x^(-3)
   row STD dy/dx=-(1)÷(x²)
   row IDX dy/dx=-x^(-2)
-  row STD Differentiate again: d²y/dx²=(2)÷(x³)
-  row IDX Differentiate again: d²y/dx²=2x^(-3)
+  row STD d²y/dx²=(2)÷(x³)
+  row IDX d²y/dx²=2x^(-3)
 integrate(1/x^(3))
   STD -(1)÷(2x²)+C
   IDX -(1)÷(2)x^(-2)+C
@@ -138,8 +132,8 @@ integrate(1/sqrt(x))
 integrate(x/(x^(2)+1))
   STD (ln((x²+1)))÷(2)+C
   IDX (ln((x²+1)))÷(2)+C
-  row STD Integral in U: (1)÷(2U)
-  row IDX Integral in U: (1)÷(2)U^(-1)
+  row STD = (1)÷(2)∫(1)÷(u)du
+  row IDX = (1)÷(2)∫u^(-1)du
 integrate(1/(2x+1)^(2))
   STD -(1)÷(2(2x+1))+C
   IDX -(1)÷(2)(2x+1)^(-1)+C
@@ -148,8 +142,12 @@ integrate(1/(2x+1)^(2))
 integrate((x+1)/x^(3))
   STD -(1)÷(x)-(1)÷(2x²)+C
   IDX -x^(-1)-(1)÷(2)x^(-2)+C
-  row STD Partial fractions: (1)÷(x²)+(1)÷(x³)
-  row IDX Partial fractions: x^(-2)+x^(-3)
+  row STD = ∫((1)÷(x²)+(1)÷(x³))dx
+  row IDX = ∫(x^(-2)+x^(-3))dx
+  row STD ∫(1)÷(x²)dx = -(1)÷(x)
+  row IDX ∫x^(-2)dx = -x^(-1)
+  row STD ∫(1)÷(x³)dx = -(1)÷(2x²)
+  row IDX ∫x^(-3)dx = -(1)÷(2)x^(-2)
   row STD = -(1)÷(x)-(1)÷(2x²)+c
   row IDX = -x^(-1)-(1)÷(2)x^(-2)+c
 integrate(e^(-2x))
@@ -160,24 +158,26 @@ integrate(e^(-2x))
 integrate(x*e^(-x))
   STD -(x)÷(e^(x))-(1)÷(e^(x))+C
   IDX -xe^(-x)-e^(-x)+C
-  row STD dv/dx=(1)÷(e^(x))
-  row IDX dv/dx=e^(-x)
-  row STD v=-(1)÷(e^(x))
-  row IDX v=-e^(-x)
-  row STD uv - ∫v(du/dx)dx=x(-(1)÷(e^(x)))-∫(-(1)÷(e^(x)))dx
-  row IDX uv - ∫v(du/dx)dx=x(-e^(-x))-∫(-e^(-x))dx
+  row STD [[u=x,dv/dx=(1)÷(e^(x))][du/dx=1,v=-(1)÷(e^(x))]]
+  row IDX [[u=x,dv/dx=e^(-x)][du/dx=1,v=-e^(-x)]]
+  row STD = -(x)÷(e^(x))+∫(1)÷(e^(x))dx
+  row IDX = -xe^(-x)+∫e^(-x)dx
   row STD = -(x)÷(e^(x))-(1)÷(e^(x))+c
   row IDX = -xe^(-x)-e^(-x)+c
 integrate(1/(x(x+1)))
   STD ln((x))-ln((x+1))+C
   IDX ln((x))-ln((x+1))+C
-  row STD Partial fractions: (1)÷(x)-(1)÷(x+1)
-  row IDX Partial fractions: x^(-1)-(x+1)^(-1)
+  row STD = ∫((1)÷(x)-(1)÷(x+1))dx
+  row IDX = ∫(x^(-1)-(x+1)^(-1))dx
+  row STD ∫(1)÷(x)dx = ln((x))
+  row IDX ∫x^(-1)dx = ln((x))
+  row STD ∫(-(1)÷(x+1))dx = -ln((x+1))
+  row IDX ∫(-(x+1)^(-1))dx = -ln((x+1))
 integrate(3/x^(4)+2x)
   STD x²-(1)÷(x³)+C
   IDX x²-x^(-3)+C
-  row STD ∫(3)÷(x⁴) dx = -(1)÷(x³)
-  row IDX ∫3x^(-4) dx = -x^(-3)
+  row STD ∫(3)÷(x⁴)dx = -(1)÷(x³)
+  row IDX ∫3x^(-4)dx = -x^(-3)
   row STD = x²-(1)÷(x³)+c
   row IDX = x²-x^(-3)+c
 integrate(1/(1+x)^(3))
@@ -188,73 +188,75 @@ integrate(1/(1+x)^(3))
 integrate(x/(1+x^(2))^(2))
   STD -(1)÷(2(x²+1))+C
   IDX -(1)÷(2)(x²+1)^(-1)+C
-  row STD Integral in U: (1)÷(2U²)
-  row IDX Integral in U: (1)÷(2)U^(-2)
-  row STD Integrated: -(1)÷(2U)
-  row IDX Integrated: -(1)÷(2)U^(-1)
+  row STD = (1)÷(2)∫(1)÷(u²)du
+  row IDX = (1)÷(2)∫u^(-2)du
+  row STD = -(1)÷(2u)
+  row IDX = -(1)÷(2)u^(-1)
   row STD = -(1)÷(2(x²+1))+c
   row IDX = -(1)÷(2)(x²+1)^(-1)+c
 integrate(4/(2x-1)^(3))
   STD -(1)÷((2x-1)²)+C
   IDX -(2x-1)^(-2)+C
-  row STD Take out 4: ∫(1)÷((2x-1)³) dx
-  row IDX Take out 4: ∫(2x-1)^(-3) dx
   row STD = -(1)÷((2x-1)²)+c
   row IDX = -(2x-1)^(-2)+c
 integrate(x^(-1/2)+x^(-3/2))
   STD 2√(x)-(2)÷(√(x))+C
   IDX 2√(x)-2x^(-(1)÷(2))+C
-  row STD ∫(1)÷(√(x)) dx = 2√(x)
-  row IDX ∫x^(-(1)÷(2)) dx = 2√(x)
-  row STD ∫(1)÷(x^((3)÷(2))) dx = -(2)÷(√(x))
-  row IDX ∫x^(-(3)÷(2)) dx = -2x^(-(1)÷(2))
+  row STD ∫(1)÷(√(x))dx = 2√(x)
+  row IDX ∫x^(-(1)÷(2))dx = 2√(x)
+  row STD ∫(1)÷(x^((3)÷(2)))dx = -(2)÷(√(x))
+  row IDX ∫x^(-(3)÷(2))dx = -2x^(-(1)÷(2))
   row STD = 2√(x)-(2)÷(√(x))+c
   row IDX = 2√(x)-2x^(-(1)÷(2))+c
 integrate(1/x^(2)-1/x^(3))
   STD -(1)÷(x)+(1)÷(2x²)+C
   IDX -x^(-1)+(1)÷(2)x^(-2)+C
-  row STD ∫(1)÷(x²) dx = -(1)÷(x)
-  row IDX ∫x^(-2) dx = -x^(-1)
-  row STD ∫(-(1)÷(x³)) dx = (1)÷(2x²)
-  row IDX ∫(-x^(-3)) dx = (1)÷(2)x^(-2)
+  row STD ∫(1)÷(x²)dx = -(1)÷(x)
+  row IDX ∫x^(-2)dx = -x^(-1)
+  row STD ∫(-(1)÷(x³))dx = (1)÷(2x²)
+  row IDX ∫(-x^(-3))dx = (1)÷(2)x^(-2)
   row STD = -(1)÷(x)+(1)÷(2x²)+c
   row IDX = -x^(-1)+(1)÷(2)x^(-2)+c
 integrate(x^(2)*e^(-x))
   STD -(x²)÷(e^(x))-(2x)÷(e^(x))-(2)÷(e^(x))+C
   IDX -x²e^(-x)-2xe^(-x)-2e^(-x)+C
-  row STD dv/dx=(1)÷(e^(x))
-  row IDX dv/dx=e^(-x)
-  row STD v=-(1)÷(e^(x))
-  row IDX v=-e^(-x)
-  row STD uv - ∫v(du/dx)dx=x²(-(1)÷(e^(x)))-∫(-(2x)÷(e^(x)))dx
-  row IDX uv - ∫v(du/dx)dx=x²(-e^(-x))-∫(-2xe^(-x))dx
-  row STD dv/dx=(1)÷(e^(x))
-  row IDX dv/dx=e^(-x)
-  row STD v=-(1)÷(e^(x))
-  row IDX v=-e^(-x)
-  row STD uv - ∫v(du/dx)dx=-2x(-(1)÷(e^(x)))-∫((2)÷(e^(x)))dx
-  row IDX uv - ∫v(du/dx)dx=-2x(-e^(-x))-∫(2e^(-x))dx
-  row STD ∫(-(2x)÷(e^(x))) dx = (2x)÷(e^(x))+(2)÷(e^(x))
-  row IDX ∫(-2xe^(-x)) dx = 2xe^(-x)+2e^(-x)
+  row STD [[u=x²,dv/dx=(1)÷(e^(x))][du/dx=2x,v=-(1)÷(e^(x))]]
+  row IDX [[u=x²,dv/dx=e^(-x)][du/dx=2x,v=-e^(-x)]]
+  row STD = -(x²)÷(e^(x))+∫(2x)÷(e^(x))dx
+  row IDX = -x²e^(-x)+∫2xe^(-x)dx
+  row STD [[u=2x,dv/dx=(1)÷(e^(x))][du/dx=2,v=-(1)÷(e^(x))]]
+  row IDX [[u=2x,dv/dx=e^(-x)][du/dx=2,v=-e^(-x)]]
+  row STD = -(x²)÷(e^(x))-(2x)÷(e^(x))+∫(2)÷(e^(x))dx
+  row IDX = -x²e^(-x)-2xe^(-x)+∫2e^(-x)dx
   row STD = -(x²)÷(e^(x))-(2x)÷(e^(x))-(2)÷(e^(x))+c
   row IDX = -x²e^(-x)-2xe^(-x)-2e^(-x)+c
 integrate(1/(x^(2)-1))
   STD (ln(((x-1)÷(x+1))))÷(2)+C
   IDX (ln(((x-1)(x+1)^(-1))))÷(2)+C
+  row STD = ∫((1)÷(2(x-1))-(1)÷(2(x+1)))dx
+  row IDX = ∫((1)÷(2)(x-1)^(-1)-(1)÷(2)(x+1)^(-1))dx
+  row STD ∫(1)÷(2(x-1))dx = (ln((x-1)))÷(2)
+  row IDX ∫(1)÷(2)(x-1)^(-1)dx = (ln((x-1)))÷(2)
+  row STD ∫(-(1)÷(2(x+1)))dx = -(ln((x+1)))÷(2)
+  row IDX ∫(-(1)÷(2)(x+1)^(-1))dx = -(ln((x+1)))÷(2)
   row STD = (ln(((x-1)÷(x+1))))÷(2)+c
   row IDX = (ln(((x-1)(x+1)^(-1))))÷(2)+c
 integrate(1/(x(x+1)^(2)))
   STD ln((x))+(1)÷(x+1)-ln((x+1))+C
   IDX ln((x))+(x+1)^(-1)-ln((x+1))+C
-  row STD Partial fractions: (1)÷(x)-(1)÷(x+1)-(1)÷((x+1)²)
-  row IDX Partial fractions: x^(-1)-(x+1)^(-1)-(x+1)^(-2)
+  row STD = ∫((1)÷(x)-(1)÷(x+1)-(1)÷((x+1)²))dx
+  row IDX = ∫(x^(-1)-(x+1)^(-1)-(x+1)^(-2))dx
+  row STD ∫(1)÷(x)dx = ln((x))
+  row IDX ∫x^(-1)dx = ln((x))
+  row STD ∫(-(1)÷(x+1))dx = -ln((x+1))
+  row IDX ∫(-(x+1)^(-1))dx = -ln((x+1))
+  row STD ∫(-(1)÷((x+1)²))dx = (1)÷(x+1)
+  row IDX ∫(-(x+1)^(-2))dx = (x+1)^(-1)
   row STD = ln((x))+(1)÷(x+1)-ln((x+1))+c
   row IDX = ln((x))+(x+1)^(-1)-ln((x+1))+c
 integrate(1/(4x^(2)))
   STD -(1)÷(4x)+C
   IDX -(1)÷(4)x^(-1)+C
-  row STD Take out (1)÷(4): ∫(1)÷(x²) dx
-  row IDX Take out (1)÷(4): ∫x^(-2) dx
   row STD = -(1)÷(4x)+c
   row IDX = -(1)÷(4)x^(-1)+c
 partfrac((3x+1)/((x-1)(x+2)))

@@ -4,6 +4,7 @@ type at a time: the paper's own numbers (its mark scheme's answers) and others o
 form's question in t against the same one in x; factor( of a product multiplied out; f(ax+b)=f(cx+d) against its roots here.
 
     python3 tests/edxfix5test.py [-v]          (SIM=... another build)"""
+from said import Said
 import math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -79,7 +80,7 @@ passed = 0
 with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex: got = list(ex.map(lambda c: c[1](), C))
 for (name, _, want, no), g in zip(C, got):
     flat = re.sub(r' *\| *', ' ', g)
-    miss = [w for w in want if w not in g and w not in flat] + ['NOT ' + w for w in no if w in g]
+    miss = [w for w in want if w not in Said(g) and w not in flat] + ['NOT ' + w for w in no if w in g]
     passed += not miss
     if V or miss: print('ok  ' if not miss else 'FAIL', name, miss, g[:1200] if miss else '')
 
@@ -87,10 +88,10 @@ for (name, _, want, no), g in zip(C, got):
 R, J = random.Random(int(os.environ.get('SEED', '5'))), []
 r = lambda a, b: R.choice([i for i in range(a, b + 1) if i])
 def cubic(): return 'x^{3}%+dx^{2}%+dx%+d' % (r(-4, 4), r(-9, 9), r(-9, 9))
-def same(t, fs, b):                                          # in t, and in x with every x and t alike
+def same(t, fs, b):                                          # in t, and in x with every x and t alike (wherever a line is broken)
     def run():
-        two = [re.sub(r'[ |]', '', re.sub('[xt]', '#', form(*t, [f.replace('x', v) if f[0] != 'c' else f for f in fs], board=b))) for v in 'xt']
-        return sorted(two[0]) == sorted(two[1]), (t[0], fs, b, two)
+        two = [re.sub(r'[ :]', '', re.sub('[xt]', '#', form(*t, [f.replace('x', v) if f[0] != 'c' else f for f in fs], board=b))) for v in 'xt']
+        return set(re.split('[|,]+', two[0])) == set(re.split('[|,]+', two[1])), (t[0], fs, b, two)
     J.append(run)
 for i in range(4):
     for b in '10':

@@ -14,6 +14,7 @@ Equation > Solver (80K=4x80K^2) lost 9 marks because Working was only behind TOO
     python3 tests/nov0fix3test.py [-v] [--record MAINSIM]     (--record: write the + off hashes from main's sim)
 Prints 'passed N of M'."""
 import hashlib, os, subprocess, sys
+from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -101,9 +102,9 @@ CASES = [
  ('Q13a TOOLS EXE: the Working', Q13A + ' TOOLS EXE', 'KEY ', ['Working: factorthm', 'Put x=-(1)/(2)',
    'f(-1/2)= 4(-(1)/(2))³+8(-(1)/(2))²+11(-(1)/(2))+4=0', 'f(-1/2)=0', 'by the factor theorem this is a factor'], []),
  ('Q18b integrate: the answer and the grey row', Q18B, 'KEY ', ['(1322)/(15)', 'TOOLS: Working'], []),
- ('Q18b TOOLS EXE: the Working', Q18B + ' TOOLS EXE', 'KEY ', ['Working: integrate', 'Integrate term by term',
-   'F(x)=(2(2x+1)^((5)/(2)))/(5)-((2x+1)^((3)/(2)))/(3)',
-   'F(4)-F(0)=((2×9^((5)/(2)))/(5)-(9^((3)/(2)))/(3))-((2)/(5)-(1)/(3))', 'F(b)-F(a)=(1322)/(15)'], []),
+ ('Q18b TOOLS EXE: the Working', Q18B + ' TOOLS EXE', 'KEY ', ['Working: integrate',
+   '(2(2x+1)^((5)/(2)))/(5)-((2x+1)^((3)/(2)))/(3)',
+   '=((2×9^((5)/(2)))/(5)-(9^((3)/(2)))/(3))-((2)/(5)-(1)/(3))', '=(1322)/(15)'], []),
  ('Q7 Show That: Shown, the conjugate, one fraction over 1-2n', Q7, 'KEY EXE', ['Shown', 'Start:',
    'Multiply top and bottom by', '(1-√(2)√(n))/(1-√(2)√(n))', '((2√(2)√(n)+3)(1-√(2)√(n)))/(1-2n)',
    'Expand the top:'], ['Rearrange:']),
@@ -138,9 +139,9 @@ CASES = [
 ]
 CAS = [  # (name, command, must show, must not show): the Working's lines (sim --cas)
  # NOV1FIX3: cos kept with the limit in (mark scheme R1 "explicitly substituting"), each end on its own line
- ('definite integral: the limits put in (sin, 0 to pi)', 'integrate(sin(x),x,0,pi)', ['F(π)=-cos(π)', 'F(0)=-cos(0)', 'F(b)-F(a)= 2'], []),
- ('definite integral: a letter as a limit', 'integrate(x^2+1,x,1,K)', ['F(K)-F(1)=((K³)/(3)+K)-(1+(1)/(3))'], []),
- ('definite integral: e^(2x)', 'integrate(e^(2x),x,0,1)', ['F(1)-F(0)='], []),
+ ('definite integral: the limits put in (sin, 0 to pi)', 'integrate(sin(x),x,0,pi)', ['-cos(π)', '-cos(0)', '= 2'], []),
+ ('definite integral: a letter as a limit', 'integrate(x^2+1,x,1,K)', ['((K³)/(3)+K)-(1+(1)/(3))'], []),
+ ('definite integral: e^(2x)', 'integrate(e^(2x),x,0,1)', ['=(e²)/(2)-(1)/(2)'], []),
  ('factor theorem: a whole number', 'factorthm(x^3-7x+6,1)', ['f(1)= (1)', '-7(1)+6=0', 'by the factor theorem'], []),
  ('factor theorem: not a factor', 'factorthm(x^3+2x+3,2)', ['f(2)= (2)', '+2(2)+3=15', 'Not 0, so not a factor'], []),
  ('Show That: rationalise 1/(3+sqrt2)', 'showthat(1/(3+sqrt(2)),(3-sqrt(2))/7)', ['Multiply top and bottom by (3-√(2))/(3-√(2))',
@@ -154,10 +155,10 @@ def one(c):
     return c, text(run(keys, van)[0], since)
 with ThreadPoolExecutor(16) as ex:
     for (name, keys, since, want, lack), t in ex.map(one, CASES):
-        miss = [w for w in want if w not in t] + ['NOT ' + w for w in lack if w in t]
+        miss = [w for w in want if w not in Said(t)] + ['NOT ' + w for w in lack if w in t]
         check(name, not miss, '%s\n     drawn: %s' % (miss, t[:600]))
     for (name, cmd, want, lack), t in zip(CAS, ex.map(lambda c: cas(c[1]), CAS)):
-        miss = [w for w in want if w not in t] + ['NOT ' + w for w in lack if w in t]
+        miss = [w for w in want if w not in Said(t)] + ['NOT ' + w for w in lack if w in t]
         check('cas: ' + name, not miss, '%s\n     got: %s' % (miss, t[:600]))
     ref = dict(l.rstrip('\n').split('|') for l in open(VFILE)) if os.path.exists(VFILE) else {}
     for (n, k), (log, h) in zip(VAN, ex.map(lambda v: run(v[1], True), VAN)):

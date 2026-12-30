@@ -16,6 +16,7 @@
    MANY; + off: no Inverse / Composite in TOOLS; Casio's Sketch > Inverse kept.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,7 +93,7 @@ CAS = [  # (name, command, vanilla, must contain, must not contain)
 ]
 for name, cmd, van, want, bad in CAS:
     out = cas(cmd, van)
-    miss = [w for w in want if w not in out] + ['NOT ' + b for b in bad if b in out]
+    miss = [w for w in want if w not in Said(out)] + ['NOT ' + b for b in bad if b in out]
     check('cas ' + name, not miss, ('missing %r in\n%s' % (miss, out)) if miss else '')
 
 # ---- 2. key scripts --------------------------------------------------------------------------------------------
@@ -181,7 +182,7 @@ for (name, keys, van, app, want, bad), (h, ppm, text) in zip(SCREENS, res):
     last = text[text.rfind('KEY '):] if 'KEY ' in text else text
     shown = '\n'.join(l.split(' ', 3)[3] for l in last.split('\n') if l.startswith('TEXT ') and len(l.split(' ', 3)) > 3)
     shown = re.sub(r'\\x([0-9a-f]{2})', lambda m: chr(int(m.group(1), 16)), shown)
-    miss = [w for w in want if w not in shown] + ['NOT ' + b for b in bad if b in shown]
+    miss = [w for w in want if w not in Said(shown)] + ['NOT ' + b for b in bad if b in shown]
     check('keys ' + name, not miss, ('%s; drawn: %r' % (miss, shown[:500])) if miss else '')
     got[name] = h
     try:

@@ -218,8 +218,8 @@ Z2 = HT + ' DOWN OK 1 2 DOWN OK 2 DOWN DOWN 1 EXE 1 EXE 5 EXE 1 0 EXE 4 EXE 1 0 
 # binomtest() typed, searched by its own name (with #14, SIGNIFICAN lists the Hypothesis Test screen first): its Working's last row
 BTT = ('HOME OK SHIFT CATALOG FRAC COS 8 9 7 DIV SQUARE MUL DIV EXE 2 1 COMMA 2 5 COMMA 0 DOT 7 COMMA'
        ' 0 DOT 0 2 5 COMMA 3 EXE TOOLS 5')      # 5 Show Working (crif1: TOOLS opens on it after a result)
-def last_work(want):
-    return lambda w: [] if w and w[-1] == want else ['last Working row %r' % (w[-1] if w else None)]
+def last_work(want):                # (V210WORKING: under it only the answer as Calculate shows it)
+    return lambda w: [] if want in w[-2:] else ['last Working row %r' % (w[-1] if w else None)]
 
 # G10: the binomial results have the comparison row above the decision, so their sentence is one row lower;
 # G13: so have the 1-Sample Z results (z against the critical value), D4. V4: the binomial results give the

@@ -3890,21 +3890,24 @@ static bool solve_execute(void)
     res_first = 0;
     m2_free(work_q);
     work_q = m2_new(NULL, 0, false);
-    if(work_q) {                            /* the Working's first row: the question's first given ("Curve y=x³-3x²...") */
+    if(work_q) {                            /* the Working's first row: what was given ("Curve y=x³-3x²..., x=2") */
         cursor_t c = { work_q, 0 };
         int k = 0;                          /* (the first given that is filled in) */
         while(k < form->nf && !fv[k]) k++;
-        if(solve_t == XS_SUVAT || solve_t == XS_TRIANGLE)       /* V210FIND: these name every value given, as the Formula Solver's did */
+        if(k < form->nf)                    /* (V210WORKING: every type names its values, as long as they are two lines or so) */
             for(bool first = true; k < form->nf; k++) {
                 if(!fv[k]) continue;
+                if(!first && work_q->n + (int)strlen(form->f[k].name) + fv[k]->n > 75) { m2_insert_string(&c, ", ..."); break; }
                 if(!first) m2_insert_string(&c, ", ");
                 first = false;
-                m2_insert_string(&c, form->f[k].name);
-                m2_insert_expr(&c, fv[k]);
+                m2_insert_string(&c, board_fixes() ? fname(&form->f[k]) : form->f[k].name);
+                expr_t *val = m2_copy(fv[k], NULL, 0);
+                if(val && os_extras && m2_lower) shown_letters(val);       /* (k typed as K is k, as the lines have it) */
+                m2_insert_expr(&c, val ? val : fv[k]);
+                m2_free(val);
                 char const *u = unit_of(&form->f[k]);
                 if(u && !strcmp(u, DEG)) m2_insert_string(&c, DEG);
             }
-        else if(k < form->nf) { m2_insert_string(&c, board_fixes() ? fname(&form->f[k]) : form->f[k].name); m2_insert_expr(&c, fv[k]); }
         else m2_insert_string(&c, form->title);
     }
     return true;
@@ -4387,7 +4390,7 @@ static bool run_cmd(char const *cmd)
     cas_keep_ans = true;
     cas_show_paren = which >= X_VANGLE;     /* HOMES2: (1, 2, 3), not braces, in the Working */
     cas_show_lower = which >= X_DIVA && !caps() && which != X_IFORM;    /* ... and its letters as on the Result (w, k; the lines' L, M stay) */
-    cas_work_lower = os_extras && m2_lower && (which == X_SIMULT || de_small());      /* CRITCALCFIX: ... and y small, as it was typed (the others' letters are their own: L, M, dN/dT) */
+    cas_work_lower = os_extras && m2_lower && (which == X_SIMULT || which == X_ISUB || which == X_VPAR || de_small());      /* CRITCALCFIX: ... and y small, as it was typed (the others' letters are their own: L, M, dN/dT) */
     int ang = ev_angle;
     if(which == X_VANGLE) ev_angle = ANGLE_DEG;      /* EDXFIX5: its rows and its Working are in degrees (the command follows Angle) */
     bool ok = which == X_LINES ? lines_line(&code) : which == X_AREA ? area_line(&code) : which == X_SIMULT ? simult_line(out, &code) : cas_line(cmd, out, &code);
@@ -4531,7 +4534,7 @@ static bool run_cmd(char const *cmd)
                 if(ang) res_unit = DEG;
                 if(e && l && l[0] && strlen(l) <= 18 && expr_width(e) + 16 * (int)strlen(l) + 30 <= 360) add_row(l, e);
                 else if(e) { if(l && l[0]) add_wrapped(l, true); add_row("", e); }
-                else if(cas_work_txt(i)[0] && (strchr(cas_work_txt(i), 1) || (which == X_SHOW && (cas_work_asis(i) || has_bar(i)))) && nrows < MAXR - 1) {
+                else if(cas_work_txt(i)[0] && (cas_work_kind(i) == WK_LET || strchr(cas_work_txt(i), 1) || (which == X_SHOW && (cas_work_asis(i) || has_bar(i)))) && nrows < MAXR - 1) {
                     /* NOV1FIX3: and Show That's lines with values in them (F(pi/2)-F(0)=(...)-(...)) */
                     /* NOV0FIX3: a taught line (Multiply top and bottom by (1-√2√n)/(1-√2√n)) in maths, as the others */
                     if(l && l[0]) add_wrapped(l, true);
@@ -5365,6 +5368,7 @@ static int label_w(char const *s)
 /* row r (exact or decimal as FORMAT shows it) as one expression: its label, the value, its unit */
 static expr_t *row_expr(row_t const *r, expr_t const *e)
 {
+    if(!r->lab[0] && e && (e->step & 0x3f) == WK_LET) return m2_copy(e, NULL, 0);      /* u, v and their derivatives: a table */
     expr_t *s = m2_new(NULL, 0, false);
     if(!s) return NULL;
     cursor_t c = { s, 0 };
@@ -5503,6 +5507,7 @@ static void result_layout(void)
         if(!s) continue;
         rl_pool[rl_npool++] = s;
         m2_set_small(s);
+        if(i >= head && fg == EQ_BLUE && !s->step && s->n && !(s->it[s->n - 1].kind == IT_CHAR && s->it[s->n - 1].code == ':')) s->step = WK_NOTE;     /* a remark ("Best fit: R cos(x+a)") is no step: one line */
         wvline_t L[12];
         int n = wv_wrap(s, L, 0, 12, RES_W);
         for(int k = 0; k < n && rl_n < RL_MAX; k++) rl[rl_n++] = (rline_t){ i, 2, wv_line_h(&L[k]), 0, 0, L[k], i < head ? OS_BLACK : fg };
@@ -5551,10 +5556,12 @@ static void draw_result(void)
 }
 static int rl_high(int i) { return rl[i].h; }
 static read_page_t res_page(void) { return (read_page_t){ rl_n, VALUE_Y, VALUE_Y + WINDOW + 2, rl_high, false }; }
+static bool res_kept;                   /* only its place has changed: the lines are there already (laying them out is a third of a DOWN) */
 static void draw_result_(void)
 {
     xblank();
-    result_layout();
+    if(!res_kept || !rl_n) result_layout();
+    res_kept = false;
     read_page_t const pg = res_page();
     int const last = read_last(&pg);
     if(res_first > last) res_first = last;
@@ -5875,12 +5882,14 @@ static bool result_screen(void)
             static popitem_t const it[2] = { { "Show Working", NULL, 0 }, { "Solve It", NULL, 0 } };
             static popitem_t const itd[2] = { { "Show Working", NULL, 0 }, { "Draw", NULL, 0 } };      /* PFIX2 */
             bool drw = (which == X_INVERSE || which == X_COMPOSE) && draw_x;
+            res_kept = true;                /* (behind the popup, and after it) */
             int r = popup_list("Tools", drw ? itd : it, drw || (is_formed() && f_ok) ? 2 : 1, 0, draw_result);
+            res_kept = r < 0;
             if(r == 0) show_work();
             if(r == 1 && drw) { make_draw(); return false; }
             if(r == 1) { want_solve = true; return false; }
         }
-        else if(k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN) { read_page_t const pg = res_page(); res_first = read_key(&pg, k, res_first); }
+        else if(k == K_UP || k == K_DOWN || k == K_PGUP || k == K_PGDOWN) { read_page_t const pg = res_page(); res_first = read_key(&pg, k, res_first); res_kept = true; }
         else if(k == K_LEFT && res_hx > 0) res_hx -= 24;           /* UX9: a headline wider than the screen */
         else if(k == K_RIGHT && res_hx < res_hmax) res_hx += 24;
     }

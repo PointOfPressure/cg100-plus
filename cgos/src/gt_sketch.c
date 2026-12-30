@@ -643,19 +643,6 @@ static struct { int fi, col, kind, k; bool normal, xset; double t, xv, y; } tg;
 static double tg_x, tg_y, tg_m;
 static bool tg_up, tg_ok, tg_pt;
 /* V1GRAPH: a row as the Function tab shows it (Lowercase Letters: y, t), into the Working's first line */
-void shown_letters(expr_t *e)
-{
-    if(!e) return;
-    uint16_t was = 0;                   /* (a letter is changed after the next one is read: AD is a and d, not a word's D) */
-    for(int i = 0; i < e->n; i++) {
-        item_t *t = &e->it[i];
-        uint16_t k = t->kind == IT_CHAR ? m2_shown_code(e, i) : 0;
-        if(was) t[-1].code = was;
-        was = k;
-        shown_letters(t->a); shown_letters(t->b); shown_letters(t->c); shown_letters(t->d);
-    }
-    if(was) e->it[e->n - 1].code = was;
-}
 static void insert_shown(cursor_t *c, expr_t const *e)
 {
     expr_t *k = m2_copy(e, NULL, 0);

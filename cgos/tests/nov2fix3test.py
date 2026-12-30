@@ -5,6 +5,7 @@ Search words are typed as letter keys (A=XTT ... Z=0, space=DOT).
     python3 tests/nov2fix3test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
+from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -126,12 +127,12 @@ def main():
                                                 ('DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE', False, 'equation'), ('1 ' + S('closest'), True, 'os')]))
     for (n, k, a, w, x), log, wl in zip(jobs, logs, wlogs):
         t = text(log)
-        miss = [s for s in a if s not in t]
+        miss = [s for s in a if s not in Said(t)]
         bad = [s for s in x if s in t]
         check(n, not miss and not bad, 'missing %r unwanted %r in %r' % (miss, bad, t[:400]))
         if w:
             wk = work(wl)
-            wmiss = [s for s in w if s not in wk]
+            wmiss = [s for s in w if s not in Said(wk)]
             check(n + ' [Working]', not wmiss, 'missing %r in %r' % (wmiss, wk[:600]))
     for q, want in FIRST:
         rows = search_rows(slog[q])

@@ -1,6 +1,10 @@
 # v210work: what a teacher wants to see. Written before the code (26 Dec 2026); each sum is a test (v210workingtest.py).
 # "> command", then its Working, line by line. The test leaves out spaces, and brackets around one number or letter.
 # a/b is a fraction, ^ a power. A line in the table is never changed to fit the code without the reason beside it.
+# Changed by V210WORKING (30 Dec 2026), each read again: a rule's name is a line of its own with u, v, du/dx, dv/dx one by one (they are its
+# table); d/dx is a fraction; the formula with the values in it is worked out once ("x²cos(x)+2xsin(x)", not "x²×cos(x)+sin(x)×2x"); what is
+# still to be integrated is written as the integral it is; the last line has u put back; "In one function" and a doubled "x = e³" are gone
+# where they said the line before again.
 
 ## GCSE: linear equations
 > solve(2x+3=11)
@@ -109,6 +113,7 @@ Factorise: ((x-3)(x+3))/(x+3)
 Cancel x+3: x-3
 > partfrac((1)/((x+1)(x+2)))
 Factorise: (x+1)(x+2)
+(1)÷((x+1)(x+2)) = (A)÷(x+1)+(B)÷(x+2)
 Multiply by the bottom: 1 = A(x+2)+B(x+1)
 Put x = -1: 1 = A, so A = 1
 Put x = -2: 1 = -B, so B = -1
@@ -116,76 +121,100 @@ Put x = -2: 1 = -B, so B = -1
 ## Differentiate
 > diff(x^(3)+2x)
 Differentiate term by term
-d/dx of x^3 = 3x^2
-d/dx of 2x = 2
+(d)÷(dx)(x³) = 3x²
+(d)÷(dx)(2x) = 2
 > diff(sqrt(x))
-Write as a power: x^(1/2)
-Times the power, then 1 less: 1/2x^(-1/2)
+Write as a power
+y = x^((1)÷(2))
+Times the power, then 1 less
+= (1)÷(2)x^((-(1)÷(2)))
 > diff(x^(2)sin(x))
-Product rule: u= x^2
-v= sin(x)
-du/dx= 2x
-dv/dx= cos(x)
-u dv/dx + v du/dx
-= x^2×cos(x)+sin(x)×2x
+Product rule
+u=x²
+v=sin(x)
+du/dx=2x
+dv/dx=cos(x)
+Put in
+= u(dv)÷(dx)+v(du)÷(dx)
+= x²cos(x)+2xsin(x)
 > diff((x)/(x+1))
-Quotient rule: u= x
-v= x+1
-du/dx= 1
-dv/dx= 1
-(v du/dx - u dv/dx)/v²
-= ((x+1)×1-x×1)/((x+1)^2)
+Quotient rule
+u=x
+v=x+1
+du/dx=1
+dv/dx=1
+Put in
+= (v(du)÷(dx)-u(dv)÷(dx))÷(v²)
+= (x+1-x)÷((x+1)²)
 > diff((3x+1)^(5))
-Chain rule: u= 3x+1
-du/dx= 3
-y = u^5, dy/du = 5u^4
-dy/dx = dy/du × du/dx = 5(3x+1)^4×3
+Chain rule
+u=3x+1
+y=u⁵
+du/dx=3
+dy/du=5u⁴
+Multiply, and put u back
+= 5(3x+1)⁴×3
 > diff(e^(2x))
-Chain rule: u= 2x
-du/dx= 2
-y = e^u, dy/du = e^u
-dy/dx = dy/du × du/dx = e^(2x)×2
+Chain rule
+u=2x
+y=e^(u)
+du/dx=2
+dy/du=e^(u)
+Multiply, and put u back
+= e^(2x)×2
 > diff(ln(x^(2)+1))
-Chain rule: u= x^2+1
-du/dx= 2x
-y = ln(u), dy/du = 1/u
-dy/dx = dy/du × du/dx = 1/(x^2+1)×2x
+Chain rule
+u=x²+1
+y=ln(u)
+du/dx=2x
+dy/du=(1)÷(u)
+Multiply, and put u back
+= (1)÷(x²+1)×2x
 
 ## Integrate
 > integrate(x^(2)+3x)
-Integrate term by term
-∫x^2 dx = x^3/3
-∫3x dx = 3x^2/2
-= x^3/3+3x^2/2+c
+Integrate each term
+∫x²dx = (x³)÷(3)
+∫3xdx = (3x²)÷(2)
+= (x³)÷(3)+(3x²)÷(2)+c
 > integrate(x^(2),x,0,3)
 Add 1 to the power, divide by the new power
-F(x)= x^3/3
-F(3)-F(0)=9-0
-F(b)-F(a)= 9
+F(x)=(x³)÷(3)
+= 9-0
+F(b)-F(a)=9
 > integrate(x*e^(x))
-By parts: u= x
-dv/dx= e^x
-du/dx= 1
-v= e^x
-uv - ∫v(du/dx)dx = xe^x-∫(e^x)dx
-= xe^x-e^x+c
+By parts
+u=x
+dv/dx=e^(x)
+du/dx=1
+v=e^(x)
+= xe^(x)-∫e^(x)dx
+Integrate
+= xe^(x)-e^(x)+c
 > integrate(ln(x))
-By parts: u= ln(x)
-dv/dx= 1
-du/dx= 1/x
-v= x
-uv - ∫v(du/dx)dx = xln(x)-∫(1)dx
+By parts
+u=ln(x)
+dv/dx=1
+du/dx=(1)÷(x)
+v=x
+= xln(x)-∫dx
+Integrate
 = xln(x)-x+c
 > integrate(2x(x^(2)+1)^(4))
-Take out 2: ∫x(x^2+1)^4 dx
-Substitution: u= x^2+1
-du/dx= 2x
-Integral in u: u^4/2
-Integrated: u^5/10
-= (x^2+1)^5/5+c
+Substitution
+u=x²+1
+du/dx=2x
+= ∫u⁴du
+Integrate
+= (u⁵)÷(5)
+Put u back
+= ((x²+1)⁵)÷(5)+c
 > integrate(sin(x)^(2))
-Identity: 1/2-cos(2x)/2
-= x/2-sin(2x)/4+c
+Use an identity
+cos(2x) = 1-2sin²(x)
+= ∫((1)÷(2)-(cos(2x))÷(2))dx
+Integrate
+= (x)÷(2)-(sin(2x))÷(4)+c
 
 # (2^x = 10 and ln x = 3 end with "Exactly one solution", as every equation of logs and powers has since 1.0.1)
 # (y+6 = 7: the letters first, as simult( has written it since critcalcfix; [[4,-2][-3,1]] is a drawn matrix)
@@ -195,9 +224,8 @@ Take ln of both sides: ln(2^x) = ln(10)
 The power comes to the front: xln(2) = ln(10)
 Exactly one solution: x = ln(10)/ln(2)
 > solve(ln(x)=3)
-Undo the log: x = e^3
-x = e^3
-Exactly one solution: x = e^3
+Undo the log: x=e³
+Exactly one solution: x=e³
 > simult(2x+Y=7,x-Y=2)
 (1) 2x+y = 7
 (2) x-y = 2
@@ -208,9 +236,8 @@ y+6 = 7
 y = 1
 > trigsolve(2sin(x)=1,x,0,360)
 Every root in 0≤x≤360
-In one function: 2sin(x)-1 = 0
-So sin(x) = 1/2
-sin(x) = 1/2: principal value x = 30°
+So sin(x) = (1)÷(2)
+sin(x) = (1)÷(2): principal value x = 30°
 The others: 180° minus it; add or take away 360°
 In the range: x = 30, 150
 > mdet(((1,2),(3,4)))

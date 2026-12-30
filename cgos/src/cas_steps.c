@@ -2,6 +2,7 @@
    A line is built from pieces (b0, bs, bv, bw); one that doesn't fit is not written, and the lines after it neither. */
 #include "cas_steps.h"
 #include "matrix.h"
+#include "working.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -234,6 +235,7 @@ bool cas_steps_linear(cx a, int v, char const *src, cx ans)
 static void nm_of(int v, char *nm)
 {
     if(v >= 0 && v < 26) { nm[0] = cas_letter(v); nm[1] = 0; }
+    else if(v == S_F0 + 14 || v == S_F0 + 13) strcpy(nm, v == S_F0 + 14 ? "u" : "w");      /* cas_int.c's own letters */
     else strcpy(nm, v == S_THETA ? "\xe6\x47" : "x");
 }
 
@@ -621,42 +623,119 @@ void cas_steps_cancel(cx a, cx r)
     (void)ok_;
 }
 
-/* different brackets of the first degree: 1 = A(x+2)+B(x+1), then x = -1 and x = -2 */
+/* a fraction as A/(x+1) + B/(x+2): multiplied by the bottom, then an x that leaves one letter alone, or the numbers in front of one power. A bracket squared
+   has two letters, a quadratic without roots Bx+C. A top of too high a degree is divided first */
+static cx bterm2(cx P, int k, int v) { return k ? c_mul(P, c_sym(v)) : P; }
 static bool partfrac(cx a, int v, cx r)
 {
-    cx n, d, con, fac[4], c[9];
-    int mult[4];
+    enum { MAXL = 5 };
+    cx n, d, con, fac[4], c[9], cn[9];
+    int mult[4], nl = 0, dn, dd, nf;
+    struct { cx P, over; int up; bool open; cx val; } L[MAXL];      /* a letter: what stands beside it once multiplied out, its bracket, x in front of it */
     top_bottom(a, &n, &d);
     if(v < 3) return false;
-    int dn = cas_poly(n, v, c, 8), dd = cas_poly(cas_expand(d), v, c, 8), nf = cas_factor_list(cas_expand(d), v, &con, fac, mult, 4);
-    if(nf < 2 || nf > 3 || dd != nf || (dn < 0 && !c_free_of(n, v)) || dn >= dd || cas_has_letter(con)) return false;
-    (void)r;
-    b0();
-    bv(n); bs(" = ");
-    cx rest[3], val[3], root[3];
-    for(int i = 0; i < nf; i++) {
-        if(mult[i] != 1 || cas_poly(fac[i], v, c, 1) != 1 || cas_has_letter(c[0]) || cas_has_letter(c[1])) return false;
-        root[i] = S(c_neg(c_div(c[0], c[1])));
-        rest[i] = con;
-        for(int j = 0; j < nf; j++) if(j != i) rest[i] = c_mul(rest[i], fac[j]);
-        char A[3] = { (char)('A' + i), 0, 0 };
-        if(i) bs("+");
-        bs(A);
-        if(nf == 2 && c_is(con, 1)) { bs("("); bv(rest[i]); bs(")"); } else bv(rest[i]);
-    }
-    if(!bw("Multiply by the bottom:")) return false;
+    n = cas_expand(n);
+    dn = cas_poly(n, v, c, 8); dd = cas_poly(cas_expand(d), v, c, 8);
+    nf = cas_factor_list(cas_expand(d), v, &con, fac, mult, 4);
+    if(dn < 0 && !c_free_of(n, v)) return false;
+    if(dn < 0) dn = 0;
+    if(nf < 1 || dd < 2 || cas_has_letter(con)) return false;
     char nm[4];
     nm_of(v, nm);
-    for(int i = 0; i < nf; i++) {
-        char A[3] = { (char)('A' + i), 0, 0 };
-        cx nv = S(cas_subst(n, v, root[i])), k = S(cas_subst(rest[i], v, root[i]));
-        val[i] = S(c_div(nv, k));
-        b0(); bs("Put "); bs(nm); bs(" = "); bv(root[i]); bs(": "); bv(nv); bs(" = ");
-        if(c_is(k, -1)) bs("-"); else if(!c_is(k, 1)) bsigned(k);
-        bs(A); bs(", so "); bs(A); bs(" = "); bv(val[i]);
-        if(!bw("")) return false;
+    if(dn >= dd) {                                      /* what goes in whole: r's own terms that are no fraction */
+        cx q = ZERO;
+        for(int i = 0; i < (c_type(r) == C_ADD ? c_n(r) : 1); i++) { cx t = c_type(r) == C_ADD ? c_arg(r, i) : r; if(cas_poly(t, v, c, 8) >= 0 || c_free_of(t, v)) q = c_add(q, t); }
+        cas_error = 0;
+        cx rem = cas_expand(c_sub(n, c_mul(q, d)));
+        if(c_is(q, 0) || cas_poly(rem, v, c, 8) >= dd) return false;
+        b0(); bv(a); bs(" = "); bsum(q); bs("+\x01"); bv(rem); bs("\x02"); bv(d); bs("\x03");
+        if(!bw("Divide first:")) return false;
+        n = rem;
     }
-    return true;
+    for(int i = 0; i < nf; i++) {
+        int const deg = cas_poly(fac[i], v, c, 2);
+        if(deg < 1 || deg > 2 || cas_has_letter(c[0]) || cas_has_letter(c[1]) || (deg == 2 && mult[i] > 1)) return false;
+        for(int m = 1; m <= mult[i]; m++) {
+            cx P = con;
+            for(int j = 0; j < nf; j++) P = c_mul(P, c_powi(fac[j], j == i ? mult[j] - m : mult[j]));
+            for(int k = deg - 1; k >= 0; k--) { if(nl == MAXL) return false; L[nl].P = P; L[nl].over = c_powi(fac[i], m); L[nl].up = k; L[nl].open = true; nl++; }
+        }
+    }
+    if(nl < 2) return false;
+    #define A_(i) ((char[]){ (char)('A' + (i)), 0 })
+    b0(); bs("\x01"); bv(n); bs("\x02"); bv(d); bs("\x03 = ");
+    for(int i = 0; i < nl; i++) {
+        if(i) bs("+");
+        bs("\x01"); bs(A_(i));
+        if(L[i].up) { bs(nm); bs("+"); bs(A_(i + 1)); }
+        bs("\x02"); bv(L[i].over); bs("\x03");
+        i += L[i].up;
+    }
+    if(!c_is(con, 1)) { /* (a number in front of the brackets stays with them: 1/(2x²-2) = A/(x-1)+B/(x+1) with the 2 beside the letters) */ }
+    if(!bw("")) return false;
+    b0(); bv(n); bs(" = ");
+    for(int i = 0; i < nl; i++) {
+        if(i) bs("+");
+        if(L[i].up) { bs("("); bs(A_(i)); bs(nm); bs("+"); bs(A_(i + 1)); bs(")"); } else bs(A_(i));
+        if(!c_is(L[i].P, 1)) { if(c_type(L[i].P) == C_ADD || L[i].up) { bs("("); bv(L[i].P); bs(")"); } else bv(L[i].P); }
+        i += L[i].up;
+    }
+    if(!bw("Multiply by the bottom:")) return false;
+    int left = nl;
+    for(int i = 0; i < nl; i++) {                       /* where a bracket is 0 only its highest power's letter is left */
+        if(L[i].up || (i && L[i - 1].up) || (i + 1 < nl && !L[i + 1].up && c_type(L[i + 1].over) == C_POW && !c_cmp(c_arg(L[i + 1].over, 0), c_type(L[i].over) == C_POW ? c_arg(L[i].over, 0) : L[i].over))) continue;
+        cx f = c_type(L[i].over) == C_POW ? c_arg(L[i].over, 0) : L[i].over;
+        cas_poly(f, v, c, 1);
+        cx x = S(c_neg(c_div(c[0], c[1]))), nv = S(cas_subst(n, v, x)), k = S(cas_subst(L[i].P, v, x));
+        L[i].val = S(c_div(nv, k));
+        b0(); bs("Put "); bs(nm); bs(" = "); bsigned(x); bs(": "); bsigned(nv); bs(" = ");
+        if(c_is(k, -1)) bs("-"); else if(!c_is(k, 1)) bsigned(k);
+        bs(A_(i)); bs(", so "); bs(A_(i)); bs(" = "); bsigned(L[i].val);
+        if(!bw("")) return false;
+        cas_work_mark(WK_NOTE, 0);
+        L[i].open = false; left--;
+    }
+    for(int k = 0; k <= dd; k++) cn[k] = ZERO;
+    if(c_free_of(n, v)) cn[0] = n; else cas_poly(n, v, cn, 8);
+    for(int round = 0; left && round < nl; round++) for(int k = dd - 1; k >= 0 && left; k--) {      /* one power with one letter not known yet */
+        int who = -1, many = 0;
+        cx co[MAXL], sum = ZERO;
+        for(int i = 0; i < nl; i++) {
+            cx p[9];
+            for(int j = 0; j < 9; j++) p[j] = ZERO;
+            cx const t = cas_expand(bterm2(L[i].P, L[i].up, v));
+            if(c_free_of(t, v)) p[0] = t; else if(cas_poly(t, v, p, 8) < 0) return false;
+            co[i] = p[k];
+            if(c_is(co[i], 0)) continue;
+            if(L[i].open) { who = i; many++; } else sum = c_add(sum, c_mul(co[i], L[i].val));
+        }
+        if(many != 1) continue;
+        L[who].val = S(c_div(c_sub(cn[k], sum), co[who]));
+        b0(); bs(k ? "Compare the " : "Compare the numbers");
+        if(k) { bv(c_powi(c_sym(v), k)); bs(" terms"); }
+        bs(": "); bsigned(cn[k]); bs(" = ");
+        bool first = true;
+        for(int i = 0; i < nl; i++) {
+            if(c_is(co[i], 0)) continue;
+            bool const neg = below0(co[i]);
+            cx const m = neg ? c_neg(co[i]) : co[i];
+            bs(neg ? "-" : first ? "" : "+");
+            if(!c_is(m, 1)) bv(m);
+            bs(A_(i));
+            first = false;
+        }
+        bs(", so "); bs(A_(who)); bs(" = "); bsigned(L[who].val);
+        if(!bw("")) return false;
+        cas_work_mark(WK_NOTE, 0);
+        L[who].open = false; left--;
+    }
+    #undef A_
+    return !left;
+}
+void cas_steps_split(cx a, int v, cx r)
+{
+    TRY(partfrac(a, v, r))
+    (void)ok_;
 }
 bool cas_steps_own_identity;
 void cas_steps_partfrac(cx a, int v, cx r)
@@ -670,16 +749,78 @@ void cas_steps_partfrac(cx a, int v, cx r)
 
 //--- Differentiating ---------------------------------------------------------------------
 
+/* V210WORKING: a line of a derivative begins with "=" (it is the question's), or with d/dx( ) of the term it is about */
+cx cas_steps_of;
+static void bd(cx a, int v)                 /* d/dx(a) */
+{
+    char nm[4];
+    nm_of(v, nm);
+    bs("\x01" "d\x02" "d"); bs(nm); bs("\x03("); bsigned(a); bs(")");
+}
+static bool bline(void) { bool const ok = bw(""); if(ok) cas_work_mark(WK_LINE, 0); return ok; }
+static void bstart(int v) { b0(); if(cas_steps_of) { bd(cas_steps_of, v); bs(" = "); } else bs("= "); }
+
+void cas_steps_conj(cx n, cx d, cx conj, cx nn, cx dd)
+{
+    cas_work("Multiply top and bottom by", conj);
+    cas_work_mark(WK_STEP, 0);
+    if(cas_error || !nn || !dd) return;
+    char t[60];
+    bool const one = c_is(n, 1), c1 = c_type(conj) == C_ADD, n1 = c_type(n) == C_ADD, d1 = c_type(d) == C_ADD;
+    snprintf(t, sizeof t, "= \x01%s%s\x02%s%s\x03", one ? "" : n1 ? "(\x06" "0)" : "\x06" "0", one ? "\x06" "1" : c1 ? "(\x06" "1)" : "\xa9\x06" "1", d1 ? "(\x06" "2)" : "\x06" "2", c1 ? "(\x06" "1)" : "\xa9\x06" "1");
+    cas_work_text("", t, (cx[]){ n, conj, d }, 3);
+    cas_work_mark(WK_LINE, 0);
+    if(c_is(dd, 1)) return;                 /* (the answer) */
+    cas_work_text("", "= \x01\x06" "0\x02\x06" "1\x03", (cx[]){ nn, dd }, 2);
+    cas_work_mark(WK_LINE, 0);
+}
+void cas_steps_line(cx a, int v) { bstart(v); bsigned(a); bline(); }
 void cas_steps_term(cx t, int v)
 {
     int e0 = cas_error;
-    char nm[4], h[20];
-    nm_of(v, nm);
     cx d = cas_diff(t, v);
-    snprintf(h, sizeof h, "d/d%s of ", nm);
-    b0(); bs(h); bsigned(t); bs(" = "); bv(d);
-    bw("");
+    b0(); bd(t, v); bs(" = "); bsigned(d);
+    bline();
     cas_error = e0;
+}
+/* 4/x³+√x = 4x^(-3)+x^(1/2), when a term has such a power: before the terms are done one by one. of: 0 for a derivative; an integral: 1, or its limits in lim.
+   (1/x stays there: its integral is a log) */
+bool cas_steps_as_powers(cx const *t, int n, int v, bool integral, cx const *lim)
+{
+    int e0 = cas_error, some = 0;
+    char nm[4];
+    nm_of(v, nm);
+    b0();
+    if(integral) {
+        bs("= ");
+        if(lim) { B.r[0] = lim[0]; B.r[1] = lim[1]; B.k = 2; bs("\x06J01"); } else bs("\xe6\xbb");
+        if(n > 1) bs("(");
+    }
+    else if(cas_steps_of) { bv(cas_steps_of); bs(" = "); }
+    else bs("y = ");
+    for(int i = 0; i < n; i++) {
+        cx k = ONE, p = 0;
+        int64_t w;
+        bool plain = true;
+        for(int j = 0; j < (c_type(t[i]) == C_MUL ? c_n(t[i]) : 1); j++) {
+            cx f = c_type(t[i]) == C_MUL ? c_arg(t[i], j) : t[i];
+            if(c_free_of(f, v)) k = c_mul(k, f);
+            else if(c_type(f) == C_POW && c_type(c_arg(f, 0)) == C_SYM && c_free_of(c_arg(f, 1), v) && !p) p = c_arg(f, 1);
+            else plain = false;
+        }
+        if(!plain || !p || (c_integer(p, &w) && (w > 0 || (integral && w == -1)))) { bterm(t[i], !i); continue; }
+        some++;
+        if(below0(k)) { bs("-"); k = S(c_neg(k)); } else if(i) bs("+");
+        if(!c_is(k, 1)) bv(k);
+        bs(nm); bs("\x04"); bv(p); bs("\x03");
+    }
+    if(integral) { if(n > 1) bs(")"); bs("d"); bs(nm); }
+    if(some && !B.bad) {
+        cas_step("Write as a power", 0);
+        bline();
+    }
+    cas_error = e0;
+    return some;
 }
 void cas_steps_power(cx a, int v)
 {
@@ -697,12 +838,19 @@ void cas_steps_power(cx a, int v)
     int64_t w;
     nm_of(v, nm);
     if(!c_integer(n, &w) || w < 0) {
-        b0(); if(!c_is(k, 1)) bsigned(k); bs(nm); bs("\x04"); bv(n); bs("\x03");
-        bw("Write as a power:");
-        b0(); bsigned(S(c_mul(k, n))); bs(nm); bs("\x04"); bv(S(c_sub(n, ONE))); bs("\x03");
+        cas_step("Write as a power", 0);
+        b0(); if(cas_steps_of) { bv(cas_steps_of); bs(" = "); } else bs("y = ");
+        if(!c_is(k, 1)) bsigned(k);
+        bs(nm); bs("\x04"); bv(n); bs("\x03");
+        bline();
+        cas_step("Times the power, then 1 less", WR_POWER_DIFF);
+        bstart(v);
+        cx const kn = S(c_mul(k, n));
+        if(c_is(kn, -1)) bs("-"); else if(!c_is(kn, 1)) bsigned(kn);
+        bs(nm); bs("\x04"); bv(S(c_sub(n, ONE))); bs("\x03");
     }
-    else { b0(); bv(cas_diff(a, v)); }
-    bw("Times the power, then 1 less:");
+    else { cas_step("Times the power, then 1 less", WR_POWER_DIFF); bstart(v); bsigned(cas_diff(a, v)); }
+    bline();
     cas_error = e0;
 }
 void cas_steps_chain(cx a, cx u, int v)
@@ -711,28 +859,53 @@ void cas_steps_chain(cx a, cx u, int v)
     int const ul = S_F0 + 14;           /* a letter nobody types, drawn as the u of the label above it */
     cas_slot_name[14] = "u";
     if(!c_free_of(a, ul)) return;
-    cx U = c_sym(ul), g = cas_subst_expr(a, u, U), dg = cas_diff(g, ul);
-    char nm[4], h[60];
-    char const *const un = "u";
-    nm_of(v, nm);
+    cx U = c_sym(ul), g = cas_subst_expr(a, u, U), dg = cas_diff(g, ul), du = cas_diff(u, v);
     if(!c_free_of(g, v) || cas_error || !dg) { cas_error = e0; return; }
-    snprintf(h, sizeof h, ", dy/d%s = ", un);
-    b0(); bs("y = "); bv(g); bs(h); bv(dg);
-    if(bw("")) {
-        snprintf(h, sizeof h, "dy/d%s = dy/d%s " TIMES " d%s/d%s = ", nm, un, un, nm);
-        b0(); bs(h); bv(cas_subst(dg, ul, u)); bs(TIMES); bv(cas_diff(u, v));
-        bw("");
-    }
+    cas_step("Chain rule", WR_CHAIN);
+    cas_let(v, 4, (char const *const[]){ "u", "y", "du/d@", "dy/du" }, (cx[]){ u, g, du, dg });
+    cas_step("Multiply, and put u back", 0);
+    bstart(v);
+    cx const outer = cas_subst(dg, ul, u);
+    if(c_is(du, 1)) bsigned(outer);
+    else if(c_is(outer, 1)) bsigned(du);
+    else { bsigned(outer); bs(TIMES); if(below0(du) || c_type(du) == C_ADD) { bs("("); bsigned(du); bs(")"); } else bv(du); }
+    bline();
     cas_error = e0;
 }
+/* "x+" and "-" before b, which may be negative itself */
+static void bjoin(cx b, bool minus) { if(below0(b)) { minus = !minus; b = c_neg(b); } if(c_is(b, 0)) return; bs(minus ? "-" : "+"); bv(b); }
 void cas_steps_product(cx u, cx w, int v, bool quot)
 {
     int e0 = cas_error;
     cx du = cas_diff(u, v), dw = cas_diff(w, v);
-    b0(); bs("= ");
-    if(quot) { bs("\x01"); bv(w); bs(TIMES); bv(du); bs("-"); bv(u); bs(TIMES); bv(dw); bs("\x02"); bv(w); bs("\x04" "2\x03\x03"); }
-    else { bv(u); bs(TIMES); bv(dw); bs("+"); bv(w); bs(TIMES); bv(du); }
-    bw("");
+    char nm[4], t[80];
+    nm_of(v, nm);
+    if(quot) {
+        cas_step("Quotient rule", 0);
+        cas_let(v, 4, (char const *const[]){ "u", "v", "du/d@", "dv/d@" }, (cx[]){ u, w, du, dw });
+        cas_step("Put in", 0);
+        snprintf(t, sizeof t, "\x01v\x01" "du\x02" "d%s\x03-u\x01" "dv\x02" "d%s\x03\x02v\x04" "2\x03\x03", nm, nm);
+        bstart(v); bs(t);
+        bline();
+        bstart(v); bs("\x01");
+        cx const p = c_mul(w, du), q = c_mul(u, dw);
+        if(c_is(p, 0)) { if(below0(q)) bv(c_neg(q)); else { bs("-"); bv(q); } }
+        else { bsigned(p); bjoin(q, true); }
+        bs("\x02");
+        int64_t e;
+        if(c_type(w) == C_POW && c_integer(c_arg(w, 1), &e)) bv(c_powi(c_arg(w, 0), 2 * (int)e)); else bv(c_powi(w, 2));
+        bs("\x03");
+    }
+    else {
+        cas_step("Product rule", 0);
+        cas_let(v, 4, (char const *const[]){ "u", "v", "du/d@", "dv/d@" }, (cx[]){ u, w, du, dw });
+        cas_step("Put in", 0);
+        snprintf(t, sizeof t, "u\x01" "dv\x02" "d%s\x03+v\x01" "du\x02" "d%s\x03", nm, nm);
+        bstart(v); bs(t);
+        bline();
+        bstart(v); bsigned(c_mul(u, dw)); bjoin(c_mul(w, du), false);
+    }
+    bline();
     cas_error = e0;
 }
 

@@ -1978,7 +1978,7 @@ static bool e_trig(A)
     /* its own lines already: "In one function", "Factorise" */
     char c[500];
     snprintf(c, sizeof c, "trigsolve(%s,%s,%s,%s)", a[0], v == S_X ? "x" : "theta", a[1], a[2]);
-    bool said = !cmd(c, 0) || na < 1 || row_with("In one function", 0) < cmd_n || row_with("Factorise", 0) < cmd_n || (na == 1 && row_with("tan=sin", 0) < cmd_n);
+    bool said = !cmd(c, 0) || na < 1 || row_with("In one function", 0) < cmd_n || row_with("So ", 0) < cmd_n || row_with("Factorise", 0) < cmd_n || (na == 1 && row_with("tan=sin", 0) < cmd_n);
     cmd_free();
     if(said || !cas_ready()) return trig_roots_named(a);
     E = parse(a[0], 0, &ok);

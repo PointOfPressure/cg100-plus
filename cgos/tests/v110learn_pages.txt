@@ -1,227 +1,132 @@
 == book 44 rows
 T A-level: Booklet
 T Binomial expansion
-T (a+b)
-M ^(n)
-T =a
-T +nC1 a
-M ^(n-1)
-T b+nC2 a
-M ^(n-2)
-T b
-M åÂ
-T +å\x94
-T +nCr a
-M ^(n-r)
-M ^(r)
-T +å\x94+b
-T  for n=1, 2, 3, å\x94
-T nCr=
-M (n!)¹(r!(n-r)!)
-T (1+x)
-T =1+nx+
-M (n(n-1))¹(2!)
-T x
-T +
-M (n(n-1)å\x94(n-r+1))¹(r!)
-T +å\x94 for 
-M (x)
-T <1, 
+T (a+b)^(n)=a^(n)+nC1 a^(n-1)b+nC2 a^(n-2)båÂ+å\x94
+T (a+b)^(n)=a^(n)+nC1 a^(n-1)b+nC2 a^(n-2)båÂ+å\x94+nCr a^(n-r)b^(r)+å\x94+b^(n) for n=1, 2, 3, å\x94
+T +nCr a^(n-r)b^(r)+å\x94+b^(n) for n=1, 2, 3, å\x94
+T nCr=(n!)¹(r!(n-r)!)
+T (1+x)^(n)=1+nx+(n(n-1))¹(2!)xåÂ+å\x94
+T (1+x)^(n)=1+nx+(n(n-1))¹(2!)xåÂ+å\x94+(n(n-1)å\x94(n-r+1))¹(r!)x^(r)+å\x94 for (x)<1, n rational
+T +(n(n-1)å\x94(n-r+1))¹(r!)x^(r)+å\x94 for (x)<1,
 T n rational
 T Arithmetic series
-T SåŞ=
-M (1)¹(2)
-T n(a+l)=
-T n(2a+(n-1)d)
+T SåŞ=(1)¹(2)n(a+l)=(1)¹(2)n(2a+(n-1)d)
 T Geometric series
-M (a(1-r^(n)))¹(1-r)
-T S\x7fS=
-M (a)¹(1-r)
-T  for 
-M (r)
-T <1
+T SåŞ=(a(1-r^(n)))¹(1-r)
+T S\x7fS=(a)¹(1-r) for (r)<1
 T Trigonometry: small angles
 T For small angle æG, measured in radians:
-T sin æGæ±æG,  cos æGæ±1-
-M (æGåÂ)¹(2)
-T ,  tan æGæ±æG
+T sin æGæ±æG,  cos æGæ±1-(æGåÂ)¹(2),  tan æGæ±æG
 T Trigonometric identities
 T sin(Aå¾B)=sin A cos Bå¾cos A sin B
 T cos(Aå¾B)=cos A cos Bå¿sin A sin B
-T tan(Aå¾B)=
-M (tan Aå¾tan B)¹(1å¿tan A tan B)
-T for Aå¾B\x11(k+
-T )æO
+T tan(Aå¾B)=(tan Aå¾tan B)¹(1å¿tan A tan B)
+T for Aå¾B\x11(k+(1)¹(2))æO
 T Differentiation
 T f(x)
 T f'(x)
+T secåÂx
 T tan x
-T sec
 T cosec x
 T \x87cosec x cot x
 T sec x
 T sec x tan x
 T cot x
-T \x87cosec
-M (f(x))¹(g(x))
-M (f'(x)g(x)-f(x)g'(x))¹((g(x))åÂ)
+T \x87cosecåÂx
+T (f(x))¹(g(x))
+T (f'(x)g(x)-f(x)g'(x))¹((g(x))åÂ)
 T Differentiation from first principles
-T f'(x)=lim 
-M (f(x+h)-f(x))¹(h)
-T  as hæ\x910
+T f'(x)=lim (f(x+h)-f(x))¹(h) as hæ\x910
 T Integration
-T æ»u
-M (dv)¹(dx)
-T dx=uv-æ»v
-M (du)¹(dx)
-T dx
-T æ»
-M (f'(x))¹(f(x))
-T dx=ln
-M (f(x))
-T +c
+T æ»u(dv)¹(dx)dx=uv-æ»v(du)¹(dx)dx
+T æ»(f'(x))¹(f(x))dx=ln(f(x))+c
 T æ»f(x)dx
-M (sec x)
-T ln
-M (sin x)
+T ln(sec x)+c
+T ln(sin x)+c
 T Numerical solution of equations
 T Newton-Raphson, for solving f(x)=0:
-T xåŞåÛåÑ=xåŞ-
-M (f(xåŞ))¹(f'(xåŞ))
+T xåŞåÛåÑ=xåŞ-(f(xåŞ))¹(f'(xåŞ))
 T Numerical integration
 T The trapezium rule:
-M (y,a,b)
-T æ±
-T h((yåĞ+yåŞ)+2(yåÑ+yåÒ+å\x94+yåŞåÜåÑ))
-T where h=
-M (b-a)¹(n)
+T æ»[a,b]yd\x90
+T æ±(1)¹(2)h((yåĞ+yåŞ)+2(yåÑ+yåÒ+å\x94+yåŞåÜåÑ))
+T where h=(b-a)¹(n)
 T Mechanics: constant acceleration
-T s=ut+
-T at
-T s=vt-
+T s=ut+(1)¹(2)atåÂ
+T s=vt-(1)¹(2)atåÂ
 T v=u+at
-T s=
-T (u+v)t
-T v
-T =u
-T +2as
+T s=(1)¹(2)(u+v)t
+T våÂ=uåÂ+2as
 T The first four hold for vectors too
 T Probability
 T P(AæÃB)=P(A)+P(B)-P(AæÄB)
 T P(AæÄB)=P(A)©P(B|A)
 T Standard deviation
-M \x86((åQ(x-Â)åÂ)¹(n))
-T =
-M \x86((åQxåÂ)¹(n)-ÂåÂ)
+T \x86((åQ(x-Â)åÂ)¹(n))=\x86((åQxåÂ)¹(n)-ÂåÂ)
 T Discrete distributions
 T Binomial B(n, p):
-T P(X=x)=nCx p
-M ^(x)
-T (1-p)
-M ^(n-x)
+T P(X=x)=nCx p^(x)(1-p)^(n-x)
 T Mean np, variance np(1-p)
 T Sampling distributions
-T For a random sample of n observations 
-T from N(æK, æQ
-T ):
-M (Â-æK)¹((æQ)¹(\x86(n)))
-T  ~ N(0, 1)
+T For a random sample of n observations
+T For a random sample of n observations from N(æK, æQåÂ):
+T from N(æK, æQåÂ):
+T (Â-æK)¹((æQ)¹(\x86(n))) ~ N(0, 1)
 == know 60 rows
 T A-level: Must Know
 T Quadratic equations
-T ax
-M åÂ
-T +bx+c=0 has roots 
-M (\x87bå¾\x86(båÂ-4ac))¹(2a)
+T axåÂ+bx+c=0 has roots (\x87bå¾\x86(båÂ-4ac))¹(2a)
 T Laws of indices
-T a
-M ^(x)
-M ^(y)
-T æ²a
-M ^(x+y)
-T ¹a
-M ^(x-y)
-T (a
-T )
-M ^(xy)
+T a^(x)a^(y)æ²a^(x+y)
+T a^(x)¹a^(y)æ²a^(x-y)
+T (a^(x))^(y)æ²a^(xy)
 T Laws of logarithms
-T x=a
-M ^(n)
-T æÖn=
-M (a,x)
-T  for a>0 and x>0
-T +
-M (a,y)
-T æ²
-M (a,xy)
-T -
-M (a,x¹y)
-T k
-M (a,x^(k))
+T x=a^(n)æÖn=(a,x) for a>0 and x>0
+T (a,x)+(a,y)æ²(a,xy)
+T (a,x)-(a,y)æ²(a,x¹y)
+T k(a,x)æ²(a,x^(k))
 T Coordinate geometry
 T A line with gradient m through (xåÑ, yåÑ):
 T y-yåÑ=m(x-xåÑ)
 T Perpendicular when måÑmåÒ=\x871
 T Sequences
 T Arithmetic: uåŞ=a+(n-1)d
-T Geometric: uåŞ=ar
-M ^(n-1)
+T Geometric: uåŞ=ar^(n-1)
 T Trigonometry
 T In the triangle ABC:
-T Sine rule: 
-M (a)¹(sin A)
-T =
-M (b)¹(sin B)
-M (c)¹(sin C)
-T Cosine rule: a
-T =b
-T +c
-T -2bc cos A
-T Area=
-M (1)¹(2)
-T ab sin C
-T cos
-T A+sin
-T Aæ²1
-T sec
-T Aæ²1+tan
-T A
-T cosec
-T Aæ²1+cot
+T Sine rule: (a)¹(sin A)=(b)¹(sin B)=(c)¹(sin C)
+T Cosine rule: aåÂ=båÂ+cåÂ-2bc cos A
+T Area=(1)¹(2)ab sin C
+T cosåÂA+sinåÂAæ²1
+T secåÂAæ²1+tanåÂA
+T cosecåÂAæ²1+cotåÂA
 T sin 2Aæ²2sin A cos A
-T cos 2Aæ²cos
-T A-sin
-T tan 2Aæ²
-M (2tan A)¹(1-tanåÂA)
+T cos 2Aæ²cosåÂA-sinåÂA
+T tan 2Aæ²(2tan A)¹(1-tanåÂA)
 T Mensuration
 T A circle, radius r, diameter d:
-T C=2æOr=æOd, A=æOr
+T C=2æOr=æOd, A=æOråÂ
 T Pythagoras, c the hypotenuse:
-T c
-T =a
-T +b
-T Trapezium: area=
-T (a+b)h
-T a and b the parallel sides, 
-T h the distance between them
+T cåÂ=aåÂ+båÂ
+T Trapezium: area=(1)¹(2)(a+b)h
+T a and b the parallel sides, h the distance
+T a and b the parallel sides, h the distance between them
+T between them
 T Prism: V=area of cross section©length
-T Sector, angle æG in radians: s=ræG, A=
-T r
-T æG
+T Sector, angle æG in radians: s=ræG, A=(1)¹(2)råÂæG
 T Differentiation
 T Function
 T Derivative
-T x
-T nx
+T x^(n)
+T nx^(n-1)
 T sin kx
 T k cos kx
 T cos kx
 T \x87k sin kx
-M ^(kx)
-T e
-T ke
+T e^(kx)
+T ke^(kx)
 T ln x
-M (1)¹(x)
+T (1)¹(x)
 T f(x)+g(x)
 T f'(x)+g'(x)
 T f(x)g(x)
@@ -230,95 +135,64 @@ T f(g(x))
 T f'(g(x))g'(x)
 T Integration
 T Integral
-M (1)¹(n+1)
-M ^(n+1)
-T +c, n\x11\x871
-M (1)¹(k)
-T sin kx+c
-T \x87
-T cos kx+c
-M (x)
-T ln
-T +c, x\x110
+T (1)¹(n+1)x^(n+1)+c, n\x11\x871
+T (1)¹(k)sin kx+c
+T \x87(1)¹(k)cos kx+c
+T (1)¹(k)e^(kx)+c
+T ln(x)+c, x\x110
 T f(x)+g(x)+c
 T f(g(x))+c
 T Area under a curve, where y\x120:
-M (y,a,b)
+T Area=æ»[a,b]yd\x90
 T Vectors
-M (xi+yj+zk)
-M \x86(xåÂ+yåÂ+zåÂ)
+T (xi+yj+zk)=\x86(xåÂ+yåÂ+zåÂ)
 T Mechanics
 T Weight=mass©g
 T Friction: F\x10æKR
 T Newton's second law: F=ma
-T In a straight line with variable 
+T In a straight line with variable
+T In a straight line with variable acceleration:
 T acceleration:
-T v=
-M (dr)¹(dt)
-T , a=
-M (dv)¹(dt)
-M (dåÂr)¹(dtåÂ)
+T v=(dr)¹(dt), a=(dv)¹(dt)=(dåÂr)¹(dtåÂ)
 T r=æ»v dt, v=æ»a dt
 T Statistics
-T Mean Â=
-M (åQx)¹(n)
-M (åQfx)¹(åQf)
-T Standard Normal, X~N(æK, æQ
-T ):
-M (X-æK)¹(æQ)
-T Z=
+T Mean Â=(åQx)¹(n)=(åQfx)¹(åQf)
+T Standard Normal, X~N(æK, æQåÂ):
+T Z=(X-æK)¹(æQ)
 == gcse 20 rows
 T GCSE: Formulae
 T Perimeter, area and volume
-T Area of a trapezium=
-M (1)¹(2)
-T (a+b)h
-T a and b the parallel sides, 
-T h the distance between them
-T Volume of a prism
-T =area of cross section©length
+T Area of a trapezium=(1)¹(2)(a+b)h
+T a and b the parallel sides, h the distance
+T a and b the parallel sides, h the distance between them
+T between them
+T Volume of a prism=area of cross
+T Volume of a prism=area of cross section©length
+T section©length
 T Circumference of a circle=2æOr=æOd
-M åÂ
-T Area of a circle=æOr
+T Area of a circle=æOråÂ
 T r the radius, d the diameter
 T Quadratic formula
-T The solution of ax
-T +bx+c=0 where a\x110:
-T x=
-M (\x87bå¾\x86(båÂ-4ac))¹(2a)
+T The solution of axåÂ+bx+c=0 where a\x110:
+T x=(\x87bå¾\x86(båÂ-4ac))¹(2a)
 T Pythagoras' Theorem and Trigonometry
-T In a right-angled triangle, 
+T In a right-angled triangle,
+T In a right-angled triangle, c the hypotenuse:
 T c the hypotenuse:
-T a
-T +b
-T =c
-T Right-angled triangle ABC, 
-T sin A=
-M (a)¹(c)
-T , cos A=
-M (b)¹(c)
-T , tan A=
-M (a)¹(b)
+T aåÂ+båÂ=cåÂ
+T Right-angled triangle ABC,
+T Right-angled triangle ABC, c the hypotenuse:
+T sin A=(a)¹(c), cos A=(b)¹(c), tan A=(a)¹(b)
 T In any triangle ABC, sides a, b and c:
-M (a)¹(sin A)
-M (b)¹(sin B)
-M (c)¹(sin C)
-T sine rule: 
-T =
-T cosine rule: a
-T =b
-T +c
-T -2bc cos A
-T Area of triangle=
-T ab sin C
+T sine rule: (a)¹(sin A)=(b)¹(sin B)=(c)¹(sin C)
+T cosine rule: aåÂ=båÂ+cåÂ-2bc cos A
+T Area of triangle=(1)¹(2)ab sin C
 T Compound Interest
-T Total accrued=P(1+
-M (r)¹(100)
-T )
-M ^(n)
-T P the principal amount, 
-T r the interest rate over a given period, 
-T n the number of times it is compounded
+T Total accrued=P(1+(r)¹(100))^(n)
+T P the principal amount, r the interest
+T P the principal amount, r the interest rate over a given period, n the number of times it is compounded
+T rate over a given period, n the number
+T of times it is compounded
 T Probability
 T P(A or B)=P(A)+P(B)-P(A and B)
 T P(A and B)=P(A given B)P(B)

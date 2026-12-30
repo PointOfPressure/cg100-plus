@@ -1,5 +1,6 @@
 /* CG100+: the symbolic core. See cas.h for the model. */
 #include "cas.h"
+#include "working.h"
 #include "elog.h"
 #include "parts.h"
 #include <math.h>
@@ -1540,7 +1541,7 @@ int cas_poly(cx a, int s, cx *c, int max_deg)
 
 //--- Working (K3) ------------------------------------------------------------------------
 
-static struct { char label[72]; cx a; char txt[100]; cx ref[CAS_WORK_REFS]; } work[CAS_WORK_MAX];
+static struct { char label[72]; cx a; char txt[100]; cx ref[CAS_WORK_REFS]; uint8_t kind, rule; } work[CAS_WORK_MAX];
 int cas_nwork;
 #define nwork cas_nwork
 static bool work_asis[CAS_WORK_MAX];        /* NOV0FIX3 */
@@ -1559,6 +1560,7 @@ void cas_work(char const *label, cx a)
     work[nwork].label[i] = 0;
     work[nwork].txt[0] = 0;
     work_asis[nwork] = false;
+    work[nwork].kind = work[nwork].rule = 0;
     work[nwork++].a = cas_work_radians && a ? cas_unit_value(a) : a;
 }
 /* UX4: a line written as taught (Casio text with the marks of cas.h), values in ref[] */
@@ -1570,6 +1572,26 @@ void cas_work_text(char const *label, char const *txt, cx const *ref, int nref)
     for(; txt[i] && i < (int)sizeof work[0].txt - 1; i++) work[nwork - 1].txt[i] = txt[i];
     work[nwork - 1].txt[i] = 0;
     for(int k = 0; k < nref && k < CAS_WORK_REFS; k++) work[nwork - 1].ref[k] = cas_work_radians ? cas_unit_value(ref[k]) : ref[k];
+}
+/* V210WORKING: rows that say what they are (working.h) */
+void cas_work_mark(int kind, int rule) { if(nwork > 0) { work[nwork - 1].kind = (uint8_t)kind; work[nwork - 1].rule = (uint8_t)rule; } }
+int cas_work_kind(int i) { return work[i].kind; }
+int cas_work_rule(int i) { return work[i].rule; }
+void cas_step(char const *name, int rule) { int const n = nwork; cas_work(name, 0); if(nwork > n) cas_work_mark(WK_STEP, rule); }
+void cas_let(int v, int n, char const *const *name, cx const *a)
+{
+    char t[100], nm[3] = "x";
+    int k = 0;
+    if(v == S_THETA) memcpy(nm, "\xe6\x47", 3); else if(v >= 0 && v < 26) nm[0] = cas_letter(v);
+    for(int i = 0; i < n; i++) {
+        for(char const *p = name[i]; *p && k < 90; p++) if(*p == '@') for(char const *q = nm; *q; q++) t[k++] = *q; else t[k++] = *p;
+        if(a[i]) { t[k++] = '='; t[k++] = 6; t[k++] = (char)('0' + i); }
+        t[k++] = '\n';
+    }
+    t[k] = 0;
+    int const w = nwork;
+    cas_work_text("", t, a, n);
+    if(nwork > w) cas_work_mark(WK_LET, 0);
 }
 char const *cas_work_txt(int i) { return work[i].txt; }
 cx cas_work_ref(int i, int k) { return k < CAS_WORK_REFS ? work[i].ref[k] : 0; }

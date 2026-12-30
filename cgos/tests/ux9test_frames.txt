@@ -1,19 +1,19 @@
-second order shm result 1248cc3062987081
-second order shm result, right 1248cc3062987081
-second order shm result, right x3 1248cc3062987081
-second order shm result, down 281d5044cdde21e6
-second order y=x result 86707d0d855f63c9
-second order complex roots f67c20805196b6be
-r form sqrt17 result deg 5adae68f0483a840
-r form sqrt17 result deg, right 5adae68f0483a840
-r form sqrt17 result deg, FORMAT 6b078ed0ef5cd886
-r form sqrt17 result deg, FORMAT right 0584bac15b7462fe
-r form sqrt17 result deg, FORMAT right left 6b078ed0ef5cd886
-r form sqrt17 result rad 2cb577731cd30d8b
-transformation result deg 3551a363dfa3a6ea
-transformation result deg, down e23a5527f3fd3fb9
-induction result 707e768fd91d014d
-induction result, down 576499af0b4856a8
+second order shm result cac560765fdd4857
+second order shm result, right cac560765fdd4857
+second order shm result, right x3 cac560765fdd4857
+second order shm result, down bf8095e04d05e0fc
+second order y=x result a3907f3a01d8c6d2
+second order complex roots 2c406647d651f039
+r form sqrt17 result deg 08e158a55a60939c
+r form sqrt17 result deg, right 08e158a55a60939c
+r form sqrt17 result deg, FORMAT 776a2d853e51c388
+r form sqrt17 result deg, FORMAT right 604420388b8a373e
+r form sqrt17 result deg, FORMAT right left 776a2d853e51c388
+r form sqrt17 result rad 20aa61f9938912e4
+transformation result deg ac2242f0460d86fd
+transformation result deg, down 1717504c19a7d89c
+induction result c7b46a2e5aa1bfe9
+induction result, down c4d9930d496e3ea6
 equation type list b2668128e8893649
 chi two-way observed list 704e1419a8239628
 chi two-way expected list 7f451abeb27095bf
@@ -21,16 +21,16 @@ chi goodness of fit 288e177f0ec325f3
 chi two-way observed list, vanilla 9a043d80d50c7978
 moments setup, vanilla Equation f0678e61edd239ec
 binomial setup (1+x)^1/2 72dffa21b40b0bfc
-binomial result (1+x)^1/2 3f31c644710d49d7
+binomial result (1+x)^1/2 935855b996302720
 binomial setup 45f9098e337dd1ec
-binomial (2+3x)^5 result 65d2c966898e150a
+binomial (2+3x)^5 result 70058aeb5b91ce05
 moments setup 9057b532cc507942
 moments setup, down acca65db1a110339
 equation type list, down 10d8f7eda737ddaf
 equation type list, vanilla f0678e61edd239ec
 chi two-way edit first row 4c163fb251ea275d
 chi two-way typed a9dce34d9f2284f8
-first order sqrt(4-x^2) 5d3be014468c4243
+first order sqrt(4-x^2) 044dfdeaa452eebf
 calculate a+bi roots sqrt3+i 5207cbf7bce9d7d7
-by substitution sqrt(4-x^2) 9fdc638530f1e453
-show that result 33f65ad6be29662f
+by substitution sqrt(4-x^2) e47e277a611a8d5c
+show that result ea434f965aac5a8d

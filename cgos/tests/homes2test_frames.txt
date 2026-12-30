@@ -4,68 +4,68 @@ angle setup 276fea15ab7f9d3a
 angle descriptions a75820caa92aeef6
 angle typing 7450633637e00314
 angle setup filled 26abd843a67c4b26
-angle result e946c13bcf8eff98
-angle result FORMAT baff696b9898bca7
-angle working 15642b48ec3fa760
-angle 2D perpendicular 851a413bd4249437
+angle result f9213d87bb86ae86
+angle result FORMAT ecc075be012ab13d
+angle working 4a58f859a065455a
+angle 2D perpendicular 311eaa8a64f81a8f
 angle missing value f0c09c8fd63293f3
 angle VARIABLE none stored 02a19387bc2f1485
 angle VARIABLE list 524837a3de7aca43
 angle VARIABLE filled dfd77c47249b06b5
 meet setup 8cb3d72836ddfa22
 meet descriptions bf787e14fd5d11cc
-meet result 4a2cfc2e42294543
-meet working 7f10325956b2e150
-meet skew 5d0da469decbed57
-meet parallel c712550c3c0d2451
+meet result b43561af3a5fc119
+meet working 90e4769b36568ccd
+meet skew 150476959b2e8649
+meet parallel 3f592dcdde3190b0
 plane setup a6c6950fe5c22d77
-plane result 23c46c4decf3cd44
-plane working 3c20db99c3c958e9
+plane result 20a9baddf1afb239
+plane working efbbae7fd4bbf851
 distance setup d5d83d53242fba97
-distance result 51979dae139fe719
-distance result FORMAT 52c6d10fd462b52b
+distance result f94cebdca3e2247c
+distance result FORMAT 23e909565a79b577
 triangle setup e52219ca837df8c5
-triangle result e3fadbca494a4e04
-triangle working 1616c642fd69dbb8
+triangle result 48a2e584cbe54fd9
+triangle working 2ce1f390f93d19c7
 matrix editor tools bd1de976518b5fdd
 with letters editor ce3edec92be3d41f
 with letters x typed fe795ed6379b0297
 with letters typing 165d9792eb32f74c
 with letters tools e32c2e765ec9c2ca
-determinant result ec39a5a3278cf541
-determinant working 4f599a3ebacb886a
-inverse result a1a6644aa9443edb
-inverse FORMAT 64014c8c85853ec1
-inverse working 5d88010c2746ce6e
-inverse 3x3 e01a7c4c9d93dc69
-inverse 3x3 FORMAT eba2b599351bd14c
+determinant result cc5574a27a273f53
+determinant working 174ed88872f32ada
+inverse result 4f40072dcb6013db
+inverse FORMAT 4bd3387a77681b87
+inverse working ed83879c4e68c91e
+inverse 3x3 b55ca5531b508e56
+inverse 3x3 FORMAT 33e4c21d4c98a8da
 inverse det 0 d3708e9c6d2b50cb
 with letters not square 91fdaa088b9fecbf
 polynomial tools 422eaf8b0274c807
 divide popup 2619963a59a493b1
 divide x-a setup c7ef7d055afdfa75
 divide x-a descriptions abbee024e3699a66
-divide x-a result 1260068e75f4a734
-divide x-a factor 234a1b2b11e397fe
-divide x-a working c532002bc48d65eb
-divide px+q result 7586058e29b291b6
+divide x-a result 7aa314d424eef9d5
+divide x-a factor f42ac3b569ccf255
+divide x-a working 79b25d39de18f56e
+divide px+q result a9232d6cc55049f2
 divide quadratic setup 88103aff2105f234
-divide quadratic result 930d113bf8551925
+divide quadratic result 278676c2c1d63756
 factor setup 96d5d944560c374f
 factor descriptions efeaab110301d064
-factor yes 16ee685e4ef1879f
-factor no 0ac5b7c941af5d8f
-factor working 4b39c0356e4f4247
+factor yes 9a67316bd65251e6
+factor no eccf3a3647bf6c2d
+factor working 7397647050c0f7ff
 factor missing a 37c783318741147a
 root patterns popup 3e35487980a5b3e1
 roots k setup a48d565e20fb085b
 roots k descriptions 357b23c610ca7f1d
-roots 2 alpha 5e7d2720119f138f
-roots 2 alpha working ed6dd84ef837c19a
-roots alpha+1 3b81f65585f70577
-roots alpha-3 749eda8f1b96cc80
-roots 1 over alpha d970af7a5b1c472c
-roots 1 over alpha working 0c6c58f0ce7a99ff
-roots alpha squared 8e1f4e214666bdf9
-roots alpha squared working 0b01294980107f77
+roots 2 alpha fdeb2aed4dd71eb4
+roots 2 alpha working fa2a5850222fc4c3
+roots alpha+1 3f0af8f02a79955b
+roots alpha-3 a33892dc0b9842b0
+roots 1 over alpha 8f041eba8ea850b8
+roots 1 over alpha working b4cca19ef48424e7
+roots alpha squared 5693585248d13502
+roots alpha squared working 0ca77aa0034bde3a
 simultaneous tools unchanged a52d2aee582506e6

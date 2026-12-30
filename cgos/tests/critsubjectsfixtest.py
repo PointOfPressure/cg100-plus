@@ -164,7 +164,7 @@ if __name__ == '__main__':
         for y in range(48, p.h):
             run = run + 1 if p.at(8, y) == (0, 0, 0) else 0
             best = max(best, run)
-        check('23 a formula on three lines is one bar', best > 60, best)
+        check('23 a formula on three lines is one bar', best > 55, best)          # (three lines of the printed-book letters; 60 with Casio's)
         check('23 e to the x ln(a)', 'xln(a)' in flat(more[2][1]), more[2][1][:300])
         p = Pic(more[3][2])
         ink = max(x for x in range(p.w - 12) for y in range(94, 116) if p.at(x, y) == (0, 0, 0))

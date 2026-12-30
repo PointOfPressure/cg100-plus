@@ -1,6 +1,6 @@
 """V210PERF: what 2.1 brings, timed as v103perfemu.py times the rest: a table of ms from a key to the last change of the panel, on a calculator that has
 everything on it: every part, giac, all subjects' notes, all subjects ticked. v210perftest.py checks the times (v210perftest.txt).
-  v210perfemu.py [word ...] [set=still|dark|oled]      the table
+  v210perfemu.py [word ...] [set=still|dark|oled|rad]  the table
   v210perfemu.py prof SCREEN [KEY-NUMBER] [set=...]    where the time of that key went (v103perfemu.py's profile)
   v210perfemu.py heap [word ...] [set=...]             each screen: the least memory there was between two keys (free, or in parts that would be closed for
                                                        it), and whether a request got nothing
@@ -16,6 +16,7 @@ import v103perfemu as P                                 # noqa: E402
 A = P.A
 CG = os.path.join(HERE, '..')
 P.SETS['oled'] = {'MENUANIM': 0, 'THEME': 22, 'full': 1}
+P.SETS['rad'] = {'MENUANIM': 0, 'ANGLE': 1, 'full': 1}      # (the Workings: in Radian)
 P.SETS['darkanim'] = {'MENUANIM': 1, 'THEME': 23, 'full': 1}
 T = lambda w: ' '.join('DOT' if c == ' ' else c for c in w.upper())
 FIND = lambda w: 'SHIFT CATALOG ' + T(w)
@@ -42,6 +43,9 @@ SCREENS = {
     'Further Maths': (FIND('eigenvalues'), 'EXE DOWN 5 EXE BACK'),
     'numpy': ('POW', 'NEXTTAB'),
     'Off and on': ('1 PLUS 2 EXE SHIFT', 'AC ON'),
+    'Working, by parts': ('1 CATALOG 2 3 XTT SQUARE SIN XTT RPAR RIGHT 0 RIGHT SHIFT 7 EXE TOOLS', '5 DOWN DOWN DOWN DOWN DOWN DOWN UP PGDOWN'),
+    'Working, an identity': ('1 SIN 2 XTT RPAR DIV SIN XTT RPAR PLUS COS 2 XTT RPAR DIV COS XTT RPAR SHIFT LPAR 3', 'EXE TOOLS 5 DOWN DOWN DOWN DOWN DOWN DOWN UP PGDOWN'),
+    'Working, a quadratic': ('1 XTT SQUARE MINUS 5 XTT PLUS 6 SHIFT LPAR 0 EXE TOOLS', '5 DOWN DOWN UP'),
 }
 # what is in each part: the keys to it from HOME, and the one that opens it
 OPENS = {
@@ -53,7 +57,7 @@ OPENS = {
     'CGFONT: a page of Help': (FIND('help') + ' EXE', 'EXE'), 'CGTEST': (FIND('self'), 'EXE'), 'CGCASIO: Graph': ('', '5'), 'CGAPPS: Geometry': ('', 'COMMA'),
     'the search': ('SHIFT', 'CATALOG'),
 }
-SLOW = {'numpy': 4000, 'Off and on': 3000}
+SLOW = {'Working, an identity': 3000, 'numpy': 4000, 'Off and on': 3000}
 
 
 def files():

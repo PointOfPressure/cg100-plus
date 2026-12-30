@@ -10,6 +10,7 @@
    TOOLS > Swap, the other way round, Param Cartesian, dy/dx At T=, Graph Solve integral.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -112,7 +113,7 @@ CAS = [  # (name, command, angle, vanilla, must contain, must not contain)
 ]
 for name, cmd, ang, van, want, bad in CAS:
     out = cas(cmd, ang, van)
-    miss = [w for w in want if w not in out] + ['NOT ' + b for b in bad if b in out]
+    miss = [w for w in want if w not in Said(out)] + ['NOT ' + b for b in bad if b in out]
     check('cas ' + name, not miss, ('missing %s in\n%s' % (miss, out)) if miss else '')
 
 # ---- 3. key scripts -------------------------------------------------------------------------------------------------
@@ -175,7 +176,7 @@ for (name, keys, app, ang, van, want, bad), (h, ppm, text) in zip(SCREENS, res):
     last = text[text.rfind('KEY '):] if 'KEY ' in text else text
     shown = '\n'.join(l.split(' ', 3)[3] for l in last.split('\n') if l.startswith('TEXT ') and len(l.split(' ', 3)) > 3)
     shown = re.sub(r'\\x([0-9a-f]{2})', lambda m: chr(int(m.group(1), 16)), shown)
-    miss = [w for w in want if w not in shown] + ['NOT ' + b for b in bad if b in shown]
+    miss = [w for w in want if w not in Said(shown)] + ['NOT ' + b for b in bad if b in shown]
     check('keys ' + name, not miss, ('%s; drawn: %r' % (miss, shown[:300])) if miss else '')
     got[name] = h
     try:

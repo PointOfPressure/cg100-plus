@@ -66,6 +66,14 @@ static cx fix_constant(cx from, cx rel, int Ys, int xs, cx x0, cx y0, cx k)
     return c_rel(R_EQ, c_arg(rel, 0), cas_expand(cas_subst(c_arg(rel, 1), c_kind(k), c_arg(v, 0))));
 }
 
+/* V210WORKING: one side integrated: a rule or two as such; one that is just looked up says nothing ("Standard integral" twice) */
+static cx side(cx g, int s)
+{
+    int const n = cas_work_n();
+    cx const r = cas_integrate(g, s);
+    if(cas_work_n() - n <= 2) cas_work_trim(n);
+    return r;
+}
 static char letter(int s) { return s == S_X ? 'x' : s == 24 ? 'y' : s < 26 ? 'a' + s : '?'; }
 
 cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
@@ -101,14 +109,14 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
             snprintf(t + n, sizeof t - n, c_type(g) == C_ADD ? "(\x06" "1) d%c" : "\x06" "1 d%c", letter(xs));
             cas_work_text("Separate:", t, (cx[]){ l, g }, 2);
         }
-        cx G = cas_integrate(g, xs);
+        cx G = side(g, xs);
         if(!G) return 0;
         if(c_is(h, 1) || c_free_of(h, Ys)) {
             cas_work("Integrate:", c_rel(R_EQ, Y, c_add(c_mul(h, G), CC)));
             cx r = c_rel(R_EQ, Y, c_add(c_mul(h, G), CC));
             return x0 ? fix_constant(r, r, Ys, xs, x0, y0, CC) : r;
         }
-        cx H = cas_integrate(c_pow(h, c_int(-1)), Ys);
+        cx H = side(c_pow(h, c_int(-1)), Ys);
         if(!H) return 0;
         cas_work("Integrate both sides:", c_rel(R_EQ, H, c_add(G, CC)));
         /* k ln|a Y + b| = G + C  ->  Y = (A e^(G/k) - b)/a */
@@ -125,18 +133,20 @@ cx cas_dsolve(cx f, int xs, int Ys, cx x0, cx y0)
         cx const both = c_rel(R_EQ, H, c_add(G, CC));
         r = sol && !cas_error && c_n(sol) == 1 ? c_rel(R_EQ, Y, c_arg(sol, 0)) : both;
         cas_error = 0;
-        return x0 ? fix_constant(both, r, Ys, xs, x0, y0, CC) : r;
+        cx const z = x0 ? fix_constant(both, r, Ys, xs, x0, y0, CC) : r;
+        if(z && r != both) cas_step("Make it the subject", 0);
+        return z;
     }
     /* linear: f = -P Y + Q */
     cx co[2];
     if(cas_poly(f, Ys, co, 1) == 1 && c_free_of(co[1], Ys) && c_free_of(co[0], Ys)) {
         cx P = c_neg(co[1]), Q = co[0];
-        cas_work("Linear: dY/dx+PY=Q with P=", P);
-        cx IP = cas_integrate(P, xs);
+        cas_work("Linear: dy/dx+Py=Q with P=", P);
+        cx IP = side(P, xs);
         if(!IP) return 0;
         cx I = exp_of(IP);
         cas_work("Integrating factor e^\xe6\xbb" "Pdx=", I);
-        cx J = cas_integrate(cas_simplify(c_mul(I, Q)), xs);
+        cx J = side(cas_simplify(c_mul(I, Q)), xs);
         if(!J) return 0;
         cas_work("\xe6\xbb" "(IQ)dx=", J);
         cx r = c_rel(R_EQ, Y, cas_expand(c_div(c_add(J, CC), I)));

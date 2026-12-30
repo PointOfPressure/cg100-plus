@@ -2,6 +2,7 @@
 """Mechanics: what a hunt for wrong answers found (docs/reports/REPORT-edx-fix7.md). Each case is a question's keys from
 HOME on the board named, its answers by hand; then every form with a value it has no use for: used, refused or named."""
 import os, re, sys
+from said import Said
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 exec(open('oct21stattest.py', encoding='utf-8').read().split('NORM, BIN, DATA')[0])      # its keys, rows and ask
 SIM = os.environ.get('SIMBIN', SIM)
@@ -171,7 +172,7 @@ with ThreadPoolExecutor(4) as pool: GOT = list(pool.map(lambda j: both(j[2], j[1
 for (n, b, ks, a, w, x), (ga, gw) in zip(JOBS, GOT):
     a = [s.split('|')[b] if '|' in s else s for s in a]                    # (AQA's digits|Edexcel's 3 s.f.: a half goes up)
     n = '%s, %s' % (n, 'Edexcel' if b else 'AQA')
-    why = [s for s in a if s not in ga and s.replace('=', '= ') not in ga] + [s for s in w if s not in gw] + ['not: ' + s for s in x if s in ga + gw]
+    why = [s for s in a if s not in Said(ga) and s.replace('=', '= ') not in ga] + [s for s in w if s not in Said(gw)] + ['not: ' + s for s in x if s in ga + gw]
     check(n, not why, '%s | %s | %s' % (why, ga[:300], gw[:200]))
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)

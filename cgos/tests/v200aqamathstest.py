@@ -7,6 +7,7 @@
    points left, a trig graph in degrees, the note under solve(, the sign from SHIFT CATALOG;
 3. + off: none of it.
 Prints 'passed N of M' and the keys of the 30 tasks together."""
+from said import Said
 import math, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -111,16 +112,16 @@ FIXES = [
     ('displacement: when s > 0', '0"displacement of particle";_x^3>-6x²+9x;$', ['s > 0 for 0<t<3', 's > 0 for t>3'], []),
 ]
 with ThreadPoolExecutor(12) as ex:
-    a = list(ex.map(lambda t: seen('0"%s";%s' % (t[1], t[2])), TASKS))
+    a = list(ex.map(lambda t: seen('0"%s";%s' % (t[1], t[2]), 40), TASKS))
     b = list(ex.map(lambda t: seen(t[1], 18 if 'sketch' not in t[1] and 'inequality' not in t[1] else 0), FIXES))
 all_keys = 0
 for (name, w, k, n, want), (rc, s) in zip(TASKS, a):
     c = len(keys('0"%s";%s' % (w, k)).split())
     all_keys += c
-    check('%s: the answer' % name, rc == 0 and all(flat(x) in s for x in want), ([x for x in want if flat(x) not in s], s[:200]))
+    check('%s: the answer' % name, rc == 0 and all(flat(x) in Said(s) for x in want), ([x for x in want if flat(x) not in Said(s)], s[:200]))
     check('%s: %d keys, no more than %d' % (name, c, n), c <= n)
 for (name, k, want, no), (rc, s) in zip(FIXES, b):
-    check(name, rc == 0 and all(flat(x) in s for x in want) and not any(flat(x) in s for x in no), ([x for x in want if flat(x) not in s], s[:300]))
+    check(name, rc == 0 and all(flat(x) in Said(s) for x in want) and not any(flat(x) in s for x in no), ([x for x in want if flat(x) not in Said(s)], s[:300]))
 # a row a choice makes idle is passed over: DOWN from Logs in "Line: gradient, intercept" lands on Gradient=
 rc, f = run(keys('0"constants log graph"_;;3;2_7;'))
 check('idle rows are passed over: a 7 typed after Logs is the gradient', rc == 0 and 'Gradient= | (Line)' not in f[-1] and 'Intercept= | (Line)' in f[-1], f[-1][:300])

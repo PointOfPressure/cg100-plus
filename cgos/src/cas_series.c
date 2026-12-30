@@ -4,6 +4,7 @@
    expanded the same way, plus where it is valid (|s| < |a/b| when p is not a
    whole number >= 0; valid = 0 for every s). */
 #include "cas.h"
+#include "working.h"
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -76,7 +77,13 @@ static cx series_(cx f, int s, int n, bool top)
     cx terms[MAXN + 1], d = f;
     int nt = 0;
     int64_t fact = 1;
-    static char const *const lab[] = { "f(0)=", "f'(0)=", "f''(0)=", "f'''(0)=" };
+    static char const *const lab[] = { "f(0)=", "f'(0)=", "f''(0)=", "f'''(0)=" }, *const fn[] = { "f(@)", "f'(@)", "f''(@)", "f'''(@)" }, *const f0[] = { "f(0)", "f'(0)", "f''(0)", "f'''(0)" };
+    char const *nm[8];                      /* V210WORKING: each derivative beside its value at 0 */
+    cx cell[8];
+    int nc = 0;
+    bool table = top;
+    if(top) cas_step("Differentiate, and put 0 in", 0);
+    int const w0 = cas_work_n();
     for(int k = 0; k <= n; k++) {
         if(k) { d = cas_simplify(cas_diff(d, s)); fact *= k; }
         if(cas_error) return 0;
@@ -88,9 +95,17 @@ static cx series_(cx f, int s, int n, bool top)
             for(int q = 0; q < 26; q++) if(!c_free_of(v, q)) letters = true;
             if(!letters) { cas_error = CAS_MATH; return 0; }
         }
-        if(k < 4 && top) cas_work(lab[k], v);
+        if(k < 4 && top) {
+            char t[100];
+            cas_work(lab[k], v);
+            nm[nc] = fn[k]; cell[nc++] = d;
+            nm[nc] = f0[k]; cell[nc++] = v;
+            table = table && cas_text(d, t, sizeof t) < 40;
+        }
         if(!c_is(v, 0)) terms[nt++] = c_mul(c_div(v, c_int(fact)), c_powi(c_sym(s), k));
     }
+    if(table && nc > 2 && !cas_error) { cas_work_trim(w0); cas_let(s, nc, nm, cell); }
+    if(top) cas_step("Put them in", WR_MACLAURIN);
     return nt ? c_sum(terms, nt) : c_int(0);
 }
 
@@ -301,7 +316,7 @@ static cx sa_root(cx a, int s)
         for(int i = 0; i < c_n(a); i++) { cx r = sa_root(c_arg(a, i), s); if(r) return r; }
     return 0;
 }
-/* "sqrt(1-x^2/2)=(1+u)^(1/2), u=-x^2/2: ~ 1+u/2 = 1-x^2/4" (with the u^2 term when u has an x term) */
+/* "u=-x^2/2", "sqrt(1-x^2/2)=(1+u)^(1/2) ~ 1+u/2 = 1-x^2/4" (with the u^2 term when u has an x term) */
 static void sa_binomial(cx N, int s)
 {
     int e0 = cas_error;
@@ -315,14 +330,15 @@ static void sa_binomial(cx N, int s)
     cx to2 = series_(P, s, 2, false);
     if(!to2 || cas_error) { cas_error = e0; return; }
     char t[100];
-    int n = snprintf(t, sizeof t, "\x06" "0=(1+u)\x04\x06" "1\x03, u=\x06" "2: " APPROX " 1");
+    int n = snprintf(t, sizeof t, "\x06" "0=(1+u)\x04\x06" "1\x03 " APPROX " 1");
     int64_t aa = a < 0 ? -a : a;
     if(aa == 1) n += snprintf(t + n, sizeof t - n, "%s\x01u\x02%d\x03", a < 0 ? "-" : "+", (int)b);
     else n += snprintf(t + n, sizeof t - n, "%s\x01%du\x02%d\x03", a < 0 ? "-" : "+", (int)aa, (int)b);
     if(lin) n += snprintf(t + n, sizeof t - n, "+\x06" "3u\x04" "2\x03");
     snprintf(t + n, sizeof t - n, "=\x06" "4");
     cx k2 = cas_simplify(c_div(c_mul(p, c_sub(p, c_int(1))), c_int(2)));
-    cas_work_text("Expand:", t, (cx[]){ P, p, u, k2, to2 }, 5);
+    cas_work_text("Expand:", "u=\x06" "0", (cx[]){ u }, 1);
+    cas_work_text("", t, (cx[]){ P, p, u, k2, to2 }, 5);
 }
 
 cx cas_smallangle(cx f, int s)

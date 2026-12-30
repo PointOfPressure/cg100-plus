@@ -8,6 +8,7 @@ gives the decimal; the evaluator no longer fits a fraction to the decimal (eval.
 Each case replays a novice's keys from HOME (Degree, as a fresh CG100+ starts) and reads the maths drawn
 (SIM_TEXTLOG, SIM_MATHLOG). Prints 'passed N of M'."""
 import os, subprocess, sys
+from said import Said
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 SIM = '../sim/build/sim'
@@ -71,8 +72,8 @@ ROUTES = [  # (name, keys, the answer line exactly (None: not checked), words dr
     ('int 0..1 e^3x = (e^3-1)/3', 'int e^ 3 x > > 0 > 1 EXE', '(\\x871+e\\xe5\\xc3)\\xb9(3)', [], ['6.36'], False),
     ('FORMAT gives the decimal', 'int e^ 2 x > > 0 > 2 EXE FORMAT', '26.79907502', [], [], False),
     ('FORMAT twice: exact again', 'int e^ 2 x > > 0 > 2 EXE FORMAT FORMAT', '(\\x871+e\\xe5\\xc4)\\xb9(2)', [], [], False),
-    ('Working: exact F(x) and F(b)-F(a)', 'int e^ x > > 0 > 2 EXE TOOLS 5', None, ['Standard integral', 'F(x)=', 'F(b)-F(a)=-1+e'], ['6.389'], False),
-    ('Working of (e^4-1)/2 (scrolled: NOV0FIX3 put F(2)-F(0) above it)', 'int e^ 2 x > > 0 > 2 EXE TOOLS 5 v v', None, ['F(b)-F(a)=', '(\\x871+e\\xe5\\xc4)\\xb9(2)'], [], False),
+    ('Working: exact F(x) and F(b)-F(a)', 'int e^ x > > 0 > 2 EXE TOOLS 5', None, ['Standard integral', 'Put the limits in', '=-1+e'], ['6.389'], False),
+    ('Working of (e^4-1)/2 (scrolled: NOV0FIX3 put F(2)-F(0) above it)', 'int e^ 2 x > > 0 > 2 EXE TOOLS 5', None, ['Put the limits in', '(\\x871+e\\xe5\\xc4)\\xb9(2)'], [], False),
     ('int 0..1 x^2 = 1/3 (truly rational)', 'int x sq > 0 > 1 EXE', '(1)\\xb9(3)', [], [], False),
     ('int 0..4 sqrt x = 16/3', 'int sqrt x > > 0 > 4 EXE', '(16)\\xb9(3)', [], [], False),
     ('int 0..1 1/sqrt x = 2 (the OS gives 1.999999995)', 'int frac 1 v sqrt x > > > 0 > 1 EXE', '2', [], ['1.99'], False),
@@ -103,7 +104,7 @@ ROUTES = [  # (name, keys, the answer line exactly (None: not checked), words dr
     ('search integral EXE: e^x 0..2', 'srch:INTEGRAL EXE e^ x > , 0 , 2 EXE', E2M1, [], [], False),
     ('search integral EXE: 1/x 1..4', 'srch:INTEGRAL EXE frac 1 v x > , 1 , 4 EXE', '2ln(2)', [], [], False),
     ('search integral EXE: 2/x 1..3', 'srch:INTEGRAL EXE frac 2 v x > , 1 , 3 EXE', '2ln(3)', [], [], False),
-    ('search integral EXE: e^2x 0..1 Working (scrolled: NOV0FIX3 put F(1)-F(0) above it)', 'srch:INTEGRAL EXE e^ 2 x > , 0 , 1 EXE TOOLS 5 v v', None, ['F(b)-F(a)=', '(' + E2M1 + ')\\xb9(2)'], [], False),
+    ('search integral EXE: e^2x 0..1 Working (scrolled: NOV0FIX3 put F(1)-F(0) above it)', 'srch:INTEGRAL EXE e^ 2 x > , 0 , 1 EXE TOOLS 5', None, ['Put the limits in', '(' + E2M1 + ')\\xb9(2)'], [], False),
     # + off: Casio's OS (a fit only when it is tight)
     ('+ off: int 0..2 e^2x a decimal, no fraction', 'int e^ 2 x > > 0 > 2 EXE', '26.79907502', [], [], True),
     ('+ off: int 0..1 x^2 = 1/3', 'int x sq > 0 > 1 EXE', '(1)\\xb9(3)', [], [], True),
@@ -121,7 +122,7 @@ ROUTES = [  # (name, keys, the answer line exactly (None: not checked), words dr
 for name, keys, ans, want, bad, van in ROUTES:
     shown = drawn(keys, van)
     a = answer(shown)
-    miss = ([] if ans is None or a == ans else ['answer %r, not %r' % (a, ans)]) + [w for w in want if w not in shown] \
+    miss = ([] if ans is None or a == ans else ['answer %r, not %r' % (a, ans)]) + [w for w in want if w not in Said(shown)] \
            + ['NOT ' + b for b in bad if b in shown]
     check('keys ' + name, not miss, ('%r in\n%s' % (miss, shown[-500:])) if miss else '')
 
@@ -135,6 +136,6 @@ CAS = [  # typed integrate( (the CAS itself): (command, words in the output)
 ]
 for cmd, want in CAS:
     out = cas(cmd)
-    miss = [w for w in want if w not in out]
+    miss = [w for w in want if w not in Said(out)]
     check('cas ' + cmd, not miss, ('missing %r in\n%s' % (miss, out[-400:])) if miss else '')
 print('passed %d of %d' % (passed, total))

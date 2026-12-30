@@ -249,7 +249,8 @@ def rows(f):
     """a screen's rows, top to bottom, spaces left out"""
     by = {}
     for _, a, b, t in f: by.setdefault(b, []).append((a, t))
-    return [''.join(t for _, t in sorted(by[b], key=lambda q: q[0])).replace(' ', '') for b in sorted(by)]
+    # (nCr is a column in brackets: written 7C1 here)
+    return [re.sub(r'\(?\[\[(\w+)\]\[(\w+)\]\]\)?', '\\1\x1c\\2', ''.join(t for _, t in sorted(by[b], key=lambda q: q[0])).replace(' ', '')) for b in sorted(by)]
 def walk(keys, pages=5, env={}, by='PGDOWN'):
     """a page read to its end: its rows, and whether a row runs past the edge (the blue mark at the right)"""
     if by == 'DOWN': pages = 16                                         # (Solve a Question's answers scroll a row at a time)
@@ -275,7 +276,7 @@ def has(name, got, want, env=''):
     j = [q.replace('\x87', '-') for q in r]                              # (Solve a Question writes letters small)
     for w in want: check('%s: %r' % (name, w), any(w.lower() in q.lower() for q in j), j)
     check('%s: nothing past the edge' % name, not over)
-W7 = ['=1+7\x1c1(-5\x90)+7\x1c2(-5\x90)', '+7\x1c3(-5\x90)', '=1+7\xa9(-5\x90)+21\xa925\x90', '=1-35\x90+525\x90-4375\x90']
+W7 = ['=1+7\x1c1(-5\x90)+7\x1c2(-5\x90)', '+7\x1c3(-5\x90)', '=1+7\xa9(-5\x90)+21\xa925\x90', '=1-35\x90+525\x90\xe5\xc2-4375\x90']
 W2 = ['Takeoutthefactor:(2+3\x90)', '1+(-2)(', 'Validwhile|', 'nisnotapositivewholenumber']
 jobs = [
     ('Calculate, (1-5x)^7', FORM + B7 + ' ' + T('4;') + ' NEXTTAB TOOLS 1', W7),
@@ -283,9 +284,9 @@ jobs = [
     ('Solve a Question, (1-5x)^7', QX + B7 + ' ' + T('4;') + ' NEXTTAB', W7),
     ('Solve a Question, (2+3x)^-2', QX + B2 + ' ' + T('3;') + ' NEXTTAB', W2),
     ('Calculate, (3+kx)(1-5x)^7', FORM + B7 + ' EXE ' + T('2;1477;3+Kx;') + ' NEXTTAB TOOLS 1',
-     ['Everywayofmaking', '3\xa9525\x90=1575\x90', 'K\x90\xa9(-35\x90)=-35K\x90', '1575-35K=1477', '-35K=-98']),
+     ['Everywayofmaking', '3\xa9525\x90\xe5\xc2=1575\x90', 'k\x90\xa9(-35\x90)=-35k\x90', '1575-35k=1477', '-35k=-98']),
     ('Solve a Question, (3+kx)(1-5x)^7', QK + B7 + ' ' + T('3+Kx;2;1477;') + ' NEXTTAB',
-     ['Coefficientgiven:findtheletter', '3\xa9525\x90=1575\x90', 'K\x90\xa9(-35\x90)=-35K\x90', '1575-35K=1477', '-35K=-98']),
+     ['Coefficientgiven:findtheletter', '3\xa9525\x90\xe5\xc2=1575\x90', 'k\x90\xa9(-35\x90)=-35k\x90', '1575-35k=1477', '-35k=-98']),
     ('Solve a Question, (2+kx)^5, two answers', QK + T('(2+Kx)^5>;;2;720;') + ' NEXTTAB', ['K=-3orK=3']),
     ('Solve a Question, (1+3x)^n', QK + T('(1+3x)^N>;;2;189;') + ' NEXTTAB', ['SoN(N-1)=42', 'TryN=7:']),
 ]

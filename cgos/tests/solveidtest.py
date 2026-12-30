@@ -6,6 +6,7 @@ the Solver is as it was. What is true was worked by hand.
 
     python3 tests/solveidtest.py [-v]          (SIM=... another build)"""
 import functools, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 from wronganstest import SIM, form, keys, play, texts, LET, os, subprocess
 V = '-v' in sys.argv
@@ -74,7 +75,7 @@ if __name__ == '__main__':
     passed = 0
     with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex: got = list(ex.map(lambda c: tidy(c[1]()), C))
     for (name, _, want, no), g in zip(C, got):
-        miss = [w for w in want if w not in g] + ['NOT ' + w for w in no if w in g]
+        miss = [w for w in want if w not in Said(g)] + ['NOT ' + w for w in no if w in g]
         passed += not miss
         if V or miss: print('ok  ' if not miss else 'FAIL', name, miss, g[:700] if miss else '')
     print('passed %d of %d' % (passed, len(C)))

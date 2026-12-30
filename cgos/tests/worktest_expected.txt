@@ -12,6 +12,7 @@ WORK cos(x) = 1: principal value x = 0°
 WORK The others: 360° minus it; add or take away 360°
 WORK Rejected: x = 0, 360
 WORK A denominator is 0 there: sin(x)=0
+WORK x = 104.4775122 or x = 255.5224878
 
 ## t01 trig in Calculate, radians
 WORKQ sin(2x)/sin(x)+cos(2x)/cos(x)=3
@@ -27,6 +28,7 @@ WORK cos(x) = 1: principal value x = 0
 WORK The others: 2π minus it; add or take away 2π
 WORK Rejected: x = 0, 2π
 WORK A denominator is 0 there: sin(x)=0
+WORK x = cos⁻¹(−(1)/(4)) or x = 2π-cos⁻¹(−(1)/(4))
 
 ## t01 trigsolve factorised
 WORKQ trigsolve(sin(2x)=cos(x),x,0,360)
@@ -40,6 +42,7 @@ WORK In the range: x = 90, 270
 WORK sin(x) = (1)/(2): principal value x = 30°
 WORK The others: 180° minus it; add or take away 360°
 WORK In the range: x = 30, 150
+WORK x = 30, 90, 150, 270
 
 ## t01 trigsolve sin2 = 1 - cos2
 WORKQ trigsolve(2sin(x)²+cos(x)=1,x,0,360)
@@ -54,6 +57,7 @@ WORK In the range: x = 120, 240
 WORK cos(x) = 1: principal value x = 0°
 WORK The others: 360° minus it; add or take away 360°
 WORK In the range: x = 0, 360
+WORK x = 0, 120, 240, 360
 
 ## t02 statpts
 WORKQ statpts(x³-3x²-9x+5)
@@ -64,11 +68,13 @@ WORK x = −1: y = 10, d²y/dx² = −12 < 0: maximum
 WORK x = 3: y = −22, d²y/dx² = 12 > 0: minimum
 WORK Increasing (dy/dx > 0): x<−1 or x>3
 WORK Decreasing (dy/dx < 0): −1<x<3
+WORK max (−1, 10)  min (3, −22)
 
 ## t10 sumseries
 WORKQ sumseries((√(2))/(4)((√(2))/(2))^(x-1),x,1,8)
 WORK Geometric: a = (√(2))/(4), r = (√(2))/(2), n = 8
 WORK Sum of n terms: S = (a(1-r^(n)))/(1-r) = ((√(2))/(4)(1-((√(2))/(2))⁸))/(1-(√(2))/(2))
+WORK = (15(1+√(2)))/(32)
 
 ## t11 rform
 WORKQ rform(cos(x)-4sin(x))
@@ -81,6 +87,7 @@ WORK tanα=4
 WORK α=75.96375653
 WORK Max R when x=284.0362435
 WORK Min -R when x=104.0362435
+WORK = √(17)cos(x+75.96375653)
 
 ## t19 binomial 3 terms
 WORKQ binomial((1+x)^((1)/(2)),x,3)
@@ -89,6 +96,7 @@ WORK (1+x)^((1)/(2)) = 1+((1)/(2))x+(((1)/(2))(−(1)/(2)))/(2!)x²+(((1)/(2))(�
 WORK = 1+(x)/(2)-(x²)/(8)+(x³)/(16)+...
 WORK n is not a positive whole number, so the terms never end
 WORK Valid while |x| < 1: (x)<1
+WORK 1+(x)/(2)-(x²)/(8)+(x³)/(16), (x)<1
 
 ## t05 forces and friction
 WORKQ θ=0°, m=2, g=9.8, μ=0.3, a=0.5

@@ -54,10 +54,18 @@ lesson's CG100+ has all its files in memory, so nothing of the student's can cha
 
 One tree (`expr_t`, `math2d.h`), two ways to draw it:
 
-- `math2d.c`: as Casio's OS does, pixel for pixel: Calculate, every app, forms, lists, Show Working. It has a cursor, and is in the core.
+- `math2d.c`: as Casio's OS does, pixel for pixel: Calculate, every app, forms, lists. It has a cursor, and is in the core.
 - `tex.c` (V210TEX): as TeX does, in Computer Modern: a note's page and drawings, My files. A page says so with `M2_TEX(rt_maths())` round its layout and round its drawing;
-  `m2_measure`, `m2_draw` and `m2_x_of` then ask `tex.c` first. What it can't do (no memory, a sign it doesn't know) is drawn by `math2d.c` as a whole. One pass makes a
+  `m2_measure`, `m2_draw` and `m2_x_of` then ask `tex.c` first. What it can't do (no memory, a sign it doesn't know) is drawn by `math2d.c` as a whole. A Working is drawn with it too (below). One pass makes a
   list of letters and lines and how large it is: nothing is measured twice.
+
+### A Working (V210WORKING)
+
+A step is data, not a sentence whose meaning is guessed later. A row is an `expr_t` with a `step` (`WK_STEP` a named step, `WK_LET` a table of u, v, du/dx, dv/dx, `WK_LINE` "= ...",
+`WK_NOTE` words, `WK_ANS` the answer; `WK_END` marks the last line) and `lab`, how many of its items are the name. The CAS writes them (`cas_step`, `cas_let`, `cas_work`:
+`cas.h`, `working.h`), and one view draws them for every caller: `workview.c` (`working_view` a page of its own, `wv_wrap` / `wv_draw_at` rows on somebody else's page).
+A row without a kind (a form's text, an old one) gets one there, in `work_kind`. The view numbers the steps, sets `u` and `dv/dx` side by side, breaks a wide line at = + - outside
+brackets, never cuts maths at the foot and falls back to Casio's letters when the maths letters aren't there. The tests read a row whole ("TEXT 900 1000+n") whatever its layout: `said.py`.
 
 The letters are made by `tools/mktexfont.py` from the AMS's fonts (it says where they are from): five sets, each letter moved to whole rows so that its foot and its
 middle are sharp. Bold Maths thickens them while drawing: a second set would be 93 KB. `tests/v210textest.py` looks at all of it. A new form of maths needs both files.

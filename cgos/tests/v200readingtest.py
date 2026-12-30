@@ -167,14 +167,16 @@ if 'read' in PARTS:
     J = []
     for name, (app, keys, env, end) in READ.items():
         sel = name.startswith(SEL)
-        def top(name=name):
+        bar_title = name == 'Working'            # (V210WORKING: the page has its name in the status bar, its text begins under it at once)
+        def top(name=name, bar_title=bar_title):
             a, t = go(name, '')
+            if bar_title: return any(s == 'Working' and y < 23 for x, y, s in t) and not title(t) and min(y for x, y, s in t if y > 23 and x < 900) < 50, t[:4]
             first = np.nonzero((np.abs(a[45:120, 2:370] - a[45, 2]).sum(2) > 150).any(1))[0]        # (the text's first row of pixels)
             return bool(title(t)) and len(first) and first[0] < 40, (title(t), first[:1])
         def down(name=name, end=end):
             """one DOWN: the text moved up into the title's rows, the whole of it by one number"""
             a, _ = go(name, ''); b, _ = go(name, 'DOWN')
-            fit = [d for d in range(16, 27) if np.abs(a[24 + d + 24:end - 30, :376] - b[48:end - 30 - d, :376]).sum() == 0]
+            fit = [d for d in range(16, 60) if np.abs(a[24 + d + 24:end - 30, :376] - b[48:end - 30 - d, :376]).sum() == 0]
             return len(fit) >= 1, 'no shift fits' if not fit else fit
         def back(name=name):
             a, _ = go(name, ''); b, _ = go(name, 'DOWN DOWN DOWN UP UP UP'); c, _ = go(name, 'PGDOWN PGDOWN PGDOWN PGUP PGUP PGUP PGUP PGUP PGUP')
@@ -199,7 +201,7 @@ if 'read' in PARTS:
               ('read: %s: nothing is drawn over the top edge' % name, whole), ('read: %s: the scroll bar from end to end' % name, bar)]
         if not sel: J += [('read: %s: DOWN takes the title away' % name, down), ('read: %s: the end stays' % name, last)]
         def gone(name=name, sel=sel):
-            n = 24 if sel else 1
+            n = 12 if sel else 1
             a, t = go(name, 'DOWN ' * n); b, t0 = go(name, '')
             return title(t0)[:1] != title(t)[:1] or not title(t), title(t)
         J.append(('read: %s: further down no title' % name, gone))

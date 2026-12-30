@@ -17,6 +17,7 @@
    COMPOS): the hits, and EXE opening the form / typing 1/tan(. + off: none of the extras.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,15 +88,15 @@ CAS = [  # (name, command, vanilla, must contain, must not contain)
      ['(negative root: 4T+1 %s 0 for %s1 %s T %s %s(1)%s(2))' % (LE, NEG, LE, LE, NEG, DIV), 'y=e^((%s(\x90))%s(2)+1)' % (RT, DIV)], []),
     ('pcart with no range: says the range decides', 'pcart(%s)' % PC, False, ['(the positive root; the range of T decides: give For T from, to)'], []),
     ('Q3 logcombine log_3(2x) - log_3(x) = log_3 2', 'logcombine(logb(3,2x)-logb(3,x))', False,
-     ['(3,2)', '= (log(2)*(log(3)**(-1)))', 'Same base: k log a = log a^k, log a + log b = log ab'], ['ERROR']),
+     ['(3,2)', '= (log(2)*(log(3)**(-1)))', 'One log: add is times, take away is divide'], ['ERROR']),
     ('Q3 simplify does the same', 'simplify(logb(3,2x)-logb(3,x))', False, ['(3,2)', '= (log(2)*(log(3)**(-1)))'], ['ERROR']),
     ('Q3 + off: the same CAS', 'logcombine(logb(3,2x)-logb(3,x))', True, ['= (log(2)*(log(3)**(-1)))'], ['ERROR']),
-    ('logcombine of ln unchanged', 'logcombine(2ln(x)-ln(x+1))', False, ['ln((%s%s)%s(%s+1))' % (X, SQ, DIV, X), 'k ln a = ln a^k, then ln a + ln b = ln ab'], []),
+    ('logcombine of ln unchanged', 'logcombine(2ln(x)-ln(x+1))', False, ['ln((%s%s)%s(%s+1))' % (X, SQ, DIV, X), 'Power law', 'One log: add is times, take away is divide'], []),
     ('logcombine two bases: says so', 'logcombine(logb(2,x)+logb(3,x))', False, ['No two logs of one base to combine'], []),
 ]
 for name, cmd, van, want, bad in CAS:
     out = cas(cmd, van)
-    miss = [w for w in want if w not in out] + ['NOT ' + b for b in bad if b in out]
+    miss = [w for w in want if w not in Said(out)] + ['NOT ' + b for b in bad if b in out]
     check('cas ' + name, not miss, ('missing %r in\n%s' % (miss, out)) if miss else '')
 
 # ---- 2. key scripts from HOME ------------------------------------------------------------------------------------
@@ -184,7 +185,7 @@ for (name, keys, van, ang, app, want, bad), (h, ppm, text) in zip(SCREENS, res):
     shown = re.sub(r'\\x([0-9a-f]{2})', lambda m: chr(int(m.group(1), 16)), shown)
     shown = shown.replace('&gt;', '>').replace('&lt;', '<').replace('&amp;', '&')
     joined, tight = shown.replace('\n', ' '), shown.replace('\n', '')
-    miss = [w for w in want if w not in shown and w not in joined and w not in tight] + ['NOT ' + b for b in bad if b in shown]
+    miss = [w for w in want if w not in Said(shown) and w not in joined and w not in tight] + ['NOT ' + b for b in bad if b in shown]
     check('keys ' + name, not miss, ('%s; drawn: %r' % (miss, shown[:600])) if miss else '')
     got[name] = h
     try:

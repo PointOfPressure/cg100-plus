@@ -5,6 +5,7 @@ the grey row "TOOLS: Working", TOOLS, EXE. Search words are typed as letter keys
     python3 tests/nov2fix2test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -92,12 +93,12 @@ CASES = [
  ('Q14b answer: Area, 32 ln 2 - 33/2 exact, the method under it', Q14, False, ['Area=', '32ln(2)-', 'By parts: u=ln(x)', 'dv/dx=2x-8'],
   ['Calculus: x in radians', '(33-64ln(2))/(2)']),
  ('Q14b [W]: by parts u, dv/dx, du/dx, v, uv - the integral left', Q14 + W + D(2), False,     # NOV3FIX3: Area's inputs head its Working
-  ['By parts: u=ln(x)', 'dv/dx=2x-8', 'du/dx=', 'v=x', 'uv - ∫v(du/dx)dx=(x', '-8x)ln(x)-∫(x-8)dx'], ['Integrate term by term']),
- ('Q14b [W] scrolled: F(x), F(4)-F(1), below the x-axis', Q14 + W + D(7), False,
-  ['F(x)=(x', '-8x)ln(x)+8x-', 'F(4)-F(1)=(24-16ln(4))-', '-32ln(2)', 'Negative: the region is below the x-axis,'],
+  ['By parts: u=ln(x)', 'dv/dx=2x-8', 'du/dx=', 'v=x', '-8x)ln(x)', '∫(x-8)dx'], ['Integrate term by term']),
+ ('Q14b [W] scrolled: F(x), F(4)-F(1), below the x-axis', Q14 + W + D(3), False,
+  ['-8x)ln(x)+8x-', '=(24-16ln(4))-', 'F(b)-F(a)=', 'Negative: the region is below the x-axis,'],
   ['Integrate term by term']),
  ('Q14b [W] end: so Area = 32 ln 2 - 33/2', Q14 + W + D(10), False, ['so Area=32ln(2)-'], []),
- ('integrate((x+1)ln x, x, 1, 2): by parts, positive: no below line', Q14.replace('2 XTT MINUS 8', 'XTT PLUS 1').replace('EXE 1 EXE 4 EXE', 'EXE 1 EXE 2 EXE') + W + D(10),
+ ('integrate((x+1)ln x, x, 1, 2): by parts, positive: no below line', Q14.replace('2 XTT MINUS 8', 'XTT PLUS 1').replace('EXE 1 EXE 4 EXE', 'EXE 1 EXE 2 EXE') + W,
   False, ['F(b)-F(a)='], ['below', 'term by term']),
  ('Q11a [W]: the powers worked out, letters kept as typed', Q11 + W, False,
   ['Factor: x+2', 'Put x=-2', '+2(B+2)(-2)+8', '=-8+4(B+2)-4(B+2)+8=0'], ['2B+4']),
@@ -106,9 +107,9 @@ CASES = [
  ('factorthm with numbers: the factor theorem line stays', '1 ' + S('factor theorem') + ' EXE XTT POW 3 RIGHT MINUS 1 COMMA XTT MINUS 1 EXE' + W,
   False, ['f(1)=', '=1-1=0', 'f=0, so by the factor theorem this is a'], ['for every']),
  ('Q6b headline: y ~ 1 + 4x - x^2/4 (the x^2 term, rising powers)', Q6, False, ['y≈', '1+4x-(x²)/(4)'], ['Expand: 4x+']),
- ('Q6b lines: the binomial step for the root', Q6 + D(3), False, ['Substitute:', 'Expand:', '=(1+u)'], ['Expand: 4x+']),
+ ('Q6b lines: the binomial step for the root', Q6 + D(4), False, ['Substitute:', 'Expand', '=(1+u)'], ['Expand: 4x+']),
  ('Q6b lines: u, then 1 + u/2 = 1 - x^2/4', Q6 + D(6), False, ['u=-', '(u)/(2)', '=1-', '(x²)/(4)', 'To first order'], []),
- ('Q6b lines: first and second order kept', Q6 + D(6), False, ['To first order: y ≈ 1+4x', 'To second order: y ≈ 1+4x-'], []),
+ ('Q6b lines: first and second order kept', Q6 + D(8), False, ['To first order: y ≈ 1+4x', 'To second order: y ≈ 1+4x-'], []),
  ('Q15 diff(cosec theta): answer -cosec θ cot θ (V1TRIG: the printed form), no radians line under it', Q15, False, ['diff(cosec(θ),θ)', '-cosec(θ)cot(θ)', 'TOOLS: Working'],
   ['Calculus: x in radians', 'Calculus: θ']),
  # NOV3FIX2: cosec as 1/sin by the quotient rule (the brief: tan, sec, cosec, cot alike); the same last line; no radians line (nov3)
@@ -116,9 +117,9 @@ CASES = [
   ['Quotient rule: u=1, v=sin(θ)', 'du/dθ=0, dv/dθ=cos(θ)', '(1)/(sin(θ))', '(cos(θ))/(sin(θ))', '=-cosec(θ)cot(θ)'],
   ['Calculus: θ in radians', 'Chain rule']),
  ('diff(sin theta squared, theta) typed: power line, no cosec', '1 ' + S('dy') + ' EXE SIN SHIFT 2 RIGHT SQUARE COMMA SHIFT 2 EXE' + W + D(6), False,
-  ['Chain rule: u=sin(θ)', 'dy/dθ = dy/du × du/dθ = 2sin(θ)×cos(θ)'], ['cosec']),
+  ['Chain rule: u=sin(θ)', 'Multiply, and put u back', '2sin(θ)×cos(θ)'], ['cosec']),
  ('Q15 Show That with diff(...) as Start: Shown', Q15ST, False, ['Show That', 'Shown', 'cosec(θ)='], ['ERROR', 'Check each field']),     # NOV3FIX2: the quotient rule's first line
- ('Q15 Show That end: -cosec cot, As required', Q15ST + D(7), False, ['=-cosec(θ)cot(θ)', 'As required'], []),
+ ('Q15 Show That end: -cosec cot, As required', Q15ST + D(9), False, ['=-cosec(θ)cot(θ)', 'As required'], []),
  ('Show That diff, a wrong Target: Not Equal, the derivative it is', Q15ST.replace(' MINUS ' + S('cosec'), ' ' + S('cosec')) + D(9), False,
   ['The derivative is'], ['As required']),
 ]
@@ -126,7 +127,7 @@ CASES = [
 def ordered(t, want):
     at, miss = 0, []
     for w in want:
-        i = t.find(w, at)
+        i = Said(t).find(w, at)
         if i < 0: miss.append(w)
         else: at = i + len(w)
     return miss

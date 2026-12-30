@@ -2,6 +2,7 @@
 """Edexcel and AQA statistics and mechanics: empty boxes, impossible values and values that clash (the hunt of about 4,000
 cases, docs/reports/REPORT-edx-fix4.md). Each says what is wrong, or asks; none shows a number that can't be. By hand."""
 import os, sys
+from said import Said
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 exec(open('oct21stattest.py', encoding='utf-8').read().split('NORM, BIN, DATA')[0])      # its keys, rows and ask
 MOM = ('beam moments', 'Moments', 13)
@@ -79,7 +80,7 @@ def seen(j):
     return ' '.join(t for f in r['frames'][len(j[2]):] for _, _, t in f).replace('  ', ' ').replace('| ', '').replace('= ', '=')
 for (n, b, k, ans, bad), t in zip(J, par(seen, J)):
     n = ('Edexcel: ' if b else 'AQA: ') + n
-    for s in ans: check('%s: %s' % (n, s), any(x in t for x in s.split('|')) or s in t, t[:900])
+    for s in ans: check('%s: %s' % (n, s), any(x in Said(t) for x in s.split('|')) or s in Said(t), t[:900])
     for s in bad: check('%s: no %s' % (n, s), s not in t, t[:900])
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)

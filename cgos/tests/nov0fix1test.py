@@ -6,6 +6,7 @@ checks the text drawn (SIM_TEXTLOG, SIM_MATHLOG, SIM_FIELDLOG, the Working): eve
 and Equation > Solver keep Casio's bracket behaviour.
     python3 tests/nov0fix1test.py [-v]"""
 import os, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -102,7 +103,7 @@ CASES = [
 def go(c):
     name, keys, want, never, van, since = c
     t = run(keys, van, since)
-    return name, [w for w in want if w not in t] + ['NOT ' + n for n in never if n in t], t
+    return name, [w for w in want if w not in Said(t)] + ['NOT ' + n for n in never if n in t], t
 
 with ThreadPoolExecutor(16) as ex: res = list(ex.map(go, CASES))
 bad = 0

@@ -37,10 +37,10 @@ TASKS = [
     ('Prime factors of 360', 7, '1 #360 EXE TOOLS 4', ['Prime Factorization', '360'], '='),
     ('Differentiate x³', 11, 'CATALOG "diff" OK XTT POW 3 RIGHT EXE', ['3x²'], ''),
     ('Integrate x²', 14, 'CATALOG "integrate" OK XTT SQUARE EXE', ['(x³)÷(3)+C'], ''),
-    ('Solve x²-5x+6=0 with its method', 17, 'CATALOG "solve" OK XTT SQUARE MINUS 5 XTT PLUS 6 EXE TOOLS OK', ['Working: solve', 'Factorise: (x-2)(x-3)=0'], ''),
+    ('Solve x²-5x+6=0 with its method', 17, 'CATALOG "solve" OK XTT SQUARE MINUS 5 XTT PLUS 6 EXE TOOLS OK', ['Solve | x²-5x+6=0', 'Factorise | (x-2)(x-3)=0', 'x=2 or x=3'], ''),
     # Equation, Num Ineq
     ('Quadratic in Equation', 12, '2 DOWN OK OK 1 EXE MINUS 5 EXE 6 EXE EXE', ['X1', '3', 'X2', '2'], '='),
-    ('Its method', 14, '2 DOWN OK OK 1 EXE MINUS 5 EXE 6 EXE EXE TOOLS OK', ['Working: Polynomial', 'Factorise: (x-2)(x-3)=0'], ''),
+    ('Its method', 14, '2 DOWN OK OK 1 EXE MINUS 5 EXE 6 EXE EXE TOOLS OK', ['Polynomial | x²-5x+6=0', 'Factorise | (x-2)(x-3)=0', 'x=2 or x=3'], ''),
     ('Simultaneous equations', 17, '2 OK OK 1 EXE 2 EXE 5 EXE 3 EXE MINUS 1 EXE 1 EXE EXE', ['X', '1', 'Y', '2'], '='),
     ('Solver: x²=5', 11, '2 DOWN DOWN OK XTT SQUARE SHIFT LPAR 5 EXE NEXTTAB', ['2.236067977'], '='),
     ('Every root of sin x=0.5', 15, '2 DOWN*3 OK SIN XTT RPAR SHIFT LPAR 0 DOT 5 EXE NEXTTAB', ['30', '150'], ''),
@@ -59,7 +59,7 @@ TASKS = [
     ('A coin', 2, '"h" OK', ['Coin Toss'], '='),
     ('Loan payments', 2, '"f" 4', ['Loan payments'], ''),
     # a question
-    ('SUVAT with its method', 18, 'CATALOG "suvat" OK DOWN 0 EXE DOWN #9.8 EXE 2 EXE NEXTTAB', ['s=19.6 m', 'v = u + at'], ''),
+    ('SUVAT with its method', 18, 'CATALOG "suvat" OK DOWN 0 EXE DOWN #9.8 EXE 2 EXE NEXTTAB', ['s=19.6 m', 'v=u+at'], ''),
     ('Hypothesis test form', 12, 'CATALOG "hypothesis" OK', ['Binomial Test', 'Level %='], ''),
     ('Stationary points', 19, 'CATALOG "stationary points" OK', ['Stationary Points', 'Curve y='], ''),
     ('Tangent to a curve', 9, 'CATALOG "tangent" OK', ['Tangent and Normal'], ''),

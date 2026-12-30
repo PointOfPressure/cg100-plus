@@ -11,6 +11,7 @@
 - No result line in these forms ends past the right edge (x + width <= 384, SIM_TEXTW).
     python3 tests/nov2fix1test.py [-v]"""
 import hashlib, os, subprocess, sys
+from said import Said, ordered
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -52,13 +53,6 @@ def too_wide(log):
         if p[0] in ('TEXTW', 'MATHW') and len(p) == 4 and int(p[3]) > 384: bad.append(l)
     return bad
 
-def ordered(have, want):
-    at, miss = 0, []
-    for w in want:
-        for i in range(at, len(have) + 1):
-            if i == len(have): miss.append(w); break
-            if w in have[i]: at = i + 1; break
-    return miss
 
 L = dict(A='XTT', B='FRAC', C='SQRT', D='POW', E='SQUARE', F='EXP', G='COMMA', H='SIN', I='COS', J='TAN', K='LPAR', L='RPAR',
          M='7', N='8', O='9', P='4', Q='5', R='6', S='MUL', T='DIV', U='1', V='2', W='3', X='PLUS', Y='MINUS', Z='0')
@@ -124,7 +118,7 @@ with ThreadPoolExecutor(16) as ex:
     logs = list(ex.map(one, CASES))
 for (name, keys, van, want, lack, wl), (log, frame) in zip(CASES, logs):
     have = strings(log)
-    miss = ordered(have, want) + ['NOT ' + w for w in lack if any(w in s for s in have)]
+    miss = ordered(have, want) + ['NOT ' + w for w in lack if any(w in Said(s) for s in have)]
     if wl: miss += ['WORK ' + w for w in ordered(work(log), wl)]
     check(name, not miss, '%s\n     drawn: %s\n     work: %s' % (miss, ' | '.join(have)[:700], ' | '.join(work(log))[:400]))
     if 'TOOLS' not in keys.split()[-2:]:

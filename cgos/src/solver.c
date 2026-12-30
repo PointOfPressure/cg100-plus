@@ -353,6 +353,7 @@ static void work_extras_now(void)
             cas_show_posfirst = true;           /* 80K-320K², as written */
             cas_show(d, de);
             cas_show_posfirst = p0;
+            shown_letters(de);
             cursor_t c = { e, 0 };
             c.pos = e->n;
             m2_insert_expr(&c, de);

@@ -1,10 +1,10 @@
 q12a range setup: From, To empty e2ed5f4ae0f58cc1
 q12a range descriptions dc2341930138f7ea
-q12a range result: all real x e97071d1824d57bc
-q12a range result, down de7b297c354312f9
-q12a range working d6819615590f438e
-q09 range from 0 to 1 result 74fb9fffdacd6578
-q09 range from 0 to 1 result, down cc01b971d5661621
+q12a range result: all real x d9afaa81091fb8e4
+q12a range result, down d0306debf608177c
+q12a range working a1483b453b3ab661
+q09 range from 0 to 1 result 28e74fc3fdcd6817
+q09 range from 0 to 1 result, down b2bd62c0c1dbf6f4
 q09 range from 1 to 0: the true reason 72153e3493b080f1
 q09 minimum value + on: past the asymptote fac00ead9d272a66
 q09 minimum value + off: Casio 35327c6aab98dee2
@@ -14,20 +14,20 @@ x^2-2 minimum + on: unchanged afc9848706c558db
 function tools on y=: Inverse, Composite 3b9732cc69edee71
 q12b inverse setup b55a5bf317fbdb61
 q12b inverse descriptions 2146eaef54e29fff
-q12b inverse result df0bc81fdf8fa7fe
-q12b inverse working 68d091459e1c1967
-q12b inverse tools: Draw 33e5d81aad46b502
+q12b inverse result 6827ecd9dc127e84
+q12b inverse working f1f21b3b04dde00a
+q12b inverse tools: Draw fc1aee820eb60e92
 q12b inverse draw: graph 93ce0e62e2100ac3
 q12b inverse draw: the new row 25a3f7003d47a53f
-q12c inverse of sqrt x 8b8012f96b3a8920
+q12c inverse of sqrt x 529bc08652a96515
 q12c inverse of sqrt x draw 27db97b6db184373
 q12d composite setup: g = y2, f = y1 93322c3e788a6853
 q12d composite descriptions 0c7fae45147d2df4
-q12d composite result 53668b015ddd8720
-q12d composite result, down 36ff95da9cb0c2cf
+q12d composite result 93133bcfc5551e93
+q12d composite result, down 41970ecba640ed6d
 q12d composite draw f24ae0307663c3bd
 typed inverse Q12b ed5c41e9864891ea
-typed inverse Q12b working 9365303899f9e468
+typed inverse Q12b working 12624ac5bc9271fe
 typed fnrange all real x Q12a 482e0a2e742ebac0
 typed compose Q12d 9ad860c9ff339dfb
 search COMPOS 55a602c9c5b59a62

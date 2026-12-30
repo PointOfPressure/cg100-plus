@@ -11,6 +11,7 @@ rows, "no [ ] { } or command name" on every screen, and behaviours (FORMAT
 twice, BACK, fields kept, VARIABLE, extras off = Casio's menus).
     python3 tests/homes2test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -209,12 +210,12 @@ for (name, app, keys), (h, ppm, log) in zip(SCREENS, res):
     texts = [l.split(' ', 3)[3] for l in log.splitlines() if l.startswith('TEXT ') and l.count(' ') >= 3]
     work = [l[5:] for l in log.splitlines() if l.startswith('WORK ')]
     for t in TEXTS.get(name, []):
-        check('text: %s: "%s"' % (name, t), any(t in x for x in texts), '' if VERB else ' | '.join(texts[-8:]))
+        check('text: %s: "%s"' % (name, t), any(t in Said(x) for x in texts), '' if VERB else ' | '.join(texts[-8:]))
     if WORK.get(name):
         check('working: %s' % name, any(WORK[name] in w for w in work), ' | '.join(work[-4:]))
     # no programmer notation on any screen: [ ] { } or a command's name
     drawn = '\n'.join(texts)
-    check('no [ ] { } or command name: ' + name, not any(c in drawn for c in '[]{}') and not any(
+    check('no [ ] { } or command name: ' + name, not any(c in no_grid(drawn) for c in '[]{}') and not any(
         w in drawn for w in ('vangle', 'vmeet', 'vplane', 'vdist', 'vtri', 'mdet', 'minv', 'polydiv', 'factorthm', 'rootmap', 'rootpat')))
 
 # behaviours

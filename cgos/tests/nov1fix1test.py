@@ -5,6 +5,7 @@ opens on Show Working) then EXE. EXE on an empty Calculate line stays Casio's: i
     python3 tests/nov1fix1test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -62,9 +63,9 @@ J23Q15A = '1 ' + S('stationary point') + ' EXE XTT SQUARE PLUS 2 ALPHA MINUS POW
 
 CASES = [
  # (name, keys, [must show, in this order on the last screen], [must not show])
- ('Jun24 Q5 Trig Solve: x=90, 270', J24Q5, ['x=', '90', '270', 'In one function: sin(x)'], []),
+ ('Jun24 Q5 Trig Solve: x=90, 270', J24Q5, ['x=', '90', '270', 'In one function: sin²(x)'], []),
  ('Jun24 Q6 chain: the answer and the grey row', J24Q6, ['7(3x²+5)(x³+5x)⁶', 'TOOLS: Working'], ['EXE: Working']),
- ('Jun24 Q6 chain [W]: Chain rule', J24Q6 + W, ['Working: diff', 'Chain rule: u=x', 'dy/dx = dy/du × du/dx'], []),
+ ('Jun24 Q6 chain [W]: Chain rule', J24Q6 + W, ['Working: diff', 'Chain rule: u=x', 'Multiply, and put u back'], []),
  ('Jun24 Q13a factorthm: the answer and the grey row', J24Q13A, ['Factor', 'TOOLS: Working'], []),
  ('Jun24 Q13a [W]: f(-1/2) substituted, =0', J24Q13A + W + ' DOWN', ['Factor: 2x+1', 'f(-1/2)= 4(-', '=0', '+2-', '+4=0', 'f(-1/2)=0'], []),
  ('Jun24 Q14a Sign Change: f(x), f(0), the root', J24Q14A, ['f(x)=', 'x³-e^(-2x+6)', 'f(0)=-403.4287935', 'f(4)=63.86466472',
@@ -79,13 +80,13 @@ CASES = [
  ('Jun23 Q15a [W] scrolled: 4Y-2x = 0', J23Q15A + W + ' DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN',      # (V200READING: the title has gone up with the text)
    ['dy/dx = 0: 4Y-2x = 0', 'x = 0 or x = 4'], []),
  ('Jun24 Q6 EXE on the empty line: Casio runs it again, no Working', J24Q6 + ' EXE', ['7(3x²+5)(x³+5x)⁶'], ['Working: diff']),
- ('TOOLS 5 (the digit) still picks Show Working', J24Q13A + ' TOOLS 5', ['Working: factorthm'], []),
+ ('TOOLS 5 (the digit) still picks Show Working', J24Q13A + ' TOOLS 5', ['Working', 'Factor Theorem'], []),
 ]
 
 def ordered(t, want):
     at, miss = 0, []
     for w in want:
-        i = t.find(w, at)
+        i = Said(t).find(w, at)
         if i < 0: miss.append(w)
         else: at = i + len(w)
     return miss

@@ -140,6 +140,9 @@
   v210whytest.py: which "Why?" a line gets, that none gets another's, that each text fits and can be drawn; v210matrixtest.py: Rref(, Ref(, Det( and
   a matrix's inverse from the screen, each row operation done again in fractions; v210worksweep.py [seed]: 675 random sums, every line against the
   one before it, by the calculator's own verify( ) and by SymPy. v210shots.py DIR makes the report's pictures
+- v210workinglines.py (V210WORKING): the 225 sums of v210working_sums.txt over every method: each line against the one before in numbers, the last against the answer,
+  none of the untidy forms, no command name; v210workviewtest.py: the page they are on: DOWN to the end and back at each text size, nothing cut at the foot, the languages'
+  words, a full heap. `said.py`: what a row says whatever its layout, for every suite that reads a Working from the screen ("TEXT 900 1000+n")
 - v210usbscreenstest.py (V210USBSCREENS): the pages of USB Flash and OS Update in the simulator: each look, all six languages, the box at the end, + off
 - v210usbscreensemutest.py (V210USBSCREENS): the same pages on Casio's OS, 02.20 and 02.00: every picture on the panel from the choice to our screen is
   one of them, to the pixel; the cable out at any moment, held keys, a low battery, a full storage; an unknown byte: Casio's pages. `v200usbtest.py`

@@ -12,6 +12,7 @@ SIM_MATHLOG.
     python3 tests/nov1fix2test.py [-v]
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -120,7 +121,7 @@ for (name, keys, van, must, mustnot), log in zip(CASES, logs):
     t = text(log)
     pos, ok = 0, True
     for m in must:
-        i = t.find(m, pos)
+        i = Said(t).find(m, pos)
         if i < 0: ok = False; break
         pos = i + len(m)
     bad = [m for m in mustnot if m in t]

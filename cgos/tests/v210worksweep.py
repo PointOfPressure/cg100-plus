@@ -118,12 +118,26 @@ def same(job, a, b, ta, tb):
     ASK.append((job, ta, tb))
 def math_of(row): return row.rsplit(': ', 1)[-1].strip()
 
+def plain_rows(rows):
+    """d/dx in front of brackets as "d/dx of "; the rule itself (u dv/dx + v du/dx) is no line to check"""
+    out = []
+    for r in rows:
+        if '((dv)/(dx))' in r or '((du)/(dx))' in r: continue
+        if r.startswith('((d)/(dx))('):
+            d = 0
+            for j in range(10, len(r)):
+                d += (r[j] == '(') - (r[j] == ')')
+                if not d: break
+            r = 'd/dx of ' + r[11:j] + r[j + 1:]
+        out.append(r)
+    return out
 def eq_side(t):
     l, r = t.split('=')
     return l.strip(), r.strip()
 def check(job, kind, arg, rows, ans):
     if not rows: raise Wrong('no lines')
     n = 0
+    rows = plain_rows(rows)
     if kind in ('eq', 'root', 'over'):
         l, r = eq_side(arg)
         prev = '(%s)-(%s)' % (l, r)
@@ -218,25 +232,26 @@ def check(job, kind, arg, rows, ans):
             elif 'u=' in m and not m.startswith('du'): U = sym(m.split('u=')[1])
             elif m.startswith('du/dx='):
                 if not equal(sp.diff(U, x), sym(m[6:])): raise Wrong(row)
-            elif m.startswith('y = '):
-                g, dg = m[4:].split(', dy/du = ')
-                if not equal(sym(g).subs(u, U), f) or not equal(sp.diff(sym(g), u).subs(u, x), sym(dg).subs(u, x)): raise Wrong(row)
+            elif m.startswith('y='):
+                g = sym(m[2:])
+                if not equal(g.subs(u, U), f): raise Wrong(row)
+            elif m.startswith('dy/du='):
+                if not equal(sp.diff(g, u).subs(u, x), sym(m[6:]).subs(u, x)): raise Wrong(row)
             else: continue
             n += 1
     elif kind == 'int':
-        f = left = sym(arg)
+        f = sym(arg)
         for row in rows:
             if row.startswith('∫'):
                 a, b = row[1:].split(' = ')
-                if not equal(sp.diff(sym(b), x), sym(a.replace(' dx', ''))): raise Wrong(row)
+                if not equal(sp.diff(sym(b), x), sym(re.sub(' ?dx$', '', a))): raise Wrong(row)
+                n += 1
+            elif row.startswith('= ') and '∫' in row:      # by parts: what is found so far, + or - a number times the integral that is left
+                g = re.match(r'= (.*?)([+-])((?:\(\(\d+\)/\(\d+\)\)|\d+)?)∫(.*)dx$', row)
+                if not equal(sp.diff(sym(g[1]), x) + (1 if g[2] == '+' else -1) * sym(g[3] or '1') * sym(g[4] or '1'), f): raise Wrong(row)
                 n += 1
             elif row.startswith('= '):
                 if not equal(sp.diff(sym(re.sub(r'\+c$', '', row[2:])), x), f): raise Wrong(row)
-                n += 1
-            elif row.startswith('uv - '):
-                a, b = row.split(')dx=', 1)[1].rsplit('-∫(', 1)
-                if not equal(sp.diff(sym(a), x) - sym(b[:-3]), left): raise Wrong(row)
-                left = sym(b[:-3])      # (by parts again: of what is left)
                 n += 1
             elif row.startswith('Reverse chain rule'):
                 k = int(re.search(r'divide by (-?\d+)', row)[1])

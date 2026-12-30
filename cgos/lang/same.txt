@@ -13,6 +13,7 @@
  cot θ
  cot θ=μ×
  cot θ≤μ×
+ from
  from both sides
  gra
  import *
@@ -24,6 +25,7 @@
  sin θ
  tan θ
  tan θ−
+ terms
  to both sides
  what why how does do is but when where which who explain describe suggest state give name calculate work out evaluate discuss compare define outline deduce determine use using complete draw sketch prove write sum are was be this it its as at from or not if then there these those they happens happen called mean means meant reason reasons between difference two one some could would should can has have had did will a an the of to and for in on by with find show that fully justify hence your answer been no so than their them he she his her you we our into out up down per each also very more most only same other such any all both
  what why how does do when where which who explain describe suggest state give name calculate work out evaluate discuss compare define outline deduce determine use using complete draw sketch prove write sum are was be this it its as at from or not if then there these those they happens happen called mean means meant reason reasons between difference two one some could would should can has have had did will
@@ -283,7 +285,6 @@ Bottom = ⑥0
 Bottom = ⑥0+
 Bottom: power
 Bottom: ⑥0→0
-By parts
 C = cos\xe5\xca(⑥0) = ⑥1%s
 C/mol
 CAS  App
@@ -312,6 +313,7 @@ Colours: 2^%s = %s
 Comment: Compare
 Comment: Correlation
 Comment: Remove a Value
+Compare the
 Compared: EF
 Complementary function: ⑥0
 Complete the square: ⑥0
@@ -409,6 +411,8 @@ Español
 Estimate = %s (4 s.f.)
 Estimate=%s=%s
 Even: P
+Every
+Every 
 Everyone: %s
 Everything on one side: %s=0
 Exact value: %s
@@ -449,6 +453,7 @@ Formulae: Edexcel
 Formulae: GCSE
 Formulae: OCR
 Formulae: OCR MEI
+Found num
 Frac
 Français
 Friction = μR = ⑥0
@@ -490,6 +495,7 @@ Greatest speed = aω = ⑥0
 Greatest |z| = ⑥0+⑥1 = ⑥2
 Greatest: %s + %s = ⑥0, so %s = %s
 Greatest: %s+%s-%s
+Grows
 Half of
 Hardy-Weinberg
 Height = ⑥0
@@ -508,6 +514,8 @@ Impulse = Ft: F = ⑥0÷⑥1 = ⑥2
 Impulse = m(v-u) = \x070
 Impulse = m(v-u) = ⑥0×⑥1 = ⑥2
 Impulse: on B, in N s
+In the
+In the 
 In triangle ABC, a = %0 cm, b = %1 cm and C = %5°. Find c to 3 significant figures
 In triangle ABC, a = %0 cm, b = %1 cm and c = %2 cm. Find A to 3 significant figures
 In triangle ABC, c = %2 cm, A = %3° and B = %4°. Find a to 3 significant figures
@@ -691,6 +699,7 @@ Power: %s
 Power: in W (18 kW: 18000)
 Power=%s
 Pqdx
+Printed
 Probability: 0 to 1
 Probability: Multiply
 Probability: top
@@ -742,6 +751,7 @@ Real length=%s×%s=%s %s
 Real roots: b²-4ac ≥ 0
 Real value: a number
 Rec
+Rectangles
 Rejected (does not fit
 Rejected (outside the domain
 Rejected: %s < 0
@@ -760,6 +770,7 @@ Right side = ⑥0
 Rnd
 RndFix
 Rod's weight: in N
+Root (
 Runge-Kutta 4
 R×cos (θ-(3π)\xbb2)=P
 R×cos (θ-π)=P
@@ -850,6 +861,7 @@ T cos %s = mg: cos %s = ⑥0
 Table Size: 1 to 50
 Take out
 Take out the common factor
+Taken
 Tangent: %s
 Tape: %s
 Teksten van CG100+ in Engels
@@ -877,11 +889,14 @@ The rows of a matrix are (%0) and (%1). Find both eigenvalues
 The rows of a matrix are (%0) and (%1). Find its determinant
 The sum of the first n terms of an arithmetic series is $%7$. Find its common difference
 The sum of the first n terms of an arithmetic series is $%7$. Find its nth term
+The value
 Then n=: 0 to 12
 Then: %s
 Theoretical mass=%s×%s=%s g
+This can
 Thumbs.db
 Times it happened=%s×%s=%s
+To solve it
 Together: %s
 Together: %s=%s=%s
 Top = %s
@@ -990,6 +1005,7 @@ Work done by it = Pd = ⑥0
 Work done by it = Pd cos α = ⑥0
 Working: %s
 Write $%0$ in partial fractions
+Write the top with
 X is Normal with mean %0 and standard deviation %1. X is below x with probability %5. Find x to 3 significant figures
 X is Normal with mean @1 and standard deviation @2. Find the probability that X is below {@1+@3}, to 3 significant figures
 X is Poisson with mean %0. Find P(X = %6) to 3 significant figures
@@ -1073,6 +1089,9 @@ cos ⑥0 = 1-2sin² ⑥1
 cos ⑥0θ = ⑥1
 cos(%s+%s)=cos %s cos %s-sin %s sin %s
 cos(-⑥0) = cos ⑥0, sin(-⑥0) = -sin ⑥0
+cos(A+B) = cos A cos B-sin A sin B
+cos(⑥0) = 1-2sin²(⑥1)
+cos(⑥0) = 2cos²(⑥1)-1
 cos(⑥0+⑥1) = cos ⑥0 cos ⑥1 - sin ⑥0 sin ⑥1
 cos\xe5\xca
 cosec x = 1÷sin x
@@ -1103,6 +1122,7 @@ cot(⑥0) = cos(⑥0)÷sin(⑥0) = ⑥1
 cot(⑥0) = ⑥1
 cot=1/tan
 coth()  1÷tanh x
+cot²(⑥0) = cosec²(⑥0) - 1
 cot²=cosec²-1
 counters sweets ages age years old money cost total altogether in total each twice as many more than less than mean form equation ratio 1:n 1:p work out value p number has
 ctual sig
@@ -1180,6 +1200,7 @@ kg mol⁻¹
 km s⁻¹ Mpc⁻¹
 kw ionic product water neutral ph temperature
 lbf/in²
+lndxdydtdudvdrdwdzdVdUdTdhdsdAdnabacbcadcduvxykxmxnxaxbxpqrspxqxnpnqMgfxfytitjarktmgmvmagtutatrkqyrxsypyReIm
 log
 log b=(log y2-log y1)/(x2-x1), b
 log b=log %s÷%s=%s
@@ -1289,6 +1310,8 @@ sin %s
 sin %s = tan %s cos %s = ⑥0
 sin %s=2×%s÷(%s×%s)=%s
 sin %s°
+sin 2A = 2 sin A cos A
+sin 2u = 2 sin u cos u = ⑥0
 sin 2θ = 2 sin θ cos θ
 sin 2θ=⑥0
 sin 2⑥0 = 2sin ⑥0 cos ⑥0
@@ -1306,9 +1329,12 @@ sin ⑥0θ = ⑥1
 sin(%s+%s)=sin %s cos %s+cos %s sin %s
 sin(2θ+α) = ⑥0
 sin(2θ-α) = ⑥0
+sin(A+B) = sin A cos B+cos A sin B
 sin(⑥0+⑥1) = sin ⑥0 cos ⑥1 + cos ⑥0 sin ⑥1
 sin(⑥1) = 2 sin(⑥0) cos(⑥0)
 sin\xe5\xca
+sincostanseccotlogexpdetlimmaxminPdxQdxydxudvvdunpqMghmghabcnCrnPrVarCovadjargmodlnxlna
+sinh 2u = 2 sinh u cosh u = ⑥0
 sinh 2x = 2 sinh x cosh x
 sinh x
 sinh x = ⑥0
@@ -1359,12 +1385,14 @@ tanh y
 tanh² = 1-sech²
 tan² = sec²-1
 tan²%s = sec²%s - 1
+tan²(⑥0) = sec²(⑥0) - 1
 tan²=sec²-1
 tan²α-⑥0 tan α+⑥1 = 0
 tan²θ
 tanα
 tanθ=%s÷%s, θ=%s°
 tanθ=%s÷%s, θ=%s° %s %si
+terms
 text=#e0f0ff
 the line is too long: its end is not drawn. Two lines, or fewer points
 the mark's room
@@ -1402,9 +1430,13 @@ y=a+b sin(kt+α)
 y=ab^x: log y=log a+x log b
 y=ax^n: log y=log a+n log x
 y=cosec(u), dy/du=-cosec(u)cot(u)
+y=cosec(u)\ndu/d@=⑥1\ndy/du=-cosec(u)cot(u)\n
 y=cot(u), dy/du=-cosec²(u)
+y=cot(u)\ndu/d@=⑥1\ndy/du=-cosec²(u)\n
 y=sec(u), dy/du=sec(u)tan(u)
+y=sec(u)\ndu/d@=⑥1\ndy/du=sec(u)tan(u)\n
 y=tan(u), dy/du=sec²(u)
+y=tan(u)\ndu/d@=⑥1\ndy/du=sec²(u)\n
 y=x tan α-
 y=|%s sin(%st%s)%s|
 y=|b sin(kt+α)|
@@ -1440,6 +1472,7 @@ zLow
 μ≥tan θ
 π rad
 ω² ≤ g tan α÷r = ⑥0
+∫udv=uv-∫vdu
 ①1②cosh x③
 ①sinh x②cosh x③
 ⑥0 = 0 (mod ⑥1)

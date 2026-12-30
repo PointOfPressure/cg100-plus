@@ -88,11 +88,11 @@ def graph(times, speeds, *more):                # the search's Speed-Time Graph,
     return plain(sim(['CATALOG'] + ['DOT' if c == ' ' else LET[c] for c in 'SPEED TIME'] + ['EXE'] + lst(times) + lst(speeds) + [k for m in more for k in sciplay.num(m) + ['EXE']] + ['NEXTTAB'] + ['DOWN'] * 12, SIM_BOARD='2')[1])
 for t, v, d in (((0, 5, 12), (0, 8, 8), 76), ((0, 4, 10, 15), (0, 12, 12, 0), 126)):
     l = graph(t, v)
-    check('speed-time graph %s: the distance %d' % (t, d), '(b) Distance = area under the graph' in l and 'Average speed=%d\xb9' % d in l, l[-600:])
+    check('speed-time graph %s: the distance %d' % (t, d), '(b) Distance = area under the graph' in l and 'Average speed=%d\xb9' % d in l.replace(' =', '='), l[-600:])
     check('speed-time graph %s: no displacement, no force' % (t,), 'isplacement' not in l and 'force' not in l and 'F=ma' not in l, l[-600:])
 for t, v, d, bad in (((0, 10, 30, 45), (0, 20, 20, 0), 650, 700), ((0, 5, 12), (0, 8, 8), 76, 78)):     # a distance typed too: it must be the graph's
     check('speed-time graph: %d typed does not fit' % bad, 'The graph does not give that' in graph(t, v, str(bad)), graph(t, v, str(bad))[-300:])
-    check('speed-time graph: %d typed fits' % d, 'Average speed=%d\xb9' % d in graph(t, v, str(d)))
+    check('speed-time graph: %d typed fits' % d, 'Average speed=%d\xb9' % d in graph(t, v, str(d)).replace(' =', '='))
 # a number with a letter in a shape's field: an expression in brackets' place is refused, never 2+3x as 5x
 for name, vals, want in (('Circle', '2+3x', None), ('Circle', '5-2a', None), ('Circle', '3x', '9pix2'), ('Circle', '0.5a', '0.25pia2')):
     keys = play(name, [('Radius', '1')], subject='GCSE Maths', run=False); keys = keys[:-2]        # (its keys up to the field)

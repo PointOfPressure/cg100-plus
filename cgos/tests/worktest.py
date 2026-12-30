@@ -151,9 +151,9 @@ if want('field'):
 # the viewer
 if want('viewer'):
     long = ('calc', T1 + SW, True)
-    check('viewer: title "Working: solve"', title(*long) == 'Working: solve', str(title(*long)))
-    check('viewer: title "Working: trigsolve"', title('calc', WORK[2][2], True) == 'Working: trigsolve', str(title('calc', WORK[2][2], True)))
-    check('viewer: title names the form', title('equation', GP + 'TOOLS 2') == 'Working: Geometric Series', str(title('equation', GP + 'TOOLS 2')))
+    check('viewer: title Working (solve)', title(*long) == 'Working', str(title(*long)))
+    check('viewer: title Working (trigsolve)', title('calc', WORK[2][2], True) == 'Working', str(title('calc', WORK[2][2], True)))
+    check('viewer: title Working (a form)', title('equation', GP + 'TOOLS 2') == 'Working', str(title('equation', GP + 'TOOLS 2')))
     # presses to the end: the frame stops changing
     seen, n = h('calc', T1 + SW, True), 0
     for n in range(1, 30):

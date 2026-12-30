@@ -9,6 +9,7 @@
 4. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from said import plain
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -43,7 +44,7 @@ def check(name, ok, info=''):
     total += 1
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
-flat = lambda s: re.sub(r'\s+', '', s)
+flat = plain
 
 # 1. (the question, the keys, what the result must show)
 Q = [
@@ -127,7 +128,7 @@ Q = [
      ["Rectangles, left heights: 6.07613", "More strips: smaller gaps, a closer area"]),
     ("PP2 Q12d by parts",
      '0 XTT 6 SQUARE XTT DOT 1 8 POW SQUARE 6 DOT DIV SIN SQUARE DOT COMMA 6 XTT 4 SIN EXE LPAR XTT PLUS 1 RPAR EXP XTT FRAC 2 RIGHT RIGHT EXE DOWN 0 EXE 2 EXE EXE',
-     ["By parts: u=x+1", "F(2)-F(0)=(2e(1+2)-4e)-(-4+2(1+0))", "2+2e"]),
+     ["By parts: u=x+1", "=(2e(1+2)-4e)-(-4+2(1+0))", "2+2e"]),
     ("PP2 Q13a the domain",
      'SHIFT CATALOG POW 9 7 XTT COS 8 EXE XTT PLUS 2 SHIFT EXP EXP 1 RIGHT MINUS XTT RPAR EXE NEXTTAB',
      ["Domain: x < e"]),
@@ -198,19 +199,19 @@ Q = [
     # Trig Solve: a multiple or a shifted angle written out (the range, its values, then x); tan with sin or cos
     ("2tan(3θ)-3=0: the new range, the values in it, then divided by 3",
      'SHIFT CATALOG DIV 6 COS COMMA DOT MUL 9 RPAR 2 SQUARE EXE 2 TAN 3 SHIFT 2 RPAR MINUS 3 SHIFT LPAR 0 EXE EXE EXE EXE EXE',
-     ["New range: 0≤3θ≤1080", "3θ=56.30993247,", "236.3099325,416.3099325,", "596.3099325,776.3099325,", "956.3099325÷3θ=18.76997749,78.76997749,", "138.7699775,198.7699775,", "258.7699775,318.7699775"]),
+     ["New range: 0≤3θ≤1080", "3θ=56.30993247,", "236.3099325,416.3099325,", "596.3099325,776.3099325,", "956.3099325", "Divide by 3", "θ=18.76997749,78.76997749,", "138.7699775,198.7699775,", "258.7699775,318.7699775"]),
     ("sin(2x+30)=0.5: subtract, then divide",
      'SHIFT CATALOG DIV 6 COS COMMA DOT MUL 9 RPAR 2 SQUARE EXE SIN 2 XTT PLUS 3 0 RPAR SHIFT LPAR 0 DOT 5 EXE EXE EXE EXE EXE',
-     ["New range: 30≤2x+30≤750", "2x+30=30,150,390,", "510,750 Subtract30, then ÷2 x=0,60,180,240,360"]),
+     ["New range: 30≤2x+30≤750", "2x+30=30,150,390,", "510,750", "x=0,60,180,240,360"]),
     ("cos(2x-40)=0.3: add, then divide",
      'SHIFT CATALOG DIV 6 COS COMMA DOT MUL 9 RPAR 2 SQUARE EXE COS 2 XTT MINUS 4 0 RPAR SHIFT LPAR 0 DOT 3 EXE EXE EXE EXE EXE',
-     ["New range: -40≤2x-40≤680", "2x-40=72.54239688,287.4576031,", "432.5423969,647.4576031 Add40, then ÷2 x=56.27119844,163.7288016,", "236.2711984,343.7288016"]),
+     ["New range: -40≤2x-40≤680", "2x-40=72.54239688,287.4576031,", "432.5423969,647.4576031", "x=56.27119844,163.7288016,", "236.2711984,343.7288016"]),
     ("sin(3x)=0.2: the new range, then divided by 3",
      'SHIFT CATALOG DIV 6 COS COMMA DOT MUL 9 RPAR 2 SQUARE EXE SIN 3 XTT RPAR SHIFT LPAR 0 DOT 2 EXE EXE EXE EXE EXE',
-     ["New range: 0≤3x≤1080", "3x=11.53695903,", "168.463041,371.536959,", "528.463041,731.536959,", "888.463041÷3x=3.845653011,56.15434699,", "243.845653,296.154347"]),
+     ["New range: 0≤3x≤1080", "3x=11.53695903,", "168.463041,371.536959,", "528.463041,731.536959,", "888.463041", "Divide by 3", "x=3.845653011,56.15434699,", "243.845653,296.154347"]),
     ("cos(x/2)=0.7: times 2",
      'SHIFT CATALOG DIV 6 COS COMMA DOT MUL 9 RPAR 2 SQUARE EXE COS XTT DIV 2 RPAR SHIFT LPAR 0 DOT 7 EXE EXE EXE EXE EXE',
-     ["New range:", "=45.572996×2x=91.145992"]),
+     ["New range:", "=45.572996", "x=91.145992"]),
     ("2tan x=3cos x: tan=sin/cos, a quadratic in sin x",
      'SHIFT CATALOG DIV 6 COS COMMA DOT MUL 9 RPAR 2 SQUARE EXE 2 TAN XTT RPAR SHIFT LPAR 3 COS XTT RPAR EXE EXE EXE EXE EXE',
      ["Use tan=sin/cos, then cos²=1-sin²", "+2sin(x)-3=0", "no solution", "x=46.11719867,133.8828013"]),

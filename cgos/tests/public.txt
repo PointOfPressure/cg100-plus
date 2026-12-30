@@ -17,11 +17,11 @@ cleartest 28 0 2
 clk1test 64 4 1 image loader private
 costtest 0 1 2 image
 cplxtest 2526 52 5 image
-cqtest 398 0 57
+cqtest 398 0 82
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
 critgraphfixtest 556 16 19 image
-crithomefixtest 244 0 11
+crithomefixtest 244 0 13
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 19 image
 critsubjectsfixtest 75 0 3
@@ -58,8 +58,8 @@ groupstest 106 0 25
 gt4test 35 74 6 image
 gt5test 9 19 2 image
 gttest2 2 97 11 image
-homes2test 177 71 4 image
-homes3test 242 98 4 image
+homes2test 177 71 5 image
+homes3test 242 98 5 image
 homes4test 251 120 5 image
 homesearchtest 47 1 3 image
 imp2test 306 0 18
@@ -68,7 +68,7 @@ inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
 latecalltest 39 0 2
-latetest 3806 0 501
+latetest 3813 0 721
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -112,7 +112,7 @@ perf2test 14 34 1 image
 pfix1test 46 21 2 image
 pfix2test 66 45 2 image
 pfix3test 41 31 2 image
-pfix4test 62 44 2 image
+pfix4test 62 44 3 image
 purehunttest 514 0 34
 puttest 23 0 5
 pwr1test 14 2 1 image loader
@@ -160,7 +160,7 @@ v101darktest 0 16 0 image emulator
 v101filestest 102 10 11 image
 v101geom3test 25 0 3
 v101geomtest 10 649 31 image
-v101indextest 451 98 8 image
+v101indextest 451 98 12 image
 v101insttest 2 2 0 image installer
 v101listtest 45 0 1
 v101mergetest 241 212 5 image giac
@@ -194,7 +194,7 @@ v110keystest 54 1430 116 image
 v110learntest 116 5 16 image
 v110linktest 54 0 48
 v110maths1test 118 0 8
-v110maths2test 119 0 9
+v110maths2test 119 0 13
 v110maths3test 80 0 7
 v110merge2test 48 8 22 image
 v110mergetest 35 1 4 image
@@ -322,12 +322,14 @@ v210unitsemutest 0 1 0 image
 v210unitstest 686 0 2
 v210usbscreensemutest 0 77 0 image
 v210usbscreenstest 49 5 1 image
-v210whytest 979 47 7
-v210workingtest 47 0 1
+v210whytest 1219 47 11
+v210workinglines 249 0 49
+v210workingtest 47 0 2
 v210worksweep 675 0 13
+v210workviewtest 60 16 7 image
 v210wrongtest 194 0 8
 vartest 122 31 31 image
 wa1test 614 0 59
 wk1test 39 0 1
-worktest 77 10 3 image
+worktest 77 10 5 image
 wronganstest 135 2 11

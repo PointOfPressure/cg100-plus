@@ -266,7 +266,7 @@ static bool plain_base(cx b)
 static void put_pow(cx b, cx e)
 {
     int64_t p, q, bp, bq;
-    if(c_rational(e, &p, &q) && p > 0 && q > 1 && !(cas_show_asis && c_type(b) == C_NUM)) {
+    if(c_rational(e, &p, &q) && p > 0 && q > 1 && !(cas_show_asis && c_type(b) == C_NUM && !(p == 1 && q == 2))) {
         /* a root; a number under it takes the power inside: 2^(2/3) is the cube root of 4 */
         cx inside = b;
         bool whole = false;

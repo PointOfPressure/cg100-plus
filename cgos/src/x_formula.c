@@ -2574,7 +2574,9 @@ static int small_row(expr_t const *row, int top)
     if(!s) return top;
     m2_set_small(s);
     wvline_t L[6];
+    wv_flat = 1;                    /* ("First past 20: n=17" is one line here) */
     int n = wv_wrap(s, L, 0, 6, 360);
+    wv_flat = 0;
     for(int j = 0; j < n; j++) {
         int h = wv_line_h(&L[j]);
         bool cut = top + h > VALUE_Y + WINDOW;      /* V200EDGES: the line that only partly fits, cut */

@@ -101,7 +101,7 @@ def pic(p): return np.asarray(Image.open(p).convert('RGB')).astype(int)
 def sim(i, keys='PLAY', turn=False):
     """the same lesson in the simulator in the same theme: its last picture, the lesson's keys"""
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update(SIM_SHOW='%d%s' % (i, ',turn' if turn else ''), SIM_THEME='21', SIM_TEXTLOG='1')
+    e.update(SIM_SHOW='%d%s' % (i, ',turn' if turn else ''), SIM_THEME='21', SIM_SMOOTHTEXT='1', SIM_TEXTSIZE='1', SIM_TEXTLOG='1')          # (a lesson looks as its student has it: both as they come)
     p = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=300)
     return np.asarray(Image.open(io.BytesIO(p.stdout)).convert('RGB')).astype(int), re.findall(r'^KEY show ([A-Z0-9]+)$', p.stderr.decode('latin-1'), re.M)
 

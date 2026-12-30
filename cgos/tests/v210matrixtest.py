@@ -41,6 +41,10 @@ def rows(op, m):
     rc, text, raw, _ = K.play(line(op, m) + K.WORK, n)
     out, last = [], []
     for r in raw:
+        # (V210WORKING: each row whole; the title and the question before them are no steps)
+        for l in re.findall(r'^WORK (.*)$', r, re.M):
+            g = re.match(r'(The matrix|Swap R\d and R\d|Swap a and d.*?|Turn rows into columns|Each number.*?|Change the signs.*?|R\d ?÷ ?.*?|R\d[+-].*?): ?(\[\[.*)$', K.decode(l))
+            if g and (g[1] + ':', g[2]) not in out: out.append((g[1].replace(' ÷ ', '÷').replace('÷', ' ÷ ') + ':', g[2]))
         p = [x.strip() for x in (K.decode(t) for t in re.findall(r'^(?:TEXT|MATH|FIELD) -?\d+ -?\d+ (.*)$', r, re.M)) if x.strip()]
         last += [x for x in p if x not in last]
         label = ''

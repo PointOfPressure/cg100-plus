@@ -14,4 +14,6 @@ enum { TEX_FIGURE = 3 };
 bool tex_measure(expr_t const *e, int size, int *w, int *up, int *down);
 bool tex_draw(expr_t const *e, int size, int x, int L, uint16_t color, tclip_t const *clip, bool bold);     /* x, L: on the panel */
 bool tex_x_of(expr_t const *e, int size, int i, int *x);
+bool tex_places(expr_t const *e, int size, int *x);      /* ... of all of them at once (m2_places) */
+bool tex_letters_line(int size);
 bool tex_letters(int size);                 /* opens that size's letters: before a page is drawn, not half way through */

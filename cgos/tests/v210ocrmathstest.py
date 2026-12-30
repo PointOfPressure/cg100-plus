@@ -136,7 +136,7 @@ for v in ([2, 4, 4, 6], [3, 7, 7, 19, 24, 1.5], [10, 12, 23, 23, 16, 23, 21, 16]
         sd, var = (statistics.stdev(v), statistics.variance(v)) if b == 'mei' else (statistics.pstdev(v), statistics.pvariance(v))
         num = lambda s: next((float(x.split('=')[1]) for f in r.frames for x in f if x.startswith(('(b) ', '')) and re.match(r'(\([a-z]\) )?%s=[\d.]+$' % s, x)), 0)
         check('4. %s: SD of %s' % (n, v), abs(num('SD') - sd) < 1e-5 * sd and abs(num('Variance') - var) < 1e-5 * var, (sd, var, r.t[:8]))
-        check('4. %s: its Working divides by %s' % (n, 'n-1' if b == 'mei' else 'n'), ('Sxx÷(n-1)' in r.all) == (b == 'mei') and ('Variance = Σx²÷n-' in r.all) == (b != 'mei'), r.all[-500:])
+        check('4. %s: its Working divides by %s' % (n, 'n-1' if b == 'mei' else 'n'), ('Sxx÷(n-1)' in r.all.replace(' ', '')) == (b == 'mei') and ('Variance=Σx²÷n-' in r.all.replace(' ', '')) == (b != 'mei'), r.all[-500:])
 one = many([(OUT + '2 EXE NEXTTAB', b) for b, _ in BOARDS])
 check('4. OCR MEI: one value has no standard deviation, and it says why', 'Range ERROR' in one[3].last and 'n-1' in one[3].last, one[3].t)
 check('4. ... the others: 0, as before', all('SD=0' in r.last for r in one[:3]), [r.t for r in one[:3]])

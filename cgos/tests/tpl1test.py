@@ -8,6 +8,7 @@ PNGs in tests/tpl1_frames/), the text drawn (SIM_TEXTLOG) for the labelled
 rows, and behaviours (FORMAT twice, BACK, extras off = Casio's three types).
     python3 tests/tpl1test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = '../sim/build/sim'
@@ -133,10 +134,10 @@ for (name, keys, deg), (h, ppm, log) in zip(SCREENS, res):
             Image.open(io.BytesIO(ppm)).save('tpl1_frames/' + name.replace(' ', '-').replace(',', '').replace('/', '') + '.png')
         except Exception as e: print('png', e)
     for t in TEXTS.get(name, []):
-        check('text: %s: "%s"' % (name, t), t in log)
+        check('text: %s: "%s"' % (name, t), t in Said(log))
     # no programmer notation on any of these screens: [ ] { } or a command's name
     shown = '\n'.join(l for l in log.splitlines() if not l.startswith('SIM'))
-    check('no [ ] { } or command name: ' + name, not any(c in shown for c in '[]{}') and 'trigsolve' not in shown and 'circle3' not in shown and 'signchange' not in shown)
+    check('no [ ] { } or command name: ' + name, not any(c in no_grid(shown) for c in '[]{}') and 'trigsolve' not in shown and 'circle3' not in shown and 'signchange' not in shown)
 
 # behaviours
 h = lambda k, deg=False, vanilla=False: run(k, deg, vanilla)[0]

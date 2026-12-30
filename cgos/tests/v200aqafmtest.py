@@ -8,6 +8,7 @@ for each method that job added or put right.
 3. A-level Maths stays first: its own words open the tools they opened, and the Further types come after them;
 4. what a rough table, a slope of 0 and a letter for the rate do; + off: none of it.
 Prints 'passed N of M' and the keys of the 30 tasks together."""
+from said import Said
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -164,10 +165,10 @@ if __name__ == '__main__':
     for (name, w, k, n, want), (rc, s) in zip(TASKS, a):
         c = len(keys('0"%s";%s' % (w, k)).split())
         all_keys += c
-        check('%s: the answer' % name, rc == 0 and all(flat(x) in s for x in want), ([x for x in want if flat(x) not in s], s[:300]))
+        check('%s: the answer' % name, rc == 0 and all(flat(x) in Said(s) for x in want), ([x for x in want if flat(x) not in Said(s)], s[:300]))
         check('%s: %d keys, no more than %d' % (name, c, n), c <= n)
     for (name, w, k, want), (rc, s) in zip(METHODS, b):
-        check(name, rc == 0 and all(flat(x) in s for x in want), ([x for x in want if flat(x) not in s], s[:300]))
+        check(name, rc == 0 and all(flat(x) in Said(s) for x in want), ([x for x in want if flat(x) not in Said(s)], s[:300]))
     for t, (rc, s) in list(zip(TASKS, a)) + list(zip(METHODS, b)):
         check('%s: no template code drawn as a letter' % t[0], not RAW.search(s), s[:100])
     for (w, first), s in zip(ALEVEL, top):

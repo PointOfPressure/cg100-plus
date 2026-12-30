@@ -3,6 +3,7 @@
 events, a conditional Normal or binomial, coded and grouped data, a probability table with several letters. Every form is
 opened from HOME by the question's words; each type has the paper's numbers and others by hand or SciPy."""
 import os, re, sys
+from said import Said
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 exec(open('edxstatstest.py', encoding='utf-8').read().split('# (name, keys, the answers wanted')[0])      # its keys, simulator and checks
 def typed(s):
@@ -76,7 +77,7 @@ CASES = [
 ]
 for (n, k, ans, wk), (a, w) in zip(CASES, par(lambda c: every(c[1]), CASES)):
     a = a.replace('| ', '')
-    for s in ans: check('%s: %s' % (n, s), s in a, a[:420])
+    for s in ans: check('%s: %s' % (n, s), s in Said(a), a[:420])
     for s in wk: check('%s, Working: %s' % (n, s), s in w, w[:600])
 BAD = [
     ('given 0 probability', ask(*NORM, ['25', '4', N, '20'], ('900', N, N)), 'never happens'),

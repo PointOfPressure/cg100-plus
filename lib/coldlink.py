@@ -91,7 +91,7 @@ def part_objects():
     global cmd, objs
     owner = {}
     for n in part_file:
-        body = re.search(r'^\t\.late_%s : .*?\{\n(.*?)^\t\}' % n, ld, re.M | re.S).group(1)
+        body = re.search(r'^\t\.late_%s (?:ALIGN\([^)]*\) )?: .*?\{\n(.*?)^\t\}' % n, ld, re.M | re.S).group(1)
         for f in re.findall(r'\*/\S*?\.dir/(\S+?)\(\.text', body):
             m = re.compile('.*[.]dir/' + f.replace('.', r'\.').replace('*', '.*') + '$')
             hit = [o for o in objs if m.match(o)]
@@ -416,7 +416,7 @@ late = re.findall(r'_late_(\w+)_ram = ', ld)
 order = re.search(r'/\* LATE((?: \w+)+) \*/', ld)
 if order: late.sort(key=order.group(1).split().index)            # (LATE's order in CMakeLists.txt; the packs of HEAP lie in HEAP's)
 share = re.findall(r'^\s*\.late_(\w+) \{', ld, re.M)
-own = share + re.findall(r'^\s*\.late_(\w+) : ', ld, re.M)       # (in a section of their own, not in .gint_bss)
+own = share + re.findall(r'^\s*\.late_(\w+) (?:ALIGN\([^)]*\) )?: ', ld, re.M)       # (in a section of their own, not in .gint_bss)
 late.sort(key=share.__contains__)                               # (the shared ones last: _packed_end)
 
 # LATE_CODE: who could call a function of a pack that is not there? A file's own (static) functions can only be named in the file:

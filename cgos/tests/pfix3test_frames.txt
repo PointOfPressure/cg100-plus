@@ -1,16 +1,16 @@
-Q14 "area" search, Area: 4pi, the area 1642cfc16202d70e
-Q14 "area" search, Area, FORMAT: decimals f07b7a7c85e14c5f
-Q14 "area" search, Area, Working: the area lines 7d6ad54c373c6fd7
+Q14 "area" search, Area: 4pi, the area 38cb92c25c3e1f6a
+Q14 "area" search, Area, FORMAT: decimals 266b4cf85e0987c1
+Q14 "area" search, Area, Working: the area lines f96c252e8d033d42
 Q14 integral template: no area line (not asked) c3d7b754301cb2e8
 Q14 integral template rad: no area line f99718a4c5d92da2
 Q14 integral template, FORMAT: decimals, no area 6aa8744c037e4dc9
 Q14 integral template, FORMAT twice: no area c3d7b754301cb2e8
-Q14 integral template, Working: the limits, no area 492bb6552a399763
+Q14 integral template, Working: the limits, no area d9345aae540c5048
 integral template + off: Casio only 37b48bf5e7abe645
 integral template, no crossing: no area line 931930b1bee9a40f
-Q14 By Parts with limits: no area line c2f65724ef765e76
-Q14 By Parts working: no area lines e2ea8529e7e8880e
-By Substitution with limits: no area line fd9944c9ea05b8d6
+Q14 By Parts with limits: no area line 6749710b16f8229c
+Q14 By Parts working: no area lines d6eb24f1695df489
+By Substitution with limits: no area line ae3f09ac32e2f959
 Q14 Graph Solve integral dx: both parts, the area 4b4734f72bf538e5
 Q14 Graph Solve integral dx deg acd56b68aaadbaab
 Graph Solve integral dx x^2-1, 0 to 3 61fc3663b883ccae
@@ -18,11 +18,11 @@ Graph Solve integral dx + off: Casio only bb5b2cbbaa4c04fa
 Graph Solve integral dx, no crossing b2f9ce325895bd93
 Q15 Newton-Raphson setup: Start as row 97d8c2d4c025228d
 Q15 Newton-Raphson, Start as picked: x0 f11a503e1729eb42
-Q15c Newton-Raphson from x0: x3 = 1.709452022 02c89227af0603b4
-Newton-Raphson from x1 (picked): x4 = 1.709452022 b228672472c5e4d0
-Q15b Newton-Raphson working: the formula as one fraction 5dd660f3f307fa8e
-Q15b Newton-Raphson working: the numbers from x0 2260be59f02daefe
+Q15c Newton-Raphson from x0: x3 = 1.709452022 0903064d5bf1fd44
+Newton-Raphson from x1 (picked): x4 = 1.709452022 b1be5ca1a56cff74
+Q15b Newton-Raphson working: the formula as one fraction 01eb6c94cbae0214
+Q15b Newton-Raphson working: the numbers from x0 e6ddb90a891b018c
 Newton-Raphson descriptions fe18953723c6a967
-Fixed-Point from x0: rows and Working 211330a966bce355
-Fixed-Point from x1 (picked) 782068c5d0c44039
-Sign Change keeps its sentence 37866844f160ec32
+Fixed-Point from x0: rows and Working d5b9dad7ed80de4a
+Fixed-Point from x1 (picked) 667d31bc8620531d
+Sign Change keeps its sentence c5a0f6ed896c5ee8

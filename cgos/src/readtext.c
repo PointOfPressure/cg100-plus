@@ -23,6 +23,7 @@ void rt_page(void)
     int const s = rt_size();
     smooth = s == RT_SMALL ? PART_QUIET(rfs) : s == RT_LARGE ? PART_QUIET(rfl) : PART_QUIET(rfn);
 }
+void rt_casio(void) { smooth = false; }
 void rt_at_most(int s) { most = (uint8_t)s; rt_page(); }
 bool rt_smooth(void) { return smooth; }
 int rt_high(void) { return smooth ? high[rt_size()] : 20; }
@@ -34,6 +35,7 @@ static int run(int x, int y, uint16_t color, char const *s, bool bold, int draw)
     return z == RT_SMALL ? rfont_s(x, y, color, s, bold, draw) : z == RT_LARGE ? rfont_l(x, y, color, s, bold, draw) : rfont_n(x, y, color, s, bold, draw);
 }
 #ifdef M2_HOST
+bool rt_hush;                           /* (workview.c: its line is logged whole) */
 __attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);
 #endif
 int rt_text(int x, int y, uint16_t color, char const *s, bool bold)
@@ -44,7 +46,7 @@ int rt_text(int x, int y, uint16_t color, char const *s, bool bold)
         return os_text_raw_width(OSF_MENU, s) + bold;
     }
 #ifdef M2_HOST
-    if(sim_raw_log) sim_raw_log(x, y, OSF_MENU, s);
+    if(sim_raw_log && !rt_hush) sim_raw_log(x, y, OSF_MENU, s);
 #endif
     return run(x, y + base[rt_size()], color, s, bold, 1);
 }
@@ -53,12 +55,22 @@ int rt_width(char const *s, bool bold)
     return smooth ? run(0, 0, 0, s, bold, 0) : os_text_raw_width(OSF_MENU, s) + bold;
 }
 
-int rt_maths(void)
+/* the maths' size, and its letters are open; -1: Casio's. line: no maths is on a line of its own at that size (45 KB less) */
+int rt_maths_of(bool line)
 {
     if(!smooth || !PART_QUIET(tex)) return -1;
     m2_tex_bold = set_v[SI_BOLDMATHS] == 1;
     int const s = rt_size();
-    return tex_letters(s) ? s : -1;
+    return (line ? tex_letters_line(s) : tex_letters(s)) ? s : -1;
+}
+int rt_maths(void) { return rt_maths_of(false); }
+/* In a form, whose own parts are open: are its letters open too, or is there room without closing what it works with? */
+bool rt_room(void)
+{
+    if(!os_extras || !set_v[SI_SMOOTHTEXT]) return true;
+    int const s = set_v[SI_TEXTSIZE];
+    if(PART_IS_OPEN(tex) && (s == RT_SMALL ? PART_IS_OPEN(rfs) : s == RT_LARGE ? PART_IS_OPEN(rfl) && PART_IS_OPEN(texm) : PART_IS_OPEN(rfn))) return true;
+    return parts_spare(RT_ROOM);
 }
 popitem_t rt_bold_item(void) { return (popitem_t){ "Bold Maths", set_v[SI_BOLDMATHS] == 1 ? "On" : "Off", 0 }; }
 void rt_bold_turn(void)
@@ -72,7 +84,7 @@ void rt_label_page(void) { small = os_extras && set_v[SI_SMOOTHTEXT] && PART_QUI
 int rt_label(int x, int y, uint16_t color, char const *s, bool bold)
 {
 #ifdef M2_HOST
-    if(sim_raw_log) sim_raw_log(x, y, OSF_MENU, s);
+    if(sim_raw_log && !rt_hush) sim_raw_log(x, y, OSF_MENU, s);
 #endif
     if(small) return rfont_s(x, y + base[RT_SMALL], color, s, bold, 1);
     os_text_raw(x, y, OSF_NARROW, color, s);
@@ -86,7 +98,7 @@ void rt_code_page(void) { code = os_extras && set_v[SI_SMOOTHTEXT] && PART_QUIET
 void rt_code(int x, int y, uint16_t color, char const *s)
 {
 #ifdef M2_HOST
-    if(sim_raw_log) sim_raw_log(x, y, OSF_MENU, s);
+    if(sim_raw_log && !rt_hush) sim_raw_log(x, y, OSF_MENU, s);
 #endif
     if(code) { rfont_c(x, y + RT_CODE_BASE, color, s, 0, 1); return; }
     for(; *s; s++, x += RT_CODE_W) {
@@ -132,6 +144,7 @@ void rt_sign(void)
     }
 }
 
+bool rt_signed(void) { return sign == 2; }
 static char const *const names[RT_SIZES] = { "Small", LANG_ID(474, "Normal"), "Large" };
 popitem_t rt_item(void) { return (popitem_t){ "Text Size", names[rt_size()], 0 }; }
 bool rt_choose(void (*behind)(void))
