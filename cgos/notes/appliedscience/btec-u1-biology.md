@@ -114,3 +114,36 @@ At a chemical synapse, an arriving impulse causes vesicles to release neurotrans
 + On an action-potential graph, link Na⁺ entry to depolarisation and K⁺ exit to repolarisation.
 ! Do not say all plant cells contain chloroplasts: roots usually do not.
 ! Facilitated diffusion does not use ATP; active transport moves against a gradient and requires energy.
+
+## Applying cell biology and homeostasis
+
+### Transport in real cells
+
+The route a substance takes depends on its size, charge and gradient. Oxygen enters an actively respiring cell by diffusion because oxygen is continually used, keeping its concentration lower inside. Glucose may enter a cell by a carrier-mediated process; whether transport is facilitated diffusion or active transport depends on the transporter and the direction of the gradient. Mineral ions can be accumulated by root hair cells against a gradient using energy from respiration. If oxygen is limited, aerobic respiration and ATP supply may fall, reducing the rate of active transport.
+
+A cell's exchange efficiency depends on more than its SA:V ratio. A short diffusion distance, a steep concentration gradient and a good blood supply or ventilation all increase net exchange. Alveoli combine a large surface area, thin moist walls and dense capillary networks. Villi and microvilli increase intestinal surface area, while transport proteins help absorb specific nutrients.
+
+### Osmosis and water potential
+
+Water potential describes the tendency of water to move. Pure water has the highest water potential; adding solute makes water potential more negative. Water moves from higher to lower water potential across a partially permeable membrane. In plant tissue, water entry raises turgor pressure until the pressure opposes further net entry. A plant cell becomes flaccid when turgor is lost and plasmolysed when the protoplast pulls away from the wall. The cell wall prevents a normal plant cell from bursting in a dilute solution.
+
+When interpreting an osmosis practical, identify the independent variable (often solution concentration), dependent variable (for example percentage change in mass) and controls (tissue type, starting dimensions, solution volume, temperature and immersion time). A graph of percentage mass change against solution concentration can estimate the isotonic point, where there is no net mass change. Use repeats and compare the spread of results.
+
+### Interpreting feedback systems
+
+For a negative-feedback question, trace the whole loop: change detected, receptor signal, control response, effector action and the effect on the original variable. For blood glucose, insulin promotes uptake and glycogen formation; glucagon promotes glycogen breakdown and glucose release by the liver. These hormones have opposing effects, helping keep glucose within a suitable range.
+
+A control system has limits. If the pancreas cannot produce enough insulin or target cells respond poorly, blood glucose may remain too high. If temperature rises substantially, sweating and vasodilation increase heat loss; if temperature falls, vasoconstriction and shivering conserve and generate heat. Sweating is less effective in humid air because evaporation is slower.
+
+### Nerve impulse and synapse interpretation
+
+An action potential is all-or-nothing: once threshold is reached, its amplitude is broadly similar. A stronger stimulus is usually represented by a higher frequency of impulses, not a larger action potential. The refractory period is the short interval when sodium channels are inactivated and another action potential cannot easily be generated. This limits the maximum firing frequency and helps prevent backward propagation.
+
+At a chemical synapse, calcium ions enter the presynaptic ending when an impulse arrives. Calcium promotes vesicle fusion and neurotransmitter release. The neurotransmitter binds to receptors on the postsynaptic membrane and may trigger a new electrical response. Synapses allow one-way signalling because vesicles are concentrated presynaptically and receptors are located postsynaptically. Synaptic transmission can be affected by drugs that imitate neurotransmitters, block receptors or alter reuptake.
+
+## More exam checks
+
++ Explain why a cell with a high SA:V ratio can exchange materials more rapidly relative to its volume.
++ In an osmosis graph, identify the concentration at which percentage mass change is zero and explain what it represents.
++ Distinguish action-potential amplitude from impulse frequency when explaining stimulus strength.
++ Explain how a synapse converts an electrical signal into a chemical signal and back into an electrical response.
