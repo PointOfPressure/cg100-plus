@@ -26,7 +26,7 @@ BOARDS = ['aqa', 'edexcel', 'ocr', 'mei','all', 'ocrct', 'btec']
 SUBJECTS = {'maths': ['aqa', 'edexcel', 'ocr', 'mei'], 'further': ['aqa', 'edexcel', 'ocr', 'mei'], 'biology': ['aqa'], 'chemistry': ['aqa'],
             'physics': ['aqa'], 'computing': ['aqa'], 'gcse': ['aqa', 'edexcel'],
             'gcsebio': ['aqa'], 'gcsechem': ['aqa'], 'gcsephys': ['aqa'],
-            'appliedscience': ['ocrct', 'btec']}
+            'appliedscience': ['btec']}
 KINDS = ('note', 'form', 'solve', 'practise', 'show', 'search')
 
 
