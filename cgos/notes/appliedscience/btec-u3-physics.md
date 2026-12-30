@@ -67,3 +67,90 @@ A communication system converts information into a signal, transmits it through 
 + Explain diffraction by comparing gap size with wavelength.
 + Compare electromagnetic risks using photon energy, intensity and exposure rather than wavelength alone.
 + Explain how the core and cladding make total internal reflection possible.
+
+## Superposition, phase and interference
+
+The principle of superposition states that when two or more waves overlap, the resultant displacement at a point is the algebraic sum of the individual displacements there. Displacements in the same direction reinforce; displacements in opposite directions partially or completely cancel. The waves continue travelling after the overlap.
+
+The phase of an oscillation describes where it is in its cycle. One complete cycle is 360° or 2π radians. Two points that are in phase have the same displacement and are moving in the same direction at the same time. Points in antiphase differ by 180° or π radians.
+
+Path difference is the difference between the distances travelled by two waves to the same observation point. For coherent waves:
+- A path difference of nλ gives constructive interference: the waves arrive in phase and the resultant amplitude is a maximum.
+- A path difference of (n + 1/2)λ gives destructive interference: the waves arrive in antiphase and the resultant amplitude is a minimum.
+- Other path differences produce partial reinforcement or cancellation.
+
+The phase difference corresponding to a path difference δ is:
+
+$$phase\ difference=2πδ/λ$$
+
+Coherent sources emit waves of the same frequency with a constant phase difference. Coherence is needed for a stable interference pattern. Two independent lamps are not normally coherent sources because their phase relationship changes unpredictably. A single source split into two paths can provide coherent waves.
+
+For equal-amplitude waves, constructive interference can produce a resultant amplitude twice that of either wave, while complete destructive interference can produce zero displacement at that point. Intensity is proportional to amplitude squared, so doubling amplitude gives four times the intensity. Do not confuse amplitude addition with intensity addition.
+
+## Diffraction gratings
+
+A diffraction grating has many equally spaced, parallel slits. Each slit acts as a source of diffracted waves. The waves interfere: bright principal maxima occur at angles where waves from adjacent slits arrive in phase. Because there are many slits, the bright maxima are narrow and well defined.
+
+The grating equation is:
+
+$$d\ sinθ=nλ$$
+
+Here d is the distance between adjacent slits in metres, θ is the angle between the central direction and the maximum, n is the order (0, 1, 2, ...) and λ is the wavelength. Use consistent units. If a grating has N lines per metre, the slit spacing is d = 1/N. If the line density is given in lines per millimetre, convert it to lines per metre before calculating d.
+
+The central maximum is zero order and has n = 0. Higher orders appear on either side. A larger wavelength or higher order gives a larger diffraction angle, provided that the order can exist. Since sinθ cannot exceed 1, not every order is possible for every wavelength.
+
+A grating separates white light into its component wavelengths. Violet light has a shorter wavelength and appears at a smaller angle than red light in the same order. A grating with more lines per unit length has smaller slit spacing and generally produces greater angular separation.
+
+## Emission spectra
+
+An emission spectrum is produced when excited atoms or ions release energy as electrons move from higher to lower allowed energy levels. The emitted photon has an energy equal to the difference between the two levels:
+
+$$ΔE=hf$$
+
+where h is Planck's constant and f is the photon frequency. Since photon energy is also related to wavelength, higher-energy transitions produce higher-frequency, shorter-wavelength photons.
+
+An emission line spectrum contains bright lines at particular wavelengths against a dark background. The lines are discrete because electrons can occupy only particular energy levels. Each element has a characteristic pattern of lines, so its emission spectrum can be used to identify it. A hot, dense source can produce a continuous spectrum; a low-density excited gas produces a line spectrum.
+
+A spectroscope or diffraction grating separates the light into its wavelengths. Record line positions or wavelengths and compare them with reference spectra. Avoid identifying an element from one approximate line alone: use several matching lines because different elements may have lines close together.
+
+## Stationary waves
+
+A stationary (standing) wave forms when two waves of the same frequency and similar amplitude travel in opposite directions and superpose, commonly an incident wave and its reflection. The pattern does not travel along the medium: some points remain still while others oscillate with maximum amplitude.
+
+A node is a point of zero displacement at all times. An antinode is a point where the oscillation amplitude is greatest. Adjacent nodes are separated by half a wavelength; a node and its nearest antinode are separated by a quarter wavelength. All points between two adjacent nodes oscillate in phase, while neighbouring sections separated by a node oscillate in antiphase.
+
+For a string fixed at both ends, each end is a node. The fundamental mode has half a wavelength along the string. Higher harmonics fit an integer number of half-wavelengths along its length. If the string length is L, the allowed wavelengths are λ = 2L/n, where n = 1, 2, 3, ... . The corresponding frequencies are harmonics of the fundamental frequency.
+
+A stationary wave transfers no net energy along the string as a pattern, unlike a progressive wave. Energy is stored alternately as kinetic and potential energy in different parts of the oscillation. When describing a diagram, identify nodes and antinodes and explain that the pattern results from superposition of oppositely travelling waves.
+
+## Wave speed on a stretched string
+
+For a stretched string, wave speed depends on the tension and the mass per unit length:
+
+$$v=√(T/μ)$$
+
+T is the tension in newtons (N), and μ is the mass per unit length in kg m⁻¹. Calculate μ by dividing the string's mass by its length. Increasing tension increases wave speed; increasing mass per unit length decreases wave speed. Keep the units consistent and use the mass per unit length, not the total mass, in the equation.
+
+For a string of fixed length and tension, the allowed stationary-wave frequencies depend on wave speed and the allowed wavelengths. Increasing the tension therefore increases the frequencies of the harmonics. A heavier string at the same tension has a lower wave speed and lower harmonic frequencies.
+
+## Intensity and distance from a source
+
+For a point source radiating uniformly in all directions, the same power spreads over the surface of an expanding sphere. The sphere's area increases in proportion to the square of its radius, so intensity follows the inverse-square law:
+
+$$I=k/r²$$
+
+I is intensity, r is distance from the source and k is a constant for that source and medium. If distance doubles, intensity falls to one quarter; if distance triples, intensity falls to one ninth. More generally, for two distances:
+
+$$I₁/I₂=r₂²/r₁²$$
+
+The inverse-square relationship assumes a point-like source, uniform radiation in all directions and negligible absorption or reflection by the surroundings. It is not appropriate without qualification for a directional source or a location very close to an extended source.
+
+## Exam checks: wave physics
+
++ State the conditions for stable interference: coherent sources with the same frequency and a constant phase difference.
++ Convert a path difference into a phase difference using the wavelength; distinguish constructive from destructive interference.
++ In a grating calculation, convert line density to slit spacing and check that the calculated sine is physically possible.
++ Explain why emission spectra contain element-specific lines using electron energy levels and photon emission.
++ On a stationary-wave diagram, label nodes and antinodes and use their spacing to determine wavelength.
++ In the string-speed equation, use tension in newtons and mass per unit length in kg m⁻¹.
++ State the assumptions behind the inverse-square law before applying it to a real source.
