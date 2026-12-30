@@ -40,3 +40,34 @@ Water's hydrogen bonding explains its relatively high boiling point, surface ten
 + Explain a trend with nuclear charge, shielding and electron distance.
 + State whether a property depends on bonds within particles or forces between particles.
 ! Melting a simple molecular substance does not usually break its covalent bonds.
+
+## Electron configuration and ion formation
+
+An electron configuration shows how electrons occupy shells or orbitals. In the introductory shell model, electrons fill the lowest available energy levels first. For the first 20 elements, the familiar shell pattern is useful, but subshell notation gives more detail: 1s, 2s, 2p, 3s and 3p fill in order before 4s for potassium and calcium. A full subshell notation should account for every electron.
+
+When an atom forms a positive ion, electrons are removed from the outermost occupied shell. When it forms a negative ion, electrons are added to an available outer orbital. The nucleus does not change, so the proton number remains the same. Cations are often smaller than their atoms because electron-electron repulsion decreases and the outer shell may be removed; anions are often larger because added electrons increase repulsion within the outer shell.
+
+## Explaining periodic trends
+
+Across a period, proton number rises and electrons enter the same main shell. Shielding changes comparatively little, so the attraction between the nucleus and outer electrons generally becomes stronger. This explains the general decrease in atomic radius and increase in first ionisation energy. A dip in ionisation energy can occur when an electron is removed from a higher-energy p subshell rather than an s subshell, or when electron pairing creates extra repulsion.
+
+Down a group, the outer electron occupies a shell further from the nucleus and there is more shielding from inner electrons. These effects usually outweigh the increase in nuclear charge, so atomic radius increases and first ionisation energy decreases. For Group 1, the outer electron is lost more easily down the group, so reactivity generally increases.
+
+## Shapes, polarity and properties
+
+Electron-pair repulsion predicts molecular shape. Two bonding regions and no lone pairs give a linear arrangement; three bonding regions give trigonal planar; four give tetrahedral. Lone pairs repel more strongly and compress bond angles: three bonding pairs and one lone pair give a trigonal-pyramidal shape, while two bonding pairs and two lone pairs give a bent shape. Count regions of electron density around the central atom, not individual bonds in a multiple bond.
+
+A polar bond has unequal sharing of electrons. A molecule is polar only if the bond dipoles do not cancel overall. Carbon dioxide has polar C=O bonds but a linear, symmetrical shape, so its dipoles cancel. Water has polar O–H bonds and a bent shape, so it has a net dipole. This affects solubility and intermolecular attractions.
+
+## Linking bonding to measured properties
+
+When a simple molecular substance melts, attractions between molecules are overcome; covalent bonds within molecules are not normally broken. In an ionic solid, the lattice attractions must be overcome. In a metal, metallic bonding must be weakened. A giant covalent solid requires many strong covalent bonds to be broken, so it generally has a high melting point.
+
+Electrical conduction requires mobile charged particles. Solid ionic compounds do not conduct because their ions are fixed in the lattice; molten or aqueous ionic compounds conduct because ions can move. Metals conduct because delocalised electrons move through the structure. Graphite conducts because each carbon contributes a delocalised electron. Diamond does not conduct because all four outer electrons per carbon are used in covalent bonds.
+
+## More exam checks
+
++ Explain a periodic trend by referring to proton number, shielding and distance from the nucleus.
++ When asked about molecular polarity, discuss both bond polarity and the shape of the whole molecule.
++ Identify which attractions are overcome during melting or boiling.
++ Explain conductivity by naming the mobile charged particle.
