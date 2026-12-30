@@ -84,3 +84,12 @@ Use observations to identify unknown ions. Flame tests distinguish selected meta
 + Explain what a chromatogram, electrophoresis gel or spectrum shows and how identification is made.
 + Match the technique to the sample and analytical question.
 ! Retention time or a colour alone is not conclusive without suitable reference data and controls.
+
+## Aseptic technique
+
+Aseptic technique keeps cultures and samples free from unwanted microorganisms and prevents contamination spreading to workers or the environment. It is important in microbiology, cell/tissue culture, medical test-kit preparation and pharmaceutical production. Sterile equipment, clean/decontaminated work surfaces, suitable containment and careful organisation of the work area all support asepsis. Airflow cabinets may be used where the approved procedure requires them.
+
+OCR assesses understanding of aseptic practice, including the purpose of clean rooms, preventing cross-contamination, interpreting streaked plates for culture purity/contamination and recognising contamination in plant tissue cultures. Learn the principles and reasons for each control; carry out any practical work only under the centre's approved procedure and supervision.
+
++ Explain how aseptic controls protect the sample, worker and environment.
+! A plate with isolated colonies is not automatically pure; interpret the full evidence and controls.
