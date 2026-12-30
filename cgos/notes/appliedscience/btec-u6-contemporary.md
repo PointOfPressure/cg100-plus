@@ -30,3 +30,32 @@ A balanced evaluation considers social, economic, political, ethical and environ
 + Compare a development's benefits and drawbacks for more than one stakeholder.
 + Use evidence and explain how a proposed mitigation measure works.
 ! “Renewable” does not automatically mean impact-free or sustainable.
+
+## Assessing climate evidence and responses
+
+The greenhouse effect is a natural process: greenhouse gases absorb and re-emit outgoing infrared radiation. The enhanced greenhouse effect results from increased greenhouse-gas concentrations, strengthening this warming influence. Carbon dioxide is released by fossil-fuel combustion and land-use change; methane is associated with agriculture, fossil-fuel extraction and waste; nitrous oxide is associated particularly with agriculture and some industrial processes.
+
+Weather describes short-term atmospheric conditions; climate describes patterns over longer periods. A single cold winter does not disprove global warming, just as one hot day does not prove it. Climate conclusions use long-term observations, physical understanding and multiple independent datasets. Distinguish observed trends from projections, which depend on assumptions about future emissions and other factors.
+
+Mitigation reduces greenhouse-gas emissions or increases removals. Adaptation reduces harm from impacts that occur or are expected, such as flood defences, heat-health plans and drought-resistant crops. A measure may contribute to both. Evaluate lifecycle emissions, land and water use, reliability, cost, timescale, social acceptance and who pays.
+
+## Food systems and biotechnology
+
+Food security has four connected dimensions: availability, access, utilisation (safe and nutritious use) and stability over time. A region may produce enough food yet still have food insecurity because people cannot afford or access it. Climate change, conflict, transport disruption, soil degradation and water scarcity can all affect stability.
+
+Fertilisers replace mineral nutrients but excess nitrate and phosphate can enter waterways and cause eutrophication. Algal growth reduces light; when algae die, decomposers use dissolved oxygen, which can harm aquatic organisms. Pesticides can protect crops but may affect non-target species and select for resistant pests. Integrated pest management combines monitoring, biological control, crop rotation and careful chemical use.
+
+Selective breeding chooses parents with desirable inherited characteristics. Genetic modification changes genetic material using biotechnology to introduce or alter a trait. Evaluate each method using the specific crop or organism, evidence of benefit, ecological risks, regulation, ownership and public trust rather than making a blanket claim.
+
+## Comparing energy options
+
+Compare energy technologies across their whole lifecycle: construction, fuel or material extraction, operation, maintenance, decommissioning and waste. Wind and solar have low operational emissions but require materials, land or sea space, grid connections and balancing. Nuclear fission has low operational carbon emissions and reliable output but requires strict safety, waste management and decommissioning. Fossil fuels are dispatchable but release greenhouse gases and air pollutants. Hydroelectric schemes can provide flexible generation but alter habitats and may displace communities.
+
+Energy storage, interconnectors, demand management and a varied generation mix can help balance variable supply. No single technology should be evaluated using only one factor such as cost per unit of electricity.
+
+## More exam checks
+
++ Distinguish climate mitigation from adaptation and give a reasoned example of each.
++ Explain the chain from nutrient pollution to reduced dissolved oxygen.
++ Evaluate energy technologies using lifecycle impacts and more than one stakeholder.
++ Separate observed climate evidence from model projections and assumptions.
