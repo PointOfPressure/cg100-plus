@@ -23835,3 +23835,176 @@ Added outside	Somado fora
 Point on the old curve	Ponto da curva original
 Where does it move to	Para onde vai
 Constant in the power	Constante do expoente
+Less, more or changed, from the question	Menor, maior ou diferente, conforme a pergunta
+In per cent: 5 means 5%	Em porcentagem: 5 é 5%
+A test of a proportion from how many in a sample	Teste de uma proporção numa amostra
+For test at the 5% level with a binomial count	Para testar a 5% uma contagem binomial
+p was 0.3. Of 20, 11 have it. Has p increased?	p era 0.3. De 20, 11 têm. p aumentou?
+Number in the sample	Tamanho da amostra
+How many were looked at	Quantos foram observados
+Proportion before	Proporção anterior
+Alternative hypothesis	Hipótese alternativa
+Number that have it	Quantos têm
+How many in the sample do	Quantos da amostra têm
+A test of a mean from a sample of normal values	Teste de uma média de valores normais
+For test whether the mean has changed	Para testar se a média mudou
+Mean was 50, SD 6. 36 average 52. Has it increased?	Média 50, DP 6. 36 dão 52. Aumentou?
+Mean before	Média anterior
+Of one value	De um só valor
+How many were measured	Quantos foram medidos
+Or give the total instead	Ou dê o total no lugar
+If it gives the total, not the mean	Se dão o total, não a média
+Two events: and, or, given that, independent	Dois eventos: e, ou, dado que, independentes
+For P(A and B), given that and Venn questions	Para P(A e B), condicional e Venn
+P(A)=0.6, P(B)=0.5, P(A and B)=0.2. Find P(A given B)	P(A)=0.6, P(B)=0.5, P(A e B)=0.2. P(A dado B)?
+Probability of A	Probabilidade de A
+Probability of B	Probabilidade de B
+Empty: found if it can be	Vazio: é achada se possível
+A and B both	A e B ao mesmo tempo
+A or B or both	A ou B ou ambos
+A given B	A dado B
+Of the times B happens, how often A	Quando B ocorre, quantas vezes A
+B given A	B dado A
+Of the times A happens, how often B	Quando A ocorre, quantas vezes B
+Yes if the question says they are	Sim se a pergunta disser
+Neither A nor B	Nem A nem B
+P(B) divided by P(A)	P(B) dividido por P(A)
+2 when P(B)=2P(A)	2 quando P(B)=2P(A)
+Probabilities and values for a normal curve	Probabilidades e valores de uma normal
+For heights, masses or times that are normal	Alturas, massas ou tempos que são normais
+Mean 170, SD 8. Find P(X>180)	Média 170, DP 8. Ache P(X>180)
+Empty: found from a known value	Vazio: achada por um valor conhecido
+The square root of the variance. Empty: found	A raiz da variância. Vazio: é achado
+Lower end. Empty: no lower end	Limite inferior. Vazio: sem limite
+no end	sem limite
+Upper end. Empty: no upper end	Limite superior. Vazio: sem limite
+Find a value with	Achar um valor com
+The probability is below it or above it	A probabilidade é abaixo ou acima
+Empty: no value to find	Vazio: nenhum valor a achar
+Known value	Valor conhecido
+Used to find an empty mean or SD	Serve para achar a média ou o DP vazios
+Known side	Lado conhecido
+Below or above the known value	Abaixo ou acima do valor
+Known probability	Probabilidade conhecida
+The one that goes with that value	A que corresponde a esse valor
+Second known value	Segundo valor conhecido
+To find both mean and SD	Para achar a média e o DP
+Second known side	Segundo lado conhecido
+Below or above that value	Abaixo ou acima desse valor
+Second probability	Segunda probabilidade
+The one that goes with it	A que corresponde a ele
+Probabilities for a number of successes in n goes	Probabilidades de sucessos em n tentativas
+For X~B(n,p): exactly, at most, at least	Para X~B(n,p): exato, no máximo, pelo menos
+A fair coin is thrown 10 times. P(at least 7 heads)?	Moeda 10 vezes. P(pelo menos 7 caras)?
+Empty: found from mean and variance	Vazio: achado pela média e variância
+Probability of success	Probabilidade de sucesso
+Of one go. Empty: found	De uma tentativa. Vazio: é achada
+P(X equals this)	P(X igual a isto)
+This or fewer	Isto ou menos
+Fewer than	Menos que
+Below this	Abaixo disto
+This or more	Isto ou mais
+Above this	Acima disto
+Between: from	Entre: de
+Includes this one	Inclui este
+Between: to	Entre: até
+To find n or p	Para achar n ou p
+To find n or p. For SD 1.5 type 1.5²	Para achar n ou p. DP 1.5: digite 1.5²
+The same result on this many days	O mesmo resultado em tantos dias
+Tests whether two things are correlated	Testa se duas coisas têm correlação
+For test the correlation coefficient r	Para testar o coeficiente de correlação r
+r=0.62 for 10 pairs. Is there positive correlation at 5%?	r=0.62 com 10 pares. Positiva a 5%?
+Correlation coefficient	Coeficiente de correlação
+PMCC, between -1 and 1	PMCC, entre -1 e 1
+Empty: the critical value is given	Vazio: o valor crítico é dado
+Negative, positive or any correlation	Correlação negativa, positiva ou qualquer
+Empty: from n	Vazio: a partir de n
+from n	pelo n
+Chances read from a two-way table	Probabilidades de uma tabela de dupla entrada
+For pick one at random from a table	Para: escolher um ao acaso numa tabela
+Rows 9,24 and 11,6. P(row 1)?	Linhas 9,24 e 11,6. P(linha 1)?
+Without the total	Sem o total
+Letter for the row event	Letra do evento das linhas
+Such as G. Empty: A	Como G. Vazio: A
+Which row it is	Qual é a linha
+Empty: 1	Vazio: 1
+Letter for the column event	Letra do evento das colunas
+Such as H. Empty: B	Como H. Vazio: B
+Which columns it is	Quais são as colunas
+2,3 for two. Empty: 1	2,3 para duas. Vazio: 1
+Only if one person can be in two rows	Só se alguém pode estar em duas linhas
+Chances when two or more are picked	Probabilidades ao escolher dois ou mais
+For both, one of each or at least one	Para ambos, um de cada ou pelo menos um
+6 red and 4 blue. Pick 2 without replacing	6 vermelhas e 4 azuis. Tire 2 sem repor
+How many of each kind	Quantos de cada tipo
+Commas: 6,4. Or percentages: 20,80	Vírgulas: 6,4. Ou porcentagens: 20,80
+Number picked	Quantos são escolhidos
+Empty: 2	Vazio: 2
+Yes also for a very large number	Sim também para um número muito grande
+Kind asked about	Tipo perguntado
+1 is the first in the list	1 é o primeiro da lista
+Two or three sets, and how many in each part	Dois ou três conjuntos e cada parte
+For Venn diagrams with numbers	Para diagramas de Venn com números
+30 like tea, 20 coffee, 8 both, 50 people	30 chá, 20 café, 8 ambos, 50 pessoas
+Letters for the sets	Letras dos conjuntos
+Commas: C,D,T. Empty: A,B,C	Vírgulas: C,D,T. Vazio: A,B,C
+Numbers are for	Os números são de
+Whole sets, or each region	Conjuntos inteiros ou cada região
+First set	Primeiro conjunto
+Its number	O seu número
+Second set	Segundo conjunto
+Third set	Terceiro conjunto
+First and second	Primeiro e segundo
+In both	Em ambos
+First and third	Primeiro e terceiro
+Second and third	Segundo e terceiro
+In all of them	Nos três
+In none	Em nenhum
+Give this or the total	Dê isto ou o total
+Empty: 1, for probabilities	Vazio: 1, para probabilidades
+Independence: first event	Independência: evento 1
+The first of the two events it names	O primeiro dos dois eventos citados
+Independence: second event	Independência: evento 2
+The other event it names	O outro evento citado
+Mean, SD and outliers, and comparing two groups	Média, DP, outliers e comparar grupos
+For statistics from a list or from sums	Estatísticas de uma lista ou de somas
+Data 2,4,4,5,7: find the mean and SD	Dados 2,4,4,5,7: ache média e DP
+Commas between. Or give sums below	Com vírgulas. Ou dê as somas abaixo
+How often each	Vezes de cada um
+In the same order. Empty: once	Na mesma ordem. Vazio: uma vez
+once each	uma vez
+Number of values	Número de valores
+When there is no list	Quando não há lista
+Sum of x	Soma de x
+As the question gives it	Como a pergunta dá
+Sum of x squared	Soma de x ao quadrado
+Sum of squared differences	Soma dos quadrados dos desvios
+Empty: found	Vazio: é achado
+Outlier rule	Regra de outliers
+If it is given	Se for dado
+from data	dos dados
+Other group's mean	Média do outro grupo
+To compare two groups	Para comparar dois grupos
+Other group's SD	DP do outro grupo
+A model given as a formula with a letter to find	Modelo em fórmula com uma letra a achar
+For find k, a value later, or a rate	Para achar k, um valor ou uma taxa
+T=20+60e^(-kt), T=50 when t=5. Find k	T=20+60e^(-kt), T=50 em t=5. Ache k
+As printed, with its letter k	Como está impressa, com a letra k
+Known time	Tempo conhecido
+A time and the value then	Um instante e o valor nele
+Value at that time	Valor nesse instante
+To find the letter	Para achar a letra
+Second time	Segundo tempo
+Only with two letters to find	Só com duas letras a achar
+At the second time	No segundo instante
+Find value at time	Achar o valor no tempo
+Empty: not asked	Vazio: não pedido
+Find time for value	Achar o tempo de um valor
+Time to get within	Tempo para chegar a
+This close to the limit	Tão perto do limite
+Find rate at time	Achar a taxa no tempo
+Questions about AQA's large data set of cars	Perguntas sobre o conjunto de dados da AQA
+For Paper 3 questions on the data set	Para perguntas do Paper 3 sobre os dados
+Why might a claim about all cars be wrong?	Por que generalizar seria errado?
+Question is about	A pergunta é sobre
+What the question asks	O que a pergunta pede

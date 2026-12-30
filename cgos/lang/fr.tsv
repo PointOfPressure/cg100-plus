@@ -23609,3 +23609,176 @@ Added outside	Ajouté dehors
 Point on the old curve	Point sur l'ancienne courbe
 Where does it move to	Où va-t-il
 Constant in the power	Constante de l'exposant
+Less, more or changed, from the question	Inférieur, supérieur ou changé : voir la question
+In per cent: 5 means 5%	En pour cent : 5 signifie 5 %
+A test of a proportion from how many in a sample	Test d'une proportion à partir d'un échantillon
+For test at the 5% level with a binomial count	Pour un test à 5 % avec un effectif binomial
+p was 0.3. Of 20, 11 have it. Has p increased?	p valait 0.3. Sur 20, 11 l'ont. p a-t-il augmenté ?
+Number in the sample	Effectif de l'échantillon
+How many were looked at	Combien ont été examinés
+Proportion before	Proportion avant
+Alternative hypothesis	Hypothèse alternative
+Number that have it	Nombre qui l'ont
+How many in the sample do	Combien dans l'échantillon l'ont
+A test of a mean from a sample of normal values	Test d'une moyenne, valeurs de loi normale
+For test whether the mean has changed	Pour tester si la moyenne a changé
+Mean was 50, SD 6. 36 average 52. Has it increased?	Moyenne 50, écart 6. 36 donnent 52. En hausse ?
+Mean before	Moyenne avant
+Of one value	D'une seule valeur
+How many were measured	Combien ont été mesurés
+Or give the total instead	Ou donner plutôt le total
+If it gives the total, not the mean	Si on donne le total, pas la moyenne
+Two events: and, or, given that, independent	Deux événements : et, ou, sachant, indépendants
+For P(A and B), given that and Venn questions	Pour P(A et B), sachant que, et Venn
+P(A)=0.6, P(B)=0.5, P(A and B)=0.2. Find P(A given B)	P(A)=0.6, P(B)=0.5, P(A et B)=0.2. P(A sachant B) ?
+Probability of A	Probabilité de A
+Probability of B	Probabilité de B
+Empty: found if it can be	Vide : trouvée si c'est possible
+A and B both	A et B à la fois
+A or B or both	A ou B ou les deux
+A given B	A sachant B
+Of the times B happens, how often A	Quand B arrive, la fréquence de A
+B given A	B sachant A
+Of the times A happens, how often B	Quand A arrive, la fréquence de B
+Yes if the question says they are	Oui si la question le dit
+Neither A nor B	Ni A ni B
+P(B) divided by P(A)	P(B) divisé par P(A)
+2 when P(B)=2P(A)	2 quand P(B)=2P(A)
+Probabilities and values for a normal curve	Probabilités et valeurs d'une loi normale
+For heights, masses or times that are normal	Tailles, masses ou durées qui sont normales
+Mean 170, SD 8. Find P(X>180)	Moyenne 170, écart 8. Trouver P(X>180)
+Empty: found from a known value	Vide : trouvée par une valeur connue
+The square root of the variance. Empty: found	La racine de la variance. Vide : trouvé
+Lower end. Empty: no lower end	Borne basse. Vide : pas de borne basse
+no end	sans borne
+Upper end. Empty: no upper end	Borne haute. Vide : pas de borne haute
+Find a value with	Trouver une valeur avec
+The probability is below it or above it	La probabilité est au-dessous ou au-dessus
+Empty: no value to find	Vide : aucune valeur à trouver
+Known value	Valeur connue
+Used to find an empty mean or SD	Sert à trouver la moyenne ou l'écart vide
+Known side	Côté connu
+Below or above the known value	Au-dessous ou au-dessus de la valeur
+Known probability	Probabilité connue
+The one that goes with that value	Celle qui va avec cette valeur
+Second known value	Deuxième valeur connue
+To find both mean and SD	Pour trouver moyenne et écart type
+Second known side	Deuxième côté connu
+Below or above that value	Au-dessous ou au-dessus de cette valeur
+Second probability	Deuxième probabilité
+The one that goes with it	Celle qui va avec elle
+Probabilities for a number of successes in n goes	Probabilités d'un nombre de succès en n essais
+For X~B(n,p): exactly, at most, at least	Pour X~B(n,p) : exactement, au plus, au moins
+A fair coin is thrown 10 times. P(at least 7 heads)?	Pièce lancée 10 fois. P(au moins 7 faces) ?
+Empty: found from mean and variance	Vide : trouvé par la moyenne et la variance
+Probability of success	Probabilité de succès
+Of one go. Empty: found	D'un essai. Vide : trouvée
+P(X equals this)	P(X égal à ce nombre)
+This or fewer	Ce nombre ou moins
+Fewer than	Moins de
+Below this	En dessous de ce nombre
+This or more	Ce nombre ou plus
+Above this	Au-dessus de ce nombre
+Between: from	Entre : de
+Includes this one	Celui-ci est compris
+Between: to	Entre : à
+To find n or p	Pour trouver n ou p
+To find n or p. For SD 1.5 type 1.5²	Pour trouver n ou p. Écart 1.5 : taper 1.5²
+The same result on this many days	Le même résultat autant de jours
+Tests whether two things are correlated	Teste si deux grandeurs sont corrélées
+For test the correlation coefficient r	Pour tester le coefficient de corrélation r
+r=0.62 for 10 pairs. Is there positive correlation at 5%?	r=0.62 sur 10 paires. Corrélation positive à 5 % ?
+Correlation coefficient	Coefficient de corrélation
+PMCC, between -1 and 1	PMCC, entre -1 et 1
+Empty: the critical value is given	Vide : la valeur critique est donnée
+Negative, positive or any correlation	Corrélation négative, positive ou quelconque
+Empty: from n	Vide : d'après n
+from n	d'après n
+Chances read from a two-way table	Chances lues dans un tableau à double entrée
+For pick one at random from a table	Pour : on en tire un au hasard dans un tableau
+Rows 9,24 and 11,6. P(row 1)?	Lignes 9,24 et 11,6. P(ligne 1) ?
+Without the total	Sans le total
+Letter for the row event	Lettre de l'événement des lignes
+Such as G. Empty: A	Comme G. Vide : A
+Which row it is	De quelle ligne il s'agit
+Empty: 1	Vide : 1
+Letter for the column event	Lettre de l'événement des colonnes
+Such as H. Empty: B	Comme H. Vide : B
+Which columns it is	De quelles colonnes il s'agit
+2,3 for two. Empty: 1	2,3 pour deux. Vide : 1
+Only if one person can be in two rows	Seulement si une personne peut être sur 2 lignes
+Chances when two or more are picked	Chances quand on en tire deux ou plus
+For both, one of each or at least one	Pour les deux, un de chaque ou au moins un
+6 red and 4 blue. Pick 2 without replacing	6 rouges, 4 bleus. En tirer 2 sans remise
+How many of each kind	Combien de chaque sorte
+Commas: 6,4. Or percentages: 20,80	Virgules : 6,4. Ou des pourcentages : 20,80
+Number picked	Nombre tiré
+Empty: 2	Vide : 2
+Yes also for a very large number	Oui aussi pour un très grand nombre
+Kind asked about	Sorte demandée
+1 is the first in the list	1 est la première de la liste
+Two or three sets, and how many in each part	Deux ou trois ensembles, et chaque partie
+For Venn diagrams with numbers	Pour les diagrammes de Venn avec des nombres
+30 like tea, 20 coffee, 8 both, 50 people	30 aiment le thé, 20 le café, 8 les deux, 50 gens
+Letters for the sets	Lettres des ensembles
+Commas: C,D,T. Empty: A,B,C	Virgules : C,D,T. Vide : A,B,C
+Numbers are for	Les nombres sont pour
+Whole sets, or each region	Des ensembles entiers, ou chaque région
+First set	Premier ensemble
+Its number	Son nombre
+Second set	Deuxième ensemble
+Third set	Troisième ensemble
+First and second	Premier et deuxième
+In both	Dans les deux
+First and third	Premier et troisième
+Second and third	Deuxième et troisième
+In all of them	Dans les trois
+In none	Dans aucun
+Give this or the total	Donner ceci ou le total
+Empty: 1, for probabilities	Vide : 1, pour des probabilités
+Independence: first event	Indépendance : 1er événement
+The first of the two events it names	Le premier des deux événements nommés
+Independence: second event	Indépendance : 2e événement
+The other event it names	L'autre événement nommé
+Mean, SD and outliers, and comparing two groups	Moyenne, écart, aberrantes, deux groupes
+For statistics from a list or from sums	Statistiques d'une liste ou de sommes
+Data 2,4,4,5,7: find the mean and SD	Données 2,4,4,5,7 : moyenne et écart type
+Commas between. Or give sums below	Avec des virgules. Ou les sommes dessous
+How often each	Effectif de chacune
+In the same order. Empty: once	Dans le même ordre. Vide : une fois
+once each	une fois
+Number of values	Nombre de valeurs
+When there is no list	Quand il n'y a pas de liste
+Sum of x	Somme des x
+As the question gives it	Comme la question la donne
+Sum of x squared	Somme des x au carré
+Sum of squared differences	Somme des carrés des écarts
+Empty: found	Vide : trouvé
+Outlier rule	Règle des valeurs aberrantes
+If it is given	S'il est donné
+from data	des données
+Other group's mean	Moyenne de l'autre groupe
+To compare two groups	Pour comparer deux groupes
+Other group's SD	Écart type de l'autre groupe
+A model given as a formula with a letter to find	Modèle donné par une formule avec une lettre
+For find k, a value later, or a rate	Pour trouver k, une valeur ou un taux
+T=20+60e^(-kt), T=50 when t=5. Find k	T=20+60e^(-kt), T=50 à t=5. Trouver k
+As printed, with its letter k	Telle qu'imprimée, avec sa lettre k
+Known time	Temps connu
+A time and the value then	Un instant et la valeur à ce moment
+Value at that time	Valeur à cet instant
+To find the letter	Pour trouver la lettre
+Second time	Deuxième temps
+Only with two letters to find	Seulement avec deux lettres à trouver
+At the second time	Au deuxième instant
+Find value at time	Valeur au temps
+Empty: not asked	Vide : pas demandé
+Find time for value	Temps pour atteindre la valeur
+Time to get within	Temps pour s'approcher à
+This close to the limit	Aussi près de la limite
+Find rate at time	Taux au temps
+Questions about AQA's large data set of cars	Questions sur le grand jeu de données d'AQA
+For Paper 3 questions on the data set	Pour les questions Paper 3 sur ces données
+Why might a claim about all cars be wrong?	Pourquoi une conclusion sur toutes serait fausse ?
+Question is about	La question porte sur
+What the question asks	Ce que demande la question

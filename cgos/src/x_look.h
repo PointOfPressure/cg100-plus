@@ -4,7 +4,7 @@
 /* type t's (XS_...); how: 0 AQA's rows, 1 another board's own, 2 GCSE's. NULL: it has none yet, and is drawn as it was */
 fv_look_t const *xl_look(int t, int how);
 fv_look_t const *xl_flook(int t);
-fv_look_t const *lk_pure(int t);                 /* V210FORMWORDS: the words of the other forms, a file a subject (lk_*.c) */
+fv_look_t const *lk_pure(int t), *lk_stat(int t);                 /* V210FORMWORDS: the words of the other forms, a file a subject (lk_*.c) */
 fv_look_t const *xl_formula(int which);         /* the Formula Solver's form (x_xlook.c) */
 void xl_draw(int t, fp_t const *p), xl_fdraw(int t, fp_t const *p);     /* another form's drawing, with .map */
 #define LOOK(rows, answers) .row = rows, .n = sizeof rows / sizeof *rows, .ans = answers, .nans = sizeof answers / sizeof *answers

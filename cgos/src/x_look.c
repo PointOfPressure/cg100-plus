@@ -645,14 +645,15 @@ fv_look_t const *xl_look(int t, int how)
     case XS_VMOVE: return &vmove_look;
     case XS_STRINGS: return &strings_look;
     }
-    if(how) return NULL;
+    if(how) return t == XS_P3VENN ? lk_stat(t) : NULL;   /* (both boards: its form is one with the rows added, x_eqx.c MORES) */
     switch(t) {
     case XS_SLOPE: return &slope_look;
     case XS_PROJ: return &proj_look;
     case XS_VARACC: return &varacc_look;
     case XS_FMA: return &fma_look;
     }
-    return lk_pure(t);
+    fv_look_t const *k = lk_pure(t);
+    return k ? k : lk_stat(t);
 }
 void xl_draw(int t, fp_t const *p)
 {

@@ -23646,3 +23646,176 @@ Added outside	Buiten opgeteld
 Point on the old curve	Punt op de oude kromme
 Where does it move to	Waar het naartoe gaat
 Constant in the power	Constante in de macht
+Less, more or changed, from the question	Minder, meer of veranderd, volgens de vraag
+In per cent: 5 means 5%	In procenten: 5 betekent 5%
+A test of a proportion from how many in a sample	Toets van een proportie uit een steekproef
+For test at the 5% level with a binomial count	Voor een toets op 5% met een binomiaal aantal
+p was 0.3. Of 20, 11 have it. Has p increased?	p was 0.3. Van 20 hebben 11 het. Is p gestegen?
+Number in the sample	Aantal in de steekproef
+How many were looked at	Hoeveel er zijn bekeken
+Proportion before	Proportie eerder
+Alternative hypothesis	Alternatieve hypothese
+Number that have it	Aantal dat het heeft
+How many in the sample do	Hoeveel in de steekproef
+A test of a mean from a sample of normal values	Toets van een gemiddelde, normale waarden
+For test whether the mean has changed	Om te toetsen of het gemiddelde anders is
+Mean was 50, SD 6. 36 average 52. Has it increased?	Gem. 50, SD 6. 36 geven 52. Gestegen?
+Mean before	Gemiddelde eerder
+Of one value	Van één waarde
+How many were measured	Hoeveel er zijn gemeten
+Or give the total instead	Of geef in plaats daarvan het totaal
+If it gives the total, not the mean	Als het totaal gegeven is, niet het gemiddelde
+Two events: and, or, given that, independent	Twee gebeurtenissen: en, of, gegeven, onafh
+For P(A and B), given that and Venn questions	Voor P(A en B), voorwaardelijk en Venn
+P(A)=0.6, P(B)=0.5, P(A and B)=0.2. Find P(A given B)	P(A)=0.6, P(B)=0.5, P(A en B)=0.2. P(A gegeven B)?
+Probability of A	Kans op A
+Probability of B	Kans op B
+Empty: found if it can be	Leeg: wordt berekend als dat kan
+A and B both	A en B allebei
+A or B or both	A of B of allebei
+A given B	A gegeven B
+Of the times B happens, how often A	Als B gebeurt, hoe vaak A
+B given A	B gegeven A
+Of the times A happens, how often B	Als A gebeurt, hoe vaak B
+Yes if the question says they are	Ja als de vraag dat zegt
+Neither A nor B	Niet A en niet B
+P(B) divided by P(A)	P(B) gedeeld door P(A)
+2 when P(B)=2P(A)	2 als P(B)=2P(A)
+Probabilities and values for a normal curve	Kansen en waarden bij een normale verdeling
+For heights, masses or times that are normal	Lengtes, massa's of tijden die normaal zijn
+Mean 170, SD 8. Find P(X>180)	Gem. 170, SD 8. Bepaal P(X>180)
+Empty: found from a known value	Leeg: uit een bekende waarde
+The square root of the variance. Empty: found	De wortel van de variantie. Leeg: berekend
+Lower end. Empty: no lower end	Ondergrens. Leeg: geen ondergrens
+no end	geen grens
+Upper end. Empty: no upper end	Bovengrens. Leeg: geen bovengrens
+Find a value with	Een waarde zoeken met
+The probability is below it or above it	De kans ligt eronder of erboven
+Empty: no value to find	Leeg: geen waarde te zoeken
+Known value	Bekende waarde
+Used to find an empty mean or SD	Om een leeg gemiddelde of SD te vinden
+Known side	Bekende kant
+Below or above the known value	Onder of boven de bekende waarde
+Known probability	Bekende kans
+The one that goes with that value	Die bij die waarde hoort
+Second known value	Tweede bekende waarde
+To find both mean and SD	Om gemiddelde en SD te vinden
+Second known side	Tweede bekende kant
+Below or above that value	Onder of boven die waarde
+Second probability	Tweede kans
+The one that goes with it	Die daarbij hoort
+Probabilities for a number of successes in n goes	Kansen op successen in n pogingen
+For X~B(n,p): exactly, at most, at least	Voor X~B(n,p): precies, hoogstens, minstens
+A fair coin is thrown 10 times. P(at least 7 heads)?	Munt 10 keer gegooid. P(minstens 7 keer kop)?
+Empty: found from mean and variance	Leeg: uit gemiddelde en variantie
+Probability of success	Kans op succes
+Of one go. Empty: found	Van één poging. Leeg: berekend
+P(X equals this)	P(X is precies dit)
+This or fewer	Dit of minder
+Fewer than	Minder dan
+Below this	Onder dit getal
+This or more	Dit of meer
+Above this	Boven dit getal
+Between: from	Tussen: van
+Includes this one	Deze telt mee
+Between: to	Tussen: tot
+To find n or p	Om n of p te vinden
+To find n or p. For SD 1.5 type 1.5²	Om n of p te vinden. SD 1.5: typ 1.5²
+The same result on this many days	Hetzelfde resultaat op zoveel dagen
+Tests whether two things are correlated	Toetst of twee dingen gecorreleerd zijn
+For test the correlation coefficient r	Om de correlatiecoëfficiënt r te toetsen
+r=0.62 for 10 pairs. Is there positive correlation at 5%?	r=0.62 bij 10 paren. Positief op 5%?
+Correlation coefficient	Correlatiecoëfficiënt
+PMCC, between -1 and 1	PMCC, tussen -1 en 1
+Empty: the critical value is given	Leeg: de kritieke waarde is gegeven
+Negative, positive or any correlation	Negatieve, positieve of elke correlatie
+Empty: from n	Leeg: uit n
+from n	uit n
+Chances read from a two-way table	Kansen uit een kruistabel
+For pick one at random from a table	Voor: kies er een willekeurig uit een tabel
+Rows 9,24 and 11,6. P(row 1)?	Rijen 9,24 en 11,6. P(rij 1)?
+Without the total	Zonder het totaal
+Letter for the row event	Letter van de rijgebeurtenis
+Such as G. Empty: A	Zoals G. Leeg: A
+Which row it is	Welke rij het is
+Empty: 1	Leeg: 1
+Letter for the column event	Letter van de kolomgebeurtenis
+Such as H. Empty: B	Zoals H. Leeg: B
+Which columns it is	Welke kolommen het zijn
+2,3 for two. Empty: 1	2,3 voor twee. Leeg: 1
+Only if one person can be in two rows	Alleen als iemand in twee rijen kan staan
+Chances when two or more are picked	Kansen als er twee of meer worden gekozen
+For both, one of each or at least one	Voor allebei, van elk een of minstens een
+6 red and 4 blue. Pick 2 without replacing	6 rode en 4 blauwe. Pak er 2 zonder terugleggen
+How many of each kind	Hoeveel van elke soort
+Commas: 6,4. Or percentages: 20,80	Komma's: 6,4. Of procenten: 20,80
+Number picked	Aantal gekozen
+Empty: 2	Leeg: 2
+Yes also for a very large number	Ja ook bij een heel groot aantal
+Kind asked about	Gevraagde soort
+1 is the first in the list	1 is de eerste in de lijst
+Two or three sets, and how many in each part	Twee of drie verzamelingen en elk deel
+For Venn diagrams with numbers	Voor Venndiagrammen met aantallen
+30 like tea, 20 coffee, 8 both, 50 people	30 thee, 20 koffie, 8 beide, 50 mensen
+Letters for the sets	Letters van de verzamelingen
+Commas: C,D,T. Empty: A,B,C	Komma's: C,D,T. Leeg: A,B,C
+Numbers are for	De getallen zijn voor
+Whole sets, or each region	Hele verzamelingen of elk gebied
+First set	Eerste verzameling
+Its number	Het aantal
+Second set	Tweede verzameling
+Third set	Derde verzameling
+First and second	Eerste en tweede
+In both	In beide
+First and third	Eerste en derde
+Second and third	Tweede en derde
+In all of them	In alle drie
+In none	In geen
+Give this or the total	Geef dit of het totaal
+Empty: 1, for probabilities	Leeg: 1, voor kansen
+Independence: first event	Onafhankelijk: 1e gebeurtenis
+The first of the two events it names	De eerste van de twee genoemde
+Independence: second event	Onafhankelijk: 2e gebeurtenis
+The other event it names	De andere genoemde gebeurtenis
+Mean, SD and outliers, and comparing two groups	Gemiddelde, SD, uitschieters, twee groepen
+For statistics from a list or from sums	Statistiek uit een lijst of uit sommen
+Data 2,4,4,5,7: find the mean and SD	Data 2,4,4,5,7: gemiddelde en SD
+Commas between. Or give sums below	Met komma's. Of geef sommen hieronder
+How often each	Hoe vaak elk
+In the same order. Empty: once	In dezelfde volgorde. Leeg: één keer
+once each	elk één
+Number of values	Aantal waarden
+When there is no list	Als er geen lijst is
+Sum of x	Som van x
+As the question gives it	Zoals de vraag die geeft
+Sum of x squared	Som van x in het kwadraat
+Sum of squared differences	Som van gekwadrateerde afwijkingen
+Empty: found	Leeg: berekend
+Outlier rule	Regel voor uitschieters
+If it is given	Als die gegeven is
+from data	uit data
+Other group's mean	Gemiddelde andere groep
+To compare two groups	Om twee groepen te vergelijken
+Other group's SD	SD andere groep
+A model given as a formula with a letter to find	Model als formule met een onbekende letter
+For find k, a value later, or a rate	Voor k, een latere waarde of snelheid
+T=20+60e^(-kt), T=50 when t=5. Find k	T=20+60e^(-kt), T=50 bij t=5. Bepaal k
+As printed, with its letter k	Zoals afgedrukt, met de letter k
+Known time	Bekende tijd
+A time and the value then	Een tijdstip en de waarde dan
+Value at that time	Waarde op dat moment
+To find the letter	Om de letter te vinden
+Second time	Tweede tijd
+Only with two letters to find	Alleen bij twee onbekende letters
+At the second time	Op het tweede moment
+Find value at time	Waarde op tijdstip
+Empty: not asked	Leeg: niet gevraagd
+Find time for value	Tijd voor een waarde
+Time to get within	Tijd om dichtbij te komen
+This close to the limit	Zo dicht bij de limiet
+Find rate at time	Snelheid op tijdstip
+Questions about AQA's large data set of cars	Vragen over de grote dataset van AQA
+For Paper 3 questions on the data set	Voor Paper 3-vragen over de dataset
+Why might a claim about all cars be wrong?	Waarom klopt zo'n conclusie voor alle niet?
+Question is about	De vraag gaat over
+What the question asks	Wat de vraag vraagt
