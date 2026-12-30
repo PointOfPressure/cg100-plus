@@ -83,3 +83,63 @@ For a cooling curve, use regular time intervals and allow the temperature probe 
 + Describe how a blank and calibration standards improve a colorimetry result.
 + Explain why an eyepiece graticule must be calibrated for each objective.
 + Link diameter uncertainty to area and then to calculated resistivity.
+
+## Melting point and checking purity
+
+A pure crystalline substance normally melts over a narrow temperature range. An impure sample often melts over a wider range and at a lower temperature than the pure substance because impurities disrupt the regular crystal structure. Melting-point measurement can therefore provide evidence about identity and purity, but it is not definitive on its own: compare with a reliable reference value and consider experimental conditions.
+
+A sample should be dry and finely powdered for a consistent measurement. Heat at a controlled rate, especially near the expected melting point, and record both the temperature at which melting begins and the temperature at which the sample has completely melted. Heating too quickly can cause temperature lag and an inaccurate range. A mixed melting-point test can help assess identity: mixing the unknown with a known pure sample of the proposed substance should not significantly broaden or depress the melting range if they are the same compound.
+
+## Gas chromatography
+
+Gas chromatography (GC) separates volatile compounds in a mixture. A small vaporised sample is carried through a column by an inert mobile carrier gas. The column contains a stationary phase. Components interact differently with the stationary phase and therefore travel through the column at different rates.
+
+A detector records components as they leave the column, producing a chromatogram with peaks. The retention time is the time between injection and detection of a component under specified conditions. A retention time can help identify a substance by comparison with a known standard analysed using the same method, but retention time alone is not conclusive because different compounds can have similar values.
+
+Peak area is often related to the amount of a component, provided the detector response has been calibrated and appropriate response factors are considered. Peak height is not always a reliable measure of amount because peak widths can differ. GC is most suitable for substances that can be vaporised without decomposing under the method conditions.
+
+## High-performance liquid chromatography
+
+High-performance liquid chromatography (HPLC) separates components dissolved in a liquid mobile phase. A pump forces the mobile phase through a column packed with a fine stationary phase under high pressure. Components have different interactions with the mobile and stationary phases, so they leave the column at different retention times.
+
+A detector produces a chromatogram. Retention time can support identification by comparison with standards under the same conditions. Peak area can be used for quantitative analysis when a calibration curve or validated response factor is available. HPLC is useful for compounds that are not sufficiently volatile or are likely to decompose when heated, so it can analyse many substances that are unsuitable for GC.
+
+Changing the mobile-phase composition, flow rate, column chemistry or temperature can alter separation and retention times. Results from different methods should not be compared as if the conditions were identical. Good practice includes using standards, blanks, replicate injections and a suitable calibration range.
+
+## Ion-exchange chromatography
+
+Ion-exchange chromatography separates charged particles using a stationary resin containing fixed charged groups. Ions in the sample interact with oppositely charged sites on the resin. Ions with stronger interactions are retained for longer; others pass through more quickly.
+
+The separation can be changed by adjusting the mobile phase, for example by changing its pH or ionic strength. Increasing the concentration of competing ions can displace ions bound to the resin. Cation-exchange resins bind positively charged ions; anion-exchange resins bind negatively charged ions. The technique is used to separate and purify charged substances, including ions, amino acids and proteins under suitable conditions.
+
+## Ninhydrin test for amino acids
+
+Ninhydrin is a reagent used to detect many amino acids. It reacts with free amino groups to produce a coloured product, commonly purple or blue-violet for many amino acids. Proline and some related imino acids can produce a different yellow colour. The intensity of the colour can be used for comparison or quantitative analysis only when conditions and calibration are controlled.
+
+In chromatography, ninhydrin can be used to reveal otherwise colourless amino-acid spots on a chromatogram. The reagent is applied using the approved laboratory procedure and the chromatogram is treated as instructed. A positive colour indicates the presence of compounds that react with ninhydrin; it does not identify a particular amino acid by itself. Compare spot positions with known standards run under the same conditions.
+
+## Plant growth factors and controlled investigations
+
+Plant growth is affected by environmental factors including light intensity, carbon dioxide concentration, temperature, water availability and mineral-ion supply. These factors can limit the rate of photosynthesis or other processes needed for growth. If one factor is in shortest supply relative to the plant's requirements, increasing that factor can increase growth until another factor becomes limiting.
+
+Light provides energy for photosynthesis. Increasing light intensity can increase photosynthesis when light is limiting, but the response eventually levels off if another factor becomes limiting. Carbon dioxide is a reactant in photosynthesis; increasing its concentration can raise the rate up to a limit. Temperature affects enzyme-controlled reactions: low temperature slows reactions, while excessive temperature can damage enzymes and membranes. Water is needed for photosynthesis, transport and maintaining cell turgor. Mineral ions are required for healthy growth, for example nitrate ions for amino-acid and protein synthesis and magnesium ions for chlorophyll.
+
+When investigating plant growth, change one independent variable at a time and control the others as far as possible. Use comparable plants or seedlings, a suitable number of replicates, consistent starting conditions and a defined measure of growth such as height, leaf area or dry mass. Random allocation can reduce bias. Measure over a sufficient period and consider that height alone may not represent total biomass. Avoid claiming that a factor caused a change if other variables were not controlled.
+
+## Solar panels and photovoltaic cells
+
+A photovoltaic cell converts light energy directly into electrical energy. Photons absorbed by a semiconductor transfer energy to charge carriers; the cell's internal electric field separates charges and produces a potential difference. When connected to a circuit, a current can flow and electrical power is delivered to the load.
+
+The output depends on factors such as light intensity, angle of incidence, shading, cell temperature and the cell's characteristics. Greater irradiance usually increases current and power over the normal operating range. Shading part of a panel can reduce output significantly because cells are electrically connected in groups. Solar panels produce direct current (DC); an inverter is used when alternating current (AC) is required by many household circuits or the grid.
+
+Photovoltaic panels generate electricity without fuel combustion during operation, but their overall environmental impact also includes manufacture, transport, installation, maintenance and end-of-life treatment. Output is intermittent because it depends on daylight and weather, so storage, grid connections or other generation may be needed to balance supply and demand. Distinguish a photovoltaic panel, which generates electricity, from a solar thermal collector, which transfers solar energy to heat a fluid.
+
+## Exam checks: analytical and applied techniques
+
++ Explain how impurities affect melting range and why a reference value is needed.
++ Compare GC and HPLC by the mobile phase and the suitability of the sample.
++ Explain how retention time and peak area are used, and why standards and calibration matter.
++ Distinguish cation-exchange from anion-exchange resins by the charge of ions retained.
++ State what a positive ninhydrin result indicates and why it does not identify an amino acid alone.
++ Identify limiting factors in plant growth and describe how to control variables in an investigation.
++ Explain how a photovoltaic cell produces a current and distinguish it from a solar thermal collector.
