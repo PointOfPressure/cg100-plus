@@ -2921,6 +2921,13 @@ int main(int argc, char **argv)
         while(1) home_run();
     }
     if(!strcmp(want, "forms") && home_run) { setjmp(restart); onb_first_start(); forms_run(); }      /* V210FORMS */
+    if(!strcmp(want, "type") && home_run) {      /* V210FORMLOOK: one question type of Solve a Question (SIM_TYPE: x_solve.h's number), over and over */
+        extern bool xq_solve_only(int t);
+        cost_start();
+        setjmp(restart);
+        onb_first_start();
+        while(1) xq_solve_only(getenv("SIM_TYPE") ? atoi(getenv("SIM_TYPE")) : 0);
+    }
     if(!strcmp(want, "practise") && home_run) { extern void practise_dump(int); setjmp(restart); onb_first_start(); practise_dump(getenv("SIM_SEEDS") ? atoi(getenv("SIM_SEEDS")) : 1); exit(0); }      /* V210PRACT: every question */
     if(!strcmp(want, "os") && home_run) {       /* PERF2: main.c's loop: HOME, the app picked, HOME again */
         cost_start();

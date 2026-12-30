@@ -2,4 +2,5 @@ form: XS_MCOMP
 ask: Find the centre of mass of 2 kg at (1, 2)
 ask: and 3 kg at (6, 2).
 keys: DOWN 2 EXE [(1,2)] EXE DOWN 3 EXE [(6,2)] EXE NEXTTAB
-see: Â= 4 Ã= 2
+see: 4
+see: 2

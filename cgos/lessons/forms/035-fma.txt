@@ -2,4 +2,4 @@ form: XS_FMA
 ask: Forces 3i + 2j and i + 6j act on 2 kg.
 ask: Find the acceleration.
 keys: DOWN 3 EXE 2 EXE 1 EXE 6 EXE EXE EXE 2 EXE NEXTTAB
-see: a=2i+4j
+see: 2i+4j

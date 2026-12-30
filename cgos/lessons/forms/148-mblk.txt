@@ -2,5 +2,5 @@ form: XS_MBLK
 ask: A 2 kg block on a table, μ = 0.5, is pulled
 ask: by a hanging 3 kg. From rest, find
 ask: its speed after 1 m.
-keys: 2 EXE EXE 0.5 EXE 3 EXE 0 EXE EXE 1 EXE NEXTTAB
-see: v=2.8 m/s
+keys: 2 EXE 3 EXE EXE 0.5 EXE 0 EXE EXE 1 EXE NEXTTAB
+see: 2.8

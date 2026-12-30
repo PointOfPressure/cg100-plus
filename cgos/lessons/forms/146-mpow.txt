@@ -1,5 +1,5 @@
 form: XS_MPOW
 ask: A car has power 18 kW. The resistance is
 ask: 600 N. Find its greatest speed.
-keys: 18000 EXE EXE 600 EXE DOWN*3 0 EXE NEXTTAB
-see: v=30 m/s
+keys: DOWN 18000 EXE EXE 600 EXE EXE 0 EXE NEXTTAB
+see: 30

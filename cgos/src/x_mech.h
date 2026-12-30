@@ -1170,6 +1170,7 @@ static bool slope_letters(A, uint8_t const *ch)
     int x = -1;
     cx p = f[P], ac = f[AC], mu = f[Q];
     if(!f[M] && !f[W]) x = 12;
+    if(ch[10] != 2 && (!p || c_is(p, 0)) && ac && cas_eval(ac, NULL) > 0 && (mu || x == 12 || p)) return fail("Math ERROR", flat ? "Nothing pulls it: it can't speed up" : "With no pull it can't speed up\nthe slope: a is down it", AC);
     bool free_ = !p && !ac && mu;                       /* (mu and no P, a: let go, so a is found, as with numbers) */
     if(!p) { if(x < 0 && !free_) { x = S_K1; p = c_sym(S_K1); } else p = z; }
     if(!ac) { if(x < 0) { x = S_K2; ac = c_sym(S_K2); } else ac = z; }
