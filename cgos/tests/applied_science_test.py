@@ -26,7 +26,7 @@ for p in notes:
     text = p.read_text(encoding="utf-8")
     check(f"{p.name}: has a title, reference and searchable terms", bool(re.search(r"^# .+", text, re.M)) and bool(re.search(r"^ref:", text, re.M)) and "find:" in text)
 doc = (root.parent / "docs/exam-boards/APPLIED-SCIENCE.md").read_text(encoding="utf-8")
-check("documentation identifies exact BTEC AAQ", "610/3965/2" in doc and "Issue 7" in doc and "OCR Cambridge" not in doc)
+check("documentation identifies exact BTEC AAQ", "610/3965/2" in doc and "Issue 7" in doc and doc.startswith("# Applied Science: Pearson BTEC"))
 
 bad = [x for x in checks if not x[1]]
 for label, ok, detail in checks:
