@@ -19,15 +19,37 @@ Iodine solution turns blue-black when starch is present. Benedict's solution, he
 
 ## Proteins and enzymes
 
-Proteins are polymers of amino acids joined by peptide bonds. A condensation reaction forms the bond; hydrolysis breaks it. The sequence of amino acids determines folding and therefore the protein's three-dimensional shape. Structural proteins provide strength; carrier proteins transport substances; antibodies bind antigens; hormones act as signals; enzymes catalyse reactions.
+Proteins are polymers of amino acids joined by peptide bonds. A condensation reaction forms a peptide bond; hydrolysis breaks it. The sequence of amino acids determines how a polypeptide folds and therefore its three-dimensional shape. Proteins have several levels of structure:
 
-An enzyme's active site is complementary to its substrate. The enzyme lowers activation energy by providing an alternative reaction pathway. Increasing temperature raises collision frequency up to an optimum; above it, bonds maintaining the enzyme's shape are disrupted and the active site changes. pH also affects ionic interactions and shape. Denaturation is usually not reversible.
+- **Primary structure:** the specific sequence of amino acids in a polypeptide, held together by peptide bonds.
+- **Secondary structure:** local folding into alpha helices or beta-pleated sheets, stabilised mainly by hydrogen bonds between parts of the polypeptide backbone.
+- **Tertiary structure:** the overall three-dimensional shape of one polypeptide, stabilised by interactions between R groups. These include hydrogen bonds, ionic bonds, disulfide bridges and hydrophobic interactions.
+- **Quaternary structure:** two or more polypeptide chains joined to form one functional protein. Haemoglobin, for example, has four polypeptide subunits and haem groups that bind oxygen. Not every protein has quaternary structure.
+
+A change in amino-acid sequence can alter folding and function. Temperature or extreme pH can disrupt interactions maintaining secondary, tertiary or quaternary structure. If the active site or binding site changes shape, the protein may no longer function. Denaturation usually does not break the peptide bonds of the primary structure.
+
+Enzymes are biological catalysts. They speed up reactions by lowering the activation energy and are not used up by the reaction. The **lock-and-key model** describes an active site with a fixed shape complementary to its substrate, like a key fitting a lock. It helps explain enzyme specificity, but is a simplified model. The **induced-fit model** is more accurate for many enzymes: substrate binding causes the active site to change shape slightly, helping position reacting groups and stabilise the transition state.
+
+For a reaction to occur, substrate molecules must collide with the active site in a suitable orientation and with enough energy to overcome activation energy. This is the **collision theory** explanation of enzyme action. Increasing temperature usually increases kinetic energy and collision frequency, so rate rises towards an optimum. Above the optimum, bonds and interactions maintaining the enzyme's shape are disrupted; the active site changes and the enzyme may denature, so rate falls. Each enzyme has its own temperature and pH optimum. Changes in pH alter charges and interactions in the protein and can change the active site.
+
+### Factors affecting enzyme activity
+
+- **Substrate concentration:** at low substrate concentration, increasing substrate increases the frequency of successful collisions and the rate. At high concentration, most active sites are occupied; the enzyme is saturated and rate approaches a maximum. Adding more substrate then has little effect.
+- **Enzyme concentration:** if substrate is plentiful, increasing enzyme concentration provides more active sites and increases the maximum rate. If substrate becomes limiting, adding more enzyme has little further effect.
+- **Temperature:** rate rises as particles gain kinetic energy and collide more often, up to the enzyme's optimum. Above the optimum, denaturation causes activity to fall.
+- **pH:** each enzyme has an optimum pH. Values far from it can alter charges and the shape of the active site, reducing activity or causing denaturation.
+
+### Measuring enzyme reaction rate
+
+The **initial rate** is the rate at the very start of a reaction, found from the gradient of a tangent to the curve at time zero. It is useful because substrate concentration has changed very little and product has not accumulated significantly. Rate can be measured as the amount of product formed per unit time or substrate used per unit time. Keep temperature, pH, volumes and concentrations controlled when comparing experiments. Repeat measurements and calculate a mean; identify anomalies rather than silently removing them.
+
+A concentration-time graph is usually steepest at the start and becomes less steep as substrate is used up. The gradient represents rate. A steeper initial tangent means a faster initial rate. When comparing enzyme concentrations, use the same substrate concentration and conditions; when comparing substrate concentrations, keep enzyme concentration and conditions constant. A colorimeter, gas syringe or timed sampling method may be used depending on the reaction.
 
 Biuret reagent tests for peptide bonds: a positive result changes from blue to lilac/purple.
 
 ## Lipids
 
-Triglycerides form when glycerol reacts with three fatty acids by esterification, forming ester bonds and releasing water. Saturated fatty acids have no carbon-carbon double bonds; unsaturated fatty acids have one or more. Triglycerides store energy, provide insulation and protect organs. Phospholipids have a hydrophilic phosphate head and hydrophobic fatty-acid tails, forming bilayers in membranes. Some lipids are precursors of steroid hormones. In the emulsion test, ethanol extracts lipid; adding water produces a cloudy white emulsion if lipid is present.
+Triglycerides form when glycerol reacts with three fatty acids by esterification, forming three ester bonds and releasing three water molecules. A **monoglyceride** has one fatty acid attached to glycerol; a **diglyceride** has two fatty acids attached; a triglyceride has three. Diglycerides can occur as intermediates in lipid synthesis and breakdown and are also components of some cell-signalling pathways. Saturated fatty acids have no carbon-carbon double bonds; unsaturated fatty acids have one or more. Triglycerides store energy, provide insulation and protect organs. Phospholipids have a hydrophilic phosphate head and hydrophobic fatty-acid tails, forming bilayers in membranes. Some lipids are precursors of steroid hormones. In the emulsion test, ethanol extracts lipid; adding water produces a cloudy white emulsion if lipid is present.
 
 ## Nucleic acids (B4)
 
