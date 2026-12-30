@@ -32,3 +32,30 @@ Plan the project using a timeline with start and completion dates, milestones, r
 + Justify the range, intervals, sample, repeats and equipment resolution.
 + Explain how each control variable could affect the dependent variable.
 ! A hypothesis is a prediction, not a conclusion; the evidence decides whether it is supported.
+
+## Turning a topic into a defensible project
+
+A broad topic such as water quality is not yet a research question. Narrow it to a measurable relationship, for example how nitrate concentration varies between named sampling locations or how a controlled variable affects a measurable response. Define key terms, the population or material being studied, the location or conditions and the time period. Check that the question can be answered with available resources and within the assignment timeframe.
+
+A good hypothesis predicts a relationship and gives a scientific reason. Where appropriate, state the expected direction and explain the mechanism. Avoid writing a hypothesis that simply repeats the question or assumes the result is already known.
+
+## Sampling, variables and method design
+
+Choose a sampling strategy that matches the question. Random sampling can reduce selection bias; stratified sampling ensures important subgroups are represented; systematic sampling can reveal spatial or temporal patterns. Explain how sampling locations or participants will be selected and why the sample size is realistic. For human participants, obtain appropriate consent and follow safeguarding and data-protection requirements set by the centre.
+
+Operationally define each variable: specify exactly how it will be changed or measured, the unit, equipment and timing. Control variables should be linked to their possible effect on the dependent variable. If temperature affects reaction rate, for example, state how temperature will be maintained and monitored rather than merely listing it as a control.
+
+Pilot the method where permitted. A pilot can reveal unclear instructions, an unsuitable measurement range, timing problems or equipment limitations before the main data collection. Set criteria for repeats and anomalous results in advance. Include a contingency plan if equipment fails or a sample becomes unavailable.
+
+## Project management and ethics
+
+Break the project into milestones: background research, proposal approval, risk assessment, pilot, data collection, analysis, draft report and final review. Estimate time and resources for each stage and include contingency time. Keep a dated project log recording decisions, changes and problems; this helps demonstrate how the work developed.
+
+Ethical practice includes informed consent, voluntary participation, confidentiality, secure storage, minimising harm and the right to withdraw where applicable. Environmental investigations should avoid unnecessary disturbance and follow access and sampling permissions. Do not collect identifiable personal data unless it is necessary and approved.
+
+## More exam checks
+
++ Justify why the question is measurable and achievable, not just interesting.
++ Explain how the sampling method affects representativeness and bias.
++ Link every control variable to a reason it could affect the result.
++ Explain how pilot work, milestones and contingency plans reduce project risk.
