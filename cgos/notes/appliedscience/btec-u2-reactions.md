@@ -235,3 +235,178 @@ When evaluating a chemical process, consider whether feedstocks are renewable, t
 + Distinguish aqueous hydroxide substitution from ethanolic hydroxide elimination.
 + For alcohol oxidation, identify primary, secondary or tertiary alcohol and state the oxidising conditions.
 + In polymer questions, show the repeat unit and continuation bonds clearly.
+
+
+## Quantitative chemistry: formula mass, particles, gases and concentration
+
+**Relative formula mass (Mr)** is the sum of the relative atomic masses (Ar) of every atom in a formula. Multiply each Ar by the number of that atom shown in the formula, then add the values. For example, Mr of Ca(OH)₂ = 40.1 + 2(16.0 + 1.0) = 74.1. Brackets apply to everything inside them. Mr has no units. For a substance made of molecules it is often called relative molecular mass, but the same calculation is used.
+
+The amount in moles can be calculated from mass using n = m/M, where m is mass in grams and M is molar mass in g mol⁻¹ (numerically equal to Mr for a molecular substance). Rearrange as m = nM when mass is required. Use the balanced equation to convert between the moles of different substances.
+
+The **Avogadro constant**, L (also written NA), is 6.02 × 10²³ mol⁻¹. One mole contains 6.02 × 10²³ specified particles: atoms, molecules, ions or formula units, as appropriate. Number of particles = amount in moles × Avogadro constant. Amount in moles = number of particles ÷ Avogadro constant. Be precise about what counts as a particle: one mole of NaCl contains one mole of Na⁺ ions and one mole of Cl⁻ ions, not one mole of NaCl molecules.
+
+At room temperature and pressure (RTP), the molar volume of a gas is approximately **24 dm³ mol⁻¹**. Use n = gas volume ÷ 24 when volume is in dm³, or n = gas volume ÷ 24 000 when volume is in cm³. Rearrange to find volume: V = 24n dm³. This is an approximate value for gases at the stated conditions; use a different molar volume if the question gives different conditions or a value.
+
+Mass concentration is mass of solute per volume of solution:
+mass concentration (g dm⁻³) = mass of solute (g) ÷ solution volume (dm³).
+Rearrange to find mass or volume. Convert cm³ to dm³ by dividing by 1000. Do not confuse mass concentration in g dm⁻³ with amount concentration in mol dm⁻³. They are related by:
+amount concentration (mol dm⁻³) = mass concentration (g dm⁻³) ÷ molar mass (g mol⁻¹).
+For example, 9.8 g dm⁻³ of H₂SO₄ corresponds to 9.8 ÷ 98.1 = 0.100 mol dm⁻³. In a dilution, the amount of solute is unchanged, so c₁V₁ = c₂V₂ when the same concentration units are used.
+
+**Calculation routine:** write the balanced equation; calculate Mr and convert the given mass, gas volume or solution concentration into moles; apply the equation's mole ratio; then convert to the requested quantity. Include units and sensible significant figures.
+
+## Kinetics: rate equations, orders and rate constants
+
+The **rate equation** links the rate of a reaction to the concentrations of reactants:
+rate = k[A]^m[B]^n
+Here k is the rate constant, [A] and [B] are concentrations, and m and n are the orders with respect to A and B. The rate equation is found experimentally; the powers are not normally taken from the balanced chemical equation. A reaction's overall order is m + n.
+
+The **order with respect to a reactant** describes how changing that reactant's concentration affects rate while other conditions and concentrations are held constant:
+- Zero order (m = 0): changing [A] has no effect on rate; [A]⁰ = 1.
+- First order (m = 1): doubling [A] doubles the rate.
+- Second order (m = 2): doubling [A] makes the rate four times larger.
+- More generally, multiplying [A] by a factor x changes the rate by x^m, if all other factors stay constant.
+
+Use initial-rate experiments to determine orders. Compare two experiments in which only one reactant concentration changes. If doubling [A] doubles the initial rate, the reaction is first order in A. If doubling [A] makes the rate four times larger, it is second order in A. If the rate is unchanged, it is zero order in A. Repeat the comparison for each reactant. If concentrations of more than one reactant change, use ratios carefully or choose experiments where the other concentrations are held constant.
+
+The **rate constant k** is the proportionality constant in the rate equation. For a particular reaction it is constant at a fixed temperature, but changes when temperature changes. A catalyst can also change the measured rate constant by providing a different reaction pathway. A larger k means a faster reaction for the same reactant concentrations and rate equation.
+
+When rate is measured in mol dm⁻³ s⁻¹ and concentrations in mol dm⁻³, the units of k depend on the overall order:
+- Zero order: mol dm⁻³ s⁻¹.
+- First order: s⁻¹.
+- Second order: dm³ mol⁻¹ s⁻¹.
+- Third order: dm⁶ mol⁻² s⁻¹.
+For an overall order r, units can be written as (mol dm⁻³)^(1−r) s⁻¹. Derive units by rearranging k = rate ÷ concentration terms; do not memorise a unit without checking the overall order and the rate units used in the question.
+
+A rate equation is not a balanced chemical equation and its orders must not be guessed from stoichiometric coefficients. The rate equation may be consistent with a proposed mechanism's slow step, but the experimental data determine the orders. State the order, show the rate comparison, calculate k by substituting values into the rate equation, and give k's units.
+
+## Period 3 oxides: structures, melting points and conductivity
+
+Across Period 3, the oxides change from giant ionic lattices on the left, through amphoteric aluminium oxide, to giant covalent silicon dioxide and then simple molecular non-metal oxides. This structural change explains the broad melting-point and electrical-conductivity trends. Approximate melting points below are for the named pure compounds; values can vary with form and conditions.
+
+- **Sodium oxide, Na₂O:** giant ionic lattice; high melting point (about 1130 °C). It does not conduct when solid because its ions are fixed, but conducts when molten because ions can move. It is a strongly basic oxide.
+- **Magnesium oxide, MgO:** giant ionic lattice; very high melting point (about 2850 °C) because of strong electrostatic attractions between Mg²⁺ and O²⁻. It does not conduct as a solid but conducts when molten. It is strongly basic.
+- **Aluminium oxide, Al₂O₃:** giant lattice with substantial ionic bonding and some covalent character; very high melting point (about 2070 °C). It does not conduct as a solid; molten material conducts through mobile ions. It is amphoteric, reacting with both acids and strong bases.
+- **Silicon dioxide, SiO₂:** giant covalent network; high melting point (about 1710 °C) because many strong Si–O covalent bonds must be broken. It does not conduct electricity because it has no mobile ions or delocalised electrons. It is an acidic oxide, although it does not react readily with water.
+- **Phosphorus(V) oxide, P₄O₁₀:** simple molecular solid; relatively low melting point (about 340 °C) compared with the giant lattices. It does not conduct electricity because it has no mobile charged particles. It is an acidic oxide and a powerful drying agent.
+- **Sulfur dioxide, SO₂:** simple molecular substance; very low melting point (about −73 °C). It does not conduct electricity. It is an acidic oxide and dissolves in water to form an acidic solution.
+- **Sulfur trioxide, SO₃:** molecular substance with different solid forms; melting point is low compared with giant lattices (about 17 °C for the common form). It does not conduct electricity as a pure molecular substance. It is an acidic oxide and reacts with water to form sulfuric acid.
+
+Do not say that all oxides have a melting point that steadily decreases: the key distinction is giant lattices versus simple molecules. The molecular oxides have much lower melting points because only intermolecular forces are overcome on melting; the giant structures require strong ionic or covalent bonding to be overcome.
+
+## Period 3 chlorides: structures, melting points and conductivity
+
+- **Sodium chloride, NaCl:** giant ionic lattice; melting point about 801 °C. Solid NaCl does not conduct because ions are fixed in place; molten NaCl and aqueous NaCl conduct because ions are mobile.
+- **Magnesium chloride, MgCl₂:** predominantly ionic lattice; melting point about 714 °C (anhydrous). The solid does not conduct, while the molten salt and aqueous solution conduct through mobile ions. Hydrated magnesium ions make its aqueous solution slightly acidic.
+- **Aluminium chloride, AlCl₃:** anhydrous aluminium chloride is mainly covalent and exists as Al₂Cl₆ molecules/dimers under ordinary conditions; it sublimes at about 180 °C rather than behaving like a simple ionic salt. It is a poor electrical conductor as a pure molecular substance. In water it forms hydrated aluminium ions and an acidic solution.
+- **Silicon tetrachloride, SiCl₄:** simple covalent molecular liquid; melting point about −69 °C. It does not conduct electricity. It reacts vigorously with water, producing hydrogen chloride and hydrated silica, so the resulting mixture is strongly acidic.
+- **Phosphorus(III) chloride, PCl₃:** simple covalent molecular liquid; melting point about −94 °C. It does not conduct electricity. It hydrolyses in water to phosphorous acid and hydrogen chloride, giving an acidic mixture.
+- **Phosphorus(V) chloride, PCl₅:** molecular in the gas phase, but the solid is ionic, containing [PCl₄]⁺ and [PCl₆]⁻ ions; it sublimes around 160 °C. The solid does not conduct because its ions are fixed; molten material can conduct because ions are mobile. It reacts with water to form phosphoric acid and hydrogen chloride.
+- **Sulfur chlorides, such as S₂Cl₂:** covalent molecular substances with low melting points (S₂Cl₂ melts at about −80 °C); they do not conduct electricity. They hydrolyse in water to form acidic products including hydrogen chloride. Product mixtures depend on conditions.
+
+The contrast is not simply “all metal chlorides conduct”: solid ionic chlorides do not conduct, and covalent chlorides do not provide mobile ions. State whether the sample is solid, molten or aqueous when answering a conductivity question. Aqueous conductivity also depends on whether the substance dissolves and whether it reacts with water.
+
+## Chlorides in water and pH
+
+- **NaCl:** dissolves to give Na⁺(aq) and Cl⁻(aq). Neither ion hydrolyses appreciably, so a pure solution is approximately neutral (pH 7).
+- **MgCl₂:** dissolves to give hydrated Mg²⁺ and Cl⁻. The hydrated Mg²⁺ ion weakly acidifies water; the solution is mildly acidic (often around pH 6, depending on concentration).
+- **AlCl₃:** dissolves to form hydrated Al³⁺ ions. The high charge density of hydrated Al³⁺ polarises O–H bonds in coordinated water, allowing H⁺ to be released; the solution is acidic (often around pH 3 for a typical solution).
+- **SiCl₄:** hydrolyses vigorously rather than simply dissolving: SiCl₄ + 2H₂O → SiO₂ + 4HCl. Hydrogen chloride forms hydrochloric acid in water, so the mixture is strongly acidic.
+- **PCl₃:** hydrolyses: PCl₃ + 3H₂O → H₃PO₃ + 3HCl. Both acids contribute to an acidic solution.
+- **PCl₅:** hydrolyses overall: PCl₅ + 4H₂O → H₃PO₄ + 5HCl. The mixture is strongly acidic.
+- **S₂Cl₂:** reacts with water; an overall equation is 2S₂Cl₂ + 2H₂O → SO₂ + 3S + 4HCl. The hydrogen chloride makes the mixture acidic.
+
+The pH of an aqueous chloride is not determined by the chloride ion alone. NaCl is approximately neutral, while hydrated metal ions with high charge density and covalent chlorides that hydrolyse make acidic solutions. Exact pH depends on concentration and experimental conditions; quote qualitative acidity unless the question supplies a concentration.
+
+## Acid-base behaviour of Period 3 oxides and hydroxides
+
+A **basic oxide** reacts with an acid to form a salt and water. Sodium oxide reacts with water to form a strongly alkaline solution:
+Na₂O + H₂O → 2NaOH.
+Magnesium oxide reacts only slightly with water to form sparingly soluble magnesium hydroxide:
+MgO + H₂O ⇌ Mg(OH)₂.
+Both oxides neutralise acids. For example:
+Na₂O + 2HCl → 2NaCl + H₂O.
+MgO + 2HCl → MgCl₂ + H₂O.
+
+**Aluminium oxide is amphoteric:** it reacts with both acids and strong bases. With hydrochloric acid:
+Al₂O₃ + 6HCl → 2AlCl₃ + 3H₂O.
+With aqueous sodium hydroxide, it forms soluble aluminate (often represented as tetrahydroxoaluminate):
+Al₂O₃ + 2NaOH + 3H₂O → 2Na[Al(OH)₄].
+Aluminium hydroxide is also amphoteric:
+Al(OH)₃ + 3HCl → AlCl₃ + 3H₂O.
+Al(OH)₃ + NaOH → Na[Al(OH)₄].
+The exact aluminate formula used can depend on the syllabus convention; balance the equation and use the form supplied in the question.
+
+**Acidic oxides** react with bases to form salts and water. Silicon dioxide is acidic but does not react readily with water; it reacts with hot concentrated alkali:
+SiO₂ + 2NaOH → Na₂SiO₃ + H₂O.
+Phosphorus(V) oxide reacts with water to form phosphoric acid:
+P₄O₁₀ + 6H₂O → 4H₃PO₄.
+It reacts with sodium hydroxide to form phosphate:
+P₄O₁₀ + 12NaOH → 4Na₃PO₄ + 6H₂O.
+Sulfur dioxide forms sulfurous acid in water:
+SO₂ + H₂O ⇌ H₂SO₃.
+It reacts with sodium hydroxide:
+SO₂ + 2NaOH → Na₂SO₃ + H₂O.
+Sulfur trioxide forms sulfuric acid:
+SO₃ + H₂O → H₂SO₄.
+It reacts with sodium hydroxide:
+SO₃ + 2NaOH → Na₂SO₄ + H₂O.
+
+**Hydroxides and acids:** sodium hydroxide is a soluble strong alkali; magnesium hydroxide is sparingly soluble and only produces a limited concentration of OH⁻ in water; aluminium hydroxide is insoluble and amphoteric. Hydrochloric acid is a strong monoprotic acid, sulfuric acid is a strong diprotic acid for its first dissociation (the second is weaker), and phosphoric acid is a weak triprotic acid. Sulfurous acid is weak and diprotic. Neutralisation forms salt and water; use the number of acidic H⁺ ions to balance the equation. Examples:
+HCl + NaOH → NaCl + H₂O.
+H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O.
+H₃PO₄ + 3NaOH → Na₃PO₄ + 3H₂O.
+H₂SO₃ + 2NaOH → Na₂SO₃ + 2H₂O.
+Do not assume every acid-base reaction makes a neutral solution: the final pH depends on acid/base strength, amounts and concentration.
+
+## Burning Period 3 elements in oxygen: balanced equations
+
+Write the product formula first, then balance every element. Typical equations include:
+- Sodium: 4Na + O₂ → 2Na₂O. In excess oxygen, sodium peroxide can form: 2Na + O₂ → Na₂O₂.
+- Magnesium: 2Mg + O₂ → 2MgO.
+- Aluminium: 4Al + 3O₂ → 2Al₂O₃.
+- Silicon: Si + O₂ → SiO₂.
+- Phosphorus(V) oxide: P₄ + 5O₂ → P₄O₁₀. With limited oxygen, phosphorus(III) oxide can form: P₄ + 3O₂ → P₄O₆.
+- Sulfur dioxide: S + O₂ → SO₂. Further oxidation: 2SO₂ + O₂ ⇌ 2SO₃ (industrial contact-process conditions, catalyst).
+- Chlorine: no straightforward direct combustion equation under ordinary conditions; do not invent a simple oxide-forming reaction.
+
+For each equation, check atom counts on both sides and include conditions where they affect the product. Aluminium's oxide layer is protective; it is not normally described as burning readily after the surface has become passivated.
+
+## Using Period 3 patterns to predict other periods
+
+Use Period 3 as a model, not as a rule that every element behaves identically. Down a group, elements have the same outer-shell electron configuration, so they often show similar oxidation states and compound formulae. However, increasing atomic size and shielding change bonding, reactivity and physical properties.
+
+For Group 1, the metals become more reactive down the group because the outer electron is farther from the nucleus and easier to remove. Their oxides and hydroxides are generally basic; hydroxide solubility and alkalinity generally increase down the group. For Group 2, the metals also become more reactive down the group; their oxides and hydroxides are basic, and hydroxide solubility generally increases down the group. Group 13 oxides can show amphoteric behaviour, but metallic character increases down the group. Group 14 forms a range of covalent oxides; acidic character generally decreases and metallic/amphoteric character becomes more important down the group. Group 15, 16 and 17 non-metal oxides and chlorides show a range of molecular structures and oxidation states; do not assume one oxide or chloride formula without checking the element and oxidation state.
+
+When predicting an oxide or chloride:
+1. Identify the element's group and likely oxidation state.
+2. Use charge balance to construct the empirical formula for an ionic compound, or the stated oxidation state and covalent valency for a molecular compound.
+3. Predict whether the structure is likely giant ionic, giant covalent or simple molecular from the element types and known group trend.
+4. Use structure to predict melting point and conductivity: ionic solids conduct only when molten or aqueous; giant covalent substances usually have high melting points and do not conduct (graphite is an important exception); simple molecular substances have low melting points and do not conduct.
+5. Predict acid-base behaviour cautiously from metallic/non-metallic character, then support it with known reactions rather than relying on position alone.
+
+## Uses of selected Period 3 oxides and chlorides
+
+- **Na₂O / NaOH:** sodium oxide reacts with water to make sodium hydroxide; sodium hydroxide is used in drain and oven cleaners, soap manufacture and chemical production. Handle as corrosive.
+- **MgO:** refractory lining in furnaces because of its high melting point; also used in some antacids and insulating materials.
+- **Al₂O₃:** abrasive and refractory material; used in ceramics and as the source material for aluminium extraction. Its hardness and high melting point are useful.
+- **SiO₂:** glass manufacture, ceramics, construction materials and optical fibres (high-purity silica); its giant covalent structure gives hardness and thermal stability.
+- **P₄O₁₀:** drying/dehydrating agent in laboratory and industrial chemistry; reacts strongly with water.
+- **SO₂:** manufacture of sulfuric acid, preservative/antioxidant in some food and drink processing, and bleaching; it is toxic and an air pollutant.
+- **SO₃:** intermediate in sulfuric acid manufacture; reacts readily with water and is corrosive.
+- **NaCl:** food seasoning/preservation, de-icing, and feedstock for chlorine and sodium hydroxide manufacture by electrolysis of brine.
+- **MgCl₂:** manufacture of magnesium metal by electrolysis of molten salt, and use in dust control and some de-icing applications.
+- **AlCl₃:** catalyst in Friedel–Crafts reactions and other industrial organic reactions; anhydrous AlCl₃ is moisture-sensitive and corrosive.
+- **SiCl₄:** precursor for high-purity silica and silicon-containing materials; reacts strongly with moisture and must be handled under dry conditions.
+- **PCl₃ / PCl₅:** reagents for making organophosphorus compounds and converting alcohols or other oxygen-containing compounds to chlorinated products; corrosive and moisture-reactive.
+- **Sulfur chlorides:** used as intermediates in chemical manufacture, including sulfur-containing compounds; toxic, corrosive and moisture-sensitive.
+
+## More exam checks: Period 3, moles and kinetics
+
++ For melting point and conductivity, name the structure and the mobile charge carriers; state solid, molten or aqueous.
++ For chloride pH, distinguish simple dissolution from hydrolysis; NaCl is approximately neutral but AlCl₃ and covalent chlorides give acidic solutions.
++ For oxide reactions, identify basic, amphoteric or acidic behaviour and balance the salt-and-water equation.
++ For gas volumes at RTP, use 24 dm³ mol⁻¹ and convert cm³ to dm³ correctly.
++ Keep g dm⁻³ and mol dm⁻³ distinct; convert using molar mass.
++ Determine rate orders from experimental rate changes, not from the balanced equation.
++ Derive the units of k from the rate equation and the units of rate and concentration.
