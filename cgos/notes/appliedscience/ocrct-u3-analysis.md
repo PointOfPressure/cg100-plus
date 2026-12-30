@@ -70,3 +70,26 @@ A clear report normally includes the title, aim, relevant scientific background,
 + Interpret data in the context given, especially when the context is unfamiliar.
 ! More repeats do not correct a systematic calibration error.
 ! Correlation alone does not prove that one variable causes another.
+
+## Classification keys and biological data
+
+A dichotomous key uses paired statements (couplets) to identify an organism. Decisions may use external or internal features and can be shown as a table, list or branching diagram. Classification provides consistent naming: kingdom, phylum, class, order, family, genus and species. Binomial names contain genus and species and are written in italics (or underlined when handwritten).
+
+Scientific classification is not the same as judging data quality. When using a key, check whether the specimen's features are observable and whether the data used to identify it are reliable. Environmental data such as atmospheric gases, solution composition and indicator species may support interpretation.
+
+## More mathematical analysis
+
+Be ready to calculate mean, median and mode; round appropriately; use SI units and standard form; convert fractions, decimals and standard form; calculate percentage error and percentage yield; change the subject of an equation; calculate surface area and volume; calculate rates; process serial dilutions; and calculate variance and standard deviation. OCR's specification supplies some equations, so practise choosing and applying them rather than assuming every formula must be memorised.
+
+For a ten-fold serial dilution, each stage has one tenth the previous concentration. A calibration curve can be used to interpolate an unknown concentration; extrapolation beyond the measured range is less reliable.
+
+## Modified analytical procedures and communication
+
+Unit 03 builds on Unit 02: an analytical method may need to be modified, extended or combined for a new sample or question. Justify the chosen technique, equipment and sampling plan. Consider whether changes affect selectivity, sensitivity, precision, validity, cost or safety.
+
+Reports should be tailored to their audience. Present data clearly, explain the method and its limitations, evaluate the quality of evidence, and draw a conclusion that follows from the data. When communicating science through media, distinguish the measured result from interpretation and avoid overstating certainty.
+
++ Use a classification key step by step and justify the identification from observable evidence.
++ Choose the appropriate mathematical or graphical method for the data.
++ Evaluate whether a modified technique remains valid for the new purpose.
+! Do not extrapolate a calibration curve far beyond the standards and claim the result is reliable.
