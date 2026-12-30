@@ -9,7 +9,7 @@ Cells are the basic structural and functional units of living organisms. **Ultra
 
 ## Prokaryotic and eukaryotic cells
 
-A bacterial cell is prokaryotic: it has no membrane-bound nucleus. Its DNA is usually a circular molecule in the nucleoid, and it may contain smaller plasmids. Its 70S ribosomes make proteins. The cell wall supports the cell; a capsule can protect it; pili help attachment or transfer of DNA; a flagellum can provide movement. The plasma membrane controls exchange and the cytoplasm is where many reactions occur.
+A bacterial cell is prokaryotic: it has no membrane-bound nucleus. Its DNA is usually a circular molecule in the nucleoid, and it may contain smaller plasmids. Its 70S ribosomes make proteins. The cell wall supports the cell; a capsule can protect it; pili help attachment or transfer of DNA; a flagellum can provide movement. Some older descriptions list mesosomes; these are generally regarded as artefacts of preparation rather than genuine bacterial organelles. The plasma membrane controls exchange and the cytoplasm is where many reactions occur.
 
 Eukaryotic cells have a nucleus containing linear chromosomes. The nucleolus makes ribosomal components. 80S ribosomes translate mRNA; those on rough endoplasmic reticulum make proteins for membranes or secretion. Smooth ER makes lipids and is involved in detoxification. The Golgi modifies, sorts and packages products into vesicles. Lysosomes contain digestive enzymes. Mitochondria carry out aerobic respiration and make ATP. Centrioles help organise spindle microtubules in animal-cell division; cilia move fluid across cell surfaces.
 
