@@ -62,3 +62,22 @@ Cells become specialised for particular functions. Similar cells form tissues; t
 + Link an organelle's structure to its function.
 + Distinguish diffusion, osmosis and active transport by direction, membrane requirement and energy use.
 ! A denatured enzyme has a changed active site; it is not simply used up.
+
+## Cell and tissue structures in more detail
+
+OCR expects recognition of organelles from diagrams and light/electron micrographs. The cell membrane is a phospholipid bilayer with proteins; small non-polar molecules can cross more readily than large polar molecules or ions. Carrier proteins and ion channels help transport substances. The Golgi apparatus modifies and packages proteins into vesicles; lysosomes contain digestive enzymes. Rough ER has ribosomes and helps synthesise and transport proteins; smooth ER is involved in lipid and carbohydrate production/storage.
+
+DNA and RNA differ in length, structure, sugar and bases. DNA stores genetic information; RNA includes messenger, transfer and ribosomal forms. In simple protein synthesis, mRNA carries a copy of a gene to a ribosome and tRNA brings amino acids in the order specified by the mRNA code.
+
+Tissue types include:
+- **Epithelial:** covers surfaces and lines organs. Squamous epithelium is thin for diffusion; ciliated epithelium moves mucus; intestinal epithelium is adapted for absorption.
+- **Connective:** cells and fibres in a matrix; supports and binds tissues. Collagen gives tensile strength and elastin allows stretch.
+- **Muscle:** skeletal/striated, smooth and cardiac muscle contract for movement and movement of substances. Actin and myosin interact; calcium and ATP are involved.
+- **Bone:** osteocytes in a mineralised matrix; supports and protects, enables movement, stores minerals and houses blood-cell production.
+- **Nerve:** neurones have a cell body and axon; myelin can increase impulse speed. Sensory, relay and motor neurones form reflex pathways.
+- **Gonads:** ovaries produce oocytes and hormones including oestrogen and progesterone; testes produce sperm and testosterone.
+
+Identify how different tissues cooperate in an organ. A tissue's appearance is evidence of specialisation, not proof of its function on its own.
+
++ Identify organelles and tissues from images as well as from written descriptions.
+! A ribosome is not membrane-bound; mitochondria and chloroplasts are.
