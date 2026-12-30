@@ -58,8 +58,8 @@ subject_t const subjects[NSJ] = {
 };
 _Static_assert(NSJ <= NSJ_MAX, "SI_SUBJ has no number left");
 
-static char const *const bd_name[NBD] = { "AQA", "Edexcel", "OCR", "OCR MEI", "All boards", "OCR Cambridge", "Pearson BTEC" };
-static char const *const bd_key[NBD] = { "aqa", "edexcel", "ocr", "mei", "all", "ocrct", "btec" };
+static char const *const bd_name[NBD] = { "AQA", "Edexcel", "OCR", "OCR MEI", "All boards", "Reserved", "Pearson BTEC" };
+static char const *const bd_key[NBD] = { "aqa", "edexcel", "ocr", "mei", "all", "reserved", "btec" };
 char const *board_name(int b) { return bd_name[b]; }
 
 bool subject_there(int s) { return subjects[s].there ? subjects[s].there() : notes_there(s); }

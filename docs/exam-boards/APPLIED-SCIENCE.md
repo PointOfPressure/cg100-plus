@@ -8,7 +8,7 @@ CG100+ supports the **Pearson Level 3 Alternative Academic Qualification BTEC Na
 - Guided learning: 360 hours; total qualification time: 500 hours
 - Equivalent in size to one A level
 
-This is the current BTEC AAQ, not the older 2016 BTEC National and not OCR Cambridge Technicals.
+This document covers the Pearson BTEC National Applied Science AAQ Extended Certificate.
 
 ## Qualification structure
 

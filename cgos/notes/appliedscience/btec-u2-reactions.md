@@ -19,7 +19,7 @@ $$n=cV$$
 
 Here concentration is in mol dm⁻³ and volume must be in dm³. Convert cm³ to dm³ by dividing by 1000. Use the coefficients in a balanced equation to compare reactant and product amounts. The limiting reactant is used up first and determines the maximum product. Percentage yield compares actual product with theoretical product:
 
-$$percentage\ yield=(actual/theoretical)*100$$
+Percentage yield = (actual product ÷ theoretical product) × 100.
 
 Atom economy measures the proportion of reactant atoms incorporated into the desired product. Higher atom economy and fewer hazardous reagents are goals of green chemistry.
 
@@ -27,7 +27,7 @@ Atom economy measures the proportion of reactant atoms incorporated into the des
 
 An exothermic reaction transfers energy to the surroundings; the surroundings warm. An endothermic reaction takes in energy; the surroundings cool. Breaking bonds requires energy and forming bonds releases energy. An estimate of reaction enthalpy from bond energies is:
 
-$$ΔH=Σ(bonds\ broken)-Σ(bonds\ formed)$$
+Reaction enthalpy = total energy needed to break bonds − total energy released when bonds form.
 
 A negative value is exothermic. Use consistent signs and remember bond enthalpies are mean values, so calculated results are estimates.
 

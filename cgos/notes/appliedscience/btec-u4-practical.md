@@ -33,11 +33,11 @@ The endpoint is indicated by a suitable indicator changing colour. The endpoint 
 
 Example: if 25.0 cm³ of acid reacts with 20.0 cm³ of 0.100 mol dm⁻³ alkali in a 1:1 reaction, first convert volumes to dm³ and calculate the alkali amount:
 
-$$n=0.100*0.0200=0.00200\ mol$$
+Amount = concentration × volume = 0.100 × 0.0200 = 0.00200 mol.
 
 The acid amount is also 0.00200 mol, so:
 
-$$c=0.00200/0.0250=0.0800\ mol\ dm^{-3}$$
+Concentration = amount ÷ volume = 0.00200 ÷ 0.0250 = 0.0800 mol dm⁻³.
 
 For a different balanced equation, apply its mole ratio before calculating the unknown concentration.
 

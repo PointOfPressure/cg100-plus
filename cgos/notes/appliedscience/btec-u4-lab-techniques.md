@@ -13,7 +13,7 @@ Chromatography separates mixture components because they have different affiniti
 
 The retention factor is:
 
-$$R_f=distance\ moved\ by\ substance/distance\ moved\ by\ solvent\ front$$
+Rf = distance moved by substance ÷ distance moved by solvent front.
 
 Measure both distances from the baseline. Rf has no unit and should be between 0 and 1. Under the same conditions, a substance can be compared with a reference. An Rf value alone does not prove identity because different substances may have similar values.
 
@@ -25,7 +25,7 @@ A colorimeter measures how much selected-wavelength light is absorbed by a sampl
 
 Microscopy requires a suitable specimen and a correctly prepared slide. A thin sample allows light through; stain can improve contrast. Total magnification is:
 
-$$magnification=eyepiece\ magnification*objective\ magnification$$
+Total magnification = eyepiece magnification × objective magnification.
 
 Fieldwork can investigate distribution or abundance. Sampling should be systematic or random as appropriate, use a suitable sample size and avoid bias. Quadrat and transect approaches answer different ecological questions.
 

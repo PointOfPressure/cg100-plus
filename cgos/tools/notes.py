@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CGOS = os.path.dirname(HERE)
 NOTES = os.path.join(CGOS, 'notes')
 SIM = os.environ.get('CG_SIM') or os.path.join(CGOS, 'sim', 'build', 'sim')
-BOARDS = ['aqa', 'edexcel', 'ocr', 'mei','all', 'ocrct', 'btec']
+BOARDS = ['aqa', 'edexcel', 'ocr', 'mei', 'all', 'btec']
 # a subject's folder (its key in src/subject.c) and the boards it has
 SUBJECTS = {'maths': ['aqa', 'edexcel', 'ocr', 'mei'], 'further': ['aqa', 'edexcel', 'ocr', 'mei'], 'biology': ['aqa'], 'chemistry': ['aqa'],
             'physics': ['aqa'], 'computing': ['aqa'], 'gcse': ['aqa', 'edexcel'],
