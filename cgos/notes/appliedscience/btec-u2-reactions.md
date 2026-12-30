@@ -41,7 +41,9 @@ In a reversible reaction at dynamic equilibrium, forward and reverse rates are e
 
 ## Organic chemistry
 
-Alkanes are saturated hydrocarbons with only carbon-carbon single bonds. Alkenes contain a carbon-carbon double bond and undergo addition reactions. Functional groups determine characteristic reactions. Structural isomers have the same molecular formula but different structural arrangements. E/Z stereoisomers arise when each carbon of a double bond has two different groups; restricted rotation prevents free interconversion. Longer carbon chains generally have higher boiling points because dispersion forces are stronger; branching usually lowers boiling point by reducing contact between molecules.
+Alkanes are saturated hydrocarbons with only carbon-carbon single bonds. Alkenes contain a carbon-carbon double bond and undergo addition reactions. Functional groups determine characteristic reactions. Structural isomers have the same molecular formula but different structural arrangements. E/Z stereoisomers arise when each carbon of a double bond has two different groups; restricted rotation prevents free interconversion. Longer carbon chains generally have higher boiling points because dispersion forces are stronger; branching usually lowers boiling point by reducing contact between molecules. A carbon-carbon single bond contains a sigma bond formed by end-on orbital overlap. A double bond contains one sigma and one pi bond; sideways overlap in the pi bond restricts rotation. Where each carbon of the double bond has two different groups, this can produce E/Z stereoisomerism.
+
+Across Period 3, oxides change from mainly basic metal oxides (such as sodium and magnesium oxides), through amphoteric aluminium oxide, to acidic non-metal oxides (such as silicon dioxide and phosphorus, sulfur and chlorine oxides). This reflects the change from ionic to covalent bonding and the behaviour of the oxides with water or acids/bases. Use the specific reaction and conditions given rather than assuming every oxide dissolves readily.
 
 ## Exam checks
 
