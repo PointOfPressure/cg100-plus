@@ -64,6 +64,22 @@ The OCR catalogue contains 21 Level 3 units. There are numbering gaps at 09 and 
 | 22 | Global scientific information | 60 | External | `ocrct-u22-global-information.md` |
 | 23 | Scientific research techniques | 120 | External | `ocrct-u23-research-techniques.md` |
 
+## Learning-outcome crosswalk
+
+The current specifications describe the externally assessed core units as follows. The note filenames in the table above are grouped to cover these outcomes.
+
+| Unit | Official learning outcomes |
+|---:|---|
+| 01 | LO1 chemical structures of elements and compounds; LO2 reactions in chemical and biological systems; LO3 cell organisation and structures; LO4 principles of carbon chemistry; LO5 importance of inorganic chemistry in living systems; LO6 structures, properties and uses of materials. |
+| 02 | LO1 importance of health, safety and quality systems to industry; LO2 separate, identify and quantify substances in mixtures; LO3 determine acid/base concentration by titration; LO4 examine and record features of biological samples; LO5 identify cations and anions; LO6 use aseptic technique. |
+| 03 | LO1 mathematical techniques to analyse data; LO2 graphical techniques to analyse data; LO3 keys for analysis; LO4 analyse and evaluate data quality; LO5 draw justified conclusions; LO6 record, report and review scientific analyses; LO7 use modified, extended or combined laboratory techniques in analytical procedures. |
+| 22 | LO1 understand by whom, where and why scientific information is held globally and how it is stored for transmission; LO2 understand classification and quality management of scientific information; LO3 apply key features, impact and consequences of legal/regulatory frameworks governing storage and use; LO4 understand information security principles and risks. |
+| 23 | LO1 develop a research plan; LO2 conduct secondary research for a given scenario and brief; LO3 design a scientific investigation for a given scenario; LO4 draw conclusions and make recommendations from research, analysis and feedback. |
+
+For Units 04–21, the revision files are arranged around the unit aims and major subject areas shown in the official unit specifications. This is useful topic coverage, but it is not yet a verified one-to-one checklist of every numbered LO, teaching-content sub-point and grading criterion for each internally assessed unit. In particular, internally assessed assignments can require evidence and practical work beyond what a revision summary can provide. Keep that distinction clear when describing coverage.
+
+OCR states that teaching content following “i.e.” is required content, while “e.g.” examples are illustrative. The unit specifications also expect the full teaching content to support access to the highest grades. The current notes are therefore a broad revision resource, not a substitute for a formal specification audit or centre assessment.
+
 ## Learning-outcome alignment and coverage limits
 
 The note files provide revision explanations, definitions, calculations and exam checks across every catalogue unit. They are organised around the unit aims and major subject areas, but they are **not a verbatim reproduction or a formally audited checklist of every numbered OCR learning outcome and assessment criterion**. Before describing the package as complete specification coverage, each note must be checked line by line against the current unit specification, including all mandatory teaching content, grading criteria and any unit-specific practical evidence requirements.
