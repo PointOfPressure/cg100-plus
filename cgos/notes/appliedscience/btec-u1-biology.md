@@ -1,9 +1,9 @@
 ref: BTEC U1A
 boards: btec
 group: Unit 1 Biology
-find: prokaryote eukaryote organelles ultrastructure specialised cells tissue neurone COPD atherosclerosis
+find: prokaryote eukaryote organelles ultrastructure specialised cells tissue neurone COPD atherosclerosis membrane fluid mosaic diffusion osmosis active transport homeostasis feedback
 
-# Cells and Tissues
+# Cells, Tissues and Homeostasis
 
 Cells are the basic structural and functional units of living organisms. **Ultrastructure** means the fine detail visible using an electron microscope. To explain a cell, link each structure to what it does and why that function matters.
 
@@ -15,20 +15,94 @@ Eukaryotic cells have a nucleus containing linear chromosomes. The nucleolus mak
 
 Plant cells also have a cellulose wall, chloroplasts, a large vacuole and a tonoplast around that vacuole. Amyloplasts store starch. Plasmodesmata connect neighbouring cells; pits are thinner regions in walls that help transport.
 
-## Specialised cells
+## Specialised cells and tissues
 
 A root hair cell has a long projection to increase surface area for water and mineral uptake. A palisade cell has many chloroplasts and is positioned to absorb light. Xylem vessels are hollow, lignified tubes for water transport and support; phloem sieve tubes transport assimilates with companion cells supporting their metabolism.
 
 Erythrocytes have a biconcave shape and no nucleus when mature, leaving room for haemoglobin. Leucocytes defend against pathogens; thrombocytes help blood clot. A sperm cell is adapted for fertilisation with a flagellum, many mitochondria and an acrosome; an egg cell has nutrient-rich cytoplasm and a membrane that changes after fertilisation.
 
-## Tissues and health
-
 Squamous epithelium is thin, so alveoli provide a short diffusion distance for oxygen and carbon dioxide. Goblet cells secrete mucus and ciliated cells move it away from the lungs. In COPD, damage and inflammation reduce airflow and gas exchange. Endothelial cells line blood vessels; damage from factors such as smoking, high blood pressure and raised LDL can promote atherosclerosis.
 
 Skeletal muscle fibres contain myofibrils. Slow-twitch fibres have many mitochondria, capillaries and myoglobin for sustained aerobic work; fast-twitch fibres contract rapidly and are suited to short, powerful activity. Myelinated neurones conduct impulses faster because action potentials jump between nodes of Ranvier. At synapses, neurotransmitters cross a gap and bind receptors. Agonists activate receptors; antagonists block them; precursors can be used to make neurotransmitters.
+
+## Cell-surface membranes and transport (C1)
+
+The **fluid mosaic model** describes the cell-surface membrane as a flexible phospholipid bilayer containing proteins. Each phospholipid has a hydrophilic phosphate head facing the watery environments inside and outside the cell, and two hydrophobic fatty-acid tails facing inwards. The bilayer forms a selectively permeable barrier. The 'fluid' part means phospholipids and some proteins can move sideways; 'mosaic' describes the different proteins embedded in or attached to it. Channel proteins provide hydrophilic pores, carrier proteins bind and change shape, and receptor proteins bind signalling molecules. Cholesterol helps regulate membrane fluidity and stability in animal cells; carbohydrate chains on glycoproteins and glycolipids help cell recognition.
+
+**Diffusion** is the net movement of particles from a region of higher concentration to lower concentration, down a concentration gradient, due to their random motion. It is passive and requires no ATP. Small non-polar molecules such as oxygen and carbon dioxide can diffuse through the phospholipid bilayer. Net movement continues until equilibrium is reached; particles still move randomly at equilibrium, but there is no net change.
+
+**Facilitated diffusion** is also passive and moves substances down their concentration or electrochemical gradient, but uses membrane proteins. Channel proteins allow suitable ions or polar molecules through; carrier proteins bind a substance and change shape to move it across. It does not use ATP. It is selective because a protein's structure determines which substances it transports.
+
+**Osmosis** is the net movement of water molecules through a partially permeable membrane from a region of higher water potential (more dilute solution) to lower water potential (more concentrated solution). Water moves down its water-potential gradient. Animal cells in a very dilute solution may swell and burst because they have no cell wall; in a concentrated solution they lose water and shrink. Plant cells in a dilute solution become turgid as the vacuole fills and the cell wall resists further expansion. In a concentrated solution, the membrane and cytoplasm can pull away from the wall: this is plasmolysis. Turgor helps support non-woody plants.
+
+**Active transport** moves substances against their concentration or electrochemical gradient, using energy from ATP and specific carrier proteins or pumps. The substance binds to the transport protein; ATP-powered shape changes move it across the membrane. It allows cells to take up mineral ions from dilute soil around root hairs, for example, or absorb nutrients when their concentration is lower in the gut than in the cells.
+
+**Bulk transport** moves large particles or quantities in vesicles. In **endocytosis**, the membrane folds around material and pinches off to form a vesicle entering the cell; phagocytosis is uptake of large particles such as pathogens. In **exocytosis**, a vesicle moves to and fuses with the cell-surface membrane, releasing its contents outside, for example when a cell secretes a hormone or neurotransmitter. Vesicle movement and membrane fusion require energy.
+
+### Comparing transport mechanisms
+
+| Mechanism | Direction | Membrane protein? | Energy |
+|---|---|---|---|
+| Simple diffusion | Down gradient | No | No ATP |
+| Facilitated diffusion | Down gradient | Channel or carrier | No ATP |
+| Osmosis | Water down water-potential gradient | Not necessarily; aquaporins can help | No ATP |
+| Active transport | Against gradient | Carrier or pump | ATP |
+| Endocytosis/exocytosis | Bulk movement in vesicles | Membrane and vesicle proteins | Energy required |
+
+**Surface-area-to-volume ratio (SA:V)** affects how quickly an organism or cell can exchange materials with its surroundings. Surface area is the area available for exchange; volume is the amount of living material requiring oxygen, nutrients and waste removal. As a cell gets larger, its volume increases faster than its surface area, so SA:V falls. Exchange across the surface may then be too slow to meet the needs of the whole cell. Small cells have a high SA:V; folds, projections and branching structures increase exchange area. Examples include microvilli in the small intestine, root hair projections and the folded inner membrane of mitochondria. Large multicellular organisms rely on specialised exchange surfaces and transport systems rather than diffusion across the whole body.
+
+For a cube of side length (l): surface area = (6l^2), volume = (l^3), so SA:V = (6:l). If the side doubles, surface area becomes four times greater but volume becomes eight times greater, so the ratio halves.
+
+## Homeostasis (C3)
+
+**Homeostasis** is the regulation of internal conditions within limits around an optimum, despite internal or external changes. Cells and enzymes work best within suitable ranges of temperature, pH, water potential and ion or glucose concentration. Homeostasis does not mean that a value never changes; it means deviations are detected and corrected.
+
+A control system usually includes:
+- a **stimulus**: a change away from the normal range;
+- a **receptor or sensor**: detects the change;
+- a **control centre**: processes information and coordinates a response (often the brain, hypothalamus or endocrine tissue);
+- an **effector**: a muscle or gland that produces the response;
+- **feedback**: information about the response influences what happens next.
+
+**Negative feedback** reverses the original change and moves a condition back towards its normal range. For example, when blood glucose rises after a meal, pancreatic beta cells release insulin. Body cells increase glucose uptake and the liver and muscles store glucose as glycogen, so blood glucose falls. When blood glucose falls, pancreatic alpha cells release glucagon; the liver breaks down glycogen and releases glucose, raising blood glucose. The response reduces the initial deviation.
+
+Other negative-feedback examples include:
+- **Osmoregulation:** osmoreceptors in the hypothalamus detect blood water potential. If the blood is too concentrated, the posterior pituitary releases more ADH. ADH makes collecting ducts in the kidneys more permeable to water, so more water is reabsorbed and a smaller volume of concentrated urine is produced. If the blood is too dilute, less ADH is released and more dilute urine is produced.
+- **Blood pressure:** baroreceptors detect stretch in major arteries and send information to cardiovascular control centres. Autonomic nervous responses alter heart rate, force of contraction and blood-vessel diameter to oppose the change.
+- **Gas concentration and breathing:** chemoreceptors detect changes associated with carbon dioxide, pH and oxygen. The brainstem adjusts ventilation; faster or deeper breathing removes more carbon dioxide when levels rise.
+
+**Positive feedback** amplifies the original change rather than reversing it. It is useful for processes that need to reach a definite endpoint, but it must be stopped when that endpoint is reached. During blood clotting, activated platelets and clotting factors promote further platelet activation and clot formation until the damaged vessel is sealed. During labour, stretching of the cervix stimulates oxytocin release; oxytocin strengthens uterine contractions, causing more stretching and further oxytocin release until birth.
+
+### Nervous and endocrine coordination
+
+The **nervous system** transmits electrical impulses along neurones and uses neurotransmitters at synapses. Responses can be rapid, targeted and relatively short-lived. The peripheral nervous system carries information between the body and central nervous system. Its **autonomic** division controls involuntary functions such as heart rate, blood-vessel diameter and digestion. Sympathetic activity generally prepares the body for action; parasympathetic activity generally supports rest and recovery.
+
+The **endocrine system** releases hormones from glands into the blood. Hormones reach target cells with the appropriate receptors. Responses are often slower to begin but can last longer and affect several tissues. The hypothalamus links nervous and endocrine control: it receives information about internal conditions and controls the pituitary, which regulates other endocrine glands.
+
+In a **fight-or-flight** response, sympathetic nerves stimulate the adrenal medulla to release adrenaline. Adrenaline increases heart rate and cardiac output, helps redirect blood towards skeletal muscles, and supports increased ventilation and rapid energy supply. The nervous signal is fast; the hormone carried in blood helps coordinate and sustain the response.
+
+### Disturbances of homeostasis
+
+Homeostatic control can become less effective through ageing, damage or disease. Ageing can weaken receptors, control centres, effectors and feedback responses. Heart failure can reduce the ability to maintain blood circulation and blood pressure. Diabetes disrupts blood-glucose regulation: in type 1, little or no insulin is produced; in type 2, body cells become less responsive to insulin and insulin production may also become insufficient.
+
+Lifestyle can increase the risk of disturbance. Poor nutrition can contribute to obesity, abnormal blood glucose and cardiovascular disease. Low physical activity can worsen insulin sensitivity and cardiovascular fitness. Excessive alcohol or drug use can affect the nervous system, liver, hormone regulation and judgement, making normal control more difficult. These factors interact; avoid assuming that one lifestyle factor alone explains a disease.
+
+## Nerve impulses and brain chemicals
+
+At rest, a neurone's membrane is polarised: the inside is negative relative to the outside. The sodium-potassium pump uses ATP to move three Na⁺ ions out for every two K⁺ ions moved in, helping maintain ion gradients. Potassium leak channels also contribute to the resting potential.
+
+When a stimulus reaches threshold, voltage-gated sodium channels open and Na⁺ moves into the axon down its electrochemical gradient. The inside becomes less negative and then positive: depolarisation. Sodium channels then inactivate and voltage-gated potassium channels open. K⁺ moves out, making the inside negative again: repolarisation. Potassium channels close more slowly, so the membrane may briefly become more negative than its resting level (hyperpolarisation). The pump and leak channels maintain the ion gradients over time; the pump does not directly cause the rapid falling phase of each action potential.
+
+On a nerve-impulse graph, the resting potential is a steady negative baseline. A stimulus that reaches threshold is followed by a steep rising phase (Na⁺ influx), a falling phase (K⁺ efflux) and often a short undershoot before the resting level is restored. The refractory period helps ensure one-way propagation. In myelinated axons, action potentials are regenerated at nodes of Ranvier, so conduction appears to jump between nodes (saltatory conduction).
+
+At a chemical synapse, an arriving impulse causes vesicles to release neurotransmitter into the synaptic cleft. It diffuses across and binds to receptors on the next cell, changing ion-channel activity. The signal is ended when neurotransmitter is broken down, taken back up or diffuses away. **Dopamine** is a neurotransmitter involved in movement control. In Parkinson's disease, loss of dopamine-producing neurones in the substantia nigra reduces dopamine signalling in motor pathways, contributing to tremor, stiffness and slowness of movement. Levodopa is a precursor that can cross into the brain and be converted into dopamine. An agonist activates a receptor; an antagonist blocks it.
 
 ## Exam checks
 
 + Explain adaptations by linking structure, process and outcome.
 + Distinguish 70S bacterial ribosomes from 80S eukaryotic ribosomes.
++ For transport questions, state the direction of movement, whether a membrane protein is involved and whether ATP is required.
++ For feedback questions, identify the stimulus, receptor, control centre, effector and how the response changes the original condition.
++ On an action-potential graph, link Na⁺ entry to depolarisation and K⁺ exit to repolarisation.
 ! Do not say all plant cells contain chloroplasts: roots usually do not.
+! Facilitated diffusion does not use ATP; active transport moves against a gradient and requires energy.
