@@ -118,6 +118,10 @@ Ninhydrin is a reagent used to detect many amino acids. It reacts with free amin
 
 In chromatography, ninhydrin can be used to reveal otherwise colourless amino-acid spots on a chromatogram. The reagent is applied using the approved laboratory procedure and the chromatogram is treated as instructed. A positive colour indicates the presence of compounds that react with ninhydrin; it does not identify a particular amino acid by itself. Compare spot positions with known standards run under the same conditions.
 
+## Other ways to reveal chromatogram spots
+
+Some colourless substances can be seen under ultraviolet (UV) light, especially on TLC plates containing a fluorescent indicator: spots that absorb or quench the fluorescence appear as dark areas against the glowing background. Iodine vapour can also reveal some colourless organic compounds by temporarily staining spots brown; the spots may fade as iodine evaporates. Use the appropriate UV protection and follow laboratory safety procedures when handling UV lamps or iodine.
+
 ## Plant growth factors and controlled investigations
 
 Plant growth is affected by environmental factors including light intensity, carbon dioxide concentration, temperature, water availability and mineral-ion supply. These factors can limit the rate of photosynthesis or other processes needed for growth. If one factor is in shortest supply relative to the plant's requirements, increasing that factor can increase growth until another factor becomes limiting.
