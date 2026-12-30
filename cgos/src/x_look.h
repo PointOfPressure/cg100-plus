@@ -4,6 +4,8 @@
 /* type t's (XS_...); how: 0 AQA's rows, 1 another board's own, 2 GCSE's. NULL: it has none yet, and is drawn as it was */
 fv_look_t const *xl_look(int t, int how);
 fv_look_t const *xl_flook(int t);
+fv_look_t const *xl_formula(int which);         /* the Formula Solver's form (x_xlook.c) */
+void xl_draw(int t, fp_t const *p), xl_fdraw(int t, fp_t const *p);     /* another form's drawing, with .map */
 #define LOOK(rows, answers) .row = rows, .n = sizeof rows / sizeof *rows, .ans = answers, .nans = sizeof answers / sizeof *answers
 #define LOOK_ROWS(rows) .row = rows, .n = sizeof rows / sizeof *rows
 /* the last row of most of them */
@@ -11,7 +13,7 @@ fv_look_t const *xl_flook(int t);
 /* directions in words: + in full, + short, - in full, - short */
 static fv_way_t way_slope __attribute__((unused)) = { "up the slope", "up", "down the slope", "down" }, way_across __attribute__((unused)) = { "to the right", "right", "to the left", "left" },
     way_up __attribute__((unused)) = { "upwards", "up", "downwards", "down" }, way_turn __attribute__((unused)) = { "clockwise", "clockwise", "anticlockwise", "anticlockwise" },
-    way_speed __attribute__((unused)) = { "speeding up", "", "slowing down", "slowing" };
+    way_gain __attribute__((unused)) = { "up", "up", "down", "down" }, way_speed __attribute__((unused)) = { "speeding up", "", "slowing down", "slowing" };
 #define WAY_KEYS "Left, right: the other direction"
 
 /* the signs, and what the drawings share */
@@ -23,6 +25,7 @@ static fv_way_t way_slope __attribute__((unused)) = { "up the slope", "up", "dow
 #define MU "\xe6\x4b"
 #define AL "\xe6\x40"
 #define OM "\xe6\x58"
+#define BE "\xe6\x41"
 #define LA "\xe6\x4a"
 #define S1 "\xe5\xd1"
 #define S2 "\xe5\xd2"

@@ -175,10 +175,42 @@ static bool filled(fv_form_t const *f, fv_row_t const *r) { return f->v[r->field
 /* a row that says nothing here: by the engine, or by the choice it belongs to. With something typed in it, it is there all the same */
 static bool pointless(fv_form_t const *f, fv_row_t const *r) { return (f->idle(r->field) || (r->only && !(r->only >> pick0 & 1))) && !f->v[r->field]; }
 /* the fields in the order they are shown; at the end More (while it is closed) and Execute */
+#ifdef M2_HOST
+/* SIM_ROWS=1: the suites from before the forms' own look, which press the engine's rows in the engine's order: all of them, none under More; and
+   each answer in the log with the label and the digits the engine gave it. (tests/v210formlooktest.py presses the rows as they are shown) */
+#include <stdio.h>
+extern char *getenv(char const *);
+static bool engine_rows(void) { static int on = -1; if(on < 0) on = getenv("SIM_ROWS") != NULL; return on; }
+static void engine_answers(fv_form_t const *f, bool dec)
+{
+    fio_answer_t *a = malloc(sizeof *a);
+    for(int i = 0; a && engine_rows() && f->answer(i, a); i++) {
+        char t[600];
+        if(a->e && !(dec && isfinite(a->v) && a->v)) m2_to_linear(a->e, t, sizeof t);
+        else if(a->e) snprintf(t, sizeof t, "%.10g", a->v);
+        else snprintf(t, sizeof t, "%s", a->text);
+        fprintf(stderr, "TEXT 4 %d ", 48 + 24 * i);
+        char all[700];
+        size_t const nl = strlen(a->name);
+        bool const eq = nl && !strchr("=:", a->name[nl - 1]) && a->name[nl - 1] != ' ', un = a->e && a->unit[0];
+        snprintf(all, sizeof all, "%s%s%s%s%s", a->name, eq ? "=" : "", t, un && a->unit[0] != '\x9c' ? " " : "", un ? a->unit : "");
+        for(unsigned char const *p = (unsigned char const *)all; *p; p++) fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);
+        fputc('\n', stderr);
+    }
+    free(a);
+}
+#endif
 static int order(fv_form_t const *f, uint8_t *o)
 {
     fv_look_t const *k = f->look;
     int n = 0;
+#ifdef M2_HOST
+    if(engine_rows()) {
+        for(int i = 0; i < f->nf; i++) if(fv_row(k, i) && !f->idle(i)) o[n++] = (uint8_t)i;
+        o[n++] = FV_EXEC;
+        return n;
+    }
+#endif
     bool hidden = false;
     pick_now(f);
     for(int i = 0; i < k->n; i++) if(under(&k->row[i]) && k->row[i].field < f->nf && filled(f, &k->row[i])) vw.more = true;
@@ -211,6 +243,9 @@ int fv_next(fv_form_t const *f, int at)
     int const n = order(f, o), i = place_of(o, n, at);
     if(i + 1 >= n) return FV_EXEC;
     int const next = o[i + 1];
+#ifdef M2_HOST
+    if(engine_rows()) return next;
+#endif
     fv_row_t const *r = next < FV_MORE_ROW ? fv_row(f->look, next) : NULL, *was = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL;
     return next == FV_MORE_ROW || (r && under(r) && !(was && under(was))) ? FV_EXEC : next;
 }
@@ -244,25 +279,30 @@ static uint32_t form_key(fv_form_t const *f)
 {
     uint32_t h = mix(2166136261u, (uint32_t)(uintptr_t)f->look);
     for(int i = 0; i < f->nf && i < FV_FIELDS; i++) h = f->options(i) ? mix(h, (uint32_t)f->picked(i)) : of_expr(h, f->v[i]);
+    if(f->asked) h = mix(h, f->asked());
     return mix(h, (uint32_t)ev_angle);
 }
-/* a list of rows' names after a text, as many as its line holds */
+/* a list of rows' names after a text: with their letters; without, if they don't all fit; and as many as do */
 static void names(fv_form_t const *f, char *t, int size, char const *start, uint32_t rows)
 {
-    int const room = FR_W - 12;
-    snprintf(t, (size_t)size, "%s", TR(start));
-    bool first = true;
-    for(int i = 0; i < f->look->n; i++) {
-        fv_row_t const *r = &f->look->row[i];
-        if(!(rows >> r->field & 1)) continue;
-        char b[90], n[60];
-        snprintf(n, sizeof n, "%s", TR(part_of(r->name)));
-        /* (Mass: mass; but P stays P) */
-        if(n[0] >= 'A' && n[0] <= 'Z' && n[1] >= 'a' && n[1] <= 'z') n[0] = (char)(n[0] + 32);
-        snprintf(b, sizeof b, "%s%s%s%s%s", t, first ? " " : ", ", n, r->sym[0] ? " " : "", part_of(r->sym));
-        if(wd_raw_width(WD_GREY, b) > room || (int)strlen(b) >= size - 1) break;
-        strcpy(t, b);
-        first = false;
+    int const room = FR_W - 12, dots = wd_raw_width(WD_GREY, ", ...");
+    for(int pass = 0; pass < 3; pass++) {
+        bool first = true, cut = false;
+        snprintf(t, (size_t)size, "%s", TR(start));
+        for(int i = 0; i < f->look->n && !cut; i++) {
+            fv_row_t const *r = &f->look->row[i];
+            if(!(rows >> r->field & 1)) continue;
+            char b[90], n[60];
+            snprintf(n, sizeof n, "%s", TR(part_of(r->name)));
+            /* (Mass: mass; but P stays P) */
+            if(n[0] >= 'A' && n[0] <= 'Z' && n[1] >= 'a' && n[1] <= 'z') n[0] = (char)(n[0] + 32);
+            snprintf(b, sizeof b, "%s%s%s%s%s", t, first ? " " : ", ", n, r->sym[0] && !pass ? " " : "", pass ? "" : part_of(r->sym));
+            if(wd_raw_width(WD_GREY, b) > room - (pass == 2 ? dots : 0) || (int)strlen(b) >= size - 6) cut = true;
+            else strcpy(t, b);
+            first = false;
+        }
+        if(!cut) return;
+        if(pass == 2) strcat(t, ", ...");
     }
 }
 static bool stop(bool now) { return !now && os_key_there(); }
@@ -298,7 +338,9 @@ bool fv_settle(fv_form_t const *f, bool now)
         if(r->put) can[ncan++] = (uint8_t)i;
         if(!under(r) && nempty < 9) empty[nempty++] = (uint8_t)i;
     }
-    int state = typed || !values ? f->solve(put, &found, why, sizeof why, &field) : FV_MISSING;
+    int state = f->solve(put, &found, why, sizeof why, &field);
+    if(!typed && values && state != FV_OK) state = FV_MISSING;       /* (OK: it has something to say to an empty form, as how to sketch a graph) */
+    uint32_t const either = field == -4 ? found : 0;
     if(!typed) field = -2;
     /* an empty row that nothing finds and that has a meaning of its own: the fewest of them that make it work */
     for(int many = 1; typed && state == FV_MISSING && many <= ncan; many++) for(uint32_t set = 1; set < 1u << ncan && state == FV_MISSING; set++) {
@@ -315,25 +357,27 @@ bool fv_settle(fv_form_t const *f, bool now)
     }
     vw.say[0] = 0;
     if(!typed && values) snprintf(vw.say, sizeof vw.say, "%s", TR("Type what the question gives"));
-    if(state == FV_MISSING && typed) {
+    if(state == FV_MISSING && either) names(f, vw.say, sizeof vw.say, "[DEL] on what to find:", either);
+    else if(state == FV_MISSING && typed) {
         /* what would do: one more row, or two */
         for(int i = 0; i < ncan; i++) put[k->row[can[i]].field] = k->row[can[i]].put;
         if(field >= 0 && !f->v[field] && !needed) needed = 1u << field;
         for(int two = 0; two < 2 && !needed; two++) {
-            uint32_t all = 0;
             int ways = 0;
             for(int i = 0; i < nempty; i++) for(int j = two ? i + 1 : i; j < (two ? nempty : i + 1); j++) {
                 if(stop(now)) return false;
                 int const a = k->row[empty[i]].field, b = k->row[empty[j]].field;
                 char const *pa = put[a], *pb = put[b];
                 put[a] = trial(f, a); put[b] = trial(f, b);
-                if(f->solve(put, &junk, w2, sizeof w2, &fi) != FV_MISSING) { ways++; all |= 1u << a | 1u << b; if(ways == 1) needed = 1u << a | 1u << b; }
+                if(f->solve(put, &junk, w2, sizeof w2, &fi) != FV_MISSING) { ways++; if(ways == 1) needed = 1u << a | 1u << b; }
                 put[b] = pb; put[a] = pa;
             }
             if(!ways) continue;
             if(ways > 1) { needed = 0; snprintf(vw.say, sizeof vw.say, "%s", TR(two ? "Still needed: two more values" : "Still needed: one more value")); break; }
         }
-        if(needed) names(f, vw.say, sizeof vw.say, "Still needed:", needed);
+        bool pick = true;
+        for(int i = 0; i < f->nf && i < FV_FIELDS; i++) if((needed >> i & 1) && !f->options(i)) pick = false;
+        if(needed) names(f, vw.say, sizeof vw.say, pick ? "Choose:" : "Still needed:", needed);
         else if(!vw.say[0]) snprintf(vw.say, sizeof vw.say, "%s", why[0] && strncmp(why, "Not enough", 10) ? why : TR("Still needed: more values"));
     }
     if(state == FV_WRONG) {
@@ -494,6 +538,12 @@ static void row_cell(fv_form_t const *f, int i, cell_t *c, expr_t const *typing)
     else if(r->none && settled(f) && vw.state == FV_OK) { t = r->none; c->ink = GREY; }
     if(t) snprintf(c->val, sizeof c->val, "%s", TR(t));
     else c->unit = unit_now(f, i);
+    /* turned round before anything is typed: which way it is now */
+    if(r->way && (vw.minus >> i & 1) != !!(r->flags & FV_MINUS) && !(t && c->ink == EQ_BLUE && !strcmp(t, "finds it"))) {
+        if(t) c->val[0] = 0, c->unit = unit_now(f, i);
+        c->word = r->way[vw.minus >> i & 1 ? 3 : 1];
+        if(!c->word[0]) c->word = NULL;
+    }
 }
 
 /* the typed line's cursor, in a copy of the line */
@@ -633,10 +683,15 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
             }
             else {
                 int right = p.right;
-                if(on && typing) {      /* (a long line: over the drawing) */
+                if(on && typing) {      /* (a long line: over the drawing, as far as it needs) */
                     int w, up, down;
                     value_size(typing, &w, &up, &down);
-                    if(LEFT + name_w(c, p.size) + 9 + w + 6 + right_w(c) + 6 > right) right = p.bar && !p.pic ? right : FR_W - 1;
+                    int need = LEFT + name_w(c, p.size) + 9 + w + 6 + right_w(c) + 6;
+                    if(need > FR_W - 1) need = FR_W - 1;
+                    if(need > right && !(p.bar && !p.pic)) {
+                        if(p.pic) eq_bar(right + (p.bar ? 6 : 0), y, need + 3, y + h - 1, OS_WHITE);
+                        right = need;
+                    }
                 }
                 int const r = cell_draw(c, 0, right, y, h, on && !typing, p.size);
                 if(on && typing) typed_draw(typing, cur, LEFT + name_w(c, p.size) + 9, r, y, h);
@@ -648,8 +703,7 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
     if(p.bar) scroll_bar(p.right, high);
     if(!typing) sentence(line_says(f, at));
     vw.asked = false;
-    if(!typing) ;
-    else { fv_row_t const *r = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL; if(r && !(r->flags & FV_PLAIN)) sentence(TR(part_of(r->says))); }
+    if(typing) { fv_row_t const *r = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL; if(r && !(r->flags & FV_PLAIN)) sentence(TR(part_of(r->says))); }
     for(int i = 0; i < q->n; i++) m2_free(q->c[i].own);
     free(q);
 }
@@ -913,6 +967,9 @@ int fv_result(fv_form_t const *f, void (*offer)(void))
     wide_x = 0;
     while(1) {
         draw_result(f, lit);
+#ifdef M2_HOST
+        engine_answers(f, res.all);
+#endif
         dupdate();
         if(offer) offer();
         int const k = key_wait();
@@ -993,7 +1050,10 @@ double fv_num(fv_form_t const *f, int i, bool answer, double none)
         return ev_value(t, &v) && isfinite(v) ? v : none;
     }
     ans_t const *a = answer ? found_for(i) : NULL;
-    if(!a) return none;
+    if(!a) {                                    /* (an empty row with a direction: as it would be typed) */
+        fv_row_t const *r = i < f->nf ? fv_row(f->look, i) : NULL;
+        return !r || !r->way || isnan(none) ? none : vw.minus >> i & 1 ? -fabs(none) : fabs(none);
+    }
     char const *s = a->e ? a->sf3 : a->full;
     if(!a_number(s)) return none;
     v = strtod(*s == '\x87' ? s + 1 : s, NULL);

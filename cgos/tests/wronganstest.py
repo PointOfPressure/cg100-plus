@@ -34,7 +34,7 @@ def keys(m):
 
 def play(ks, board, deg, env={}):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD=str(board), SIM_ALLROWS='1', **env)      # (ALLROWS: its keys count the rows a choice makes idle too)
+    e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD=str(board), SIM_ALLROWS='1', **env)      # (ALLROWS: its keys count the rows a choice makes idle too)
     if deg: e['SIM_DEG'] = '1'
     p = subprocess.run([SIM] + ks, env=e, capture_output=True, timeout=300)
     return p.stderr.decode('latin1') + ('\nTEXT 0 0 EXIT %d' % p.returncode if p.returncode else '')
@@ -48,7 +48,7 @@ def texts(log):
 
 
 def form(title, search, fields, board=1, deg=False, env={}):
-    """All the text of a Question form's result, from HOME: found by its search words, filled in, NEXTTAB, read to the end"""
+    """All the text of a Question form's result, from HOME: found by its search words, filled in, NEXTTAB, read to the end, and its Working (EXE)"""
     ks = ['HOME', 'CATALOG'] + ['DOT' if c == ' ' else LET[c] for c in search.upper()]
     log = play(ks, board, deg, env)
     rows = [t for t in texts(log[log.rfind('\nKEY '):]) if 'Search:' not in t]
@@ -59,7 +59,7 @@ def form(title, search, fields, board=1, deg=False, env={}):
         if f == '': ks.append('DOWN')
         elif isinstance(f, int): ks += ['OK'] + ['DOWN'] * f + ['OK', 'DOWN']
         else: ks += keys(f) + ['EXE']
-    log = play(ks + ['NEXTTAB'] + ['DOWN'] * 45, board, deg, env)
+    log = play(ks + ['NEXTTAB'] + ['DOWN'] * 45 + ['EXE'] + ['DOWN'] * 40, board, deg, env)
     i = log.rfind('KEY NEXTTAB')
     return ' | '.join(dict.fromkeys(texts(log[i if i >= 0 else 0:])))
 
@@ -121,7 +121,7 @@ F('R form: 12+2sin+5cos, x is 15t', *R, ['2sin(x)+5cos(x)', '', '12+2sin(x)+5cos
 #--- 11. A, B, C, D typed in the wrong order
 X = 'Vectors: Points A', 'vectors points'
 for p, w in ((('0,0', '4,4', '4,0', '0,4'), 'ACBD: a parallelogram'), (('0,0', '6,0', '1,2', '3,2'), 'ABDC: a trapezium')):
-    F('ABCD crosses itself', *X, [''] + sum([q.split(',') + [''] for q in p], []), [w[:4], 'crosses itself', w[6:]], ['ABCD: '], boards=(1,))
+    F('ABCD crosses itself', *X, [''] + sum([q.split(',') + [''] for q in p], []), [w[:4], 'crosses itself', w[6:]], ['ABCD: a'], boards=(1,))
     F('ABCD crosses itself', *P, ['(%s)' % q for q in p], [w, 'crosses itself'], [], boards=(0,))
 F('ABCD in order', *P, ['(0,0)', '(4,0)', '(4,3)', '(1,3)'], ['A trapezium'], ['crosses'], boards=(0,))
 F('ABCD in order', *X, ',0,0,,4,0,,4,3,,1,3,'.split(','), ['ABCD: a trapezium'], ['crosses'], boards=(1,))

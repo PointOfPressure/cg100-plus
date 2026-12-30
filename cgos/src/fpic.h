@@ -18,6 +18,7 @@ typedef struct fp {
 } fp_t;
 enum { FP_IN, FP_E, FP_NE, FP_N, FP_NW, FP_W, FP_SW, FP_S, FP_SE };      /* where a label stands from its point; FP_IN: on it (inside a block) */
 #define FP_NONE 255                     /* a part that no row has: never lit */
+#define FP_IS(k) (224 + (k))            /* (fv_look_t.map) */
 
 void fp_line(double x0, double y0, double x1, double y1, int part);
 void fp_dash(double x0, double y0, double x1, double y1, int part);

@@ -27,11 +27,17 @@ void fp_lit(bool on) { only = on; }
 static uint32_t (*taken)[9];                    /* a bit for each pixel of the room with a line or a letter on it, while a drawing is made */
 #define TROWS 208
 
+/* row i of the drawing in the form it is beside */
+static int row_of(int i)
+{
+    fv_look_t const *k = now.f->look;
+    return !k->map || (i >= 200 && i != FP_NONE) ? i : i < k->nmap ? k->map[i] : FP_NONE;
+}
 static op_t *add(int kind, int part, double x0, double y0, double x1, double y1)
 {
     if(!pic.op || pic.n >= OPS) return NULL;
     op_t *o = &pic.op[pic.n++];
-    *o = (op_t){ .kind = (uint8_t)kind, .part = (uint8_t)part, .only = only, .x0 = (int16_t)lround((x0 + pic.ox) * 16), .y0 = (int16_t)lround((y0 + pic.oy) * 16),
+    *o = (op_t){ .kind = (uint8_t)kind, .part = (uint8_t)row_of(part), .only = only, .x0 = (int16_t)lround((x0 + pic.ox) * 16), .y0 = (int16_t)lround((y0 + pic.oy) * 16),
                  .x1 = (int16_t)lround((x1 + pic.ox) * 16), .y1 = (int16_t)lround((y1 + pic.oy) * 16) };
     return o;
 }
@@ -83,14 +89,14 @@ void fp_label(double x, double y, int side, char const *text, char const *less, 
 
 //--- a form's rows ------------------------------------------------------------------------
 
-char const *fp_text(int i) { return fv_text(now.f, i, now.answer); }
-bool fp_has(int i) { return fv_has(now.f, i, now.answer); }
-bool fp_gone(int i) { return fv_gone(now.f, i, now.answer); }
-double fp_num(int i, double none) { return fv_num(now.f, i, now.answer, none); }
-int fp_pick(int i) { return now.f->picked(i); }
+char const *fp_text(int i) { return fv_text(now.f, row_of(i), now.answer); }
+bool fp_has(int i) { return fv_has(now.f, row_of(i), now.answer); }
+bool fp_gone(int i) { return fv_gone(now.f, row_of(i), now.answer); }
+double fp_num(int i, double none) { return fv_num(now.f, row_of(i), now.answer, none); }
+int fp_pick(int i) { i = row_of(i); return i == FP_NONE ? 0 : i >= FP_IS(0) ? i - FP_IS(0) : now.f->picked(i); }
 void fp_row(double x, double y, int side, int i)
 {
-    char const *sym = fv_sym(now.f, i), *t = fp_text(i);
+    char const *sym = fv_sym(now.f, row_of(i)), *t = fp_text(i);
     fp_label(x, y, side, t ? t : sym, sym, i);
 }
 

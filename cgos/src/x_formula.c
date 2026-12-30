@@ -1470,6 +1470,22 @@ static cx split_eq(cx g)
 }
 static void use_line(int e) { if(!xf_taught(e, false)) xf_work("Use:", split_eq(whole_eq(Y.eq[e]))); }
 
+/* V210FORMLOOK: a mass in letters that cancels, which the tidying leaves in a root (√(3m²)/m): out of it. x is worth the same whatever the letter is */
+static cx cancelled(cx x)
+{
+    for(int i = 0; i < Y.F->nf; i++) {
+        cx const l = Y.v[i];
+        if(!l || Y.F->f[i].range != XF_GT0 || c_type(l) != C_SYM || c_free_of(x, c_kind(l))) continue;
+        double v[S_COUNT], at[3];
+        for(int k = 0; k < 3; k++) {
+            for(int s = 0; s < S_COUNT; s++) v[s] = NAN;
+            v[c_kind(l)] = k == 0 ? 1 : k == 1 ? 2.3 : 0.7;
+            at[k] = cas_eval(x, v);
+        }
+        if(isfinite(at[0]) && fabs(at[1] - at[0]) <= 1e-9 * fabs(at[0]) && fabs(at[2] - at[0]) <= 1e-9 * fabs(at[0])) return tidy(cas_subst(x, c_kind(l), c_int(1)));
+    }
+    return x;
+}
 static void sym_search(int depth)
 {
     if(Y.n == XF_SOLS || cas_error || depth > XF_MAXF) return;
@@ -1499,7 +1515,7 @@ static void sym_search(int depth)
         if(cas_error || !sol || c_type(sol) != C_LIST) { cas_error = err; continue; }
         int nr = c_n(sol) < 8 ? c_n(sol) : 8;
         cx roots[8];
-        for(int k = 0; k < nr; k++) roots[k] = plain_num(i, tidy(c_arg(sol, k)));
+        for(int k = 0; k < nr; k++) roots[k] = plain_num(i, cancelled(tidy(c_arg(sol, k))));
         /* Working: the equation in the fields' names, made the asked one's
            subject, then the values put in */
         char lab[64];
@@ -2470,8 +2486,11 @@ static int name_w(int i)
     return os_text_width(OSF_MATH, name) + os_text_width(OSF_MATH, "=");
 }
 
+static bool view(void);                 /* x_formula_view.inc: the form's own look */
+static void xv_draw(expr_t const *edit, cursor_t const *cur_);
 static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
 {
+    if(view()) { xv_draw(edit, cur_); return; }
     eq_blank();
     eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
     if(form->f == ap_f) ap_ctr_name();          /* NOV4FIX3 */
@@ -2948,309 +2967,31 @@ static void input_descriptions(void)
     free(desc_text);
 }
 
-//--- UX5: Diagrams -------------------------------------------------------------------------
-/* Small labelled pictures for the mechanics forms, drawn with lines and the OS's menu font; a
-   field's letter is drawn in blue, as the form names it */
-
-static void fd_px(int x, int y, uint16_t c) { if(x >= 0 && x < 384 && y >= 24 && y < 216) eq_bar(x, y, x, y, c); }
-static int const fd_box[4] = { 0, 24, 383, 215 };         /* V200SMOOTH */
-static void fd_ln(double fx0, double fy0, double fx1, double fy1, int dash)
-{
-    if(fabs(fx1 - fx0) > .6 && fabs(fy1 - fy0) > .6 && ln_line(fd_box, fx0, fy0, fx1, fy1, OS_BLACK, dash ? GT_BROKEN : GT_THIN)) return;
-    int x0 = (int)lround(fx0), y0 = (int)lround(fy0), x1 = (int)lround(fx1), y1 = (int)lround(fy1);
-    int dx = abs(x1 - x0), dy = -abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
-    for(int k = 0; ; k++) {
-        if(!dash || (k / dash) % 2 == 0) fd_px(x0, y0, OS_BLACK);
-        if(x0 == x1 && y0 == y1) break;
-        int e2 = 2 * err;
-        if(e2 >= dy) { err += dy; x0 += sx; }
-        if(e2 <= dx) { err += dx; y0 += sy; }
-    }
-}
-/* an arrow, its head filled, 2 px wide */
-static void fd_arrow(double x0, double y0, double x1, double y1)
-{
-    double L = hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
-    if(ln_begin(0, 24, 383, 215, OS_BLACK, GT_THIN)) {
-        for(double k = -.35; k < .5; k += .7) {       /* (2 px wide) */
-            ln_move(x0 + k * uy, y0 - k * ux); ln_to(x1 - 6 * ux + k * uy, y1 - 6 * uy - k * ux);
-        }
-        for(double t = .5; t <= 9; t += .5) {
-            double bx = x1 - t * ux, by = y1 - t * uy, w = t * 0.45;
-            ln_move(bx + w * uy, by - w * ux); ln_to(bx - w * uy, by + w * ux);
-        }
-        ln_end();
-        return;
-    }
-    fd_ln(x0, y0, x1 - 6 * ux, y1 - 6 * uy, 0);
-    fd_ln(x0 + uy * 0.6, y0 - ux * 0.6, x1 - 6 * ux + uy * 0.6, y1 - 6 * uy - ux * 0.6, 0);
-    for(int t = 0; t <= 9; t++) {
-        double bx = x1 - t * ux, by = y1 - t * uy, w = t * 0.45;
-        fd_ln(bx + w * uy, by - w * ux, bx - w * uy, by + w * ux, 0);
-    }
-}
-static void fd_label(double x, double y, char const *s, bool field)
-{
-    eq_put((int)lround(x), (int)lround(y), OSF_MENU, field ? EQ_BLUE : OS_BLACK, s);
-}
-/* a field's name centred at (x, y) */
-static void fd_name(double x, double y, int i)
-{
-    fd_label(x - os_text_width(OSF_MENU, fname(i)) / 2.0, y - 8, fname(i), true);
-}
-/* a measurement: a line with a tick at each end, the field's name over its middle */
-static void fd_measure(double x0, double y0, double x1, double y1, int i)
-{
-    double L = hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / L, uy = (y1 - y0) / L;
-    double w = os_text_width(OSF_MENU, fname(i)) / 2.0 + 4, h = L / 2 - w;
-    double mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
-    if(fabs(uy) > 0.7) w = 10, h = L / 2 - w;               /* upright: the gap need only clear a line of text */
-    if(h > 2) { fd_ln(x0, y0, x0 + h * ux, y0 + h * uy, 0); fd_ln(x1, y1, x1 - h * ux, y1 - h * uy, 0); }
-    fd_ln(x0 - 4 * uy, y0 + 4 * ux, x0 + 4 * uy, y0 - 4 * ux, 0);
-    fd_ln(x1 - 4 * uy, y1 + 4 * ux, x1 + 4 * uy, y1 - 4 * ux, 0);
-    fd_name(mx, my, i);
-}
-static void fd_arc(double cx, double cy, double r, double a0, double a1)        /* degrees, anticlockwise */
-{
-    if(ln_arc(fd_box, cx, cy, r, a0 * M_PI / 180, a1 * M_PI / 180, OS_BLACK, GT_THIN)) return;
-    for(double a = a0; a <= a1; a += 40 / r) fd_px((int)lround(cx + r * cos(a * M_PI / 180)), (int)lround(cy - r * sin(a * M_PI / 180)), OS_BLACK);
-}
-static void fd_circle(double cx, double cy, double r) { fd_arc(cx, cy, r, 0, 360); }
-static void fd_disc(double cx, double cy, double r)
-{
-    if(ln_disc(fd_box, cx, cy, r + .3, OS_BLACK)) return;
-    for(int y = -(int)r; y <= (int)r; y++) { double w = sqrt(r * r - y * y); fd_ln(cx - w, cy + y, cx + w, cy + y, 0); }
-}
-
-/* a slope rising to the right at 25 degrees from A: its base, the far side and the slope itself */
-#define SLX 20
-#define SLY 200
-#define SL_ANG 25.0
-static double slu_x, slu_y, sln_x, sln_y;        /* up the slope; out of it */
-static void slope_at(double s, double up, double *x, double *y)
-{
-    *x = SLX + s * slu_x + up * sln_x;
-    *y = SLY + s * slu_y + up * sln_y;
-}
-static void draw_slope(int theta)
-{
-    double r = SL_ANG * M_PI / 180;
-    slu_x = cos(r); slu_y = -sin(r); sln_x = -sin(r); sln_y = -cos(r);
-    double top = SLY - 320 * tan(r);
-    fd_ln(SLX, SLY, 340, SLY, 0);
-    fd_ln(340, SLY, 340, top, 0);
-    fd_ln(SLX, SLY, 340, top, 0);
-    fd_arc(SLX, SLY, 40, 0, SL_ANG);
-    fd_name(SLX + 52, SLY - 10, theta);
-}
-/* a block on the slope, its base's middle s along it; its centre in *x, *y */
-static void slope_block(double s, double half, double *x, double *y)
-{
-    double ax, ay, bx, by, cx, cy, dx, dy;
-    slope_at(s - half, 0, &ax, &ay); slope_at(s + half, 0, &bx, &by);
-    slope_at(s + half, 2 * half, &cx, &cy); slope_at(s - half, 2 * half, &dx, &dy);
-    fd_ln(ax, ay, bx, by, 0); fd_ln(bx, by, cx, cy, 0); fd_ln(cx, cy, dx, dy, 0); fd_ln(dx, dy, ax, ay, 0);
-    slope_at(s, half, x, y);
-}
-/* P from (x, y) at alpha above the slope, up it (dir 1) or down it (-1), with its angle marked */
-static void slope_pull(double x, double y, double r0, double r1, int dir, int P, int alpha)
-{
-    double base = dir > 0 ? SL_ANG : 180 + SL_ANG, a = base + dir * 25;   /* (drawn at 25 degrees to the slope) */
-    double px = cos(a * M_PI / 180), py = -sin(a * M_PI / 180), bx = cos(base * M_PI / 180), by = -sin(base * M_PI / 180);
-    fd_arrow(x + r0 * px, y + r0 * py, x + r1 * px, y + r1 * py);
-    fd_name(x + (r1 + 9) * px, y + (r1 + 9) * py, P);
-    fd_ln(x + r0 * bx, y + r0 * by, x + r1 * bx, y + r1 * by, 2);
-    double m = (base + a) / 2;
-    fd_arc(x, y, r1 - 12, dir > 0 ? base : a, dir > 0 ? a : base);
-    fd_name(x + (r1 - 2) * cos(m * M_PI / 180) + 4, y - (r1 - 2) * sin(m * M_PI / 180), alpha);
-}
-
-static void diagram_moments(void)          /* L W p q W1 d1 W2 d2 R1 R2 */
-{
-    int P = 40, Q = 344, X = 100, Y = 284, mid = (P + Q) / 2;
-    fd_measure(P, 58, Q, 58, 0);
-    fd_measure(P, 82, 150, 82, 5);
-    fd_arrow(150, 92, 150, 111);
-    fd_name(162, 98, 4);
-    eq_bar(P, 112, Q, 118, OS_BLACK);
-    fd_label(P - 14, 107, "P", false);
-    fd_label(Q + 6, 107, "Q", false);
-    fd_arrow(mid, 119, mid, 150);
-    fd_name(mid + 12, 140, 1);
-    for(int k = 0; k < 2; k++) {
-        int s = k ? Y : X;
-        fd_ln(s, 119, s - 8, 133, 0); fd_ln(s, 119, s + 8, 133, 0); fd_ln(s - 8, 133, s + 8, 133, 0);
-        fd_label(k ? s + 12 : s - 22, 118, k ? "Y" : "X", false);
-        fd_arrow(s, 170, s, 137);
-        fd_name(s + 16, 158, k ? 9 : 8);
-    }
-    fd_measure(P, 190, X, 190, 2);
-    fd_measure(Y, 190, Q, 190, 3);
-}
-
-static void diagram_forces(bool down)       /* angle m g mu P a R F alpha Weight */
-{
-    draw_slope(0);
-    double x, y, ux = slu_x, uy = slu_y, nx = sln_x, ny = sln_y;
-    slope_block(165, 14, &x, &y);
-    fd_arrow(x + 16 * nx, y + 16 * ny, x + 60 * nx, y + 60 * ny);                    /* R */
-    fd_name(x + 70 * nx, y + 70 * ny, 6);
-    fd_arrow(x, y + 16, x, y + 58);                                                  /* mg */
-    fd_label(x + 6, y + 40, "mg", true);
-    slope_pull(x, y, 16, 66, 1, 4, 8);
-    int f = down ? 1 : -1;                                                         /* friction: on the surface, against the motion */
-    double fx0, fy0, fx1, fy1;
-    slope_at(165 + f * 16, 3, &fx0, &fy0);
-    slope_at(165 + f * 52, 3, &fx1, &fy1);
-    fd_arrow(fx0, fy0, fx1, fy1);
-    slope_at(165 + f * 38, -12, &fx0, &fy0);
-    fd_name(fx0, fy0, 7);
-    double ax = x + 38 * nx - 62 * ux, ay = y + 38 * ny - 62 * uy;                 /* a, up the slope */
-    fd_arrow(ax, ay, ax + 30 * ux, ay + 30 * uy);
-    fd_name(ax + 4 * nx + 14 * ux - 8, ay + 14 * uy - 10, 5);
-    fd_label(196, 178, down ? "moving down" : "moving up", false);
-}
-
-static void diagram_slope(bool down)        /* m g u v angle d mu R P h F alpha Weight */
-{
-    draw_slope(4);
-    double s1 = 80, s2 = 245, x1, y1, x2, y2, ux = slu_x, uy = slu_y, nx = sln_x, ny = sln_y;
-    slope_block(s1, 10, &x1, &y1);
-    slope_block(s2, 10, &x2, &y2);
-    /* speeds: u where it starts, v where it ends, along the motion */
-    int m = down ? -1 : 1;
-    double sx = down ? x2 : x1, sy = down ? y2 : y1, ex = down ? x1 : x2, ey = down ? y1 : y2;
-    fd_arrow(sx + 18 * nx - m * 14 * ux, sy + 18 * ny - m * 14 * uy, sx + 18 * nx + m * 14 * ux, sy + 18 * ny + m * 14 * uy);
-    fd_name(sx + 30 * nx, sy + 30 * ny, 2);
-    fd_arrow(ex + 18 * nx - m * 14 * ux, ey + 18 * ny - m * 14 * uy, ex + 18 * nx + m * 14 * ux, ey + 18 * ny + m * 14 * uy);
-    fd_name(ex + 30 * nx, ey + 30 * ny, 3);
-    /* d along the slope, under it; h upright at the right */
-    double ax, ay, bx, by;
-    slope_at(s1, -14, &ax, &ay); slope_at(s2, -14, &bx, &by);
-    fd_measure(ax, ay, bx, by, 5);
-    slope_at(s1, 0, &ax, &ay); slope_at(s2, 0, &bx, &by);
-    fd_ln(ax, ay, 358, ay, 3); fd_ln(bx, by, 358, by, 3);
-    fd_measure(358, by, 358, ay, 9);
-    /* P at alpha where it ends up (going down: where it starts), friction against the motion */
-    double px = down ? x2 : x2, py = down ? y2 : y2;
-    slope_pull(px, py, 12, 56, m, 8, 11);
-    double fx = down ? x1 : x1, fy = down ? y1 : y1;
-    fd_arrow(fx - m * 12 * ux, fy - m * 12 * uy, fx - m * 44 * ux, fy - m * 44 * uy);
-    fd_name(fx - m * 34 * ux + 16 * nx, fy - m * 34 * uy + 16 * ny, 10);
-}
-
-static void diagram_projectile(void)       /* U angle h g t R H V */
-{
-    double k = 80.0 / (110 * 110), lx = 40, ly = 150, hx = 150, hy = 70, gx = 288;
-    fd_ln(8, 196, 376, 196, 0);
-    eq_bar(8, 150, 40, 196, 0xce59);
-    fd_ln(8, 150, 40, 150, 0); fd_ln(40, 150, 40, 196, 0);
-    double px = lx, py = ly;
-    for(double x = lx; x <= gx; x += 2) { double y = hy + k * (x - hx) * (x - hx); fd_ln(px, py, x, y, 0); px = x; py = y; }
-    double dx = 1, dy = 2 * k * (lx - hx), L = hypot(dx, dy);
-    fd_arrow(lx, ly, lx + 54 * dx / L, ly + 54 * dy / L);
-    fd_name(lx + 62 * dx / L + 8, ly + 62 * dy / L, 0);
-    fd_ln(lx, ly, lx + 46, ly, 2);
-    fd_arc(lx, ly, 26, 0, atan2(-dy, dx) * 180 / M_PI);
-    fd_name(lx + 36, ly - 12, 1);
-    fd_measure(24, 150, 24, 196, 2);
-    fd_measure(hx, 196, hx, hy, 6);
-    fd_measure(lx, 206, gx, 206, 5);
-    double vx = 1, vy = 2 * k * (gx - hx), V = hypot(vx, vy);
-    fd_arrow(306, 150, 306 + 40 * vx / V, 150 + 40 * vy / V);
-    fd_name(336, 154, 7);
-    fd_arrow(360, 66, 360, 104);
-    fd_name(370, 84, 3);
-}
-
-static void diagram_circular(void)         /* m r v w a F T */
-{
-    double ox = 120, oy = 128, r = 64, a = 25 * M_PI / 180;
-    fd_circle(ox, oy, r);
-    fd_disc(ox, oy, 2);
-    double ex = ox + r * cos(150 * M_PI / 180), ey = oy - r * sin(150 * M_PI / 180);
-    fd_measure(ox, oy, ex, ey, 1);
-    double px = ox + r * cos(a), py = oy - r * sin(a), tx = -sin(a), ty = -cos(a);
-    fd_disc(px, py, 5);
-    fd_arrow(px + 8 * tx, py + 8 * ty, px + 50 * tx, py + 50 * ty);
-    fd_name(px + 50 * tx + 14, py + 50 * ty + 4, 2);
-    fd_arrow(px - 8 * cos(a), py + 8 * sin(a), px - 38 * cos(a), py + 38 * sin(a));
-    char fa[24];
-    snprintf(fa, sizeof fa, "%s, %s", fname(5), fname(4));
-    fd_label(px - 22 * cos(a) - 8, py + 22 * sin(a) + 6, fa, true);
-    fd_arc(ox, oy, 20, 190, 330);
-    fd_arrow(ox + 20 * cos(320 * M_PI / 180), oy - 20 * sin(320 * M_PI / 180), ox + 20 * cos(334 * M_PI / 180), oy - 20 * sin(334 * M_PI / 180));
-    fd_name(ox, oy + 34, 3);
-    fd_label(214, 70, "F and a: towards", false);
-    fd_label(214, 88, "the centre", false);
-    fd_name(222, 120, 6);
-    fd_label(232, 112, ": one revolution", false);
-}
-
-static void diagram_collisions(void)       /* m1 m2 u1 u2 v1 v2 e ... */
-{
-    fd_arrow(250, 58, 330, 58);
-    fd_label(166, 50, "positive", false);
-    for(int k = 0; k < 2; k++) {
-        int y = k ? 172 : 104;
-        fd_label(8, y - 28, k ? "After" : "Before", false);
-        for(int b = 0; b < 2; b++) {
-            int x = b ? 230 : 80;
-            fd_circle(x, y, 16);
-            fd_label(x - 4, y - 8, b ? "B" : "A", false);
-            if(!k) fd_name(x, y + 26, b);
-            fd_arrow(x + 20, y, x + 70, y);
-            fd_name(x + 45, y - 14, k ? 4 + b : 2 + b);
-        }
-    }
-}
-
-static bool has_diagram(void)
-{
-    int f = form - xf_forms;
-    return f == 1 || f == 2 || f == 3 || f == 4 || f == 5 || f == 8 || f == 19 || f == 20;
-}
-
-static void diagram(void)
-{
-    key_wait_release();
-    eq_blank();
-    char t[48];
-    snprintf(t, sizeof t, "Diagram: %s", form->title);
-    eq_put(4, 26, OSF_MENU, EQ_BLUE, t);
-    int f = form - xf_forms;
-    if(f == 4) diagram_moments();
-    else if(f == 2 || f == 3) diagram_forces(f == 3);
-    else if(f == 19 || f == 20) diagram_slope(f == 20);
-    else if(f == 1) diagram_projectile();
-    else if(f == 8) diagram_circular();
-    else if(f == 5) diagram_collisions();
-    dupdate();
-    key_wait();
-    key_wait_release();
-}
+//--- TOOLS ----------------------------------------------------------------------------------
 
 static bool can_work(void);
 static void show_work(void);
 
+static void xv_what(void), xv_descriptions(void);
 static bool tools_menu(bool result)
 {
     /* UX5: the Setup tab: Input Descriptions first (Casio's place), then Assumptions; the Result tab keeps
-       Assumptions, Show Working (TOOLS 2); Diagram last on both */
+       Assumptions, Show Working (TOOLS 2) */
     popitem_t it[4];
     int act[4], n = 0;
     if(!result) { it[n] = (popitem_t){ "Input Descriptions", NULL, 0 }; act[n++] = 0; }
+    if(!result && view()) { it[n] = (popitem_t){ "What Is This?", NULL, 0 }; act[n++] = 4; }
     it[n] = (popitem_t){ "Assumptions", NULL, 0 }; act[n++] = 1;
     if(result && can_work()) { it[n] = (popitem_t){ "Show Working", NULL, 0 }; act[n++] = 2; }
-    if(has_diagram()) { it[n] = (popitem_t){ "Diagram", NULL, 0 }; act[n++] = 3; }
     int sel = 0;                        /* NOV2FIX2: the result tab opens on Show Working, as Calculate's TOOLS does */
     for(int k = 0; k < n; k++) if(act[k] == 2) sel = k;
     int r = popup_list_own("Tools", it, n, sel, result ? draw_result : draw_form);
     if(r < 0) return false;
-    if(act[r] == 0) input_descriptions();
+    if(act[r] == 4) xv_what();
+    if(act[r] == 0 && view()) xv_descriptions();
+    else if(act[r] == 0) input_descriptions();
     if(act[r] == 1) show_notes();
     if(act[r] == 2) { tool_hint_used(); show_work(); }
-    if(act[r] == 3) diagram();
     return true;
 }
 
@@ -5348,6 +5089,9 @@ solved:
     return false;
 }
 
+static bool on_show, result;            /* a form is on the screen; and its Result tab */
+#include "x_formula_view.inc"
+
 /* Type on the lit line; first: the key pressed, or -1 to edit what is there.
    An empty line makes the field unknown. True: HOME */
 static expr_t const *typing_e;          /* UX8: behind the field editor's popups */
@@ -5368,6 +5112,10 @@ static bool enter(int first)
     }
     else if(line < 0) {                 /* NOV2FIX2: the terms row */
         if(ap_terms) { m2_free(e); e = m2_copy(ap_terms, NULL, 0); c.e = e; c.pos = e->n; }
+    }
+    else if(view()) {                   /* (a row left at 0 is an empty one; a direction is not typed) */
+        expr_t *was = xv_edit(before, sizeof before);
+        if(was) { m2_free(e); e = was; c.e = e; c.pos = e->n; }
     }
     else if(cs[line]) {
         m2_free(e);
@@ -5418,7 +5166,7 @@ static bool enter(int first)
             break;
         }
         if(k == K_EXE || k == K_OK) {
-            if(m2_empty(e)) { cv[line] = NAN; if(cs[line]) m2_free(cs[line]); cs[line] = NULL; }
+            if(m2_empty(e)) { cv[line] = !view() || FIO_ON ? NAN : form->f[line].def == XF_ZERO ? 0 : form->f[line].def == XF_NINE8 ? 9.8 : NAN; if(cs[line]) m2_free(cs[line]); cs[line] = NULL; }
             else {
                 char ascii[160];
                 pn_close(e);            /* NOV0FIX1: printed notation, brackets closed */
@@ -5514,7 +5262,6 @@ static void pick_side(int i)
 /* One form until it is left. True: HOME */
 void xform_load(void), xform_save(void), xfb_load(void), xfb_save(void);     /* SAVE1: at the ends of this file and x_freebody.c */
 
-static bool on_show, result;            /* a form is on the screen; and its Result tab */
 static void set_form(int which)
 {
     form = &xf_forms[which];
@@ -5535,6 +5282,7 @@ static bool form_keys(void);
 static bool run_form(int which)
 {
     set_form(which);
+    xv_open();
     result = false;
     key_wait_release();
     on_show = true;
@@ -5545,9 +5293,15 @@ static bool run_form(int which)
 static bool form_keys(void)
 {
     while(1) {
+        if(result && view()) {
+            if(fv_result(&xv, NULL) == K_HOME) return true;
+            result = false;
+        }
+        if(view()) xv_read();
         if(result) draw_result();
         else draw_form();
         dupdate();
+        if(view() && fv_settle(&xv, false)) { draw_form(); dupdate(); }         /* what it will find: worked out while no key waits */
         int k = key_wait();
         if(k == K_HOME) return true;
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
@@ -5572,6 +5326,7 @@ static bool form_keys(void)
         if(k == K_BACK || k == K_PREVTAB) return false;
         if(k == K_TOOLS) { tools_menu(false); continue; }
         int top = TOP_ROW;
+        if(view() && xv_key(k)) continue;
         if(k == K_UP || k == K_DOWN) line = top + list_step(k, line - top, form->nf - top + 1);     /* V200HOLD */
         else if(k == K_NEXTTAB) result = execute();
         else if(line == form->nf) {
@@ -5581,8 +5336,11 @@ static bool form_keys(void)
         else if((k == K_DEL || k == K_AC) && line < 0) { if(ap_terms) m2_free(ap_terms); ap_terms = NULL; terms_free(); }
         else if(k == K_DEL || k == K_AC) { cv[line] = NAN; if(cs[line]) m2_free(cs[line]); cs[line] = NULL; }
         else if(k == K_OK && line >= 0 && form->f[line].range == XF_PROB) pick_side(line);     /* G1 (RIGHT still edits) */
-        else if(k == K_OK || k == K_RIGHT) { if(enter(-1)) return true; }
-        else if(eq_types_something(k) || field_starts(k)) { if(enter(k)) return true; }
+        else if(k == K_OK || k == K_RIGHT || eq_types_something(k) || field_starts(k)) {
+            int const was = line;
+            if(enter(k == K_OK || k == K_RIGHT ? -1 : k)) return true;
+            if(view() && line != was) xv_typed(was);
+        }
     }
 }
 

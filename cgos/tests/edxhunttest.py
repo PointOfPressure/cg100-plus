@@ -3,6 +3,7 @@
 cases, docs/reports/REPORT-edx-fix4.md). Each says what is wrong, or asks; none shows a number that can't be. By hand."""
 import os, sys
 from said import Said
+os.environ['SIM_ROWS'] = '1'     # the rows in the engine's order, each answer in full (cgos/src/formview.c)
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 exec(open('oct21stattest.py', encoding='utf-8').read().split('NORM, BIN, DATA')[0])      # its keys, rows and ask
 MOM = ('beam moments', 'Moments', 13)
@@ -29,7 +30,7 @@ CASES = [
     #--- pulleys
     ('m2 from a', AE, lambda b: pul([N, '6', N, '1.96'], b), ['m₂=4 kg', 'T=47.0'], ['One hanging']),
     ('m2 from T', AE, lambda b: pul([N, '6', N, N, '47.04'], b), ['m₂=4 kg', 'a=1.96'], ['One hanging']),
-    ('m2 empty, nothing to find it', AE, lambda b: pul([N, '6'], b), ['a or T to find it'], []),
+    ('m2 empty, nothing to find it', AE, lambda b: pul([N, '6'], b), ['needed: other mass'], []),
     ('m2 0: one hangs', AE, lambda b: pul([N, '6', '0', '1.96'], b), ['One hanging object', 'T=70.6|T=70.56'], []),
     ('m1 the lighter rises', AE, lambda b: pul([N, '3', '5'], b), ['Falling, m₂: 5×9.8-T=5a', 'Rising, m₁: T-3×9.8=3a', 'a=2.45', 'm₂ falls, m₁ rises'], ['a=-']),
     ('mu below 0', AE, lambda b: pul([1, '3', '5', N, N, '-0.2'], b), ['0 or more'], []),
@@ -76,7 +77,7 @@ CASES = [
 ]
 J = [(n, b, f(b), ans, bad) for n, bs, f, ans, bad in CASES for b in bs]
 def seen(j):
-    r = run(j[2] + ['DOWN'] * 30, j[1])
+    r = run(j[2] + ['DOWN'] * 30 + ['EXE'] + ['DOWN'] * 24, j[1])
     return ' '.join(t for f in r['frames'][len(j[2]):] for _, _, t in f).replace('  ', ' ').replace('| ', '').replace('= ', '=')
 for (n, b, k, ans, bad), t in zip(J, par(seen, J)):
     n = ('Edexcel: ' if b else 'AQA: ') + n

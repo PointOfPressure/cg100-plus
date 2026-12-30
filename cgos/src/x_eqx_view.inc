@@ -171,12 +171,31 @@ static bool v_answer(int i, fio_answer_t *o)
 static void v_work(void) { show_work(); }
 static void v_offer(void) { clip_offer_rows(nrows, 0, res_clip_row); }
 
+/* type t's look, as its board has the form; NULL: it has none */
+static fv_look_t const *look_of(int t, bool own)
+{
+    if(XS_FURTHER(t)) return PART_THERE(furth) ? xl_flook(t) : NULL;
+    return xl_look(t, own ? 0 : board_gcse() ? 2 : 1);
+}
+bool xq_what(int t, char const *name, char const *say, void (*behind)(void))
+{
+    LATE(solve);
+    if(!PART_THERE(fview)) return false;
+    fv_look_t const only = { .what = say }, *k = NULL;
+    if(t >= 0 && (!XS_FURTHER(t) || PART_READY(furth, NULL))) {
+        int const was = subject_use(xs_subject(t));
+        k = look_of(t, sform(t) == &sforms[t]);
+        subject_use(was);
+    }
+    return fv_what(name, k ? k : &only, behind);
+}
+
 /* the form that is opened: its look, if it has one */
 static void view_open(void)
 {
     vf.look = NULL;
     if(which != X_SOLVE || !os_extras || !PART_THERE(fview)) return;
-    fv_look_t const *k = XS_FURTHER(solve_t) ? xl_flook(solve_t) : xl_look(solve_t, form == &sforms[solve_t] ? 0 : board_gcse() ? 2 : 1);
+    fv_look_t const *k = look_of(solve_t, form == &sforms[solve_t]);
     if(!k) return;
     vf = (fv_form_t){ .look = k, .title = form->title, .nf = form->nf, .v = fv, .options = v_options, .option = v_option, .picked = v_picked, .usual = v_usual,
         .unit = v_unit, .given = v_given, .idle = v_idle, .carried = v_carried, .solve = v_solve, .page = v_page, .answer = v_answer, .work = v_work };

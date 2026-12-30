@@ -29,7 +29,7 @@ def run(keys, vanilla=False):
     """the text of every frame: [[(x, y, text)] per key]"""
     e = dict(os.environ)
     for k in ('SIM_VANILLA', 'SIM_APP', 'SIM_STORE', 'SIM_RAD', 'SIM_LOWER', 'SIM_THEME', 'SIM_FULL', 'SIM_BOARD'): e.pop(k, None)
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1')
+    e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
@@ -226,8 +226,8 @@ Q = [
      ["(17)÷(100)", "T=2.57152 N"]),
     ("7356/1 Nov20 Q15b back at O", "0\"displacement acceleration\";;__;4-3x²;__0;____;239;2;$",
      ["c = 35", "t=4.060787608 s"]),
-    ("7357/2 Jun19 Q16a the greatest speed of a runner", "0\"maximum velocity\";;_;11.71-11.68e-0.9x>-0.03e0.3x>;$",
-     ["t=5.885873469 s", "11.47616", "so v is greatest"]),
+    ("7357/2 Jun19 Q16a the greatest speed of a runner", "0\"maximum velocity\";;_;11.71-11.68e-0.9x>-0.03e0.3x>;$!",
+     ["t=5.885873469 s", "v=11.47615898", "so v is greatest"]),
     ("7357/1 Jun22 Q13a a letter in the curve", "0\"implicit\";x²+'Y²='A√x>-'Y;16;0;$",
      ["-4a+256 = 0", "a = 64"]),
     ("a curve with a letter: dy/dx, and what to type", "0\"implicit\";x²+'Y²='Kx;;;$",
@@ -275,7 +275,7 @@ WORDS = [
     ("largest rectangle circle", "Largest or Smallest"),
 ]
 jobs = {}
-for n, k, w in Q: jobs[n] = (keys(k) + ' DOWN' * 70, False)
+for n, k, w in Q: jobs[n] = (keys(k) + ' DOWN' * 50 + ' EXE' + ' DOWN' * 60, False)       # (EXE: its Working)
 for q, f in WORDS: jobs['open ' + q] = (keys('0"%s";' % q), False)
 jobs['refuse'] = (keys('0"position vector velocity";_3x*\'I+2\'J;$'), False)
 jobs['vanilla'] = ('0', True)

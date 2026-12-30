@@ -293,11 +293,13 @@ static fv_look_t const varacc_look = {
 
 //--- Forces as vectors --------------------------------------------------------------------
 
-#define FORCE(n, s, i) { i, 0, "Force " n ", i part|Force " n ", size|Force " n ", size", "F" s, "In newtons. Not given and asked for: type a letter", "none", .unit = "N" }, \
-    { i + 1, 0, "Force " n ", j part|Force " n ", bearing|Force " n ", angle", "", "In newtons. Empty: 0|From north, clockwise|From i, anticlockwise", "0", .unit = "N|" DEG "|" DEG }
+#define FORCE(x, y, s, i) { i, 0, x, "F" s, "In newtons. Not given and asked for: type a letter", "none", .unit = "N" }, \
+    { i + 1, 0, y, "", "In newtons. Empty: 0|From north, clockwise|From i, anticlockwise", "0", .unit = "N|" DEG "|" DEG }
 static fv_row_t const fma_r[] = {
     { 0, 0, "Given as", "", "How the question has the forces" },
-    FORCE("1", S1, 1), FORCE("2", S2, 3), FORCE("3", S3, 5),
+    FORCE("Force 1, i part|Force 1, size|Force 1, size", "Force 1, j part|Force 1, bearing|Force 1, angle", S1, 1),
+    FORCE("Force 2, i part|Force 2, size|Force 2, size", "Force 2, j part|Force 2, bearing|Force 2, angle", S2, 3),
+    FORCE("Force 3, i part|Force 3, size|Force 3, size", "Force 3, j part|Force 3, bearing|Force 3, angle", S3, 5),
     { 7, 0, "Mass", "m", "For the acceleration. Only the resultant asked: leave empty", .unit = "kg" },
     { 8, 0, "Acceleration, i part", "a", "Only if it is given. In equilibrium: 0", .unit = MS2 },
     { 9, 0, "Acceleration, j part", "", "Only if it is given. In equilibrium: 0", .unit = MS2 },
@@ -647,4 +649,9 @@ fv_look_t const *xl_look(int t, int how)
     case XS_FMA: return &fma_look;
     }
     return NULL;
+}
+void xl_draw(int t, fp_t const *p)
+{
+    LATE(solve);
+    xl_look(t, 0)->draw(p);
 }

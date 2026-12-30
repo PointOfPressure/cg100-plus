@@ -49,6 +49,8 @@ typedef struct fv_look {
     fv_ans_t const *ans;
     uint8_t n, nans;
     uint8_t pick;                       /* the row whose choice says which of "A|B|C" and which rows (.only); the first one if it isn't given */
+    uint8_t const *map;                 /* a drawing made for another form: which row of this one is each of its rows; FP_NONE: none; FP_IS(k): a choice, always its k-th */
+    uint8_t nmap;
     void (*draw)(fp_t const *p);        /* NULL: there is nothing to draw, the rows have the whole width */
 } fv_look_t;
 
@@ -66,10 +68,11 @@ typedef struct fv_form {
     void (*option)(int i, int k, char *t, int size);
     int (*picked)(int i), (*usual)(int i);      /* the choice now, and in a new form */
     char const *(*unit)(int i), *(*given)(int i);       /* given: what an empty row has all the same ("9.8"), NULL: nothing */
+    uint32_t (*asked)(void);            /* NULL, or the empty rows that were said to be asked for (DEL on them): with others, other answers */
     bool (*idle)(int i);                /* another choice makes it useless: not shown */
     bool (*carried)(int i);             /* from the part before: in blue */
     /* the engine's own solving with nothing drawn: put[i]: that row's text for this once ("" empty; NULL: as it is). found: a bit for each row that has
-       an answer; why: what is missing or wrong, field: the row it is about, or -1 */
+       an answer; why: what is missing or wrong, field: the row it is about, or -1 (-3: values that don't agree; -4: found are rows any of which would do) */
     int (*solve)(char const *const *put, uint32_t *found, char *why, int size, int *field);
     void (*page)(bool result);          /* the empty screen: status bar, tabs */
     /* beside an answer */

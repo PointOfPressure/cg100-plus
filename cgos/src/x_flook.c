@@ -55,7 +55,7 @@ static fv_row_t const col_r[] = {
 static fv_ans_t const col_a[] = { { "Impulse", "Impulse on B", "I", 8, way_across }, { "Joined: v", "Joined, both move at", "v", FP_NONE, way_across } };
 static void col_d(fp_t const *p)
 {
-    double const w = p->w, h = p->h, r = clamp(w / 13, 9, 11), xa = w * .26, xb = w * .74, y1 = h * .32, y2 = h * .86, L = w * .3;
+    double const w = p->w, h = p->h, r = clamp(w / 13, 10, 11), xa = w * .26, xb = w * .74, y1 = h * .32, y2 = h * .86, L = w * .3;
     ball(xa, y1, r, 0); fp_label(xa, y1, FP_IN, "A", NULL, 0);
     ball(xb, y1, r, 1); fp_label(xb, y1, FP_IN, "B", NULL, 1);
     speed(xa, y1 - r - 7, 2, 1, L); speed(xb, y1 - r - 7, 3, -1, L);
@@ -486,11 +486,12 @@ static fv_look_t const vc_look = {
 
 //--- Centre of mass, toppling -------------------------------------------------------------
 
-#define PART(n, i, s) { i, 0, "Part " n, "", "What it is. Solids lie along the x-axis" }, \
-    { i + 1, 0, "Size of part " n, "", s }, { i + 2, 0, "Position of part " n, "", "Its centre or its flat end, (x,y). At (0,0): leave empty", "(0,0)" }
+#define PART(n, size, at, i, s) { i, 0, n, "", "What it is. Solids lie along the x-axis" }, \
+    { i + 1, 0, size, "", s }, { i + 2, 0, at, "", "Its centre or its flat end, (x,y). At (0,0): leave empty", "(0,0)" }
 #define SIZE_SAY "A mass; a radius; radius,height; or corners (0,0),(4,0),(4,3)"
 static fv_row_t const comp_r[] = {
-    PART("1", 0, SIZE_SAY), PART("2", 3, SIZE_SAY), PART("3", 6, "No more parts: leave empty"),
+    PART("Part 1", "Size of part 1", "Position of part 1", 0, SIZE_SAY), PART("Part 2", "Size of part 2", "Position of part 2", 3, SIZE_SAY),
+    PART("Part 3", "Size of part 3", "Position of part 3", 6, "No more parts: leave empty"),
     { 12, 0, "Densities", "", "One for each part: 1,2. A part cut away: -1", "all the same" },
     { 13, 0, "Hung from", "", "The point (x,y) it hangs from: finds the angle", "none" },
     { 14, 0, "Centre of mass", "G", "If it is given: finds a letter in the sizes", "finds it" },
@@ -1017,4 +1018,9 @@ fv_look_t const *xl_flook(int t)
     case XS_MSAY: return &say_look;
     }
     return NULL;
+}
+void xl_fdraw(int t, fp_t const *p)
+{
+    LATE(furth);
+    xl_flook(t)->draw(p);
 }

@@ -2926,6 +2926,8 @@ int main(int argc, char **argv)
         cost_start();
         setjmp(restart);
         onb_first_start();
+        extern bool x_formula_form(int which);
+        while(getenv("SIM_FORM")) x_formula_form(atoi(getenv("SIM_FORM")));     /* (the Formula Solver's: its number in x_formula.c) */
         while(1) xq_solve_only(getenv("SIM_TYPE") ? atoi(getenv("SIM_TYPE")) : 0);
     }
     if(!strcmp(want, "practise") && home_run) { extern void practise_dump(int); setjmp(restart); onb_first_start(); practise_dump(getenv("SIM_SEEDS") ? atoi(getenv("SIM_SEEDS")) : 1); exit(0); }      /* V210PRACT: every question */
