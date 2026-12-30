@@ -23,8 +23,8 @@ NOTES = os.path.join(CGOS, 'notes')
 SIM = os.environ.get('CG_SIM') or os.path.join(CGOS, 'sim', 'build', 'sim')
 BOARDS = ['aqa', 'edexcel', 'ocr', 'mei']
 # a subject's folder (its key in src/subject.c) and the boards it has
-SUBJECTS = {'maths': ['aqa', 'edexcel', 'ocr', 'mei'], 'further': ['aqa', 'edexcel', 'ocr', 'mei'], 'biology': ['aqa'], 'chemistry': ['aqa'],
-            'physics': ['aqa'], 'computing': ['aqa'], 'gcse': ['aqa', 'edexcel'],
+SUBJECTS = {'maths': ['aqa', 'edexcel', 'ocr', 'mei'], 'further': ['aqa', 'edexcel', 'ocr', 'mei'], 'biology': ['aqa', 'ocr'], 'chemistry': ['aqa', 'ocr'],
+            'physics': ['aqa', 'ocr'], 'computing': ['aqa'], 'gcse': ['aqa', 'edexcel'],
             'gcsebio': ['aqa'], 'gcsechem': ['aqa'], 'gcsephys': ['aqa']}
 KINDS = ('note', 'form', 'solve', 'practise', 'show', 'search')
 
@@ -54,7 +54,7 @@ class Note:
         while self.lines and not self.lines[-1].strip():
             self.lines.pop()
         has = SUBJECTS.get(self.subject, BOARDS)
-        self.boards = (' '.join(self.head['boards'])).replace(',', ' ').split() or has
+        self.boards = (' '.join(self.head['boards'])).replace(',', ' ').split() or (['aqa'] if self.subject in ('biology', 'chemistry', 'physics') else has)
         for b in self.boards:
             if b not in has:
                 self.wrong.append('boards: %s has no board "%s"' % (self.subject, b))
