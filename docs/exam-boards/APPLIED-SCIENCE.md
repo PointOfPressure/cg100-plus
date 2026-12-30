@@ -22,7 +22,7 @@ The three specialist pathways are **Human Science**, **Environmental Science** a
 
 For the Diploma, the mandatory pathway units are:
 
-- Human Science: Units 04, 05 and 06.
+- Human Science: Units 05, 06 and 10.
 - Environmental Science: Units 06, 13 and 14.
 - Food Science: Units 06, 10 and 17.
 
