@@ -3,7 +3,7 @@
    An upload: "putb" (name and sizes), "putc" parts of up to 1024 bytes, each
    answered "ok <bytes so far>", then "pute": remote.c closes the link, the
    file is saved, the result goes into PUTLAST.TXT and the add-in leaves with
-   code 3, so MPM starts it again from storage (the new one, if it was
+   code 3, so the loader starts it again from storage (the new one, if it was
    CGOS.g3a) and the laptop asks "putstat" for the result.
      putb 16 bytes: name[12], size                 (raw data)
      putb 20 bytes: name[12], packed size, size    (blocks of [packed length]

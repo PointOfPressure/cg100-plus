@@ -7,9 +7,11 @@
                     a storage as slow as was measured on a calculator (18 Dec)
 4. opened ahead     HOME opens Casio's apps' files while it waits (parts_ahead, src/parts.c): all of them within 1.5 s, HOME stays as it
                     is, and a key pressed in the middle of it is taken (partstest.py: with little memory)
+5. no loader       (V210CUBIN) started by something that isn't one, or can't do what CG100+ needs: its page, and any key goes back. The made-up
+                    ones are our own loader with a word changed: what an add-in's code sees is the same
 packcoretest.py is about the file itself, on any PC. PRIVATE: the states and Casio's frames stay in out/.
     tests/packcoreemutest.py [-v]       Prints 'passed N of M'."""
-import os, re, sys
+import glob, os, re, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.environ.setdefault('CG_V200ANIM_WORK', os.path.join(HERE, 'out', 'packcoreemu'))
 sys.path[:0] = [HERE, os.path.join(HERE, '../tools')]
@@ -29,7 +31,10 @@ def check(name, ok, info=''):
 W, H = A.WORK, os.path.expanduser('~/dev/')
 UNPACKED = os.path.join(HERE, '../build-cg/CGOS.g3a')
 LOADERS = {'0.5.15': 'cg100/handoff/flash3-test/mpm-0.5.15-backup.bin', 'with flash': 'cu-loader-flash3/build/mpm.bin', '1.0.0': 'cu-loader-v1release/build/mpm.bin',
-           '1.0.3': 'cu-loader-v103power/build/mpm.bin', '2.0.0': 'cu-loader-v200core/build/mpm.bin', 'gint-cu': 'cu-loader-v200gint/build/mpm.bin'}
+           '1.0.3': 'cu-loader-v103power/build/mpm.bin', '2.0.0': 'cu-loader-v200core/build/mpm.bin', 'gint-cu': 'cu-loader-v200gint/build/mpm.bin',
+           '2.1.0': 'cu-loader-v210cubin/build/cu.bin'}
+# (V210CUBIN: each loader that ever came with the installer, from its history: a folder of them, on the maintainer's PC only)
+LOADERS.update((os.path.basename(p)[:6], os.path.relpath(p, H)) for p in sorted(glob.glob(H + 'cg100/v210cubin/loaders/*.bin')))
 miss = A.missing() + [p for p in (UNPACKED, *(H + p for p in LOADERS.values())) if not os.path.exists(p)]
 if miss:
     print('not run: missing', *miss)
@@ -82,13 +87,18 @@ def bad(n):
     k = 'b-' + n.replace(' ', '-')
     return A.drv('load=' + states['1.0.0'], 'wait=1000', CFG, 'put=%s:CGOS.g3a' % f, 'launch=CGOS.g3a', 'wait=1500', panel(k), 'press=AC', 'wait=2500', panel(k + '-ac'), 'home',
                  'press=HOME', 'wait=1500', 'put=%s:CGOS.g3a' % A.E.NORMAL, 'launch=CGOS.g3a', 'wait=2500', panel(k + '-again'))
-w, h, bits = packcore.picture()
-want = np.zeros((224, 396), bool)
-want[(224 - h) // 2:(224 - h) // 2 + h, (396 - w) // 2:(396 - w) // 2 + w] = np.unpackbits(np.frombuffer(bits, 'uint8')).reshape(h, w).astype(bool)
+def shown(lines):
+    w, h, bits = packcore.picture(lines)
+    p = np.zeros((224, 396), bool)
+    p[(224 - h) // 2:(224 - h) // 2 + h, (396 - w) // 2:(396 - w) // 2 + w] = np.unpackbits(np.frombuffer(bits, 'uint8')).reshape(h, w).astype(bool)
+    return p
+def is_page(k, want):
+    p = pic(k)
+    return p.shape == (224, 396, 3) and ((p.min(2) > 200) == want).all() and (p[~want] == 0).all()
+want = shown(packcore.MESSAGE)
 for n, o in zip(BAD, ex.map(bad, BAD)):
     k = 'b-' + n.replace(' ', '-')
-    p = pic(k)
-    check(n + ': the message, to the pixel', p.shape == (224, 396, 3) and ((p.min(2) > 200) == want).all() and (p[~want] == 0).all(), int((p.min(2) > 200).sum()))
+    check(n + ': the message, to the pixel', is_page(k, want), k)
     check(n + ': AC leaves it', 'FAULT' not in o and not same(k, k + '-ac') and pic(k + '-ac').any(), o[-300:])
     check(n + ': the good file then starts', same(k + '-again', 'l-1.0.0-packed', 24), o[-300:])
 
@@ -122,5 +132,39 @@ check('ahead: HOME stays as it is', same('a-before', 'a-after'))
 WHEN = [700, 760, 800, 840, 880, 920, 960, 1000, 1500]
 def key(ms): return begin('wait=%d' % ms, 'down=1', 'wait=60', 'up=1', 'wait=2000', 'press=7', 'wait=600', panel('a-key-%d' % ms))
 for ms, o in zip(WHEN, list(ex.map(key, WHEN))): check('ahead: a key after %d ms is taken' % ms, 'FAULT' not in o and same('a-key-%d' % ms, 'a-key-%d' % WHEN[-1]) and not same('a-key-%d' % ms, 'a-after'))
+
+#--- 5. started by something that is no loader for it
+def like(name, *changes):
+    """our loader with words changed: (what it is, what it becomes, how often it is there)"""
+    b = open(H + LOADERS['2.1.0'], 'rb').read()
+    for old, new, n in changes:
+        if b.count(old) != n: raise RuntimeError('%s: %s is there %d times' % (name, old.hex(), b.count(old)))
+        b = b.replace(old, new)
+    b = b[:0x40] + bytes(4) + b[0x44:]                                                  # (its sum: tools/sum-loader.py)
+    b = b[:0x40] + struct.pack('>I', -sum(struct.unpack('>%dI' % (len(b) // 4), b)) & 0xffffffff) + b[0x44:]
+    f = os.path.join(W, 'like-%s.bin' % name.replace(' ', '-'))
+    if not os.path.exists(f) or open(f, 'rb').read() != b: open(f, 'wb').write(b)
+    return f
+SIG, CALL = b'MPM0', bytes.fromhex('410b0009')          # (jsr @r1; nop: start.S calls the add-in with it)
+sig_at = open(H + LOADERS['2.1.0'], 'rb').read().index(SIG)
+code = open(H + LOADERS['2.1.0'], 'rb').read()[sig_at - 64:sig_at + 4]
+call = code[code.rindex(CALL):]                          # from that call to its literal: once in the loader
+OTHER = {'the file is mapped where it lies': [(struct.pack('>I', 0x370000), struct.pack('>I', 0x100000), 1)],
+         "as Casio's OS calls one": [(call, bytes.fromhex('410be500') + call[4:-4] + struct.pack('>I', 1), 1)],
+         'another signature, a wild list': [(call, bytes.fromhex('410be5ff') + call[4:-4] + b'XYZ0', 1)],
+         'the signature, no list': [(call, bytes.fromhex('410be500') + call[4:], 1)],
+         'the RAM is somewhere else': [(struct.pack('>I', 0x8C200000), struct.pack('>I', 0x8C300000), 2)],
+         'only part of it is mapped': [(bytes.fromhex('8837'), bytes.fromhex('8808'), 1)]}
+def other(n):
+    k = 'o-' + re.sub(r'\W+', '-', n)
+    st = emustore.stored(A.E.NORMAL, loader=like(k, *OTHER[n]))
+    return A.drv('load=' + st, 'wait=1000', 'press=TOOLS', 'wait=1500', panel(k + '-list'), 'press=HOME', 'wait=1500', 'launch=CGOS.g3a', 'wait=1500', panel(k), 'wait=3000', panel(k + '-later'),
+                 'press=EXE', 'wait=1500', panel(k + '-back'), 'press=EXE', 'wait=1500', panel(k + '-again'), 'press=7', 'wait=1500', panel(k + '-back7'))
+page = shown(packcore.NEEDS)
+for n, o in zip(OTHER, ex.map(other, OTHER)):
+    k = 'o-' + re.sub(r'\W+', '-', n)
+    check(n + ': the page, to the pixel, and it stays', is_page(k, page) and same(k, k + '-later'), o[-300:])
+    check(n + ': EXE leaves it, and does not start it again', 'FAULT' not in o and same(k + '-back', k + '-list'), o[-300:])
+    check(n + ': once more, and 7 leaves it', is_page(k + '-again', page) and same(k + '-back7', k + '-list'), o[-300:])
 print('packcoreemutest: passed %d of %d' % (passed, total))
 sys.exit(passed != total)

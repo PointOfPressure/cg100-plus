@@ -3215,6 +3215,17 @@ static bool rg_run_was(cx f, int s, cx a, cx b)
     rg_was = false;
     return ok;
 }
+/* V210WRONG: has rg_mask no value at x exactly? (in decimals root(5-x^2) has none at root 5: 5-2.236^2 is a hair below 0) */
+static bool rg_masked(int s, cx x)
+{
+    if(!rg_mask) return false;
+    if(cas_undefined_at(rg_mask, s, x)) return true;
+    int const e0 = cas_error;
+    cx v = cas_simplify(cas_subst(rg_mask, s, x));
+    bool const no = cas_error || !v || !isfinite(cas_eval(v, NULL));
+    cas_error = e0;
+    return no;
+}
 static bool rg_run2(cx f, int s, cx a, cx b)
 {
     memset(&RG, 0, sizeof RG);
@@ -3255,7 +3266,7 @@ static bool rg_run2(cx f, int s, cx a, cx b)
         RG.lk[i] = RG.rk[i] = 2;
         if(RG.x[i]) {
             e0 = cas_error;
-            bool und = cas_undefined_at(f, s, RG.x[i]) || (rg_mask && !isfinite(f_at(rg_mask, s, p)));
+            bool und = cas_undefined_at(f, s, RG.x[i]) || rg_masked(s, RG.x[i]);
             cx v = und ? 0 : cas_simplify(cas_subst(f, s, RG.x[i]));
             if(cas_error) { cas_error = e0; v = 0; }
             if(v && cas_main_symbol(v) < 0 && isfinite(cas_eval(v, NULL)) && c_free_of(v, S_INF)) {
@@ -3468,11 +3479,23 @@ bool cas_many_to_one(cx f, int s, cx a, cx b)
     return !(a && b) && cas_has_trig(f, s) && fabs(f_at(f, s, 1e6)) < 1e4;
 }
 /* f's range for a <= x <= b (0: no end that way). 0 when there is none (cas_range_why says why) */
+/* V210WRONG: and what was typed and is gone from f (cas_gaps): x^2/x has no value at 0 */
+static cx typed_mask(cx also)
+{
+    cx v[CAS_GAPS + 1];
+    int n = 0;
+    if(also) v[n++] = also;
+    for(int i = 0; i < cas_gaps_n; i++) v[n++] = cas_gaps[i];
+    return n > 1 ? c_raw(C_ADD, v, n) : n ? v[0] : 0;
+}
 cx cas_fnrange(cx f, int s, cx a, cx b)
 {
     cas_range_why = NULL;
     cas_range_first = -1;
-    if(!rg_run(f, s, a, b)) return 0;
+    rg_mask = typed_mask(0);
+    bool const ok = rg_run(f, s, a, b);
+    rg_mask = 0;
+    if(!ok) return 0;
     /* the method: the ends, dy/dx, the stationary points */
     if(a && RG.def[0]) { cas_work("At x=", a); cas_work("f(x)=", RG.val[0]); }
     if(b && RG.def[RG.n - 1]) { cas_work("At x=", b); cas_work("f(x)=", RG.val[RG.n - 1]); }
@@ -3489,6 +3512,30 @@ cx cas_fnrange(cx f, int s, cx a, cx b)
     rg_summary("f(x)", "f", a || b);
     cas_slot_name[0] = "f(x)";
     return rg_result();
+}
+
+/* V210WRONG: the same analysis for a form with lines of its own (Functions): the domain, the range and where f turns.
+   also: 0, or f has a value only where this has one too. False: it can't be told, cas_range_why says why */
+bool cas_fn_sets(cx f, int s, cx a, cx b, cx also, cas_sets_t *o)
+{
+    memset(o, 0, sizeof *o);
+    cas_range_why = NULL;
+    rg_mask = typed_mask(also);
+    bool const ok = rg_run(f, s, a, b);
+    rg_mask = 0;
+    if(!ok) return false;
+    for(int i = 0; i < RG.ndom; i++) o->dom[o->ndom++] = (cas_itv_t){ RG.dom[i].lv, RG.dom[i].hv, RG.dom[i].lc | RG.dom[i].hc << 1 };
+    for(int i = 0; i < RG.nout; i++) o->range[o->nrange++] = (cas_itv_t){ RG.out[i].lv, RG.out[i].hv, RG.out[i].lc | RG.out[i].hc << 1 };
+    o->many = RG.many;
+    for(int i = 1; i + 1 < RG.n; i++) {             /* up on one side, down on the other */
+        if(!RG.def[i] || !RG.piece[i - 1] || !RG.piece[i]) continue;
+        cx v;
+        double l, r, m = cas_eval(RG.val[i], NULL);
+        bool c;
+        if(!rg_end(i - 1, 1, &v, &l, &c) || !rg_end(i + 1, -1, &v, &r, &c) || !((l < m && r < m) || (l > m && r > m))) continue;
+        o->turn[o->nturn] = RG.xv[i]; o->at[o->nturn++] = m;
+    }
+    return true;
 }
 
 /* EDXALG: for which k does g(x) = k have two (0), one (1), no (2) or some (3) roots for x from a to b (0: no end)?
@@ -6365,6 +6412,7 @@ static bool k2_defined(cx f, int s, cx lo, cx hi)
     if(!c_free_of(lo, s) || !c_free_of(hi, s)) return false;
     if(!isfinite(a) || !isfinite(b)) return true;
     for(int q = 0; q < S_PI; q++) if(q != s && !c_free_of(f, q)) return true;
+    if(cas_undefined_in(f, s, a, b)) return false;      /* V210WRONG: 1/(x-1)^2 too: the same sign on both sides */
     for(int i = 0; i < S_COUNT; i++) sv[i] = 0;
     double px = 0, pv = 0;
     for(int i = 1; i < 60; i++) {

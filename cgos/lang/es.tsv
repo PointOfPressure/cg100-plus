@@ -593,6 +593,7 @@
 %s is not a whole number: as a count from %s trials it is impossible	%s no es entero: como recuento de %s intentos es imposible
 %s is not at least %s, so the statement is false	%s no es al menos %s, así que la afirmación es falsa
 %s is not at most %s, so the statement is false	%s no es como máximo %s, así que la afirmación es falsa
+%s is not defined at %s	%s no está definida en %s
 %s is not enough people for that time, so round up: %s	%s personas no bastan para ese tiempo, así que redondee hacia arriba: %s
 %s is not enough, so %s whole ones are needed	%s no basta, así que hacen falta %s enteras
 %s is not equal to %s, so there is no stable solution	%s no es igual a %s, así que no hay solución estable
@@ -5707,6 +5708,8 @@ Distribution Settings	Configuración de Distribución
 Distributive law: X+Y④Z = (X+Y)④(X+Z)	Ley distributiva: X+Y④Z = (X+Y)④(X+Z)
 Divergent	Divergente
 Diverges	Diverge
+Diverges: %s is not defined at %s	Diverge: %s no está definida en %s
+Diverges: not defined at %s	Diverge: no definida en %s
 Divide	Dividir
 Divide AB in m:n	Dividir AB en m:n
 Divide By	Dividir entre
@@ -6558,6 +6561,7 @@ F(N-1): F needs a bracket	F(N-1): F necesita paréntesis
 F(r+1)-F(r) = ⑥0, the term	F(r+1)-F(r) = ⑥0, el término
 F(x) has no finite limit as x∞\x7f\x53	F(x) no tiene límite finito cuando x∞\x7f\x53
 F(x) has no finite limit as x∞−\x7f\x53	F(x) no tiene límite finito cuando x∞−\x7f\x53
+F(x) has no finite limit as x∞⑥0	F(x) no tiene límite finito cuando x∞⑥0
 F(x), the cdf	F(x), la acumulada
 F(x): the cdf, e.g. x/A	F(x): la func. de distribución, x/A
 F(x): the cumulative function,\nx/A when X is uniform, 0 to A	F(x): la función acumulada,\nx/A cuando X es uniforme, de 0 a A
@@ -7286,6 +7290,7 @@ For these x, the range is	Para estos x, el recorrido es
 For two right-angled triangles with one side in common	Para dos triángulos rectángulos con un lado común
 For x and y together: Region of Inequalities	Para x e y juntas: Región de inecuaciones
 For y=x④2②+bx+c. If it starts with another number, type the y-axis crossing too	Para y=x④2②+bx+c. Si empieza por otro número, escriba también el corte con el eje y
+For ⑥0: ⑥1	Para ⑥0: ⑥1
 Force	Fuerza
 Force (load)	Fuerza (carga)
 Force (or velocity)	Fuerza (o velocidad)
@@ -11222,6 +11227,7 @@ No regular polygon has this	Ningún polígono regular tiene esto
 No repeats; the order matters	Sin repetir; el orden importa
 No resistance (else the amplitude dies away)	Sin resistencia (si no, la amplitud disminuye)
 No resistance: simple harmonic motion, d²x/dt² = -ω²x	Sin resistencia: movimiento armónico simple, d²x/dt² = -ω²x
+No root in this part	Ninguna raíz en esta parte
 No root: it never gets that high	Sin raíz: nunca llega tan alto
 No roots in the range: no stationary points there	Sin raíces en el intervalo: no hay puntos estacionarios
 No row and column are the same as the header: no identity, so not a group	Ninguna fila y columna son iguales al encabezado: sin identidad, así que no es un grupo
@@ -11363,6 +11369,7 @@ No working for this answer	Esta respuesta no tiene pasos
 No working found for that value	No se hallaron pasos para ese valor
 No working found for that\nconstant	No se hallaron pasos para\nesa constante
 No working found for those\nconstants	No se hallaron pasos para esas\nconstantes
+No x found that works	No se halló ningún x que sirva
 No x works	Ninguna x sirve
 No y= form to put it in	No hay forma y= donde sustituir
 No yield was given: 100 % is taken	No se dio rendimiento: se toma el 100 %
@@ -11527,6 +11534,7 @@ Not commutative	No conmutativo
 Not connected	No conexo
 Not connected: %s can't be reached from %s	No conexo: no se llega a %s desde %s
 Not cyclic	No cíclico
+Not defined at %s	No definida en %s
 Not defined: the tangent is straight up	No definida: la tangente es vertical
 Not dimensionally consistent	No es dimensionalmente coherente
 Not divisible: rem. %s	No divisible: resto %s
@@ -13498,6 +13506,7 @@ Range: across, no force: R=U cos θ×t	Alcance: horizontal, sin fuerza: R=U cos 
 Range: across, to where it lands	Alcance: en horizontal, hasta donde\ncae
 Range: across×t	Alcance: horizontal×t
 Range: along the slope (the\ngreatest one: Angle empty)	Alcance: por la pendiente (el mayor:\nÁngulo vacío)
+Range: not found	Recorrido: no hallado
 Range: the values it takes	Recorrido: los valores que toma
 Rank all the values together	Ordene todos los valores juntos por rangos
 Rank each variable, the smallest 1%s:	Ordene cada variable, la menor 1%s:
@@ -15863,6 +15872,7 @@ The distances from a point on it to the foci add up to 2a	Las distancias de un p
 The distances from a point on it to the foci differ by 2a	Las distancias de un punto suyo a los focos difieren en 2a
 The distribution	La distribución
 The distribution of the largest	La distribución del mayor
+The domain can't be found	No se puede hallar el dominio
 The domain of f\xe5\xca is the range of f	El dominio de f\xe5\xca es el recorrido de f
 The domain's ends: numbers	Los extremos del dominio: números
 The domain: like x>2 or 0<x<4	El dominio: como x>2 o 0<x<4
@@ -16019,6 +16029,7 @@ The image is upside down: the scale factor is negative	La imagen está boca abaj
 The image of each corner: MN	La imagen de cada vértice: MN
 The index would be over 1	El índice sería mayor que 1
 The inside is called u, so the outside is an easy function of u. It can be differentiated on its own	Lo de dentro se llama u, así que lo de fuera es una función fácil de u. Se deriva por separado
+The insides are 0 at	Los interiores valen 0 en
 The integral	Integral
 The integral has no limit there	La integral no tiene límite ahí
 The integral has no value	La integral no tiene valor
@@ -16434,6 +16445,7 @@ The radius is upright: the tangent is level	El radio es vertical: la tangente es
 The radius, and heights or the total volume	El radio, y las alturas o el volumen total
 The radius, then the angle	El radio, luego el ángulo
 The radius: the letter on its own	El radio: la letra sola
+The range can't be found	No se puede hallar el recorrido
 The range holds no numbers	El rango no contiene números
 The range is for	El recorrido es para
 The range is for %s < x < %s	El intervalo es %s < x < %s
@@ -17684,6 +17696,7 @@ Trig Window	Ventana trigonométrica
 Trig identities	Identidades trigonométricas
 True	Verdadero
 True for a range of x, not for\nevery x: draw both sides	Cierto en un rango de x, no en\ntodo x: represente ambos miembros
+True for a whole stretch of x,\nnot only for single values	Cierto en todo un tramo de x,\nno solo en valores sueltos
 True for every %s	Cierto para todo %s
 True for every %s, not only this one	Cierto para todo %s, no solo este
 True for every number tried. No proof found	Cierto para cada número probado. No se halló demostración
@@ -22954,6 +22967,7 @@ zsolve does z and z* equations.\nFor z to a power = w: EXE, a+bi	zsolve resuelve
 ⑥0 is in it already: times n	⑥0 ya está: por n
 ⑥0 is never 0, so no solution	⑥0 nunca es 0, así que no hay solución
 ⑥0 is not 0	⑥0 no es 0
+⑥0 is not defined at ⑥1	⑥0 no está definida en ⑥1
 ⑥0 is not enough: it slips	⑥0 no basta: desliza
 ⑥0 is not whole: ⑥1 values	⑥0 no es entero: ⑥1 valores
 ⑥0 is prime	⑥0 es primo

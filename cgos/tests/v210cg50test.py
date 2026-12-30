@@ -17,7 +17,7 @@ WORK = os.environ.get('CG_V210_WORK', os.path.join(HERE, 'out', 'v210cg50'))
 G3A = os.environ.get('CG50_G3A', os.path.join(CG50, 'build/CG50.g3a'))
 T50 = os.path.join(CG50, 'build/T50.g3a')
 CGOS = os.path.join(HERE, '..', 'CGOS.g3a')
-MPM = os.environ.get('CU_MPM50') or next((p for p in (os.path.expanduser(d + '/build/mpm.bin') for d in ('~/dev/cu-loader-v210cg50', '~/dev/cu-loader'))
+MPM = os.environ.get('CU_MPM50') or next((p for p in (os.path.expanduser('~/dev/' + d) for d in ('cu-loader-v210cubin/build/cu.bin', 'cu-loader-v210cg50/build/mpm.bin'))
                                           if os.path.exists(p)), '')
 VERB = '-v' in sys.argv
 passed = total = 0

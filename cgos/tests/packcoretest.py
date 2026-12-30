@@ -180,8 +180,11 @@ def main():
         check('... in its first 16 KB, where usblink.c looks', re.search(m, g).start() < H + 16384 - 64)
     check('the words of the cable\'s reload', all(w in g for w in (b'putstat', b'restart', b'putb', b'putc', b'pute')))
     check('it is a third smaller at least', len(g) < 0.9 * len(raw), (len(g), len(raw)))
-    w, ht, bits = packcore.picture()
-    check('the message fits the screen', w <= 384 and w % 8 == 0 and ht <= 200 and len(bits) == w // 8 * ht and any(bits), (w, ht))
+    for what, lines in ('the message', packcore.MESSAGE), ('"CG100+ needs Casio Unlocked"', packcore.NEEDS):
+        w, ht, bits = packcore.picture(lines)
+        check(what + ' fits the screen', w <= 384 and w % 8 == 0 and ht <= 200 and len(bits) == w // 8 * ht and any(bits), (w, ht))
+        # (gint's r61524 and the calculator read it as it lies there: a bit a pixel)
+        check('... and is in the stub', struct.pack('>HH', w, ht) + bytes(bits) in code, w)
     check('the stub is under 12 KB', h[2] <= 12 * 1024, h[2])
     print('packcoretest: passed %d of %d' % (passed, total))
 

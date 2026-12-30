@@ -74,10 +74,10 @@ leveltest 56 0 3
 listtest 589 43 7 image
 loadertest 11 0 0
 mattest 3205 60 11 image
-memfilestest 267 0 13
+memfilestest 272 0 17
 menunumtest 608 0 61
 nb1test 57 0 2
-nightlytest 206 0 40
+nightlytest 223 0 47
 noexamtest 7 0 1
 noparttest 188 0 10
 normgttest 44 1 2 image
@@ -103,7 +103,7 @@ oct21stattest 109 0 8
 onbtest 203 21 7 image emulator
 opt1test 179 229 27 image
 packcoreemutest 0 0 0 image
-packcoretest 45 0 7
+packcoretest 48 0 8
 packstest 3 45 0 image emulator
 partscachetest 0 0 0 image emulator
 partsgiactest 0 0 0 image giac emulator
@@ -325,8 +325,9 @@ v210usbscreenstest 49 5 1 image
 v210whytest 979 47 7
 v210workingtest 47 0 1
 v210worksweep 675 0 13
+v210wrongtest 194 0 8
 vartest 122 31 31 image
 wa1test 614 0 59
 wk1test 39 0 1
 worktest 77 10 3 image
-wronganstest 137 0 16
+wronganstest 135 2 11

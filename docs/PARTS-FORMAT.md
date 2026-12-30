@@ -5,7 +5,7 @@ The sizes and the list still move: read them from parts.json, never from this pa
 
 ## In short
 - CGOS.g3a is the core: HOME, Calculate, search, settings. Casio's other apps are in CGCASIO.CGP, which is always sent with it. The core starts on its own, with any Casio Unlocked loader
-  that starts 1.0.x (it is under the loader's 0x370000 bytes, so it is copied to RAM as before). No new mpm.bin, no OS write.
+  that starts 1.0.x (it is under the loader's 0x370000 bytes, so it is copied to RAM as before). No new loader, no OS write.
 - Each subject is a file of its own beside it, in the root of the storage: CG*.CGP (8.3 names). The loader's menu doesn't list them.
 - There is one build. People differ only in which .CGP files are on the calculator, and in the subjects and exam boards they take.
 - The installer can ask "What do you study?" itself and put the answers beside the parts, as CGSUBJ.TXT. CG100+ then doesn't ask at all:
@@ -232,3 +232,5 @@ notes come with its tick and are no choice of their own. Send it when its size o
   The GCSE sciences' entries are no longer held back: they come into parts.json with their files. The format did not change. **With everything ticked a calculator without the 15 MB unlock is too small now.**
 - 29 Dec (v210gcsenotes, for 2.1): the notes of the GCSE sciences are written: CGNGBIO.CGP, CGNGCHEM.CGP and CGNGPHYS.CGP, 314 KB together, are in parts.json with "default": false: nobody gets
   them who hasn't ticked GCSE Biology, GCSE Chemistry or GCSE Physics; whoever ticks one gets its file, as with every subject. The format did not change.
+- 29 Dec (v210cubin, for 2.1): Casio Unlocked's loader is called `cu.bin`. Its OS image from 2.1 on looks for that first and then for `mpm.bin`; every image before it only knows `mpm.bin`. So an installer
+  puts the same file there under both names. A loader from 2.1 on says its version (the word CUVN at 0x48, the version behind it): never put an older one over it or beside it. The parts did not change.

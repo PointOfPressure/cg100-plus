@@ -136,11 +136,13 @@ def _put(log):
 
 
 def home(loader=None, flash=None, uk=True):
-    """Casio's HOME after a cold start, with that loader in the storage: a state"""
+    """Casio's HOME after a cold start, with that loader in the storage: a state. One called cu.bin (2.1) goes there as the installer
+    puts it: under both names, since an OS image from before 2.1 only looks for mpm.bin"""
     loader, flash, k = loader or MPM, flash or FLASH, CASIO_UK if uk else []
-    return once('home-%s.state' % sha(flash, loader, emulator(), ' '.join(k)),
-                lambda t: _made(_drv(flash, 'boot', 'wait=1500', *k, 'put=%s:mpm.bin' % loader, 'wait=500', 'save=' + t),
-                                'boot settled true', 'put mpm.bin %d\n' % os.path.getsize(loader)))
+    names = ['cu.bin', 'mpm.bin'] if os.path.basename(loader) == 'cu.bin' else ['mpm.bin']
+    return once('home-%s.state' % sha(flash, loader, emulator(), ' '.join(k), *(['both names'] if names[1:] else [])),
+                lambda t: _made(_drv(flash, 'boot', 'wait=1500', *k, *['put=%s:%s' % (loader, n) for n in names], 'wait=500', 'save=' + t),
+                                'boot settled true', *['put %s %d\n' % (n, os.path.getsize(loader)) for n in names]))
 
 
 def stored(g3a, loader=None, flash=None, uk=True, parts=True):

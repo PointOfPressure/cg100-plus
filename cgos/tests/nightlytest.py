@@ -74,12 +74,13 @@ def main():
             if name != 'working': check(name + ': a changed number is caught', caught[0], caught)
 
     #--- 3. by hand: (kind, the question's numbers, the answer as text, what the verdict should be)
-    sq, two_x = ('^', 'x', 2), ('*', 2, 'x')
+    sq, two_x, one = ('^', 'x', 2), ('*', 2, 'x'), ('/', ('+', ('*', -1, 'x'), 4), ('+', ('*', -1, 'x'), 4))
     def said(text, shown='', rows=()): return dict(shown=shown or text or '', text=text, notes='', rows=list(rows))
     for name, p, a, want in (
             ('diff', (('*', sq, ('sin', 'x')), 1), said('x*(2*sin(x)+x*cos(x))'), 'ok'), ('diff', (('*', sq, ('sin', 'x')), 1), said('2*x*cos(x)'), 'wrong'),
             ('integral', (('*', ('sin', 'x'), ('cos', 'x')),), said('-cos(2*x)/4'), 'ok'), ('integral', (('*', ('sin', 'x'), ('cos', 'x')),), said('sin(x)^2/2'), 'ok'),
-            ('integral', (('*', ('sin', 'x'), ('cos', 'x')),), said('cos(x)^2/2'), 'wrong'), ('definite', (sq, 0, 1), said('3^(-1)'), 'ok'), ('definite', (sq, 0, 1), said('0.33'), 'wrong')):
+            ('integral', (('*', ('sin', 'x'), ('cos', 'x')),), said('cos(x)^2/2'), 'wrong'), ('definite', (sq, 0, 1), said('3^(-1)'), 'ok'), ('definite', (sq, 0, 1), said('0.33'), 'wrong'),
+            ('inequality', (one, 'x', '<'), said('[1<x<4,x>4]'), 'ok'), ('inequality', (one, 'x', '<'), said('x>1'), 'wrong')):       # ((4-x)/(4-x) has no value at 4)
         q = KINDS[name].ask(p)
         check('%s %s: %s is %s' % (name, N.typed(q), a['text'], want), N.judge(name, p, q, a, None)[0] == want, N.judge(name, p, q, a, None))
     import nightly_kinds as nk

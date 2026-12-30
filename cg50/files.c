@@ -22,7 +22,7 @@ static const u16 *leaf(const u16 *p)
 static int guarded(const u16 *path)
 {
     static const char *const ends[] = { ".G3A", ".G3L", ".CGP", ".G1A" };
-    static const char *const starts[] = { "MPM.BIN", "CUSTART", "CG100P", "CG50.", "CG50MCS" };
+    static const char *const starts[] = { "CU.BIN", "MPM.BIN", "CUSTART", "CG100P", "CG50.", "CG50MCS" };
     const u16 *l = leaf(path);
     int i, n = 0;
 

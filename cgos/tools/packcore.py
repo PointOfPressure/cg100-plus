@@ -11,9 +11,10 @@ from unlz import unwords
 HEADER, MARK, BLOCK = 0x7000, b'CGPK', 0x10000
 PRICE = int(os.environ.get('CG_PACK_PRICE', 4))
 HEAD = 4                                # _head in stub.S
-BASE = 0x8C7F0000                       # where the loader's copy ends (0x8C770000 with the oldest MPM: the same below 64 KiB)
+BASE = 0x8C7F0000                       # where the loader's copy ends (0x8C770000 with the oldest ones: the same below 64 KiB)
 MARKS = rb'CGBUILD:[ -~]+', rb'CGSET:[0-9a-f]{8}', rb'CU-MYFILES \d+'        # what the rig, the installer and the suites look for in the file: once in the add-in, copied into the stub
 MESSAGE = ["Can't start CG100+", '', 'The file CGOS.g3a is damaged or incomplete.', 'Copy it to the calculator again.', '', 'Press AC']
+NEEDS = ['CG100+ needs Casio Unlocked', '', 'Get it at casio-unlocked.pages.dev', '', 'Press any key']          # V210CUBIN: started by something else
 
 
 def word_sum(b):
@@ -69,8 +70,8 @@ def unpack(g3a):
 def image(g3a): return unpack(g3a)[HEADER:-4]
 
 
-def picture():
-    """message.h: MESSAGE in lib/fonts/font_s, a bit a pixel"""
+def picture(message=MESSAGE):
+    """message.h: these lines in lib/fonts/font_s, a bit a pixel"""
     from PIL import Image
     grid = Image.open(os.path.join(HERE, '..', '..', 'lib', 'fonts', 'font_s', 'U+0020.png')).convert('L')
     gw, gh = 11, 13
@@ -80,7 +81,7 @@ def picture():
         b = g.getbbox()
         return g.crop((b[0], 0, b[2], gh)) if b else Image.new('L', (4, gh))
     rows = []
-    for l in MESSAGE:
+    for l in message:
         r, x = Image.new('L', (396, gh)), 0
         for c in l:
             g = glyph(c)
@@ -99,10 +100,14 @@ def tool(name):
 
 
 def stub_code(d, block):
-    w, h, bits = picture()
-    with open(d + '/message.h', 'w') as f: f.write('enum { MSG_W = %d, MSG_H = %d };\nstatic uint8_t const msg[] = { %s };\n' % (w, h, ','.join(map(str, bits))))
-    subprocess.check_call([tool('gcc'), '-m4-nofpu', '-mb', '-Os', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-ffreestanding', '-fno-tree-loop-distribute-patterns', '-nostdlib', '-I' + d,
-        '-Wl,-T,' + STUB + '/stub.ld', '-Wl,--gc-sections', STUB + '/stub.S', STUB + '/main.c', STUB + '/unlzw.S', '-lgcc', '-o', d + '/stub.elf'])
+    with open(d + '/message.h', 'w') as f:
+        for name, lines in ('damaged', MESSAGE), ('needs', NEEDS):
+            w, h, bits = picture(lines)
+            f.write('struct picture const %s = { %d, %d, { %s } };\n' % (name, w, h, ','.join(map(str, bits))))
+    cc = [tool('gcc'), '-m4-nofpu', '-mb', '-Os', '-std=gnu11', '-Wall', '-Wextra', '-Werror', '-ffreestanding', '-fno-tree-loop-distribute-patterns', '-nostdlib', '-I' + d]
+    subprocess.check_call([*cc, '-fno-asynchronous-unwind-tables', '-c', STUB + '/message.c', '-o', d + '/message.o'])
+    if b'R_SH_' in subprocess.check_output([tool('objdump'), '-r', d + '/message.o']): sys.exit('packcore: message.c names an address: it would not run where the add-in lies')
+    subprocess.check_call([*cc, '-Wl,-T,' + STUB + '/stub.ld', '-Wl,--gc-sections', STUB + '/stub.S', STUB + '/main.c', d + '/message.o', STUB + '/unlzw.S', '-lgcc', '-o', d + '/stub.elf'])
     subprocess.check_call([tool('objcopy'), '-O', 'binary', d + '/stub.elf', d + '/stub.bin'])
     return open(d + '/stub.bin', 'rb').read()
 

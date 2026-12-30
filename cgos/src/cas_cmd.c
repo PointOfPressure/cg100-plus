@@ -1139,6 +1139,22 @@ static bool said_always(expr_t *out, int *code, char const *line, int v, bool pr
     *code = EV_OK;
     return true;
 }
+/* V210WRONG: the roots of an equation with |..|, each piece between the places where an inside is 0 on its own: a list
+   (empty: there are none). 0: it can't, or it is true on a whole stretch */
+static cx piece_roots(cx a, int v)
+{
+    bool all = false;
+    int const nw = cas_work_n();
+    cx p = cas_solve_flat(a, v, &all, true), one[16];
+    int n = p && !all && c_type(p) == C_LIST && c_n(p) <= 16 ? c_n(p) : -1;
+    for(int i = 0; i < n; i++) {
+        cx e = c_arg(p, i);
+        if(c_type(e) != C_REL || c_kind(e) != R_EQ) { n = -1; break; }
+        one[i] = c_arg(e, 1);
+    }
+    if(n < 0) { cas_work_trim(nw); return 0; }
+    return c_list(one, n);
+}
 /* both sides the same whatever v is, or v gone from it: said, and done */
 static bool equal_sides(cx a, int v, char const *line, expr_t *out, int *code)
 {
@@ -1223,7 +1239,9 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
     cas_reset();
     cas_angle_unit = ev_angle == ANGLE_DEG ? 1 : ev_angle == ANGLE_GRA ? 2 : 0;
     cas_chain = op == OP_SOLVE;             /* GCSE: -4<2x+1<=9 */
+    char const *const s0 = s;
     cx a = cas_parse_arg(&s), r = 0;
+    if((op == OP_SOLVE || op == OP_TRIGSOLVE || op == OP_STATPTS || op == OP_FNRANGE) && gaps_in(s0)) cas_typed_gaps(s0, a);
     cas_chain = false;
     if(a && !cas_error && (ev_reason = rel_inside(a))) return true;         /* solve(x^(2=9)): *code is EV_SYNTAX */
     int pi_kind = a && op == OP_SOLVE && cas_angle_unit ? cas_pi_in_trig(a) : -1;
@@ -1347,7 +1365,20 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                     return true;
                 }
             }
-            if(v >= 0 && !cas_error && equal_sides(a, v, ascii + 6, out, code)) return true;
+            {   /* V210WRONG: |2x+5| = 2x+5 is true for every x from -5/2 on */
+                bool all = false;
+                int const nw = cas_work_n();
+                if(v >= 0 && !cas_error && unknowns(a) == 1 && (r = cas_solve_flat(a, v, &all, false)) != 0 && !all) { set_note(r, v); break; }
+                if(r) cas_work_trim(nw);
+                r = 0;
+                if(v >= 0 && !cas_error && equal_sides(a, v, ascii + 6, out, code)) return true;
+                if(all) {
+                    cursor_t c = { out, 0 };
+                    m2_insert_string(&c, "All Real Numbers");
+                    *code = EV_OK;
+                    return true;
+                }
+            }
             if(v >= 0 && c_type(a) == C_REL && c_kind(a) != R_EQ) {
                 /* an inequality: the pieces where it holds */
                 bool all = false;
@@ -1403,6 +1434,8 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                 if(!r && !cas_error) r = cas_solve_trig(a, v);       /* CQ1: the unknown inside sin/cos/tan: every root in one turn, as trigsolve( */
                 if(!r && !cas_error) { log_solve(a, v); r = cas_solve_more(a, v); }
                 if(!r && !cas_error) { cas_work_trim(nw); r = product_solve(a, v); }       /* V110MATHS3 */
+                /* V210WRONG: |x|-|1-x| = x-1 only touches 0 at x=0, in a corner: no search by signs sees that, each piece's own line does */
+                if(!r && !cas_error && !ev_complex && !cas_has_trig(a, v) && cas_has_abs(a, v) && unknowns(a) == 1) { cas_work_trim(nw); r = piece_roots(a, v); if(r && c_n(r) == 0) r = 0; else if(r) eqw = true; }
                 if(!r && !cas_error) {
                     /* CQ1: no exact method: every real root by sign changes */
                     cas_work_trim(nw);
@@ -1434,10 +1467,14 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                     if(c_has_float(r) && !c_has_float(a)) { cas_work("No exact method: found numerically", 0); said_num = true; }
                     else if(by_giac) cas_work("Found exactly by computer algebra, each root checked", 0);
                 }
+                if(r && !cas_error && !ev_complex) r = cas_typed_roots(r, a, v);       /* V210WRONG */
                 if(r && !cas_error && c_n(r) == 0) {
                     /* UX3: never "No Solution" while a sign change search finds a root (x^x=4 said
                        No Solution: the exact route lost x=2) */
+                    int const nw2 = cas_work_n();
                     cx r2 = cas_solve_numeric(a, v);
+                    if(r2 && !cas_error) r2 = cas_typed_roots(r2, a, v);
+                    if(nw2 > nw) cas_work_trim(nw2);        /* (the exact way said why there are none) */
                     if(cas_error) cas_error = 0, r2 = 0;
                     if(r2 && c_n(r2) > 0) {
                         r = r2;
@@ -1451,6 +1488,12 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                     *code = EV_OK;
                     return true;
                 }
+            }
+            if(!r && !cas_error && !ev_complex && unknowns(a) == 1 && (r = piece_roots(a, v)) != 0 && c_n(r) == 0) {
+                cursor_t c = { out, 0 };
+                m2_insert_string(&c, "No Solution");
+                *code = EV_OK;
+                return true;
             }
             if(!r && !cas_error) cas_error = CAS_MATH;
             if(r && !cas_error && !ev_complex) letter_roots(a, v);          /* EDXALG */
@@ -2331,6 +2374,8 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
             }
             if(equal_sides(a, v, ascii + 10, out, code)) return true;
             r = cas_trigsolve(a, v, lo, hi, half);
+            if(r && !cas_error) r = cas_typed_roots(r, a, v);       /* V210WRONG */
+            if(!r && !cas_error && cas_trig_flat) { *code = EV_MATH; ev_reason = "True for a whole stretch of x,\nnot only for single values"; return true; }
             if(r && !cas_error && c_n(r) == 0) {
                 if(letter_stops(a, v, code)) return true;       /* (sin x = K has roots, for some K) */
                 cursor_t c = { out, 0 };
@@ -2362,6 +2407,23 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                     *code = EV_OK;
                     return true;
                 }
+                if(st == 5 && !cas_error) {     /* V210WRONG: 1/x^2 from -1 to 1 */
+                    cx at = cas_int_at;
+                    snprintf(cas_note, sizeof cas_note, "%s", cas_undefined_text(a, v, true, false));
+                    cas_work_text("", "\x06" "0 is not defined at \x06" "1", (cx[]){ a, c_rel(R_EQ, c_sym(v), at) }, 2);
+                    int const nw = cas_work_n();
+                    cx F = cas_integrate(a, v);
+                    if(cas_error) F = 0;
+                    cas_error = 0;
+                    cas_work_trim(nw);
+                    if(F) cas_work("F(x)=", F);
+                    if(F) cas_work_text("", "F(x) has no finite limit as x\xe6\x9e\x06" "0", &at, 1);
+                    cas_error = 0;
+                    cursor_t c = { out, 0 };
+                    m2_insert_string(&c, "Diverges");
+                    *code = EV_OK;
+                    return true;
+                }
                 if(!r && !cas_error && st < 3 && (cas_has_letter(lo) || cas_has_letter(hi))) {
                     /* AS2: a letter as a limit (the integral from 1 to k = 18): F(k) - F(1) */
                     cx F = cas_integrate(a, v);
@@ -2384,7 +2446,7 @@ static bool cas_line_(char const *ascii, expr_t *out, int *code)
                 }
                 if(!r && !cas_error) {
                     *code = EV_MATH;
-                    ev_reason = st >= 3 ? "The function is undefined between the limits" : "No exact integral found";
+                    ev_reason = st == 3 && cas_int_at ? cas_undefined_text(a, v, false, true) : st >= 3 ? "The function is undefined between the limits" : "No exact integral found";
                     return true;
                 }
                 break;
@@ -2721,6 +2783,53 @@ static void unbracket(char *t)
     }
 }
 
+/* V210WRONG: why an integral has no value (cas_int_at is where) */
+char const *cas_undefined_text(cx f, int s, bool diverges, bool lead)
+{
+    static char why[64];
+    char t[3][64];
+    cx v[3] = { f, c_sym(s), cas_int_at };
+    for(int i = 0; i < 3; i++) {
+        char lin[160] = "";
+        expr_t *e = m2_new(NULL, 0, false);
+        if(e) { cas_show(v[i], e); m2_to_linear(e, lin, sizeof lin); m2_free(e); }
+        unbracket(lin);
+        int n = 0;
+        for(char const *p = lin; *p && n < 60; p++) {
+            if((unsigned char)*p == 0xB9) t[i][n++] = '/';
+            else if(*p == '^' && p[1] >= '2' && p[1] <= '9' && !(p[2] >= '0' && p[2] <= '9') && p[2] != '.') { t[i][n++] = '\xe5'; t[i][n++] = (char)(0xC0 + *++p - '0'); }
+            else t[i][n++] = *p;
+        }
+        t[i][n] = 0;
+        for(char *p = t[i]; *p; p++) {          /* 1/(x²): 1/x² */
+            int k = *p == '(' && (p == t[i] || !((p[-1] >= 'a' && p[-1] <= 'z') || (unsigned char)p[-1] >= 0x80)) && (unsigned char)p[1] == 0x90 ? 2 : 0;
+            if(k && (unsigned char)p[k] == 0xE5) k += 2;
+            if(!k || p[k] != ')') continue;
+            memmove(p + k, p + k + 1, strlen(p + k));
+            memmove(p, p + 1, strlen(p));
+        }
+        for(char *p = strstr(t[i], "/(("); p; p = strstr(p + 1, "/((")) {       /* 1/((3x+1)²): 1/(3x+1)² */
+            char *q = p + 2;
+            for(int d = 0; *q && (*q != ')' || --d); q++) if(*q == '(') d++;
+            if(*q) q++;
+            if((unsigned char)*q == 0xE5) q += 2;
+            if(*q != ')') continue;
+            memmove(q, q + 1, strlen(q));
+            memmove(p + 1, p + 2, strlen(p + 1));
+        }
+    }
+    bool fits = strlen(t[0]) <= 14;
+    if(strlen(t[2]) > 14) snprintf(t[2], sizeof t[2], "%.6g", cas_eval(cas_int_at, NULL));
+    char at[24];
+    snprintf(at, sizeof at, "%s=%s", t[1], t[2]);
+    lead = lead && diverges;            /* (whole sentences: they are translated as such) */
+    if(fits && lead) snprintf(why, sizeof why, "Diverges: %s is not defined at %s", t[0], at);
+    else if(fits) snprintf(why, sizeof why, "%s is not defined at %s", t[0], at);
+    else if(lead) snprintf(why, sizeof why, "Diverges: not defined at %s", at);
+    else snprintf(why, sizeof why, "Not defined at %s", at);
+    return why;
+}
+
 /* PFIX3: the line under the answer when the curve crosses the x-axis between the limits:
    "Area (crosses at pi/2) = 4pi", and with decimals for FORMAT */
 static void area_note(void)
@@ -2728,7 +2837,7 @@ static void area_note(void)
     if(!cas_area_n || !cas_area_val) return;
     for(int dec = 0; dec < 2; dec++) {
         char *dst = dec ? cas_area_note_dec : cas_area_note;
-        for(int form = 0; form < 2; form++) {
+        for(int form = cas_area_n < 0; form < 2; form++) {
             cx ref[5];
             char t[100], out[120] = "";
             int len = snprintf(t, sizeof t, form ? "Area (crosses the x-axis) = " : "Area (crosses at "), n = 0;

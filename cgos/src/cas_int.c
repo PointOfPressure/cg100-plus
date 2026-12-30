@@ -1114,7 +1114,11 @@ cx cas_limit_num(cx e, int s, cx a)
     if(isnan(side[0]) && isnan(side[1])) return 0;
     double v = isnan(side[0]) ? side[1] : side[0];
     if(!isnan(side[0]) && !isnan(side[1]) && fabs(side[0] - side[1]) > 1e-6 * (1 + fabs(v))) return 0;
-    if(fabs(v) < 1e-7) return ZERO;
+    if(fabs(v) < 1e-7) {        /* V210WRONG: 0 only when it still gets smaller: sin(x)/(10^8 x) goes to 10^-8 */
+        double far = fabs(ival(e, s, av + 1e-9)), near = fabs(ival(e, s, av + 1e-12 * (1 + fabs(av))));
+        if(!isfinite(far) || !isfinite(near)) { far = fabs(ival(e, s, av - 1e-9)); near = fabs(ival(e, s, av - 1e-12 * (1 + fabs(av)))); }
+        return near <= 0.5 * far || near < 1e-14 ? ZERO : 0;
+    }
     for(int q = 1; q <= 12; q++) {
         double pr = round(v * q);
         if(fabs(v - pr / q) < 1e-7 * (1 + fabs(v))) return c_rat((int64_t)pr, q);
@@ -1135,11 +1139,26 @@ static int abs_args(cx a, int s, cx *out, int n, int max)
 }
 
 /* the zeros of a bottom g from a to b, a touch (x-1)^2 too: is f infinite there, as 1/h or faster? */
+static cx pole_g;               /* that bottom */
+static bool pole_sure;          /* really 1/h or faster (not 1/h^0.99, whose integral has a value) */
+static bool pole_grows(cx f, int s, double c, double h)
+{
+    double v[3], sv[S_COUNT];
+    for(int i = 0; i < S_COUNT; i++) sv[i] = NAN;
+    for(int k = 0; k < 3; k++, h /= 10) {
+        double e;
+        sv[s] = c + h;
+        v[k] = fabs(cas_eval_err(f, sv, &e));
+        if(!isfinite(v[k]) || v[k] <= 4 * e) return false;      /* only rounding: (1-cos x)/x^2 */
+    }
+    if(v[1] > 9.95 * v[0] && v[2] > 9.95 * v[1]) pole_sure = true;
+    return v[2] > 77 * v[0];
+}
 static bool pole_of(cx g, cx f, int s, double a, double b, double *at)
 {
     double w = (b - a) / 400, y0 = NAN, y1 = ival(g, s, a);
     for(int i = 0; i <= 400; i++) {
-        double x = a + w * i, y2 = i < 400 ? ival(g, s, x + w) : NAN, c = NAN;
+        double x = i < 400 ? a + w * i : b, y2 = i < 400 ? ival(g, s, i < 399 ? x + w : b) : NAN, c = NAN;
         if(y1 == 0) c = x;
         else if(y1 * y2 < 0) {
             double l = x, h = x + w;
@@ -1153,23 +1172,96 @@ static bool pole_of(cx g, cx f, int s, double a, double b, double *at)
         }
         y0 = y1; y1 = y2;
         if(isnan(c)) continue;
+        bool grows = false;
         for(int sd = -1; sd < 2; sd += 2) {         /* (inside the limits) */
             double h = sd * w / 100;
             if(c + h < a || c + h > b) continue;
-            if(fabs(ival(f, s, c + h / 1e4)) / 1e4 > 0.6 * fabs(ival(f, s, c + h))) { *at = c; return true; }
+            /* (V210WRONG: nearer too: 1/(x-1)+10^6 looks flat until very near) */
+            for(int k = 0; k < 3; k++, h /= 1000) if(pole_grows(f, s, c, h)) grows = true;
         }
+        if(grows) { *at = c; pole_g = g; return true; }
     }
     return false;
 }
 static bool pole_in(cx e, cx f, int s, double a, double b, double *at)
 {
     if(c_free_of(e, s)) return false;
-    if(c_type(e) == C_POW && c_free_of(c_arg(e, 1), s) && cas_eval(c_arg(e, 1), NULL) < 0 && pole_of(c_arg(e, 0), f, s, a, b, at)) return true;
+    if(c_type(e) == C_POW && c_free_of(c_arg(e, 1), s) && cas_eval(c_arg(e, 1), NULL) < 0) {
+        cx g = c_arg(e, 0), c[9], in = f;
+        if(c_type(g) == C_ADD && cas_poly(g, s, c, 8) >= 2) {       /* x^3-3x^2+3x-1 is only rounding near 1, (x-1)^3 isn't */
+            int const e0 = cas_error, nw = cas_work_n();
+            cx h = cas_factor(g);
+            if(h && !cas_error && c_cmp(h, g)) { in = replace(f, g, h); g = h; }
+            cas_error = e0;
+            cas_work_trim(nw);
+        }
+        else cas_error = cas_error == CAS_MEMORY ? cas_error : 0;
+        if(pole_of(g, in, s, a, b, at)) return true;
+    }
     if(is_fn(e, F_TAN) && pole_of(c_fn(F_COS, c_arg(e, 0)), f, s, a, b, at)) return true;
     for(int i = 0; i < c_n(e); i++) if(pole_in(c_arg(e, i), f, s, a, b, at)) return true;
     return false;
 }
-bool cas_pole(cx f, int s, double a, double b, double *at) { return a < b ? pole_in(f, f, s, a, b, at) : a > b && pole_in(f, f, s, b, a, at); }
+bool cas_pole(cx f, int s, double a, double b, double *at) { pole_sure = false; return a < b ? pole_in(f, f, s, a, b, at) : a > b && pole_in(f, f, s, b, a, at); }
+
+/* V210WRONG: has f no value somewhere from a to b? 0: it has one everywhere; 3: it hasn't, and cas_int_at is where (0: a whole
+   stretch); 5: and it grows so fast there that the integral diverges */
+cx cas_int_at;
+static cx exact_zero(cx g, cx f, int s, double x)       /* the zero of g that was found at x, exact if that can be shown */
+{
+    int e0 = cas_error, nw = cas_work_n();
+    cx got = 0, r = g ? cas_solve_turn(g, s) : 0;
+    cas_error = e0;
+    for(int i = 0; r && c_type(r) == C_LIST && i < c_n(r) && !got; i++)
+        if(c_free_of(c_arg(r, i), S_I) && fabs(cas_eval(c_arg(r, i), NULL) - x) < 1e-6 * (1 + fabs(x))) got = c_arg(r, i);
+    for(int q = 1; q <= 12 && !got; q++) for(int k = 0; k < 2 && !got; k++) {
+        double u = k ? M_PI : 1, p = round(x * q / u);
+        if(fabs(x - p * u / q) > 1e-6 * (1 + fabs(x))) continue;
+        cx c = k ? c_mul(c_rat((int64_t)p, q), c_sym(S_PI)) : c_rat((int64_t)p, q);
+        if(g ? c_is(cas_simplify(cas_subst(g, s, c)), 0) && !cas_error : !isfinite(ival(f, s, cas_eval(c, NULL)))) got = c;
+        cas_error = e0;
+    }
+    cas_work_trim(nw);
+    return got ? got : c_flt(x);
+}
+/* (cas_cmd.c has the real one; the small host programs link without it) */
+__attribute__((weak)) char const *cas_undefined_text(cx f, int s, bool diverges, bool lead)
+{
+    (void)f; (void)s; (void)diverges; (void)lead;
+    return "Curve undefined between From, To";
+}
+/* can f have no value somewhere? A polynomial, e^x, sin, |x| can't: not looked for, 400 values are slow on the calculator */
+static bool can_break(cx e, int s)
+{
+    if(c_type(e) == C_NUM || c_type(e) == C_FLT || c_type(e) == C_SYM || c_free_of(e, s)) return false;
+    int64_t n;
+    if(c_type(e) == C_POW && !(c_integer(c_arg(e, 1), &n) && n >= 0) && !(c_free_of(c_arg(e, 0), s) && cas_eval(c_arg(e, 0), NULL) > 0)) return true;
+    if(c_type(e) == C_FN) switch(c_kind(e)) { case F_SIN: case F_COS: case F_SINH: case F_COSH: case F_TANH: case F_ATAN: case F_ASINH: case F_ABS: break; default: return true; }
+    if(c_type(e) != C_ADD && c_type(e) != C_MUL && c_type(e) != C_POW && c_type(e) != C_FN) return true;
+    for(int i = 0; i < c_n(e); i++) if(can_break(c_arg(e, i), s)) return true;
+    return false;
+}
+int cas_undefined_in(cx f, int s, double a, double b)
+{
+    cas_int_at = 0;
+    if(!can_break(f, s)) return 0;
+    if(a > b) { double t = a; a = b; b = t; }
+    double w = (b - a) / 400, alone = NAN, at;
+    for(int i = 0; i <= 400; i++) {
+        double x = a + w * (i + 0.5 * (i == 0) - 0.5 * (i == 400)), d = w * 0.37;
+        if(isfinite(ival(f, s, x))) continue;
+        if(!isfinite(ival(f, s, x - d)) || !isfinite(ival(f, s, x + d))) return 3;
+        if(isnan(alone)) alone = x;
+    }
+    if(cas_pole(f, s, a, b, &at)) {
+        bool sure = pole_sure;
+        cas_int_at = exact_zero(pole_g, f, s, at);
+        return sure ? 5 : 3;
+    }
+    if(isnan(alone)) return 0;
+    cas_int_at = exact_zero(0, f, s, alone);
+    return 3;
+}
 
 /* PFIX3 (moved out of cas_defint): every sign change of g between a and b, up to max; exact from the
    roots in exact (a list), else p/q or a part of pi, else a decimal */
@@ -1201,10 +1293,53 @@ static int sign_changes(cx g, int s, double a, double b, cx exact, cx *found, in
     return nf;
 }
 
+/* V210WRONG: a to b cut where g changes its sign: bp[0] = lo, the crossings, hi, as values in bx[]. How many there are, or -1
+   when that can't be told for sure (more than max, or two so close that they hide between two steps). Where g only touches 0 is
+   no crossing: a part's sign is read at several places of it, because one place, its middle, can be where it touches */
+static int sign_parts(cx g, int s, cx lo, cx hi, cx exact, cx *bp, double *bx, int max)
+{
+    enum { MANY = 40 };
+    double a = cas_eval(lo, NULL), b = cas_eval(hi, NULL), x[MANY], tol = 1e-9 * (b - a);
+    cx c[MANY];
+    int n = 0, nf = sign_changes(g, s, a, b, exact, c, MANY / 2);
+    if(nf == MANY / 2) return -1;
+    for(int i = 0; i < nf; i++) {
+        double v = cas_eval(c[i], NULL);
+        if(v > a + tol && v < b - tol && (!n || v > x[n - 1] + tol)) { c[n] = c[i]; x[n++] = v; }
+    }
+    for(int i = 0; exact && i < c_n(exact); i++) {      /* (a root three times over isn't found to its last figure) */
+        cx r = c_arg(exact, i);
+        double v = c_free_of(r, S_I) ? cas_eval(r, NULL) : NAN;
+        if(!(v > a + tol && v < b - tol)) continue;
+        int j = 0;
+        while(j < n && x[j] < v - tol) j++;
+        if(j < n && x[j] <= v + tol) { c[j] = r; x[j] = v; continue; }
+        if(n == MANY) return -1;
+        for(int k = n++; k > j; k--) { c[k] = c[k - 1]; x[k] = x[k - 1]; }
+        c[j] = r; x[j] = v;
+    }
+    int nb = 0, last = 0, from = 0;
+    bp[nb] = lo; bx[nb++] = a;
+    for(int j = 0; j <= n; j++) {
+        int sg = cas_sign_between(g, s, j ? x[j - 1] : a, j < n ? x[j] : b);
+        if(sg == 2) return -1;
+        if(!sg) continue;                               /* 0 all the way, or too narrow to have a sign */
+        if(last && sg != last) {
+            int k = j - 1;
+            for(int i = from; i < j; i++) if(!c_has_float(c[i])) k = i;
+            if(nb > max - 2) return -1;
+            bp[nb] = c[k]; bx[nb++] = x[k];
+        }
+        last = sg; from = j;
+    }
+    bp[nb] = hi; bx[nb++] = b;
+    return nb;
+}
+
 /* The integral of f from lo to hi (numbers; S_INF or minus it for an infinite
    end). |..| is split where its inside is 0; an infinite end is the limit of
    F(x). *status: 0 a value, 1 it diverges, 2 no integral or limit found,
-   3 f is undefined between the limits. Logs its Working. */
+   3 f is undefined between the limits, 5 and it diverges for that (cas_int_at: where). Logs its Working. */
 /* NOV0FIX3: F(b)-F(a) with the limits put in, as a student writes it: each power's base worked out
    (2x+1 at 4 is 9) but the power kept (9^(5/2)), each term worked out when it has no such power,
    the terms of a sum kept: F(4)-F(0)=(2*9^(5/2)/5-9^(3/2)/3)-(2/5-1/3) */
@@ -1461,12 +1596,9 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
         int st = letters_defined(f, s, wa, wb, &negok);
         if(st) { *status = st; return 0; }
     }
-    for(int i = 0; i <= 400 && !nl; i++) {
-        double x = wa + (wb - wa) * (i + 0.5 * (i == 0) - 0.5 * (i == 400)) / 400;
-        if(!isfinite(ival(f, s, x))) { *status = 3; return 0; }
-    }
-    double pl;
-    if(!nl && cas_pole(f, s, wa, wb, &pl)) { *status = 3; return 0; }      /* (1/(x-1) from 0 to 3: between two of those) */
+    cas_int_at = 0;
+    int const gap = nl ? 0 : cas_undefined_in(f, s, wa, wb);
+    if(gap) { *status = gap; return 0; }
     /* breakpoints: where the inside of an |..| is 0 */
     enum { MAXB = 12 };
     cx inside[4], bp[MAXB + 2];
@@ -1484,15 +1616,17 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
             /* every sign change of the inside between the limits; exact from the roots above, p/q or a part of pi */
             cx found[MAXB];
             int nf = sign_changes(inside[i], s, a, b, r, found, MAXB);
+            if(nf == MAXB) return 0;                    /* V210WRONG: there may be more of them */
             r = c_list(found, nf);
         }
-        for(int k = 0; k < c_n(r) && nb < MAXB; k++) {
+        for(int k = 0; k < c_n(r); k++) {
             cx v = c_arg(r, k);
             double x = c_free_of(v, S_I) ? cas_eval(v, NULL) : NAN;
             if(!(x > a && x < b)) continue;
             bool dup = false;
             for(int j = 0; j < nb; j++) if(fabs(bx[j] - x) < 1e-12 * (1 + fabs(x))) dup = true;
             if(dup) continue;
+            if(nb == MAXB) return 0;
             int j = nb++;
             while(j > 1 && bx[j - 1] > x) { bp[j] = bp[j - 1]; bx[j] = bx[j - 1]; j--; }
             bp[j] = v; bx[j] = x;
@@ -1505,11 +1639,13 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
         cas_work("Split where the inside of |..| is 0: x=", nb == 3 ? mid[0] : c_list(mid, nb - 2));
     }
     cx total = ZERO, lastF = 0;
+    bool by_limit = false;
     for(int j = 0; j + 1 < nb; j++) {
-        double m = isinf(bx[j]) ? bx[j + 1] - 1 : isinf(bx[j + 1]) ? bx[j] + 1 : (bx[j] + bx[j + 1]) / 2;
+        double ml = isinf(bx[j]) ? fmin(bx[j + 1], 0) - 60 : bx[j], mh = isinf(bx[j + 1]) ? fmax(bx[j], 0) + 60 : bx[j + 1];
         cx g = f;
         for(int i = 0; i < na; i++) {
-            double v = ival(inside[i], s, m);
+            int v = cas_sign_between(inside[i], s, ml, mh);     /* (V210WRONG: its middle can be where the inside touches 0) */
+            if(v == 2) return 0;
             g = replace(g, c_fn(F_ABS, inside[i]), v < 0 ? c_neg(inside[i]) : inside[i]);
         }
         int nw = cas_work_n();
@@ -1542,10 +1678,22 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
                 if(st) { *status = st; return 0; }
                 cas_work(bx[j + k] > 0 ? "As x\xe6\x9e\x7f\x53, F(x)\xe6\x9e" : "As x\xe6\x9e\x87\x7f\x53, F(x)\xe6\x9e", end[k]);
             }
-            else end[k] = cas_subst(F, s, at);
+            else {
+                int const e0 = cas_error;
+                cx v = cas_subst(F, s, at);
+                if(!nl && !e0 && (cas_error == CAS_MATH || !isfinite(cas_eval(v, NULL)))) {
+                    /* V210WRONG: x ln x - x at 0: no value there, but a limit (the sum below has to agree) */
+                    cas_error = 0;
+                    v = cas_limit_num(F, s, at);
+                    if(!v || cas_error) { cas_error = 0; *status = 2; return 0; }
+                    cas_work_text("", "As x\xe6\x9e\x06" "0, F(x)\xe6\x9e\x06" "1", (cx[]){ at, v }, 2);
+                    by_limit = true;
+                }
+                end[k] = v;
+            }
         }
         if(pt && !isinf(bx[j]) && !isinf(bx[j + 1])) parts_limits(F, s, bp[j], bp[j + 1]);
-        else if(!isinf(bx[j]) && !isinf(bx[j + 1]) && !(na && nb > 2)) cas_work_limits(F, s, bp[j], bp[j + 1]);    /* NOV0FIX3 */
+        else if(!by_limit && !isinf(bx[j]) && !isinf(bx[j + 1]) && !(na && nb > 2)) cas_work_limits(F, s, bp[j], bp[j + 1]);    /* NOV0FIX3 */
         cx piece = cas_simplify(c_sub(end[1], end[0]));
         if(piece && !cas_error) piece = cas_simplify(cas_tidy(piece));
         if(cas_error || !piece) return 0;
@@ -1568,9 +1716,10 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
         double fine = (ends + 4 * odd + 2 * (even + quarter)) * h / 3, coarse = (ends + 4 * quarter + 2 * even) * 2 * h / 3;
         if(isfinite(fine) && isfinite(coarse) && isfinite(tv) && fabs(fine - coarse) < 1e-5 * (1 + fabs(fine))
            && fabs(fine - tv) > 1e-3 * (1 + fabs(fine))) { *status = 2; return 0; }
+        if(by_limit && !(fabs(fine - tv) < 2e-2 * (1 + fabs(fine)))) { *status = 2; return 0; }
     }
     cas_work(na && nb > 2 ? "Total=" : "F(b)-F(a)=", total);
-    if(!na && !ia && !ib) cas_area_check(f, s, lastF, lo, hi);     /* PFIX3: the area when f crosses the x-axis */
+    if(!ia && !ib) cas_area_check(f, s, na ? 0 : lastF, lo, hi);    /* PFIX3: the area when f crosses the x-axis */
     /* NOV2FIX2: negative with the curve under the axis all the way: the area is minus it (in the Working only) */
     if(!na && !ia && !ib && !cas_area_n && cas_eval(total, NULL) < 0) {
         bool below = true;
@@ -1595,7 +1744,16 @@ cx cas_defint(cx f, int s, cx lo, cx hi, int *status)
 int cas_area_n;
 cx cas_area_x[CAS_AREA_MAX], cas_area_val;
 bool cas_area_wanted;
+static double area_numeric(cx h, int s, double a, double b);
+static void area_check(cx f, int s, cx F, cx lo, cx hi);
 void cas_area_check(cx f, int s, cx F, cx lo, cx hi)
+{
+    area_check(f, s, F, lo, hi);
+    if(cas_area_n >= 0) return;
+    double v = area_numeric(f, s, cas_eval(lo, NULL), cas_eval(hi, NULL));      /* it crosses, but no exact area: a decimal */
+    if(isfinite(v)) cas_area_val = c_flt(v);
+}
+static void area_check(cx f, int s, cx F, cx lo, cx hi)
 {
     cas_area_n = 0;
     cas_area_val = 0;
@@ -1607,26 +1765,16 @@ void cas_area_check(cx f, int s, cx F, cx lo, cx hi)
     cx r = cas_solve_turn(f, s);
     if(cas_error || !r || c_type(r) != C_LIST) { cas_error = e0; r = 0; }
     cas_work_trim(nw);
-    cx found[CAS_AREA_MAX + 4], bp[CAS_AREA_MAX + 2];
-    double bx[CAS_AREA_MAX + 2];
-    int nf = sign_changes(f, s, a, b, r, found, CAS_AREA_MAX + 4), nb = 0;
-    bp[nb] = lo; bx[nb++] = a;
-    double tol = 1e-9 * (b - a);
-    for(int k = 0; k < nf && nb < CAS_AREA_MAX + 1; k++) {
-        double x = cas_eval(found[k], NULL);
-        if(x > a + tol && x < b - tol && x > bx[nb - 1] + tol) { bp[nb] = found[k]; bx[nb++] = x; }
-    }
-    bp[nb] = hi; bx[nb++] = b;
     /* only where the sign changes (a curve that touches the axis is one part) */
-    int sg[CAS_AREA_MAX + 2];
-    for(int j = 0; j + 1 < nb; j++) { double v = ival(f, s, (bx[j] + bx[j + 1]) / 2); sg[j] = v > 0 ? 1 : v < 0 ? -1 : 0; }
-    int o = 1;
-    for(int j = 1; j + 1 < nb; j++)
-        if(sg[j - 1] && sg[j] && sg[j - 1] != sg[j]) { bp[o] = bp[j]; bx[o++] = bx[j]; }
-    bp[o] = bp[nb - 1]; bx[o++] = bx[nb - 1];
-    nb = o;
-    if(nb < 3) return;
-    if(!F) {
+    cx bp[CAS_AREA_MAX + 2];
+    double bx[CAS_AREA_MAX + 2];
+    int nb = sign_parts(f, s, lo, hi, r, bp, bx, CAS_AREA_MAX + 2);
+    if(nb == 2) return;
+    cas_area_n = -1;                    /* V210WRONG: until the area is known, it isn't the integral either */
+    if(nb < 0) return;
+    cx inside[1];
+    bool has_abs = abs_args(f, s, inside, 0, 1);        /* |x|-1: each part has its own F */
+    if(!F && !has_abs) {
         nw = cas_work_n();
         F = cas_integrate(f, s);
         cas_work_trim(nw);
@@ -1634,7 +1782,16 @@ void cas_area_check(cx f, int s, cx F, cx lo, cx hi)
     }
     cx piece[CAS_AREA_MAX + 1], size[CAS_AREA_MAX + 1];
     for(int j = 0; j + 1 < nb; j++) {
-        cx p = cas_simplify(c_sub(cas_subst(F, s, bp[j + 1]), cas_subst(F, s, bp[j])));
+        cx p = 0;
+        if(has_abs) {
+            int st;
+            nw = cas_work_n();
+            cas_area_wanted = false;
+            p = cas_defint(f, s, bp[j], bp[j + 1], &st);
+            cas_area_wanted = true;
+            cas_work_trim(nw);
+        }
+        else p = cas_simplify(c_sub(cas_subst(F, s, bp[j + 1]), cas_subst(F, s, bp[j])));
         if(p && !cas_error) p = cas_simplify(cas_tidy(p));
         double v = p && !cas_error ? cas_eval(p, NULL) : NAN;
         if(!isfinite(v)) { cas_error = e0; return; }
@@ -1684,20 +1841,22 @@ static double area_simpson(cx h, int s, double a, double b, int n)
 /* |h| integrated from a to b, split where h changes sign: NAN when the two step sizes disagree */
 static double area_numeric(cx h, int s, double a, double b)
 {
-    double cut[34], prev = ival(h, s, a), total = 0;
+    double cut[34], prev = ival(h, s, a), px = a, total = 0;    /* px: the last place where it isn't 0 (V210WRONG: a crossing on a step) */
     int nc = 0;
     cut[nc++] = a;
-    for(int k = 1; k <= 400 && nc < 32; k++) {
+    for(int k = 1; k <= 400; k++) {
         double x = a + (b - a) * k / 400, v = ival(h, s, x);
-        if(isfinite(prev) && isfinite(v) && (prev < 0) != (v < 0) && prev != 0 && v != 0) {
-            double lo = x - (b - a) / 400, hi = x, vl = prev;
+        if(v == 0) continue;
+        if(isfinite(prev) && isfinite(v) && (prev < 0) != (v < 0) && prev != 0) {
+            double lo = px, hi = x, vl = prev;
+            if(nc == 32) return NAN;
             for(int i = 0; i < 80; i++) {
                 double m = (lo + hi) / 2, vm = ival(h, s, m);
                 if((vm < 0) == (vl < 0)) { lo = m; vl = vm; } else hi = m;
             }
             cut[nc++] = (lo + hi) / 2;
         }
-        prev = v;
+        prev = v; px = x;
     }
     cut[nc++] = b;
     for(int j = 0; j + 1 < nc; j++) {
@@ -2140,12 +2299,8 @@ cx cas_area_region(cx f, int s, cx lo, cx hi, int mode, cx g)
     double a = cas_eval(lo, NULL), b = cas_eval(hi, NULL);
     if(!isfinite(a) || !isfinite(b) || !c_free_of(lo, s) || !c_free_of(hi, s)) { cas_area_why = "From, To: numbers"; return 0; }
     if(!(a < b)) { cas_area_why = "To must be more than From"; return 0; }
-    for(int i = 0; i <= 400; i++) {
-        double x = a + (b - a) * (i + 0.5 * (i == 0) - 0.5 * (i == 400)) / 400;
-        if(!isfinite(ival(f, s, x))) { cas_area_why = "Curve undefined between From, To"; return 0; }
-    }
-    double pl;
-    if(cas_pole(f, s, a, b, &pl)) { cas_area_why = "Curve undefined between From, To"; return 0; }
+    int const gap = cas_undefined_in(f, s, a, b);
+    if(gap) { cas_area_why = cas_int_at ? cas_undefined_text(f, s, gap == 5, true) : "Curve undefined between From, To"; return 0; }
     int e0 = cas_error, nw0 = cas_work_n();
     cx k = 0;
     if(mode == 2) {
@@ -2167,7 +2322,8 @@ cx cas_area_region(cx f, int s, cx lo, cx hi, int mode, cx g)
         cx t = cas_defint(f, s, lo, hi, &st);
         cas_area_wanted = was;
         if(t && !cas_error) {
-            if(cas_area_n) return cas_area_val;
+            if(cas_area_n > 0) return cas_area_val;
+            if(cas_area_n < 0) goto numeric;            /* V210WRONG */
             return split_sum(cas_eval(t, NULL) < 0 ? cas_simplify(c_neg(t)) : t);
         }
         cas_error = e0;
@@ -2175,17 +2331,12 @@ cx cas_area_region(cx f, int s, cx lo, cx hi, int mode, cx g)
     else {
         /* where the curve meets the line between From and To (a touch is no crossing) */
         int nw = cas_work_n();
-        cx r = cas_solve_turn(h, s), found[8], bp[10];
+        cx r = cas_solve_turn(h, s), bp[10];
         if(cas_error || !r || c_type(r) != C_LIST) { cas_error = e0; r = 0; }
         cas_work_trim(nw);
-        int nf = sign_changes(h, s, a, b, r, found, 8), nb = 0;
         double bx[10];
-        bp[nb] = lo; bx[nb++] = a;
-        for(int j = 0; j < nf && nb < 9; j++) {
-            double x = cas_eval(found[j], NULL);
-            if(x > a + 1e-9 * (b - a) && x < b - 1e-9 * (b - a) && x > bx[nb - 1] + 1e-9 * (b - a)) { bp[nb] = found[j]; bx[nb++] = x; }
-        }
-        bp[nb] = hi; bx[nb++] = b;
+        int nb = sign_parts(h, s, lo, hi, r, bp, bx, 10);
+        if(nb < 0) goto numeric;
         bool flat = c_free_of(k, s);
         cx ref[CAS_WORK_REFS], R = 0;
         char t[100];

@@ -627,7 +627,7 @@ static bool range_row(cx q, int s, cx lo, cx hi, double top)
     for(int k = 0; k < 2; k++) {
         cx l = cas_solve(c_rel(R_EQ, q, k ? hi : lo), s);
         cas_work_reset();
-        if(!l || cas_error) { cas_error = 0; continue; }
+        if(!l || cas_error) { cas_error = 0; continue; }        /* (an end not found: the values below don't agree then) */
         for(int i = 0; i < (c_type(l) == C_LIST ? c_n(l) : 1) && n < 11; i++) {
             cx r = sm(c_type(l) == C_LIST ? c_arg(l, i) : l);
             double d = fval(r);
@@ -639,6 +639,17 @@ static bool range_row(cx q, int s, cx lo, cx hi, double top)
     }
     double L = fval(lo), H = fval(hi);
     bool any = false;
+    /* V210WRONG: one value stands for a piece only if they all agree: an end that solve didn't find makes them differ */
+    for(int i = 0; i <= n; i++) {
+        double x0 = i ? b[i - 1] : 0;
+        int in = -1;
+        for(int k = 1; k < 24; k++) {
+            double x = i < n || isfinite(top) ? x0 + ((i < n ? b[i] : top) - x0) * k / 24 : x0 + (1 + x0) * pow(2, k / 2.0 - 4), v = ev_at(q, s, x, -1, 0);
+            bool now = isfinite(v) && v >= L && v <= H;
+            if(in >= 0 && now != in) { fl("The range can't be found"); fa(plab(""), "The range can't be found"); return true; }
+            in = now;
+        }
+    }
     for(int i = 0; i <= n; i++) {
         double x0 = i ? b[i - 1] : 0, x1 = i < n ? b[i] : isfinite(top) ? top : 2 * x0 + 1, v = ev_at(q, s, (x0 + x1) / 2, -1, 0);
         if(!isfinite(v) || v < L || v > H) continue;

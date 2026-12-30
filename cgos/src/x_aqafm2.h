@@ -621,7 +621,8 @@ static bool t_farc(A, uint8_t const *ch)
         cut[nc] = e ? e : c_flt(q); cv[nc++] = q;
     }
     cut[nc] = hi; cv[nc] = H;
-    for(int i = 0; i < nc; i++) { sg[i] = r && lev(r, s, (cv[i] + cv[i + 1]) / 2) < 0 ? -1 : 1; num_v += sg[i] * simpson(f, s, cv[i], cv[i + 1]); }
+    for(int i = 0; i < nc; i++) { sg[i] = r && simpson(r, s, cv[i], cv[i + 1]) < 0 ? -1 : 1;      /* (V210WRONG: not by its middle: -(x-1)^2 is 0 there) */
+        num_v += sg[i] * simpson(f, s, cv[i], cv[i + 1]); }
     if(cas_error || !isfinite(num_v)) return fail("Math ERROR", NULL, 2);
     if(nc > 1) { snprintf(b, sizeof b, "The root is positive or 0: " R0 " changes sign at %s = " R1, v); fw(b, r, cut[1]); fl("so take the pieces one by one, each positive:"); }
     snprintf(b, sizeof b, "= " INTG "(" R0 ")d%s", v);

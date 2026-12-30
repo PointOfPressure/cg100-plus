@@ -152,7 +152,7 @@ int oshook_present(void)
 
 /* V103POWER: why Start in CG100+ can't work here, 0 when it can. 1: the OS image
    has no start hook (id 2): an OS from before Casio Unlocked 1.0 (Add apps and
-   Update CG100+ never flash the OS). 2: the loader (mpm.bin) is from before the
+   Update CG100+ never flash the OS). 2: the loader is from before the
    start hook: its menu would come up at power-on instead of CG100+. It is told by
    the hand-over tag (0x21, V1OSAPP, 18 Dec), which every loader since the start hook
    (V1HOOKS, 17 Dec) passes on 02.20 and 02.00. Either way the setting did nothing,

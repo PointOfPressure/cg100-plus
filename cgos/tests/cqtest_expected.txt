@@ -33,8 +33,8 @@ No Solution | Multiply both sides by ((-1)+x) | x==1 | \x90=1 | Reject \x90=1: i
 {\x871.84140566,1.146193221} | = [(-1.8414056604369606),(1.1461932206205825)] | No exact method: found numerically by a sign change search
 {0.1585943396,3.146193221} | = [(0.15859433956303937),(3.1461932206205825)] | No exact method: found numerically by a sign change search
 {\x871.532088886,\x870.3472963553,1.879385242} | = [(-1.5320888862379562),(-0.34729635533386072),(1.8793852415718169)] | No exact method: found numerically
-{0.5671432904} | = [(0.56714329040978395)] | No exact method: found numerically by a sign change search
-{0.5671432904} | = [(0.56714329040978395)] | No exact method: found numerically by a sign change search
+{0.5671432904} | = [(0.56714329040978384)] | No exact method: found numerically by a sign change search
+{0.5671432904} | = [(0.56714329040978384)] | No exact method: found numerically by a sign change search
 {\x870.766664696,2,4} | = [(-0.76666469596212306),2,4] | No exact method: found numerically by a sign change search
 {0.7390851332} | = [(0.73908513321516067)] | Every root in 0<=x<=(2*pi) | No exact method: found numerically
 {2} | = [2] | Factorise: (((-2)+x)**2)==0 | So the bracket is 0: \x90-2 = 0 | x = 2
@@ -307,7 +307,7 @@ Factor | Factor: ((-1)+(3*x)) | Put x= (1/3) | f(1/3)= 6((1)\xb9(3))\xe5\xc3+((1
 {30,150,210,330} | = [30,150,210,330] | Every root in 0<=x<=360 | In one function: ((-1/2)+cos((2*x)))==0 | So cos(2\x90) = (1)\xb9(2) | cos(2\x90) = (1)\xb9(2): principal value 2\x90 = 60\x9c | The others: 360\x9c minus it; add or take away 360\x9c | New range: 0<=(2*x)<=720 | In the new range: 2\x90 = 60, 300, 420, 660 | \xb9 2 | \x90 = 30, 150, 210, 330
 {45,225} | = [45,225] | Every root in 0<=x<=360 | In one function: ((-1)+tan(x))==0 | So tan(\x90) = 1 | tan(\x90) = 1: principal value \x90 = 45\x9c | The others: add or take away 180\x9c | In the range: \x90 = 45, 225
 {30,150,210,330} | = [30,150,210,330] | Every root in 0<=x<=360 | In one function: ((-1/4)+(sin(x)**2))==0 | Factorise: ((1/4)*((-1)+(2*sin(x)))*(1+(2*sin(x))))==0 | So sin(\x90) = \x87(1)\xb9(2) or sin(\x90) = (1)\xb9(2) | sin(\x90) = \x87(1)\xb9(2): principal value \x90 = \x8730\x9c | The others: 180\x9c minus it; add or take away 360\x9c | In the range: \x90 = 210, 330 | sin(\x90) = (1)\xb9(2): principal value \x90 = 30\x9c | The others: 180\x9c minus it; add or take away 360\x9c | In the range: \x90 = 30, 150
-{45,225} | = [45,225] | Every root in 0<=x<=360 | Solve sin(x)==((1/2)*(2**(1/2))) | Principal value: x==45 | The others: 180\x9c minus it; add or take away 360\x9c | In the range: \x90 = 45 | Found numerically: \x90 = 225
+{45,225} | = [45,225] | Every root in 0<=x<=360 | Solve sin(x)==((1/2)*(2**(1/2))) | Principal value: x==45 | The others: 180\x9c minus it; add or take away 360\x9c | In the range: \x90 = 45 | Solve sin(x)==((-1/2)*(2**(1/2))) | Principal value: x==(-45) | The others: 180\x9c minus it; add or take away 360\x9c | In the range: \x90 = 225
 {30<\x90<150} | = [30<x<150] | Every root in 0<=x<=360 | In one function: ((-1/2)+sin(x))==0 | So sin(\x90) = (1)\xb9(2) | sin(\x90) = (1)\xb9(2): principal value \x90 = 30\x9c | The others: 180\x9c minus it; add or take away 360\x9c | In the range: \x90 = 30, 150 | One turn: 0<=x<=360 | Critical values: [0,30,150,360] | Fails: 0<x<30 | Holds: 30<x<150 | Fails: 150<x<360
 {45<\x90<90,225<\x90<270} | = [45<x<90,225<x<270] | Every root in 0<=x<=360 | In one function: ((-1)+tan(x))==0 | So tan(\x90) = 1 | tan(\x90) = 1: principal value \x90 = 45\x9c | The others: add or take away 180\x9c | In the range: \x90 = 45, 225 | Every root in 0<=x<=360 | In one function: cos(x)==0 | So cos(\x90) = 0 | cos(\x90) = 0: principal value \x90 = 90\x9c | The others: 360\x9c minus it; add or take away 360\x9c | In the range: \x90 = 90, 270 | One turn: 0<=x<=360 | Critical values: [0,45,90,225,270,360] | Fails: 0<x<45 | Holds: 45<x<90 | Fails: 90<x<225 | Holds: 225<x<270 | Fails: 270<x<360
 No Solution | Every root in 0<=x<=(2*pi) | In one function: ((-2)+sin(x))==0 | So sin(\x90) = 2 | sin(\x90) = 2: no solution (sin is between -1 and 1)
@@ -349,7 +349,7 @@ e^(\x90)-ln((e^(\x90)+1))+C | = (((-1)*log(Abs((1+(E**x)))))+(E**x)) | Substitut
 \x87(\x86(\x90\xe5\xc2+4))\xb9(4\x90)+C | = ((-1/4)*(x**(-1))*((4+(x**2))**(1/2))) | Standard result (from x = a sec u or a sin u) | = \x87(\x86(\x90\xe5\xc2+4))\xb9(4\x90)+c
 (5)\xb9(2) | = (5/2) | Split where the inside of |..| is 0: x= 1 | For 0<x<1 | the function is (1+((-1)*x)) | F(x)= (x+((-1/2)*(x**2))) | Integral of this part= (1/2) | For 1<x<3 | the function is ((-1)+x) | F(x)= (((-1)*x)+((1/2)*(x**2))) | Integral of this part= 2 | Total= (5/2)
 4 | = 4 | Split where the inside of |..| is 0: x= pi | For 0<x<pi | the function is sin(x) | F(x)= ((-1)*cos(x)) | Integral of this part= 2 | For pi<x<(2*pi) | the function is ((-1)*sin(x)) | F(x)= cos(x) | Integral of this part= 2 | Total= 4
-\x87(7)\xb9(3) | = (-7/3) | Split where the inside of |..| is 0: x= 0 | For (-2)<x<0 | the function is ((-1)*(x**2)) | F(x)= ((-1/3)*(x**3)) | Integral of this part= (-8/3) | For 0<x<1 | the function is (x**2) | F(x)= ((1/3)*(x**3)) | Integral of this part= (1/3) | Total= (-7/3)
+\x87(7)\xb9(3) | = (-7/3) | area: Area (crosses at 0) = 3 | Split where the inside of |..| is 0: x= 0 | For (-2)<x<0 | the function is ((-1)*(x**2)) | F(x)= ((-1/3)*(x**3)) | Integral of this part= (-8/3) | For 0<x<1 | the function is (x**2) | F(x)= ((1/3)*(x**3)) | Integral of this part= (1/3) | Total= (-7/3) | Crosses the x-axis at x = 0 | So the area is in 2 parts: | [F(x)] from (\x872) to 0 = \x87(8)\xb9(3) | [F(x)] from 0 to 1 = (1)\xb9(3) | Area = |\x87(8)\xb9(3)| + (1)\xb9(3) = 3
 (46)\xb9(3) | = (46/3) | Split where the inside of |..| is 0: x= [(-2),2] | For (-3)<x<(-2) | the function is ((-4)+(x**2)) | F(x)= (((-4)*x)+((1/3)*(x**3))) | Integral of this part= (7/3) | For (-2)<x<2 | the function is (4+((-1)*(x**2))) | F(x)= ((4*x)+((-1/3)*(x**3))) | Integral of this part= (32/3) | For 2<x<3 | the function is ((-4)+(x**2)) | F(x)= (((-4)*x)+((1/3)*(x**3))) | Integral of this part= (7/3) | Total= (46/3)
 \xe6O | = pi | Standard result (from x = a sin u) | F(x)= ((2*asin(((1/2)*x)))+((1/2)*x*((4+((-1)*(x**2)))**(1/2)))) | F(2)-F(0)=(0+2((\xe6O)\xb9(2)))-(0+0) | F(b)-F(a)= pi
 (15+16ln(2))\xb9(32) | = ((15/32)+((1/2)*log(2))) | Identity: ((1/2)+((1/2)*cosh((2*x)))) | F(x)= (((1/2)*x)+((1/4)*sinh((2*x)))) | F(ln(2))-F(0)=((ln(2))\xb9(2)+(sinh(2ln(2)))\xb9(4))-(0+0) | F(b)-F(a)= ((15/32)+((1/2)*log(2)))
@@ -359,7 +359,7 @@ e^(\x90)-ln((e^(\x90)+1))+C | = (((-1)*log(Abs((1+(E**x)))))+(E**x)) | Substitut
 (\xe6O)\xb9(4) | = ((1/4)*pi) | \xe6\xbb(1)\xb9(a\xe5\xc2+u\xe5\xc2)du = (1)\xb9(a)arctan((u)\xb9(a)) | a = 2, u = \x90 | F(x)= ((1/2)*atan(((1/2)*x))) | As x\xe6\x9e\x7fS, F(x)\xe6\x9e ((1/4)*pi) | F(b)-F(a)= ((1/4)*pi)
 Diverges | Standard integral | F(x)= (E**x) | F(x) has no finite limit as x\xe6\x9e\x7fS
 ln(2) | = log(2) | Partial fractions: ((x**(-1))+((-1)*((1+x)**(-1)))) | F(x)= (log(Abs(x))+((-1)*log(Abs((1+x))))) | As x\xe6\x9e\x7fS, F(x)\xe6\x9e 0 | F(b)-F(a)= log(2)
-Math ERROR | The function is undefined between the limits
+Diverges | note: 1/\x90 is not defined at \x90=0 | (1)\xb9(\x90) is not defined at \x90=0 | F(x)= log(Abs(x)) | F(x) has no finite limit as x\xe6\x9e0
 2 | = 2 | From the values as x grows
 0 | = 0 | From the values as x grows
 Math ERROR | No finite limit

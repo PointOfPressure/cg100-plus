@@ -8,7 +8,7 @@ r"""V210KEYS: System > CG100+ > Shortcut Keys on Casio's own OS 02.20 in the emu
   - an off, a cold start: the keys stay; DEL held at ON: Casio's HOME
   - a damaged CUKEYS.BIN, one that names nothing or a cut add-in: the menu
   - this CG100+ with the loader and the image from before: the rows that can't work aren't there, TOOLS is the menu, leaving works
-Needs ~/dev/cu-loader-v210keys built (CU_KEYS) and the one before it (CU_V200, tests/v200boottest.py). PRIVATE: the flash stays out of the repo.
+Needs ~/dev/cu-loader-v210cubin built (CU_KEYS) and the one before it (CU_V200, tests/v200boottest.py). PRIVATE: the flash stays out of the repo.
     python3 tests/v210keysemutest.py [-v]"""
 import os, re, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -22,8 +22,8 @@ import emustore
 import v101emu as E
 import v200boottest as B
 V = '-v' in sys.argv
-CU = os.environ.get('CU_KEYS', os.path.expanduser('~/dev/cu-loader-v210keys'))
-IMG, MPM = CU + '/build/os-2.20-cu-876.bin', CU + '/build/mpm.bin'
+CU = os.environ.get('CU_KEYS', os.path.expanduser('~/dev/cu-loader-v210cubin'))
+IMG, MPM = CU + '/build/os-2.20-cu-876.bin', CU + '/build/cu.bin'
 G3A = os.path.abspath(E.NORMAL)
 ALL = 96                                                    # (the number of checks, for a run without the files)
 passed = total = 0

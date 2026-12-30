@@ -7,10 +7,10 @@
                   replaces the previous set, so an empty payload releases all
      type "shot": no payload; answer with a screenshot of what is on screen
      type "osshot": no payload; answer with the OS's screen buffer instead
-                  (the MPM menu as it was when the add-in was launched)
+                  (the add-in menu as it was at launch)
      types "putb", "putc", "pute", "putv": a file upload in chunks, in parts
                   when it's big (putrecv.c)
-     type "restart": leave the add-in with code 3; MPM then starts it again
+     type "restart": leave the add-in with code 3; the loader starts it again
                   (from storage, so a file sent with "put" takes effect)
      RIG1 (the TR's `rig`, cgos/tools/rig.py):
      type "ver": answers "ver 1 <add-in> <build>" (the build id is also in the
@@ -158,7 +158,7 @@ static void screenshot(void)
 
 /* The OS's own screen buffer (384 x 216 at 0xAC000000 on OS 02.00 and 02.20).
    Nothing touches it while an add-in runs, so it still holds the last screen
-   the OS world drew: the MPM menu the add-in was launched from. */
+   the OS world drew: the add-in menu it was launched from. */
 static void os_screenshot(void)
 {
     image_begin(384, 216);
@@ -201,7 +201,7 @@ bool put_io_running(char const *name)
 /* Saving a big add-in takes the OS a long while; reopening the USB link
    afterwards in the same run proved unreliable (the calculator never came
    back). So: close the link, save, note the result in PUTLAST.TXT and leave
-   with code 3; MPM starts the (new) add-in, which opens a fresh link, and
+   with code 3; the loader starts the (new) add-in, which opens a fresh link, and
    the laptop asks "putstat" for the result (or sends the next part). */
 static void put_end(void)
 {
@@ -301,7 +301,7 @@ void cg_remote_poll(void)
             if(h.size > 0)
                 usb_fxlink_drop_transaction();
             say("restarting");
-            leave();                 /* gint returns 3 to MPM, which starts us again */
+            leave();                 /* gint returns 3 to the loader, which starts us again */
         }
         else if(ours && !strncmp(h.type, "ver", 16)) {
             if(h.size > 0)

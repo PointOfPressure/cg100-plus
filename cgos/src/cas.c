@@ -22,7 +22,11 @@ cas_num_t *cas_nums;
 #define N cas_nodes
 #define K cas_kids
 #define Q cas_nums
+/* (NMAX, KMAX, QMAX: how far the store may be filled now. V210WRONG: the SPARE_* behind it are for writing only) */
 static int nn, nk, nq, NMAX, KMAX, QMAX;
+#define SPARE_N 500
+#define SPARE_K 1200
+#define SPARE_Q 200
 int cas_mem_hit;
 int cas_gen;                        /* PERF2: counts cas_reset()s: a kept cx is good while this is the same */                    /* PERF2: set (never cleared here) when the arena ran out: gt_exact_points redoes that point alone */
 int cas_error;
@@ -46,9 +50,9 @@ bool cas_init(int nodes, int kids, int nums)
     NMAX = nodes ? nodes : 12000;
     KMAX = kids ? kids : 30000;
     QMAX = nums ? nums : 4000;
-    N = part_malloc(NMAX * sizeof *N);
-    K = part_malloc(KMAX * sizeof *K);
-    Q = part_malloc(QMAX * sizeof *Q);
+    N = part_malloc((NMAX + SPARE_N) * sizeof *N);
+    K = part_malloc((KMAX + SPARE_K) * sizeof *K);
+    Q = part_malloc((QMAX + SPARE_Q) * sizeof *Q);
     if(!N || !K || !Q) { free(N); free(K); free(Q); N = NULL; ELOG(elog_error, "no memory for symbolic maths"); return false; }
     cas_reset();
     return true;
@@ -91,6 +95,7 @@ void cas_reset(void)
        expression that could not be read holds went wherever the memory said */
     N[0] = (cas_node_t){ .type = C_NUM };
     nn = 1; nk = 0; nq = 0;
+    cas_gaps_n = 0;
     cas_gen++;
     cas_error = CAS_OK;
     cas_why = NULL;
@@ -101,6 +106,21 @@ void cas_reset(void)
 /* V110FMMECH: what was built since the mark goes, except v: a long solution (letters in every value) filled the arena.
    v[] move down in place, parts before the wholes as they were made. No kept work rows may point there */
 cas_mark_t cas_mark(void) { return (cas_mark_t){ nn, nk, nq }; }
+/* V210WRONG: writing an expression makes numbers too (the 4 under e^(-4)'s bar). With the store full each of them came out
+   as 0, so e^4 was written as 1 and nothing said so. Writing has its own room behind the store, and gives back all it took */
+bool cas_lost;
+static int showing;
+cas_mark_t cas_show_begin(void)
+{
+    if(cas_error == CAS_MEMORY) cas_lost = true;        /* (what is written now came out of a full store: not to be trusted) */
+    if(!showing++) { NMAX += SPARE_N; KMAX += SPARE_K; QMAX += SPARE_Q; }
+    return cas_mark();
+}
+void cas_show_end(cas_mark_t m)
+{
+    nn = m.n; nk = m.k; nq = m.q;
+    if(!--showing) { NMAX -= SPARE_N; KMAX -= SPARE_K; QMAX -= SPARE_Q; }
+}
 static uint32_t *keep_bits;
 static int keep_from;
 static void keep_mark(cx x)
@@ -787,10 +807,92 @@ double cas_eval(cx a, double const *sv)
         int64_t p, q;
         /* an odd root of a negative number is real: (-8)^(1/3) = -2 */
         if(b < 0 && c_rational(CH(a, 1), &p, &q) && q % 2 == 1) return ((p % 2) ? -1 : 1) * pow(-b, e);
+        if(T(CH(a, 0)) == C_SYM && N[CH(a, 0)].sub == S_E) return exp(e);     /* V210WRONG: e's own rounding, e times over: e^45 was 10 last figures off */
         return pow(b, e); }
     case C_FN: return STOPPED() ? NAN : fn_eval(N[a].sub, cas_eval(CH(a, 0), sv));
     }
     return NAN;
+}
+
+/* V210WRONG: the value and, in *err, how far rounding can have moved it. A search for sign changes reads sinh x + cosh x at -19
+   as 1e8 - 1e8, some last figures of either sign: only a value that is larger than *err has a sign */
+#define ULP 1.2e-16
+double cas_eval_err(cx a, double const *sv, double *err)
+{
+    double v = 0, e = 0, u, eu;
+    switch(T(a)) {
+    case C_NUM: case C_FLT:
+        v = c_float(a);
+        *err = v == floor(v) ? 0 : fabs(v) * ULP;
+        return v;
+    case C_SYM:
+        v = cas_eval(a, sv);
+        *err = fabs(v) * ULP;
+        return v;
+    case C_ADD:
+        for(int i = 0; i < NC(a); i++) { v += cas_eval_err(CH(a, i), sv, &eu); e += eu + fabs(v) * ULP; }
+        *err = e;
+        return v;
+    case C_MUL:
+        v = 1;
+        for(int i = 0; i < NC(a); i++) {
+            u = cas_eval_err(CH(a, i), sv, &eu);
+            e = fabs(u) * e + fabs(v) * eu + e * eu;
+            v *= u;
+            e += fabs(v) * ULP;
+        }
+        *err = e;
+        return v;
+    case C_POW: {
+        double ep, p = cas_eval_err(CH(a, 1), sv, &ep), b = cas_eval_err(CH(a, 0), sv, &eu);
+        bool is_e = T(CH(a, 0)) == C_SYM && N[CH(a, 0)].sub == S_E;
+        v = cas_eval(a, sv);
+        if(is_e) e = 0;
+        else if(eu == 0) e = 0;
+        else if(fabs(b) > 2 * eu) e = fabs(v) * fabs(p) * eu / fabs(b) * 2;
+        else e = p > 0 ? pow(fabs(b) + eu, p) : INFINITY;
+        if(ep > 0) e += fabs(v) * ep * (is_e ? 1 : b ? fabs(log(fabs(b))) : 0);
+        *err = e + fabs(v) * 2 * ULP;
+        return v; }
+    case C_FN: {
+        double k = 1;                       /* how fast it changes there */
+        u = cas_eval_err(CH(a, 0), sv, &eu);
+        v = cas_eval(a, sv);
+        switch(N[a].sub) {
+        case F_TAN: k = 1 + v * v; break;
+        case F_ASIN: case F_ACOS: case F_ATANH: k = 1 / fmax(1 - u * u, sqrt(eu)); break;
+        case F_ACOSH: k = 1 / sqrt(fmax(u * u - 1, eu)); break;
+        case F_SINH: case F_COSH: k = cosh(u); break;
+        case F_LN: k = 1 / fabs(u); break;
+        case F_FACT: k = fabs(v) * 10; break;
+        }
+        *err = (eu ? k * eu : 0) + (N[a].sub == F_ABS ? 0 : fabs(v) * 2 * ULP);
+        return v; }
+    }
+    *err = 0;
+    return NAN;
+}
+int cas_sign_at(cx f, int s, double x)
+{
+    double sv[S_COUNT], e;
+    for(int i = 0; i < S_COUNT; i++) sv[i] = NAN;
+    sv[s] = x;
+    double v = cas_eval_err(f, sv, &e);
+    if(isnan(v)) return 2;
+    return isinf(v) || fabs(v) > 4 * e ? v > 0 ? 1 : -1 : 0;
+}
+/* the sign f has from a to b (not at the ends), read at several places: one place can be where it touches 0. 0: 0 all the way,
+   2: both signs, or no value somewhere */
+int cas_sign_between(cx f, int s, double a, double b)
+{
+    static double const part[] = { 0.5, 0.307, 0.711, 0.093, 0.887, 0.013, 0.989, 0.601 };
+    int r = 0;
+    for(int i = 0; i < (int)(sizeof part / sizeof *part); i++) {
+        int g = cas_sign_at(f, s, a + (b - a) * part[i]);
+        if(g == 2 || (g && r && g != r)) return 2;
+        if(g) r = g;
+    }
+    return r;
 }
 
 //--- Text out (Python / SymPy syntax) ------------------------------------------------------
@@ -926,6 +1028,46 @@ static char const *ps;
 static cx p_rel(void);
 static cx p_sum(void);
 
+/* V210WRONG: x^2/x = 0 was x=0 and e^(ln x) = -3 was x=-3: the tree is tidy as soon as it is read, and x and -3 look innocent. So a line
+   is read once more for its parts that can lack a value (1/x, ln x, an even root, tan x), and what the tree has lost of them is kept */
+cx cas_gaps[CAS_GAPS];
+int cas_gaps_n;
+static bool gap_on;
+static cx part(cx a)
+{
+    if(!gap_on || cas_error || cas_gaps_n >= CAS_GAPS) return a;
+    int64_t p, q;
+    if(T(a) == C_MUL || T(a) == C_ADD) { for(int i = 0; i < NC(a); i++) part(CH(a, i)); return a; }
+    if(!(T(a) == C_POW && c_rational(CH(a, 1), &p, &q) && (p < 0 || q % 2 == 0)) && !(T(a) == C_FN && (N[a].sub == F_LN || N[a].sub == F_TAN))) return a;
+    if(cas_main_symbol(a) < 0) return a;
+    for(int i = 0; i < cas_gaps_n; i++) if(!c_cmp(cas_gaps[i], a)) return a;
+    cas_gaps[cas_gaps_n++] = a;
+    return a;
+}
+static cx over(cx a, cx b) { if(gap_on) part(c_pow(b, MINUS1)); return c_div(a, b); }
+static bool has_part(cx f, cx a)
+{
+    if(!c_cmp(f, a)) return true;
+    if(T(f) == C_NUM || T(f) == C_FLT || T(f) == C_SYM) return false;
+    for(int i = 0; i < NC(f); i++) if(has_part(CH(f, i), a)) return true;
+    return false;
+}
+void cas_typed_gaps(char const *s, cx f)
+{
+    cas_gaps_n = 0;
+    if(!f || cas_error || strstr(s, "integ(") || strstr(s, "sigma(") || strstr(s, "sumseries(")) return;
+    int const nw = cas_work_n();
+    gap_on = true;
+    cas_parse_arg(&s);
+    gap_on = false;
+    if(cas_error) cas_error = 0, cas_gaps_n = 0;
+    cas_work_trim(nw);
+    if(T(f) == C_REL && T(CH(f, 0)) != C_REL) f = c_sub(CH(f, 0), CH(f, 1));        /* (x+1/x = 1/x is x = 0 to whatever solves it) */
+    int n = 0;
+    for(int i = 0; i < cas_gaps_n; i++) if(!has_part(f, cas_gaps[i])) cas_gaps[n++] = cas_gaps[i];
+    cas_gaps_n = n;
+}
+
 static bool unread;                 /* V200CRASH: what stopped the reading was the typing: 1/() is a Syntax ERROR, not 1/0 */
 static void syntax(void) { if(!cas_error) { cas_error = CAS_SYNTAX; unread = true; } }
 static cx read_all(void)
@@ -997,17 +1139,17 @@ static cx p_primary(void)
         if(eat(p_fns[i].name)) {
             cx a = p_rel();
             close_paren();
-            return c_fn(p_fns[i].f, a);
+            return part(c_fn(p_fns[i].f, a));
         }
-    if(eat("sqrt(")) { cx a = p_rel(); close_paren(); return c_sqrt(a); }
+    if(eat("sqrt(")) { cx a = p_rel(); close_paren(); return part(c_sqrt(a)); }
     if(eat("exp(")) { cx a = p_rel(); close_paren(); return c_pow(c_sym(S_E), a); }
-    if(eat("sec(")) { cx a = p_rel(); close_paren(); return c_pow(c_fn(F_COS, a), MINUS1); }
-    if(eat("cosec(")) { cx a = p_rel(); close_paren(); return c_pow(c_fn(F_SIN, a), MINUS1); }
-    if(eat("cot(")) { cx a = p_rel(); close_paren(); return c_div(c_fn(F_COS, a), c_fn(F_SIN, a)); }
+    if(eat("sec(")) { cx a = p_rel(); close_paren(); return part(c_pow(c_fn(F_COS, a), MINUS1)); }
+    if(eat("cosec(")) { cx a = p_rel(); close_paren(); return part(c_pow(c_fn(F_SIN, a), MINUS1)); }
+    if(eat("cot(")) { cx a = p_rel(); close_paren(); return over(c_fn(F_COS, a), c_fn(F_SIN, a)); }
     if(eat("sech(")) { cx a = p_rel(); close_paren(); return c_pow(c_fn(F_COSH, a), MINUS1); }     /* V200AQAFM */
-    if(eat("cosech(")) { cx a = p_rel(); close_paren(); return c_pow(c_fn(F_SINH, a), MINUS1); }
-    if(eat("coth(")) { cx a = p_rel(); close_paren(); return c_div(c_fn(F_COSH, a), c_fn(F_SINH, a)); }
-    if(eat("log(")) { cx a = p_rel(); close_paren(); return c_div(c_fn(F_LN, a), c_fn(F_LN, c_int(10))); }
+    if(eat("cosech(")) { cx a = p_rel(); close_paren(); return part(c_pow(c_fn(F_SINH, a), MINUS1)); }
+    if(eat("coth(")) { cx a = p_rel(); close_paren(); return over(c_fn(F_COSH, a), c_fn(F_SINH, a)); }
+    if(eat("log(")) { cx a = p_rel(); close_paren(); return c_div(part(c_fn(F_LN, a)), c_fn(F_LN, c_int(10))); }
     if(eat("logb(") || eat("root(")) {
         bool root = ps[-2] == 't';
         cx a = p_rel();
@@ -1015,8 +1157,8 @@ static cx p_primary(void)
         ps++;
         cx b = p_rel();
         close_paren();
-        if(root) return c_pow(b, c_pow(a, MINUS1));
-        return c_div(c_fn(F_LN, b), c_fn(F_LN, a));
+        if(root) return part(c_pow(b, c_pow(a, MINUS1)));
+        return over(part(c_fn(F_LN, b)), part(c_fn(F_LN, a)));
     }
     if(eat("integ(")) {
         /* AS2: Casio's integral template inside an equation (the integral from 1 to k of 2x+1 = 18): F(b) - F(a) */
@@ -1056,7 +1198,7 @@ static cx p_primary(void)
         ps++;
         cx c = p_rel();
         close_paren();
-        cx f = c_div(b, c);
+        cx f = over(b, c);
         return negative_lead(a) ? c_sub(a, f) : c_add(a, f);
     }
     if(eat("Ans")) return ans();
@@ -1114,7 +1256,7 @@ static cx p_power(void)
             else e2 = p_unary();
             e = c_pow(e, e2);
         }
-        return c_pow(b, e);
+        return part(c_pow(b, e));
     }
     return b;
 }
@@ -1146,7 +1288,7 @@ static cx p_term(void)
     cx v = p_implied();
     while(!cas_error) {
         if(*ps == '*') { ps++; v = c_mul(v, p_implied()); }
-        else if(*ps == '/') { ps++; v = c_div(v, p_implied()); }
+        else if(*ps == '/') { ps++; v = over(v, p_implied()); }
         else break;
     }
     return v;
@@ -1411,7 +1553,7 @@ char cas_letter(int s) { return cas_work_lower && !(cas_work_consts && s < 3) &&
 bool cas_work_radians;                  /* CRITCALCFIX: cas.h */
 void cas_work(char const *label, cx a)
 {
-    if(nwork >= CAS_WORK_MAX) return;
+    if(nwork >= CAS_WORK_MAX || cas_error == CAS_MEMORY) return;      /* (made out of a full store: a line that may not be true) */
     int i = 0;
     for(; label && label[i] && i < 71; i++) work[nwork].label[i] = label[i];
     work[nwork].label[i] = 0;
@@ -1422,7 +1564,7 @@ void cas_work(char const *label, cx a)
 /* UX4: a line written as taught (Casio text with the marks of cas.h), values in ref[] */
 void cas_work_text(char const *label, char const *txt, cx const *ref, int nref)
 {
-    if(nwork >= CAS_WORK_MAX) return;
+    if(nwork >= CAS_WORK_MAX || cas_error == CAS_MEMORY) return;
     cas_work(label, 0);
     int i = 0;
     for(; txt[i] && i < (int)sizeof work[0].txt - 1; i++) work[nwork - 1].txt[i] = txt[i];

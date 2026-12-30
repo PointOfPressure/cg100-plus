@@ -408,7 +408,8 @@ static void put_product_rt(int64_t k, cx *f, int n, recip_t const *rt, int nrt)
     int64_t p, q, bp, bq;
     if(k != 1 || (n == 0 && nrt == 0)) put_int(k);
     /* EDXALG: a number put in for a letter (as is): 9 x 1/9 and 3 x (-5), not 91 (its bottom lost) and 3-5 */
-    for(int i = 0, any = k != 1; i < n; i++) {
+    int any = k != 1;
+    for(int i = 0; i < n; i++) {
         if(c_type(f[i]) != C_NUM || !c_rational(f[i], &p, &q)) continue;
         if(!any && p == 1 && q == 1 && n > 1) { for(int j = i; j + 1 < n; j++) f[j] = f[j + 1]; n--; i--; any = 0; continue; }     /* cos(pi /2), not cos(1pi /2) */
         if(any) str("\xa9");
@@ -422,7 +423,7 @@ static void put_product_rt(int64_t k, cx *f, int n, recip_t const *rt, int nrt)
     }
     /* NOV0FIX3: 2×9^(5/2), not 29^(5/2); V1SOLVE2: always (3×2^(2t) read as 32^(2t), Parametric Curve's
        dy/dx), but not before a root of a number (3√2) */
-    if(k != 1 && (n || nrt)) {
+    if(any && (n || nrt)) {                 /* V210WRONG: and after a 0 or 1 put in: 0×1^4, not 01^4 */
         for(int i = 0; i < n; i++)
             if(c_type(f[i]) == C_NUM) { str("\xa9"); break; }
             else if(c_type(f[i]) == C_POW && c_type(c_arg(f[i], 0)) == C_NUM
@@ -430,10 +431,11 @@ static void put_product_rt(int64_t k, cx *f, int n, recip_t const *rt, int nrt)
     }
     /* square roots of numbers: one root of their product */
     int64_t rad = 1;
+    bool root = false;
     for(int i = 0; i < n; i++)
         if(c_type(f[i]) == C_POW && c_rational(c_arg(f[i], 0), &bp, &bq) && c_rational(c_arg(f[i], 1), &p, &q)
-           && p == 1 && q == 2 && bq == 1 && rad < 1000000 && !__builtin_mul_overflow(rad, bp, &p)) { rad = p; f[i] = 0; }
-    if(rad > 1) { m2_insert_sqrt(C); put_int(rad); m2_right(C); }
+           && p == 1 && q == 2 && bq == 1 && rad < 1000000 && !__builtin_mul_overflow(rad, bp, &p)) { rad = p; f[i] = 0; root = true; }
+    if(root) {                              /* (√1 and √0 too, as put in: -1+√1 lost its √1) */ m2_insert_sqrt(C); put_int(rad); m2_right(C); }
     /* and so are cube roots and on, when there are two or more: 2x the cube root of 15, not of 3 times of 5 */
     for(int ix = 3; ix <= 6 && !cas_show_asis; ix++) {
         int64_t in = 1;
@@ -456,7 +458,7 @@ static void put_product_rt(int64_t k, cx *f, int n, recip_t const *rt, int nrt)
         for(int i = 0; i < n; i++)
             if(f[i] && rank(f[i]) == r) {
                 /* EDXCALC: 8×4.5 as substituted, not 84.5 (a fraction or whole number: above) */
-                if(c_type(f[i]) == C_FLT && k != 1) str("\xa9");
+                if(c_type(f[i]) == C_FLT && any) str("\xa9");
                 put_factor(f[i]);
             }
     }
@@ -905,9 +907,11 @@ void cas_show(cx a, expr_t *out)
     cursor_t c = { out, 0 };
     m2_clear(out);
     C = &c;
+    cas_mark_t m = cas_show_begin();
     if(cas_show_recip) a = recip_tidy(a);       /* V1TRIG */
     bool ix = cas_show_index;
     if(cas_index_on && cas_index_on()) cas_show_index = true;     /* V101INDEX: the setting (with + on) */
     show(a);
     cas_show_index = ix;
+    cas_show_end(m);
 }

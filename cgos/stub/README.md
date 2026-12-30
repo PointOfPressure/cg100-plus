@@ -6,7 +6,7 @@
 
 | | **A: a stub in the file** | B: the loader unpacks | C: pages unpacked when they are first used | D: a small core that opens the rest as a part |
 |---|---|---|---|---|
-| asks of people | **nothing: copy the file** | a new loader (`mpm.bin`) first; with an old one the new core does not start | nothing | nothing |
+| asks of people | **nothing: copy the file** | a new loader first; with an old one the new core does not start | nothing | nothing |
 | what runs | **the same image, byte for byte** | the same image | the same image, but a fault may unpack 64 KB in the middle of a frame or an interrupt | another program: every call across the cut is a stub |
 | the first screen | all is unpacked before it | the same | the soonest | sooner than A |
 | a damaged file | **the stub sees it and says so** | the loader says so | seen when the page is needed: too late to say anything | as parts now |
@@ -16,9 +16,12 @@ A: nobody has to renew the loader, and the unpacking is over before the core's f
 
 ## What the stub does
 
-The loader (Casio Unlocked's, and the MPM before it) copies all of the file behind its 0x7000 bytes of header to RAM, so that it ends below 0x8C7F0000 and begins
+The loader (every one of Casio Unlocked's since 0.5) copies all of the file behind its 0x7000 bytes of header to RAM, so that it ends below 0x8C7F0000 and begins
 on 64 KiB, maps it at 0x00300000 and jumps there with a list of tags. Tag 0x11 is where the copy begins: free RAM ends there.
 
+0. It looks at what started it (`message.c`: `copied()`): the add-in signature, the list, a copy of the file in RAM that begins with these same bytes, and later, in RAM (`main.c`: `mapped()`),
+   that all of the copy is mapped 64 KiB by 64 KiB. Anything else could only crash: CASIO's own way of starting an add-in, or another menu that maps the file where it lies. Then it says so, below.
+   What is looked at is what the stub needs, never whose loader it is: one that does all this starts CG100+.
 1. It copies itself to the start of free RAM (0x8C200000), past the caches, and goes on there, without the page table.
 2. It works out where the loader would have put the whole image, and copies the last packed blocks, which the unpacked bytes would run over, behind itself.
 3. Block by block (64 KiB unpacked): the sum of its packed bytes, then `unlzw.S`. A block with another sum is never unpacked.
@@ -28,6 +31,9 @@ So the core cannot tell, and what is true of the image (its limit, `lib/codemap.
 
 A file that was cut off or damaged: a message on the screen, drawn by the stub itself (it calls no function of the OS, so it is the same in every version of it), and AC goes
 back to where CG100+ was started from.
+
+**Started by something that can't run it:** "CG100+ needs Casio Unlocked", where to get it, and any key goes back. It is drawn where the file lies, before anything is copied or any memory of
+somebody else's is written, so `message.c` may name no address of its own (`tools/packcore.py` looks). The OS sees nothing of the key that leaves it.
 
 The marks that programs look for in the file (`CGBUILD:`, `CGSET:`, `CU-MYFILES 1`) are in the stub as plain text. The header, with its icons and name, is as it was; the lengths in it are the packed file's.
 `tools/packcore.py` packs (`build.sh` calls it; the add-in as it was linked stays at `cgos/build-cg/CGOS.g3a`), and unpacks for whoever wants to look inside.

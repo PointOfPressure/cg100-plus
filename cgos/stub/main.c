@@ -1,9 +1,6 @@
 /* V210PACK: what the stub does (README.md). No variables, no library, no call of the OS */
-#include <stdint.h>
-typedef uint32_t u32;
-#define P(a) ((void *)(uintptr_t)(a))
-#define REG(a) (*(volatile u32 *)P(a))
-#define ALWAYS static inline __attribute__((always_inline))
+#include "stub.h"
+#include "message.h"            /* packcore.py: the pictures */
 
 /* packcore.py writes this, the table behind the stub, and the marks behind that */
 extern struct {
@@ -27,51 +24,19 @@ static u32 sum(u32 const *w, u32 n)
     return s;
 }
 
-/* ---- the message ---------------------------------------------------------------------------------- */
-#define PORT (*(volatile uint16_t *)0xb4000000)
-#define RS   (*(volatile uint8_t *)0xa405013c)          /* bit 4: 0 a command, 1 data */
-#define EN2  (*(volatile uint8_t *)0xa4050138)          /* bit 4: the backlight's upper range */
-#define KEYS (*(volatile uint16_t *)0xa44b0000)         /* bit 0: AC */
-#define sync() __asm__ volatile("synco" ::: "memory")
-#include "message.h"            /* packcore.py: MSG_W, MSG_H, msg[]: a bit a pixel */
-
-static void command(int c) { RS &= (uint8_t)~0x10; sync(); PORT = (uint16_t)c; sync(); RS |= 0x10; sync(); }
-static void data(int v) { PORT = (uint16_t)v; sync(); }
-static void range(int c, int a, int b) { command(c); data(a >> 8); data(a & 255); data(b >> 8); data(b & 255); }
-static void set(int c, int v) { command(c); data(v); }
-static void rest(int n) { while(n--) (void)KEYS; }      /* (a read of a key register takes some 100 ns at least) */
-
-/* gint's r61524_start_frame and the OS's backlight level 2 (lib/backlight.c), for both kinds of panel */
-static __attribute__((noinline)) void message(void)
+/* ---- the work --------------------------------------------------------------------------------------- */
+/* Is the add-in's address space the copy, 64 KiB by 64 KiB, as far as the image will go? Every loader of ours maps all of it before it starts one; the
+   page table's entries are all that remap() below can move. Runs at its uncached address, as that does */
+int mapped(u32 file, u32 bytes)
 {
-    command(0xda);
-    (void)PORT;
-    int id = PORT & 255;
-    if(id == 50 || id == 82) {
-        range(0x2a, 0, 395);
-        range(0x2b, 0, 223);
-        command(0x2c);
+    for(u32 a = 0; a < bytes; a += 0x10000) {
+        int i = 0;
+        while((REG(0xf6000000 | i << 8) & 0xffff0100) != 0x00300100 + a || (REG(0xf7000000 | i << 8) & 0x1fff0190) != ((file + a) & 0x1fff0000) + 0x180)
+            if(++i == 64) return 0;
     }
-    else {
-        set(0x210, 0); set(0x211, 395); set(0x212, 0); set(0x213, 223);
-        set(0x200, 0); set(0x201, 0);
-        command(0x202);
-    }
-    for(int y = 0; y < 224; y++)
-        for(int x = 0; x < 396; x++) {
-            unsigned a = (unsigned)(x - (396 - MSG_W) / 2), b = (unsigned)(y - (224 - MSG_H) / 2);
-            PORT = a < MSG_W && b < MSG_H && msg[b * (MSG_W / 8) + (a >> 3)] >> (7 - (a & 7)) & 1 ? 0xffff : 0;
-        }
-    sync();
-    EN2 &= (uint8_t)~0x10;
-    if(id == 50 || id == 82) set(0x51, 0x78);
-    else set(0x5a1, 0x78);
-    /* AC, and up again: the press is not for what comes next. Nobody there: on after some minutes, or it would stay lit until the battery is flat */
-    for(int i = 0; i < 6000 && !(KEYS & 1); i++) rest(100000);
-    while(KEYS & 1) rest(1000);
+    return 1;
 }
 
-/* ---- the work --------------------------------------------------------------------------------------- */
 /* file: where the loader put it. Returns how far below that the image begins (it is there now), or -1: the file isn't whole */
 int unpack(u32 file, u32 *tags)
 {
@@ -82,9 +47,10 @@ int unpack(u32 file, u32 *tags)
     u32 s = 0;
     if(ok) for(u32 const *w = P(stub); w < (u32 const *)P(spare); w++) s += *w;
     ok = ok && s - head.sum == head.sum;
-    if(!ok) { message(); return -1; }
-
     u32 image = (end - head.image) & ~0xffffu;
+    if(end < 0x8c770000 || (ok && !((int (*)(u32, u32))P((u32)(uintptr_t)mapped + 0x20000000))(file, end - image))) { message(&needs, 1); return -1; }
+    if(!ok) { message(&damaged, 0); return -1; }
+
     uint8_t *out = P(image);
     /* the last blocks out of the way of what the ones before them become */
     u32 const *w = P(file + blocks[head.late].at);
@@ -92,7 +58,7 @@ int unpack(u32 file, u32 *tags)
     late = spare - blocks[head.late].at;
     for(u32 i = 0; i < head.n; i++) {
         void const *z = P((i < head.late ? file : late) + blocks[i].at);
-        if(sum(z, (blocks[i].len + 3) / 4) != blocks[i].sum) { message(); return -1; }
+        if(sum(z, (blocks[i].len + 3) / 4) != blocks[i].sum) { message(&damaged, 0); return -1; }
         out = unlzw(out, z);
     }
     for(u32 a = image; a < end; a += 32) __asm__ volatile("ocbwb @%0" :: "r"(a) : "memory");

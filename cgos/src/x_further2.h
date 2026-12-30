@@ -5,6 +5,13 @@
 //--- Polar curves --------------------------------------------------------------------------
 
 static double pol_at(cx f, double t) { double v[S_COUNT]; for(int i = 0; i < S_COUNT; i++) v[i] = i < 26 ? 1 : NAN; v[S_THETA] = t; return cas_eval(f, v); }
+/* V210WRONG: f between two of its zeros: its value furthest from 0 at five places (the middle alone can be where it touches 0) */
+static double pol_mid(cx f, double p, double q)
+{
+    double r = 0;
+    for(int i = 1; i < 6; i++) { double v = pol_at(f, p + (q - p) * i / 6.1); if(fabs(v) > fabs(r)) r = v; }
+    return r;
+}
 /* the angles in lo..hi where f is 0, exact in pi where they are; n */
 static int pol_zeros(cx f, double lo, double hi, double *o, int max)
 {
@@ -165,7 +172,7 @@ static bool pol_square(cx f, double L, double H)
     head("Where there is a curve: r" SQ GE "0");
     for(int i = 0; i <= n; i++) {
         double p = i ? z[i - 1] : L, q = i < n ? z[i] : H;
-        if(q - p < 1e-6 || pol_at(f, (p + q) / 2) <= 0) continue;
+        if(q - p < 1e-6 || pol_mid(f, p, q) <= 0) continue;
         fw(R0 "\x10" THETA "\x10" R1, fangle(p), fangle(q));
         ns++;
         if(one < 0 && i && i < n) one = i;
@@ -266,7 +273,7 @@ static bool t_fpolar(A)
             double e = (H - L) * 1e-3;
             for(int i = 0; i <= n; i++) {       /* r < 0: the inner loop */
                 double p = i ? z[i - 1] : L, q = i < n ? z[i] : H;
-                if(q - p < 2 * e || pol_at(f, (p + q) / 2) >= 0) continue;
+                if(q - p < 2 * e || pol_mid(f, p, q) >= 0) continue;
                 if(!neg) fl(rose ? "r<0 here (a broken line, if asked for):" : "r<0 is the inner loop:");
                 neg = true;
                 fw(R0 " < " THETA " < " R1, fangle(p), fangle(q));
@@ -314,7 +321,7 @@ static bool t_fpolar(A)
         }
         int n = pol_zeros(f, L, H, z, 12);
         for(int i = 0; i + 1 < n; i++) {
-            if(pol_at(f, (z[i] + z[i + 1]) / 2) <= 0 || (n == 2 && z[0] - L < 1e-9 && H - z[1] < 1e-9)) continue;
+            if(pol_mid(f, z[i], z[i + 1]) <= 0 || (n == 2 && z[0] - L < 1e-9 && H - z[1] < 1e-9)) continue;
             cx p = fangle(z[i]), q = fangle(z[i + 1]);
             if(c_type(p) != C_FLT && c_type(q) != C_FLT) pol_area(r2, G, p, q, "Area of one loop: from r=0 to r=0", "One loop=");
             break;
@@ -323,7 +330,7 @@ static bool t_fpolar(A)
     if(!sq && G && !rose) {                 /* the loop where r < 0, and the region between the two loops */
         int n = pol_zeros(f, L, H, z, 12);
         for(int i = 0; i + 1 < n && H - L > 6.28; i++) {
-            if(pol_at(f, (z[i] + z[i + 1]) / 2) >= 0) continue;
+            if(pol_mid(f, z[i], z[i + 1]) >= 0) continue;
             cx p = fangle(z[i]), q = fangle(z[i + 1]);
             if(c_type(p) == C_FLT || c_type(q) == C_FLT) break;
             fl("(that counts the inner loop twice)");

@@ -237,7 +237,9 @@ static bool undefined_at(cx f, int s, cx x, cx k)
     cx why = 0;
     int r = undef_walk(f, s, x, k, &why);
     if(!r) return false;
-    cas_work("Rejected (undefined):", c_rel(R_EQ, c_sym(s), x));
+    cx const is = c_rel(R_EQ, c_sym(s), x);
+    for(int i = 0; i < cas_work_n(); i++) if(!strcmp(cas_work_label(i), "Rejected (undefined):") && cas_work_expr(i) && !c_cmp(cas_work_expr(i), is)) return true;      /* (said once) */
+    cas_work("Rejected (undefined):", is);
     cas_work(undef_what[r], why);
     return true;
 }
@@ -245,7 +247,44 @@ static bool undefined_at(cx f, int s, cx x, cx k)
 bool cas_undefined_at(cx f, int s, cx x)
 {
     if(c_type(f) == C_REL) f = c_sub(c_arg(f, 0), c_arg(f, 1));
-    return undefined_at(f, s, x, cas_angle_unit ? c_div(c_sym(S_PI), cas_trig_half()) : 0);
+    cx const k = cas_angle_unit ? c_div(c_sym(S_PI), cas_trig_half()) : 0;
+    for(int i = 0; i < cas_gaps_n; i++) if(undefined_at(cas_gaps[i], s, x, k)) return true;       /* V210WRONG: (x^2-4)/(x-2) as typed */
+    return undefined_at(f, s, x, k);
+}
+/* where between lo and hi a bottom in a is 0, or 0 (each by itself: in 6/(9-x)+6/(x-9) the two poles are gone together) */
+static cx gap_near(cx a, int s, double lo, double hi)
+{
+    if(c_free_of(a, s)) return 0;
+    int64_t p, q;
+    if(c_type(a) == C_POW && c_rational(c_arg(a, 1), &p, &q) && p < 0 && cas_undefined_in(cas_trig_radians(c_pow(c_arg(a, 0), c_int(-1))), s, lo, hi) && cas_int_at) return cas_int_at;
+    for(int i = 0; i < c_n(a); i++) { cx r = gap_near(c_arg(a, i), s, lo, hi); if(r) return r; }
+    return 0;
+}
+/* V210WRONG: the roots r of eq that both sides have a value at, as typed: x=0 is no root of x^2/x = 0. Of a root found as a decimal also: is a place
+   without a value beside it, that f runs into 0 at? 6/(9-x)+6/(x-9) = 9-x gave 9.000000017. Each one left out is said with its reason */
+cx cas_typed_roots(cx r, cx eq, int s)
+{
+    if(!r || cas_error || c_type(r) != C_LIST || !c_n(r) || c_n(r) > 64 || c_type(eq) != C_REL) return r;
+    cx const f = c_sub(c_arg(eq, 0), c_arg(eq, 1)), g = cas_trig_radians(f);
+    cx keep[64];
+    int k = 0, e0 = cas_error;
+    for(int i = 0; i < c_n(r); i++) {
+        cx x = c_arg(r, i);
+        double const v = c_type(x) == C_REL ? NAN : cas_eval(x, NULL);
+        if(!isfinite(v) || !c_free_of(x, S_I)) { keep[k++] = x; continue; }
+        if(c_type(x) == C_FLT) {
+            double const d = 1e-6 * (1 + fabs(v)), h = 1e-4 * (1 + fabs(v));
+            cx near = 0;
+            for(int j = -1; j < cas_gaps_n && !near; j++) near = gap_near(j < 0 ? f : cas_gaps[j], s, v - d, v + d);
+            cas_error = e0;
+            /* (1/(x-2) = 10^8 is near one too: there f is far from 0 on both sides) */
+            if(near && !(fabs(F(g, s, v - h)) < 1) && !(fabs(F(g, s, v + h)) < 1)) near = 0;
+            if(near) x = near;
+        }
+        if(!cas_undefined_at(f, s, x)) keep[k++] = c_arg(r, i);
+        cas_error = e0;
+    }
+    return k == c_n(r) ? r : c_list(keep, k);
 }
 
 /* UX4: the equation in one function of one angle: as it is, else after the double angle formulae
@@ -820,8 +859,10 @@ static bool r_method(cx f, int s, cx half, cx *K, cx *val)
     return true;
 }
 
+bool cas_trig_flat;
 cx cas_trigsolve(cx eq, int s, cx lo, cx hi, cx half)
 {
+    cas_trig_flat = false;
     cx f = eq;
     if(c_type(eq) == C_REL) {
         if(c_kind(eq) != R_EQ) return 0;
@@ -840,7 +881,12 @@ cx cas_trigsolve(cx eq, int s, cx lo, cx hi, cx half)
     /* PERF2: the scan below visits the same points as the scale loop: their values are kept
        (the same numbers, so the same roots; computed again if there is no room) */
     double *seen = malloc((STEPS + 1) * sizeof *seen);
-    #define ADD(x) do { double x_ = (x); bool d_ = false; for(int i_ = 0; i_ < nr; i_++) if(fabs(roots[i_] - x_) < h) d_ = true; \
+    /* V210WRONG: only what is a root (cas_sure_root): near one that only touches 0, every place looks like it */
+    double zl = NAN, zh = NAN, out_ = 1e-9 * (1 + fabs(a) + fabs(b));
+    #define ADD(x) do { double x_ = (x); bool d_ = x_ > zl && x_ < zh; \
+                        if(!d_ && !cas_sure_root(f, s, &x_, &zl, &zh)) d_ = true; \
+                        if(x_ < a - out_ || x_ > b + out_) d_ = true; \
+                        for(int i_ = 0; i_ < nr; i_++) if(fabs(roots[i_] - x_) < h) d_ = true; \
                         if(!d_ && nr < MAXR) roots[nr++] = x_; } while(0)
     double scale_f = 0;
     for(int i = 0; i <= STEPS && (i & 15 || !cas_stopped()); i++) { double v = F(f, s, a + i * h); if(seen) seen[i] = v; if(isfinite(v)) scale_f += fmin(fabs(v), 100); }
@@ -848,12 +894,21 @@ cx cas_trigsolve(cx eq, int s, cx lo, cx hi, cx half)
     double tiny = 1e-9 * (1 + scale_f);
     if(isfinite(pv) && fabs(pv) < tiny) ADD(a);
     double ppv = NAN;
+    int flat = 0;
     for(int i = 1; i <= STEPS && (i & 15 || !cas_stopped()); i++) {
         double x = (i == STEPS) ? b : a + i * h, v = seen && i < STEPS ? seen[i] : F(f, s, x);
+        if(fabs(v) < 1e-12 * (1 + scale_f) && cas_sign_at(f, s, x) == 0) flat++; else flat = 0;
+        if(flat == 20 && cas_has_abs(f, s)) {       /* |sin x| = sin x: true all the way from 0 to 180 */
+            free(seen);
+            cas_trig_flat = true;
+            return 0;
+        }
         if(isfinite(v) && isfinite(pv) && ((pv < 0 && v > 0) || (pv > 0 && v < 0))) {
             double l = px, r = x, lv = pv;
             for(int k = 0; k < 80; k++) {
-                double m = 0.5 * (l + r), mv = F(f, s, m);
+                double m = 0.5 * (l + r);
+                if(m == l || m == r) break;     /* (no number between them: nothing would change any more) */
+                double mv = F(f, s, m);
                 if(!isfinite(mv)) break;
                 if((lv < 0) == (mv < 0)) { l = m; lv = mv; } else r = m;
             }
@@ -987,11 +1042,25 @@ cx cas_trigsolve(cx eq, int s, cx lo, cx hi, cx half)
     int w0 = cas_work_n();
     for(int i = 0; i < nr; i++) {
         hit_k = -1;
+        cas_mark_t const mi = cas_mark();
+        int const nl = nlogged;
         cx x = exact_root(fx, s, roots[i], ks, nk, radians, tiny);
         if(!x && fx != f) { hit_k = -1; x = exact_root(f, s, roots[i], ks, nk, radians, tiny); }
         if(x && !radians && c_type(x) != C_NUM) x = 0;     /* degrees: exact only when rational */
         cx r = x ? x : c_flt(roots[i]);
-        if(undefined_at(f0, s, r, k0)) { cas_work_trim(w0); rej[nrej++] = r; continue; }   /* UX3: sin 360 = 0 exactly: cosec undefined */
+        bool const un = undefined_at(f0, s, r, k0);
+        if(un) cas_work_trim(w0);
+        {   /* V210WRONG: only the root stays of what finding it took: twelve of them filled the store (tan(3x)^2 = 2) */
+            cx kv[4] = { r };
+            int n = 1;
+            if(nlogged > nl) { kv[1] = logged[nl][0]; kv[2] = logged[nl][1]; kv[3] = logged_base[nl]; n = 4; }
+            if(nlogged <= nl + 1) {
+                cas_keep(mi, kv, n);
+                r = kv[0];
+                if(n == 4) { logged[nl][0] = kv[1]; logged[nl][1] = kv[2]; logged_base[nl] = kv[3]; }
+            }
+        }
+        if(un) { rej[nrej++] = r; continue; }       /* UX3: sin 360 = 0 exactly: cosec undefined */
         from[no] = hit_k;
         out[no++] = r;
     }
@@ -1042,12 +1111,15 @@ cx cas_trigsolve(cx eq, int s, cx lo, cx hi, cx half)
                     if(m && !c_has_float(m) && c_type(m) != C_NUM) {
                         /* V101WORK: from the principal value exactly, when that is shorter (\xe6\x4f/4, not acos(1/(2+\x86 2)+..)) */
                         int e1 = cas_error;
+                        cas_mark_t const mx = cas_mark();
                         cx Hc = radians ? c_sym(S_PI) : half, perc = c_mul(c_int(fk == F_TAN ? 1 : 2), Hc);
                         cx cc = c == 0 ? bu : fk == F_SIN ? c_sub(Hc, bu) : c_neg(bu);
                         cx xe = cas_simplify(c_div(c_sub(c_add(cc, c_mul(c_int((int64_t)n), perc)), b), a));
                         if(xe && !cas_error && (radians || c_type(xe) == C_NUM) && fabs(cas_eval(xe, NULL) - x) < 1e-9 * (1 + fabs(x))
                            && tlen_v101(xe) < tlen_v101(m)) out[mo] = m = xe;
                         cas_error = e1;
+                        cas_keep(mx, &m, 1);                /* (as above) */
+                        out[mo] = m;
                     }
                     if(m) {
                         bool dup = false;

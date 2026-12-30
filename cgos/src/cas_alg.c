@@ -1108,6 +1108,61 @@ cx cas_snap_root(cx f, int s, double x)
     return c_flt(x);
 }
 
+/* V210WRONG: x is where a search saw f change its sign, touch 0 or be 0. Is f really 0 there? Rounding alone changes signs too:
+   sinh x + cosh x at -19 is 1e8 - 1e8. False: no root, or none that can be told from rounding.
+   Where f is flat (a root twice over or more) there is a stretch, *lo to *hi, in which rounding hides its sign, and the search
+   stops anywhere in it: 180.0025 for cos x = -1. The root is then where the first derivative that changes its sign there does:
+   *x is moved to it. *lo, *hi: the search need not look between them again */
+bool cas_sure_root(cx f, int s, double *x, double *lo, double *hi)
+{
+    enum { DEEP = 7 };
+    /* 0 itself, not 2E-16 beside it: tan^2(3x) is 4E-31 there, and all of that is more than rounding */
+    if(*x && fabs(*x) < 1e-9 && !cas_sign_at(f, s, 0)) *x = 0;
+    double const u = 1 + fabs(*x), x0 = *x;
+    int l = 0, r = 0;
+    double d = 1e-10 * u;
+    *lo = *hi = x0;
+    for(; d < fmax(1e-2 * u, cas_angle_unit ? 1 : 0); d *= 4) {     /* outwards until f has a sign on both sides */
+        if(!l) { l = cas_sign_at(f, s, x0 - d); *lo = x0 - d; }
+        if(!r) { r = cas_sign_at(f, s, x0 + d); *hi = x0 + d; }
+        if(l && r) break;
+    }
+    if(l == 2 || r == 2) return cas_sign_at(f, s, x0) == 0;     /* an end of where it has values */
+    if(!l || !r) return false;
+    if(l != r && *hi - *lo < 1e-7 * u) return true;             /* it goes straight through */
+    if(l == r) { *lo = fmin(*lo, x0 - 1e-6 * u); *hi = fmax(*hi, x0 + 1e-6 * u); }   /* (the search found where it touches to half its figures) */
+    cx g[DEEP];
+    cas_mark_t m0 = cas_mark();
+    int e0 = cas_error, nw = cas_work_n();
+    bool ok = false;
+    g[0] = f;
+    for(int k = 1; k < DEEP && !ok; k++) {
+        g[k] = cas_diff(g[k - 1], s);
+        if(cas_error || !g[k]) break;
+        double a = *lo, b = *hi;
+        int ga = cas_sign_at(g[k], s, a), gb = cas_sign_at(g[k], s, b);
+        if(ga == 2 || gb == 2 || !ga || !gb || ga == gb) continue;
+        for(int i = 0; i < 90 && a < b; i++) {
+            double m = (a + b) / 2, v = nval(g[k], s, m);
+            if(v == 0) { a = b = m; break; }
+            if((v < 0) == (ga < 0)) a = m; else b = m;
+        }
+        double c = (a + b) / 2;
+        if(fabs(c) < 1e-9 && *lo < 0 && *hi > 0 && !cas_sign_at(f, s, 0)) c = 0;
+        cx next = cas_diff(g[k], s);
+        if(cas_error || !next) break;
+        if(!cas_sign_at(next, s, c)) continue;  /* flat as well: a later one says where */
+        ok = true;
+        for(int j = 0; j < k && ok; j++) if(cas_sign_at(g[j], s, c)) ok = false;
+        if(ok) *x = c;
+        break;
+    }
+    cas_error = e0;
+    cas_work_trim(nw);
+    cas_keep(m0, NULL, 0);
+    return ok || l != r;
+}
+
 /* Every real root of eq found by sign changes for x from about -1500 to 1500
    (close steps near 0, wider further out), each exact where p/q or a square
    root fits exactly, else a decimal (cas_solve_approx() then says so).
@@ -1130,6 +1185,15 @@ cx cas_solve_numeric(cx eq, int s)
     for(int q = 0; q < S_PI; q++) if(q != s && !c_free_of(f, q)) return 0;
     if(c_free_of(f, s)) return 0;
     cx g = scan_hi > scan_lo ? f : cas_trig_radians(f);
+    {   /* V210WRONG: cosh x - sinh x is e^-x, and not the difference of two numbers of 1e16 */
+        bool ch = false;
+        int e0 = cas_error;
+        cx h = hyp_exp(g, s, &ch);
+        if(ch && !cas_error) h = cas_expand(h);
+        if(ch && h && !cas_error && !c_free_of(h, s)) g = h;
+        cas_error = e0;
+    }
+    double seen_lo = NAN, seen_hi = NAN;
     cx out[MAXSOL];
     int no = 0;
     double px = 0, pv = NAN, ppx = 0, ppv = NAN;
@@ -1202,6 +1266,8 @@ cx cas_solve_numeric(cx eq, int s)
                 }
             }
         }
+        if(hit && root > seen_lo && root < seen_hi) hit = false;        /* the same flat stretch */
+        if(hit) hit = cas_sure_root(g, s, &root, &seen_lo, &seen_hi);
         if(hit) {
             cx c = cas_snap_root(f, s, root);
             if(cas_undefined_at(f, s, c)) { ppx = px; ppv = pv; px = x; pv = v; continue; }     /* UX3: a bottom is 0 there (exact test) */

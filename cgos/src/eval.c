@@ -165,12 +165,24 @@ static value_t cplx(double re, double im)
     return v;
 }
 
+/* V210WRONG: a part of a complex answer that came from terms of size s: 0 only where they cancel to their last figures, as in Casio's
+   15 (i^3-like powers), never because it is small: |(0.0000001+0.0000001i)^2| was 0; a whole number but for them is that number */
+static double cx_tidy(double r, double s)
+{
+    double const n = round(r);
+    if(fabs(r) < 4e-15 * s) return 0;
+    return n != 0 && fabs(r - n) < 1e-15 * s ? n : r;
+}
+
+/* a^b: e^b by exp (pow keeps e's own rounding b times: e^45 lost its last figures) */
+static double r_pow(double a, double b) { return a == M_E ? exp(b) : pow(a, b); }
+
 static value_t v_add(value_t a, value_t b)
 {
     if(a.kind == EVK_LIST || b.kind == EVK_LIST) return lst_op('+', a, b);       /* LST1 */
     if(a.kind || b.kind) return mat_add(a, b);
     value_t r = inexact(a.d + b.d);
-    if(a.im || b.im) return cplx(a.d + b.d, a.im + b.im);
+    if(a.im || b.im) return cplx(cx_tidy(a.d + b.d, fabs(a.d) + fabs(b.d)), cx_tidy(a.im + b.im, fabs(a.im) + fabs(b.im)));
     if(!a.exact || !b.exact) return r;
     r = a;
     r.d = a.d + b.d;
@@ -208,7 +220,8 @@ static value_t v_mul(value_t a, value_t b)
 {
     if(a.kind == EVK_LIST || b.kind == EVK_LIST) return lst_op('*', a, b);       /* LST1 */
     if(a.kind || b.kind) return mat_mul(a, b);
-    if(a.im || b.im) return cplx(a.d * b.d - a.im * b.im, a.d * b.im + a.im * b.d);
+    if(a.im || b.im) return cplx(cx_tidy(a.d * b.d - a.im * b.im, fabs(a.d * b.d) + fabs(a.im * b.im)),
+                                 cx_tidy(a.d * b.im + a.im * b.d, fabs(a.d * b.im) + fabs(a.im * b.d)));
     value_t r = inexact(a.d * b.d);
     if(!a.exact || !b.exact) return r;
     value_t x = rational(0, 1);
@@ -264,7 +277,8 @@ static value_t v_div(value_t a, value_t b)
     if(is_zero(b)) { err = EV_MATH, ev_reason = "You divided by zero"; return inexact(0); }
     if(a.im || b.im) {
         double den = b.d * b.d + b.im * b.im;
-        return cplx((a.d * b.d + a.im * b.im) / den, (a.im * b.d - a.d * b.im) / den);
+        return cplx(cx_tidy((a.d * b.d + a.im * b.im) / den, (fabs(a.d * b.d) + fabs(a.im * b.im)) / den),
+                    cx_tidy((a.im * b.d - a.d * b.im) / den, (fabs(a.im * b.d) + fabs(a.d * b.im)) / den));
     }
     value_t r = v_mul(a, v_inv(b));
     r.d = a.d / b.d;
@@ -344,7 +358,7 @@ static value_t v_pow(value_t a, value_t b)
         return r;
     }
     if(a.im || b.im || (ev_complex && a.d < 0 && b.d != floor(b.d))) return cx_pow(a, b);     /* CX1: principal value */
-    double d = pow(a.d, b.d);
+    double d = r_pow(a.d, b.d);
     if(fabs(d) >= 1e100 && isfinite(a.d) && isfinite(b.d)) { err = EV_MATH, ev_reason = "The answer is 10^100 or more"; return inexact(0); }   /* WA1: 5/e^(e^8) is not 0 (the OS: past 10^100 mid-way is Math ERROR) */
     if(is_zero(a) && b.d < 0) { err = EV_MATH, ev_reason = "Zero to a negative power"; return inexact(0); }
     if(is_zero(a) && !b.im && b.d == 0) { err = EV_MATH, ev_reason = "0 to the power 0 has no value"; return inexact(0); }   /* as the OS */
@@ -651,16 +665,19 @@ static double const gk_wk[8] = { 0.022935322010529224963732008058970, 0.06309209
 static double const gk_wg[4] = { 0.129484966168869693270611432679082, 0.279705391489276667901467771423780,
     0.381830050505118944950369775488975, 0.417959183673469387755102040816327 };
 
+static double gk_size;                  /* the last one's |f|, integrated */
 static double gk15(char const *f, double a, double b, double *gauss)
 {
     double c = (a + b) / 2, h = (b - a) / 2, fc = eval_at(f, c);
-    double k = fc * gk_wk[7], g = fc * gk_wg[3];
+    double k = fc * gk_wk[7], g = fc * gk_wg[3], size = fabs(k);
     for(int j = 0; j < 7 && !err; j++) {
-        double x = h * gk_x[j], s = eval_at(f, c - x) + eval_at(f, c + x);
+        double x = h * gk_x[j], f1 = eval_at(f, c - x), f2 = eval_at(f, c + x), s = f1 + f2;
+        size += gk_wk[j] * (fabs(f1) + fabs(f2));
         k += gk_wk[j] * s;
         if(j & 1) g += gk_wg[j / 2] * s;
     }
     *gauss = g * h;
+    gk_size = fabs(size * h);
     return k * h;
 }
 
@@ -679,7 +696,8 @@ static double integrate(char const *f, double a, double b)
 {
     double g, k = gk15(f, a, b, &g);
     gk_budget = 400;
-    return gk_adapt(f, a, b, k, g, 1e-11 * (fabs(k) > 1e-3 ? fabs(k) : 1e-3), 0);
+    double const least = gk_size > 0 && gk_size < 1e-3 ? gk_size : 1e-3;       /* V210WRONG: x^(1/2)/10^9 isn't right to 1e-14 */
+    return gk_adapt(f, a, b, k, g, 1e-11 * (fabs(k) > least ? fabs(k) : least), 0);
 }
 
 /* UX7: with + on, the variable of Casio's numeric calculus (∫, d/dx, d²/dx², Σ) is in radians whatever
@@ -805,7 +823,7 @@ static value_t fn_apply(int fn, value_t const *a)
     case 9: {
         if(a[0].d <= 0) { err = EV_MATH, ev_reason = "log of zero or a negative number"; return inexact(0); }
         double l = log10(a[0].d);
-        if(a[0].exact && fabs(l - round(l)) < 1e-12) return rational(llround(l), 1);
+        if(a[0].exact && fabs(l - round(l)) < 1e-12 && (round(l) != 0 || a[0].d == 1)) return rational(llround(l), 1);
         return inexact(l); }
     case 10:
         if(a[0].d <= 0 || a[0].d == 1 || a[1].d <= 0) { err = EV_MATH, ev_reason = "log base must be positive and not 1"; return inexact(0); }
@@ -1423,6 +1441,7 @@ static bool near_ratio(double x, int maxq, int64_t *p, int64_t *q)
 {
     for(int d = 1; d <= maxq; d++) {
         double m = floor(x * d + 0.5);
+        if(m == 0 && x != 0) continue;          /* V210WRONG: small is not 0 */
         if(fabs(m) < 1e9 && fabs(x * d - m) < 1e-11 * (fabs(x * d) + 1)) { *p = (int64_t)m; *q = d; return true; }
     }
     return false;
@@ -1479,9 +1498,9 @@ static void show(value_t v, int mode, expr_t *out)
     if(v.kind) { mat_show(v, mode, out); return; }
     cursor_t c = { out, 0 };
     m2_clear(out);
-    double mag = fabs(v.d) > 1 ? fabs(v.d) : 1;
-    if(fabs(v.im) < 1e-12 * mag) v.im = 0;
-    if(v.im && fabs(v.d) < 1e-12 * fabs(v.im)) v.d = 0;
+    /* V210WRONG: only what is rounding next to the other part (OS: 1+1×10^-13 i stays) */
+    if(fabs(v.im) < 4e-15 * fabs(v.d)) v.im = 0;
+    if(v.im && fabs(v.d) < 4e-15 * fabs(v.im)) v.d = 0;
     int cm = cx_form == 1 || cx_form == 2 ? cx_form : ev_complex;     /* CX1: >a+bi, >r<theta */
     if(cm == 2 && (v.im != 0 || v.d < 0 || cx_form == 2)) { polar(v, mode, &c); return; }
     if(v.im) {
@@ -1887,7 +1906,7 @@ static int ec_quick(ec_line_t const *l, double *out)
                 else {
                     bool zero = t->v ? t->v->n == 0 : p == 0;
                     if(p < 0 && q != floor(q)) goto full;
-                    double d = pow(p, q);
+                    double d = r_pow(p, q);
                     if((fabs(d) >= 1e100 && isfinite(p) && isfinite(q)) || (zero && q <= 0)) return 0;
                     p = d;
                 }
@@ -1959,11 +1978,11 @@ static fk_t *fk_at(double (*f)(double), double x, double e)
     fk_t *k = &fk[h >> 23];
     if(k->f == f && same_bits(k->x, x) && same_bits(k->e, e)) return k;
     k->x = x; k->e = e; k->f = f;
-    k->r = f ? f(x) : pow(x, e);
+    k->r = f ? f(x) : r_pow(x, e);
     return k;
 }
 static double fkeep(double (*f)(double), double x) { return fk ? fk_at(f, x, 0)->r : f(x); }
-static double pkeep(double x, double e) { return fk ? fk_at(NULL, x, e)->r : pow(x, e); }
+static double pkeep(double x, double e) { return fk ? fk_at(NULL, x, e)->r : r_pow(x, e); }
 /* a function rising (or falling) over all of v */
 static inline bool iv_pt(iv_t const *v) { return same_bits(v->a, v->b); }
 static iv_t iv_mono(iv_t v, double (*f)(double)) { double a = fkeep(f, v.a); return v.a == v.b ? (iv_t){ a, a } : iv(a, fkeep(f, v.b)); }
@@ -2308,7 +2327,7 @@ static double gr_op(ev_grid_t const *g, gn_t const *q, double x, double y, doubl
         if(x == 0 && y <= 0) return NAN;
         if(y == 2) r = x * x;
         else if(y == 3) r = x * x * x;
-        else if(x > 0 || y == floor(y)) r = pow(x, y);
+        else if(x > 0 || y == floor(y)) r = r_pow(x, y);
         else break;
         return fabs(r) >= 1e100 ? NAN : r;
     case EC_FN:

@@ -127,14 +127,15 @@ F('ABCD in order', *X, ',0,0,,4,0,,4,3,,1,3,'.split(','), ['ABCD: a trapezium'],
 F('ABCD on one line', *P, ['(0,0)', '(1,1)', '(2,2)', '(5,5)'], ['one line'], ['trapezium'], boards=(0,))
 #--- 4. an integral across an asymptote has no value; a removable or an integrable end has
 A = 'Area Between', 'area between'
-for f, a, b in (('frac{1}{x-1}', '0', '3'), ('frac{1}{x^2}', '-1', '2'), ('frac{x}{x^2-4}', '0', '3'), ('frac{1}{cos(x)^2}', '0', 'pi'), ('tan(x)', '0', 'pi'), ('frac{1}{xln(x)}', '0.5', '2')):
-    K('integral of %s from %s to %s' % (f, a, b), 'integrate', '%s,x,%s,%s' % (f, a, b), ['The function is undefined'], ['F(b)'])
+# (V210WRONG: it says so, and where)
+for f, a, b, at in (('frac{1}{x-1}', '0', '3', 'x=1'), ('frac{1}{x^2}', '-1', '2', 'x=0'), ('frac{x}{x^2-4}', '0', '3', 'x=2'), ('frac{1}{cos(x)^2}', '0', 'pi', 'x='), ('tan(x)', '0', 'pi', 'x='), ('frac{1}{xln(x)}', '0.5', '2', 'x=1')):
+    K('integral of %s from %s to %s' % (f, a, b), 'integrate', '%s,x,%s,%s' % (f, a, b), ['Diverges', 'not defined at ' + at], ['F(b)'])
 K('integral that has a value: 1/(x-1)^2 from 2 to 3', 'integrate', 'frac{1}{(x-1)^2},x,2,3', ['| (1)/(2) |'], ['undefined'])
 K('integral that has a value: 1/sqrt x from 0 to 4', 'integrate', 'frac{1}{sqrt{x}},x,0,4', ['| 4 |'], ['undefined'])
 K('integral that has a value: tan x to pi/4', 'integrate', 'tan(x),x,0,frac{pi}{4}', ['(ln(2))/(2)'], ['undefined'])
-F('area across an asymptote', *A, ['frac{1}{x^2}', '', '', '', '-1', '2'], ['Curve undefined'], ['Area='], boards=(1,))
-F('area across an asymptote', *A, ['frac{1}{x^2}', '', '', '-1', '2'], ['Curve undefined'], ['Area='], boards=(0,))
-F('area to a line across an asymptote', *A, ['frac{1}{x-1}', 1, 'x', '0', '3'], ['Curve undefined'], ['Area='], boards=(0,))
+F('area across an asymptote', *A, ['frac{1}{x^2}', '', '', '', '-1', '2'], ['Diverges', 'at x=0'], ['Area='], boards=(1,))
+F('area across an asymptote', *A, ['frac{1}{x^2}', '', '', '-1', '2'], ['Diverges', 'at x=0'], ['Area='], boards=(0,))
+F('area to a line across an asymptote', *A, ['frac{1}{x-1}', 1, 'x', '0', '3'], ['Diverges', 'at x=1'], ['Area='], boards=(0,))
 F('area short of the asymptote: ln 2', *A, ['frac{1}{x-1}', '', '', '2', '3'], ['ln(2)'], ['undefined'], boards=(0,))
 #--- 5-7. a differential equation: the root of the start's sign, and where the solution stops
 E = 'Differential Equation', 'differential eq'

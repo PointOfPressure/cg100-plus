@@ -356,8 +356,8 @@ int file_pages(char const *name, void *head, int size, int offset, uint32_t *pag
    (set it false again yourself). A computer's changes over the cable don't come through here */
 extern char const *cg_file_watch;
 extern bool cg_file_touched;
-/* Storage files matching a pattern ("*.g3a"), in the OS's order, as MPM
-   lists add-ins. Returns how many were written to out, or an error. */
+/* Storage files matching a pattern ("*.g3a"), in the OS's order, as the
+   add-in menu lists them. Returns how many were written to out, or an error. */
 typedef struct { char name[16]; uint32_t size; } file_entry_t;
 int file_list(char const *pattern, file_entry_t *out, int max);
 /* V1APPS: every entry matching a pattern ("*", "DATA\\*"), folders included and of

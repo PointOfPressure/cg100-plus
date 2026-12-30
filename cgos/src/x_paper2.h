@@ -179,7 +179,7 @@ static int fn_cons(cx e, con_t *o, int n, int max)
 static bool endt_deg;           /* degrees (a trig function): the CAS's sin takes radians; no multiples of pi */
 static double fx_at(cx e, double x) { if(endt_deg) x *= 3.14159265358979323846 / 180; return ev_at(e, S_X, x, S_THETA, x); }
 /* the ends of a union of intervals: lo, hi (infinite: no end), closed bits 1 low, 2 high */
-typedef struct { double lo, hi; int c; } itv_t;
+typedef cas_itv_t itv_t;
 static bool con_ok(con_t const *C, int n, double x)
 {
     for(int i = 0; i < n; i++) {
@@ -193,10 +193,10 @@ static int dcmp(void const *a, void const *b) { double d = *(double const *)a - 
 /* where every condition holds, from L to H (closed lc) */
 static int fn_domain(con_t const *C, int nc, double L, double H, int lc, itv_t *o, int max)
 {
-    double p[24], lo = isfinite(L) ? L : -60, hi = isfinite(H) ? H : 60;
+    double p[24], lo = isfinite(L) ? L : -60, hi = isfinite(H) ? H : 60, h = (hi - lo) / 960;
     int np = 0, n = 0;
     for(int i = 0; i < nc; i++) {           /* the zeros of each: sign changes and touches, refined */
-        double a0 = lo, f0 = fx_at(C[i].e, a0);
+        double a0 = lo, f0 = fx_at(C[i].e, a0), fz = NAN;
         int N = 960;
         for(int k = 1; k <= N && np < 23; k++) {
             double b = lo + (hi - lo) * k / N, f1 = fx_at(C[i].e, b);
@@ -207,8 +207,13 @@ static int fn_domain(con_t const *C, int nc, double L, double H, int lc, itv_t *
                     for(int j = 0; j < 60; j++) { double m = (l + r) / 2, fm = fx_at(C[i].e, m); if(!isfinite(fm)) break; if(fl * fm <= 0) r = m; else { l = m; fl = fm; } }
                     if(fabs(fx_at(C[i].e, (l + r) / 2)) < 1e-6 * (1 + fabs(f0) + fabs(f1))) p[np++] = (l + r) / 2;
                 }
+                else if(isfinite(fz) && fz * f0 > 0 && f0 * f1 > 0 && fabs(f0) <= fabs(fz) && fabs(f0) <= fabs(f1)) {     /* V210WRONG: 1+sin x only touches 0 */
+                    double l = a0 - h, r = b;
+                    for(int j = 0; j < 60; j++) { double m1 = l + (r - l) * 0.382, m2 = l + (r - l) * 0.618; if(fabs(fx_at(C[i].e, m1)) < fabs(fx_at(C[i].e, m2))) r = m2; else l = m1; }
+                    if(fabs(fx_at(C[i].e, (l + r) / 2)) < 1e-10 * (fabs(fz) + fabs(f1))) p[np++] = (l + r) / 2;
+                }
             }
-            a0 = b; f0 = f1;
+            a0 = b; fz = f0; f0 = f1;
         }
         if(fabs(fx_at(C[i].e, lo)) < 1e-9 && np < 23) p[np++] = lo;
     }
@@ -228,13 +233,21 @@ static int fn_domain(con_t const *C, int nc, double L, double H, int lc, itv_t *
     }
     return n;
 }
-/* an end as the question writes it: 5, 7/2, root 3 */
+/* an end as the question writes it: 5, 7/2, 1/3, root 3 */
 static char const *endt(double v)
 {
-    for(int q = 1; q <= 12; q++) if(fabs(v * q - round(v * q)) < 1e-6 * q) return mt(nicen(round(v * q) / q));
     double w = v * v;
     static char b[4][24]; static int k;
-    if(fabs(w - round(w)) < 1e-6 && w < 1000) { k = (k + 1) & 3; snprintf(b[k], sizeof b[k], "%s" ROOT "%d", v < 0 ? MMN : "", (int)round(w)); return b[k]; }
+    for(int q = 1; q <= 12; q++) {
+        double const p = round(v * q);
+        if(!(fabs(v * q - p) < 1e-6 * q) || (!p && fabs(v) > 1e-12)) continue;      /* (V210WRONG: -1E-8 is not 0) */
+        if(q % 3 && q % 7 && q != 11) return mt(nicen(p / q));
+        if(fabs(p) > 9999) break;
+        k = (k + 1) & 3;                    /* a decimal without an end */
+        snprintf(b[k], sizeof b[k], "%s%d" DIV "%d", p < 0 ? MMN : "", (int)fabs(p), q);
+        return b[k];
+    }
+    if(w > 0.5 && fabs(w - round(w)) < 1e-6 && w < 1000) { k = (k + 1) & 3; snprintf(b[k], sizeof b[k], "%s" ROOT "%d", v < 0 ? MMN : "", (int)round(w)); return b[k]; }
     double e = v / 2.71828182845904523536;
     if(fabs(e - round(e)) < 1e-7 && round(e) != 0) { k = (k + 1) & 3; if(fabs(round(e)) == 1) snprintf(b[k], sizeof b[k], "%se", e < 0 ? MMN : ""); else snprintf(b[k], sizeof b[k], "%de", (int)round(e)); return b[k]; }
     e = v / 3.14159265358979323846;
@@ -258,6 +271,7 @@ static void itv_text(itv_t const *o, int n, char const *x, char *t, int size)
     for(int i = 0; i < n; i++) {
         int l = (int)strlen(t);
         char const *lc = o[i].c & 1 ? LE : "<", *hc = o[i].c & 2 ? LE : "<";
+        if(o[i].lo == o[i].hi) { snprintf(t + l, size - l, "%s%s=%s", i ? " or " : "", x, endt(o[i].lo)); continue; }     /* a point by itself */
         if(isfinite(o[i].lo) && isfinite(o[i].hi)) snprintf(t + l, size - l, "%s%s%s%s%s%s", i ? " or " : "", endt(o[i].lo), lc, x, hc, endt(o[i].hi));
         else if(isfinite(o[i].lo)) snprintf(t + l, size - l, "%s%s%s%s", i ? " or " : "", x, o[i].c & 1 ? GE : ">", endt(o[i].lo));
         else snprintf(t + l, size - l, "%s%s%s%s", i ? " or " : "", x, hc, endt(o[i].hi));
@@ -272,6 +286,7 @@ static double fn_end(cx f, double e, int side, bool closed)
         if(isnan(v[0]) && isfinite(e)) {                /* EDXFIX9: root(x^2-3) at root 3, a hair below 0: from just inside */
             double h = side * -1e-10;
             v[0] = 2 * fx_at(f, e + h) - fx_at(f, e + 4 * h);
+            if(fabs(v[0]) < 1e-4 * fabs(fx_at(f, e + 4 * h))) v[0] = 0;
         }
         return v[0];
     }
@@ -325,6 +340,57 @@ static int fn_range(cx f, itv_t const *D, int nd, itv_t *o, bool *mono, double *
         else o[m++] = R[i];
     }
     return m;
+}
+/* V210WRONG: is x in one of these (near an end: *edge)? */
+static bool itv_in(itv_t const *o, int n, double x, double tol, bool *edge)
+{
+    bool in = false;
+    *edge = false;
+    for(int i = 0; i < n; i++) {
+        if(x >= o[i].lo && x <= o[i].hi) in = true;
+        if(fabs(x - o[i].lo) <= tol || fabs(x - o[i].hi) <= tol) *edge = true;
+    }
+    return in;
+}
+/* what the search between -60 and 60 found, held against values from all over: false, it isn't so */
+static bool fn_sure(cx f, con_t const *C, int nc, double L, double H, itv_t const *D, int nd, itv_t const *R, int nr)
+{
+    for(int k = 0; k < 600; k++) {
+        double x = isfinite(L) && isfinite(H) ? L + (H - L) * (k + 0.37) / 600 : (k & 1 ? 1 : -1) * pow(10, k / 300.0 * 4 - 2 + 0.0037);
+        if(isfinite(L) != isfinite(H)) x = isfinite(L) ? L + fabs(x) : H - fabs(x);
+        double const y = fx_at(f, x);
+        bool edge, in = itv_in(D, nd, x, 1e-6 * (1 + fabs(x)), &edge);
+        if(edge) continue;
+        if(in != con_ok(C, nc, x)) return false;
+        if(!in || !nr || !isfinite(y)) continue;
+        if(!itv_in(R, nr, y, 1e-6 * (1 + fabs(y)), &edge) && !edge) return false;
+    }
+    return true;
+}
+/* the parts of the domain as one function that has a value just there: root for e>=0, ln for e>0, 1/e */
+static cx con_mask(con_t const *C, int nc)
+{
+    cx s = 0;
+    for(int i = 0; i < nc; i++) {
+        cx t = C[i].k == '+' ? c_pow(C[i].e, c_rat(1, 2)) : C[i].k == 'p' ? c_fn(F_LN, C[i].e) : c_pow(C[i].e, c_int(-1));
+        s = s ? c_add(s, t) : t;
+    }
+    return s;
+}
+/* V210WRONG: the conditions of f as typed: x^2/x's too, which the tree has no longer (cas_typed_gaps) */
+typedef struct { cx e[CAS_GAPS]; int n; } gone_t;
+static void gone_from(char const *t, cx f, gone_t *o)
+{
+    cas_typed_gaps(t, f);
+    o->n = cas_gaps_n;
+    for(int i = 0; i < o->n; i++) o->e[i] = cas_subst(cas_subst(cas_gaps[i], S_THETA, c_sym(S_X)), 23, c_sym(S_X));
+    cas_gaps_n = 0;
+}
+static int typed_cons(cx f, gone_t const *g, con_t *C, int nc, int max)
+{
+    nc = fn_cons(f, C, nc, max);
+    for(int i = 0; i < g->n; i++) nc = fn_cons(g->e[i], C, nc, max);
+    return nc;
 }
 static int count_x(cx e)
 {
@@ -381,6 +447,9 @@ static bool t_func(A, uint8_t const *ch)
     cx f = parse(a[FF], FF, &ok), g = a[GF][0] ? parse(a[GF], GF, &ok) : 0;
     double L = -INFINITY, H = INFINITY;
     if(!ok) return false;
+    gone_t of, og = { .n = 0 };
+    gone_from(a[FF], f, &of);
+    if(g) gone_from(a[GF], g, &og);
     f = cas_subst(f, S_THETA, c_sym(S_X)); f = cas_subst(f, 23, c_sym(S_X));
     if(g) { g = cas_subst(g, S_THETA, c_sym(S_X)); g = cas_subst(g, 23, c_sym(S_X)); }
     if(c_free_of(f, S_X)) return fail("Math ERROR", "f(x): with x in it", FF);
@@ -402,23 +471,23 @@ static bool t_func(A, uint8_t const *ch)
         next_part();
         if(ch[WHICH] == 1) {
             h = gf; nm = "gf";
-            nc = fn_cons(f, C, nc, 12);
+            nc = typed_cons(f, &of, C, nc, 12);
             int n0 = nc;
-            nc = fn_cons(g, C, nc, 12);
+            nc = typed_cons(g, &og, C, nc, 12);
             for(int i = n0; i < nc; i++) C[i].e = cas_subst(C[i].e, S_X, f);
         }
         else if(ch[WHICH] == 2) {
             h = fg; nm = "fg";
-            nc = fn_cons(g, C, nc, 12);
+            nc = typed_cons(g, &og, C, nc, 12);
             int n0 = nc;
-            nc = fn_cons(f, C, nc, 12);
+            nc = typed_cons(f, &of, C, nc, 12);
             for(int i = n0; i < nc; i++) C[i].e = cas_subst(C[i].e, S_X, g);
             if(isfinite(L) && nc < 12) { C[nc].e = c_sub(g, nicen(L)); C[nc++].k = '+'; L = -INFINITY; }
             if(isfinite(H) && nc < 12) { C[nc].e = c_sub(nicen(H), g); C[nc++].k = '+'; H = INFINITY; }
         }
-        else nc = fn_cons(f, C, nc, 12);
+        else nc = typed_cons(f, &of, C, nc, 12);
     }
-    else nc = fn_cons(f, C, nc, 12);
+    else nc = typed_cons(f, &of, C, nc, 12);
     int let = -1;
     for(int s = 0; s < 26 && let < 0; s++) if(!c_free_of(h, s)) let = s;
     if(cas_error) return fail("Math ERROR", NULL, FF);
@@ -436,8 +505,21 @@ static bool t_func(A, uint8_t const *ch)
             fw(f1, C[i].e);
         }
         if(a[LO][0] || a[HI][0]) line("and the x the question gives", false);
-        nd = fn_domain(C, nc, L, H, 3, D, 10);
-        if(!nd) return fail("Math ERROR", "No x works", FF);
+        /* V210WRONG: exact, from the pieces f is made of (fnrange's own way). A search in steps between -60 and 60 found no
+           1/(x-100) and no bottom that only touches 0: it is for trig, and where that way can't tell; then it is checked */
+        static cas_sets_t sets;
+        int nr = 0;
+        bool const exact = !trig && cas_fn_sets(h, S_X, isfinite(L) ? nicen(L) : 0, isfinite(H) ? nicen(H) : 0, con_mask(C, nc), &sets) && sets.ndom <= 10 && sets.nrange <= 10;
+        cas_error = 0;
+        if(exact) {
+            memcpy(D, sets.dom, sizeof *D * (size_t)(nd = sets.ndom));
+            memcpy(R, sets.range, sizeof *R * (size_t)(nr = sets.nrange));
+        }
+        else {
+            nd = fn_domain(C, nc, L, H, 3, D, 10);
+            if(!nd) return fail("Math ERROR", cas_range_why && strstr(cas_range_why, "every x") ? "No x works" : "No x found that works", FF);
+            if(!fn_sure(h, C, nc, L, H, D, nd, NULL, 0)) return fail("Math ERROR", "The domain can't be found", FF);
+        }
         if(trig && !a[LO][0] && !a[HI][0]) line(nc ? "It repeats every turn: not where a bottom is 0" : "x: all real values", false);
         else {
             itv_text(D, nd, "x", t, sizeof t);
@@ -448,19 +530,33 @@ static bool t_func(A, uint8_t const *ch)
         next_part();
         bool mono = true;
         double vx = NAN, vy = NAN;
-        int nr = fn_range(h, D, nd, R, &mono, &vx, &vy);
+        if(exact) {
+            mono = !sets.nturn;
+            if(!mono) { vx = sets.turn[sets.nturn - 1]; vy = sets.at[sets.nturn - 1]; }
+        }
+        else {
+            nr = fn_range(h, D, nd, R, &mono, &vx, &vy);
+            if(nr && !fn_sure(h, C, nc, L, H, D, nd, R, nr)) {
+                head("Range: the values it takes");
+                line("The range can't be found", false);
+                answer_p("Range: not found");
+                next_part();
+                nr = 0;
+            }
+        }
         if(nr) {
             head("Range: the values it takes");
             if(!mono) {
                 cx q = trig ? 0 : cas_compsq(h, S_X);
                 if(q && !cas_error) fw("Complete the square: " R0, q); else cas_error = 0;
+                for(int i = 0; exact && i + 1 < sets.nturn; i++) sy("It turns at (%s, %s)", endt(sets.turn[i]), endt(sets.at[i]));
                 sy("It turns at (%s, %s)", endt(vx), endt(vy));
             }
             for(int i = 0; i < nd && i < 2 && !trig; i++) {
                 double e = fn_end(h, D[i].lo, -1, D[i].c & 1);
                 if(isfinite(D[i].lo)) sy(D[i].c & 1 ? "At x=%s: %s" : isfinite(e) ? "Near x=%s: near %s" : "Near x=%s: it goes to %s", endt(D[i].lo), isfinite(e) ? endt(e) : e > 0 ? "\xe6\x9e" : MMN "\xe6\x9e");
                 e = fn_end(h, D[i].hi, 1, D[i].c & 2);
-                if(isfinite(D[i].hi)) sy(D[i].c & 2 ? "At x=%s: %s" : isfinite(e) ? "Near x=%s: near %s" : "Near x=%s: it goes to %s", endt(D[i].hi), isfinite(e) ? endt(e) : e > 0 ? "\xe6\x9e" : MMN "\xe6\x9e");
+                if(isfinite(D[i].hi) && D[i].hi > D[i].lo) sy(D[i].c & 2 ? "At x=%s: %s" : isfinite(e) ? "Near x=%s: near %s" : "Near x=%s: it goes to %s", endt(D[i].hi), isfinite(e) ? endt(e) : e > 0 ? "\xe6\x9e" : MMN "\xe6\x9e");
             }
             if(trig) line("sin and cos are between " MMN "1 and 1, so sin" SQ ", cos" SQ " are between 0 and 1", false);
             snprintf(u, sizeof u, "%s(x)", nm);
@@ -473,10 +569,10 @@ static bool t_func(A, uint8_t const *ch)
             if(trig) { snprintf(u, sizeof u, "Solutions if %s", t); answer_text(u); }
             next_part();
         }
-        if(trig) return true;
+        if(trig || (nd == 1 && D[0].lo == D[0].hi)) return true;
         /* 1/x: each piece of the domain has its own values; x/(x-1) of a square: the same ones twice */
-        bool two = !mono && isfinite(vx);
-        for(int i = 0; nr && i < nd && !two; i++) for(int j = 0; j < i && !two; j++) {
+        bool two = exact ? sets.many : !mono && isfinite(vx);
+        for(int i = 0; !exact && nr && i < nd && !two; i++) for(int j = 0; j < i && !two; j++) {
             itv_t r1[10], r2[10];
             bool m0;
             double x0, y0;

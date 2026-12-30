@@ -53,7 +53,7 @@ value_t cx_exact(double x)
 {
     if(x == 0) return ev_frac(0, 1);
     if(!isfinite(x) || fabs(x) > 1e9) return ev_real(x);
-    double tol = 1e-11 * (fabs(x) > 1 ? fabs(x) : 1);
+    double tol = 1e-11 * fabs(x);           /* (V210WRONG: of x's own size, or a small part is 0) */
     value_t r = fn_snap(x, tol);
     if(r.exact) return r;
     value_t s = fn_snap(x * x, 2 * fabs(x) * tol);
@@ -98,7 +98,7 @@ static double arg_of(double re, double im)
 value_t cx_abs(value_t a)
 {
     double r2 = a.d * a.d + a.im * a.im;
-    value_t s = fn_snap(r2, 1e-12 * (r2 > 1 ? r2 : 1));
+    value_t s = fn_snap(r2, 1e-12 * r2);        /* (V210WRONG: not of 1: |z| was 0 below 10^-6) */
     if(s.exact) {
         value_t w = ev_sqrt(s);
         if(w.exact) return w;

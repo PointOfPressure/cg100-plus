@@ -583,6 +583,7 @@
 %s is not a whole number: as a count from %s trials it is impossible	%s is geen geheel getal: als aantal uit %s pogingen kan dat niet
 %s is not at least %s, so the statement is false	%s is niet minstens %s, dus de bewering is onjuist
 %s is not at most %s, so the statement is false	%s is niet hoogstens %s, dus de bewering is onjuist
+%s is not defined at %s	%s is niet gedefinieerd bij %s
 %s is not enough people for that time, so round up: %s	%s mensen is te weinig voor die tijd, dus rond naar boven af: %s
 %s is not enough, so %s whole ones are needed	%s is niet genoeg, dus %s hele zijn nodig
 %s is not equal to %s, so there is no stable solution	%s is niet gelijk aan %s, dus er is geen stabiele oplossing
@@ -5652,6 +5653,8 @@ Distribution > Normal > TOOLS: find x, P, mu or sigma	Verdeling > Normaal > TOOL
 Distribution Settings	Instellingen Verdeling
 Distributive law: X+Y④Z = (X+Y)④(X+Z)	Distributieve wet: X+Y④Z = (X+Y)④(X+Z)
 Diverges	Divergeert
+Diverges: %s is not defined at %s	Divergeert: %s is niet gedefinieerd bij %s
+Diverges: not defined at %s	Divergeert: niet gedefinieerd bij %s
 Divide	Deel
 Divide AB in m:n	AB verdelen in m:n
 Divide By	Delen door
@@ -6497,6 +6500,7 @@ F(N-1): F needs a bracket	F(N-1): F heeft haakjes nodig
 F(r+1)-F(r) = ⑥0, the term	F(r+1)-F(r) = ⑥0, de term
 F(x) has no finite limit as x∞\x7f\x53	F(x) heeft geen eindige limiet als x∞\x7f\x53
 F(x) has no finite limit as x∞−\x7f\x53	F(x) heeft geen eindige limiet als x∞−\x7f\x53
+F(x) has no finite limit as x∞⑥0	F(x) heeft geen eindige limiet als x∞⑥0
 F(x), the cdf	F(x), de verdeling
 F(x): the cdf, e.g. x/A	F(x): de verdelingsfunctie, x/A
 F(x): the cumulative function,\nx/A when X is uniform, 0 to A	F(x): de cumulatieve functie,\nx/A als X uniform is, 0 tot A
@@ -7226,6 +7230,7 @@ For these x, the range is	Voor deze x is het bereik
 For two right-angled triangles with one side in common	Voor twee rechthoekige driehoeken met een gedeelde zijde
 For x and y together: Region of Inequalities	Voor x en y samen: Gebied van ongelijkheden
 For y=x④2②+bx+c. If it starts with another number, type the y-axis crossing too	Voor y=x④2②+bx+c. Begint die met een ander getal, typ dan ook het snijpunt met de y-as
+For ⑥0: ⑥1	Voor ⑥0: ⑥1
 Force	Kracht
 Force (load)	Kracht (last)
 Force (or velocity)	Kracht (of snelheid)
@@ -11139,6 +11144,7 @@ No regular polygon has this	Geen regelmatige veelhoek heeft dit
 No repeats; the order matters	Geen herhaling; de volgorde telt
 No resistance (else the amplitude dies away)	Geen weerstand (anders dooft de amplitude uit)
 No resistance: simple harmonic motion, d²x/dt² = -ω²x	Geen weerstand: harmonische beweging, d²x/dt² = -ω²x
+No root in this part	Geen wortel in dit deel
 No root: it never gets that high	Geen wortel: zo hoog komt het nooit
 No roots in the range: no stationary points there	Geen wortels in het interval: geen stationaire punten
 No row and column are the same as the header: no identity, so not a group	Geen rij en kolom zijn gelijk aan de kop: geen identiteit, dus geen groep
@@ -11280,6 +11286,7 @@ No working for this answer	Geen uitwerking bij dit antwoord
 No working found for that value	Geen uitwerking gevonden voor die waarde
 No working found for that\nconstant	Geen uitwerking gevonden\nvoor die constante
 No working found for those\nconstants	Geen uitwerking gevonden voor\ndie constanten
+No x found that works	Geen x gevonden die werkt
 No x works	Geen x voldoet
 No y= form to put it in	Geen vorm y= om het in te vullen
 No yield was given: 100 % is taken	Geen opbrengst gegeven: 100 % genomen
@@ -11449,6 +11456,7 @@ Not commutative	Niet commutatief
 Not connected	Niet samenhangend
 Not connected: %s can't be reached from %s	Niet samenhangend: %s is niet te bereiken vanaf %s
 Not cyclic	Niet cyclisch
+Not defined at %s	Niet gedefinieerd bij %s
 Not defined: the tangent is straight up	Niet gedefinieerd: de raaklijn is verticaal
 Not dimensionally consistent	Klopt dimensioneel niet
 Not divisible: rem. %s	Niet deelbaar: rest %s
@@ -13405,6 +13413,7 @@ Range: across, no force: R=U cos θ×t	Dracht: horizontaal, geen kracht: R=U cos
 Range: across, to where it lands	Dracht: horizontaal, tot waar het\nneerkomt
 Range: across×t	Dracht: horizontaal×t
 Range: along the slope (the\ngreatest one: Angle empty)	Dracht: langs de helling (de grootste:\nHoek leeg)
+Range: not found	Bereik: niet gevonden
 Range: the values it takes	Bereik: de waarden die voorkomen
 Rank all the values together	Geef alle waarden samen een rangnummer
 Rank each variable, the smallest 1%s:	Rangschik elke variabele, de kleinste 1%s:
@@ -15748,6 +15757,7 @@ The distances from a point on it to the foci add up to 2a	De afstanden van een p
 The distances from a point on it to the foci differ by 2a	De afstanden van een punt erop tot de brandpunten verschillen 2a
 The distribution	De verdeling
 The distribution of the largest	De verdeling van de grootste
+The domain can't be found	Het domein is niet te vinden
 The domain of f\xe5\xca is the range of f	Het domein van f\xe5\xca is het bereik van f
 The domain's ends: numbers	De grenzen van het domein: getallen
 The domain: like x>2 or 0<x<4	Het domein: zoals x>2 of 0<x<4
@@ -15904,6 +15914,7 @@ The image is upside down: the scale factor is negative	Het beeld staat ondersteb
 The image of each corner: MN	Het beeld van elk hoekpunt: MN
 The index would be over 1	De index zou boven 1 zijn
 The inside is called u, so the outside is an easy function of u. It can be differentiated on its own	De binnenkant heet u, dus de buitenkant is een makkelijke functie van u. Die kan apart
+The insides are 0 at	De binnenkanten zijn 0 bij
 The integral	Integraal
 The integral has no limit there	De integraal heeft daar geen limiet
 The integral has no value	De integraal heeft geen waarde
@@ -16319,6 +16330,7 @@ The radius is upright: the tangent is level	De straal is verticaal: de raaklijn 
 The radius, and heights or the total volume	De straal, en de hoogten of het totale volume
 The radius, then the angle	De straal, dan de hoek
 The radius: the letter on its own	De straal: alleen de letter
+The range can't be found	Het bereik is niet te vinden
 The range holds no numbers	Het bereik bevat geen getallen
 The range is for	Het bereik geldt voor
 The range is for %s < x < %s	Het interval is %s < x < %s
@@ -17567,6 +17579,7 @@ Trig Window	Goniometrisch venster
 Trig identities	Goniometrische identiteiten
 True	Waar
 True for a range of x, not for\nevery x: draw both sides	Waar voor een bereik van x, niet\nvoor elke x: teken beide kanten
+True for a whole stretch of x,\nnot only for single values	Waar voor een heel stuk van x,\nniet alleen voor losse waarden
 True for every %s	Waar voor elke %s
 True for every %s, not only this one	Waar voor elke %s, niet alleen deze
 True for every number tried. No proof found	Waar voor elk geprobeerd getal. Geen bewijs gevonden
@@ -22777,6 +22790,7 @@ zsolve does z and z* equations.\nFor z to a power = w: EXE, a+bi	zsolve doet ver
 ⑥0 is in it already: times n	⑥0 zit er al in: keer n
 ⑥0 is never 0, so no solution	⑥0 is nooit 0, dus geen oplossing
 ⑥0 is not 0	⑥0 is niet 0
+⑥0 is not defined at ⑥1	⑥0 is niet gedefinieerd bij ⑥1
 ⑥0 is not enough: it slips	⑥0 is niet genoeg: hij glijdt weg
 ⑥0 is not whole: ⑥1 values	⑥0 is niet geheel: ⑥1 waarden
 ⑥0 is prime	⑥0 is een priemgetal

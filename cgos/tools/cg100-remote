@@ -6,7 +6,7 @@ r"""Drive an add-in running on the fx-CG100 over USB (add-ins built on
                                        shows, in the theme's colours)
     cg100-remote shot=menu.png         screenshot to a named file
     cg100-remote DOWN DOWN OK shot     press keys in turn, then a screenshot
-    cg100-remote osshot=mpm.png        the MPM menu as it was at launch
+    cg100-remote osshot=mpm.png        the add-in menu as it was at launch
     cg100-remote hold=RIGHT:800        hold a key for 800 ms
     cg100-remote wait=500              pause
     cg100-remote put=build.g3a[:NAME.g3a]  save a file on the calculator (any add-in built
@@ -16,8 +16,8 @@ r"""Drive an add-in running on the fx-CG100 over USB (add-ins built on
     cg100-remote rm=OLD.TXT            remove a file from the calculator
     cg100-remote log                   print CG100+'s error log, how long switching off,
                                        on and saving took, who had the USB cable, and its battery log
-    cg100-remote restart               restart the running add-in from storage (MPM 1.1-cg
-                                       relaunches it), e.g. after put of its own .g3a
+    cg100-remote restart               restart the running add-in from storage (the
+                                       loader starts it), e.g. after put of its own .g3a
     cg100-remote bl=5                  backlight 0 (off) .. 34 (OS max); bl=os = the OS setting
     cg100-remote keys                  list the key names
 
@@ -173,7 +173,7 @@ class Link:
         print("  sent %d bytes in %.1f s; saving..." % (len(data), time.time() - t0), flush=True)
         self.send("pute")
         # The calculator saves with its link closed, then restarts the add-in
-        # (MPM relaunches it) and opens a fresh link: wait for it, ask the result.
+        # (the loader starts it) and opens a fresh link: wait for it, ask the result.
         import usb.util
         old_addr = (self.dev.bus, self.dev.address)
         usb.util.dispose_resources(self.dev)

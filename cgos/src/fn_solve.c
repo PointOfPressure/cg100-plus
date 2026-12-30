@@ -606,12 +606,15 @@ static value_t solve_n_scan(value_t const *a, int n)
                close roots, or one that only touches */
             else if(!isnan(y0) && (y0 < 0) == (y1 < 0) && fabs(y1) < fabs(y0) && fabs(y1) <= fabs(y)) {
                 double sign = y1 < 0 ? -1 : 1;
-                double m = lowest(&f, x0, x, sign, -1e-12, &low);
-                if(low < -1e-12) {          /* (not just rounding) */
+                /* (V210WRONG: 10^-13(x^2+1) is small everywhere and never 0: next to its neighbours it must be nothing) */
+                double none = 1e-4 * (fabs(y0) > fabs(y) ? fabs(y0) : fabs(y));
+                if(none > 1e-12) none = 1e-12;
+                double m = lowest(&f, x0, x, sign, -none, &low);
+                if(low < -none) {          /* (not just rounding) */
                     if(bisect(&f, x0, y0, m, sign * low, &r)) ROOT(root_value(&f, r));
                     if(bisect(&f, m, sign * low, x, y, &r)) ROOT(root_value(&f, r));
                 }
-                else if(low <= 1e-12) ROOT(root_value(&f, flat_point(&f, m, sign, x0, x + (x - x0))));
+                else if(low <= none) ROOT(root_value(&f, flat_point(&f, m, sign, x0, x + (x - x0))));
             }
         }
         x0 = x1, y0 = y1, x1 = x, y1 = y;
@@ -753,12 +756,13 @@ static value_t sum_step(value_t const *a, int n)
     if(!fn_int(a[2], &lo) || !fn_int(a[3], &hi) || !fn_int(a[4], &step)) return ev_real(0);
     if(lo > hi) return ev_fail(EV_MATH, fn_why_relation);
     if(step < 1 || (hi - lo) / step > 100000) return ev_fail(EV_MATH, fn_why_range);
-    double sum = 0;
+    double sum = 0, big = 0;
     int was = ev_calc_rad_begin(f.s, NULL, f.var);     /* UX7 */
     for(int64_t k = lo; k <= hi; k += step) {
         double y = at(&f, (double)k);
         if(isnan(y)) { ev_angle = was; return ev_fail(EV_MATH, "A term has no value"); }
         sum += y;
+        if(fabs(y) > big) big = fabs(y);
     }
     if(was != ev_angle) {
         ev_angle = was;
@@ -766,7 +770,8 @@ static value_t sum_step(value_t const *a, int n)
         for(int64_t k = lo; k <= hi; k += step) s2 += at(&f, (double)k);
         ev_calc_rad_note(sum, s2, !isnan(s2));
     }
-    return fn_snap(sum, 1e-13 * scale_of(sum));
+    /* V210WRONG: 0 when the terms cancel, not when they are small (3 times 10^-20) */
+    return fn_snap(sum, 1e-13 * (fabs(sum) > 1 ? fabs(sum) : big < 1 ? big : 1));
 }
 
 /* ∫'s tolerance: checked, then the upper limit goes on to the built-in ∫ */

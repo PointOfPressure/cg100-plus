@@ -2,7 +2,7 @@
 
    Every OS file call runs inside one gint_world_switch() (the code pages
    stay mapped meanwhile: codemap.h). Paths and data handed to the OS live in P1 memory
-   (0x8C......): the "_ld1" heap that MPM announces. A caller's buffer that is
+   (0x8C......): the "_ld1" heap that the loader announces. A caller's buffer that is
    somewhere else is copied through a P1 bounce buffer. The approach is
    CGDoom's (src/gint/files.c), reduced to whole-file reads and writes. */
 #include "cg.h"
@@ -347,7 +347,7 @@ static int os_job(void *arg)
         break;
 
     case OP_FIND: {
-        /* MPM's own filter and order (FindAddins), so list positions agree */
+        /* the add-in menu's own filter and order, so list positions agree */
         int h = -1, n = 0;
         rc = BFile_FindFirst(j->path, &h, j->found, &j->info);
         while(rc == 0 && n < j->size) {
@@ -731,7 +731,7 @@ cg_protect_t cg_protect_info(void)
 }
 
 /* The storage files matching a pattern such as "*.g3a" (folders and files
-   shorter than a g3a header left out, as MPM does), in the OS's order */
+   shorter than a g3a header left out, as the add-in menu does), in the OS's order */
 int file_list(char const *pattern, file_entry_t *out, int max)
 {
     if(max <= 0)

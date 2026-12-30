@@ -53,10 +53,11 @@ def slow_storage():
 
 
 def keys_of(log):
-    """(the emulator stops once or twice at the same instruction, as the function lies: v200animemu.hits)"""
+    """(the emulator stops once or twice at the same instruction, as the function lies: v200animemu.hits. With slice=1 its clock has whole ms, and one
+    may begin between the two: 89 and 90 were one key. The keys are looked at every 16 ms: a second one is never that near)"""
     h = []
     for a, t, r in re.findall(r'^BP (\w+) ([\d.]+) r4=(\w+)', log, re.M):
-        if a == FILTER and r != 'ffffffff' and not (h and h[-1][1] == int(r, 16) and float(t) - h[-1][0] < .2): h.append((float(t), int(r, 16)))
+        if a == FILTER and r != 'ffffffff' and not (h and h[-1][1] == int(r, 16) and float(t) - h[-1][0] < 1.5): h.append((float(t), int(r, 16)))
     return h
 
 

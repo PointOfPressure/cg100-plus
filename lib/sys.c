@@ -106,7 +106,7 @@ static void chord_step(int ms)
     if(g_chord_ms >= 2000 && g_abort_armed) {
         g_abort_armed = false;
         cg_abort_meant = true;
-        abort();   /* gint runs the destructors, then returns to MPM */
+        abort();   /* gint runs the destructors, then returns to the loader */
     }
 }
 
@@ -529,7 +529,7 @@ void cg_quit(void)
     }
 }
 
-/* Put MPM's page layout back on every way out, abort() included: gint runs
+/* Put the loader's page layout back on every way out, abort() included: gint runs
    destructors after exit() and after abort(). */
 __attribute__((destructor))
 static void cg_unprotect(void)

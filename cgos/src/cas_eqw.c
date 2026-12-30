@@ -199,6 +199,10 @@ static cx finish(cx eq, cx *keep, int nk)
     for(int i = 0; i < nk; i++) if(!fits(eq, keep[i])) { WHY("a root does not fit"); return 0; }      /* (a step went wrong: not this route) */
     if(!numeric_agrees(eq, keep, nk)) { WHY("numeric disagrees"); return 0; }
     sort_roots(keep, nk);
+    if(nk) {                                /* V210WRONG: x|x|/x = 0 as typed: before "Exactly one solution" is said */
+        cx l = cas_typed_roots(c_list(keep, nk), eq, V);
+        if(c_n(l) < nk) for(int i = nk = 0; i < c_n(l); i++) keep[nk++] = c_arg(l, i);
+    }
     if(!nk) { say(cas_eqw_noreal ? "No real roots" : "No solution"); return c_list(NULL, 0); }
     roots_line(nk == 1 ? "Exactly one solution: " : "Solutions: ", X(), keep, nk);
     return c_list(keep, nk);

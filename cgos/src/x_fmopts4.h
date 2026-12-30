@@ -3,7 +3,7 @@
 #define SFW 5                               /* the letter F: the wall's e when it is not given */
 
 /* where Q > 0 for the letter s, from 0 to top (the other letters positive): a row and an answer for each part.
-   0 nowhere, 1 everywhere, 2 a part, -1 can't */
+   0 nowhere, 1 everywhere, 2 a part, -1 can't, 3 an end wasn't found (V210WRONG: said, not guessed) */
 static int pos_range(cx Q, int s, double top, char const *lab)
 {
     cx l = cas_solve(c_rel(R_EQ, cas_top(Q), c_int(0)), s), bx[8];
@@ -26,6 +26,7 @@ static int pos_range(cx Q, int s, double top, char const *lab)
         double x0 = i ? b[i - 1] : 0, x1 = i < n ? b[i] : isfinite(top) ? top : 2 * x0 + 1, v = QAT((x0 + x1) / 2);
         if(!isfinite(v)) return -1;
         up[i] = v > 1e-12;
+        for(int k = 1; k < 16; k++) if((QAT(x0 + (x1 - x0) * k / 16) > 1e-12) != up[i]) return 3;
         yes += up[i];
     }
     if(!yes) return 0;
@@ -126,6 +127,7 @@ static bool t_msuc(A, uint8_t const *ch)
     else {
         int k = s >= 0 ? pos_range(Q, s, top, "Meet again if ") : -1;
         if(k < 0) { double v = sval(Q); k = v > 1e-12; if(fabs(v) <= 1e-12) fl("The same speed the same way: never closer"); }
+        if(k == 3) { fl("The range can't be found"); answer_text(plab("The range can't be found")); return !cas_error; }
         if(k < 2) { fl(k ? "This is true: they meet again" : "This is not true: they do not meet again"); answer_text(plab(k ? "Yes: A and B meet again" : "No: they don't meet again")); }
         if(!k) return !cas_error;
         if(k == 2 && isfinite(top)) fl("(e is from 0 to 1)");

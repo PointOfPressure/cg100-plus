@@ -418,7 +418,7 @@ static bool t_stat(A)
 }
 
 /* y = kx + c as ax + by = c, a, b, c whole numbers (a > 0); 0 if k or c is not a fraction */
-static cx whole_form(cx l)
+static cx whole_form_(cx l)
 {
     bool zero = board()->edx;       /* V110EDEXCEL: "in the form ax+by+c=0", as Pearson's papers ask */
     if(!l || c_type(l) != C_REL || c_n(l) != 2) return 0;
@@ -434,6 +434,18 @@ static cx whole_form(cx l)
     if(A0 == 0) return 0;
     cx lhs = c_raw(C_ADD, (cx[]){ c_mul(c_int(A0), X), c_mul(c_int(B0), Y), c_int(-C0) }, zero && C0 ? 3 : 2);
     return cas_error ? 0 : c_rel(R_EQ, lhs, c_int(zero ? 0 : C0));
+}
+/* V210WRONG: one more line, never the end of the answer: no room for it is no line */
+static cx whole_form(cx l)
+{
+    int e0 = cas_error;
+    cas_mark_t m = cas_mark();
+    cx w = whole_form_(l);
+    if(cas_error) w = 0;
+    cas_error = 0;
+    cas_keep(m, &w, w ? 1 : 0);         /* (its sums took half the store for a gradient such as e^(-4)/tan^-1(2)) */
+    cas_error = e0;
+    return w;
 }
 /* V110EDEXCEL: a tangent or normal in y = mx + c also as ax + by + c = 0, for the boards that ask for it */
 static void value0(char const *l, cx ln)
@@ -552,6 +564,7 @@ static bool t_tangent(A)
     part++;
     if(!cas_ready()) return false;
     bool ok = true;
+    cas_mark_t m0 = cas_mark();
     cx F = parse(a[0], 0, &ok), D = parse(d, 0, &ok);
     if(!ok) return false;
     if(!a[1][0] && (a[2][0] || board()->edx)) return tangent_at_gradient(a, F, D);
@@ -602,6 +615,7 @@ static bool t_tangent(A)
     val_l("Gradient=", m);
     S->value("Point ", c_list((cx[]){ X0, y }, 2));
     part++;
+    { cx v[3] = { m, X0, y }; cas_keep(m0, v, 3); m = v[0]; X0 = v[1]; y = v[2]; }      /* V210WRONG: room for the lines (e^(2x)/tan^-1(x) at -2) */
     cx ln[4];
     int n = cas_tangent_lines(m, X0, y, ln);
     if(n < 2 || cas_error) return fail("Math ERROR", NULL, -1);
@@ -4741,7 +4755,8 @@ static void va_motion(cx s, cx v, cx ac, int T, double t0, double t1)
             for(int i = 0; i <= k; i++) {
                 double d = i < k ? cas_eval(y[i], NULL) : INFINITY;
                 if(!(d > from + 1e-9)) continue;
-                double sv = ev_at(s, T, isfinite(d) ? (from + d) / 2 : from + 1, -1, 0);
+                double sv = 0;                  /* (V210WRONG: at several times: one can be where s only touches 0) */
+                for(int j = 1; j < 6; j++) { double w = ev_at(s, T, isfinite(d) ? from + (d - from) * j / 6.1 : from + j / 1.7, -1, 0); if(!isfinite(w) || fabs(w) > fabs(sv)) sv = w; }
                 char t[80], q[24], w[24];
                 num(from, 8, q, sizeof q);
                 if(isfinite(d)) { num(d, 8, w, sizeof w); snprintf(t, sizeof t, "s %s 0 for %s<t<%s", sv > 0 ? ">" : "<", q, w); }
@@ -5951,6 +5966,7 @@ bool xs_solve(int t, char const (*a)[200], uint8_t const *ch, xs_sink_t const *s
     e_why = NULL;
     e_field = -1;
     bool ok = false;
+    cas_lost = false;
     if(!cas_ready()) { *title = e_title; *why = e_why; *field = e_field; return false; }   /* (c_flt and the rest need the CAS's store) */
     static xs_sink_t const in_sink = { in_value, in_shown, in_line };
     char (*mine)[200] = in_x(t, a);
@@ -6029,6 +6045,8 @@ bool xs_solve(int t, char const (*a)[200], uint8_t const *ch, xs_sink_t const *s
     }
     if(t == XS_VARACC && !(xs_read & 0xF0)) NOT_USED(3);     /* (a start time with no value at it) */
     free(mine);
+    /* V210WRONG: rows written after the CAS ran out of room are no answer (a tangent had 1 for e^4) */
+    if(ok && cas_lost && !cas_stopped()) { ok = false; e_title = "Memory ERROR"; e_why = "The expression is too large to work on"; e_field = -1; }
     if(t == XS_DE && !ok && e_field >= 0) e_field++;    /* (its rows are counted from the second) */
     map_dep = map_ind = NULL;       /* (a letter's name may be Further Maths' part's own) */
     if(!ok) xs_carry_clear();

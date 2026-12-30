@@ -592,6 +592,7 @@
 %s is not a whole number: as a count from %s trials it is impossible	%s não é inteiro: como contagem em %s tentativas é impossível
 %s is not at least %s, so the statement is false	%s não é pelo menos %s, logo a afirmação é falsa
 %s is not at most %s, so the statement is false	%s não é no máximo %s, logo a afirmação é falsa
+%s is not defined at %s	%s não está definida em %s
 %s is not enough people for that time, so round up: %s	%s pessoas não chegam para esse tempo, logo arredonde para cima: %s
 %s is not enough, so %s whole ones are needed	%s não chega, logo são precisas %s inteiras
 %s is not equal to %s, so there is no stable solution	%s não é igual a %s, logo não há solução estável
@@ -5706,6 +5707,8 @@ Distribution Settings	Definições de Distribuição
 Distributive law: X+Y④Z = (X+Y)④(X+Z)	Lei distributiva: X+Y④Z = (X+Y)④(X+Z)
 Divergent	Divergente
 Diverges	Diverge
+Diverges: %s is not defined at %s	Diverge: %s não está definida em %s
+Diverges: not defined at %s	Diverge: não definida em %s
 Divide	Dividir
 Divide AB in m:n	Dividir AB em m:n
 Divide By	Dividir por
@@ -6561,6 +6564,7 @@ F(N-1): F needs a bracket	F(N-1): F precisa de parênteses
 F(r+1)-F(r) = ⑥0, the term	F(r+1)-F(r) = ⑥0, o termo
 F(x) has no finite limit as x∞\x7f\x53	F(x) não tem limite finito quando x∞\x7f\x53
 F(x) has no finite limit as x∞−\x7f\x53	F(x) não tem limite finito quando x∞−\x7f\x53
+F(x) has no finite limit as x∞⑥0	F(x) não tem limite finito quando x∞⑥0
 F(x), the cdf	F(x), a acumulada
 F(x): the cdf, e.g. x/A	F(x): a função distribuição, x/A
 F(x): the cumulative function,\nx/A when X is uniform, 0 to A	F(x): a função acumulada,\nx/A quando X é uniforme, de 0 a A
@@ -7290,6 +7294,7 @@ For these x, the range is	Para estes x, o contradomínio é
 For two right-angled triangles with one side in common	Para dois triângulos retângulos com um lado comum
 For x and y together: Region of Inequalities	Para x e y juntos: Região de inequações
 For y=x④2②+bx+c. If it starts with another number, type the y-axis crossing too	Para y=x④2②+bx+c. Se começa por outro número, escreva também onde corta o eixo y
+For ⑥0: ⑥1	Para ⑥0: ⑥1
 Force	Força
 Force (load)	Força (carga)
 Force (or velocity)	Força (ou velocidade)
@@ -11222,6 +11227,7 @@ No regular polygon has this	Nenhum polígono regular tem isto
 No repeats; the order matters	Sem repetições; a ordem conta
 No resistance (else the amplitude dies away)	Sem resistência (senão a amplitude diminui)
 No resistance: simple harmonic motion, d²x/dt² = -ω²x	Sem resistência: movimento harmónico simples, d²x/dt² = -ω²x
+No root in this part	Nenhuma raiz nesta parte
 No root: it never gets that high	Sem raiz: nunca chega tão alto
 No roots in the range: no stationary points there	Sem raízes no intervalo: não há pontos estacionários
 No row and column are the same as the header: no identity, so not a group	Nenhuma linha e coluna são iguais ao cabeçalho: sem identidade, logo não é um grupo
@@ -11363,6 +11369,7 @@ No working for this answer	Esta resposta não tem passos
 No working found for that value	Nenhuns passos achados para esse valor
 No working found for that\nconstant	Não há passos para\nessa constante
 No working found for those\nconstants	Nenhuns passos achados para\nessas constantes
+No x found that works	Nenhum x encontrado que sirva
 No x works	Nenhum x serve
 No y= form to put it in	Não há forma y= onde substituir
 No yield was given: 100 % is taken	Nenhum rendimento dado: toma-se 100 %
@@ -11527,6 +11534,7 @@ Not commutative	Não comutativo
 Not connected	Não conexo
 Not connected: %s can't be reached from %s	Não conexo: não se chega a %s de %s
 Not cyclic	Não cíclico
+Not defined at %s	Não definida em %s
 Not defined: the tangent is straight up	Não definido: a tangente é vertical
 Not dimensionally consistent	Não é dimensionalmente coerente
 Not divisible: rem. %s	Não divisível: resto %s
@@ -13495,6 +13503,7 @@ Range: across, no force: R=U cos θ×t	Alcance: na horizontal, sem força: R=U c
 Range: across, to where it lands	Alcance: na horizontal, até onde\ncai
 Range: across×t	Alcance: horizontal×t
 Range: along the slope (the\ngreatest one: Angle empty)	Alcance: pela inclinação (o maior:\nÂngulo vazio)
+Range: not found	Contradomínio: não encontrado
 Range: the values it takes	Contradomínio: os valores que toma
 Rank all the values together	Ordene todos os valores juntos por postos
 Rank each variable, the smallest 1%s:	Ordene cada variável, a menor 1%s:
@@ -15863,6 +15872,7 @@ The distances from a point on it to the foci add up to 2a	As distâncias de um p
 The distances from a point on it to the foci differ by 2a	As distâncias de um ponto seu aos focos diferem de 2a
 The distribution	A distribuição
 The distribution of the largest	A distribuição do maior
+The domain can't be found	Não é possível achar o domínio
 The domain of f\xe5\xca is the range of f	O domínio de f\xe5\xca é o contradomínio de f
 The domain's ends: numbers	Os extremos do domínio: números
 The domain: like x>2 or 0<x<4	O domínio: como x>2 ou 0<x<4
@@ -16019,6 +16029,7 @@ The image is upside down: the scale factor is negative	A imagem está ao contrá
 The image of each corner: MN	A imagem de cada vértice: MN
 The index would be over 1	O índice seria maior do que 1
 The inside is called u, so the outside is an easy function of u. It can be differentiated on its own	O interior chama-se u, logo o exterior é uma função simples de u. Deriva-se à parte
+The insides are 0 at	Os interiores valem 0 em
 The integral	Integral
 The integral has no limit there	O integral não tem limite aí
 The integral has no value	O integral não tem valor
@@ -16434,6 +16445,7 @@ The radius is upright: the tangent is level	O raio é vertical: a tangente é ho
 The radius, and heights or the total volume	O raio, e as alturas ou o volume total
 The radius, then the angle	O raio, depois o ângulo
 The radius: the letter on its own	O raio: a letra sozinha
+The range can't be found	Não é possível achar o contradomínio
 The range holds no numbers	O intervalo não contém números
 The range is for	O contradomínio é para
 The range is for %s < x < %s	O intervalo é %s < x < %s
@@ -17684,6 +17696,7 @@ Trig Window	Janela trigonométrica
 Trig identities	Identidades trigonométricas
 True	Verdadeiro
 True for a range of x, not for\nevery x: draw both sides	Verdadeiro num intervalo de x, não\npara todo o x: trace os dois
+True for a whole stretch of x,\nnot only for single values	Verdadeiro em todo um troço de x,\nnão só em valores isolados
 True for every %s	Verdadeiro para qualquer %s
 True for every %s, not only this one	Verdadeiro para qualquer %s, não só este
 True for every number tried. No proof found	Verdade para cada número tentado. Nenhuma prova achada
@@ -22966,6 +22979,7 @@ zsolve does z and z* equations.\nFor z to a power = w: EXE, a+bi	zsolve resolve 
 ⑥0 is in it already: times n	⑥0 já lá está: vezes n
 ⑥0 is never 0, so no solution	⑥0 nunca é 0, logo não há solução
 ⑥0 is not 0	⑥0 não é 0
+⑥0 is not defined at ⑥1	⑥0 não está definida em ⑥1
 ⑥0 is not enough: it slips	⑥0 não chega: desliza
 ⑥0 is not whole: ⑥1 values	⑥0 não é inteiro: ⑥1 valores
 ⑥0 is prime	⑥0 é primo

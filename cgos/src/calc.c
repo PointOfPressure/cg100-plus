@@ -2233,6 +2233,34 @@ static bool exact_calc(char const *ascii, expr_t *res, double want, double *val)
     return true;
 }
 
+/* V210WRONG (+ on): the ∫ template over a place where what is integrated has no value: Casio's numbers step over it and give one
+   (∫ 1/(x-1) from 0 to 3 = -0.61). 5: the integral diverges, 3: it is only undefined there; *why says so. Letters are their values */
+static int integ_gap(char const *ascii, char const **why)
+{
+    if(!os_extras || !strstr(ascii, "integ(") || !cas_here()) return 0;
+    int const unit = cas_angle_unit;
+    int gap = 0;
+    cas_reset();
+    cas_angle_unit = 0;                             /* the calculus in radians (UX7) */
+    for(char const *p = strstr(ascii, "integ("); p && !gap; p = strstr(p + 1, "integ(")) {
+        char const *s = p + 6;
+        cx f = cas_parse_arg(&s), a = f && *s++ == ',' ? cas_parse_arg(&s) : 0, b = a && *s++ == ',' ? cas_parse_arg(&s) : 0;
+        for(int k = 0; b && k < 26 && !cas_error; k++) {
+            if(c_free_of(f, k) && c_free_of(a, k) && c_free_of(b, k)) continue;
+            cx v = c_flt(vars_alpha_d(k));
+            f = cas_subst(f, k, v); a = cas_subst(a, k, v); b = cas_subst(b, k, v);
+        }
+        if(b && !cas_error && c_free_of(a, S_X) && c_free_of(b, S_X)) {
+            double lo = cas_eval(a, NULL), hi = cas_eval(b, NULL);
+            if(isfinite(lo) && isfinite(hi) && lo != hi) gap = cas_undefined_in(f, S_X, lo, hi);
+            if(gap) *why = cas_int_at ? cas_undefined_text(f, S_X, gap == 5, true) : "The function is undefined between the limits";
+        }
+        cas_error = 0;
+    }
+    cas_angle_unit = unit;
+    return gap;
+}
+
 /* Settings > Exact ln and e (CG100+): a line with ln, log or e whose answer
    is a decimal, written exactly when the symbolic core finds a short exact
    form with the same value (letters and trig in degrees fall back by that check) */
@@ -3091,7 +3119,13 @@ static int evaluate(expr_t *e_line, entry_t *h, bool fresh, bool active, bool *m
         if(cut) { free(a); if(big_ok) e = EV_MATH; }
     }
     if(!long_exp && !symbolic) {
-        if(!units) e = ev_line(ascii, res);
+        char const *why = NULL;
+        int const gap = units ? 0 : integ_gap(ascii, &why);
+        if(gap == 5) { e = EV_MATH; ev_reason = why; cas_reason_show = true; }
+        else if(!units) {
+            e = ev_line(ascii, res);
+            if(gap && e == EV_MATH && !ev_reason) { ev_reason = why; cas_reason_show = true; }
+        }
         else if(PART_QUIET(units)) { e = units_eval(ascii, res); if(e && ev_reason && os_extras) cas_reason_show = true; }
         else if(os_extras) { ev_reason = "Units aren't installed"; cas_reason_show = true; }
     }
