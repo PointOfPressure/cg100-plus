@@ -14,14 +14,14 @@ static fv_row_t const slope_r[] = {
     { SL_T, 0, "Slope angle", TH, "From the horizontal. Empty: the ground is flat", "flat", "0", "Taken as flat ground (no angle given)" },
     { SL_M, FV_LETTER, "Mass", "m", "Not given: leave empty, or type its letter", NULL, "M" },
     { SL_Q, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
+    { SL_F, 0, "Friction", "F", "In newtons, if it is given: a resistance too" },
     { SL_P, 0, "Pull up the slope", "P", "A pull or push along the slope. None: leave empty", "none" },
     { SL_A, 0, "Acceleration", "a", "0: at rest, or steady. " WAY_KEYS, NULL, NULL, NULL, way_slope },
-    { SL_R, 0, "Normal reaction", "R", "The push of the slope on it, at right angles to the slope" },
-    { SL_F, FV_MORE, "Friction", "F", "In newtons, along the slope" },
+    { SL_R, 0, "Normal reaction", "R", "The push of the slope on it, at a right angle to it" },
     { SL_W, FV_MORE, "Weight", "W", "In newtons, if the question gives it in place of the mass" },
     { SL_B, FV_MORE, "Angle of the pull", AL, "Between P and the slope. Along the slope: leave empty", "0" },
     { SL_G, FV_MORE, "Gravity", "g", "9.8, unless the question says 10 or 9.81" },
-    { SL_MOVE, FV_MORE, "It moves", "", "Friction acts the other way. From rest: the way it goes is found" },
+    { SL_MOVE, FV_MORE, "It moves", "", "Friction acts the other way. From rest: it is found" },
     ROW_ACC(SL_ACC),
 };
 static fv_ans_t const slope_a[] = {
@@ -32,7 +32,7 @@ static void slope_d(fp_t const *p)
     double const t = fp_num(SL_T, 30), a = fp_num(SL_A, 0), P = fp_num(SL_P, 0), fr = fp_num(SL_F, 0);
     bool const flat = fp_has(SL_T) && t == 0;
     double const an = flat ? 0 : clamp(t, 12, 46);
-    fp_slope_t const k = fp_slope(an, 0, p->h, p->w);
+    fp_slope_t const k = fp_slope(an, 0, flat ? p->h * .58 : p->h, p->w);
     double const len = k.len, half = clamp(p->w / 11, 9, 13);
     double x, y, ex, ey;
     if(!flat) {
@@ -139,7 +139,7 @@ static fv_row_t const moment_r[] = {
     { MO_R1, 0, "Reaction at support 1", "R" S1, "Or a string's tension. About to tilt over the other: 0" },
     { MO_R2, 0, "Reaction at support 2", "R" S2, "Or a string's tension. About to tilt over the other: 0" },
     { MO_AS, FV_MORE, "Given as", "", "Masses in kg, or weights in newtons" },
-    { MO_G, FV_MORE, "Gravity", "g", "9.8, unless the question says so" },
+    { MO_G, FV_MORE, "Gravity", "g", "9.8, or as the question says. In terms of g too" },
     ROW_ACC(12),
 };
 static fv_ans_t const moment_a[] = {
@@ -197,20 +197,20 @@ static fv_row_t const proj_r[] = {
     { PJ_AT, FV_MORE, "Where it is at time", "t" S1, "A time on the way: finds the place and the speed then", .unit = "s" },
     { PJ_ATH, FV_MORE, "Speed at the height", "y", "A height on the way: finds the speed there", .unit = "m" },
     { PJ_LAND, FV_MORE, "Caught at a height", "k", "Above the ground, when it doesn't come down to it" },
-    { PJ_X, FV_MORE, "Speed across", "", "In place of U and " TH ": the i part, or the column's top number" },
-    { PJ_Y, FV_MORE, "Speed up", "", "In place of U and " TH ": the j part, or the column's bottom number", .way = way_up },
+    { PJ_X, FV_MORE, "Speed across", "", "In place of U and " TH ": the i part, or the top number" },
+    { PJ_Y, FV_MORE, "Speed up", "", "In place of U and " TH ": the j part, or the bottom number", .way = way_up },
     { PJ_RUN, FV_MORE, "Catcher starts at time", "", "Someone runs from rest to catch it: when they set off", .unit = "s" },
     { PJ_G, FV_MORE, "Gravity", "g", "9.8, unless the question says 10 or 9.81" },
     ROW_ACC(14),
 };
 static fv_ans_t const proj_a[] = {
-    { "Start speed U", "Launch speed", "U", PJ_U }, { "Across", "Across from the start", "x", FP_NONE }, { "Height", "Height then", "y", FP_NONE },
+    { "Start speed U", "Launch speed", "U", PJ_U }, { "Across", "Across from the start", "x", FP_NONE }, { "Across m/s", "Speed across", "", PJ_X }, { "Height", "Height then", "y", FP_NONE },
     { "Speed", "Speed then", "v", FP_NONE }, { "Catcher's a", "Catcher's acceleration", "a", FP_NONE }, { "Up", "Speed up at the start", "", PJ_Y },
 };
 static void proj_d(fp_t const *p)
 {
     double g = fp_num(PJ_G, 9.8), t = fp_num(PJ_T, 45), h = fp_num(PJ_H0, 0), U = fp_num(PJ_U, 0), ux = fp_num(PJ_X, NAN), uy = fp_num(PJ_Y, NAN);
-    if(!isnan(ux) || !isnan(uy)) { ux = isnan(ux) ? 0 : ux; uy = isnan(uy) ? 0 : uy; U = hypot(ux, uy); t = atan2(uy, ux) * 180 / PI_; }
+    if((!isnan(ux) && !isnan(uy)) || ((!isnan(ux) || !isnan(uy)) && !(U > 0))) { ux = isnan(ux) ? 0 : ux; uy = isnan(uy) ? 0 : uy; U = hypot(ux, uy); t = atan2(uy, ux) * 180 / PI_; }
     if(!(g > 0)) g = 9.8;
     if(t > 85) t = 85;
     if(t < -80) t = -80;
@@ -266,7 +266,7 @@ static fv_look_t const proj_look = {
 
 static fv_row_t const varacc_r[] = {
     { 0, 0, "The question gives", "", "What its formula in t is for" },
-    { 1, 0, "Formula in t", "s|v|a", "Its letter t: the key x," TH ",T. With i and j: only the i part here" },
+    { 1, 0, "Formula in t", "s|v|a", "For t: the key x," TH ",T. With i and j: the i part" },
     { 2, 0, "j part of it", "", "Only with vectors i and j. In a straight line: leave empty", "none" },
     { 8, 0, "Find it at time", "t", "The time the question asks about", .unit = "s" },
     { 4, 0, "Velocity at the start", "", "For the +c. At rest: 0. With i and j: the i part", .unit = "m/s" },
@@ -281,7 +281,7 @@ static fv_row_t const varacc_r[] = {
 };
 static fv_ans_t const varacc_a[] = {
     { "s", "Displacement", "s", FP_NONE }, { "v", "Velocity", "v", FP_NONE }, { "a", "Acceleration", "a", FP_NONE }, { "Speed", "Speed then", "", FP_NONE },
-    { "|a|", "Size of a then", "", FP_NONE }, { "At rest: t", "At rest at time", "t", FP_NONE }, { "Least v: t", "Slowest at time", "t", FP_NONE },
+    { "|a|", "Size of a then", "", FP_NONE }, { "At rest: t", "At rest at time", "t", FP_NONE }, { "Least v: t", "Slowest at time", "t", FP_NONE }, { "Greatest v: t", "Fastest at time", "t", FP_NONE }, { "then v", "Velocity then", "v", FP_NONE },
     { "Distance", "Distance moved", "", FP_NONE }, { "At O: t", "Back at O at time", "t", FP_NONE },
 };
 static fv_look_t const varacc_look = {
@@ -300,7 +300,7 @@ static fv_row_t const fma_r[] = {
     FORCE("Force 1, i part|Force 1, size|Force 1, size", "Force 1, j part|Force 1, bearing|Force 1, angle", S1, 1),
     FORCE("Force 2, i part|Force 2, size|Force 2, size", "Force 2, j part|Force 2, bearing|Force 2, angle", S2, 3),
     FORCE("Force 3, i part|Force 3, size|Force 3, size", "Force 3, j part|Force 3, bearing|Force 3, angle", S3, 5),
-    { 7, 0, "Mass", "m", "For the acceleration. Only the resultant asked: leave empty", .unit = "kg" },
+    { 7, 0, "Mass", "m", "For the acceleration. None asked for: leave empty", .unit = "kg" },
     { 8, 0, "Acceleration, i part", "a", "Only if it is given. In equilibrium: 0", .unit = MS2 },
     { 9, 0, "Acceleration, j part", "", "Only if it is given. In equilibrium: 0", .unit = MS2 },
     { 12, FV_MORE, "Time", "t", "For the velocity after it", .unit = "s" },
@@ -311,6 +311,7 @@ static fv_row_t const fma_r[] = {
 static fv_ans_t const fma_a[] = {
     { "R", "Resultant force", "R", 200 }, { "|R|", "Its size", "", FP_NONE }, { "a", "Acceleration", "a", FP_NONE }, { "|a|", "Its size", "", FP_NONE },
     { "v", "Velocity then", "v", FP_NONE }, { "Speed", "Speed then", "", FP_NONE }, { "Bearing", "Bearing of the resultant", "", FP_NONE }, { "Its bearing", "Its bearing", "", FP_NONE },
+    { "F=-R", "Force that balances them", "", FP_NONE }, { "F=\x87R", "Force that balances them", "", FP_NONE }, { "* i", "Its direction", "", FP_NONE }, { "* -i", "Its direction", "", FP_NONE }, { "* \x87i", "Its direction", "", FP_NONE },
 };
 void xl_arrows(fp_t const *p, double const (*v)[2], int n, int const *part, char const *const *name)
 {
@@ -364,20 +365,20 @@ enum { CO_KIND, CO_M1, CO_M2, CO_A, CO_T, CO_Q, CO_D, CO_R1, CO_R2, CO_G, CO_PA,
     { CO_KIND, 0, "Set-up", "", "As the question's own drawing has it" }, \
     { CO_M1, 0, "Heavier mass|Mass on the table|Mass in front|Mass on the slope", "m" S1, "Not given: type its letter", .unit = "kg" }, \
     { CO_M2, 0, "Other mass|Hanging mass|Mass behind|Hanging mass", "m" S2, "Not given: type its letter", .unit = "kg" }, \
+    { CO_S, 0, "Slope angle", TH, "From the horizontal. A flat road: leave empty", "flat", .unit = DEG, .only = 8 }, \
     { CO_Q, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", NULL, "Taken as smooth (no friction given)", .only = 10 }, \
-    { CO_S, 0, "Slope angle", TH, "From the horizontal. A tow bar on a flat road: leave empty", "flat", .unit = DEG, .only = 8 }, \
     { CO_D, 0, "Driving force", "D", "The engine's force, or the pull on the one in front", .unit = "N", .only = 4 }, \
     { CO_R1, 0, "Resistance in front", "R" S1, "None: leave empty", "none", .unit = "N", .only = 4 }, \
     { CO_R2, 0, "Resistance behind", "R" S2, "None: leave empty", "none", .unit = "N", .only = 4 }, \
     { CO_A, 0, "Acceleration", "a", "At a constant speed: 0. " WAY_KEYS, .way = way_speed, .unit = MS2 }, \
     { CO_T, 0, "Tension", "T", "In the string, the rope or the tow bar", .unit = "N" }, \
     { CO_V, FV_MORE, "String breaks at speed", "v", "Or it is cut or let go: what happens after", .unit = "m/s" }, \
-    { CO_PA, FV_MORE, "Angle of the pull", AL, "Above the horizontal. Level: leave empty", "0", .unit = DEG }
-static fv_row_t const conn_r[] = { CONN_ROWS, { CO_G, FV_MORE, "Gravity", "g", "9.8, unless the question says so" }, ROW_ACC(CO_ACC) };
+    { CO_PA, FV_MORE, "Angle of the pull", AL, "Above the horizontal. Level: leave empty", "0", .unit = DEG, .only = 4 }
+static fv_row_t const conn_r[] = { CONN_ROWS, { CO_G, FV_MORE, "Gravity", "g", "9.8, or as the question says. In terms of g too" }, ROW_ACC(CO_ACC) };
 static fv_row_t const conn_e[] = { CONN_ROWS, { CO_AS, FV_MORE, "Angle given as", "", "For tan " TH "=3/4: tan " TH ", and 3/4 as the slope angle" },
-    { CO_WAY, FV_MORE, "It moves", "", "Which way the mass on the slope goes, if the question says" }, { CO_G, FV_MORE, "Gravity", "g", "9.8, unless the question says so" }, ROW_ACC(CO_ACC) };
+    { CO_WAY, FV_MORE, "It moves", "", "Which way the mass on the slope goes, if the question says" }, { CO_G, FV_MORE, "Gravity", "g", "9.8, or as the question says. In terms of g too" }, ROW_ACC(CO_ACC) };
 static fv_ans_t const conn_a[] = {
-    { "Pull ends: a", "When the pull ends", "a", FP_NONE, way_speed }, { "Stops after s", "Then it stops after", "s", FP_NONE }, { "Bar breaks: a", "Behind, once it breaks", "a", FP_NONE, way_speed },
+    { "Pull ends: a", "When the pull ends", "a", FP_NONE, way_speed }, { "then T", "Tension then", "T", FP_NONE }, { "Stops after s", "Then it stops after", "s", FP_NONE }, { "Bar breaks: a", "Behind, once it breaks", "a", FP_NONE, way_speed },
     { "Front a", "In front, then", "a", FP_NONE, way_speed }, { "String breaks: a", "Once it breaks", "a", FP_NONE, way_speed },
 };
 static void conn_d(fp_t const *p)
@@ -545,7 +546,7 @@ static fv_row_t const vmove_r[] = {
     { 0, 0, "Start position", "r" "\xe5\xd0", "As printed, 3i+4j, or (3,4). At the origin O: leave empty", "at O", .unit = "m" },
     { 1, 0, "Start velocity", "u", "Or its velocity all the way, when that is constant", .unit = "m/s" },
     { 2, 0, "Acceleration", "a", "At a constant velocity: leave empty", "none", .unit = MS2 },
-    { 3, 0, "Time", "t", "How long it moves. Not given: the answer is in terms of t", "t", .unit = "s" },
+    { 3, 0, "Time", "t", "Not given: the answer is in terms of t", "t", .unit = "s" },
     { 4, 0, "Position then", "r", "Where it is after that time", .unit = "m" },
     { 5, 0, "Velocity then", "v", "After that time. No time: finds the angle it has turned", .unit = "m/s" },
 };

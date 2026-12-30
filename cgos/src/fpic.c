@@ -132,8 +132,10 @@ void fp_push(fp_slope_t const *k, double x, double y, double turn, double r0, do
 
 //--- room for the labels ------------------------------------------------------------------
 
+static int spill;                       /* dots of the drawing outside its room */
 static void take(int x, int y)
 {
+    if(x < pic.x0 - 2 || x > pic.x1 + 2 || y < pic.y0 - 2 || y > pic.y1 + 2) spill++;
     x -= pic.x0; y -= pic.y0;
     if(x >= 0 && x < 288 && y >= 0 && y < TROWS) taken[y][x >> 5] |= 0x80000000u >> (x & 31);
 }
@@ -172,6 +174,14 @@ static void shape(op_t const *o, void (*dot)(int x, int y))
 }
 
 #define CLEAR 3
+#define APART 9        /* between two labels on one line: m and 2L are not m2L */
+static struct { int16_t x0, y0, x1, y1; } said[24];
+static int nsaid;
+static bool alone(int x0, int y0, int x1, int y1)
+{
+    for(int i = 0; i < nsaid; i++) if(x0 - APART <= said[i].x1 && x1 + APART >= said[i].x0 && y0 <= said[i].y1 && y1 >= said[i].y0) return false;
+    return true;
+}
 /* label o, text t: found: its pen's place, and its ink is taken */
 static bool place(op_t *o, char const *t)
 {
@@ -183,16 +193,17 @@ static bool place(op_t *o, char const *t)
     bool ok = o->side == FP_IN && free_in(lx - 1, ly - 1, lx + w, ly + h);
     int const side = o->side == FP_IN ? FP_S : o->side;
     /* the nearest free place, a turn away from the side asked for as bad as 4 px further */
-    for(int cost = 5; !ok && cost < 40; cost += 2) for(int turn = 0; !ok && turn < 8; turn++) {
+    for(int close = 0; !ok && close < 2; close++) for(int cost = 5; !ok && cost < 40; cost += 2) for(int turn = 0; !ok && turn < 8; turn++) {
         int const by = (turn + 1) / 2, s = (side - 1 + (turn & 1 ? by : 8 - by)) % 8 + 1, d = cost - 4 * by;
         if(d < 5 || d > 24) continue;
         int const e = dx[s] && dy[s] ? (d * 7 + 5) / 10 : d;
         lx = dx[s] > 0 ? x + e : dx[s] < 0 ? x - e - w + 1 : x - w / 2;
         ly = dy[s] > 0 ? y + e : dy[s] < 0 ? y - e - h + 1 : y - h / 2;
-        ok = lx >= pic.x0 && ly >= pic.y0 && lx + w - 1 <= pic.x1 && ly + h - 1 <= pic.y1 && free_in(lx - CLEAR, ly - CLEAR, lx + w - 1 + CLEAR, ly + h - 1 + CLEAR);
+        ok = lx >= pic.x0 && ly >= pic.y0 && lx + w - 1 <= pic.x1 && ly + h - 1 <= pic.y1 && free_in(lx - CLEAR, ly - CLEAR, lx + w - 1 + CLEAR, ly + h - 1 + CLEAR) && (close || alone(lx, ly, lx + w - 1, ly + h - 1));
     }
     if(!ok) return false;
     if(!o->only) for(int r = 0; r < h; r++) for(int c = 0; c < w; c++) take(lx + c, ly + r);
+    if(!o->only && nsaid < (int)(sizeof said / sizeof *said)) { said[nsaid].x0 = (int16_t)lx; said[nsaid].y0 = (int16_t)ly; said[nsaid].x1 = (int16_t)(lx + w - 1); said[nsaid++].y1 = (int16_t)(ly + h - 1); }
     o->x1 = (int16_t)(lx - k.x0);
     o->y1 = (int16_t)(ly - k.y0);
     return true;
@@ -207,10 +218,13 @@ static int attempt(void (*draw)(fp_t const *), int margin, int size)
     now.w = pic.x1 - pic.x0 - 2 * margin;
     now.h = pic.y1 - pic.y0 - 2 * margin;
     memset(taken, 0, TROWS * sizeof *taken);
+    nsaid = 0;
     only = false;
     draw(&now);
     int bad = 0;
+    spill = 0;
     for(int i = 0; i < pic.n; i++) if(pic.op[i].kind != K_LABEL_) shape(&pic.op[i], take);
+    if(spill) bad += 50;                /* (a wider margin holds it) */
     for(int j = 0; j < 2 * pic.n; j++) {        /* (what is always there has its place first) */
         op_t *o = &pic.op[j % pic.n];
         if(o->kind != K_LABEL_ || o->only != (j >= pic.n)) continue;

@@ -148,21 +148,26 @@ static void view_numbers(void)
     }
 }
 /* the answers of the result, one row after the other; a line of text has no name */
+static bool is_maths(expr_t const *e) { for(int i = 0; e && i < e->n; i++) if(e->it[i].kind != IT_CHAR) return true; return false; }
 static bool v_answer(int i, fio_answer_t *o)
 {
     char const letter = v_letter(NULL);
     for(int k = 0; k < head_rows(); k++) {
         row_t const *r = &rows[k];
+        /* a long one has its "(b) s=" on a line of its own */
+        size_t const n = strlen(r->lab);
+        char const *over = !r->x && n && r->lab[n - 1] == '=' && k + 1 < head_rows() && r[1].x && !r[1].lab[0] ? r->lab : NULL;
+        if(over) { k++; r++; }
         if(!r->x && !r->lab[0]) continue;
         if(letter && q_letter(r->x, letter)) continue;
         if(i--) continue;
         memset(o, 0, sizeof *o);
         if(!r->x) snprintf(o->text, sizeof o->text, "%s", r->lab);
-        else if(r->blue || r->wrap) m2_to_linear(r->x, o->text, sizeof o->text);
+        else if((r->blue || r->wrap) && !over && !is_maths(r->x)) m2_to_linear(r->x, o->text, sizeof o->text);
         else {
-            snprintf(o->name, sizeof o->name, "%s", r->lab);
+            snprintf(o->name, sizeof o->name, "%s", over ? over : r->lab);
             snprintf(o->unit, sizeof o->unit, "%s", r->unit ? r->unit : "");
-            fio_row(o, r->x, r->d, r->lab[0] != 0);
+            fio_row(o, r->x, r->d, o->name[0] != 0);
         }
         return true;
     }

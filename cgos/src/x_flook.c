@@ -18,7 +18,7 @@ static fv_row_t const dim_r[] = {
     { 5, 0, "Accelerations", "LT\xe5\xcc\xe5\xc2", "g is one too" },
     { 6, 0, "Forces", "MLT\xe5\xcc\xe5\xc2", "Weights, tensions and reactions too" },
     { 9, 0, "Energies", "ML" SQ "T\xe5\xcc\xe5\xc2", "Work and moments too" },
-    { 15, 0, "Numbers", "", "Letters without dimensions. A power to find is found: leave it out" },
+    { 15, 0, "Numbers", "", "Letters without dimensions, like k. Not the powers" },
     { 7, FV_MORE, "Densities", "", "The mass in a unit of volume" }, { 8, FV_MORE, "Pressures", "", "Force on a unit of area" }, { 10, FV_MORE, "Powers", "", "Energy in a unit of time" },
     { 11, FV_MORE, "Areas", "", "Commas between" }, { 12, FV_MORE, "Angular speeds", "", "And frequencies" }, { 13, FV_MORE, "Stiffnesses", "", "Of a spring: force for each metre" },
     { 14, FV_MORE, "Mass \xb9 length", "", "Or a letter with dimensions of its own: I=ML" SQ },
@@ -110,7 +110,7 @@ static fv_row_t const wall_r[] = {
     { WA_WAY, 0, "The surface is", "", "Which way the wall or the floor lies" },
     { WA_DIR, 0, "Its direction", "", "The vector along the wall: 2i+j or (2,1)", .only = 4 },
     { WA_U, 0, "Velocity before", "u", "A speed, or a vector: 3i-4j or (3,-4)", .unit = "m/s" },
-    { WA_ANG, 0, "Angle to the surface", TH, "Between its path and the surface. Straight at it: leave empty", "90" DEG, .unit = DEG },
+    { WA_ANG, 0, "Angle to the surface", TH, "To the surface. Straight at it: leave empty", "90" DEG, .unit = DEG },
     { WA_E, 0, "Restitution coeff.", "e", E_SAY },
     { WA_V, 0, "Velocity after", "v", "A speed, or a vector, if it is given", .unit = "m/s" },
     { WA_M, 0, "Mass", "m", "For the impulse and the energy", .unit = "kg" },
@@ -435,7 +435,7 @@ static fv_look_t const hc_look = {
 
 enum { VC_HOW, VC_M, VC_R, VC_FROM, VC_VAL, VC_U, VC_AT, VC_F, VC_DIFF, VC_G, VC_LINE, VC_O, VC_MORE };
 static fv_row_t const vc_r[] = {
-    { VC_HOW, 0, "It moves on", "", "A string, or inside a ring or a bowl; a rod or a wire; outside, on top of a sphere" },
+    { VC_HOW, 0, "It moves on", "", "A string can go slack, a rod can push" },
     { VC_M, 0, "Mass", "m", "Not given: leave empty", "m", .unit = "kg" },
     { VC_R, 0, "Radius", "r", "Or the length of the string or the rod", "r", .unit = "m" },
     { VC_FROM, 0, "It starts", "", "Where it is when it has its start speed" },
@@ -488,7 +488,7 @@ static fv_look_t const vc_look = {
 
 #define PART(n, size, at, i, s) { i, 0, n, "", "What it is. Solids lie along the x-axis" }, \
     { i + 1, 0, size, "", s }, { i + 2, 0, at, "", "Its centre or its flat end, (x,y). At (0,0): leave empty", "(0,0)" }
-#define SIZE_SAY "A mass; a radius; radius,height; or corners (0,0),(4,0),(4,3)"
+#define SIZE_SAY "A mass; a radius; radius,height; or its corners"
 static fv_row_t const comp_r[] = {
     PART("Part 1", "Size of part 1", "Position of part 1", 0, SIZE_SAY), PART("Part 2", "Size of part 2", "Position of part 2", 3, SIZE_SAY),
     PART("Part 3", "Size of part 3", "Position of part 3", 6, "No more parts: leave empty"),
@@ -560,7 +560,7 @@ static fv_look_t const top_look = {
 
 //--- Forces that balance ------------------------------------------------------------------
 
-#define PFORCE(n, s, i, f, e) { i, f, "Force " n, "F" s, e, "none", .unit = "N" }, { i + 1, f, "Direction " n, TH s, "From the right, anticlockwise: up 90, down 270. Or (0.8,-0.6)", .unit = DEG }
+#define PFORCE(n, s, i, f, e) { i, f, "Force " n, "F" s, e, "none", .unit = "N" }, { i + 1, f, "Direction " n, TH s, "From the right, anticlockwise: up 90, down 270", .unit = DEG }
 static fv_row_t const pt_r[] = {
     PFORCE("1", S1, 0, 0, "In equilibrium: what to find stays empty. A weight: mg"), PFORCE("2", S2, 2, 0, "In equilibrium: what to find stays empty"), PFORCE("3", S3, 4, 0, "In equilibrium: what to find stays empty"),
     PFORCE("4", S4, 6, FV_MORE, "None: leave empty"), ROW_ACC(8),
@@ -638,7 +638,7 @@ static fv_look_t const cpl_look = {
 
 enum { RD_T, RD_L, RD_S, RD_W, RD_G, RD_Q1, RD_Q2, RD_LO, RD_LX, RD_P, RD_PAT, RD_PIS, RD_GO };
 static fv_row_t const rod_r[] = {
-    { RD_L, 0, "Length, floor to wall", "L", "From its foot A to where it touches the wall. Letters too: 2a", .unit = "m" },
+    { RD_L, 0, "Length, floor to wall", "L", "From the foot A to the wall. Letters too: 2a", .unit = "m" },
     { RD_T, 0, "Angle with the floor", TH, "30 or tan(" TH ")=3/4. Given with the wall, 25: type 90-25", .unit = DEG },
     { RD_W, 0, "Weight", "W", "In newtons: a mass of 20 kg is 20g", "W", .unit = "N" },
     { RD_Q1, 0, "Friction at the floor", MU, "The coefficient. To find it: leave empty" },
@@ -741,7 +741,7 @@ static fv_row_t const ipl_r[] = {
     { 2, 0, "Measured from", "", "The slope itself, or the horizontal" },
     { 3, 0, "Slope angle", AL, ANGLE_SAY, .unit = DEG },
     { 4, 0, "It is fired", "", "Up the slope, or down it" },
-    { 6, 0, "Range along the slope", "R", "If it is given. The greatest range: leave the launch angle empty", .unit = "m" },
+    { 6, 0, "Range along the slope", "R", "For the greatest range, leave the launch angle empty", .unit = "m" },
     ROW_G(5),
     ROW_ACC(7),
 };
@@ -916,7 +916,7 @@ static fv_row_t const shm_r[] = {
     { 6, 0, "Greatest acceleration", "", "At the ends", .unit = MS2 },
     { 7, 0, "It starts from", "", "Where it is at t=0" },
     { 8, 0, "Find it at time", "t", "Where it is then", "none", .unit = "s" },
-    { 9, FV_MORE, "Mass on a platform", "m", "The platform moves up and down with it: finds the force", .unit = "kg" },
+    { 9, FV_MORE, "Mass on a platform", "m", "For the force of a platform that moves with it", .unit = "kg" },
     ROW_ACC(10),
 };
 static void shm_d(fp_t const *p)
@@ -940,7 +940,7 @@ static fv_look_t const shm_look = {
 
 static fv_row_t const vec_r[] = {
     { 0, 0, "The question gives", "", "What its formula in t is for" },
-    { 1, 0, "i part, in t", "", "Its letter t: the key x," TH ",T" }, { 2, 0, "j part, in t", "", "Its letter t: the key x," TH ",T" },
+    { 1, 0, "i part, in t", "", "For t: the key x," TH ",T" }, { 2, 0, "j part, in t", "", "For t: the key x," TH ",T" },
     { 6, 0, "Find it at time", "t", "The time the question asks about", .unit = "s" },
     { 3, 0, "Mass", "m", "For the force and the kinetic energy", "none", .unit = "kg" },
     { 4, 0, "Start velocity", "", "3i-2j or (3,-2). At rest: 0", .unit = "m/s" }, { 5, 0, "Start position", "", "3i-2j or (3,-2). At the origin O: 0", .unit = "m" },

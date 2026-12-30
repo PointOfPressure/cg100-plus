@@ -173,6 +173,8 @@ static char const *plain_name(char const *s)
     for(*e = 0; *s && e < name + 88; s++) e += sprintf(e, (unsigned char)*s < 0x7f ? "%c" : "\\x%02x", (unsigned char)*s);
     return name;
 }
+/* V210FORMLOOK: a form's drawing: 0: every label has its place; 1 for each that had to be shorter, 50: ink outside its room, 100: one left out */
+void sim_pic_log(int bad, int n) { if(textlog) fprintf(stderr, "PIC %d %d\n", bad, n); }
 bool sim_log_on(void) { return textlog || getenv("FORMIO_LOG"); }       /* V210WORKING: is there anybody to say it to: working a line out as text costs, which the calculator never does */
 void sim_raw_log(int x, int y, int font, char const *str)
 {

@@ -45,7 +45,7 @@ static fv_row_t const force_r[] = {
     { 3, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
     { 4, 0, "Pull up the slope", "P", "A pull or push along the slope. None: leave empty", "none", "0" },
     { 5, 0, "Acceleration", "a", "0: at rest, or steady. " WAY_KEYS, .way = way_slope },
-    { 6, 0, "Normal reaction", "R", "The push of the slope on it, at right angles to the slope" },
+    { 6, 0, "Normal reaction", "R", "The push of the slope on it, at a right angle to it" },
     { 7, 0, "Friction", "F", "In newtons, along the slope" },
     AL_ROW(8, "Between P and the slope. Along the slope: leave empty"), W_ROW(9), G_ROW(2),
 };
