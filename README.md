@@ -28,9 +28,9 @@ The letters printed on the keys type straight away. If you would rather have the
 
 ### Choose your subjects
 
-A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science, GCSE Maths and Level 3 Applied Science (OCR Cambridge Technicals and Pearson BTEC). Only the ones you tick are shown.
+A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science, GCSE Maths and Level 3 Pearson BTEC Applied Science. Only the ones you tick are shown.
 
-A-level Maths and Further Maths have AQA, Edexcel, OCR and OCR MEI: each with its own formulae, its rounding and its order of topics. [OCR's page](docs/exam-boards/OCR-MATHS.md) says what is different there, what was checked and what is not there yet. Biology, Chemistry, Physics and Computer Science are made for AQA; Applied Science has separate OCR Cambridge Technicals and Pearson BTEC content.
+A-level Maths and Further Maths have AQA, Edexcel, OCR and OCR MEI: each with its own formulae, its rounding and its order of topics. [OCR's page](docs/exam-boards/OCR-MATHS.md) says what is different there, what was checked and what is not there yet. Biology, Chemistry, Physics and Computer Science are made for AQA; Applied Science has Pearson BTEC AAQ content.
 
 <p><img src="docs/img/subjects.png" width="792" alt="My Subjects, with a tick and an exam board for each subject"></p>
 
