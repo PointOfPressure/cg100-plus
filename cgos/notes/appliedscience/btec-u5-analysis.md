@@ -38,3 +38,38 @@ An evaluation should identify a specific limitation, explain how it affected the
 + Use numerical evidence in the conclusion, not only phrases such as “the graph goes up”.
 + Explain the effect of a limitation before proposing an improvement.
 ! More repeats reduce random uncertainty but cannot correct a systematic zero error.
+
+## Uncertainty and quantitative processing
+
+Absolute uncertainty is expressed in the same unit as the measurement. Percentage uncertainty is:
+
+$$percentage\ uncertainty=(absolute\ uncertainty/measurement)×100$$
+
+For a quantity calculated by adding or subtracting measured values, absolute uncertainties are commonly added. For multiplication or division, percentage uncertainties are commonly added. Apply the uncertainty rules taught for the instrument and method, and state assumptions. Do not report more significant figures than the measurements justify.
+
+A mean can reduce the influence of random variation, but it does not remove systematic bias. The range gives a simple indication of spread; standard deviation gives a more informative measure when the dataset and course requirements justify it. An anomalous value should be investigated against the method log, instrument behaviour and repeat measurements. Exclude it only with a defensible reason and report the decision.
+
+## Graphs and relationships
+
+Use a scatter graph for two continuous variables. A line graph is suitable when the x-axis is a continuous variable such as time. A bar chart is suitable for comparing categories. A line of best fit should represent the overall trend; do not force it through every point. A gradient is change in y divided by change in x, with units derived from both axes.
+
+A directly proportional relationship is a straight line through the origin. A linear relationship need not pass through the origin. A correlation coefficient can describe the strength and direction of a linear relationship, but correlation alone does not establish causation. Consider confounding variables and whether the experimental design supports a causal claim.
+
+## Evaluating evidence and making recommendations
+
+A strong evaluation separates limitations in the design, measurement and sample. For each limitation, state:
+- what happened or could happen;
+- which result or conclusion it affects;
+- whether it is likely to increase, decrease or add uncertainty to the result;
+- a realistic improvement and how that improvement addresses the issue.
+
+For example, a sensor with a slow response can miss a rapid peak. A faster sensor and shorter logging interval may capture it more accurately. A small, unrepresentative sample limits generalisation; broader sampling across relevant groups can improve representativeness. More decimal places alone do not improve accuracy.
+
+A recommendation should be linked to the findings and should identify who could act, what action is proposed and why the evidence supports it. Include cost, feasibility, possible unintended consequences and uncertainty where relevant.
+
+## More exam checks
+
++ Show one worked example of each processing step and retain units.
++ Distinguish a systematic error from random scatter on a graph.
++ Do not claim causation from correlation without a suitable design.
++ Make each evaluation point specific to the method and data collected.
