@@ -79,9 +79,7 @@ Path difference is the difference between the distances travelled by two waves t
 - A path difference of (n + 1/2)λ gives destructive interference: the waves arrive in antiphase and the resultant amplitude is a minimum.
 - Other path differences produce partial reinforcement or cancellation.
 
-The phase difference corresponding to a path difference δ is:
-
-$$phase\ difference=2πδ/λ$$
+The phase difference in radians is 2π multiplied by the path difference divided by the wavelength. The same relationship in degrees is 360° multiplied by the path difference divided by the wavelength.
 
 Coherent sources emit waves of the same frequency with a constant phase difference. Coherence is needed for a stable interference pattern. Two independent lamps are not normally coherent sources because their phase relationship changes unpredictably. A single source split into two paths can provide coherent waves.
 
