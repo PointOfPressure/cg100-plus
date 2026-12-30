@@ -45,7 +45,7 @@ for s, f in notes.FILES.items():
 check('2. what draws them always goes', listed.get('CGNOTES.CGP', {}).get('required') is True, listed.get('CGNOTES.CGP'))
 info = json.load(open(CG + '/parts-info.json'))
 every = {f: i for f, i in info['in_place'].items() if i['needs'] == ['CGNOTES.CGP']}
-check('2. no file of notes is kept back, and only the GCSE sciences are left unticked', len(every) >= len(notes.FILES) and all(i.get('listed', True) for i in every.values())
+check('2. no file of notes is kept back, and only the GCSE sciences and notes-only Applied Science are left unticked', len(every) >= len(notes.FILES) and all(i.get('listed', True) for i in every.values())
       and {i['subject'] for i in every.values() if not i['default']} == UNTICKED, every)
 
 d = tempfile.mkdtemp()
