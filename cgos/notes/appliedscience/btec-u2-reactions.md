@@ -145,3 +145,93 @@ Across the period, oxides and chlorides change from predominantly ionic compound
 + In a half-equation, balance atoms and then charge; electrons must balance when the half-equations are combined.
 + For Period 3 reactions, give a balanced equation, the product, and any important condition or protective oxide layer.
 + Explain the trend using the change from metallic ionic structures to covalent non-metal structures, rather than memorising product names alone.
+
+
+## Enthalpy of formation, combustion and Hess's law
+
+The **standard enthalpy change of formation**, ΔH°f, is the enthalpy change when one mole of a compound is formed from its constituent elements in their standard states under standard conditions. The equation must form exactly one mole of the compound. The standard enthalpy of formation of an element in its standard state is zero.
+
+The **standard enthalpy change of combustion**, ΔH°c, is the enthalpy change when one mole of a substance is completely burned in oxygen under standard conditions. Combustion is normally exothermic, so ΔH°c is negative. State the physical states in thermochemical equations because enthalpy changes depend on state.
+
+Hess's law states that the total enthalpy change for a reaction is independent of the route taken, provided the initial and final conditions are the same. This is because enthalpy is a state function. Use a cycle to connect the reactants and products to a common set of elements or combustion products. Reverse an equation to reverse the sign of its ΔH; multiply an equation by a factor and multiply its ΔH by the same factor.
+
+For formation data, calculate:
+ΔH°reaction = ΣΔH°f(products) − ΣΔH°f(reactants).
+Multiply each formation enthalpy by its stoichiometric coefficient before summing.
+
+For combustion data, calculate:
+ΔH°reaction = ΣΔH°c(reactants) − ΣΔH°c(products).
+This order is the reverse of the formation-data expression. Again, include stoichiometric coefficients. Check the direction of the Hess cycle before choosing the signs.
+
+The relationship between enthalpy change and internal energy change is:
+ΔH = ΔU + pΔV
+where p is the (constant) pressure and ΔV is the change in volume. For reactions involving gases, a change in the amount of gas can make pΔV significant. If the volume change is negligible, ΔH and ΔU are approximately equal. Use consistent SI units: pressure in Pa and volume in m³ give energy in joules.
+
+## Equilibrium constants: Kc and Kp
+
+For a general equilibrium aA + bB ⇌ cC + dD, the concentration equilibrium constant is:
+Kc = [C]^c [D]^d / ([A]^a [B]^b)
+Use equilibrium concentrations in mol dm⁻³ and raise each concentration to the power of its balanced-equation coefficient. Pure solids and pure liquids are omitted because their concentrations are effectively constant. Kc has units that depend on the expression and the overall powers; do not assume it is always unitless unless the course convention or question specifies activities.
+
+For gaseous equilibria, Kp is written using equilibrium partial pressures:
+Kp = (pC)^c (pD)^d / ((pA)^a (pB)^b)
+Use partial pressures, not total pressure, and apply the balanced-equation coefficients as powers. Pure solids and liquids are omitted. The units of Kp depend on the change in the total number of moles of gas, Δn(g) = (c + d) − (a + b). For ideal gases, Kp and Kc are related by Kp = Kc(RT)^Δn(g), using a consistent unit convention.
+
+A large equilibrium constant means products are favoured at equilibrium; a small value means reactants are favoured. The constant changes with temperature, but not simply because concentration or pressure is changed. A catalyst does not change Kc or Kp.
+
+## Equilibrium yield graphs and industrial compromise
+
+A yield-versus-temperature graph can be used to show how temperature changes the equilibrium yield. For an exothermic forward reaction, increasing temperature shifts equilibrium towards reactants, so equilibrium product yield falls. For an endothermic forward reaction, increasing temperature shifts equilibrium towards products, so yield rises. A yield-versus-pressure graph for a gaseous equilibrium shows that increasing pressure favours the side with fewer moles of gas; if both sides have the same total gas moles, pressure has no effect on the equilibrium position.
+
+Do not confuse equilibrium yield with reaction rate. Higher temperature usually increases rate, even where it reduces the equilibrium yield of an exothermic product. Higher pressure can increase rate for gas reactions by increasing collision frequency as well as shifting equilibrium where gas mole numbers differ.
+
+Industrial conditions are therefore a compromise between rate, equilibrium yield, cost, safety and equipment limits. A lower temperature may give a better equilibrium yield for an exothermic reaction but a very slow rate; a higher temperature gives a faster rate but a lower yield. Industry often chooses a practical intermediate temperature and uses a catalyst to increase rate without changing equilibrium yield. Pressure is selected by balancing yield and rate benefits against the cost and hazards of compressing gases and using stronger equipment. Product removal or recycling unreacted feed can improve overall production.
+
+## Organic formulae and IUPAC naming
+
+Use the longest continuous carbon chain containing the principal functional group or multiple bond as the parent chain. Number it from the end that gives the principal functional group the lowest possible locant, then the multiple bond, then substituents according to naming priority. Name branches as alkyl groups and show their positions with numbers. Use di-, tri- and tetra- for repeated substituents, listing different substituents alphabetically (ignoring multiplicative prefixes for alphabetising). Common parent roots are meth-, eth-, prop-, but-, pent- and hex-. The suffix -ane indicates an alkane, -ene an alkene, and -ol an alcohol. Include a position number where needed, for example but-1-ene or butan-2-ol. For a carboxylic acid use -oic acid; for an ester name the alkyl group from the alcohol first, followed by the carboxylate name from the acid, such as ethyl ethanoate.
+
+A **displayed formula** shows every atom and every bond. A **structural formula** groups atoms, for example CH₃CH₂OH. A **skeletal formula** uses line ends and corners for carbon atoms; carbon-bound hydrogens are omitted, while heteroatoms and hydrogens attached to them are shown. Each line represents a bond, and the carbon chain must be counted carefully at every vertex and endpoint.
+
+A **wedge-and-dash formula** represents three-dimensional arrangement around a tetrahedral carbon. A solid wedge projects towards the viewer, a hashed or dashed wedge points away, and ordinary lines lie in the plane of the page. It is used to show stereochemistry; changing the arrangement can represent a different stereoisomer, not a different connectivity.
+
+## Organic reactions and conditions
+
+**Free-radical substitution of alkanes:** alkanes react with chlorine or bromine under ultraviolet light. UV light causes homolytic fission of the halogen-halogen bond, forming radicals. The chain mechanism has initiation (radicals formed), propagation (radicals react and regenerate radicals), and termination (radicals combine). For example, methane reacts with chlorine to form chloromethane and hydrogen chloride. Further substitution can occur, producing a mixture of more highly substituted products.
+
+**Halogenoalkanes with aqueous hydroxide:** warm aqueous sodium or potassium hydroxide favours nucleophilic substitution, replacing the halogen with an –OH group to form an alcohol. For example, bromoethane forms ethanol. The hydroxide ion acts as a nucleophile and attacks the carbon bonded to the halogen.
+
+**Halogenoalkanes with ethanolic hydroxide:** heating a halogenoalkane with ethanolic sodium or potassium hydroxide favours elimination. A hydrogen atom and the halogen are removed from adjacent carbon atoms, forming an alkene, water and a halide ion. State the solvent and conditions because aqueous and ethanolic hydroxide favour different pathways.
+
+**Alcohols with phosphorus(V) chloride:** alcohols react with PCl₅ to replace the –OH group with chlorine, forming a chloroalkane, phosphoryl chloride (POCl₃) and hydrogen chloride. Steamy hydrogen chloride fumes are observed. The general equation is ROH + PCl₅ → RCl + POCl₃ + HCl.
+
+**Alcohols with hydrogen bromide:** HBr replaces the –OH group with bromine to form a bromoalkane and water. The reaction may use hydrogen bromide directly or generate it in the reaction mixture; state the conditions specified in the question.
+
+**Oxidation of alcohols:** acidified potassium dichromate(VI), K₂Cr₂O₇/H₂SO₄, is an oxidising agent; the orange dichromate(VI) solution turns green as chromium(VI) is reduced to chromium(III). Primary alcohols can be oxidised to aldehydes by distilling the product as it forms, or further to carboxylic acids under reflux with excess oxidising agent. Secondary alcohols oxidise to ketones. Tertiary alcohols are not readily oxidised under these conditions. State whether the mixture is distilled or refluxed and whether the oxidising agent is in excess.
+
+**Esterification:** a carboxylic acid reacts with an alcohol in the presence of concentrated sulfuric acid catalyst, usually with heating under reflux, to form an ester and water. The reaction is reversible. Name the ester with the alcohol-derived alkyl group first and the acid-derived carboxylate second. For example, ethanol and ethanoic acid form ethyl ethanoate and water.
+
+**Cracking:** long-chain hydrocarbons are broken into shorter alkanes and alkenes by heating. Thermal cracking uses high temperatures and often high pressure; catalytic cracking uses a hot catalyst such as zeolite and generally lower temperatures. Cracking helps meet demand for shorter-chain fuels and produces alkenes for polymer manufacture. It does not produce a single product, so equations should represent a balanced possible reaction rather than an assumed universal product.
+
+## Addition polymers and environmental issues
+
+In addition polymerisation, many alkene monomers join as the C=C double bond opens and forms new carbon-carbon single bonds in the polymer backbone. The repeat unit is drawn in brackets with continuation bonds crossing the brackets; the bonds at the ends must connect to neighbouring repeat units. Poly(ethene) is made from ethene; poly(propene) is made from propene. The repeat unit must retain the substituents from the original alkene.
+
+Polymers are useful because they are light, durable, mouldable and often chemically resistant. These same properties can cause environmental problems: many plastics persist, fragment into microplastics, harm wildlife and are difficult to collect and sort. Solutions include reducing unnecessary use, reusing products, designing for recycling, improving collection and sorting, mechanical or chemical recycling where suitable, and developing materials with verified lower life-cycle impacts. Biodegradable does not automatically mean harmless or rapidly degradable in the natural environment.
+
+**CFCs** were widely used as refrigerants and propellants. In the stratosphere, UV light can break C–Cl bonds and release chlorine radicals that catalytically destroy ozone. Ozone depletion increases the amount of harmful UV-B reaching Earth's surface. International controls have phased out many ozone-depleting substances, and alternatives are used; replacement refrigerants must also be assessed for climate impact, toxicity and flammability.
+
+**Ethanol** can be made by fermentation of sugars using yeast under anaerobic conditions at a moderate temperature, or by hydration of ethene using steam and an acid catalyst at high temperature and pressure. Fermentation uses renewable plant feedstock but is relatively slow, produces dilute ethanol that must be distilled, and requires land and energy. Hydration is faster and continuous but uses ethene from fossil resources unless renewable ethene is supplied. Compare the full life cycle, not just whether the feedstock is renewable.
+
+When evaluating a chemical process, consider whether feedstocks are renewable, the hazards and toxicity of reactants and products, energy and water use, atom economy, catalyst activity and selectivity, product lifetime, opportunities for reuse and recycling, and what happens at end of life. A catalyst can reduce energy demand by allowing a lower operating temperature, improve selectivity and reduce waste, but it may be scarce, toxic, expensive or difficult to recover. Judge catalyst efficiency by conversion, selectivity, lifetime, energy savings and ease of recovery, not simply by whether a catalyst is present.
+
+## More exam checks: energetics, equilibrium and organic chemistry
+
++ For Hess's law, write the balanced equations around the cycle and reverse the sign whenever an equation is reversed.
++ Keep the formation-data and combustion-data summation orders distinct.
++ In Kc and Kp expressions, use equilibrium values and powers from the balanced equation; omit pure solids and liquids.
++ On a yield graph, distinguish the equilibrium position from the rate of reaching it.
++ For organic reactions, state reagent, solvent, temperature and whether the mixture is refluxed or distilled when these determine the product.
++ Distinguish aqueous hydroxide substitution from ethanolic hydroxide elimination.
++ For alcohol oxidation, identify primary, secondary or tertiary alcohol and state the oxidising conditions.
++ In polymer questions, show the repeat unit and continuation bonds clearly.
