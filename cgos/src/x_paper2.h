@@ -2087,7 +2087,7 @@ static char const *vtx(cx const *v, int d)
     static int k;
     k = (k + 1) & 3;
     char p[3][30];
-    for(int i = 0; i < 3; i++) snprintf(p[i], sizeof p[i], "%s", mt(v[i]));
+    for(int i = 0; i < d; i++) snprintf(p[i], sizeof p[i], "%s", mt(v[i]));     /* (in 2D the third part isn't there) */
     if(d == 2) snprintf(b[k], sizeof b[k], "(%s, %s)", p[0], p[1]); else snprintf(b[k], sizeof b[k], "(%s, %s, %s)", p[0], p[1], p[2]);
     return b[k];
 }

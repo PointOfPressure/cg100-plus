@@ -6109,7 +6109,7 @@ static bool run_form1(int w)
         if(k != K_UP && k != K_DOWN && k != K_NEXTTAB) { undo_grid_save(&f_undo); undo_due = true; }
         if(k == K_TOOLS) {
             popitem_t it[5] = { { "Input Descriptions", NULL, 0 } };
-            int n = 1, show = 0, practise = 0, topic = -1, what = -1;
+            int n = 1, show = 0, practise = 0, topic = -1, what = 0;
             if(view()) { what = n; it[n++] = (popitem_t){ "What Is This?", NULL, 0 }; }
             if(is_de()) it[n++] = (popitem_t){ "Form a DE", NULL, 0 };
             if(which == X_DTABLE) it[n++] = (popitem_t){ "Fill From Lists", NULL, 0 };
@@ -6128,7 +6128,7 @@ static bool run_form1(int w)
             }
             if(r > 0 && r == topic) { topic_wanted = true; return false; }      /* (over the types, not over this: xq_solve_form) */
             if(r == 0) descriptions();
-            else if(r == what) fv_what(form->title, vf.look, draw_setup);
+            else if(what && r == what) fv_what(form->title, vf.look, draw_setup);
             else if(practise && r == practise) { if(practise_form(FIO_ID(FIO_EQX, solve_t))) return true; }
             else if(r == 1 && which == X_TRANSF) { uint8_t t = ch[which][0]; ch[which][0] = ch[which][1]; ch[which][1] = t; }
             else if(r == 1 && is_de()) { if(form_a_de()) return true; }

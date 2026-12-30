@@ -168,8 +168,8 @@ if want('cost'):
         r = run(keys, app, SIM_COST='1', **env)
         return [int(l.split()[2]) for l in r.err.split('\n') if l.startswith('COST ')]
     D = 'DOWN '
-    # (the simulator's count in the small panel, 30 Dec 2026, and 2 % more: main with v210findit)
-    for n, app, start, was in (('HOME', 'os', 'CATALOG', ((3595490, 94806, 109243), (7969562, 99801, 114239))), ('Calculate', 'calc', 'SHIFT CATALOG', ((1970481, 117829, 118620), (5956271, 122825, 123615)))):
+    # (the simulator's count in the small panel, 30 Dec 2026, and 2 % more: v210formlook, Casio's letters set close: 4 % more to draw a word)
+    for n, app, start, was in (('HOME', 'os', 'CATALOG', ((3506761, 99741, 113628), (7880881, 104699, 118588))), ('Calculate', 'calc', 'SHIFT CATALOG', ((1874385, 108569, 123898), (5860218, 113529, 128858)))):
         for (look, e), most in zip((('', {}), (', Dark', {'SIM_THEME': 'Dark'})), was):
             most = [int(v * 1.02) for v in most]
             c = cost(start + ' ' + D * 8 + 'HOME', app, **e)
