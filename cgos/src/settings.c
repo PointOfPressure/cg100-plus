@@ -123,7 +123,8 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_LARGETEXT]  = { "Large Text", NULL, T_TOG },               /* V110FILES */
     [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
     [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
-    [SI_SMOOTHTEXT] = { "Smooth Text", NULL, T_TOG },     /* V200FONT */
+    [SI_SMOOTHTEXT] = { "Smooth Notes", NULL, T_TOG },     /* V200FONT */
+    [SI_SMOOTHALL]  = { "Smooth Text", NULL, T_TOG },     /* V210FORMLOOK */
     [SI_BOLDMATHS]  = { "Bold Maths", NULL, T_TOG },     /* V210TEX */
     [SI_TEXTSIZE]   = { "Text Size", "Small\n" LANG_ID(474, "Normal") "\nLarge", T_LIST },
     [SI_MENUNUM]    = { "Menu Numbers", NULL, T_TOG },     /* V200MENUNUM */
@@ -974,7 +975,8 @@ static srow_t const sys_rows[] = {
     /* V110FILES: found by what a student has: their eyes, the colours, the size */
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
-    { "Smooth Text", "Display Settings", "font fonts typeface letters text size smooth sharp notes reading read bigger smaller", W_CG, SP_DISPLAY, SI_SMOOTHTEXT },   /* V200FONT */
+    { "Smooth Text", "Display Settings", "font fonts typeface letters text smooth sharp menus forms typing casio", W_CG, SP_DISPLAY, SI_SMOOTHALL },   /* V210FORMLOOK */
+    { "Smooth Notes", "Display Settings", "font fonts typeface letters text size smooth sharp notes reading read bigger smaller working", W_CG, SP_DISPLAY, SI_SMOOTHTEXT },   /* V200FONT */
     { "Bold Maths", "Display Settings", "formula formulas equations thick thicker thin heavier weight notes", W_CG, SP_DISPLAY, SI_BOLDMATHS },   /* V210TEX */
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
       "graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility", W_CG, SP_DISPLAY, SI_GRAPHCOL },

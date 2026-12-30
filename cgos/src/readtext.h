@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "os.h"
+#include "osfont.h"
 
 enum { RT_SMALL, RT_NORMAL, RT_LARGE, RT_SIZES };
 void rt_page(void);
@@ -43,6 +44,11 @@ int rt_maths_of(bool line);              /* line: none on a line of its own at t
 /* V210TEXIN: the lines that are typed (TeX Typing, System > CG100+): TEX_TYPED, or -1: Casio's letters: it is Off, the part isn't there, there is no room for it. For
    M2_TEX() round a screen's layout and its drawing, as rt_maths() is for a page's. No page is asked for: Smooth Text has no say */
 int rt_typing(void);
+/* V210FORMLOOK: Smooth Text (SI_SMOOTHALL): every word outside maths in smooth letters: osfont.c's os_text and words.c ask. f: the Casio font it is written for,
+   whose top row y is; false: it is off, or its letters can't be opened */
+bool rt_all(void);
+int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw);     /* its width */
+void rt_all_ink(osfont_t f, char const *s, int x, int y, os_ink_t *k);
 #define RT_ROOM (256 * 1024)
 bool rt_room(void);
 popitem_t rt_bold_item(void);           /* Bold Maths, for its TOOLS, if rt_maths() >= 0; chosen: rt_bold_turn(), then lay it out again as after another size */
