@@ -41,17 +41,15 @@ The **fluid mosaic model** describes the cell-surface membrane as a flexible pho
 
 ### Comparing transport mechanisms
 
-| Mechanism | Direction | Membrane protein? | Energy |
-|---|---|---|---|
-| Simple diffusion | Down gradient | No | No ATP |
-| Facilitated diffusion | Down gradient | Channel or carrier | No ATP |
-| Osmosis | Water down water-potential gradient | Not necessarily; aquaporins can help | No ATP |
-| Active transport | Against gradient | Carrier or pump | ATP |
-| Endocytosis/exocytosis | Bulk movement in vesicles | Membrane and vesicle proteins | Energy required |
+- **Simple diffusion:** particles move down a concentration gradient directly through the bilayer. No transport protein or ATP is needed.
+- **Facilitated diffusion:** particles move down a gradient through a channel or carrier protein. No ATP is needed.
+- **Osmosis:** water moves down its water-potential gradient through a partially permeable membrane. Aquaporins can increase water movement; ATP is not required.
+- **Active transport:** substances move against a concentration or electrochemical gradient using a carrier or pump and energy from ATP.
+- **Endocytosis and exocytosis:** bulk material moves in membrane-bound vesicles. Membrane remodelling and vesicle movement require energy.
 
 **Surface-area-to-volume ratio (SA:V)** affects how quickly an organism or cell can exchange materials with its surroundings. Surface area is the area available for exchange; volume is the amount of living material requiring oxygen, nutrients and waste removal. As a cell gets larger, its volume increases faster than its surface area, so SA:V falls. Exchange across the surface may then be too slow to meet the needs of the whole cell. Small cells have a high SA:V; folds, projections and branching structures increase exchange area. Examples include microvilli in the small intestine, root hair projections and the folded inner membrane of mitochondria. Large multicellular organisms rely on specialised exchange surfaces and transport systems rather than diffusion across the whole body.
 
-For a cube of side length (l): surface area = (6l^2), volume = (l^3), so SA:V = (6:l). If the side doubles, surface area becomes four times greater but volume becomes eight times greater, so the ratio halves.
+For a cube of side length l, the surface area is 6l² and the volume is l³. The SA:V ratio is therefore 6:l. If the side doubles, surface area becomes four times greater but volume becomes eight times greater, so the ratio halves.
 
 ## Homeostasis (C3)
 
