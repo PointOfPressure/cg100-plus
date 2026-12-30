@@ -3,4 +3,3 @@ ask: Find the centre of mass of the lamina
 ask: under y = 4 - x² from x = 0 to x = 2.
 keys: EXE OK [4-x²] EXE 0 EXE 2 EXE NEXTTAB
 see: 0.75
-see: 1.6

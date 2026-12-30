@@ -2,5 +2,5 @@ form: XS_SLOPE
 ask: A 2 kg block is let go on a slope of 30°.
 ask: The coefficient of friction is 0.2.
 ask: Find its acceleration.
-keys: 30 EXE 2 EXE EXE 0.2 EXE NEXTTAB
+keys: 30 EXE 2 EXE 0.2 EXE NEXTTAB
 see: 3.20

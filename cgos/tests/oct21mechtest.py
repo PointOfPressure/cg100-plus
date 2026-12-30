@@ -3,6 +3,7 @@
 going down it, a slope given as tan, a rod pushed at a rough floor, F<=mu R before mu, a velocity-time graph to sketch.
 Opened from HOME by the question's words; the paper's numbers and others by hand."""
 import os, sys
+os.environ['SIM_ROWS'] = '1'     # the rows in the engine's order, each answer in full (cgos/src/formview.c)
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 exec(open('oct21stattest.py', encoding='utf-8').read().split('NORM, BIN, DATA')[0])      # its keys, rows and ask
 PUL = ('pulley', 'Connected Particles', 14)
@@ -35,12 +36,12 @@ for (n, k, ans, wk), (a, w) in zip(CASES, par(lambda c: every(c[1]), CASES)):
     for s in ans: check('%s: %s' % (n, s), s in a or s.replace('=', '= ') in a, a[:500])
     for s in wk: check('%s, Working: %s' % (n, s), s in w, w[:700])
 BAD = [
-    ('a push, no way chosen', rod('2a', 'mg', 'frac{1}{2}', 0), 1, 'About to'),
+    ('a push, no way chosen', rod('2a', 'mg', 'frac{1}{2}', 0), 1, 'Choose: it is about to'),
     ('a push below 0', rod('2a', 'mg', 'frac{1}{2}', 1), 1, 'below 0'),
     ('a push below 0, AQA', rod('2a', 'mg', 'frac{1}{2}', 1, 0), 0, 'below 0'),
     ('tan typed as an angle', ask(*PUL, (3, '3m', 'm', N, N, 'frac{1}{6}', N, N, N, 2, N, 'frac{3}{4}', N, N), (N, N)), 1, 'Under 1'),
     ('tan typed as an angle, AQA', ask(*PUL, (3, '3m', 'm', N, N, 'frac{1}{6}', N, N, N, 2, N, 'frac{3}{4}', N, N), (), 0), 0, 'Under 1'),
-    ('two letters: which way?', ask(*PUL, (3, 'k', 'm', N, N, N, N, N, N, 2, N, '30', N, N), (N, N)), 1, 'moves: up or down'),
+    ('two letters: which way?', ask(*PUL, (3, 'k', 'm', N, N, N, N, N, N, 2, N, '30', N, N), (N, N)), 1, 'Choose: it moves'),
 ]
 for (n, k, b, why), r in zip(BAD, par(lambda c: run(c[1], c[2]), BAD)): check('refused: ' + n, why in ' '.join(r['texts']), joined(r))
 # by hand: 3mg/2-3mg mu cos 30-mg = 4mg/10, so mu=0.1/(3 cos 30)

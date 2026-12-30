@@ -1,11 +1,12 @@
 /* V210FINDIT: A-level Maths and Further Maths as subjects of their own: HOME's icons, their names in a search (subject.c). The topics in the
-   order of the specifications (Pure, Statistics, Mechanics), a topic's tools with the pictures Question's list has, and for the lit row a line
-   that says what it is for. In Solve a Question's part (CMakeLists.txt, solve), whose forms these are.
+   order of the specifications (Pure, Statistics, Mechanics), a topic's tools with the pictures Question's list has, and what each is for:
+   two grey words, and a sentence in TOOLS > What Is This? In Solve a Question's part (CMakeLists.txt, solve), whose forms these are.
 
    HOW TO ADD A TOOL
-   T(type, "what it does"): a type of Solve a Question (x_solve.h), shown to whom the type belongs (xs_taken: subject and board).
+   T(type, "what it does", "two words"): a type of Solve a Question (x_solve.h), shown to whom the type belongs (xs_taken: subject and board).
    R("Label", type, "what it does"): a row of HOME's search by its label (its start, up to "  "), with that type's picture.
-   Every type is in one topic: tests/v210findittest.py. What it does: 46 letters at most, in the question's words. */
+   Every type is in one topic: tests/v210findittest.py. What it does: 46 letters at most, in the question's words: TOOLS > What Is This? has it, for a type
+   without a look of its own (x_look.h). The two words (15 letters) stand grey at the row's right; they can be left out. */
 #include "os.h"
 #include "osfont.h"
 #include "parts.h"
@@ -19,9 +20,9 @@
 #include <stdio.h>
 #include <string.h>
 
-typedef struct { char const *say, *label; uint8_t type; } tool_t;
+typedef struct { char const *say, *label; uint8_t type; char const *grey; } tool_t;
 typedef struct { char const *name, *say; tool_t const *t; uint8_t n; } topic_t;
-#define T(t, s) { s, NULL, t }
+#define T(t, s, ...) { s, NULL, t, __VA_ARGS__ }
 #define R(l, t, s) { s, l, t }
 #define TOPIC(name, what, ...) { name, what, (tool_t const[]){ __VA_ARGS__ }, sizeof((tool_t const[]){ __VA_ARGS__ }) / sizeof(tool_t) }
 
@@ -113,20 +114,20 @@ static topic_t const maths[] = {
         T(XS_NTEST, "Has the mean changed? And why"),
         T(XS_CORR, "Is there correlation? And why")),
     TOPIC("Motion, Speed", "suvat, graphs, projectiles, calculus",
-        T(XS_SUVAT, "s, u, v, a, t: any three give the others"),
-        T(XS_VTGRAPH, "Distance and acceleration from the graph"),
-        T(XS_STAGES, "Speeds up, steady, slows down"),
-        T(XS_VARACC, "s, v, a as formulae in t: from one to another"),
-        T(XS_VMOVE, "Position, velocity, force with i and j"),
-        T(XS_PROJ, "Range, height, time and speed of a throw")),
+        T(XS_SUVAT, "s, u, v, a, t: any three give the others", "s, u, v, a, t"),
+        T(XS_VTGRAPH, "Distance and acceleration from the graph", "distance, area"),
+        T(XS_STAGES, "Speeds up, steady, slows down", "speeds up, slows"),
+        T(XS_VARACC, "s, v, a as formulae in t: from one to another", "formula in t"),
+        T(XS_VMOVE, "Position, velocity, force with i and j", "r, v, a, F"),
+        T(XS_PROJ, "Range, height, time and speed of a throw", "thrown, fired")),
     TOPIC("Forces", "F=ma, friction, pulleys, moments",
-        T(XS_FMA, "Add the forces, then F=ma"),
-        T(XS_SLOPE, "Weight, reaction, friction, acceleration"),
-        T(XS_CONNECT, "Tension, acceleration of two things joined"),
-        T(XS_STRINGS, "The tension in each string"),
-        T(XS_MOMENTS, "A beam on supports: reactions, distances"),
-        T(XS_LADDER, "A ladder on a wall: friction and reactions"),
-        T(XS_ASSUME, "What to write for: state an assumption")),
+        T(XS_FMA, "Add the forces, then F=ma", "add the forces"),
+        T(XS_SLOPE, "Weight, reaction, friction, acceleration", "friction"),
+        T(XS_CONNECT, "Tension, acceleration of two things joined", "tension"),
+        T(XS_STRINGS, "The tension in each string", "two tensions"),
+        T(XS_MOMENTS, "A beam on supports: reactions, distances", "beam, supports"),
+        T(XS_LADDER, "A ladder on a wall: friction and reactions", "against a wall"),
+        T(XS_ASSUME, "What to write for: state an assumption", "what to write")),
 };
 
 static topic_t const further[] = {
@@ -219,35 +220,35 @@ static topic_t const further[] = {
         T(XS_SESTM, "Is it unbiased? Which one is better?"),
         T(XS_FSAY, "What to write for: explain, comment")),
     TOPIC("Momentum, Energy", "Collisions, impulse, work, power",
-        T(XS_MCOL, "Speeds after they hit, e, energy lost"),
-        T(XS_MSUC, "Will they collide again?"),
-        T(XS_MWALL, "Speed and direction after a wall or floor"),
-        T(XS_MOBL, "Two spheres that hit at an angle"),
-        T(XS_MIMP, "Force x time = change of momentum"),
-        T(XS_MWE, "Work done, kinetic and potential energy"),
-        T(XS_MPOW, "Power, driving force, greatest speed"),
-        T(XS_MBLK, "Two blocks joined, by energy"),
-        T(XS_MSPR, "Hooke's law, the energy in a spring"),
-        T(XS_MDIM, "Check or find a formula by M, L, T")),
+        T(XS_MCOL, "Speeds after they hit, e, energy lost", "head on"),
+        T(XS_MSUC, "Will they collide again?", "hit again?"),
+        T(XS_MWALL, "Speed and direction after a wall or floor", "bounces"),
+        T(XS_MOBL, "Two spheres that hit at an angle", "at an angle"),
+        T(XS_MIMP, "Force x time = change of momentum", "force, time"),
+        T(XS_MWE, "Work done, kinetic and potential energy", "speed, height"),
+        T(XS_MPOW, "Power, driving force, greatest speed", "engine, car"),
+        T(XS_MBLK, "Two blocks joined, by energy", "by energy"),
+        T(XS_MSPR, "Hooke's law, the energy in a spring", "Hooke's law"),
+        T(XS_MDIM, "Check or find a formula by M, L, T", "M, L, T")),
     TOPIC("Circles, SHM", "Circular motion, oscillations",
-        T(XS_MHC, "Conical pendulum, bends, a turning disc"),
-        T(XS_MVC, "Will it go all the way round? Tension"),
-        T(XS_MSHM, "Period, amplitude, speed, time")),
+        T(XS_MHC, "Conical pendulum, bends, a turning disc", "bends, cones"),
+        T(XS_MVC, "Will it go all the way round? Tension", "on a string"),
+        T(XS_MSHM, "Period, amplitude, speed, time", "to and fro")),
     TOPIC("Equilibrium", "Centre of mass, toppling, rods",
-        T(XS_MCOMP, "A lamina or solid made of parts"),
-        T(XS_MCOMC, "Of a region under a curve, by integration"),
-        T(XS_MTOP, "Which happens first on a slope"),
-        T(XS_MPT, "Three forces that balance"),
-        T(XS_MCPL, "One force and a turning effect instead"),
-        T(XS_MROD, "Friction at the wall and at the ground"),
-        T(XS_MPEG, "A rod on a peg, or fixed at a hinge")),
+        T(XS_MCOMP, "A lamina or solid made of parts", "parts"),
+        T(XS_MCOMC, "Of a region under a curve, by integration", "under a curve"),
+        T(XS_MTOP, "Which happens first on a slope", "or slides?"),
+        T(XS_MPT, "Three forces that balance", "triangle"),
+        T(XS_MCPL, "One force and a turning effect instead", "one force"),
+        T(XS_MROD, "Friction at the wall and at the ground", "ladder"),
+        T(XS_MPEG, "A rod on a peg, or fixed at a hinge", "hinge, peg")),
     TOPIC("More Motion", "Projectiles, vectors, variable force",
-        T(XS_MIPL, "Thrown up or down a slope"),
-        T(XS_MTRJ, "y in terms of x, what can be reached"),
-        T(XS_MVEC, "Differentiate and integrate i, j, k"),
-        T(XS_MVF, "Resistance that depends on speed, or x"),
-        T(XS_MAIR, "Where and when they meet"),
-        T(XS_MSAY, "What to write for: explain, improve")),
+        T(XS_MIPL, "Thrown up or down a slope", "on a slope"),
+        T(XS_MTRJ, "y in terms of x, what can be reached", "y in terms of x"),
+        T(XS_MVEC, "Differentiate and integrate i, j, k", "i, j, k"),
+        T(XS_MVF, "Resistance that depends on speed, or x", "resistance"),
+        T(XS_MAIR, "Where and when they meet", "where they meet"),
+        T(XS_MSAY, "What to write for: explain, improve", "what to write")),
     TOPIC("Discrete, Numbers", "Networks, groups, congruences, counting",
         T(XS_DISCR, "Networks, critical path, games, simplex"),
         T(XS_FGRP, "Cayley tables, subgroups, order"),
@@ -306,7 +307,10 @@ static char const *tool_name(int i, bool list)
     return !strncmp(n, "Further: ", 9) ? n + 9 : n;
 }
 static char const *tool_say(int i) { return tool(i)->say; }
+static char const *tool_grey(int i) { return tool(i)->grey; }
 static bool tool_pic(int i, int x, int y, bool lit) { return qpic_draw(tool(i)->type, x, y, lit); }
+static bool topic_what(int i, void (*behind)(void)) { return xq_what(-1, topic_name(i, false), topic_say(i), behind); }
+static bool tool_what(int i, void (*behind)(void)) { return xq_what(tool(i)->label ? -1 : tool(i)->type, tool_name(i, false), tool_say(i), behind); }
 static bool find_all(void) { qpic_free(); return find_in_subject(NULL); }
 
 #ifdef M2_HOST
@@ -346,7 +350,7 @@ bool xq_topics(int s)
         if(row >= P.n + P.notes) row = 0;
         if(!in) {
             menu_find = find_all;
-            menu_say = topic_say;
+            menu_what = topic_what;
             int const p = menu_list(subjects[s].name, topic_name, P.n + P.notes, &row, &gt);
             was = (int8_t)s;                /* (a page over this one had its own) */
             g = (int8_t)row;
@@ -362,7 +366,8 @@ bool xq_topics(int s)
             tools_make(mine - P.notes);
             int i = at < P.nt ? at : 0;
             menu_find = find_all;
-            menu_say = tool_say;
+            menu_say = tool_grey;
+            menu_what = tool_what;
             menu_pic = tool_pic;
             int const p = menu_list(lit_topic->name, tool_name, P.nt, &i, &top);
             was = (int8_t)s; g = (int8_t)mine; at = (int8_t)i;

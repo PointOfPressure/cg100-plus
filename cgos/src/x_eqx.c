@@ -61,6 +61,7 @@ void working_view(expr_t const *q, expr_t *const *work, int nwork);     /* calc.
 #include "txtadd.h"
 #include "formio.h"
 #include "practise.h"
+#include "x_look.h"
 extern char working_title[48];
 
 #define VALUE_Y 48
@@ -2306,6 +2307,13 @@ static expr_t *fx[X_COUNT][MAXF];       /* the typed fields (NULL: empty), kept 
 static form_t const *form;
 static expr_t **fv;                     /* its fields */
 static int which, line, off;
+static fv_form_t vf;                        /* V210FORMLOOK: x_eqx_view.inc: the form's own look */
+static fv_form_t const *view(void);
+static int v_at(void);
+static void v_go(int at);
+static void view_open(void);
+static void view_acc(void);
+static void view_numbers(void);
 /* V1SOLVE: what an empty field means, in grey (a solve form's tag that starts with '(') */
 static bool solve_ph(field_t const *f) { return which == X_SOLVE && f->tag && f->tag[0] == '(' && f->kind != F_HEAD && f->kind != F_CHOICE; }
 static bool must_ph(field_t const *f) { return which == X_SOLVE && f->tag && !strcmp(f->tag, "?"); }
@@ -2629,6 +2637,7 @@ static void head_maths(char const *s, int x, int y)
 static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
 {
     if(which == X_DTABLE) { draw_table(edit, cur); return; }
+    if(view()) { fv_draw(&vf, v_at(), edit, cur); return; }
     xblank();
     eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
     row_edit = edit;
@@ -2740,11 +2749,13 @@ static bool idle_row(int i)
 static bool selectable(int i) { return i >= form->nf || (form->f[i].kind != F_HEAD && form->f[i].kind != F_GIVEN && !idle_row(i)); }
 static void move_line(int d)
 {
+    if(view()) { v_go(fv_step(&vf, v_at(), d)); return; }
     int lines = form->nf + 1;
     do line = (line + lines + d) % lines; while(!selectable(line));
 }
 static void next_line(void)         /* EXE: the next row to fill in, past Edexcel's extra ones to Execute */
 {
+    if(view()) { v_go(fv_next(&vf, v_at())); return; }
     do line++; while(!selectable(line));
     if(which == X_SOLVE && line == more_at) line = form->nf;
 }
@@ -2858,7 +2869,8 @@ static void type_in(field_t const *f, cursor_t *c, int k)
 static bool enter(int first)
 {
     field_t const *f = line < form->nf ? &form->f[line] : NULL;
-    expr_t *e = fv[line] && first < 0 ? m2_copy(fv[line], NULL, 0) : m2_new(NULL, 0, false);
+    if(line > form->nf) return false;       /* (More) */
+    expr_t *e = fv[line] && first < 0 ? view() ? fv_edit(&vf, line) : m2_copy(fv[line], NULL, 0) : m2_new(NULL, 0, false);
     if(!e) return false;
     cursor_t c = { e, first < 0 ? e->n : 0 };
     char before[64] = "";
@@ -2882,6 +2894,7 @@ static bool enter(int first)
             pn_close(e);                /* NOV0FIX1: drawn with the brackets it was read with */
             char now[64] = "";
             if(before[0]) m2_to_ascii(e, now, sizeof now);
+            if(view()) fv_typed(&vf, line, e);
             m2_free(fv[line]);
             /* a default left as it was stays the default (To= follows the angle unit) */
             fv[line] = m2_empty(e) || (before[0] && !strcmp(now, before)) ? NULL : m2_copy(e, NULL, 0);
@@ -2909,6 +2922,7 @@ static char const *desc_line(int i) { return desc_text[i]; }
 /* Distribution's panel (popup_lines) */
 static void descriptions(void)
 {
+    if(view()) { fv_descriptions(&vf, v_at(), draw_setup); return; }
     enum { DLINES = 84, DWIDE = 80 };       /* (16 fields: a space, a name and two lines each; a translation: three) */
     char (*text)[DWIDE] = malloc(DLINES * sizeof *text);
     if(!text) return;
@@ -3290,6 +3304,20 @@ static bool run_cmd(char const *cmd);
 
 static uint8_t work_blue[16];               /* bit i: Working row i is a part's heading (blue) */
 /* letters.h: the stored letters a number field used, above the answer and first in the Working ("K=5 (stored)") */
+static bool work_first(char const *t, int kind)        /* a line in front of the Working; kind: working.h's */
+{
+    expr_t *e = m2_new(NULL, 0, false), **w = e ? realloc(work_rows, (work_n + 1) * sizeof *w) : NULL;
+    if(!w) { m2_free(e); return false; }
+    cursor_t c = { e, 0 };
+    m2_insert_string(&c, t);
+    e->step = (uint8_t)kind;
+    memmove(w + 1, w, work_n * sizeof *w);
+    w[0] = e;
+    work_rows = w;
+    work_n++;
+    for(int i = sizeof work_blue - 1; i >= 0; i--) work_blue[i] = (uint8_t)(work_blue[i] << 1 | (i ? work_blue[i - 1] >> 7 : 0));
+    return true;
+}
 static void stored_note(void)
 {
     char const *t = lt_note();
@@ -3302,16 +3330,7 @@ static void stored_note(void)
         rows[0] = r;
         if(res_head >= 0) res_head++;
     }
-    expr_t *e = m2_new(NULL, 0, false), **w = e ? realloc(work_rows, (work_n + 1) * sizeof *w) : NULL;
-    if(!w) { m2_free(e); return; }
-    cursor_t c = { e, 0 };
-    m2_insert_string(&c, t);
-    memmove(w + 1, w, work_n * sizeof *w);
-    w[0] = e;
-    work_rows = w;
-    work_n++;
-    letter_said = nrows < MAXR || rows[0].blue;
-    for(int i = sizeof work_blue - 1; i >= 0; i--) work_blue[i] = (uint8_t)(work_blue[i] << 1 | (i ? work_blue[i - 1] >> 7 : 0));
+    if(work_first(t, 0)) letter_said = nrows < MAXR || rows[0].blue;
 }
 
 /* the forms that work with a letter in a number field: their own reason stands when they can't */
@@ -3366,6 +3385,7 @@ static bool execute_(void);
 static bool execute(void)
 {
     int at = line;
+    if(view()) { view_acc(); fv_settle(&vf, true); }        /* what an empty row is taken as (execute_) */
     lt_begin();
     work_begin();
     bool ok = execute_();
@@ -3405,6 +3425,7 @@ static bool execute_(void)
             }
         }
         else if(default_ascii(f)) snprintf(a[i], sizeof a[i], "%s", default_ascii(f));
+        else if(view() && fv_put(i)) snprintf(a[i], sizeof a[i], "%s", fv_put(i));
         else if(f->optional) a[i][0] = 0;
         else if(which == X_AREA && ch[X_AREA][3] == 1 && (i == 1 || i == 2)) a[i][0] = 0;    /* NOV4FIX1: where the curve meets the line */
         else {
@@ -3762,6 +3783,17 @@ static void sv_line(expr_t *e, bool blue)
     work_rows[work_n++] = e;
 }
 static bool work_is_blue(int i) { return which == X_SOLVE && i < 128 && (work_blue[i >> 3] >> (i & 7) & 1); }
+/* V210FORMLOOK: theta typed as theta: it says nothing in the Working's first row */
+static bool is_itself(int k)
+{
+    char t[80], *p = t;
+    char const *n = fname(&form->f[k]);
+    m2_to_linear(fv[k], t, sizeof t);
+    while(*p == '(') p++;
+    size_t const l = strcspn(n, "=");
+    bool same = l == 1 && (*p | 32) == (*n | 32);      /* (m typed as M) */
+    return which == X_SOLVE && l && l <= 2 && (same || !strncmp(p, n, l)) && !p[l + strspn(p + l, ")")];
+}
 /* what was typed and the answers don't use is named above them (mechanics), never left out in silence */
 static void not_used(void)
 {
@@ -3896,11 +3928,39 @@ static bool solve_execute(void)
         while(k < form->nf && !fv[k]) k++;
         if(k < form->nf)                    /* (V210WORKING: every type names its values, as long as they are two lines or so) */
             for(bool first = true; k < form->nf; k++) {
-                if(!fv[k]) continue;
+                if(!fv[k] || is_itself(k)) continue;
                 if(!first && work_q->n + (int)strlen(form->f[k].name) + fv[k]->n > 75) { m2_insert_string(&c, ", ..."); break; }
                 if(!first) m2_insert_string(&c, ", ");
                 first = false;
-                m2_insert_string(&c, board_fixes() ? fname(&form->f[k]) : form->f[k].name);
+                char const *nm = board_fixes() || which == X_SOLVE ? fname(&form->f[k]) : form->f[k].name;
+                size_t const nl = strlen(nm);
+                if(os_extras && which == X_SOLVE && nl > 4 && !strcmp(nm + nl - 4, ", i=") && k + 1 < form->nf) {      /* V210FORMLOOK: F1=1.6i-5j, not F1,i=1.6, F1,j=-5 */
+                    char v[16];
+                    snprintf(v, sizeof v, "%s", nm);
+                    if(nl < sizeof v) v[nl - 4] = 0;
+                    m2_insert_string(&c, v);
+                    m2_insert_char(&c, '=');
+                    bool zero = true;
+                    for(int j = 0; j < 2; j++) if(fv[k + j]) { zero &= fv[k + j]->n == 1 && fv[k + j]->it[0].kind == IT_CHAR && fv[k + j]->it[0].code == '0'; }
+                    if(zero) { m2_insert_char(&c, '0'); k++; continue; }
+                    for(int j = 0; j < 2; j++) {
+                        expr_t *val = fv[k + j] ? m2_copy(fv[k + j], NULL, 0) : NULL;
+                        if(!val) continue;
+                        if(m2_lower) shown_letters(val);
+                        bool sum = false;
+                        for(int i = 1; i < val->n; i++) sum |= val->it[i].kind == IT_CHAR && (val->it[i].code == '+' || val->it[i].code == '-' || val->it[i].code == 0x87);
+                        int const c0 = val->n && val->it[0].kind == IT_CHAR ? val->it[0].code : 0;
+                        if(j && (sum || (c0 != '-' && c0 != 0x87))) m2_insert_char(&c, '+');
+                        if(sum) m2_insert_char(&c, '(');
+                        m2_insert_expr(&c, val);
+                        if(sum) m2_insert_char(&c, ')');
+                        m2_insert_char(&c, j ? 'j' : 'i');
+                        m2_free(val);
+                    }
+                    k++;
+                    continue;
+                }
+                m2_insert_string(&c, nm);
                 expr_t *val = m2_copy(fv[k], NULL, 0);
                 if(val && os_extras && m2_lower) shown_letters(val);       /* (k typed as K is k, as the lines have it) */
                 m2_insert_expr(&c, val ? val : fv[k]);
@@ -3909,6 +3969,12 @@ static bool solve_execute(void)
                 if(u && !strcmp(u, DEG)) m2_insert_string(&c, DEG);
             }
         else m2_insert_string(&c, form->title);
+    }
+    if(view()) {                            /* "Taken as smooth (no friction given)" */
+        int n = 0;
+        view_numbers();
+        while(fv_taken(&vf, n)) n++;
+        while(n--) { char t[120]; fv_taken_line(&vf, n, t, sizeof t); work_first(t, WK_NOTE); }
     }
     return true;
 }
@@ -5912,6 +5978,8 @@ static void enter_form(int w)
     if(fam >= 0 && carry_live && xs_carry_find("curve")) { m2_free(fv[0]); fv[0] = m2_copy(xs_carry_find("curve"), NULL, 0); }     /* V200AQAMATHS: the part before's curve */
     line = off = 0;
     err_behind = NULL;
+    view_open();
+    if(view()) v_go(fv_first(&vf));
     while(!selectable(line)) line++;
     if(w == X_DTABLE) line = tcol = t_top = 0;
     if(w == X_SOLVE && fill_first) line = 1;
@@ -6015,6 +6083,7 @@ static bool run_form(int w)
     undo_grid_drop();
     return home;
 }
+#include "x_eqx_view.inc"
 static struct { void const *d; int n; } typed_first;      /* V210SHOW: xq_solve_with */
 static bool rows_lit;                   /* the form's rows are shown, not its answer */
 /* ... and what the lit row takes, for Show Me: its description's first words; of a row without one, those of the row above it (From, To) */
@@ -6059,7 +6128,7 @@ static bool run_form1(int w)
         if(result) {
             rows_lit = false;
             if(family(w) >= 0 && fv[0]) { xs_carry_clear(); xs_carry_given("curve", fv[0]); carry_live = true; }      /* V200AQAMATHS: and its own goes on to the next part */
-            if(result_screen()) return true;
+            if(view() && fv_values(&vf) ? fv_result(&vf, v_offer) == K_HOME : result_screen()) return true;     /* (only choices: the sentences to write are its Working) */
             result = false;
             if(want_solve || pasted || xq_draw_e) return false;
         }
@@ -6068,6 +6137,7 @@ static bool run_form1(int w)
         if(which == X_VERIFY) check_rows();
         draw_setup();
         dupdate();
+        if(view() && fv_settle(&vf, false)) { draw_setup(); dupdate(); }       /* what it will find: worked out while no key waits */
         int k = hs_key();           /* V110SEARCH: the search row's facts first (homesearch.c) */
         if(k < 0) continue;
         if(k == K_HOME) return true;
@@ -6077,8 +6147,9 @@ static bool run_form1(int w)
         if(k == K_SETTINGS) { settings_menu(draw_setup); continue; }
         if(k != K_UP && k != K_DOWN && k != K_NEXTTAB) { undo_grid_save(&f_undo); undo_due = true; }
         if(k == K_TOOLS) {
-            popitem_t it[4] = { { "Input Descriptions", NULL, 0 } };
-            int n = 1, show = 0, practise = 0, topic = -1;
+            popitem_t it[5] = { { "Input Descriptions", NULL, 0 } };
+            int n = 1, show = 0, practise = 0, topic = -1, what = 0;
+            if(view()) { what = n; it[n++] = (popitem_t){ "What Is This?", NULL, 0 }; }
             if(is_de()) it[n++] = (popitem_t){ "Form a DE", NULL, 0 };
             if(which == X_DTABLE) it[n++] = (popitem_t){ "Fill From Lists", NULL, 0 };
             if(which == X_TRANSF) it[n++] = (popitem_t){ "Swap From/To", NULL, 0 };    /* UX7 */
@@ -6096,6 +6167,7 @@ static bool run_form1(int w)
             }
             if(r > 0 && r == topic) { topic_wanted = true; return false; }      /* (over the types, not over this: xq_solve_form) */
             if(r == 0) descriptions();
+            else if(what && r == what) fv_what(form->title, vf.look, draw_setup);
             else if(practise && r == practise) { if(practise_form(FIO_ID(FIO_EQX, solve_t))) return true; }
             else if(r == 1 && which == X_TRANSF) { uint8_t t = ch[which][0]; ch[which][0] = ch[which][1]; ch[which][1] = t; }
             else if(r == 1 && is_de()) { if(form_a_de()) return true; }
@@ -6110,6 +6182,12 @@ static bool run_form1(int w)
         }
         if(k == K_UP) move_line(-1);
         else if(k == K_DOWN) move_line(1);
+        else if(view() && line == FV_MORE_ROW && k != K_NEXTTAB) { if(k == K_EXE || k == K_OK || k == K_RIGHT) v_go(fv_more(&vf)); }
+        else if(view() && (k == K_LEFT || k == K_RIGHT) && fv_turn_round(&vf, line)) {}
+        else if(view() && (k == K_NEXTTAB || (line == form->nf && (k == K_EXE || k == K_OK)))) {
+            if(fv_state(&vf) == FV_MISSING) { if(fv_needed(&vf) >= 0) line = fv_needed(&vf); }      /* (its name is over the tabs) */
+            else result = execute();
+        }
         else if(k == K_VARIABLE && is_vector_form()) pick_vector();
         else if(k == K_NEXTTAB) result = execute();
         else if(line == form->nf) { if(k == K_EXE || k == K_OK) result = execute(); }

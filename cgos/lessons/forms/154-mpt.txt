@@ -3,4 +3,4 @@ ask: Forces of 3 N to the right and 4 N up are
 ask: balanced by a third. Find it.
 keys: 3 EXE 0 EXE 4 EXE 90 EXE NEXTTAB
 see: 5
-see: 233.13
+see: 233

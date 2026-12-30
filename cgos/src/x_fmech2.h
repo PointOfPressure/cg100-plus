@@ -1002,7 +1002,7 @@ static bool t_mipl(A, uint8_t const *ch)
 
 /* let go from rest when stretched by x: its energy, its speed at a length d, speeding up or slowing down there,
    where it is fastest, when it goes slack. G: g, or its part along a slope (0: a smooth table) */
-static bool spr_let_go(cx lm, cx l, cx m, cx x, cx d, cx G, char const *mg, bool fr)
+static bool spr_let_go(cx lm, cx l, cx m, cx x, cx d, cx G, char const *mg, int fr)       /* fr: 1 friction instead of the weight (a table), 2 both (a rough slope, V210FORMLOOK) */
 {
     char t[100];
     if(!lm || !l || !m) return fail("Missing Value", "Fill in " LAM ", l and m", 0);
@@ -1018,16 +1018,16 @@ static bool spr_let_go(cx lm, cx l, cx m, cx x, cx d, cx G, char const *mg, bool
         bool taut = sval(gf(x1)) > 1e-12;
         cx E1 = taut ? sm(c_mul(kl, c_mul(x1, x1))) : c_int(0), pe = sm(c_mul(W_, up));
         if(!flat) {
-            head(fr ? "Work done against friction" : "Potential energy gained");
+            head(fr == 2 ? "Work done against the weight and friction" : fr ? "Work done against friction" : "Potential energy gained");
             fw(fr ? "It has moved " R0 "-" R1 " = " R2 : "It has gone up " R0 "-" R1 " = " R2, dn(L0), dn(d), dn(up));
             snprintf(t, sizeof t, "%s" TMS R0 " = " R1, mg);
             fw(t, dn(up), gd(pe));
-            av(fr ? "Work against friction=" : "PE gained=", pe, "J");
+            av(fr == 2 ? "Work against both=" : fr ? "Work against friction=" : "PE gained=", pe, "J");
             next_part();
         }
         head("Speed there: energy");
         if(taut) fw("Extension there = " R0 ": elastic energy = " R1, dn(x1), dn(E1)); else fl("The string is not stretched there: elastic energy = 0");
-        fl(flat ? "KE gained = elastic energy lost" : fr ? "KE gained = elastic energy lost - work against friction" : "KE gained = elastic energy lost - PE gained");
+        fl(flat ? "KE gained = elastic energy lost" : fr == 2 ? "KE gained = elastic energy lost - that work" : fr ? "KE gained = elastic energy lost - work against friction" : "KE gained = elastic energy lost - PE gained");
         cx K = sm(c_sub(c_sub(E0, E1), pe)), v2 = sm(c_div(c_mul(c_int(2), K), m));
         fw(flat ? HALF TMS R0 "v" SQ " = " R1 "-" R2 : HALF TMS R0 "v" SQ " = " R1 "-" R2 "-" R3, dn(m), dn(E0), dn(E1), gd(pe));
         bool gets = !(sval(gf(v2)) < 0);
@@ -1043,14 +1043,14 @@ static bool spr_let_go(cx lm, cx l, cx m, cx x, cx d, cx G, char const *mg, bool
             else {
                 snprintf(t, sizeof t, "%s = " R0, mg);
                 fw(t, gd(W_));
-                if(isfinite(df)) fl(fr && fabs(df) > 1e-12 ? df > 0 ? "T is bigger than the friction, so it is speeding up" : "T is less than the friction, so it is slowing down" : df > 1e-12 ? "T is bigger, so the total force is up, the way it moves: it is speeding up" : df < -1e-12 ? "T is smaller, so the total force is down, against its motion: it is slowing down" : "They balance: this is its greatest speed");
+                if(isfinite(df)) fl(fr && fabs(df) > 1e-12 ? fr == 2 ? df > 0 ? "T is bigger than both together, so it is speeding up" : "T is less than both together, so it is slowing down" : df > 0 ? "T is bigger than the friction, so it is speeding up" : "T is less than the friction, so it is slowing down" : df > 1e-12 ? "T is bigger, so the total force is up, the way it moves: it is speeding up" : df < -1e-12 ? "T is smaller, so the total force is down, against its motion: it is slowing down" : "They balance: this is its greatest speed");
                 if(isfinite(df)) answer_text(plab(df > 1e-12 ? "Its speed is increasing" : df < -1e-12 ? "Its speed is decreasing" : "It is at its greatest speed"));
             }
         }
     }
     next_part();
     cx xe = sm(c_div(c_mul(W_, l), lm)), vm;
-    if(!flat && sval(gf(sm(c_sub(x, xe)))) < 0) { fl(fr ? "The pull of the string is less than the greatest friction: it does not move" : "The pull of the string is less than its weight at the start, so it moves down"); if(fr) answer_text(plab("It does not move")); return !cas_error; }
+    if(!flat && sval(gf(sm(c_sub(x, xe)))) < 0) { fl(fr == 2 ? "The pull of the string is less than the weight's part and the greatest friction together: it does not move up" : fr ? "The pull of the string is less than the greatest friction: it does not move" : "The pull of the string is less than its weight at the start, so it moves down"); if(fr) answer_text(plab(fr == 2 ? "It does not move up" : "It does not move")); return !cas_error; }
     vm = rt(sm(c_div(c_mul(c_int(2), c_sub(c_sub(E0, c_mul(kl, c_mul(xe, xe))), c_mul(W_, c_sub(x, xe)))), m)));
     if(!flat) {
         head("Greatest speed: where the forces balance");
@@ -1071,7 +1071,7 @@ static bool spr_let_go(cx lm, cx l, cx m, cx x, cx d, cx G, char const *mg, bool
     if(!flat && isfinite(ks)) {
         cx h = sm(c_div(E0, W_)), s = sm(c_sub(L0, h));
         double o = sval(gf(s));
-        snprintf(t, sizeof t, fr ? "It stops when friction has taken all the energy: %s" TMS "d = " R0 ", d = " R1 : "At its highest all the energy is PE: %s" TMS "h = " R0 ", h = " R1, mg);
+        snprintf(t, sizeof t, fr == 2 ? "It stops when the weight and friction have taken all the energy: %s" TMS "d = " R0 ", d = " R1 : fr ? "It stops when friction has taken all the energy: %s" TMS "d = " R0 ", d = " R1 : "At its highest all the energy is PE: %s" TMS "h = " R0 ", h = " R1, mg);
         if(o > -1e-12) { fw(t, dn(E0), gd(h)); av(fr ? "Slides=" : "Rises by=", h, "m"); }
         else fl("It goes past the fixed end");
     }
@@ -1183,7 +1183,18 @@ static bool t_mspr(A, uint8_t const *ch)
         if(!q[EX] && s0 && q[NL]) q[EX] = sm(c_sub(s0, q[NL]));
         if(mo == 5) return spr_pull(q[LM], q[NL], q[MS], s0 ? s0 : q[EX] && q[NL] ? sm(c_add(q[NL], q[EX])) : 0, d, P, hp ? &pa : NULL, mu, g);
         if(mu) {                            /* a rough table: friction instead of the weight */
-            if(hs) return fail("Range ERROR", MU " here is for a level table", 18);
+            cx M_ = q[MS] ? q[MS] : c_sym(12);
+            if(hs) {                        /* up a rough slope: the weight's part along it and the friction both hold it back (AQA 7367/3M Jun25 Q11) */
+                cx F = sm(c_mul(mu, c_mul(M_, c_mul(G_(), sl.c))));
+                head("What holds it back");
+                snprintf(st_, sizeof st_, "Weight along the slope: mg sin %s = " R0, sl.txt);
+                fw(st_, gd(sm(c_mul(M_, g))));
+                snprintf(st_, sizeof st_, "Friction: F = " MU "R = " MU "mg cos %s = " R0, sl.txt);
+                fw(st_, gd(F));
+                next_part();
+                snprintf(st_, sizeof st_, "(mg sin %s+F)", sl.txt);
+                return spr_let_go(q[LM], q[NL], q[MS], q[EX], d, sm(c_add(g, c_div(F, M_))), st_, 2);
+            }
             head("Friction");
             fw("F = " MU "R = " MU "mg = " R0, gd(sm(c_mul(mu, c_mul(q[MS] ? q[MS] : c_sym(12), g)))));
             next_part();

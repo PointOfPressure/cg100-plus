@@ -419,7 +419,8 @@ void menu_name_fit(char const *full, char const *list);     /* (the simulator's)
 /* V200SUBJSEARCH: set before menu_list, for that one list: what CATALOG opens there (catalog.h, find_in_subject); true: HOME */
 extern bool (*menu_find)(void);
 extern bool (*menu_pic)(int i, int x, int y, bool lit);      /* V210FINDIT: the same: a picture before each name, 34 x 22, at x, y of the OS's screen */
-extern char const *(*menu_say)(int i);                       /* ... a line under the list: what the lit row is for */
+extern char const *(*menu_say)(int i);                       /* ... what a row is for: grey words at its right, if every row of the list has the room */
+extern bool (*menu_what)(int i, void (*behind)(void));       /* V210FORMLOOK: ... TOOLS > What Is This? about row i; true: open it */
 extern bool menu_small;             /* V210NOTES: the same: smaller letters, for long names; "4.2.1<tab>Trees" has its number in a column */
 int popup_pick(int k, int n, bool alpha);       /* the row of n a list's number or letter key picks (alpha: after ALPHA), or -1 */
 int popup_value_key(int k);        /* 1: k starts a number, -1: SHIFT or ALPHA, kept, 0: neither */

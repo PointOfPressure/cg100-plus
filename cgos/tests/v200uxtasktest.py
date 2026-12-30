@@ -59,7 +59,7 @@ TASKS = [
     ('A coin', 2, '"h" OK', ['Coin Toss'], '='),
     ('Loan payments', 2, '"f" 4', ['Loan payments'], ''),
     # a question
-    ('SUVAT with its method', 18, 'CATALOG "suvat" OK DOWN 0 EXE DOWN #9.8 EXE 2 EXE NEXTTAB', ['s=19.6 m', 'v=u+at'], ''),
+    ('SUVAT with its method', 19, 'CATALOG "suvat" OK DOWN 0 EXE DOWN #9.8 EXE 2 EXE NEXTTAB EXE', ['s=19.6 m', 'v=u+at'], ''),
     ('Hypothesis test form', 12, 'CATALOG "hypothesis" OK', ['Binomial Test', 'Level %='], ''),
     ('Stationary points', 19, 'CATALOG "stationary points" OK', ['Stationary Points', 'Curve y='], ''),
     ('Tangent to a curve', 9, 'CATALOG "tangent" OK', ['Tangent and Normal'], ''),

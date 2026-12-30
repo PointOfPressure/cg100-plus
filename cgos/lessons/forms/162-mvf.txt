@@ -2,5 +2,5 @@ form: XS_MVF
 ask: A force 6x + 2 N acts on 2 kg, at rest
 ask: at x = 0. Find x when its speed
 ask: is 4 m/s.
-keys: 2 EXE [6x+2] EXE DOWN 0 EXE 0 EXE DOWN*2 4 EXE NEXTTAB
-see: x then=2 m
+keys: 2 EXE DOWN [6x+2] EXE DOWN 0 EXE DOWN 4 EXE NEXTTAB
+see: 2

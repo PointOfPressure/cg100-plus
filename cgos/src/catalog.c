@@ -2596,6 +2596,17 @@ static struct { char const *words, *not, *label; int16_t type; } const means[] =
     { "vertically upwards", "slope", 0, XS_SUVAT | AT_HOME },
     { "freely gravity", "projectile projected angle", 0, XS_SUVAT | AT_HOME },
     { "maximum height", "projectile projected angle vertically", 0, XS_PROJ | AT_HOME },
+    /* V210FORMLOOK: a dropped ball, as the papers put it ("from" alone brought statistics) */
+    { "greatest height", "projectile projected angle vertically", 0, XS_PROJ | AT_HOME },
+    { "release rest", "slope string strings pulley elastic pendulum ramp plane circle", 0, XS_SUVAT | AT_HOME },
+    { "drop rest", "slope string strings pulley elastic", 0, XS_SUVAT | AT_HOME },
+    { "drop height", "slope string strings pulley elastic angle bounce rebound", 0, XS_SUVAT | AT_HOME },
+    { "fall rest", "slope string strings pulley elastic", 0, XS_SUVAT | AT_HOME },
+    { "fall height", "slope string strings pulley elastic angle bounce rebound", 0, XS_SUVAT | AT_HOME },
+    { "reaches ground", "projectile projected angle string pulley energy", 0, XS_SUVAT | AT_HOME },
+    { "hits ground", "projectile projected angle horizontally string pulley energy", 0, XS_SUVAT | AT_HOME },
+    { "car accelerat", "power trailer caravan graph towing towed", 0, XS_SUVAT | AT_HOME },
+    { "platform support", "", 0, XS_MOMENTS | AT_HOME },
     { "modulus", "vector vectors complex argument elasticity elastic sketch", "solve()", AT_HOME },
     { "proof sum", "", 0, XS_EPROOF },          /* (Edexcel's: its name) */
     { "counter example", "", 0, XS_PROOF | AT_HOME },

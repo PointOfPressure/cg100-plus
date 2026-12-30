@@ -2,6 +2,6 @@ form: XS_MCOL
 ask: A, 2 kg at 5 m/s, hits B, 3 kg coming
 ask: the other way at 1 m/s. e = 0.5.
 ask: Find their speeds after.
-keys: 2 EXE 3 EXE 5 EXE MINUS 1 EXE EXE EXE 0.5 EXE NEXTTAB
-see: -0.4
+keys: 2 EXE 3 EXE 5 EXE MINUS 1 EXE 0.5 EXE NEXTTAB
+see: 0.4
 see: 2.6

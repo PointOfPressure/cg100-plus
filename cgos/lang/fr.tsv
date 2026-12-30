@@ -14510,7 +14510,9 @@ Smooth	Lisses
 Smooth Cursor	Curseur fluide
 Smooth Cursor is off	Curseur fluide coupé
 Smooth Text	Texte lissé
-Smooth Text: notes, results in lines and this Help in smooth letters. There + and - change their size	Texte lissé : les notes, les résultats en lignes et cette aide en lettres lissées. + et - y changent leur taille
+Smooth Notes	Notes lissées
+Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Notes lissées : les notes, les résultats en lignes et cette aide en lettres lissées. + et - y changent leur taille
+Smooth Text: menus, forms, bars and what is typed in smooth letters too	Texte lissé : les menus, les formulaires, les barres et ce que l'on tape, eux aussi, en lettres lissées
 Smooth pulley, peg or ring	Poulie, appui ou anneau lisse
 Smooth pulley, peg, ring	Poulie, appui lisses
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Sphères lisses : l'impulsion suit la ligne des centres, donc seules les parties %s changent

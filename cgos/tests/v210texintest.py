@@ -262,7 +262,7 @@ if 'switch' in PARTS:
     sim(SW + ' EXE HOME', None, d)
     check('switch: off again', same(sim(LINE, None, d)[0], off))
     check('switch: a fresh CG100+ has it off', same(sim(LINE, None)[0], off) and not same(on, off))
-    check('switch: Smooth Text off is another matter', same(sim(LINE, 1, SIM_SMOOTHTEXT=0)[0], on))
+    check('switch: Smooth Notes off is another matter', same(sim(LINE, 1, SIM_SMOOTHTEXT=0)[0], on))
     a, log = sim(SW + ' EXE', None, SIM_NOPART='tex')
     t = texts(keys_of(log)[-1])
     check('switch: without CGFONT.CGP it says what is missing', any('Smooth Text' in s for s in t) and any("isn't installed" in s for s in t), t)
