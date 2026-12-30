@@ -975,7 +975,7 @@ static srow_t const sys_rows[] = {
     /* V110FILES: found by what a student has: their eyes, the colours, the size */
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
-    { "Smooth Text", "Display Settings", "font fonts typeface letters text smooth sharp menus forms typing casio", W_CG, SP_DISPLAY, SI_SMOOTHALL },   /* V210FORMLOOK */
+    { "Smooth Text", "Display Settings", "font fonts typeface letters text smooth sharp menus forms casio", W_CG, SP_DISPLAY, SI_SMOOTHALL },   /* V210FORMLOOK */
     { "Smooth Notes", "Display Settings", "font fonts typeface letters text size smooth sharp notes reading read bigger smaller working", W_CG, SP_DISPLAY, SI_SMOOTHTEXT },   /* V200FONT */
     { "Bold Maths", "Display Settings", "formula formulas equations thick thicker thin heavier weight notes", W_CG, SP_DISPLAY, SI_BOLDMATHS },   /* V210TEX */
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
