@@ -82,3 +82,21 @@ A method should be sufficiently detailed for another trained person to repeat, b
 + Explain why a primary standard needs high purity and stability.
 + Use the balanced equation's mole ratio rather than assuming a 1:1 reaction.
 + Explain how a poor endpoint judgement or uncalibrated instrument biases the final concentration.
+
+## Purity evidence from physical properties
+
+A measured melting range can be compared with a reliable reference value as evidence for the identity and purity of a solid. A pure substance usually melts over a narrow range; contamination often broadens and lowers the range. Record the onset and completion temperatures rather than reporting a single rounded value. Heating rate, sample size, thermometer calibration and the condition of the sample all affect the result. This technique supports an identification but should be combined with other evidence where possible.
+
+Chromatography can provide complementary evidence. A single spot under one set of conditions suggests one detectable component, but it does not prove absolute purity: two substances may travel together or a component may be below the detection limit. Use suitable reference substances and, where appropriate, a second solvent system or a more selective analytical method.
+
+## Choosing an analytical separation method
+
+Choose a separation technique based on the physical and chemical properties of the sample. GC is appropriate for compounds that can be vaporised without decomposing. HPLC is useful for dissolved compounds that are non-volatile or heat-sensitive. Ion-exchange chromatography is useful when components differ in charge. Thin-layer or paper chromatography can be suitable for small-scale comparisons, such as amino-acid mixtures revealed with ninhydrin.
+
+For instrumental chromatography, compare unknowns with standards analysed using the same conditions. Retention time helps with identification, while calibrated peak area can estimate quantity. Include blanks to check contamination and replicate measurements to assess repeatability. State the limitations: co-elution, detector response differences, poor calibration or changing conditions can make a result misleading.
+
+## Planning a plant-growth investigation
+
+A plant-growth investigation should identify the factor being changed, the response being measured and the variables kept constant. For example, when investigating light intensity, keep plant species, starting size, water supply, mineral supply, temperature, exposure time and measurement method as consistent as possible. Use several plants at each condition and compare a mean as well as the spread of results.
+
+A control condition provides a baseline for comparison. Measure growth consistently, for example by change in height, leaf area or dry biomass. Dry biomass can be a better measure of accumulated growth than fresh mass because water content varies. Consider confounding factors such as differences in seed viability, pests, position and shading. Use an appropriate range of light levels and avoid changing light intensity by moving plants if this also changes temperature.
