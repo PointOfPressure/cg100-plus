@@ -26,7 +26,7 @@ out = tempfile.mkdtemp()
 with contextlib.redirect_stdout(io.StringIO()): notes.build(out, [notes.NOTES], False)
 read = lambda p: open(p, 'rb').read() if os.path.exists(p) else b''
 topics = {s: [f for f in os.listdir(os.path.join(notes.NOTES, s)) if f.endswith('.md')] if os.path.isdir(os.path.join(notes.NOTES, s)) else [] for s in notes.SUBJECTS}
-UNTICKED = {'gcsebio', 'gcsechem', 'gcsephys'}          # notes and no tools: only for whoever ticks the subject (V210GCSENOTES)
+UNTICKED = {'gcsebio', 'gcsechem', 'gcsephys', 'appliedscience'}  # notes-only subjects are opt-in (V210GCSENOTES)
 for s, f in notes.FILES.items():
     built, p = read(CG + '/' + f), listed.get(f)
     if not topics[s]:
@@ -39,7 +39,8 @@ for s, f in notes.FILES.items():
     check('2. %s: ticked with its subject' % s, p['subject'] == s and p['default'] is (s not in UNTICKED) and not p['required'] and p['needs'] == ['CGNOTES.CGP'], p)
     tools = [q for q in j['parts'] if q.get('subject') == s and q['file'] != f]
     # (the installer takes a subject's name, level and boards from the first of its files: that has to be the tools')
-    if s in UNTICKED: check('2. %s: its only file, GCSE, for AQA' % s, not tools and (p['level'], p['boards']) == ('GCSE', ['aqa']), (tools, p))
+    if s == 'appliedscience': check('2. %s: notes-only BTEC AAQ part, no tools' % s, not tools and (p['level'], p['boards']) == ('Level 3', ['btec']), (tools, p))
+    elif s in UNTICKED: check('2. %s: its only file, GCSE, for AQA' % s, not tools and (p['level'], p['boards']) == ('GCSE', ['aqa']), (tools, p))
     else: check('2. %s: level and boards as its tools, which come first' % s, tools and all((q['level'], q['boards']) == (p['level'], p['boards']) for q in tools) and j['parts'].index(tools[0]) < j['parts'].index(p), (tools, p))
 check('2. what draws them always goes', listed.get('CGNOTES.CGP', {}).get('required') is True, listed.get('CGNOTES.CGP'))
 info = json.load(open(CG + '/parts-info.json'))
