@@ -50,3 +50,35 @@ Rinse a burette with the solution it will contain and a pipette with the solutio
 + Include the balanced equation, volumes, mole ratio and units.
 + Explain why concordant titres improve confidence in the mean.
 ! The indicator endpoint is an observed colour change, not the exact theoretical equivalence point.
+
+## Dilutions, uncertainty and standard solutions
+
+A dilution changes concentration but not the amount of solute in the portion transferred. In c₁V₁ = c₂V₂, use matching volume units on both sides. For a serial dilution, each stage multiplies the concentration by its dilution factor. Label every solution clearly and account for the total dilution factor when calculating the original concentration.
+
+Measurement uncertainty comes from the resolution and calibration of equipment and from the technique used. A digital balance displaying to 0.01 g has a smaller display increment than one displaying to 0.1 g, but the display increment is not the only source of uncertainty. When weighing by difference, take the difference between two balance readings; the absolute uncertainties of both readings contribute. For volumetric equipment, use the stated tolerance where available rather than assuming all glassware is equally accurate.
+
+## Titration calculations and technique
+
+A titre is the volume delivered from a burette: final reading minus initial reading. The burette reading should be recorded to the instrument's appropriate decimal places. Concordant titres are close together according to the criterion used by the centre or method. A mean titre should normally exclude the rough result and any clearly non-concordant result, with the decision explained.
+
+The calculation sequence is:
+1. Write and balance the reaction equation.
+2. Convert the known solution volume into dm³.
+3. Calculate its amount using n = cV.
+4. Use the equation coefficients to find the amount of the unknown.
+5. Divide by the unknown solution volume in dm³ to find its concentration.
+
+An indicator is chosen because its colour-change range overlaps the steep pH change near the equivalence point. If the indicator changes too early or too late, the endpoint creates a systematic bias. A pH probe can produce a titration curve and help identify the equivalence region.
+
+## Practical planning and safe working
+
+Before a practical, identify the hazard (the property that can cause harm), the risk (the likelihood and severity of harm in the circumstances) and the control measure. Controls may include smaller quantities, suitable personal protective equipment, ventilation, secure apparatus and safe disposal. Follow the centre's risk assessment and safety data; do not infer that a substance is safe because it is dilute.
+
+A method should be sufficiently detailed for another trained person to repeat, but it must remain within the approved procedure. Record observations as they occur, label samples, avoid cross-contamination and dispose of materials as instructed. If a spill, breakage or unexpected reaction occurs, stop and follow the supervisor's emergency procedure.
+
+## More exam checks
+
++ Distinguish the titre from the total volume in the flask.
++ Explain why a primary standard needs high purity and stability.
++ Use the balanced equation's mole ratio rather than assuming a 1:1 reaction.
++ Explain how a poor endpoint judgement or uncalibrated instrument biases the final concentration.
