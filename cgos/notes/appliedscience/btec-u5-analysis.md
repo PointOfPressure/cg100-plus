@@ -42,9 +42,7 @@ An evaluation should identify a specific limitation, explain how it affected the
 ## Uncertainty and quantitative processing
 
 Absolute uncertainty is expressed in the same unit as the measurement. Percentage uncertainty is:
-
-$$percentage\ uncertainty=(absolute\ uncertainty/measurement)×100$$
-
+Percentage uncertainty is calculated by dividing the absolute uncertainty by the measured value, then multiplying by 100.
 For a quantity calculated by adding or subtracting measured values, absolute uncertainties are commonly added. For multiplication or division, percentage uncertainties are commonly added. Apply the uncertainty rules taught for the instrument and method, and state assumptions. Do not report more significant figures than the measurements justify.
 
 A mean can reduce the influence of random variation, but it does not remove systematic bias. The range gives a simple indication of spread; standard deviation gives a more informative measure when the dataset and course requirements justify it. An anomalous value should be investigated against the method log, instrument behaviour and repeat measurements. Exclude it only with a defensible reason and report the decision.
