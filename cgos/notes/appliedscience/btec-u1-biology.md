@@ -147,3 +147,35 @@ At a chemical synapse, calcium ions enter the presynaptic ending when an impulse
 + In an osmosis graph, identify the concentration at which percentage mass change is zero and explain what it represents.
 + Distinguish action-potential amplitude from impulse frequency when explaining stimulus strength.
 + Explain how a synapse converts an electrical signal into a chemical signal and back into an electrical response.
+
+
+## Recognising cell structures in micrographs
+
+Identify organelles using several structural clues, not size alone. Check the scale bar, whether the image is an internal TEM section or a surface SEM view, and the membrane pattern.
+
+- **Mitochondrion:** usually oval or elongated, with a double membrane. The inner membrane is folded into cristae projecting into the matrix.
+- **Golgi apparatus:** a stack of flattened, curved membrane sacs (cisternae), often with small vesicles budding from the edges.
+- **Rough endoplasmic reticulum:** flattened membrane sacs with many tiny ribosomes attached, giving a studded appearance.
+- **Smooth endoplasmic reticulum:** a branching network of membrane tubules without ribosomes.
+- **Nucleus:** a large compartment with a double nuclear envelope and pores; chromatin may look granular and the nucleolus is often a darker dense region.
+- **Chloroplast:** an oval organelle with a double envelope and internal thylakoid membranes arranged in stacks called grana, linked by lamellae.
+- **Lysosome:** a small, usually spherical, single-membrane vesicle with variable-looking contents.
+- **Ribosomes:** very small dense particles, free in the cytoplasm or attached to rough ER; they are not membrane-bound.
+
+A micrograph may show only a section through an organelle, so not every feature will be visible. Use membrane pattern, internal structures, position and scale together.
+
+## Gram staining and antibiotic effectiveness
+
+Gram-positive bacteria have a thick peptidoglycan wall and no outer membrane. Gram-negative bacteria have a thinner peptidoglycan layer plus an outer membrane containing lipopolysaccharide (LPS). This outer membrane is an additional permeability barrier that can reduce entry of some antibiotics. Small hydrophilic molecules may pass through porin proteins, but an antibiotic's size, charge and structure affect whether it can enter.
+
+This helps explain why some antibiotics are more effective against Gram-positive bacteria than Gram-negative bacteria, but Gram status alone does not predict susceptibility. Some antibiotics target peptidoglycan synthesis and can act against both groups, although access to the target differs. Gram-negative bacteria may also have beta-lactamase enzymes in the periplasm that break down certain antibiotics, altered porins that reduce uptake, or efflux pumps that expel drugs. Gram-positive bacteria can also develop resistance by changing antibiotic targets or producing drug-inactivating enzymes. Antibiotic choice should be guided by susceptibility testing, not Gram stain alone.
+
+## Skeletal muscle fibre ultrastructure
+
+A skeletal muscle fibre is a long, multinucleate cell surrounded by the **sarcolemma**, its cell-surface membrane. The sarcolemma conducts electrical signals along the fibre and forms inward extensions called transverse (T) tubules, which carry the signal deep into the cell.
+
+The cytoplasm is called the sarcoplasm. It contains many parallel **myofibrils**, each made of repeating contractile units called **sarcomeres**. A sarcomere extends from one Z-line (Z-disc) to the next. Thin actin filaments are anchored to the Z-lines; thick myosin filaments lie centrally. Their arrangement produces the striated appearance of skeletal muscle. During contraction, actin slides past myosin and the Z-lines move closer together; the filaments themselves do not shorten.
+
+The **sarcoplasmic reticulum** is a specialised smooth-ER network surrounding myofibrils. It stores calcium ions and releases them when an electrical signal arrives. Calcium binds to troponin, moving tropomyosin away from myosin-binding sites on actin so cross-bridges can form. Calcium is pumped back into the sarcoplasmic reticulum during relaxation. T-tubules and enlarged regions of sarcoplasmic reticulum coordinate calcium release throughout the fibre.
+
+In a muscle micrograph, look for long parallel fibres and repeated light and dark bands. At higher magnification, myofibrils and repeating sarcomeres may be visible; the sarcolemma marks the fibre boundary, while the sarcoplasmic reticulum is a fine membrane network that may require high-resolution electron microscopy to distinguish.
