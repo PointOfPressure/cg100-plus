@@ -22,7 +22,7 @@ NOTE = '\n\n'.join('%d. ' % i + 'The sum of the angles in a triangle is 180 degr
 MINE = [('My files\\' + n, b) for n, b in [('Note %02d.txt' % i, b'%d\n' % i) for i in range(1, 15)] + [('A long note.txt', NOTE), ('A table.csv', b''.join(b'%d,%d,%d\n' % (i, i * i, i ** 3) for i in range(40)))]]
 FILES = [('file%02d' % i, b'%d\n' % i * (40 * i)) for i in range(1, 25)]
 QUEST = ['CATALOG', '5', '1', 'SQUARE', 'MUL', 'DIV', 'COS', '9', '8', 'EXE']
-MY = ['SQRT', 'DOWN', 'DOWN', 'OK']
+MY = ['CATALOG', '7', 'MINUS', 'OK']
 SPHERE = '9 OK 1 DOWN DOWN OK OK 0 EXE 0 EXE 0 EXE 2 EXE EXE NEXTTAB EXE'.split()
 # name: keys from HOME, the key held, for how long
 HOLD = {'files': (['COS', 'NEXTTAB'], 'DOWN', 2600), 'files, UP': (['COS', 'NEXTTAB', 'UP'], 'UP', 2600),

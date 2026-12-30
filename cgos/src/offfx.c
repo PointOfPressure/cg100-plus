@@ -150,7 +150,7 @@ void off_prep_drop(void)
 
 void off_prep_again(void) { begun = false; }
 
-void off_prep_step(void)
+static void prep_step(void)
 {
     off_effect_t const *e = off_effect();
     if(!is_ready()) {
@@ -167,6 +167,16 @@ void off_prep_step(void)
         return;
     }
     if(step >= 0) step = e->prep(first, step) ? step + 1 : -1;
+}
+
+/* made in a quiet moment, on any page: the files it reads (the name, a picture of one's own) show no busy icon. The OS's would stay on
+   the panel until the next key: nothing is drawn after it */
+void off_prep_step(void)
+{
+    bool was = busy_quiet;
+    busy_quiet = true;
+    prep_step();
+    busy_quiet = was;
 }
 
 static void prep_all(void)

@@ -109,7 +109,9 @@ void os_capture(void)
     free(shot);
     capt_last = num;
     /* the box */
-    dimage(FR_X + CAPT_X, FR_Y + CAPT_Y, &img_capt_box);
+    int bx = FR_X + CAPT_X, by = FR_Y + CAPT_Y;
+    dimage(bx, by, &img_capt_box);
+    theme_sel_pill(bx, by, bx + img_capt_box.width - 1, by + img_capt_box.height - 1);
     char t[12];
     if(num) snprintf(t, sizeof t, "Capt%02d", num);
     else strcpy(t, "Not Capt");

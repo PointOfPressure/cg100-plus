@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Which character people write is which of CASIO's, and the ones CASIO has not (V200CHARS): tools/mkchars.py
 Writes cgos/src/chars_map.h (cudb_parse.c: Unicode -> the character shown, what it is called in a search, which accent joins which
-letter) and cgos/src/chars_own.h (osfont.c: our own characters, E8 21 to E8 FF). CASIO has no character that starts with E8.
+letter), cgos/src/chars_vi.h (osfont.c: Vietnamese's letters) and cgos/src/chars_own.h (osfont.c: our own characters, E8 21 to E8 FF). CASIO has no character that starts with E8.
 Nothing of a font is in here: ours are drawn below; an accented letter CASIO lacks is CASIO's letter, read from the calculator when
-it is drawn, with one of our accents on it. After a new character run tools/mkreadfont.py too (Smooth Text's letters). --list: every character shown, one a line."""
+it is drawn, with one of our accents on it. --list: every character shown, one a line."""
 import os, re, sys, unicodedata as ud
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE + '/../cgos/tools')
+import vichars                          # V200VI: Vietnamese's letters, E9 80 on
 OUT = HERE + '/../cgos/src/'
 M = {}                                  # code point -> code (0x41, 0xe541) or text of up to 3 bytes (bytes)
 
@@ -39,7 +41,7 @@ PAIRS = {1: 0xc2, 2: 0xc3, 3: 0xcb, 4: 0x7fc7}
 M.update(PAIRS)
 
 # --- the same thing written another way ------------------------------------------------------------------------------
-SAME = {'µ': 'μ', '∆': 'Δ', '∑': 'Σ', '∏': 'Π', 'Ω': 'Ω', 'ϕ': 'φ', 'ϑ': 'θ', 'ϵ': 'ε', 'ϱ': 'ρ', 'đ': 'ð', 'Đ': 'Ð', 'ɛ': 'ε', 'ß': 'ß', 'ẞ': 'ß',
+SAME = {'µ': 'μ', '∆': 'Δ', '∑': 'Σ', '∏': 'Π', 'Ω': 'Ω', 'ϕ': 'φ', 'ϑ': 'θ', 'ϵ': 'ε', 'ϱ': 'ρ', 'ɛ': 'ε', 'ß': 'ß', 'ẞ': 'ß',
         '≪': '«', '≫': '»', '•': '·', '∙': '·', '⋅': '·', '▪': '·', '‧': '·', '⩽': '≤', '⩾': '≥', '≦': '≤', '≧': '≥', '⟶': '→', '➔': '→', '➜': '→',
         '➝': '→', '➞': '→', '⟵': '←', '⟷': '↔', '⟹': '⇒', '⟺': '⇔', '⇑': '⇧', '⇓': '⇩', '‖': '∥', '⟂': '⊥', '⌀': '∅', '⦰': '∅', '√': '√',
         '⇀': '→', '►': '▶', '➤': '▶', '◄': '◀', '‣': '▸', '➢': '▷', '⚫': '●', '⚪': '○', '⬤': '●', '◯': '○', '☐': '□', '⬜': '□', '⬛': '■', '✅': '☑', '☒': '✖',
@@ -179,6 +181,7 @@ for a, b in TEXT.items():
     assert len(t) <= 3, a
     M[ord(a)] = t if len(b) > 1 else (ord(b) if ord(b) < 127 else M[ord(b)])
 M[0x233] = 0xc3
+for c, code in vichars.CODE.items(): M[ord(c)] = code[0] << 8 | code[1]
 # an accented letter that nobody has: with those of its accents that there is a letter for (Vietnamese, Greek with accents ...), as
 # when they are written apart
 real = dict(M)
@@ -221,6 +224,8 @@ for o in OWN:
     elif o[0] in '⇐↦': said[k] = ''
     elif o[0] in '∛∜': said[k] = 'root'
     elif o[0] in 'ўґЎҐ': said[k] = code_bytes(M[ord('у' if o[0] in 'ўЎ' else 'г')])
+
+for c, plain, _, _ in vichars.letters(): said[M[ord(c)]] = plain.lower()
 
 # --- pairs: a letter and the accent written after it ------------------------------------------------------------------
 join = {}
@@ -283,6 +288,10 @@ def main():
     o2 += '/* columns, rows, their bits */\nstatic struct { uint8_t w, n; uint16_t bits[6]; } const own_mark[] = {\n'
     o2 += lines(['{ %d, %d, { %s } },' % (len(m[0]), len(m), ', '.join(hex(b >> 8) for b in rows(m))) for m in marks], 3) + '};\n'
     open(OUT + 'chars_own.h', 'w').write(o2)
+    v = HEAD + '/* V200VI: Vietnamese\'s letters CASIO has not, E9 80 on (cgos/tools/vichars.py): the plain letter, the modifier (1 circumflex,\n   2 breve, 3 horn, 4 bar) and the tone (1 grave, 2 acute, 3 hook, 4 tilde, 5 dot below) */\n'
+    v += '#define VI_LEAD 0x%x\n#define VI_FIRST 0x80\n#define VI_ALL %d\n' % (vichars.LEAD, len(vichars.CODE))
+    v += 'static struct { char base; uint8_t mod, tone; } const vi_letter[VI_ALL] = {\n' + lines(["{ '%s', %d, %d }," % x[1:] for x in vichars.letters()], 8) + '};\n'
+    open(OUT + 'chars_vi.h', 'w').write(v)
     print('%d characters, %d of ours (%d drawn, %d letters with an accent), %d in a search, %d pairs, %d ranges of marks' % (len(M) - 4, len(OWN), len(pics), len(OWN) - len(pics), len(said), len(join), len(rng)))
 
 

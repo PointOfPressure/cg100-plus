@@ -157,7 +157,7 @@ A formula in a line of words can't go on: the check reports it. A page turn neve
 | [[1,2],[3,4]] and [[1],[2]] | A matrix, a row in each inner bracket; a column. Up to 36 numbers. A fraction before it: 1/16*[[1,2],[3,4]], with the * |
 | det([[a,b],[c,d]]) | The same between bars. det(A-λI), of anything else: the word det |
 | bar(x), bar(A·B) | A line over it: a mean, NOT |
-| vec(a) | Bold and upright: a vector, as print has it (with Smooth Text off: a line under it, as written by hand) |
+| vec(a) | A vector: a line under it, as written by hand |
 | dot(x), ddot(x) | One dot, two dots over it |
 | abs(x), P(A\|B), f'(x), (a, b) | As they are written |
 | theta, pi, ω, λ, ·, ⊕, ∩, ≤, → | Greek by name or as it is, and signs |
@@ -172,7 +172,7 @@ either, the words are broken, and the check says how much too wide it is.
     |---|---|
     | two cells, the same | four cells, all **different** |
 
-**Code.** Between a line ```code and a line ```: pseudo-code, a program, SQL, assembly language. The letters are all as wide as each other (JetBrains Mono; CASIO's with Smooth Text off), one size, spaces stay, and
+**Code.** Between a line ```code and a line ```: pseudo-code, a program, SQL, assembly language. The letters are all as wide as each other (CASIO's), one size, spaces stay, and
 nothing in it means anything else. Up to 39 characters a line.
 
 ## Boards
@@ -301,6 +301,9 @@ each takes. What draws, lists and searches them is one part, CGNOTES.CGP.
 `./build.sh cgos` makes all of these beside CGOS.g3a and lists them in parts.json, each with its subject: whoever takes the subject gets its notes. So a changed note is on
 the calculator with the next build, and a new subject needs its folder here, its lines in `tools/notes.py` and its entry in `cgos/parts-info.json`.
 `tests/v210notesbuildtest.py` says when one is missing or old.
+
+`cgos/tools/notes.py pages DIR` makes an eActivity page (`.g4e`) from every note, the drawings and formulas included; [g4e.md](g4e.md), "Note lines", has what differs. Links to notes
+become links to pages. Where the boards see different words, each board gets a page of its own.
 
 **To try them** in the simulator, as on a calculator that has the files:
 

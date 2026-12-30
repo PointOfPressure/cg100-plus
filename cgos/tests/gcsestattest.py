@@ -60,7 +60,7 @@ if len(r) == 2: box('edx24-3H-11', g, 'first', r[0], (25, 35, 40, 47, 62)); box(
 
 def numbers(l): return [k for v in l for k in ['DOT' if c == '.' else c for c in v] + ['EXE']]
 def hist(xs, fs, **e):                          # Statistics: the lists, a histogram with its frequencies in List 2, drawn
-    k = 'HOME DOWN EXE'.split() + numbers(xs) + ['RIGHT'] + numbers(fs) + 'NEXTTAB EXE DOWN EXE DOWN EXE EXE UP DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN EXE DOWN EXE 2 EXE BACK NEXTTAB NEXTTAB'.split()
+    k = 'HOME 4'.split() + numbers(xs) + ['RIGHT'] + numbers(fs) + 'NEXTTAB EXE DOWN EXE DOWN EXE EXE UP DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN EXE DOWN EXE 2 EXE BACK NEXTTAB NEXTTAB'.split()
     return sim(k, **dict(dict(SIM_BOARD='2'), **e))           # (said with Exam Board: GCSE only, gcseboardtest)
 U = 'Unequal class widths?'
 un = (['0', '1', '1.5', '2', '3'], ['90', '48', '22', '8', '12'])

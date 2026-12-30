@@ -32,12 +32,6 @@ enum { ND_BAR, ND_DOT, ND_DOTS, ND_LINE, ND_SUB, ND_LIM, ND_DET,       /* a line
                                                                            line; lim and a under it; a matrix between the bars of a determinant */
        ND_COL, ND_CASES,                                                /* V210TYPESET: a matrix between round brackets (a column vector), behind one brace */
        ND_INT, ND_SUM, ND_PROD, ND_ENDS };                              /* the sign alone, from b to c (NULL: none); a in square brackets, from b to c */
-extern int m2_tex_size;                 /* V210TEX: -1: off. Else maths is TeX's (tex.h), of this size: readtext.h's rt_maths() says which. A page that is read has it on while
-                                           it is laid out and drawn, nothing else ever: M2_TEX() */
-extern bool m2_tex_bold;                /* Bold Maths */
-/* until the block it is in ends, whichever way that is left */
-static inline void m2_tex_back(int *was) { m2_tex_size = *was; }
-#define M2_TEX(size) int m2_tex_was __attribute__((cleanup(m2_tex_back), unused)) = m2_tex_size; m2_tex_size = (size)
 bool m2_notes_face(bool on);            /* maths is drawn as in a note (letters set close, room round = and +), not as Casio does; what it was */
 int m2_sign_kind(uint16_t code);        /* 2: = and what stands like it, 1: + and the like, 0: neither */
 
@@ -75,6 +69,7 @@ typedef struct { expr_t *e; int pos; } cursor_t;
 extern bool m2_value_line;      /* V110KEYS (measured): the line edited is a value written out: its ×10 is the thin one */
 expr_t *m2_new(expr_t *parent, int parent_item, bool small);
 void m2_free(expr_t *e);
+void m2_fit(expr_t *e);                          /* MEMKEEP: a line that is kept: no more memory than it needs (NULL: nothing) */
 void m2_clear(expr_t *e);
 extern expr_t *m2_watch;                        /* V110DAILY: the undo's line (calc.c) */
 extern void (*m2_watch_clear)(expr_t *e);       /* ... told before m2_clear empties it */

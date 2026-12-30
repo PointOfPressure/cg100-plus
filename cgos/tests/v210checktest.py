@@ -199,7 +199,7 @@ def on_page(k, text=None, **more):
     return p.returncode, flat(' | '.join(decode(m) for m in re.findall(r'^(?:TEXT|MATH|FIELD) -?\d+ -?\d+ (.*)$', part, re.M))), {n: open(d + '/My files/' + n).read() for n in os.listdir(d + '/My files')}
 MANY = keys('{CATALOG}"CHECK MANY"').strip() + ' '
 T3 = keys('2x+3=11;2x=14;x=7;') + ' '
-FILE = 'SQRT DOWN DOWN OK OK '                 # HOME > Database > My files, its one file
+FILE = 'CATALOG 7 MINUS OK OK '                # My Files by HOME's search (no Database menu with the + on), its one file
 Q1 = '= check\n= 2sin(x)=1\n= x=30,x=150\n'
 UI = [      # (name, keys, file, on the screen, not on it, in a file afterwards)
     ('found by its words', MANY, None, ['Check Many Lines', 'My Files'], [], ''),
@@ -207,7 +207,7 @@ UI = [      # (name, keys, file, on the screen, not on it, in a file afterwards)
     ('typed: the first wrong line', MANY + 'EXE EXE ' + T3, None, ["Doesn't follow", 'x=4 is lost: it fits only the line above', 'Follows, from a wrong line', 'The first wrong line is marked'], [], ''),
     ('... kept', MANY + 'EXE EXE ' + T3 + 'BACK BACK', None, [], [], '= check\n= 2x + 3 = 11\n= 2x = 14\n= x = 7'),
     ('mended: all of it follows', MANY + 'EXE EXE ' + T3 + 'BACK UP OK DEL DEL 8 EXE DOWN OK DEL 4 EXE', None, ['Every line follows'], ["Doesn't"], ''),
-    ('New Document has it', 'SQRT DOWN DOWN OK TOOLS 4 UP', '= 1', ['Check My Working'], [], ''),
+    ('New Document has it', 'CATALOG 7 MINUS OK TOOLS 4 UP', '= 1', ['Check My Working'], [], ''),
     ('Insert', FILE + 'TOOLS 1', Q1, ['Next Line', 'Derivative', 'Integral', 'New Question'], ['Equation'], ''),
     ('a new question', FILE + 'DOWN DOWN TOOLS 1 4 1 EXE BACK BACK', Q1, [], [], '## Question 2\n= 1'),
     ('From, To', FILE + 'DOWN TOOLS 3 EXE EXE', Q1, ['0 to 360', 'Every line follows'], ["Can't tell"], ''),

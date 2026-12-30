@@ -23,6 +23,16 @@ void fx_shown(char const *name, char *out, int size);
 bool ted_open(char const *path, void (*behind)(void));
 /* V210DOC: *text (malloc'd, n bytes; the changed one comes back in its place) edited from byte at on, until it is left; true: HOME.
    On a pause and at power-off keep is given the text as it is then */
+/* EACT4: what ted_part's text is, when it is more than words: set before it, NULL after it (eact.c). Each gives text to type, and how many bytes
+   from its end the cursor goes. pick: CATALOG, over what behind draws; key: a key in 123 (or after SHIFT), NULL: what it always types;
+   show: FORMAT, a look at how it comes out; at: the text and the cursor's place in it. small: lines don't start with a capital */
+typedef struct {
+    char const *(*pick)(void (*behind)(void), char const *b, int n, int at, int *back);
+    char const *(*key)(int k, bool shift, char const *b, int n, int at, int *back);
+    void (*show)(char const *b, int n);
+    bool small;
+} ted_more_t;
+extern ted_more_t const *ted_more;
 bool ted_part(char const *name, char **text, int *n, int at, void (*keep)(char const *b, int n));
 /* text not saved when the calculator went off or was restarted: asked about once, when Memory opens */
 bool ted_restore(void (*behind)(void));

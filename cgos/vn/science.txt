@@ -1,0 +1,568 @@
+# Science for Vietnam's 2018 curriculum, grades 9 to 12 (cgos/tools/mkvn.py packs it). Written fresh, not from a textbook.
+# @ grade, % subject, = page (22 letters at most), then one sentence a line. A page: 24 wrapped lines at most.
+@ Lớp 9
+% Vật lí
+= Công và cơ năng
+Động năng: Wđ = m.v²/2 (J).
+Thế năng trọng trường: Wt = P.h = m.g.h.
+Cơ năng = động năng + thế năng, được bảo toàn khi bỏ qua ma sát.
+Công: A = F.s khi lực cùng hướng chuyển động.
+Công suất: P = A/t (W).
+Đơn vị công và năng lượng là jun (J), công suất là oát (W).
+Vật rơi: thế năng chuyển thành động năng.
+= Ánh sáng
+Khúc xạ: tia sáng bị gãy khi đi qua mặt phân cách hai môi trường.
+Chiết suất: n = sin i / sin r (từ không khí vào môi trường).
+Phản xạ toàn phần xảy ra khi đi từ môi trường chiết suất lớn sang nhỏ và i ≥ góc tới hạn, sin igh = n2/n1.
+Lăng kính tách ánh sáng trắng thành nhiều màu.
+Định luật khúc xạ: tia khúc xạ nằm trong mặt phẳng tới, sin i / sin r = n21.
+Màu của vật là màu ánh sáng vật phản xạ tới mắt.
+= Thấu kính
+Thấu kính hội tụ làm chùm song song hội tụ tại tiêu điểm F.
+Thấu kính phân kì làm chùm song song loe ra.
+Tia qua quang tâm O đi thẳng.
+Vật ngoài tiêu cự của thấu kính hội tụ cho ảnh thật, ngược chiều.
+Vật trong tiêu cự cho ảnh ảo, cùng chiều, lớn hơn vật.
+Thấu kính phân kì luôn cho ảnh ảo, cùng chiều, nhỏ hơn vật.
+Công thức: 1/f = 1/d + 1/d', độ phóng đại k = d'/d.
+Kính lúp là thấu kính hội tụ tiêu cự ngắn, độ bội giác G = 25/f (f tính bằng cm).
+= Điện
+Định luật Ohm: I = U/R.
+Điện trở dây dẫn: R = ρ.l/S.
+Nối tiếp: R = R1 + R2, cường độ I như nhau.
+Song song: 1/R = 1/R1 + 1/R2, hiệu điện thế U như nhau.
+Công suất điện: P = U.I. Điện năng: A = U.I.t (J), 1 kWh = 3 600 000 J.
+Đoạn mạch nối tiếp: U = U1 + U2. Song song: I = I1 + I2.
+Số ghi trên đồ điện là hiệu điện thế và công suất định mức.
+= Điện từ
+Đường sức từ ngoài nam châm đi ra từ cực Bắc, vào cực Nam.
+Quy tắc nắm tay phải cho chiều từ trường của ống dây.
+Cảm ứng điện từ: số đường sức từ qua cuộn dây biến thiên thì sinh ra dòng điện cảm ứng.
+Máy phát điện xoay chiều biến cơ năng thành điện năng.
+Nam châm điện mạnh hơn khi tăng dòng điện hoặc số vòng dây.
+Dòng điện xoay chiều có chiều đổi liên tục, dùng để truyền tải điện qua máy biến áp.
+= Nguồn năng lượng
+Nguồn không tái tạo: than, dầu mỏ, khí đốt, hạt nhân.
+Nguồn tái tạo: mặt trời, gió, nước, sinh khối, địa nhiệt.
+Đốt nhiên liệu hoá thạch thải CO2, gây biến đổi khí hậu.
+Nên tiết kiệm điện và dùng nguồn sạch.
+% Hoá học
+= Kim loại
+Tính chất vật lí: dẻo, dẫn điện, dẫn nhiệt, có ánh kim.
+Dãy hoạt động: K Na Ca Mg Al Zn Fe Ni Sn Pb (H) Cu Ag Au.
+Kim loại trước H đẩy được H2 ra khỏi acid loãng.
+Kim loại mạnh đẩy kim loại yếu hơn ra khỏi dung dịch muối.
+K, Na, Ca phản ứng mạnh với nước.
+Hợp kim: gang, thép (Fe và C), đuralumin (Al).
+= Tách kim loại
+Kim loại mạnh (K đến Al): điện phân nóng chảy.
+Kim loại trung bình (Zn, Fe, Pb): dùng C hoặc CO khử oxide.
+Kim loại yếu (Cu, Ag, Au): có thể lấy trực tiếp hoặc dùng cách hoá học đơn giản.
+Tái chế kim loại giúp tiết kiệm năng lượng và quặng.
+= Phi kim
+Phi kim thường là chất dẫn điện, dẫn nhiệt kém.
+Carbon có nhiều dạng thù hình: kim cương, than chì, fullerene.
+Than hoạt tính hấp phụ tốt, dùng lọc nước.
+Chlorine tác dụng với kim loại tạo muối chloride.
+Kim loại dẫn điện, dẫn nhiệt tốt, oxide thường có tính base; phi kim thì oxide thường có tính acid.
+= Hữu cơ: mở đầu
+Hợp chất hữu cơ chứa carbon, trừ CO, CO2, muối carbonate, ...
+Hydrocarbon chỉ gồm C và H. Dẫn xuất có thêm O, N, Cl, ...
+Công thức cấu tạo cho biết thứ tự liên kết.
+C có hoá trị IV, H I, O II.
+= Hydrocarbon
+Alkane: CnH2n+2, liên kết đơn, phản ứng thế với Cl2 khi chiếu sáng.
+Alkene: CnH2n, có một liên kết đôi, cộng Br2 (mất màu), trùng hợp.
+Nhiên liệu: dầu mỏ, khí thiên nhiên. Cháy hoàn toàn cho CO2 và H2O.
+Methane CH4, ethylene C2H4, acetylene C2H2.
+Ethylene làm chất đầu sản xuất PE, làm quả chín nhanh.
+= Rượu và acid
+Ethylic alcohol C2H5OH: tác dụng với Na, cháy, lên men giấm.
+Độ cồn = số mL alcohol trong 100 mL dung dịch.
+Acetic acid CH3COOH: là acid yếu, làm quỳ tím đỏ.
+Ester hoá: acid + alcohol <-> ester + nước (H2SO4 đặc, đun).
+= Lipid và polymer
+Lipid: ester của glycerol và acid béo, thuỷ phân cho xà phòng.
+Glucose C6H12O6 có phản ứng tráng gương.
+Saccharose, tinh bột, cellulose thuỷ phân được.
+Protein gồm các amino acid, bị đông tụ khi đun.
+Polymer: nhiều mắt xích, ví dụ PE, PVC, cao su.
+= Vỏ Trái Đất
+Vỏ Trái Đất chứa nhiều O, Si, Al, Fe.
+Đá vôi CaCO3 nung thành vôi sống CaO và CO2.
+Silicate dùng làm thuỷ tinh, gốm, xi măng.
+Nhiên liệu hoá thạch: than, dầu, khí; khai thác phải tiết kiệm.
+Chu trình carbon: quang hợp lấy CO2, hô hấp và đốt cháy thải CO2.
+Khí nhà kính CO2, CH4 làm Trái Đất nóng lên.
+% Sinh học
+= Mendel
+Phân li: mỗi giao tử chỉ mang một alen của cặp.
+Aa × Aa cho tỉ lệ kiểu gene 1:2:1, kiểu hình 3:1 (trội hoàn toàn).
+Phân li độc lập: AaBb × AaBb cho 9:3:3:1.
+Phép lai phân tích (với aa) giúp biết kiểu gene của cơ thể trội.
+= DNA, RNA, protein
+DNA hai mạch xoắn, A liên kết T, G liên kết C.
+RNA một mạch, có U thay T.
+Tái bản tạo 2 DNA giống nhau.
+Gene → mRNA (phiên mã) → protein (dịch mã), mỗi 3 nucleotide mã một amino acid.
+Đột biến gene: thay đổi trình tự nucleotide.
+Gene là đoạn DNA mang thông tin cho một sản phẩm.
+Protein tạo nên cấu trúc và chức năng của tế bào, quyết định tính trạng.
+= Nhiễm sắc thể
+Người có 2n = 46, gồm 22 cặp thường và 1 cặp giới tính (XX nữ, XY nam).
+Nguyên phân: 1 tế bào thành 2 tế bào 2n giống nhau.
+Giảm phân: 1 tế bào thành 4 giao tử n, tăng biến dị tổ hợp.
+Đột biến NST gồm đột biến cấu trúc và số lượng.
+= Di truyền người
+Phả hệ giúp xác định tính trội, lặn và liên kết giới tính.
+Bệnh di truyền: hội chứng Down (3 NST 21), bạch tạng, máu khó đông.
+Tư vấn di truyền, không kết hôn gần giúp giảm bệnh.
+= CN và tiến hoá
+Công nghệ di truyền chuyển gene để tạo sinh vật có đặc tính mới.
+Darwin: chọn lọc tự nhiên giữ lại cá thể thích nghi.
+Chọn lọc nhân tạo tạo giống vật nuôi, cây trồng.
+Loài người tiến hoá từ tổ tiên chung với vượn người.
+Tiến hoá là sự biến đổi di truyền của quần thể qua nhiều thế hệ.
+Bằng chứng: hoá thạch, giải phẫu so sánh.
+
+@ Lớp 10
+% Vật lí
+= Đo và sai số
+Đo trực tiếp và đo gián tiếp.
+Sai số tuyệt đối ΔA, sai số tỉ đối δA = ΔA/A tb.
+Tích, thương: sai số tỉ đối cộng lại.
+Tổng, hiệu: sai số tuyệt đối cộng lại.
+Ghi kết quả A = A tb, sai số ΔA.
+Hệ SI: m, kg, s, A, K, mol, cd.
+Chữ số có nghĩa: ghi kết quả đúng với độ chính xác của phép đo.
+= Động học
+Vận tốc v = Δd/Δt, gia tốc a = Δv/Δt.
+Thẳng biến đổi đều: v = v0 + a.t; d = v0.t + a.t²/2.
+v² - v0² = 2.a.d.
+Rơi tự do: a = g ≈ 9,8 m/s².
+Ném ngang: x = v0.t, y = g.t²/2.
+Đồ thị v - t: diện tích là độ dịch chuyển.
+= Động lực học
+Định luật I: không có hợp lực thì vật giữ nguyên trạng thái.
+Định luật II: F = m.a.
+Định luật III: lực và phản lực cùng độ lớn, ngược chiều, đặt vào hai vật.
+Ma sát trượt: F = μ.N. Trọng lực P = m.g.
+Đòn bẩy, mômen: M = F.d; cân bằng khi tổng mômen bằng 0.
+Lực đàn hồi Fđh = k.Δl; lực đẩy Archimedes FA = ρ.g.V.
+Lực cản không khí tăng theo tốc độ, vật rơi đạt tốc độ giới hạn.
+= Công và năng lượng
+Công: A = F.s.cos α.
+Động năng m.v²/2; thế năng m.g.h.
+Công suất: P = A/t = F.v.
+Hiệu suất H = năng lượng có ích / năng lượng toàn phần.
+Bỏ qua ma sát: cơ năng bảo toàn.
+= Động lượng
+p = m.v, cùng hướng với v.
+Xung lượng của lực: F.Δt = Δp.
+Hệ kín: tổng động lượng được bảo toàn.
+Va chạm mềm: m1.v1 + m2.v2 = (m1 + m2).v.
+= Chuyển động tròn
+Tốc độ góc ω = 2π/T = 2πf.
+v = ω.r.
+Gia tốc hướng tâm a = v²/r = ω².r.
+Lực hướng tâm F = m.v²/r.
+= Biến dạng vật rắn
+Định luật Hooke: F = k.Δl (trong giới hạn đàn hồi).
+Lò xo nối tiếp: 1/k = 1/k1 + 1/k2; song song: k = k1 + k2.
+Áp suất p = F/S. Áp suất chất lỏng p = p0 + ρ.g.h.
+= Áp suất, mômen
+Khối lượng riêng ρ = m/V.
+Áp suất chất lỏng tại độ sâu h: p = p0 + ρ.g.h.
+Mômen lực M = F.d, d là cánh tay đòn.
+Quy tắc mômen: tổng mômen làm quay theo chiều kim đồng hồ bằng ngược chiều.
+Ngẫu lực: hai lực song song, ngược chiều, M = F.d.
+Trọng tâm là điểm đặt của trọng lực.
+= CĐ: Nghề, bầu trời
+Vật lí là nền của nhiều nghề: cơ khí, điện, y học, hàng không.
+Xác định phương hướng nhờ Mặt Trời mọc đông, sao Bắc Cực chỉ hướng bắc.
+Nhật thực: Mặt Trăng ở giữa; nguyệt thực: Trái Đất ở giữa.
+Thuỷ triều do lực hút Mặt Trăng và Mặt Trời.
+= CĐ: Môi trường
+Ô nhiễm không khí, nước, tiếng ồn, ánh sáng, phóng xạ.
+Biện pháp: giảm phát thải, dùng năng lượng tái tạo, tiết kiệm, tái chế.
+Mức cường độ âm L = 10.log(I/I0) (dB), I0 = 10⁻¹² W/m².
+% Hoá học
+= Cấu tạo nguyên tử
+Hạt nhân gồm proton và neutron, vỏ là electron.
+Z = số proton = số electron; A = Z + N.
+Đồng vị: cùng Z, khác N.
+Nguyên tử khối trung bình = tổng (A × %) / 100.
+Phân lớp s, p, d, f chứa tối đa 2, 6, 10, 14 electron.
+Thứ tự: 1s 2s 2p 3s 3p 4s 3d 4p.
+= Bảng tuần hoàn
+Ô = số hiệu Z, chu kì = số lớp electron, nhóm A = số electron lớp ngoài cùng.
+Trong chu kì, từ trái sang: bán kính giảm, độ âm điện tăng, tính phi kim tăng.
+Trong nhóm A, từ trên xuống: bán kính tăng, tính kim loại tăng.
+Định luật tuần hoàn: tính chất biến đổi tuần hoàn theo điện tích hạt nhân.
+Oxide cao nhất: hoá trị tăng từ I đến VII theo nhóm A.
+= Liên kết hoá học
+Quy tắc octet: có xu hướng đạt 8 electron ngoài cùng.
+Ion: lực hút giữa cation và anion, thường là kim loại với phi kim.
+Cộng hoá trị: dùng chung electron, có thể phân cực.
+Liên kết hydrogen làm nhiệt độ sôi của H2O, NH3, HF cao.
+Tương tác van der Waals tăng theo khối lượng và số electron.
+= Oxi hoá - khử
+Chất khử nhường electron (số oxi hoá tăng).
+Chất oxi hoá nhận electron (số oxi hoá giảm).
+Cân bằng: tổng electron nhường = tổng electron nhận.
+Số oxi hoá: đơn chất 0; O thường -2; H thường +1.
+= Năng lượng hoá học
+Phản ứng toả nhiệt: ΔrH < 0. Thu nhiệt: ΔrH > 0.
+ΔrH = tổng ΔfH(sản phẩm) - tổng ΔfH(chất đầu).
+ΔrH = tổng Eb(chất đầu) - tổng Eb(sản phẩm), với chất khí.
+Điều kiện chuẩn: 298 K, 1 bar.
+= Tốc độ phản ứng
+v = -Δ[A]/(a.Δt) = Δ[C]/(c.Δt).
+Định luật tác dụng khối lượng: v = k.[A]^a.[B]^b.
+Tăng nồng độ, nhiệt độ, áp suất khí, diện tích bề mặt làm tăng v.
+Van't Hoff: vT2/vT1 = γ^((T2-T1)/10).
+Chất xúc tác tăng tốc độ, không bị tiêu hao.
+= Halogen
+Nhóm VIIA: F2, Cl2, Br2, I2, cấu hình ns²np⁵.
+Tính oxi hoá giảm từ F đến I.
+Cl2 + H2O <-> HCl + HClO (nước chlorine tẩy màu).
+Nhận biết ion: AgCl trắng, AgBr vàng nhạt, AgI vàng.
+HF < HCl < HBr < HI về tính acid.
+= Nhập môn hoá học
+Hoá học nghiên cứu thành phần, cấu trúc, tính chất và sự biến đổi của chất.
+Học bằng quan sát, thí nghiệm, mô hình hoá.
+Vai trò trong y dược, nông nghiệp, vật liệu, năng lượng.
+Mol: 1 mol có 6,02 × 10²³ hạt; n = m/M = V/24,79 (khí, 25 °C, 1 bar).
+Nồng độ CM = n/V, C% = mct/mdd × 100.
+= CĐ: Cháy nổ
+Cháy cần chất cháy, chất oxi hoá và nguồn nhiệt.
+Nổ khi phản ứng toả nhiệt và sinh khí rất nhanh.
+Dập lửa bằng cách cách li oxygen, hạ nhiệt hoặc bỏ chất cháy.
+Không dùng nước dập lửa xăng dầu hay kim loại mạnh.
+% Sinh học
+= Sự sống
+Cấp tổ chức: tế bào, cơ thể, quần thể, quần xã, hệ sinh thái, sinh quyển.
+Sự sống có tổ chức theo thứ bậc, hệ mở và tự điều chỉnh.
+Sinh học gắn với phát triển bền vững.
+Phương pháp: quan sát, thí nghiệm, điều tra, so sánh.
+Đạo đức sinh học và phát triển bền vững.
+= Phân tử sinh học
+Nước: dung môi, điều hoà nhiệt.
+Carbohydrate: năng lượng và cấu trúc.
+Lipid: dự trữ, màng, hormone.
+Protein: từ 20 amino acid, có 4 bậc cấu trúc.
+Nucleic acid: DNA lưu trữ, RNA truyền đạt thông tin.
+= Tế bào
+Nhân sơ: không màng nhân, có vùng nhân, ribosome.
+Nhân thực: có nhân, ti thể, lưới nội chất, Golgi, lysosome.
+Thực vật có thêm lục lạp, thành cellulose, không bào lớn.
+Màng sinh chất: lớp kép phospholipid khảm protein.
+= Trao đổi qua màng
+Thụ động: khuếch tán, thẩm thấu, theo chiều gradient, không tốn ATP.
+Chủ động: ngược gradient, tốn ATP.
+Nhập bào, xuất bào: nhờ màng biến dạng.
+Enzyme: xúc tác sinh học, đặc hiệu, ảnh hưởng bởi nhiệt độ, pH, chất ức chế.
+= Quang hợp, hô hấp
+Quang hợp: CO2 + H2O + ánh sáng → glucose + O2, ở lục lạp.
+Pha sáng ở thylakoid tạo ATP, NADPH; pha tối ở chất nền cố định CO2.
+Hô hấp: glucose + O2 → CO2 + H2O + ATP.
+Gồm đường phân, chu trình Krebs, chuỗi truyền electron.
+= Chu kì tế bào
+Kì trung gian: G1, S (nhân đôi DNA), G2.
+Nguyên phân: kì đầu, giữa, sau, cuối; cho 2 tế bào 2n.
+Giảm phân: 2 lần phân bào, cho 4 tế bào n, có trao đổi chéo.
+Rối loạn điều khiển chu kì có thể dẫn đến ung thư.
+= Vi sinh vật
+Kích thước nhỏ, sinh trưởng nhanh, trao đổi chất mạnh.
+Sinh trưởng theo đường cong: tiềm phát, luỹ thừa, cân bằng, suy vong.
+Virus: vỏ protein và lõi DNA hoặc RNA, chỉ nhân lên trong tế bào chủ.
+Phòng bệnh bằng vaccine, vệ sinh.
+= Truyền tin tế bào
+Tế bào phát tín hiệu (hormone, chất dẫn truyền).
+Tiếp nhận ở thụ thể trên màng hoặc trong tế bào.
+Truyền tin trong tế bào rồi tạo đáp ứng: tiết chất, phân chia, mở gene.
+= CĐ: Công nghệ
+Công nghệ tế bào: nuôi cấy mô, nhân bản, tế bào gốc.
+Công nghệ enzyme: cố định enzyme, dùng trong thực phẩm, chất giặt rửa.
+Công nghệ vi sinh: lên men sữa, rượu, sản xuất kháng sinh, xử lí nước thải.
+
+@ Lớp 11
+% Vật lí
+= Dao động điều hoà
+x = A.cos(ωt + φ).
+v = -ω.A.sin(ωt + φ), tốc độ cực đại ω.A.
+a = -ω².x.
+Con lắc lò xo: ω = √(k/m). Con lắc đơn: ω = √(g/l).
+Cơ năng W = m.ω².A²/2 không đổi.
+= Cộng hưởng
+Lực cản làm biên độ giảm dần: dao động tắt dần.
+Dao động cưỡng bức có tần số bằng tần số ngoại lực.
+Cộng hưởng: tần số ngoại lực bằng tần số riêng, biên độ cực đại.
+= Sóng cơ
+v = λ.f = λ/T.
+Sóng ngang: phần tử dao động vuông góc phương truyền; sóng dọc: cùng phương.
+Cường độ sóng tỉ lệ với bình phương biên độ.
+Sóng âm không truyền được trong chân không.
+Tốc độ âm trong không khí khoảng 340 m/s.
+Đo bằng cộng hưởng ống: λ = 2.(L2 - L1).
+= Sóng: giao thoa
+Hai nguồn cùng pha: cực đại d2 - d1 = kλ; cực tiểu (k + 1/2)λ.
+Khoảng vân ánh sáng: i = λD/a.
+Sóng dừng hai đầu cố định: l = k.λ/2.
+Một đầu cố định: l = (2k + 1)λ/4.
+= Sóng điện từ
+Truyền được trong chân không với c = 3 × 10⁸ m/s.
+Thang: vô tuyến, vi ba, hồng ngoại, ánh sáng, tử ngoại, tia X, gamma.
+λ càng nhỏ, tần số và năng lượng càng lớn.
+= Điện trường
+Coulomb: F = k.q1.q2/(eps.r²), k = 9 × 10⁹.
+Cường độ E = F/q; điện tích điểm: E = k.|Q|/(eps.r²).
+Trường đều: U = E.d.
+Công của lực điện A = q.U.
+Tụ điện: C = Q/U, năng lượng W = C.U²/2.
+= Dòng và mạch điện
+I = q/t = n.e.v.S.
+R = ρ.l/S; ρ tăng khi kim loại nóng lên.
+Toàn mạch: I = E/(R + r).
+Công suất nguồn E.I; toả nhiệt Q = I².R.t.
+= Điện thế, tụ điện
+Điện thế V = W/q. Hiệu điện thế U = V1 - V2.
+Trường đều: E = U/d.
+Electron trong trường đều: a = e.E/m.
+Ghép tụ song song: C = C1 + C2; nối tiếp: 1/C = 1/C1 + 1/C2.
+= CĐ: Trường hấp dẫn
+Lực hấp dẫn F = G.m1.m2/r², G = 6,67 × 10⁻¹¹.
+Cường độ trường g = G.M/r².
+Thế năng hấp dẫn W = -G.M.m/r.
+Vệ tinh tròn: v = √(G.M/r), T² tỉ lệ r³.
+= CĐ: Vô tuyến
+Biến điệu biên độ (AM) và tần số (FM).
+Tín hiệu số ít bị nhiễu hơn tương tự.
+Suy giảm L = 10.log(P1/P2) (dB).
+= CĐ: Điện tử học
+Khuếch đại thuật toán: hệ số lớn, điện trở vào lớn.
+Khuếch đại đảo: Ura = -(R2/R1).Uvào.
+Cảm biến: quang trở, nhiệt điện trở; đầu ra: LED, rơ le.
+% Hoá học
+= Cân bằng hoá học
+Phản ứng thuận nghịch đạt cân bằng khi v thuận = v nghịch.
+KC = tích nồng độ sản phẩm / tích nồng độ chất đầu, mỗi nồng độ mũ hệ số.
+Le Chatelier: cân bằng dịch chuyển để chống lại thay đổi.
+pH = -lg[H+]. Nước: [H+][OH-] = 10⁻¹⁴.
+Acid cho H+, base nhận H+ (Bronsted - Lowry).
+= Nitrogen và Sulfur
+N2 bền do liên kết ba.
+NH3 là base yếu, mùi khai, làm quỳ hoá xanh.
+N2 + 3H2 <-> 2NH3, xúc tác Fe, nhiệt độ, áp suất cao.
+SO2 gây mưa acid; H2SO4 đặc háo nước, oxi hoá mạnh.
+Muối sulfate nhận biết bằng Ba²⁺.
+= Đại cương hữu cơ
+Đồng phân: cùng công thức phân tử, khác cấu tạo.
+Đồng đẳng: hơn kém nhau một hay nhiều nhóm CH2.
+Tách chất: chưng cất, chiết, kết tinh, sắc kí.
+Phân tích phổ: MS cho phân tử khối, IR cho nhóm chức.
+Công thức đơn giản nhất từ % các nguyên tố; công thức phân tử nhờ phân tử khối.
+= Hydrocarbon
+Alkane: phản ứng thế, cracking.
+Alkene, alkyne: cộng H2, Br2, HX; trùng hợp; alkyne đầu mạch phản ứng với AgNO3/NH3.
+Arene (benzene): thế bromine, nitro hoá, khó cộng.
+Quy tắc Markovnikov: H vào carbon nhiều H hơn.
+= Halogen, alcohol
+Dẫn xuất halogen: thế bởi OH, tách HX.
+Alcohol: tác dụng Na, tạo ether, ester, tách nước thành alkene.
+Alcohol bậc I oxi hoá thành aldehyde, bậc II thành ketone.
+Polyalcohol kề nhau hoà tan Cu(OH)2 màu xanh lam.
+Phenol có tính acid yếu, tác dụng NaOH, nước Br2.
+= Carbonyl, acid
+Aldehyde bị oxi hoá thành acid, tráng bạc.
+Ketone khó bị oxi hoá.
+Cộng H2 thành alcohol.
+Methyl ketone cho phản ứng tạo iodoform.
+Carboxylic acid: tác dụng base, kim loại, muối carbonate; tạo ester.
+= CĐ: Phân bón
+Phân đạm (N), lân (P), kali (K), phân hỗn hợp.
+Urea (NH2)2CO có hàm lượng N cao.
+Bón đúng liều, đúng lúc để tránh ô nhiễm nước.
+= CĐ: Dầu mỏ
+Dầu mỏ là hỗn hợp hydrocarbon.
+Chưng cất phân đoạn cho khí, xăng, dầu hoả, dầu diesel, nhựa đường.
+Cracking và reforming tăng chất lượng xăng; chỉ số octane.
+% Sinh học
+= Trao đổi ở cây
+Rễ hút nước và khoáng, vận chuyển lên nhờ mạch gỗ.
+Thoát hơi nước qua khí khổng tạo lực kéo.
+Quang hợp C3, C4, CAM khác nhau về cách cố định CO2.
+Hô hấp cần O2; thiếu O2 thì lên men.
+Thực vật hút N dưới dạng NH4+ và NO3-.
+Pha sáng cần ánh sáng, pha tối là chu trình Calvin.
+= Cơ thể động vật
+Tiêu hoá: biến thức ăn thành chất hấp thụ được.
+Trao đổi khí qua da, mang, ống khí, phổi.
+Hệ tuần hoàn hở và kín; tim có tính tự động.
+Gan, thận giữ cân bằng nội môi.
+= Miễn dịch
+Miễn dịch không đặc hiệu: da, niêm mạc, thực bào, viêm.
+Miễn dịch đặc hiệu: tế bào B (kháng thể), tế bào T.
+Trí nhớ miễn dịch giúp vaccine có tác dụng.
+= Cảm ứng
+Thực vật: hướng động (theo hướng kích thích) và ứng động.
+Động vật: phản xạ qua cung phản xạ.
+Xung thần kinh: điện thế nghỉ, điện thế hoạt động, truyền qua synapse.
+Tập tính bẩm sinh và học được.
+= Sinh trưởng
+Sinh trưởng là tăng kích thước; phát triển gồm sinh trưởng, phân hoá, phát sinh cơ quan.
+Hormone thực vật: auxin, gibberellin, cytokinin, abscisic acid, ethylene.
+Động vật: biến thái hoàn toàn, không hoàn toàn, không biến thái.
+= Sinh sản
+Vô tính: một cơ thể cho con giống hệt.
+Hữu tính: giao tử đực và cái kết hợp, tăng biến dị.
+Thực vật có hoa thụ phấn rồi thụ tinh kép.
+Người: điều hoà bằng hormone; có biện pháp tránh thai.
+= Hô hấp, bài tiết
+Động vật: trao đổi khí ở bề mặt mỏng, ẩm, nhiều mao mạch.
+Thận lọc máu, tái hấp thu nước và chất cần, thải urea.
+Hormone insulin, glucagon giữ đường huyết.
+Nội môi ổn định nhờ liên hệ ngược âm.
+= CĐ: Dinh dưỡng
+Khoáng đa lượng N, P, K, Ca, Mg, S; vi lượng Fe, Zn, Cu.
+Bệnh dịch: cúm, sốt xuất huyết, lao, tả; phòng bằng vaccine, vệ sinh.
+An toàn thực phẩm: không ăn đồ ôi thiu, chú ý độc tố, chất bảo quản.
+
+@ Lớp 12
+% Vật lí
+= Vật lí nhiệt
+Nội năng = tổng động năng và thế năng phân tử.
+Định luật I: ΔU = Q + A.
+Nhiệt lượng Q = m.c.Δt.
+Nóng chảy Q = λ.m; hoá hơi Q = L.m.
+T(K) = t(°C) + 273.
+Thang Celsius và Kelvin; nhiệt kế dựa vào giãn nở, điện trở.
+= Khí lí tưởng
+p.V = n.R.T, R = 8,31.
+Đẳng nhiệt: p.V không đổi. Đẳng áp: V/T không đổi.
+Đẳng tích: p/T không đổi.
+p = (1/3).μ.m.vtb², với μ là mật độ phân tử.
+Động năng trung bình Wđ = (3/2)k.T.
+= Từ trường
+Lực lên dây: F = B.I.l.sin α.
+Từ thông φ = B.S.cos α.
+Suất điện động cảm ứng e = -Δφ/Δt.
+Lenz: dòng cảm ứng chống lại biến thiên từ thông.
+Máy biến áp: U1/U2 = N1/N2.
+Xoay chiều: U hiệu dụng = U0/√2.
+= Hạt nhân
+Kí hiệu A, Z, X: A = số nucleon, Z = số proton.
+Năng lượng liên kết E = Δm.c².
+Liên kết riêng càng lớn hạt nhân càng bền.
+Phân hạch: nặng tách ra; nhiệt hạch: nhẹ hợp lại.
+= Phóng xạ
+α là hạt nhân He, β là e- hoặc e+, γ là sóng điện từ.
+N = N0 . 2^(-t/T).
+Độ phóng xạ H = λ.N, λ = ln2/T.
+Che chắn, giữ khoảng cách, giảm thời gian để an toàn.
+= CĐ: Xoay chiều
+u = U0.cos(ωt + φ), I = I0/√2.
+Trở kháng: ZL = ωL, ZC = 1/(ωC), Z = √(R² + (ZL-ZC)²).
+Cộng hưởng khi ZL = ZC.
+Chỉnh lưu bằng diode: nửa chu kì hoặc cả chu kì.
+= CĐ: Y học
+Tia X tạo ra khi electron nhanh đập vào đích kim loại.
+Xương hấp thụ tia X nhiều hơn mô mềm.
+Siêu âm: sóng phản xạ cho hình ảnh, không dùng bức xạ.
+CT dùng tia X nhiều góc; MRI dùng từ trường và sóng radio.
+= CĐ: Lượng tử
+Photon: E = h.f, h = 6,63 × 10⁻³⁴.
+Quang điện: h.f = A + Wđmax.
+Hạt cũng có tính sóng: λ = h/p (de Broglie).
+Quang phổ vạch: h.f = En - Em.
+% Hoá học
+= Ester, lipid
+Ester RCOOR': thuỷ phân trong acid (thuận nghịch) và kiềm (xà phòng hoá).
+Chất béo là triester của glycerol.
+Dầu lỏng có gốc không no, hydrogen hoá thành mỡ rắn.
+Xà phòng và chất giặt rửa có đầu ưa nước, đuôi kị nước.
+= Carbohydrate
+Monosaccharide: glucose, fructose.
+Disaccharide: saccharose, maltose.
+Polysaccharide: tinh bột, cellulose.
+Glucose tráng bạc, lên men; tinh bột + I2 cho màu xanh tím.
+= Hợp chất chứa N
+Amine có tính base; aniline yếu hơn NH3.
+Amino acid lưỡng tính, có điểm đẳng điện.
+Peptide nối bởi liên kết peptide, bị thuỷ phân.
+Protein đông tụ, có phản ứng biuret màu tím.
+Enzyme là protein xúc tác.
+= Polymer
+Trùng hợp: PE, PP, PVC, PMMA.
+Trùng ngưng: nylon-6,6, PET.
+Chất dẻo, tơ, cao su, composite.
+Tái chế giúp giảm rác nhựa.
+= Pin và điện phân
+Cặp Ox/Kh có thế điện cực chuẩn E°.
+Pin: anode (-) oxi hoá, cathode (+) khử; E = E°cathode - E°anode.
+Phản ứng tự xảy ra theo quy tắc alpha.
+Điện phân: cathode khử, anode oxi hoá.
+Faraday: m = A.I.t/(n.F), F = 96500.
+= Đại cương kim loại
+Mạng tinh thể kim loại, electron tự do.
+Tính khử là tính chất chung.
+Ăn mòn hoá học và điện hoá; chống bằng phủ, hợp kim, anode hi sinh.
+Điều chế: điện phân, nhiệt luyện, thuỷ luyện.
+= Kim loại IA, IIA
+IA: ns¹, khử rất mạnh, giữ trong dầu hoả.
+IIA: ns², Ca, Ba tác dụng với nước.
+Nước cứng chứa nhiều Ca²⁺, Mg²⁺; làm mềm bằng Na2CO3 hoặc trao đổi ion.
+NaHCO3 lưỡng tính, nhiệt phân.
+= KL chuyển tiếp
+Dãy đầu (Sc đến Zn): nhiều số oxi hoá, hợp chất có màu.
+Fe: +2, +3. Cu: +1, +2.
+Phức chất: nguyên tử trung tâm và phối tử liên kết cho - nhận.
+Nhiều phức có màu đặc trưng.
+= CĐ: Cơ chế hữu cơ
+Phản ứng thế, cộng, tách; qua gốc tự do, carbocation.
+Thế gốc (alkane): khơi mào, phát triển mạch, tắt mạch.
+Cộng electrophile vào alkene; thế electrophile ở arene.
+Thế nucleophile ở dẫn xuất halogen.
+% Sinh học
+= Di truyền phân tử
+Tái bản bán bảo toàn.
+Phiên mã tạo mRNA; dịch mã ở ribosome.
+Mã di truyền: bộ ba, không gối nhau, thoái hoá.
+Điều hoà gene ở operon lac.
+Đột biến gene: thay thế, mất, thêm cặp nucleotide.
+= Di truyền NST
+Liên kết gene và hoán vị gene (tần số f ≤ 50%).
+Di truyền liên kết giới tính, di truyền ngoài nhân.
+Tương tác gene, gene đa hiệu.
+Mức phản ứng: kiểu gene, môi trường quyết định kiểu hình.
+= Quần thể, giống
+Tần số alen p, q: p + q = 1.
+Hardy - Weinberg: p² AA + 2pq Aa + q² aa = 1.
+Tự thụ làm giảm dị hợp.
+Lai tạo giống, ưu thế lai cao ở F1.
+= Tiến hoá
+Bằng chứng: hoá thạch, giải phẫu so sánh, phân tử.
+Nhân tố: đột biến, di nhập gene, chọn lọc, phiêu bạt, giao phối không ngẫu nhiên.
+Hình thành loài: cách li địa lí, sinh thái, đa bội.
+= Quần thể sinh thái
+Nhân tố sinh thái: vô sinh, hữu sinh; giới hạn sinh thái.
+Đặc trưng: kích thước, mật độ, tỉ lệ giới, tuổi.
+Tăng trưởng theo hàm mũ (J) hoặc logistic (S).
+= Hệ sinh thái
+Quần xã: loài ưu thế, loài chủ chốt; cạnh tranh, ăn thịt, cộng sinh.
+Năng lượng truyền một chiều qua chuỗi thức ăn, khoảng 10% mỗi bậc.
+Vật chất tuần hoàn (C, N, nước).
+Bảo vệ đa dạng sinh học, phát triển bền vững.
+= Ngoài nhân, người
+Gene ngoài nhân (ti thể, lục lạp) di truyền theo dòng mẹ.
+Người: phả hệ, trẻ đồng sinh, xét nghiệm gene.
+Liệu pháp gene đưa gene lành thay gene hỏng.
+= CĐ: SH phân tử
+Tách chiết DNA: phá tế bào, loại protein, kết tủa bằng cồn.
+Công nghệ gene: cắt (restrictase), nối (ligase), chuyển bằng plasmid.
+PCR nhân bản DNA.
+CRISPR-Cas9 chỉnh sửa gene chính xác.
+= CĐ: Sinh thái
+Kiểm soát sinh học: dùng thiên địch thay thuốc hoá học.
+Sinh thái nhân văn: con người, môi trường, đô thị, nông nghiệp.
+Bảo tồn: khu bảo tồn, phục hồi hệ sinh thái.

@@ -24,14 +24,12 @@ L = dict(A='XTT', B='FRAC', C='SQRT', D='POW', E='SQUARE', F='EXP', G='COMMA', H
 def word(w): return ' '.join('DOT' if c == ' ' else L[c] for c in w.upper())
 D = lambda n: ' '.join(['DOWN'] * n)
 R = lambda n: ' '.join(['RIGHT'] * n)
-F = 'SQRT DOWN DOWN DOWN OK'                     # HOME > Database > Formulae
+F = 'HOME CATALOG EXP 9 6 7 1 RPAR XTT SQUARE DOT MUL SIN SQUARE SQUARE DIV EXE'      # HOME's search: formulae sheet
 BOOK, KNOW, GCSE, CIRC, EXACT = F + ' EXE', F + ' DOWN EXE', F + ' DOWN DOWN EXE', F + ' DOWN DOWN DOWN EXE', F + ' UP EXE'
 def page(name, keys, rows, step):
     return [('%s, row %d lit' % (name, k + 1), 'os', keys + ' ' + D(k), {}) for k in range(0, rows, step)]
 SHEETS = {
     'database': [
-        ('HOME > Database (SQRT): + on', 'os', 'SQRT', {}),
-        ('DOWN x3: Formulae', 'os', 'SQRT DOWN DOWN DOWN', {}),
         ('OK: the Formulae list', 'os', F, {}),
         ('+ off (SIM_VANILLA): main\'s Database', 'os', 'SQRT', {'SIM_VANILLA': '1'}),
         ('+ off, DOWN x3', 'os', 'SQRT DOWN DOWN DOWN', {'SIM_VANILLA': '1'}),
@@ -74,7 +72,7 @@ SHEETS = {
         ('Dark: Exact Values', 'os', EXACT, {'SIM_THEME': 'Dark'}),
         ('OLED: Must Know', 'os', KNOW + ' UP', {'SIM_THEME': 'OLED'}),
         ('Casio Unlocked: Unit Circle', 'os', CIRC + ' 2 1 0 EXE', {'SIM_THEME': 'Casio Unlocked'}),
-        ('Midnight: Database', 'os', 'SQRT DOWN DOWN DOWN', {'SIM_THEME': 'Midnight'}),
+        ('Midnight: the Formulae list', 'os', F + ' DOWN', {'SIM_THEME': 'Midnight'}),
         ('Full Screen: Booklet', 'os', BOOK, {'SIM_FULL': '1'}),
         ('Full Screen: Unit Circle', 'os', CIRC + ' 3 1 5 EXE', {'SIM_FULL': '1'}),
         ('Full Screen, Dark: Exact Values', 'os', EXACT, {'SIM_FULL': '1', 'SIM_THEME': 'Dark'}),

@@ -10,6 +10,7 @@
 #include "py/stream.h"
 #include "py/mperrno.h"
 #include "py/objstr.h"
+#include "py/cstack.h"
 #include "mpy129.h"
 
 typedef struct _file_t {
@@ -182,6 +183,40 @@ static MP_DEFINE_CONST_OBJ_TYPE(text_type, MP_QSTR_TextIOWrapper, MP_TYPE_FLAG_I
 static MP_DEFINE_CONST_OBJ_TYPE(bytes_type, MP_QSTR_FileIO, MP_TYPE_FLAG_ITER_IS_STREAM,
     print, file_print, protocol, &bytes_p, locals_dict, &file_dict);
 
+/* os.chdir's folder, "" or "/A/B"; a script starts at the root (port.c). A name that does not start at the root is in it,
+   for open() and os; an import is as before (a PC's sys.path does not follow chdir either) */
+char mpy129_cwd[MPY_FS_KEY];
+static char const *str(mp_obj_t o) { return mp_obj_str_get_str(o); }
+static mp_obj_t text(char const *s, size_t n) { return mp_obj_new_str(s, n); }
+static char const *at(mp_obj_t o)
+{
+    char const *s = str(o);
+    if(!*mpy129_cwd || !*s || *s == '/' || *s == '\\') return s;
+    vstr_t v;
+    vstr_init(&v, strlen(mpy129_cwd) + strlen(s) + 2);
+    vstr_add_str(&v, mpy129_cwd);
+    vstr_add_char(&v, '/');
+    vstr_add_str(&v, s);
+    return vstr_null_terminated_str(&v);
+}
+/* from the root, with no ".", ".." or doubled slash: "/A/b.txt" */
+static mp_obj_t absolute(mp_obj_t o)
+{
+    char const *s = at(o);
+    if(!strncmp(s, "\\\\fls0\\", 7)) s += 7;
+    vstr_t v;
+    vstr_init(&v, strlen(s) + 2);
+    while(*s) {
+        while(*s == '/' || *s == '\\') s++;
+        size_t l = strcspn(s, "/\\");
+        if(l == 2 && s[0] == '.' && s[1] == '.') { while(v.len && v.buf[--v.len] != '/'); }
+        else if(l && !(l == 1 && *s == '.')) { vstr_add_char(&v, '/'); vstr_add_strn(&v, s, l); }
+        s += l;
+    }
+    if(!v.len) vstr_add_char(&v, '/');
+    return mp_obj_new_str_from_vstr(&v);
+}
+
 /* open(name, mode="r"); encoding and newline are taken and not looked at */
 static mp_obj_t mpy129_open(size_t na, mp_obj_t const *a, mp_map_t *kw)
 {
@@ -196,7 +231,7 @@ static mp_obj_t mpy129_open(size_t na, mp_obj_t const *a, mp_map_t *kw)
     };
     mp_arg_val_t v[MP_ARRAY_SIZE(args)];
     mp_arg_parse_all(na, a, kw, MP_ARRAY_SIZE(args), args, v);
-    char const *path = mp_obj_str_get_str(v[A_file].u_obj), *mode = mp_obj_str_get_str(v[A_mode].u_obj);
+    char const *path = at(v[A_file].u_obj), *mode = mp_obj_str_get_str(v[A_mode].u_obj);
     char how = 0;
     bool plus = false, bin = false, text = false, bad = false;
     for(char const *m = mode; *m; m++) {
@@ -255,61 +290,212 @@ MP_DEFINE_CONST_FUN_OBJ_KW(mp_builtin_open_obj, 1, mpy129_open);
 
 //--- os ------------------------------------------------------------------------------------------
 
-static char const *str(mp_obj_t o) { return mp_obj_str_get_str(o); }
-static mp_obj_t text(char const *s, size_t n) { return mp_obj_new_str(s, n); }
 
-static mp_obj_t os_listdir(size_t na, mp_obj_t const *a)
+/* the names in a folder, a folder's with "/" after it (py_fs.c), into two lists; dirs NULL: all into files */
+static int names(char const *path, mp_obj_t dirs, mp_obj_t files)
 {
-    char const *path = na ? str(a[0]) : "";
     char *t;
     settle(path, true, false);
-    int n = ok(mpy_fs_list(path, &t), path);
+    int n = mpy_fs_list(path, &t);
+    if(n < 0) return n;
     nlr_buf_t nlr;
     if(nlr_push(&nlr) == 0) {
-        mp_obj_t l = mp_obj_new_list(0, NULL);
         char const *s = t;
-        for(int i = 0; i < n; i++, s += strlen(s) + 1) mp_obj_list_append(l, text(s, strlen(s)));
+        for(int i = 0; i < n; i++, s += strlen(s) + 1) {
+            size_t l = strlen(s);
+            bool folder = l && s[l - 1] == '/';
+            mp_obj_list_append(folder && dirs ? dirs : files, text(s, l - folder));
+        }
         nlr_pop();
         free(t);
-        return l;
+        return n;
     }
     free(t);
     nlr_jump(nlr.ret_val);
 }
-static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(os_listdir_obj, 0, 1, os_listdir);
-static mp_obj_t os_remove(mp_obj_t p) { settle(str(p), false, true); ok(mpy_fs_remove(str(p)), str(p)); return mp_const_none; }
-static MP_DEFINE_CONST_FUN_OBJ_1(os_remove_obj, os_remove);
-static mp_obj_t os_mkdir(mp_obj_t p) { ok(mpy_fs_mkdir(str(p)), str(p)); return mp_const_none; }
-static MP_DEFINE_CONST_FUN_OBJ_1(os_mkdir_obj, os_mkdir);
-static mp_obj_t os_rmdir(mp_obj_t p) { settle(str(p), true, false); ok(mpy_fs_rmdir(str(p)), str(p)); return mp_const_none; }
-static MP_DEFINE_CONST_FUN_OBJ_1(os_rmdir_obj, os_rmdir);
-static mp_obj_t os_rename(mp_obj_t p, mp_obj_t q) { settle(str(p), true, true); settle(str(q), false, false); ok(mpy_fs_rename(str(p), str(q)), str(p)); return mp_const_none; }
-static MP_DEFINE_CONST_FUN_OBJ_2(os_rename_obj, os_rename);
-static mp_obj_t os_getcwd(void) { return MP_OBJ_NEW_QSTR(MP_QSTR__slash_); }
-static MP_DEFINE_CONST_FUN_OBJ_0(os_getcwd_obj, os_getcwd);
-static mp_obj_t os_stat(mp_obj_t p)
+static mp_obj_t os_listdir(size_t na, mp_obj_t const *a)
 {
-    settle(str(p), false, false);
-    int size = 0, r = ok(mpy_fs_stat(str(p), &size), str(p));
+    char const *path = na ? at(a[0]) : mpy129_cwd;
+    mp_obj_t l = mp_obj_new_list(0, NULL);
+    ok(names(path, MP_OBJ_NULL, l), path);
+    return l;
+}
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(os_listdir_obj, 0, 1, os_listdir);
+static mp_obj_t os_remove(mp_obj_t o) { char const *p = at(o); settle(p, false, true); ok(mpy_fs_remove(p), p); return mp_const_none; }
+static MP_DEFINE_CONST_FUN_OBJ_1(os_remove_obj, os_remove);
+static mp_obj_t os_mkdir(mp_obj_t o) { char const *p = at(o); ok(mpy_fs_mkdir(p), p); return mp_const_none; }
+static MP_DEFINE_CONST_FUN_OBJ_1(os_mkdir_obj, os_mkdir);
+static mp_obj_t os_rmdir(mp_obj_t o) { char const *p = at(o); settle(p, true, false); ok(mpy_fs_rmdir(p), p); return mp_const_none; }
+static MP_DEFINE_CONST_FUN_OBJ_1(os_rmdir_obj, os_rmdir);
+static mp_obj_t os_rename(mp_obj_t o, mp_obj_t to)
+{
+    char const *p = at(o), *q = at(to);
+    settle(p, true, true);
+    settle(q, false, false);
+    ok(mpy_fs_rename(p, q), p);
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(os_rename_obj, os_rename);
+/* rename, over a file that is there: that one is deleted first, when everything says the rename will go through */
+static mp_obj_t os_replace(mp_obj_t o, mp_obj_t to)
+{
+    char const *p = at(o), *q = at(to);
+    settle(p, true, true);
+    settle(q, false, true);
+    if(mpy_fs_closed(p)) fail(PYFS_PROTECTED, p);
+    if(mpy_fs_closed(q)) fail(PYFS_PROTECTED, q);
+    int size, from = ok(mpy_fs_stat(p, &size), p), there = mpy_fs_stat(q, &size);
+    char a[MPY_FS_KEY], b[MPY_FS_KEY];
+    if(there == PYFS_FOLDER && from == PYFS_FILE) fail(-MP_EISDIR, q);
+    if(there == PYFS_FILE && from == PYFS_FILE && mpy_fs_key(p, a) && mpy_fs_key(q, b) && strcmp(a, b)) {
+        ok(mpy_fs_can_write(q), q);
+        ok(mpy_fs_remove(q), q);
+    }
+    ok(mpy_fs_rename(p, q), p);
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_2(os_replace_obj, os_replace);
+static mp_obj_t os_getcwd(void) { return *mpy129_cwd ? text(mpy129_cwd, strlen(mpy129_cwd)) : MP_OBJ_NEW_QSTR(MP_QSTR__slash_); }
+static MP_DEFINE_CONST_FUN_OBJ_0(os_getcwd_obj, os_getcwd);
+static mp_obj_t os_chdir(mp_obj_t o)
+{
+    char const *p = at(o);
+    int size;
+    if(mpy_fs_closed(p)) fail(PYFS_PROTECTED, p);
+    if(ok(mpy_fs_stat(p, &size), p) != PYFS_FOLDER) fail(-MP_ENOTDIR, p);
+    char const *full = str(absolute(o));
+    if(strlen(full) >= sizeof mpy129_cwd) fail(-MP_EINVAL, p);
+    strcpy(mpy129_cwd, full[1] ? full : "");
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(os_chdir_obj, os_chdir);
+/* makedirs(name, mode=0o777, exist_ok=False) */
+static mp_obj_t os_makedirs(size_t na, mp_obj_t const *a, mp_map_t *kw)
+{
+    mp_map_elem_t *e = mp_map_lookup(kw, MP_OBJ_NEW_QSTR(MP_QSTR_exist_ok), MP_MAP_LOOKUP);
+    bool exist_ok = e ? mp_obj_is_true(e->value) : na > 2 && mp_obj_is_true(a[2]);
+    char const *full = str(absolute(a[0]));
+    size_t l = strlen(full);
+    char *p = m_new(char, l + 1);
+    memcpy(p, full, l + 1);
+    for(size_t i = 1; i <= l; i++) {
+        if(p[i] && p[i] != '/') continue;
+        char was = p[i];
+        p[i] = 0;
+        int size, r = mpy_fs_stat(p, &size);
+        if(r == -MP_ENOENT) ok(mpy_fs_mkdir(p), p);
+        else if(ok(r, p) != PYFS_FOLDER) fail(was ? -MP_ENOTDIR : -MP_EEXIST, p);
+        else if(!was && !exist_ok) fail(-MP_EEXIST, p);
+        p[i] = was;
+    }
+    if(!full[1] && !exist_ok) fail(-MP_EEXIST, full);
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_KW(os_makedirs_obj, 1, os_makedirs);
+static mp_obj_t os_sync(void) { mpy129_files_end(); return mp_const_none; }
+static MP_DEFINE_CONST_FUN_OBJ_0(os_sync_obj, os_sync);
+static mp_obj_t os_stat(mp_obj_t o)
+{
+    static qstr const fields[] = { MP_QSTR_st_mode, MP_QSTR_st_ino, MP_QSTR_st_dev, MP_QSTR_st_nlink, MP_QSTR_st_uid,
+                                   MP_QSTR_st_gid, MP_QSTR_st_size, MP_QSTR_st_atime, MP_QSTR_st_mtime, MP_QSTR_st_ctime };
+    char const *p = at(o);
+    settle(p, false, false);
+    int size = 0, r = ok(mpy_fs_stat(p, &size), p);
     mp_obj_t t[10];
-    for(int i = 0; i < 10; i++) t[i] = MP_OBJ_NEW_SMALL_INT(0);
+    for(int i = 0; i < 10; i++) t[i] = MP_OBJ_NEW_SMALL_INT(0);        /* (the storage keeps no times) */
     t[0] = MP_OBJ_NEW_SMALL_INT(r == PYFS_FOLDER ? 0x4000 : 0x8000);
     t[6] = MP_OBJ_NEW_SMALL_INT(size);
-    return mp_obj_new_tuple(10, t);
+    return mp_obj_new_attrtuple(fields, 10, t);
 }
 static MP_DEFINE_CONST_FUN_OBJ_1(os_stat_obj, os_stat);
 
+//--- os.walk
+
+/* "a" and "b": "a/b" */
+static mp_obj_t under(mp_obj_t dir, mp_obj_t name)
+{
+    char const *d = str(dir);
+    vstr_t v;
+    vstr_init(&v, 32);
+    vstr_add_str(&v, d);
+    if(v.len && v.buf[v.len - 1] != '/') vstr_add_char(&v, '/');
+    vstr_add_str(&v, str(name));
+    return mp_obj_new_str_from_vstr(&v);
+}
+/* (dir, dirs, files) of a folder; MP_OBJ_NULL: it cannot be listed (left out, as on a PC) */
+static mp_obj_t level(mp_obj_t dir)
+{
+    mp_obj_t t[3] = { dir, mp_obj_new_list(0, NULL), mp_obj_new_list(0, NULL) };
+    if(names(at(dir), t[1], t[2]) < 0) return MP_OBJ_NULL;
+    return mp_obj_new_tuple(3, t);
+}
+typedef struct {
+    mp_obj_base_t base;
+    mp_fun_1_t iternext;
+    mp_obj_t todo, last;                /* folders to come; the one just given, whose dirs the script may have cut */
+} walk_t;
+static mp_obj_t walk_next(mp_obj_t self)
+{
+    walk_t *w = MP_OBJ_TO_PTR(self);
+    if(w->last != MP_OBJ_NULL) {
+        mp_obj_t *t, *d;
+        size_t n;
+        mp_obj_get_array_fixed_n(w->last, 3, &t);
+        mp_obj_get_array(t[1], &n, &d);
+        while(n--) mp_obj_list_append(w->todo, under(t[0], d[n]));
+        w->last = MP_OBJ_NULL;
+    }
+    size_t n;
+    mp_obj_t *d;
+    while(mp_obj_get_array(w->todo, &n, &d), n) {
+        mp_obj_t r = level(mp_obj_subscr(w->todo, MP_OBJ_NEW_SMALL_INT(-1), MP_OBJ_SENTINEL));
+        mp_obj_subscr(w->todo, MP_OBJ_NEW_SMALL_INT(-1), MP_OBJ_NULL);     /* del todo[-1] */
+        if(r != MP_OBJ_NULL) return w->last = r;
+        mpy129_work(64);
+    }
+    return MP_OBJ_STOP_ITERATION;
+}
+/* bottom up: what is under a folder before it, so that a whole tree can be deleted */
+static void walk_up(mp_obj_t dir, mp_obj_t out)
+{
+    mp_cstack_check();
+    mp_obj_t r = level(dir), *t, *d;
+    if(r == MP_OBJ_NULL) return;
+    size_t n;
+    mp_obj_get_array_fixed_n(r, 3, &t);
+    mp_obj_get_array(t[1], &n, &d);
+    for(size_t i = 0; i < n; i++) walk_up(under(dir, d[i]), out);
+    mp_obj_list_append(out, r);
+}
+/* walk(top, topdown=True) */
+static mp_obj_t os_walk(size_t na, mp_obj_t const *a, mp_map_t *kw)
+{
+    mp_map_elem_t *e = mp_map_lookup(kw, MP_OBJ_NEW_QSTR(MP_QSTR_topdown), MP_MAP_LOOKUP);
+    if(!(e ? mp_obj_is_true(e->value) : na < 2 || mp_obj_is_true(a[1]))) {
+        mp_obj_t out = mp_obj_new_list(0, NULL);
+        walk_up(a[0], out);
+        return mp_getiter(out, NULL);
+    }
+    walk_t *w = mp_obj_malloc(walk_t, &mp_type_polymorph_iter);
+    w->iternext = walk_next;
+    w->todo = mp_obj_new_list(1, (mp_obj_t *)a);
+    w->last = MP_OBJ_NULL;
+    return MP_OBJ_FROM_PTR(w);
+}
+static MP_DEFINE_CONST_FUN_OBJ_KW(os_walk_obj, 1, os_walk);
+
 //--- os.path
 
-static int kind(mp_obj_t p) { int n; settle(str(p), false, false); return mpy_fs_stat(str(p), &n); }
+static int kind(mp_obj_t o) { char const *p = at(o); int n; settle(p, false, false); return mpy_fs_stat(p, &n); }
 static mp_obj_t path_exists(mp_obj_t p) { return mp_obj_new_bool(kind(p) > 0); }
 static MP_DEFINE_CONST_FUN_OBJ_1(path_exists_obj, path_exists);
 static mp_obj_t path_isfile(mp_obj_t p) { return mp_obj_new_bool(kind(p) == PYFS_FILE); }
 static MP_DEFINE_CONST_FUN_OBJ_1(path_isfile_obj, path_isfile);
 static mp_obj_t path_isdir(mp_obj_t p) { return mp_obj_new_bool(kind(p) == PYFS_FOLDER); }
 static MP_DEFINE_CONST_FUN_OBJ_1(path_isdir_obj, path_isdir);
-static mp_obj_t path_getsize(mp_obj_t p) { int n = 0; settle(str(p), false, false); ok(mpy_fs_stat(str(p), &n), str(p)); return MP_OBJ_NEW_SMALL_INT(n); }
+static mp_obj_t path_getsize(mp_obj_t o) { char const *p = at(o); int n = 0; settle(p, false, false); ok(mpy_fs_stat(p, &n), p); return MP_OBJ_NEW_SMALL_INT(n); }
 static MP_DEFINE_CONST_FUN_OBJ_1(path_getsize_obj, path_getsize);
+static MP_DEFINE_CONST_FUN_OBJ_1(path_abspath_obj, absolute);
 static mp_obj_t path_basename(mp_obj_t p)
 {
     char const *s = str(p), *l = strrchr(s, '/');
@@ -347,6 +533,12 @@ static mp_obj_t path_join(size_t na, mp_obj_t const *a)
     return mp_obj_new_str_from_vstr(&v);
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR(path_join_obj, 1, path_join);
+static mp_obj_t path_split(mp_obj_t p)
+{
+    mp_obj_t t[2] = { path_dirname(p), path_basename(p) };
+    return mp_obj_new_tuple(2, t);
+}
+static MP_DEFINE_CONST_FUN_OBJ_1(path_split_obj, path_split);
 static mp_rom_map_elem_t const path_table[] = {
     { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR_path) },
     { MP_ROM_QSTR(MP_QSTR_sep), MP_ROM_QSTR(MP_QSTR__slash_) },
@@ -356,7 +548,9 @@ static mp_rom_map_elem_t const path_table[] = {
     { MP_ROM_QSTR(MP_QSTR_getsize), MP_ROM_PTR(&path_getsize_obj) },
     { MP_ROM_QSTR(MP_QSTR_basename), MP_ROM_PTR(&path_basename_obj) },
     { MP_ROM_QSTR(MP_QSTR_dirname), MP_ROM_PTR(&path_dirname_obj) },
+    { MP_ROM_QSTR(MP_QSTR_split), MP_ROM_PTR(&path_split_obj) },
     { MP_ROM_QSTR(MP_QSTR_splitext), MP_ROM_PTR(&path_splitext_obj) },
+    { MP_ROM_QSTR(MP_QSTR_abspath), MP_ROM_PTR(&path_abspath_obj) },
     { MP_ROM_QSTR(MP_QSTR_join), MP_ROM_PTR(&path_join_obj) },
 };
 static MP_DEFINE_CONST_DICT(path_dict, path_table);
@@ -375,6 +569,11 @@ static mp_rom_map_elem_t const os_table[] = {
     { MP_ROM_QSTR(MP_QSTR_rename), MP_ROM_PTR(&os_rename_obj) },
     { MP_ROM_QSTR(MP_QSTR_stat), MP_ROM_PTR(&os_stat_obj) },
     { MP_ROM_QSTR(MP_QSTR_getcwd), MP_ROM_PTR(&os_getcwd_obj) },
+    { MP_ROM_QSTR(MP_QSTR_chdir), MP_ROM_PTR(&os_chdir_obj) },
+    { MP_ROM_QSTR(MP_QSTR_replace), MP_ROM_PTR(&os_replace_obj) },
+    { MP_ROM_QSTR(MP_QSTR_makedirs), MP_ROM_PTR(&os_makedirs_obj) },
+    { MP_ROM_QSTR(MP_QSTR_walk), MP_ROM_PTR(&os_walk_obj) },
+    { MP_ROM_QSTR(MP_QSTR_sync), MP_ROM_PTR(&os_sync_obj) },
 };
 static MP_DEFINE_CONST_DICT(os_dict, os_table);
 mp_obj_module_t const mpy129_module_os = { .base = { &mp_type_module }, .globals = (mp_obj_dict_t *)&os_dict };

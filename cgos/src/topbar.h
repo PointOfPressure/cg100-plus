@@ -48,7 +48,7 @@ BAR_FN bool bar_live(void);                     /* the bar on the panel is not V
 BAR_FN int bar_off(void);                       /* 0: it is there, TOP_ROWS: gone */
 BAR_FN uint32_t bar_context(int y);             /* changes when this row of it has to be made again */
 BAR_FN void bar_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y);   /* dst: the solid bar's row of src, as the panel would have it */
-BAR_FN bool bar_in(void);                       /* Light sends VRAM itself: the bar put into it, and taken out again */
+BAR_FN bool bar_in(int x0, int y0, int x1, int y1);    /* Light sends VRAM itself: the bar put into the piece that is sent, and taken out again */
 BAR_FN void bar_out(void);
 BAR_FN bool bar_in_still(void);
 BAR_FN bool bar_retitled(void);                 /* the title in the bar is a new one */

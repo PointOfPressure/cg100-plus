@@ -54,9 +54,9 @@ THEMES = [t for t in dict.fromkeys(THEMES) if t != 'Light']
 lum = lambda c: float(np.asarray(c) @ [.2126, .7152, .0722])
 BASE = '1 1 1 PLUS 2 EXE SQRT 8 EXE'
 # (what is behind has no blinking cursor in the rows compared: a lit row or an answer)
-SET = 'TAN DOWN DOWN DOWN DOWN OK UP UP UP UP UP UP'  # (Display Settings, on Behind Menus)
+SET = 'TAN DOWN DOWN DOWN DOWN OK UP UP UP UP UP UP UP'  # (Display Settings, on Behind Menus)
 POP = {'a list': BASE + ' TOOLS', 'the catalog': BASE + ' CATALOG', 'settings': BASE + ' SETTINGS', 'a choice': SET + ' DOWN DOWN DOWN OK', 'a question': 'TOOLS',
-       'an error': '1 1 DIV 0 EXE', 'over a tab bar': '5 XTT SQUARE EXE TOOLS', 'a constant': 'SQRT DOWN OK OK DOWN OK', 'database search': 'SQRT OK OK TOOLS 2'}
+       'an error': '1 1 DIV 0 EXE', 'over a tab bar': '5 XTT SQUARE EXE TOOLS', 'a constant': 'OK CATALOG XTT OK DOWN', 'database search': 'SQRT TOOLS 5'}
 
 
 def panel(im):
@@ -90,7 +90,7 @@ def shape(im, y0, y1, x0, w):
 
 if 'frame' in PARTS:
     L = dict(zip(POP, par(lambda k: panel(sim(POP[k], style=CASIO)), POP)))
-    L['database search'] = (53, 184)    # (a lit row behind its last rows)
+    L['database search'] = (35, 202)    # (the table's black cells run on beside its last row)
     J = [(t, n, AUTO) for t in THEMES for n in POP] + [('Light', n, s) for n in POP for s in (DARKEN, MORE)]
     for (t, n, s), im in zip(J, par(lambda j: sim(POP[j[1]], j[0], j[2]), J)):
         y0, y1 = L[n]
@@ -118,7 +118,7 @@ def one_to_one(a, b):                   # {colour of a: its colour in b}, or Non
 DOT = np.zeros((216, 384), bool)
 for y in range(216): DOT[y, y & 1::2] = True
 
-BG = {'Display Settings': (SET, SET + ' OK'), 'Database': ('SQRT DOWN OK OK DOWN', 'SQRT DOWN OK OK DOWN OK'), 'HOME': ('RIGHT RIGHT', 'RIGHT RIGHT TOOLS')}
+BG = {'Display Settings': (SET, SET + ' OK'), 'Element': ('SQRT OK DOWN', 'SQRT OK DOWN TOOLS'), 'HOME': ('RIGHT RIGHT', 'RIGHT RIGHT TOOLS')}
 if 'behind' in PARTS:
     Q = {n: panel(sim(k[1], style=CASIO)) for n, k in BG.items()}
     J = [(t, n, s) for t in ['Light'] + THEMES for n in BG for s in (CASIO, DARKEN, MORE)]
@@ -126,6 +126,8 @@ if 'behind' in PARTS:
     A = dict(zip(J, par(lambda j: sim(BG[j[1]][0], j[0], j[2]), J)))
     for t, n, s in J:
         a, b, m = A[t, n, s], R[t, n, s], outside(*Q[n])
+        if n == 'Element':          # (its photo: black goes to the page's dim colour, which is lighter in a theme)
+            m = m.copy(); m[22:122, 190:] = False
         name = 'behind: %s: %s: %s' % (t, n, ('', 'Casio', 'Darken', 'Darken More')[s])
         check(name + ': the status bar is the same', (a[:23] == b[:23]).all())
         if s == CASIO:
@@ -144,7 +146,7 @@ if 'behind' in PARTS:
     J = [(t, s) for t in TH for s in (AUTO, CASIO, DARKEN, MORE)]
     def job(j):
         r = lambda k: sim(k, *j)
-        return [r(k) for k in (SET + ' OK', SET + ' OK DOWN DOWN', SET + ' OK DOWN DOWN UP UP', SET, SET + ' OK BACK', 'SQRT OK OK DOWN', 'SQRT OK OK DOWN TOOLS BACK')]
+        return [r(k) for k in (SET + ' OK', SET + ' OK DOWN DOWN', SET + ' OK DOWN DOWN UP UP', SET, SET + ' OK BACK', 'SQRT OK DOWN', 'SQRT OK DOWN TOOLS BACK')]
     for (t, s), (p, dn, up, a, back, b0, b3) in zip(J, par(job, J)):
         name = 'behind: %s: %s: ' % (t, ('Automatic', 'Casio', 'Darken', 'Darken More')[s])
         m = outside(*Q['Display Settings'])
@@ -152,7 +154,7 @@ if 'behind' in PARTS:
         check(name + 'closed, each pixel is back', (back == a).all(), (back != a).sum())
         check(name + 'a popup from TOOLS closed, each pixel is back', (b3[24:] == b0[24:]).all(), (b3[24:] != b0[24:]).sum())
     # "No data" over the search's own box: the screen behind both twice, the box once
-    K = ('SQRT OK', 'SQRT OK TOOLS 5 3', 'SQRT OK TOOLS 5 3 2 0 0 OK')
+    K = ('SQRT', 'SQRT TOOLS 5 3', 'SQRT TOOLS 5 3 2 0 0 OK')
     B1, B2 = (53, 184), (61, 168)
     for t in TH:
         for s in (DARKEN, MORE):
@@ -171,7 +173,7 @@ if 'behind' in PARTS:
 
     # a photo with a tag's number among its colours (iron's has two): in its own colours, and darkened with them
     E = [1, 6, 8, 26, 29, 47, 53, 56]
-    H = lambda n: 'SQRT OK' + ' RIGHT' * (n - 1) + ' OK'
+    H = lambda n: 'SQRT' + ' RIGHT' * (n - 1) + ' OK'
     J = [(n, t) for n in E for t in ('Dark', 'Femboy Dark', 'OLED')]
     for (n, t), (l, a, b) in zip(J, par(lambda j: (sim(H(j[0])), sim(H(j[0]), j[1]), sim(H(j[0]) + ' TOOLS', j[1], DARKEN)), J)):
         check('behind: %s: photo %d in its own colours' % (t, n), (l[24:120, 192:384] == a[24:120, 192:384]).all())
@@ -184,7 +186,7 @@ if 'casio' in PARTS:
         a, c, v, w, x = par(lambda e: sim(k, None, **e), [dict(), dict(style=CASIO), dict(SIM_VANILLA=1), dict(SIM_VANILLA=1, style=DARKEN), dict(SIM_VANILLA=1, style=MORE)])
         check('casio: Light: %s: Automatic is Casio' % n, (a == c).all())
         check('casio: the + off: %s: always Casio\'s' % n, (v == w).all() and (v == x).all())
-        y0, y1 = panel(c)
+        y0, y1 = panel(c) if n != 'database search' else (35, 202)      # (as in 'frame')
         check('casio: Light: %s: black dots' % n, (c[outside(y0, y1) & DOT] == 0).all())
 
 if 'fade' in PARTS:

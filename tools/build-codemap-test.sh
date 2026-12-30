@@ -20,6 +20,6 @@ export CG_SELFTEST_SUMS=$stage/selftest_sums.h
 CG_NO_GIAC=1 "$stage/build.sh" cgos      # (giac's file is the same for every build)
 cp "$stage/cgos/CGOS.g3a" "$root/cgos/CGOS-cmtest.g3a"
 mkdir -p "$root/cgos/parts-cmtest"
-rm -f "$root"/cgos/parts-cmtest/*
-cp "$stage"/cgos/*.CGP "$root/cgos/parts-cmtest/"
+rm -f "$root"/cgos/parts-cmtest/* "$root"/cgos/parts-cmtest/.*.CGP
+cp "$stage"/cgos/.*.CGP "$root/cgos/parts-cmtest/"
 ls -la "$root/cgos/CGOS-cmtest.g3a"

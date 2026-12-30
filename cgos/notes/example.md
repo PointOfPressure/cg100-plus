@@ -16,7 +16,7 @@ curve 86 56 91 62 96 54 101 61 105 58 red thin
 label 250 30 158 60 "Nucleus"
 label 250 60 152 73 "Nucleolus"
 label 250 100 212 90 "Cell membrane"
-label 44 14 92 54 "Mitochondrion" c
+label 48 14 92 54 "Mitochondrion" c
 ```
 
 ## Curly arrows

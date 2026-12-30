@@ -43,6 +43,11 @@ static inline void part_run(void (*f)(void)) { f(); }
 #endif
 extern bool parts_ahead_on;                             /* HOME's wait: it is wanted; false again when there is no more (keywait.c) */
 void parts_look_again(void);                            /* files may have come or gone (a cable, the Memory app) */
+void parts_files_changed(void);                         /* they have: look for every part again (HOME, after Memory or a computer) */
+/* The files are ".CG...CGP", which Memory's Hide Hidden Files hides. A calculator that was set up before has them without the
+   dot, and those are used as they are: of the two, the one with this mark (8 bytes at 0x10), else whichever is there */
+char const *part_path(char const *file, char const *mark);
+bool solve_off(void);                                   /* + on and Question's part (CGMATHS) not in storage: its menu rows are grey */
 
 /* What the core has of a part that is closed or not installed: the texts of one of its tables (names and key words, for the lists and
    searches). In the part's file, next to the table:
@@ -67,6 +72,7 @@ void giac_file_again(void);                             /* it may have come: loo
 bool giac_file_there(void);                             /* giac's file (giac_run.h) is there: part_there_ of the part that runs in place */
 /* V200REAL: for memroom.c (a malloc that would fail does the same by itself) and for the error log */
 bool parts_close_one(void);                             /* the one used least recently that nothing runs in; false: there is none */
+bool parts_spare_room(uint32_t size);                   /* MEMKEEP: idle parts are closed until there is a block of so many bytes, nothing else is given up */
 bool parts_make_hole(uint32_t size);                     /* V210PERF: the fewest of them, so that so much is free in one piece; false: it can't be */
 uint32_t parts_idle(uint32_t enough);                    /* the bytes that would free (counted no further than enough) */
 int parts_missed(char *t, int size);                    /* V200SELFTEST: asked for since the start and not there: how many, their titles */

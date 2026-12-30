@@ -3142,7 +3142,7 @@ An empty place, or all looked at: it is not there	Un posto vuoto, o tutti guarda
 An entry that is no element:\nnot closed, so not a group	Una voce non è un elemento:\nnon chiuso, quindi non è un gruppo
 An equation 3sin x+4cos x=2,\nan identity to prove, or a\nfunction to integrate	Un'equazione 3sin x+4cos x=2,\nun'identità da dimostrare, o una\nfunzione da integrare
 An equation cancels to 0 = 0	Un'equazione si riduce a 0 = 0
-An equation has no table	Un'equazione non ha tabella
+It has no y for a table	Non ha y per una tabella
 An equation in Z and W, with	Un'equazione in Z e W, con
 An equation in x and y with\nsquares, or xy	Un'equazione in x e y con\nquadrati, o xy
 An equation in x and y:\nimplicit() differentiates it	Un'equazione in x e y:\nimplicit() la deriva
@@ -3849,6 +3849,7 @@ B: from ⑥0° to ⑥1°, it turns through ⑥2°	B: da ⑥0° a ⑥1°, ruota d
 B: hangs from the pulley	B: pende dalla carrucola
 B: the other one	B: l'altro
 BA.BC=0: right angle at B	BA.BC=0: angolo retto in B
+BACK ends it, at any time	BACK termina, in ogni momento
 BC = ⑥0 AD, so BC and AD are parallel	BC = ⑥0 AD, quindi BC e AD sono parallele
 BC and its length |BC|	BC e la sua lunghezza |BC|
 BCD codes each digit on its own (not the whole number in binary)	BCD codifica ogni cifra da sola (non l'intero numero in binario)
@@ -5055,6 +5056,7 @@ Connected Rates of Change	Tassi di variazione collegati
 Connected and every vertex has even degree, so it is Eulerian	Connesso e ogni vertice ha grado pari, quindi è euleriano
 Connected with exactly two vertices of odd degree (%s), so it is semi-Eulerian	Connesso con esattamente due vertici di grado dispari (%s), quindi è semieuleriano
 Connected%s	Connesso%s
+Connected: start the program	Connesso: avviare il programma
 Consecutive	Consecutivi
 Consecutive even	Pari consecutivi
 Consecutive odd	Dispari consecutivi
@@ -5130,6 +5132,7 @@ Coplanar when	Complanari quando
 Copy Colours From	Copia colori da
 Copy an Answer	Copia una risposta
 Copy and Edit	Copia e modifica
+Copy files to and from a computer	Copiare file con un computer
 Copy the lines below	Copiare le righe qui sotto
 Copy the proof below	Copiare la dimostrazione qui sotto
 Copy your animation, POWEROFF.CGA, to the My files folder first	Copiare prima la propria animazione, POWEROFF.CGA, nella cartella My files
@@ -5783,6 +5786,7 @@ Do not reject H₀	Non rifiutare H₀
 Do not reject H₀: Insufficient evidence at the __%% level to suggest a negative (positive) correlation between ___ and ___	Non rifiutare H₀: prove insufficienti al livello del __%% per affermare una correlazione negativa (positiva) tra ___ e ___
 Do the terms go there?	I termini ci vanno?
 Do they reach 0?	Arrivano a 0?
+Documents	Documenti
 Does it get to that length?	Arriva a quella lunghezza?
 Does it move?	Si muove?
 Does it slide?	Scivola?
@@ -6181,8 +6185,9 @@ Entropy S	Entropia S
 Entropy change ΔS	Variazione di entropia ΔS
 Epidemic (SIR)	Epidemia (SIR)
 Eq1: an equation in x and Y,\ne.g. Y=2x+1	Eq1: un'equazione in x e Y,\nes. Y=2x+1
-Eq2: the other one,\ne.g. x²+Y²=25	Eq2: l'altra,\nes. x²+Y²=25
 Eq3: only for three letters;\nelse leave it empty	Eq3: solo con tre lettere;\naltrimenti lasciarla vuota
+Eq2: the other one,\ne.g. x²+Y²=25	Eq2: l'altra,\nes. x²+Y²=25
+Eq3 to Eq6: for more letters\n(Z, T, U, V), else leave empty	Eq3 a Eq6: per altre lettere\n(Z, T, U, V); se no lasciarle vuote
 Eq4, Eq5, Eq6: one more for each\nmore letter	Eq4, Eq5, Eq6: una in più per ogni\nlettera in più
 Eq: the circle, in x and Y,\ne.g. x²+Y²-6x+4Y-12=0	Eq: la circonferenza, in x e Y,\nes. x²+Y²-6x+4Y-12=0
 Eq: the equation, in x or θ,\ne.g. 2sin²x-sin x-1=0	Eq: l'equazione, in x o θ,\nes. 2sin²x-sin x-1=0
@@ -8267,6 +8272,7 @@ Hess: Same Product	Hess: = prodotti
 Hess: Same Products	Hess: stessi prodotti
 Hex, 4 bits a digit: %s	Hex, 4 bit per cifra: %s
 Hexadecimal	Esadecimale
+Hide Hidden Files	Nascondi nascosti
 Hide on Scroll	Nascondi scorrendo
 High (ours)	Alto
 High Contrast	Contrasto elevato
@@ -8771,6 +8777,7 @@ Inside the group: %d!÷(%s) = %s	Dentro il gruppo: %d!÷(%s) = %s
 Inside the x values of the data: yes	Entro gli x dei dati: sì
 Inside, next to it	Dentro, accanto ad esso
 Inside: a bowl or track. Outside:\non top of a sphere	Dentro: una coppa o una pista. Fuori:\nin cima a una sfera
+Install CASIO's OS from a computer	Installare l'OS di CASIO da un computer
 Install CG100+ again to repair it	Reinstallare CG100+ per riparare
 Install CG100+ again with the	Reinstallare CG100+ con la versione
 Installed, and ready to use	Installato e pronto
@@ -11535,6 +11542,7 @@ Not close, so not a good model	Non vicino, quindi non è un buon modello
 Not closed	Non chiuso
 Not commutative	Non commutativo
 Not connected	Non connesso
+Not connected (cable)	Non collegato
 Not connected: %s can't be reached from %s	Non connesso: %s non è raggiungibile da %s
 Not cyclic	Non ciclico
 Not defined at %s	Non definita in %s
@@ -11896,6 +11904,7 @@ Of those given only	Solo tra quelli dati
 Of: a number, or px+q	Di: un numero, o px+q
 Of: a value (ln 2), or x\n(empty: x)	Di: un valore (ln 2), o x\n(vuoto: x)
 Off for	Spento per
+Official software	Software ufficiale
 Offspring that live	Figli che vivono
 Offspring: %s	Figli: %s
 Old Calculations	Vecchi calcoli
@@ -11926,6 +11935,7 @@ On its row: LEFT and RIGHT	Sulla sua riga: SINISTRA e DESTRA
 On the 2nd line, %s=%s: %s=%s	Sulla seconda retta, %s=%s: %s=%s
 On the circle	Sulla circonferenza
 On the circle, centre O, radius ⑥0	Sul cerchio di centro O e raggio ⑥0
+On the computer, run	Sul computer, eseguire
 On the curve	Sulla curva
 On the curve: one angle	Sulla curva: un angolo
 On the edge of what it can reach	Al limite di ciò che può raggiungere
@@ -12345,6 +12355,7 @@ Other θ	Altro θ
 Other: a second group, to\ncompare the two, in sentences	Altra: un secondo gruppo, per\nconfrontare i due, a parole
 Other: x and y	Altra: x e y
 Otherwise it has an inverse	Altrimenti ha un'inversa
+Our software (faster)	Il nostro software (più veloce)
 Out of (trials)	Su (prove)
 Out of the bowl, not back into it	Fuori dalla ciotola, senza ricaderci
 Outcomes: %d×%d=%d	Esiti: %d×%d=%d
@@ -13639,6 +13650,8 @@ Rearrange as y = mx + c	Riscrivere come y = mx + c
 Rearrange to the printed form	Riordinare fino alla forma stampata
 Rearranged	Riordinata
 Rearranged to x is	Riordinata, x è
+Receive	Ricevi
+Receive PC screen	Ricevi schermo del PC
 Received	Ricevuto
 Received %s, worked out %s: %s	Ricevuto %s, calcolato %s: %s
 Received: the checksum sent	Ricevuto: il checksum inviato
@@ -14340,6 +14353,7 @@ Shape: the one in the question\n(Other: its formulas in x and y)	Figura: quella 
 Shapes and Scale	Figure e scala
 Shapes with x	Figure con x
 Share %d	Quota %d
+Share a screen with a computer	Condividere uno schermo con un computer
 Share in a Ratio	Ripartire in un rapporto
 Share in a Ratio (list)	Ripartire
 Share into boxes	Distribuire in scatole
@@ -14400,6 +14414,7 @@ Shown	Dimostrato
 Shown (below)	Dimostrato (sotto)
 Shown if %s0	Dimostrato se %s0
 Shown: stationary there	Dimostrato: lì è stazionario
+Shows the computer's screen here	Mostra qui lo schermo del computer
 Shuttle: the next number moves back until it is in place. At most n(n - 1)/2 = %d comparisons	Shuttle: il numero successivo torna indietro fino al suo posto. Al massimo n(n - 1)/2 = %d confronti
 Side	Lato
 Side (ours)	Lato
@@ -14470,9 +14485,9 @@ Simulation	Simulazione
 Simulation data is cleared	I dati della simulazione vengono cancellati
 Simulation data is cleared\nContinue?	I dati della simulazione vengono cancellati\nContinuare?
 Simulator	Simulatore
-Simultaneous (Any)	Sistema (qualsiasi)
-Simultaneous (Any)  Equation	Sistema (qualsiasi)  Equazioni
-Simultaneous: Any	Sistema: qualsiasi
+Simultaneous (Curves)	Sistema (curve)
+Simultaneous (Curves)  Equation	Sistema (curve)  Equazioni
+Simultaneous Curves	Curve a sistema
 Simultaneous Equations	Sistema di equazioni
 Simultaneous: %s and %s	Sistema: %s e %s
 Sine Rule	Teorema dei seni
@@ -14584,8 +14599,7 @@ Smallest size seen	Dimensione minima vista
 Smooth	Lisce
 Smooth Cursor	Cursore fluido
 Smooth Cursor is off	Cursore fluido disattivato
-Smooth Text	Testo levigato
-Smooth Text: notes, results in lines and this Help in smooth letters. There + and - change their size	Testo levigato: le note, i risultati in righe e questa guida in caratteri levigati. Lì + e - ne cambiano la grandezza
+Text Size: how large the letters of notes, results in lines and this Help are. There + and - change it too	Dimensione testo: la grandezza dei caratteri di note, risultati in righe e di questa guida. Lì anche + e - la cambiano
 Smooth pulley, peg or ring	Carrucola, piolo o anello lisci
 Smooth pulley, peg, ring	Carrucola, piolo, anello lisci
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Sfere lisce: l'impulso è lungo la linea dei centri, quindi cambiano solo le parti %s
@@ -18175,7 +18189,7 @@ Units don't go in a list, matrix,\n∫, d/dx or Σ	Niente unità in una lista, m
 Units in Calculate	Unità in Calcoli
 Units: %s	Unità: %s
 Unlimited Integers	Interi illimitati
-Unlimited Integers: whole numbers up to 2700 digits (1000!)	Interi illimitati: numeri interi fino a 2700 cifre (1000!)
+Unlimited Integers: whole numbers up to 2700 digits (1000!). SHIFT FORMAT > Prime Factorization works on them too	Interi illimitati: numeri interi fino a 2700 cifre (1000!). SHIFT FORMAT > Fattorizzazione in primi funziona anche con questi
 Unsigned	Senza segno
 Unstable Node	Nodo instabile
 Unstable Spiral	Fuoco instabile
@@ -18663,6 +18677,7 @@ What Graphs Mean (list)	Leggere i grafici
 What Is ≥0	Cosa è ≥0
 What P Means	Cosa significa P
 What a bond costs and what it earns	Quanto costa e rende un'obbligazione
+What a cable does on HOME	Cosa fa un cavo in HOME
 What a constant means	Cosa significa una costante
 What a thing is worth as it gets old	Quanto vale un bene invecchiando
 What do you study?	Che cosa si studia?
@@ -22759,7 +22774,7 @@ yes: stop	sì: stop
 yes: the factors are equal	sì: i fattori sono uguali
 you get	si riceve
 you pay	si paga
-you've got this, cutie	puoi farcela, tesoro
+you've got this, cutie <3	puoi farcela, tesoro <3
 younger	più giovane
 y≥0, so e^y≥1: only the + sign	y≥0, quindi e^y≥1: solo il segno +
 z = ⑥0 goes to w = ⑥1	z = ⑥0 va in w = ⑥1
@@ -23019,6 +23034,266 @@ zsolve does z and z* equations.\nFor z to a power = w: EXE, a+bi	zsolve risolve 
 ⑥0≥0, so no solution	⑥0≥0, quindi nessuna soluzione
 ⑥0④⑥1③ has the remainder ⑥2 on dividing by ⑥3	⑥0④⑥1③ ha resto ⑥2 nella divisione per ⑥3
 ⑥1 < ⑥0, so it slides first, without toppling	⑥1 < ⑥0, quindi scivola prima, senza ribaltarsi
+Stored in y%d	Salvato in y%d
+No calculation yet	Ancora nessun calcolo
+Formulae  CATALOG	Formulario  CATALOG
+GCSE Formulae  CATALOG	Formulario GCSE  CATALOG
+Unit Circle  CATALOG	Cerchio unitario  CATALOG
+Exact Values  CATALOG	Valori esatti  CATALOG
+Physical Constants  CATALOG	Costanti fisiche  CATALOG
+eActivity > My files opens it;	eActivity > My files lo apre;
+the "My files" folder: open Link, plug in	cartella "My files": aprire Link, collegare
+a cable, choose USB Flash, drag them in	un cavo, scegliere USB Flash, trascinarli
+Picture too big	Immagine troppo grande
+1. Exit CG100+ (TOOLS on HOME), then	1. Uscire da CG100+ (TOOLS in HOME), poi
+    plug the USB cable into a computer	    collegare il cavo USB a un computer
+No result yet	Ancora nessun risultato
+Empty	Vuoto
+EXE opens it	EXE per aprire
+Empty: EXE opens it	Vuoto: EXE per aprire
+Full screen	Schermo intero
+Lists	Elenchi
+Chart	Grafico
+Type a note, or press TOOLS to add	Scrivere una nota, o TOOLS per aggiungere
+a strip (an app inside this page) or	una striscia (un'app nella pagina) o
+a picture. NEXTTAB starts a calculation	un'immagine. NEXTTAB inizia un calcolo
+Page full	Pagina piena
+Storage full. The last save	Memoria piena. L'ultimo
+Page too big. The last save	Pagina troppo grande. L'ultimo
+is kept	salvataggio è conservato
+Already in a Notes strip	Già in una striscia Note
+Strip damaged	Striscia danneggiata
+No pictures yet	Ancora nessuna immagine
+SHIFT ×10 saves one of	SHIFT ×10 salva
+any screen	qualsiasi schermata
+Picture	Immagine
+Can't use this picture	Immagine non utilizzabile
+Memo	Memo
+Memo List	Elenco memo
+Heading	Intestazione
+Bullet	Punto elenco
+Text Style	Stile del testo
+Exact / Decimal	Esatto / Decimale
+Large Card	Scheda grande
+Small Card	Scheda piccola
+Move Up	Sposta su
+Move Down	Sposta giù
+Line Above	Riga sopra
+Calculate All	Calcola tutto
+Page Title	Titolo della pagina
+Delete All Memos	Elimina i memo
+Page	Pagina
+Strip Title	Titolo della striscia
+Delete all memos?	Eliminare tutti i memo?
+Stay	Resta
+Leave without saving	Esci senza salvare
+Not saved. Leave?	Non salvato. Uscire?
+New Page	Nuova pagina
+PC, notes	PC, note
+Damaged	Danneggiato
+%d line, %d app	%d riga, %d app
+%d lines, %d app	%d righe, %d app
+%d lines, %d apps	%d righe, %d app
+%d line	%d riga
+%d lines	%d righe
+All pages	Tutte le pagine
+Search: %s	Cerca: %r
+No title has this	Nessun titolo trovato
+Not an eActivity page	Non è una pagina eActivity
+Open what is left	Apri ciò che resta
+Page damaged	Pagina danneggiata
+nothing can be read	non si può leggere nulla
+Storage full	Memoria piena
+Duplicate	Duplica
+Delete this page?	Eliminare questa pagina?
+Delete the password in	Eliminare prima la
+System first	password in Sistema
+No graph is switched on	Nessun grafico attivato
+No graph yet	Ancora nessun grafico
+This graph has no table	Questo grafico non ha tabella
+Science	Scienze
+Open My Files	Apri My Files
+Too many wrong passwords	Troppe password errate
+Wait %d:%d	Attendere %d:%d
+Wrong password	Password errata
+Wrong code	Codice errato
+Wrong password. %d tries left.	Errata. Ancora %d tentativi.
+Wrong password. %d try left.	Errata. Ancora %d tentativo.
+Wrong code. %d tries left.	Errato. Ancora %d tentativi.
+Wrong code. %d try left.	Errato. Ancora %d tentativo.
+Checking	Verifica in corso
+Locked	Bloccato
+Enter password	Inserire la password
+TOOLS: Forgot?	TOOLS: dimenticata?
+Recovery Code	Codice di recupero
+Type the 12 digits from your paper	Digitare le 12 cifre del foglio
+Then you choose a new password	Poi si sceglie una nuova password
+Saving	Salvataggio
+Write this on paper. It opens the lock	Scriverlo su carta. Sblocca se si
+if you forget. It is shown only once	dimentica. Appare una sola volta
+I wrote it down	L'ho scritto
+Password On	Password attivata
+From now on, the calculator asks for it	D'ora in poi la calcolatrice la chiede
+every time you turn it on	a ogni accensione
+Start in CG100+ is now on and stays on	L'avvio in CG100+ resta attivo
+while there is a password	finché c'è una password
+The username was changed	Il nome è stato cambiato
+outside CG100+	fuori da CG100+
+4 digits	4 cifre
+6 digits	6 cifre
+8 digits	8 cifre
+Custom (letters and digits)	Libera (lettere e cifre)
+Type 4 digits	Digitare 4 cifre
+Type 6 digits	Digitare 6 cifre
+Type 8 digits	Digitare 8 cifre
+Type 4 to 16 letters or digits	Digitare da 4 a 16 lettere o cifre
+Type it once more	Digitarla di nuovo
+Next, you type it once more	Poi si digita di nuovo
+EXE when done	EXE per finire
+At least 4 letters or digits	Almeno 4 lettere o cifre
+They were not the same. Try again	Non coincidono. Riprovare
+It could not be saved	Impossibile salvare
+Nothing was changed	Nulla è stato cambiato
+Password changed	Password cambiata
+New Password	Nuova password
+Use Recovery Code	Usa il codice di recupero
+Casio HOME (test build)	HOME di Casio (prova)
+Forgot the Password?	Password dimenticata?
+The password's files were	I file della password erano
+damaged, so the lock is	danneggiati: il blocco è
+off. Set it again	disattivato. Crearla di nuovo
+Change Password	Cambia password
+New Recovery Code	Nuovo codice di recupero
+Delete Password	Elimina password
+Create Password	Crea password
+Delete the password?\nThen anyone can turn on\nand use the calculator	Eliminare la password?\nChiunque potrà accendere\ne usare la calcolatrice
+Password deleted	Password eliminata
+On HOME: {Question}, near the end: [ALPHA] [7]	In HOME: {Question}, verso la fine: [ALPHA] [7]
+{Periodic Table}: every element's data	{Periodic Table}: dati di ogni elemento
+{eActivity}: your own notes and PDFs	{eActivity}: i propri appunti e PDF
+Algebra and Functions	Algebra e funzioni
+Sequences and Series	Successioni e serie
+Trigonometry	Trigonometria
+Differentiation	Derivazione
+Circles and Vectors	Cerchi e vettori
+Models and Iteration	Modelli e iterazione
+Distributions, Tests	Distribuzioni, test
+Data and Histograms	Dati e istogrammi
+Forces and Moments	Forze e momenti
+Further: Matrices, Planes	Avanzata: matrici, piani
+Further: Induction	Avanzata: induzione
+Further: Algebra and Series	Avanzata: algebra e serie
+Further: Curves, Surfaces	Avanzata: curve, superfici
+Further: Integration	Avanzata: integrazione
+Further: Differential Eqns	Avanzata: eq. differenziali
+Further: Number and Groups	Avanzata: numeri e gruppi
+Further: Numerical Methods	Avanzata: metodi numerici
+Further: Distributions	Avanzata: distribuzioni
+Further: Tests, Intervals	Avanzata: test, intervalli
+Further: Correlation	Avanzata: correlazione
+Further: Momentum	Avanzata: quantità di moto
+Further: Energy, Springs	Avanzata: energia, molle
+Further: Circles, Centres	Avanzata: cerchi, centri
+Further: Forces and Motion	Avanzata: forze e moto
+Further: Discrete	Avanzata: discreta
+No sequence yet	Ancora nessuna successione
+Password & Username	Password e nome
+No data yet	Ancora nessun dato
+All the values are the same	Tutti i valori sono uguali
+%s needs %s too	%s richiede anche %s
+Password/Username	Password/Nome
+The password needs this	La password ne ha bisogno
+Delete it first	Eliminarla prima
+Username	Nome utente
+Femboy (Gay)	Femboy (gay)
+Femboy (Gay) Dark	Femboy (gay) scuro
+Infinitely Many	Infinite
+No point found that fits all	Nessun punto le soddisfa tutte
+Type an equation, with	Scrivere un'equazione, con
+More letters than equations:\ntype another equation	Più lettere che equazioni:\nscrivere un'altra equazione
+More solutions	Altre soluzioni
+There may be more solutions	Possono esserci altre soluzioni
+Motion, Projectiles	Moto, proiettili
+No password	Nessuna
+New Page (list)	Nuova
+Factors (last one not split)	Fattori (ultimo non scomposto)
+This picture is damaged	Questa immagine è danneggiata
+No pictures in My files	Nessuna immagine in My files
+Light has no background	Chiaro non ha sfondo
+Choose another Theme to see it	Scegliere un altro tema per vederlo
+Picture Level	Livello foto
+Soft	Tenue
+The .py file goes first:	Il file .py ha la precedenza:
+%d Bytes	%d byte
+C++ Programming	Programmazione C++
+Vietnam school	Scuola vietnamita
+Top Bar	Barra in alto
+Auto-Hide	Nascondi auto
+See-Through	Trasparente
+a drawing	un disegno
+Next answer	Risposta successiva
+Show them	Mostrale
+Text with LaTeX	Testo e LaTeX
+Text and LaTeX	Testo e LaTeX
+Note Line	Riga di nota
+Drawing	Disegno
+Show Answers	Mostra risposte
+Cover Answers	Copri risposte
+Study	Studio
+There is no page	Non c'è nessuna pagina
+Greek	Greco
+Maths	Matematica
+Sets and Logic	Insiemi e logica
+Arrows	Frecce
+Raised and Lowered	Apici e pedici
+Drawing Words	Parole del disegno
+Can't be read	Illeggibile
+This can't be read:	Questo è illeggibile:
+Insert	Inserisci
+Text	Testo
+Numbered	Numerato
+Tick	Spunta
+Statement	Enunciato
+Formula	Formula
+Formula: Given	Formula: data
+Formula: Learn	Formula: da imparare
+Definition	Definizione
+Line Across	Linea orizzontale
+Small Gap	Spazio piccolo
+Table	Tabella
+Empty Drawing	Disegno vuoto
+Area under a Graph	Area sotto un grafico
+Shapes and Names	Forme e nomi
+Curly Arrows	Frecce curve
+Circuit	Circuito
+Network	Rete
+Trace Table	Tabella di traccia
+Numbers to Change	Numeri da cambiare
+Step by Step	Passo passo
+Square Root	Radice quadrata
+Other Root	Altra radice
+Lowered	Pedice
+Integral with Limits	Integrale con estremi
+Logarithm	Logaritmo
+Matrix	Matrice
+Column Vector	Vettore colonna
+Determinant	Determinante
+Bar over It	Barra sopra
+Dot over It	Punto sopra
+Two Dots over It	Due punti sopra
+Words	Parole
+Formula on Its Own Line	Formula su una riga propria
+Bold	Grassetto
+Link to a Page	Collegamento a una pagina
+Link to a Form	Collegamento a un modulo
+Something Moving	Qualcosa in movimento
+Raised	Apice
+Bullet Point	Punto elenco
+Absolute Value	Valore assoluto
+Symbols	Simboli
+More Symbols	Altri simboli
+More symbols	Altri simboli
+Kind of Line	Tipo di riga
 Show Me	Mostrami
 Solid (Casio)	Opaca (Casio)
 Your Turn	Tocca a te
@@ -23117,7 +23392,6 @@ It comes back in %d days	Torna tra %d giorni
 Learnt: it was right three times	Imparato: giusto tre volte
 Light Tint	Tinta chiara
 That was all for today	È tutto per oggi
-Top Bar	Barra in alto
 Exit CG100+ and open it again. If this comes back, repair it with Casio Unlocked	Uscire da CG100+ e riaprirlo. Se si ripete, ripararlo con Casio Unlocked
 CG100+ was updated.	CG100+ è stato aggiornato.
 It starts again now.	Ora si riavvia.
@@ -23193,3 +23467,60 @@ Formulae: the formulae on pages 2 and 3 of every OCR MEI paper, what you must le
 MEI: Booklet	MEI: libretto
 One value has no standard\ndeviation: it divides by n-1	Un solo valore non ha dev.\nstandard: si divide per n-1
 Sxx = Σ%s²-n×(mean of %s)² = %s-%s×%s² = %s	Sxx = Σ%s²-n×(media di %s)² = %s-%s×%s² = %s
+Measure the calculator's	Misura prima il TX
+TX first: 3.3 V at most.	: al massimo 3.3 V.
+2.5 mm plug:	Spina da 2.5 mm:
+Sleeve: GND	Guaina: GND
+Ring: calculator sends,	Anello: la calc. invia,
+  1k to the box's RX	  1k al RX della scatola
+Tip: calculator listens,	Punta: la calc. riceve,
+  1k to the box's TX	  1k al TX della scatola
+Pins: 0 to 3.3 V only	Pin: solo 0 a 3.3 V
+f(x)=   (x: the box's value)	f(x)=   (x: valore letto)
+Use x only	Usa solo x
+Box disconnected	Scatola scollegata
+The points	I punti
+must differ	devono differire
+Save the sensor	Salva il sensore
+Other	Altra
+Type a name first	Scrivi prima un nome
+Type f(x) first	Scrivi prima f(x)
+Can't save	Impossibile salvare
+Check the name and storage	Controlla nome e memoria
+No data	Nessun dato
+msec, /msec	ms, /ms
+sec, /sec	s, /s
+min, /min	min, /min
+hour, /hour	h, /h
+ Level	 Livello
+ Direction	 Verso
+ Countdown	 Conto rov.
+Set time of measurement	Durata della misura
+Set sampling frequency	Frequenza di campion.
+Set the start condition	Condizione di avvio
+Set the measurement method	Imposta la misura
+ AC  :Cancel	 AC  :Annulla
+Counting down	Conto alla rovescia
+Too fast for the box	Troppo veloce per la scatola
+Lower the frequency	Riduci la frequenza
+Too slow	Troppo lento
+Shorten the duration	Riduci la durata
+The box said no	La scatola ha rifiutato
+Measuring: %d s	Misura: %d s
+Connection lost	Connessione persa
+[OK]: Sample %d of %d	[OK]: campione %d di %d
+Set the graph	Imposta il grafico
+Box: ESP32	Scatola: ESP32
+Box Channel	Canale scatola
+Sensor   :%s	Sensore  :%s
+Quantity :%s	Grandezza:%s
+Unit     :%s	Unità    :%s
+Box Ch.  :%d	Can. scat.:%d
+Box channel	Canale scatola
+No value to change	Nessun valore
+Box Version	Versione scatola
+Wiring	Cablaggio
+Box      :ESP32	Scatola  :ESP32
+Protocol :2	Protocollo:2
+Interval :%s ms	Intervallo:%s ms
+First list [1~23]	Prima lista [1~23]

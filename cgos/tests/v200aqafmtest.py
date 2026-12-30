@@ -171,7 +171,8 @@ if __name__ == '__main__':
     for t, (rc, s) in list(zip(TASKS, a)) + list(zip(METHODS, b)):
         check('%s: no template code drawn as a letter' % t[0], not RAW.search(s), s[:100])
     for (w, first), s in zip(ALEVEL, top):
-        rows = [x for x in s.split(' | ') if x and not x.startswith('Question')]
+        s = s[s.rfind('Question: '):]         # (Question's topics are drawn behind the box first)
+        rows = [x for x in s.split(' | ')[1:] if x]
         i = next((i for i, x in enumerate(rows) if x.startswith('Further:')), 99)
         check('%s: A-level first' % w, i > 0 and (not first or any(first in x for x in rows[:2])), rows[:4])
     # 4.

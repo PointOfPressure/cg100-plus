@@ -211,5 +211,5 @@ if os.path.exists(E.GIAC):
     edge = next((150 + i for i in range(len(dark) - 3) if all(dark[i:i + 3])), None)
     check('emu giac: giac Digits pop-up ends inside the screen', edge is not None and edge <= 212, 'edge at %s' % edge)
 else:
-    for i in range(2 * len(ROWS) + 4): check('emu giac: no cgos/CGGIAC.CGP (tools/build-giac.sh)', False)
+    for i in range(2 * len(ROWS) + 4): check('emu giac: no cgos/.CGGIAC.CGP (tools/build-giac.sh)', False)
 print('v101settest: passed %d of %d' % (passed, total))

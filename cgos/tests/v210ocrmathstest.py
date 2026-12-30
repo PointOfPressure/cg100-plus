@@ -71,14 +71,15 @@ for i, (b, n) in enumerate(BOARDS):
             again = Run(PAGE, None, SIM_STORE=d)
             check('1. %s in %s: there after a restart' % (n, way), board_of(again) == n, again.t)
             if v: check('1. ... an older CG100+ reads AQA or Edexcel', v[12 + SI.index('SI_BOARD')] == (b == 'edexcel'), v[:12 + 60].hex())
-            title = Run('DOWN DOWN DOWN EXE', None, SIM_STORE=d, SIM_APP='db')
+            title = Run('HOME CATALOG EXP 9 6 7 1 RPAR XTT SQUARE DOWN EXE', None, SIM_STORE=d)       # (HOME's search: Formulae)
             check('1. ... and Formulae is its own', ('Formulae' if b == 'aqa' else 'Formulae: ' + n) in title.t, title.t)
 for w, b in (('ocr', 'aqa'), ('ocr', 'ocr'), ('mei', 'aqa'), ('mei', 'mei')):
     r = Run('CATALOG ' + word(w), b)
     check('1. HOME search %s (%s): the setting, once' % (w.upper(), b), sum('Exam Board' in x or 'My Subjects' in x for x in r.t) == 1 and any('Exam Board' in x for x in r.t[1:3]), r.t)          # (MEI: after the element Meitnerium)
 
 #--- 2. the booklets -------------------------------------------------------------------------------------------------
-FORM = 'DOWN DOWN DOWN EXE EXE'
+FORMULAE = 'HOME CATALOG EXP 9 6 7 1 RPAR XTT SQUARE DOWN EXE'       # HOME's search: Formulae (HOME's C is the Periodic Table alone)
+FORM = FORMULAE + ' EXE'
 BOTH = [('Arithmetic series', 'n(a+l)=', 'n{2a+(n-1)d}'), ('Geometric series', '(a(1-r^(n)))÷(1-r)', '(a)÷(1-r)', '<1'),
         ('Binomial series', '(n!)÷(r!(n-r)!)', '(n(n-1))÷(2!)', '(n(n-1)…(n-r+1))÷(r!)', '<1, '),
         ('Differentiation', 'k sec', 'sec x tan x', '-cosec', '-cosec x cot x', 'Quotient rule y='),
@@ -97,11 +98,11 @@ POINTS = {'ocr': [('%s' % p, '%.3f' % Z(float(p))) for p in '0.75 0.90 0.95 0.97
           'mei': [('%s' % p, '%.3f' % Z(1 - float(p) / 200)) for p in '10 5 2 1'.split()]}
 OPENS = {'Arithmetic Series': 1, 'Geometric Series': 2, 'Binomial Expansion': 3, 'By Parts': 1, 'Trig Equation': 4, 'Trapezium Rule': 4, 'Newton-Raphson': 2,
          'Two Events A, B': 3, 'Binomial Distribution': 3, 'Normal Test: Mean': 2, 'Constant Acceleration': 9}
-DB = {'SIM_APP': 'db'}
+DB = {}
 rows = {}
 for b, n in NEW:
     r = Run(FORM + ' DOWN' * 75, b, **DB)
-    first = r.frames[5]
+    first = r.frames[len(FORM.split())]
     check('2. %s: the page is named' % n, any(x == {'ocr': 'OCR', 'mei': 'MEI'}[b] + ': Booklet' for x in first), first)
     for h in BOTH + OWN[b]: check('2. %s: %s' % (n, h[0]), all(any(s in x for f in r.frames for x in f) for s in h[(h[0][:4] == 'its '):]), [s for s in h if s not in r.all])
     there = {(f[i], f[i + 1]) for f in r.frames for i in range(len(f) - 1)}
@@ -144,7 +145,7 @@ for (b, n), r in zip(BOARDS, many([('CATALOG ' + word('mean sd from sums') + 'OK
     check('4. %s: the card "Mean, SD from sums"' % n, ('s = √(Sxx ÷ (n-1))' in r.last) == (b == 'mei') and ('σ = √(Sxx ÷ n)' in r.last) == (b != 'mei'), r.t)
 
 #--- 5. the words -----------------------------------------------------------------------------------------------------
-KNOW = 'DOWN DOWN DOWN EXE' + ' EXE' + ' RIGHT' * 18 + ' BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE'
+KNOW = FORMULAE + ' EXE' + ' RIGHT' * 18 + ' BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE'
 SWEEP = [('Formulae', KNOW, DB), ('Help', 'EXE SHIFT TOOLS OK' + ' PGDOWN PGDOWN PGDOWN RIGHT' * 13 + ' PGDOWN' * 20, {'SIM_HELP': '1', 'SIM_APP': 'db'}),
          ('the types', Q + 'PGDOWN ' * 40, {}), ('search', 'HOME CATALOG ' + word('formulae'), {})]
 for name, k, env in SWEEP:

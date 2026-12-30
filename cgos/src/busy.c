@@ -2,8 +2,8 @@
    Shown by CG100+ itself: a picture being opened (cudb.c), Prob Sim's runs (probsim.c), and storage being written.
    That last one was the OS's: every BFile write draws the OS's own hourglass (02.20: 0x8005B01C) straight to the
    panel, white dots on a black 30 x 22 box at the panel's top right, past VRAM and past the theme: a black square on a
-   coloured bar, in the wrong place in Full Screen, left there until the next frame. Now, in a theme or in Full Screen,
-   the OS is told not to (its "hourglass on" word, lib/files.c) and this icon is shown for the call, drawn like
+   coloured bar, in the wrong place in Full Screen, left there until the next frame. Now, in a theme, in Full Screen or
+   on a see-through bar, the OS is told not to (its "hourglass on" word, lib/files.c) and this icon is shown for the call, drawn like
    everything else: Casio's black and white in VRAM, the theme's bar and bar text on the panel. In Casio's own frame and
    colours it stays the OS's, to the pixel. A save in a pause or at the off (busy_quiet) shows nothing: nobody asked
    for it, and nothing waits for it. */
@@ -45,7 +45,7 @@ bool busy_file(int what)
         if(shown) { shown = theme_busy = false; cg_update_rect(x, y, x + 29, y + 21); }
         return false;
     }
-    if(!os_extras || !(busy_quiet || theme_cur || FR_W > 384)) return false;
+    if(!os_extras || !(busy_quiet || theme_cur || FR_W > 384 || BAR_ON(bar_live))) return false;
     if(what && !busy_quiet && theme_status_bar()) {
         uint16_t keep[22][30];          /* VRAM stays the screen's: only the panel shows the icon */
         for(int j = 0; j < 22; j++) memcpy(keep[j], gint_vram + DWIDTH * (y + j) + x, sizeof keep[j]);

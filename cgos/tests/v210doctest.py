@@ -12,7 +12,7 @@ import math, os, random, re, shutil, struct, subprocess, sys, tempfile, time, zl
 import scratch
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.join(HERE, '..', 'sim', 'build', 'sim')
-MY = 'SQRT DOWN DOWN OK '                               # HOME > Database > My files
+MY = 'CATALOG 7 MINUS OK '                               # HOME's search > My files
 passed = failed = 0
 
 
@@ -299,7 +299,7 @@ for i, name in ((2, 'MOTION'), (3, 'HYPOTHESIS TEST'), (4, 'TITRATION')):
     c, f, s = run(MY + 'TOOLS 4 %d EXE BACK BACK' % i, d)
     check('example made: ' + name, c == 0 and back(d, name + '.md') == example(('suvat', 'test', 'titration')[i - 2]).encode(), back(d, name + '.md'))
 d = store(A_md='x')
-run('OK 1 PLUS 2 EXE TOOLS ' + 'DOWN ' * 9 + 'EXE EXE', d)
+run('OK 1 PLUS 2 EXE TOOLS ' + 'DOWN ' * 8 + 'EXE EXE', d)
 check('Copy to Document', back(d) == b'x\n= 1 + 2\n', back(d))
 c, f, s = run(MY + 'TOOLS', store(A_md='x'), SIM_NOPART='docs')
 check('without its part: not offered', 'New Document' not in s[-1] and 'Search' in s[-1], s[-1])

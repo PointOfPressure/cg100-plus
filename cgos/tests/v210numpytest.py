@@ -121,7 +121,7 @@ if part('app'):
             e.update(env)
             r = subprocess.run([SIM, 'POW'] + keys.split(), capture_output=True, env=e, timeout=120)
             return r.returncode, r.stderr.decode('latin1'), Image.open(io.BytesIO(r.stdout)).convert('RGB') if r.stdout else None, open(d + '/module.py').read(), open(d + '/out.txt').read() if os.path.exists(d + '/out.txt') else ''
-    ten = 'CATALOG' + ' DOWN' * 10
+    ten = 'CATALOG' + ' DOWN' * 8
     rc, log = app('', ten + ' OK' + ' DOWN' * len(NPW))[:2]
     seen = set(re.findall(r'TEXT 6\d \d+ (\S.*)\n', log))
     label = lambda w: w if ' ' in w or w[0] == '.' else w.split('(')[0].split('.')[-1] + w[len(w.split('(')[0]):]
@@ -178,7 +178,7 @@ if part('numworks'):                    # kandinsky and ion: what NumWorks' own 
         check('numworks: not with the + off', red(k[2]) > 300, red(k[2]))
 if part('build'):
     cm, info = open('../CMakeLists.txt').read(), json.load(open('../parts-info.json'))['parts']
-    check('build: a part of its own', 'CGNUMPY.CGP=numpy' in cm and 'PART_INSIDE numpy=pyplus' in cm and info['CGNUMPY.CGP']['needs'] == ['CGPYTHON.CGP'])
+    check('build: a part of its own', '.CGNUMPY.CGP=numpy' in cm and 'PART_INSIDE numpy=pyplus' in cm and info['.CGNUMPY.CGP']['needs'] == ['.CGPYTHON.CGP'])
     check('build: no variables that start with a value', not any(int(l.split()[1]) for f in glob.glob(O + 'objpy129/numpy_*.o') for l in subprocess.run(['size', '-A', f], capture_output=True, text=True).stdout.split('\n') if re.match(r'\.data\s', l)))
     check('build: no * in a printf', not re.search(r'"[^"\n]*%[-0-9]*\.?\*[^"\n]*"', ''.join(open(f).read() for f in glob.glob('../numpy/*.c'))))
 print('v210numpytest: passed %d of %d' % (passed, total))

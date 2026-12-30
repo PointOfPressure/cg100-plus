@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V200GIAC: giac's own file, CGGIAC.CGP, that CG100+ runs in place from flash (src/giac_run.c, docs/ARCHITECTURE.md "giac"), on the
+"""V200GIAC: giac's own file, .CGGIAC.CGP, that CG100+ runs in place from flash (src/giac_run.c, docs/ARCHITECTURE.md "giac"), on the
 calculator build in cgemu with Casio's OS and the loader of 1.0.0: the file as its format says; its pages asked for before every use and
 gone after it; the file moved, by us and by the OS's own tidying, between two sums; storage written by Python, by the variables and by a
 delete while giac is open; the file missing, another one's, damaged, cut off, replaced and back; its memory given back; no memory; AC.
@@ -43,7 +43,7 @@ check('file: the sums that CG100+ checks', struct.unpack('>II', b[0x48:0x50]) ==
 _, end, v0, v1 = struct.unpack('>4I', b[at:at + 16])
 check('file: image and variables have pages of their own', num('BASE') + ln <= end <= v0 < v1 <= num('BASE') + num('MAX') and not v0 % 4096 and not v1 % 4096)
 j = json.load(open(CG + '/parts.json'))
-p = next((p for p in j['parts'] if p['file'] == 'CGGIAC.CGP'), {})
+p = next((p for p in j['parts'] if p['file'] == '.CGGIAC.CGP'), {})
 check('parts.json: optional, for the 15 MB storage, whole', p.get('storage') == '15 MB' and p.get('default') is False and p.get('required') is False and p.get('size') == len(b)
       and p.get('sha256') == hashlib.sha256(b).hexdigest() and p.get('mark', '').encode() == b[16:24], p)
 
@@ -63,7 +63,7 @@ if not os.path.exists(FILL): open(FILL, 'wb').write(hashlib.shake_256(b'fill').d
 SCRIPT = A.WORK + '/writes.py'
 open(SCRIPT, 'w').write("for i in range(4):\n with open('f%d.txt'%i,'w') as f: f.write('0123456789'*3000)\n")
 WHY = {'there': 0, 'missing': 1, 'other': 2, 'damaged': 3, 'short': 3, 'empty': 3}
-def state(name='there', more=()): return A.installed('g_' + name + ''.join('_' + n for _, n in more), {'BOARD': 0, 'HOMEQ': 1}, files=(((FILES[name], 'CGGIAC.CGP'),) if FILES[name] else ()) + tuple(more))
+def state(name='there', more=()): return A.installed('g_' + name + ''.join('_' + n for _, n in more), {'BOARD': 0, 'HOMEQ': 1}, files=(((FILES[name], '.CGGIAC.CGP'),) if FILES[name] else ()) + tuple(more))
 LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 def press(s): return [x for k in s.split() for x in ([k] if '=' in k else ['press=' + k, 'wait=700'])]
 def cmd(n): return 'SHIFT CATALOG ' + ' '.join(LET[c] for c in n) + ' EXE '
@@ -120,8 +120,8 @@ def asked_twice():
 
 def moved():
     s = pic()
-    o = A.drv('load=' + state(), *CALC, *SUM, *MEM, *copy('CGGIAC.CGP', 'T.TMP', len(b)), call('file_delete', 'CGGIAC.CGP'),
-              *[x for k in range(12) for x in copy('CGMATHS.CGP', 'J%d.TMP' % k, 262144)], call('file_rename', 'T.TMP', 'CGGIAC.CGP'), *AGAIN, *MEM, 'panel=' + s)
+    o = A.drv('load=' + state(), *CALC, *SUM, *MEM, *copy('.CGGIAC.CGP', 'T.TMP', len(b)), call('file_delete', '.CGGIAC.CGP'),
+              *[x for k in range(12) for x in copy('.CGMATHS.CGP', 'J%d.TMP' % k, 262144)], call('file_rename', 'T.TMP', '.CGGIAC.CGP'), *AGAIN, *MEM, 'panel=' + s)
     m = mems(o)
     return [('moved, its old place written over: every call worked', 'call failed' not in o and not re.search(r'call ok -', o), o[-300:]),
             ('moved: it is elsewhere', len(m) == 2 and m[0][WHERE] != m[1][WHERE], m), ('moved: the next sum is right', frame(s) == frame(GOOD) and 'FAULT' not in o),
@@ -132,7 +132,7 @@ def tidied():
     s, S = [pic() for _ in range(3)], []
     for i in range(3):
         S += (AGAIN if i else CALC + SUM) + MEM + ['panel=' + s[i]]
-        if i < 2: S += [x for k in range(6) for x in copy('CGMATHS.CGP', 'J.TMP', 262144) + [call('file_delete', 'J.TMP')]]
+        if i < 2: S += [x for k in range(6) for x in copy('.CGMATHS.CGP', 'J.TMP', 262144) + [call('file_delete', 'J.TMP')]]
     o = A.drv('load=' + st, *S)
     m = mems(o)
     return [('storage nearly full, other files written: the OS moves its pages by itself', len({x[WHERE] for x in m}) == 3 and m[-1][STARTS] == m[-1][LOOKS] == 1, m),
@@ -157,9 +157,9 @@ def without(name):
 
 def swapped(name):
     s = [pic() for _ in range(3)]
-    o = A.drv('load=' + state('there', [(FILES[name] or SCRIPT, 'O.TMP')]), *CALC, *SUM, 'panel=' + s[0], *MEM, call('file_rename', 'CGGIAC.CGP', 'G.TMP'),
-              *([call('file_rename', 'O.TMP', 'CGGIAC.CGP')] if FILES[name] else []), *AGAIN, 'panel=' + s[1], *MEM,
-              *([call('file_delete', 'CGGIAC.CGP')] if FILES[name] else []), call('file_rename', 'G.TMP', 'CGGIAC.CGP'), *AGAIN, 'panel=' + s[2], *MEM)
+    o = A.drv('load=' + state('there', [(FILES[name] or SCRIPT, 'O.TMP')]), *CALC, *SUM, 'panel=' + s[0], *MEM, call('file_rename', '.CGGIAC.CGP', 'G.TMP'),
+              *([call('file_rename', 'O.TMP', '.CGGIAC.CGP')] if FILES[name] else []), *AGAIN, 'panel=' + s[1], *MEM,
+              *([call('file_delete', '.CGGIAC.CGP')] if FILES[name] else []), call('file_rename', 'G.TMP', '.CGGIAC.CGP'), *AGAIN, 'panel=' + s[2], *MEM)
     m = mems(o)
     return [('%s while it is open: as without it, its memory given back' % name, len(m) == 3 and frame(s[0]) == frame(GOOD) and frame(s[1]) == frame(NONE) and m[1][ASKED] == 1 and not m[1][HELD] and 'FAULT' not in o, (m, o[-300:])),
             ('%s, then the good one is back: found, started, right' % name, len(m) == 3 and frame(s[2]) == frame(GOOD) and m[2][STARTS] == 2, m)]

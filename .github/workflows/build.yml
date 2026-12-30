@@ -61,15 +61,16 @@ jobs:
           python3 cgos/tests/public.py plan 14 plan.json kept/results.json
           echo "parts=$(python3 -c 'import json; print(list(range(1, len(json.load(open("plan.json"))) + 1)))')" >> "$GITHUB_OUTPUT"
       - name: Pack the builds for the suites
-        run: tar --zstd -cf built.tar.zst --exclude=cgos/build-cg/lto --exclude=cgos/build-cg/CMakeFiles plan.json cgos/sim/build cgos/build-cg cgos/CGOS.g3a cgos/CG*.CGP cgos/parts.json
+        run: tar --zstd -cf built.tar.zst --exclude=cgos/build-cg/lto --exclude=cgos/build-cg/CMakeFiles plan.json cgos/sim/build cgos/build-cg cgos/CGOS.g3a cgos/.CG*.CGP cgos/parts.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: built, path: built.tar.zst, retention-days: 1, compression-level: 0 }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: CGOS.g3a
+          include-hidden-files: true   # (the parts are .CG*.CGP)
           path: |
             cgos/CGOS.g3a
-            cgos/CG*.CGP
+            cgos/.CG*.CGP
             cgos/parts.json
 
   # The simulator once more, one that checks its memory (crashhunt.py), and the two suites that use it. It takes as long to build as all the

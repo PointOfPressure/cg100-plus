@@ -810,7 +810,7 @@ static bool scroll(uint16_t const *f, box_t const *d)
 {
     int k = os_key_last;
     if(k != K_UP && k != K_DOWN) return false;
-    bool tiles = os_cur_app < 0 && !dims;
+    bool tiles = at_home && !dims;          /* (what is drawn, not os_cur_app: HOME's search opens Question's page over HOME) */
     /* V200GLIDE: a table: its lit cell is where it was, and all the columns move */
     bool grid = !tiles && !lit_box.x1 && !dims && cell.b.x1 && cell.app == os_cur_app;
     box_t s = tiles ? home_box : grid ? cell.b : lit_box;

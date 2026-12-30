@@ -52,7 +52,7 @@ def exact(w, a, b, n=16):   # the area of each pixel within w / 2 of the line fr
 if 'cover' in PARTS:
     rnd = random.Random(1)
     J = []
-    for w in (1.1, 1.75, 3.25):
+    for w in (1.1, 1.75, 2.75, 3.25, 4.5):
         for k in range(48):
             a, r = math.pi * k / 48 + .001, 17
             cx, cy = 23.5 + rnd.random(), 23.5 + rnd.random()
@@ -66,7 +66,7 @@ if 'cover' in PARTS:
               'along it %.3f, at its ends %.3f' % (d[~end].max(), d[end].max()))
     # in pieces: 40 of them, some shorter than a pixel
     Q = []
-    for w in (1.1, 1.75, 3.25):
+    for w in (1.1, 1.75, 2.75, 3.25, 4.5):
         for a in (3, 29, 45, 61, 90, 118, 151):
             u, v = 19 * math.cos(math.radians(a)), 19 * math.sin(math.radians(a))
             cut = sorted([-1, 1] + [rnd.uniform(-1, 1) for _ in range(39)])
@@ -75,7 +75,7 @@ if 'cover' in PARTS:
     for (w, p), g, h in zip(Q[::2], R[::2], R[1::2]):
         check('pieces: %.2f wide: 40 pieces are one line' % w, np.abs(g - h).max() <= .13, np.abs(g - h).max())
     # crossing: the most of the two, not a sum; the same path twice: once
-    for w in (1.1, 1.75, 3.25):
+    for w in (1.1, 1.75, 2.75, 3.25, 4.5):
         A, B = [(5.3, 8.1), (42.2, 37.4)], [(7.7, 40.9), (39.1, 4.6)]
         both, a, b, twice, back = covers([(w, [A, B]), (w, [A]), (w, [B]), (w, [A, A]), (w, [A + A[::-1]])])
         check('crossing, %.2f wide: the most of the two, nowhere more' % w, (both == np.maximum(a, b)).all())
@@ -149,7 +149,7 @@ if 'curves' in PARTS:
 if 'styles' in PARTS:
     # Tools > Line Style (3rd row), Colour (4th) of the graph's own row
     tools = lambda row, down: ' EXE UP TOOLS ' + 'DOWN ' * row + 'OK ' + 'DOWN ' * down + 'OK BACK NEXTTAB OK'
-    for name, k, lo, hi in (('Normal', 0, 1.65, 1.95), ('Thick', 1, 3.1, 3.5), ('Broken', 2, .9, 1.35), ('Thin', 3, 1.0, 1.35), ('Dot', 4, .4, 1.3)):
+    for name, k, lo, hi in (('Normal', 0, 2.65, 2.95), ('Thick', 1, 4.35, 4.75), ('Broken', 2, 1.3, 2.1), ('Thin', 3, 1.0, 1.35), ('Dot', 4, .6, 1.6)):
         m = ink(sim('XTT PLUS DOT 3' + tools(2, k)), base)[60:180, 200:238]
         cols = m.sum(0) * math.cos(math.pi / 4)
         check('styles: %s: %.2f pixels wide' % (name, cols.mean()), lo <= cols.mean() <= hi, cols.round(1)[:40])

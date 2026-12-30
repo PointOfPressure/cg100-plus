@@ -108,9 +108,9 @@ def word(s):
 
 
 _enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT')])
+SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT\n')])
 WEL, PM, BS, TH = SI.index('SI_WELCOME'), SI.index('SI_POWERMODE'), SI.index('SI_BOOTSTART'), SI.index('SI_THEME')
-HQ = SI.index('SI_HOMEQ')     # V102: Question on HOME, the 4th choice, Off by default
+HQ = SI.index('SI_HOMEQ')     # V102: Question on HOME, the 5th choice, On unless switched off
 VERSION = int(re.search(r'#define ONB_VERSION (\d+)', open('../src/onboard.h').read()).group(1))
 
 
@@ -148,6 +148,9 @@ TO = [' '.join(['RIGHT'] * i) for i in range(7)]
 TOO = ' '.join(['OK'] * 6)                                         # OK alone to the last page (V200UX: Next is lit first on the subjects' page)
 NEW = {'SIM_SUBJ': 'fresh'}                                        # ... as somebody who leaves the subjects as they are: A-level Maths, no icons
 HOME_FRAME = sim('', extra=dict(NEW, SIM_HOMEQ='0'))[0]            # HOME at start, the tour counted as shown (as every suite)
+HOME_ON = sim('', extra=NEW)[0]
+HOME_END = sim('UP', extra=dict(NEW, SIM_HOMEQ='0'))[0]            # ... its last row, which shows if Question is there
+HOME_END_ON = sim('UP', extra=NEW)[0]
 VHOME = sim('', extra={'SIM_VANILLA': '1'})[0]
 W_SCREEN = 384
 
@@ -287,13 +290,13 @@ t = words(err)
 check('choices: the five groups and Start', all(k in t for k in GROUPS + ['Start']), t)
 check('choices: Start lit first, and one line says that it can wait', any('now or in System' in s for s in t), t)
 out, err, cfg, _ = fresh(TO[6] + ' OK')
-check('choices: Question on HOME is Off unless chosen (HOME without the cell)', out == HOME_FRAME and (cfg is None or cfg[12 + HQ] == 0), cfg and cfg[12 + HQ])
+check('choices: Question on HOME is On unless switched off (HOME has the cell)', out == HOME_ON and (cfg is None or cfg[12 + HQ] == 1), cfg and cfg[12 + HQ])
 _, err, _, _ = fresh(TO[6] + ' DOWN')
 check('choices: DOWN from Start goes round to Look, and says what is in it', any(s.startswith('Theme, Full Screen') for s in words(err)), words(err))
-out, err, cfg, _ = fresh(group(5, 'OK HOME'))
-check('choices: Question on HOME OK: On, saved, HOME has the cell', cfg and cfg[12 + HQ] == 1 and out != HOME_FRAME and out == sim('', extra=NEW)[0], cfg and cfg[12 + HQ])
+out, err, cfg, _ = fresh(group(5, 'OK HOME UP'))
+check('choices: Question on HOME OK: Off, saved, HOME is without the cell', cfg and cfg[12 + HQ] == 0 and out == HOME_END and out != HOME_END_ON, cfg and cfg[12 + HQ])
 out, err, cfg, _ = fresh(group(5, 'OK OK HOME'))
-check('choices: ... OK again: Off', cfg and cfg[12 + HQ] == 0 and out == HOME_FRAME)
+check('choices: ... OK again: On', cfg and cfg[12 + HQ] == 1 and out == HOME_ON)
 out, err, cfg, _ = fresh(group(5, 'DOWN DOWN DOWN OK'))
 check('choices: OK on Power Mode opens its choices', 'Power Mode:' in words(err) and 'Fast' in words(err), words(err))
 out, err, cfg, _ = fresh(group(5, 'DOWN DOWN DOWN OK DOWN OK'))       # (the list opens on Normal: CRITHOMEFIX)
@@ -316,7 +319,7 @@ check('choices: HOME in the picker: HOME, the flag saved', out == HOME_FRAME and
 
 # every row of every group, in Casio's frame and in Full Screen: what it is stands under it (the cursor's have their example there), all inside
 SHOWN = {1: ['Theme', 'Full Screen', 'Power-off', 'Start-up', 'Behind Menus'], 2: ['Opening Animations', 'Selector Animation', 'Animation Speed'],
-         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Smooth Text', 'Large Text', 'Colour-blind Safe'],
+         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Text Size', 'Large Text', 'Colour-blind Safe'],
          5: ['Question on HOME', 'CG100+ Help', 'Graph Lines', 'Power Mode', 'Start in CG100+']}
 for n, names in SHOWN.items():
     for k, name in enumerate(names):
@@ -371,7 +374,7 @@ _, err, _, _ = fresh(TO[1], extra={'SIM_HELP': '1'})
 check('reopen: ... but with Help on', any('Help' in s for s in words(err)), words(err))
 for q in ('welcome', 'tour', 'getting started', 'getting', 'introduction', 'tutorial', 'guide'):
     _, err = sim('CATALOG ' + word(q))
-    rows = [s for x, y, s in texts(err) if y > 40 and not s.startswith('Search:')]
+    rows = [s for x, y, s in texts(err) if x == 44 and y > 70]       # (the list; HOME's cells are under it)
     check('reopen: search "%s" lists Welcome Tour first' % q, rows[:1] == ['Welcome Tour  System > CG100+'], rows[:4])
     _, err = sim('CATALOG ' + word(q) + ' OK')
     check('reopen: ... OK opens the tour', title_of(err) == TITLES[0], title_of(err))

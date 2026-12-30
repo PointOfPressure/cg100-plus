@@ -10,7 +10,7 @@
   6 range      [-3, 1]
   7 circles    sliders on x^2+y^2=a and (x-a)^2+y^2=9: radius and middle measured
   8 region     a slider on y<ax+1: the shaded dots are the formula's, the label has its <
-  10 none      (x^2+y^2-4)^2=0 is drawn, a relation without points says so, equations have no table and say so
+  10 none      (x^2+y^2-4)^2=0 is drawn, a relation without points says so, an equation without y has no table and says so
   11 labels    Trace's coordinates are on the screen, off the axes' numbers and off X= and Y=
   12 numbers   the axes' numbers are as black over a shaded region as without it
   13 cost      shading costs what it does now, not what it did
@@ -236,8 +236,8 @@ check('8 the same label in Graph Solve', any(q.startswith('\xe6\xf11<') for q in
 im = run('5 LPAR %sMINUS 4 RPAR SQUARE %s 0%s' % (CIRC, EQ, G))[0]
 ok, m = on_curve(im, [(2 * c, 2 * s) for c, s in C36])
 check('10 (x^2+y^2-4)^2=0: its circle', ok == m, (ok, m))
-t = words(run('5 %s%s 9%s NEXTTAB' % (CIRC, EQ, G)))
-check('10 the Table of an equation', 'An equation has no table' in t, t[-3:])
+t = words(run('5 XTT SQUARE %s 4%s NEXTTAB' % (EQ, G)))
+check('10 the Table of an equation with no y', 'It has no y for a table' in t, t[-3:])       # (the others have one: eqtabletest.py)
 t = words(run('5 %s%s 9 EXE XTT SQUARE%s NEXTTAB' % (CIRC, EQ, G)))
 check('10 ... with a y= row: that row\'s', 'Invalid Graph Type' not in t and t, t[-3:])
 

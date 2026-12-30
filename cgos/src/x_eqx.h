@@ -60,6 +60,8 @@ bool xq_solve_filled(int t, int choice, expr_t **e, int n);     /* V210DE: ... w
 bool xq_solve_only(int t);     /* V110SEARCH: the type's setup, no types list after it */
 char const *xq_solve_name(int t);
 char const *xq_solve_title(int t);          /* V200KINBIG: the shorter one, over its form */
+/* question.c: Question's Type screen; the type picked, -1 BACK, -2 HOME */
+int question_pick(int last, bool inside);   /* type last lit; inside: in its topic's list, else its topic in the topics */
 /* set when a form's HOME could not be passed back (the caller's tools return nothing): go HOME */
 extern bool xq_home;
 extern struct expr *xq_draw_e;     /* PFIX2: Inverse / Composite > Draw: the y= row to add (the caller takes it) */

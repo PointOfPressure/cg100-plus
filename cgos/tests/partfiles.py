@@ -4,7 +4,7 @@ is only for the 15 MB storage: a suite that wants it installed too uses GIAC, th
 import glob, os, re, sys, tempfile
 
 CG = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-GIAC_FILE = os.path.join(CG, 'CGGIAC.CGP')                                      # tools/build-giac.sh
+GIAC_FILE = os.path.join(CG, '.CGGIAC.CGP')                                      # tools/build-giac.sh
 GIAC = os.path.join(CG, 'tests', 'out', 'withgiac', 'CGOS.g3a')
 if os.path.exists(GIAC_FILE) and not os.path.exists(GIAC):
     os.makedirs(os.path.dirname(GIAC), exist_ok=True)
@@ -22,7 +22,7 @@ def of(g3a):
     giac = os.path.abspath(g3a) == GIAC and os.path.exists(GIAC_FILE)
     if giac: folder = CG
     mark = re.search(rb'CGSET:([0-9a-f]{8})', open(g3a, 'rb').read()) if os.path.exists(g3a) else None
-    return [(p, os.path.basename(p)) for p in sorted(glob.glob(folder + '/*.CGP')) if mark and open(p, 'rb').read(24)[16:] == mark.group(1)] + [(GIAC_FILE, 'CGGIAC.CGP')] * giac
+    return [(p, os.path.basename(p)) for p in sorted(glob.glob(folder + '/.*.CGP')) if mark and open(p, 'rb').read(24)[16:] == mark.group(1)] + [(GIAC_FILE, '.CGGIAC.CGP')] * giac
 
 
 def unpacked(g3a):

@@ -7,8 +7,11 @@ Output of each: out/<suite>.txt. out/cpu.txt gets a line for each: suite, CPU se
 everything it started), seconds by the clock. Each has a temporary folder of its own, TMPDIR, deleted after it; what it left in
 there itself is written to out/<suite>.left and score.py fails it for that (tests/scratch.py is how a suite leaves nothing). CG_TESTED_DIR/suites.json remembers
 the seconds by the clock for the next run's order. SUITE_LAST_START: after so many seconds no other suite is started (public.py)"""
-import atexit, ctypes, json, os, runpy, shutil, signal, subprocess, sys, tempfile, threading, time
+import atexit, ctypes, json, os, runpy, shlex, shutil, signal, subprocess, sys, tempfile, threading, time
 from concurrent.futures import ThreadPoolExecutor
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../tools'))
+try: import cgcache
+except ImportError: cgcache = None              # (tests/groupstest.py runs this file in a repository of its own)
 OUT = os.environ.get('SCORE_OUT', 'out')
 LIMIT = float(os.environ.get('SUITE_TIMEOUT') or 5400)
 lock, cost = threading.Lock(), {}
@@ -29,12 +32,32 @@ def patient():
 
 
 def one(n):
+    have = []           # (all runs on this computer together: tools/cgcache.py. The suite's own place among the CPUs, too)
+    if cgcache and not cgcache.inside():
+        have.append(cgcache.slot('suite', cgcache.suites()))
+        if cgcache.cpus() > 1: have += cgcache.cpu()
+    try: run(n)
+    finally:
+        for f in have:
+            if f is not None: os.close(f)
+
+
+def compilers():
+    """what a suite compiles for itself goes through ccache: gcc and cc are tools/cc's from here on"""
+    if not cgcache or os.environ.get('CG_NO_CCACHE') or not shutil.which('ccache'): return
+    top = os.path.dirname(os.path.dirname(os.getcwd()))
+    for l in shlex.split(cgcache.env()):
+        if '=' in l: os.environ.__setitem__(*l.split('=', 1))
+    os.environ.update(CCACHE_NOHASHDIR='1', CCACHE_BASEDIR=top, PATH=os.path.join(os.path.dirname(os.path.realpath(cgcache.__file__)), 'cc') + ':' + os.environ['PATH'])
+
+
+def run(n):
     t0, tmp, note = time.time(), os.path.join(TOP, n), '%s/%s.left' % (OUT, n)
     os.makedirs(tmp, exist_ok=True)
     if os.path.exists(note): os.remove(note)
     with open('%s/%s.txt' % (OUT, n), 'wb') as f:
         p = subprocess.Popen([sys.executable, os.path.abspath(__file__), '--suite', n + '.py'], stdout=f, stderr=subprocess.STDOUT, start_new_session=True,
-                             env={**{k: v for k, v in os.environ.items() if k != 'SCORE_OUT'}, 'TMPDIR': tmp})
+                             env={**{k: v for k, v in os.environ.items() if k != 'SCORE_OUT'}, 'TMPDIR': tmp, 'CG_SLOT': '1'})
         with lock: going.add(p.pid)
         late = threading.Timer(LIMIT, lambda: os.killpg(p.pid, signal.SIGTERM))
         late.start()
@@ -62,10 +85,11 @@ def stopped(sig, frame):
 
 def main(a):
     global TOP
+    compilers()
     TOP = tempfile.mkdtemp(prefix='cg100-run-')
     atexit.register(shutil.rmtree, TOP, True)
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(s, stopped)
-    ctypes.CDLL(None).prctl(1, signal.SIGTERM)                    # (whoever started this is stopped or killed: so is this)
+    if sys.platform == 'linux': ctypes.CDLL(None).prctl(1, signal.SIGTERM)       # (whoever started this is stopped or killed: so is this)
     jobs = int(os.environ.get('CG_HEAVY_JOBS') or 8)
     if a[:1] == ['-j']: jobs, a = int(a[1]), a[2:]
     k = a.index('--') if '--' in a else len(a)
@@ -109,5 +133,7 @@ if __name__ == '__main__':
     if sys.argv[1:2] == ['--suite']:
         sys.argv = sys.argv[2:]
         sys.path[0] = os.path.dirname(os.path.abspath(sys.argv[0]))
-        patient(); runpy.run_path(sys.argv[0], run_name='__main__')
+        patient()
+        if cgcache: cgcache.gate()
+        runpy.run_path(sys.argv[0], run_name='__main__')
     else: main(sys.argv[1:])

@@ -1423,6 +1423,9 @@ MP_DEFINE_CONST_OBJ_TYPE(
     );
 
 void mp_load_super_method(qstr attr, mp_obj_t *dest) {
+    if (!mp_obj_is_type(dest[1], &mp_type_type)) {  /* (CG100+: a damaged .mpy) */
+        mp_raise_TypeError(NULL);
+    }
     mp_obj_super_t super = {{&mp_type_super}, dest[1], dest[2]};
     mp_load_method(MP_OBJ_FROM_PTR(&super), attr, dest);
 }

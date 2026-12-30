@@ -139,7 +139,7 @@ def sources(src):
     open(src + '/Later.md', 'w').write('# Added later\nA second run adds to the same folder.\n')
 
 
-MY = ['SQRT', 'DOWN', 'DOWN', 'OK']             # HOME > Database > My files
+MY = ['CATALOG', '7', 'MINUS', 'OK']             # HOME: "my" in the search
 OWN_CASES = {                                   # order in the list: the order given to the installer
     'inst_list': MY,
     'inst_note': MY + ['OK'],

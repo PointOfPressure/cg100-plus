@@ -66,11 +66,11 @@ def run(app, keys, env=None, vanilla=False):
     return p.stdout, p.stderr.decode('latin-1').splitlines(), p.returncode
 N = lambda k, n: ' '.join([k] * n)
 repeats = lambda log: [int(l.split()[2]) for l in log if l.startswith('KEY (repeat')]
-QUEST = 'CATALOG 5 1 SQUARE MUL DIV COS 9 8'
+QUEST = 'ALPHA 7'
 HIST = ' '.join('%d PLUS 1 EXE' % i for i in (1, 2, 3, 4, 5, 6, 7, 8, 9)) + ' ' + ' '.join('%d MUL 2 EXE' % i for i in (1, 2, 3, 4, 5, 6, 7, 8, 9))
 F = 'XTT SQUARE MINUS 2 XTT MINUS 3 EXE'
 GO = [  # name, app, keys before, key
-    ('question', 'os', QUEST + ' EXE', 'PGDOWN'), ('question-up', 'os', QUEST + ' EXE UP', 'PGUP'),
+    ('question', 'os', QUEST, 'PGDOWN'), ('question-up', 'os', QUEST + ' UP', 'PGUP'),
     ('home-search', 'os', 'CATALOG', 'PGDOWN'), ('home', 'os', '', 'PGDOWN'),
     ('calc-search', 'calc', 'SHIFT CATALOG', 'PGDOWN'), ('catalog-all', 'calc', 'CATALOG UP OK', 'PGDOWN'),
     ('settings', 'calc', 'SETTINGS', 'PGDOWN'), ('history', 'calc', HIST, 'PGUP'),
@@ -99,8 +99,8 @@ for name, app, pre, key in STAY:
     a, log, rc = run(app, pre + ' %s:3000' % key, {'SIM_TEXTLOG': '1', 'SIM_KEYREP': '0'})      # (V200CATBACK: a key that types: v200keyreptest)
     b = run(app, pre + ' ' + key)[0]
     check('stays-' + name, rc == 0 and a == b and not repeats(log), '%s held 3 s: one press' % key)
-ENDS = [('question', 'os', QUEST + ' EXE'), ('catalog-all', 'calc', 'CATALOG UP OK'), ('settings', 'calc', 'SETTINGS'), ('home-search', 'os', 'CATALOG'),
-        ('science-topics', 'os', 'LEFT LEFT LEFT LEFT OK'), ('science-form', 'os', 'LEFT LEFT LEFT LEFT OK OK OK')]
+ENDS = [('question', 'os', QUEST), ('catalog-all', 'calc', 'CATALOG UP OK'), ('settings', 'calc', 'SETTINGS'), ('home-search', 'os', 'CATALOG'),
+        ('science-topics', 'os', 'ALPHA 9 OK'), ('science-form', 'os', 'ALPHA 9 OK OK OK')]
 for name, app, pre in ENDS:
     last = run(app, pre + ' UP')[0]            # (a fresh press goes round: the last row)
     first = run(app, pre + ' UP DOWN')[0]
@@ -114,7 +114,7 @@ check('off-down-round', a == run('calc', 'CATALOG UP OK ' + N('DOWN', 52), vanil
 
 # 3. random walks: each frame as drawing everything again gives it --------------------------------------
 LISTS = [
-    ('question', 'os', QUEST + ' EXE', '5 1 SQUARE DEL DEL DEL'), ('home-search', 'os', 'CATALOG', 'DIV COS 9 DEL DEL SHIFT ALPHA'),
+    ('question', 'os', QUEST, '5 1 SQUARE DEL DEL DEL'), ('home-search', 'os', 'CATALOG', 'DIV COS 9 DEL DEL SHIFT ALPHA'),
     ('calc-search', 'calc', 'SHIFT CATALOG', 'DIV COS DEL DEL'), ('catalog', 'calc', 'CATALOG', 'OK BACK TOOLS'),
     ('catalog-all', 'calc', 'CATALOG UP OK', 'OK BACK BACK UP OK'), ('settings', 'calc', 'SETTINGS', ''), ('tools', 'calc', 'TOOLS', ''),
     ('science-search', 'os', 'CATALOG 7 XTT MUL MUL', 'DEL MUL DEL DEL MUL MUL'),       # MASS: the sciences' rows under the others
@@ -153,7 +153,7 @@ with ThreadPoolExecutor(8) as ex:
 
 # 4. costs ------------------------------------------------------------------------------------------------
 STEP, SCROLL, NEW = 150000, 250000, 85000
-for name, app, pre in [('question', 'os', QUEST + ' EXE'), ('home-search', 'os', 'CATALOG'), ('calc-search', 'calc', 'SHIFT CATALOG'),
+for name, app, pre in [('question', 'os', QUEST), ('home-search', 'os', 'CATALOG'), ('calc-search', 'calc', 'SHIFT CATALOG'),
                        ('catalog', 'calc', 'CATALOG'), ('catalog-all', 'calc', 'CATALOG UP OK')]:
     for look, env in LOOKS[:5]:
         # in a language a row's words are unpacked the first time they are on show (V200LANGTEXT): that pass may cost NEW more,

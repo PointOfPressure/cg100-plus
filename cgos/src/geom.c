@@ -35,6 +35,7 @@
 #include "numfmt.h"
 #include "cards.h"
 #include "topbar.h"
+#include "batt.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -4408,6 +4409,7 @@ static int blink_wait(void)
     if(!was) return -1;
     memcpy(was, gint_vram, n);
     draw_screen();
+    batt_frame();               /* (as it was sent: else the box goes from the battery's icon to the blinking point) */
     for(int y = 0; y < DHEIGHT; y++) {
         uint16_t const *a = was + DWIDTH * y, *b = gint_vram + DWIDTH * y;
         if(!memcmp(a, b, DWIDTH * sizeof *a)) continue;

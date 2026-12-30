@@ -151,11 +151,32 @@ int cudb_runs(char const *s, int n, bool sheet, cudb_run_t *out, int max);
    (cudb.c then draws the text). Builds with math2d (cudb.c). */
 struct expr;
 struct expr *cudb_math(char const *s, int n);
+/* EACT4: what reads it instead of the line form (eActivity's note lines: latex_expr); NULL: the line form */
+extern struct expr *(*cudb_math_as)(char const *s, int n);
 
 /* V210NOTES: a subject's note on this page (docs/NOTES.md). text: malloc'd, given back here; its lines for other boards are gone already.
    at: the byte to open at, or -1: where p says it was left. A link's target ("form:Half-Life"), "HOME", "find" (CATALOG: the search over all of them), or NULL: BACK */
 typedef struct { int32_t y; int16_t lit; bool cover; } cudb_place_t;
 char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_place_t *p);
+
+/* EACT4: one line of such a note, a table, a drawing or lines of code, on a page of eActivity's: the same letters, places and keys, its
+   formulas in LaTeX (latex.h). NULL: no memory */
+#define CUDB_LINK 160
+typedef struct cudb_piece cudb_piece_t;
+cudb_piece_t *cudb_piece_open(char const *s, int n);
+void cudb_piece_close(cudb_piece_t *p);
+int cudb_piece_high(cudb_piece_t *p);
+void cudb_piece_draw(cudb_piece_t *p, int y, int last, bool lit);       /* from row y of the frame, none under row last */
+enum { CP_NO, CP_TAKEN, CP_LINK };                                      /* (CP_LINK: OK on a link; where it goes is in to) */
+int cudb_piece_key(cudb_piece_t *p, int k, char to[CUDB_LINK]);
+int cudb_piece_does(cudb_piece_t const *p);                             /* CP_LINK: it is one; CP_TAKEN: keys change it */
+void cudb_piece_cover(cudb_piece_t *p, bool on);                        /* "Cover the Answers"; show: the next one comes out, false: none is covered */
+bool cudb_piece_show(cudb_piece_t *p);
+/* what in it can't be read (at most 39 bytes), for whoever typed it: a formula's command, a drawing's line. false: nothing. It draws on the
+   screen: draw that again */
+bool cudb_piece_wrong(cudb_piece_t *p, char why[40]);
+int cudb_piece_ms(cudb_piece_t *p);                                     /* it moves: the time to its next picture, 0: it stands */
+void cudb_piece_tick(cudb_piece_t *p, int ms, int y, int last);
 
 //--- table ------------------------------------------------------------------------
 
@@ -200,5 +221,13 @@ bool cudb_page_head(uint8_t const *b, uint32_t room, cudb_page_t *p, char *err, 
 bool cudb_page_check(cudb_page_t const *p, char *err, int esize);
 /* row y, pixels x0 .. x0 + w - 1 (RGB565) into out; a short row is white */
 void cudb_row(cudb_page_t const *p, int y, int x0, int w, uint16_t *out);
+
+//--- for eActivity's pages (cudb.c, EACT1) ---------------------------------------
+bool cudb_run(void);                    /* the My Files list; true: HOME */
+bool cudb_open_path(char const *path, char const *name, void (*behind)(void));   /* explorer.c */
+void cudb_icon(int type, int x, int y, bool lit);
+#define CUDB_PATH 64
+int cudb_pictures(char (*title)[2 * CUDB_TITLE + 1], char (*path)[CUDB_PATH], int max);
+uint8_t *cudb_picture(char const *path, uint32_t *len, char *why, int wsize);
 
 #endif

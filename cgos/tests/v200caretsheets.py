@@ -68,8 +68,8 @@ if __name__ == '__main__':
     DISP = 'TAN DOWN DOWN DOWN DOWN OK '
     SV = dict(SIM_CARET=None, SIM_BLINK=None, SIM_SHAPE=None, SIM_ANIMDEF=1)
     S = lambda k, **kw: im(run(DISP + k, shots=False, **dict(SV, **kw)).raw)
-    grid([('Display Settings and its Cursor page', [('Display Settings', S('UP')), ('Cursor', S('UP OK')), ('the live line, a moment later', S('UP OK PAUSE=2400'))]),
-          ('The lists', [('Smooth Cursor', S('UP OK OK')), ('Blink', S('UP OK DOWN OK')), ('Shape', S('UP OK DOWN DOWN OK'))]),
-          ('Other themes', [('Amber', S('UP OK PAUSE=2400', theme='Amber')), ('Femboy Dark', S('UP OK PAUSE=2400', theme='Femboy Dark')), ('Full Screen off', S('UP OK PAUSE=2400', full=False))])], 'cursor-page.png')
+    grid([('Display Settings and its Cursor page', [('Display Settings', S('UP UP')), ('Cursor', S('UP UP OK')), ('the live line, a moment later', S('UP UP OK PAUSE=2400'))]),
+          ('The lists', [('Smooth Cursor', S('UP UP OK OK')), ('Blink', S('UP UP OK DOWN OK')), ('Shape', S('UP UP OK DOWN DOWN OK'))]),
+          ('Other themes', [('Amber', S('UP UP OK PAUSE=2400', theme='Amber')), ('Femboy Dark', S('UP UP OK PAUSE=2400', theme='Femboy Dark')), ('Full Screen off', S('UP UP OK PAUSE=2400', full=False))])], 'cursor-page.png')
     grid([('Start-up Animation', [('Display Settings', S('DOWN DOWN DOWN DOWN')), ('the list', S('DOWN DOWN DOWN DOWN OK')), ('Your Own File, without one', S('DOWN DOWN DOWN DOWN OK UP OK'))]),
           ('Power-off Style', [('the list', S('DOWN DOWN DOWN OK OK')), ('Your Own File is there', S('DOWN DOWN DOWN OK OK UP UP UP')), ('Your Own File, without one', S('DOWN DOWN DOWN OK OK UP UP UP OK'))])], 'start-up.png')

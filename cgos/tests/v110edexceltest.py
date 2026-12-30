@@ -83,7 +83,7 @@ def joined(r): return ' | '.join(r['texts'])
 
 #--- 1. the setting ------------------------------------------------------------------------------------------------
 _enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT')])
+SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT\n')])
 BOARD = SI.index('SI_BOARD')
 check('SI_BOARD, then only values added later (older CG100P.CFG files load)', SI[BOARD:SI.index('SI_SUBJ')] == ['SI_BOARD', 'SI_LANG', 'SI_OFFTIME', 'SI_DIMTIME', 'SI_CASIOTIMES', 'SI_REGION', 'SI_OSSAVE',
                                                                                                         'SI_ANIMSPEED', 'SI_OFFFX', 'SI_STARTANIM', 'SI_OLDEXE', 'SI_CARET', 'SI_CARETBLINK', 'SI_CARETSHAPE', 'SI_LINES', 'SI_BEHIND'], SI[BOARD:])
@@ -136,8 +136,8 @@ packed = open('../src/sheets_packed.c').read()
 z = bytes(int(x) for x in packed[packed.index('= {') + 3:packed.index('};')].split(','))
 raw = mksheets.raw()
 check('sheets_packed.c is tools/sheets.c (python3 tools/mksheets.py)', zlib.decompress(z) == raw)
-DB = dict(SIM_APP='db')
-FORM = 'DOWN DOWN DOWN EXE'          # (the sciences are below it)
+DB = dict(SIM_APP='calc')      # Calculate's CATALOG > Formulae (row B)
+FORM = 'CATALOG FRAC'
 words = lambda r: [t for t in r['texts'] if not t.isdigit()]         # (without the rows' numbers)
 r = run(FORM, 1, **DB)
 check('Formulae with Edexcel', words(r)[-9:] == ['Formulae: Edexcel', '[CATALOG]: Search', 'A-level: Booklet', 'A-level: Must Know', 'GCSE: Formulae', 'Unit Circle', 'Exact Values', 'Statistical Tables', 'Statistics Help'], r['texts'])
@@ -227,7 +227,7 @@ check('a table opened from the booklet, BACK: the booklet, where it was', 'Stati
 #--- 5. the words ----------------------------------------------------------------------------------------------------
 def all_text(keys, board, **env): return ' '.join(t for f in run(keys, board, **env)['frames'] for x, y, t in f)
 SWEEP = [('Formulae', FORM + ' EXE' + ' RIGHT' * 18 + ' BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE BACK DOWN EXE', DB),
-         ('Help', 'EXE SHIFT TOOLS OK' + ' PGDOWN PGDOWN PGDOWN RIGHT' * 13 + ' PGDOWN' * 20, {'SIM_HELP': '1'}), ('the types', ' '.join(['HOME', 'CATALOG'] + word('question') + ['EXE'] + ['PGDOWN'] * 40), {}),
+         ('Help', 'EXE SHIFT TOOLS OK' + ' PGDOWN PGDOWN PGDOWN RIGHT' * 13 + ' PGDOWN' * 20, {'SIM_HELP': '1'}), ('the types', ' '.join(['HOME', 'ALPHA', '7'] + ['PGUP'] * 10 + ('OK ' + 'PGDOWN ' * 5 + 'BACK DOWN ').split() * 29), {}),
          ('search', ' '.join(['HOME', 'CATALOG'] + word('formulae')), {})]
 for n, k, env in SWEEP:
     e, q = all_text(k, 1, **env), all_text(k, 0, **env)
@@ -239,7 +239,7 @@ r = run(['HOME', 'CATALOG'] + word('ladder'), 0)
 check('AQA: LADDER as before (no such type)', 'Ladder' not in joined(r), joined(r))
 
 #--- 6. the questions -------------------------------------------------------------------------------------------------
-PICK = ['HOME', 'CATALOG'] + word('question') + ['EXE']
+PICK = ['HOME', 'ALPHA', '7', 'ALPHA']       # Question's Type list, searched by its letters
 def form(t, *f):
     """a type by its words, its fields: None empty, a number: that many DOWN in a choice, else typed"""
     ks = PICK + word(t) + ['EXE']

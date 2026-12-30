@@ -47,6 +47,7 @@ bool mpy129_running(void) { return heap != NULL; }
 bool mpy129_start(void)
 {
     if(heap) return true;
+    *mpy129_cwd = 0;
     LATE(pyplus);       /* the interpreter's own constants (coldstr.h) */
     pystack = malloc(PYSTACK);
     if(!pystack) return false;
@@ -268,6 +269,7 @@ std_obj_t const mp_sys_stdin_obj = { { &std_type } }, mp_sys_stdout_obj = { { &s
 /* a module of pylib/, "statistics.py"; a file of the user's with the name goes before it */
 static pylib_t const *own_module(char const *path)
 {
+    if(!strcmp(path, "ujson.py")) path++;
     int k = (int)strlen(path) - 3;
     if(k > 0 && !strcmp(path + k, ".py")) for(int i = 0; i < mpy129_pylib_n; i++)
         if((int)strlen(mpy129_pylib[i].name) == k && !memcmp(mpy129_pylib[i].name, path, k)) return mpy129_pylib + i;
@@ -278,7 +280,13 @@ mp_import_stat_t mp_import_stat(char const *path)
     int size;
     mpy129_files_settle(path);
     int r = mpy_fs_stat(path, &size);
-    if(r != PYFS_FILE && r != PYFS_FOLDER && own_module(path)) return MP_IMPORT_STAT_FILE;
+    if(r != PYFS_FILE && r != PYFS_FOLDER && own_module(path)) {
+        /* (the user's NAME.mpy goes before it too; NAME.py is looked for first) */
+        char t[24];
+        snprintf(t, sizeof t, "%s", path);
+        strcpy(strrchr(t, '.'), ".mpy");
+        if(mpy_fs_stat(t, &size) != PYFS_FILE) return MP_IMPORT_STAT_FILE;
+    }
     return r == PYFS_FILE ? MP_IMPORT_STAT_FILE : r == PYFS_FOLDER ? MP_IMPORT_STAT_DIR : MP_IMPORT_STAT_NO_EXIST;
 }
 

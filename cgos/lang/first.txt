@@ -342,7 +342,7 @@ Shape
 Show That
 Show Working
 Sign Change
-Simultaneous (Any)
+Simultaneous (Curves)
 Simultaneous Equations
 Sine or Cosine Model
 Sliders

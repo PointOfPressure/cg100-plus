@@ -87,10 +87,13 @@ def stop():
     on = A.sym('script_on')
     one = [(n, ms, at) for n in LOOPS for ms in (30, 100, 200) for at in ((3000, 3370) if n == 'a big file' else (3000,))] + [(n, 1500, 3000) for n in ('nothing', 'print', 'a big file')]
 
+    # (a big file: AC ends the script at once, then what it had written to the file it left open is saved: 200,000 letters, 1.5 s)
+    most = lambda n: 2500 if n == 'a big file' else 1200
+
     def go(j):
         n, ms, at = j
         f = shot('stop-%s-%d-%d' % (n.replace(' ', '_'), ms, at))
-        o = run('s%d' % list(LOOPS).index(n), LOOPS[n], 'down=AC', 'wait=%d' % ms, 'up=AC', 'wait=%d' % max(1200 - ms, 300), 'peek=%x:1' % on, 'wait=300', 'shot=' + f, files=more.get(n, ()), wait=at)
+        o = run('s%d' % list(LOOPS).index(n), LOOPS[n], 'down=AC', 'wait=%d' % ms, 'up=AC', 'wait=%d' % max(most(n) - ms, 300), 'peek=%x:1' % on, 'wait=300', 'shot=' + f, files=more.get(n, ()), wait=at)
         p = [l.split()[2] for l in o.split('\n') if l.startswith('peek')]
         return n, ms, at, p == ['00'], f
     r = list(ThreadPoolExecutor(8).map(go, one))
@@ -99,7 +102,7 @@ def stop():
     red = (im[77:113, :, 0] > 180) & (im[77:113, :, 1] < 80)
     check('stop: the reference: two red lines over a prompt', red[:18].sum() > 100 and red[18:].sum() > 100, ref)
     for n, ms, at, over, f in r:
-        check('stop: %s, AC for %d ms: over within 1.2 s' % (n, ms), over, f)
+        check('stop: %s, AC for %d ms: over within %.1f s' % (n, ms, most(n) / 1000), over, f)
         check('stop: %s, AC for %d ms: KeyboardInterrupt, the prompt, no more' % (n, ms), stopped(f, ref), f)
     # the file being written when AC comes: the same script, run again, looks at it: 100000 of one letter
     T = 'import os\nif "n.txt" in os.listdir():\n b=open("f.bin").read()\n print("whole" if len(b)==100000 and len(set(b))==1 and not [n for n in os.listdir() if n[-4:]==".cgt"] else (len(b),len(set(b)),os.listdir()))\nelse:\n open("n.txt","w").write("1")\n i=0\n while True:\n  i+=1\n  open("f.bin","w").write(chr(65+i%26)*100000)\n'

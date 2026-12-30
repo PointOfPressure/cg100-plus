@@ -61,7 +61,7 @@ def files():
     P.build()
     d = A.WORK + '/files'
     os.makedirs(d, exist_ok=True)
-    mark = {n for _, n in partfiles.of(A.E.NORMAL)} | {'CGGIAC.CGP'}
+    mark = {n for _, n in partfiles.of(A.E.NORMAL)} | {'.CGGIAC.CGP'}
     text = {'S.TXT': ('CGSUBJ.TXT', 'CG100+ subjects 1\nmaths=aqa\nfurther=all\nbiology\nchemistry\nphysics\ncomputing\ngcse=aqa\ngcsebio\ngcsechem\ngcsephys\n'),
             'BIG.md': ('My files\\BIG.md', ''.join('= A%d = %s\nWords about it.\n' % (i, 'A%d+1' % (i - 1) if i else '1') for i in range(100))),
             'module.py': ('module.py', 'import numpy as np\nx=np.linspace(0,10,1000)\nprint(np.sin(x).mean())\n')}

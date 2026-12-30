@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """V210HINT: the grey "TOOLS: Working" under an answer (Sayer, 29 Dec: "it looks ugly ... atleast make it toggleable"; asked for on Discord, 27 Dec).
 
-System > CG100+ > TOOLS Hints: Until Used (as it starts): it is there until Working was opened from TOOLS once, then never again, also after the end;
-On: always; Off: never. In Calculate, Equation, Solver and the subjects' forms alike; Working itself is where it was.
+System > CG100+ > TOOLS Hints: Off (as it starts): never; On: always; Until Used: it is there until Working was opened from TOOLS once, then never
+again, also after the end. In Calculate, Equation, Solver and the subjects' forms alike; Working itself is where it was.
     python3 tests/v210hinttest.py [-v]          Prints 'passed N of M'."""
 import os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,18 +37,18 @@ if '--probe' in sys.argv:
     for n, k in K.items(): print(n, texts(k)[-14:])
     sys.exit()
 for n, k in K.items():
-    a, on, off, v = texts(k), texts(k, SIM_TOOLHINT=1), texts(k, SIM_TOOLHINT=2), texts(k, SIM_VANILLA=1)
-    check(n + ': there at first', HINT in a, a)
+    a, on, off, v = texts(k, SIM_TOOLHINT=2), texts(k, SIM_TOOLHINT=1), texts(k), texts(k, SIM_VANILLA=1, SIM_TOOLHINT=1)
+    check(n + ': Until Used: there at first', HINT in a, a)
     check(n + ': On', on == a, on)
     check(n + ': Off: gone, the rest stays', HINT not in off and set(a) - set(off) == {HINT}, set(a) ^ set(off))
     check(n + ': not there with the + off', HINT not in v, v)
-    w, w2 = texts(k + ' TOOLS EXE'), texts(k + ' TOOLS EXE', SIM_TOOLHINT=2)
+    w, w2 = texts(k + ' TOOLS EXE', SIM_TOOLHINT=2), texts(k + ' TOOLS EXE')
     check(n + ': TOOLS, EXE: Working, with the hint or without', w == w2 and any(x.startswith('Working') for x in w), w)
-    b = texts(k + ' TOOLS EXE BACK')
+    b = texts(k + ' TOOLS EXE BACK', SIM_TOOLHINT=2)
     check(n + ': gone once Working was opened from TOOLS', HINT not in b and set(off) <= set(b), b)
     b = texts(k + ' TOOLS EXE BACK', SIM_TOOLHINT=1)
     check(n + ': On: still there after it', HINT in b, b)
-    b = texts(k + ' TOOLS BACK')
+    b = texts(k + ' TOOLS BACK', SIM_TOOLHINT=2)
     check(n + ': TOOLS and back: still there', HINT in b, b)
 d = tempfile.mkdtemp()
 try:

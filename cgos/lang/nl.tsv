@@ -3112,7 +3112,7 @@ An empty place, or all looked at: it is not there	Een lege plaats, of alles beke
 An entry that is no element:\nnot closed, so not a group	Een vak is geen element:\nniet gesloten, dus geen groep
 An equation 3sin x+4cos x=2,\nan identity to prove, or a\nfunction to integrate	Een vergelijking 3sin x+4cos x=2,\neen identiteit om te bewijzen, of een\nfunctie om te integreren
 An equation cancels to 0 = 0	Een vergelijking wordt 0 = 0
-An equation has no table	Een vergelijking heeft geen tabel
+It has no y for a table	Heeft geen y voor een tabel
 An equation in Z and W, with	Een vergelijking in Z en W, met
 An equation in x and y with\nsquares, or xy	Een vergelijking in x en y met\nkwadraten, of xy
 An equation in x and y:\nimplicit() differentiates it	Een vergelijking in x en y:\nimplicit() differentieert die
@@ -3819,6 +3819,7 @@ B: from ⑥0° to ⑥1°, it turns through ⑥2°	B: van ⑥0° naar ⑥1°, dra
 B: hangs from the pulley	B: hangt aan de katrol
 B: the other one	B: de andere
 BA.BC=0: right angle at B	BA.BC=0: rechte hoek bij B
+BACK ends it, at any time	BACK stopt het, op elk moment
 BC = ⑥0 AD, so BC and AD are parallel	BC = ⑥0 AD, dus BC en AD zijn evenwijdig
 BC and its length |BC|	BC en de lengte |BC|
 BCD codes each digit on its own (not the whole number in binary)	BCD codeert elk cijfer apart (niet het hele getal binair)
@@ -5026,6 +5027,7 @@ Connected Rates of Change	Gekoppelde veranderingen
 Connected and every vertex has even degree, so it is Eulerian	Samenhangend en elke knoop heeft even graad, dus euleriaans
 Connected with exactly two vertices of odd degree (%s), so it is semi-Eulerian	Samenhangend met precies twee knopen van oneven graad (%s), dus semi-euleriaans
 Connected%s	Samenhangend%s
+Connected: start the program	Verbonden: start het programma
 Consecutive	Opeenvolgend
 Consecutive even	Opeenvolgend even
 Consecutive odd	Opeenvolgend oneven
@@ -5096,6 +5098,7 @@ Coplanar when	In één vlak als
 Copy Colours From	Kleuren kopiëren van
 Copy an Answer	Een antwoord kopiëren
 Copy and Edit	Kopiëren en bewerken
+Copy files to and from a computer	Bestanden kopiëren met een computer
 Copy the lines below	Schrijf de regels hieronder over
 Copy the proof below	Schrijf het bewijs hieronder over
 Copy your animation, POWEROFF.CGA, to the My files folder first	Kopieer eerst uw animatie, POWEROFF.CGA, naar de map My files
@@ -5740,6 +5743,7 @@ Do not reject H₀	H₀ niet verwerpen
 Do not reject H₀: Insufficient evidence at the __%% level to suggest a negative (positive) correlation between ___ and ___	Verwerp H₀ niet: onvoldoende bewijs bij niveau __%% voor een negatieve (positieve) correlatie tussen ___ en ___
 Do the terms go there?	Gaan de termen daarheen?
 Do they reach 0?	Bereiken ze 0?
+Documents	Documenten
 Does it get to that length?	Komt het tot die lengte?
 Does it move?	Beweegt het?
 Does it slide?	Glijdt het?
@@ -6135,8 +6139,9 @@ Entropy S	Entropie S
 Entropy change ΔS	Entropieverandering ΔS
 Epidemic (SIR)	Epidemie (SIR)
 Eq1: an equation in x and Y,\ne.g. Y=2x+1	Verg1: een vergelijking in x en Y,\nbijv. Y=2x+1
-Eq2: the other one,\ne.g. x²+Y²=25	Vgl2: de andere,\nbijv. x²+Y²=25
 Eq3: only for three letters;\nelse leave it empty	Verg3: alleen bij drie letters;\nlaat anders leeg
+Eq2: the other one,\ne.g. x²+Y²=25	Vgl2: de andere,\nbijv. x²+Y²=25
+Eq3 to Eq6: for more letters\n(Z, T, U, V), else leave empty	Verg3 tot Verg6: voor meer letters\n(Z, T, U, V); laat anders leeg
 Eq4, Eq5, Eq6: one more for each\nmore letter	Verg4, Verg5, Verg6: één extra voor\nelke extra letter
 Eq: the circle, in x and Y,\ne.g. x²+Y²-6x+4Y-12=0	Verg: de cirkel, in x en Y,\nbijv. x²+Y²-6x+4Y-12=0
 Eq: the equation, in x or θ,\ne.g. 2sin²x-sin x-1=0	Verg: de vergelijking, in x of θ,\nbijv. 2sin²x-sin x-1=0
@@ -8210,6 +8215,7 @@ Hess: Same Product	Hess: = producten
 Hess: Same Products	Hess: zelfde producten
 Hex, 4 bits a digit: %s	Hex, 4 bits per cijfer: %s
 Hexadecimal	Hexadecimaal
+Hide Hidden Files	Verberg verborgen
 Hide on Scroll	Weg bij scrollen
 High (ours)	Hoog
 High Contrast	Hoog contrast
@@ -8709,6 +8715,7 @@ Inside the group: %d!÷(%s) = %s	Binnen de groep: %d!÷(%s) = %s
 Inside the x values of the data: yes	Binnen de x-waarden van de gegevens: ja
 Inside, next to it	Binnen, ernaast
 Inside: a bowl or track. Outside:\non top of a sphere	Binnen: een kom of baan. Buiten:\nboven op een bol
+Install CASIO's OS from a computer	CASIO's OS installeren via een computer
 Install CG100+ again to repair it	Installeer CG100+ opnieuw ter reparatie
 Install CG100+ again with the	Installeer CG100+ opnieuw met de
 Installed, and ready to use	Geïnstalleerd en klaar
@@ -11454,6 +11461,7 @@ Not close, so not a good model	Niet dichtbij, dus geen goed model
 Not closed	Niet gesloten
 Not commutative	Niet commutatief
 Not connected	Niet samenhangend
+Not connected (cable)	Niet verbonden
 Not connected: %s can't be reached from %s	Niet samenhangend: %s is niet te bereiken vanaf %s
 Not cyclic	Niet cyclisch
 Not defined at %s	Niet gedefinieerd bij %s
@@ -11815,6 +11823,7 @@ Of those given only	Alleen van die gegeven zijn
 Of: a number, or px+q	Van: een getal, of px+q
 Of: a value (ln 2), or x\n(empty: x)	Van: een waarde (ln 2), of x\n(leeg: x)
 Off for	Uit gedurende
+Official software	Officiële software
 Offspring that live	Levende nakomelingen
 Offspring: %s	Nakomelingen: %s
 Old Calculations	Oude berekeningen
@@ -11845,6 +11854,7 @@ On its row: LEFT and RIGHT	Op de rij: LINKS en RECHTS
 On the 2nd line, %s=%s: %s=%s	Op de 2e lijn, %s=%s: %s=%s
 On the circle	Op de cirkel
 On the circle, centre O, radius ⑥0	Op de cirkel met middelpunt O en straal ⑥0
+On the computer, run	Start op de computer
 On the curve	Op de kromme
 On the curve: one angle	Op de kromme: één hoek
 On the edge of what it can reach	Op de rand van het bereik
@@ -12263,6 +12273,7 @@ Other θ	Andere θ
 Other: a second group, to\ncompare the two, in sentences	Ander: een tweede groep, om de\ntwee in zinnen te vergelijken
 Other: x and y	Andere: x en y
 Otherwise it has an inverse	Anders heeft ze een inverse
+Our software (faster)	Onze software (sneller)
 Out of (trials)	Van (pogingen)
 Out of the bowl, not back into it	De kom uit, niet terug erin
 Outcomes: %d×%d=%d	Uitkomsten: %d×%d=%d
@@ -13546,6 +13557,8 @@ Rearrange as y = mx + c	Herschrijf als y = mx + c
 Rearrange to the printed form	Herschik tot de gedrukte vorm
 Rearranged	Herschreven
 Rearranged to x is	Herschreven is x
+Receive	Ontvangen
+Receive PC screen	Pc-scherm ontvangen
 Received	Ontvangen
 Received %s, worked out %s: %s	Ontvangen %s, berekend %s: %s
 Received: the checksum sent	Ontvangen: de verstuurde controlesom
@@ -14236,6 +14249,7 @@ Shape: the one in the question\n(Other: its formulas in x and y)	Vorm: die uit d
 Shapes and Scale	Figuren en schaal
 Shapes with x	Figuren met x
 Share %d	Aandeel %d
+Share a screen with a computer	Een scherm delen met een computer
 Share in a Ratio	Verdelen in een verhouding
 Share in a Ratio (list)	Verdelen
 Share into boxes	Verdelen over dozen
@@ -14296,6 +14310,7 @@ Shown	Aangetoond
 Shown (below)	Aangetoond (hieronder)
 Shown if %s0	Aangetoond als %s0
 Shown: stationary there	Aangetoond: daar stationair
+Shows the computer's screen here	Toont hier het scherm van de computer
 Shuttle sort	Shuttlesort
 Shuttle: the next number moves back until it is in place. At most n(n - 1)/2 = %d comparisons	Shuttle: het volgende getal schuift terug tot het op zijn plaats staat. Hoogstens n(n - 1)/2 = %d vergelijkingen
 Side	Zijde
@@ -14367,9 +14382,9 @@ Simulation	Simulatie
 Simulation data is cleared	De simulatiegegevens worden gewist
 Simulation data is cleared\nContinue?	De simulatiegegevens worden gewist\nDoorgaan?
 Simulator	Simulator
-Simultaneous (Any)	Stelsel (willekeurig)
-Simultaneous (Any)  Equation	Stelsel (willekeurig)  Vergelijking
-Simultaneous: Any	Stelsel: willekeurig
+Simultaneous (Curves)	Stelsel (krommen)
+Simultaneous (Curves)  Equation	Stelsel (krommen)  Vergelijking
+Simultaneous Curves	Snijdende krommen
 Simultaneous Equations	Stelsel vergelijkingen
 Simultaneous: %s and %s	Samen oplossen: %s en %s
 Sine Rule	Sinusregel
@@ -14481,8 +14496,7 @@ Smallest size seen	Kleinste zichtbare maat
 Smooth	Vloeiend
 Smooth Cursor	Vloeiende cursor
 Smooth Cursor is off	Vloeiende cursor staat uit
-Smooth Text	Vloeiende tekst
-Smooth Text: notes, results in lines and this Help in smooth letters. There + and - change their size	Vloeiende tekst: notities, uitkomsten in regels en deze hulp in vloeiende letters. Daar wijzigen + en - de grootte
+Text Size: how large the letters of notes, results in lines and this Help are. There + and - change it too	Tekstgrootte: hoe groot de letters van notities, uitkomsten in regels en deze hulp zijn. Daar veranderen + en - die ook
 Smooth pulley, peg or ring	Gladde katrol, pen of ring
 Smooth pulley, peg, ring	Gladde katrol, pen, ring
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Gladde bollen: de stoot is langs de lijn door de centra, dus alleen de %s-delen veranderen
@@ -18050,7 +18064,7 @@ Units don't go in a list, matrix,\n∫, d/dx or Σ	Geen eenheden in een lijst, m
 Units in Calculate	Eenheden
 Units: %s	Eenheden: %s
 Unlimited Integers	Onbeperkte gehele getallen
-Unlimited Integers: whole numbers up to 2700 digits (1000!)	Onbeperkte gehele getallen: tot 2700 cijfers (1000!)
+Unlimited Integers: whole numbers up to 2700 digits (1000!). SHIFT FORMAT > Prime Factorization works on them too	Onbeperkte gehele getallen: tot 2700 cijfers (1000!). SHIFT FORMAT > Priemfactorisatie werkt er ook mee
 Unsigned	Zonder teken
 Unstable Node	Instabiele knoop
 Unstable Spiral	Instabiele spiraal
@@ -18526,6 +18540,7 @@ What Graphs Mean (list)	Grafieken lezen
 What Is ≥0	Wat is ≥0
 What P Means	Wat P betekent
 What a bond costs and what it earns	Wat een obligatie kost en opbrengt
+What a cable does on HOME	Wat een kabel doet op HOME
 What a constant means	Wat een constante betekent
 What a thing is worth as it gets old	Wat iets waard is naarmate het ouder wordt
 What do you study?	Wat studeert u?
@@ -22561,7 +22576,7 @@ yes: stop	ja: stop
 yes: the factors are equal	ja: de factoren zijn gelijk
 you get	u krijgt
 you pay	u betaalt
-you've got this, cutie	jij kunt dit, schatje
+you've got this, cutie <3	jij kunt dit, schatje <3
 younger	jonger
 y≥0, so e^y≥1: only the + sign	y≥0, dus e^y≥1: alleen het plusteken
 z = ⑥0 goes to w = ⑥1	z = ⑥0 gaat naar w = ⑥1
@@ -22820,6 +22835,268 @@ zsolve does z and z* equations.\nFor z to a power = w: EXE, a+bi	zsolve doet ver
 ⑥0≥0, so no solution	⑥0≥0, dus geen oplossing
 ⑥0④⑥1③ has the remainder ⑥2 on dividing by ⑥3	⑥0④⑥1③ heeft rest ⑥2 bij deling door ⑥3
 ⑥1 < ⑥0, so it slides first, without toppling	⑥1 < ⑥0, dus het glijdt eerst, zonder te kantelen
+Stored in y%d	Opgeslagen in y%d
+No calculation yet	Nog geen berekening
+Formulae  CATALOG	Formuleblad  CATALOG
+GCSE Formulae  CATALOG	GCSE Formuleblad  CATALOG
+Unit Circle  CATALOG	Eenheidscirkel  CATALOG
+Exact Values  CATALOG	Exacte waarden  CATALOG
+Physical Constants  CATALOG	Natuurconstanten  CATALOG
+eActivity > My files opens it;	eActivity > My files opent het;
+the "My files" folder: open Link, plug in	map "My files": open Link, sluit een kabel
+a cable, choose USB Flash, drag them in	aan, kies USB Flash, sleep ze erin
+Picture too big	Afbeelding te groot
+1. Exit CG100+ (TOOLS on HOME), then	1. Sluit CG100+ af (TOOLS op HOME) en
+    plug the USB cable into a computer	    sluit de USB-kabel aan op een computer
+No result yet	Nog geen resultaat
+Empty	Leeg
+EXE opens it	EXE opent het
+Empty: EXE opens it	Leeg: EXE opent het
+Full screen	Volledig scherm
+Lists	Lijsten
+Chart	Grafiek
+Type a note, or press TOOLS to add	Typ een notitie, of TOOLS voor
+a strip (an app inside this page) or	een strook (een app in deze pagina) of
+a picture. NEXTTAB starts a calculation	een afbeelding. NEXTTAB begint een som
+Page full	Pagina vol
+Storage full. The last save	Opslag vol. De laatste versie
+Page too big. The last save	Pagina te groot. De laatste versie
+is kept	blijft bewaard
+Already in a Notes strip	Al in een strook Notities
+Strip damaged	Strook beschadigd
+No pictures yet	Nog geen afbeeldingen
+SHIFT ×10 saves one of	SHIFT ×10 bewaart
+any screen	elk scherm
+Picture	Afbeelding
+Can't use this picture	Afbeelding niet bruikbaar
+Memo	Memo
+Memo List	Lijst met memo's
+Heading	Kop
+Bullet	Opsomming
+Text Style	Tekststijl
+Exact / Decimal	Exact / Decimaal
+Large Card	Grote kaart
+Small Card	Kleine kaart
+Move Up	Omhoog
+Move Down	Omlaag
+Line Above	Regel erboven
+Calculate All	Alles berekenen
+Page Title	Paginatitel
+Delete All Memos	Alle memo's wissen
+Page	Pagina
+Strip Title	Titel van de strook
+Delete all memos?	Alle memo's wissen?
+Stay	Blijven
+Leave without saving	Weg zonder opslaan
+Not saved. Leave?	Niet opgeslagen. Weg?
+New Page	Nieuwe pagina
+PC, notes	PC, notities
+Damaged	Beschadigd
+%d line, %d app	%d regel, %d app
+%d lines, %d app	%d regels, %d app
+%d lines, %d apps	%d regels, %d apps
+%d line	%d regel
+%d lines	%d regels
+All pages	Alle pagina's
+Search: %s	Zoeken: %r
+No title has this	Geen titel gevonden
+Not an eActivity page	Geen eActivity-pagina
+Open what is left	Open wat er nog is
+Page damaged	Pagina beschadigd
+nothing can be read	niets is leesbaar
+Storage full	Opslag vol
+Duplicate	Dupliceren
+Delete this page?	Deze pagina wissen?
+Delete the password in	Wis eerst het
+System first	wachtwoord in Systeem
+No graph is switched on	Geen grafiek ingeschakeld
+No graph yet	Nog geen grafiek
+This graph has no table	Deze grafiek heeft geen tabel
+Science	Wetenschap
+Open My Files	My Files openen
+Too many wrong passwords	Te veel foute wachtwoorden
+Wait %d:%d	Wacht %d:%d
+Wrong password	Fout wachtwoord
+Wrong code	Foute code
+Wrong password. %d tries left.	Fout. Nog %d pogingen.
+Wrong password. %d try left.	Fout. Nog %d poging.
+Wrong code. %d tries left.	Fout. Nog %d pogingen.
+Wrong code. %d try left.	Fout. Nog %d poging.
+Checking	Controleren
+Locked	Vergrendeld
+Enter password	Voer het wachtwoord in
+TOOLS: Forgot?	TOOLS: vergeten?
+Recovery Code	Herstelcode
+Type the 12 digits from your paper	Typ de 12 cijfers van uw papier
+Then you choose a new password	Daarna kiest u een nieuw wachtwoord
+Saving	Opslaan
+Write this on paper. It opens the lock	Schrijf dit op papier. Het opent het slot
+if you forget. It is shown only once	als u het vergeet. Het komt maar één keer
+I wrote it down	Opgeschreven
+Password On	Wachtwoord aan
+From now on, the calculator asks for it	Vanaf nu vraagt de rekenmachine erom
+every time you turn it on	telkens als u hem aanzet
+Start in CG100+ is now on and stays on	Starten in CG100+ staat aan en blijft aan
+while there is a password	zolang er een wachtwoord is
+The username was changed	De naam is gewijzigd
+outside CG100+	buiten CG100+
+4 digits	4 cijfers
+6 digits	6 cijfers
+8 digits	8 cijfers
+Custom (letters and digits)	Vrij (letters en cijfers)
+Type 4 digits	Typ 4 cijfers
+Type 6 digits	Typ 6 cijfers
+Type 8 digits	Typ 8 cijfers
+Type 4 to 16 letters or digits	Typ 4 tot 16 letters of cijfers
+Type it once more	Typ het nog een keer
+Next, you type it once more	Daarna typt u het nog een keer
+EXE when done	EXE als u klaar bent
+At least 4 letters or digits	Minstens 4 letters of cijfers
+They were not the same. Try again	Niet hetzelfde. Probeer opnieuw
+It could not be saved	Opslaan is mislukt
+Nothing was changed	Er is niets gewijzigd
+Password changed	Wachtwoord gewijzigd
+New Password	Nieuw wachtwoord
+Use Recovery Code	Herstelcode gebruiken
+Casio HOME (test build)	HOME van Casio (testversie)
+Forgot the Password?	Wachtwoord vergeten?
+The password's files were	De wachtwoordbestanden waren
+damaged, so the lock is	beschadigd: het slot is
+off. Set it again	uit. Stel het opnieuw in
+Change Password	Wachtwoord wijzigen
+New Recovery Code	Nieuwe herstelcode
+Delete Password	Wachtwoord wissen
+Create Password	Wachtwoord maken
+Delete the password?\nThen anyone can turn on\nand use the calculator	Wachtwoord wissen?\nDan kan iedereen de\nrekenmachine aanzetten en gebruiken
+Password deleted	Wachtwoord gewist
+On HOME: {Question}, near the end: [ALPHA] [7]	Op HOME: {Question}, bij het eind: [ALPHA] [7]
+{Periodic Table}: every element's data	{Periodic Table}: gegevens van elk element
+{eActivity}: your own notes and PDFs	{eActivity}: uw eigen notities en pdf's
+Algebra and Functions	Algebra en functies
+Sequences and Series	Rijen en reeksen
+Trigonometry	Goniometrie
+Differentiation	Differentiëren
+Circles and Vectors	Cirkels en vectoren
+Models and Iteration	Modellen en iteratie
+Distributions, Tests	Verdelingen, toetsen
+Data and Histograms	Data en histogrammen
+Forces and Moments	Krachten en momenten
+Further: Matrices, Planes	Verder: matrices, vlakken
+Further: Induction	Verder: inductie
+Further: Algebra and Series	Verder: algebra en reeksen
+Further: Curves, Surfaces	Verder: krommen, vlakken
+Further: Integration	Verder: integreren
+Further: Differential Eqns	Verder: diff.vergelijkingen
+Further: Number and Groups	Verder: getallen en groepen
+Further: Numerical Methods	Verder: numeriek
+Further: Distributions	Verder: verdelingen
+Further: Tests, Intervals	Verder: toetsen, intervallen
+Further: Correlation	Verder: correlatie
+Further: Momentum	Verder: impuls
+Further: Energy, Springs	Verder: energie, veren
+Further: Circles, Centres	Verder: cirkels, middelpunten
+Further: Forces and Motion	Verder: kracht en beweging
+Further: Discrete	Verder: discreet
+No sequence yet	Nog geen rij
+Password & Username	Wachtwoord en naam
+No data yet	Nog geen data
+All the values are the same	Alle waarden zijn gelijk
+%s needs %s too	%s heeft ook %s nodig
+Password/Username	Wachtwoord/Naam
+The password needs this	Het wachtwoord heeft dit nodig
+Delete it first	Wis het eerst
+Username	Gebruikersnaam
+Femboy (Gay)	Femboy (gay)
+Femboy (Gay) Dark	Femboy (gay) donker
+Infinitely Many	Oneindig veel
+No point found that fits all	Geen punt voldoet aan alle
+Type an equation, with	Typ een vergelijking, met
+More letters than equations:\ntype another equation	Meer letters dan vergelijkingen:\ntyp nog een vergelijking
+More solutions	Meer oplossingen
+There may be more solutions	Er kunnen meer oplossingen zijn
+Motion, Projectiles	Beweging, projectielen
+No password	Geen
+New Page (list)	Nieuw
+Factors (last one not split)	Factoren (laatste niet ontbonden)
+This picture is damaged	Deze afbeelding is beschadigd
+No pictures in My files	Geen afbeeldingen in My files
+Light has no background	Licht heeft geen achtergrond
+Choose another Theme to see it	Kies een ander thema om het te zien
+Picture Level	Fotoniveau
+Soft	Zacht
+The .py file goes first:	Het .py-bestand gaat voor:
+%d Bytes	%d bytes
+C++ Programming	C++-programmeren
+Vietnam school	Vietnamese school
+Top Bar	Bovenbalk
+Auto-Hide	Auto-verbergen
+See-Through	Doorzichtig
+a drawing	een tekening
+Next answer	Volgende antwoord
+Show them	Tonen
+Text with LaTeX	Tekst en LaTeX
+Text and LaTeX	Tekst en LaTeX
+Note Line	Notitieregel
+Drawing	Tekening
+Show Answers	Toon antwoorden
+Cover Answers	Dek antwoorden af
+Study	Studie
+There is no page	Er is geen pagina
+Greek	Grieks
+Maths	Wiskunde
+Sets and Logic	Verzamelingen en logica
+Arrows	Pijlen
+Raised and Lowered	Boven en onder de regel
+Drawing Words	Tekenwoorden
+Can't be read	Niet te lezen
+This can't be read:	Dit is niet te lezen:
+Insert	Invoegen
+Text	Tekst
+Numbered	Genummerd
+Tick	Vinkje
+Statement	Uitspraak
+Formula	Formule
+Formula: Given	Formule: gegeven
+Formula: Learn	Formule: leren
+Definition	Definitie
+Line Across	Horizontale lijn
+Small Gap	Kleine ruimte
+Table	Tabel
+Empty Drawing	Lege tekening
+Area under a Graph	Oppervlakte onder een grafiek
+Shapes and Names	Vormen en namen
+Curly Arrows	Gebogen pijlen
+Circuit	Schakeling
+Network	Netwerk
+Trace Table	Traceertabel
+Numbers to Change	Getallen om te wijzigen
+Step by Step	Stap voor stap
+Square Root	Vierkantswortel
+Other Root	Andere wortel
+Lowered	Index
+Integral with Limits	Integraal met grenzen
+Product	Product
+Logarithm	Logaritme
+Matrix	Matrix
+Column Vector	Kolomvector
+Determinant	Determinant
+Vector	Vector
+Bar over It	Streep erboven
+Dot over It	Punt erboven
+Two Dots over It	Twee punten erboven
+Words	Woorden
+Formula on Its Own Line	Formule op eigen regel
+Bold	Vet
+Link to a Page	Koppeling naar een pagina
+Link to a Form	Koppeling naar een formulier
+Something Moving	Iets dat beweegt
+Raised	Superscript
+Bullet Point	Opsommingsteken
+Absolute Value	Absolute waarde
+Symbols	Symbolen
+More Symbols	Meer symbolen
+More symbols	Meer symbolen
+Kind of Line	Soort regel
 Show Me	Laat zien
 Solid (Casio)	Dicht (Casio)
 Your Turn	Nu u
@@ -22918,7 +23195,6 @@ It comes back in %d days	Hij komt over %d dagen terug
 Learnt: it was right three times	Geleerd: drie keer goed
 Light Tint	Lichte tint
 That was all for today	Dat was alles voor vandaag
-Top Bar	Bovenbalk
 Exit CG100+ and open it again. If this comes back, repair it with Casio Unlocked	Sluit CG100+ af en open het opnieuw. Komt dit terug, herstel het dan met Casio Unlocked
 CG100+ was updated.	CG100+ is bijgewerkt.
 It starts again now.	Het start nu opnieuw.
@@ -22994,3 +23270,60 @@ Formulae: the formulae on pages 2 and 3 of every OCR MEI paper, what you must le
 MEI: Booklet	MEI: boekje
 One value has no standard\ndeviation: it divides by n-1	Eén waarde heeft geen standaard-\nafwijking: er wordt door n-1 gedeeld
 Sxx = Σ%s²-n×(mean of %s)² = %s-%s×%s² = %s	Sxx = Σ%s²-n×(gemiddelde van %s)² = %s-%s×%s² = %s
+Measure the calculator's	Meet eerst de TX
+TX first: 3.3 V at most.	: hoogstens 3.3 V.
+2.5 mm plug:	2.5 mm-stekker:
+Sleeve: GND	Schacht: GND
+Ring: calculator sends,	Ring: rekenmachine zendt,
+  1k to the box's RX	  1k naar RX van kastje
+Tip: calculator listens,	Punt: rekenmachine leest,
+  1k to the box's TX	  1k naar TX van kastje
+Pins: 0 to 3.3 V only	Pinnen: alleen 0 tot 3.3 V
+f(x)=   (x: the box's value)	f(x)=   (x: waarde kastje)
+Use x only	Gebruik alleen x
+Box disconnected	Kastje niet verbonden
+The points	De punten
+must differ	moeten verschillen
+Save the sensor	Sensor opslaan
+Other	Anders
+Type a name first	Typ eerst een naam
+Type f(x) first	Typ eerst f(x)
+Can't save	Opslaan lukt niet
+Check the name and storage	Kijk naam en geheugen na
+No data	Geen gegevens
+msec, /msec	ms, /ms
+sec, /sec	s, /s
+min, /min	min, /min
+hour, /hour	uur, /uur
+ Level	 Niveau
+ Direction	 Richting
+ Countdown	 Aftellen
+Set time of measurement	Meetduur instellen
+Set sampling frequency	Meetfrequentie instellen
+Set the start condition	Startvoorwaarde
+Set the measurement method	Meting instellen
+ AC  :Cancel	 AC  :Annuleren
+Counting down	Aftellen
+Too fast for the box	Te snel voor het kastje
+Lower the frequency	Verlaag de frequentie
+Too slow	Te langzaam
+Shorten the duration	Verkort de duur
+The box said no	Het kastje weigerde
+Measuring: %d s	Meten: %d s
+Connection lost	Verbinding verbroken
+[OK]: Sample %d of %d	[OK]: meting %d van %d
+Set the graph	Grafiek instellen
+Box: ESP32	Kastje: ESP32
+Box Channel	Kanaal kastje
+Sensor   :%s	Sensor   :%s
+Quantity :%s	Grootheid:%s
+Unit     :%s	Eenheid  :%s
+Box Ch.  :%d	Kanaal   :%d
+Box channel	Kanaal kastje
+No value to change	Geen waarde
+Box Version	Versie kastje
+Wiring	Bedrading
+Box      :ESP32	Kastje   :ESP32
+Protocol :2	Protocol :2
+Interval :%s ms	Interval  :%s ms
+First list [1~23]	Eerste lijst [1~23]

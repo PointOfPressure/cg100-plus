@@ -10,9 +10,11 @@ import os
 import random
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zlib
 import scratch
 from concurrent.futures import ThreadPoolExecutor
 
@@ -21,7 +23,7 @@ SIM = os.environ.get('SIM_BIN') or os.path.join(HERE, '..', 'sim', 'build', 'sim
 VERB = '-v' in sys.argv
 ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
 results = []
-SAFE = ['CG100P.CFG', 'CG100P.VAR', 'CG100P.LOG', 'CG100P.THM', 'CUSTART.BIN', 'CUHOOKS.BIN', 'CUKEYS.BIN', 'cu.bin', 'mpm.bin', 'CGOS.g3a', 'CGMATHS.CGP']
+SAFE = ['CG100P.CFG', 'CG100P.VAR', 'CG100P.LOG', 'CG100P.THM', 'CUSTART.BIN', 'CUHOOKS.BIN', 'CUKEYS.BIN', 'cu.bin', 'mpm.bin', 'CGOS.g3a', 'CGMATHS.CGP', 'EACT.g3a']
 
 
 def case(name, ok, detail=''):
@@ -47,7 +49,7 @@ class Store:
 
     def go(self, name, folder=''):
         """the keys from a folder's first row to name"""
-        there = [n for n in os.listdir(os.path.join(self.d, folder)) if n[0] not in '.@']
+        there = [n for n in os.listdir(os.path.join(self.d, folder)) if n[0] not in '.@']        # (hidden ones off)
         there.sort(key=lambda n: (not os.path.isdir(os.path.join(self.d, folder, n)), nat(n)))
         return 'DOWN ' * there.index(name)
 
@@ -160,6 +162,98 @@ def explorer():
     a('sort/size', FILES, SORT + '2 TOOLS TOOLS', {}, 'NOTES.TXT')
     a('plus-off/no-explorer', FILES, 'TOOLS', {}, 'Load', SIM_VANILLA='1')
     return out
+
+
+def hidden():
+    """Tools > Hide Hidden Files (the 10th row, key 0; on unless switched off), for names that start with a dot"""
+    out = []
+    a = lambda *x, **k: out.append((x, k))
+    HIDE = T + '0 '
+    H = {'.secret': b'sss', 'b.txt': b'b'}
+    a('hidden/not-listed', H, 'DEL 1', {'b.txt': None})
+    # (the lit name stays lit, so UP goes to .secret, which is listed first)
+    a('hidden/listed-and-deleted', H, HIDE + 'UP DEL 1', {'.secret': None})
+    a('hidden/switched-on-again', H, HIDE + HIDE + 'DEL 1', {'b.txt': None})
+    a('hidden/the-lit-name-stays-lit', {'.s': b's', 'a.txt': b'a', 'b.txt': b'b'}, 'DOWN ' + HIDE + 'DEL 1', {'b.txt': None})
+    a('hidden/only-hidden-ones-in-the-folder', {'.secret': b's'}, T + '3 DEL 1', {'.secret': None})        # (No Data: its third row)
+    a('hidden/copy', H, HIDE + 'UP ' + COPY + PASTE, {'.secret-2': b'sss'})
+    a('hidden/folder-with-one-is-deleted-once-listed', {'D/.x': b'h'}, HIDE + 'DEL 2', {'D/': 'gone', 'D/.x': None})
+    return out
+
+
+def kept():
+    """the choice is saved: still off when Memory is opened again"""
+    s = Store({'.secret': b'sss', 'b.txt': b'b'})
+    s.run(T + '0')
+    s.run('DEL 1')
+    case('hidden/the-choice-is-kept', not os.path.exists(s.d + '/.secret') and os.path.exists(s.d + '/b.txt'), os.listdir(s.d))
+    open(s.d + '/.secret', 'wb').write(b'sss')
+    s.run('TOOLS ' + '0')           # (on again, in another run)
+    s.run('DEL 1')
+    there = os.listdir(s.d)
+    case('hidden/switched-back-is-kept', '.secret' in there, there)
+    s.end()
+
+
+def names():
+    """lib/files.c's own check of a name, which the simulator has not: ".name" passes, "." and ".." do not"""
+    src = open(os.path.join(HERE, '..', '..', 'lib', 'files.c')).read()
+    code = src[src.index('static bool valid_83('):src.index('static bool valid_name(')]
+    cases = [('.secret', 1), ('D\\.x', 1), ('.d\\a.txt', 1), ('a.txt', 1), ('.', 0), ('..', 0), ('..\\a', 0), ('D\\..', 0)]
+    c = '#include <stdbool.h>\n#include <stdint.h>\n#include <stdio.h>\n#include <string.h>\n#define FILE_NAME_MAX 40\n' + code + 'int main(void) {\n' + ''.join(
+        'printf("%%d", valid_path("%s", false));\n' % n.replace('\\', '\\\\') for n, _ in cases) + 'return 0; }\n'
+    d = tempfile.mkdtemp(prefix='memn')
+    open(d + '/n.c', 'w').write(c)
+    subprocess.run(['gcc', '-o', d + '/n', d + '/n.c'], check=True)
+    got = subprocess.run([d + '/n'], capture_output=True, text=True).stdout
+    case('hidden/names-lib-takes', got == ''.join(str(w) for _, w in cases), got)
+    shutil.rmtree(d)
+
+
+def view():
+    """OK on a Main Memory entry (memview.c): what it holds, read only. CG100P.VAR as vars.c writes it (little endian here)"""
+    def rec(tag, idx, data):
+        return struct.pack('<BBI', tag, idx, len(data)) + data
+
+    def lst(n, vals):
+        return rec(2, n, struct.pack('<H18s', len(vals), b'') + struct.pack('<%dd' % len(vals), *vals))
+    cols, rows = 6, 9
+    body = (rec(1, 0, struct.pack('<ddBB', 3.25, 0.0, 0, 0)) + lst(0, [7.5 + i for i in range(20)]) + lst(2, [9])
+            + rec(4, 0, struct.pack('<HH%dd' % (rows * cols), rows, cols, *[100 * r + c for r in range(rows) for c in range(cols)])))
+    var = b'CGVR' + struct.pack('<HHII', 1, 16, len(body), zlib.adler32(body)) + body
+    # (the rows: ALPHA MEM, LISTFILE, MAT_VCT, SETUP)
+    def look(name, keys, want, absent=(), app='memory', **env):
+        d = tempfile.mkdtemp(prefix='memv')
+        open(d + '/CG100P.VAR', 'wb').write(var)
+        e = dict(os.environ, SIM_APP=app, SIM_STORE=d, SIM_TEXTLOG='1')
+        for k in ('SIM_VANILLA', 'SIM_THEME', 'SIM_FULL'):
+            e.pop(k, None)
+        e.update(env)
+        r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=300)
+        page = r.stderr.decode('latin-1').split('KEY ')[-1]        # (what the last key drew)
+        shown = [t.split(' ', 3)[-1].rstrip() for t in page.split('\n') if t.startswith('TEXT ')]
+        ok = r.returncode == 0 and all(w in shown for w in want) and not any(a in shown for a in absent)
+        case('view/' + name, ok, shown)
+        kept = open(d + '/CG100P.VAR', 'rb').read()
+        case('view/' + name + '/nothing-written', kept == var)
+        shutil.rmtree(d)
+    look('alpha', 'OK', ['ALPHA MEM', 'A', '3.25'])
+    look('list', 'DOWN OK OK', ['LIST 1', '7.5', '13.5'], ['14.5'])
+    look('list-scrolled', 'DOWN OK OK PGDOWN', ['14.5', '20.5'], ['7.5'])
+    look('list-file', 'DOWN OK DOWN DOWN OK', ['LISTFILE 1', 'LIST 1', '20', 'LIST 3'])
+    look('matrix', 'DOWN DOWN OK OK', ['MAT A', '503', '1', '4'], ['504'])
+    look('matrix-right', 'DOWN DOWN OK OK RIGHT RIGHT RIGHT', ['505', '6'], ['501'])
+    look('setup', 'DOWN DOWN DOWN OK', ['SETUP', 'Angle', 'Complex Mode'])
+    look('back', 'DOWN OK OK BACK', ['Main Memory', 'LIST 1'])
+    d = tempfile.mkdtemp(prefix='memv')             # (Calculate's history is the SYSTEM entry)
+    e = dict(os.environ, SIM_APP='calc', SIM_STORE=d, SIM_TEXTLOG='1')
+    e.pop('SIM_VANILLA', None)
+    subprocess.run([SIM, '1', 'PLUS', '2', 'EXE', 'HOME'], env=e, capture_output=True, timeout=300)
+    r = subprocess.run([SIM, 'UP', 'OK'], env=dict(e, SIM_APP='memory'), capture_output=True, timeout=300)
+    page = r.stderr.decode('latin-1').split('KEY ')[-1]
+    case('view/history', ' SYSTEM' in page and ' 1+2' in page and re.search(r'TEXT \d+ \d+ 3\n', page), page)
+    shutil.rmtree(d)
+    look('plus-off', 'DOWN DOWN DOWN OK', ['Main Memory'], ['Angle'], SIM_VANILLA='1')
 
 
 def protected():
@@ -336,7 +430,7 @@ def held():
 
 
 def main():
-    todo = [(check, x, k) for x, k in explorer() + protected() + editor()] + [(drafts, (), {}), (cuts, (), {}), (as_casio, (), {}), (held, (), {})]
+    todo = [(check, x, k) for x, k in explorer() + hidden() + protected() + editor()] + [(kept, (), {}), (names, (), {}), (drafts, (), {}), (cuts, (), {}), (as_casio, (), {}), (held, (), {}), (view, (), {})]
     if ONLY:
         todo = [t for t in todo if any(o in (t[1][0] if t[1] else t[0].__name__) for o in ONLY)]
     with ThreadPoolExecutor(6) as ex:

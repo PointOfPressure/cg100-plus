@@ -101,7 +101,7 @@ r = sim(GT + 'XTT CATALOG 1 CATALOG 2 CATALOG DOWN DOWN EXE SQUARE')
 check("dialog: picked signs go in at the cursor: A'*/E", "A'*/E" in texts(r[2]), texts(r[2])[-4:])
 
 #--- 3. messages --------------------------------------------------------------------------------
-for w, whole, tail in (('PMCC', 'r is -1 to 1 only; r>0: rise, r<0: fall', 'fall'), ('GIVEN', None, 'B'), ('INTERQUARTILE', 'Statistics: data in List 1, Results:', 'Results:')):
+for w, whole, tail in (('PMCC', 'r is -1 to 1 only; r>0: rise, r<0: fall', 'r<0: fall'), ('GIVEN', None, 'in B'), ('INTERQUARTILE', 'Statistics: data in List 1, Results:', 'Results:')):
     r = sim(search(w))
     l = [t for x, y, t in rows(r[2]) if x == 72]
     check('message: %s: its long line goes on in the next' % w, l and whole not in l and tail in l, l)
@@ -141,7 +141,7 @@ same = [    # (name, keys with PGDOWN / PGUP, the same place by arrows)
     ('Reset', 'TAN EXE PGDOWN PGDOWN EXE', 'TAN EXE UP EXE'),
     ('Theme', 'TAN DOWN DOWN DOWN DOWN EXE DOWN EXE UP PGDOWN', 'TAN DOWN DOWN DOWN DOWN EXE DOWN EXE UP' + ' DOWN' * 6),
     ('Main Memory', 'COS PGDOWN', 'COS DOWN'),
-    ('Database', 'SQRT PGDOWN PGDOWN PGDOWN EXE', 'SQRT UP EXE'),
+    ('Formulae', '1 CATALOG FRAC PGDOWN PGDOWN EXE', '1 CATALOG FRAC UP EXE'),
 ]
 for n, k, l in same:
     a, b, c = sim(k), sim(l), sim(k.replace('PGDOWN', '').replace('PGUP', ''))
@@ -161,7 +161,7 @@ for n, base in (('Equation', '2 EXE EXE 3 EXE LEFT'), ('Distribution', '3 EXE DO
 d = os.path.join(tmp, 'files')
 os.makedirs(os.path.join(d, 'My files'))
 open(os.path.join(d, 'My files', 'Roots.txt'), 'w', encoding='utf-8').write('\u221a3 \u2248 \u222b \u03a3 \u0394 \u221e \u2192\n\u03b1 \u03b2 \u03bb \u03bc \u03c3\n')
-r = sim('SQRT DOWN DOWN EXE EXE', SIM_STORE=d)
+r = sim('CATALOG 7 MINUS OK EXE', SIM_STORE=d)
 tx = ' '.join(texts(r[2]))
 check('files: a page with roots, sums and Greek letters: none is ?', '3' in tx and '?' not in tx, texts(r[2])[-6:])
 check('files: they are the OS\'s own signs', '\x863' in tx.replace('\\x86', '\x86'), texts(r[2])[-6:])

@@ -146,12 +146,13 @@ bool dm_there(void);                                    /* (core) both parts are
 int cs_count(void);
 char const *cs_subject(int i);                          /* "Computer Science" or "Discrete" */
 char const *cs_name(int i, char const **keys);
+bool cs_is_cpp(int i);                                   /* (core) a C++ page (cs_cpp.c) */
 bool cs_term(char const *q);                              /* HOME's search: words that mean nothing in A-level Maths (small letters): the tools go first */
 bool cs_run(void);                                      /* its icon on HOME; true: HOME was pressed */
 bool cs_open_any(int i);                                /* (core) HOME's search: the i-th of all the tools, Discrete's behind Computer Science's */
 bool cs_open_tool(int i);                               /* the i-th of Computer Science's */
 bool cs_open_at(int i, int line);                       /* V200SUBJSEARCH: a page of facts, from that line of its text on */
-int cs_facts_n(void);                                   /* (core) how many pages of facts */
+int cs_facts_n(void);                                   /* (core) how many pages with nothing to fill in: facts, C++ */
 int cs_facts_first(void);                               /* (core) the number of the first of those */
 bool cs_numbers(void (*behind)(void));                  /* Base-N > TOOLS: the number tools as a popup */
 bool cs_harness(void);                                  /* tests: SIM_CSTOOL="name" or "name;value;value..." */

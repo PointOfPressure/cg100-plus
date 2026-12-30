@@ -12,7 +12,7 @@ with are in tests/v101probsim_ref/anim, as its other references); the sprites in
 are what CG100+ draws, the same way assets/ps_icons.png is cut from the OS.
 Timing: every capture is -raw -key-ms 10 with a shot every 10 ms after NEXTTAB: shot i is 20 + 10 i ms
 after the key, so a frame first seen at shot i started at 15 + 10 i (to 5 ms)."""
-import os, sys, json, glob, subprocess
+import os, re, sys, json, glob, subprocess
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

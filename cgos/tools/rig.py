@@ -436,7 +436,7 @@ def parts_of(path, data):
     folder, name = os.path.split(os.path.abspath(path))
     kind = re.match(r"CGOS-(\w+)\.g3a$", name)
     for d in (path[:-4] + ".parts", os.path.join(folder, "parts-" + kind.group(1)) if kind else folder):
-        found = [(f, open(os.path.join(d, f), "rb").read()) for f in sorted(os.listdir(d)) if re.match(r"CG\w*\.CGP$", f)] if os.path.isdir(d) else []
+        found = [(f, open(os.path.join(d, f), "rb").read()) for f in sorted(os.listdir(d)) if re.match(r"\.?CG\w*\.CGP$", f)] if os.path.isdir(d) else []
         found = [(f, b) for f, b in found if b[16:24] == m.group(1)]
         if found:
             return found

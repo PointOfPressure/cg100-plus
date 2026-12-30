@@ -3,7 +3,6 @@
 
 blit   the status bars' and icons' drawing (blit.c, only in the calculator's build) puts the pixels a plain loop puts
 picture  My files' pictures (cudb.c draw_page) are the ones a loop over their pixels draws
-letters  the smooth letters (rfont_draw.h) are the ones a loop over their pixels draws
 num    a number's text (eval.c ev_num_text) is the text the plain way gives, for millions of numbers
 double  the calculator's own x, /, +, - and comparisons of doubles (softdf.S) give libgcc's bits, on the toolchain's simulator of the
        processor (DOUBLES=5000000: that many pairs, eight times over; needs the toolchain)
@@ -17,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 SIM = os.path.join(HERE, '../sim/build/sim')
 V = '-v' in sys.argv
-PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['blit', 'picture', 'letters', 'num', 'double', 'value', 'emu']
+PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['blit', 'picture', 'num', 'double', 'value', 'emu']
 passed = total = 0
 
 
@@ -51,10 +50,6 @@ if 'blit' in PARTS:
 if 'picture' in PARTS:
     r, o = compiled('v103perf_pic.c')
     check('picture: 6,000 pictures at any scale, as pixel by pixel', r == 0 and ' 0 wrong' in o and 'runtime' not in o, o)
-if 'letters' in PARTS:
-    for z in ('small', 'normal', 'large'):
-        r, o = compiled('v103perf_rfont.c', '-I../sim', '-DFONT="../src/readfont_%s.h"' % z)
-        check('letters: %s, as pixel by pixel' % z, r == 0 and ' 0 wrong' in o and 'runtime' not in o, o)
 if 'num' in PARTS:
     r, o = compiled('v103perf_num.c')
     check('num: 3,000,000 numbers as the plain way writes them', r == 0 and ' 0 wrong' in o and 'runtime' not in o, o)

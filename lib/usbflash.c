@@ -342,8 +342,8 @@ bool cg_usb_session(cg_usb_kind_t kind)
 {
     usb_os_t const *o = known();
     static char const *const began[] = { "Casio: USB Flash", "Casio: OS Update" }, *const ended[] = { "USB Flash ended", "OS Update ended" };
-    if(cg_files_sandbox || !o || (kind != CG_USB_FLASH && kind != CG_USB_UPDATE && kind != CG_USB_RECEIVER)) return false;
-    if(kind == CG_USB_RECEIVER) return cg_screen_start();       /* none of Casio's code: it goes on beside the add-in */
+    if(cg_files_sandbox || !o || (kind != CG_USB_FLASH && kind != CG_USB_UPDATE && kind != CG_USB_RECEIVER && kind != CG_USB_VIEWER)) return false;
+    if(kind == CG_USB_RECEIVER || kind == CG_USB_VIEWER) return cg_screen_start(kind == CG_USB_VIEWER);       /* none of Casio's code: it goes on beside the add-in */
     own_t w;
     bool const own = own_make(&w, o, kind);         /* V210USBSCREENS: with the add-in's pages, or Casio's */
     uint32_t f = own ? w.ask : kind == CG_USB_FLASH ? flash_only(o) : o->update, run = 0;

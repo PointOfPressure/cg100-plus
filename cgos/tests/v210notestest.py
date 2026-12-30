@@ -92,7 +92,7 @@ for (f, want), got in zip(DRAWN, drawn([f for f, _ in DRAWN])):
     check('3. drawn as written: ' + f, got.split('\t')[0] == want, got)
 #    V210TYPESET: the page of a note. '=' is two bars, 17 wide in TeX's large letters (V210TEX), 14 in Casio's: where they stand on the picture
 def grey(p): return Image.open(io.BytesIO(p)).convert('L')
-def equals(im, wide=17):
+def equals(im, wide=14):
     px, w, h = im.load(), im.width, im.height
     ink = lambda x, y: 0 <= x < w and y < h and px[x, y] < 128
     bar = lambda x, y: all(ink(x + i, y) for i in range(wide)) and not ink(x - 1, y) and not ink(x + wide, y)
@@ -106,8 +106,6 @@ STEPS = '$$y+1=(x-1)^2+2$$\n$$=x^2-2x+3$$\n1. Words between two steps\n$$=3$$\n'
 _, shot_at, _ = page(STEPS)
 xs = [x for _, x in equals(shot_at(0))]
 check('3. steps: three = signs in one column', len(xs) == 3 and len(set(xs)) == 1, xs)
-xs = [x for _, x in equals(shot_at(0, SIM_SMOOTHTEXT='0'), 14)]
-check("3. steps: ... in Casio's letters too", len(xs) == 3 and len(set(xs)) == 1, xs)
 _, shot_at, _ = page(STEPS.replace('1. Words', '## Words'))
 xs = [x for _, x in equals(shot_at(0))]
 check('3. steps: a heading ends the column', len(xs) == 3 and xs[0] == xs[1] != xs[2], xs)
@@ -174,6 +172,7 @@ def block(body, **e):
     p = os.path.join(tempfile.mkdtemp(), 't.txt')
     open(p, 'w', encoding='utf-8').write(body)
     return int(re.search(r'^BLOCK .* h (\d+)', notes.sim(p, 't', '-1', e).stderr.decode('utf-8', 'replace'), re.M)[1]), notes.sim(p, 't', '0', dict(e, SIM_TEXTLOG='1')).stderr.decode('latin-1')
+check('3. a shape without corners and words far away stop nothing', block('```fig 60\npoly\ntext 9e9 -9e9 "x"\nbox 10 10 20 20\n```\n')[0] > 0)
 B = '| Against time | Gradient | Area |\n|---|---|---|\n| displacement | velocity | nothing useful |\n| velocity | acceleration | displacement |\n'
 check('3. a table with bold words is no higher', block(B)[0] == block(re.sub('(velocity|acceleration)', r'**\1**', B))[0], (block(B)[0], block(re.sub('(velocity|acceleration)', r'**\1**', B))[0]))
 W5 = ['Wonderfully', 'Extraordinarily', 'Characteristics', 'Thermodynamics', 'Electromagnetic']
@@ -181,7 +180,8 @@ check('3. a table alone is no empty note', 'empty' not in block(B)[1], block(B)[
 for size in '012':
     l = [(int(x), int(y), t) for x, y, t in re.findall(r'^TEXT (-?\d+) (-?\d+) (.*)$', block('| %s |\n| a | b | c | d | e |\n' % ' | '.join(W5), SIM_TEXTSIZE=size)[1], re.M)]
     cols = sorted({x for x, y, t in l if t in list('abcde')})
-    got = [''.join(t for _, t in sorted((y, t) for x, y, t in l if x == c and t not in list('abcde'))) for c in cols]
+    last = max(y for x, y, t in l if t in list('abcde'))                  # (a word's end can be one letter too)
+    got = [''.join(t for _, t in sorted((y, t) for x, y, t in l if x == c and y < last)) for c in cols]
     check('3. a table too wide has all its words, size ' + size, got == W5 and cols[-1] < 340, (cols, got))
 p = os.path.join(tempfile.mkdtemp(), 'maths')
 os.mkdir(p)
@@ -247,8 +247,8 @@ kinds = [n for n in notes.names()['solve'] if 'inomial' in n]
 if kinds: put(src, 'maths/a.md', open(src + '/maths/a.md', encoding='utf-8').read().replace('solve:Binomial Expansion', 'solve:' + kinds[0]))
 with contextlib.redirect_stdout(io.StringIO()): notes.build(out, [src], False)
 files = sorted(os.listdir(out))
-check('5. a file a subject', files == ['CGNCS.CGP', 'CGNMATHS.CGP', 'CGNPHYS.CGP'], files)
-raw = open(out + '/CGNPHYS.CGP', 'rb').read()
+check('5. a file a subject', files == ['.CGNCS.CGP', '.CGNMATHS.CGP', '.CGNPHYS.CGP'], files)
+raw = open(out + '/.CGNPHYS.CGP', 'rb').read()
 check('5. its head', raw[:8] == b'CGPARTS\1' and raw[16:24] == b'CGNOTE_1' and int.from_bytes(raw[8:12], 'big') == len(raw))
 
 
@@ -349,10 +349,10 @@ for name, at, k in (('index', 160 + z // 2, 'OK'), ('text', len(raw) - 9, 'OK OK
     shutil.copytree(out, bad + '/' + name)
     b = bytearray(raw)
     b[at] ^= 0x41
-    open(bad + '/' + name + '/CGNPHYS.CGP', 'wb').write(b)
+    open(bad + '/' + name + '/.CGNPHYS.CGP', 'wb').write(b)
     r = Run(P, k, bad + '/' + name, **M)
     check('7. damaged: ' + name, r.rc == 0 and "Can't open" in r.all, (r.rc, r.all))
-open(bad + '/index/CGNPHYS.CGP', 'wb').write(raw[:len(raw) // 2])
+open(bad + '/index/.CGNPHYS.CGP', 'wb').write(raw[:len(raw) // 2])
 r = Run(P, 'OK DOWN OK OK', bad + '/index', **M)
 check('7. cut off', r.rc == 0 and r.png[:2] == b'P6', r.rc)
 check('7. damaged: HOME\'s search goes on', Run('os', 'CATALOG ' + T('quark'), bad + '/mark', **M).rc == 0)

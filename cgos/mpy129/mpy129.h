@@ -43,6 +43,7 @@ enum { PYFS_FILE = 1, PYFS_FOLDER = 2 };
 #define PYFS_STOPPED (-1001)            /* AC came while it was written: the old file is there, whole */
 #define PYFS_PROTECTED (-1000)          /* CG100+'s own file, the password's or the OS's */
 #define MPY_FS_KEY 96
+extern char mpy129_cwd[MPY_FS_KEY];              /* os.chdir's folder (modfiles.c) */
 bool mpy_fs_key(char const *path, char out[MPY_FS_KEY]);         /* the path in its one spelling ("data\\a.csv") */
 bool mpy_fs_closed(char const *path);                           /* not for scripts: PYFS_PROTECTED */
 int mpy_fs_stat(char const *path, int *size);                   /* PYFS_FILE, PYFS_FOLDER */

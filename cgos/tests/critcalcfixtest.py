@@ -8,6 +8,7 @@
    the key, {KEY KEY} keys by name, "word" searched letters. d: that many DOWNs after them, every frame read."""
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
+from catpick import PICK
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 src = open('v200aqamathstest.py').read()
 exec(src[src.index('LET = dict'):src.index('def run(')])
@@ -17,10 +18,9 @@ PNG = sys.argv[sys.argv.index('--png') + 1] if '--png' in sys.argv else None
 ONLY = [a for a in sys.argv[1:] if not a.startswith('-') and a != PNG]
 flat = lambda s: re.sub(r'[\s|]+|\(empty[^)]*\)', '', s)          # (a Working's fractions and digits come in pieces)
 
-SOLVE, TRIG, SIMULT, PARTF, BINOM = ['1{CATALOG SQUARE}%d' % n for n in (4, 5, 6, 7)] + ['1{CATALOG EXP}3']
-SIGNC = '1{CATALOG EXP}' + '_' * 19 + ';'
+SOLVE, TRIG, SIMULT, PARTF, BINOM, SIGNC = ['1{%s}' % ' '.join(PICK[n].split()) for n in ('solve', 'trigsolve', 'simult', 'partfrac', 'binomial', 'signchange')]
 CMD = lambda w: '1{SHIFT CATALOG}"%s";' % w
-WORK = '{TOOLS}5'
+WORK = '{TOOLS}4'
 RAD = '1{SETTINGS}{OK}_{OK}{BACK}'
 # (name, keys, DOWNs, what must be there, what must not; env)
 JOBS = [
@@ -63,7 +63,7 @@ JOBS = [
     ('10 sin( as before', '1s30);', 0, ['sin(30)', '0.5'], ['ERROR']),
     # 11, 12: v200ux
     ('11 Old Calculations by its letter', '1{SETTINGS EXP}', 0, ['Old Calculations', 'Work Out Again'], []),
-    ('12 no Working', '12+3;{TOOLS}5', 0, ['No working for this answer'], []),
+    ('12 no Working', '12+3;' + WORK, 0, ['No working for this answer'], []),
     # 13. a change taken back after EXE
     ('13 SHIFT BACK after EXE', '12+3;{UP}{UP}<{DEL}8;{SHIFT BACK}', 0, ['2+3', '5'], ['2+8']),
     ('13 SHIFT OK changes it again', '12+3;{UP}{UP}<{DEL}8;{SHIFT BACK}{SHIFT OK}', 0, ['2+8', '10'], ['2+3']),

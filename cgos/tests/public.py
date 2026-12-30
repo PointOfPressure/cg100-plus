@@ -89,7 +89,7 @@ def copy(to):
     subprocess.run(git + ['init', '-q'], check=True)
     subprocess.run(git + ['add', '-A'], check=True)
     subprocess.run(git + ['commit', '-qm', 'copy'], check=True)
-    for p in ['sim/build', 'CGOS.g3a', 'parts.json'] + [os.path.relpath(p, ROOT + '/cgos') for p in glob.glob(ROOT + '/cgos/CG*.CGP')]:
+    for p in ['sim/build', 'CGOS.g3a', 'parts.json'] + [os.path.relpath(p, ROOT + '/cgos') for p in glob.glob(ROOT + '/cgos/.CG*.CGP')]:
         a, b = ROOT + '/cgos/' + p, to + '/cgos/' + p
         if os.path.isdir(a): shutil.copytree(a, b, symlinks=True, ignore=shutil.ignore_patterns('sim-giac', 'giac_host.o', 'objg'))      # (GitHub has no giac)
         elif os.path.exists(a): shutil.copy2(a, b)
@@ -108,7 +108,7 @@ def python_path():
 
 def suites_in(tests, names, tmp):
     """runs them in that tests folder; {suite: what came out}"""
-    env = {k: v for k, v in os.environ.items() if not k.startswith(('CG', 'SIM_', 'GIT_', 'SCORE_', 'PYTHON'))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(('CG', 'SIM_', 'GIT_', 'SCORE_', 'PYTHON')) or k in ('CG_SLOT', 'CG_CPU', 'CG_CPUS', 'CG_SUITES', 'CG_CACHE', 'CG_NO_CCACHE')}
     for d in ('home', 't'): os.makedirs(tmp + '/' + d, exist_ok=True)
     # the settings run.sh gives the suites, from there: what passes there and not here is then the image's doing, not a setting's (V210GHRED)
     env.update(re.findall(r'^export (SIM_\w+)=(\S+)', open(tests + '/run.sh').read(), re.M))

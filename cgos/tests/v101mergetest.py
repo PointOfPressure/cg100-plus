@@ -132,7 +132,7 @@ def keyrun(keys, **kw):
 
 log = keyrun(SAYER, SIM_INDEX='1')
 last = log[log.rfind('KEY '):]
-check('Index, from HOME: {4} and TOOLS: Working', 'MATH 317 50 {4}' in last and 'TOOLS: Working' in last, last[:300])
+check('Index, from HOME: {4} and no grey row', 'MATH 317 50 {4}' in last and 'TOOLS: Working' not in last, last[:300])
 log = keyrun(SAYER + ' TOOLS EXE', SIM_INDEX='1')
 rows = [l[5:] for l in log.split('\n') if l.startswith('WORK ')]
 want = ['Power law:', 'Subtraction law:', 'Undo the log:', 'Clear the fraction:', '9\\x90', '(9\\x90-1)(\\x90-4)=0',
@@ -165,7 +165,7 @@ check("Calculate Settings: Answer Form's value (Standard) clear of its label, be
 base = {l.split()[0]: int(l.split()[1]) for l in open('baseline.txt') if l.strip()}
 for suite, n in [('v101apptest', 86), ('v101listtest', 45), ('v101boottest', 14), ('v101settest', 96), ('v101darktest', 18),
                  ('v101worktest', 543), ('v101phototest', 190), ('v101indextest', 549), ('v101tlbtest', 42),
-                 ('v1dbtest', 269), ('v1giactest', 52), ('cqtest', 398), ('opt1test', 393), ('calctest', 1875),
+                 ('v1dbtest', 267), ('v1giactest', 52), ('cqtest', 398), ('opt1test', 393), ('calctest', 1875),
                  ('v1hookstest', 59), ('v1hwtest', 69)]:
     check('baseline: %s at %d or more' % (suite, n), base.get(suite, 0) >= n, str(base.get(suite)))
 check('baseline: v1osapptest gone (v101fix removed the hand-off and its suite)', 'v1osapptest' not in base

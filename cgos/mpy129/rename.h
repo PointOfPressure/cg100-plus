@@ -192,6 +192,7 @@
 #define mp_emit_common_get_id_for_modification p29_mp_emit_common_get_id_for_modification
 #define mp_emit_common_id_op p29_mp_emit_common_id_op
 #define mp_emit_common_use_const_obj p29_mp_emit_common_use_const_obj
+#define mp_emit_common_use_qstr p29_mp_emit_common_use_qstr
 #define mp_emit_glue_assign_bytecode p29_mp_emit_glue_assign_bytecode
 #define mp_emit_glue_new_raw_code p29_mp_emit_glue_new_raw_code
 #define mp_encode_uint p29_mp_encode_uint
@@ -239,6 +240,7 @@
 #define mp_map_lookup p29_mp_map_lookup
 #define mp_math_isclose_obj p29_mp_math_isclose_obj
 #define mp_module___main__ p29_mp_module___main__
+#define mp_module__json p29_mp_module__json
 #define mp_module_array p29_mp_module_array
 #define mp_module_binascii p29_mp_module_binascii
 #define mp_module_builtins p29_mp_module_builtins
@@ -251,7 +253,6 @@
 #define mp_module_get_builtin p29_mp_module_get_builtin
 #define mp_module_heapq p29_mp_module_heapq
 #define mp_module_io p29_mp_module_io
-#define mp_module_json p29_mp_module_json
 #define mp_module_math p29_mp_module_math
 #define mp_module_random p29_mp_module_random
 #define mp_module_re p29_mp_module_re
@@ -448,6 +449,7 @@
 #define mp_raise_msg_varg p29_mp_raise_msg_varg
 #define mp_raise_recursion_depth p29_mp_raise_recursion_depth
 #define mp_raise_type_arg p29_mp_raise_type_arg
+#define mp_raw_code_load_file p29_mp_raw_code_load_file
 #define mp_reader_new_mem p29_mp_reader_new_mem
 #define mp_reader_try_read_rom p29_mp_reader_try_read_rom
 #define mp_resume p29_mp_resume
@@ -476,7 +478,6 @@
 #define mp_store_attr p29_mp_store_attr
 #define mp_store_global p29_mp_store_global
 #define mp_store_name p29_mp_store_name
-#define mp_str_print_json p29_mp_str_print_json
 #define mp_str_print_quoted p29_mp_str_print_quoted
 #define mp_stream___exit___obj p29_mp_stream___exit___obj
 #define mp_stream_close p29_mp_stream_close
@@ -550,6 +551,7 @@
 #define mp_type_bytearray p29_mp_type_bytearray
 #define mp_type_bytes p29_mp_type_bytes
 #define mp_type_bytesio p29_mp_type_bytesio
+#define mp_type_cell p29_mp_type_cell
 #define mp_type_classmethod p29_mp_type_classmethod
 #define mp_type_closure p29_mp_type_closure
 #define mp_type_code p29_mp_type_code

@@ -163,9 +163,8 @@ Q = [
  ('CORR', 2, ['0.6', '20', '#1', '5', ''], ['0.3783']), ('CORR', 2, ['0.6', '', '#1', '5', '0.378'], ['0.378']),
 ]
 def key(t, b): n = 'XS_' + t; return n + '/edx' if b and n + '/edx' in SRC else n
-def path(t, b):
-    here = [n for n in TYPES if not b or n not in HID]       # (HID: lettertest.py's, the types Edexcel's list leaves out)
-    return ['HOME', 'CATALOG'] + word('question') + ['EXE'] + ['DOWN'] * here.index('XS_' + t) + ['EXE']
+def path(t, b, again=False):
+    return quest_keys('XS_' + t, b, again)
 def rows(t, b, vals, more=('NEXTTAB',), store=''): return play(path(t, b) + fill(vals) + list(more), b, store)[0]
 def shows(text, w):
     if isinstance(w, str): return (w[1:] not in text) if w[:1] == '!' else w in text
@@ -206,14 +205,20 @@ for w, a, e in (('venn diagram', 'Venn Diagram: Three Sets', 'Venn Diagram  Ques
     for b, want in ((0, a), (1, e)):
         r = find(w, b)
         check('%s "%s"' % (('aqa', 'edx')[b], w), any(want in x for x in r) if want else all(a not in x for x in r), str(r))
-for b in (0, 1):                            # one row for one task: no name twice in Solve a Question's list
-    names = [t for t in play(['HOME', 'CATALOG'] + word('question') + ['EXE'] + ['DOWN'] * 170, b)[0]]
-    names = [t for t in names if len(t) > 5]
+for b in (0, 1):                            # one row for one task: no name twice in Question's topics
+    names = []
+    for i, (n, ts) in enumerate(quest_topics(b)):
+        if len(ts) < 2: continue            # (its one type opens at once: no row)
+        seen = play(['HOME', 'ALPHA', '7'] + ['DOWN'] * i + ['OK'], b)[0]
+        title = n.replace('Further: ', '')
+        rows_ = [t for t in seen if t not in (title, 'Setup', 'Type')] + ['Complex Numbers'] * (title == 'Complex Numbers')      # (a type of that name is in it: seen has a text once)
+        check('%s: %s: a row for each type' % (('aqa', 'edx')[b], n), len(rows_) == len(ts), str((len(ts), rows_)))
+        names += [n.startswith('Further: ') * 'Further: ' + t for t in rows_]
     check('%s: no name twice' % ('aqa', 'edx')[b], len(names) == len(set(names)), str([t for t in names if names.count(t) > 1]))
 # the board changed between two looks at a form both have in their own layout: it starts empty, so no value sits in another's row
 def swap(t, b, vals):
     to = ['HOME', 'CATALOG'] + word('exam board') + ['EXE'] + (['OK'] + (['UP'] if b else ['DOWN']) + ['OK']) + ['HOME']
-    return play(path(t, b) + fill(vals) + to + path(t, 1 - b) + ['UP', 'DOWN'], b)[0]
+    return play(path(t, b) + fill(vals) + to + path(t, 1 - b, True) + ['UP', 'DOWN'], b)[0]
 for t, b, vals, gone in (('SLOPE', 0, ['30', '2', '', '0.2', '20'], '20'), ('SLOPE', 1, ['', '31', '2', '#3', '#1', '5'], '31'), ('MODEL', 1, ['#3', '#6', '', '0', '85', '', '', '', '', '5', '40', '20', '7.5'], '85')):
     r = swap(t, b, vals)
     check('%s changed to the other board: %s starts empty' % (('aqa', 'edx')[b], t), gone not in r and len(r) > 3, str(r))

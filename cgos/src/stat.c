@@ -17,6 +17,7 @@
    on the right or bottom edge follows that edge, the list's columns and rows
    spread, and a graph keeps its scale and fills the larger plot. The pop_
    helpers draw on top of popups, in the popup's own centred coordinates. */
+#include "parts.h"
 #include "memory.h"
 #include "os.h"
 #include "board.h"
@@ -393,6 +394,7 @@ static void cell_colour_move(int l, int a, int b)
 
 static int menu_at;     /* the row a Tools menu opens on */
 
+static unsigned off;                    /* the next labels_menu's grey rows */
 static int labels_menu(char const *title, char const *const *l, int n, unsigned sub,
                        void (*behind)(void))
 {
@@ -400,8 +402,9 @@ static int labels_menu(char const *title, char const *const *l, int n, unsigned 
     for(int i = 0; i < n && i < 16; i++) {
         it[i].label = l[i];
         it[i].value = NULL;
-        it[i].flags = (sub & (1u << i)) ? POP_CHEVRON : 0;
+        it[i].flags = (uint16_t)(((sub & (1u << i)) ? POP_CHEVRON : 0) | ((off & (1u << i)) ? POP_OFF : 0));
     }
+    off = 0;
     int at = menu_at;
     menu_at = 0;
     return menu(title, it, n, at, behind);
@@ -514,6 +517,8 @@ static expr_t const *edit_e;
 static cursor_t const *edit_c;
 static void draw_list_edit(void) { draw_list_at(edit_e, edit_c); }
 
+static void stat_settings(void (*behind)(void));
+
 static void error_box(char const *title, void (*behind)(void))
 {
     popup_message(title, NULL, behind);         /* V110AUDITMATHS: the OS's box (measured) */
@@ -575,8 +580,10 @@ static bool gives_list(char const *ascii)
 /* Types into the cell under the cursor. first: a key, -1 the cell's value,
    -2 nothing, FIRST_VARIABLE the Variable menu's pick (measured: the popup is
    over the list, and picking starts the entry with the name) */
+static bool list_tools_next;       /* APPFIX: TOOLS ended the typing (+ on): list_tools() next */
 static void enter_cell(int first)
 {
+    list_tools_next = false;
     if(!lrow) return;
     expr_t *e = m2_new(NULL, 0, false);
     cursor_t c = { e, 0 };
@@ -598,6 +605,10 @@ static void enter_cell(int first)
         draw_list_at(e, &c);
         dupdate();
         int k = key_wait();
+        /* APPFIX: with the + on, TOOLS stores the value as EXE does, but stays on the cell: Delete, Insert,
+           Color and Edit act on the one just typed */
+        list_tools_next = k == K_TOOLS && os_extras;
+        if(list_tools_next) k = K_EXE;
         if(k == K_EXE || k == K_OK) {
             if(m2_empty(e)) {
                 if(!os_extras && lrow > 0 && lrow <= vars_list_len(lcol)) lrow++;      /* V110KEYS (measured): past a value left as it is */
@@ -617,12 +628,19 @@ static void enter_cell(int first)
             if(lrow < 0) { lrow = ltop = 1; break; }
             undo_grid_save(&lists_undo);       /* V110DAILY */
             if(!vars_list_set(lcol, lrow - 1, v)) { error_box("Memory ERROR", draw_list); continue; }
-            if(lrow < LROWS) lrow++;
+            if(lrow < LROWS && !list_tools_next) lrow++;
             break;
         }
         if(k == K_HOME) go_home = true;
-        if(k == K_AC && !os_extras) { m2_clear(e); c = (cursor_t){ e, 0 }; continue; }       /* V110KEYS (measured): the line emptied, typed on */
-        if(k == K_BACK || k == K_HOME || k == K_AC) break;
+        if(k == K_BACK || k == K_HOME) break;
+        if(k == K_AC) { m2_clear(e); c.e = e; c.pos = 0; continue; }
+        /* APPFIX: with the + on, SETTINGS works while a cell is typed (Casio's ignores it) */
+        if(os_extras && k == K_SETTINGS) {
+            edit_e = e;
+            edit_c = &c;
+            stat_settings(draw_list_edit);
+            continue;
+        }
         flat_type(&c, k, draw_list_edit);       /* V110AUDITMATHS: one line; CATALOG and VARIABLE too, as on the OS */
     }
     m2_free(e);
@@ -659,6 +677,8 @@ static void enter_sub(int first)
         draw_list_at(e, &c);
         dupdate();
         k = key_wait();
+        list_tools_next = k == K_TOOLS && os_extras;       /* APPFIX: the name kept, then Tools */
+        if(list_tools_next) k = K_EXE;
         if(k == K_EXE || k == K_OK) {
             if(m2_empty(e) && !vars_list_sub(lcol)[0]) break;
             char t[2 * VARS_SUB_MAX + 2];
@@ -666,7 +686,7 @@ static void enter_sub(int first)
             if(strcmp(t, vars_list_sub(lcol))) undo_grid_save(&lists_undo);     /* V110AUDITMATHS: Undo took the value before it too */
             if(t[0] && !vars_list_len(lcol)) vars_list_resize(lcol, 1);
             vars_set_list_sub(lcol, t);
-            lrow = 1;
+            if(!list_tools_next) lrow = 1;
             break;
         }
         if(k == K_HOME) go_home = true;
@@ -1270,9 +1290,11 @@ static void draw_form_at(cursor_t const *edit, expr_t const *e)
     if(fixed) form_line(k[0], 48, row == 1, edit, e);
     form_sb = n - first > vis;      /* V101FIX: as scrollbar() below */
     for(int i = first + rtop, y = y0; i < n && page_row(y, 24, y0, TO_TABS); i++, y += 24, page_row_end()) {
-        if(k[i] == F_EXEC)
+        if(k[i] == F_EXEC) {
             dsubimage(FR_X + at_right(288), FR_Y + y, &img_dist_execute, 0, row == i + 1 ? 24 : 0, 92, 24,
                       DIMAGE_NONE);
+            if(row == i + 1) theme_sel_pill(FR_X + at_right(288), FR_Y + y, FR_X + at_right(288) + 92 - 1, FR_Y + y + 24 - 1);
+        }
         else form_line(k[i], y, row == i + 1, edit, e);
     }
     scrollbar(y0, n - first, vis, rtop);
@@ -1291,6 +1313,7 @@ static bool cg_form(void) { return stype == ST_TEST && st_test == SK_BINOM; }
 static expr_t *typing_e;
 static cursor_t *typing_c;
 static void draw_typing(void) { draw_form_at(typing_c, typing_e); }
+static bool tools_next;
 static int edit_value(int f, int first)
 {
     double *v = form_value(f);
@@ -1298,7 +1321,7 @@ static int edit_value(int f, int first)
     cursor_t c = { e, 0 };
     typing_e = e;
     typing_c = &c;
-    if(cg_form() && field_popup_key(first)) {
+    if((cg_form() || os_extras) && field_popup_key(first)) {     /* APPFIX: every form with the + on */
         field_type(&c, first, draw_typing);
         if(m2_empty(e)) { m2_free(e); return 0; }
     }
@@ -1313,6 +1336,8 @@ static int edit_value(int f, int first)
         draw_form_at(&c, e);
         dupdate();
         int k = key_wait();
+        tools_next = k == K_TOOLS && os_extras;     /* APPFIX: as EXE, then the TOOLS menu */
+        if(tools_next) k = K_EXE;
         if(k == K_EXE || k == K_OK || k == K_DOWN || k == K_UP) {
             if(k != K_EXE && k != K_OK && flat_type(&c, k, NULL)) continue;
             int step = k == K_UP ? -1 : 1;
@@ -1329,7 +1354,8 @@ static int edit_value(int f, int first)
         if(k == K_HOME) go_home = true;
         if(k == K_BACK || k == K_HOME) break;
         if(k == K_AC) { m2_clear(e); c.e = e; c.pos = 0; continue; }
-        flat_type(&c, k, cg_form() ? draw_typing : NULL);
+        if(k == K_SETTINGS && os_extras) { stat_settings(draw_typing); continue; }     /* APPFIX */
+        flat_type(&c, k, cg_form() || os_extras ? draw_typing : NULL);
     }
     m2_free(e);
     return move;
@@ -1939,6 +1965,7 @@ static void pie_name(int i, char *t, int size)
     else t[0] = 0;
 }
 
+static int pie_r, pie_y, pie_step = 21;     /* EACT3: a card's: its radius (0: the app's own), middle row, list */
 static void pie(int n)
 {
     static uint16_t const col[6] = { BLUE, 0xf800, 0x07e0, 0xf81f, CYAN, 0xffe0 };
@@ -1950,27 +1977,28 @@ static void pie(int n)
     edge[n] = 1;
     /* measured: centre (291, 109); the rim is 5818 < d^2 <= 6123. It hangs on
        the right edge, half way down the plot */
-    int cx = at_right(291), cy = at_mid_y(109);
-    for(int y = cy - 78; y <= cy + 78 && !work_stop(); y++)
-        for(int x = cx - 78; x <= cx + 78; x++) {
+    int const R = pie_r ? pie_r : 78, in = pie_r ? (R - 2) * (R - 2) : 5818, out = pie_r ? R * R + R / 2 : 6123;
+    int cx = at_right(291), cy = pie_r ? pie_y : at_mid_y(109);
+    for(int y = cy - R; y <= cy + R && !work_stop(); y++)
+        for(int x = cx - R; x <= cx + R; x++) {
             int u = x - cx, v = y - cy, d = u * u + v * v;
-            if(d > 6123) continue;
+            if(d > out) continue;
             double a = atan2(u, -v) / (2 * DM_PI);
             if(a < 0) a += 1;
             int i = 0;
             while(i + 1 < n && a >= edge[i + 1]) i++;
             /* (the OS's rim leaves out (+-71, +-28), though (7, 76), as far
                out, is on it) */
-            if(d > 5818 && !(abs(u) == 71 && abs(v) == 28)) px(x, y, OS_BLACK);
+            if(d > in && !(abs(u) == 71 && abs(v) == 28)) px(x, y, OS_BLACK);
             else if(!((x + y) & 1)) px(x, y, col[i % 6]);
             else px(x, y, OS_WHITE);
         }
     for(int i = 0; i < n; i++) {
         double a = 2 * DM_PI * edge[i];
         int const whole[4] = { 0, 0, FR_W - 1, FR_H - 1 };
-        if(ln_line(whole, cx, cy, cx + 78 * sin(a), cy - 78 * cos(a), OS_BLACK, GT_THIN)) continue;
-        line(cx, cy, cx + (int)floor(78 * sin(a) + 0.5),
-             cy - (int)floor(78 * cos(a) + 0.5), OS_BLACK);
+        if(ln_line(whole, cx, cy, cx + R * sin(a), cy - R * cos(a), OS_BLACK, GT_THIN)) continue;
+        line(cx, cy, cx + (int)floor(R * sin(a) + 0.5),
+             cy - (int)floor(R * cos(a) + 0.5), OS_BLACK);
     }
     for(int i = 0; i < n; i++) {
         /* a letter in each slice of 15 degrees or more, at the mean of the
@@ -1981,14 +2009,14 @@ static void pie(int n)
         char t[16];
         pie_name(i, t, sizeof t);
         if(edge[i + 1] - edge[i] >= 15.0 / 360) {
-            double lx = cx + 78 * (sin(a0) + sin(am) + sin(a1)) / 4;
-            double ly = cy - 78 * (cos(a0) + cos(am) + cos(a1)) / 4;
+            double lx = cx + R * (sin(a0) + sin(am) + sin(a1)) / 4;
+            double ly = cy - R * (cos(a0) + cos(am) + cos(a1)) / 4;
             int tx = (int)floor(lx - 4.5), ty = (int)floor(ly - 6.5);
             put_text(tx + 1, ty + 1, OSF_MENU, OS_WHITE, t);
             put_text(tx, ty, OSF_MENU, OS_BLACK, t);
         }
-        if(i < 8) {
-            int y = 29 + 21 * i;
+        if(i < (pie_r ? 6 : 8)) {
+            int y = (pie_r ? pie_y - R : 29) + pie_step * i;
             for(int v = 0; v <= 10; v++)        /* the other pixels from box()'s */
                 for(int u = 3; u <= 13; u++)
                     px(u, y + v, u == 3 || u == 13 || !v || v == 10 ? OS_BLACK
@@ -2819,6 +2847,7 @@ static void key_list(int k)
         if(lrow == 0) enter_sub(k);
         else enter_cell(k);
     }
+    while(list_tools_next && !go_home) { list_tools_next = false; list_tools(); }      /* (Tools > Edit types too) */
 }
 
 /* CRITDATAFIX: TOOLS > Input Descriptions: the rows of this form, as Distribution's */
@@ -2910,6 +2939,7 @@ static void key_form(int k)
         if(os_extras && stype == ST_CALC) {
             /* HOMES4: Linearise a Model (x_eqx.c) */
             static char const *const tc[2] = { "Input Descriptions", "Linearise a Model" };
+            off = solve_off() ? 2u : 0;
             int r = labels_menu("Tools", tc, 2, 0, draw_form);
             if(r == 0) descriptions();
             if(r == 1 && xq_linmodel(draw_form)) go_home = true;
@@ -2934,10 +2964,11 @@ static void key_form(int k)
     }
     int f = kind[row - 1];
     if(form_value(f)) {
-        if(go || types_something(k) || (cg_form() && field_starts(k))) {
+        if(go || types_something(k) || ((cg_form() || os_extras) && field_starts(k))) {
             int move = edit_value(f, go ? -1 : k);
             if(move > 0 && row < n - 1) row++;
             if(move < 0 && row > 0) row--;
+            if(tools_next) { tools_next = false; if(!go_home) key_form(K_TOOLS); }
         }
         return;
     }
@@ -3061,6 +3092,7 @@ static void key_out(int k)
 static void stat_pack(void), stat_unpack(void);     /* SAVE1: at the end of this file */
 
 static bool stat_inited;
+static void live_unpack(void);          /* EACT3 */
 
 /* V110SEARCH: where HOME's search opens Statistics: a calculation (its list editor, the calculation set for
    Setup) or a test's form (which -1: the test it had) */
@@ -3085,7 +3117,13 @@ static void stat_offer(void)
 
 os_next_t stat_run(void)
 {
-    if(!stat_inited) { stat_inited = true; lrow = 1; ltop = 1; stat_unpack(); }
+    if(!stat_inited || vars_app_stale(VA_APP_STAT)) {       /* EACT1 */
+        stat_inited = true;
+        screen = SC_LIST;
+        lcol = lleft = 0;
+        lrow = ltop = 1;
+        live_unpack();
+    }
     /* V110KEYS (measured): another app was open: the List Editor's first cell again, the forms as they were */
     if(!os_extras && os_last_app != os_cur_app) { screen = SC_LIST; lcol = lleft = 0; lrow = ltop = 1; row = rtop = 0; }
     if(preset_st >= 0) {
@@ -3931,3 +3969,223 @@ bool stat_sheet_unpack(vread_t *r)
 
 void stat_sheet_take(void) { sv = sv_read; }
 void stat_sheet_reset(void) { sv = sv_new; }
+
+//--- EACT3: the chart or the lists on an eActivity card ----------------------------------
+#include "eact_live.h"
+double gt_nice_scale(double v);
+extern bool gt_sketch_off;
+static uint8_t const live_type[STAT_LIVE_KINDS] = { G_BAR, G_PIE, G_HIST, G_BROKEN, G_XYLINE, G_SCATTER, G_BOX, G_LINEAR, G_NORMAL };
+static char const *const box_places[5] = { "min", "Q1", "Med", "Q3", "max" };
+
+/* the strip's record read; without one, the app's own first state (not the last strip's) */
+static void live_unpack(void)
+{
+    graphs[0] = (graph_t){ G_SCATTER, 0, 1, -1, 0, 1 };
+    graphs[1] = graphs[2] = (graph_t){ G_NONE, 0, 1, -1, 0, 1 };
+    hist_start = hist_width = 1;
+    stat_unpack();
+}
+int stat_live_now(void)
+{
+    live_unpack();
+    for(int i = 0; i < STAT_LIVE_KINDS; i++) if(live_type[i] == graphs[0].type) return i;
+    return -1;
+}
+/* classes that fit the data: 5 to 10 of them, their ends round numbers */
+static void live_classes(void)
+{
+    char const *why;
+    int n = work_arrays() ? gather(graphs[0].x, -1, graphs[0].f, gx, gy, gf, &why) : 0;
+    double lo = 1e300, hi = -1e300;
+    for(int i = 0; i < n; i++) { if(gx[i] < lo) lo = gx[i]; if(gx[i] > hi) hi = gx[i]; }
+    if(!n || !(hi > lo)) return;
+    hist_width = gt_nice_scale((hi - lo) / 5 * 1.0001);
+    hist_start = floor(lo / hist_width + 1e-9) * hist_width;
+}
+void stat_live_type(int kind)
+{
+    live_unpack();
+    graphs[0].type = live_type[kind];
+    if(graphs[0].type == G_BAR || graphs[0].type == G_PIE) graphs[1].type = graphs[2].type = G_NONE;
+    for(int i = 1; i < 3; i++)
+        if(graphs[i].type != G_NONE && graph_two(graphs[i].type) != graph_two(graphs[0].type)) graphs[i].type = G_NONE;
+    if(graphs[0].type == G_HIST || graphs[0].type == G_BROKEN) live_classes();
+    stat_pack();
+}
+
+static void live_at(livecard_t *l, int col, int row, double x, double y)
+{
+    if(l->n >= LIVE_PTS || col < 3 || col > FR_W - 6 || row < l->y0 || row >= l->y0 + l->h) return;
+    l->px[l->n] = (int16_t)col; l->py[l->n] = (int16_t)row;
+    l->x[l->n] = x; l->y[l->n++] = y;
+}
+/* where LEFT and RIGHT go on graph 1 */
+static void live_places(livecard_t *l)
+{
+    graph_t const *g = &graphs[drawn];
+    char const *why = NULL;
+    int t = g->type, n = gather_g(g, &why);
+    snprintf(l->xn, sizeof l->xn, "\x90=");
+    snprintf(l->yn, sizeof l->yn, "y=");
+    if(t == G_SCATTER || t == G_XYLINE) for(int i = 0; i < n; i++) live_at(l, gcol(gx[i]), grow(gy[i]), gx[i], gy[i]);
+    else if(t == G_BAR) {
+        snprintf(l->xn, sizeof l->xn, "Bar ");
+        snprintf(l->yn, sizeof l->yn, "= ");
+        for(int i = 0; i < n; i++) live_at(l, (gcol(i + 0.4) + gcol(i + 1.1)) / 2, grow(gx[i]), i + 1, gx[i]);
+    }
+    else if(t == G_PIE) {
+        double sum = 0, at = 0;
+        for(int i = 0; i < n; i++) sum += gx[i];
+        snprintf(l->xn, sizeof l->xn, "Part ");
+        snprintf(l->yn, sizeof l->yn, "= ");
+        l->unit = '%';
+        for(int i = 0; i < n && sum > 0; i++) {
+            double a = 2 * DM_PI * (at + gx[i] / 2) / sum;
+            at += gx[i];
+            live_at(l, at_right(291) + (int)(pie_r * 0.8 * sin(a)), pie_y - (int)(pie_r * 0.8 * cos(a)), i + 1, 100 * gx[i] / sum);
+        }
+    }
+    else if(t == G_HIST || t == G_BROKEN) {
+        double cnt[64], top;
+        int nc = classes(n, cnt, &top);
+        snprintf(l->xn, sizeof l->xn, "From ");
+        snprintf(l->yn, sizeof l->yn, "count ");
+        for(int i = 0; i < nc; i++) live_at(l, gcol(hist_start + (i + 0.5) * hist_width), grow(cnt[i]), hist_start + i * hist_width, cnt[i]);
+    }
+    else if(t == G_BOX && sums(gx, gf, n, &one)) {
+        double const v[5] = { one->min, one->q1, one->med, one->q3, one->max };
+        l->label = box_places;
+        snprintf(l->yn, sizeof l->yn, "= ");
+        for(int i = 0; i < 5; i++) live_at(l, gcol(v[i]), BOX_ROW(69), i, v[i]);
+        if(l->n < 5) l->n = 0;
+    }
+    else if(t == G_NORMAL && sums(gx, gf, n, &one) && one->sd > 0) {
+        for(int c = GX0 + 3; c < GX1 - 3; c += 3) {
+            double x = gt_clean(gt_col_x(c), gt_xmax - gt_xmin), u = (x - one->mean) / one->sd, y = exp(-u * u / 2) / (one->sd * sqrt(2 * DM_PI));
+            live_at(l, c, grow(y), x, y);
+        }
+    }
+    else if(t == G_LINEAR) {
+        sm_reg_t r;
+        if(sm_regress(REG_AXB, n, gx, gy, gf, &r))
+            for(int c = GX0 + 3; c < GX1 - 3; c += 3) {
+                double x = gt_clean(gt_col_x(c), gt_xmax - gt_xmin), y = sm_eval(REG_AXB, &r, x);
+                live_at(l, c, grow(y), x, y);
+            }
+    }
+    l->first = (int16_t)(t == G_NORMAL || t == G_LINEAR ? l->n / 2 : 0);
+}
+
+static void live_lists(livecard_t *l)
+{
+    int most = 0;
+    for(int i = 0; i < NLIST && l->ncol < LIVE_COLS; i++) {
+        int n = vars_list_len(i), c = l->ncol;
+        if(!n) continue;
+        double const *d = vars_list_data(i);
+        list_name(i, l->head[c], sizeof l->head[c]);
+        l->ccol[c] = OS_BLACK;
+        for(int r = 0; r < n && r < LIVE_ROWS; r++) cell_text(d[r], l->cell[r][c], sizeof l->cell[r][c]);
+        if(n > most) most = n;
+        l->ncol++;
+    }
+    if(!most) { snprintf(l->why, sizeof l->why, "No data yet"); return; }
+    l->kind = LIVE_TABLE;
+    l->n = (int16_t)(most < LIVE_ROWS ? most : LIVE_ROWS);
+    l->more = (int16_t)(most - l->n);
+}
+
+bool stat_live(livecard_t *l, int view)
+{
+    if(!work_arrays()) { snprintf(l->why, sizeof l->why, "Memory ERROR"); return false; }
+    double const w[6] = { gt_xmin, gt_xmax, gt_xscl, gt_ymin, gt_ymax, gt_yscl };
+    gt_setup_t const set = gt_set;
+    int const kind0 = out_kind, fn0 = sg_fn, vw = set_v[SI_VIEWWIN], extra = st3_rg_extra;
+    bool const sheet = sheet_mode, full = st3_full, fs = os_full_screen;
+    sheet_mode = os_full_screen = false;
+    st3_full = true;
+    out_kind = O_GRAPH;
+    sg_fn = st3_rg_extra = -1;
+    set_v[SI_VIEWWIN] = 0;
+    live_unpack();
+    drawn = 0;
+    while(drawn < 2 && graphs[drawn].type == G_NONE) drawn++;
+    int const t = graphs[drawn].type;
+    char const *why = NULL;
+    int n = view == LV_TABLE || t == G_NONE ? 0 : gather_g(&graphs[drawn], &why);
+    if(n && sg_auto()) {
+        char a[12], b[12];
+        list_name(graphs[drawn].x, a, sizeof a);
+        list_name(graphs[drawn].y, b, sizeof b);
+        l->colour = OS_BLACK;
+        snprintf(l->text, sizeof l->text, "%s  %s%s%s", graph_short[t], a, graph_two(t) ? ", " : "", graph_two(t) ? b : "");
+        l->kind = LIVE_PICTURE;
+        l->h = LIVE_H;
+        if(t == G_PIE) {
+            l->y0 = 30;
+            pie_r = LIVE_H / 2 - 3;
+            pie_y = l->y0 + LIVE_H / 2;
+            pie_step = n < 5 ? 21 : n == 5 ? 20 : 17;
+            blank();
+            plot_graph(&graphs[drawn]);
+            live_places(l);
+            pie_r = 0;
+            pie_step = 21;
+        }
+        else {
+            l->y0 = (int16_t)((GY0 + GY1 - LIVE_H) / 2);
+            if(t == G_BAR) {
+                double top = 0;
+                for(int i = 0; i < n; i++) if(gx[i] > top) top = gx[i];
+                /* the axis just over the bars' numbers, the tallest bar 80 rows; as many bars as there are */
+                double unit = (top > 0 ? top : 1) / 80;
+                gt_ymin = -unit * (GY1 - (at_bottom(174) - 2));
+                gt_ymax = gt_ymin + unit * GH;
+                gt_xmin = -0.1;
+                gt_xmax = n < 6 ? 6.6 : n + 1.6;
+                l->y0 = (int16_t)(at_bottom(174) + 18 - LIVE_H);
+            }
+            else if(t == G_BOX) {
+                gt_ymin = -(GY1 - BOX_ROW(105));
+                gt_ymax = gt_ymin + GH;
+                gt_yscl = 0;
+                l->y0 = (int16_t)BOX_ROW(24);
+            }
+            else {
+                /* the data in 84 rows, the axis or the lowest point 16 over the picture's end */
+                double d = (gt_ymax - gt_ymin) * 3 / 5, lo = gt_ymin + d / 3, unit = d / 84;
+                gt_ymin = lo - unit * (GY1 - (l->y0 + LIVE_H - 16));
+                gt_ymax = gt_ymin + unit * GH;
+            }
+            if(t != G_BOX) gt_yscl = gt_nice_scale((gt_ymax - gt_ymin) / GH * 34);
+            gt_xscl = t == G_HIST || t == G_BROKEN ? hist_width : gt_nice_scale((gt_xmax - gt_xmin) / 9);
+            sg_count++;
+            sg_in();
+            gt_graph_keep(false);
+            gt_set.axes = GT_AXES_SCALE;
+            gt_set.label = false;
+            gt_set.with_table = false;
+            gt_sketch_off = true;
+            gt_draw_bare();
+            gt_sketch_off = false;
+            live_places(l);
+            sg_out();
+        }
+    }
+    else live_lists(l);
+    if(l->kind == LIVE_TABLE && view == LV_PICTURE) {       /* the chart asked for can't be drawn: why, over the lists */
+        char b[12];
+        list_name(graphs[drawn].y, b, sizeof b);
+        if(n) snprintf(l->text, sizeof l->text, "All the values are the same");
+        else if(graph_two(t) && vars_list_len(graphs[drawn].x) != vars_list_len(graphs[drawn].y))
+            snprintf(l->text, sizeof l->text, "%s needs %s too", graph_short[t], b);
+        else snprintf(l->text, sizeof l->text, "%s", why ? why : "Lists");
+    }
+    else if(l->kind == LIVE_TABLE) snprintf(l->text, sizeof l->text, "Lists");
+    out_kind = kind0; sg_fn = fn0; set_v[SI_VIEWWIN] = vw; st3_rg_extra = extra;
+    sheet_mode = sheet; st3_full = full; os_full_screen = fs;
+    gt_xmin = w[0]; gt_xmax = w[1]; gt_xscl = w[2]; gt_ymin = w[3]; gt_ymax = w[4]; gt_yscl = w[5];
+    gt_set = set;
+    stat_inited = false;            /* (the app reads its own record again) */
+    return l->kind != LIVE_NONE;
+}

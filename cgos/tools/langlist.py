@@ -15,12 +15,14 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import vichars
 SRC = os.path.join(HERE, '../src')
 OS_IMG = os.environ.get('CG100_OS', os.path.expanduser('~/dev/cg100/os-images/os-2.20.bin'))
 EN_PACK = 0x19CAF8              # OS 02.20's English texts (src/lang.c)
 
-# generated files, other machines' tables, and the language's own
-SKIP = re.compile(r'(packed_assets|sheets_packed|offhook_bin|probsim_anim_data|coldstr|db_assets|conic_art|fin_art|cudb_img|'
+# generated files, other machines' tables, and the language's own (cs_cpp.c: its pages have their own Vietnamese and are English elsewhere)
+SKIP = re.compile(r'(packed_assets|sheets_packed|offhook_bin|probsim_anim_data|cs_cpp|coldstr|db_assets|conic_art|fin_art|cudb_img|'
                   r'lang|lang_own|inflate|rawpack|elog|tlog|rigcfg|giac_fb|py_run|py_text|art)\.c$')
 SILENT = {'strcmp', 'strncmp', 'strstr', 'strchr', 'strrchr', 'strspn', 'strcspn', 'memcmp', 'strcasecmp', 'getenv', 'ELOG', 'elog',
           'fopen', 'file_size', 'file_read', 'file_write', 'fprintf', 'printf', 'section', '__attribute__', '__asm__', 'asm', 'COST', 'cg_screen_stop',
@@ -351,6 +353,8 @@ def casio_code(s):
     for c in s:
         if ord(c) < 128:
             out.append(ord(c))
+        elif c in vichars.CODE:                 # (V200VI)
+            out += vichars.CODE[c]
         elif c.upper() in ACCENTS and c != ' ':
             out += [0xE5 if c.isupper() else 0xE6, ACCENTS.index(c.upper())]
         elif c in 'ßÿœ¿¡':

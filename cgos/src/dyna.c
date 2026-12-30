@@ -17,6 +17,7 @@
    CG100+'s extras: BACK and HOME leave a moving graph too, and it may have more steps (each frame is drawn as it
    comes, none is kept in memory). */
 #include "apps.h"
+#include "lang.h"
 #include "conic.h"
 #include "gt.h"
 #include "settings.h"
@@ -81,10 +82,10 @@ static void formula(int f, char *t, int size)
     void (*line)(expr_t const *, char *, int) = os_extras ? m2_to_label : m2_to_os;
     line(g->e, a, sizeof a);
     if(g->type == GT_PARAM && g->e2) line(g->e2, b, sizeof b);
-    if(g->type == GT_EQ) snprintf(t, size, "Eq%d:%s", f + 1, a);
+    if(g->type == GT_EQ) snprintf(t, size, "%s%d:%s", TR("Eq"), f + 1, a);
     else snprintf(t, size, g->type == GT_PARAM ? "%s%d=%s,%s" : "%s%d=%s", nm[g->type % 3], f + 1, a, b);
 }
-static int clen(char const *s) { uint8_t c = (uint8_t)*s; return (c == 0xE5 || c == 0xE6 || c == 0xE7 || c == 0x7F || c == 0xF7 || c == 0xF9) && s[1] ? 2 : 1; }
+static int clen(char const *s) { uint8_t c = (uint8_t)*s; return (c == 0xE5 || c == 0xE6 || c == 0xE7 || c == 0x7F || c == 0xF7 || c == 0xF9 || c == 0xE9) && s[1] ? 2 : 1; }
 
 /* (measured: no Norm1 and no list mark in it) */
 void dyna_status(void)

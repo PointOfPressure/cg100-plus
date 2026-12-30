@@ -4,6 +4,7 @@
     cgos/tools/notes.py check FILE.md ...           what is wrong in them, and a picture of every screen of each
     cgos/tools/notes.py check cgos/notes/physics    a whole folder
     cgos/tools/notes.py build DIR                   the calculator's files, one a subject: CGNPHYS.CGP ... (docs/NOTES.md, "The files")
+    cgos/tools/notes.py pages DIR                   every note as a page of eActivity (.g4e, docs/g4e.md): DIR's files go in the calculator's EACT folder
          --notes FOLDER    other notes than cgos/notes (more than one: again); --sizes: what each topic takes
          --board edexcel   as that board's students see it (without: every board the note has, one after the other)
          --theme OLED      the picture in that theme
@@ -412,8 +413,8 @@ def line_of_row(r, row, line_of):
 # A part file's header and row (docs/PARTS-FORMAT.md; mark CGNOTE_1), then from byte 128, big-endian. Where each thing is: docs/NOTES.md.
 # src/notes.c reads it.
 
-FILES = {'maths': 'CGNMATHS.CGP', 'further': 'CGNFURTH.CGP', 'biology': 'CGNBIO.CGP', 'chemistry': 'CGNCHEM.CGP', 'physics': 'CGNPHYS.CGP',
-         'computing': 'CGNCS.CGP', 'gcse': 'CGNGCSE.CGP', 'gcsebio': 'CGNGBIO.CGP', 'gcsechem': 'CGNGCHEM.CGP', 'gcsephys': 'CGNGPHYS.CGP'}
+FILES = {'maths': '.CGNMATHS.CGP', 'further': '.CGNFURTH.CGP', 'biology': '.CGNBIO.CGP', 'chemistry': '.CGNCHEM.CGP', 'physics': '.CGNPHYS.CGP',
+         'computing': '.CGNCS.CGP', 'gcse': '.CGNGCSE.CGP', 'gcsebio': '.CGNGBIO.CGP', 'gcsechem': '.CGNGCHEM.CGP', 'gcsephys': '.CGNGPHYS.CGP'}
 TITLES = {'maths': 'A-level Maths', 'further': 'Further Maths', 'biology': 'Biology', 'chemistry': 'Chemistry', 'physics': 'Physics',
           'computing': 'Computer Science', 'gcse': 'GCSE Maths', 'gcsebio': 'GCSE Biology', 'gcsechem': 'GCSE Chemistry', 'gcsephys': 'GCSE Physics'}
 VERSION = '1'
@@ -749,9 +750,135 @@ def build(out, folders, sizes, said=None):
                 print('    %-10s %-44s %6d bytes, %2d sections' % (ref, title, n, k))
 
 
+# --- pages: every note as a page of eActivity --------------------------------------------------------------------------------------
+
+LETTER = {'maths': 'M', 'further': 'F', 'biology': 'B', 'chemistry': 'C', 'physics': 'P', 'computing': 'K', 'gcse': 'G'}
+
+
+def to_latex(forms):
+    """{a formula as the notes write it: the same in LaTeX}; None: it can't be read, or doesn't come back the same"""
+    forms = sorted(set(forms))
+    r = subprocess.run([SIM, '--latex-write'], input='\n'.join(forms + ['']).encode(), capture_output=True, timeout=60)
+    rows = [l.split('\t') for l in r.stdout.decode().split('\n')]
+    return {f: l[0] if l[1:] == ['same'] else None for f, l in zip(forms, rows)}
+
+
+def split_note(text):
+    """the note's lines, each table and each drawing whole, as src/eact_note.c note_split does"""
+    rows, out, i = text.rstrip('\n').split('\n'), [], 0
+    while i < len(rows):
+        k = i + 1
+        if rows[i].startswith(('```fig', '```code')):
+            while k < len(rows) and not rows[k].startswith('```'):
+                k += 1
+            k += 1
+        elif rows[i].startswith('|'):
+            while k < len(rows) and rows[k].startswith('|'):
+                k += 1
+        out.append('\n'.join(rows[i:k]))
+        i = k
+    return out
+
+
+MATHS = re.compile(r'(?<![\\$])(\$\$?)([^$\n]+)(\$\$?)')
+DRAWN = re.compile(r'^(\s*math \S+ \S+ ")([^"]*)(")', re.M)
+
+
+def note_page(note, text, link):
+    """the page's lines [bytes], and what is wrong"""
+    wrong, out, parts = [], [], []
+    for p in split_note(text):
+        m = re.match(r'^(\[[^\]]*\]\()(.*)(\)\s*)$', p)
+        if m:
+            to = link(note, m[2])
+            if not to:
+                continue
+            p = m[1] + to + m[3].rstrip()
+        parts.append(p)
+    def rule(p):
+        return None if p.startswith('```code') else DRAWN if p.startswith('```') else MATHS
+    # (in a table's row a | in maths is \|)
+    bare = lambda p, f: f.replace('\\|', '|') if p.startswith('|') else f
+    tex = to_latex(bare(p, m[2]) for p in parts if rule(p) for m in rule(p).finditer(p))
+    for p in parts:
+        def one(m):
+            t = tex[bare(p, m[2])]
+            if t is None:
+                wrong.append("maths can't be read: " + m[2])
+                return m[0]
+            return m[1] + (t.replace('|', '\\mid ') if p.startswith('|') else t) + m[3]
+        out.append((rule(p).sub(one, p) if rule(p) else p).encode())
+    return out, wrong
+
+
+def pages_of(folders):
+    """[(a page's file name, its title, note, text)] for every note of every folder: one a note, or one a board where they differ"""
+    out, used = [], set()
+    for d in folders:
+        for root, dirs, files in os.walk(d):
+            dirs[:] = sorted(x for x in dirs if x != 'build')
+            for f in sorted(files):
+                if not f.endswith('.md') or f.lower() == 'readme.md':
+                    continue
+                n = Note(os.path.join(root, f))
+                if not n.title:
+                    sys.exit('%s: %s' % (n.path, n.wrong))
+                done = []
+                for b in n.boards:
+                    text = n.text(b)[0]
+                    if text in done:
+                        continue
+                    ref = n.ref.get(b, '')
+                    base = LETTER.get(n.subject, '') + re.sub('[^A-Z0-9]', '', (ref if ref and not ref.startswith('0') else n.title).upper()) + (b[0].upper() if done else '')
+                    done.append(text)
+                    name, k = base[:8], 2
+                    while name in used:
+                        name, k = base[:8 - len(str(k))] + str(k), k + 1
+                    used.add(name)
+                    out.append((name, ((ref + ' ' if ref and not ref.startswith('0') else '') + n.title), n, b, text))
+    return out
+
+
+def link_of(all_, note, target):
+    """where a note's link goes from its eActivity page; None: nowhere"""
+    kind, _, what = target.partition(':')
+    if kind in ('practise', 'show'):
+        return None                     # (the calculator has none of these yet)
+    if kind != 'note':
+        return target
+    ref, _, head = what.partition('#')
+    subject = note.subject
+    if '/' in ref:
+        subject, ref = ref.split('/', 1)
+    for name, _, n, _, _ in all_:
+        if n is note if not ref else n.subject == subject and ref in n.ref.values():
+            return 'page:' + name + ('#' + head if head else '')
+    return None                         # (not written yet: hidden, as in the Notes app)
+
+
+def pages_build(to, folders):
+    sys.path.insert(0, HERE)
+    import g4e
+    os.makedirs(to, exist_ok=True)
+    all_, good = pages_of(folders), True
+
+    for name, title, n, board, text in all_:
+        lines, wrong = note_page(n, text, lambda note, to: link_of(all_, note, to))
+        data = g4e.page(title, [(g4e.RICH, l) for l in lines])
+        with open(os.path.join(to, name + '.G4E'), 'wb') as f:
+            f.write(data)
+        print('%s.G4E  %6d bytes  %3d lines  %s%s' % (name, len(data), len(lines), title, ' (%s)' % board if len(n.boards) > 1 else ''))
+        if len(title) > 32:
+            print('  WARNING the title is cut to 32 characters')
+        for w in wrong:
+            print('  WRONG ' + w)
+            good = False
+    return 0 if good else 1
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('what', choices=['check', 'build'])
+    ap.add_argument('what', choices=['check', 'build', 'pages'])
     ap.add_argument('paths', nargs='+')
     ap.add_argument('--board', choices=BOARDS)
     ap.add_argument('--theme')
@@ -768,6 +895,8 @@ def main():
         sys.exit('the simulator is not built: cgos/sim/build.sh')
     if args.what == 'build':
         return build(args.paths[0], args.notes or [NOTES], args.sizes)
+    if args.what == 'pages':
+        sys.exit(pages_build(args.paths[0], args.notes or [NOTES]))
     files = []
     for p in args.paths:
         if os.path.isdir(p):

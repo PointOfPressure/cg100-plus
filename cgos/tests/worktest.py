@@ -17,10 +17,8 @@ UPDATE, VERBOSE = '--update' in sys.argv, '-v' in sys.argv
 words = [a for a in sys.argv[1:] if not a.startswith('-')]
 src = open('../tools/mkcatalog.py', encoding='latin1').read()
 order = lambda name: re.findall(r"'(\w+)\(\)'", re.search(name + r' = \[(.*?)\]', src, re.S).group(1))
-PICK = {}
-for menu, rows in (('SQUARE', order('ALG_ORDER')), ('EXP', order('CALC_ORDER'))):
-    for k, n in enumerate(rows):
-        PICK.setdefault(n, 'CATALOG %s %sOK ' % (menu, 'DOWN ' * k))
+import catpick
+PICK = {n: keys + ' ' for n, keys in catpick.PICK.items()}
 
 # Casio codes in the log, as a student reads them
 CODES = [(b'\xe6\x47', 'θ'), (b'\xe6\x40', 'α'), (b'\xe6\x51', 'σ'), (b'\xe6\x4b', 'μ'), (b'\xe6\x4f', 'π'), (b'\xe6\x4a', 'λ'), (b'\xe5\xca', '⁻¹'),
@@ -59,7 +57,7 @@ def h(app, keys, deg=False, vanilla=False):
     return hashlib.md5(run(app, keys, deg, vanilla)[0]).hexdigest()[:12]
 
 T1 = 'SIN 2 XTT RPAR DIV SIN XTT RPAR PLUS COS 2 XTT RPAR DIV COS XTT RPAR SHIFT LPAR 3 EXE '   # sin2x cosec x + cos2x sec x = 3
-SW = 'TOOLS 5'                                                          # Tools > Show Working
+SW = 'TOOLS 4'                                                          # Tools > Show Working (PF1: row moved up from 5)
 GP = 'TOOLS 3 2 DOWN DOWN SQRT 2 RIGHT FRAC 4 EXE SQRT 2 RIGHT FRAC 2 EXE 8 EXE NEXTTAB '   # a = √2/4, r = √2/2, n = 8 (NOV2FIX1: under the Σ term and n from rows)
 FS = 'NEXTTAB TOOLS 2'                                                  # Result tab, Tools > Show Working
 # name, app, keys, degrees

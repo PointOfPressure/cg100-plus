@@ -165,7 +165,7 @@ out = subprocess.run([P.SIM, '--palettes'], capture_output=True, text=True, env=
 NT = int(re.search(r'THEMES (\d+)', out).group(1))
 T = {'module.py': 'import math\nclass A:\n  """doc"""\n  def f(x): # c\n    return "s"+str(4)\nprint(1/0)\n'}
 G = {'module.py': 'from casioplot import *\ndraw_string(9,9,"Hi",(255,0,0),"large")\nshow_screen()\n'}
-SCR = {'editor': (T, ''), 'suggestion': (T, 'XTT'), 'strip': (T, 'TOOLS 1'), 'clip': (T, 'SHIFT 0 DOWN DOWN'), 'catalog': (T, 'CATALOG 1'), 'all': (T, 'CATALOG 8'),
+SCR = {'editor': (T, ''), 'suggestion': (T, 'XTT'), 'strip': (T, 'TOOLS 1'), 'clip': (T, 'SHIFT 0 DOWN DOWN'), 'catalog': (T, 'CATALOG 1'), 'all': (T, 'CATALOG UP OK'),
        'variable': (T, 'VARIABLE'), 'files': (T, 'TOOLS 2 2'), 'name': (T, 'TOOLS 2 1'), 'save?': (T, 'ALPHA ALPHA 1 NEXTTAB'), 'shell': (T, 'NEXTTAB'),
        'history': (T, 'NEXTTAB UP UP'), 'drawing': (G, 'NEXTTAB')}
 def theme(a):

@@ -20,9 +20,9 @@ jun22-p1 9(b) | area rhombus; area parallelogram; area of rhombus | Vectors: Poi
 jun22-p1 10(a) | start; start of study; number at start | Exponential Model
 jun22-p1 10(b) | increasing rate; rate; rate per year | Connected Rates
 jun22-p1 10(c) | equal number; equal; models equal | solve\(\)|simult\(\)
-jun22-p1 11(a) | curves intersect; verify; verify intersect | ^Proof: Sums|Simultaneous \(Any
-jun22-p1 11(b) | intersect again; curves intersect | solve\(\)|Simultaneous \(Any
-?jun22-p1 11(b) | exact coordinate | solve\(\)|Simultaneous \(Any
+jun22-p1 11(a) | curves intersect; verify; verify intersect | ^Proof: Sums|Simultaneous \(Curves
+jun22-p1 11(b) | intersect again; curves intersect | solve\(\)|Simultaneous \(Curves
+?jun22-p1 11(b) | exact coordinate | solve\(\)|Simultaneous \(Curves
 jun22-p1 12 | integral | integrate\(\)|By Parts|Integration by Parts
 ?jun22-p1 12 | rational constants; x ln x | integrate\(\)|By Parts|Integration by Parts
 jun22-p1 13(i) | arithmetic series; show sum; first term common difference | ^Proof: Sums

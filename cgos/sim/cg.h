@@ -55,7 +55,9 @@ int key_repeat_left(void);      /* V200GLIDE: as lib/cg.h */
 extern uint32_t key_last_at;     /* V110FIXES: cg_ms() of the last press (0: none) */
 void key_wait_release(void);
 bool cg_remote_connected(void);
+void cg_kill_chord(bool enabled);
 bool cg_remote_open(void);
+bool cg_remote_busy(void);
 bool cg_remote_start(void);
 void cg_remote_stop(void);
 void cg_remote_hold(void);      /* V110FIXES (lib/linkplan.h) */
@@ -65,7 +67,7 @@ void cg_remote_release(void);
    puts that file in My files as a drag would, and TEXTLOG says it ran) */
 int cg_usb_cable(void);
 /* V200CABLE (lib/usbflash.h, lib/cable.h) */
-typedef enum { CG_USB_FLASH, CG_USB_UPDATE, CG_USB_RECEIVER } cg_usb_kind_t;
+typedef enum { CG_USB_FLASH, CG_USB_UPDATE, CG_USB_RECEIVER, CG_USB_VIEWER } cg_usb_kind_t;
 bool cg_usb_session(cg_usb_kind_t kind);
 /* V210USBSCREENS: our pages in it. SIM_USB_OWN=<file>: each drawn, one after the other, 396 x 224 x 2 bytes; SIM_USB_SAID: how it ends */
 typedef enum { CG_PAGE_START, CG_PAGE_ON, CG_PAGE_SAVING, CG_PAGE_CASIO } cg_usb_page_t;
@@ -92,6 +94,8 @@ int file_write_part_exact(char const *name, int offset, void const *data, int si
 typedef struct { char name[FILE_NAME_MAX + 1]; bool folder; uint32_t size; uint8_t cut; } file_find_t;
 int file_find(char const *pattern, file_find_t *out, int max);
 int file_find_all(char const *pattern, file_find_t *out, int max);     /* V101FILES (lib/cg.h) */
+typedef struct { char name[FILE_NAME_MAX + 1]; uint32_t size; } file_entry_t;
+int file_list(char const *pattern, file_entry_t *out, int max);
 /* V200SELFTEST: as lib/cg.h's */
 enum { CG_OP_READ, CG_OP_WRITE, CG_OP_SIZE, CG_OP_DELETE, CG_OP_WRITE_PART, CG_OP_READ_PART, CG_OP_FIND, CG_OP_MKDIR, CG_OP_FINDALL,
     CG_OP_RENAME, CG_OP_CREATE, CG_OP_WRITE_AT, CG_OP_PAGES };
@@ -101,6 +105,9 @@ extern int (*cg_file_fake)(cg_file_call_t const *c);
 extern bool cg_keys_off;
 extern volatile uint32_t cg_key_looks;
 int file_write_exact(char const *name, void const *data, int size);
+int file_create(char const *name);
+int file_write_at(char const *name, int offset, void const *data, int size);
+bool cg_remote_busy(void);
 int file_size(char const *name);
 int file_delete(char const *name);
 int file_rename(char const *from, char const *to);      /* V1APPS2: as lib/cg.h's */

@@ -151,7 +151,7 @@ if want('good') or want('AC') or want('battery') or want('cable'):
 
 # (its storage is the 4.7 MB one, and all the parts don't fit in it: with too little left Calculate can't keep its history, an error that the
 # self-test tells. So twice, each time without other parts; those that are still being made stay out, as in an installer: parts-info.json, "listed")
-OUT_200 = {'200': {'CGFURTH.CGP'}, '200b': {'CGDOCS.CGP', 'CGCAS.CGP', 'CGDIFF.CGP', 'CGGCSE.CGP', 'CGAPPS.CGP'}}       # (V210TEX: Geometry too: CGFONT.CGP is 112 KB larger)
+OUT_200 = {'200': {'.CGFURTH.CGP'}, '200b': {'.CGDOCS.CGP', '.CGCAS.CGP', '.CGDIFF.CGP', '.CGGCSE.CGP', '.CGAPPS.CGP'}}       # (V210TEX: Geometry too: CGFONT.CGP is 112 KB larger)
 
 
 def on_200(name):
@@ -164,7 +164,7 @@ def on_200(name):
 
 def some_parts():
     d = tmp('parts')
-    st = user(G3A, parts=['put=%s:%s' % f for f in partfiles.of(G3A) if f[1] != 'CGPHYS.CGP'] + ['put=%s:CGGIAC.CGP' % partfiles.GIAC_FILE])
+    st = user(G3A, parts=['put=%s:%s' % f for f in partfiles.of(G3A) if f[1] != '.CGPHYS.CGP'] + ['put=%s:.CGGIAC.CGP' % partfiles.GIAC_FILE])
     return drv(st, START + TO_LOG(d))
 
 
@@ -246,7 +246,7 @@ if 'fault' in jobs:
     check('fault: the picture is kept, 396 x 224', os.path.exists(p) and Image.open(p).size == (396, 224), sorted(now))
     check('fault: the crash is in the error log', b'Illegal instruction' in now.get('CG100P.LOG', b''), now.get('CG100P.LOG', b'')[:200])
     check('fault: and nothing else is, though its screen waited', now.get('CG100P.LOG', b'').count(b'\n== ') == 1, now.get('CG100P.LOG', b''))
-    now = {n: before.get(n, b) if re.match(r'CG\w*\.(CGP|g3a)$', n) else b for n, b in now.items()}   # (this build's own files)
+    now = {n: before.get(n, b) if re.match(r'\.?CG\w*\.(CGP|g3a)$', n) else b for n, b in now.items()}   # (this build's own files)
     check('fault: nothing else is different', differ(before, now, OURS + ('CG100P.LOG', 'My files/Selftest 1.png')) == [], differ(before, now, OURS))
     if os.path.exists(p): shutil.copy(p, W + '/wrong.png')
 if 'full' in jobs:
@@ -270,7 +270,7 @@ if less:
     check('parts: the log has which', any(': '.join(('Physics', "a part isn't installed")) in l for l in lines) and len(lines) <= 12, lines)
     check('parts: the rest is as expected', re.match(r'\d+ of %d screens' % SCREENS, first(d)[0]) and log_of(d).count(': as expected, ') == len(CHECKS) - len(lines), first(d))
     check('parts: no picture', not [n for n in files(d) if 'Selftest' in n], sorted(files(d)))
-    check('parts: giac was there', os.path.exists(d + '/CGGIAC.CGP') and not os.path.exists(d + '/CGPHYS.CGP'))
+    check('parts: giac was there', os.path.exists(d + '/.CGGIAC.CGP') and not os.path.exists(d + '/.CGPHYS.CGP'))
 
 # 7 -------------------------------------------------------------------------------------------------------------------------------------
 def lines_200(png):

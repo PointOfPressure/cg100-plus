@@ -9,7 +9,7 @@
    with a T range: which root and why (Q13c); logcombine( / simplify( on log_3 terms: log_3 2 (Q3).
 2. Key scripts from HOME as a student types them (SIM_TEXTLOG for the words drawn; frame hashes in
    pfix4test_frames.txt, PNGs in tests/pfix4_frames/): Calculate search STATP / IMPLIC (Q11), the Working pages;
-   Equation > Simultaneous (Any) (Q11b): "Other form: 2 sqrt 2 = sqrt 8", the Working; Graph&Table Param row
+   Equation > Simultaneous (Curves) (Q11b): "Other form: 2 sqrt 2 = sqrt 8", the Working; Graph&Table Param row
    (Q13): dy/dx At T=0 with Tangent and Normal rows, Graph > TOOLS > Sketch > Tangent / Normal on the Param graph
    (cursor on T, "Line: y=..." under the graph), on a y= graph a typed X; Cartesian with For T from, to (Q13c);
    Recursion Table > TOOLS > Behaviour (Q2) and other sequences; logcombine( / simplify( typed (Q3); Casio's d/dx
@@ -111,7 +111,7 @@ SEARCH = lambda w: CALC + 'SHIFT CATALOG ' + word(w) + ' '
 CURVE = 'XTT SQUARE ALPHA MINUS PLUS 4 ALPHA MINUS POW 3 RIGHT SHIFT LPAR 8 XTT '      # x^2Y+4Y^3=8x
 STATP = SEARCH('STATP') + 'EXE ' + CURVE + 'EXE '
 IMPLI = SEARCH('IMPLIC') + 'EXE ' + CURVE + 'EXE '
-SIMC = 'HOME 2 ' + D(4) + 'EXE ' + CURVE + 'EXE ALPHA MINUS SHIFT LPAR 4 DIV XTT EXE '   # Simultaneous (Any): Y=4/x
+SIMC = 'HOME 2 ' + D(4) + 'EXE ' + CURVE + 'EXE ALPHA MINUS SHIFT LPAR 4 DIV XTT EXE '   # Simultaneous (Curves): Y=4/x
 PAR = 'UP EXE EXE 3 BACK DOWN 4 LPAR 4 XTT PLUS 1 RPAR SQUARE EXE EXP MINUS 4 XTT RIGHT EXE UP '   # Param row x=4(4T+1)^2, y=e^(-4T)
 PDX = PAR + 'TOOLS 9 DOWN DOWN 0 EXE NEXTTAB '                                  # dy/dx, At T=0 (V1APPS3: no Change Symbol on a Param row)
 CART = PAR + 'TOOLS 7 '                                                          # Cartesian
@@ -123,14 +123,14 @@ DD = CALC + 'CATALOG 2 1 XTT SQUARE RIGHT 1 EXE '                               
 SCREENS = [  # (name, keys, vanilla, angle, app, words drawn, words not drawn)
     ('Q11 statpts typed: min and max (was No Stationary Points)', STATP, False, 'deg', None, [], ['No Stationary', 'ERROR']),   # min and max are drawn as maths: the frame
     ('Q11 statpts + off: search is + on only, typed the same', CALC + 'XTT', True, 'deg', None, [], []),
-    ('Q11 statpts Working page 1: term by term', STATP + 'TOOLS 5', False, 'deg', None,
+    ('Q11 statpts Working page 1: term by term', STATP + 'TOOLS 4', False, 'deg', None,
      ['d/dx(%s' % X, ') = 2%sY + %s' % (X, X), 'dy/dx + 12Y', 'dy/dx = 8'], []),
-    ('Q11 statpts Working page 2: dy/dx = 0, y = 4/x', STATP + 'TOOLS 5 PGDOWN', False, 'deg', None, ['Stationary points: dy/dx = 0: 8-2%sY = 0,' % X, 'so y ='], []),
-    ('Q11 statpts Working page 3: into the curve, x^4 = 64, sqrt 8', STATP + 'TOOLS 5 PGDOWN PGDOWN', False, 'deg', None, ['Put into the curve:', 'So ', '=64', ' or x = 2'], []),
-    ('Q11 statpts Working page 4: the nature', STATP + 'TOOLS 5 PGDOWN PGDOWN PGDOWN UP', False, 'deg', None, ['Differentiate again,', 'minimum'], []),
-    ('Q11a implicit Working: term by term', IMPLI + 'TOOLS 5', False, 'deg', None, ['dy/dx + 12Y', 'dy/dx = 8'], ['Treating']),
-    ('Q11b Simultaneous (Any) result: Other form sqrt 8', SIMC + 'NEXTTAB ' + D(3), False, 'deg', 'equation', ['Solution 2', 'Other form:'], []),     # NOV0FIX3: the Working follows
-    ('Q11b Simultaneous (Any) Working', SIMC + 'NEXTTAB TOOLS EXE', False, 'deg', 'equation', ['Substitute:', 'So ', '=64', 'Solve: x = -2'], []),
+    ('Q11 statpts Working page 2: dy/dx = 0, y = 4/x', STATP + 'TOOLS 4 PGDOWN', False, 'deg', None, ['Stationary points: dy/dx = 0: 8-2%sY = 0,' % X, 'so y ='], []),
+    ('Q11 statpts Working page 3: into the curve, x^4 = 64, sqrt 8', STATP + 'TOOLS 4 PGDOWN PGDOWN', False, 'deg', None, ['Put into the curve:', 'So ', '=64', ' or x = 2'], []),
+    ('Q11 statpts Working page 4: the nature', STATP + 'TOOLS 4 PGDOWN PGDOWN PGDOWN UP', False, 'deg', None, ['Differentiate again,', 'minimum'], []),
+    ('Q11a implicit Working: term by term', IMPLI + 'TOOLS 4', False, 'deg', None, ['dy/dx + 12Y', 'dy/dx = 8'], ['Treating']),
+    ('Q11b Simultaneous (Curves) result: Other form sqrt 8', SIMC + 'NEXTTAB ' + D(3), False, 'deg', 'equation', ['Solution 2', 'Other form:'], []),     # NOV0FIX3: the Working follows
+    ('Q11b Simultaneous (Curves) Working', SIMC + 'NEXTTAB TOOLS EXE', False, 'deg', 'equation', ['Substitute:', 'So ', '=64', 'Solve: x = -2'], []),
     ('Q13b Param dy/dx At T=0: the point and Tangent', PDX + D(4), False, 'deg', 'gt', ['Point ', 'Tangent:'], ['ERROR']),
     ('Q13b Param dy/dx At T=0: Normal', PDX + D(8), False, 'deg', 'gt', ['Normal:'], []),
     ('Q13b Sketch Tangent on the Param graph: on T, the equation', PAR + 'NEXTTAB OK TOOLS 6 2', False, 'deg', 'gt',
@@ -154,7 +154,7 @@ SCREENS = [  # (name, keys, vanilla, angle, app, words drawn, words not drawn)
     ('Q3 logcombine typed: log_3 2', SEARCH('LOG') + 'EXE ' + LOGQ, False, 'deg', None, [], ['ERROR']),
     ('Q3 simplify typed: log_3 2', SEARCH('SIMPLIF') + 'EXE ' + LOGQ, False, 'deg', None, [], ['ERROR']),
     ('d/dx template at x=1: the tangent row', DD, False, 'deg', None, ['Tangent: y=2%s%s1' % (X, '-')], []),
-    ('d/dx template: Working with tangent and normal', DD + 'TOOLS 5 ' + D(6), False, 'deg', None, ['At x = 1: dy/dx = 2, y = 1', 'Tangent:', 'Normal:'], []),
+    ('d/dx template: Working with tangent and normal', DD + 'TOOLS 4 ' + D(6), False, 'deg', None, ['At x = 1: dy/dx = 2, y = 1', 'Tangent:', 'Normal:'], []),
     ('d/dx template + off: Casio only', DD, True, 'deg', None, [], ['Tangent']),
     ('search ARITH: Arithmetic Series first', SEARCH('ARITH'), False, 'deg', None, ['Arithmetic Series  Formula Solver'], ['No Match']),
     ('search ARITH EXE: the form opens', SEARCH('ARITH') + 'EXE', False, 'deg', None, ['Arithmetic Series', 'First terms', '\xe5Q term', 'r from', 'r to', 'First term a'], []),     # NOV3FIX1: a fact for each n; NOV4FIX3: the Sigma rows first

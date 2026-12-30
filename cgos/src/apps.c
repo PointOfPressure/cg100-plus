@@ -16,18 +16,19 @@ char const *const app_names[APP_COUNT] = {
    may be missing from the build; adding a file that defines one is all it takes.
    V200KINFIX: opening it says so in a pop-up over HOME (Kin1009's idea; it was a white page of its own) */
 os_next_t exam_run(void) __attribute__((weak));
-os_next_t econ_run(void) __attribute__((weak));
 
 bool app_coming(int app, void (*behind)(void))
 {
-    if(apps[app].run) return false;
+    if(apps[app].run && (app != 20 || os_extras)) return false;     /* (E-CON5: CG100+'s own, the + only) */
     popup_message(app_names[app], "Coming in a future update.", behind);
     return true;
 }
 
-/* These two are a part (docs/ARCHITECTURE.md) */
+/* These are in parts (docs/ARCHITECTURE.md): both in one */
 os_next_t fin_run(void) { return PART_READY(apps, NULL) ? fin_main() : GO_HOME; }
 os_next_t geom_run(void) { return PART_READY(apps, NULL) ? geom_main() : GO_HOME; }
+
+os_next_t econ_run(void) { return PART_READY(econ, NULL) ? econ_main() : GO_HOME; }
 
 /* V210PACK: and these (CGCASIO.CGP) */
 #define IN_PART(app, pack) static os_next_t app##_open(void) { return PART_READY(pack, NULL) ? app##_run() : GO_HOME; }

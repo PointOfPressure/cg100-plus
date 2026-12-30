@@ -34,7 +34,7 @@ import cudb                                      # noqa: E402
 VERB = '-v' in sys.argv
 UPDATE = '--update' in sys.argv
 passed = total = 0
-MY = ['SQRT', 'DOWN', 'DOWN', 'OK']             # HOME > Database > My files
+MY = ['CATALOG', '7', 'MINUS', 'OK']             # HOME: "my" in the search
 MARK = b'CU-MYFILES 1'
 
 

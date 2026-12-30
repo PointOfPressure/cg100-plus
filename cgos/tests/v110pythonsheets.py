@@ -18,7 +18,7 @@ SH={
  'main1':[('HOME: Python, badge D',D,'DOWN DOWN DOWN'),('the Editor',D,'POW'),('the Shell: SHIFT > runs the file',D,'POW NEXTTAB'),
   ('TOOLS',D,'POW TOOLS'),('TOOLS, File',F,'POW TOOLS 2'),('Open',F,'POW TOOLS 2 2'),('Save As',D,'POW TOOLS 2 4'),('New',D,'POW TOOLS 2 1'),
   ('Character Select',D,'POW TOOLS 1'),('HOME search: python',D,'CATALOG 4 MINUS DIV SIN 9 8'),('words suggested: p r',m('import math\n'),'POW DOWN 4 6'),('CATALOG, turtle',D,'POW CATALOG 5'),
-  ('CATALOG',D,'POW CATALOG'),('CATALOG, Built-in',D,'POW CATALOG 1'),('CATALOG, All',D,'POW CATALOG 8'),('VARIABLE',D,'POW VARIABLE'),('a name in use',F,'POW TOOLS 2 4 OK 8 SQUARE 3 DIV 9 8 EXE'),('copying: SHIFT 0, the arrows',D,'POW SHIFT 0 DOWN DOWN RIGHT')],
+  ('CATALOG',D,'POW CATALOG'),('CATALOG, Built-in',D,'POW CATALOG 1'),('CATALOG, All',D,'POW CATALOG UP OK'),('VARIABLE',D,'POW VARIABLE'),('a name in use',F,'POW TOOLS 2 4 OK 8 SQUARE 3 DIV 9 8 EXE'),('copying: SHIFT 0, the arrows',D,'POW SHIFT 0 DOWN DOWN RIGHT')],
  'main2':[('an error in the Shell',m(ERR),'POW NEXTTAB'),('BACK: the Editor, at its line',m(ERR),'POW NEXTTAB BACK'),('input()',m(INP),'POW NEXTTAB 1 2'),('... answered',m(INP),'POW NEXTTAB 1 2 EXE 3 0 EXE'),
   ('casioplot',m(PLOT),'POW NEXTTAB'),('turtle',m(TUR),'POW NEXTTAB'),('pyplot: plot, scatter',m(PP),'POW NEXTTAB'),('pyplot: bar',m(BAR),'POW NEXTTAB'),
   ('Shell, a command',D,'POW NEXTTAB 2 POW 1 0 EXE'),('Shell TOOLS',D,'POW NEXTTAB TOOLS'),('Shell VARIABLE',D,'POW NEXTTAB VARIABLE'),('leaving, not saved',D,'POW 1 HOME 1'),

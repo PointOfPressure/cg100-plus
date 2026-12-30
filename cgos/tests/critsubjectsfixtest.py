@@ -15,7 +15,7 @@ from critcalcfixtest import check, flat
 STORE = tempfile.mkdtemp(prefix='csf')
 SUBJ = 'maths,further=all,biology,chemistry,physics,computing'
 S = lambda w: '{SHIFT CATALOG}"%s"' % w
-CS, DISC, PH, BIO, MF = '{LEFT}{LEFT}{OK}', '0{UP}{OK}', '{UP}{OK}', '{UP}{UP}{RIGHT}{RIGHT}{OK}', '{SQRT}3'
+CS, DISC, PH, BIO, MF = '{LEFT}{OK}', '0{UP}{OK}', '{ALPHA 9}{UP}{OK}', '{ALPHA 9}{OK}', '{CATALOG 7 MINUS OK}'
 COPY, PASTE = '{SHIFT 0}', '{SHIFT 0};{HOME}1{SHIFT DOT};'
 UNDO, REDO = '{SHIFT BACK}', '{SHIFT OK}'
 OHM = PH + '61'                                     # Current, V, R, Power
@@ -86,7 +86,7 @@ JOBS = [
     ('11 Computer Science asks', CS + '11200;{TOOLS}1', ['Clear All?'], []),
     ('11 OK', CS + '11200;{TOOLS}1{OK}', ['Number='], ['200']),
     ('11 Discrete asks', DISC + '31;{XTT};3;;;{TOOLS}1', ['Clear All?'], []),
-    ('12 a long address', MF + '___{OK}', ['https://www', 'worked-examples.html', 'more.'], ['~/mechanics/elastic-strings-and-springs'], 'a'),
+    ('12 a long address', MF + '___{OK}', ['https://www', 'worked-examples.html', 'more.'], ['~a-level/further/mechanics/elastic-strings-and-springs/worked'], 'a'),
     ('13 more files than rows', MF + '{UP}', ['more files than this list shows'], [], 'm'),
     ('13 a search says so', MF + '"zz"{EXE}', ['No file has this', 'more files than this list shows'], [], 'm'),
     ('13 20 files: nothing', MF + '{UP}', ['n019'], ['more files'], 'few'),
@@ -94,7 +94,8 @@ JOBS = [
     ('15 back where it was', MF + '____{OK}{RIGHT}{RIGHT}{BACK}{OK}', ['Line20'], ['~Line2 |'], 'a'),
     ('15 another one at its top', MF + '____{OK}{RIGHT}{BACK}{UP}{OK}', ['See'], [], 'a'),
     ('16 an empty note', MF + '{OK}', ['This note is empty'], [], 'a'),
-    ('18 Further Maths', S('further') + '{OK}', ['Further: Complex Numbers', 'Further: Regular Polygon'], ['Large Data Set']),
+    ('18 Further Maths', S('further') + '{OK}', ['Further: Complex Numbers'], ['Large Data Set']),
+    ('18 its first topic', S('further') + '{OK}{OK}', ['Complex Numbers', 'Complex Equation'], ['Large Data Set']),
     ('19 Delete names it', MF + '__{TOOLS}2', ['[Cafe]', 'Delete?'], [], 'a'),
     ('19 DEL asks too', MF + '__{DEL}', ['[Cafe]', 'Delete?'], [], 'a'),
     ('19 a long name', MF, ['A very long file name about the whole o\xe5\x94'], [], 'a'),
@@ -134,7 +135,7 @@ if __name__ == '__main__':
             sg = list(ex.map(lambda s: play(S(s[0]) + '|' * 0), SEARCH))
             st = list(ex.map(lambda s: play(S(s[0])), STAYS))
             ti = list(ex.map(lambda t: play(t[1]), TITLES))
-            more = list(ex.map(lambda k: play(*k), [(S('unit circle') + '{OK}120;',), ('{SQRT}4{OK}' + '_' * 5, ED), ('{SQRT}4{OK}' + '_' * 8, ED), (CS + '71_255.255.255.0;',)]))
+            more = list(ex.map(lambda k: play(*k), [(S('unit circle') + '{OK}120;',), ('1{CATALOG FRAC}{OK}' + '_' * 5, ED), ('1{CATALOG FRAC}{OK}' + '_' * 8, ED), (CS + '71_255.255.255.0;',)]))
     for i, ((name, k, yes, no, *_), (rc, text, ppm)) in enumerate(zip(jobs, got)):
         f = flat(text)
         bad = [y for y in yes if flat(y) not in f] + ['not: ' + n for n in no if (n[1:] in text if n[0] == '~' else flat(n) in f)]
@@ -142,12 +143,15 @@ if __name__ == '__main__':
         if C.PNG: open('%s/%02d-%s.ppm' % (C.PNG, i, re.sub(r'\W+', '-', name)), 'wb').write(ppm)
     if not C.ONLY:
         by_hand()
+        def found(text):        # (what is after the search's own line: HOME behind it writes "Periodic Table" with letters)
+            t = [x.strip() for x in text.split(' | ')]
+            return t[max([i for i, x in enumerate(t) if x.startswith('Search')], default=0) + 1:]
         for (w, row, under), (rc, text, _) in zip(SEARCH, sg):
-            t = [x.strip() for x in text.split(' | ')][1:]
+            t = found(text)
             first = next((i for i, x in enumerate(t) if x.startswith(row)), 99)
             check('17 ' + w, first == 0 and not any(x.startswith(under) for x in t[:first]), t[:6])
         for (w, row), (rc, text, _) in zip(STAYS, st):
-            t = [x.strip() for x in text.split(' | ')][1:]
+            t = found(text)
             check('17 %s: as it was' % w, bool(t) and t[0].startswith(row), t[:6])
         for (w, _), (rc, text, ppm) in zip(TITLES, ti):
             p = Pic(ppm)

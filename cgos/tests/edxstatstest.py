@@ -6,6 +6,7 @@ Each case is keys from HOME, its answers and its method lines, against Pearson's
 Prints 'passed N of M'."""
 import os, re, struct, subprocess, sys, tempfile
 from qnames import full
+from questpick import quest_keys, quest_topics
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -77,7 +78,7 @@ def joined(r): return ' | '.join(r['texts'])
 
 
 N = None
-PICK = ['HOME', 'CATALOG'] + word('question') + ['EXE']
+PICK = ['HOME', 'ALPHA', '7', 'ALPHA']
 def form(t, *f):
     """a type by its words, its fields: None empty, a number: that many DOWN in a choice, else typed"""
     ks = PICK + word(t) + ['EXE']
@@ -208,14 +209,14 @@ for b in (1,):                # (AQA: as it was, ux6test and nov4fix2test)
     r = run(C + c('3', '8', '20', '0.4', '1'), b)
     check('BinomialCD, five values: Too many (board %d)' % b, 'Too many values' in ' '.join(r['texts']), joined(r))
     check('P(3<=X<=8) = 0.5920 (board %d)' % b, '0.5919872' in ''.join(run(C + c('3', '8', '20', '0.4') + ['EXE'], b)['texts']))
-def pages(keys, b): return ' '.join(t for f in run(keys, b, SIM_APP='db')['frames'] for x, y, t in f)
-# (Database > Formulae is the fourth row: the sciences are below it)
-DS = 'DOWN DOWN DOWN EXE UP EXE EXE' + ' DOWN' * 50
+def pages(keys, b): return ' '.join(t for f in run(keys, b, SIM_APP='calc')['frames'] for x, y, t in f)
+# (Calculate's CATALOG > Formulae, row B)
+DS = 'CATALOG FRAC UP EXE EXE' + ' DOWN' * 50
 t = pages(DS, 1)
 for s in ('Perth: southern', 'Leuchars, Leeming', '184 days', 'less than 0.05 mm', 'its warmest', 'many 0s', 'oktas', '1 kn=1.15 mph'): check('Large Data Set: ' + s, s in t)
-t = pages('DOWN DOWN DOWN EXE UP EXE DOWN EXE' + ' DOWN' * 40, 1)
+t = pages('CATALOG FRAC UP EXE DOWN EXE' + ' DOWN' * 40, 1)
 for s in ('Negative: as ___ increases,', 'follow a curve', 'highest or lowest', 'unlikely to meet'): check('Statistics in Words: ' + s, s in t)
-t = pages('DOWN DOWN DOWN EXE', 0)
+t = pages('CATALOG FRAC', 0)
 check('AQA: no Statistics Help', 'Statistics Help' not in t and 'Exact Values' in t)
 t = ' '.join(x for f in run(PICK + ['PGDOWN'] * 10, 0)['frames'] for _, _, x in f)
 check('AQA: none of the new types', not any(s in t for s in ('Two-Way Table, Venn', 'Two Normals', 'Expected Profit', 'Same P(S', 'Curve on a Histogram')), t[-300:])
@@ -231,7 +232,7 @@ for q, w in (('venn', 'Venn Diagram'), ('venn diagram', 'Venn Diagram'), ('two w
         check('Edexcel finds its own: %s%s' % (q, ', HOME' if h else ''), t and t[0].startswith(w) and not t[0].startswith('Venn Diagram:'), t)
 check('AQA finds its own: venn', first('venn', 0)[0] == 'Venn Diagram: Three Sets')
 check('Large data set: the cars with AQA only', 'Cars' in first('large data set', 0)[0] and not any('Cars' in t for q in ('large data set', 'emissions', 'cars') for h in (False, True) for t in first(q, 1, h)))
-t = ' '.join(x for f in run(PICK + ['PGDOWN'] * 42, 1)['frames'] for _, _, x in f)
+t = ' '.join(x for _, ts in quest_topics(1) if len(ts) > 1 for f in run(quest_keys(ts[0], 1)[:-1] + ['PGDOWN'] * (len(ts) // 3 + 1), 1)['frames'] for _, _, x in f)      # (every topic's types)
 check('... and in its list', 'Two-Way Table, Venn' in t and 'Cars' not in t)
 #--- the estimate uses every one of the terms shown when the series has no constant: by hand 0.2/3-0.04/9+0.002/9
 a, w = every(PICK + word('binomial expansion') + ['EXE', 'FRAC'] + tok('6x') + ['DOWN'] + tok('(3+x)²') + ['EXE', '3', 'EXE'] + tok('0.1') + ['EXE'] * 5)

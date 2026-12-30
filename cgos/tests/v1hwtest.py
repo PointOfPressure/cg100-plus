@@ -15,7 +15,7 @@
              exit and restart, history saved from flash: the storage writes that now flush), the normal build
              (RAM mode) under both loaders, the OS's scratch while an add-in runs, and HwBig/HwBigF (600 KiB static,
              RAM and flash mode) under both loaders: user RAM moved to 1 MiB, the old 512 KiB an area, the stack outside
-Needs: cgos/CGGIAC.CGP (tools/build-giac.sh), cgos/CGOS.g3a, hwbig/HwBig{,F}.g3a (CG_ROM_MIB=8 CG_TOOLCHAIN=~/dev/cg100/toolchain-v1hw
+Needs: cgos/.CGGIAC.CGP (tools/build-giac.sh), cgos/CGOS.g3a, hwbig/HwBig{,F}.g3a (CG_ROM_MIB=8 CG_TOOLCHAIN=~/dev/cg100/toolchain-v1hw
 ./build.sh hwbig), ~/dev/cu-loader-v1hw/build/{mpm.bin,os-2.*-cu-*.bin} (tests/run-all.sh there),
 ~/dev/cu-loader-flash3/build/mpm.bin, ~/dev/cg100/v1giac/{cgemu,flash-storage.bin}.
   python3 tests/v1hwtest.py [-v] [--record]"""

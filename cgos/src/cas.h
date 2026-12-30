@@ -195,6 +195,7 @@ cx cas_solve_turn(cx eq, int sym);      /* cas_solve; a trig equation: every roo
 cx cas_solve_between(cx eq, int sym, double lo, double hi);      /* the same, for lo to hi only */
 bool cas_sure_root(cx f, int sym, double *x, double *lo, double *hi);    /* V210WRONG: x, found by a search, is a root and no rounding (cas_alg.c) */
 cx cas_solve_numeric(cx eq, int sym);   /* every real root by sign changes, exact where p/q or a root fits; 0: another letter */
+cx cas_snap_root(cx f, int s, double x);  /* a root found as a decimal: exact where p/q or a root fits, else the decimal */
 cx cas_tidy(cx a);                      /* |number|, ln of roots and fractions, sqrt(u^2) = |u| */
 cx cas_simplify_more(cx a);             /* simplify( as typed: + rational bottoms, trig identities when shorter */
 cx cas_one_fraction(cx r);              /* a sum of fractions over one factorised bottom */

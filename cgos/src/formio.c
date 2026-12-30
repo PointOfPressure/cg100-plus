@@ -12,7 +12,7 @@
 bool fio_on;
 expr_t *fio_typed;
 char const *fio_text;
-char fio_err[3][80];
+char fio_err[3][128];
 int fio_err_field = -1;
 static int now = -1, now_id = -1;       /* the engine that has a form open, and the form */
 static bool only_read;                  /* FIO_HERE */

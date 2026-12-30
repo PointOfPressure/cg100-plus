@@ -49,6 +49,14 @@ The page works on any PC with the simulator, too: `cgos/sim/page.py`, then open 
 `build.sh` uses `$CG_TOOLCHAIN`, else `$CG100_TOOLCHAIN`, else `~/.local/share/cg100-toolchain`. ccache is used if it is
 installed: a rebuild after an edit then takes seconds.
 
+What every checkout on the computer shares is in `~/Library/Caches/cg100` (Linux: `~/.cache/cg100`; `tools/cgcache.py stat` lists it):
+packed blocks, and a copy of GCC's link-time cache (`build-cg/lto`) for each add-in's first link in a new folder. Everything in it is
+found by the hash of what goes in, or compared by GCC, so the add-in is the same with and without it; it can be deleted at any time,
+and `CG_NO_CACHE=1` does without. A build with a `$HOME` of its own uses the user's ccache too. All checkouts together keep
+as many programs busy as there are CPUs (`CG_CPUS`; 0: no limit): one build at a time (`CG_BUILDS`) with the CPUs that are free, and
+`CG_SUITES` suites (three for each eight CPUs) with what they start. More wait for their turn. What a suite compiles for itself goes
+through ccache by `tools/cc/gcc`, first in PATH while suites run (`CG_NO_CCACHE=1`: not).
+
 **The toolchain by hand** (another system, or to change it): build
 [cgdoom-cg100](https://github.com/cheparukhin/cgdoom-cg100)'s with its `tools/build-toolchain.sh`, then in a
 [gint-cu](https://github.com/PointOfPressure/gint-cu) checkout, at the commit `tools/get-toolchain.sh` names,
@@ -56,9 +64,12 @@ installed: a rebuild after an edit then takes seconds.
 
 **With giac** (for calculators with 15 MB storage): in a
 [khicas-cg100](https://github.com/PointOfPressure/khicas-cg100) checkout next to this one, with the toolchain at
-`./toolchain` (a symlink is fine), `make VARIANT=light core`. Then `./build.sh cgos` here also makes `cgos/CGGIAC.CGP`,
-a part like the others (`tools/build-giac.sh` makes it alone). Without that library everything else is built.
-`CG_GIAC` points at another `giaccore`.
+`./toolchain` (a symlink is fine), `make VARIANT=light core`. Then turn it on here:
+
+    CG_WITH_GIAC=1 ./build.sh cgos
+
+That also makes `cgos/CGGIAC.CGP`, a part like the others (`tools/build-giac.sh` makes it alone). It is off by default: a
+plain `./build.sh cgos` leaves the file out, and CG100+ then uses its own CAS. `CG_GIAC` points at another `giaccore`.
 
 **Size.** CG100+ is a core, `CGOS.g3a`, and parts, files of their own beside it (`CG*.CGP`): [ARCHITECTURE.md](ARCHITECTURE.md) says how that works and
 how to add one. The core may be 2 MiB (2,097,152 bytes, `ROM_K` in `cgos/CMakeLists.txt`); the build stops above it, and prints the sizes of the core, the parts and

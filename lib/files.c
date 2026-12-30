@@ -64,6 +64,8 @@ char const *cg_file_watch;
 bool cg_file_touched;
 static bool same_name(char const *a, char const *b)     /* (storage makes no difference between capitals and small letters) */
 {
+    if(*a == '.') a++;      /* (a hidden ".NAME" and the plain NAME are one) */
+    if(*b == '.') b++;
     for(; *a && (*a >= 'a' && *a <= 'z' ? *a - 32 : *a) == *b; a++, b++) ;
     return !*a && !*b;
 }
@@ -133,7 +135,8 @@ static bool valid_long(char const *name)
         if(u < 0x20 || (u > 0x7e && u < 0xa0) || strchr("\\/:*?\"<>|", *c))
             return false;
     }
-    return n > 0 && n <= FILE_NAME_MAX && name[0] != ' ' && name[0] != '.';
+    /* (".name" is a file like any other, the Memory app's hidden ones; "." and ".." are folders' own) */
+    return n > 0 && n <= FILE_NAME_MAX && name[0] != ' ' && strcmp(name, ".") && strcmp(name, "..");
 }
 
 /* KEYS1: a name in the root, or in a folder: "Capt\\Capt01.bmp". V1APPS2: up to
@@ -354,7 +357,7 @@ static int os_job(void *arg)
             if(j->info.type != 0x00 && j->info.file_size >= 0x7002) {
                 file_entry_t *e = (file_entry_t *)j->buf + n;
                 int k = 0;
-                for(; k < 15 && j->found[k]; k++) e->name[k] = (char)j->found[k];
+                for(; k < FILE_NAME_MAX && j->found[k]; k++) e->name[k] = (char)j->found[k];
                 e->name[k] = 0;
                 e->size = j->info.file_size;
                 n++;

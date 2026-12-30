@@ -75,10 +75,11 @@ def body(src, head):
     j = src.find('\n}\n', i)
     return src[i:j]
 popup = open('../src/popup.c').read()
+b = body(popup, 'static void message(char')         # (both are one line round it)
 for fn in ('void popup_message(', 'void popup_message3('):
-    b = body(popup, fn)
-    check('src-' + fn[5:-1], b.count('behind()') == 1 and b.count('if(behind) behind();') == 1,
-          '%s: one guarded behind() (NULL: over the screen as it is)' % fn[5:-1])
+    check('src-' + fn[5:-1], b.count('behind();') == b.count('if(behind) behind();') == 2     # (the second: V200ANIM's green disc)
+          and re.search(re.escape(fn) + r'[^\n]*\{ message\(', popup) is not None,
+          '%s: each behind() guarded (NULL: over the screen as it is)' % fn[5:-1])
 xf = open('../src/x_formula.c').read()
 b = body(xf, 'static int name_w(int i)')
 check('src-name_w', b.count('if(i < 0)') == 1, 'name_w: the First terms row (i -1) once')

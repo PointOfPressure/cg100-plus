@@ -96,6 +96,19 @@ for l in LANGS[1:]:
     left = [x for x, y in zip(EN, t) if x == y and not x.startswith(b'OS 02')]
     check('%s: all of it in that language' % l, len(t) == len(EN) and not left, (len(t), left))
 
+# the picture is one whole row of Link's list (assets/link_pics.png, 28 px high), plain, and nothing of the row beside it
+from PIL import Image
+pics = np.array(Image.open('../assets/link_pics.png').convert('RGB')).astype(int) >> [3, 2, 3]
+pics = pics[..., 0] << 11 | pics[..., 1] << 5 | pics[..., 2]
+for k, r, title in (('flash', 0, 'USB Flash'), ('upd', 1, 'OS Update')):
+    pages = out['Light', k][0]
+    if not pages: check('%s: its picture' % title, False, 'no page'); continue
+    band = pages[0][54:118, 156:240]                                    # (from under the title to the words)
+    ink = np.flatnonzero((band != band[0, 0]).any(1))
+    at = [y for y in range(64 - 28 + 1) if (band[y:y + 28] == pics[56 * r:56 * r + 28]).all()]
+    check('%s: its picture is the whole plain one of its row, nothing over or under it' % title,
+          len(at) == 1 and len(ink) and at[0] <= ink[0] and ink[-1] < at[0] + 28, (at, ink.tolist()))
+
 plain = out['Light', 'flash'][2]
 for s, w in SAID.items():
     pages, t, screen = out['said', s]

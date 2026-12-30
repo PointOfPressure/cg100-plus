@@ -37,9 +37,9 @@ def page(name, lines, wait=20000, ac=0, giac=True):
     """(ms until the page is there, all of it in one frame, giac_mem, the log). ac: AC is tapped that long after"""
     put = os.path.join(A.WORK, name + '.md')
     open(put, 'w').write('= letters\n' + ''.join('= %s\n' % l for l in lines))
-    st = A.installed('cas_' + name, {'CASHOME': 1}, files=((put, 'My files\\P.md'),) + (((partfiles.GIAC_FILE, 'CGGIAC.CGP'),) if giac else ()))
+    st = A.installed('cas_' + name, {'CASHOME': 1}, files=((put, 'My files\\P.md'),) + (((partfiles.GIAC_FILE, '.CGGIAC.CGP'),) if giac else ()))
     s = ['down=AC', 'wait=60', 'up=AC'] if ac else []
-    o = A.drv('load=' + st, *keys('SQRT DOWN DOWN OK', 900), 'slice=5', 'bpt=%s:200' % UP, 't0', 'down=OK', 'wait=60', 'up=OK', 'wait=%d' % (ac or 10), *s, 'wait=%d' % wait,
+    o = A.drv('load=' + st, *keys('CATALOG 7 MINUS OK', 900), 'slice=5', 'bpt=%s:200' % UP, 't0', 'down=OK', 'wait=60', 'up=OK', 'wait=%d' % (ac or 10), *s, 'wait=%d' % wait,
               'shot=%s/%s.png' % (A.WORK, name), 'peek=%x:64' % MEM)
     t = [t for _, t in A.hits(('\n' + o)[('\n' + o).rfind('\nt0\n'):], UP)]
     t = [x for x in t if x < wait]

@@ -39,6 +39,7 @@ bool subject_run(int s);            /* ... opened; true: HOME was pressed */
 bool subject_listed(int s);         /* it has a row in My Subjects and is found by its name */
 bool subject_taken(int s);          /* ticked (the + on) */
 bool subject_on(int s);             /* ... and on the calculator: what lists and searches show */
+bool subject_shown(int s);          /* it has its place on HOME: ticked, or a science while no science is ticked (then all three are there) */
 bool subject_maths(void);           /* A-level Maths is somebody's: taken, or Further Maths, which stands on it */
 int subject_board(int s);           /* BD_* (AQA while it isn't taken) */
 bool subject_choice(int s);         /* there is more than one */

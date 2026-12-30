@@ -27,4 +27,8 @@ void bi_drop(void);
 /* a whole number's digits as Casio's ten and a power of ten */
 void bi_sci(char const *digits, char *out, int size);
 
+/* the prime factors of a whole number above 1, Casio-coded (malloc'd; powers as superscript digits). *rest: the last one
+   may be split further. NULL: not such a number, or AC (bi_stopped) */
+char *bi_factors(char const *digits, bool *rest);
+
 #endif

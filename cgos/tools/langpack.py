@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """V200LANGTEXT: CG100+'s own texts in the other languages: lang/fr.tsv ... to the files the calculator reads.
-    langpack.py OUTDIR            writes CGLANGFR.CGP, CGLANGES.CGP, CGLANGPT.CGP, CGLANGIT.CGP, CGLANGNL.CGP
+    langpack.py OUTDIR            writes CGLANGFR.CGP, CGLANGES.CGP, CGLANGPT.CGP, CGLANGIT.CGP, CGLANGNL.CGP, CGLANGVI.CGP
     langpack.py --check           the texts of the sources that have no translation (tools/langlist.py); exit 1 if there are any
     langpack.py --allow           ... they stay as they are: into lang/same.txt (maths, names, British exam content)
 lang/xx.tsv, UTF-8: a line is the English text, a tab, its translation. Casio's signs are written as people know them (SIGNS):
@@ -21,9 +21,10 @@ import collections, heapq, os, re, struct, subprocess, sys, tempfile, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, HERE + '/../../lib/host')
+import vichars
 LANG = os.path.join(HERE, '../lang')
-CODES = ['en', 'fr', 'es', 'pt', 'it', 'nl']                        # the OS's own numbers
-NAMES = ['', 'Français', 'Español', 'Português', 'Italiano', 'Nederlands']
+CODES = ['en', 'fr', 'es', 'pt', 'it', 'nl', 'vi']                  # the OS's own numbers, then ours (vi)
+NAMES = ['', 'Français', 'Español', 'Português', 'Italiano', 'Nederlands', 'Tiếng Việt']
 BLOCK, LONGEST, SHARED = 4096, 40, 16384
 
 SIGNS = {'×': 'a9', '÷': 'b9', 'ₙ': 'e5de', '√': '86', 'π': 'e64f', 'θ': 'e647', 'μ': 'e64b', 'σ': 'e651', 'λ': 'e64a', 'α': 'e640', 'β': 'e641', 'γ': 'e642',
@@ -45,6 +46,8 @@ def readable(b):
         if two in BACK: out.append(BACK[two])
         elif len(two) == 2 and c in (0xe5, 0xe6) and 0 < two[1] < len(ACCENTS) and ACCENTS[two[1]] != ' ':
             out.append(ACCENTS[two[1]] if c == 0xe5 else ACCENTS[two[1]].lower())
+        elif len(two) == 1 and c == vichars.LEAD and i < len(b):
+            out.append(vichars.letters()[b[i] - 0x80][0]); i += 1
         elif len(two) == 1 and 32 <= c < 127: out.append('\\\\' if c == 92 else chr(c))
         elif c == 10: out.append('\\n')
         elif c == 9: out.append('\\t')
@@ -163,8 +166,8 @@ def search_words(lang):
     k, by = CODES.index(lang), {}
     for l in open(os.path.join(LANG, 'words.tsv'), encoding='utf-8'):
         c = l.rstrip('\n').split('\t')
-        if l[0] == '\x23' or len(c) != 6: continue
-        for w in c[k].split():
+        if l[0] == '\x23' or len(c) < 6: continue
+        for w in c[k].split() if k < len(c) else []:       # (vi has none yet: its own names are found without their marks)
             d = by.setdefault(w[0], {}).setdefault(w, [])
             d += [e for e in c[0].split() if e not in d]
     return [(b'\x1e' + a.encode(), '|'.join('%s=%s' % (w, ' '.join(e)) for w, e in sorted(d.items())).encode()) for a, d in sorted(by.items())]
@@ -228,7 +231,7 @@ def build(lang):
     return f + struct.pack('>I', zlib.crc32(f + b'\0' * 4 + row)) + row + data, n, len(pats), sum(map(len, blocks))
 
 
-def name(lang): return 'CGLANG%s.CGP' % lang.upper()
+def name(lang): return '.CGLANG%s.CGP' % lang.upper()
 
 
 def check(allow=False):
@@ -236,7 +239,7 @@ def check(allow=False):
     import langlist
     have_os, texts = langlist.collect()
     if not have_os: print("no OS image: the OS's own texts are not known, so nothing can be said"); return 0
-    have = {e for lang in CODES[1:] for e, _ in table(lang)}
+    have = {e for lang in CODES[1:6] for e, _ in table(lang)}      # (vi.tsv has the interface only: what is in it alone is still missing)
     p = LANG + '/same.txt'
     same = {l.rstrip('\n') for l in open(p, encoding='utf-8')} if os.path.exists(p) else set()
     want = {}
@@ -259,7 +262,7 @@ def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
     from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(5) as ex:
+    with ProcessPoolExecutor(len(CODES) - 1) as ex:
         for lang, (f, n, p, raw) in zip(CODES[1:], ex.map(build, CODES[1:])):
             with open(os.path.join(out, name(lang) + '.new'), 'wb') as o: o.write(f)
             os.replace(os.path.join(out, name(lang) + '.new'), os.path.join(out, name(lang)))

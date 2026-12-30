@@ -97,11 +97,11 @@ int PLAYER_FILE(void const *call)       /* cg_file_fake: st_file, show_file */
     cg_file_call_t const *c = call;
     bool reads = c->op == CG_OP_READ || c->op == CG_OP_READ_PART || c->op == CG_OP_SIZE || c->op == CG_OP_PAGES;
     int len = (int)strlen(c->name);
-    if(reads && len > 6 && !strncmp(c->name, "CG", 2) && !strcmp(c->name + len - 4, ".CGP") && strcmp(c->name, "CGGIAC.CGP")) return CG_FILE_REAL;
-    if(c->op == CG_OP_FINDALL && !strncmp(c->name, "CG*", 3)) {           /* (parts.c looks for them) */
+    if(reads && len > 6 && !strncmp(c->name + (c->name[0] == '.'), "CG", 2) && !strcmp(c->name + len - 4, ".CGP") && strcmp(c->name + (c->name[0] == '.'), "CGGIAC.CGP")) return CG_FILE_REAL;
+    if(c->op == CG_OP_FINDALL && !strcmp(c->name, "*.CGP")) {           /* (parts.c looks for them) */
         file_find_t *e = c->buf;
         int n = st_find_real(c->name, e, c->size), k = 0;
-        for(int i = 0; i < n; i++) if(strcmp(e[i].name, "CGGIAC.CGP")) e[k++] = e[i];
+        for(int i = 0; i < n; i++) if(strcmp(e[i].name + (e[i].name[0] == '.'), "CGGIAC.CGP")) e[k++] = e[i];
         return n < 0 ? n : k;
     }
 #ifdef READ_REAL

@@ -82,7 +82,7 @@ palette_t const palettes[] = {
     /* V103THEME2 (Sayer 20 Dec 20:18: "dark femboy theme, more themes as well"). Femboy Dark: Femboy's
        extras (extras = 2: its own gradient, hearts and cursor, theme.c fbx) on a near-black plum page,
        soft pink-white text, hot-pink lit rows, deep rose-to-lavender bars, lilac / pink / baby-blue icons */
-    PALX("Femboy Dark",     0x170D1A, 0xF8E8F4, 0x44184C, 0xFFFFFF, 0xC42C7C, 0xFFFFFF, 0x8AA2FF, 0xBFA3C4, 0x33224A, 0x050208, 0x050208, 0xFF5C9A, 0x5EE0A0, 0xC890FF, 0x6CD8F0, 0xFFD86A, 0xC39BFF, 0xFF6FB0, 0x8CC8FF, 2),
+    PALX("Femboy Dark",     0x1A1020, 0xF5E6F0, 0xA2489E, 0xFFFFFF, 0xC8317A, 0xFFFFFF, 0x9DB4FF, 0xB8A2BC, 0x3E2250, 0x000000, 0x000000, 0xFF6FA8, 0x6EE0A0, 0xD08CFF, 0x7CD4FF, 0xFFD86A, 0xB48CFF, 0xFF7AB8, 0x8FB8FF, 2),
     /* ... and five more, each unlike the 23 before: Ember (graphite page, a burning-orange lit row),
        Blueprint (a blue page, white lines, a pale lit row with dark text), Lemon (a pale yellow page,
        gold bars), Retro (a handheld's olive-green screen) and High Contrast Dark (black page, white
@@ -93,30 +93,32 @@ palette_t const palettes[] = {
     PAL("Retro",           0xC5D3A0, 0x1E3320, 0x34502E, 0xDDE6C0, 0x3E5F2E, 0xE8F0D0, 0x203C9A, 0x44543A, 0xA9BE80, 0x1E3320, 0x1E3320, 0x9A1E1E, 0x1E6A1E, 0x7A1E7A, 0x0E5E6E, 0x6A5A00, 0x2C4E9A, 0x9A3E1E, 0x3E6A1E, 0),
     PAL("High Contrast Dark", 0x000000, 0xFFFFFF, 0x000000, 0xFFFFFF, 0xFFE600, 0x000000, 0x8CC8FF, 0xC8C8C8, 0x1A3A66, 0x000000, 0x000000, 0xFF6060, 0x40FF40, 0xFF70FF, 0x40FFFF, 0xFFFF40, 0x8CC8FF, 0xFF9040, 0xFFE600, 0),
     /* GAYTHEME (Kin, 24 Dec): Femboy's extras in the gay men's flag's colours (green, teal, white, blue, indigo):
-       a mint page with deep green text, or a near-black green one with mint text and blue titles; indigo lit rows, teal-to-indigo
+       a mint page with deep green text, or a near-black navy one with mint-white text; indigo lit rows, teal-to-indigo
        bars (bar = their middle), mint hearts. extras = 3 and 4 (fbx) */
-    PALX("Gay",             0xDAF8E6, 0x063C32, 0x2B6296, 0xFFFFFF, 0x5049CC, 0xFFFFFF, 0x0A5CA8, 0x3E645E, 0xA8EBCB, 0x063C32, 0x063C32, 0xC8303C, 0x0A7A4C, 0x9A3CB8, 0x0E7C9C, 0x846A00, 0x5049CC, 0x0A8C68, 0x3478BC, 3),
-    PALX("Gay Dark",        0x07201C, 0xCFFFE8, 0x0C443C, 0xFFFFFF, 0x6A48E0, 0xFFFFFF, 0x6FA0FF, 0x93B0B8, 0x14403F, 0x000000, 0x000000, 0xFF7C86, 0x5CE8A8, 0xD894FF, 0x5CD4F0, 0xFFD86A, 0x8F8AFF, 0x78E8B8, 0x7BB4F0, 4),
+    PALX("Femboy (Gay)",     0xDAF8E6, 0x063C32, 0x2B6296, 0xFFFFFF, 0x5049CC, 0xFFFFFF, 0x0A5CA8, 0x3E645E, 0xA8EBCB, 0x063C32, 0x063C32, 0xC8303C, 0x0A7A4C, 0x9A3CB8, 0x0E7C9C, 0x846A00, 0x5049CC, 0x0A8C68, 0x3478BC, 3),
+    PALX("Femboy (Gay) Dark", 0x0B1424, 0xE2F8F0, 0x2B6296, 0xFFFFFF, 0x5650D8, 0xFFFFFF, 0x8CBCF4, 0x93B0B8, 0x14403F, 0x000000, 0x000000, 0xFF7C86, 0x5CE8A8, 0xD894FF, 0x5CD4F0, 0xFFD86A, 0x8F8AFF, 0x78E8B8, 0x7BB4F0, 4),
     /* SYRUP (Sayer, 24 Dec: thanks to OverheatedSyrup, who boosted the Casio Unlocked server and tested the storage unlock):
        a warm maple-brown page with cream text, bars from dark maple to amber (bar = their middle), a golden lit row with dark
        text, and a drip in the status bar's corner. extras = 5 (fbx): the gradient, none of Femboy's hearts */
     PALX("Syrup",           0x381D0C, 0xFFF0D8, 0x5E3410, 0xFFF4E0, 0xE8A62C, 0x2A1404, 0x9CC2FF, 0xCDB08C, 0x5E3614, 0x120802, 0x1C0D04, 0xFF8672, 0x86DC92, 0xF29CDC, 0x6CDCE8, 0xFFD028, 0xF2C860, 0xF09040, 0xFFE2A0, 5),
     /* V200PRIDE (Sayer, 25 Dec: "add a lgtbq themes section ... and then make a few more themes for that"): five flags, light and
-       dark (extras = 6 to 15, fbx: the bars in the flag's order, its own colours on their edge, its mark in the corner; bar = the
-       bars' mean). Trans: a baby-blue page, a rose lit row, the flag itself as the bars; dark: navy, a pastel pink lit row.
-       Lesbian: a peach page and deep plum; dark: wine, an orange lit row. Bi: lilac and royal blue; dark: royal blue, a magenta
-       lit row. Nonbinary: cream, a black lit row with yellow text; dark: charcoal, pale yellow text, a purple lit row. Pride: plain
-       white, a violet lit row; dark: near black, an orange one: the rainbow is the bars' alone */
-    PALX("Trans",           0xE4F5FE, 0x12284A, 0xD1C8DA, 0x0C2040, 0xB83C6A, 0xFFFFFF, 0x1F55B8, 0x4A6078, 0xFAD3DD, 0x12284A, 0x12284A, 0xC8283C, 0x1E7A44, 0xA8309A, 0x0C7898, 0x8A6E00, 0x1F86B8, 0xC8507C, 0x7A62C0, 6),
-    PALX("Trans Dark",      0x0A1B2E, 0xE8F6FF, 0x685772, 0xFFFFFF, 0xF5A9B8, 0x2A0F1C, 0x7FB8FF, 0x9DB2C6, 0x1C4460, 0x000000, 0x000000, 0xFF7A78, 0x6CE09A, 0xE48CF4, 0x5BDCF0, 0xFFDA6A, 0x5BCEFA, 0xF5A9B8, 0xC4B4FF, 7),
-    PALX("Lesbian",         0xFFEBDD, 0x4A0C30, 0xAD444A, 0xFFFFFF, 0xA30262, 0xFFFFFF, 0x2C50B8, 0x7A5260, 0xFFCDB0, 0x4A0C30, 0x4A0C30, 0xC81E1E, 0x2A7038, 0xA8309A, 0x107484, 0x866400, 0xB0407E, 0xCC4A10, 0xA06A00, 8),
-    PALX("Lesbian Dark",    0x380A24, 0xFFE6E0, 0x6D2E32, 0xFFFFFF, 0xFF8468, 0x2E0812, 0xBCB0FF, 0xD6A8B4, 0x64204A, 0x080104, 0x080104, 0xFF7466, 0x84DC94, 0xF08CE0, 0x6CDCEC, 0xFFD85E, 0xE884BC, 0xFF9A56, 0xFFD0A0, 9),
-    PALX("Bi",              0xECE6FA, 0x180F4C, 0x732A8C, 0xFFFFFF, 0x0038A8, 0xFFFFFF, 0x1440C0, 0x5A5480, 0xE6C4E6, 0x180F4C, 0x180F4C, 0xC42832, 0x207444, 0xB01A80, 0x0C7090, 0x806600, 0x7A3E9C, 0xD0207A, 0x2C62C4, 10),
-    PALX("Bi Dark",         0x001C5C, 0xE6ECFF, 0x491B5A, 0xFFFFFF, 0xD60270, 0xFFFFFF, 0x8CB4FF, 0xA4B0D8, 0x2A3A80, 0x00061C, 0x000414, 0xFF7070, 0x68E0A0, 0xF48CEC, 0x64DCF4, 0xFFDC70, 0xB890FF, 0xFF6CB0, 0x74A8FF, 11),
-    PALX("Nonbinary",       0xFFFDEA, 0x242424, 0xEAD8C4, 0x000000, 0x2C2C2C, 0xFCF434, 0x3450C0, 0x605C64, 0xE4D0F6, 0x242424, 0x242424, 0xC62A2A, 0x287838, 0xA8309E, 0x0E7488, 0x867000, 0x8644C0, 0xB06A00, 0x5C6470, 12),
-    PALX("Nonbinary Dark",  0x262626, 0xFFF8B4, 0x5D4D59, 0xFFFFFF, 0x9850D0, 0xFFFFFF, 0x9CBCFF, 0xBAB6A4, 0x4A3860, 0x080808, 0x080808, 0xFF8078, 0x86E096, 0xF094EC, 0x70DCEA, 0xFFE040, 0xB47CFF, 0xFF9A50, 0xFCF434, 13),
-    PALX("Pride",           0xFFFFFF, 0x20203A, 0x5F4E31, 0xFFFFFF, 0x732982, 0xFFFFFF, 0x24408E, 0x5C5C70, 0xD6E6FF, 0x20203A, 0x20203A, 0xD00A0A, 0x008026, 0xB02098, 0x0A7C96, 0x8C7000, 0x2A5CC8, 0xE03A10, 0x008A3A, 14),
-    PALX("Pride Dark",      0x0E0E12, 0xF4F4F6, 0x3D3425, 0xFFFFFF, 0xFF7F20, 0x140A00, 0x7CA8FF, 0xA6A6B0, 0x30244A, 0x000000, 0x000000, 0xFF6A5C, 0x50E07C, 0xE888F8, 0x50D4F0, 0xFFE03C, 0x6CA0FF, 0xFF8C3C, 0xFFE03C, 15),
+       dark (extras = 6 to 15, fbx). No blends: neighbouring colours mix into muddy ones. Each bar is one colour of
+       the flag, or a dark one, with the flag itself in clean stripes along its edge (EDGE rows) and its mark in the corner; a
+       quiet page; the lit row is another of the flag's colours. Trans: the flag's blue, a rose lit row. Lesbian: its deep rose,
+       a burnt orange; dark: its pink. Bi: its blue, its magenta. Nonbinary: the screen is
+       the flag from top to bottom: a yellow bar, a white page, a purple lit row, a black tab bar (fbx's bar2), and no stripes
+       on the edge; dark: the page is its black. Pride: ink bars, a violet
+       lit row; dark: its orange: the rainbow is the stripes' alone */
+    PALX("Trans",           0xF1FAFF, 0x12284A, 0x5BCEFA, 0x0C2040, 0xB83C6A, 0xFFFFFF, 0x1F55B8, 0x4A6078, 0xFAD3DD, 0x12284A, 0x12284A, 0xC8283C, 0x1E7A44, 0xA8309A, 0x0C7898, 0x8A6E00, 0x1F86B8, 0xC8507C, 0x7A62C0, 6),
+    PALX("Trans Dark",      0x0B1624, 0xE8F6FF, 0x1B3A56, 0xFFFFFF, 0xF5A9B8, 0x2A0F1C, 0x7FB8FF, 0x9DB2C6, 0x1C4460, 0x000000, 0x000000, 0xFF7A78, 0x6CE09A, 0xE48CF4, 0x5BDCF0, 0xFFDA6A, 0x5BCEFA, 0xF5A9B8, 0xC4B4FF, 7),
+    PALX("Lesbian",         0xFFF5EE, 0x3E0A28, 0xA30262, 0xFFFFFF, 0xC03C08, 0xFFFFFF, 0x2C50B8, 0x7A5260, 0xFFD6BC, 0x4A0C30, 0x4A0C30, 0xC81E1E, 0x2A7038, 0xA8309A, 0x107484, 0x866400, 0xB0407E, 0xCC4A10, 0xA06A00, 8),
+    PALX("Lesbian Dark",    0x200A16, 0xFFE6E0, 0x561038, 0xFFFFFF, 0xD362A4, 0x2E0812, 0xBCB0FF, 0xD6A8B4, 0x5A1C40, 0x080104, 0x080104, 0xFF7466, 0x84DC94, 0xF08CE0, 0x6CDCEC, 0xFFD85E, 0xE884BC, 0xFF9A56, 0xFFD0A0, 9),
+    PALX("Bi",              0xF6F3FD, 0x180F4C, 0x0038A8, 0xFFFFFF, 0xC80268, 0xFFFFFF, 0x1440C0, 0x5A5480, 0xE8D0EE, 0x180F4C, 0x180F4C, 0xC42832, 0x207444, 0xB01A80, 0x0C7090, 0x806600, 0x7A3E9C, 0xD0207A, 0x2C62C4, 10),
+    PALX("Bi Dark",         0x0C1030, 0xE6ECFF, 0x1C2C78, 0xFFFFFF, 0xD60270, 0xFFFFFF, 0x8CB4FF, 0xA4B0D8, 0x2A3A80, 0x00061C, 0x000414, 0xFF7070, 0x68E0A0, 0xF48CEC, 0x64DCF4, 0xFFDC70, 0xB890FF, 0xFF6CB0, 0x74A8FF, 11),
+    PALX("Nonbinary",       0xFFFFFF, 0x242424, 0xFCF434, 0x1C1C1C, 0x8A48C4, 0xFFFFFF, 0x3450C0, 0x605C64, 0xE9DAF8, 0x242424, 0x242424, 0xC62A2A, 0x287838, 0xA8309E, 0x0E7488, 0x867000, 0x8644C0, 0xB48600, 0x5C6470, 12),
+    PALX("Nonbinary Dark",  0x1A1A1A, 0xFFFFFF, 0xFCF434, 0x1A1A1A, 0x8E4CC6, 0xFFFFFF, 0x9CBCFF, 0xBAB6A4, 0x43345A, 0x080808, 0x080808, 0xFF8078, 0x86E096, 0xF094EC, 0x70DCEA, 0xFFE040, 0xC792F5, 0xFCF434, 0xFFFFFF, 13),
+    PALX("Pride",           0xFFFFFF, 0x20203A, 0x24263E, 0xFFFFFF, 0x732982, 0xFFFFFF, 0x24408E, 0x5C5C70, 0xD6E6FF, 0x20203A, 0x20203A, 0xD00A0A, 0x008026, 0xB02098, 0x0A7C96, 0x8C7000, 0x2A5CC8, 0xE03A10, 0x008A3A, 14),
+    PALX("Pride Dark",      0x0E0E12, 0xF4F4F6, 0x2A2A36, 0xFFFFFF, 0xFF8C00, 0x140A00, 0x7CA8FF, 0xA6A6B0, 0x30244A, 0x000000, 0x000000, 0xFF6A5C, 0x50E07C, 0xE888F8, 0x50D4F0, 0xFFE03C, 0x6CA0FF, 0xFF8C3C, 0xFFE03C, 15),
     /* GREATSAGE (27 Dec: a theme for Criftal, as thanks for the work on CG100+): Sun Wukong's armour of his journey's last chapter.
        A dark blue page with gold text, red lit rows trimmed with gold, dark blue bars under his gold mail; the icons are gold and red
        with blue in them. extras = 16: its own, all in greatsage.c */
@@ -287,31 +289,30 @@ static uint16_t recolour(uint16_t c, uint16_t white, uint16_t black, bool lit)
 }
 
 /* FEMBOY: the colours of the extras (theme.h), per palette (palette_t.extras: 1 Femboy,
-   V103THEME2: 2 Femboy Dark; 3 Gay, 4 Gay Dark): the bars' gradient from g0 at the left to g1 at the right
-   (white text >= 4.5 all along), the hearts, the cursor (4.5 on the page). GAYTHEME: 3 Gay,
-   4 Gay Dark. SYRUP: 5, no hearts (0: no sparkles, heart cursor or splash line either) but a drip */
-/* V200PRIDE: the bars go through n colours, evenly spaced, from the left end to the right one (one routine: grad_q); 6 to 15:
-   no hearts either, but a flag (flags) and its mark (marks) in up to two colours (m0, m1) */
-typedef struct { uint32_t g[6]; uint32_t heart, cursor, drip, m0, m1; uint8_t n, flag; } fbx_t;
-#define G2(a, b, ...) { .g = { a, b }, .n = 2, __VA_ARGS__ }
+   V103THEME2: 2 Femboy Dark; 3 Femboy (Gay), 4 Femboy (Gay) Dark): the bars' gradient from g0 at the left to g1 at the right
+   (white text >= 4.5 all along), the hearts, the cursor (4.5 on the page), a popup's sparkle
+   (0: a popup gets no heart nor sparkle). SYRUP: 5, no hearts (0: no sparkles, heart cursor or splash line either) but a drip */
+/* V200PRIDE: 6 to 15: no hearts either, but a flag (flags), its mark (marks) in up to two colours (m0, m1), and plain bars */
+typedef struct { uint32_t g[2]; uint32_t heart, cursor, drip, spark, m0, m1, bar2; uint8_t flag; } fbx_t;     /* (bar2: a tab bar of its own colour, white on it) */
+#define G2(a, b, ...) { .g = { a, b }, __VA_ARGS__ }
 #define FX(heart_, cursor_, drip_) .heart = heart_, .cursor = cursor_, .drip = drip_
 static fbx_t const fbx[] = {
     G2(0, 0, FX(0, 0, 0)),
     G2(0xC03A7C, 0x8456C0, FX(0xFFC8E6, 0xD81B67, 0)),     /* Femboy: rose to lavender, pastel pink, hot pink */
-    G2(0x501640, 0x34205C, FX(0xFFB0D8, 0xFF6FAE, 0)),     /* Femboy Dark: plum to violet, dark enough that a mid grey on it keeps 4.5 */
-    G2(0x067A61, 0x5049CC, FX(0xB4F5D8, 0x067A61, 0)),     /* Gay: teal to indigo, mint, teal */
-    G2(0x0A443A, 0x2B2A70, FX(0xB4F5D8, 0x3EE0BC, 0)),     /* Gay Dark: the same two, as dark as Femboy Dark's */
+    G2(0xC03A7C, 0x8456C0, FX(0xFFC8E6, 0xFF6FA8, 0), .spark = 0xD08CFF),     /* Femboy Dark: the same bars on the dark page ("keep the gradient"), a lighter cursor */
+    G2(0x067A61, 0x5049CC, FX(0xB4F5D8, 0x067A61, 0)),     /* Femboy (Gay): teal to indigo, mint, teal */
+    G2(0x067A61, 0x5049CC, FX(0xB4F5D8, 0x3EE0BC, 0), .spark = 0x7BADE2),     /* Femboy (Gay) Dark: the same bars, a lighter cursor, the flag's blue */
     G2(0x2A1206, 0x8A5210, FX(0, 0, 0xE8A62C)),            /* Syrup: dark maple to amber */
-    { .n = 5, .flag = 1, .g = { 0x5BCEFA, 0xF5A9B8, 0xFFFFFF, 0xF5A9B8, 0x5BCEFA }, .m0 = 0x0C2040 },              /* Trans: the flag's own */
-    { .n = 5, .flag = 1, .g = { 0x1A5C80, 0x8C4864, 0x6C7080, 0x8C4864, 0x1A5C80 }, .m0 = 0xFFD0DA },
-    { .n = 5, .flag = 2, .g = { 0xC82A00, 0xB05416, 0xA05C5C, 0xB04884, 0xA30262 }, .m0 = 0xFFC4E4, .m1 = 0xFF9A56 },
-    { .n = 5, .flag = 2, .g = { 0x7A1A02, 0x763A14, 0x664444, 0x6E2C54, 0x5C0238 }, .m0 = 0xF09CCC, .m1 = 0xFF9A56 },
-    { .n = 5, .flag = 3, .g = { 0xCC0268, 0xCC0268, 0x9B4F96, 0x0038A8, 0x0038A8 }, .m0 = 0xFF8CC4, .m1 = 0x9CC0FF },   /* Bi: 2 : 1 : 2 */
-    { .n = 5, .flag = 3, .g = { 0x800444, 0x800444, 0x5A3064, 0x062468, 0x062468 }, .m0 = 0xFF6CB0, .m1 = 0x7CA4FF },
-    { .n = 3, .flag = 4, .g = { 0xFCF434, 0xFFFFFF, 0xAC70DC }, .m0 = 0x000000 },     /* Nonbinary: the flag's black is the bars' text */
-    { .n = 4, .flag = 4, .g = { 0x6E6800, 0x686868, 0x6A3C94, 0x1C1C1C }, .m0 = 0xFCF434 },
-    { .n = 6, .flag = 5, .g = { 0xC80404, 0xA45000, 0x786800, 0x007824, 0x24408E, 0x732982 } },
-    { .n = 6, .flag = 5, .g = { 0x700606, 0x683400, 0x504600, 0x00481A, 0x1C3070, 0x4C1C58 } },
+    { .flag = 1, .m0 = 0x0C2040 },                         /* Trans */
+    { .flag = 1, .m0 = 0xFFD0DA },
+    { .flag = 2, .m0 = 0xFFC4E4, .m1 = 0xFF9A56 },         /* Lesbian */
+    { .flag = 2, .m0 = 0xF09CCC, .m1 = 0xFF9A56 },
+    { .flag = 3, .m0 = 0xFF8CC4, .m1 = 0x9CC0FF },         /* Bi */
+    { .flag = 3, .m0 = 0xFF6CB0, .m1 = 0x7CA4FF },
+    { .flag = 4, .m0 = 0x2C2C2C, .m1 = 0x9C59D1, .bar2 = 0x2C2C2C },      /* Nonbinary */
+    { .flag = 4, .m0 = 0x2C2C2C, .m1 = 0x9C59D1, .bar2 = 0x3C3444 },
+    { .flag = 5 },                                         /* Pride */
+    { .flag = 5 },
     G2(0x16245C, 0x16245C, FX(0, 0, 0)),                   /* Great Sage: one blue, the mail is over it (greatsage.c) */
 };
 /* V200PRIDE: the flags' real colours, in stripes: on the bars' edge */
@@ -335,10 +336,8 @@ static uint16_t fb_heart_c, fb_cursor_c;
 /* channel s (0 red) of the bars' colour at column k of d + 1, in quarters (0 .. 1020) */
 static int grad_q(fbx_t const *e, int s, int k, int d)
 {
-    int n = e->n - 1, i = d > 0 ? k * n / d : 0;
-    if(i >= n) i = n - 1;
-    int a = (e->g[i] >> (16 - 8 * s)) & 255, b = (e->g[i + 1] >> (16 - 8 * s)) & 255;
-    return a * 4 + (b - a) * 4 * (k * n - i * d) / (d > 0 ? d : 1);
+    int a = (e->g[0] >> (16 - 8 * s)) & 255, b = (e->g[1] >> (16 - 8 * s)) & 255;
+    return a * 4 + (b - a) * 4 * k / (d > 0 ? d : 1);
 }
 
 /* V103THEME2: the gradient at column k of d + 1, in 8-bit channels (x 4: a quarter step of
@@ -375,7 +374,7 @@ static uint16_t grad_shift(uint16_t v, uint16_t c, uint16_t g, uint16_t bar)
 uint16_t theme_card_bar(int t, int i, int w, int y)
 {
     palette_t const *p = theme_pal(t);
-    if(!p->extras || w < 2) return p->bar;
+    if(!p->extras || fbx[p->extras].flag || w < 2) return p->bar;
     return grad_at(&fbx[p->extras], i, w - 1, (i & 1) + 2 * (y & 1));
 }
 
@@ -393,6 +392,7 @@ static int fb_grad_w;
 #include <gint/kmalloc.h>
 #endif
 /* V103THEME2: the smooth dimming (dim_row, below) */
+static uint16_t const *bgpic;           /* BACKPIC: below, theme_back */
 static bool row_dim;
 static uint16_t dim_c;                  /* the palette's dim colour (theme_set) */
 static uint16_t shadow_c;               /* V200DIM: a popup's shadow: black in a dark theme, the ink in a light one, as Casio's */
@@ -402,12 +402,12 @@ static inline __attribute__((always_inline)) bool behind_px(uint16_t c) { return
 /* THEME2: worked out once per theme (theme_set) */
 static uint16_t tab_bg, tab_ink;        /* the active tab: the page's colours, or in a dark theme the lit row's */
 static uint16_t blk_bg, blk_ink;        /* V103THEME: a black page (theme_black_page) and its text */
-static uint16_t bar2, bar2_ink;         /* V110MYTHEME: the tab bar's colours: a custom theme's Secondary, else the bar's */
+static uint16_t bar2, bar2_ink;         /* V110MYTHEME: the tab bar's colours: a custom theme's Secondary, Nonbinary's black, else the bar's */
+static bool two_bars;                   /* it has its own */
 static uint16_t bar2_rule;              /* ... its rule */
 static uint16_t bar_rule;               /* V103THEME: the bars' edge rule when a bar is the page's colour (OLED), else 0 */
 /* V103THEME: popups' panels over a dimmed screen (theme_popup_rect) */
-#define POP_MAX 4
-static int16_t popr[POP_MAX][4];
+static int16_t popr[POP_MAX][5];         /* (the fifth: 1 = with Casio's shadow, theme_popup_shadow) */
 static int popn;
 /* V103THEME: the black page's box (blkr, blk_on: theme_black_page; os_clear forgets it) */
 static int16_t blkr[4];
@@ -440,6 +440,15 @@ static uint16_t scale_lin(uint16_t c, uint16_t dark, uint16_t light)
         v[i] = unlin(la + (lb - la) * lv / 10000);
     }
     return pack8(v[0], v[1], v[2]);
+}
+/* A Casio dim icon may need a little more separation from its themed surface: towards the ink a step at a
+   time, so that it still looks dimmed (the ink itself is a button that works). 5.6: lin_tab's straight pieces
+   read a dark bar up to 0.6 too high (Syrup's), and 4.5 is wanted */
+static uint16_t readable_gray(uint16_t c, uint16_t bg, uint16_t ink)
+{
+    uint16_t v = scale(c, bg, ink), w = v;
+    for(int k = 1; k <= 8 && !contrast_at_least(w, bg, 56); k++) w = mix(ink, v, k);
+    return w;
 }
 /* V110FILES: System > CG100+ > Colour-blind Safe: the graph colours (Plot and Line
    Color's Red, Magenta, Green, Cyan and Yellow) are the theme's own colour-blind-safe set (cb_cols.h,
@@ -575,6 +584,7 @@ uint16_t theme_map(uint16_t c, int bar)
         case 0x001f: case 0xf800: case 0x07e0: case 0xf81f: case 0x07ff: case 0xffe0:
         case 0x8410: case 0x7412:           /* (its light-blue fill, 0x967f, is a lit icon's blue: V110POLISH) */
             if(graph_cb) c = cb_of(c);      /* V110FILES: a swatch on a lit row (Colour-blind Safe) */
+            if(c == 0x8410 || c == 0x7412) return readable_gray(c, p->sel, p->sel_ink);
             return s > k ? c : scale(c, p->sel, p->sel_ink);
         }
         return recolour(c, p->sel_ink, p->sel, true);
@@ -592,6 +602,8 @@ uint16_t theme_map(uint16_t c, int bar)
     if(bar == TH_ON_BAR2) {
         if(c == 0x0000) return bar2;
         if(c == 0xffff) return bar2_ink;
+        if((c == 0x8410 || c == 0x7412) && p->extras == EX_SAGE) return p->muted;       /* (GREATSAGE: it has to read on the mail's gold too) */
+        if(c == 0x8410 || c == 0x7412) return readable_gray(c, bar2, bar2_ink);
         return scale(c, bar2, bar2_ink);
     }
     if(bar) {
@@ -599,7 +611,10 @@ uint16_t theme_map(uint16_t c, int bar)
         if(c == 0xffff) return p->bar_ink;
         /* V103THEME: Casio's grey on a bar (a dimmed icon: the table's zoom-out at its least) is the
            theme's grey when that reads on the bar (4.5), as on the page */
-        if((c == 0x8410 || c == 0x7412) && contrast_at_least(p->muted, p->bar, 45)) return p->muted;
+        if(c == 0x8410 || c == 0x7412) {
+            if(contrast_at_least(p->muted, p->bar, 45)) return p->muted;
+            return readable_gray(c, p->bar, p->bar_ink);
+        }
         return scale(c, p->bar, p->bar_ink);
     }
     switch(c) {
@@ -824,6 +839,7 @@ void theme_def_of(int t, theme_def_t *d)
     if(cu_slot(t) >= 0) { memmove(d->c, cu->d[t - TH_CUSTOM].c, sizeof d->c); return; }
     palette_t const *p = theme_pal(t);
     d->c[TC_BG] = to888(p->bg); d->c[TC_TEXT] = to888(p->ink); d->c[TC_PRIMARY] = d->c[TC_SECOND] = to888(p->bar);
+    if(p->extras && fbx[p->extras].bar2) d->c[TC_SECOND] = fbx[p->extras].bar2;
     d->c[TC_ACCENT] = to888(p->sel);
 }
 /* the tab bar's colours of custom theme t (the editor's small screen) */
@@ -834,6 +850,7 @@ void theme_set(int t)
     int was = theme_cur;
     if(t >= TH_CUSTOM && cu_slot(t) < 0 && mytheme_load) mytheme_load();     /* V110MYTHEME: the file, at the first need */
     int own = cu_slot(t);
+    bgpic = NULL;           /* (fitted to the theme before: back_load() brings it back) */
     theme_cur = own >= 0 || (t >= 0 && t < theme_count) ? t : 0;
     cur_pal = theme_pal(theme_cur);
     cur_ic = icon_cols[own >= 0 ? 0 : theme_cur];
@@ -875,9 +892,10 @@ void theme_set(int t)
     { int v[3]; rgb8(blk_bg, v); blk_bg = pack8(v[0] >> 1, v[1] >> 1, v[2] >> 1); }
     /* (3/16 of the ink over black: seen, yet a dimmed grey icon on the bar still reads next to it) */
     if(p->bar == p->bg) { int v[3]; rgb8(p->ink, v); bar_rule = pack8(v[0] * 3 / 16, v[1] * 3 / 16, v[2] * 3 / 16); }
-    /* V200PRIDE: bars in a flag's own pastels (dark text on them): a thin rule instead of the flag's edge */
-    else bar_rule = fbx[p->extras].flag && rlum(p->bar) > rlum(p->bar_ink) ? mix(p->bar_ink, p->bar, 4) : 0;
+    else bar_rule = 0;
     bar2 = p->bar; bar2_ink = p->bar_ink; bar2_rule = bar_rule;
+    two_bars = own >= 0 || fbx[p->extras].bar2;
+    if(own < 0 && two_bars) { bar2 = C8(fbx[p->extras].bar2); bar2_ink = 0xffff; }
     if(own >= 0) {
         /* V110MYTHEME: any bar may be close to the page: the rule tells them apart; the active tab is the page's or
            the lit row's colour, whichever stands off the tab bar more */
@@ -943,7 +961,6 @@ static int bar0_y1 = -1, bar1_y0 = 1 << 20, bar1_y1 = -1;
 /* THEME2: the active tab of the tab bar (its white top row's columns), -1 none,
    and each tab bar row's part of it */
 static int tab_x0 = -1, tab_x1 = -1;
-#define TAB_ROWS 32
 static int16_t tab_l[TAB_ROWS], tab_r[TAB_ROWS];
 static bool dimmed;                     /* V103THEME: a popup is up (the frame's bottom row has its dots) */
 
@@ -985,24 +1002,28 @@ static bool dim_black(int y0, int y1)
     return all && 3 * black >= all;
 }
 
-#define SEL_MAX 16
 static int16_t selr[SEL_MAX][4];
 static int seln;
 /* THEME2: preview areas (the Theme picker's cards): drawn in their own colours, never mapped */
-#define RAW_MAX 8
 static int16_t rawr[RAW_MAX][4];
 static int rawn;
 
-void theme_sel_rect(int x0, int y0, int x1, int y1)
+void theme_sel_pill(int x0, int y0, int x1, int y1)
 {
     if(bar_open_to && !bar_lit(x0, &y0, x1, y1)) return;        /* V220TOPBAR: the part under the bar */
-    anim_lit(x0, y0, x1, y1);
     if(!theme_cur || seln >= SEL_MAX) return;
     selr[seln][0] = x0 < 0 ? 0 : x0;
     selr[seln][1] = y0 < 0 ? 0 : y0;
     selr[seln][2] = x1 > DWIDTH - 1 ? DWIDTH - 1 : x1;
     selr[seln][3] = y1 > DHEIGHT - 1 ? DHEIGHT - 1 : y1;
     seln++;
+}
+
+void theme_sel_rect(int x0, int y0, int x1, int y1)
+{
+    if(bar_open_to && !bar_lit(x0, &y0, x1, y1)) return;
+    anim_lit(x0, y0, x1, y1);           /* (a pill: the selector finds its shape by itself) */
+    theme_sel_pill(x0, y0, x1, y1);
 }
 
 void theme_raw_rect(int x0, int y0, int x1, int y1)
@@ -1090,9 +1111,13 @@ void theme_popup_rect(int x0, int y0, int x1, int y1)
     for(int i = 0; i < popn; i++)
         if(popr[i][0] == x0 && popr[i][1] == y0 && popr[i][2] == x1 && popr[i][3] == y1) return;
     if(popn >= POP_MAX) return;
-    popr[popn][0] = x0; popr[popn][1] = y0; popr[popn][2] = x1; popr[popn][3] = y1;
+    popr[popn][0] = x0; popr[popn][1] = y0; popr[popn][2] = x1; popr[popn][3] = y1; popr[popn][4] = 0;
     popn++;
 }
+
+/* POLISH: the last panel's right 2 columns and bottom 2 rows are Casio's black shadow: the page's ink on a
+   light page; on a dark one a shadow, not a second, thicker light border (theme_row) */
+void theme_popup_shadow(void) { if(theme_cur && popn) popr[popn - 1][4] = 1; }
 
 static bool in_pop(int x, int y)
 {
@@ -1313,7 +1338,12 @@ static void lit_grow(int x0, int y0, int x1, int y1, uint8_t *tagged)
         if(b > x1 && b - x1 <= GROW) any |= tag_run(y, x1 + 1, b);
         if(any && tagged) tagged[y] = 1;
     }
-    for(int dir = -1; dir <= 1; dir += 2)
+    for(int dir = -1; dir <= 1; dir += 2) {
+        /* (a box named with an empty row at its end: what comes after is another button's outline, not its edge) */
+        uint16_t const *e0 = gint_vram + DWIDTH * (dir < 0 ? y0 : y1);
+        bool lit = false;
+        for(int x = x0; x <= x1 && !lit; x++) lit = sel_dark(e0[x]);
+        if(!lit) continue;
         for(int k = 1, y = (dir < 0 ? y0 : y1) + dir; k <= 5 && y >= FR_Y && y < FR_Y + FR_H; k++, y += dir) {
             if(theme_bar_row(y) && !in_pop(x0, y)) break;
             uint16_t const *r = gint_vram + DWIDTH * y;
@@ -1327,6 +1357,7 @@ static void lit_grow(int x0, int y0, int x1, int y1, uint8_t *tagged)
             if((a > fx0 && r[a - 1] == 0x0000) || (b < fx1 && r[b + 1] == 0x0000) || 2 * (b - a + 1) < x1 - x0 + 1) break;
             if(tag_run(y, a, b) && tagged) tagged[y] = 1;
         }
+    }
 }
 /* V210PERF: the same for the box looked at last, each row once (tagging it changes none of what is asked). find_lit begins afresh */
 static uint8_t box_was[DHEIGHT];
@@ -1407,6 +1438,23 @@ static void find_lit(uint8_t const *dirty, uint8_t *tagged)
     }
 }
 
+/* LOCK: what is known of the screen's rows (theme.h) */
+static int *const mark_v[8] = { &bar0_y1, &bar1_y0, &bar1_y1, &tab_x0, &tab_x1, &seln, &rawn, &popn };
+static bool *const mark_b[4] = { &dimmed, &blk_on, &no_tabs, &canvas };
+void theme_marks(theme_marks_t *m, bool put)
+{
+    struct { void *here, *kept; unsigned n; } const part[] = {
+        { selr, m->sel, sizeof selr }, { rawr, m->raw, sizeof rawr }, { popr, m->pop, sizeof popr },
+        { tab_l, m->tab[0], sizeof tab_l }, { tab_r, m->tab[1], sizeof tab_r }, { blkr, m->blk, sizeof blkr },
+        { lit_on, m->lit, sizeof lit_on } };
+    for(unsigned i = 0; i < sizeof part / sizeof *part; i++) {
+        if(put) memcpy(part[i].here, part[i].kept, part[i].n);
+        else memcpy(part[i].kept, part[i].here, part[i].n);
+    }
+    for(int i = 0; i < 8; i++) { if(put) *mark_v[i] = m->v[i]; else m->v[i] = *mark_v[i]; }
+    for(int i = 0; i < 4; i++) { if(put) *mark_b[i] = m->b[i]; else m->b[i] = *mark_b[i]; }
+}
+
 static void frame_bars(int *nsel);
 void theme_frame(void)
 {
@@ -1457,10 +1505,11 @@ static void frame_bars(int *nselp)
     }
     if(!no_tabs && (dimmed || tabs_told ? dim_black(t0, t1) : mostly_black(t0, t1))) {
         bar1_y0 = t0; bar1_y1 = t1;
-        /* THEME2: the active tab is the white one; its top rows are white all across.
+        /* THEME2: the active tab is the white one; its top rows are white all across: the second is above every letter
+           (the third has the top of an accent on an accent, "Số ẩn": the tab ended there).
            V103THEME: never a popup's panel over the bar */
         tab_x0 = tab_x1 = -1;
-        int sy = t0 + 2, best = 0;
+        int sy = t0 + 1, best = 0;
         /* (a popup over the tab bar's top: a row under the tab's name, whose letters would cut the tab up) */
         for(int k = 0; k < popn; k++)
             if(popr[k][1] <= sy && popr[k][3] >= sy && popr[k][3] < t1 - 2) sy = t1 - 2;
@@ -1561,7 +1610,9 @@ bool theme_give(void)
 {
     if(sage_held()) { sage_give(); return true; }       /* GREATSAGE: HOME's picture first */
     if(!behind_held()) return false;
+#ifndef M2_HOST             /* (never here on a PC, which has no kfree) */
     kfree(behind);
+#endif
     behind = NULL;
     return true;
 }
@@ -1791,12 +1842,13 @@ static uint16_t const fb_core3[3] = {      /* V103THEME2: a sparkle's white core
     0x4000, 0xE000, 0x4000 };
 
 /* V200PRIDE: the marks in the status bar's corner, one to a flag, where Femboy has its heart: the transgender sign, a
-   violet, two moons back to back, the nonbinary sign, a rainbow. Each a few of these, one colour each */
+   violet, two moons back to back, a small nonbinary flag, a rainbow. Each a few of these, one colour each */
 static uint16_t const mk_trans[13] = { 0xE0E0, 0xD060, 0xB1A0, 0x1F00, 0x3180, 0x2080, 0x2080, 0x3180, 0x1F00, 0x0400, 0x1F00, 0x0400, 0x0400 };     /* 11 x 13 */
 static uint16_t const mk_petals[9] = { 0x3600, 0x7F00, 0xFF80, 0xF780, 0x6300, 0xF780, 0xFF80, 0x7F00, 0x3600 };     /* 9 x 9 */
 static uint16_t const mk_eye[3] = { 0x4000, 0xE000, 0x4000 };     /* 3 x 3 */
 static uint16_t const mk_both[5] = { 0x6000, 0xF000, 0xF000, 0xF000, 0x6000 };     /* where the two hearts cross */
-static uint16_t const mk_nb[12] = { 0x2200, 0x1400, 0x0800, 0x1400, 0x2A00, 0x0800, 0x3E00, 0x6300, 0x4100, 0x4100, 0x6300, 0x3E00 };     /* 9 x 12 */
+static uint16_t const mk_nb[10] = { 0xFFFE, 0x8002, 0x8002, 0x8002, 0x8002, 0x8002, 0x8002, 0xFFFE, 0xFFFE, 0xFFFE };     /* 15 x 10: a small flag, its yellow the bar's own */
+static uint16_t const mk_band[2] = { 0xFFF8, 0xFFF8 };     /* 13 x 2 */
 static uint16_t const mk_arc[6][8] = {     /* 15 x 8 */
     { 0x07C0, 0x1830, 0x2008, 0x4004, 0x4004, 0x8002, 0x8002, 0x8002 },
     { 0x0000, 0x07C0, 0x1830, 0x3018, 0x2008, 0x4004, 0x4004, 0x4004 },
@@ -1806,12 +1858,12 @@ static uint16_t const mk_arc[6][8] = {     /* 15 x 8 */
     { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0380, 0x0440, 0x0440 },
 };
 typedef struct { uint8_t flag, x, y, w, h; uint16_t c; uint16_t const *rows; } mark_t;     /* c: 0, 1 the theme's m0, m1; else itself */
-static uint8_t const mark_w[5] = { 11, 9, 14, 9, 15 }, mark_h[5] = { 13, 9, 8, 12, 8 };
+static uint8_t const mark_w[5] = { 11, 9, 14, 15, 15 }, mark_h[5] = { 13, 9, 8, 10, 8 };
 static mark_t const marks[] = {
     { 1, 0, 0, 11, 13, 0, mk_trans },
     { 2, 0, 0, 9, 9, 0, mk_petals }, { 2, 3, 3, 3, 3, 1, mk_eye },
     { 3, 0, 0, 9, 8, 0, fb_heart9 }, { 3, 5, 0, 9, 8, 1, fb_heart9 }, { 3, 5, 0, 4, 5, C8(0xF0DCFF), mk_both },
-    { 4, 0, 0, 9, 12, 0, mk_nb },
+    { 4, 0, 0, 15, 10, 0, mk_nb }, { 4, 1, 3, 13, 2, C8(0xFFFFFF), mk_band }, { 4, 1, 5, 13, 2, 1, mk_band },
     { 5, 0, 0, 15, 8, C8(0xFF6A60), mk_arc[0] }, { 5, 0, 0, 15, 8, C8(0xFFA848), mk_arc[1] }, { 5, 0, 0, 15, 8, C8(0xFFF050), mk_arc[2] },
     { 5, 0, 0, 15, 8, C8(0x68DC84), mk_arc[3] }, { 5, 0, 0, 15, 8, C8(0x7CB0FF), mk_arc[4] }, { 5, 0, 0, 15, 8, C8(0xD498FF), mk_arc[5] },
 };
@@ -1819,7 +1871,7 @@ static mark_t const marks[] = {
 /* the splash line, as a mask (theme_splash): 1 bit a pixel, FB_SPW wide */
 #define FB_SPW 192
 #define FB_SPH 12
-char const theme_splash_text[] = "you've got this, cutie";
+char const theme_splash_text[] = "you've got this, cutie <3";
 static uint8_t fb_splash_mask[FB_SPH][FB_SPW / 8];
 static int fb_splash_w;                 /* its width; 0: not shown (or the first key came) */
 
@@ -1869,8 +1921,10 @@ static void fb_lit(int x0, int y0, int x1, int y1)
     uint16_t const c = sage ? SAGE_GOLD : fb_heart_c;
     /* V103THEME2: only on a HOME tile (a tall list row, Equation's or Prob Sim's types, got them as
        stray marks), and soft: pastel arms round a white core */
-    if(h >= 28 && w >= 40) {
+    if(h > 28 && w >= 40) {         /* (28: System's list rows, SYS2) */
         if(w > 120 || (sage && !sage_wall)) return;     /* (sage_wall: HOME is on the screen, not only the last lit box) */
+        /* (HOME's tile kept from before, on a page that has a lit row where the tile was: Periodic Table's elements) */
+        if(!fb_empty(x0 + 1, y0 + 1, x0 + 1, y1 - 1, TH_T_SEL)) return;
         if(fb_empty(x0 + 2, y0 + 1, x0 + 11, y0 + 10, TH_T_SEL)) {
             fb_add(x0 + 4, y0 + 3, 7, 7, c, sage ? sage_ruyi : fb_spark7);
             fb_add(x0 + 6, y0 + 5, 3, 3, cur_pal->sel_ink, fb_core3);
@@ -1881,7 +1935,7 @@ static void fb_lit(int x0, int y0, int x1, int y1)
         }
         return;
     }
-    if(h < 10 || h > 27 || w < 120) return;
+    if(h < 10 || h > 28 || w < 120) return;
     /* THEME2: only in the row's empty end: the last clear stretch of 44 columns
        (wider than a space between words in any font) after something on the bar,
        with at most a chevron (16 columns) after it, never between a name and its
@@ -1917,7 +1971,7 @@ static void fb_cursor(void)
     fb_cw = 0;
     if(!&m2_blink) return;
     m2_blink_t const *b = &m2_blink;
-    if(!b->w || b->w > 3 || b->h < 6) return;
+    if(b->off || !b->w || b->w > 3 || b->h < 6) return;     /* (off: the heart blinks with the cursor) */
     if(!fb_empty(b->x0, b->y0, b->x0 + b->w - 1, b->y0 + b->h - 1, 0x0000)) return;
     fb_cx = b->x0; fb_cy = b->y0; fb_cw = b->w; fb_ch = b->h;
 }
@@ -1936,24 +1990,23 @@ static void fb_gradient(void)
     if(fb_grad_w == FR_W) return;
     fb_grad_w = FR_W;
     fbx_t const *e = &fbx[cur_pal->extras];
-    int d = FR_W - 1, i = -1, k0 = 0, k1 = 0;
-    /* (as grad_at, without a division a pixel: each channel in 16.16 quarters, stepped along from one colour to the next) */
+    int d = FR_W - 1;
+    /* (as grad_at, without a division a pixel: each channel in 16.16 quarters, stepped along) */
     int32_t v0[3], st[3];
+    for(int s = 0; s < 3; s++) {
+        int a = (e->g[0] >> (16 - 8 * s)) & 255, b = (e->g[1] >> (16 - 8 * s)) & 255;
+        v0[s] = a * 4 * 65536;
+        st[s] = (b - a) * 4 * 65536 / d;        /* (times, not a shift: b - a can be negative) */
+    }
     static uint8_t const bayer[4] = { 0, 2, 3, 1 };
     for(int x = 0; x < DWIDTH; x++) {
         int k = x - FR_X;
         k = k < 0 ? 0 : k > d ? d : k;
-        while(i < 0 || (k > k1 && i < e->n - 2)) {
-            i++;
-            k0 = k1; k1 = (i + 1) * d / (e->n - 1);
-            for(int s = 0; s < 3; s++) {
-                int a = (e->g[i] >> (16 - 8 * s)) & 255, b = (e->g[i + 1] >> (16 - 8 * s)) & 255;
-                v0[s] = a * 4 * 65536;
-                st[s] = (b - a) * 4 * 65536 / (k1 - k0);        /* (times, not a shift: b - a can be negative) */
-            }
+        if(e->flag) {
+            fb_grad[0][x] = fb_grad[1][x] = cur_pal->bar;
+            fb_grad[2][x] = flag_at(e->flag, k, d + 1);
+            continue;
         }
-        if(e->flag) fb_grad[2][x] = flag_at(e->flag, k, d + 1);
-        k -= k0;
         for(int ph = 0; ph < 2; ph++) {
             int t = bayer[(x & 1) + 2 * ph], o[3];
             for(int s = 0; s < 3; s++) {
@@ -2006,13 +2059,23 @@ static void fb_frame(int nsel)
             if(fb_empty(hx - 3, FR_Y + 2, hx + 18, FR_Y + 19, 0x0000)) { fb_add(hx, FR_Y + 4, 16, 14, f->c[0], f->a); fb_add(hx, FR_Y + 4, 16, 14, f->c[1], f->b); }
         }
         else if(fb_empty(hx - 3, hy - 2, hx + 11, hy + 9, 0x0000)) fb_add(hx, hy, 9, 8, fb_heart_c, fb_heart9);
-        /* the splash line, ending 8 columns left of the heart (on HOME: right of its title) */
+        /* the splash line, ending 6 columns left of the heart (on HOME: right of its title; "<3" made it touch HOME at 8) */
         if(fb_splash_w) {
-            int sx = hx - 8 - fb_splash_w, sy = FR_Y + 6;
+            int sx = hx - 6 - fb_splash_w, sy = FR_Y + 6;
             if(fb_empty(sx - 4, sy - 2, sx + fb_splash_w + 3, sy + FB_SPH + 1, 0x0000))
                 fb_add(sx, sy, fb_splash_w, FB_SPH, p->bar_ink, NULL);
         }
     }
+    /* POLISH (the dark ones): a popup's panel gets a heart in its top left corner and a sparkle in its top
+       right one, each only where the panel is empty */
+    uint32_t spark = fbx[p->extras].spark;
+    if(spark)
+        for(int i = 0; i < popn && fb_n + 2 <= FB_MAX; i++) {
+            int16_t const *r = popr[i];
+            if(r[2] - r[0] < 120 || r[3] - r[1] < 40) continue;
+            if(fb_empty(r[0] + 6, r[1] + 5, r[0] + 18, r[1] + 15, 0xffff)) fb_add(r[0] + 9, r[1] + 7, 7, 6, fb_heart_c, fb_heart7);
+            if(fb_empty(r[2] - 20, r[1] + 4, r[2] - 8, r[1] + 16, 0xffff)) fb_add(r[2] - 17, r[1] + 6, 7, 7, C8(spark), fb_spark7);
+        }
     /* the lit boxes still lit (a frame shown again without drawing keeps its tags) */
     for(int i = 0; i < fb_seln; i++) fb_lit(fb_sel[i][0], fb_sel[i][1], fb_sel[i][2], fb_sel[i][3]);
     fb_cursor();
@@ -2060,8 +2123,12 @@ static void fb_row(uint16_t *dst, uint16_t const *src, int x0, int y, int a, int
    font into VRAM (HOME then draws its whole screen over it) and kept as a mask */
 void theme_splash(void)
 {
+    /* POLISH: HOME shows it again on each entry (home_run) from the kept mask: VRAM is not touched then */
+    static int kept;
+    static bool kept_sage;
     fb_splash_w = 0;
     if(!fb_hearts() && !fb_sage()) return;
+    if(kept && kept_sage == fb_sage()) { fb_splash_w = kept; return; }
     char const *text = fb_sage() ? sage_line() : theme_splash_text;
     int w = os_text_width(OSF_SMALL, text);
     if(w <= 0 || w > FB_SPW) return;
@@ -2074,13 +2141,23 @@ void theme_splash(void)
             else fb_splash_mask[y][x >> 3] &= ~(0x80 >> (x & 7));
         }
     drect(0, 0, FB_SPW + 1, FB_SPH + 1, OS_WHITE);
-    fb_splash_w = w;
+    fb_splash_w = kept = w;
+    kept_sage = fb_sage();
 }
 
-/* the first key: the splash line goes (keywait.c) */
+/* HOME holds its line through keys that open nothing (home.c); off: it goes */
+static bool fb_splash_held;
+void theme_splash_hold(bool on)
+{
+    fb_splash_held = on;
+    if(on) theme_splash();
+    else fb_splash_w = 0;
+}
+
+/* a key: the splash line goes, unless it is held (keywait.c) */
 void theme_key(void)
 {
-    fb_splash_w = 0;
+    if(!fb_splash_held) fb_splash_w = 0;
     sage_press();
 }
 
@@ -2297,6 +2374,7 @@ static int seg_paint(seg_t *s, int n, int a, int b, int m)
     return k;
 }
 
+#define EDGE 2      /* rows of the flag on a bar's edge (a third would touch the icons' last row) */
 /* GREATSAGE: a row with a gold edge: a bar's next to the page (the Periodic Table has a line of its own there), the first and last of a lit box */
 bool sage_trim(int y)
 {
@@ -2305,12 +2383,9 @@ bool sage_trim(int y)
 
 static bool edge_row(int y)
 {
-    /* (the bottom one under tabs only: the Periodic Table's signs and Python's row of characters reach up to the bar's first rows) */
-    return fbx[cur_pal->extras].flag && !bar_rule && ((bar0_y1 >= 0 && (y == bar0_y1 || y == bar0_y1 - 1)) || (bar1_y1 >= 0 && tab_x0 >= 0 && (y == bar1_y0 || y == bar1_y0 + 1)));
+    /* (the status bar's only: along the bottom the open tab cuts the flag into bits) */
+    return fbx[cur_pal->extras].flag && !two_bars && y <= bar0_y1 && y > bar0_y1 - EDGE;
 }
-
-/* the bar under a black page (the Periodic Table's) at half its light: its grey signs keep their contrast on the brighter flags */
-static bool bar_deep(int y) { return blk_on && fbx[cur_pal->extras].flag && !bar_rule && y >= bar1_y0; }
 
 /* the bar's own black, and not beside a line or a letter that runs up to the edge */
 static inline bool bar_free(uint16_t const *src, int i, int a, int b)
@@ -2318,6 +2393,103 @@ static inline bool bar_free(uint16_t const *src, int i, int a, int b)
     return src[i] == 0x0000 && (i == a || src[i - 1] == 0x0000) && (i + 1 >= b || src[i + 1] == 0x0000);
 }
 
+/* BACKPIC: the picture behind the page (Display Settings > Background, backpic.c), 396 x 224, already fitted to the theme in use.
+   NULL: none. Shown where Casio's page is white, under none of the popups' panels; a grey on the page (a letter's smooth edge)
+   moves with it as far as it is light */
+__attribute__((optimize("O2"), noinline))
+static void bg_span(uint16_t *dst, uint16_t const *src, int i, int e, int x0, int y, bool wide)
+{
+    uint16_t const *g = bgpic + DWIDTH * y + x0;
+    uint16_t bg = cur_pal->bg;
+    bool w2 = wide && !(x0 & 1);
+    while(i < e) {
+        int stop = e;
+        for(int k = 0; k < popn; k++) {
+            int c = popr[k][0] - x0, d = popr[k][2] + 1 - x0;
+            if(y < popr[k][1] || y > popr[k][3] || d <= i) continue;
+            if(c <= i) { i = d; k = -1; stop = e; if(i >= e) return; }
+            else if(c < stop) stop = c;
+        }
+        for(; i < stop; i++) {
+            if(w2 && !(i & 1)) {
+                while(i + 1 < stop && *(u32a const *)(src + i) == 0xffffffffu) { *(u32a *)(dst + i) = *(u32a const *)(g + i); i += 2; }
+                if(i >= stop) break;
+            }
+            uint16_t c = src[i];
+            if(c == 0xffff) dst[i] = g[i];
+            else if(c && c != 0x8410 && c != 0x7412 && greyish(c) && !behind_px(c) && !sel_px(c)) {
+                int k = (c >> 5) & 63, v = dst[i], q = g[i];
+                int r = (v >> 11) + ((q >> 11) - (bg >> 11)) * k / 63;
+                int gg = ((v >> 5) & 63) + (((q >> 5) & 63) - ((bg >> 5) & 63)) * k / 63;
+                int b = (v & 31) + ((q & 31) - (bg & 31)) * k / 63;
+                r = r < 0 ? 0 : r > 31 ? 31 : r; gg = gg < 0 ? 0 : gg > 63 ? 63 : gg; b = b < 0 ? 0 : b > 31 ? 31 : b;
+                dst[i] = (uint16_t)((r << 11) | (gg << 5) | b);
+            }
+        }
+    }
+}
+
+/* Picture Level (the user chooses): the least contrast (tenths) words keep on the picture's brightest part (its darkest
+   in a light theme): text, titles and grey text; red, a colour for words too ("y2=" on a function's line); and graphs' and icons' colours
+   (or what they have on the plain page, less an eighth). High Contrast's text keeps its own 7:1 and its
+   colours Soft's, at each. sim.c's theme_check has these too, a tenth lower: theme_contrast's table is that much off */
+static uint8_t const back_keep[BACK_STRENGTHS][3] = { { 31, 26, 21 }, { 46, 42, 31 }, { 21, 17, 14 } };      /* Medium, Soft, Strong */
+
+/* px (396 x 224, its own colours) fitted to the theme in use, in place, and shown from the next frame on: it stays the caller's.
+   NULL: no picture. strength: BACK_*. The picture's darkest to brightest becomes a part of the page's end of the greys, as wide as leaves words and
+   lines the contrast above on all of it. So its lights and darks keep their order, and no picture can hide a word */
+void theme_back(uint16_t *px, int strength)
+{
+    bgpic = px;
+    theme_dirty(0, DHEIGHT - 1);
+    if(!px) return;
+    palette_t const *p = cur_pal;
+    bool const high = theme_cur == 3 || !strcmp(p->name, "High Contrast Dark");
+    if(high) strength = BACK_SOFT;
+    int need = high ? 70 : back_keep[strength][0];
+    uint16_t line[POPUP_COLOURS + 9];
+    int least[POPUP_COLOURS + 9], n = 0;
+    int red = -1;
+    for(int i = 1; i < POPUP_COLOURS; i++) {
+        if(casio_colours[i] == 0xf800) red = n;
+        line[n++] = theme_map(casio_colours[i], 0);
+    }
+    for(int i = 0; i < 6; i++) line[n++] = cur_ic[i / 3][i % 3];
+    for(int i = 0; i < n; i++) { int c = theme_contrast(line[i], p->bg) * 7 / 8; least[i] = c < back_keep[strength][2] ? c : back_keep[strength][2]; }
+    if(red >= 0 && theme_contrast(line[red], p->bg) >= 40) least[red] = back_keep[strength][1];
+    bool dark = theme_dark(theme_cur);
+    int lim = dark ? 0 : 255;
+    for(;;) {
+        int v = lim + (dark ? 1 : -1);
+        if(v < 0 || v > 255) break;
+        uint16_t g = pack8(v, v, v);
+        bool ok = FITS(p->ink, g, need) && FITS(p->accent, g, need) && FITS(p->muted, g, need);
+        for(int i = 0; i < n && ok; i++) ok = FITS(line[i], g, least[i]);
+        if(!ok) break;
+        lim = v;
+    }
+    /* a dark or a pale photo uses few of its greys: they are spread over all of them, but for the 2% at each end. A nearly plain one stays plain */
+    uint32_t count[64] = { 0 };
+    for(int i = 0; i < DWIDTH * DHEIGHT; i++) count[(px[i] >> 5) & 63]++;
+    int lo = 0, hi = 63;
+    for(uint32_t sum = count[0]; sum < DWIDTH * DHEIGHT / 50; sum += count[++lo]) {}
+    for(uint32_t sum = count[63]; sum < DWIDTH * DHEIGHT / 50; sum += count[--hi]) {}
+    if(hi - lo < 16) { lo = 0; hi = 63; }
+    lo = lo * 255 / 63;
+    hi = hi * 255 / 63;
+    /* (a table for each of red, green and blue: 88,704 pixels, at every start) */
+    uint16_t tr[32], tg[64], tb[32];
+    for(int i = 0; i < 96; i++) {
+        int v = i < 64 ? i * 255 / 63 : (i - 64) * 255 / 31;
+        v = (v - lo) * 255 / (hi - lo);
+        v = v < 0 ? 0 : v > 255 ? 255 : v;
+        v = dark ? v * lim / 255 : 255 - (255 - v) * (255 - lim) / 255;
+        uint16_t c = pack8(v, v, v);
+        if(i < 64) tg[i] = c & 0x07e0;
+        else { tr[i - 64] = c & 0xf800; tb[i - 64] = c & 0x001f; }
+    }
+    for(int i = 0; i < DWIDTH * DHEIGHT; i++) px[i] = tr[px[i] >> 11] | tg[(px[i] >> 5) & 63] | tb[px[i] & 31];
+}
 
 __attribute__((optimize("O2")))
 void theme_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y)
@@ -2332,7 +2504,7 @@ void theme_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y)
     for(int i = 0; i < a; i++) dst[i] = p->bezel;
     for(int i = b; i < n; i++) dst[i] = p->bezel;
     if(a >= b) return;
-    int bar = y <= bar0_y1 ? 1 : y >= bar1_y0 && y <= bar1_y1 ? theme_cur >= TH_CUSTOM ? TH_ON_BAR2 : 1 : 0;
+    int bar = y <= bar0_y1 ? 1 : y >= bar1_y0 && y <= bar1_y1 ? two_bars ? TH_ON_BAR2 : 1 : 0;
     /* a row with some of the screen behind a popup in it: at its ends (else map_span finds it) */
     seg_t s[SEG_MAX];
     int ns;
@@ -2374,18 +2546,13 @@ again:
         }
         map_span(dst, src, i, e, s[k].m, wide, lit_on[y]);
         if(row_dim && !dim) goto again;
+        if(bgpic && s[k].m == 0) bg_span(dst, src, i, e, x0, y, wide);
         /* FEMBOY: the bars are a gradient (where they are black: their own colour). V103THEME2:
            dithered (fb_grad's two rows), and what else is on the bar (an icon's shades, a dimmed dot)
            moves with it as far as it is dark, so nothing on it is a patch of the bar's middle colour */
         if(s[k].m == 1 && p->extras) {
             uint16_t const *g = fb_grad[y & 1];
-            bool const deep = bar_deep(y);
-            bool w2 = wide && !(x0 & 1) && !deep;
-            for(; deep && i < e; i++) {
-                uint16_t const c = src[i], d = (uint16_t)(g[x0 + i] >> 1 & 0x7bef);
-                if(c == 0x0000) dst[i] = d;
-                else if(c != 0xffff) dst[i] = grad_shift(dst[i], c, d, p->bar);
-            }
+            bool w2 = wide && !(x0 & 1);
             for(; i < e; i++) {
                 /* (two black pixels at once: most of a bar) */
                 if(w2 && !(i & 1) && i + 1 < e && *(u32a const *)(src + i) == 0) {
@@ -2395,10 +2562,11 @@ again:
                 }
                 uint16_t c = src[i];
                 if(c == 0x0000) dst[i] = g[x0 + i];
+                else if((c == 0x8410 || c == 0x7412) && p->extras != EX_SAGE) dst[i] = readable_gray(c, g[x0 + i], p->bar_ink);     /* (Femboy Dark's gradient is lighter than its bar) */
                 else if(c != 0xffff) dst[i] = grad_shift(dst[i], c, g[x0 + i], p->bar);
             }
         }
-        /* V200PRIDE: the flag, two rows of it, on a bar's edge next to the page */
+        /* V200PRIDE: the flag, EDGE rows of it, on a bar's edge next to the page */
         if(s[k].m == 1 && edge_row(y))
             for(i = s[k].a < a ? a : s[k].a; i < e; i++) if(bar_free(src, i, a, b)) dst[i] = fb_grad[2][x0 + i];
         /* V103THEME: a bar the page's colour (OLED) gets a thin rule on its edge next to the page */
@@ -2407,6 +2575,13 @@ again:
             if(rule) for(i = s[k].a < a ? a : s[k].a; i < e; i++) if(p->extras ? bar_free(src, i, a, b) : src[i] == 0x0000) dst[i] = rule;
         }
     }
+    if(popn && theme_dark(theme_cur))
+        for(int k = 0; k < popn; k++) {
+            int16_t const *r = popr[k];
+            if(!r[4] || y < r[1] + 2 || y > r[3]) continue;
+            for(int i = (y >= r[3] - 1 ? r[0] + 2 : r[2] - 1) - x0; i <= r[2] - x0; i++)
+                if(i >= a && i < b && src[i] == 0x0000) dst[i] = p->dim;
+        }
     if(p->extras == EX_SAGE) sage_over(dst, src, x0, y, s, ns);
     if(dim) behind_row(dst, src, x0, y);
     if(y < FR_Y + TOP_ROWS && BAR_ON(bar_live)) {       /* V220TOPBAR */
@@ -2415,11 +2590,16 @@ again:
     }
     if(p->extras) fb_row(dst, src, x0, y, a, b);
 }
-/* columns a to b of a row of the page, whatever row of the screen it is on (topbar.c) */
-void theme_page_row(uint16_t *dst, uint16_t const *src, int a, int b, bool lit)
+/* columns a to b of a row of the page, from column x0 on, as it looks on row y (topbar.c): the background picture is behind it too */
+void theme_page_row(uint16_t *dst, uint16_t const *src, int a, int b, bool lit, int x0, int y)
 {
-    map_span(dst, src, a, b, 0, !(((uintptr_t)src | (uintptr_t)dst) & 3), lit);
+    bool const wide = !(((uintptr_t)src | (uintptr_t)dst) & 3);
+    map_span(dst, src, a, b, 0, wide, lit);
+    if(bgpic) bg_span(dst, src, a, b, x0, y, wide);
 }
+bool theme_flag_row(int y) { return cur_pal && edge_row(y); }
+/* the page has a picture behind it: a colour of it is another in each place */
+bool theme_backed(void) { return bgpic; }
 /* V210PERF: the same and the bar's colour over it, in one: from i on, as long as the bar is bare there (src black, dst its colour), two pixels at
    once; where it stopped. plain: under has the panel's colours */
 __attribute__((optimize("O2"), noinline))
@@ -2477,14 +2657,14 @@ static uint32_t row_context(int y)
     if(bar_rule || bar2_rule) MIXH(y == bar0_y1 || y == bar1_y0);
     bool blkrow = blk_on && y >= blkr[1] && y <= blkr[3];
     if(blkrow) { MIXH(blkr[0]); MIXH(blkr[2]); }
-    if(popn && (blkrow || theme_bar_row(y)))
+    if(popn && (bgpic || blkrow || theme_bar_row(y)))
         for(int k = 0; k < popn; k++)
             if(y >= popr[k][1] && y <= popr[k][3]) { MIXH(popr[k][0]); MIXH(popr[k][2]); }
     if(tab_x0 >= 0 && y >= bar1_y0 && y <= bar1_y1 && y - bar1_y0 < TAB_ROWS) { MIXH(tab_l[y - bar1_y0]); MIXH(tab_r[y - bar1_y0]); MIXH(dimmed); }
     for(int k = 0; k < rawn; k++)
         if(y >= rawr[k][1] && y <= rawr[k][3]) { MIXH(rawr[k][0]); MIXH(rawr[k][2]); }
     if(fb_on()) {
-        MIXH(theme_fb_plain); MIXH(edge_row(y)); MIXH(bar_deep(y)); MIXH(sage_look(y)); MIXH(sage_trim(y));
+        MIXH(theme_fb_plain); MIXH(edge_row(y)); MIXH(sage_look(y)); MIXH(sage_trim(y));
         for(int k = 0; k < fb_n; k++)
             if(y >= fb_spr[k].y && y < fb_spr[k].y + fb_spr[k].h) {
                 MIXH(fb_spr[k].x); MIXH(y - fb_spr[k].y); MIXH(fb_spr[k].w); MIXH(fb_spr[k].c);
@@ -2847,8 +3027,9 @@ static void frame_out_(void);
 /* V220TOPBAR: with no theme VRAM itself is sent: the see-through bar is in it that long */
 static void frame_out(void)
 {
+    if(!work_leaving && !st_on && !show_on) batt_frame();       /* BAT2: the battery icon of the level last read: before the mix, it looks for the icon in VRAM */
     bar_ready();
-    bool const in = bar_in();
+    bool const in = bar_in(0, 0, DWIDTH - 1, DHEIGHT - 1);
     frame_out_();
     if(in && bar_in_still()) { dma_transfer_wait(0); bar_out(); }
 }
@@ -2869,7 +3050,6 @@ static void frame_out_(void)
     if(st_on) return;
     if(show_on) { show_out(); return; }         /* V210SHOW: with a lesson's bar (rows_out and rect_out too) */
     slide_sent(0, 0, DWIDTH - 1, DHEIGHT - 1);  /* V210GLIDE */
-    batt_frame();               /* BAT2: the battery icon of the level last read */
     if(!theme_cur || get_fbuf()) {
         uint16_t const *f = theme_cur ? fbuf : gint_vram;
         if(theme_cur) { dma_transfer_wait(0); theme_present(fbuf); }        /* (the frame before may still be read) */
@@ -2943,9 +3123,11 @@ static void rows_out(int y0, int y1, int x0, int x1)
     y0 = y0 < 0 ? 0 : y0 & ~7;
     y1 = y1 > DHEIGHT - 1 ? DHEIGHT - 1 : y1 | 7;
     if(y1 < y0) return;
+    bool const in = y0 < FR_Y + TOP_ROWS && bar_in(0, y0, DWIDTH - 1, y1);   /* V220TOPBAR: the blocks begin in the bar's rows when the page's first row is just under it */
     if(anim_on()) for(int y = y0; y <= y1; y++) anim_keep_box(0, y, DWIDTH - 1, y, anim_row(f, y), 0);
-    if(!off_panel_take()) return;
-    cg_panel_send(f, y0, y1 - y0 + 1, false);          /* (theme_present waits for it) */
+    if(!off_panel_take()) { if(in) bar_out(); return; }
+    cg_panel_send(f, y0, y1 - y0 + 1, in);              /* (theme_present waits for it) */
+    if(in) bar_out();
     off_panel_give();
 }
 
@@ -2979,7 +3161,7 @@ static void rect_out(int x0, int y0, int x1, int y1)
     slide_sent(x0, y0, x1, y1);
     if(!theme_cur) {
         if(!off_panel_take()) return;
-        bool const in = y0 < FR_Y + TOP_ROWS && bar_in();       /* V220TOPBAR */
+        bool const in = y0 < FR_Y + TOP_ROWS && bar_in(x0, y0, x1, y1);       /* V220TOPBAR */
         __real_cg_update_rect(x0, y0, x1, y1);
         off_panel_give();
         if(anim_on() || step_block) {

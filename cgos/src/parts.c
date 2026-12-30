@@ -5,14 +5,34 @@
 #include "subject.h"
 #include "notes.h"
 #include "elog.h"
+#include "backpic.h"
 #include "menuanim.h"
 #include "memroom.h"
 #include "formio.h"
+
 #include "theme.h"
 #include "python.h"
 #include <stdio.h>
+#include "cg.h"
 #include <stdlib.h>
 #include <string.h>
+
+char const *part_path(char const *file, char const *mark)
+{
+    uint8_t h[24];
+    char const *there = NULL;
+    for(int i = 0; i < 2; i++) {
+        if(file_read_part(file + i, 0, h, sizeof h) != (int)sizeof h) continue;      /* (i = 1: past the dot) */
+        if(!memcmp(h + 16, mark, 8)) return file + i;
+        if(!there) there = file + i;
+    }
+    return there ? there : file;
+}
+bool solve_off(void)
+{
+    extern bool os_extras;
+    return os_extras && !PART_THERE(solve);
+}
 
 char const *part_why(int why)
 {
@@ -51,10 +71,10 @@ static void const *in_row(uint8_t const *row, int at) { void const *p; memcpy(&p
 /* what coldlink.py does for the calculator */
 part_kept_t const *part_kept(part_keep_t const *k)
 {
-    static struct { part_keep_t const *k; part_kept_t v; } was[32];
+    static struct { part_keep_t const *k; part_kept_t v; } was[64];
     int w = 0;
-    for(; w < 32 && was[w].k; w++) if(was[w].k == k) return &was[w].v;
-    if(w == 32) { fprintf(stderr, "part_kept: more tables than places\n"); abort(); }
+    for(; w < 64 && was[w].k; w++) if(was[w].k == k) return &was[w].v;
+    if(w == 64) { fprintf(stderr, "part_kept: more tables than places\n"); abort(); }
     char const **t = NULL;
     int n = 0;
     char *raw = NULL;
@@ -272,7 +292,7 @@ static void shut(int i)
 }
 
 /* the open part used least recently that nothing runs in; false: there is none */
-static bool shut_one(int keep)
+static bool shut_idle(int keep)
 {
     int best = -1;
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++)
@@ -283,8 +303,17 @@ static bool shut_one(int keep)
     if(notes_held() && notes_turn < (giac ? when : best >= 0 ? open_[best].used : ~0u)) return notes_give();
     if(giac) { giac_close(); return true; }
     if(best >= 0) shut(best);
-    /* V210PARTERR: then the pictures the screen keeps, and what a script left */
-    return best >= 0 || theme_give() || anim_give() || py_give();
+    return best >= 0;
+}
+/* V210PARTERR: then the pictures the screen keeps (MEMKEEP: the Background too), and what a script left */
+static bool shut_one(int keep) { return shut_idle(keep) || theme_give() || anim_give() || back_give() || py_give(); }
+/* MEMKEEP: room for something that is nice to have: only parts are closed for it, nothing else is given up. false: there is none */
+bool parts_spare_room(uint32_t size)
+{
+    mem_area_t a;
+    if(!mem_big(&a)) return false;
+    while(a.largest < size) if(!shut_idle(-1) || !mem_big(&a)) return false;
+    return true;
 }
 
 /* The heap's blocks in the order they lie, and whose each is. 0: more than MOST */
@@ -435,7 +464,7 @@ uint32_t parts_idle(uint32_t enough)
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if(open_[i].raw && !busy(&part_list[i])) n += (uint32_t)part_list[i].len;
     uint32_t when;
     if(giac_idle(&when)) n += giac_held();      /* (V200GIAC: shut_one closes it too) */
-    n += (uint32_t)anim_held() + py_held() + notes_held();
+    n += (uint32_t)(anim_held() + back_held()) + py_held() + notes_held();
     return n >= enough ? n : n + (uint32_t)theme_held();        /* (which looks at every pixel in a dark theme, 20 ms) */
 }
 int parts_open_names(char *t, int size)
@@ -514,6 +543,7 @@ static int open_part(int i)
     }
     if(!raw) { ELOG(elog_part, q->file, q->name, PART_MEMORY, 0, (int)most, 0, 0); return PART_MEMORY; }
     uint8_t *mem = in_pieces ? q->pack->ram : cg_codemap_place(q->pack->ram, raw), *z = mem + at;
+    char const *const file = part_path(q->file, part_set + 6);
     /* the sum the add-in was linked with says whether it will do; what the file says it is, only why it won't */
     /* V200CATBACK: in pieces: no key is seen while the OS reads, and one tapped in the middle of a long read would be lost */
     int why = PART_OK, n = 0;
@@ -522,7 +552,7 @@ static int open_part(int i)
         uint32_t run = READ_PIECE;
         uint8_t *to = in_pieces ? piece_at(i, at + (uint32_t)n, &run) : z + n;
         if(run > READ_PIECE) run = READ_PIECE;
-        int got = file_read_part(q->file, q->at + n, to, q->zlen - n < (int)run ? q->zlen - n : (int)run);
+        int got = file_read_part(file, q->at + n, to, q->zlen - n < (int)run ? q->zlen - n : (int)run);
         if(got <= 0) { if(!n) n = got; break; }
         n += got;
     }
@@ -530,7 +560,7 @@ static int open_part(int i)
         /* (V210PARTERR: nothing read, but its first bytes are there: cut off before this block, not "not installed") */
         uint32_t run;
         uint8_t *head = in_pieces ? piece_at(i, 0, &run) : mem;
-        int h = file_read_part(q->file, 0, head, HEAD);
+        int h = file_read_part(file, 0, head, HEAD);
         why = n < 0 && h < 0 ? PART_MISSING : h == HEAD && !memcmp(head, "CGPARTS\1", 8) && memcmp(head + 16, part_set + 6, 8) ? PART_OTHER : PART_DAMAGED;
     }
     else if(unlz(mem, z, n) != q->len) why = PART_DAMAGED;
@@ -608,7 +638,7 @@ bool parts_ahead(void)
     while(at < PARTS_MAX && part_list[at].pack) {
         part_t const *q = &part_list[at++];
         mem_area_t a;
-        if(*q->pack->done || (strcmp(q->file, "CGCASIO.CGP") && strcmp(q->file, "CGAPPS.CGP") && strcmp(q->file, "CGFORMS.CGP")) || !part_there_(q->pack, "")) continue;
+        if(*q->pack->done || (strcmp(q->file, ".CGCASIO.CGP") && strcmp(q->file, ".CGAPPS.CGP") && strcmp(q->file, ".CGFORMS.CGP")) || !part_there_(q->pack, "")) continue;
         if(!mem_big(&a) || a.largest < (uint32_t)q->len + SPARE) break;
         if(part_open_(q->pack, "") == PART_OK) return true;
     }
@@ -641,7 +671,7 @@ static void trim(void)
     while(1) {
         mem_area_t a;
         if(!mem_big(&a)) return;
-        uint32_t have = a.free + (uint32_t)anim_held() + py_held() + notes_held(), most = 0;
+        uint32_t have = a.free + (uint32_t)(anim_held() + back_held()) + py_held() + notes_held(), most = 0;
         int best = -1;
         for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) {
             if(!open_[i].raw) continue;
@@ -666,25 +696,33 @@ void parts_look_again(void)
     memset(part_failed, 0, sizeof part_failed);
     giac_look_again();
 }
+static bool part_is(char const *name, char const *file) { return !strcmp(name, file) || !strcmp(name, file + 1); }
 /* One search of storage for all of them (V210NOTES: and for the subjects' notes, which are asked for again when giac's is) */
 static uint16_t notes_seen;                     /* a bit each; NSJ's: looked */
 static void look(void)
 {
-    enum { FILES = PARTS_MAX + 24 };            /* (giac's, the languages' and the notes' too: 16 now) */
+    enum { FILES = 2 * PARTS_MAX + 40 };        /* (giac's, the languages' and the notes' too, and both names of each) */
+
     file_find_t *f = malloc(FILES * sizeof *f);
     cg_file_watch = GIAC_PART_FILE;             /* (from now on) */
-    int n = f ? file_find("CG*.CGP", f, FILES) : -1;
+    int n = f ? file_find("*.CGP", f, FILES) : -1;
     for(int k = -1; k < 0 || (k < PARTS_MAX && part_list[k].pack); k++) {
         uint8_t *seen = k < 0 ? &giac_seen : &part_seen[k];
         if(*seen == 1) continue;
         *seen = n < 0 ? 1 : 2;                  /* (no memory to look: as if it is, and opening it says) */
-        for(int j = 0; j < n; j++) if(!strcmp(f[j].name, k < 0 ? GIAC_PART_FILE : part_list[k].file)) *seen = 1;
+        for(int j = 0; j < n; j++) if(part_is(f[j].name, k < 0 ? GIAC_PART_FILE : part_list[k].file)) *seen = 1;
     }
     notes_seen = 1 << NSJ;
-    for(int j = 0; j < n; j++) for(int s = 0; s < NSJ; s++) if(!strcmp(f[j].name, notes_file[s])) notes_seen |= (uint16_t)(1 << s);
+    for(int j = 0; j < n; j++) for(int s = 0; s < NSJ; s++) if(part_is(f[j].name, notes_file[s])) notes_seen |= (uint16_t)(1 << s);
     free(f);
 }
 uint32_t notes_files(void) { if(!notes_seen) look(); return notes_seen; }
+void parts_files_changed(void)
+{
+    memset(part_seen, 0, sizeof part_seen);
+    memset(part_failed, 0, sizeof part_failed);
+    giac_file_again();
+}
 bool part_there_(late_t const *p, char const *name)
 {
     (void)name;
@@ -711,6 +749,7 @@ bool part_uses(late_t const *p, int more) { return late_test_uses(p, more); }
 bool part_uses(late_t const *p, int more) { (void)p; (void)more; return false; }
 #endif
 void parts_look_again(void) { }
+void parts_files_changed(void) { }
 uint32_t notes_files(void)                      /* SIM_NOTES: the folder they are in */
 {
 #ifdef M2_HOST
@@ -747,13 +786,14 @@ bool part_ready_(late_t const *p, char const *name, void (*behind)(void))
 {
     int why = part_open_(p, name);
     static char const casio[] = "graph solid stat sheet data prob";         /* (CGCASIO.CGP's) */
-    if(why) can_not(strstr(casio, name) ? "Casio's apps" : name[0] == 'p' && name[1] == 'y' ? "Python" : name[0] == 'p' ? "Physics" : name[0] == 'b' ? "Biology" : name[0] == 'c' && name[1] == 'h' ? "Chemistry" : name[0] == 'g' ? "GCSE Maths" : !strcmp(name, "casapp") ? "CAS" : name[0] == 'c' && name[1] == 's' ? "Computer Science" : name[0] == 'a' ? "Geometry, Financial" : name[0] == 'f' && name[1] == 'u' ? "Further Maths" : name[0] == 'u' ? "Units" : !strcmp(name, "sci") ? "Subject Forms" : "A-level Maths", why, behind);
+    if(why) can_not(strstr(casio, name) ? "Casio's apps" : name[0] == 'p' && name[1] == 'y' ? "Python" : name[0] == 'e' ? "E-CON5" : name[0] == 'p' ? "Physics" : name[0] == 'b' ? "Biology" : name[0] == 'c' && name[1] == 'h' ? "Chemistry" : name[0] == 'g' ? "GCSE Maths" : !strcmp(name, "casapp") ? "CAS" : name[0] == 'c' && name[1] == 's' ? "Computer Science" : name[0] == 'a' ? "Geometry, Financial" : name[0] == 'f' && name[1] == 'u' ? "Further Maths" : name[0] == 'u' ? "Units" : !strcmp(name, "sci") ? "Subject Forms" : !strcmp(name, "docs") ? "Documents" : !strcmp(name, "vn") ? "Vietnam school" : "A-level Maths", why, behind);
     return !why;
 }
 bool part_need(late_t const *p) { (void)p; return true; }
 void parts_make_room(uint32_t size) { (void)size; }
 void *parts_room_(late_t const *with, uint32_t size, char **mine, uint32_t n) { (void)with; (void)size; (void)mine; (void)n; return NULL; }
 bool parts_close_one(void) { return false; }
+bool parts_spare_room(uint32_t size) { (void)size; return true; }
 bool parts_make_hole(uint32_t size) { (void)size; return false; }
 uint32_t parts_idle(uint32_t enough) { (void)enough; return 0; }
 bool parts_ahead(void) { return false; }

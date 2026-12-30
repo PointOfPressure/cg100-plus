@@ -124,8 +124,9 @@ r = Run(*at('biology', 'OK OK DOWN CATALOG'))
 check('where: in a field CATALOG is Casio\'s Catalog', 'Function Analysis' in r.all, r.all[:200])
 
 #--- 6. HOME's search
+# (four rows of names first, the third the C++ page Segment tree: the note's line is the fifth)
 a, b, c, d = go([('os', 'HOME CATALOG ' + T('segments'), {'SIM_SUBJ': 'maths,computing'}), ('os', 'HOME CATALOG ' + T('segments'), {'SIM_SUBJ': 'maths'}), ('os', 'HOME CATALOG ' + T('data'), {}),
-                ('os', 'HOME CATALOG %s DOWN DOWN DOWN OK' % T('segments'), {'SIM_SUBJ': 'maths,computing'})])
+                ('os', 'HOME CATALOG %s DOWN DOWN DOWN DOWN OK' % T('segments'), {'SIM_SUBJ': 'maths,computing'})])
 check('home: a word of a note', any(l and 'segments' in l for _, l in a.rows), a.rows)
 check('home: OK opens it there', 'into segments' in d.all.replace('  ', ' '), d.all[:200])
 check('home: not a subject\'s that is not taken', not any(l for _, l in b.rows), b.rows)

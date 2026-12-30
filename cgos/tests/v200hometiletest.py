@@ -265,14 +265,15 @@ if want('home'):
 
 # --- lists, popups, cards: the same code
 DISP = 'TAN DOWN DOWN DOWN DOWN OK'
+PHYS = 'ALPHA 9 UP OK'              # HOME > Science > Physics (up: a DOWN on the way would be taken for the walk's first)
 RECENT = '2 HOME 3 HOME 4 HOME 7 HOME HOME'
 # (what, keys to it, how many of its rows, there, back, what else)
-LISTS = [('Equation', '2', 2, 'DOWN', 'UP', dict(end=192)), ('Distribution', '3', 2, 'DOWN', 'UP', dict(end=192)), ('Database', 'SQRT', 2, 'DOWN', 'UP', {}), ('System', 'TAN', 6, 'DOWN', 'UP', {}),
+LISTS = [('Equation', '2', 2, 'DOWN', 'UP', dict(end=192)), ('Distribution', '3', 2, 'DOWN', 'UP', dict(end=192)), ('Science', 'ALPHA 9', 2, 'DOWN', 'UP', {}), ('System', 'TAN', 6, 'DOWN', 'UP', {}),
          ('Display Settings', DISP, 6, 'DOWN', 'UP', {}), ('SETTINGS', '1 SETTINGS', 4, 'DOWN', 'UP', {}), ('CATALOG', '1 CATALOG', 4, 'DOWN', 'UP', {}), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 4, 'DOWN', 'UP', {}),
-         ('Physics', 'SQRT UP OK', 4, 'DOWN', 'UP', {}), ('HOME\'s Recent', RECENT, 3, 'DOWN', 'UP', {}), ('Financial\'s cards', 'EXP', 2, 'RIGHT', 'LEFT', dict(end=172, edge=True)),
+         ('Physics', PHYS, 4, 'DOWN', 'UP', {}), ('HOME\'s Recent', RECENT, 3, 'DOWN', 'UP', {}), ('Financial\'s cards', 'EXP', 2, 'RIGHT', 'LEFT', dict(end=172, edge=True)),
          # (V200MENUNUM: the same with Menu Numbers on)
-         ('Equation, numbers', '2', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1')), ('Database, numbers', 'SQRT', 2, 'DOWN', 'UP', dict(SIM_MENUNUM='1')),
-         ('Physics, numbers', 'SQRT UP OK', 4, 'DOWN', 'UP', dict(SIM_MENUNUM='1')), ('Conic Graphs, numbers', '8', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1'))]
+         ('Equation, numbers', '2', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1')), ('Science, numbers', 'ALPHA 9', 2, 'DOWN', 'UP', dict(SIM_MENUNUM='1')),
+         ('Physics, numbers', PHYS, 4, 'DOWN', 'UP', dict(SIM_MENUNUM='1')), ('Conic Graphs, numbers', '8', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1'))]
 if want('lists'):
     def lists(j):
         (what, pre, n, a, b, more), th, full, env = j
@@ -310,11 +311,11 @@ if want('lists'):
 
 if want('ends'):
     # (what, keys to it, how many rows, does it fit its page)
-    ENDS = [('HOME', '', 'DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN'), ('Equation', '2', 'UP DOWN UP UP DOWN DOWN'), ('Distribution', '3', 'UP DOWN UP UP DOWN DOWN'), ('Database', 'SQRT', 'UP DOWN UP UP DOWN DOWN'),
+    ENDS = [('HOME', '', 'DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN'), ('Equation', '2', 'UP DOWN UP UP DOWN DOWN'), ('Distribution', '3', 'UP DOWN UP UP DOWN DOWN'), ('Science', 'ALPHA 9', 'UP DOWN UP UP DOWN DOWN'),
             ('System', 'TAN', 'UP DOWN UP UP DOWN DOWN'), ('Display Settings', DISP, 'UP DOWN UP UP DOWN DOWN PGDOWN PGDOWN PGUP'), ('SETTINGS', '1 SETTINGS', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'),
-            ('CATALOG', '1 CATALOG', 'UP DOWN UP UP DOWN DOWN PGDOWN PGDOWN PGUP'), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 'UP DOWN UP UP DOWN DOWN'), ('Physics', 'SQRT UP OK', 'UP DOWN UP UP DOWN DOWN'),
+            ('CATALOG', '1 CATALOG', 'UP DOWN UP UP DOWN DOWN PGDOWN PGDOWN PGUP'), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 'UP DOWN UP UP DOWN DOWN'), ('Physics', PHYS, 'UP DOWN UP UP DOWN DOWN'),
             ('HOME\'s Recent', RECENT, 'UP DOWN UP UP DOWN DOWN'), ('Question', '0', 'UP DOWN UP UP DOWN DOWN PGDOWN PGUP'), ('Start-up\'s popup', DISP + ' DOWN DOWN DOWN DOWN OK', 'UP DOWN UP UP DOWN DOWN'),
-            ('Equation, numbers', '2', 'UP DOWN UP UP DOWN DOWN'), ('Distribution, numbers', '3', 'UP DOWN UP UP DOWN DOWN'), ('Database, numbers', 'SQRT', 'UP DOWN UP UP DOWN DOWN'), ('Physics, numbers', 'SQRT UP OK', 'UP DOWN UP UP DOWN DOWN')]
+            ('Equation, numbers', '2', 'UP DOWN UP UP DOWN DOWN'), ('Distribution, numbers', '3', 'UP DOWN UP UP DOWN DOWN'), ('Science, numbers', 'ALPHA 9', 'UP DOWN UP UP DOWN DOWN'), ('Physics, numbers', PHYS, 'UP DOWN UP UP DOWN DOWN')]
     numbers = lambda what: dict(SIM_MENUNUM='1') if what.endswith(', numbers') else {}      # (V200MENUNUM)
 
     def ends(j):
@@ -366,7 +367,7 @@ if want('set'):
         for x in b: s = (s * 31 + x) & 0xffffffff
         return struct.pack('<I', s)
     st = tempfile.mkdtemp()
-    ROW = DISP + ' UP UP'                       # (Selector Animation, with both Off: Cursor is last)
+    ROW = DISP + ' UP UP UP'                    # (Selector Animation, with both Off: Cursor and Background follow)
     r = L.run(ROW + ' OK IDLE', 0, store=st)
     d0 = open(st + '/CG100P.CFG', 'rb').read()
     n = SI.index('SI_SELANIM') + 1 - 80         # (the values up to it: a file of the version it came with)
@@ -389,7 +390,7 @@ if want('set'):
         check('a settings file %s' % what, got == exp, got)
     check('Battery Saver: neither', start(1, n, 1, SI_POWERMODE=0) == (False, set()))
     T = lambda r: [l.split(' ', 3)[3] for l in r.err.split('KEY ')[-1].split('\n') if l.startswith('TEXT ')]
-    t = T(L.run('TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN OK 1 BACK UP OK UP UP OK', 0))
+    t = T(L.run('TAN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN OK 1 BACK UP OK UP UP UP OK', 0))
     check('switched on in Battery Saver: it says so', 'Battery Saver' in ' '.join(t) and any('Selector' in x for x in t), t)
     for o, s in ((0, 0), (0, 1), (1, 0), (1, 1)):
         t = T(L.run(DISP + ' UP', o, SIM_SELANIM=str(s)))

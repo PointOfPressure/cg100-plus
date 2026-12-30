@@ -12,6 +12,7 @@
    the OS's level, and a return to the caller. It is called here exactly as the
    file calls are (files.c): one gint_world_switch(), the remote link closed
    around it (the code pages stay mapped meanwhile: codemap.h). */
+#include "backlight.h"
 #include "power.h"
 #include <string.h>
 
@@ -241,10 +242,13 @@ bool cg_power_off_with(int message)
        0x80306FFC..0x80307006; the off message path does not). The applied
        byte is whatever was last set (0 or 1 after a dim, lib/backlight.c's
        own levels), so the Backlight Level setting could come back changed:
-       make the two agree first, so the copy changes nothing. */
-    if(!message && !memcmp(cg_os_version(), "02.20.0000", 10)) {
+       make the two agree first, so the copy changes nothing.
+       DIMWAKE: a user level that is 0 already (an off outside CG100+ while the
+       light was dimmed) would be what ON sets: the OS's default instead. */
+    if(!memcmp(cg_os_version(), "02.20.0000", 10)) {
+        if(*OS_LEVEL_USER == 0) *OS_LEVEL_USER = OS_LEVEL_DEFAULT;
         uint8_t u = *OS_LEVEL_USER;
-        if(u >= 1 && u <= 5) *OS_LEVEL_APPLIED = u;
+        if(!message && u <= 5) *OS_LEVEL_APPLIED = u;
     }
 
     cg_clock_os();          /* CLK1: the OS's exact clock before its power-off */

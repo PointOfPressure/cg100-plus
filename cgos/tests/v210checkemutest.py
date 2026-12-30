@@ -45,7 +45,7 @@ st = A.installed('check', {}, files=files)
 order = sorted(text)
 keys = lambda s, w=700: [x for k in s.split() for x in ('press=' + k, 'wait=%d' % w)]
 up = '%x' % A.sym('dupdate')
-MY = keys('SQRT DOWN DOWN OK', 1500)
+MY = keys('CATALOG 7 MINUS OK', 1500)
 
 
 def ppm(name):
@@ -55,7 +55,7 @@ def ppm(name):
     for n, t in text.items(): open('%s/My files/%s.md' % (d, n.upper()), 'w').write(t)
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
     e.update(SIM_APP='os', SIM_STORE=d, SIM_SLOW='1')
-    return subprocess.run([HERE + '/../sim/build/sim'] + ('SQRT DOWN DOWN OK ' + 'DOWN ' * order.index(name) + 'OK').split(), env=e, capture_output=True)
+    return subprocess.run([HERE + '/../sim/build/sim'] + ('CATALOG 7 MINUS OK ' + 'DOWN ' * order.index(name) + 'OK').split(), env=e, capture_output=True)
 
 
 def run(name, wait, *after):

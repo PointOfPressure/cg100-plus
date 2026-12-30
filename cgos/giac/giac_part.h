@@ -9,7 +9,7 @@
 #include <stdint.h>
 
 #define GIAC_PART_MARK "GIACRUN1"           /* at 0x10 of the file, where the other parts have the build they belong to */
-#define GIAC_PART_FILE "CGGIAC.CGP"
+#define GIAC_PART_FILE ".CGGIAC.CGP"
 #define GIAC_PART_BASE 0x01000000u          /* where it is linked to (giac.ld): behind every address the other parts can have (lib/cg100.cmake) */
 #define GIAC_PART_HEAD 4096                 /* the file: its header alone on the first page, then the image, from flash as it is */
 #define GIAC_PART_MAX  0x00600000           /* image and variables: 6 MiB at most */

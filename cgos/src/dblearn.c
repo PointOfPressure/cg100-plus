@@ -142,7 +142,7 @@ static void page_build(char const *s)
 {
     int cap = 0, row = 0;
     if(words) rt_page();
-    wv_read = words && rt_smooth();
+    wv_read = words && rt_sized();
     bool lw = m2_lower;
     int lang = lang_cur;
     lang_cur = LANG_EN;                     /* (its words are the paper's: measured and drawn as they are) */
@@ -193,7 +193,7 @@ static char const *page_title;
 static void page_draw(void)
 {
     if(words) rt_page();
-    wv_read = words && rt_smooth();
+    wv_read = words && rt_sized();
     os_clear();
     os_status(&img_sys_status);
     int end = fits_to(top), y = LINE_Y, e = row_end(sel);
@@ -287,7 +287,7 @@ static bool page_run(int sheet, char const *title)
         if(k == K_HOME) { home = true; break; }        /* (the lit row and the place are kept: left_sheet) */
         if(k == K_BACK) break;
         bool const find = k == K_CATALOG && os_extras;      /* (V200SUBJSEARCH: this page is built again after it) */
-        if(find || (words && rt_smooth() && (k == K_PLUS || k == K_MINUS || k == K_TOOLS))) {
+        if(find || (words && rt_sized() && (k == K_PLUS || k == K_MINUS || k == K_TOOLS))) {
             int const r = ln[sel].row, t = ln[top].row;
             if(!find && !rt_tools(k, page_draw)) continue;
             page_free();

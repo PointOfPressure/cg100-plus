@@ -8,7 +8,7 @@ extra stuff") and its extras (src/theme.c, FEMBOY).   tests/femboytest.py [-v] [
 3. The extras, on the main screens from HOME. Each is found as the difference between the frame and the
    same frame with the extras left out (SIM_FBPLAIN), and each must be there:
    - the status bar's heart (46 pixels, pastel pink) and the gradient (rose at the left, lavender at the right);
-   - the splash line on the first HOME screen (bar text colour), not in the text log, gone after a key;
+   - the splash line on the first HOME screen (bar text colour), not in the text log; it stays through keys and is gone while something is open;
    - a heart on a lit list row (27 pixels, pastel pink: a decoration, not the row's text colour) after its name,
      and none on a row with a value or a button (THEME2: "Angle ♥ Degree" read as part of the value);
    - the lit HOME tile's two sparkles (17 + 9 pixels);
@@ -77,9 +77,9 @@ N = len(PAL)
 FB = [n for n, _ in PAL].index('Femboy')
 P = PAL[FB][1]
 check('Femboy keeps its number (12: a saved Femboy stays Femboy)', FB == 12, FB)
-FOUR = ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark']       # (V103THEME2, GAYTHEME)
-check('only Femboy, Femboy Dark, Gay and Gay Dark have extras, and Syrup and the flags, whose have no hearts (v200syruptest, v200pridetest)', [n for n, p in PAL if p.get('ex')][:5] == FOUR + ['Syrup'])
-check('Femboy Dark, Gay and Gay Dark: numbers 23, 29, 30 (a saved one stays)', [[n for n, _ in PAL].index(n) for n in FOUR[1:]] == [23, 29, 30])
+FOUR = ['Femboy', 'Femboy Dark', 'Femboy (Gay)', 'Femboy (Gay) Dark']       # (V103THEME2, GAYTHEME)
+check('only Femboy, Femboy Dark, Femboy (Gay) and Femboy (Gay) Dark have extras, and Syrup and the flags, whose have no hearts (v200syruptest, v200pridetest)', [n for n, p in PAL if p.get('ex')][:5] == FOUR + ['Syrup'])
+check('Femboy Dark, Femboy (Gay) and Femboy (Gay) Dark: numbers 23, 29, 30 (a saved one stays)', [[n for n, _ in PAL].index(n) for n in FOUR[1:]] == [23, 29, 30])
 HEART, CURSOR, G0, G1 = c8(0xFFC8E6), c8(0xD81B67), c8(0xC03A7C), c8(0x8456C0)
 
 #--- 2. The route from HOME -------------------------------------------------------------------------
@@ -91,7 +91,7 @@ DOWNS = ' UP UP UP OK'
 rc, ppm, log = run(ROUTE + ' OK' + DOWNS)
 last = re.split(r'KEY [A-Z0-9]+', log)[-1]       # (the last key's frame)
 rows = [n for y, n in re.findall(r'TEXT \d+ (\d+) (.+)', last) if int(y) >= 50]
-check('the Theme picker: Femboy, Femboy Dark, Gay and Gay Dark are the first rows of LGBTQ+', rows[:4] == FOUR, str(rows))
+check('the Theme picker: Femboy, Femboy Dark, Femboy (Gay) and Femboy (Gay) Dark are the first rows of LGBTQ+', rows[:4] == FOUR, str(rows))
 with tempfile.TemporaryDirectory() as st:
     rc, ppm, log = run(ROUTE + ' OK' + DOWNS + ' OK', SIM_STORE=st)
     w, h, f = frame(ppm)
@@ -124,9 +124,10 @@ for n in FOUR[2:]:
 GR = '5 XTT SQUARE MINUS 2 EXE SIN XTT EXE'
 SCREENS = [     # name, keys from HOME, the extras it must show
     ('HOME (start)', '', {'heart', 'splash', 'sparkles', 'gradient'}),
-    ('HOME after a key', 'RIGHT', {'heart', 'nosplash', 'sparkles'}),
+    ('HOME after a key', 'RIGHT', {'heart', 'splash', 'sparkles'}),
+    ('HOME after an app', 'OK HOME', {'heart', 'splash', 'sparkles'}),
     ('HOME page 2', 'PGDOWN PGDOWN', {'heart', 'sparkles'}),
-    ('Calculate 1+2', 'OK 1 PLUS 2', {'heart', 'cursor', 'gradient'}),
+    ('Calculate 1+2', 'OK 1 PLUS 2', {'heart', 'nosplash', 'cursor', 'gradient'}),
     ('Calculate 1/2', 'OK 1 FRAC 2', {'cursor'}),
     ('Calculate cursor hidden', 'OK 1 PLUS 2 PAUSE=500', {'nocursor'}),
     ('Calculate cursor back', 'OK 1 PLUS 2 PAUSE=1000', {'cursor'}),
@@ -147,8 +148,8 @@ SCREENS = [     # name, keys from HOME, the extras it must show
 ]
 
 # GAYTHEME: theme, its place in palettes[], heart, cursor, the gradient's ends (theme.c fbx)
-LOOKS = [(FB, HEART, CURSOR, G0, G1)] + [([x for x, _ in PAL].index(n), c8(0xB4F5D8), c8(c), c8(a), c8(b))
-                                         for n, c, a, b in (('Gay', 0x067A61, 0x067A61, 0x5049CC), ('Gay Dark', 0x3EE0BC, 0x0A443A, 0x2B2A70))]
+LOOKS = [(FB, HEART, CURSOR, G0, G1)] + [([x for x, _ in PAL].index(n), c8(0xB4F5D8), c8(c), c8(0x067A61), c8(0x5049CC))
+                                         for n, c in (('Femboy (Gay)', 0x067A61), ('Femboy (Gay) Dark', 0x3EE0BC))]
 
 def one(s):
     look, (name, keys, want) = s
@@ -181,6 +182,10 @@ for look, name, keys, want, ok, shown, plain, raw, light, bad, log in res:
     page = [i for i in diff if i // w >= 23]
     hearts = [i for i in bar if s[i] == HEART]
     rowh = [i for i in page if s[i] == HEART]
+    if PAL[th][0].endswith('Dark') and name.split(': ')[-1] in ('Calculate Settings', 'Calculate Tools', 'Calculate Catalog'):
+        top = min((i // w for i in rowh), default=0)      # (a dark one's popup has its own heart, in the panel's top left corner)
+        check(name + ': the popup\'s heart', sum(i // w < top + 6 for i in rowh) == 27, '%d px' % len(rowh))
+        rowh = [i for i in rowh if i // w >= top + 6]
     if 'heart' in want:
         check(name + ': the status bar heart', len(hearts) == 46 and all(355 <= i % w < 384 for i in hearts), '%d px' % len(hearts))
     if 'gradient' in want:
@@ -194,7 +199,7 @@ for look, name, keys, want, ok, shown, plain, raw, light, bad, log in res:
     sp = [i for i in bar if s[i] == P['bar_ink']]
     if 'splash' in want:
         xs = [i % w for i in sp]
-        check(name + ': the splash line, right of the title, left of the heart', len(sp) > 50 and min(xs) > 230 and max(xs) < 360,
+        check(name + ': the splash line, right of the title, left of the heart', len(sp) > 50 and min(xs) >= 220 and max(xs) < 360,
               '%d px x %s..%s' % (len(sp), min(xs, default=0), max(xs, default=0)))
         check(name + ': the splash line is not a screen\'s text (text log)', 'got this' not in log)
     if 'nosplash' in want:

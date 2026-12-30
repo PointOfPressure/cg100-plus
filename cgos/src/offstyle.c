@@ -5,6 +5,7 @@
 #include "boot.h"
 #include "owner.h"
 #include "offstyle.h"
+#include "osfont.h"
 #include "greatsage.h"
 #include "inflate.h"
 #include <stdlib.h>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """recur.c's numeric tables against exact arithmetic done here (recurtest.py
 runs this). Returns (right, total) counting every term and sum checked."""
-import glob, math, os, subprocess
+import glob, math, os, subprocess, sys
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,8 +12,10 @@ def build():
     src = os.path.join(HERE, '..', 'src')
     sim = os.path.join(HERE, '..', 'sim')
     files = [f for f in glob.glob(src + '/*.c')
-             if os.path.basename(f) not in ('main.c', 'home.c', 'packed_assets.c', 'recur.c')]
+             if os.path.basename(f) not in ('main.c', 'home.c', 'packed_assets.c', 'recvproto.c', 'recur.c')]
     flags = ['gcc', '-w', '-O1', '-std=gnu11', '-DM2_HOST', '-I' + sim, '-I' + src]
+    if sys.platform == 'darwin':            # (as sim/build.sh; clang stops at a call with no prototype, gcc -w doesn't)
+        flags += ['-Wno-error=implicit-function-declaration', '-include', 'simhost.h', '-D_XOPEN_SOURCE=700', '-D_DARWIN_C_SOURCE']
     # sim.c gives the OS image and the screen; its main becomes the caller
     subprocess.run(flags + ['-Dmain=sim_main', '-c', sim + '/sim.c', '-o', out + '/recur_sim.o'], check=True)
     main = out + '/recur_main.c'

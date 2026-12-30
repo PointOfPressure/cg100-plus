@@ -237,7 +237,10 @@ def others():
     for (t, want), g in zip(TEXTS.items(), got): check('others: the text %s' % t, g == want, g)
     check('others: every text was read', len(got) == len(TEXTS))
     from v210forms_cases import CASES
+    # (the C++ pages, cs_cpp.h, are in front of Discrete's forms)
+    cpp = int(re.search(r'CPP_PAGES (\d+)', open(HERE + '/../src/cs_cpp.h').read())[1])
     cases = [c if len(c) > 4 else c + ([],) for c in CASES]
+    cases = [(3, c[1] + cpp) + c[2:] if c[0] == 3 and c[1] >= 48 else c for c in cases]
     names = {}
     for b in ('0', '1'):
         for l in forms([('list', e) for e in (1, 2, 3)], SIM_BOARD=b):

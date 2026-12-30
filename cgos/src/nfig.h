@@ -26,4 +26,7 @@ typedef struct { int16_t step, shown; float v[4]; bool on, cover; } nfig_state_t
 void nfig_keep(nfig_t const *f, nfig_state_t *to);
 void nfig_put(nfig_t *f, nfig_state_t const *from);
 /* tests: what is wrong in it (a word it doesn't know, a text outside it), one line each on stderr; the count */
+/* EACT4: while it isn't NULL: the first line of a drawing that can't be read goes there, when nfig_check draws it (NFIG_WHY bytes) */
+#define NFIG_WHY 40
+extern char *nfig_why;
 int nfig_check(nfig_t *f, char const *where);

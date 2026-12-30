@@ -28,7 +28,7 @@ A.build()
 def sym(n):
     try: return A.sym(n, ELF)
     except KeyError: return min((not k.startswith(n + '.lto_priv'), v) for k, v in A._sym[ELF].items() if k.startswith(n + '.'))[1]      # (link-time optimised: name.lto_priv.0, before a function's own static name.2)
-FILE = {'casio': 'CGCASIO.CGP', 'py194': 'CGPY194.CGP', 'python': 'CGPYTHON.CGP', 'numpy': 'CGNUMPY.CGP', 'maths': 'CGMATHS.CGP', 'further': 'CGFURTH.CGP', 'sciences': 'CGCHEM.CGP', 'forms': 'CGFORMS.CGP', 'biology': 'CGBIO.CGP', 'physics': 'CGPHYS.CGP', 'gcse': 'CGGCSE.CGP', 'cs': 'CGCS.CGP', 'disc': 'CGDISC.CGP', 'diff': 'CGDIFF.CGP', 'apps': 'CGAPPS.CGP', 'font': 'CGFONT.CGP', 'test': 'CGTEST.CGP', 'practise': 'CGPRACT.CGP', 'docs': 'CGDOCS.CGP', 'cas': 'CGCAS.CGP', 'show': 'CGSHOW.CGP', 'units': 'CGUNITS.CGP'}
+FILE = {'casio': '.CGCASIO.CGP', 'py194': '.CGPY194.CGP', 'python': '.CGPYTHON.CGP', 'numpy': '.CGNUMPY.CGP', 'maths': '.CGMATHS.CGP', 'further': '.CGFURTH.CGP', 'sciences': '.CGCHEM.CGP', 'forms': '.CGFORMS.CGP', 'biology': '.CGBIO.CGP', 'physics': '.CGPHYS.CGP', 'gcse': '.CGGCSE.CGP', 'cs': '.CGCS.CGP', 'disc': '.CGDISC.CGP', 'diff': '.CGDIFF.CGP', 'apps': '.CGAPPS.CGP', 'test': '.CGTEST.CGP', 'practise': '.CGPRACT.CGP', 'docs': '.CGDOCS.CGP', 'cas': '.CGCAS.CGP', 'show': '.CGSHOW.CGP', 'units': '.CGUNITS.CGP', 'econ': '.CGECON.CGP'}
 UNLISTED = [f for f, i in json.load(open(os.path.join(CG, 'parts-info.json')))['parts'].items() if not i.get('listed', True)]     # being made: no installer is told of it
 def setting(n):                         # its number in set_v (settings.h's list, in order)
     import onbcfg
@@ -72,14 +72,14 @@ OPEN = {'casio': ['press=2', 'wait=2500'],
         'disc': word('KRUSKAL') + ['press=OK', 'wait=2500'],
         'diff': word('EPIDEMIC') + ['press=OK', 'wait=2500'],
         'apps': ['press=COMMA', 'wait=2500'],
-        'font': word('HELP') + ['press=OK', 'wait=1500', 'press=OK', 'wait=700', 'press=DOWN', 'wait=700', 'press=OK', 'wait=900', 'press=OK', 'wait=2500'],
         'show': word('INTEGRAL') + ['press=DOWN', 'wait=600', 'press=OK', 'wait=2500'],
         'test': word('SELF') + ['press=OK', 'wait=2500'],
         'practise': word('PRACT') + ['press=OK', 'wait=2500'],
-        'docs': CASON + [x for k in 'SQRT DOWN DOWN OK TOOLS 4'.split() for x in ('press=' + k, 'wait=1500')],
+        'docs': CASON + [x for k in 'CATALOG 7 MINUS OK TOOLS 4'.split() for x in ('press=' + k, 'wait=1500')],
         'cas': CASON + word('CAS') + ['press=OK', 'wait=2500'],
-        'units': ['press=1', 'wait=1500', 'press=SHIFT', 'wait=600', 'press=VARIABLE', 'wait=1500']}
-PACK = {'casio': 'prob', 'python': 'pyplus', 'numpy': 'numpy', 'maths': 'solve', 'further': 'furth', 'sciences': 'chem', 'forms': 'sci', 'biology': 'bio', 'physics': 'phys', 'gcse': 'gcse', 'cs': 'cs', 'disc': 'disc', 'diff': 'diff', 'apps': 'apps', 'font': 'rfn', 'test': 'test', 'practise': 'pract', 'docs': 'docs', 'cas': 'casapp', 'show': 'show', 'units': 'units'}
+        'units': ['press=1', 'wait=1500', 'press=SHIFT', 'wait=600', 'press=VARIABLE', 'wait=1500'],
+        'econ': word('ECON') + ['press=OK', 'wait=2500']}
+PACK = {'casio': 'prob', 'python': 'pyplus', 'numpy': 'numpy', 'maths': 'solve', 'further': 'furth', 'sciences': 'chem', 'forms': 'sci', 'biology': 'bio', 'physics': 'phys', 'gcse': 'gcse', 'cs': 'cs', 'disc': 'disc', 'diff': 'diff', 'apps': 'apps', 'test': 'test', 'practise': 'pract', 'docs': 'docs', 'cas': 'casapp', 'show': 'show', 'units': 'units', 'econ': 'econ'}
 DONE = ['peek=%x:4' % sym('late_%s_done' % n) for n, _ in packs]
 WHYS = ['peek=%x:%d' % (sym('part_failed'), len(packs))]
 def peeks(o): return [int(x.replace(' ', ''), 16) for x in re.findall(r'^peek \w+ ((?:\w\w ?)+)', o, re.M)]
@@ -117,7 +117,7 @@ def variant(name, f):
     return p
 def state(files=True, started=True):
     """CG100+'s HOME with every part installed, or with none; started=False: the OS's menu, CG100+ not started yet"""
-    return A.installed('p_%d_%d' % (files, started), {}, g3a=G3A, files=((SCRIPTS['right'], 'module.py'),) + ((partfiles.GIAC_FILE, 'CGGIAC.CGP'),) * GIAC + (tuple((variant('there', f), f) for f in FILE.values()) if files else ()), start=started, parts=False)
+    return A.installed('p_%d_%d' % (files, started), {}, g3a=G3A, files=((SCRIPTS['right'], 'module.py'),) + ((partfiles.GIAC_FILE, '.CGGIAC.CGP'),) * GIAC + (tuple((variant('there', f), f) for f in FILE.values()) if files else ()), start=started, parts=False)
 START = ['launch=CGOS.g3a', 'wait=2500']
 def with_(name, which, more=()):
     """the driver's steps to CG100+'s HOME with every part installed, but which's file as name says (more: and these files)"""
@@ -136,7 +136,7 @@ def run_other(name, which):
 for a in ((), (False,), (True, False), (False, False)): state(*a)
 names = ['there', 'missing', 'other', 'damaged'] + ([] if GIAC else ['short', 'empty'])
 jobs = [('py', n, p, 'right') for n in names for p in ((1,) if GIAC and n != 'there' else (1, 0))] + [('py', 'there', p, 'wrong') for p in (1, 0)]
-jobs += [('of', n, w) for n in names for w in ('casio', 'numpy', 'maths', 'further', 'sciences', 'forms', 'biology', 'physics', 'gcse', 'cs', 'disc', 'diff', 'apps', 'font', 'test', 'practise', 'docs', 'cas', 'show', 'units') if n != 'missing']
+jobs += [('of', n, w) for n in names for w in ('casio', 'numpy', 'maths', 'further', 'sciences', 'forms', 'biology', 'physics', 'gcse', 'cs', 'disc', 'diff', 'apps', 'test', 'practise', 'docs', 'cas', 'show', 'units', 'econ') if n != 'missing']
 ex = ThreadPoolExecutor(int(os.environ.get('CG_PARTS_JOBS', '4')))
 for job, (v, o) in zip(jobs, ex.map(lambda a: (run_python if a[0] == 'py' else run_other)(*a[1:]), jobs)):
     kind, name, arg, *script = job
@@ -266,7 +266,7 @@ def block(b, name):
     for i in range(struct.unpack('>H', b[64:66])[0]):
         r = b[96 + 32 * i:128 + 32 * i]
         if r[:12].rstrip(b'\0').decode() == name: return struct.unpack('>II', r[12:20])
-MATHS = data('CGMATHS.CGP')
+MATHS = data('.CGMATHS.CGP')
 AT, ZLEN = block(MATHS, 'cas')
 cut = {'damaged': MATHS[:AT + ZLEN // 2] + bytes([MATHS[AT + ZLEN // 2] ^ 0x10]) + MATHS[AT + ZLEN // 2 + 1:], 'cut in it': MATHS[:AT + 1000], 'cut before it': MATHS[:AT - 1000], 'whole': MATHS}
 REASON = {'damaged': rb'damaged: sum [0-9A-F]{8}, not [0-9A-F]{8}', 'cut in it': rb'damaged: cut short, \d+ of %d bytes' % ZLEN, 'cut before it': rb'damaged: cut short, 0 of %d bytes' % ZLEN}
@@ -281,7 +281,7 @@ def with_block(how, ask, again=True):
     before, act = ASK[ask]
     shot = os.path.join(A.WORK, 's_cas_%s_%s' % (how.replace(' ', '_'), re.sub(r'\W', '', ask)))
     ok = press('OK') + ['wait=1500']
-    return A.drv('load=' + state(True, False), 'wait=1000', 'put=%s:CGMATHS.CGP' % f, *START, 'press=HOME', 'wait=1500', *before, 'slice=1', 'bpt=%s:20' % SAID, 't0', *act, 'panel=%s_1.png' % shot, *DONE, *WHYS,
+    return A.drv('load=' + state(True, False), 'wait=1000', 'put=%s:.CGMATHS.CGP' % f, *START, 'press=HOME', 'wait=1500', *before, 'slice=1', 'bpt=%s:20' % SAID, 't0', *act, 'panel=%s_1.png' % shot, *DONE, *WHYS,
                  'peek=8C7FE00C:3000', *ok, 'panel=%s_2.png' % shot, *(act if again else []), 'wait=500', 'panel=%s_3.png' % shot)
 jobs = [(h, a) for h in cut for a in ASK]
 n = len(packs)
@@ -293,7 +293,7 @@ for (how, ask), o in zip(jobs, ex.map(lambda j: with_block(*j), jobs)):
     check('its symbolic maths %s, %s: damaged, not "not installed", no crash' % (how, ask), why(v[n], 'cas') == 3 and 'FAULT' not in o, (v, o[-300:]))
     if ask.startswith('an eq'): check('... one reason, asked twice', len(said) == 2, said)       # (error_popup's, with a reason under it)
     else: check('... one message, and one more when it is asked again, not when the first is gone', len(said) == 2 and said[1] - said[0] > 5000, said)
-    check('... CG100P.LOG: the file, the block, why', len(re.findall(rb'^part CGMATHS\.CGP, block cas: %s$' % REASON[how], log, re.M)) == 1 and b'emory for sym' not in log and b'Memory ERROR' not in log, log[:900])
+    check('... CG100P.LOG: the file, the block, why', len(re.findall(rb'^part \.CGMATHS\.CGP, block cas: %s$' % REASON[how], log, re.M)) == 1 and b'emory for sym' not in log and b'Memory ERROR' not in log, log[:900])
 
 #    A form of Further Maths needs three parts at once, 2 MB: opened, and the right screens, where there is little memory or none of it in one piece: a dark
 #    theme with Menu Animations (the screen's kept pictures are given back), after Computer Science and Discrete, after a script (its megabyte is given back)
@@ -305,18 +305,29 @@ FILES = ((SCRIPT, 'module.py'),) + tuple(partfiles.of(A.E.NORMAL))
 def mem_state(name, vals, files=FILES): return A.installed('mem_' + name, vals, files=files, parts=False)
 OLED = dict(A.THEMES)['OLED']
 damaged = os.path.join(A.WORK, 'cas_damaged.CGP')
-bad = tuple((damaged if n == 'CGMATHS.CGP' else p, n) for p, n in FILES)
+bad = tuple((damaged if n == '.CGMATHS.CGP' else p, n) for p, n in FILES)
 MEM = {'quiet': mem_state('quiet', dict(THEME=OLED, MENUANIM=0)), 'dark': mem_state('dark', dict(THEME=OLED, MENUANIM=1)), 'light': mem_state('light', {}),
        'full': mem_state('full', dict(THEME=dict(A.THEMES)['Femboy Dark'], MENUANIM=1, full=1)), 'bad': mem_state('bad', dict(THEME=OLED, MENUANIM=1), bad)}
+# MEMKEEP: with a picture of one's own behind every screen (Background), 177 KB more
+PICTURE = os.path.join(A.WORK, 'back.BGP')
+def bgp():
+    px = [(i * 37 + (i // 396) * 911) & 0xffff for i in range(396 * 224)]
+    a, b = 1, 0
+    for v in px: a = (a + v) & 0xffffffff; b = (b + a) & 0xffffffff
+    return struct.pack('>III52s', 0x43474250, a ^ (b << 7) & 0xffffffff, 1, b'x.png') + struct.pack('>%dH' % len(px), *px)
+open(PICTURE, 'wb').write(bgp())
+MEM['picture'] = mem_state('picture', dict(THEME=OLED, MENUANIM=1, BACKPIC=1), FILES + ((PICTURE, 'CG100P.BGP'),))
 slow = lambda s: press(s, 1300)
 FIND = lambda w: 'HOME CATALOG ' + Q30.WORD(w) + ' EXE'
+back = {}                               # the picture's memory at the end, 0: none
 def little(job):
     name, before = job
     shot = os.path.join(A.WORK, 's_mem_%s_%d' % (name, bool(before)))
     o = A.drv('load=' + MEM[name], *slow(before), 'wait=4000', *press(FIND('de moivre') + ' ' + Q30.keys('s5x);')), 'bpt=%s:20' % SAID, 't0', *press('NEXTTAB'), 'wait=4000', 'panel=%s_1.png' % shot,
               *DONE, *WHYS, 'peek=8C7FE00C:3000', *press('PREVTAB'), 'wait=1500', 'press=CATALOG', 'wait=2500', 'panel=%s_2.png' % shot, *press('BACK'), 'wait=2000', 'panel=%s_3.png' % shot,
-              *(slow('HOME POW 1 PLUS 1 EXE') if 'POW' in before else []), 'wait=2000', 'panel=%s_4.png' % shot)
+              *(slow('HOME POW 1 PLUS 1 EXE') if 'POW' in before else []), 'wait=2000', 'panel=%s_4.png' % shot, *(slow('HOME') if name == 'picture' else []), 'peek=%x:4' % sym('back_px'))
     raw = [bytes.fromhex(x.replace(' ', '')) for x in re.findall(r'^peek \w+ ((?:\w\w ?)+)', o, re.M)]
+    back[job] = int.from_bytes(raw.pop(), 'big')
     return o, [int.from_bytes(x, 'big') for x in raw[:n + 1]], raw[-1], [open(shot + '_%d.png' % i, 'rb').read() for i in (1, 2, 3, 4)]
 def shell_rows(png):                     # the Shell's rows with something on them: two of its name, the script's two, "* SHELL Initialized *", the line, its answer, the prompt
     import io
@@ -325,7 +336,7 @@ def shell_rows(png):                     # the Shell's rows with something on th
     ink = [min(p.crop((0, y, p.width, y + 1)).tobytes()) < 200 for y in range(p.height)]
     return sum(ink[y] and not ink[y - 1] for y in range(1, len(ink))) + ink[0]
 CS = FIND('turing') + ' ' + FIND('kruskal')
-JOBS = [('quiet', ''), ('dark', ''), ('dark', CS), ('light', ''), ('light', 'HOME POW NEXTTAB'), ('dark', 'HOME POW NEXTTAB'), ('full', ''), ('bad', '')]
+JOBS = [('quiet', ''), ('dark', ''), ('dark', CS), ('light', ''), ('light', 'HOME POW NEXTTAB'), ('dark', 'HOME POW NEXTTAB'), ('full', ''), ('picture', ''), ('picture', CS), ('picture', 'HOME POW NEXTTAB'), ('bad', '')]
 with ThreadPoolExecutor(8) as ex8: LITTLE = dict(zip(JOBS, ex8.map(little, JOBS)))
 for job in JOBS[:-1]:
     o, v, log, s = LITTLE[job]
@@ -334,7 +345,8 @@ for job in JOBS[:-1]:
     check(label + ': de Moivre opens the three it needs, no message, no crash', {'solve', 'furth', 'cas'} <= set(opened(v[:n])) and not calls(o) and b'no memory' not in log and 'FAULT' not in o, (opened(v[:n]), calls(o), log[:600], o[-200:]))
     upto = 2 if 'POW' in job[1] else 3          # (HOME behind the search: scrolled to Python there)
     same = [a == b for a, b in zip(s[:upto], like[3])]
-    if job[0] != 'full': check(label + ': the answer, the form again and the search over HOME as where there is memory enough', all(same), same)
+    if job[0] == 'picture': check(label + ': HOME has the picture again', back[job], back)
+    elif job[0] != 'full': check(label + ': the answer, the form again and the search over HOME as where there is memory enough', all(same), same)
 check('memory, after Python: its Shell starts anew at the next line, and there is an answer', LITTLE[('light', 'HOME POW NEXTTAB')][3][3] != LITTLE[('light', 'HOME POW NEXTTAB')][3][2] and shell_rows(LITTLE[('light', 'HOME POW NEXTTAB')][3][3]) == 8, shell_rows(LITTLE[('light', 'HOME POW NEXTTAB')][3][3]))
 o, v, log, s = LITTLE[('bad', '')]
 check('memory, dark, the symbolic maths damaged: that is said, once, not the memory', why(v[n], 'cas') == 3 and len(calls(o)) == 1 and b'block cas: damaged: sum' in log and 'FAULT' not in o, (v, calls(o), log[:600]))
@@ -342,7 +354,7 @@ check('memory, dark, the symbolic maths damaged: that is said, once, not the mem
 #--- My Subjects (V200SUBJ): the installer's answers, put beside the parts, are taken over at the next start, saved, and deleted once they are;
 #    and what HOME reads for it shows no busy ring on the status bar
 from PIL import Image
-ring = lambda p: sum(x != (0, 0, 0) for x in Image.open(p).convert('RGB').crop((354, 1, 384, 22)).getdata())
+ring = lambda p: sum(min(x) > 200 for x in Image.open(p).convert('RGB').crop((354, 1, 384, 22)).getdata())        # (its white dots: the bar is Casio's black, or a tint)
 ANS = os.path.join(A.WORK, 'CGSUBJ.TXT')
 open(ANS, 'w', newline='').write('CG100+ subjects 1\r\nmaths=edexcel\r\nphysics\r\nastronomy=aqa\r\n')
 SHOT = '%s/s_subj_%%d.png' % A.WORK

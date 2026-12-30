@@ -6,16 +6,17 @@
 2. long      numbers near the limit: 1000!, 2^8967, products, quotients and GCDs of 1000 digits and more; one digit past it
 3. Ans       kept with every digit from line to line
 4. words     what is not whole numbers is left to Casio's evaluator; AC ends a long one, and the next line is right
-5. screens   key by key from HOME: the digits, "N digits", FORMAT and back, the page keys through all the rows, a long answer
+5. the prime factors: they multiply to the number, each is a prime
+6. screens   key by key from HOME: the digits, "N digits", FORMAT and back, the page keys through all the rows, a long answer
              copied into the line, Ans after a start, the messages; nothing of it with the setting off or SIM_VANILLA=1
-6. casio     GCD, LCM, Int, Frac, n! and nCr past Casio's limits: OS 02.20's own answers and words (cgemu, 23 Dec 2026)
+7. casio     GCD, LCM, Int, Frac, n! and nCr past Casio's limits: OS 02.20's own answers and words (cgemu, 23 Dec 2026)
 Prints 'passed N of M'."""
 import math, os, random, re, subprocess, sys, tempfile
 from fractions import Fraction as F
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 if hasattr(sys, 'set_int_max_str_digits'): sys.set_int_max_str_digits(0)
-SIM = '../sim/build/sim'
+SIM = os.environ.get('CG_SIM', '../sim/build/sim')
 V = '-v' in sys.argv
 nums = [int(a) for a in sys.argv[1:] if a.isdigit()]
 N, SEED = (nums + [6000, 1])[0], (nums + [6000, 1][len(nums):])[1]
@@ -131,7 +132,43 @@ for n in range(1, 12):
     check('AC at look %d' % n, (o[0] == 'STOP' or o[0] == 'W %d' % f(1000)) and o[1] == 'W 42', (o[0][:20], o[1][:20]))
 check('AC: looked at while it works', big(['1000!'], SIM_STOPAT='1') == ['STOP'])
 
-#--- 5. from HOME --------------------------------------------------------------------
+#--- 5. prime factors (FORMAT > Prime Factorization) -----------------------------------
+def prime(n):
+    if n < 2: return False
+    for q in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        if n % q == 0: return n == q
+    d, s = n - 1, 0
+    while d % 2 == 0: d //= 2; s += 1
+    for q in (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37):
+        x = pow(q, d, n)
+        if x in (1, n - 1): continue
+        for _ in range(s - 1):
+            x = x * x % n
+            if x == n - 1: break
+        else: return False
+    return True
+def split(o):               # [(prime, power)], is the last one split
+    return [tuple(int(v) for v in (x.split('^') + ['1'])[:2]) for x in o.rstrip('?').split('*')], not o.endswith('?')
+pf = random.Random(7)
+# (squares and products of primes just past the trial divisors, and near 2^63; primes; 100 digits and more)
+NS = [2, 3, 4, 59999, 60013 ** 2, 60013 * 60017, 2 ** 61 - 1, 10 ** 18 - 1, 10 ** 18 - 11, 999999999989, 999999937 * 999999929, 999999937 ** 2, 2 ** 62 - 1, 2 ** 63 - 1, 2 ** 63 - 25, 2 ** 64,
+     2147483647 ** 2, 3037000493 ** 2, 3037000493 * 2999999929, 60013 ** 3, 9 * 10 ** 18 - 1, 9 * 10 ** 18 + 1, 2 ** 67 - 1, 2 ** 89 - 1, 2 ** 200 - 1, 10 ** 17 + 3, 10 ** 30, f(100), f(450), f(1000), 3 ** 200 * 999999937, 10 ** 2699]
+NS += [pf.randrange(2, 10 ** pf.randrange(2, 20)) for _ in range(300)]
+whole = 0
+for n, o in zip(NS, big(['@factor %d' % n for n in NS])):
+    if not re.fullmatch(r'\d+(\^\d+)?(\*\d+(\^\d+)?)*\??', o): check('factors of %d' % n, False, o); continue
+    fs, done = split(o)
+    whole += done
+    check('factors of %d: they multiply to it, rising' % n, math.prod(q ** k for q, k in fs) == n and [q for q, _ in fs] == sorted({q for q, _ in fs}), o)
+    check('... each a prime, or it says so', all(prime(q) for q, _ in (fs if done else fs[:-1])) and (done or fs[-1][0] >= 2 ** 63), o)
+check('... split to the end below 2^63', all(split(o)[1] for n, o in zip(NS, big(['@factor %d' % n for n in NS])) if n < 2 ** 63), whole)
+check('no factors of 0, 1, -6, 2.5', big(['@factor 0', '@factor 1', '@factor ~6', '@factor 2.5', '@factor ']) == ['-'] * 5)
+for n in (1, 2, 5, 20):
+    o = big(['@factor %d' % (3037000493 ** 2), '7*6', '@factor 1000000014000000049'], SIM_STOPAT=str(n))
+    check('factors: AC at look %d' % n, o[0] in ('STOP', '3037000493^2') and o[1] == 'W 42' and o[2] in ('STOP', '1000000007^2'), o)
+check('factors: AC is looked at', big(['@factor %d' % (3037000493 ** 2)], SIM_STOPAT='1') == ['STOP'])
+
+#--- 6. from HOME --------------------------------------------------------------------
 ON = '1 SETTINGS' + ' DOWN' * 11 + ' OK BACK BACK AC '
 FA = ' CATALOG 3 1 '
 def run(keys, store=None, **kw):
@@ -157,6 +194,20 @@ check('1000!: "2568 digits" under it', shown(R['digits'][1], '2568 digits'))
 check('FORMAT and back: the same screen', R['back'][0] == R['digits'][0])
 check('FORMAT: another, still "2568 digits"', R['decimal'][0] != R['digits'][0] and shown(R['decimal'][1], '2568 digits'))
 check('SHIFT EXE: the decimal at once', R['shiftexe'][0] == R['decimal'][0])
+PF = ' SHIFT FORMAT DOWN OK'
+pk = {'1000!': ON + K + PF, 'stays': ON + K + PF + ' BACK', 'dec': ON + K + ' SHIFT FORMAT OK', '2^67-1': ON + '2 POW 6 7 RIGHT MINUS 1 EXE' + PF,
+      '360': ON + '3 6 0 EXE SHIFT FORMAT UP OK', '360 small': '1 3 6 0 EXE SHIFT FORMAT UP OK', '10 digits': ON + '1 2 3 4 5 6 7 8 9 0 EXE SHIFT FORMAT UP OK',
+      '10 digits, off': '1 1 2 3 4 5 6 7 8 9 0 EXE SHIFT FORMAT UP OK', '1.5': ON + '3 DIV 2 EXE SHIFT FORMAT UP OK'}
+with ThreadPoolExecutor(8) as ex: P = dict(zip(pk, ex.map(run, pk.values())))
+def title(t): return shown(t, 'Prime Factorization')
+check('factors of 1000!: its first and last digits', title(P['1000!'][1]) and shown(P['1000!'][1], D[:8] + '...' + D[-8:] + '='), P['1000!'][1][-400:])
+check('... BACK: the answer as it was', P['stays'][0] == R['digits'][0])
+check('the same menu has the decimal', P['dec'][0] == R['decimal'][0])
+check('factors of 2^67-1: split to the last', title(P['2^67-1'][1]) or shown(P['2^67-1'][1], 'Factors (last one not split)'), P['2^67-1'][1][-400:])
+check('factors of 360, the setting on or off', title(P['360'][1]) and shown(P['360'][1], '360=') and P['360'][0] == P['360 small'][0], P['360'][1][-400:])
+check('factors of 1234567890 with the setting', shown(P['10 digits'][1], '1234567890='), P['10 digits'][1][-400:])
+check('... without it nothing opens, as on the OS', not shown(P['10 digits, off'][1], '1234567890='))
+check('... nor for 1.5', not title(P['1.5'][1]))
 check('1000! then Ans/999!: 1000', digits(R['divide'][1])[-1:] == ['1000'])
 check('a copied answer + 1 is worked out whole', R['copy'][1].count('2568 digits') == 2, R['copy'][1][-300:])
 check('past 2700 digits: says so', shown(R['long'][1], 'Math ERROR') and 'over 2700' in R['long'][1], R['long'][1][-300:])
@@ -195,7 +246,7 @@ check('AC: Break over the line, as typed', not shown(stop[1], '2568 digits') and
 stop = [run(ON + K + ' DIV 9 9 9' + FA + 'EXE' + more, SIM_STOPAT='4:2') for more in ('', ' AC EXE')]
 check('AC in the next line: Ans keeps all its digits', 'Break' in stop[0][1] and digits(stop[1][1])[-1:] == ['1000'], (stop[0][1][-200:], digits(stop[1][1])[-1:]))
 
-#--- 6. OS 02.20's own words ----------------------------------------------------------
+#--- 7. OS 02.20's own words ----------------------------------------------------------
 NUM, PROB = ' CATALOG 4 %d ', ' CATALOG 3 %d '
 def d_(n): return ' '.join(str(n))
 E50 = '1 0 POW 5 0 RIGHT '

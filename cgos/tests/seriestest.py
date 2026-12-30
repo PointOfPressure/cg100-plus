@@ -51,7 +51,9 @@ def solve(ks, names):
     first = list(frames(go(['DOWN'] * 7)))
     f0 = first[0]
     said = ' | '.join(t for _, x, y, t in f0 if t.strip())
-    if not any('Working' in t or 'diverges' in t for *_, t in f0) or re.search('No Solution|ERROR|Not enough|Many', said):
+    # an answer: a letter of the series, '=' and its value (the grey "TOOLS: Working" row, which told it before, is gone)
+    has = any(t in names and i + 2 < len(f0) and f0[i + 1][3] == '=' and f0[i + 2][3] != '?' for i, (*_, t) in enumerate(f0))
+    if not (has or any('diverges' in t for *_, t in f0)) or re.search('No Solution|ERROR|Not enough|Many', said):
         return 'no', [], said
     many = re.search(r'Solution 1 / (\d+)', said)
     out = []

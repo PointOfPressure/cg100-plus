@@ -34,7 +34,7 @@ CASES = [
     ("sys-cg100", {"SIM_APP":"sys"}, "DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE"),
     ("sys-display", {"SIM_APP":"sys"}, "EXE"),
     ("db-menu", {"SIM_APP":"db"}, ""),
-    ("db-myfiles-lit", {"SIM_APP":"db"}, "DOWN DOWN"),
+    ("db-myfiles-lit", {"SIM_APP":"db"}, "DOWN"),
     ("db-const", {"SIM_APP":"db"}, "DOWN EXE"),
     ("memory", {"SIM_APP":"memory"}, ""),
     ("equation-types", {"SIM_APP":"equation"}, ""),
@@ -47,6 +47,10 @@ CASES = [
     ("calc-variable", {"SIM_APP":"calc"}, "VARIABLE"),
     ("tour-choices", {"SIM_APP":"os","SIM_ONBOARD":"1"}, "EXE EXE EXE EXE EXE EXE UP"),
 ]
+# + on: the constants are in the Catalog (Sci Constants, the row over All), not in Database
+PLUS = {'db-const': ({'SIM_APP': 'calc'}, 'CATALOG UP UP EXE EXE')}
+# ... and Database is the Periodic Table alone (My files is eActivity on HOME): it has no list with + on
+NO_LIST = {'db-menu', 'db-myfiles-lit'}
 FULL = {'home', 'home-scrolled', 'sys-cg100', 'db-const', 'db-myfiles-lit', 'calc-catalog'}
 
 
@@ -126,11 +130,16 @@ for name, env, keys in CASES:
     for mode in ('on', 'vanilla'):
         if mode == 'vanilla' and name == 'tour-choices':
             continue                                    # (the tour is CG100+'s own: never with + off)
-        e = dict(env)
+        if mode == 'on' and name in NO_LIST:
+            continue
+        e, k = dict(env), keys
+        if mode == 'on' and name in PLUS:
+            e, k = dict(PLUS[name][0]), PLUS[name][1]
         if mode == 'vanilla':
             e['SIM_VANILLA'] = '1'
-        jobs.append(('%s/%s' % (name, mode), e, keys))
-    if name in FULL:
+        jobs.append(('%s/%s' % (name, mode), e, k))
+    if name in FULL and name not in NO_LIST:
+        env, keys = PLUS.get(name, (env, keys))
         jobs.append(('%s/full' % name, dict(env, SIM_FULL='1'), keys))
 with ThreadPoolExecutor(8) as ex:
     res = dict(zip([j[0] for j in jobs], ex.map(lambda j: frame(j[1], j[2]), jobs)))
@@ -157,6 +166,13 @@ for n, e, keys in jobs:
         continue
     check('%s: lit bar to x %d (%s scrollbar)' % (n, end, 'a flush' if sb else 'no'), end == (right - 4 if sb else right),
           'end %d right %d thumb %s' % (end, right, sb))
+
+# + on: Database opens the Periodic Table at once, as HOME's C does, windowed and Full Screen; DOWN moves in it
+db = {'SIM_APP': 'db'}
+home_c = frame({'SIM_APP': 'os'}, 'SQRT')
+check('db/on: Database is the Periodic Table, as from HOME', frame(db, '') is not None and frame(db, '') == home_c)
+check('db/on: not the list + off shows', frame(db, '') != frame(dict(db, SIM_VANILLA='1'), ''))
+check('db/full: the Periodic Table too', frame(dict(db, SIM_FULL='1'), '') == frame({'SIM_APP': 'os', 'SIM_FULL': '1'}, 'SQRT'))
 
 # the source: one rule, in os.h, used by the lists
 src = open('../src/os.h').read()

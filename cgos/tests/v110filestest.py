@@ -92,7 +92,7 @@ check('+ off: Statistics\' Save list lights ROOT (the OS\'s): FILE1.csv at the t
       os.listdir(d))
 shutil.rmtree(d)
 
-MY = 'SQRT DOWN DOWN OK'
+MY = 'CATALOG 7 MINUS OK'        # (HOME's search > My Files)
 def viewer(name, data, more=''):
     d = store()
     os.makedirs(os.path.join(d, 'My files'))
@@ -204,16 +204,13 @@ _, b = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK', env={'SIM_LARGE': 
 check('Large Text: a choice popup too (Power-off Style: Your Own File 3 px higher)',
       at(a, 'Your Own File') and at(b, 'Your Own File') and at(b, 'Your Own File')[0][1] == at(a, 'Your Own File')[0][1] - 3, (at(a, 'Your Own File'), at(b, 'Your Own File')))
 
-PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; then Large Text, Smooth Text (V200FONT), Bold Maths (V210TEX), Colour-blind Safe
-_, log = run(PAGE + ' DOWN' * 7)
+PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; then Large Text, Text Size (V200FONT), Colour-blind Safe
+_, log = run(PAGE + ' DOWN DOWN DOWN DOWN DOWN DOWN')
 t = texts(log)
 check('Display Settings: Large Text and Colour-blind Safe together, after Power-off and Start-up',
-      t[t.index('Start-up') + 2:][:4] == ['Large Text', 'Smooth Text', 'Bold Maths', 'Colour-blind Safe'], t)
-# (V210GHRED: Bold Maths is only there with Smooth Text on. Both ways, whatever the suites are run with)
-t = texts(run(PAGE + ' DOWN' * 6, env={'SIM_SMOOTHTEXT': 0})[1])
-check('... with Smooth Text off there is no Bold Maths between them', t[t.index('Start-up') + 2:][:3] == ['Large Text', 'Smooth Text', 'Colour-blind Safe'], t)
+      t[t.index('Start-up') + 2:][:4] == ['Large Text', 'Text Size', 'Normal', 'Colour-blind Safe'], t)
 d = store()
-run(PAGE + ' DOWN' * 7 + ' OK', env={'SIM_STORE': d})
+run(PAGE + ' DOWN' * 6 + ' OK', env={'SIM_STORE': d})
 g = graph({'SIM_STORE': d})
 check('Colour-blind Safe: OK turns it on, kept in CG100P.CFG (the next start draws Light\'s set)',
       sum(c == to565(cb[0][0]) for c in g) > 100 and not any(c in casio for c in g))
@@ -226,9 +223,9 @@ shutil.rmtree(d)
 _, log = run('SHIFT CATALOG SQRT MUL 2', app='calc')
 check('search CSV: Save as CSV and Open a CSV first', texts(log)[1:3] == ['Save as CSV  My files', 'Open a CSV  My files'], texts(log))
 _, log = run('SHIFT CATALOG SQRT MUL 2 EXE', app='calc')
-check('search CSV, EXE: says where (TOOLS > CSV > Save As > My files)', 'TOOLS > CSV > Save As > My files' in texts(log), texts(log))
+check('search CSV, EXE: says where (TOOLS > CSV > Save As > My files)', 'TOOLS > CSV > Save As > My files' in ' '.join(texts(log)), texts(log))
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6', app='calc')
-check('search COLOUR: Colour-blind Safe first', texts(log)[1:2] == ['Colour-blind Safe'], texts(log))
+check('search COLOUR: Colour-blind Safe first', texts(log)[1:2] == ['Colour-blind Safe  Display Settings'], texts(log))
 _, log = run('SHIFT CATALOG RPAR XTT 6 COMMA SQUARE', app='calc')
 check('search LARGE: Large Text', any(s.startswith('Large Text') for s in texts(log)), texts(log))
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6 EXE', app='calc')

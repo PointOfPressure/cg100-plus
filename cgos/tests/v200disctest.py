@@ -685,7 +685,7 @@ def ways():
         ('menu', '0 "DISCRETE DECISION" OK', ['Graphs', 'Networks', 'Network Flows', 'Linear Programming']),
         ('spanning tree typed', '0 "KRUSKAL" OK DOWN OK ' + rows('A:B:4', 'B:C:3', 'A:C:6') + ' BACK DOWN DOWN DOWN DOWN EXE', ['Minimum spanning tree: total 7']),
         ('route inspection', 'CATALOG "EACH ROAD AT LEAST ONCE" OK DOWN OK ' + rows('A:B:4', 'B:C:3', 'A:C:6', 'A:B:5') + ' BACK EXE EXE EXE EXE', ['Shortest route: 18 + 4 = 22']),
-        ('shortest path, ends without ALPHA', 'CATALOG "FLOYD" OK DOWN OK ' + rows('A:B:4', 'B:C:3', 'A:C:9') + ' BACK DOWN XTT EXE SQRT EXE DOWN EXE', ['Shortest path: ABC, length 7']),
+        ('shortest path, ends without ALPHA', 'CATALOG "FLOYD" DOWN OK DOWN OK ' + rows('A:B:4', 'B:C:3', 'A:C:9') + ' BACK DOWN XTT EXE SQRT EXE DOWN EXE', ['Shortest path: ABC, length 7']),
         ('salesperson, half a table', 'CATALOG "TRAVELLING SALESPERSON" OK EXE 2 OK 3 3 EXE 5 EXE 4 EXE DOWN DOWN DOWN DOWN EXE', ['A->B->C->A', '3 + 4 + 5 = 12']),
         ('maximum flow', 'CATALOG "MAXIMUM FLOW" OK OK ' + rows('S:A::6:', 'S:B::4:', 'A:T::5:', 'B:T::9:') + ' BACK DOWN DOWN DOWN DOWN DOWN EXE', ['Maximum flow = 9']),
         ('cut, its nodes without ALPHA', 'CATALOG "CUT" DOWN DOWN DOWN OK OK ' + rows('S:A::6:', 'S:B::4:', 'A:T::5:', 'B:T::9:') + ' BACK MUL XTT EXE EXE', ['Value of the cut = 9']),

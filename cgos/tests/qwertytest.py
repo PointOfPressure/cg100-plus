@@ -119,7 +119,7 @@ count += 1
 for typed in ("", "MUL", "MUL DIV XTT DOWN"):
     assert render(typed, SEARCH).stdout == render(typed + " TOOLS TOOLS", SEARCH).stdout == render(typed + " TOOLS BACK", SEARCH).stdout, typed
     count += 1
-# The question picker has it too, and the plain Casio HOME has nothing.
+# The question picker has it too (its topics open the search by a letter or TOOLS), and the plain Casio HOME has nothing.
 picker = "HOME CATALOG " + typed_as("QUESTION") + " OK "
 assert run(picker + typed_as("AREA")) == run(picker + "TOOLS DOWN OK UP RIGHT RIGHT RIGHT OK LEFT OK DOWN LEFT LEFT OK BACK")
 assert render("", SIM_VANILLA="1").stdout == subprocess.run([sim, "HOME", "TOOLS"], env={**env, "SIM_VANILLA": "1"}, capture_output=True).stdout

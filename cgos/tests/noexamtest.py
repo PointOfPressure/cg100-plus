@@ -4,7 +4,7 @@
   src   the removed examlock files are gone; lib/sys.c's cg_init has no exam check;
         none of the old examlock identifiers or refusal text is back in lib/,
         cgos/src/ or cgos/sim/; apps.c still uses the ordinary stub for Exam Mode.
-  bin   when cgos/CGOS.g3a or CGGIAC.CGP is built, the old refusal text is not
+  bin   when cgos/CGOS.g3a or .CGGIAC.CGP is built, the old refusal text is not
         in the calculator build either.
 
     tests/noexamtest.py
@@ -44,6 +44,9 @@ check('cg_init-no-exam', bool(init) and 'exam' not in init.lower(),
 pat = re.compile(r"cg_exam_allowed|cg_exam_say|cg_exam_text|cg_exam_state|CG_EXAM|SIM_EXAM|"
                  r"IsExamMode|doesn't run in Exam Mode|0xA0B20000|0x95ff|0x95FF|0x9505|"
                  r"EXAM_SLOT|EXAM_OFF|EXAM_ON|exam_state|exam_log|EXAM_LOG")
+# LOCK: CG100+ still never refuses to run in Exam Mode. These only read the OS's record: the power-on
+# password is not asked in it, and the off hook leaves the restart at ON out (it loses what was typed)
+READS = {'../src/exam.h', '../src/lockui.c', '../src/lock.h'}
 hits = []
 for root in ('../../lib', '../src', '../sim'):
     for dp, _, fs in os.walk(root):
@@ -51,6 +54,8 @@ for root in ('../../lib', '../src', '../sim'):
             if not f.endswith(('.c', '.h', '.py', '.sh')):
                 continue
             p = os.path.join(dp, f)
+            if p in READS:
+                continue
             try:
                 s = open(p, encoding='utf-8', errors='replace').read()
             except OSError:
@@ -64,9 +69,9 @@ loghits = []
 for root in ('../../lib', '../src', '../sim'):
     for dp, _, fs in os.walk(root):
         for f in fs:
-            if f.endswith(('.c', '.h')) and 'A0B20000' in open(os.path.join(dp, f), errors='replace').read():
+            if os.path.join(dp, f) not in READS and f.endswith(('.c', '.h')) and 'A0B20000' in open(os.path.join(dp, f), errors='replace').read():
                 loghits.append(os.path.join(dp, f))
-check('no-exam-log-read', not loghits, '; '.join(loghits) or 'no 0xA0B20000 log reader in the build')
+check('no-exam-log-read', not loghits, '; '.join(loghits) or 'no 0xA0B20000 log reader but exam.h (LOCK)')
 
 # 5. the Exam Mode HOME app is the ordinary stub, not a refusal
 appsc = open('../src/apps.c').read()
@@ -78,7 +83,7 @@ check('exam-app-stub', 'os_next_t exam_run(void) __attribute__((weak));' in apps
       'Exam Mode stays an ordinary app that is not built: no code of its own %s' % defs)
 
 # 6. the built calculator files carry no refusal text (when present)
-for tag, path in (('bin-normal', '../CGOS.g3a'), ('bin-giac', '../CGGIAC.CGP')):
+for tag, path in (('bin-normal', '../CGOS.g3a'), ('bin-giac', '../.CGGIAC.CGP')):
     p = path
     if os.path.exists(p):
         d = open(p, 'rb').read()

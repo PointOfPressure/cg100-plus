@@ -10,6 +10,8 @@
 #include "x_eqx.h"
 #include "x_solve.h"
 #include "notes.h"
+#include "lang.h"
+#include "vnsch.h"
 #include "sci.h"           /* (last: its letters would be cas.h's names) */
 #include <ctype.h>
 #include <stdio.h>
@@ -25,34 +27,43 @@ static bool bio_there(void) { return PART_THERE(bio) && PART_THERE(sci); }
 static bool chem_there(void) { return PART_THERE(chem) && PART_THERE(sci); }
 static bool phys_there(void) { return PART_THERE(phys) && PART_THERE(sci); }
 static bool cs_is_there(void) { return PART_THERE(cs); }
-static bool gcse_there(void) { return PART_THERE(gcse) && PART_THERE(cas) && PART_THERE(sci); }
+static bool gcse_there(void) { return (vn_mode() && PART_THERE(vn)) || (PART_THERE(gcse) && PART_THERE(cas) && PART_THERE(sci)); }
 /* the file to ask for when a subject isn't there: its own, or the sciences' forms, when only that one is missing */
 static char const *file_missing(int s)
 {
     bool const own = s == SJ_BIO ? PART_THERE(bio) : s == SJ_CHEM ? PART_THERE(chem) : s == SJ_PHYS ? PART_THERE(phys) : s == SJ_GCSE && PART_THERE(gcse) && PART_THERE(cas);
-    return own && !PART_THERE(sci) ? "CGFORMS.CGP" : subjects[s].file;
+    return own && !PART_THERE(sci) ? ".CGFORMS.CGP" : subjects[s].file;
 }
-static bool maths_run(void) { return xq_solve_from(XS_STAT, catalog_behind); }
+static bool maths_run(void) { return xq_solve_from(XS_PFRAC, catalog_behind); }
 static bool further_run(void) { return xq_solve_from(XS_FZ, catalog_behind); }
 static bool bio_run(void) { return sci_run(&sci_bio); }
 static bool chem_run(void) { return sci_run(&sci_chem); }
 static bool phys_run(void) { return sci_run(&sci_phys); }
-static bool gcse_run(void) { return sci_run(&sci_gcse); }
+/* Vietnamese: the cell is school maths, with GCSE's screens one row below its grades */
+static bool gcse_run(void)
+{
+    if(!vn_mode() || !PART_READY(vn, NULL)) return sci_run(&sci_gcse);      /* (missing: it says which file) */
+    while(1) {
+        int const r = vn_open(true, PART_THERE(gcse) && PART_THERE(cas));
+        if(r != VN_OLD) return r == VN_HOME;
+        if(sci_run(&sci_gcse)) return true;
+    }
+}
 
 #define B(b) (1 << BD_##b)
 /* (Biology, Chemistry, Physics and Computer Science were made from AQA's specifications: no other board has anything of its own there) */
 subject_t const subjects[NSJ] = {
-    [SJ_MATHS] = { "A-level Maths", "maths", NULL, "maths math mathematics alevel level", "CGMATHS.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI), false, maths_there, maths_run, "Solve a Question" },
-    [SJ_FURTHER] = { "Further Maths", "further", NULL, "further maths mathematics alevel level", "CGFURTH.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI) | B(ALL), false, further_there, further_run, "Solve a Question" },
-    [SJ_BIO] = { "Biology", "biology", "Biology", "biology bio", "CGBIO.CGP", B(AQA), false, bio_there, bio_run, NULL },
-    [SJ_CHEM] = { "Chemistry", "chemistry", "Chemistry", "chemistry chem", "CGCHEM.CGP", B(AQA), false, chem_there, chem_run, NULL },
-    [SJ_PHYS] = { "Physics", "physics", "Physics", "physics", "CGPHYS.CGP", B(AQA), false, phys_there, phys_run, NULL },
-    [SJ_CS] = { "Computer Science", "computing", "Comp Science", "computer science computing", "CGCS.CGP", B(AQA), false, cs_is_there, cs_run, NULL },
-    [SJ_GCSE] = { "GCSE Maths", "gcse", "GCSE Maths", "gcse maths mathematics higher", "CGGCSE.CGP", B(AQA) | B(EDEXCEL), true, gcse_there, gcse_run, NULL },
+    [SJ_MATHS] = { "A-level Maths", "maths", NULL, "maths math mathematics alevel level", ".CGMATHS.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI), false, maths_there, maths_run, "Solve a Question" },
+    [SJ_FURTHER] = { "Further Maths", "further", NULL, "further maths mathematics alevel level", ".CGFURTH.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI) | B(ALL), false, further_there, further_run, "Solve a Question" },
+    [SJ_BIO] = { "Biology", "biology", "Biology", "biology bio", ".CGBIO.CGP", B(AQA), false, bio_there, bio_run, NULL },
+    [SJ_CHEM] = { "Chemistry", "chemistry", "Chemistry", "chemistry chem", ".CGCHEM.CGP", B(AQA), false, chem_there, chem_run, NULL },
+    [SJ_PHYS] = { "Physics", "physics", "Physics", "physics", ".CGPHYS.CGP", B(AQA), false, phys_there, phys_run, NULL },
+    [SJ_CS] = { "Computer Science", "computing", "Comp Science", "computer science computing", ".CGCS.CGP", B(AQA), false, cs_is_there, cs_run, NULL },
+    [SJ_GCSE] = { "GCSE Maths", "gcse", "GCSE Maths", "gcse maths mathematics higher", ".CGGCSE.CGP", B(AQA) | B(EDEXCEL), true, gcse_there, gcse_run, NULL },
     /* (notes only. Combined Science is in them, marked: who takes it finds them by that name) */
-    [SJ_GBIO] = { "GCSE Biology", "gcsebio", NULL, "gcse biology bio combined science trilogy higher", "CGNGBIO.CGP", B(AQA), true, NULL, NULL, "Notes" },
-    [SJ_GCHEM] = { "GCSE Chemistry", "gcsechem", NULL, "gcse chemistry chem combined science trilogy higher", "CGNGCHEM.CGP", B(AQA), true, NULL, NULL, "Notes" },
-    [SJ_GPHYS] = { "GCSE Physics", "gcsephys", NULL, "gcse physics combined science trilogy higher", "CGNGPHYS.CGP", B(AQA), true, NULL, NULL, "Notes" },
+    [SJ_GBIO] = { "GCSE Biology", "gcsebio", NULL, "gcse biology bio combined science trilogy higher", ".CGNGBIO.CGP", B(AQA), true, NULL, NULL, "Notes" },
+    [SJ_GCHEM] = { "GCSE Chemistry", "gcsechem", NULL, "gcse chemistry chem combined science trilogy higher", ".CGNGCHEM.CGP", B(AQA), true, NULL, NULL, "Notes" },
+    [SJ_GPHYS] = { "GCSE Physics", "gcsephys", NULL, "gcse physics combined science trilogy higher", ".CGNGPHYS.CGP", B(AQA), true, NULL, NULL, "Notes" },
 };
 _Static_assert(NSJ <= NSJ_MAX, "SI_SUBJ has no number left");
 
@@ -64,6 +75,11 @@ bool subject_there(int s) { return subjects[s].there ? subjects[s].there() : not
 bool subject_run(int s) { return subjects[s].run ? subjects[s].run() : notes_run(s); }
 bool subject_listed(int s) { return subjects[s].there || notes_there(s); }
 bool subject_taken(int s) { return os_extras && set_v[SI_SUBJ + s] > SUBJ_NO; }
+bool subject_shown(int s)
+{
+    bool sci = s == SJ_BIO || s == SJ_CHEM || s == SJ_PHYS;
+    return subject_taken(s) || (vn_mode() && s == SJ_GCSE) || (os_extras && sci && !(subject_taken(SJ_BIO) || subject_taken(SJ_CHEM) || subject_taken(SJ_PHYS)));
+}
 bool subject_on(int s) { return subject_taken(s) && subject_there(s); }
 bool subject_maths(void) { return subject_taken(SJ_MATHS) || subject_taken(SJ_FURTHER); }
 static int first_board(int s) { int b = 0; while(!(subjects[s].boards >> b & 1)) b++; return b; }
@@ -92,9 +108,9 @@ void subject_answered(void)
 }
 
 /* V210NOTES (notes.h) */
-char const *const notes_file[NSJ] = { [SJ_MATHS] = "CGNMATHS.CGP", [SJ_FURTHER] = "CGNFURTH.CGP", [SJ_BIO] = "CGNBIO.CGP", [SJ_CHEM] = "CGNCHEM.CGP",
-    [SJ_PHYS] = "CGNPHYS.CGP", [SJ_CS] = "CGNCS.CGP", [SJ_GCSE] = "CGNGCSE.CGP",
-    [SJ_GBIO] = "CGNGBIO.CGP", [SJ_GCHEM] = "CGNGCHEM.CGP", [SJ_GPHYS] = "CGNGPHYS.CGP" };
+char const *const notes_file[NSJ] = { [SJ_MATHS] = ".CGNMATHS.CGP", [SJ_FURTHER] = ".CGNFURTH.CGP", [SJ_BIO] = ".CGNBIO.CGP", [SJ_CHEM] = ".CGNCHEM.CGP",
+    [SJ_PHYS] = ".CGNPHYS.CGP", [SJ_CS] = ".CGNCS.CGP", [SJ_GCSE] = ".CGNGCSE.CGP",
+    [SJ_GBIO] = ".CGNGBIO.CGP", [SJ_GCHEM] = ".CGNGCHEM.CGP", [SJ_GPHYS] = ".CGNGPHYS.CGP" };
 /* V210PERF: the indexes the search and the lists use (notes.c) */
 nindex_t notes_ix[NSJ];
 bool notes_used;
@@ -113,7 +129,7 @@ bool notes_give(void)
     return false;
 }
 void notes_drop(int s) { free(notes_ix[s].b); free(notes_ix[s].sums); memset(&notes_ix[s], 0, sizeof notes_ix[s]); }
-bool notes_there(int s) { return os_extras && s >= 0 && s < NSJ && notes_files() >> s & 1 && PART_THERE(nview); }
+bool notes_there(int s) { return os_extras && !vn_mode() && s >= 0 && s < NSJ && notes_files() >> s & 1 && PART_THERE(nview); }
 bool notes_home_can(void)
 {
     bool any = false;
@@ -239,6 +255,10 @@ static void draw_row(int s, int y, bool sb)
     /* right: its board, with an arrow where there is a choice */
     bool pick = there && subject_choice(s);
     char const *v = !there ? "Not installed" : pick ? (on ? board_name(subject_board(s)) : "") : "Made for AQA";
+    if(there && vn_mode()) {            /* in Vietnamese these two open Vietnam's own pages, not an exam board's */
+        if(s == SJ_CS) v = "C++";
+        else if(s == SJ_GCSE && on) v = "Grades 9 to 12";
+    }
     int right = at_right(pick ? 354 : 370);
     os_text(FR_X + right - os_text_width(OSF_MENU, v), FR_Y + y + 1, OSF_MENU, pick ? fg : dim, v);
     if(pick) for(int r = 0; r < 6; r++) {

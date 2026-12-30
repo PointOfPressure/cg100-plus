@@ -208,14 +208,19 @@ void bar_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y)
     if(has) {
         u = under + DWIDTH * r + x0;
         paged = theme_cur && !raw;
-        if(paged && (at || tagged)) { theme_page_row(ub, u, a, b, tagged); u = ub; paged = false; }
+        if(paged && (at || tagged || theme_backed())) { theme_page_row(ub, u, a, b, tagged, x0, y); u = ub; paged = false; }
     }
     else {
         uint16_t const c = black ? theme_cur ? theme_map(0x0000, TH_ON_BLACK) : OS_BLACK : theme_cur ? theme_map(OS_WHITE, 0) : OS_WHITE;
         for(int i = a; i < b; i++) ub[i] = c;
+        if(theme_cur && !black) {       /* (the background picture) */
+            uint16_t up[DWIDTH] __attribute__((aligned(4)));
+            for(int i = a; i < b; i++) up[i] = OS_WHITE;
+            theme_page_row(ub, up, a, b, false, x0, y);
+        }
     }
     if(at) { memcpy(dst + a, u + a, (size_t)(b - a) * 2); return; }          /* it is gone: the page's */
-    if(!look()) return;
+    if(!look() || (theme_cur && theme_flag_row(y))) return;       /* (a flag's stripes keep their colours) */
     bool const panel = pan[2] >= 0 && y >= pan[1] && y <= pan[3];
     /* (most of a row is the bare bar: two pixels at once. A mix a pixel was 15 ms a frame) */
     bool const pairs = !panel && !(x0 & 1) && !(((uintptr_t)src | (uintptr_t)dst | (uintptr_t)u) & 3);
@@ -231,7 +236,7 @@ void bar_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y)
         if(panel && x0 + i >= pan[0] && x0 + i <= pan[2]) continue;
         uint16_t c = u[i];
         if(paged && !theme_page_px(c, &c)) {                        /* (a colour whose looks are its row's) */
-            theme_page_row(ub, u, a, b, false);
+            theme_page_row(ub, u, a, b, false, x0, y);
             u = ub;
             paged = false;
             c = u[i];
@@ -247,19 +252,88 @@ void bar_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y)
     }
 }
 
-bool bar_in(void)
+/* The rows as they were mixed last. A frame seldom has another bar than the one before, and mixing all of it was 4 ms of every key and of every turn
+   of the busy ring: a row is mixed again when what bar_row() goes by is another, and else only from the first pixel of its solid bar that is
+   another to the last one (the ring's columns, the title's). No room: all of it each time */
+static uint16_t *mixed;
+static uint32_t mixed_of[TOP_ROWS];
+static int mixes;                       /* pixels mixed (the tests') */
+static uint32_t mixed_ok;               /* bit r: row r of solid and mixed belong together */
+
+static uint32_t row_of(int r)
 {
+    int const y = FR_Y + r;
+    uint32_t h = bar_context(y);
+    if(pan[2] < 0 || y < pan[1] || y > pan[3]) return h;
+    return (h ^ ((uint32_t)(uint16_t)pan[0] << 16 | (uint16_t)pan[2]) ^ 0x80000000u) * 16777619u;
+}
+
+static struct { int8_t r0, r1; int16_t a, b; } part;     /* the piece of the bar that is mixed in VRAM: rows, pairs of pixels */
+
+/* x0 to x1, y0 to y1: what is sent; the rest of VRAM's bar stays as it is */
+__attribute__((optimize("O2")))
+bool bar_in(int x0, int y0, int x1, int y1)
+{
+    typedef uint32_t __attribute__((may_alias)) two_t;
     if(!live || theme_cur || in_vram) return false;
-    memcpy(solid, gint_vram + DWIDTH * FR_Y, N * 2);
+    if(x0 < 0) x0 = 0;
+    if(x1 > DWIDTH - 1) x1 = DWIDTH - 1;
+    if((y0 -= FR_Y) < 0) y0 = 0;
+    if((y1 -= FR_Y) > TOP_ROWS - 1) y1 = TOP_ROWS - 1;
+    if(x0 > x1 || y0 > y1) return false;
+    if(!mixed) { mixed = malloc(N * sizeof *mixed); mixed_ok = 0; }
     in_vram = true;
-    for(int r = 0; r < TOP_ROWS; r++) bar_row(gint_vram + DWIDTH * (FR_Y + r), solid + DWIDTH * r, 0, DWIDTH, FR_Y + r);
+    int const pa = x0 >> 1, pb = (x1 >> 1) + 1;
+    part.r0 = (int8_t)y0; part.r1 = (int8_t)y1; part.a = (int16_t)pa; part.b = (int16_t)pb;
+    for(int r = y0; r <= y1; r++) {
+        uint16_t *v = gint_vram + DWIDTH * (FR_Y + r), *s = solid + DWIDTH * r, *m = mixed ? mixed + DWIDTH * r : NULL;
+        uint32_t const of = row_of(r);
+        bool const kept = m && mixed_ok >> r & 1 && mixed_of[r] == of;
+        int a = pa, b = pb;
+        if(kept) {
+            two_t const *p = (two_t const *)v, *q = (two_t const *)s;
+            while(a < b && p[a] == q[a]) a++;
+            while(b > a && p[b - 1] == q[b - 1]) b--;
+        }
+        else if(m) {                    /* (all of the row, so that it can be kept) */
+            memcpy(s, v, DWIDTH * 2);
+            memcpy(m, v, DWIDTH * 2);
+            bar_row(m, s, 0, DWIDTH, FR_Y + r);
+            mixed_of[r] = of;
+            mixed_ok |= 1u << r;
+            mixes += DWIDTH;
+            b = a;
+        }
+        int const n = (b - a) * 2;
+        if(n) {
+            memcpy(s + a * 2, v + a * 2, (size_t)n * 2);
+            bar_row(v + a * 2, s + a * 2, a * 2, n, FR_Y + r);
+            mixes += n;
+            if(m) memcpy(m + a * 2, v + a * 2, (size_t)n * 2);
+        }
+        if(m) memcpy(v + pa * 2, m + pa * 2, (size_t)(pb - pa) * 4);
+    }
+#ifdef M2_HOST
+    if(getenv("SIM_BARMIX")) {          /* how many pixels were mixed, and whether the kept ones are what a fresh mix gives */
+        int bad = 0;
+        for(int r = y0; r <= y1; r++) {
+            uint16_t t[DWIDTH] __attribute__((aligned(4)));
+            memcpy(t, solid + DWIDTH * r, sizeof t);
+            bar_row(t, solid + DWIDTH * r, 0, DWIDTH, FR_Y + r);
+            bad += memcmp(t + pa * 2, gint_vram + DWIDTH * (FR_Y + r) + pa * 2, (size_t)(pb - pa) * 4) != 0;
+        }
+        fprintf(stderr, "BARMIX %d %d\n", mixes, bad);
+        mixes = 0;
+    }
+#endif
     return true;
 }
 bool bar_in_still(void) { return in_vram; }
 void bar_out(void)
 {
     if(!in_vram) return;
-    memcpy(gint_vram + DWIDTH * FR_Y, solid, N * 2);
+    for(int r = part.r0; r <= part.r1; r++)
+        memcpy(gint_vram + DWIDTH * (FR_Y + r) + part.a * 2, solid + DWIDTH * r + part.a * 2, (size_t)(part.b - part.a) * 4);
     in_vram = false;
 }
 

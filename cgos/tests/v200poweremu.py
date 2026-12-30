@@ -92,7 +92,7 @@ SCREENS = {
     'Formulae': ('plain', keys('SQRT', 'DOWN', 'DOWN', 'DOWN', 'OK', 'OK') + IDLE),
     'GCSE formulae': ('plain', keys('SQRT', 'DOWN', 'DOWN', 'DOWN', 'OK', 'DOWN', 'DOWN', 'OK') + IDLE),
     'Trace': ('plain', keys('5', 'XTT', 'SQUARE', 'EXE', 'NEXTTAB', 'EXE', 'TOOLS', '3') + IDLE),
-    'My files': ('plain', keys('SQRT', 'DOWN', 'DOWN', 'OK') + IDLE),
+    'My files': ('plain', keys('CATALOG', '7', 'MINUS', 'OK') + IDLE),
     'Financial': ('plain', keys('EXP') + IDLE),
     'System': ('plain', keys('TAN') + IDLE),
     'Prob Sim': ('plain', keys('SIN') + IDLE),

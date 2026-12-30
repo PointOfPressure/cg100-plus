@@ -45,13 +45,13 @@ WORDS = {
     ('float', 'Critical Path'), ('resource histogram', 'Workers, Histogram'), ('linear programming', 'Graphical Method', 'Simplex Algorithm'),
     ('simplex', 'Simplex Algorithm', 'Read a Tableau'), ('zero sum game', 'Zero-Sum Game'), ('pay off matrix', 'Zero-Sum Game', 'Expected Pay-off'),
     ('mixed strategy', 'Zero-Sum Game', 'Game as LP, Simplex'), ('eulerian', 'Properties of a Graph'), ('isomorphic', 'Isomorphic Graphs'), ('planar', 'Properties of a Graph', "Euler's Formula, v-e+f=2")]),
-'formulae': ('os', 'HOME SQRT DOWN DOWN DOWN EXE', {}, [
+'formulae': ('os', 'HOME OK CATALOG FRAC', {}, [
     ('sine rule', 'A-level: Must Know'), ('cosine rule', 'A-level: Must Know'), ('binomial expansion', 'A-level: Booklet'), ('arithmetic series', 'A-level: Booklet'),
     ('small angle', 'A-level: Booklet'), ('trapezium rule', 'A-level: Booklet'), ('newton raphson', 'A-level: Booklet'), ('first principles', 'A-level: Booklet'),
     ('laws of logarithms', 'A-level: Must Know'), ('indices', 'A-level: Must Know'), ('quadratic', 'A-level: Must Know', 'GCSE: Formulae'), ('compound interest', 'GCSE: Formulae'),
     ('radians', 'A-level: Must Know', 'A-level: Booklet'), ('friction', 'A-level: Must Know'), ('constant acceleration', 'A-level: Booklet'), ('standard deviation', 'A-level: Booklet'),
     ('pythagoras', 'A-level: Must Know', 'GCSE: Formulae'), ('unit circle', 'Unit Circle'), ('exact values', 'Exact Values'), ('volume of a prism', 'GCSE: Formulae', 'A-level: Must Know')]),
-'statistics help': ('os', 'HOME SQRT DOWN DOWN DOWN EXE UP EXE', {'SIM_SUBJ': 'maths=edexcel', 'SIM_BOARD': '1'}, [
+'statistics help': ('os', 'HOME OK CATALOG FRAC UP EXE', {'SIM_SUBJ': 'maths=edexcel', 'SIM_BOARD': '1'}, [
     ('heathrow', 'Large Data Set'), ('beaufort', 'Large Data Set'), ('extrapolation', 'Statistics in Words'), ('correlation', 'Statistics in Words'), ('gust', 'Large Data Set'), ('oktas', 'Large Data Set'), ('pressure', 'Large Data Set'), ('leuchars', 'Large Data Set'),
     ('jacksonville', 'Large Data Set'), ('trace', 'Large Data Set'), ('rainfall', 'Large Data Set'), ('sunshine', 'Large Data Set'), ('binomial model', 'Statistics in Words'), ('normal model', 'Statistics in Words'),
     ('independent trials', 'Statistics in Words'), ('outside the data', 'Statistics in Words'), ('consistent', 'Statistics in Words'), ('gradient', 'Statistics in Words'), ('suitable', 'Statistics in Words'),

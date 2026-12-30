@@ -1,0 +1,304 @@
+MPYLOAD: mpytest.py's programs, and each as mpy-cross 1.29 compiles it. Made with: mpytest.py --make MPY_CROSS
+### numbers
+print(1/3, 0.1+0.25, 2**100, -7//2, -7%3, 1e22, 1e-7, 123456789.125, 0.7)
+#mpy TQYAHwMHCG0ucHkAD4F3CBIwLjMzMzMzMzMzMzMzMzMzMzMIBDAuMzUHHzEyNjc2NTA2MDAyMjgyMjk0MDE0OTY3MDMyMDUzNzYIBTFlKzIyCAUxZS0wNwgNMTIzNDU2Nzg5LjEyNQgDMC43gVBIAgERAiMAIwEjAnyCIwMjBCMFIwY0CVlRYw==
+### floats back
+import math
+x=0.1
+for i in range(200):
+  x=(x*3.7+0.13)%97
+  assert abs(float(repr(x))-x)<=1e-15*x
+print(repr(x)==str(x), math.pi, math.e)
+#mpy TQYAHwsGCG0ucHkADwhtYXRoAD8CeAACaQBzCmZsb2F0AIIFgXeCLwgDMC4xCAMzLjcIBDAuMTMIBTFlLTE1CBEzLjE0MTU5MjY1MzU4OTc5MwgRMi43MTgyODE4Mjg0NTkwNDWGKCAOASYkJi4fJ4BRGwIWAiMAFgSAQm9XFgURBCMB9CMC8iKAYfgWBBEGEQcRCBEENAE0AREE8zQBIwMRBPTaQ0MSA2WB5VcigUjXQwpZEQkRCBEENAERChEENAHZIwQjBTQDWVFj
+### big integers
+a=3**200
+b=7**90
+print(a*b, a//b, a%b, a&b, a|b, a^b, a>>77, -a>>77, a<<33, pow(3,1000,10**9+7), int("f"*40,16), hex(a))
+#mpy TQYAHwkCCG0ucHkADwJmAAJhAAJiAIF3gXWBPQZoZXgAB2AyNjU2MTM5ODg4NzU4NzQ3NjkzMzg3ODEzMjIwMzU3Nzk2MjY4MjkyMzM0NTI2NTMzOTQ0OTU5NzQ1NzQ5NjE3MzkwOTI0OTA5MDEzMDIxODI5OTQzODQ2OTkwNDQwMDEHTTExNDUwNDc3NTk0MzIxMDQ0MzU5MzQwMTI2NzEzNTQ1MTQ2MDc3MDU0MDA0ODIzMjg0OTc4ODU4MjE0NTY2MzcyMTIwMjQwMDI3MjQ5hgBoBgEkJCMAFgMjARYEEQURAxEE9BEDEQT2EQMRBPgRAxEE7xEDEQTtEQMRBO4RAyKATfERA9EigE3xEQOh8BEGgyKHaCKD3OuUBzQDEQcQAqj0kDQCEQgRAzQBNAxZUWM=
+### formats
+print(f"{3.14159:.2f} {5:03d} {255:x} {1e6:.1f} {'a':>4}|", "%5.1f|%-5d|%s" % (2.75,7,[1]), "{0} {1!r} {n}".format(1,"b",n=2))
+#mpy TQYAHwcGCG0ucHkAD4EpAmEAAmIAAm4AgXcFIHs6LjJmfSB7OjAzZH0gezp4fSB7Oi4xZn0gezo+NH18AAgHMy4xNDE1OQgJMTAwMDAwMC4wBQ0lNS4xZnwlLTVkfCVzAAgEMi43NQUNezB9IHsxIXJ9IHtufQCDEEACAREGIwAUAiMBhSKBfyMCEAM2BSMDIwSHgSsBKgP4IwUUAoEQBBAFgjaCAjQDWVFj
+### fstrings
+x=7
+d={"a":1}
+print(f"{x=} {x!r} {x*2:>5} {d['a']}")
+#mpy TQYAHwcBCG0ucHkADwJhAIEpAngAAmQAgXcFEng9e30geyFyfSB7Oj41fSB7fQCCUDgGASMohxYELAGBEAJiFgURBiMAFAMRBBEEEQSC9BEFEAJVNgQ0AVlRYw==
+### enumerate, zip, reversed, sorted
+print(list(enumerate("ab",1)), list(reversed([1,2,3])), list(zip([1,2],"xy")), sorted([3,1,2],key=lambda v:-v), list(filter(None,[0,1,2])))
+#mpy TQYAHw4ACG0ucHkADwRhYgAEeHkAgVMQPGxhbWJkYT4AgXeBWRJlbnVtZXJhdGUAEHJldmVyc2VkAIJLgiEMZmlsdGVyAAJ2AIRkUAIBEQYRBxEIEAKBNAI0AREHEQmBgoMrAzQBNAERBxEKgYIrAhADNAI0ARELg4GCKwMQBDIANIIBEQcRDFGAgYIrAzQCNAE0BVlRYwE4CQQFDbDRYw==
+### sets
+a={1,2,3}
+b=frozenset([2,3,4])
+print(sorted(a&b), sorted(a|b), sorted(a^b), sorted(a-b), a>={1}, 2 in b)
+#mpy TQYAHwcACG0ucHkADwJhABJmcm96ZW5zZXQAAmIAgXeCIYRgOAYBJyuBgoMtAxYCEQOCg4QrAzQBFgQRBREGEQIRBO80AREGEQIRBO00AREGEQIRBO40AREGEQIRBPM0ARECgS0B24IRBN00BllRYw==
+### classes
+class A:
+  n=0
+  def __init__(s,v): s.v=v
+  @property
+  def two(s): return 2*s.v
+  @staticmethod
+  def st(): return "st"
+  def __add__(s,o): return A(s.v+o.v)
+  def __repr__(s): return "A(%d)"%s.v
+  def __eq__(s,o): return s.v==o.v
+class B(A):
+  def __init__(s,v): super().__init__(v+1)
+print(A(2)+B(3), B(4).two, A.st(), A(1)==A(1), isinstance(B(1),A))
+#mpy TQYAHxgACG0ucHkADwJBAAJCAAZ0d28ABHN0ACMCdgAOX19hZGRfXwA3CkEoJWQpAAxfX2VxX18AgXeBQy8tNQJuABBwcm9wZXJ0eQCCKQJzAAJvAAuCNYR8OAgBiQpLVDIAEAI0AhYCVDIBEAMRAjQDFgMRDBECgjQBEQODNAHyEQOENAETBBECFAU2ABECgTQBEQKBNAHZEQ0RA4E0ARECNAI0BVlRYwKDPAgQAigjJEhIJCQRDhYPEAIWEIAWETIAFgYREjIBNAEWBBETMgI0ARYFMgMWCDIEFgkyBRYLUWMGYBoIBhQHQLGwGAdRY2ARCAQUYCCCsBMH9GNAAAYFYGAQBWOBGCIKCBQVgAcSArATB7ETB/I0AWNoEQgJFIAIEAqwEwf4Y3gaCgsUFYAJsBMHsRMH2WOBNAgHA4gLABEOFg8QAxYQsCAAARYGsGMBgTgzDAYWFAeACxIXJQCxFQaygfI2AVlRYw==
+### generators
+def g():
+  x = yield 1
+  while x: x = yield x+1
+i=g()
+print(next(i), i.send(5), i.send(9))
+def h():
+  yield from range(3)
+print(list(h()), sum(k*k for k in range(10)))
+#mpy TQYAHw0ACG0ucHkAD4IVAmcAAmgAEjxnZW5leHByPgACaQCBd4FpgVmCM4F5C4RcKAoBZCY5RDIAFgMRAzQAFgYRBxEIEQY0AREGFAKFNgERBhQCiTYBNANZMgEWBBEHEQkRBDQANAERCjICEQuKNAFeNAE0ATQCWVFjA4EokEAGAyAjgWfAQkWwgfJnwLBDOFFjgQiIQAYEYGASC4M0AV5RaFlRY4E4uUAIBQyAB1OwU1NLCMGxsfRnWUI2UWM=
+### exceptions
+def f():
+  try:
+    raise KeyError("k")
+  except KeyError as e:
+    return str(e.args)
+  finally:
+    print("fin")
+print(f())
+try: [][1]
+except IndexError: print("ie")
+try: int("x")
+except (TypeError,ValueError): print("ve")
+#mpy TQYAHxAACG0ucHkADwRpZQACeAAEdmUAAmYAAmsAewZmaW4AgXdRgT1tb1OCL4UUNA4BhAcpMCosMgAWBREJEQU0ADQBWUgHKwCBVVlKEVcRCt9ESlkRCRACNAFZSgFdSAkRCxADNAFZShVXEQwRDSoC30RKWREJEAQ0AVlKAV1RYwGDOLQCCgUgJFBRSSNIBxIOEAY0AWVXEg7fRFLASQgSD7ATBzQBY1HAKABdSgFdURIJEAg0AVldUWM=
+### closures
+def c():
+  n=0
+  def i():
+    nonlocal n
+    n+=1
+    return n
+  return i
+k=c()
+k()
+print(k(), (lambda *a,**q:(a,q))(1,2,z=3))
+#mpy TQYAHwkACG0ucHkADwJ6AAJjABA8bGFtYmRhPgACaQACawCBdwuCXDAKAYQHJiUyABYDEQM0ABYGEQY0AFkRBxEGNAAyAYGCEAKDNIICNAJZUWMCgRQQCwMgI2UgAYAnAbEgAAHAsGMBgQARCgUIYCAmJQCB5ScAJQBjaJiAwEAGBIAJsLEqAmM=
+### walrus and star
+if (n:=5)>3: print(n)
+a,*b,c=range(5)
+print(a,b,c,(lambda *q:q)(*b,9),sorted(dict(**{"x":1},y=2).items()))
+#mpy TQYAHw4ACG0ucHkADwJ4AAJ5AIFNEDxsYW1iZGE+AAJuAIF3gXkCYQACYgACYwCCIYEXhHxYBgEvLoVXFgaD2ERHEQcRBjQBWREIhTQBMYIBFgkWChYLEQcRCREKEQsyABEKiYE1AhEMEQ1TLAGBEAJiEAOCgDWEABQENgA0ATQFWVFjAUiIgIBABAVAsGM=
+### strings
+print("a,b,,c".split(","), " x ".strip(), "Hello".center(11), "abc".replace("b","XX"), "-".join("abc"), "aXbX".partition("X"), "x\ty".encode(), b"ab".decode(), "Ab".swapcase() if hasattr("", "swapcase") else "aB")
+#mpy TQYAHxsBCG0ucHkADwxhLGIsLGMAgiMCLAAGIHggAIIxCkhlbGxvAAxjZW50ZXIABmFiYwCCAwJiAARYWAACLQCBUQhhWGJYABJwYXJ0aXRpb24AAlgABngJeQAMZW5jb2RlAAxkZWNvZGUAAxBzd2FwY2FzZQAEQWIABGFCAIF3gTMGAmFiAIVIWAIBERkQAhQDEAQ2ARAFFAY2ABAHFAiLNgEQCRQKEAsQDDYCEA0UDhAJNgEQDxQQEBE2ARASFBM2ACMAFBQ2ABEaEBUQFjQCREgQFxQWNgBCQhAYNAlZUWM=
+### slices
+l=list(range(10))
+l[2:5]=[0]
+del l[-2:]
+print(l[::-1], l[1::2], "python"[1:4])
+#mpy TQYAHwcACG0ucHkADwxweXRob24AgVmBeQJsAIF3hBAoCAErKikRAxEEijQBNAEWBYArAREFgoUuAlYRBX5RLgJTW1YRBhEFUVF/LgNVEQWBUYIuA1UQAoGELgJVNANZUWM=
+### math
+import math
+print(math.factorial(20), math.isclose(0.1+0.2,0.3), '%.9g'%math.gamma(5.5), round(math.erf(0.5),12), math.degrees(math.pi), math.trunc(-2.7), math.floor(-2.5), math.copysign(3,-0.0), math.log2(8), round(math.lgamma(7.5),9))
+#mpy TQYAHxAJCG0ucHkADwhtYXRoABJmYWN0b3JpYWwADmlzY2xvc2UACCUuOWcACmdhbW1hAAZlcmYADmRlZ3JlZXMACnRydW5jAApmbG9vcgAQY29weXNpZ24ACGxvZzIADGxnYW1tYQCBd4INCBMwLjMwMDAwMDAwMDAwMDAwMDA0CAMwLjMIAzUuNQgDMC41CBEzLjE0MTU5MjY1MzU4OTc5MwgELTIuNwgELTIuNQgELTAuMAgDNy41hnhoBAEmgFEbAhYCEQ4RAhQDlDYBEQIUBCMAIwE2AhAFEQIUBiMCNgH4EQ8RAhQHIwM2AYw0AhECFAgjBDYBEQIUCSMFNgERAhQKIwY2ARECFAuDIwc2AhECFAyINgERDxECFA0jCDYBiTQCNApZUWM=
+### cmath
+import cmath
+z=cmath.exp(1j*cmath.pi/3)
+print(round(z.real,12), round(z.imag,12), abs(3+4j), cmath.polar(1j)[0])
+#mpy TQYAHwwCCG0ucHkADwpjbWF0aAAGZXhwAARwaQAIcmVhbAAIaW1hZwAKcG9sYXIAAnoAgXeCDXMJAjFqCQI0aoQ4MAYBJjGAURsCFgIRAhQDIwARAhME9IP3NgEWCBEJEQoRCBMFjDQCEQoRCBMGjDQCEQuDIwHyNAERAhQHIwA2AYBVNARZUWM=
+### json
+import json
+s=json.dumps({"a":[1,2.5,None,True,"x\n"]})
+print(s, json.loads(s)=={"a":[1,2.5,None,True,"x\n"]}, json.loads("[1e3, -0.5]"))
+#mpy TQYAHwkCCG0ucHkADwhqc29uAApkdW1wcwAEeAoAAmEACmxvYWRzAAJzAIF3CAMyLjUFC1sxZTMsIC0wLjVdAIRIQAYBJjaAURsCFgIRAhQDLAGBIwBRUhAEKwUQBWI2ARYHEQgRBxECFAYRBzYBLAGBIwBRUhAEKwUQBWLZEQIUBiMBNgE0A1lRYw==
+### re
+import re
+m=re.match("(\\w+)=(\\d+)","abc=42;")
+print(m.group(1), m.group(2), re.sub("[aeiou]","_","education"), re.compile(",+").split("a,,b,c"))
+#mpy TQYAHxABCG0ucHkADwRyZQAKbWF0Y2gADmFiYz00MjsACmdyb3VwAAZzdWIADlthZWlvdV0AERJlZHVjYXRpb24ADmNvbXBpbGUABCwrAIIjDGEsLGIsYwACbQCBdwULKFx3Kyk9KFxkKykAhDA4BgEmLIBRGwIWAhECFAMjABAENgIWDhEPEQ4UBYE2AREOFAWCNgERAhQGEAcQCBAJNgMRAhQKEAs2ARQMEA02ATQEWVFj
+### struct, big and little
+import struct
+print(struct.pack(">HIb",258,1,-1), struct.unpack("<Hd",struct.pack("<Hd",9,2.5)), struct.pack(">d",1.5), struct.pack("<f",0.5))
+#mpy TQYAHwoDCG0ucHkADwxzdHJ1Y3QACHBhY2sACD5ISWIADHVucGFjawAGPEhkAAQ+ZAAEPGYAgXcIAzIuNQgDMS41CAMwLjWEKEgEASaAURsCFgIRCRECFAMQBCKCAoF/NgQRAhQFEAYRAhQDEAaJIwA2AzYCEQIUAxAHIwE2AhECFAMQCCMCNgI0BFlRYw==
+### collections
+from collections import namedtuple, deque, OrderedDict
+P=namedtuple("P","x y")
+p=P(1,2)
+q=deque([1,2,3],5)
+q.append(4)
+q.popleft()
+print(p, p.y, list(q), list(OrderedDict([("b",1),("a",2)])))
+#mpy TQYAHw8CCG0ucHkADxRuYW1lZHR1cGxlAApkZXF1ZQAWT3JkZXJlZERpY3QAFmNvbGxlY3Rpb25zAAJQAAZ4IHkAeQ5wb3BsZWZ0AAJ5AAJwAAJxAIF3gVkKAgUBYgAHATEKAgUBYQAHATKGeDgOATgqKCwoJ4AQAhADEAQqAxsFHAIWAhwDFgMcBBYEWRECEAYQBzQCFgYRBoGCNAIWCxEDgYKDKwOFNAIWDBEMFAiENgFZEQwUCTYAWRENEQsRCxMKEQ4RDDQBEQ4RBCMAIwErAjQBNAE0BFlRYw==
+### array and bytearray
+from array import array
+a=array("i",[1,2,3])
+a.append(-4)
+b=bytearray(b"abc")
+b[1]=66
+print(a, sum(a), b, bytes(b[1:]), memoryview(b)[2])
+#mpy TQYAHwwBCG0ucHkADwphcnJheQACaQB5AmEAgQECYgCBd4IzgQUUbWVtb3J5dmlldwAGA2FiYwCFYDgMASwtKCgngBACKgEbAhwCFgJZEQIQA4GCgysDNAIWBREFFAR8NgFZEQYjADQBFgcigEIRB4FWEQgRBREJEQU0AREHEQoRB4FRLgJVNAERCxEHNAGCVTQFWVFj
+### heapq and binascii
+import heapq, binascii
+h=[5,1,4]
+heapq.heapify(h)
+heapq.heappush(h,0)
+print(heapq.heappop(h), heapq.heappop(h), binascii.hexlify(b"\x01\xfe"), binascii.unhexlify("0aff"))
+#mpy TQYAHwwBCG0ucHkADwpoZWFwcQAQYmluYXNjaWkADmhlYXBpZnkAEGhlYXBwdXNoAA5oZWFwcG9wAA5oZXhsaWZ5ABJ1bmhleGxpZnkACDBhZmYAAmgAgXcGAgH+AIUgMAoBLCcpKoBRGwIWAoBRGwMWA4WBhCsDFgoRAhQEEQo2AVkRAhQFEQqANgJZEQsRAhQGEQo2ARECFAYRCjYBEQMUByMANgERAxQIEAk2ATQEWVFj
+### calendar
+import time
+for t in (0, 86399, 951782400, 1000000000, 1709164800, 1798027200, 4102444799): print(time.gmtime(t)[:8])
+#mpy TQYAHwYBCG0ucHkADwh0aW1lAAxnbXRpbWUAAnQAgXcKBwcBMAcFODYzOTkHCTk1MTc4MjQwMAcKMTAwMDAwMDAwMAcKMTcwOTE2NDgwMAcKMTc5ODAyNzIwMAcKNDEwMjQ0NDc5OYI4OAQBJoBRGwIWAiMAX0sWFgQRBRECFAMRBDYBUYguAlU0AVlCKFFj
+### time, written
+import time
+for t in (0, 86399, 951782400, 1000000000, 1798027200, 4102444799):
+  g=time.gmtime(t)
+  print(time.strftime("%a %A %b %B %d %e %H %I %M %S %p %j %y %Y|%c|%x|%X|%D|%T|%R|%F|%h|%%", g))
+  print(time.asctime(g), g.tm_year, g.tm_mon, g.tm_mday, g.tm_hour, g.tm_min, g.tm_sec, g.tm_wday, g.tm_yday, g[:6])
+#mpy TQYAHxECCG0ucHkADwh0aW1lAAxnbXRpbWUAEHN0cmZ0aW1lAA5hc2N0aW1lAA50bV95ZWFyAAx0bV9tb24ADnRtX21kYXkADnRtX2hvdXIADHRtX21pbgAMdG1fc2VjAA50bV93ZGF5AA50bV95ZGF5AAJ0AAJnAIF3CgYHATAHBTg2Mzk5Bwk5NTE3ODI0MDAHCjEwMDAwMDAwMDAHCjE3OTgwMjcyMDAHCjQxMDI0NDQ3OTkFRCVhICVBICViICVCICVkICVlICVIICVJICVNICVTICVwICVqICV5ICVZfCVjfCV4fCVYfCVEfCVUfCVSfCVGfCVofCUlAIY4gBAKASYnKi+AURsCFgIjAF9LUhYOEQIUAxEONgEWDxEQEQIUBCMBEQ82AjQBWREQEQIUBREPNgERDxMGEQ8TBxEPEwgRDxMJEQ8TChEPEwsRDxMMEQ8TDREPUYYuAlU0CllCrH9RYw==
+### time, going up
+import time
+a=time.monotonic(); b=time.perf_counter(); c=time.monotonic_ns()
+time.sleep(0)
+print(time.monotonic()>=a, time.perf_counter()>=b, time.monotonic_ns()>=c)
+try: time.sleep(-1)
+except ValueError as e: print(e)
+try: time.asctime((2026,13,1,0,0,0,0,1,0))
+except ValueError: print("out of range")
+#mpy TQYAHw4CCG0ucHkADwh0aW1lABJtb25vdG9uaWMAGHBlcmZfY291bnRlcgAYbW9ub3RvbmljX25zAApzbGVlcAAOYXNjdGltZQACYQACYgACYwCBd28CZQAKCQcEMjAyNgcCMTMHATEHATAHATAHATAHATAHATEHATAFDG91dCBvZiByYW5nZQCJSKgCEgEmOCgfITYxNIBRGwIWAhECFAM2ABYIEQIUBDYAFgkRAhQFNgAWChECFAaANgFZEQsRAhQDNgARCNsRAhQENgARCdsRAhQFNgARCts0A1lIChECFAZ/NgFZShtXEQzfRFQWDUkIEQsRDTQBWVFRFg0ZDV1KAV1ICxECFAcjADYBWUoRVxEM30RKWRELIwE0AVlKAV1RYw==
+### os.path.split
+import os
+for p in ("a/b/c.txt", "/a", "a", "a/b/", "/", ""): print(os.path.split(p))
+#mpy TQYAHwcBCG0ucHkADwRvcwAIcGF0aACCIwJwAIF3CgYFCWEvYi9jLnR4dAAFAi9hAAUBYQAFBGEvYi8ABQEvAAUAAIIgOAQBJoBRGwIWAiMAX0sTFgURBhECEwMUBBEFNgE0AVlCK1Fj
+### StringIO
+import io
+f=io.StringIO()
+print("a",1,file=f,end="|")
+f.write("zz")
+print(f.getvalue(), io.BytesIO(b"abc").read(2))
+#mpy TQYAHw8BCG0ucHkADwRpbwAQU3RyaW5nSU8AAmEACGZpbGUAgR0CfACCSQR6egAQZ2V0dmFsdWUADkJ5dGVzSU8AgXsCZgCBdwYDYWJjAIRIMAoBJigxKYBRGwIWAhECFAM2ABYNEQ4QBIEQBRENEAYQBzSEAlkRDRQIEAk2AVkRDhENFAo2ABECFAsjADYBFAyCNgE0AllRYw==
+### recursion that ends
+def f(n): return n and f(n-1)+1
+print(f(150))
+#mpy TQYAHwUACG0ucHkADwJmAIF3Am4AgTQQBAEkMgAWAhEDEQIigRY0ATQBWVFjAYEIGQQCBLBGCRICsIHzNAGB8mM=
+### sorting
+import random
+random.seed(3)
+l=[random.randrange(1000) for i in range(500)]
+k=sorted(l)
+print(all(k[i]<=k[i+1] for i in range(499)), sum(k)==sum(l))
+#mpy TQYAHw8ACG0ucHkADwxyYW5kb20ACHNlZWQAFDxsaXN0Y29tcD4AEnJhbmRyYW5nZQASPGdlbmV4cHI+AIF5AmwAgiECawCBd3WCMwuEdCAKASYoLSiAURsCFgIRAhQDgzYBWTIAEQcig3Q0ATQBFggRCREINAEWChELEQwyAREHIoNzNAFeNAE0ARENEQo0ARENEQg0Adk0AllRYwKBUEkGBA5AKwCwX0sOwRICFAUih2g2AS8UQjBjgXjJQAgGDmAgU7BTU0sQwRIKsVUSCrGB8lXaZ1lCLlFj
+### app
+open("out.txt","w").write("ran %d" % 42)
+#mpy TQYAHwcACG0ucHkADw5vdXQudHh0AAJ3AIJJDHJhbiAlZACBbYEwGAIBEQYQAhADNAIUBBAFqvg2AVlRYw==
+### with, finally, a comprehension
+class A:
+    def __init__(s, x=3, *, k=4): s.x = x + k
+    def g(s):
+        try:
+            for i in range(3):
+                with open("out.txt", "w") as f:
+                    if i: return [j*i for j in range(s.x) if j]
+        finally:
+            print("fin", s.x)
+class B(A):
+    def __init__(s, *a, **k):
+        super().__init__(*a, **k)
+print(B(k=9).g())
+#mpy TQYAHxUACG0ucHkADwJBAAJCAAJrAAJnACMCeAAOb3V0LnR4dAACdwAGZmluABQ8bGlzdGNvbXA+AIF3Ly01AnMAgW2BeQuCNYJsGAgBiQlrVDIAEAI0AhYCVDIBEAMRAjQDFgMRDBEDEASJNIIAFAU2ADQBWVFjAoIEGAYCKC0RDRYOEAIWD4MqASwAhBAEYjMAFgYyARYFUWMCgRiiiYCAQAoGEAcEILGy8rAYB1FjhEzZAg8FEGAiJiteAkkvgEJlVycCEhEQCBAJNAJHFMElAkROsiAAARISsBMHNAE0AWNRXF2B5VeD10MWWVESDBAKsBMHNAJZXVFjAYFQSgoLExNgYCsAsV9LDMKyRDqyJQD0LxRCMmOBNAgHA4gKABENFg4QAxYPsCAAARYGsGMBgVjKgMBACgYTEIALEhQlALEVBrJTs4E3ggFZUWM=
+### try in loops
+def f(l):
+    o = []
+    for x in l:
+        try:
+            if x == 3: continue
+            if x == 6: break
+            o.append(6 // x)
+        except ZeroDivisionError:
+            o.append("zero")
+            continue
+        finally:
+            o.append(-x)
+    else: o.append("all")
+    while o:
+        try: return o
+        finally: o = o + ["left"]
+print(f([1, 0, 3, 5]), f([2, 6, 1]))
+#mpy TQYAHwoACG0ucHkADwJmAHkIemVybwB1CGxlZnQAgXcCbABxghwoBgGEEDIAFgIRBxECgYCDhSsENAERAoKGgSsDNAE0AllRYwGHIOECHgIIICMlJCgoUihFLCgiJCsAwbBfS0DCSTFIG7KD2URDQDICsobZRENAdIKxFAOGsvY2AVlKE1cSCd9ETFmxFAMQBDYBWUANAl1RsRQDstE2AVldQr5/sRQDEAU2AVlCTEkCsWOxEAYrAfLBXbFDMVFj
+### a big number, bytes, a tuple
+x = (1, 2.5, 1 << 70, 2j, b"\x00\xff", None, True, ..., (3, ("a",)))
+print(x, 123456789012345678901234567890, -5, 70000, "a" * 3)
+#mpy TQYAHwUCCG0ucHkADwJhAAJ4AIF3CgkHATEIAzIuNQcWMTE4MDU5MTYyMDcxNzQxMTMwMzQyNAkCMmoGAgD/AAEDBAoCBwEzCgEFAWEABx4xMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTCBYDAEASQjABYDEQQRAyMBeyKEonAQAoP0NAVZUWM=
+### many cells
+def f():
+    a0 = 0
+    a1 = 1
+    a2 = 2
+    a3 = 3
+    a4 = 4
+    a5 = 5
+    a6 = 6
+    a7 = 7
+    a8 = 8
+    a9 = 9
+    a10 = 10
+    a11 = 11
+    a12 = 12
+    a13 = 13
+    a14 = 14
+    a15 = 15
+    a16 = 16
+    a17 = 17
+    a18 = 18
+    a19 = 19
+    a20 = 20
+    a21 = 21
+    a22 = 22
+    a23 = 23
+    a24 = 24
+    a25 = 25
+    a26 = 26
+    a27 = 27
+    a28 = 28
+    a29 = 29
+    a30 = 30
+    a31 = 31
+    a32 = 32
+    a33 = 33
+    a34 = 34
+    a35 = 35
+    a36 = 36
+    a37 = 37
+    a38 = 38
+    a39 = 39
+    a40 = 40
+    a41 = 41
+    a42 = 42
+    a43 = 43
+    a44 = 44
+    a45 = 45
+    a46 = 46
+    a47 = 47
+    a48 = 48
+    a49 = 49
+    a50 = 50
+    a51 = 51
+    a52 = 52
+    a53 = 53
+    a54 = 54
+    a55 = 55
+    a56 = 56
+    a57 = 57
+    a58 = 58
+    a59 = 59
+    a60 = 60
+    a61 = 61
+    a62 = 62
+    a63 = 63
+    a64 = 64
+    a65 = 65
+    a66 = 66
+    a67 = 67
+    a68 = 68
+    a69 = 69
+    return lambda: a0 + a1 + a2 + a3 + a4 + a5 + a6 + a7 + a8 + a9 + a10 + a11 + a12 + a13 + a14 + a15 + a16 + a17 + a18 + a19 + a20 + a21 + a22 + a23 + a24 + a25 + a26 + a27 + a28 + a29 + a30 + a31 + a32 + a33 + a34 + a35 + a36 + a37 + a38 + a39 + a40 + a41 + a42 + a43 + a44 + a45 + a46 + a47 + a48 + a49 + a50 + a51 + a52 + a53 + a54 + a55 + a56 + a57 + a58 + a59 + a60 + a61 + a62 + a63 + a64 + a65 + a66 + a67 + a68 + a69
+print(f()())
+#mpy TQYAHwYACG0ucHkADwJmABA8bGFtYmRhPgCBdwuBNAgGAYRIMgAWAhEEEQI0ADQANAFZUWMBoDTYgCCQg4GAgIABAiAjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMkJCQkJCQkJCQkJCQkJCQkJSUlJSUlAAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERYAnAIEnAYInAoMnA4QnBIUnBYYnBocnB4gnCIknCYonCosnC4wnDI0nDY4nDo8nD5AnEJEnEZInEpMnE5QnFJUnFZYnFpcnF5gnGJknGZonGpsnG5wnHJ0nHZ4nHp8nH6AnIKEnIaInIqMnI6QnJKUnJaYnJqcnJ6gnKKknKaonKqsnK6wnLK0nLa4nLq8nLyIwJzAiMScxIjInMiIzJzMiNCc0IjUnNSI2JzYiNyc3IjgnOCI5JzkiOic6IjsnOyI8JzwiPSc9Ij4nPiI/Jz8igEAnQCKAQSdBIoBCJ0IigEMnQyKARCdEIoBFJ0WwsbKztLW2t7i5uru8vb6/JBAkESQSJBMkFCQVJBYkFyQYJBkkGiQbJBwkHSQeJB8kICQhJCIkIyQkJCUkJiQnJCgkKSQqJCskLCQtJC4kLyQwJDEkMiQzJDQkNSQ2JDckOCQ5JDokOyQ8JD0kPiQ/JEAkQSRCJEMkRCRFIABGYwGSGLqEkICABJICAwUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQWARyUAJQHyJQLyJQPyJQTyJQXyJQbyJQfyJQjyJQnyJQryJQvyJQzyJQ3yJQ7yJQ/yJRDyJRHyJRLyJRPyJRTyJRXyJRbyJRfyJRjyJRnyJRryJRvyJRzyJR3yJR7yJR/yJSDyJSHyJSLyJSPyJSTyJSXyJSbyJSfyJSjyJSnyJSryJSvyJSzyJS3yJS7yJS/yJTDyJTHyJTLyJTPyJTTyJTXyJTbyJTfyJTjyJTnyJTryJTvyJTzyJT3yJT7yJT/yJUDyJUHyJULyJUPyJUTyJUXyYw==

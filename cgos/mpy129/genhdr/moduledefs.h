@@ -32,10 +32,6 @@ extern const struct _mp_obj_module_t mp_module_io;
 #undef MODULE_DEF_IO
 #define MODULE_DEF_IO { MP_ROM_QSTR(MP_QSTR_io), MP_ROM_PTR(&mp_module_io) },
 
-extern const struct _mp_obj_module_t mp_module_json;
-#undef MODULE_DEF_JSON
-#define MODULE_DEF_JSON { MP_ROM_QSTR(MP_QSTR_json), MP_ROM_PTR(&mp_module_json) },
-
 extern const struct _mp_obj_module_t mpy129_module_os;
 #undef MODULE_DEF_OS
 #define MODULE_DEF_OS { MP_ROM_QSTR(MP_QSTR_os), MP_ROM_PTR(&mpy129_module_os) },
@@ -59,6 +55,10 @@ extern const struct _mp_obj_module_t mp_module_time;
 extern const struct _mp_obj_module_t mp_module___main__;
 #undef MODULE_DEF___MAIN__
 #define MODULE_DEF___MAIN__ { MP_ROM_QSTR(MP_QSTR___main__), MP_ROM_PTR(&mp_module___main__) },
+
+extern const struct _mp_obj_module_t mp_module__json;
+#undef MODULE_DEF__JSON
+#define MODULE_DEF__JSON { MP_ROM_QSTR(MP_QSTR__json), MP_ROM_PTR(&mp_module__json) },
 
 extern const struct _mp_obj_module_t mp_module_builtins;
 #undef MODULE_DEF_BUILTINS
@@ -92,10 +92,11 @@ extern const struct _mp_obj_module_t mp_module_random;
     MODULE_DEF_KANDINSKY \
     MODULE_DEF_MATH \
     MODULE_DEF_RANDOM \
+    MODULE_DEF__JSON \
     MODULE_DEF___MAIN__ \
 // MICROPY_REGISTERED_MODULES
 
-#define MICROPY_HAVE_REGISTERED_EXTENSIBLE_MODULES  14
+#define MICROPY_HAVE_REGISTERED_EXTENSIBLE_MODULES  13
 
 #define MICROPY_REGISTERED_EXTENSIBLE_MODULES \
     MODULE_DEF_ARRAY \
@@ -106,7 +107,6 @@ extern const struct _mp_obj_module_t mp_module_random;
     MODULE_DEF_GC \
     MODULE_DEF_HEAPQ \
     MODULE_DEF_IO \
-    MODULE_DEF_JSON \
     MODULE_DEF_OS \
     MODULE_DEF_RE \
     MODULE_DEF_STRUCT \

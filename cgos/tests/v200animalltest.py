@@ -33,16 +33,17 @@ MOVES = 'UP DOWN LEFT RIGHT PGUP PGDOWN OK EXE BACK NEXTTAB PREVTAB'.split()
 NOT_TYPING = 'OK EXE BACK HOME TOOLS CATALOG VARIABLE FORMAT SETTINGS NEXTTAB PREVTAB PGUP PGDOWN'.split()
 J = collections.namedtuple('J', 'x0 y0 x1 y1 rows pixels app held typed graph once')
 F = collections.namedtuple('F', 'key before last_shift texts jump anims path')
+TILES = 'Link', 'Science', 'Comp Science'       # tiles whose names are text in English too
 
 # what may change at once, and why
 ALLOWED = [
     ('the first frame', 'the simulator starts in an app: there is no screen before it', lambda f: not f.key),
     ('typing', 'letters and digits: the text must be there with the key, also the list a search finds with each letter',
-     lambda f: (f.jump.typed and f.key not in NOT_TYPING) or (f.texts and f.texts[0].startswith(('Search', 'Question')))),
+     lambda f: (f.jump.typed and f.key not in NOT_TYPING) or (f.texts and f.texts[0].startswith(('Search', 'Question', 'Formulae: ')) or any(x.startswith('Search: ') for x in f.texts))),
     ('a held key', 'a repeat comes before a step could end (V200GLIDE moves the selector and lists, nothing else)', lambda f: f.jump.held),
     ('a list\'s other end', 'the new page, whole, at once: a mix melted one row\'s icon into another\'s (v200hometiletest)', lambda f: f.jump.once and f.key in MOVES),
     ('graph windows', 'zoom, trace and scroll move the picture themselves, as Casio has it', lambda f: f.jump.graph),
-    ('HOME\'s shortcut', 'the app comes at once, with its own slide: not its tile first', lambda f: f.jump.app < 0 and f.key not in MOVES and (not f.texts or ' ' not in f.path)),     # (some languages write names on tiles)
+    ('HOME\'s shortcut', 'the app comes at once, with its own slide: not its tile first', lambda f: f.jump.app < 0 and f.key not in MOVES and (not f.texts or ' ' not in f.path or all(len(x) == 1 or x in TILES for x in f.texts))),     # (some languages write names on tiles; Periodic Table's is written letter by letter)
     ('off and on', 'the off and start animations are others (v200animtest)', lambda f: f.key == 'ON' or f.key.startswith('PAUSE=') or (f.key == 'AC' and f.last_shift)),
     ('Geometry\'s drawing', 'the tool\'s own picture under the pointer', lambda f: f.jump.app == 15 and f.key in ('ALPHA', 'AC')),
     ('by itself', 'Prob Sim once it runs, and what a script prints in the shell after the tab came', lambda f: f.jump.app in (12, 16) and f.key == 'NEXTTAB'),
@@ -86,11 +87,11 @@ def kinds(keys, style=1, **env):
 
 PERIODIC = 'SHIFT CATALOG 4 SQUARE 6 COS'       # HOME's search: PERI
 WAYS = [        # (what, keys, what the last key's frame does)
-    ('Periodic Table from Database', 'SQRT OK', 'slide'),
-    ('... and back', 'SQRT OK BACK', 'slide'),
+    ('Periodic Table from its tile', 'SQRT', 'slide'),
+    ('... and back', 'SQRT BACK', 'slide'),
     ('Periodic Table from HOME\'s search', PERIODIC + ' OK', 'slide'),
     ('... and back', PERIODIC + ' OK BACK', 'slide'),
-    ('an element from the table', 'SQRT OK OK', 'slide'),
+    ('an element from the table', 'SQRT OK', 'slide'),
     ('Help from Calculate', 'OK SHIFT TOOLS', None),
     ('... a part of it', 'OK SHIFT TOOLS OK', None),
     ('... its next page', 'OK SHIFT TOOLS OK RIGHT', None),
@@ -103,12 +104,12 @@ if want('ways'):
         check('%s moves (%s)' % (what, keys), k[-1] - {'JUMP'} and (not kind or kind in k[-1]), k[-1])
 
 if want('styles'):
-    jobs = [(keys, s) for keys in ('SQRT OK', PERIODIC + ' OK', 'OK SHIFT TOOLS OK RIGHT') for s in range(1, len(STYLES))]
+    jobs = [(keys, s) for keys in ('SQRT', PERIODIC + ' OK', 'OK SHIFT TOOLS OK RIGHT') for s in range(1, len(STYLES))]
     base = {k: run(k, 0).raw for k in {j[0] for j in jobs}}
     for (keys, s), r in zip(jobs, par(lambda j: run(j[0], j[1]), jobs)):
         check('%s, %s: steps, and the same screen at the end as without' % (keys, STYLES[s]), r.steps[-1] and r.raw == base[keys], len(r.steps[-1]))
     for what, env in (('Off', dict(style=0)), ('+ off', dict(style=1, SIM_VANILLA='1'))):
-        r = run('SQRT OK BACK OK OK', **env)
+        r = run('SQRT BACK OK OK', **env)
         check('%s: no step, no word of a jump' % what, 'ANIM ' not in r.err and 'JUMP ' not in r.err and r.rc == 0)
 
 STILL = [       # these keys must not have a step

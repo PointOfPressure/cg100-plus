@@ -39,6 +39,7 @@ void conic_mask_shadow(int m, int dx, int dy);              /* its white shadow,
 bool conic_open(void);                                       /* the pictures inflated (Dyna Graph has them too) */
 void conic_close(void);
 void conic_tabs2(int lit, char const *a, char const *b);     /* two tabs: these names, or the bar as it is */
+void conic_tab_words(int lit, char const *a, char const *b);      /* these names over a bar's own, tab lit (0, 1) the white one: any of the OS's */
 void conic_pill(int x, int y, int w, char const *t, bool lit);
 void conic_value_draw(double v, int x, int y, uint16_t fg);
 void conic_cell_show(value_t v, bool edit, expr_t *e);
@@ -54,6 +55,8 @@ void conic_tabs(int lit);                                    /* the tab bar: 0 T
 void conic_store(int f, int i, double v);                    /* row i's letter, in every form */
 bool conic_valid(int f);                                     /* the values are good (else Invalid Setting) */
 extern bool conic_go_home;
+extern void (*conic_updown)(int k);                          /* conic_edit: what UP and DOWN do, or NULL (nothing) */
+expr_t const *conic_edit_line(cursor_t const **c);           /* what is being typed */
 extern bool conic_dead;                                      /* conic_edit: CATALOG, VARIABLE, FORMAT and SETTINGS do nothing (Financial) */
 extern char const *(*conic_check)(double v);                 /* conic_edit: what is wrong with v (the message), or NULL: Financial */
 extern void (*conic_updown)(int k);                          /* conic_edit: what UP and DOWN do, or NULL (nothing): Financial with the + on */

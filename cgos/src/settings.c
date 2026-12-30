@@ -22,10 +22,14 @@
 #include "save.h"
 #include "cas.h"
 #include "elog.h"
+#include "lock.h"
 #include <stddef.h>
 #include <string.h>
+#include "backpic.h"
+#include <stdio.h>
 #include <stdlib.h>
 #ifdef M2_HOST
+#include <stdio.h>
 #include <stdlib.h>
 #include <stdio.h>
 #endif
@@ -36,10 +40,11 @@
     [SI_SHOWEQ] = 1, [SI_PLOTCOL] = 4, [SI_SUBNAME] = 1, [SI_AUTOCALC] = 1, [SI_PAYMENT] = 1, \
     [SI_ANIM] = 1, [SI_SPEED] = 1, [SI_3DAXES] = 1, [SI_BOX] = 1, [SI_3DLABEL] = 1, \
     [SI_ANGLEUNIT] = 1, [SI_LENUNIT] = 8, [SI_GEO_GRID] = 1, [SI_GEO_AXES] = 1, [SI_POWERMODE] = 1, [SI_LOWER] = 1, \
-    [SI_OFFANIM] = 1, [SI_BATTWARN] = 1, [SI_MENUANIM] = 1, [SI_ANIMSPEED] = 1, \
-    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, [SI_SELANIM] = 1, [SI_SMOOTHTEXT] = 1, [SI_TEXTSIZE] = 1, [SI_NOTESHOME] = 1, \
+    [SI_OFFANIM] = 1, [SI_BATTWARN] = 1, [SI_HOMEQ] = 1, [SI_MENUANIM] = 1, [SI_ANIMSPEED] = 1, \
+    [SI_CARET] = 2, [SI_CARETBLINK] = 1, [SI_KEYREP] = 1, [SI_SELANIM] = 1, [SI_SMOOTHTEXT] = 1, [SI_TEXTSIZE] = 1, [SI_NOTESHOME] = 1, [SI_TOPBAR] = 1, [SI_BARHIDE] = 1, \
     [SI_SUBJ ... SI_SUBJ_LAST] = SUBJ_NO, [SI_SUBJ + SJ_MATHS] = SUBJ_ON(BD_AQA) }
 uint8_t set_v[SI_COUNT] = FACTORY;
+uint8_t settings_default_topbar = 1;    /* (the simulator: 0, so that the suites' screens keep Casio's bar) */
 static uint8_t const factory[SI_COUNT] = FACTORY;
 int32_t set_gridspace = 100;
 
@@ -123,8 +128,7 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_LARGETEXT]  = { "Large Text", NULL, T_TOG },               /* V110FILES */
     [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
     [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
-    [SI_SMOOTHTEXT] = { "Smooth Text", NULL, T_TOG },     /* V200FONT */
-    [SI_BOLDMATHS]  = { "Bold Maths", NULL, T_TOG },     /* V210TEX */
+
     [SI_TEXTSIZE]   = { "Text Size", "Small\n" LANG_ID(474, "Normal") "\nLarge", T_LIST },
     [SI_MENUNUM]    = { "Menu Numbers", NULL, T_TOG },     /* V200MENUNUM */
     [SI_HELP]       = { "CG100+ Help", NULL, T_TOG },      /* V200ONB */
@@ -150,11 +154,12 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_TOOLSOPEN]  = { "TOOLS Key", "Add-in Menu\nCG100+", T_LIST },     /* V210KEYS */
     [SI_INKEY]      = { "Extra Key", "Off\nCATALOG\nVARIABLE", T_LIST },
     [SI_OUTKEY]     = { "Exit Key", "Off\nSHIFT HOME\nALPHA HOME", T_LIST },
+    [SI_BACKPIC]    = { "Background", NULL, T_TOG },         /* BACKPIC: a row of its own (sysapp.c) */
     [SI_BEHIND]     = { "Behind Menus", "Automatic\nCasio\nDarken\nDarken More", T_LIST },     /* V200DIM */
     [SI_KEYREP]     = { "Key Repeat", NULL, T_TOG },     /* V200CATBACK */
     [SI_TOPBAR]     = { "Top Bar", "Solid (Casio)\nLight Tint\nDark Tint", T_LIST },     /* V220TOPBAR */
     [SI_BARHIDE]    = { "Hide on Scroll", NULL, T_TOG },
-    [SI_TOOLHINT]   = { "TOOLS Hints", "Until Used\nOn\nOff", T_LIST },     /* V210HINT */
+    [SI_TOOLHINT]   = { "TOOLS Hints", "Off\nOn\nUntil Used", T_LIST },     /* V210HINT */
 };
 
 /* Each app's list, Casio's order (OS 02.20 frames) */
@@ -224,7 +229,7 @@ static int option(char const *opts, int k, bool shrt, char *out, int size)
 static int count_opts(int item)
 {
     switch(defs[item].type) {
-    case T_TOG:    return 2;
+    case T_TOG:    return item == SI_BACKPIC ? 2 * BACK_STRENGTHS : 2;
     case T_DISP:   return SD_NORM2 + 1;
     case T_FRAC:   return 2;
     case T_X10:    return 3;
@@ -367,9 +372,9 @@ static void cfg_write(void)
     f.sum = checksum2(&f);
     t.f = f;
     t.sum = checksum3(&t);
-    /* (its third block is there once something in it wasn't as it starts, 0: until then the file is the one it always was. It never goes
+    /* (its third block is there once something in it wasn't as it starts: until then the file is the one it always was. It never goes
        again: a file doesn't get shorter in its place, and the old block would be read) */
-    for(int i = 0; i < CFG_THIRD; i++) if(t.v[i]) third_there = true;
+    for(int i = CFG_TWO; i < SI_COUNT; i++) if(set_v[i] != (i == SI_TOPBAR || i == SI_BARHIDE ? settings_default_topbar : factory[i])) third_there = true;
     int const size = third_there ? sizeof t : sizeof f;
     uint8_t *p = malloc(SAVE_CAP(size));
     if(!p) return;
@@ -406,10 +411,12 @@ void settings_flush(void)
    add-in's file name (NUL-padded), which the loader starts at power-on. Any doubt there (no file, a bad magic, a
    name it cannot find) is a normal start: Casio's HOME. */
 #define START_FILE "CUSTART.BIN"
+/* LOCK: a password is only asked if CG100+ starts, so with one it is On, the extras off too */
+bool settings_start_on(void) { return lock_exists() || (set_v[SI_BOOTSTART] == 1 && os_extras); }
 void settings_start_sync(void)
 {
     static char const flag[32] = "CUSTART1" "CGOS.g3a";
-    bool on = set_v[SI_BOOTSTART] == 1 && os_extras;
+    bool on = settings_start_on();
     char got[33];
     int n = file_read(START_FILE, got, sizeof got);
     if(on == (n == 32 && !memcmp(got, flag, 32))) return;
@@ -500,6 +507,7 @@ static void settings_new(void)
     set_v[SI_ANGLE] = settings_default_angle;
     set_v[SI_LOWER] = settings_default_lower;
     if(!settings_default_anim) set_v[SI_MENUANIM] = set_v[SI_SELANIM] = set_v[SI_CARET] = set_v[SI_CARETBLINK] = 0;
+    set_v[SI_TOPBAR] = set_v[SI_BARHIDE] = settings_default_topbar;
 }
 void settings_reset_all(void)
 {
@@ -606,7 +614,7 @@ void calc_load_settings(void)
     for(int i = 0; i < n; i++)
         if(c->v[i] >= count_opts(i) && !(i == SI_THEME && c->v[i] >= TH_CUSTOM && c->v[i] < TH_EDIT)) return;     /* (V110MYTHEME: a custom theme) */
     memcpy(set_v, c->v, n);
-    for(int i = CFG_VALUES; i < SI_COUNT && i - CFG_VALUES < u.f.n; i++)
+    for(int i = CFG_VALUES; i < SI_COUNT && i < CFG_TWO && i - CFG_VALUES < u.f.n; i++)
         if(u.f.v[i - CFG_VALUES] < count_opts(i)) set_v[i] = u.f.v[i - CFG_VALUES];
     for(int i = CFG_TWO; i < SI_COUNT && i - CFG_TWO < u.t.n; i++)
         if(u.t.v[i - CFG_TWO] < count_opts(i)) set_v[i] = u.t.v[i - CFG_TWO];
@@ -618,6 +626,7 @@ void calc_load_settings(void)
     os_backlight = c->backlight;
     push();
     theme_set(set_v[SI_THEME]);     /* THEME1: a file from before themes has no value: Light */
+    back_load();                    /* BACKPIC */
     if(set_v[SI_OFFTIME] > PT_OFFS) set_v[SI_OFFTIME] = 0;
     if(set_v[SI_DIMTIME] > PT_DIMS) set_v[SI_DIMTIME] = 0;
     pt_start();                     /* V200BOOT */
@@ -710,6 +719,27 @@ static char const *const colour_labels[POPUP_COLOURS] = { "\x03" "0Black", "\x03
 static char const *const x10_opts[3] = { "\xa9" "10\xe6\xe8 (Power)", "\xe6\xfb\xb5 (Sci Notation)",
     "\xe6\xf4\xe6\xf5\xe6\xe8 (Sci Notation)" };
 static char const *const x10_vals[3] = { "\xa9" "10\xe6\xe8", "\xe6\xfb\xb5", "\xe6\xf4\xe6\xf5\xe6\xe8" };
+
+static void display_name(char *out);
+
+/* A row of Settings as words, for Memory's SETUP page: false for a row with no value to tell */
+bool settings_text(int it, char const **label, char *out, int size)
+{
+    int v = set_v[it];
+    *label = defs[it].label;
+    if(defs[it].type == T_TOG) snprintf(out, size, "%s", v ? "On" : "Off");
+    else if(defs[it].type == T_LIST) option(defs[it].opts, v, true, out, size);
+    else if(defs[it].type == T_DISP) {
+        char t[24];
+        display_name(t);
+        snprintf(out, size, "%s", t);
+    }
+    else if(defs[it].type == T_FRAC) snprintf(out, size, "%s", v ? "a b/c" : "d/c");
+    else if(defs[it].type == T_X10) snprintf(out, size, "%s", x10_vals[v % 3]);
+    else if(defs[it].type == T_FMT) snprintf(out, size, "%s", v ? "Menu" : "Toggle");
+    else return false;
+    return true;
+}
 
 /* A choice list for item it: a check on the value; opens on the first row.
    Returns the option picked or -1 */
@@ -952,10 +982,11 @@ static srow_t const sys_rows[] = {
     { "Capture Format", "System", "screenshot screen capture bitmap bmp", W_SYS, SP_CAPTURE, 0 },
     { "Language", "System", "english", W_SYS, SP_LANGUAGE, 0 },
     { "Country", "System", "uk us usa portugal region", W_SYS, SP_COUNTRY, 0 },
-    { "User Name", "System", "name owner organization", W_SYS, SP_USER, 0 },
+    { "Password & Username", "System", "password passcode lock pin security name user name username owner organization", W_SYS, SP_USER, 0 },
     { "Reset", "System", "factory default defaults clear restore", W_SYS, SP_RESET, 0 },
     /* CG100+'s own, on Casio's pages (sysapp.c) and in Calculate's Settings (l_calc) */
     { "Theme", "Display Settings", "themes colour colours color colors dark light look appearance oled black night amoled custom personalise", W_CG, SP_DISPLAY, SI_THEME },
+    { "Background", "Display Settings", "wallpaper picture photo image png bmp behind strength", W_CG, SP_DISPLAY, SI_BACKPIC },     /* BACKPIC */
     { "Full Screen", "Display Settings", "fullscreen border bigger frame", W_CG, SP_DISPLAY, CG_FULL },
     { "Power-off", "Display Settings", "power off poweroff animation animations effect effects screen shutdown boot crt fade", W_CG, SP_DISPLAY, SI_OFFANIM },
     { "Power Mode", "Power Properties", "speed fast faster slow slower battery saver clock performance", W_CG, SP_POWER, 2 },
@@ -972,8 +1003,7 @@ static srow_t const sys_rows[] = {
     /* V110FILES: found by what a student has: their eyes, the colours, the size */
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
-    { "Smooth Text", "Display Settings", "font fonts typeface letters text size smooth sharp notes reading read bigger smaller", W_CG, SP_DISPLAY, SI_SMOOTHTEXT },   /* V200FONT */
-    { "Bold Maths", "Display Settings", "formula formulas equations tex latex thick thicker thin heavier weight notes", W_CG, SP_DISPLAY, SI_BOLDMATHS },   /* V210TEX */
+    { "Text Size", "Display Settings", "font fonts typeface letters small normal large notes reading read bigger smaller", W_CG, SP_DISPLAY, SI_TEXTSIZE },   /* V200FONT */
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
       "graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility", W_CG, SP_DISPLAY, SI_GRAPHCOL },
     { "Opening Animations", "Display Settings", "menu animation animate slide transition transitions motion effect effects", W_CG, SP_DISPLAY, SI_MENUANIM },   /* V110MYTHEME */
@@ -1085,8 +1115,7 @@ static srow_t const *sys_row(int i)
 {
     static srow_t const none = { "", "", "", W_CG, 0, 0 };
     srow_t const *r = &sys_rows[i - napp];
-    return (r->a == SP_TEST && !PART_THERE(test)) || (r->a == SP_CG && r->b == SI_NOTESHOME && !notes_home_can())
-        || (r->a == SP_DISPLAY && r->b == SI_BOLDMATHS && !(set_v[SI_SMOOTHTEXT] && PART_THERE(tex))) ? &none : r;
+    return (r->a == SP_TEST && !PART_THERE(test)) || (r->a == SP_CG && r->b == SI_NOTESHOME && !notes_home_can()) ? &none : r;
 }
 static int con_at(int i) { return i >= geo0 + ngeo && i < geo0 + ngeo + NCONIC ? i - geo0 - ngeo : -1; }
 static int con_app(int c) { return c < DYNA0 ? SA_CONIC : c < FIN0 ? SA_DYNA : c < G3D0 ? SA_FIN : SA_3D; }

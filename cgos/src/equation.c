@@ -21,6 +21,7 @@
    Result: rows 24 apart from 54; cells x 51-122 (51-218 with a complex
    root) with the value ending at x1 + 1, brackets at x 39 and x1 + 7; the
    selected value exactly at the bottom right (ending at x 384). */
+#include "parts.h"
 #include "slide.h"
 #include "equation.h"
 #include "theme.h"
@@ -243,6 +244,15 @@ static void show_root(value_t re, value_t im, bool decimal, expr_t *out)
 
 static char const *const type_names[3] = { "Simultaneous", "Polynomial", "Solver" };
 
+/* The second tab's name, written over the one in the picture */
+void eq_tab_name(char const *name)
+{
+    int w0 = os_text_raw_width(OSF_MENU, "Unknowns"), w = os_text_width(OSF_MENU, name);
+    int wide = lang_cur ? os_text_width(OSF_MENU, "Unknowns") + 1 : w0, x = 233 + (w0 - wide) / 2;      /* V200LANG */
+    eq_bar(x, at_bottom(195), x + wide - 1, at_bottom(212), OS_BLACK);
+    eq_put(233 + (w0 - w) / 2, at_bottom(195), OSF_MENU, OS_WHITE, name);
+}
+
 /* TPL1: with CG100+'s extras the list goes on below Solver (x_eqx.c) and scrolls */
 static int ntypes(void) { return os_extras ? 3 + XQ_NTYPES : 3; }
 static int ttop;
@@ -261,7 +271,7 @@ static void draw_type(void)
         if(s) { eq_bar(0, y, list_end(nt > 3), y + 47, OS_BLACK);
                 eq_sel(0, y, list_end(nt > 3), y + 47); }
         menu_number(y, 48, k, s);
-        eq_put(MENU_X, y + 15, OSF_MENU, s ? OS_WHITE : OS_BLACK, k < 3 ? type_names[k] : xq_type_name(k - 3));
+        eq_put(MENU_X, y + 15, OSF_MENU, k >= 3 && solve_off() ? OS_OFF_INK(s) : s ? OS_WHITE : OS_BLACK, k < 3 ? type_names[k] : xq_type_name(k - 3));
         if(k < 3) part(at_right(295), y, &img_eq_icons, 0, 48 * (k + (s ? 3 : 0)), 84, 48);
         else xq_type_icon(k - 3, at_right(295), y, s);
     }
@@ -271,15 +281,8 @@ static void draw_type(void)
         eq_bar(LIST_SB_X - 1, y0 + 1, LIST_SB_X + 1, y1 - 1, OS_BLACK);
     }
     eq_tab_bar(TB_TYPE);
-    if(tsel != TYPE_SIMUL) {
-        /* the second tab's name follows the item lit (only "Unknowns" was
-           captured; the others are written over it) */
-        char const *name = tsel == TYPE_POLY ? "Degree" : "Setup";
-        int w0 = os_text_raw_width(OSF_MENU, "Unknowns"), w = os_text_width(OSF_MENU, name);
-        int wide = lang_cur ? os_text_width(OSF_MENU, "Unknowns") + 1 : w0, x = 233 + (w0 - wide) / 2;      /* V200LANG */
-        eq_bar(x, at_bottom(195), x + wide - 1, at_bottom(212), OS_BLACK);
-        eq_put(233 + (w0 - w) / 2, at_bottom(195), OSF_MENU, OS_WHITE, name);
-    }
+    /* the second tab's name follows the item lit (only "Unknowns" was captured) */
+    if(tsel != TYPE_SIMUL) eq_tab_name(tsel == TYPE_POLY ? "Degree" : "Setup");
 }
 
 //--- Unknowns / Degree -----------------------------------------------------------------
@@ -529,6 +532,7 @@ static void draw_typing(void) { draw_editor_with(typing_e, typing_c); }
    edit the present value (Tools > Edit). K_VARIABLE: the menu opens over the
    editor and a pick starts the line with that name (measured) */
 static void eq_save(void);       /* V110DAILY: before a value is stored (below) */
+static bool tools_next;             /* APPFIX: TOOLS ended the typing (+ on): the screen's TOOLS next */
 /* V110AUDITMATHS: with + off a coefficient is typed on one line, as on the OS (1⌟3, √(2) */
 static bool cell_type(cursor_t *c, int k, void (*behind)(void))
 {
@@ -564,6 +568,8 @@ static void edit_cell(int first)
         draw_editor_with(e, &c);
         dupdate();
         int k = key_wait();
+        tools_next = k == K_TOOLS && os_extras;     /* APPFIX: TOOLS while typing: as EXE, then the TOOLS menu */
+        if(tools_next) k = K_EXE;
         if(k == K_EXE || k == K_OK || ((k == K_UP || k == K_DOWN) && !cell_type(&c, k, NULL))) {
             if(m2_empty(e)) {           /* V110KEYS (measured): EXE leaves the cell as it is and goes on; UP and DOWN stay */
                 if(os_extras) break;
@@ -594,6 +600,8 @@ static void edit_cell(int first)
         if(k == K_HOME) go_home = true;
         if(k == K_BACK || k == K_HOME) break;
         if(k == K_AC) { m2_clear(e); c.e = e; c.pos = 0; continue; }
+        /* APPFIX: with the + on, SETTINGS opens over the cell being typed (Casio's ignores it) */
+        if(k == K_SETTINGS && os_extras) { settings_app(SA_EQUATION, draw_typing); continue; }
         cell_type(&c, k, draw_typing);          /* UX8: the one field editor (catalog.h) */
     }
     m2_free(e);
@@ -1202,6 +1210,10 @@ static void *equ_snap(int *size)
 static void equ_put(void const *d, int size) { (void)size; tab[type] = *(table_t const *)d; }
 static undo_grid_t const eq_undo = { equ_snap, equ_put, 0 };
 static void eq_save(void) { undo_grid_save(&eq_undo); }
+/* APPFIX: the Solver's line being typed opens these too (solver.c) */
+void eq_settings(void (*behind)(void)) { settings_app(SA_EQUATION, behind); }
+/* ... and TOOLS there ends the line as EXE, then opens the Solver's TOOLS (eq_run) */
+void eq_tools_next(void) { tools_next = true; }
 
 static void delete_all(void)
 {
@@ -1221,7 +1233,10 @@ static void editor_tools(void)
     /* HOMES2: Polynomial's extra tools (CG100+ extras only), on the coefficients typed */
     static popitem_t const tools[5] = { { "Edit", NULL, 0 }, { "Delete All", NULL, 0 },
         { "Divide", NULL, POP_CHEVRON }, { "Factor Theorem", NULL, 0 }, { "Root Patterns", NULL, POP_CHEVRON } };
-    int r = menu("Tools", tools, os_extras && type == TYPE_POLY ? 5 : 2, 0, draw_editor);
+    popitem_t t[5];
+    memcpy(t, tools, sizeof t);
+    if(os_extras && type == TYPE_POLY && solve_off()) for(int i = 2; i < 5; i++) t[i].flags |= POP_OFF;
+    int r = menu("Tools", t, os_extras && type == TYPE_POLY ? 5 : 2, 0, draw_editor);
     if(r >= 2) {
         if(xq_poly(r - 2, tab[type].c[0], tab[type].num, draw_editor)) go_home = true;
         return;
@@ -1363,8 +1378,9 @@ static void eq_offer(void)
 os_next_t eq_run(void)
 {
     static bool inited;
-    if(!inited) {
+    if(!inited || vars_app_stale(VA_APP_EQ)) {          /* EACT1 */
         inited = true;
+        screen = SCR_TYPE;
         clear_table(&tab[0]);
         clear_table(&tab[1]);
         eq_unpack();
@@ -1382,8 +1398,9 @@ os_next_t eq_run(void)
         else if(solver_on_result()) solver_draw_result();
         else solver_draw_setup();
         dupdate();
-        if(screen == SCR_RESULT || screen == SCR_EDITOR) eq_offer();
-        int k = key_wait();
+        if(!tools_next && (screen == SCR_RESULT || screen == SCR_EDITOR)) eq_offer();
+        int k = tools_next ? K_TOOLS : key_wait();
+        tools_next = false;
         if(k == K_HOME) return GO_HOME;
         if(k == K_BACK && os_from_search && (screen == SCR_TYPE || screen == SCR_NUMBER || (screen == SCR_SOLVER && !solver_on_result())))
             return GO_HOME;     /* V110SEARCH: back to HOME's search */
@@ -1440,6 +1457,8 @@ static void eq_unpack(void)
     if(!t2) return;
     int s = vr_u8(&r), ty = vr_u8(&r), ts = vr_u8(&r), ns = vr_u8(&r), nt = vr_u8(&r);
     int rs = vr_u8(&r), rt = vr_u8(&r), rd = vr_u8(&r);
+    if(ns == NUMBERS) ns = nt = 0;          /* saved on Any's row, which is in Simultaneous (Curves) now */
+    if(nt >= NUMBERS) nt = 0;
     bool ok = s <= SCR_SOLVER && ty <= TYPE_SOLVER && ts <= TYPE_SOLVER && ns < NUMBERS && nt < NUMBERS
            && (ty < 2 || s == SCR_SOLVER || s == SCR_TYPE);
     for(int t = 0; t < 2; t++) {

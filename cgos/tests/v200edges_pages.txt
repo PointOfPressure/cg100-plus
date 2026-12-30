@@ -16,17 +16,17 @@ fin-modes | os | EXP
 fin-form | os | EXP OK | DOWN*10 UP*10
 fin-compound | os | EXP DOWN OK | DOWN*12 UP*12
 database | os | SQRT
-consts | os | SQRT DOWN OK
-consts-list | os | SQRT DOWN OK OK
-formulae | os | SQRT DOWN DOWN DOWN OK
-formulae-page | os | SQRT DOWN DOWN DOWN OK OK
-formulae-know | os | SQRT DOWN DOWN DOWN OK DOWN OK
-science-topics | os | LEFT LEFT LEFT LEFT OK
-science-list | os | LEFT LEFT LEFT LEFT OK OK
-science-form | os | LEFT LEFT LEFT LEFT OK OK OK
-myfiles | os | SQRT DOWN DOWN OK | | files
-myfiles-text | os | SQRT DOWN DOWN OK DOWN DOWN OK | | files
-myfiles-csv | os | SQRT DOWN DOWN OK OK | | files
+consts | os | OK CATALOG DOWN*10 OK
+consts-list | os | OK CATALOG DOWN*10 OK OK
+formulae | os | OK CATALOG FRAC
+formulae-page | os | OK CATALOG FRAC OK
+formulae-know | os | OK CATALOG FRAC DOWN OK
+science-topics | os | ALPHA 4 OK
+science-list | os | ALPHA 4 OK OK
+science-form | os | ALPHA 4 OK OK OK
+myfiles | os | CATALOG 7 MINUS OK | | files
+myfiles-text | os | CATALOG 7 MINUS OK DOWN DOWN OK | | files
+myfiles-csv | os | CATALOG 7 MINUS OK OK | | files
 probsim | os | SIN
 conic | os | 8
 conic-form | os | 8 OK
@@ -40,13 +40,14 @@ graph-table | gt | XTT SQUARE EXE DOWN DOWN OK | | | 84-163
 settings | calc | SETTINGS
 catalog-all | calc | CATALOG UP OK
 question | os | 0
+question-types | os | 0 DOWN*22 OK
 search | os | CATALOG
 tools | calc | TOOLS
 numineq | os | 6 OK
 matrix | calc | NEXTTAB NEXTTAB
 help | calc | TOOLS UP OK
-tables-binomial | os SIM_BOARD=1 | SQRT DOWN DOWN DOWN OK DOWN DOWN DOWN DOWN DOWN OK OK
-tables-random | os SIM_BOARD=1 | SQRT DOWN DOWN DOWN OK DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK
+tables-binomial | os SIM_BOARD=1 | OK CATALOG FRAC DOWN DOWN DOWN DOWN DOWN OK OK
+tables-random | os SIM_BOARD=1 | OK CATALOG FRAC DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK
 recur-types | recur | XTT SQUARE EXE XTT EXE FRAC 1 RIGHT XTT EXE
 dist-setup | dist | OK
 dist-table | dist | UP UP OK
@@ -65,19 +66,19 @@ newton-result | equation | DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN OK XTT SQUARE M
 projectile | equation | TOOLS OK DOWN OK
 harmonic | equation | TOOLS OK UP UP OK
 series | equation | TOOLS DOWN DOWN OK DOWN OK
-question-form | os | 0 DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK
-question-result | os | 0 OK XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK
-question-parts | os | 0 DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK XTT SQUARE EXP XTT EXE DOWN DOWN DOWN OK
+question-form | os | ALPHA 7 DOWN DOWN DOWN DOWN OK DOWN OK
+question-result | os | ALPHA 7 DOWN DOWN DOWN OK DOWN OK XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK
+question-parts | os | ALPHA 7 DOWN DOWN DOWN DOWN OK DOWN OK XTT SQUARE EXP XTT EXE DOWN DOWN DOWN OK
 stat-result | stat | 1 EXE 2 EXE 4 EXE 7 EXE NEXTTAB OK OK UP OK
 stat-interval | stat | 1 EXE 2 EXE 4 EXE 7 EXE NEXTTAB OK UP OK
 sheet-form | os | FRAC 1 EXE 2 EXE TOOLS 2
 geom-animations | os | COMMA TOOLS 1 2 OK RIGHT*30 DOWN*10 OK BACK TOOLS 1 1 LEFT*15 UP*5 OK BACK OK RIGHT*9 DOWN*3 OK TOOLS 0 1 AC LEFT*9 UP*3 OK TOOLS 0 7 BACK TOOLS 0 4
 geom-table | os | COMMA TOOLS 1 2 OK RIGHT*30 DOWN*10 OK BACK TOOLS 1 1 LEFT*15 UP*5 OK BACK OK RIGHT*9 DOWN*3 OK TOOLS 0 1 AC LEFT*9 UP*3 OK TOOLS 0 7 BACK TOOLS 0 8 | | | 48-210
-cs-topics | os | LEFT LEFT OK
-cs-tools | os | LEFT LEFT OK OK
-cs-form | os | LEFT LEFT OK DOWN DOWN OK OK TOOLS OK
-cs-table | os | LEFT LEFT OK DOWN DOWN OK OK TOOLS OK UP OK
-cs-facts | os | LEFT LEFT OK UP OK OK
+cs-topics | os | LEFT OK
+cs-tools | os | LEFT OK OK
+cs-form | os | LEFT OK DOWN DOWN OK OK TOOLS OK
+cs-table | os | LEFT OK DOWN DOWN OK OK TOOLS OK UP OK
+cs-facts | os | LEFT OK UP OK OK
 memory-files | os | COS NEXTTAB | | files
 dm-topics | os | 0 UP OK
 dm-table | os | 0 UP OK OK OK TOOLS OK DOWN OK

@@ -358,7 +358,8 @@ extern char const *cg_file_watch;
 extern bool cg_file_touched;
 /* Storage files matching a pattern ("*.g3a"), in the OS's order, as the
    add-in menu lists them. Returns how many were written to out, or an error. */
-typedef struct { char name[16]; uint32_t size; } file_entry_t;
+#define FILE_NAME_MAX 40
+typedef struct { char name[FILE_NAME_MAX + 1]; uint32_t size; } file_entry_t;
 int file_list(char const *pattern, file_entry_t *out, int max);
 /* V1APPS: every entry matching a pattern ("*", "DATA\\*"), folders included and of
    any size, in the OS's order; names up to FILE_NAME_MAX characters (longer ones

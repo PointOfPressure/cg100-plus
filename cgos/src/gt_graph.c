@@ -10,6 +10,7 @@
    around it; labels, sketches and pointers go there too. G-Solve, Zoom and
    the View Window still work on the window alone. */
 #include "gt.h"
+#include "lang.h"
 #include "topbar.h"
 #include "letters.h"
 #include "theme.h"
@@ -484,7 +485,8 @@ double gt_eq_f(char const *l, char const *r, double x, double y, bool *ok)
    middle value says which corners join). A box that may only touch 0 (a double root, (x-y)^2=0, the lone
    point of x^2+y^2=0) or that reaches the edge of where the row has values is looked at dot by dot. A text
    the boxes can't read (a long one, nCr, a list) is worked out point by point (ev_value) in boxes of 6. */
-static char eq_txt[200];
+#define EQ_TEXT 512
+static char eq_txt[EQ_TEXT];
 static int eq_rel;                  /* gt_rel_text's index: 0 =, 1 >, 2 <, 3 >=, 4 <= */
 /* CRITGRAPHFIX: 1<x<3 (both signs the same way): two relations, 1<x and x<3, each with its own edge; the row holds where both do.
    eq_part: the one eq_prep reads; eq_parts: how many the row has */
@@ -545,9 +547,10 @@ static void moved_keep(moved_t *m, void *p)
 /* row i as eq_txt and eq_rel; false: not an Equation row with one relation */
 static bool eq_prep(int i)
 {
-    char a[200];
+    char a[EQ_TEXT - 8];                /* ("()-()" goes round it) */
     if(gt_fn[i].type != GT_EQ || m2_empty(gt_fn[i].e)) return false;
     m2_to_ascii(gt_fn[i].e, a, sizeof a);
+    if(strlen(a) >= sizeof a - 4) return false;         /* cut short: another equation */
     int depth = 0;
     for(char *p = a; *p; p++) {
         if(*p == '(' || *p == '{' || *p == '[') depth++;
@@ -727,16 +730,21 @@ static bool thin_row(bool up, int row, int iz, int s, bool minus, double *A, dou
     *A = e[0]; *B = e[1];
     return true;
 }
+/* (speed: only where the values fall into the box from both sides, across or down: the next corners are the next boxes' own) */
+static bool eq_dips(int u, int v, int s, double const *fc)
+{
+    double a, b;
+    bool minus = neg(fc[0]), dip = false;
+    for(int k = 0; k < 2 && !dip; k++)
+        dip = !eq_corner(k ? u : u - s, k ? v - s : v, &a)
+              || ((minus ? a < fc[0] : a > fc[0]) && (!eq_corner(k ? u : u + 2 * s, k ? v + 2 * s : v, &b) || (minus ? b < fc[k ? 3 : 1] : b > fc[k ? 3 : 1])));
+    return dip;
+}
 static void eq_thin(int u, int v, int s, double const *fc)
 {
     double m, a, b, c, d;
     bool minus = neg(fc[0]);
-    /* (speed: only where the values fall into the box from both sides, across or down: the next corners are the next boxes' own) */
-    bool dip = false;
-    for(int k = 0; k < 2 && !dip; k++)
-        dip = !eq_corner(k ? u : u - s, k ? v - s : v, &a)
-              || ((minus ? a < fc[0] : a > fc[0]) && (!eq_corner(k ? u : u + 2 * s, k ? v + 2 * s : v, &b) || (minus ? b < fc[k ? 3 : 1] : b > fc[k ? 3 : 1])));
-    if(!dip) return;
+    if(!eq_dips(u, v, s, fc)) return;
     double least = fabs(fc[0]);
     for(int k = 1; k < 4; k++) if(fabs(fc[k]) < least) least = fabs(fc[k]);
     if(!eq_half(2 * u + s, 2 * v + s, &m)) return;
@@ -785,6 +793,13 @@ static void eq_leaf(int u, int v, int s, int r, double lo, double hi)
     bool ok[4];
     int n = 0;
     for(int k = 0; k < 4; k++) ok[k] = eq_corner(u + cu[k] * s, v + cv[k] * s, &f[k]);
+    /* point by point, a box of 6 the curve goes through, or may: in boxes of 3 (two branches 5 dots apart were joined by a false end) */
+    if(r < 0 && s == 6 && !eq_coarse) {
+        int in = 0, minus = 0;
+        for(int k = 0; k < 4; k++) { in += ok[k]; minus += ok[k] && neg(f[k]); }
+        if(in && (in < 4 || minus % 4 || eq_dips(u, v, s, f))) for(int k = 0; k < 4; k++) eq_leaf(u + cu[k] * 3, v + cv[k] * 3, 3, r, lo, hi);
+        return;
+    }
     for(int k = 0; k < 4; k++) {
         int j = (k + 1) & 3;
         if(!ok[k] || !ok[j] || neg(f[k]) == neg(f[j])) continue;
@@ -809,7 +824,7 @@ static void eq_leaf(int u, int v, int s, int r, double lo, double hi)
             int a = u + k % s, b = v + k / s, r2 = eq_box(a - .45, a + .45, b - .45, b + .45, &lo, &hi);
             if(r2 > 0 && lo <= 0 && hi >= 0 && (touches(lo, hi) || (r2 & (EV_BOX_PART | EV_BOX_JUMP)) == EV_BOX_PART)) eq_out(a, b, a, b);
         }
-    else if(r > 0 && !n && !(r & EV_BOX_JUMP) && ok[0] && ok[1] && ok[2] && ok[3] && !eq_coarse) eq_thin(u, v, s, f);
+    else if(!n && (r < 0 || !(r & EV_BOX_JUMP)) && ok[0] && ok[1] && ok[2] && ok[3] && !eq_coarse) eq_thin(u, v, s, f);
 }
 /* the loading bar: how much of the window is settled, of eq_all (dots) */
 static int eq_done, eq_all;
@@ -1076,6 +1091,151 @@ static void eq_curve_part(int i)
     eq_coarse = false;
 }
 
+/* f(y) a line or a quadratic: its roots, top first (0 to 2); -1: it isn't one (or has no value at one of the places tried) */
+int gt_quad_ys(bool (*f)(double y, double *v), double *ys)
+{
+    static double const at[6] = { 0, 1, -1, 2, 0.5, 0.7310585 };        /* (the last: sin 2πy is 0 at the others) */
+    double v[6];
+    for(int i = 0; i < 6; i++) if(!f(at[i], &v[i])) return -1;
+    double a = (v[1] + v[2]) / 2 - v[0], b = (v[1] - v[2]) / 2, c = v[0], s = 1e-9 * (fabs(a) + fabs(b) + fabs(c) + 1);
+    for(int i = 3; i < 6; i++) if(!(fabs((a * at[i] + b) * at[i] + c - v[i]) < s * 8)) return -1;
+    int n = 0;
+    if(fabs(a) < s) { a = 0; if(fabs(b) > s) ys[n++] = -c / b; }
+    else {
+        double d = b * b - 4 * a * c, e = 1e-12 * (b * b + fabs(4 * a * c));
+        if(d < -e) return 0;
+        if(d <= e) { ys[0] = -b / (2 * a); return 1; }
+        double r1 = (-b + sqrt(d)) / (2 * a), r2 = (-b - sqrt(d)) / (2 * a);
+        ys[n++] = fmax(r1, r2); ys[n++] = fmin(r1, r2);
+    }
+    /* (a and b lose their last digits beside a large c) */
+    for(int i = 0; i < n; i++) for(int k = 0; k < 4; k++) {
+        double was, now, y;
+        if(!f(ys[i], &was) || was == 0) break;
+        y = ys[i] - was / (2 * a * ys[i] + b);
+        if(!f(y, &now) || !(fabs(now) < fabs(was))) break;
+        ys[i] = y;
+    }
+    return n;
+}
+/* An Equation row's y at one x, for the Table: every y with lhs = rhs there (the edge, for an inequality), top first; the max
+   nearest 0 where there are more (sin y = x). A line or a quadratic in y by its roots. Else outwards from 0, each stretch of y
+   halved where ev_box says the two sides may meet, then the sign change halved down to the last digit. -1: the row has no y, or
+   two relations */
+enum { EY_MAX = 48 };
+static struct { char const *t; double x, y[EY_MAX]; int n; bool far; } ey;
+static bool ey_f(double y, double *f) { return eq_ptx(ey.t, ey.x, y, f); }
+static void ey_add(double y)
+{
+    /* the shorter number if it is as near: 2, not 1.9999999999999998 */
+    double f, g, s = fabs(y) < 1e-12 ? 0 : gt_clean(y, fabs(y));
+    if(ey_f(y, &f) && ey_f(s, &g) && fabs(g) <= fabs(f) + 1e-14) y = s;
+    for(int k = 0; k < ey.n; k++) if(fabs(ey.y[k] - y) <= 1e-7 * (fabs(y) < 1 ? 1 : fabs(y))) return;
+    if(ey.n < EY_MAX) ey.y[ey.n++] = y;
+}
+/* the turning point beside y, from the values h to each side (the values at it are flat to half the digits: the least of them says little) */
+static double ey_turn(double y, double h)
+{
+    double p, q, m;
+    for(int k = 0; k < 6; k++) {
+        if(!ey_f(y + h, &p) || !ey_f(y - h, &q) || !ey_f(y, &m) || p - 2 * m + q == 0) break;
+        double s = h * (p - q) / (2 * (p - 2 * m + q));
+        if(!(fabs(s) < h)) break;
+        y -= s;
+    }
+    return y;
+}
+static void ey_leaf(double a, double b)
+{
+    double fa, fb, w = b - a;
+    bool oa = ey_f(a, &fa), ob = ey_f(b, &fb);
+    if(oa && ob && fa == 0 && fb == 0) return;          /* (a stretch of 0s: e^-y past what a number can hold) */
+    if(oa && fa == 0) { ey_add(a); a += 1e-6 * w; oa = ey_f(a, &fa); }
+    if(ob && fb == 0) { ey_add(b); b -= 1e-6 * w; ob = ey_f(b, &fb); }
+    if(oa != ob) {              /* its values end in here (ln y, sqrt y): the end is looked for, and goes on as an end */
+        double in = oa ? a : b, out = oa ? b : a, fi = oa ? fa : fb, f;
+        for(int k = 0; k < 60; k++) {
+            double m = (in + out) / 2;
+            if(m == in || m == out) break;
+            if(ey_f(m, &f)) { in = m; fi = f; } else out = m;
+        }
+        if(fabs(fi) <= 1e-7 && fabs(fi) < fabs(oa ? fa : fb)) { ey_add(in); return; }        /* (sqrt y = 0) */
+        if(oa) { b = in; fb = fi; } else { a = in; fa = fi; }
+        oa = ob = true;
+    }
+    if(!oa || !ob) return;
+    if(neg(fa) != neg(fb)) {
+        double most = fmax(fabs(fa), fabs(fb)), f = 0, m = a;
+        for(int k = 0; k < 80; k++) {
+            m = (a + b) / 2;
+            if(m == a || m == b || !ey_f(m, &f) || f == 0) break;
+            if(neg(f) == neg(fa)) { a = m; fa = f; } else { b = m; fb = f; }
+        }
+        if(f == 0 || fmin(fabs(fa), fabs(fb)) <= 1e-6 * most) ey_add(f == 0 ? m : fabs(fa) < fabs(fb) ? a : b);     /* (else a pole or a jump) */
+        return;
+    }
+    /* one sign at both ends: it may only touch 0 */
+    double l = a, r = b, ends = fmin(fabs(fa), fabs(fb));
+    for(int k = 0; k < 40; k++) {
+        double m = l + (r - l) * .382, n = l + (r - l) * .618, fm, fn;
+        if(!ey_f(m, &fm) || !ey_f(n, &fn)) return;
+        if(neg(fm) != neg(fa) && fm != 0) { ey_leaf(a, m); ey_leaf(m, b); return; }      /* two crossings */
+        if(neg(fn) != neg(fa) && fn != 0) { ey_leaf(a, n); ey_leaf(n, b); return; }
+        if(fabs(fm) < fabs(fn)) r = n; else l = m;
+    }
+    double f, m = (l + r) / 2;
+    if(m - a > 1e-3 * w && b - m > 1e-3 * w && ey_f(m, &f) && fabs(f) <= 1e-12 * ends) {
+        double h = 1e-3 * w, g, t = (4 * ey_turn(m, h) - ey_turn(m, 2 * h)) / 3;
+        ey_add(ey_f(t, &g) && fabs(g) <= fabs(f) + 1e-14 * ends ? t : m);
+    }
+}
+static void ey_part(double a, double b, int depth)
+{
+    double lo, hi;
+    if(ey.n >= EY_MAX || work_halted()) return;
+    int r = ev_box(ey.t, ey.x, ey.x, a, b, &lo, &hi);
+    if(!r || (r > 0 && (neg(hi) || neg(-lo)))) return;
+    if(r < 0 && ey.far) return;                 /* (point by point: not out to 10^10) */
+    if(depth == 6) { ey_leaf(a, b); return; }
+    double m = (a + b) / 2;
+    ey_part(a, m, depth + 1);
+    ey_part(m, b, depth + 1);
+}
+static int ey_down(void const *a, void const *b) { double p = *(double const *)a, q = *(double const *)b; return p < q ? 1 : p > q ? -1 : 0; }
+static int ey_near(void const *a, void const *b) { return -ey_down(&(double){ fabs(*(double const *)a) }, &(double){ fabs(*(double const *)b) }); }
+int gt_eq_ys(int i, double x, double *ys, int max)
+{
+    char a[EQ_TEXT], was[EQ_TEXT];
+    int const rel = eq_rel, parts = eq_parts, part = eq_part;
+    snprintf(was, sizeof was, "%s", eq_txt);            /* (Trace on the half window beside the table has its own row there) */
+    eq_part = 0;
+    bool ok = eq_prep(i) && eq_parts == 1;
+    snprintf(a, sizeof a, "%s", eq_txt);
+    snprintf(eq_txt, sizeof eq_txt, "%s", was);
+    eq_rel = rel; eq_parts = parts; eq_part = part;
+    if(!ok) return -1;
+    if(!(ev_box_hold(a) & 2)) { ev_box_hold(NULL); return -1; }
+    ey.t = a; ey.x = x; ey.n = 0;
+    double q[2];
+    int const nq = gt_quad_ys(ey_f, q);
+    for(int k = 0; k < nq; k++) ey_add(q[k]);
+    if(nq < 0) {
+        double from = 0;
+        for(double to = 1; to < 5e15 && ey.n < max; to *= 4) {
+            ey.far = to > 300;
+            ey_part(-to, -from, 0);
+            ey_part(from, to, 0);
+            from = to;
+        }
+    }
+    ev_box_hold(NULL);
+    int n = ey.n;
+    if(n > max) { qsort(ey.y, n, sizeof *ey.y, ey_near); n = max; }
+    qsort(ey.y, n, sizeof *ey.y, ey_down);
+    memcpy(ys, ey.y, n * sizeof *ys);
+    return n;
+}
+
 //--- V110IMPLICIT (CG100+): Trace along an Equation row's curve ---------------------------------------------
 /* Each LEFT / RIGHT is 3 dots along the curve (the point put back on it by Newton's steps across it): round a
    closed curve, through its upright places; RIGHT goes on the way the last RIGHT went. It stops where the curve
@@ -1111,6 +1271,23 @@ static bool et_snap(double *x, double *y, int fix)
 }
 /* y at x on the curve, from y (fix 2), checked to be a point of it */
 static bool et_at(double x, double *y) { return et_snap(&x, y, 2); }
+/* ... any x: the point of the curve there nearest to y; false: the curve is not at that x */
+static bool et_jump(double x, double *y)
+{
+    double ys[16];
+    int n = gt_eq_ys(et.fi, x, ys, 16), best = 0;
+    if(n < 0) return et_at(x, y);         /* (x^2=4) */
+    for(int k = 1; k < n; k++) if(fabs(ys[k] - *y) < fabs(ys[best] - *y)) best = k;
+    if(n) *y = ys[best];
+    return n > 0;
+}
+/* the piece of the curve nearest the plot's middle */
+static double et_far, et_u, et_v;
+static void et_nearest(double u0, double v0, double u1, double v1)
+{
+    double u = (u0 + u1) / 2, v = (v0 + v1) / 2, a = u - (GX0 + GX1) / 2., b = v - (GY0 + GY1) / 2., d = a * a + b * b;
+    if(d < et_far && u >= GX0 && u <= GX1 && v >= GY0 && v <= GY1) { et_far = d; et_u = u; et_v = v; }
+}
 static void et_start_now(int fi)
 {
     et.fi = fi;
@@ -1122,8 +1299,22 @@ static void et_start_now(int fi)
     for(int k = 0; k < 2 * GH && !et.ok; k++) {
         work_done(k, 2 * GH);
         double y = frac_row_y((GY0 + GY1) / 2 + (k & 1 ? -(k + 1) / 2 : k / 2)), xx = x;
-        et.ok = et_snap(&xx, &y, 0) && fabs(gt_sx(xx) - gt_sx(x)) < GW / 2;
+        et.ok = et_snap(&xx, &y, 0) && fabs(gt_sx(xx) - gt_sx(x)) < GW / 2 && gt_py(y) >= GY0 - .5 && gt_py(y) <= GY1 + .5;
         if(et.ok) et.x = xx, et.y = y;
+    }
+    /* nothing of it in the middle column (x^2-y^2=1, xy=1): its place nearest the middle */
+    if(!et.ok && !work_halted()) {
+        void (*was)(double, double, double, double) = eq_out;
+        et_far = 1e30;
+        eq_out = et_nearest;
+        eq_part = 0;
+        eq_walk(fi);
+        eq_out = was;
+        if(et_far < 1e30) {
+            double xx = frac_col_x(et_u), y = frac_row_y(et_v);
+            et.ok = et_snap(&xx, &y, 0);
+            if(et.ok) et.x = xx, et.y = y;
+        }
     }
     et.dx = 1;
     et.dy = 0;
@@ -1442,13 +1633,14 @@ static void coord_text(double x, double y, char *out, int size)
 static void draw_points(void)
 {
     for(int i = 0; i < gt_nfn; i++) {
-        if(!gt_yfn(i)) continue;
+        int const cols = gt_eq_cols(i);          /* (an Equation row: a set of points for each of its y) */
+        for(int q = 0; q < (gt_yfn(i) ? 1 : cols); q++) {
         uint16_t c = gt_fcol(i);
         int px = 0, py = 0;
         bool have = false;
         for(int r = 0; r < gt_ntx; r++) {
             bool ok;
-            double v = gt_fval(i, gt_tx[r], &ok);
+            double v = cols ? gt_eq_col(i, q, gt_tx[r], &ok) : gt_fval(i, gt_tx[r], &ok);
             if(!ok || isnan(v) || fabs(v) > 1e6) { have = false; continue; }
             int x = gt_sx(gt_tx[r]), y = gt_sy(v);
             if(y < -400) y = -400;
@@ -1460,6 +1652,7 @@ static void draw_points(void)
             for(int dy = -1; dy <= 1; dy++)         /* (V1APPS3, measured: not past the window's top or bottom row) */
                 for(int dx = -1; dx <= 1; dx++) if(y + dy >= PY0 && y + dy <= PY1) plot(x + dx, y + dy, c);
             px = x; py = y; have = true;
+        }
         }
     }
 }
@@ -2185,9 +2378,10 @@ bool gt_paste_graph(expr_t const *clip)
 static bool key_no_letters;        /* V110SLIDER: without A-Z (Modify's kept picture) */
 static uint32_t content_key_tabs(bool any_tabs);
 static uint32_t content_key(void) { return content_key_tabs(false); }
+uint32_t gt_content_key(void) { return content_key(); }
 static uint32_t content_key_tabs(bool any_tabs)
 {
-    char a[256];
+    char a[EQ_TEXT];
     t_follow();
     double w[7] = { gt_xscl, gt_yscl, tmin, tmax, tpitch, gt_shade_lo, gt_shade_hi };
     /* (with the tab bar only the numbers under it are left out, see draw_graph:
@@ -2242,7 +2436,7 @@ uint32_t gt_picture_key(void)
 void gt_graph_keep(bool on)
 {
     keep_on = on;
-    if(!on) { free(kept); kept = NULL; samp_free(); eq_kept_free(); ev_box_forget(); moved_free(); }
+    if(!on) { free(kept); kept = NULL; samp_free(); eq_kept_free(); ev_box_forget(); moved_free(); gt_eq_forget(); }
 }
 static bool graph_kept(void)
 {
@@ -2907,7 +3101,7 @@ static void fn_label_at(int i, int y)
         if(gt_fn[i].e2) label(gt_fn[i].e2, l2, sizeof l2);
         snprintf(t, sizeof t, "f%d=%s,%s", i + 1, lin, l2);
     }
-    if(gt_fn[i].type == GT_EQ) snprintf(t, sizeof t, "Eq%d:%s", i + 1, lin);     /* V1GRAPH: as the Function tab names it */
+    if(gt_fn[i].type == GT_EQ) snprintf(t, sizeof t, "%s%d:%s", TR("Eq"), i + 1, lin);     /* V1GRAPH: as the Function tab names it */
     gt_readout(0, y, gt_fcol(i), t);
 }
 
@@ -3215,7 +3409,11 @@ void gt_trace(void)
             double v;
             if(eq_row(tr.fi)) {             /* V110IMPLICIT: the point of the curve at that x nearest the one shown */
                 double y = et.y;
-                if(gt_ask_number("X:", &v, k, behind_trace) && (eq_prep(tr.fi), et_at(v, &y))) { et.x = v; et.y = y; et.ok = true; et.what[0] = 0; }
+                if(gt_ask_number("X:", &v, k, behind_trace)) {
+                    eq_prep(tr.fi);
+                    if(et_jump(v, &y)) { et.x = v; et.y = y; et.ok = true; et.what[0] = 0; }
+                    else popup_message("No points found", NULL, behind_trace);
+                }
             }
             else if(trace_tvar(tr.fi)) {          /* GT4: the T (theta) to go to (not measured) */
                 if(gt_ask_number(gt_fn[tr.fi].type == GT_R ? "\xE6\x47:" : "T:", &v, k, trace_screen)) tr_t = v;
@@ -3315,6 +3513,7 @@ static void pill_picture(int i, int y, bool sel)
 {
     if(i != pill_row) return;
     uint8_t const *b = sel ? pill_on : pill_off;
+    if(sel) theme_sel_pill(OS_X + pill_x, OS_Y + y - 3, OS_X + pill_x + pill_w - 1, OS_Y + y - 3 + PILL_TABLE_OFF_H - 1);
     int nb = (pill_w + 7) / 8;
     for(int r = 0; r < PILL_TABLE_OFF_H; r++)
         for(int c = 0; c < pill_w; c++) {
@@ -3696,6 +3895,7 @@ void gt_zoom_factors(void (*under)(void))
 }
 
 /* 1, 2 or 5 times a power of ten, at most v */
+double gt_nice_scale(double v);
 static double nice_scale(double v)
 {
     if(!(v > 0)) return 1;
@@ -3703,6 +3903,7 @@ static double nice_scale(double v)
     return v >= 5 * p * (1 - 1e-9) ? 5 * p : v >= 2 * p * (1 - 1e-9) ? 2 * p : p;
 }
 
+double gt_nice_scale(double v) { return nice_scale(v); }       /* EACT3 */
 static double round_to(double v, double unit) { return round(v / unit) * unit; }
 
 /* V1APPS3: Zoom Auto's scales (measured on 40 windows and graphs): from half the range h, the
@@ -5433,7 +5634,7 @@ static void gs_piece(double u0, double v0, double u1, double v1)
 /* Root, Max, Min, Intersection, y-Intercept, x-Cal, y-Cal with an Equation row: -1 BACK */
 static int eq_gsolve(int kind, int fi, int fb, double *xs, double *ys)
 {
-    char t2[200];
+    char t2[EQ_TEXT];
     if(!eq_row(fi)) { int s = fi; fi = fb; fb = s; }
     gs_line = 0;
     gs_c = 0;

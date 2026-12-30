@@ -114,7 +114,7 @@ check('record: written by the OS\'s own function, its bytes checked, the link he
 
 # 3. hook -------------------------------------------------------------------------------------------------
 HK, RF = os.path.join(TMP, 'hk'), os.path.join(TMP, 'rf')
-subprocess.run(['cc', '-O2', '-w', '-o', HK, 'v1pwrhook.c', '../src/fxdraw.c'], check=True)
+subprocess.run(['cc', '-O2', '-w', '-D_FORTIFY_SOURCE=0', '-o', HK, 'v1pwrhook.c', '../src/fxdraw.c'], check=True)
 subprocess.run(['cc', '-O2', '-w', '-DBOOT_NO_PLAY', '-o', RF, 'v1pwrref.c'], check=True)
 W, H = 396, 224
 
@@ -161,7 +161,7 @@ def still(fr):
     return fr.get('000-off-still.ppm', b'')
 
 
-USER = 'TAN UP UP OK '       # System > User Name (the last row but CG100+'s); its alpha lock is on: XTT A, FRAC B, SQRT C
+USER = 'TAN UP UP OK DOWN '  # System > Password & Username (the last row but CG100+'s), Username lit; its alpha lock is on: XTT A, FRAC B, SQRT C
 a, b = tempfile.mkdtemp(), tempfile.mkdtemp()
 _, f0 = sim('SHIFT AC', a)
 _, _ = sim(USER + 'XTT FRAC SQRT DOWN FRAC FRAC EXE BACK HOME', b)

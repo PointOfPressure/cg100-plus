@@ -194,6 +194,14 @@ extern bool gt_syntax_hit;
 /* V1GRAPH: an Equation row's two sides as text, and lhs - rhs at (x, y) (gt_graph.c) */
 bool gt_eq_sides(expr_t const *e, char *l, char *r, int size);
 int gt_eq_pieces(int i);        /* CRITGRAPHFIX: how many pieces Equation row i's curve has in the window */
+int gt_quad_ys(bool (*f)(double y, double *v), double *ys);
+/* an Equation row in the Table: every y at x, top first (-1: it has none to give); gt_table.c: its columns there (0: none, or not
+   an Equation row) and what column q has at x */
+int gt_eq_ys(int i, double x, double *ys, int max);
+int gt_eq_cols(int i);
+double gt_eq_col(int i, int q, double x, bool *ok);
+uint32_t gt_content_key(void);
+void gt_eq_forget(void);
 double gt_eq_f(char const *l, char const *r, double x, double y, bool *ok);         /* V1GRAPH: a row drawn could not be read (Syntax ERROR, then the Function tab) */        /* V1GRAPH: the last Graph Solve said Not Found (the Function tab comes next) */
 double gt_clean(double v, double span);    /* V1GRAPH: v to 12 digits of span (a column's x as the OS's decimals give it) */
 /* gt_sketch.c: Sketch and Modify */

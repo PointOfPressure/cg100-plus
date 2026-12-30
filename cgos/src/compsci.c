@@ -3,10 +3,11 @@
    And of Discrete (dm.h), CGDISC.CGP, which is on the same screens and needs both. */
 #include "cs.h"
 #include "parts.h"
+#include "cs_cpp.h"
 #include <string.h>
 
-#define NCS 8
-#define NTOPICS 15
+#define NCS (8 + CPP_CHAPTERS)
+#define NTOPICS (NCS + 7)
 static part_kept_t const *topic(int i)       /* in the order of cs.c's list */
 {
     switch(i) {
@@ -18,18 +19,21 @@ static part_kept_t const *topic(int i)       /* in the order of cs.c's list */
         case 5: return PART_KEPT(cs_theory);
         case 6: return PART_KEPT(cs_net);
         case 7: return PART_KEPT(cs_facts);
-        case 8: return PART_KEPT(dm_nets);      /* (dm.c's list) */
-        case 9: return PART_KEPT(dm_flows);
-        case 10: return PART_KEPT(dm_paths);
-        case 11: return PART_KEPT(dm_lp);
-        case 12: return PART_KEPT(dm_games);
-        case 13: return PART_KEPT(dm_graphs);
+    }
+    if(i >= 8 && i < NCS) return CPP_KEPT(i - 8);        /* (cs_cpp.c's chapters) */
+    switch(i - NCS) {
+        case 0: return PART_KEPT(dm_nets);      /* (dm.c's list) */
+        case 1: return PART_KEPT(dm_flows);
+        case 2: return PART_KEPT(dm_paths);
+        case 3: return PART_KEPT(dm_lp);
+        case 4: return PART_KEPT(dm_games);
+        case 5: return PART_KEPT(dm_graphs);
     }
     return PART_KEPT(dm_more);
 }
 static int tools(int from, int to) { int n = 0; while(from < to) n += topic(from++)->n; return n; }
-int cs_facts_first(void) { return tools(0, NCS - 1); }
-int cs_facts_n(void) { return tools(NCS - 1, NCS); }
+int cs_facts_first(void) { return tools(0, 7); }
+int cs_facts_n(void) { return tools(7, NCS); }          /* (and the C++ pages behind them) */
 bool dm_there(void) { return PART_THERE(cs) && PART_THERE(disc); }
 int cs_count(void)
 {
@@ -39,6 +43,7 @@ int cs_count(void)
     return n[dm_there()];
 }
 char const *cs_subject(int i) { return i < tools(0, NCS) ? "Computer Science" : "Discrete"; }
+bool cs_is_cpp(int i) { return i >= tools(0, 8) && i < tools(0, NCS); }
 bool cs_open_any(int i)
 {
     int ours = tools(0, NCS);

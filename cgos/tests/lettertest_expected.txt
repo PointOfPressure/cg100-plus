@@ -535,8 +535,8 @@ d5e6168ae4e7c774 | edx XS_WAVE/edx q0
 1b6005fc37f718aa | aqa Calculate K+1
 26237fcfb4febc81 | aqa Calculate K+1 stored
 46090ce69d5d82ce | aqa Calculate AX stored
-a62e110de7e599b1 | aqa Binomial CD, x=K
-a62e110de7e599b1 | aqa Binomial CD, x=K stored
+2b33d81502324684 | aqa Binomial CD, x=K
+2b33d81502324684 | aqa Binomial CD, x=K stored
 a5a66b031f67c6af | aqa Calculate K+1, + off
 fef221bfc81ef9c6 | aqa Calculate K+1 stored, + off
 ac0c37063e066827 | aqa Calculate AX stored, + off
@@ -545,8 +545,8 @@ ac0c37063e066827 | aqa Calculate AX stored, + off
 1b6005fc37f718aa | edx Calculate K+1
 26237fcfb4febc81 | edx Calculate K+1 stored
 46090ce69d5d82ce | edx Calculate AX stored
-a62e110de7e599b1 | edx Binomial CD, x=K
-a62e110de7e599b1 | edx Binomial CD, x=K stored
+2b33d81502324684 | edx Binomial CD, x=K
+2b33d81502324684 | edx Binomial CD, x=K stored
 a5a66b031f67c6af | edx Calculate K+1, + off
 fef221bfc81ef9c6 | edx Calculate K+1 stored, + off
 ac0c37063e066827 | edx Calculate AX stored, + off

@@ -95,7 +95,7 @@ bool fio_answer(int i, fio_answer_t *a);
 int fio_lines(void);                            /* the Working; may take as long as opening it on the screen */
 bool fio_line(int i, fio_line_t *l);
 
-extern char fio_err[3][80];                     /* what the screen would say, up to three lines */
+extern char fio_err[3][128];                     /* what the screen would say, up to three lines */
 extern int fio_err_field;                       /* the field it is about, or -1 */
 
 /* What is usual in a question (x_usual.c: 60 maths types). Puts such values into the form that is open, just opened as FIO_FRESH, and solves it.

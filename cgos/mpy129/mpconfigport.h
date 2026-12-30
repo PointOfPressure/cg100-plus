@@ -24,7 +24,8 @@
 #define MICROPY_ENABLE_SCHEDULER    (0)
 #define MICROPY_ENABLE_SOURCE_LINE  (1)
 #define MICROPY_ENABLE_EXTERNAL_IMPORT (1)
-#define MICROPY_PERSISTENT_CODE_LOAD (0)
+#define MICROPY_PERSISTENT_CODE_LOAD (1)        /* (.mpy: mpyload.c, not py/persistentcode.c) */
+#define MICROPY_HAS_FILE_READER     (1)
 #define MICROPY_ALLOC_PATH_MAX      (256)
 #define MICROPY_ALLOC_PARSE_CHUNK_INIT (16)
 #define MICROPY_COMP_CONST          (0)         /* (const and any other name stay the script's own) */
@@ -74,7 +75,7 @@
 #define MICROPY_PY_CRYPTOLIB        (0)
 #define MICROPY_PY_BINASCII         (1)
 #define MICROPY_PY_BINASCII_CRC32   (0)
-#define MICROPY_PY_JSON             (1)
+#define MICROPY_PY_JSON             (0)         /* (modjson.c and pylib/json.py) */
 #define MICROPY_PY_RE               (1)
 #define MICROPY_PY_RE_MATCH_GROUPS  (1)
 #define MICROPY_PY_RE_MATCH_SPAN_START_END (1)

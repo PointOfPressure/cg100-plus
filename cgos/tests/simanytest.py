@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Equation > Simultaneous (Any) (V210SIMANY, src/cas_any.c, x_eqx.c): 2 to 6 equations of any kind.
+"""Equation > Simultaneous (Curves) (V210SIMANY, src/cas_any.c, x_eqx.c): 2 to 6 equations of any kind.
 
 1. The engine on simanytest_cases.txt, whose answers don't come from CG100+: every solution is put back into the equations
    here, in Python; "that is all of them", "No Solution" and "Infinitely Many" are said only where they are true.
@@ -96,7 +96,7 @@ S = {
 }
 with ThreadPoolExecutor(8) as ex: R = dict(zip(S, ex.map(sim, S.values())))
 has = lambda k, *t: all(x in R[k][1] for x in t)
-check('the list has one entry for it', has('list', 'Simultaneous (Any)') and 'Curves' not in R['list'][1])
+check('the list has one entry for it', has('list', 'Simultaneous (Curves)'))
 check('the form starts with three rows', has('empty', 'Eq1:', 'Eq3:') and 'Eq4:' not in R['empty'][1])
 check('two filled: still three', 'Eq4:' not in R['two'][1])
 check('the third filled: a fourth comes', has('three', 'Eq4:') and 'Eq5:' not in R['three'][1], R['three'][1])

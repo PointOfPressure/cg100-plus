@@ -8,6 +8,7 @@
    nothing unknown left must then hold, which throws out the pairs that do not
    belong together. */
 #include "x_formula.h"
+#include "theme.h"
 #include "topbar.h"
 #include "coldstr.h"
 #include "printed.h"
@@ -2489,6 +2490,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
         bool lit = i == line && !edit;
         if(i == form->nf) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(lit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         uint16_t fg = lit ? OS_WHITE : OS_BLACK;

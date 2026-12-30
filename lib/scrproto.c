@@ -20,24 +20,21 @@ static uint8_t const check_packet[8] = { 0x16, 'C', 'A', 'L', '0', '0', 'D', '0'
 
 void scr_init(scr_t *s, uint8_t *room)
 {
-    uint8_t *packet = room + (4 - SCR_HEAD % 4) % 4;    /* (the rows are compared and copied by words) */
     memset(s, 0, sizeof *s);
-    s->packet = packet;
-    memset(packet, 0, SCR_PACKET);
-    memcpy(packet, "\x0BTYPZ2", 6);
-    hex(packet + 6, SCR_PIXELS, 8);
-    hex(packet + 14, SCR_H, 4);
-    hex(packet + 18, SCR_W, 4);
-    memcpy(packet + 22, "1RC2", 4);                     /* RGB565, the high byte first */
+    s->packet = room + 2;                               /* (its pixels on 4: they are compared and copied by words) */
+    s->slot[0] = room + 2 + SCR_PACKET + 2;             /* (26 + 2: on 4 again; 30 before a rectangle's: 2 more) */
+    s->slot[1] = s->slot[0] + SCR_SLOT;
+    memset(s->packet, 0, SCR_PACKET);
 }
 
 void scr_gone(scr_t *s)
 {
     s->state = SCR_OFF;
-    s->out = NULL;
-    s->out_n = 0;
-    s->pic = s->missed = s->known = false;
+    s->out = s->next = NULL;
+    s->out_n = s->next_n = 0;
+    s->pic = s->frozen = s->missed = s->known = false;
     s->in_n = 0;
+    s->era++;
 }
 
 void scr_configured(scr_t *s, uint32_t now)
@@ -57,8 +54,12 @@ void scr_taken(scr_t *s, uint32_t n, uint32_t now)
     s->out_n -= n;
     s->heard = now;
     if(!n || s->out_n) return;
-    if(s->pic) { s->pic = false; s->pics++; }
-    else s->asked = now;
+    if(!s->pic) { s->asked = now; return; }
+    s->pics++;
+    s->out = s->next;
+    s->out_n = s->next_n;
+    s->next_n = 0;
+    if(!s->out_n) s->pic = s->frozen = false;           /* (nothing is ever put after the whole picture) */
 }
 
 /* Its answer: 0x06, five characters (its version), the check sum. What else it sends means nothing to us */
@@ -88,46 +89,224 @@ void scr_tick(scr_t *s, uint32_t now)
     if(s->state != SCR_OFF && !s->missed && (int32_t)(now - s->heard) >= SCR_QUIET_MS) {
         /* the program was closed, in the middle of a picture perhaps: the rest is of no use to the next one */
         s->missed = true;
-        if(s->pic) { s->pic = false; s->out_n = 0; }
+        if(s->pic) { s->pic = s->frozen = false; s->out_n = s->next_n = 0; }
         s->whole = true;
+        s->era++;
     }
 }
 
-bool scr_room(scr_t const *s, uint32_t now)
+//--- What has changed ------------------------------------------------------------------
+
+#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define BE(w) (w)
+#else
+#define BE(w) __builtin_bswap32(w)
+#endif
+typedef uint32_t __attribute__((may_alias)) word_t;
+
+bool scr_room(scr_t const *s)
 {
-    return s->state == SCR_READY && !s->missed && !s->out_n && (!s->pics || (int32_t)(now - s->began) >= SCR_GAP_MS);
+    return s->state == SCR_READY && !s->missed && !s->frozen && !s->next_n && s->out_n <= SCR_SOON;
 }
 
 void scr_row(scr_t *s, int y, uint16_t const *px)
 {
-    uint8_t *d = s->packet + SCR_HEAD + y * SCR_W * 2;
+    word_t *d = (word_t *)(void *)(s->packet + SCR_HEAD + y * SCR_W * 2);
 #if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
-    uint16_t const *src = px;
+    word_t const *src = (word_t const *)(void const *)px;
 #else
-    uint16_t src[SCR_W];
-    for(int x = 0; x < SCR_W; x++) src[x] = (uint16_t)(px[x] << 8 | px[x] >> 8);
+    word_t row[SCR_W / 2], *src = row;
+    for(int x = 0; x < SCR_W / 2; x++) row[x] = BE((uint32_t)px[2 * x] << 16 | px[2 * x + 1]);
 #endif
-    if(!memcmp(d, src, SCR_W * 2)) return;
-    memcpy(d, src, SCR_W * 2);
-    uint8_t sum = 0;
-    for(int i = 0; i < SCR_W * 2; i++) sum += d[i];
-    s->row_sum[y] = sum;
-    s->changed = true;
+    uint32_t new = 0;
+    for(int t = 0; t < SCR_W / SCR_TW; t++, d += SCR_TW / 2, src += SCR_TW / 2) {
+        uint32_t diff = 0;
+        for(int i = 0; i < SCR_TW / 2; i++) diff |= d[i] ^ src[i];
+        if(!diff) continue;
+        new |= 1u << t;
+        for(int i = 0; i < SCR_TW / 2; i++) d[i] = src[i];
+    }
+    s->seen[y / SCR_TH] |= new;
 }
 
-bool scr_send(scr_t *s, uint32_t now)
+static int bits(uint32_t v)
 {
-    if(!s->changed && !s->whole) return false;
-    uint8_t sum = 0;
-    for(int i = 1; i < SCR_HEAD; i++) sum += s->packet[i];
-    for(int y = 0; y < SCR_H; y++) sum += s->row_sum[y];
-    hex(s->packet + SCR_PACKET - 2, (uint8_t)-sum, 2);
-    s->changed = s->whole = false;
-    s->began = now;
-    s->pic = true;
-    s->out = s->packet;
-    s->out_n = SCR_PACKET;
+    int n = 0;
+    for(; v; v &= v - 1) n++;
+    return n;
+}
+
+void scr_seen(scr_t *s, uint32_t now)
+{
+    int n = 0;
+    for(int r = 0; r < SCR_TROWS; r++) {
+        n += bits(s->seen[r]);
+        s->dirty[r] |= s->seen[r];
+        s->seen[r] = 0;
+    }
+    if(n <= (s->eight ? SCR_BIG8 : SCR_BIG)) return;
+    if(s->big && now - s->big < SCR_MOVING_MS) s->moving = true;
+    s->big = now | 1;                                   /* (0: never) */
+}
+
+static bool is_dirty(scr_t const *s)
+{
+    for(int r = 0; r < SCR_TROWS; r++) if(s->dirty[r]) return true;
+    return false;
+}
+
+static bool is_still(scr_t const *s, uint32_t now) { return (int32_t)(now - s->big) >= SCR_STILL_MS; }
+
+bool scr_due(scr_t const *s, uint32_t now) { return s->whole || is_dirty(s) || (s->eight && is_still(s, now)); }
+bool scr_wants(scr_t const *s) { return s->whole || s->pic || s->eight || is_dirty(s); }
+
+/* What Casio's program needs for a rectangle, in its rounds of 6 ms */
+static int rounds(int w, int h, bool eight)
+{
+    uint32_t n = (uint32_t)(w * h) * SCR_TW * SCR_TH;
+    n = eight ? n / 2 : n * 2;
+    return 2 + (int)((n + SCR_PHEAD + 2 + 4095) / 4096);
+}
+
+/* The next rectangle, in tiles: a row of them and those below it, as long as one packet is not slower than two */
+static bool pick(scr_t *s, int *px, int *py, int *pw, int *ph)
+{
+    int r = s->from;
+    for(int i = 0; i < SCR_TROWS && !s->dirty[r]; i++) r = r + 1 < SCR_TROWS ? r + 1 : 0;
+    if(!s->dirty[r]) return false;
+    int most = SCR_PIECE / (s->eight ? 1 : 4) / (SCR_TW * SCR_TH / 2);
+    int top = r, end = r + 1;
+    uint32_t all = s->dirty[r];
+#define LEFT(m) __builtin_ctz(m)
+#define WIDE(m) (32 - __builtin_clz(m) - __builtin_ctz(m))
+    for(int k = end; k < SCR_TROWS; k++) {
+        uint32_t m = s->dirty[k];
+        if(!m) continue;
+        uint32_t both = all | m;
+        if(WIDE(both) * (k + 1 - top) > most) break;
+        if(rounds(WIDE(both), k + 1 - top, s->eight) > rounds(WIDE(all), end - top, s->eight) + rounds(WIDE(m), 1, s->eight)) break;
+        all = both;
+        end = k + 1;
+    }
+    /* Two things far apart beside each other: one now and one later, if that is quicker */
+    int gap = 0, at = 0;
+    for(int x = LEFT(all), run = 0; x < LEFT(all) + WIDE(all); x++) {
+        run = all >> x & 1 ? 0 : run + 1;
+        if(run > gap) { gap = run; at = x + 1; }
+    }
+    if(gap) {
+        uint32_t left = all & ((1u << at) - 1), right = all & ~((1u << at) - 1);
+        if(rounds(WIDE(left), end - top, s->eight) + rounds(WIDE(right), end - top, s->eight) < rounds(WIDE(all), end - top, s->eight)) {
+            all = s->side ? right : left;
+            s->side = !s->side;
+        }
+    }
+    *px = LEFT(all); *pw = WIDE(all); *py = top; *ph = end - top;
+    uint32_t mask = ((1u << *pw) - 1) << *px;
+    bool rest = false;
+    for(int k = top; k < end; k++) rest |= (s->dirty[k] &= ~mask) != 0;
+    s->from = (uint8_t)(rest ? top : end < SCR_TROWS ? end : 0);        /* (all get their turn, also below something that never stops) */
     return true;
+}
+
+/* The sum of n words' bytes: only its last 8 bits count */
+static uint32_t add_up(word_t const *p, int n)
+{
+    uint32_t sum = 0;
+    while(n > 0) {
+        uint32_t two = 0;                               /* (two sums of 16 bits: room for 128 words) */
+        int k = n < 128 ? n : 128;
+        for(n -= k; k; k--) { uint32_t w = *p++; two += (w & 0x00FF00FF) + (w >> 8 & 0x00FF00FF); }
+        sum += two + (two >> 16);
+    }
+    return sum;
+}
+
+static int finish(uint8_t *p, int head, int n, uint32_t sum)
+{
+    for(int i = 1; i < head; i++) sum += p[i];
+    hex(p + head + n, (uint8_t)-sum, 2);
+    return head + n + 2;
+}
+
+static int whole_head(uint8_t *p, uint32_t n, char const *colours)
+{
+    memcpy(p, "\x0BTYPZ2", 6);
+    hex(p + 6, n, 8);
+    hex(p + 14, SCR_H, 4);
+    hex(p + 18, SCR_W, 4);
+    memcpy(p + 22, colours, 4);
+    return SCR_HEAD;
+}
+
+/* A rectangle's pixels: as they are, or four bits each, red 8, green 4, blue 2, whichever half they are in. Gives the sum */
+static uint32_t copy(scr_t const *s, uint8_t *to, int x, int y, int w, int h, bool eight)
+{
+    word_t *d = (word_t *)(void *)to;
+    int n = eight ? w / 8 : w / 2;
+    for(int j = y; j < y + h; j++) {
+        word_t const *p = (word_t const *)(void const *)(s->packet + SCR_HEAD + (j * SCR_W + x) * 2);
+        if(!eight) for(int i = 0; i < n; i++) *d++ = *p++;
+        else for(int i = 0; i < n; i++) {
+            uint32_t v = 0;
+            for(int k = 0; k < 4; k++) {
+                uint32_t two = BE(*p); p++;
+                v = v << 8 | (two >> 24 & 0x80) | (two >> 20 & 0x40) | (two >> 15 & 0x20) | (two >> 12 & 8) | (two >> 8 & 4) | (two >> 3 & 2);
+            }
+            *d++ = BE(v);
+        }
+    }
+    return add_up((word_t const *)(void const *)to, n * h);
+}
+
+bool scr_make(scr_t *s, uint32_t now)
+{
+    s->made_n = 0;
+    s->made_era = s->era;
+    if(s->moving && is_still(s, now)) s->moving = false;
+    if(s->whole || (s->eight && is_still(s, now))) {
+        int head = whole_head(s->packet, SCR_PIXELS, "1RC2");           /* RGB565, the high byte first */
+        s->made = s->packet;
+        s->made_n = (uint32_t)finish(s->packet, head, SCR_PIXELS, add_up((word_t const *)(void const *)(s->packet + head), SCR_PIXELS / 4));
+        memset(s->dirty, 0, sizeof s->dirty);
+        s->eight = s->moving = false;
+        return true;
+    }
+    int x, y, w, h;
+    if(s->moving && !s->eight) {
+        uint8_t *p = s->slot[s->turn] + 2;              /* the colours change only with a whole picture */
+        int head = whole_head(p, SCR_PIECE, "1RC3");
+        s->eight = true;
+        memset(s->dirty, 0, sizeof s->dirty);
+        s->made = p;
+        s->made_n = (uint32_t)finish(p, head, SCR_PIECE, copy(s, p + head, 0, 0, SCR_W, SCR_H, true));
+        return true;
+    }
+    if(!pick(s, &x, &y, &w, &h)) return false;
+    x *= SCR_TW; w *= SCR_TW; y *= SCR_TH; h *= SCR_TH;
+    int n = s->eight ? w * h / 2 : w * h * 2;
+    uint8_t *p = s->slot[s->turn] + 2;
+    memcpy(p, "\x0BTYPB1", 6);
+    hex(p + 6, (uint32_t)n, 8);
+    hex(p + 14, (uint32_t)x, 4);
+    hex(p + 18, (uint32_t)y, 4);
+    hex(p + 22, (uint32_t)w, 4);
+    hex(p + 26, (uint32_t)h, 4);
+    s->made = p;
+    s->made_n = (uint32_t)finish(p, SCR_PHEAD, n, copy(s, p + SCR_PHEAD, x, y, w, h, s->eight));
+    return true;
+}
+
+void scr_go(scr_t *s)
+{
+    /* (it started from the beginning meanwhile: the whole picture is asked for already) */
+    if(!s->made_n || s->made_era != s->era || s->state != SCR_READY || s->missed) return;
+    if(s->made == s->packet) { s->whole = false; s->frozen = true; }
+    else s->turn ^= 1;
+    if(s->out_n) { s->next = s->made; s->next_n = s->made_n; }
+    else { s->out = s->made; s->out_n = s->made_n; }
+    s->pic = true;
+    s->made_n = 0;
 }
 
 //--- The drive's commands --------------------------------------------------------------

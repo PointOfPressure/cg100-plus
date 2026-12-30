@@ -184,7 +184,7 @@ def texts(err):
 
 ROW = 'TAN DOWN DOWN DOWN DOWN DOWN OK UP'      # V110FIXES: System, Power Properties, Start in CG100+ (On, Off: a list)
 jobs = {
-    'row': (ROW, {}), 'ok': (ROW + ' OK 1', {}), 'ns1': (ROW + ' OK 1', {'SIM_NOSTART': '1'}),
+    'row': (ROW, {}), 'nsrow': (ROW, {'SIM_NOSTART': '1'}), 'ok': (ROW + ' OK 1', {}), 'ns1': (ROW + ' OK 1', {'SIM_NOSTART': '1'}),
     'ns2': (ROW + ' OK 1', {'SIM_NOSTART': '2'}), 'ns1b': (ROW + ' OK 1 EXE', {'SIM_NOSTART': '1'}),
     'tour': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP OK DOWN DOWN DOWN DOWN OK', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
     'tourb': ('RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT UP OK DOWN DOWN DOWN DOWN OK EXE', {'SIM_ONBOARD': '1', 'SIM_NOSTART': '1'}),
@@ -199,7 +199,7 @@ t = texts(S['ns1'][1])
 check('sim: SIM_NOSTART=1 (no start hook): OK on Start in CG100+ says so', t[-2:] == MSG1, t[-3:])
 t = texts(S['ns2'][1])
 check('sim: SIM_NOSTART=2 (an older loader): its own reason', t[-2:] == MSG2, t[-3:])
-check('sim: ... any key closes it and the switch is still Off (the screen as before OK)', S['ns1b'][0] == S['row'][0])
+check('sim: ... any key closes it and the switch is still Off (the screen as before OK)', S['ns1b'][0] == S['nsrow'][0])      # (greyed: it can't be On)
 check('sim: with the start hook: OK turns it On, no message', S['ok'][0] != S['row'][0]
       and not any(m in texts(S['ok'][1]) for m in MSG1 + MSG2))
 t = texts(S['tour'][1])

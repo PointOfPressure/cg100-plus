@@ -44,6 +44,8 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SIM = os.path.join(HERE, '..', 'sim', 'build', 'sim')
 REF = os.path.join(HERE, 'batlog_ref')
 BIN = os.path.expanduser('~/dev/cg100/bin/batlog')
+if not os.path.exists(BIN):         # (no installed copy here: the repo's own, the same file)
+    BIN = os.path.join(HERE, '..', 'tools', 'batlog.py')
 CU = os.path.expanduser('~/dev/cu-loader')
 VERB = '-v' in sys.argv
 RECORD = '--record' in sys.argv

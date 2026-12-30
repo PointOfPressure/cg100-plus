@@ -110,7 +110,7 @@ CASES = [
     # V101WORK: x^4-10x^2+1 is a quadratic in x^2 with Working of CG100+'s own now (giac not asked, the same roots);
     # giac's exact polynomial roots are checked on a quartic with no A-level method (CG100+ alone: decimals)
     ('solve-x4-10x2p1', cmd('SOLVE') + 'XTT POW 4 RIGHT MINUS 1 0 XTT SQUARE PLUS 1' + EQ + '0 EXE', False,
-     '+-sqrt2 +-sqrt3, exact (CG100+: Let U = x^2), TOOLS: Working'),
+     '+-sqrt2 +-sqrt3, exact (CG100+: Let U = x^2)'),
     ('solve-x4-4x3', cmd('SOLVE') + 'XTT POW 4 RIGHT MINUS 4 XTT POW 3 RIGHT PLUS 2 XTT SQUARE PLUS 4 XTT MINUS 1' + EQ + '0 EXE', True,
      "1 +- sqrt(2 +- sqrt 2), giac's exact roots, not decimals"),
     ('solve-x4pxp1', cmd('SOLVE') + 'XTT POW 4 RIGHT PLUS XTT PLUS 1' + EQ + '0 EXE', True, 'No Real Roots'),

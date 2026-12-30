@@ -136,12 +136,15 @@ if __name__ == '__main__':
         if C.PNG: open('%s/%02d-%s.ppm' % (C.PNG, i, re.sub(r'\W+', '-', name)), 'wb').write(ppm)
     if not C.ONLY:
         by_hand()
-        for (w, row, at), (rc, text, _, _) in zip(SEARCH, sg):
+        def found(text):        # (from the search's own line on: HOME behind it writes "Periodic Table" with letters)
             t = [x.strip() for x in text.split(' | ')]
+            return t[max([i for i, x in enumerate(t) if x.startswith('Search')], default=0):]
+        for (w, row, at), (rc, text, _, _) in zip(SEARCH, sg):
+            t = found(text)
             print(w, t[:9]) if C.VERB else None
             check('8 ' + w, any(row in x for x in t[1:at + 2]), t[:9])
         for w, (rc, text, _, _) in zip(FORM_FIRST, sg[len(SEARCH):]):
-            t = [x.strip() for x in text.split(' | ')]
+            t = found(text)
             print(w, t[:9]) if C.VERB else None
             check('8 %s: no typed command first' % w, len(t) > 2 and '(' not in t[1], t[:9])
         # + off: Casio's own

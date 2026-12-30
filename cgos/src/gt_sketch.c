@@ -144,9 +144,11 @@ static void draw_one(sketch_t const *s)
     }
 }
 
+bool gt_sketch_off;             /* EACT3: a card of eActivity: not what is sketched in the app */
 bool gt_sketch_any(void) { return nsk > 0; }
 void gt_sketch_draw(void)
 {
+    if(gt_sketch_off) return;
     for(int i = 0; i < nsk; i++) draw_one(&sk[i]);
 }
 
@@ -374,27 +376,17 @@ static double snap(double v)
     if(short_frac(v, &p, &q) && fabs(v - (double)p / q) < 1e-9 * (1 + fabs(v))) return (double)p / q;
     return v;
 }
+static double eqx;
+static bool eq_at(double y, double *v) { bool ok; *v = eqF(eqx, y, &ok); return ok; }
 static int eq_points(int fi, double x, double *ys, int max)
 {
     if(!eq_text(fi)) return 0;
-    bool ok[5];
-    double Yv[5] = { 0, 1, -1, 2, 0.5 }, f[5];
-    bool all = true;
-    for(int i = 0; i < 5; i++) { f[i] = eqF(x, Yv[i], &ok[i]); all = all && ok[i]; }
-    if(all) {
-        double a = (f[1] + f[2]) / 2 - f[0], b = (f[1] - f[2]) / 2, c = f[0];
-        double s = 1e-9 * (fabs(a) + fabs(b) + fabs(c) + 1);
-        if(fabs(4 * a + 2 * b + c - f[3]) < s * 8 && fabs(a / 4 + b / 2 + c - f[4]) < s * 8) {
-            int n = 0;
-            if(fabs(a) < s) { if(fabs(b) > s) ys[n++] = snap(-c / b); return n; }
-            double d = b * b - 4 * a * c;
-            if(d < -1e-12 * (b * b + fabs(4 * a * c))) return 0;
-            if(d <= 1e-12 * (b * b + fabs(4 * a * c))) { ys[n++] = snap(-b / (2 * a)); return n; }
-            double r1 = (-b + sqrt(d)) / (2 * a), r2 = (-b - sqrt(d)) / (2 * a);
-            ys[n++] = snap(fmax(r1, r2));
-            if(max > 1) ys[n++] = snap(fmin(r1, r2));
-            return n;
-        }
+    eqx = x;
+    double q[2];
+    int const nq = gt_quad_ys(eq_at, q);
+    if(nq >= 0) {
+        for(int i = 0; i < nq && i < max; i++) ys[i] = snap(q[i]);
+        return nq < max ? nq : max;
     }
     int n = 0;
     bool okp = false;

@@ -17,7 +17,7 @@ VERB = '-v' in sys.argv
 ONLY = [a for a in sys.argv[1:] if not a.startswith('-')]
 SYM = 'CATALOG UP EXE UP EXE'
 NAMED = {}
-for a, b in {'LT': SYM + ' DOWN' * 5 + ' EXE', 'GT': SYM + ' DOWN' * 6 + ' EXE', 'LB': 'CATALOG UP OK UP OK 3', 'RB': 'CATALOG UP OK UP OK 4', 'I': 'SHIFT 9'}.items(): NAMED[a] = b
+for a, b in {'LT': SYM + ' DOWN' * 5 + ' EXE', 'GT': SYM + ' DOWN' * 6 + ' EXE', 'LB': 'SHIFT 6', 'RB': 'SHIFT MUL', 'I': 'SHIFT 9'}.items(): NAMED[a] = b
 K['['], K[']'] = 'SHIFT 4', 'SHIFT 5'
 NAME = {'Fa': 'Factorise', 'Ex': 'Expand', 'S0': 'Solve = 0', 'So': 'Solve', 'Tr': 'Trig Equation: From, To', 'Cs': 'Complete the Square', 'Di': 'Differentiate', 'In': 'Integrate', 'Sp': 'Stationary Points', 'Pf': 'Partial Fractions', 'Si': 'Simplify', 'Rf': 'R Form', 'Bi': 'Binomial Expansion', 'Lo': 'Combine Logs', 'Ra': 'Rationalise', 'Sy': 'Solve for y', 'Im': 'dy/dx', 'Ci': 'Centre and Radius', 'Dr': 'Draw', 'Pr': 'Prime Factors', 'De': 'Decimal', 'Xf': 'Exact Form', 'Mi': 'Mixed Number', 'Sf': 'Standard Form', 'dt': 'Determinant', 'iv': 'Inverse', 'tp': 'Transpose', 'mg': 'Magnitude', 'uv': 'Unit Vector', 'me': 'Mean', 'sd': 'Standard Deviation', 'md': 'Median', 'su': 'Sum', 'mo': 'Modulus', 'ar': 'Argument', 'co': 'Conjugate', 'wk': 'Show Working'}
 WORDS = {v: k for k, v in NAME.items()}

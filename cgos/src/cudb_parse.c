@@ -12,7 +12,7 @@ static int low(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
 int cudb_char_len(char const *s)
 {
     uint8_t c = (uint8_t)s[0];
-    return (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[1] ? 2 : 1;     /* (E8: ours, osfont.c) */
+    return (c == 0x7f || (c >= 0xe5 && c <= 0xe9)) && s[1] ? 2 : 1;     /* (E8, E9: ours, osfont.c) */
 }
 void cudb_chop(char *s)
 {

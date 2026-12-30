@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """tpl1test: the Equation app's extra types (TPL1, src/x_eqx.c): Trig Solve,
-Simultaneous (Any), Circle (3 points / equation), Numerical Methods (sign
+Simultaneous (Curves), Circle (3 points / equation), Numerical Methods (sign
 change, Newton-Raphson, fixed point, trapezium rule).
 
 Each screen's frame against tpl1test_frames.txt (every frame was looked at;

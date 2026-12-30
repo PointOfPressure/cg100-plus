@@ -36,7 +36,7 @@ def run(before, key, wait=4000, more=()):
     return t[-1] if t else 0, o
 
 
-MY = keys('SQRT DOWN DOWN OK', 900)
+MY = keys('CATALOG 7 MINUS OK', 900)
 IN = MY
 shot = lambda n: 'shot=%s/%s.png' % (A.WORK, n)
 t, o = run(IN, 'OK', more=[shot('open')])

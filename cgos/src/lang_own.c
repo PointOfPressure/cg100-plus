@@ -13,6 +13,8 @@
    No file: these texts stay in English, and choosing the language says so (sysapp.c). */
 #include "lang.h"
 #include "unlz.h"
+#include "os.h"
+#include "subject.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,9 +49,11 @@ static uint8_t *load(char const *name, int *n)
 }
 #else
 #include "cg.h"
+#include "parts.h"
 static uint8_t *load(char const *name, int *n)
 {
     uint8_t h[12] __attribute__((aligned(4)));
+    name = part_path(name, "CGLANG_1");
     if(file_read_part(name, 0, h, sizeof h) != (int)sizeof h || memcmp(h, "CGPARTS\1", 8)) return NULL;
     *n = (int)be(h + 8);
     if(*n < AT + HEAD || *n > 1 << 20) return NULL;
@@ -73,7 +77,8 @@ static void drop(void)
     for(int i = 0; i < KEPT; i++) { free(kept[i].t); kept[i].t = NULL; }
 }
 
-static char const *const names[LANG_COUNT] = { NULL, "CGLANGFR.CGP", "CGLANGES.CGP", "CGLANGPT.CGP", "CGLANGIT.CGP", "CGLANGNL.CGP" };
+static char const *const names[LANG_COUNT] = { NULL, ".CGLANGFR.CGP", ".CGLANGES.CGP", ".CGLANGPT.CGP", ".CGLANGIT.CGP", ".CGLANGNL.CGP",
+    ".CGLANGVI.CGP" };
 bool lang_own_load(int l)
 {
     int n = 0;
@@ -212,9 +217,10 @@ static bool match(char const *p, char const *s, char const *end, char const **at
                 s += l;
                 continue;
             }
-            if(!*p) { len[n] = (int)(end - s); return end > s; }
-            for(char const *e = s; e < end; e++) {              /* (the shortest first, on whole characters) */
-                if((*e == '\xe5' || *e == '\xe6' || *e == '\xe7' || *e == '\x7f') && e + 1 < end) e++;
+            /* (never over a line's end: "The values don't agree\nHarmonic would be 1.33" is two texts, not one with a long name) */
+            if(!*p) { len[n] = (int)(end - s); return end > s && !memchr(s, '\n', (size_t)(end - s)); }
+            for(char const *e = s; e < end && *e != '\n'; e++) {         /* (the shortest first, on whole characters) */
+                if((*e == '\xe5' || *e == '\xe6' || *e == '\xe7' || *e == '\xe9' || *e == '\x7f') && e + 1 < end) e++;
                 len[n] = (int)(e + 1 - s);
                 if((e[1] == *p || *p == '%') && match(p, e + 1, end, at, len, n + 1)) return true;
             }
@@ -393,7 +399,7 @@ static char const *labelled(char const *en, int n, int lang)
                 w4 = 0;
                 if(!*p) break;
             }
-            if(words >= 3) return NULL;
+            if(words >= (lang == LANG_VI ? 1 : 3)) return NULL;
         }
         snprintf(o + at, (size_t)(OUT - at), "%s", s ? s : r);
         return o;
@@ -404,17 +410,17 @@ static char const *labelled(char const *en, int n, int lang)
 /* Maths with small words between its parts ("x = 2 or x = 5", "At t=0: x = 4", ", so B = -1"): there are as many of these
    as there are answers, so the words are translated one by one, when there is no other word in the text */
 static char const *const joins[][LANG_COUNT] = {        /* (accents and the like as Casio codes them) */
-    { "or", "ou", "o", "ou", "o", "of" }, { "and", "et", "y", "e", "e", "en" },
-    { "so", "donc", "as\xe6\x0e que", "logo", "quindi", "dus" }, { "So", "Donc", "As\xe6\x0e que", "Logo", "Quindi", "Dus" },
-    { "at", "en", "en", "em", "in", "bij" }, { "At", "En", "En", "Em", "In", "Bij" },
-    { "as", "quand", "cuando", "quando", "quando", "als" }, { "As", "Quand", "Cuando", "Quando", "Quando", "Als" },
-    { "to", "\xe6\x01", "a", "a", "a", "tot" }, { "To", "\xe5\x01", "Hasta", "At\xe6\x0a", "A", "Tot" },
-    { "in", "dans", "en", "em", "in", "in" }, { "is", "est", "es", "\xe6\x0a", "\xe6\x09", "is" },
-    { "if", "si", "si", "se", "se", "als" }, { "for", "pour", "para", "para", "per", "voor" }, { "For", "Pour", "Para", "Para", "Per", "Voor" },
-    { "On", "Pour", "Para", "Para", "Per", "Voor" }, { "of", "de", "de", "de", "di", "van" },
-    { "by", "par", "por", "por", "per", "door" }, { "By", "Par", "Por", "Por", "Per", "Door" },
-    { "from", "de", "de", "de", "da", "van" }, { "with", "avec", "con", "com", "con", "met" }, { "but", "mais", "pero", "mas", "ma", "maar" },
-    { "then", "alors", "entonces", "ent\xe6\x04o", "allora", "dan" }, { "e.g.", "par ex.", "p. ej.", "p. ex.", "es.", "bijv." },
+    { "or", "ou", "o", "ou", "o", "of", "ho\xe9\x8e" "c" }, { "and", "et", "y", "e", "e", "en", "v\xe6\x01" },
+    { "so", "donc", "as\xe6\x0e que", "logo", "quindi", "dus", "n\xe6\x0bn" }, { "So", "Donc", "As\xe6\x0e que", "Logo", "Quindi", "Dus", "N\xe6\x0bn" },
+    { "at", "en", "en", "em", "in", "bij", "t\xe9\x82i" }, { "At", "En", "En", "Em", "In", "Bij", "T\xe9\x82i" },
+    { "as", "quand", "cuando", "quando", "quando", "als", "khi" }, { "As", "Quand", "Cuando", "Quando", "Quando", "Als", "Khi" },
+    { "to", "\xe6\x01", "a", "a", "a", "tot", "\xe9\xe6\xe9\xa2n" }, { "To", "\xe5\x01", "Hasta", "At\xe6\x0a", "A", "Tot", "\xe5\x11\xe9\xa2n" },
+    { "in", "dans", "en", "em", "in", "in", "trong" }, { "is", "est", "es", "\xe6\x0a", "\xe6\x09", "is", "l\xe6\x01" },
+    { "if", "si", "si", "se", "se", "als", "n\xe9\xa2u" }, { "for", "pour", "para", "para", "per", "voor", "v\xe9\xc2i" }, { "For", "Pour", "Para", "Para", "Per", "Voor", "V\xe9\xc2i" },
+    { "On", "Pour", "Para", "Para", "Per", "Voor", "Tr\xe6\x0bn" }, { "of", "de", "de", "de", "di", "van", "c\xe9\xca" "a" },
+    { "by", "par", "por", "por", "per", "door", "b\xe9\xc4i" }, { "By", "Par", "Por", "Por", "Per", "Door", "B\xe9\xc4i" },
+    { "from", "de", "de", "de", "da", "van", "t\xe9\xd2" }, { "with", "avec", "con", "com", "con", "met", "v\xe9\xc2i" }, { "but", "mais", "pero", "mas", "ma", "maar", "nh\xe9\xd0ng" },
+    { "then", "alors", "entonces", "ent\xe6\x04o", "allora", "dan", "th\xe6\x0d" }, { "e.g.", "par ex.", "p. ej.", "p. ex.", "es.", "bijv.", "VD" },
 };
 static bool letter(char c) { return (c | 32) >= 'a' && (c | 32) <= 'z'; }
 /* the join that s begins with (after prev), -1: none; *l: the letters there */
@@ -442,23 +448,33 @@ bool lang_joins(char const *s)
     int any = 0, l;
     for(int i = 0; s[i]; i += l ? l : 1) {
         char c = s[i];
-        if((c == '\xe5' || c == '\xe6' || c == '\xe7' || c == '\xe8' || c == '\x7f') && s[i + 1]) { l = 2; continue; }
+        if((c == '\xe5' || c == '\xe6' || c == '\xe7' || c == '\xe8' || c == '\xe9' || c == '\x7f') && s[i + 1]) { l = 2; continue; }
         if(join_at(s + i, i ? s[i - 1] : 0, &l) >= 0) { any += i > 0 || s[l]; continue; }
         if(l > 2 && !maths_name(s + i, l)) return false;
         if(l == 2) for(char const *w = "it no do be an up my we "; *w; w += 3) if((s[i] | 32) == w[0] && (s[i + 1] | 32) == w[1]) return false;
     }
     return any > 0;
 }
+/* V200VI: Vietnamese letters: a text that is translated already ("... như toàn" has English's "to" in it) */
+static bool in_viet(char const *s)
+{
+    for(; *s; s++) {
+        uint8_t c = (uint8_t)*s, d = (uint8_t)s[1];
+        if(c == 0xE9 || ((c == 0xE5 || c == 0xE6) && d >= 1 && d <= 0x20)) return true;
+        if(((c >= 0xE5 && c <= 0xE9) || c == 0x7F) && d) s++;
+    }
+    return false;
+}
 static char const *joined(char const *s, int lang)
 {
-    if(!lang_joins(s)) return NULL;
+    if(!lang_joins(s) || (lang == LANG_VI && in_viet(s))) return NULL;
     char *o = out();
     int k = 0, l;
     if(!o) return NULL;
     for(int i = 0; s[i] && k < OUT - 16; i += l) {
         char c = s[i];
         int j = -1;
-        if((c == '\xe5' || c == '\xe6' || c == '\xe7' || c == '\xe8' || c == '\x7f') && s[i + 1]) l = 2;
+        if((c == '\xe5' || c == '\xe6' || c == '\xe7' || c == '\xe8' || c == '\xe9' || c == '\x7f') && s[i + 1]) l = 2;
         else if((j = join_at(s + i, i ? s[i - 1] : 0, &l)) < 0 && !l) l = 1;
         char const *t = j < 0 ? s + i : joins[j][lang];
         int n = j < 0 ? l : (int)strlen(t);
@@ -470,11 +486,36 @@ static char const *joined(char const *s, int lang)
     return o;
 }
 
+/* V200VI: one English word, two in Vietnamese ("Degree" of an angle, of a polynomial): a line "Degree (@equation)" in lang/vi.tsv is what it
+   is in that app, "(@set)" in the settings, "(@cat)" in the Catalog, "(@home)" on HOME, "(@physics)" in that subject. (Casio's languages have this from the OS's table) */
+static char const *sense(char const *en, int n)
+{
+    static char const *const app[] = { "calc", "equation", "dist", "stat", "gt", "numineq", "recur", "conic", "g3d", "dyna", "sheet", "db", "python",
+        "basen", "fin", "geom", "probsim", "memory", "system" };
+    static char const *const subject[NSJ] = { "maths", "further", "biology", "chemistry", "physics", "computing", "gcse" };
+    int end = n, a = os_cur_app, sj = os_cur_subject;
+    while(end > 2 && strchr(" :.,=", en[end - 1])) end--;
+    if(end > 26 || (*en >= '0' && *en <= '9')) return NULL;
+    char const *at = lang_page == LANG_SETTINGS ? "set" : lang_page != LANG_APP ? "cat" : sj >= 0 && sj < NSJ ? subject[sj] : a < 0 ? "home" : a < (int)(sizeof app / sizeof *app) ? app[a] : NULL;
+    char key[48], *o;
+    if(!at || !(o = out())) return NULL;
+    snprintf(key, sizeof key, "%.26s", en);
+    snprintf(key + end, sizeof key - (size_t)end, " (@%s)", at);
+    int k = whole(key, (int)strlen(key), o, OUT);
+    if(k < 0) return NULL;
+    snprintf(o + k, (size_t)(OUT - k), "%s", en + end);
+    return o;
+}
+
+char const *lang_sense(char const *en) { return pack && lang_cur == LANG_VI ? sense(en, (int)strlen(en)) : NULL; }
+
 char const *lang_own(char const *en, int lang)
 {
     if(!pack) return NULL;
     int n = (int)strlen(en);
     if(n < 2) return NULL;
+    char const *other = lang == LANG_VI ? sense(en, n) : NULL;
+    if(other) return other;
     uint32_t h = SEED;
     for(int i = 0; i < n; i++) h = step(h, en[i]);
     if(!asked) asked = calloc(ASKED, sizeof *asked);

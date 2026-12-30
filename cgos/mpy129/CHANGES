@@ -18,17 +18,24 @@ so that a script written for Casio's Python prints the same here (tests/pycmptes
   py/modmath.c       + mathmore.h: gcd, lcm, comb, perm, prod, fsum, hypot, dist, cbrt
   extmod/modrandom.c + randmore.h: shuffle, sample, choices, gauss, normalvariate
   extmod/modre.c     re.split() and findall()
+  extmod/modjson.c   not here: it read "[1 2]" and wrote {1: 2}; modjson.c and pylib/json.py instead, as CPython's json
+  extmod/modtime.c   localtime() has tm_year... by name too (modtime_cg.h), and sleep() of a negative number is an error
+  py/obj.c           mp_obj_get_array() takes a namedtuple too (mktime(localtime()))
   py/objlist.c       sort() is a stable merge sort: equal ones keep their order, and a list in order already is quick
   py/mpprint.c objstr.c  "{:,}" and "{:_}" of a decimal
   py/modbuiltins.c   round() asks an object's __round__ (Fraction)
   lib/re1.5/         {n} {n,} {n,m} in a pattern; jumps of two bytes, so a long pattern is no longer "too complex"
+  py/persistentcode.c  not here: it trusts the file. mpyload.c reads .mpy files instead, and checks every function's bytecode
+                     before anything runs. Only bytecode, of .mpy version 6 (mpy-cross 1.19 on)
+  py/modbuiltins.c objtype.c objcell.c obj.h   making a class looks before it writes to __class__'s cell, and super() before it
+                     uses its class (for bytecode that isn't from the compiler)
   py/builtinimport.c numpy is asked for when no file and no module has the name (mpy129_extra() in port.c); numpy.linalg as a package's own
   py/runtime.c objlist.c modbuiltins.c   an array's side of 1 < a, 2 * a, [1, 2] + a, l += a and round(a); numpy's methods on plain numbers, while it is there
   AC stops what runs for long inside one call (mpy129_work() in port.c), and what is too deep for the scripts' stack is an
   error: py/compile.c objlist.c objstr.c mpprint.c mpz.c obj.c objtuple.c runtime.c, extmod/modre.c
 port.c (the start, a line run, the clock, the Shell as sys.stdout), modfiles.c (open(), os, os.path), modcasioplot.c,
-modnumworks.c (kandinsky and ion, as NumWorks' Python has them), mathmore.h, randmore.h, mpconfigport.h, mphalport.h, modtime_cg.h, mpy129.h: CG100+'s own.
-pylib/: CG100+'s own modules written in Python: statistics, datetime, itertools, functools, string, fractions. pylib.c is
+modjson.c, mpyload.c, modnumworks.c (kandinsky and ion, as NumWorks' Python has them), mathmore.h, randmore.h, mpconfigport.h, mphalport.h, modtime_cg.h, mpy129.h: CG100+'s own.
+pylib/: CG100+'s own modules written in Python: statistics, datetime, itertools, functools, string, fractions, json. pylib.c is
 made from them by cgos/tools/mkpylib.py (run it after a change).
 npwords.c: numpy's words for CATALOG. numpy itself is CG100+'s own code, in cgos/numpy, compiled with this interpreter's headers.
 genhdr/ and rename.h: made by cgos/tools/mkmpy129.py (run it after a change to a .c or a switch here). rename.h gives

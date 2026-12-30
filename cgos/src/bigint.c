@@ -772,3 +772,215 @@ void bi_sci(char const *s, char *out, int size)
     int k = (int)strlen(out);
     for(char const *q = e; *q && k + 3 <= size; q++) { out[k++] = (char)0xE5; out[k++] = (char)(0xC0 + *q - '0'); out[k] = 0; }
 }
+
+//--- Prime factors (FORMAT > Prime Factorization on a number past Casio's 999999999) ---
+
+/* a mod f (below 10^9), a stays as it is: div_limbs() without the quotient */
+static uint32_t mod_small(big_t const *a, uint32_t by)
+{
+    int b = 31 - __builtin_clz(by);
+    uint32_t inv = (uint32_t)((1ull << (31 + b)) / by), r = 0;
+    for(int i = a->n; --i >= 0; ) {
+        uint64_t c = (uint64_t)r * BASE + a->d[i];
+        r = (uint32_t)c - (uint32_t)((uint64_t)(uint32_t)(c >> b) * inv >> 31) * by;
+        while(r >= by) r -= by;
+    }
+    tick(a->n + 8);
+    return r;
+}
+
+/* arithmetic mod an odd m < 2^63, in Montgomery's form (no 128-bit type on the calculator) */
+static uint64_t mg_m, mg_i, mg_r2;      /* m, -1/m mod 2^64, 2^128 mod m */
+
+static void mul64(uint64_t a, uint64_t b, uint64_t *hi, uint64_t *lo)
+{
+    uint64_t al = (uint32_t)a, ah = a >> 32, bl = (uint32_t)b, bh = b >> 32;
+    uint64_t ll = al * bl, lh = al * bh, hl = ah * bl, mid = (ll >> 32) + (uint32_t)lh + (uint32_t)hl;
+    *lo = (mid << 32) | (uint32_t)ll;
+    *hi = ah * bh + (lh >> 32) + (hl >> 32) + (mid >> 32);
+}
+static uint64_t mg_mul(uint64_t a, uint64_t b)
+{
+    uint64_t hi, lo, h2, l2;
+    mul64(a, b, &hi, &lo);
+    mul64(lo * mg_i, mg_m, &h2, &l2);
+    uint64_t r = hi + h2 + (lo != 0);
+    return r >= mg_m ? r - mg_m : r;
+}
+static void mg_set(uint64_t m)
+{
+    mg_m = m;
+    uint64_t inv = m;
+    for(int i = 0; i < 5; i++) inv *= 2 - m * inv;
+    mg_i = -inv;
+    uint64_t r = 1;
+    for(int i = 0; i < 128; i++) { r <<= 1; if(r >= m) r -= m; }
+    mg_r2 = r;
+}
+/* n odd, above the trial divisors' square */
+static bool prime64(uint64_t n)
+{
+    static uint8_t const base[12] = { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 };     /* (enough below 2^64) */
+    mg_set(n);
+    uint64_t one = mg_mul(1, mg_r2), m1 = n - one, d = n - 1;
+    int s = 0;
+    while(!(d & 1)) { d >>= 1; s++; }
+    for(int i = 0; i < 12; i++) {
+        uint64_t b = mg_mul(base[i], mg_r2), x = one;
+        for(uint64_t e = d; e; e >>= 1) { if(e & 1) x = mg_mul(x, b); b = mg_mul(b, b); }
+        if(x == one || x == m1) continue;
+        int k = 1;
+        for(; k < s; k++) { x = mg_mul(x, x); if(x == m1) break; }
+        if(k >= s) return false;
+    }
+    return true;
+}
+/* Stein's: shifts and subtractions, as there is no 64-bit division. b is odd */
+static uint64_t gcd_odd(uint64_t a, uint64_t b)
+{
+    if(!a) return b;
+    while(1) {
+        while(!(a & 1)) a >>= 1;
+        if(a == b) return a;
+        if(a < b) { uint64_t t = a; a = b; b = t; }
+        a -= b;
+    }
+}
+/* a factor of the odd composite n (Pollard's rho, Brent's form); 0: AC */
+static uint64_t rho(uint64_t n)
+{
+    mg_set(n);
+    for(uint64_t c = 1; ; c++) {
+        uint64_t y = 2, x = y, q = mg_mul(1, mg_r2), g = 1, ys = y;
+        for(int r = 1; g == 1; r *= 2) {
+            x = y;
+            for(int i = 0; i < r; i++) { y = mg_mul(y, y) + c; if(y >= n) y -= n; }
+            tick(4 * r);
+            for(int k = 0; k < r && g == 1; k += 64) {
+                ys = y;
+                for(int i = 0; i < 64 && i < r - k; i++) {
+                    y = mg_mul(y, y) + c; if(y >= n) y -= n;
+                    q = mg_mul(q, x > y ? x - y : y - x);
+                }
+                g = gcd_odd(q, n);
+                tick(1000);
+                if(fail) return 0;
+            }
+        }
+        if(g == n)
+            do {
+                ys = mg_mul(ys, ys) + c; if(ys >= n) ys -= n;
+                g = gcd_odd(x > ys ? x - ys : ys - x, n);
+            } while(g == 1);
+        if(g != n) return g;
+    }
+}
+
+/* Is a (odd, no small factor) a prime? Miller and Rabin's test with 12 bases: certain below 3x10^23, and
+   no known number fools it above */
+static bool prime_big(big_t const *a)
+{
+    static uint8_t const base[12] = { 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37 };
+    int at = top, s = 0;
+    bool ok = true;
+    rat_t r = rtmp(), b = rtmp(), e = rtmp(), m = rtmp();
+    big_t *m1 = tmp(), *one = tmp();
+    set_u(one, 1);
+    sub_abs(m1, a, one); m1->neg = 0; trim(m1);
+    copy(e.n, m1);
+    while(e.n->n && !(e.n->d[0] & 1)) { div_small(e.n, 2); s++; }
+    for(int i = 0; i < 12 && ok && !fail; i++) {
+        set_u(b.n, base[i]); copy(m.n, a);
+        mod_exp(r, b, e, m);
+        if(is_one(r.n) || !cmp_abs(r.n, m1)) continue;
+        int k = 1;
+        for(; k < s && !fail; k++) { mul(r.n, r.n, r.n); divide(NULL, r.n, r.n, a); if(!cmp_abs(r.n, m1)) break; }
+        if(k >= s) ok = false;
+    }
+    top = at;
+    return ok && !fail;
+}
+
+typedef struct { char *s; int n, cap; } out_t;
+static void put(out_t *o, char const *f, int k)
+{
+    int l = (int)strlen(f);
+    if(o->n + l + 16 > o->cap) {
+        char *t = realloc(o->s, o->n + l + 256);
+        if(!t) { fail = 1; return; }
+        o->s = t; o->cap = o->n + l + 256;
+    }
+    if(o->n) o->s[o->n++] = (char)0xA9;
+    memcpy(o->s + o->n, f, l);
+    o->n += l;
+    if(k > 1) {
+        char e[12];
+        snprintf(e, sizeof e, "%d", k);
+        for(char const *q = e; *q; q++) { o->s[o->n++] = (char)0xE5; o->s[o->n++] = (char)(0xC0 + *q - '0'); }
+    }
+    o->s[o->n] = 0;
+}
+static void put_big(out_t *o, big_t const *a, int k)
+{
+    char *t = text(a);
+    if(t) put(o, t, k);
+    else fail = 1;
+    free(t);
+}
+
+#define TRIAL 60000                     /* the trial divisors: what is left of a shorter number is split below */
+
+char *bi_factors(char const *digits, bool *rest)
+{
+    *rest = false;
+    int len = (int)strlen(digits);
+    if(len > BI_DIGITS || (int)strspn(digits, "0123456789") != len || !begin()) return NULL;
+    big_t *a = tmp(), *t = tmp();
+    a->n = (len + 8) / 9;
+    memset(a->d, 0, a->n * sizeof a->d[0]);
+    for(int i = len - 1; i >= 0; i--, digits++) a->d[i / 9] = a->d[i / 9] * 10 + (*digits - '0');
+    trim(a);
+    if(!a->n || is_one(a)) fail = 1;
+    out_t o = { 0 };
+    for(uint32_t f = 2; f < TRIAL && !is_one(a) && !fail; f += f == 2 ? 1 : 2) {
+        if(f > 7 && (f % 3 == 0 || f % 5 == 0 || f % 7 == 0)) continue;
+        if(a->n == 1 && f * f > a->d[0]) break;                 /* what is left is prime */
+        int k = 0;
+        while(!fail && mod_small(a, f) == 0) { div_small(a, f); k++; }
+        if(k) { set_u(t, f); put_big(&o, t, k); }
+    }
+    uint64_t all = 1ull << 63;
+    if(a->n < 3 || (a->n == 3 && a->d[2] < 10)) {
+        all = 0;
+        for(int i = a->n - 1; i >= 0; i--) all = all * BASE + a->d[i];
+    }
+    if(!is_one(a) && !(all >> 63) && !fail) {           /* below 2^63: all of it, smallest first */
+        uint64_t st[16], pr[16];
+        int ns = 0, np = 0;
+        st[ns++] = all;
+        while(ns && !fail) {
+            uint64_t v = st[--ns];
+            if(v < (uint64_t)TRIAL * TRIAL || prime64(v)) { pr[np++] = v; continue; }
+            uint64_t g = rho(v);
+            if(g) { st[ns++] = g; st[ns++] = v / g; }
+        }
+        for(int i = 1; i < np; i++)
+            for(int j = i; j > 0 && pr[j] < pr[j - 1]; j--) { uint64_t u = pr[j]; pr[j] = pr[j - 1]; pr[j - 1] = u; }
+        for(int i = 0; i < np; ) {
+            int k = 1;
+            while(i + k < np && pr[i + k] == pr[i]) k++;
+            set_u(t, pr[i]);
+            put_big(&o, t, k);
+            i += k;
+        }
+    }
+    else if(!is_one(a) && !fail) {
+        *rest = a->n > 12 || !prime_big(a);             /* (the test of a longer number takes too long) */
+        if(!fail) put_big(&o, a, 1);
+    }
+    bool bad = fail;
+    free(pool);
+    pool = NULL;
+    if(bad) { free(o.s); return NULL; }
+    return o.s;
+}

@@ -94,7 +94,7 @@ def word(s):
 
 
 _enum = re.sub(r'/\*.*?\*/', '', open('../src/settings.h').read(), flags=re.S)
-SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT')])
+SI = re.findall(r'\bSI_\w+', _enum[_enum.index('SI_ANGLE'):_enum.index('SI_COUNT\n')])
 BW, BS, OA = SI.index('SI_BATTWARN'), SI.index('SI_BOOTSTART'), SI.index('SI_OFFANIM')
 
 
@@ -326,21 +326,24 @@ if LD and all(FILES.get(k) for k in ('both', 'start', 'pwr')):
         allowed = lambda a: (0x8C000000 <= a < 0x8C000000 + ch.VRAM_LEN or ch.SP - 0x400 <= a < ch.SP
                              or ch.VRAM <= a < ch.VRAM + ch.VRAM_LEN or any(b <= a < b + s for b, s in ch.SCRATCH)
                              or a == run.lv_applied)
-        for mode, lab in ((0x102, 'Casio + Start'), (0x101, 'CG100+ picture + Start'), (0x100, 'Off (black) + Start'),
-                          (2, 'Casio, Start Off'), (1, 'CG100+ picture, Start Off')):
-            run = ch.Run(v, img, files={ch.FILE: want_file(mode, mode >= 0x100)}, real=True)
+        APP_OPEN = 0xFD801A34
+        for mode, lab, exam in ((0x102, 'Casio + Start', False), (0x102, 'Casio + Start in Exam Mode', True), (0x101, 'CG100+ picture + Start', False), (0x100, 'Off (black) + Start', False),
+                          (2, 'Casio, Start Off', False), (1, 'CG100+ picture, Start Off', False)):
+            run = ch.Run(v, img, files={ch.FILE: want_file(mode, mode >= 0x100)}, real=True, exam=exam)
             run.cpu.flash_exam = False
+            here = run.cpu.map(APP_OPEN, 4)         # LOCK: the app the OS has open; -1 (HOME) with the restart, else as it was
+            here[:] = b'\0\0\0\5'
             try:
                 run.go()
             except ch.Stop:
                 pass                    # (modes 0/1 go on to draw: the harness has no display; the byte is set before)
-            other = sorted({a for a, n in run.cpu.writes if not allowed(a)})
-            want = [byte] if mode & 0x100 else []
+            want = [byte] if mode & 0x100 and not exam else []
+            other = sorted({a for a, n in run.cpu.writes if not allowed(a) and not APP_OPEN <= a < APP_OPEN + 4})
             casio = (mode & 0xff) == 2
             check('os %s: the payload run, %s (mode 0x%X): %s%s' % (v[0], lab, mode,
-                  'the OS\'s restart byte 0x%08X set to 1 and nothing else' % byte if want else 'no byte of the OS\'s written',
+                  'the OS\'s restart byte 0x%08X set to 1, the open app to HOME and nothing else' % byte if want else 'no byte of the OS\'s written',
                   ', then the OS\'s own off (PowerOff(1))' if casio else ''),
-                  other == want and (not want or run.cpu.get(byte, 1) == b'\1')
+                  other == want and here == (b'\xff' * 4 if want else b'\0\0\0\5') and (not want or run.cpu.get(byte, 1) == b'\1')
                   and (not casio or (run.off and run.off['r4'] == 1)), ([hex(a) for a in other], run.off and run.off['r4']))
         # ... and on an OS image that is not the one it knows (one byte of PowerOff changed), it writes nothing
         bad = bytearray(img)
@@ -377,8 +380,9 @@ check('src: Start in CG100+\'s switch: the files later (V101FIX), CUSTART.BIN an
       and re.search(r'hook_due = true; settings_start_sync\(\);.*?oshook_begin\(\);', open('../src/settings.c').read(), re.S) is not None)
 check('src: batt.c warns only with Battery Warning On (and the extras)',
       re.search(r'if\(low && !warned && os_extras && set_v\[SI_BATTWARN\] == 1\)', batc) is not None)
-check('src: oshook.c writes id 2 only when the image\'s table has it (bit 1 << 2) and Start in CG100+ is On with the extras',
-      'bool start = (ids & 4) && os_extras && set_v[SI_BOOTSTART] == 1;' in ohc)
+check('src: oshook.c writes id 2 only when the image\'s table has it (bit 1 << 2) and Start in CG100+ is On with the extras, or a password set (LOCK)',
+      'bool start = (ids & 4) && settings_start_on();' in ohc and
+      'return lock_exists() || (set_v[SI_BOOTSTART] == 1 && os_extras);' in open('../src/settings.c').read())
 
 # previews ------------------------------------------------------------------------------------
 if PREVIEWS:

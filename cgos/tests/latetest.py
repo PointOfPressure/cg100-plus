@@ -39,11 +39,24 @@ ADDR = {('subject.c', 'sci_' + n) for n in SCI}        # (its address only, for 
 SCIENCES = {f for _, f in SUBJ}         # (they run only inside sci.c, and use its functions freely)
 SCIENCES = {f + '.c' for f in SCIENCES}
 KEEP = re.compile(r'part_keep_')        # (PART_KEEP: what the core's copies are made from when it is linked)
+obj = lambda f: '../sim/build/obj%s/%s.o' % ('py129', objpath(f)[6:-2]) if '/mpy129/' in f else '../sim/build/obj%s/%s.o' % ('py' if '/mpy/' in f else '', os.path.basename(f)[:-2])
+MAC = sys.platform == 'darwin'          # (1. can be checked there; 2. and 3. need Linux: objcopy, /proc)
 obj = lambda f: '../sim/build/obj%s/%s.o' % ('py129', objpath(f)[6:-2]) if '/mpy129/' in f or NUMPY(f) else '../sim/build/obj%s/%s.o' % ('py' if '/mpy/' in f else '', os.path.basename(f)[:-2])
 
 #--- 1. ways in
-@functools.lru_cache(None)
-def nm(o): return [l.split() for l in subprocess.run(['nm', o], capture_output=True, text=True).stdout.splitlines()]
+@functools.cache
+def nm(o):
+    if not MAC: return [l.split() for l in subprocess.run(['nm', o], capture_output=True, text=True).stdout.splitlines()]
+    out = []
+    for l in subprocess.run(['nm', '-m', o], capture_output=True, text=True).stdout.splitlines():
+        m = re.match(r'(?:([0-9a-f]+) )?\s*\(([^)]*)\) (.*?)(\S+)$', l)
+        if not m: continue
+        at, sect, how, name = m.groups()
+        name = name.removeprefix('_')
+        if sect == 'undefined': out.append(['w' if 'weak' in how else 'U', name]); continue      # (w: sim.c's checks of what fits, as Linux's nm has them)
+        k = {'__TEXT,__text': 'T', '__DATA,__data': 'D', '__DATA,__const': 'D', '__DATA,__bss': 'B', '__DATA,__common': 'B'}.get(sect, 'B' if sect == 'common' else 'R')     # (a constant that holds pointers is D, as on Linux)
+        out.append([at or '0', k if 'non-external' not in how else k.lower(), name])
+    return out
 every = sorted(glob.glob('../sim/build/obj/*.o') + glob.glob('../sim/build/objpy/*.o') + glob.glob('../sim/build/objpy129/*.o'))
 for name, files in SRC.items():
     own = {os.path.normpath(obj(f)) for f in files}
@@ -76,6 +89,8 @@ for f, s in sorted(READ):
     code = open('../src/' + f, encoding='latin1').read()
     fn = [b for b in re.split(r'\n}\n', code) if re.search(r'\b%s\b' % s, re.sub(r'/\*.*?\*/', '', b, flags=re.S))]
     check('%s asks before it reads %s' % (f, s), fn and all(0 <= b.find('LATE(') < re.search(r'= *&?%s\b' % s, b).start() for b in fn))
+
+if MAC: print('latetest: passed %d of %d (1. only: 2. and 3. need Linux)' % (passed, total)); sys.exit()
 
 #--- 2. a simulator that faults
 HOOK = '''#define _GNU_SOURCE
@@ -253,7 +268,7 @@ try:
     # keys from HOME, and the packs they need; ('a', 'b'): b after the next start
     WAYS = [('', set()), ('1 1 PLUS 2 EXE', None), ('SETTINGS', None), ('CATALOG', None), (W('MASS'), SEARCH), (W('MASS') + ' OK', SEARCH | {'data'}),
             (W('NORMAL') + ' OK', SEARCH | {'stat'}), ('SQRT', {'data'}), ('UP LEFT OK', None), (CHEM, FORMS | {'chem'}),
-            (BIO + ' OK OK', FORMS | {'bio'}), (CSCI + ' OK', SEARCH | {'cs'}), (CSCI + ' OK OK TOOLS OK UP OK', SEARCH | {'cs'}), (W('EIGENVALUES') + ' OK', SEARCH | {'furth', 'solve'}), (W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc', 'rfn'}), ('0 ' + W('KRUSKAL')[8:] + ' OK', None), (W('SELF TEST') + ' OK', SEARCH | {'test'}), (W('PRACTISE') + ' OK', SEARCH | {'pract', 'solve'}), (W('SHOW ME') + ' OK OK', SEARCH | {'show'}), ('0 ' + W('DECISION')[8:] + ' UP OK OK OK', None), (W('SLOPE') + ' OK', None), (W('SLOPE') + ' OK XTT EXE 0 EXE 1 EXE EXE TOOLS 1 RIGHT BACK TOOLS 3', None), (W('EPIDEMIC') + ' OK 7 NEXTTAB TOOLS 5 BACK TOOLS 3 RIGHT HOME 5 NEXTTAB', None), (W('FLOATING') + ' OK', None), ('XTT TOOLS OK', None), ('2 TOOLS', None), ('2 TOOLS 1 1 2 0 EXE NEXTTAB', None),
+            (BIO + ' OK OK', FORMS | {'bio'}), (CSCI + ' OK', SEARCH | {'cs'}), (CSCI + ' OK OK TOOLS OK UP OK', SEARCH | {'cs'}), (W('EIGENVALUES') + ' OK', SEARCH | {'furth', 'solve'}), (W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc'}), ('0 ' + W('KRUSKAL')[8:] + ' OK', None), (W('SELF TEST') + ' OK', SEARCH | {'test'}), (W('PRACTISE') + ' OK', SEARCH | {'pract', 'solve'}), (W('SHOW ME') + ' OK OK', SEARCH | {'show'}), ('0 ' + W('DECISION')[8:] + ' UP OK OK OK', None), (W('SLOPE') + ' OK', None), (W('SLOPE') + ' OK XTT EXE 0 EXE 1 EXE EXE TOOLS 1 RIGHT BACK TOOLS 3', None), (W('EPIDEMIC') + ' OK 7 NEXTTAB TOOLS 5 BACK TOOLS 3 RIGHT HOME 5 NEXTTAB', None), (W('FLOATING') + ' OK', None), ('XTT TOOLS OK', None), ('2 TOOLS', None), ('2 TOOLS 1 1 2 0 EXE NEXTTAB', None),
             ('POW', set()), ('POW CATALOG', set()), ('POW NEXTTAB 2 POW 1 0 EXE', {'pyplus'}), ('POW NEXTTAB SHIFT ALPHA ' + W('IMPORT NUMPY')[8:] + ' EXE', {'pyplus', 'numpy'}), ('1 CATALOG', {'catalog'}), ('1 5 SHIFT VARIABLE 3 1 EXE FORMAT DOWN OK TOOLS OK', {'catalog', 'units', 'sheet'}), ('1 5 SHIFT VARIABLE 1 7 OK', {'catalog', 'units'}), ('1 CATALOG 1 OK', {'catalog'})]
     # the sciences' engine (V210SCIENGINE): a search for a form, a subject's row or My Subjects leaves it closed; the form opens it
     WAYS += [(W(w) + o, SEARCH | n) for w, p in (('TITRATION', 'chem'), ('MITOTIC', 'bio'), ('RESISTIVITY', 'phys')) for o, n in (('', set()), (' BACK', set()), (' OK', {'sci', p}))]
@@ -262,17 +277,15 @@ try:
              for e in ('', ' OK', ' TOOLS', ' TOOLS OK', ' TOOLS DOWN DOWN OK', ' CATALOG', ' VARIABLE', ' OK 2 EXE 3 EXE')]
     WAYS += [('%s %s' % (app, t), None) for app in ('4', '4 1 EXE 2 EXE 5 EXE', '3', '3 OK') for t in ('TOOLS', 'TOOLS 1', 'TOOLS 2', 'TOOLS 3', 'TOOLS 4', 'TOOLS 5', 'NEXTTAB TOOLS', 'NEXTTAB TOOLS 1', 'NEXTTAB TOOLS 2', 'NEXTTAB TOOLS 3')]
     jobs = [(k, n, {}) for k, n in WAYS] + [('POW NEXTTAB 2 POW 1 0 EXE', {'python'}, {'SIM_VANILLA': '1'})]
+    jobs += [(k, None, {'SIM_LANG': 'vi'}) for k in ('ALPHA 9 OK OK OK', 'ALPHA 5 OK OK BACK BACK')]       # (Vietnamese: school science and maths)
     for k in (W('MASS') + ' OK', CHEM + ' OK OK', '2 TOOLS 1 1 2 0 EXE', '0', '0 OK', '1 CATALOG', 'POW NEXTTAB', '2 DOWN OK'):
         for lang in ('fr', 'it'): jobs.append((k, None, {'SIM_LANG': lang}))
         for then in ('', 'HOME', '1 1 PLUS 2 EXE', 'SQRT', 'SHIFT BACK'): jobs.append(((k + ' PAUSE=3000', then), None, {}))
     # Menu Numbers on (V200MENUNUM): the badges are drawn, and a row opened, from the menus that are in packs too
-    # the reading letters (V200FONT): each size when it is asked for, over a subject's page, a note and Help
-    for keys, need in ((W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc'}), (BIO + ' OK OK TOOLS OK', FORMS | {'bio'})):
-        jobs += [(keys + ' ' + k, need | {'rfn', p}, {}) for k, p in (('PLUS', 'rfl'), ('MINUS', 'rfs'), ('PLUS MINUS DOWN', 'rfl'))]
     jobs += [(k, None, {'SIM_MENUNUM': '1'}) for k in ('2 3', '3 DOWN 2', CHEM + ' 3', CSCI + ' 2', BIO + ' ALPHA SIN')]
     # CAS (Experimental) and its documents, off by default
     CAS = 'SHIFT CATALOG SQRT XTT MUL OK'
-    jobs += [(k, None, {'SIM_CASHOME': '1'}) for k in (CAS, CAS + ' XTT SQUARE MINUS 1 EXE', CAS + ' CATALOG', 'SQRT DOWN DOWN OK TOOLS 4')]
+    jobs += [(k, None, {'SIM_CASHOME': '1'}) for k in (CAS, CAS + ' XTT SQUARE MINUS 1 EXE', CAS + ' CATALOG', 'CATALOG 7 MINUS OK TOOLS 4')]
     def pair(j):
         runs = j[0] if isinstance(j[0], tuple) else (j[0],)
         return shot('../sim/build/sim', runs, **j[2]), shot(tmp + '/sim', runs, **j[2])
@@ -287,7 +300,7 @@ try:
     #--- 3. the parts
     sciences = [n for n in SHARE if n in SCI and any(os.path.getsize(obj(f)) > 20000 for f in SRC[n])]      # (not one still without forms)
     A = [W('TANGENT') + ' OK', W('PROJECTILE') + ' OK 2 0 EXE 3 0 EXE NEXTTAB', W('SOLVE') + ' OK', W('EIGENVALUES') + ' OK 2 COMMA 1 EXE 1 COMMA 2 EXE NEXTTAB', '2 TOOLS OK', '4 1 EXE 2 EXE 5 EXE TOOLS', '1 1 PLUS 2 EXE TOOLS DOWN OK']
-    B = [CHEM, CHEM + ' OK OK 1 EXE 2 EXE 3 EXE NEXTTAB', CHEM + ' DOWN OK DOWN OK', BIO + ' OK OK 5 EXE', W('TITRATION') + ' OK 1 EXE NEXTTAB TOOLS', W('PHOTOSYNTHESIS') + ' OK TOOLS OK', 'SQRT DOWN DOWN DOWN OK']
+    B = [CHEM, CHEM + ' OK OK 1 EXE 2 EXE 3 EXE NEXTTAB', CHEM + ' DOWN OK DOWN OK', BIO + ' OK OK 5 EXE', W('TITRATION') + ' OK 1 EXE NEXTTAB TOOLS', W('PHOTOSYNTHESIS') + ' OK TOOLS OK', W('FORMULAE SHEET') + ' EXE']
     # (Physics and GCSE Maths, once their files have forms; that one with its exam board only)
     LT = 'SHIFT CATALOG ' + ' '.join(LET[c] for c in 'LESS') + ' DOWN EXE'
     MORE = {'phys': [(W('RESISTIVITY') + ' OK 1 EXE', {})],
@@ -296,14 +309,15 @@ try:
     B += ['POW NEXTTAB 2 POW 1 0 EXE', '1 XTT SQUARE SHIFT LPAR 9 EXE']
     B += [CSCI + ' DOWN DOWN OK OK TOOLS OK UP OK']        # (Computer Science: a trace table)
     B += ['EXP 2 1 EXE 2 EXE', 'COMMA 1 EXE']        # (Financial: a card; Geometry: a triangle's first corner)
-    B += ['SQRT DOWN DOWN OK TOOLS 4 2 EXE DOWN DOWN DOWN RIGHT']        # (a document of My files: a slider moved, all of it again)
+    B += ['CATALOG 7 MINUS OK TOOLS 4 2 EXE DOWN DOWN DOWN RIGHT']        # (a document of My files: a slider moved, all of it again)
     B += [W('CAS') + ' OK 2 XTT PLUS XTT EXE CATALOG 1 2 XTT PLUS 1 EXE', W('CAS') + ' OK SHIFT CATALOG DOWN FORMAT EXE']        # (CAS: sums, the menus, the list)
     B += [W('CAS') + ' OK 1 FRAC 0 EXE VARIABLE', W('CAS') + ' OK XTT SQUARE SHIFT LPAR 9 EXE TOOLS 9 HOME ' + W('CAS') + ' OK TOOLS 7 1']      # (why there is no answer, the letters; a page of CAS and back)
     # Casio's apps (V210PACK): each with something typed and worked out, and a menu of its
     C = ['2 OK OK 1 EXE 2 EXE 3 EXE 4 EXE 5 EXE 6 EXE NEXTTAB', '2 DOWN OK OK 1 EXE 2 EXE 1 EXE NEXTTAB', '3 OK 1 EXE 2 EXE 1 EXE', '4 1 EXE 2 EXE 5 EXE NEXTTAB OK', '5 XTT SQUARE EXE NEXTTAB', '5 XTT SQUARE EXE TOOLS',
          '6 OK 1 EXE 2 EXE', '7 1 EXE NEXTTAB', '8 OK OK 1 EXE 2 EXE 3 EXE NEXTTAB', '9 OK 1 EXE 2 EXE NEXTTAB', 'XTT OK XTT SQUARE EXE NEXTTAB', 'FRAC 1 EXE 2 EXE TOOLS', 'SQRT OK 1', 'SQRT DOWN OK', 'SQRT DOWN DOWN DOWN OK OK',
          'SIN OK OK OK', '1 SHIFT SQUARE 1 EXE', '1 XTT SQUARE SHIFT LPAR 9 EXE']
-    EXPER = (W('CAS') + ' OK', 'SQRT DOWN DOWN OK TOOLS 4')
+    B += ['HOME DOWN DOWN DOWN DOWN DOWN OK OK 1 DOWN DOWN OK EXE BACK BACK OK 4']        # (E-CON5: the measurement method, the wiring)
+    EXPER = (W('CAS') + ' OK', 'CATALOG 7 MINUS OK TOOLS 4')
     IN = ['CATALOG', 'OK CATALOG', '1 CATALOG', 'VARIABLE', 'TOOLS', 'SETTINGS', 'OK SHIFT CATALOG']         # (keys that open something over a screen)
     trips = ['%s HOME %s HOME %s' % (a, b, a) for a in A for b in B] + ['%s HOME %s HOME %s' % (b, a, b) for a in A for b in B]
     trips += ['%s HOME %s' % (a, b) for a in B for b in B if a != b]
@@ -339,7 +353,6 @@ try:
     O = W('PHYSICS') + ' OK OK OK'
     for k, want in ((O, 'object'), (O + ' PLUS', 'object'), (O + ' TOOLS 1 UP OK OK', 'Maximum speed')):
         said = shot('../sim/build/sim', (k,), SIM_NOTES=tmp + '/notes', SIM_TEXTLOG='1')[0][4]
-        if k == O: check('notes: a line of code has its pack', 'rfc' in shot(tmp + '/sim', (k,), SIM_NOTES=tmp + '/notes')[0][2])
         check('notes: %s: gets to the topic, and to its form' % k[len(O):], want in '\n'.join(said.split('\n')[-150:]), said[-300:])
     for m in [W('PHYSICS') + ' OK OK', O + ' PGDOWN RIGHT RIGHT', O + ' TOOLS 1', O + ' CATALOG', O + ' PLUS PGDOWN MINUS MINUS', O + ' TOOLS 1 UP OK OK 1 EXE', W('SHM') + ' DOWN OK', W('SHM') + ' OK 1 EXE TOOLS UP OK',
               O + ' PGDOWN PGDOWN PGUP TOOLS 2 OK OK PGDOWN', O + ' TOOLS 3 ' + W('PERIOD')[8:] + ' EXE NEXTTAB']:      # (the page's own keys, in notepage.c: Cover the Answers, Find; V210TEX: its maths in every size)
@@ -363,7 +376,7 @@ try:
     check('parts: the map says where the CAS keeps its names', len(slots) == 1, slots)
     # whose grid the steps of undo.c belong to: told apart by its address, which is another's in no part, and never read when the grid is not on the screen
     OWNER = {l.strip() for l in re.sub(r'/\*.*?\*/', '', open('../src/undo.c').read(), flags=re.S).split('\n') if re.search(r'\bowner\b', l)} == {'static undo_grid_t const *owner;', 'if(g != owner) { drop(0); drop(1); owner = g; }',
-        'void undo_grid_drop(void) { drop(0); drop(1); owner = NULL; }', 'if(g != owner || !n[0]) return;', 'if(g != owner || !n[s]) return false;'}
+        'void undo_grid_reset(void) { drop(0); drop(1); owner = NULL; }', 'void undo_grid_drop(void) { drop(0); drop(1); owner = NULL; }', 'if(g != owner || !n[0]) return;', 'if(g != owner || !n[s]) return false;'}
     check('parts: undo.c only compares whose grid it was', OWNER)
     kept, turns = {}, set()
     with ThreadPoolExecutor(int(os.environ.get("SIM_JOBS", "6"))) as ex: res3 = list(ex.map(both, trips))
@@ -386,7 +399,9 @@ try:
     check('parts: Python is closed for a form on another processor too', old[0] == 0 and 'LATE turn pyplus solve' in old[4], old[3])
     check("parts: the sciences' engine was closed too, and opened again", {'sci'} <= {a for a, b in turns} and {'sci'} <= {b for a, b in turns}, sorted(x for x in turns if 'sci' in x))
     seen = set().union(*(b[2] for A, B in res + res3 for b in B))
-    check('every pack was used by some of these', seen >= {n for n in SRC if n not in SCI or n in sciences}, seen)
+    # (the stand-in for the OS image has no Vietnamese, so its pages can't be opened there)
+    need_vn = set() if 'standin' in os.path.basename(os.environ.get('CG100_OS', '')) else {'vn'}
+    check('every pack was used by some of these', seen >= {n for n in SRC if (n not in SCI or n in sciences) and n != 'vn'} | need_vn, seen)
 finally:
     if os.environ.get('LATE_KEEP'): subprocess.run(['cp', tmp + '/sim', tmp + '/hook.c', tmp + '/map', os.environ['LATE_KEEP']])       # (to look at a fault)
     shutil.rmtree(tmp, ignore_errors=True)

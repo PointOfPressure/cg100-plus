@@ -10,6 +10,8 @@
 #include <string.h>
 #include "../mpy129/mpy129.h"
 
+int file_create(char const *name);      /* (lib/files.c) */
+int file_write_at(char const *name, int offset, void const *data, int size);
 #ifdef M2_HOST
 #define cg_files_sandbox false          /* (lib/files.c: nothing is written; not in the simulator) */
 #else
@@ -193,7 +195,15 @@ static struct { char const *a, *b; char *data; int n; } q;      /* what is asked
 static int do_stat(void)
 {
     char p[FX_PATH + 1];
-    return !path_of(q.a, p) ? NOENT : closed(p) ? kind_of(p, &q.n) : kind_whole(p, &q.n);
+    if(!path_of(q.a, p)) return NOENT;
+    /* (MPYLOAD: every import that isn't a .py asks for its .mpy too, which is seldom there: two opens, not two lists of the folder) */
+    int n = (int)strlen(p);
+    if(n > 4 && starts(p + n - 4, ".MPY") && n + strlen(TMP) <= FX_PATH && file_size(p) < 0) {
+        char t[FX_PATH + 1];
+        snprintf(t, sizeof t, "%s" TMP, p);
+        if(file_size(t) < 0) { q.n = 0; return NOENT; }
+    }
+    return closed(p) ? kind_of(p, &q.n) : kind_whole(p, &q.n);
 }
 static int do_read(void)
 {
@@ -244,6 +254,11 @@ static int do_remove(void)
     int r = kind_whole(p, &size);
     if(r != PYFS_FILE) return r == PYFS_FOLDER ? ISDIR : r;
     py_files_changed = true;
+    if(strlen(p) + strlen(TMP) <= FX_PATH) {        /* (a write the power cut short would come back as the file: kind_whole) */
+        char t[FX_PATH + 1];
+        snprintf(t, sizeof t, "%s" TMP, p);
+        file_delete(t);
+    }
     return file_delete(p) < 0 ? -5 : 0;
 }
 static int do_mkdir(void)
@@ -309,12 +324,13 @@ static int do_list(void)
     file_find_t *e;
     int n = entries(p, &e), k = 0, at = 0;
     if(n < 0) return n;
-    q.data = malloc(n * (FILE_NAME_MAX + 1) + 1);
+    q.data = malloc(n * (FILE_NAME_MAX + 2) + 1);
     for(int i = 0; q.data && i < n; i++) {
         /* (the OS's own and hidden ones, and names that cannot be opened: as Memory's list) */
         if(e[i].cut || e[i].name[0] == '@' || e[i].name[0] == '.') continue;
         strcpy(q.data + at, e[i].name);
-        at += (int)strlen(e[i].name) + 1;
+        if(e[i].folder) strcat(q.data + at, "/");          /* (os.walk; listdir takes it off) */
+        at += (int)strlen(q.data + at) + 1;
         k++;
     }
     free(e);

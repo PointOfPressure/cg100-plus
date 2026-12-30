@@ -28,6 +28,7 @@
 #include "oshook.h"
 #include "onboard.h"
 #include "usblink.h"
+#include "lock.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -92,7 +93,7 @@ static int rich(int x, int y, char const *s, bool draw)
             continue;
         }
         int n = 0;              /* (V200LANGTEXT: over Casio's two-byte codes: an e with a grave ends in the byte of a tab) */
-        while(s[n] && s[n] != '[' && s[n] != '{' && s[n] != '\t') n += (((uint8_t)s[n] >= 0xe5 && (uint8_t)s[n] <= 0xe8) || s[n] == 0x7f) && s[n + 1] ? 2 : 1;
+        while(s[n] && s[n] != '[' && s[n] != '{' && s[n] != '\t') n += (((uint8_t)s[n] >= 0xe5 && (uint8_t)s[n] <= 0xe9) || s[n] == 0x7f) && s[n + 1] ? 2 : 1;
         if(!n) n = 1;                   /* a lone [ or { */
         if(n > (int)sizeof buf - 1) n = sizeof buf - 1;
         memcpy(buf, s, n);
@@ -206,7 +207,7 @@ static void draw(void)
         break;
     case 2:
         row(0, "Whole exam questions, part by part");
-        row(1, "In Calculate: [TOOLS], Solve a Question");    /* V102: the HOME cell is a choice (last page), Off by default */
+        row(1, "On HOME: {Question}, near the end: [ALPHA] [7]");   /* its HOME cell, badge M */
         row(2, "Pick the type, fill in what it gives:");
         row(3, "every answer, with the Working to write");
         if(giac_on()) {
@@ -215,8 +216,8 @@ static void draw(void)
         }
         break;
     case 3:
-        row(0, "{Database}: Periodic Table, Constants,");
-        row(1, "and My files: your own notes and PDFs");
+        row(0, "{Periodic Table}: every element's data");
+        row(1, "{eActivity}: your own notes and PDFs");
         row(2, "{Power Mode}: Battery Saver, Normal, Fast");
         row(3, "CG100+'s settings are with Casio's own,");
         row(4, "in {System}; search finds them by name");

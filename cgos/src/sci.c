@@ -264,7 +264,7 @@ static int nans;
 static char *ln_t[NLINE];
 static int nup;                              /* and of those the first nup go above the answers */
 static int nln, nck;                         /* the first nck lines are sci_check's */
-static char fail1[64], fail2[80];
+static char fail1[64], fail2[128];
 static bool failed;
 bool sci_over;
 
@@ -287,12 +287,14 @@ void sci_line(char const *fmt, ...)
 }
 void sci_check(char const *fmt, ...)
 {
-    char t[120];
+    char t[200];
     va_list a;
     va_start(a, fmt);
     vsnprintf(t, sizeof t, fmt, a);
     va_end(a);
     bool up = t[0] == '!';
+    if(up && lang_cur) snprintf(t, sizeof t, "%s", TR(t));              /* (the ! is in the language's table too) */
+    if(t[0] != '!') up = false;
     for(int i = 0; i < nck; i++) if(!strcmp(ln_t[i], t + up)) return;
     int n = nln, to = up && nup < 2 ? nup : nck;          /* (two at most: the first answer stays on the screen) */
     sci_line("%s", t + up);
@@ -931,7 +933,7 @@ static void not_enough(void)
 {
     /* the equation nearest to being usable: name what is missing in it */
     int best = 99;
-    char b[80] = "Fill in one more value";
+    char b[128] = "Fill in one more value";
     for(int e = 0; F->eq && F->eq[e]; e++) {
         bool on;
         char soft;
@@ -940,17 +942,17 @@ static void not_enough(void)
         if(!on || soft) continue;
         int n = symbols(body, &all), names = 0, o;
         if(n < 2 || !(all & real)) continue;
-        char t[80];
+        char t[128];
         o = snprintf(t, sizeof t, "Also fill in: ");
         for(int i = 0; i < F->nf; i++) if((all >> i & 1) && isnan(val[i]) && shown(i) && !(F->f[i].flags & SF_SOFT) && o < 60)
-            o += snprintf(t + o, sizeof t - o, "%s%s", names++ ? " or " : "", F->f[i].name);
+            o += snprintf(t + o, sizeof t - o, "%s%s%s%s", names ? " " : "", names ? TR("or") : "", names ? " " : "", TR(F->f[i].name)), names++;     /* (each name in the language: the list as a whole is in no table) */
         bool ask = false;
         for(int i = 0; i < F->nf; i++) ask |= (all >> i & 1) && isnan(val[i]) && shown(i) && (F->f[i].flags & SF_ASK);
         if(ask) {                                       /* the equation's numbers first */
             names = 2;
             o = snprintf(t, sizeof t, "Fill in: ");
             for(int i = 0, c = 0; i < F->nf; i++) if((all >> i & 1) && isnan(val[i]) && shown(i) && (F->f[i].flags & SF_ASK) && o < 50)
-                o += snprintf(t + o, sizeof t - o, "%s%s", c++ ? ", " : "", F->f[i].name);
+                o += snprintf(t + o, sizeof t - o, "%s%s", c++ ? ", " : "", TR(F->f[i].name));
         }
         if(names > 1 && n < best) { best = n; strcpy(b, t); }
     }
@@ -1096,9 +1098,9 @@ bool sci_solve_eqs(void)
     for(int i = 0; i < F->nf; i++) if((F->f[i].flags & SF_ASK) && shown(i) && isnan(val[i])) {
         int w = F->f[i].when ? field_of(F->f[i].when) : -1;
         if(!idle && (w < 0 || S->v[w] == F->f[w].def)) continue;
-        char t[80];
+        char t[128];
         int o = snprintf(t, sizeof t, "Fill in: ");
-        for(int j = i, c = 0; j < F->nf; j++) if((F->f[j].flags & SF_ASK) && shown(j) && isnan(val[j]) && o < 50) o += snprintf(t + o, sizeof t - o, "%s%s", c++ ? ", " : "", F->f[j].name);
+        for(int j = i, c = 0; j < F->nf; j++) if((F->f[j].flags & SF_ASK) && shown(j) && isnan(val[j]) && o < 50) o += snprintf(t + o, sizeof t - o, "%s%s", c++ ? ", " : "", TR(F->f[j].name));
         out_clear();
         return sci_fail("Not enough values", t);
     }
@@ -1171,7 +1173,7 @@ static expr_t *coded(char const *s)
         else if(ch == 4) m2_insert_template(&c, IT_POW);
         else if(ch >= 0x81 && ch <= 0x83 && *s == '(') { m2_insert_char(&c, (uint16_t)(TOK_SIN + ch - 0x81)); s++; }    /* sin( cos( tan( */
         else {
-            if((ch == 0xe5 || ch == 0xe6 || ch == 0xe7 || ch == 0x7f) && *s) ch = ch << 8 | (uint8_t)*s++;
+            if((ch == 0xe5 || ch == 0xe6 || ch == 0xe7 || ch == 0xe9 || ch == 0x7f) && *s) ch = ch << 8 | (uint8_t)*s++;
             m2_insert_char(&c, (uint16_t)ch);
         }
     }
@@ -1411,6 +1413,8 @@ static void draw_form(void)
         int w = os_text_width(OSF_MENU, fname(it[k].i));
         if(w > label_w && w <= 166) label_w = w;
     }
+    int const acc_w = os_text_width(OSF_MENU, "Accuracy");      /* (a translation of it may be the widest: a form that is only a table) */
+    if(label_w < acc_w) label_w = acc_w;
     if(label_w < 80) label_w = 80;
     int ex = -1, ex1 = 0, ey = 0;
     for(int k = 0; k < nit; k++, page_row_end()) {
@@ -1512,12 +1516,57 @@ static bool two_rows(int i)
     char u[36];                             /* 370 for 365.5: two figures lose so much that the fuller value gets its room */
     return fuller(i, 3, u, sizeof u) && fuller(i, 4, u, sizeof u) && w + 10 + os_text_width(OSF_MENU, u) > at_right(372);
 }
+/* V200VI: a line in the language: whole, before it is cut into rows (a piece of it is in no table), then the words in its
+   fractions, roots and powers ("speed=" distance over time) and its units: those are drawn letter by letter, not looked up */
+static char const *line_shown(char const *en, char *o, int size)
+{
+    if(!lang_cur) return en;
+    char const *s = TR(en);
+    bool const whole = strcmp(s, en) != 0, formula = strchr(en, '=') != NULL;
+    char line[400];
+    snprintf(line, sizeof line, "%s", s);       /* (its own place: the next lookups take TR's) */
+    int k = 0, depth = 0;
+    for(char const *p = line; *p && k < size - 2; ) {
+        uint8_t const c = (uint8_t)*p;
+        int l = 0, end;
+        while(((p[l] | 32) >= 'a' && (p[l] | 32) <= 'z') || (l && p[l] == ' ')) l++;
+        end = l;
+        while(end && p[end - 1] == ' ') end--;
+        bool const unit = !whole && k > 1 && o[k - 1] == ' ' && o[k - 2] >= '0' && o[k - 2] <= '9';      /* "3 days=" */
+        /* "mass=density x volume=": a word with a sign on both sides */
+        uint8_t const pre = k ? (uint8_t)o[k - 1] : '=', post = (uint8_t)p[l];
+        bool const factor = !whole && formula && strchr("=+-(\2\x87\x99\xa9\xb9", pre) && (!post || strchr("=+-)\1\x87\x99\xa9\xb9", post));
+        if((depth > 0 || unit || factor) && end > 2 && end < 60 && (uint8_t)p[l] < 0xe5) {
+            char w[60];
+            memcpy(w, p, (size_t)end);
+            w[end] = 0;
+            char const *t = TR(w);
+            int const n = (int)strlen(t);
+            if(k + n + 1 < size) { memcpy(o + k, t, (size_t)n); k += n; }
+            p += end;
+            continue;
+        }
+        int n = l ? l : (c == 0xe5 || c == 0xe6 || c == 0xe7 || c == 0xe9 || c == 0x7f) && p[1] ? 2 : 1;
+        if(c == 1) depth += 2;                  /* (a fraction has two parts, each ended by a 2) */
+        else if(c == 3 || c == 4) depth++;
+        else if(c == 2 && depth) depth--;
+        if(k + n >= size) break;
+        memcpy(o + k, p, (size_t)n);
+        k += n;
+        p += n;
+        /* a word after an accented letter is the rest of a translated one */
+        if(n == 2) while((*p | 32) >= 'a' && (*p | 32) <= 'z' && k < size - 1) o[k++] = *p++;
+    }
+    o[k] = 0;
+    return o;
+}
 static void lines_to_rows(int from, int to)
 {
+    char shown_as[480];
     bool lw = m2_lower;
     m2_lower = false;
     for(int i = from; i < to && nrr < 236; i++) {
-        expr_t *e = rex[nrex] = coded(ln_t[i]);
+        expr_t *e = rex[nrex] = coded(line_shown(ln_t[i], shown_as, sizeof shown_as));
         if(!e) break;
         nrex++;
         wvline_t L[8];
@@ -1606,12 +1655,13 @@ extern bopti_image_t img_sys_status;
 /* V200FONT: in the letters of readtext.h; GCSE's rows with fractions and powers in them stay Casio's, on the same base line */
 static char const *const *pg_rows;          /* the page's rows, or NULL: the note's lines */
 static char const *pg_title, *pg_note;
-static char *lines[24];                     /* the note, wrapped at its spaces: '-' begins a sentence, ' ' goes on */
+static char *lines[40];                     /* the note, wrapped at its spaces: '-' begins a sentence, ' ' goes on */
 static int pg_n, pg_top;
+static char pg_sep='|';      /* between a note's sentences */
+static int line_high(int i) { (void)i; return rt_sized() ? rt_high() + 3 : 22; }
 static bool pg_own;                         /* the row being drawn is in the language already: a table's row is translated whole, not each side */
-static int line_high(int i) { (void)i; return rt_smooth() ? rt_high() + 3 : 22; }
 static read_page_t page_now(void) { return (read_page_t){ pg_n, VALUE_Y, FR_H, line_high, false }; }
-static bool page_maths(char const *s) { return !rt_smooth() || (ls == &sci_gcse && strpbrk(s, "\1\3\4^")); }
+static bool page_maths(char const *s) { return !rt_sized() || (ls == &sci_gcse && strpbrk(s, "\1\3\4^")); }
 static int page_put(int x, int y, uint16_t c, char const *s, bool bold)
 {
     if(page_maths(s)) return put_maths(x, y + 1 + rt_base() - 14, OSF_MENU, c, s, true);
@@ -1625,17 +1675,20 @@ static int note_wrap(int at)
 {
     int line = 0;
     note_free();
-    for(char const *p = pg_note; *p && pg_n < 24; ) {
+    for(char const *p = pg_note; *p && pg_n < 40; ) {
         char t[120];
         int o = 0, sp = -1;
-        bool dot = p == pg_note || p[-1] == '|';
-        while(p[o] && p[o] != '|' && o < 110) {
-            t[o] = p[o]; t[o + 1] = 0;
+        bool dot = p == pg_note || p[-1] == pg_sep;
+        while(p[o] && p[o] != pg_sep && o < 110) {
+            uint8_t const c = (uint8_t)p[o];
+            int const n = (c == 0x7f || c >= 0xe5) && p[o + 1] ? 2 : 1;     /* (a character is never cut in two) */
+            memcpy(t + o, p + o, (size_t)n);
+            t[o + n] = 0;
             if(rt_width(t, false) > FR_W - 30) break;
-            if(p[o] == ' ') sp = o;
-            o++;
+            if(c == ' ') sp = o;
+            o += n;
         }
-        bool cut = p[o] && p[o] != '|';
+        bool cut = p[o] && p[o] != pg_sep;
         if(cut && sp > 0) o = sp;
         char *l = malloc(o + 3);
         if(!l) break;
@@ -1645,7 +1698,7 @@ static int note_wrap(int at)
         if(p - pg_note <= at) line = pg_n;
         lines[pg_n++] = l;
         p += o;
-        if(*p == ' ' || *p == '|') p++;
+        if(*p == ' ' || *p == pg_sep) p++;
     }
     return line;
 }
@@ -1669,9 +1722,9 @@ static void page_draw(void)
         s = TR(s);
         pg_own = s != pg_rows[r];
         char const *tab = s;                    /* (not strchr: the second byte of Casio's e with a grave accent is a tab too) */
-        while(*tab && *tab != '\t') tab += (*tab == '\x7f' || (uint8_t)(*tab - 0xe5) < 4) && tab[1] ? 2 : 1;
+        while(*tab && *tab != '\t') tab += (*tab == '\x7f' || (uint8_t)(*tab - 0xe5) < 5) && tab[1] ? 2 : 1;
         if(!*tab) tab = NULL;
-        bool const head = s[0] == '#', bold = head && rt_smooth();
+        bool const head = s[0] == '#', bold = head && rt_sized();
         uint16_t const c = head ? EQ_BLUE : OS_BLACK;
         char a[96];
         snprintf(a, sizeof a, "%s", s + head);
@@ -1707,7 +1760,7 @@ static bool read_page(char const *title, char const *const *page, char const *no
     char *own = lang_list(note);            /* V200LANGTEXT: whole, then wrapped */
     if(own) note = own;
     int start = 0;                          /* where that line begins in a note */
-    if(note) for(int k = from; k > 0 && note[start]; start++) k -= note[start] == '|';
+    if(note) for(int k = from; k > 0 && note[start]; start++) k -= note[start] == pg_sep;
     pg_top = page_set(title, page, note, start);
     if(from > 0) pg_top = page ? from + 1 : pg_top + 1; else pg_top = 0;
     read_page_t const first = page_now();
@@ -1748,6 +1801,16 @@ static bool read_page(char const *title, char const *const *page, char const *no
     pg_title = pg_note = NULL;              /* (they are the subject's: tests/latetest.py) */
     pg_rows = NULL;
     if(keep) { rr = rr0; nrr = nrr0; rtop = rtop0; nrex = nrex0; }
+    return home;
+}
+
+/* a page to read from outside the forms (vnsch.c): the sentences are divided by \037, for a | is maths there; true: HOME */
+bool sci_note_page(char const *title, char const *note)
+{
+    LATE(sci);
+    pg_sep = '\037';
+    bool const home = read_page(title, NULL, note, 0);
+    pg_sep = '|';
     return home;
 }
 
@@ -2455,6 +2518,17 @@ static bool practised(int id)
     return false;
 }
 
+/* HOME's Science: the sciences that are taken, in one list */
+static char const *const *pick_names;
+static char const *pick_name(int i, bool list) { (void)list; return pick_names[i]; }
+int sci_list_pick(char const *const *names, int n, int *at)
+{
+    LATE(sci);
+    static int top;
+    pick_names = names;
+    if(*at >= n) *at = 0;
+    return menu_list("Science", pick_name, n, at, &top);
+}
 static sci_group_t const *lg;
 static char const *group_name(int i, bool list) { return list ? ls->groups[i].list : ls->groups[i].name; }
 static char const *form_name(int i, bool list) { return list ? lg->forms[i].list : lg->forms[i].name; }

@@ -26,6 +26,8 @@ extern uint32_t cg_os_runs, cg_os_reads;        /* how many there were: the OS m
 
 /* Is our own link wanted now? Weak: yes. CG100+: only with Link > When plugged in > Remote (usblink.c) */
 bool cg_link_wanted(void);
+/* sys.c's waits call it: opens and closes the link as that says, sends what Screen Receiver has to */
+void cg_remote_idle(void);
 
 /* remote.c's: the keys a computer holds down (keys.c), and what it reads before the link opens */
 extern uint8_t cg_remote_rows[12];
@@ -33,12 +35,19 @@ void cg_remote_opening(void);
 /* ... and it says: a message came; the computer stopped reading in the middle of one; CG100+ is about to leave */
 void cg_cable_heard(void);
 void cg_cable_lost(void);
+/* A message remote.c doesn't know: the app's, if it wants it. Weak: no. True: all of it was read. On the add-in's own time, in a key
+   wait's look at the keys: no picture of ours may be drawn under it. Its ends: read all of size bytes (0; -1: the computer is gone),
+   and an answer, waited for */
+struct usb_fxlink_header;
+bool cg_remote_other(struct usb_fxlink_header const *h);
+int cg_remote_read(void *dst, uint32_t size);
+void cg_remote_send(char const *type, void const *data, int size);
 /* usbflash.c: a session begins (after a moment without any device) and ends */
 void cg_cable_casio(bool on);
-bool cg_screen_start(void);
+bool cg_screen_start(bool ours);
 
 /* V200CASIOLINK: Screen Receiver: what is on the calculator's screen goes to the computer, whatever app is used, until the cable goes out,
-   cg_screen_stop(), one of Casio's sessions, or the calculator goes off. Started by cg_usb_session(CG_USB_RECEIVER).
+   cg_screen_stop(), one of Casio's sessions, or the calculator goes off. Started by cg_usb_session(CG_USB_RECEIVER), or (CG_USB_VIEWER) for our own program.
    It goes on over a call of the OS (a file saved): the module is left alone there and a computer only waits. */
 bool cg_screen_on(void);
 void cg_screen_stop(char const *why);           /* why: for the notes; a constant text */

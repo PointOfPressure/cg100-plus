@@ -4,7 +4,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#ifdef __APPLE__
+#include <malloc/malloc.h>
+static size_t in_use(void) { malloc_statistics_t s; malloc_zone_statistics(NULL, &s); return s.size_in_use; }
+#else
 #include <malloc.h>
+static size_t in_use(void) { return mallinfo2().uordblks; }
+#endif
 #include "../mpy129/mpy129.h"
 static char const *dir;
 static bool bol = true;
@@ -57,7 +63,7 @@ int main(int c, char **v)
         for(int i = 2; i < c; i++) mpy129_line(v[i]);
         mpy129_stop();
         if(getenv("PY_LOOP")) {
-            size_t now = mallinfo2().uordblks;
+            size_t now = in_use();
             fflush(stdout);
             fprintf(stderr, "%d ", was ? (int)(now - was) : 0);
             was = now;

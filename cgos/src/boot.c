@@ -381,88 +381,64 @@ static void build_text(void)
 
 #ifdef WITH_NAME
 /* ---- V210OFF: the picture "Name": the first letter of the User Name as the C is, in the theme's colour, and the name beside
-   it as the wordmark is. The letters are outlines, tools/mknamefont.py says how they are kept */
+   it as the wordmark is. The letters are CASIO's own, the large ones of the calculator (CASIO's font everywhere): their dots are read
+   from the OS and the line round them is the outline (letter_out), so nothing of a font is kept in here */
 #include "owner.h"
-#include "inflate.h"
+#include "osfont.h"
 #include "offstyle.h"
-extern uint8_t const namefont_z[];
-extern int const namefont_len, namefont_zlen, namefont_n;
-#define NAME_CAP    80          /* a capital's height in the outlines: the name's ... */
-#define BIG_CAP     180         /* ... and the big letter's */
+#define NAME_CAP    19          /* a capital's height in dots: the name's ... */
+#define BIG_CAP     19          /* ... and the big letter's */
 #define BIG_PX      84          /* the big letter on the panel (the C: 88) */
 #define NAME_PX     26          /* the name's capitals at most, as CG100+'s */
 #define NAME_LEAST  11          /* smaller than this: the first word alone */
 #define NAME_GAP    16
 #define NAME_EDGE   24          /* a margin each side */
 typedef struct {
-    int n;
-    uint8_t const *at[256];     /* each glyph, from its set */
     int16_t pt[MAXPT][2];       /* the big letter, model units */
     uint8_t ring[8];
-    uint8_t d[];
 } letters_t;
 
-/* a glyph's end */
-static uint8_t const *glyph_end(uint8_t const *p)
+/* the letter s begins with, as an outline: each point to put(x, y, start of a ring), 16 to a dot, y up from the letters' foot. A step of one
+   dot is cut from middle to middle, so a curve is one; a corner between two sides of 3 dots or more is kept. Gives its width in dots */
+typedef struct { int8_t x, y, d; uint8_t n; } side_t;
+static int letter_out(char const *s, void (*put)(int x, int y, bool start))
 {
-    int rings = p[4];
-    p += 5;
-    if(rings == 0xff) return p + 4;
-    for(; rings > 0; rings--) {
-        int n = *p++;
-        p += (n + 7) / 8;
-        for(n *= 2; n > 0; n--) p += *p == 0x80 ? 3 : 1;
-    }
-    return p;
-}
-static uint8_t const *glyph(letters_t const *l, int set, int page, int code)
-{
-    for(int i = 0; i < l->n; i++) if(l->at[i][0] == set && l->at[i][1] == page && l->at[i][2] == code) return l->at[i];
-    return NULL;
-}
-static int outline_num(uint8_t const **p)
-{
-    int v = (int8_t)*(*p)++;
-    if(v != -128) return v;
-    v = (int16_t)((*p)[0] << 8 | (*p)[1]);
-    *p += 2;
-    return v;
-}
-/* glyph g, moved by dx, dy, each curve as segs lines: each point to put(x, y, start of a ring), 16 to a unit */
-static void outline(letters_t const *l, uint8_t const *g, int dx, int dy, int segs, void (*put)(int x, int y, bool start))
-{
-    int rings = g[4], x = dx, y = dy;
-    uint8_t const *p = g + 5;
-    if(rings == 0xff) {
-        outline(l, l->at[p[0]], dx, dy, segs, put);
-        outline(l, l->at[p[1]], dx + (int8_t)p[2], dy + (int8_t)p[3], segs, put);
-        return;
-    }
-    for(; rings > 0; rings--) {
-        int n = *p++, x0 = 0, y0 = 0, cx = 0, cy = 0, px = 0, py = 0;
-        uint8_t const *on = p;
-        bool ctrl = false;
-        p += (n + 7) / 8;
-        for(int i = 0; i <= n; i++) {
-            bool line = i == n || (on[i >> 3] & (0x80 >> (i & 7)));
-            int qx = x0, qy = y0;
-            if(i < n) { x += outline_num(&p); y += outline_num(&p); qx = x * 16; qy = y * 16; }
-            if(!i) { x0 = px = qx; y0 = py = qy; put(qx, qy, true); continue; }
-            if(ctrl) {
-                /* the curve from p, bent by c, to here or to the middle of two control points */
-                int ex = line ? qx : (cx + qx) / 2, ey = line ? qy : (cy + qy) / 2;
-                for(int s = 1; s <= segs; s++) {
-                    int a = segs - s, w = segs * segs;
-                    if(s == segs && i == n) break;                      /* (the ring's start again) */
-                    put((px * a * a + cx * 2 * a * s + ex * s * s) / w, (py * a * a + cy * 2 * a * s + ey * s * s) / w, false);
-                }
-                px = ex; py = ey;
+    enum { SIDES = 160 };
+    static int8_t const mx[4] = { 1, 0, -1, 0 }, my[4] = { 0, 1, 0, -1 };       /* right, down, left, up */
+    uint32_t r[VI_ROWS], seen[VI_ROWS] = { 0 };
+    int len, wide = os_large_rows(s, &len, r);
+#define INK(c, l) ((unsigned)(c) < 32 && (unsigned)(l) < VI_ROWS && r[l] >> (31 - (c)) & 1)
+    for(int y0 = 0; put && y0 < VI_ROWS; y0++) for(int x0 = 0; x0 < 32; x0++) {
+        if(!INK(x0, y0) || INK(x0, y0 - 1) || (seen[y0] >> (31 - x0) & 1)) continue;
+        side_t v[SIDES];
+        int n = 0, x = x0, y = y0, d = 0;
+        v[0] = (side_t){ (int8_t)x, (int8_t)y, 0, 0 };
+        do {                                    /* round it, the ink on the right */
+            if(!d) seen[y] |= 1u << (31 - x);
+            x += mx[d]; y += my[d];
+            v[n].n++;
+            /* the two dots in front of this corner */
+            int const lx = x - (d == 2 || d == 3 ? 1 : 0), ly = y - (d == 0 || d == 3 ? 1 : 0), rx = x - (d == 1 || d == 2 ? 1 : 0), ry = y - (d == 2 || d == 3 ? 1 : 0);
+            int const to = INK(lx, ly) ? (d + 3) & 3 : INK(rx, ry) ? d : (d + 1) & 3;
+            if(to != d && !(x == x0 && y == y0 && !to)) {
+                if(n + 1 >= SIDES) break;
+                v[++n] = (side_t){ (int8_t)x, (int8_t)y, (int8_t)to, 0 };
             }
-            else if(line && i < n) { put(qx, qy, false); px = qx; py = qy; }
-            ctrl = !line;
-            cx = qx; cy = qy;
+            d = to;
+        } while(x != x0 || y != y0 || d);
+        n++;
+        bool start = true;
+        for(int i = 0; i < n; i++) {
+            side_t const *q = &v[i];
+            int const X = q->x * 32, Y = (VI_UP + 20 - q->y) * 32, dx = mx[q->d] * 16, dy = -my[q->d] * 16, far = 2 * q->n - 1;
+            bool const sharp = q->n >= 3 && v[(i + n - 1) % n].n >= 3, next = q->n >= 3 && v[(i + 1) % n].n >= 3;
+            if(sharp) { put(X / 2, Y / 2, start); start = false; }
+            else { put((X + dx) / 2, (Y + dy) / 2, start); start = false; }
+            if(!next && q->n > 1) put((X + far * dx) / 2, (Y + far * dy) / 2, false);
         }
     }
+#undef INK
+    return wide;
 }
 
 /* the big letter's points */
@@ -495,37 +471,39 @@ static void text_put(int x, int y, bool start)
     last_x = x; last_y = y;
 }
 
-/* a text's next letter; the big set has capitals only */
-static uint8_t const *letter_at(letters_t const *l, char const *s, int set, int *len)
+/* a letter of the text and its two bytes, if it has two; gives its length */
+static int letter_len(char const *s) { uint8_t const c = (uint8_t)s[0]; return s[1] && (c == 0x7f || (c >= 0xe5 && c <= 0xe9)) ? 2 : 1; }
+/* the same as a capital, for the big one; false: a sign, no letter or digit */
+static bool big_letter(char const *s, char to[3])
 {
-    int c = (uint8_t)s[0], page = 0;
-    *len = 1;
-    if(c >= 0xe5 && c <= 0xe8 && s[1]) { page = c; c = (uint8_t)s[1]; *len = 2; }
-    else if(c == 0x7f && s[1]) { *len = 2; c = '?'; }
-    if(set && page == 0xe6) page = 0xe5;
-    if(set && !page && c >= 'a' && c <= 'z') c -= 32;
-    uint8_t const *g = glyph(l, set, page, c);
-    return g || set ? g : glyph(l, 0, 0, '?');
+    int const n = letter_len(s);
+    uint8_t c = (uint8_t)s[n - 1], page = n == 2 ? (uint8_t)s[0] : 0;
+    if(page == 0xe6) page = 0xe5;
+    if(!page && c >= 'a' && c <= 'z') c -= 32;
+    if(page == 0xe9) c |= 1;                    /* (Vietnamese: a capital is beside its small letter) */
+    to[0] = page ? (char)page : (char)c;
+    to[1] = page ? (char)c : 0;
+    to[2] = 0;
+    return page ? page == 0xe9 || (page == 0xe5 && c && c < 0x90) : (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
 }
-static int text_units(letters_t const *l, char const *s)
+static int text_units(char const *s)
 {
     int w = 0;
-    for(int len; *s; s += len) w += letter_at(l, s, 0, &len)[3];
+    for(; *s; s += letter_len(s)) w += letter_out(s, NULL) + 2;
     return w;
 }
-static void text_line(letters_t const *l, char const *s, int x, int base, int cap, int grey, int segs)
+static void text_line(char const *s, int x, int base, int cap, int grey)
 {
     int id = new_id(grey, grey, grey, 256);
     text_x = x * 64; text_y = base * 64;
     text_q = cap * 64 * 4096 / (NAME_CAP * 16);
-    for(int len; *s; s += len) {
-        uint8_t const *g = letter_at(l, s, 0, &len);
+    for(; *s; s += letter_len(s)) {
         text_poly = poly_begin(id, false);
         text_open = false;
-        outline(l, g, 0, 0, segs, text_put);
+        int const w = letter_out(s, text_put);
         if(text_open) text_close();
         if(!text_poly->n) np--;
-        text_x += g[3] * 16 * text_q >> 12;
+        text_x += (w + 2) * 16 * text_q >> 12;
     }
 }
 /* s without spaces at its ends */
@@ -546,24 +524,20 @@ static int name_begin(void)
     owner_read(b[0], b[1]);
     char *name = trim(b[0]), *org = trim(b[1]);
     if(!*name) { name = org; org = b[1] + OWNER_MAX - 1; *org = 0; }
-    letters_t *l = malloc(sizeof *l + namefont_len);
-    if(!l || zinflate(l->d, namefont_len, namefont_z, namefont_zlen) != namefont_len) { free(l); return 0; }
-    l->n = 0;
-    for(uint8_t const *p = l->d; l->n < namefont_n && l->n < 256; p = glyph_end(p)) l->at[l->n++] = p;
+    letters_t *l = malloc(sizeof *l);
+    if(!l) return 0;
 
     /* the first letter or digit; a name of signs only has none, and stands alone in the glow */
-    uint8_t const *big = NULL;
+    char big[3] = "";
     int len = 0, all = (int)strlen(name);
-    for(char const *s = name; *s && !big; s += len) big = letter_at(l, s, 1, &len);
+    for(char const *s = name; *s && !len; s += letter_len(s)) if(big_letter(s, big)) len = letter_len(s);
     int iw = 0, ih = 0;
-    if(big) {
-        big_to = l;
-        for(int segs = 4; segs; segs--) {
-            big_n = big_rings = 0;
-            big_x0 = big_y0 = 0x7fff; big_x1 = big_y1 = -0x7fff;
-            outline(l, big, 0, 0, segs, big_put);
-            if(big_n <= MAXPT) break;
-        }
+    big_to = l;
+    big_n = big_rings = 0;
+    big_x0 = big_y0 = 0x7fff; big_x1 = big_y1 = -0x7fff;
+    if(len) letter_out(big, big_put);
+    bool const shown = big_n >= 3 && big_n <= MAXPT;
+    if(shown) {
         /* to model units about its middle: 2048 of them are 88 px on its front face */
         int const q = BIG_PX * (CAM_D - DEPTH / 2) * 16 / FOCAL, mid = (big_x0 + big_x1) / 2;     /* (Q4 units a capital) */
         for(int i = 0; i < big_n; i++) {
@@ -574,18 +548,18 @@ static int name_begin(void)
         ih = (big_y1 - big_y0) * BIG_PX / (BIG_CAP * 16) + 6;
         if(all == len) *name = 0;       /* one letter: itself */
     }
-    int room = W - 2 * NAME_EDGE - (iw ? iw + NAME_GAP : 0), most = big ? NAME_PX : NAME_PX + 8, cap = 0, tw = 0, cap2 = 0, w2 = 0;
+    int room = W - 2 * NAME_EDGE - (iw ? iw + NAME_GAP : 0), most = shown ? NAME_PX : NAME_PX + 8, cap = 0, tw = 0, cap2 = 0, w2 = 0;
     for(int cut = 0; *name; cut++) {
-        int u = text_units(l, name);
+        int u = text_units(name);
         cap = room * NAME_CAP / (u ? u : 1);
         if(cap > most) cap = most;
         char *sp = strchr(name, ' ');
         if(cut || cap >= NAME_LEAST || !sp) { tw = u * cap / NAME_CAP; break; }
         *sp = 0;
     }
-    if(big && cap < 7) cap = tw = 0;    /* (nobody can read that: the big letter alone) */
+    if(shown && cap < 7) cap = tw = 0;    /* (nobody can read that: the big letter alone) */
     if(*org) {
-        int u = text_units(l, org);
+        int u = text_units(org);
         cap2 = room * NAME_CAP / u;
         int m = cap ? cap * 6 / 10 : 12;
         if(m < 8) m = 8;
@@ -595,22 +569,22 @@ static int name_begin(void)
     int gap = 0;
     while(1) {
         gap = cap && cap2 ? cap * 9 / 20 + 3 : 0;
-        w2 = cap2 ? text_units(l, org) * cap2 / NAME_CAP : 0;
+        w2 = cap2 ? text_units(org) * cap2 / NAME_CAP : 0;
         int w = tw > w2 ? tw : w2, h = (cap + cap2) * 14 / 10 + gap + 2;
         if(cap <= NAME_LEAST || (iw + 4) * ih + (w + 4) * h <= MARK_PX) break;
         cap--;
         if(cap2 > 8 && cap2 > cap * 6 / 10) cap2--;
-        tw = text_units(l, name) * cap / NAME_CAP;
+        tw = text_units(name) * cap / NAME_CAP;
     }
     int w = tw > w2 ? tw : w2, x = (W - (iw + (iw && w ? NAME_GAP : 0) + w)) / 2;
-    if(big) {
+    if(shown) {
         mark_cx = x + iw / 2;
         build_mark((int16_t const (*)[2])l->pt, l->ring, big_rings);
         x += iw + NAME_GAP;
     }
-    int const first = np, base = CY - (cap + gap + cap2) / 2 + cap, segs = all + strlen(org) > 14 ? 2 : 3;
-    if(cap) text_line(l, name, x, base, cap, 255, segs);
-    if(cap2) text_line(l, org, x, base + gap + cap2, cap2, 170, segs);
+    int const first = np, base = CY - (cap + gap + cap2) / 2 + cap;
+    if(cap) text_line(name, x, base, cap, 255);
+    if(cap2) text_line(org, x, base + gap + cap2, cap2, 170);
     free(l);
     return first;
 }

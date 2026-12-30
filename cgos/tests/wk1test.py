@@ -38,7 +38,7 @@ def run(keys):
     for a, b in SUB: t = t.replace(a, b)
     return t
 
-W = ' TOOLS 5'                                   # Calculate: TOOLS > Show Working
+W = ' TOOLS 4'                                   # Calculate: TOOLS > Show Working (PF1: row moved up from 5)
 P2 = W + ' PGDOWN'
 LP = 'AC NEXTTAB TOOLS DOWN DOWN DOWN EXE '      # Vector tab > TOOLS > Lines & Planes
 CASES = [

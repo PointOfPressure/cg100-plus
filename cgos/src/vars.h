@@ -107,6 +107,9 @@ expr_t *vars_fn_expr(int f, int part);
 void vars_fn_text(int f, int part, char *out, int size);
 void vars_fn_ascii(int f, int part, char *out, int size);
 
+/* An expression in line form (Casio-coded), as the Variable menu shows functions */
+void vars_expr_text(expr_t const *e, char *out, int size);
+
 /* ---- Expressions to bytes and back (the function memory's own format,
    also for apps that keep expressions in files) ---- */
 int vars_pack_expr(expr_t const *e, uint8_t *out, int size);   /* bytes used, or -1 if it does not fit */
@@ -145,13 +148,14 @@ uint8_t const *vars_cas(uint32_t *len);
 enum { VA_APP_EQ, VA_APP_SOLVER, VA_APP_RECUR, VA_APP_DIST, VA_APP_NUMINEQ, VA_APP_STAT,
        VA_APP_XFORM, VA_APP_XFB, VA_APP_STATT, VA_APP_STATV /* ST3: fn_stat.c */, VA_APP_XEQX /* UX8: x_eqx.c shared f(x) */,
        VA_APP_DB /* V1DB: dbconst.c */,
+       VA_APP_EACT = 12 /* EACT1: eact.c (a Graph strip's window) */,
        VA_APP_SHEET = 14 /* V101SHEET: sheet.c (14: clear of other 1.0.1 jobs' next numbers) */,
        VA_APP_SLIDER = 13 /* V110SLIDER: Modify's Slider Ranges and Step (gt_sketch.c) */,
        VA_APP_PROBSIM = 15 /* V101PROBSIM: probsim.c */,
        VA_APP_GEOM = 18 /* V110GEOM: geom.c (18: clear of the other 1.1.0 apps' next numbers) */,
        VA_APP_CONIC = 19 /* V110CONIC: conic.c */, VA_APP_DYNA = 20 /* V110DYNA: dyna.c */, VA_APP_G3D = 21 /* V110G3D: g3d.c */,
        VA_APP_FIN = 22 /* V110FIN: fin.c (22: clear of the other 1.1.0 apps' next numbers) */,
-       VA_APP_DIFF = 23 /* V210DE: de.c */, VA_APP_UNITS = 24 /* V210UNITS: unit.c */, VA_APP_PRACT = 26 /* V210PRACT: practise.c */, VA_APPS = 27 };
+       VA_APP_DIFF = 23 /* V210DE: de.c */, VA_APP_UNITS = 24 /* V210UNITS: unit.c */, VA_APP_PRACT = 26 /* V210PRACT: practise.c */, VA_APP_ECON = 27 /* econ.c */, VA_APPS = 28 };
 void vars_set_app(int app, uint8_t const *d, uint32_t len);     /* NULL or 0: none */
 uint8_t const *vars_app(int app, uint32_t *len);
 void vars_clear_apps(void);
@@ -190,9 +194,28 @@ bool vars_idle_begin(bool force);       /* V200SNAP: a piece at a time (vars.c) 
 extern bool vars_off;                   /* an app is packed for an off: with what is half typed (calc.c) */
 bool vars_idle_step(void);
 bool vars_idle_busy(void);              /* one is half done */
+void vars_idle_now(void);        /* EACT1: all of it at once */
 /* INP1: the app that was open when SHIFT+AC turned CG100+ off (-1: none), kept
    in the file's META record; main.c opens it at start (keywait.c os_resume_app) */
 extern int vars_resume;
+
+/* EACT1: an eActivity strip (vars.c). what: the variables that are the strip's own, app records as
+   bits 1 << VA_APP_...; the rest (A-Z, Ans) stay shared. begin puts the records in p (NULL: all empty)
+   in place of the person's own, take gives them as they are now (malloc'd), end puts the person's own
+   back. idle runs on a pause in the keys. An app whose record was changed under it reads it again
+   when vars_app_stale(its record) says so (once). */
+/* (the top bits: the app records have 1 << 0 to 1 << (VA_APPS - 1), and VA_APPS is 23 now) */
+#define VS_LISTS 0x10000000u
+#define VS_MATS  0x20000000u
+#define VS_FUNCS 0x40000000u
+#define VS_HIST  0x80000000u
+_Static_assert(VA_APPS <= 28, "an app record's bit is one of VS_...");
+bool vars_strip_begin(uint32_t what, uint8_t const *p, uint32_t n, void (*idle)(void));
+bool vars_strip_look(uint32_t what, uint8_t const *p, uint32_t n);       /* EACT3: only to read it: no save first */
+uint8_t *vars_strip_take(uint32_t *n);
+void vars_strip_end(void);
+bool vars_app_stale(int app);
+void vars_app_restale(int app);         /* EACT3: ... read again when it opens next: a card had its variables */
 
 /* The exact form of a stored list (VX_LIST: slot 0-25 or VARS_ANS, in the list
    file in use) or matrix / vector (VX_MAT: 0-26 Mat, 27-53 Vct), kept beside

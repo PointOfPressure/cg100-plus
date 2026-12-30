@@ -3,7 +3,13 @@
    sim --docfuzz SEED N              formulas made at random: written as text and read again they are the same
    sim --docjunk SEED N              lines made of a document's own words in any order: nothing may break (built with ASan) */
 #include "../src/doc.h"
+#ifdef __APPLE__
+#include <malloc/malloc.h>
+static size_t doc_inuse(void) { malloc_statistics_t t; malloc_zone_statistics(NULL, &t); return t.size_in_use; }
+#else
 #include <malloc.h>
+static size_t doc_inuse(void) { return mallinfo2().uordblks; }
+#endif
 #pragma weak dt_parse
 #pragma weak dt_text
 #pragma weak dt_same
@@ -105,14 +111,14 @@ static int doc_cli(int argc, char **argv)
         free(d.ln);
         return 0;
     }
-    size_t before = mallinfo2().uordblks;
+    size_t before = doc_inuse();
     FILE *f = fopen(argv[2], "rb");
     static char line[4000];
     if(!f) return 1;
     while(fgets(line, sizeof line, f)) { line[strcspn(line, "\r\n")] = 0; doc_put(&d, d.n, line); }
     fclose(f);
     printf("worked out %d\n", dc_update(&d));
-    fprintf(stderr, "memory %d\n", (int)(mallinfo2().uordblks - before));
+    fprintf(stderr, "memory %d\n", (int)(doc_inuse() - before));
     for(int i = 0; i < d.n; i++) doc_line_out(&d, i);
     for(int a = 3; a + 1 < argc; a += 2) {
         uint32_t *was = calloc(d.n + 1, sizeof *was);

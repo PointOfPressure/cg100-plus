@@ -12,6 +12,7 @@
 5. place   HOME and back: the page is where it was
 Prints 'passed N of M'."""
 import scratch
+from questpick import quest_keys
 import io, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -46,9 +47,9 @@ def ink(a, x0, y0, x1, y1):
 
 # the subjects: how to get there, how many topics
 SUBJ = {'biology': ('biology', 'DOWN UP', {}, 10), 'chemistry': ('chemistry', 'DOWN UP', {}, 8), 'physics': ('physics', 'DOWN UP', {}, 17),
-        'gcse': ('gcse', 'DOWN UP', dict(SIM_SUBJ='maths,gcse'), 17), 'computing': ('computing', 'DOWN UP', {}, 8),
+        'gcse': ('gcse', 'DOWN UP', dict(SIM_SUBJ='maths,gcse'), 17), 'computing': ('computing', 'DOWN UP', {}, 9),
         'discrete': ('os', '0 ' + ' '.join(LET[c] for c in 'DISCRETE DECISION') + ' OK DOWN UP', {}, 7)}
-FORMULAE = 'HOME SQRT DOWN DOWN DOWN EXE'
+FORMULAE = 'HOME CATALOG EXP 9 6 7 1 RPAR XTT SQUARE DOWN EXE'       # HOME's search: Formulae
 def rows_of(t, x): return [(y, s) for a, y, s in t if a == x and y >= 48]
 def list_ok(app, keys, n, env, nums, w=384, h=216):
     """a list, screen after screen: what is wrong, and the names seen"""
@@ -143,7 +144,7 @@ if 'found' in PARTS:
 
 # pages that are read: app, keys, whether the title is in the maths font at 0, 24, the end of the text's rows
 READ = {
-    'Computer Science, facts': ('computing', 'DOWN UP PGDOWN PGDOWN EXE EXE', {}, 216), 'Computer Science, a result': ('computing', 'DOWN DOWN EXE EXE TOOLS EXE UP EXE', {}, 216),
+    'Computer Science, facts': ('computing', 'DOWN UP PGDOWN PGDOWN UP EXE EXE', {}, 216), 'Computer Science, a result': ('computing', 'DOWN DOWN EXE EXE TOOLS EXE UP EXE', {}, 216),
     'Chemistry, a table': ('chemistry', 'DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN DOWN DOWN EXE', {}, 216),
     'Formulae, booklet': ('os', FORMULAE + ' EXE', {}, 216), 'Formulae, must know': ('os', FORMULAE + ' DOWN EXE', {}, 216), 'Formulae, GCSE': ('os', FORMULAE + ' DOWN DOWN EXE', {}, 216),
     'Formulae, Edexcel': ('os', FORMULAE + ' EXE', dict(SIM_BOARD=1), 216), 'Large Data Set': ('os', FORMULAE + ' PGDOWN EXE EXE', dict(SIM_BOARD=1), 216),
@@ -151,8 +152,8 @@ READ = {
     'Working': ('calc', 'XTT POW 4 RIGHT MINUS 5 XTT SQUARE PLUS 4 SHIFT LPAR 0 EXE TOOLS OK', {}, 216),
     'Circle: 3 Points': ('equation', 'DOWN DOWN DOWN DOWN DOWN OK OK 1 EXE 2 EXE 3 EXE 4 EXE 7 EXE 5 EXE OK', {}, 192),
     'Newton-Raphson': ('equation', 'DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN OK XTT SQUARE MINUS 5 EXE DOWN 2 EXE 9 EXE OK', {}, 192),
-    'Stationary Points': ('os', 'HOME 0 OK XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK', {}, 192),
-    'By Parts': ('os', 'HOME 0 DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK XTT SQUARE EXP XTT EXE DOWN DOWN DOWN OK', {}, 192),
+    'Stationary Points': ('os', ' '.join(quest_keys('XS_STAT')) + ' XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK', {}, 192),
+    'By Parts': ('os', ' '.join(quest_keys('XS_PARTS')) + ' XTT SQUARE EXP XTT EXE DOWN DOWN DOWN OK', {}, 192),
     'Chemistry, Notes': ('chemistry', 'DOWN UP DOWN DOWN DOWN DOWN DOWN DOWN EXE DOWN EXE TOOLS EXE', {}, 216), 'Chemistry, a result': ('chemistry', 'DOWN UP EXE EXE 2 EXE 4 0 EXE NEXTTAB', {}, 192),
     'GCSE, Notes': ('gcse', 'DOWN UP EXE EXE TOOLS EXE', dict(SIM_SUBJ='maths,gcse'), 216),
     'Discrete, a result': ('os', '0 ' + ' '.join(LET[c] for c in 'TRAVELLING SALESPERSON') + ' OK EXE 2 OK 3 3 EXE 5 EXE 4 EXE DOWN DOWN DOWN DOWN EXE', {}, 216),
@@ -236,7 +237,7 @@ if 'stays' in PARTS:
         return bool(out[0]) and out[0] == out[1] == [s for x, y, s in t if y == 24 and x in (0, 4)], out
     par([('stays: %s' % n, lambda a=a, k=k, d=d, e=e: keeps(a, k, d, **e)) for n, a, k, d, e in (
         ('a form (Moles)', 'chemistry', 'DOWN UP EXE EXE', 5, {}), ('a form (Computer Science)', 'computing', 'DOWN DOWN EXE EXE TOOLS EXE', 5, {}),
-        ('Physical Constants', 'os', 'HOME SQRT DOWN EXE EXE', 9, {}), ('Binomial tables', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE EXE RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 4, dict(SIM_BOARD=1)),
+        ('Physical Constants (+ off)', 'os', 'HOME SQRT DOWN EXE EXE', 9, dict(SIM_VANILLA=1)), ('Binomial tables', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE EXE RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 4, dict(SIM_BOARD=1)),
         ('Random Numbers', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN DOWN EXE', 6, dict(SIM_BOARD=1)),
         ('the topics of Physics', 'physics', 'DOWN UP', 12, {}),
         ('a table wider than the screen (Sort a List)', 'computing', 'DOWN UP DOWN DOWN DOWN EXE DOWN UP EXE TOOLS EXE UP EXE', 3, dict(SIM_TEXTSIZE=2)),
@@ -246,8 +247,7 @@ if 'place' in PARTS:
     def again(app, keys, more, back, **e):
         a, _ = sim(app, keys + ' ' + more, **e); b, _ = sim(app, keys + ' ' + more + ' ' + back, **e)
         return (a == b).all() and a.any(), 'another place'
-    par([('place: Formulae, HOME and Database again', lambda: again('os', FORMULAE + ' EXE', 'DOWN ' * 12, 'HOME SQRT')),
-         ('place: Formulae, a row opened and BACK', lambda: again('os', FORMULAE + ' EXE', 'DOWN DOWN', 'EXE BACK')),
+    par([('place: Formulae, a row opened and BACK', lambda: again('os', FORMULAE + ' EXE', 'DOWN DOWN', 'EXE BACK')),
          ('place: a list, a form and BACK', lambda: again('physics', 'DOWN UP', 'DOWN ' * 12, 'EXE BACK')),
          ('place: Computer Science\'s list, a tool and BACK', lambda: again('computing', 'DOWN UP DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE', 'DOWN ' * 9, 'EXE BACK'))])
 print('passed %d of %d' % (passed, total))

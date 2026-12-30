@@ -189,7 +189,7 @@ if want('places'):
     long = 'WWWWWW MMMMMM WWWWWW MMMMMM WWWWWW M'
     os.makedirs(st + '/My files')
     open(st + '/My files/%s.txt' % long, 'w').write('A line of words that is far too long for the list of files, about eigenvectors and what they are for in the end.\n' * 3)
-    MY = 'SQRT DOWN DOWN OK '
+    MY = 'CATALOG 7 MINUS OK '
     X = 'NEXTTAB '
     for name, app, keys in (('My files', 'os', MY + 'PAUSE=5000'), ('My files, a page', 'os', MY + 'OK PAUSE=6000'), ('My files, a line of it', 'os', MY + T('eigen') + ' OK PAUSE=9000'),
                             ("Memory's files", 'memory', X + 'OK PAUSE=4000')):

@@ -12,6 +12,7 @@
    key_wait() drops the held key's auto-repeat. Nothing waits.
 
    OS_KEYS_WAIT 1 in os.h brings lib's waiting back. */
+#include "usblink.h"
 #include "os.h"
 #include "parts.h"
 #include "vars.h"
@@ -33,6 +34,7 @@
 #include "offfx.h"
 #include "offstyle.h"
 #include "elog.h"
+#include "lock.h"
 #include "keepscr.h"
 #include "caret.h"
 #include "slide.h"
@@ -244,6 +246,8 @@ static void activity(void)
     if(dimmed) { undim_count(); dimmed = false; os_hw_dim(false); }
 }
 
+void os_awake(void) { activity(); }     /* screenrecv.c: somebody is looking, without a key */
+
 /* BAT2: the off for dead batteries (batt.c): the OS's own, without its off message */
 static bool off_quiet;
 bool os_off_quiet(void) { return off_quiet; }
@@ -309,6 +313,9 @@ void os_power_on_black(void)
     start_watch(kept);
 }
 
+/* LOCK: the app to open again when the lock screen itself is turned off (main.c) */
+int os_resume_keep = -1;
+
 /* V200SNAP: the screen is still in gint_vram, and mapped to the theme's colours before the off: one transfer */
 static bool wake_shown, wake_ready;
 static uint32_t on_at;
@@ -324,6 +331,17 @@ static void os_wake_screen(void)
     if(wake_ready) theme_show_ready();
     else dupdate();
 #endif
+    wake_shown = true;
+}
+
+int keypad_mod_keep(void);     /* calc.c */
+void keypad_mod_back(int kept);
+/* LOCK: the same moment with a password: its screen, never the app's */
+static void lock_wake(void)
+{
+    on_at = cg_ms();
+    off_done();
+    lock_draw_wake();
     wake_shown = true;
 }
 
@@ -417,7 +435,7 @@ static void power_off(bool autooff)
     CARET(caret_restore)();
     SLIDE(slide_key)();
     os_mod_unpatch(gint_vram);  /* V103POWER: ON shows the screen without SHIFT's indicator (cgemu: 10 ms of it at ON) */
-    bool own = !os_off_casio() && !off_quiet;
+    bool own = !os_off_casio() && !off_quiet, locked = lock_draws();
     tlog_t e = { 0, { 0xFFFF, 0xFFFF, 0xFFFF, tlog_ms((int32_t)shift_took), tlog_ms((int32_t)(cg_ms() - t0)) }, shift_by, ac_by };
     if(own) {
         int k = off_dark ? -1 : off_play(autooff);      /* (dark already: a long calculation is over) */
@@ -442,7 +460,8 @@ static void power_off(bool autooff)
     on_log_end();
     batlog_off();               /* BATLOG1: the reading just before the off (in the file if it is written now) */
     undim_count();              /* (the off is not dimmed time) */
-    vars_resume = os_cur_subject >= 0 ? APP_COUNT + os_cur_subject : os_cur_app;
+    if(locked) clip_offer_drop();       /* LOCK: SHIFT 0 on the lock screen offers nothing of the app's */
+    vars_resume = os_cur_subject >= 0 ? APP_COUNT + os_cur_subject : os_cur_app >= 0 ? os_cur_app : os_resume_keep;
     pt_settled();               /* V200BOOT: the OS keeps its two times in flash as it powers off */
     if((set_v[SI_OSSAVE] & 1) && !own && !off_quiet) {    /* V200COUNTRY: the OS saves its own in this off (os_save_due) */
         set_v[SI_OSSAVE] &= ~1;
@@ -456,17 +475,26 @@ static void power_off(bool autooff)
     since = busy_quiet = false;
     power_off_quiet = own || off_quiet;    /* (V1PWR: Casio's is the OS's message) */
     wake_shown = false;
-    os_hw_wake = os_extras ? os_wake_screen : NULL;
-    bool black = own || (off_quiet && os_extras);
+    os_hw_wake = locked ? lock_wake : os_extras ? os_wake_screen : NULL;
+    bool black = own || (off_quiet && os_extras) || locked;     /* (LOCK: the OS puts its screen back at ON, before ours) */
 #ifdef M2_HOST
     wake_ready = true;
     sim_power_black = black;
 #else
-    wake_ready = theme_make_ready();
+    wake_ready = !locked && theme_make_ready();
     cg_power_black = black;
-    if(wake_ready && os_extras) keep_screen(theme_ready_frame(), home_place());      /* (a long off starts CG100+ again) */
+    /* (a long off starts CG100+ again. LOCK: with a password nothing of the screen stays behind to be shown) */
+    if(wake_ready && os_extras && !lock_exists()) keep_screen(theme_ready_frame(), home_place());
     if(own && on_pressed()) { keep_forget(); stay_on(true); batlog_on(); return; }
 #endif
+    uint16_t *keep = NULL;
+    theme_marks_t marks;
+    if(locked) {                /* LOCK: the lock screen draws over the app's: that is kept; the cable's link is closed */
+        size_t n = (size_t)DWIDTH * DHEIGHT * sizeof *gint_vram;
+        theme_marks(&marks, false);
+        if((keep = malloc(n))) memcpy(keep, gint_vram, n);
+        lock_before_off();
+    }
     e.v[2] = tlog_ms((int32_t)(cg_ms() - t0));
     tlog_add(TL_OFF, &e);
     uint32_t off_s = os_rtc_s();
@@ -480,19 +508,34 @@ static void power_off(bool autooff)
     power_off_quiet = false;
     batt_after_on();            /* BAT2: the level again once the keys are quiet */
     off_done();
+    uint32_t on_s = os_rtc_s(), on_ms = cg_ms() - on_at;
+    if(locked) {                /* LOCK: back only once it is open (HOME pressed there is not the app's) */
+        int mod = keypad_mod_keep();
+        key_wait_release();
+        lock_after_on();
+        keypad_mod_back(mod);   /* (else the app's second SHIFT, below, would turn its SHIFT on, not off) */
+        os_home_clear();
+        if(keep) memcpy(gint_vram, keep, (size_t)DWIDTH * DHEIGHT * sizeof *gint_vram);
+        free(keep);
+        theme_marks(&marks, true);
+        theme_dirty(0, DHEIGHT - 1);
+        shift_on = false;
+        wake_shown = false;
+        on_ms = 0xffff;
+    }
     if(!wake_shown) dupdate();
     keep_forget();
     memset(&on_log, 0xff, sizeof on_log);
     on_log.a = on_log.b = 0;
-    on_log.v[0] = tlog_ms((int32_t)(cg_ms() - on_at));
-    uint32_t on_s = os_rtc_s(), mins = on_s > off_s ? (on_s - off_s) / 60 : 0;
+    on_log.v[0] = tlog_ms((int32_t)on_ms);
+    uint32_t mins = on_s > off_s ? (on_s - off_s) / 60 : 0;
     on_log.v[4] = mins > 65534 ? 65534 : (uint16_t)mins;
     on_wait = 7;
     vars_resume = -1;           /* written with the next save: a normal start opens HOME */
     key_wait_release();         /* ON is held now: it must not count as a key */
-    dimmed = false;             /* os_hw_off put the backlight back */
     last = key_at = cg_ms();    /* V200SNAP: (last: nothing of our own for a second) */
     dim_at = key_at;
+    if(dimmed) { dimmed = false; os_hw_dim(false); }    /* DIMWAKE: the tick may have dimmed it since os_hw_off */
     shift_took = 0;
     on_note = true;             /* BATLOG1: the reading just after ON, and the minutes off: when the keys are quiet */
 #ifdef M2_HOST
@@ -809,6 +852,7 @@ static void mod_patch(uint16_t *buf, bool get)
         }
 }
 
+bool os_shift_arrows;           /* EACT3: the screen has a use for SHIFT and an arrow key (eActivity's page) */
 bool os_mod_own;                /* V1APPS: the screen draws its own (File Name) */
 /* V110GEOM: ALPHA is a command there (Geometry's Select Figure): no ALPHA indicator after it */
 void os_alpha_off(void) { alpha_on = alpha_lock_key = false; }
@@ -900,11 +944,13 @@ void os_home_nest(bool on) { home_nest = on; home_due = 0; }
 bool os_shift_exe;              /* Calculate's line waits for the key */
 bool os_shift_unused;
 static bool os_message;         /* a message is up */
-void os_message_wait(void)
+int os_message_wait(void)
 {
+    int k = K_SHIFT;
     os_message = true;
-    for(int k = K_SHIFT; k == K_SHIFT || k == K_ALPHA; ) k = key_wait();
+    while(k == K_SHIFT || k == K_ALPHA) k = key_wait();
     os_message = false;
+    return k;
 }
 bool os_hotkeys;                /* a question or a choice waits: digits pick */
 static bool line_live;
@@ -1030,7 +1076,7 @@ int os_key_filter(int k)
         return k;
     }
     if(alpha_on && plain_key(k)) keypad_mod_clear();
-    if(shift_on && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT)) keypad_mod_clear();
+    if(shift_on && !os_shift_arrows && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT)) keypad_mod_clear();     /* (EACT3: eActivity's page has a use for them) */
     if(k == K_EXP10 && shift_on) {
         /* KEYS1: SHIFT x10 (the camera printed over the key): the screen capture, from
            any screen, as on the OS (capture.c). The app gets a second SHIFT, as after OFF,
@@ -1159,7 +1205,7 @@ int os_resume_app(void)
     vars_init();
     int a = vars_resume;
     vars_resume = -1;
-    return (a >= 0 && a < APP_COUNT + NSJ) || a == APP_COUNT + CAS_PLACE || a == APP_COUNT + NOTES_PLACE ? a : -1;
+    return (a >= 0 && a < APP_COUNT + NSJ) || a == APP_COUNT + CAS_PLACE || a == APP_COUNT + NOTES_PLACE || a == OS_AT_EACT || a == OS_IN_EACT ? a : -1;
 }
 
 #ifndef M2_HOST

@@ -85,7 +85,7 @@ case('the names are those of the file', len(names) > 107 and fresh['SI_POWERMODE
 
 # every value there is, changed: one a setting certainly has
 changed = {n: (0 if v else 1) for n, v in fresh.items()}
-changed.update(SI_SUBJASKED=1, SI_WELCOME=fresh['SI_WELCOME'], SI_LANG=0, SI_REGION=0, SI_OSSAVE=2, SI_CASIOTIMES=0x80 | 0x40 | 1,     # (powertime.c: ours not saved by the OS yet)
+changed.update(SI_SUBJASKED=1, SI_WELCOME=fresh['SI_WELCOME'], SI_LANG=0, SI_REGION=2, SI_OSSAVE=2, SI_CASIOTIMES=0x80 | 0x40 | 1,     # (powertime.c: ours not saved by the OS yet)
                SI_OFFTIME=7, SI_DIMTIME=6,
                SI_OFFANIM=3, SI_THEME=2)
 for n in names:

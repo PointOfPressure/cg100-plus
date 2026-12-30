@@ -117,7 +117,7 @@ def none_of(log, sub): return not any(sub in t for t in strings(log))
 # --- Q8a: FMin of the model in T, Degree
 check('Q8a FMin -> {172, 783/100}', has(L['q8a'], '{172,(783)' + FR + '(100)}'), strings(L['q8a'])[-3:])
 check('Q8a never 11.8183 (degrees, T ignored)', none_of(L['q8a'], '11.8183') and none_of(L['q8a'], '(7)' + FR + '(4)'))
-check('Q8a TOOLS: Working row', has(L['q8a'], 'TOOLS: Working'))
+check('Q8a: no TOOLS: Working row', none_of(L['q8a'], 'TOOLS: Working'))
 w = work(L['q8a_w'])
 check('Q8a Working lines in order', not ordered(w, [PI + ' inside sin: radians', 'Minimum at T = 172',
       'value = 3.87sin((3' + PI + ')' + FR + '(2)) + 11.7 = ' + NEG + '3.87 + 11.7 = 7.83']), w)

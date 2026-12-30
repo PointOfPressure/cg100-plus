@@ -1655,10 +1655,10 @@ void ev_show_top(value_t v, expr_t *out)
    A step that sets an error stops the run, and the line is read again the old way, so an error's
    value, reason and place are the reading's own. ec_* mirror primary() .. expr() rule for rule. */
 enum { EC_CONST, EC_VAR, EC_NEG, EC_ADD, EC_SUB, EC_MUL, EC_DIV, EC_POW, EC_FN };
-#define EC_STEPS 48
-#define EC_CONSTS 8
+#define EC_STEPS 96             /* (at most 127: a node's number is an int8_t) */
+#define EC_CONSTS 16
 #define EC_DEPTH 12
-#define EC_TEXT 128
+#define EC_TEXT 256
 #define EC_LINES 4
 typedef struct {
     char text[EC_TEXT];

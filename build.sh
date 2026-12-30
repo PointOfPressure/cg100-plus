@@ -11,6 +11,9 @@ TC=${CG_TOOLCHAIN:-${CG100_TOOLCHAIN:-$HOME/.local/share/cg100-toolchain}}
 TC=$(cd "$TC" && pwd -P)
 export PATH=$TC/bin:$PATH
 cd "$(dirname "$0")/${1:?usage: ./build.sh <addin-folder>}"
+# one build at a time on this computer, whichever checkouts they are in (CG_BUILDS; 0: as many as come), with as many jobs as CPUs are free
+# (tools/cgcache.py; CG_JOBS): more at once only wait for each other and make the suites run out of time
+[ -n "${CG_SLOT:-}" ] || exec python3 ../tools/cgcache.py run build "${CG_BUILDS:-1}" ../build.sh "$@"
 shift
 if [ -x ./build.sh ]; then TC="$TC/bin/sh-elf-" exec ./build.sh "$@"; fi    # V210CG50: cg50/ has no gint and its own way
 if [ -f build-cg/CMakeCache.txt ] && ! grep -q "=$TC/" build-cg/CMakeCache.txt; then
@@ -26,11 +29,14 @@ fi
 # and that the rig finds in the file as CGBUILD:<id>
 # ccache (22 Dec): a rebuild after an edit takes seconds; every worktree and the cmtest copy share the cache.
 if command -v ccache >/dev/null 2>&1 && [ -z "${CG_NO_CCACHE:-}" ]; then
+    eval "$(python3 ../tools/cgcache.py env)"          # (the user's one ccache also when $HOME is another)
     export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache CCACHE_NOHASHDIR=1 CCACHE_BASEDIR=${PWD%/*}    # (the same file in another worktree is the same: its paths count from here)
     if [ -f build-cg/CMakeCache.txt ] && ! grep -q "COMPILER_LAUNCHER.*ccache" build-cg/CMakeCache.txt; then rm -rf build-cg; fi
 fi
-export CMAKE_BUILD_PARALLEL_LEVEL=${CG_JOBS:-8} MAKEFLAGS=-j${CG_JOBS:-8}
+export CG_JOBS=${CG_JOBS:-$([ -n "${CG_CPU:-}" ] && echo 2 || echo 8)}      # (in a suite: two)
+export CMAKE_BUILD_PARALLEL_LEVEL=$CG_JOBS MAKEFLAGS=-j$CG_JOBS
 mkdir -p build-cg
+python3 ../tools/cgcache.py seed "$(basename "$PWD")" "$PWD/build-cg/lto"      # (a new folder's first link: the parts another folder compiled)
 id="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo nogit)-$(git describe --always --dirty --abbrev=7 2>/dev/null || echo 0)-$(date +%m%d-%H%M)"
 echo "#define CG_BUILD \"$id\"" > build-cg/cg_build.h
 # V200SELFTEST: what the self-test's screens are, by the simulator
@@ -43,18 +49,20 @@ if [ -f tools/packcore.py ]; then
         [ ! -f "build-cg/$f" ] || CG_TOOLCHAIN=$TC python3 tools/packcore.py pack "build-cg/$f" "$f"
     done
 fi
+python3 ../tools/cgcache.py save "$(basename "$PWD")" "$PWD/build-cg/lto"
 # V200CORE: the add-in's parts, files of their own beside it (docs/ARCHITECTURE.md), and what they are for whoever sends them
-for f in ./*.CGP; do [ "$f" = ./CGGIAC.CGP ] || rm -f "$f"; done
+giac=; [ -z "${CG_WITH_GIAC:-}" ] || [ -n "${CG_NO_GIAC:-}" ] || giac=1       # giac only when asked for: CG_WITH_GIAC=1 ./build.sh cgos
+for f in ./*.CGP ./.*.CGP; do [ -n "$giac" ] && [ "$f" = ./.CGGIAC.CGP ] || rm -f "$f"; done       # (.*: they are hidden files)
 rm -f parts.json
 if [ -f build-cg/parts/parts.json ]; then
-    cp build-cg/parts/*.CGP .
-    # V200GIAC: and the one that is no piece of this link: it is there if giac's library is (tools/build-giac.sh)
-    [ ! -d giac ] || [ -n "${CG_NO_GIAC:-}" ] || CG_TOOLCHAIN=$TC CG_GIAC_OPTIONAL=0 ../tools/build-giac.sh
+    cp build-cg/parts/.*.CGP .
+    # V200GIAC: and the one that is no piece of this link: only with CG_WITH_GIAC=1 (tools/build-giac.sh)
+    [ ! -d giac ] || [ -z "$giac" ] || CG_TOOLCHAIN=$TC CG_GIAC_OPTIONAL=0 ../tools/build-giac.sh
     # V200LANGTEXT: and CG100+'s own words in the OS's other languages
     [ ! -d lang ] || python3 tools/langpack.py .
     # V210NOTESLAND: and the notes, a file a subject
     [ ! -d notes ] || python3 ../tools/notes-files.py "$(basename "$PWD")" "$PWD"
     python3 ../lib/partsjson.py build-cg/parts/parts.json "$(grep -l "CGSET:$(sed -n 's/.*"set": "\([0-9a-f]*\)".*/\1/p' build-cg/parts/parts.json)" ./*.g3a | head -1 | cut -c3-)" "$id" parts.json
-    ls -la ./*.CGP
+    ls -la ./.*.CGP
 fi
-ls -la *.g3a
+ls -la *.g3a .*.g3a 2>/dev/null || true

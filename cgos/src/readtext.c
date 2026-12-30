@@ -1,97 +1,89 @@
-/* V200FONT: the letters of what is read (readtext.h) */
+/* V200FONT, CASIOFONT: the letters of what is read (readtext.h): CASIO's own, in three sizes */
 #include "readtext.h"
-#include "rfont.h"
 #include "osfont.h"
+#include "math2d.h"
 #include "settings.h"
 #include "lang.h"
-#include "parts.h"
 #include "apps.h"
-#include "tex.h"
+#include <string.h>
 
-static bool smooth;
+static bool sized;
 static uint8_t sign;                    /* 1: the size is to be said, 2: it is on the screen */
 static bool held;
 static int held_at;
-static uint8_t const high[RT_SIZES] = { 16, 19, 23 }, base[RT_SIZES] = { 12, 14, 17 };
+/* a line, its base line from its top, the letters' first row */
+static struct { uint8_t font, high, base, down; } const look[RT_SIZES] = { { OSF_NARROW, 18, 15, 1 }, { OSF_MENU, 20, 15, 1 }, { OSF_LARGE, 26, 21, 1 } };
+#define MENU_BASE 14                    /* the base line of the menu font, and of the narrow one, from its top row */
 
 static uint8_t most = RT_LARGE;
-int rt_size(void) { int const s = smooth && set_v[SI_TEXTSIZE] < RT_SIZES ? set_v[SI_TEXTSIZE] : RT_NORMAL; return smooth && s > most ? most : s; }
-void rt_page(void)
-{
-    smooth = os_extras && set_v[SI_SMOOTHTEXT];
-    if(!smooth) return;
-    int const s = rt_size();
-    smooth = s == RT_SMALL ? PART_QUIET(rfs) : s == RT_LARGE ? PART_QUIET(rfl) : PART_QUIET(rfn);
-}
+int rt_size(void) { int const s = sized && set_v[SI_TEXTSIZE] < RT_SIZES ? set_v[SI_TEXTSIZE] : RT_NORMAL; return sized && s > most ? most : s; }
+void rt_page(void) { sized = os_extras; }
 void rt_at_most(int s) { most = (uint8_t)s; rt_page(); }
-bool rt_smooth(void) { return smooth; }
-int rt_high(void) { return smooth ? high[rt_size()] : 20; }
-int rt_base(void) { return smooth ? base[rt_size()] : 1 + RF_CASIO_BASE; }
+bool rt_sized(void) { return sized; }
+int rt_high(void) { return look[rt_size()].high; }
+int rt_base(void) { return look[rt_size()].base; }
 
-static int run(int x, int y, uint16_t color, char const *s, bool bold, int draw)
+/* the character at s is in the font (the narrow one has few signs, the large one none of ours); *n: its bytes */
+static bool has(osfont_t f, char const *s, int *n)
 {
-    int const z = rt_size();
-    return z == RT_SMALL ? rfont_s(x, y, color, s, bold, draw) : z == RT_LARGE ? rfont_l(x, y, color, s, bold, draw) : rfont_n(x, y, color, s, bold, draw);
+    uint8_t const c = (uint8_t)*s;
+    *n = (c == 0x7f || (c >= 0xe5 && c <= 0xe9)) && s[1] ? 2 : 1;
+    if((c >= ' ' && c < 0x7f) || c == 0xe9) return true;
+    if(f == OSF_LARGE) { int k; return c != 0xe8 && math_cell((uint8_t const *)s, &k) >= 0; }
+    char const one[3] = { *s, *n > 1 ? s[1] : 0, 0 };
+    return *n > 1 ? (c == 0xe5 || c == 0xe6) && (uint8_t)s[1] <= 0x25 && os_text_raw_width(f, one) : os_text_raw_width(f, one) != 0;
 }
+/* s in the font, y its top row; a character it hasn't: the menu font's, on the same base line. Bold: twice, a pixel apart (OSF_BOLD has no space
+   or brackets), and the narrow letters, which would close up, each a pixel further */
 #ifdef M2_HOST
 __attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);
 #endif
+static int run(osfont_t f, int x, int y, uint16_t color, char const *s, bool bold, bool draw)
+{
+#ifdef M2_HOST
+    if(draw && sim_raw_log) sim_raw_log(x, y, f, s);
+#endif
+    int const x0 = x;
+    bool const apart = bold && f == OSF_NARROW;
+    while(*s) {
+        char t[64];
+        int k = 0, n;
+        bool const own = f == OSF_MENU || has(f, s, &n);
+        while(*s && k < (int)sizeof t - 2) {
+            if(has(f, s, &n) != own && f != OSF_MENU) break;
+            memcpy(t + k, s, (size_t)n);
+            k += n; s += n;
+            if(apart) break;
+        }
+        t[k] = 0;
+        osfont_t const g = own ? f : OSF_MENU;
+        int const yy = own || f != OSF_LARGE ? y : y + look[RT_LARGE].base - look[RT_LARGE].down - MENU_BASE;
+        if(draw) {
+            os_text_part(x, yy, g, color, t);
+            if(bold) os_text_part(x + 1, yy, g, color, t);
+        }
+        x += os_text_raw_width(g, t) + (g == OSF_LARGE ? 2 : 0) + apart;     /* (that font leaves out the space after its last letter) */
+    }
+    return x - x0 + (bold && !apart);
+}
 int rt_text(int x, int y, uint16_t color, char const *s, bool bold)
 {
-    if(!smooth) {                       /* (bold: twice, a pixel apart: OSF_BOLD has no space or brackets) */
-        os_text_raw(x, y + 1, OSF_MENU, color, s);
-        if(bold) os_text_raw(x + 1, y + 1, OSF_MENU, color, s);
-        return os_text_raw_width(OSF_MENU, s) + bold;
-    }
-#ifdef M2_HOST
-    if(sim_raw_log) sim_raw_log(x, y, OSF_MENU, s);
-#endif
-    return run(x, y + base[rt_size()], color, s, bold, 1);
+    int const z = rt_size();
+    return run((osfont_t)look[z].font, x, y + look[z].down, color, s, bold, true);
 }
-int rt_width(char const *s, bool bold)
-{
-    return smooth ? run(0, 0, 0, s, bold, 0) : os_text_raw_width(OSF_MENU, s) + bold;
-}
+int rt_width(char const *s, bool bold) { return run((osfont_t)look[rt_size()].font, 0, 0, 0, s, bold, false); }
 
-int rt_maths(void)
-{
-    if(!smooth || !PART_QUIET(tex)) return -1;
-    m2_tex_bold = set_v[SI_BOLDMATHS] == 1;
-    int const s = rt_size();
-    return tex_letters(s) ? s : -1;
-}
-popitem_t rt_bold_item(void) { return (popitem_t){ "Bold Maths", set_v[SI_BOLDMATHS] == 1 ? "On" : "Off", 0 }; }
-void rt_bold_turn(void)
-{
-    set_v[SI_BOLDMATHS] = set_v[SI_BOLDMATHS] != 1;
-    calc_save_settings();
-}
+int rt_label(int x, int y, uint16_t color, char const *s, bool bold) { return run(OSF_NARROW, x, y, color, s, bold, true); }
+int rt_label_width(char const *s, bool bold) { return run(OSF_NARROW, 0, 0, 0, s, bold, false); }
 
-static bool small;
-void rt_label_page(void) { small = os_extras && set_v[SI_SMOOTHTEXT] && PART_QUIET(rfs); }
-int rt_label(int x, int y, uint16_t color, char const *s, bool bold)
-{
-#ifdef M2_HOST
-    if(sim_raw_log) sim_raw_log(x, y, OSF_MENU, s);
-#endif
-    if(small) return rfont_s(x, y + base[RT_SMALL], color, s, bold, 1);
-    os_text_raw(x, y, OSF_NARROW, color, s);
-    if(bold) os_text_raw(x + 1, y, OSF_NARROW, color, s);
-    return os_text_raw_width(OSF_NARROW, s) + bold;
-}
-int rt_label_width(char const *s, bool bold) { return small ? rfont_s(0, 0, 0, s, bold, 0) : os_text_raw_width(OSF_NARROW, s) + bold; }
-
-static bool code;
-void rt_code_page(void) { code = os_extras && set_v[SI_SMOOTHTEXT] && PART_QUIET(rfc); }
 void rt_code(int x, int y, uint16_t color, char const *s)
 {
 #ifdef M2_HOST
     if(sim_raw_log) sim_raw_log(x, y, OSF_MENU, s);
 #endif
-    if(code) { rfont_c(x, y + RT_CODE_BASE, color, s, 0, 1); return; }
     for(; *s; s++, x += RT_CODE_W) {
         uint8_t const c = (uint8_t)*s;
-        bool const two = (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[1];
+        bool const two = (c == 0x7f || (c >= 0xe5 && c <= 0xe9)) && s[1];
         if(two) s++;
         if(c != ' ') m2_small_char(x - FR_X, y - FR_Y, two ? (uint16_t)(c << 8 | (uint8_t)*s) : c, color);
     }
@@ -107,7 +99,7 @@ static bool set_size(int s)
 }
 bool rt_key(int k)
 {
-    if(!smooth || (k != K_PLUS && k != K_MINUS)) return false;
+    if(!sized || (k != K_PLUS && k != K_MINUS)) return false;
     sign = 1;
     return set_size(rt_size() + (k == K_PLUS ? 1 : -1));
 }
@@ -119,7 +111,7 @@ int rt_hold(int at)
 /* Three letters A in the status bar, small to large, the one in use lit: until the next key */
 void rt_sign(void)
 {
-    if(sign != 1 || !smooth) { sign = 0; held = false; return; }
+    if(sign != 1 || !sized) { sign = 0; held = false; return; }
     sign = 2;
     static osfont_t const f[RT_SIZES] = { OSF_SMALL, OSF_MENU, OSF_MATH };
     static int8_t const top[RT_SIZES] = { 7, 2, -1 };     /* (on one base line) */
@@ -147,7 +139,7 @@ bool rt_choose(void (*behind)(void))
 bool rt_tools(int k, void (*behind)(void))
 {
     if(k != K_TOOLS) return rt_key(k);
-    if(!smooth) return false;
+    if(!sized) return false;
     popitem_t const it = rt_item();
     bool const whole = popup_whole_frame;
     popup_whole_frame = true;

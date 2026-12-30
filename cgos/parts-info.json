@@ -1,14 +1,14 @@
 {
- "version": "2.0.1",
+ "version": "2.0.2.2",
  "parts": {
-  "CGFORMS.CGP": {
+  ".CGFORMS.CGP": {
    "title": "Subject Forms",
    "about": "What draws and solves the forms of Biology, Chemistry, Physics and GCSE Maths. None of them opens without it",
    "default": true,
    "required": true,
    "needs": []
   },
-  "CGMATHS.CGP": {
+  ".CGMATHS.CGP": {
    "title": "A-level Maths",
    "about": "Solve a Question, its tools in Equation, Distribution, Calculate and Graph&Table, and the formula forms",
    "default": true,
@@ -23,13 +23,13 @@
     "mei"
    ]
   },
-  "CGFURTH.CGP": {
+  ".CGFURTH.CGP": {
    "title": "Further Maths",
    "about": "Further Maths in Solve a Question: AQA (7367) and the options of Edexcel, OCR and OCR MEI",
    "default": true,
    "required": false,
    "needs": [
-    "CGMATHS.CGP"
+    ".CGMATHS.CGP"
    ],
    "subject": "further",
    "level": "A-level",
@@ -41,14 +41,14 @@
     "all"
    ]
   },
-  "CGPYTHON.CGP": {
+  ".CGPYTHON.CGP": {
    "title": "Python",
    "about": "The Python app: MicroPython 1.29",
    "default": true,
    "required": false,
    "needs": []
   },
-  "CGPY194.CGP": {
+  ".CGPY194.CGP": {
    "title": "Python",
    "about": "Casio's MicroPython 1.9.4, for the tests against Casio's OS: a calculator never has the + off",
    "listed": false,
@@ -56,22 +56,22 @@
    "required": false,
    "needs": []
   },
-  "CGNUMPY.CGP": {
+  ".CGNUMPY.CGP": {
    "title": "Python: numpy",
    "about": "numpy for scripts in the Python app (CG100+ extras on)",
    "default": true,
    "required": false,
    "needs": [
-    "CGPYTHON.CGP"
+    ".CGPYTHON.CGP"
    ]
   },
-  "CGBIO.CGP": {
+  ".CGBIO.CGP": {
    "title": "Biology",
    "about": "Biology on HOME: AQA A-level (7402)",
    "default": true,
    "required": false,
    "needs": [
-    "CGFORMS.CGP"
+    ".CGFORMS.CGP"
    ],
    "subject": "biology",
    "level": "A-level",
@@ -79,13 +79,13 @@
     "aqa"
    ]
   },
-  "CGCHEM.CGP": {
+  ".CGCHEM.CGP": {
    "title": "Chemistry",
    "about": "Chemistry on HOME: AQA A-level (7405)",
    "default": true,
    "required": false,
    "needs": [
-    "CGFORMS.CGP"
+    ".CGFORMS.CGP"
    ],
    "subject": "chemistry",
    "level": "A-level",
@@ -93,13 +93,13 @@
     "aqa"
    ]
   },
-  "CGPHYS.CGP": {
+  ".CGPHYS.CGP": {
    "title": "Physics",
    "about": "Physics on HOME: AQA A-level (7408)",
    "default": true,
    "required": false,
    "needs": [
-    "CGFORMS.CGP"
+    ".CGFORMS.CGP"
    ],
    "subject": "physics",
    "level": "A-level",
@@ -107,14 +107,14 @@
     "aqa"
    ]
   },
-  "CGGCSE.CGP": {
+  ".CGGCSE.CGP": {
    "title": "GCSE Maths",
    "about": "GCSE Maths on HOME: Higher, AQA (8300) and Edexcel (1MA1)",
    "default": true,
    "required": false,
    "needs": [
-    "CGMATHS.CGP",
-    "CGFORMS.CGP"
+    ".CGMATHS.CGP",
+    ".CGFORMS.CGP"
    ],
    "subject": "gcse",
    "level": "GCSE",
@@ -123,7 +123,7 @@
     "edexcel"
    ]
   },
-  "CGCS.CGP": {
+  ".CGCS.CGP": {
    "title": "Computer Science",
    "about": "Computer Science on HOME: AQA A-level (7517); and Base-N's TOOLS",
    "default": true,
@@ -135,13 +135,13 @@
     "aqa"
    ]
   },
-  "CGDISC.CGP": {
+  ".CGDISC.CGP": {
    "title": "Discrete",
    "about": "Solve a Question > Further: Discrete (AQA Further Maths 7367; Edexcel's Decision Maths, OCR's Discrete, MEI's Algorithms)",
    "default": true,
    "required": false,
    "needs": [
-    "CGCS.CGP"
+    ".CGCS.CGP"
    ],
    "subject": "further",
    "level": "A-level",
@@ -153,109 +153,116 @@
     "all"
    ]
   },
-  "CGCASIO.CGP": {
+  ".CGCASIO.CGP": {
    "title": "Casio's apps",
    "about": "Graph & Table, Statistics, Distribution, Spreadsheet, Equation, 3D Graph, Conics, Recursion, Matrix, My files and Prob Sim",
    "default": true,
    "required": true,
    "needs": []
   },
-  "CGAPPS.CGP": {
+  ".CGAPPS.CGP": {
    "title": "Geometry, Financial",
    "about": "The Geometry and Financial apps",
    "default": true,
    "required": false,
    "needs": []
   },
-  "CGFONT.CGP": {
-   "title": "Smooth Text",
-   "about": "Smooth letters in three sizes for My files, notes and Help, and maths as in a printed book",
-   "default": true,
-   "required": false,
-   "needs": []
-  },
-  "CGDIFF.CGP": {
+  ".CGDIFF.CGP": {
    "title": "Slope Field",
    "about": "Equation > Differential Equation: slope fields, solution curves and phase planes drawn",
    "default": true,
    "required": false,
    "needs": [
-    "CGMATHS.CGP"
+    ".CGMATHS.CGP"
    ]
   },
-  "CGUNITS.CGP": {
+  ".CGECON.CGP": {
+   "title": "E-CON5 sensors",
+   "about": "The E-CON5 app: sensors on an ESP32-C3 on the 3-pin port, captured into lists, graphs and CSV",
+   "default": true,
+   "required": false,
+   "needs": []
+  },
+  ".CGUNITS.CGP": {
    "title": "Units",
    "about": "Units in Calculate: 5 km/h × 20 min = 1.67 km, any unit into another, the physical constants with theirs",
    "default": true,
    "required": false,
    "needs": []
   },
-  "CGTEST.CGP": {
+  ".CGTEST.CGP": {
    "title": "Self-test",
    "about": "System > Version > TOOLS > Self-test: CG100+ tries itself out on the calculator and says what is not as it should be",
    "default": true,
    "required": false,
    "needs": []
   },
-  "CGPRACT.CGP": {
+  ".CGPRACT.CGP": {
    "title": "Practise",
    "about": "Questions on the science forms and on maths, one after the other, each with a verdict on your answer and its Working",
    "default": true,
    "required": false,
    "needs": []
   },
-  "CGDOCS.CGP": {
+  ".CGDOCS.CGP": {
    "title": "Documents",
-   "about": "The pages CAS writes on: sums, equations, graphs and tables that follow when a number changes",
-   "default": false,
+   "about": "The pages CAS writes on: sums, equations, graphs and tables that follow when a number changes. Also picks the background picture",
+   "default": true,
    "required": false,
    "needs": []
   },
-  "CGCAS.CGP": {
+  ".CGCAS.CGP": {
    "title": "CAS (experimental)",
    "about": "Algebra with letters on a page of its own. Off until System > CG100+ > CAS is On",
-   "default": false,
+   "default": true,
    "required": false,
    "needs": [
-    "CGDOCS.CGP",
-    "CGMATHS.CGP"
+    ".CGDOCS.CGP",
+    ".CGMATHS.CGP"
    ]
   },
-  "CGSHOW.CGP": {
+  ".CGSHOW.CGP": {
    "title": "Show Me",
    "about": "HOME's search, and TOOLS in Solve a Question: the calculator presses the keys of an example itself, then it is your turn",
    "default": true,
    "required": false,
    "needs": []
   },
-  "CGNOTES.CGP": {
+  ".CGNOTES.CGP": {
    "title": "Notes",
    "about": "What draws and searches the subjects' notes",
    "default": true,
    "required": true,
    "needs": []
+  },
+  ".CGVN.CGP": {
+   "title": "Vietnam school",
+   "about": "With the language set to Tiếng Việt: science and maths, grades 9 to 12",
+   "default": true,
+   "required": false,
+   "needs": []
   }
  },
  "in_place": {
-  "CGGIAC.CGP": {
+  ".CGGIAC.CGP": {
    "version": "1",
    "title": "giac",
    "about": "Exact answers to more integrals, equations and limits, and giac's own commands in the Advanced level",
    "default": false,
    "required": false,
    "needs": [
-    "CGMATHS.CGP"
+    ".CGMATHS.CGP"
    ],
    "storage": "15 MB"
   },
-  "CGNMATHS.CGP": {
+  ".CGNMATHS.CGP": {
    "version": "1",
    "title": "A-level Maths: notes",
    "about": "Notes for A-level Maths: AQA, Edexcel, OCR and OCR MEI",
    "default": true,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "maths",
    "level": "A-level",
@@ -266,14 +273,14 @@
     "mei"
    ]
   },
-  "CGNFURTH.CGP": {
+  ".CGNFURTH.CGP": {
    "version": "1",
    "title": "Further Maths: notes",
    "about": "Notes for Further Maths: AQA, Edexcel, OCR and OCR MEI",
    "default": true,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "further",
    "level": "A-level",
@@ -285,14 +292,14 @@
     "all"
    ]
   },
-  "CGNBIO.CGP": {
+  ".CGNBIO.CGP": {
    "version": "1",
    "title": "Biology: notes",
    "about": "Notes for AQA A-level Biology (7402), with the required practicals",
    "default": true,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "biology",
    "level": "A-level",
@@ -300,14 +307,14 @@
     "aqa"
    ]
   },
-  "CGNCHEM.CGP": {
+  ".CGNCHEM.CGP": {
    "version": "1",
    "title": "Chemistry: notes",
    "about": "Notes for AQA A-level Chemistry (7405), with the required practicals",
    "default": true,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "chemistry",
    "level": "A-level",
@@ -315,14 +322,14 @@
     "aqa"
    ]
   },
-  "CGNPHYS.CGP": {
+  ".CGNPHYS.CGP": {
    "version": "1",
    "title": "Physics: notes",
    "about": "Notes for AQA A-level Physics (7408), with the required practicals",
    "default": true,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "physics",
    "level": "A-level",
@@ -330,14 +337,14 @@
     "aqa"
    ]
   },
-  "CGNCS.CGP": {
+  ".CGNCS.CGP": {
    "version": "1",
    "title": "Computer Science: notes",
    "about": "Notes for AQA A-level Computer Science (7517)",
    "default": true,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "computing",
    "level": "A-level",
@@ -345,14 +352,14 @@
     "aqa"
    ]
   },
-  "CGNGCSE.CGP": {
+  ".CGNGCSE.CGP": {
    "version": "1",
    "title": "GCSE Maths: notes",
    "about": "Notes for GCSE Maths, Higher: AQA (8300) and Edexcel (1MA1)",
    "default": true,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "gcse",
    "level": "GCSE",
@@ -361,14 +368,14 @@
     "edexcel"
    ]
   },
-  "CGNGBIO.CGP": {
+  ".CGNGBIO.CGP": {
    "version": "1",
    "title": "GCSE Biology",
    "about": "Notes for AQA GCSE Biology (8461) and Combined Science, Higher",
    "default": false,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "gcsebio",
    "level": "GCSE",
@@ -376,14 +383,14 @@
     "aqa"
    ]
   },
-  "CGNGCHEM.CGP": {
+  ".CGNGCHEM.CGP": {
    "version": "1",
    "title": "GCSE Chemistry",
    "about": "Notes for AQA GCSE Chemistry (8462) and Combined Science, Higher",
    "default": false,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "gcsechem",
    "level": "GCSE",
@@ -391,14 +398,14 @@
     "aqa"
    ]
   },
-  "CGNGPHYS.CGP": {
+  ".CGNGPHYS.CGP": {
    "version": "1",
    "title": "GCSE Physics",
    "about": "Notes for AQA GCSE Physics (8463) and Combined Science, Higher",
    "default": false,
    "required": false,
    "needs": [
-    "CGNOTES.CGP"
+    ".CGNOTES.CGP"
    ],
    "subject": "gcsephys",
    "level": "GCSE",
@@ -406,7 +413,7 @@
     "aqa"
    ]
   },
-  "CGLANGFR.CGP": {
+  ".CGLANGFR.CGP": {
    "version": "1",
    "title": "French",
    "about": "CG100+'s own words in French. Tick it if your calculator is set to French",
@@ -415,7 +422,7 @@
    "needs": [],
    "language": "fr"
   },
-  "CGLANGES.CGP": {
+  ".CGLANGES.CGP": {
    "version": "1",
    "title": "Spanish",
    "about": "CG100+'s own words in Spanish. Tick it if your calculator is set to Spanish",
@@ -424,7 +431,7 @@
    "needs": [],
    "language": "es"
   },
-  "CGLANGPT.CGP": {
+  ".CGLANGPT.CGP": {
    "version": "1",
    "title": "Portuguese",
    "about": "CG100+'s own words in Portuguese. Tick it if your calculator is set to Portuguese",
@@ -433,7 +440,7 @@
    "needs": [],
    "language": "pt"
   },
-  "CGLANGIT.CGP": {
+  ".CGLANGIT.CGP": {
    "version": "1",
    "title": "Italian",
    "about": "CG100+'s own words in Italian. Tick it if your calculator is set to Italian",
@@ -442,7 +449,7 @@
    "needs": [],
    "language": "it"
   },
-  "CGLANGNL.CGP": {
+  ".CGLANGNL.CGP": {
    "version": "1",
    "title": "Dutch",
    "about": "CG100+'s own words in Dutch. Tick it if your calculator is set to Dutch",
@@ -450,6 +457,15 @@
    "required": false,
    "needs": [],
    "language": "nl"
+  },
+  ".CGLANGVI.CGP": {
+   "version": "1",
+   "title": "Vietnamese",
+   "about": "CG100+ in Vietnamese. Tick it, then pick Tiếng Việt in System > Language",
+   "default": false,
+   "required": false,
+   "needs": [],
+   "language": "vi"
   }
  }
 }

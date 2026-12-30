@@ -60,9 +60,11 @@ bool ln_begin(int x0, int y0, int x1, int y1, uint16_t c, int style)
     if(!ln_smooth()) return false;
     int over = style & LN_OVER ? 160 : 0;
     style &= ~LN_OVER;
-    int width = over + (style == GT_THIN ? 282 : style == GT_THICK || style >= LN_WIDE ? 832 : 448) + extra(c);    if(!begin(gint_vram, x0, y0, x1, y1, c, width)) return false;
-    if(style == GT_BROKEN) { L.on = 7 * 256; L.gap = 5 * 256; }
-    if(style == GT_DOT) { L.gap = 7 * 256; L.dot = 400 + extra(c) / 2; }
+    /* (Normal as wide as Casio's own 3 dots, not 1.75: a graph is read at arm's length) */
+    int width = over + (style == GT_THIN ? 282 : style >= LN_WIDE ? 832 : style == GT_THICK ? 1152 : 704) + extra(c);
+    if(!begin(gint_vram, x0, y0, x1, y1, c, width)) return false;
+    if(style == GT_BROKEN) { L.on = 6 * 256; L.gap = 6 * 256; }
+    if(style == GT_DOT) { L.gap = 8 * 256; L.dot = 480 + extra(c) / 2; }
     return true;
 }
 

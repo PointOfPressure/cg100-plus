@@ -27,6 +27,7 @@
 #include "vars.h"
 #include "theme.h"
 #include "cudb.h"
+#include "latex.h"
 #include "readtext.h"
 #include "cudb_img.h"
 #include "elog.h"
@@ -50,8 +51,11 @@ void say(char const *l1, char const *l2) { popup_message(l1, l2, NULL); }
 //--- Files ---------------------------------------------------------------------------
 
 /* V101FILES: a file's path: "CUDB\\TRIG.MD", "My files\\Photo 3.jpg" */
+#define LONG_PATH 100                       /* (three folders deep, lib/files.c's longest) */
+static char const *own_path;                /* cudb_open_path: the file shown is this one */
 static void path_of(int where, char const *name, char *out, int size)
 {
+    if(own_path) { snprintf(out, size, "%s", own_path); return; }
     snprintf(out, size, "%s\\%s", where ? MYF_DIR : CUDB_DIR, name);
 }
 
@@ -191,7 +195,8 @@ static int scan_read(void *path, int at, char *buf, int n) { return file_read_pa
 static bool scan_stop(void) { return work_stop(); }
 
 static void draw_list(void);
-static void redraw_list(void) { draw_list(); }
+static void (*own_behind)(void);             /* My files opened from another list: what is under its messages */
+static void redraw_list(void) { if(own_behind) own_behind(); else draw_list(); }
 #define LIST_H 168
 static int total_h;                         /* all the list's rows, in pixels */
 static int row_high(int r) { return inside && inside[shown[r]].at >= 0 ? 44 : 24; }
@@ -310,6 +315,16 @@ static void icon(int type, int x, int y, bool lit)
     }
 }
 
+/* EACT1: the list icons for eActivity's own list: a type's, or 5: a folder */
+void cudb_icon(int type, int x, int y, bool lit)
+{
+    if(type < 5) { icon(type, x, y, lit); return; }
+    uint16_t c = lit ? OS_WHITE : OS_BLACK;
+    fill(x + 1, y + 3, x + 6, y + 4, c);
+    fill(x + 1, y + 5, x + 15, y + 14, c);
+    fill(x + 2, y + 7, x + 14, y + 13, lit ? 0x7d7f : 0xffe0);
+}
+
 static void scrollbar(int n, int first, int vis, int y0, int h)
 {
     if(n <= vis) return;
@@ -384,9 +399,9 @@ static void draw_list(void)
     os_clear();
     os_status(&img_sys_status);
     char t[48];
-    char const *w = in_capitals(word);
-    if(word[0] && strlen(word) <= 11) snprintf(t, sizeof t, "My files: %s", w);
-    else snprintf(t, sizeof t, word[0] ? "My files:" : "My files");
+    char const *w = in_capitals(word);     /* (a row of eActivity's list, eact.c) */
+    if(word[0] && strlen(word) <= 11) snprintf(t, sizeof t, "My Files: %s", w);
+    else snprintf(t, sizeof t, word[0] ? "My Files:" : "My Files");
     os_text_raw(pxx(0), pxy(24), OSF_MATH, BLUE, t);        /* (the word is the user's; the name is the same in every language) */
     if(strlen(word) > 11) {                 /* V200NOTEFIND: more than the maths font has room for */
         row_fit_raw(pxx(172), pxy(27), OSF_MENU, BLUE, w, FR_W - 180, ROW_TITLE);
@@ -404,8 +419,8 @@ static void draw_list(void)
         os_text(pxx(12), pxy(56), OSF_MENU, OS_BLACK, version_state == CUDB_NOT_INDEX
                 ? "CUDB\\INDEX.TXT is damaged." : "No files yet.");
         os_text(pxx(12), pxy(84), OSF_MENU, OS_BLACK, "Put notes, tables and pictures in");
-        os_text(pxx(12), pxy(102), OSF_MENU, OS_BLACK, "the \"My files\" folder: connect the");
-        os_text(pxx(12), pxy(120), OSF_MENU, OS_BLACK, "cable, choose USB Flash, drag them in.");
+        os_text(pxx(12), pxy(102), OSF_MENU, OS_BLACK, "the \"My files\" folder: open Link, plug in");
+        os_text(pxx(12), pxy(120), OSF_MENU, OS_BLACK, "a cable, choose USB Flash, drag them in.");
         os_text(pxx(12), pxy(138), OSF_MENU, OS_BLACK, "Tables saved in an app come here too.");   /* V110FILES */
         os_text(pxx(12), pxy(168), OSF_MENU, OS_BLACK, "[OK]: Add files");     /* (V110FILES: was 156) */
         return;
@@ -477,7 +492,7 @@ static void search(char first)
 
 static bool delete_entry(cudb_entry_t const *e)
 {
-    char path[64];
+    char path[LONG_PATH];
     if(e->line >= 0) {
         /* named by its folder's INDEX.TXT: the line goes too */
         path_of(e->where, "INDEX.TXT", path, sizeof path);
@@ -612,6 +627,28 @@ bool cudb_search(char const *w)
 }
 bool cudb_open_title(char const *title) { open_title = title; return cudb_run(); }
 
+/* Memory's file explorer: a file of any folder in its viewer (name: as file_find_all gives it). true: HOME */
+bool cudb_open_path(char const *path, char const *name, void (*behind)(void))
+{
+    cudb_entry_t e;
+    int raw, type = cudb_kind_of(name, true, &raw);
+    if(type < 0) return false;
+    memset(&e, 0, sizeof e);
+    e.type = (uint8_t)type;
+    e.raw = (uint8_t)raw;
+    e.line = -1;
+    snprintf(e.file, sizeof e.file, "%s", name);
+    cudb_title_of(name, e.title, sizeof e.title);
+    own_path = path;
+    own_behind = behind;
+    go_home = false;
+    view(&e);
+    pic_cache_free();
+    own_path = NULL;
+    own_behind = NULL;
+    return go_home;
+}
+
 /* V110SEARCH: HOME's search: every title on My files' list (Casio text), in one malloc'd block (the pointers,
    then the titles); the count */
 int cudb_texts;                             /* V200NOTEFIND: ... and how many of them have a text to look in */
@@ -691,17 +728,14 @@ static int find_key(int k, char w[24], void (*behind)(void), popitem_t const *mo
     int const f = n;
     it[n++] = (popitem_t){ "Find", NULL, 0 };
     if(fnd.n > 1) { it[n++] = (popitem_t){ "Find Next", NULL, 0 }; it[n++] = (popitem_t){ "Find Previous", NULL, 0 }; }
-    int const size = text && rt_smooth() ? n : -2;
+    int const size = text && rt_sized() ? n : -2;
     if(size > 0) it[n++] = rt_item();
-    int const heavy = text && nmaths && rt_maths() >= 0 ? n : -2;      /* V210TEX: a page with maths */
-    if(heavy > 0) it[n++] = rt_bold_item();
     if(more && last) it[n++] = *more;
     bool whole = popup_whole_frame;
     popup_whole_frame = true;
     int r = popup_list("Tools", it, n, 0, behind);
     popup_whole_frame = whole;
     if(r == size) return rt_choose(behind) ? TEXT_SIZE : 0;
-    if(r == heavy) { rt_bold_turn(); return 0; }
     if(more && last && r == n - 1) { *picked = 1; return 0; }
     if(r >= 0 && r < f) *picked = 1;
     if(r < f) return 0;
@@ -766,7 +800,7 @@ static void casio_of(int at, int len, char *out, int size)
 int indent_of(int kind) { return kind == ML_BULLET || kind == ML_TICK || kind == ML_CROSS ? 20 : kind == ML_QUOTE || kind == ML_LINK ? 14 : kind == ML_NUMBER ? 4 : 4; }
 static int row_h(int kind) { int const h = rt_high(); return kind == ML_H1 ? h + 4 : kind == ML_H2 ? h + 2 + 4 * nt.on : kind == ML_LINK ? h + 6 : kind == ML_GAP ? h * 2 / 5 : kind == ML_RULE ? 10 : h; }
 #define MATH_BASE 20                        /* the base line of the maths font, from its line's top */
-static int math_base(int i) { return maths[i]->small ? 15 - (nt.on || m2_tex_size >= 0) : MATH_BASE; }         /* (V210NOTES: a subject's note has its maths in lines of words small) */
+static int math_base(int i) { return maths[i]->small ? 15 - nt.on : MATH_BASE; }         /* (V210NOTES: a subject's note has its maths in lines of words small) */
 
 static int row_at, row_base;                /* for the rows added now */
 static bool add_row(int a0, int na, int kind, bool first, int h)
@@ -795,7 +829,7 @@ static int word_part(int s, int e, int font, int width)
     if(e - s < 16) return e;
     int k = s, got = cudb_text(nb + s, e - s, t, sizeof t);
     if(s + got >= e && rt_width(t, font == F_BOLD) <= width) return e;
-    int const more = font == F_BOLD && !rt_smooth();        /* (Casio's bold is a pixel wider, once a word) */
+    int const more = rt_width("", font == F_BOLD);        /* (what bold adds once a word) */
     int w = more, n;
     while(k < e) {
         char c[5];
@@ -814,7 +848,7 @@ int groups;                          /* V210NOTES: how many places can be covere
 static void maths_fit(expr_t *x, int wide, int *w, int *up, int *down)
 {
     m2_measure(x, w, up, down);
-    while(*w > wide && m2_tex_size > x->less) { x->less++; m2_measure(x, w, up, down); }
+    if(*w > wide) { m2_set_small(x); m2_measure(x, w, up, down); }
 }
 static void line_atoms(int at, int n, bool sheet, int kind)
 {
@@ -827,13 +861,14 @@ static void line_atoms(int at, int n, bool sheet, int kind)
         bool const key = runs[r].kind == RUN_BOLD || (runs[r].kind == RUN_MATH && s >= at + 3 && !memcmp(nb + s - 3, "**$", 3));     /* (a formula between ** too) */
         if(!in) nt.group = nt.on && key && !heading && kind != ML_LINK && all < 250 ? ++groups : 0;
         if(runs[r].kind == RUN_MATH) {
-            expr_t *x = runs[r].len <= CUDB_MATH_MAX ? cudb_math(nb + s, runs[r].len) : NULL;
+            expr_t *x = cudb_math(nb + s, runs[r].len);
             if(x && grow((void **)&maths, &cap_maths, nmaths, sizeof *maths)) {
                 int w, up, down;
-                if(nt.on || m2_tex_size >= 0) m2_set_small(x);      /* (V210TEX: as high as the words) */
-                maths_fit(x, MATHS_W - 2 - indent_of(kind) - (kind == ML_NUMBER) * NUMBER_IN, &w, &up, &down);
+                if(nt.on) m2_set_small(x);
+                int const wide = MATHS_W - 2 - indent_of(kind) - (kind == ML_NUMBER) * NUMBER_IN;
+                maths_fit(x, wide, &w, &up, &down);
                 maths[nmaths] = x;
-                add_atom(s, runs[r].len, F_MATH, (int16_t)(w + (nt.on || m2_tex_size >= 0 ? 2 : 4)), nmaths++);       /* (a note's letters have their room themselves) */
+                add_atom(s, runs[r].len, F_MATH, (int16_t)(w + (nt.on ? 2 : w + 2 > wide ? 0 : 4)), nmaths++);       /* (a note's letters have their room themselves) */
                 continue;
             }
             if(x) m2_free(x);
@@ -909,7 +944,7 @@ static int block_at(int at)
         kind = NF_TABLE;
         s = at;
         for(e = at; e < nn && table_row(e); e += e < nn) EOL(e);
-        at = e - 1;
+        at = e == nn && nb[e - 1] != '\n' ? nn : e - 1;     /* (the text can end in it, eActivity's lines do) */
     }
     else return 0;
     if(!PART_QUIET(nview)) return at;
@@ -960,14 +995,12 @@ bool maths_row(expr_t *x, int at, int len, bool first, int mark)     /* takes x 
     return true;
 }
 /* V210TEX: a page's maths. The letters are opened for a page that can have some (a drawing too), not for every text: 45 ms */
-static int page_tex(void) { return nt.on || (nn > 0 && memchr(nb, '$', (size_t)nn)) ? rt_maths() : -1; }
 /* lay out the whole text: atoms, then rows of at most the width */
 bool note_layout(bool sheet, bool cut)
 {
     int at = 0;
     int width = VIEW_W - 10;
     rt_page();
-    M2_TEX(page_tex());
     while(at <= nn) {
         row_at = at;
         row_base = rt_base();
@@ -986,7 +1019,9 @@ bool note_layout(bool sheet, bool cut)
             if(x) {
                 int const mark = nt.on && end < e && nb[e - 1] == 'n' ? nb[e - 2] == 'r' ? BK_LEARN : BK_GIVEN : 0;
                 nt.group = nt.on && body == 4 && groups < 250 ? ++groups : 0;
-                bool const ok = nt.on ? maths_rows(x, s, len, mark) : maths_row(x, s, len, true, 0);
+                int w, up, down;
+                if(!nt.on) maths_fit(x, MATHS_W, &w, &up, &down);
+                bool const ok = nt.on || w > MATHS_W ? maths_rows(x, s, len, mark) : maths_row(x, s, len, true, 0);
                 nt.group = 0;
                 if(!ok) return false;
             }
@@ -1067,7 +1102,7 @@ static void draw_marks(atom_t const *a, char const *t, int x, int y, int h, uint
         if(e > a->len) e = a->len;
         char p[160];
         casio_of(a->at, s, p, sizeof p);
-        int x0 = x + rt_width(p, a->font == F_BOLD) - (a->font == F_BOLD && !rt_smooth());
+        int x0 = x + rt_width(p, a->font == F_BOLD) - rt_width("", a->font == F_BOLD);
         casio_of(a->at + s, e - s, p, sizeof p);
         int x1 = x0 + rt_width(p, a->font == F_BOLD) - 1;
         bool now = i == fnd.now;
@@ -1098,7 +1133,6 @@ static void tick_mark(int x, int y, bool ok)
 static void given_mark(int y, bool given)
 {
     char const *s = given ? "Given" : "Learn";
-    rt_label_page();
     int const w = rt_label_width(s, false), x = VIEW_W - 16 - w;
     fill(x - 5, y - 8, x + w + 4, y + 8, given ? GREY : BLUE);
     fill(x - 4, y - 7, x + w + 3, y + 7, OS_WHITE);
@@ -1111,27 +1145,27 @@ int note_max(void)
     int const total = note_high();
     return total <= VIEW_H ? 0 : nt.on ? stop_at(total - VIEW_H, 1) : total - VIEW_H;
 }
-void draw_note(int scroll, bool cut)
+/* the rows, the first of them at y0, between the status bar and row last (TO_PAGE: the page's end); none begins at row end or under it.
+   true: the last one goes on below end (a table) */
+static bool draw_rows(int y0, int last, int end)
+
 {
-    rt_page();
-    M2_TEX(nt.on || nmaths ? rt_maths() : -1);
-    os_clear();
-    if(fnd.n) find_status();
-    else status_title(NULL);
-    int width = VIEW_W - 10;
+    int const width = VIEW_W - 10;
+    bool over = false;
+
     /* the first row on screen */
     int lo = 0, hi = nvrows - 1;
-    while(lo < hi) { int m = (lo + hi + 1) / 2; if(vrows[m].y <= scroll) lo = m; else hi = m - 1; }
-    if(bar_open(TOP, (uint32_t)(scroll > 0 ? scroll : 0), BAR_PAGE)) while(lo > 0 && vrows[lo].y > scroll - TOP) lo--;     /* V220TOPBAR */
-    m2_clip(pxy(TOP), pxy(FR_H - 1));
-    int const end = nt.on ? TOP + page_end(scroll) - scroll : FR_H;
-    bool over = false;                      /* a table goes on below the page's end */
+    while(lo < hi) { int m = (lo + hi + 1) / 2; if(vrows[m].y <= TOP - y0) lo = m; else hi = m - 1; }
+    if(bar_open_to) while(lo > 0 && vrows[lo].y > -y0) lo--;        /* V220TOPBAR */
+    m2_clip(pxy(TOP), pxy(last < 0 ? FR_H - 1 : last));
+
     for(int r = lo; r < nvrows; r++, page_row_end()) {
         vrow_t const *v = &vrows[r];
-        int y = TOP + v->y - scroll;
+        int y = y0 + v->y;
         if(y >= end) break;
         over = y + v->h > end + 1;
-        if(!page_row(y, v->h, TOP, TO_PAGE)) continue;
+        if(!page_row(y, v->h, TOP, last)) continue;
+
         int x = indent_of(v->kind) + (nt.on && v->kind == ML_NUMBER && !v->first) * NUMBER_IN;
         if(v->kind == ML_RULE) { if(y + 5 >= PAGE_TOP) fill(4, y + 5, width, y + 5, GREY); continue; }
         if(v->kind == ML_BLOCK) { nfig_draw(blocks[v->blk], pxx(12), pxy(y + 2), nt.on && r == nt.lit); continue; }
@@ -1171,17 +1205,28 @@ void draw_note(int scroll, bool cut)
                 continue;
             }
             rt_text(pxx(x), pxy(yy), col, t, a->font == F_BOLD);
-            if(fnd.n) draw_marks(a, t, x, yy, rt_smooth() ? rt_high() - 1 : 18, col);
+            if(fnd.n) draw_marks(a, t, x, yy, rt_sized() ? rt_high() - 1 : 18, col);
             x += a->w;
         }
     }
-    if(over && end < FR_H - 1) fill(0, end + 1, VIEW_W - 1, FR_H - 1, OS_WHITE);
+    m2_clip(0, DHEIGHT - 1);
+    return over;
+}
+void draw_note(int scroll, bool cut)
+{
+    rt_page();
+    os_clear();
+    if(fnd.n) find_status();
+    else status_title(NULL);
+    bar_open(TOP, (uint32_t)(scroll > 0 ? scroll : 0), BAR_PAGE);     /* V220TOPBAR */
+    int const end = nt.on ? TOP + page_end(scroll) - scroll : FR_H;
+    if(draw_rows(TOP - scroll, TO_PAGE, end) && end < FR_H - 1) fill(0, end + 1, VIEW_W - 1, FR_H - 1, OS_WHITE);
     bar_close();
+
     if(cut && nvrows) {
         int y = TOP + vrows[nvrows - 1].y - scroll;
         if(y >= TOP && y < FR_H) os_text(pxx(4), pxy(y + 1), OSF_MENU, GREY, "(cut: over 64 KB)");
     }
-    m2_clip(0, DHEIGHT - 1);
     if(note_empty()) os_text(pxx(12), pxy(TOP + 8), OSF_MENU, GREY, "This note is empty.");
     int total = note_high();
     if(nt.on && total > VIEW_H && note_max() + VIEW_H > total) total = note_max() + VIEW_H;       /* (the last page may end before the screen does) */
@@ -1268,6 +1313,218 @@ static bool is_live(void)
     }
     return false;
 }
+//--- EACT4: a line of a note, a table, a drawing on its own: a line of an eActivity page ------------------------------------------------
+/* It is laid out and drawn by what lays out and draws a whole note: its rows are put in the note's place for as long as it takes */
+struct cudb_piece {
+    char *nb;
+    atom_t *atoms;
+    vrow_t *vrows;
+    expr_t **maths;
+    nfig_t **blocks;
+    int nn, natoms, nvrows, nmaths, nblocks, groups, letters;      /* letters: their height when it was laid out */
+    struct note_own nt;
+};
+static struct { bool lower, mid, line, face; } piece_was;
+static void piece_in(cudb_piece_t *p)
+{
+    piece_was.lower = m2_lower; piece_was.mid = m2_small_mid; piece_was.line = m2_small_line;
+    m2_lower = false;
+    m2_small_mid = m2_small_line = true;
+    piece_was.face = m2_notes_face(true);   /* (its maths as in the Notes app) */
+    cudb_math_as = latex_expr;
+    nb = p->nb; nn = p->nn;
+    atoms = p->atoms; natoms = cap_atoms = p->natoms;
+    vrows = p->vrows; nvrows = cap_vrows = p->nvrows;
+    maths = p->maths; nmaths = cap_maths = p->nmaths;
+    blocks = p->blocks; nblocks = cap_blocks = p->nblocks;
+    groups = p->groups;
+    nt = p->nt;
+}
+static void piece_out(cudb_piece_t *p)
+{
+    p->atoms = atoms; p->natoms = natoms;
+    p->vrows = vrows; p->nvrows = nvrows;
+    p->maths = maths; p->nmaths = nmaths;
+    p->blocks = blocks; p->nblocks = nblocks;
+    p->groups = groups;
+    p->nt = nt;
+    nb = NULL; atoms = NULL; vrows = NULL; maths = NULL; blocks = NULL;
+    nn = natoms = nvrows = nmaths = nblocks = groups = cap_atoms = cap_vrows = cap_maths = cap_blocks = 0;
+    memset(&nt, 0, sizeof nt);
+    cudb_math_as = NULL;
+    m2_notes_face(piece_was.face);
+    m2_lower = piece_was.lower; m2_small_mid = piece_was.mid; m2_small_line = piece_was.line;
+}
+/* a page has hundreds: no more memory than each needs */
+static void fit(void **p, int n, int size)
+{
+    if(!n) { free(*p); *p = NULL; return; }
+    void *q = realloc(*p, (size_t)n * size);
+    if(q) *p = q;
+}
+static bool row_lights(int r) { return vrows[r].kind == ML_LINK || (vrows[r].kind == ML_BLOCK && nfig_lights(blocks[vrows[r].blk])); }
+static bool piece_layout(cudb_piece_t *p)
+{
+    bool const ok = note_layout(true, false);
+    p->letters = rt_high();
+    fit((void **)&atoms, natoms, sizeof *atoms);
+    fit((void **)&vrows, nvrows, sizeof *vrows);
+    fit((void **)&maths, nmaths, sizeof *maths);
+    fit((void **)&blocks, nblocks, sizeof *blocks);
+    return ok;
+}
+cudb_piece_t *cudb_piece_open(char const *s, int n)
+{
+    cudb_piece_t *p = calloc(1, sizeof *p);
+    if(!p || !(p->nb = malloc((size_t)n + 1))) { free(p); return NULL; }
+    if(n) memcpy(p->nb, s, (size_t)n);
+    p->nb[n] = 0;
+    p->nn = n;
+    p->nt.on = true;
+    p->nt.lit = -1;
+    piece_in(p);
+    bool const ok = piece_layout(p);
+    piece_out(p);
+    if(!ok) { cudb_piece_close(p); return NULL; }
+    return p;
+}
+void cudb_piece_close(cudb_piece_t *p)
+{
+    if(!p) return;
+    piece_in(p);
+    layout_free();
+    piece_out(p);
+    free(p->nb);
+    free(p);
+}
+int cudb_piece_high(cudb_piece_t *p)
+{
+    rt_page();
+    if(p->letters != rt_high()) {           /* (another Text Size since; what was chosen in its drawing stays) */
+        nfig_state_t was = { 0 };
+        bool const f = p->nblocks == 1;
+        piece_in(p);
+        if(f) nfig_keep(blocks[0], &was);
+        layout_free();
+        piece_layout(p);
+        if(f && nblocks == 1) nfig_put(blocks[0], &was);
+        piece_out(p);
+    }
+    return p->nvrows ? p->vrows[p->nvrows - 1].y + p->vrows[p->nvrows - 1].h : 0;
+}
+void cudb_piece_draw(cudb_piece_t *p, int y, int last, bool lit)
+{
+    rt_page();
+    piece_in(p);
+    nt.lit = -1;
+    for(int r = 0; lit && r < nvrows; r++) if(row_lights(r)) { nt.lit = r; break; }
+    draw_rows(y, last, last < 0 ? FR_H : last + 1);
+    piece_out(p);
+}
+int cudb_piece_key(cudb_piece_t *p, int k, char to[CUDB_LINK])
+{
+    int got = CP_NO;
+    piece_in(p);
+    for(int r = 0; r < nvrows; r++) if(row_lights(r)) {
+        if(vrows[r].kind == ML_BLOCK) { if(nfig_key(blocks[vrows[r].blk], k)) got = CP_TAKEN; }
+        else if(k == K_OK) {
+            int a = 0, e = nn;
+            while(a < e && !(nb[a] == ']' && nb[a + 1] == '(')) a++;
+            while(e > a && nb[e - 1] != ')') e--;
+            int const l = e - a - 3;
+            if(l > 0 && l < CUDB_LINK) { memcpy(to, nb + a + 2, (size_t)l); to[l] = 0; got = CP_LINK; }
+        }
+        break;
+    }
+    piece_out(p);
+    return got;
+}
+int cudb_piece_does(cudb_piece_t const *p)
+{
+    for(int r = 0; r < p->nvrows; r++) {
+        if(p->vrows[r].kind == ML_LINK) return CP_LINK;
+        if(p->vrows[r].kind == ML_BLOCK && nfig_lights(p->blocks[p->vrows[r].blk])) return CP_TAKEN;
+    }
+    return CP_NO;
+}
+void cudb_piece_cover(cudb_piece_t *p, bool on)
+{
+    piece_in(p);
+    nt.cover = on;
+    nt.shown = 0;
+    for(int i = 0; i < nblocks; i++) nfig_cover(blocks[i], on);
+    piece_out(p);
+}
+bool cudb_piece_show(cudb_piece_t *p)
+{
+    bool any = false;
+    piece_in(p);
+    for(int i = 0; nt.cover && i < nblocks && !any; i++) any = nfig_show(blocks[i]);
+    if(!any && nt.cover && nt.shown < groups) { nt.shown++; any = true; }
+    piece_out(p);
+    return any;
+}
+#ifdef M2_HOST
+/* how much a formula of it is wider than the page (eactnotetest.py, allnotestest.py) */
+int cudb_piece_wide(cudb_piece_t *p)
+{
+    int most = 0;
+    piece_in(p);
+    for(int r = 0; r < nvrows; r++) for(int i = 0; i < vrows[r].na; i++) {
+        atom_t const *a = &atoms[vrows[r].a0 + i];
+        int const over = a->w - (VIEW_W - 12 - (vrows[r].kind == ML_MATH ? 0 : indent_of(vrows[r].kind)));       /* (a line of maths stands in the middle) */
+        if(a->font == F_MATH && over > most) most = over;
+    }
+    piece_out(p);
+    return most;
+}
+#endif
+bool cudb_piece_wrong(cudb_piece_t *p, char why[40])
+{
+    bool bad = false;
+    why[0] = 0;
+    piece_in(p);
+    for(int k = 0; k < nn && !bad && memcmp(nb, FENCE, nn < 3 ? (size_t)nn + 1 : 3); k++) if(nb[k] == '$' && (!k || nb[k - 1] != '\\')) {
+        int a = k + 1, e;
+        while(a < nn && nb[a] == '$') a++;
+        for(e = a; e < nn && nb[e] != '$' && nb[e] != '\n'; ) e++;
+        if(e >= nn || nb[e] != '$') { k = e; continue; }        /* (a dollar on its own is one) */
+        expr_t *x = latex_expr(nb + a, e - a);
+        if(!x) snprintf(why, 40, "%s", latex_why[0] ? latex_why : "{ } ( ) [ ]");
+        bad = !x;
+        m2_free(x);
+        k = e + (a - k - 1);
+    }
+    if(!bad && nblocks) {
+        nfig_why = why;
+        for(int i = 0; i < nblocks; i++) nfig_check(blocks[i], "");
+        nfig_why = NULL;
+        bad = why[0];
+    }
+    piece_out(p);
+    return bad;
+}
+int cudb_piece_ms(cudb_piece_t *p) { return p->nblocks == 1 ? nfig_ms(p->blocks[0]) : 0; }
+void cudb_piece_tick(cudb_piece_t *p, int ms, int y, int last)
+{
+    nfig_tick(p->blocks[0], ms);
+    fill(4, y < TOP ? TOP : y, VIEW_W - 8, y + p->vrows[0].h - 1 > last ? last : y + p->vrows[0].h - 1, OS_WHITE);
+    cudb_piece_draw(p, y, last, true);
+}
+#ifdef M2_HOST
+/* what the checks say about one (tests/eacttest.py): a formula that can't be read, a drawing's mistakes */
+int cudb_piece_check(cudb_piece_t *p)
+{
+    int bad = 0;
+    piece_in(p);
+    for(int i = 0; i < natoms; i++) if(atoms[i].font != F_MATH && memchr(nb + atoms[i].at, '$', (size_t)atoms[i].len)) { fprintf(stderr, "WRONG maths can't be read: %s\n", nb); bad++; break; }
+    for(int i = 0; i < nblocks; i++) bad += nfig_check(blocks[i], "a drawing");
+    piece_out(p);
+    return bad;
+}
+#endif
+
+
 
 static bool ends_in(char const *name, char const *ext)
 {
@@ -1281,7 +1538,7 @@ static void view_note(cudb_entry_t const *e) { while(view_note_once(e)) { } }
 static bool view_note_once(cudb_entry_t const *e)
 {
     int whole;
-    char path[64];
+    char path[LONG_PATH];
     path_of(e->where, e->file, path, sizeof path);
     nb = load(path, CUDB_NOTE_MAX, &nn, &whole);
     if(!nb) { say("File missing", NULL); return false; }
@@ -1487,7 +1744,7 @@ static void table_layout(void)
     cudb_csv_t const *t = &tv.t;
     int *w = tv.w;
     rt_page();
-    tv.high = rt_smooth() ? rt_high() + 2 : 20;
+    tv.high = rt_sized() ? rt_high() + 2 : 20;
     tv.head = tv.high + 2;
     tv.vis = (VIEW_H - tv.head) / tv.high;
     int const widest = rt_size() == RT_LARGE ? CELL_W * 5 / 4 : CELL_W;
@@ -1532,7 +1789,7 @@ static bool table_find(char const *w, bool all, int r, int c, void (*behind)(voi
 static void view_table(cudb_entry_t const *e)
 {
     int n, whole;
-    char path[64];
+    char path[LONG_PATH];
     path_of(e->where, e->file, path, sizeof path);
     char *b = load(path, CUDB_CSV_MAX, &n, &whole);
     if(!b) { say("File missing", NULL); return; }
@@ -1597,7 +1854,7 @@ static void view_table(cudb_entry_t const *e)
 //--- pictures ------------------------------------------------------------------------
 
 typedef struct {
-    char path[64];
+    char path[LONG_PATH];
     uint32_t size;
     int pages;
     uint32_t *off;
@@ -1780,7 +2037,7 @@ static void pic_loop(pic_t *pp, bool pdf, cimg_t const *raw)
 //--- V101FILES: picture files (PNG, JPEG, BMP) -----------------------------------------
 
 /* the last picture decoded, kept while My files is open: BACK and OK again is instant */
-typedef struct { char path[64]; uint32_t size; cimg_t img; } pic_cache_t;
+typedef struct { char path[LONG_PATH]; uint32_t size; cimg_t img; } pic_cache_t;
 static pic_cache_t *pcache;
 static void pic_cache_free(void)
 {
@@ -1796,9 +2053,102 @@ static int pic_read(void *ctx, uint32_t at, uint8_t *buf, int n)
 }
 static bool pic_tick(void *ctx) { (void)ctx; return work_stop(); }      /* V200STOP: AC stops a long one */
 
+/* EACT1: the pictures of My Files for an eActivity page: their titles and files, at most max */
+int cudb_pictures(char (*title)[2 * CUDB_TITLE + 1], char (*path)[CUDB_PATH], int max)
+{
+    int n = 0;
+    ent = malloc(CUDB_LIST * sizeof *ent);
+    if(!ent) return 0;
+    read_index(false);
+    for(int i = 0; i < nent && n < max; i++) if(ent[i].type == CT_IMAGE && (ent[i].raw == RAW_NONE || ent[i].raw == RAW_PIC)) {
+        snprintf(title[n], sizeof *title, "%s", ent[i].title);
+        path_of(ent[i].where, ent[i].file, path[n++], sizeof *path);
+    }
+    free(ent);
+    ent = NULL;
+    nent = 0;
+    return n;
+}
+
+/* w x h pixels as a .CUI page: rows of runs (docs/cudb.md) */
+static uint8_t *page_of(uint16_t const *px, int w, int h, uint32_t *len)
+{
+    uint32_t cap = 8 + 4 * h + 2, n = 8 + 4 * h;
+    uint8_t *out = malloc(cap);
+    for(int y = 0; y < h && out; y++, px += w) {
+        if(n + w * 2 + w / 64 + 8 > cap) {
+            cap = cap * 2 + 2 * w + 1024;
+            uint8_t *q = realloc(out, cap);
+            if(!q) { free(out); return NULL; }
+            out = q;
+        }
+        uint32_t o = n - 8 - 4 * h;
+        uint8_t *t = out + 8 + 4 * y;
+        t[0] = o >> 24; t[1] = o >> 16; t[2] = o >> 8; t[3] = o;
+        for(int x = 0; x < w; ) {
+            int run = 1, k = 1;
+            while(x + run < w && run < 128 && px[x + run] == px[x]) run++;
+            if(run > 1) { out[n++] = (uint8_t)(0x80 + run - 1); out[n++] = px[x] >> 8; out[n++] = (uint8_t)px[x]; x += run; continue; }
+            while(x + k < w && k < 128 && !(x + k + 1 < w && px[x + k] == px[x + k + 1])) k++;
+            out[n++] = (uint8_t)(k - 1);
+            for(; k > 0; k--, x++) { out[n++] = px[x] >> 8; out[n++] = (uint8_t)px[x]; }
+        }
+    }
+    if(!out) return NULL;
+    uint32_t L = n - 8 - 4 * h;
+    uint8_t const head[8] = { w >> 8, w, h >> 8, h, L >> 24, L >> 16, L >> 8, L };
+    memcpy(out, head, 8);
+    *len = n;
+    return out;
+}
+
+/* ... one as an eActivity page keeps it (8-byte head, row table, rows; malloc'd): a .CUI's first page as it is, a
+   picture file (a screen capture too) decoded to at most the screen's size. NULL: not one, why says why (empty:
+   stopped with AC) */
+uint8_t *cudb_picture(char const *path, uint32_t *len, char *why, int wsize)
+{
+    uint8_t h[16];
+    int size = file_size(path);
+    snprintf(why, wsize, "File damaged");
+    if(size < 16 || file_read_part(path, 0, h, 16) != 16) return NULL;
+    if(cimg_sniff(h, 16) != CK_CUI) {
+        pic_src_t s = { path };
+        cimg_src_t src = { pic_read, pic_tick, &s, (uint32_t)size };
+        cimg_t img;
+        work_begin();
+        int rc = cimg_decode(&src, DWIDTH, DHEIGHT, &img, why, wsize);
+        if(work_end()) {
+            if(rc == CI_OK) free(img.px);
+            rc = CI_STOPPED;
+        }
+        if(rc == CI_STOPPED) why[0] = 0;
+        if(rc == CI_MEMORY) snprintf(why, wsize, "Not enough memory");
+        if(rc != CI_OK) return NULL;
+        uint8_t *b = page_of(img.px, img.w, img.h, len);
+        free(img.px);
+        if(!b) snprintf(why, wsize, "Not enough memory");
+        return b;
+    }
+    if(cudb_cui_pages(h, 8, (uint32_t)size, why, wsize) < 1) return NULL;
+    uint32_t off = (uint32_t)h[8] << 24 | h[9] << 16 | h[10] << 8 | h[11];
+    pic_t p = { .size = (uint32_t)size, .pages = 1, .off = &off };
+    snprintf(p.path, sizeof p.path, "%s", path);
+    cudb_page_t pg;
+    if(!page_load(&p, 0, &pg, why, wsize)) return NULL;
+    *len = 8 + 4 * (uint32_t)pg.h + pg.len;
+    uint8_t *b = *len <= 400000 ? malloc(*len) : NULL;
+    if(!b) snprintf(why, wsize, "Picture too big");
+    else {
+        file_read_part(path, (int)off, b, 8);
+        memcpy(b + 8, pg.data, *len - 8);
+    }
+    free(pg.data);
+    return b;
+}
+
 static void view_raw_pic(cudb_entry_t const *e)
 {
-    char path[64];
+    char path[LONG_PATH];
     path_of(e->where, e->file, path, sizeof path);
     int size = file_size(path);
     if(size < 0) { say("File missing", NULL); return; }
@@ -1857,8 +2207,8 @@ static void add_files_draw(int cable)
         "3. Eject. The files are listed here.",
     };
     static char const *const home[] = {
-        "1. Press HOME, then plug the USB",
-        "    cable into a computer.",
+        "1. Exit CG100+ (TOOLS on HOME), then",
+        "    plug the USB cable into a computer.",
         "2. Choose USB Flash.",
         "3. Drag files into the \"My files\"",
         "    folder, then eject. Open My files.",
@@ -1977,7 +2327,7 @@ static uint16_t sign_at(mp_t *p, int *len, bool *op)
     *len = cudb_next(p->s, (int)(p->e - p->s), o, &k);
     if(k != cudb_char_len(o) || k < 1) return 0;
     uint16_t c = k == 2 ? (uint16_t)((uint8_t)o[0] << 8 | (uint8_t)o[1]) : (uint8_t)o[0];
-    if(c == 0xd8 || c >> 8 == 0xe8) return 0;
+    if(c == 0xd8 || c >> 8 == 0xe8 || c >> 8 == 0xe9) return 0;
     *op = strchr("-*:<>/|~", c < 0x80 ? c : ' ') || (c >= 0x10 && c <= 0x13) || c == 0xa9 || c == 0xb9 || c == 0xe5be || c == 0xe5bf || c == 0xe6aa
         || (c >= 0xe690 && c <= 0xe699) || (c >= 0xe6b0 && c <= 0xe6b6) || (c >= 0xe6bd && c <= 0xe6ca) || c == 0xe6ce || c == 0xe6cf
         || (c >= 0xe6d1 && c <= 0xe6dc);
@@ -2440,8 +2790,10 @@ static expr_t *seq(mp_t *p, char stop)
     return e;
 }
 
+expr_t *(*cudb_math_as)(char const *s, int n);
 expr_t *cudb_math(char const *s, int n)
 {
+    if(cudb_math_as) return cudb_math_as(s, n);
     if(n <= 0 || n > CUDB_MATH_MAX) return NULL;
     mp_t p = { s, s + n, 0, false };
     expr_t *e = seq(&p, 0);
@@ -2477,6 +2829,7 @@ int cudb_chars(void)
 }
 /* V210NSEARCH: sim --cudb-math: each line of stdin, a formula as between $ signs, as it is drawn: what stands over, in and under what
    in { }, a letter past ASCII as <its code>; "?" when it can't be read (tests/v210notestest.py) */
+static FILE *mt;
 static void math_tree(expr_t const *e)
 {
     static char const *const name[] = { [IT_FRAC] = "frac", [IT_SQRT] = "sqrt", [IT_NROOT] = "root", [IT_POW] = "^", [IT_LOGB] = "log", [IT_POWB] = "powb",
@@ -2486,16 +2839,22 @@ static void math_tree(expr_t const *e)
     for(int i = 0; e && i < e->n; i++) {
         item_t const *it = &e->it[i];
         if(it->kind == IT_CHAR) {
-            if(m2_opens(it->code) && it->code != '(' && it->code != '[') printf("%s(", it->code == TOK_SIN ? "sin" : it->code == TOK_COS ? "cos" : it->code == TOK_TAN ? "tan" : it->code == TOK_LN ? "ln" : it->code == TOK_LOG ? "log" : "arc");
-            else if(it->code >= ' ' && it->code < 0x7f) putchar(it->code);
-            else if(it->code == 0x90) putchar('x');
-            else printf("<%x>", it->code);
+            if(m2_opens(it->code) && it->code != '(' && it->code != '[') fprintf(mt, "%s(", it->code == TOK_SIN ? "sin" : it->code == TOK_COS ? "cos" : it->code == TOK_TAN ? "tan" : it->code == TOK_LN ? "ln" : it->code == TOK_LOG ? "log" : "arc");
+            else if(it->code >= ' ' && it->code < 0x7f) fputc(it->code, mt);
+            else if(it->code == 0x90) fputc('x', mt);
+            else fprintf(mt, "<%x>", it->code);
             continue;
         }
         expr_t const *const s[4] = { it->a, it->b, it->c, it->d };
-        fputs(it->kind == IT_NOTE ? over[it->code] : name[it->kind], stdout);
-        for(int k = 0; k < 4; k++) if(s[k]) { putchar('{'); math_tree(s[k]); putchar('}'); }
+        fputs(it->kind == IT_NOTE ? over[it->code] : it->kind == IT_SUM && it->code == 1 ? "prod" : name[it->kind], mt);
+        for(int k = 0; k < 4; k++) if(s[k]) { fputc('{', mt); math_tree(s[k]); fputc('}', mt); }
     }
+}
+void math_tree_out(expr_t const *e, char *o, int size)      /* (latex.c) */
+{
+    mt = fmemopen(o, (size_t)size, "w");
+    math_tree(e);
+    fclose(mt);
 }
 int cudb_math_cli(void)
 {
@@ -2504,6 +2863,7 @@ int cudb_math_cli(void)
     while(fgets(in, sizeof in, stdin)) {
         expr_t *e = cudb_math(in, (int)strcspn(in, "\n"));
         if(!e) { puts("?"); continue; }
+        mt = stdout;
         math_tree(e);
         for(int small = 0; small < 2; small++) {        /* (then the signs it has no picture for: on a line of its own, and small) */
             m2_blank = 0;

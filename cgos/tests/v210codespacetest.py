@@ -108,7 +108,7 @@ for body, words in ('echo oops >&2; exit 3', 'oops'), ('kill -SEGV $$', 'crashed
 # ---- 3. the texts
 for f in ('README.md', 'docs/DEVELOPING.md'):
     t = read(f)
-    check(f + ': the link', 'https://codespaces.new/PointOfPressure/cg100-plus' in t)
+    check(f + ': the link', re.search(r'https://codespaces\.new/(PointOfPressure|Kin1009)/cg100-plus', t))
     for c in ('cgos/sim/page.py', './build.sh cgos', 'cgos/tests/run.sh --public cqtest'):
         check('%s: %s' % (f, c), '\n    ' + c in t and os.access(os.path.join(ROOT, c.split()[0]), os.X_OK))
 t = read('docs/DEVELOPING.md')

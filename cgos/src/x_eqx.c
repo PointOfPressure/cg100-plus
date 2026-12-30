@@ -2,7 +2,8 @@
    only), below Casio's Simultaneous / Polynomial / Solver:
 
      Trig Solve               Eq:, From=, To= (in the angle unit)
-     Simultaneous (Any)       Eq1: to Eq6: (any equations, 2 to 6: cas_any.c)
+     Simultaneous (Curves)    Eq1: to Eq6: (any equations, 2 to 6: cas_any.c)
+
      Circle                   Through 3 Points (x1..y3) / From its Equation
      Numerical Methods        Sign Change, Newton-Raphson, Fixed-Point
                               Iteration, Trapezium Rule
@@ -21,6 +22,7 @@
 #include "gcse_on.h"
 #include "topbar.h"
 #include "os.h"
+#include "theme.h"
 #include "osfont.h"
 #include "math2d.h"
 #include "eval.h"
@@ -33,7 +35,9 @@
 #include "board.h"
 #include "subject.h"
 #include "x_eqx.h"
+#include "logos.h"
 #include "chk.h"
+
 #include "x_solve.h"
 #include "showme.h"
 #include "vars.h"
@@ -74,7 +78,7 @@ extern char working_title[48];
 #define S2 "\xe5\xd2"
 #define S3 "\xe5\xd3"
 #define MAXF 20      /* (18: Edexcel's Forces as Vectors) */
-#define MAXR 64                       /* NOV2FIX3: 64 (Lines and Points: answers and their lines) */
+#define MAXR 72                       /* 10 solutions of 6 letters and their titles (NOV2FIX3: Lines and Points: answers and their lines) */
 #define AL "\xe6\x40"                  /* alpha, beta, gamma, delta */
 #define BE "\xe6\x41"
 #define GA "\xe6\x42"
@@ -158,7 +162,7 @@ static form_t const forms[X_COUNT] = {
         { "From=", F_ANGLE, D_FROM, 0, "From: where the range starts" },
         { "To=", F_ANGLE, D_TO, 0, "To: where the range ends\n(" DEG " in Degree, rad in Radian)" } } },
     /* V210SIMANY: a row more each time the last one is filled (simult_rows) */
-    [X_SIMULT] = { "Simultaneous (Any)", "Simultaneous: Any", ANY_MAX, (field_t const[]){
+    [X_SIMULT] = { "Simultaneous (Curves)", "Simultaneous Curves", ANY_MAX, (field_t const[]){
         { "Eq1:", F_EQ, D_NONE, 0, "Eq1: an equation in x and Y,\ne.g. Y=2x+1" },
         { "Eq2:", F_EQ, D_NONE, 0, "Eq2: the other one,\ne.g. x" SQ "+Y" SQ "=25" },
         { "Eq3:", F_EQ, D_NONE, 1, "Eq3: only for three letters;\nelse leave it empty" },
@@ -2643,6 +2647,7 @@ static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
         bool lit = i == line && !edit;
         if(i == nf) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(lit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         field_t const *f = &form->f[i];
@@ -2747,6 +2752,7 @@ static void next_line(void)         /* EXE: the next row to fill in, past Edexce
 {
     do line++; while(!selectable(line));
     if(which == X_SOLVE && line == more_at) line = form->nf;
+    if(which == X_SIMULT && line > 2 && !fv[line - 1]) line = form->nf;     /* an equation left empty: that was the last */
 }
 static bool is_vector_form(void) { return which >= X_VANGLE && which <= X_VPGRAM; }
 
@@ -5652,6 +5658,7 @@ static void draw_table(expr_t const *edit, cursor_t const *cur)
         if(!page_row(y, h, VALUE_Y + 24, TO_TABS)) break;
         if(i == nl - 1) {
             dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, i == line && !edit ? 24 : 0, 90, 24, DIMAGE_NONE);
+            if(i == line && !edit) theme_sel_pill(FR_X + at_right(289), FR_Y + y, FR_X + at_right(289) + 90 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         if(i >= nt) {
@@ -6117,6 +6124,7 @@ static bool run_form1(int w)
     }
 }
 
+
 bool xq_run(int k, void (*behind)(void))
 {
     LATE(solve);
@@ -6344,10 +6352,12 @@ static bool solve_form(int t)
     pasted = NULL;
     return home;
 }
+static bool solve_seen;     /* a type was opened since the start: before that Question is on its first topic */
 /* V200SUBJ: the board of its subject answers while it is open (board.h) */
 bool xq_solve_form(int t)
 {
     if(t < 0 || t >= XS_N) return false;
+    solve_seen = true;
     /* (Further Maths is a part of its own: read here, before its form is drawn, not when EXE is pressed) */
     if(XS_FURTHER(t) && t != XS_FDRV && t != XS_DISCR && !PART_READY(furth, NULL)) return false;
     /* V210NOTES: TOOLS > Topic Notes: this form is left with what is typed in it, and opened again after the note, whose links may open others */
@@ -6363,22 +6373,27 @@ bool xq_solve_form(int t)
 }
 
 static int first_lit = -1;
+static bool lit_open;       /* ... and the types open at it (its topic's list), not at the topics */
 bool xq_solve(void (*behind)(void))
 {
     LATE(solve);
-    bool home = false;
+    bool home = false, inside = lit_open;
+    lit_open = false;
     while(1) {
-        int t = catalog_solve_pick(behind, first_lit >= 0 ? first_lit : solve_t);
+        /* the types as a full screen, Equation's Type style (question.c); BACK from a setup comes back to it */
+        int t = question_pick(first_lit >= 0 ? first_lit : solve_seen ? solve_t : -1, inside);
         first_lit = -1;
-        if(t == -2) { calc_search(behind); home = true; break; }     /* V110MATHS1: what HOME's search opens */
+        if(t == -2) { home = true; break; }
+        if(t == -3) { calc_search(behind); home = true; break; }     /* V110MATHS1: what HOME's search opens */
         if(t < 0) break;
+        inside = true;                      /* BACK from its setup: in its topic */
         if(xq_solve_form(t)) { home = true; break; }
     }
     carry_live = xs_carry_curve();          /* V1SOLVE2: what a solution carries ends with the visit (V200AQAMATHS: but the curve) */
     return home;
 }
 
-/* V200SUBJ: the types with t lit: a subject found by its name (subject.c) */
+/* V200SUBJ: the topics with t's lit: a subject found by its name (subject.c) */
 bool xq_solve_from(int t, void (*behind)(void))
 {
     first_lit = t;
@@ -6391,7 +6406,8 @@ bool xq_solve_at(int t, void (*behind)(void))
     LATE(solve);
     if(t < 0 || t >= XS_N) return false;
     if(xq_solve_form(t)) { carry_live = xs_carry_curve(); return true; }
-    return xq_solve(behind);
+    lit_open = true;
+    return xq_solve_from(t, behind);
 }
 
 /* V210DE: a type's setup filled in by another app */

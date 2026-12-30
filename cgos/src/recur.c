@@ -14,6 +14,7 @@
    sequence (and its sum with Sigma Display), three value columns on show;
    the cell's value in full at the bottom right, as a fraction where a
    fraction went into it. */
+#include "parts.h"
 #include "gcse_on.h"
 #include "recur_graph.h"
 #include "conic.h"
@@ -553,12 +554,13 @@ static void draw_sequences(void)
         int h = bot - by + 1 < 23 ? bot - by + 1 : 23;
         dsubimage(FR_X + at_right(288), FR_Y + by, &img_recur_execute, 0,
                   editing < 0 && fsel == nr ? 23 : 0, img_recur_execute.width, h, DIMAGE_NONE);
+        if(editing < 0 && fsel == nr) theme_sel_pill(FR_X + at_right(288), FR_Y + by, FR_X + at_right(288) + img_recur_execute.width - 1, FR_Y + by + h - 1);
     }
     os_status(&img_status_list);
     bool hs = editing < 0 && fsel == -1;
     os_strip(23, hs ? &img_gt_header_sel : &img_gt_header, OS_SPLIT);
     drect(FR_X, FR_Y + 24, FR_X + 185, FR_Y + 46, hs ? OS_BLACK : OS_WHITE);
-    if(hs) theme_sel_rect(FR_X, FR_Y + 24, FR_X + 185, FR_Y + 46);
+    if(hs) theme_sel_rect(FR_X, FR_Y + 24, FR_X + FR_W - 1, FR_Y + 47);     /* (the whole header is lit) */
     /* "un+1(u1)": the type and, where it has one, its first term */
     char tn[64];
     int tl = snprintf(tn, sizeof tn, "%s", type_labels[rc_type]);
@@ -752,6 +754,7 @@ static void sequence_tools(int seq)
         if(os_extras) {             /* HOMES4: CG100+'s setups (x_eqx.c) */
             it[n++] = (popitem_t){ "Series Sum", NULL, 0 };
             it[n++] = (popitem_t){ "Induction", NULL, 0 };
+            if(solve_off()) it[n - 2].flags = it[n - 1].flags = POP_OFF;
         }
         art_style = rc_seq[seq < 0 ? 0 : seq].style;
         art_colour = rc_seq[seq < 0 ? 0 : seq].colour;
@@ -790,6 +793,7 @@ static void sequence_tools(int seq)
 //--- typing ------------------------------------------------------------------------
 
 static void behind_edit(void) { draw_sequences(); }
+static void settings(void (*under)(void));
 
 /* Edit row i. first: the key that starts it afresh, or -1 (edit what is
    there); with: what a menu picked, to start it with. BACK and AC put it
@@ -807,6 +811,7 @@ static bool has_code(expr_t const *e, uint16_t code)
     return false;
 }
 
+static bool tools_next;             /* APPFIX: TOOLS ended the typing (+ on): the screen's TOOLS next */
 /* V110MATHS1: n typed as ALPHA N is the sequence's n (it is drawn as n: sin(n\xe6\x4f/2) gave 0 in every row); U N
    stays as typed (the table says where u\xe5\xde is) */
 static void letter_n(expr_t *e)
@@ -844,6 +849,8 @@ static void edit_row(int i, int first, expr_t const *with)
             draw_sequences();
             dupdate();
             k = key_wait();
+            tools_next = k == K_TOOLS && os_extras;     /* APPFIX: TOOLS while typing: as EXE, then TOOLS */
+            if(tools_next) k = K_EXE;
         }
         fresh = false;
         if((k == K_EXE || k == K_OK) && r[i].part && !m2_empty(e)) {           /* V110KEYS (measured): a first term that is no number says so */
@@ -869,6 +876,7 @@ static void edit_row(int i, int first, expr_t const *with)
         else if(k == K_DEL && !keypad_mod()) m2_delete(&c);
         else if(k == K_CATALOG) { catalog_behind = behind_edit; catalog_run(&c, 6); }
         else if(k == K_VARIABLE) { varmenu_whole_frame = true; varmenu_run(&c, behind_edit); varmenu_whole_frame = false; }
+        else if(k == K_SETTINGS && os_extras) settings(behind_edit);    /* APPFIX: Casio's ignores it while typing */
         else {
             bool opens = k == first && m2_empty(e);
             keypad_type(&c, k);
@@ -1317,11 +1325,11 @@ static void table_tools(void)
 {
     popitem_t it[10];
     int ids[10], n = 0;
-    enum { SWITCH, DOMAIN, POINTS, JOINED, WEB, PHASE, WINDOW, STORE, DEL, BEHAV };
+    enum { SWITCH, TDOMAIN, POINTS, JOINED, WEB, PHASE, WINDOW, STORE, DEL, BEHAV };
 #define ITEM(id, label, flags) (it[n] = (popitem_t){ label, NULL, flags }, ids[n++] = id)
     bool phase = rc_type <= RT_N2 && rc_ncol >= 2;
     if(set_v[SI_TABLEGRAPH]) ITEM(SWITCH, "Switch Active Window", 0);
-    ITEM(DOMAIN, "Set Table Domain", 0);
+    ITEM(TDOMAIN, "Set Table Domain", 0);
     ITEM(POINTS, "Graph Points", 0);
     ITEM(JOINED, "Graph Points (Joined)", 0);
     if(rc_type == RT_N1) ITEM(WEB, "Web Graph", 0);
@@ -1337,7 +1345,7 @@ again:
     if(sel < 0) return;
     switch(ids[sel]) {
     case SWITCH: rg_switch(); break;
-    case DOMAIN:
+    case TDOMAIN:
         popup_bar_end = 346;                /* (V110KEYS, measured: as wide as the scrolling Tools list it came from) */
         bool changed = set_domain(draw_table);
         popup_bar_end = 0;
@@ -1495,6 +1503,11 @@ os_next_t recur_run(void)
         clear_all();
         recur_unpack();
     }
+    else if(vars_app_stale(VA_APP_RECUR)) {     /* EACT1 */
+        clear_all();
+        tab = fsel = 0;
+        recur_unpack();
+    }
     board_first();
     vars_app_hook(recur_pack);
     popup_whole_frame = true;
@@ -1508,8 +1521,9 @@ os_next_t recur_run(void)
         else draw_table();
         dupdate();
         bool live = tab == 1 && rc_split_on && set_v[SI_TABLEGRAPH];
-        if(tab == 1 && !graph && !live) rc_offer();
-        int k = work_left() ? K_BACK : key_wait();        /* V200STOP: a stopped graph is left */
+        if(!tools_next && tab == 1 && !graph && !live) rc_offer();
+        int k = work_left() ? K_BACK : tools_next ? K_TOOLS : key_wait();        /* V200STOP: a stopped graph is left */
+        tools_next = false;
         if(k == K_HOME || (k == K_BACK && os_from_search && tab == 0)) { popup_whole_frame = false; return GO_HOME; }     /* V110SEARCH: opened from HOME's search: BACK here is the results again */
         if(k == K_SETTINGS && !rg_busy()) {
             settings(tab == 0 ? draw_sequences : graph || live ? under_graph : draw_table);
@@ -1646,4 +1660,56 @@ static void recur_unpack(void)
             trow = tr; tcol = tc; ttop = tt; tleft = tl;
         }
     }
+}
+
+//--- EACT3: the table of terms on an eActivity card ---------------------------------------
+#include "eact_live.h"
+bool recur_live(livecard_t *l, int view)
+{
+    (void)view;
+    if(!rc_seq[0].f) for(int i = 0; i < RC_NSEQ; i++) {
+        rc_seq[i].f = m2_new(NULL, 0, false);
+        rc_seq[i].init[0] = m2_new(NULL, 0, false);
+        rc_seq[i].init[1] = m2_new(NULL, 0, false);
+    }
+    clear_all();
+    recur_unpack();
+    tab = 0;
+    int f = -1;
+    for(int i = RC_NSEQ - 1; i >= 0; i--) if(rc_kind(i) >= 0 && rc_seq[i].on && !m2_empty(rc_seq[i].f)) f = i;
+    char const *err = f < 0 ? "No sequence yet" : build_with_period();
+    if(f >= 0) {
+        l->colour = popup_colours[rc_seq[f].colour];
+        seq_name(l->name, f, rc_kind(f));
+        strcat(l->name, "=");
+        l->e = m2_copy(rc_seq[f].f, NULL, 0);
+    }
+    if(err) snprintf(l->why, sizeof l->why, "%s", err);
+    else {
+        uint8_t seq[6];
+        bool sum[6];
+        int nv = value_cols(seq, sum);
+        l->kind = LIVE_TABLE;
+        l->ncol = (uint8_t)(1 + (nv < LIVE_COLS - 1 ? nv : LIVE_COLS - 1));
+        l->n = (int16_t)(rc_rows < LIVE_ROWS ? rc_rows : LIVE_ROWS);
+        l->more = (int16_t)(rc_rows - l->n);
+        for(int c = 0; c < l->ncol; c++) {
+            if(!c) snprintf(l->head[c], sizeof l->head[c], "n");
+            else seq_name(l->head[c] + (sum[c - 1] ? sprintf(l->head[c], "\xE5\x51") : 0), seq[c - 1], 0);
+            l->ccol[c] = c ? popup_colours[rc_seq[seq[c - 1]].colour] : OS_BLACK;
+            for(int r = 0; r < l->n; r++) {
+                char t[32];
+                rc_cell_t v = { 0, 0, 0, false };
+                if(c) v = rc_term(r, seq[c - 1], sum[c - 1]);
+                if(v.err) snprintf(t, sizeof t, "ERROR");
+                else if(c) vars_element_text(v.v, t, sizeof t);
+                else snprintf(t, sizeof t, "%d", rc_n0 + r);
+                snprintf(l->cell[r][c], sizeof l->cell[r][c], "%s", t);
+            }
+        }
+    }
+    /* the app's own again */
+    clear_all();
+    vars_app_restale(VA_APP_RECUR);
+    return l->kind != LIVE_NONE;
 }

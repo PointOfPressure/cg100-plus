@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <gint/defs/timeout.h>
 typedef struct { int x; } usb_interface_t;
-typedef struct { uint32_t version, size, transfer_size; char application[16], type[16]; } usb_fxlink_header_t;
+typedef struct usb_fxlink_header { uint32_t version, size, transfer_size; char application[16], type[16]; } usb_fxlink_header_t;
 typedef struct { uint32_t width, height; int pixel_format; } usb_fxlink_image_t;
 enum { USB_FXLINK_IMAGE_RGB565 = 0 };
 #define GINT_CALL_NULL 0

@@ -13,7 +13,7 @@ pages mapped from the same table, everything else on to the OS); at exit the loa
              (tools/build-codemap-test.sh: in RAM, without the second Python) that drops every code TLB entry before each OS call, so the OS world has to
              take misses on CG100+'s pages; the OS's exception table back after Exit CG100+
 4. licence   System > Version > TOOLS > Licence in both builds (sim): GPL-3.0 or later, the three source repositories
-Needs (else those cases FAIL): cgos/CGOS.g3a (./build.sh cgos), cgos/CGGIAC.CGP (tools/build-giac.sh),
+Needs (else those cases FAIL): cgos/CGOS.g3a (./build.sh cgos), cgos/.CGGIAC.CGP (tools/build-giac.sh),
 cgos/CGOS-cmtest.g3a (tools/build-codemap-test.sh), ~/dev/cg100/v1giac/{cgemu,flash-storage.bin},
 ~/dev/cg100/casio-emu/dump/flash_full.bin (PRIVATE), the cu-loader builds named below.
   python3 tests/v101tlbtest.py [-v] [--record]       (--record rewrites v101tlb_ref/ from this run: look at every frame)"""

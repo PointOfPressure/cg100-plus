@@ -34,6 +34,8 @@ void geom_file_delete(int i);
 uint8_t *geom_file_g4m(int i, uint32_t *n);
 int geom_file_load(uint8_t const *f, int n);
 os_next_t probsim_run(void);
+bool app_missing(int app) __attribute__((weak));      /* home.c (eActivity has no HOME): + on and its part file is not in storage */
 os_next_t memory_run(void);
 os_next_t exam_run(void);
 os_next_t econ_run(void);
+os_next_t econ_main(void);                      /* ... itself, in CGECON.CGP */

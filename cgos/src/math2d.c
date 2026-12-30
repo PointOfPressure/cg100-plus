@@ -12,13 +12,13 @@
    Stacking of tall lines and some spacing inside nested templates are still
    approximations (see CG100-KNOWLEDGE.md section 22). */
 #include "math2d.h"
-#include "tex.h"
 #include "printed.h"
 #include "os.h"
 #include "osfont.h"
 #include "lang.h"
 #include "caret.h"
 #include "catalog.h"
+#include "database.h"     /* SCSYM: the Sci Constants' symbols */
 #include "fn_prep.h"
 #include "fn_fnmem.h"
 
@@ -255,6 +255,18 @@ static int small_cell(uint16_t code, int *dx)       /* its advance, and where it
     return SMALL_ADV;
 }
 
+/* EACT4: a sign Casio's maths font has not (real numbers, an equilibrium's arrows), from the menu font's own: on the same base line, in a
+   cell of the font's width or its own when that is more */
+static __attribute__((noinline)) int own_glyph(int x, int y, uint16_t code, int small, bool draw)
+{
+    uint32_t r[18];
+    int const w = os_own_rows(code & 0xFF, r), cell = small ? SMALL_ADV : BIG_ADV, adv = w > cell ? w : cell;
+    x += (adv - w) / 2;
+    y += small ? 0 : 5;
+    for(int i = 0; draw && w && i < 18; i++) for(int j = 0; j < 24; j++) if(r[i] >> (23 - j) & 1) px(x + j, y + i);
+    return adv;
+}
+
 /* V110KEYS (measured): a bracket scrolled out of view still counts for the colours of the others */
 static void bracket_skip(uint16_t code)
 {
@@ -270,6 +282,7 @@ static int ink_of(uint16_t code, int small, int *x0);
 static int close_adv(uint16_t code, int small);
 static int glyph(int x, int y, uint16_t code, int small)
 {
+    if(code >> 8 == 0xE8) return own_glyph(x, y, code, small, true);
     if(face->gap[0]) {                  /* V210TYPESET */
         unsigned char one[3] = { (unsigned char)(code < 0x100 ? code : code >> 8), (unsigned char)(code < 0x100 ? 0 : code), 0 };
         int const x1 = x;
@@ -297,6 +310,17 @@ static int glyph(int x, int y, uint16_t code, int small)
         glyph1(x + BIG_ADV, y, 0x86, false);
         return 2 * BIG_ADV;
     }
+    if(cat_token_const(code) >= 0) {       /* SCSYM: a Sci Constant: the OS's picture of its symbol */
+        uint64_t const *m;
+        int w = db_const_mask(cat_token_const(code), &m);
+        for(int r = 0; r < 24 && w; r++)
+            for(int i = 0; i < 64; i++)
+                if((m[r] >> (63 - i)) & 1) {
+                    if(small) px(x + 2 * i / 3, y + 2 * r / 3 + 1);     /* (an exponent: two thirds, as its cells) */
+                    else px(x + i, y + r);
+                }
+        if(w) return small ? 2 * w / 3 : w;
+    }
     if(is_token(code)) {
         unsigned char const *t = (unsigned char const *)tok_text(code);
         int x0 = x, len;
@@ -320,6 +344,7 @@ static int glyph(int x, int y, uint16_t code, int small)
 static int code_width(uint16_t code, int small)
 {
     int adv = small ? SMALL_ADV : BIG_ADV, dx;
+    if(code >> 8 == 0xE8) return own_glyph(0, 0, code, small, false);
     if(face->gap[0]) {
         if(!is_token(code)) return close_adv(code, small);
         int w = 0, len;
@@ -327,6 +352,11 @@ static int code_width(uint16_t code, int small)
         return w;
     }
     if(code == 0x0F) return 2 * adv;    /* EZ1: drawn as ×10 */
+    if(cat_token_const(code) >= 0) {       /* SCSYM */
+        uint64_t const *m;
+        int w = db_const_mask(cat_token_const(code), &m);
+        if(w) return small ? 2 * w / 3 : w;
+    }
     if(code == 0xB8 && !small) return 2 * adv;
     if(!is_token(code))
         return small == 2 ? small_cell(code, &dx) : adv;
@@ -413,6 +443,11 @@ static int ink_of(uint16_t code, int small, int *x0)
         if(face->pic(code, small, &p)) for(int i = 0; i < p.rows * p.bytes; i++) all |= (uint32_t)p.bits[i] << (24 - 8 * (i % p.bytes));
         kept[h].code = code; kept[h].small = (uint8_t)small;
         kept[h].x0 = kept[h].w = 0;
+        if(code >> 8 == 0xE9) {             /* V200VI: a Vietnamese letter (glyph1) */
+            uint32_t r[VI_ROWS];
+            int const w = os_vi_rows(small ? OSF_MENU : OSF_MATH, code & 0xFF, r);
+            kept[h].w = (uint8_t)(small && w && w < SMALL_ADV ? SMALL_ADV : w);
+        }
         if(all) { int a = 0, b = 31; while(!(all >> (31 - a) & 1)) a++; while(!(all >> (31 - b) & 1)) b--; kept[h].x0 = (uint8_t)a; kept[h].w = (uint8_t)(b - a + 1); }
     }
     *x0 = kept[h].x0;
@@ -445,8 +480,15 @@ static void glyph1(int x, int y, uint16_t code, int small)
     pic_t p;
     if(!face->pic(code, small, &p)) {
 #ifdef M2_HOST
-        m2_blank = code;
+        if(code >> 8 != 0xE9) m2_blank = code;
 #endif
+        /* V200VI: a word in an answer or a Working line ("Phương sai=4.8"): the letters were left out */
+        if(code >> 8 == 0xE9) {
+            uint32_t r[VI_ROWS];
+            int w = os_vi_rows(small ? OSF_MENU : OSF_MATH, code & 0xFF, r), at = small && w < SMALL_ADV ? x + (SMALL_ADV - w) / 2 : x;
+            for(int i = 0; w && i < VI_ROWS; i++)
+                for(int j = 0; j < 32; j++) if(r[i] >> (31 - j) & 1) px(at + j, y - VI_UP + i);
+        }
         ink = saved;
         return;
     }
@@ -504,6 +546,23 @@ void m2_free(expr_t *e)
     m2_clear(e);
     free(e->it);
     free(e);
+}
+
+/* MEMKEEP: a line grows by doubling, from 8 places on, and each slot of a template is a line. Calculate keeps 30 answers with their Working:
+   up to half a megabyte, most of it empty places */
+void m2_fit(expr_t *e)
+{
+    if(!e) return;
+    for(int i = 0; i < e->n; i++) {
+        m2_fit(e->it[i].a);
+        m2_fit(e->it[i].b);
+        m2_fit(e->it[i].c);
+        m2_fit(e->it[i].d);
+    }
+    if(e->cap == e->n) return;
+    if(!e->n) { free(e->it); e->it = NULL; e->cap = 0; return; }
+    item_t *p = realloc(e->it, e->n * sizeof *p);
+    if(p) { e->it = p; e->cap = e->n; }
 }
 
 bool m2_empty(expr_t const *e)
@@ -1472,18 +1531,8 @@ static void measure_item_(item_t const *it, expr_t const *ce, int *w, int *up, i
     }
 }
 
-/* V210TEX: math2d.h. (the test programs that are built from this file alone have no tex.c) */
-int m2_tex_size = -1;
-bool m2_tex_bold;
-#ifdef M2_HOST
-bool tex_measure(expr_t const *e, int size, int *w, int *up, int *down) __attribute__((weak));
-bool tex_x_of(expr_t const *e, int size, int i, int *x) __attribute__((weak));
-bool tex_draw(expr_t const *e, int size, int x, int L, uint16_t color, tclip_t const *clip, bool bold) __attribute__((weak));
-#endif
-
 void m2_measure(expr_t const *e, int *w, int *up, int *down)
 {
-    if(m2_tex_size >= 0 && tex_measure(e, m2_tex_size, w, up, down)) return;
     COST(COST_MEASURE);
     int W = 0, U = 0, D = e->small ? 17 : 21;
     if(e->n == 0)
@@ -1619,12 +1668,18 @@ void m2_blink_char(int w)
 }
 
 /* is it on the screen? (only asked: V200ANIMALL asks in the middle of a glide, when it is drawn somewhere else for a moment) */
+uint16_t theme_untag(uint16_t c) __attribute__((weak));       /* (harnesses build without theme.c) */
 bool m2_blink_shown(void)
 {
     m2_blink_t const *b = &m2_blink;
     if(!b->w || b->gen != key_gen) return false;
     uint16_t const *want = b->off ? b->under : b->bar;
-    for(int y = 0; y < b->h; y++) if(memcmp(gint_vram + (b->y0 + y) * DWIDTH + b->x0, want + y * b->w, b->w * sizeof(uint16_t))) return false;
+    for(int y = 0; y < b->h; y++) {
+        uint16_t const *now = gint_vram + (b->y0 + y) * DWIDTH + b->x0, *was = want + y * b->w;
+        if(!memcmp(now, was, b->w * sizeof(uint16_t))) continue;
+        for(int x = 0; x < b->w; x++)       /* (on a lit row the theme has tagged the pixels since: the same colours) */
+            if(now[x] != was[x] && (!theme_untag || theme_untag(now[x]) != theme_untag(was[x]))) return false;
+    }
     return true;
 }
 bool m2_blink_live(void)
@@ -1849,14 +1904,6 @@ static void draw_expr(expr_t const *e, int x, int L, cursor_t const *c);
 static int draw_depth;
 void m2_draw(expr_t const *e, int x, int L, cursor_t const *c)
 {
-    if(m2_tex_size >= 0) {
-        tclip_t k = { (int16_t)(clipx0 > 0 ? clipx0 + FR_X : FR_X), (int16_t)(clip0 > 0 ? clip0 + FR_Y : FR_Y), (int16_t)(FR_X + (clipx1 < FR_W ? clipx1 : FR_W - 1)), (int16_t)(FR_Y + (clip1 < FR_H ? clip1 : FR_H - 1)) };
-        if(k.x1 >= DWIDTH) k.x1 = DWIDTH - 1;
-        if(k.y1 >= DHEIGHT) k.y1 = DHEIGHT - 1;
-        if(k.x0 < 0) k.x0 = 0;
-        if(k.y0 < 0) k.y0 = 0;
-        if(tex_draw(e, m2_tex_size, x + FR_X, L + FR_Y, ink, &k, m2_tex_bold)) return;
-    }
     if(!draw_depth) blink_fresh = sel_lit = false;
     draw_depth++;
     if(!meas_depth) meas_run++;     /* V200CRASH: sizes are kept through the drawing */
@@ -2181,8 +2228,6 @@ static void draw_expr(expr_t const *e, int x, int L, cursor_t const *c)
 
 int m2_x_of(expr_t const *e, int i)
 {
-    int tx;
-    if(m2_tex_size >= 0 && tex_x_of(e, m2_tex_size, i, &tx)) return tx;
     int x = 0, w, up, down, before = 0, after;
     for(int k = 0; k < i; k++) { measure_item(&e->it[k], e, &w, &up, &down); x += w; }
     if(face->gap[0] && i < e->n && e->it[i].kind == IT_CHAR) sides(e, i, &before, &after);

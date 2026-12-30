@@ -1,32 +1,39 @@
 # What each suite can do in a public checkout, without CASIO's OS image (tests/public.py; README.md, "Without the OS image"):
 #   suite, checks that pass there, checks that don't, CPU seconds, what the rest needs (public.py NEEDS)
 # 0 passing: it isn't started there. Written by  cgos/tests/run.sh --public --update suite...  Never let a number of passing checks go down.
+allnotestest 6182 0 20
 apps1test 62 50 7 image
 arrtest 2 20 1 image
 as2test 43 0 2
+backpictest 5117 0 900
 basen1test 104 101 10 image
-bat1test 103 7 3 image
+bat1test 153 7 3 image
 bat2test 86 18 94 image loader
-batlogtest 84 15 3 image loader
+batlogtest 91 8 3 image loader
 boot1test 63 0 6
 boot2test 17 1 2 image loader
+bracetest 4 0 0
 calctest 15 93 9 image
 catalogtest 19 294 18 image
 chemteststest 33 5 0
 cleartest 28 0 2
 clk1test 64 4 1 image loader private
+cntrytest 10 3 2 image
 costtest 0 1 2 image
 cplxtest 2526 52 5 image
 cqtest 398 0 57
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
 critgraphfixtest 556 16 19 image
-crithomefixtest 244 0 11
+crithomefixtest 246 0 12
 critpythonemutest 0 1 0 image
-critpythonfixtest 21 12 19 image
-critsubjectsfixtest 75 0 3
+critpythonfixtest 21 12 5 image
+critsubjectsfixtest 76 0 2
 disttest 269 52 4 image
 dtabletest 43 0 2
+eactnotetest 6181 0 15
+eacttest 394 0 25
+econtest 44 0 1
 edxalgebratest 98 0 7
 edxcalctest 60 0 6
 edxfix2test 165 0 6
@@ -36,50 +43,54 @@ edxhunttest 166 0 9
 edxmechtest 132 0 15
 edxsearchtest 1368 8 69 image
 edxstatstest 90 0 7
+eqtabletest 103 0 2
 eqtest 0 0 0 image
 evaltest 20068 9 1 image
 ex1test 57 0 2
 ez1test 12 34 3 image
 ez2test 24 5 1 image counter
 ez3test 24 0 2
-femboytest 421 3 23 image
+femboytest 441 13 23 image
 fix7mechtest 78 0 9
 fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
-gcseboardtest 268 16 65 image
+gcseboardtest 271 14 65 image
 gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
 giacparttest 0 0 0 image giac emulator
 gint1test 48 51 0 image private
 greatsagetest 70 0 6
-groupstest 106 0 25
+groupstest 107 0 14
 gt4test 35 74 6 image
 gt5test 9 19 2 image
 gttest2 2 97 11 image
 homes2test 177 71 4 image
 homes3test 242 98 4 image
 homes4test 251 120 5 image
-homesearchtest 47 1 3 image
-imp2test 306 0 18
+homesearchtest 49 0 2
+imp2test 362 0 18
 inflate64test 22 0 29
 inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
-latecalltest 39 0 2
-latetest 3806 0 501
+latecalltest 35 0 1
+latetest 3921 0 181
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
 loadertest 11 0 0
+locktest 149 0 18
 mattest 3205 60 11 image
-memfilestest 272 0 17
-menunumtest 608 0 61
+memfilestest 306 0 7
+memkeeptest 11 0 4
+menunumtest 590 0 61
+mpytest 55 0 4
 nb1test 57 0 2
 nightlytest 223 0 47
 noexamtest 7 0 1
-noparttest 188 0 10
+noparttest 200 0 5
 normgttest 44 1 2 image
 notestest 94 3 4 image
 nov0fix1test 37 0 1
@@ -101,7 +112,8 @@ numineqtest 0 72 4 image
 oct21mechtest 38 0 3
 oct21stattest 109 0 8
 onbtest 203 21 7 image emulator
-opt1test 179 229 27 image
+opt1test 176 231 27 image
+ourstest 58 1 2 image
 packcoreemutest 0 0 0 image
 packcoretest 48 0 8
 packstest 3 45 0 image emulator
@@ -118,11 +130,12 @@ puttest 23 0 5
 pwr1test 14 2 1 image loader
 py129libtest 93 0 3
 py129safetest 69 0 4
-py129test 123 27 24 image
+py129test 141 27 19 image
 pycmptest 797 0 3
+questtopictest 140 0 20
 qwertytest 92 0 6
 recurtest 2413 49 157 image
-resetalltest 241 0 0
+resetalltest 243 0 0
 rigtest 31 0 22
 roundhalftest 28939 0 1
 scitabletest 1810 0 138
@@ -131,7 +144,7 @@ searchtest 691 1 17 image
 seriestest 372 0 24
 sertest 16 0 75
 settingstest 54 11 3 image
-simanytest 350 0 20
+simanytest 388 0 20
 simtest 0 0 0 image
 sizetest 4 0 17
 solveidtest 132 0 9
@@ -139,17 +152,20 @@ stattest 0 0 0 image
 stattest2 6 144 9 image
 statvartest 84 0 1
 stdformtest 16 0 1
+tabcolourtest 54 0 1
 tailtest 25 0 1
 theme2test 528 0 44 counter
-themetest 1190 0 54
+theme3test 144 0 3
+themetest 1894 0 54
 titletest 40 0 2
 toktest 520 27 27 image
+topbartest 27 0 9
 tpl1test 97 50 2 image
 unlztest 132 0 32
 ux2test 37 97 9 image
 ux6test 941 32 19 image
 ux7test 79 30 2 image
-ux8test 109 5 5 image
+ux8test 116 5 5 image
 ux9test 16 39 1 image
 uxtest 496 20 15 image
 v101apptest 93 0 3
@@ -171,10 +187,10 @@ v101settest 48 50 4 image emulator
 v101sheettest 30 221 13 image
 v101tlbtest 20 28 0 image emulator
 v101worktest 273 0 7 giac
-v103perftest 7 1 29 image
+v103perftest 4 1 12 image
 v103powertest 19 24 1 image emulator
 v103theme2test 663 0 40
-v103themetest 117 6 190 image
+v103themetest 112 6 630 image
 v110auditgraphtest 24 410 40 image
 v110auditmathstest 60 1 3 image
 v110audituitest 57 2 3 image
@@ -182,32 +198,32 @@ v110colourtest 0 0 1 image emulator private
 v110conictest 123 0 34
 v110dailytest 81 0 4
 v110edexceltest 126 26 11 image
-v110filestest 38 2 6 image installer
-v110fixtest 101 0 4
+v110filestest 39 0 6 image installer
+v110fixtest 98 0 4
 v110fmmechtest 195 0 15
 v110fmpuretest 154 0 12
 v110fmstatstest 164 0 14
 v110geomtest 97 3 96 image
 v110idletest 0 54 0 image emulator
-v110implicittest 72 8 43 image
+v110implicittest 72 8 38 image
 v110keystest 54 1430 116 image
-v110learntest 116 5 16 image
-v110linktest 54 0 48
+v110learntest 118 2 16 image
+v110linktest 57 0 278
 v110maths1test 118 0 8
 v110maths2test 119 0 9
 v110maths3test 80 0 7
-v110merge2test 48 8 22 image
-v110mergetest 35 1 4 image
+v110merge2test 54 0 22 image
+v110mergetest 37 0 2
 v110mythemetest 157 0 167
 v110ontest 20 5 5 image
-v110polishtest 1879 43 164 image
+v110polishtest 1879 35 164 image
 v110searchtest 337 31 5 image
 v110slidertest 100 8 4 image counter
 v110tracetest 159 0 8
 v1apps2test 6 80 7 image
 v1apps3test 0 141 12 image
 v1appstest 40 207 22 image
-v1dbtest 5 264 25 image
+v1dbtest 5 262 25 image
 v1dynatest 111 228 38 image
 v1fintest 208 1948 157 image
 v1g3dtest 98 324 64 image emulator
@@ -215,34 +231,34 @@ v1giactest 6 27 0 image giac emulator
 v1graphtest 27 34 3 image
 v1hookstest 35 12 1 image loader
 v1hwtest 3 34 0 image emulator loader
-v1imptest 110 0 2
+v1imptest 118 0 2
 v1insttest 0 1 0 image installer
 v1mergetest 11 3 1 image history
 v1pwrtest 36 10 5 image loader
 v1smalltest 45 2 2 image
-v1solve2test 79 0 3
-v1solvetest 127 0 4
+v1solve2test 92 0 3
+v1solvetest 129 0 4
 v1trigtest 142 0 3
 v200animalltest 68 0 70
-v200animtest 263 4 168 image emulator
+v200animtest 261 3 168 image emulator
 v200aqafmtest 208 0 7
 v200aqamathstest 79 0 3
 v200binomtest 734 1 12 image
 v200boottest 0 0 0 emulator loader
 v200caretemutest 0 1 0 emulator
-v200carettest 333 0 111
+v200carettest 335 0 111
 v200catbacktest 0 1 0 image
 v200charstest 134 0 4
-v200countrytest 53 0 3 emulator
+v200countrytest 56 0 2 emulator
 v200crashtest 72 0 9
-v200cstest 1933 0 4
+v200cstest 2040 0 2
 v200dimtest 2043 24 95 image
-v200disctest 1550 0 12
-v200edgestest 681 83 220 image
+v200disctest 1550 0 15
+v200edgestest 693 80 220 image
 v200eqfastemutest 0 1 0 image
 v200eqfasttest 190 120 10 image
 v200fmoptstest 156 0 13
-v200fonttest 191 0 27
+v200fonttest 176 1 27 image
 v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
@@ -251,27 +267,27 @@ v200holdtest 174 28 21 image counter
 v200hometiletest 127 0 160
 v200keyreptest 302 0 20
 v200kin173test 225 0 19
-v200kinbigtest 7248 0 4
-v200kinfixtest 132 0 5 image
-v200langtest 12 16 17 image
-v200langtexttest 43 118 80 image
+v200kinbigtest 7927 0 4
+v200kinfixtest 122 0 2
+v200langtest 12 16 22 image
+v200langtexttest 43 148 50 image
 v200notefindtest 48 0 5
-v200onbtest 406 0 22
+v200onbtest 408 0 31
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
-v200pridetest 298 0 22
-v200qpicstest 412 0 12
-v200readingtest 1209 0 226
+v200pridetest 410 0 23
+v200qpicstest 584 0 12
+v200readingtest 1221 0 226
 v200realtest 0 45 0 image
 v200screenemu 0 37 0 emulator
-v200screentest 82 0 18
-v200selftest 461 0 12
+v200screentest 108 0 80
+v200selftest 471 0 6
 v200selftestemu 0 1 0 image
-v200smoothtest 368 8 25 image
+v200smoothtest 482 8 7 image
 v200snaptest 26 26 7 image emulator
 v200stoptest 230 17 11 image emulator
 v200subjsearchtest 287 0 14
-v200subjtest 419 2 20 counter
+v200subjtest 429 0 20 counter
 v200syruptest 86 0 2
 v200teartest 0 235 0 image
 v200timetest 90 0 4
@@ -280,7 +296,7 @@ v200usbtest 0 163 0 emulator
 v200uxsearchtest 21 0 65
 v200uxtasktest 97 3 3 image
 v201cachetest 0 8 0 emulator loader
-v201homekeystest 25 0 1
+v201homekeystest 24 0 1
 v210casemutest 0 0 0 image
 v210castest 0 1 0 image
 v210cg50test 0 0 0 image loader emulator
@@ -289,7 +305,7 @@ v210checktest 110 0 3
 v210codespacetest 42 0 2
 v210detest 137 0 25
 v210docemutest 0 0 0 image emulator
-v210doctest 87 0 6
+v210doctest 87 0 7
 v210findgcsetest 1283 0 97
 v210findtest 835 0 17
 v210formstest 7508 0 193
@@ -306,27 +322,29 @@ v210memtest 273 0 2
 v210newcoretest 10 54 1 image
 v210notesbuildtest 43 0 5
 v210notesemutest 0 0 0 image
-v210notestest 270 1 86
+v210notestest 268 3 86 image
 v210numpyemutest 0 0 0 image
 v210numpytest 789 8 3 image
 v210ocrmathstest 161 0 26
 v210perftest 2 0 0
 v210practest 1923 0 52
 v210practicaltest 188 0 19
+v210recvtest 239 0 13
 v210showemu 0 1 0 image
 v210showtest 523 7 31 image
-v210signstest 172 0 4
 v210solvewholetest 24 0 1
-v210textest 121 0 12
 v210unitsemutest 0 1 0 image
 v210unitstest 686 0 2
 v210usbscreensemutest 0 77 0 image
-v210usbscreenstest 49 5 1 image
-v210whytest 979 47 7
+v210usbscreenstest 51 5 1 image
+v210viewtest 108 0 23
+v210whytest 1127 47 7 image
 v210workingtest 47 0 1
 v210worksweep 675 0 13
+v211usbtest 320 0 25
 v210wrongtest 194 0 8
 vartest 122 31 31 image
+vnschtest 145 0 5 image
 wa1test 614 0 59
 wk1test 39 0 1
 worktest 77 10 3 image

@@ -26,6 +26,18 @@ The letters printed on the keys type straight away. If you would rather have the
 
 <p><img src="docs/img/solve.gif" width="792" alt="Typing stationary points on HOME, filling in a cubic, and reading its turning points and the method"></p>
 
+### Maths
+
+- **Question** opens on topics, each with its own short list and a picture for every type.
+- **Simultaneous (Curves)**: 2 to 6 equations of any kind, with every solution (the first ten when there is no end of them).
+- **Graph&Table**: an equation in x and y has a table and can be traced anywhere. Equations can be long, and graph lines are thick. [Report](docs/reports/REPORT-eqtable.md).
+- **Long whole numbers** up to 2700 digits, with Prime Factorization in FORMAT.
+- TOOLS and SETTINGS work while you are typing in a field.
+
+<p><img src="docs/shots/casio/question-list.png" width="396" alt="Question's list of topics"> <img src="docs/shots/casio/curves-two.png" width="396" alt="Two solutions of a pair of curves"></p>
+
+[More on the maths](docs/casio/maths.md).
+
 ### Choose your subjects
 
 A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science and GCSE Maths. Only the ones you tick are shown.
@@ -56,25 +68,56 @@ Dyna Graph, Conic Graphs, Geometry, Financial, Statistics, Distribution, Recursi
 
 ### Python
 
-MicroPython 1.29, with files, statistics, fractions, json and more. Scripts written for Casio's Python still run. [What it can do](docs/PYTHON.md).
+MicroPython 1.29, with files, statistics, fractions, json and more. Scripts written for Casio's Python still run, and so do compiled `.mpy` files. [What it can do](docs/PYTHON.md).
 
 <p><img src="docs/img/python.png" width="792" alt="A Python script that prints the mean and standard deviation of five marks"></p>
 
 ### Your own files
 
-Put notes, tables, pictures and PDFs on the calculator. They are in Database, My files. Notes and tables can be searched for the words in them.
+Put notes, tables, pictures and PDFs on the calculator. They are in eActivity, My Files. Notes and tables can be searched for the words in them.
 
 <p><img src="docs/img/files.png" width="792" alt="A page of biology notes from a PDF, with a labelled drawing of a cell"></p>
 
 ### Formulae
 
-The formula booklet, the unit circle and exact values are in Database, with Casio's periodic table and constants.
+The formula booklet, the unit circle and exact values are in CATALOG, with the physical constants. The Periodic Table has its own icon on HOME.
 
 <p><img src="docs/img/unit-circle.png" width="792" alt="The unit circle at 30 degrees, with exact values of sin, cos and tan"></p>
 
+### eActivity, Science, sensors and a password
+
+- **eActivity**: pages that mix text, calculations, pictures, live graphs, the work of other apps, and notes with LaTeX formulas, tables and moving drawings. It is a second add-in, `EACT.g3a`. [How to use it](docs/casio/eactivity.md).
+- **Everything CG100+ has to read, as eActivity pages**: `.g4e` pages in folders by subject and grade. `python3 cgos/tools/allnotes.py FOLDER` makes them (build the simulator first).
+- **E-CON5**: sensors on the 2.5 mm jack through an ESP32-C3 box you wire yourself, laid out after CASIO's data logger app: any channel number, your own sensor files, timed or manual capture, graph, table, lists and CSV. [How to use and wire it](docs/ECON5.md). Never run on a calculator or a board: measure the jack's voltage before connecting anything.
+- **Science** and **Periodic Table** on HOME. Science has Biology, Chemistry and Physics in one place.
+- **A password** for CG100+, asked at the start and after ON, with a recovery code. It does not encrypt anything. [How it works](docs/casio/system-link-password.md).
+
+<p><img src="docs/shots/casio/science.png" width="792" alt="Science: the three sciences, Chemistry's topics, and the forms in Amount of Substance"></p>
+
+<p><img src="docs/shots/casio/eact-text.png" width="384" alt="An eActivity page with a heading, text and a calculation"></p>
+
+### Vietnam
+
+- **Tiếng Việt** as a language of CG100+, with its own letters in every font.
+- **School science and maths for grades 9 to 12** when that language is on, and school atomic masses and valencies in the Periodic Table.
+- **C++ pages** for the school informatics contest (HSG Tin học), with search, in Computer Science.
+
+No teacher has checked these pages.
+
+### Link and memory
+
+- **Screen Receiver** has three choices: Casio's program on the computer, a faster one in this repository (`tools/screenview_pc.py`), or the computer's screen on the calculator (`tools/screenrecv_pc.py`). [What was measured](docs/reports/REPORT-screenreceiver-smooth.md).
+- **Memory** shows what a Main Memory entry holds, can hide files whose names start with ".", and scrolls long names.
+
+### Your own background
+
+Put your own picture behind every screen, from a PNG, BMP or JPEG: System, Display Settings, Background. [How](docs/reports/REPORT-background.md).
+
+<p><img src="docs/shots/background/levels.png" width="792" alt="A background picture at its three strengths"></p>
+
 ### Themes
 
-Light, Dark, OLED, Femboy, Syrup, Blueprint, high contrast and others. You can make up to six of your own, [on the calculator or in a file](docs/THEMES.md).
+Light, Dark, OLED, Femboy, Syrup, Blueprint, high contrast and others. The flag themes are plain stripes. You can make up to six of your own, [on the calculator or in a file](docs/THEMES.md).
 
 <table>
 <tr>
@@ -92,7 +135,9 @@ Light, Dark, OLED, Femboy, Syrup, Blueprint, high contrast and others. You can m
 - Search on HOME finds every app, tool, formula and setting by name.
 - SHIFT BACK undoes and SHIFT OK redoes, in any editor.
 - SHIFT 0 copies an answer and SHIFT . pastes it in another app.
-- CG100+ is in English, French, Spanish, Portuguese, Italian and Dutch, menus and its own pages. CAS and some of the exam content stay in English.
+- CG100+ is in English, French, Spanish, Portuguese, Italian, Dutch and Vietnamese, menus and its own pages. CAS and some of the exam content stay in English.
+- The top bar can be see-through and hide as you scroll down: System, Display Settings, Top Bar.
+- Everything is written in the calculator's own letters, notes included.
 - Larger text in menus, and graph colours for colour-blind eyes.
 - [Animations](docs/ANIMATIONS.md) for menus, power-off and start-up, in several styles. They can be turned off.
 - ON can open CG100+ straight away: System, Power Properties, Start in CG100+.
@@ -104,6 +149,8 @@ You need the calculator, its USB cable and a Windows or Linux computer.
 1. Get [Casio Unlocked](https://casio.sayer.dev), open it and plug the calculator in. The app says what to press at every step. The first time takes about 20 minutes, most of it waiting.
 2. On the calculator press HOME, then TOOLS, and open CG100+.
 3. To update, or to change your subjects, plug the calculator in and open the same app.
+
+Casio Unlocked installs released versions, which can be behind what this page describes. For the newest work, [build it](#build).
 
 At the first install your files are copied to the computer and put back afterwards. The same app can put Casio's own OS back at any time.
 
@@ -122,9 +169,9 @@ CG100+ is not for exams. Before one, put Casio's own OS back: open Casio Unlocke
 
 ## The files on the calculator
 
-`CGOS.g3a` is CG100+ itself, the core. The `CG*.CGP` files beside it are its parts: one for each subject, one for Python, one for Geometry and Financial. Only the ones you chose are there, and a part takes no memory until it is opened. `CGMATHS.CGP` is always needed. The core and its parts must come from the same version.
+`CGOS.g3a` is CG100+ itself, the core. The `.CG*.CGP` files beside it are its parts, hidden by the dot at the start of their names: one for each subject, one for Python, one for Geometry and Financial, one for Casio's own apps. Only the ones you chose are there, and a part takes no memory until it is opened. `.CGMATHS.CGP` and `.CGCASIO.CGP` are always needed. The core and its parts must come from the same version.
 
-`CGGIAC.CGP` is giac, a second maths engine for answers CG100+ can't find by itself. It needs the 15 MB storage that Casio Unlocked sets up.
+`.CGGIAC.CGP` is giac, a second maths engine for answers CG100+ can't find by itself. It needs the 15 MB storage that Casio Unlocked sets up.
 
 [How it is put together](docs/ARCHITECTURE.md).
 
@@ -136,6 +183,8 @@ CG100+ is not for exams. Before one, put Casio's own OS back: open Casio Unlocke
 - Most of Casio's screens match the real OS pixel for pixel. Some still differ in small ways.
 - What CG100+ adds to Casio's apps is in English only.
 - PDFs have to be added with Casio Unlocked, which converts them. They are found by title, not by the words in them.
+- Checked in the PC simulator, and in part in an emulator running Casio's OS, but not on a real calculator: eActivity, the password, Science, the Vietnamese language, the faster Screen Receiver, background pictures and the Graph&Table table and trace.
+- No teacher has checked the Vietnamese school and C++ pages.
 
 ## Build
 
@@ -147,13 +196,14 @@ CG100+ is not for exams. Before one, put Casio's own OS back: open Casio Unlocke
 
 [More on that](docs/DEVELOPING.md#in-the-browser-github-codespaces), with how to get the files onto your calculator.
 
-**On your own PC:** Linux x86_64, with curl, xz, git, cmake, make, gcc, libpng, and python3 with Pillow:
+**On your own PC:** Linux x86_64, with curl, xz, git, cmake, make, gcc, libpng, and python3 with Pillow (7-Zip makes the core a little smaller, and it may not fit without it):
 
     git clone https://github.com/PointOfPressure/cg100-plus && cd cg100-plus
     tools/get-toolchain.sh          # the compiler and fxSDK, prebuilt, and gint-cu, built from source
-    ./build.sh cgos                 # cgos/CGOS.g3a and its parts, cgos/CG*.CGP
+    ./build.sh cgos                 # cgos/CGOS.g3a, the core, and its parts cgos/.CG*.CGP
+    ./build.sh eactivity            # eactivity/EACT.g3a and its part eactivity/.CGEACT.CGP
 
-Copy those files to the top folder of the calculator in USB Flash mode. Add-ins only open on a calculator that has Casio Unlocked's add-in menu.
+Copy those files to the top folder of the calculator in USB Flash mode. The part files' names start with ".", so your computer may hide them. Add-ins only open on a calculator that has Casio Unlocked's add-in menu.
 
 [docs/DEVELOPING.md](docs/DEVELOPING.md) has the PC simulator, the tests, giac's part and the add-in base.
 
@@ -175,19 +225,16 @@ Copy those files to the top folder of the calculator in USB Flash mode. Add-ins 
 
 - [PointOfPressure](https://github.com/PointOfPressure) makes and maintains it.
 - [Criftal](https://github.com/Criftal): Edexcel, GCSE Maths, Biology, Chemistry, Physics, and statistics checked against real papers.
-- [Kin1009](https://github.com/Kin1009): the MicroPython 1.29 port, Memory's file tools, Geometry's toolbox, Financial's cards, pictures in the question list, long whole numbers, and the Gay themes.
+- [Kin](https://github.com/Kin1009): the MicroPython 1.29 port, Memory's file tools, Geometry's toolbox, Financial's cards, pictures in the question list, long whole numbers, the Gay themes; eActivity, the password, Vietnamese, Screen Receiver's faster program and background pictures.
 - [bash-zip](https://github.com/bash-zip): a fix to the simulator.
 - Thanks to OverheatedSyrup for support and early testing, and to hexfalk for support.
 - [gint](https://git.planet-casio.com/Lephenixnoir/gint) and the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk) by Lephenixnoir, with the fx-CG100 port of gint from [cgdoom-cg100](https://github.com/cheparukhin/cgdoom-cg100) by Sasha Cheparukhin.
 - [giac and KhiCAS](https://www-fourier.univ-grenoble-alpes.fr/~parisse/giac.html) by Bernard Parisse.
 - [MicroPython](https://micropython.org) by Damien P. George and others.
-- [Inter](https://rsms.me/inter/) by Rasmus Andersson, for Smooth Text; [Michroma](https://github.com/googlefonts/Michroma-font) and
-  [Orbitron](https://github.com/theleagueof/orbitron), for the name on the power-off picture.
-- Computer Modern by Donald Knuth, in the [AMS's version](https://ctan.org/pkg/amsfonts), for the maths in notes.
-- [JetBrains Mono](https://www.jetbrains.com/lp/mono/) by JetBrains, for code in notes.
+- [Michroma](https://github.com/googlefonts/Michroma-font), for the wordmark at start-up.
 
 ## Licence
 
-CG100+ (`cgos/`) is GPL-3.0-or-later. The add-in base (`lib/`) and the rest are LGPL-3.0-or-later. MicroPython is MIT, Inter, Michroma, Orbitron, Computer Modern and JetBrains Mono are OFL 1.1. Casio's screen artwork isn't covered by these, and its OS and fonts aren't included. The details are in [NOTICE.md](NOTICE.md).
+CG100+ (`cgos/`) is GPL-3.0-or-later. The add-in base (`lib/`) and the rest are LGPL-3.0-or-later. MicroPython is MIT, Michroma is OFL 1.1. Casio's screen artwork isn't covered by these, and its OS and fonts aren't included. The details are in [NOTICE.md](NOTICE.md).
 
 Not affiliated with or endorsed by Casio.

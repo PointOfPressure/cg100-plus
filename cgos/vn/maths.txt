@@ -1,0 +1,210 @@
+# Maths for Vietnam's 2018 curriculum, grades 9 to 12 (cgos/tools/mkvn.py packs it). Written fresh, not from a textbook.
+# @ grade, = page (22 letters at most), then one sentence a line.
+@ Lớp 9
+= Phương trình, hệ
+ax + b = 0 (a ≠ 0) có x = -b/a.
+Hệ hai ẩn: dùng phép thế hoặc cộng đại số.
+Phương trình tích A.B = 0 khi A = 0 hoặc B = 0.
+Phương trình chứa ẩn ở mẫu: đặt điều kiện mẫu khác 0.
+Lập hệ: đặt ẩn, lập phương trình, giải, kiểm tra.
+= Bất phương trình
+Cộng hai vế cùng một số: giữ chiều.
+Nhân, chia số dương: giữ chiều; số âm: đổi chiều.
+ax + b > 0 với a > 0: x > -b/a.
+Bất đẳng thức: a > b thì a + c > b + c.
+= Căn thức
+√(a²) = |a|.
+√(a.b) = √a.√b (a, b ≥ 0).
+√(a/b) = √a/√b (a ≥ 0, b > 0).
+Trục căn: 1/(√a + √b) = (√a - √b)/(a - b).
+³√(a³) = a.
+= Hệ thức lượng
+sin = đối/huyền, cos = kề/huyền, tan = đối/kề, cot = kề/đối.
+sin²α + cos²α = 1.
+Cạnh góc vuông = huyền × sin góc đối = huyền × cos góc kề.
+Cạnh góc vuông = cạnh kia × tan góc đối.
+= Hàm số y = ax²
+Đồ thị là parabol đỉnh O, đối xứng qua trục Oy.
+a > 0: bề lõm lên trên; a < 0: xuống dưới.
+= PT bậc hai
+ax² + bx + c = 0, Δ = b² - 4ac.
+Δ > 0: x = (-b + √Δ)/(2a) hoặc (-b - √Δ)/(2a).
+Δ = 0: x = -b/(2a). Δ < 0: vô nghiệm.
+Viète: x1 + x2 = -b/a; x1.x2 = c/a.
+= Đường tròn
+Đường kính vuông góc dây thì đi qua trung điểm dây.
+Tiếp tuyến vuông góc bán kính tại tiếp điểm.
+Góc nội tiếp = nửa góc ở tâm cùng chắn cung.
+Góc nội tiếp chắn nửa đường tròn là 90°.
+Chu vi 2πR, diện tích πR².
+Cung n°: l = πRn/180; quạt: S = πR²n/360.
+Đường thẳng cắt (d < R), tiếp xúc (d = R), không cắt (d > R).
+Hai đường tròn: cắt khi |R - r| < d < R + r.
+= Tứ giác nội tiếp
+Tổng hai góc đối bằng 180°.
+Tam giác nào cũng có đường tròn ngoại tiếp và nội tiếp.
+Đa giác đều n cạnh: mỗi góc (n-2).180/n.
+= Hình trụ, nón, cầu
+Trụ: Sxq = 2πRh, V = πR²h.
+Nón: Sxq = πRl, V = πR²h/3.
+Cầu: S = 4πR², V = 4πR³/3.
+= Thống kê, xác suất
+Tần số, tần số tương đối, biểu đồ.
+Xác suất = số kết quả thuận lợi / số kết quả có thể (đồng khả năng).
+Không gian mẫu là tập mọi kết quả.
+@ Lớp 10
+= Mệnh đề, tập hợp
+P → Q sai chỉ khi P đúng, Q sai.
+Phủ định của "mọi" là "tồn tại".
+Giao A∩B, hợp A∪B, hiệu A\B, phần bù.
+n(A∪B) = n(A) + n(B) - n(A∩B).
+= BPT hai ẩn
+Miền nghiệm của ax + by ≤ c là nửa mặt phẳng.
+Thử một điểm không nằm trên đường thẳng.
+Hệ: lấy phần chung; GTLN, GTNN của F đạt ở đỉnh.
+= Hàm số bậc hai
+y = ax² + bx + c, đỉnh I(-b/2a; -Δ/4a).
+a > 0: nghịch biến trước đỉnh, đồng biến sau đỉnh.
+Dấu tam thức: trái dấu a giữa hai nghiệm, cùng dấu a ngoài khoảng.
+Phương trình √(f) = g: đặt g ≥ 0 rồi bình phương.
+= Tam giác
+Cos: a² = b² + c² - 2bc.cos A.
+Sin: a/sin A = b/sin B = c/sin C = 2R.
+S = (1/2)bc.sin A = abc/4R = p.r.
+Heron: S = √(p(p-a)(p-b)(p-c)).
+= Vectơ
+AB + BC = AC.
+Tích vô hướng a.b = |a|.|b|.cos θ.
+a vuông góc b khi a.b = 0.
+Toạ độ: a.b = x1.x2 + y1.y2; |a| = √(x² + y²).
+= Số đặc trưng
+Số trung bình, trung vị, tứ phân vị, mốt.
+Khoảng biến thiên R = max - min, khoảng tứ phân vị Q3 - Q1.
+Phương sai s² = trung bình của (x - xtb)²; độ lệch chuẩn s.
+Sai số tuyệt đối, quy tròn số.
+= Đường thẳng
+ax + by + c = 0 có vectơ pháp tuyến (a; b).
+Qua (x0; y0), pháp tuyến (a; b): a(x-x0) + b(y-y0) = 0.
+Khoảng cách: |ax0 + by0 + c| / √(a² + b²).
+= Đường tròn, conic
+(x - a)² + (y - b)² = R².
+Elip: x²/a² + y²/b² = 1, c² = a² - b².
+Hypebol: x²/a² - y²/b² = 1, c² = a² + b².
+Parabol: y² = 2px, tiêu điểm (p/2; 0).
+= Tổ hợp
+Cộng: chọn một trong các cách; nhân: nhiều công đoạn.
+Hoán vị n!; chỉnh hợp A = n!/(n-k)!.
+Tổ hợp C = n!/(k!(n-k)!).
+Nhị thức Newton: (a+b)^n = tổng C(n,k) a^(n-k) b^k.
+= Xác suất
+P(A) = n(A)/n(Ω).
+P(không A) = 1 - P(A).
+Dùng sơ đồ cây, tổ hợp để đếm.
+= CĐ: Quy nạp, 3 ẩn
+Quy nạp: đúng với n = 1; giả sử đúng với n = k, chứng minh n = k + 1.
+Hệ ba phương trình bậc nhất ba ẩn: giải bằng Gauss (khử dần).
+Ứng dụng: cân bằng phản ứng, kinh tế.
+@ Lớp 11
+= Lượng giác
+π rad = 180°.
+sin²x + cos²x = 1; 1 + tan²x = 1/cos²x.
+sin(a+b) = sin a cos b + cos a sin b.
+cos(a+b) = cos a cos b - sin a sin b.
+sin 2a = 2 sin a cos a; cos 2a = 2cos²a - 1.
+= PT lượng giác
+sin x = sin α: x = α + k2π hoặc π - α + k2π.
+cos x = cos α: x = α + k2π hoặc -α + k2π.
+tan x = tan α: x = α + kπ.
+y = sin x, cos x tuần hoàn chu kì 2π.
+= Cấp số
+CSC: u(n) = u1 + (n-1)d; S = n(u1 + u(n))/2.
+CSN: u(n) = u1.q^(n-1); S = u1(1-q^n)/(1-q).
+CSN lùi vô hạn: S = u1/(1-q) khi |q| < 1.
+= Giới hạn, liên tục
+lim 1/n = 0; q^n → 0 khi |q| < 1.
+Chia cho luỹ thừa lớn nhất để tính giới hạn phân thức.
+Hàm liên tục tại a khi lim f(x) = f(a).
+f(a).f(b) < 0 và liên tục thì có nghiệm trong (a; b).
+= Song song
+Đường song song với mặt phẳng nếu song song một đường trong mặt phẳng.
+Hai mặt phẳng song song khi một mặt chứa hai đường cắt nhau song song mặt kia.
+Phép chiếu song song giữ tỉ số trên cùng đường thẳng.
+= Mũ và logarit
+a^x.a^y = a^(x+y).
+log(a) xy = log(a) x + log(a) y.
+log(a) x^n = n log(a) x.
+Đổi cơ số: log(a) b = log(c) b / log(c) a.
+a^x = b khi x = log(a) b (b > 0).
+Hàm y = a^x đồng biến khi a > 1, nghịch biến khi 0 < a < 1.
+log(a) x > log(a) y: chiều giữ khi a > 1, đổi khi a < 1.
+= Đạo hàm
+(x^n)' = n.x^(n-1); (sin x)' = cos x; (cos x)' = -sin x.
+(e^x)' = e^x; (ln x)' = 1/x.
+(uv)' = u'v + uv'; (u/v)' = (u'v - uv')/v².
+Tiếp tuyến: y = f'(x0)(x - x0) + f(x0).
+= Vuông góc
+Đường vuông góc mặt phẳng nếu vuông góc hai đường cắt nhau trong đó.
+Hai mặt vuông góc khi mặt này chứa đường vuông góc mặt kia.
+Góc, khoảng cách: dựng hình chiếu vuông góc.
+V lăng trụ = Bh, chóp = Bh/3.
+Hình chóp cụt: V = h(B + B' + √(B.B'))/3.
+= Thống kê, xác suất
+Số trung bình, trung vị, tứ phân vị, mốt của mẫu ghép nhóm.
+P(A∪B) = P(A) + P(B) - P(AB).
+Độc lập: P(AB) = P(A).P(B).
+= Hàm số lượng giác
+y = sin x, y = cos x: tập xác định R, giá trị [-1; 1], chu kì 2π.
+y = tan x, y = cot x: chu kì π.
+sin, tan, cot là hàm lẻ; cos là hàm chẵn.
+= Đạo hàm cấp hai
+f''(x) = đạo hàm của f'(x).
+Chuyển động: vận tốc v = s', gia tốc a = s''.
+= CĐ: Biến hình
+Tịnh tiến, đối xứng, quay: phép dời hình, giữ khoảng cách.
+Vị tự tâm O tỉ số k: OM' = k.OM.
+Đồng dạng: nhân khoảng cách với |k|.
+= CĐ: Đồ thị, vẽ
+Đồ thị gồm đỉnh và cạnh; tổng bậc = 2 lần số cạnh.
+Đường Euler đi qua mỗi cạnh một lần khi có 0 hoặc 2 đỉnh bậc lẻ.
+Hình chiếu: đứng, bằng, cạnh.
+@ Lớp 12
+= Khảo sát hàm số
+f'(x) > 0 đồng biến, < 0 nghịch biến.
+Cực trị: f' đổi dấu; cực đại khi đổi từ + sang -.
+GTLN, GTNN trên đoạn: so giá trị tại đầu mút và điểm cực trị.
+Tiệm cận đứng x = a, ngang y = b, xiên y = ax + b.
+= Vectơ không gian
+a = (x; y; z), |a| = √(x² + y² + z²).
+a.b = x1x2 + y1y2 + z1z2.
+Tích có hướng [a, b] vuông góc cả hai.
+Khoảng cách AB là độ dài vectơ AB.
+= Mẫu ghép nhóm
+Phương sai, độ lệch chuẩn đo độ phân tán.
+Khoảng biến thiên, khoảng tứ phân vị.
+= Nguyên hàm
+∫x^n dx = x^(n+1)/(n+1) + C (n ≠ -1).
+∫1/x dx = ln|x| + C; ∫e^x dx = e^x + C.
+∫sin x dx = -cos x + C; ∫cos x dx = sin x + C.
+= Tích phân
+∫ từ a đến b f(x)dx = F(b) - F(a).
+Diện tích: ∫|f - g| dx.
+Thể tích xoay quanh Ox: V = π∫f² dx.
+= Mặt phẳng
+Qua M(x0;y0;z0), pháp tuyến (A;B;C): A(x-x0) + B(y-y0) + C(z-z0) = 0.
+Khoảng cách: |Ax0+By0+Cz0+D| / √(A²+B²+C²).
+= Đ.thẳng, mặt cầu
+Đường thẳng: x = x0 + at, y = y0 + bt, z = z0 + ct.
+Mặt cầu: (x-a)² + (y-b)² + (z-c)² = R².
+Góc: dùng tích vô hướng các vectơ.
+= XS có điều kiện
+P(A|B) = P(AB)/P(B).
+Công thức toàn phần: P(A) = P(B)P(A|B) + P(B')P(A|B').
+Bayes: P(B|A) = P(B)P(A|B)/P(A).
+= CĐ: Biến n.nhiên
+E(X) = tổng x.p; V(X) = E(X²) - E(X)².
+Bernoulli: P(1) = p. Nhị thức: P(k) = C(n,k) p^k (1-p)^(n-k).
+E = np, V = np(1-p).
+= CĐ: Toán tài chính
+Tối ưu: lập hàm một biến rồi tìm GTLN, GTNN bằng đạo hàm.
+Quy hoạch tuyến tính: xét giá trị tại các đỉnh.
+Lãi kép: A = P(1 + r)^n. Góp đều: A = m((1+r)^n - 1)/r.

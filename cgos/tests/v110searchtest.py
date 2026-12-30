@@ -58,7 +58,7 @@ Q = [
     ('dark theme', None, 'Theme  Display Settings', ['Theme', 'Light']),
     ('iron', None, 'Iron (Fe, 26)  Periodic Table', ['26 Fe', 'Iron']),
     ('x2+y2', 'ALPHA XTT SQUARE PLUS ALPHA MINUS SQUARE', 'Circle: Centre, Radius, Points', ['Equation:', 'Centre=']),    # (maths: "circle")
-    ('my notes', None, 'My files  Database', ['My files']),
+    ('my notes', None, 'My files  eActivity', ['My Files']),
     # apps
     ('calculate', None, 'Calculate', []),
     ('equation', None, 'Equation', ['Simultaneous', 'Polynomial', 'Solver']),
@@ -68,7 +68,7 @@ Q = [
     ('num ineq', None, 'Num Ineq', ['Numeric Inequality']),
     ('recursion', None, 'Recursion', ['Type:']),
     ('spreadsheet', None, 'Spreadsheet', []),
-    ('database', None, 'Database', ['My files']),
+    ('database', None, 'Periodic Table', ['[OK]:Detail']),
     ('base n', None, 'Base-N', ['[Decimal]']),
     ('prob sim', None, 'Prob Sim', ['Probability Sim', 'Coin Toss']),
     ('memory', None, 'Memory', ['Main Memory']),
@@ -111,7 +111,7 @@ Q = [
     ('na', None, 'Sodium (Na, 11)  Periodic Table', ['11 Na', 'Sodium']),
     ('26', 'ALPHA 2 6', 'Iron (Fe, 26)  Periodic Table', ['26 Fe']),
     ('79', 'ALPHA 7 9', 'Gold (Au, 79)  Periodic Table', ['79 Au']),
-    ('periodic table', None, 'Periodic Table  Database', ['[OK]:Detail']),
+    ('periodic table', None, 'Periodic Table', ['[OK]:Detail']),
     # the physical constants
     ('speed of light', None, 'Speed of light  Constants', ['Universal', '299792458']),
     ('gravity', None, 'Standard gravity  Constants', ['Adopted Values', '9.80665']),
@@ -119,7 +119,7 @@ Q = [
     ('avogadro', None, 'Avogadro constant  Constants', ['Physico-Chemical']),
     ('boltzmann', None, 'Boltzmann constant  Constants', ['Physico-Chemical']),
     ('electron mass', None, 'Electron mass  Constants', ['Atomic & Nuclear']),
-    ('physical constants', None, 'Physical Constants  Database', ['Universal', 'Adopted Values']),
+    ('physical constants', None, 'Physical Constants  CATALOG', ['Sci Constants', 'Universal', 'Adopted Values']),
     # AQA's short forms
     ('sd', None, 'Mean, SD, quartiles  1-Variable', ['List 1']),
     ('hcf', None, 'GCD(,)  GCD', ['GCD(']),

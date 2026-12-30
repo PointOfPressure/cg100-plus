@@ -149,7 +149,7 @@ def content(d):
     return c
 
 
-MY = ['SQRT', 'DOWN', 'DOWN', 'OK']             # HOME > Database > My files
+MY = ['CATALOG', '7', 'MINUS', 'DOT', 'EXP', 'COS', 'RPAR', 'SQUARE', 'MUL', 'EXE']      # HOME's search: MY FILES (no EACT.g3a in the store)
 
 OWN_CASES = {
     'my_list': MY,
@@ -173,8 +173,6 @@ OWN_CASES = {
     'my_tools': MY + ['TOOLS'],
     'my_delete_ask': MY + ['TOOLS', '2'],
     'my_deleted': MY + ['TOOLS', '2', 'OK'],
-    'my_menu_plus': ['SQRT'],
-    'my_menu_plus_lit': ['SQRT', 'DOWN', 'DOWN'],
     'my_back': MY + ['BACK'],
 }
 

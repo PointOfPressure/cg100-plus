@@ -34,7 +34,7 @@ def places(st):
     ram = [(BASE + (i << 12), p & 0x1FFFFC00) for i, p in enumerate(T) if p & 0x1FFFFC00 >= 0x0C000000 and p & 0x1FFFFC00 != empty]
     return len(ram), ['%x at %x' % x for x in ram if (x[0] ^ x[1]) & 0x1000]
 keys = lambda s, w=900: [x for k in s.split() for x in ('press=' + k, 'wait=%d' % w)]
-home = A.installed('cache', {'CASHOME': 1}, files=((partfiles.GIAC_FILE, 'CGGIAC.CGP'),))
+home = A.installed('cache', {'CASHOME': 1}, files=((partfiles.GIAC_FILE, '.CGGIAC.CGP'),))
 at = [('HOME', '')] + [('CAS, 9 x 9', 'LEFT LEFT OK 9 MUL 9 EXE'), ('... and again', '9 MUL 9 EXE'), ('... then Python', 'HOME XTT'), ]
 # V210PACK: HOME opens Casio's apps ahead, which giac's memory closes again: closed here first, so that the pages after it are the maths' and giac's
 A.drv('load=' + home, *['call=%x@%x:#999' % (sym('shut_one'), sym('key_wait_timeout'))] * 14, 'wait=300', 'save=%s/s0.state' % WORK)

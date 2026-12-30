@@ -4,56 +4,64 @@ The idea and the style (black axes, Casio's two blues, orange and yellow) are Ki
 rows on the screen. These are drawn again for five rows: 34 x 22, axes 1 px, curves about 1.7 px, fewer things.
 The types are read from src/x_solve.h: one without a drawing here gets the last picture, never an empty place. So
 after a new type: draw it below (or not), run this, done.
-    python3 tools/mkqpics.py [--font] [--sheet all.png]      (--sheet: every drawing, 4 times the size, with its name)"""
+The Question app shows them at 68 x 44: src/qpics_big.c has the same drawings made at that size, with letters of that size
+(doubled, the small ones were blurred), for the types that have no logo of their own there (question.c's pic[]).
+    python3 tools/mkqpics.py [--font] [--font2] [--big large.png] [--sheet all.png]      (--sheet: every drawing, 4 times the size, with its name)"""
 import math, os, re, sys, zlib
 import numpy as np
 from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 W, H, SS = 34, 22, 8
+Z = 1                   # 2: drawn at 68 x 44; the coordinates below stay those of 34 x 22
+THIN = .74              # its lines, of twice their width: as thick as the logos' beside them
 # what a colour is, and what it is on the black bar of the row that is picked
 ROLE = { 'k': ((0, 0, 0), (255, 255, 255)), 'b': ((0, 109, 238), (156, 210, 255)), 'o': ((239, 85, 0), (255, 125, 40)),
          'l': ((156, 210, 255), (0, 109, 238)), 'y': ((255, 226, 156), (250, 166, 26)), 'p': ((255, 198, 160), (239, 85, 0)),
          'w': ((255, 255, 255), (0, 0, 0)) }
 FONT = {}
 CHARS = { 7: 'n+123-', 9: '()+1abcdfglnoRiosxyθ5=→0IMλv', 10: '()+-=abcdefgiklmnorstuvxyz0123456789,÷×∫CSMLTPF', 12: '±%xuziv=r×Σα+βXYχ?|<3' }
-def make_font():
+def make_font(z=1, name='qpics_font'):
     """--font: the letters, cut from DejaVu Sans Bold (free) once, so that the pictures don't change with the PC's fonts"""
     from PIL import ImageFont
     strip, rows, x = [], [], 0
     for size, cs in CHARS.items():
-        f = ImageFont.truetype('DejaVuSans-Bold.ttf', size)
+        f = ImageFont.truetype('DejaVuSans-Bold.ttf', size * z)
         for ch in dict.fromkeys(cs):
-            im = Image.new('L', (40, 40)); ImageDraw.Draw(im).text((10, 25), ch, font=f, fill=255, anchor='ls'); a = np.asarray(im)
+            im = Image.new('L', (60, 60)); ImageDraw.Draw(im).text((10, 25 * z), ch, font=f, fill=255, anchor='ls'); a = np.asarray(im)
             xs, ys = np.where(a.max(0) > 24)[0], np.where(a.max(1) > 24)[0]; g = a[ys[0]:ys[-1] + 1, xs[0]:xs[-1] + 1]
-            c = np.zeros((16, g.shape[1]), np.uint8); c[:g.shape[0]] = g; strip.append(c)
-            rows.append('%d\t%s\t%d\t%d\t%d' % (size, ch, x, g.shape[1], ys[0] - 25)); x += g.shape[1]
-    Image.fromarray(np.concatenate(strip, 1)).save(os.path.join(ROOT, 'tools', 'qpics_font.png'), optimize=True)
-    open(os.path.join(ROOT, 'tools', 'qpics_font.txt'), 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
+            c = np.zeros((16 * z, g.shape[1]), np.uint8); c[:g.shape[0]] = g; strip.append(c)
+            rows.append('%d\t%s\t%d\t%d\t%d' % (size, ch, x, g.shape[1], ys[0] - 25 * z)); x += g.shape[1]
+    Image.fromarray(np.concatenate(strip, 1)).save(os.path.join(ROOT, 'tools', name + '.png'), optimize=True)
+    open(os.path.join(ROOT, 'tools', name + '.txt'), 'w', encoding='utf-8').write('\n'.join(rows) + '\n')
 def font():
     if '--font' in sys.argv: make_font()
-    im = np.asarray(Image.open(os.path.join(ROOT, 'tools', 'qpics_font.png')).convert('L'), float) / 255
-    for ln in open(os.path.join(ROOT, 'tools', 'qpics_font.txt'), encoding='utf-8'):
-        size, ch, x, w, top = ln.rstrip('\n').split('\t')
-        FONT[int(size), ch] = im[:, int(x):int(x) + int(w)], int(top)
+    if '--font2' in sys.argv: make_font(2, 'qpics_font2')
+    for z, name in ((1, 'qpics_font'), (2, 'qpics_font2')):
+        im = np.asarray(Image.open(os.path.join(ROOT, 'tools', name + '.png')).convert('L'), float) / 255
+        for ln in open(os.path.join(ROOT, 'tools', name + '.txt'), encoding='utf-8'):
+            size, ch, x, w, top = ln.rstrip('\n').split('\t')
+            FONT[z, int(size), ch] = im[:, int(x):int(x) + int(w)], int(top)
+def half(w): return w * SS / 2 if Z == 1 else wide(w) / 2
+def wide(w): return round(w * SS if Z == 1 else w * SS * Z * THIN)
 class Pic:
     def __init__(s): s.l = []
     def put(s, r, f):
-        im = Image.new('L', (W * SS, H * SS)); f(ImageDraw.Draw(im)); s.l.append((np.asarray(im.resize((W, H), Image.BOX), float) / 255, r))
-    def rect(s, r, x0, y0, x1, y1): s.put(r, lambda d: d.rectangle([x0 * SS, y0 * SS, x1 * SS - 1, y1 * SS - 1], fill=255))
-    def poly(s, r, pts): s.put(r, lambda d: d.polygon([(x * SS, y * SS) for x, y in pts], fill=255))
+        im = Image.new('L', (W * Z * SS, H * Z * SS)); f(ImageDraw.Draw(im)); s.l.append((np.asarray(im.resize((W * Z, H * Z), Image.BOX), float) / 255, r))
+    def rect(s, r, x0, y0, x1, y1): s.put(r, lambda d: d.rectangle([x0 * SS * Z, y0 * SS * Z, x1 * SS * Z - 1, y1 * SS * Z - 1], fill=255))
+    def poly(s, r, pts): s.put(r, lambda d: d.polygon([(x * SS * Z, y * SS * Z) for x, y in pts], fill=255))
     def line(s, r, *pts, w=1.7):
         def f(d):
-            q = [(x * SS, y * SS) for x, y in pts]; d.line(q, fill=255, width=round(w * SS), joint='curve')
-            for x, y in (q[0], q[-1]): d.ellipse([x - w * SS / 2, y - w * SS / 2, x + w * SS / 2, y + w * SS / 2], fill=255)
+            q = [(x * SS * Z, y * SS * Z) for x, y in pts]; d.line(q, fill=255, width=wide(w), joint='curve')
+            for x, y in (q[0], q[-1]): d.ellipse([x - half(w), y - half(w), x + half(w), y + half(w)], fill=255)
         s.put(r, f)
     def dash(s, r, x0, y0, x1, y1, w=1., on=2, off=1.6):
         n = math.hypot(x1 - x0, y1 - y0); t = 0
         while t < n:
             e = min(n, t + on); a, b = t / n, e / n
-            s.put(r, lambda d: d.line([((x0 + (x1 - x0) * a) * SS, (y0 + (y1 - y0) * a) * SS), ((x0 + (x1 - x0) * b) * SS, (y0 + (y1 - y0) * b) * SS)], fill=255, width=round(w * SS)))
+            s.put(r, lambda d: d.line([((x0 + (x1 - x0) * a) * SS * Z, (y0 + (y1 - y0) * a) * SS * Z), ((x0 + (x1 - x0) * b) * SS * Z, (y0 + (y1 - y0) * b) * SS * Z)], fill=255, width=wide(w)))
             t += on + off
-    def dot(s, x, y, r='o', q=2.): s.put(r, lambda d: d.ellipse([(x - q) * SS, (y - q) * SS, (x + q) * SS, (y + q) * SS], fill=255))
+    def dot(s, x, y, r='o', q=2.): s.put(r, lambda d: d.ellipse([(x - q) * SS * Z, (y - q) * SS * Z, (x + q) * SS * Z, (y + q) * SS * Z], fill=255))
     def ring(s, x, y, q, r='b', fill=None, w=1.7, e=1.):
         pts = [(x + q * math.cos(t * math.pi / 40), y + q * e * math.sin(t * math.pi / 40)) for t in range(83)]
         if fill: s.poly(fill, pts)
@@ -74,19 +82,19 @@ class Pic:
             c = t[i]
             if c == '{': r = t[i + 1]; i += 3; continue
             if c in '^_': k = 1 if c == '^' else 2; i += 1; continue
-            if c == ' ': out.append((None, 2)); i += 1; continue
-            g, top = FONT[7 if k else size, c]; out.append((g, r, base - (size * .55 if k == 1 else -2 if k == 2 else 0), top)); k = 0; i += 1
-        w = sum(o[1] if o[0] is None else o[0].shape[1] + 1 for o in out) - 1
-        if x is None: x = (W - w) // 2
-        if w > W: print('too wide:', t, w)
+            if c == ' ': out.append((None, 2 * Z)); i += 1; continue
+            g, top = FONT[Z, 7 if k else size, c]; out.append((g, r, (base - (size * .55 if k == 1 else -2 if k == 2 else 0)) * Z, top)); k = 0; i += 1
+        w = sum(o[1] if o[0] is None else o[0].shape[1] + Z for o in out) - Z
+        x = (W * Z - w) // 2 if x is None else x * Z
+        if w > W * Z: print('too wide:', t, w)
         for o in out:
             if o[0] is None: x += o[1]; continue
-            g, r, b, top = o; m = np.zeros((H + 40, W + 40)); y = round(b) + top + 20
-            m[y:y + g.shape[0], x + 20:x + 20 + g.shape[1]] = g[:, :max(0, W + 20 - x)]
-            s.l.append((m[20:20 + H, 20:20 + W], r)); x += g.shape[1] + 1
-        return x
+            g, r, b, top = o; m = np.zeros((H * Z + 80, W * Z + 80)); y = round(b) + top + 40
+            m[y:y + g.shape[0], x + 40:x + 40 + g.shape[1]] = g[:, :max(0, W * Z + 40 - x)]
+            s.l.append((m[40:40 + H * Z, 40:40 + W * Z], r)); x += g.shape[1] + Z
+        return x / Z
     def render(s):
-        n, l = np.full((H, W, 3), 255.), np.zeros((H, W, 3))
+        n, l = np.full((H * Z, W * Z, 3), 255.), np.zeros((H * Z, W * Z, 3))
         for a, r in s.l: n, l = (p * (1 - a[..., None]) + np.array(c, float) * a[..., None] for p, c in zip((n, l), ROLE[r]))
         return np.concatenate([n, l], 2)
 
@@ -627,6 +635,7 @@ AFTER += 'FREC FSURF FGRP FBIN FHCF FMOD FPOW FBASE FDIV FCNT FTAY FDSR FLBN FTA
 
 def main():
     font()
+    global Z
     for n, f in DRAW: p = Pic(); f(p); P[n] = p
     kinds = [t for t in types() if t in P] + ['']
     a = np.stack([np.clip(P[t].render(), 0, 255) for t in kinds])
@@ -673,6 +682,27 @@ def main():
     out += [row, '};', 'static uint8_t const qpic_z[%d] = {' % len(z)] + ['    ' + ','.join(str(b) for b in z[i:i + 32]) + ',' for i in range(0, len(z), 32)] + ['};']
     open(os.path.join(ROOT, 'src', 'qpics.h'), 'w').write('\n'.join(out) + '\n')
     print('%d pictures, %d bytes, %d packed' % (len(kinds), raw.size, len(z)))
+    # the Question app's: those without a logo (and the last one, for a type without a drawing), one stream for each
+    logo = set(re.findall(r'\[XS_(\w+)\] = \d+', open(os.path.join(ROOT, 'src', 'question.c'), encoding='utf-8').read()))
+    Z, BIG = 2, {}
+    for n, f in DRAW:
+        if n in kinds and n not in logo: p = Pic(); f(p); BIG[n] = np.clip(p.render(), 0, 255)
+    Z, big, of = 1, [n for n in kinds if n in BIG], []
+    out = ['/* Generated by tools/mkqpics.py: do not edit. %d pictures of %d x %d, 4 bits a pixel, qpics.h\'s colours */' % (len(big), 2 * W, 2 * H)]
+    data = b''
+    for n in big:
+        u, inv = np.unique(BIG[n].reshape(-1, 6), axis=0, return_inverse=True)
+        k = ((u[:, None] - c[None]) ** 2).sum(2).argmin(1)[inv.reshape(-1)].reshape(2 * H, 2 * W).astype(np.uint8)
+        of.append(len(data)); data += deflate.pack((k[:, ::2] << 4 | k[:, 1::2]).tobytes())
+    out += ['#define QBIG_N %d' % len(big), 'static uint16_t const qbig_at[QBIG_N + 1] = {'] + ['    ' + ', '.join(map(str, (of + [len(data)])[i:i + 16])) + ',' for i in range(0, len(of) + 1, 16)]
+    out += ['};', '/* a type\'s picture + 1 */', 'static uint8_t const qbig_of[XS_N] = {']; row = '   '
+    for i, t in enumerate(big[:-1]):
+        e = ' [XS_%s] = %d,' % (t, i + 1)
+        if len(row + e) > 118: out.append(row); row = '   '
+        row += e
+    out += [row, '};', 'static uint8_t const qbig_z[%d] = {' % len(data)] + ['    ' + ','.join(str(b) for b in data[i:i + 32]) + ',' for i in range(0, len(data), 32)] + ['};']
+    open(os.path.join(ROOT, 'src', 'qpics_big.h'), 'w').write('\n'.join(out) + '\n')
+    print('%d large ones, %d packed' % (len(big), len(data)))
     if '--sheet' in sys.argv:
         Z = 4; ks = [n for n, _ in DRAW]; big = Image.new('RGB', (10 * (W * Z + 8), (len(ks) + 9) // 10 * (H * 2 * Z + 18)), (128, 128, 128)); d = ImageDraw.Draw(big)
         for i, t in enumerate(ks):
@@ -680,5 +710,11 @@ def main():
             for j in (0, 1): big.paste(Image.fromarray(r[..., 3 * j:3 * j + 3]).resize((W * Z, H * Z), 0), (x, y + j * H * Z))
             d.text((x + 2, y + 2 * H * Z + 2), t or 'any other', fill='white')
         big.save(sys.argv[-1], optimize=True)
+    if '--big' in sys.argv:
+        im = Image.new('RGB', (10 * 72, (len(big) + 9) // 10 * 92), (128, 128, 128))
+        for i, n in enumerate(big):
+            r = BIG[n].reshape(-1, 6); r = c[((r[:, None] - c[None]) ** 2).sum(2).argmin(1)].reshape(2 * H, 2 * W, 6).astype(np.uint8)
+            for j in (0, 1): im.paste(Image.fromarray(r[..., 3 * j:3 * j + 3]), (i % 10 * 72, i // 10 * 92 + j * 2 * H))
+        im.save(sys.argv[sys.argv.index('--big') + 1])
 NCOL = 16
 if __name__ == '__main__': main()

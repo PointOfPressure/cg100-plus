@@ -128,7 +128,7 @@ def seen(tests):
     return {k: v for k, v in got.items() if k.startswith('SIM_')}
 check('landing: the suites get run.sh\'s settings there too, a new one as well', seen(T + '/q') == {'SIM_VANILLA': '1', 'SIM_LINES': '1', 'SIM_NEW': '7'}, seen(T + '/q'))
 said = dict(re.findall(r'^export (SIM_\w+)=(\S+)', open(HERE + '/run.sh').read(), re.M))
-check('landing: ... those of the real one, Smooth Text off with them', len(said) >= 5 and said['SIM_SMOOTHTEXT'] == '0' and seen(HERE) == said, (seen(HERE), said))
+check('landing: ... those of the real one', len(said) >= 4 and seen(HERE) == said, (seen(HERE), said))      # (casiofont: no Smooth Text to turn off here)
 def landing(changed, bad=(), landing=True):
     """(which suites it runs, how many are worse, what it says) when these files changed and these suites get worse"""
     ran = []

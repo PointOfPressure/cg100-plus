@@ -48,9 +48,9 @@ for w, row, page, value in (('SPEED OF LIGHT', 'Speed of light  Constants', 'Uni
     check('%s: the first row is the constant' % w, t[1:2] == [row], t)
     t = run('HOME CATALOG ' + W(w) + ' EXE')[1]
     check('... opens %s, with its value' % page, page in t and value in t, t)
-check('Physical Constants itself', run('HOME CATALOG ' + W('PHYSICAL'))[1][1:2] == ['Physical Constants  Database'])
+check('Physical Constants itself', run('HOME CATALOG ' + W('PHYSICAL'))[1][1:2] == ['Physical Constants  CATALOG'])
 t = run('HOME CATALOG ' + W('PHYSICAL') + ' EXE')[1]
-check('... opens the menu', 'Physical Constants' in t and 'Universal' in t and 'My Drawer' in t, t)
+check('... opens them in CATALOG', 'Sci Constants' in t and 'Universal' in t and 'Adopted Values' in t, t)
 
 #--- 3. Question's list: letters without ALPHA
 for w, row in (('KRUSKAL', 'Minimum Spanning Tree'), ('TANGENT', 'Tangent and Normal'), ('PROJ', 'Projectiles')):
@@ -61,7 +61,7 @@ for w, row in (('KRUSKAL', 'Minimum Spanning Tree'), ('TANGENT', 'Tangent and No
 # (v200animlib: SIM_MENUANIM's styles)
 import v200animlib as L
 for style in (1, 2):
-    for a, b, n in (('HOME 3', '3', 'DOWN DOWN'), ('HOME SQRT', '4', 'DOWN DOWN DOWN'), ('EXP', '2', 'RIGHT'), ('EXP', '7', 'DOWN DOWN')):
+    for a, b, n in (('HOME 3', '3', 'DOWN DOWN'), ('ALPHA 9', '3', 'DOWN DOWN'), ('EXP', '2', 'RIGHT'), ('EXP', '7', 'DOWN DOWN')):
         x, y = L.run('%s %s' % (a, b), style, shots=True, SIM_MENUNUM='1'), L.run('%s %s EXE' % (a, n), style, shots=True, SIM_MENUNUM='1')
         A, B = [x.shots[i] for i in x.pics[-1]], [y.shots[i] for i in y.pics[-1]]
         check('%s then %s, %s: the frames of EXE on that row' % (a, b, L.STYLES[style]), len(A) > 3 and A[-1] == B[-1] and len(A) == len(B), (len(A), len(B)))

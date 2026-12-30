@@ -69,12 +69,22 @@ PROGRAMS = {
  'math': 'import math\nprint(math.factorial(20), math.isclose(0.1+0.2,0.3), \'%.9g\'%math.gamma(5.5), round(math.erf(0.5),12), math.degrees(math.pi), math.trunc(-2.7), math.floor(-2.5), math.copysign(3,-0.0), math.log2(8), round(math.lgamma(7.5),9))',
  'cmath': 'import cmath\nz=cmath.exp(1j*cmath.pi/3)\nprint(round(z.real,12), round(z.imag,12), abs(3+4j), cmath.polar(1j)[0])',
  'json': 'import json\ns=json.dumps({"a":[1,2.5,None,True,"x\\n"]})\nprint(s, json.loads(s)=={"a":[1,2.5,None,True,"x\\n"]}, json.loads("[1e3, -0.5]"))',
+ 'json, written': 'import json\nfor v in (None, True, -7, 2**80, 1.5, -0.25, float("nan"), -float("inf"), "a\\"b\\\\c\\n\\t\\b\\f\\x01\\x7f", [], {}, (), [1,(2,[3,{}])], {"a":{"b":[1,2]}}, {1:2}, {2.5:1}, {True:0}, {None:0}): print(json.dumps(v))',
+ 'json, options': 'import json\nv={"b":[1,{"d":4,"c":[]}],"a":{}}\nfor k in (dict(sort_keys=True), dict(indent=2,sort_keys=True), dict(indent="\\t",sort_keys=True), dict(indent=0,sort_keys=True), dict(separators=(",",":"),sort_keys=True)): print(json.dumps(v,**k))\nclass P: pass\nprint(json.dumps([P()], default=lambda o: "P"), json.dumps({(1,2):3,"z":1}, skipkeys=True))\nfrom collections import namedtuple, OrderedDict\nprint(json.dumps(namedtuple("N","x y")(1,2)), json.dumps(OrderedDict([("y",1),("x",2)])))',
+ 'json, what is not written': 'import json\nl=[1]\nl.append(l)\nfor v,k in ((l,{}), (object(),{}), ({(1,):2},{}), (float("nan"),dict(allow_nan=False)), (b"x",{}), ({1:1,"a":2},dict(sort_keys=True))):\n  try: json.dumps(v,**k)\n  except (TypeError,ValueError) as e: print(type(e).__name__)',
+ 'json, read': 'import json\nfor s in (\' [1, -2.5e3, 0, -0, 1E+2, "x", true, false, null] \', \'{"a": {"b": []}, "a2": {}}\', \'"a\\\\u0041\\\\n\\\\/\\\\"\\\\\\\\"\', "123456789012345678901234567890", "[Infinity, -Infinity, NaN]", \'{"k":1,"k":2}\', b"[1]"):\n  v=json.loads(s)\n  print(sorted(v.items()) if isinstance(v,dict) else v)',
+ 'json, hooks': 'import json\ns=\'{"z":{"y":1,"x":2},"a":[{"q":3}]}\'\nprint(json.loads(s, object_pairs_hook=lambda p: p))\nprint(json.loads(s, object_hook=lambda d: sorted(d)))\ndef bad(d): raise ValueError("mine")\ntry: json.loads("{}", object_hook=bad)\nexcept ValueError as e: print(e, type(e).__name__)',
+ 'json, errors': 'import json\nfor s in ("", " ", "[1 2]", "[1", "{1:2}", \'{"a" 1}\', \'{"a":1 "b":2}\', \'{"a":}\', \'{"a":1\', "01", "1.", "-", ".5", "tru", "[] []", \'"ab\', \'"a\\nb"\', \'"\\\\x"\', \'"\\\\u12g4"\', \'"\\\\u12"\', "\\n\\n  ]", "\\x001"):\n  try: print(repr(json.loads(s)))\n  except json.JSONDecodeError as e: print(e, "|", e.msg, e.pos, e.lineno, e.colno, isinstance(e, ValueError), e.doc==s)',
+ 'json, files': 'import json, io\nf=io.StringIO()\njson.dump({"a":[1,2]}, f)\nprint(f.getvalue(), json.load(io.StringIO(f.getvalue())))\ntry: json.loads(3)\nexcept TypeError as e: print(e)',
  're': 'import re\nm=re.match("(\\\\w+)=(\\\\d+)","abc=42;")\nprint(m.group(1), m.group(2), re.sub("[aeiou]","_","education"), re.compile(",+").split("a,,b,c"))',
  'struct, big and little': 'import struct\nprint(struct.pack(">HIb",258,1,-1), struct.unpack("<Hd",struct.pack("<Hd",9,2.5)), struct.pack(">d",1.5), struct.pack("<f",0.5))',
  'collections': 'from collections import namedtuple, deque, OrderedDict\nP=namedtuple("P","x y")\np=P(1,2)\nq=deque([1,2,3],5)\nq.append(4)\nq.popleft()\nprint(p, p.y, list(q), list(OrderedDict([("b",1),("a",2)])))',
  'array and bytearray': 'from array import array\na=array("i",[1,2,3])\na.append(-4)\nb=bytearray(b"abc")\nb[1]=66\nprint(a, sum(a), b, bytes(b[1:]), memoryview(b)[2])',
  'heapq and binascii': 'import heapq, binascii\nh=[5,1,4]\nheapq.heapify(h)\nheapq.heappush(h,0)\nprint(heapq.heappop(h), heapq.heappop(h), binascii.hexlify(b"\\x01\\xfe"), binascii.unhexlify("0aff"))',
  'calendar': 'import time\nfor t in (0, 86399, 951782400, 1000000000, 1709164800, 1798027200, 4102444799): print(time.gmtime(t)[:8])',
+ 'time, written': 'import time\nfor t in (0, 86399, 951782400, 1000000000, 1798027200, 4102444799):\n  g=time.gmtime(t)\n  print(time.strftime("%a %A %b %B %d %e %H %I %M %S %p %j %y %Y|%c|%x|%X|%D|%T|%R|%F|%h|%%", g))\n  print(time.asctime(g), g.tm_year, g.tm_mon, g.tm_mday, g.tm_hour, g.tm_min, g.tm_sec, g.tm_wday, g.tm_yday, g[:6])',
+ 'time, going up': 'import time\na=time.monotonic(); b=time.perf_counter(); c=time.monotonic_ns()\ntime.sleep(0)\nprint(time.monotonic()>=a, time.perf_counter()>=b, time.monotonic_ns()>=c)\ntry: time.sleep(-1)\nexcept ValueError as e: print(e)\ntry: time.asctime((2026,13,1,0,0,0,0,1,0))\nexcept ValueError: print("out of range")',
+ 'os.path.split': 'import os\nfor p in ("a/b/c.txt", "/a", "a", "a/b/", "/", ""): print(os.path.split(p))',
  'StringIO': 'import io\nf=io.StringIO()\nprint("a",1,file=f,end="|")\nf.write("zz")\nprint(f.getvalue(), io.BytesIO(b"abc").read(2))',
  'recursion that ends': 'def f(n): return n and f(n-1)+1\nprint(f(150))',
  'sorting': 'import random\nrandom.seed(3)\nl=[random.randrange(1000) for i in range(500)]\nk=sorted(l)\nprint(all(k[i]<=k[i+1] for i in range(499)), sum(k)==sum(l))',
@@ -190,6 +200,15 @@ f=open("a.txt"); f.close(); t(f.read); t(f.close)
           'ENOENT\nEISDIR\n39\nENOTDIR\nEINVAL\nEEXIST\nEINVAL\nEINVAL\nENOENT\nEEXIST\nENOENT\nEINVAL\nEINVAL\nEINVAL\nEINVAL\nEISDIR\nENOENT\nENOTDIR\n'
           'not writable: open it with "w" or "a"\nnot readable: open it with "r"\n'
           "ValueError('I/O operation on closed file',)\nNone\n")
+    files('chdir: open and os go from there', TRY + 't(os.chdir,"D")\nt(os.getcwd)\nopen("a.txt","w").write("in D")\nt(os.listdir)\nt(os.path.abspath,"../x/./y")\nf=open("late.txt","w")\nt(os.chdir,"..")\nt(os.getcwd)\nf.write("late")\nt(os.chdir,"no")\nt(os.chdir,"n.txt")\nt(os.chdir,"D/E")\nt(os.chdir,"../../..")\nt(os.getcwd)', {'D/E/': None, 'n.txt': '1'}, {'D/': None, 'D/E/': None, 'D/a.txt': 'in D', 'D/late.txt': 'late', 'n.txt': '1'}, out="None\n/D\n['E', 'a.txt']\n/x/y\nNone\n/\nENOENT\nENOTDIR\nNone\nNone\n/\n")
+    r = Run('import os\nos.chdir("D")\nimport m\nopen("out.txt","w").write(str(m.v))', {'m.py': 'v=1', 'D/m.py': 'v=2'})
+    check('files: chdir leaves an import as it was', r.tree.get('D/out.txt') == b'1', r.tree)
+    files('walk, from the top', TRY + 'for d,ds,fs in os.walk("T"): o.write(d+" "+str(sorted(ds))+" "+str(sorted(fs))+"\\n")\nfor d,ds,fs in os.walk("T"):\n  o.write(d+"\\n")\n  if "a" in ds: ds.remove("a")\nt(lambda:list(os.walk("no")))', {'T/a/x': '1', 'T/b/': None, 'T/f': '2'}, out="T ['a', 'b'] ['f']\nT/a [] ['x']\nT/b [] []\nT\nT/b\n[]\n")
+    files('walk, from the bottom: a tree deleted', 'import os\nfor d,ds,fs in os.walk("T",topdown=False):\n  for f in fs: os.remove(os.path.join(d,f))\n  os.rmdir(d)', {'T/a/b/x': '1', 'T/y': '2', 'k': 'k'}, {'k': 'k'})
+    files('makedirs', TRY + 't(os.makedirs,"A/B/C")\nt(os.makedirs,"A/B")\nt(lambda:os.makedirs("A/B",exist_ok=True))\nt(os.makedirs,"f/x")\nt(os.makedirs,"f")\nt(os.makedirs,"P/Q/R/S")', {'f': '1'}, {'f': '1', 'A/': None, 'A/B/': None, 'A/B/C/': None, 'P/': None, 'P/Q/': None, 'P/Q/R/': None}, out='None\nEEXIST\nNone\nENOTDIR\nEEXIST\nEINVAL\n')
+    files('replace', TRY + 'f=open("b","w"); f.write("open")\nt(os.replace,"a","b")\nt(os.replace,"c","c")\nt(os.replace,"c","D/d")\nt(os.replace,"no","b")\nt(os.replace,"b","D")\nos.sync()', {'a': 'A', 'b': 'B', 'c': 'C', 'D/d': 'old'}, {'b': 'A', 'D/': None, 'D/d': 'C'}, out='None\nNone\nNone\nENOENT\nEISDIR\n')
+    files('... remove takes a half-written one along', 'import os\nos.remove("a")', {'a': '1', 'a.cgt': 'ha'}, {})
+    files('stat by name, sync', TRY + 's=os.stat("a")\nt(lambda:(s.st_size,s.st_mode==0x8000,s[6]))\nf=open("b","w"); f.write("12"); os.sync()\nt(lambda:os.stat("b").st_size)', {'a': 'abc'}, out='(3, True, 3)\n2\n')
     files('capitals: one file', TRY + 't(os.path.exists,"A.TXT")\nt(open,"A.TXT","x")', {'a.txt': '1'}, {'a.txt': '1'}, out='True\nEEXIST\n')
     files('three folders deep, no more', TRY + 'for p in ("A","A/B","A/B/C","A/B/C/D"): t(os.mkdir,p)\nopen("A/B/C/x.txt","w").write("x")\nt(open,"A/B/C/D/x","w")', want={'A/': None, 'A/B/': None, 'A/B/C/': None, 'A/B/C/x.txt': 'x'}, out='None\nNone\nNone\nEINVAL\nEINVAL\n')
     files('an import from a folder', 'from lib.m import v\nimport lib.m\nopen("out.txt","w").write(str(v))', {'lib/m.py': 'v=41+1\n'}, out='42')
@@ -207,14 +226,14 @@ f=open("a.txt"); f.close(); t(f.read); t(f.close)
 
 #--- 3. protected ----------------------------------------------------------------------------------------
 if part('protected'):
-    SAFE = {n: b'SAFE' + n.encode() for n in ('CG100P.LOG', 'CG100P.ZZZ', 'CUSTART.BIN', 'CUHOOKS.BIN', 'CUKEYS.BIN', 'PUTPART.BIN', 'CGOS.g3a', 'KhiCAS.g3a', 'CGMATHS.CGP', 'CGGIAC.CGP')}
+    SAFE = {n: b'SAFE' + n.encode() for n in ('CG100P.LOG', 'CG100P.ZZZ', 'CUSTART.BIN', 'CUHOOKS.BIN', 'CUKEYS.BIN', 'PUTPART.BIN', 'CGOS.g3a', 'KhiCAS.g3a', '.CGMATHS.CGP', '.CGGIAC.CGP')}
     SAFE['@MainMem/PICT/x.g3p'] = b'mm'
     OPS = '''names = %r
 bad = []
 def no(what, f, *a):
     try: f(*a)
     except OSError as e:
-        if "protected" in str(e) or (e.errno == 2 and what[1][0] == "r" and "NEW" in names[0]): return
+        if "protected" in str(e) or (e.errno == 2 and what[1][0] == "r" and "NEW" in names[0]) or (names[0][0] == "." and e.errno in (2, 22)): return        # (a hidden file is not there for a script)
         bad.append((what, str(e))); return
     bad.append((what, "done"))
 for n in names:
@@ -226,6 +245,9 @@ for n in names:
         no((v, "rename"), os.rename, v, "z.bin")
         no((v, "over"), os.rename, "mine.txt", v)
         no((v, "mkdir"), os.mkdir, v)
+        no((v, "replace"), os.replace, "mine.txt", v)
+        no((v, "replaced"), os.replace, v, "z.bin")
+        no((v, "chdir"), os.chdir, v)
 o.write(repr(bad))
 '''
     def guard(n):
@@ -316,27 +338,31 @@ if part('off'):
     check('on: every module is there', len(MODS) == 24 and all(re.search(r'TEXT \d+ \d+ %s\n' % n.lower(), r.log) for n in MODS), r.log[-300:])
     def words(keys, n):                 # the words of a Catalog list, all the way down
         return set(re.findall(r'TEXT \d+ \d+ (\S.*)\n', Run('', keys=keys + ' DOWN' * n).log))
-    OS, TIME = {'import os', 'from os import *', 'os.', 'listdir()', 'mkdir()', 'remove()', 'rename(,)', 'rmdir()'}, \
-               {'import time', 'from time import *', 'time.', 'time()', 'localtime()', 'sleep()', 'sleep_ms()', 'ticks_ms()', 'ticks_diff(,)'}
+    OS, TIME = {'import os', 'from os import *', 'os.', 'chdir()', 'getcwd()', 'listdir()', 'makedirs()', 'mkdir()', 'remove()', 'rename(,)', 'replace(,)', 'rmdir()', 'stat()', 'walk()'}, \
+               {'import time', 'from time import *', 'time.', 'time()', 'localtime()', 'strftime()', 'asctime()', 'ctime()', 'monotonic()', 'perf_counter()', 'sleep()', 'sleep_ms()', 'ticks_ms()', 'ticks_diff(,)'}
     FILE = {'open(,)', 'with open:', '.close()', '.read()', '.readline()', '.readlines()', '.write()'}
-    o, t = words('CATALOG 9', 15), words('CATALOG 0', 8)
+    o, t = words('CATALOG 7', 24), words('CATALOG 8', 16)
     check('on: os has its words and open()\'s', OS | FILE <= o and not o & TIME, o)
     check('on: time has its words only', TIME <= t and not t & (OS | FILE), t)
     for i, n in enumerate(('Built-in', 'math', 'random', 'matplotlib.pyplot', 'turtle', 'casioplot', 'Symbol'), 1):
-        a, b = (re.findall(r'TEXT 6\d \d+ (\S.*)\n', Run('', plus=p, keys='CATALOG %d' % i + ' DOWN' * 170).log) for p in (False, True))
+        a, b = (re.findall(r'TEXT 6\d \d+ (\S.*)\n', Run('', plus=p, keys=('CATALOG UP UP OK' if p and n == 'Symbol' else 'CATALOG %d' % i) + ' DOWN' * 170).log.split('KEY OK' if p and n == 'Symbol' else 'KEY %d' % i)[-1]) for p in (False, True))    # (the + has Symbol at the bottom: the list it is chosen from is not counted)
         more = set(MODS.get(n.upper(), []))
         a, b = [list(dict.fromkeys(re.sub(r'(matplotlib\.pyplot impo).*', r'\1', w) for w in l)) for l in (a, b)]     # (Casio's one cut word: V210GLIDE's cut is a letter longer)
         check('on: %s is as with the + off%s' % (n, ', and what 1.29 has more' if more else ''), [x for x in b if x not in more or x in a] == a and set(b) - set(a) == more - set(a) and len(set(a)) > 5, set(a) ^ set(b))
     #    each word of the lists is one its module has (a .word: something the module makes)
     q = 'import kandinsky,ion,array,binascii,cmath,collections,datetime,errno,fractions,functools,gc,heapq,io,itertools,json,re,statistics,string,struct,sys,os,time,math,random\nD=datetime.datetime(2026,1,2)\nT=[open("out.txt","w"),io.StringIO(),D,D-D,collections.deque([],3),fractions.Fraction(1,2),re.match("a","a"),statistics.NormalDist()]\nbad=[]\n'
-    for m, ws in MODS.items():
-        for w in ws:
-            w = w.split('(')[0]
-            q += ('if not any([hasattr(t,"%s") for t in T]): bad.append("%s")\n' % (w[1:], w) if w[0] == '.' else '%s\n' % w if w == 'open' else 'try: %s.%s\nexcept AttributeError: bad.append("%s.%s")\n' % (m.lower(), w, m, w))
-    r = Run(q + 'T[0].write("bad:"+" ".join(bad))\n')
-    check('on: the modules have the words of their lists', r.out == 'bad:', r.out or r.log[-400:])
+    head, got = q, []
+    for part_ in range(3):                  # (a script may not be longer than Casio's limit)
+        q = head
+        for m, ws in list(MODS.items())[part_::3]:
+            for w in ws:
+                w = w.split('(')[0]
+                q += ('if not any([hasattr(t,"%s") for t in T]): bad.append("%s")\n' % (w[1:], w) if w[0] == '.' else '%s\n' % w if w == 'open' else 'try: %s.%s\nexcept AttributeError: bad.append("%s.%s")\n' % (m.lower(), w, m, w))
+        r = Run(q + 'T[0].write("bad:"+" ".join(bad))\n')
+        got.append(r.out or r.log[-400:])
+    check('on: the modules have the words of their lists', got == ['bad:'] * 3, got)
     # ... and a word goes into the Editor whole
-    r = Run('', keys='ALPHA ALPHA CATALOG 0 OK TOOLS 2 3')
+    r = Run('', keys='ALPHA ALPHA CATALOG 8 OK TOOLS 2 3')
     check('on: a word goes into the script', b'import *' in r.tree['module.py'] or len(r.tree['module.py']) > 2, r.tree)
 
 #--- 7. builds -------------------------------------------------------------------------------------------

@@ -19,6 +19,7 @@
 #include "undo.h"
 #include "subject.h"
 #include "sci.h"
+#include "cs_cpp.h"
 #include "formio.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,14 +40,16 @@ enum { MOD_NONE, MOD_SHIFT, MOD_ALPHA, MOD_ALOCK, MOD_ALOCK_SHIFT };    /* calc.
 static cs_topic_t const *const own[] = {
     &cs_basen,
     &cs_boolean, &cs_trace, &cs_algo, &cs_data, &cs_theory, &cs_net, &cs_facts,       /* (compsci.c has them in this order too) */
+    CPP_TOPICS,             /* the C++ pages, a topic a chapter (cs_cpp.c) */
 };
+#define NAQA 8                          /* the topics before those */
 #define NOWN (int)(sizeof own / sizeof *own)
 /* Another subject on these screens (V200DISC: Discrete, a part of its own) brings its topics with the call that opens it, and
    they go with it: no address of that part may stay here. NULL: Computer Science */
 static cs_subject_t const *sub;
 #define NTOPICS (sub ? sub->n : NOWN)
 #define TOPIC(i) (sub ? sub->topic[i] : own[i])
-#define MAXOWN 64                       /* its tools' rows are kept behind ours */
+#define MAXOWN 200                      /* its tools' rows are kept behind ours */
 #define MAXTOOLS (MAXOWN + 48)
 #define PROG(kind) ((kind) == CF_PROG)
 #define LINE(row) ((row) >= 100)
@@ -280,6 +283,7 @@ void cs_cell(char const *fmt, ...)
 {
     char b[200];
     va_list a; va_start(a, fmt); vsnprintf(b, sizeof b, fmt, a); va_end(a);
+    if(lang_cur && !strchr(fmt, '%')) snprintf(b, sizeof b, "%s", TR(fmt));     /* (a word of ours; what comes through a % is the student's) */
     int n = (int)strlen(b) + 1;
     if(tb_n + n > tb_size) {
         char *t = realloc(tb, tb_size * 2 + 1024 + n);
@@ -419,7 +423,7 @@ static int read_text(int x, int y, char const *s, int n, uint16_t c, int x1, boo
         if(u == 2) {
             s++;
             if(--d < 0) d = 0;
-            else if(d < 8 && x1 >= 0 && from[d] < x1) { int by = y + rt_base() - rt_size() * 2 - 9 - 3 * (deep - d); eq_bar(from[d] + (from[d] == x0), by, (x < x1 ? x : x1) - 2, by, c); }
+            else if(d < 8 && x1 >= 0 && from[d] < x1) { int by = y - 3 * (deep - d - 1);      /* (a capital begins two rows down in every size) */ eq_bar(from[d] + (from[d] == x0), by, (x < x1 ? x : x1) - 2, by, c); }
             continue;
         }
         int k = 0;                      /* up to the next bar: the signs are characters too */
@@ -627,7 +631,7 @@ static void show_words(int i)
 {
     char const *s = rtext + ln[i].at;
     int const k = ln[i].kind & 7;
-    bool const bold = rt_smooth() && (k == L_ANSWER || (ln[i].kind & L_BOLD));
+    bool const bold = rt_sized() && (k == L_ANSWER || (ln[i].kind & L_BOLD));
     int const room = (k == L_ANSWER ? at_right(370) : RIGHT) - 4;       /* (V1SMALL: an answer's, as it was) */
     int n = (int)strlen(s), at = 0;
     bool more = false;
@@ -789,7 +793,7 @@ static void draw_result(void)
         else if(k == L_FIXED) draw_text(4, y + 2 + 3 * d->bars, s, d->len, OS_BLACK, RIGHT);
         else if(k == L_BITS) draw_bits(y, d);
         else if(TABLE(k)) draw_cells(y, i, i == i0);
-        else read_text(4 + (d->more ? INDENT : 0), y + 3 * d->bars, s, d->len, k == L_BLUE ? BLUE : OS_BLACK, RIGHT, rt_smooth() && (k == L_ANSWER || (d->kind & L_BOLD)));
+        else read_text(4 + (d->more ? INDENT : 0), y + 3 * d->bars, s, d->len, k == L_BLUE ? BLUE : OS_BLACK, RIGHT, rt_sized() && (k == L_ANSWER || (d->kind & L_BOLD)));
 #ifdef M2_HOST
         if(getenv("SIM_TEXTLOG")) { fprintf(stderr, d->more ? "BNLINE   " : "BNLINE "); log_line(stderr, s, d->len); }
 #endif
@@ -1160,7 +1164,7 @@ static bool find_here(bool result)
     if(!f) return false;
     f->subject = sub ? SJ_FURTHER : SJ_CS;
     f->name = sub ? sub->title : subjects[SJ_CS].name;
-    f->first = sci_count() + NSJ + (sub ? cs_facts_first() + cs_facts.n : 0);      /* (as catalog.c numbers them) */
+    f->first = sci_count() + NSJ + (sub ? cs_facts_first() + cs_facts.n + CPP_PAGES : 0);      /* (as catalog.c numbers them) */
     f->open = topic_open;
     for(int i = 0; i < NTOPICS; i++) find_topic(f, TOPIC(i)->name, TOPIC(i)->n);
     bool const home = over_this(result, open_find, f);
@@ -1171,7 +1175,6 @@ static bool find_here(bool result)
 static bool open_notes(void *s) { (void)s; return notes_run(SJ_CS); }
 static bool open_topic(void *h) { note_hit_t const *const n = h; return notes_open(n->src - NS_TOPIC, n->id, n->line); }
 static bool topic_here(note_hit_t *h) { return over_this(false, open_topic, h); }
-static char const *topic_row(int i, bool list) { return i ? topic_name(i - 1, list) : "Notes"; }
 static bool list_find(void) { return find_here(false); }
 
 #ifdef M2_HOST
@@ -1185,27 +1188,61 @@ void cs_fit_all(void)
     sub = NULL;
 }
 #endif
+/* Computer Science has two lists: AQA A-level's topics, and the C++ pages (HSG Tin hoc). In Vietnamese the app opens on the C++
+   pages with AQA's a row below them; in the other languages it is the other way round. Another subject has its topics only */
+enum { R_NOTES = -1, R_SEARCH = -2, R_OTHER = -3 };
+static int8_t code[NOWN + 2];           /* what each row on show is: a topic's number, or R_ */
+static bool cpp_root, in_cpp;
+static char const *root_row(int i, bool list)
+{
+    int const c = code[i];
+    if(c >= 0) return topic_name(c, list);
+    if(c == R_NOTES) return "Notes";
+    if(c == R_SEARCH) return "Search";
+    return cpp_root ? "A-level (AQA)" : "C++ Programming";
+}
+static int root_rows(void)
+{
+    int n = 0;
+    if(in_cpp) {
+        code[n++] = R_SEARCH;
+        for(int i = NAQA; i < NOWN; i++) code[n++] = (int8_t)i;
+    }
+    else {
+        if(!sub && notes_there(SJ_CS)) code[n++] = R_NOTES;
+        for(int i = 0; i < (sub ? sub->n : NAQA); i++) code[n++] = (int8_t)i;
+    }
+    if(!sub && in_cpp == cpp_root) code[n++] = R_OTHER;
+    return n;
+}
 static bool run_subject(char const *title)
 {
     LANG_OURS;
-    static int g, gt, at, top, deep;     /* (gt, top: the lists' first rows on show) HOME left it in the topics, in a topic, in a tool */
-    static bool gn;                     /* V210NOTES: "Notes" is lit */
+    static int g, at, top, deep;        /* HOME left it in a list of topics, in a topic, in a tool */
+    static int sel[2], first[2];        /* each list's lit row and first row on show */
     static bool was;                    /* ... of the other subject */
     int in = db_resume && was == !!sub ? deep : 0;
     was = !!sub;
-    if(!db_resume) g = gt = at = top = 0, gn = true;
+    cpp_root = !sub && lang_cur == LANG_VI;
+    if(!db_resume) g = at = top = 0, sel[0] = sel[1] = first[0] = first[1] = 0, in_cpp = cpp_root;
+    if(sub) in_cpp = false;
     db_resume = false;
     while(1) {
         if(!in) {
             deep = 0;
             menu_find = list_find;
-            bool const notes = !sub && notes_there(SJ_CS);
-            int row = notes ? gn ? 0 : g + 1 : g;
-            int p = menu_list(title, notes ? topic_row : topic_name, NTOPICS + notes, &row, &gt);
-            gn = notes && !row;
-            if(!gn) g = row - notes;
-            if(p < 0) return p == -2;
-            if(gn) { if(over_this(false, open_notes, NULL)) return true; continue; }
+            int const n = root_rows();
+            char const *head = sub || in_cpp == cpp_root ? title : in_cpp ? "C++ Programming" : "A-level (AQA)";
+            int p = menu_list(head, root_row, n, &sel[in_cpp], &first[in_cpp]);
+            if(p == -2) return true;
+            if(p < 0) {
+                if(!sub && in_cpp != cpp_root) { in_cpp = cpp_root; continue; }
+                return false;
+            }
+            if(code[p] == R_NOTES) { if(over_this(false, open_notes, NULL)) return true; continue; }
+            if(code[p] == R_SEARCH) { if(find_here(false)) return true; continue; }
+            if(code[p] == R_OTHER) { in_cpp = !in_cpp; continue; }
+            g = code[p];
             at = top = 0;
         }
         while(1) {
@@ -1364,7 +1401,7 @@ bool cs_harness(void)
     if(!s && !b) return false;
     harness_run(s ? s : b, s ? NULL : &cs_basen.t[atoi(b)]);
     if(getenv("SIM_TEXTW"))             /* V1SMALL: each answer row's width (v1smalltest: it fits) */
-        for(int i = 0; i < nd; i++) if((dl[i].kind & 7) == 2) fprintf(stderr, "W %d %d\n", (dl[i].more ? INDENT : 0) + read_text(0, 0, rtext + dl[i].at, dl[i].len, 0, -1, rt_smooth()), at_right(370) - 4);
+        for(int i = 0; i < nd; i++) if((dl[i].kind & 7) == 2) fprintf(stderr, "W %d %d\n", (dl[i].more ? INDENT : 0) + read_text(0, 0, rtext + dl[i].at, dl[i].len, 0, -1, rt_sized()), at_right(370) - 4);
     exit(0);
 }
 #endif

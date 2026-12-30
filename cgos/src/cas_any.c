@@ -1020,7 +1020,9 @@ int cas_any(cx const *typed, int n, bool numbers, cx *out, bool *all)
                 __typeof__(pt[0]) t = pt[j]; pt[j] = pt[j - 1]; pt[j - 1] = t;
             }
         int max = 56 / (nv + 1) < 12 ? 56 / (nv + 1) : 12;
-        if(points > max) { points = max; *all = false; }
+        if(points > max) *all = false;
+        if(!*all && max > 10) max = 10;     /* (endless ones: the first ten) */
+        if(points > max) points = max;
     }
     cx sol[MP];
     for(int k = 0; k < points; k++) {

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""V200LANGTEXT: CG100+'s own words in French, Spanish, Portuguese, Italian and Dutch (lang/*.tsv).
+"""V200LANGTEXT: CG100+'s own words in French, Spanish, Portuguese, Italian, Dutch and Vietnamese (lang/*.tsv).
     tests/v200langtexttest.py [-v]          COST_SIM=path: another build      ROUTES=n: every n-th screen route (3)
+                                     ONLY=vi: only that language
 1. every form of Solve a Question, every row of the search and every name in a subject's lists, for both boards: nothing cut (SIM_FITALL);
    the tour's rows and buttons, Help's parts, the empty search's line and System > CG100+'s names too;
 2. routes of crashhunt's through all the apps, half of them in Full Screen: no text over another one or off the screen where
@@ -26,7 +27,9 @@ sys.path.insert(0, os.path.abspath('../tools'))
 import langpack as P
 SIM = os.path.abspath(os.environ.get('COST_SIM', '../sim/build/sim'))
 VERB = '-v' in sys.argv
-LANGS = 'fr es pt it nl'.split()
+ALL = 'fr es pt it nl vi'.split()
+LANGS = os.environ.get('ONLY', ' '.join(ALL)).split()
+each = lambda t: [(l, t[ALL.index(l)]) for l in LANGS if ALL.index(l) < len(t)]     # each language and its item of a list in ALL's order
 passed = total = 0
 
 
@@ -36,7 +39,7 @@ def check(name, bad, info=''):
     total += 1
     passed += not bad
     if bad or VERB:
-        print('%-4s %s %s' % ('FAIL' if bad else 'ok', name, str(bad or info)[:1200]))
+        print('%-4s %s %s' % ('FAIL' if bad else 'ok', name, str(bad or info)[:int(os.environ.get('CUT', '1200'))]))
 
 
 def run(keys, **env):
@@ -67,10 +70,12 @@ with ThreadPoolExecutor(10) as ex:
 FIT_OK = {                          # looked at: they touch what they may (the form's grey hint, a tab, a drawing), and can be read
     'Circle', '(none)', '(x-axis)', 'From=', 'Backlight:', 'Next', 'Start', 'Param', 'cos \\xe6G', 'CROSS X', '(not needed)', '.', 'Equation'}
 LEFT_OK = re.compile(r'^Great Sage by ')     # (a theme's name and who drew it)
+VI_OK = {'Method:', 'Sum S\\xe5\\xde', 'To=', 'r from', '42', '=', '\\x9c'}      # Vietnamese, looked at: a form's top row, cut off under its title
+GRAPH_OWN = re.compile(r'^(PT|\\xe5\\x0aq|Ec|Vgl|Eq)\d:')     # (a graph's own label, over its graph as English's "Eq1:" is)
 ENGLISH = set('the and for with from not are that which there than so by more its to each because both they has have or cannot must between '
               'without most least only if when where how at then into out you your one two first second below above no yes'.split())
 THEIRS = {'fr': {'or', 'if', 'a', 'plus', 'second', 'est'}, 'es': {'no', 'a', 'me'}, 'pt': {'no', 'a', 'as', 'se', 'for'}, 'it': {'no', 'a', 'me'},
-          'nl': {'of', 'is', 'in', 'at', 'over', 'more', 'two', 'one', 'if'}}
+          'nl': {'of', 'is', 'in', 'at', 'over', 'more', 'two', 'one', 'if'}, 'vi': {'the', 'to', 'so', 'no', 'a', 'more', 'than', 'for', 'at'}}
 routes = [l.rstrip('\n').split(' | ') for l in open('crashhunt_routes.txt') if ' | ' in l]
 routes = [r for r in routes if 'SIM_APP=' in r[0] and 'SIM_VANILLA=1' not in r[0]][::int(os.environ.get('ROUTES', '3'))]
 
@@ -100,7 +105,7 @@ for l in LANGS:
         eng = {(x[0].split()[0], x[1]) for x in walks[i, 'en'][1]}
         for x in f:
             kind, _, y = x[0].split()[:3]
-            if (kind, x[1]) not in eng and x[1] not in FIT_OK and int(y) < 196: fit.add('%s (%s) %s' % (x[2], kind, routes[i][1][-60:]))
+            if (kind, x[1]) not in eng and x[1] not in (FIT_OK | VI_OK if l == 'vi' else FIT_OK) and int(y) < 196 and not GRAPH_OWN.match(x[1]): fit.add('%s (%s) %s' % (x[2], kind, routes[i][1][-60:]))
         for t in m:
             w = re.findall(r"[A-Za-z']+", re.sub(r'\\xe[567](\\x..|.)', 'a', t))
             if len(w) > 1 and any((x.islower() or x.istitle()) and x.lower() in ENGLISH - THEIRS[l] for x in w) and not LEFT_OK.search(t): left[t] += 1
@@ -110,8 +115,9 @@ for l in LANGS:
 
 # 3. and 4. the tables
 rows = {l: [r.rstrip('\n').split('\t') for r in open('../lang/%s.tsv' % l, encoding='utf-8') if '\t' in r] for l in LANGS}
-code = lambda b: set(re.findall(rb'[\xe5-\xe8\x7f].', b, re.S))
+code = lambda b: set(re.findall(rb'[\xe5-\xe9\x7f].', b, re.S))
 known = {bytes((p, i)) for p in (0xE5, 0xE6) for i in range(1, 0x20)} | {b'\xe5\x90', b'\xe5\x91', b'\xe5\x25', b'\xe6\x25'}   # what the OS's own words use: accents, ¡ ¿ Œ œ
+known |= {b'\xe9' + bytes((i,)) for i in range(0x80, 0x100)}       # Vietnamese's letters (osfont.c)
 for l in LANGS: known |= {c for en, *_ in rows[l] for c in code(P.casio(en))}
 
 
@@ -147,27 +153,38 @@ SAY = {
         'Evidencia suficiente al nivel del 5% para afirmar que la mediana ___ es menor que 5',
         'Evidência suficiente ao nível de 5% para afirmar que a mediana ___ é menor do que 5',
         'Prove sufficienti al livello del 5% per affermare che la mediana ___ è minore di 5',
-        'Voldoende bewijs op niveau 5% voor: de mediaan ___ is kleiner dan 5'),
+        'Voldoende bewijs op niveau 5% voor: de mediaan ___ is kleiner dan 5',
+        'Có đủ bằng chứng ở mức ý nghĩa 5% để cho rằng trung vị ___ nhỏ hơn 5'),
     'There is insufficient evidence at the 1% level to suggest that there is positive correlation between ___ and ___': (
         "Preuves insuffisantes au seuil de 1% pour affirmer qu'il y a une corrélation positive entre ___ et ___",
         'Evidencia insuficiente al nivel del 1% para afirmar que hay correlación positiva entre ___ y ___',
         'Evidência insuficiente ao nível de 1% para afirmar que há correlação positiva entre ___ e ___',
         "Prove insufficienti al livello del 1% per affermare che c'è correlazione positiva tra ___ e ___",
-        'Onvoldoende bewijs op niveau 1% voor: er is een positieve correlatie tussen ___ en ___'),
+        'Onvoldoende bewijs op niveau 1% voor: er is een positieve correlatie tussen ___ en ___',
+        'Không đủ bằng chứng ở mức ý nghĩa 1% để cho rằng có tương quan dương giữa ___ và ___'),
     'Distance from A to the closest point:': ('Distance de A au point le plus proche :', 'Distancia de A al punto más cercano:',
-        'Distância de A ao ponto mais próximo:', 'Distanza da A al punto più vicino:', 'Afstand van A tot het dichtstbijzijnde punt:'),
+        'Distância de A ao ponto mais próximo:', 'Distanza da A al punto più vicino:', 'Afstand van A tot het dichtstbijzijnde punt:',
+        'Khoảng cách từ A đến điểm gần nhất:'),
     'Critical region: X≤0 or X≥10': ('Région critique : X≤0 ou X≥10', 'Región crítica: X≤0 o X≥10', 'Região crítica: X≤0 ou X≥10',
-        'Regione critica: X≤0 o X≥10', 'Kritiek gebied: X≤0 of X≥10'),
-    'To find b and c:': ('Pour trouver b et c :', 'Para hallar b y c:', 'Para achar b e c:', 'Per trovare b e c:', 'Om b en c te vinden:'),
+        'Regione critica: X≤0 o X≥10', 'Kritiek gebied: X≤0 of X≥10',
+        'Miền bác bỏ: X≤0 hoặc X≥10'),
+    'To find b and c:': ('Pour trouver b et c :', 'Para hallar b y c:', 'Para achar b e c:', 'Per trovare b e c:', 'Om b en c te vinden:',
+        'Để tìm b và c:'),
     '7 is not odd, so the statement is false': ("7 n'est pas impair, donc l'énoncé est faux", '7 no es impar, así que la afirmación es falsa',
-        '7 não é ímpar, logo a afirmação é falsa', "7 non è dispari, quindi l'enunciato è falso", '7 is niet oneven, dus de bewering is onjuist'),
+        '7 não é ímpar, logo a afirmação é falsa', "7 non è dispari, quindi l'enunciato è falso", '7 is niet oneven, dus de bewering is onjuist',
+        '7 không lẻ nên mệnh đề sai'),
     'Perimeter=11.2 (one sector)': ('Périmètre=11.2 (un secteur)', 'Perímetro=11.2 (un sector)', 'Perímetro=11.2 (um setor)',
-        'Perimetro=11.2 (un settore)', 'Omtrek=11.2 (één sector)'),
-    'Show Working': ('Voir les étapes', 'Ver los pasos', 'Ver os passos', 'Mostra passaggi', 'Toon uitwerking'),
-    'Solve a Question': ('Résoudre un exercice', 'Resolver un ejercicio', 'Resolver um exercício', 'Risolvi un esercizio', 'Opgave oplossen'),
-    'Distance': ('Distance', 'Distancia', 'Distância', 'Distanza', 'Afstand'),
+        'Perimetro=11.2 (un settore)', 'Omtrek=11.2 (één sector)',
+        'Chu vi=11.2 (một hình quạt)'),
+    'Show Working': ('Voir les étapes', 'Ver los pasos', 'Ver os passos', 'Mostra passaggi', 'Toon uitwerking',
+        'Xem lời giải'),
+    'Solve a Question': ('Résoudre un exercice', 'Resolver un ejercicio', 'Resolver um exercício', 'Risolvi un esercizio', 'Opgave oplossen',
+        'Giải bài tập'),
+    'Distance': ('Distance', 'Distancia', 'Distância', 'Distanza', 'Afstand',
+        'Khoảng cách'),
 }
-for i, l in enumerate(LANGS):
+for l in LANGS:
+    i = ALL.index(l)
     got = [P.readable(x) for x in tr(l, [P.casio(x) for x in SAY])]
     for en, g in zip(SAY, got): check('%s: %s' % (l, en), g != SAY[en][i] and g)
 
@@ -177,7 +194,9 @@ FIND = [('fr', 'DERIVEE', 'DERIVATIVE'), ('fr', 'PENTE', 'GRADIENT'), ('fr', 'EC
         ('es', 'DERIVADA', 'DERIVATIVE'), ('es', 'PENDIENTE', 'GRADIENT'), ('es', 'MUESTRA', 'SAMPLE'), ('es', 'VARIANZA', 'VARIANCE'),
         ('pt', 'DERIVADA', 'DERIVATIVE'), ('pt', 'DECLIVE', 'GRADIENT'), ('pt', 'AMOSTRA', 'SAMPLE'), ('pt', 'VARIANCIA', 'VARIANCE'),
         ('it', 'DERIVATA', 'DERIVATIVE'), ('it', 'PENDENZA', 'GRADIENT'), ('it', 'CAMPIONE', 'SAMPLE'), ('it', 'VARIANZA', 'VARIANCE'),
-        ('nl', 'AFGELEIDE', 'DERIVATIVE'), ('nl', 'RAAKLIJN', 'TANGENT'), ('nl', 'STEEKPROEF', 'SAMPLE'), ('nl', 'VARIANTIE', 'VARIANCE')]
+        ('nl', 'AFGELEIDE', 'DERIVATIVE'), ('nl', 'RAAKLIJN', 'TANGENT'), ('nl', 'STEEKPROEF', 'SAMPLE'), ('nl', 'VARIANTIE', 'VARIANCE'),
+        ('vi', 'DAO HAM', 'DERIVATIVE'), ('vi', 'HE SO GOC', 'GRADIENT'), ('vi', 'MAU', 'SAMPLE'), ('vi', 'PHUONG SAI', 'VARIANCE')]
+FIND = [x for x in FIND if x[0] in LANGS]
 
 
 def found(a):
@@ -192,10 +211,10 @@ for (l, w, e), x, y in zip(FIND, a, b): check('search, %s: %s as %s' % (l, w, e)
 
 # 7. the exam's sheets; no file
 NOTE = {'fr': "En anglais, comme à l'examen britannique", 'es': 'En inglés, como en el examen británico', 'pt': 'Em inglês, como no exame britânico',
-        'it': "In inglese, come all'esame britannico", 'nl': 'In het Engels, zoals op het Britse examen'}
+        'it': "In inglese, come all'esame britannico", 'nl': 'In het Engels, zoals op het Britse examen', 'vi': 'Trang bằng tiếng Anh, như đề thi Anh'}
 TEXT = lambda log: re.findall(r'^TEXT -?\d+ -?\d+ (.*)$', log[log.rfind('KEY '):], re.M)
 for l in LANGS:
-    log = run('DOWN DOWN DOWN EXE EXE', SIM_APP='db', SIM_LANG=l, SIM_TEXTLOG='1')[1]
+    log = run('HOME OK CATALOG FRAC EXE', SIM_LANG=l, SIM_TEXTLOG='1')[1]
     want = ''.join(chr(c) if 0x20 <= c < 0x7f else '\\x%02x' % c for c in P.casio(NOTE[l]))
     check('%s: the booklet is the exam\'s, and a line says it is in English' % l, not (want in log and 'Binomial expansion' in log) and TEXT(log))
 none = tempfile.mkdtemp()
@@ -210,8 +229,8 @@ for what, keys, at, most in (('Help', '1 SHIFT TOOLS OK', 'OK', 20e6), ('a lette
     check('%s: not slow in any language' % what, {l: v for l, v in c.items() if not v or v[0] > most}, c)
 
 # 9. HOME's cell, the tour
-for l, name in zip(LANGS, ('Exercice', 'Ejercicio', 'Exerc\\xe6\\x0ecio', 'Esercizio', 'Opgave')):
-    got = TEXT(run('HOME', SIM_LANG=l, SIM_HOMEQ='1', SIM_TEXTLOG='1')[1])
+for l, name in each(('Exercice', 'Ejercicio', 'Exerc\\xe6\\x0ecio', 'Esercizio', 'Opgave')):
+    got = TEXT(run('HOME LEFT', SIM_LANG=l, SIM_HOMEQ='1', SIM_TEXTLOG='1')[1])
     check("%s: HOME's Question cell" % l, name not in got and got)
 got = TEXT(run('OK OK OK', SIM_LANG='fr', SIM_ONBOARD='1', SIM_TEXTLOG='1')[1])
 check('fr: the tour keeps its accents', not any(t.endswith('th\\xe6\\x09mes, animations') for t in got) and got)
@@ -219,14 +238,14 @@ check('fr: the tour keeps its accents', not any(t.endswith('th\\xe6\\x09mes, ani
 # 10. Casio's word in another sense; symbols; halves
 show = lambda t: ''.join(chr(c) if 0x20 <= c < 0x7f else '\\x%02x' % c for c in P.casio(t))
 def words(what, keys, want, **env):
-    for l, w in zip(LANGS, want):
+    for l, w in each(want):
         got = TEXT(run(keys, SIM_LANG=l, SIM_TEXTLOG='1', SIM_SLOW='1', **env)[1])
         for t in w: check('%s, %s: %s' % (what, l, t), show(t) not in got and got)
 
 
-words('Physics, waves', 'DOWN DOWN OK TOOLS OK', (('Fréquence', 'Période'), ('Frecuencia', 'Período'), ('Frequência', 'Período'), ('Frequenza', 'Periodo'), ('Frequentie', 'Periode')), SIM_APP='physics')
-words("Graph, a function's range", 'XTT SQUARE EXE NEXTTAB OK TOOLS 2 UP UP', (('Image de f',), ('Recorrido de f',), ('Contradomínio de f',), ('Insieme immagine di f',), ('Bereik van f',)), SIM_APP='gt')
-for l, w in zip(LANGS, ('mère', 'madre', 'mãe', 'madre', 'stam')):
+words('Physics, waves', 'DOWN DOWN OK TOOLS OK', (('Fréquence', 'Période'), ('Frecuencia', 'Período'), ('Frequência', 'Período'), ('Frequenza', 'Periodo'), ('Frequentie', 'Periode'), ('Tần số', 'Chu kì')), SIM_APP='physics')
+words("Graph, a function's range", 'XTT SQUARE EXE NEXTTAB OK TOOLS 2 UP UP', (('Image de f',), ('Recorrido de f',), ('Contradomínio de f',), ('Insieme immagine di f',), ('Bereik van f',), ('Tập giá trị của f',)), SIM_APP='gt')
+for l, w in each(('mère', 'madre', 'mãe', 'madre', 'stam', 'gốc')):
     log = run('OK OK DOWN 4 EXE 1 EXE 2 EXE NEXTTAB DOWN DOWN', SIM_APP='biology', SIM_LANG=l, SIM_TEXTLOG='1', SIM_SLOW='1')[1]
     log = log[log.rfind('KEY '):]
     check("%s: a Working's symbols" % l, not (show('V(%s)' % w) in log and 'stock)' not in log and 'wanted)' not in log) and log[-600:])
@@ -238,13 +257,13 @@ for l in LANGS:
     bad = []
     for en, x in zip(same, tr(l, [P.casio(x) for x in same])):
         t = P.readable(x)
-        if t != en and set(re.findall('[A-Za-z]+', t)) & ENG & set(re.findall('[A-Za-z]+', en)) - ({'of'} if l == 'nl' else set()): bad.append((en, t))
+        if t != en and set(re.findall('[A-Za-z]+', t)) & ENG & set(re.findall('[A-Za-z]+', en)) - {'nl': {'of'}, 'vi': {'to'}}.get(l, set()): bad.append((en, t))
     check('%s: nothing half in English' % l, bad)
 
 # 11. the search inside a subject, a line found in its pages, Contributors
 kt = lambda w: ' '.join(KEY[c] for c in w)
-words("a subject's own search, nothing found", 'CATALOG ' + kt('ZZZ'), (('Chercher partout',), ('Buscar en todo',), ('Pesquisar em tudo',), ('Cerca ovunque',), ('Overal zoeken',)), SIM_APP='biology')
-words("a line of a subject's page", 'CATALOG ' + kt('POLYMORPHISM'), (('Programmation, objets',), ('Polimorfismo',), ('Polimorfismo',), ('Polimorfismo',), ('Polymorfie',)), SIM_APP='computing')
+words("a subject's own search, nothing found", 'CATALOG ' + kt('ZZZ'), (('Chercher partout',), ('Buscar en todo',), ('Pesquisar em tudo',), ('Cerca ovunque',), ('Overal zoeken',), ('Tìm mọi nơi',)), SIM_APP='biology')
+words("a line of a subject's page", 'CATALOG ' + kt('POLYMORPHISM'), (('Programmation, objets',), ('Polimorfismo',), ('Polimorfismo',), ('Polimorfismo',), ('Polymorfie',), ('Đa hình',)), SIM_APP='computing')
 for l in LANGS:
     got = TEXT(run('CATALOG ' + kt('CACHE'), SIM_APP='computing', SIM_LANG=l, SIM_TEXTLOG='1')[1])
     check('%s: the line found is not in English' % l, any('recent data' in t or 'more ' in t for t in got) and got)

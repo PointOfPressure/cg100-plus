@@ -124,9 +124,9 @@ with tempfile.TemporaryDirectory() as tmp:
     check('Geometry\'s text, on the screen', 'BOX' in texts(log) and 'CADRE' not in texts(log), texts(log))
     st = tmp + '/files'; os.makedirs(st + '/My files')
     open(st + '/My files/Settings.txt', 'w').write('Table')
-    ppm, log = run('SQRT DOWN DOWN OK', SIM_STORE=st, SIM_LANG='fr')
+    ppm, log = run('CATALOG 7 MINUS OK', SIM_STORE=st, SIM_LANG='fr')
     check('a file called Settings, in the list', 'Settings' in texts(log), texts(log))
-    ppm, log = run('SQRT DOWN DOWN OK OK', SIM_STORE=st, SIM_LANG='fr')
+    ppm, log = run('CATALOG 7 MINUS OK OK', SIM_STORE=st, SIM_LANG='fr')
     check('... opened: its title and what is in it', 'Settings' in texts(log) and 'Table' in texts(log), texts(log))
 
     # 5. the pattern machine, with a table of its own (lang/xx.tsv's form), as the simulator reads it

@@ -112,7 +112,7 @@ uint8_t *mpy129_pystack;
 int mpy129_heap_n;
 enum { PY_HEAP = 1024 * 1024 };     /* (mpy129/port.c, HEAP_MAX) */
 char *mpy129_given;                 /* its megabyte, when py_start found it (mpy129_start takes it) */
-unsigned py_held(void) { return on && plus && mpy129_heap && !py_waiting && os_cur_app != 12 ? (unsigned)mpy129_heap_n : 0; }
+unsigned py_held(void) { return on && plus && mpy129_heap && !py_waiting && os_cur_app != 12 ? (unsigned)mpy129_heap_n + (canvas ? DRAW_W * DRAW_H * 2 : 0) : 0; }
 bool py_give(void)
 {
     if(!py_held()) return false;
@@ -120,8 +120,10 @@ bool py_give(void)
     free(mpy129_pystack);
     mpy129_heap = NULL;
     mpy129_pystack = NULL;
+    free(canvas);           /* MEMKEEP: a drawing's 150 KB went on being held */
+    canvas = NULL;
     py_fs_forget();
-    on = false;
+    on = py_drawn = false;
 #ifndef M2_HOST
     if(stack) kfree(stack);
     stack = NULL;

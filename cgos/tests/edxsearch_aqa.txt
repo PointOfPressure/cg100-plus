@@ -40,7 +40,7 @@ range of values	fnrange()  Domain and Range	inverse()  Inverse Function	compose(
 integration	integrate()  Integral \xe6\xbb	Show Me: Definite Integral	By Parts  Integration	By Substitution  Integration	\xe6\xbb(,,)  Integration (\xe6\xbb)
 factor constant	Factor Theorem  Question
 decreasing	Stationary Points  Question	Sequence Behaviour  Recursion	Connected Rates of Change
-intersects distinct	Lines and Points  Equation	Discriminant: How Many Roots	Simultaneous (Any)  Equation	Further: Three Planes  Question	Further: 3D Lines and Planes
+intersects distinct	Lines and Points  Equation	Discriminant: How Many Roots	Simultaneous (Curves)  Equation	Further: Three Planes  Question	Further: 3D Lines and Planes
 functions defined	Function: Domain, Range, Inverse	inverse()  Inverse Function	F Result  Function Table Result	FMax(,,)  Function Maximum	FMin(,,)  Function Minimum
 infinity geometric	Geometric Series  Formula Solver	Further: Series C+\x7fPS  Question
 maximum number	Stationary Points  Question	FMax(,,)  Function Maximum	maxX  X-Data Maximum	maxY  Y-Data Maximum	Ran#  Random Number (0 to 1)

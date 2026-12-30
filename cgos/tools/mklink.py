@@ -7,7 +7,7 @@ light blue and amber). Three ideas; LINK picks the one that is used (Sayer may c
 then tools/mkpacked.py):
     a  a USB plug        b  the calculator and its cable        c  two ends, joined
     tools/mklink.py              writes assets/home_link.png: the cell, over the cell when lit; and assets/link_pics.png:
-                                 USB Flash, OS Update, Screen Receiver (84 x 48, plain then lit), the cable's three states (84 x 24)
+                                 USB Flash, OS Update, Screen Receiver (84 x 28, plain then lit), the cable's three states (84 x 24)
     tools/mklink.py DIR          ... and every idea's cell into DIR (link-a.png ...), for the previews"""
 import os, sys
 from PIL import Image
@@ -108,41 +108,50 @@ def calculator(p, x, y, w, h, screen):
             p.rect(kx, ky, kx + 1, ky + 1, 'N')
 
 
+ROW = 28                        # the picture of a row of Link's list (usblink.c's PIC_H)
+
+
+def arrow(p, x, y, s=1):
+    """orange, 14 px long, its tip at x; s: 1 to the right, -1 to the left"""
+    p.rect(min(x - 13 * s, x - 6 * s), y, max(x - 13 * s, x - 6 * s), y + 3, 'O')
+    for i in range(6):
+        p.rect(x - i * s, y + 1 - i, x - i * s, y + 2 + i, 'O')
+
+
 def flash():
     """USB Flash: the calculator's files on the computer: a folder both ways"""
-    p = Pic(84, 48)
-    calculator(p, 6, 7, 20, 34, 'B')
+    p = Pic(84, ROW)
+    calculator(p, 8, 2, 16, 24, 'B')
     for x0, x1, tip, s in ((32, 42, 45, 1), (35, 45, 32, -1)):
-        y = 19 if s > 0 else 28
+        y = 9 if s > 0 else 17
         p.rect(x0, y, x1, y + 1, 'N')
         for i in range(4):
             x = tip - i * s
             p.rect(x, y - i, x, y + 1 + i, 'N')
-    p.rect(51, 13, 62, 18, 'N', 1)
-    p.box(51, 16, 78, 36, 'O', 1)
+    p.rect(53, 4, 62, 8, 'N', 1)
+    p.box(53, 6, 76, 23, 'O', 1)
     return p
 
 
 def update():
     """OS Update: something new put in the calculator: an arrow into it"""
-    p = Pic(84, 48)
-    calculator(p, 51, 7, 20, 34, 'B')
-    p.rect(18, 21, 34, 26, 'O')
-    for i in range(10):
-        x = 44 - i
-        p.rect(x, 23 - i, x, 24 + i, 'O')
+    p = Pic(84, ROW)
+    calculator(p, 55, 2, 16, 24, 'B')
+    p.rect(21, 12, 37, 15, 'O')
+    for i in range(8):
+        x = 45 - i
+        p.rect(x, 13 - i, x, 14 + i, 'O')
     return p
 
 
 def screen():
-    """Screen Receiver: the calculator's screen on the computer's: an arrow from one to the other"""
-    p = Pic(84, 48)
-    calculator(p, 6, 7, 20, 34, 'B')
-    p.rect(31, 22, 38, 25, 'O')
-    for i in range(6):
-        p.rect(44 - i, 23 - i, 44 - i, 24 + i, 'O')
-    p.box(52, 11, 77, 29, 'B', 1)
-    p.rect(48, 32, 81, 34, 'N', 1)
+    """Screen Receiver: a screen on the other one, either way: an arrow each way"""
+    p = Pic(84, ROW)
+    calculator(p, 8, 2, 16, 24, 'B')
+    arrow(p, 44, 5)
+    arrow(p, 31, 18, -1)
+    p.box(53, 4, 76, 19, 'B', 1)
+    p.rect(49, 22, 80, 24, 'N', 1)
     return p
 
 
@@ -198,8 +207,8 @@ def cell(pic, name=True):
 if __name__ == '__main__':
     out = os.path.join(HERE, '..', 'assets')
     cell(IDEAS[LINK]()).save(os.path.join(out, 'home_link.png'))
-    f, u, s = flash(), update(), screen()
-    picture([(f, 0), (f, 1), (u, 0), (u, 1), (s, 0), (s, 1)] + [(state(n), 0) for n in range(3)]).save(os.path.join(out, 'link_pics.png'))
+    rows = [flash(), update(), screen()]
+    picture([(p, lit) for p in rows for lit in (0, 1)] + [(state(n), 0) for n in range(3)]).save(os.path.join(out, 'link_pics.png'))
     if len(sys.argv) > 1:
         os.makedirs(sys.argv[1], exist_ok=True)
         for k, f in IDEAS.items():

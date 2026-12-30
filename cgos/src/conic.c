@@ -113,7 +113,7 @@ void conic_mask_shadow(int m, int dx, int dy)
 }
 
 /* V200LANG: the words of a two-tab bar over the picture's */
-static void tab_words(int lit, char const *a, char const *b)
+void conic_tab_words(int lit, char const *a, char const *b)
 {
     int y = at_bottom(193);
     bar(32, y + 2, 170, y + 19, lit ? OS_BLACK : OS_WHITE);
@@ -143,6 +143,7 @@ static void cell(int n, int x, int y)
 void conic_tabs(int lit)
 {
     bar(0, at_bottom(193), FR_W - 1, at_bottom(215), OS_WHITE);
+    theme_tabbar();
     conic_mask(CM_TAB0 + lit, 0, at_bottom(193) - 193, OS_BLACK);
     /* V110DYNA: Full Screen: the bar to the edge, its last arrow there, as Graph&Table's (os_strip); it ended in
        12 white columns, and the dark themes then didn't take Type's bar for a tab bar */
@@ -153,14 +154,14 @@ void conic_tabs(int lit)
         if(y == FR_H - 1) for(int x = 0; x < FR_W; x++) if(r[x] == OS_WHITE && r[x - DWIDTH] == OS_BLACK) r[x] = OS_BLACK;     /* (the last row, as os_strip) */
     }
     static char const *const name[4][2] = { { "Type", "Equation" }, { "Equation", "Setup" }, { "Setup", "Graph" }, { "Setup", "Graph" } };
-    if(lang_cur) tab_words(lit == 3, name[lit & 3][0], name[lit & 3][1]);
+    if(lang_cur) conic_tab_words(lit == 3, name[lit & 3][0], name[lit & 3][1]);
 }
 
 /* V110DYNA: a two-tab bar in the same shapes (0: the first tab, no arrow at its left), other names on it */
 void conic_tabs2(int lit, char const *a, char const *b)
 {
     conic_tabs(lit);
-    if(a) tab_words(0, a, b);
+    if(a) conic_tab_words(0, a, b);
 }
 
 /* a button of the OS's (measured: Execute, Confirm): w wide, 23 rows, lit black */

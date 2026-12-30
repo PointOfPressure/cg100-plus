@@ -42,6 +42,7 @@
 #include "settings.h"
 #include "owner.h"
 #include "inflate.h"
+#include "lock.h"
 #include "save.h"
 #include "offstyle.h"
 #include "theme.h"
@@ -311,10 +312,14 @@ void oshook_begin(void)
     off_goes_done();
     int ids = oshook_present();
     int v = (set_v[SI_OSSAVE] & 1) ? ST_CASIO : off_style();    /* V200COUNTRY: the OS's own off, which saves (os_save_due) */
-    bool start = (ids & 4) && os_extras && set_v[SI_BOOTSTART] == 1;
+    bool start = (ids & 4) && settings_start_on();      /* LOCK: with a password, the extras off too */
     bool restart = start && (ids & 2);       /* V101FIX: ON after any off outside CG100+ opens it */
     int fx = off_fx() << 16;
-    int mode = !(ids & 2) || !os_extras ? -1 : v == ST_CASIO ? (restart ? 2 : -1) : v == ST_OFF ? 0
+    /* LOCK: Casio's own off then: with a password every off restarts the OS, and only that off keeps
+       Casio's lists and variables through it (the emulator, 02.00: Statistics' List 1 was empty after
+       the other). The extras off: likewise */
+    if(!os_extras || lock_exists()) v = ST_CASIO;
+    int mode = !(ids & 2) ? -1 : v == ST_CASIO ? (restart ? 2 : -1) : v == ST_OFF ? 0
              : v == ST_CG && !fx ? 1 : v == ST_SCREEN ? 4 : v == ST_NAME && !fx ? 5 : 3 | fx;
     if(restart) mode |= 0x100;
     bool want = mode >= 0 || start;

@@ -42,7 +42,7 @@ def check(name, ok, info=''):
 
 def env_for(extra):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update(SIM_APP='os', SIM_RAD='1', SIM_LOWER='0')
+    e.update(SIM_APP='os', SIM_RAD='1', SIM_LOWER='0', SIM_LINES='1')
     e.update(extra)
     return e
 
@@ -101,7 +101,7 @@ OLD = ['Light', 'Dark', 'Casio Unlocked', 'High Contrast', 'Midnight', 'Ocean', 
        'Solarized Light', 'Solarized Dark', 'Mono', 'Mint', 'Femboy', 'Arctic', 'Grape', 'Coffee', 'Paper',
        'Neon', 'Lavender', 'Amber', 'Sky', 'Slate', 'OLED']
 NEW = ['Femboy Dark', 'Ember', 'Blueprint', 'Lemon', 'Retro', 'High Contrast Dark',
-       'Gay', 'Gay Dark', 'Syrup',      # (GAYTHEME, SYRUP)
+       'Femboy (Gay)', 'Femboy (Gay) Dark', 'Syrup',      # (GAYTHEME, SYRUP)
        'Trans', 'Trans Dark', 'Lesbian', 'Lesbian Dark', 'Bi', 'Bi Dark', 'Nonbinary', 'Nonbinary Dark', 'Pride', 'Pride Dark',      # (V200PRIDE)
        r'Great Sage by \xe8\x80\xe8\x81']      # (GREATSAGE)
 SAGE = NEW[-1]
@@ -123,7 +123,7 @@ for n in NEW:
     check('%s is well apart from every other palette (page, ink, bar, lit row, accent)' % n, d >= 40, '%.1f' % d)
 FD = 'Femboy Dark' if 'Femboy Dark' in PAL else 'Femboy'       # (THEME_SIM=main's: none)
 check('Femboy Dark has Femboy\'s extras', FD in NEW and PAL[FD]['ex'] and PAL['Femboy']['ex'])
-check('only the LGBTQ+ themes, Syrup and Great Sage have extras', [n for n in ORDER if PAL[n]['ex']] == ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark'] + NEW[8:])
+check('only the LGBTQ+ themes, Syrup and Great Sage have extras', [n for n in ORDER if PAL[n]['ex']] == ['Femboy', 'Femboy Dark', 'Femboy (Gay)', 'Femboy (Gay) Dark'] + NEW[8:])
 fd = PAL[FD]
 check('Femboy Dark: a near-black page', lum(rgb(fd['bg'])) < 0.01, '%.4f' % lum(rgb(fd['bg'])))
 for a, b in (('ink', 'bg'), ('bar_ink', 'bar'), ('sel_ink', 'sel'), ('accent', 'bg'), ('muted', 'bg')):
@@ -139,7 +139,7 @@ for n in NEW:
 light_home, _ = run(['wait=100'])
 barpx = np.all(light_home == 0, axis=2)               # the bar's own black in Light
 barpx[22:] = False
-for n in ('Femboy', FD, 'Gay', 'Gay Dark', 'Syrup'):
+for n in ('Femboy', FD, 'Femboy (Gay)', 'Femboy (Gay) Dark', 'Syrup'):
     im, _ = run(['wait=100'], {'SIM_THEME': str(IDX[n])})
     # (as an eye sees it: the bar's colour down each column, then 4 columns at a time; a 565 band's edge is
     # a step of a whole 565 level, 8 in 8 bits, between two blocks; dithered, the blocks climb by a fraction)
@@ -156,13 +156,13 @@ for n in ('Femboy', FD, 'Gay', 'Gay Dark', 'Syrup'):
     check('%s: the bar is a gradient (its ends apart)' % n, len(ends) and np.abs(ends[0] - ends[-1]).max() >= 10,
           (ends[0].round().tolist(), ends[-1].round().tolist()) if len(ends) else '')
 fdh, _ = run(['wait=100'], {'SIM_THEME': str(IDX[FD])})
-heart = rgb(((0xFF >> 3) << 11) | ((0xB0 >> 2) << 5) | (0xD8 >> 3))
+heart = rgb(((0xFF >> 3) << 11) | ((0xC8 >> 2) << 5) | (0xE6 >> 3))      # (theme.c fbx: the lighter heart)
 check('Femboy Dark: HOME shows its hearts', (np.all(fdh == heart, axis=2)).sum() >= 10)
 check('Femboy Dark: HOME\'s page is its near-black', (np.all(fdh[60:200] == rgb(fd['bg']), axis=2)).mean() > 0.3)
 
 # --- 3. dimming ------------------------------------------------------------------------------------------
 POPS = {'Calculate Tools': ['1', 'TOOLS'], 'Statistics type': '4 1 EXE 2 EXE 3 EXE NEXTTAB EXE'.split(), 'Catalog': ['1', 'CATALOG'],
-        'Periodic Table Tools': ['SQRT', 'OK', 'TOOLS']}
+        'Periodic Table Tools': ['SQRT', 'TOOLS']}
 LIGHT = {k: run(v)[0] for k, v in POPS.items()}
 
 
@@ -206,7 +206,7 @@ for t, s, im, un in par(dimjob, [(t, s) for t in range(1, len(ORDER)) for s in P
 # --- 4. blue title bars -----------------------------------------------------------------------------------
 BLUE = {'Statistics': '4 1 EXE 2 EXE 3 EXE NEXTTAB'.split(), 'Spreadsheet Stats': ['FRAC', 'NEXTTAB', 'OK']}
 POPBLUE = {'Statistics popup': '4 1 EXE 2 EXE 3 EXE NEXTTAB EXE'.split(),
-           'Graph type popup': 'RIGHT RIGHT RIGHT RIGHT OK XTT SQUARE MINUS 2 EXE SIN XTT EXE NEXTTAB EXE'.split(),
+           'Graph type popup': '5 XTT SQUARE MINUS 2 EXE SIN XTT EXE NEXTTAB EXE'.split(),
            'Spreadsheet Stats popup': ['FRAC', 'NEXTTAB', 'OK', 'TOOLS']}
 LB = {k: run(v)[0] for k, v in list(BLUE.items()) + list(POPBLUE.items())}
 

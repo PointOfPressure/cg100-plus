@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.join(HERE, '..', 'sim', 'build', 'sim')
 LETTER = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 LETTER[' '] = 'DOT'
-MY = 'SQRT DOWN DOWN OK'                                # HOME > Database > My files
+MY = 'CATALOG 7 MINUS OK'                              # HOME's search > My files
 HINT = 'Type a word to search'
 passed = failed = 0
 

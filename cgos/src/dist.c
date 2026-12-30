@@ -23,6 +23,7 @@
    keeps its scales: it stays centred sideways, its x axis keeps its height
    above the bottom edge, and it goes on to the sides, up to row 72 and down
    to the tab bar (or the bottom edge), showing more of the plane. */
+#include "parts.h"
 #include "os.h"
 #include "theme.h"
 #include "lines.h"
@@ -37,6 +38,7 @@
 #include "x_formula.h"
 #include "x_statnotes.h"
 #include "x_eqx.h"
+#include "catalog.h"
 #include "art.h"          /* OPT1: the shared pictures (art.c) */
 #include "settings.h"
 #include "homesearch.h"   /* V110SEARCH */
@@ -301,7 +303,7 @@ static void draw_select(void)
         if(s) { bar(0, y, x1, y + 47, OS_BLACK); theme_sel_rect(FR_X, FR_Y + y, FR_X + x1, FR_Y + y + 47); }
         menu_number(y, 48, i, s);
         if(i >= D_COUNT) {
-            put_text(MENU_X, y + 15, OSF_MENU, s ? OS_WHITE : OS_BLACK, xq_dist_name(i - D_COUNT));
+            put_text(MENU_X, y + 15, OSF_MENU, solve_off() ? OS_OFF_INK(s) : s ? OS_WHITE : OS_BLACK, xq_dist_name(i - D_COUNT));
             xq_dist_icon(i - D_COUNT, at_right(304), y, s);
             continue;
         }
@@ -395,6 +397,7 @@ static void draw_setup(cursor_t const *edit, expr_t const *e)
         bool sel = (i == row), editing = sel && edit;
         if(k == R_EXEC) {
             part(at_right(288), y, &img_dist_execute, 0, sel ? 24 : 0, 92, 24);
+            if(sel) theme_sel_pill(FR_X + at_right(288), FR_Y + y, FR_X + at_right(288) + 92 - 1, FR_Y + y + 24 - 1);
             continue;
         }
         bool inv = sel && !editing;
@@ -466,6 +469,14 @@ static void view_window(void);
 /* Type on a value line; first: the key already pressed, or -1 to edit the
    present value. Returns how far the selection moves: 1 after EXE, OK or
    DOWN, -1 after UP, 0 when the entry was dropped. */
+static bool tools_next;            /* APPFIX: TOOLS ended the typing (+ on): the screen's TOOLS next */
+/* CG100+ (APPFIX): with the + on, CATALOG and VARIABLE work in a value line (flat_type, one line as on
+   the OS) and SETTINGS opens over it; with the + off, Casio's keys (they do nothing while typing) */
+static bool line_type(cursor_t *c, int k, void (*behind)(void))
+{
+    return flat_type(c, k, os_extras ? behind : NULL);
+}
+
 extern bool keypad_num;         /* calc.c */
 bool keypad_num_out(int k);
 static int edit_line_(int kind, int first);
@@ -483,8 +494,10 @@ static int edit_line_(int kind, int first)
     double *v = value_of(kind);
     expr_t *e = m2_new(NULL, 0, false);
     cursor_t c = { e, 0 };
+    line_c = &c;
+    line_e = e;
     if(first >= 0) {
-        flat_type(&c, first, NULL);
+        line_type(&c, first, behind_line);
         if(!os_extras && m2_empty(e)) { m2_free(e); return 0; }      /* V110KEYS (measured): nothing typed, the row stays lit */
     }
     else {
@@ -500,6 +513,8 @@ static int edit_line_(int kind, int first)
         dupdate();
         int k = key_wait();
         if(!os_extras && (k == K_UP || k == K_DOWN)) { flat_type(&c, k, NULL); continue; }      /* V110KEYS (measured): they stay in the line */
+        tools_next = k == K_TOOLS && os_extras;     /* APPFIX: as EXE, then the TOOLS menu */
+        if(tools_next) k = K_EXE;
         if(k == K_EXE || k == K_OK || k == K_DOWN || k == K_UP) {
             if(k != K_EXE && k != K_OK && flat_type(&c, k, NULL)) continue;
             char ascii[160];
@@ -524,7 +539,8 @@ static int edit_line_(int kind, int first)
         if(k == K_HOME) go_home = true;
         if(k == K_BACK || k == K_HOME) break;
         if(k == K_AC) { m2_clear(e); c.e = e; c.pos = 0; continue; }
-        flat_type(&c, k, NULL);
+        if(k == K_SETTINGS && os_extras) { settings_app(SA_DIST, behind_line); continue; }
+        line_type(&c, k, behind_line);
     }
     m2_free(e);
     return move;
@@ -914,6 +930,7 @@ static void axis_label(int x, int y, osfont_t f, char const *t, int clip)
         for(int i = 0; i < tw; i++) px(x + i, y + j, keep[j * 64 + i]);
 }
 
+static bool on_card;            /* EACT3: drawn for an eActivity card */
 static void draw_graph(void)
 {
     dist_t D = params();
@@ -1039,7 +1056,7 @@ static void draw_graph(void)
     }
 
     if(full && axes_mode == 2) {
-        if(yaxis) axis_label(axis - 14, AXIS + 4, OSF_MENU, "O", 0);
+        if(yaxis && !on_card) axis_label(axis - 14, AXIS + 4, OSF_MENU, "O", 0);
         int last = -1000;
         for(int i = 0; i < 200; i++) {
             double g = (first + i) * w.xstep;
@@ -1313,7 +1330,7 @@ static void editor_enter(int first)
         varmenu_whole_frame = false;
         if(m2_empty(e)) { m2_free(e); return; }
     }
-    else if(first >= 0) flat_type(&c, first, NULL);
+    else if(first >= 0) line_type(&c, first, draw_editor);
     else if(erow < n) {
         char t[32];
         num(v[erow], t, sizeof t);
@@ -1345,7 +1362,8 @@ static void editor_enter(int first)
             varmenu_whole_frame = false;
             continue;
         }
-        flat_type(&c, k, NULL);
+        if(k == K_SETTINGS && os_extras) { settings_app(SA_DIST, draw_editor); continue; }
+        line_type(&c, k, draw_editor);          /* APPFIX: CATALOG with the + on */
     }
     ed_e = NULL;
     m2_free(e);
@@ -1377,7 +1395,7 @@ static void list_editor(int l)
             vars_list_resize(ecol, n - 1);
         }
         else if(k == K_OK || k == K_EXE) editor_enter(-1);
-        else if(k == K_VARIABLE || types_something(k)) editor_enter(k);
+        else if(k == K_VARIABLE || types_something(k) || (os_extras && k == K_CATALOG)) editor_enter(k);
     }
 }
 
@@ -1705,6 +1723,7 @@ static void key_setup(int k)
         if(os_extras && (dsel == D_BINOMIAL || dsel == D_GEOMETRIC)) {
             tl[nt] = (popitem_t){ "Least n", NULL, 0 }; il = nt++;
             tl[nt++] = (popitem_t){ "r-th Success", NULL, 0 };
+            if(solve_off()) tl[il].flags = tl[il + 1].flags = POP_OFF;
         }
         if(ns > 2) { tl[nt] = own[2]; ia = nt++; }
         int r = menu("Tools", tl, nt, 0, behind_setup);
@@ -1747,10 +1766,11 @@ static void key_setup(int k)
     else if(kd == R_EXEC && (k == K_OK || k == K_EXE)) execute();
     /* V110AUDITUI (cgemu): SHIFT or ALPHA shows its indicator, the value stays until the next key */
     else if(value_of(kd) && (k == K_SHIFT || k == K_ALPHA)) { keypad_type(&(cursor_t){ NULL, 0 }, k); return; }
-    else if(value_of(kd) && (go || types_something(k))) {
+    else if(value_of(kd) && (go || types_something(k) || (os_extras && field_popup_key(k)))) {
         int move = edit_line(kd, go ? -1 : k);
         if(move > 0 && row < n - 1) row++;
         if(move < 0 && row > 0) row--;
+        if(tools_next) { tools_next = false; if(!go_home) key_setup(K_TOOLS); }
     }
 }
 
@@ -1810,6 +1830,7 @@ static void dist_offer(void)
 
 os_next_t dist_run(void)
 {
+    if(vars_app_stale(VA_APP_DIST)) { inited = false; screen = 0; }       /* EACT1 */
     if(!inited) { init_all(); dist_unpack(); }
     vars_app_hook(dist_pack);
     if(preset >= 0 && preset < D_COUNT) { dsel = preset; xsel = -1; enter_setup(); }
@@ -1895,4 +1916,56 @@ static void dist_unpack(void)
         full = false;
         screen = 2;
     }
+}
+
+//--- EACT3: the distribution on an eActivity card -----------------------------------------
+#include "eact_live.h"
+bool dist_live(livecard_t *l, int view)
+{
+    bool const was_full = full, fs = os_full_screen, names = axis_names;
+    (void)view;
+    os_full_screen = false;
+    screen = 0;
+    init_all();
+    dist_unpack();
+    setup_t const *s = &st[dsel];
+    l->colour = OS_BLACK;
+    if(screen != 2) snprintf(l->why, sizeof l->why, "No result yet");
+    else if(s->list) {
+        int nc = ncols();
+        snprintf(l->text, sizeof l->text, "%s", info[dsel].name);
+        l->kind = LIVE_TABLE;
+        l->ncol = (uint8_t)(nc < LIVE_COLS ? nc : LIVE_COLS);
+        l->n = (int16_t)(ln < LIVE_ROWS ? ln : LIVE_ROWS);
+        l->more = (int16_t)(ln - l->n);
+        for(int c = 0; c < l->ncol; c++) {
+            snprintf(l->head[c], sizeof l->head[c], "%s", c == nc - 1 ? "P" : nc == 2 ? "X" : c ? "Upper" : "Lower");
+            l->ccol[c] = c == nc - 1 ? BLUE : OS_BLACK;
+            for(int r = 0; r < l->n; r++) field_text(cell(r, c), 6, l->cell[r][c], sizeof l->cell[r][c]);
+        }
+    }
+    else {
+        static char const sym[6][3] = { "\x10", "", "\x12", "=", "<", ">" };
+        char a[16], b[16], p[16], z = zmode() ? 'Z' : 'X';
+        full = true;                /* (the numbers under the axis) */
+        axis_names = false;
+        on_card = true;
+        blank();
+        draw_graph();
+        axis_names = names;
+        on_card = false;
+        field_text(vx(s->tail == TAIL_RANGE ? s->lo : s->x), 6, a, sizeof a);
+        field_text(vx(s->hi), 6, b, sizeof b);
+        field_text(prob, 8, p, sizeof p);
+        if(s->tail == TAIL_RANGE) snprintf(l->text, sizeof l->text, "P(%s\x10%c\x10%s)=%s", a, z, b, p);
+        else snprintf(l->text, sizeof l->text, "P(%c%s%s)=%s", z, sym[s->tail], a, p);
+        l->kind = LIVE_PICTURE;
+        l->h = 132;
+        l->y0 = (int16_t)(AXIS + 14 - 132);
+    }
+    full = was_full;
+    os_full_screen = fs;
+    screen = 0;
+    inited = false;                 /* (the app reads its own record again) */
+    return l->kind != LIVE_NONE;
 }

@@ -212,7 +212,7 @@ int py_put(int x, int y, uint16_t c, char const *s, int n)
     return w;
 }
 
-#define WORDS     0x806f6a44u           /* OS 02.20: 293 rows of five words: before, after, where it is listed, label, label in All */
+#define WORDS     os_rom(0x806f6a44u)   /* OS 02.20's place (02.00 has the same table lower: osfont.c); 293 rows of five words: before, after, where it is listed, label, label in All */
 #define WORDS_N   293
 static uint32_t rd32(uint32_t a) { uint8_t const *p = OS_AT(a); return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
 static char const *rd_str(uint32_t a) { return a >= 0x80000000u && a < 0x81ff0000u ? (char const *)OS_AT(a) : ""; }
@@ -224,8 +224,8 @@ static char const *rd_str(uint32_t a) { return a >= 0x80000000u && a < 0x81ff000
 static struct { uint32_t mask; char const *module, *words; } const own[] = {
     { PW_MATH | PW_ALL, NULL, "cbrt() comb(,) degrees() dist(,) factorial() fsum() gcd(,) hypot(,) isclose(,) lcm(,) log10() log2() perm(,) prod() radians() trunc()" },
     { PW_RANDOM | PW_ALL, NULL, "choices() gauss(,) sample(,) shuffle()" },
-    { PW_OS | PW_ALL, "os", ".close() listdir() mkdir() open(,) path.exists() .read() .readline() .readlines() remove() rename(,) rmdir() .write()" },
-    { PW_TIME | PW_ALL, "time", "localtime() sleep() sleep_ms() ticks_diff(,) ticks_ms() time()" },
+    { PW_OS | PW_ALL, "os", ".close() chdir() getcwd() listdir() makedirs() mkdir() open(,) path.exists() .read() .readline() .readlines() remove() rename(,) replace(,) rmdir() stat() walk() .write()" },
+    { PW_TIME | PW_ALL, "time", "asctime() ctime() localtime() monotonic() perf_counter() sleep() sleep_ms() strftime() ticks_diff(,) ticks_ms() time()" },
     { PW_ARRAY, "array", "array(,)" },
     { PW_BINASCII, "binascii", "a2b_base64() b2a_base64() hexlify() unhexlify()" },
     { PW_CMATH, "cmath", "cos() exp() log() phase() polar() rect(,) sin() sqrt()" },
@@ -238,7 +238,7 @@ static struct { uint32_t mask; char const *module, *words; } const own[] = {
     { PW_HEAPQ, "heapq", "heapify() heappop() heappush(,)" },
     { PW_IO, "io", "BytesIO() .getvalue() .seek() StringIO()" },
     { PW_ITERTOOLS, "itertools", "accumulate() chain(,) combinations(,) count() cycle() groupby() islice(,) pairwise() permutations() product(,) repeat() takewhile(,) zip_longest(,)" },
-    { PW_JSON, "json", "dump(,) dumps() load() loads()" },
+    { PW_JSON, "json", "dump(,) dumps() JSONDecodeError load() loads()" },
     { PW_RE, "re", "compile() findall(,) .group() .groups() match(,) search(,) split(,) sub(,,)" },
     { PW_STATISTICS, "statistics", ".cdf() correlation(,) .inv_cdf() linear_regression(,) mean() median() mode() multimode() NormalDist(,) .pdf() pstdev() pvariance() quantiles() stdev() variance()" },
     { PW_STRING, "string", "ascii_letters ascii_lowercase ascii_uppercase capwords() digits punctuation" },
@@ -347,7 +347,8 @@ static int words_n(void)
     static int n = -1;
     if(n < 0) {
         n = 0;
-        if(!memcmp(OS_AT(0x80020020u), "02.20.0000", 10) && !strcmp(rd_str(rd32(WORDS)), "abs(")) n = WORDS_N;
+        uint8_t const *v = OS_AT(0x80020020u);
+        if((!memcmp(v, "02.20.0000", 10) || !memcmp(v, "02.00.0000", 10)) && !strcmp(rd_str(rd32(WORDS)), "abs(")) n = WORDS_N;
     }
     return n;
 }
@@ -362,6 +363,7 @@ static bool rom_word(int i, py_word_t *w)
 char const *py_rom_file(char const *name, int *n)
 {
     uint32_t a = !strcmp(name, "turtle.py") ? 0x80701d8cu : !strcmp(name, "matplotlib\\pyplot.py") || !strcmp(name, "matplotlib/pyplot.py") ? 0x807042a3u : 0;
+    if(a) a = os_rom(a);
     if(!a || !py_words() || memcmp(OS_AT(a), "import casioplot", 16)) return NULL;
     *n = (int)strlen((char const *)OS_AT(a));
     return (char const *)OS_AT(a);

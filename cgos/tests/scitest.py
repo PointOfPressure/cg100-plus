@@ -118,8 +118,8 @@ with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex:
             check('search %r with %s: the sciences in sight' % (w, ('AQA', 'Edexcel')[int(b)]), at < 5 or at <= max(whole + 1, edx), '-> under %d rows; with every word %d, Edexcel\'s %d' % (at, whole, edx))
         a, b = (sim(['SQRT'] + ['DOWN'] * n, SIM_VANILLA='1')[0].stdout for n in (0, 2))
         f = forms[('Chemistry', 'Kc')]
-        for k in (path(f)[:5], path(f)[:-1], path(f), path(f) + ['DOWN', '2', 'EXE']):
-            check('HOME and its icon again: where it was (%d keys)' % len(k), sim(k)[0].stdout == sim(k + ['HOME', 'OK'])[0].stdout)
+        for k in (path(f)[:2], path(f)[:-1], path(f), path(f) + ['DOWN', '2', 'EXE']):
+            check('HOME and Science again: where it was (%d keys)' % len(k), sim(k)[0].stdout == sim(k + ['HOME', 'ALPHA', '9'])[0].stdout)
         # a digit that names no choice, a point, a digit on a Side: said, or done; never ignored
         for n, down, k, ok in (('Rate Equation', 3, '5', True), ('Rate Equation', 3, 'DOT', True), ('Rate Equation', 3, '2', False), ('Titration', 3, '3', True), ('Titration', 3, '2', False), ('EMF, Internal R', 0, '2', True), ('Springs: Hooke\'s Law', 0, '3', True), ('Uniform Field', 0, '1', True), ('Rate Equation', 9, '9', True)):
             log = plain(sim(path(form(n)) + ['DOWN'] * down + [k])[1])
@@ -133,14 +133,14 @@ with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex:
             f = lambda s: re.findall(r'TEXT 900 \d+ (Times.*)', s[s.rfind('\nKEY '):])
             check('%s is %s' % (k, w), f(p) and f(p) == f(q), '-> %s %s' % (f(p), f(q)))
         # the sciences not installed (V200CORE: a file of their own; SIM_NOPART): no search and no menu has them, and nothing else changes
-        look = lambda k, **e: [plain(m) for m in (lambda s: re.findall(r'TEXT 44 \d+ (.*)', s[s.rfind('\nKEY '):]))(sim(k, **e)[1])]
+        look = lambda k, **e: [plain(m) for m in (lambda s: re.findall(r'TEXT 44 (?!45 )\d+ (.*)', s[s.rfind('\nKEY '):]))(sim(k, **e)[1])]       # (the rows: 45 is the title's line)
         word = lambda w: ['CATALOG'] + [LET[c] for c in w]
         off = dict(SIM_NOPART='bio,chem,phys')
         with_, without = look(word('TITRATION')), look(word('TITRATION'), **off)
         check('not installed: the search has none of their forms', len(with_) > 1 and not any('Chemistry' in r or 'Biology' in r or 'Physics' in r for r in without), '-> %s' % without)
         check('not installed: the maths is found as before', look(word('NORMAL'), **off) == look(word('NORMAL')))
         rows = lambda **e: [plain(m) for m in re.findall(r'TEXT \d+ \d+ (.*)', sim(['UP'], **e)[1])]
-        check('not installed: HOME has no icon for them', any('Physics' in r for r in rows()) and not any(s in r for r in rows(**off) for s in ('Chemistry', 'Biology', 'Physics')), '-> %s' % rows(**off))
+        check('not installed: HOME has no icon for them', 'Science' in rows() and not any(s in r.split('Comp ')[0] for r in rows(**off) for s in ('Science', 'Chemistry', 'Biology', 'Physics')), '-> %s' % rows(**off))
         check('not installed: its other rows open as before', sim(['SQRT', 'OK'], **off)[0].stdout == sim(['SQRT', 'OK'])[0].stdout)
         for w in ('KC', 'WORK FUNCTION'):
             r = look(word(w.replace(' ', '')) if ' ' not in w else ['CATALOG'] + ['DOT' if c == ' ' else LET[c] for c in w], **off)

@@ -202,7 +202,7 @@ static int map(int *n)
     uint8_t *h = parts_alloc(HEAD + PAGES_MAX * 4);
     if(!h) return PART_MEMORY;
     t0 = (uint32_t)cu_clock_us();
-    int size = file_pages(GIAC_PART_FILE, h, HEAD, GIAC_PART_HEAD, (uint32_t *)(h + HEAD), PAGES_MAX), why = PART_OK;
+    int size = file_pages(part_path(GIAC_PART_FILE, GIAC_PART_MARK), h, HEAD, GIAC_PART_HEAD, (uint32_t *)(h + HEAD), PAGES_MAX), why = PART_OK;
     if(size < 0) why = size == -1 ? PART_MISSING : PART_DAMAGED;
     else if(size < HEAD || memcmp(h, "CGPARTS\1", 8)) why = PART_DAMAGED;
     else if(memcmp(h + 16, GIAC_PART_MARK, 8)) why = PART_OTHER;

@@ -4829,7 +4829,7 @@ static bool transf_ad(cx f, cx g, int s, cx *a, cx *d)
         if(cas_error || c_is(df, 0) || !isfinite(cas_eval(df, NULL)) || !isfinite(cas_eval(g1, NULL)) || !isfinite(cas_eval(g2, NULL))) { cas_error = e0; continue; }
         double av = cas_eval(c_div(c_sub(g2, g1), df), NULL);
         cx A = 0;
-        for(int q1 = 1; q1 <= 12 && !A; q1++) if(fabs(av * q1 - round(av * q1)) < 1e-9) A = c_rat((int64_t)round(av * q1), q1);
+        for(int q1 = 1; q1 <= 12 && !A; q1++) if(fabs(av * q1) < 9e15 && fabs(av * q1 - round(av * q1)) < 1e-9) A = c_rat((int64_t)round(av * q1), q1);
         if(!A || c_is(A, 0)) return false;
         cx r = cas_simplify(cas_expand(c_sub(g, c_mul(A, f))));
         if(!cas_error && letters_free(r, s)) { *a = A; *d = r; return true; }

@@ -54,7 +54,7 @@ A script can read and write files. They are kept beside your scripts and show in
 | `time` | `time.sleep(0.5)`, `time.ticks_ms()` to time something, `time.localtime()` |
 | `datetime` | dates and the days between them |
 | `re` | search text with a pattern |
-| `json` | save lists and dictionaries as text, and read them back |
+| `json` | save lists and dictionaries as text, and read them back, as on a computer (`dumps`, `loads`, `dump`, `load`) |
 | `string`, `io`, `sys`, `gc`, `errno` | as in Python on a computer |
 
 ### In the language
@@ -65,6 +65,20 @@ A script can read and write files. They are kept beside your scripts and show in
         print(n)                    # 5
     a, *rest = [1, 2, 3]            # rest is [2, 3]
     big = 1_000_000
+
+## Compiled scripts (.mpy)
+
+A script compiled on a computer with MicroPython's `mpy-cross` can be imported, or run from the file list. It does not have
+to be compiled on the calculator, which helps with a long module.
+
+    pip install mpy-cross==1.29.0.post2
+    mpy-cross mine.py                     # makes mine.mpy
+
+- Copy `mine.mpy` to the calculator, next to your scripts. `import mine` finds it. **File > Open** runs it in the Shell: there is no text to edit.
+- No options are needed. Leave out `-march` and `-X emit=native` or `viper`: native code is for another processor, and the file is refused.
+- Any `mpy-cross` from 1.19 on makes the same kind of file (version 6). Use 1.29 if you can: it is the version on the calculator.
+- If `mine.py` is there too, it goes first, as on a computer.
+- The file is checked before it runs. One that is damaged, of another version or with native code gives a `ValueError` that says so.
 
 ## Good to know
 

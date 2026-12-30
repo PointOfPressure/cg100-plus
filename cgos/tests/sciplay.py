@@ -24,7 +24,7 @@ def plain(s):
 
 def sim(keys, **env):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    if list(keys[:3]) == GCSE: e['SIM_BOARD'] = '2'
+    if list(keys[:2]) == GCSE: e['SIM_BOARD'] = '2'
     e.update(SIM_APP='os', SIM_TEXTLOG='1', **env)
     p = subprocess.run([SIM] + keys, capture_output=True, timeout=120, env=e, cwd=scratch.DIR)
     return p, p.stderr.decode('latin-1')
@@ -34,7 +34,7 @@ def load():
     if FORMS: return FORMS
     f = None
     names = []
-    for l in sim(HOME['Chemistry'], SIM_SCIDUMP='1')[1].split('\n'):
+    for l in sim('ALPHA 9 OK'.split(), SIM_SCIDUMP='1')[1].split('\n'):
         t = l.split('\t')
         if t[0] == 'SCI':
             if t[1] not in names: names.append(t[1])
@@ -49,8 +49,9 @@ def form(name, subject=None):
     if not c: sys.exit('no form called %r' % name)
     return c[0]
 
-# the subjects' cells are HOME's last but one (Link), in the list's order; GCSE Maths is there, the last of them, only when it is taken: sim() sets it
-HOME = {s: ['LEFT'] * n + ['OK'] for s, n in (('Biology', 5), ('Chemistry', 4), ('Physics', 3), ('GCSE Maths', 2))}
+# the sciences taken are the Science cell's list, in this order; GCSE Maths has a cell of its own, HOME's last, only when it is taken: sim() sets it
+HOME = {s: ['ALPHA', '9'] + ['DOWN'] * n + ['OK'] for n, s in enumerate(('Biology', 'Chemistry', 'Physics'))}
+HOME['GCSE Maths'] = ['LEFT', 'OK']
 GCSE = HOME['GCSE Maths']
 def path(f): return HOME[f['subject']] + ['DOWN'] * f['g'] + ['OK'] + ['DOWN'] * f['j'] + ['OK']
 def num(s): return [k for c in s.lower() for k in {'-': 'MINUS', '.': 'DOT', 'e': 'EXP10', '/': 'DIV', '*': 'MUL', '+': 'PLUS', '(': 'LPAR', ')': 'RPAR', '^': 'POW', '\u03c0': 'SHIFT 7', ',': 'COMMA', '=': 'SHIFT LPAR', '<': 'TOOLS EXE', '\u2264': 'TOOLS DOWN EXE', '>': 'TOOLS DOWN DOWN EXE', '\u2265': 'TOOLS DOWN DOWN DOWN EXE'}.get(c, c).split()]

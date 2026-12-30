@@ -22,7 +22,10 @@
   its own test without SIM_VANILLA.
 - trigtest.py: trig equations in an interval vs reviewed answers (trigtest_expected.txt; --update after checking by hand).
 - simulttest.py: simultaneous equations vs reviewed answers (simulttest_expected.txt).
-- simanytest.py: Equation > Simultaneous (Any), 2 to 6 equations of any kind: 322 systems with answers from scipy or made round a
+- eqtabletest.py: Graph&Table's Equation rows in the Table (against NumPy), Trace anywhere on them, long ones.
+- ourstest.py: screens CG100+ gained with the password, eActivity, Science, Question's categories and CATALOG, key by key
+  from HOME, so a merge of a newer main can't drop one unseen (`-v`, `SIM_BIN=sim`).
+- simanytest.py: Equation > Simultaneous (Curves), 2 to 6 equations of any kind: 322 systems with answers from scipy or made round a
   known point (simanytest_cases.txt), then the screen from HOME, AC, and the linear ones against Casio's own.
 - ineqtest.py: inequalities vs reviewed answers (ineqtest_expected.txt; --update after checking by hand).
 - inttest.py (SymPy): every integral in inttest_cases.txt must integrate and differentiate back.
@@ -110,7 +113,7 @@
   `SIM_LANG=en|fr|es|it|pt|nl`: CG100+ in that language; `SIM_OSLANG=..`: the language the OS is in;
   `SIM_LANGMISS=file`: every text drawn with no translation is added to the file.
 
-- v200langtexttest.py (V200LANGTEXT): CG100+'s own words in the five languages (`lang/xx.tsv`): nothing cut on any form or search row, no text over
+- v200langtexttest.py (V200LANGTEXT): CG100+'s own words in the six languages (`lang/xx.tsv`; `ONLY=vi`: one of them): nothing cut on any form or search row, no text over
   another on every third route of `crashhunt_routes.txt` (half in Full Screen), no English sentence left there, the numbers in all patterns, the
   characters, the conclusions word for word, search words, the exam's sheets in English with a line that says so. `ROUTES=1`: every route.
 - v210unitstest.py (V210UNITS): units in Calculate. Every factor against scipy.constants and pint (`v210units_ref/factors.txt`), + off against the
@@ -157,11 +160,8 @@
   standard deviation against Python's, no other board's words, the notes' numbers and headings
 - v210gcsenotestest.py (V210GCSENOTES): how the notes of the GCSE sciences are written: a cross is a mistake and no advice, no "!" and capitals for emphasis, tables as wide as
   their heads, no word wider than its box, practicals with their own specification's number, what is on the equation sheet; drawings that were wrong once; the search on HOME
-- v210textest.py (V210TEX): maths in TeX's letters on the pages that are read: every form of docs/NOTES.md and every formula of the notes, TeX's spaces, sizes and the base
-  line, Bold Maths, contrast in every theme, off and without its part Casio's letters, the font's licence. `SIM_TEXLOG=1` prints what `tex.c` set and how large
-- v210signstest.py (V210SIGNS): signs and code on the pages that are read: the letters were made from mkchars.py as it is now, every character of the notes, Help and the
-  subjects has one, a sign's strokes are as thick as a letter's and on the middle of +, code is nine pixels a letter and as high as before, off, licence. It reads
-  `cgos/src/readfont_*.h`; after a change in tools/mkchars.py run tools/mkreadfont.py twice (its first lines say how)
+- topbartest.py: the top bar as a new CG100+ has it (Light Tint, Hide on Scroll), and a flag theme's stripes on it.
+- tabcolourtest.py: the bar of tabs in a theme: the lit tab is one colour whatever its words, in English and Vietnamese, E-CON5's and Conic Graphs' too.
 - v210notesemutest.py (V210NOTES): the notes on the calculator build in the emulator: the same pages as in the simulator, times (a page of twelve formulas, thin and Bold Maths), HOME and its search with the files and without
 - v210castest.py (V210CAS): CAS pages. 270 sums over all menus against SymPy and mpmath at random points (its path is found in the venv), sums that have no answer,
   the same in another order and without giac, every menu row and example, every line of a Working worked out again, the screens key by key
@@ -424,9 +424,9 @@ separate characters, as builds before TOK1 typed it) gives the same text to the 
 
 - `v200geomboxtest.py`: Geometry with the + on: the first cards, the toolbox, the measurements against sums made here. `v101geomtest.py` has the OS's screens, + off.
 - `menunumtest.py`: a number on a full-screen menu opens its row; past the last row, with Show Option Numbers off, with the + off.
-- `v200fonttest.py`: Smooth Text: the pages that are read in three sizes, [+] [-] and TOOLS, the place kept, every theme's edges, off and without its file;
+- `v200fonttest.py`: the pages that are read in three sizes of CASIO's letters, [+] [-] and TOOLS, the place kept, two colours in every theme, the same words in every size;
 - `v200onbtest.py`: the end of the welcome tour and CG100+ Help: every setting is in the tour or in its list of why not (a new one in neither fails); what the tour changes is what System shows; who sees which page at the start.
-  that menus, lists, forms and results have the same pixels with it on and off. The other suites have it off (run.sh, SIM_SMOOTHTEXT=0).
+  that menus, lists, forms and results have the same pixels in every size.
 - `v200kin173test.py`: HOME behind its search; constants from the search; Question's letters; a number has EXE's animation; every calculation of
   Financial with its cards against the + off (144 random ones); what can be typed there and in Geometry's strip, wrong input, BACK and AC half way.
 - `v200syruptest.py`: the theme Syrup (its colours, bars and the drip, chosen and saved) and Version > TOOLS > Contributors (every name and what they did, scrolling, + off).

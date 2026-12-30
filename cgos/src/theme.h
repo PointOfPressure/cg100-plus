@@ -20,6 +20,7 @@
    saved setting is its index: never reorder). tests/themetest.py checks
    every palette's text pairs (WCAG >= 4.5) and every screen it draws. */
 #pragma once
+#include "cg.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -72,6 +73,8 @@ extern int const theme_count;
 /* the active theme: 0 = Light (Casio's own colours, nothing mapped) */
 extern int theme_cur;
 void theme_set(int t);
+enum { BACK_MEDIUM, BACK_SOFT, BACK_STRONG, BACK_STRENGTHS };
+void theme_back(uint16_t *px, int strength);         /* BACKPIC: the picture behind the page (backpic.c); theme_set takes it away */
 /* V110FILES: Graph Colours (Standard / Colour-blind Safe) as set: after the setting or the theme changes */
 void theme_graph_colours(void);
 bool theme_graph_cb(void);          /* Colour-blind Safe is on */
@@ -104,7 +107,9 @@ void theme_row(uint16_t *dst, uint16_t const *src, int x0, int n, int y);
 void theme_frame(void);
 /* V220TOPBAR: the same with no theme too: the row as the panel has it (the see-through bar); a page's row, wherever it is shown */
 void theme_shown(uint16_t *dst, uint16_t const *src, int x0, int n, int y);
-void theme_page_row(uint16_t *dst, uint16_t const *src, int a, int b, bool lit);
+void theme_page_row(uint16_t *dst, uint16_t const *src, int a, int b, bool lit, int x0, int y);
+bool theme_flag_row(int y);         /* a flag's stripes are on this row of the status bar */
+bool theme_backed(void);            /* a background picture is shown */
 int theme_bar_mix(uint16_t *dst, uint16_t const *src, uint16_t const *under, int i, int e, uint16_t bar, int amount, bool plain);
 bool theme_page_px(uint16_t c, uint16_t *out);
 /* ... and whether VRAM row y was found to be a bar's (tests) */
@@ -133,6 +138,8 @@ void theme_dirty(int y0, int y1);
    - black that stays the ink inside a lit row (the Black swatch) */
 uint16_t theme_dim_colour(void);
 void theme_sel_rect(int x0, int y0, int x1, int y1);
+void theme_sel_pill(int x0, int y0, int x1, int y1);      /* ... a button with round ends (its rows go from their first black pixel to
+   their last); the glide finds it by itself, as in the frames without the call */
 /* THEME2: a box drawn in its own colours, never mapped (the Theme picker's
    preview cards); forgotten with the lit rows (theme_sel_drop: os_clear) */
 void theme_raw_rect(int x0, int y0, int x1, int y1);
@@ -164,10 +171,23 @@ void theme_blue_untag(void);
    bottom), and never taken for the active tab. Forgotten with the lit rows
    (os_clear, popup_dim) and once the screen is no longer dimmed. */
 void theme_popup_rect(int x0, int y0, int x1, int y1);
+void theme_popup_shadow(void);         /* ... the last one told has Casio's shadow (popup_surface) */
 bool theme_popup_at(int x, int y);     /* (tests) */
 /* ... palette t's status bar colour at column i of w (Femboy: its gradient) */
 uint16_t theme_card_bar(int t, int i, int w, int y);    /* (y: the dither's row, V103THEME2) */
 void theme_sel_drop(void);
+/* LOCK: what is known of a screen's rows (lit, bars, a popup's panel), kept while another screen is shown and
+   put back with it */
+#define SEL_MAX 16
+#define RAW_MAX 8
+#define POP_MAX 4
+#define TAB_ROWS 32
+typedef struct {
+    int16_t sel[SEL_MAX][4], raw[RAW_MAX][4], pop[POP_MAX][5], tab[2][TAB_ROWS], blk[4];
+    int v[8];
+    bool b[4], lit[DHEIGHT];
+} theme_marks_t;
+void theme_marks(theme_marks_t *m, bool put);
 uint16_t theme_ink_colour(void);
 /* the graph grid (Casio's cyan lines and dots): in a theme, a quiet mix of
    the palette's cyan and page, so a Cyan graph still stands out from it */
@@ -188,8 +208,11 @@ uint16_t theme_untag(uint16_t c);
      each side, only over the page), blinking as the normal one;
    - pictures and icons on the page: a pastel tint;
    - theme_splash() (main.c, at the start, before HOME): a line in HOME's status
-     bar until the first key (theme_key, from math2d.c's m2_blink_key: every key). */
+     bar until the first key (theme_key, from math2d.c's m2_blink_key: every key);
+   - theme_splash_hold() (home.c): on HOME the line stays through keys, until
+     something is opened. */
 void theme_splash(void);
+void theme_splash_hold(bool on);
 void theme_key(void);
 /* (tests) the splash line's text; theme_fb_plain: the extras that go over the
    frame (hearts, sparkles, the splash, the cursor's colour) left out, so a test

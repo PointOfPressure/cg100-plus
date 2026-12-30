@@ -36,9 +36,9 @@ def lists(log):
     return out
 pool = ThreadPoolExecutor(int(os.environ.get('CG_QUICK_JOBS', 8)))
 
-def sweep(name, start, env, kinds):
+def sweep(name, start, env, kinds, first=''):      # first: keys that open the list from a page of pictures (Question)
     rows = {}
-    for m in re.finditer(r'ROW (\d+)\|([^\n]*)', run(start, **env)):
+    for m in re.finditer(r'ROW (\d+)\|([^\n]*)', run(start + first, **env)):
         i = int(m.group(1))
         if kinds(i): rows.setdefault(i, set()).update(w.lower() for w in re.findall(r'(?<![A-Za-z0-9\x80-\xff])[A-Za-z]{2,}(?![A-Za-z0-9\x80-\xff])', m.group(2).split('  ')[0] + ' ' + m.group(2).split('|', 1)[1]))
     words = sorted({w for s in rows.values() for w in s})
@@ -73,7 +73,7 @@ sweep('HOME, A-level Maths', 'CATALOG', {'SIM_SUBJ': 'maths'}, lambda i: True)
 sweep('HOME, every subject', 'CATALOG', {'SIM_SUBJ': ALL}, lambda i: True)
 sweep('HOME, GCSE', 'CATALOG', {'SIM_SUBJ': 'gcse'}, lambda i: SCI0 <= i < HROW0)
 sweep('Calculate', 'HOME 1 SHIFT CATALOG', {'SIM_SUBJ': 'maths'}, lambda i: i < 0xB000 or i >= 0xE000)
-sweep('Solve a Question', '0', {'SIM_SUBJ': 'maths', 'SIM_HOMEQ': '1'}, lambda i: 0xD000 <= i < 0xE000)
+sweep('Solve a Question', '0', {'SIM_SUBJ': 'maths', 'SIM_HOMEQ': '1'}, lambda i: 0xD000 <= i < 0xE000, ' ' + LET['a'])
 for w in 'tou wel welc onb onbo suv suva lad ladd exit'.split():
     check('HOME: ' + w.upper(), lists(run('CATALOG ' + ' '.join(LET[c] for c in w)))[w][0])
 check('HOME: QZXV has no match', not lists(run('CATALOG ' + ' '.join(LET[c] for c in 'qzxv')))['qzxv'][0])

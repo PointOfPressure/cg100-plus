@@ -17,7 +17,11 @@ int file_delete(char const *name);
 static void old_read(char *name, char *org)
 {
     char b[2 * OWNER_MAX];
-    if(file_read(OLD_FILE, b, sizeof b) != (int)sizeof b) return;
+    bool was = busy_quiet;
+    busy_quiet = true;                  /* (a read nobody asked for: no busy icon, not even the OS's) */
+    int n = file_read(OLD_FILE, b, sizeof b);
+    busy_quiet = was;
+    if(n != (int)sizeof b) return;
     memcpy(name, b, OWNER_MAX);
     memcpy(org, b + OWNER_MAX, OWNER_MAX);
     name[OWNER_MAX - 1] = org[OWNER_MAX - 1] = 0;
@@ -30,7 +34,8 @@ static bool old_write(char const *name, char const *org)
     strncpy(b, name, OWNER_MAX - 1);
     strncpy(b + OWNER_MAX, org, OWNER_MAX - 1);
     if(file_read(OLD_FILE, got, sizeof got) == (int)sizeof got && !memcmp(got, b, sizeof b)) return true;
-    return file_write(OLD_FILE, b, sizeof b) >= 0;
+    file_write(OLD_FILE, b, sizeof b);
+    return file_read(OLD_FILE, got, sizeof got) == (int)sizeof got && !memcmp(got, b, sizeof b);
 }
 
 #ifdef M2_HOST

@@ -19,7 +19,7 @@ FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 def shot(sim, theme, text=NOTE):
     L.SIM = sim
-    r = L.run('SQRT DOWN DOWN OK OK', 0, theme, files={'My files/My note.txt': text.encode()})
+    r = L.run('HOME CATALOG 7 MINUS EXE OK', 0, theme, files={'My files/My note.txt': text.encode()})
     return Image.open(io.BytesIO(r.raw)).convert('RGB')
 
 
@@ -80,7 +80,7 @@ def main():
     tab, fiche = 'Élève;Größe;O₂ ⇌\nZoé;1,5 µm;½\nŁukasz;2 kΩ;ℝ\nŞule;−3 °C;x²\n', '## Énergie\n$λ = h/(mv)$\n$E = ½mv²$\n$x ≤ √(μ/ε)$\n'
     py = '# été, λ, 漢\nprint("λ = 5 µm, é, O₂")\nprint("⇌ ½ ℝ żółw 😀")\n'
     F = {'My files/Élève.csv': tab.encode(), 'My files/Fiche.md': fiche.encode(), 'module.py': py.encode(), 'Été.txt': NOTE.encode()}
-    keys = ('SQRT DOWN DOWN OK', 'SQRT DOWN DOWN OK OK', 'SQRT DOWN DOWN OK DOWN OK', 'POW', 'POW TOOLS 4')
+    keys = ('HOME CATALOG 7 MINUS EXE', 'HOME CATALOG 7 MINUS EXE OK', 'HOME CATALOG 7 MINUS EXE DOWN OK', 'POW', 'POW TOOLS 4')
     im = Image.new('RGB', (2 * 402 + 6, 6 * 230 + 4), (60, 60, 60))
     for i, sim in enumerate((sys.argv[1], now)):
         L.SIM = sim

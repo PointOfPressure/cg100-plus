@@ -2,8 +2,10 @@
 """V200PRIDE: the section LGBTQ+ of the Theme picker and the five flags' themes (Trans, Lesbian, Bi, Nonbinary, Pride, each light and dark).
 1. the palettes: numbers 32 to 41, after every older one (a saved theme keeps its number); every text pair at 4.5, the lit row, the
    icons' hues and the graph colours at 3; the colour-blind-safe graph colours at 2.5, as every theme's;
-2. the bars: the text at 4.5 on every colour of the gradient; the flag's own stripes in order on the edge; the mark at the end is
-   the only thing over the frame, on the bar alone, and gone with a screen's own things there;
+2. the bars: one colour each, nothing blended, the text at 4.5 on it; the flag's own stripes, whole, in order and
+   of the flag's colours alone, on two rows of the status bar's edge; the mark at the end is the only thing over the frame, on the
+   bar alone, and gone with a screen's own things there. Nonbinary's two have no stripes on the edge: the
+   screen itself is the flag, top to bottom yellow, white, purple, black: the status bar, the page, the lit row, the bar at the bottom;
 3. the section: one row over Syrup; OK, EXE and RIGHT open it, its themes in order, each shown at once; OK keeps, BACK and LEFT come back
    to its row with the theme as it was; it has the check, and the picker opens inside, with a theme of it in use;
 4. HOME's search: every theme by name, the section by PRIDE, LGBT, LGBTQ, RAINBOW; BI, TRANS, GAY push no tool off the top;
@@ -60,7 +62,7 @@ FLAGS = {'Trans': (0x5BCEFA, 0xF5A9B8, 0xFFFFFF, 0xF5A9B8, 0x5BCEFA), 'Lesbian':
          'Bi': (0xD60270, 0xD60270, 0x9B4F96, 0x0038A8, 0x0038A8), 'Nonbinary': (0xFCF434, 0xFFFFFF, 0x9C59D1, 0x2C2C2C),
          'Pride': (0xE40303, 0xFF8C00, 0xFFED00, 0x008026, 0x24408E, 0x732982)}
 NEW = [n + d for n in FLAGS for d in ('', ' Dark')]
-FOUR = ['Femboy', 'Femboy Dark', 'Gay', 'Gay Dark']
+FOUR = ['Femboy', 'Femboy Dark', 'Femboy (Gay)', 'Femboy (Gay) Dark']
 SECTION = FOUR + NEW
 
 #--- 1. the palettes
@@ -82,7 +84,7 @@ for n in NEW:
 SCREENS = ['', 'OK 1 PLUS 2 EXE', 'TAN', '4 1 EXE 2 EXE NEXTTAB', 'SQRT OK', 'FRAC']
 lightf = dict(zip(SCREENS, par(lambda k: run(k)[0], SCREENS)))
 J = [(n, k) for n in NEW for k in SCREENS]
-MARK = {}
+MARK, EDGE = {}, (21, 22)
 for (n, k), (a, b) in zip(J, par(lambda j: (run(j[1], SIM_THEME=j[0])[0], run(j[1], SIM_THEME=j[0], SIM_FBPLAIN='1')[0]), J)):
     d = (a != b).any(axis=-1)
     ys, xs = np.nonzero(d)
@@ -97,16 +99,32 @@ for n in NEW:
     check(n + ': the mark can be seen', d.any() and np.median([cr(a[y, x], b[y, x]) for y, x in zip(ys, xs)]) >= 3)
     top, L = a[1:20], lightf['OK 1 PLUS 2 EXE']
     black = top[(L[1:20] == 0).all(axis=-1) & ~d[1:20]]
-    worst = min(cr(c, ink) for c in np.unique(black, axis=0))
-    check(n + ': text on every colour of the bar at 4.5', worst >= 4.45, worst)
+    cols = np.unique(black, axis=0)
+    check(n + ': the bar is one colour, the palette\'s', len(cols) == 1 and (cols[0] == rgb(P[n]['bar'])).all(), cols[:6])
+    check(n + ': text on the bar at 4.5', min(cr(c, ink) for c in cols) >= 4.45)
     F = [c8(c) for c in FLAGS[n.replace(' Dark', '')]]
-    edge = MARK[n, 'TAN'][0][22]
-    if n in ('Trans', 'Nonbinary'):         # (pastel bars: a thin line instead)
-        check(n + ': a line parts the pale bar from the page', cr(edge[100], rgb(P[n]['bg'])) >= 3)
-    else:
-        at = [edge[int((i + .5) * 384 / len(F))] for i in range(len(F))]
-        check(n + ': the flag in order on the bar\'s edge', all((x == y).all() for x, y in zip(at, F)), at)
-check('ten looks: no two bars alike', len({tuple(MARK[n, ''][0][3, ::40].ravel()) for n in NEW}) == 10)
+    if n.startswith('Nonbinary'): continue
+    for k in SCREENS:
+        im = MARK[n, k][0]
+        want = np.array([F[min(x * len(F) // 384, len(F) - 1)] for x in range(384)])
+        bad = [(y, int(x)) for y in EDGE for x in np.nonzero((im[y] != want).any(axis=-1))[0] if min(x * len(F) % 384, 384 - x * len(F) % 384) >= len(F)]
+        check('%s / %s: the flag whole on the status bar\'s edge' % (n, k or 'HOME'), not bad, bad[:8])
+        check('%s / %s: ... and only there' % (n, k or 'HOME'), (im[EDGE[0] - 1] == rgb(P[n]['bar'])).all(axis=-1).mean() > .6, im[EDGE[0] - 1, ::16][:4])      # (the bar's own signs are on that row too)
+check('ten looks: no two alike, bar and page', len({tuple(MARK[n, ''][0][3, ::40].ravel()) + tuple(MARK[n, ''][0][200, 380]) for n in NEW}) == 10)
+for n in ('Nonbinary', 'Nonbinary Dark'):       # (the flag stack)
+    for k in SCREENS:
+        im = MARK[n, k][0]
+        check('%s / %s: no stripes on the edge' % (n, k or 'HOME'), (im[22, :300] == rgb(P[n]['bar'])).all(axis=-1).mean() > .9, im[22, ::40])
+    im = MARK[n, '4 1 EXE 2 EXE NEXTTAB'][0]      # Statistics, its second tab: a tab bar at the bottom, a lit cell
+    first = {}
+    for c, name in ((rgb(P[n]['bar']), 'yellow'), (rgb(P[n]['bg']), 'the page'), (rgb(P[n]['sel']), 'purple')):
+        hit = np.nonzero(eq(im, c).sum(axis=1) >= 40)[0]
+        first[name] = int(hit[0]) if len(hit) else -1
+    low = im[204:].reshape(-1, 3)
+    v, c = np.unique(low, axis=0, return_counts=True)
+    dark = v[c.argmax()]
+    check(n + ': yellow, the page and purple are there, from the top down', 0 <= first['yellow'] < first['the page'], first)
+    check(n + ': the bar at the bottom is the flag\'s black, not the yellow; white on it at 4.5', cr(dark, [255] * 3) >= 4.5 and dark.max() < 0x50, dark)
 
 #--- 3. the section
 T = 'TAN DOWN DOWN DOWN DOWN OK DOWN OK '
@@ -150,7 +168,7 @@ check('TOOLS on its row: Theme Files alone', 'Theme Files' in t and 'Copy and Ed
 #--- 4. search
 LET = dict(zip('abcdefghijklmnopqrstuvwxyz ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0 DOT'.split()))
 def find(w, k=''):
-    im, t, c = run('CATALOG ' + ' '.join(LET[c] for c in w) + ' ' + k)
+    im, t, c = run('CATALOG ' + ' '.join(LET[c] for c in w if c not in '()') + ' ' + k)
     return im, [x.split('  ')[0] for x in t if not x.startswith('Search: ')], c
 def is_open(n, im, t): n = 'Femboy' if n == 'Pride' else n; return t[:1] == ['LGBTQ+'] and n in t and (bg(im) == rgb(P[n]['bg'])).all()     # (PRIDE is the section's name first)
 for n, (im, t, _), (im2, t2, _) in zip(SECTION, par(lambda n: find(n.lower()), SECTION), par(lambda n: find(n.lower() + ' theme', 'EXE'), SECTION)):

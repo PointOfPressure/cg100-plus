@@ -161,7 +161,7 @@ static int put(int x, int y, osfont_t f, uint16_t c, char const *s) { return os_
 /* The cells, the row numbers and the file's name: the small maths font, 12 pixels a character
    (Casio-coded: a lead byte 0x7F, 0xE5-0xE7, 0xF7 or 0xF9 and the next are one character) */
 #define SMALL_ADV 12
-static bool lead(int b) { return b == 0x7F || (b >= 0xE5 && b <= 0xE7) || b == 0xF7 || b == 0xF9; }
+static bool lead(int b) { return b == 0x7F || (b >= 0xE5 && b <= 0xE7) || b == 0xF7 || b == 0xF9 || b == 0xE9; }
 static int small_len(char const *s)
 {
     int n = 0;

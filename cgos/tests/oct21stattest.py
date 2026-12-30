@@ -96,7 +96,7 @@ for q, w in (('coding', 'Mean, SD, Outliers'), ('interpolation', 'Mean, SD, Outl
     t = rows(q)
     check('HOME, "%s"' % q, any(x.startswith(w) for x in t[:2]), t)
 #--- the Large Data Set page: wind (Oct21 Q3d)
-t = ' '.join(x for f in run('DOWN DOWN DOWN EXE UP EXE EXE'.split() + ['DOWN'] * 60, 1, SIM_APP='db')['frames'] for _, _, x in f)
+t = ' '.join(x for f in run(['HOME', 'CATALOG'] + word('windspeed') + ['EXE'] + ['DOWN'] * 60, 1)['frames'] for _, _, x in f)
 for s in ('where it blows from', 'Round high pressure it goes', 'Dorset, south coast'): check('Large Data Set: ' + s, s in t, t[-300:])
 #--- AQA: only the named events are new
 t = ' '.join(x for f in run(ask('venn diagram', 'Venn Diagram', 11, ['s,e,g', 1, '0.36', '0.09', '0.08', '0.1', '0.12', '0.05', '0', '0.2'], (10, 3), 0) + ['DOWN'] * 20, 0)['frames'] for _, _, x in f)

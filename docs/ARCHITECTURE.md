@@ -19,18 +19,28 @@ drawing, search, settings. A part is a subject or an app that is opened now and 
 | `CGCS.CGP` | Computer Science (AQA 7517), and Base-N's TOOLS | |
 | `CGDISC.CGP` | Discrete (AQA Further Maths 7367, and what Edexcel's and OCR's Decision ask beyond it) in Solve a Question | `CGCS.CGP` |
 | `CGAPPS.CGP` | The Geometry and Financial apps | |
-| `CGFONT.CGP` | Smooth Text: the letters of what is read, in three sizes (`readtext.h`). Each size is a pack, only the one in use is in RAM. `rfc` has the letters of code in notes, one size. And its maths, in TeX's letters (`tex.h`): `tex` has what sets it and the three smaller sets of letters, `texm` and `texl` the larger. Without it Casio's letters | |
-| `CGDOCS.CGP` | Documents: notes of My files with lines that are worked out (docs/documents.md) | equations, CAS pages and pages that check working: `CGMATHS.CGP` |
+| `CGDOCS.CGP` | Documents: notes of My files with lines that are worked out (docs/documents.md), and the lists of Display Settings > Background and Picture Level (`backpick.c`) | equations, CAS pages and pages that check working: `CGMATHS.CGP` |
 | `CGCAS.CGP` | CAS: what works a line out with giac, the menus by task, all commands, Working for matrices and Laplace (`cw_*.c`, docs/documents.md) | the app's screen is Calculate's (`calc.c`, `cas_on`); a CAS page is `CGDOCS.CGP`; fallback `CGMATHS.CGP`; exact answers beyond Calculate's: `CGGIAC.CGP` |
 | `CGDIFF.CGP` | Slope Field, Phase Plane: differential equations drawn (`de*.c`), from Equation and the search | `CGMATHS.CGP` |
 | `CGUNITS.CGP` | Units in Calculate: their arithmetic, lists, conversions (`units.c`; the letters' and Ans's units and what a line needs to know of them are `unit.c`, in the core) | |
 | `CGNOTES.CGP` | What draws, lists and searches the subjects' notes (docs/NOTES.md). In every installation: `"required": true` | |
 | `CGNMATHS.CGP`, `CGNFURTH.CGP`, `CGNBIO.CGP`, `CGNCHEM.CGP`, `CGNPHYS.CGP`, `CGNCS.CGP`, `CGNGCSE.CGP`, `CGNGBIO.CGP`, `CGNGCHEM.CGP`, `CGNGPHYS.CGP` | A subject's notes; no code in them. `./build.sh cgos` makes one of each folder of `cgos/notes/` that has topics (`tools/notes-files.py`; docs/NOTES.md, "The files"), and an installer sends it with its subject | `CGNOTES.CGP` |
+| `.CGVN.CGP` | Vietnam's school science and maths, grades 9 to 12, while the language is Tiếng Việt (`vnsch.c`; the text: `cgos/vn/*.txt`, packed by `tools/mkvn.py`) | |
+| `.CGECON.CGP` | The E-CON5 app: sensors on an ESP32-C3 on the 3-pin port (docs/ECON5.md) | |
 | `CGTEST.CGP` | System > Version > TOOLS > Self-test (what every start needs of it is in the core: `strun.c`) | |
 | `CGSHOW.CGP` | Show Me: the lessons and what plays them (docs/LESSONS.md; what every start needs of it is in the core: `strun.c`) | |
 | `CGPRACT.CGP` | Practise: questions with new numbers each time, a verdict on the answer, the Working (docs/PRACTISE.md) | what it asks about: the sciences' parts, `CGMATHS.CGP` |
 | `CGGIAC.CGP` | giac: exact answers for what CG100+'s own maths can't do. 3 MB, so only with the 15 MB storage unlock | `CGMATHS.CGP` |
-| `CGLANGFR.CGP`, `CGLANGES.CGP`, `CGLANGPT.CGP`, `CGLANGIT.CGP`, `CGLANGNL.CGP` | CG100+'s own words in one language; no code in them ("Languages", below) | |
+| `CGLANGFR.CGP`, `CGLANGES.CGP`, `CGLANGPT.CGP`, `CGLANGIT.CGP`, `CGLANGNL.CGP`, `CGLANGVI.CGP` | CG100+'s own words in one language; no code in them ("Languages", below) | |
+
+**Names.** On the calculator a part is `.CGMATHS.CGP`, with a dot, so Memory's Hide Hidden Files hides it; the tables here leave the dot
+out. Every file CG100+ reads this way (parts, languages, notes, giac, eActivity's `.CGEACT.CGP`) may still have its old name without the dot:
+`part_path` (`parts.c`) takes, of the two, the one with the right mark at 0x10, else whichever is there. On a computer these files are hidden too,
+and a shell's `*.CGP` does not match them.
+
+**When a file is missing** (+ on), what needs it is grey: HOME's cells of Casio's apps (`CGCASIO.CGP`), Python, Financial, Geometry, Question and CAS, the rows of
+the Tools menus and of Equation and Distribution that open Question's solver, and Background in System > CG100+. Pressing one says why. Subject
+cells, searches and the Catalog leave it out. HOME looks for the files again after Memory and after a computer.
 
 There is **one build**. People differ only in which parts are on their calculator (below), and in the subjects they take. giac is a part too, but
 not made like the others: "giac", below.
@@ -50,22 +60,22 @@ lesson's CG100+ has all its files in memory, so nothing of the student's can cha
 `cgos/lessons/` (docs/LESSONS.md); every build plays all of them and stops if one doesn't get to its answer.
 `SIM_SHOW=number[,turn] cgos/sim/build/sim PLAY` plays one (`PLAY=3 EXE LEFT`: three keys, then the student's).
 
-## Maths that is read, and maths that is worked with
-
-One tree (`expr_t`, `math2d.h`), two ways to draw it:
-
-- `math2d.c`: as Casio's OS does, pixel for pixel: Calculate, every app, forms, lists, Show Working. It has a cursor, and is in the core.
-- `tex.c` (V210TEX): as TeX does, in Computer Modern: a note's page and drawings, My files. A page says so with `M2_TEX(rt_maths())` round its layout and round its drawing;
-  `m2_measure`, `m2_draw` and `m2_x_of` then ask `tex.c` first. What it can't do (no memory, a sign it doesn't know) is drawn by `math2d.c` as a whole. One pass makes a
-  list of letters and lines and how large it is: nothing is measured twice.
-
-The letters are made by `tools/mktexfont.py` from the AMS's fonts (it says where they are from): five sets, each letter moved to whole rows so that its foot and its
-middle are sharp. Bold Maths thickens them while drawing: a second set would be 93 KB. `tests/v210textest.py` looks at all of it. A new form of maths needs both files.
-
 ## Languages
 
 The language is the OS's own setting. Every text goes through `os_text()`, which asks `lang.c` for its translation: Casio's own word from the
 OS's tables in flash if there is one, else CG100+'s from `CGLANGxx.CGP` (`lang_own.c`), else the English. In English nothing is looked up.
+
+Vietnamese is the one language the OS has not: it is chosen in System > Language only (`LANG_VI`, past `LANG_OS_COUNT`), nothing is written to the
+OS's setting, and every word comes from `CGLANGVI.CGP`: CASIO's menus, settings and messages, and all the subjects' own pages (25,000 lines).
+`langpack.py --check` does not ask for a new text in it. Its letters are bytes E9 80 up (`tools/vichars.py`, `tools/mkchars.py`): the
+calculator's own plain letter with marks of ours drawn over it at run time (`osfont.c`, `vi_rows`; in formulas `os_vi_rows` from `math2d.c`).
+The two 11-row fonts have no room, so there they are plain letters.
+
+One English word is often two in Vietnamese (`Degree` of an angle, of a polynomial). Two kinds of line in `vi.tsv` say which:
+- `Degree (@equation)`: what the word is in that app or subject only (`sense()` in `lang_own.c` has the names: calc, equation, stat ... physics,
+  computing, gcse; `@set`, `@cat` and `@home` for Settings, the CATALOG and HOME). The plain line is what it is everywhere else.
+- `(element 26)`: the two lines of an element in the Periodic Table, for a language CASIO's table has no names in.
+School words follow the 2018 textbooks: element names in English spelling, `hệ số góc`, `vectơ`, `căn bậc hai`. Physical keys keep their names.
 
 The sources are `cgos/lang/`: `fr.tsv` ... (a line: the English text, a tab, the translation), `extra.txt` (English texts that are put together from
 pieces, so `tools/langlist.py` can't see them in the code), `same.txt` (texts that stay as they are in every language), `words.tsv` (what people type in a
@@ -80,7 +90,19 @@ A new English text needs a line in each of the five files, or in `same.txt`: `to
 - `LANG_RAW("x")` around a text that is the same in every language; `os_text_raw()` draws without looking anything up.
 - Never split a translated text at `'\n'` or `'\t'` with `strchr()`: Casio's é is E6 0A and its è E6 09. `lang_break()` finds a real line end.
 - The exam's own sheets (the booklet, Must Know, the Large Data Set) stay in English, with a line that says so.
-`tests/v200langtexttest.py` draws the screens in the five languages: nothing cut, nothing left in English, the numbers of the English.
+- A text is looked up whole, then wrapped. A piece of a sentence is in no table, so code that cuts the English first shows English in every language
+  (the sciences' notes did). A pattern's `%s` never runs over a line's end.
+- In Computer Science a table's cell with no `%` in it is a word of ours and is translated; what comes through a `%` is the student's.
+
+`tests/v200langtexttest.py` draws the screens in the six languages (`ONLY=vi`: one of them): nothing cut, nothing left in English, the numbers of the
+English. To see what is left on any keys: `SIM_LANG=vi SIM_LANGMISS=file` writes each text drawn that has no translation.
+
+## Vietnamese mode
+
+With the language set to Tiếng Việt (`vn_mode()`, `lang.h`): HOME's Science and Maths ("Toán", GCSE Maths's cell) open Vietnam's school pages of grades 9 to 12
+(`.CGVN.CGP`), with the English exam's screens in the last row of the grades; the Periodic Table gives the school book's atomic masses (whole, chlorine 35.5) and each
+element's valency; Computer Science is "Tin học HSG" (its title only, so far). The pages are text in `cgos/vn/*.txt`: after a change run `tools/mkvn.py` and commit
+`src/vnsch_data.h` too (`tests/vnschtest.py` checks that). They are read on the sciences' reading screen, in Casio's letters. Searches don't look in them.
 
 ## Adding a subject or a big app: how to add one
 
@@ -128,6 +150,8 @@ until the script ends.
 | Discrete | Computer Science's screens (`cs_run_for`: it hands over its topics for the length of the call) | no Further: Discrete |
 | Slope Field | the symbolic maths (it reads the equations and solves the exact ones) | no row for it in Equation's Differential Equation, none in the search |
 | Geometry, Financial | the core only | the app says so; its rows are in no search |
+| Prob Sim | the core only | the app says so |
+| E-CON5 | the core only | the app says so |
 
 An AQA A-level student needs the core and A-level Maths. Further Maths, the sciences, Computer Science, GCSE and Python are choices. **The default is all of them:**
 nobody loses what CG100+ 1.0 had. Edexcel's A-level Maths shares its code with AQA's (one solver, one table), so it isn't a file of its own.
@@ -242,6 +266,7 @@ was linked into a second build of CG100+, for calculators with the 15 MB storage
 `cgos/giac/giac.ld`. The two meet in one small header, `cgos/giac/giac_part.h`: a table of functions on each side (start, eval, halt; memory, clock, timer), and a
 mark in the file, `GIACRUN1`, that changes when the header does. So the core is the same bytes whether giac's library was there or not, a core built by GitHub works with
 a file built elsewhere, and an update of CG100+ needn't send 3 MB again.
+In this tree `./build.sh cgos` leaves the file out, also when giac's library is there; `CG_WITH_GIAC=1 ./build.sh cgos` builds it (docs/DEVELOPING.md).
 
 **Its pages are mapped for one call and no longer.** The OS moves files whenever storage is written, also by itself, and running a page that has moved would run
 whatever lies there now. There are too many writers to keep a list of (Python, the variables, My Files, the cable), so there is none. Before each sum
@@ -366,9 +391,14 @@ bytes each way: 0xC0 how much waits (never more than 4096) and how much may come
 
 1. The calculator asks who is there: `16 "CAL00"` and a check sum. The computer answers `06`, five characters (its version, 02001 say), a check sum. Without an answer
    there is never a picture; it is asked again every 5.5 s.
-2. A picture is `0B "TYPZ2"`, the length of the pixels in eight hexadecimal digits, height 00D8, width 0180, `"1RC2"` (RGB565, the high byte first), 165,888 bytes, a
-   check sum. Every check sum is two hexadecimal digits of minus the sum of all bytes after the first.
-3. The next one when something has changed. Casio's OS waits 450 ms between two and stands still while one goes out; ours needs 150 ms and nobody waits.
+2. A whole picture is `0B "TYPZ2"`, the length of the pixels in eight hexadecimal digits, height 00D8, width 0180, `"1RC2"` (RGB565, the high byte first),
+   165,888 bytes, a check sum. Every check sum is two hexadecimal digits of minus the sum of all bytes after the first.
+3. A rectangle of it is `0B "TYPB1"`, which has where it is too. Only the first picture is whole; from then on what changed goes out, in rectangles.
+4. `"1RC3"` instead of `"1RC2"` is Casio's 8 colours, 4 bits a pixel. A big change that comes soon after another (a list that moves, a game) goes out so, and the
+   whole picture in all its colours once it has been still for 300 ms.
+
+**What limits it** is Casio's program: about 6 ms for each 4096 bytes and 12 ms for each packet, whatever the cable does. A whole picture is 258 ms in all colours and
+79 ms in 8. So fewer bytes and few packets are what makes it smooth: rectangles are joined where that is cheaper, and one is made while the last one goes out.
 
 An answer that starts with 01 (an old program) makes Casio's OS send another kind of picture, four greys; ours sends the one above to everybody.
 
@@ -377,16 +407,45 @@ when, and makes the picture. `cgos/src/usblink.c` has the box and Link.
 
 **The rules:**
 
-1. **The picture is made in the key wait**, 8 rows at a time with a look at the keys between, from the rows the panel gets (`cg_remote_row()`), once the screen has been
-   still for 50 ms. A row that is as the computer has it is not copied; a picture without a new row is not sent. Code that draws and never waits for a key (a script, an
-   animation) has a picture made twice a second.
-2. **One buffer, one picture.** Nothing is changed in it until the computer has all of it.
+1. **The picture is made in the key wait**, 8 rows at a time with a look at the keys between, from the rows the panel gets (`cg_remote_row()`), once the screen has
+   changed. What is new is known by tiles of 16 x 8. Code that draws and never waits for a key (a script, an animation) is looked at ten times a second.
+2. **What goes out is not changed** until the computer has all of it: the first picture has its own buffer, rectangles have two, in turns.
 3. **The interrupt never waits without an end**, and refuses what it does not know. gint's own USB driver is not used: it says it is somebody else, leaves the drive's
    requests without an answer, and starts again after every OS call.
 4. **An OS call leaves the module alone** (`GINT_DRV_SHARED`) and its interrupts are off meanwhile: the computer is told "not now" by the module itself and asks again.
    Saves are not held back, and the computer sees one device all the time.
 5. **A program that is closed** is noticed after 3 s without a command. Then no pictures are made and the key wait sleeps. The next command begins from the beginning.
 6. **Full Screen waits** (`set_full_waits`): 384 x 216 is what Casio's program is known to take, so CG100+ is drawn in that size meanwhile. The saved setting is not touched.
+
+### Our own program
+
+Screen Receiver asks which program is on the computer: **1 Official software** is all of the above, **2 Our software (faster)** is `tools/screenview_pc.py` (3, in Link only, is the other way: the next section). It is the
+same owner of the cable (**screen**) and the same module, but another device: the numbers of our own link, and its messages.
+
+`lib/scrfast.c` is what is said, without any hardware, and `scrfast.h` lists it; `tests/v210viewtest.py` puts it and the computer's program on one wire. `scrusb.c` sends
+it, `cable.c` calls it in the key wait.
+
+1. **The calculator sends when it has something**: nobody asks for each 4096 bytes. A message is up to 16 KB and one is made while the last one goes out.
+2. **Only what changed goes**, pixel for pixel, never fewer colours: the pieces of Screen Receiver (Receive). Rows that moved are found by a number for each row, and moved
+   on the computer.
+3. **At most two pictures are on their way**, each answered with "got". What is drawn meanwhile is in the next.
+4. **All 396 x 224**: Full Screen does not wait.
+
+## Screen Receiver (Receive)
+
+The other way: the computer's screen on the calculator, Link > Screen Receiver > 3 Receive PC screen. Not Casio's: the computer runs `tools/screenrecv_pc.py`. It uses our own
+link (**link** in the table above, opened for as long as the screen is there), so there is no new owner of the cable.
+
+`cgos/src/recvproto.c` is the messages, without hardware, and `recvproto.h` lists them; `tests/v210recvtest.py` puts it and the computer's program on one wire.
+`cgos/src/screenrecv.c` is the screen and the panel. `lib/remote.c` gives it a message it does not know itself (`cg_remote_other()`, weak).
+
+1. **Only what changed is sent**: pixels, a repeated pixel, or "stays as it is". What scrolled is moved on the calculator. When a lot
+   moves it goes as blocks of 4 x 4 pixels with four colours, and is put right once it is still. Only the rows of the panel that were touched are drawn.
+2. **At most two pictures are on their way**, each answered with "ready", and the next is always the newest: a slow moment costs pictures, never delay.
+3. **What went wrong is said**: a picture that made no sense, or that came before the screen was open, is answered with "again", and a whole one follows.
+4. **BACK is looked at while a picture is read**, so it ends at any time.
+
+`tools/screenrecv_pc.py --speed` measures the cable and the calculator. On a Mac `tools/screengrab_mac.swift` takes the pictures (macOS 13 and newer), built by the program the first time.
 
 ## The ways that were compared
 

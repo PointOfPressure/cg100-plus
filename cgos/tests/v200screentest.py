@@ -4,12 +4,13 @@ here from the public descriptions of USB's bulk only drives and from what Casio'
 code: every block is taken apart again.
   - who is on the cable: descriptors, the drive without a medium that an ordinary computer finds, its answers to any command
   - the stream: "who is there" and its answer, the picture's header, sizes and check sum, every pixel
-  - a picture only when something has changed, never one over another, not more often than SCR_GAP_MS
+  - after the first whole picture only rectangles, where something has changed, and what the computer has put together is the screen
+  - a big change that goes on in Casio's 8 colours, all of them again once it is still; how fast that is for Casio's own program, by its times
   - a computer that never answers, reads in odd pieces, stops in the middle, comes back, is plugged in again; 60 random ones
 ui: Link's row and the box in the simulator: start, stop, the cable out, Full Screen waits and comes back, the words
 src: one owner of the cable; ours is stopped before every other use of it, and at power off
     python3 tests/v200screentest.py [-v]"""
-import os, random, re, subprocess, sys, tempfile
+import multiprocessing, os, random, re, subprocess, sys, tempfile
 import scratch
 from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -82,6 +83,9 @@ class Calc:
     def w(self): return [int(x) for x in self.ask('w').split()]
     def ms(self, n): self.ask('t %d' % n)
     def picture(self, n, row=-1): self.ask('p %d %d' % (n, row))
+    def rect(self, x, y, w, h, n): self.ask('r %d %d %d %d %d' % (x, y, w, h, n))
+    def scroll(self, n): self.ask('l %d' % n)
+    def screen(self): return bytes.fromhex(self.ask('f'))
 
 
 def digits(b): return b'%02X' % (-sum(b) & 0xFF)
@@ -97,11 +101,24 @@ def pixels(n, rows=None):
     return bytes(o)
 
 
+def eight(p):
+    """65536 colours as Casio's program shows them in 8: each colour's top bit"""
+    o = bytearray(len(p))
+    for i in range(0, len(p), 2): o[i:i + 2] = ((0xF800 if p[i] & 0x80 else 0) | (0x07E0 if p[i] & 4 else 0) | (0x001F if p[i + 1] & 0x10 else 0)).to_bytes(2, 'big')
+    return bytes(o)
+
+
+NIBBLE = [((0xF800 if n & 8 else 0) | (0x07E0 if n & 4 else 0) | (0x001F if n & 2 else 0)).to_bytes(2, 'big') for n in range(16)]
+BYTE = [NIBBLE[b >> 4] + NIBBLE[b & 15] for b in range(256)]
+
+
 class Receiver:
-    """a computer's program: polls, reads what waits in pieces of its own size, answers the question, puts pictures together"""
+    """a computer's program: polls, reads what waits in pieces of its own size, answers the question, puts pictures together: whole ones, and
+    rectangles into the last one, in whose colours they are. pics: its picture after each packet; packets: (kind, 8 colours, x, y, w, h, bytes)"""
     def __init__(self, c, answer=b'02001', piece=lambda: 4096):
         self.c, self.answer, self.piece = c, answer, piece
         self.buf, self.pics, self.checks, self.bad, self.most = b'', [], 0, [], 0
+        self.packets, self.few, self.pic = [], False, None
 
     def poll(self):
         n, room = self.c.status()
@@ -119,14 +136,35 @@ class Receiver:
                 self.checks += 1
                 if self.answer: self.c.write(b'\x06' + self.answer + digits(self.answer))
             elif self.buf[0] == 0x0B:
-                if len(self.buf) < 26: return
-                h = self.buf[:26]
-                n, hh, ww = int(h[6:14], 16), int(h[14:18], 16), int(h[18:22], 16)
-                if h[1:6] != b'TYPZ2' or h[22:] != b'1RC2' or (ww, hh, n) != (W, H, PIXELS): self.bad.append(('head', h))
-                if len(self.buf) < 28 + n: return
-                p, self.buf = self.buf[:28 + n], self.buf[28 + n:]
+                if len(self.buf) < 30: return
+                kind = self.buf[1:6]
+                head = 26 if kind == b'TYPZ2' else 30
+                h = self.buf[:head]
+                f = [int(h[i:i + 4], 16) for i in range(14, head - (head == 26) * 4, 4)]
+                n = int(h[6:14], 16)
+                if kind == b'TYPZ2':
+                    x, y, hh, ww = 0, 0, f[0], f[1]
+                    few = h[22:] == b'1RC3'
+                    ok = (ww, hh) == (W, H) and h[22:] in (b'1RC2', b'1RC3')
+                else:
+                    x, y, ww, hh = f
+                    few = self.few
+                    ok = kind == b'TYPB1' and self.pic is not None and ww and hh and x + ww <= W and y + hh <= H and not (ww | x) & 1
+                if not ok or n != (ww * hh // 2 if few else ww * hh * 2):
+                    self.bad.append(('head', h))
+                    self.buf = b''
+                    return
+                if len(self.buf) < head + n + 2: return
+                p, self.buf = self.buf[:head + n + 2], self.buf[head + n + 2:]
                 if p[-2:] != digits(p[1:-2]): self.bad.append(('sum', p[-2:], digits(p[1:-2])))
-                self.pics.append(p[26:-2])
+                d = p[head:-2]
+                if few: d = b''.join(BYTE[b] for b in d)
+                if head == 26: self.pic = bytearray(d)
+                else:
+                    for r in range(hh): self.pic[2 * ((y + r) * W + x):2 * ((y + r) * W + x + ww)] = d[2 * ww * r:2 * ww * (r + 1)]
+                self.few = few
+                self.packets.append((kind, few, x, y, ww, hh, len(p)))
+                self.pics.append(bytes(self.pic))
             else:
                 self.bad.append(('stray', self.buf[:16]))
                 self.buf = self.buf[1:]
@@ -200,7 +238,7 @@ c.ms(500)
 check('stream: an answer with a wrong check sum is none', c.status()[0] == 0 and c.w()[1] == 1, c.w())
 c.write(b'\x06' + b'02001' + digits(b'02001'))
 c.ms(32)
-check('stream: answered: the picture at once, 4096 bytes at a time', c.status()[0] == 4096 and c.w()[0] == 26 + PIXELS + 2, c.w())
+check('stream: answered: the picture at once, 4096 bytes at a time', c.status()[0] == 4096 and c.w()[0] == 26 + PIXELS + 2 and c.w()[5] == 1, c.w())
 R = Receiver(c)
 while not R.pics: R.poll()
 check('stream: all of its pixels, header and check sum right', R.pics[0] == pixels(3) and not R.bad, R.bad)
@@ -213,22 +251,79 @@ R.go(500)
 check('stream: the same drawn again: looked at, not sent', len(R.pics) == n0 and c.w()[4] == 2, c.w())
 c.picture(77, 100)
 R.go(500)
-check('stream: one row changed: the picture with it', len(R.pics) == n0 + 1 and R.pics[-1] == pixels(3, {100: 77}) and not R.bad, R.bad)
+check('stream: one row changed: it and the seven with it, no more', len(R.pics) == n0 + 1 and R.pics[-1] == pixels(3, {100: 77}) and not R.bad and R.packets[-1][:6] == (b'TYPB1', False, 0, 96, W, 8), (R.bad, R.packets[-1]))
+c.rect(200, 50, 3, 5, 9)
+n0 = len(R.pics)
+R.go(100)
+check('stream: a small thing: one block of 4096 is enough', len(R.pics) == n0 + 1 and R.pics[-1] == c.screen() and R.packets[-1][6] <= 4096, R.packets[-1])
+c.rect(0, 0, 8, 8, 4); c.rect(376, 208, 8, 8, 5)
+n0 = len(R.pics)
+R.go(100)
+check('stream: two small things far apart: a small packet each', len(R.pics) == n0 + 2 and R.pics[-1] == c.screen() and max(p[6] for p in R.packets[-2:]) <= 4096, R.packets[-2:])
+c.rect(0, 80, 8, 24, 4); c.rect(376, 80, 8, 24, 5)
+n0 = len(R.pics)
+R.go(100)
+check('stream: ... beside each other: the same', len(R.pics) == n0 + 2 and R.pics[-1] == c.screen() and max(p[6] for p in R.packets[-2:]) <= 4096, R.packets[-2:])
 c.picture(5, 0); c.ms(16); c.read(4096); c.picture(9, 0); c.ms(300)
-check('stream: a change while one is on its way waits: that one stays whole', c.w()[5] == 3)
+n1 = c.w()[5]
+R.buf = b''
+c.ms(100)
+check('stream: a change while a rectangle is on its way is made behind it, a third one waits', c.w()[5] == n1, c.w())
 c.end()
 
-c = Calc(); c.ask('u'); R = Receiver(c); R.go(100)
-t = []
-for k in range(1, 200):
-    c.picture(k)
-    was = len(R.pics)
-    R.go(16)
-    if len(R.pics) > was: t.append(k)
-gaps = [16 * (b - a) for a, b in zip(t, t[1:])]
-check('speed: something new every 16 ms, a computer that keeps up: one each 150 ms or a little more, all whole', gaps and min(gaps) >= 144 and max(gaps) <= 192 and not R.bad, (min(gaps), max(gaps), R.bad))
-R.go(400)
-check('speed: ... and the last one is what is on the screen', R.pics[-1] == pixels(199))
+c = Calc(); c.ask('u'); c.picture(4)
+R = Receiver(c)
+while c.w()[0] < PIXELS: R.poll(); c.ms(16)
+for _ in range(5): R.poll()
+c.picture(8); c.ms(100)
+for _ in range(400): R.poll()
+check('stream: a change while the whole picture is on its way: that one is whole and as it was', len(R.pics) == 1 and R.pics[0] == pixels(4) and not R.bad, (len(R.pics), R.bad))
+R.go(1000)
+check('stream: ... and then the change', R.pics[-1] == pixels(8) and not R.bad, R.bad)
+c.end()
+
+
+def casio(change, ms=3000, quiet=0):
+    """Casio's own program: 6 ms for each look and each block of 4096, a look more before each packet (measured, REPORT-screenreceiver-smooth.md).
+    change(c, k) draws something every 16 ms. (packets, times, pictures wrong, all of them right at the end)"""
+    c = Calc(); c.ask('u'); R = Receiver(c); R.go(400)
+    n0, at, t, k, wrong = len(R.pics), 0, [], 0, 0
+    left = 0
+    while at < ms + quiet:
+        if at < ms: change(c, k); k += 1
+        c.ms(16)
+        at += 16
+        left += 16
+        while left >= 6:
+            was = len(R.pics)
+            n = R.poll()
+            left -= 6
+            if len(R.pics) > was:
+                t += [at] * (len(R.pics) - was)
+                left -= 12
+    out = R.packets[n0:], t, R.bad, R.pics[-1] == c.screen(), R.few
+    c.end()
+    return out
+
+
+pk, t, bad, right, few = casio(lambda c, k: c.rect(8 * (k % 40), 40, 12, 16, k + 1), quiet=400)
+check('speed: typing, something small every 16 ms: 30 a second or more, in all colours', len(t) >= 90 and not bad and right and not any(p[1] for p in pk), (len(t), bad, right))
+pk, t, bad, right, few = casio(lambda c, k: c.scroll(8), quiet=800)
+moving = [x for x in t if 1000 <= x < 3000]
+first = next(i for i, p in enumerate(pk) if p[1])
+check('speed: all of it moves: 8 colours, 10 whole ones a second or more', len(moving) >= 20 and not bad and t[first] < 1000 and all(p[1] for p in pk[first:-1]), (len(moving), bad, pk[:6]))
+check('speed: ... once it is still: the whole picture in all its colours', right and not few and pk[-1][:2] == (b'TYPZ2', False), (right, few, pk[-1]))
+pk, t, bad, right, few = casio(lambda c, k: c.picture(k + 1) if k % 60 == 0 else None, quiet=400)
+check('speed: a new screen now and then stays in all colours', not any(p[1] for p in pk) and right and not bad, (pk[:6], right, bad))
+pk, t, bad, right, few = casio(lambda c, k: (c.rect(0, 0, 384, 40, k + 1), c.rect(100, 200, 8, 8, k + 1)))
+check('speed: something below a thing that never stops gets its turn', sum(p[3] <= 200 < p[3] + p[5] for p in pk) >= 10 and not bad, (len(pk), bad))
+
+c = Calc(); c.ask('u'); R = Receiver(c); R.go(400)
+for k in range(1, 60): c.picture(k); R.go(16)
+check('8 colours: each its top bit', R.few and any(R.pics[-1] == eight(pixels(k)) for k in range(50, 60)) and not R.bad, (R.few, R.bad))
+c.ms(300)
+R.go(600)
+check('8 colours: ... and the last one is what is on the screen, in all colours', R.pics[-1] == pixels(59) and not R.few)
 c.end()
 
 c = Calc(); c.ask('u'); c.picture(4)
@@ -278,25 +373,31 @@ def one(seed):
     R = Receiver(c, answer=rnd.choice([b'02001', b'CAL00', b'02003', b'02000']), piece=lambda: rnd.choice([4096, 4096, 512, 1000, 1, 37, 2048, 3000]))
     k = 1
     for _ in range(rnd.randrange(4, 14)):
-        w = rnd.randrange(7)
+        w = rnd.randrange(9)
         if w < 3: k = rnd.randrange(1, 60000); c.picture(k)
         elif w == 3:
             for _ in range(rnd.randrange(1, 400)): R.poll(); c.ms(rnd.choice([0, 0, 16]))
         elif w == 4: c.ms(rnd.randrange(1, 2500))
+        elif w == 7:
+            for _ in range(rnd.randrange(1, 60)): c.scroll(rnd.randrange(1, 40)); R.poll(); c.ms(16)
+        elif w == 8:
+            for _ in range(rnd.randrange(1, 60)):
+                x, y = rnd.randrange(W), rnd.randrange(H)
+                c.rect(x, y, rnd.randrange(1, W - x + 1), rnd.randrange(1, H - y + 1), rnd.randrange(1, 60000)); R.poll(); c.ms(rnd.choice([0, 16, 32]))
         elif w == 5:            # its driver looks at the drive in between
             c.cmd([0] * 6); c.cmd([3, 0, 0, 0, 18, 0], 18); c.cmd([0x25] + [0] * 9, 8)
         else:
             c.ms(rnd.randrange(3100, 9000))     # closed: what it had half read is lost
             R = Receiver(c, answer=R.answer, piece=R.piece)
-    k = rnd.randrange(1, 60000); c.picture(k)
+    c.picture(rnd.randrange(1, 60000))
     c.ms(3200)
     R.buf = b''
     R.piece = lambda: 4096
     for _ in range(4): R.go(1600)
-    return seed, not (R.bad or not R.pics or R.pics[-1] != pixels(k) or c.end()), len(R.pics), R.bad[:2]
+    return seed, not (R.bad or not R.pics or R.pics[-1] != c.screen() or c.end()), len(R.pics), R.bad[:2]
 
 
-with ProcessPoolExecutor(8) as ex:
+with ProcessPoolExecutor(8, mp_context=multiprocessing.get_context('fork')) as ex:     # (macOS starts new ones otherwise)
     res = list(ex.map(one, range(60)))
 bad, sent = [x for x in res if not x[1]], sum(x[2] for x in res)
 check('random: 60 computers with a mind of their own: every picture whole, the last one is the screen (%d pictures)' % sent, not bad, bad[:3])
@@ -329,51 +430,79 @@ def middle(ppm):
 
 
 END = 'Screen Receiver ended: '
+ROWS = ['USB Flash', 'Copy files to and from a computer', 'OS Update', "Install CASIO's OS from a computer", 'Screen Receiver (Beta)', 'Share a screen with a computer', 'When plugged in',
+        'What a cable does on HOME', 'Ask']
 home, home_full = run('')[0], run('', SIM_FULL='1')[0]
 o, log = run('PAUSE=9000', SIM_USB_AT='3000')
 t = texts(log)
 check('ui: the cable goes in: the box has Casio\'s three', [w for w in t if w in ('USB Flash', 'OS Update', 'Screen Receiver')][-3:] == ['USB Flash', 'OS Update', 'Screen Receiver'], t)
-o, log = run('PAUSE=9000 3', SIM_USB_AT='3000')
+o, log = run('PAUSE=9000 3 1', SIM_USB_AT='3000')
 check('ui: ... 3: on, and said where to stop it', ons(log) == ['on'] and {'Screen Receiver is on', 'Stop it in Link'} <= set(texts(log)), (ons(log), texts(log)))
-o, log = run('PAUSE=9000 3 BACK', SIM_USB_AT='3000')
+o, log = run('PAUSE=9000 3 1 BACK', SIM_USB_AT='3000')
 check('ui: ... HOME as it was', ons(log) == ['on'] and o == home, ons(log))
-o, log = run('LEFT OK', **IN)
+o, log = run('ALPHA 8', **IN)
 check('ui: Link has it, called Beta', 'Screen Receiver (Beta)' in texts(log) and not ons(log), texts(log))
-for how in ('3', 'DOWN DOWN OK', 'DOWN DOWN EXE'):
-    o, log = run('LEFT OK ' + how, **IN)
+for how in ('3 1', 'DOWN DOWN OK OK', 'DOWN DOWN EXE 1'):
+    o, log = run('ALPHA 8 ' + how, **IN)
     t = texts(log)
     check('ui: ... %s: on; it waits for the computer; its row stops it' % how, ons(log) == ['on'] and t[1] == 'Screen Receiver: waiting' and 'Stop Screen Receiver' in t, (ons(log), t))
-check('ui: ... a computer reads it: said', texts(run('LEFT OK 3', SIM_USB='2')[1])[1] == 'Screen Receiver: connected')
-o, log = run('LEFT OK 3 3', **IN)
-check('ui: ... Stop: off, and Link as it was', ons(log) == ['on', END + 'Stop'] and o == run('LEFT OK DOWN DOWN', **IN)[0], ons(log))
-o, log = run('LEFT OK 3 3 3', **IN)
+check('ui: ... a computer reads it: said', texts(run('ALPHA 8 3 1', SIM_USB='2')[1])[1] == 'Screen Receiver: connected')
+o, log = run('ALPHA 8 3 1 3', **IN)
+check('ui: ... Stop: off, and Link as it was', ons(log) == ['on', END + 'Stop'] and o == run('ALPHA 8 DOWN DOWN', **IN)[0], ons(log))
+o, log = run('ALPHA 8 3 1 3 3 1', **IN)
 check('ui: ... and on again', ons(log) == ['on', END + 'Stop', 'on'], ons(log))
-o, log = run('LEFT OK 3')
+o, log = run('ALPHA 8 3 1')
 check('ui: no cable: asked for, nothing on', not ons(log) and 'Plug in the USB cable' in texts(log), texts(log))
-o, log = run('LEFT OK 3 PAUSE=9000', SIM_USB_AT='4000')
+o, log = run('ALPHA 8 3 1 PAUSE=9000', SIM_USB_AT='4000')
 check('ui: ... and on as the cable goes in', ons(log) == ['on'], ons(log))
-check('ui: ... BACK stops waiting', not ons(run('LEFT OK 3 BACK PAUSE=9000', SIM_USB_AT='6000')[1]))
-o, log = run('LEFT OK 3 PAUSE=9000', SIM_USB_AT='1,6000')
-check('ui: the cable out: ended, Link says so', ons(log) == ['on', 'the cable is out'] and texts(log)[-6:] == ['Not connected', 'USB Flash', 'OS Update', 'Screen Receiver (Beta)', 'When plugged in', 'Ask'] and 'Plugged in' not in texts(log), (ons(log), texts(log)))
-o, log = run('LEFT OK 3 HOME 1 1 PLUS 2 EXE HOME 5 HOME TAN HOME', **IN)
+check('ui: ... BACK stops waiting', not ons(run('ALPHA 8 3 1 BACK PAUSE=9000', SIM_USB_AT='6000')[1]))
+o, log = run('ALPHA 8 3 1 PAUSE=9000', SIM_USB_AT='1,6000')
+check('ui: the cable out: ended, Link says so', ons(log) == ['on', 'the cable is out'] and texts(log)[-10:] == ['Not connected'] + ROWS and 'Plugged in' not in texts(log), (ons(log), texts(log)))
+o, log = run('ALPHA 8 3 1 HOME 1 1 PLUS 2 EXE HOME 5 HOME TAN HOME', **IN)
 check('ui: apps opened and left, a sum: still on', ons(log) == ['on'], ons(log))
-o, log = run('LEFT OK 3 HOME PAUSE=9000', **IN)
+o, log = run('ALPHA 8 3 1 HOME PAUSE=9000', **IN)
 check('ui: HOME asks nothing while it is on', 'Select Connection Mode' not in log)
 for k, w in (('1', 'FLASH'), ('2', 'UPDATE')):
-    o, log = run('LEFT OK 3 ' + k, **IN)
+    o, log = run('ALPHA 8 3 1 ' + k, **IN)
     check('ui: %s of Casio\'s: ours ended before it' % w, ons(log) == ['on', "for Casio's screen", w], ons(log))
-o, log = run('LEFT OK 3', SIM_USB='-1')
+o, log = run('ALPHA 8 3', SIM_USB='-1')
 check('ui: an OS that is not known: said, nothing on', not ons(log) and 'Not on this OS version' in texts(log), texts(log))
-o, log = run('LEFT OK 2', SIM_USB='-1')
+o, log = run('ALPHA 8 2', SIM_USB='-1')
 check('ui: ... OS Update there: said the same way, not "leave CG100+"', not ons(log) and 'Not on this OS version' in texts(log), texts(log))
-check('ui: Full Screen, off on this calculator: nothing changes', run('LEFT OK 3 HOME', **IN)[0] == run('LEFT OK HOME', **IN)[0])
-check('ui: Full Screen, on: waits as long as it is on (the picture is 384 x 216)', middle(home) != middle(home_full) and middle(run('LEFT OK 3 HOME 1', SIM_FULL='1', **IN)[0]) == middle(run('LEFT OK HOME 1', **IN)[0]))
-check('ui: ... Stop: back', run('LEFT OK 3 3 HOME', SIM_FULL='1', **IN)[0] == run('LEFT OK HOME', SIM_FULL='1', **IN)[0])
-check('ui: ... the cable out: back', run('LEFT OK 3 HOME PAUSE=9000 1 HOME', SIM_FULL='1', SIM_USB_AT='1,6000')[0] == run('LEFT OK HOME 1 HOME', SIM_FULL='1')[0])
+check('ui: Full Screen, off on this calculator: nothing changes', run('ALPHA 8 3 1 HOME', **IN)[0] == run('ALPHA 8 HOME', **IN)[0])
+check('ui: Full Screen, on: waits as long as it is on (the picture is 384 x 216)', middle(home) != middle(home_full) and middle(run('ALPHA 8 3 1 HOME 1', SIM_FULL='1', **IN)[0]) == middle(run('ALPHA 8 HOME 1', **IN)[0]))
+check('ui: ... Stop: back', run('ALPHA 8 3 1 3 HOME', SIM_FULL='1', **IN)[0] == run('ALPHA 8 HOME', SIM_FULL='1', **IN)[0])
+check('ui: ... the cable out: back', run('ALPHA 8 3 1 HOME PAUSE=9000 1 HOME', SIM_FULL='1', SIM_USB_AT='1,6000')[0] == run('ALPHA 8 HOME 1 HOME', SIM_FULL='1')[0])
 with tempfile.TemporaryDirectory() as store:
-    run('LEFT OK 3 4 2 HOME', SIM_FULL='1', SIM_STORE=store, **IN)
+    run('ALPHA 8 3 1 4 2 HOME', SIM_FULL='1', SIM_STORE=store, **IN)
     cfg = open(store + '/CG100P.CFG', 'rb').read()
     check('ui: ... and what is saved meanwhile says on (a battery change does not turn it off)', cfg[6] == 1, cfg[:12].hex())
+
+# ---- ui: the choice, CASIO's program on the computer or ours
+o, log = run('ALPHA 8 3', **IN)
+t = texts(log)
+check('choice: Screen Receiver asks which program, or the other way, numbered, and starts nothing yet', not ons(log) and t[-4:] == ['Screen Receiver', 'Official software', 'Our software (faster)', 'Receive PC screen'], (ons(log), t))
+t = texts(run('ALPHA 8', **IN)[1])          # (HOME may draw a few of its names first, as it scrolls to Link)
+check('link: four rows, each with what it is for; Screen Receiver is one of them', t[-2 - len(ROWS):] == ['Link', 'Plugged in'] + ROWS, t)
+check('link: 5 is no row', run('ALPHA 8 5', **IN)[0] == run('ALPHA 8', **IN)[0])
+for how in ('3', 'UP OK', 'DOWN DOWN EXE'):
+    o, log = run('ALPHA 8 3 ' + how, **IN)
+    check('choice: %s: Receive, and nothing of ours goes out' % how, not ons(log) and 'Waiting for the computer' in texts(log), (ons(log), texts(log)))
+check('choice: ... BACK: Link, that row lit; HOME: HOME', run('ALPHA 8 3 3 BACK', **IN)[0] == run('ALPHA 8 DOWN DOWN', **IN)[0] and run('ALPHA 8 3 3 HOME', **IN)[0] == run('ALPHA 8 HOME', **IN)[0])
+for how in ('2', 'DOWN OK', 'DOWN EXE'):
+    o, log = run('ALPHA 8 3 ' + how, **IN)
+    check('choice: %s: ours; Link shows it and stops it' % how, ons(log) == ['on, ours'] and texts(log)[1] == 'Screen Receiver: waiting' and 'Stop Screen Receiver' in texts(log), (ons(log), texts(log)))
+o, log = run('ALPHA 8 3 2 3', **IN)
+check('choice: ... Stop: off', ons(log) == ['on, ours', END + 'Stop'], ons(log))
+o, log = run('ALPHA 8 3 BACK', **IN)
+check('choice: BACK: nothing starts, Link as it was', not ons(log) and o == run('ALPHA 8 DOWN DOWN', **IN)[0], ons(log))
+o, log = run('PAUSE=9000 3 2', SIM_USB_AT='3000')
+check('choice: in the box of a cable that goes in too, without Receive', ons(log) == ['on, ours'] and 'Receive PC screen' not in log, ons(log))
+o, log = run('ALPHA 8 3 2 PAUSE=9000', SIM_USB_AT='4000')
+check('choice: no cable yet: ours as it goes in', ons(log) == ['on, ours'], ons(log))
+check('choice: ours has all 396 x 224: Full Screen stays', middle(run('ALPHA 8 3 2 HOME 1', SIM_FULL='1', **IN)[0]) == middle(run('ALPHA 8 HOME 1', SIM_FULL='1', **IN)[0]))
+o, log = run('PAUSE=9000 3', SIM_USB_AT='3000', SIM_VANILLA='1')
+check('choice: + off: neither the box nor the choice, nothing on', not ons(log) and not [w for w in re.findall(r'^TEXT -?\d+ -?\d+ (.*)$', log, re.M) if 'software' in w or 'Screen Receiver' in w], (ons(log), texts(log)))
 
 # ---- src: one owner
 

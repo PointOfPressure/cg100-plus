@@ -30,6 +30,8 @@ enum { NAK, BUF, STALL };
 #define UNTIL(cond) do { for(int _n = 20000; _n && !(cond); _n--) {} } while(0)
 
 static scr_t *scr;
+static fast_t *fast;                            /* our own program's, instead of it: no drive, no commands (scrfast.h) */
+static bool idle;                               /* it: nothing is on its way out */
 static enum { COMMAND, FROM, TO, STATUS } step;
 static scr_cmd_t cmd;
 static uint32_t at;                             /* bytes of it done */
@@ -69,9 +71,19 @@ static void send_status(void)
     send(csw, 13);
 }
 
+static void fast_go(void)
+{
+    uint8_t const *p;
+    int n = configured && idle ? fast_next(fast, IN_ROOM, &p) : 0;
+    if(!n) return;
+    idle = false;
+    send(p, n);
+}
+
 /* the room is empty: the next piece */
 static void next(void)
 {
+    if(fast) { idle = true; fast_go(); return; }
     if(step == STATUS) step = COMMAND;
     if(step != TO) return;
     int n = (int)(cmd.n - at);
@@ -101,6 +113,7 @@ static void stop_pipes(void)
 
 static void got(uint8_t const *p, int n)
 {
+    if(fast) { fast_given(fast, p, n); fast_go(); return; }
     if(step == FROM) {
         uint32_t left = cmd.len - at;
         if((uint32_t)n > left) n = (int)left;
@@ -181,10 +194,18 @@ static void set_up(void)
     USB.BRDYENB = 1 << P_OUT;
     USB.BEMPENB = 1 << P_IN;
     step = COMMAND;
-    configured = true;
-    scr_configured(scr, cg_ms());
+    idle = configured = true;
+    if(fast) fast_reset(fast);
+    else scr_configured(scr, cg_ms());
     USB.PIPECTR[P_IN - 1].PID = BUF;
     USB.PIPECTR[P_OUT - 1].PID = BUF;
+}
+
+static void gone(void)
+{
+    configured = false;
+    if(fast) fast_reset(fast);
+    else scr_gone(scr);
 }
 
 /* A stopped pipe goes on */
@@ -197,16 +218,30 @@ static void pipe_go(int p)
     USB.PIPECTR[p - 1].PID = BUF;
 }
 
+/* One flag, and only that one: a 1 written changes nothing. (A bit field would write the others as they were a moment ago) */
+static void clear(uint16_t bit)
+{
+    USB.INTSTS0.word = (uint16_t)~bit;
+    UNTIL(!(USB.INTSTS0.word & bit));
+}
+
 static void control(void)
 {
-    int req = USB.USBREQ.BREQUEST, type = USB.USBREQ.BMREQUEST;
-    int val = USB.USBVAL.word, ind = USB.USBINDX.word, len = USB.USBLENG.word;
+    int req, type, val, ind, len;
     uint8_t ans[64] __attribute__((aligned(4))) = { 0 };
     int n = -1;                                 /* no such request */
-    USB.INTSTS0.VALID = 0;
-    UNTIL(!USB.INTSTS0.VALID || USB.INTSTS0.CTRT);
-    if(USB.INTSTS0.CTRT) return;                /* the same again (its acknowledgement was lost), or the next: its interrupt follows */
-    if(type == 0x80 && req == 6) { n = scr_descriptor(val >> 8, val & 0xff, USB.DVSTCTR.RHST == 3, ans); if(!n) n = -1; }
+    /* The registers have the last request that came. One that comes meanwhile sets both flags again, so with CTRT set they are read again, here:
+       its interrupt can't be left to it, because VALID, by which that knows a request, may just have been cleared. (Left to it, each request
+       right after another was lost, and the computer never got through: a real calculator, 27 Dec) */
+    for(int again = 8; again; again--) {
+        if(USB.INTSTS0.CTRT) clear(0x0800);
+        req = USB.USBREQ.BREQUEST, type = USB.USBREQ.BMREQUEST;
+        val = USB.USBVAL.word, ind = USB.USBINDX.word, len = USB.USBLENG.word;
+        USB.INTSTS0.word = (uint16_t)~0x0008;
+        UNTIL(!USB.INTSTS0.VALID || USB.INTSTS0.CTRT);
+        if(!USB.INTSTS0.CTRT) break;
+    }
+    if(type == 0x80 && req == 6) { n = (fast ? fast_descriptor : scr_descriptor)(val >> 8, val & 0xff, USB.DVSTCTR.RHST == 3, ans); if(!n) n = -1; }
     else if(type == 0x80 && req == 8) { ans[0] = configured; n = 1; }
     else if(type == 0x80 && req == 0) { ans[0] = 1; n = 2; }
     else if(type == 0x81 && req == 0) n = 2;
@@ -216,23 +251,26 @@ static void control(void)
             ans[0] = USB.PIPECTR[((ind & 0x7f) == 1 ? P_OUT : P_IN) - 1].PID >= STALL;
         n = 2;
     }
-    else if(type == 0xA1 && req == 0xFE) n = 1;                     /* how many drives: the last one's number, 0 */
+    else if(type == 0xA1 && req == 0xFE && !fast) n = 1;                     /* how many drives: the last one's number, 0 */
     else if(type == 0x00 && req == 9 && val <= 1) {
-        if(!val) { configured = false; scr_gone(scr); }
+        if(!val) gone();
         else if(configured) set_up();                               /* (the first time: with the module's own word of it) */
         n = 0;
     }
     else if(type == 0x01 && req == 11 && !val) n = 0;
     else if(type == 0x02 && req == 1 && !val) { pipe_go((ind & 0x7f) == 1 ? P_OUT : P_IN); n = 0; }
     else if(type == 0x02 && req == 3 && !val && configured) { USB.PIPECTR[((ind & 0x7f) == 1 ? P_OUT : P_IN) - 1].PID = STALL; n = 0; }
-    else if(type == 0x21 && req == 0xFF) { step = COMMAND; if(configured) { USB.D0FIFOCTR.word = 0x4000; USB.D1FIFOCTR.word = 0x4000; } n = 0; }
+    else if(type == 0x21 && req == 0xFF && !fast) { step = COMMAND; if(configured) { USB.D0FIFOCTR.word = 0x4000; USB.D1FIFOCTR.word = 0x4000; } n = 0; }
     if(n < 0) { USB.DCPCTR.PID = STALL; return; }
     if(type & 0x80) {
         if(n > len) n = len;
         USB.CFIFOSEL.word = 0x0920;
         UNTIL(USB.CFIFOSEL.ISEL);
-        USB.CFIFOCTR.word = 0x4000;             /* (an answer that was never fetched) */
-        UNTIL(USB.CFIFOCTR.FRDY);
+        for(int i = 0; i < 50 && !USB.CFIFOCTR.FRDY; i++) {}
+        if(!USB.CFIFOCTR.FRDY) {                /* an answer that was never fetched. Only then: gint's driver never clears it */
+            USB.CFIFOCTR.word = 0x4000;
+            UNTIL(USB.CFIFOCTR.FRDY);
+        }
         if(n) put(&USB.CFIFO, ans, n);
         USB.CFIFOCTR.word = 0x8000;
     }
@@ -243,12 +281,6 @@ static void control(void)
 
 //--- The interrupt ---------------------------------------------------------------------
 
-static void clear(uint16_t bit)
-{
-    USB.INTSTS0.word = (uint16_t)~bit;
-    UNTIL(!(USB.INTSTS0.word & bit));
-}
-
 static void interrupt(void)
 {
     uint16_t pipe = USB.PIPESEL.word;
@@ -258,7 +290,7 @@ static void interrupt(void)
         clear(0x1000);
         int q = USB.INTSTS0.DVSQ;
         if(q == 3 && !configured) set_up();
-        else if(q == 1) { configured = false; step = COMMAND; scr_gone(scr); }      /* a reset */
+        else if(q == 1) { step = COMMAND; gone(); }      /* a reset */
     }
     else if(USB.INTSTS0.BEMP) {
         uint16_t s = USB.BEMPSTS & USB.BEMPENB;
@@ -284,9 +316,10 @@ static void alone(bool on)
     else *f &= (uint8_t)~(GINT_DRV_SHARED | GINT_DRV_FOREIGN_POWERED);
 }
 
-void scr_usb_open(scr_t *s)
+void scr_usb_open(scr_t *s, fast_t *f)
 {
     scr = s;
+    fast = f;
     step = COMMAND;
     configured = moved = false;
     packet = 512;
@@ -343,6 +376,8 @@ void scr_usb_hold(bool on)
     if(on) { inten = USB.INTENB0.word; USB.INTENB0.word = 0; }
     else USB.INTENB0.word = inten;
 }
+
+void scr_usb_go(void) { if(fast) fast_go(); }
 
 bool scr_usb_plug_moved(void)
 {

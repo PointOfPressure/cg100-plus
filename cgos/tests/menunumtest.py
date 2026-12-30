@@ -38,6 +38,7 @@ def par(jobs):
 
 LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0 DOT'.split()))
 Q = lambda words: 'HOME CATALOG ' + ' '.join(LET[c] for c in words)         # HOME's search
+FORMULAE = Q('FORMULAE') + ' DOWN EXE'       # (Database has no menu with the + on: HOME opens the Periodic Table at once, the constants are Catalog's)
 LABEL = '1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 def key(i, alpha=True): return LABEL[i] if i < 10 else ('ALPHA ' if alpha else '') + LET[LABEL[i]]
 ON = dict(SIM_MENUNUM=1)
@@ -47,21 +48,21 @@ GCSE = dict(SIM_SUBJ='maths,gcse')
 MENUS = {
     'Equation': ('equation', 'DOWN UP', 10, 48, 48, {}, 3), 'Distribution': ('dist', 'DOWN UP', 10, 48, 48, {}, 3),
     'Degree of Inequality': ('numineq', 'DOWN UP', 3, 96, 24, {}, 3), 'Type of Inequality': ('numineq', 'EXE', 4, 96, 24, {}, 3),
-    'Database': ('os', 'HOME SQRT', 4, 48, 48, {}, 2), 'Physical Constants': ('os', 'HOME SQRT DOWN EXE', 6, 48, 24, {}, 3),
-    'Formulae': ('os', 'HOME SQRT DOWN DOWN DOWN EXE', 5, 48, 24, {}, 0), 'Formulae, Edexcel': ('os', 'HOME SQRT DOWN DOWN DOWN EXE', 7, 48, 24, dict(SIM_BOARD=1), 0),
+    'Formulae': ('os', FORMULAE, 5, 48, 24, {}, 0), 'Formulae, Edexcel': ('os', FORMULAE, 7, 48, 24, dict(SIM_BOARD=1), 0),
     'Conic Graphs': ('os', 'HOME 8', 3, 48, 48, {}, 3), 'Conic Graphs, Cartesian': ('os', 'HOME 8 EXE', 9, 48, 48, {}, 3), 'Conic Graphs, Polar': ('os', 'HOME 8 DOWN EXE', 15, 48, 48, {}, 3),
     'Prob Sim': ('os', 'HOME SIN', 6, 48, 48, {}, 3),
+    'Science': ('os', 'HOME ALPHA 9', 3, 48, 24, {}, 0),
     'Chemistry': ('os', Q('CHEMISTRY') + ' EXE', 8, 48, 24, {}, 0), 'Amount of Substance': ('os', Q('CHEMISTRY') + ' EXE EXE', 21, 48, 24, {}, 0),
     'Biology': ('os', Q('BIOLOGY') + ' EXE', 10, 48, 24, {}, 0), 'Physics': ('os', Q('PHYSICS') + ' EXE', 17, 48, 24, {}, 0),
     'GCSE Maths': ('os', Q('GCSE MATHS') + ' EXE', 17, 48, 24, GCSE, 0), 'GCSE Algebra': ('os', Q('GCSE MATHS') + ' EXE DOWN DOWN DOWN DOWN DOWN EXE', 9, 48, 24, GCSE, 0),
-    'Computer Science': ('os', Q('COMPUTER SCIENCE') + ' EXE', 8, 48, 24, {}, 0), 'Binary, Files, Bits': ('os', Q('COMPUTER SCIENCE') + ' EXE EXE', 9, 48, 24, {}, 0)}
+    'Computer Science': ('os', Q('COMPUTER SCIENCE') + ' EXE', 9, 48, 24, {}, 0), 'Binary, Files, Bits': ('os', Q('COMPUTER SCIENCE') + ' EXE EXE', 9, 48, 24, {}, 0)}
 def go(name, more='', **e):
     app, keys, n, y, h, env, _ = MENUS[name]
     return pic(app, (keys + ' ' + more).strip(), **dict(env, **e))
 def shown(name, at):
     """with row at lit after DOWN from the first: the rows on show, [(row, its top)], those that are whole and one that is cut"""
     _, _, n, y0, h, _, _ = MENUS[name]
-    end = 216 if h == 24 or name == 'Database' else 192
+    end = 216 if h == 24 else 192
     if h == 24 and y0 == 96: end = 192
     vis = (end - y0) // h
     top = max(0, at - vis + 1)
@@ -78,7 +79,7 @@ if 'off' in PARTS:
                 im = go(name, 'DOWN ' * at)
                 rows, end = shown(name, at)
                 for i, y in rows:
-                    c = {im.getpixel((x, yy)) for x in range(0, 7 if name == 'Database' else 17) for yy in range(y + 1, min(y + h - 1, end))}
+                    c = {im.getpixel((x, yy)) for x in range(0, 17) for yy in range(y + 1, min(y + h - 1, end))}
                     if c != {im.getpixel((0, y + 1))}: bad.append((at, i, c))
             return not bad, bad
         J.append(('off: %s: no number' % name, plain))
@@ -87,6 +88,11 @@ if 'off' in PARTS:
         if vn:
             J.append(('+ off: %s: the setting changes nothing' % name, lambda name=name: same(go(name, SIM_VANILLA=1), go(name, SIM_VANILLA=1, **ON))))
             J += [('+ off: %s: %s does nothing' % (name, key(i)), lambda name=name, i=i: same(go(name, 'DOWN UP ' + key(i), SIM_VANILLA=1, **ON), go(name, 'DOWN UP', SIM_VANILLA=1))) for i in range(vn)]
+    # Casio's Database: only the + off has its menu
+    V = dict(SIM_VANILLA=1)
+    for name, keys, n in (('Database', 'HOME SQRT', 2), ('Physical Constants', 'HOME SQRT DOWN EXE', 3)):
+        J.append(('+ off: %s: the setting changes nothing' % name, lambda keys=keys: same(pic('os', keys, **V), pic('os', keys, **V, **ON))))
+        J += [('+ off: %s: %s does nothing' % (name, key(i)), lambda keys=keys, i=i: same(pic('os', keys + ' DOWN UP ' + key(i), **V, **ON), pic('os', keys + ' DOWN UP', **V))) for i in range(n)]
     par(J)
 
 # --- look
@@ -150,7 +156,7 @@ if 'look' in PARTS:
         p = pic('calc', '1 VARIABLE 1', SIM_THEME=th)
         a = [im.getpixel((14, y + h // 2 - 4)), im.getpixel((14, y + h + h // 2 - 4))]
         return a == [p.getpixel((45, 77)), p.getpixel((45, 102))], a
-    par([('look: %s, %s: the colours of Casio\'s list on a lit and an unlit row' % (n, t), lambda n=n, t=t: inks(n, t)) for n in ('Equation', 'Chemistry', 'Physical Constants') for t in THEMES])
+    par([('look: %s, %s: the colours of Casio\'s list on a lit and an unlit row' % (n, t), lambda n=n, t=t: inks(n, t)) for n in ('Equation', 'Chemistry', 'Formulae') for t in THEMES])
 
 # --- keys
 if 'keys' in PARTS:
@@ -171,9 +177,9 @@ if 'apart' in PARTS:
     LIST = 'HOME 1 1 VARIABLE'
     par([('apart: Menu Numbers off: Casio\'s lists have theirs', lambda: same(pic('os', LIST), pic('os', LIST, **ON))),
          ('apart: Show Option Numbers off: Casio\'s lists have none', lambda: not same(pic('os', OFF + LIST), pic('os', LIST))),
-         ('apart: Show Option Numbers off: the menus still have theirs', lambda: same(pic('os', OFF + 'HOME SQRT', **ON), pic('os', 'HOME SQRT', **ON))),
-         ('apart: Show Option Numbers off: and their keys', lambda: same(pic('os', OFF + 'HOME SQRT 4 2', **ON), pic('os', 'HOME SQRT 4 2', **ON))),
-         ('apart: both off: nothing', lambda: same(pic('os', OFF + 'HOME SQRT'), pic('os', 'HOME SQRT')))]
+         ('apart: Show Option Numbers off: the menus still have theirs', lambda: same(pic('os', OFF + 'HOME 8', **ON), pic('os', 'HOME 8', **ON))),
+         ('apart: Show Option Numbers off: and their keys', lambda: same(pic('os', OFF + 'HOME 8 2 2', **ON), pic('os', 'HOME 8 2 2', **ON))),
+         ('apart: both off: nothing', lambda: same(pic('os', OFF + 'HOME 8'), pic('os', 'HOME 8')))]
         + [('apart: %s: the numbers of its cards either way (%s)' % (n, k or 'as it opens'), lambda k=k, a=a: same(pic('os', 'HOME %s %s' % (a, k)), pic('os', 'HOME %s %s' % (a, k), **ON)))
            for n, a in (('Financial', 'EXP'), ('Geometry', 'COMMA')) for k in ('', '2', 'TOOLS')])
 
@@ -196,16 +202,16 @@ if 'setting' in PARTS:
         b = bytearray(open(cfg, 'rb').read()); n = b[123]
         at = onbcfg.settings().index('SI_MENUNUM')
         check('setting: On, its value in the file\'s second part', at >= 80 and n > at - 80 and b[96 + at - 80] == 1, list(b[96:124]))
-        on = pic('os', 'HOME SQRT', **ON); off = pic('os', 'HOME SQRT')
-        check('setting: On is kept', same(pic('os', 'HOME SQRT', SIM_STORE=d), on) and not same(on, off))
+        on = pic('os', 'HOME 8', **ON); off = pic('os', 'HOME 8')
+        check('setting: On is kept', same(pic('os', 'HOME 8', SIM_STORE=d), on) and not same(on, off))
         b[96 + n - 1] = 0; b[123] = n - 1                          # as 2.0.0 before this wrote it
         s = 0x5a
         for x in b[96:124]: s = (s * 31 + x) & 0xffffffff
         b[124:128] = struct.pack('>I', s)
         open(cfg, 'wb').write(b)
-        check('setting: a file of before it: Off', same(pic('os', 'HOME SQRT', SIM_STORE=d), off))
+        check('setting: a file of before it: Off', same(pic('os', 'HOME 8', SIM_STORE=d), off))
         open(cfg, 'wb').write(bytes(b[:96]))                       # and one of before the second part (1.0.x)
-        check('setting: a file with no second part: Off', same(pic('os', 'HOME SQRT', SIM_STORE=d), off))
+        check('setting: a file with no second part: Off', same(pic('os', 'HOME 8', SIM_STORE=d), off))
 
 # --- popups: Statistics' Settings (19 rows), Graph2's kinds (21), Variable > Alpha (29)
 if 'popups' in PARTS:

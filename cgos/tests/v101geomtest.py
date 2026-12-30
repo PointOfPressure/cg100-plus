@@ -30,7 +30,7 @@ def q(im):
 
 entries = [x for x in scrape('Geometry/') if x['path'].startswith('Geometry/')]
 BOX_FROM = 'survey/tab0/variable-no-popup'
-cases, box = [], False
+cases, box, skipped = [], False, []
 for x in entries:
     name = x['path'][len('Geometry/'):]
     if name == BOX_FROM:
@@ -41,9 +41,16 @@ for x in entries:
     if box and name != BOX_FROM:
         keys = ['COMMA', 'VARIABLE', 'HOME'] + keys
     cases.append((name, keys, 'ref/scrape/frames/%s.png' % x['frame']))
+if not os.path.isfile('ref/scrape/index.json'):
+    skipped.append('ref/scrape/index.json (private OS 02.20 frames absent here)')
 if os.path.exists('v101geom_ref/keys.json'):
     extra = json.load(open('v101geom_ref/keys.json'))
-    cases += [('os/' + n, v['sim'].split(), 'v101geom_ref/%s.png' % n) for n, v in sorted(extra.items())]
+    for n, v in sorted(extra.items()):
+        ref = 'v101geom_ref/%s.png' % n
+        if os.path.isfile(ref):
+            cases.append(('os/' + n, v['sim'].split(), ref))
+        else:
+            skipped.append(ref)
 
 good = tot = pixels = 0
 for name, keys, ref in cases:
@@ -69,3 +76,6 @@ for name, keys, ref in cases:
         os.makedirs('conform/v101geom', exist_ok=True)
         s.save('conform/v101geom/' + name.replace('/', '_').replace('>', '') + '.png')
 print('v101geomtest: passed %d of %d frames identical (%d pixels differ)' % (good, tot, pixels))
+if skipped:
+    print('v101geomtest: %d private reference inputs unavailable and excluded from the score (%s)'
+          % (len(skipped), skipped[0]))

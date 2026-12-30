@@ -167,7 +167,7 @@ static void os_screenshot(void)
 }
 
 /* File upload: putrecv.c has the protocol; these are its ends on the link */
-int put_io_read(void *dst, uint32_t size)
+int cg_remote_read(void *dst, uint32_t size)
 {
     uint32_t got = 0;
     while(got < size) {
@@ -178,6 +178,21 @@ int put_io_read(void *dst, uint32_t size)
         got += n;
     }
     return 0;
+}
+
+int put_io_read(void *dst, uint32_t size) { return cg_remote_read(dst, size); }
+
+/* The app's own messages (cable.h) */
+void cg_remote_send(char const *type, void const *data, int size)
+{
+    out_begin("cg", type, size);
+    if(size > 0) out(data, size);
+    out_end();
+}
+__attribute__((weak)) bool cg_remote_other(usb_fxlink_header_t const *h)
+{
+    (void)h;
+    return false;
 }
 
 void put_io_reply(char const *text)
@@ -385,6 +400,8 @@ void cg_remote_poll(void)
                 usb_fxlink_drop_transaction();
             os_screenshot();
         }
+        else if(cg_remote_other(&h))
+            return;                     /* one at a time: the keys are looked at in between */
         else if(h.size > 0)
             usb_fxlink_drop_transaction();
     }

@@ -49,6 +49,8 @@
 #include "elements.h"
 #include "inflate.h"
 #include "homesearch.h"   /* V110SEARCH */
+#include "lang.h"
+#include "vnsch.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -105,9 +107,35 @@ static bool bracketed(int n)
     return wed && (wed[n - 1].bits & 1) ? !b : b;
 }
 
+/* Vietnamese: the school book's atomic mass, a whole number but for chlorine's 35.5 (a mass typed in stays as typed) */
+static char const *school_weight(int n)
+{
+    static char w[8];
+    if(n == 17) return "35.5";
+    snprintf(w, sizeof w, "%d", (int)(strtod(def_weight(n), NULL) + 0.5));
+    return w;
+}
 static char const *weight_plain(int n)
 {
-    return wed && (wed[n - 1].bits & 2) ? wed[n - 1].w : def_weight(n);
+    if(wed && (wed[n - 1].bits & 2)) return wed[n - 1].w;
+    return vn_mode() ? school_weight(n) : def_weight(n);
+}
+/* ... and its valencies (hoá trị), as school teaches them for an element's usual compounds; "" not taught */
+static char const *valency(int n)
+{
+    static char const *const v[104] = {
+        "I", "0", "I", "II", "III", "II, IV", "I, II, III, IV, V", "II", "I", "0",                          /* H-Ne */
+        "I", "II", "III", "IV", "III, V", "II, IV, VI", "I, III, V, VII", "0", "I", "II",                   /* Na-Ca */
+        "III", "II, III, IV", "II, III, IV, V", "II, III, VI", "II, IV, VII", "II, III", "II, III", "II", "I, II", "II",     /* Sc-Zn */
+        "III", "II, IV", "III, V", "II, IV, VI", "I, III, V, VII", "0", "I", "II", "III", "IV",             /* Ga-Zr */
+        "III, V", "II, III, VI", "IV, VII", "II, III, IV, VI, VIII", "III", "II, IV", "I", "II", "III", "II, IV",   /* Nb-Sn */
+        "III, V", "II, IV, VI", "I, III, V, VII", "0", "I", "II", "III", "III, IV", "III, IV", "III",       /* Sb-Nd */
+        "III", "II, III", "II, III", "III", "III, IV", "III", "III", "III", "III", "II, III",               /* Pm-Yb */
+        "III", "IV", "V", "II, IV, VI", "IV, VII", "IV, VIII", "III, IV", "II, IV", "I, III", "I, II",      /* Lu-Hg */
+        "I, III", "II, IV", "III, V", "II, IV", "I", "0", "I", "II", "III", "IV",                          /* Tl-Th */
+        "IV, V", "IV, VI", "IV, V", "III, IV", "III", "III", "III, IV", "III", "III", "III",               /* Pa-Fm */
+        "III", "II", "III" };                                                                             /* Md-Lr */
+    return n >= 1 && n <= 103 ? v[n - 1] : "";
 }
 
 static void weight_text(int n, char *out, int size)
@@ -253,7 +281,10 @@ static void black_page(void)
             for(int x = 300; x < 300 + dx; x++) d[x] = OS_BLACK;
         }
         if(dy > 0) drect(FR_X, FR_Y + 192, FR_X + FR_W - 1, FR_Y + 192 + dy - 1, OS_BLACK);
-        if(dx > 0) drect(FR_X + OS_W, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 191 + dy, OS_BLACK);
+        if(dx > 0) {
+            drect(FR_X + OS_W, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 23, gint_vram[DWIDTH * (FR_Y + 23) + FR_X + OS_W - 1]);
+            drect(FR_X + OS_W, FR_Y + 24, FR_X + FR_W - 1, FR_Y + 191 + dy, OS_BLACK);
+        }
     }
     theme_black_page(FR_X, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 191 + dy);
 }
@@ -267,26 +298,41 @@ static void header(void)
     char t[24];
     if(cur == LSTAR || cur == ASTAR) {
         char const *s = cur == LSTAR ? "Lant." : "Acti.";
+        if(vn_mode()) s = TR(cur == LSTAR ? "La (cell)" : "Ac (cell)");
         os_text(FR_X + 75, FR_Y + 43, OSF_MATH, OS_WHITE, s);       /* (not centred: measured) */
         os_text(FR_X + 75, FR_Y + 69, OSF_SMALL, OS_WHITE, cur == LSTAR ? "No.57~71" : "No.89~103");
         return;
     }
     char const *s = sym(cur);
-    char sy[5];
-    memcpy(sy, s, 4);
-    sy[4] = 0;
+    char sy[5] = "";
+    strncat(sy, s, 4);          /* (H's text is 2 bytes: a copy of 4 reads past it) */
     os_text(FR_X + 90 - os_text_width(OSF_MATH, sy) / 2, FR_Y + 43, OSF_MATH, OS_WHITE, sy);
-    os_text(FR_X + 117, FR_Y + 54, OSF_SMALL, OS_WHITE, LANG_RAW("No."));
+    os_text(FR_X + 117, FR_Y + 54, OSF_SMALL, OS_WHITE, vn_mode() ? TR("No. (element)") : LANG_RAW("No."));
     snprintf(t, sizeof t, "%d", cur);
     os_text(FR_X + 134, FR_Y + 49, OSF_MENU, OS_WHITE, t);
     weight_text(cur, t, sizeof t);
     os_text(FR_X + 117 - os_text_width(OSF_SMALL, t) / 2, FR_Y + 69, OSF_SMALL, OS_WHITE, t);
 }
 
+/* Vietnamese: the legend is part of Casio's picture, in English: its words are written over */
+static void legend_vn(void)
+{
+    static struct { int16_t x, y, w, h; uint16_t col; char const *word; int16_t ty; } const at[] = {
+        { 182, 42, 34, 9, 0xc618, "Solid (state)", 40 }, { 230, 42, 45, 9, 0x9e9f, "Liquid", 40 }, { 290, 42, 26, 9, 0xffe0, "Gas", 40 },
+        { 184, 57, 39, 9, 0xffff, "Metal", 56 }, { 184, 69, 76, 10, 0xffff, "Non-Metal", 68 },
+        { 14, 146, 66, 18, 0x4632, "Lanthanoids", 148 }, { 14, 166, 66, 11, 0x9c7f, "Actinoids", 165 },
+    };
+    /* every word's place cleared first: a word's room reaches into the next one's */
+    int const n = (int)(sizeof at / sizeof *at);
+    for(int i = 0; i < n; i++) drect(FR_X + at[i].x, FR_Y + at[i].y, FR_X + at[i].x + at[i].w - 1, FR_Y + at[i].y + at[i].h - 1, OS_BLACK);
+    for(int i = 0; i < n; i++) os_text(FR_X + at[i].x, FR_Y + at[i].ty, OSF_SMALL, at[i].col, TR(at[i].word));
+}
+
 static void draw_table(void)
 {
     status();
     db_blit(DBI_PTBASE, 0, 23, 0, -1);
+    if(vn_mode()) legend_vn();
     if(series >= 0) db_blit(DBI_SER0 + series, ser_x[series], ser_y[series], 0, -1);
     header();
     int r, c;
@@ -300,8 +346,8 @@ static void draw_table(void)
 static void draw_zoom(void)
 {
     status();
-    drect(FR_X, FR_Y + 23, FR_X + 383, FR_Y + 23, OS_WHITE);
-    drect(FR_X, FR_Y + 24, FR_X + 383, FR_Y + 191, OS_BLACK);
+    drect(FR_X, FR_Y + 23, FR_X + at_right(383), FR_Y + 23, OS_WHITE);
+    drect(FR_X, FR_Y + 24, FR_X + at_right(383), FR_Y + at_bottom(191), OS_BLACK);
     db_blit_rect(DBI_ZOOM, 0, 24, 0, 0, 48, 24);
     for(int c = 0; c < 7; c++) db_blit_rect(DBI_ZOOM, 48 + 48 * c, 24, 48 + 48 * (zleft - 1 + c), 0, 48, 24);
     for(int r = 0; r < 6; r++) {
@@ -336,6 +382,11 @@ static void draw_lan(void)
 {
     status();
     db_blit(lanscr == 2 ? DBI_ACT : DBI_LAN, 0, 23, 0, -1);
+    if(vn_mode()) {                     /* (the title is part of the picture) */
+        char const *t = TR(lanscr == 2 ? "Actinoids" : "Lanthanoids");
+        drect(FR_X, FR_Y + 24, FR_X + 383, FR_Y + 49, lanscr == 2 ? 0x925a : 0x3d2e);
+        os_text(FR_X + 192 - os_text_width(OSF_MENU, t) / 2, FR_Y + 28, OSF_MENU, OS_WHITE, t);
+    }
     db_blit(DBI_ZBAR, 0, 192, 0, -1);
     int i = cur - (lanscr == 2 ? 89 : 57);
     ring(72 + 48 * (i % 5), 85 + 24 * (i / 5), 48, 24);
@@ -403,10 +454,29 @@ static void draw_detail(void)
     static uint8_t const sbit[5] = { 0x10, 0x20, 0x04, 0x40, 0x80 };
     static char const *const sname[5] = { "Alkali Metal", "Alkaline Earth", "Halogen", "Noble Gas", LANG_ID(3092, "Rare Earth") };
     for(int i = 0; i < 5; i++) if(f & sbit[i]) { os_text(FR_X + 12, FR_Y + y + 57, OSF_MENU, OS_BLACK, sname[i]); break; }
+    if(vn_mode() && *valency(cur)) {        /* (on the series' line: after its name, where there is one) */
+        char hv[48];
+        snprintf(hv, sizeof hv, "%s %s", VN_VALENCY, valency(cur));
+        int x = 12;
+        for(int i = 0; i < 5; i++) if(f & sbit[i]) { x += os_text_width(OSF_MENU, sname[i]) + 12; break; }
+        os_text_raw(FR_X + x, FR_Y + y + 57, OSF_MENU, OS_BLACK, hv);
+    }
     ctext(0, y + 76, config(cur), 30);
     /* V200LANG: the OS has two lines to an element, in their order */
     char const *line[2];
-    for(int i = 0; i < 2; i++) line[i] = lang_cur ? lang_after(caption(1, 0), 2 * (cur - 1) + i) : NULL;
+    for(int i = 0; i < 2; i++) line[i] = lang_cur && lang_cur < LANG_OS_COUNT ? lang_after(caption(1, 0), 2 * (cur - 1) + i) : NULL;
+    if(lang_cur >= LANG_OS_COUNT) {          /* a language the OS doesn't have (Vietnamese): its own table's "(element 1)", two lines at most */
+        static char own[96];
+        char key[20], *cut;
+        snprintf(key, sizeof key, "(element %d)", cur);
+        char const *w = lang_own(key, lang_cur);
+        if(w) {
+            snprintf(own, sizeof own, "%s", w);
+            if((cut = strchr(own, '\n'))) *cut++ = 0;
+            line[0] = own;
+            line[1] = cut ? cut : "";
+        }
+    }
     if(line[0]) os_text_raw(FR_X + 0, FR_Y + y + 96, OSF_MENU, OS_BLACK, line[0]);
     else os_text(FR_X + 0, FR_Y + y + 96, OSF_MENU, OS_BLACK, caption(cur, 0));      /* (a pixel lower: measured) */
     if(line[1]) os_text_raw(FR_X + 0, FR_Y + y + 115, OSF_MENU, OS_BLACK, line[1]);

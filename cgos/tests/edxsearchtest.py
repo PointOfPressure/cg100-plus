@@ -33,7 +33,7 @@ def drawn(words, board='1', more='', sim=None, names=False):         # (y, x, te
         return [(int(y), int(x), t) for x, y, t in re.findall(r'^TEXT (-?\d+) (-?\d+) (.*)$', log[log.rfind('KEY '):], re.M) if int(y) < 72 + 25 * names]
     return [(int(y), int(x), t) for x, y, t in re.findall(r'^TEXT (-?\d+) (-?\d+) (.*)$', log[log.rfind('KEY '):], re.M)]
 rows = lambda d: [t.replace('Solve a Question', 'Question') for y, x, t in sorted(d) if x in (44, 67) and y >= 72]
-SCIENCE = re.compile(r'  (Chemistry|Physics|Biology|Computer Science|Comp Science|CS|GCSE Maths|GCSE|Database)$|^Other subjects |^No Match$')
+SCIENCE = re.compile(r'  (Chemistry|Physics|Biology|Computer Science|Comp Science|CS|GCSE Maths|GCSE|Database|CATALOG)$|^Other subjects |^No Match$')
 place = lambda r, right: next((i + 1 for i, t in enumerate(r) if re.search(right, t)), 0)
 
 Q, LATER = [], []

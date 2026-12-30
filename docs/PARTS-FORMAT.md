@@ -114,11 +114,12 @@ Damaged = wrong magic, size at 0x08 not the file's size, or a wrong CRC.
 | CGPYTHON.CGP | Python | 137 | | | no | yes |
 | CGNUMPY.CGP | numpy for Python scripts | 45 | CGPYTHON.CGP | | no | yes |
 | CGAPPS.CGP | Geometry, Financial | 128 | | | no | yes |
-| CGFONT.CGP | Smooth Text (the letters notes and Help are read in, three sizes; the maths in notes) | 239 | | | no | yes |
 | CGDOCS.CGP | Documents (experimental) | 49 | | | no | no |
+| CGECON.CGP | E-CON5 sensors | 25 | | | no | yes |
 | CGCAS.CGP | CAS (experimental, off by default) | 98 | CGDOCS.CGP, CGMATHS.CGP | | no | no |
 | CGDIFF.CGP | Slope Field (Equation > Differential Equation) | 34 | CGMATHS.CGP | | no | yes |
 | CGUNITS.CGP | Units | 21 | | | no | yes |
+| .CGVN.CGP | Vietnam school (science and maths, grades 9 to 12; only while the language is Tiếng Việt) | 20 | | | no | yes |
 | CGTEST.CGP | Self-test (System > Version > TOOLS) | 15 | | | no | yes |
 | CGSHOW.CGP | Show Me (lessons that press the keys; HOME's search) | 19 | | | no | yes |
 | CGPRACT.CGP | Practise (HOME's search; TOOLS of a form) | 30 | | | no | yes |
@@ -135,6 +136,7 @@ Damaged = wrong magic, size at 0x08 not the file's size, or a wrong CRC.
 | CGNGPHYS.CGP | GCSE Physics: notes, 94 topics | 90 | CGNOTES.CGP | gcsephys | no | no: with its subject |
 | CGGIAC.CGP | giac (see its own section) | 3135 | CGMATHS.CGP | | no | no: only for the 15 MB storage |
 | CGLANGFR, ES, PT, IT, NL.CGP | CG100+'s words in that language | 501 to 514 each | | | no | the calculator's language only |
+| CGLANGVI.CGP | Vietnamese (the OS has none: menus, settings and messages) | 554 | | | no | no |
 
 All of what is "default": yes, core included: 5,775,004 bytes (1,265,656 of them the subjects' notes); giac, the languages, CAS and Documents come on top. A calculator without the 15 MB unlock holds 4,718,592, the
 person's own files included: **everything no longer fits there, one person's subjects mostly do.** With everything else that is "default": yes and no subject's (Python, Geometry, Smooth Text ...):
@@ -154,7 +156,7 @@ ticked by themselves. A-level Maths is not split by board: Edexcel's code is in 
 There is no giac build any more (v200giac): CGOS-giac.g3a and its parts are gone, everyone gets the one core.
 
 ## CGLANGxx.CGP: a language
-One file per language (FR, ES, PT, IT, NL), the header and one row as above with the mark `CGLANG_2` (2.0.x: `CGLANG_1`, which 2.1 does not read) where a part has its set id: words have no
+One file per language (FR, ES, PT, IT, NL, VI), the header and one row as above with the mark `CGLANG_2` (2.0.x: `CGLANG_1`, which 2.1 does not read) where a part has its set id: words have no
 addresses in them, so a file fits every build and nothing is deleted or refused because its mark is not "CGSET:"'s. What follows byte 128:
 `cgos/tools/langpack.py`. Send the one the person's calculator is set to (more do no harm). Without it CG100+'s own words are in English, Casio's
 are still in the language, and choosing it in System > Language says which file is missing.
@@ -205,6 +207,8 @@ notes come with its tick and are no choice of their own. Send it when its size o
   "It isn't installed"; so: send every part with "required": true, as above. CGOS.g3a is packed: its size and SHA-256 are the file's as it is, the marks are readable as before, and it is
   0.85 MB smaller. The languages' files are a fifth smaller and have the mark CGLANG_2: send the language with the update. A part file's format did not change.
 
+- For some days Prob Sim had a part of its own, CGPROB.CGP. It is in CGCASIO.CGP now; one left from before is not opened and can be deleted.
+
 ## CGGIAC.CGP: giac, a part with a mark of its own
 - In parts.json its entry has two more fields: "mark": "GIACRUN1" and "storage": "15 MB", and a "version" of its own.
 - "mark": what the file has at 0x10 INSTEAD of the set id. So don't compare it with the core's CGSET. It is right when its 0x10 is the "mark" of the parts.json
@@ -226,11 +230,11 @@ notes come with its tick and are no choice of their own. Send it when its size o
 - 28 Dec (v210gcsesci, for 2.1): three subjects more, gcsebio, gcsechem and gcsephys, "level": "GCSE". They have notes and no tools, so their file is one of notes,
   with the mark `CGNOTE_1` where a part has its set id: it fits every build. Their entries are in cgos/parts-info.json, "listed": false like CGNOTES.CGP, which they
   need: they come into parts.json when the notes do. The format did not change.
-- 28 Dec (v210tex, for 2.1): CGFONT.CGP is 112 KB larger: the maths of notes and My files in TeX's letters, three packs more (30 of 32 in all). The format did not change. Without the part
-  that maths is in Casio's letters.
 - 28 Dec (v210notesland, for 2.1): the subjects' notes are there: seven files CGN*.CGP, 1,265,656 bytes together, "default": true, each with its subject; and CGNOTES.CGP, "required": true.
   The GCSE sciences' entries are no longer held back: they come into parts.json with their files. The format did not change. **With everything ticked a calculator without the 15 MB unlock is too small now.**
 - 29 Dec (v210gcsenotes, for 2.1): the notes of the GCSE sciences are written: CGNGBIO.CGP, CGNGCHEM.CGP and CGNGPHYS.CGP, 314 KB together, are in parts.json with "default": false: nobody gets
   them who hasn't ticked GCSE Biology, GCSE Chemistry or GCSE Physics; whoever ticks one gets its file, as with every subject. The format did not change.
+- 29 Dec (casiofont): CGFONT.CGP is gone: those pages are always in CASIO's letters, which are in the calculator. One left from before is not opened and can be deleted. The format did not change.
+- CGECON.CGP, the E-CON5 app, is new. Without it HOME's E-CON5 is grey. The format did not change.
 - 29 Dec (v210cubin, for 2.1): Casio Unlocked's loader is called `cu.bin`. Its OS image from 2.1 on looks for that first and then for `mpm.bin`; every image before it only knows `mpm.bin`. So an installer
   puts the same file there under both names. A loader from 2.1 on says its version (the word CUVN at 0x48, the version behind it): never put an older one over it or beside it. The parts did not change.

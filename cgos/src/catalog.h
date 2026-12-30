@@ -11,12 +11,15 @@ extern void (*catalog_behind)(void);
    and inserts the item picked at the cursor. False if nothing was inserted,
    which includes the apps whose CATALOG key does nothing. */
 bool catalog_run(cursor_t *c, int app);
+extern bool catalog_open_consts;        /* the next catalog_run opens at Sci Constants (HOME's search); BACK there leaves */
 void catalog_insert_name(cursor_t *c, char const *label);      /* V110G3D: the item with this text, as picked from it */
 
 /* For math2d: a catalog item typed as one token (code >= CAT_TOK_FN, or in
    the CAT_TOK_VALUE block): its Casio text and its ASCII form */
 void cat_token_text(uint16_t code, char *out, int size);
 void cat_token_ascii(uint16_t code, char *out, int size);
+/* SCSYM: the Sci Constant a token is (its index in Database's list), or -1 */
+int cat_token_const(uint16_t code);
 
 /* ---- CG100+: command help. One table (tools/mkcatalog.py HELP) feeds the
    hint bar, the argument check in cas_cmd.c and the search. ---- */
@@ -67,7 +70,8 @@ extern bool catalog_home;
 extern int (*catalog_home_calc)(void);     /* V110SEARCH: HOME's search opens Calculate (an HS_ result) */           /* V110SEARCH: set for one search, HOME's (calc_search): it lists everything (homesearch.h) */
 /* V1SOLVE: Solve a Question's types (x_solve.h) in the search's look, found by the question's words
    (all of them, in order, before a letter is typed); last: the row lit first. The type, or -1 (AC, BACK) */
-int catalog_solve_pick(void (*behind)(void), int last);    /* a type; -1 none; -2 a row of HOME's search picked: calc_search opens it */
+int catalog_solve_pick(void (*behind)(void), int last, int first);      /* first: a letter's key or TOOLS already pressed, -1 none.
+                                      A type; -1 none; -2 a row of HOME's search picked: calc_search opens it */
 extern bool catalog_solve_home;    /* V110MATHS1: set while Solve a Question is open over HOME */
 extern bool catalog_solid_edge;     /* BASEN1: set by Base-N round catalog_run: the panel's bottom right edge drawn solid */
 extern bool catalog_area_pick;      /* NOV1FIX3: the last pick came from an "area" search */

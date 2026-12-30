@@ -61,27 +61,13 @@ static char const *solve_text(int t, int k)
 char const *xq_solve_name(int t) { return solve_text(t, 0); }
 char const *xq_solve_title(int t) { return solve_text(t, 1); }
 
-static char const *const type_name[XQ_NTYPES] = { "Trig Equation", "Simultaneous (Any)", "Circle", "Numerical Methods",
+static char const *const type_name[XQ_NTYPES] = { "Trig Equation", "Simultaneous (Curves)", "Circle", "Numerical Methods",
     "Lines and Points", "Area Between", "Differential Equation" };     /* NOV3FIX3: Area */     /* NOV2FIX3: Lines and Points before DE (DE stays last: UP from Simultaneous) */
 char const *xq_type_name(int k) { return type_name[k]; }
 
-/* V110POLISH: their pictures, drawn as Casio's next to them (tools/mkxqicons.py: its letters, its blues, its
-   2 px axes and filled shapes): 84 x 48, Equation's seven, then Distribution's two (72 wide). A lit row's are the
-   same shapes with the colours changed (xq_lit) */
-extern bopti_image_t img_xq_icons;
-#include "xq_lit.h"
-static void xq_icon(int row, int x, int y, int w, bool lit)
-{
-    if(!assets_unpack_img(&img_xq_icons)) return;
-    dsubimage(FR_X + x, FR_Y + y, &img_xq_icons, 0, 48 * row, w, 48, DIMAGE_NONE);
-    for(int r = 0; lit && r < 48 && FR_Y + y + r < DHEIGHT; r++) for(int c = 0; c < w; c++) {
-        uint16_t *p = gint_vram + DWIDTH * (FR_Y + y + r) + FR_X + x + c;
-        int k = 0;
-        while(k < 15 && xq_lit[k][0] != *p) k++;
-        *p = xq_lit[k][1];
-    }
-}
-void xq_type_icon(int k, int x, int y, bool lit) { xq_icon(k, x, y, 84, lit); }
+/* their pictures (tools/mklogos.py) */
+#include "logos.h"
+void xq_type_icon(int k, int x, int y, bool lit) { logo_draw(LOGO_E + k, FR_X + x, FR_Y + y, lit); }
 
 char const *xq_dist_name(int k) { return k ? "Continuous pdf" : "Discrete (Table)"; }
-void xq_dist_icon(int k, int x, int y, bool lit) { xq_icon(XQ_NTYPES + k, x, y, 72, lit); }
+void xq_dist_icon(int k, int x, int y, bool lit) { logo_draw(LOGO_D + k, FR_X + x, FR_Y + y, lit); }

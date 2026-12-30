@@ -376,7 +376,7 @@ static int rows_text(char const *s, int y, bool drawn, uint16_t col)
         char t[120];
         int n = 0, cut = 0;
         while(s[n] && s[n] != '\n' && n < (int)sizeof t - 2) {
-            if((uint8_t)s[n] >= 0xe5 && (uint8_t)s[n] <= 0xe8 && s[n + 1]) { t[n] = s[n]; n++; }     /* (é is E6 0A: no new line) */
+            if((uint8_t)s[n] >= 0xe5 && (uint8_t)s[n] <= 0xe9 && s[n + 1]) { t[n] = s[n]; n++; }     /* (é is E6 0A: no new line) */
             t[n] = s[n];
             n++;
             if(s[n] && s[n] != ' ' && s[n] != '\n') continue;
@@ -1658,7 +1658,7 @@ int doc_new(void (*behind)(void))
     static char const *const start[6] = { "", "MOTION", "HYPOTHESIS TEST", "TITRATION", "", "WORKING" };
     static char const *const text[6] = { "", suvat, test, titration, "= letters\n", "= check" };
     int r = popup_list("New Document", it, PART_THERE(check) ? 6 : 5, 0, behind);
-    return r < 0 ? 0 : make(start[r], text[r], behind);
+    return r < 0 ? 0 : make(TR(start[r]), TR(text[r]), behind);
 }
 int doc_new_cas(void (*behind)(void)) { return make("", "= letters\n", behind); }
 int doc_new_check(void (*behind)(void)) { return make("WORKING", "= check", behind); }

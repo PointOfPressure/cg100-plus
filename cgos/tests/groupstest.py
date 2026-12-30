@@ -152,7 +152,7 @@ tree = lambda: sh(r, 'git', 'rev-parse', 'HEAD^{tree}').stdout.strip()
 
 def builds():
     c = sh(r, 'git', 'rev-parse', '--short=9', 'HEAD').stdout.strip()
-    put(r, 'cgos/CGGIAC.CGP', 'x'); put(r, 'build-giac/of', c + '\n')
+    put(r, 'cgos/.CGGIAC.CGP', 'x'); put(r, 'build-giac/of', c + '\n')
     for f in ('cgos/CGOS', 'cgos/CGOS-cmtest', 'hwbig/HwBig', 'hwbig/HwBigF'): put(r, f + '.g3a', 'xx CGBUILD:main-%s-1224-0900\0' % c)
 
 

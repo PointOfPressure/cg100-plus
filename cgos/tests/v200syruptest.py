@@ -91,7 +91,7 @@ V = 'TAN DOWN OK'
 S = V + ' TOOLS DOWN DOWN EXE'
 names = re.findall(r'LANG_RAW\("([^"]+)"\)', SRC[SRC.index('contributors[] = {'):].split('};')[0])
 ROWS = [(n or None, w) for n, w in re.findall(r'\{ (?:LANG_RAW\("([^"]+)"\)|NULL), "([^"]+)" \}', SRC[SRC.index('contributors[] = {'):].split('};')[0])]
-check('who made it, then the heading, and who is thanked', names[:4] == ['PointOfPressure', 'Criftal', 'Kin1009', 'bash-zip'] and names[4:] == ['OverheatedSyrup', 'hexfalk']
+check('who made it, then the heading, and who is thanked', names[:4] == ['PointOfPressure', 'Criftal', 'Kin', 'bash-zip'] and names[4:] == ['OverheatedSyrup', 'hexfalk']
       and ROWS[4] == (None, 'Thanks to') and len(ROWS) == len(names) + 1, ROWS)
 t = run(V + ' TOOLS')[1]
 check('Tools: OS Update, Licence, Supporters', [x for x in t if x in ('OS Update', 'Licence', 'Contributors')] == ['OS Update', 'Licence', 'Contributors'], t)

@@ -48,7 +48,13 @@ static int piece(int s, int at, void *to, int n)            /* SIM_NOTES: the fo
 }
 #else
 #include "cg.h"
-static int piece(int s, int at, void *to, int n) { return file_read_part(notes_file[s], at, to, n); }
+#include "parts.h"
+static int piece(int s, int at, void *to, int n)
+{
+    static char const *path[NSJ];       /* (the name it has here: looked for when its head is read) */
+    if(!at || !path[s]) path[s] = part_path(notes_file[s], "CGNOTE_1");
+    return file_read_part(path[s], at, to, n);
+}
 #endif
 
 static bool load(int s)

@@ -240,7 +240,6 @@ static int lit_key(int scroll)
         nfig_tick(f, (int)(now - last));
         last = now;
         m2_clip(pxy(TOP), pxy(FR_H - 1));
-        M2_TEX(rt_maths());
         if(page_row(y, v->h, TOP, TO_PAGE)) {
             fill(4, y, VIEW_W - 8, y + v->h - 1, OS_WHITE);
             nfig_draw(f, pxx(12), pxy(y + 2), true);
@@ -292,9 +291,7 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
         if(k == K_TOOLS) {
             popitem_t it[6] = { { "Contents", NULL, 0 }, { nt.cover ? "Show the Answers" : "Cover the Answers", NULL, 0 }, { "Find", NULL, 0 }, { "Search All Notes", NULL, 0 } };
             int m = 4;
-            if(rt_smooth()) it[m++] = rt_item();
-            int const heavy = rt_maths() >= 0 ? m : -2;     /* V210TEX */
-            if(heavy > 0) it[m++] = rt_bold_item();
+            if(rt_sized()) it[m++] = rt_item();
             bool const whole = popup_whole_frame;
             popup_whole_frame = true;
             int const r = popup_list("Tools", it, m, 0, draw_note_again);
@@ -306,7 +303,6 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
                 if(ask_word(w) && note_find(w, CT_SHEET, true, note_byte(scroll), draw_note_again)) { note_to_hit(maxs); scroll = note_scroll; }
             }
             if(r == 3) { ret = "find"; break; }
-            if(r == heavy) rt_bold_turn();                  /* (its letters take the room they took: nothing moves) */
             if(r == 4 && rt_choose(draw_note_again) && !own_again(&scroll)) break;
             maxs = note_max();
             if(scroll > maxs) scroll = maxs;

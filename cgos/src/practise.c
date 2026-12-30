@@ -261,9 +261,9 @@ static int bar_down(expr_t const *e) { return e->n == 1 && e->it[0].kind == IT_F
 
 /* A maths question's words, $maths$ between them, set in lines: whole words, with what is stuck to them */
 typedef struct { expr_t *e; int16_t x, w; uint16_t at; uint8_t len, line; } bit_t;       /* a piece: maths, or len letters of words from at */
-static bit_t bit[60];
+static bit_t bit[96];
 static int nbit;
-static char words[320];
+static char words[640];          /* (a translated question is longer, and in more words) */
 static void bits_free(void) { while(nbit) m2_free(bit[--nbit].e); }
 static int bit_put(bit_t const *b, int x, int y, bool draw)     /* returns its width */
 {
@@ -288,7 +288,7 @@ static bool set_words(void)             /* words in pieces; false: some maths ca
         int const first = nbit;
         int w = 0;
         while(*p == ' ') p++;
-        while(*p && *p != ' ' && nbit < 60) {
+        while(*p && *p != ' ' && nbit < 96) {
             bit_t *const b = &bit[nbit];
             int n = (int)strcspn(p + (*p == '$'), *p == '$' ? "$" : " $");
             *b = (bit_t){ .at = (uint16_t)(p - words), .len = (uint8_t)n };
@@ -306,7 +306,7 @@ static bool set_words(void)             /* words in pieces; false: some maths ca
             b->w = (int16_t)bit_put(b, 0, 0, false);
             w += b->w + (b->e != NULL);
         }
-        if(nbit == 60) return false;
+        if(nbit == 96) return false;
         if(x > 4 && x + w > FR_W - 8) { x = 4; line++; }
         for(int i = first; i < nbit; i++) { bit[i].x = (int16_t)x; bit[i].line = (uint8_t)line; x += bit[i].w + (bit[i].e != NULL); }
         x += 6;
@@ -339,10 +339,17 @@ static bool named(char const *name)
     char t[200];
     bool in = false;
     q.want[0] = 0;
+    char en[28], here[64], row[64];     /* the row's name, as the form shows it in this language: alone, or before its = */
+    memcpy(en, name, n < 23 ? n : 23);
+    en[n < 23 ? n : 23] = 0;
+    snprintf(here, sizeof here, "%s", TR(en));
+    strcat(en, "=0");
+    snprintf(row, sizeof row, "%s", TR(en));
+    row[strcspn(row, "=")] = 0;
     for(int i = 0; fio_answer(i, &a); i++) {
         char const *p = a.name;
         if(p[0] == '(' && p[1] && p[2] == ')') p += 3 + (p[3] == ' ');
-        if(in ? p[0] || !name[n] : strncmp(p, name, n) != 0) { if(in) break; continue; }
+        if(in ? p[0] || !name[n] : strncmp(p, name, n) != 0 && strncmp(p, here, strlen(here)) != 0 && strncmp(p, row, strlen(row)) != 0) { if(in) break; continue; }
         if(!a.e) return false;
         m2_to_ascii(a.e, t, sizeof t);
         size_t const end = strlen(t);
@@ -397,7 +404,7 @@ static int number_of(char const *t, bool complex, double *re, double *im)       
 }
 static bool fill_maths(draw_t *d, way_t const *w)
 {
-    char f[10][100], t[320], o[300];
+    char f[10][100], t[640], o[300];
     char const *p = w->set;
     d->n = 0;
     memset(f, 0, sizeof f);
@@ -410,7 +417,7 @@ static bool fill_maths(draw_t *d, way_t const *w)
     }
     if(!fio_solve()) return false;
     int n = 0;
-    for(p = w->ask; *p && n < 198; p++) {
+    for(p = TR(w->ask); *p && n < 530; p++) {
         if(*p != '%') { t[n++] = *p; continue; }
         n += snprintf(t + n, 100, "%s", f[*++p - '0']);
     }

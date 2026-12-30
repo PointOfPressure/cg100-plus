@@ -34,7 +34,7 @@ TASKS = [
     ('Get back a line cleared with AC', 9, '1 #12+34 AC SHIFT BACK', ['12+34'], ''),
     ('Copy an answer down', 12, '1 #2+3 EXE UP SHIFT 0 OK DOWN SHIFT DOT', ['2+3', '5', '5'], ''),
     ('Integral template', 4, '1 CATALOG 2 3', ['(,,)'], '='),
-    ('Prime factors of 360', 7, '1 #360 EXE TOOLS 4', ['Prime Factorization', '360'], '='),
+    ('Prime factors of 360', 8, '1 #360 EXE SHIFT FORMAT 6', ['Prime Factorization', '360'], ''),       # (moved to FORMAT on purpose: SHIFT is one key more than Casio's TOOLS 4)
     ('Differentiate x³', 11, 'CATALOG "diff" OK XTT POW 3 RIGHT EXE', ['3x²'], ''),
     ('Integrate x²', 14, 'CATALOG "integrate" OK XTT SQUARE EXE', ['(x³)÷(3)+C'], ''),
     ('Solve x²-5x+6=0 with its method', 17, 'CATALOG "solve" OK XTT SQUARE MINUS 5 XTT PLUS 6 EXE TOOLS OK', ['Working: solve', 'Factorise: (x-2)(x-3)=0'], ''),
@@ -86,7 +86,7 @@ TASKS = [
     ('Help, switched on', 10, 'CATALOG "help" OK OK HOME TOOLS 4', ['CG100+ Help', 'Typing'], ''),
     ('Back to Casio', 2, 'TOOLS OK', [], ''),
     ('The app used before', 3, '5 HOME HOME', ['Recent', 'Graph&Table'], ''),
-    ('Link, for the cable', 2, 'LEFT OK', ['Link', 'USB Flash', 'Screen Receiver (Beta)'], ''),
+    ('Link, for the cable', 2, 'ALPHA 8', ['Link', 'USB Flash', 'Screen Receiver (Beta)'], ''),
     ('My files', 10, 'CATALOG "my files" OK', ['My files'], ''),
     ('A new Python script', 1, '"d"', ['module.py'], '='),
 ]
@@ -130,12 +130,12 @@ for (name, most, k, want, *_), rc, got, ck, cwant, cas in done:
         check('... on Casio\'s OS, in no fewer keys', cas[0] == 0 and len(keys(k)) <= len(keys(ck)) and all(w in j for w in cwant), '%d keys: %s' % (len(keys(ck)), j[:300]))
 
 #--- the same thing the same way
-def last(k, **kw): return run(keys(k), **kw)[1]
+def last(k, **kw): return [t for t in run(keys(k), **kw)[1] if len(t) > 1]      # (the Periodic Table's cell is drawn letter by letter)
 r = last('TOOLS')
 check('HOME TOOLS lists what had no row (Help only when it is on: V200ONB)', r[:4] == ['Tools', 'Exit CG100+', 'Search', 'Welcome Tour'] and 'CG100+ Help' not in r, r)
 r = last('5 HOME TOOLS')
 check('... and Recent Apps once there is one', r[4:5] == ['Recent Apps'], r)
-r = last('1 #2+3 EXE TOOLS 5')
+r = last('1 #2+3 EXE TOOLS 4')
 check('Show Working with none to show says so', any('No working' in t for t in r), r)
 r = last('"j" UP OK DOWN OK HOME OK')
 check('Question put on HOME: System is still the lit icon (it opens where it was)', r[:2] == ['CG100+', 'My Subjects'], r)
@@ -146,4 +146,6 @@ for a, n in (('5', 'Graph&Table'), ('7', 'Recursion'), ('5 2 PLUS', 'a graph row
     check('SHIFT CATALOG is the search in %s' % n, any(t.startswith('Search: LN') for t in r), r)
     r = run(keys(a + ' SHIFT CATALOG'), True)[1]
     check('... and with the + off it isn\'t', not any(t.startswith('Search') for t in r), r)
+r = last('1 #360 EXE SHIFT FORMAT', vanilla=True)
+check('with the + off Prime Factorization is only in TOOLS, as on the OS', 'Sexagesimal' in ' '.join(r) and not any('Prime' in t for t in r), r)
 print('passed %d of %d' % (passed, total))

@@ -46,7 +46,7 @@ STATE = {}
 for th in ('Light', 'Femboy Dark'):
     for n in P:
         STATE[th, n] = A.installed('%s%d' % (n, A.THEMES[th]), {'full': 1, 'STARTANIM': 0, 'MENUANIM': 0, 'SELANIM': 1, 'CASHOME': 1, 'THEME': A.THEMES[th]},
-                                   files=((A.WORK + '/s.txt', 'CGSUBJ.TXT'), (P[n] + '/CGNPHYS.CGP', 'CGNPHYS.CGP')))
+                                   files=((A.WORK + '/s.txt', 'CGSUBJ.TXT'), (P[n] + '/.CGNPHYS.CGP', '.CGNPHYS.CGP')))
 FR, ST, SH = ['%x' % A.sym(n) for n in ('anim_frame', 'slide_step', 'slide_key')]
 IN = [x for k in ('LEFT', 'EXE') for x in ('press=' + k, 'wait=900')]       # Notes on HOME: its list of topics
 

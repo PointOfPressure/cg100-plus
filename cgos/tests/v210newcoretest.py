@@ -122,7 +122,7 @@ def part(p, to):
     b[16:24], b[92:96] = to, b'\0' * 4
     b[92:96] = struct.pack('>I', zlib.crc32(bytes(b[:struct.unpack('>I', b[12:16])[0]])))
     return variant(to.decode() + '_' + os.path.basename(p), bytes(b))
-CSP = next(p for p, n in partfiles.of(G3A) if n == 'CGCS.CGP')
+CSP = next(p for p, n in partfiles.of(G3A) if n == '.CGCS.CGP')
 CSNEW = part(CSP, b'0123abcd')
 b = bytearray(open(CSNEW, 'rb').read()); b[-200] ^= 1
 CSOTHER = variant('other_CGCS.CGP', bytes(b))                           # (its code is not this build's)
@@ -149,12 +149,12 @@ def put(p, n): return 'put=%s:%s' % (p, n)
 jobs = {
     'same': session('same', put(G3A, 'CGOS.g3a'), CASIO) + HOMEKEYS + 'panel=%s ' % P('same-home') + CALC + 'panel=%s ' % P('same-calc') + HOMEKEYS + cs('same'),
     'nothing': session('nothing', '', CASIO),
-    'new': session('new', put(CSNEW, 'CGCS.CGP') + ' ' + put(NEW, 'CGOS.g3a'), CASIO) + CALC + 'panel=%s ' % P('new-calc') + HOMEKEYS + cs('new'),
+    'new': session('new', put(CSNEW, '.CGCS.CGP') + ' ' + put(NEW, 'CGOS.g3a'), CASIO) + CALC + 'panel=%s ' % P('new-calc') + HOMEKEYS + cs('new'),
     'coreonly': session('coreonly', put(CORE_ONLY, 'CGOS.g3a'), CASIO),
     'cut': session('cut', put(CUT, 'CGOS.g3a'), CASIO) + w('EXE', 1500) + 'panel=%s ' % P('cut-9'),
     'flip': session('flip', put(FLIP, 'CGOS.g3a'), CASIO) + w('EXE', 1500) + 'panel=%s ' % P('flip-9'),
     'gone': session('gone', 'del=CGOS.g3a', CASIO) + w('EXE', 1500) + 'panel=%s ' % P('gone-9'),
-    'parts': session('parts', put(CSOTHER, 'CGCS.CGP'), CASIO) + HOMEKEYS + cs('parts'),
+    'parts': session('parts', put(CSOTHER, '.CGCS.CGP'), CASIO) + HOMEKEYS + cs('parts'),
     'own-same': session('own-same', '') + 'EXE wait=1500 panel=%s ' % P('own-same-9'),
     'own-new': session('own-new', '', 'poke=%s:58 ' % ID),              # (what runs is another build than the file: a letter of its name)
     'time': 'load=%s wait=500 ' % S + w(LINK) + 'cable=1 wait=700 EXE wait=5000 who=%s who=%s cable=0 wait=4000' % (usbemu.symbol(ELF, '_file_pages'), usbemu.symbol(ELF, '_os_status')),
