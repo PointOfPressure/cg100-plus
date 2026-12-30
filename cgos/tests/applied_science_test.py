@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static integration checks for the Applied Science notes subject."""
+"""Static integration checks for Pearson BTEC Applied Science AAQ notes."""
 import json
 from pathlib import Path
 import re
@@ -14,16 +14,19 @@ subject_h = (root / "src/subject.h").read_text(encoding="utf-8")
 subject_c = (root / "src/subject.c").read_text(encoding="utf-8")
 notes_py = (root / "tools/notes.py").read_text(encoding="utf-8")
 info = json.loads((root / "parts-info.json").read_text(encoding="utf-8"))
-check("saved subject and board IDs appended", "SJ_APPSCI" in subject_h and "BD_OCRCT, BD_BTEC" in subject_h)
-check("subject table offers both boards", 'B(OCRCT) | B(BTEC)' in subject_c and '"OCR Cambridge"' in subject_c and '"Pearson BTEC"' in subject_c)
-check("notes compiler recognises the board keys", "'ocrct', 'btec'" in notes_py and "'appliedscience': ['ocrct', 'btec']" in notes_py)
+check("saved subject and board IDs remain stable", "SJ_APPSCI" in subject_h and "BD_OCRCT, BD_BTEC" in subject_h)
+check("Applied Science offers only Pearson BTEC", 'B(BTEC)' in subject_c and 'B(OCRCT) | B(BTEC)' not in subject_c and '"Pearson BTEC"' in subject_c)
+check("notes compiler maps Applied Science only to BTEC", "'appliedscience': ['btec']" in notes_py)
 part = info.get("in_place", {}).get("CGNAPP.CGP", {})
-check("notes part metadata", part.get("subject") == "appliedscience" and part.get("level") == "Level 3" and part.get("boards") == ["ocrct", "btec"] and part.get("needs") == ["CGNOTES.CGP"])
+check("notes part metadata identifies BTEC AAQ", part.get("subject") == "appliedscience" and part.get("level") == "Level 3" and part.get("boards") == ["btec"] and part.get("needs") == ["CGNOTES.CGP"] and "610/3965/2" in part.get("about", ""))
 notes = sorted((root / "notes/appliedscience").glob("*.md"))
-check("both awarding bodies have notes", any("boards: ocrct" in p.read_text() for p in notes) and any("boards: btec" in p.read_text() for p in notes))
+check("BTEC-only note set exists", len(notes) >= 12 and all("boards: btec" in p.read_text(encoding="utf-8") for p in notes))
+check("no legacy OCR Cambridge Technicals notes remain", not list((root / "notes/appliedscience").glob("ocrct-*.md")))
 for p in notes:
     text = p.read_text(encoding="utf-8")
-    check(f"{p.name}: has a title and searchable terms", bool(re.search(r"^# .+", text, re.M)) and "find:" in text)
+    check(f"{p.name}: has a title, reference and searchable terms", bool(re.search(r"^# .+", text, re.M)) and bool(re.search(r"^ref:", text, re.M)) and "find:" in text)
+doc = (root.parent / "docs/exam-boards/APPLIED-SCIENCE.md").read_text(encoding="utf-8")
+check("documentation identifies exact BTEC AAQ", "610/3965/2" in doc and "Issue 7" in doc and "OCR Cambridge" not in doc)
 
 bad = [x for x in checks if not x[1]]
 for label, ok, detail in checks:
