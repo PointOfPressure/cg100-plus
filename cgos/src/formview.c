@@ -328,7 +328,9 @@ static void names(fv_form_t const *f, char *t, int size, char const *start, uint
         if(pass == 2) strcat(t, ", ...");
     }
 }
-static bool stop(bool now) { return !now && os_key_there(); }
+/* worked out behind the screen: a key ends it, in the middle of a trial too (busy.c); nothing of it is kept then */
+static bool stop(bool now) { return !now && work_stop(); }
+static bool settle(fv_form_t const *f, bool now, uint32_t key);
 /* harmless numbers to try an empty row with, by its unit */
 static char const *trial(fv_form_t const *f, int i)
 {
@@ -345,6 +347,15 @@ bool fv_settle(fv_form_t const *f, bool now)
     uint32_t const key = form_key(f);
     pick_now(f);
     if(vw.known && vw.key == key) return false;
+    if(now) return settle(f, true, key);
+    work_begin();
+    work_any_key();
+    work_icon_own();
+    bool const all = settle(f, false, key);
+    return !work_end() && all;
+}
+static bool settle(fv_form_t const *f, bool now, uint32_t key)
+{
     fv_look_t const *k = f->look;
     char const *put[FV_FIELDS] = { NULL };
     char why[90] = "", w2[90];
@@ -364,6 +375,7 @@ bool fv_settle(fv_form_t const *f, bool now)
         if(!under(r) && nempty < 9) empty[nempty++] = (uint8_t)i;
     }
     int state = f->solve(put, &found, why, sizeof why, &field);
+    if(stop(now)) return false;
     if(!typed && values && state != FV_OK) state = FV_MISSING;       /* (OK: it has something to say to an empty form, as how to sketch a graph) */
     uint32_t const either = field == -4 ? found : 0;
     if(!typed) field = -2;
@@ -420,6 +432,7 @@ bool fv_settle(fv_form_t const *f, bool now)
             if(odd) names(f, vw.say, sizeof vw.say, "These don't fit together:", odd);
         }
     }
+    if(!now && work_halted()) return false;
     uint32_t given = 0;                         /* (the lengths of two strings find their angles: "finds" is for empty rows) */
     for(int i = 0; i < f->nf && i < 32; i++) if(f->v[i]) given |= 1u << i;
     vw.key = key; vw.known = true;

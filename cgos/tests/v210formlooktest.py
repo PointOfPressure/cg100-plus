@@ -168,6 +168,14 @@ def same():
         there = [float(x) for x in re.findall(r'\d+\.\d+|\d+', got)]
         miss = [w for w in want if not any(abs(abs(float(w[4])) - x) <= 1e-6 * max(1, x) for x in there)]
         check('same: 1/%d %s' % (c[1], c[3]), a[0] == b[0] == 0 and not miss, (miss[:3], got[-300:]))
+    # a key while it is worked out what the form will find: nothing half made is kept, the answer is the same
+    c = next(c for c in MINE if c[1] == S('SLOPE'))
+    whole = last(shown(1, c[1], c[3], 'DOWN NEXTTAB')[1])
+    for at in (1, 2, 5, 9, 20, 40, 80, 160):
+        rc, t = shown(1, c[1], c[3], 'DOWN NEXTTAB', SIM_STOPAT='%d:1' % at)
+        check('same: stopped at look %d' % at, rc == 0 and last(t) == whole, (rc, last(t)))
+    l = last(shown(1, c[1], c[3], 'DOWN NEXTTAB', SIM_STOPAT='5:2')[1])
+    check('same: AC while the answer is worked out: Break, over the form as it was', 'Break' in l and 'Slope angle' in '\n'.join(l), l)
     for n in (S('SLOPE'), S('CONNECT'), S('VARACC'), MOVED[-1]):
         c = next(c for c in MINE if c[:2] == (1, n))
         once = [('open', 1, n, 1)] + [('set', i, v) for i, v in sorted(c[3].items(), key=lambda q: (q[1][:1] != '#', q[0]))] + [('show', 1, n, 'NEXTTAB BACK BACK'), ('close',)]
