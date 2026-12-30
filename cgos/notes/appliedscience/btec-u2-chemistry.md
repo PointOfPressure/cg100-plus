@@ -71,3 +71,28 @@ Electrical conduction requires mobile charged particles. Solid ionic compounds d
 + When asked about molecular polarity, discuss both bond polarity and the shape of the whole molecule.
 + Identify which attractions are overcome during melting or boiling.
 + Explain conductivity by naming the mobile charged particle.
+
+
+## Orbital box diagrams and successive ionisation energies
+
+An orbital box diagram shows electrons as arrows in boxes. Each box represents one orbital; each arrow represents one electron and its spin. An orbital holds a maximum of two electrons, and paired electrons must have opposite spins. Electrons occupy the lowest available energy orbitals first (the Aufbau principle). Orbitals of equal energy are filled singly with parallel spins before pairing (Hund's rule). This is why the three 2p orbitals are shown as three separate boxes.
+
+For example, nitrogen has the configuration 1s² 2s² 2p³. Its 2p boxes each contain one electron with parallel spins. Oxygen is 1s² 2s² 2p⁴, so one 2p box contains a pair and the other two each contain one electron. Do not put two electrons into one p box while another equal-energy p box is empty.
+
+Successive ionisation energies are the energies needed to remove electrons one at a time from gaseous atoms or ions. The first removes an electron from a gaseous atom; the second removes an electron from a gaseous 1+ ion, and so on. Each successive value is greater because the same positive nucleus attracts fewer remaining electrons more strongly. A particularly large jump occurs when removal begins from an inner shell: the electron is closer to the nucleus and experiences less shielding. The position of the large jump can therefore show how many outer-shell electrons an element has. For example, a large jump after the second ionisation energy indicates two outer electrons.
+
+## Relative atomic mass from isotope abundances
+
+Relative atomic mass, Aᵣ, is the weighted mean mass of an element's atoms compared with one-twelfth of the mass of a carbon-12 atom. Isotopes have different masses and occur in different natural abundances, so the mean is not usually a whole number.
+
+Calculate the weighted mean by multiplying each isotope's mass by its abundance, adding the contributions, then dividing by the total abundance. If abundances are percentages, divide the sum by 100. If they are fractions, their total should be 1. Check that the abundances add to 100% (or 1) before calculating. Keep enough figures during working and round the final answer appropriately.
+
+## Dot-and-cross diagrams and coordinate (dative) bonds
+
+A dot-and-cross diagram shows the outer-shell electrons from different atoms using different symbols. In a covalent bond, a shared pair contains one electron from each atom. In an ionic diagram, show electron transfer, square brackets around ions and the charge on each ion; the transferred electron should retain the symbol of the atom it came from. Show all outer electrons, including lone pairs, where relevant.
+
+A coordinate (dative covalent) bond is a shared pair in which both electrons in the bonding pair are supplied by the same atom. The donor atom must have a lone pair, and the acceptor must have an available orbital or be electron-deficient. Once formed, a coordinate bond behaves like an ordinary covalent bond; the arrow used in a diagram indicates the direction of donation, from donor to acceptor. Examples include NH₄⁺, formed when NH₃ donates a lone pair to H⁺, and H₃O⁺, formed when H₂O donates a lone pair to H⁺.
+
+## Bond length and bond strength
+
+Bond length is the equilibrium distance between the nuclei of two bonded atoms. In general, a higher bond order gives a shorter, stronger bond: a triple bond is usually shorter and stronger than a double bond, which is usually shorter and stronger than a single bond between the same elements. A shorter bond generally has greater bond enthalpy because more energy is needed to break it. Comparisons should be made between comparable bonds; bond strength also depends on the atoms involved and their bonding environment.
