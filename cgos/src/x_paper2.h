@@ -1582,7 +1582,13 @@ static bool t_factor(A)
 /* 3i+4j (or (3,4)) into its two parts */
 static bool ij_of(char const *s, cx *o, int fld)
 {
-    if(s[0] == '(' && strchr(s, ',')) return pt_of(s, o, fld);
+    if(s[0] == '(' && strchr(s, ',')) {
+        if(pt_of(s, o, fld)) return true;
+        #define LET(c) (((c) | 32) >= 'a' && ((c) | 32) <= 'z')
+        for(char const *q = s + 1; *q; q++) if(strchr("tTxX", *q) && !LET(q[-1]) && !LET(q[1])) return fail("Math ERROR", "It changes with t: use Variable Acceleration", fld);
+        #undef LET
+        return false;
+    }
     bool ok = true;
     cx e = parse(s, fld, &ok);
     if(!ok) return false;
@@ -1635,6 +1641,24 @@ static void vdirect(cx const *v)
     double an1 = atan2(y, x) * 180 / DM_PI, b = fmod(450 - an1, 360);
     if(x != 0 && y != 0) sy("Angle with %si: tan\xe5\xca(%E" DIV "%E)=%E" DEG " %s", x < 0 ? "-" : "", fabs(y), fabs(x), atan2(fabs(y), fabs(x)) * 180 / DM_PI, y > 0 ? "above" : "below");
     sy("Bearing (i east, j north): %s%E" DEG, brg0(g5(b)), b);
+}
+/* an answer in terms of t as it is written: v=3ti-4tj, brackets only round a sum */
+static void ij_in_t(char const *name, cx const *p)
+{
+    char f[60];
+    cx q[2];
+    int n = snprintf(f, sizeof f, "%s=", name), some = 0;
+    for(int i = 0; i < 2; i++) {
+        q[i] = p[i];
+        if(c_is(p[i], 0)) continue;
+        char const *s = mt(p[i]);
+        bool const sum = c_type(p[i]) == C_ADD, neg = !sum && (*s == '-' || (uint8_t)*s == 0x87);
+        if(neg) q[i] = sm(c_mul(c_int(-1), p[i]));
+        n += snprintf(f + n, sizeof f - n, "%s%s%s%s%s", neg ? "-" : some ? "+" : "", sum ? "(" : "", c_is(q[i], 1) ? "" : i ? R1 : R0, sum ? ")" : "", i ? "j" : "i");
+        some++;
+    }
+    if(!some) snprintf(f + n, sizeof f - n, "0");
+    fa(plab(""), f, q[0], q[1]);
 }
 static bool t_vmove(A)
 {
@@ -1733,7 +1757,7 @@ static bool t_vmove(A)
         for(int i = 0; i < 2; i++) w[i] = sm(cas_expand(c_add(u[i], c_mul(ac[i], tt))));
         head("Velocity: v=u+at");
         if(gt) { sy("v=%s+%s(%s)", vij(u), ts, vij(ac)); ij_put("v", plab(""), w); vspeed("Speed", "Speed then=", w); vdirect(w); }
-        else { fw("v = (" R0 ")i + (" R1 ")j", w[0], w[1]); fa(plab(""), "v=(" R0 ")i+(" R1 ")j", w[0], w[1]); }
+        else { fw("v = (" R0 ")i + (" R1 ")j", w[0], w[1]); ij_in_t("v", w); }
         next_part();
     }
     for(int i = 0; i < 2; i++) p[i] = sm(cas_expand(c_add(c_add(r0[i], c_mul(u[i], tt)), mul_div(ac[i], c_powi(tt, 2), c_int(2)))));
@@ -1748,7 +1772,7 @@ static bool t_vmove(A)
         ij_put("r", plab(""), p);
         vspeed("Distance from O", "Distance from O=", p);
     }
-    else { fw("r = (" R0 ")i + (" R1 ")j", p[0], p[1]); fa(plab(""), "r=(" R0 ")i+(" R1 ")j", p[0], p[1]); }
+    else { fw("r = (" R0 ")i + (" R1 ")j", p[0], p[1]); ij_in_t("r", p); }
     return solved();
 }
 

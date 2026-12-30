@@ -32,6 +32,7 @@ typedef struct {
     char const *taken;          /* the answer's first line then: "Taken as smooth (no friction given)" */
     char const *const *way;     /* its direction in words (fv_way_t); NULL: it has none */
     char const *unit;           /* where the engine has none of its own */
+    uint16_t with;              /* put is only taken with one of these rows typed (a bit for each field): a beam is light when something else is on it. 0: always */
     uint8_t only;               /* a bit for each choice (of the look's pick) it belongs to; with another it isn't there. 0: with all */
 } fv_row_t;
 #define FV_ROW(f, ...) { .field = f, __VA_ARGS__ }
@@ -39,7 +40,8 @@ enum { FV_MORE = 1,             /* seldom needed: under the row More, last in th
        FV_PLAIN = 2,            /* the sentence says no more than the name does: not over the tabs */
        FV_MINUS = 4,            /* a direction: starts as the - one */
        FV_LETTER = 8,           /* put is a letter: what comes out with it still in it is not shown */
-       FV_MUST = 16 };          /* the engine takes an empty one as 0 without a word: it is asked for instead, unless it is found */
+       FV_MUST = 16,            /* the engine takes an empty one as 0 without a word: it is asked for instead, unless it is found */
+       FV_FORLET = 32 };        /* under More, until something typed has a letter to find in it (3kt+1): that is what it is for */
 /* an answer whose label is a letter: its words, and the row it stands for (or FP_NONE) */
 typedef struct { char const *lab, *name, *sym; uint8_t field; char const *const *way; } fv_ans_t;
 

@@ -30,6 +30,7 @@ extern __attribute__((weak)) bool sim_log_on(void);        /* (the simulator say
 static struct {
     fv_look_t const *look;
     bool more;                          /* More is open */
+    bool letter;                        /* something typed has a letter to find in it */
     uint32_t minus;                     /* a bit for each direction row that is empty: the - one */
     uint32_t key;                       /* what was in the form when the rest was worked out */
     bool known;
@@ -174,7 +175,24 @@ static bool plain(expr_t const *e, char *t, int size)
 //--- Which rows there are -----------------------------------------------------------------
 
 /* under More: seldom needed, or not with this choice in the first row */
-static bool under(fv_row_t const *r) { return r->flags & FV_MORE; }
+static bool under(fv_row_t const *r) { return (r->flags & FV_MORE) || ((r->flags & FV_FORLET) && !vw.letter); }
+/* is there a letter to find in it: k (which: that one; -1: any that has no value, t too, but g). t and x are what a formula is in, e a number, i and j a vector's */
+static bool letter_in(expr_t const *e, int which)
+{
+    for(int i = 0; e && i < e->n; i++) {
+        item_t const *t = &e->it[i];
+        if(t->kind != IT_CHAR) { if(letter_in(t->a, which) || letter_in(t->b, which) || letter_in(t->c, which) || letter_in(t->d, which)) return true; continue; }
+        int const c = t->code | 0x20;
+        if(t->code < 0x80 && c >= 'a' && c <= 'z' && (which > 0 ? c == which : !strchr(which ? "eg" : "txeij", c))) return true;
+        if(which < 0 && (t->code == 0xe647 || t->code == 0xe640)) return true;      /* theta, alpha */
+    }
+    return false;
+}
+static bool any_letter(fv_form_t const *f, int which)
+{
+    for(int i = 0; i < f->nf; i++) if(f->v[i] && letter_in(f->v[i], which)) return true;
+    return false;
+}
 static bool filled(fv_form_t const *f, fv_row_t const *r) { return f->v[r->field] || (f->options(r->field) && f->picked(r->field) != f->usual(r->field)); }
 /* a row that says nothing here: by the engine, or by the choice it belongs to. With something typed in it, it is there all the same */
 static bool pointless(fv_form_t const *f, fv_row_t const *r) { return (f->idle(r->field) || (r->only && !(r->only >> pick0 & 1))) && !f->v[r->field]; }
@@ -217,6 +235,7 @@ static int order(fv_form_t const *f, uint8_t *o)
 #endif
     bool hidden = false;
     pick_now(f);
+    vw.letter = any_letter(f, 0);
     for(int i = 0; i < k->n; i++) if(under(&k->row[i]) && k->row[i].field < f->nf && filled(f, &k->row[i])) vw.more = true;
     for(int i = 0; i < k->n; i++) {
         fv_row_t const *r = &k->row[i];
@@ -339,7 +358,9 @@ bool fv_settle(fv_form_t const *f, bool now)
         values++;
         if(f->v[r->field]) { typed++; continue; }
         if(pointless(f, r) || f->given(r->field)) continue;
-        if(r->put) can[ncan++] = (uint8_t)i;
+        bool with = !r->with;
+        for(int j = 0; j < f->nf && j < 16; j++) with |= (r->with >> j & 1) && f->v[j];
+        if(r->put && with) can[ncan++] = (uint8_t)i;
         if(!under(r) && nempty < 9) empty[nempty++] = (uint8_t)i;
     }
     int state = f->solve(put, &found, why, sizeof why, &field);
@@ -355,7 +376,7 @@ bool fv_settle(fv_form_t const *f, bool now)
         state = f->solve(put, &found, w2, sizeof w2, &fi);
         if(state != FV_OK) taken = 0, state = FV_MISSING;
     }
-    if(state == FV_OK) {
+    if(state == FV_OK && typed) {
         for(int i = 0; i < k->n; i++) { fv_row_t const *r = &k->row[i]; if((r->flags & FV_MUST) && r->field < f->nf && !(found >> r->field & 1) && !f->v[r->field] && !pointless(f, r)) needed |= 1u << r->field; }
         if(needed) state = FV_MISSING, taken = 0;
     }
@@ -399,8 +420,10 @@ bool fv_settle(fv_form_t const *f, bool now)
             if(odd) names(f, vw.say, sizeof vw.say, "These don't fit together:", odd);
         }
     }
+    uint32_t given = 0;                         /* (the lengths of two strings find their angles: "finds" is for empty rows) */
+    for(int i = 0; i < f->nf && i < 32; i++) if(f->v[i]) given |= 1u << i;
     vw.key = key; vw.known = true;
-    vw.state = state; vw.found = state == FV_OK ? found : 0; vw.taken = taken; vw.needed = needed;
+    vw.state = state; vw.found = state == FV_OK ? found & ~given : 0; vw.taken = taken; vw.needed = needed;
     return true;
 }
 static bool settled(fv_form_t const *f) { return vw.known && vw.key == form_key(f); }
@@ -866,6 +889,8 @@ static bool result_make(fv_form_t const *f)
         snprintf(o->name, sizeof o->name, "%s", TR(w.name));
         snprintf(o->sym, sizeof o->sym, "%s", w.sym);
         snprintf(o->unit, sizeof o->unit, "%s", a->unit);
+        size_t const nl = strlen(o->name), ul = strlen(o->unit);        /* (a label with its unit in it: "Speed after m/s") */
+        if(ul && nl > ul + 1 && o->name[nl - ul - 1] == ' ' && !strcmp(o->name + nl - ul, o->unit)) o->name[nl - ul - 1] = 0;
         o->way = w.way;
         o->field = w.field;
         o->zero = !line && a->v == 0;
@@ -895,6 +920,16 @@ static bool result_make(fv_form_t const *f)
         i--; n--;
         break;
     }
+    /* a load's weight and its mass, both of one row: what the row is in goes first */
+    for(int i = 0; i < res.n; i++) for(int j = i + 1; j < res.n; j++) {
+        if(res.a[i].text || res.a[i].field == FP_NONE || res.a[j].field != res.a[i].field) continue;
+        char const *u = unit_now(f, res.a[i].field);
+        if(!*u || !strcmp(res.a[i].unit, u) || strcmp(res.a[j].unit, u)) continue;
+        ans_t const t = res.a[j];
+        memmove(&res.a[i + 1], &res.a[i], (size_t)(j - i) * sizeof t);
+        res.a[i] = t;
+        break;
+    }
     /* what a row of the form asks for goes before what else comes out, with the text that belongs to it ("4g (in terms of g)") */
     for(int i = 0, to = -1; i < res.n; i++) {
         if(res.a[i].text) continue;
@@ -909,6 +944,16 @@ static bool result_make(fv_form_t const *f)
             i++;
         }
         i--;
+    }
+    /* and a letter that was typed for something not known goes before all: "Find k" */
+    int to = 0;
+    while(to < res.n && res.a[to].text) to++;
+    for(int i = to; i < res.n; i++) {
+        ans_t const t = res.a[i];
+        int const c = t.name[0] | 0x20;
+        if(t.text || t.name[1] || t.sym[0] || c < 'a' || c > 'z' || !any_letter(f, c)) continue;
+        memmove(&res.a[to + 1], &res.a[to], (size_t)(i - to) * sizeof t);
+        res.a[to++] = t;
     }
     return true;
 }
@@ -1107,7 +1152,7 @@ char const *fv_text(fv_form_t const *f, int i, bool answer)
     ans_t const *a = answer ? found_for(i) : NULL;
     if(!a) return NULL;
     char const *s = a->sf3[0] && (!res.all || a->e) ? a->sf3 : a->full;
-    if(strlen(s) > 40) return NULL;
+    if(strlen(s) > 40 || (strlen(s) > 12 && strchr(s, '('))) return NULL;     /* (49sin(2A)/g: its letter, in a drawing) */
     snprintf(t, sizeof b[0], "%s%s", s, *u == '\x9c' ? u : "");
     return t;
 }
@@ -1122,6 +1167,7 @@ double fv_num(fv_form_t const *f, int i, bool answer, double none)
     char t[128];
     double v;
     if(i < f->nf && f->v[i]) {
+        if(letter_in(f->v[i], -1)) return none;     /* (not what the memory of that letter has) */
         m2_to_ascii(f->v[i], t, sizeof t);
         return ev_value(t, &v) && isfinite(v) ? v : none;
     }

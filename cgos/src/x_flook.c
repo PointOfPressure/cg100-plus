@@ -85,7 +85,7 @@ static fv_row_t const obl_r[] = {
     { 10, FV_MORE, "Angle of B after", "", "To the line of centres, if it is given", .unit = DEG },
     ROW_ACC(11),
 };
-static fv_ans_t const obl_a[] = { { "vA", "Velocity of A after", "", 5 }, { "vB", "Velocity of B after", "", 6 } };
+static fv_ans_t const obl_a[] = { { "vA", "Velocity of A after", "", 5 }, { "vB", "Velocity of B after", "", 6 }, { "I on A", "Impulse on A", "", FP_NONE }, { "I on B", "Impulse on B", "", FP_NONE }, { "Size of I", "Size of the impulse", "", FP_NONE } };
 static void obl_d(fp_t const *p)
 {
     double const w = p->w, h = p->h, r = clamp(w * .15, 15, 22), x = w / 2, y = h / 2;
@@ -210,6 +210,7 @@ static fv_row_t const imp_r[] = {
     { 5, 0, "Time", "t", "How long the force acts", .unit = "s" },
     ROW_ACC(6),
 };
+static fv_ans_t const imp_a[] = { { "Size of I", "Size of the impulse", "", FP_NONE } };
 static void imp_d(fp_t const *p)
 {
     double const w = p->w, y = p->h * .45, r = 11, x0 = w * .14, x1 = w * .78;
@@ -223,7 +224,7 @@ static fv_look_t const imp_look = {
     "One object that a blow, a bat or a force acts on for a time.",
     "Impulse is the change in momentum, and force multiplied by time.",
     "A 0.4 kg ball at 6 m/s is hit back at 10 m/s. Find the impulse.",
-    LOOK_ROWS(imp_r), .draw = imp_d
+    LOOK(imp_r, imp_a), .draw = imp_d
 };
 
 //--- Work, energy, power ------------------------------------------------------------------
@@ -273,7 +274,7 @@ static fv_look_t const pow_look = {
 
 enum { WE_M, WE_U, WE_V, WE_S, WE_T, WE_WAY, WE_Q, WE_R, WE_P, WE_PA, WE_W, WE_G };
 static fv_row_t const we_r[] = {
-    { WE_WAY, 0, "It moves", "", "Straight up or down: thrown, dropped or lifted" },
+    { WE_WAY, 0, "It moves", "", "Along the level, on a slope, or thrown, dropped or lifted" },
     { WE_T, 0, "Slope angle", TH, ANGLE_SAY, .unit = DEG, .only = 6 },
     { WE_M, 0, "Mass", "m", "Letters too: m", .unit = "kg" },
     { WE_U, FV_MUST, "Start speed", "u", "From rest: 0", .unit = "m/s" },
@@ -852,12 +853,12 @@ static fv_row_t const spr_r[] = {
     { SP_E, 0, "Elastic energy", "E", "Stored in it", .unit = "J" },
     { SP_K, 0, "Stiffness", "k", "In N/m, in place of the modulus: T=kx", .unit = "N/m" },
     { SP_THEN, 0, "What happens", "", "To the mass on it" },
+    { SP_ANG, FV_MORE, "Slope angle", TH, "Hanging: leave empty. On a table: 0", .unit = DEG },
+    { SP_Q, FV_MORE, "Friction coeff.", MU, "On a rough slope or table" },
     { SP_FURTHER, FV_MORE, "Pulled further by", "", "Beyond where it rests, then let go", .unit = "m" },
-    { SP_START, FV_MORE, "Start, from the fixed end", "", "How long it is when it is let go", .unit = "m" },
+    { SP_START, FV_MORE, "Length at the start", "", "How long it is when it is let go", .unit = "m" },
     { SP_LEN, FV_MORE, "Speed when it is long", "", "Finds the speed when it is this long", .unit = "m" },
     { SP_U, FV_MORE, "Start speed", "u", "Downwards", .unit = "m/s" },
-    { SP_ANG, FV_MORE, "Slope angle", TH, "On a smooth slope. On a smooth table: 0", .unit = DEG },
-    { SP_Q, FV_MORE, "Friction coeff.", MU, "On a rough table" },
     { SP_PULL, FV_MORE, "Pull", "P", "Along a table, away from the fixed end", .unit = "N" }, { SP_PA, FV_MORE, "Angle of the pull", AL, "Above the table", "0", .unit = DEG },
     { SP_RES, FV_MORE, "Resistance \xb9 speed", "", "A resistance of 3v: 3" }, { SP_TOP, FV_MORE, "Top end's acceleration", "", "Moved upwards, a formula in t: kt", .unit = MS2 },
     ROW_G(SP_G),
@@ -879,7 +880,18 @@ static void coil(double x0, double y0, double x1, double y1, int part)
 static void spr_d(fp_t const *p)
 {
     double const w = p->w, h = p->h;
-    if(fp_pick(SP_THEN) == 5 || fp_has(SP_Q) || (fp_has(SP_ANG) && fp_num(SP_ANG, 1) == 0)) {       /* on a table */
+    if(fp_has(SP_ANG) && fp_num(SP_ANG, 1) != 0) {      /* on a slope, held from its top end */
+        double const deg = clamp(fp_num(SP_ANG, 28), 14, 34), a = deg * PI_ / 180;
+        fp_slope_t const k = fp_slope(deg, 4, h * .86, w - 4);
+        double bx, by, x0, y0, x1, y1, r = 24;
+        fp_on(&k, k.len * .96, 0, &x0, &y0); fp_on(&k, k.len * .96, 20, &x1, &y1); fp_line(x0, y0, x1, y1, FP_NONE);
+        fp_block(&k, k.len * .36, 10, SP_M, &bx, &by); fp_row(bx, by, FP_IN, SP_M);
+        fp_on(&k, k.len * .36 + 10, 10, &x1, &y1); fp_on(&k, k.len * .96, 10, &x0, &y0);
+        coil(x0, y0, x1, y1, SP_LAM); fp_row((x0 + x1) / 2 - 6, (y0 + y1) / 2 - 6, FP_NW, SP_LAM);
+        fp_arc(4, h * .86, r, 0, deg, SP_ANG); fp_row(4 + (r + 1) * cos(a / 2), h * .86 - (r + 1) * sin(a / 2), FP_E, SP_ANG);
+        return;
+    }
+    if(fp_pick(SP_THEN) == 5 || fp_has(SP_Q) || fp_has(SP_ANG)) {       /* on a table */
         double const y = h * .5, x1 = w * .62;
         fp_ground(0, y + 24, 0, y - 24); fp_ground(0, y + 11, w, y + 11);
         coil(0, y, x1, y, SP_LAM); fp_row(x1 / 2, y - 4, FP_N, SP_LAM);

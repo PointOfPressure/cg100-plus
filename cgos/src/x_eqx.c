@@ -3783,6 +3783,17 @@ static void sv_line(expr_t *e, bool blue)
     work_rows[work_n++] = e;
 }
 static bool work_is_blue(int i) { return which == X_SOLVE && i < 128 && (work_blue[i >> 3] >> (i & 7) & 1); }
+/* V210FORMLOOK: theta typed as theta: it says nothing in the Working's first row */
+static bool is_itself(int k)
+{
+    char t[80], *p = t;
+    char const *n = fname(&form->f[k]);
+    m2_to_linear(fv[k], t, sizeof t);
+    while(*p == '(') p++;
+    size_t const l = strcspn(n, "=");
+    bool same = l == 1 && (*p | 32) == (*n | 32);      /* (m typed as M) */
+    return which == X_SOLVE && l && l <= 2 && (same || !strncmp(p, n, l)) && !p[l + strspn(p + l, ")")];
+}
 /* what was typed and the answers don't use is named above them (mechanics), never left out in silence */
 static void not_used(void)
 {
@@ -3917,11 +3928,39 @@ static bool solve_execute(void)
         while(k < form->nf && !fv[k]) k++;
         if(k < form->nf)                    /* (V210WORKING: every type names its values, as long as they are two lines or so) */
             for(bool first = true; k < form->nf; k++) {
-                if(!fv[k]) continue;
+                if(!fv[k] || is_itself(k)) continue;
                 if(!first && work_q->n + (int)strlen(form->f[k].name) + fv[k]->n > 75) { m2_insert_string(&c, ", ..."); break; }
                 if(!first) m2_insert_string(&c, ", ");
                 first = false;
-                m2_insert_string(&c, board_fixes() ? fname(&form->f[k]) : form->f[k].name);
+                char const *nm = board_fixes() || which == X_SOLVE ? fname(&form->f[k]) : form->f[k].name;
+                size_t const nl = strlen(nm);
+                if(os_extras && which == X_SOLVE && nl > 4 && !strcmp(nm + nl - 4, ", i=") && k + 1 < form->nf) {      /* V210FORMLOOK: F1=1.6i-5j, not F1,i=1.6, F1,j=-5 */
+                    char v[16];
+                    snprintf(v, sizeof v, "%s", nm);
+                    if(nl < sizeof v) v[nl - 4] = 0;
+                    m2_insert_string(&c, v);
+                    m2_insert_char(&c, '=');
+                    bool zero = true;
+                    for(int j = 0; j < 2; j++) if(fv[k + j]) { zero &= fv[k + j]->n == 1 && fv[k + j]->it[0].kind == IT_CHAR && fv[k + j]->it[0].code == '0'; }
+                    if(zero) { m2_insert_char(&c, '0'); k++; continue; }
+                    for(int j = 0; j < 2; j++) {
+                        expr_t *val = fv[k + j] ? m2_copy(fv[k + j], NULL, 0) : NULL;
+                        if(!val) continue;
+                        if(m2_lower) shown_letters(val);
+                        bool sum = false;
+                        for(int i = 1; i < val->n; i++) sum |= val->it[i].kind == IT_CHAR && (val->it[i].code == '+' || val->it[i].code == '-' || val->it[i].code == 0x87);
+                        int const c0 = val->n && val->it[0].kind == IT_CHAR ? val->it[0].code : 0;
+                        if(j && (sum || (c0 != '-' && c0 != 0x87))) m2_insert_char(&c, '+');
+                        if(sum) m2_insert_char(&c, '(');
+                        m2_insert_expr(&c, val);
+                        if(sum) m2_insert_char(&c, ')');
+                        m2_insert_char(&c, j ? 'j' : 'i');
+                        m2_free(val);
+                    }
+                    k++;
+                    continue;
+                }
+                m2_insert_string(&c, nm);
                 expr_t *val = m2_copy(fv[k], NULL, 0);
                 if(val && os_extras && m2_lower) shown_letters(val);       /* (k typed as K is k, as the lines have it) */
                 m2_insert_expr(&c, val ? val : fv[k]);
