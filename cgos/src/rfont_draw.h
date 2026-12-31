@@ -9,6 +9,8 @@
 #include "osfont.h"
 #include "theme.h"
 
+/* a letter's box added to rf_ink */
+#define RF_BOX(a, b, c, d) { if((a) < rf_ink.x0) rf_ink.x0 = (int16_t)(a); if((b) > rf_ink.x1) rf_ink.x1 = (int16_t)(b); if((c) < rf_ink.y0) rf_ink.y0 = (int16_t)(c); if((d) > rf_ink.y1) rf_ink.y1 = (int16_t)(d); }
 /* a pixel of strength k, 1 to 15, at P */
 #define RF_PUT(P, k) { \
     if((k) == 15) *(P) = color; \
@@ -40,13 +42,15 @@ int RF_NAME(int x, int y, uint16_t color, char const *str, int bold, int draw)
             if(draw) m2_small_char(x - FR_X, y - RT_CODE_BASE - FR_Y, one[1] ? (uint16_t)((uint8_t)one[0] << 8 | (uint8_t)one[1]) : (uint8_t)one[0], color);
             x += RF_STEP;
 #else
-            if(draw) os_text_raw(x, y - RF_CASIO_BASE, OSF_MENU, color, one);
-            x += os_text_raw_width(OSF_MENU, one);
+            int const w = os_casio_raw(x, y - RF_CASIO_BASE, OSF_MENU, color, one, draw == 1) - x;
+            if(draw == 2 && w > 2) RF_BOX(x, x + w - 2, y - 11, y)
+            x += w;
 #endif
             continue;
         }
         rf_glyph_t const *q = &set[g - 1];
-        if(draw) {
+        if(draw == 2 && q->w && q->h) RF_BOX(x + q->x, x + q->x + q->w - 1, y + q->y, y + q->y + q->h - 1)
+        if(draw == 1) {
             uint8_t const *p = px + 2 * q->at;
             bool const whole = x + q->x >= 0 && x + q->x + q->w <= DWIDTH;
             for(int j = 0, yy = y + q->y; j < q->h; j++, yy++, p += (q->w + 1) >> 1) {

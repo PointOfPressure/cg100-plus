@@ -4,4 +4,4 @@ ask: over a pulley. Find the acceleration
 ask: and the tension.
 keys: DOWN 5 EXE 3 EXE NEXTTAB
 see: 2.45
-see: 36.75
+see: 36.8

@@ -2,6 +2,6 @@ form: XS_MOBL
 ask: Equal spheres A, at 4i + 3j, and B, at rest,
 ask: collide with centres along i. e = 0.5.
 ask: Find their velocities after.
-keys: 1 EXE 1 EXE DOWN [(4,3)] EXE [(0,0)] EXE EXE EXE 0.5 EXE NEXTTAB
+keys: DOWN 1 EXE 1 EXE [(4,3)] EXE [(0,0)] EXE 0.5 EXE NEXTTAB
 see: i+3j
 see: 3i

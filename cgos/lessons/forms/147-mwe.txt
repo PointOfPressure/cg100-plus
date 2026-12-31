@@ -1,5 +1,5 @@
 form: XS_MWE
 ask: A 2 kg stone falls 5 m from rest.
 ask: Find its speed.
-keys: 2 EXE 0 EXE EXE 5 EXE EXE EXE DOWN*4 OK NEXTTAB
-see: 9.89
+keys: EXE DOWN*4 OK 2 EXE 0 EXE EXE 5 EXE NEXTTAB
+see: 9.90

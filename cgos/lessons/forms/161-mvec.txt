@@ -1,5 +1,5 @@
 form: XS_MVEC
 ask: r = t²i + 2tj.
 ask: Find the velocity, and the speed at t = 2.
-keys: DOWN 't SQUARE EXE 2 't EXE EXE EXE EXE 2 EXE NEXTTAB
+keys: DOWN 't SQUARE EXE 2 't EXE 2 EXE NEXTTAB
 see: 4.47

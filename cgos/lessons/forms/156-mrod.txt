@@ -2,5 +2,5 @@ form: XS_MROD
 ask: A 100 N ladder, 4 m long, leans at 60° on
 ask: a smooth wall. Find the least μ
 ask: at the floor.
-keys: 60 EXE 4 EXE EXE 100 EXE NEXTTAB
-see: 0.288
+keys: 4 EXE 60 EXE 100 EXE NEXTTAB
+see: 0.289

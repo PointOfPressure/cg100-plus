@@ -63,7 +63,7 @@ def hashes(log): return [l.split()[-1] for l in log if l.startswith('COST ')]
 def last(log): return frames(log)[-1]
 def texts(log): return [t for k, x, y, t in last(log)]
 def title(log):
-    t = [t for k, x, y, t in last(log) if k == 'TEXT' and y in (3, 24) and x in (0, 39)]
+    t = [t for k, x, y, t in last(log) if k == 'TEXT' and y in (3, 24, 25) and x in (0, 4, 39)]
     return t[0] if t else None
 def image(ppm):
     h = ppm.split(b'\n', 3)
@@ -170,7 +170,7 @@ def opens(a):
     p, k = a
     _, log = run(OPEN[p] + ' DOWN' * k + ' EXE BACK')
     fr, h = frames(log), hashes(log)
-    t = [t for kind, x, y, t in fr[-2] if kind == 'TEXT' and y in (3, 24) and x in (0, 39)]
+    t = [t for kind, x, y, t in fr[-2] if kind == 'TEXT' and (y in (3, 24) and x in (0, 39) or (x, y) == (4, 25) and any(t in o for o in OPENS.values()))]
     return (t[0] if t else TITLE[p]), h[-1] == h[-3]        # (V200READING: no title: the page itself, scrolled)
 for p in TITLE:
     n = got[p][0] or 0

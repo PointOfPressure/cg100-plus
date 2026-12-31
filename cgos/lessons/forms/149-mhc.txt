@@ -4,4 +4,4 @@ ask: the string at 60° to the vertical.
 ask: Find the tension and angular speed.
 keys: DOWN 2 EXE 1 EXE 60 EXE NEXTTAB
 see: 39.2
-see: 4.427
+see: 4.43

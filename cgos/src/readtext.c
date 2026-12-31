@@ -66,7 +66,7 @@ int rt_maths_of(bool line)
 int rt_maths(void) { return rt_maths_of(false); }
 int rt_typing(void)
 {
-    if(set_v[SI_TEXTYPE] != 1 || !os_extras) return -1;
+    if((set_v[SI_TEXTYPE] != 1 && set_v[SI_SMOOTHALL] != 1) || !os_extras) return -1;       /* (V210FORMLOOK: Smooth Text is what is typed too) */
     if(!PART_IS_OPEN(texin) || !PART_IS_OPEN(tex) || !PART_IS_OPEN(texl)) {         /* (asked at every key: it is opened once, and a sum's memory comes first) */
         if(!parts_spare(RT_ROOM) || !PART_QUIET(tex) || !PART_QUIET(texin) || !tex_letters(TEX_TYPED)) return -1;
     }
@@ -116,6 +116,22 @@ void rt_code(int x, int y, uint16_t color, char const *s)
         if(two) s++;
         if(c != ' ') m2_small_char(x - FR_X, y - FR_Y, two ? (uint16_t)(c << 8 | (uint8_t)*s) : c, color);
     }
+}
+
+/* V210FORMLOOK: a word drawn for one of Casio's fonts, in smooth letters on the same base line */
+bool rt_all(void) { return os_extras && set_v[SI_SMOOTHALL] == 1 && PART_QUIET(rfn) && PART_QUIET(rfs); }
+static int all_base(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? RF_CASIO_BASE : f == OSF_NARROW ? 13 : 9; }
+int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw)
+{
+    bool const big = f == OSF_MENU || f == OSF_BOLD;
+    return (big ? rfont_n : rfont_s)(x, y + all_base(f), color, s, f == OSF_BOLD || f == OSF_SERIF, draw);
+}
+os_ink_t rf_ink;
+void rt_all_ink(osfont_t f, char const *s, int x, int y, os_ink_t *k)
+{
+    rf_ink = (os_ink_t){ 9999, -9999, 9999, -9999 };
+    rt_all_text(x, y, f, 0, s, 2);
+    *k = rf_ink.x1 < rf_ink.x0 ? (os_ink_t){ (int16_t)x, (int16_t)(x - 1), (int16_t)y, (int16_t)(y - 1) } : rf_ink;
 }
 
 static bool set_size(int s)

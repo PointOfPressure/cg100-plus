@@ -73,7 +73,7 @@ def decode(t):
 def run(ks, vanilla=False):
     e = dict(os.environ)
     for k in ('SIM_VANILLA', 'SIM_APP', 'SIM_STORE', 'SIM_RAD', 'SIM_LOWER'): e.pop(k, None)
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1')
+    e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + ks, capture_output=True, timeout=120, env=e)
     log = p.stderr.decode('latin-1')
@@ -195,7 +195,7 @@ check('HOME search: TOW BAR lists Connected Particles', srow(res['home tow bar']
 check('HOME search: a word that finds a command is as before', srow(res['home stationary'])[:1] == ['statpts()  Stationary Points'], srow(res['home stationary']))
 check('HOME search: INTEGER is not INTEGRATE (whole words only)', not any('Integra' in t or 'Integral' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
 check('HOME search: no word, still No Match', 'No Match' in res['home qqq']['texts'])
-check('HOME search: EXE opens the type', 'Connected Particles' in res['home pulley open']['texts'] and 'Set-up:' in res['home pulley open']['texts'], res['home pulley open']['texts'][:4])
+check('HOME search: EXE opens the type', 'Connected Particles' in res['home pulley open']['texts'] and 'Set-up' in res['home pulley open']['texts'], res['home pulley open']['texts'][:4])
 # V110SEARCH: HOME's search opens the type alone: BACK goes back to HOME's list, as it was
 check('HOME search: BACK from it goes back to the search', 'Search: PULLEY' in res['home pulley back']['texts'] and 'Connected Particles: Pulley  Question' in res['home pulley back']['texts'], res['home pulley back']['texts'][:3])
 check('accuracy: 3 s.f. (b=20.6, not 20.62...)', 'b=20.6' in '\n'.join(res['tri']['texts']) and 'b=20.62' not in '\n'.join(res['tri']['texts']))

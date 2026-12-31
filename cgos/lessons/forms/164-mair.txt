@@ -1,5 +1,5 @@
 form: XS_MAIR
 ask: P goes up at 14 m/s. Q is let go
 ask: 7 m above it. When do they meet?
-keys: EXE 14 EXE EXE 7 EXE NEXTTAB
-see: t=0.5 s
+keys: 14 EXE 7 EXE 0 EXE NEXTTAB
+see: 0.5

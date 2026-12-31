@@ -1,5 +1,5 @@
 form: XS_MWALL
 ask: A ball hits a level floor at 3i - 4j.
 ask: e = 0.5. Find its velocity after.
-keys: DOWN [(3,-4)] EXE EXE EXE 0.5 EXE NEXTTAB
+keys: DOWN [(3,-4)] EXE EXE 0.5 EXE NEXTTAB
 see: 3i+2j

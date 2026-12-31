@@ -2,6 +2,6 @@ form: XS_STRINGS
 ask: A 2 kg sign hangs from two strings, at 30°
 ask: and 60° to the horizontal.
 ask: Find the tensions.
-keys: DOWN 30 EXE 60 EXE EXE 2 EXE NEXTTAB
+keys: DOWN 30 EXE 60 EXE 2 EXE NEXTTAB
 see: 9.8
-see: 16.9
+see: 17.0
