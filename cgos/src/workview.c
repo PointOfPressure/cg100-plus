@@ -1882,8 +1882,9 @@ static void wipe(int y0, int y1) { if(y0 < READ_TOP - 1) y0 = READ_TOP - 1; if(y
 static int tall(int a, int b) { int h = 0; while(a < b) h += high(a++); return h; }
 static bool by_moving(int last, bool cut, int *from, int *to, int *also)
 {
+    if(was_top < 0) return false;
     int const t = v.top, up = t > was_top, d = up ? tall(was_top, t) : tall(t, was_top), a = READ_TOP - 1, y = read_y(&v.pg, t);
-    if(was_top < 0 || t == was_top || v.lit || v.maxx || BAR_ON(bar_sees)) return false;
+    if(t == was_top || v.lit || v.maxx || BAR_ON(bar_sees)) return false;
     /* (a table's edge and the answer's shade reach into the line beside them) */
     int const edge = up ? t : was_top;
     if(d > 120 || v.L[edge].kind == LN_ANS || v.L[edge - 1].kind == LN_LET || v.L[edge - 1].kind == LN_ANS || has_rule(edge - 1)) return false;

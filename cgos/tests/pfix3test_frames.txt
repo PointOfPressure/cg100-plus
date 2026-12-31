@@ -19,10 +19,10 @@ Graph Solve integral dx, no crossing b2f9ce325895bd93
 Q15 Newton-Raphson setup: Start as row 01256a39741136b1
 Q15 Newton-Raphson, Start as picked: x0 7d917a3c4b15046c
 Q15c Newton-Raphson from x0: x3 = 1.709452022 fc64ec188d116119
-Newton-Raphson from x1 (picked): x4 = 1.709452022 52c9f5ffb6c591b8
+Newton-Raphson from x1 (picked): x4 = 1.709452022 9c9fcee5f2b1c3d8
 Q15b Newton-Raphson working: the formula as one fraction 01eb6c94cbae0214
 Q15b Newton-Raphson working: the numbers from x0 e6ddb90a891b018c
 Newton-Raphson descriptions 5aec3bdb0a9fc7f3
 Fixed-Point from x0: rows and Working d5b9dad7ed80de4a
-Fixed-Point from x1 (picked) 31ebf92c84d6a453
+Fixed-Point from x1 (picked) 461c073872a0b825
 Sign Change keeps its sentence a818af9b4137dc79

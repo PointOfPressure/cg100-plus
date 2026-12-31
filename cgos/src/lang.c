@@ -289,6 +289,7 @@ static char const *our_sense(char const *s)
     return NULL;
 }
 
+static bool piece;                      /* lang_piece() is asking */
 char const *lang_find(char const *s)
 {
     int want = 0;
@@ -309,8 +310,16 @@ char const *lang_find(char const *s)
     if(c && !c[1] && (t = composed(s))) return t;       /* the OS's word before CG100+'s own: "Donn\xe6\x0a" "es:", as it writes it */
     if((t = lang_own(s, lang_cur)) || (t = composed(s))) return t;
 #ifdef M2_HOST
-    sim_lang_miss(s);
+    if(!piece) sim_lang_miss(s);
 #endif
+    return s;
+}
+/* The same for a piece cut off a text, which may well have no translation: that is no mistake */
+char const *lang_piece(char const *s)
+{
+    piece = true;
+    s = TR(s);
+    piece = false;
     return s;
 }
 

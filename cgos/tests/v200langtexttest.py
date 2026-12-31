@@ -103,7 +103,7 @@ for l in LANGS:
             kind, _, y = x[0].split()[:3]
             if (kind, x[1]) not in eng and x[1] not in FIT_OK and int(y) < 196: fit.add('%s (%s) %s' % (x[2], kind, routes[i][1][-60:]))
         for t in m:
-            w = re.findall(r"[A-Za-z']+", re.sub(r'\\xe[567](\\x..|.)', 'a', t))
+            w = re.findall(r"[A-Za-z']+", re.sub(r'\\xe[567](\\x..|.)', 'a', re.sub(r'\\xe6[A-Z]', ' ', t)))
             if len(w) > 1 and any((x.islower() or x.istitle()) and x.lower() in ENGLISH - THEIRS[l] for x in w) and not LEFT_OK.search(t): left[t] += 1
         if rc: fit.add('stopped (%d): %s' % (rc, routes[i][1][-80:]))
     check('%s, %d routes: no text over another or off the screen' % (l, len(routes)), sorted(fit))

@@ -101,7 +101,7 @@ static bool said_as(char const *lab, char const *b)
     char t[48];
     memcpy(t, lab, (size_t)(u - lab));
     t[u - lab] = 0;
-    char const *w = TR(t);
+    char const *w = lang_piece(t);
     return strlen(w) == (size_t)(v - b) && !memcmp(w, b, (size_t)(v - b));
 }
 
@@ -755,6 +755,15 @@ static void scroll_bar(int right, int high)
 }
 /* the line over the tabs. Longer than the screen in this language: as many of its sentences, or parts, as fit (all of it is in
    Input Descriptions) */
+static bool short_word(char const *t, int dot)      /* "e.g.", in every language: its dot ends no sentence */
+{
+    static char const *const w[] = { "e.g", "bijv", "ex", "ej", "es", "afw", "gem", "i.e", "dev", "st" };
+    for(unsigned i = 0; i < sizeof w / sizeof *w; i++) {
+        int const n = (int)strlen(w[i]);
+        if(dot >= n && !memcmp(t + dot - n, w[i], (size_t)n) && (dot == n || strchr(" .(", t[dot - n - 1]))) return true;
+    }
+    return false;
+}
 static void sentence(char const *s)
 {
     if(!s || !*s) return;
@@ -762,19 +771,23 @@ static void sentence(char const *s)
     char t[160];
     snprintf(t, sizeof t, "%s", s);
     if(wd_raw_width(WD_GREY, t) > room) {
-        int stop = 0, part = 0, word = 0;
+        int stop = 0, part = 0, word = 0, deep = 0;
         for(int i = 1; t[i]; i++) {
+            deep += (t[i - 1] == '(') - (t[i - 1] == ')');
             if(t[i] != ' ' && t[i + 1]) continue;
             char const was = t[i];
             if(was == ' ') t[i] = 0;
             bool const ok = wd_raw_width(WD_GREY, t) <= room;
             t[i] = was;
             if(!ok) break;
-            if(t[i - 1] == '.' && !(i > 3 && t[i - 3] == '.')) stop = i - 1; else if(t[i] == ' ' && t[i + 1] == '(' && !(i > 4 && !strncmp(t + i - 4, "e.g.", 4))) part = i; else if(strchr(":,;", t[i - 1])) part = i - 1; else if(i > 4 && !strncmp(t + i - 4, "e.g.", 4)) ; else word = i;
+            if(deep > 0) continue;      /* (never half of what is in brackets) */
+            bool const shortened = t[i - 1] == '.' && short_word(t, i - 1);
+            if(shortened) continue;
+            if(t[i - 1] == '.') stop = i - 1; else if(strchr(":,;", t[i - 1])) part = i - 1; else if(t[i] == ' ' && t[i + 1] == '(') part = i; else word = i;
         }
         t[stop ? stop : part ? part : word] = 0;
 #ifdef M2_HOST
-        if(sim_log_on && sim_log_on()) fprintf(stderr, "CUT %s\n", s);
+        if(sim_log_on && sim_log_on()) fprintf(stderr, "CUT %s%s << %s\n", stop || part ? "" : "WORD ", t, s);
 #endif
     }
     eq_bar(0, RULE, FR_W - 1, RULE, GREY);

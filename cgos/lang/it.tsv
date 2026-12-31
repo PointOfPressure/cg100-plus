@@ -20603,7 +20603,7 @@ average	media
 average acceleration	accelerazione media
 average speed	velocità media
 average; axis=1: rows	media; axis=1: righe
-ax+by: the other side of an\nequation to solve in whole\nnumbers	ax+by: l'altro membro di\nun'equazione da risolvere in\ninteri
+ax+by: the other side of the\nequation, solved in whole\nnumbers	ax+by: l'altro membro\ndell'equazione, risolta in\ninteri
 a² = ⑥0 (the greater), b² = ⑥1	a² = ⑥0 (il maggiore), b² = ⑥1
 a² = ⑥0 (the positive one), b² = ⑥1	a² = ⑥0 (quello positivo), b² = ⑥1
 a²+b² is not c²: c is the longest	a²+b² non è c²: c è il più lungo
@@ -25268,3 +25268,570 @@ FORMAT: type the example	FORMAT: scrivere l'esempio
 Mass m	Massa m
 Angle of the slope	Angolo del pendio
 Later: System, Display Settings, Fonts	Dopo: Sistema, Schermo, Caratteri
+OK lists the instructions; x types R, the fraction key #	OK elenca le istruzioni; x scrive R, il tasto frazione #
+OK lists the words; the fraction key types <-	OK elenca le parole; il tasto frazione scrive <-
+The fraction key types F(XS)	Il tasto frazione scrive F(XS)
+The fraction key types	Il tasto frazione scrive
+How many bits	Quanti bit
+Numbers are	I numeri sono
+Bits in the answer	Bit del risultato
+Only if the question says how many: more are lost then	Solo se il testo lo dice: gli altri si perdono
+Value stored	Valore salvato
+Bits in the mantissa	Bit della mantissa
+Bits in the exponent	Bit dell'esponente
+Bits in all	Bit in tutto
+Bits after the point	Bit dopo la virgola
+How many places	Di quanti posti
+Samples in a second	Campioni al secondo
+Bits for a sample	Bit per campione
+Length in seconds	Durata in secondi
+Width in pixels	Larghezza in pixel
+Height in pixels	Altezza in pixel
+Bits for a pixel	Bit per pixel
+How many colours	Quanti colori
+Checksum received	Checksum ricevuto
+To see whether the data arrived as it was sent	Per vedere se i dati sono arrivati intatti
+First expression	Prima espressione
+Second expression	Seconda espressione
+Column of Q	Colonna di Q
+From the top row to the bottom row: 0110	Dalla prima riga all'ultima: 0110
+Memory at the start	Memoria all'inizio
+Registers at the start	Registri all'inizio
+Show values in	Mostra i valori in
+What the user types	Cosa scrive l'utente
+In order, with commas: 5,12,3	In ordine, con virgole: 5,12,3
+Called with	Chiamata con
+Stops at	Si ferma a
+Value for an empty list	Valore per lista vuota
+Value for any other	Valore per le altre
+X is the first item, XS the rest of the list	X è il primo elemento, XS il resto della lista
+Value where it stops	Valore dove si ferma
+Item to find	Elemento da trovare
+First place is number	Il primo posto è il
+Two nodes and the length: AB4,AC2	Due nodi e la lunghezza: AB4,AC2
+More edges	Altri archi
+Start node	Nodo iniziale
+End node	Nodo finale
+Tree is given as	L'albero è dato come
+In reverse Polish	In polacca inversa
+A comma between the parts: 3,4,+	Una virgola tra le parti: 3,4,+
+As it is written	Come si scrive
+Size of the problem	Dimensione del problema
+Places in the table	Posti nella tabella
+Hash function	Funzione hash
+After a collision	Dopo una collisione
+Key to find	Chiave da trovare
+Its parts with commas: 3,-1,2	Le sue parti con virgole: 3,-1,2
+Number to multiply u by	Numero che moltiplica u
+Combined: a in au + bv	Combinati: a in au + bv
+Combined: b in au + bv	Combinati: b in au + bv
+Its members with commas: 1,2,3	I suoi elementi con virgole: 1,2,3
+Input to try	Ingresso da provare
+Start state	Stato iniziale
+Accepting states	Stati accettanti
+With commas: S1,S2	Con virgole: S1,S2
+Symbols on the tape	Simboli sul nastro
+Head starts at symbol	La testina parte da
+Halting states	Stati di arresto
+Regular expression	Espressione regolare
+Strings to test	Stringhe da provare
+With commas: AD,ABD	Con virgole: AD,ABD
+Text to check	Testo da controllare
+Subnet mask, or its bits	Maschera di sottorete, o i bit
+Another computer's IP	IP di un altro computer
+To see whether both are in the same subnet	Per vedere se sono nella stessa sottorete
+Baud rate	Baud rate
+Different signals	Segnali diversi
+File size	Dimensione del file
+Text is	Il testo è
+Key is	La chiave è
+Key: places to move	Chiave: posti di scarto
+More of the data	Altri dati
+Bits for a value	Bit per valore
+Bits for a run's length	Bit per lunghezza serie
+Source, where it starts	Sorgente, dove inizia
+Sink, where it ends	Pozzo, dove finisce
+Most through a node	Massimo per un nodo
+Pipe that is shut	Tubo chiuso
+Its two ends: AB	I suoi due capi: AB
+Nodes on the source's side	Nodi lato sorgente
+Opponent's strategy	Strategia avversaria
+Only if it is known: a column's name	Solo se è nota: il nome di una colonna
+Rows' probabilities	Probabilità delle righe
+In order, with commas: 2/7,5/7	In ordine, con virgole: 2/7,5/7
+Columns' probabilities	Probabilità delle colonne
+Two of the three: a number, or with x and y	Due dei tre: un numero, o con x e y
+Faces	Facce
+The outside is one too	Anche l'esterno è una faccia
+What is known	Cosa è noto
+Degrees of the vertices	Gradi dei vertici
+Vertices on the first side	Vertici del primo lato
+Rules with ≥ or = by	Regole con ≥ o = con
+Sizes to pack	Misure da sistemare
+More sizes	Altre misure
+Size of a bin	Misura di un contenitore
+Supply of each row	Offerta di ogni riga
+Demand of each column	Domanda di ogni colonna
+Route wanted	Percorso cercato
+Arcs that must be used	Archi obbligatori
+Arcs that can't be used	Archi vietati
+Starts and ends	Inizio e fine
+Vertex to delete	Vertice da eliminare
+For the lower bound	Per il limite inferiore
+Lower bounds found	Limiti inferiori trovati
+Only to pick the best of those the question gives	Solo per scegliere il migliore tra quelli dati
+Upper bounds found	Limiti superiori trovati
+Activity that changes	Attività che cambia
+Shorten one activity by	Accorciare un'attività di
+Says which one, to end soonest	Dice quale, per finire prima
+Workers there are	Lavoratori presenti
+Typed in	Scritto in
+Binary is	Il binario è
+Instructions	Istruzioni
+The algorithm, line by line	L'algoritmo, riga per riga
+From state, input, to state	Dallo stato, ingresso, allo stato
+State, reads, next state, writes, L or R	Stato, legge, stato dopo, scrive, L o R
+Rules	Regole
+What is done, in order	Cosa si fa, in ordine
+Complementary	Omogenea
+Particular	Particolare
+Value of %s	Valore di %s
+Before rounding: %s	Prima di arrotondare: %s
+Above for "exceeds", "more than"	Sopra per "supera", "più di"
+Of what is measured	Di ciò che si misura
+Of the distribution	Della distribuzione
+N(μ,σ²) has its square	N(μ,σ²) ha il suo quadrato
+Standardised value	Valore standardizzato
+How many standard deviations above the mean	Quante deviazioni standard sopra la media
+A normal distribution: a value and the probability below or above it	Una distribuzione normale: un valore e la probabilità sotto o sopra
+To find the mean, the standard deviation, a value or a probability from the others	Per trovare la media, la deviazione standard, un valore o una probabilità dagli altri
+X ~ N(μ,16) and P(X>30)=0.2. Find μ	X ~ N(μ,16) e P(X>30)=0.2. Trova μ
+First, standardised	Primo, standardizzato
+Second, standardised	Secondo, standardizzato
+First probability	Prima probabilità
+A normal distribution with two values and their probabilities	Una distribuzione normale con due valori e le loro probabilità
+To find the mean and the standard deviation when neither is given	Per trovare media e deviazione standard quando non sono date
+P(X<40)=0.1 and P(X>60)=0.25. Find μ and σ	P(X<40)=0.1 e P(X>60)=0.25. Trova μ e σ
+The first few terms	I primi termini
+As the question has them: 3,7,11	Come nel testo: 3,7,11
+The one it starts with	Quello con cui inizia
+Added each time	Si aggiunge ogni volta
+Which term, how many	Quale termine, quanti
+The 20th term, or 20 terms: 20	Il 20° termine, o 20 termini: 20
+Value of that term	Valore di quel termine
+Sum of the first n	Somma dei primi n
+Of n terms	Di n termini
+Term after the Σ	Termine dopo il Σ
+As it is printed: 3r+2	Come è stampato: 3r+2
+Σ starts at	Σ inizia da
+The number under it	Il numero sotto
+Σ ends at	Σ finisce a
+The number over it	Il numero sopra
+Terms in the sum	Termini nella somma
+Only if it is another n than the term's	Solo se è un n diverso da quello del termine
+Second series: a	Seconda serie: a
+Its first term	Il suo primo termine
+Second series: d	Seconda serie: d
+Its common difference	La sua ragione
+A series that goes up or down by the same amount each time	Una serie che sale o scende sempre dello stesso numero
+To find a term, a sum, how many terms, or the first term and the difference	Per trovare un termine, una somma, quanti termini, o il primo termine e la ragione
+The 5th term is 14 and the sum of the first 10 terms is 155. Find a and d	Il 5° termine è 14 e la somma dei primi 10 è 155. Trova a e d
+Multiplied by each time	Si moltiplica ogni volta
+Only if r is between -1 and 1	Solo se r è tra -1 e 1
+Which other term	Quale altro termine
+Two terms are given: the second one's number	Sono dati due termini: il numero del secondo
+Value of the other term	Valore dell'altro termine
+Two terms are given: the second one	Sono dati due termini: il secondo
+As it is printed: 3×2^n	Come è stampato: 3×2^n
+A series that is multiplied by the same number each time	Una serie moltiplicata sempre per lo stesso numero
+To find a term, a sum, a sum to infinity, how many terms, or the ratio	Per trovare un termine, una somma, una somma infinita, quanti termini, o la ragione
+The first term is 12 and the sum to infinity is 16. Find the common ratio	Il primo termine è 12 e la somma infinita è 16. Trova la ragione
+Such as A,B,A+B, if one depends on others	Come A,B,A+B, se una dipende dalle altre
+Empty: the critical region is found	Vuoto: si trova la regione critica
+find the region	trova la regione
+Actual level	Livello effettivo
+X: standard deviation	X: deviazione standard
+Y: standard deviation	Y: deviazione standard
+Equation, dy/dx	Equazione, dy/dx
+Starts at x	Inizia a x
+Starts at y	Inizia a y
+Gradient when x=0	Pendenza quando x=0
+Rearranged as x	Riscritta come x
+Size of the force	Intensità della forza
+Coefficient of friction	Coefficiente di attrito
+Significance level, %	Livello di significatività, %
+Confidence level, %	Livello di confidenza, %
+Values of y	Valori di y
+Values of X	Valori di X
+Values of Y	Valori di Y
+Starting x	x iniziale
+Starting y	y iniziale
+First y	Primo y
+Second x	Secondo x
+Second y	Secondo y
+Third x	Terzo x
+Third y	Terzo y
+Sum of y	Somma di y
+Sum of y squared	Somma di y al quadrato
+Sum of x times y	Somma di x per y
+Value of x	Valore di x
+Value of y	Valore di y
+Gradient there	Pendenza lì
+Where x is	Dov'è x
+Where y is	Dov'è y
+At time	Al tempo
+And at the same time	E nello stesso istante
+Then do	Poi fai
+Form to match	Forma da ottenere
+At the moment	Al momento
+Other edge of the region	Altro bordo della regione
+Other end	Altro estremo
+First equation	Prima equazione
+Third equation	Terza equazione
+Fourth equation	Quarta equazione
+Fifth equation	Quinta equazione
+Sixth equation	Sesta equazione
+Part from A	Parte da A
+Part to B	Parte verso B
+Number after x-	Numero dopo x-
+Number before x	Numero prima di x
+Number before x²	Numero prima di x²
+Times each root by	Ogni radice per
+Add to each root	Somma a ogni radice
+Number before y''	Numero prima di y''
+Number before y'	Numero prima di y'
+Number before y	Numero prima di y
+Density function	Funzione di densità
+Letter for the amount	Lettera della quantità
+Its rate is	Il suo tasso è
+Proportional to	Proporzionale a
+A known amount	Una quantità nota
+Chance each time	Probabilità ogni volta
+Which success	Quale successo
+On which try	A quale prova
+Number before sin x	Numero prima di sin x
+Number before cos x	Numero prima di cos x
+Form wanted	Forma cercata
+Last term	Ultimo termine
+From time or angle	Dal tempo o angolo
+To time or angle	Al tempo o angolo
+Smallest t	t minimo
+Largest t	t massimo
+Where t is	Dov'è t
+From, this one too	Da, compreso
+To, this one too	A, compreso
+Variance, if given	Varianza, se data
+How many times over	Quante volte
+Given that: from	Sapendo che: da
+Given that: to	Sapendo che: a
+Sum of squares from mean	Somma scarti al quadrato
+Outliers are	I valori anomali sono
+Mean of another group	Media di un altro gruppo
+Its standard deviation	La sua deviazione standard
+Ends of the classes	Estremi delle classi
+The numbers above are	I numeri sopra sono
+How it is given	Come è dato
+Modulus or sides	Modulo o lati
+Rule in A and B	Regola in A e B
+Number left out	Numero che manca
+Other side of ax+by	Altro membro di ax+by
+Congruence	Congruenza
+Its modulus	Il suo modulo
+Second congruence	Seconda congruenza
+Second modulus	Secondo modulo
+Third congruence	Terza congruenza
+Third modulus	Terzo modulo
+To the power	Alla potenza
+Its base	La sua base
+New base	Nuova base
+Do with a second one	Con un secondo, fai
+What to do	Cosa fare
+Things there are	Oggetti presenti
+Chosen, or boxes	Scelti, o scatole
+Kept together or apart	Insieme o separati
+Size of each group	Grandezza di ogni gruppo
+Chosen from each	Scelti da ognuno
+Near x	Vicino a x
+Second derivative	Derivata seconda
+Or first derivative	O derivata prima
+Starting gradient	Pendenza iniziale
+First factor	Primo fattore
+Which derivative	Quale derivata
+Equation or integral	Equazione o integrale
+Before d²y/dx²	Prima di d²y/dx²
+Before dy/dx	Prima di dy/dx
+Before y	Prima di y
+Or the gradient	O la pendenza
+Second known x	Secondo x noto
+Power of M wanted	Potenza di M cercata
+Curve of z	Curva di z
+A point of the region	Un punto della regione
+Half its height	Metà della sua altezza
+Focus, x	Fuoco, x
+Directrix, x	Direttrice, x
+Gradient of asymptote	Pendenza dell'asintoto
+Relaxation factor	Fattore di rilassamento
+Strips to start with	Strisce all'inizio
+Trapezium values	Valori dei trapezi
+Mid-point values	Valori del punto medio
+Values, if given	Valori, se dati
+Highest degree	Grado più alto
+Approximate value	Valore approssimato
+Most x is out by	Errore massimo su x
+Standard deviation is of	La dev. standard è di
+Said to be normal	Detta normale
+Half-width, if given	Semiampiezza, se data
+Claimed mean	Media dichiarata
+Mean or median to test	Media o mediana da testare
+Which test	Quale test
+Given p-value	Valore p dato
+Table row 1	Riga 1 della tabella
+Table row 2	Riga 2 della tabella
+Table row 3	Riga 3 della tabella
+Table row 4	Riga 4 della tabella
+Table row 5	Riga 5 della tabella
+Table row 6	Riga 6 della tabella
+Observed frequencies	Frequenze osservate
+Distribution to test	Distribuzione da testare
+Its probabilities	Le sue probabilità
+Smallest x	x minimo
+Trials (binomial)	Prove (binomiale)
+Its p or mean	Il suo p o media
+Last class is	L'ultima classe è
+Spread of x	Dispersione di x
+Spread of y	Dispersione di y
+Residual sum of squares	Somma residua dei quadrati
+Regression line	Retta di regressione
+Coefficient squared	Coefficiente al quadrato
+Smallest x measured	x minimo misurato
+Largest x measured	x massimo misurato
+Rank coefficient	Coefficiente dei ranghi
+Numbers given are	I numeri dati sono
+How many of A	Quanti di A
+How many of B	Quanti di B
+How many of C	Quanti di C
+How many of D	Quanti di D
+Values are	I valori sono
+Mean of how many	Media di quanti
+Difference of exactly	Differenza esatta di
+Kind of number	Tipo di numero
+Smallest value	Valore minimo
+Largest value	Valore massimo
+Probability from	Probabilità da
+Probability to	Probabilità fino a
+Broken at a point	Rotto in un punto
+Event: less than	Evento: meno di
+Event: more than	Evento: più di
+Values taken	Valori assunti
+SDs from the mean	SD dalla media
+What is given	Cosa è dato
+First part	Prima parte
+It starts at	Inizia a
+First part ends at	La prima finisce a
+Second part	Seconda parte
+Second part ends at	La seconda finisce a
+Third part	Terza parte
+Third part ends at	La terza finisce a
+Median to check	Mediana da controllare
+Mean of (in X)	Media di (in X)
+The letter's value	Valore della lettera
+Known end k	Estremo k noto
+Single values of x	Valori singoli di x
+Their probabilities	Le loro probabilità
+Another variable	Un'altra variabile
+Given more than	Sapendo più di
+Total of two values	Totale di due valori
+Mean number	Numero medio
+Binomial trials	Prove della binomiale
+Binomial probability	Probabilità binomiale
+Second mean, added	Seconda media, sommata
+More tries than	Più prove di
+Tries, at most	Prove, al massimo
+Tries, at least	Prove, almeno
+Given probability	Probabilità data
+If two values fit p	Se vanno bene due p
+For one person	Per una persona
+Tries each has	Prove di ognuno
+Probability or mean	Probabilità o media
+A success is	Un successo è
+This many	Questo numero
+Find the chance of	Trova la probabilità di
+This many people	Questo numero di persone
+Rows that fit	Righe che vanno bene
+Value to test	Valore da testare
+Sample size, or times	Dimensione campione, o volte
+Its first end	Il suo primo estremo
+Its second end	Il suo secondo estremo
+Wanted Type II chance	Probabilità di II tipo voluta
+Or the mean	O la media
+Or the SD	O la SD
+Chance of less than	Probabilità di meno di
+Chance of more than	Probabilità di più di
+Chance from	Probabilità a partire da
+Find x with chance below	x con questa prob. sotto
+Generating function	Funzione generatrice
+That of Y, added	Quella di Y, sommata
+New variable: times X	Nuova variabile: X per
+... and add	... e somma
+Chance of X being	Probabilità che X sia
+Sample size of X	Dimensione campione di X
+Sample variance of X	Varianza campione di X
+Variance to test	Varianza da testare
+Sample size of Y	Dimensione campione di Y
+Sample variance of Y	Varianza campione di Y
+Difference to test	Differenza da testare
+Mean of X is now	La media di X ora è
+Median to test	Mediana da testare
+Rank sum, or number of +	Somma dei ranghi, o n. di +
+Smaller sample size	Campione più piccolo
+Larger sample size	Campione più grande
+X is now	X ora è
+Numbers before each X	Numeri prima di ogni X
+Second estimator	Secondo stimatore
+Its cdf	La sua ripartizione
+Largest x	x massimo
+That number	Quel numero
+Area of the sector	Area del settore
+Area of the segment	Area del segmento
+Pair of angles beside	Coppia di angoli accanto
+Radius of other circle	Raggio dell'altro cerchio
+Between the centres	Tra i centri
+Starting speed	Velocità iniziale
+Passes through, across	Passa per, orizzontale
+Passes through, up	Passa per, verticale
+Its formula	La sua formula
+Formula, j part	Formula, parte j
+A known time	Un tempo noto
+Velocity then, j	Velocità allora, j
+Displacement then	Spostamento allora
+Displacement then, j	Spostamento allora, j
+Also known	Noto anche
+Direction of it	La sua direzione
+A to the peg	Da A al piolo
+A to its weight	Da A al suo peso
+Extra load	Carico in più
+A to the load	Da A al carico
+Weight of the rod	Peso della sbarra
+Point on y=f(x)	Punto su y=f(x)
+Domain of f	Dominio di f
+Domain of g	Dominio di g
+Value put in	Valore inserito
+First point	Primo punto
+Second point	Secondo punto
+Third point	Terzo punto
+Second turning point	Secondo estremo
+Then find y at x	Poi trova y in x
+Real value there	Valore vero lì
+How they meet	Come si incontrano
+Kind of sequence	Tipo di successione
+Terms to add up	Termini da sommare
+Or an equation	O un'equazione
+Base of the logs	Base dei log
+Inside the log called a	Nel log detto a
+Inside the log called b	Nel log detto b
+Inside the log to find	Nel log da trovare
+Statement	Enunciato
+First bracket	Prima parentesi
+Second bracket	Seconda parentesi
+Known stationary point	Punto stazionario noto
+Point to show	Punto da mostrare
+Line or second curve	Retta o seconda curva
+Given integral	Integrale dato
+Equation in x and y	Equazione in x e y
+How u is given	Come è dato u
+Which logs	Quali log
+Constant added	Costante sommata
+Second model, A	Secondo modello, A
+Second model, k	Secondo modello, k
+Rate at the start	Tasso all'inizio
+Rate depends on	Il tasso dipende da
+Known point, x	Punto noto, x
+Known point, y	Punto noto, y
+Rate there	Tasso lì
+Where it meets again	Dove incontra di nuovo
+Then max, min of	Poi max, min di
+Given greatest value	Valore massimo dato
+Rate that is given	Tasso che è dato
+That rate	Quel tasso
+Velocities there	Velocità vettoriali lì
+Speeds there	Velocità lì
+Distance, if given	Distanza, se data
+Form of the model	Forma del modello
+Middle value	Valore di mezzo
+Height of the wave	Altezza dell'onda
+Number before t	Numero prima di t
+Starting angle	Angolo iniziale
+Greatest value	Valore massimo
+Least value	Valore minimo
+Value at the start	Valore all'inizio
+At the start it is	All'inizio è
+Equilibrium constant	Costante di equilibrio
+Ionic product of water	Prodotto ionico dell'acqua
+Acid's constant	Costante dell'acido
+Its -log	Il suo -log
+Acidity	Acidità
+Respiratory quotient	Quoziente respiratorio
+Coefficient of perf	Coefficiente di prest.
+Emf of the supply	Fem dell'alimentatore
+The heat	Il calore
+Readings used	Letture usate
+Data given	Dati forniti
+Worked out from	Calcolato da
+The question says P is	Il testo dice che P è
+Value it gives for P	Valore dato per P
+Constant A (x = 0)	Costante A (x = 0)
+A value of x	Un valore di x
+The value of y	Il valore di y
+Standard deviation 1	Deviazione standard 1
+Standard deviation 2	Deviazione standard 2
+Refr. index, first side	Indice, primo lato
+Refr. index, other side	Indice, altro lato
+Distance ratio	Rapporto delle distanze
+Gap between	Spazio tra loro
+!%s: not given, so %s	!%s: non dato, quindi %s
+!%s: not given, so %s %s	!%s: non dato, quindi %s %s
+Only if the question asks for it	Solo se il testo lo chiede
+Proved: every line to write is in the Working	Dimostrato: ogni riga da scrivere è nei passaggi
+Shown: every line to write is in the Working	Mostrato: ogni riga da scrivere è nei passaggi
+see the Working	vedi i passaggi
+Polar form	Forma polare
+Exponential form	Forma esponenziale
+Cartesian form	Forma cartesiana
+General %s	%s generale
+Particular %s	%s particolare
+x when t=%s	x quando t=%s
+y when t=%s	y quando t=%s
+x when y=%s	x quando y=%s
+y when x=%s	y quando x=%s
+Put in Calculate	Metti in Calcola
+where they meet	dove si incontrano
+n of the sum	n della somma
+second a	seconda a
+second d	seconda d
+Type one more thing the\nquestion gives	Scrivi un'altra cosa che\nil testo dà
+To find %s, fill in	Per trovare %s, compila
+Sum of the first n, or	Somma dei primi n, o
+above x	sopra x
+below x	sotto x
+above x₁	sopra x₁
+above x₂	sopra x₂
+below x₁	sotto x₁
+below x₂	sotto x₂
+Sum of roots = ⑥0	Somma delle radici = ⑥0
+Product = ⑥0	Prodotto = ⑥0
+Sum of pairs = ⑥0	Somma delle coppie = ⑥0
+Sum of threes = ⑥0	Somma delle terne = ⑥0
+Stage %d: time=	Fase %d: tempo=
+Stage %d: speed at its end=	Fase %d: velocità alla fine=
+Stage %d: acceleration=	Fase %d: accelerazione=
+Stage %d: distance=	Fase %d: distanza=
+Last k	Ultimo k
+Last r	Ultimo r
+First value of x	Primo valore di x
+Second value of x	Secondo valore di x
+Third value of x	Terzo valore di x
+Fourth value of x	Quarto valore di x
+Fifth value of x	Quinto valore di x
+Sixth value of x	Sesto valore di x
+Curve starts at	La curva inizia a
+Curve ends at	La curva finisce a

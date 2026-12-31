@@ -537,6 +537,18 @@ static struct { char const *title, *lab, *name, *sym; } const words[] = {
     { "Sine, Cosine Model", "y at t=0:", "Value at the start", "" },
     { "Sine, Cosine Model", "At t=0:", "At the start it is", "" },
     { "Sine, Cosine Model", "Find y at t=", "Find value at time", "t" },
+    { "Complex Series", "To k=", "Last k", "" },
+    { "Series Sum", "To r=", "Last r", "" },
+    { "Same P(S and X=x)", "1st x=", "First value of x", "" },
+    { "Same P(S and X=x)", "2nd x=", "Second value of x", "" },
+    { "Same P(S and X=x)", "3rd x=", "Third value of x", "" },
+    { "Same P(S and X=x)", "4th x=", "Fourth value of x", "" },
+    { "Same P(S and X=x)", "5th x=", "Fifth value of x", "" },
+    { "Same P(S and X=x)", "6th x=", "Sixth value of x", "" },
+    { "Curve on a Histogram", "From x=", "Curve starts at", "" },
+    { "Curve on a Histogram", "To x=", "Curve ends at", "" },
+    { "Curve on a Histogram", "Find P: from=", "Probability from", "" },
+    { "Curve on a Histogram", "to=", "Probability to", "" },
 };
 bool lk_words(char const *title, char const *lab, int nth, char const **name, char const **sym)
 {

@@ -13437,7 +13437,7 @@ Pages about CG100+, in TOOLS	Pagina's over CG100+, in TOOLS
 Paid at the end	Betaald aan het eind
 Paid in	Ingelegd
 Pair beside	Paar ernaast
-Pair beside: two equal sectors\nthat fill the straight line with\nit: their r	Paar ernaast: twee gelijke sectoren die\nmet deze de gestrekte hoek vullen:\nhun r
+Pair beside: two equal sectors\nthat fill the straight line with\nit: their r	Paar ernaast: twee gelijke sectoren,\ndie met deze een rechte vullen:\nhun r
 Pair k (adding mod %d) with k×%s:	Koppel k (optellen mod %d) aan k×%s:
 Pair k (adding mod %d) with the power k of %s:	Koppel k (optellen mod %d) aan macht k van %s:
 Pair production	Paarvorming
@@ -20464,7 +20464,7 @@ average	gemiddelde
 average acceleration	gemiddelde versnelling
 average speed	gemiddelde snelheid
 average; axis=1: rows	gemiddelde; axis=1: rijen
-ax+by: the other side of an\nequation to solve in whole\nnumbers	ax+by: de andere kant van een\nvergelijking op te lossen in\ngehele getallen
+ax+by: the other side of the\nequation, solved in whole\nnumbers	ax+by: de andere kant van de\nvergelijking, opgelost in\ngehele getallen
 a² = ⑥0 (the greater), b² = ⑥1	a² = ⑥0 (de grootste), b² = ⑥1
 a² = ⑥0 (the positive one), b² = ⑥1	a² = ⑥0 (de positieve), b² = ⑥1
 a²+b² is not c²: c is the longest	a²+b² is niet c²: c is de langste
@@ -25069,3 +25069,570 @@ FORMAT: type the example	FORMAT: typ het voorbeeld
 Mass m	Massa m
 Angle of the slope	Hoek van de helling
 Later: System, Display Settings, Fonts	Later: Systeem, Scherm, Lettertypen
+OK lists the instructions; x types R, the fraction key #	OK toont de instructies; x typt R, de breuktoets #
+OK lists the words; the fraction key types <-	OK toont de woorden; de breuktoets typt <-
+The fraction key types F(XS)	De breuktoets typt F(XS)
+The fraction key types	De breuktoets typt
+How many bits	Hoeveel bits
+Numbers are	Getallen zijn
+Bits in the answer	Bits in het antwoord
+Only if the question says how many: more are lost then	Alleen als de vraag het zegt: meer gaan dan verloren
+Value stored	Opgeslagen waarde
+Bits in the mantissa	Bits in de mantisse
+Bits in the exponent	Bits in de exponent
+Bits in all	Bits in totaal
+Bits after the point	Bits na de komma
+How many places	Hoeveel plaatsen
+Samples in a second	Samples per seconde
+Bits for a sample	Bits per sample
+Length in seconds	Duur in seconden
+Width in pixels	Breedte in pixels
+Height in pixels	Hoogte in pixels
+Bits for a pixel	Bits per pixel
+How many colours	Hoeveel kleuren
+Checksum received	Ontvangen checksum
+To see whether the data arrived as it was sent	Om te zien of de data goed is aangekomen
+First expression	Eerste uitdrukking
+Second expression	Tweede uitdrukking
+Column of Q	Kolom van Q
+From the top row to the bottom row: 0110	Van de bovenste rij naar de onderste: 0110
+Memory at the start	Geheugen bij de start
+Registers at the start	Registers bij de start
+Show values in	Waarden tonen in
+What the user types	Wat de gebruiker typt
+In order, with commas: 5,12,3	Op volgorde, met komma's: 5,12,3
+Called with	Aangeroepen met
+Stops at	Stopt bij
+Value for an empty list	Waarde voor lege lijst
+Value for any other	Waarde voor de andere
+X is the first item, XS the rest of the list	X is het eerste element, XS de rest van de lijst
+Value where it stops	Waarde waar het stopt
+Item to find	Te vinden element
+First place is number	De eerste plaats is nr.
+Two nodes and the length: AB4,AC2	Twee knopen en de lengte: AB4,AC2
+More edges	Meer lijnen
+Start node	Beginknoop
+End node	Eindknoop
+Tree is given as	Boom is gegeven als
+In reverse Polish	In omgekeerde Poolse notatie
+A comma between the parts: 3,4,+	Een komma tussen de delen: 3,4,+
+As it is written	Zoals het geschreven is
+Size of the problem	Grootte van het probleem
+Places in the table	Plaatsen in de tabel
+Hash function	Hashfunctie
+After a collision	Na een botsing
+Key to find	Te vinden sleutel
+Its parts with commas: 3,-1,2	De delen met komma's: 3,-1,2
+Number to multiply u by	Getal maal u
+Combined: a in au + bv	Samen: a in au + bv
+Combined: b in au + bv	Samen: b in au + bv
+Its members with commas: 1,2,3	De elementen met komma's: 1,2,3
+Input to try	Te proberen invoer
+Start state	Begintoestand
+Accepting states	Accepterende toestanden
+With commas: S1,S2	Met komma's: S1,S2
+Symbols on the tape	Symbolen op de band
+Head starts at symbol	Kop begint bij symbool
+Halting states	Stoptoestanden
+Regular expression	Reguliere expressie
+Strings to test	Te testen strings
+With commas: AD,ABD	Met komma's: AD,ABD
+Text to check	Te controleren tekst
+Subnet mask, or its bits	Subnetmasker, of de bits
+Another computer's IP	IP van andere computer
+To see whether both are in the same subnet	Om te zien of beide in hetzelfde subnet zitten
+Baud rate	Baudrate
+Different signals	Verschillende signalen
+File size	Bestandsgrootte
+Text is	Tekst is
+Key is	Sleutel is
+Key: places to move	Sleutel: plaatsen op
+More of the data	Meer van de data
+Bits for a value	Bits per waarde
+Bits for a run's length	Bits per reekslengte
+Source, where it starts	Bron, waar het begint
+Sink, where it ends	Put, waar het eindigt
+Most through a node	Meeste door een knoop
+Pipe that is shut	Gesloten leiding
+Its two ends: AB	De twee uiteinden: AB
+Nodes on the source's side	Knopen aan de bronkant
+Opponent's strategy	Strategie tegenstander
+Only if it is known: a column's name	Alleen als die bekend is: de naam van een kolom
+Rows' probabilities	Kansen van de rijen
+In order, with commas: 2/7,5/7	Op volgorde, met komma's: 2/7,5/7
+Columns' probabilities	Kansen van de kolommen
+Two of the three: a number, or with x and y	Twee van de drie: een getal, of met x en y
+Faces	Vlakken
+The outside is one too	De buitenkant is er ook een
+What is known	Wat bekend is
+Degrees of the vertices	Graden van de punten
+Vertices on the first side	Punten aan de eerste kant
+Rules with ≥ or = by	Regels met ≥ of = met
+Sizes to pack	In te pakken maten
+More sizes	Meer maten
+Size of a bin	Maat van een bak
+Supply of each row	Aanbod per rij
+Demand of each column	Vraag per kolom
+Route wanted	Gewenste route
+Arcs that must be used	Verplichte lijnen
+Arcs that can't be used	Verboden lijnen
+Starts and ends	Begin en einde
+Vertex to delete	Te verwijderen punt
+For the lower bound	Voor de ondergrens
+Lower bounds found	Gevonden ondergrenzen
+Only to pick the best of those the question gives	Alleen om de beste uit de vraag te kiezen
+Upper bounds found	Gevonden bovengrenzen
+Activity that changes	Activiteit die verandert
+Shorten one activity by	Eén activiteit korter met
+Says which one, to end soonest	Zegt welke, om het vroegst klaar te zijn
+Workers there are	Aantal werkers
+Typed in	Getypt in
+Binary is	Binair is
+Instructions	Instructies
+The algorithm, line by line	Het algoritme, regel voor regel
+From state, input, to state	Van toestand, invoer, naar toestand
+State, reads, next state, writes, L or R	Toestand, leest, volgende, schrijft, L of R
+Rules	Regels
+What is done, in order	Wat er gebeurt, op volgorde
+Complementary	Homogeen
+Particular	Particulier
+Value of %s	Waarde van %s
+Before rounding: %s	Voor het afronden: %s
+Above for "exceeds", "more than"	Boven bij "meer dan", "groter dan"
+Of what is measured	Van wat gemeten is
+Of the distribution	Van de verdeling
+N(μ,σ²) has its square	In N(μ,σ²) staat het kwadraat
+Standardised value	Gestandaardiseerde waarde
+How many standard deviations above the mean	Hoeveel standaardafwijkingen boven het gemiddelde
+A normal distribution: a value and the probability below or above it	Een normale verdeling: een waarde en de kans eronder of erboven
+To find the mean, the standard deviation, a value or a probability from the others	Om het gemiddelde, de standaardafwijking, een waarde of een kans te vinden uit de rest
+X ~ N(μ,16) and P(X>30)=0.2. Find μ	X ~ N(μ,16) en P(X>30)=0.2. Vind μ
+First, standardised	Eerste, gestandaardiseerd
+Second, standardised	Tweede, gestandaardiseerd
+First probability	Eerste kans
+A normal distribution with two values and their probabilities	Een normale verdeling met twee waarden en hun kansen
+To find the mean and the standard deviation when neither is given	Om gemiddelde en standaardafwijking te vinden als geen van beide gegeven is
+P(X<40)=0.1 and P(X>60)=0.25. Find μ and σ	P(X<40)=0.1 en P(X>60)=0.25. Vind μ en σ
+The first few terms	De eerste termen
+As the question has them: 3,7,11	Zoals in de vraag: 3,7,11
+The one it starts with	Waar de rij mee begint
+Added each time	Komt er steeds bij
+Which term, how many	Welke term, hoeveel
+The 20th term, or 20 terms: 20	De 20e term, of 20 termen: 20
+Value of that term	Waarde van die term
+Sum of the first n	Som van de eerste n
+Of n terms	Van n termen
+Term after the Σ	Term na de Σ
+As it is printed: 3r+2	Zoals gedrukt: 3r+2
+Σ starts at	Σ begint bij
+The number under it	Het getal eronder
+Σ ends at	Σ eindigt bij
+The number over it	Het getal erboven
+Terms in the sum	Termen in de som
+Only if it is another n than the term's	Alleen als het een andere n is dan die van de term
+Second series: a	Tweede reeks: a
+Its first term	De eerste term ervan
+Second series: d	Tweede reeks: d
+Its common difference	Het verschil ervan
+A series that goes up or down by the same amount each time	Een reeks die steeds evenveel stijgt of daalt
+To find a term, a sum, how many terms, or the first term and the difference	Voor een term, een som, hoeveel termen, of de eerste term en het verschil
+The 5th term is 14 and the sum of the first 10 terms is 155. Find a and d	De 5e term is 14 en de som van de eerste 10 is 155. Vind a en d
+Multiplied by each time	Steeds maal dit
+Only if r is between -1 and 1	Alleen als r tussen -1 en 1 ligt
+Which other term	Welke andere term
+Two terms are given: the second one's number	Twee termen gegeven: het nummer van de tweede
+Value of the other term	Waarde van andere term
+Two terms are given: the second one	Twee termen gegeven: de tweede
+As it is printed: 3×2^n	Zoals gedrukt: 3×2^n
+A series that is multiplied by the same number each time	Een reeks die steeds maal hetzelfde getal gaat
+To find a term, a sum, a sum to infinity, how many terms, or the ratio	Voor een term, een som, een som tot oneindig, hoeveel termen, of de reden
+The first term is 12 and the sum to infinity is 16. Find the common ratio	De eerste term is 12 en de som tot oneindig is 16. Vind de reden
+Such as A,B,A+B, if one depends on others	Zoals A,B,A+B, als er een van andere afhangt
+Empty: the critical region is found	Leeg: het kritieke gebied wordt gezocht
+find the region	vind het gebied
+Actual level	Werkelijk niveau
+X: standard deviation	X: standaardafwijking
+Y: standard deviation	Y: standaardafwijking
+Equation, dy/dx	Vergelijking, dy/dx
+Starts at x	Begint bij x
+Starts at y	Begint bij y
+Gradient when x=0	Helling bij x=0
+Rearranged as x	Herschreven als x
+Size of the force	Grootte van de kracht
+Coefficient of friction	Wrijvingscoëfficiënt
+Significance level, %	Significantieniveau, %
+Confidence level, %	Betrouwbaarheid, %
+Values of y	Waarden van y
+Values of X	Waarden van X
+Values of Y	Waarden van Y
+Starting x	Begin-x
+Starting y	Begin-y
+First y	Eerste y
+Second x	Tweede x
+Second y	Tweede y
+Third x	Derde x
+Third y	Derde y
+Sum of y	Som van y
+Sum of y squared	Som van y kwadraat
+Sum of x times y	Som van x maal y
+Value of x	Waarde van x
+Value of y	Waarde van y
+Gradient there	Helling daar
+Where x is	Waar x ligt
+Where y is	Waar y ligt
+At time	Op tijdstip
+And at the same time	En op hetzelfde moment
+Then do	Doe daarna
+Form to match	Vorm om te krijgen
+At the moment	Op het moment
+Other edge of the region	Andere rand van gebied
+Other end	Andere eind
+First equation	Eerste vergelijking
+Third equation	Derde vergelijking
+Fourth equation	Vierde vergelijking
+Fifth equation	Vijfde vergelijking
+Sixth equation	Zesde vergelijking
+Part from A	Deel vanaf A
+Part to B	Deel tot B
+Number after x-	Getal na x-
+Number before x	Getal voor x
+Number before x²	Getal voor x²
+Times each root by	Elke oplossing maal
+Add to each root	Bij elke oplossing op
+Number before y''	Getal voor y''
+Number before y'	Getal voor y'
+Number before y	Getal voor y
+Density function	Dichtheidsfunctie
+Letter for the amount	Letter voor hoeveelheid
+Its rate is	De snelheid ervan is
+Proportional to	Evenredig met
+A known amount	Een bekende hoeveelheid
+Chance each time	Kans per keer
+Which success	Welk succes
+On which try	Bij welke poging
+Number before sin x	Getal voor sin x
+Number before cos x	Getal voor cos x
+Form wanted	Gewenste vorm
+Last term	Laatste term
+From time or angle	Van tijd of hoek
+To time or angle	Tot tijd of hoek
+Smallest t	Kleinste t
+Largest t	Grootste t
+Where t is	Waar t ligt
+From, this one too	Vanaf, deze ook
+To, this one too	Tot en met
+Variance, if given	Variantie, als gegeven
+How many times over	Hoeveel keer
+Given that: from	Gegeven dat: van
+Given that: to	Gegeven dat: tot
+Sum of squares from mean	Som kwadraten vanaf gem.
+Outliers are	Uitschieters zijn
+Mean of another group	Gemiddelde andere groep
+Its standard deviation	Standaardafwijking ervan
+Ends of the classes	Grenzen van de klassen
+The numbers above are	De getallen hierboven zijn
+How it is given	Hoe het gegeven is
+Modulus or sides	Modulus of zijden
+Rule in A and B	Regel in A en B
+Number left out	Ontbrekend getal
+Other side of ax+by	Andere kant van ax+by
+Congruence	Congruentie
+Its modulus	De modulus ervan
+Second congruence	Tweede congruentie
+Second modulus	Tweede modulus
+Third congruence	Derde congruentie
+Third modulus	Derde modulus
+To the power	Tot de macht
+Its base	Het grondtal
+New base	Nieuw grondtal
+Do with a second one	Met een tweede doen
+What to do	Wat te doen
+Things there are	Aantal dingen
+Chosen, or boxes	Gekozen, of bakken
+Kept together or apart	Samen of apart
+Size of each group	Grootte per groep
+Chosen from each	Gekozen uit elk
+Near x	Bij x in de buurt
+Second derivative	Tweede afgeleide
+Or first derivative	Of eerste afgeleide
+Starting gradient	Beginhelling
+First factor	Eerste factor
+Which derivative	Welke afgeleide
+Equation or integral	Vergelijking of integraal
+Before d²y/dx²	Voor d²y/dx²
+Before dy/dx	Voor dy/dx
+Before y	Voor y
+Or the gradient	Of de helling
+Second known x	Tweede bekende x
+Power of M wanted	Gewenste macht van M
+Curve of z	Kromme van z
+A point of the region	Een punt van het gebied
+Half its height	Halve hoogte ervan
+Focus, x	Brandpunt, x
+Directrix, x	Richtlijn, x
+Gradient of asymptote	Helling van asymptoot
+Relaxation factor	Relaxatiefactor
+Strips to start with	Stroken bij de start
+Trapezium values	Trapeziumwaarden
+Mid-point values	Middelpuntwaarden
+Values, if given	Waarden, als gegeven
+Highest degree	Hoogste graad
+Approximate value	Benaderde waarde
+Most x is out by	Grootste fout in x
+Standard deviation is of	Standaardafwijking is van
+Said to be normal	Zou normaal zijn
+Half-width, if given	Halve breedte, als gegeven
+Claimed mean	Beweerd gemiddelde
+Mean or median to test	Te toetsen gem. of mediaan
+Which test	Welke toets
+Given p-value	Gegeven p-waarde
+Table row 1	Tabelrij 1
+Table row 2	Tabelrij 2
+Table row 3	Tabelrij 3
+Table row 4	Tabelrij 4
+Table row 5	Tabelrij 5
+Table row 6	Tabelrij 6
+Observed frequencies	Waargenomen frequenties
+Distribution to test	Te toetsen verdeling
+Its probabilities	De kansen ervan
+Smallest x	Kleinste x
+Trials (binomial)	Pogingen (binomiaal)
+Its p or mean	De p of het gemiddelde
+Last class is	Laatste klasse is
+Spread of x	Spreiding van x
+Spread of y	Spreiding van y
+Residual sum of squares	Residuele kwadratensom
+Regression line	Regressielijn
+Coefficient squared	Coëfficiënt kwadraat
+Smallest x measured	Kleinste gemeten x
+Largest x measured	Grootste gemeten x
+Rank coefficient	Rangcoëfficiënt
+Numbers given are	Gegeven getallen zijn
+How many of A	Hoeveel van A
+How many of B	Hoeveel van B
+How many of C	Hoeveel van C
+How many of D	Hoeveel van D
+Values are	Waarden zijn
+Mean of how many	Gemiddelde van hoeveel
+Difference of exactly	Verschil van precies
+Kind of number	Soort getal
+Smallest value	Kleinste waarde
+Largest value	Grootste waarde
+Probability from	Kans van
+Probability to	Kans tot
+Broken at a point	Gebroken op een punt
+Event: less than	Gebeurtenis: minder dan
+Event: more than	Gebeurtenis: meer dan
+Values taken	Aangenomen waarden
+SDs from the mean	SD's vanaf gemiddelde
+What is given	Wat gegeven is
+First part	Eerste deel
+It starts at	Het begint bij
+First part ends at	Eerste deel eindigt bij
+Second part	Tweede deel
+Second part ends at	Tweede deel eindigt bij
+Third part	Derde deel
+Third part ends at	Derde deel eindigt bij
+Median to check	Te controleren mediaan
+Mean of (in X)	Gemiddelde van (in X)
+The letter's value	Waarde van de letter
+Known end k	Bekende grens k
+Single values of x	Losse waarden van x
+Their probabilities	Hun kansen
+Another variable	Andere variabele
+Given more than	Gegeven meer dan
+Total of two values	Totaal van twee waarden
+Mean number	Gemiddeld aantal
+Binomial trials	Binomiale pogingen
+Binomial probability	Binomiale kans
+Second mean, added	Tweede gemiddelde, erbij
+More tries than	Meer pogingen dan
+Tries, at most	Pogingen, hoogstens
+Tries, at least	Pogingen, minstens
+Given probability	Gegeven kans
+If two values fit p	Als twee p's passen
+For one person	Voor één persoon
+Tries each has	Pogingen per persoon
+Probability or mean	Kans of gemiddelde
+A success is	Een succes is
+This many	Dit aantal
+Find the chance of	Vind de kans op
+This many people	Dit aantal personen
+Rows that fit	Rijen die passen
+Value to test	Te toetsen waarde
+Sample size, or times	Steekproef, of keren
+Its first end	Eerste grens ervan
+Its second end	Tweede grens ervan
+Wanted Type II chance	Gewenste kans type II
+Or the mean	Of het gemiddelde
+Or the SD	Of de SD
+Chance of less than	Kans op minder dan
+Chance of more than	Kans op meer dan
+Chance from	Kans vanaf
+Find x with chance below	x met deze kans eronder
+Generating function	Genererende functie
+That of Y, added	Die van Y, erbij
+New variable: times X	Nieuwe variabele: X maal
+... and add	... en plus
+Chance of X being	Kans dat X is
+Sample size of X	Steekproefgrootte van X
+Sample variance of X	Steekproefvariantie van X
+Variance to test	Te toetsen variantie
+Sample size of Y	Steekproefgrootte van Y
+Sample variance of Y	Steekproefvariantie van Y
+Difference to test	Te toetsen verschil
+Mean of X is now	Gemiddelde van X is nu
+Median to test	Te toetsen mediaan
+Rank sum, or number of +	Rangsom, of aantal +
+Smaller sample size	Kleinste steekproef
+Larger sample size	Grootste steekproef
+X is now	X is nu
+Numbers before each X	Getallen voor elke X
+Second estimator	Tweede schatter
+Its cdf	De verdelingsfunctie
+Largest x	Grootste x
+That number	Dat getal
+Area of the sector	Oppervlakte van sector
+Area of the segment	Oppervlakte van segment
+Pair of angles beside	Paar hoeken ernaast
+Radius of other circle	Straal andere cirkel
+Between the centres	Tussen de middelpunten
+Starting speed	Beginsnelheid
+Passes through, across	Gaat door, horizontaal
+Passes through, up	Gaat door, verticaal
+Its formula	De formule ervan
+Formula, j part	Formule, j-deel
+A known time	Een bekende tijd
+Velocity then, j	Snelheid dan, j
+Displacement then	Verplaatsing dan
+Displacement then, j	Verplaatsing dan, j
+Also known	Ook bekend
+Direction of it	De richting ervan
+A to the peg	A tot de pen
+A to its weight	A tot het gewicht
+Extra load	Extra last
+A to the load	A tot de last
+Weight of the rod	Gewicht van de staaf
+Point on y=f(x)	Punt op y=f(x)
+Domain of f	Domein van f
+Domain of g	Domein van g
+Value put in	Ingevulde waarde
+First point	Eerste punt
+Second point	Tweede punt
+Third point	Derde punt
+Second turning point	Tweede top
+Then find y at x	Vind dan y bij x
+Real value there	Echte waarde daar
+How they meet	Hoe ze elkaar raken
+Kind of sequence	Soort rij
+Terms to add up	Op te tellen termen
+Or an equation	Of een vergelijking
+Base of the logs	Grondtal van de logs
+Inside the log called a	In de log die a heet
+Inside the log called b	In de log die b heet
+Inside the log to find	In de te vinden log
+Statement	Bewering
+First bracket	Eerste haakje
+Second bracket	Tweede haakje
+Known stationary point	Bekend stationair punt
+Point to show	Aan te tonen punt
+Line or second curve	Lijn of tweede kromme
+Given integral	Gegeven integraal
+Equation in x and y	Vergelijking in x en y
+How u is given	Hoe u gegeven is
+Which logs	Welke logs
+Constant added	Opgetelde constante
+Second model, A	Tweede model, A
+Second model, k	Tweede model, k
+Rate at the start	Snelheid bij de start
+Rate depends on	Snelheid hangt af van
+Known point, x	Bekend punt, x
+Known point, y	Bekend punt, y
+Rate there	Snelheid daar
+Where it meets again	Waar het weer snijdt
+Then max, min of	Dan max, min van
+Given greatest value	Gegeven grootste waarde
+Rate that is given	Gegeven snelheid
+That rate	Die snelheid
+Velocities there	Snelheden daar
+Speeds there	Vaart daar
+Distance, if given	Afstand, als gegeven
+Form of the model	Vorm van het model
+Middle value	Middelste waarde
+Height of the wave	Hoogte van de golf
+Number before t	Getal voor t
+Starting angle	Beginhoek
+Greatest value	Grootste waarde
+Least value	Kleinste waarde
+Value at the start	Waarde bij de start
+At the start it is	Bij de start is het
+Equilibrium constant	Evenwichtsconstante
+Ionic product of water	Waterconstante
+Acid's constant	Zuurconstante
+Its -log	De -log ervan
+Acidity	Zuurgraad
+Respiratory quotient	Respiratoir quotiënt
+Coefficient of perf	Prestatiecoëfficiënt
+Emf of the supply	Emk van de voeding
+The heat	De warmte
+Readings used	Gebruikte metingen
+Data given	Gegeven data
+Worked out from	Berekend uit
+The question says P is	De vraag zegt dat P is
+Value it gives for P	Gegeven waarde voor P
+Constant A (x = 0)	Constante A (x = 0)
+A value of x	Een waarde van x
+The value of y	De waarde van y
+Standard deviation 1	Standaardafwijking 1
+Standard deviation 2	Standaardafwijking 2
+Refr. index, first side	Brekingsindex, kant 1
+Refr. index, other side	Brekingsindex, kant 2
+Distance ratio	Afstandsverhouding
+Gap between	Ruimte ertussen
+!%s: not given, so %s	!%s: niet gegeven, dus %s
+!%s: not given, so %s %s	!%s: niet gegeven, dus %s %s
+Only if the question asks for it	Alleen als de vraag erom vraagt
+Proved: every line to write is in the Working	Bewezen: elke regel om op te schrijven staat in de uitwerking
+Shown: every line to write is in the Working	Aangetoond: elke regel om op te schrijven staat in de uitwerking
+see the Working	zie de uitwerking
+Polar form	Poolvorm
+Exponential form	Exponentiële vorm
+Cartesian form	Cartesische vorm
+General %s	Algemene %s
+Particular %s	Particuliere %s
+x when t=%s	x bij t=%s
+y when t=%s	y bij t=%s
+x when y=%s	x bij y=%s
+y when x=%s	y bij x=%s
+Put in Calculate	In Berekenen zetten
+where they meet	waar ze elkaar snijden
+n of the sum	n van de som
+second a	tweede a
+second d	tweede d
+Type one more thing the\nquestion gives	Typ nog één ding dat\nde vraag geeft
+To find %s, fill in	Om %s te vinden, vul in
+Sum of the first n, or	Som van de eerste n, of
+above x	boven x
+below x	onder x
+above x₁	boven x₁
+above x₂	boven x₂
+below x₁	onder x₁
+below x₂	onder x₂
+Sum of roots = ⑥0	Som van oplossingen = ⑥0
+Product = ⑥0	Product = ⑥0
+Sum of pairs = ⑥0	Som van paren = ⑥0
+Sum of threes = ⑥0	Som van drietallen = ⑥0
+Stage %d: time=	Fase %d: tijd=
+Stage %d: speed at its end=	Fase %d: snelheid aan het eind=
+Stage %d: acceleration=	Fase %d: versnelling=
+Stage %d: distance=	Fase %d: afstand=
+Last k	Laatste k
+Last r	Laatste r
+First value of x	Eerste waarde van x
+Second value of x	Tweede waarde van x
+Third value of x	Derde waarde van x
+Fourth value of x	Vierde waarde van x
+Fifth value of x	Vijfde waarde van x
+Sixth value of x	Zesde waarde van x
+Curve starts at	Kromme begint bij
+Curve ends at	Kromme eindigt bij

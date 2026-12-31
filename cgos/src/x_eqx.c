@@ -1128,7 +1128,7 @@ static form_t const sforms[XS_N] = {
     [XS_FHCF] = { "Further: Euclid's Algorithm, HCF", "Euclid's Algorithm", 3, (field_t const[]){
         { "a=", F_EXPR, D_NONE, 0, "a, b: the two whole numbers,\nor in N: 7N+4 and 5N+3", NULL },
         { "b=", F_EXPR, D_NONE, 0, NULL, NULL },
-        { "ax+by=", F_WHOLE, D_NONE, 1, "ax+by: the other side of an\nequation to solve in whole\nnumbers", "(empty: the HCF)" } } },
+        { "ax+by=", F_WHOLE, D_NONE, 1, "ax+by: the other side of the\nequation, solved in whole\nnumbers", "(empty: the HCF)" } } },
     [XS_FMOD] = { "Further: Congruences, mod n", "Congruences, mod n", 6, (field_t const[]){
         { "Solve:", F_EQ, D_NONE, 0, "Solve: 7x=3 for 7x\xe6\xb2" "3 (mod n);\nx" SQ "=4 too", NULL },
         { "mod n=", F_WHOLE, D_NONE, 0, NULL, NULL },

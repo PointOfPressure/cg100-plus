@@ -247,9 +247,10 @@ void lkd_events(fp_t const *p)
 }
 static void three(fp_t const *p, double *x, double *y, double *r, int n)
 {
-    double const r0 = p->w / 3.3, r1 = n > 2 ? p->h / 3.1 : p->h / 2 - 8;
+    /* (three: as big as there is room, for a number in each part; the corners beside them are free for the names) */
+    double const r0 = p->w / (n > 2 ? 2.9 : 3.3), r1 = n > 2 ? p->h / 2.45 : p->h / 2 - 8;
     *r = r0 < r1 ? r0 : r1;
-    double const d = *r * 0.6, up = n > 2 ? *r * 0.52 : 0;
+    double const d = *r * (n > 2 ? 0.58 : 0.6), up = n > 2 ? *r * 0.46 : 0;
     x[0] = p->w / 2 - d; x[1] = p->w / 2 + d; x[2] = p->w / 2;
     y[0] = y[1] = p->h / 2 - up; y[2] = p->h / 2 + up;
 }
@@ -264,13 +265,13 @@ static void sets(fp_t const *p, int n, int const *ring_of, int const *part, doub
     fp_label(x[1] + r * 0.7, y[1] - r * 0.75, FP_NE, name[1], NULL, ring_of[1]);
     if(n > 2) fp_label(x[2] + r * 0.75, y[2] + r * 0.7, FP_SE, name[2], NULL, ring_of[2]);
     double const mx = p->w / 2, my = n > 2 ? (y[0] * 2 + y[2]) / 3 : y[0];
-    double const at[8][2] = { { x[0] - r * 0.5, y[0] - r * 0.15 }, { x[1] + r * 0.5, y[1] - r * 0.15 }, { mx, y[2] + r * 0.55 }, { mx, n > 2 ? y[0] - r * 0.4 : my },
-        { mx - r * 0.55, my + r * 0.35 }, { mx + r * 0.55, my + r * 0.35 }, { mx, my + r * 0.05 }, { x[0] - r * 0.7, y[2] + r * 0.8 } };
+    double const at[8][2] = { { x[0] - r * 0.5, y[0] - r * 0.15 }, { x[1] + r * 0.5, y[1] - r * 0.15 }, { mx, y[2] + r * 0.55 }, { mx, n > 2 ? y[0] - r * 0.3 : my },
+        { mx - r * 0.6, y[0] + r * 0.68 }, { mx + r * 0.6, y[0] + r * 0.68 }, { mx, y[0] + r * 0.23 }, { x[0] - r * 0.7, y[2] + r * 0.8 } };
     for(int i = 0; i < 8; i++) if(part[i] >= 0 && fp_has(part[i]) && (n > 2 || i < 2 || i == 3 || i == 7)) {
         char t[24];
         if(is && !isfinite(is[i])) continue;                            /* the row counts more than this part, and how much more isn't known */
         if(is) snprintf(t, sizeof t, "%.4g", is[i]);
-        fp_label(at[i][0], at[i][1], FP_IN, is ? t : fp_text(part[i]), "", part[i]);
+        fp_label(at[i][0], at[i][1], i == 7 ? FP_IN : FP_HERE, is ? t : fp_text(part[i]), "", part[i]);
     }
 }
 void lkd_sets(fp_t const *p)

@@ -251,7 +251,8 @@ static bool place(op_t *o, char const *t)
     wd_ink(pic.size, t, &k);
     int const w = k.x1 - k.x0 + 1, h = k.y1 - k.y0 + 1, x = (o->x0 + 8) >> 4, y = (o->y0 + 8) >> 4;
     int lx = x - w / 2, ly = y - h / 2;
-    bool ok = o->side == FP_IN && free_in(lx - 1, ly - 1, lx + w, ly + h);
+    bool ok = (o->side == FP_IN || o->side == FP_HERE) && free_in(lx - 1, ly - 1, lx + w, ly + h);
+    if(!ok && o->side == FP_HERE) return false;
     int const side = o->side == FP_IN ? FP_S : o->side;
     /* the nearest free place, a turn away from the side asked for as bad as 4 px further */
     for(int close = 0; !ok && close < 2; close++) for(int cost = 5; !ok && cost < 40; cost += 2) for(int turn = 0; !ok && turn < 8; turn++) {

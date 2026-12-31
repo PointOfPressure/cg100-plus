@@ -16,7 +16,8 @@ typedef struct fp {
     bool answer;                        /* beside an answer: directions as they were found; else as the form's words say */
     struct fv_form const *f;
 } fp_t;
-enum { FP_IN, FP_E, FP_NE, FP_N, FP_NW, FP_W, FP_SW, FP_S, FP_SE };      /* where a label stands from its point; FP_IN: on it (inside a block) */
+enum { FP_IN, FP_E, FP_NE, FP_N, FP_NW, FP_W, FP_SW, FP_S, FP_SE, FP_HERE };     /* where a label stands from its point; FP_IN: on it (inside a block);
+                                                                                      FP_HERE: on it or not at all (a part of a Venn diagram: beside it is another part) */
 #define FP_NONE 255                     /* a part that no row has: never lit */
 #define FP_IS(k) (224 + (k))            /* (fv_look_t.map) */
 

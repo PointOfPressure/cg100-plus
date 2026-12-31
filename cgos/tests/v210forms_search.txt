@@ -1,0 +1,147 @@
+Words typed on HOME (or in SHIFT CATALOG) and what comes first, with a bar between them (v210formalltest.py)
+slope|Forces on a Slope, or Flat
+block on slope|Forces on a Slope, or Flat
+inclined plane|Forces on a Slope, or Flat
+friction|Forces on a Slope, or Flat
+rough plane|Forces on a Slope, or Flat
+pulley|Connected Particles: Pulley
+tension|Connected Particles: Pulley
+car and trailer|Connected Particles: Pulley
+ladder|Further: Rod or Prism, Rough Wall
+beam|Moments
+plank|Moments
+ball thrown|Projectiles
+projectile|Projectiles
+stone dropped|Constant Acceleration
+suvat|Constant Acceleration
+speed time graph|Velocity-Time Graph
+stationary point|Stationary Points
+turning point|Stationary Points
+tangent|Tangent and Normal
+normal to curve|Tangent and Normal
+area under curve|Area Between
+area between curves|Area Between
+volume of revolution|Further: Integral, Mean, Volume
+by parts|By Parts
+substitution|Integration by Substitution
+partial fractions|Partial Fractions
+chain rule|diff()
+implicit|Implicit Curve
+parametric|Parametric Curve
+iteration|Fixed-Point Iteration
+trapezium rule|Trapezium Rule
+prove by contradiction|Proof, Counter Example
+binomial|Binomial
+hypothesis test|Binomial Hypothesis Test
+critical region|Binomial Hypothesis Test
+normal distribution|Normal Distribution
+correlation|Correlation r (pmcc)
+sample|Sampling methods
+venn|Venn Diagram: Three Sets
+probability tree|Picked at Random: Two or More
+sum to infinity|Geometric Series
+arithmetic series|Arithmetic Series
+compound interest|Compound Interest
+logs|Equation with Logs
+exponential model|Exponential Model
+growth and decay|Exponential Model
+circle equation|Circle: Centre, Radius, Points
+vectors angle|Vectors: Points A, B, C
+distance point to plane|Further: 3D Lines and Planes
+eigenvector|Further: Eigenvalues, M=UDU\xe5\xca
+matrix inverse|Further: Matrices
+complex numbers|Further: Complex Numbers
+argand|Further: Argand Diagram, Loci
+roots of polynomials|Further: Roots of Polynomials
+maclaurin|Further: Maclaurin Series
+polar area|Further: Polar Curve
+hyperbolic|Further: Hyperbolic Equation
+differential equation|Differential Equation
+simple harmonic|Further: Simple Harmonic Motion
+elastic string|Further: Springs, Elastic Strings
+collision|Further: Collision in a Line
+impulse|Further: Impulse and Momentum
+centre of mass|Further: Centre of Mass, Parts
+quadratic|Polynomial
+simultaneous|Simultaneous
+inequality|Num Ineq
+small angle|Small Angles
+radians|Angle
+sector|Arc and Sector
+cosine rule|Triangle: Sine, Cosine Rule
+r cos|R sin(x+\xe6@), Max and Min
+double angle|texpand()
+differentiate e x|Stationary Points
+convergent sequence|Sequence Behaviour
+write as single logarithm|logcombine()
+valid expansion|Binomial Expansion
+sum of first terms|Arithmetic Series
+common ratio|Geometric Series
+sketch y a x|Graph&Table
+approximated straight line|Lines and Points
+small angle approximation|Small Angles
+maximum value of quadratic|Polynomial
+temperature model|Model: a Formula Given
+rearrange to ln|Show That
+stationary points implicit|Implicit Curve
+implicit differentiation|Implicit Curve
+range of f|fnrange()
+does f have an inverse|inverse()
+composite function|compose()
+gradient parametric|Parametric Curve
+tangent parametric|Parametric Curve
+area parametric|parea()
+closest point on curve|Stationary Points
+distance PQ|Lines and Points
+iterative formula|Root: Sign Change, Iteration
+newton raphson|Root: Sign Change, Iteration
+cot x exact value|cot()
+use the substitution u|Integration by Substitution
+single transformation|Transformations of a Graph
+solve inequality|Num Ineq
+area of sector|Arc and Sector
+missing y value trapezium|Trapezium Rule
+trapezium rule strips|Trapezium Rule
+find p and q stationary point|Stationary Points
+second stationary point|Stationary Points
+centre of circle|Circle: Centre, Radius, Points
+length of minor arc|Arc and Sector
+point of inflection|Stationary Points
+coefficient of friction|Forces on a Slope, or Flat
+displacement velocity time graph|Velocity-Time Graph
+starts from rest|Constant Acceleration
+arrow projected height|Projectiles
+speed when it lands|Projectiles
+resultant force bearing|Forces as Vectors: F=ma
+third force equilibrium|Forces as Vectors: F=ma
+tension in rope up path|Connected Particles: Pulley
+sledge pulled rope angle|Forces on a Slope, or Flat
+magnitude of vector AB|Vectors: Points A, B, C
+scalene triangle|Triangle: Sine, Cosine Rule
+moments about A|Moments
+reaction at support|Moments
+velocity from position vector|Motion with Vectors i, j
+moving parallel|Motion with Vectors i, j
+counter example|Proof, Counter Example
+concave or convex|Stationary Points
+binomial expansion|Binomial
+partial fractions integral|Partial Fractions
+vertical asymptote|Key Points
+change of sign root|Sign Change
+R sin x a|R sin(x+\xe6@), Max and Min
+lowest temperature model|Model: a Formula Given
+rate of change of volume|Connected Rates of Change
+proof by contradiction|Proof, Counter Example
+correlation coefficient|r
+probability fewer than|Binomial Distribution
+frequency density histogram|1-Variable: frequencies in List 2
+mean and variance of values|Mean, SD, quartiles
+sampling method|Sampling methods
+interquartile range normal|Normal Distribution
+test mean has reduced|Normal Hypothesis Test
+mutually exclusive|Conditional Probability
+independent events|Independent events
+given not Z|Not()
+cleaning large data set|Large Data Set: Cars
+differential equation given y when x|Differential Equation
+displacement velocity time graph|Velocity-Time Graph
