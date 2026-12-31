@@ -136,7 +136,8 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_CARETSHAPE] = { "Shape", "Casio\nThin\nBlock\nOutline\nUnderline", T_LIST },
     [SI_BOARD]      = { "Exam Board", NULL, T_SUBJ },              /* V200SUBJ: the maths' one; My Subjects (subject.c) */
     [SI_SUBJ ... SI_SUBJ_LAST] = { "Subject", NULL, T_VALUE },
-    [SI_SEARCHES]   = { "Searches", NULL, T_VALUE },             /* V210FINDIT: not a row (home.c) */
+    [SI_SEARCHES]   = { "Searches", NULL, T_VALUE },             /* not a row, and no use any more: its place in the file */
+    [SI_SEARCHHOME] = { "Search on HOME", "On\nOff", T_LIST },    /* V210SEARCHICON */
     [SI_SUBJASKED]  = { "Subjects answered", NULL, T_VALUE },     /* V200ONEASK: not a row (onboard.c) */
     [SI_LANG]       = { "Language", NULL, T_VALUE },             /* V200LANG: not a row (lang.c) */
     [SI_REGION]    = { "Country", NULL, T_VALUE },              /* V200COUNTRY: not a row (country.c) */
@@ -1000,6 +1001,7 @@ static srow_t const sys_rows[] = {
     { "CAS (Experimental)", "System > CG100+", "cas experimental icon", W_CG, SP_CG, SI_CASHOME },   /* V210CAS */
     { "TeX Typing", "System > CG100+", "latex tex dot typeset typing", W_CG, SP_CG, SI_TEXTYPE },   /* V210TEXIN */
     { "Notes on HOME", "System > CG100+", "home icon cell", W_CG, SP_CG, SI_NOTESHOME },   /* V210NOTES (without notes: none) */
+    { "Search on HOME", "System > CG100+", "home icon cell magnifier catalog find", W_CG, SP_CG, SI_SEARCHHOME },   /* V210SEARCHICON */
     { "Shortcut Keys", "System > CG100+", "key keybind keybinds keybinding shortcut hotkey tools exit add-in addin menu casio home catalog", W_CG, SP_CG, SI_TOOLSOPEN },   /* V210KEYS */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },
 #define PAGE0 "Display Settings"        /* (settings_search_page) */

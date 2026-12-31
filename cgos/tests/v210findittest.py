@@ -95,17 +95,16 @@ if want('pages'):
         check('%s: the page is drawn' % t, Run('ALPHA 7', SIM_THEME=t).text == Run('ALPHA 7').text)
     check('Full Screen', Run('ALPHA 7', SIM_FULL='1').has('Prove, show that, disprove'))
 
-if want('hint'):
-    on, off = Run('RIGHT', SIM_SEARCHES='0'), Run('RIGHT', SIM_SEARCHES='3')
-    check('HOME says which key searches', on.has(HINT) and not off.has(HINT) or on.img != off.img)
+if want('hint'):      # (it was "[CATALOG]: Search" in HOME's top bar until something was found three times; now HOME has the icon: v210searchicontest.py)
+    to = 'RIGHT ' * 21
+    check('HOME has the search as an icon, and no words in its bar', re.search(r'^TEXT -?\d+ 197 Search$', Run(to).err, re.M) and HINT not in Run('RIGHT').err)
     pick = 'CATALOG %s OK HOME ' % T('friction')
-    check('... until something was opened from there three times', Run(pick * 2 + 'LEFT', SIM_SEARCHES='0').img != Run(pick * 2 + 'LEFT', SIM_SEARCHES='3').img and
-          Run(pick * 3 + 'LEFT', SIM_SEARCHES='0').img == Run(pick * 3 + 'LEFT', SIM_SEARCHES='3').img)
+    check('... however often something was opened from there', Run(pick * 2 + 'LEFT').img == Run(pick * 3 + 'LEFT').img == Run(pick + 'LEFT').img)
     d = tempfile.mkdtemp()
-    Run(pick * 3, SIM_SEARCHES='0', SIM_STORE=d)
-    check('... and it stays away after a start', Run('RIGHT', SIM_SEARCHES='-', SIM_STORE=d).img == off.img != on.img and Run('RIGHT', SIM_SEARCHES='-', SIM_STORE=tempfile.mkdtemp()).img == on.img)
-    check('looking and leaving does not count', Run('CATALOG BACK ' * 4 + 'RIGHT', SIM_SEARCHES='0').img == on.img)
-    check('a tool from its topic does not count', Run('ALPHA 7 DOWN OK OK HOME ' * 3, SIM_SEARCHES='0').img != Run('ALPHA 7 DOWN OK OK HOME ' * 3, SIM_SEARCHES='3').img)
+    Run(pick * 3, SIM_STORE=d)
+    check('... and after a start', Run('RIGHT', SIM_STORE=d).img == Run('RIGHT', SIM_STORE=tempfile.mkdtemp()).img == Run('RIGHT').img)
+    check('looking and leaving: the icon, lit', Run(to + 'OK BACK ' * 4).img == Run(to).img)
+    check('a tool from its topic: the same HOME', Run('ALPHA 7 DOWN OK OK HOME ' * 3).img == Run(to + 'RIGHT').img)
 
 if want('empty'):
     r = Run('CATALOG').rows

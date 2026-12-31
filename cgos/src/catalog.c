@@ -5256,10 +5256,7 @@ again:
         fresh = true;
         goto again;
     }
-    if(home && picked >= 0) {
-        used_note(picked);
-        if(!subject && !only && search_new()) { set_v[SI_SEARCHES]++; calc_save_settings(); }     /* (home.c: its hint goes) */
-    }
+    if(home && picked >= 0) used_note(picked);
     catalog_area_pick = picked >= 0 && nq >= 3 && !strncmp(q, "area", nq < 4 ? (size_t)nq : 4);
     if(home) {
         /* V110SEARCH: what was picked opens over HOME; BACK comes back to this list as it was, HOME goes HOME */
