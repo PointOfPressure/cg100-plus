@@ -2,7 +2,7 @@
 
 ![CG100+ on the fx-CG100](https://raw.githubusercontent.com/PointOfPressure/cg100-plus/main/docs/img/calculator.webp)
 
-For the Casio fx-CG100 / Graph Math+, model 876. Install or update it with [Casio Unlocked](https://casio-unlocked.pages.dev).
+For the Casio fx-CG100 / Graph Math+, model 876. Install or update it with [Casio Unlocked](https://casio.sayer.dev).
 
 ## Updating from 1.0
 
