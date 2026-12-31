@@ -100,3 +100,59 @@ For instrumental chromatography, compare unknowns with standards analysed using 
 A plant-growth investigation should identify the factor being changed, the response being measured and the variables kept constant. For example, when investigating light intensity, keep plant species, starting size, water supply, mineral supply, temperature, exposure time and measurement method as consistent as possible. Use several plants at each condition and compare a mean as well as the spread of results.
 
 A control condition provides a baseline for comparison. Measure growth consistently, for example by change in height, leaf area or dry biomass. Dry biomass can be a better measure of accumulated growth than fresh mass because water content varies. Consider confounding factors such as differences in seed viability, pests, position and shading. Use an appropriate range of light levels and avoid changing light intensity by moving plants if this also changes temperature.
+
+
+## Balances, pipettes and measurement uncertainty
+
+Balances are selected according to the mass being measured and the uncertainty the investigation can tolerate. A balance reading to 2 decimal places (0.01 g) has a smaller display increment than a balance reading to 4 decimal places (0.0001 g), so a 4 d.p. balance is useful for small masses or when a more precise mass is needed. More displayed decimal places do not automatically guarantee accuracy: calibration, draughts, vibration, temperature, cleanliness and correct taring also matter. Do not report more precision than the instrument supports.
+
+Pipettes transfer measured volumes, but different types have different purposes:
+- **Bulb (volumetric) pipette:** calibrated to deliver one fixed volume accurately, such as 10.00 or 25.00 cm³.
+- **Graduated pipette:** has a scale and can deliver a range of measured volumes; it is generally less accurate than a suitable bulb pipette.
+- **Automated pipette / micropipette:** uses an adjustable piston mechanism to transfer small volumes, commonly in μL. Select a pipette whose working range includes the required volume and use the correct compatible tip.
+- **Teat pipette (dropper):** transfers liquid dropwise but is not volumetric glassware and should not be used when an accurately known volume is required.
+
+Water can be used to check the delivered volume of glassware by weighing it, provided the water temperature and density are accounted for. Measure the mass of water delivered into a tared receiving vessel; convert mass to volume using the density of water at the measured temperature. This checks delivered volume for pipettes and other delivery glassware. Follow the equipment's calibration convention: some volumetric flasks are calibrated to contain (TC), while pipettes are commonly calibrated to deliver (TD). Do not assume that rinsing or emptying a vessel transfers every last drop if its design requires drainage time or leaves a residual film.
+
+**Percentage error** compares the difference between an experimental value and an accepted/true value with the accepted/true value:
+
+percentage error = |experimental value − true value| ÷ |true value| × 100%.
+
+Use the same units for both values. A small percentage error indicates closeness to the accepted value, but does not by itself establish repeatability. Percentage uncertainty is different: it expresses the measurement uncertainty as a percentage of the measured value. For a measured quantity x:
+
+percentage uncertainty = absolute uncertainty ÷ measured value × 100%.
+
+For a calculated result involving multiplication or division, percentage uncertainties are commonly added as an estimate of the combined percentage uncertainty. State the uncertainty convention used and avoid confusing percentage error with percentage uncertainty.
+
+## Exam checks: balances and glassware
+
++ Explain why a 4 d.p. balance is suitable for a small mass but still needs calibration and careful use.
++ Choose a bulb pipette for one accurate fixed volume, a graduated pipette for a variable measured volume, an automated pipette for small microlitre volumes and a teat pipette only for approximate dropwise transfer.
++ Describe how weighing delivered water can check a pipette's volume and why water temperature matters.
++ Calculate percentage error using the accepted value as the denominator.
+
+
+
+## Learning Aim D: professional development and working with others
+
+Practical science requires responsibility for safe, accurate and ethical work, as well as effective communication and teamwork. Take responsibility for preparation, punctuality, following the risk assessment, using equipment correctly, recording observations honestly and reporting problems promptly. Do not alter, invent or omit results to make them fit an expected outcome. Label samples clearly, keep work areas organised, use resources carefully and follow instructions for waste disposal and confidentiality.
+
+**Teamwork** means contributing reliably to a shared task while recognising the roles and strengths of others. Agree responsibilities before work begins, communicate measurements and changes clearly, listen to colleagues, share equipment fairly and check that everyone understands safety requirements. If a disagreement occurs, use evidence and respectful discussion to resolve it. A team result should be traceable: make clear who collected each measurement and how the group combined or checked the data.
+
+**Feedback** should be specific, constructive and linked to criteria or evidence. When receiving feedback, listen without becoming defensive, ask for clarification where necessary, identify what can be acted on and record the change made. When giving feedback, describe the observed strength or issue, explain its effect and suggest a practical improvement. Distinguish feedback on the quality of work from personal criticism.
+
+Use **SMART goals** to plan improvement:
+- **Specific:** state exactly what skill or outcome will improve.
+- **Measurable:** identify evidence or a criterion that will show progress.
+- **Achievable:** make the target realistic with available time, support and resources.
+- **Relevant:** link it to the practical task, assessment criteria or future development.
+- **Time-bound:** set a clear date or review point.
+
+For example: "By the next practical assessment, I will reduce my uncertainty when reading a burette by practising the approved reading technique and recording five readings to the correct resolution; I will review the results with my tutor." This is more useful than a vague goal such as "get better at practical work". Review progress against the evidence, record what changed and revise the goal if circumstances or feedback show that it needs adjusting.
+
+## Exam checks: Learning Aim D
+
++ Give an example of taking responsibility for safety, accurate records and honest reporting.
++ Explain how clear role allocation and communication improve teamwork and data quality.
++ Describe how feedback was received, evaluated and used to improve a practical skill.
++ Write a SMART goal with a measurable success criterion and a deadline.
