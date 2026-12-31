@@ -195,6 +195,7 @@ static int big_text(int x, int y, osfont_t f, uint16_t color, char const *s, int
 }
 
 #ifdef M2_HOST
+extern __attribute__((weak)) int sim_casio;
 __attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);       /* sim.c: SIM_CASIOLOG */
 #endif
 /* V210FORMLOOK: a word drawn for one of Casio's fonts, in smooth letters on the same base line */
@@ -203,7 +204,7 @@ int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int dra
 {
     bool const big = f == OSF_MENU || f == OSF_BOLD;
 #ifdef M2_HOST
-    if(draw == 1 && sim_casio_log) sim_casio_log((char[3]){ '+', (char)('0' + f), 0 }, x, y, s);
+    if(draw == 1 && &sim_casio && sim_casio) sim_casio_log((char[3]){ '+', (char)('0' + f), 0 }, x, y, s);
 #endif
     if(f >= OSF_MATH) return big_text(x, y, f, color, s, draw);
     return (big ? rfont_n : rfont_s)(x, y + all_base(f), color, s, f == OSF_BOLD || f == OSF_SERIF, draw);
@@ -223,7 +224,7 @@ void rt_badge_log(bool smooth, int x, int y, char c)       /* (for tests/v210fon
 {
     char w[8];
     snprintf(w, sizeof w, "%s%s", smooth ? "+" : "", "badge");
-    if(sim_casio_log && c) sim_casio_log(w, x, y, (char[2]){ c, 0 });
+    if(&sim_casio && sim_casio && c) sim_casio_log(w, x, y, (char[2]){ c, 0 });
 }
 #endif
 void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper)

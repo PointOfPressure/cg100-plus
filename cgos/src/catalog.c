@@ -1405,7 +1405,7 @@ static cat_screen_t const screens[] = {
 static bool screens_tables;                 /* (maths_board()->tables, set where a search starts: read for every row) */
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
 #define SETROW0 0xE000                      /* SET2: ... and SETROW0 + i for a setting (settings_search_*) */
-#define NSETROWS 128
+#define NSETROWS 144
 /* V110SEARCH: HOME's own rows (homesearch.h), listed only by HOME's search (catalog_home) */
 #define SOLVE0 0xD000                       /* V1SOLVE: found[] holds SOLVE0 + t for Solve a Question's type t */
 #define SCI0 0xB000                         /* + a subject's form (sci.h), or + SCISUB + a subject (subject.h), or + SCISUB + NSJ + one of Computer Science's tools */

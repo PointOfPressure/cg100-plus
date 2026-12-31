@@ -1112,7 +1112,7 @@ static int row_lines(expr_t *e, wvline_t *L, int n, int max, int width, int num)
 static int wrap(expr_t *e, wvline_t *L, int n, int max, int width);
 int wv_wrap(expr_t *e, wvline_t *L, int n, int max, int width)
 {
-    FONT_PLACE(FP_NOTES);
+    FONT_PLACE(wv_flat == 2 ? FP_FORM : FP_NOTES);        /* (2: Unit Circle's and Exact Values' answers) */
     bool const low = m2_lower;
     m2_lower = false;
     n = wrap(e, L, n, max, width);
@@ -1303,7 +1303,7 @@ static void draw_line(wvline_t const *l, int x, int y, uint16_t fg)
 }
 void wv_draw_at(wvline_t const *l, int x, int y, uint16_t fg, int y0, int y1)
 {
-    FONT_PLACE(FP_NOTES);
+    FONT_PLACE(wv_flat == 2 ? FP_FORM : FP_NOTES);
     letters_on(false);
     page_on_ = false;
     lit_line = fg == OS_WHITE;

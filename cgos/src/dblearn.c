@@ -478,7 +478,7 @@ static int row(int y, int n, char const *const *s, int const *x, uint16_t const 
 
 static void circle_draw(void)
 {
-    FONT_PLACE(FP_NOTES);
+    FONT_PLACE(FP_FORM);              /* (answers and a drawing, no notes) */
     os_clear();
     db_status("Unit Circle");
     /* the axes, the circle, the CAST letters (this quadrant's lit) */
@@ -611,7 +611,7 @@ static bool circle_run(void)
 
 static void table_draw(void)
 {
-    FONT_PLACE(FP_NOTES);
+    FONT_PLACE(FP_FORM);
     os_clear();
     db_status("Exact Values");
     static char const *const head[5] = { "0" DEG, "30" DEG, "45" DEG, "60" DEG, "90" DEG };
@@ -694,7 +694,7 @@ static void col_of(char const *s, int c, char *out)
 
 static bool stat_open(int t)
 {
-    FONT_PLACE(FP_NOTES);
+    FONT_PLACE(FP_FORM);
     int ni = 5, half = 0, tp = 0;           /* (n = 10 first) */
     char const *s = t ? sheet_get(3 + t) : NULL;
     char const *rows[40];

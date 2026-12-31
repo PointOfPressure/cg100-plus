@@ -1484,14 +1484,15 @@ static void keys_say(int item, int y)
 }
 
 /* V210FONTS: under the Fonts page's rows, what the lit one is about in the letters chosen for it */
+#define FONT_ROW 19         /* (so that LaTeX's example, a power and brackets, has its room under seven rows) */
 static void fonts_show(cgrow_t const *r, int y)
 {
     int const x = 8, it = r->item;
     drect(FR_X, FR_Y + y, FR_X + FR_W - 1, FR_Y + y, 0x8410);
     y += 5;
     bool const all = it == CG_FONTS;
-    if(it == SI_SMOOTHALL || all) os_text(FR_X + x, FR_Y + y, all ? OSF_MENU : OSF_MATH, OS_BLACK, "Statistics");
-    if(it == SI_SMOOTHALL) os_text(FR_X + 200, FR_Y + y + 3, OSF_MENU, OS_BLACK, r->hint);
+    if(all) os_text(FR_X + x, FR_Y + y, OSF_MENU, OS_BLACK, "Statistics");
+    if(it == SI_SMOOTHALL) os_text(FR_X + x, FR_Y + y + 3, OSF_MENU, OS_BLACK, r->hint);      /* (the large letters: the page's title) */
     if(it == SI_FONTBAR) {
         FONT_PLACE(FP_BAR);
         drect(FR_X + x, FR_Y + y, FR_X + x + 200, FR_Y + y + 21, OS_BLACK);
@@ -1508,14 +1509,13 @@ static void fonts_show(cgrow_t const *r, int y)
     }
     if(it == SI_TEXTYPE || it == SI_TYPESIZE || all) {
         bool const small = set_v[SI_TYPESIZE] == 1;
-        int const kind = small ? 1 : set_v[SI_TEXTYPE] == 1 ? 2 : 0;        /* (LaTeX's with a power is higher than the room) */
-        static expr_t *ex[3];
-        expr_t *e = ex[kind];
-        if(!e && (e = ex[kind] = m2_new(NULL, 0, false))) {
+        static expr_t *ex[2];
+        expr_t *e = ex[small];
+        if(!e && (e = ex[small] = m2_new(NULL, 0, false))) {
             cursor_t c = { e, 0 };
             m2_insert_string(&c, "3");
             m2_insert_char(&c, 0x90);
-            m2_insert_string(&c, kind == 2 ? "+" : "\xe5\xc2+");
+            m2_insert_string(&c, "\xe5\xc2+");
             m2_insert_string(&c, "sin(45)");
             if(small) m2_set_small(e);
         }
@@ -1523,7 +1523,7 @@ static void fonts_show(cgrow_t const *r, int y)
         M2_TEX(rt_typing());
         int w, up, down;
         m2_measure(e, &w, &up, &down);
-        m2_draw(e, all ? FR_W - 12 - w : x, y + (small ? 2 : -2), NULL);
+        m2_draw(e, all ? FR_W - 12 - w : x, y + (small ? 2 : set_v[SI_TEXTYPE] == 1 ? 1 : -2), NULL);     /* (LaTeX's power is the tallest) */
     }
 }
 
@@ -1531,20 +1531,20 @@ static void draw_cg(void)
 {
     title(cg_titles[cg_pg]);
     if(cg_pg == PG_FONTS) {
-        for(int i = 0, y = 46; i < cg_n; i++, y += 20) {
+        for(int i = 0, y = 46; i < cg_n; i++, y += FONT_ROW) {
             cgrow_t const *r = cg_rows[i];
             bool const hl = i == cg_sel;
             uint16_t const fg = hl ? OS_WHITE : OS_BLACK;
             if(hl) {
-                drect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 19, OS_BLACK);
-                theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + 19);
+                drect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + FONT_ROW - 1, OS_BLACK);
+                theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + FONT_ROW - 1);
             }
             char const *const v = cg_value(r);
             os_text(FR_X + 8 + (i ? 12 : 0), FR_Y + y + 1, OSF_MENU, fg, r->name);
             os_text(FR_X + at_right(352) - os_text_width(OSF_MENU, v), FR_Y + y + 1, OSF_MENU, fg, v);
             chevron(y - 2, fg);
         }
-        fonts_show(cg_rows[cg_sel], 46 + 20 * cg_n + 1);
+        fonts_show(cg_rows[cg_sel], 46 + FONT_ROW * cg_n + 1);
         return;
     }
     for(int i = cg_top, y = 48; i < cg_n && page_row(y, 24, 48, TO_PAGE); i++, y += 24, page_row_end()) {
