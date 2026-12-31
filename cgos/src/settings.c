@@ -123,8 +123,11 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_LARGETEXT]  = { "Large Text", NULL, T_TOG },               /* V110FILES */
     [SI_MENUANIM]   = { "Opening Animations", "Off\nSlide\nFade\nZoom\nPush\nCRT", T_LIST },     /* V110MYTHEME, V200ANIM, V200HOMETILE */
     [SI_SELANIM]    = { "Selector Animation", NULL, T_TOG },
-    [SI_SMOOTHTEXT] = { "Smooth Notes", NULL, T_TOG },     /* V200FONT */
-    [SI_SMOOTHALL]  = { "Smooth Text", NULL, T_TOG },     /* V210FORMLOOK */
+    [SI_SMOOTHTEXT] = { "Notes and Working", "Casio\nSmooth", T_LIST },     /* V200FONT, V210FONTS */
+    [SI_SMOOTHALL]  = { "Menus", "Casio\nSmooth", T_LIST },     /* V210FORMLOOK, V210FONTS */
+    [SI_FONTBAR]    = { "Top Bar", "Casio\nSmooth", T_LIST },
+    [SI_FONTFORM]   = { "Question Pages", "Casio\nSmooth", T_LIST },
+    [SI_TYPESIZE]   = { "Typing Size", LANG_ID(474, "Normal") "\nSmall", T_LIST },
     [SI_BOLDMATHS]  = { "Bold Maths", NULL, T_TOG },     /* V210TEX */
     [SI_TEXTSIZE]   = { "Text Size", "Small\n" LANG_ID(474, "Normal") "\nLarge", T_LIST },
     [SI_MENUNUM]    = { "Menu Numbers", NULL, T_TOG },     /* V200MENUNUM */
@@ -156,7 +159,7 @@ static sdef_t const defs[SI_COUNT] = {
     [SI_KEYREP]     = { "Key Repeat", NULL, T_TOG },     /* V200CATBACK */
     [SI_TOPBAR]     = { "Top Bar", "Solid (Casio)\nLight Tint\nDark Tint", T_LIST },     /* V220TOPBAR */
     [SI_BARHIDE]    = { "Hide on Scroll", NULL, T_TOG },
-    [SI_TEXTYPE]    = { "TeX Typing (Experimental)", NULL, T_TOG },  /* V210TEXIN */
+    [SI_TEXTYPE]    = { "Typing", "Casio\nLaTeX\nSmooth", T_LIST },  /* V210TEXIN, V210FONTS */
     [SI_TOOLHINT]   = { "TOOLS Hints", "Until Used\nOn\nOff", T_LIST },     /* V210HINT */
 };
 
@@ -614,6 +617,7 @@ void calc_load_settings(void)
     for(int i = CFG_TWO; i < SI_COUNT && i - CFG_TWO < u.t.n; i++)
         if(u.t.v[i - CFG_TWO] < count_opts(i)) set_v[i] = u.t.v[i - CFG_TWO];
     if(c->count < CFG_VALUES || CFG_VALUES + u.f.n <= SI_SELANIM) set_v[SI_SELANIM] = set_v[SI_MENUANIM] != 0;     /* V200HOMETILE: from before the two were apart */
+    if(CFG_TWO + u.t.n <= SI_FONTBAR) set_v[SI_FONTBAR] = set_v[SI_FONTFORM] = set_v[SI_SMOOTHALL];     /* V210FONTS: Smooth Text was one switch for the three */
     /* V200SUBJ: from before the list. A board of a later version: AQA, the other settings stay */
     if(c->count < CFG_VALUES || CFG_VALUES + u.f.n <= SI_SUBJ || !set_v[SI_SUBJ]) subject_carry(c->count > SI_BOARD ? set_v[SI_BOARD] : -1);
     set_gridspace = c->gridspace;
@@ -975,8 +979,13 @@ static srow_t const sys_rows[] = {
     /* V110FILES: found by what a student has: their eyes, the colours, the size */
     { "Large Text", "Display Settings", "big bigger larger font size text letters read reading see eyesight vision "
       "zoom magnify accessibility", W_CG, SP_DISPLAY, SI_LARGETEXT },
-    { "Smooth Text", "Display Settings", "font fonts typeface letters text smooth sharp menus forms casio", W_CG, SP_DISPLAY, SI_SMOOTHALL },   /* V210FORMLOOK */
-    { "Smooth Notes", "Display Settings", "font fonts typeface letters text size smooth sharp notes reading read bigger smaller working", W_CG, SP_DISPLAY, SI_SMOOTHTEXT },   /* V200FONT */
+    { "Fonts", "Display Settings", "font typeface letters text smooth sharp casio inter look", W_CG, SP_FONTS, CG_FONTS },   /* V210FONTS */
+    { "Menus", "Fonts", "font fonts smooth text letters menu lists titles", W_CG, SP_FONTS, SI_SMOOTHALL },   /* V210FORMLOOK */
+    { "Top Bar", "Fonts", "font status bar smooth letters", W_CG, SP_FONTS, SI_FONTBAR },
+    { "Question Pages", "Fonts", "font question forms form smooth letters", W_CG, SP_FONTS, SI_FONTFORM },
+    { "Notes and Working", "Fonts", "font smooth notes letters text size reading read bigger smaller", W_CG, SP_FONTS, SI_SMOOTHTEXT },   /* V200FONT */
+    { "Typing", "Fonts", "font latex tex dot typeset typed maths letters smooth", W_CG, SP_FONTS, SI_TEXTYPE },   /* V210TEXIN */
+    { "Typing Size", "Fonts", "font small smaller typed maths letters size", W_CG, SP_FONTS, SI_TYPESIZE },
     { "Bold Maths", "Display Settings", "formula formulas equations thick thicker thin heavier weight notes", W_CG, SP_DISPLAY, SI_BOLDMATHS },   /* V210TEX */
     { "Colour-blind Safe", "Display Settings", "colour color colours colors blind colourblind colorblind blindness "
       "graph graphs red green daltonism deuteranopia protanopia tritanopia lines accessibility", W_CG, SP_DISPLAY, SI_GRAPHCOL },
@@ -1000,7 +1009,6 @@ static srow_t const sys_rows[] = {
     { "TOOLS Hints", "System > CG100+", "working hint hints tag label grey gray text under answer show working", W_CG, SP_CG, SI_TOOLHINT },   /* V210HINT */
     { "CG100+ Help", "System > CG100+", "manual command", W_CG, SP_CG, SI_HELP },   /* V200ONB */
     { "CAS (Experimental)", "System > CG100+", "cas experimental icon", W_CG, SP_CG, SI_CASHOME },   /* V210CAS */
-    { "TeX Typing", "System > CG100+", "latex tex dot typeset typing", W_CG, SP_CG, SI_TEXTYPE },   /* V210TEXIN */
     { "Notes on HOME", "System > CG100+", "home icon cell", W_CG, SP_CG, SI_NOTESHOME },   /* V210NOTES (without notes: none) */
     { "Shortcut Keys", "System > CG100+", "key keybind keybinds keybinding shortcut hotkey tools exit add-in addin menu casio home catalog", W_CG, SP_CG, SI_TOOLSOPEN },   /* V210KEYS */
     { "CG100+", "System", "cg plus", W_CG, SP_CG, SI_COUNT },

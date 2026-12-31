@@ -20,6 +20,15 @@ typedef enum {
    02.20 address to this OS's (osfont.c). */
 uint32_t os_rom(uint32_t a);
 
+/* V210FONTS: System > Display Settings > Fonts has a choice for each place. Which place something is drawn in is said by whoever draws it, for as long
+   as FONT_PLACE()'s block runs. Nothing said: an app (its words are Menus, its maths is Typing). osfont.c, words.c and math2d.c ask (readtext.c) */
+enum { FP_APP, FP_MENU,         /* FP_MENU: a pop-up or a list: its maths too is Menus */
+       FP_BAR, FP_FORM, FP_NOTES,
+       FP_CASIO };              /* Casio's, whatever is chosen: Python's editor and shell */
+extern uint8_t font_place;
+static inline void font_place_back(uint8_t *was) { font_place = *was; }
+#define FONT_PLACE(p) uint8_t font_place_was __attribute__((cleanup(font_place_back), unused)) = font_place; font_place = (p)
+
 /* Draw str (ASCII) with its top-left corner at (x, y). Returns the x after it. */
 int os_text(int x, int y, osfont_t font, uint16_t color, char const *str);
 int os_text_width(osfont_t font, char const *str);

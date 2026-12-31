@@ -41,12 +41,15 @@ void rt_code(int x, int y, uint16_t color, char const *s);      /* s in Casio's 
 /* V210TEX: maths on such a page: which size m2_tex_size (math2d.h) is to have, -1: Casio's letters. After rt_page, and as it: opens the letters */
 int rt_maths(void);
 int rt_maths_of(bool line);              /* line: none on a line of its own at that size (a form's), 45 KB less */
-/* V210TEXIN: the lines that are typed (TeX Typing, System > CG100+): TEX_TYPED, or -1: Casio's letters: it is Off, the part isn't there, there is no room for it. For
+/* V210TEXIN: the lines that are typed (Fonts > Typing > LaTeX): TEX_TYPED, or -1: Casio's cells (their letters are math2d.c's to pick): it is not chosen, the part isn't there, there is no room for it. For
    M2_TEX() round a screen's layout and its drawing, as rt_maths() is for a page's. No page is asked for: Smooth Text has no say */
 int rt_typing(void);
-/* V210FORMLOOK: Smooth Text (SI_SMOOTHALL): every word outside maths in smooth letters: osfont.c's os_text and words.c ask. f: the Casio font it is written for,
-   whose top row y is; false: it is off, or its letters can't be opened */
-bool rt_all(void);
+/* V210FORMLOOK, V210FONTS: the place that is drawn (osfont.h, FONT_PLACE): is it Smooth in System > Display Settings > Fonts? Its words, its maths */
+bool font_words(void);
+bool font_maths(void);
+/* ... and the letters for that Casio font are open: osfont.c's os_text and words.c ask. f: the font it is written for, whose top row y is */
+bool rt_words(osfont_t f);
+#define RT_TYPED_ROOM (128 * 1024)      /* the two sizes that are typed (rfb, rfm) take 92 KB */
 int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw);     /* its width */
 void rt_all_ink(osfont_t f, char const *s, int x, int y, os_ink_t *k);
 #define RT_ROOM (256 * 1024)

@@ -277,8 +277,14 @@ static int accented(int x, int y, propfont_t const *f, bool capital, int code, u
     return w;
 }
 
+#ifdef M2_HOST
+__attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);       /* sim.c: SIM_CASIOLOG */
+#endif
 static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int draw)
 {
+#ifdef M2_HOST
+    if(draw && !cap && sim_casio_log && s[strspn(s, " ")]) sim_casio_log((char[2]){ (char)('0' + font), 0 }, x, y, s);
+#endif
     if(font == OSF_LARGE) {
         while(*s) {
             int len, lo, cell = math_cell((unsigned char const *)s, &len);
@@ -423,14 +429,14 @@ int os_close_raw(int x, int y, osfont_t font, uint16_t color, char const *s, int
     return end;
 }
 
-/* V210FORMLOOK: Smooth Text (readtext.c): every word but maths in smooth letters, from here on */
+/* V210FORMLOOK, V210FONTS: is this place's text in smooth letters (readtext.c), and are they open? */
+uint8_t font_place;
 #ifdef M2_HOST
-__attribute__((weak)) bool rt_all(void);
+__attribute__((weak)) bool rt_words(osfont_t f);
 __attribute__((weak)) int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw);
-extern __attribute__((weak)) uint8_t set_v[];
-#define SMOOTH(f) (set_v && set_v[SI_SMOOTHALL] == 1 && (f) < OSF_MATH && rt_all && rt_all())
+#define SMOOTH(f) (rt_words && rt_words(f))
 #else
-#define SMOOTH(f) (set_v[SI_SMOOTHALL] == 1 && (f) < OSF_MATH && rt_all())
+#define SMOOTH(f) rt_words(f)
 #endif
 int os_casio_raw(int x, int y, osfont_t font, uint16_t color, char const *str, int draw) { return run(x, y, font, color, str, draw); }
 int os_text(int x, int y, osfont_t font, uint16_t color, char const *str)

@@ -66,7 +66,7 @@ int rt_maths_of(bool line)
 int rt_maths(void) { return rt_maths_of(false); }
 int rt_typing(void)
 {
-    if((set_v[SI_TEXTYPE] != 1 && set_v[SI_SMOOTHALL] != 1) || !os_extras) return -1;       /* (V210FORMLOOK: Smooth Text is what is typed too) */
+    if(set_v[SI_TEXTYPE] != 1 || !os_extras) return -1;        /* (V210FONTS: no other row switches it on) */
     if(!PART_IS_OPEN(texin) || !PART_IS_OPEN(tex) || !PART_IS_OPEN(texl)) {         /* (asked at every key: it is opened once, and a sum's memory comes first) */
         if(!parts_spare(RT_ROOM) || !PART_QUIET(tex) || !PART_QUIET(texin) || !tex_letters(TEX_TYPED)) return -1;
     }
@@ -118,12 +118,80 @@ void rt_code(int x, int y, uint16_t color, char const *s)
     }
 }
 
+/* V210FONTS: the place that is drawn (osfont.h): are its words smooth, is its maths? */
+bool font_words(void)
+{
+    if(!os_extras) return false;
+    int const p = font_place;
+    return p == FP_CASIO ? false : set_v[p == FP_BAR ? SI_FONTBAR : p == FP_FORM ? SI_FONTFORM : p == FP_NOTES ? SI_SMOOTHTEXT : SI_SMOOTHALL] == 1;
+}
+bool font_maths(void)
+{
+    if(!os_extras) return false;
+    return font_place == FP_APP ? set_v[SI_TEXTYPE] == 2 : font_words();
+}
+/* ... and are the letters of that size open? One that can't be opened (no memory) is Casio's */
+static bool big_open(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? PART_QUIET(rfn) : f < OSF_MATH ? PART_QUIET(rfs) : PART_QUIET(rfb); }
+bool rt_words(osfont_t f) { return font_words() && big_open(f); }
+bool m2_smooth(void)
+{
+    static uint8_t wait;                    /* (no room for them: asked again after some letters, not at each) */
+    if(!font_maths()) return false;
+    if(PART_IS_OPEN(rfb) && PART_IS_OPEN(rfm)) return true;
+    if(wait) { wait--; return false; }
+    if(parts_spare(RT_TYPED_ROOM) && PART_QUIET(rfb) && PART_QUIET(rfm)) return true;
+    wait = 200;
+    return false;
+}
+/* Casio's maths font in a line of words: a title is set as words are; numbers and names like y1 keep its cells of 18, so that what is under each other stays so */
+static bool in_cells(char const *s)
+{
+    int row = 0;
+    for(; *s; s++) {
+        uint8_t const c = (uint8_t)*s;
+        if(c == 0x7f || (c >= 0xe5 && c <= 0xe8)) {
+            row = (c == 0xe5 || c == 0xe6) && s[1] && (uint8_t)s[1] < 0x90 && (uint8_t)s[1] != 0x51 && (uint8_t)s[1] != 0x4f ? row + 1 : 0;
+            if(s[1]) s++;
+        }
+        else row = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ? row + 1 : 0;
+        if(row > 1) return false;
+    }
+    return true;
+}
+static int big_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw)
+{
+    static rf_clip_t const all = { 0, 0, DWIDTH - 1, DHEIGHT - 1 };
+    bool const cells = f == OSF_MATH && in_cells(s);
+    int const x0 = x;
+    for(int n; *s; s += n) {
+        uint8_t const c = (uint8_t)*s;
+        n = (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[1] ? 2 : 1;
+        uint16_t const code = n == 2 ? (uint16_t)(c << 8 | (uint8_t)s[1]) : c == '-' && !cells ? 0xe7ff : c;       /* (E-CON5: a hyphen, no minus) */
+        rf_glyph_t g;
+        if(!rfont_b(code, 0, 0, 0, NULL, &g)) {         /* (a sign they haven't got) */
+            char const one[3] = { s[0], n == 2 ? s[1] : 0, 0 };
+            if(draw == 1) os_casio_raw(x, y, OSF_MATH, color, one, 1);
+            g = (rf_glyph_t){ .x = 1, .y = -16, .w = 14, .h = 16, .adv = 18 };
+        }
+        else if(draw == 1) rfont_b(code, cells ? x + m2_smooth_x(code) - g.x : x, y + RF_BASE_B, color, &all, NULL);
+        if(draw == 2 && g.w) {
+            int const a = cells ? x + m2_smooth_x(code) : x + g.x, t = y + RF_BASE_B + g.y;
+            if(a < rf_ink.x0) rf_ink.x0 = (int16_t)a;
+            if(a + g.w - 1 > rf_ink.x1) rf_ink.x1 = (int16_t)(a + g.w - 1);
+            if(t < rf_ink.y0) rf_ink.y0 = (int16_t)t;
+            if(t + g.h - 1 > rf_ink.y1) rf_ink.y1 = (int16_t)(t + g.h - 1);
+        }
+        x += cells ? 18 : g.adv;
+    }
+    return x - x0;
+}
+
 /* V210FORMLOOK: a word drawn for one of Casio's fonts, in smooth letters on the same base line */
-bool rt_all(void) { return os_extras && set_v[SI_SMOOTHALL] == 1 && PART_QUIET(rfn) && PART_QUIET(rfs); }
 static int all_base(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? RF_CASIO_BASE : f == OSF_NARROW ? 13 : 9; }
 int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw)
 {
     bool const big = f == OSF_MENU || f == OSF_BOLD;
+    if(f >= OSF_MATH) return big_text(x, y, f, color, s, draw);
     return (big ? rfont_n : rfont_s)(x, y + all_base(f), color, s, f == OSF_BOLD || f == OSF_SERIF, draw);
 }
 os_ink_t rf_ink;

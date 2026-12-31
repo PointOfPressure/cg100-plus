@@ -193,6 +193,10 @@ enum {
        letters: all or nothing (readtext.h, rt_all). What was called so before, SI_SMOOTHTEXT, is Smooth Notes now: the pages one reads. + on
        only. Appended: older files load as Off, and keep their notes as they were */
     SI_SMOOTHALL,
+    /* V210FONTS: System > Display Settings > Fonts: each place's letters (osfont.h, FONT_PLACE). Four are older values: SI_SMOOTHALL is its row Menus,
+       SI_SMOOTHTEXT its Notes and Working, SI_TEXTYPE its Typing (0 Casio, 1 LaTeX, 2 Smooth). These: 0 Casio, 1 Smooth; the size 0 Normal, 1 Small. "All"
+       is no value: it sets the others. + on only. Appended: a file without them has SI_SMOOTHALL's for the first two (settings.c) */
+    SI_FONTBAR, SI_FONTFORM, SI_TYPESIZE,
     SI_COUNT
 };
 
@@ -293,10 +297,11 @@ void settings_run_at(uint8_t const *items, int n, int sel, void (*draw_behind)(v
    app's Settings list with the row lit, or the System page with its row lit) and returns true
    when it was left with HOME */
 enum { SP_BACKLIGHT, SP_POWER, SP_BATTERY, SP_CSV, SP_CAPTURE, SP_LANGUAGE, SP_COUNTRY, SP_USER, SP_RESET, SP_CG, SP_DISPLAY,
-       SP_TEST, SP_VERSION, SP_THEME, SP_CURSOR, SP_OFF, SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
+       SP_TEST, SP_VERSION, SP_THEME, SP_CURSOR, SP_OFF, SP_FONTS, SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
 #define CG_FULL 254          /* Display Settings' Full Screen row (not in set_v: os_full_screen) */
 #define CG_TOUR 253          /* V200UX: CG100+'s Welcome Tour and CG100+ Help rows */
 #define CG_HELP 252
+#define CG_FONTS 251         /* V210FONTS: Display Settings' Fonts row, and that page's All */
 extern bool set_full_waits;  /* V200CASIOLINK: Full Screen is chosen, but waits for Screen Receiver to end (usblink.c) */
 static inline bool full_wanted(void) { return os_full_screen || set_full_waits; }
 int settings_search_count(void);
