@@ -1200,6 +1200,7 @@ kg mol⁻¹
 km s⁻¹ Mpc⁻¹
 kw ionic product water neutral ph temperature
 lbf/in²
+lim
 lndxdydtdudvdrdwdzdVdUdTdhdsdAdnabacbcadcduvxykxmxnxaxbxpqrspxqxnpnqMgfxfytitjarktmgmvmagtutatrkqyrxsypyReIm
 log
 log b=(log y2-log y1)/(x2-x1), b

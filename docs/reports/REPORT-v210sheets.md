@@ -67,7 +67,7 @@ Million instructions in the simulator until the first screen is there:
 ## Tests
 
 New: `v210sheetstest` (355), in `baseline.txt` and `public.txt`. `v110learntest` went from 121 to 124. The suites that had the old page's lines, screens or key counts pinned were recorded again:
-`v110learntest`, `v110edexceltest`, `gcseboardtest`, `v210ocrmathstest`, `v200readingtest`, `v200fonttest`, `v200langtexttest`, `critsubjectsfixtest`, `edxstatstest`, `v200edgestest`. No baseline is lower.
+`v110learntest`, `v110edexceltest`, `gcseboardtest`, `v210ocrmathstest`, `v200readingtest`, `v200fonttest`, `v200langtexttest`, `critsubjectsfixtest`, `edxstatstest`, `v200edgestest`, `oct21stattest`. No baseline is lower.
 
 Without the OS image `v210sheetstest` passes 350: the other five look at the notice in another language, which needs it.
 
