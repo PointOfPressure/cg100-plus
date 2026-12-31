@@ -45,7 +45,9 @@ int wd_raw_width(int size, char const *s)
     if(p == s) return put(0, 0, size, 0, s, 0, NULL);
     if(was[i].h != h || was[i].n != n) was[i].w = (int16_t)put(0, 0, size, 0, s, 0, NULL), was[i].h = h, was[i].n = (uint8_t)n;
 #ifdef M2_HOST
-    if(getenv("SIM_WIDTHS")) fprintf(stderr, "WIDTH %x/%d\t%d %s\n", (unsigned)h, n, size, s);       /* (v210formalltest.py: no two words have one key) */
+    static int on = -1;
+    if(on < 0) on = getenv("SIM_WIDTHS") != NULL;
+    if(on) fprintf(stderr, "WIDTH %x/%d\t%d %s\n", (unsigned)h, n, size, s);       /* (v210formalltest.py: no two words have one key) */
 #endif
     return was[i].w;
 }
