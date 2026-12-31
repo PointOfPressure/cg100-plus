@@ -183,6 +183,7 @@ static void blank(void)
 /* The plain status bar; its angle word is Calculate's when it is not Rad */
 static void status_bar(void)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_dist_status);
     if(ev_angle != ANGLE_RAD)
         part(77, 0, ev_angle == ANGLE_DEG ? &img_calc_status_deg : &img_calc_status_gra,

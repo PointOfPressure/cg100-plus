@@ -149,6 +149,7 @@ static uint32_t const mark_fr[4][12] = {
 };
 static void mark(int x, int m)
 {
+    FONT_PLACE(FP_BAR);
     if(rt_words(OSF_SMALL)) {           /* V210FONTS: written, in a box as wide as they need, its right edge where Casio's is */
         static char const *const en[6] = { "\xe6\x91""End", "Bgn\xe6\x91", "Annu", "Semi", "365", "360" }, *const fr[4] = { "\xe6\x91""Fin", "D\xe6\x0a""b\xe6\x91", "Annu", "Sem." };
         char const *t = lang_cur == LANG_FR && m <= MK_SEMI ? fr[m] : en[m];

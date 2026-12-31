@@ -691,7 +691,7 @@ static void draw_screen(void)
     if(tab) { draw_list_tab(); return; }
     os_status(cas_on ? &img_calc_status : ev_angle == ANGLE_DEG ? &img_calc_status_deg
               : ev_angle == ANGLE_GRA ? &img_calc_status_gra : &img_calc_status);
-    if(cas_on) os_text_raw(FR_X + at_right(377) - os_text_raw_width(OSF_MENU, "CAS"), FR_Y + 3, OSF_MENU, OS_WHITE, "CAS");
+    { FONT_PLACE(FP_BAR); if(cas_on) os_text_raw(FR_X + at_right(377) - os_text_raw_width(OSF_MENU, "CAS"), FR_Y + 3, OSF_MENU, OS_WHITE, "CAS"); }
     keypad_mod_icon(FR_X + 16, FR_Y);
 
     bar_open(23, (uint32_t)scroll, sel < 0 || edit >= 0 ? BAR_INPUT : BAR_PAGE);     /* V220TOPBAR: the history goes on under the bar */

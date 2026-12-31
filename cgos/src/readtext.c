@@ -133,7 +133,7 @@ bool font_maths(void)
 }
 /* ... and are the letters of that size open? One that can't be opened (no memory) is Casio's */
 static bool big_open(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? PART_QUIET(rfn) : f < OSF_MATH ? PART_QUIET(rfs) : PART_QUIET(rfb); }
-bool lang_pictures(void) { return lang_cur || (os_extras && (set_v[SI_SMOOTHALL] == 1 || set_v[SI_FONTBAR] == 1)); }
+bool lang_pictures(void) { return lang_cur || (os_extras && (set_v[SI_SMOOTHALL] == 1 || set_v[SI_FONTBAR] == 1 || set_v[SI_FONTFORM] == 1)); }
 bool rt_words(osfont_t f) { return font_words() && big_open(f); }
 bool m2_smooth(void)
 {
@@ -190,11 +190,17 @@ static int big_text(int x, int y, osfont_t f, uint16_t color, char const *s, int
     return x - x0;
 }
 
+#ifdef M2_HOST
+__attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);       /* sim.c: SIM_CASIOLOG */
+#endif
 /* V210FORMLOOK: a word drawn for one of Casio's fonts, in smooth letters on the same base line */
 static int all_base(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? RF_CASIO_BASE : f == OSF_NARROW ? 13 : 9; }
 int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw)
 {
     bool const big = f == OSF_MENU || f == OSF_BOLD;
+#ifdef M2_HOST
+    if(draw == 1 && sim_casio_log && s[strspn(s, " ")]) sim_casio_log((char[3]){ '+', (char)('0' + f), 0 }, x, y, s);
+#endif
     if(f >= OSF_MATH) return big_text(x, y, f, color, s, draw);
     return (big ? rfont_n : rfont_s)(x, y + all_base(f), color, s, f == OSF_BOLD || f == OSF_SERIF, draw);
 }
@@ -324,6 +330,7 @@ int rt_hold(int at)
 /* Three letters A in the status bar, small to large, the one in use lit: until the next key */
 void rt_sign(void)
 {
+    FONT_PLACE(FP_BAR);
     if(sign != 1 || !smooth) { sign = 0; held = false; return; }
     sign = 2;
     static osfont_t const f[RT_SIZES] = { OSF_SMALL, OSF_MENU, OSF_MATH };

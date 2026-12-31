@@ -141,6 +141,7 @@ static bool read_on;                    /* its headings in the letters of what i
 static char const in_english[] = "These pages are in English, as in the exam";
 static void page_build(char const *s)
 {
+    FONT_PLACE(FP_NOTES);
     int cap = 0, row = 0;
     if(words) rt_page();
     read_on = words && rt_smooth();
@@ -195,6 +196,7 @@ static int fits_to(int t)
 static char const *page_title;
 static void page_draw(void)
 {
+    FONT_PLACE(FP_NOTES);
     if(words) rt_page();
     read_on = words && rt_smooth();
     os_clear();
@@ -212,7 +214,7 @@ static void page_draw(void)
     if(bar_open(LINE_Y, (uint32_t)top, BAR_PAGE)) while(first > 0 && y > 0) y -= ln[--first].h;       /* V220TOPBAR */
     for(int i = first; i < nln && (i < end || page_row(y, ln[i].h, LINE_Y, TO_PAGE)); page_row_end(), y += ln[i++].h) {
         ln_t const *l = &ln[i];
-        if(l->row < 0) { lang_cur = lang; os_text(FR_X, FR_Y + y, OSF_MATH, 0x001f, page_title); lang_cur = LANG_EN; continue; }
+        if(l->row < 0) { FONT_PLACE(FP_MENU); lang_cur = lang; os_text(FR_X, FR_Y + y, OSF_MATH, 0x001f, page_title); lang_cur = LANG_EN; continue; }
         if(l->kind == '#') {
             if(l->head == in_english) lang_cur = lang;
             if(read_on) rt_text(FR_X + 4, FR_Y + y + 1, 0x001f, TR(l->head), true);
@@ -476,6 +478,7 @@ static int row(int y, int n, char const *const *s, int const *x, uint16_t const 
 
 static void circle_draw(void)
 {
+    FONT_PLACE(FP_NOTES);
     os_clear();
     db_status("Unit Circle");
     /* the axes, the circle, the CAST letters (this quadrant's lit) */
@@ -608,6 +611,7 @@ static bool circle_run(void)
 
 static void table_draw(void)
 {
+    FONT_PLACE(FP_NOTES);
     os_clear();
     db_status("Exact Values");
     static char const *const head[5] = { "0" DEG, "30" DEG, "45" DEG, "60" DEG, "90" DEG };
@@ -690,6 +694,7 @@ static void col_of(char const *s, int c, char *out)
 
 static bool stat_open(int t)
 {
+    FONT_PLACE(FP_NOTES);
     int ni = 5, half = 0, tp = 0;           /* (n = 10 first) */
     char const *s = t ? sheet_get(3 + t) : NULL;
     char const *rows[40];

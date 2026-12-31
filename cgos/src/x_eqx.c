@@ -2572,6 +2572,7 @@ extern bopti_image_t img_dist_tabs_setup, img_dist_tabs_results;
 /* the Equation app's tabs, or Distribution's (HOMES3) */
 static void tabs(bool result)
 {
+    FONT_PLACE(FP_MENU);
     if(in_dist) os_tabs(result ? &img_dist_tabs_results : &img_dist_tabs_setup);
     else eq_tab_bar(result ? TB_SOLVED : TB_SETUP);
 }
@@ -2636,6 +2637,7 @@ static void head_maths(char const *s, int x, int y)
 
 static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
 {
+    FONT_PLACE(FP_FORM);
     if(which == X_DTABLE) { draw_table(edit, cur); return; }
     if(view()) { fv_draw(&vf, v_at(), edit, cur); return; }
     xblank();
@@ -5615,6 +5617,7 @@ static void draw_result_(void);
    lower case where they are the CAS's (cas_show_lower), so Lowercase Letters has nothing to do there */
 static void draw_result(void)
 {
+    FONT_PLACE(FP_FORM);
     bool lw = m2_lower;
     if(which == X_SOLVE || de_small()) m2_lower = false;
     draw_result_();
@@ -6119,6 +6122,7 @@ static bool practised(void)
 }
 static bool run_form1(int w)
 {
+    FONT_PLACE(FP_FORM);
     bool undo_due = false;
     enter_form(w);
     if(typed_first.d) { u_put(typed_first.d, typed_first.n); typed_first.d = NULL; }

@@ -2490,6 +2490,7 @@ static bool view(void);                 /* x_formula_view.inc: the form's own lo
 static void xv_draw(expr_t const *edit, cursor_t const *cur_);
 static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
 {
+    FONT_PLACE(FP_FORM);
     if(view()) { xv_draw(edit, cur_); return; }
     eq_blank();
     eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
@@ -2551,6 +2552,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
     if(!edit && line >= 0 && line < form->nf && form->f[line].range == XF_PROB) {
         /* "exceeds": AQA's word for this side ("the lifetime exceeded by 90%", Nov20 Q17(b)). It runs past
            the mode words, so the box grows to fit (the status bar is black there) */
+        FONT_PLACE(FP_BAR);
         char const *h = is_gt(line) ? "[OK]: less than" : "[OK]: greater than, exceeds";
         int w = os_text_width(OSF_MENU, h);
         eq_bar(36, 1, 43 + w > 232 ? 43 + w : 232, 22, OS_WHITE);
@@ -2558,6 +2560,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
     }
     /* UX5: a filled field lit: the status bar row says how to make it the unknown */
     else if(!edit && line >= 0 && line < form->nf && (cs[line] || !isnan(cv[line]))) {
+        FONT_PLACE(FP_BAR);
         eq_bar(36, 1, 232, 22, OS_WHITE);
         eq_put(40, 3, OSF_MENU, OS_BLACK, "[DEL]: make unknown");
     }
@@ -2630,6 +2633,7 @@ static void draw_result_page(void);
 /* V220TOPBAR: under a see-through top bar the row that has gone: from the page a step further up, its height higher */
 static void draw_result(void)
 {
+    FONT_PLACE(FP_FORM);
     uint16_t *rows = res_first && nsols <= 1 && !terms_only && BAR_ON(bar_sees) ? malloc(TOP_ROWS * DWIDTH * 2) : NULL;
     if(rows) {
         res_first--;
@@ -2649,6 +2653,7 @@ static void draw_result(void)
 }
 static void draw_result_page(void)
 {
+    FONT_PLACE(FP_FORM);
     eq_blank();
     if(!res_first) eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
     if(letter_res) { draw_letter_rows(); eq_tab_bar(TB_SOLVED); return; }
@@ -5281,6 +5286,7 @@ static void set_form(int which)
 static bool form_keys(void);
 static bool run_form(int which)
 {
+    FONT_PLACE(FP_FORM);
     set_form(which);
     xv_open();
     result = false;

@@ -420,6 +420,7 @@ static void draw_screen(void)
     /* V210FINDIT: until something has been opened from the search three times: which key it is, where the subjects' pages say it */
     if(search_new()) {
         char const *h = "[CATALOG]: Search";
+        FONT_PLACE(FP_BAR);
         os_text(FR_X + at_right(376) - os_text_width(OSF_MENU, h), FR_Y + 3, OSF_MENU, OS_WHITE, h);
     }
 

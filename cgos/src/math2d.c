@@ -552,6 +552,9 @@ static void glyph1(int x, int y, uint16_t code, int small)
             rf_clip_t const k = smooth_clip();
             ink_of(code, small, &x0);
             (small ? rfont_m : rfont_b)(code, x + x0 - g.x + FR_X, y + (small ? RF_BASE_M : RF_BASE_B) + FR_Y, ink, &k, NULL);
+#ifdef M2_HOST
+            if(sim_casio_log && code != ' ') sim_casio_log("+maths", x + FR_X, y + FR_Y, (char[3]){ (char)(code > 0xff ? code >> 8 : code), (char)(code > 0xff ? code : 0), 0 });
+#endif
             ink = saved;
             return;
         }

@@ -46,6 +46,7 @@ double gt_xmin = -6.3, gt_xmax = 6.3, gt_xscl = 1, gt_ymin = -3.1, gt_ymax = 3.1
 /* A status bar with a prompt: the battery stays, the text starts at x 39 */
 void gt_status_prompt(char const *text)
 {
+    FONT_PLACE(FP_BAR);
     drect(FR_X, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     dsubimage(FR_X, FR_Y, &img_gt_status_select, 0, 0, 30, 23, DIMAGE_NONE);
     os_text(FR_X + 39, FR_Y + 3, OSF_MENU, OS_WHITE, text);

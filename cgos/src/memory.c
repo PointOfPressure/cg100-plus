@@ -72,6 +72,7 @@ static void icon(int kind, int y, bool lit) { cell(2 * kind + lit, 0, y, 36); }
    left for each digit past five) */
 static void status(char const *text)
 {
+    FONT_PLACE(FP_BAR);
     int digits = 0;
     while(text[digits] >= '0' && text[digits] <= '9') digits++;
     os_status(&img_mem_status);

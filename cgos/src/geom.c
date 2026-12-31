@@ -1306,6 +1306,7 @@ static void neg_sign(char *t, int m)
 static void b_status(void);      /* geom_box.inc: with the + on */
 static void status_bar(void)
 {
+    FONT_PLACE(FP_BAR);
     if(os_extras) { b_status(); return; }
     os_status(&img_ps_status);
     if(no_word || anim_on) return;

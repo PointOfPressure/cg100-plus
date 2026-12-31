@@ -640,6 +640,7 @@ int cudb_search_titles(char ***out)
 char const *vtitle;
 static void status_title(char const *more)
 {
+    FONT_PLACE(FP_BAR);
     db_status_more(vtitle, more);           /* V200LANG: (a file's own title) */
 }
 
@@ -665,6 +666,7 @@ void find_forget(void)
 /* the bar while a word is marked: "CHAIN RULE  2 of 7  [OK]:Next" */
 static void find_status(void)
 {
+    FONT_PLACE(FP_BAR);
     char t[CUDB_WHAT + 60], of[24], tail[60];
     snprintf(of, sizeof of, "%d of %d", fnd.now + 1, fnd.n);
     int k = snprintf(tail, sizeof tail, "  %s", TR(of));

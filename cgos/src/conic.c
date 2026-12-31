@@ -188,6 +188,7 @@ void conic_tabs(int lit)
 /* V110DYNA: a two-tab bar in the same shapes (0: the first tab, no arrow at its left), other names on it */
 void conic_tabs2(int lit, char const *a, char const *b)
 {
+    FONT_PLACE(FP_MENU);
     conic_tabs(lit);
     if(a) tab_words(0, a, b);
 }
@@ -211,6 +212,7 @@ void conic_pill(int x, int y, int w, char const *t, bool lit)
 /* the status bar (measured: Graph&Table's without its list mark) */
 void conic_status(void)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_status_list);
     bar(168, 1, 198, 21, OS_BLACK);
 }

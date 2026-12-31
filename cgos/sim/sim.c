@@ -176,11 +176,13 @@ static char const *plain_name(char const *s)
 /* V210FORMLOOK: a form's drawing: 0: every label has its place; 1 for each that had to be shorter, 50: ink outside its room, 100: one left out */
 void sim_pic_log(int bad, int n) { if(textlog) fprintf(stderr, "PIC %d %d\n", bad, n); }
 bool sim_log_on(void) { return textlog || getenv("FORMIO_LOG"); }       /* V210WORKING: is there anybody to say it to: working a line out as text costs, which the calculator never does */
-/* V210FONTS: SIM_CASIOLOG=1: whatever is drawn in Casio's letters, at the lowest level: "CASIO place what x y text"; what: a font's number, maths, badge, picture */
+/* V210FONTS: SIM_CASIOLOG=1: whatever is drawn in Casio's letters, at the lowest level: "CASIO place what x y text"; what: a font's number, maths, badge, picture;
+   =2: what is in smooth letters too, a + before what */
 void sim_casio_log(char const *what, int x, int y, char const *s)
 {
     static int on = -1;
-    if(on < 0) on = getenv("SIM_CASIOLOG") != NULL;
+    if(on < 0) on = getenv("SIM_CASIOLOG") ? atoi(getenv("SIM_CASIOLOG")) : 0;
+    if(on < 2 && *what == '+') return;
     if(!on || (&slide_making && slide_making) || x < 0 || y < 0 || x >= DWIDTH || y >= DHEIGHT) return;
     fprintf(stderr, "CASIO %d %s %s %d %d ", os_cur_app, (char const *const[]){ "app", "menu", "bar", "form", "notes", "casio" }[font_place % 6], what, x - OS_X, y - OS_Y);
     for(unsigned char const *p = (unsigned char const *)s; *p; p++) fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);

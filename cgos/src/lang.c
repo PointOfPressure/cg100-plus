@@ -605,7 +605,10 @@ void lang_picture(int x, int y, bopti_image_t const *img, int left, int top, int
         FONT_PLACE(FP_BAR);
         if(!rt_words(OSF_NARROW) || !bar_picture(x, y, img, left, top, w, h)) picture(x, y, img, left, top, w, h);
     }
-    else picture(x, y, img, left, top, w, h);
+    else {
+        FONT_PLACE(y >= FR_Y + at_bottom(190) ? FP_MENU : font_place);
+        picture(x, y, img, left, top, w, h);
+    }
     in = false;
 }
 static void picture(int x, int y, bopti_image_t const *img, int left, int top, int w, int h)

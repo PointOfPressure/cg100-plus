@@ -246,6 +246,7 @@ static void status_name(char const *s)
 
 static void status(int k)
 {
+    FONT_PLACE(FP_BAR);
     assets_unpack_img(&img_sheet_status);
     os_strip_rows(0, &img_sheet_status, 23 * (k == 0 ? 1 : k), 23, OS_W);
     if(k != 2) settings_status_art(&img_status_list);       /* V110KEYS (measured): Fix3, a+bi ... */

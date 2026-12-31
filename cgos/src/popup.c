@@ -113,6 +113,7 @@ __attribute__((weak)) int assets_unpack_rest(void) { return 1; }
 
 void os_tabs(bopti_image_t const *img)
 {
+    FONT_PLACE(FP_MENU);
     os_strip(at_bottom(193), img, OS_SPLIT);
     anim_tabs(img);             /* V110MYTHEME */
 }
@@ -525,6 +526,7 @@ static void draw_rows(char const *title, popitem_t const *items, int n, int sel,
                  void (*behind)(void), int rows, pop_size_t const *size)
 {
     /* The screen behind the popup (drawn without dupdate), dimmed, then the panel */
+    FONT_PLACE(FP_MENU);
     int page = !strncmp(title, "Settings", 8) ? LANG_SETTINGS : !strncmp(title, "Catalog", 7) ? LANG_CATALOG : LANG_APP;
     pop_p = size;
     if(rows != ROWS_ALL && !new_title) goto list;
@@ -533,7 +535,9 @@ static void draw_rows(char const *title, popitem_t const *items, int n, int sel,
     else if(!popup_keep_under || (OS_SLOW && behind)) {
         pop_dy = 0;
         pop_p = &pop_small;
+        font_place = font_place_was;
         if(behind) behind();
+        font_place = FP_MENU;
         pop_p = size;
         popup_dim();
     }

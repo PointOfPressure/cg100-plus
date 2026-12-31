@@ -125,6 +125,7 @@ int card_say(int x, int y, osfont_t f, uint16_t c, int where, char const *s)
 }
 void card_head(char const *t, char const *right)
 {
+    FONT_PLACE(FP_BAR);
     drect(FR_X + 24, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     card_say(40, 3, OSF_MENU, OS_WHITE, 0, t);
     if(right) card_say(FR_W - 7, 3, OSF_MENU, OS_WHITE, 2, right);
