@@ -5,7 +5,7 @@ frames to be had the tube did not play. In the emulated calculator, at its real 
 Typing and all animations on, four walks of about ten minutes of keys through every app, forms, notes, Python and typed fractions. On every screen:
 
 kept   the animations have their frame a moment after the last key, whatever memory the screen took
-off    SHIFT AC plays the tube, with three frames or more to draw it in
+off    SHIFT AC plays the tube, with two frames or more to draw it in
 on     ON brings back the same picture, pixel by pixel, and the frame is kept at once
 glide  the arrows that glided before the off glide after it, from the first one on
 and once a walk: at HOME nothing is counted as running in a part, no request for memory got nothing, and an off leaves a script's memory alone

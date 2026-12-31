@@ -429,12 +429,17 @@ static bool tidy(int keep)
         if(raw && vars_into(best, raw)) any = true;
     }
 }
-static void *room(uint32_t size, int keep)
+static void *room_or_none(uint32_t size, int keep)
 {
     void *p = mem_plain(size);
     if(!p && (make_hole(size + 8, keep, 0) || (tidy(keep) && make_hole(size + 8, keep, 0)))) p = mem_plain(size);
     while(!p && shut_one(keep)) p = mem_plain(size);
     if(!p && tidy(keep)) p = mem_plain(size);   /* (there is room for them to move to now) */
+    return p;
+}
+static void *room(uint32_t size, int keep)
+{
+    void *p = room_or_none(size, keep);
     return p ? p : kmalloc(size, "_ld1");       /* (which notes that there is none) */
 }
 bool parts_close_one(void) { return shut_one(-1); }
@@ -499,6 +504,15 @@ void parts_make_room(uint32_t size)
     void *p = room(size, -1);
     if(p) kfree(p);
 }
+static bool text_up(char **mine, uint32_t n, int keep)
+{
+    void *up = *mine ? far_up(n, keep, (uint32_t)(uintptr_t)*mine) : NULL;
+    if(!up) return false;
+    memcpy(up, *mine, n);
+    kfree(*mine);
+    *mine = up;
+    return true;
+}
 /* ... for a part's work, given to it: beside the part while that is open. Where it lies in the way it is opened again, somewhere else. NULL: none.
    A script's own text was taken before its megabyte, in the middle of the only room for one as often as not: it goes up to the variables then */
 void *parts_room_(late_t const *with, uint32_t size, char **mine, uint32_t n)
@@ -508,13 +522,10 @@ void *parts_room_(late_t const *with, uint32_t size, char **mine, uint32_t n)
     bool const there = i < PARTS_MAX && part_list[i].pack && open_[i].raw;
     void *p = there ? mem_plain(size) : NULL;
     if(!p && there && make_hole(size + 8, i, 0)) p = mem_plain(size);
-    void *up = !p && *mine ? far_up(n, there ? i : -1, (uint32_t)(uintptr_t)*mine) : NULL;
-    if(up) {
-        memcpy(up, *mine, n);
-        kfree(*mine);
-        *mine = up;
-        if(there && make_hole(size + 8, i, 0)) p = mem_plain(size);
-    }
+    if(!p && text_up(mine, n, there ? i : -1) && there && make_hole(size + 8, i, 0)) p = mem_plain(size);
+    if(!p) p = room_or_none(size, -1);
+    /* (all is closed now, and the variables lie further up: the text can be the one thing left in the middle. V210ANIMMEM: 992 KB of the megabyte) */
+    if(!p && text_up(mine, n, -1)) p = mem_plain(size);
     return p ? p : room(size, -1);
 }
 
