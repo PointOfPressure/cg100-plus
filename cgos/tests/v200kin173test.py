@@ -4,8 +4,8 @@
 2. a physical constant found in HOME's search opens where the constants are;
 3. Question's list: a letter's key starts the search, with no ALPHA;
 4. a number and EXE on its row are one way of opening it: as many frames on the way.
-5. Financial's cards give what its Setup gives with the + off, for every Solve for; every number that can be typed, wrong ones, leaving half way;
-6. the same for a length typed in Geometry's strip.
+5. Financial with the + on gives what it gives with the + off, for every Solve for, and says it in words; every number that can be typed, wrong ones, leaving half way;
+6. the same for a length typed in Geometry's measurement box.
 (The x-th root sign of a one-line field, the pull request's 661dd7f9, was never missing on main: v110keystest has it against the OS.)
     tests/v200kin173test.py [-v]        CG_SIM: another simulator (an older build shows the faults)
 Prints 'passed N of M'."""
@@ -61,12 +61,12 @@ for w, row in (('KRUSKAL', 'Minimum Spanning Tree'), ('TANGENT', 'Tangent and No
 # (v200animlib: SIM_MENUANIM's styles)
 import v200animlib as L
 for style in (1, 2):
-    for a, b, n in (('HOME 3', '3', 'DOWN DOWN'), ('HOME SQRT', '4', 'DOWN DOWN DOWN'), ('EXP', '2', 'RIGHT'), ('EXP', '7', 'DOWN DOWN')):
+    for a, b, n in (('HOME 3', '3', 'DOWN DOWN'), ('HOME SQRT', '4', 'DOWN DOWN DOWN'), ('EXP', '2', 'DOWN'), ('EXP', '7', 'DOWN DOWN DOWN DOWN DOWN DOWN')):
         x, y = L.run('%s %s' % (a, b), style, shots=True, SIM_MENUNUM='1'), L.run('%s %s EXE' % (a, n), style, shots=True, SIM_MENUNUM='1')
         A, B = [x.shots[i] for i in x.pics[-1]], [y.shots[i] for i in y.pics[-1]]
         check('%s then %s, %s: the frames of EXE on that row' % (a, b, L.STYLES[style]), len(A) > 3 and A[-1] == B[-1] and len(A) == len(B), (len(A), len(B)))
 
-#--- 5. Financial's cards against its Setup with the + off, which is Casio's (v1fintest: every pixel): the same numbers typed, the same answer
+#--- 5. Financial against itself with the + off, which is Casio's (v1fintest: every pixel): the same numbers typed, the same answer
 import random
 T = lambda v: ' '.join({'-': 'MINUS', '.': 'DOT', 'E': 'EXP10', '/': 'DIV'}.get(c, c) for c in str(v))
 def lines(keys, off=False):
@@ -74,13 +74,11 @@ def lines(keys, off=False):
 def setup(mode, item, vals):            # the calculation, its Solve for, the rows from the first, Solve
     while vals and vals[-1] is None: vals = vals[:-1]        # (DOWN on the last row goes round)
     return 'EXP %s OK DOWN %s DOWN %s PGUP OK' % ('DOWN ' * mode, 'RIGHT ' * item, ' '.join('DOWN' if v is None else T(v) + ' EXE' for v in vals))
-def cards(mode, item, vals):
-    ks = ['EXP', str(mode + 1), 'TOOLS', '2', str(item + 1), 'PGUP']
-    for i, v in enumerate(vals):
-        ks += ['DOWN'] if v is None else [T(v), 'EXE']
-        if v is not None and (mode == 1 and i in (2, 3) or (mode, i) in ((0, 2), (3, 5))) and float(v) > 0: ks += ['UP', 'LEFT', 'DOWN']      # (it says "you pay" there)
-    return ' '.join(ks + ['NEXTTAB'])
-def same(a, b):                         # a: Casio's row, ten characters, cut; b: the card's
+def words(mode, item, vals):            # TOOLS > Answer in Words, by its number (Show Working stands above it where there is one)
+    k = setup(mode, item, vals)
+    t = lines(k + ' TOOLS')
+    return k + ' TOOLS %d' % (t[t.index('Tools') + 1:].index('Answer in Words') + 1) if 'Answer in Words' in t else k
+def same(a, b):                         # a, b: a row of ten characters, cut
     try: x, y = float(a), float(b)
     except ValueError: return a == b
     m, _, e = a.partition('E')
@@ -100,16 +98,22 @@ def values(mode):
 ITEMS = {0: 2, 1: 5, 3: 5, 4: 2, 5: 3, 6: 3, 7: 4}
 def compare(j):
     mode, item, v = j
-    a, b = lines(setup(mode, item, v), True), lines(cards(mode, item, v))
+    a, b = lines(setup(mode, item, v), True), lines(setup(mode, item, v))
     name = a[3] if len(a) > 3 else '?'
     name = {'FV (SI)': 'FV', 'SL': 'SL1'}.get(name, name)
-    want = next((a[i + 2] for i in range(4, len(a) - 2) if a[i] == name and a[i + 1] == '='), None)
-    got = next((x.split(' = ', 1)[1] for x in b if ' = ' in x), None)
+    val = lambda t: next((t[i + 2] for i in range(4, len(t) - 2) if t[i] == name and t[i + 1] == '='), None)
+    want, got = val(a), val(b)
     bad = next((x for x in a if x in ('Invalid Setting', 'Out of Domain', 'Math ERROR', 'Wrong argument size')), None)
     if bad: return bad in b, (bad, b)
-    if mode == 6 and item: return any(w.strip()[:3].upper() == want[12:14] + w.strip()[2:3].upper() and w.split()[1] == str(int(want[3:5])) and w.split()[3] == want[6:10] for w in b if len(w.split()) == 4), (want, b)
-    if want == 'Setup': return got is not None and abs(float(got)) >= 99999.5, (name, got)      # (a power of ten: Casio's row draws it, it isn't text)
-    return got is not None and want is not None and same(want, got), (name, want, got, b if got is None else '')
+    big = want == 'Setup' and got in ('Setup', 'you get', 'you pay')         # (a power of ten: the row draws it, it isn't text)
+    if want is None or not (big or same(want, got or '')): return want is None and got is None, (name, want, got)
+    # ... and in words: to two places, or the day
+    w = lines(words(mode, item, v))[len(b):]
+    if mode == 6 and item: return bool(w) and str(int(want[3:5])) in w[0].split() and want[6:10] in w[0], (want, w)
+    m = re.search(r': (-?[\d.E-]+)', ' '.join(w))
+    if big: return bool(m) and abs(float(m.group(1))) >= 99999, (want, w)
+    x = abs(float(want))
+    return bool(m) and (abs(abs(float(m.group(1))) - x) <= 0.00501 + 1e-5 * x), (want, w)
 jobs = []
 for mode, n in ITEMS.items():
     for item in range(n):
@@ -121,13 +125,13 @@ from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(6) as ex:
     for j, (ok, info) in zip(jobs, ex.map(compare, jobs)): check('Financial %s: as the + off' % (j,), ok, info)
 #    what can be typed in a row, and leaving it half way
-def row(t, name='PV'): return next((t[i + 1 + (t[i + 1] in ('you pay', 'you get'))] for i in range(len(t) - 2) if t[i] == name), None)
-F = 'EXP 2 DOWN DOWN '
+def row(t, name='PV'): return next((t[i + 2] for i in range(4, len(t) - 2) if t[i] == name and t[i + 1] == '='), None)
+F = 'EXP DOWN OK DOWN DOWN DOWN DOWN '
 for v in [str(d) for d in range(10)] + ['0.05', '-3', '1E3', '-2.5E3', '1/4', '12345.67', '100/3']:
     a = lines('EXP DOWN OK DOWN DOWN DOWN DOWN %s EXE' % T(v), True)
     want = next((a[i + 2] for i in range(len(a) - 2) if a[i:i + 2] == ['PV', '=']), None)
-    got = row(lines(F + T(v) + ' EXE DOWN'))
-    check('typed %s: the value the + off has' % v, want and got and same(want.lstrip('-'), got.replace(' ', '')), (want, got))
+    got = row(lines(F + T(v) + ' EXE'))
+    check('typed %s: the value the + off has' % v, want and want == got, (want, got))
 stay = run(F + '5 EXE UP DOWN')
 for name, k in (('BACK half way', '7 8 BACK'), ('a wrong number, BACK, BACK', '1 DOT DOT 2 EXE BACK BACK'), ('AC, then BACK', '7 AC BACK'), ('a function without its number', 'SIN EXE BACK BACK')):
     r = run(F + '5 EXE UP ' + k + ' DOWN')
@@ -136,19 +140,19 @@ t = lines(F + '1 DOT DOT 2 EXE')
 check('a wrong number: said, and still to be put right', 'Syntax ERROR' in t, t)
 t = lines(F + '1 DOT DOT 2 EXE BACK DEL DEL DEL 7 EXE')
 check('... put right', 'Syntax ERROR' not in t, t)
-check('HOME half way: nothing was taken', row(lines(F + '5 EXE UP 7 HOME EXP')) in (None, '5') and row(lines(F + '5 EXE UP 7 HOME EXP BACK 2')) == '5', lines(F + '5 EXE UP 7 HOME EXP BACK 2'))
+check('HOME half way: nothing was taken', row(lines(F + '5 EXE UP 7 HOME EXP')) in (None, '5') and row(lines(F + '5 EXE UP 7 HOME EXP')) == '5', lines(F + '5 EXE UP 7 HOME EXP'))
 
-#    left on a card with the + on, opened with it off: one of Casio's screens, with the numbers typed
+#    left with the + on, opened with it off: one of Casio's screens, with the numbers typed
 import scratch, tempfile
-for k in ('2 4 EXE 3 EXE', '2 NEXTTAB', '9', '7 EXE 1 2 EXE'):
+for k in ('DOWN OK DOWN DOWN 4 EXE 3 EXE', 'DOWN OK NEXTTAB', 'UP OK', 'DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN OK 1 2 EXE'):
     with tempfile.TemporaryDirectory() as st:
         run('EXP ' + k + ' PAUSE=6000', SIM_STORE=st)
         t = run('EXP', SIM_STORE=st, SIM_VANILLA='1')[1]
-        check('+ off after a card (%s): Casio\'s own screen' % k, t and ('Simple Interest' in t or 'Solve for' in t) and 'EXE' not in t, t)
+        check('+ off after the + (%s): Casio\'s own screen' % k, t and ('Simple Interest' in t or 'Solve for' in t) and not any(x in t for x in ('Number of payments', 'Loan payments', 'Start amount')), t)
 
-#--- 6. a number typed in Geometry's strip (VARIABLE): the segment is that long; wrong ones and leaving it change nothing
+#--- 6. a number typed in Geometry's measurement box (VARIABLE): the segment is that long; wrong ones and leaving it change nothing
 PTR = ('RIGHT ' * 20 + 'UP ' * 10 + 'OK BACK ' + 'LEFT ' * 10 + 'DOWN ' * 5 + 'OK VARIABLE ')
-SEG, BOX = 'COMMA TOOLS 2 OK ' + PTR, 'COMMA TOOLS OK DOWN OK OK ' + PTR          # with the + on; Casio's own way, + off
+SEG, BOX = 'COMMA TOOLS 1 2 OK ' + PTR, 'COMMA TOOLS OK DOWN OK OK ' + PTR          # (by numbers with the + on, by the arrows with it off)
 base = run(SEG)
 say = ('Syntax ERROR', 'Condition ERROR', 'Math ERROR', 'Invalid Measurement')
 for v in [str(d) for d in range(10)] + ['0.5', '2.25', '10', '12.5', '0.01', '3.14159', '-2', '1..2', '--1', '.']:
@@ -158,7 +162,7 @@ for v in [str(d) for d in range(10)] + ['0.5', '2.25', '10', '12.5', '0.01', '3.
         check('Geometry, %s typed: %s, as the + off says' % (v, bad[0]), bad[0] in b, b)
         check('... BACK: the segment as it was', (run(SEG + T(v) + ' EXE BACK')[0] == base[0]).all())
     else:
-        x, y = a[2] if len(a) > 2 else '', b[b.index('Length') + 1] if 'Length' in b else ''
+        x, y = a[2] if len(a) > 2 else '', b[b.index('Segment AB: Length') + 1] if 'Segment AB: Length' in b else ''
         check('Geometry, %s typed: the length the + off has' % v, x and y and abs(float(x) - float(y)) < 6e-5, (a, b))
 for name, k in (('BACK half way', '7 BACK'), ('AC, BACK', '7 AC BACK'), ('all deleted, BACK', '7 DEL BACK')):
     check('Geometry, %s: the segment as it was' % name, (run(SEG + k)[0] == base[0]).all())

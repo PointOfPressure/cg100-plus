@@ -380,10 +380,8 @@
 %d rows: %d digits, not %d	%d linhas: %d dígitos, não %d
 %d runs: a value and how many times it comes in a row (also written %s)	%d séries: um valor e quantas vezes seguidas vem (também se escreve %s)
 %d runs: how many times it comes in a row, then the value	%d séries: quantas vezes seguidas vem, depois o valor
-%d selected	%d selecionados
 %d significant figure	%d algarismo significativo
 %d significant figures	%d algarismos significativos
-%d to %d (0: till AC)	%d a %d (0: até AC)
 %d vertices have odd degree (%s): Eulerian needs 0, semi-Eulerian exactly 2	%d vértices têm grau ímpar (%s): euleriano precisa de 0, semieuleriano exatamente 2
 %d vertices, %d edges, %s	%d vértices, %d arestas, %s
 %d ways to pair them, all tried	%d formas de os emparelhar, experimentadas todas
@@ -790,7 +788,6 @@
 %s: packs needed	%s: embalagens necessárias
 %s: price	%s: preço
 %s: price each	%s: preço unitário
-%s: put the %s point	%s: ponha o ponto %s
 %s: reflection, line through %s	%s: reflexão, reta por %s
 %s: reflection, line through %s and %s	%s: reflexão, reta por %s e %s
 %s: reflection, middles of %s and %s	%s: reflexão, pontos médios de %s e %s
@@ -2065,7 +2062,6 @@
 > 0, so a minimum	> 0, logo um mínimo
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x|: SHIFT CATALOG e a lista
 >1, not possible	>1, impossível
-? Find this	? Achar isto
 A 0.2 kg ball on a 0.8 m string is hit at 7 m/s at the lowest point. Find the tension at the top	Uma bola de 0.2 kg numa corda de 0.8 m é lançada a 7 m/s no ponto mais baixo. Ache a tensão em cima
 A 0.4 kg ball at 6 m/s is hit back at 10 m/s. Find the impulse	Uma bola de 0.4 kg a 6 m/s é devolvida a 10 m/s. Ache o impulso
 A 0.5 kg ball goes round a circle of radius 0.8 m twice a second. Find the force	Uma bola de 0.5 kg dá duas voltas por segundo num círculo de raio 0.8 m. Ache a força
@@ -3757,7 +3753,6 @@ Add n terms: n	n termos, n
 Add or take away the distances	Some ou subtraia as distâncias
 Add r(2π-θ) for each circle: %s	Some r(2π-θ) de cada círculo: %s
 Add rθ for each circle: %s	Some rθ de cada círculo: %s
-Add text	Adicionar texto
 Add the next term, r=k+1	Some o termo seguinte, r=k+1
 Add the regions in each circle	Somar as regiões de cada círculo
 Add the start's height	Somar a altura inicial
@@ -3928,7 +3923,6 @@ All three parts are divided by the same positive number, so their order stays th
 All three sides different lengths	Os três lados diferentes
 All three sides the same length	Os três lados iguais
 All three were counted	Contaram-se os três
-All tools	Ferramentas
 All turned the same way, so that the most fit	Todas viradas da mesma forma, para caberem mais
 All variables ≥ 0	Todas as variáveis ≥ 0
 All volumes at the same temperature and pressure, the water a liquid	Todos os volumes à mesma temperatura e pressão, a água líquida
@@ -5050,7 +5044,7 @@ Bond Enthalpies (list)	Entalp. de ligação
 Bond enthalpies are positive	As entalpias de ligação são positivas
 Bond enthalpy	Entalpia de ligação
 Bonds	Obrigações
-Bonds  Financial	Obrigações  Finanças
+Bonds  Bond Calculation	Obrigações  Cálculo Títulos
 Boolean Algebra	Álgebra de Boole
 Born-Haber Cycle	Ciclo de Born-Haber
 Born-Haber Cycle (list)	Born-Haber
@@ -5407,7 +5401,6 @@ Cartesian: its equation in x and y	Cartesiana: a equação em x e y
 Cartesian: sec²=1+tan²	Cartesiana: sec²=1+tan²
 Case	Caso
 Case %d: %s	Caso %d: %s
-Cash flow	Fluxo de caixa
 Casio's apps look and work as Casio's	As aplicações Casio são como na Casio
 Casio's calculator, plus tools for	A calculadora Casio, com ferramentas para
 Casio's keys and menus work as always	Teclas e menus Casio como sempre
@@ -5731,7 +5724,6 @@ Clear Atom economy ([DEL])	Apague Economia atómica ([DEL])
 Clear Energy released, or a mass	Apague Energia libertada, ou uma massa
 Clear Rate ([DEL])	Apague Velocidade ([DEL])
 Clear Volume added, then TOOLS: Graph	Apague Volume adicionado, depois TOOLS: Gráfico
-Clear all	Apagar tudo
 Clear it to pick two from set 1	Apague-o para tirar dois do grupo 1
 Clear the alphas and betas, or A and Z at the end	Apague as alfas e betas, ou A e Z no fim
 Clear the fraction	Eliminar a fração
@@ -6042,13 +6034,12 @@ Convergent (to %s)	Convergente (para %s)
 Converges: only the value with -1<r<1	Converge: só o valor com -1<r<1
 Convert PDFs on a PC with Casio Unlocked	PDF: converter com Casio Unlocked (PC)
 Convert Rates	Converter taxas
-Convert Rates  Financial	Converter taxas  Finanças
+Convert Rates  Conversion	Converter taxas  Conversão
 Convert Units	Converter unidades
 Convert Units (list)	Converter unidades
 Convert a Number	Converter um número
 Convert a Unit	Converter uma unidade
 Convert a Unit (list)	Unidades
-Convert rates	Converter taxas
 Convert to	Converter para
 Convert to in the list makes 5[km] ∞ [m]. Metres and seconds can't be added: it says so	Converter para, na lista, dá 5[km] ∞ [m]. Metros e segundos não se podem somar: ele avisa
 Convert to ∞	Converter para ∞
@@ -6103,9 +6094,8 @@ Cosine rule: the side %s	Lei dos cossenos: o lado %s
 Cosines	Cossenos
 Cost	Custo
 Cost and Profit	Custo e lucro
-Cost and Profit  Financial	Custo e lucro  Finanças
+Cost and Profit  Cost/Sell/Margin	Custo e lucro  Custo/Venda/Margem
 Cost and number\tcost of one more	Custo e número\tcusto de mais um
-Cost and profit	Custo e lucro
 Cost and time\tcost of each hour	Custo e tempo\tcusto de cada hora
 Cost of each	Custo cada
 Cost of each: to make one	Custo de cada um: fazer um
@@ -6334,8 +6324,7 @@ Daughters who carry it	Filhas portadoras
 Daughters with it	Filhas com ela
 Daughters: %s	Filhas: %s
 Days and Dates	Dias e datas
-Days and Dates  Financial	Dias e datas  Finanças
-Days and dates	Dias e datas
+Days and Dates  Days Calculation	Dias e datas  Cálculo Dias
 Days between	Dias entre elas
 Days between dates, or a date later	Dias entre datas, ou uma data posterior
 Days to count	Dias a contar
@@ -6380,7 +6369,6 @@ Delete Row	Apagar linha
 Delete Theme?	Eliminar tema?
 Delete a graph there first	Elimine primeiro um gráfico lá
 Delete all of it	Eliminar tudo
-Delete file	Eliminar ficheiro
 Delete this add-in?	Eliminar este add-in?
 Delivered=(sent-lost)×each efficiency	Fornecida=(enviada-perdida)×cada rendimento
 Demand	Procura
@@ -8019,7 +8007,6 @@ Find the letters	Achar as letras
 Find the mean	Achar a média
 Find the unknowns	Achar as incógnitas
 Find them	Achá-los
-Find this	Achar este
 Find uₙ for n	uₙ para n
 Find what the question says really changes. Its number in the model must not be constant: put a function of t in its place	Veja o que, segundo a questão, muda mesmo. O seu número no modelo não pode ser constante: ponha uma função de t no seu lugar
 Find where	Achar onde
@@ -9055,7 +9042,6 @@ HCF: the lowest power of each prime that is in all: %s	MDC: a menor potência de
 HCF=1 unless %s \xe6\xb2 %s	m.d.c.=1 exceto %s \xe6\xb2 %s
 HTTP 80, HTTPS 443: web pages. FTP 20, 21: files. SSH 22: remote login. SMTP 25: sends email. POP3 110, IMAP 143: fetch email from the server	HTTP 80, HTTPS 443: páginas web. FTP 20, 21: ficheiros. SSH 22: acesso remoto. SMTP 25: envia correio. POP3 110, IMAP 143: vão buscar o correio ao servidor
 Half ab sin C	Metade de ab sin C
-Half angle	Metade do ângulo
 Half its width	Metade da sua amplitude
 Half of %s is %s: %s	Metade de %s é %s: %s
 Half of %s is %s: (%s)④2②-%s④2②%s	Metade de %s é %s: (%s)④2②-%s④2②%s
@@ -9761,7 +9747,6 @@ Intercept c	Ordenada na origem c
 Intercept on y	Ordenada na origem
 Intercept=%s y₁-gradient×%sx₁=%s	Ordenada=%s y₁-declive×%sx₁=%s
 Interest	Juros
-Interest added	Juros somados
 Interest in 1 year=①%s②%s②=%s	Juros em 1 ano=①%s②%s②=%s
 Interest in 1 year=①%s②100②×%s=%s	Juros em 1 ano=①%s②100②×%s=%s
 Interest in it	Parte de juros
@@ -10913,7 +10898,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Carga na barra: 2 para 
 Load: a number of M, e.g. 2 for 2M	Carga: um número de M, p. ex. 2 para 2M
 Loads: objects on the beam\n(empty: none)	Cargas: objetos sobre a viga\n(vazio: nenhum)
 Loan Payments	Prestações
-Loan Payments  Financial	Prestações  Finanças
+Loan Payments  Amortization	Prestações  Amortização
 Loan amount	Valor do empréstimo
 Loan paid off by it	Parte de capital
 Loan payments	Prestações
@@ -11902,7 +11887,6 @@ Next State	Estado seguinte
 Next [OK]	Avançar [OK]
 Next even\t2n+2	Par seguinte\t2n+2
 Next odd\t2n+3	Ímpar seguinte\t2n+3
-Next page	Página seguinte
 Next part	Parte seguinte
 Next part: when it has another\nformula from there on	Parte seguinte: quando tem outra\nfórmula a partir daí
 Next pivot: %s in column %s, row R%d	Pivô seguinte: %s na coluna %s, linha R%d
@@ -12638,7 +12622,6 @@ Nothing reacts without A and B	Nada reage sem A e B
 Nothing slows it down: give its resistance or μ	Nada o abranda: dê a sua resistência ou μ
 Nothing to do for	Nada a fazer para
 Nothing to find	Nada a achar
-Nothing to measure here	Nada para medir aqui
 Nothing to round	Nada a arredondar
 Nothing to solve	Nada a resolver
 Nothing under %s: ___ could be less	Nada abaixo de %s: ___ podia ser menor
@@ -13155,7 +13138,6 @@ Open circle\tnot included: < or >	Círculo aberto\tnão incluído: < ou >
 Open cylinder, area known	Cilindro aberto, área
 Open cylinder, volume known	Cilindro aberto, vol.
 Open it	Abrir
-Open that one	Abrir essa
 Open-loop gain	Ganho em malha aberta
 Opening Animations	Animações ao abrir
 Opening Animations are off	As animações de abertura estão desativadas
@@ -13625,13 +13607,11 @@ Path to %s: %s	Caminho para %s: %s
 Path, flow taken off	Caminho, fluxo tirado
 Path: take t out	Trajetória: elimine t
 Pattern	Padrão
-Pay / get	Pagar / receber
 Pay-off matrix	Matriz de ganhos
 Pay-off: a number	Ganho: um número
 Pay-offs	Ganhos
 Pay-offs %s. Take the largest, every time	Ganhos %s. Tome o maior, sempre
 Pay: the amount is the money, the rate is per h	Pagamento: a quantidade é o dinheiro, a taxa é por h
-Payments made	Pagamentos feitos
 Peak V of the curve	V de pico da curva
 Peak current	Corrente de pico
 Peak emf	FEM máxima
@@ -13755,7 +13735,6 @@ Pick	Tirar
 Pick Arc only: its straight edges are not outside	Escolha Só o arco: as bordas retas não ficam de fora
 Pick a starting	Escolha antes um
 Pick a starting point	Escolha um ponto inicial
-Pick texts	Escolher textos
 Pick the type, fill in what it gives	Escolha o tipo, introduza os dados
 Pick what the diagram shows, type the angle	Escolha o que mostra a figura, escreva o ângulo
 Picked	Tirados
@@ -13838,7 +13817,6 @@ Point P	Ponto P
 Point Q	Ponto Q
 Point R	Ponto R
 Point With Gradient k	Ponto com declive k
-Point at something first	Aponte primeiro para algo
 Point moved to start 0.1: %s × 2^%s	Ponto movido para começar por 0.1: %s × 2^%s
 Point of inflection	Ponto de inflexão
 Point on P, as wide as the distance	Ponta em P, aberto à distância
@@ -14197,7 +14175,6 @@ Put back: Yes also for a large\nnumber, or independent tries	Reposição: Sim ta
 Put back: the probabilities stay the same each time	Com reposição: as probabilidades são as mesmas de cada vez
 Put back: the same chances each time	Com reposição: as mesmas probabilidades de cada vez
 Put both in at xₙ and take yₙ\xe5\xdb₁ out	Ponha as duas em xₙ e isole yₙ\xe5\xdb₁
-Put down	Largar
 Put f(x) in place of x in g	Pôr f(x) no lugar de x em g
 Put in %s	Substitua %s
 Put in %s and d%s:	Substituir %s e d%s:
@@ -14229,7 +14206,6 @@ Put it into the other: %sm=%s	Substitua na outra: %sm=%s
 Put it into the other: %sm=%s, m=%s	Substitua na outra: %sm=%s, m=%s
 Put it into x	Substituir em x
 Put it into y	Substituir em y
-Put it on the drawing	Ponha-o no desenho
 Put notes, tables and pictures in	Ponha notas, tabelas e imagens na
 Put one equation into the other	Ponha uma equação na outra
 Put t = tan(x/2) back: ⑥0+c	Volte a pôr t = tan(x/2): ⑥0+c
@@ -14738,7 +14714,6 @@ Resistor R₃	Resistência R₃
 Resistor for an LED	Resistência para um LED
 Resistors Together	Associar resistências
 Resistors Together (list)	Resistências
-Resize	Redimensionar
 Resolution	Resolução
 Resolution: the bits for one sample; Hz: samples a second	Resolução: os bits de uma amostra; Hz: amostras por segundo
 Resolve Along a Slope	Decompor numa inclinação
@@ -15148,7 +15123,6 @@ Sector: radius, angle	Setor: raio, ângulo
 Sector\tslice between two radii	Setor\tfatia entre dois raios
 Security	Segurança
 Security, Encryption	Segurança, cifra
-See it all	Ver tudo
 Seeds are planted, and X is how many grow	Plantam-se sementes e X é quantas germinam
 Seeds close together may affect each other	Sementes próximas podem influenciar-se
 Segment	Segmento
@@ -15158,8 +15132,6 @@ Segment: its area	Segmento: a sua área
 Segment: the sector without its triangle	Segmento: o setor sem o seu triângulo
 Segment\tcut off by a chord	Segmento\tcortado por uma corda
 Select Text	Selecionar texto
-Select all	Selecionar tudo
-Select none	Não selecionar nada
 Select the ___ with those numbers	Escolha os ___ com esses números
 Selected	Selecionado
 Selector Animation	Animar seletor
@@ -15298,8 +15270,6 @@ Show That  (Start, Target)	Mostrar que  (início, meta)
 Show That (Printed Result)	Mostrar que (resultado impresso)
 Show Working	Ver os passos
 Show a root lies between	Mostrar que há uma raiz entre
-Show all	Mostrar tudo
-Show angle	Mostrar ângulo
 Show inverse	Ver inversa
 Show it for every t	Mostrá-lo para todo o t
 Show it is	Mostrar que é
@@ -15442,8 +15412,6 @@ Slant, large cone	Geratriz, cone grande
 Slant, small cone	Geratriz, cone pequeno
 Slate	Ardósia
 Slide	Deslizar
-Slide along	Transladar
-Slide by	Deslocar
 Slide or Topple	Deslizar ou tombar
 Slide or topple?	Desliza ou tomba?
 Slider Range	Intervalo do seletor
@@ -17965,7 +17933,6 @@ There is no room for any water	Não há lugar para água
 There is no significant difference between the observed and the expected numbers	Não há diferença significativa entre os números observados e os esperados
 There is no significant difference between the two means	Não há diferença significativa entre as duas médias
 There is no single answer	Não há resposta única
-There is no such date	Essa data não existe
 There is no such order	Não existe essa ordem
 There is no such time	Não há tal instante
 There is no term in this power of x	Não há termo com essa potência de x
@@ -18290,7 +18257,6 @@ Titre %d=%s-%s=%s cm³	Ensaio %d=%s-%s=%s cm³
 To	Até
 To %s s.f.: %s becomes %s	Com %s s.f.: %s passa a %s
 To add: the same denominator first	Para somar: primeiro o mesmo denominador
-To back	Para trás
 To balance	Para equilibrar
 To boil or melt it, choose The substance	Para ferver ou fundir, escolha A substância
 To check	Para verificar
@@ -18315,7 +18281,6 @@ To find h: clear it ([DEL]). An LED: eV=hc/λ	Para achar h: apague-o ([DEL]). Um
 To find letters in the curve (p,\nq): a point on it, e.g. (-5,37)	Para achar letras da curva (p,\nq): um ponto dela, p. ex. (-5,37)
 To find the scale factor or the centre: Describe the Move	Para achar o fator ou o centro: Descrever o movimento
 To first order	De primeira ordem
-To front	Para a frente
 To go back (%)	Para voltar (%)
 To go right round	Para dar a volta completa
 To hold it all: round up to %s	Para caber tudo: arredonde para cima, %s
@@ -19573,7 +19538,6 @@ What a bond costs and what it earns	Quanto custa e rende uma obrigação
 What a constant means	Sentido da constante
 What a thing is worth as it gets old	Quanto vale um bem com o tempo
 What do you study?	O que estuda?
-What do you want to draw?	O que quer desenhar?
 What does the heater heat?	O que aquece o aquecedor?
 What each payment of a loan pays off	O que cada prestação amortiza
 What follows THEN goes on the next line	O que segue THEN vai na linha seguinte
@@ -20101,9 +20065,6 @@ Zero to a negative power	Zero elevado a uma potência negativa
 Zero-Sum Game	Jogo de soma nula
 Zoom Box: put a corner	Caixa de zoom: ponha um canto
 Zoom Box: the other corner	Caixa de zoom: o outro canto
-Zoom box	Caixa de zoom
-Zoom in	Ampliar
-Zoom out	Reduzir
 [ ]: visited, its distance is final. 8(B): 8, coming from B. Next is always the unvisited node with the smallest distance	[ ]: visitado, a distância é definitiva. 8(B): 8, vindo de B. O seguinte é sempre o nó não visitado com a menor distância
 [%s] = %s   (mass)	[%s] = %s   (massa)
 [%s] = LT①-1③   (speed)	[%s] = LT①-1③   (velocidade)
@@ -22416,7 +22377,6 @@ pulling force, up the slope; - if it pulls down the slope	força de tração, in
 pulling force; 0 if there is none	força de tração; 0 se não houver
 push %s	empilhar %s
 put a corner	ponha um canto
-put it	ponha-o
 put the center	ponha o centro
 put the end	ponha o fim
 put the start	ponha o início
@@ -24404,6 +24364,75 @@ Motion, Speed	Movimento
 Equilibrium	Equilíbrio
 Typed maths looks like print.	As fórmulas parecem impressas.
 × is shown as a dot.	× aparece como um ponto.
+Is it worth it?	Vale a pena?
+Profit	Lucro
+Losing value	Perde valor
+Payments a year	Pagamentos por ano
+Interest times a year	Juros, vezes por ano
+How many days the interest is for	Quantos dias contam para os juros
+The rate for one year, in %	A taxa de um ano, em %
+The amount the interest is on	O valor que rende os juros
+The years times P/Y. With P/Y=1, the years	Os anos vezes P/Y. Com P/Y=1, os anos
+The rate for one year, in %. A minus when something loses value	A taxa de um ano, em %. Menos se algo perde valor
+What is there at the start. A minus: you pay it, a plus: you get it. [LEFT] changes it	O que há no início. Menos: paga, mais: recebe. [LEFT] muda o sinal
+What is paid each time, 0 if nothing is. A minus: you pay it, a plus: you get it. [LEFT] changes it	O que se paga de cada vez, 0 se nada. Menos: paga, mais: recebe. [LEFT] muda o sinal
+What is there at the end, 0 for a loan that is paid off. A minus: you pay it, a plus: you get it. [LEFT] changes it	O que há no fim, 0 num empréstimo pago. Menos: paga, mais: recebe. [LEFT] muda o sinal
+Payments in a year: 12 if monthly. 1 if there are none and interest is added once a year	Pagamentos num ano: 12 se mensais. 1 se não há e os juros são somados uma vez por ano
+Times a year interest is added. It follows P/Y until you change it	Vezes por ano em que os juros são somados. Segue P/Y até o mudar
+The rate to compare with, in %	A taxa de comparação, em %
+The list with the amounts, one for each year. The first is what you pay at the start: a minus	A lista com os valores, um por ano. O primeiro é o que paga no início: um menos
+What it is all worth now. Above 0 it is worth doing	O que tudo vale agora. Acima de 0 vale a pena
+The rate at which it only just pays	A taxa com que mal compensa
+The years until the money is back	Os anos até recuperar o dinheiro
+The first payment to count	O primeiro pagamento a contar
+The last payment to count. The balance is what is left after it	O último pagamento a contar. O saldo é o que resta depois dele
+Payments for the whole loan: the years times P/Y	Pagamentos de todo o empréstimo: os anos vezes P/Y
+What is borrowed. A minus: you pay it, a plus: you get it. [LEFT] changes it	O que se pede emprestado. Menos: paga, mais: recebe. [LEFT] muda o sinal
+What is paid each time. A minus: you pay it, a plus: you get it. [LEFT] changes it	O que se paga de cada vez. Menos: paga, mais: recebe. [LEFT] muda o sinal
+What is still owed when all is paid, 0 if nothing	O que ainda se deve quando tudo está pago, 0 se nada
+Times a year interest is added	Vezes por ano em que os juros são somados
+What a year comes to with interest on interest: AER, effective rate	O que dá um ano com juros sobre juros: AER, taxa efetiva
+The rate for one year as it is advertised: APR, nominal rate	A taxa anunciada para um ano: APR, taxa nominal
+What it cost to buy or make	O que custou comprar ou fazer
+What it is sold for	Por quanto se vende
+The profit as a % of the selling price, not of the cost	O lucro em % do preço de venda, não do custo
+The month first, then the day	Primeiro o mês, depois o dia
+How many days after or before the first date	Quantos dias depois ou antes da primeira data
+The years until it is written off	Os anos até estar todo amortizado
+The % it loses each year. Only FP and DB use it	A % que perde por ano. Só FP e DB a usam
+What it cost	O que custou
+What it is still worth when it is written off	O que ainda vale quando está amortizado
+The year the question asks about	O ano que o exercício pede
+Months it is used in the first year: 12 for all of it	Meses de uso no primeiro ano: 12 se for inteiro
+What is paid back at the end for every 100	O que se paga no fim por cada 100
+The interest each year for every 100	Os juros de cada ano por cada 100
+The price for every 100: a minus, you pay it	O preço por cada 100: um menos, paga-o
+What it earns a year if you keep it to the end, in %	O que rende por ano se o guardar até ao fim, em %
+When the question says simple interest.	Quando o exercício fala de juros simples.
+1500 at 4.25% for 90 days: n=90, I%=4.25, PV=1500. SI is 15.72	1500 a 4.25% durante 90 dias: n=90, I%=4.25, PV=1500. SI é 15.72
+When the question says compound interest, or something grows or loses the same % every year.	Quando o exercício fala de juros compostos, ou algo ganha ou perde a mesma % por ano.
+2000 at 3% a year for 4 years: n=4, I%=3, PV=-2000, P/Y=1. FV is 2251.02	2000 a 3% ao ano durante 4 anos: n=4, I%=3, PV=-2000, P/Y=1. FV é 2251.02
+When the question gives what you pay now and what comes back later, or says NPV or IRR.	Quando o exercício dá o que se paga agora e o que volta depois, ou fala de NPV ou IRR.
+Pay 100, get 60 after a year and 60 after two: -100, 60, 60 in List 1. IRR is 13.07%	Pagar 100, receber 60 após um ano e 60 após dois: -100, 60, 60 em List 1. IRR é 13.07%
+When the question asks what is left of a loan, or how much of the payments is interest.	Quando o exercício pergunta o que resta de um empréstimo, ou quanto dos pagamentos são juros.
+20000 at 7%, 400 a month: PM2=12 finds what is left after 12 payments	20000 a 7%, 400 por mês: PM2=12 acha o que resta após 12 pagamentos
+When the question gives one of APR and AER and asks for the other.	Quando o exercício dá APR ou AER e pede o outro.
+6.5% added every month: n=12, APR=6.5. EFF is 6.70	6.5% somados todos os meses: n=12, APR=6.5. EFF é 6.70
+When the question gives two of these and asks for the third.	Quando o exercício dá dois deles e pede o terceiro.
+Bought for 30, sold for 45: Mrg is 33.3	Comprado por 30, vendido por 45: Mrg é 33.3
+When the question gives two dates, or a date and a number of days.	Quando o exercício dá duas datas, ou uma data e um número de dias.
+1 January 2024 to 25 December 2024: 359 days	De 1 de janeiro de 2024 a 25 de dezembro de 2024: 359 dias
+When the question asks what a car or a machine is worth after some years.	Quando o exercício pergunta quanto vale um carro ou uma máquina após alguns anos.
+12000 new, 2000 after 5 years: SL says it loses 2000 a year	12000 novo, 2000 após 5 anos: SL diz que perde 2000 por ano
+When the question gives a coupon, a price and the day it ends.	Quando o exercício dá um cupão, um preço e o dia em que vence.
+RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD é o que rende por ano
+Answer in Words	Resposta por palavras
+Year by Year	Ano a ano
+Loses in year %d: %s	Perde no ano %d: %s
+%s: put the 1st point	%s: ponha o primeiro ponto
+%s: put the 2nd point	%s: ponha o segundo ponto
+%s: put the 3rd point	%s: ponha o terceiro ponto
+Point: put it	Ponto: ponha-o
 A normally distributed variable: find a value, its probability, the mean or the standard deviation	Uma variável normal: achar um valor, a sua probabilidade, a média ou o desvio padrão
 The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	A pergunta dá X ~ N(μ, \xe6\x6a\xc2) e pede um dos quatro
 X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Ache P(X < 120)

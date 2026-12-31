@@ -118,9 +118,9 @@ with tempfile.TemporaryDirectory() as tmp:
 
     # 4. the user's own words
     texts = lambda log: re.findall(r'^TEXT -?\d+ -?\d+ (.*)$', log[log.rfind('KEY '):], re.M)
-    ppm, log = run('COMMA TOOLS PREVTAB PREVTAB ALPHA POW FRAC 9 PLUS', SIM_LANG='fr')       # BOX: "CADRE" on the OS's own keys
+    ppm, log = run('COMMA TOOLS 3 1 FRAC 9 PLUS', SIM_LANG='fr')       # BOX: "CADRE" on the OS's own keys
     check('Geometry\'s text, being typed', 'BOX' in texts(log) and 'CADRE' not in texts(log), texts(log))
-    ppm, log = run('COMMA TOOLS PREVTAB PREVTAB ALPHA POW FRAC 9 PLUS EXE', SIM_LANG='fr')
+    ppm, log = run('COMMA TOOLS 3 1 FRAC 9 PLUS EXE', SIM_LANG='fr')
     check('Geometry\'s text, on the screen', 'BOX' in texts(log) and 'CADRE' not in texts(log), texts(log))
     st = tmp + '/files'; os.makedirs(st + '/My files')
     open(st + '/My files/Settings.txt', 'w').write('Table')

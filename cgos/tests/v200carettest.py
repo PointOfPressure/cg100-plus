@@ -41,12 +41,11 @@ LINES = {
     'search': ('CATALOG', '5 1 SQUARE MUL DIV DEL DEL'),
 }
 LINES['the Python editor'] = ('PY', 'XTT 1 2 LEFT LEFT 3 RIGHT DEL')
-# (V200KIN173: the frames' ways there, by the toolbox: Casio's Draw > n is its number, Animate > n is the third page's 8)
-def box(way): return way.replace('TOOLS 1 ', 'TOOLS ').replace('TOOLS 0 1', 'TOOLS NEXTTAB NEXTTAB 8 1', 1).replace('TOOLS 0 ', 'TOOLS 8 ')
-LINES['Geometry, Edit Animations'] = (box(geo('anim_ed_t0typ')).rsplit(' ', 1)[0], '5 2 LEFT 3 RIGHT DEL')
-LINES['Geometry, the measurement box'] = (box(geo('mb_type')).rsplit(' ', 1)[0], '5 2 LEFT 3 RIGHT DEL')
-LINES['Financial, a row'] = ('EXP 2', '1 2 LEFT 3 RIGHT DEL')
-LINES['Financial, a date'] = ('EXP 7 EXE', '1 2 DEL RIGHT 3')
+# (Geometry: the frames' own ways there)
+LINES['Geometry, Edit Animations'] = (geo('anim_ed_t0typ').rsplit(' ', 1)[0], '5 2 LEFT 3 RIGHT DEL')
+LINES['Geometry, the measurement box'] = (geo('mb_type').rsplit(' ', 1)[0], '5 2 LEFT 3 RIGHT DEL')
+LINES['Financial, a row'] = ('EXP DOWN OK DOWN DOWN', '1 2 LEFT 3 RIGHT DEL')
+LINES['Financial, a date'] = ('EXP DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN OK', '1 2 DEL RIGHT 3')
 
 
 def play(name, keys=None, rest=False, **kw):

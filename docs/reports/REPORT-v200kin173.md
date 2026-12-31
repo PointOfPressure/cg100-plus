@@ -3,6 +3,8 @@
 Kin1009's pull request #173 is large. This job took six things from it by hand onto today's main, looked at each claim again, and left the rest.
 Pictures: `docs/shots/v200kin173/` (before and after in Light, Dark and Femboy Dark; the two new themes on 24 screens each).
 
+(31 Dec, v210uncard: Geometry and Financial show Casio's own screens again; REPORT-v210uncard.md, with the pictures of both.)
+
 **In short:** with the + on, Geometry has a toolbox and Financial has cards, the full-screen menus have numbers, and there are two themes, Gay and Gay Dark.
 With the + off nothing changed. Geometry and Financial are a part of their own now, so the core is 129,352 bytes smaller although it does more.
 **Nothing here has run on a real calculator yet**, only in the simulator and, the parts, in the emulator with the real OS; the checks for one are at the end.
