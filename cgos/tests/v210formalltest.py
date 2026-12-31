@@ -175,6 +175,10 @@ def fixes():
                                ('the other line of an area', 2, {0: 'x^(2)', 1: '#1', 2: 'x+2'}, 2, 'y='), ('an integral by parts', 7, {0: 'xsin(x)'}, 0, 'f(x)=')):
         want, got = first(n, v), first(n, {**v, i: own + v[i]})
         check('fixes: %s with its curve typed "%s..."' % (name, own), len(want) > 0 and got == want, (want, got))
+    t = shown(0, 343, {1: '4'}, 'NEXTTAB', SIM_SUBJ='gcse=aqa')[1]
+    y = {l.split(' ', 3)[3]: int(l.split()[2]) for l in t[t.rfind('\nLOOKANS'):].split('\n') if l.startswith('TEXT 7 ')}
+    gap = [y.get('Total surface area in terms of \\xe6O', 0) - y.get('Volume in terms of \\xe6O', 0), y.get('Total surface area', 0) - y.get('Volume', 0)]
+    check('fixes: a value that is a fraction has its bar, so its row is higher', gap[1] > 0 and gap[0] > gap[1] + 5, (gap, y))
     # the area drawn is the one typed, once both its ends are known; till then it is a sketch
     def picture(v):
         s = 'open\t1\t2\t1\n' + ''.join('set\t%d\t%s\n' % x for x in v.items()) + 'show\t1\t2\tDOWN\n'

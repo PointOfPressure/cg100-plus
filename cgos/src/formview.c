@@ -1209,6 +1209,29 @@ static bool goes_on(fv_form_t const *f, fio_answer_t const *a, ans_t *b, ans_t *
     return true;
 }
 /* the engine's "(b) ": which part of its Working an answer is from, nothing to who reads the answer */
+/* a value that is one fraction, "256\xe6\x4f/3", "-3/4": with its bar; NULL: it isn't one (km/h, 1/2 or 3) */
+static expr_t *one_fraction(char const *s)
+{
+    char t[48], *bar = NULL;
+    if(strlen(s) >= sizeof t) return NULL;
+    strcpy(t, s);
+    bool const less = *t == '-' || (uint8_t)*t == 0x87;
+    for(char *p = t + less; *p; p++) {
+        if(*p == '/') { if(bar || p == t + less || !p[1]) return NULL; bar = p; }
+        else if(*p == '\xe6' && p[1] == '\x4f') p++;
+        else if(!isdigit((uint8_t)*p) && *p != '\x86') return NULL;
+    }
+    expr_t *e = bar ? m2_new(NULL, 0, false) : NULL;
+    if(!e) return NULL;
+    *bar = 0;
+    cursor_t c = { e, 0 };
+    if(less) m2_insert_char(&c, 0x87);
+    m2_insert_template(&c, IT_FRAC);
+    m2_insert_string(&c, t + less);
+    m2_right(&c);
+    m2_insert_string(&c, bar + 1);
+    return e;
+}
 static char const *no_part(char const *s) { return s[0] == '(' && s[1] >= 'a' && s[1] <= 'n' && s[2] == ')' && s[3] == ' ' ? s + 4 : s; }
 /* w\xe5\xc3-4w\xe5\xc2-20w+48=0, -4<=f(x)<=5: maths and no word, the answer itself (not "H0: p=0.5", not "x=3 or 5") */
 static bool is_equation(char const *s)
@@ -1530,6 +1553,7 @@ static bool result_make(fv_form_t const *f)
         res.a[to++] = t;
     }
 done:
+    for(int i = 0; i < res.n; i++) if(!res.a[i].e && !res.a[i].text && !res.a[i].sf3[0]) res.a[i].e = one_fraction(res.a[i].full);
     for(int i = 0; i < res.n && !f->ready && !f->digits; i++) if(res.a[i].e) res.a[i].e3 = short_maths(res.a[i].e);
 #ifndef __sh__
     if(getenv("SIM_TEXTLOG")) for(int i = 0; i < res.n; i++) fprintf(stderr, "LOOKANS\t%d\t%d\t%s\t%s\n", res.a[i].text ? -2 : res.a[i].field, res.a[i].minus, res.a[i].text ? text_of(&res.a[i]) : res.a[i].full, res.a[i].name);
@@ -1851,20 +1875,22 @@ bool fv_pair(double *x, double *y)
 /* what row i, an expression in x, is at x: for its curve */
 double fv_at(fv_form_t const *f, int i, double x, bool *ok)
 {
+    enum { T = 19, X = 26, THETA = 27 };        /* (in ev_vars) */
     char t[256];
     double v = 0;
     *ok = false;
-    expr_t *const e = i < f->nf ? f->v[i] : NULL;
-    if(!e || (letter_in(e, -1) && !(e->n > 2 && e->it[0].kind == IT_CHAR && (e->it[0].code | 0x20) == 'y' && e->it[1].kind == IT_CHAR && e->it[1].code == '='))) return 0;
-    m2_to_ascii(e, t, sizeof t);
+    if(i >= f->nf || !f->v[i]) return 0;
+    m2_to_ascii(f->v[i], t, sizeof t);
     char const *s = strchr(t, '=');
-    if(s && ev_letters(s + 1) & 0x3ffffff) return 0;        /* (y=kx: k isn't what the memory has) */
-    value_t const was = ev_vars[26];       /* x */
-    int const angle = ev_angle;
-    ev_vars[26] = (value_t){ .d = x };
+    s = s ? s + 1 : t;
+    uint32_t const in = ev_letters_in(s);
+    if(in & (in - 1) || in & ~(1u << T | 1u << X | 1u << THETA)) return 0;     /* (y=kx: k isn't what the memory has) */
+    int const var = in >> T & 1 ? T : in >> THETA & 1 ? THETA : X, angle = ev_angle;
+    value_t const was = ev_vars[var];
+    ev_vars[var] = (value_t){ .d = x };
     ev_angle = ANGLE_RAD;
-    *ok = ev_value(s ? s + 1 : t, &v) && isfinite(v);
-    ev_vars[26] = was;
+    *ok = ev_value(s, &v) && isfinite(v);
+    ev_vars[var] = was;
     ev_angle = angle;
     return v;
 }
