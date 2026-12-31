@@ -15,6 +15,7 @@
 - An area without its ends has a sketch until it is solved. After that it is the real curve, but with three or more crossings it stays the sketch.
 - Computer Science's forms have no tabs at the bottom, as before.
 - A form is drawn twice when it opens (words first, then what is found).
+- The first form opened takes 40 to 75 ms longer than before (emulator: Physics 116 ms, was 47), because its look is a block of its own that has to be unpacked, as Mechanics had since v210formlook. A key inside it takes 12 to 15 ms, was 10 to 12. The widths of words are kept now, which took a quarter off (19 ms before that). BACK to the search from Further Maths 200 ms, was 154. The slower times are recorded in v210perftest.txt and v103perftest.txt, only the lines that needed it.
 - A Decision (Discrete) question is only tried for finding its form; its tables are tested by v200disctest, not by paper questions.
 - Small things: "To 3 s.f." in one place and "To 3 significant figures" in another; Working says α=60 without its degree sign; polar curves call an answer "Lowest"; GCSE Direct and Inverse calls its constant only "k"; R sin shows 4.12 after FORMAT where others show 10 digits.
 
@@ -48,6 +49,9 @@
 - A curve typed as printed, y=4-x², gave "Syntax ERROR" although the row says "its equation as the question prints it". The same with f(x)=.
 - TOOLS > Swap From/To, Form a DE and Fill From Lists did nothing in a form that has What Is This?.
 - After the merge with Financial's lists, its Input Descriptions crashed (only on this branch, never in main).
+- AC did nothing while NEXTTAB first looked whether something was still needed, and that work was done twice. It is one piece of work now: AC ends it at once, and with every row filled it is done once.
+- With a damaged file of parts, a form's try in the background showed the message about it by itself. It is said when the answer is asked for.
+- The selector of a list could glide from a sentence that had only changed.
 - A trig equation was solved in the background for what nobody asked. It is only done when no key waits now.
 
 ## The notes in the inbox

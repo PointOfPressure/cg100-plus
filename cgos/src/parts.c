@@ -35,8 +35,10 @@ static uint32_t keys, turn_at[KEYS_LATELY];
 void parts_key(void) { turn_at[keys++ % KEYS_LATELY] = parts_turn; }
 uint32_t parts_keys(void) { return keys; }
 
+uint8_t parts_hush;
 static __attribute__((unused)) void can_not(char const *title, int why, void (*behind)(void))
 {
+    if(parts_hush) { parts_hush = 2; return; }
     void popup_message(char const *l1, char const *l2, void (*behind)(void));
     static char t[72];
     if(part_told && !FIO_ON) return;

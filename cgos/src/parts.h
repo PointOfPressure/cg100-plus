@@ -25,6 +25,7 @@ char const *part_why(int why);                          /* the message's second 
 /* A damaged one: "A-level Maths is damaged", and what to do */
 #define PART_REPAIR "Repair it with Casio Unlocked"
 #define PART_AGAIN "Exit CG100+ and open it again. If this comes back, repair it with Casio Unlocked"
+extern uint8_t parts_hush;                               /* 1: a part that can't be opened is not said, it becomes 2 (a form's quiet try, formview.c: who then asks for the answer is told) */
 extern bool part_told;                                  /* it was said, and no key waited for since: what follows from it is not shown (parts.c) */
 /* For what is only an extra to something else (an exact form beside a decimal): opened if it can be, and nothing said if not */
 bool part_quiet_(late_t const *p, char const *name);

@@ -3185,13 +3185,16 @@ static char const *letter_in_curve(char const (*a)[200], char const *w, int *row
 static bool solve_execute(void);
 static bool execute_(void);
 /* V200STOP: AC stops it: "Break" over the form, as it was before */
-static bool execute(void)
+static bool execute_if(bool ask)
 {
     int at = line;
-    if(view()) { view_acc(); fv_settle(&vf, true); }        /* what an empty row is taken as (execute_) */
+    bool ok = false;
     lt_begin();
     work_begin();
-    bool ok = execute_();
+    if(view()) view_acc();
+    bool const need = view() && fv_missing(&vf);        /* (and what an empty row is taken as: execute_) */
+    if(need && ask) { int const m = fv_needed(&vf); if(m >= 0 || (automatic && tab_missing >= 0)) line = m >= 0 ? m : tab_missing; }      /* (its name is over the tabs) */
+    else if(!work_halted()) ok = execute_();
     int how = work_end();
     if(how) {
         line = at;
@@ -3201,6 +3204,7 @@ static bool execute(void)
     if(ok) stored_note();
     return ok;
 }
+static bool execute(void) { return execute_if(false); }
 /* "y=4-x²" in the row called y, as the question prints it: the name goes, the engine wants what is after it */
 static void own_name(field_t const *f, char *t)
 {
@@ -5646,10 +5650,7 @@ static bool run_form1(int w)
         else if(k == K_DOWN) move_line(1);
         else if(view() && line == FV_MORE_ROW && k != K_NEXTTAB) { if(k == K_EXE || k == K_OK || k == K_RIGHT) v_go(fv_more(&vf)); }
         else if(view() && (k == K_LEFT || k == K_RIGHT) && (tab_step(k == K_LEFT ? -1 : 1) || fv_turn_round(&vf, line))) {}
-        else if(view() && (k == K_NEXTTAB || (line == form->nf && (k == K_EXE || k == K_OK)))) {
-            if(fv_state(&vf) == FV_MISSING) { int const m = fv_needed(&vf); if(m >= 0 || (automatic && tab_missing >= 0)) line = m >= 0 ? m : tab_missing; }      /* (its name is over the tabs) */
-            else result = execute();
-        }
+        else if(view() && (k == K_NEXTTAB || (line == form->nf && (k == K_EXE || k == K_OK)))) result = execute_if(true);
         else if(k == K_VARIABLE && is_vector_form()) pick_vector();
         else if(k == K_NEXTTAB) result = execute();
         else if(line == form->nf) { if(k == K_EXE || k == K_OK) result = execute(); }

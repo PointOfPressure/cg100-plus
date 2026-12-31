@@ -135,6 +135,7 @@ bool fv_values(fv_form_t const *f);     /* false: it has only choices */
 bool fv_settle(fv_form_t const *f, bool now);           /* works out what is found, taken, needed; now: whatever keys wait. True: draw it again */
 int fv_needed(fv_form_t const *f);                      /* the first row that is still needed, -1: none is known. Its name is over the tabs from now on */
 int fv_state(fv_form_t const *f);
+bool fv_missing(fv_form_t const *f);                    /* before Execute: something is still needed. Nothing is worked out when no row is empty */
 uint32_t fv_hash(uint32_t h, expr_t const *e);         /* for .key: what is typed in a table's cells */
 char const *fv_put(int i);                              /* what row i is taken as in the solution (fv_settle worked it out), NULL: nothing */
 char const *fv_taken(fv_form_t const *f, int n);        /* the n-th "Taken as ...", NULL */

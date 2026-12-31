@@ -387,7 +387,7 @@ static void names(fv_form_t const *f, char *t, int size, char const *start, uint
     }
 }
 /* worked out behind the screen: a key ends it, in the middle of a trial too (busy.c); nothing of it is kept then */
-static bool stop(bool now) { return !now && work_stop(); }
+static bool stop(void) { return work_stop(); }        /* (AC too, when it is Execute that asks) */
 static bool settle(fv_form_t const *f, bool now, uint32_t key);
 /* harmless numbers to try an empty row with, by its unit */
 static char const *trial(fv_form_t const *f, int i)
@@ -401,16 +401,25 @@ bool fv_values(fv_form_t const *f)
     for(int i = 0; i < f->look->n; i++) if(f->look->row[i].field < f->nf && !f->options(f->look->row[i].field)) return true;
     return false;
 }
+/* a part's file is damaged or gone: nothing is known of the rows, and Execute says why */
+static bool quiet(fv_form_t const *f, bool now, uint32_t key)
+{
+    parts_hush = 1;
+    bool const all = settle(f, now, key);
+    if(parts_hush == 2 && all) vw.state = FV_OK, vw.found = vw.taken = vw.needed = 0, vw.typed = false, vw.say[0] = 0;
+    parts_hush = 0;
+    return all;
+}
 bool fv_settle(fv_form_t const *f, bool now)
 {
     uint32_t const key = form_key(f);
     pick_now(f);
     if(vw.known && vw.key == key) return false;
-    if(now) return settle(f, true, key);
+    if(now) return quiet(f, true, key);
     work_begin();
     work_any_key();
     work_icon_own();
-    bool const all = settle(f, false, key);
+    bool const all = quiet(f, false, key);
     return !work_end() && all;
 }
 static bool settle(fv_form_t const *f, bool now, uint32_t key)
@@ -437,14 +446,14 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
     if(!typed && values && !k->speaks && getenv("SIM_TRYEMPTY")) fprintf(stderr, "EMPTY %d\n", f->solve(put, &found, why, sizeof why, &field) != FV_OK);     /* (.speaks is missing: v210formlooktest.py) */
 #endif
     int state = !typed && values && !k->speaks ? FV_MISSING : f->solve(put, &found, why, sizeof why, &field);
-    if(stop(now)) return false;
+    if(stop()) return false;
     if(!typed && values && state != FV_OK) state = FV_MISSING;       /* (OK: it has something to say to an empty form, as how to sketch a graph) */
     uint32_t const either = field == -4 ? found : 0;
     if(!typed) field = -2;
     /* an empty row that nothing finds and that has a meaning of its own: the fewest of them that make it work */
     for(int many = 1; typed && state == FV_MISSING && many <= ncan; many++) for(uint32_t set = 1; set < 1u << ncan && state == FV_MISSING; set++) {
         if(__builtin_popcount(set) != many) continue;
-        if(stop(now)) return false;
+        if(stop()) return false;
         taken = 0;
         for(int i = 0; i < ncan; i++) { fv_row_t const *r = &k->row[can[i]]; put[r->field] = set >> i & 1 ? r->put : NULL; if(set >> i & 1) taken |= 1u << r->field; }
         state = f->solve(put, &found, w2, sizeof w2, &fi);
@@ -464,7 +473,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
         for(int two = 0; two < 2 && !needed; two++) {
             int ways = 0;
             for(int i = 0; i < nempty && ways < 2; i++) for(int j = two ? i + 1 : i; j < (two ? nempty : i + 1) && ways < 2; j++) {      /* (two ways say as much as ten) */
-                if(stop(now)) return false;
+                if(stop()) return false;
                 int const a = k->row[empty[i]].field, b = k->row[empty[j]].field;
                 char const *pa = put[a], *pb = put[b];
                 put[a] = trial(f, a); put[b] = trial(f, b);
@@ -486,7 +495,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
             for(int i = 0; i < k->n; i++) {
                 int const a = k->row[i].field;
                 if(a >= f->nf || !f->v[a]) continue;
-                if(stop(now)) return false;
+                if(stop()) return false;
                 memset(put, 0, sizeof put);
                 put[a] = "";
                 if(f->solve(put, &junk, w2, sizeof w2, &fi) == FV_OK) odd |= 1u << a;
@@ -494,7 +503,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
             if(odd) names(f, vw.say, sizeof vw.say, "These don't fit together:", odd);
         }
     }
-    if(!now && work_halted()) return false;
+    if(work_halted()) return false;
     uint32_t given = 0;                         /* (the lengths of two strings find their angles: "finds" is for empty rows) */
     for(int i = 0; i < f->nf && i < 32; i++) if(f->v[i]) given |= 1u << i;
     vw.key = key; vw.known = true; vw.typed = typed || !values;
@@ -505,6 +514,21 @@ static uint32_t key_drawn;              /* form_key, while the form is drawn: ev
 static bool drawing;
 static bool settled(fv_form_t const *f) { return vw.known && vw.key == (drawing ? key_drawn : form_key(f)); }
 int fv_state(fv_form_t const *f) { fv_settle(f, true); return vw.state; }
+/* a row is empty that something could be taken for, or that may be needed */
+static bool gaps(fv_form_t const *f)
+{
+    for(int i = 0; i < f->look->n; i++) {
+        fv_row_t const *r = &f->look->row[i];
+        if(r->field < f->nf && !f->options(r->field) && !f->v[r->field] && !pointless(f, r) && !f->given(r->field) && (r->put || (r->flags & FV_MUST) || !(under(r) || (r->flags & FV_SOFT)))) return true;
+    }
+    return f->grid != NULL;
+}
+bool fv_missing(fv_form_t const *f)
+{
+    pick_now(f);
+    if(!gaps(f) && fv_values(f)) return false;      /* (every row has its value: Execute's own work says what comes of it, once) */
+    return fv_state(f) == FV_MISSING && !work_halted();
+}
 int fv_needed(fv_form_t const *f)
 {
     if(vw.state != FV_MISSING) return -1;

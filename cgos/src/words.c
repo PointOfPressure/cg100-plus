@@ -28,7 +28,20 @@ static int put(int x, int y, int size, uint16_t color, char const *s, int how, o
     return x + rt_all_text(x, y, casio[size], color, s, how & CLOSE_DRAW);
 }
 int wd_raw(int x, int y, int size, uint16_t color, char const *s) { return put(FR_X + x, FR_Y + y, size, color, s, CLOSE_DRAW, NULL) - FR_X; }
-int wd_raw_width(int size, char const *s) { return put(0, 0, size, 0, s, 0, NULL); }
+/* (a page asks for the same words' widths at every key, several times each: a third of a key's time. Casio's letters are as wide as they were; the smooth ones' size and face can be set) */
+int wd_raw_width(int size, char const *s)
+{
+    static struct { uint32_t h; int16_t w; uint8_t n; } was[64];
+    PLACE();
+    if(rt_words(casio[size])) return put(0, 0, size, 0, s, 0, NULL);
+    uint32_t h = 2166136261u + (uint32_t)size;
+    char const *p = s;
+    for(; *p; p++) h = (h ^ (uint8_t)*p) * 16777619u;
+    int const i = (h ^ h >> 16) & 63, n = (int)(p - s) & 255;
+    if(!n) return put(0, 0, size, 0, s, 0, NULL);
+    if(was[i].h != h || was[i].n != n) was[i].w = (int16_t)put(0, 0, size, 0, s, 0, NULL), was[i].h = h, was[i].n = (uint8_t)n;
+    return was[i].w;
+}
 int wd_text(int x, int y, int size, uint16_t color, char const *s) { return wd_raw(x, y, size, color, TR(s)); }
 int wd_width(int size, char const *s) { return wd_raw_width(size, TR(s)); }
 int wd_right(int x1, int y, int size, uint16_t color, char const *s)

@@ -197,7 +197,7 @@ static void sw_step(int d) { sw_go(fv_step(&swf, sw_at(), d)); }
 static void sw_next(void) { sw_go(fv_next(&swf, sw_at())); }
 static bool sw_execute(void)
 {
-    if(!fv_engine_rows() && fv_state(&swf) == FV_MISSING) { int const at = fv_needed(&swf); if(at >= 0) sw_go(at); return false; }      /* (its name is over the tabs) */
+    if(!fv_engine_rows() && fv_missing(&swf)) { int const at = fv_needed(&swf); if(at >= 0) sw_go(at); return false; }      /* (its name is over the tabs) */
     return execute();
 }
 static void sw_draw(void)
