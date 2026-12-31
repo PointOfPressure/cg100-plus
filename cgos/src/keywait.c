@@ -321,7 +321,7 @@ static void os_wake_screen(void)
     on_at = cg_ms();
     off_done();
     if(start_anim_on() && wake_ready) start_play(theme_ready_frame());     /* V200ANIM */
-    if(wake_ready) theme_show_ready();
+    if(wake_ready) { theme_show_ready(); anim_shown(theme_ready_frame()); }      /* V210ANIMMEM: the first arrow after ON glides */
     else dupdate();
 #endif
     wake_shown = true;
@@ -968,6 +968,7 @@ int os_key_filter(int k)
     popup_closing = 0;
     os_shift_unused = false;
     activity();
+    parts_key();                /* V210ANIMMEM */
     anim_key();                 /* V200ANIMALL */
     SLIDE(slide_key)();         /* V210GLIDE: a row on its way: as it was drawn */
     BAR_DO(bar_key)(k);            /* V220TOPBAR: back at a key that doesn't scroll */
@@ -1094,6 +1095,7 @@ int os_idle_next(void)
     if(on_note && calm < left) left = calm;
     /* the power-off's picture: before SHIFT AC comes, so after SHIFT at once */
     if(off_prep_due()) { if(shift_on) left = 0; else if(calm < left) left = calm; }
+    if(anim_due() && calm < left) left = calm;
     if((on_wait & 4) && !since && !save_at && !on_note) { on_log.v[3] = tlog_ms((int32_t)(now - on_at)); on_wait &= ~4; if(!on_wait) { on_wait = 1; on_log_end(); } }
 #endif
     return left > 0 ? left : 0;
@@ -1113,6 +1115,7 @@ void os_idle_step(void)
         cg_mark(0);
         return;
     }
+    if(anim_due() && !calm_left()) { anim_again(); cg_mark(0); return; }     /* V210ANIMMEM */
 #endif
     step_t0 = cg_ms();
     step_by = TR_BATT;

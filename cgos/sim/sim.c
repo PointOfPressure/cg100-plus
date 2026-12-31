@@ -625,7 +625,8 @@ static void sim_put_time(void)
     sim_now += px / env_ms("SIM_PUTPX");
     px %= env_ms("SIM_PUTPX");
 }
-uint16_t *pan_alloc(void) { return getenv("SIM_NOSTEP") ? NULL : malloc(DWIDTH * DHEIGHT * 2); }
+void *pan_block(void) { return NULL; }
+uint16_t *pan_alloc(bool idle) { (void)idle; return getenv("SIM_NOSTEP") ? NULL : malloc(DWIDTH * DHEIGHT * 2); }
 void pan_free(uint16_t *step) { free(step); }
 void pan_wait(void) {}
 void pan_rows(uint16_t const *step, int y, int rows)

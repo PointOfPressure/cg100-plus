@@ -28,6 +28,11 @@ bool part_told;
 
 bool parts_ahead_on;
 uint32_t parts_turn;
+/* V210ANIMMEM: keys so far, and parts_turn at the last few: what was used since then is what this screen is made of */
+enum { KEYS_LATELY = 4 };
+static uint32_t keys, turn_at[KEYS_LATELY];
+void parts_key(void) { turn_at[keys++ % KEYS_LATELY] = parts_turn; }
+uint32_t parts_keys(void) { return keys; }
 
 static __attribute__((unused)) void can_not(char const *title, int why, void (*behind)(void))
 {
@@ -259,9 +264,11 @@ static uint8_t *piece_at(int i, uint32_t off, uint32_t *run)
     return NULL;
 }
 
+static uint32_t shut_at[PARTS_MAX];      /* the key it was closed at, + 1 */
 static void shut(int i)
 {
     part_t const *q = &part_list[i];
+    shut_at[i] = keys + 1;
     *q->pack->done = 0;
     if(open_[i].more) scatter_free(i);
     else {
@@ -271,21 +278,24 @@ static void shut(int i)
     open_[i].raw = NULL;
 }
 
-/* the open part used least recently that nothing runs in; false: there is none */
-static bool shut_one(int keep)
+/* the open part used least recently that nothing runs in (or giac, or the notes' indexes); false: there is none */
+static bool lately;                     /* what was used in the last few keys stays */
+static bool stays(uint32_t used) { return lately && used > turn_at[keys % KEYS_LATELY]; }
+static bool shut_idle(int keep)
 {
     int best = -1;
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++)
-        if(i != keep && open_[i].raw && (best < 0 || open_[i].used < open_[best].used) && !busy(&part_list[i])) best = i;
+        if(i != keep && open_[i].raw && (best < 0 || open_[i].used < open_[best].used) && !stays(open_[i].used) && !busy(&part_list[i])) best = i;
     uint32_t when = 0;
-    bool const giac = giac_idle(&when) && (best < 0 || when < open_[best].used);
+    bool const giac = giac_idle(&when) && !stays(when) && (best < 0 || when < open_[best].used);
     /* V210PERF: the subjects' notes' indexes, by when they were used last */
-    if(notes_held() && notes_turn < (giac ? when : best >= 0 ? open_[best].used : ~0u)) return notes_give();
+    if(notes_held() && !stays(notes_turn) && notes_turn < (giac ? when : best >= 0 ? open_[best].used : ~0u)) return notes_give();
     if(giac) { giac_close(); return true; }
     if(best >= 0) shut(best);
-    /* V210PARTERR: then the pictures the screen keeps, and what a script left */
-    return best >= 0 || theme_give() || anim_give() || py_give();
+    return best >= 0;
 }
+/* V210PARTERR: then the pictures the screen keeps, and what a script left */
+static bool shut_one(int keep) { return shut_idle(keep) || theme_give() || anim_give() || py_give(); }
 
 /* The heap's blocks in the order they lie, and whose each is. 0: more than MOST */
 enum { MOST = 256, FREE = -1, STAYS = -2, TEXTS = PARTS_MAX + NSJ };       /* a part, PARTS_MAX + s: the index of subject s, TEXTS: the notes' page texts for the search */
@@ -295,11 +305,11 @@ static int lying(mem_block_t *b, int8_t *who, int keep, bool notes)
     for(int i = 0; i < n; i++) who[i] = b[i].len & 1 ? STAYS : FREE;
     #define MINE_(p, id) do { for(int i_ = 0; i_ < n; i_++) if(b[i_].at == (uint32_t)(uintptr_t)(p)) who[i_] = (int8_t)(id); } while(0)
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) {
-        if(notes || i == keep || !open_[i].raw || busy(&part_list[i])) continue;
+        if(notes || i == keep || !open_[i].raw || stays(open_[i].used) || busy(&part_list[i])) continue;
         if(!open_[i].more) MINE_(open_[i].raw, i);
         else for(int k = 0; k < PIECES; k++) if(open_[i].more[k]) MINE_(open_[i].more[k], i);
     }
-    for(int s = 0; !notes_used && s < NSJ; s++) if(notes_ix[s].b) { MINE_(notes_ix[s].b, PARTS_MAX + s); MINE_(notes_ix[s].sums, PARTS_MAX + s); }
+    for(int s = 0; !notes_used && !stays(notes_turn) && s < NSJ; s++) if(notes_ix[s].b) { MINE_(notes_ix[s].b, PARTS_MAX + s); MINE_(notes_ix[s].sums, PARTS_MAX + s); }
     #undef MINE_
     for(int i = 0; i < n; i++) if(who[i] == STAYS && note_texts_has((void const *)(uintptr_t)b[i].at)) who[i] = TEXTS;
     return n;
@@ -427,7 +437,26 @@ static void *room(uint32_t size, int keep)
     return p ? p : kmalloc(size, "_ld1");       /* (which notes that there is none) */
 }
 bool parts_close_one(void) { return shut_one(-1); }
-bool parts_make_hole(uint32_t size) { return make_hole(size, -1, 0); }
+bool parts_close_idle(bool all)
+{
+    lately = !all;
+    bool const did = shut_idle(-1);
+    lately = false;
+    return did;
+}
+bool parts_make_hole(uint32_t size, bool all)
+{
+    lately = !all;
+    bool const did = make_hole(size, -1, 0);
+    lately = false;
+    return did;
+}
+/* (a part that is open is not opened again, so its turn stood still: the letters of every text looked like the part unused for the longest time) */
+void part_touch_(late_t const *p)
+{
+    int const i = index_of(p);
+    if(i >= 0 && *p->done) open_[i].used = ++parts_turn;
+}
 __attribute__((noinline))               /* (tests/v210perfemu.py calls it) */
 uint32_t parts_idle(uint32_t enough)
 {
@@ -517,6 +546,9 @@ static int open_part(int i)
         /* (one or two indexes are read again sooner than a large part is opened in pieces: 20 ms more) */
         if(big && make_hole(most + CG_PLACE + 8, i, 160 * 1024)) continue;
         if(big && a.free >= (pages_of(q) + 2) * PAGE && all <= pages_of(q) * PAGE && scatter(i)) { raw = open_[i].more[0]; in_pieces = true; break; }
+        /* V210ANIMMEM: closed since the last key and wanted again: two parts that one picture needs would close each other at every text. The
+           screen's own pictures go first then */
+        if(shut_at[i] == keys + 1 && (theme_give() || anim_give())) continue;
         if(!shut_one(i)) break;
     }
     if(!raw) { ELOG(elog_part, q->file, q->name, PART_MEMORY, 0, (int)most, 0, 0); return PART_MEMORY; }
@@ -763,7 +795,9 @@ bool part_need(late_t const *p) { (void)p; return true; }
 void parts_make_room(uint32_t size) { (void)size; }
 void *parts_room_(late_t const *with, uint32_t size, char **mine, uint32_t n) { (void)with; (void)size; (void)mine; (void)n; return NULL; }
 bool parts_close_one(void) { return false; }
-bool parts_make_hole(uint32_t size) { (void)size; return false; }
+bool parts_close_idle(bool all) { (void)all; return false; }
+bool parts_make_hole(uint32_t size, bool all) { (void)size; (void)all; return false; }
+void part_touch_(late_t const *p) { (void)p; }
 uint32_t parts_idle(uint32_t enough) { (void)enough; return 0; }
 bool parts_spare(uint32_t size) { (void)size; return true; }
 bool parts_ahead(void) { return false; }

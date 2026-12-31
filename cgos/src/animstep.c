@@ -10,7 +10,7 @@
 #include <string.h>
 
 static uint16_t *step;
-static bool step_on;
+static bool step_on, step_gave;         /* step_gave: memory was short and took it: again when there is room, but no part is closed for it at every step */
 static uint8_t step_ok[DHEIGHT];
 static uint16_t const *step_was;
 static int step_y0 = DHEIGHT, step_y1 = -1;
@@ -25,7 +25,8 @@ void anim_group(uint16_t const *was, bool fresh)
     step_on = false;
     if(!was) return;
     if(!step) {
-        if(!(step = pan_alloc())) return;
+        if(!(step = pan_alloc(!step_gave))) { step_gave = true; return; }
+        step_gave = false;
         fresh = true;
     }
     if(fresh) memset(step_ok, 0, sizeof step_ok);
@@ -69,6 +70,7 @@ void anim_step_free(void)
 {
     if(!step) return;
     pan_free(step);
+    step_gave = true;
     step = NULL;
     step_on = false;
 }

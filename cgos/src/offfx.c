@@ -16,6 +16,8 @@
 #include "offstyle.h"
 #include "coldstr.h"
 #include "theme.h"
+#include "menuanim.h"
+#include "memroom.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -64,15 +66,19 @@ static volatile uint32_t shown_at;
 
 /* a frame for the DMA: physical RAM from the loader's free heap, used through P2, its cache lines dropped (theme.c's
    get_fbuf says why); NULL: no room */
-static uint16_t *frame_get(void **block)
+static uint16_t *frame_in(void **block)
 {
-    char const *arena = kmalloc_get_arena("_ld1") ? "_ld1" : NULL;
-    uint32_t r = (uint32_t)(*block = kmalloc(FRAME + 32, arena));
+    uint32_t r = (uint32_t)*block;
     if(!r) return NULL;
     if(r < 0x80000000u || r >= 0xc0000000u) { kfree(*block); *block = NULL; return NULL; }
     uint32_t p1 = (r & 0x1fffffffu) | 0x80000000u;
     for(uint32_t l = p1 & ~31u; l < p1 + FRAME + 32; l += 32) __asm__ volatile("ocbp @%0" :: "r"(l) : "memory");
     return (uint16_t *)((((r + 31) & ~31u) & 0x1fffffff) | 0xa0000000);
+}
+static uint16_t *frame_get(void **block)
+{
+    *block = kmalloc(FRAME + 32, kmalloc_get_arena("_ld1") ? "_ld1" : NULL);
+    return frame_in(block);
 }
 
 static bool get_first(void)
@@ -238,8 +244,38 @@ void start_play(uint16_t const *f)
    they are shown (33 ms, measured in cgemu): the hold is there to get ahead, so there is room for as many */
 #define BUFS 12
 static struct { uint16_t *px; void *block; int r0, r1; } buf[BUFS];
-static int bufs;
+static int bufs, lent;                  /* lent: the first of them are the animations' own */
 static volatile int in, out;
+uint8_t volatile off_had;                        /* (tests: how many frames the last one had; 0: there was no room, and it went plain) */
+/* V210ANIMMEM. The first frame that found no memory was where this stopped, and until then every request closed what it could: all idle parts, then
+   the animations' frames (which came back only at HOME), then what a script had set. And what the effect itself needs came after that: with less
+   than twelve frames free it found nothing, and the off went plain. So: the effect's own first, then the frames that nobody looks at while the panel goes black, the animations' and the theme's (they are filled again
+   at ON), then what is free or in idle parts. No more than that, unless it could not play */
+enum { BUFS_LEAST = 2 };             /* (one on its way to the panel, one being drawn) */
+static bool frames_take(off_effect_t const *e, bool starts)
+{
+    void *own[4];
+    bool const begun_ = e->begin(first);
+    lent = anim_lend(own);
+    lent += theme_lend(own + lent, e->live || starts);
+    for(bufs = 0; bufs < lent; bufs++) { buf[bufs].block = own[bufs]; buf[bufs].px = frame_in(&buf[bufs].block); }
+    for(; bufs < BUFS; bufs++) {
+        buf[bufs].block = mem_idle(FRAME + 32, true);
+        if(!(buf[bufs].px = frame_in(&buf[bufs].block)) && (bufs >= BUFS_LEAST || !(buf[bufs].px = frame_get(&buf[bufs].block)))) break;
+    }
+    off_had = begun_ && bufs > 1 ? (uint8_t)bufs : 0;
+    return off_had;
+}
+static void frames_give(void)
+{
+    while(bufs > 0) {
+        bufs--;
+        if(bufs >= lent) kfree(buf[bufs].block);
+        buf[bufs].block = NULL;
+    }
+    lent = 0;
+    anim_lent_back();
+}
 
 static int hold, off_from;             /* ms after shown_at of the first frame drawn */
 /* V210OFF: a whole picture closes in frames that take as long as it has detail: 12 ms for a screen of text, 70 for a photo. It stands until
@@ -278,13 +314,14 @@ static bool new_key(void)
 }
 
 /* all the frames of e, one a tick from shown_at + hold on. end: -1 played, or what ended() says */
+static int off_ended(void);
 static int run(off_effect_t const *e, int (*ended)(void))
 {
-    for(bufs = 0; bufs < BUFS && (buf[bufs].px = frame_get(&buf[bufs].block)); bufs++) {}
+    bool const room = frames_take(e, ended != off_ended);
     int ret = -1, n = 0;                /* frame n is the moment hold + n ticks */
     in = out = 0;
     void (*was)(void) = cg_tick_hook;
-    bool room = bufs >= 3 && e->begin(first), all = !room;
+    bool all = !room;
     int from = off_from;
     hold = from;
     if(room) cg_tick_hook = send_next;
@@ -312,10 +349,7 @@ static int run(off_effect_t const *e, int (*ended)(void))
     cg_tick_hook = was;
     dma_transfer_wait(0);
     if(!room && ret == -1) ret = -3;
-    while(bufs > 0) {
-        bufs--;
-        kfree(buf[bufs].block); buf[bufs].block = NULL;
-    }
+    frames_give();
     return ret;
 }
 
