@@ -62,7 +62,7 @@ Pictures: `docs/shots/v210uncard/` (before | after | Casio's with the + off).
 | the core, CGOS.g3a | 1,263,092 | 1,262,460 | **632 less** |
 | each language file (French) | 541,024 | 542,716 | 1,692 more: the new texts |
 
-Both were built from the same main and v210formlook, with and without this job. After v210formlook's last commit came in, this branch's files are 115,100 and 1,262,592.
+Both were built from the same main and v210formlook, with and without this job. After v210formlook's last commit came in, and with the main of 31 Dec 16:48 (fonts, looks, formula sheets) merged, this branch's files are 115,456 and 1,277,780: the growth is main's.
 
 **A fault it brought to light:** with Menu Animations on, a list that scrolls and ends in a cut row pulled its tabs up with it. Financial's list does that. `menuanim.c` now looks first for a list without what stands still under it.
 
@@ -103,4 +103,4 @@ The note of 30 Dec 21:20 (run beside v210formlook, its form view only once it is
 
 ## Landing
 
-This branch has all of v210formlook in it as it was on 31 Dec. Land v210formlook first, or both at once.
+The main of 31 Dec 16:48 is merged in: v210formlook, look31, v210fonts-private and v210lookall. What the last two had changed in the tiles went with them; Financial and Geometry take the fonts chosen in Display Settings (looked at: every place on Smooth, in English, French and Portuguese).
