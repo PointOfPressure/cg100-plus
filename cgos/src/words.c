@@ -12,6 +12,13 @@ bool wd_smooth(void) { PLACE(); return rt_words(OSF_MENU); }
 static int put(int x, int y, int size, uint16_t color, char const *s, int how, os_ink_t *k)
 {
     PLACE();
+    char b[160];
+    if(strstr(s, "\xe6\x7f")) {            /* (the root sign the small letters haven't: the one they have) */
+        int n = 0;
+        for(; *s && n < (int)sizeof b - 1; s++) if(s[0] == '\xe6' && s[1] == '\x7f') { b[n++] = '\x86'; s++; } else b[n++] = *s;
+        b[n] = 0;
+        s = b;
+    }
     if(!rt_words(casio[size])) return os_close_raw(x, y, casio[size], color, s, how, k);
 #ifdef M2_HOST
     extern __attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);

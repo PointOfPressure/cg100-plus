@@ -1570,6 +1570,7 @@ static char const *wrap(char const *s, int size, int w, char *t, int room)
 /* one line of it at y, with the maths in it as maths: how high it is */
 static int text_line(char const *t, int y, bool draw)
 {
+    while(*t == ' ') t++;                       /* (an engine's line under another: "    H1: p<0.3") */
     int over = 0, under = 17, n;
     for(int pass = 0; pass <= draw; pass++) {
         int x = LEFT;
@@ -1832,6 +1833,42 @@ double fv_num(fv_form_t const *f, int i, bool answer, double none)
     return a->minus || *s == '\x87' ? -v : v;
 }
 
+/* the two numbers of the answer "(-1, 2)", where a curve meets a line */
+bool fv_pair(double *x, double *y)
+{
+    for(int k = 0; res.a && k < res.n; k++) if(res.a[k].full[0] == '(') {
+        char t[48], *e;
+        snprintf(t, sizeof t, "%s", res.a[k].full + 1);
+        for(char *p = t; *p; p++) if((uint8_t)*p == 0x87 || (uint8_t)*p == 0x99) *p = '-';
+        *x = strtod(t, &e);
+        if(e == t || *e != ',') return false;
+        char *const s = e + 1;
+        *y = strtod(s, &e);
+        return e > s && *e == ')' && !e[1];
+    }
+    return false;
+}
+/* what row i, an expression in x, is at x: for its curve */
+double fv_at(fv_form_t const *f, int i, double x, bool *ok)
+{
+    char t[256];
+    double v = 0;
+    *ok = false;
+    expr_t *const e = i < f->nf ? f->v[i] : NULL;
+    if(!e || (letter_in(e, -1) && !(e->n > 2 && e->it[0].kind == IT_CHAR && (e->it[0].code | 0x20) == 'y' && e->it[1].kind == IT_CHAR && e->it[1].code == '='))) return 0;
+    m2_to_ascii(e, t, sizeof t);
+    char const *s = strchr(t, '=');
+    if(s && ev_letters(s + 1) & 0x3ffffff) return 0;        /* (y=kx: k isn't what the memory has) */
+    value_t const was = ev_vars[26];       /* x */
+    int const angle = ev_angle;
+    ev_vars[26] = (value_t){ .d = x };
+    ev_angle = ANGLE_RAD;
+    *ok = ev_value(s ? s + 1 : t, &v) && isfinite(v);
+    ev_vars[26] = was;
+    ev_angle = angle;
+    return v;
+}
+
 /* The form is left: what was kept for it goes, and no pointer to its look stays (its part may go too: x_furth's looks are in another than this) */
 void fv_close(void)
 {
@@ -1868,7 +1905,7 @@ void fv_descriptions(fv_form_t const *f, int at, void (*behind)(void))
     int top = 0, n = 0;
     uint8_t it[FV_FIELDS];
     for(int i = 0; i < k->n; i++) {
-        if(k->row[i].field >= f->nf || !k->row[i].says || f->idle(k->row[i].field)) continue;
+        if(k->row[i].field >= f->nf || !k->row[i].says || (f->idle && f->idle(k->row[i].field))) continue;     /* (a page that isn't a form of ours: only its texts) */
         if(k->row[i].field == at) top = n;
         it[n++] = (uint8_t)i;
     }

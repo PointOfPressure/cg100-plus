@@ -128,6 +128,7 @@ static int v_solve(char const *const *put, uint32_t *found, char *why, int size,
         if(put[i]) snprintf(t[i], sizeof t[i], "%s", put[i]);
         else if(fv[i]) {
             m2_to_ascii(fv[i], t[i], sizeof t[i]);
+            own_name(f, t[i]);
             if(numeric_form() && f->kind != F_EXPR && f->kind != F_EQ && f->kind != F_TEXPR && (ev_letters(t[i]) & 0x3ffffff) && lt_value(t[i], &v) == LT_OK) snprintf(t[i], sizeof t[i], f->kind == F_WHOLE ? "%.15g" : "(%.15g)", v);
         }
         else if(default_ascii(f)) snprintf(t[i], sizeof t[i], "%s", default_ascii(f));

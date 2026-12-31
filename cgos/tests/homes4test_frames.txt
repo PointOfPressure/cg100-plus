@@ -72,18 +72,18 @@ ok pastes the expansion 4f17a335fcd854b7
 ok pastes the decimal 8de235f8c8dc0aa1
 a+bi tools 52790d452f8135d1
 complex series popup f8a6cec3e553339a
-complex series setup 418fbcfdf3cac7a9
-complex series descriptions 9aae63b10e05e9e4
+complex series setup 356a888369505f34
+complex series descriptions dc2f0272146580b2
 complex series geometric f2fc2cb05ed9771c
 complex series working 177542de76e38855
 complex series nCr 76d194a2f728d27e
 recursion tools a94ab776fa3cac69
-series sum setup 7acbbc583f8e7075
-series sum descriptions 8c942bef7607bc3c
+series sum setup a745a07aeac470b8
+series sum descriptions be43d2bb3fef1380
 series sum to n b903462231cedbee
 series sum to 10 4855cd04bdb1ea54
 series sum working 0e355c77b83a4e1a
-series sum missing 41bb6a0d786c9b95
+series sum missing 8469c462333bd729
 induction setup 96cfa35be5270f97
 induction descriptions 673386a5d4f2c575
 induction proved 16f9c976eb0f0146

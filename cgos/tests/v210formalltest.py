@@ -169,6 +169,23 @@ def fixes():
     for name, words, sets, keys, ok in sheets[:1]:
         i = finding(words) + ' EXE DOWN 3 EXE 4 EXE 1 0 EXE NEXTTAB ' + keys
         l = last(played(i)); check('fixes: ' + name, ok(l), l)
+    # a curve typed as the question prints it, with its name
+    first = lambda n, v: answers(shown(1, n, v, 'NEXTTAB', SIM_SUBJ='maths,further')[1])
+    for name, n, v, i, own in (('a tangent', 1, {0: 'x^(2)+3x', 1: '2'}, 0, 'y='), ('stationary points', 0, {0: 'x^(3)-3x'}, 0, 'y='), ('an area', 2, {0: '4-x^(2)'}, 0, 'y='),
+                               ('the other line of an area', 2, {0: 'x^(2)', 1: '#1', 2: 'x+2'}, 2, 'y='), ('an integral by parts', 7, {0: 'xsin(x)'}, 0, 'f(x)=')):
+        want, got = first(n, v), first(n, {**v, i: own + v[i]})
+        check('fixes: %s with its curve typed "%s..."' % (name, own), len(want) > 0 and got == want, (want, got))
+    # the area drawn is the one typed, once both its ends are known; till then it is a sketch
+    def picture(v):
+        s = 'open\t1\t2\t1\n' + ''.join('set\t%d\t%s\n' % x for x in v.items()) + 'show\t1\t2\tDOWN\n'
+        o = subprocess.run([SIM], input=s.encode(), capture_output=True, timeout=60, env=env(SIM_APP='forms', SIM_SUBJ='maths,further')).stdout
+        p = o[o.rfind(b'P6\n'):].split(b'\n', 3)
+        w, h = map(int, p[1].split())
+        return b''.join(p[3][(y * w + w * 6 // 10) * 3:(y + 1) * w * 3] for y in range(h // 8, h * 3 // 4))
+    a, b = (picture({0: c, 3: '0', 4: '3'}) for c in ('x^(2)', '9-x^(2)'))
+    check('fixes: the area is drawn under the curve that was typed', a != b)
+    a, b = (picture({0: c, 3: '0'}) for c in ('x^(2)', '9-x^(2)'))
+    check('fixes: with an end missing the area is the sketch', a == b)
     # TOOLS of a form that has What Is This? too: the row after it still does what it says
     e = {k: v for k, v in env(SIM_APP='gt', SIM_TEXTLOG=1, SIM_VANILLA=0).items() if k != 'SIM_VANILLA'}
     go = lambda k: subprocess.run([SIM] + (TRANSF + k).split(), env=e, capture_output=True, timeout=60).stderr.decode('latin-1')

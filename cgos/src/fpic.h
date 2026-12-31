@@ -37,6 +37,8 @@ void fp_row(double x, double y, int side, int i);
 /* what is in row i: the text as it would be drawn (NULL: empty); its number, or none */
 char const *fp_text(int i);
 double fp_num(int i, double none);
+bool fp_pair(double *x, double *y);         /* beside an answer that is two numbers in brackets */
+double fp_at(int i, double x, bool *ok);    /* what row i, an expression in x, is at x */
 bool fp_has(int i);                     /* typed, or beside an answer found */
 bool fp_gone(int i);                    /* empty, and there is none of it: "none" and "smooth" in the form, not found beside an answer */
 int fp_pick(int i);                     /* a row of choices: which */

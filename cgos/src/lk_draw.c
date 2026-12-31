@@ -216,8 +216,59 @@ void lkd_circle(fp_t const *p)
 }
 
 /* --- the area under a curve */
+/* the curve that was typed, between numbers; false: there are none yet, or it isn't all there */
+static bool real_area(fp_t const *p)
+{
+    enum { N = 24, A = 4, B = 20 };             /* points across, and those the ends are at (a drawing has 90 pieces at most) */
+    double a = fp_num(3, NAN), b = fp_num(4, NAN);
+    double const w = p->w, h = p->h - 14;
+    bool const met = !fp_has(3) && !fp_has(4) && fp_pair(&a, &b);     /* (no ends given: where they meet) */
+    int const edge = fp_pick(1);
+    if(!(a < b) || edge > 1 || (edge && !fp_has(2))) return false;
+    double y[N + 1], e[N + 1], lo = 0, hi = 0;
+    bool in[N + 1];
+    for(int i = 0; i <= N; i++) {
+        double const x = a + (b - a) * (i - A) / (B - A);
+        bool ok = true;
+        y[i] = fp_at(0, x, &in[i]);
+        e[i] = edge ? fp_at(2, x, &ok) : 0;
+        if(i < A || i > B) continue;
+        if(!in[i] || !ok) return false;
+        lo = fmin(lo, fmin(y[i], e[i]));
+        hi = fmax(hi, fmax(y[i], e[i]));
+    }
+    if(!(hi > lo)) return false;
+    #define X(i) (w * (i) / N)
+    #define Y(v) (2 + h * (hi - (v)) / (hi - lo))
+    #define IN(i) (in[i] && Y(y[i]) >= -1 && Y(y[i]) <= p->h - 10)
+    fp_line(0, Y(0), w, Y(0), edge ? FP_NONE : 1);
+    if(a < 0 && b > 0) fp_line(w * (A - a / (b - a) * (B - A)) / N, 0, w * (A - a / (b - a) * (B - A)) / N, h + 4, FP_NONE);
+    for(int i = 0; i < N; i++) {
+        if(IN(i) && IN(i + 1)) fp_line(X(i), Y(y[i]), X(i + 1), Y(y[i + 1]), 0);
+        if(edge && Y(e[i]) >= -1 && Y(e[i + 1]) >= -1 && Y(e[i]) <= h + 4 && Y(e[i + 1]) <= h + 4) fp_line(X(i), Y(e[i]), X(i + 1), Y(e[i + 1]), 2);
+    }
+    for(double x = ceil(X(A)); x <= X(B); x += 4) {
+        double const t = x * N / w;
+        int const i = t >= N ? N - 1 : (int)t;
+        double const c = Y(y[i] + (y[i + 1] - y[i]) * (t - i)), d = Y(e[i] + (e[i + 1] - e[i]) * (t - i)), top = fmin(c, d) + 2, end = fmax(c, d) - 1;
+        if(end > top) fp_line(x, top, x, end, FP_NONE);
+    }
+    fp_line(X(A), Y(0), X(A), Y(y[A]), 3);
+    fp_line(X(B), Y(0), X(B), Y(y[B]), 4);
+    double const under = fmax(Y(0), Y(lo)) + 3;
+    if(met) {
+        char t[2][16];
+        for(int i = 0; i < 2; i++) { snprintf(t[i], sizeof t[i], "%s%.3g", (i ? b : a) < 0 ? "\x87" : "", fabs(i ? b : a)); fp_label(X(i ? B : A), under, FP_S, t[i], "", 3 + i); }
+    }
+    else { fp_row(X(A), under, FP_S, 3); fp_row(X(B), under, FP_S, 4); }
+    #undef X
+    #undef Y
+    #undef IN
+    return true;
+}
 void lkd_area(fp_t const *p)
 {
+    if(real_area(p)) return;
     bool const line = fp_pick(1) != 0;
     double const h = p->h < p->w * 0.75 ? p->h : p->w * 0.75, y0 = p->h / 2 + h / 2 - 2, a = p->w * 0.2, b = p->w * 0.8, w = p->w;
     #define CURVE(x) (y0 - h * 0.9 * (1 - ((x) - w / 2) * ((x) - w / 2) / (w * w * 0.36)))

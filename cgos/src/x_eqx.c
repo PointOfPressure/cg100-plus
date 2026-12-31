@@ -3201,6 +3201,18 @@ static bool execute(void)
     if(ok) stored_note();
     return ok;
 }
+/* "y=4-x²" in the row called y, as the question prints it: the name goes, the engine wants what is after it */
+static void own_name(field_t const *f, char *t)
+{
+    char const *n = strrchr(f->name, ' '), *s = t;
+    n = n ? n + 1 : f->name;
+    if(f->kind != F_EXPR || !strchr(n, '=')) return;
+    for(; *n; n++, s++) {
+        while(*s == '*' || *s == ' ') s++;
+        if((*s | 0x20) != (*n | 0x20)) return;
+        if(*n == '=') { memmove(t, s + 1, strlen(s + 1) + 1); return; }
+    }
+}
 static bool execute_(void)
 {
     static char cmd[2600];
@@ -3217,6 +3229,7 @@ static bool execute_(void)
         if(fv[i]) {
             pn_close(fv[i]);                    /* NOV0FIX1: printed notation, brackets closed */
             m2_to_ascii(fv[i], a[i], sizeof a[i]);
+            own_name(f, a[i]);
             /* UX8: a number field with a stored variable in it (VARIABLE > Alpha > A): its value, as the CAS
                would take A as a letter (Ans it knows); shown with the answer, and refused if nothing is stored (letters.h) */
             double v;

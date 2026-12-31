@@ -167,5 +167,7 @@ char const *fv_text(fv_form_t const *f, int i, bool answer);
 char const *fv_sym(fv_form_t const *f, int i);
 bool fv_has(fv_form_t const *f, int i, bool answer);
 double fv_num(fv_form_t const *f, int i, bool answer, double none);
+bool fv_pair(double *x, double *y);
+double fv_at(fv_form_t const *f, int i, double x, bool *ok);
 bool fv_gone(fv_form_t const *f, int i, bool answer);
 #endif

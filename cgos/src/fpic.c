@@ -93,6 +93,8 @@ char const *fp_text(int i) { return fv_text(now.f, row_of(i), now.answer); }
 bool fp_has(int i) { return fv_has(now.f, row_of(i), now.answer); }
 bool fp_gone(int i) { return fv_gone(now.f, row_of(i), now.answer); }
 double fp_num(int i, double none) { return fv_num(now.f, row_of(i), now.answer, none); }
+bool fp_pair(double *x, double *y) { return now.answer && fv_pair(x, y); }
+double fp_at(int i, double x, bool *ok) { return fv_at(now.f, row_of(i), x, ok); }
 int fp_pick(int i) { i = row_of(i); return i == FP_NONE ? 0 : i >= FP_IS(0) ? i - FP_IS(0) : now.f->picked(i); }
 void fp_row(double x, double y, int side, int i)
 {
