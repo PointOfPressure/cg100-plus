@@ -55,10 +55,13 @@ def look():
     check('look: the forms are listed', len(jobs) > 1000, len(jobs))
     jobs += [(c[0], c[1], c[3], str(c[2]), BOARD[str(c[2])], '') for c in CASES if isinstance(c[3], dict) and len(c) < 5]
     def one(j):
-        return shown(j[0], j[1], j[2], walk if j[2] else 'DOWN ' * 12, SIM_SUBJ=j[4], **({'SIM_LANG': j[5]} if j[5] else {}))
+        return shown(j[0], j[1], j[2], walk if j[2] else 'DOWN ' * 12, SIM_WIDTHS=1, SIM_SUBJ=j[4], **({'SIM_LANG': j[5]} if j[5] else {}))
+    kept = {}                   # (the widths of words are kept: no two words have one key, or one gets the other's width)
     for j, (rc, t) in zip(jobs, par(one, jobs)):
+        for key, word in set(re.findall(r'(?m)^WIDTH (\S+)\t(.*)', t)): kept.setdefault(key, set()).add(word)
         bad = [l for l in t.split('\n') if l[:5] == 'OVER ' and l[5:] or l[:4] == 'CUT ' and broken(l) or l[:4] == 'BARE' and not j[5] or l[:4] == 'PIC ' and int(l.split()[1]) >= 50]
         check('look: %d/%d board %s %s %s' % (j[0], j[1], j[3], j[5] or 'en', j[2]), rc == 0 and not bad, (rc, sorted(set(bad))[:5]))
+    check('look: each word has its own width', len(kept) > 1000 and all(len(w) == 1 for w in kept.values()), (len(kept), [w for w in kept.values() if len(w) > 1][:5]))
 
 #--- Somebody with a question ---------------------------------------------------------------
 LT = {c: k for c, k in zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split())}
