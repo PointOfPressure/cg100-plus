@@ -13,7 +13,6 @@
    any letter key goes straight to that letter, with or without ALPHA. */
 #include "os.h"
 #include "osfont.h"
-#include "memroom.h"
 #include "slide.h"
 #include "catalog.h"
 #include "coldstr.h"
@@ -101,9 +100,8 @@ static uint16_t char_code(char const *s)
 static int typed_len(int i, int *open)
 {
     char const *s = item_label(i);
-    int n = (int)strlen(s);
-    char const *note = strstr(s, " (");
-    if(note) n = (int)(note - s);
+    int n = 0;
+    while(s[n] && !(s[n] == ' ' && s[n + 1] == '(')) n++;       /* (a note isn't typed. Asked for every row at every letter of a search) */
     *open = 0;
     if(n > 1 && s[n - 1] == ')' && s[0] != '[')
         for(int k = 0; k < n; k += char_len(s + k))
@@ -3079,7 +3077,7 @@ static void sci_rows_same(void)             /* a part put there since: its rows 
     int now = cs_count();
     for(int s = 0; s < NSJ; s++) now = now << 1 | subject_there(s);
     if(now == was) return;
-    if(was < 0) has = mem_keep(sizeof *has);        /* (12 KB: between the parts it left Python no megabyte) */
+    if(was < 0) has = malloc(sizeof *has);
     was = now;
     if(!has) return;
     memset(has, 0, sizeof *has);

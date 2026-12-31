@@ -46,6 +46,7 @@ docs/ARCHITECTURE.md, "Whose letters", says how a new page joins in. `SIM_CASIOL
 - Fractions inside fractions sat too high in Small.
 - "Rectángulo" ran over its card in Geometry, "Supprimer" over the menu in the theme's preview, and the number in the periodic table over the dot of "No.".
 - [+] and [-] on the Notes row had stopped changing the size of the notes.
+- With the OLED theme and every app opened twice, a Python script found 850 KB instead of its megabyte: a 13 KB table of letter edges lay in the middle of the room. It lies apart now.
 
 ## Time and memory
 
