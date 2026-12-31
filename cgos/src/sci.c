@@ -1391,12 +1391,14 @@ static int col_x(int c)
 static int label_w;                     /* the values' column */
 static void status_hint(char const *h)
 {
+    FONT_PLACE(FP_BAR);
     int w = os_text_width(OSF_MENU, h);
     eq_bar(36, 1, 43 + w > 232 ? 43 + w : 232, 22, OS_WHITE);
     eq_put(40, 3, OSF_MENU, OS_BLACK, h);
 }
 static void draw_form(void)
 {
+    FONT_PLACE(FP_FORM);
     eq_blank();
     eq_title(F->name);
     items();
@@ -1595,6 +1597,7 @@ static void draw_rows(void)
 }
 static void draw_result(void)
 {
+    FONT_PLACE(FP_FORM);
     eq_blank();
     if(!rtop) eq_title(F->name);
     draw_rows();
@@ -2182,6 +2185,7 @@ static void close_up(bool leave)
 
 static bool execute(void)
 {
+    FONT_PLACE(FP_FORM);
     int at = -1;
     out_clear();
     close_up(true);
@@ -2269,6 +2273,7 @@ static bool left_result, back_in;
 static state_t *kept[SCI_MAX];
 static bool run_form(sci_form_t const *f, int id)       /* id: its number in the index */
 {
+    FONT_PLACE(FP_FORM);
     F = f;
     if(f->page) back_in = false;
     if(f->page) return read_page(f->name, f->page, NULL, 0);

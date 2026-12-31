@@ -1,4 +1,4 @@
-/* The Formulae pages' templates and Casio codes (dblearn.c, tools/sheets.c) */
+/* The unit circle's and the exact values' templates and Casio codes (dblearn.c) */
 #pragma once
 /* in the rows: a template, then each box's contents ended by N (the next box, or out of it) */
 #define F   "\x01"          /* fraction: top N bottom N */

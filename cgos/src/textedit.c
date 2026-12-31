@@ -273,6 +273,7 @@ static bool sentence_start(void)
 
 static void draw_with(bool cursor)
 {
+    FONT_PLACE(FP_NOTES);
     static char const *const cases[3] = { "Abc", "ABC", "abc" };
     int r = row_of(cur);
     if(r < top) top = r;
@@ -286,13 +287,14 @@ static void draw_with(bool cursor)
     if(cursor && img == &img_mod_alock && (letter_case == 2 || (letter_case == 0 && !sentence_start()))) os_mod_small(true);
     char const *m = letters ? cases[letter_case] : "123";
     int mx = at_right(376) - os_text_width(OSF_MENU, m);
-    os_text(FR_X + mx, FR_Y + 3, OSF_MENU, OS_WHITE, m);
+    { FONT_PLACE(FP_BAR); os_text(FR_X + mx, FR_Y + 3, OSF_MENU, OS_WHITE, m); }
     if(marking) {
-        os_text(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, "[OK]:Copy  [DEL]:Cut");
+        { FONT_PLACE(FP_BAR); os_text(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, "[OK]:Copy  [DEL]:Cut"); }
     }
     else {
         char t[sizeof title + 2];
         snprintf(t, sizeof t, "%s%s", dirty ? "*" : "", title);
+        FONT_PLACE(FP_BAR);
         row_fit_raw(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, t, mx - 50, ROW_TITLE);
     }
     int m0 = !marking ? -1 : mark < cur ? mark : cur, m1 = !marking ? -1 : mark < cur ? cur : mark;

@@ -152,7 +152,7 @@ Copy those files to the top folder of the calculator in USB Flash mode. Add-ins 
 - [gint](https://git.planet-casio.com/Lephenixnoir/gint) and the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk) by Lephenixnoir, with the fx-CG100 port of gint from [cgdoom-cg100](https://github.com/cheparukhin/cgdoom-cg100) by Sasha Cheparukhin.
 - [giac and KhiCAS](https://www-fourier.univ-grenoble-alpes.fr/~parisse/giac.html) by Bernard Parisse.
 - [MicroPython](https://micropython.org) by Damien P. George and others.
-- [Inter](https://rsms.me/inter/) by Rasmus Andersson, for Smooth Text; [Michroma](https://github.com/googlefonts/Michroma-font) and
+- [Inter](https://rsms.me/inter/) by Rasmus Andersson, for the smooth letters; [Michroma](https://github.com/googlefonts/Michroma-font) and
   [Orbitron](https://github.com/theleagueof/orbitron), for the name on the power-off picture.
 - Computer Modern by Donald Knuth, in the [AMS's version](https://ctan.org/pkg/amsfonts), for the maths in notes.
 - [JetBrains Mono](https://www.jetbrains.com/lp/mono/) by JetBrains, for code in notes.

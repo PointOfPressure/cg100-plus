@@ -1780,6 +1780,7 @@ static void fit(char const *s, int skip, int w, char *out, int size)
 
 static void draw_list(void)
 {
+    FONT_PLACE(FP_FORM);
     eq_blank();
     eq_put(0, 24, OSF_MATH, EQ_BLUE, "Free Body");
     int total = rows();
@@ -2246,6 +2247,7 @@ static bool solve(void)
 
 static void draw_result(void)
 {
+    FONT_PLACE(FP_FORM);
     eq_blank();
     /* V200READING: res_top 0 has the title, then the rows from the res_top - 1st on have its place too */
     if(!res_top) eq_put(0, 24, OSF_MATH, EQ_BLUE, "Free Body");
@@ -2344,6 +2346,7 @@ static void arrow(int x, int y, double deg, char const *label, uint16_t c)
 }
 static void draw_diagram(void)
 {
+    FONT_PLACE(FP_FORM);
     double x[FB_MAXP], y[FB_MAXP], lo[2] = { 1e30, 1e30 }, hi[2] = { -1e30, -1e30 };
     int sx[FB_MAXP], sy[FB_MAXP], n = fb_layout(x, y);
     eq_blank();
@@ -2446,6 +2449,7 @@ static void tools_menu(void)
 
 bool x_freebody(void)
 {
+    FONT_PLACE(FP_FORM);
     LATE(formula);
     LANG_OURS;
     bool result = false;

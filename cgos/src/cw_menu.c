@@ -238,12 +238,12 @@ static void draw_find(char const *q, uint16_t const *f, int n, int at, int top, 
         snprintf(t, sizeof t, "%s", c->eg);
         int x = os_text(FR_X + 4, y0 + 3, OSF_MENU, 0x001f, "Example: ");
         os_text(x, y0 + 3, x + os_text_width(OSF_MENU, t) < FR_X + FR_W - 4 ? OSF_MENU : OSF_NARROW, OS_BLACK, t);
-        os_text(FR_X + 4, y0 + 22, OSF_MENU, OS_BLACK, "OK: type it      FORMAT: type the example");
+        os_text(FR_X + 4, y0 + 22, OSF_MENU, OS_BLACK, "FORMAT: type the example");
     }
-    else {
+    else if(i >= cw_nitems) {
         hint_box(y0);
-        os_text(FR_X + 4, y0 + 3, OSF_MENU, OS_BLACK, i < 0 ? "" : i < cw_nitems ? "OK: type it" : "One of giac's own commands: its answer");
-        if(i >= cw_nitems) os_text(FR_X + 4, y0 + 22, OSF_MENU, OS_BLACK, "is shown, but not checked by CG100+");
+        os_text(FR_X + 4, y0 + 3, OSF_MENU, OS_BLACK, "One of giac's own commands: its answer");
+        os_text(FR_X + 4, y0 + 22, OSF_MENU, OS_BLACK, "is shown, but not checked by CG100+");
     }
 }
 static bool commands(void)                                      /* true: something was typed */

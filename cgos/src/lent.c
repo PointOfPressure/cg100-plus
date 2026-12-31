@@ -34,6 +34,7 @@ void eq_blank(void)
 
 void eq_tab_bar(int which)
 {
+    FONT_PLACE(FP_MENU);
     os_strip_rows(at_bottom(193), &img_eq_tabs, 23 * which, 23, OS_SPLIT);
 }
 
@@ -47,6 +48,7 @@ void eq_error(char const *l1, char const *l2, void (*behind)(void))
 /* the status bar (System's), with text in white after the battery */
 void db_status_more(char const *title, char const *more)
 {
+    FONT_PLACE(FP_BAR);
     char t[200];
     bool const two = more && *more;
     int const x = FR_X + 39, y = FR_Y + 3, room = at_right(380) - 39;

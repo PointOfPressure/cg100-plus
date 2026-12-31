@@ -1381,6 +1381,7 @@ static void say_size(int x_)
 
 static void status_bar(void)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_ps_status);
     if(no_word || anim_on) return;
     int s[MSEL], ns, k[8], nk, ki, m = err_up ? M_NONE : m_now(s, &ns, k, &nk, &ki);

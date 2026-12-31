@@ -279,10 +279,11 @@ if want('pages'):
     check('... a key on the way: the page goes on', 'Solid (least power)' in rows(r), rows(r))
     t = rows(run(DISP, SIM_VANILLA=1))
     check('with SIM_VANILLA: no Cursor', 'Cursor' not in t, t)
+    DOWNS = {'TYPING': 6}       # (V210FONTS: Typing, Typing Size are first)
     for q in ('CURSOR', 'CARET', 'SMOOTH', 'TYPING'):
-        t = rows(run('CATALOG ' + ' '.join(LET[c] for c in q) + (' DOWN' * 5 if q == 'TYPING' else ''), **SV))      # (V210TEXIN: TeX Typing has the word in its name: one row further down)
+        t = rows(run('CATALOG ' + ' '.join(LET[c] for c in q) + (' DOWN' * DOWNS.get(q, 0)), **SV))
         check('search "%s"' % q.lower(), any('Smooth Cursor' in x for x in t), t)
-    r = run('CATALOG ' + ' '.join(LET[c] for c in 'SMOOTH') + ' DOWN DOWN OK', **SV)       # (V210FORMLOOK: Smooth Text and Smooth Notes are first)
+    r = run('CATALOG ' + ' '.join(LET[c] for c in 'SMOOTH CURSOR') + ' OK', **SV)       # (V210FONTS: SMOOTH alone has the Fonts page first)
     check('... OK opens it', 'Smooth Cursor' in rows(r) or 'Medium' in rows(r), rows(r))
     # Battery Saver: no glide, Casio's blink, but Solid stays
     s2 = tempfile.mkdtemp()

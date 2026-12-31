@@ -35,6 +35,7 @@ static inline int conic_type_first(int t) { return t == CN_CART ? 0 : t == CN_PO
 
 /* conic.c */
 void conic_mask(int m, int dx, int dy, uint16_t c);        /* a mask at its place moved by (dx, dy) */
+bool conic_label(int form, uint16_t c);
 void conic_mask_shadow(int m, int dx, int dy);              /* its white shadow, one right and down */
 bool conic_open(void);                                       /* the pictures inflated (Dyna Graph has them too) */
 void conic_close(void);

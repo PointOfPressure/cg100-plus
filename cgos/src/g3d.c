@@ -13,6 +13,7 @@
    - Execute and the next tab: the View Window with its Draw button, "One Moment Please", the graph. Nothing changed
      since the graph was drawn: straight back to it. */
 #include "apps.h"
+#include "readtext.h"
 #include "g3d.h"
 #include "conic.h"
 #include "settings.h"
@@ -118,6 +119,11 @@ static void icon(int n, int x, int y, bool lit)
 static void text_art(int n, int dx, int y, uint16_t c)
 {
     g3_text_t const *t = &g3_texts[n];
+    if(rt_words(OSF_MENU)) {
+        static char const *const in[6] = { "[X-X_0|a]=[Y-Y_0|b]=[Z-Z_0|c]", "r~=r_0~+tv~", "r~=r_0~+su~+tv~", "r_0~", "u~", "v~" };
+        rt_formula(FR_X + dx + (n < GX_HR0 ? 18 : t->x), FR_Y + y + (n < GX_HR0 ? 15 : t->y + 1), c, in[n]);
+        return;
+    }
     for(int r = 0; r < t->h; r++) for(int i = 0; i < t->w; i++)
         if(art[t->off + r * t->w + i]) dpixel(FR_X + dx + t->x + i, FR_Y + y + t->y + r, c);
 }
@@ -253,6 +259,7 @@ static void column(int x, int L, double const *v, uint16_t c)
 static void vector_r(int x, int L, uint16_t c)
 {
     /* r with its arrow and "=": the first of the cut formula r = r0 + tv */
+    if(rt_words(OSF_MENU)) { rt_formula(FR_X + x, FR_Y + L + 1, c, "r~="); return; }
     g3_text_t const *t = &g3_texts[GX_RTV];
     for(int r = 0; r < t->h; r++) for(int i = 0; i < 14 && i < t->w; i++) if(art[t->off + r * t->w + i]) {
         if(i == 13) box(x + 11, L + r, x + 18, L + r, c);

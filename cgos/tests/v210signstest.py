@@ -30,7 +30,8 @@ def check(name, ok, info=''):
 CHARS = mkreadfont.characters()                 # CASIO's code -> the character
 CODE_OF = {}
 for c, x in sorted(CHARS.items(), reverse=True): CODE_OF[x] = c
-PAGE = {0: 0, 0xe5: 1, 0xe6: 2, 0xe8: 3, 0x7f: 4}
+CODE_OF.update({chr(c): c for c in range(33, 127) if CHARS.get(c) == chr(c)})         # (V210FONTS: CASIO's prefixes and hexadecimal figures are letters too)
+PAGE = {0: 0, 0xe5: 1, 0xe6: 2, 0xe8: 3, 0x7f: 4, 0xe7: 5}
 class Font:
     def __init__(self, name):
         p = '%s/readfont_%s.h' % (SRC, name)
@@ -42,7 +43,7 @@ class Font:
         for w in ('regular', 'bold'):
             m = re.search(r'rf_%s\[\d+\] = \{(.*?)\};.*?rf_%s_px\[\d+\] = \{(.*?)\};' % (w, w), self.t, re.S)
             if m: self.set[w] = [tuple(map(int, g.split(','))) for g in re.findall(r'\{([-\d,]+)\}', m[1])], list(map(int, re.findall(r'\d+', m[2])))
-    def has(self, code): return (code >> 8) in PAGE and self.index[PAGE[code >> 8]][code & 255]
+    def has(self, code): return (code >> 8) in PAGE and PAGE[code >> 8] < len(self.index) and self.index[PAGE[code >> 8]][code & 255]
     def glyph(self, w, ch):
         """the letter's ink, 0 to 1, its left, top (from the base line) and step"""
         g, px = self.set[w]

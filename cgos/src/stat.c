@@ -168,6 +168,7 @@ static void blank(void)
 
 static void status_bar(void)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_stat_status);
     if(ev_angle != ANGLE_RAD)
         dsubimage(FR_X + 77, FR_Y, ev_angle == ANGLE_DEG ? &img_calc_status_deg

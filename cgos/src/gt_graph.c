@@ -10,6 +10,7 @@
    around it; labels, sketches and pointers go there too. G-Solve, Zoom and
    the View Window still work on the window alone. */
 #include "gt.h"
+#include "readtext.h"
 #include "topbar.h"
 #include "letters.h"
 #include "theme.h"
@@ -45,6 +46,7 @@ double gt_xmin = -6.3, gt_xmax = 6.3, gt_xscl = 1, gt_ymin = -3.1, gt_ymax = 3.1
 /* A status bar with a prompt: the battery stays, the text starts at x 39 */
 void gt_status_prompt(char const *text)
 {
+    FONT_PLACE(FP_BAR);
     drect(FR_X, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     dsubimage(FR_X, FR_Y, &img_gt_status_select, 0, 0, 30, 23, DIMAGE_NONE);
     os_text(FR_X + 39, FR_Y + 3, OSF_MENU, OS_WHITE, text);
@@ -2612,13 +2614,18 @@ band:
         clamp(&lx, 40, at_bottom(214));
         if(vy0 > 0) lx = at_bottom(gt_no_tabs ? 214 : 192);
         /* (V1APPS3, measured: each letter has a white shadow one dot down and right, seen where the grid runs under it) */
-        for(int pass = 0; pass < 2; pass++)
+        bool const smooth = rt_words(OSF_MENU);         /* (V210FONTS) */
+        for(int pass = 0; smooth && pass < 2; pass++)
+            os_text_raw(FR_X + at_right(373) - (GW - gt_gw) + !pass, FR_Y + lx - 18 + !pass, OSF_MENU, pass ? OS_BLACK : OS_WHITE, "\x90");
+        for(int pass = smooth ? 2 : 0; pass < 2; pass++)
         for(int r = 0; r < 9; r++)
             for(int b = 0; b < 16; b++)
                 if((xl[r] >> (15 - b)) & 1) plot(at_right(373) - (GW - gt_gw) + b + !pass, lx - 13 + r + !pass, pass ? OS_BLACK : OS_WHITE);
         int ly = ay < PX0 && !fs ? PX0 - 1 : ay;     /* (V110KEYS, measured: one more to the left once the axis is off the left edge) */
         clamp(&ly, fs ? 3 : 0, at_right(367));
-        for(int pass = gt_no_y ? 2 : 0; pass < 2; pass++)
+        for(int pass = gt_no_y ? 2 : 0; smooth && pass < 2; pass++)
+            os_text_raw(FR_X + ly + 5 + !pass, FR_Y + 22 + !pass, OSF_MENU, pass ? OS_BLACK : OS_WHITE, "\xE6\xF0");
+        for(int pass = gt_no_y || smooth ? 2 : 0; pass < 2; pass++)
         for(int r = 0; r < 12; r++)
             for(int b = 0; b < 16; b++)
                 if((yl[r] >> (15 - b)) & 1) plot(ly + 4 + b + !pass, 27 + r + !pass, pass ? OS_BLACK : OS_WHITE);
@@ -3332,7 +3339,7 @@ static void pill_picture(int i, int y, bool sel)
 static void pill_art(int i, int y, bool sel)
 {
     pill_picture(i, y, sel);
-    if(lang_cur && i == pill_row) lang_button(OS_X + pill_x, OS_Y + y - 3, pill_w, 24, pill_x == 286 ? LANG_ID(560, "Draw") : "Display Table");
+    if((lang_cur || rt_words(OSF_MENU)) && i == pill_row) lang_button(OS_X + pill_x, OS_Y + y - 3, pill_w, 24, pill_x == 286 ? LANG_ID(560, "Draw") : "Display Table");
 }
 void gt_pill_set(int row, bool draw)
 {

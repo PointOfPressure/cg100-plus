@@ -99,6 +99,7 @@ static void mod_icon(void)
 static char fname[FILE_NAME_MAX + 1];
 void py_status(bool names)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_status_list);
     drect(FR_X + 16, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     if(names) os_text_raw(FR_X + 43, FR_Y + 3, OSF_MENU, OS_WHITE, fname);
@@ -140,6 +141,7 @@ static int strip_r, strip_c;
 
 static void tabs(void)
 {
+    FONT_PLACE(FP_MENU);
     /* two tabs with round corners (measured): the lit one white, a white line at the other's end; |< and >| */
     static uint8_t const round[23] = { [18] = 1, 1, 2, 3, 5 }, tip[5] = { 8, 7, 6, 5, 4 };
     int y0 = FR_Y + at_bottom(193), x0 = FR_X, x1 = FR_X + FR_W - 1;
@@ -166,6 +168,7 @@ static void tabs(void)
     os_text(FR_X + 108 - os_text_width(OSF_MENU, "Editor") / 2, y0 + 2, OSF_MENU, e ? OS_BLACK : OS_WHITE, "Editor");
     os_text(FR_X + 274 - os_text_width(OSF_MENU, "Shell") / 2, y0 + 2, OSF_MENU, e ? OS_WHITE : OS_BLACK, "Shell");
     if(!strip) return;
+    font_place = FP_CASIO;
     static uint8_t const in[5] = { 5, 3, 2, 1, 1 };       /* the bar's round corners */
     drect(FR_X, y0, x1, y0 + 22, OS_BLACK);
     if(e) drect(FR_X, y0 - 1, FR_X + 27, y0 - 1, GUTTER);
@@ -432,6 +435,7 @@ static int cols(void) { return (FR_W - 34) / PY_COL; }
 
 static void draw_editor(bool with_cursor)
 {
+    FONT_PLACE(FP_CASIO);
     os_clear();
     py_status(true);
     if(with_cursor) mod_icon();
@@ -1311,6 +1315,7 @@ static int lead(void) { return !py_waiting ? 3 : prompt_n > 16 ? 16 : prompt_n; 
 
 static void draw_shell(bool with_cursor)
 {
+    FONT_PLACE(FP_CASIO);
     static uint16_t const ink[] = { GREY, OS_BLACK, OS_BLACK, 0xf800 };
     os_clear();
     py_status(false);

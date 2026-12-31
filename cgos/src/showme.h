@@ -19,7 +19,7 @@ typedef struct {
     uint8_t state, turn, speed, bright;
     int16_t lesson;                     /* (those of question types come after the others) */
     uint16_t n;                         /* the bytes of form[] */
-    uint8_t look[12];                   /* the student's own: theme, language, country ... (strun.c) */
+    uint8_t look[16];                   /* the student's own: theme, language, country ... (strun.c) */
     uint8_t form[SHOW_FORM_MAX];        /* what was typed in the question type's form it was opened from */
     uint32_t sum;
 } show_mark_t;

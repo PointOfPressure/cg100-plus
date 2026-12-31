@@ -233,6 +233,7 @@ static void prob_text(uint32_t num, uint32_t den, char *out, int size)
 static void blank(void) { os_clear(); }
 static void status(char const *text)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_ps_status);
     if(text) put(39, 3, OSF_MENU, OS_WHITE, text);
 }

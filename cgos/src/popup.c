@@ -18,6 +18,7 @@
 #include "popup_assets.h"
 #include "popup_panel.h"
 #include "badges.h"
+#include "readtext.h"
 #include "fmt_labels.h"
 #include "err_assets.h"
 #include "settings.h"
@@ -72,7 +73,7 @@ void os_strip_rows(int y, bopti_image_t const *img, int top, int h, int split)
     columns(0, y, img, 0, top, split, h);
     for(int i = 0; i < FR_DR; i++) columns(split + i, y, img, gap, top, 1, h);
     if(split < OS_W) columns(at_right(split), y, img, split, top, OS_W - split, h);
-    if(lang_cur) lang_strip(y, img, top, h);    /* V200LANG: the bar's words */
+    if(lang_pictures()) lang_strip(y, img, top, h);    /* V200LANG: the bar's words */
     if(h == 23 && y == at_bottom(193)) theme_tabbar();
     /* V110FIXES: Casio's tab bar ends one row early (its last row is the page's white from the active tab on):
        in Full Screen that is a white line along the panel's edge, so the bar goes on to the last row
@@ -95,6 +96,7 @@ extern bopti_image_t img_calc_status_deg, img_calc_status_gra, img_status_list, 
                      img_eq_status_abi, img_dist_status;
 void os_status(bopti_image_t const *img)
 {
+    FONT_PLACE(FP_BAR);
     anim_status();              /* V200ANIMALL */
     BAR_DO(bar_status)();
     os_strip(0, img, OS_W);
@@ -110,6 +112,7 @@ __attribute__((weak)) int assets_unpack_rest(void) { return 1; }
 
 void os_tabs(bopti_image_t const *img)
 {
+    FONT_PLACE(FP_MENU);
     os_strip(at_bottom(193), img, OS_SPLIT);
     anim_tabs(img);             /* V110MYTHEME */
 }
@@ -301,9 +304,22 @@ static uint32_t badge_ink(int k, int r)
     return r >= 4 && r <= 16 ? disc & ~((uint32_t)badge_marks[k][r - 4] << (k == BADGES - 1 ? 6 : 7)) : disc;
 }
 
+/* V210FONTS: the same in smooth letters (readtext.c): the disc of 18 in the middle of its 24 x 22. clear: what was there goes first */
+static bool smooth_badge(int x, int y, int k, uint16_t ink, uint16_t paper, bool clear)
+{
+    char const c = k < 9 ? '1' + k : k == 9 ? '0' : k < CASIO_BADGES ? 'A' + k - 10 : 0;
+    if(!rt_words(OSF_SMALL)) { rt_badge_log(false, x + 3, y + 2, c); return false; }
+    if(clear) for(int r = 0; r < 22; r++) for(int i = 0; i < 24; i++) if((unsigned)(x + i) < DWIDTH && (unsigned)(y + r) < DHEIGHT) gint_vram[DWIDTH * (y + r) + x + i] = paper;
+    rt_badge(x + 3, y + 2, 18, c, ink, paper);
+    if(k >= CASIO_BADGES) for(int r = 0; r < 13; r++) for(int i = 0; i < 10; i++)       /* (our three signs, as they are) */
+        if(badge_marks[k][r] >> (9 - i) & 1 && (unsigned)(y + r + 4) < DHEIGHT) gint_vram[DWIDTH * (y + r + 4) + x + i + (k == BADGES - 1 ? 8 : 7)] = paper;
+    return true;
+}
+
 static void badge(int x, int y, int k, bool sel)
 {
     if(k < 0 || k >= N_BADGES || !set_v[SI_OPTNUM]) return;
+    if(smooth_badge(OS_X + x, OS_Y + y, k, sel ? OS_WHITE : OS_BLACK, sel ? OS_BLACK : OS_WHITE, sel)) return;
     for(int r = 0; r < 22; r++)
         for(int i = 0, b = badge_ink(k, r); i < 24 && (b || sel); i++, b = b << 1 & 0xffffff) {
             bool on = b >> 23;
@@ -396,6 +412,7 @@ static uint32_t const toggle_sel_bits[17] = { 0x07fffe00, 0x1c000380, 0x300000c0
 static void badge_grey(int x, int y, int k, bool sel)
 {
     if(k >= N_BADGES || !set_v[SI_OPTNUM]) return;
+    if(smooth_badge(OS_X + x, OS_Y + y, k, 0x8410, sel ? OS_BLACK : OS_WHITE, sel)) return;
     uint32_t on[24] = { 0 }, disc[24] = { 0 };
     for(int r = 0; r < 22; r++) {
         int first = -1, last = -1;
@@ -509,6 +526,7 @@ static void draw_rows(char const *title, popitem_t const *items, int n, int sel,
                  void (*behind)(void), int rows, pop_size_t const *size)
 {
     /* The screen behind the popup (drawn without dupdate), dimmed, then the panel */
+    FONT_PLACE(FP_MENU);
     int page = !strncmp(title, "Settings", 8) ? LANG_SETTINGS : !strncmp(title, "Catalog", 7) ? LANG_CATALOG : LANG_APP;
     pop_p = size;
     if(rows != ROWS_ALL && !new_title) goto list;
@@ -517,7 +535,9 @@ static void draw_rows(char const *title, popitem_t const *items, int n, int sel,
     else if(!popup_keep_under || (OS_SLOW && behind)) {
         pop_dy = 0;
         pop_p = &pop_small;
+        font_place = font_place_was;
         if(behind) behind();
+        font_place = FP_MENU;
         pop_p = size;
         popup_dim();
     }
@@ -673,9 +693,12 @@ list:;
         if(it->label[0] == '\x02') {           /* a label cut from the OS (icons) */
             uint8_t const *b = it->label[1] == '0' ? fmt_label0 : fmt_label1;
             int w = it->label[1] == '0' ? FMT_LABEL0_W : FMT_LABEL1_W, nb = (w + 7) / 8;
+            bool const words = it->label[1] == '0' && rt_words(LF);      /* V210FONTS: its fraction stays, the rest is written */
+            int const cut = words ? 19 : w;
             for(int r = 0; r < 18; r++)
-                for(int i = 0; i < w; i++)
+                for(int i = 0; i < cut; i++)
                     if((b[r * nb + i / 8] >> (7 - i % 8)) & 1) px(TEXT_X + dx + i, y + r, fg);
+            if(words) os_text_raw(OS_X + TEXT_X + dx + 21, OS_Y + y + ly, LF, fg, "\xe6\x4f" "\x86 (Standard) \xe6\x94 Decimal");
         }
         else if(it->label[0] == '\x04' || it->label[0] == '\x05' || it->label[0] == '\x06') {
             /* V1APPS: a folder or a file in the CSV lists: its icon, the name 21 px on
@@ -800,6 +823,7 @@ void menu_number(int y, int h, int i, bool lit)
 {
     if(!menu_nums() || i < 0 || i >= BADGES) return;
     y += FR_Y + (h - 22) / 2;
+    if(smooth_badge(FR_X + MENU_NUM_X, y, i, lit ? OS_WHITE : OS_BLACK, lit ? OS_BLACK : OS_WHITE, false)) return;
     for(int r = 0; r < 22 && y + r < DHEIGHT; r++)
         for(uint32_t b = badge_ink(i, r) << 8, c = FR_X + MENU_NUM_X; b; b <<= 1, c++)
             if(b >> 31) gint_vram[DWIDTH * (y + r) + c] = lit ? OS_WHITE : OS_BLACK;

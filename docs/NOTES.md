@@ -157,7 +157,7 @@ A formula in a line of words can't go on: the check reports it. A page turn neve
 | [[1,2],[3,4]] and [[1],[2]] | A matrix, a row in each inner bracket; a column. Up to 36 numbers. A fraction before it: 1/16*[[1,2],[3,4]], with the * |
 | det([[a,b],[c,d]]) | The same between bars. det(A-λI), of anything else: the word det |
 | bar(x), bar(A·B) | A line over it: a mean, NOT |
-| vec(a) | Bold and upright: a vector, as print has it (with Smooth Text off: a line under it, as written by hand) |
+| vec(a) | Bold and upright: a vector, as print has it (with System > Display Settings > Fonts > Notes and Working on Casio: a line under it, as written by hand) |
 | dot(x), ddot(x) | One dot, two dots over it |
 | abs(x), P(A\|B), f'(x), (a, b) | As they are written |
 | theta, pi, ω, λ, ·, ⊕, ∩, ≤, → | Greek by name or as it is, and signs |
@@ -172,7 +172,7 @@ either, the words are broken, and the check says how much too wide it is.
     |---|---|
     | two cells, the same | four cells, all **different** |
 
-**Code.** Between a line ```code and a line ```: pseudo-code, a program, SQL, assembly language. The letters are all as wide as each other (JetBrains Mono; CASIO's with Smooth Text off), one size, spaces stay, and
+**Code.** Between a line ```code and a line ```: pseudo-code, a program, SQL, assembly language. The letters are all as wide as each other (JetBrains Mono; CASIO's with that row on Casio), one size, spaces stay, and
 nothing in it means anything else. Up to 39 characters a line.
 
 ## Boards
@@ -291,6 +291,19 @@ What stands before the first step line is always there. LEFT and RIGHT go throug
 | let W=2*pi/T | A letter for a calculation. It stands before the lines that use it |
 
 Letters are capitals, A to Z; x is only for plot. A drawing can have steps, or sliders, or sliders and a clock.
+
+## The sheets of Formulae
+
+The boards' formula sheets (Database > Formulae: the booklets, Must Know, GCSE: Formulae, Large Data Set) are the same kind of page, drawn by the same code, and are written the same
+way: `cgos/sheets/*.md`. After a change run `python3 cgos/tools/mksheets.py`, which packs them into `src/sheets_packed.c`. What is different from a note:
+
+- They are in the core, not in a file of a subject: they open, and HOME's search finds them, with no notes installed. Edexcel's printed tables (`.tsv`) are not searched and go with the
+  page that shows them (`src/sheet_tables.h`).
+- They have no head and no `find:` lines. Where a sheet's text comes from stands in a comment at its top; `@ ocr`, `@ mei` and `@ all` as in a note.
+- A formula has a line of its own (`$$...$$`), what it holds for is the line under it, and the link that opens its screen is the last line of its part: `[Geometric Series](open:geometric)`.
+  The words after `open:` are in `mksheets.py` (OPENS), the screens in `src/dblearn.c` (`to[]`), in the same order. A formula, its line and its link stay on one screen.
+- The words are the board's. `tests/v210sheetstest.py` compares every line with the text that was checked against the documents (`tests/v210sheets_text.txt`); what is
+  meant to be different stands there with its reason.
 
 ## The files
 

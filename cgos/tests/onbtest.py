@@ -316,7 +316,7 @@ check('choices: HOME in the picker: HOME, the flag saved', out == HOME_FRAME and
 
 # every row of every group, in Casio's frame and in Full Screen: what it is stands under it (the cursor's have their example there), all inside
 SHOWN = {1: ['Theme', 'Full Screen', 'Power-off', 'Start-up', 'Behind Menus'], 2: ['Opening Animations', 'Selector Animation', 'Animation Speed'],
-         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Smooth Notes', 'Large Text', 'Colour-blind Safe'],
+         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Fonts', 'Large Text', 'Colour-blind Safe'],
          5: ['Question on HOME', 'CG100+ Help', 'Graph Lines', 'Power Mode', 'Start in CG100+']}
 for n, names in SHOWN.items():
     for k, name in enumerate(names):
@@ -491,7 +491,7 @@ if ready:
     ok, why = same_as_sim(got['group'], sim(group(5, 'DOWN DOWN'), extra=FS)[0])
     check('emulator: a group of its settings, with the example of Graph Lines, as the simulator\'s', ok, why)
     # (V200COUNTRY: a new CG100+ takes the OS's country: International in this flash)
-    ok, why = same_as_sim(got['again'], sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1', SIM_COUNTRY='int', SIM_SEARCHES='0'))[0])
+    ok, why = same_as_sim(got['again'], sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1', SIM_COUNTRY='int'))[0])
     check('emulator: BACK, Exit CG100+, started again: HOME (the flag read back from storage)', ok, why)
     if os.path.exists(GIACB) and os.path.exists(SIMG):
         ok, why = same_as_sim(got['giac-page3'], sim(TO[2], extra=FS, binary=SIMG)[0])

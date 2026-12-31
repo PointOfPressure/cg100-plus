@@ -2275,6 +2275,18 @@ Compare the numbers: %s, so %s	Comparar los números: %s, así que %s
 Compound angle formula	Fórmula de la suma de ángulos
 Differentiate from first principles	Derivar por la definición
 Differentiate both sides	Derivar ambos miembros
+Fonts	Fuentes
+Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.	Fuentes: letras de Casio o letras suaves, para todo o por partes: menús, barra superior, páginas de pregunta, notas y pasos, escritura. En las notas y la ayuda, + y - cambian el tamaño.
+Forms, answers, drawings	Formularios, dibujos
+Gas	Gas
+In parts: Display Settings, Fonts	Por partes: Ajustes visualiz.
+Liquid	Líquido
+Lists, titles and pop-ups	Listas, títulos
+Menus	Menús
+Notes and Working	Notas y pasos
+Question Pages	Páginas de pregunta
+Typing Size	Tamaño al escribir
+Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.	Ahí, Escribir tiene también LaTeX, y Tamaño al escribir: Pequeño deja ver más de una cuenta en la pantalla.
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) depende de y: la regla de la cadena da 1/y por dy/dx. El otro miembro se deriva como siempre
 Differentiate implicitly	Derivar implícitamente
 Decides whether it slides first	Decide si desliza antes
@@ -15065,6 +15077,7 @@ Search a List (list)	Buscar en lista
 Search everywhere	Buscar en todo
 Search my files for %s	Buscar %s en mis archivos
 Search my files for this	Buscar esto en mis archivos
+Search on HOME	Buscar en HOME
 Searched 0 to 2π: for more use From, To	Buscado de 0 a 2π: para más, Desde y Hasta
 Secant	Secante
 Second	Segundo
@@ -15457,9 +15470,6 @@ Smooth	Suaves
 Smooth Cursor	Cursor suave
 Smooth Cursor is off	Cursor suave desactivado
 Smooth Text	Texto suave
-Smooth Notes	Notas suaves
-Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Notas suaves: las notas, los resultados en líneas y esta ayuda con letras suaves. Ahí + y - cambian su tamaño
-Smooth Text: menus, forms, bars and what is typed in smooth letters too	Texto suave: también los menús, los formularios, las barras y lo que se escribe, con letras suaves
 Smooth pulley, peg or ring	Polea, clavija o anillo lisos
 Smooth pulley, peg, ring	Polea, anilla lisas
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Esferas lisas: el impulso va según la línea de centros, así que solo cambian las partes %s
@@ -21748,6 +21758,7 @@ modulus = ⑥0÷⑥1 = ⑥2, arg = ⑥3-⑥4 = ⑥5	módulo = ⑥0÷⑥1 = ⑥2,
 modulus of elasticity	módulo de elasticidad
 modulus r = ⑥0, argument θ = ⑥1	módulo r = ⑥0, argumento θ = ⑥1
 molar volume	volumen molar
+molar volume of ideal gas RT/p	volumen molar del gas ideal RT/p
 moment about A is larger, so %s is larger.	peso en A es mayor, así que %s es mayor.
 more	más
 more than	mayor que
@@ -24339,8 +24350,6 @@ The formula for u(n) from u(n+1)	La fórmula de u(n) con u(n+1)
 What to know, topic by topic	Lo que hay que saber, tema a tema
 Motion, Speed	Movimiento
 Equilibrium	Equilibrio
-TeX Typing	Escritura TeX
-TeX Typing (Experimental)	Escritura TeX (experimental)
 Typed maths looks like print.	Las fórmulas se ven impresas.
 × is shown as a dot.	× se muestra como un punto.
 Is it worth it?	¿Vale la pena?
@@ -24412,3 +24421,25 @@ Loses in year %d: %s	Pierde en el año %d: %s
 %s: put the 2nd point	%s: ponga el segundo punto
 %s: put the 3rd point	%s: ponga el tercer punto
 Point: put it	Punto: póngalo
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Una variable normal: hallar un valor, su probabilidad, la media o la desviación típica
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	La pregunta da X ~ N(μ, \xe6\x6a\xc2) y pide uno de los cuatro
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Halla P(X < 120)
+The mean and the standard deviation from two probabilities	La media y la desviación típica a partir de dos probabilidades
+Both are unknown and two facts about X are given	Las dos se desconocen y se dan dos datos sobre X
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 y P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Una sucesión que sube o baja lo mismo cada vez, y su suma
+The question says arithmetic, or common difference	La pregunta dice aritmética, o diferencia común
+First term 5, difference 3: the sum of 20 terms	Primer término 5, diferencia 3: la suma de 20 términos
+A sequence multiplied by the same number each time, and its sum	Una sucesión multiplicada cada vez por el mismo número, y su suma
+The question says geometric, or common ratio	La pregunta dice geométrica, o razón común
+First term 8, ratio 0.5: the sum to infinity	Primer término 8, razón 0.5: la suma infinita
+Arc length and sector area from a radius and an angle in radians	Longitud de arco y área de sector con un radio y un ángulo en radianes
+A sector, an arc or a perimeter is asked about	Se pregunta por un sector, un arco o un perímetro
+Radius 6, angle 1.2 radians: the arc and the area	Radio 6, ángulo 1.2 radianes: el arco y el área
+A drawing of the forces on one body	Un dibujo de las fuerzas sobre un cuerpo
+Draw and label the forces, or a force diagram	Dibuja y nombra las fuerzas, o haz un diagrama de fuerzas
+A box pulled along a rough floor	Una caja arrastrada por un suelo rugoso
+FORMAT: type the example	FORMAT: escribir el ejemplo
+Mass m	Masa m
+Angle of the slope	Ángulo de la pendiente
+Later: System, Display Settings, Fonts	Después: Sistema, Pantalla, Fuentes

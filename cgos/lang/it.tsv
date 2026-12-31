@@ -2275,6 +2275,18 @@ Compare the numbers: %s, so %s	Confrontare i numeri: %s, quindi %s
 Compound angle formula	Formula di addizione
 Differentiate from first principles	Derivare con la definizione
 Differentiate both sides	Derivare entrambi i membri
+Fonts	Caratteri
+Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.	Caratteri: quelli di Casio o levigati, per tutto o parte per parte: menu, barra in alto, pagine di domanda, note e passaggi, scrittura. Nelle note e nell'aiuto + e - cambiano la dimensione.
+Forms, answers, drawings	Moduli, disegni
+Gas	Gas
+In parts: Display Settings, Fonts	In parti: Imp. visual.
+Liquid	Liquido
+Lists, titles and pop-ups	Elenchi, titoli
+Menus	Menu
+Notes and Working	Note e passaggi
+Question Pages	Pagine di domanda
+Typing Size	Dimens. scrittura
+Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.	Lì Scrivere ha anche LaTeX, e Dimens. scrittura: Piccolo fa stare più calcolo sullo schermo.
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) dipende da y: la regola della catena dà 1/y per dy/dx. L'altro membro si deriva come al solito
 Differentiate implicitly	Derivare implicitamente
 Decides whether it slides first	Decide se scivola prima
@@ -15068,6 +15080,7 @@ Search a List (list)	Cerca in una lista
 Search everywhere	Cerca ovunque
 Search my files for %s	Cerca %s nei miei file
 Search my files for this	Cerca questo nei miei file
+Search on HOME	Cerca su HOME
 Searched 0 to 2π: for more use From, To	Cercato da 0 a 2π: per altro, Da e A
 Secant	Secante
 Second	Secondo
@@ -15463,9 +15476,6 @@ Smooth	Lisce
 Smooth Cursor	Cursore fluido
 Smooth Cursor is off	Cursore fluido disattivato
 Smooth Text	Testo levigato
-Smooth Notes	Note levigate
-Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Note levigate: le note, i risultati in righe e questa guida in caratteri levigati. Lì + e - ne cambiano la grandezza
-Smooth Text: menus, forms, bars and what is typed in smooth letters too	Testo levigato: anche i menu, i moduli, le barre e ciò che si scrive, in caratteri levigati
 Smooth pulley, peg or ring	Carrucola, piolo o anello lisci
 Smooth pulley, peg, ring	Carrucola, piolo, anello lisci
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Sfere lisce: l'impulso è lungo la linea dei centri, quindi cambiano solo le parti %s
@@ -21773,6 +21783,7 @@ modulus = ⑥0÷⑥1 = ⑥2, arg = ⑥3-⑥4 = ⑥5	modulo = ⑥0÷⑥1 = ⑥2, 
 modulus of elasticity	modulo di elasticità
 modulus r = ⑥0, argument θ = ⑥1	modulo r = ⑥0, argomento θ = ⑥1
 molar volume	volume molare
+molar volume of ideal gas RT/p	volume molare del gas ideale RT/p
 moles	moli
 moment about A is larger, so %s is larger.	peso in A è maggiore, quindi %s è maggiore.
 more	altro
@@ -24361,8 +24372,6 @@ The formula for u(n) from u(n+1)	La formula di u(n) da u(n+1)
 What to know, topic by topic	Che cosa sapere, tema per tema
 Motion, Speed	Moto, velocità
 Equilibrium	Equilibrio
-TeX Typing	Scrittura TeX
-TeX Typing (Experimental)	Scrittura TeX (sperimentale)
 Typed maths looks like print.	Le formule sembrano stampate.
 × is shown as a dot.	× appare come un punto.
 Is it worth it?	Conviene?
@@ -24434,3 +24443,25 @@ Loses in year %d: %s	Perde nell'anno %d: %s
 %s: put the 2nd point	%s: mettere il secondo punto
 %s: put the 3rd point	%s: mettere il terzo punto
 Point: put it	Punto: metterlo
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Una variabile normale: trovare un valore, la sua probabilità, la media o la deviazione standard
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	La domanda dà X ~ N(μ, \xe6\x6a\xc2) e chiede una delle quattro
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Trova P(X < 120)
+The mean and the standard deviation from two probabilities	La media e la deviazione standard da due probabilità
+Both are unknown and two facts about X are given	Sono entrambe incognite e si danno due fatti su X
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 e P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Una successione che cresce o cala ogni volta della stessa quantità, e la somma
+The question says arithmetic, or common difference	La domanda dice aritmetica, o differenza comune
+First term 5, difference 3: the sum of 20 terms	Primo termine 5, ragione 3: la somma di 20 termini
+A sequence multiplied by the same number each time, and its sum	Una successione moltiplicata ogni volta per lo stesso numero, e la somma
+The question says geometric, or common ratio	La domanda dice geometrica, o ragione comune
+First term 8, ratio 0.5: the sum to infinity	Primo termine 8, ragione 0.5: la somma infinita
+Arc length and sector area from a radius and an angle in radians	Lunghezza d'arco e area di settore da un raggio e un angolo in radianti
+A sector, an arc or a perimeter is asked about	Si chiede un settore, un arco o un perimetro
+Radius 6, angle 1.2 radians: the arc and the area	Raggio 6, angolo 1.2 radianti: l'arco e l'area
+A drawing of the forces on one body	Un disegno delle forze su un corpo
+Draw and label the forces, or a force diagram	Disegna e nomina le forze, o fai un diagramma delle forze
+A box pulled along a rough floor	Una cassa tirata su un pavimento scabro
+FORMAT: type the example	FORMAT: scrivere l'esempio
+Mass m	Massa m
+Angle of the slope	Angolo del pendio
+Later: System, Display Settings, Fonts	Dopo: Sistema, Schermo, Caratteri

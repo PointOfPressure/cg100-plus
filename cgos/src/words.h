@@ -1,7 +1,7 @@
 /* V210FORMLOOK: the letters of our own full pages (forms, sciences, Practise, drawings). ONE place picks them:
 
    - Casio's smaller letters, set close (osfont.h, os_close_raw): the default;
-   - smooth letters, with System > Display Settings > Smooth Text on (readtext.h; CGFONT.CGP). Then every other word on the screen has them too:
+   - smooth letters, with System > Display Settings > Fonts > Question Pages on Smooth (readtext.h; CGFONT.CGP). The other words of the screen follow their own rows there:
      os_text asks the same switch.
 
    Two sizes: WD_ROW for a title, a row, a value (18 rows high), WD_GREY for what stands beside or under them (16). A layout made with these

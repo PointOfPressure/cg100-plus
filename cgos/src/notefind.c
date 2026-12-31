@@ -12,10 +12,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Formulae's text (tools/sheets.c), for its pages (dblearn.c) too. V210PACK: here, as a search looks into it and is no part */
+/* Formulae's text (cgos/sheets), for its pages (dblearn.c) too. V210PACK: here, as a search looks into it and is no part */
 extern int const sheets_len, sheets_zlen;
 extern uint8_t const sheets_z[];
-char *sheets_text(int *len)                 /* (for the searches too, notefind.c: sheet after sheet, each ends with an empty row) */
+char *sheets_text(int *len)                 /* (for the searches too, notefind.c: sheet after sheet, each ends with a 0) */
 {
     char *t = malloc(sheets_len);
     *len = sheets_len;
@@ -95,11 +95,10 @@ static bool scan(int src)                   /* false: there is no such text */
     for(int c = 0; c < 256; c++) cls[c] = (uint8_t)(two_bytes((uint8_t)c) ? 2 : c > 127 || !letter(c) ? 0 : wd.first >> (c & 31) & 1 ? 3 : 1);
     memset(near, 0, sizeof *marks);
     int n;
-    if(src == NS_SHEETS) cls[0] = 4;        /* (after an end there is what kind of row it is, no word) */
-    for(char const *p = s + (src == NS_SHEETS), *e = s + all_len[src]; p < e; ) {
+    for(char const *p = s, *e = s + all_len[src]; p < e; ) {
         int const c = cls[(uint8_t)*p];
         if(!c) { p++; continue; }
-        if(!(c & 1)) { p += c == 2 || (p + 1 < e && p[1]) ? 2 : 1; continue; }
+        if(!(c & 1)) { p += 2; continue; }
         if(c == 3) for(int j = 0; j < wd.n; j++) if(is_word(p, e, j, &n)) { int const b = (int)(p - s) >> 6 & 1023; near[b >> 5] |= 1u << (b & 31); break; }
         do p++; while(cls[(uint8_t)*p] & 1);
     }
@@ -197,12 +196,14 @@ static void look_sheet(int sheet, int item, int need)
 {
     if(!scan(NS_SHEETS)) return;
     char const *s = text_of(NS_SHEETS);
-    for(; sheet; sheet--) { while(*s) s += strlen(s) + 1; s++; }
+    for(; sheet; sheet--) s += strlen(s) + 1;
     int head = 0, hv = 0, v;
-    for(int line = 0; *s; line++, s += strlen(s) + 1) {
-        char const *e = s + strlen(s);
-        int m = (v = 0, any_near(s, e)) ? line_has(s + 1, e, &v) : 0, both = m;
-        if(*s == '#') { head = m; hv = v; }
+    for(int line = 0; *s; line++, s++) {
+        char const *const at = s, *const e = strchr(s, '\n');       /* (every line ends with one) */
+        s = e;
+        if(*at == '[' || e - at < 3) continue;                      /* (what opens a screen, an empty line) */
+        int m = (v = 0, any_near(at, e)) ? line_has(at, e, &v) : 0, both = m;
+        if(*at == '#') { head = m; hv = v; }
         else {
             /* (under a heading that has them all already, its lines would only say it again) */
             if(!(m & ~head) && bits(head) >= need) continue;
@@ -211,7 +212,7 @@ static void look_sheet(int sheet, int item, int need)
         }
         if(!m || bits(both) < need) continue;
         v += 32 * bits(both);
-        add((note_hit_t){ .id = (int16_t)item, .line = (int16_t)line, .src = NS_SHEETS, .page = true, .score = (uint8_t)(v > 255 ? 255 : v), .s = s + 1, .len = (uint16_t)(e - s - 1) });
+        add((note_hit_t){ .id = (int16_t)item, .line = (int16_t)line, .src = NS_SHEETS, .page = true, .score = (uint8_t)(v > 255 ? 255 : v), .s = at, .len = (uint16_t)(e - at) });
     }
 }
 static void look_all(uint32_t src, int need)
@@ -251,7 +252,7 @@ int note_find(uint32_t src, note_hit_t *out, int max, bool loose)
 
 //--- A line in a row -------------------------------------------------------------------------------------------------------
 
-/* The templates of the sheets and of the sciences (sheet_codes.h, sci.h: fraction, root, power ...) on one line */
+/* The templates of the sciences (sci.h: fraction, root, power ...) on one line */
 static char *o_, *o_end;
 static void out(char const *s, int n) { while(n-- > 0 && o_ < o_end) *o_++ = *s++; }
 static char const *maths(char const *s, char const *e);
@@ -302,13 +303,52 @@ static void signs(char const *s, char const *e)
         else out(s, 1);
     }
 }
+/* V210SHEETS: a line of a sheet as it is typed ($$S_n=1/2*n(a+l)$$) in a row's plain letters: Sₙ=1/2n(a+l) */
+static int plain_maths(char const *s, char const *e, char *u, int size)
+{
+    static char const low[] = "0123456789n+-", sub[] = "\x80\x81\x82\x83\x84\x85\x86\x87\x88\x89\x99\x8a\x8b";
+    int n = 0;
+    bool lowered = false, lim = false, in = false;
+    while(s < e && (*s == '#' || *s == ' ')) s++;
+    bool const row = s < e && *s == '|';                /* (of a table) */
+    for(int left; (left = (int)(e - s)) > 0 && n < size - 8; s++) {
+        if(*s == '$' || *s == '"') { in ^= *s == '$' && s[1] != '$'; continue; }
+        if(in && left > 3 && n && u[n - 1] > ' ' && u[n - 1] != '(' && (!memcmp(s, "sin", 3) || !memcmp(s, "cos", 3) || !memcmp(s, "tan", 3))) { u[n++] = ' '; memcpy(u + n, s, 3); n += 3; s += 2; continue; }      /* 2bc cos(A) */
+        if(*s == '\n') { u[n++] = ' '; continue; }
+        if(*s == '\\' && left > 1) { u[n++] = *++s; continue; }
+        if(*s == '|' && row) { if(n && left > 1) n += sprintf(u + n, "  "); continue; }
+        if(*s == '*') { if(left > 1 && s[1] == 'd') u[n++] = ' '; continue; }
+        if(left > 7 && !memcmp(s, "col(", 4)) { u[n++] = s[4]; u[n++] = 'C'; u[n++] = s[6]; s += 7; continue; }
+        if(left > 5 && !memcmp(s, "vec(", 4)) { u[n++] = s[4]; s += 5; continue; }
+        if(left > 4 && !memcmp(s, "lim(", 4)) { lim = true; n += sprintf(u + n, "lim "); while(s < e && *s != ',') s++; continue; }
+        if(left > 4 && !memcmp(s, "\xe2\x88\xab_", 4)) {      /* an integral: without its ends */
+            memcpy(u + n, s, 3);
+            n += 3;
+            while(s < e && *s != ' ') s++;
+            continue;
+        }
+        if(*s == '^' && left > 2 && s[1] >= '0' && s[1] <= '9') {
+            int const d = *++s - '0';
+            n += d == 2 || d == 3 ? sprintf(u + n, "\xc2%c", 0xb0 + d) : sprintf(u + n, "\xe2\x81%c", 0xb0 + d);
+            continue;
+        }
+        bool const one = *s == '_';
+        if(one && left > 2 && *++s == '(') { lowered = true; continue; }
+        if(lowered && *s == ')') { lowered = false; continue; }
+        char const *const c = one || lowered ? strchr(low, *s) : NULL;
+        if(c && *c) n += sprintf(u + n, "\xe2\x82%c", sub[c - low]);
+        else u[n++] = *s;
+    }
+    if(lim && n && u[n - 1] == ')') n--;
+    return n;
+}
 int note_line(note_hit_t const *h, char *to, int size, int room)
 {
     #define DOTS_ "\xe5\x94"
     char t[420], u[200];
     char const *s = h->s, *e = h->s + h->len;
     char own[420];
-    if(lang_cur && h->src < NS_TOPIC && h->len < sizeof own) {   /* V200LANGTEXT: the line as its page has it; what was searched is the English */
+    if(lang_cur && h->src < NS_SHEETS && h->len < sizeof own) {   /* V200LANGTEXT: the line as its page has it; what was searched is the English */
         memcpy(own, s, h->len);
         own[h->len] = 0;
         s = TR(own);
@@ -321,6 +361,11 @@ int note_line(note_hit_t const *h, char *to, int size, int room)
         int k = 0;
         for(; s < e && k < (int)sizeof u - 1; s++) if(*s != '$' && *s != '*') u[k++] = *s;
         cudb_text(u, k, t, sizeof t);
+        o_ = t + strlen(t);
+    }
+    else if(h->src == NS_SHEETS) {
+        if(s < e && e[-1] == ':' && e[1] == '$' && e[2] == '$') e = strchr(e + 1, '\n');         /* (what it says is the formula under it) */
+        cudb_text(u, plain_maths(s, e, u, sizeof u), t, sizeof t);
         o_ = t + strlen(t);
     }
     else if(h->src == NS_CS) signs(s, e);

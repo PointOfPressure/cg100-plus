@@ -118,6 +118,7 @@ int theme_present(uint16_t *fb);
 void theme_present_in(uint16_t *fb, int y0, int y1, int x0, int x1);
 bool theme_make_ready(void);        /* V200SNAP: the frame mapped, not sent; and sent, with one transfer (calculator) */
 void theme_show_ready(void);
+int theme_lend(void *block[2], bool live);
 uint16_t const *theme_ready_frame(void);    /* that frame (after theme_make_ready() said true) */
 void theme_show_last(void);
 /* ... rows y0..y1 mapped again at the next theme_present (sent another way) */

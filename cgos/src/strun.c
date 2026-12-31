@@ -26,7 +26,6 @@ show_mark_t *show_mark;
 /* The settings of a new CG100+, but nothing that moves or fades by the clock, and what the calculator is set to left out */
 void st_settings(void)
 {
-    set_v[SI_SEARCHES] = 3;             /* (HOME's "[CATALOG]: Search" has gone) */
     settings_fresh = false;             /* (lang_start and country_start take the calculator's for a new CG100+) */
     set_v[SI_LANG] = 2 + LANG_EN;
     set_v[SI_REGION] = 2 + CTRY_UK;
@@ -64,7 +63,7 @@ _Static_assert(XS_N < 0xff, "show_types");
 
 /* what a lesson has of the student's: how it looks and in which language. Region, angle and the like are a new CG100+'s, or the keys would do
    something else */
-static uint8_t const looks[] = { SI_THEME, SI_LANG, SI_LARGETEXT, SI_GRAPHCOL, SI_LINES, SI_SMOOTHTEXT, SI_SMOOTHALL, SI_TEXTSIZE, SI_REGION };
+static uint8_t const looks[] = { SI_THEME, SI_LANG, SI_LARGETEXT, SI_GRAPHCOL, SI_LINES, SI_SMOOTHTEXT, SI_SMOOTHALL, SI_FONTBAR, SI_FONTFORM, SI_TEXTYPE, SI_TYPESIZE, SI_TEXTSIZE, SI_REGION };
 _Static_assert(sizeof looks < sizeof show_mark->look, "look");
 void show_look(void)
 {

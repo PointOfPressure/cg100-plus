@@ -11,6 +11,7 @@
 #include "theme.h"
 #include "settings.h"
 #include "lang.h"
+#include "readtext.h"
 #include "mytheme.h"
 #include <math.h>
 #include <stdio.h>
@@ -271,16 +272,17 @@ static void sample(int x, int y)
     txt(x + 6, y + 45, OSF_SMALL, raw_c(p->sel_ink), "Selected");
     txt(x + 6, y + 60, OSF_SMALL, raw_c(p->ink), "x+y=5");
     txt(x + 6, y + 74, OSF_SMALL, raw_c(p->muted), "Hint");
-    box(x + 68, y + 24, 66, 64, p->ink);
-    box(x + 70, y + 26, 62, 60, p->bg);
-    txt(x + 74, y + 29, OSF_SMALL, raw_c(p->ink), "Menu");
-    box(x + 72, y + 43, 58, 14, p->sel);
-    txt(x + 76, y + 45, OSF_SMALL, raw_c(p->sel_ink), "Edit");
-    txt(x + 76, y + 60, OSF_SMALL, raw_c(p->ink), lang_fit("Delete", OSF_SMALL, 52));
+    int const q = rt_words(OSF_SMALL) ? 10 : 0;         /* (V210FONTS: smooth words are wider) */
+    box(x + 68 - q, y + 24, 66 + q, 64, p->ink);
+    box(x + 70 - q, y + 26, 62 + q, 60, p->bg);
+    txt(x + 74 - q, y + 29, OSF_SMALL, raw_c(p->ink), "Menu");
+    box(x + 72 - q, y + 43, 58 + q, 14, p->sel);
+    txt(x + 76 - q, y + 45, OSF_SMALL, raw_c(p->sel_ink), "Edit");
+    txt(x + 76 - q, y + 60, OSF_SMALL, raw_c(p->ink), lang_fit("Delete", OSF_SMALL, 52 + q));
     box(x, y + SH - 14, SW, 14, b2);
     bool lit = theme_contrast(p->sel, b2) > theme_contrast(p->bg, b2);      /* (theme_set's active tab) */
     box(x + 4, y + SH - 14, 44, 12, lit ? p->sel : p->bg);
-    txt(x + 14, y + SH - 13, OSF_SMALL, raw_c(lit ? p->sel_ink : p->ink), "Tab");
+    txt(x + (q ? 7 : 14), y + SH - 13, OSF_SMALL, raw_c(lit ? p->sel_ink : p->ink), "Tab");
     txt(x + 64, y + SH - 13, OSF_SMALL, raw_c(i2), "Tab");
     raw(x, y, SW, SH);
 }

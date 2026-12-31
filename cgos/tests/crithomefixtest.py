@@ -83,14 +83,17 @@ for p in SYS:
     for r in walk(go):
         if (p, r) in EXCEPT: continue
         if p == 'Battery Settings' and 'batteries' in r: continue       # (the kind chosen)
+        if r == 'Fonts': jobs.append((r, r, 'All')); continue           # (V210FONTS: search opens the page itself)
         if r != 'Backlight Level': jobs.append((r, p, r))
 check('search BACKLIGHT LEVEL: its row is first, OK is its own screen', first(run(typed('backlight level'))[1]) == 'Backlight Level'
       and (pic(run(typed('backlight level') + ' OK')[0]) == pic(run('TAN' + ' DOWN' * SYS.index('Display Settings') + ' OK OK')[0])).all())
+FONTS = ('Menus', 'Question Pages', 'Notes and Working', 'Typing', 'Typing Size')      # (All: a word of every list; Top Bar: Display Settings' own row of that name is first)
 def sub(page, row): return 'TAN' + ' DOWN' * SYS.index(page) + ' OK' + ' DOWN' * walk('TAN' + ' DOWN' * SYS.index(page) + ' OK').index(row) + ' OK'
-for page, row in (('Display Settings', 'Cursor'), ('Display Settings', 'Power-off')):
+for page, row in (('Display Settings', 'Cursor'), ('Display Settings', 'Power-off'), ('Display Settings', 'Fonts')):
     t = title(run(sub(page, row))[1])
     n = len(jobs)
     for r in walk(sub(page, row)):
+        if t == 'Fonts' and r not in FONTS: continue            # (what stands under the rows: an example)
         if (t, r) not in EXCEPT: jobs.append((r, t, r))
     check('%s > %s has rows' % (page, row), len(jobs) > n, t)
 check('search NEW THEME: its row is first, OK opens Theme with it lit', first(run(typed('new theme'))[1]) == 'New Theme'
@@ -103,7 +106,7 @@ for r in LINK: jobs.append((ALIAS.get(r, r), 'Link', r))
 OWN = {'Welcome Tour': 'Welcome to CG100+', 'My Subjects': 'My Subjects', 'Shortcut Keys': 'Shortcut Keys'}     # these rows' own pages, at once
 def one(job):
     word, page, row = job
-    ks = typed({'TeX Typing (Experimental)': 'tex typing'}.get(word, word).replace('-', ' '))      # (V210TEXIN: nobody types the bracket; "experimental" brings texpand() up)
+    ks = typed(word.replace('-', ' '))      # (V210TEXIN: nobody types the bracket; "experimental" brings texpand() up)
     a, b = run(ks)[1], run(ks + ' OK')
     return job, first(a), title(b[1]), lit(*b), b[1]
 for (word, page, row), f, t, l, log in pool.map(one, jobs):

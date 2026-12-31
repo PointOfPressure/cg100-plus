@@ -245,6 +245,7 @@ static void draw(void)
     mem_status();
     if(held[0]) {
         char const *t = held_move ? "Move" : "Copy";
+        FONT_PLACE(FP_BAR);
         os_text(FR_X + at_right(376) - os_text_width(OSF_MENU, t), FR_Y + 3, OSF_MENU, OS_WHITE, t);
     }
     os_text(FR_X, FR_Y + 24, OSF_MATH, BLUE, "SMEM");

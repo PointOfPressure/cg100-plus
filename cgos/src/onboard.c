@@ -28,6 +28,8 @@
 #include "oshook.h"
 #include "onboard.h"
 #include "usblink.h"
+#include "words.h"
+#include "lang.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -39,8 +41,9 @@ extern bopti_image_t img_sys_status;
 #define PITCH  22
 #define TAB_X  118                      /* the second column of a key row ('\t') */
 #define FOOT_Y (at_bottom(194))
-#define NPAGES 7
+#define NPAGES (7 + NEW_DAILY)
 enum { PG_SUBJ = NPAGES - 2, PG_CHOICES };      /* the subjects, then the settings */
+enum { PG_TEXT = NEW_DAILY ? PG_SUBJ - 1 : -2 };        /* V210LOOKALL: whose letters, before the subjects */
 static enum { AL_NO, AL_SUBJ, AL_NEW } alone;   /* only one page: the subjects, or the settings as what is new */
 static bool asks;                       /* the subjects' page is in this tour */
 static int beside(int p, int d) { p += d; return p == PG_SUBJ && !asks ? p + d : p; }     /* the page after (1) or before (-1) */
@@ -180,8 +183,40 @@ void onb_group_keys(void) { foot("[BACK] Back", alone ? "Done [HOME]" : "Start [
 
 static char const *const titles[NPAGES] = {
     "Welcome to CG100+", "Keys that matter", "Solve a Question", "Also new in 2.0.0",
-    "Casio's own screens", "What do you study?", "Make it yours",
+    "Casio's own screens",
+#if NEW_DAILY
+    "Text",
+#endif
+    "What do you study?", "Make it yours",
 };
+
+/* V210LOOKALL: the two choices, each a little form in its own letters; the one in use is framed. UP, DOWN: all of CG100+ takes it at once */
+static void text_choice(int k, int y)
+{
+    static char const *const name[2] = { "Casio", "Smooth" };
+    bool const on = set_v[SI_SMOOTHALL] == k;
+    int const x0 = FR_X + 96, x1 = FR_X + FR_W - 24, y0 = FR_Y + y, y1 = y0 + 57;
+    uint8_t const was = set_v[SI_FONTFORM], all = set_v[SI_SMOOTHALL];
+    os_text_raw(FR_X + 12, y0 + 20, OSF_MENU, on ? BLUE : OS_BLACK, name[k]);
+    for(int t = 0; t < (on ? 2 : 1); t++) {
+        uint16_t const c = on ? BLUE : GREY;
+        drect(x0 - t, y0 - t, x1 + t, y0 - t, c); drect(x0 - t, y1 + t, x1 + t, y1 + t, c);
+        drect(x0 - t, y0 - t, x0 - t, y1 + t, c); drect(x1 + t, y0 - t, x1 + t, y1 + t, c);
+    }
+    set_v[SI_FONTFORM] = set_v[SI_SMOOTHALL] = (uint8_t)k;
+    {
+        FONT_PLACE(FP_FORM);
+        static char const *const row[3][2] = { { "Mass m", "5 kg" }, { "Angle of the slope", "30\x9c" }, { "Friction F", "finds it" } };
+        drect(x0 + 2, y0 + 2, x1 - 2, y0 + 19, OS_BLACK);
+        for(int i = 0; i < 3; i++) {
+            int const ry = y + 2 + 18 * i;
+            wd_text(96 + 8, ry, WD_ROW, i ? OS_BLACK : OS_WHITE, row[i][0]);
+            wd_right(FR_W - 33, ry, i == 2 ? WD_GREY : WD_ROW, i == 2 ? GREY : i ? OS_BLACK : OS_WHITE, TR(row[i][1]));
+        }
+    }
+    set_v[SI_FONTFORM] = was;
+    set_v[SI_SMOOTHALL] = all;
+}
 
 static void draw(void)
 {
@@ -232,6 +267,13 @@ static void draw(void)
     case PG_SUBJ:
         subject_rows(47);
         break;
+#if NEW_DAILY
+    case PG_TEXT:
+        text_choice(0, 47);
+        text_choice(1, 110);
+        os_text(FR_X + 8, FR_Y + 171, OSF_NARROW, GREY, "Later: System, Display Settings, Fonts");
+        break;
+#endif
     case PG_CHOICES:
         draw_choices();
         break;
@@ -320,6 +362,13 @@ static bool run(void)
             continue;
         }
         if(page == PG_SUBJ && subject_key(k, draw_behind)) continue;
+        if(page == PG_TEXT && (k == K_UP || k == K_DOWN)) {
+            uint8_t const v = k == K_DOWN;
+            set_v[SI_SMOOTHALL] = set_v[SI_FONTBAR] = set_v[SI_FONTFORM] = set_v[SI_SMOOTHTEXT] = v;      /* (Fonts > All) */
+            set_v[SI_TEXTYPE] = (uint8_t)(2 * v);
+            calc_save_settings();
+            continue;
+        }
         if(alone == AL_SUBJ && k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         bool const on = k == K_RIGHT || k == K_OK || k == K_EXE;
         if(page == PG_SUBJ && on) subject_answered();

@@ -46,8 +46,18 @@ bool anim_glides(void);                             /* Selector Animation: the l
 void anim_forget(void);                             /* what the panel shows is not the last frame any more */
 void anim_free(void);                               /* the kept frame's memory given back (an off, a big calculation) */
 int anim_held(void);                                /* bytes that anim_give would give back */
+/* V210ANIMMEM: a switch that is on works: what memory took comes back by itself */
+bool anim_due(void);                                /* the kept frame was given back, and nobody has looked for room since the last frame */
+void anim_again(void);                              /* a quiet moment: it is taken again, idle parts closed for it, and the frame on the panel kept */
+void anim_shown(uint16_t const *f);                 /* f is on the panel, sent past the frames (ON): kept, if there is a place for it */
+/* the power-off draws in the two pictures (blocks of physical memory, ANIM_BLOCK bytes), and nobody gets them meanwhile. How many there are */
+enum { ANIM_BLOCK = 396 * 224 * 2 + 32 };
+int anim_lend(void *block[2]);
+void anim_lent_back(void);
+void anim_wakes(void);                              /* ON, before the first frame: a place for it is looked for, the power-off's picture if there is no other */
+void anim_first_gone(void);                         /* the power-off takes its first picture back, if the kept frame was in it */
 bool anim_at_home(void);                            /* HOME has been drawn for this frame */
-bool anim_give(void);                               /* ... to a part that finds no memory: no steps until HOME. false: nothing given */
+bool anim_give(void);                               /* ... to a part that finds no memory: the step's picture first, then the kept frame. false: nothing given */
 
 /* the display's (theme.c; the simulator's in sim.c). A box of the panel, its rows' pixels in order */
 void anim_begin(int x0, int y0, int x1, int y1);
@@ -64,7 +74,8 @@ int anim_step_held(void);                           /* bytes */
 void anim_note(int x0, int y, int n, uint16_t const *px);   /* pixels that went to the panel past anim_begin */
 /* ... and what animstep.c needs of the panel: the memory for a step's picture (NULL: none), its rows sent (y and rows: whole fours), a box sent
    as it is written */
-uint16_t *pan_alloc(void);
+uint16_t *pan_alloc(bool idle);                     /* idle: idle parts may be closed for it */
+void *pan_block(void);                              /* ... as the heap gave it */
 void pan_free(uint16_t *step);
 void pan_wait(void);
 void pan_rows(uint16_t const *step, int y, int rows);
