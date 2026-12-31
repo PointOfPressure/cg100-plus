@@ -129,7 +129,7 @@ v103theme2test 663 663
 v110tracetest 159 159
 v110slidertest 108 108
 v110implicittest 80 80
-v110learntest 121 121
+v110learntest 124 124
 v103powertest 43 43
 v110searchtest 368 368
 v110dailytest 81 81
@@ -337,3 +337,4 @@ v210texinemutest 21 21
 v210formlooktest 5594 5594
 v210animmemtest 349 349
 v210searchicontest 156 156
+v210sheetstest 355 355

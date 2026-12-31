@@ -3,7 +3,7 @@
     tests/v110edexceltest.py [-v] [--update]      (--update: v110edexcel_pages.txt and v110edexcel_frames/)
 1. setting    Calculate > SETTINGS > Exam Board: AQA first and by default, saved, found by its name; none with the extras off
 2. tour       "What do you study?" (My Subjects): A-level Maths is ticked with AQA, its list takes Edexcel, kept in CG100P.CFG
-3. booklet    Edexcel's booklet page: the packed text is tools/sheets.c's, every piece drawn as pinned, and by hand against
+3. booklet    Edexcel's booklet page: the packed text is cgos/sheets's, every line drawn as pinned, and by hand against
               Pearson's booklet (Issue 1, July 2017, pages 5-8); Must Know and GCSE are AQA's text (same content)
 4. tables     every value of the four statistical tables, read off the screen, against the printed ones
               (v110edexcel_tables.txt)
@@ -13,6 +13,7 @@
 8. frames     the new screens, pixel for pixel
 Prints 'passed N of M'."""
 import os, re, struct, subprocess, sys, tempfile
+import sheetpage
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -77,7 +78,7 @@ def run(ks, board=1, **env):
             m = re.match(r'(TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', l)
             if m: cur.append((int(m[2]), int(m[3]), decode(m[4])))
     frames.append(cur)
-    return {'rc': p.returncode, 'frame': p.stdout, 'frames': frames, 'last': frames[-1], 'texts': [t for x, y, t in frames[-1]], 'work': work}
+    return {'log': log, 'rc': p.returncode, 'frame': p.stdout, 'frames': frames, 'last': frames[-1], 'texts': [t for x, y, t in frames[-1]], 'work': work}
 def par(f, xs):
     with ThreadPoolExecutor(max(2, (os.cpu_count() or 4) // 2)) as ex: return list(ex.map(f, xs))
 def joined(r): return ' | '.join(r['texts'])
@@ -136,7 +137,7 @@ import mksheets, zlib
 packed = open('../src/sheets_packed.c').read()
 z = bytes(int(x) for x in packed[packed.index('= {') + 3:packed.index('};')].split(','))
 raw = mksheets.raw()
-check('sheets_packed.c is tools/sheets.c (python3 tools/mksheets.py)', zlib.decompress(z) == raw)
+check('sheets_packed.c is cgos/sheets (python3 tools/mksheets.py)', zlib.decompress(z) == raw)
 DB = dict(SIM_APP='db')
 FORM = 'DOWN DOWN DOWN EXE'          # (the sciences are below it)
 words = lambda r: [t for t in r['texts'] if not t.isdigit()]         # (without the rows' numbers)
@@ -145,40 +146,38 @@ check('Formulae with Edexcel', words(r)[-9:] == ['Formulae: Edexcel', '[CATALOG]
 r = run(FORM, 0, **DB)
 check('Formulae with AQA', words(r)[-7:] == ['Formulae', '[CATALOG]: Search', 'A-level: Booklet', 'A-level: Must Know', 'GCSE: Formulae', 'Unit Circle', 'Exact Values'], r['texts'])
 def pieces(keys, board):
-    r = run(keys + ' DOWN' * 110, board, **DB)
-    out = []
-    for f in r['frames'][len(keys.split()):]:
-        for x, y, t in f:
-            if t not in out: out.append(t)
-    return out
+    """(V210SHEETS: the notes page draws it) every line of words and every formula of the page, in order, each once: sheetpage.py"""
+    return sheetpage.walked(run(keys + ' DOWN' * 200, board, SIM_COST='1', **DB)['log'].split('\n'), 200)[1]
 book = pieces(FORM + ' EXE', 1)
 PAGES = 'v110edexcel_pages.txt'
 if UPDATE: open(PAGES, 'w').write('\n'.join(book) + '\n')
 check('booklet: every piece as pinned (%s)' % PAGES, os.path.exists(PAGES) and open(PAGES).read() == '\n'.join(book) + '\n')
 HAND = [        # Pearson's booklet, the page each is on
-    ('p5 sphere, cone', 'Surface area of sphere=4πr', 'Area of curved surface of cone', '=πr×slant height'),
-    ('p5 arithmetic series', 'n(a+l)=', 'n[2a+(n-1)d]'),
-    ('p5 binomial series', '(n(n-1))÷(1×2)', '(n(n-1)…(n-r+1))÷(1×2×…×r)', '<1, ', 'n real'),
-    ('p5 change of base', '(a)', '(x)', 'Logarithms and exponentials'),
-    ('p5 geometric series', '(a(1-r^(n)))÷(1-r)', '(a)÷(1-r)'),
-    ('p6 A±B', 'sin(A±B)=sin A cos B±cos A sin B', 'cos(A±B)=cos A cos B∓sin A sin B', '(tan A±tan B)÷(1∓tan A tan B)'),
-    ('p6 sums to products', 'sin A+sin B=2sin ', 'sin A-sin B=2cos ', 'cos A+cos B=2cos ', 'cos A-cos B=-2sin ', '(A+B)÷(2)', '(A-B)÷(2)'),
-    ('p6 small angles', '(θ²)÷(2)', 'where θ is measured in radians'),
-    ('p6 first principles', '(f(x+h)-f(x))÷(h)'),
-    ('p6 derivatives', 'k sec', 'k sec kx tan kx', '-k cosec', '-k cosec kx cot kx', "(f'(x)g(x)-f(x)g'(x))÷((g(x))²)"),
-    ('p7 integrals', 'tan kx', 'sec kx', 'sin kx', 'cosec kx+cot kx', 'sec kx+tan kx', '(1)÷(k)', '(1)÷(4)'),
-    ('p7 numerical methods', 'The trapezium rule:', '(b-a)÷(n)', "(f(xₙ))÷(f'(xₙ))"),
+    ('p5 sphere, cone', 'Surface area of sphere=4πr²', 'Area of curved surface of cone', '=πr×slant height'),
+    ('p5 arithmetic series', 'S(n)=(1)÷(2)n(a+l)=(1)÷(2)n[2a+(n-1)d]'),
+    ('p5 binomial series', '=1+nx+(n(n-1))÷(1×2)x²', '(n(n-1)...(n-r+1))÷(1×2×...×r)x^(r)', '|x|<1', 'T real', '([[n][r]])=nCr=(n!)÷(r!(n-r)!)'),
+    ('p5 change of base', 'Logarithms and exponentials', 'log(a)(x)=(log(b)(x))÷(log(b)(a))', 'e^(xln(a))=a^(x)'),
+    ('p5 geometric series', 'S(n)=(a(1-r^(n)))÷(1-r)', 'S(∞)=(a)÷(1-r)', '|r|<1'),
+    ('p6 A±B', 'sin(A±B)=sin(A)cos(B)', '±cos(A)sin(B)', 'cos(A±B)=cos(A)cos(B)', '∓sin(A)sin(B)', '(tan(A)±tan(B))÷(1∓tan(A)tan(B))'),
+    ('p6 sums to products', 'sin(A)+sin(B)=2sin((A+B)÷(2))cos((A-B)÷(2))', 'sin(A)-sin(B)=2cos((A+B)÷(2))sin((A-B)÷(2))',
+     'cos(A)+cos(B)=2cos((A+B)÷(2))cos((A-B)÷(2))', 'cos(A)-cos(B)=-2sin((A+B)÷(2))sin((A-B)÷(2))'),
+    ('p6 small angles', 'cos(θ)≈1-(θ²)÷(2)', 'is measured in radians'),
+    ('p6 first principles', "f'(x)=(h→0)(f(x+h)-f(x))÷(h)"),
+    ('p6 derivatives', 'M ksec²(kx)', 'M ksec(kx)tan(kx)', 'M -kcosec²(kx)', 'M -kcosec(kx)cot(kx)', "(f'(x)g(x)-f(x)g'(x))÷((g(x))²)"),
+    ('p7 integrals', '(1)÷(k)tan(kx)', '(1)÷(k)ln|sec(kx)|', '(1)÷(k)ln|sin(kx)|', '-(1)÷(k)ln|cosec(kx)+cot(kx)|', '(1)÷(k)ln|tan((1)÷(2)kx)|', '(1)÷(k)ln|sec(kx)+tan(kx)|',
+     '(1)÷(k)ln|tan((1)÷(2)kx+(1)÷(4)π)|', '∫u(dv)÷(dx)dx=uv-∫v(du)÷(dx)dx'),
+    ('p7 numerical methods', 'The trapezium rule:', '∫[a,b]ydx≈(1)÷(2)h{(y(0)+y(n))', '+2(y(1)+y(2)+...+y(n-1))}', 'h=(b-a)÷(n)', "x(n+1)=x(n)-(f(x(n)))÷(f'(x(n)))"),
     ('p7 probability', "P(A')=1-P(A)", 'P(A∪B)=P(A)+P(B)-P(A∩B)', 'P(A∩B)=P(A)P(B|A)', "(P(B|A)P(A))÷(P(B|A)P(A)+P(B|A')P(A'))",
-     'For independent events A and B:', 'P(B|A)=P(B), P(A|B)=P(A)', 'P(A∩B)=P(A)P(B)'),
-    ('p8 standard deviation', 'Interquartile range=IQR=Q₃-Q₁', '((Σx)²)÷(n)', '(Sxx)÷(n)'),
-    ('p8 distributions', 'Binomial B(n, p):', 'Mean np, variance np(1-p)', ' ~ N(0, 1)'),
-    ('p8 kinematics', 'v=u+at', 's=ut+', 's=vt-', '+2as', '(u+v)t'),
+     'For independent events', 'P(B|A)=P(B)', 'P(A|B)=P(A)', 'P(A∩B)=P(A)P(B)'),
+    ('p8 standard deviation', 'Interquartile range=IQR=Q(3)-Q(1)', 'S(xx)=Sum(x-(x))²=Sumx²-((Sumx)²)÷(n)', '√((S(xx))÷(n)) or √((Sumx²)÷(n)-(x)²)'),
+    ('p8 distributions', 'T Binomial', 'B(n, p)', 'P(X=x)=([[n][x]])p^(x)(1-p)^(n-x)', 'M np', 'np(1-p)', '((x)-μ)÷((σ)÷(√(n)))~N(0, 1)'),
+    ('p8 kinematics', 'v=u+at', 's=ut+(1)÷(2)at²', 's=vt-(1)÷(2)at²', 'v²=u²+2as', 's=(1)÷(2)(u+v)t'),
 ]
 for h in HAND: check('booklet ' + h[0], all(any(s in p for p in book) for s in h[1:]), [s for s in h[1:] if not any(s in p for p in book)])
 for i, n in ((1, 'Must Know'), (2, 'GCSE')):
     k = FORM + ' DOWN' * i + ' EXE'
     e, q = pieces(k, 1), pieces(k, 0)
-    check(n + ': the header names Edexcel, the rest is the shared text', e[0] != q[0] and 'Edexcel' in e[0] and e[1:] == q[1:], (e[0], q[0]))
+    check(n + ': the header names Edexcel, the rest is the shared text', e[0] != q[0] and 'Edexcel' in e[0] and [l.replace('Edexcel: ', 'A-level: ') for l in e[1:]] == q[1:], (e[0], q[0]))        # (its table's heading goes up beside the name)
 
 #--- 4. the tables --------------------------------------------------------------------------------------------------
 want = {'B': {}, 'N': [], 'R': {}, 'D': []}
@@ -222,8 +221,13 @@ for f in r['frames'][-21:]:
 check('random numbers: all 20 rows of 20', got == want['D'], (len(got), got[:1]))
 r = run(['HOME', 'CATALOG'] + word('percentage points') + ['EXE'], 1)
 check('HOME search PERCENTAGE POINTS opens the tables', 'Statistical Tables' in r['texts'], joined(r))
-r = run(FORM + ' EXE' + ' RIGHT' * 14 + ' EXE BACK', 1, **DB)
-check('a table opened from the booklet, BACK: the booklet, where it was', 'Statistical tables' in r['texts'], joined(r))
+TABLES = ['Binomial Cumulative', 'Percentage Points', 'Correlation (PMCC)', 'Random Numbers']
+def linked(k):
+    r = run(FORM + ' EXE' + ' DOWN' * k + ' EXE BACK', 1, SIM_COST='1', **DB)
+    h = [l.split()[-1] for l in r['log'].split('\n') if l.startswith('COST ')]
+    return next((t for x, y, t in r['frames'][-2] if y < 20 and t in TABLES), None), h[-1] == h[-3]
+opened = [x for x in par(linked, range(60, 120)) if x[0]]
+check('the four tables open from the booklet, BACK: the booklet, where it was', {t for t, _ in opened} == set(TABLES) and all(b for _, b in opened), opened)
 
 #--- 5. the words ----------------------------------------------------------------------------------------------------
 def all_text(keys, board, **env): return ' '.join(t for f in run(keys, board, **env)['frames'] for x, y, t in f)
@@ -306,7 +310,7 @@ check('AQA chosen is the default: %d question screens the same' % len(KEYS), all
 
 #--- 8. the frames ------------------------------------------------------------------------------------------------------
 FR = 'v110edexcel_frames'
-SHOTS = [('list', FORM, DB), ('booklet', FORM + ' EXE', DB), ('integrals', FORM + ' EXE' + ' RIGHT' * 10 + ' DOWN DOWN DOWN DOWN', DB), ('bayes', FORM + ' EXE' + ' RIGHT' * 12 + ' DOWN DOWN DOWN', DB),
+SHOTS = [('list', FORM, DB), ('booklet', FORM + ' EXE', DB), ('integrals', FORM + ' EXE' + ' RIGHT' * 15, DB), ('bayes', FORM + ' EXE' + ' RIGHT' * 18, DB),
          ('know', FORM + ' DOWN EXE', DB), ('gcse', FORM + ' DOWN DOWN EXE', DB), ('tables', TAB, DB), ('binomial', TAB + ' EXE', DB), ('binomial50', TAB + ' EXE' + ' LEFT' * 11 + ' UP', DB),
          ('normal', TAB + ' DOWN EXE', DB), ('pmcc', TAB + ' DOWN DOWN EXE', DB), ('random', TAB + ' UP EXE', DB),
          ('binomial_full', TAB + ' EXE', dict(DB, SIM_FULL='1')), ('pmcc_theme', TAB + ' DOWN DOWN EXE', dict(DB, SIM_THEME='2')),

@@ -1,198 +1,295 @@
-== book 44 rows
+== book 76 screens
 T A-level: Booklet
 T Binomial expansion
-T (a+b)^(n)=a^(n)+nC1 a^(n-1)b+nC2 a^(n-2)båÂ+å\x94
-T (a+b)^(n)=a^(n)+nC1 a^(n-1)b+nC2 a^(n-2)båÂ+å\x94+nCr a^(n-r)b^(r)+å\x94+b^(n) for n=1, 2, 3, å\x94
-T +nCr a^(n-r)b^(r)+å\x94+b^(n) for n=1, 2, 3, å\x94
-T nCr=(n!)¹(r!(n-r)!)
-T (1+x)^(n)=1+nx+(n(n-1))¹(2!)xåÂ+å\x94
-T (1+x)^(n)=1+nx+(n(n-1))¹(2!)xåÂ+å\x94+(n(n-1)å\x94(n-r+1))¹(r!)x^(r)+å\x94 for (x)<1, n rational
-T +(n(n-1)å\x94(n-r+1))¹(r!)x^(r)+å\x94 for (x)<1,
-T n rational
+M (a+b)^(n)=a^(n)+([[n][1]])a^(n-1)b+([[n][2]])a^(n-2)bÂ²+...
+M +([[n][r]])a^(n-r)b^(r)+...+b^(n)
+T for
+M n=1
+T , 2, 3, â€¦
+M ([[n][r]])=nCr=(n!)Ã·(r!(n-r)!)
+M (1+x)^(n)=1+nx+(n(n-1))Ã·(2!)xÂ²+...
+M +(n(n-1)...(n-r+1))Ã·(r!)x^(r)+...
+M |x|<1
+T ,
+M n
+T rational
+T Binomial Expansion
 T Arithmetic series
-T SåŞ=(1)¹(2)n(a+l)=(1)¹(2)n(2a+(n-1)d)
+M S(n)=(1)Ã·(2)n(a+l)=(1)Ã·(2)n(2a+(n-1)d)
+T Arithmetic Series
 T Geometric series
-T SåŞ=(a(1-r^(n)))¹(1-r)
-T S\x7fS=(a)¹(1-r) for (r)<1
+M S(n)=(a(1-r^(n)))Ã·(1-r)
+M S(âˆ)=(a)Ã·(1-r)
+M |r|<1
+T Geometric Series
 T Trigonometry: small angles
-T For small angle æG, measured in radians:
-T sin æGæ±æG,  cos æGæ±1-(æGåÂ)¹(2),  tan æGæ±æG
+T For small angle
+M Î¸
+T , measured in radians:
+M sin(Î¸)â‰ˆÎ¸
+M cos(Î¸)â‰ˆ1-(Î¸Â²)Ã·(2)
+M tan(Î¸)â‰ˆÎ¸
 T Trigonometric identities
-T sin(Aå¾B)=sin A cos Bå¾cos A sin B
-T cos(Aå¾B)=cos A cos Bå¿sin A sin B
-T tan(Aå¾B)=(tan Aå¾tan B)¹(1å¿tan A tan B)
-T for Aå¾B\x11(k+(1)¹(2))æO
+M sin(AÂ±B)=sin(A)cos(B)Â±cos(A)sin(B)
+M cos(AÂ±B)=cos(A)cos(B)âˆ“sin(A)sin(B)
+M tan(AÂ±B)=(tan(A)Â±tan(B))Ã·(1âˆ“tan(A)tan(B))
+M for AÂ±Bâ‰ (k+(1)Ã·(2))Ï€
+T Trig Equation
 T Differentiation
-T f(x)
-T f'(x)
-T secåÂx
-T tan x
-T cosec x
-T \x87cosec x cot x
-T sec x
-T sec x tan x
-T cot x
-T \x87cosecåÂx
-T (f(x))¹(g(x))
-T (f'(x)g(x)-f(x)g'(x))¹((g(x))åÂ)
+M f(x)
+M f'(x)
+M tan(x)
+M secÂ²(x)
+M cosec(x)
+M -cosec(x)cot(x)
+M sec(x)
+M sec(x)tan(x)
+M cot(x)
+M -cosecÂ²(x)
+M (f(x))Ã·(g(x))
+M (f'(x)g(x)-f(x)g'(x))Ã·((g(x))Â²)
 T Differentiation from first principles
-T f'(x)=lim (f(x+h)-f(x))¹(h) as hæ\x910
+M f'(x)=(hâ†’0)(f(x+h)-f(x))Ã·(h)
 T Integration
-T æ»u(dv)¹(dx)dx=uv-æ»v(du)¹(dx)dx
-T æ»(f'(x))¹(f(x))dx=ln(f(x))+c
-T æ»f(x)dx
-T ln(sec x)+c
-T ln(sin x)+c
+M âˆ«u(dv)Ã·(dx)dx=uv-âˆ«v(du)Ã·(dx)dx
+T By Parts
+M âˆ«(f'(x))Ã·(f(x))dx=ln|f(x)|+c
+M âˆ«f(x)dx
+M ln|sec(x)|+c
+M ln|sin(x)|+c
 T Numerical solution of equations
-T Newton-Raphson, for solving f(x)=0:
-T xåŞåÛåÑ=xåŞ-(f(xåŞ))¹(f'(xåŞ))
+T Newton-Raphson, for solving
+M f(x)=0
+T :
+M x(n+1)=x(n)-(f(x(n)))Ã·(f'(x(n)))
+T Newton-Raphson
 T Numerical integration
 T The trapezium rule:
-T æ»[a,b]yd\x90
-T æ±(1)¹(2)h((yåĞ+yåŞ)+2(yåÑ+yåÒ+å\x94+yåŞåÜåÑ))
-T where h=(b-a)¹(n)
+M âˆ«[a,b]ydxâ‰ˆ(1)Ã·(2)h((y(0)+y(n))+2(y(1)+y(2)+...+y(n-1)))
+M where h=(b-a)Ã·(n)
+T Trapezium Rule
 T Mechanics: constant acceleration
-T s=ut+(1)¹(2)atåÂ
-T s=vt-(1)¹(2)atåÂ
-T v=u+at
-T s=(1)¹(2)(u+v)t
-T våÂ=uåÂ+2as
+M s=ut+(1)Ã·(2)atÂ²
+M s=vt-(1)Ã·(2)atÂ²
+M v=u+at
+M s=(1)Ã·(2)(u+v)t
+M vÂ²=uÂ²+2as
 T The first four hold for vectors too
+T Constant Acceleration
 T Probability
-T P(AæÃB)=P(A)+P(B)-P(AæÄB)
-T P(AæÄB)=P(A)©P(B|A)
+M P(AâˆªB)=P(A)+P(B)-P(Aâˆ©B)
+M P(Aâˆ©B)=P(A)Ã—P(B|A)
+T Two Events A, B
 T Standard deviation
-T \x86((åQ(x-Â)åÂ)¹(n))=\x86((åQxåÂ)¹(n)-ÂåÂ)
+M âˆš((Sum(x-(x))Â²)Ã·(n))=âˆš((SumxÂ²)Ã·(n)-(x)Â²)
 T Discrete distributions
-T Binomial B(n, p):
-T P(X=x)=nCx p^(x)(1-p)^(n-x)
-T Mean np, variance np(1-p)
+T Binomial
+M B(n, p)
+M P(X=x)=([[n][x]])p^(x)(1-p)^(n-x)
+T Mean
+M np
+T , variance
+M np(1-p)
+T Binomial Distribution
 T Sampling distributions
-T For a random sample of n observations
-T For a random sample of n observations from N(æK, æQåÂ):
-T from N(æK, æQåÂ):
-T (Â-æK)¹((æQ)¹(\x86(n))) ~ N(0, 1)
-== know 60 rows
+T For a random sample of
+T observations
+T from
+M N(Î¼, ÏƒÂ²)
+M ((x)-Î¼)Ã·((Ïƒ)Ã·(âˆš(n)))~N(0, 1)
+T Normal Test: Mean
+== know 106 screens
 T A-level: Must Know
 T Quadratic equations
-T axåÂ+bx+c=0 has roots (\x87bå¾\x86(båÂ-4ac))¹(2a)
+M axÂ²+bx+c=0
+T has roots
+M (-bÂ±âˆš(bÂ²-4ac))Ã·(2a)
 T Laws of indices
-T a^(x)a^(y)æ²a^(x+y)
-T a^(x)¹a^(y)æ²a^(x-y)
-T (a^(x))^(y)æ²a^(xy)
+M a^(x)a^(y)â‰¡a^(x+y)
+M a^(x)Ã·a^(y)â‰¡a^(x-y)
+M (a^(x))^(y)â‰¡a^(xy)
 T Laws of logarithms
-T x=a^(n)æÖn=(a,x) for a>0 and x>0
-T (a,x)+(a,y)æ²(a,xy)
-T (a,x)-(a,y)æ²(a,x¹y)
-T k(a,x)æ²(a,x^(k))
+M x=a^(n)â‡”n=log(a)(x)
+T for
+M a>0
+T and
+M x>0
+M log(a)(x)+log(a)(y)â‰¡log(a)(xy)
+M log(a)(x)-log(a)(y)â‰¡log(a)(xÃ·y)
+M klog(a)(x)â‰¡log(a)(x^(k))
 T Coordinate geometry
-T A line with gradient m through (xåÑ, yåÑ):
-T y-yåÑ=m(x-xåÑ)
-T Perpendicular when måÑmåÒ=\x871
+T A line with gradient
+M m
+T through
+M (x(1), y(1))
+T :
+M y-y(1)=m(x-x(1))
+M Perpendicular when m(1)m(2)=-1
+T Lines and Points
 T Sequences
-T Arithmetic: uåŞ=a+(n-1)d
-T Geometric: uåŞ=ar^(n-1)
+T Arithmetic:
+M u(n)=a+(n-1)d
+T Arithmetic Series
+T Geometric:
+M u(n)=ar^(n-1)
+T Geometric Series
 T Trigonometry
-T In the triangle ABC:
-T Sine rule: (a)¹(sin A)=(b)¹(sin B)=(c)¹(sin C)
-T Cosine rule: aåÂ=båÂ+cåÂ-2bc cos A
-T Area=(1)¹(2)ab sin C
-T cosåÂA+sinåÂAæ²1
-T secåÂAæ²1+tanåÂA
-T cosecåÂAæ²1+cotåÂA
-T sin 2Aæ²2sin A cos A
-T cos 2Aæ²cosåÂA-sinåÂA
-T tan 2Aæ²(2tan A)¹(1-tanåÂA)
+T In the triangle
+M ABC
+T Sine rule:
+M (a)Ã·(sin(A))=(b)Ã·(sin(B))=(c)Ã·(sin(C))
+T Cosine rule:
+M aÂ²=bÂ²+cÂ²-2bccos(A)
+M Area=(1)Ã·(2)absin(C)
+T Triangle
+M cosÂ²(A)+sinÂ²(A)â‰¡1
+M secÂ²(A)â‰¡1+tanÂ²(A)
+M cosecÂ²(A)â‰¡1+cotÂ²(A)
+M sin(2A)â‰¡2sin(A)cos(A)
+M cos(2A)â‰¡cosÂ²(A)-sinÂ²(A)
+M tan(2A)â‰¡(2tan(A))Ã·(1-tanÂ²(A))
+T Trig Equation
 T Mensuration
-T A circle, radius r, diameter d:
-T C=2æOr=æOd, A=æOråÂ
-T Pythagoras, c the hypotenuse:
-T cåÂ=aåÂ+båÂ
-T Trapezium: area=(1)¹(2)(a+b)h
-T a and b the parallel sides, h the distance
-T a and b the parallel sides, h the distance between them
+T A circle, radius
+M r
+T , diameter
+M d
+M C=2Ï€r=Ï€d
+M A=Ï€rÂ²
+T Pythagoras,
+M c
+T the hypotenuse:
+M cÂ²=aÂ²+bÂ²
+T Trapezium:
+M area=(1)Ã·(2)(a+b)h
+M a
+M b
+T the parallel sides,
+M h
+T the distance
 T between them
-T Prism: V=area of cross section©length
-T Sector, angle æG in radians: s=ræG, A=(1)¹(2)råÂæG
+T Prism:
+M V=area of cross sectionÃ—length
+T Sector, angle
+M Î¸
+T in radians:
+M s=rÎ¸
+M A=(1)Ã·(2)rÂ²Î¸
+T Arc & Sector
 T Differentiation
-T Function
-T Derivative
-T x^(n)
-T nx^(n-1)
-T sin kx
-T k cos kx
-T cos kx
-T \x87k sin kx
-T e^(kx)
-T ke^(kx)
-T ln x
-T (1)¹(x)
-T f(x)+g(x)
-T f'(x)+g'(x)
-T f(x)g(x)
-T f'(x)g(x)+f(x)g'(x)
-T f(g(x))
-T f'(g(x))g'(x)
+T Function Derivative
+M x^(n)
+M nx^(n-1)
+M sin(kx)
+M kcos(kx)
+M cos(kx)
+M -ksin(kx)
+M e^(kx)
+M ke^(kx)
+M ln(x)
+M (1)Ã·(x)
+M f(x)+g(x)
+M f'(x)+g'(x)
+M f(x)g(x)
+M f'(x)g(x)+f(x)g'(x)
+M f(g(x))
+M f'(g(x))g'(x)
+T A-level: Must Know Function Derivative
 T Integration
-T Integral
-T (1)¹(n+1)x^(n+1)+c, n\x11\x871
-T (1)¹(k)sin kx+c
-T \x87(1)¹(k)cos kx+c
-T (1)¹(k)e^(kx)+c
-T ln(x)+c, x\x110
-T f(x)+g(x)+c
-T f(g(x))+c
-T Area under a curve, where y\x120:
-T Area=æ»[a,b]yd\x90
+T Function Integral
+M (1)Ã·(n+1)x^(n+1)+c, nâ‰ -1
+M (1)Ã·(k)sin(kx)+c
+M -(1)Ã·(k)cos(kx)+c
+M (1)Ã·(k)e^(kx)+c
+M ln|x|+c, xâ‰ 0
+M f(x)+g(x)+c
+M f(g(x))+c
+T A-level: Must Know Function Integral
+T Area under a curve, where
+M yâ‰¥0
+M Area=âˆ«[a,b]ydx
+T Area Between
 T Vectors
-T (xi+yj+zk)=\x86(xåÂ+yåÂ+zåÂ)
+M |x(i)+y(j)+z(k)|=âˆš(xÂ²+yÂ²+zÂ²)
+T Vectors A, B, C
 T Mechanics
-T Weight=mass©g
-T Friction: F\x10æKR
-T Newton's second law: F=ma
+M Weight=massÃ—g
+T Forces: F=ma
+T Friction:
+M Fâ‰¤Î¼R
+T Forces on a Slope
+T Newton's second law:
+M F=ma
 T In a straight line with variable
-T In a straight line with variable acceleration:
 T acceleration:
-T v=(dr)¹(dt), a=(dv)¹(dt)=(dåÂr)¹(dtåÂ)
-T r=æ»v dt, v=æ»a dt
+M v=(dr)Ã·(dt)
+M a=(dv)Ã·(dt)=(dÂ²r)Ã·(dtÂ²)
+M r=âˆ«vdt
+M v=âˆ«adt
+T Variable Acceleration
 T Statistics
-T Mean Â=(åQx)¹(n)=(åQfx)¹(åQf)
-T Standard Normal, X~N(æK, æQåÂ):
-T Z=(X-æK)¹(æQ)
-== gcse 20 rows
+T Mean
+M (x)=(Sumx)Ã·(n)=(Sumfx)Ã·(Sumf)
+T Standard Normal,
+M X~N(Î¼, ÏƒÂ²)
+M Z=(X-Î¼)Ã·(Ïƒ)
+T Normal Distribution
+== gcse 31 screens
 T GCSE: Formulae
 T Perimeter, area and volume
-T Area of a trapezium=(1)¹(2)(a+b)h
-T a and b the parallel sides, h the distance
-T a and b the parallel sides, h the distance between them
+M Area of a trapezium=(1)Ã·(2)(a+b)h
+M a
+T and
+M b
+T the parallel sides,
+M h
+T the distance
 T between them
-T Volume of a prism=area of cross
-T Volume of a prism=area of cross section©length
-T section©length
-T Circumference of a circle=2æOr=æOd
-T Area of a circle=æOråÂ
-T r the radius, d the diameter
+M Volume of a prism=area of cross section
+M Ã—length
+M Circumference of a circle=2Ï€r=Ï€d
+M Area of a circle=Ï€rÂ²
+M r
+T the radius,
+M d
+T the diameter
 T Quadratic formula
-T The solution of axåÂ+bx+c=0 where a\x110:
-T x=(\x87bå¾\x86(båÂ-4ac))¹(2a)
+T The solution of
+M axÂ²+bx+c=0
+T where
+M aâ‰ 0
+T :
+M x=(-bÂ±âˆš(bÂ²-4ac))Ã·(2a)
 T Pythagoras' Theorem and Trigonometry
 T In a right-angled triangle,
-T In a right-angled triangle, c the hypotenuse:
-T c the hypotenuse:
-T aåÂ+båÂ=cåÂ
-T Right-angled triangle ABC,
-T Right-angled triangle ABC, c the hypotenuse:
-T sin A=(a)¹(c), cos A=(b)¹(c), tan A=(a)¹(b)
-T In any triangle ABC, sides a, b and c:
-T sine rule: (a)¹(sin A)=(b)¹(sin B)=(c)¹(sin C)
-T cosine rule: aåÂ=båÂ+cåÂ-2bc cos A
-T Area of triangle=(1)¹(2)ab sin C
+M c
+T the
+T hypotenuse:
+M aÂ²+bÂ²=cÂ²
+T Right-angled triangle
+M ABC
+T ,
+M sin(A)=(a)Ã·(c)
+M cos(A)=(b)Ã·(c)
+M tan(A)=(a)Ã·(b)
+T In any triangle
+T , sides
+T sine rule:
+M (a)Ã·(sin(A))=(b)Ã·(sin(B))=(c)Ã·(sin(C))
+T cosine rule:
+M aÂ²=bÂ²+cÂ²-2bccos(A)
+M Area of triangle=(1)Ã·(2)absin(C)
+T Triangle
 T Compound Interest
-T Total accrued=P(1+(r)¹(100))^(n)
-T P the principal amount, r the interest
-T P the principal amount, r the interest rate over a given period, n the number of times it is compounded
-T rate over a given period, n the number
-T of times it is compounded
+M Total accrued=P(1+(r)Ã·(100))^(n)
+M P
+T the principal amount,
+T the interest
+T rate over a given period,
+M n
+T the number of
+T times it is compounded
 T Probability
-T P(A or B)=P(A)+P(B)-P(A and B)
-T P(A and B)=P(A given B)P(B)
+M P(A or B)=P(A)+P(B)-P(A and B)
+M P(A and B)=P(A given B)P(B)
+T Two Events A, B

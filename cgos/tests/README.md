@@ -159,6 +159,9 @@
   words people search with or a specification has (`v210findit_words.txt`: the tool in the first three rows)
 - v210bigsearchtest.py (V210BIGSEARCH): the large panel (src/popup_panel.h pop_large): which lists have it and which keep Casio's, the same box whatever is typed, its outline in every theme,
   no word past its row in six languages, how many names are cut, what the opening and an arrow cost. Where the search's rows are on the screen: searchlist.py, for every suite that reads them
+- v210sheetstest.py (V210SHEETS): Database > Formulae's sheets (cgos/sheets/): every line against the text checked against the boards' documents, each sheet's pages (nothing
+  cut or skipped, no condition without its formula), the screens they open and back, HOME and back, Contents, search, themes and languages. `--text`: the text alone, in a second.
+  sheetpage.py reads such a page off the screen, for this suite and the others that look at the sheets
 - v210practicaltest.py (V210PRACT): the 36 required practicals (cgos/notes/*/RP*.md): all there, listed together, found by number and by what they are about, what was wrong
   once in their science, and that no line of a note begins with a space or a comma
 - v210ocrmathstest.py (V210OCRMATHS): OCR and OCR MEI for A-level Maths: choosing them, their formulae pages against the printed ones, rounding, MEI's
