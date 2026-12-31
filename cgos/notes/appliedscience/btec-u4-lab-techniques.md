@@ -187,3 +187,77 @@ c₂ = (m₁c₁|gradient₁|) ÷ (m₂|gradient₂|).
 Here c₁ is the known liquid's specific heat capacity, c₂ is the unknown liquid's specific heat capacity, m₁ and m₂ are the liquid masses, and the gradients are the tangent gradients at the same excess temperature. If the masses are equal, this simplifies to c₂ = c₁ × |gradient₁| ÷ |gradient₂|. Use the magnitude of each gradient because the cooling gradients are negative.
 
 This comparison depends on the assumption that the heat-loss rates are equal at the same excess temperature. Use the same container, exposed surface area, insulation, probe position and surroundings; use equal masses where possible. Differences in viscosity, evaporation or surface behaviour can affect heat loss and introduce error. Repeat the measurements and compare values at several matching excess temperatures rather than relying on one point.
+
+
+## Chromatography: separation quality and practical variables
+
+For paper or thin-layer chromatography, apply a small, concentrated sample spot to the pencil baseline. Allow the spot to dry before repeating a small application if a stronger spot is needed. Keep the spot compact: a large or overloaded sample can spread, streak or overlap neighbouring components, making separation difficult to interpret. Do not let the sample spot sit below the solvent level.
+
+The solvent and stationary phase should be chosen with the polarity of the substances in mind. In normal-phase TLC, the stationary silica or alumina is polar; a relatively non-polar compound often interacts less strongly with it and travels further, while a more polar compound may be retained more strongly. A more polar mobile phase can compete more effectively for interactions with the polar stationary phase and may move polar components further. These are useful trends, not universal rules: the actual order depends on the solvent, stationary phase and sample chemistry. Choose a solvent system that gives distinct, well-spaced spots rather than leaving everything at the baseline or carrying everything with the solvent front.
+
+Humidity can affect paper chromatography because water held in the paper changes the stationary phase and can alter partitioning and Rf values. Keep paper, plates and solvent conditions consistent, and avoid comparing runs made under very different humidity or temperature conditions. Contamination can come from dirty capillary tubes, reused spotting tools, fingers, impure solvents, marked surfaces or a sample well. Use clean equipment, fresh solvent where required and separate applicators for different samples. Contaminants may create extra spots or alter the shape and position of spots.
+
+A useful measure of how different two measured Rf values are is their percentage difference:
+
+percentage difference = |Rf₁ − Rf₂| ÷ ((Rf₁ + Rf₂) ÷ 2) × 100%.
+
+This expresses the absolute difference relative to the mean of the two values. Use it when comparing two measured Rf values or two results for the same component under comparable conditions. If the task instead asks for percentage error against an accepted reference Rf, use the accepted value in the denominator:
+
+percentage error = |experimental Rf − accepted Rf| ÷ accepted Rf × 100%.
+
+Do not describe an Rf percentage difference as proof of identity. Separation quality is judged from the spacing and clarity of spots as well as repeatability; spots that overlap or streak are not well separated even if their calculated Rf values differ.
+
+## Melting-point apparatus and percentage difference
+
+A melting-point capillary tube is a narrow glass tube sealed at one end. A small, dry, finely powdered sample is packed into the sealed end to form a short, compact column. The tube is heated in a suitable melting-point apparatus or approved heating bath, and the temperature range from the first sign of melting to complete melting is recorded. Use a controlled heating rate near the expected melting point because rapid heating can make the sample temperature lag behind the thermometer or block temperature.
+
+A Thiele tube is a glass vessel with a side arm designed to create convection currents in the heating liquid when the side arm is heated. These currents help circulate the liquid and produce a more even temperature around the capillary. The thermometer bulb and sample position must be appropriate and safely secured; the heating liquid and apparatus must be used only under the centre's approved method and risk assessment.
+
+**Sintering** is the formation of a connected or fused-looking solid mass as particles bond together on heating, without the sample necessarily becoming a freely flowing liquid. It can occur before the clear melting stage and may make the onset of melting harder to judge. Record what is observed and distinguish sintering, softening and actual melting; do not automatically record the first change in appearance as the melting point.
+
+To compare an experimental melting point with an accepted true/reference value, calculate percentage error:
+
+percentage error = |experimental value − true value| ÷ |true value| × 100%.
+
+If the task specifically asks for percentage difference between two experimental values, use the absolute difference divided by their mean, then multiply by 100. State which comparison is being made. A broad melting range, a depressed onset or a large percentage error may indicate impurity, poor temperature control, calibration error or an unsuitable heating rate; consider all possible explanations rather than attributing every discrepancy to impurity alone.
+
+## Colorimetry: wavelength, absorbance and calibration graph
+
+Choose the colour filter (or wavelength setting) that is complementary to the colour of the solution, because the solution absorbs light most strongly in the complementary region. For example, a blue solution transmits blue light more readily and absorbs orange/red light more strongly, so an orange/red filter may give a larger absorbance signal. Where a wavelength can be selected directly, use the wavelength of maximum absorbance (λmax) determined from an absorption spectrum or suitable instrument guidance. This improves sensitivity to concentration changes. Use the same wavelength or filter for blanks, standards and unknowns.
+
+Absorbance is calculated from the ratio of incident and transmitted light and is dimensionless. For many school colorimetry investigations, readings in the approximate range 0 to 1 are useful because the signal is measurable without extremely low transmitted light. If absorbance is above 1, dilute the sample and account for the dilution factor; do not extrapolate beyond the calibrated range. Very low absorbance gives a small change that may be difficult to distinguish from instrument noise. The appropriate range depends on the instrument and method, so follow its stated limits.
+
+Plot absorbance on the y-axis against concentration on the x-axis. Use the blank to set the zero/baseline and include a zero-concentration point where appropriate. For an ideal Beer-Lambert calibration, absorbance is zero when analyte concentration is zero, so the best-fit calibration line should pass through the origin when the blank correction and data support that model. Draw a trend line or use regression rather than joining every point dot-to-dot. If the points show a clear non-zero intercept, curvature or an outlier, investigate blanking, contamination, cuvette handling, concentration preparation and the instrument before forcing a line through the origin. Do not force the origin if the method's data or validated calibration model does not justify it.
+
+## Plant competition and practical investigation
+
+**Intraspecific competition** occurs between individuals of the same species. They may compete for light, water, mineral ions, space and pollinators or other resources. Because individuals of the same species have similar requirements, competition can be intense when population density is high.
+
+**Interspecific competition** occurs between individuals of different species that require at least one of the same limited resources. For example, two plant species may compete for light, water, mineral ions and space. The outcome can depend on each species' growth rate, resource requirements and environmental conditions. Competition is strongest when a shared resource is limiting; it is not simply the presence of two species.
+
+A plant dissection or examination should relate visible structures to their functions and be performed only using the approved specimen and supervised method. Record the external features first, then examine the relevant internal structures exposed by the approved dissection. Use a suitable cutting surface and tools, keep fingers clear, and follow instructions for biological material and sharps. Do not infer internal structure from an external view alone.
+
+Use **low power** first on a microscope to locate the specimen, obtain a wide field of view and bring the image into focus. Then move to **high power** to examine smaller details. At high power, the field of view and working distance are smaller, so use fine focus and avoid allowing the objective lens to strike the slide. Re-centre the feature before changing magnification. State the total magnification as eyepiece magnification multiplied by objective magnification.
+
+Biological drawings should be clear, large and proportionate, using single, clean pencil lines. Avoid shading, sketching and decorative outlines. Use straight ruled label lines that touch the structure being identified and do not cross. Add an informative title and, where requested, magnification or a scale bar. An annotated drawing combines an accurate drawing with concise notes explaining the identified structures or their functions; labels should be specific and supported by what is actually visible.
+
+## Solar-cell investigation: distance, colour and construction
+
+A solar-cell investigation can measure the output voltage at different lamp distances and with different light colours. Keep the same cell, angle, lamp, circuit, load, ambient conditions and measurement method unless one of these is the independent variable. Change the distance in measured steps and record the voltage after the reading has stabilised. Repeat readings and calculate a mean. Greater distance generally reduces irradiance at the cell, so voltage usually decreases, although the relationship is not necessarily a simple inverse-square law for a nearby extended lamp or where reflections and beam geometry matter.
+
+To investigate light colour, use different colour filters or suitable light sources while keeping distance and intensity conditions as comparable as possible. Filters can reduce the total light intensity as well as changing its colour, so measure or control irradiance if possible and identify this as a limitation. Semiconductor cells respond differently to photon energy and wavelength; the voltage and current depend on the cell material, spectrum and circuit load. Record voltage for each colour rather than assuming the shortest wavelength must always give the highest voltage.
+
+The **maximum voltage** is the highest stable open-circuit voltage measured under the stated conditions, with the cell not supplying current to an external load. If a load is connected, record the load because terminal voltage depends on current and resistance. Do not call a single maximum reading the maximum power: power requires both voltage and current, using P = VI. State the lamp distance, colour, angle and whether the cell was open-circuit or connected to a load when reporting the maximum.
+
+A typical silicon photovoltaic cell is built from a semiconductor wafer with a p-n junction. Doping creates p-type and n-type regions; the junction produces an internal electric field. A thin front metal grid collects charge while allowing light to enter, and a rear metal contact completes the electrical connection. An anti-reflective coating reduces light reflected from the surface, and a protective glass or encapsulating layer protects the cell. Light absorbed in the semiconductor creates electron-hole pairs; the junction field separates these charge carriers, producing a potential difference. When a circuit is connected, electrons flow through the external circuit and electrical energy is transferred to the load. Cells are connected in series and/or parallel to form modules and panels with useful voltage and current.
+
+## Exam checks: chromatography, melting point and colorimetry
+
++ Explain how sample loading, humidity, contamination, solvent polarity and stationary-phase polarity affect chromatographic separation.
++ Calculate percentage difference between two Rf values, and distinguish it from percentage error against an accepted value.
++ Describe capillary-tube and Thiele-tube melting-point methods, including sintering and controlled heating.
++ Select a colorimeter filter or wavelength that is strongly absorbed by the solution and explain why.
++ Explain why absorbance readings around 0 to 1 are often useful and when dilution is needed.
++ Draw a calibration trend line through the origin only when the blank-corrected data support that model.
++ Distinguish interspecific from intraspecific competition and produce a clear, annotated biological drawing.
++ Explain how distance and light colour affect solar-cell voltage and describe the construction of a photovoltaic cell.
