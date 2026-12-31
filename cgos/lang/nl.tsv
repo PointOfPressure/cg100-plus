@@ -1215,6 +1215,7 @@
 (higher differences left out, so it is near the points, not through all of them)	(hogere differenties weggelaten: dus dicht bij de punten, niet door alle)
 (how many?)	(hoeveel?)
 (i, if given)	(i, als gegeven)
+(i, j) parts, or (speed, angle to the line of centres)	(i, j)-delen, of (snelheid, hoek met de middellijn)
 (if asked)	(als gevraagd)
 (if by mass)	(indien met massa)
 (if diluted)	(indien verdund)
@@ -1577,7 +1578,10 @@
 0 cannot be normalised	0 kan niet genormaliseerd worden
 0 critical	0 kritiek
 0 decides nothing: look just before and just after	0 beslist niets: kijk vlak ervoor en vlak erna
+0 for smooth. Not given and not asked for: leave empty	0 bij glad. Niet gegeven en niet gevraagd: leeg laten
+0 from rest, or dropped	0 vanuit rust, of losgelaten
 0 has no significant figures	0 heeft geen significante cijfers
+0 if it stops, or at the highest point	0 als het stopt, of in het hoogste punt
 0 inside: no	0 erin: geen
 0 is all 0s; it cannot be normalised	0 is allemaal 0; het kan niet genormaliseerd worden
 0 is in it: the means may be equal	0 ligt erin: de gemiddelden kunnen gelijk zijn
@@ -1606,10 +1610,12 @@
 0.777...: before the dots 0, recurring 7	0.777...: voor de herhaling 0, herhalend 7
 0/0: differentiate top and bottom	0/0: differentieer teller en noemer
 02.00: not for this calculator's	02.00: niet voor deze rekenmachine
+0: at rest, or steady. Left, right: the other direction	0: in rust of constant. Links, rechts: andere kant op
 0: critical damping	0: kritische demping
 0: everything goes onto a line or plane	0: alles komt op een lijn of vlak
 0: level ground (empty: the\nletter θ)	0: vlakke grond (leeg: de letter θ)
 0: stationary	0: stationair
+0: still, or steady. Left, right: the other direction	0: stil of constant. Links, rechts: andere kant op
 0: the line is a tangent	0: de lijn is een raaklijn
 0: the three are in one plane	0: de drie liggen in één vlak
 0: they balance	0: ze zijn in evenwicht
@@ -1747,6 +1753,7 @@
 2 digits have	2 cijfers
 2 gives d²y/dx²	2 geeft d²y/dx²
 2 in equation	2 in vergelijking
+2 kg at (1,2) and 3 kg at (6,2): where is the centre of mass?	2 kg in (1,2) en 3 kg in (6,2): waar ligt het massamiddelpunt?
 2 measured variables	2 gemeten variabelen
 2 or more	2 of meer
 2 or more classes	2 klassen of meer
@@ -1767,6 +1774,8 @@
 2. The address bus carries it to memory, the data bus brings the instruction to the MBR; meanwhile PC goes up by 1	2. De adresbus brengt die naar het geheugen, de databus brengt de instructie naar het MBR; intussen gaat de PC 1 omhoog
 20 Sec	20 sec
 24 yellow with probability 0.16: put yellow in row 1 and 24 in How many in row 1	24 gele met kans 0.16: zet geel in rij 1 en 24 bij Hoeveel in rij 1
+25, or as the question has it: tan(θ)=3/4	25, of zoals in de vraag: tan(θ)=3/4
+2AB,4BC: 2 N from A to B and 4 N from B to C	2AB,4BC: 2 N van A naar B en 4 N van B naar C
 2AB,4BC: 2 N from A to B and\n4 N from B to C	2AB,4BC: 2 N van A naar B en\n4 N van B naar C
 2Var Freq: 1, or the list that says how many times each pair comes	2Var Freq: 1, of de lijst die zegt hoe vaak elk paar voorkomt
 2Var XList: the list with the x values	2Var Xlijst: de lijst met de x-waarden
@@ -1832,6 +1841,7 @@
 2³×2⁵ has base 2 and powers 3 and 5	2³×2⁵ heeft grondtal 2 en machten 3 en 5
 2×a whole number is even	2×een geheel getal is even
 2×a whole number, add 1, is odd	2×een geheel getal, plus 1, is oneven
+2π divided by the period	2π gedeeld door de periode
 2④%s②=%s: %s bits have enough levels	2④%s②=%s: %s bits hebben genoeg niveaus
 3 (empty: none)	3 (leeg: geen)
 3 A line from the corner to where they meet	3 Een lijn van het hoekpunt naar hun snijpunt
@@ -1868,6 +1878,10 @@
 3. Idle: send Request to Send (RTS)	3. Vrij: stuur Request to Send (RTS)
 3. Pairings	3. Koppelingen
 3. Sent with the message, all encrypted with B's public key	3. Meegestuurd met het bericht, alles versleuteld met de openbare sleutel van B
+30 or tan(θ)=3/4. Given with the wall, 25: type 90-25	30 of tan(θ)=3/4. Gegeven met de muur, 25: typ 90-25
+30, or as the question has it: tan(θ)=3/4	30, of zoals in de vraag: tan(θ)=3/4
+30, or cos(θ)=2/3. From the downward vertical	30, of cos(θ)=2/3. Vanaf recht naar beneden
+30, or sin(θ)=2/3. From the horizontal	30, of sin(θ)=2/3. Vanaf de horizontaal
 34 sarcomeres that each get 20 % shorter: -20 in Each changes by	34 sarcomeren die elk 20 % korter worden: -20 bij Elk verandert met
 3A is 2A+A, so the formula for a sum works. The double angle that is left is split the same way	3A is 2A+A, dus de somformule werkt. De dubbele hoek die overblijft splits je net zo
 3D Cone	3D-kegel
@@ -1883,6 +1897,8 @@
 3D Sphere	3D-bol
 3D Sphere  3D Graph	3D-bol  3D-grafiek
 3a-2b: 3 and -2 in How many; just a is 1	3a-2b: 3 en -2 bij Hoeveel; alleen a is 1
+3i-2j or (3,-2). At rest: 0	3i-2j of (3,-2). In rust: 0
+3i-2j or (3,-2). At the origin O: 0	3i-2j of (3,-2). In de oorsprong O: 0
 3rd	3e
 3rd (C)	3e (C)
 3rd and 1st	3e en 1e
@@ -1940,6 +1956,9 @@
 9.8 (g if m is a letter)	9.8 (g als m een letter is)
 9.8 and is taken as constant	9.8 en wordt constant genomen
 9.8 unless the question gives another value	9.8, tenzij de vraag een andere waarde geeft
+9.8, or as the question says. In terms of g too	9.8, of zoals de vraag zegt. Ook in termen van g
+9.8, unless the question says 10 or 9.81	9.8, tenzij de vraag 10 of 9.81 zegt
+9.8, unless the question says so	9.8, tenzij de vraag iets anders zegt
 90° anticlockwise	90° linksom
 90° clockwise	90° rechtsom
 95% of intervals	95% van intervallen
@@ -2021,16 +2040,212 @@
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x|: SHIFT CATALOG, dan de lijst
 >1, not possible	>1, niet mogelijk
 ? Find this	? Dit vinden
+A 0.2 kg ball on a 0.8 m string is hit at 7 m/s at the lowest point. Find the tension at the top	Een bal van 0.2 kg aan een koord van 0.8 m krijgt 7 m/s in het laagste punt. Bereken de spankracht in de top
+A 0.4 kg ball at 6 m/s is hit back at 10 m/s. Find the impulse	Een bal van 0.4 kg met 6 m/s wordt teruggeslagen met 10 m/s. Bereken de stoot
+A 0.5 kg ball goes round a circle of radius 0.8 m twice a second. Find the force	Een bal van 0.5 kg gaat twee keer per seconde rond in een cirkel met straal 0.8 m. Bereken de kracht
+A 1200 kg car works at 24 kW. The resistance is 600 N. Find its greatest speed	Een auto van 1200 kg levert 24 kW. De weerstand is 600 N. Bereken de hoogste snelheid
+A 2 kg ball falls from rest with resistance 0.1v². How far has it fallen at 5 m/s?	Een bal van 2 kg valt vanuit rust met weerstand 0.1v². Hoe ver is hij gevallen bij 5 m/s?
+A 2 kg ball on a 1.5 m string moves in a circle, the string 40° from the vertical. Find its speed	Een bal van 2 kg aan een koord van 1.5 m gaat in een cirkel rond, het koord 40° van de verticaal. Bereken de snelheid
+A 2 kg block is pulled up a slope of 30° by 20 N. μ=0.2. Find its acceleration	Een blok van 2 kg wordt met 20 N een helling van 30° op getrokken. μ=0.2. Bereken de versnelling
+A 2 kg mass hangs from a string of natural length 0.8 m, λ=40 N. Find the extension	Een massa van 2 kg hangt aan een koord met rustlengte 0.8 m, λ=40 N. Bereken de uitrekking
+A 3 kg lamp hangs from two strings at 30° and 60° to the ceiling. Find the tensions	Een lamp van 3 kg hangt aan twee koorden onder 30° en 60° met het plafond. Bereken de spankrachten
+A 4 m plank of mass 20 kg rests on its two ends. A child of 30 kg stands 1 m from the left end	Een plank van 4 m en 20 kg rust op beide uiteinden. Een kind van 30 kg staat 1 m van het linkereind
+A 4 m rod of weight 30 N rests on rough ground and on a smooth peg 3 m along it, at 25°	Een staaf van 4 m met gewicht 30 N rust op ruwe grond en op een gladde pen op 3 m, onder 25°
+A 5 kg box is pulled 4 m along level ground by 12 N, from rest. Find its speed	Een doos van 5 kg wordt vanuit rust 4 m over vlakke grond getrokken met 12 N. Bereken de snelheid
+A 5 kg box is pulled up a rough slope of 30°. Find its acceleration	Een doos van 5 kg wordt een ruwe helling van 30° op getrokken. Bereken de versnelling
+A 5 kg box moves 4 m on a rough slope of 30°, μ=0.2. Find its speed	Een doos van 5 kg beweegt 4 m op een ruwe helling van 30°, μ=0.2. Bereken de snelheid
+A 5 kg box slides 4 m down a rough slope of 30° from rest. μ=0.2. Find its speed	Een doos van 5 kg glijdt vanuit rust 4 m omlaag op een ruwe helling van 30°. μ=0.2. Bereken de snelheid
+A 6 by 4 rectangle has a circle of radius 1 cut out at (4,2). Where is its centre of mass?	Uit een rechthoek van 6 bij 4 is in (4,2) een cirkel met straal 1 gesneden. Waar ligt het massamiddelpunt?
+A 6 m beam of weight 40 N rests on two supports. Find the reactions	Een balk van 6 m met gewicht 40 N rust op twee steunen. Bereken de reacties
+A after, along the line	A na, langs de lijn
+A at (4i+3j) m/s hits B at rest. The line of centres is along i and e=0.5	A met (4i+3j) m/s botst op B in rust. De lijn door de middens loopt langs i en e=0.5
+A at 5 m/s, at 40° to the line of centres, hits B at rest. e=0.5. Find both speeds after	A met 5 m/s, 40° met de lijn door de middens, botst op B in rust. e=0.5. Bereken beide snelheden erna
+A ball hits a floor at 10 m/s, at 40° to it. e=0.6. Find its velocity after	Een bal raakt de vloer met 10 m/s onder 40°. e=0.6. Bereken de snelheid erna
+A ball hits a wall at 10 m/s, at 40° to it. e=0.6. Find its speed after	Een bal raakt een muur met 10 m/s onder 40°. e=0.6. Bereken de snelheid erna
+A ball is fired up a slope of 20° at 30 m/s, at 35° to the slope. Find its range	Een bal gaat een helling van 20° op met 30 m/s, onder 35° met de helling. Bereken het bereik
+A ball is kicked at 20 m/s at 35° above the ground. How far away does it land?	Een bal wordt met 20 m/s onder 35° weggetrapt. Hoe ver komt hij neer?
+A ball is thrown at 25 m/s. At which angles does it hit a point 30 m away and 10 m up?	Een bal wordt met 25 m/s gegooid. Bij welke hoeken raakt hij een punt 30 m ver en 10 m hoog?
+A ball on a 0.8 m string is hit at 7 m/s at the lowest point. Does it go right round?	Een bal aan een koord van 0.8 m krijgt 7 m/s in het laagste punt. Gaat hij helemaal rond?
+A ball that bounces off a smooth wall	Een bal die stuitert tegen een gladde muur
+A ball that bounces off a smooth wall or floor	Een bal die stuitert op een gladde muur of vloer
+A beam on two supports, or a rod held up by two strings	Een balk op twee steunen, of een staaf aan twee koorden
+A block on a ramp or a table, joined over a pulley to one that hangs	Een blok op een helling of tafel, over een katrol verbonden met een blok dat hangt
+A block, a cylinder or a cone on a slope that gets steeper	Een blok, cilinder of kegel op een helling die steiler wordt
+A boat is at (2i+5j) km and moves at (3i-j) km/h. Where is it after 4 hours?	Een boot is in (2i+5j) km en vaart met (3i-j) km/h. Waar is hij na 4 uur?
+A car speeds up from rest to 8 m/s in 5 s, then keeps that speed for 7 s. How far does it go?	Een auto versnelt vanuit rust in 5 s tot 8 m/s en houdt dat 7 s vol. Hoe ver komt hij?
+A car starts at 5 m/s and speeds up by 2 m/s² for 6 s. How far does it go?	Een auto begint met 5 m/s en versnelt met 2 m/s² gedurende 6 s. Hoe ver komt hij?
+A car, a train or a cyclist whose engine works at a certain power	Een auto, trein of fietser waarvan de motor een bepaald vermogen levert
+A constant force against it	Een constante kracht tegen de beweging in
+A constant one, or a formula in t: 3t²	Een constante, of een formule in t: 3t²
+A cube of side 2 m on a rough slope, μ=0.6. Does it slide or topple first?	Een kubus met zijde 2 m op een ruwe helling, μ=0.6. Glijdt of kantelt hij eerst?
+A flat plate, a solid of revolution, or a rod	Vlakke plaat, omwentelingslichaam of staaf
+A force or a resistance that changes with the speed, the place or the time	Een kracht of weerstand die verandert met de snelheid, de plaats of de tijd
+A force that helps it along	Een kracht die meehelpt
+A height on the way: finds the speed there	Een hoogte onderweg: vindt de snelheid daar
+A height the question asks about	Een hoogte waar de vraag over gaat
+A hits B, then B hits a wall or a third ball	A botst op B, dan B op een muur of een derde bal
+A ladder, a rod or a prism that leans on a wall, with rough ground	Een ladder, staaf of prisma tegen een muur, op een ruwe vloer
+A level beam, rod or plank that balances on one or two supports or strings	Een horizontale balk, staaf of plank in evenwicht op één of twee steunen of koorden
+A level table: leave empty	Een vlakke tafel: leeg laten
+A mass; a radius; radius,height; or its corners	Een massa; een straal; straal,hoogte; of de hoekpunten
 A number in front stays there when you differentiate. It multiplies the result	Een getal ervoor blijft staan bij het differentiëren. Het vermenigvuldigt de uitkomst
+A number, or with v: kv or 120+2v	Een getal, of met v: kv of 120+2v
+A part taken away, by its corners: (0,0),(2,0),(2,4)	Een weggehaald deel: hoekpunten (0,0),(2,0),(2,4)
+A particle has v=3t²-12t. When is it at rest?	Een deeltje heeft v=3t²-12t. Wanneer staat het stil?
+A particle moves with SHM of amplitude 0.5 m and period 2 s. Find its greatest speed	Een deeltje trilt harmonisch met amplitude 0.5 m en periode 2 s. Bereken de grootste snelheid
+A particle slides from rest from the top of a smooth sphere of radius 2 m. Where does it leave?	Een deeltje glijdt vanuit rust van de top van een gladde bol met straal 2 m. Waar laat het los?
+A person or an object on the beam	Een persoon of voorwerp op de balk
+A person standing on it, in newtons	Een persoon die erop staat, in newton
+A pivot, a string or a rope. At the left end: 0	Een draaipunt, koord of touw. Aan het linkereind: 0
+A point to hit or to pass over	Een punt om te raken of overheen te gaan
+A pull or push along the slope. None: leave empty	Trek of duw langs de helling. Geen: leeg laten
+A resistance of 3v: 3	Een weerstand van 3v: 3
+A rod with one end on the ground or a hinge, held up by a peg or a string	Een staaf met één eind op de grond of aan een scharnier, gesteund door een pen of een koord
+A second curve or line, from where the first one ends	Nog een kromme of lijn, vanaf het eind van de eerste
+A second one. None: leave empty	Een tweede. Geen: leeg laten
+A smooth wall: leave empty	Een gladde muur: leeg laten
+A speed, or a vector, if it is given	Een snelheid, of een vector, als het gegeven is
+A speed, or a vector: 3i-4j or (3,-4)	Een snelheid, of een vector: 3i-4j of (3,-4)
+A speed-time graph made of straight lines	Een vaart-tijdgrafiek van rechte lijnen
+A spring or an elastic string that is stretched or squeezed	Een veer of elastisch koord dat uitgerekt of ingedrukt is
+A string can go slack, a rod can push	Een koord kan slap worden, een staaf kan duwen
+A string of natural length 0.8 m, λ=40 N, is stretched to 1 m. Find the tension	Een koord met rustlengte 0.8 m, λ=40 N, wordt tot 1 m uitgerekt. Bereken de spankracht
 A sum over one bottom is the sum of its terms, each over that bottom	Een som boven één noemer is de som van de termen, elk boven die noemer
+A time asked about: the velocity and how far by then	Een gevraagde tijd: de snelheid en hoe ver tot dan
+A time on the way: finds the place and the speed then	Een tijd onderweg: vindt de plaats en de snelheid
+A uniform ladder leans on a smooth wall at 60° to the ground. Find the least μ	Een homogene ladder staat tegen een gladde muur onder 60° met de grond. Bereken de kleinste μ
+A value at a time: finds a letter such as k, or the time	Een waarde op een tijd: vindt een letter, of de tijd
+A vector: finds when	Een vector: vindt wanneer
+A velocity-time graph made of straight lines	Een snelheid-tijdgrafiek van rechte lijnen
+A wall, or a third ball C	Een muur, of een derde bal C
+A, 2 kg at 5 m/s, hits B, 3 kg at rest. e=0.5. Find both speeds after	A, 2 kg met 5 m/s, botst op B, 3 kg in rust. e=0.5. Bereken beide snelheden erna
+A, 2m at speed u, hits B, m at rest. B then hits a wall. Show that they meet again	A, 2m met snelheid u, botst op B, m in rust. B botst dan op een muur. Laat zien dat ze weer botsen
+A, 3 kg on a rough table, is joined to B, 2 kg, that hangs. Find their speed after 1 m	A, 3 kg op een ruwe tafel, is verbonden met B, 2 kg, dat hangt. Bereken hun snelheid na 1 m
 A-level Maths is damaged:\n%s	A-level Maths is beschadigd\n%s
+About to tilt over the other support: 0	Kantelt net over de andere steun: 0
+Above A, in place of how far along it is	Boven A, in plaats van de afstand
+Above the ground	Boven de grond
+Above the ground, when it doesn't come down to it	Boven de grond, als het daar niet komt
+Above the horizontal. Fired horizontally: 0	Boven de horizontaal. Horizontaal geschoten: 0
+Above the horizontal. Level: leave empty	Boven de horizontaal. Horizontaal: leeg laten
+Above the lowest point	Boven het laagste punt
+Above the place where it lands	Boven de plek waar het neerkomt
+Above where it lands. The same height: leave empty	Boven waar het neerkomt. Zelfde hoogte: leeg laten
+Above where it starts	Boven het begin
+Acceleration downwards	Versnelling omlaag
+Acceleration, i part	Versnelling, i-deel
+Acceleration, j part	Versnelling, j-deel
+Accelerations	Versnellingen
+Across from the start	Hoe ver van de start
+Across m/s	Opzij m/s
+Across: %s cos %s°=%s	Horizontaal: %s cos %s°=%s
 Add them up	Tel ze op
+Adds them up for the resultant, then the acceleration from F=ma, or finds a letter in them	Telt ze op tot de resultante, dan de versnelling met F=ma, of vindt een letter erin
+After A hits B, B hits	Na A op B botst B op
+After that time or distance	Na die tijd of afstand
+After that time. No time: finds the angle it has turned	Na die tijd. Geen tijd: vindt de gedraaide hoek
+After the first bounce, if it is given	Na de eerste stuit, als die gegeven is
+Along a table, away from the fixed end	Langs een tafel, weg van het vaste eind
+Along its path, for the work of the forces	Langs de weg, voor de arbeid van de krachten
+Along its path. Straight up or down: the height	Langs de weg. Recht omhoog of omlaag: de hoogte
+Along the base. In the middle: leave empty	Langs de basis. In het midden: leeg laten
+Along the circle	Langs de cirkel
+Along the slope. A round base: its diameter	Langs de helling. Een ronde basis: de diameter
+An object that hangs at rest from two strings	Een voorwerp dat stil aan twee koorden hangt
+An object that moves down a slope, by work and energy	Een voorwerp dat een helling af gaat, met arbeid en energie
+An object that moves up a slope, by work and energy	Een voorwerp dat een helling op gaat, met arbeid en energie
+An object that moves, or is about to move, down a slope	Een voorwerp dat een helling af gaat, of net af gaat
+An object that moves, or is about to move, up a slope	Een voorwerp dat een helling op gaat, of net op gaat
+An object that speeds up or slows down over a distance	Een voorwerp dat over een afstand sneller of langzamer gaat
+An object whose speed or height changes over a distance	Een voorwerp waarvan snelheid of hoogte over een afstand verandert
+And frequencies	En frequenties
+And the work done up to then	En de arbeid tot dan
+Angle after	Hoek na
+Angle before	Hoek voor
+Angle between the paths	Hoek tussen de banen
+Angle from the bottom	Hoek vanaf onder
+Angle from the top	Hoek vanaf boven
+Angle given as	Hoek gegeven als
+Angle of A after	Hoek van A na
+Angle of A before	Hoek van A voor
+Angle of B after	Hoek van B na
+Angle of B before	Hoek van B voor
+Angle of string 1	Hoek van koord 1
+Angle of string 2	Hoek van koord 2
+Angle of the force	Hoek van de kracht
+Angle of the pull	Hoek van de trek
+Angle to the surface	Hoek met het oppervlak
+Angle with the floor	Hoek met de vloer
+Angle with the ground	Hoek met de grond
+Angle, string to rod	Hoek, koord en staaf
+Angular speeds	Hoeksnelheden
+Another force on it. To find it: type P	Een andere kracht. Om die te vinden: typ P
+Any other constant force against it	Elke andere constante kracht ertegen
+As (x,y), in metres	Als (x,y), in meter
+As a decimal: %s	Als decimaal getal: %s
+As it reaches the ground	Als het de grond raakt
+As printed, 3i+4j, or (3,4). At the origin O: leave empty	Zoals het er staat, 3i+4j, of (3,4). In O: leeg laten
+As printed, with its =. Empty: the dimensions of letters	Zoals het er staat, met =. Leeg: dimensies van letters
+As printed: 3v or kv²	Zoals het er staat: 3v of kv²
+As the question's own drawing has it	Zoals de tekening bij de vraag
+At A. To check whether it is enough	Bij A. Om na te gaan of die genoeg is
+At a constant power: the work is Pt	Bij constant vermogen: de arbeid is Pt
+At a constant speed: 0. Left, right: the other direction	Constante snelheid: 0. Links, rechts: de andere kant op
+At a constant velocity, or with a constant acceleration: where it is and how fast after a time	Met constante snelheid, of met constante versnelling: waar het is en hoe snel na een tijd
+At a constant velocity: leave empty	Bij constante snelheid: leeg laten
+At a steady speed or the greatest speed: 0	Bij constante of hoogste snelheid: 0
+At each corner of the graph, commas between: 0,5,12	Bij elke knik van de grafiek, met komma's: 0,5,12
+At rest at time	In rust op tijd
+At rest: 0. Along the line the other way: (-3,0)	In rust: 0. Andere kant op langs de lijn: (-3,0)
+At rest: 0. Left, right: the other direction	In rust: 0. Links, rechts: de andere kant op
+At rest: a	In rust: a
+At right angles: leave empty	Loodrecht: leeg laten
+At that angle	Bij die hoek
+At that distance	Op die afstand
+At the angle	Bij de hoek
+At the ends	Aan de uiteinden
+At the height	Op de hoogte
+At the origin O: leave empty	In de oorsprong O: leeg laten
+At the right end: 0. Only one support: leave empty	Aan het rechtereind: 0. Maar één steun: leeg laten
+At the same corners, commas between: 0,8,8	Bij dezelfde knikken, met komma's: 0,8,8
+At the time	Op de tijd
+B after, along the line	B na, langs de lijn
+B then moves the other way	B gaat dan de andere kant op
+Back at O at time	Terug in O op tijd
+Bearing of the resultant	Koers van de resultante
+Before the impact	Voor de botsing
+Behind, once it breaks	Achter, na de breuk
+Between 0 and 1	Tussen 0 en 1
+Between 0 and 1. They join: 0. Perfectly elastic: 1	Van 0 tot 1. Blijven samen: 0. Elastisch: 1
+Between P and the slope. Along the slope: leave empty	Tussen P en de helling. Langs de helling: leeg laten
+Between its path and the wall	Tussen de baan en de muur
+Between two curves: the lower one	Tussen twee krommen: de onderste
+Beyond where it rests, then let go	Voorbij de ruststand, dan losgelaten
 Both forms have the same value for every x. The new one can be integrated term by term	Beide vormen hebben voor elke x dezelfde waarde. De nieuwe integreer je term voor term
+Both parts of %s's velocity change: the line of centres is not along %s or j	Beide delen van de snelheid van %s veranderen: de lijn door de middens loopt niet langs %s of j
 Both sides are divided by the same number (not 0), so each value of the angle is divided by it too	Beide kanten worden door hetzelfde getal (niet 0) gedeeld, dus elke waarde van de hoek ook
+By an engine, say. Against it: a minus	Door een motor bijvoorbeeld. Ertegenin: een min
+By energy: what B loses in height goes into speed, A's height and the work against friction	Met energie: wat B aan hoogte verliest, gaat naar snelheid, de hoogte van A en arbeid tegen de wrijving
 By parts	Partieel
 By parts again	Nog eens partieel
 By parts twice gives the same integral again. Called I, it is found like the unknown in an equation	Twee keer partieel geeft weer dezelfde integraal. Die heet I en je vindt hem als een onbekende
+C after	C na
+C before	C voor
+Can it get so far on level ground?	Komt hij zo ver op vlakke grond?
+Catcher starts at time	Vanger start op tijd
+Catcher's acceleration	Versnelling van de vanger
+Caught at a height	Gevangen op hoogte
+Centre above the floor	Midden boven de vloer
+Centre, from A	Midden, vanaf A
+Centre, from its foot	Midden, vanaf de voet
+Checks that a formula can be right, or finds the powers in one such as T=k m^a L^b g^c	Controleert of een formule kan kloppen, of vindt de machten in een formule als T=k m^a L^b g^c
 Close to the value, but not at it, the common factor is not 0. So it can be cancelled there	Vlak bij de waarde, maar niet erop, is de factor niet 0. Dus mag je hem wegstrepen
+Coeff. of friction	Wrijvingscoëff.
+Coeff. of restitution	Restitutiecoëff.
+Commas between	Met komma's ertussen
+Commas between: m,M	Met komma's ertussen: m,M
+Commas between: r,h,x	Met komma's ertussen: r,h,x
+Commas between: u,v	Met komma's ertussen: u,v
 Compare the %s terms: %s, so %s	Vergelijk de termen met %s: %s, dus %s
 Compare the numbers	Vergelijk de getallen
 Compare the numbers: %s, so %s	Vergelijk de getallen: %s, dus %s
@@ -2039,26 +2254,413 @@ Differentiate from first principles	Differentieer met de definitie
 Differentiate both sides	Differentieer beide leden
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) hangt van y af: de kettingregel geeft 1/y keer dy/dx. Het andere lid gaat zoals altijd
 Differentiate implicitly	Differentieer impliciet
+Decides whether it slides first	Bepaalt of het eerst glijdt
+Depth below the ceiling	Diepte onder plafond
+Depth below the top	Diepte onder de top
+Diagonal AC	Diagonaal AC
+Diagonal BD	Diagonaal BD
+Difference of the forces	Verschil van de krachten
 Differentiate, and put 0 in	Differentieer en vul 0 in
+Differentiates r to v to a, or integrates back with the start values. Finds when it goes a certain way	Differentieert r naar v naar a, of integreert terug met de startwaarden. Vindt wanneer het een bepaalde kant op gaat
+Differentiates to go from s to v to a, integrates to go back, and finds when it is at rest	Differentieert om van s naar v naar a te gaan, integreert om terug te gaan, en vindt wanneer het stilstaat
+Displacement at time t	Verplaatsing op tijd t
+Distance from the centre	Afstand tot midden
+Distance multiplied by sin θ	Afstand maal sin θ
+Distance then	Afstand dan
+Distance to the wall	Afstand tot de muur
 Divide by the number in front of I	Deel door het getal voor I
 Divide by ⑥%d	Deel door ⑥%d
 Divide first	Deel eerst
 Divide, the highest power first	Deel, de hoogste macht eerst
 Double angle formula	Verdubbelingsformule
+Down: %s sin %s°=%s	Omlaag: %s sin %s°=%s
+Downwards	Omlaag
+Dropped from a height	Losgelaten op hoogte
+Dropped: 0. Left, right: the other direction	Losgelaten: 0. Links, rechts: de andere kant op
+Edge of what it can reach	Grens van het bereik
+Edge: y	Grens: y
+Empty, with a point below: the least speed to reach it	Leeg, met een punt eronder: de kleinste snelheid
+Empty: every angle, and what can be reached	Leeg: elke hoek, en wat haalbaar is
+Empty: finds for which e they meet again	Leeg: vindt voor welke e ze weer botsen
+Empty: from 0	Leeg: vanaf 0
+Empty: to where it meets the axis. Letters too	Leeg: tot waar hij de as snijdt. Ook letters
+End velocity	Eindsnelheid
+Energies	Energieën
+Energy gives the speed, F=ma towards the centre the tension	Energie geeft de snelheid, F=ma naar het midden de spankracht
+Energy in a unit of time	Energie per tijdseenheid
+Energy kept	Energie over
+Energy lost, in %	Energieverlies, in %
+Example: %s	Voorbeeld: %s
+Explain how you used the fact that the string is inextensible	Leg uit hoe je hebt gebruikt dat het koord onrekbaar is
+F1's direction	Richting van F1
+F2's direction	Richting van F2
+F3's direction	Richting van F3
+F4's direction	Richting van F4
 Factorise, then cancel	Ontbind en streep weg
+Fastest at time	Snelst op tijd
+Find it at time	Zoek op tijd
+Finds	Vindt
+Finds both tensions from the weight, or the weight from a tension	Vindt beide spankrachten uit het gewicht, of het gewicht uit een spankracht
+Finds every speed, and whether A and B meet again	Vindt alle snelheden, en of A en B weer botsen
+Finds the angles that hit a point, what can be reached, and the least speed for it	Vindt de hoeken die een punt raken, wat haalbaar is, en de kleinste snelheid daarvoor
+Finds the reactions or tensions, a mass, or how far along something is. About to tilt: the other reaction is 0	Vindt de reacties of spankrachten, een massa, of een afstand. Kantelt net: de andere reactie is 0
+Finds the speed when it is this long	Vindt de snelheid bij deze lengte
+Finds when	Vindt wanneer
+Finds when and where they meet, and with masses and e what happens after they hit	Vindt wanneer en waar ze elkaar treffen, en met massa's en e wat er na de botsing gebeurt
+Finds whether they come to a single force or a couple, and what it is. Or the force that balances them	Vindt of ze samen één kracht of een koppel zijn, en welk. Of de kracht die evenwicht maakt
+For "explain", "state an assumption" and "how could the model be improved"	Voor "explain", "state an assumption" en "how could the model be improved"
+For a block, a crate, a sledge or a car on rough or smooth ground	Voor een blok, een krat, een slee of een auto op ruwe of gladde grond
+For a triangular prism: its other side at the floor	Voor een driehoekig prisma: de andere zijde op de vloer
+For t: the key x,θ,T	Voor t: de toets x,θ,T
+For t: the key x,θ,T. With i and j: the i part	Voor t: de toets x,θ,T. Met i en j: het i-deel
+For tan θ=3/4: tan θ, and 3/4 as the slope angle	Voor tan θ=3/4: tan θ, en 3/4 als hellingshoek
+For the +c. At rest: 0. With i and j: the i part	Voor de +c. In rust: 0. Met i en j: het i-deel
+For the +c. At the origin O: 0. With i and j: the i part	Voor de +c. In O: 0. Met i en j: het i-deel
+For the acceleration. None asked for: leave empty	Voor de versnelling. Niet gevraagd: leeg laten
+For the force and the kinetic energy	Voor de kracht en de kinetische energie
+For the force of a platform that moves with it	Voor de kracht van een plaat die meebeweegt
+For the greatest range, leave the launch angle empty	Voor het grootste bereik: laat de werphoek leeg
+For the velocity after it	Voor de snelheid erna
+For the work done over a stretch of road	Voor de arbeid over een stuk weg
+For what happens when they hit	Voor wat er bij de botsing gebeurt
+Force 1, angle	Kracht 1, hoek
+Force 1, bearing	Kracht 1, koers
+Force 1, i part	Kracht 1, i-deel
+Force 1, j part	Kracht 1, j-deel
+Force 1, size	Kracht 1, grootte
+Force 2, angle	Kracht 2, hoek
+Force 2, bearing	Kracht 2, koers
+Force 2, i part	Kracht 2, i-deel
+Force 2, j part	Kracht 2, j-deel
+Force 2, size	Kracht 2, grootte
+Force 3, angle	Kracht 3, hoek
+Force 3, bearing	Kracht 3, koers
+Force 3, i part	Kracht 3, i-deel
+Force 3, j part	Kracht 3, j-deel
+Force 3, size	Kracht 3, grootte
+Force of the bowl	Kracht van de kom
+Force of the hinge, across	Scharnier, horizontaal
+Force of the hinge, up	Scharnier, verticaal
+Force of the track	Kracht van de baan
+Force on a unit of area	Kracht per eenheid van oppervlakte
+Force that balances them	Kracht voor evenwicht
+Force to the centre	Kracht naar midden
+Forces (3i+4j) N and (5i-2j) N act on a 2 kg particle. Find its acceleration	Krachten (3i+4j) N en (5i-2j) N werken op een deeltje van 2 kg. Bereken de versnelling
+Forces along the sides	Krachten langs zijden
+Forces at the corners or along the sides of a flat shape	Krachten in de hoeken of langs de zijden van een vlakke figuur
+Forces of 3 N act along AB and CD of a square of side 2 m. Find the couple	Krachten van 3 N werken langs AB en CD van een vierkant met zijde 2 m. Bereken het koppel
+Forces of 5 N at 0°, 7 N at 120° and F are in equilibrium. Find F	Krachten van 5 N op 0°, 7 N op 120° en F zijn in evenwicht. Bereken F
+Formula in t	Formule in t
+Friction acts down the slope. Any value can be the one to find	De wrijving werkt de helling af. Elke waarde kan de gevraagde zijn
+Friction acts the other way. From rest: it is found	De wrijving werkt andersom. Vanuit rust: vindt die
+Friction acts up the slope. Any value can be the one to find	De wrijving werkt de helling op. Elke waarde kan de gevraagde zijn
+Friction at A	Wrijving bij A
+Friction at the floor	Wrijving op de vloer
+Friction at the wall	Wrijving op de muur
+Friction: F = μR = μmg cos %s = ⑥0	Wrijving: F = μR = μmg cos %s = ⑥0
+From end to end	Van eind tot eind
+From i, anticlockwise	Vanaf i, linksom
+From its centre to its side	Van het midden tot de wand
+From north, clockwise	Vanaf het noorden, rechtsom
+From rest: 0. Constant all the way: type it here	Vanuit rust: 0. Steeds constant: typ die hier
+From rest: 0. Not given: leave empty	Vanuit rust: 0. Niet gegeven: leeg laten
+From rest: leave empty	Vanuit rust: leeg laten
+From the centre	Vanaf het midden
+From the downward vertical. At the top: 180	Vanaf recht naar beneden. In de top: 180
+From the fixed point	Vanaf het vaste punt
+From the foot A to the wall. Letters too: 2a	Van voet A tot de muur. Ook letters: 2a
+From the ground itself: leave empty	Vanaf de grond zelf: leeg laten
+From the horizontal	Met de horizontaal
+From the horizontal. A flat road: leave empty	Met de horizontaal. Een vlakke weg: leeg laten
+From the horizontal. Empty: the ground is flat	Met de horizontaal. Leeg: de grond is vlak
+From the horizontal. Flat ground: 0	Met de horizontaal. Vlakke grond: 0
+From the right, anticlockwise: up 90, down 270	Vanaf rechts, linksom: omhoog 90, omlaag 270
+From the top of the cone	Vanaf de top van de kegel
+From the upward vertical	Vanaf recht omhoog
+From where A hits B: finds where they meet again	Vanaf de botsing van A en B: vindt waar ze weer botsen
+Furthest from the slope	Verst van de helling
+G above the base	G boven de basis
+G is the centre of mass. Half-way up: leave empty	G is het massamiddelpunt. Halverwege: leeg laten
+G to the lower edge	G tot de onderrand
+Give what the question gives: the rest of the flight is found. Thrown level, or from a cliff, too	Geef wat de vraag geeft: de rest van de vlucht wordt gevonden. Ook vlak gegooid, of vanaf een klif
+Goes slack: 0	Wordt slap: 0
+Gravity	Zwaartekracht
+Greatest displacement	Grootste verplaatsing
+Greatest friction	Grootste wrijving
+Hanging: leave empty. On a table: 0	Hangend: leeg laten. Op een tafel: 0
+Hangs from the pulley	Hangt aan de katrol
+Has the speed	Heeft de snelheid
+Heavier mass	Zwaarste massa
+Height above the ground	Hoogte boven de grond
+Height at x	Hoogte bij x
+Height of the peg	Hoogte van de pen
+Highest point	Hoogste punt
+Horizontal range	Horizontaal bereik
+How far across it lands	Hoe ver het neerkomt
+How far along it from A	Hoe ver vanaf A
+How far along the beam it is	Hoe ver langs de balk
+How far along the rod it hangs	Hoe ver langs de staaf hij hangt
+How far along the rod it is	Hoe ver langs de staaf
+How far apart they are	Hoe ver ze uit elkaar zijn
+How far by then	Hoe ver tot dan
+How far down the object hangs	Hoe diep het voorwerp hangt
+How far down the slope	Hoe ver de helling af
+How far from the left end	Hoe ver van het linkereind
+How far from the left end. At the end: 0	Hoe ver van het linkereind. Aan het eind: 0
+How far from the right end. At the end: 0	Hoe ver van het rechtereind. Aan het eind: 0
+How far from the start. Behind or below it: a minus	Hoe ver van de start. Erachter of eronder: een min
+How far its direction turns	Hoe ver de richting draait
+How far the circle is below the fixed point	Hoe ver de cirkel onder het vaste punt ligt
+How far up the slope	Hoe ver de helling op
+How fast it hits the ground	Hoe snel het de grond raakt
+How fast it starts	Hoe snel het begint
+How fast they move apart after	Hoe snel ze uit elkaar gaan
+How long it is when it is let go	Hoe lang het is bij het loslaten
+How long it takes, or how far it goes	Hoelang het duurt, of hoe ver het gaat
+How long it touches: for the average force	Hoelang het contact duurt: voor de gemiddelde kracht
+How long the force acts	Hoelang de kracht werkt
+How much B's momentum changes	Hoeveel de impuls van B verandert
+How much more it is there than at the start	Hoeveel groter die daar is dan bij de start
+How the question has the forces	Hoe de vraag de krachten geeft
 I is a number times itself on the left now. Dividing by that number leaves the integral alone	Links staat een getal maal I. Delen door dat getal laat de integraal alleen over
+If it is given	Als het gegeven is
+If it is given: finds a letter in the sizes	Als gegeven: vindt een letter in de maten
+If it is given: finds a letter in the two lists	Als gegeven: vindt een letter in de twee lijsten
+If it is given: how far from the start it ends	Als gegeven: hoe ver van de start het eindigt
+If it is given: how much B's momentum changes	Als gegeven: hoeveel de impuls van B verandert
+If the question says so	Als de vraag het zegt
+Impulse is the change in momentum, and force multiplied by time	De stoot is de verandering van de impuls, en kracht maal tijd
+Impulse on A	Stoot op A
+In N/m, in place of the modulus: T=kx	In N/m, in plaats van de modulus: T=kx
+In equilibrium they add up to nothing: finds a force or a direction. All of them given: finds the resultant	In evenwicht zijn ze samen nul: vindt een kracht of een richting. Alle gegeven: vindt de resultante
+In equilibrium: what to find stays empty	In evenwicht: wat gevraagd is blijft leeg
+In equilibrium: what to find stays empty. A weight: mg	In evenwicht: het gevraagde blijft leeg. Gewicht: mg
+In front, then	Voor, dan
+In kilograms	In kilogram
+In kilograms, or the weight under More	In kilogram, of het gewicht onder Meer
+In kilograms: 400 g is 0.4	In kilogram: 400 g is 0.4
+In m/s, along the circle	In m/s, langs de cirkel
+In metres	In meter
+In newtons	In newton
+In newtons, along the slope	In newton, langs de helling
+In newtons, if it is given: a resistance too	In newton, als gegeven: ook een weerstand
+In newtons, if the question gives it in place of the mass	In newton, als de vraag dit geeft in plaats van de massa
+In newtons. Empty: 0	In newton. Leeg: 0
+In newtons. Letters too: 4mg	In newton. Ook letters: 4mg
+In newtons. None: leave empty	In newton. Geen: leeg laten
+In newtons. Not given and asked for: type a letter	In newton. Niet gegeven maar gevraagd: typ een letter
+In newtons: 2g too	In newton: ook 2g
+In newtons: 5 kg is 5×9.8. It acts at the middle	In newton: 5 kg is 5×9.8. Werkt in het midden
+In newtons: a mass of 20 kg is 20g	In newton: een massa van 20 kg is 20g
+In newtons: a mass of 3 kg is 3g	In newton: een massa van 3 kg is 3g
+In place of U and θ: the i part, or the top number	In plaats van U en θ: het i-deel, of het bovenste getal
+In place of U and θ: the j part, or the bottom number	In plaats van U en θ: het j-deel, of het onderste getal
+In place of the velocity before	In plaats van de snelheid ervoor
+In rad/s: turns a second multiplied by 2π	In rad/s: omwentelingen per seconde maal 2π
+In seconds: 1 minute is 60	In seconden: 1 minuut is 60
+In the string, the rope or the tow bar	In het koord, het touw of de trekstang
+In three dimensions	In drie dimensies
+In watts: 18 kW is 18000	In watt: 18 kW is 18000
+Instead of a speed	In plaats van een snelheid
 Integrate each term	Integreer elke term
+Integrates: under a curve, between two curves, or turned about an axis. A rod whose density changes too	Integreert: onder een kromme, tussen twee krommen, of gewenteld om een as. Ook een staaf waarvan de dichtheid verandert
 Inverse matrix	Inverse matrix
+It acts	Werkt
+It does not move up	Het gaat niet omhoog
+It doesn't change	Die verandert niet
+It goes up the slope. A level road: leave empty	Het gaat de helling op. Een vlakke weg: leeg laten
+It has turned by	Gedraaid over
+It is about to	Het gaat net
+It is fired	Het gaat
+It is held up by	Hij wordt gesteund door
 It is in the formula booklet and holds for every A and B. A sum in the bracket can't be split term by term	Hij geldt voor elke A en B. Een som tussen haakjes kun je niet per term splitsen
 It is one of the derivatives you learn by heart or find in the formula booklet	Het is een van de afgeleiden die je uit je hoofd kent of op het formuleblad vindt
 It is the compound angle formula with A and B equal, so it is true for every angle	Het is de somformule met A en B gelijk, dus hij geldt voor elke hoek
+It leaves the surface where the reaction is 0	Het laat los waar de reactie 0 is
+It leaves the surface: 0	Het laat los van het oppervlak: 0
+It moves on	Het beweegt op
+It slides at	Glijdt bij
+It starts	Het start
+It starts from	Het start vanuit
+It stops when the weight and friction have taken all the energy: %s×d = ⑥0, d = ⑥1	Het stopt als het gewicht en de wrijving alle energie hebben opgenomen: %s×d = ⑥0, d = ⑥1
+It topples at	Kantelt bij
+It topples when its centre of mass passes the lower edge, and slides when tan θ is more than μ	Het kantelt als het massamiddelpunt voorbij de onderrand komt, en glijdt als tan θ groter is dan μ
+Its angle there	De hoek daar
+Its bearing	De koers
+Its centre of mass	Het massamiddelpunt
+Its centre or its flat end, (x,y)	Het midden of het platte vlak, (x,y)
+Its centre or its flat end, (x,y). At (0,0): leave empty	Het midden of het platte vlak, (x,y). In (0,0): leeg laten
+Its corners A, B, C, D go round it in order	De hoekpunten A, B, C, D liggen op volgorde
+Its end A is on	Uiteinde A is op
+Its formula in x: 4-x². About the y-axis: x, in terms of y	De formule in x: 4-x². Om de y-as: x, in termen van y
+Its height there	De hoogte daar
+Its length less its natural length	De lengte min de rustlengte
+Its length when nothing pulls it	De lengte als er niets aan trekt
+Its weight	Het gewicht
+Joined, both move at	Samen, snelheid van beide
+KE gained = elastic energy lost - that work	Ek gewonnen = veerenergie verloren - die arbeid
+Kinetic energy after, as a percentage of before	De kinetische energie erna, in % van die ervoor
+Kinetic energy, if it is given	De kinetische energie, als die gegeven is
+Launch angle	Werphoek
 Laws of logs: log(a)+log(b) is log(ab), because powers of the base are added when you multiply	Rekenregel: log(a)+log(b) is log(ab), want bij vermenigvuldigen tel je de machten op
+Least coeff. of friction	Minste wrijving
+Least launch speed	Kleinste snelheid
+Least speed at the bottom	Kleinste snelheid onder
+Left, right: the other direction	Links, rechts: de andere kant op
+Length at the start	Lengte bij de start
+Length of string 1	Lengte van koord 1
+Length of string 2	Lengte van koord 2
+Length of the rod	Lengte van de staaf
+Length, floor to wall	Lengte, vloer tot muur
+Lengths	Lengtes
+Lengths of the parts	Lengtes van de delen
+Letters that are masses	Letters die massa's zijn
+Letters too: m	Ook letters: m
+Letters too: m, 2m	Ook letters: m, 2m
+Letters too: m, 2m, km	Ook letters: m, 2m, km
+Letters too: m, 2m. Not given: leave both empty	Ook letters: m, 2m. Niet gegeven: beide leeg laten
+Letters too: m, km	Ook letters: m, km
+Letters too: u	Ook letters: u
+Letters without dimensions, like k. Not the powers	Letters zonder dimensie, zoals k. Niet de machten
+Level, on a slope, or thrown, dropped, lifted	Vlak, op een helling, of gegooid, losgelaten, getild
+Level, or which way on a slope	Vlak, of welke kant op een helling
+Level: leave empty. Left, right: the other direction	Vlak: leeg laten. Links, rechts: de andere kant op
+Load 1	Last 1
+Load 1's mass	Massa van last 1
+Load 1's weight	Gewicht van last 1
+Load 1, from left	Last 1, vanaf links
+Load 1, from the left	Last 1, vanaf links
+Load 1, its mass	Last 1, de massa
+Load 1, its weight	Last 1, het gewicht
+Load 2	Last 2
+Load 2's mass	Massa van last 2
+Load 2's weight	Gewicht van last 2
+Load 2, from left	Last 2, vanaf links
+Load 2, from the left	Last 2, vanaf links
+Load 2, its mass	Last 2, de massa
+Load 2, its weight	Last 2, het gewicht
+Load, from A	Last, vanaf A
+Load, from its foot	Last, vanaf de voet
+Lower curve	Onderste kromme
 Maclaurin series	Maclaurinreeks
+Mass M, length L and time T: what a formula's letters are made of	Massa M, lengte L en tijd T: waar de letters van een formule uit bestaan
+Mass behind	Achterste massa
+Mass in front	Voorste massa
+Mass of part 1	Massa van deel 1
+Mass of part 2	Massa van deel 2
+Mass of part 3	Massa van deel 3
+Mass on a platform	Massa op een plaat
+Mass on the slope	Massa op de helling
+Mass on the table	Massa op de tafel
+Mass ÷ length	Massa ÷ lengte
+Masses at points, rods, plates cut from a sheet, or solids such as a cone on a hemisphere. Also when a part is cut away	Massa's in punten, staven, platen uit een vel, of lichamen zoals een kegel op een halve bol. Ook als er een deel uit is
+Masses in kg, or weights in newtons	Massa's in kg, of gewichten in newton
+Masses of 5 kg and 3 kg hang from a string over a smooth pulley. Find the acceleration and the tension	Massa's van 5 kg en 3 kg hangen aan een koord over een gladde katrol. Bereken de versnelling en de spankracht
+Measured from	Gemeten vanaf
+Modulus of elasticity	Elasticiteitsmodulus
+Moments about A give the force of the peg or the string, then resolving gives the forces at A	Momenten om A geven de kracht van de pen of het koord, daarna geeft ontbinden de krachten bij A
+Moments about each support give the two reactions, or a weight or a distance	Momenten om elke steun geven de twee reacties, of een gewicht of een afstand
+Momentum before = momentum after	Impuls voor = impuls na
+Momentum stays the same, and e gives how fast they part	De impuls blijft gelijk, en e geeft hoe snel ze uit elkaar gaan
+Momentum stays the same, and e gives how fast they part. Finds speeds, masses, e, the impulse and the energy lost	De impuls blijft gelijk, en e geeft hoe snel ze uit elkaar gaan. Vindt snelheden, massa's, e, de stoot en het energieverlies
+Moved upwards, a formula in t: kt	Omhoog bewogen, een formule in t: kt
+Moves at 90° to	Gaat loodrecht op
+Moves parallel to	Gaat evenwijdig aan
+Moving in a plane, with positions and velocities given as i and j	Beweging in een vlak, met plaatsen en snelheden in i en j
+Moving in a plane: a position, a velocity or a force given with i and j as formulas in t	Beweging in een vlak: een plaats, een snelheid of een kracht met i en j als formules in t
+Moving in a straight line with an acceleration that doesn't change	Beweging in een rechte lijn met een versnelling die niet verandert
+Moving in a way that a formula in t gives: s, v or a	Beweging volgens een formule in t: s, v of a
 Multiply by ⑥%d	Vermenigvuldig met ⑥%d
 Multiply, and put u back	Vermenigvuldig en zet u terug
+No more parts: leave empty	Geen delen meer: leeg laten
+No time and no acceleration needed	Geen tijd en geen versnelling nodig
+None: leave empty	Geen: leeg laten
+Normal reaction	Normaalkracht
+Not given: fill in its centre and the place of the peg	Niet gegeven: vul het midden en de plaats van de pen in
+Not given: leave empty	Niet gegeven: leeg laten
+Not given: leave empty, or type its letter	Niet gegeven: leeg laten, of typ de letter
+Not given: the answer is in terms of t	Niet gegeven: het antwoord is in termen van t
+Not given: type its letter	Niet gegeven: typ de letter
+Not needed for a track	Niet nodig voor een baan
+Not needed when the height of G is given	Niet nodig als de hoogte van G gegeven is
+Nothing pulls it: it can't speed up	Er trekt niets aan: het kan niet versnellen
+Of a spring that is squeezed: the thrust	Van een ingedrukte veer: de duwkracht
+Of both: the string joins them	Van beide: het koord verbindt ze
+Of its own centre of mass	Van het eigen massamiddelpunt
+Of the beam, the rod or the plank	Van de balk, de staaf of de plank
+Of the circle	Van de cirkel
+Of the kinetic energy before	Van de kinetische energie ervoor
+Of the sphere	Van de bol
+Of the wall on it	Van de muur op de bal
+On a rough slope or table	Op een ruwe helling of tafel
+On a string (a conical pendulum), in a bowl, on a banked track, on a cone or on a table	Aan een koord (conische slinger), in een kom, op een schuine baan, op een kegel of op een tafel
+On a string, a rod, a wire, or inside or on top of a sphere. Energy gives the speed, F=ma towards the centre the force	Aan een koord, een staaf, een draad, of in of op een bol. Energie geeft de snelheid, F=ma naar het midden de kracht
+On the ground: leave empty	Op de grond: leeg laten
+On the ramp or the table	Op de helling of de tafel
+Once it breaks	Na de breuk
+One for each part: 1,2. A part cut away: -1	Eén per deel: 1,2. Een uitgesneden deel: -1
 One hard integral becomes several easier ones with the same total	Eén moeilijke integraal wordt een paar makkelijke met hetzelfde totaal
 One log: add is times	Eén log: plus wordt maal
 One log: add is times, take away is divide	Eén log: plus wordt maal, min wordt gedeeld door
+One more force acts	Er werkt nog een kracht
+One object on a slope or on flat ground, with a pull, friction and gravity	Eén voorwerp op een helling of vlakke grond, met trek, wrijving en zwaartekracht
+One object that a blow, a bat or a force acts on for a time	Eén voorwerp waarop een klap, een knuppel of een kracht een tijd werkt
+One of these four is enough: the others are found	Eén van deze vier is genoeg: de rest wordt gevonden
+One thrown up, the other dropped or thrown from above it: they meet in the air	De een omhoog gegooid, de ander van erboven losgelaten of gegooid: ze treffen elkaar in de lucht
+One way is +, the other -. Or a vector: 3i-2j	De ene kant op is +, de andere -. Of een vector: 3i-2j
+Only if it is given	Alleen als het gegeven is
+Only if it is given. In equilibrium: 0	Alleen als die gegeven is. In evenwicht: 0
+Only if it is given. Left, right: the other direction	Alleen als gegeven. Links, rechts: andere kant op
+Only if it isn't uniform	Alleen als hij niet homogeen is
+Only if the question asks for it: 3 significant figures	Alleen als de vraag het vraagt: 3 significante cijfers
+Only the parts along the line of centres change. The parts across it stay as they were	Alleen de delen langs de lijn door de middens veranderen. De delen loodrecht erop blijven gelijk
+Only when it isn't uniform, as printed: k(1+x)	Alleen als hij niet homogeen is: k(1+x)
+Only with vectors i and j	Alleen met vectoren i en j
+Only with vectors i and j. In a straight line: leave empty	Alleen met vectoren i en j. In een rechte lijn: leeg laten
+Or a letter with dimensions of its own: I=ML²	Of een letter met eigen dimensies: I=ML²
+Or a string's tension. About to tilt over the other: 0	Of de spankracht. Kantelt net over de andere: 0
+Or as given: sin(θ)=1/20	Of zoals gegeven: sin(θ)=1/20
+Or it is cut or let go: what happens after	Of doorgeknipt of losgelaten: wat er daarna gebeurt
+Or its area. Cut away: negative	Of de oppervlakte. Uitgesneden: negatief
+Or its size and direction: 15,(1,2,-2)	Of de grootte en richting: 15,(1,2,-2)
+Or the length of the string	Of de lengte van het koord
+Or the length of the string or the rod	Of de lengte van het koord of de staaf
+Other mass	Andere massa
+Other work done on it	Andere arbeid erop
+P is above the ground by	P is boven de grond op
+P is thrown up at 14 m/s as Q is dropped from 5 m above it. When do they meet?	P gaat omhoog met 14 m/s terwijl Q 5 m erboven wordt losgelaten. Wanneer treffen ze elkaar?
+P just after	P net erna
+P just before	P net ervoor
+P lands after	P landt na
+P starts upwards at	P begint omhoog met
+P taken as starting from the ground	P genomen als startend vanaf de grond
+Part 1, x	Deel 1, x
+Part 1, y	Deel 1, y
+Part 2, x	Deel 2, x
+Part 2, y	Deel 2, y
+Part 3, x	Deel 3, x
+Part 3, y	Deel 3, y
+Peg or string, from A	Pen of koord, vanaf A
+Peg, from A	Pen, vanaf A
+Periods and times	Perioden en tijden
+Place at the start	Plaats bij de start
+Point D	Punt D
+Point, how far across	Punt, hoe ver
+Point, how high	Punt, hoe hoog
+Position of part 1	Plaats van deel 1
+Position of part 2	Plaats van deel 2
+Position of part 3	Plaats van deel 3
+Position of part 4	Plaats van deel 4
+Position then	Plaats dan
+Power is driving force multiplied by speed	Vermogen is aandrijfkracht maal snelheid
+Power is driving force multiplied by speed. Finds the greatest speed, the acceleration or the resistance	Vermogen is aandrijfkracht maal snelheid. Vindt de hoogste snelheid, de versnelling of de weerstand
+Power ÷ speed	Vermogen ÷ snelheid
+Power ÷ speed, if it is given	Vermogen ÷ snelheid, als gegeven
+Powers	Vermogens
+Pressures	Drukken
+Pull or push	Trek of duw
+Pull up the slope	Trek helling op
+Pulled further by	Verder getrokken
 Put %s = %s: %s, so %s	Neem %s = %s: %s, dus %s
 Put in	Vul in
 Put the limits in	Vul de grenzen in
@@ -2066,37 +2668,265 @@ Put u	Neem u
 Put u back	Zet u terug
 Put w back	Zet w terug
 Put ⑥1 = ⑥0 in	Vul ⑥1 = ⑥0 in
+Q just after	Q net erna
+Q just before	Q net ervoor
+Q lands after	Q landt na
+Q starts above P by	Q start boven P op
+Q starts at	Q start met
+Radius of the bowl	Straal van de kom
+Ramp angle	Hoek van de helling
+Range along the slope	Bereik op de helling
+Reaction at A	Reactie bij A
+Reaction at support 1	Reactie bij steun 1
+Reaction at support 2	Reactie bij steun 2
+Reaction of the floor	Reactie van de vloer
+Reaction of the wall	Reactie van de muur
+Reaction there	Reactie daar
 Repair it with Casio Unlocked	Herstel het met Casio Unlocked
+Resistance behind	Weerstand achter
+Resistance in front	Weerstand voor
+Resistance ÷ speed	Weerstand ÷ snelheid
+Resolves up and across and takes moments about its foot. Finds the reactions and the least friction	Ontbindt verticaal en horizontaal en neemt momenten om de voet. Vindt de reacties en de minste wrijving
+Rises to a height	Komt tot hoogte
+Rough ground, or a hinge that is fixed	Ruwe grond, of een vast scharnier
+Second side	Tweede zijde
+Second string's angle	Hoek van koord 2
+Second string's tension	Spankracht koord 2
+Sentences that get the mark when a question asks why, or what was assumed	Zinnen die het punt opleveren als er gevraagd wordt waarom, of wat er is aangenomen
+Show that v²=u²+2as is dimensionally consistent	Laat zien dat v²=u²+2as qua dimensies klopt
+Side AB	Zijde AB
+Side BC	Zijde BC
+Size of a is	Grootte van a is
+Size of part 1	Maat van deel 1
+Size of part 2	Maat van deel 2
+Size of part 3	Maat van deel 3
+Size of part 4	Maat van deel 4
+Size of the impulse	Grootte van de stoot
+Size of the total	Grootte van de som
+Slant length	Schuine lengte
+Slowest at time	Langzaamst op tijd
+Slowing down, or thrown up: a minus, so -9.8	Remmen of omhoog gegooid: een min, dus -9.8
+Smooth: 0	Glad: 0
+Smooth: leave empty	Glad: leeg laten
 So	Dus
 Solve (complex)	Los op (complex)
+Someone runs from rest to catch it: when they set off	Iemand rent vanuit rust ernaartoe: vertrektijd
+Something that goes round in a circle at a constant speed	Iets dat met constante snelheid in een cirkel rondgaat
+Something that goes round in a circle that stands upright	Iets dat in een verticale cirkel rondgaat
+Something that goes round in a circle that stands upright, on a string or in a bowl	Iets dat in een verticale cirkel rondgaat, aan een koord of in een kom
+Something that goes round in a level circle at a constant speed	Iets dat met constante snelheid in een horizontale cirkel rondgaat
+Something that goes to and fro: its acceleration is always towards the centre, ω²x	Iets dat heen en weer gaat: de versnelling is altijd naar het midden, ω²x
+Something that hangs from it, in newtons	Iets dat eraan hangt, in newton
+Something that slides down the outside of a smooth sphere from its top	Iets dat vanaf de top langs de buitenkant van een gladde bol glijdt
+Something thrown or fired from a point on a slope, that lands on the slope	Iets dat vanaf een punt op een helling wordt gegooid en op de helling neerkomt
+Something thrown or fired, until it lands on level ground	Iets dat gegooid of afgeschoten is, tot het op vlakke grond landt
+Something thrown, hit or fired that then moves only under gravity	Iets dat gegooid, geslagen of afgeschoten is en dan alleen door de zwaartekracht beweegt
+Speed across	Snelheid opzij
+Speed along the slope	Snelheid langs helling
+Speed at the bottom	Snelheid onderaan
+Speed at the height	Snelheid op hoogte
+Speed at the top	Snelheid bovenaan
+Speed into the slope	Snelheid naar helling
+Speed squared	Snelheid in het kwadraat
+Speed there, squared	Snelheid² daar
+Speed up at the start	Snelheid omhoog
+Speed when it is long	Snelheid bij lengte
 Split it up	Splits het op
 Split the angle	Splits de hoek
 Split the angle, then the compound angle formula	Splits de hoek, dan de somformule
 Split the fraction	Splits de breuk
 Standard derivative	Standaardafgeleide
+Start place	Beginplaats
+Start place (j part)	Beginplaats (j)
+Start velocity (i part)	Beginsnelheid (i)
+Start velocity (j part)	Beginsnelheid (j)
+Starts above ground by	Starthoogte
+Stiffnesses	Stijfheden
+Still needed	Nog nodig
+Still needed: more values	Nog nodig: meer waarden
+Still needed: one more value	Nog nodig: één waarde
+Still needed: two more values	Nog nodig: twee waarden
+Stored in it	Die erin zit
+String breaks at speed	Koord breekt bij snelheid
 Sum of the series	Som van de reeks
+Support 1, from left	Steun 1, vanaf links
+Support 1, from the left	Steun 1, vanaf links
+Support 2, from right	Steun 2, vanaf rechts
+Support 2, from the right	Steun 2, vanaf rechts
+T is bigger than both together, so it is speeding up	T is groter dan beide samen, dus het gaat steeds sneller
+T is less than both together, so it is slowing down	T is kleiner dan beide samen, dus het gaat steeds langzamer
+T=λx÷L and the energy λx²÷(2L). With a mass on it: where it rests, how fast and how far it goes	T=λx÷L en de energie λx²÷(2L). Met een massa eraan: waar die rust, hoe snel en hoe ver die gaat
+T=λx÷l and the energy λx²÷(2l)	T=λx÷l en de energie λx²÷(2l)
+Taken as a light beam (no mass given)	Genomen als lichte balk (geen massa gegeven)
+Taken as flat ground (no angle given)	Genomen als vlakke grond (geen hoek gegeven)
+Taken as smooth (no friction given)	Genomen als glad (geen wrijving gegeven)
+Taken as starting from rest	Genomen als startend vanuit rust
+Tension in string 1	Spankracht, koord 1
+Tension in string 2	Spankracht, koord 2
+Tension then	Spankracht dan
+Tension there	Spankracht daar
+The centre of mass of a plate or a solid with a curved edge	Het massamiddelpunt van een plaat of lichaam met een kromme rand
+The centre of mass of something made of simple parts	Het massamiddelpunt van iets dat uit eenvoudige delen bestaat
+The centre of mass of two or three parts whose own centres are known	Het massamiddelpunt van twee of drie delen waarvan de eigen middens bekend zijn
 The chain rule read backwards. The inside becomes u, and dx is replaced by du over the derivative of u	De kettingregel andersom. De binnenkant wordt u, en dx wordt du gedeeld door de afgeleide van u
+The circle it moves on	De cirkel waarop het beweegt
+The coefficient. To find it: leave empty	De coëfficiënt. Om die te vinden: leeg laten
+The distance or the time asked about	De gevraagde afstand of tijd
+The engine's force, or the pull on the one in front	De kracht van de motor, of de trek aan de voorste
 The first term of what is left is divided by the first term of the divisor. That times the divisor is taken away	De eerste term van wat over is delen door die van de deler. Dat maal de deler gaat eraf
+The force towards the centre is mv²÷r, or mrω²	De kracht naar het midden is mv²÷r, of mrω²
+The furthest from the centre	Het verst van het midden
+The greatest speed: the acceleration is 0 then	De hoogste snelheid: de versnelling is dan 0
 The integral is back	De integraal is terug
 The integral is back: collect I	De integraal is terug: neem I samen
 The integral or gradient of a sum is the sum of the parts. The terms are written together again	De integraal of afgeleide van een som is de som van de delen. De termen komen weer bij elkaar
 The integral that is left is one you know, or one of the rules does it	De integraal die over is ken je, of hij gaat met een van de regels
+The left one	Het linker
 The letters are replaced by what the table says they are. The rule itself does not change	De letters worden vervangen door wat in de tabel staat. De regel blijft dezelfde
 The limits belong to x. With a new letter, they have to be the values of that letter	De grenzen horen bij x. Met een nieuwe letter moeten het waarden van die letter zijn
+The line that angle is from	De lijn waarvandaan die hoek gaat
+The mass in a unit of volume	De massa per volume-eenheid
+The one that keeps it in equilibrium: where	Die het in evenwicht houdt: waar
+The part along the surface stays, the part towards it is turned back and multiplied by e	Het deel langs het oppervlak blijft, het deel ernaartoe keert om en wordt met e vermenigvuldigd
+The part along the wall stays, the part towards it is turned back and multiplied by e	Het deel langs de muur blijft, het deel ernaartoe keert om en wordt met e vermenigvuldigd
+The part of its velocity along the line of centres	Het deel van de snelheid langs de lijn door de middens
+The path of something thrown, as an equation in x and y	De baan van iets dat gegooid wordt, als vergelijking in x en y
+The period	De periode
+The point (x,y) it hangs from: finds the angle	Het punt (x,y) waaraan het hangt: vindt de hoek
+The pull of the string is less than the weight's part and the greatest friction together: it does not move up	De trek van het koord is kleiner dan het deel van het gewicht en de grootste wrijving samen: het gaat niet omhoog
+The push of the slope on it, at a right angle to it	De duw van de helling, loodrecht erop
 The question was in x, so the answer has to be too: u is replaced by what it stands for	De vraag was in x, dus het antwoord ook: u wordt vervangen door wat het is
 The question was in x, so the answer has to be too: w is replaced by what it stands for	De vraag was in x, dus het antwoord ook: w wordt vervangen door wat het is
+The region under y=4-x² from 0 to 2 is a uniform plate. Find its centre of mass	Het gebied onder y=4-x² van 0 tot 2 is een homogene plaat. Bereken het massamiddelpunt
+The resultant: a tension, friction, gravity	De resultante: een spankracht, wrijving, zwaartekracht
+The right one	Het rechter
+The road goes	De weg loopt
+The same as Projectile in Solve a Question, with every value to find	Hetzelfde als Projectiel in Opgave oplossen, met elke waarde om te vinden
+The same as between A and B: leave empty	Dezelfde als tussen A en B: leeg laten
 The series has the same value and the same derivatives at 0 as the function. So these are the numbers it needs	De reeks heeft in 0 dezelfde waarde en afgeleiden als de functie. Dit zijn dus de getallen die nodig zijn
+The slope itself, or the horizontal	De helling zelf, of de horizontaal
+The start is at time	De start is op tijd
+The string breaks: finds where it lands	Het koord breekt: vindt waar het neerkomt
+The string goes through a hole to it: it hangs at rest	Het koord gaat er door een gat heen: het hangt in rust
+The surface is	Het oppervlak is
+The tension or the contact force. About to leave: 0	De spankracht of contactkracht. Komt net los: 0
+The time for one there and back	De tijd voor één keer heen en terug
+The time of that value. To find it: leave empty	De tijd van die waarde. Om die te vinden: leeg laten
+The time the question asks about	De tijd waar de vraag naar vraagt
 The top keeps its value. Now a part of it cancels with the bottom	De teller houdt zijn waarde. Nu valt een deel weg tegen de noemer
 The top's power is not below the bottom's. Dividing leaves a fraction that can be split	De graad boven is niet lager dan onder. Na het delen blijft een breuk over die je kunt splitsen
+The two parts: 5,3	De twee delen: 5,3
 The two rates are multiplied. The question was in x, so u is replaced by what it stands for	De twee afgeleiden worden vermenigvuldigd. De vraag was in x, dus u wordt weer vervangen
 The value at the top limit less the value at the bottom one. A constant +c would cancel, so it is left out	De waarde boven min de waarde onder. Een constante +c valt weg, dus die laat je weg
 The value stays the same. It is only written shorter: like terms collected, common factors cancelled	De waarde blijft gelijk. Het is alleen korter: termen samengenomen, factoren weggestreept
+The vector along the wall: 2i+j or (2,1)	De vector langs de muur: 2i+j of (2,1)
+The vertical acceleration too	Ook de verticale versnelling
+The whole time from when it was dropped	De hele tijd vanaf het loslaten
+The work done on it is the change in its kinetic and potential energy	De arbeid erop is de verandering van de kinetische en potentiële energie
+The work done on it is the change in its kinetic and potential energy. No time and no acceleration needed	De arbeid erop is de verandering van de kinetische en potentiële energie. Geen tijd en geen versnelling nodig
+Then it stops after	Stopt dan na
+Then the curve	Dan de kromme
+These don't fit together	Dit klopt niet met elkaar
+They meet at time	Ze treffen elkaar op
+They meet, from the wall	Botsen, vanaf muur
+They move together with the same acceleration, and the string pulls both with the same tension	Ze bewegen samen met dezelfde versnelling, en het koord trekt aan beide met dezelfde spankracht
 This is how many times the divisor goes in. Quotient times divisor plus remainder gives the start again	Zo vaak past de deler erin. Quotiënt maal deler plus rest geeft weer het begin
+Three of the five are given: it finds the other two. For a car, a train, or a ball going straight up or down	Drie van de vijf zijn gegeven: vindt de andere twee. Voor een auto, een trein, of een bal recht omhoog of omlaag
+Three or four forces that all act at one point	Drie of vier krachten die in één punt aangrijpen
+Thrown at 14 m/s, at 60°, from 1.8 m up. How far does it go?	Gegooid met 14 m/s, onder 60°, van 1.8 m hoog. Hoe ver komt het?
+Thrown level: 0. Left, right: the other direction	Vlak gegooid: 0. Links, rechts: de andere kant op
+Time in the air	Tijd in de lucht
+Time then	Tijd dan
+Time, bounce 1 to 2	Tijd, stuit 1 tot 2
+Time, bounce n to n+1	Tijd, stuit n tot n+1
+Times of the corners	Tijden van de knikken
 Times the number in front	Maal het getal ervoor
+To 3 significant figures	Op 3 significante cijfers
+To go right round on a string	Om aan een koord helemaal rond te gaan
+To the horizontal	Met de horizontaal
+To the line of centres, from A to B: 0 to 180	Met de lijn door de middens, van A naar B: 0 tot 180
+To the line of centres, if it is given	Met de lijn door de middens, als gegeven
+To the mass on it	Met de massa eraan
+To the surface. Straight at it: leave empty	Met het oppervlak. Er recht op: leeg laten
+To the vertical. A level one: 90	Met de verticaal. Een vlak koord: 90
+To the way it moves. Along it: leave empty	Met de beweging. In die richting: leeg laten
+To the way it moves. Straight ahead: leave empty	Met de beweging. Recht vooruit: leeg laten
+To the way it moves. To find it: type α	Met de beweging. Om die te vinden: typ α
+Top end's acceleration	Versnelling van de top
+Total mass × its x is the sum of each mass × its own x. Any value can be the one to find	De totale massa × zijn x is de som van elke massa × zijn eigen x. Elke waarde kan de gevraagde zijn
+Towards B. A letter too: u	Naar B toe. Ook een letter: u
+Towards the centre	Naar het midden
+Turned back: the other sign. Or a vector	Teruggekaatst: het andere teken. Of een vector
+Two objects joined by a string over a pulley, or by a rope or a tow bar	Twee voorwerpen verbonden door een koord over een katrol, of door een touw of trekstang
+Two objects that hit each other head on, before and after	Twee voorwerpen die recht op elkaar botsen, voor en na
+Two or three forces given with i and j, or as sizes and directions	Twee of drie krachten met i en j, of met grootte en richting
+Two smooth spheres that hit each other at an angle	Twee gladde bollen die schuin op elkaar botsen
+Two things given are enough for the others	Twee gegevens zijn genoeg voor de rest
+Two things given are enough for the others: the period, the amplitude, a speed at a distance	Twee gegevens zijn genoeg voor de rest: de periode, de amplitude, een snelheid op een afstand
+Type its corners. Slopes give the accelerations, the area under it gives how far it goes	Typ de knikken. Hellingen geven de versnellingen, de oppervlakte eronder hoe ver het gaat
+Type its corners. Slopes give the accelerations, the area under it gives the distance	Typ de knikken. Hellingen geven de versnellingen, de oppervlakte eronder de afstand
+Type what the question gives	Typ wat de vraag geeft
+Uniform: it acts at the middle. A light beam: leave empty	Homogeen: werkt in het midden. Lichte balk: leeg laten
+Until it lands	Tot het neerkomt
+Until the acceleration is	Tot de versnelling is
+Until the speed is	Tot de snelheid is
+Until x or t is	Tot x of t is
+Up or down: its weight is put in for you	Omhoog of omlaag: het gewicht wordt al meegenomen
+Up the slope, or down it	De helling op of af
+Up to	Tot
 Use an identity	Gebruik een identiteit
+Velocities	Snelheden
+Velocity along the wall	Snelheid langs muur
+Velocity at the start	Snelheid bij de start
+Velocity into the wall	Snelheid naar muur
+Velocity of A after	Snelheid van A na
+Velocity of A before	Snelheid van A voor
+Velocity of B after	Snelheid van B na
+Velocity of B before	Snelheid van B voor
+Velocity then	Snelheid dan
+Weight along the slope: mg sin %s = ⑥0	Gewicht langs de helling: mg sin %s = ⑥0
+Weights, tensions and reactions too	Ook gewichten, spankrachten en reacties
+What Is This?	Wat is dit?
+What else holds it	Wat hem verder vasthoudt
+What hangs from it, or is joined to it	Wat eraan hangt of eraan vastzit
+What happens	Wat er gebeurt
+What holds it back	Wat het tegenhoudt
+What it is at that time	Wat het op die tijd is
+What it is. Solids lie along the x-axis	Wat het is. Lichamen liggen langs de x-as
+What its formula in t is for	Waarvan de formule in t is
+What keeps it on its circle	Wat het op de cirkel houdt
+What the question asks you to explain or improve	Wat de vraag laat uitleggen of verbeteren
+What the question says of the strings	Wat de vraag over de koorden zegt
 What was found goes into the general formula in place of its letters	Wat gevonden is, komt in de algemene formule op de plaats van de letters
 When %s = ⑥0, %s = ⑥1. When %s = ⑥2, %s = ⑥3.	Als %s = ⑥0, %s = ⑥1. Als %s = ⑥2, %s = ⑥3.
+When the pull ends	Als de trek ophoudt
+When the resistance isn't constant	Als de weerstand niet constant is
+When the start values are of another time than t=0	Als de startwaarden niet van t=0 zijn
 Where a function has a value and no jump, its limit is just that value. So this is tried first	Waar een functie een waarde heeft en niet springt, is dat de limiet. Dus dit probeer je eerst
+Where it is	Waar het is
+Where it is after that time	Waar het na die tijd is
+Where it is asked about. In terms of θ: leave empty	Waar het om gaat. In termen van θ: leeg laten
+Where it is at t=0	Waar het is op t=0
+Where it is at time	Waar het is op tijd
+Where it is then	Waar het dan is
+Where it is when it has its start speed	Waar het is bij de beginsnelheid
+Where that force acts	Waar die kracht werkt
+Where the second one ends	Waar de tweede eindigt
+Which way it pushes	Welke kant hij op duwt
+Which way the mass on the slope goes, if the question says	Welke kant de massa op de helling op gaat, als de vraag het zegt
+Which way the wall or the floor lies	Hoe de muur of de vloer ligt
+Whole force at A	Hele kracht bij A
+Whole force at its foot	Hele kracht bij de voet
+Whole shape, x	Hele vorm, x
+Whole shape, y	Hele vorm, y
+Width of the base	Breedte van de basis
+With no pull it can't speed up\nthe slope: a is down it	Zonder trek kan het niet versnellen\nhelling op: a is naar beneden
+With v, x or t in it. A constant power P: P/v	Met v, x of t erin. Een constant vermogen P: P/v
+Work against both	Arbeid tegen beide
+Work and moments too	Ook arbeid en momenten
+Work done against the weight and friction	Arbeid tegen het gewicht en de wrijving
+Work of an engine	Arbeid van een motor
+Works along the slope and at right angles to it. Finds the time, the range and the greatest range	Werkt langs de helling en loodrecht erop. Vindt de tijd, het bereik en het grootste bereik
 Write as a fraction	Schrijf als breuk
 Write as one log	Schrijf als één log
 Write as one sin or cos	Schrijf als één sin of cos
@@ -5671,7 +6501,7 @@ Discrete  Distribution	Discreet  Verdeling
 Discrete (Table)	Discreet (tabel)
 Discrete Table E, Var	Discrete tabel: E, Var
 Discriminant: How Many Roots	Discriminant: hoeveel wortels
-Displacement	Uitwijking
+Displacement	Verplaatsing
 Displacement = area (below the axis: minus)	Verplaatsing = oppervlakte (onder de as: min)
 Displacement s	Verplaatsing s
 Displacement: end - start	Verplaatsing: eind - begin
@@ -14562,7 +15392,9 @@ Smooth	Vloeiend
 Smooth Cursor	Vloeiende cursor
 Smooth Cursor is off	Vloeiende cursor staat uit
 Smooth Text	Vloeiende tekst
-Smooth Text: notes, results in lines and this Help in smooth letters. There + and - change their size	Vloeiende tekst: notities, uitkomsten in regels en deze hulp in vloeiende letters. Daar wijzigen + en - de grootte
+Smooth Notes	Vloeiende notities
+Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Vloeiende notities: notities, uitkomsten in regels en deze hulp in vloeiende letters. Daar wijzigen + en - de grootte
+Smooth Text: menus, forms, bars and what is typed in smooth letters too	Vloeiende tekst: ook menu's, formulieren, balken en wat je typt in vloeiende letters
 Smooth pulley, peg or ring	Gladde katrol, pen of ring
 Smooth pulley, peg, ring	Gladde katrol, pen, ring
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Gladde bollen: de stoot is langs de lijn door de centra, dus alleen de %s-delen veranderen
@@ -19023,6 +19855,7 @@ Write the vector as a column, 3 over 4, with no fraction line	Schrijf de vector 
 Write what ___ is, in the question's words	Schrijf wat ___ is, in de woorden van de vraag
 Write ⑥0 as (⑥1)-(⑥2)	Schrijf ⑥0 als (⑥1)-(⑥2)
 Write ⑥0 as (⑥1)⑥2: what is left is %sIₙ	Schrijf ⑥0 als (⑥1)⑥2: wat overblijft is %sIₙ
+Writes F=ma as a differential equation and solves it: v dv/dx for a distance, dv/dt for a time	Schrijft F=ma als differentiaalvergelijking en lost die op: v dv/dx voor een afstand, dv/dt voor een tijd
 Wrong argument size\nrelationship	Verkeerde verhouding van\nargumentgroottes
 Wrong number of values for this function	Verkeerd aantal waarden voor deze functie
 Wrote down only the first two digits: 2 first digits	Schreef alleen de eerste twee cijfers op: 2 eerste cijfers
@@ -19150,6 +19983,7 @@ Zoom out	Uitzoomen
 [BACK] Skip	[BACK] Overslaan
 [CATALOG]\tOn HOME: search, like {tangent}	[CATALOG]\tOp HOME: zoek bijv. {raaklijn}
 [DEL] on a field: make it unknown	[DEL] op een veld: onbekend maken
+[DEL] on what to find	[DEL] op wat gevraagd is
 [DEL]: make unknown	[DEL]: onbekend maken
 [F(x)] from ⑥0 to ⑥1 = ⑥2	[F(x)] van ⑥0 tot ⑥1 = ⑥2
 [FORMAT]\tExact answer or decimal	[FORMAT]\tExact antwoord of decimaal
@@ -19306,6 +20140,7 @@ a reflection in the x-axis	een spiegeling in de x-as
 a reflection in the y-axis	een spiegeling in de y-as
 a refrigerator	een koelkast
 a rhombus	een ruit
+a rod	een staaf
 a rod that falls	een staaf die valt
 a root does not fit	een wortel past niet
 a root lies between %s and %s	er ligt een wortel tussen %s en %s
@@ -19322,6 +20157,7 @@ a square number	een kwadraat
 a straight line	een rechte lijn
 a subdivision of	een onderverdeling van
 a sum to infinity	een som tot oneindig
+a table	een tafel
 a third ball C	een derde bal C
 a trapezium	een trapezium
 a trapezium (one pair parallel)	een trapezium (één paar evenwijdig)
@@ -19383,7 +20219,9 @@ aa hides B and b	aa verbergt B en b
 above	boven
 above 7	boven 7
 above AB	boven AB
+above the horizontal	boven de horizontaal
 above the horizontal by	boven de horizontaal met
+above the landing place	boven de landingsplaats
 above the length	boven de lengte
 above the line AB	boven de lijn AB
 abundance	abundantie
@@ -19647,6 +20485,7 @@ battery on, V stays	batterij aan, V blijft
 bb hides A and a	bb verbergt A en a
 bc and ad are integers and ad≠0, so x is rational	bc en ad zijn geheel en ad≠0, dus x is rationaal
 bc-ad and bd are integers and bd≠0, so x is rational	bc-ad en bd zijn geheel en bd≠0, dus x is rationaal
+beam, supports	balk, steunen
 before	voor
 before - after = ⑥0 = ⑥1	voor - na = ⑥0 = ⑥1
 before a )	voor een )
@@ -19656,6 +20495,7 @@ below 7	onder 7
 below AB	onder AB
 below the horizontal by	onder de horizontaal met
 below the line AB	onder de lijn AB
+bends, cones	bochten, kegels
 best line or curve	best passende kromme
 between %s and %s: %s	tussen %s en %s: %s
 between -1 and 1	tussen -1 en 1
@@ -19924,6 +20764,7 @@ distance of W₂ from end P	afstand van W₂ tot eind P
 distance of support X from end P	afstand van steunpunt X tot eind P
 distance of support Y from end Q	afstand van steunpunt Y tot eind Q
 distance travelled	afgelegde afstand
+distance, area	afstand, oppervlakte
 distances	afstanden
 distance² to the centre = ⑥0, r² = ⑥1	afstand² tot het middelpunt = ⑥0, r² = ⑥1
 divide by %s, the number in front of %s	deel door %s, het getal voor %s
@@ -20002,6 +20843,9 @@ e = speed away÷speed towards = ⑥0÷⑥1 = ⑥2	e = snelheid ervandaan÷snelhe
 e = v - 1: if it is connected, it is a tree	e = v - 1: als hij samenhangend is, is het een boom
 e > ⑥0, and e ≤ 1	e > ⑥0, en e ≤ 1
 e and the asymptotes say the\nsame: one more length needed	e en de asymptoten zeggen hetzelfde:\nnog een lengte nodig
+e at the wall	e bij de muur
+e between A and B	e tussen A en B
+e between B and C	e tussen B en C
 e from the energy lost	e uit de verloren energie
 e is from 0 to 1	e is van 0 tot 1
 e must be from 0 to 1, so this can't happen	e moet van 0 tot 1 zijn, dus dit kan niet
@@ -20053,6 +20897,7 @@ electron	elektron
 energy	energie
 energy in 1 g	energie in 1 g
 energy per m³	energie per m³
+engine, car	motor, auto
 equal lengths added to, or taken from, equal lengths	gelijke lengten opgeteld bij, of afgetrokken van, gelijke lengten
 equal roots (one, repeated)	gelijke wortels (één, dubbel)
 equal to	gelijk aan
@@ -20199,6 +21044,7 @@ filled	dicht
 filter %s: only those are kept	filter %s: alleen die blijven
 filter (%s %d): only those are kept	filter (%s %d): alleen die blijven
 find it	te vinden
+finds it	vindt dit
 first	eerste
 first digits	eerste cijfers
 first group	eerste groep
@@ -20207,6 +21053,7 @@ first term of a second series (Sₙ = Tₙ)	eerste term van een tweede reeks (S�
 first value of X	eerste waarde van X
 fixedpt(g, start[, steps up to 30])	fixedpt(g, begin[, stappen, max. 30])
 flash it with Casio Unlocked	installeer het met Casio Unlocked
+flat	vlak
 floating point	drijvende komma
 flow in	instroom
 flow out	uitstroom
@@ -20225,6 +21072,7 @@ for the surface	voor de oppervlakte
 for this choice of They	voor deze keuze bij Ze
 for this point	voor dit punt
 force	kracht
+force, time	kracht, tijd
 forces	krachten
 form	vorm
 formation (-)	vorming (-)
@@ -20262,6 +21110,7 @@ g has no value here: the iteration stops	g heeft hier geen waarde: de iteratie s
 g has no value there	g heeft daar geen waarde
 g is constant: 9.8 m/s² near the Earth	g is constant: 9.8 m/s² bij de aarde
 g is not one-to-one:\nfill in its domain	g is niet injectief:\nvul het domein in
+g is one too	g is er ook een
 g m⁻² year⁻¹	g m⁻² jaar⁻¹
 g taken: 9.81 N kg⁻¹ (Earth)	g genomen: 9.81 N kg⁻¹ (aarde)
 g used: %s N kg⁻¹ (Earth: 9.81)	g gebruikt: %s N kg⁻¹ (aarde: 9.81)
@@ -20340,6 +21189,7 @@ h: the step	h: de stap
 h: the step length	h: de stapgrootte
 half = %s	helft = %s
 half of x\t①x②2②	de helft van x\t①x②2②
+half-way	halverwege
 halt	stop
 has a mean (Poisson)	heeft een gemiddelde (Poisson)
 has a multiplier less than 1	heeft een factor kleiner dan 1
@@ -20372,6 +21222,8 @@ higher and lower: a saddle point	hoger en lager: een zadelpunt
 higher: Low=Mid+1	hoger: Laag=Mid+1
 highest at (0, 1), the y-axis its mirror line, asymptote y=0	hoogst in (0, 1), de y-as is symmetrieas, asymptoot y=0
 highest power (1 to 8)	hoogste macht (1 tot 8)
+hinge, peg	scharnier, pen
+hit again?	nog een botsing?
 hollow cylinder	holle cilinder
 hollow hemisphere	holle halve bol
 horizontally	horizontaal
@@ -20390,6 +21242,7 @@ hypermetropia (long)	verziendheid
 h÷3×((first+last)+4(odd ones)+2(other even ones))	h÷3×((eerste+laatste)+4(oneven)+2(andere even))
 i and j	i en j
 i part	i-deel
+i part, in t	i-deel, in t
 i part: ⑥0 = 0	i-deel: ⑥0 = 0
 if given	indien gegeven
 if inside data	als binnen gegevens
@@ -20528,6 +21381,8 @@ its variance: (⑥0)²Var(M) = ⑥1	de variantie: (⑥0)²Var(M) = ⑥1
 its whole	het geheel ervan
 its λ	de λ
 j part	j-component
+j part of it	Het j-deel ervan
+j part, in t	j-deel, in t
 j part: for a vector	j-component: voor een vector
 j part: with i, j vectors\n(empty: in a straight line)	j-component: bij vectoren i, j\n(leeg: langs een rechte lijn)
 j part: ⑥0 = 0	j-deel: ⑥0 = 0
@@ -20538,6 +21393,7 @@ k at temperature 1	k bij temperatuur 1
 k at temperature 2	k bij temperatuur 2
 k ln a = ln a^k, then ln a + ln b = ln ab	k ln a = ln a^k, dan ln a + ln b = ln ab
 k part	k-deel
+k part, in t	k-deel, in t
 k(each)	k(elk)
 k, c: to find the integral of\nkf(x)+c, e.g. 3f(x)+2: k=3, c=2	k, c: voor de integraal van\nkf(x)+c, bijv. 3f(x)+2: k=3, c=2
 k: each new root is an old\none plus k: α+k, β+k	k: elke nieuwe wortel is een\noude plus k: α+k, β+k
@@ -20592,6 +21448,7 @@ level	niveau
 level, through (0, %s)	horizontaal, door (0, %s)
 levels	niveaus
 level₂	niveau₂
+light	licht
 light mode	lichte modus
 lighter	lichter
 like (1+2x)⁵	zoals (1+2x)⁵
@@ -21213,6 +22070,7 @@ or polar r	of polaire r
 or radius	of straal
 or ratio	of verhouding
 or say a=3k, b=5k	of stel a=3k, b=5k
+or slides?	of glijdt?
 or some files can't be reached	of sommige bestanden zijn onbereikbaar
 or the change	of de verandering
 or this far from 2	of zo ver van 2
@@ -21592,6 +22450,7 @@ slides	glijdt
 slower	langzamer
 smaller	kleiner
 smaller one	de kleinste
+smooth	glad
 so A, B and C are in a straight line	dus A, B en C liggen op één lijn
 so A, B and C are in one line (collinear)	dus A, B en C liggen op één lijn
 so A, B, C are in a straight line	dus A, B, C liggen op één lijn
@@ -21674,7 +22533,10 @@ speed of B after	snelheid van B erna
 speed of B before	snelheid van B ervoor
 speed of separation after	snelheid van verwijdering erna
 speed, circle	snelheid, cirkel
+speed, height	snelheid, hoogte
+speeding up	sneller
 speeds	snelheden
+speeds up, slows	sneller, langzamer
 sphere	bol
 sq. miles	vierk. mijl
 square	vierkant
@@ -21843,6 +22705,7 @@ the Sun	de zon
 the angle between them	de hoek ertussen
 the angle between them: like 60	de hoek ertussen: zoals 60
 the area to the left	de oppervlakte links
+the axis	de as
 the ball's size, and g changing	de grootte van de bal, en dat g verandert
 the binomial model does not fit ___	het binomiale model past niet bij ___
 the binomial model fits	het binomiale model past
@@ -22018,8 +22881,10 @@ their probabilities	hun kansen
 their sum	hun som
 their sum: like 10-2V	hun som: zoals 10-2V
 them: no conclusion	deze: geen conclusie
+then %s	daarna %s
 then Equation > Simultaneous	dan Vergelijking > Simultaan
 then Results tab: TOOLS > Comment	dan tab Resultaten: TOOLS > Toelichting
+then T	dan T
 then divide by	deel dan door
 then move by (⑥0, ⑥1)	verplaats dan over (⑥0, ⑥1)
 then reflection in the x-axis	dan spiegeling in de x-as
@@ -22027,6 +22892,7 @@ then stretch parallel to the y-axis, scale factor	dan uitrekking evenwijdig aan 
 then this % of it	dan dit % ervan
 then this % of that	dan dit % daarvan
 then translation by the vector	dan verschuiving over de vector
+then v	dan v
 then y = ⑥0	dan y = ⑥0
 theoretical mass	theoretische massa
 there	daar
@@ -22058,6 +22924,7 @@ through O, always rising, a half turn symmetry	door O, altijd stijgend, puntsymm
 through O, always rising, asymptotes y=-1 and y=1	door O, altijd stijgend, asymptoten y=-1 en y=1
 through O, always rising, asymptotes y=-π÷2 and y=π÷2	door O, altijd stijgend, asymptoten y=-π÷2 en y=π÷2
 through O, asymptotes x=-1 and x=1	door O, asymptoten x=-1 en x=1
+thrown, fired	gegooid, geschoten
 tidal volume	ademvolume
 time	tijd
 time for one	tijd voor één
@@ -22080,6 +22947,7 @@ to make k smaller	om k kleiner te maken
 to n decimals	op n decimalen
 to spare	over
 to the ceiling	met het plafond
+to the centre	naar het midden
 to the centre ⑥0; furthest ⑥0 + ⑥1 = ⑥2, nearest ⑥3	tot het middelpunt ⑥0; verst ⑥0 + ⑥1 = ⑥2, dichtstbij ⑥3
 to the horizontal	met de horizontaal
 to the left	naar links
@@ -22178,9 +23046,11 @@ unsigned	zonder teken
 up	omhoog
 up a slope	een helling op
 up the page	omhoog op de pagina
+up the slope	helling op
 up to	tot en met
 upper	hoger
 upright, through (%s, 0)	verticaal, door (%s, 0)
+upwards	omhoog
 uv - ∫v(du/dx)dx, with v(du/dx)	uv - ∫v(du/dx)dx, met v(du/dx)
 ux is the velocity along the wall: it does not change	ux is de snelheid langs de muur: die verandert niet
 uy is the velocity into the wall: it comes back as e×uy	uy is de snelheid tegen de muur: die komt terug als e×uy
@@ -22212,6 +23082,7 @@ v: its parts with commas	v: de kentallen met komma's
 v: numbers with commas	v: getallen met komma's
 v: the vector u is parallel to	v: de vector waaraan u evenwijdig is
 v=%sc: it is always less than c	v=%sc: altijd minder dan c
+v=(3t²i-4tj) m/s, and it starts at O. Find where it is at t=2	v=(3t²i-4tj) m/s, en het start in O. Bereken waar het is op t=2
 v=\xe5\xbe%s m/s up; still %s m/s across	v=\xe5\xbe%s m/s omhoog; nog steeds %s m/s horizontaal
 v=ds/dt: differentiate	v=ds/dt: differentiëren
 v=zc and v=Hd work only when v is less than c	v=zc en v=Hd gelden alleen als v kleiner dan c is
@@ -22467,6 +23338,7 @@ x, y: their values at T=0,\nboth or neither	x, y: hun waarden bij T=0,\nbeide of
 x-axis	x-as
 x-axis fixed	x-as vast
 x-axis is an invariant line	x-as is een invariante lijn
+x-direction to the vertical	x-richting, verticaal
 x-direction with vertical	x-richting met verticaal
 x0, y0, x1 and y1 (no dy/dx)	x0, y0, x1 en y1 (geen dy/dx)
 x1: how many in sample 1 have it	x1: hoeveel in steekproef 1 het hebben
@@ -22595,6 +23467,7 @@ y(0)=1 gives 1	y(0)=1 geeft 1
 y, y': their values at x=0,\nboth or neither	y, y': hun waarden bij x=0,\nbeide of geen
 y-axis	y-as
 y-axis fixed	y-as vast
+y-direction to the vertical	y-richting, verticaal
 y-direction with vertical	y-richting met verticaal
 y: the fraction in x, e.g.\n(x²+1)/(x-2)	y: de breuk in x, bijv.\n(x²+1)/(x-2)
 y: the function in x (empty:\ntype its values below)	y: de functie in x (leeg:\ntyp de waarden hieronder)

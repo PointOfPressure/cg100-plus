@@ -1,6 +1,6 @@
 form: XS_VARACC
 ask: v = 3t² + 2t, and s = 0 when t = 0.
 ask: Find s and a when t = 2.
-keys: EXE DOWN OK [3x²+2x] EXE EXE 0 EXE DOWN*2 0 EXE DOWN 2 EXE NEXTTAB
+keys: EXE DOWN OK [3x²+2x] EXE EXE 2 EXE 0 EXE 0 EXE NEXTTAB
 see: 12
 see: 14

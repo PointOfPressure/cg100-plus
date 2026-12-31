@@ -283,7 +283,7 @@ if want('pages'):
     for q in ('CURSOR', 'CARET', 'SMOOTH', 'TYPING'):
         t = rows(run('CATALOG ' + ' '.join(LET[c] for c in q) + (' DOWN' * 5 if q == 'TYPING' else ''), **SV))      # (V210TEXIN: TeX Typing has the word in its name: one row further down)
         check('search "%s"' % q.lower(), any('Smooth Cursor' in x for x in t), t)
-    r = run('CATALOG ' + ' '.join(LET[c] for c in 'SMOOTH') + ' DOWN OK', **SV)       # (V200FONT: Smooth Text is first)
+    r = run('CATALOG ' + ' '.join(LET[c] for c in 'SMOOTH') + ' DOWN DOWN OK', **SV)       # (V210FORMLOOK: Smooth Text and Smooth Notes are first)
     check('... OK opens it', 'Smooth Cursor' in rows(r) or 'Medium' in rows(r), rows(r))
     # Battery Saver: no glide, Casio's blink, but Solid stays
     s2 = tempfile.mkdtemp()

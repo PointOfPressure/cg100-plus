@@ -67,8 +67,8 @@ inflate64test 22 0 29
 inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
-latecalltest 40 0 3
-latetest 3827 0 482
+latecalltest 41 0 3
+latetest 3881 0 489
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -294,6 +294,7 @@ v210doctest 87 0 6
 v210findgcsetest 1283 0 97
 v210findittest 232 0 31
 v210findtest 835 0 17
+v210formlooktest 5594 0 202
 v210formstest 7508 0 193
 v210gcsenotestest 57 0 13
 v210ghfasttest 52 0 1

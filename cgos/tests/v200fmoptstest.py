@@ -34,7 +34,7 @@ def run(keys, vanilla=False):
     """the text of every frame: [[(x, y, text)] per key]"""
     e = dict(os.environ)
     for k in ('SIM_VANILLA', 'SIM_APP', 'SIM_STORE', 'SIM_RAD', 'SIM_LOWER', 'SIM_THEME', 'SIM_FULL', 'SIM_BOARD'): e.pop(k, None)
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', MALLOC_PERTURB_='165')     # (new memory is full of 0x5A, not zeros: what was never written is seen)
+    e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', MALLOC_PERTURB_='165')     # (new memory is full of 0x5A, not zeros: what was never written is seen)
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
@@ -208,15 +208,15 @@ Q = [
      ["p-value=0.11319", "CR: X≥17", "P(Type II)=0.64816"]),
     ('des1', '0 4 9 3 SQUARE 6 DOT DIV SQUARE MUL DIV EXE EXE DOWN DOWN EXE 5 0 EXE EXE DOWN EXE 5 EXE EXE EXE 6 EXE 5 2 EXE DOWN EXE EXE DOT 1 EXE EXE',
      ["n=78", "c=51.117"]),
-    ('msuc1', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE 2 ALPHA 7 EXE ALPHA 1 EXE EXE EXE FRAC 1 DOWN 2 RIGHT EXE EXE DOWN EXE',
+    ('msuc1', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE 2 ALPHA 7 EXE ALPHA 1 EXE 0 EXE EXE FRAC 1 DOWN 2 RIGHT EXE EXE DOWN EXE',
      ["Meet again if 0 ≤ e < 1"]),
-    ('msuc2', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE EXE DOWN EXE 2 ALPHA 7 EXE ALPHA 7 EXE ALPHA 1 EXE EXE EXE 4 ALPHA 7 EXE EXE EXE DOWN EXE',
+    ('msuc2', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE EXE DOWN EXE 2 ALPHA 7 EXE ALPHA 7 EXE ALPHA 1 EXE 0 EXE EXE 4 ALPHA 7 EXE 0 EXE EXE DOWN EXE',
      ["Yes: A and B meet again"]),
-    ('msuc4', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE 3 ALPHA 7 EXE ALPHA 1 EXE EXE EXE EXE EXE DOWN EXE',
+    ('msuc4', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE 3 ALPHA 7 EXE ALPHA 1 EXE 0 EXE EXE EXE EXE DOWN EXE',
      ["Again if f > (3e-1)÷(e+1)"]),
-    ('msuc5', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE ALPHA LPAR ALPHA 7 EXE ALPHA 1 EXE EXE FRAC 1 DOWN 2 RIGHT EXE FRAC 1 DOWN 4 RIGHT EXE EXE DOWN EXE',
+    ('msuc5', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE ALPHA LPAR ALPHA 7 EXE ALPHA 1 EXE 0 EXE FRAC 1 DOWN 2 RIGHT EXE FRAC 1 DOWN 4 RIGHT EXE EXE DOWN EXE',
      ["Meet again if 0 < k < (11)÷(4)"]),
-    ('msuc7', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE 2 ALPHA 7 EXE ALPHA 1 EXE EXE FRAC 1 DOWN 4 RIGHT EXE FRAC 1 DOWN 2 RIGHT EXE ALPHA POW EXE DOWN EXE',
+    ('msuc7', '0 MUL SQUARE SQRT 9 8 POW DOT SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN ALPHA 7 EXE 2 ALPHA 7 EXE ALPHA 1 EXE 0 EXE FRAC 1 DOWN 4 RIGHT EXE FRAC 1 DOWN 2 RIGHT EXE ALPHA POW EXE DOWN EXE',
      ["From the wall=(d)÷(3)", "Time after the first hit=(4d)÷(u)"]),
     ('wall1', '0 FRAC 9 1 8 SQRT SQUARE EXE EXE DOWN DOWN EXE 2 ALPHA COS PLUS ALPHA TAN EXE 7 ALPHA COS MINUS 4 ALPHA TAN EXE EXE FRAC 1 DOWN 3 RIGHT EXE 3 EXE DOWN EXE',
      ["Velocity after=3i+4j m/s", "Impulse=-12i+24j N s", "Energy lost=60 J"]),
@@ -293,7 +293,7 @@ WORDS = [
 ALEVEL = ["stationary point", "differential equation", "hypothesis test", "binomial expansion", "newton raphson", "trapezium rule", "sequence", "regression line", "vectors", "iteration", "integral", "parametric", "normal distribution", "moments", "proof"]
 rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in SL.XS and y >= SL.Y0]
 jobs = {}
-for n, k, w in Q: jobs[n] = (k + ' DOWN' * 110, False)
+for n, k, w in Q: jobs[n] = (k + (' DOWN' * 80 + ' EXE' + ' DOWN' * 60 if re.match('msuc|wall|dens', n) else ' DOWN' * 110), False)       # (V210FORMLOOK, Mechanics: EXE, its Working; what was at rest is typed: 0)
 for q in [q for q, r in WORDS] + ALEVEL: jobs['Question ' + q] = ('0 ' + WORD(q), False)
 for q in ('recurrence', 'cayley', 'estimator', 'relaxation'): jobs['off ' + q] = ('SHIFT CATALOG ' + WORD(q), True)
 with ThreadPoolExecutor(os.cpu_count() or 4) as ex: R = dict(zip(jobs, ex.map(lambda j: run(*j), jobs.values())))

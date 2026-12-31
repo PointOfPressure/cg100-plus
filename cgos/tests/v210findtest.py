@@ -272,7 +272,7 @@ if __name__ == '__main__':
             t = listed(q)
             check('search %s: %s, once' % (q, name), t.count(name) == 1 and not {'Trig Solve', 'Area'} & set(t), t)
         for k, name, field in (('{HOME}2___;', 'Trig Equation', 'Show it is:'), ('{HOME}2||;', 'Area Between', 'Line:'),
-                               ('{HOME}2#11', 'Constant Acceleration', 'Accuracy:'), ('{HOME}2#33', 'Triangle', 'C=')):
+                               ('{HOME}2#11', 'Constant Acceleration', 'Start velocity'), ('{HOME}2#33', 'Triangle', 'C=')):
             t = play1(k)
             check('%s: the form of Solve a Question' % name, t[0] == name and field in t, t)
         # what the old forms could do: the flat line through the curve, one end empty, ln 4 kept, roots in radians as numbers, every value given

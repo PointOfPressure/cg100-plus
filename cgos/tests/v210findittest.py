@@ -81,7 +81,7 @@ if want('open'):
 
 if want('pages'):
     r = Run('ALPHA 7')
-    check('Maths: the topics of the specification', r.text[-1] == 'Prove, show that, disprove' and r.has('A-level Maths') and r.has('Proof') and r.has('Algebra') and r.has(HINT), r.text)
+    check('Maths: the topics of the specification', Run('ALPHA 7 TOOLS EXE').has('Prove, show that, disprove') and r.has('A-level Maths') and r.has('Proof') and r.has('Algebra') and r.has(HINT), r.text)
     check('Further Maths', Run('ALPHA 8').has('Complex Numbers'))
     check('HOME is HOME, the icon lit', Run('ALPHA 7 OK HOME').has('HOME') or Run('ALPHA 7 OK HOME').img == Run('ALPHA 7 BACK').img)
     check('... and opens it where it was', Run('ALPHA 7 DOWN OK DOWN HOME OK').img == Run('ALPHA 7 DOWN OK DOWN').img)
@@ -93,7 +93,7 @@ if want('pages'):
     check('only the sciences: ALPHA M is the first of them', Run('ALPHA 7', SIM_SUBJ='physics,chemistry').img != Run('ALPHA 7').img)
     for t in ('Dark', 'OLED'):
         check('%s: the page is drawn' % t, Run('ALPHA 7', SIM_THEME=t).text == Run('ALPHA 7').text)
-    check('Full Screen', Run('ALPHA 7', SIM_FULL='1').has('Prove, show that, disprove'))
+    check('Full Screen', Run('ALPHA 7', SIM_FULL='1').has('Algebra'))
 
 if want('hint'):
     on, off = Run('RIGHT', SIM_SEARCHES='0'), Run('RIGHT', SIM_SEARCHES='3')

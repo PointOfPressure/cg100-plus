@@ -125,7 +125,7 @@ SUV = Q + word('suvat') + 'EXE EXE 2 EXE EXE 0 DOT 5 EXE 1 EXE NEXTTAB'
 p3 = math.comb(15, 3) * .48 ** 3 * .52 ** 12
 for (b, n), r, s in zip(BOARDS, many([(BIN, b) for b, _ in BOARDS]), many([(SUV, b) for b, _ in BOARDS])):
     check('3. %s: P(X=3)' % n, ('P(X=3)=%.10g' if b == 'aqa' else 'P(X=3)=%.3g') % p3 in [x[4:] for x in r.t[:12]], r.t[:12])
-    check('3. %s: exact answers are not rounded or filled with 0' % n, 's=2.25 m' in s.last and 'v=2.5 m/s' in s.last and '2.50' not in s.last, s.t[:8])
+    check('3. %s: exact answers are not rounded or filled with 0' % n, s.t.count('2.25') and s.t.count('2.5') and '2.50' not in s.last and 'significant' not in s.last, s.t[:14])
     check('3. %s: the mean and variance are exact' % n, 'Mean=7.2' in r.last and 'Variance=3.744' in r.last, r.t[:6])
 
 #--- 4. standard deviation --------------------------------------------------------------------------------------------

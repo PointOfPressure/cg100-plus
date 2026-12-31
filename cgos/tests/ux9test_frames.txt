@@ -24,8 +24,8 @@ binomial setup (1+x)^1/2 72dffa21b40b0bfc
 binomial result (1+x)^1/2 935855b996302720
 binomial setup 45f9098e337dd1ec
 binomial (2+3x)^5 result 70058aeb5b91ce05
-moments setup 9057b532cc507942
-moments setup, down acca65db1a110339
+moments setup dfdf6950942250b6
+moments setup, down 5262360113c73d03
 equation type list, down 10d8f7eda737ddaf
 equation type list, vanilla f0678e61edd239ec
 chi two-way edit first row 4c163fb251ea275d

@@ -2,5 +2,5 @@ form: XS_MCPL
 ask: Rectangle ABCD has AB = 3 and BC = 4. 2 N
 ask: acts along each side, AB, BC, CD, DA.
 ask: Find the moment of the couple.
-keys: EXE DOWN*2 OK 3 EXE 4 EXE DOWN*4 [2ab,2bc,2cd,2da] EXE NEXTTAB
+keys: EXE DOWN*2 OK 3 EXE 4 EXE [2ab,2bc,2cd,2da] EXE NEXTTAB
 see: 14

@@ -20,8 +20,11 @@
 #include "chars_own.h"
 #include "slide.h"
 #include "os.h"
+#include "settings.h"
+#include "readtext.h"
 #include <gint/display.h>
 #include <stddef.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* V200LANG: here, with nothing in the other language, for the test programs that link the fonts and not lang.c */
@@ -105,6 +108,28 @@ static void plot(int x, int y, uint16_t color)
         gint_vram[DWIDTH * y + x] = color;
 }
 
+/* CLOSE (below): a letter's pixels are wanted, not drawn: row r of it (from CAP_UP above its top) in cap[r], column 0 in bit 31 */
+#define CAP_UP 4
+#define CAP_ROWS 22
+static uint32_t *cap;
+static void dot(int x, int y, uint16_t color)
+{
+    if(!cap) { plot(x, y, color); return; }
+    y += CAP_UP + 100;                  /* (drawn at row -100, where no letter is inside the screen) */
+    if((unsigned)y < CAP_ROWS && (unsigned)x < 32) cap[y] |= 0x80000000u >> x;
+}
+
+static inline __attribute__((always_inline)) unsigned glyph_row(uint8_t const *g, int bpr) { return bpr == 2 ? (g[0] << 8) | g[1] : bpr == 3 ? (g[0] << 16) | (g[1] << 8) | g[2] : g[0]; }
+/* a letter that isn't whole on the screen, or is wanted for its ink (apart: every other letter would pay for it) */
+static __attribute__((noinline)) void glyph_dots(int x, int y, uint8_t const *g, int rows, int bpr, unsigned mask, uint16_t color)
+{
+    unsigned const top = 1u << (8 * bpr - 1), keep = (1u << (8 * bpr)) - 1;
+    for(int r = 0; r < rows; r++, g += bpr) {
+        unsigned bits = glyph_row(g, bpr) & mask;
+        for(int i = 0; bits; i++, bits = (bits << 1) & keep) if(bits & top) dot(x + i, y + r, color);
+    }
+}
+
 __attribute__((optimize("O2")))
 static int prop_char(int x, int y, propfont_t const *f, unsigned c, uint16_t color, int draw)
 {
@@ -122,17 +147,11 @@ static int prop_char(int x, int y, propfont_t const *f, unsigned c, uint16_t col
         unsigned top = 1u << (8 * bpr - 1), keep = (1u << (8 * bpr)) - 1;
         unsigned mask = w >= 8 * bpr ? keep : keep & ~((1u << (8 * bpr - w)) - 1);
         bool inside = x >= 0 && y >= 0 && x <= DWIDTH - 8 * bpr && y <= DHEIGHT - f->rows;    /* (x may be near INT_MAX) */
-        for(int r = 0; r < f->rows; r++, g += bpr) {
-            unsigned bits = bpr == 2 ? (g[0] << 8) | g[1] : bpr == 3 ? (g[0] << 16) | (g[1] << 8) | g[2] : g[0];
-            bits &= mask;
-            if(inside) {                    /* V200HOLD: the whole glyph is on the screen: no check per pixel */
-                for(uint16_t *p = gint_vram + DWIDTH * (y + r) + x; bits; p++, bits = (bits << 1) & keep)
-                    if(bits & top) *p = color;
-                continue;
-            }
-            for(int i = 0; bits; i++, bits = (bits << 1) & keep)
-                if(bits & top)
-                    plot(x + i, y + r, color);
+        if(!inside) { glyph_dots(x, y, g, f->rows, bpr, mask, color); return w; }
+        uint16_t *to = gint_vram + DWIDTH * y + x;      /* V200HOLD: the whole glyph is on the screen: no check per pixel */
+        for(int r = f->rows; r > 0; r--, g += bpr, to += DWIDTH) {
+            uint16_t *p = to;
+            for(unsigned bits = glyph_row(g, bpr) & mask; bits; p++, bits = (bits << 1) & keep) if(bits & top) *p = color;
         }
     }
     return w;
@@ -195,7 +214,7 @@ static __attribute__((noinline)) int own_char(int x, int y, unsigned c, uint16_t
     uint32_t r[18];
     int w = own_rows(c, r);
     if(draw) for(int i = 0; i < 18; i++) for(int k = 0; r[i]; k++, r[i] = (r[i] << 1) & 0xffffff)
-        if(r[i] & 0x800000) plot(x + k, y + i, color);
+        if(r[i] & 0x800000) dot(x + k, y + i, color);
     return w;
 }
 
@@ -259,7 +278,7 @@ static int accented(int x, int y, propfont_t const *f, bool capital, int code, u
     int top = f->rows == 11 ? (capital ? -2 : 1) : (capital ? 1 : 3), at = x + (w - 4) / 2;
     if(m == 6) top = f->rows - (f->rows == 11 ? 1 : 3);
     for(int r = 0; r < 2; r++) for(int i = 0; i < 4; i++)
-        if(bits[m][r] >> (m == 3 ? 3 - i : 2 - i < 0 ? 31 : 2 - i) & 1) plot(at + i, y + top + r, color);
+        if(bits[m][r] >> (m == 3 ? 3 - i : 2 - i < 0 ? 31 : 2 - i) & 1) dot(at + i, y + top + r, color);
     return w;
 }
 
@@ -298,7 +317,7 @@ static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int d
             /* PFIX2: infinity (7F 53): the menu font's 7F page stops before it; drawn here */
             static uint16_t const inf[6] = { 0x306, 0x489, 0x451, 0x451, 0x489, 0x306 };
             for(int r = 0; draw && r < 6; r++) for(int i = 0; i < 11; i++)
-                if((inf[r] >> (10 - i)) & 1) plot(x + i, y + 7 + r, color);
+                if((inf[r] >> (10 - i)) & 1) dot(x + i, y + 7 + r, color);
             x += 13;
             s++;
             continue;
@@ -311,19 +330,127 @@ static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int d
 
 #ifdef M2_HOST
 __attribute__((weak)) void sim_lang_log(int x, int y, int font, char const *en, char const *t);     /* sim.c: SIM_LANGLOG */
-__attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);        /* sim.c: SIM_TEXTLOG */
+__attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);        /* sim.c: SIM_TEXTLOG (font: + 16 set close, + 32 smooth) */
 #endif
+/* CLOSE (V210FORMLOOK): Casio's letters set by their ink. Their cells are wide and a dot's is as wide as a digit's, which is right for a list and
+   wrong beside a drawing or in a line of maths: "0 . 2". Here each letter comes as near the one before as an even gap allows, row by row, so
+   that "Vo" and "7." nest; the pixels are Casio's. Drawing and measuring are one function, and it gives the ink's box, which labels are placed by.
+   A letter's edges are worked out once and kept (14 KB on the heap, from the first close text on) */
+typedef struct { uint16_t key; int8_t a, b, top, bottom; uint8_t menu; int8_t dy; uint8_t lo[CAP_ROWS], near[CAP_ROWS]; } edges_t;     /* a, b: the ink's first and last column; lo 99: nothing in this row; near: the last column of ink in it or the row above or below, 99: none; menu: the menu font's letter; dy: drawn that much lower */
+#define EDGES 256           /* (a power of two; the two sizes of our pages have a half each: they pushed each other out, and every letter was worked out again at every key) */
+#define MENU_DOWN(f) ((f) == OSF_NARROW ? 1 : (f) == OSF_BOLD ? 0 : 5)      /* how much lower the menu font's line is in its rows */
+static edges_t *edges_kept;
+static __attribute__((noinline)) edges_t const *edges_of(osfont_t font, char const *ch, int len)
+{
+    static edges_t alone;               /* (no memory for them: worked out each time) */
+    static bool tried;
+    if(!edges_kept && !tried) { tried = true; edges_kept = calloc(EDGES, sizeof *edges_kept); }
+    uint16_t const key = (uint16_t)((font + 1) << 13 | (len == 2 ? ((uint8_t)ch[0] == 0x7f ? 0x100 : ((uint8_t)ch[0] - 0xe4) << 8 | 0x1000) | (uint8_t)ch[1] : (uint8_t)ch[0]));
+    edges_t *e = edges_kept ? &edges_kept[((key ^ key >> 7) & (EDGES / 2 - 1)) | (font == OSF_MENU ? EDGES / 2 : 0)] : &alone;
+    if(e->key == key && e->key) return e;
+    uint32_t r[CAP_ROWS] = { 0 }, any = 0;
+    uint8_t const c = (uint8_t)ch[0];
+    /* a sign the font hasn't got (the condensed one: degrees, squared, mu, arrows, our own): the menu font's, on the same line */
+    bool const own = font == OSF_MENU || len == 1 || (font == OSF_NARROW && (c == 0xe5 || c == 0xe6) && (uint8_t)ch[1] >= 1 && (uint8_t)ch[1] <= 0x25);
+    cap = r;
+    if(own) run(0, -100, font, 0, ch, 1);
+    for(int i = 0; i < CAP_ROWS; i++) any |= r[i];
+    e->menu = !any && font != OSF_MENU && c >= 0x7f;
+    /* (Casio's small numbers for "below" stand on the line; a subscript hangs under it) */
+    bool const below = font != OSF_SMALL && font != OSF_SERIF && c == 0xe5 && (uint8_t)ch[1] >= 0xd0 && (uint8_t)ch[1] <= 0xde && (uint8_t)ch[1] != 0xdd;
+    e->dy = (int8_t)((e->menu ? -MENU_DOWN(font) : 0) + (below ? 3 : 0));
+    if(e->menu || below) { memset(r, 0, sizeof r); run(0, -100 + e->dy, e->menu ? OSF_MENU : font, 0, ch, 1); }
+    cap = NULL;
+    e->key = key;
+    int8_t hi[CAP_ROWS];
+    e->a = 99; e->b = e->bottom = -1; e->top = 99;
+    for(int i = 0; i < CAP_ROWS; i++) {
+        e->lo[i] = 99; hi[i] = -1;
+        for(int k = 0; r[i]; k++, r[i] <<= 1) if(r[i] & 0x80000000u) { if(e->lo[i] == 99) e->lo[i] = (uint8_t)k; hi[i] = (int8_t)k; }
+        if(e->lo[i] == 99) continue;
+        if(e->lo[i] < e->a) e->a = (int8_t)e->lo[i];
+        if(hi[i] > e->b) e->b = hi[i];
+        if(e->top == 99) e->top = (int8_t)(i - CAP_UP);
+        e->bottom = (int8_t)(i - CAP_UP);
+    }
+    for(int i = 0; i < CAP_ROWS; i++) {
+        int m = hi[i];
+        if(i && hi[i - 1] > m) m = hi[i - 1];
+        if(i < CAP_ROWS - 1 && hi[i + 1] > m) m = hi[i + 1];
+        e->near[i] = (uint8_t)(m < 0 ? 99 : m);
+    }
+    return e;
+}
+int os_close_raw(int x, int y, osfont_t font, uint16_t color, char const *s, int how, os_ink_t *ink)
+{
+    int const gap = font == OSF_MENU || font == OSF_BOLD ? 2 : 1, space = font == OSF_MENU || font == OSF_BOLD ? 6 : font == OSF_NARROW ? 5 : 4;
+    uint8_t near[CAP_ROWS];             /* the letter before (a copy: this one may take its place in what is kept), and where it stands */
+    int pat = 0, ptop = 0, pbottom = -1, end = x, top = 99, bottom = -99, first = 0, eight = 0;
+    bool any = false, blank = true;
+    if(how & CLOSE_DIGITS) { edges_t const *e = edges_of(font, "8", 1); eight = e->b - e->a + 1; }
+#ifdef M2_HOST
+    if((how & CLOSE_DRAW) && sim_raw_log) sim_raw_log(x, y, font + 16, s);
+#endif
+    while(*s) {
+        uint8_t const c = (uint8_t)*s;
+        int const len = (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[1] ? 2 : 1;
+        char const ch[3] = { s[0], len == 2 ? s[1] : 0, 0 };
+        s += len;
+        if(c == ' ') { end += space; blank = true; continue; }
+        edges_t const *e = edges_of(font, ch, len);
+        if(e->b < 0) { end += space; blank = true; continue; }
+        int a = e->a, b = e->b, at = end - a;
+        if((how & CLOSE_DIGITS) && c >= '0' && c <= '9') {      /* a column of numbers: every digit as wide as an 8 */
+            a -= (eight - (b - a + 1)) / 2;
+            b = a + eight - 1;
+            at = end - a + (blank ? 0 : gap);
+        }
+        else if(!blank) {
+            at += gap - (gap > 1 ? 2 : 1);                      /* (their boxes at most two nearer than the gap) */
+            int const i0 = (e->top > ptop - 1 ? e->top : ptop - 1) + CAP_UP, i1 = (e->bottom < pbottom + 1 ? e->bottom : pbottom + 1) + CAP_UP;
+            for(int i = i0; i <= i1; i++) {                     /* (the rows where both have ink, or next to each other) */
+                if(e->lo[i] == 99) continue;
+                int const r = near[i];
+                if(r != 99 && pat + r + 1 + gap - e->lo[i] > at) at = pat + r + 1 + gap - e->lo[i];
+            }
+        }
+        memcpy(near, e->near, sizeof near);
+        ptop = e->top; pbottom = e->bottom; pat = at;
+        if(e->top < top) top = e->top;
+        if(e->bottom > bottom) bottom = e->bottom;
+        if(how & CLOSE_DRAW) run(at, y + e->dy, e->menu ? OSF_MENU : font, color, ch, 1);
+        if(!any) first = at + a;
+        any = true;
+        blank = false;
+        end = at + b + 1;
+    }
+    if(ink) *ink = any ? (os_ink_t){ (int16_t)first, (int16_t)(end - 1), (int16_t)(y + top), (int16_t)(y + bottom) } : (os_ink_t){ (int16_t)x, (int16_t)(x - 1), (int16_t)y, (int16_t)(y - 1) };
+    return end;
+}
+
+/* V210FORMLOOK: Smooth Text (readtext.c): every word but maths in smooth letters, from here on */
+#ifdef M2_HOST
+__attribute__((weak)) bool rt_all(void);
+__attribute__((weak)) int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw);
+extern __attribute__((weak)) uint8_t set_v[];
+#define SMOOTH(f) (set_v && set_v[SI_SMOOTHALL] == 1 && (f) < OSF_MATH && rt_all && rt_all())
+#else
+#define SMOOTH(f) (set_v[SI_SMOOTHALL] == 1 && (f) < OSF_MATH && rt_all())
+#endif
+int os_casio_raw(int x, int y, osfont_t font, uint16_t color, char const *str, int draw) { return run(x, y, font, color, str, draw); }
 int os_text(int x, int y, osfont_t font, uint16_t color, char const *str)
 {
     char const *t = TR(str);
 #ifdef M2_HOST
     if(sim_lang_log) sim_lang_log(x, y, font, str, t);
 #endif
+    if(SMOOTH(font)) return x + rt_all_text(x, y, font, color, t, 1);
     return run(x, y, font, color, t, 1);
 }
 
 int os_text_width(osfont_t font, char const *str)
 {
+    if(SMOOTH(font)) return rt_all_text(0, 0, font, 0, TR(str), 0);
     return run(0, 0, font, 0, TR(str), 0);
 }
 
@@ -332,17 +459,19 @@ int os_text_raw(int x, int y, osfont_t font, uint16_t color, char const *str)
 #ifdef M2_HOST
     if(sim_raw_log) sim_raw_log(x, y, font, str);
 #endif
+    if(SMOOTH(font)) return x + rt_all_text(x, y, font, color, str, 1);
     return run(x, y, font, color, str, 1);
 }
 
 int os_text_raw_width(osfont_t font, char const *str)
 {
+    if(SMOOTH(font)) return rt_all_text(0, 0, font, 0, str, 0);
     return run(0, 0, font, 0, str, 0);
 }
 
 /* V210GLIDE (slide.h) */
 #define CUT(f) ((f) == OSF_MENU || (f) >= OSF_MATH ? "\xe5\x94" : "...")
-static int fit(osfont_t f, char const *s, int w)        /* the bytes of s that leave room for the dots; -1: all of it fits. (once along it: a held arrow draws eight of them a frame) */
+static int fit_casio(osfont_t f, char const *s, int w)        /* the bytes of s that leave room for the dots; -1: all of it fits. (once along it: a held arrow draws eight of them a frame) */
 {
     int const gap = f == OSF_LARGE ? 2 : 0, d = run(0, 0, f, 0, CUT(f), 0) + gap;
     int n = 0, cut = 0, at = -gap;
@@ -357,6 +486,24 @@ static int fit(osfont_t f, char const *s, int w)        /* the bytes of s that l
         at += run(0, 0, f, 0, one, 0) + gap;
         n += k;
     }
+}
+static int fit(osfont_t f, char const *s, int w)
+{
+    if(!SMOOTH(f)) return fit_casio(f, s, w);
+    if(rt_all_text(0, 0, f, 0, s, 0) <= w) return -1;
+    char t[160];
+    int const d = rt_all_text(0, 0, f, 0, CUT(f), 0);
+    int cut = 0;
+    for(int n = 0; s[n] && n < (int)sizeof t - 3; ) {
+        uint8_t const c = (uint8_t)s[n];
+        int const k = (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[n + 1] ? 2 : 1;
+        memcpy(t + n, s + n, (size_t)k);
+        n += k;
+        t[n] = 0;
+        if(rt_all_text(0, 0, f, 0, t, 0) + d > w) break;
+        cut = n;
+    }
+    return cut;
 }
 static void cut_at(char *out, int size, osfont_t f, char const *s, int n)
 {

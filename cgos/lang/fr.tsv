@@ -1221,6 +1221,7 @@
 (higher differences left out, so it is near the points, not through all of them)	(différences supérieures omises : elle passe près des points, pas par tous)
 (how many?)	(combien ?)
 (i, if given)	(i, si donné)
+(i, j) parts, or (speed, angle to the line of centres)	composantes (i, j), ou (vitesse, angle avec les centres)
 (if asked)	(si demandée)
 (if by mass)	(si en masse)
 (if diluted)	(si dilué)
@@ -1584,7 +1585,10 @@
 0 cannot be normalised	0 ne peut être normalisé
 0 critical	0 critique
 0 decides nothing: look just before and just after	0 ne dit rien : regardez juste avant et juste après
+0 for smooth. Not given and not asked for: leave empty	0 si lisse. Ni donné ni demandé : laissez vide
+0 from rest, or dropped	0 du repos, ou lâché
 0 has no significant figures	0 n'a pas de chiffres significatifs
+0 if it stops, or at the highest point	0 s'il s'arrête, ou au point le plus haut
 0 inside: no	0 dedans : pas de
 0 is all 0s; it cannot be normalised	0 n'a que des 0 ; il ne peut être normalisé
 0 is in it: the means may be equal	0 y est : les moyennes peuvent être égales
@@ -1613,10 +1617,12 @@
 0.777...: before the dots 0, recurring 7	0.777... : avant les points 0, répété 7
 0/0: differentiate top and bottom	0/0 : dériver numérateur et dénominateur
 02.00: not for this calculator's	02.00 : pas pour celui de cette calculatrice
+0: at rest, or steady. Left, right: the other direction	0 : au repos ou constante. Gauche, droite : l'autre sens
 0: critical damping	0 : amortissement critique
 0: everything goes onto a line or plane	0 : tout s'écrase sur une droite ou un plan
 0: level ground (empty: the\nletter θ)	0 : sol horizontal (vide : la lettre θ)
 0: stationary	0 : stationnaire
+0: still, or steady. Left, right: the other direction	0 : au repos ou constante. Gauche, droite : l'autre sens
 0: the line is a tangent	0 : la droite est tangente
 0: the three are in one plane	0 : les trois sont dans un même plan
 0: they balance	0 : elles se compensent
@@ -1754,6 +1760,7 @@
 2 digits have	2 chiffres
 2 gives d²y/dx²	2 donne d²y/dx²
 2 in equation	2 dans l'équation
+2 kg at (1,2) and 3 kg at (6,2): where is the centre of mass?	2 kg en (1,2) et 3 kg en (6,2) : où est le centre de masse ?
 2 measured variables	2 variables mesurées
 2 or more	2 ou plus
 2 or more classes	2 classes ou plus
@@ -1774,6 +1781,8 @@
 2. The address bus carries it to memory, the data bus brings the instruction to the MBR; meanwhile PC goes up by 1	2. Le bus d'adresses la porte à la mémoire, le bus de données apporte l'instruction au MBR ; pendant ce temps le PC augmente de 1
 20 Sec	20 s
 24 yellow with probability 0.16: put yellow in row 1 and 24 in How many in row 1	24 jaunes avec probabilité 0.16 : mettez jaune en ligne 1 et 24 dans Combien en ligne 1
+25, or as the question has it: tan(θ)=3/4	25, ou comme dans l'énoncé : tan(θ)=3/4
+2AB,4BC: 2 N from A to B and 4 N from B to C	2AB,4BC : 2 N de A vers B et 4 N de B vers C
 2AB,4BC: 2 N from A to B and\n4 N from B to C	2AB,4BC : 2 N de A vers B et\n4 N de B vers C
 2Var Freq: 1, or the list that says how many times each pair comes	2Var Eff : 1, ou la liste qui dit combien de fois chaque couple apparaît
 2Var XList: the list with the x values	2Var XListe : la liste des valeurs de x
@@ -1839,6 +1848,7 @@
 2³×2⁵ has base 2 and powers 3 and 5	2³×2⁵ a la base 2 et les puissances 3 et 5
 2×a whole number is even	2×un entier est pair
 2×a whole number, add 1, is odd	2×un entier, plus 1, est impair
+2π divided by the period	2π divisé par la période
 2④%s②=%s: %s bits have enough levels	2④%s②=%s : %s bits ont assez de niveaux
 3 (empty: none)	3 (vide : aucune)
 3 A line from the corner to where they meet	3 Une droite du sommet à leur intersection
@@ -1875,6 +1885,10 @@
 3. Idle: send Request to Send (RTS)	3. Libre : envoyer Request to Send (RTS)
 3. Pairings	3. Appariements
 3. Sent with the message, all encrypted with B's public key	3. Envoyée avec le message, le tout chiffré avec la clé publique de B
+30 or tan(θ)=3/4. Given with the wall, 25: type 90-25	30 ou tan(θ)=3/4. Donné avec le mur, 25 : tapez 90-25
+30, or as the question has it: tan(θ)=3/4	30, ou comme dans l'énoncé : tan(θ)=3/4
+30, or cos(θ)=2/3. From the downward vertical	30, ou cos(θ)=2/3. Depuis la verticale vers le bas
+30, or sin(θ)=2/3. From the horizontal	30, ou sin(θ)=2/3. Depuis l'horizontale
 34 sarcomeres that each get 20 % shorter: -20 in Each changes by	34 sarcomères qui raccourcissent chacun de 20 % : -20 dans Chacun varie de
 3A is 2A+A, so the formula for a sum works. The double angle that is left is split the same way	3A est 2A+A, donc la formule d'addition s'applique. L'angle double restant se sépare de même
 3D Cone	Cône 3D
@@ -1890,6 +1904,8 @@
 3D Sphere	Sphère 3D
 3D Sphere  3D Graph	Sphère 3D  Graphe 3D
 3a-2b: 3 and -2 in How many; just a is 1	3a-2b : 3 et -2 dans Combien ; juste a, c'est 1
+3i-2j or (3,-2). At rest: 0	3i-2j ou (3,-2). Au repos : 0
+3i-2j or (3,-2). At the origin O: 0	3i-2j ou (3,-2). À l'origine O : 0
 3rd	3e
 3rd (C)	3e (C)
 3rd and 1st	3e et 1er
@@ -1950,6 +1966,9 @@
 9.8 (g if m is a letter)	9.8 (g si m est une lettre)
 9.8 and is taken as constant	9.8 et est supposé constant
 9.8 unless the question gives another value	9.8 sauf si l'énoncé donne une autre valeur
+9.8, or as the question says. In terms of g too	9.8, ou comme dit la question. En fonction de g aussi
+9.8, unless the question says 10 or 9.81	9.8, sauf si la question dit 10 ou 9.81
+9.8, unless the question says so	9.8, sauf si la question dit autre chose
 90° anticlockwise	90° antihoraire
 90° clockwise	90° horaire
 95% of the intervals found this way contain the population mean	95% des intervalles trouvés ainsi contiennent la moyenne de la population
@@ -2032,16 +2051,212 @@
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x| : SHIFT CATALOG, puis la liste
 >1, not possible	>1, impossible
 ? Find this	? À trouver
+A 0.2 kg ball on a 0.8 m string is hit at 7 m/s at the lowest point. Find the tension at the top	Une balle de 0.2 kg au bout d'un fil de 0.8 m est lancée à 7 m/s au point le plus bas. Trouvez la tension en haut
+A 0.4 kg ball at 6 m/s is hit back at 10 m/s. Find the impulse	Une balle de 0.4 kg à 6 m/s est renvoyée à 10 m/s. Trouvez l'impulsion
+A 0.5 kg ball goes round a circle of radius 0.8 m twice a second. Find the force	Une balle de 0.5 kg fait deux tours par seconde sur un cercle de rayon 0.8 m. Trouvez la force
+A 1200 kg car works at 24 kW. The resistance is 600 N. Find its greatest speed	Une voiture de 1200 kg roule à 24 kW. La résistance est 600 N. Trouvez sa vitesse maximale
+A 2 kg ball falls from rest with resistance 0.1v². How far has it fallen at 5 m/s?	Une balle de 2 kg tombe du repos avec une résistance 0.1v². De combien est-elle tombée à 5 m/s ?
+A 2 kg ball on a 1.5 m string moves in a circle, the string 40° from the vertical. Find its speed	Une balle de 2 kg au bout d'un fil de 1.5 m tourne en cercle, le fil à 40° de la verticale. Trouvez sa vitesse
+A 2 kg block is pulled up a slope of 30° by 20 N. μ=0.2. Find its acceleration	Un bloc de 2 kg est tiré vers le haut d'une pente de 30° par 20 N. μ=0.2. Trouvez son accélération
+A 2 kg mass hangs from a string of natural length 0.8 m, λ=40 N. Find the extension	Une masse de 2 kg pend à un fil de longueur à vide 0.8 m, λ=40 N. Trouvez l'allongement
+A 3 kg lamp hangs from two strings at 30° and 60° to the ceiling. Find the tensions	Une lampe de 3 kg pend à deux fils à 30° et 60° du plafond. Trouvez les tensions
+A 4 m plank of mass 20 kg rests on its two ends. A child of 30 kg stands 1 m from the left end	Une planche de 4 m et de 20 kg repose sur ses deux bouts. Un enfant de 30 kg est à 1 m du bout gauche
+A 4 m rod of weight 30 N rests on rough ground and on a smooth peg 3 m along it, at 25°	Une tige de 4 m et de poids 30 N repose sur un sol rugueux et sur un appui lisse à 3 m, à 25°
+A 5 kg box is pulled 4 m along level ground by 12 N, from rest. Find its speed	Une caisse de 5 kg est tirée de 4 m sur sol plat par 12 N, du repos. Trouvez sa vitesse
+A 5 kg box is pulled up a rough slope of 30°. Find its acceleration	Une caisse de 5 kg est tirée vers le haut d'une pente rugueuse de 30°. Trouvez son accélération
+A 5 kg box moves 4 m on a rough slope of 30°, μ=0.2. Find its speed	Une caisse de 5 kg parcourt 4 m sur une pente rugueuse de 30°, μ=0.2. Trouvez sa vitesse
+A 5 kg box slides 4 m down a rough slope of 30° from rest. μ=0.2. Find its speed	Une caisse de 5 kg glisse de 4 m du repos sur une pente rugueuse de 30°. μ=0.2. Trouvez sa vitesse
+A 6 by 4 rectangle has a circle of radius 1 cut out at (4,2). Where is its centre of mass?	Un rectangle de 6 sur 4 a un trou circulaire de rayon 1 en (4,2). Où est son centre de masse ?
+A 6 m beam of weight 40 N rests on two supports. Find the reactions	Une poutre de 6 m et de poids 40 N repose sur deux appuis. Trouvez les réactions
+A after, along the line	A après, sur la ligne
+A at (4i+3j) m/s hits B at rest. The line of centres is along i and e=0.5	A à (4i+3j) m/s heurte B au repos. La ligne des centres est selon i et e=0.5
+A at 5 m/s, at 40° to the line of centres, hits B at rest. e=0.5. Find both speeds after	A à 5 m/s, à 40° de la ligne des centres, heurte B au repos. e=0.5. Trouvez les deux vitesses après
+A ball hits a floor at 10 m/s, at 40° to it. e=0.6. Find its velocity after	Une balle heurte le sol à 10 m/s, à 40° avec lui. e=0.6. Trouvez sa vitesse après
+A ball hits a wall at 10 m/s, at 40° to it. e=0.6. Find its speed after	Une balle heurte un mur à 10 m/s, à 40° avec lui. e=0.6. Trouvez sa vitesse après
+A ball is fired up a slope of 20° at 30 m/s, at 35° to the slope. Find its range	Une balle est tirée vers le haut d'une pente de 20° à 30 m/s, à 35° de la pente. Trouvez sa portée
+A ball is kicked at 20 m/s at 35° above the ground. How far away does it land?	Un ballon est frappé à 20 m/s à 35° du sol. À quelle distance retombe-t-il ?
+A ball is thrown at 25 m/s. At which angles does it hit a point 30 m away and 10 m up?	Une balle est lancée à 25 m/s. Quels angles atteignent un point à 30 m et 10 m plus haut ?
+A ball on a 0.8 m string is hit at 7 m/s at the lowest point. Does it go right round?	Une balle au bout d'un fil de 0.8 m est lancée à 7 m/s au point le plus bas. Fait-elle le tour ?
+A ball that bounces off a smooth wall	Une balle qui rebondit sur un mur lisse
+A ball that bounces off a smooth wall or floor	Une balle qui rebondit sur un mur ou un sol lisse
+A beam on two supports, or a rod held up by two strings	Une poutre sur deux appuis, ou une tige tenue par deux fils
+A block on a ramp or a table, joined over a pulley to one that hangs	Un bloc sur une rampe ou une table, relié par une poulie à un autre qui pend
+A block, a cylinder or a cone on a slope that gets steeper	Un bloc, un cylindre ou un cône sur une pente de plus en plus raide
+A boat is at (2i+5j) km and moves at (3i-j) km/h. Where is it after 4 hours?	Un bateau est à (2i+5j) km et va à (3i-j) km/h. Où est-il après 4 heures ?
+A car speeds up from rest to 8 m/s in 5 s, then keeps that speed for 7 s. How far does it go?	Une voiture accélère du repos à 8 m/s en 5 s, puis garde cette vitesse 7 s. Quelle distance parcourt-elle ?
+A car starts at 5 m/s and speeds up by 2 m/s² for 6 s. How far does it go?	Une voiture part à 5 m/s et accélère de 2 m/s² pendant 6 s. Quelle distance parcourt-elle ?
+A car, a train or a cyclist whose engine works at a certain power	Une voiture, un train ou un cycliste dont le moteur fournit une certaine puissance
+A constant force against it	Une force constante qui le freine
+A constant one, or a formula in t: 3t²	Constante, ou une formule en t : 3t²
+A cube of side 2 m on a rough slope, μ=0.6. Does it slide or topple first?	Un cube de côté 2 m sur une pente rugueuse, μ=0.6. Glisse-t-il ou bascule-t-il d'abord ?
+A flat plate, a solid of revolution, or a rod	Une plaque, un solide de révolution, ou une tige
+A force or a resistance that changes with the speed, the place or the time	Une force ou une résistance qui change avec la vitesse, le lieu ou le temps
+A force that helps it along	Une force qui l'aide à avancer
+A height on the way: finds the speed there	Une hauteur du vol : trouve la vitesse
+A height the question asks about	Une hauteur demandée par la question
+A hits B, then B hits a wall or a third ball	A heurte B, puis B heurte un mur ou une troisième balle
+A ladder, a rod or a prism that leans on a wall, with rough ground	Une échelle, une tige ou un prisme appuyé contre un mur, sur un sol rugueux
+A level beam, rod or plank that balances on one or two supports or strings	Une poutre, tige ou planche horizontale en équilibre sur un ou deux appuis ou fils
+A level table: leave empty	Une table horizontale : laissez vide
+A mass; a radius; radius,height; or its corners	Une masse ; un rayon ; rayon,hauteur ; ou ses sommets
 A number in front stays there when you differentiate. It multiplies the result	Un nombre devant y reste quand on dérive. Il multiplie le résultat
+A number, or with v: kv or 120+2v	Un nombre, ou avec v : kv ou 120+2v
+A part taken away, by its corners: (0,0),(2,0),(2,4)	Une partie enlevée, par ses sommets : (0,0),(2,0),(2,4)
+A particle has v=3t²-12t. When is it at rest?	Une particule a v=3t²-12t. Quand est-elle au repos ?
+A particle moves with SHM of amplitude 0.5 m and period 2 s. Find its greatest speed	Une particule a un mouvement harmonique d'amplitude 0.5 m et de période 2 s. Trouvez sa vitesse maximale
+A particle slides from rest from the top of a smooth sphere of radius 2 m. Where does it leave?	Une particule glisse du repos du sommet d'une sphère lisse de rayon 2 m. Où la quitte-t-elle ?
+A person or an object on the beam	Une personne ou un objet sur la poutre
+A person standing on it, in newtons	Une personne debout dessus, en newtons
+A pivot, a string or a rope. At the left end: 0	Un pivot, un fil ou une corde. Au bout gauche : 0
+A point to hit or to pass over	Un point à atteindre ou à dépasser
+A pull or push along the slope. None: leave empty	Traction ou poussée sur la pente. Aucune : laissez vide
+A resistance of 3v: 3	Une résistance de 3v : 3
+A rod with one end on the ground or a hinge, held up by a peg or a string	Une tige dont un bout est au sol ou sur une charnière, tenue par un appui ou un fil
+A second curve or line, from where the first one ends	Une autre courbe ou droite, depuis la fin de la première
+A second one. None: leave empty	Une deuxième. Aucune : laissez vide
+A smooth wall: leave empty	Un mur lisse : laissez vide
+A speed, or a vector, if it is given	Une vitesse, ou un vecteur, si c'est donné
+A speed, or a vector: 3i-4j or (3,-4)	Une vitesse, ou un vecteur : 3i-4j ou (3,-4)
+A speed-time graph made of straight lines	Un graphe vitesse-temps fait de segments
+A spring or an elastic string that is stretched or squeezed	Un ressort ou un fil élastique étiré ou comprimé
+A string can go slack, a rod can push	Un fil peut se détendre, une tige peut pousser
+A string of natural length 0.8 m, λ=40 N, is stretched to 1 m. Find the tension	Un fil de longueur à vide 0.8 m, λ=40 N, est étiré à 1 m. Trouvez la tension
 A sum over one bottom is the sum of its terms, each over that bottom	Une somme sur un dénominateur est la somme de ses termes, chacun sur ce dénominateur
+A time asked about: the velocity and how far by then	Un instant demandé : la vitesse et la distance jusque-là
+A time on the way: finds the place and the speed then	Un instant du vol : trouve le lieu et la vitesse
+A uniform ladder leans on a smooth wall at 60° to the ground. Find the least μ	Une échelle uniforme s'appuie contre un mur lisse à 60° du sol. Trouvez le μ minimal
+A value at a time: finds a letter such as k, or the time	Une valeur à un instant : trouve une lettre, ou l'instant
+A vector: finds when	Un vecteur : trouve quand
+A velocity-time graph made of straight lines	Un graphe vitesse-temps fait de segments
+A wall, or a third ball C	Un mur, ou une troisième balle C
+A, 2 kg at 5 m/s, hits B, 3 kg at rest. e=0.5. Find both speeds after	A, 2 kg à 5 m/s, heurte B, 3 kg au repos. e=0.5. Trouvez les deux vitesses après
+A, 2m at speed u, hits B, m at rest. B then hits a wall. Show that they meet again	A, 2m à la vitesse u, heurte B, m au repos. B heurte ensuite un mur. Montrez qu'ils se heurtent encore
+A, 3 kg on a rough table, is joined to B, 2 kg, that hangs. Find their speed after 1 m	A, 3 kg sur une table rugueuse, est relié à B, 2 kg, qui pend. Trouvez leur vitesse après 1 m
 A-level Maths is damaged:\n%s	A-level Maths : fichier endommagé\n%s
+About to tilt over the other support: 0	Va basculer sur l'autre appui : 0
+Above A, in place of how far along it is	Au-dessus de A, à la place de sa distance
+Above the ground	Au-dessus du sol
+Above the ground, when it doesn't come down to it	Au-dessus du sol, quand il n'y retombe pas
+Above the horizontal. Fired horizontally: 0	Au-dessus de l'horizontale. Tiré à l'horizontale : 0
+Above the horizontal. Level: leave empty	Au-dessus de l'horizontale. Horizontale : laissez vide
+Above the lowest point	Au-dessus du point le plus bas
+Above the place where it lands	Au-dessus de l'endroit où il retombe
+Above where it lands. The same height: leave empty	Au-dessus de l'arrivée. Même hauteur : laissez vide
+Above where it starts	Au-dessus du départ
+Acceleration downwards	Accélération vers le bas
+Acceleration, i part	Accélération, comp. i
+Acceleration, j part	Accélération, comp. j
+Accelerations	Accélérations
+Across from the start	Distance au départ
+Across m/s	Horizontale m/s
+Across: %s cos %s°=%s	Horizontale : %s cos %s°=%s
 Add them up	Les additionner
+Adds them up for the resultant, then the acceleration from F=ma, or finds a letter in them	Les additionne pour la résultante, puis l'accélération par F=ma, ou trouve une lettre dedans
+After A hits B, B hits	Après A sur B, B heurte
+After that time or distance	Après ce temps ou cette distance
+After that time. No time: finds the angle it has turned	Après ce temps. Sans temps : trouve l'angle tourné
+After the first bounce, if it is given	Après le premier rebond, si elle est donnée
+Along a table, away from the fixed end	Sur une table, en s'éloignant du bout fixe
+Along its path, for the work of the forces	Le long du trajet, pour le travail des forces
+Along its path. Straight up or down: the height	Le long du trajet. À la verticale : la hauteur
+Along the base. In the middle: leave empty	Le long de la base. Au milieu : laissez vide
+Along the circle	Le long du cercle
+Along the slope. A round base: its diameter	Le long de la pente. Base ronde : son diamètre
+An object that hangs at rest from two strings	Un objet qui pend au repos à deux fils
+An object that moves down a slope, by work and energy	Un objet qui descend une pente, par le travail et l'énergie
+An object that moves up a slope, by work and energy	Un objet qui monte une pente, par le travail et l'énergie
+An object that moves, or is about to move, down a slope	Un objet qui descend, ou va descendre, une pente
+An object that moves, or is about to move, up a slope	Un objet qui monte, ou va monter, une pente
+An object that speeds up or slows down over a distance	Un objet qui accélère ou ralentit sur une distance
+An object whose speed or height changes over a distance	Un objet dont la vitesse ou la hauteur change sur une distance
+And frequencies	Et les fréquences
+And the work done up to then	Et le travail fourni jusque-là
+Angle after	Angle après
+Angle before	Angle avant
+Angle between the paths	Angle entre les trajets
+Angle from the bottom	Angle depuis le bas
+Angle from the top	Angle depuis le haut
+Angle given as	Angle donné par
+Angle of A after	Angle de A après
+Angle of A before	Angle de A avant
+Angle of B after	Angle de B après
+Angle of B before	Angle de B avant
+Angle of string 1	Angle du fil 1
+Angle of string 2	Angle du fil 2
+Angle of the force	Angle de la force
+Angle of the pull	Angle de la traction
+Angle to the surface	Angle avec la surface
+Angle with the floor	Angle avec le sol
+Angle with the ground	Angle avec le sol
+Angle, string to rod	Angle, fil et tige
+Angular speeds	Vitesses angulaires
+Another force on it. To find it: type P	Une autre force. Pour la trouver : tapez P
+Any other constant force against it	Toute autre force constante qui le freine
+As (x,y), in metres	Sous la forme (x,y), en mètres
+As a decimal: %s	En décimal : %s
+As it reaches the ground	Quand il touche le sol
+As printed, 3i+4j, or (3,4). At the origin O: leave empty	Comme imprimé, 3i+4j, ou (3,4). À l'origine O : laissez vide
+As printed, with its =. Empty: the dimensions of letters	Comme imprimé, avec le =. Vide : dimensions des lettres
+As printed: 3v or kv²	Comme imprimé : 3v ou kv²
+As the question's own drawing has it	Comme le dessin de la question
+At A. To check whether it is enough	En A. Pour vérifier s'il suffit
+At a constant power: the work is Pt	À puissance constante : le travail est Pt
+At a constant speed: 0. Left, right: the other direction	À vitesse constante : 0. Gauche, droite : l'autre sens
+At a constant velocity, or with a constant acceleration: where it is and how fast after a time	À vitesse constante, ou avec une accélération constante : où il est et à quelle vitesse après un temps
+At a constant velocity: leave empty	À vitesse constante : laissez vide
+At a steady speed or the greatest speed: 0	À vitesse constante ou maximale : 0
+At each corner of the graph, commas between: 0,5,12	À chaque sommet du graphe, avec des virgules : 0,5,12
+At rest at time	Au repos à
+At rest: 0. Along the line the other way: (-3,0)	Au repos : 0. En sens inverse sur la ligne : (-3,0)
+At rest: 0. Left, right: the other direction	Au repos : 0. Gauche, droite : l'autre sens
+At rest: a	Au repos : a
+At right angles: leave empty	À angle droit : laissez vide
+At that angle	À cet angle
+At that distance	À cette distance
+At the angle	À l'angle
+At the ends	Aux extrémités
+At the height	À la hauteur
+At the origin O: leave empty	À l'origine O : laissez vide
+At the right end: 0. Only one support: leave empty	Au bout droit : 0. Un seul appui : laissez vide
+At the same corners, commas between: 0,8,8	Aux mêmes sommets, avec des virgules : 0,8,8
+At the time	À l'instant
+B after, along the line	B après, sur la ligne
+B then moves the other way	B va alors dans l'autre sens
+Back at O at time	De retour en O à
+Bearing of the resultant	Relèvement de la résultante
+Before the impact	Avant le choc
+Behind, once it breaks	Derrière, après la rupture
+Between 0 and 1	Entre 0 et 1
+Between 0 and 1. They join: 0. Perfectly elastic: 1	De 0 à 1. Ils restent unis : 0. Élastique : 1
+Between P and the slope. Along the slope: leave empty	Entre P et la pente. Le long de la pente : laissez vide
+Between its path and the wall	Entre sa trajectoire et le mur
+Between two curves: the lower one	Entre deux courbes : celle du bas
+Beyond where it rests, then let go	Au-delà de l'équilibre, puis lâché
 Both forms have the same value for every x. The new one can be integrated term by term	Les deux formes ont la même valeur pour tout x. La nouvelle s'intègre terme à terme
+Both parts of %s's velocity change: the line of centres is not along %s or j	Les deux composantes de la vitesse de %s changent : la ligne des centres n'est ni selon %s ni selon j
 Both sides are divided by the same number (not 0), so each value of the angle is divided by it too	On divise les deux membres par le même nombre (non nul), donc chaque valeur de l'angle aussi
+By an engine, say. Against it: a minus	Par un moteur, par exemple. Contre lui : un moins
+By energy: what B loses in height goes into speed, A's height and the work against friction	Par l'énergie : ce que B perd en hauteur va dans la vitesse, la hauteur de A et le travail du frottement
 By parts	Par parties
 By parts again	Encore par parties
 By parts twice gives the same integral again. Called I, it is found like the unknown in an equation	Deux fois par parties redonne la même intégrale. Appelée I, on la trouve comme une inconnue
+C after	C après
+C before	C avant
+Can it get so far on level ground?	Peut-il aller si loin sur sol plat ?
+Catcher starts at time	Départ du receveur à
+Catcher's acceleration	Accélération du receveur
+Caught at a height	Attrapé à la hauteur
+Centre above the floor	Centre au-dessus du sol
+Centre, from A	Centre, depuis A
+Centre, from its foot	Centre, depuis le pied
+Checks that a formula can be right, or finds the powers in one such as T=k m^a L^b g^c	Vérifie qu'une formule peut être juste, ou trouve les exposants dans une formule comme T=k m^a L^b g^c
 Close to the value, but not at it, the common factor is not 0. So it can be cancelled there	Près de la valeur, mais pas en elle, le facteur commun n'est pas 0. On peut donc simplifier
+Coeff. of friction	Coeff. de frottement
+Coeff. of restitution	Coeff. de restitution
+Commas between	Séparés par des virgules
+Commas between: m,M	Séparées par des virgules : m,M
+Commas between: r,h,x	Séparées par des virgules : r,h,x
+Commas between: u,v	Séparées par des virgules : u,v
 Compare the %s terms: %s, so %s	Comparer les termes en %s : %s, donc %s
 Compare the numbers	Comparer les nombres
 Compare the numbers: %s, so %s	Comparer les nombres : %s, donc %s
@@ -2050,26 +2265,413 @@ Differentiate from first principles	Dériver par la définition
 Differentiate both sides	Dériver les deux membres
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) dépend de y : la dérivation en chaîne donne 1/y fois dy/dx. L'autre membre se dérive comme d'habitude
 Differentiate implicitly	Dériver implicitement
+Decides whether it slides first	Décide s'il glisse d'abord
+Depth below the ceiling	Profondeur sous le plafond
+Depth below the top	Profondeur sous le haut
+Diagonal AC	Diagonale AC
+Diagonal BD	Diagonale BD
+Difference of the forces	Différence des forces
 Differentiate, and put 0 in	Dériver, et remplacer par 0
+Differentiates r to v to a, or integrates back with the start values. Finds when it goes a certain way	Dérive r en v en a, ou intègre en sens inverse avec les valeurs de départ. Trouve quand il va dans un certain sens
+Differentiates to go from s to v to a, integrates to go back, and finds when it is at rest	Dérive pour passer de s à v à a, intègre pour revenir, et trouve quand il est au repos
+Displacement at time t	Déplacement à l'instant t
+Distance from the centre	Distance au centre
+Distance multiplied by sin θ	Distance multipliée par sin θ
+Distance then	Distance alors
+Distance to the wall	Distance au mur
 Divide by the number in front of I	Diviser par le nombre devant I
 Divide by ⑥%d	Diviser par ⑥%d
 Divide first	Diviser d'abord
 Divide, the highest power first	Diviser, la plus haute puissance d'abord
 Double angle formula	Formule de duplication
+Down: %s sin %s°=%s	Vers le bas : %s sin %s°=%s
+Downwards	Vers le bas
+Dropped from a height	Lâchée d'une hauteur
+Dropped: 0. Left, right: the other direction	Lâché : 0. Gauche, droite : l'autre sens
+Edge of what it can reach	Limite atteignable
+Edge: y	Limite : y
+Empty, with a point below: the least speed to reach it	Vide, avec un point plus bas : la vitesse minimale
+Empty: every angle, and what can be reached	Vide : tous les angles, et ce qui est atteignable
+Empty: finds for which e they meet again	Vide : trouve pour quels e ils se retrouvent
+Empty: from 0	Vide : à partir de 0
+Empty: to where it meets the axis. Letters too	Vide : jusqu'où elle coupe l'axe. Lettres aussi
+End velocity	Vitesse finale
+Energies	Énergies
+Energy gives the speed, F=ma towards the centre the tension	L'énergie donne la vitesse, F=ma vers le centre la tension
+Energy in a unit of time	Énergie par unité de temps
+Energy kept	Énergie conservée
+Energy lost, in %	Énergie perdue, en %
+Example: %s	Exemple : %s
+Explain how you used the fact that the string is inextensible	Expliquez comment vous avez utilisé le fait que le fil est inextensible
+F1's direction	Direction de F1
+F2's direction	Direction de F2
+F3's direction	Direction de F3
+F4's direction	Direction de F4
 Factorise, then cancel	Factoriser, puis simplifier
+Fastest at time	Le plus rapide à
+Find it at time	Cherchez à l'instant
+Finds	Trouve
+Finds both tensions from the weight, or the weight from a tension	Trouve les deux tensions à partir du poids, ou le poids à partir d'une tension
+Finds every speed, and whether A and B meet again	Trouve toutes les vitesses, et si A et B se heurtent encore
+Finds the angles that hit a point, what can be reached, and the least speed for it	Trouve les angles qui atteignent un point, ce qui est atteignable, et la vitesse minimale pour y arriver
+Finds the reactions or tensions, a mass, or how far along something is. About to tilt: the other reaction is 0	Trouve les réactions ou tensions, une masse, ou une distance. Sur le point de basculer : l'autre réaction est 0
+Finds the speed when it is this long	Trouve la vitesse à cette longueur
+Finds when	Trouve quand
+Finds when and where they meet, and with masses and e what happens after they hit	Trouve quand et où ils se rencontrent, et avec les masses et e ce qui se passe après le choc
+Finds whether they come to a single force or a couple, and what it is. Or the force that balances them	Trouve si elles se réduisent à une force ou à un couple, et lequel. Ou la force qui les équilibre
+For "explain", "state an assumption" and "how could the model be improved"	Pour « explain », « state an assumption » et « how could the model be improved »
+For a block, a crate, a sledge or a car on rough or smooth ground	Pour un bloc, une caisse, une luge ou une voiture sur un sol rugueux ou lisse
+For a triangular prism: its other side at the floor	Pour un prisme triangulaire : son autre côté au sol
+For t: the key x,θ,T	Pour t : la touche x,θ,T
+For t: the key x,θ,T. With i and j: the i part	Pour t : la touche x,θ,T. Avec i et j : la composante i
+For tan θ=3/4: tan θ, and 3/4 as the slope angle	Pour tan θ=3/4 : tan θ, et 3/4 comme angle de la pente
+For the +c. At rest: 0. With i and j: the i part	Pour le +c. Au repos : 0. Avec i et j : la composante i
+For the +c. At the origin O: 0. With i and j: the i part	Pour le +c. En O : 0. Avec i et j : la composante i
+For the acceleration. None asked for: leave empty	Pour l'accélération. Non demandée : laissez vide
+For the force and the kinetic energy	Pour la force et l'énergie cinétique
+For the force of a platform that moves with it	Pour la force d'un plateau qui bouge avec elle
+For the greatest range, leave the launch angle empty	Pour la portée maximale, laissez vide l'angle de tir
+For the velocity after it	Pour la vitesse ensuite
+For the work done over a stretch of road	Pour le travail sur un bout de route
+For what happens when they hit	Pour ce qui se passe au choc
+Force 1, angle	Force 1, angle
+Force 1, bearing	Force 1, relèvement
+Force 1, i part	Force 1, composante i
+Force 1, j part	Force 1, composante j
+Force 1, size	Force 1, norme
+Force 2, angle	Force 2, angle
+Force 2, bearing	Force 2, relèvement
+Force 2, i part	Force 2, composante i
+Force 2, j part	Force 2, composante j
+Force 2, size	Force 2, norme
+Force 3, angle	Force 3, angle
+Force 3, bearing	Force 3, relèvement
+Force 3, i part	Force 3, composante i
+Force 3, j part	Force 3, composante j
+Force 3, size	Force 3, norme
+Force of the bowl	Force du bol
+Force of the hinge, across	Charnière, horizontale
+Force of the hinge, up	Charnière, verticale
+Force of the track	Force de la piste
+Force on a unit of area	Force par unité d'aire
+Force that balances them	Force qui les équilibre
+Force to the centre	Force centripète
+Forces (3i+4j) N and (5i-2j) N act on a 2 kg particle. Find its acceleration	Des forces (3i+4j) N et (5i-2j) N agissent sur une particule de 2 kg. Trouvez son accélération
+Forces along the sides	Forces sur les côtés
+Forces at the corners or along the sides of a flat shape	Des forces aux sommets ou sur les côtés d'une figure plane
+Forces of 3 N act along AB and CD of a square of side 2 m. Find the couple	Des forces de 3 N agissent selon AB et CD d'un carré de côté 2 m. Trouvez le couple
+Forces of 5 N at 0°, 7 N at 120° and F are in equilibrium. Find F	Des forces de 5 N à 0°, 7 N à 120° et F sont en équilibre. Trouvez F
+Formula in t	Formule en t
+Friction acts down the slope. Any value can be the one to find	Le frottement agit vers le bas de la pente. N'importe quelle valeur peut être celle cherchée
+Friction acts the other way. From rest: it is found	Le frottement s'y oppose. Du repos : il est trouvé
+Friction acts up the slope. Any value can be the one to find	Le frottement agit vers le haut de la pente. N'importe quelle valeur peut être celle cherchée
+Friction at A	Frottement en A
+Friction at the floor	Frottement au sol
+Friction at the wall	Frottement au mur
+Friction: F = μR = μmg cos %s = ⑥0	Frottement : F = μR = μmg cos %s = ⑥0
+From end to end	D'un bout à l'autre
+From i, anticlockwise	Depuis i, sens antihoraire
+From its centre to its side	De son centre à sa paroi
+From north, clockwise	Depuis le nord, sens horaire
+From rest: 0. Constant all the way: type it here	Du repos : 0. Constante tout du long : tapez-la ici
+From rest: 0. Not given: leave empty	Du repos : 0. Non donnée : laissez vide
+From rest: leave empty	Du repos : laissez vide
+From the centre	Depuis le centre
+From the downward vertical. At the top: 180	Depuis la verticale vers le bas. En haut : 180
+From the fixed point	Depuis le point fixe
+From the foot A to the wall. Letters too: 2a	Du pied A au mur. Lettres aussi : 2a
+From the ground itself: leave empty	Depuis le sol : laissez vide
+From the horizontal	Avec l'horizontale
+From the horizontal. A flat road: leave empty	Avec l'horizontale. Route plate : laissez vide
+From the horizontal. Empty: the ground is flat	Avec l'horizontale. Vide : le sol est plat
+From the horizontal. Flat ground: 0	Avec l'horizontale. Sol plat : 0
+From the right, anticlockwise: up 90, down 270	Depuis la droite, sens antihoraire : haut 90, bas 270
+From the top of the cone	Depuis le sommet du cône
+From the upward vertical	Depuis la verticale vers le haut
+From where A hits B: finds where they meet again	De là où A heurte B : trouve où ils se retrouvent
+Furthest from the slope	Plus loin de la pente
+G above the base	G au-dessus de la base
+G is the centre of mass. Half-way up: leave empty	G est le centre de masse. À mi-hauteur : laissez vide
+G to the lower edge	G au bord inférieur
+Give what the question gives: the rest of the flight is found. Thrown level, or from a cliff, too	Donnez ce que donne la question : le reste du vol est trouvé. Aussi lancé à l'horizontale, ou d'une falaise
+Goes slack: 0	Se détend : 0
+Gravity	Pesanteur
+Greatest displacement	Déplacement maximal
+Greatest friction	Frottement maximal
+Hanging: leave empty. On a table: 0	Suspendu : laissez vide. Sur une table : 0
+Hangs from the pulley	Pend à la poulie
+Has the speed	A la vitesse
+Heavier mass	Masse plus lourde
+Height above the ground	Hauteur au-dessus du sol
+Height at x	Hauteur en x
+Height of the peg	Hauteur de l'appui
+Highest point	Point le plus haut
+Horizontal range	Portée horizontale
+How far across it lands	À quelle distance il retombe
+How far along it from A	À quelle distance de A
+How far along the beam it is	À quelle distance sur la poutre
+How far along the rod it hangs	À quelle distance elle pend sur la tige
+How far along the rod it is	À quelle distance sur la tige
+How far apart they are	La distance entre eux
+How far by then	Distance alors
+How far down the object hangs	À quelle profondeur l'objet pend
+How far down the slope	Distance descendue sur la pente
+How far from the left end	Distance au bout gauche
+How far from the left end. At the end: 0	Distance au bout gauche. Au bout : 0
+How far from the right end. At the end: 0	Distance au bout droit. Au bout : 0
+How far from the start. Behind or below it: a minus	La distance au départ. Derrière ou dessous : un moins
+How far its direction turns	De combien sa direction tourne
+How far the circle is below the fixed point	À quelle distance le cercle est sous le point fixe
+How far up the slope	Distance montée sur la pente
+How fast it hits the ground	À quelle vitesse il touche le sol
+How fast it starts	À quelle vitesse il part
+How fast they move apart after	À quelle vitesse ils se séparent
+How long it is when it is let go	Sa longueur quand on le lâche
+How long it takes, or how far it goes	La durée, ou la distance parcourue
+How long it touches: for the average force	La durée du contact : pour la force moyenne
+How long the force acts	La durée d'action de la force
+How much B's momentum changes	La variation de quantité de mouvement de B
+How much more it is there than at the start	De combien elle y dépasse celle du départ
+How the question has the forces	Comment la question donne les forces
 I is a number times itself on the left now. Dividing by that number leaves the integral alone	À gauche, I est multiplié par un nombre. En divisant par ce nombre, l'intégrale reste seule
+If it is given	Si c'est donné
+If it is given: finds a letter in the sizes	S'il est donné : trouve une lettre dans les tailles
+If it is given: finds a letter in the two lists	Si elle est donnée : trouve une lettre des deux listes
+If it is given: how far from the start it ends	Si c'est donné : à quelle distance du départ il finit
+If it is given: how much B's momentum changes	Si donnée : la variation de quantité de mouvement de B
+If the question says so	Si la question le dit
+Impulse is the change in momentum, and force multiplied by time	L'impulsion est la variation de la quantité de mouvement, et la force multipliée par le temps
+Impulse on A	Impulsion sur A
+In N/m, in place of the modulus: T=kx	En N/m, à la place du module : T=kx
+In equilibrium they add up to nothing: finds a force or a direction. All of them given: finds the resultant	En équilibre leur somme est nulle : trouve une force ou une direction. Toutes données : trouve la résultante
+In equilibrium: what to find stays empty	En équilibre : ce qu'on cherche reste vide
+In equilibrium: what to find stays empty. A weight: mg	En équilibre : ce qu'on cherche reste vide. Un poids : mg
+In front, then	Devant, alors
+In kilograms	En kilogrammes
+In kilograms, or the weight under More	En kilogrammes, ou le poids sous Plus
+In kilograms: 400 g is 0.4	En kilogrammes : 400 g font 0.4
+In m/s, along the circle	En m/s, le long du cercle
+In metres	En mètres
+In newtons	En newtons
+In newtons, along the slope	En newtons, le long de la pente
+In newtons, if it is given: a resistance too	En newtons, si elle est donnée : une résistance aussi
+In newtons, if the question gives it in place of the mass	En newtons, si la question le donne et pas la masse
+In newtons. Empty: 0	En newtons. Vide : 0
+In newtons. Letters too: 4mg	En newtons. Lettres aussi : 4mg
+In newtons. None: leave empty	En newtons. Aucune : laissez vide
+In newtons. Not given and asked for: type a letter	En newtons. Demandée : tapez une lettre
+In newtons: 2g too	En newtons : 2g aussi
+In newtons: 5 kg is 5×9.8. It acts at the middle	En newtons : 5 kg font 5×9.8. Il agit au milieu
+In newtons: a mass of 20 kg is 20g	En newtons : une masse de 20 kg est 20g
+In newtons: a mass of 3 kg is 3g	En newtons : une masse de 3 kg est 3g
+In place of U and θ: the i part, or the top number	À la place de U et θ : la composante i, ou celle du haut
+In place of U and θ: the j part, or the bottom number	À la place de U et θ : la composante j, ou celle du bas
+In place of the velocity before	À la place de la vitesse avant
+In rad/s: turns a second multiplied by 2π	En rad/s : tours par seconde multipliés par 2π
+In seconds: 1 minute is 60	En secondes : 1 minute fait 60
+In the string, the rope or the tow bar	Dans le fil, la corde ou la barre de remorquage
+In three dimensions	En trois dimensions
+In watts: 18 kW is 18000	En watts : 18 kW font 18000
+Instead of a speed	À la place d'une vitesse
 Integrate each term	Intégrer chaque terme
+Integrates: under a curve, between two curves, or turned about an axis. A rod whose density changes too	Intègre : sous une courbe, entre deux courbes, ou autour d'un axe. Aussi une tige de densité variable
 Inverse matrix	Matrice inverse
+It acts	Elle agit
+It does not move up	Il ne monte pas
+It doesn't change	Elle ne change pas
+It goes up the slope. A level road: leave empty	Il monte la pente. Route plate : laissez vide
+It has turned by	Il a tourné de
+It is about to	Elle va
+It is fired	Il est tiré
+It is held up by	Elle est tenue par
 It is in the formula booklet and holds for every A and B. A sum in the bracket can't be split term by term	Elle est vraie pour tous A et B. On ne peut pas séparer une somme entre parenthèses terme à terme
 It is one of the derivatives you learn by heart or find in the formula booklet	C'est une des dérivées à savoir par cœur, ou à trouver dans le formulaire
 It is the compound angle formula with A and B equal, so it is true for every angle	C'est la formule d'addition avec A et B égaux, donc vraie pour tout angle
+It leaves the surface where the reaction is 0	Il quitte la surface là où la réaction est 0
+It leaves the surface: 0	Il quitte la surface : 0
+It moves on	Il se déplace sur
+It slides at	Glisse à
+It starts	Il part
+It starts from	Il part de
+It stops when the weight and friction have taken all the energy: %s×d = ⑥0, d = ⑥1	Il s'arrête quand le poids et le frottement ont pris toute l'énergie : %s×d = ⑥0, d = ⑥1
+It topples at	Bascule à
+It topples when its centre of mass passes the lower edge, and slides when tan θ is more than μ	Il bascule quand son centre de masse dépasse le bord inférieur, et glisse quand tan θ dépasse μ
+Its angle there	Son angle à cet endroit
+Its bearing	Son relèvement
+Its centre of mass	Son centre de masse
+Its centre or its flat end, (x,y)	Son centre ou sa face plate, (x,y)
+Its centre or its flat end, (x,y). At (0,0): leave empty	Son centre ou sa face plate, (x,y). En (0,0) : laissez vide
+Its corners A, B, C, D go round it in order	Ses sommets A, B, C, D se suivent dans l'ordre
+Its end A is on	Son bout A est sur
+Its formula in x: 4-x². About the y-axis: x, in terms of y	En x : 4-x². Autour de l'axe y : x, en fonction de y
+Its height there	Sa hauteur à cet endroit
+Its length less its natural length	Sa longueur moins sa longueur à vide
+Its length when nothing pulls it	Sa longueur quand rien ne le tire
+Its weight	Son poids
+Joined, both move at	Unis, vitesse commune
+KE gained = elastic energy lost - that work	Ec gagnée = énergie élastique perdue - ce travail
+Kinetic energy after, as a percentage of before	L'énergie cinétique après, en % de celle d'avant
+Kinetic energy, if it is given	L'énergie cinétique, si elle est donnée
+Launch angle	Angle de tir
 Laws of logs: log(a)+log(b) is log(ab), because powers of the base are added when you multiply	Règle des logs : log(a)+log(b) est log(ab), car les puissances de la base s'ajoutent en multipliant
+Least coeff. of friction	Frottement minimal
+Least launch speed	Vitesse minimale
+Least speed at the bottom	Vitesse minimale en bas
+Left, right: the other direction	Gauche, droite : l'autre sens
+Length at the start	Longueur au départ
+Length of string 1	Longueur du fil 1
+Length of string 2	Longueur du fil 2
+Length of the rod	Longueur de la tige
+Length, floor to wall	Longueur, sol au mur
+Lengths	Longueurs
+Lengths of the parts	Longueurs des parties
+Letters that are masses	Lettres qui sont des masses
+Letters too: m	Lettres aussi : m
+Letters too: m, 2m	Lettres aussi : m, 2m
+Letters too: m, 2m, km	Lettres aussi : m, 2m, km
+Letters too: m, 2m. Not given: leave both empty	Lettres aussi : m, 2m. Non données : laissez-les vides
+Letters too: m, km	Lettres aussi : m, km
+Letters too: u	Lettres aussi : u
+Letters without dimensions, like k. Not the powers	Lettres sans dimension, comme k. Pas les exposants
+Level, on a slope, or thrown, dropped, lifted	À plat, sur une pente, ou lancé, lâché, levé
+Level, or which way on a slope	Plate, ou le sens sur une pente
+Level: leave empty. Left, right: the other direction	À plat : laissez vide. Gauche, droite : l'autre sens
+Load 1	Charge 1
+Load 1's mass	Masse de la charge 1
+Load 1's weight	Poids de la charge 1
+Load 1, from left	Charge 1, de gauche
+Load 1, from the left	Charge 1, de gauche
+Load 1, its mass	Charge 1, sa masse
+Load 1, its weight	Charge 1, son poids
+Load 2	Charge 2
+Load 2's mass	Masse de la charge 2
+Load 2's weight	Poids de la charge 2
+Load 2, from left	Charge 2, de gauche
+Load 2, from the left	Charge 2, de gauche
+Load 2, its mass	Charge 2, sa masse
+Load 2, its weight	Charge 2, son poids
+Load, from A	Charge, depuis A
+Load, from its foot	Charge, depuis le pied
+Lower curve	Courbe du bas
 Maclaurin series	Série de Maclaurin
+Mass M, length L and time T: what a formula's letters are made of	Masse M, longueur L et temps T : ce dont sont faites les lettres d'une formule
+Mass behind	Masse de derrière
+Mass in front	Masse de devant
+Mass of part 1	Masse de la partie 1
+Mass of part 2	Masse de la partie 2
+Mass of part 3	Masse de la partie 3
+Mass on a platform	Masse sur un plateau
+Mass on the slope	Masse sur la pente
+Mass on the table	Masse sur la table
+Mass ÷ length	Masse ÷ longueur
+Masses at points, rods, plates cut from a sheet, or solids such as a cone on a hemisphere. Also when a part is cut away	Masses en des points, tiges, plaques découpées ou solides comme un cône sur une demi-sphère. Aussi quand une partie est enlevée
+Masses in kg, or weights in newtons	Des masses en kg, ou des poids en newtons
+Masses of 5 kg and 3 kg hang from a string over a smooth pulley. Find the acceleration and the tension	Des masses de 5 kg et 3 kg pendent à un fil sur une poulie lisse. Trouvez l'accélération et la tension
+Measured from	Mesuré depuis
+Modulus of elasticity	Module d'élasticité
+Moments about A give the force of the peg or the string, then resolving gives the forces at A	Les moments en A donnent la force de l'appui ou du fil, puis la projection donne les forces en A
+Moments about each support give the two reactions, or a weight or a distance	Les moments autour de chaque appui donnent les deux réactions, ou un poids ou une distance
+Momentum before = momentum after	Quantité de mouvement avant = quantité de mouvement après
+Momentum stays the same, and e gives how fast they part	La quantité de mouvement se conserve, et e donne la vitesse à laquelle ils se séparent
+Momentum stays the same, and e gives how fast they part. Finds speeds, masses, e, the impulse and the energy lost	La quantité de mouvement se conserve, et e donne la vitesse à laquelle ils se séparent. Trouve les vitesses, les masses, e, l'impulsion et l'énergie perdue
+Moved upwards, a formula in t: kt	Tiré vers le haut, une formule en t : kt
+Moves at 90° to	Va à 90° de
+Moves parallel to	Va parallèlement à
+Moving in a plane, with positions and velocities given as i and j	Mouvement dans un plan, avec positions et vitesses données en i et j
+Moving in a plane: a position, a velocity or a force given with i and j as formulas in t	Mouvement dans un plan : une position, une vitesse ou une force donnée avec i et j comme formules en t
+Moving in a straight line with an acceleration that doesn't change	Un mouvement en ligne droite avec une accélération qui ne change pas
+Moving in a way that a formula in t gives: s, v or a	Un mouvement donné par une formule en t : s, v ou a
 Multiply by ⑥%d	Multiplier par ⑥%d
 Multiply, and put u back	Multiplier, et remettre u
+No more parts: leave empty	Plus d'autres parties : laissez vide
+No time and no acceleration needed	Ni temps ni accélération nécessaires
+None: leave empty	Aucune : laissez vide
+Normal reaction	Réaction normale
+Not given: fill in its centre and the place of the peg	Sinon : donnez son centre et la place de l'appui
+Not given: leave empty	Non donné : laissez vide
+Not given: leave empty, or type its letter	Non donnée : laissez vide, ou tapez sa lettre
+Not given: the answer is in terms of t	Non donné : la réponse est en fonction de t
+Not given: type its letter	Non donnée : tapez sa lettre
+Not needed for a track	Pas nécessaire pour une piste
+Not needed when the height of G is given	Inutile si la hauteur de G est donnée
+Nothing pulls it: it can't speed up	Rien ne le tire : il ne peut pas accélérer
+Of a spring that is squeezed: the thrust	D'un ressort comprimé : la poussée
+Of both: the string joins them	Des deux : le fil les relie
+Of its own centre of mass	De son propre centre de masse
+Of the beam, the rod or the plank	De la poutre, de la tige ou de la planche
+Of the circle	Du cercle
+Of the kinetic energy before	De l'énergie cinétique d'avant
+Of the sphere	De la sphère
+Of the wall on it	Du mur sur elle
+On a rough slope or table	Sur une pente ou une table rugueuse
+On a string (a conical pendulum), in a bowl, on a banked track, on a cone or on a table	Au bout d'un fil (pendule conique), dans un bol, sur une piste inclinée, sur un cône ou sur une table
+On a string, a rod, a wire, or inside or on top of a sphere. Energy gives the speed, F=ma towards the centre the force	Au bout d'un fil, d'une tige, sur un fil de fer, dans ou sur une sphère. L'énergie donne la vitesse, F=ma vers le centre la force
+On the ground: leave empty	Au sol : laissez vide
+On the ramp or the table	Sur la rampe ou la table
+Once it breaks	Après la rupture
+One for each part: 1,2. A part cut away: -1	Une par partie : 1,2. Une partie enlevée : -1
 One hard integral becomes several easier ones with the same total	Une intégrale difficile devient plusieurs plus faciles, de même total
 One log: add is times	Un seul log : plus devient fois
 One log: add is times, take away is divide	Un seul log : plus devient fois, moins devient divisé
+One more force acts	Une force de plus agit
+One object on a slope or on flat ground, with a pull, friction and gravity	Un objet sur une pente ou un sol plat, avec traction, frottement et pesanteur
+One object that a blow, a bat or a force acts on for a time	Un objet sur lequel un choc, une batte ou une force agit un certain temps
+One of these four is enough: the others are found	L'un de ces quatre suffit : les autres sont trouvés
+One thrown up, the other dropped or thrown from above it: they meet in the air	L'un est lancé vers le haut, l'autre lâché ou lancé au-dessus : ils se rencontrent en l'air
+One way is +, the other -. Or a vector: 3i-2j	Un sens est +, l'autre -. Ou un vecteur : 3i-2j
+Only if it is given	Seulement si c'est donné
+Only if it is given. In equilibrium: 0	Seulement si elle est donnée. En équilibre : 0
+Only if it is given. Left, right: the other direction	Seulement si donnée. Gauche, droite : l'autre sens
+Only if it isn't uniform	Seulement si elle n'est pas uniforme
+Only if the question asks for it: 3 significant figures	Seulement si la question le demande : 3 chiffres significatifs
+Only the parts along the line of centres change. The parts across it stay as they were	Seules les composantes selon la ligne des centres changent. Les autres restent les mêmes
+Only when it isn't uniform, as printed: k(1+x)	Si elle n'est pas uniforme, comme imprimé : k(1+x)
+Only with vectors i and j	Seulement avec des vecteurs i et j
+Only with vectors i and j. In a straight line: leave empty	Seulement avec des vecteurs i et j. Sinon : laissez vide
+Or a letter with dimensions of its own: I=ML²	Ou une lettre avec ses propres dimensions : I=ML²
+Or a string's tension. About to tilt over the other: 0	Ou la tension d'un fil. Va basculer sur l'autre : 0
+Or as given: sin(θ)=1/20	Ou comme donné : sin(θ)=1/20
+Or it is cut or let go: what happens after	Ou il est coupé ou lâché : ce qui se passe après
+Or its area. Cut away: negative	Ou son aire. Enlevée : négative
+Or its size and direction: 15,(1,2,-2)	Ou sa norme et sa direction : 15,(1,2,-2)
+Or the length of the string	Ou la longueur du fil
+Or the length of the string or the rod	Ou la longueur du fil ou de la tige
+Other mass	Autre masse
+Other work done on it	Autre travail fourni
+P is above the ground by	P est au-dessus du sol à
+P is thrown up at 14 m/s as Q is dropped from 5 m above it. When do they meet?	P est lancé vers le haut à 14 m/s quand Q est lâché 5 m plus haut. Quand se rencontrent-ils ?
+P just after	P juste après
+P just before	P juste avant
+P lands after	P retombe après
+P starts upwards at	P monte, vitesse
+P taken as starting from the ground	P pris comme partant du sol
+Part 1, x	Partie 1, x
+Part 1, y	Partie 1, y
+Part 2, x	Partie 2, x
+Part 2, y	Partie 2, y
+Part 3, x	Partie 3, x
+Part 3, y	Partie 3, y
+Peg or string, from A	Appui ou fil, depuis A
+Peg, from A	Appui, depuis A
+Periods and times	Périodes et temps
+Place at the start	Lieu au départ
+Point D	Point D
+Point, how far across	Point, distance
+Point, how high	Point, hauteur
+Position of part 1	Position de la partie 1
+Position of part 2	Position de la partie 2
+Position of part 3	Position de la partie 3
+Position of part 4	Position de la partie 4
+Position then	Position alors
+Power is driving force multiplied by speed	La puissance est la force motrice multipliée par la vitesse
+Power is driving force multiplied by speed. Finds the greatest speed, the acceleration or the resistance	La puissance est la force motrice multipliée par la vitesse. Trouve la vitesse maximale, l'accélération ou la résistance
+Power ÷ speed	Puissance ÷ vitesse
+Power ÷ speed, if it is given	Puissance ÷ vitesse, si elle est donnée
+Powers	Puissances
+Pressures	Pressions
+Pull or push	Traction
+Pull up the slope	Traction vers le haut
+Pulled further by	Tiré encore de
 Put %s = %s: %s, so %s	Prendre %s = %s : %s, donc %s
 Put in	Remplacer
 Put the limits in	Remplacer les bornes
@@ -2077,37 +2679,265 @@ Put u	Prendre u
 Put u back	Remettre u
 Put w back	Remettre w
 Put ⑥1 = ⑥0 in	Remplacer ⑥1 = ⑥0
+Q just after	Q juste après
+Q just before	Q juste avant
+Q lands after	Q retombe après
+Q starts above P by	Q part au-dessus de P à
+Q starts at	Q part à
+Radius of the bowl	Rayon du bol
+Ramp angle	Angle de la rampe
+Range along the slope	Portée sur la pente
+Reaction at A	Réaction en A
+Reaction at support 1	Réaction, appui 1
+Reaction at support 2	Réaction, appui 2
+Reaction of the floor	Réaction du sol
+Reaction of the wall	Réaction du mur
+Reaction there	Réaction ici
 Repair it with Casio Unlocked	Réparez-le avec Casio Unlocked
+Resistance behind	Résistance derrière
+Resistance in front	Résistance devant
+Resistance ÷ speed	Résistance ÷ vitesse
+Resolves up and across and takes moments about its foot. Finds the reactions and the least friction	Projette sur les deux axes et prend les moments au pied. Trouve les réactions et le frottement minimal
+Rises to a height	Remonte à une hauteur
+Rough ground, or a hinge that is fixed	Un sol rugueux, ou une charnière fixe
+Second side	Deuxième côté
+Second string's angle	Angle du 2e fil
+Second string's tension	Tension du 2e fil
+Sentences that get the mark when a question asks why, or what was assumed	Des phrases qui rapportent le point quand on demande pourquoi, ou ce qui est supposé
+Show that v²=u²+2as is dimensionally consistent	Montrez que v²=u²+2as est homogène
+Side AB	Côté AB
+Side BC	Côté BC
+Size of a is	Norme de a
+Size of part 1	Taille de la partie 1
+Size of part 2	Taille de la partie 2
+Size of part 3	Taille de la partie 3
+Size of part 4	Taille de la partie 4
+Size of the impulse	Norme de l'impulsion
+Size of the total	Norme de la somme
+Slant length	Longueur oblique
+Slowest at time	Le plus lent à
+Slowing down, or thrown up: a minus, so -9.8	Ralentit, ou lancé vers le haut : un moins, donc -9.8
+Smooth: 0	Lisse : 0
+Smooth: leave empty	Lisse : laissez vide
 So	Donc
 Solve (complex)	Résoudre (complexes)
+Someone runs from rest to catch it: when they set off	Quelqu'un court du repos pour l'attraper : son départ
+Something that goes round in a circle at a constant speed	Un objet qui tourne en cercle à vitesse constante
+Something that goes round in a circle that stands upright	Un objet qui tourne dans un cercle vertical
+Something that goes round in a circle that stands upright, on a string or in a bowl	Un objet qui tourne dans un cercle vertical, au bout d'un fil ou dans un bol
+Something that goes round in a level circle at a constant speed	Un objet qui tourne dans un cercle horizontal à vitesse constante
+Something that goes to and fro: its acceleration is always towards the centre, ω²x	Un objet qui va et vient : son accélération est toujours vers le centre, ω²x
+Something that hangs from it, in newtons	Quelque chose qui y pend, en newtons
+Something that slides down the outside of a smooth sphere from its top	Un objet qui glisse du sommet sur l'extérieur d'une sphère lisse
+Something thrown or fired from a point on a slope, that lands on the slope	Un objet lancé depuis un point d'une pente, qui retombe sur la pente
+Something thrown or fired, until it lands on level ground	Un objet lancé ou tiré, jusqu'à ce qu'il retombe sur un sol plat
+Something thrown, hit or fired that then moves only under gravity	Un objet lancé ou frappé qui n'est plus soumis qu'à la pesanteur
+Speed across	Vitesse horizontale
+Speed along the slope	Vitesse le long de la pente
+Speed at the bottom	Vitesse en bas
+Speed at the height	Vitesse à la hauteur
+Speed at the top	Vitesse en haut
+Speed into the slope	Vitesse vers la pente
+Speed squared	Vitesse au carré
+Speed there, squared	Vitesse au carré ici
+Speed up at the start	Vitesse vert. init.
+Speed when it is long	Vitesse à la longueur
 Split it up	Séparer
 Split the angle	Séparer l'angle
 Split the angle, then the compound angle formula	Séparer l'angle, puis la formule d'addition
 Split the fraction	Séparer la fraction
 Standard derivative	Dérivée usuelle
+Start place	Lieu de départ
+Start place (j part)	Lieu au départ (j)
+Start velocity (i part)	Vitesse au départ (i)
+Start velocity (j part)	Vitesse au départ (j)
+Starts above ground by	Hauteur de départ
+Stiffnesses	Raideurs
+Still needed	Il manque encore
+Still needed: more values	Il manque encore des valeurs
+Still needed: one more value	Il manque encore une valeur
+Still needed: two more values	Il manque encore deux valeurs
+Stored in it	Emmagasinée dedans
+String breaks at speed	Fil cassé, vitesse
 Sum of the series	Somme de la série
+Support 1, from left	Appui 1, de gauche
+Support 1, from the left	Appui 1, de gauche
+Support 2, from right	Appui 2, de droite
+Support 2, from the right	Appui 2, de droite
+T is bigger than both together, so it is speeding up	T est plus grande que les deux ensemble, donc il accélère
+T is less than both together, so it is slowing down	T est plus petite que les deux ensemble, donc il ralentit
+T=λx÷L and the energy λx²÷(2L). With a mass on it: where it rests, how fast and how far it goes	T=λx÷L et l'énergie λx²÷(2L). Avec une masse : où elle s'arrête, sa vitesse et jusqu'où elle va
+T=λx÷l and the energy λx²÷(2l)	T=λx÷l et l'énergie λx²÷(2l)
+Taken as a light beam (no mass given)	Prise comme poutre légère (pas de masse donnée)
+Taken as flat ground (no angle given)	Pris comme sol plat (pas d'angle donné)
+Taken as smooth (no friction given)	Pris comme lisse (pas de frottement donné)
+Taken as starting from rest	Pris comme partant du repos
+Tension in string 1	Tension du fil 1
+Tension in string 2	Tension du fil 2
+Tension then	Tension alors
+Tension there	Tension ici
+The centre of mass of a plate or a solid with a curved edge	Le centre de masse d'une plaque ou d'un solide à bord courbe
+The centre of mass of something made of simple parts	Le centre de masse d'un objet fait de parties simples
+The centre of mass of two or three parts whose own centres are known	Le centre de masse de deux ou trois parties dont les centres sont connus
 The chain rule read backwards. The inside becomes u, and dx is replaced by du over the derivative of u	La dérivée composée lue à l'envers. L'intérieur devient u, et dx devient du sur la dérivée de u
+The circle it moves on	Le cercle qu'il parcourt
+The coefficient. To find it: leave empty	Le coefficient. Pour le trouver : laissez vide
+The distance or the time asked about	La distance ou l'instant demandé
+The engine's force, or the pull on the one in front	La force du moteur, ou la traction sur celui de devant
 The first term of what is left is divided by the first term of the divisor. That times the divisor is taken away	On divise le premier terme du reste par celui du diviseur. On retire ce résultat fois le diviseur
+The force towards the centre is mv²÷r, or mrω²	La force vers le centre est mv²÷r, ou mrω²
+The furthest from the centre	Le plus loin du centre
+The greatest speed: the acceleration is 0 then	La vitesse maximale : l'accélération y est 0
 The integral is back	L'intégrale revient
 The integral is back: collect I	L'intégrale revient : regrouper I
 The integral or gradient of a sum is the sum of the parts. The terms are written together again	L'intégrale ou la dérivée d'une somme est la somme des parties. On réunit les termes
 The integral that is left is one you know, or one of the rules does it	L'intégrale restante est connue, ou se calcule avec une des règles
+The left one	Celui de gauche
 The letters are replaced by what the table says they are. The rule itself does not change	On remplace les lettres par ce que dit le tableau. La règle ne change pas
 The limits belong to x. With a new letter, they have to be the values of that letter	Les bornes sont celles de x. Avec une autre lettre, il faut les valeurs de cette lettre
+The line that angle is from	La droite d'où part cet angle
+The mass in a unit of volume	La masse par unité de volume
+The one that keeps it in equilibrium: where	Celle qui le tient en équilibre : où
+The part along the surface stays, the part towards it is turned back and multiplied by e	La composante le long de la surface reste, celle vers elle est inversée et multipliée par e
+The part along the wall stays, the part towards it is turned back and multiplied by e	La composante le long du mur reste, celle vers lui est inversée et multipliée par e
+The part of its velocity along the line of centres	La composante de sa vitesse selon la ligne des centres
+The path of something thrown, as an equation in x and y	La trajectoire d'un objet lancé, comme équation en x et y
+The period	La période
+The point (x,y) it hangs from: finds the angle	Le point (x,y) où elle est suspendue : trouve l'angle
+The pull of the string is less than the weight's part and the greatest friction together: it does not move up	La traction du fil est plus petite que la part du poids et le frottement maximal ensemble : il ne monte pas
+The push of the slope on it, at a right angle to it	La poussée de la pente, à angle droit avec elle
 The question was in x, so the answer has to be too: u is replaced by what it stands for	La question était en x, la réponse aussi : on remplace u par sa valeur
 The question was in x, so the answer has to be too: w is replaced by what it stands for	La question était en x, la réponse aussi : on remplace w par sa valeur
+The region under y=4-x² from 0 to 2 is a uniform plate. Find its centre of mass	La région sous y=4-x² de 0 à 2 est une plaque uniforme. Trouvez son centre de masse
+The resultant: a tension, friction, gravity	La résultante : tension, frottement, pesanteur
+The right one	Celui de droite
+The road goes	La route est
+The same as Projectile in Solve a Question, with every value to find	Comme Projectile dans Résoudre un exercice, avec toutes les valeurs à trouver
+The same as between A and B: leave empty	Le même qu'entre A et B : laissez vide
 The series has the same value and the same derivatives at 0 as the function. So these are the numbers it needs	La série a en 0 la même valeur et les mêmes dérivées que la fonction. Ce sont donc les nombres voulus
+The slope itself, or the horizontal	La pente elle-même, ou l'horizontale
+The start is at time	Le départ est à
+The string breaks: finds where it lands	Le fil casse : trouve où il tombe
+The string goes through a hole to it: it hangs at rest	Le fil y passe par un trou : elle pend au repos
+The surface is	La surface est
+The tension or the contact force. About to leave: 0	La tension ou la force de contact. Va décoller : 0
+The time for one there and back	Le temps d'un aller et retour
+The time of that value. To find it: leave empty	L'instant de cette valeur. Pour le trouver : laissez vide
+The time the question asks about	L'instant demandé par la question
 The top keeps its value. Now a part of it cancels with the bottom	Le haut garde sa valeur. Une partie se simplifie alors avec le bas
 The top's power is not below the bottom's. Dividing leaves a fraction that can be split	Le degré du haut n'est pas inférieur à celui du bas. La division laisse une fraction décomposable
+The two parts: 5,3	Les deux parties : 5,3
 The two rates are multiplied. The question was in x, so u is replaced by what it stands for	On multiplie les deux dérivées. La question était en x, donc on remplace u par sa valeur
 The value at the top limit less the value at the bottom one. A constant +c would cancel, so it is left out	La valeur en haut moins la valeur en bas. Une constante +c s'annulerait, on ne l'écrit donc pas
 The value stays the same. It is only written shorter: like terms collected, common factors cancelled	La valeur reste la même. On l'écrit plus court : termes regroupés, facteurs communs simplifiés
+The vector along the wall: 2i+j or (2,1)	Le vecteur le long du mur : 2i+j ou (2,1)
+The vertical acceleration too	Aussi l'accélération verticale
+The whole time from when it was dropped	Tout le temps depuis qu'elle a été lâchée
+The work done on it is the change in its kinetic and potential energy	Le travail fourni est la variation de son énergie cinétique et potentielle
+The work done on it is the change in its kinetic and potential energy. No time and no acceleration needed	Le travail fourni est la variation de son énergie cinétique et potentielle. Ni temps ni accélération nécessaires
+Then it stops after	Puis s'arrête après
+Then the curve	Puis la courbe
+These don't fit together	Ne vont pas ensemble
+They meet at time	Ils se rencontrent à
+They meet, from the wall	Rencontre, du mur
+They move together with the same acceleration, and the string pulls both with the same tension	Ils bougent ensemble avec la même accélération, et le fil tire les deux avec la même tension
 This is how many times the divisor goes in. Quotient times divisor plus remainder gives the start again	C'est combien de fois va le diviseur. Quotient fois diviseur plus reste redonne le départ
+Three of the five are given: it finds the other two. For a car, a train, or a ball going straight up or down	Trois des cinq sont données : trouve les deux autres. Pour une voiture, un train, ou une balle qui monte ou tombe
+Three or four forces that all act at one point	Trois ou quatre forces qui agissent toutes en un point
+Thrown at 14 m/s, at 60°, from 1.8 m up. How far does it go?	Lancé à 14 m/s, à 60°, de 1.8 m de haut. À quelle distance va-t-il ?
+Thrown level: 0. Left, right: the other direction	Lancé à l'horizontale : 0. Gauche, droite : l'autre sens
+Time in the air	Durée du vol
+Time then	Instant alors
+Time, bounce 1 to 2	Temps, rebond 1 à 2
+Time, bounce n to n+1	Temps, rebond n à n+1
+Times of the corners	Temps des sommets
 Times the number in front	Fois le nombre devant
+To 3 significant figures	À 3 chiffres significatifs
+To go right round on a string	Pour faire le tour au bout d'un fil
+To the horizontal	Avec l'horizontale
+To the line of centres, from A to B: 0 to 180	Avec la ligne des centres, de A à B : 0 à 180
+To the line of centres, if it is given	Avec la ligne des centres, s'il est donné
+To the mass on it	À la masse attachée
+To the surface. Straight at it: leave empty	Avec la surface. Droit dessus : laissez vide
+To the vertical. A level one: 90	Avec la verticale. S'il est horizontal : 90
+To the way it moves. Along it: leave empty	Avec le mouvement. Dans son sens : laissez vide
+To the way it moves. Straight ahead: leave empty	Avec le mouvement. Droit devant : laissez vide
+To the way it moves. To find it: type α	Avec le mouvement. Pour le trouver : tapez α
+Top end's acceleration	Accélération du haut
+Total mass × its x is the sum of each mass × its own x. Any value can be the one to find	Masse totale × son x est la somme des masses × leur x. N'importe quelle valeur peut être celle cherchée
+Towards B. A letter too: u	Vers B. Une lettre aussi : u
+Towards the centre	Vers le centre
+Turned back: the other sign. Or a vector	Renvoyé : l'autre signe. Ou un vecteur
+Two objects joined by a string over a pulley, or by a rope or a tow bar	Deux objets reliés par un fil sur une poulie, ou par une corde ou une barre de remorquage
+Two objects that hit each other head on, before and after	Deux objets qui se heurtent de front, avant et après
+Two or three forces given with i and j, or as sizes and directions	Deux ou trois forces données avec i et j, ou par leur norme et leur direction
+Two smooth spheres that hit each other at an angle	Deux sphères lisses qui se heurtent obliquement
+Two things given are enough for the others	Deux données suffisent pour les autres
+Two things given are enough for the others: the period, the amplitude, a speed at a distance	Deux données suffisent pour les autres : la période, l'amplitude, une vitesse à une distance
+Type its corners. Slopes give the accelerations, the area under it gives how far it goes	Tapez ses sommets. Les pentes donnent les accélérations, l'aire dessous la distance parcourue
+Type its corners. Slopes give the accelerations, the area under it gives the distance	Tapez ses sommets. Les pentes donnent les accélérations, l'aire dessous la distance
+Type what the question gives	Tapez ce que donne la question
+Uniform: it acts at the middle. A light beam: leave empty	Uniforme : il agit au milieu. Poutre légère : laissez vide
+Until it lands	Jusqu'à l'arrivée
+Until the acceleration is	Jusqu'à l'accélération
+Until the speed is	Jusqu'à la vitesse
+Until x or t is	Jusqu'à x ou t
+Up or down: its weight is put in for you	Vers le haut ou le bas : son poids est mis pour vous
+Up the slope, or down it	Vers le haut ou le bas de la pente
+Up to	Jusqu'à
 Use an identity	Utiliser une identité
+Velocities	Vitesses
+Velocity along the wall	Vitesse le long du mur
+Velocity at the start	Vitesse au départ
+Velocity into the wall	Vitesse vers le mur
+Velocity of A after	Vitesse de A après
+Velocity of A before	Vitesse de A avant
+Velocity of B after	Vitesse de B après
+Velocity of B before	Vitesse de B avant
+Velocity then	Vitesse alors
+Weight along the slope: mg sin %s = ⑥0	Poids le long de la pente : mg sin %s = ⑥0
+Weights, tensions and reactions too	Aussi les poids, tensions et réactions
+What Is This?	Qu'est-ce que c'est ?
+What else holds it	Ce qui la tient encore
+What hangs from it, or is joined to it	Ce qui y pend, ou y est attaché
+What happens	Ce qui se passe
+What holds it back	Ce qui le retient
+What it is at that time	Ce qu'elle vaut à cet instant
+What it is. Solids lie along the x-axis	Ce que c'est. Les solides sont le long de l'axe x
+What its formula in t is for	Ce que donne sa formule en t
+What keeps it on its circle	Ce qui le tient sur son cercle
+What the question asks you to explain or improve	Ce que la question demande d'expliquer ou d'améliorer
+What the question says of the strings	Ce que la question dit des fils
 What was found goes into the general formula in place of its letters	On met ce qu'on a trouvé dans la formule générale, à la place des lettres
 When %s = ⑥0, %s = ⑥1. When %s = ⑥2, %s = ⑥3.	Quand %s = ⑥0, %s = ⑥1. Quand %s = ⑥2, %s = ⑥3.
+When the pull ends	Quand la traction cesse
+When the resistance isn't constant	Quand la résistance n'est pas constante
+When the start values are of another time than t=0	Quand les valeurs de départ ne sont pas à t=0
 Where a function has a value and no jump, its limit is just that value. So this is tried first	Là où une fonction a une valeur et pas de saut, sa limite est cette valeur. On essaie donc cela d'abord
+Where it is	Où il est
+Where it is after that time	Où il est après ce temps
+Where it is asked about. In terms of θ: leave empty	L'endroit demandé. En fonction de θ : laissez vide
+Where it is at t=0	Où il est à t=0
+Where it is at time	Où il est à l'instant
+Where it is then	Où il est alors
+Where it is when it has its start speed	Où il est quand il a sa vitesse initiale
+Where that force acts	Où cette force agit
+Where the second one ends	Où finit la seconde
+Which way it pushes	Dans quel sens elle pousse
+Which way the mass on the slope goes, if the question says	Dans quel sens va la masse sur la pente, si la question le dit
+Which way the wall or the floor lies	La direction du mur ou du sol
+Whole force at A	Force totale en A
+Whole force at its foot	Force totale au pied
+Whole shape, x	Figure entière, x
+Whole shape, y	Figure entière, y
+Width of the base	Largeur de la base
+With no pull it can't speed up\nthe slope: a is down it	Sans traction il ne peut pas accélérer\nvers le haut : a est vers le bas
+With v, x or t in it. A constant power P: P/v	Avec v, x ou t. Une puissance constante P : P/v
+Work against both	Travail contre les deux
+Work and moments too	Aussi le travail et les moments
+Work done against the weight and friction	Travail contre le poids et le frottement
+Work of an engine	Travail d'un moteur
+Works along the slope and at right angles to it. Finds the time, the range and the greatest range	Travaille le long de la pente et perpendiculairement. Trouve le temps, la portée et la portée maximale
 Write as a fraction	Écrire comme une fraction
 Write as one log	Écrire en un seul log
 Write as one sin or cos	Écrire en un seul sin ou cos
@@ -5636,7 +6466,7 @@ Discrete (Table)	Discrète (tableau)
 Discrete Table E, Var	Loi discrète : E, Var
 Discrete X: E, Var	X discrète : E, Var
 Discriminant: How Many Roots	Discriminant : nombre de racines
-Displacement	Élongation
+Displacement	Déplacement
 Displacement = area (below the axis: minus)	Déplacement = aire (sous l'axe : moins)
 Displacement s	Déplacement s
 Displacement: end - start	Déplacement : arrivée - départ
@@ -14510,7 +15340,9 @@ Smooth	Lisses
 Smooth Cursor	Curseur fluide
 Smooth Cursor is off	Curseur fluide coupé
 Smooth Text	Texte lissé
-Smooth Text: notes, results in lines and this Help in smooth letters. There + and - change their size	Texte lissé : les notes, les résultats en lignes et cette aide en lettres lissées. + et - y changent leur taille
+Smooth Notes	Notes lissées
+Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Notes lissées : les notes, les résultats en lignes et cette aide en lettres lissées. + et - y changent leur taille
+Smooth Text: menus, forms, bars and what is typed in smooth letters too	Texte lissé : les menus, les formulaires, les barres et ce que l'on tape, eux aussi, en lettres lissées
 Smooth pulley, peg or ring	Poulie, appui ou anneau lisse
 Smooth pulley, peg, ring	Poulie, appui lisses
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Sphères lisses : l'impulsion suit la ligne des centres, donc seules les parties %s changent
@@ -18977,6 +19809,7 @@ Write the vector as a column, 3 over 4, with no fraction line	Écrivez le vecteu
 Write what ___ is, in the question's words	Écrivez ce qu'est ___, avec les mots de l'énoncé
 Write ⑥0 as (⑥1)-(⑥2)	Écrire ⑥0 comme (⑥1)-(⑥2)
 Write ⑥0 as (⑥1)⑥2: what is left is %sIₙ	Écrire ⑥0 comme (⑥1)⑥2 : ce qui reste est %sIₙ
+Writes F=ma as a differential equation and solves it: v dv/dx for a distance, dv/dt for a time	Écrit F=ma comme équation différentielle et la résout : v dv/dx pour une distance, dv/dt pour un temps
 Wrong argument size\nrelationship	Mauvaise relation de\ntaille des arguments
 Wrong number of values for this function	Nombre de valeurs incorrect pour cette fonction
 Wrote down only the first two digits: 2 first digits	N'a noté que les deux premiers chiffres : 2 premiers chiffres
@@ -19106,6 +19939,7 @@ Zoom out	Zoom arrière
 [BACK] Skip	[BACK] Passer
 [CATALOG]\tOn HOME: search, like {tangent}	[CATALOG]\tSur HOME : chercher {tangente}
 [DEL] on a field: make it unknown	[DEL] sur un champ : le rendre inconnu
+[DEL] on what to find	[DEL] sur ce qu'on cherche
 [DEL]: make unknown	[DEL] : rendre inconnu
 [F(x)] from ⑥0 to ⑥1 = ⑥2	[F(x)] de ⑥0 à ⑥1 = ⑥2
 [FORMAT]\tExact answer or decimal	[FORMAT]\tRéponse exacte ou décimale
@@ -19262,6 +20096,7 @@ a reflection in the x-axis	une symétrie d'axe x
 a reflection in the y-axis	une symétrie d'axe y
 a refrigerator	un réfrigérateur
 a rhombus	un losange
+a rod	une tige
 a rod that falls	une tige qui tombe
 a root does not fit	une racine ne convient pas
 a root lies between %s and %s	une racine est entre %s et %s
@@ -19278,6 +20113,7 @@ a square number	un carré parfait
 a straight line	une droite
 a subdivision of	qui est une subdivision de
 a sum to infinity	une somme infinie
+a table	une table
 a third ball C	une boule C
 a trapezium	un trapèze
 a trapezium (one pair parallel)	un trapèze (une paire de côtés parallèles)
@@ -19339,7 +20175,9 @@ aa hides B and b	aa masque B et b
 above	au-dessus de
 above 7	au-dessus de 7
 above AB	au-dessus de AB
+above the horizontal	au-dessus de l'horizontale
 above the horizontal by	au-dessus de l'horizontale de
+above the landing place	au-dessus de l'arrivée
 above the length	au-dessus de la longueur
 above the line AB	au-dessus de la droite AB
 abundance	abondance
@@ -19599,6 +20437,7 @@ battery on, V stays	pile branchée, V reste
 bb hides A and a	bb masque A et a
 bc and ad are integers and ad≠0, so x is rational	bc et ad sont entiers et ad≠0, donc x est rationnel
 bc-ad and bd are integers and bd≠0, so x is rational	bc-ad et bd sont entiers et bd≠0, donc x est rationnel
+beam, supports	poutre, appuis
 before	avant
 before - after = ⑥0 = ⑥1	avant - après = ⑥0 = ⑥1
 before a )	avant une )
@@ -19608,6 +20447,7 @@ below 7	au-dessous de 7
 below AB	en dessous de AB
 below the horizontal by	sous l'horizontale de
 below the line AB	en dessous de la droite AB
+bends, cones	virages, cônes
 best line or curve	meilleure courbe
 between %s and %s: %s	entre %s et %s : %s
 between -1 and 1	entre -1 et 1
@@ -19868,6 +20708,7 @@ distance of W₂ from end P	distance de W₂ au bout P
 distance of support X from end P	distance de l'appui X au bout P
 distance of support Y from end Q	distance de l'appui Y au bout Q
 distance travelled	la distance parcourue
+distance, area	distance, aire
 distance² to the centre = ⑥0, r² = ⑥1	distance² au centre = ⑥0, r² = ⑥1
 divide by %s, the number in front of %s	diviser par %s, le nombre devant %s
 divide by %s⑥0, the number in front of %s	diviser par %s⑥0, le nombre devant %s
@@ -19946,6 +20787,9 @@ e = speed away÷speed towards = ⑥0÷⑥1 = ⑥2	e = vitesse d'éloignement÷vi
 e = v - 1: if it is connected, it is a tree	e = v - 1 : s'il est connexe, c'est un arbre
 e > ⑥0, and e ≤ 1	e > ⑥0, et e ≤ 1
 e and the asymptotes say the\nsame: one more length needed	e et les asymptotes disent la même\nchose : il faut une longueur de plus
+e at the wall	e au mur
+e between A and B	e entre A et B
+e between B and C	e entre B et C
 e from the energy lost	e d'après l'énergie perdue
 e is from 0 to 1	e va de 0 à 1
 e must be from 0 to 1, so this can't happen	e doit aller de 0 à 1, donc c'est impossible
@@ -19997,6 +20841,7 @@ electron	électron
 energy	énergie
 energy in 1 g	énergie dans 1 g
 energy per m³	énergie par m³
+engine, car	moteur, voiture
 equal lengths added to, or taken from, equal lengths	longueurs égales ajoutées à, ou retirées de, longueurs égales
 equal roots (one, repeated)	racines égales (une, double)
 equal to	égal à
@@ -20143,6 +20988,7 @@ filled	plein
 filter %s: only those are kept	filter %s : seulement ceux-là restent
 filter (%s %d): only those are kept	filter (%s %d) : seulement ceux-là restent
 find it	à trouver
+finds it	le trouve
 first	premier
 first digits	premiers chiffres
 first group	premier groupe
@@ -20152,6 +20998,7 @@ first value of X	première valeur de X
 fit	ajustement
 fixedpt(g, start[, steps up to 30])	fixedpt(g, départ[, étapes, 30 au plus])
 flash it with Casio Unlocked	installez-le avec Casio Unlocked
+flat	plat
 floating point	virgule flottante
 flow in	débit entrant
 flow out	débit sortant
@@ -20169,6 +21016,7 @@ for the player of the rows	pour le joueur des lignes
 for the surface	pour l'aire totale
 for this choice of They	pour ce choix de Ils
 for this point	pour ce point
+force, time	force, temps
 form	forme
 found	trouvé
 found for this one	trouvée pour celle-ci
@@ -20203,6 +21051,7 @@ g has no value there	g n'y a pas de valeur
 g is constant (9.8)	g est constante (9.8)
 g is constant: 9.8 m/s² near the Earth	g est constant : 9.8 m/s² près de la Terre
 g is not one-to-one:\nfill in its domain	g n'est pas injective :\nremplissez son domaine
+g is one too	g en est une aussi
 g m⁻² year⁻¹	g m⁻² an⁻¹
 g taken: 9.81 N kg⁻¹ (Earth)	g pris : 9.81 N kg⁻¹ (Terre)
 g used: %s N kg⁻¹ (Earth: 9.81)	g utilisé : %s N kg⁻¹ (Terre : 9.81)
@@ -20285,6 +21134,7 @@ half B, half b	moitié B, moitié b
 half F, half f	moitié F, moitié f
 half X(A), half X(a)	moitié X(A), moitié X(a)
 half of x\t①x②2②	la moitié de x\t①x②2②
+half-way	au milieu
 halt	arrêt
 has a mean (Poisson)	a une moyenne (Poisson)
 has a multiplier less than 1	a un multiplicateur inférieur à 1
@@ -20317,6 +21167,8 @@ higher and lower: a saddle point	plus haut et plus bas : un point col
 higher: Low=Mid+1	plus grand : Bas=Mil+1
 highest at (0, 1), the y-axis its mirror line, asymptote y=0	maximum en (0, 1), axe de symétrie l'axe y, asymptote y=0
 highest power (1 to 8)	plus haute puissance (1 à 8)
+hinge, peg	charnière, appui
+hit again?	nouveau choc ?
 hollow cylinder	cylindre creux
 hollow hemisphere	demi-sphère creuse
 horizontally	horizontalement
@@ -20335,6 +21187,7 @@ hypermetropia (long)	une hypermétropie
 h÷3×((first+last)+4(odd ones)+2(other even ones))	h÷3×((première+dernière)+4(impaires)+2(autres paires))
 i and j	i et j
 i part	partie i
+i part, in t	composante i, en t
 i part: ⑥0 = 0	partie i : ⑥0 = 0
 if given	si donné
 if inside data	si dans les données
@@ -20472,6 +21325,8 @@ its variance: (⑥0)²Var(M) = ⑥1	sa variance : (⑥0)²Var(M) = ⑥1
 its whole	son total
 its λ	son λ
 j part	Composante j
+j part of it	Sa composante j
+j part, in t	composante j, en t
 j part: for a vector	Composante j : pour un vecteur
 j part: with i, j vectors\n(empty: in a straight line)	Composante j : avec des vecteurs i, j\n(vide : en ligne droite)
 j part: ⑥0 = 0	partie j : ⑥0 = 0
@@ -20482,6 +21337,7 @@ k at temperature 1	k à la température 1
 k at temperature 2	k à la température 2
 k ln a = ln a^k, then ln a + ln b = ln ab	k ln a = ln a^k, puis ln a + ln b = ln ab
 k part	partie k
+k part, in t	composante k, en t
 k(each)	k(chacun)
 k, c: to find the integral of\nkf(x)+c, e.g. 3f(x)+2: k=3, c=2	k, c : pour l'intégrale de\nkf(x)+c, par ex. 3f(x)+2 : k=3, c=2
 k: each new root is an old\none plus k: α+k, β+k	k : chaque nouvelle racine est une\nancienne plus k : α+k, β+k
@@ -20535,6 +21391,7 @@ level	seuil
 level, through (0, %s)	horizontale, par (0, %s)
 levels	niveaux
 level₂	niveau₂
+light	légère
 light mode	mode clair
 lighter	plus léger
 like (1+2x)⁵	comme (1+2x)⁵
@@ -21157,6 +22014,7 @@ or polar r	ou r polaire
 or radius	ou le rayon
 or ratio	ou rapport
 or say a=3k, b=5k	ou poser a=3k, b=5k
+or slides?	ou glisse ?
 or some files can't be reached	ou certains fichiers sont inaccessibles
 or the change	ou la variation
 or this far from 2	ou à cette distance de 2
@@ -21547,6 +22405,7 @@ slides	glisse
 slower	plus lent
 smaller	plus petit
 smaller one	la plus petite
+smooth	lisse
 so A, B and C are in a straight line	donc A, B et C sont alignés
 so A, B and C are in one line (collinear)	donc A, B et C sont alignés
 so A, B, C are in a straight line	donc A, B, C sont alignés
@@ -21629,7 +22488,10 @@ speed of B after	vitesse de B après
 speed of B before	vitesse de B avant
 speed of separation after	vitesse d'éloignement après
 speed, circle	vitesse, cercle
+speed, height	vitesse, hauteur
+speeding up	accélère
 speeds	vitesses
+speeds up, slows	accélère, freine
 sphere	sphère
 sq. miles	milles²
 square	carré
@@ -21801,6 +22663,7 @@ the Sun	le Soleil
 the angle between them	l'angle entre eux
 the angle between them: like 60	l'angle entre eux : comme 60
 the area to the left	l'aire à gauche
+the axis	l'axe
 the ball's size, and g changing	la taille de la balle, et la variation de g
 the binomial model does not fit ___	le modèle binomial ne convient pas à ___
 the binomial model fits	le modèle binomial convient
@@ -21976,8 +22839,10 @@ their probabilities	leurs probabilités
 their sum	leur somme
 their sum: like 10-2V	leur somme : comme 10-2V
 them: no conclusion	eux : pas de conclusion
+then %s	puis %s
 then Equation > Simultaneous	puis Équations > Simultanées
 then Results tab: TOOLS > Comment	puis onglet Résultats : TOOLS > Commentaire
+then T	puis T
 then divide by	puis diviser par
 then move by (⑥0, ⑥1)	puis déplacer de (⑥0, ⑥1)
 then reflection in the x-axis	puis symétrie d'axe x
@@ -21985,6 +22850,7 @@ then stretch parallel to the y-axis, scale factor	puis dilatation parallèle à 
 then this % of it	puis ce % en
 then this % of that	puis ce % de cela
 then translation by the vector	puis translation de vecteur
+then v	puis v
 then y = ⑥0	alors y = ⑥0
 theoretical mass	masse théorique
 there	là
@@ -22016,6 +22882,7 @@ through O, always rising, a half turn symmetry	par O, toujours croissante, symé
 through O, always rising, asymptotes y=-1 and y=1	par O, toujours croissante, asymptotes y=-1 et y=1
 through O, always rising, asymptotes y=-π÷2 and y=π÷2	par O, toujours croissante, asymptotes y=-π÷2 et y=π÷2
 through O, asymptotes x=-1 and x=1	par O, asymptotes x=-1 et x=1
+thrown, fired	lancé, tiré
 tidal volume	volume courant
 time	temps
 time for one	temps pour un
@@ -22038,6 +22905,7 @@ to make k smaller	pour diminuer k
 to n decimals	à n décimales
 to spare	de reste
 to the ceiling	avec le plafond
+to the centre	vers le centre
 to the centre ⑥0; furthest ⑥0 + ⑥1 = ⑥2, nearest ⑥3	au centre ⑥0 ; le plus loin ⑥0 + ⑥1 = ⑥2, le plus près ⑥3
 to the horizontal	avec l'horizontale
 to the left	vers la gauche
@@ -22136,9 +23004,11 @@ unsigned	non signé
 up	vers le haut
 up a slope	en montant une pente
 up the page	vers le haut de la page
+up the slope	vers le haut
 up to	jusqu'à
 upper	plus haut
 upright, through (%s, 0)	verticale, par (%s, 0)
+upwards	vers le haut
 uv - ∫v(du/dx)dx, with v(du/dx)	uv - ∫v(du/dx)dx, avec v(du/dx)
 ux is the velocity along the wall: it does not change	ux est la vitesse le long du mur : elle ne change pas
 uy is the velocity into the wall: it comes back as e×uy	uy est la vitesse vers le mur : elle revient en e×uy
@@ -22170,6 +23040,7 @@ v: its parts with commas	v : ses composantes, avec virgules
 v: numbers with commas	v : des nombres avec virgules
 v: the vector u is parallel to	v : le vecteur auquel u est parallèle
 v=%sc: it is always less than c	v=%sc : toujours inférieur à c
+v=(3t²i-4tj) m/s, and it starts at O. Find where it is at t=2	v=(3t²i-4tj) m/s, et il part de O. Trouvez où il est à t=2
 v=\xe5\xbe%s m/s up; still %s m/s across	v=\xe5\xbe%s m/s en vertical ; toujours %s m/s en horizontal
 v=ds/dt: differentiate	v=ds/dt : dériver
 v=zc and v=Hd work only when v is less than c	v=zc et v=Hd ne valent que si v est inférieur à c
@@ -22429,6 +23300,7 @@ x, y: their values at T=0,\nboth or neither	x, y : leurs valeurs en T=0,\nles de
 x-axis	axe x
 x-axis fixed	axe des x fixe
 x-axis is an invariant line	l'axe x est une droite invariante
+x-direction to the vertical	Direction x, verticale
 x-direction with vertical	direction x et verticale
 x0, y0, x1 and y1 (no dy/dx)	x0, y0, x1 et y1 (pas dy/dx)
 x1: how many in sample 1 have it	x1 : combien dans l'échantillon 1 l'ont
@@ -22557,6 +23429,7 @@ y(0)=1 gives 1	y(0)=1 donne 1
 y, y': their values at x=0,\nboth or neither	y, y' : leurs valeurs en x=0,\nles deux ou aucune
 y-axis	axe y
 y-axis fixed	axe des y fixe
+y-direction to the vertical	Direction y, verticale
 y-direction with vertical	direction y et verticale
 y: the fraction in x, e.g.\n(x²+1)/(x-2)	y : la fraction en x, par ex.\n(x²+1)/(x-2)
 y: the function in x (empty:\ntype its values below)	y : la fonction en x (vide :\ntapez ses valeurs ci-dessous)

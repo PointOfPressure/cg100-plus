@@ -20,6 +20,8 @@
      RESTART (a key)  leave to a fresh start of the app from anywhere. */
 #define FXPRINTF_IMPL
 #include "fxprintf.h"
+#include "../src/words.h"
+#include "../src/readtext.h"
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -171,6 +173,8 @@ static char const *plain_name(char const *s)
     for(*e = 0; *s && e < name + 88; s++) e += sprintf(e, (unsigned char)*s < 0x7f ? "%c" : "\\x%02x", (unsigned char)*s);
     return name;
 }
+/* V210FORMLOOK: a form's drawing: 0: every label has its place; 1 for each that had to be shorter, 50: ink outside its room, 100: one left out */
+void sim_pic_log(int bad, int n) { if(textlog) fprintf(stderr, "PIC %d %d\n", bad, n); }
 bool sim_log_on(void) { return textlog || getenv("FORMIO_LOG"); }       /* V210WORKING: is there anybody to say it to: working a line out as text costs, which the calculator never does */
 void sim_raw_log(int x, int y, int font, char const *str)
 {
@@ -181,6 +185,9 @@ void sim_raw_log(int x, int y, int font, char const *str)
     if(!textlog) return;
     static int ml = -1;
     if(ml < 0) ml = getenv("SIM_MATHLOG") != NULL;
+    static int fl = -1;                 /* V210FORMLOOK: SIM_FONTLOG=1: "FONT n": osfont_t, + 16 set close, + 32 smooth */
+    if(fl < 0) fl = getenv("SIM_FONTLOG") != NULL;
+    if(fl && font >= 0) fprintf(stderr, "FONT %d\n", font < 16 && font < OSF_MATH && rt_all() ? font + 32 : font);
     fprintf(stderr, "%s %d %d ", font < 0 && font > -2000 && ml ? "MATH" : "TEXT", x - OS_X, y - OS_Y);
     for(unsigned char const *p = (unsigned char const *)str; *p; p++)
         fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);
@@ -2338,6 +2345,7 @@ int main(int argc, char **argv)
     if(getenv("SIM_LINES")) set_v[SI_LINES] = atoi(getenv("SIM_LINES"));     /* V200SMOOTH: 0 Smooth, 1 Casio (the suites': run.sh) */
     /* V200FONT: SIM_SMOOTHTEXT=0: Casio's letters on the pages that are read (the suites': run.sh); SIM_TEXTSIZE=0, 1, 2: small, normal, large */
     if(getenv("SIM_SMOOTHTEXT")) set_v[SI_SMOOTHTEXT] = atoi(getenv("SIM_SMOOTHTEXT"));
+    if(getenv("SIM_SMOOTHALL")) set_v[SI_SMOOTHALL] = (uint8_t)atoi(getenv("SIM_SMOOTHALL"));          /* V210FORMLOOK: Smooth Text */
     if(getenv("SIM_BOLDMATHS")) set_v[SI_BOLDMATHS] = (uint8_t)atoi(getenv("SIM_BOLDMATHS"));          /* V210TEX */
     if(getenv("SIM_TEXTYPE")) set_v[SI_TEXTYPE] = (uint8_t)atoi(getenv("SIM_TEXTYPE"));          /* V210TEXIN */
     if(getenv("SIM_TEXTSIZE")) set_v[SI_TEXTSIZE] = atoi(getenv("SIM_TEXTSIZE"));
@@ -2432,6 +2440,23 @@ int main(int argc, char **argv)
                    theme_map(0xffff, TH_ON_TAB), theme_map(0x0000, TH_ON_TAB), theme_map(0x037d, 0), theme_map(0xf2a0, 0), theme_map(0xfd23, 0),
                    theme_map(0x969f, TH_ON_SEL), theme_map(0xfba5, TH_ON_SEL), theme_map(0xfdc5, TH_ON_SEL));
         }
+        return 0;
+    }
+    if(argc > 1 && !strcmp(argv[1], "--letters")) {         /* V210FORMLOOK: lines "how font x y text" (how 0 Casio's cells, 1 close, 2 close with digits of one width, 3 words.h, \\xNN in the text), on white: a ppm */
+        char l[300];
+        for(int i = 0; i < DWIDTH * DHEIGHT; i++) gint_vram[i] = 0xffff;
+        while(fgets(l, sizeof l, stdin)) {
+            int how, f, x, y, at = 0;
+            if(sscanf(l, "%d %d %d %d %n", &how, &f, &x, &y, &at) < 4) continue;
+            char t[300], *o = t;
+            for(char *p = l + at; *p && *p != '\n'; p++) if(p[0] == '\\' && p[1] == 'x') { unsigned v; sscanf(p + 2, "%2x", &v); *o++ = (char)v; p += 3; } else *o++ = *p;
+            *o = 0;
+            if(how == 0) os_casio_raw(x, y, f, 0, t, 1);
+            else if(how == 3) wd_raw(x - FR_X, y - FR_Y, f, 0, t);
+            else os_close_raw(x, y, f, 0, t, CLOSE_DRAW | (how == 2 ? CLOSE_DIGITS : 0), NULL);
+        }
+        printf("P6\n%d %d\n255\n", DWIDTH, DHEIGHT);
+        for(int i = 0; i < DWIDTH * DHEIGHT; i++) { uint16_t c = gint_vram[i]; putchar((c >> 11) * 255 / 31); putchar((c >> 5 & 63) * 255 / 63); putchar((c & 31) * 255 / 31); }
         return 0;
     }
     if(argc > 1 && !strcmp(argv[1], "--width")) {
@@ -2898,6 +2923,15 @@ int main(int argc, char **argv)
         while(1) home_run();
     }
     if(!strcmp(want, "forms") && home_run) { setjmp(restart); onb_first_start(); forms_run(); }      /* V210FORMS */
+    if(!strcmp(want, "type") && home_run) {      /* V210FORMLOOK: one question type of Solve a Question (SIM_TYPE: x_solve.h's number), over and over */
+        extern bool xq_solve_only(int t);
+        cost_start();
+        setjmp(restart);
+        onb_first_start();
+        extern bool x_formula_form(int which);
+        while(getenv("SIM_FORM")) x_formula_form(atoi(getenv("SIM_FORM")));     /* (the Formula Solver's: its number in x_formula.c) */
+        while(1) xq_solve_only(getenv("SIM_TYPE") ? atoi(getenv("SIM_TYPE")) : 0);
+    }
     if(!strcmp(want, "practise") && home_run) { extern void practise_dump(int); setjmp(restart); onb_first_start(); practise_dump(getenv("SIM_SEEDS") ? atoi(getenv("SIM_SEEDS")) : 1); exit(0); }      /* V210PRACT: every question */
     if(!strcmp(want, "os") && home_run) {       /* PERF2: main.c's loop: HOME, the app picked, HOME again */
         cost_start();

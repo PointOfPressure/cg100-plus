@@ -2,6 +2,6 @@ form: XS_MVC
 ask: 1 kg on a 2 m string is at the bottom, at
 ask: 10 m/s. Find its speed and the tension
 ask: at 60° from the bottom.
-keys: DOWN 1 EXE 2 EXE DOWN*2 10 EXE 60 EXE NEXTTAB
-see: 8.96
+keys: DOWN 1 EXE 2 EXE DOWN 10 EXE 60 EXE NEXTTAB
+see: 8.97
 see: 45.1

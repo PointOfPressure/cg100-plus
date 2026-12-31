@@ -61,6 +61,7 @@ def h(app, keys, deg=False, vanilla=False):
 T1 = 'SIN 2 XTT RPAR DIV SIN XTT RPAR PLUS COS 2 XTT RPAR DIV COS XTT RPAR SHIFT LPAR 3 EXE '   # sin2x cosec x + cos2x sec x = 3
 SW = 'TOOLS 5'                                                          # Tools > Show Working
 GP = 'TOOLS 3 2 DOWN DOWN SQRT 2 RIGHT FRAC 4 EXE SQRT 2 RIGHT FRAC 2 EXE 8 EXE NEXTTAB '   # a = √2/4, r = √2/2, n = 8 (NOV2FIX1: under the Σ term and n from rows)
+FE = 'NEXTTAB EXE'                                                      # (Mechanics, V210FORMLOOK: EXE on the answer)
 FS = 'NEXTTAB TOOLS 2'                                                  # Result tab, Tools > Show Working
 # name, app, keys, degrees
 WORK = [
@@ -73,18 +74,18 @@ WORK = [
     ('t11 rform', 'calc', PICK['rform'] + 'COS XTT RPAR MINUS 4 SIN XTT RPAR EXE ' + SW, True),
     ('t19 binomial 3 terms', 'calc', PICK['binomial'] + 'LPAR 1 PLUS XTT RPAR POW 1 FRAC 2 RIGHT RIGHT COMMA XTT COMMA 3 EXE ' + SW, False),
     # Formula Solver: Mechanics
-    ('t05 forces and friction', 'equation', 'TOOLS 1 3 0 EXE 2 EXE DOWN DOT 3 EXE DOWN 0 DOT 5 EXE ' + FS, True),
-    ('t06 energy and work', 'equation', 'TOOLS 1 7 5 EXE DOWN 2 EXE 6 EXE 1 0 SIN 1 5 RIGHT EXE DEL DOWN 4 EXE 1 0 EXE ' + FS, True),
-    ('t07 moments', 'equation', 'TOOLS 1 5 6 EXE 1 0 0 EXE 1 EXE 1 EXE 5 0 EXE 2 EXE ' + FS, True),
-    ('t07 moments in g', 'equation', 'TOOLS 1 5 6 EXE 1 0 ALPHA COMMA EXE 1 EXE 1 EXE 5 ALPHA COMMA EXE 2 EXE ' + FS, True),
+    ('t05 forces and friction', 'equation', 'TOOLS 1 3 0 EXE 2 EXE DOT 3 EXE DOWN 0 DOT 5 EXE ' + FE, True),
+    ('t06 energy and work', 'equation', 'TOOLS 1 7 5 EXE 2 EXE 6 EXE 1 0 SIN 1 5 RIGHT EXE 1 0 EXE 4 EXE DOWN DEL ' + FE, True),
+    ('t07 moments', 'equation', 'TOOLS 1 5 6 EXE 1 0 0 EXE 1 EXE 1 EXE 5 0 EXE 2 EXE ' + FE, True),
+    ('t07 moments in g', 'equation', 'TOOLS 1 5 6 EXE 1 0 ALPHA COMMA EXE 1 EXE 1 EXE 5 ALPHA COMMA EXE 2 EXE ' + FE, True),
     ('suvat', 'equation', 'TOOLS 1 1 2 0 EXE 0 EXE DOWN 9 DOT 8 EXE NEXTTAB TOOLS EXE', True),     # V210FIND: Solve a Question's form
     # Formula Solver: Pure
     ('t10 geometric series exact', 'equation', GP + 'TOOLS 2', False),
     ('arithmetic series', 'equation', 'TOOLS 3 1 3 EXE 2 EXE 1 0 EXE ' + FS, False),
     ('triangle', 'equation', 'TOOLS 3 3 5 EXE 6 EXE DOWN 5 0 EXE NEXTTAB TOOLS EXE', True),
     # Formula Solver: Further
-    ('energy on a slope', 'equation', 'TOOLS 4 3 2 0 EXE DOWN 9 EXE 4 EXE 3 0 EXE DOWN FRAC SQRT 3 DOWN 4 9 EXE ' + FS, True),
-    ('vertical circle', 'equation', 'TOOLS 4 5 DOT 5 EXE 2 EXE DOWN 8 EXE DOWN DOWN DOWN 0 EXE ' + FS, True),
+    ('energy on a slope', 'equation', 'TOOLS 4 3 2 0 EXE 3 0 EXE 9 EXE 4 EXE DOWN FRAC SQRT 3 DOWN 4 9 EXE ' + FE, True),
+    ('vertical circle', 'equation', 'TOOLS 4 5 DOT 5 EXE 2 EXE 8 EXE DOWN DOWN 0 EXE ' + FE, True),
     # Formula Solver: Normal
     ('t16 normal find mu and sigma', 'equation', 'TOOLS 2 2 5 DOT 9 EXE DOT 6 EXE DOWN 6 DOT 1 EXE DOT 8 EXE ' + FS, False),
     ('normal P from x', 'equation', 'TOOLS 2 1 1 0 EXE DOWN DOWN 8 EXE 2 EXE ' + FS, False),
@@ -144,7 +145,7 @@ if want('field'):
     rows = working('equation', GP + 'TOOLS 2')
     check('field: √2/4 typed is √2/4 in the Working', rows and rows[0].startswith('WORKQ a=(√(2))/(4), r=(√(2))/(2), n=8'), rows[0] if rows else '')
     check('Sum n exact: 15(1+√2)/32', any(r == 'WORK Sum n = (15(1+√(2)))/(32)' for r in rows))
-    mg = working('equation', 'TOOLS 1 5 6 EXE 1 0 ALPHA COMMA EXE 1 EXE 1 EXE 5 ALPHA COMMA EXE 2 EXE ' + FS, True)   # (UX5: q from Q)
+    mg = working('equation', 'TOOLS 1 5 6 EXE 1 0 ALPHA COMMA EXE 1 EXE 1 EXE 5 ALPHA COMMA EXE 2 EXE ' + FE, True)   # (UX5: q from Q)
     check('G typed for g is shown as g', any('g' in r and 'G' not in r for r in mg[1:]))
     check('G typed for g is g in the first row too (W=10g)', mg and 'W=10g' in mg[0] and 'G' not in mg[0], mg[0] if mg else '')
 

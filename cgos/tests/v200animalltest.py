@@ -32,7 +32,7 @@ APPS = ['HOME, questions', 'Calculate', 'Equation', 'Distribution', 'Statistics'
 MOVES = 'UP DOWN LEFT RIGHT PGUP PGDOWN OK EXE BACK NEXTTAB PREVTAB'.split()
 NOT_TYPING = 'OK EXE BACK HOME TOOLS CATALOG VARIABLE FORMAT SETTINGS NEXTTAB PREVTAB PGUP PGDOWN'.split()
 J = collections.namedtuple('J', 'x0 y0 x1 y1 rows pixels app held typed graph once')
-F = collections.namedtuple('F', 'key before last_shift texts jump anims path')
+F = collections.namedtuple('F', 'key before last_shift texts jump anims path pic')
 
 # what may change at once, and why
 ALLOWED = [
@@ -47,6 +47,7 @@ ALLOWED = [
     ('Geometry\'s drawing', 'the tool\'s own picture under the pointer', lambda f: f.jump.app == 15 and f.key in ('ALPHA', 'AC')),
     ('by itself', 'Prob Sim once it runs, and what a script prints in the shell after the tab came', lambda f: f.jump.app in (12, 16) and f.key == 'NEXTTAB'),
     ('undo and redo', 'an edit, like typing', lambda f: f.last_shift and f.key in ('BACK', 'OK')),
+    ('a form\'s drawing', 'the value typed is in the drawing beside the rows, and what the form will find is said once it is worked out: no row moved', lambda f: f.pic and f.key == 'EXE'),
     ('DEL and AC', 'an edit, like typing', lambda f: f.key in ('DEL', 'AC')),
     ('on the way to HOME', 'the page behind a popup, there for one frame: HOME slides in after it', lambda f: f.key == 'HOME'),
     ('Full Screen', 'the whole panel has another size: there is no last frame to come from', lambda f: f.jump.app == 18 and f.key == 'OK' and f.jump.x0 == 0 and f.jump.x1 == 395),
@@ -55,11 +56,12 @@ ALLOWED = [
 
 def frames(err):
     """every frame of a run that changed the panel, with the key it came after"""
-    out, key, before, path, texts, jump, anims = [], '', '', [], [], None, []
+    out, key, before, path, texts, jump, anims, pic = [], '', '', [], [], None, [], False
     for l in err.split('\n'):
         if l.startswith('KEY ') and '|' not in l:
             before, key = key, l[4:]
             path.append(key)
+        elif l.startswith('PIC '): pic = True             # (V210FORMLOOK: fpic.c: a drawing beside a form's rows)
         elif l.startswith('TEXT '):
             texts.append(l.split(' ', 3)[-1])
         elif l.startswith('ANIM '):
@@ -68,8 +70,8 @@ def frames(err):
             jump = J(*map(int, l.split()[1:]))
         elif l.startswith('FRAME ') and 'MISSED' not in l:
             if jump or anims:
-                out.append(F(key, before, before == 'SHIFT', texts, jump, anims, ' '.join(path)))
-            texts, jump, anims = [], None, []
+                out.append(F(key, before, before == 'SHIFT', texts, jump, anims, ' '.join(path), pic))
+            texts, jump, anims, pic = [], None, [], False
     return out
 
 

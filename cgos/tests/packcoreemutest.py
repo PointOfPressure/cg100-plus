@@ -118,7 +118,7 @@ check('with a slow storage it is sooner', None not in t.values() and t['packed',
 
 #--- 4. what HOME opens while it waits
 packs = [(n, f) for f, names in re.findall(r'(CG\w+\.CGP)=(\S+)', re.search(r'\n  PARTS (.*)', open(os.path.join(HERE, '../CMakeLists.txt')).read())[1]) for n in names.split(',')]
-AHEAD = [n for n, f in packs if f in ('CGCASIO.CGP', 'CGAPPS.CGP', 'CGFORMS.CGP')]
+AHEAD = [n for n, f in packs if f in ('CGCASIO.CGP', 'CGAPPS.CGP', 'CGFORMS.CGP') and n != 'fview']       # (the form view is opened with a form: src/parts.c)
 DONE = ['peek=%s:4' % sym('late_%s_done' % n) for n, _ in packs]
 def opened(o, i=0):
     v = [int(x.replace(' ', ''), 16) for x in re.findall(r'^peek \w+ ((?:\w\w ?)+)', o, re.M)][i * len(packs):(i + 1) * len(packs)]

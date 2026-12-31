@@ -28,6 +28,15 @@ int os_text_width(osfont_t font, char const *str);
 int os_text_raw(int x, int y, osfont_t font, uint16_t color, char const *str);
 int os_text_raw_width(osfont_t font, char const *str);
 int os_text_height(osfont_t font);
+int os_casio_raw(int x, int y, osfont_t font, uint16_t color, char const *str, int draw);   /* Casio's letters whatever Smooth Text says (rfont_draw.h: a sign it hasn't); the x after it */
+
+/* V210FORMLOOK: Casio's letters set close, by their ink (osfont.c, CLOSE), for our own full pages, drawings and lines of Working: never on a
+   screen Casio's OS has. MENU, BOLD, SMALL, SERIF, NARROW. Returns the x after the last letter's ink; ink: its box on the screen (NULL: not
+   asked). s as os_text_raw's. words.h is what a page calls: it picks the letters */
+typedef struct { int16_t x0, x1, y0, y1; } os_ink_t;
+enum { CLOSE_DRAW = 1,          /* else only measured */
+       CLOSE_DIGITS = 2 };      /* every digit one width: numbers under each other */
+int os_close_raw(int x, int y, osfont_t font, uint16_t color, char const *s, int how, os_ink_t *ink);
 /* Maths-font cell of the Casio character at s (one or two bytes, *len set). */
 int math_cell(unsigned char const *s, int *len);
 

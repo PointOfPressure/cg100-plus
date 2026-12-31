@@ -2,4 +2,5 @@ form: XS_MTRJ
 ask: A ball is thrown at 20 m/s, at 45°.
 ask: Find the equation of its path.
 keys: 20 EXE 45 EXE NEXTTAB
-see: (49x²)÷(2000)
+see: 40.8
+see: 10.2

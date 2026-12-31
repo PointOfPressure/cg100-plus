@@ -99,6 +99,7 @@ $x^(2)+Kx+{@1*@1}=0$ has equal roots. Find both values of k
 (falta CGLANGES.CGP)
 (falta CGLANGPT.CGP)
 (manca CGLANGIT.CGP)
+(mg sin %s+F)
 (mod %s)
 (n-1) log ⑥1 = log ⑥3
 * SHELL Initialized *
