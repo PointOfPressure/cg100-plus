@@ -100,6 +100,8 @@ typedef struct fv_form {
     bool (*answer)(int i, fio_answer_t *a);     /* in the order they are shown; without a name and a value: a line of text */
     void (*work)(void);                 /* shows the Working */
     bool (*worked)(void);               /* there is one (NULL: always) */
+    bool caps;                          /* its letters are a diagram's: ABC, never abc, whatever Lowercase Letters says */
+    bool kept;                          /* the answers stay in the engine's order: "Solution 1" and what is under it */
     bool digits;                        /* the answers with all their digits: the values an iteration goes through */
     char const *acc;                    /* the accuracy that was asked for ("4 s.f."), NULL: not said */
     /* V210FORMALL: only some engines have these; NULL, false: it has none */

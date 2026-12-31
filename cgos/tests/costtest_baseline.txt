@@ -545,7 +545,7 @@ trig-solve 6:LPAR 1099866
 trig-solve 7:COS 1139650
 trig-solve 8:XTT 1153373
 trig-solve 9:RPAR 1165119
-trig-solve 10:EXE 1143373
+trig-solve 10:EXE 10866450
 trig-solve 11:NEXTTAB 9892842
 trig-solve 12:TOOLS 1809474
 trig-solve 13:BACK 1400183

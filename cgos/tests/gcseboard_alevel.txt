@@ -1,4 +1,4 @@
-a complex root:Oxidation State  Chemistry|Proportional, Powers  Physics|Mitotic Index  Biology|AC: rms, Oscilloscope  Physics|Speed of Molecules  Physics|Mean of Readings  Physics
+a complex root:
 a cylinder:Density  Physics|Surface Area: Volume  Biology|Falling and Spinning  Physics|Potometer, Bubble  Biology|Engine Power  Physics
 a run inside the line:
 abc is isosceles:
@@ -23,7 +23,7 @@ arc:Parallax  Physics
 ascii:
 atleast:
 bases:DNA: % of Bases  Biology|pH of a Strong Base  Chemistry|DNA to Amino Acids  Biology|Strong Acid + Base  Chemistry|PCR: Copies of DNA  Biology|AC: rms, Oscilloscope  Physics
-binomial distribution:Mean and SD  Biology
+binomial distribution:
 blue:Doppler, Red Shift  Physics
 boltzmann:Ideal Gas  Physics
 calcclipdel:
@@ -37,8 +37,8 @@ cells in the original:Counting Cells  Biology
 change:Change, %, Ratio  Physics|Entropy Change  Chemistry|Potential Divider  Physics|Adiabatic, Isothermal  Physics|Percentage Change  Biology|Hess: Formation Data  Chemistry|Hess: Combustion Data  Chemistry|Hess: Same Products  Chemistry|Gibbs Free Energy  Chemistry|Gibbs from a Table  Chemistry|Osmosis: Mass Change  Biology|Calorimetry q=mcåCT  Chemistry|Impulse and Force  Physics|Angular Impulse  Physics|Ejection Fraction  Biology|Induced EMF  Physics|Kc  Chemistry|Rotational Energy  Physics|Moving in a Field  Physics|Rate  Biology
 chiformagain:
 chromatography:Rf Value  Chemistry|Rf Value  Biology
-comma back:Back Titration  Chemistry
-compound interest:Combustion Analysis  Chemistry
+comma back:
+compound interest:
 compound pv:First Law, W=påCV  Physics|Ideal Gas pV=nRT  Chemistry|Combustion Analysis  Chemistry|Ideal Gas  Physics
 country:
 cubic:
@@ -74,7 +74,7 @@ exitfirstexe:
 feasible:Gibbs Free Energy  Chemistry|Gibbs from a Table  Chemistry|Cell from Half-Cells  Chemistry
 first:First Law, W=påCV  Physics|Stationary Waves  Physics
 fits:ChiåÂ: Ratio  Biology|Gradient of a Graph  Physics
-fixed point:Moment of Inertia  Physics|Titration Curve  Chemistry|Rate=1/Time  Biology|Glasses for an Eye  Physics|Zero Field Point  Physics|Gradient of a Graph  Physics|Point Charges  Physics
+fixed point:
 fmax:
 fmin with a letter:
 fmin without one:
@@ -128,7 +128,7 @@ mass of a:Mass in a Solution  Biology|Binding Energy  Physics|Reacting Mass, Yie
 mass of one:Specific Charge  Physics|Precise Mr  Chemistry|Density  Physics|Black Hole  Physics|X-ray Absorption  Physics|Binding Energy  Physics|Molecular Formula  Chemistry|Relative Atomic Mass  Chemistry|Time of Flight  Chemistry|Protons and Electrons  Chemistry|Kinetic Energy  Physics|Mass in a Solution  Biology|Mr from a Formula  Chemistry|Activity  Physics|Energy of a Reaction  Physics|Osmosis: Mass Change  Biology|Two Wires, One Bar  Physics|Moments  Physics|Calorimeter: Energy  Biology|Convert a Unit  Biology|Ideal Gas pV=nRT  Chemistry|Dose for Body Mass  Biology|Total of Many  Biology|Combustion Analysis  Chemistry
 masses:Reacting Mass, Yield  Chemistry|Moment of Inertia  Physics|Zero Field Point  Physics
 mean bond enthalpy:Bond Enthalpies  Chemistry
-mean sd from sums:Do SD Bars Overlap?  Biology|t-Test, Unpaired  Biology|Mean and SD  Biology
+mean sd from sums:
 memory:
 midpoint:
 missing:
@@ -220,11 +220,11 @@ show:
 simgiac:
 sine or cos:
 sinusoidal:
-small angles:Flux and Linkage  Physics|Parallax  Physics|Projectile Motion  Physics|Components  Physics|Diffraction Grating  Physics|Resultant of Forces  Physics|Refraction, Critical  Physics
+small angles:
 small angles setup:
 smallangle in theta:
 sohcahtoa:
-solve cos:Share in a Ratio  Biology|Rf Value  Chemistry|Rf Value  Biology|Mole Fraction  Chemistry
+solve cos:
 splash:
 startup:
 statistics list editor:
@@ -241,9 +241,9 @@ temperature rise:Heating, Melting  Physics|Calorimetry q=mcåCT  Chemistry
 tests:Tests for Ions  Chemistry|t-Test, Unpaired  Biology|t-Test, Paired  Biology|Test a Relationship  Physics|Organic Tests  Chemistry|Which Test?  Biology|Critical Values  Biology|Genetic Cross  Biology
 the last screens texts:
 the page:
-the term and the sum:Moment of Inertia  Physics|Index of Diversity  Biology|Kp  Chemistry|Kc  Chemistry
+the term and the sum:
 theme:
-to find:What P Means  Biology|Total=RatexAreaxTime  Biology|Resistors Together  Physics|Compare % of Totals  Biology|Surface Area: Volume  Biology|How Many Times  Biology|Total of Many  Biology|DNA to Amino Acids  Biology|Constant Acceleration  Physics
+to find:
 tof:Time of Flight  Chemistry
 total gas after:Mole Fraction  Chemistry|Kp  Chemistry|Gas Before and After  Physics|Reacting Gas Volumes  Chemistry
 tour:

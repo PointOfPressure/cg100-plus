@@ -45,6 +45,7 @@ for (engine, n), out in results:
     check(name + ': what it is, when, one example', all(len(x) > 12 for x in head.groups()[1:]), head.groups())
     fields = len(re.findall(r'(?m)^FIELD\t', t))
     ids = [int(r[0]) for r in rows]
+    if engine == 2: fields = int(nf[1])      # (the Formula Solver lists its z too, which is only ever an answer)
     check(name + ': every row of the form, once', len(set(ids)) == len(ids) == fields and all(i < int(nf[1]) for i in ids), (ids, fields, nf[1]))
     for r in rows:
         f, flags, words, sym, says = r[:5]

@@ -96,7 +96,7 @@ CASES = [
     ('Q9c Arithmetic: nth term on screen, not cut', ARITH, False, ['nth term', '1477.77012'], [], []),
     ('Q14a 5 ordinates: Estimate, Area, then Ordinates: 5, h=3/4, the rule', TRAP, False,
      ['Estimate=', r'\x875.276344302', 'Area=', '5.276344302', 'Ordinates: 5, Strips: 4'], ['ERROR'], []),
-    ('Q14a scrolled: h=3/4, the rule with the values put in', TRAP + ' DOWN DOWN DOWN DOWN', False,
+    ('Q14a scrolled: h=3/4, the rule with the values put in', TRAP + ' DOWN', False,
      ['Ordinates: 5, Strips: 4', 'h=', r'(3)\xb9(4)', '0.75/2(-0+0+2(-2.518-2.749', '-1.768))'], ['ERROR'], []),
     ('Q14a setup: Ordinates=5 after To, Strips=4 under it', S('trapezium'), False, ['To=', 'Ordinates=', '5', 'Strips=', '4'], [], []),
     ('Trapezium: Ordinates=7 sets Strips=6', S('trapezium') + 'DOWN DOWN DOWN DOWN 7 EXE', False, ['Ordinates=', '7', 'Strips=', '6'], [], []),

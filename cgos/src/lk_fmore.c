@@ -7,7 +7,8 @@
 #define P(f, n, s, y) { f, FV_PLAIN, n, s, y }
 #define M(f, n, s, y) { f, FV_MORE, n, s, y }
 #define E(f, n, s, y, e) { f, 0, n, s, y, e }              /* e: what an empty one means */
-#define LK(id, what, when, like, ...) static fv_row_t const id##_r[] = { __VA_ARGS__ }; static fv_look_t const id = { what, when, like, LOOK_ROWS(id##_r) };
+#define LK_(id, talks, what, when, like, ...) static fv_row_t const id##_r[] = { __VA_ARGS__ }; static fv_look_t const id = { what, when, like, LOOK_ROWS(id##_r), .speaks = talks };
+#define LK(id, ...) LK_(id, false, __VA_ARGS__)
 
 LK(feig_k, "Eigenvalues, eigenvectors and powers of a matrix.", "For M=UDU^-1 and M to a high power.", "M has rows 4,1 and 2,3. Find M^5.",
    R(1, "M: row 1", "", "Commas between, such as 4,1"), R(2, "M: row 2", "", "Commas between"), E(3, "M: row 3", "", "Empty: no more rows", "none"),
@@ -69,7 +70,7 @@ LK(fosc_k, "A mass on a spring, with resistance and force.", "For damping and fo
    M(9, "Lower string: T per e", "", "Its tension divided by extension"), M(10, "Lower natural length", "", "Of the lower string"),
    M(11, "Distance A to C", "", "Between the two fixed ends"))
 
-LK(fhfn_k, "A hyperbolic function: graph, range, derivative.", "For what sinh, cosh or tanh do.", "Find the exact value of cosh(ln 2).",
+LK_(fhfn_k, true, "A hyperbolic function: graph, range, derivative.", "For what sinh, cosh or tanh do.", "Find the exact value of cosh(ln 2).",
    R(0, "Function", "", "Which one"), E(1, "Value of", "", "Such as ln 2. Empty: x itself", "x"))
 
 LK(frec_k, "Solves a recurrence relation.", "For u(n+2) = 5u(n+1) - 6u(n) and like.", "u(n+1)=2u(n)+1 with u(0)=1",

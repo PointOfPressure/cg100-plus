@@ -77,11 +77,11 @@ def typed(v, *after): return [k for n in v for k in sciplay.num(str(n)) + list(a
 for five in ((24, 42, 55, 60, 81), (3, 8, 12, 17, 30)):
     for k in ('DOWN', 'EXE'):
         l = cells('Box Plot', typed(five, k))
-        check('Box Plot: %s goes to the row below' % k, all('TEXT 187 %d %d\n' % (y, v) in l + '\n' for y, v in zip((72, 96, 120), five[2:])), l[:300])
+        check('Box Plot: %s goes to the row below' % k, all('TEXT 192 %d %d\n' % (y, v) in l + '\n' for y, v in zip((90, 111, 132), five[2:])), l[:300])
 for a in (1, 40):
     v = range(a, a + 26)
     l = cells('Averages and Range', typed(v, 'EXE') + ['7'])
-    check('26 values stay in the table', any('TEXT 4 %d %d\n' % (y, v[-1]) in l for y in range(48, 170, 24)) and 'The table is full' in l, l[:300])
+    check('26 values stay in the table', any('TEXT 7 %d %d\n' % (y, v[-1]) in l for y in range(48, 170, 21)) and 'The table is full' in l, l[:300])
     l = cells('Averages and Range', typed(v, 'EXE') + ['7', 'BACK', 'EXE'])
     check('a 27th goes into no other field', 'How many values = 26' in l and '777' not in l, l[:300])
 def graph(times, speeds, *more):                # the search's Speed-Time Graph, filled in

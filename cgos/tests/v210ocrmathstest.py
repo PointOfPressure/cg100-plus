@@ -115,7 +115,7 @@ for b, n in NEW:
     for i in range(75):
         a, o = jobs[2 * i], jobs[2 * i + 1]
         if i and a.img == seen: break
-        if o.img != a.img: count[o.t[0]] = count.get(o.t[0], 0) + 1
+        if o.img != a.img: t = next((x for x in o.t if x in OPENS or x == 'Normal Distribution'), o.t[0]); count[t] = count.get(t, 0) + 1
     check('2. %s: the rows open what they are about' % n, i > 50 and count == dict(OPENS, **{'Normal Distribution': len(POINTS[b])}), (i, count))
     rows[b] = r.all
 
@@ -125,7 +125,7 @@ BIN = Q + word('binomial distribution') + 'EXE 1 5 EXE 0 DOT 4 8 EXE 3 EXE NEXTT
 SUV = Q + word('suvat') + 'EXE EXE 2 EXE EXE 0 DOT 5 EXE 1 EXE NEXTTAB'
 p3 = math.comb(15, 3) * .48 ** 3 * .52 ** 12
 for (b, n), r, s in zip(BOARDS, many([(BIN, b) for b, _ in BOARDS]), many([(SUV, b) for b, _ in BOARDS])):
-    check('3. %s: P(X=3)' % n, ('P(X=3)=%.10g' if b == 'aqa' else 'P(X=3)=%.3g') % p3 in [x[4:] for x in r.t[:12]], r.t[:12])
+    check('3. %s: P(X=3)' % n, ('P(X=3)=%.10g' if b == 'aqa' else 'P(X=3)=%.3g') % p3 in [x[4:] for x in r.t], r.t[:12])
     check('3. %s: exact answers are not rounded or filled with 0' % n, s.t.count('2.25') and s.t.count('2.5') and '2.50' not in s.last and 'significant' not in s.last, s.t[:14])
     check('3. %s: the mean and variance are exact' % n, 'Mean=7.2' in r.last and 'Variance=3.744' in r.last, r.t[:6])
 

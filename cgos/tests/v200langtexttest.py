@@ -228,7 +228,7 @@ def words(what, keys, want, **env):
 words('Physics, waves', 'DOWN DOWN OK TOOLS OK', (('Fréquence', 'Période'), ('Frecuencia', 'Período'), ('Frequência', 'Período'), ('Frequenza', 'Periodo'), ('Frequentie', 'Periode')), SIM_APP='physics')
 words("Graph, a function's range", 'XTT SQUARE EXE NEXTTAB OK TOOLS 2 UP UP', (('Image de f',), ('Recorrido de f',), ('Contradomínio de f',), ('Insieme immagine di f',), ('Bereik van f',)), SIM_APP='gt')
 for l, w in zip(LANGS, ('mère', 'madre', 'mãe', 'madre', 'stam')):
-    log = run('OK OK DOWN 4 EXE 1 EXE 2 EXE NEXTTAB DOWN DOWN', SIM_APP='biology', SIM_LANG=l, SIM_TEXTLOG='1', SIM_SLOW='1')[1]
+    log = run('OK OK DOWN 4 EXE 1 EXE 2 EXE NEXTTAB TOOLS EXE DOWN DOWN', SIM_APP='biology', SIM_LANG=l, SIM_TEXTLOG='1', SIM_SLOW='1')[1]
     log = log[log.rfind('KEY '):]
     check("%s: a Working's symbols" % l, not (show('V(%s)' % w) in log and 'stock)' not in log and 'wanted)' not in log) and log[-600:])
 same = [x.rstrip('\n') for x in open('../lang/same.txt', encoding='utf-8')]

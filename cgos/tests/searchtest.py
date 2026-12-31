@@ -265,6 +265,9 @@ def said(d):
         if out and out[-1] not in known and out[-1] + ' ' + t in known: out[-1] += ' ' + t
         else: out.append(t)
     return out
+def pieces(d):
+    """the texts as they are (the full answers 'name=value' too) and each row's joined"""
+    return [t for x, y, t in d] + bw_flat(d)
 def unwrap(d):
     """imp1: the rows of a popup top to bottom (a row's pieces joined), a row drawn at x 20 (the indent a long line wraps
     to) joined back onto the row above: a line's words whatever font measures the wrap (Criftal's stand-in font fits lines
@@ -820,9 +823,9 @@ with ThreadPoolExecutor(16) as ex:
     NT2 = nt_key(nt_items[1], '') + ' 3 0 EXE 0 DOT 1 EXE DOWN 3 2 DOT 5 EXE OK'
     nt_gt = [t for x, y, t in sorted(run(NT2), key=lambda r: r[1]) if x == 67 and y >= 72]
     nt_gtk = next((i + 1 for i, t in enumerate(nt_gt) if ': greater than' in t), 0)      # "greater than, exceeds"
-    nt_q17 = bw_flat(run(NT2 + ' %d 0 DOT 8 EXE NEXTTAB' % nt_gtk))
-    nt_q18b = bw_flat(run(nt_key(nt_items[1], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE DOWN 3 3 6 EXE 0 DOT 1 4 EXE NEXTTAB'))
-    nt_q18a = bw_flat(run(nt_key(nt_items[2], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE NEXTTAB'))
+    nt_q17 = pieces(run(NT2 + ' %d 0 DOT 8 EXE NEXTTAB' % nt_gtk))
+    nt_q18b = pieces(run(nt_key(nt_items[1], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE DOWN 3 3 6 EXE 0 DOT 1 4 EXE NEXTTAB'))
+    nt_q18a = pieces(run(nt_key(nt_items[2], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE NEXTTAB'))
 
 for w, row, how in LIST:
     r = lists[w]
@@ -1617,7 +1620,7 @@ check('Jun25 Q18(a) the novice\'s keys: HOME CATALOG INTERQUART lists the 1-Vari
       '-> %r %r' % (iq_rows, iqr_home))
 check('+ off: INTERQUART EXE draws no row or line', not any(n in t for t in off16 for n in (ONEVAR, ONEVAR2, ONEVAR3, 'IQR', 'Search')),
       '-> %r' % off16)
-xval = lambda d: next((v for x1, y1, t in d for x2, y2, v in d if x1 == 36 and t == 'x' and x2 == 72 and y1 == y2), '')
+xval = lambda d: next((t[2:] for x, y, t in d if re.match(r'x=\d', t)), '')
 X18 = statistics.NormalDist(5.7, 1.2)
 a18, b18 = X18.inv_cdf(0.25), X18.inv_cdf(1 - 0.25)      # P(X >= b) = 0.25: P(X < b) = 1 - 0.25 (the complement row)
 sa, sb = xval(q18lo), xval(q18hi)
@@ -2054,11 +2057,11 @@ check('Jun23 Q15(b) the novice\'s keys: HOME CATALOG DISTRIBUTI lists Normal, Bi
 check('+ off: DISCRETE EXE draws no row or line', not any(n in t for t in off24 for n in (DTD, DTD2, DTD3, 'Search')), '-> %r' % off24)
 # line 1's route: the label's app (HOME 3), the row by its number, the screen it names; line 2's words are the columns'
 # headings, and its letters are the questions' own (Jun23: one, k; Nov21: two, c and k)
-dt_cols = [t for x, y, t in sorted(dt_screen) if y == 51]
+dt_cols = [t for x, y, t in sorted(dt_screen) if y == 49]
 dt_l = re.search(r'\(letters: (\w), or (\w) and (\w)\)$', DTD3 if DTD3 in q16_home else '')
 check('line 1\'s route from HOME: Distribution, row %d (DOWN x %d), OK: "%s", columns %r; line 2 names them and the letters %r'
       % (dt_row, dt_row - 1, dt_name, dt_cols, dt_l and dt_l.groups()), dt_row == 9 and dt_name == 'Discrete (Table)'
-      and (0, 24, dt_name) in dt_screen and dt_cols == ['x', 'P(X=x)'] and DTD3.startswith(' and '.join(dt_cols) + ' (letters: ')
+      and (4, 25, dt_name) in dt_screen and dt_cols == ['x', 'P(X=x)'] and DTD3.startswith(' and '.join(dt_cols) + ' (letters: ')
       and dt_l is not None and dt_l.groups() == ('k', 'c', 'k'), '-> %r' % (dt_screen,))
 # (a): python, from the stem: P(X=x) = c(7 - 2x) for x = 0..3 is 7c, 5c, 3c, c; with k they add to 1
 q16_cs = [7 - 2 * x for x in range(4)]

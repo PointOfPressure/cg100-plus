@@ -216,7 +216,7 @@ TRI = 'TOOLS 3 3 5 EXE 6 EXE DOWN 5 0 EXE NEXTTAB'      # (a triangle with two a
 GR = 'XTT SQUARE MINUS 2 EXE XTT EXE NEXTTAB OK'
 # (keys to where it has scrolled, keys for its start, the app, the first row that is the same as Solid's: a plot now meets the bar)
 BARS = {'Calculate': (LINES + ' UP UP UP UP', '1 PLUS 1 EXE UP', {}, 23),
-        'a result': (TRI + ' DOWN DOWN DOWN DOWN', TRI, dict(SIM_APP='equation'), 23),
+        'a result': (TRI + ' TOOLS EXE' + ' DOWN' * 12, TRI + ' TOOLS EXE', dict(SIM_APP='equation'), 23),
         'a working': (TRI + ' TOOLS EXE' + ' DOWN' * 7, TRI + ' TOOLS EXE', dict(SIM_APP='equation'), 23),
         'a graph': (GR + ' RIGHT', None, dict(SIM_APP='gt'), 27),
         'a 3D graph': ('OK 2 XTT SQUARE MINUS ALPHA MINUS SQUARE EXE NEXTTAB OK OK PLUS PLUS PLUS PLUS PLUS PLUS', None, dict(SIM_APP='g3d'), 27)}
@@ -274,7 +274,7 @@ if 'hide' in PARTS:
     for t in ('Light', 'OLED', 'Ocean'):
         for b in range(3):
             E = dict(SIM_TOPBAR=b)
-            for n, back in (('Calculate', ('SHIFT', 'ALPHA', 'TOOLS BACK', '1', 'DOWN DOWN DOWN DOWN DOWN')), ('a result', ('SHIFT', 'TOOLS BACK', 'UP UP UP UP UP UP')), ('a working', ('SHIFT', 'UP UP UP UP UP UP UP UP UP')), ('a graph', ('SHIFT', 'ALPHA'))):
+            for n, back in (('Calculate', ('SHIFT', 'ALPHA', 'TOOLS BACK', '1', 'DOWN DOWN DOWN DOWN DOWN')), ('a result', ('SHIFT', 'TOOLS BACK', 'UP ' * 14)), ('a working', ('SHIFT', 'UP UP UP UP UP UP UP UP UP')), ('a graph', ('SHIFT', 'ALPHA'))):
                 k, _, env, y = BARS[n]
                 ks = [k] + [k + ' ' + x for x in back]
                 R = par(lambda e: sim(e[0], t, **env, **E, SIM_BARHIDE=e[1]), [(x, h) for x in ks for h in (0, 1)])

@@ -99,7 +99,8 @@ def dark(keys, x0, y0, x1, y1):
     m = re.match(rb'P6\s+(\d+)\s+(\d+)\s+255\s', out)
     w, d = int(m.group(1)), out[m.end():]
     return sum(d[3 * (w * y + x)] < 128 for y in range(y0, y1) for x in range(x0, x1))
-check('circle: 31 degrees: the angles under 0.515, not run into it (0.51531)', dark(CIRCLE + '3 1 EXE', 265, 50, 378, 62) == 0)
+check('circle: 31 degrees: the angles under 0.515, not run into it (0.51531)', dark(CIRCLE + '3 1 EXE', 265, 50, 378, 62) == 0
+      or dark(CIRCLE + '3 1 EXE', 246, 50, 264, 62) == 0)       # (Inter is narrower: beside it, with a gap)
 check('circle: 30 degrees: beside 1/2, as before', dark(CIRCLE + '3 0 EXE', 265, 50, 378, 75) > 0)
 
 #--- 3. Calculate -------------------------------------------------------------------------------

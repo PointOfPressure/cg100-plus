@@ -60,13 +60,13 @@ python-shell | os | POW NEXTTAB 1 EXE 2 2 EXE 3 3 3 EXE 4 4 4 4 EXE 5 5 5 5 5 EX
 recur-table | recur | 2 XTT EXE BACK NEXTTAB | | | 84-163
 working | calc | XTT POW 4 RIGHT MINUS 5 XTT SQUARE PLUS 4 SHIFT LPAR 0 EXE TOOLS OK | DOWN*8 UP*8
 circle-form | equation | DOWN DOWN DOWN DOWN DOWN OK OK
-circle-result | equation | DOWN DOWN DOWN DOWN DOWN OK OK 1 EXE 2 EXE 3 EXE 4 EXE 7 EXE 5 EXE OK
-newton-result | equation | DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN OK XTT SQUARE MINUS 5 EXE DOWN 2 EXE 9 EXE OK
+circle-result | equation | DOWN DOWN DOWN DOWN DOWN OK OK 1 EXE 2 EXE 3 EXE 4 EXE 7 EXE 5 EXE OK | | | 46-171
+newton-result | equation | DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN OK XTT SQUARE MINUS 5 EXE DOWN 2 EXE 9 EXE OK | | | 46-171
 projectile | equation | TOOLS OK DOWN OK
 harmonic | equation | TOOLS OK UP UP OK
 series | equation | TOOLS DOWN DOWN OK DOWN OK
 question-form | os | 0 DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK
-question-result | os | 0 OK XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK
+question-result | os | 0 OK XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK | | | 46-171
 question-parts | os | 0 DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK XTT SQUARE EXP XTT EXE DOWN DOWN DOWN OK
 stat-result | stat | 1 EXE 2 EXE 4 EXE 7 EXE NEXTTAB OK OK UP OK
 stat-interval | stat | 1 EXE 2 EXE 4 EXE 7 EXE NEXTTAB OK UP OK
@@ -75,7 +75,7 @@ geom-animations | os | COMMA TOOLS 1 2 OK RIGHT*30 DOWN*10 OK BACK TOOLS 1 1 LEF
 geom-table | os | COMMA TOOLS 1 2 OK RIGHT*30 DOWN*10 OK BACK TOOLS 1 1 LEFT*15 UP*5 OK BACK OK RIGHT*9 DOWN*3 OK TOOLS 0 1 AC LEFT*9 UP*3 OK TOOLS 0 7 BACK TOOLS 0 8 | | | 48-210
 cs-topics | os | LEFT LEFT OK
 cs-tools | os | LEFT LEFT OK OK
-cs-form | os | LEFT LEFT OK DOWN DOWN OK OK TOOLS OK
+cs-form | os | LEFT LEFT OK DOWN DOWN OK OK TOOLS OK | | | 46-171
 cs-table | os | LEFT LEFT OK DOWN DOWN OK OK TOOLS OK UP OK
 cs-facts | os | LEFT LEFT OK UP OK OK
 memory-files | os | COS NEXTTAB | | files

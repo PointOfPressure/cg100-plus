@@ -95,7 +95,7 @@ Q = [
      ["Max area=32", "Negative, so this is a maximum"]),
     ("Jun18 Q14d sin(A-B) from sin(A+B)",
      '0 MUL SIN 9 3 DOT DIV SIN XTT DIV EXE SIN ALPHA XTT MINUS ALPHA FRAC RPAR EXE SIN ALPHA XTT RPAR COS ALPHA FRAC RPAR MINUS COS ALPHA XTT RPAR SIN ALPHA FRAC RPAR EXE EXE',
-     ["Put -B for B:", "cos(-B) = cos B, sin(-B) = -sin B", "As required"]),
+     ["Put -b for b:", "cos(-b)=cos b, sin(-b)=-sin b", "As required"]),
     ("Jun18 Q15 first principles, a stationary point",
      '0 COMMA 6 XTT POW COS SQUARE 8 DIV DOT 9 EXP DOT DIV SIN SQUARE DOT RPAR COS 8 SQUARE DOT XTT FRAC DOWN EXE XTT POW 3 RIGHT MINUS 4 8 XTT EXE MINUS 4 EXE EXE',
      ["h²-12h", "A is stationary", "so A is a stationary point"]),

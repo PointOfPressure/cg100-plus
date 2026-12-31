@@ -1,10 +1,10 @@
 q12a range setup: From, To empty 35c1e76dc99ada5a
 q12a range descriptions cefc866f51916cac
-q12a range result: all real x d9afaa81091fb8e4
-q12a range result, down d0306debf608177c
+q12a range result: all real x e9b5001ea53ae527
+q12a range result, down b2c4ba5abda53ec2
 q12a range working a1483b453b3ab661
-q09 range from 0 to 1 result 28e74fc3fdcd6817
-q09 range from 0 to 1 result, down b2bd62c0c1dbf6f4
+q09 range from 0 to 1 result 514aa3a5492487dc
+q09 range from 0 to 1 result, down 8a33fe275783ccb2
 q09 range from 1 to 0: the true reason 42e6f31cce1d1d31
 q09 minimum value + on: past the asymptote 759618a21b225011
 q09 minimum value + off: Casio 35327c6aab98dee2

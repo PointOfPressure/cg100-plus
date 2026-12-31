@@ -134,7 +134,7 @@ SCREENS = [  # (name, keys, vanilla, angle, app, words drawn, words not drawn)
     ('Q11b Simultaneous (Any) result: Other form sqrt 8', SIMC + 'NEXTTAB ' + D(3), False, 'deg', 'equation', ['Solution 2', 'Other form:'], []),     # NOV0FIX3: the Working follows
     ('Q11b Simultaneous (Any) Working', SIMC + 'NEXTTAB TOOLS EXE', False, 'deg', 'equation', ['Substitute:', 'So ', '=64', 'Solve: x = -2'], []),
     ('Q13b Param dy/dx At T=0: the point and Tangent', PDX + D(4), False, 'deg', 'gt', ['Point ', 'Tangent:'], ['ERROR']),
-    ('Q13b Param dy/dx At T=0: Normal', PDX + D(8), False, 'deg', 'gt', ['Normal:'], []),
+    ('Q13b Param dy/dx At T=0: Normal', PDX + D(5), False, 'deg', 'gt', ['Normal:'], []),
     ('Q13b Sketch Tangent on the Param graph: on T, the equation', PAR + 'NEXTTAB OK TOOLS 6 2', False, 'deg', 'gt',
      ['Tangent', 'T=0', 'X=4', 'Y=1', 'Line: y=%s0.125%s+1.5' % (NEG, X)], []),
     ('Q13b Sketch Normal on the Param graph', PAR + 'NEXTTAB OK TOOLS 6 3', False, 'deg', 'gt', ['Normal', 'Line: y=8%s%s31' % (X, NEG)], []),

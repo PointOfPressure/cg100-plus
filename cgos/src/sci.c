@@ -2289,7 +2289,7 @@ static bool table_full(void) { return F->grid && !F->grid->names && row_filled(F
 static void past_table(void) { if(it[line].t != I_GRID && table_full()) line = nit - 1; }
 static void next_cell(void)
 {
-    if(F->grid->down) { line++; past_table(); if(sw && it[line].t != I_GRID) sw_go(fv_next(&swf, FV_TAB + grid_rows() - 1)); return; }
+    if(F->grid->down) { line++; past_table(); if(sw && it[line].t != I_GRID && !table_full()) sw_go(fv_next(&swf, FV_TAB + grid_rows() - 1)); return; }
     if(col < grid_cols() - 1) { col++; return; }
     col = first_col();
     line++;

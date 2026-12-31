@@ -777,6 +777,15 @@ static void sentence(char const *s)
 #endif
     }
     eq_bar(0, RULE, FR_W - 1, RULE, GREY);
+    char *const eg = strchr(t, '^') ? strstr(t, "e.g. ") : NULL;
+    expr_t *const e = eg ? fio_expr(eg + 5) : NULL;
+    if(e) {                             /* y=k^x: its power raised */
+        eg[5] = 0;
+        int const x = wd_raw(5, SAY, WD_GREY, OS_BLACK, t);
+        value_draw(e, x, SAY - 3, 17, OS_BLACK, 0);
+        m2_free(e);
+        return;
+    }
     wd_raw(5, SAY, WD_GREY, OS_BLACK, t);
 }
 static char const *line_says(fv_form_t const *f, int at)
@@ -827,10 +836,10 @@ static void grid_row(fv_grid_t const *g, int r, int right, int y, int h, bool li
     if(r < 0) eq_bar(0, y + h - 1, right, y + h - 1, GREY);
 }
 
-/* whole rows, as Casio's lists are: none cut in two at the top or at the bottom (only one higher than the page is) */
-static void whole(int *top, int h) { if(*top < vw.off && *top + h > vw.off) vw.off = *top + h; *top += h; }
-static bool fits(int y, int h) { return (y >= TOP && y + h <= FOOT + 2) || h > FOOT - TOP; }
-void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *cur)
+/* with the + off whole rows only, as Casio's lists are (page_row cuts them at the page's ends otherwise) */
+static void whole(int *top, int h) { if(!os_extras && *top < vw.off && *top + h > vw.off) vw.off = *top + h; *top += h; }
+static bool fits(int y, int h) { return os_extras || (y >= TOP && y + h <= FOOT + 2) || h > FOOT - TOP; }
+static void form_page(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *cur)
 {
     rows_t *q = calloc(1, sizeof *q);
 #ifdef M2_HOST
@@ -938,6 +947,15 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
     if(typing && !hint) { fv_row_t const *r = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL; if(r && !(r->flags & FV_PLAIN)) sentence(TR(part_of(r->says))); }
     for(int i = 0; i < q->n; i++) m2_free(q->c[i].own);
     free(q);
+}
+
+/* a diagram's letters stay capitals */
+static bool caps_on(fv_form_t const *f) { bool const was = m2_lower; if(f->caps) m2_lower = false; return was; }
+void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *cur)
+{
+    bool const was = caps_on(f);
+    form_page(f, at, typing, cur);
+    m2_lower = was;
 }
 
 //--- The answer ---------------------------------------------------------------------------
@@ -1131,6 +1149,41 @@ static void whole_line(ans_t *o, char const *before, fio_answer_t const *a)
     if(a->e) m2_insert_expr(&c, a->e); else m2_insert_string(&c, o->full);
     o->e = e;
 }
+/* an expression too long for the engine's own screen came in pieces: "(2+3x)^5 =", "32+240x", "+1080x^3+...": one again, while it fits */
+static bool starts_with(expr_t const *e, uint16_t c) { return e->n && e->it[0].kind == IT_CHAR && e->it[0].code == c; }
+static bool joins(fio_answer_t const *a, ans_t *b, ans_t const *o)
+{
+    bool const is = !strcmp(a->name, "=");
+    size_t const n = strlen(b->full);
+    if((a->name[0] && !is) || !a->e || a->unit[0]) return false;
+    char p[128];
+    if(b->text && !b->e && !is) {               /* "y=" alone, and what it is under it */
+        if(n < 2 || n > 24 || b->full[n - 1] != '=' || strchr(b->full, ' ')) return false;
+        snprintf(b->name, sizeof b->name, "%s", b->full);
+        b->name[n - 1] = 0;
+        snprintf(b->full, sizeof b->full, "%s", o->full);
+        b->text = false;
+        if(!plain(a->e, p, sizeof p)) b->e = m2_copy(a->e, NULL, 0);
+        to_3(a->v, b->sf3, sizeof b->sf3);
+        return true;
+    }
+    if(!b->e || (b->sym[0] && is)) return false;
+    item_t const *last = b->e->n ? &b->e->it[b->e->n - 1] : NULL;
+    if(!is && !(last && last->kind == IT_CHAR && last->code == '=') && !starts_with(a->e, '+') && !starts_with(a->e, 0x99)) return false;
+    expr_t *all = m2_copy(b->e, NULL, 0);
+    if(!all) return false;
+    cursor_t c = { all, all->n };
+    if(is) m2_insert_char(&c, '=');
+    m2_insert_expr(&c, a->e);
+    int w, up, down;
+    value_size(all, &w, &up, &down);
+    if(w > FR_W - 14 && !is) { m2_free(all); return false; }
+    m2_free(b->e);
+    b->e = all;
+    b->sf3[0] = 0;
+    if(n + strlen(o->full) + 2 < sizeof b->full) { if(is) strcat(b->full, "="); strcat(b->full, o->full); }
+    return true;
+}
 static bool result_make(fv_form_t const *f)
 {
     fv_result_free();
@@ -1154,6 +1207,8 @@ static bool result_make(fv_form_t const *f)
         o->field = FP_NONE;
         snprintf(o->full, sizeof o->full, "%s", a->text);
         if(!f->ready && !no_part(a->name)[0]) a->name[0] = 0;       /* "(a) " and c-2=0 */
+        if(!f->ready && res.n > 1 && joins(a, o - 1, o)) { memset(o, 0, sizeof *o); res.n--; continue; }
+        if(!strcmp(a->name, "=")) a->name[0] = 0;
         bool const line = !a->name[0];
         if(line && !f->ready && res.n > 1 && goes_on(f, a, o - 1, o)) { if(!o->full[0]) res.n--; continue; }
         if(line && !(!f->ready && named_line(f->look, o->full, &w))) {
@@ -1286,7 +1341,7 @@ static bool result_make(fv_form_t const *f)
         }
     }
     free(a);
-    if(f->ready) goto done;
+    if(f->ready || f->kept) goto done;
     /* the same thing found twice is one answer */
     for(int i = 1; i < res.n; i++) for(int j = 0; j < i; j++) {
         ans_t const *p = &res.a[i], *q = &res.a[j];
@@ -1384,10 +1439,12 @@ static int text_h(char const *s, int w)
     do { s = wrap(s, WD_GREY, w, t, sizeof t); h += 17; } while(*s);
     return h + 4;
 }
+static int go_far;                      /* how far this key may move the page: less than all of it, so that nothing is gone past unread. -1: it stays */
+static bool unseen;                     /* ... and the lit row is further away than that: the same key goes on */
 static int wide_x;                      /* LEFT, RIGHT: how far an answer wider than the screen is moved */
 /* there is a Working to show: not where the answer is words, or a number read off a table */
 static int works(fv_form_t const *f) { return !f->worked || f->worked(); }
-static void draw_result(fv_form_t const *f, int lit)
+static void result_page(fv_form_t const *f, int lit)
 {
     cells_t *q = calloc(1, sizeof *q);
     int const rows = res.n + works(f);
@@ -1421,6 +1478,7 @@ static void draw_result(fv_form_t const *f, int lit)
     }
     int const room = FOOT - TOP + 1;
     if(high > room && !p.bar) { p.bar = true; p.right -= 5; }
+    int const at = vw.off;
     if(lit < rows && y0 + lit_h - vw.off > room) vw.off = y0 + lit_h - room;
     if(lit < rows && y0 < vw.off) vw.off = y0;
     /* the lines of text over the first answer with it */
@@ -1428,6 +1486,13 @@ static void draw_result(fv_form_t const *f, int lit)
     for(int i = 0; i < lit; i++) first &= res.a[i].text;
     if(first && lit < rows && y0 + lit_h <= room) vw.off = 0;
     if(vw.off > high - room) vw.off = high > room ? high - room : 0;
+    if(unseen && go_far < 0) vw.off = at;
+    else if(go_far >= 0) {
+        int const to = vw.off < at - go_far ? at - go_far : vw.off > at + go_far ? at + go_far : vw.off;
+        unseen = to != vw.off;
+        vw.off = to;
+    }
+    go_far = -1;
     for(int i = 0, t = 0; i < lit; i++) whole(&t, h[i]);
     if(p.pic && fp_make(f, f->look->draw, p.right + (p.bar ? 7 : 3), 28, FR_W - 2, FOOT, true, form_key(f) ^ 0x5a5a ^ (uint32_t)wd_smooth() ^ (uint32_t)lang_cur << 8 ^ (uint32_t)res.all << 13)) fp_show(lit < res.n ? res.a[lit].field : FP_NONE);
     int y = TOP - vw.off;
@@ -1468,6 +1533,12 @@ static void draw_result(fv_form_t const *f, int lit)
     }
     free(q);
 }
+static void draw_result(fv_form_t const *f, int lit)
+{
+    bool const was = caps_on(f);
+    result_page(f, lit);
+    m2_lower = was;
+}
 static fv_form_t const *shown;
 static int shown_lit;
 static void behind_result(void) { draw_result(shown, shown_lit); }
@@ -1479,7 +1550,8 @@ int fv_result(fv_form_t const *f, void (*offer)(void))
     int const was = vw.off;
     while(lit < res.n && res.a[lit].text) lit++;
     vw.off = 0;
-    wide_x = 0;
+    wide_x = go_far = 0;
+    unseen = false;
     while(1) {
         draw_result(f, lit);
 #ifdef M2_HOST
@@ -1509,12 +1581,17 @@ int fv_result(fv_form_t const *f, void (*offer)(void))
         else if(k == K_UP || k == K_DOWN) {
             int const rows = res.n + works(f);
             int to = lit;
+            static int way;
+            go_far = FOOT - TOP + 1 - 2 * ROW;
+            if(unseen && (way == k || k == K_DOWN)) continue;
+            way = k;
 #ifdef M2_HOST
             if(k == K_DOWN && fv_engine_rows() && works(f) && lit == rows - 1) { f->work(); continue; }     /* (the old suites walk down from the answer into its method) */
 #endif
             if(lit >= rows) { vw.off += k == K_UP ? -17 : 17; if(vw.off < 0) vw.off = 0; continue; }       /* (only words: they move) */
             do to = list_step(k, to, rows); while(to < res.n && res.a[to].text && to != lit);
             if(to < res.n && res.a[to].text) to = lit;
+            if(k == K_DOWN ? to < lit : to > lit) go_far = -1, unseen = false;             /* round to the other end: all the way */
             if(to != lit) wide_x = 0;
             lit = to;
         }

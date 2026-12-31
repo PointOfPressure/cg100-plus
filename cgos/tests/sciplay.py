@@ -207,7 +207,7 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
         elif m: a, _, b = m.group(2).partition(' = '); ans[a] = b.strip()
         else:
             m = re.match(r'TEXT 72 \d+ (.*)', l)
-            if m: err.append(m.group(1))
+            if m and m.group(1) != 't': err.append(m.group(1))      # (t alone: a row's letter)
             m = re.match(r'TEXT \d+ \d+ (\(-?\d[^ ]*\))$', l)
             if m: work.append(m.group(1))       # (the value before rounding, in grey, as drawn)
     play.png = p.stdout

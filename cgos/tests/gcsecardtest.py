@@ -24,7 +24,7 @@ def one(a):
         p, err = s.sim(keys, SIM_TEXTW='1', **({'SIM_THEME': os.environ['T']} if os.environ.get('T') else {}))
         if p.returncode: bad.append((what, 'stopped'))
         t = texts(err)
-        bad += [(what, x) for x in t if re.search(r'\\x0[1-4]|\^', x)]
+        bad += [(what, x) for x in t if re.search(r'\\x0[1-4]|\^', x) and not re.fullmatch(r'\(.*\)', x)]        # (in brackets: the engine's own table, in the log only)
         w = [tuple(map(int, l.split()[1:])) for l in re.split(r'(?:^|\n)KEY ', err)[-1].split('\n') if l.startswith('TEXTW ')]
         if what[:4] == 'page': bad += [(what, 'overlap', a, b) for a in w for b in w if a[1] == b[1] and a[0] < b[0] < a[2]]
         if OUT and p.stdout != was: Image.open(io.BytesIO(p.stdout)).save('%s/%03d_%s.png' % (OUT, n, what))

@@ -267,7 +267,7 @@ DIFF_X2 = calc_cmd('diff', '{frac{1}{x²}}')
 HOME_Q = ['HOME', 'CATALOG'] + word('question')
 def solveq(type_words, *givens): return HOME_Q + ['EXE'] + word(type_words) + ['EXE'] + keys(*givens)
 SQ = {   # v1solvetest's keys, and what the Index answer and Working show
- 'pfrac 7357/1 Nov20 Q9b': (solveq('partial', '{frac{2x²+x}{(x+1)(x+2)²}}', 'EXE EXE EXE EXE EXE EXE EXE EXE'),
+ 'pfrac 7357/1 Nov20 Q9b': (solveq('partial', '{frac{2x²+x}{(x+1)(x+2)²}}', 'EXE EXE EXE EXE EXE EXE EXE'),
     ['(1)÷(x+1)+(1)÷(x+2)-(6)÷((x+2)²)'], ['(x+1)^(-1)+(x+2)^(-1)-6(x+2)^(-2)'], []),
  'pfrac then binomial 7357/2 Jun24 Q9c': (solveq('partial', '{frac{12x}{(1+3x)(2-3x)}}', 'EXE EXE DOWN DOWN EXE EXE EXE EXE EXE'),
     ['(b) 6x-9x²', 'Valid for'], ['(8)÷(3)(2-3x)^(-1)-(4)÷(3)(3x+1)^(-1)', '(b) 6x-9x²', 'Valid for'], []),

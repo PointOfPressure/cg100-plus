@@ -92,7 +92,7 @@ F('slope with a letter: as it was', *S, ['', 'm', '', '0.5', 'p'], ['(2p-gm)/(2m
 P = 'Points: Parallel', 'parallel paths'
 for q in (['(0,0,0)', '(1,1,0)', '(2,p,1)'], ['(0,0,0)', '(1,2,3)', '(3,p,8)'], ['(1,p,2)', '(2,2p,4)', '(4,4p,9)']):
     F('points %s: no p' % q[2], *P, q, ['Never in one line', 'So no value of p'], ['p= |'], boards=(0,))
-F('points: p=6', *P, ['(0,0,0)', '(1,2,3)', '(3,p,9)'], ['p= | 6', 'collinear'], boards=(0,))
+F('points: p=6', *P, ['(0,0,0)', '(1,2,3)', '(3,p,9)'], ['p=6', 'collinear'], boards=(0,))
 F('points: never parallel to a direction', *P, ['(0,0,0)', '(1,p,2)', '', '', '(2,3,5)'], ['Never parallel'], ['p= |'], boards=(0,))
 #--- 1. a binomial with a whole power: the estimate and the integral from the terms asked
 B = 'Binomial Expansion', 'binomial exp'
@@ -142,13 +142,13 @@ F('area short of the asymptote: ln 2', *A, ['frac{1}{x-1}', '', '', '2', '3'], [
 E = 'Differential Equation', 'differential eq'
 def DE(name, f, x0, y0, at='', when='', want=(), no=()):
     F('DE: ' + name, *E, ['', '', f, x0, y0, '', '', '', when, at], want, no, boards=(1,))
-    F('DE: ' + name, *E, ['', '', f, x0, y0, at, when], [re.sub(r'^y=(?=-?\d+$)', 'y= | ', w) for w in want], no, boards=(0,))
+    F('DE: ' + name, *E, ['', '', f, x0, y0, at, when], [re.sub(r'^y=(?=-?\d+$)', 'y=', w) for w in want], no, boards=(0,))
 DE('y below 0 stays below', 'frac{x}{y}', '0', '-3', '4', want=['y=-5'], no=['y=5'])
 DE('... a circle', '-frac{x}{y}', '0', '-5', '3', want=['y=-4'], no=['y=4'])
 DE('... x at y=-5', 'frac{x}{y}', '0', '-3', when='-5', want=['x= | ', ' 4'], no=['never'])
 DE('... never y=5', 'frac{x}{y}', '0', '-3', when='5', want=['never'], no=['x= | 4'])
 DE('... past the circle', '-frac{x}{y}', '0', '5', '6', want=['No value: it stops at x=5'])
-DE('tank empty from 50', '-0.2sqrt{y}', '0', '25', '60', want=['y=0 (from x=50)'], no=['y=1', 'y= | 1'])
+DE('tank empty from 50', '-0.2sqrt{y}', '0', '25', '60', want=['y=0 (from x=50)'], no=['y=1', 'y=1 '])
 DE('... empty from 30', '-0.4sqrt{y}', '0', '36', '40', want=['y=0 (from x=30)'])
 DE('... still 9 at 20', '-0.2sqrt{y}', '0', '25', '20', want=['y=9'], no=['stops'])
 DE('y=1/(1-x) stops at 1', 'y^2', '0', '1', '3', want=['No value: it stops at x=1'], no=['Limit'])
@@ -156,7 +156,7 @@ DE('... y=2 at 1/2', 'y^2', '0', '1', '0.5', want=['y=2'], no=['stops'])
 DE('... y=-0.5 never', 'y^2', '0', '1', when='-0.5', want=['never'])
 F('DE: k from a second point, empty from 40', *E, ['', '', '-ksqrt{y}', '0', '16', '', '10', '9', '', '50'], ['(1)/(5)', 'y=0 (from x=40)'], ['y=1 ', 'y = 1 '], boards=(1,))
 F('DE: no limit past an asymptote', *E, ['', '', 'y(1-y)', '0', '-1', '', '', '', '', '2'], ['stops at x=0.6931472'], ['Limit'], boards=(1,))
-F('DE: a limit when it goes on', *E, ['', '', 'y(1-y)', '0', '0.5', '', '', '', '', '2'], ['0.880797', 'Limit of y= | 1'], ['stops'], boards=(1,))
+F('DE: a limit when it goes on', *E, ['', '', 'y(1-y)', '0', '0.5', '', '', '', '', '2'], ['0.880797', 'Limit of y=1'], ['stops'], boards=(1,))
 # e^(x-y) is e^x e^-y (ln((3-e^0.4)/2) = -0.2822467); sqrt(xy) from (1,1): sqrt y = (x^1.5+2)/3
 DE('e^(x-y)', 'e^{x-y}', '0', '0', '1', want=['y=1'], no=['Not separable'])
 DE('e^(x-y) from y=1', 'e^{x-y}', '0', '1', '1', want=['ln('], no=['Not separable'])

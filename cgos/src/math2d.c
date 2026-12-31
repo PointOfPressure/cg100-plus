@@ -107,7 +107,7 @@ static uint16_t spelled(expr_t const *e, int i)
     while(n < 30 && (t[n] = name_char(code_at(e, s + n))) != 0) n++;
     return n >= 4 && i - s < n && cas_spelled(t, n) >> (i - s) & 1 ? (uint8_t)t[i - s] : 0;
 }
-bool m2_prob;                           /* a form's answer: P(3<X<12) is a probability, not p times that */
+bool m2_prob;                           /* a form's answer: P(3<X<12) is a probability, not p times that; and H0: p=1/7 */
 bool m2_spelled(expr_t const *e, int i) { return m2_sum_letter && spelled(e, i); }
 uint16_t m2_shown_code(expr_t const *e, int i)
 {
@@ -115,7 +115,8 @@ uint16_t m2_shown_code(expr_t const *e, int i)
     if(m2_sum_letter && (k = spelled(e, i)) != 0) return k;
     k = e->it[i].code;
     if(k == 0x7F50 && low_ascii(e, i + 1) && (low_ascii(e, i - 1) || (low_ascii(e, i + 2) && low_ascii(e, i + 3)))) return 'i';     /* V210CAS: in a command's name it is a letter: eigenvalues( */
-    if(m2_shown_letter(k) == k || (m2_prob && k == 'P' && code_at(e, i + 1) == '(')) return k;
+    if(m2_shown_letter(k) == k || (m2_prob && ((k == 'P' && code_at(e, i + 1) == '(')
+       || (k == 'H' && (code_at(e, i + 1) == '0' || code_at(e, i + 1) == '1') && code_at(e, i + 2) == ':')))) return k;
     /* a word: a small letter before it, or one after it that is not the constant e or polar r on its own */
     uint16_t n1 = code_at(e, i + 1);
     if(low_ascii(e, i - 1)) return k;

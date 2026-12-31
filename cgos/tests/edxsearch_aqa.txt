@@ -111,10 +111,10 @@ without replacement	Picked at Random: Two or More	2+ picks without replacement
 continuity correction	Further: Association, \xe6V\xe5\xc2 Test
 heathrow
 extrapolation	Assumptions, Comment on a Model	Further: Ratio of Differences  Question	Further: Estimate from a Line  Question
-take logs	log()	logcombine()  Combine Logs	linmodel()  Linearise a Model	Exponential Model  Question	Equation with Logs  Question	Further: Discrete X: E, Var  Question
+take logs	Equation with Logs  Question	log()	logcombine()  Combine Logs	linmodel()  Linearise a Model	Exponential Model  Question	Further: Discrete X: E, Var  Question
 separate variables	Differential Equation  Question
 binomial series	Binomial Distribution  Question	Binomial  Expansions	Binomial  Distribution	seriesx()  Series: Known Results	Binomial Cumulative Dist	BinomialPD(,)  Binomial Probability
-solve inequality	solve()  Solve Exact	Circle, Inequality  Function tab	Inequalities Drawn  Graph	Further: Inequality, |f(x)|  Question
+solve inequality	Num Ineq	solve()  Solve Exact	Circle, Inequality  Function tab	Inequalities Drawn  Graph	Further: Inequality, |f(x)|  Question
 parachutist
 up the plane	Further: Projectile on a Slope
 ladder against wall	Further: Rod or Prism, Rough Wall	Further: Bounce, Wall or Floor  Question	Further: Another Collision  Question	Further: Power, P=Fv  Question	Further: Work and Energy  Question	Further: Variable Force  Question

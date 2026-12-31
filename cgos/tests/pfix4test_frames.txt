@@ -5,10 +5,10 @@ Q11 statpts Working page 2: dy/dx = 0, y = 4/x 0a6803b59b474d6c
 Q11 statpts Working page 3: into the curve, x^4 = 64, sqrt 8 4b4a6d06ba4e215b
 Q11 statpts Working page 4: the nature 8f41da22e6f8e4b9
 Q11a implicit Working: term by term 6573983b450729fc
-Q11b Simultaneous (Any) result: Other form sqrt 8 1c830f8adf50efc9
+Q11b Simultaneous (Any) result: Other form sqrt 8 d5137d3e17cd271c
 Q11b Simultaneous (Any) Working c0ac78d1c0db99a5
-Q13b Param dy/dx At T=0: the point and Tangent c2dfc05bf47bbd79
-Q13b Param dy/dx At T=0: Normal 3f957316a817675b
+Q13b Param dy/dx At T=0: the point and Tangent dedbb1c99af5fc08
+Q13b Param dy/dx At T=0: Normal b9fbfe09a1beb3f8
 Q13b Sketch Tangent on the Param graph: on T, the equation f110e4020298bce6
 Q13b Sketch Normal on the Param graph e1fc1e71ad3affde
 Sketch Tangent on the Param graph, T=0.25 typed b48932e6944c406a
@@ -16,9 +16,9 @@ Sketch Tangent on the Param graph, + off: nothing (as before) c2384b62fe910685
 Sketch Tangent on y=x^2, X=1 typed: y=2x-1 dbc2534c2c11f874
 Sketch Tangent on y=x^2, + off: no equation 5ca6aee50d001bbb
 Q13c Cartesian setup: For T from, to rows 0b555d2bc67558b4
-Q13c Cartesian with the range: positive root, why 2ac31f4086a4973d
-Q13c Cartesian with the range: the range line fb19a873ffa86fdc
-Cartesian with no range: says the range decides 02274372fc4ac8a7
+Q13c Cartesian with the range: positive root, why b9b12ee7f4f19d8b
+Q13c Cartesian with the range: the range line 33f3f93cc8593935
+Cartesian with no range: says the range decides 0efa242aa13aad13
 Cartesian one end only: asks for both 8f76aab5b9f7c5e1
 Q2 Recursion Behaviour: convergent to 0, oscillating a7ce20d5ab0a1c54
 Recursion Behaviour u+2: divergent, increasing d2400aeb73d0c438

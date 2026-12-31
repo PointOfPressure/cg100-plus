@@ -134,6 +134,7 @@ static int v_solve(char const *const *put, uint32_t *found, char *why, int size,
         else if(default_ascii(f)) snprintf(t[i], sizeof t[i], "%s", default_ascii(f));
         else if(!f->optional) { *field = i; free(t); xs_acc = acc; return FV_MISSING; }
     }
+    if(which != X_SOLVE) { free(t); xs_acc = acc; return FV_OK; }      /* a tool takes nothing by itself and finds no row: solved once, when it is asked to */
     void *was = xs_carry_aside();
     char const *title = NULL, *w = NULL;
     q_got.found = 0;
@@ -205,11 +206,11 @@ static bool v_answer(int i, fio_answer_t *o)
 {
     char const letter = v_letter(NULL);
     bool seen = false;
-    for(int k = 0; k < head_rows(); k++) {
+    for(int k = 0; k < answer_rows(); k++) {
         row_t const *r = &rows[k];
         /* a long one has its "(b) s=" on a line of its own */
         size_t const n = strlen(r->lab);
-        char const *over = !r->x && n && (r->lab[n - 1] == '=' || (!fv_engine_rows() && n > 1 && !strcmp(r->lab + n - 2, "\xe6\xb1"))) && k + 1 < head_rows() && r[1].x && !r[1].lab[0] ? r->lab : NULL;
+        char const *over = !r->x && n && (r->lab[n - 1] == '=' || (!fv_engine_rows() && n > 1 && !strcmp(r->lab + n - 2, "\xe6\xb1"))) && k + 1 < answer_rows() && r[1].x && !r[1].lab[0] ? r->lab : NULL;
         if(over) { k++; r++; }
         if(!r->x && !r->lab[0]) continue;
         if(letter && q_letter(r->x, letter)) continue;
@@ -238,7 +239,6 @@ static void v_say(fio_answer_t *o, bool first)
     if(!strcmp(o->text, "Shown (below)")) snprintf(o->text, sizeof o->text, "%s", TR("Shown: every line to write is in the Working"));
     char *const see = strstr(o->text, "see below");
     if(see && !o->e) snprintf(see, sizeof o->text - (size_t)(see - o->text), "%s", TR("see the Working"));
-    if(!strcmp(o->name, "=")) o->name[0] = 0;
     for(unsigned k = 0; first && !o->name[0] && k < sizeof finds / sizeof *finds; k++) if(finds[k].t == solve_t && (o->e || strchr(o->text, '%'))) {
         snprintf(o->name, sizeof o->name, "%s", TR(finds[k].name));
         if(o->text[0] == '(' && o->text[1] && o->text[2] == ')' && !o->e) memmove(o->text, o->text + 4, strlen(o->text + 3));
@@ -526,6 +526,7 @@ static void view_open(void)
         vf.key = tb_key;
         auto_look();
     }
+    vf.kept = which != X_SOLVE;
     vf.digits = which == X_NEWTON || which == X_FIXED;
     fv_open(&vf);
 }

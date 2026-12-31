@@ -5428,6 +5428,13 @@ static int head_rows(void)
     while(h < nrows && !rows[h].blue) h++;
     return h;
 }
+/* how many are the answers of the forms' own page */
+static int answer_rows(void)
+{
+    /* a tool's rows are all answers (a tangent under dy/dx, why a line doesn't follow); only these have their lines to write in them */
+    if(which != X_SOLVE && which != X_SHOW && which != X_INDUCT && which != X_TRANSF) return nrows;
+    return head_rows();
+}
 
 static int label_w(char const *s)
 {

@@ -249,7 +249,13 @@ static void sw_say(char *t, size_t size, int i)
         snprintf(w, sizeof w, "%s", p + in);
         if(in && strlen(w)) w[strlen(w) - 1] = 0;
         if(w[0] >= 'a' && w[0] <= 'z' && w[1] >= 'a' && w[1] <= 'z') w[0] = (char)(w[0] - 32);
-        snprintf(t + n, size - (size_t)n, "%s%s", n ? ". " : "", w);
+        n += snprintf(t + n, size - (size_t)n, "%s%s%s", n ? ". " : "", strchr(w, '\x04') ? "e.g. " : "", w);
+        /* its powers, in the table's codes: small raised digits, and k^x, which sentence() raises */
+        for(char *s = t; (s = strchr(s, '\x04')) != NULL;) {
+            bool const digit = s[1] >= '0' && s[1] <= '9' && s[2] == '\x02';
+            if(digit) { s[2] = s[1]; s[0] = '\xe5'; s[1] = (char)(0xc0 + s[2] - '0'); memmove(s + 2, s + 3, strlen(s + 2)); }
+            else { *s = '^'; char *const end = strchr(s, '\x02'); if(end) memmove(end, end + 1, strlen(end)); }
+        }
     }
 }
 /* names that are only the exam's letter: the words a student looks for, and the letter beside them */
@@ -338,6 +344,7 @@ static bool sw_open(void)
     swf = (fv_form_t){ .look = &sw->look, .title = F->name, .nf = F->nf + 1, .v = sw->v, .options = sw_options, .option = sw_option, .picked = sw_picked, .usual = sw_usual,
         .unit = sw_unit, .given = sw_given, .idle = sw_idle, .carried = sw_no, .solve = sw_solve, .page = sw_page, .answer = sw_answer, .work = sw_work, .worked = sw_worked,
         .grid = F->grid ? &sw_grid : NULL, .key = sw_key, .turns = sw_turns, .hint = sw_hint, .ready = true, .other = sw_other };
+    for(int i = 0; i < F->nf; i++) swf.caps |= (F->f[i].flags & SF_CAPS) != 0;
 #ifdef M2_HOST
     swf.was = sw_was;
 #endif
