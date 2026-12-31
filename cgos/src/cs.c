@@ -500,6 +500,7 @@ bool cs_err(char const *l1, char const *l2)
 
 static void status(void)
 {
+    FONT_PLACE(FP_BAR);
     os_clear();
     os_status(&img_sys_status);
     keypad_mod_icon(FR_X + 16, FR_Y);
@@ -540,6 +541,7 @@ static int kind_of(int r) { return LINE(r) ? CF_PROG : T->f[r].kind; }
 
 static void draw_form(void)
 {
+    FONT_PLACE(FP_FORM);
     list_rows();
     status();
     eq_title(T->title);
@@ -771,6 +773,7 @@ static void draw_cells(int y, int i, bool first)
 
 static void draw_result(void)
 {
+    FONT_PLACE(FP_FORM);
     rt_page();
     status();
     read_page_t const pg = res_page();
@@ -1004,6 +1007,7 @@ static int on_show;                     /* 1: a tool's rows are on the screen, 2
 static int go_line = -1;                /* V200SUBJSEARCH: the line of a page of facts to begin at */
 static bool run_form(void)
 {
+    FONT_PLACE(FP_FORM);
     line = top = 0;
     fresh = true;
     bool result = !T->nf && execute(), home = false, locked = false;

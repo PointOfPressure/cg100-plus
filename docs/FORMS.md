@@ -78,7 +78,7 @@ that the others don't open the view's part.
 **What it does by itself**, once a form has a look: words first and the letter small beside them; the sentence about the lit row over the tabs; "finds it",
 "smooth", "needed" in the rows and "Still needed: mass" when Execute can't yet; a direction in words beside its value, turned with LEFT and RIGHT; the
 answer as rows of the same words, to 3 significant figures, FORMAT for all digits; the drawing with what was found; What Is This? and Input
-Descriptions in TOOLS; Smooth Text, themes, Large Text, languages, Full Screen.
+Descriptions in TOOLS; Fonts, themes, Large Text, languages, Full Screen.
 
 **Moving a form**
 

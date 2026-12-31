@@ -208,7 +208,7 @@ check('search DIMENSIONAL BOX: Box, 3D Graph Settings', any('Box' in x and '3D G
 rows = re.findall(r'^SETROW (\d+)\|([^|]*)\|([^|]*)\|(-?\d+)', run(SEARCH + 'COMMA', SIM_SETLIST='1')[2], re.M)
 g3 = [int(i) for i, l, w, r in rows if w == '3D Graph Settings']
 oth = [int(i) for i, l, w, r in rows if w != '3D Graph Settings' and 'LGBTQ+' not in (l, w[-6:])]     # (V200PRIDE: the themes by name after these)
-check('Settings search: its 5 rows after every other, in the 128 search holds', len(g3) == 5 and min(g3) > max(oth) and max(g3) < 128, g3)
+check('Settings search: its 5 rows after every other, in the 144 search holds', len(g3) == 5 and min(g3) > max(oth) and max(g3) < 144, g3)
 
 #--- 8. themes and Full Screen ----------------------------------------------------------------------------
 out = subprocess.run([SIM, '--palettes'], capture_output=True, text=True, env=dict(clean, SIM_APP='os')).stdout

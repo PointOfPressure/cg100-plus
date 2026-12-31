@@ -2490,6 +2490,7 @@ static bool view(void);                 /* x_formula_view.inc: the form's own lo
 static void xv_draw(expr_t const *edit, cursor_t const *cur_);
 static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
 {
+    FONT_PLACE(FP_FORM);
     if(view()) { xv_draw(edit, cur_); return; }
     eq_blank();
     eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
@@ -2551,6 +2552,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
     if(!edit && line >= 0 && line < form->nf && form->f[line].range == XF_PROB) {
         /* "exceeds": AQA's word for this side ("the lifetime exceeded by 90%", Nov20 Q17(b)). It runs past
            the mode words, so the box grows to fit (the status bar is black there) */
+        FONT_PLACE(FP_BAR);
         char const *h = is_gt(line) ? "[OK]: less than" : "[OK]: greater than, exceeds";
         int w = os_text_width(OSF_MENU, h);
         eq_bar(36, 1, 43 + w > 232 ? 43 + w : 232, 22, OS_WHITE);
@@ -2558,6 +2560,7 @@ static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
     }
     /* UX5: a filled field lit: the status bar row says how to make it the unknown */
     else if(!edit && line >= 0 && line < form->nf && (cs[line] || !isnan(cv[line]))) {
+        FONT_PLACE(FP_BAR);
         eq_bar(36, 1, 232, 22, OS_WHITE);
         eq_put(40, 3, OSF_MENU, OS_BLACK, "[DEL]: make unknown");
     }
@@ -2630,6 +2633,7 @@ static void draw_result_page(void);
 /* V220TOPBAR: under a see-through top bar the row that has gone: from the page a step further up, its height higher */
 static void draw_result(void)
 {
+    FONT_PLACE(FP_FORM);
     uint16_t *rows = res_first && nsols <= 1 && !terms_only && BAR_ON(bar_sees) ? malloc(TOP_ROWS * DWIDTH * 2) : NULL;
     if(rows) {
         res_first--;
@@ -2649,6 +2653,7 @@ static void draw_result(void)
 }
 static void draw_result_page(void)
 {
+    FONT_PLACE(FP_FORM);
     eq_blank();
     if(!res_first) eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
     if(letter_res) { draw_letter_rows(); eq_tab_bar(TB_SOLVED); return; }
@@ -5281,6 +5286,7 @@ static void set_form(int which)
 static bool form_keys(void);
 static bool run_form(int which)
 {
+    FONT_PLACE(FP_FORM);
     set_form(which);
     xv_open();
     result = false;
@@ -5359,6 +5365,15 @@ bool x_formula_form(int which)
     return home;
 }
 
+/* What Is This? about form which (XF_NFORMS: Free Body); true: open it */
+static bool what_is(int which, char const *name, void (*behind)(void))
+{
+    if(which < XF_NFORMS && question_of(which) >= 0) return xq_what(question_of(which), name, "", behind);
+    if(!PART_THERE(fview)) return false;
+    fv_look_t const *k = xl_formula(which);
+    return k && fv_what(name, k, behind);
+}
+
 bool x_formula_menu(void (*behind)(void))
 {
     LATE(formula);
@@ -5380,7 +5395,18 @@ bool x_formula_menu(void (*behind)(void))
         popitem_t it[XF_NFORMS + 1];
         for(int i = 0; i < n; i++) it[i] = (popitem_t){ xf_forms[first + i].menu, NULL, 0 };
         if(c == 0) it[n] = (popitem_t){ "Free Body", NULL, 0 };       /* PG03: x_freebody.c */
-        int r = popup_list_own(title_of[c], it, n + (c == 0), last[c], behind);
+        int r;
+        while(1) {
+            popup_exit_also = os_extras ? K_TOOLS : 0;
+            popup_exit_key = 0;
+            r = popup_list_own(title_of[c], it, n + (c == 0), last[c], behind);
+            popup_exit_also = 0;
+            if(r >= 0 || !os_extras || popup_exit_key != K_TOOLS) break;
+            r = last[c] = popup_from;           /* V210LOOKALL: TOOLS > What Is This? about the lit row, as on the topics' lists */
+            popitem_t const what = { "What Is This?", NULL, 0 };
+            if(popup_list_own("Tools", &what, 1, 0, behind) != 0) continue;
+            if(what_is(c == 0 && r == n ? XF_NFORMS : first + r, it[r].label, behind)) break;    /* (EXE there opens it) */
+        }
         if(r < 0) continue;
         last[c] = r;
         popup_whole_frame = false;

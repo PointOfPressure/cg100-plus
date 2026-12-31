@@ -40,6 +40,7 @@
    storage memory (CG100+ has no Spreadsheet app): columns A-D as the OS's: number,
    symbol, configuration, weight. */
 #include "os.h"
+#include "readtext.h"
 #include "osfont.h"
 #include "theme.h"
 #include "menuanim.h"
@@ -278,16 +279,22 @@ static void header(void)
     os_text(FR_X + 90 - os_text_width(OSF_MATH, sy) / 2, FR_Y + 43, OSF_MATH, OS_WHITE, sy);
     os_text(FR_X + 117, FR_Y + 54, OSF_SMALL, OS_WHITE, LANG_RAW("No."));
     snprintf(t, sizeof t, "%d", cur);
-    os_text(FR_X + 134, FR_Y + 49, OSF_MENU, OS_WHITE, t);
+    int const dot = rt_words(OSF_SMALL) ? 119 + os_text_raw_width(OSF_SMALL, "No.") : 134;        /* (V210FONTS: after the smooth one's dot) */
+    os_text(FR_X + (dot > 134 ? dot : 134), FR_Y + 49, OSF_MENU, OS_WHITE, t);
     weight_text(cur, t, sizeof t);
     os_text(FR_X + 117 - os_text_width(OSF_SMALL, t) / 2, FR_Y + 69, OSF_SMALL, OS_WHITE, t);
 }
 
+static char const *const series_name[6] = { "Transition", "Alkali Metals", "Alkaline Earth Metal", "Halogens", "Noble Gases", "Rare Earth" };
+static void legend_words(void);
+static void series_word(void);
 static void draw_table(void)
 {
     status();
     db_blit(DBI_PTBASE, 0, 23, 0, -1);
+    if(rt_words(OSF_SMALL)) legend_words();
     if(series >= 0) db_blit(DBI_SER0 + series, ser_x[series], ser_y[series], 0, -1);
+    if(series >= 0 && rt_words(OSF_SMALL)) series_word();
     header();
     int r, c;
     pos_of(cur, &r, &c);
@@ -296,6 +303,70 @@ static void draw_table(void)
 }
 
 //--- Zoomed ------------------------------------------------------------------------------------
+
+/* V210FONTS: a word of the table's picture in smooth letters: x, y, w, h: where it is; its colour and what it stands on are the picture's */
+static void table_word(int x, int y, int w, int h, osfont_t f, int dy, char const *s, bool mid)
+{
+    uint16_t c[6];
+    int n[6] = { 0 }, k = 0, a = 0, b = -1;
+    for(int r = 0; r < h; r++) for(int i = 0; i < w; i++) {
+        uint16_t const v = gint_vram[DWIDTH * (FR_Y + y + r) + FR_X + x + i];
+        int j = 0;
+        while(j < k && c[j] != v) j++;
+        if(j == k) { if(k == 6) continue; c[k++] = v; }
+        n[j]++;
+    }
+    for(int j = 1; j < k; j++) if(n[j] > n[a]) a = j;
+    int far = 0;                        /* (the ink: what is lightest or darkest beside it; its fill has dots of nearly its own colour) */
+    for(int j = 0; j < k; j++) {
+        int const d = abs((c[j] >> 11) - (c[a] >> 11)) * 2 + abs((c[j] >> 5 & 63) - (c[a] >> 5 & 63)) + abs((c[j] & 31) - (c[a] & 31)) * 2;
+        if(j != a && n[j] > 3 && d > far) { far = d; b = j; }
+    }
+    if(b < 0) return;
+    uint16_t const ink = c[b];
+    drect(FR_X + x, FR_Y + y, FR_X + x + w - 1, FR_Y + y + h - 1, c[a]);
+    os_text_raw(FR_X + (mid ? x + (w - os_text_raw_width(f, s) + 1) / 2 : x), FR_Y + y + dy, f, ink, s);
+}
+static void table_symbol(int x, int y, int code)        /* in a cell of 48 x 24 */
+{
+    char sy[5] = { 0 };
+    memcpy(sy, sym(code), 4);
+    for(int k = 0; k < 4; k++) if(sy[k] == ' ') sy[k] = 0;
+    drect(FR_X + x + 38, FR_Y + y + 5, FR_X + x + 38, FR_Y + y + 9, gint_vram[DWIDTH * (FR_Y + y + 21) + FR_X + x + 16]);
+    drect(FR_X + x + 38, FR_Y + y + 10, FR_X + x + 43, FR_Y + y + 21, gint_vram[DWIDTH * (FR_Y + y + 21) + FR_X + x + 16]);
+    table_word(x + 15, y + 5, 23, 17, OSF_MENU, -2, sy, true);
+}
+static void zoom_words(void)
+{
+    char t[4];
+    for(int c = 0; c < 7; c++) { snprintf(t, sizeof t, "%d", zleft + c); table_word(52 + 48 * c, 27, 40, 18, OSF_MENU, 0, t, true); }
+    for(int r = 0; r < 6; r++) {
+        if(ztop + r <= 7) { snprintf(t, sizeof t, "%d", ztop + r); table_word(4, 51 + 24 * r, 40, 18, OSF_MENU, 0, t, true); }
+        for(int c = 0; c < 7; c++) {
+            int const code = code_at(ztop + r, zleft + c);
+            if(code == LSTAR || code == ASTAR) table_word(58 + 48 * c, 53 + 24 * r, 13, 17, OSF_MENU, -2, code == LSTAR ? "L" : "A", true);
+            else if(code > 0 && code <= 118) table_symbol(48 + 48 * c, 48 + 24 * r, code);
+        }
+    }
+}
+
+/* ... the words round the whole table; what is in its cells, letters 5 pixels high, stays the picture */
+static void legend_words(void)
+{
+    static struct { uint16_t x; uint8_t y, w; char const *s; } const l[] = { { 181, 41, 40, "Solid" }, { 230, 41, 46, "Liquid" }, { 289, 41, 30, "Gas" }, { 183, 55, 42, "Metal" }, { 183, 67, 75, "Non-Metal" },
+        { 13, 146, 36, "Lant" }, { 24, 155, 54, "hanoids" }, { 13, 167, 65, "Actinoids" } };
+    char t[4];
+    for(unsigned i = 0; i < sizeof l / sizeof *l; i++) table_word(l[i].x, l[i].y, l[i].w, 11, OSF_SMALL, 1, l[i].s, false);
+    for(int c = 1; c <= 18; c++) { snprintf(t, sizeof t, "%d", c); table_word(cell_x(c) + 2, 26, 16, 11, OSF_SMALL, 1, t, true); }
+    for(int r = 1; r <= 7; r++) { snprintf(t, sizeof t, "%d", r); table_word(4, cell_y(r) + 2, 15, 11, OSF_SMALL, 1, t, true); }
+}
+
+static void series_word(void)
+{
+    char t[32] = ":";
+    strcat(t, series_name[series]);
+    table_word(22, 178, 130, 11, OSF_SMALL, 1, t, false);
+}
 
 static void draw_zoom(void)
 {
@@ -309,6 +380,7 @@ static void draw_zoom(void)
         for(int c = 0; c < 7; c++)
             db_blit_rect(DBI_ZOOM, 48 + 48 * c, 48 + 24 * r, 48 + 48 * (zleft - 1 + c), 24 + 24 * (ztop - 1 + r), 48, 24);
     }
+    if(rt_words(OSF_MENU)) zoom_words();
     db_blit(DBI_ZBAR, 0, 192, 0, -1);
     int r, c;
     pos_of(cur, &r, &c);
@@ -337,6 +409,7 @@ static void draw_lan(void)
     status();
     db_blit(lanscr == 2 ? DBI_ACT : DBI_LAN, 0, 23, 0, -1);
     db_blit(DBI_ZBAR, 0, 192, 0, -1);
+    if(rt_words(OSF_MENU)) for(int k = 0; k < 15; k++) table_symbol(72 + 48 * (k % 5), 85 + 24 * (k / 5), (lanscr == 2 ? 89 : 57) + k);
     int i = cur - (lanscr == 2 ? 89 : 57);
     ring(72 + 48 * (i % 5), 85 + 24 * (i / 5), 48, 24);
     black_page();
@@ -560,7 +633,7 @@ static void dialog_words(int kind)
 {
     static char const *const title[3] = { LANG_ID(3076, "Search"), LANG_ID(3076, "Search"), LANG_ID(3073, "Store in Spreadsheet") };
     static char const *const row[3] = { LANG_ID(3079, "Atomic No."), LANG_ID(3080, "Weight"), LANG_ID(2396, "Spreadsheet Name") };
-    if(!lang_cur) return;
+    if(!lang_cur && !rt_words(OSF_MENU)) return;
     lang_word(FR_X + 48, FR_Y + 67, -1, OSF_MENU, title[kind], OS_WHITE, OS_BLACK);
     char t[48];
     snprintf(t, sizeof t, "%s:", TR(row[kind]));
@@ -619,7 +692,7 @@ static void not_found(int kind)
     dialog_words(kind);
     popup_dim();
     db_panel(DBI_DNF, 26, 60);
-    if(lang_cur) {
+    if(lang_cur || rt_words(OSF_MENU)) {
         lang_word(FR_X + 43, FR_Y + 75, -1, OSF_MENU, LANG_ID(3081, "Not Found"), OS_WHITE, OS_BLACK);
         lang_word(FR_X + 67, FR_Y + 137, -1, OSF_MENU, "OK", OS_BLACK, OS_WHITE);
     }
@@ -725,6 +798,11 @@ static int search_list(int by)
             drect(OS_X + 40, OS_Y + y - 2, OS_X + 63, OS_Y + y + 19, lit ? OS_BLACK : OS_WHITE);
             char l = keys[sorted[i] - 1][0] - 32;
             if(l < 'A' || l > 'Z' || (i > 0 && keys[sorted[i - 1] - 1][0] - 32 == l)) continue;
+            if(rt_words(OSF_SMALL)) {           /* V210FONTS */
+                rt_badge(OS_X + 42, OS_Y + y, 20, 0, lit ? OS_WHITE : OS_BLACK, 0);
+                rt_badge(OS_X + 43, OS_Y + y + 1, 18, l, lit ? OS_BLACK : OS_WHITE, lit ? OS_WHITE : OS_BLACK);
+                continue;
+            }
             for(int r = 0; r < 22; r++) for(int b = 0; b < 24; b++)
                 if(badge_row(l - 'A', r) >> (23 - b) & 1)
                     gint_vram[DWIDTH * (OS_Y + y - 2 + r) + OS_X + 40 + b] = lit ? OS_WHITE : OS_BLACK;
@@ -793,9 +871,7 @@ static void tools(void)
     static char const *const t[5] = { "Series", "Clear", "Store", "Initialize Weight", "Search" };
     int r = menu("Tools", t, 5, 1 | 16, view);
     if(r == 0) {
-        static char const *const s[6] = { "Transition", "Alkali Metals", "Alkaline Earth Metal", "Halogens",
-                                          "Noble Gases", "Rare Earth" };
-        int k = menu("Tools > Series", s, 6, 0, view);
+        int k = menu("Tools > Series", series_name, 6, 0, view);
         if(k >= 0) series = k;
     }
     if(r == 1) series = -1;

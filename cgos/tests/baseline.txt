@@ -87,7 +87,7 @@ theme2test 612 612
 basen1test 205 205
 apps1test 112 112
 gint1test 135 135
-opt1test 408 408
+opt1test 409 409
 batlogtest 105 105
 giac1test 131 131
 nb1test 57 57
@@ -129,7 +129,7 @@ v103theme2test 663 663
 v110tracetest 159 159
 v110slidertest 108 108
 v110implicittest 80 80
-v110learntest 121 121
+v110learntest 124 124
 v103powertest 43 43
 v110searchtest 368 368
 v110dailytest 81 81
@@ -172,7 +172,7 @@ scitabletest 1810 1810
 edxalgebratest 98 98
 edxcalctest 60 60
 edxfix3test 74 74
-latetest 3881 3881
+latetest 3953 3953
 inflate64test 22 22
 stdformtest 16 16
 v200triangletest 76 76
@@ -212,11 +212,11 @@ purehunttest 514 514
 packstest 49 49
 v200edgestest 764 764
 roundhalftest 28939 28939
-partstest 549 549
-partsgiactest 405 405
+partstest 551 551
+partsgiactest 407 407
 noparttest 188 188
 v200cstest 1933 1933
-latecalltest 42 42
+latecalltest 44 44
 partscachetest 53 53
 v201cachetest 8 8
 v200powertest 182 182
@@ -235,7 +235,7 @@ v200aqafmtest 208 208
 v200disctest 1550 1550
 v200fmoptstest 156 156
 v200notefindtest 48 48
-groupstest 107 107
+groupstest 109 109
 v200carettest 333 333
 v200caretemutest 14 14
 v200dimtest 2067 2067
@@ -260,7 +260,7 @@ v200keyreptest 302 302
 v200catbacktest 151 151
 v200uxsearchtest 21 21
 v200uxtasktest 100 100
-crithomefixtest 248 248
+crithomefixtest 257 257
 critcalcfixtest 56 56
 critdatafixtest 84 84
 critpythonfixtest 33 33
@@ -278,7 +278,7 @@ v200readingtest 1209 1209
 costtest 598 598
 v103perftest 93 93
 v200langtexttest 161 161
-v200onbtest 411 411
+v200onbtest 421 421
 v210workingtest 47 47
 v210whytest 1266 1266
 v210matrixtest 90 90
@@ -323,7 +323,7 @@ v210findgcsetest 1283 1283
 v210ghfasttest 52 52
 nightlytest 223 223
 v210codespacetest 42 42
-resetalltest 247 247
+resetalltest 255 255
 v210ocrmathstest 161 161
 v210memtest 273 273
 v210perftest 167 167
@@ -335,3 +335,9 @@ v210workinglines 249 249
 v210texintest 654 654
 v210texinemutest 21 21
 v210formlooktest 5594 5594
+v210lookalltest 376 376
+v210fontstest 462 462
+v210fontsemutest 42 42
+v210animmemtest 349 349
+v210searchicontest 156 156
+v210sheetstest 355 355

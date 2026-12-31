@@ -85,6 +85,8 @@ char const *lang_fit(char const *s, osfont_t font, int w);
 char const *lang_decimal(void);         /* "Decimal" on FORMAT's row */
 
 /* Pictures with words in them (tab bars, the status bar, buttons, HOME): the words again, in the language */
+/* V210FONTS: are the words in the pictures written by us: another language, or smooth letters somewhere? (readtext.c) */
+bool lang_pictures(void);
 void lang_picture(int x, int y, bopti_image_t const *img, int left, int top, int w, int h);
 void lang_button(int x, int y, int w, int h, char const *en);
 /* the word en, black on white or white on black, at (x, y) in a picture just drawn, on its left edge or centred on cx */

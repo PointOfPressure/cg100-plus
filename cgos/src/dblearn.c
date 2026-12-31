@@ -2,9 +2,8 @@
    - Three pages of formulae, the chosen exam board's (board.c), each line checked against the board's own
      documents (REPORT-v110learn.md, REPORT-v110edexcel.md cite the pages). AQA's: the booklet for AS/A-level Mathematics 7356/7357 (v2.0), what the 7357 specification
      says must be known without it (Appendix B), and the GCSE 8300 Higher formulae sheet given in the paper.
-     Drawn as the Working viewer draws maths (the menu font, fractions and roots in the small maths
-     font), headings in blue, a lit row as Casio's lists light one; a row with a chevron opens the
-     screen that does that formula's sums (Solve a Question, Formula Solver, Equation's forms).
+     V210SHEETS: their text is cgos/sheets, written and drawn as a subject's note (docs/NOTES.md, notepage.c); a row under a
+     group of formulae opens the screen that does their sums (Solve a Question, Formula Solver, Equation's forms).
    - The unit circle: the angle's point, sin, cos and tan as lengths in Graph's colours, CAST, the
      exact values and the other angles in 0-360 (0-2pi) with the same sin, cos or tan.
    - The exact values table (0, 30, 45, 60, 90).
@@ -20,6 +19,7 @@
 #include "working.h"
 #include "readtext.h"
 #include "database.h"
+#include "cudb.h"
 #include "x_eqx.h"
 #include "x_solve.h"
 #include "x_formula.h"
@@ -43,19 +43,14 @@ bool keypad_type(cursor_t *c, int k);           /* gt_func.c */
 #include "board.h"
 #include "catalog.h"
 
-/* The sheets' text is tools/sheets.c, kept deflated (sheets_packed.c). A row starts with its kind: '#' a heading, '='
-   a line, 'a'.. a line that opens to[kind - 'a']. A tab starts a second column (the booklet's tables). */
+/* The sheets' text is cgos/sheets, kept deflated (sheets_packed.c, tools/mksheets.py): one after the other, each ends with a 0 */
 static char *text_all;          /* all of it, while a page is open */
-static char const *text_at;     /* where the page's begins in it */
-static char const *sheet_get(int n)
+static char *sheet_get(int n)
 {
     int len;
-    text_at = "";
     text_all = sheets_text(&len);
-    if(!text_all) return "";
-    char const *s = text_all;
-    for(; n; n--) { while(*s) s += strlen(s) + 1; s++; }
-    text_at = s;
+    char *s = text_all;
+    if(s) for(; n; n--) s += strlen(s) + 1;
     return s;
 }
 static void sheet_free(void) { free(text_all); text_all = NULL; }
@@ -63,11 +58,11 @@ static void sheet_free(void) { free(text_all); text_all = NULL; }
 /* what a row opens: 1 Solve a Question's type, 2 a Formula Solver form, 3 Equation's numerical form, 4 Lines */
 #define SQT(t) (0x100 | (t))        /* (a byte for the number: there are more than 32 types) */
 #define FSF(n) (0x200 | (n))
-static uint16_t const to[] = {
-    SQT(XS_BINOM), FSF(XF_PURE), FSF(XF_PURE + 1), 0, SQT(XS_PARTS), 0x300 | 1, 0x300 | 3, SQT(XS_SUVAT),     /* a-h */
-    SQT(XS_COND), SQT(XS_BDIST), SQT(XS_NTEST), 0x400, SQT(XS_TRIANGLE), FSF(XF_PURE + 3), SQT(XS_AREA),      /* i-o */
-    SQT(XS_VECT), SQT(XS_SLOPE), SQT(XS_FMA), SQT(XS_VARACC), SQT(XS_NORMAL), SQT(XS_TRIG),                  /* p-u */
-    0x500, 0x501, 0x502, 0x503,                                                                               /* v-y: Edexcel's tables */
+static uint16_t const to[] = {          /* (tools/mksheets.py, OPENS: their words in the sheets) */
+    SQT(XS_BINOM), FSF(XF_PURE), FSF(XF_PURE + 1), SQT(XS_PARTS), 0x300 | 1, 0x300 | 3, SQT(XS_SUVAT), SQT(XS_COND),     /* a-h */
+    SQT(XS_BDIST), SQT(XS_NTEST), 0x400, SQT(XS_TRIANGLE), FSF(XF_PURE + 3), SQT(XS_AREA), SQT(XS_VECT), SQT(XS_SLOPE),   /* i-p */
+    SQT(XS_FMA), SQT(XS_VARACC), SQT(XS_NORMAL), SQT(XS_TRIG),                                                          /* q-t */
+    0x500, 0x501, 0x502, 0x503,                                                                               /* u-x: Edexcel's tables */
 };
 
 static bool stat_open(int t);
@@ -78,12 +73,7 @@ static bool go(int t)
     case 1: return xq_solve_only(i);
     case 2: return x_formula_form(i);
     case 3: return xq_num_form(i);
-    case 5: {                               /* a statistical table, over this page: the page's text stays */
-        char *keep = text_all;
-        bool home = stat_open(i);
-        text_all = keep;
-        return home;
-    }
+    case 5: return stat_open(i);            /* a statistical table */
     default: return xq_lines_form();
     }
 }
@@ -116,234 +106,54 @@ static expr_t *made(char const *s, char const *end)
 
 //--- A page ----------------------------------------------------------------------------
 
-#define BODY READ_TOP       /* V200READING: the title is line 0 (row -1, no head) and scrolls away */
-#define LINE_Y (BODY + !!top)            /* (scrolled: a row for the lit bar, which begins a pixel above its line) */
-#define COL 150             /* the booklet's tables: where the second column starts */
-typedef struct { wvline_t a, b; char const *head; int16_t row; uint8_t h, kind; } ln_t;
-static ln_t *ln;
-static int nln, top, sel;
-static expr_t *ex[160];
-static int nex;
-/* V200FONT: Large Data Set and Statistics in Words are words to read, in the letters of readtext.h. Every row of the other pages is a formula:
-   they stay Casio's */
-static bool words;
+static bool find_here(void);
+static int go_row = -1;                 /* V200SUBJSEARCH: the line a search opens a page at */
+static int left_sheet = -1;             /* V110AUDITMATHS: the page HOME left, and its place (db_resume) */
+static cudb_place_t left_place;
+static char const *page_title;
 
-static void page_free(void)
+/* V210SHEETS: the sheet as a page of the notes: a copy, which the page gives back. The sheets are the British exam's: in another language a line
+   above them says so, in Casio's letters (casio: its bytes). *at: where line row begins */
+static char *sheet_page(int sheet, int row, int *n, int *at, int *casio)
 {
-    for(int i = 0; i < nex; i++) m2_free(ex[i]);
-    nex = nln = 0;
-    free(ln);
-    ln = NULL;
-}
-
-/* V200LANGTEXT: the sheets are the British exam's: a line under the title says so in the language */
-static bool read_on;                    /* its headings in the letters of what is read */
-static char const in_english[] = "These pages are in English, as in the exam";
-static void page_build(char const *s)
-{
-    int cap = 0, row = 0;
-    if(words) rt_page();
-    read_on = words && rt_smooth();
-    bool lw = m2_lower;
-    int lang = lang_cur;
-    wv_flat = 1;
-    lang_cur = LANG_EN;                     /* (its words are the paper's: measured and drawn as they are) */
-    m2_lower = false;                       /* (sin A, not sin a: the documents' capitals) */
-    for(; *s; s += strlen(s) + 1, row++) {
-        if(nln + 8 > cap) {
-            cap += 64;
-            ln_t *p = realloc(ln, cap * sizeof *p);
-            if(!p) break;
-            ln = p;
-        }
-        if(!nln) {
-            ln[nln++] = (ln_t){ .row = -1, .h = 24, .kind = '#' };
-            if(lang) ln[nln++] = (ln_t){ .head = in_english, .row = row++, .h = read_on ? rt_high() + 3 : 22, .kind = '#' };
-        }
-        if(*s == '#') { ln[nln++] = (ln_t){ .head = s + 1, .row = row, .h = read_on ? rt_high() + 3 : 22, .kind = '#' }; continue; }
-        char const *end = s + strlen(s), *tab = memchr(s, '\t', end - s);
-        if(nex + 2 > (int)(sizeof ex / sizeof *ex)) break;
-        expr_t *a = ex[nex++] = made(s + 1, tab ? tab : end), *b = tab ? (ex[nex++] = made(tab + 1, end)) : NULL;
-        wvline_t la[8], lb[8];
-        int na = a ? wv_wrap(a, la, 0, 8, tab ? COL - 10 : FR_W - 22) : 0, nb = b ? wv_wrap(b, lb, 0, 8, FR_W - 14 - COL) : 0;
-        for(int j = 0; j < na || j < nb; j++) {
-            ln_t *l = &ln[nln++];
-            *l = (ln_t){ .row = row, .kind = (uint8_t)*s };
-            if(j < na) l->a = la[j];
-            if(j < nb) l->b = lb[j];
-            int ha = j < na ? wv_line_h(&la[j]) : 0, hb = j < nb ? wv_line_h(&lb[j]) : 0;
-            l->h = ha > hb ? ha : hb;
-        }
+    char const *const s = sheet_get(sheet), *const say = lang_cur != LANG_EN ? TR("These pages are in English, as in the exam") : "";
+    int const m = (int)strlen(say), len = s ? (int)strlen(s) : 0;
+    char *t = s ? malloc((size_t)(m + len + 3)) : NULL;
+    if(t) {
+        *casio = m;
+        *n = sprintf(t, m ? "%s\n\n%s" : "%s%s", say, s);
+        for(int i = 0; i + 1 < m; i++) if((t[i] & 0xff) == 0xe6 && (t[i + 1] & 0xff) < 0x40) { t[i + 1] = (char)(t[i + 1] + 0xc0); i++; }      /* (the second byte of a letter may be a line's end: cudb.c turns it back) */
+        char const *p = t + *n - len;
+        *at = row < 0 ? -1 : 0;
+        for(; row > 0 && (p = strchr(p, '\n')) != NULL; row--) *at = (int)(++p - t);
     }
-    read_on = false;
-    wv_flat = 0;
-    m2_lower = lw;
-    lang_cur = lang;
-}
-
-static int row_end(int i) { int r = ln[i].row; while(i < nln && ln[i].row == r) i++; return i; }
-static int row_start(int i) { int r = ln[i].row; while(i > 0 && ln[i - 1].row == r) i--; return i; }
-
-/* the last line that fits from line t */
-static int fits_to(int t)
-{
-    int y = BODY + !!t;
-    while(t < nln && y + ln[t].h - 3 <= FR_H) y += ln[t++].h;
+    sheet_free();
     return t;
 }
-
-static char const *page_title;
-static void page_draw(void)
-{
-    if(words) rt_page();
-    read_on = words && rt_smooth();
-    os_clear();
-    os_status(&img_sys_status);
-    int end = fits_to(top), y = LINE_Y, e = row_end(sel);
-    bool sb = top > 0 || end < nln;
-    int c0, c1, c2, c3;
-    bool lw = m2_lower;
-    m2_lower = false;
-    m2_clip_get(&c0, &c1, &c2, &c3);
-    m2_clip(BODY - 1, FR_H - 1);
-    int lang = lang_cur;
-    lang_cur = LANG_EN;
-    int first = top;
-    if(bar_open(LINE_Y, (uint32_t)top, BAR_PAGE)) while(first > 0 && y > 0) y -= ln[--first].h;       /* V220TOPBAR */
-    for(int i = first; i < nln && (i < end || page_row(y, ln[i].h, LINE_Y, TO_PAGE)); page_row_end(), y += ln[i++].h) {
-        ln_t const *l = &ln[i];
-        if(l->row < 0) { lang_cur = lang; os_text(FR_X, FR_Y + y, OSF_MATH, 0x001f, page_title); lang_cur = LANG_EN; continue; }
-        if(l->kind == '#') {
-            if(l->head == in_english) lang_cur = lang;
-            if(read_on) rt_text(FR_X + 4, FR_Y + y + 1, 0x001f, TR(l->head), true);
-            else os_text(FR_X + 4, FR_Y + y + 2, OSF_MENU, 0x001f, l->head);
-            lang_cur = LANG_EN;
-            continue;
-        }
-        bool lit = i >= sel && i < e;
-        uint16_t fg = lit ? OS_WHITE : OS_BLACK;
-        if(lit) {
-            int y1 = y + l->h - wv_gap() + (i + 1 < e);        /* (CRITSUBJECTSFIX: no white line between two lines of one formula) */
-            drect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y1, OS_BLACK);
-            theme_sel_rect(FR_X, FR_Y + y - 1, FR_X + list_end(sb), FR_Y + y1);
-            if(i == sel && l->kind >= 'a') db_chevron(y + (l->h - 24) / 2, fg);
-        }
-        int up = l->a.up > l->b.up ? l->a.up : l->b.up;
-        if(l->a.e) wv_draw_at(&l->a, 4, y + up - l->a.up, fg, BODY, FR_H);
-        if(l->b.e) wv_draw_at(&l->b, COL, y + up - l->b.up, fg, BODY, FR_H);
-    }
-    bar_close();
-    m2_clip(c0, c1);
-    m2_lower = lw;
-    lang_cur = lang;
-    if(sb) {                                /* the scrollbar, as the Working viewer's */
-        int track = FR_H - BODY - 2, t0 = BODY + track * top / nln, len = track * (end - top) / nln, x = FR_X + LIST_SB_X;
-        if(len < 4) len = 4;
-        drect(x, FR_Y + t0, x, FR_Y + t0 + len - 1, OS_BLACK);
-        drect(x - 1, FR_Y + t0 + 1, x + 1, FR_Y + t0 + len - 2, OS_BLACK);
-    }
-    if(read_on) rt_sign();
-    read_on = false;
-}
-
-/* the next row (d 1) or the one before (d -1) that is not a heading, from line i; -1 none */
-static int step(int i, int d)
-{
-    i = d > 0 ? row_end(i) : row_start(i) - 1;
-    while(i >= 0 && i < nln && ln[i].kind == '#') i += d;
-    return i < 0 || i >= nln ? -1 : row_start(i);
-}
-
-static bool find_here(void);
-static int go_row = -1;                 /* V200SUBJSEARCH: the row a search opens a page at */
-static int left_sheet = -1;             /* V110AUDITMATHS: the page HOME left, its row and place (db_resume) */
 static bool page_run(int sheet, char const *title)
 {
-    int s1 = sel, t1 = top;
-    words = sheet == SH_LDS || sheet == SH_WORDS;
-    page_build(sheet_get(sheet));
-    bool home = false;
-    top = 0;
-    sel = nln ? step(0, 1) : 0;
-    if(sel < 0) sel = 0;
-    if(db_resume && sheet == left_sheet && s1 < nln) { sel = s1; top = t1; }
-    if(go_row >= 0) {
-        while(top < nln - 1 && ln[top].row < go_row) top++;
-        sel = ln[top].kind != '#' ? top : step(top, 1) >= 0 ? step(top, 1) : step(top, -1);       /* (a heading: the first row under it) */
-        if(sel < 0) sel = 0;
-        if(top == 1) top = 0;
-    }
-    go_row = -1;
+    cudb_place_t p = { .lit = -1 };
+    int row = go_row;
+    if(db_resume && sheet == left_sheet) p = left_place;
+    go_row = left_sheet = -1;
     db_resume = false;
-    left_sheet = -1;
+    bool home = false;
     key_wait_release();
-    while(nln) {
-        /* the lit row in view, with its heading when it is the first under it, and the title over the first of those */
-        int s0 = sel > 0 && ln[sel - 1].kind == '#' ? sel - 1 : sel;
-        if(s0 == 1 + (lang_cur != LANG_EN)) s0 = 0;
-        if(s0 < top) top = s0;
-        while(top < sel && fits_to(top) < row_end(sel)) top++;
+    while(!home) {
+        int n, at, casio;
+        char *t = sheet_page(sheet, row, &n, &at, &casio);
+        if(!t) { popup_message("Not enough memory", NULL, os_clear); break; }
         page_title = title;
-        page_draw();
-        dupdate();
-        int k = key_wait();
-        if(k == K_HOME) { home = true; break; }        /* (the lit row and the place are kept: left_sheet) */
-        if(k == K_BACK) break;
-        bool const find = k == K_CATALOG && os_extras;      /* (V200SUBJSEARCH: this page is built again after it) */
-        if(find || (words && rt_smooth() && (k == K_PLUS || k == K_MINUS || k == K_TOOLS))) {
-            int const r = ln[sel].row, t = ln[top].row;
-            if(!find && !rt_tools(k, page_draw)) continue;
-            page_free();
-            if(find) {
-                sheet_free();
-                home = find_here();
-                words = sheet == SH_LDS || sheet == SH_WORDS;
-                sheet_get(sheet);
-            }
-            page_build(text_at);
-            for(sel = 0; sel < nln - 1 && ln[sel].row != r; sel++) ;
-            for(top = 0; top < sel && ln[top].row != t; top++) ;
-            if(home) break;
-            continue;
-        }
-        int n = -1;
-        if(k == K_DOWN) { n = step(sel, 1); if(n < 0 && (!os_extras || !key_held_ms())) { n = step(0, 1); top = 0; } }     /* V200HOLD: held, it stops */
-        if(k == K_UP) { n = step(sel, -1); if(n < 0 && (!os_extras || !key_held_ms())) for(int i = step(0, 1); i >= 0; i = step(i, 1)) n = i; }
-        if(k == K_PGDOWN && step(sel, 1) >= 0) {        /* V110AUDITUI: the last row on show, then a page on */
-            for(int pass = 0; pass < 2 && n < 0; pass++) {
-                for(int i = step(sel, 1); i >= 0 && row_end(i) <= fits_to(top); i = step(i, 1)) n = i;
-                if(n < 0) top = sel;
-            }
-            if(n < 0) n = step(sel, 1);
-        }
-        if(k == K_PGUP) {
-            n = step(top ? top - 1 : 0, 1);
-            if(n >= sel) {
-                while(top > 0 && fits_to(top - 1) >= row_end(sel)) top--;
-                n = step(top ? top - 1 : 0, 1);
-            }
-        }
-        if(k == K_RIGHT || k == K_LEFT) {       /* the next part / this part's start, or the one before */
-            int h = sel;
-            if(k == K_RIGHT) { while(h < nln && ln[h].kind != '#') h++; }
-            else {
-                while(h > 0 && ln[h - 1].kind != '#') h--;
-                if(h > 0 && step(h - 1, 1) == sel) for(h -= 2; h > 0 && ln[h - 1].kind != '#'; h--) ;
-            }
-            if(h > 0 && h < nln) { n = step(h - 1, 1); top = h - 1; }
-        }
-        if(n >= 0) {
-            if(n != sel && (k == K_PGUP || k == K_PGDOWN)) key_hold_on();      /* V200HOLD */
-            sel = n;
-        }
-        if((k == K_OK || k == K_EXE) && ln[sel].kind >= 'a' && (uint8_t)(ln[sel].kind - 'a') < sizeof to) {
-            if(go(to[ln[sel].kind - 'a'])) { home = true; break; }
-            key_wait_release();
-        }
+        p.sheet = true;
+        p.casio = (int16_t)casio;
+        row = -1;
+        char const *const key = cudb_view_text(t, n, title, at, &p);
+        if(!key) break;
+        unsigned const k = strncmp(key, "open:", 5) ? 99 : (unsigned)(key[5] - 'a');
+        home = !strcmp(key, "HOME") || (!strcmp(key, "find") && find_here()) || (k < sizeof to / sizeof *to && go(to[k]));
+        key_wait_release();
     }
-    page_free();
-    sheet_free();
-    if(home) left_sheet = sheet;
+    if(home) { left_sheet = sheet; left_place = p; }
     return home;
 }
 
@@ -476,6 +286,7 @@ static int row(int y, int n, char const *const *s, int const *x, uint16_t const 
 
 static void circle_draw(void)
 {
+    FONT_PLACE(FP_FORM);              /* (answers and a drawing, no notes) */
     os_clear();
     db_status("Unit Circle");
     /* the axes, the circle, the CAST letters (this quadrant's lit) */
@@ -608,6 +419,7 @@ static bool circle_run(void)
 
 static void table_draw(void)
 {
+    FONT_PLACE(FP_FORM);
     os_clear();
     db_status("Exact Values");
     static char const *const head[5] = { "0" DEG, "30" DEG, "45" DEG, "60" DEG, "90" DEG };
@@ -660,6 +472,7 @@ static bool table_run(void)
 
 //--- The statistical tables (V110EDEXCEL: Edexcel prints them in its booklet) -----------------
 
+#include "sheet_tables.h"         /* the printed ones, cgos/sheets: here, as HOME's search has no use for them */
 static char const *const stat_names[4] = { "Binomial Cumulative", "Percentage Points", "Correlation (PMCC)", "Random Numbers" };
 static uint8_t const bn[] = { 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50 };     /* the booklet's n */
 #define NBN (int)sizeof bn
@@ -683,35 +496,36 @@ static int bin_rows(int n)
 static void col_of(char const *s, int c, char *out)
 {
     for(; c > 0 && *s; s++) c -= *s == '\t';
-    int n = (int)strcspn(s, "\t");
+    int n = (int)strcspn(s, "\t\n");
     memcpy(out, s, n);
     out[n] = 0;
 }
 
 static bool stat_open(int t)
 {
+    FONT_PLACE(FP_FORM);
     int ni = 5, half = 0, tp = 0;           /* (n = 10 first) */
-    char const *s = t ? sheet_get(3 + t) : NULL;
+    char const *s = t ? sheet_tables[t - 1] : NULL;
     char const *rows[40];
     int nr = 0;
-    if(t) for(; *s && nr < 40; s += strlen(s) + 1) rows[nr++] = s;
+    for(; s && *s && nr < 40; s++) { rows[nr++] = s; s = strchr(s, '\n'); if(!s) break; }
     key_wait_release();
     bool home = false;
     while(1) {
         int n = bn[ni], tot = t == 0 ? bin_rows(n) : t == 3 ? nr : nr - 1;
-        int y0 = t == 3 ? 50 : 92, pitch = 20, vis = (FR_H - y0) / pitch, cols = t == 1 ? 4 : t == 3 ? 20 : 6;
+        int y0 = t == 3 ? 28 : 70, pitch = 20, vis = (FR_H - y0) / pitch, cols = t == 1 ? 4 : t == 3 ? 20 : 6;
         int most = tot > vis ? tot - vis : 0;
         if(tp > most) tp = most;
         os_clear();
-        db_title(stat_names[t]);
+        db_status(stat_names[t]);
         char b[80];
         if(t < 3) {
             if(t) strcpy(b, t == 1 ? "Normal: P(Z>z)=p, where Z~N(0, 1)" : "Critical values: level, one-tailed test");
             else sprintf(b, "P(X" LE "x), where X~B(%d, p)", n);
-            os_text(FR_X + 8, FR_Y + 50, OSF_MENU, OS_BLACK, b);
+            os_text(FR_X + 8, FR_Y + 28, OSF_MENU, OS_BLACK, b);
             if(!t) {
                 char const *h = "LEFT/RIGHT: p, n";
-                os_text(FR_X + FR_W - 10 - os_text_width(OSF_MENU, h), FR_Y + 50, OSF_MENU, 0x8410, h);
+                os_text(FR_X + FR_W - 10 - os_text_width(OSF_MENU, h), FR_Y + 28, OSF_MENU, 0x8410, h);
             }
         }
         for(int r = t == 3 ? 0 : -1; r + tp < tot && (r < 0 || page_row(y0 + pitch * r, pitch, y0, TO_PAGE)); r++, page_row_end()) for(int c = 0; c < cols; c++) {
@@ -723,7 +537,7 @@ static bool stat_open(int t)
             /* (the columns end at the same x: numbers of one length) */
             int xr = t == 3 ? 21 + 37 * (c / 2) + 17 * (c & 1) : t == 1 ? 80 + 84 * c : 36 + 64 * c;
             osfont_t f = t == 1 ? OSF_MENU : OSF_NARROW;     /* (six columns, or twenty) */
-            os_text(FR_X + at_mid_x(xr) - os_text_width(f, b), FR_Y + (r < 0 ? 71 : y0 + pitch * r), f, r < 0 ? 0x001f : OS_BLACK, b);
+            os_text(FR_X + at_mid_x(xr) - os_text_width(f, b), FR_Y + (r < 0 ? 49 : y0 + pitch * r), f, r < 0 ? 0x001f : OS_BLACK, b);
         }
         if(most) {                              /* the scrollbar, as page_draw's */
             int track = FR_H - y0 - 2, len = track * vis / tot, t0 = y0 + (track - len) * tp / most, x = FR_X + LIST_SB_X;
@@ -745,7 +559,6 @@ static bool stat_open(int t)
             half = i & 1;
         }
     }
-    if(t) sheet_free();
     return home;
 }
 
@@ -776,6 +589,10 @@ static bool list_run(char const *title, char const *const *names, int n, bool (*
 {
     int at = list_at, top = 0;
     list_at = 0;
+    if(db_resume && names == learn_words && left_sheet >= 0) {     /* (HOME left one of its pages: back there) */
+        at = left_sheet == SH_WORDS;
+        if(open(at)) return true;
+    }
     db_resume = false;
     while(1) {
         run_names = names;

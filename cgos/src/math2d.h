@@ -35,7 +35,9 @@ enum { ND_BAR, ND_DOT, ND_DOTS, ND_LINE, ND_SUB, ND_LIM, ND_DET,       /* a line
 extern int m2_tex_size;                 /* V210TEX: -1: off. Else maths is TeX's (tex.h), of this size: readtext.h's rt_maths() says which. A page that is read has it on while
                                            it is laid out and drawn, nothing else ever: M2_TEX() */
 extern bool m2_tex_bold;                /* Bold Maths */
-extern bool m2_tex_dot;                 /* V210TEXIN: the times sign as a dot in what is only shown too: a Working, while TeX Typing is on (a typed line has it anyway) */
+extern bool m2_tex_dot;                 /* V210TEXIN: the times sign as a dot in what is only shown too: a Working, while Typing is LaTeX (a typed line has it anyway) */
+bool m2_smooth(void);                   /* V210FONTS (readtext.c): the maths of this place is in smooth letters, and they are open */
+int m2_smooth_x(uint16_t code);         /* a smooth letter's ink from its (large) cell's left: over the middle of Casio's */
 void m2_char(int x, int y, uint16_t code, int small, uint16_t color);       /* one of Casio's, its cell's top left at x, y (frame) */
 /* until the block it is in ends, whichever way that is left */
 static inline void m2_tex_back(int *was) { m2_tex_size = *was; }
@@ -93,6 +95,7 @@ void m2_insert_frac(cursor_t *c);
 void m2_insert_capture(cursor_t *c, int kind);
 /* A copy of src's items at the cursor */
 void m2_insert_expr(cursor_t *c, expr_t const *src);
+void m2_move_expr(expr_t *e, expr_t *src);       /* what src holds goes to the end of e: no copy, src is empty then */
 void m2_insert_sqrt(cursor_t *c);
 void m2_insert_pow(cursor_t *c, char const *exp);         /* exp NULL: empty */
 #ifdef M2_HOST
@@ -195,6 +198,12 @@ void m2_to_shown(expr_t const *e, char *out, int size);
 void m2_to_label(expr_t const *e, char *out, int size);     /* V1GRAPH: m2_to_shown with a fraction as a graph label writes it (1⌟x) */
 void m2_to_os(expr_t const *e, char *out, int size);       /* V110DYNA: as Dyna Graph writes it */
 int m2_shown_letter(int c);
+void m2_typed_size(expr_t *e, bool small);      /* V210FONTS: Typing Size: all of it in the small size, or as it is typed; quick when it is so already */
+extern bool m2_small_mid, m2_small_line;
+static inline void m2_small_back(uint8_t *was) { m2_small_mid = *was & 1; m2_small_line = *was >> 1; }
+/* ... its fractions on the middle of its letters, one in another too, until the block ends */
+#define M2_SMALL_LINE(on) uint8_t m2_small_was __attribute__((cleanup(m2_small_back), unused)) = (uint8_t)(m2_small_mid | m2_small_line << 1); \
+    if(on) m2_small_mid = m2_small_line = true
 void m2_set_small(expr_t *e);                   /* UX4: all of it in the small size */
 /* NOV0FIX1: set while a CG+ setup field drawn wholly small is measured or drawn: its own
    fractions sit with the bar at the middle of the line (not an exponent's, as Casio) */

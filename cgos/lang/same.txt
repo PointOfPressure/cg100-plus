@@ -105,6 +105,7 @@ $x^(2)+Kx+{@1*@1}=0$ has equal roots. Find both values of k
 * SHELL Initialized *
 +%dd
 +T cos θ
++maths
 , so the sign turns round
 ,theta
 -P sin θ
@@ -162,6 +163,8 @@ $x^(2)+Kx+{@1*@1}=0$ has equal roots. Find both values of k
 =cos %s×(cos %s-1)÷h-sin %s×sin %s÷h
 =sin %s×(cos %s-1)÷h+cos %s×sin %s÷h
 ?r?theta
+@Change the Subject
+@nth Term of a Sequence
 A (%0 kg, %2 m/s) hits B (%1 kg, %3 m/s, the same way) on a line. e = %6. Find the velocity of B after it, to 3 significant figures
 A after: v
 A and B: %s, P(%s)=%s
@@ -225,6 +228,7 @@ Angle θ
 Angle=%s
 Angle=%s°
 Angular speed = v÷r = ⑥0
+Annu
 Another term: n
 Any order: %s
 ApabC
@@ -270,6 +274,7 @@ Before: u = \x070, u.w = ⑥0
 Behind, m₂: T−%s=%sa
 Behind, m₂: −%s=%sa
 Best fit: %s
+Bgn→
 Bi
 Bias = E(M)-⑥0 = ⑥1
 Bias = E(T)-⑥0 = ⑥1
@@ -308,6 +313,7 @@ Check: %s %s %s = %s
 Check: %s × %s = %s
 Check: %s×%s + %s×(%s) = %s
 Chord = ⑥0
+Cmol\xe5\xca
 Code: 0 to 65535
 Colours = 2^%s = %s
 Colours: 2^%s = %s
@@ -550,9 +556,11 @@ J K⁻¹ mol⁻¹
 J mol⁻¹
 J/(mol K)
 J/mol
+Jmol\xe5\xcaK\xe5\xca
 Keys: whole numbers
 Kin1009
 LMNOPQRSTUVWXYZabcdefghijkl
+Lant
 Large Data Set
 Least Var(X)=0
 Least |z| = ⑥0-⑥1 = ⑥2
@@ -739,6 +747,7 @@ RSS = Syy(1-r²) = %s(1-%s²) = %s
 RSS = Syy(1-r²): r² = 1-%s÷%s = %s
 RSS = Syy-Sxy²÷Sxx = %s-%s²÷%s = %s
 Rad
+Rad Norm1 Real
 Radius = ⑥0
 Range: %s
 Range: %s to %s
@@ -788,11 +797,13 @@ Sampling: Stratified
 Sampling: Systematic
 Scale 1 : n, n is
 Screen Receiver (Beta)
+Searches
 Segment = ⑥0 - ⑥1
 Segment = ⑥0 - ⑥1 = ⑥2
 Segment=%s
 Segment=(1/2)r²(θ-sin θ)
 Selftest %d\n
+Sem
 Server boost
 Shorten one by: a number
 Show: %s
@@ -1013,6 +1024,9 @@ X is Poisson with mean %0. Find P(X = %6) to 3 significant figures
 X is binomial with n = %0 and p = %1. Find P(X = %2) to 3 significant figures
 X is binomial with n = %0 and p = %1. Find P(X≤%3) to 3 significant figures
 X.=#1;N=[300..600:50];L=[470..690:20];?'Highest order'
+X=H+Acos(T)\nY=K+Bsin(T)
+X=H+Btan(T), Y=K+[A
+X=H+Rcos(T)\nY=K+Rsin(T)
 Xst
 X~Geo(%s): %s×P(X=x)
 Year 1=%s×[%s
@@ -1091,6 +1105,7 @@ cos ⑥0θ = ⑥1
 cos(%s+%s)=cos %s cos %s-sin %s sin %s
 cos(-⑥0) = cos ⑥0, sin(-⑥0) = -sin ⑥0
 cos(A+B) = cos A cos B-sin A sin B
+cos(T)], Y=K+Btan(T)
 cos(⑥0) = 1-2sin²(⑥1)
 cos(⑥0) = 2cos²(⑥1)-1
 cos(⑥0+⑥1) = cos ⑥0 cos ⑥1 - sin ⑥0 sin ⑥1
@@ -1201,6 +1216,7 @@ kg mol⁻¹
 km s⁻¹ Mpc⁻¹
 kw ionic product water neutral ph temperature
 lbf/in²
+lim
 lndxdydtdudvdrdwdzdVdUdTdhdsdAdnabacbcadcduvxykxmxnxaxbxpqrspxqxnpnqMgfxfytitjarktmgmvmagtutatrkqyrxsypyReIm
 log
 log b=(log y2-log y1)/(x2-x1), b
@@ -1233,6 +1249,7 @@ mol dm⁻³
 mol dm⁻³ s⁻¹
 mol kg⁻¹
 mol/dm³
+mol\xe5\xca
 mol² dm⁻⁶
 mol⁻² dm⁶ s⁻¹
 mol⁻¹
@@ -1240,6 +1257,7 @@ mol⁻¹ dm³ s⁻¹
 moment inertia point masses sum axis
 msnMSN
 m³/mol
+m³mol\xe5\xca
 n = Σf = %s, Σfx = %s, Σfx² = %s
 n > log(1-t)/log(1-p)
 n log ⑥1 = log ⑥3
@@ -1318,6 +1336,7 @@ sin 2θ=⑥0
 sin 2⑥0 = 2sin ⑥0 cos ⑥0
 sin A = √(1−cos²A) = ⑥0
 sin t
+sin x=\\a
 sin y
 sin α = ⑥0
 sin θ
@@ -1340,6 +1359,7 @@ sinh 2x = 2 sinh x cosh x
 sinh x
 sinh x = ⑥0
 sinh y
+sinh, cosh, tanh
 sinh² = cosh²-1
 sinh²x = cosh²x-1
 sinh²y = cosh²y-1 = x²-1
@@ -1472,7 +1492,10 @@ zLow
 μmol m⁻² s⁻¹
 μ≥tan θ
 π rad
+π√ (Standard) \xe6\x94 Decimal
 ω² ≤ g tan α÷r = ⑥0
+→End
+→Fin
 ∫udv=uv-∫vdu
 ①1②cosh x③
 ①sinh x②cosh x③
@@ -1496,7 +1519,3 @@ zLow
 ⑥0tan²α-⑥1tan α+⑥2 = 0
 ⑥0×⑥1 cos α = ⑥2
 ⑥3×cos %s×⑥4
-@Change the Subject
-@nth Term of a Sequence
-sinh, cosh, tanh
-Searches

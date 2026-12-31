@@ -67,7 +67,11 @@ void giac_file_again(void);                             /* it may have come: loo
 bool giac_file_there(void);                             /* giac's file (giac_run.h) is there: part_there_ of the part that runs in place */
 /* V200REAL: for memroom.c (a malloc that would fail does the same by itself) and for the error log */
 bool parts_close_one(void);                             /* the one used least recently that nothing runs in; false: there is none */
-bool parts_make_hole(uint32_t size);                     /* V210PERF: the fewest of them, so that so much is free in one piece; false: it can't be */
+bool parts_close_idle(bool all);                         /* V210ANIMMEM: ... but nothing that the screen or a script keeps; all: also what the last few keys used */
+bool parts_make_hole(uint32_t size, bool all);                     /* V210PERF: the fewest of them, so that so much is free in one piece; false: it can't be */
+void parts_key(void);                                    /* V210ANIMMEM: a key (keywait.c) */
+uint32_t parts_keys(void);                               /* how many so far */
+void part_touch_(late_t const *p);                       /* an open part is used again */
 bool parts_spare(uint32_t size);                         /* that much is free, or would be */
 uint32_t parts_idle(uint32_t enough);                    /* the bytes that would free (counted no further than enough) */
 int parts_missed(char *t, int size);                    /* V200SELFTEST: asked for since the start and not there: how many, their titles */
@@ -92,6 +96,7 @@ static inline void *part_malloc(size_t size)
 #define PART_READY(name, behind) ({ extern late_t const late_##name; part_ready_(&late_##name, #name, behind); })
 #define PART_THERE(name) ({ extern late_t const late_##name; part_there_(&late_##name, #name); })
 #define PART_QUIET(name) ({ extern late_t const late_##name; part_quiet_(&late_##name, #name); })
+#define PART_TOUCH(name) ({ extern late_t const late_##name; part_touch_(&late_##name); })
 #define PART_STATE(name) ({ extern late_t const late_##name; part_state_(&late_##name, #name); })
 #define PART_WHY(name) part_why(PART_STATE(name))
 #else
@@ -103,6 +108,7 @@ static inline void *part_malloc(size_t size)
 #define PART_READY(name, behind) part_ready_(NULL, #name, behind)
 #define PART_THERE(name) part_there_(NULL, #name)
 #define PART_QUIET(name) (part_open_(NULL, #name) == PART_OK)
+#define PART_TOUCH(name) part_touch_(NULL)
 #define PART_STATE(name) part_open_(NULL, #name)
 #define PART_WHY(name) part_why(PART_STATE(name))
 #endif

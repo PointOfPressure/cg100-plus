@@ -12,6 +12,7 @@
    Window and Line Color (Black .. Yellow; a pick goes back to Tools). The pictures and the
    forms' text are cut from the OS (tools/cutconic.py) and inflated while the app is open. */
 #include "apps.h"
+#include "readtext.h"
 #include "conic.h"
 #include "gt.h"
 #include "settings.h"
@@ -98,6 +99,34 @@ void conic_mask(int m, int dx, int dy, uint16_t c)
     }
 }
 
+/* V210FONTS: the 22 equations (CM_LT00 on) in smooth letters; two lines have a \n. gap: from the row to each of two lines */
+static void equation(int m, int x, int y, int gap, uint16_t c)
+{
+#define SQ "\xE5\xC2"
+#define TH "\xE6\x47"
+    static char const *const eq[22] = { "X=A(Y-K)" SQ "+H", "X=AY" SQ "+BY+C", "Y=A(X-H)" SQ "+K", "Y=AX" SQ "+BX+C", "(X-H)" SQ "+(Y-K)" SQ "=R" SQ, "AX" SQ "+AY" SQ "+BX+CY+D=0",
+        "[(X-H)" SQ "|A" SQ "]+[(Y-K)" SQ "|B" SQ "]=1", "[(X-H)" SQ "|A" SQ "]-[(Y-K)" SQ "|B" SQ "]=1", "[(Y-K)" SQ "|A" SQ "]-[(X-H)" SQ "|B" SQ "]=1",
+        "R=[EP|1-Ecos(" TH ")]", "R=[EP|1+Ecos(" TH ")]", "R=[EP|1-Esin(" TH ")]", "R=[EP|1+Esin(" TH ")]", "R=2Acos(" TH ")", "R=2Asin(" TH ")", "A" SQ "=B" SQ "+R" SQ "-2BRcos(" TH "-C)",
+        "X=H+AT" SQ "\nY=K+T", "X=H+T\nY=K+AT" SQ, "X=H+Rcos(T)\nY=K+Rsin(T)", "X=H+Acos(T)\nY=K+Bsin(T)", "X=H+[A|cos(T)], Y=K+Btan(T)", "X=H+Btan(T), Y=K+[A|cos(T)]" };
+    char const *s = eq[m - CM_LT00], *b = strchr(s, '\n');
+    if(!b) { rt_formula(FR_X + x, FR_Y + y, c, s); return; }
+    char a[24];
+    memcpy(a, s, b - s);
+    a[b - s] = 0;
+    rt_formula(FR_X + x, FR_Y + y - gap, c, a);
+    rt_formula(FR_X + x, FR_Y + y + gap, c, b + 1);
+}
+/* ... of a form over its graph, on a white shadow as Casio's; false: they aren't smooth */
+bool conic_label(int form, uint16_t c)
+{
+    if(!rt_words(OSF_MENU)) return false;
+    bool const low = conic_label_of[form] != 255;
+    int const x = low ? 2 : 3, y = low ? 39 : 27;
+    equation(conic_text_of[form], x + 1, y + 1, 11, OS_WHITE);
+    equation(conic_text_of[form], x, y, 11, c);
+    return true;
+}
+
 void conic_mask_shadow(int m, int dx, int dy)
 {
     if(!art) return;
@@ -153,12 +182,13 @@ void conic_tabs(int lit)
         if(y == FR_H - 1) for(int x = 0; x < FR_W; x++) if(r[x] == OS_WHITE && r[x - DWIDTH] == OS_BLACK) r[x] = OS_BLACK;     /* (the last row, as os_strip) */
     }
     static char const *const name[4][2] = { { "Type", "Equation" }, { "Equation", "Setup" }, { "Setup", "Graph" }, { "Setup", "Graph" } };
-    if(lang_cur) tab_words(lit == 3, name[lit & 3][0], name[lit & 3][1]);
+    if(lang_cur || rt_words(OSF_MENU)) tab_words(lit == 3, name[lit & 3][0], name[lit & 3][1]);
 }
 
 /* V110DYNA: a two-tab bar in the same shapes (0: the first tab, no arrow at its left), other names on it */
 void conic_tabs2(int lit, char const *a, char const *b)
 {
+    FONT_PLACE(FP_MENU);
     conic_tabs(lit);
     if(a) tab_words(0, a, b);
 }
@@ -167,7 +197,7 @@ void conic_tabs2(int lit, char const *a, char const *b)
 void conic_pill(int x, int y, int w, char const *t, bool lit)
 {
     static uint8_t const in[12] = { 8, 6, 4, 3, 2, 2, 1, 1, 0, 0, 0, 0 };
-    if(lang_cur) {          /* V200LANG: as wide as its word; a button at the right ends where it did */
+    if(lang_cur || rt_words(OSF_MENU)) {          /* V200LANG: as wide as its word; a button at the right ends where it did */
         int more = os_text_width(OSF_MENU, t) + 20 - w;
         if(x > 100) x -= more;
         w += more;
@@ -182,6 +212,7 @@ void conic_pill(int x, int y, int w, char const *t, bool lit)
 /* the status bar (measured: Graph&Table's without its list mark) */
 void conic_status(void)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_status_list);
     bar(168, 1, 198, 21, OS_BLACK);
 }
@@ -223,7 +254,8 @@ static void draw_list(void)
         }
         else {
             int f = conic_type_first(ctype) + i;
-            conic_mask(conic_text_of[f], MENU_DX, y, fg);
+            if(rt_words(OSF_MENU)) equation(conic_text_of[f], 18 + MENU_DX, y + 15, 12, fg);
+            else conic_mask(conic_text_of[f], MENU_DX, y, fg);
             cell(conic_icon_of[f][s], at_right(304), y);
         }
     }
@@ -315,7 +347,11 @@ static void header(int f)
     uint16_t col = popup_colours[(head_colour >= 0 ? head_colour : conic_colour) % POPUP_COLOURS];
     conic_mask(CM_BOXK, 0, 0, OS_BLACK);
     conic_mask(CM_BOXB, 0, 0, col);
-    if(f == 5) conic_mask(CM_HDR05, 0, 0, OS_BLACK);
+    if(rt_words(OSF_MENU)) {
+        equation(conic_text_of[f], 40, f == 5 ? 27 : 37, 12, OS_BLACK);
+        if(f == 5) rt_formula(FR_X + 88, FR_Y + 47, OS_BLACK, "((B" SQ "+C" SQ "-4AD)>0)");
+    }
+    else if(f == 5) conic_mask(CM_HDR05, 0, 0, OS_BLACK);
     else conic_mask(conic_text_of[f], 22, 22, OS_BLACK);
     int h = conic_hicon_of[f];
     conic_mask(h, at_right(306) - 306, 0, OS_BLACK);
@@ -340,10 +376,14 @@ static void draw_setup(void)
         if(i == s_edit) conic_edit_draw(x, y);
         else conic_value_draw(conic_co[f][i], x, y, fg);
         int hm = conic_hint_of[f][i];
-        if(hm != 255 && i != s_edit) conic_mask(hm, at_right(241) - 241, y, fg);
+        static char const *const need[8] = { "(A\x11""0)", "(R>0)", "(A>0)", "(B>0)", "(E=1)", "(P\x11""0)", "(0<E<1)", "(E>1)" };
+        if(hm != 255 && i != s_edit) {
+            if(rt_words(OSF_MATH)) put(at_right(240), y, OSF_MATH, fg, need[hm - CM_HN0]);
+            else conic_mask(hm, at_right(241) - 241, y, fg);
+        }
         if(lit) conic_mask(CM_PENCIL, at_right(362) - 362, y - 72, OS_WHITE);
     }
-    if(lang_cur) conic_pill(at_right(290), ROW_Y(n), 89, "Execute", r == n && s_edit < 0);
+    if(lang_cur || rt_words(OSF_MENU)) conic_pill(at_right(290), ROW_Y(n), 89, "Execute", r == n && s_edit < 0);
     else conic_mask(r == n && s_edit < 0 ? CM_EXE1 : CM_EXE0, at_right(290) - 290, ROW_Y(n) - conic_masks[CM_EXE0].y, OS_BLACK);
     conic_tabs(2);
 }

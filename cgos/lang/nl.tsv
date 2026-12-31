@@ -2252,6 +2252,18 @@ Compare the numbers: %s, so %s	Vergelijk de getallen: %s, dus %s
 Compound angle formula	Somformule
 Differentiate from first principles	Differentieer met de definitie
 Differentiate both sides	Differentieer beide leden
+Fonts	Lettertypen
+Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.	Lettertypen: de letters van Casio of vloeiende letters, overal of per deel: menu's, bovenbalk, vraagpagina's, notities en uitwerking, invoer. In notities en Help veranderen + en - de grootte.
+Forms, answers, drawings	Formulieren, figuren
+Gas	Gas
+In parts: Display Settings, Fonts	Per deel: Weergave-inst.
+Liquid	Vloeistof
+Lists, titles and pop-ups	Lijsten, titels
+Menus	Menu's
+Notes and Working	Notities, uitwerking
+Question Pages	Vraagpagina's
+Typing Size	Invoergrootte
+Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.	Invoeren heeft daar ook LaTeX, en Invoergrootte: Klein laat meer van een som op het scherm passen.
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) hangt van y af: de kettingregel geeft 1/y keer dy/dx. Het andere lid gaat zoals altijd
 Differentiate implicitly	Differentieer impliciet
 Decides whether it slides first	Bepaalt of het eerst glijdt
@@ -14991,6 +15003,7 @@ Search a List (list)	Zoeken in lijst
 Search everywhere	Overal zoeken
 Search my files for %s	%s zoeken in mijn bestanden
 Search my files for this	Dit zoeken in mijn bestanden
+Search on HOME	Zoeken op HOME
 Searched 0 to 2π: for more use From, To	Gezocht van 0 tot 2π: voor meer Van, Tot
 Secant	Secans
 Second	Tweede
@@ -15392,9 +15405,6 @@ Smooth	Vloeiend
 Smooth Cursor	Vloeiende cursor
 Smooth Cursor is off	Vloeiende cursor staat uit
 Smooth Text	Vloeiende tekst
-Smooth Notes	Vloeiende notities
-Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Vloeiende notities: notities, uitkomsten in regels en deze hulp in vloeiende letters. Daar wijzigen + en - de grootte
-Smooth Text: menus, forms, bars and what is typed in smooth letters too	Vloeiende tekst: ook menu's, formulieren, balken en wat je typt in vloeiende letters
 Smooth pulley, peg or ring	Gladde katrol, pen of ring
 Smooth pulley, peg, ring	Gladde katrol, pen, ring
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Gladde bollen: de stoot is langs de lijn door de centra, dus alleen de %s-delen veranderen
@@ -21648,6 +21658,7 @@ mod: the number after mod	mod: het getal na mod
 moderately	matig
 modulus of elasticity	elasticiteitsmodulus
 molar volume	molair volume
+molar volume of ideal gas RT/p	molair volume van ideaal gas RT/p
 moles	mol
 moment about A is larger, so %s is larger.	gewicht om A is groter, dus %s is groter.
 more	meer
@@ -24202,7 +24213,27 @@ The formula for u(n) from u(n+1)	De formule voor u(n) uit u(n+1)
 What to know, topic by topic	Wat je moet weten, per onderwerp
 Motion, Speed	Beweging
 Equilibrium	Evenwicht
-TeX Typing	TeX-invoer
-TeX Typing (Experimental)	TeX-invoer (experimenteel)
 Typed maths looks like print.	Formules zien er gedrukt uit.
 × is shown as a dot.	× wordt een punt.
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Een normale variabele: een waarde, de kans, het gemiddelde of de standaardafwijking
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	De vraag geeft X ~ N(μ, \xe6\x6a\xc2) en vraagt een van de vier
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Bereken P(X < 120)
+The mean and the standard deviation from two probabilities	Het gemiddelde en de standaardafwijking uit twee kansen
+Both are unknown and two facts about X are given	Beide zijn onbekend en er zijn twee gegevens over X
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 en P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Een rij die elke keer evenveel stijgt of daalt, en de som
+The question says arithmetic, or common difference	De vraag zegt rekenkundig, of gemeenschappelijk verschil
+First term 5, difference 3: the sum of 20 terms	Eerste term 5, verschil 3: de som van 20 termen
+A sequence multiplied by the same number each time, and its sum	Een rij die elke keer met hetzelfde getal wordt vermenigvuldigd, en de som
+The question says geometric, or common ratio	De vraag zegt meetkundig, of gemeenschappelijke reden
+First term 8, ratio 0.5: the sum to infinity	Eerste term 8, reden 0.5: de som tot oneindig
+Arc length and sector area from a radius and an angle in radians	Booglengte en sectoroppervlakte uit een straal en een hoek in radialen
+A sector, an arc or a perimeter is asked about	Er wordt een sector, een boog of een omtrek gevraagd
+Radius 6, angle 1.2 radians: the arc and the area	Straal 6, hoek 1.2 radialen: de boog en de oppervlakte
+A drawing of the forces on one body	Een tekening van de krachten op één voorwerp
+Draw and label the forces, or a force diagram	Teken en benoem de krachten, of maak een krachtenschema
+A box pulled along a rough floor	Een kist die over een ruwe vloer wordt getrokken
+FORMAT: type the example	FORMAT: typ het voorbeeld
+Mass m	Massa m
+Angle of the slope	Hoek van de helling
+Later: System, Display Settings, Fonts	Later: Systeem, Scherm, Lettertypen

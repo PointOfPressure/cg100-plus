@@ -34,6 +34,8 @@
 #include "offstyle.h"
 #include "selftest.h"
 #include "readtext.h"
+#include "words.h"
+#include "lang.h"
 #include "lines.h"
 #include <stdlib.h>
 #include <stdio.h>
@@ -188,7 +190,7 @@ static void draw_backlight(int level)
     drect(FR_X, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     assets_unpack_img(&img_bl_a);
     dimage(FR_X, FR_Y, &img_bl_a);
-    if(lang_cur) {                      /* V200LANG: the page's two lines are in the picture */
+    if(lang_cur || rt_words(OSF_MATH)) {                      /* V200LANG: the page's two lines are in the picture */
         drect(FR_X, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 72, OS_WHITE);
         os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "Display Settings");
         os_text(FR_X + 18, FR_Y + 48, OSF_MATH, OS_BLACK, "Backlight Level");
@@ -1190,7 +1192,7 @@ static os_next_t reset_page(void)
    popup (Theme: the picker). */
 enum { CK_PAGE, CK_LINE, CK_TOG, CK_LIST, CK_THEME, CK_FULL, CK_OFF };
 /* PG_POWER: Power Properties draws its own rows (above): these two are here for the tour. PG_TOUR + g: the tour's group g */
-enum { PG_DISPLAY, PG_CG, PG_OFF, PG_CURSOR, PG_POWER, PG_KEYS, PG_TOUR };
+enum { PG_DISPLAY, PG_CG, PG_OFF, PG_CURSOR, PG_POWER, PG_KEYS, PG_FONTS, PG_TOUR };
 /* V200ONB: the welcome tour's last page (onboard.c) opens these same rows in groups: tour is TG(group, place in it), hint its line there.
    A row without: tests/v200onbtest.py has the reason, and fails when a new setting is in neither */
 enum { TG_LOOK, TG_MOVE, TG_CURSOR, TG_READ, TG_EXTRA };
@@ -1205,9 +1207,15 @@ static cgrow_t const cg_all[] = {
     { "Start-up", PG_DISPLAY, CK_LIST, SI_STARTANIM, TG(TG_LOOK, 4), "What you see when it switches on" },          /* V200ANIM */
     /* V110FILES: bigger letters in lists and menus (popup.c), graph colours apart for colour-blind eyes (theme.c) */
     { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT, TG(TG_READ, 4), "Lists in these letters" },
-    { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHALL, 0, NULL },       /* V210FORMLOOK (readtext.h, rt_all) */
-    { "Smooth Notes", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT, TG(TG_READ, 3), "Notes in these letters" },       /* V200FONT (readtext.h) */
-    { "Bold Maths", PG_DISPLAY, CK_TOG, SI_BOLDMATHS, 0, NULL },         /* V210TEX (tex.h): beside Smooth Text; also in a note's TOOLS */
+    { "Fonts", PG_DISPLAY, CK_OFF, CG_FONTS, TG(TG_READ, 3), "In parts: Display Settings, Fonts" },       /* V210FONTS: a page of its own; in the tour its first row */
+    { "All", PG_FONTS, CK_LIST, CG_FONTS, 0, NULL },
+    { "Menus", PG_FONTS, CK_LIST, SI_SMOOTHALL, 0, "Lists, titles and pop-ups" },
+    { "Top Bar", PG_FONTS, CK_LIST, SI_FONTBAR, 0, NULL },
+    { "Question Pages", PG_FONTS, CK_LIST, SI_FONTFORM, 0, "Forms, answers, drawings" },
+    { "Notes and Working", PG_FONTS, CK_LIST, SI_SMOOTHTEXT, 0, "Notes in these letters" },       /* V200FONT (readtext.h) */
+    { "Typing", PG_FONTS, CK_LIST, SI_TEXTYPE, 0, NULL },         /* V210TEXIN (readtext.h, rt_typing) */
+    { "Typing Size", PG_FONTS, CK_LIST, SI_TYPESIZE, 0, NULL },
+    { "Bold Maths", PG_DISPLAY, CK_TOG, SI_BOLDMATHS, 0, NULL },         /* V210TEX (tex.h): beside Fonts; also in a note's TOOLS */
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL, TG(TG_READ, 5), "Graphs in these colours" },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES, TG(TG_EXTRA, 3), "Curves drawn like this" },           /* V200SMOOTH (lines.h) */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND, TG(TG_LOOK, 5), "The screen behind an open menu" },         /* V200DIM (theme.h) */
@@ -1236,15 +1244,15 @@ static cgrow_t const cg_all[] = {
     { "Power Mode", PG_POWER, CK_LIST, SI_POWERMODE, TG(TG_EXTRA, 4), "Fast: quicker answers, more battery use" },
     { "Start in CG100+", PG_POWER, CK_TOG, SI_BOOTSTART, TG(TG_EXTRA, 5), "The calculator switches on in CG100+" },
     { "CAS (Experimental)", PG_CG, CK_TOG, SI_CASHOME, 0, NULL },        /* V210CAS (cw_doc.c) */
-    { "TeX Typing (Experimental)", PG_CG, CK_TOG, SI_TEXTYPE, 0, NULL },     /* V210TEXIN (readtext.h, rt_typing) */
     { "Notes on HOME", PG_CG, CK_TOG, SI_NOTESHOME, 0, NULL },           /* V210NOTES (home.c): only with notes on the calculator */
     { "TOOLS Hints", PG_CG, CK_LIST, SI_TOOLHINT, 0, NULL },             /* V210HINT */
+    { "Search on HOME", PG_CG, CK_LIST, SI_SEARCHHOME, 0, NULL },        /* V210SEARCHICON (home.c) */
     { "Level", PG_CG, CK_LIST, SI_LEVEL, 0, NULL },
     { NULL, PG_CG, CK_LINE, 0, 0, NULL },        /* what Advanced adds (advanced.c): only when it adds something */
 };
 #define CG_ALL (int)(sizeof cg_all / sizeof *cg_all)
-/* V210TEXIN: a name that would run into its switch in the rows' letters: in the menu's */
-static bool cg_narrow(cgrow_t const *r) { return r->item == SI_TEXTYPE && r->kind == CK_TOG && 8 + os_text_width(OSF_MATH, r->name) > 336; }
+/* V210FONTS: that page's rows are in the menu's letters and lower: seven, and what the lit one looks like under them */
+static bool cg_narrow(cgrow_t const *r) { return r->page == PG_FONTS; }
 #ifdef M2_HOST
 /* (SIM_FITALL, tests/v200langtexttest.py: a row's name against its switch or its chevron, in the language on show) */
 void cg_fit_all(void)
@@ -1257,7 +1265,7 @@ void cg_fit_all(void)
     }
 }
 #endif
-static char const *const cg_titles[] = { "Display Settings", "CG100+", "Power-off", "Cursor", "", "Shortcut Keys",
+static char const *const cg_titles[] = { "Display Settings", "CG100+", "Power-off", "Cursor", "", "Shortcut Keys", "Fonts",
     "Look", "Movement", "Cursor", "Typing and Reading", "Extras" };
 _Static_assert(sizeof cg_titles / sizeof *cg_titles == PG_TOUR + SYS_TOUR_GROUPS, "a title for each group");
 static int cg_pg;
@@ -1289,6 +1297,8 @@ static char const *choice_name(int item, int v, char const *name)
     if(item == SI_STARTANIM && v == SU_NONE) return "Your Screen (no animation)";
     return name;
 }
+static char const *const font_names[3] = { "Casio", "Smooth", "Mixed" }, *const typing_names[3] = { "Casio", "LaTeX", "Smooth" }, *const size_names[2] = { LANG_ID(474, "Normal"), "Small" };
+static uint8_t const typing_order[] = { 0, 2, 1 };
 static char const *const tools_names[2] = { "Add-in Menu", "CG100+" };
 static char const *const inkey_names[3] = { "Off", "CATALOG", "VARIABLE" };
 static char const *const outkey_names[3] = { "Off", "SHIFT HOME", "ALPHA HOME" };
@@ -1299,6 +1309,8 @@ static cglist_t const cg_lists[] = {
     { SI_STARTANIM, SU_COUNT, start_names, "Start-up Animation:" }, { SI_LEVEL, 2, level_names, "Level:" },
     { SI_LINES, 2, line_names, "Graph Lines:" },
     { SI_CARET, CARET_SPEEDS, caret_names, "Smooth Cursor:" }, { SI_CARETBLINK, BLINK_COUNT, blink_names, "Blink:" }, { SI_CARETSHAPE, SHAPE_COUNT, shape_names, "Shape:" },
+    { CG_FONTS, 3, font_names, "All:" }, { SI_SMOOTHALL, 2, font_names, "Menus:" }, { SI_FONTBAR, 2, font_names, "Top Bar:" }, { SI_FONTFORM, 2, font_names, "Question Pages:" },
+    { SI_SMOOTHTEXT, 2, font_names, "Notes and Working:" }, { SI_TEXTYPE, 3, typing_names, "Typing:" }, { SI_TYPESIZE, 2, size_names, "Typing Size:" },
     { SI_BEHIND, BM_STYLES, behind_names, "Behind Menus:" }, { SI_TOPBAR, TB_LOOKS, bar_names, "Top Bar:" }, { SI_POWERMODE, 3, sys_pm_names, "Power Mode:" },
     { SI_TOOLSOPEN, 2, tools_names, "TOOLS on Casio's HOME opens:" }, { SI_INKEY, 3, inkey_names, "Extra key on Casio's HOME:" }, { SI_OUTKEY, 3, outkey_names, "Exit to Casio's HOME:" },
 };
@@ -1307,9 +1319,21 @@ static cglist_t const *cg_list(int item)
     for(unsigned i = 0; i < sizeof cg_lists / sizeof *cg_lists; i++) if(cg_lists[i].item == item) return &cg_lists[i];
     return &cg_lists[0];
 }
+/* V210FONTS: "All" is no setting: what the others have in common (2: they differ), and what sets them. LaTeX is typing's alone, its size stays */
+static int fonts_all(void)
+{
+    int const a = set_v[SI_SMOOTHALL] == 1;
+    return (set_v[SI_FONTBAR] == 1) == a && (set_v[SI_FONTFORM] == 1) == a && (set_v[SI_SMOOTHTEXT] == 1) == a && set_v[SI_TEXTYPE] == 2 * a ? a : 2;
+}
+static void fonts_set(int v)
+{
+    set_v[SI_SMOOTHALL] = set_v[SI_FONTBAR] = set_v[SI_FONTFORM] = set_v[SI_SMOOTHTEXT] = (uint8_t)v;
+    set_v[SI_TEXTYPE] = (uint8_t)(2 * v);
+}
 /* the choice's number shown now: what is done, not what was once saved (no name set: CG100+) */
 static int cg_now(int item)
 {
+    if(item == CG_FONTS) return fonts_all();
     int v = item == SI_OFFANIM ? off_style() : item == SI_OFFFX ? off_fx() : item == SI_LEVEL ? set_v[item] & 1 : set_v[item];
     if(item == SI_STARTANIM && v == SU_SAGE && !sage_on()) return SU_NONE;
     return v < cg_list(item)->n ? v : 0;
@@ -1422,13 +1446,6 @@ static void tour_foot(cgrow_t const *r)
     char const *s = r->hint;
     onb_group_keys();
     if(!s) return;
-    if(it == SI_SMOOTHTEXT) {
-        rt_page();
-        int const w = rt_text(x, y, c, TR(s), false);
-        if(rt_smooth()) rt_text(x + w, y, c, TR(" (size: + and -)"), false);
-        rt_sign();
-        return;
-    }
     if(it == SI_LARGETEXT && set_v[it]) { os_text(x, y, OSF_LARGE, c, s); return; }
     if(it == SI_MENUNUM && menu_nums()) { menu_number(169, 24, 0, false); os_text(FR_X + MENU_X, y + 3, OSF_MENU, c, s); return; }
     os_text(x, y + 3, OSF_MENU, c, s);
@@ -1467,9 +1484,70 @@ static void keys_say(int item, int y)
     if(b) os_text(FR_X + 8, y + 22, OSF_MENU, OS_BLACK, b);
 }
 
+/* V210FONTS: under the Fonts page's rows, what the lit one is about in the letters chosen for it */
+#define FONT_ROW 19         /* (so that LaTeX's example, a power and brackets, has its room under seven rows) */
+static void fonts_show(cgrow_t const *r, int y)
+{
+    int const x = 8, it = r->item;
+    drect(FR_X, FR_Y + y, FR_X + FR_W - 1, FR_Y + y, 0x8410);
+    y += 5;
+    bool const all = it == CG_FONTS;
+    if(all) os_text(FR_X + x, FR_Y + y, OSF_MENU, OS_BLACK, "Statistics");
+    if(it == SI_SMOOTHALL) os_text(FR_X + x, FR_Y + y + 3, OSF_MENU, OS_BLACK, r->hint);      /* (the large letters: the page's title) */
+    if(it == SI_FONTBAR) {
+        FONT_PLACE(FP_BAR);
+        drect(FR_X + x, FR_Y + y, FR_X + x + 200, FR_Y + y + 21, OS_BLACK);
+        os_text(FR_X + x + 8, FR_Y + y + 3, OSF_NARROW, OS_WHITE, "Rad Norm1 Real");
+    }
+    if(it == SI_FONTFORM) {
+        FONT_PLACE(FP_FORM);
+        int const x1 = wd_text(x, y + 1, WD_ROW, OS_BLACK, r->hint);
+        wd_raw(x1 + 16, y + 1, WD_GREY, 0x001f, "12.5 m/s");
+    }
+    if(it == SI_SMOOTHTEXT) {
+        rt_page();
+        rt_text(FR_X + x, FR_Y + y, OS_BLACK, TR(r->hint), false);
+    }
+    if(it == SI_TEXTYPE || it == SI_TYPESIZE || all) {
+        bool const small = set_v[SI_TYPESIZE] == 1;
+        static expr_t *ex[2];
+        expr_t *e = ex[small];
+        if(!e && (e = ex[small] = m2_new(NULL, 0, false))) {
+            cursor_t c = { e, 0 };
+            m2_insert_string(&c, "3");
+            m2_insert_char(&c, 0x90);
+            m2_insert_string(&c, "\xe5\xc2+");
+            m2_insert_string(&c, "sin(45)");
+            if(small) m2_set_small(e);
+        }
+        if(!e) return;
+        M2_TEX(rt_typing());
+        int w, up, down;
+        m2_measure(e, &w, &up, &down);
+        m2_draw(e, all ? FR_W - 12 - w : x, y + (small ? 2 : set_v[SI_TEXTYPE] == 1 ? 1 : -2), NULL);     /* (LaTeX's power is the tallest) */
+    }
+}
+
 static void draw_cg(void)
 {
     title(cg_titles[cg_pg]);
+    if(cg_pg == PG_FONTS) {
+        for(int i = 0, y = 46; i < cg_n; i++, y += FONT_ROW) {
+            cgrow_t const *r = cg_rows[i];
+            bool const hl = i == cg_sel;
+            uint16_t const fg = hl ? OS_WHITE : OS_BLACK;
+            if(hl) {
+                drect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + FONT_ROW - 1, OS_BLACK);
+                theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(false), FR_Y + y + FONT_ROW - 1);
+            }
+            char const *const v = cg_value(r);
+            os_text(FR_X + 8 + (i ? 12 : 0), FR_Y + y + 1, OSF_MENU, fg, r->name);
+            os_text(FR_X + at_right(352) - os_text_width(OSF_MENU, v), FR_Y + y + 1, OSF_MENU, fg, v);
+            chevron(y - 2, fg);
+        }
+        fonts_show(cg_rows[cg_sel], 46 + FONT_ROW * cg_n + 1);
+        return;
+    }
     for(int i = cg_top, y = 48; i < cg_n && page_row(y, 24, 48, TO_PAGE); i++, y += 24, page_row_end()) {
         cgrow_t const *r = cg_rows[i];
         bool hl = i == cg_sel;
@@ -1479,8 +1557,7 @@ static void draw_cg(void)
             drect(FR_X, FR_Y + y, FR_X + list_end(cg_n > VIS), FR_Y + y + 23, OS_BLACK);
             theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(cg_n > VIS), FR_Y + y + 23);
         }
-        if(cg_narrow(r)) os_text(FR_X + 8, FR_Y + y + 3, OSF_MENU, fg, r->name);
-        else os_text(FR_X + 8, FR_Y + y, OSF_MATH, fg, r->name);     /* (x 8: Display Settings' rows) */
+        os_text(FR_X + 8, FR_Y + y, OSF_MATH, fg, r->name);     /* (x 8: Display Settings' rows) */
         if(r->kind == CK_PAGE) { chevron(y, fg); continue; }
         if(r->kind == CK_TOG || r->kind == CK_FULL) {
             popup_toggle(at_right(344), y + 4, r->kind == CK_FULL ? full_wanted() : set_v[r->item] == 1, fg);
@@ -1591,7 +1668,7 @@ static os_next_t cg_page(int page, int item)
             continue;
         }
         cgrow_t const *r = cg_rows[cg_sel];
-        if(page >= PG_TOUR && r->item == SI_SMOOTHTEXT) rt_key(k);      /* V200ONB: as on the pages it is for */
+        if(r->item == SI_SMOOTHTEXT) rt_key(k);      /* V200ONB: [+] and [-], as on the pages it is for */
         if(k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         if(r->kind == CK_PAGE) {
             int const top = cg_top;
@@ -1609,13 +1686,11 @@ static os_next_t cg_page(int page, int item)
             if(r->item == SI_BOOTSTART && set_v[SI_BOOTSTART] != 1 && sys_start_no(draw_cg)) continue;      /* V103POWER: it stays Off */
             /* V201HOMEKEYS (Sayer, 26 Dec: "i can enable the CAS option but i dont actually have it"): it stays Off, and says why */
             if(r->item == SI_CASHOME && set_v[SI_CASHOME] != 1 && !PART_READY(casapp, draw_cg)) continue;
-            if(r->item == SI_TEXTYPE && set_v[SI_TEXTYPE] != 1 && !PART_READY(tex, draw_cg)) continue;      /* V210TEXIN: the same */
             if(r->kind == CK_FULL) link_full_toggle();
             else set_v[r->item] = set_v[r->item] != 1;
             if(r->item == SI_BOOTSTART) settings_files_later();     /* (and the start hook's entry) */
             else calc_save_settings();
-            if(r->item == SI_HELP || r->item == SI_SMOOTHTEXT) { int const top = cg_top; cg_rows_build(r->item); cg_top = top; cg_scroll(); }       /* (Open Help, Bold Maths come and go) */
-            if(r->item == SI_TEXTYPE && set_v[SI_TEXTYPE] == 1) { popup_tip = true; popup_message("Typed maths looks like print.", "\xa9 is shown as a dot.", draw_cg); }
+            if(r->item == SI_HELP) { int const top = cg_top; cg_rows_build(r->item); cg_top = top; cg_scroll(); }       /* (Open Help comes and goes) */
             if(r->item == SI_GRAPHCOL) theme_graph_colours();     /* V110FILES */
             if(r->item == SI_SELANIM) {                           /* V200HOMETILE (Animation Speed comes and goes with it) */
                 int top = cg_top;
@@ -1626,9 +1701,9 @@ static os_next_t cg_page(int page, int item)
             }
             continue;
         }
-        if(r->kind == CK_OFF) {             /* V200ANIM: its page; back here with this row lit */
+        if(r->kind == CK_OFF && !(r->item == CG_FONTS && page >= PG_TOUR)) {             /* (the tour: Fonts' first row) V200ANIM: its page; back here with this row lit */
             int top = cg_top, it = r->item;
-            if(cg_page(it == SI_CARET ? PG_CURSOR : PG_OFF, it) == GO_HOME) return GO_HOME;
+            if(cg_page(it == SI_CARET ? PG_CURSOR : it == CG_FONTS ? PG_FONTS : PG_OFF, it) == GO_HOME) return GO_HOME;
             cg_pg = page;
             cg_rows_build(it);
             cg_top = top;
@@ -1640,15 +1715,15 @@ static os_next_t cg_page(int page, int item)
         char const *names[8];
         uint8_t val[8];
         int n = 0, cur = 0;
-        for(int i = 0; i < (item == SI_OFFANIM ? (int)sizeof style_order : l->n); i++) {
-            int v = item == SI_OFFANIM ? style_order[i] : i;
+        for(int i = 0; i < (item == SI_OFFANIM ? (int)sizeof style_order : item == CG_FONTS ? 2 : l->n); i++) {      /* (Mixed is seen, not chosen) */
+            int v = item == SI_OFFANIM ? style_order[i] : item == SI_TEXTYPE ? typing_order[i] : i;
             if(item == SI_OFFANIM && v == ST_NAME && !off_name_set()) continue;
             if(item == SI_STARTANIM && v == SU_SAGE && !sage_on()) continue;     /* (GREATSAGE: its theme's own) */
             if(v == cg_now(item)) cur = n;
             names[n] = choice_name(item, v, l->names[v]);
             val[n++] = (uint8_t)v;
         }
-        int p = popup_choose_own(l->title, names, n, cur, cur, draw_cg);        /* V200UX: on the current one: OK OK to look changes nothing */
+        int p = popup_choose_own(l->title, names, n, item == CG_FONTS && fonts_all() == 2 ? -1 : cur, cur, draw_cg);        /* V200UX: on the current one: OK OK to look changes nothing */
         if(p < 0) continue;
         int v = val[p];
         /* Your Own: the file is looked at first; not right, it says so and nothing changes */
@@ -1661,6 +1736,16 @@ static os_next_t cg_page(int page, int item)
                                      : "Copy your animation, STARTUP.CGA, to the My files folder first.", "Your Screen needs no file.", draw_cg);
             else if(e) popup_message(own_error(e), file, draw_cg);
             if(e) continue;
+        }
+        if(item == CG_FONTS || cg_narrow(r)) {      /* V210FONTS: without the file of letters it stays as it is, and says why */
+            bool const tex = item == SI_TEXTYPE && v == 1;
+            if(item != SI_TYPESIZE && v && !(tex ? PART_READY(tex, draw_cg) : PART_READY(rfs, draw_cg))) continue;
+            if(v == cg_now(item)) continue;
+            if(item == CG_FONTS) fonts_set(v);
+            else set_v[item] = (uint8_t)v;
+            settings_files_later();
+            if(tex) { popup_tip = true; popup_message("Typed maths looks like print.", "\xa9 is shown as a dot.", draw_cg); }
+            continue;
         }
         if(v != set_v[item] || own) {
             set_v[item] = (uint8_t)v;
@@ -1716,6 +1801,7 @@ os_next_t sys_open(int page, int row)
     case SP_THEME:     return theme_page_at(row < 0 ? TP_PRIDE : row ? row - 1 : TP_NEW) ? GO_QUIT : GO_HOME;    /* (row: settings.c pride_open) */
     case SP_CURSOR:    return cg_page(PG_DISPLAY, SI_CARET);
     case SP_OFF:       return cg_page(PG_OFF, row);
+    case SP_FONTS:     return cg_page(PG_FONTS, row);
     case SP_DISPLAY:   if(row == SI_ANIMSPEED && !set_v[SI_MENUANIM]) row = SI_MENUANIM;      /* (no speed while there are none) */
                        return cg_page(row == SI_CARET || row == SI_CARETBLINK || row == SI_CARETSHAPE ? PG_CURSOR : PG_DISPLAY, row);
     case SP_CSV:       csv_att = false; return csv_page(row);

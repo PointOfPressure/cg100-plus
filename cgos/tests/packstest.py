@@ -60,7 +60,7 @@ RUNS = {
     'session': SESSION + AGAIN,
 }
 START = 450        # ms from the loader's EXE to the first key: HOME has just come up
-SIMENV = dict({k: v for k, v in os.environ.items() if not k.startswith('SIM_')}, SIM_HOMEQ='0', SIM_SEARCHES='0')       # (the tour's keys leave Question off HOME; V210FINDIT: a new CG100+ says which key searches)
+SIMENV = dict({k: v for k, v in os.environ.items() if not k.startswith('SIM_')}, SIM_HOMEQ='0')       # (the tour's keys leave Question off HOME)
 from PIL import Image, ImageChops
 def ppm(keys):
     """the simulator's picture (off and on show HOME as it was: HOME itself)"""
