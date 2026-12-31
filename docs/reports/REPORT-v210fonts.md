@@ -46,6 +46,11 @@ docs/ARCHITECTURE.md, "Whose letters", says how a new page joins in. `SIM_CASIOL
 - Fractions inside fractions sat too high in Small.
 - "Rectángulo" ran over its card in Geometry, "Supprimer" over the menu in the theme's preview, and the number in the periodic table over the dot of "No.".
 - [+] and [-] on the Notes row had stopped changing the size of the notes.
+- The page's example for LaTeX in Normal had lost its ² to save height: it is back, with room of its own (the picture above is new). Only the example lacked it: a typed x² always had its ².
+- The hint under Menus was cut at the edge in Casio's letters.
+- Unit Circle and Exact Values follow Question Pages, not Notes and Working: as new they look as before.
+- The search of the settings held 128 rows, two too few with the new ones: the last 3D Graph Settings were not found. It holds 144.
+- With the OLED theme and every app opened twice, a Python script found 850 KB instead of its megabyte: a 13 KB table of letter edges lay in the middle of the room. It lies apart now.
 
 ## Time and memory
 
@@ -63,6 +68,8 @@ From the key to the picture in the emulator, in ms:
 **The 5 % rule:** it holds for Casio's letters and for LaTeX: none of costtest's keys costs over 5 % more than before this job. It does not hold for Smooth against the old Smooth Text: all keys together cost 6 % more, and a page that was one picture (Equation, Num Ineq) up to 23 % more, because its words are written now. Drawing the letters was made faster twice for this; the rest is the letters themselves.
 
 **Memory:** 324 KB for all the letters in use, only while something is smooth; 1 MB in one piece is still free with every part installed. The core is 1.27 MB of its 2.
+
+Merged with the formula sheets in the notes' page, Search on HOME and the animations' memory: the letters on the screen now count as in use there too, so they aren't the first to be closed for an animation.
 
 ## What was run
 

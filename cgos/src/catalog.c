@@ -12,8 +12,8 @@
    their badge (1-9, 0, then A-Z: M to Z need ALPHA), and in All's letter list
    any letter key goes straight to that letter, with or without ALPHA. */
 #include "os.h"
+#include "words.h"
 #include "osfont.h"
-#include "memroom.h"
 #include "slide.h"
 #include "catalog.h"
 #include "coldstr.h"
@@ -53,6 +53,7 @@
 #include "notefind.h"        /* V200SUBJSEARCH: the words inside the pages */
 #include "notes.h"
 #include "keepscr.h"
+#include "memroom.h"
 #include "parts.h"
 #include "practise.h"        /* V210PRACT */
 #include <string.h>
@@ -101,9 +102,8 @@ static uint16_t char_code(char const *s)
 static int typed_len(int i, int *open)
 {
     char const *s = item_label(i);
-    int n = (int)strlen(s);
-    char const *note = strstr(s, " (");
-    if(note) n = (int)(note - s);
+    int n = 0;
+    while(s[n] && !(s[n] == ' ' && s[n + 1] == '(')) n++;       /* (a note isn't typed. Asked for every row at every letter of a search) */
     *open = 0;
     if(n > 1 && s[n - 1] == ')' && s[0] != '[')
         for(int k = 0; k < n; k += char_len(s + k))
@@ -1407,7 +1407,7 @@ static cat_screen_t const screens[] = {
 static bool screens_tables;                 /* (maths_board()->tables, set where a search starts: read for every row) */
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
 #define SETROW0 0xE000                      /* SET2: ... and SETROW0 + i for a setting (settings_search_*) */
-#define NSETROWS 128
+#define NSETROWS 144
 /* V110SEARCH: HOME's own rows (homesearch.h), listed only by HOME's search (catalog_home) */
 #define SOLVE0 0xD000                       /* V1SOLVE: found[] holds SOLVE0 + t for Solve a Question's type t */
 #define SCI0 0xB000                         /* + a subject's form (sci.h), or + SCISUB + a subject (subject.h), or + SCISUB + NSJ + one of Computer Science's tools */
@@ -3092,7 +3092,7 @@ static void sci_rows_same(void)             /* a part put there since: its rows 
     int now = cs_count();
     for(int s = 0; s < NSJ; s++) now = now << 1 | subject_there(s);
     if(now == was) return;
-    if(was < 0) has = mem_keep(sizeof *has);        /* (12 KB: between the parts it left Python no megabyte) */
+    if(was < 0) has = mem_keep(sizeof *has);       /* (V210ANIMMEM: it never goes. In the middle of the heap it left a script 800 KB of its megabyte) */
     was = now;
     if(!has) return;
     memset(has, 0, sizeof *has);
@@ -3907,6 +3907,34 @@ static void marked(int x, int y, char const *t, bool lit)
     }
 }
 static void marked_lit(int x, int y, char const *t) { marked(x, y, t, true); }
+/* V210LOOKALL (NEW_DAILY): the name in Casio's letters set close (or smooth, by Fonts > Menus), where it is grey at the right, if it has the room */
+static void daily_row(int x, int y, int room, int i, int item, int n, bool lit)
+{
+    FONT_PLACE(FP_MENU);
+    srow[i % POP_MAX_ROWS].i = -1;
+    search_text(i, item, n);                /* (row_all: all of it, translated, not yet cut) */
+    char name[sizeof row_all];
+    snprintf(name, sizeof name, "%s", *row_all ? row_all : search_text(i, item, n));
+    char *where = strstr(name, "  ");
+    if(where) { *where = 0; where += 2; }
+    int const fx = OS_X - FR_X + x, fy = OS_Y - FR_Y + y;
+    uint16_t const ink = lit ? OS_WHITE : OS_BLACK;
+    int w = wd_raw_width(WD_ROW, name);
+    if(w > room) {
+        size_t l = strlen(name);
+        char cut[sizeof name + 4];
+        do {
+            while(l && (name[l - 1] & 0xc0) == 0x80) l--;
+            if(l) l--;
+            memcpy(cut, name, l);
+            strcpy(cut + l, DOTS);
+        } while(l && wd_raw_width(WD_ROW, cut) > room);
+        wd_raw(fx, fy, WD_ROW, ink, cut);
+        return;
+    }
+    wd_raw(fx, fy, WD_ROW, ink, name);
+    if(where && w + 10 + wd_raw_width(WD_GREY, where) <= room) wd_right(fx + room - 1, fy + 1, WD_GREY, lit ? OS_WHITE : 0x8410, where);
+}
 /* row i of the list, k-th on show; its place is white */
 static uint16_t const *found_;              /* the list drawn */
 static void search_row(int i, int k, int item, int n, bool lit)
@@ -3932,6 +3960,7 @@ static void search_row(int i, int k, int item, int n, bool lit)
     }
     if(with_pic(item)) { qpic_draw(item - SOLVE0, POP_L + 3, y - 2, lit); x = PIC_TEXT; }
     char const *s = search_text(i, item, n);
+    if(NEW_DAILY && os_extras) { daily_row(x, y, (x == PIC_TEXT ? POP_END - 2 : ROW_END(n)) - x, i, item, n, lit); return; }
     os_text_raw(OS_X + x, OS_Y + y, OSF_MENU, lit ? OS_WHITE : OS_BLACK, s);
     if(!lit || !strstr(s, DOTS)) return;
     srow[i % POP_MAX_ROWS].i = -1;
@@ -5282,10 +5311,7 @@ again:
         fresh = true;
         goto again;
     }
-    if(home && picked >= 0) {
-        used_note(picked);
-        if(!subject && !only && search_new()) { set_v[SI_SEARCHES]++; calc_save_settings(); }     /* (home.c: its hint goes) */
-    }
+    if(home && picked >= 0) used_note(picked);
     catalog_area_pick = picked >= 0 && nq >= 3 && !strncmp(q, "area", nq < 4 ? (size_t)nq : 4);
     if(home) {
         /* V110SEARCH: what was picked opens over HOME; BACK comes back to this list as it was, HOME goes HOME */

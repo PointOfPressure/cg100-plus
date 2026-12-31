@@ -527,7 +527,7 @@ static int close_adv(uint16_t code, int small) { int x0; return ink_of(code, sma
 bool m2_notes_face(bool on) { bool const was = face == &notes_face; face = on ? &notes_face : &casio_face; return was; }
 
 #ifdef M2_HOST
-extern __attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);      /* sim.c: SIM_CASIOLOG */
+extern __attribute__((weak)) int sim_casio; extern __attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);      /* sim.c: SIM_CASIOLOG */
 bool m2_look;
 uint16_t m2_blank;                      /* V210NSEARCH: the last sign that its font has no picture for (tools/notes.py) */
 static void is_blank(uint8_t const *g, int n, uint16_t code) { while(n--) if(*g++) return; if(code != ' ') m2_blank = code; }
@@ -555,7 +555,7 @@ static void glyph1(int x, int y, uint16_t code, int small)
             ink_of(code, small, &x0);
             (small ? rfont_m : rfont_b)(code, x + x0 - g.x + FR_X, y + (small ? RF_BASE_M : RF_BASE_B) + FR_Y, ink, &k, NULL);
 #ifdef M2_HOST
-            if(sim_casio_log && code != ' ') sim_casio_log("+maths", x + FR_X, y + FR_Y, (char[3]){ (char)(code > 0xff ? code >> 8 : code), (char)(code > 0xff ? code : 0), 0 });
+            if(&sim_casio && sim_casio && code != ' ') sim_casio_log("+maths", x + FR_X, y + FR_Y, (char[3]){ (char)(code > 0xff ? code >> 8 : code), (char)(code > 0xff ? code : 0), 0 });
 #endif
             ink = saved;
             return;
@@ -573,7 +573,7 @@ static void glyph1(int x, int y, uint16_t code, int small)
     if(m2_look) is_blank(p.bits, p.rows * p.bytes, code);
 #endif
 #ifdef M2_HOST
-    if(sim_casio_log && code != ' ') sim_casio_log("maths", x + FR_X, y + FR_Y, (char[3]){ (char)(code > 0xff ? code >> 8 : code), (char)(code > 0xff ? code : 0), 0 });
+    if(&sim_casio && sim_casio && code != ' ') sim_casio_log("maths", x + FR_X, y + FR_Y, (char[3]){ (char)(code > 0xff ? code >> 8 : code), (char)(code > 0xff ? code : 0), 0 });
 #endif
     /* OPT1: the picture's bytes found once, and each row's bits walked only up to its last set one */
     y += p.dy;
@@ -3115,6 +3115,36 @@ void m2_insert_wrap(cursor_t *c, int kind)
 }
 
 /* A copy of src's items goes in at the cursor (a result into a formula) */
+void m2_move_expr(expr_t *e, expr_t *src)
+{
+    int const n = src->n, from = e->n;
+    if(!n) return;
+    if(!from) {                                 /* (the most: they change their rows) */
+        item_t *const it = e->it;
+        int const cap = e->cap;
+        e->it = src->it; e->cap = src->cap;
+        src->it = it; src->cap = cap;
+    }
+    else {
+        if(from + n > e->cap) {
+            int const cap = from + n > 2 * e->cap ? from + n : 2 * e->cap;
+            item_t *const p = realloc(e->it, (size_t)cap * sizeof *p);
+            if(!p) return;
+            e->it = p; e->cap = cap;
+        }
+        memcpy(e->it + from, src->it, (size_t)n * sizeof *e->it);
+    }
+    e->n = from + n;
+    src->n = 0;
+    for(int k = from; k < e->n; k++) {
+        expr_t *s[4];
+        for(int q = slots(&e->it[k], s) - 1; q >= 0; q--) {
+            s[q]->parent = e;
+            s[q]->parent_item = k;
+            if(e->small) set_small(s[q]);
+        }
+    }
+}
 void m2_insert_expr(cursor_t *c, expr_t const *src)
 {
     expr_t *d = m2_copy(src, NULL, 0);

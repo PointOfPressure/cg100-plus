@@ -16,6 +16,9 @@
 #include "offstyle.h"
 #include "coldstr.h"
 #include "theme.h"
+#include "menuanim.h"
+#include "memroom.h"
+#include "keepscr.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -49,6 +52,9 @@ static bool showing;
 bool off_showing(void) { return showing; }
 uint32_t off_shown_at(void) { return cg_ms(); }
 bool off_show_first(void) { return false; }
+bool off_first_is_out(void) { return false; }
+uint16_t *off_first_lend(void) { return NULL; }
+void off_first_back(void) {}
 void off_black(void) {}
 void off_done(void) { showing = false; }
 bool off_panel_take(void) { return true; }
@@ -64,15 +70,19 @@ static volatile uint32_t shown_at;
 
 /* a frame for the DMA: physical RAM from the loader's free heap, used through P2, its cache lines dropped (theme.c's
    get_fbuf says why); NULL: no room */
-static uint16_t *frame_get(void **block)
+static uint16_t *frame_in(void **block)
 {
-    char const *arena = kmalloc_get_arena("_ld1") ? "_ld1" : NULL;
-    uint32_t r = (uint32_t)(*block = kmalloc(FRAME + 32, arena));
+    uint32_t r = (uint32_t)*block;
     if(!r) return NULL;
     if(r < 0x80000000u || r >= 0xc0000000u) { kfree(*block); *block = NULL; return NULL; }
     uint32_t p1 = (r & 0x1fffffffu) | 0x80000000u;
     for(uint32_t l = p1 & ~31u; l < p1 + FRAME + 32; l += 32) __asm__ volatile("ocbp @%0" :: "r"(l) : "memory");
     return (uint16_t *)((((r + 31) & ~31u) & 0x1fffffff) | 0xa0000000);
+}
+static uint16_t *frame_get(void **block)
+{
+    *block = kmalloc(FRAME + 32, kmalloc_get_arena("_ld1") ? "_ld1" : NULL);
+    return frame_in(block);
 }
 
 static bool get_first(void)
@@ -90,9 +100,32 @@ uint32_t off_shown_at(void) { return shown_at; }
 #define CHCR0 (*(volatile uint32_t const *)0xFE00802C)
 static bool dma_busy(void) { return (CHCR0 & 3) == 1; }         /* DE, and not TE yet */
 
+/* V210ANIMMEM: where nothing else is left, the animations keep the screen in the first picture (menuanim.c, was_take), until SHIFT comes: it is
+   made for SHIFT AC, and made again then */
+static bool first_out;
+bool off_first_is_out(void) { return first_out; }
+uint16_t *off_first_lend(void)
+{
+    if(!first || showing || (ready_for && ready_for->live)) return NULL;
+    dma_transfer_wait(0);
+    begun = false;
+    first_out = true;
+    return (uint16_t *)(((uint32_t)first & 0x1fffffff) | 0x80000000);
+}
+void off_first_back(void)
+{
+    if(!first_out) return;
+    anim_first_gone();
+    dma_transfer_wait(0);
+    void *b = (void *)(((uint32_t)first & 0x1fffffff) | 0x80000000);
+    for(uint32_t l = (uint32_t)b; l < (uint32_t)b + FRAME; l += 32) __asm__ volatile("ocbp @%0" :: "r"(l) : "memory");
+    first_out = false;
+}
+
 bool off_show_first(void)
 {
     if(showing) return true;
+    if(first_out) return false;
     if(ready_for && ready_for->live && begun) { showing = true; shown_at = cg_ms(); return true; }     /* (it is there) */
     if(!first) return false;
     if(sending || dma_busy()) { show_due = true; return true; }     /* a frame is on its way: right after it */
@@ -152,6 +185,7 @@ void off_prep_again(void) { begun = false; }
 
 void off_prep_step(void)
 {
+    off_first_back();
     off_effect_t const *e = off_effect();
     if(!is_ready()) {
         ready_key = off_key();
@@ -176,6 +210,7 @@ static void prep_all(void)
 
 uint16_t *off_first_frame(void)
 {
+    off_first_back();
     if(!get_first()) return NULL;
     begun = false;
     return first;
@@ -238,8 +273,66 @@ void start_play(uint16_t const *f)
    they are shown (33 ms, measured in cgemu): the hold is there to get ahead, so there is room for as many */
 #define BUFS 12
 static struct { uint16_t *px; void *block; int r0, r1; } buf[BUFS];
-static int bufs;
+static int bufs, lent;                  /* lent: the first of them are the animations' own */
 static volatile int in, out;
+uint8_t volatile off_had;                        /* (tests: how many frames the last one had; 0: there was no room, and it went plain) */
+/* V210ANIMMEM. The first frame that found no memory was where this stopped, and until then every request closed what it could: all idle parts, then
+   the animations' frames (which came back only at HOME), then what a script had set. And what the effect itself needs came after that: with less
+   than twelve frames free it found nothing, and the off went plain. So: the effect's own first, then the frames that nobody looks at while the panel goes black, the animations' and the theme's (they are filled again
+   at ON), then what is free or in idle parts. No more than that, unless it could not play */
+enum { BUFS_LEAST = 2 };             /* (one on its way to the panel, one being drawn) */
+/* The heap has nothing (a form of Further Mechanics over all it calls, after a long use): the first picture, which the tube is not drawn from once it has begun
+   and which is made again in the next quiet moment; then the frame the app draws in, its picture packed meanwhile where a long off keeps the screen
+   (keepscr.c: 40 KB; a photo doesn't fit) */
+static int vram_words;
+static bool frame_last(off_effect_t const *e, bool starts)
+{
+    if(starts || e != &off_crt) return false;
+    uint16_t *px = first;
+    for(int i = 0; i < bufs; i++) if(buf[i].px == first) px = NULL;
+    if(px) dma_transfer_wait(0);
+    else if(!vram_words && ((uint32_t)gint_vram & 0xC000001Fu) == 0x80000000u) {
+        uint16_t *const to = keep_spare(KEEP_WORDS * 2);
+        uint32_t sum;
+        keep_forget();
+        if(!to || !(vram_words = keep_pack(gint_vram, W, H, to, KEEP_WORDS, &sum))) return false;
+        void *b = gint_vram;
+        px = frame_in(&b);
+    }
+    if(!px) return false;
+    buf[bufs].block = NULL;
+    buf[bufs].px = px;
+    return true;
+}
+static bool frames_take(off_effect_t const *e, bool starts)
+{
+    void *own[4];
+    bool const begun_ = e->begin(first);
+    lent = anim_lend(own);
+    lent += theme_lend(own + lent, e->live || starts);
+    for(bufs = 0; bufs < lent; bufs++) { buf[bufs].block = own[bufs]; buf[bufs].px = frame_in(&buf[bufs].block); }
+    for(; bufs < BUFS; bufs++) {
+        buf[bufs].block = mem_idle(FRAME + 32, true);
+        if(!(buf[bufs].px = frame_in(&buf[bufs].block)) && (bufs >= BUFS_LEAST || (!(begun_ && frame_last(e, starts)) && !(buf[bufs].px = frame_get(&buf[bufs].block))))) break;
+    }
+    off_had = begun_ && bufs > 1 ? (uint8_t)bufs : 0;
+    return off_had;
+}
+static void frames_give(void)
+{
+    while(bufs > 0) {
+        bufs--;
+        if(bufs >= lent && buf[bufs].block) kfree(buf[bufs].block);
+        if(buf[bufs].px == first) begun = false;
+        buf[bufs].block = NULL;
+        buf[bufs].px = NULL;
+    }
+    if(vram_words) keep_unpack(keep_spare(KEEP_WORDS * 2), vram_words, gint_vram, W, H);
+    if(vram_words) keep_forget();
+    vram_words = 0;
+    lent = 0;
+    anim_lent_back();
+}
 
 static int hold, off_from;             /* ms after shown_at of the first frame drawn */
 /* V210OFF: a whole picture closes in frames that take as long as it has detail: 12 ms for a screen of text, 70 for a photo. It stands until
@@ -278,13 +371,14 @@ static bool new_key(void)
 }
 
 /* all the frames of e, one a tick from shown_at + hold on. end: -1 played, or what ended() says */
+static int off_ended(void);
 static int run(off_effect_t const *e, int (*ended)(void))
 {
-    for(bufs = 0; bufs < BUFS && (buf[bufs].px = frame_get(&buf[bufs].block)); bufs++) {}
+    bool const room = frames_take(e, ended != off_ended);
     int ret = -1, n = 0;                /* frame n is the moment hold + n ticks */
     in = out = 0;
     void (*was)(void) = cg_tick_hook;
-    bool room = bufs >= 3 && e->begin(first), all = !room;
+    bool all = !room;
     int from = off_from;
     hold = from;
     if(room) cg_tick_hook = send_next;
@@ -312,10 +406,7 @@ static int run(off_effect_t const *e, int (*ended)(void))
     cg_tick_hook = was;
     dma_transfer_wait(0);
     if(!room && ret == -1) ret = -3;
-    while(bufs > 0) {
-        bufs--;
-        kfree(buf[bufs].block); buf[bufs].block = NULL;
-    }
+    frames_give();
     return ret;
 }
 
@@ -330,6 +421,7 @@ static int off_ended(void)
 int off_play(bool any)
 {
     keys_update();                      /* what is held now (AC) is not a key */
+    off_first_back();
     bool whole = !off_prep_due();
     if(!off_show_first() && get_first()) off_show_first();
     if(show_due) { dma_transfer_wait(0); off_show_first(); }

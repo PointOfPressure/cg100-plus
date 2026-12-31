@@ -284,12 +284,13 @@ static int accented(int x, int y, propfont_t const *f, bool capital, int code, u
 }
 
 #ifdef M2_HOST
+extern __attribute__((weak)) int sim_casio;
 __attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);       /* sim.c: SIM_CASIOLOG */
 #endif
 static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int draw)
 {
 #ifdef M2_HOST
-    if(draw && !cap && sim_casio_log) sim_casio_log((char[2]){ (char)('0' + font), 0 }, x, y, s);
+    if(draw && !cap && &sim_casio && sim_casio) sim_casio_log((char[2]){ (char)('0' + font), 0 }, x, y, s);
 #endif
     if(font == OSF_LARGE) {
         while(*s) {

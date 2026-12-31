@@ -275,6 +275,8 @@ try:
     jobs += [(k, None, {'SIM_CASHOME': '1'}) for k in (CAS, CAS + ' XTT SQUARE MINUS 1 EXE', CAS + ' CATALOG', 'SQRT DOWN DOWN OK TOOLS 4')]
     # TeX Typing: a typed line's own drawer, with the largest letters
     jobs += [(k, {'catalog', 'tex', 'texl', 'texin'} if k[0] == '1' else None, {'SIM_TEXTYPE': '1'}) for k in ('1 1 FRAC 2 RIGHT MUL SIN XTT RPAR LEFT LEFT DEL', '1 SQRT 8 EXE UP', '5 XTT SQUARE MUL 2 EXE UP', '7 2 MUL 3')]
+    # V210FONTS: everything smooth: the large letters and the maths of the typed line are packs too
+    jobs += [(k, {'catalog', 'rfs', 'rfn', 'rfb', 'rfm'} if k[0] == '1' else None, {'SIM_FONTS': '111120'}) for k in ('1 1 FRAC 2 RIGHT PLUS SQRT 3 EXE', '4 1 EXE 2 EXE', '5 XTT SQUARE EXE', 'SQRT', CHEM)]
     def pair(j):
         runs = j[0] if isinstance(j[0], tuple) else (j[0],)
         return shot('../sim/build/sim', runs, **j[2]), shot(tmp + '/sim', runs, **j[2])
@@ -328,6 +330,7 @@ try:
         if any(w in k for k in j[0] for w in EXPER): more['SIM_CASHOME'] = '1'       # (CAS (Experimental) and its documents are off by default)
         return shot('../sim/build/sim', j[0], **more), shot(tmp + '/sim', j[0], LATE_LOOK='1', GLIBC_TUNABLES='glibc.malloc.tcache_count=0', **more)       # (small blocks are overwritten too when freed: not in its cache)
     trips = [((t,), {}) for t in trips] + [((t,), {'SIM_LANG': 'fr'}) for t in trips[::9]] + [((a + ' PAUSE=3000', b + ' HOME ' + a), {}) for x, y in ((A, B), (B, A)) for a in x for b in y[:3]]
+    trips += [(('%s HOME %s HOME %s' % (a, b, a),), {'SIM_FONTS': '111120'}) for x, y in ((A, B), (B, A)) for a in x[:6] for b in y[:4]]      # (V210FONTS: and all of it smooth)
     for n in sciences:
         if n in MORE: trips += [((t,), e) for a in A + B for m, e in MORE[n] for t in ('%s HOME %s HOME %s' % (a, m, a), '%s HOME %s HOME %s' % (m, a, m))]
     # the subjects' notes: a list, a topic, its drawing at work, a link from it to a form, the search; with a file made here

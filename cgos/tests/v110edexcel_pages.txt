@@ -1,116 +1,142 @@
-Edexcel: Booklet
-Mensuration
-Surface area of sphere=4πr²
-Area of curved surface of cone=πr×slant
-Area of curved surface of cone=πr×slant height
-height
-Arithmetic series
-Sₙ=(1)÷(2)n(a+l)=(1)÷(2)n[2a+(n-1)d]
-Binomial series
-(a+b)^(n)=a^(n)+nC1 a^(n-1)b+nC2 a^(n-2)b²+…
-(a+b)^(n)=a^(n)+nC1 a^(n-1)b+nC2 a^(n-2)b²+…+nCr a^(n-r)b^(r)+…+b^(n) for n=1, 2, 3, …
-+nCr a^(n-r)b^(r)+…+b^(n) for n=1, 2, 3, …
-where nCr=(n!)÷(r!(n-r)!)
-(1+x)^(n)=1+nx+(n(n-1))÷(1×2)x²+…
-(1+x)^(n)=1+nx+(n(n-1))÷(1×2)x²+…+(n(n-1)…(n-r+1))÷(1×2×…×r)x^(r)+… for (x)<1, n real
-+(n(n-1)…(n-r+1))÷(1×2×…×r)x^(r)+… for (x)<1,
-n real
-Logarithms and exponentials
-(a,x)=((b,x))÷((b,a))
-e^(xln(a))=a^(x)
-Geometric series
-Sₙ=(a(1-r^(n)))÷(1-r)
-S∞=(a)÷(1-r) for (r)<1
-Trigonometric identities
-sin(A±B)=sin A cos B±cos A sin B
-cos(A±B)=cos A cos B∓sin A sin B
-tan(A±B)=(tan A±tan B)÷(1∓tan A tan B)
-for A±B≠(k+(1)÷(2))π
-sin A+sin B=2sin (A+B)÷(2) cos (A-B)÷(2)
-sin A-sin B=2cos (A+B)÷(2) sin (A-B)÷(2)
-cos A+cos B=2cos (A+B)÷(2) cos (A-B)÷(2)
-cos A-cos B=-2sin (A+B)÷(2) sin (A-B)÷(2)
-Small angle approximations
-sin θ≈θ,  cos θ≈1-(θ²)÷(2),  tan θ≈θ
-where θ is measured in radians
-Differentiation: First Principles
-f'(x)=lim (f(x+h)-f(x))÷(h) as h→0
-Differentiation
-f(x)
-f'(x)
-tan kx
-k sec²kx
-sec kx
-k sec kx tan kx
-cot kx
--k cosec²kx
-cosec kx
--k cosec kx cot kx
-(f(x))÷(g(x))
-(f'(x)g(x)-f(x)g'(x))÷((g(x))²)
-Integration (+ constant)
-∫f(x)dx
-sec²kx
-(1)÷(k)tan kx
-(1)÷(k)ln(sec kx)
-(1)÷(k)ln(sin kx)
--(1)÷(k)ln(cosec kx+cot kx),
--(1)÷(k)ln(cosec kx+cot kx), (1)÷(k)ln(tan((1)÷(2)kx))
-(1)÷(k)ln(tan((1)÷(2)kx))
-(1)÷(k)ln(sec kx+tan kx),
-(1)÷(k)ln(sec kx+tan kx), (1)÷(k)ln(tan((1)÷(2)kx+(1)÷(4)π))
-(1)÷(k)ln(tan((1)÷(2)kx+(1)÷(4)π))
-∫u(dv)÷(dx)dx=uv-∫v(du)÷(dx)dx
-Numerical methods
-The trapezium rule:
-∫[a,b]ydx
-≈(1)÷(2)h{(yåÐ+yₙ)+2(y₁+y₂+…+yₙåÜ₁)}
-where h=(b-a)÷(n)
-The Newton-Raphson iteration for
-The Newton-Raphson iteration for solving f(x)=0:
-solving f(x)=0:
-xₙåÛ₁=xₙ-(f(xₙ))÷(f'(xₙ))
-Statistics: probability
-P(A')=1-P(A)
-P(A∪B)=P(A)+P(B)-P(A∩B)
-P(A∩B)=P(A)P(B|A)
-P(A|B)=(P(B|A)P(A))÷(P(B|A)P(A)+P(B|A')P(A'))
-For independent events A and B:
-P(B|A)=P(B), P(A|B)=P(A)
-P(A∩B)=P(A)P(B)
-Statistics: standard deviation
-Standard deviation=√(Variance)
-Interquartile range=IQR=Q₃-Q₁
-For a set of n values of x:
-Sxx=Σ(x-x̄)²=Σx²-((Σx)²)÷(n)
-Standard deviation=√((Sxx)÷(n)) or
-Standard deviation=√((Sxx)÷(n)) or √((Σx²)÷(n)-x̄²)
-√((Σx²)÷(n)-x̄²)
-Statistics: distributions
-Binomial B(n, p):
-P(X=x)=nCx p^(x)(1-p)^(n-x)
-Mean np, variance np(1-p)
-For a random sample of n observations
-For a random sample of n observations from N(μ, σ²):
-from N(μ, σ²):
-(x̄-μ)÷((σ)÷(√(n))) ~ N(0, 1)
-Statistical tables
-Binomial Cumulative Distribution
-Binomial Cumulative Distribution Function
-Function
-Percentage Points of The Normal
-Percentage Points of The Normal Distribution
-Distribution
-Critical Values: Product Moment
-Critical Values: Product Moment Coefficient
-Coefficient
-Random Numbers
-Mechanics: kinematics
-Motion in a straight line,
-Motion in a straight line, constant acceleration:
-constant acceleration:
-v=u+at
-s=ut+(1)÷(2)at²
-s=vt-(1)÷(2)at²
-v²=u²+2as
-s=(1)÷(2)(u+v)t
+T Edexcel: Booklet
+T Mensuration
+M Surface area of sphere=4πr²
+M Area of curved surface of cone
+M =πr×slant height
+T Arithmetic series
+M S(n)=(1)÷(2)n(a+l)=(1)÷(2)n[2a+(n-1)d]
+T Arithmetic Series
+T Binomial series
+M (a+b)^(n)=a^(n)+([[n][1]])a^(n-1)b+([[n][2]])a^(n-2)b²+...
+M +([[n][r]])a^(n-r)b^(r)+...+b^(n)
+T for
+M n=1
+T , 2, 3, …
+M where ([[n][r]])=nCr=(n!)÷(r!(n-r)!)
+M (1+x)^(n)=1+nx+(n(n-1))÷(1×2)x²+...
+M +(n(n-1)...(n-r+1))÷(1×2×...×r)x^(r)+...
+M |x|<1
+T ,
+M n
+T real
+T Binomial Expansion
+T Logarithms and exponentials
+M log(a)(x)=(log(b)(x))÷(log(b)(a))
+M e^(xln(a))=a^(x)
+T Geometric series
+M S(n)=(a(1-r^(n)))÷(1-r)
+M S(∞)=(a)÷(1-r)
+M |r|<1
+T Geometric Series
+T Trigonometric identities
+M sin(A±B)=sin(A)cos(B)±cos(A)sin(B)
+M cos(A±B)=cos(A)cos(B)∓sin(A)sin(B)
+M tan(A±B)=(tan(A)±tan(B))÷(1∓tan(A)tan(B))
+M for A±B≠(k+(1)÷(2))π
+T Trig Equation
+M sin(A)+sin(B)=2sin((A+B)÷(2))cos((A-B)÷(2))
+M sin(A)-sin(B)=2cos((A+B)÷(2))sin((A-B)÷(2))
+M cos(A)+cos(B)=2cos((A+B)÷(2))cos((A-B)÷(2))
+M cos(A)-cos(B)=-2sin((A+B)÷(2))sin((A-B)÷(2))
+T Small angle approximations
+M sin(θ)≈θ
+M cos(θ)≈1-(θ²)÷(2)
+M tan(θ)≈θ
+T where
+M θ
+T is measured in radians
+T Differentiation: First Principles
+M f'(x)=(h→0)(f(x+h)-f(x))÷(h)
+T Differentiation
+M f(x)
+M f'(x)
+M tan(kx)
+M ksec²(kx)
+M sec(kx)
+M ksec(kx)tan(kx)
+M cot(kx)
+M -kcosec²(kx)
+M cosec(kx)
+M -kcosec(kx)cot(kx)
+M (f(x))÷(g(x))
+M (f'(x)g(x)-f(x)g'(x))÷((g(x))²)
+T Integration (+ constant)
+M ∫f(x)dx
+M sec²(kx)
+M (1)÷(k)tan(kx)
+M (1)÷(k)ln|sec(kx)|
+M (1)÷(k)ln|sin(kx)|
+M -(1)÷(k)ln|cosec(kx)+cot(kx)|
+T or
+M (1)÷(k)ln|tan((1)÷(2)kx)|
+M (1)÷(k)ln|sec(kx)+tan(kx)|
+M (1)÷(k)ln|tan((1)÷(2)kx+(1)÷(4)π)|
+M ∫u(dv)÷(dx)dx=uv-∫v(du)÷(dx)dx
+T By Parts
+T Numerical methods
+T The trapezium rule:
+M ∫[a,b]ydx≈(1)÷(2)h{(y(0)+y(n))+2(y(1)+y(2)+...+y(n-1))}
+M where h=(b-a)÷(n)
+T Trapezium Rule
+T The Newton-Raphson iteration for solving
+M f(x)=0
+T :
+M x(n+1)=x(n)-(f(x(n)))÷(f'(x(n)))
+T Newton-Raphson
+T Statistics: probability
+M P(A')=1-P(A)
+M P(A∪B)=P(A)+P(B)-P(A∩B)
+M P(A∩B)=P(A)P(B|A)
+M P(A|B)=(P(B|A)P(A))÷(P(B|A)P(A)+P(B|A')P(A'))
+T For independent events
+M A
+T and
+M B
+M P(B|A)=P(B)
+M P(A|B)=P(A)
+M P(A∩B)=P(A)P(B)
+T Two Events A, B
+T Statistics: standard deviation
+M Standard deviation=√(Variance)
+M Interquartile range=IQR=Q(3)-Q(1)
+T For a set of
+T values of
+M x
+M S(xx)=Sum(x-(x))²=Sumx²-((Sumx)²)÷(n)
+M Standard deviation
+M =√((S(xx))÷(n)) or √((Sumx²)÷(n)-(x)²)
+T Statistics: distributions
+T Binomial
+M B(n, p)
+M P(X=x)=([[n][x]])p^(x)(1-p)^(n-x)
+T Mean
+M np
+T , variance
+M np(1-p)
+T Binomial Distribution
+T For a random sample of
+T observations
+T from
+M N(μ, σ²)
+M ((x)-μ)÷((σ)÷(√(n)))~N(0, 1)
+T Normal Test: Mean
+T Statistical tables
+T Binomial Cumulative Distribution
+T Function
+T Binomial Cumulative
+T Percentage Points of The Normal
+T Distribution
+T Percentage Points
+T Critical Values: Product Moment
+T Coefficient
+T Correlation (PMCC)
+T Random Numbers
+T Mechanics: kinematics
+T Motion in a straight line, constant
+T acceleration:
+M v=u+at
+M s=ut+(1)÷(2)at²
+M s=vt-(1)÷(2)at²
+M v²=u²+2as
+M s=(1)÷(2)(u+v)t
+T Constant Acceleration

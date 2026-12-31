@@ -5367,6 +5367,15 @@ bool x_formula_form(int which)
     return home;
 }
 
+/* What Is This? about form which (XF_NFORMS: Free Body); true: open it */
+static bool what_is(int which, char const *name, void (*behind)(void))
+{
+    if(which < XF_NFORMS && question_of(which) >= 0) return xq_what(question_of(which), name, "", behind);
+    if(!PART_THERE(fview)) return false;
+    fv_look_t const *k = xl_formula(which);
+    return k && fv_what(name, k, behind);
+}
+
 bool x_formula_menu(void (*behind)(void))
 {
     LATE(formula);
@@ -5388,7 +5397,18 @@ bool x_formula_menu(void (*behind)(void))
         popitem_t it[XF_NFORMS + 1];
         for(int i = 0; i < n; i++) it[i] = (popitem_t){ xf_forms[first + i].menu, NULL, 0 };
         if(c == 0) it[n] = (popitem_t){ "Free Body", NULL, 0 };       /* PG03: x_freebody.c */
-        int r = popup_list_own(title_of[c], it, n + (c == 0), last[c], behind);
+        int r;
+        while(1) {
+            popup_exit_also = os_extras ? K_TOOLS : 0;
+            popup_exit_key = 0;
+            r = popup_list_own(title_of[c], it, n + (c == 0), last[c], behind);
+            popup_exit_also = 0;
+            if(r >= 0 || !os_extras || popup_exit_key != K_TOOLS) break;
+            r = last[c] = popup_from;           /* V210LOOKALL: TOOLS > What Is This? about the lit row, as on the topics' lists */
+            popitem_t const what = { "What Is This?", NULL, 0 };
+            if(popup_list_own("Tools", &what, 1, 0, behind) != 0) continue;
+            if(what_is(c == 0 && r == n ? XF_NFORMS : first + r, it[r].label, behind)) break;    /* (EXE there opens it) */
+        }
         if(r < 0) continue;
         last[c] = r;
         popup_whole_frame = false;

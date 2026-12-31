@@ -67,7 +67,8 @@ enum { BK_GIVEN = -3, BK_LEARN = -2 };
 #define GIVEN_W 60                          /* what the mark "Given" takes at the right */
 #define EOL(i) while(i < nn && nb[i] != '\n') i++
 
-struct note_own { bool on, cover; int lit, group, shown; };
+/* sheet, casio: cudb_place_t. want: lay out rows as far down as that (0: all of the text), laid: the byte the layout is at (0: none yet) */
+struct note_own { bool on, cover, sheet; int lit, group, shown, casio, want, laid; };
 struct note_found { char what[CUDB_WHAT]; cudb_hit_t *hits; int n, now; };
 extern char *nb;                            /* the text, and its length */
 extern int nn;

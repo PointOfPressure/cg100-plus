@@ -1743,18 +1743,25 @@ bool fv_what(char const *name, fv_look_t const *k, void (*behind)(void))
     int key;
     char like[200] = "";
     if(k->like) snprintf(like, sizeof like, TR("Example: %s"), TR(k->like));
-    int h = 0;
+    int h = 0, gap = 5, max = 180;
+    /* V210LOOKALL: measured first; what is too long for the panel is set closer in a taller one, and nothing runs out of it */
     for(int pass = 0; pass < 2; pass++) {
         int y = pass ? 28 + (180 - h) / 2 : 28;
         if(pass) { behind(); popup_dim(); popup_frame(y, h); }
-        y += 13;
+        y += gap == 5 ? 13 : 10;
         if(pass) wd_text(PX + 40, PY + y, WD_ROW, EQ_BLUE, name);
-        y += 23;
-        if(k->what) y = panel_text(40, y, WD_GREY, OS_BLACK, TR(k->what), pass) + 5;
-        if(k->when) y = panel_text(40, y, WD_GREY, OS_BLACK, TR(k->when), pass) + 5;
-        if(like[0]) y = panel_text(40, y, WD_GREY, GREY, like, pass) + 5;
-        h = y - 28 + 8;
-        if(h > 180) h = 180;
+        y += gap == 5 ? 23 : 20;
+        if(k->what) y = panel_text(40, y, WD_GREY, OS_BLACK, TR(k->what), pass) + gap;
+        if(k->when) y = panel_text(40, y, WD_GREY, OS_BLACK, TR(k->when), pass) + gap;
+        if(like[0]) y = panel_text(40, y, WD_GREY, GREY, like, pass) + gap;
+        h = y - 28 + (gap == 5 ? 8 : 6);
+        if(h > max && gap == 5) { gap = 1; max = 188; pass--; continue; }
+        if(h > max) {
+#ifdef M2_HOST
+            if(getenv("SIM_TEXTLOG") && !pass) fprintf(stderr, "OVER WHAT %d %s\n", h - max, name);
+#endif
+            h = max;
+        }
     }
     dupdate();
     do key = key_wait(); while(key != K_BACK && key != K_HOME && key != K_EXE && key != K_OK && key != K_AC && key != K_TOOLS);

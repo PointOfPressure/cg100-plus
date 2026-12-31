@@ -178,10 +178,11 @@ void sim_pic_log(int bad, int n) { if(textlog) fprintf(stderr, "PIC %d %d\n", ba
 bool sim_log_on(void) { return textlog || getenv("FORMIO_LOG"); }       /* V210WORKING: is there anybody to say it to: working a line out as text costs, which the calculator never does */
 /* V210FONTS: SIM_CASIOLOG=1: whatever is drawn in Casio's letters, at the lowest level: "CASIO place what x y text"; what: a font's number, maths, badge, picture;
    =2: what is in smooth letters too, a + before what */
+int sim_casio;                  /* (looked at before each call: a key's cost has none of it) */
+__attribute__((constructor)) static void casio_asked(void) { char const *p = getenv("SIM_CASIOLOG"); sim_casio = p ? atoi(p) : 0; }
 void sim_casio_log(char const *what, int x, int y, char const *s)
 {
-    static int on = -1;
-    if(on < 0) on = getenv("SIM_CASIOLOG") ? atoi(getenv("SIM_CASIOLOG")) : 0;
+    int const on = sim_casio;
     if(on < 2 && *what == '+') return;
     if(!on || (&slide_making && slide_making) || x < 0 || y < 0 || x >= DWIDTH || y >= DHEIGHT || !s[strspn(s, " ")]) return;       /* (spaces draw nothing) */
     fprintf(stderr, "CASIO %d %s %s %d %d ", os_cur_app, (char const *const[]){ "app", "menu", "bar", "form", "notes", "casio" }[font_place % 6], what, x - OS_X, y - OS_Y);
@@ -637,7 +638,8 @@ static void sim_put_time(void)
     sim_now += px / env_ms("SIM_PUTPX");
     px %= env_ms("SIM_PUTPX");
 }
-uint16_t *pan_alloc(void) { return getenv("SIM_NOSTEP") ? NULL : malloc(DWIDTH * DHEIGHT * 2); }
+void *pan_block(void) { return NULL; }
+uint16_t *pan_alloc(bool idle) { (void)idle; return getenv("SIM_NOSTEP") ? NULL : malloc(DWIDTH * DHEIGHT * 2); }
 void pan_free(uint16_t *step) { free(step); }
 void pan_wait(void) {}
 void pan_rows(uint16_t const *step, int y, int rows)
@@ -2349,7 +2351,7 @@ int main(int argc, char **argv)
     if(getenv("SIM_LARGE")) set_v[SI_LARGETEXT] = 1;
     if(getenv("SIM_CASHOME")) set_v[SI_CASHOME] = atoi(getenv("SIM_CASHOME"));       /* V210CAS */
     if(getenv("SIM_NOTESHOME")) set_v[SI_NOTESHOME] = atoi(getenv("SIM_NOTESHOME"));
-    if(getenv("SIM_SEARCHES") && *getenv("SIM_SEARCHES") != '-') set_v[SI_SEARCHES] = atoi(getenv("SIM_SEARCHES"));      /* V210FINDIT: only then is HOME's "[CATALOG]: Search" there (search_new); -: as the file has it */
+    if(getenv("SIM_SEARCHHOME")) set_v[SI_SEARCHHOME] = atoi(getenv("SIM_SEARCHHOME"));      /* V210SEARCHICON: 1: no Search on HOME */
     if(getenv("SIM_BEHIND")) set_v[SI_BEHIND] = atoi(getenv("SIM_BEHIND"));  /* V200DIM: Behind Menus (theme.h BM_*) */
     if(getenv("SIM_TOPBAR")) set_v[SI_TOPBAR] = atoi(getenv("SIM_TOPBAR"));      /* V220TOPBAR: topbar.h TB_* */
     if(getenv("SIM_BARHIDE")) set_v[SI_BARHIDE] = atoi(getenv("SIM_BARHIDE"));

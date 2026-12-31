@@ -14952,6 +14952,7 @@ Search a List (list)	Chercher (liste)
 Search everywhere	Chercher partout
 Search my files for %s	Chercher %s dans mes fichiers
 Search my files for this	Chercher ceci dans mes fichiers
+Search on HOME	Chercher sur HOME
 Searched 0 to 2π: for more use From, To	Cherché de 0 à 2π : pour plus, De et À
 Secant	Sécante
 Second / first (times)	Seconde / première (fois)
@@ -25009,3 +25010,25 @@ X, Y only	X, Y seuls
 X, Z only	X, Z seuls
 Y, Z only	Y, Z seuls
 For large	Pour grand
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Une variable normale : trouver une valeur, sa probabilité, la moyenne ou l'écart-type
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	La question donne X ~ N(μ, \xe6\x6a\xc2) et demande l'une des quatre
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Calculer P(X < 120)
+The mean and the standard deviation from two probabilities	La moyenne et l'écart-type à partir de deux probabilités
+Both are unknown and two facts about X are given	Les deux sont inconnus et deux faits sur X sont donnés
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 et P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Une suite qui monte ou descend d'autant à chaque fois, et sa somme
+The question says arithmetic, or common difference	La question dit arithmétique, ou raison (différence)
+First term 5, difference 3: the sum of 20 terms	Premier terme 5, raison 3 : la somme de 20 termes
+A sequence multiplied by the same number each time, and its sum	Une suite multipliée par le même nombre à chaque fois, et sa somme
+The question says geometric, or common ratio	La question dit géométrique, ou raison (quotient)
+First term 8, ratio 0.5: the sum to infinity	Premier terme 8, raison 0.5 : la somme à l'infini
+Arc length and sector area from a radius and an angle in radians	Longueur d'arc et aire de secteur avec un rayon et un angle en radians
+A sector, an arc or a perimeter is asked about	On demande un secteur, un arc ou un périmètre
+Radius 6, angle 1.2 radians: the arc and the area	Rayon 6, angle 1.2 radian : l'arc et l'aire
+A drawing of the forces on one body	Un dessin des forces sur un solide
+Draw and label the forces, or a force diagram	Dessiner et nommer les forces, ou faire un bilan des forces
+A box pulled along a rough floor	Une caisse tirée sur un sol rugueux
+FORMAT: type the example	FORMAT : écrire l'exemple
+Mass m	Masse m
+Angle of the slope	Angle de la pente
+Later: System, Display Settings, Fonts	Plus tard : Système, Affichage, Polices

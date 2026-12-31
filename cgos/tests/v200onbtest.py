@@ -96,12 +96,13 @@ NOT = {'SI_TEXTYPE': FONTS, 'SI_SMOOTHTEXT': FONTS, 'SI_FONTBAR': FONTS, 'SI_FON
        'SI_TOOLHINT': 'the hint goes by itself once Working was opened from TOOLS; the row is for who wants it sooner, or back',
        'SI_TEXTSIZE': 'not a row: [+] and [-] on Fonts > Notes and Working, as on the pages it is for',
        'SI_CASHOME': 'a choice for those who have the part CAS; its app is found by search, and System > CG100+ has the row',
-       'SI_SEARCHES': "no setting: how often HOME's search was used, for its hint on HOME",
+       'SI_SEARCHES': "no setting, and nothing reads it: its place in the file",
+       'SI_SEARCHHOME': 'On, and its icon says so; the row is for who wants it gone',
        'SI_WELCOME': 'no setting: which tour was seen', 'SI_SUBJASKED': 'no setting: the subjects were asked', 'SI_CASIOTIMES': "no setting: Casio's own values, kept",
        'SI_OSSAVE': 'no setting: what is still to be saved',
        'SI_TOOLSOPEN': KEYS, 'SI_INKEY': KEYS, 'SI_OUTKEY': KEYS}
 NOT.update({n: "My Subjects, the tour's own page" for n in SI if re.fullmatch(r'SI_SUBJ\d*', n)})
-NOT_ROWS = {'Bold Maths': 'as SI_BOLDMATHS', **dict.fromkeys(('All', 'Menus', 'Question Pages', 'Notes and Working', 'Typing', 'Typing Size'), FONTS), 'Top Bar': 'as SI_TOPBAR', 'Hide on Scroll': 'as SI_TOPBAR', 'TOOLS Hints': 'as SI_TOOLHINT', 'Shortcut Keys': KEYS, 'TOOLS Key': KEYS, 'Extra Key': KEYS, 'Exit Key': KEYS, 'CAS (Experimental)': 'as SI_CASHOME', 'Fonts page': '', 'Notes on HOME': 'as SI_NOTESHOME', 'Backlight Level': "Casio's own row", 'Cursor': 'its three rows are, themselves', 'My Subjects': 'the tour asks it on a page of its own', 'Welcome Tour': 'it is the tour',
+NOT_ROWS = {'Bold Maths': 'as SI_BOLDMATHS', **dict.fromkeys(('All', 'Menus', 'Question Pages', 'Notes and Working', 'Typing', 'Typing Size'), FONTS), 'Top Bar': 'as SI_TOPBAR', 'Hide on Scroll': 'as SI_TOPBAR', 'TOOLS Hints': 'as SI_TOOLHINT', 'Shortcut Keys': KEYS, 'TOOLS Key': KEYS, 'Extra Key': KEYS, 'Exit Key': KEYS, 'CAS (Experimental)': 'as SI_CASHOME', 'Fonts page': '', 'Notes on HOME': 'as SI_NOTESHOME', 'Search on HOME': 'as SI_SEARCHHOME', 'Backlight Level': "Casio's own row", 'Cursor': 'its three rows are, themselves', 'My Subjects': 'the tour asks it on a page of its own', 'Welcome Tour': 'it is the tour',
             'Open Help': 'a page, there once CG100+ Help is on', 'Level': 'only there once it does something', 'Style': 'on the page the Power-off row opens', 'Effect': 'on the page the Power-off row opens'}
 
 if 'table' in PARTS:

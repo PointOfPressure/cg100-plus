@@ -11,6 +11,7 @@ SIM_CASIOLOG=1: every text, badge and picture drawn in Casio's letters, with the
 7. fit      routes in six languages, all smooth: no word runs off the screen, into its row's arrow or over what is there already where Casio's don't
 8. off      the + off: not a pixel of it
 Some parts only: v210fontstest.py page size ..."""
+import scratch
 import io, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -110,7 +111,7 @@ if 'page' in PARTS:
         t = texts(last(sim(Q(w))[1]))
         check('page: search %s has %s' % (w, row), any(x.startswith(row + '  ' + ('Display Settings' if row == 'Fonts' else 'Fonts')) for x in t), t)
     # the lit row's example is in its letters
-    pics = {f: [sim(PAGE + ' DOWN' * k, f)[0][206:] for k in range(7)] for f in ('000000', '111120', '000010', '000001')}
+    pics = {f: [sim(PAGE + ' DOWN' * k, f)[0][190:] for k in range(7)] for f in ('000000', '111120', '000010', '000001')}
     for k, r in enumerate(ROWS[:6]): check('page: the example of %s changes with it' % r, not same(pics['000000'][k], pics['111120'][k]))
     check('page: ... of Typing: LaTeX too', not same(pics['000010'][5], pics['000000'][5]) and not same(pics['000010'][5], pics['111120'][5]))
     check('page: ... of Typing Size', not same(pics['000001'][6], pics['000000'][6]))
@@ -165,8 +166,8 @@ if 'places' in PARTS:
         check('places: %s smooth alone: %s: nobody else\'s letters are' % (p, n), all(d[1] in mine for d in up), [d for d in up if d[1] not in mine][:5])
         low = [d for d in casio(log) if d[1] == p] if p != 'app' else [d for d in casio(log) if d[1] == p and d[2] == 'maths']
         check('places: %s smooth alone: %s: ... and all of its own are' % (p, n), not low, low[:5])
-        hit[p] = hit.get(p, 0) + len(up)
-    check('places: each was seen', all(hit.get(p, 0) > (2 if p == 'notes' else 20) for p in PLACES), hit)         # (a page's own words are readtext.c's: no letters of Casio's to ask about)
+        hit[p] = hit.get(p, 0) + (len(up) if p != 'notes' else 10 * (not same(a, off[n][0])))      # (a page's own words are readtext.c's: no letters of Casio's to ask about, but another picture)
+    check('places: each was seen', all(hit.get(p, 0) > (10 if p == 'notes' else 20) for p in PLACES), hit)
 
 if 'badges' in PARTS:
     a, _ = sim('OK CATALOG', '000000'); b, log = sim('OK CATALOG', '100000')

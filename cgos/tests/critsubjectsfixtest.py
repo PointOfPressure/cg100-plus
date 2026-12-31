@@ -16,7 +16,7 @@ from critcalcfixtest import check, flat
 STORE = tempfile.mkdtemp(prefix='csf')
 SUBJ = 'maths,further=all,biology,chemistry,physics,computing'
 S = lambda w: '{SHIFT CATALOG}"%s"' % w
-CS, DISC, PH, BIO, MF = '{LEFT}{LEFT}{OK}', '0{UP}{OK}', '{UP}{UP}{RIGHT}{RIGHT}{OK}', '{UP}{UP}{OK}', '{SQRT}3'      # (V210FINDIT: Maths and Further Maths are in front of Biology)
+CS, DISC, PH, BIO, MF = '{LEFT}{LEFT}{OK}', '0{UP}{OK}', '{ALPHA}5', '{ALPHA}9', '{SQRT}3'      # (by their letters: they stay when an icon comes in front)
 COPY, PASTE = '{SHIFT 0}', '{SHIFT 0};{HOME}1{SHIFT DOT};'
 UNDO, REDO = '{SHIFT BACK}', '{SHIFT OK}'
 OHM = PH + '61'                                     # Current, V, R, Power
@@ -135,7 +135,7 @@ if __name__ == '__main__':
             sg = list(ex.map(lambda s: play(S(s[0]) + '|' * 0), SEARCH))
             st = list(ex.map(lambda s: play(S(s[0])), STAYS))
             ti = list(ex.map(lambda t: play(t[1]), TITLES))
-            more = list(ex.map(lambda k: play(*k), [(S('unit circle') + '{OK}120;',), ('{SQRT}4{OK}' + '_' * 5, ED), ('{SQRT}4{OK}' + '_' * 8, ED), (CS + '71_255.255.255.0;',)]))
+            more = list(ex.map(lambda k: play(*k), [(S('unit circle') + '{OK}120;',), ('{SQRT}4{OK}' + '_' * 5, ED), ('{SQRT}4{OK}' + '_' * 17, ED), (CS + '71_255.255.255.0;',)]))
     for i, ((name, k, yes, no, *_), (rc, text, ppm)) in enumerate(zip(jobs, got)):
         f = flat(text)
         bad = [y for y in yes if flat(y) not in f] + ['not: ' + n for n in no if (n[1:] in text if n[0] == '~' else flat(n) in f)]
@@ -160,12 +160,13 @@ if __name__ == '__main__':
         ox, oy = (p.w - 384) // 2, 0
         red = sum(p.at(x, y)[0] > 200 and p.at(x, y)[1] < 80 for x in range(x0 + 1, x0 + 13) for y in range(y0 + 1, y0 + 17))
         check('24 no line through S at 120', red == 0, red)
+        # (V210SHEETS: a formula is no row of a list any more, only the link under it is lit: one black bar, as high as one line)
         p = Pic(more[1][2])
-        run = best = 0
-        for y in range(48, p.h):
-            run = run + 1 if p.at(8, y) == (0, 0, 0) else 0
-            best = max(best, run)
-        check('23 a formula on three lines is one bar', best > 55, best)          # (three lines of the printed-book letters; 60 with Casio's)
+        bars, run = [], 0
+        for y in range(24, p.h + 1):
+            if y < p.h and p.at(p.w // 2 + 60, y) == p.at(12, y) == (0, 0, 0): run += 1
+            elif run: bars.append(run); run = 0
+        check('23 the lit link is one bar', len(bars) == 1 and 16 < bars[0] < 32, bars)
         check('23 e to the x ln(a)', 'xln(a)' in flat(more[2][1]), more[2][1][:300])
         p = Pic(more[3][2])
         ink = max(x for x in range(p.w - 12) for y in range(94, 116) if p.at(x, y) == (0, 0, 0))

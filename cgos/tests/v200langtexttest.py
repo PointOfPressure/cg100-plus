@@ -198,7 +198,8 @@ TEXT = lambda log: re.findall(r'^TEXT -?\d+ -?\d+ (.*)$', log[log.rfind('KEY '):
 for l in LANGS:
     log = run('DOWN DOWN DOWN EXE EXE', SIM_APP='db', SIM_LANG=l, SIM_TEXTLOG='1')[1]
     want = ''.join(chr(c) if 0x20 <= c < 0x7f else '\\x%02x' % c for c in P.casio(NOTE[l]))
-    check('%s: the booklet is the exam\'s, and a line says it is in English' % l, not (want in log and 'Binomial expansion' in log) and TEXT(log))
+    page = ''.join(TEXT(log))              # (V210SHEETS: drawn word by word)
+    check('%s: the booklet is the exam\'s, and a line says it is in English' % l, not (want in page and 'Binomial expansion' in page) and TEXT(log))
 none = tempfile.mkdtemp()
 log = run('TAN DOWN DOWN OK OK DOWN DOWN OK', SIM_LANGDIR=none, SIM_TEXTLOG='1')[1]
 check('a language without its file: says which one is missing', 'CGLANG' not in log and TEXT(log))

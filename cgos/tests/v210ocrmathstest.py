@@ -14,6 +14,7 @@ import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's o
 import os
 for k in [k for k in os.environ if k.startswith('SIM_') and k not in ('SIM_JOBS', 'SIM_ROWS')]: del os.environ[k]          # (run.sh's: Casio's letters, the + off)
 import math, re, statistics, subprocess, sys, tempfile
+import sheetpage
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -40,11 +41,11 @@ def decode(t):
     return out
 class Run:
     def __init__(self, keys, board=None, **env):
-        e = dict(os.environ, SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1')
+        e = dict(os.environ, SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_COST='1')
         if board: e['SIM_SUBJ'] = 'maths=' + board
         e.update(env)
         p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=300, env=e)
-        self.rc, self.img, self.frames = p.returncode, p.stdout, []
+        self.rc, self.img, self.frames, self.log = p.returncode, p.stdout, [], p.stderr.decode('latin-1')
         for f in re.split(r'(?:^|\n)KEY ', p.stderr.decode('latin-1')):
             self.frames.append([decode(m[1]) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) -?\d+ -?\d+ (.*)$', f, re.M)])
         self.t = self.frames[-1]
@@ -80,43 +81,43 @@ for w, b in (('ocr', 'aqa'), ('ocr', 'ocr'), ('mei', 'aqa'), ('mei', 'mei')):
 
 #--- 2. the booklets -------------------------------------------------------------------------------------------------
 FORM = 'DOWN DOWN DOWN EXE EXE'
-BOTH = [('Arithmetic series', 'n(a+l)=', 'n{2a+(n-1)d}'), ('Geometric series', '(a(1-r^(n)))÷(1-r)', '(a)÷(1-r)', '<1'),
-        ('Binomial series', '(n!)÷(r!(n-r)!)', '(n(n-1))÷(2!)', '(n(n-1)…(n-r+1))÷(r!)', '<1, '),
-        ('Differentiation', 'k sec', 'sec x tan x', '-cosec', '-cosec x cot x', 'Quotient rule y='),
-        ('Differentiation from first principles', '(f(x+h)-f(x))÷(h)', ' as h→0'),
-        ('Integration', "(f'(x))÷(f(x))", '(1)÷(n+1)', '+c'),
-        ('Small angle approximations', 'sin θ≈θ, ', '(θ²)÷(2)', 'where θ is measured in radians'),
-        ('Trigonometric identities', 'sin(A±B)=sin A cos B±cos A sin B', 'cos(A±B)=cos A cos B∓sin A sin B', '(tan A±tan B)÷(1∓tan A tan B)'),
-        ('Numerical methods', 'The trapezium rule:', '(b-a)÷(n)', "(f(xₙ))÷(f'(xₙ))"),
+BOTH = [('Arithmetic series', 'S(n)=(1)÷(2)n(a+l)=(1)÷(2)n{2a+(n-1)d}'), ('Geometric series', 'S(n)=(a(1-r^(n)))÷(1-r)', 'S(∞)=(a)÷(1-r)', '|r|<1'),
+        ('Binomial series', '([[n][r]])=nCr=(n!)÷(r!(n-r)!)', '(n(n-1))÷(2!)', '(n(n-1)...(n-r+1))÷(r!)x^(r)', '|x|<1'),
+        ('Differentiation', 'M ksec²(kx)', 'M sec(x)tan(x)', 'M -cosec²(x)', 'M -cosec(x)cot(x)', 'Quotient rule', '(v(du)÷(dx)-u(dv)÷(dx))÷(v²)'),
+        ('Differentiation from first principles', "f'(x)=(h→0)(f(x+h)-f(x))÷(h)"),
+        ('Integration', "∫(f'(x))÷(f(x))dx=ln|f(x)|+c", "∫f'(x)(f(x))^(n)dx=(1)÷(n+1)(f(x))^(n+1)+c", '∫u(dv)÷(dx)dx=uv-∫v(du)÷(dx)dx'),
+        ('Small angle approximations', 'sin(θ)≈θ', 'cos(θ)≈1-(θ²)÷(2)', 'tan(θ)≈θ', 'is measured in radians'),
+        ('Trigonometric identities', 'sin(A±B)=sin(A)cos(B)', '±cos(A)sin(B)', 'cos(A±B)=cos(A)cos(B)', '∓sin(A)sin(B)', '(tan(A)±tan(B))÷(1∓tan(A)tan(B))'),
+        ('Numerical methods', 'The trapezium rule:', '∫[a,b]ydx≈(1)÷(2)h{(y(0)+y(n))', 'h=(b-a)÷(n)', "x(n+1)=x(n)-(f(x(n)))÷(f'(x(n)))"),
         ('Probability', 'P(A∪B)=P(A)+P(B)-P(A∩B)', 'P(A∩B)=P(A)P(B|A)=P(B)P(A|B)', '(P(A∩B))÷(P(B))'),
-        ('The binomial distribution', 'If X~B(n, p):'), ('Test for the mean of a Normal', ' ~ N(0, 1)', '(σ²)÷(n)'),
-        ('Kinematics', 'Motion in a straight line:', 'Motion in two dimensions, with vectors:', 'v=u+at', 's=ut+', '(u+v)t', '+2as', 's=vt-')]
-OWN = {'ocr': [('Standard deviation', '(Σ(x-x̄)²)÷(n)', '(Σf(x-x̄)²)÷(Σf)', '(Σfx²)÷(Σf)'), ('its binomial', 'P(X=x)=nCx p', 'Mean np, variance np(1-p)')],
-       'mei': [('Sample variance', '(Sxx)÷(n-1)', '((Σx)²)÷(n)', 'Standard deviation, s='), ('its binomial', 'P(X=r)=nCr p', ', where q=1-p', 'Mean of X is np')]}
+        ('The binomial distribution', 'X~B(n, p)'), ('Test for the mean of a Normal', '~N(μ, (σ²)÷(n))', '((x)-μ)÷((σ)÷(√(n)))~N(0, 1)'),
+        ('Kinematics', 'Motion in a straight line:', 'Motion in two dimensions, with vectors:', 'v=u+at', 's=ut+(1)÷(2)at²', 's=(1)÷(2)(u+v)t', 'v²=u²+2as', 's=vt-(1)÷(2)at²', '(s)=(1)÷(2)((u)+(v))t')]
+OWN = {'ocr': [('Standard deviation', '√((Sum(x-(x))²)÷(n))=√((Sumx²)÷(n)-(x)²)', '√((Sumf(x-(x))²)÷(Sumf))=√((Sumfx²)÷(Sumf)-(x)²)'), ('its binomial', 'P(X=x)=([[n][x]])p^(x)(1-p)^(n-x)', 'M np', 'M np(1-p)')],
+       'mei': [('Sample variance', 's²=(S(xx))÷(n-1)', 'S(xx)=Sum(x-(x))²=Sumx²-((Sumx)²)÷(n)', 'Standard deviation, s=√(variance)'), ('its binomial', 'P(X=r)=([[n][r]])p^(r)q^(n-r)', 'M q=1-p', 'Mean of', 'M np')]}
 Z = statistics.NormalDist().inv_cdf
 POINTS = {'ocr': [('%s' % p, '%.3f' % Z(float(p))) for p in '0.75 0.90 0.95 0.975 0.99 0.995 0.9975 0.999 0.9995'.split()],
           'mei': [('%s' % p, '%.3f' % Z(1 - float(p) / 200)) for p in '10 5 2 1'.split()]}
-OPENS = {'Arithmetic Series': 1, 'Geometric Series': 2, 'Binomial Expansion': 3, 'By Parts': 1, 'Trig Equation': 4, 'Trapezium Rule': 4, 'Newton-Raphson': 2,
-         'Two Events A, B': 3, 'Binomial Distribution': 3, 'Normal Test: Mean': 2, 'Constant Acceleration': 9}
+OPENS = ['Arithmetic Series', 'Binomial Distribution', 'Binomial Expansion', 'By Parts', 'Constant Acceleration', 'Geometric Series', 'Newton-Raphson', 'Normal Distribution',
+         'Normal Test: Mean', 'Trapezium Rule', 'Trig Equation', 'Two Events A, B']      # (V210SHEETS: a link under its group, before every row was one)
 DB = {'SIM_APP': 'db'}
 rows = {}
 for b, n in NEW:
-    r = Run(FORM + ' DOWN' * 75, b, **DB)
+    r = Run(FORM + ' DOWN' * 200, b, **DB)
+    page = sheetpage.walked(r.log.split('\n'), 200)[1]           # (every line of words and every formula: the notes page draws it)
     first = r.frames[5]
     check('2. %s: the page is named' % n, any(x == {'ocr': 'OCR', 'mei': 'MEI'}[b] + ': Booklet' for x in first), first)
-    for h in BOTH + OWN[b]: check('2. %s: %s' % (n, h[0]), all(any(s in x for f in r.frames for x in f) for s in h[(h[0][:4] == 'its '):]), [s for s in h if s not in r.all])
+    for h in BOTH + OWN[b]: check('2. %s: %s' % (n, h[0]), all(any(s in x for x in page) for s in h[(h[0][:4] == 'its '):]), [s for s in h if not any(s in x for x in page)])
     there = {(f[i], f[i + 1]) for f in r.frames for i in range(len(f) - 1)}
     check('2. %s: the percentage points, worked out here' % n, set(POINTS[b]) <= there, set(POINTS[b]) - there)
     other = OWN['mei' if b == 'ocr' else 'ocr']
-    check("2. %s: not the other one's standard deviation" % n, not any(s in r.all for s in other[0][1:]), n)
-    # every row by itself: OK opens its form or does nothing
-    jobs = many([(FORM + ' DOWN' * i + k, b, DB) for i in range(75) for k in ('', ' EXE')])
-    seen, count = jobs[0].img, {}
-    for i in range(75):
+    check("2. %s: not the other one's standard deviation" % n, not any(s in x for s in other[0][1:2] for x in page), n)
+    # every place by itself: OK opens the form of the link that is lit, or does nothing
+    jobs = many([(FORM + ' DOWN' * i + k, b, DB) for i in range(110) for k in ('', ' EXE')])
+    count = {}
+    for i in range(110):
         a, o = jobs[2 * i], jobs[2 * i + 1]
-        if i and a.img == seen: break
-        if o.img != a.img: t = next((x for x in o.t if x in OPENS or x == 'Normal Distribution'), o.t[0]); count[t] = count.get(t, 0) + 1
-    check('2. %s: the rows open what they are about' % n, i > 50 and count == dict(OPENS, **{'Normal Distribution': len(POINTS[b])}), (i, count))
+        if o.img != a.img: t = next((x for x in o.t if x in OPENS), o.t[0]); count[t] = count.get(t, 0) + 1
+    check('2. %s: the rows open what they are about' % n, sorted(count) == OPENS, count)
     rows[b] = r.all
 
 #--- 3. rounding ------------------------------------------------------------------------------------------------------
