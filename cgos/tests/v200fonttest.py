@@ -4,8 +4,8 @@
 1. pages    every page that has them, opened from HOME: [+] and [-] change the size, the ends stay, the sign is there after them and gone at the
             next key; nothing wider than the screen; TOOLS says it too; what is read is the same with every size and with Casio's letters
 2. place    the line at the top stays there when the size changes; there and back is the picture there was
-3. kept     one size for all pages, after HOME and after a new start; an older settings file has Smooth Notes on, Normal
-4. off      Smooth Notes off, the + off, the part's file missing: no smooth pixel, [+] and [-] do nothing, no Text Size; off and missing look the same
+3. kept     one size for all pages, after HOME and after a new start; an older settings file has Notes and Working smooth, Normal
+4. off      Notes and Working in Casio's, the + off, the part's file missing: no smooth pixel, [+] and [-] do nothing, no Text Size; off and missing look the same
 5. setting  its row in Display Settings, HOME's search finds it
 6. colours  in every theme and in custom ones: a pixel of a letter is the ink, the ground or between them; the strokes' middle is the ink itself
 7. apart    menus, lists, titles, forms, pictures (since V210WORKING not the formula pages and a Working: those are set as in a book): the same pixels with Smooth Notes on and off
@@ -194,17 +194,17 @@ if 'off' in PARTS:
     par(J)
 
 if 'setting' in PARTS:
-    im, t = sim(Q('SMOOTH NOTES') + ' OK')
+    im, t = sim(Q('NOTES AND WORKING') + ' OK')
     r = [s for x, y, s in t]
-    check('setting: its row is in Display Settings', 'Smooth Notes' in r and 'Display Settings' in r, r)
-    im2, _ = sim(Q('SMOOTH NOTES') + ' OK EXE')
+    check('setting: its row is on the page Fonts', 'Notes and Working' in r and 'Fonts' in r, r)
+    im2, _ = sim(Q('NOTES AND WORKING') + ' OK EXE UP OK')
     check('setting: it is a switch', not same(im, im2))
-    a, _ = sim(Q('SMOOTH NOTES') + ' OK EXE HOME ' + PAGES['Help'][0])
+    a, _ = sim(Q('NOTES AND WORKING') + ' OK EXE UP OK HOME ' + PAGES['Help'][0])
     b, _ = sim(PAGES['Help'][0], SIM_SMOOTHTEXT=0)
     check('setting: switched off there, Help has Casio\'s letters', same(a, b))
     for w in ('FONT', 'TEXT SIZE', 'LETTERS', 'SMOOTH', 'SIZE'):
         _, t = sim(Q(w))
-        check('setting: HOME\'s search finds it with ' + w, any('Smooth Notes' in s for _, _, s in t), t)
+        check('setting: HOME\'s search finds it with ' + w, any('Fonts' in s for _, _, s in t), t)
     _, t = sim('HOME SETTINGS UP EXE', SIM_VANILLA=1)
     check('setting: no such row with the + off', not any('Smooth' in s for _, _, s in t))
 

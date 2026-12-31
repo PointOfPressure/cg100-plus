@@ -21,7 +21,7 @@ cqtest 398 0 82
 critcalcfixtest 56 0 2
 critdatafixtest 84 0 2
 critgraphfixtest 556 16 19 image
-crithomefixtest 246 0 11
+crithomefixtest 255 0 16
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 19 image
 critsubjectsfixtest 75 0 3
@@ -69,6 +69,8 @@ inp2test 49 32 5 image
 keys1test 23 39 4 image
 latecalltest 41 0 3
 latetest 3881 0 489
+latetest 3894 0 1063
+latetest 3881 0 993
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -183,7 +185,7 @@ v110conictest 123 0 34
 v110dailytest 81 0 4
 v110edexceltest 126 26 11 image
 v110filestest 39 1 7 image installer
-v110fixtest 101 0 4
+v110fixtest 104 0 6
 v110fmmechtest 195 0 15
 v110fmpuretest 154 0 12
 v110fmstatstest 164 0 14
@@ -256,7 +258,7 @@ v200kinfixtest 132 0 6 image
 v200langtest 12 16 17 image
 v200langtexttest 43 118 80 image
 v200notefindtest 48 0 5
-v200onbtest 408 0 29
+v200onbtest 419 0 37
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
 v200pridetest 298 0 22
@@ -294,6 +296,9 @@ v210doctest 87 0 6
 v210findgcsetest 1283 0 97
 v210findittest 232 0 31
 v210findtest 835 0 17
+v210fontsemutest 0 0 0 image
+v210fontstest 456 6 107 image
+v210formlooktest 5435 0 190
 v210formlooktest 5594 0 202
 v210formstest 7508 0 193
 v210gcsenotestest 57 0 13

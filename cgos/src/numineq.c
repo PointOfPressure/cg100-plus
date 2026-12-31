@@ -19,6 +19,7 @@
    end ("X<>X1 and X<X2"), otherwise after the bounds ("X1<X and X<>X2").
    Non-strict types list lone points as "X=Xk". */
 #include "memory.h"
+#include "readtext.h"
 #include "numineq.h"
 #include "apps.h"
 #include "catalog.h"
@@ -278,7 +279,7 @@ static void blank(void)
 static void tab_name(int x, int w, uint16_t bg, char const *s)
 {
     uint16_t fg = bg == OS_WHITE ? OS_BLACK : OS_WHITE;
-    if(lang_cur) { x -= 24; w += 48; }      /* V200LANG: the picture's word may be longer */
+    if(lang_cur || rt_words(OSF_MENU)) { x -= 24; w += 48; }      /* V200LANG: the picture's word may be longer */
     eq_bar(x, at_bottom(195), x + w - 1, at_bottom(212), bg);
     eq_put(x + (w - os_text_width(OSF_MENU, s) + 1) / 2, at_bottom(195), OSF_MENU, fg, s);
 }

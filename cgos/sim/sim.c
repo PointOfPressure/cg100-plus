@@ -176,6 +176,18 @@ static char const *plain_name(char const *s)
 /* V210FORMLOOK: a form's drawing: 0: every label has its place; 1 for each that had to be shorter, 50: ink outside its room, 100: one left out */
 void sim_pic_log(int bad, int n) { if(textlog) fprintf(stderr, "PIC %d %d\n", bad, n); }
 bool sim_log_on(void) { return textlog || getenv("FORMIO_LOG"); }       /* V210WORKING: is there anybody to say it to: working a line out as text costs, which the calculator never does */
+/* V210FONTS: SIM_CASIOLOG=1: whatever is drawn in Casio's letters, at the lowest level: "CASIO place what x y text"; what: a font's number, maths, badge, picture;
+   =2: what is in smooth letters too, a + before what */
+void sim_casio_log(char const *what, int x, int y, char const *s)
+{
+    static int on = -1;
+    if(on < 0) on = getenv("SIM_CASIOLOG") ? atoi(getenv("SIM_CASIOLOG")) : 0;
+    if(on < 2 && *what == '+') return;
+    if(!on || (&slide_making && slide_making) || x < 0 || y < 0 || x >= DWIDTH || y >= DHEIGHT || !s[strspn(s, " ")]) return;       /* (spaces draw nothing) */
+    fprintf(stderr, "CASIO %d %s %s %d %d ", os_cur_app, (char const *const[]){ "app", "menu", "bar", "form", "notes", "casio" }[font_place % 6], what, x - OS_X, y - OS_Y);
+    for(unsigned char const *p = (unsigned char const *)s; *p; p++) fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);
+    fputc('\n', stderr);
+}
 void sim_raw_log(int x, int y, int font, char const *str)
 {
     if(&rt_hush && rt_hush) return;
@@ -187,14 +199,14 @@ void sim_raw_log(int x, int y, int font, char const *str)
     if(ml < 0) ml = getenv("SIM_MATHLOG") != NULL;
     static int fl = -1;                 /* V210FORMLOOK: SIM_FONTLOG=1: "FONT n": osfont_t, + 16 set close, + 32 smooth */
     if(fl < 0) fl = getenv("SIM_FONTLOG") != NULL;
-    if(fl && font >= 0) fprintf(stderr, "FONT %d\n", font < 16 && font < OSF_MATH && rt_all() ? font + 32 : font);
+    if(fl && font >= 0) fprintf(stderr, "FONT %d\n", font < 16 && rt_words(font) ? font + 32 : font);
     fprintf(stderr, "%s %d %d ", font < 0 && font > -2000 && ml ? "MATH" : "TEXT", x - OS_X, y - OS_Y);
     for(unsigned char const *p = (unsigned char const *)str; *p; p++)
         fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);
     fputc('\n', stderr);
     static int tw = -1;          /* NOV1FIX2: SIM_TEXTW=1: and where it ends, "TEXTW x y right" */
     if(tw < 0) tw = getenv("SIM_TEXTW") != NULL;
-    if(tw) fprintf(stderr, "TEXTW %d %d %d\n", x - OS_X, y - OS_Y, x - OS_X + (font <= -2000 ? -2000 - font : font < 0 ? -1 - font : os_text_raw_width(font, str)));      /* (font < 0: the width, of maths; -2000 and less: of words with maths) */
+    if(tw) fprintf(stderr, "TEXTW %d %d %d\n", x - OS_X, y - OS_Y, x - OS_X + (font <= -2000 ? -2000 - font : font < 0 ? -1 - font : font >= 32 ? os_text_raw_width(font - 32, str) : font >= 16 ? os_close_raw(0, 0, font - 16, 0, str, 0, NULL) : os_text_raw_width(font, str)));      /* (font < 0: the width, of maths; -2000 and less: of words with maths) */
 }
 #ifdef SIM_WRAP_TEXT      /* (build.sh; the harnesses that compile sim.c themselves leave it out) */
 int __real_os_text(int x, int y, osfont_t font, uint16_t color, char const *str);
@@ -2345,7 +2357,12 @@ int main(int argc, char **argv)
     if(getenv("SIM_LINES")) set_v[SI_LINES] = atoi(getenv("SIM_LINES"));     /* V200SMOOTH: 0 Smooth, 1 Casio (the suites': run.sh) */
     /* V200FONT: SIM_SMOOTHTEXT=0: Casio's letters on the pages that are read (the suites': run.sh); SIM_TEXTSIZE=0, 1, 2: small, normal, large */
     if(getenv("SIM_SMOOTHTEXT")) set_v[SI_SMOOTHTEXT] = atoi(getenv("SIM_SMOOTHTEXT"));
-    if(getenv("SIM_SMOOTHALL")) set_v[SI_SMOOTHALL] = (uint8_t)atoi(getenv("SIM_SMOOTHALL"));          /* V210FORMLOOK: Smooth Text */
+    if(getenv("SIM_SMOOTHALL")) set_v[SI_SMOOTHALL] = set_v[SI_FONTBAR] = set_v[SI_FONTFORM] = (uint8_t)atoi(getenv("SIM_SMOOTHALL"));          /* V210FORMLOOK: Smooth Text */
+    if(getenv("SIM_FONTS")) {           /* V210FONTS: a digit a row of the page Fonts: menus, top bar, question pages, notes and working, typing (as it is saved: 1 LaTeX, 2 Smooth), its size */
+        static uint8_t const row[6] = { SI_SMOOTHALL, SI_FONTBAR, SI_FONTFORM, SI_SMOOTHTEXT, SI_TEXTYPE, SI_TYPESIZE };
+        char const *p = getenv("SIM_FONTS");
+        for(int i = 0; i < 6 && p[i]; i++) if(p[i] >= '0' && p[i] <= '2') set_v[row[i]] = (uint8_t)(p[i] - '0');
+    }
     if(getenv("SIM_BOLDMATHS")) set_v[SI_BOLDMATHS] = (uint8_t)atoi(getenv("SIM_BOLDMATHS"));          /* V210TEX */
     if(getenv("SIM_TEXTYPE")) set_v[SI_TEXTYPE] = (uint8_t)atoi(getenv("SIM_TEXTYPE"));          /* V210TEXIN */
     if(getenv("SIM_TEXTSIZE")) set_v[SI_TEXTSIZE] = atoi(getenv("SIM_TEXTSIZE"));

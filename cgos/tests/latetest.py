@@ -55,7 +55,7 @@ for name, files in SRC.items():
     for o in every:
         if os.path.normpath(o) in own: continue
         for s in nm(o):
-            if s[0] == 'U' and s[1] in defined and not (name == 'sci' and os.path.basename(o)[:-2] + '.c' in SCIENCES): used.setdefault(s[1], set()).add(os.path.basename(o)[:-2] + '.c')
+            if (s[0] == 'U' or s[0] == 'w' and os.path.basename(o) != 'sim.o') and s[1] in defined and not (name == 'sci' and os.path.basename(o)[:-2] + '.c' in SCIENCES): used.setdefault(s[1], set()).add(os.path.basename(o)[:-2] + '.c')
     check('%s: used by other files' % name, used)
     for s, by in sorted(used.items()):
         if defined[s] == 'T' and name in SHARE:

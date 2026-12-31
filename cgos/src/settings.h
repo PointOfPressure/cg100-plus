@@ -158,7 +158,7 @@ enum {
     /* V200MENUNUM: System > CG100+ > Menu Numbers (0 Off, the default; 1 On): the numbers beside the rows of the full-screen menus (os.h,
        menu_nums); Casio's Show Option Numbers is for its pop-up lists alone. + on only. Appended: older files load as Off */
     SI_MENUNUM,
-    /* V200FONT: Display Settings > Smooth Notes, Smooth Text until V210FORMLOOK (1 On, the default; 0 Casio's letters) and the size [+] and [-] choose on the pages that are read
+    /* V200FONT: Display Settings > Fonts > Notes and Working, once Smooth Text, then Smooth Notes (1 On, the default; 0 Casio's letters) and the size [+] and [-] choose on the pages that are read
        (RT_* in readtext.h; Normal; not a row). + on only. Appended: a file without them starts as a new one */
     SI_SMOOTHTEXT, SI_TEXTSIZE,
     /* V200ONB: System > CG100+ > CG100+ Help (0 Off, the default, for everybody; 1 On): the pages about CG100+ (help.c), in Calculate's and HOME's
@@ -183,16 +183,20 @@ enum {
     /* V210HINT: System > CG100+ > TOOLS Hints: the grey "TOOLS: Working" under an answer (0 Until Used, the default: gone for good, Off, once Working
        was opened from TOOLS; 1 On; 2 Off). + on only. Appended: older files load as Until Used */
     SI_TOOLHINT,
-    /* V210TEXIN: System > CG100+ > TeX Typing (Experimental) (0 Off, the default; 1 On): the line that is typed, and those above it, in the letters of the
+    /* V210TEXIN: Fonts > Typing: LaTeX (1; once a switch, TeX Typing): the line that is typed, and those above it, in the letters of the
        notes' maths, the times sign as a dot (readtext.h, rt_typing). Only how it looks. + on only. Appended: older files load as Off */
     SI_TEXTYPE,
     /* V210FINDIT: how often something was opened from HOME's search, to 3: until then HOME says that CATALOG searches (home.c). Not a row. + on only.
        Appended: older files load as 0 */
     SI_SEARCHES,
-    /* V210FORMLOOK: System > Display Settings > Smooth Text (0 Off, the default; 1 On): menus, forms, pop-ups, bars and the typed line in smooth
-       letters: all or nothing (readtext.h, rt_all). What was called so before, SI_SMOOTHTEXT, is Smooth Notes now: the pages one reads. + on
+    /* V210FORMLOOK: once one switch, Smooth Text: menus, forms, pop-ups, bars and the typed line in smooth
+       letters: now Fonts > Menus (below). + on
        only. Appended: older files load as Off, and keep their notes as they were */
     SI_SMOOTHALL,
+    /* V210FONTS: System > Display Settings > Fonts: each place's letters (osfont.h, FONT_PLACE). Four are older values: SI_SMOOTHALL is its row Menus,
+       SI_SMOOTHTEXT its Notes and Working, SI_TEXTYPE its Typing (0 Casio, 1 LaTeX, 2 Smooth). These: 0 Casio, 1 Smooth; the size 0 Normal, 1 Small. "All"
+       is no value: it sets the others. + on only. Appended: a file without them has SI_SMOOTHALL's for the first two (settings.c) */
+    SI_FONTBAR, SI_FONTFORM, SI_TYPESIZE,
     SI_COUNT
 };
 
@@ -293,10 +297,11 @@ void settings_run_at(uint8_t const *items, int n, int sel, void (*draw_behind)(v
    app's Settings list with the row lit, or the System page with its row lit) and returns true
    when it was left with HOME */
 enum { SP_BACKLIGHT, SP_POWER, SP_BATTERY, SP_CSV, SP_CAPTURE, SP_LANGUAGE, SP_COUNTRY, SP_USER, SP_RESET, SP_CG, SP_DISPLAY,
-       SP_TEST, SP_VERSION, SP_THEME, SP_CURSOR, SP_OFF, SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
+       SP_TEST, SP_VERSION, SP_THEME, SP_CURSOR, SP_OFF, SP_FONTS, SP_CALC };    /* SP_CALC: no page of System's: Calculate's Settings, on a row of CG100+'s */
 #define CG_FULL 254          /* Display Settings' Full Screen row (not in set_v: os_full_screen) */
 #define CG_TOUR 253          /* V200UX: CG100+'s Welcome Tour and CG100+ Help rows */
 #define CG_HELP 252
+#define CG_FONTS 251         /* V210FONTS: Display Settings' Fonts row, and that page's All */
 extern bool set_full_waits;  /* V200CASIOLINK: Full Screen is chosen, but waits for Screen Receiver to end (usblink.c) */
 static inline bool full_wanted(void) { return os_full_screen || set_full_waits; }
 int settings_search_count(void);

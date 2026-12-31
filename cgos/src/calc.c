@@ -266,10 +266,12 @@ static entry_t *list_line(expr_t const *e)
 
 /* + mode: a result too wide for the screen that is plain characters (a big
    whole number) is written over several rows of WRAP characters */
-#define WRAP 20
+static bool small_on;           /* V210FONTS: Typing Size: Small */
+#define WRAP (small_on ? 30 : 20)
+#define WRAP_H (small_on ? 16 : 21)
 static int wrap_rows(expr_t const *e)
 {
-    if(e->n <= 21) return 1;
+    if(e->n <= WRAP + 1) return 1;
     for(int i = 0; i < e->n; i++) {
         item_t const *t = &e->it[i];
         if(t->kind != IT_CHAR || !((t->code >= '0' && t->code <= '9') || t->code == 0x87 || t->code == '-')) return 1;
@@ -354,7 +356,7 @@ static expr_t row_part(expr_t const *e, int const *start, int r)
 static int line_h_(expr_t const *e, bool result)
 {
     int w, u, d;
-    if(result && (w = wrap_rows(e)) > 1) return w * (21 + GAP);
+    if(result && (w = wrap_rows(e)) > 1) return w * (WRAP_H + GAP);
     m2_measure(e, &w, &u, &d);
     int start[MAXROWS + 1];
     int rows = result ? term_rows(e, start) : 1;
@@ -371,6 +373,14 @@ static int line_h_(expr_t const *e, bool result)
 }
 #define line_h(e, r) line_h_((e), (r))
 
+/* V210FONTS: Typing Size (System > Display Settings > Fonts): the lines and their answers in the small maths size, which a power has anyway */
+static void typed_sizes(void)
+{
+    small_on = os_extras && set_v[SI_TYPESIZE] == 1;
+    for(int i = 0; i < nhist; i++) { m2_typed_size(hist[i].expr, small_on); m2_typed_size(hist[i].res, small_on); }
+    m2_typed_size(line, small_on);
+}
+
 static int total_height(void)
 {
     int h = 0;
@@ -383,6 +393,8 @@ static int total_height(void)
 static void line_span(int k, int *top, int *h)
 {
     M2_TEX(rt_typing());                /* V210TEXIN: (and round all that lays the lines out or draws them) */
+    typed_sizes();
+    M2_SMALL_LINE(small_on);
     int y = 0;
     for(int i = 0; i < nhist; i++) {
         for(int j = 0; j < 2; j++) {
@@ -416,6 +428,8 @@ static void keep_visible(void)
 {
     hint_update();
     M2_TEX(rt_typing());
+    typed_sizes();
+    M2_SMALL_LINE(small_on);
     int H = total_height();
     int k = sel >= 0 ? sel : edit >= 0 ? 2 * edit : -1;
     /* HIST1 (measured): the input line at the bottom is scrolled 2 rows further. V110KEYS: typed in as well as empty,
@@ -686,12 +700,14 @@ static void note_put(int y, uint16_t fg, char const *t)
 static void draw_screen(void)
 {
     M2_TEX(rt_typing());
+    typed_sizes();
+    M2_SMALL_LINE(small_on);
     os_clear();
     hint_update();
     if(tab) { draw_list_tab(); return; }
     os_status(cas_on ? &img_calc_status : ev_angle == ANGLE_DEG ? &img_calc_status_deg
               : ev_angle == ANGLE_GRA ? &img_calc_status_gra : &img_calc_status);
-    if(cas_on) os_text_raw(FR_X + at_right(377) - os_text_raw_width(OSF_MENU, "CAS"), FR_Y + 3, OSF_MENU, OS_WHITE, "CAS");
+    { FONT_PLACE(FP_BAR); if(cas_on) os_text_raw(FR_X + at_right(377) - os_text_raw_width(OSF_MENU, "CAS"), FR_Y + 3, OSF_MENU, OS_WHITE, "CAS"); }
     keypad_mod_icon(FR_X + 16, FR_Y);
 
     bar_open(23, (uint32_t)scroll, sel < 0 || edit >= 0 ? BAR_INPUT : BAR_PAGE);     /* V220TOPBAR: the history goes on under the bar */
@@ -705,7 +721,7 @@ static void draw_screen(void)
                 int rows = long_rows;
                 int first = e->n % WRAP ? e->n % WRAP : WRAP;   /* the short row goes first */
                 for(int r = 0; r < rows; r++) {
-                    if(y + 21 + GAP <= PAGE_TOP || y > BOTTOM) { y += 21 + GAP; continue; }      /* KINBIG: 135 rows, 7 of them shown */
+                    if(y + WRAP_H + GAP <= PAGE_TOP || y > BOTTOM) { y += WRAP_H + GAP; continue; }      /* KINBIG: 135 rows, 7 of them shown */
                     int a = r ? first + (r - 1) * WRAP : 0, b = r ? a + WRAP : first;
                     expr_t part = *e;
                     part.it = e->it + a;
@@ -713,13 +729,13 @@ static void draw_screen(void)
                     int pw, pu, pd;
                     m2_measure(&part, &pw, &pu, &pd);
                     if(sel == 2 * i + j) {
-                        int y0 = y < PAGE_TOP ? PAGE_TOP : y, y1 = y + 23 > BOTTOM ? BOTTOM : y + 23;      /* KINBIG: not over the status bar */
+                        int y0 = y < PAGE_TOP ? PAGE_TOP : y, y1 = y + WRAP_H + 2 > BOTTOM ? BOTTOM : y + WRAP_H + 2;      /* KINBIG: not over the status bar */
                         drect(FR_X + RIGHT - pw, FR_Y + y0, FR_X + RIGHT - 1, FR_Y + y1, OS_BLACK);
                         theme_sel_rect(FR_X + RIGHT - pw, FR_Y + y0, FR_X + RIGHT - 1, FR_Y + y1);
                     }
                     if(sel == 2 * i + j) m2_draw_color(&part, RIGHT - pw, y, OS_WHITE);
                     else m2_draw(&part, RIGHT - pw, y, NULL);
-                    y += 21 + GAP;
+                    y += WRAP_H + GAP;
                 }
                 continue;
             }

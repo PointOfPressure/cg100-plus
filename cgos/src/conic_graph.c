@@ -532,7 +532,7 @@ static void point_text(double x, double y, char *out, int size)
 /* the form at the top left, with the readouts' white shadow (measured: its letters, not a fraction's line) */
 static void formula_label(void)
 {
-    if(!gt_set.showeq) return;
+    if(!gt_set.showeq || conic_label(conic_form, BLUE)) return;
     int m = conic_label_of[conic_form], dx = 0, dy = 0;
     if(m == 255) { m = conic_text_of[conic_form]; dx = -15; dy = 12; }
     conic_mask_shadow(m, dx, dy);

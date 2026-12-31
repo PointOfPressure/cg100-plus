@@ -2279,6 +2279,18 @@ Compare the numbers: %s, so %s	Comparar los números: %s, así que %s
 Compound angle formula	Fórmula de la suma de ángulos
 Differentiate from first principles	Derivar por la definición
 Differentiate both sides	Derivar ambos miembros
+Fonts	Fuentes
+Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.	Fuentes: letras de Casio o letras suaves, para todo o por partes: menús, barra superior, páginas de pregunta, notas y pasos, escritura. En las notas y la ayuda, + y - cambian el tamaño.
+Forms, answers, drawings	Formularios, dibujos
+Gas	Gas
+In parts: Display Settings, Fonts	Por partes: Ajustes visualiz.
+Liquid	Líquido
+Lists, titles and pop-ups	Listas, títulos
+Menus	Menús
+Notes and Working	Notas y pasos
+Question Pages	Páginas de pregunta
+Typing Size	Tamaño al escribir
+Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.	Ahí, Escribir tiene también LaTeX, y Tamaño al escribir: Pequeño deja ver más de una cuenta en la pantalla.
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) depende de y: la regla de la cadena da 1/y por dy/dx. El otro miembro se deriva como siempre
 Differentiate implicitly	Derivar implícitamente
 Decides whether it slides first	Decide si desliza antes
@@ -15489,9 +15501,6 @@ Smooth	Suaves
 Smooth Cursor	Cursor suave
 Smooth Cursor is off	Cursor suave desactivado
 Smooth Text	Texto suave
-Smooth Notes	Notas suaves
-Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Notas suaves: las notas, los resultados en líneas y esta ayuda con letras suaves. Ahí + y - cambian su tamaño
-Smooth Text: menus, forms, bars and what is typed in smooth letters too	Texto suave: también los menús, los formularios, las barras y lo que se escribe, con letras suaves
 Smooth pulley, peg or ring	Polea, clavija o anillo lisos
 Smooth pulley, peg, ring	Polea, anilla lisas
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Esferas lisas: el impulso va según la línea de centros, así que solo cambian las partes %s
@@ -21787,6 +21796,7 @@ modulus = ⑥0÷⑥1 = ⑥2, arg = ⑥3-⑥4 = ⑥5	módulo = ⑥0÷⑥1 = ⑥2,
 modulus of elasticity	módulo de elasticidad
 modulus r = ⑥0, argument θ = ⑥1	módulo r = ⑥0, argumento θ = ⑥1
 molar volume	volumen molar
+molar volume of ideal gas RT/p	volumen molar del gas ideal RT/p
 moment about A is larger, so %s is larger.	peso en A es mayor, así que %s es mayor.
 more	más
 more than	mayor que
@@ -24379,8 +24389,6 @@ The formula for u(n) from u(n+1)	La fórmula de u(n) con u(n+1)
 What to know, topic by topic	Lo que hay que saber, tema a tema
 Motion, Speed	Movimiento
 Equilibrium	Equilibrio
-TeX Typing	Escritura TeX
-TeX Typing (Experimental)	Escritura TeX (experimental)
 Typed maths looks like print.	Las fórmulas se ven impresas.
 × is shown as a dot.	× se muestra como un punto.
 Its equation as the question prints it	Su ecuación, como está impresa

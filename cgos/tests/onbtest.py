@@ -316,7 +316,7 @@ check('choices: HOME in the picker: HOME, the flag saved', out == HOME_FRAME and
 
 # every row of every group, in Casio's frame and in Full Screen: what it is stands under it (the cursor's have their example there), all inside
 SHOWN = {1: ['Theme', 'Full Screen', 'Power-off', 'Start-up', 'Behind Menus'], 2: ['Opening Animations', 'Selector Animation', 'Animation Speed'],
-         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Smooth Notes', 'Large Text', 'Colour-blind Safe'],
+         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Fonts', 'Large Text', 'Colour-blind Safe'],
          5: ['Question on HOME', 'CG100+ Help', 'Graph Lines', 'Power Mode', 'Start in CG100+']}
 for n, names in SHOWN.items():
     for k, name in enumerate(names):
@@ -352,12 +352,12 @@ check("reopen: HOME's TOOLS, 3: the tour", title_of(err) == TITLES[0], title_of(
 _, err = sim('TOOLS 3 RIGHT RIGHT')
 check('reopen: ... its pages', title_of(err) == TITLES[2])
 CGP = 'TAN UP OK '                      # System > CG100+
-_, err = sim(CGP + 'UP UP UP UP UP UP OK')
+_, err = sim(CGP + 'UP UP UP UP UP OK')
 check('reopen: System > CG100+ > Welcome Tour', title_of(err) == TITLES[0], title_of(err))
-o1, _ = sim(CGP + 'UP UP UP UP UP UP')
-o2, err = sim(CGP + 'UP UP UP UP UP UP OK ' + TOO + ' DOWN DOWN OK BACK BACK')
+o1, _ = sim(CGP + 'UP UP UP UP UP')
+o2, err = sim(CGP + 'UP UP UP UP UP OK ' + TOO + ' DOWN DOWN OK BACK BACK')
 check('reopen: ... a group opened in it, BACK, BACK: that page as it was, the same row lit', o1 == o2 and 'CG100+' in words(err), words(err))
-o2, _ = sim(CGP + 'UP UP UP UP UP UP OK ' + TOO + ' OK')
+o2, _ = sim(CGP + 'UP UP UP UP UP OK ' + TOO + ' OK')
 check('reopen: ... Start: the same', o1 == o2)
 # V200ONB: Help is a setting, off: no page, no row, and the tour doesn't speak of it (tests/v200onbtest.py has the rest)
 o1, err = sim('SHIFT TOOLS', 'calc')

@@ -1,5 +1,5 @@
 /* V210WORKING: the Working, drawn (working.h says what a row is). Words are in the letters of what is read (readtext.h), maths in TeX's (tex.h);
-   with Smooth Text off, or without its file, both in Casio's: the same page in other letters.
+   with Notes and Working on Casio (Display Settings > Fonts), or without its file, both in Casio's: the same page in other letters.
 
    A row becomes lines (row_lines): its name, a table's rows, maths broken at + - = where it is too wide. Lines are measured once, when the page
    is laid out. A page stops only between lines, so a fraction is never cut. */
@@ -869,7 +869,7 @@ static void ready(expr_t *e)
 
 typedef struct { int w, up, down; } size_;
 static bool page_on_;                       /* the lines are for the page of its own, not inside a form */
-static bool dots;                           /* V210TEXIN: TeX Typing is on: × is a dot here as in the line that was typed */
+static bool dots;                           /* V210TEXIN: Typing is LaTeX: × is a dot here as in the line that was typed */
 static bool no_room;                        /* a form without the memory for them: laid out and drawn in Casio's */
 static void letters_on(bool own)            /* own: a page of its own */
 {
@@ -1112,6 +1112,7 @@ static int row_lines(expr_t *e, wvline_t *L, int n, int max, int width, int num)
 static int wrap(expr_t *e, wvline_t *L, int n, int max, int width);
 int wv_wrap(expr_t *e, wvline_t *L, int n, int max, int width)
 {
+    FONT_PLACE(FP_NOTES);
     bool const low = m2_lower;
     m2_lower = false;
     n = wrap(e, L, n, max, width);
@@ -1302,6 +1303,7 @@ static void draw_line(wvline_t const *l, int x, int y, uint16_t fg)
 }
 void wv_draw_at(wvline_t const *l, int x, int y, uint16_t fg, int y0, int y1)
 {
+    FONT_PLACE(FP_NOTES);
     letters_on(false);
     page_on_ = false;
     lit_line = fg == OS_WHITE;
@@ -1735,6 +1737,7 @@ static void lay_out(expr_t **row, int nrow, int first)      /* row[0..first-1]: 
 }
 static void lay_out_(expr_t **row, int nrow, int first)
 {
+    FONT_PLACE(FP_NOTES);
     int num = 0;
     bool parts = false;
     v.n = 0;
@@ -1867,6 +1870,7 @@ static void page(void)
 }
 static void page_(void)
 {
+    FONT_PLACE(FP_NOTES);
     letters_on(true);
     page_on_ = true;
     m2_clip(READ_TOP - 1, FR_H - 1);
@@ -1880,7 +1884,7 @@ static void page_(void)
         end = last + cut;
         os_clear();
         db_status_more(v.title[0] ? TR(v.title) : TR("Working"), NULL);
-        if(v.why) os_text(FR_X + at_right(380) - os_text_width(OSF_MENU, WHY_HINT), FR_Y + 3, OSF_MENU, 0xad55, WHY_HINT);
+        { FONT_PLACE(FP_BAR); if(v.why) os_text(FR_X + at_right(380) - os_text_width(OSF_MENU, WHY_HINT), FR_Y + 3, OSF_MENU, 0xad55, WHY_HINT); }
         if(v.top && BAR_CAN(bar_open)(y, (uint32_t)v.top, BAR_PAGE)) {      /* V220TOPBAR: what has gone off the top shows through it */
             while(first > 0 && y > 0) y -= high(--first);
             m2_clip(0, FR_H - 1);

@@ -10,6 +10,7 @@
 char const *xq_type_name(int k);
 /* the type's picture at the right of its row (x, y: the row's corner) */
 void xq_type_icon(int k, int x, int y, bool lit);
+bool xq_type_words(int k, int x, int y, bool lit, bool *brace);
 /* type k chosen on the Type list (behind: that list). True: HOME */
 bool xq_run(int k, void (*behind)(void));
 

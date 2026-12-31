@@ -101,9 +101,8 @@ static char const *const help_page[] = {
     "Lowercase Letters: ALPHA letters show as a, b, c. They are the same memories A, B, C.",
     "In System > Display Settings:",
     "Large Text: bigger letters in lists and questions, where every row has room. The search, the Catalog and the pages keep theirs.",
-    "Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size.",
-    "Smooth Text: menus, forms, bars and what is typed in smooth letters too.",     /* V210FORMLOOK */
-        /* V200FONT */
+    "Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.",     /* V210FONTS */
+    "Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.",
     "Colour-blind Safe: graph colours that stay apart for colour-blind eyes.",     /* V110FILES */
     "Theme > New Theme: your own colours. TOOLS there edits or copies a theme, or says how to share one as a file.",     /* V110MYTHEME */
     "#Graph&Table",

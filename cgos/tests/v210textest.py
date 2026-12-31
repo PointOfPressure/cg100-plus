@@ -174,13 +174,13 @@ if 'heavier' in PARTS:
     check('heavier: ... which stays where it was: the words stand still', same(sim(SHEET + ' UP DOWN')[0], thin) and same(sim(SHEET + TURN + ' UP DOWN')[0], heavy) and same(sim(SHEET + TURN + TURN)[0], thin), words[:5])
     check('heavier: it is kept', same(sim('HOME ' + SHEET, store=d)[0][24:], heavy[24:]))
     check('heavier: TOOLS says how it is', [t for t in sim(SHEET + ' TOOLS')[1]][-2:] == ['Bold Maths', 'Off'] and sim(SHEET + ' TOOLS', SIM_BOLDMATHS=1)[1][-1] == 'On')
-    row = lambda **e: sim(Q('SMOOTH NOTES') + ' EXE', **e)[1]
-    PAGE = 'TAN DOWN DOWN DOWN DOWN OK' + ' DOWN' * 8
-    check('heavier: its row is under Smooth Notes', 'Bold Maths' in sim(PAGE)[1], sim(PAGE)[1])
+    row = lambda **e: sim(Q('NOTES AND WORKING') + ' EXE', **e)[1]
+    PAGE = 'TAN DOWN DOWN DOWN DOWN OK' + ' DOWN' * 7
+    check('heavier: its row is under Fonts', 'Bold Maths' in sim(PAGE)[1], sim(PAGE)[1])
     check('heavier: HOME\'s search finds it, and lights it', any('Bold Maths' in t for t in sim(Q('BOLD MATHS'))[1]) and same(sim(Q('BOLD MATHS') + ' EXE')[0], sim(PAGE)[0]))
     check('heavier: the row turns it', dark(sim(PAGE + ' OK HOME ' + SHEET)[0]) > 1.05 * dark(thin))
-    check('heavier: without Smooth Notes no row, and it is not found', 'Bold Maths' not in sim(PAGE, SIM_SMOOTHTEXT=0)[1] and not any('Bold Maths  ' in t for t in sim(Q('BOLD MATHS'), SIM_SMOOTHTEXT=0)[1]))
-    check('heavier: the row comes and goes with the switch above it', 'Bold Maths' not in sim(PAGE + ' UP OK')[1] and 'Bold Maths' in sim(PAGE + ' UP OK OK DOWN')[1])
+    check('heavier: with Notes and Working in CASIO letters no row, and it is not found', 'Bold Maths' not in sim(PAGE, SIM_SMOOTHTEXT=0)[1] and not any('Bold Maths  ' in t for t in sim(Q('BOLD MATHS'), SIM_SMOOTHTEXT=0)[1]))
+    check('heavier: the row comes and goes with Fonts > Notes and Working', 'Bold Maths' not in sim(PAGE + ' UP OK' + ' DOWN' * 4 + ' OK UP OK BACK')[1] and 'Bold Maths' in sim(PAGE + ' UP OK' + ' DOWN' * 4 + ' OK UP OK OK DOWN OK BACK')[1])
 
 if 'themes' in PARTS:
     names = re.findall(r'^\s*PALX?\("([^"]+)"', open('../src/theme.c').read(), re.M)       # (in their order: a theme's number)

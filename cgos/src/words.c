@@ -6,10 +6,13 @@
 
 static osfont_t const casio[2] = { [WD_ROW] = OSF_MENU, [WD_GREY] = OSF_NARROW };
 
-bool wd_smooth(void) { return rt_all(); }
+/* (V210FONTS: an app that calls these is a question page, unless it says what it is) */
+#define PLACE() FONT_PLACE(font_place == FP_APP ? FP_FORM : font_place)
+bool wd_smooth(void) { PLACE(); return rt_words(OSF_MENU); }
 static int put(int x, int y, int size, uint16_t color, char const *s, int how, os_ink_t *k)
 {
-    if(!rt_all()) return os_close_raw(x, y, casio[size], color, s, how, k);
+    PLACE();
+    if(!rt_words(casio[size])) return os_close_raw(x, y, casio[size], color, s, how, k);
 #ifdef M2_HOST
     extern __attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);
     if((how & CLOSE_DRAW) && sim_raw_log) sim_raw_log(x, y, casio[size] + 32, s);

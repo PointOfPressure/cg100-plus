@@ -14,6 +14,8 @@
 #include "math2d.h"
 #include "tex.h"
 #include "printed.h"
+#include "rfont.h"
+#include "theme.h"
 #include "os.h"
 #include "osfont.h"
 #include "lang.h"
@@ -180,6 +182,56 @@ static void px(int x, int y)
         gint_vram[DWIDTH * y + x] = ink;
 }
 
+/* V210FONTS: smooth letters (rfont_cell.h) in CASIO's cells. Where a cell is, what is measured, the cursor: all as with CASIO's; only the pictures are
+   others, each over the middle of the one it takes the place of. m2_smooth() (readtext.c) says so, for the place that is drawn (osfont.h) */
+bool m2_smooth(void) __attribute__((weak));     /* (harnesses build without readtext.c) */
+bool rfont_b(uint16_t code, int x, int y, uint16_t color, rf_clip_t const *clip, rf_glyph_t *g) __attribute__((weak));
+bool rfont_m(uint16_t code, int x, int y, uint16_t color, rf_clip_t const *clip, rf_glyph_t *g) __attribute__((weak));
+void rfont_sign(int sign, int x, int y, uint8_t const *row, int n, uint16_t color, rf_clip_t const *clip) __attribute__((weak));
+#define SMOOTH_ON() (m2_smooth && m2_smooth())
+static bool lit_pass;                   /* the lit run is drawn once more, in white: brackets too */
+static rf_clip_t smooth_clip(void)
+{
+    rf_clip_t k = { (int16_t)(clipx0 > 0 ? clipx0 : 0), (int16_t)(clip0 > 0 ? clip0 : 0), (int16_t)(clipx1 < FR_W ? clipx1 : FR_W - 1), (int16_t)(clip1 < FR_H ? clip1 : FR_H - 1) };
+    k.x0 += FR_X; k.x1 += FR_X; k.y0 += FR_Y; k.y1 += FR_Y;
+    if(k.x0 < 0) k.x0 = 0;
+    if(k.y0 < 0) k.y0 = 0;
+    if(k.x1 >= DWIDTH) k.x1 = DWIDTH - 1;
+    if(k.y1 >= DHEIGHT) k.y1 = DHEIGHT - 1;
+    return k;
+}
+/* a sign from row y on, H rows high. above, below: its own rows before the first and after the last that are repeated (-1: it has 2 mid + 1 rows, and
+   what is between its ends is its middle one); over: how many more there are after row above */
+static void smooth_sign(int sign, int x, int y, int H, int rows, int above, int below, int over)
+{
+    uint8_t row[DHEIGHT];
+    rf_clip_t const k = smooth_clip();
+    int const y0 = y + FR_Y < k.y0 ? k.y0 - y - FR_Y : 0, n = (y + FR_Y + H - 1 > k.y1 ? k.y1 - y - FR_Y + 1 : H) - y0;
+    for(int i = 0; i < n; i++) {
+        int const r = i + y0, up = H - 1 - r;
+        row[i] = (uint8_t)(above < 0 ? r <= up ? (r < rows / 2 ? r : rows / 2) : up < rows / 2 ? rows - 1 - up : rows / 2 :
+                           r < above ? r : r < above + over ? above : r - over < below ? r - over : r < H - (rows - below) ? below : rows - (H - r));
+    }
+    if(n > 0) rfont_sign(sign, x + FR_X, y + FR_Y + y0, row, n, ink, &k);
+}
+/* a pixel k / 16 of the ink's */
+static void px_part(int x, int y, int k)
+{
+    if(k <= 0 || y < clip0 || y > clip1 || x < clipx0 || x > clipx1 || x < 0 || x >= FR_W || y < 0 || y >= FR_H) return;
+    x += FR_X; y += FR_Y;
+    if((unsigned)x >= DWIDTH || (unsigned)y >= DHEIGHT) return;
+    uint16_t *const p = gint_vram + DWIDTH * y + x;
+    *p = k >= 16 ? ink : theme_blend(ink, *p, 2 * k);
+}
+static void smooth_radical(int x, int top, int H)
+{
+    for(int r = 0; r < H; r++) {            /* its stroke, 2 1/2 wide, in sixteenths */
+        int const a = 16 * x + 205 - 80 * r / (H > 1 ? H - 1 : 1), b = a + 40;
+        for(int c = a >> 4; c <= (b - 1) >> 4; c++) px_part(c, top + r, (b < 16 * c + 16 ? b : 16 * c + 16) - (a > 16 * c ? a : 16 * c));
+    }
+    smooth_sign(RS_TICK, x, top + H - 10, 8, 8, 8, 8, 0);
+}
+
 static void hline(int x0, int x1, int y) { for(int x = x0; x <= x1; x++) px(x, y); }
 static void vline(int x, int y0, int y1) { for(int y = y0; y <= y1; y++) px(x, y); }
 
@@ -194,7 +246,7 @@ static void glyph1(int x, int y, uint16_t code, int small);
 /* V210TYPESET: what maths is drawn with, in one table: a letter's picture, the big signs, the brackets round something tall, and how letters stand beside
    each other. Calculate and the apps have Casio's (its cells and nothing else); a note has notes_face (m2_face). Other letters for the notes are
    another table: nothing below asks which one it is. (V210TEX: TeX's letters came to be no table here: they are slanted, lean over what is next to them, and
-   stand by TeX's rules, not in Casio's cells. tex.c sets them; this is what a note has without Smooth Text) */
+   stand by TeX's rules, not in Casio's cells. tex.c sets them; this is what a note has in Casio's letters) */
 typedef struct { uint8_t const *bits; uint8_t rows, bytes, dy; } pic_t;     /* bytes a row (2 or 3), its first row dy below the line's top */
 typedef struct {
     uint32_t const *row;                    /* the leftmost column is bit wide - 1 */
@@ -244,7 +296,11 @@ static void stretched_small(int x, bool open)
     }
 }
 
-static void casio_bracket(int x, bool open, bool small) { if(small) stretched_small(x, open); else stretched(x, open); }
+static void casio_bracket(int x, bool open, bool small)
+{
+    if(SMOOTH_ON()) { smooth_sign((small ? RS_OPEN_S : RS_OPEN) + !open, x, stretch_top, stretch_bot - stretch_top + 1, small ? 15 : 21, -1, 0, 0); return; }
+    if(small) stretched_small(x, open); else stretched(x, open);
+}
 
 /* V110AUDITGRAPH (measured, 5^(2c2) for every character c): in an exponent the OS spaces the characters by their
    widths; digits, brackets, the point and the (-) sign keep the 12 px cell. A line of CG100+'s that is small as a whole
@@ -282,6 +338,7 @@ bool m2_value_line;                     /* V110KEYS: math2d.h */
 bool set_x10_sci(void) __attribute__((weak));   /* (harnesses build without settings.c) */
 /* A character or token; brackets turn blue in the input line */
 static int ink_of(uint16_t code, int small, int *x0);
+static int code_width(uint16_t code, int small);
 static int close_adv(uint16_t code, int small);
 static int glyph(int x, int y, uint16_t code, int small)
 {
@@ -314,7 +371,17 @@ static int glyph(int x, int y, uint16_t code, int small)
     }
     if(is_token(code)) {
         unsigned char const *t = (unsigned char const *)tok_text(code);
-        int x0 = x, len;
+        int x0 = x, len, n = 0, ink0 = 0, sum = 0, right = 0, a;
+        /* V210FONTS: a name's letters, whose widths differ more than CASIO's do: the first and the last in their cells, even gaps between them */
+        bool const even = small != 2 && (!m2_whole_chars || (x >= clipx0 && x + code_width(code, small) - 1 <= clipx1)) && t[0] >= 'A' && t[0] <= 'z' && t[1] >= 'A' && t[1] <= 'z' && SMOOTH_ON();
+        if(even) for(; t[n] >= 'A' && t[n] <= 'z'; n++) { int const w = ink_of(t[n], small, &a); if(!n) ink0 = a; right = n * adv + a + w; sum += w; }
+        for(int k = 0, at = x + ink0, w, gaps = right - ink0 - sum; k < n; k++, t++, x += adv) {
+            w = ink_of(*t, small, &a);
+            glyph1(at - a, y, *t, small);
+            int const g = gaps / (n - 1 - k > 0 ? n - 1 - k : 1);
+            at += w + g;
+            gaps -= g;
+        }
         while(*t) {
             math_cell(t, &len);
             uint16_t ch = len == 2 ? (t[0] << 8 | t[1]) : t[0];
@@ -417,27 +484,48 @@ static face_t const notes_face = { CASIO_LOOK, .gap = { 3, 2 } };       /* (the 
 static face_t const *face = &casio_face;
 
 /* a letter in a face without cells: where its ink begins, and how wide it is. Kept: a page measures and draws the same few again and again */
-static int ink_of(uint16_t code, int small, int *x0)
+static int ink_look(uint16_t code, int small, int *x0, int look)       /* look: 1 smooth, 0 CASIO's, -1 as this place's */
 {
-    static struct { uint16_t code; uint8_t small, x0, w; } kept[64];
+    static struct { uint16_t code; uint8_t small; int8_t x0; uint8_t w; } kept[128];
     small = small != 0;
-    unsigned const h = (code ^ code >> 6 ^ (unsigned)small << 5) % 64;
+    unsigned h = (code ^ code >> 6 ^ (unsigned)small << 5) % 64;
+    if(look >= 0 ? look : SMOOTH_ON()) {    /* V210FONTS: its own picture's, about the middle of CASIO's */
+        h += 64;
+        if(kept[h].code != code || kept[h].small != small + 2) {
+            rf_glyph_t g;
+            if(!(small ? rfont_m : rfont_b)(code, 0, 0, 0, NULL, &g)) goto casio;
+            pic_t p;
+            uint32_t all = 0;
+            if(casio_pic(code, small, &p)) for(int i = 0; i < p.rows * p.bytes; i++) all |= (uint32_t)p.bits[i] << (24 - 8 * (i % p.bytes));
+            int a = 0, b = (small ? SMALL_ADV - 2 : BIG_ADV);
+            if(all) { b = 31; while(!(all >> (31 - a) & 1)) a++; while(!(all >> (31 - b) & 1)) b--; }
+            kept[h].code = code; kept[h].small = (uint8_t)(small + 2); kept[h].w = g.w;
+            kept[h].x0 = (int8_t)((a + b + 1 - g.w) >> 1);
+        }
+        *x0 = kept[h].x0;
+        return kept[h].w ? kept[h].w : small ? 3 : 4;
+    }
+casio:
+    h %= 64;
     if(kept[h].code != code || kept[h].small != small) {
         pic_t p;
         uint32_t all = 0;
         if(face->pic(code, small, &p)) for(int i = 0; i < p.rows * p.bytes; i++) all |= (uint32_t)p.bits[i] << (24 - 8 * (i % p.bytes));
         kept[h].code = code; kept[h].small = (uint8_t)small;
         kept[h].x0 = kept[h].w = 0;
-        if(all) { int a = 0, b = 31; while(!(all >> (31 - a) & 1)) a++; while(!(all >> (31 - b) & 1)) b--; kept[h].x0 = (uint8_t)a; kept[h].w = (uint8_t)(b - a + 1); }
+        if(all) { int a = 0, b = 31; while(!(all >> (31 - a) & 1)) a++; while(!(all >> (31 - b) & 1)) b--; kept[h].x0 = (int8_t)a; kept[h].w = (uint8_t)(b - a + 1); }
     }
     *x0 = kept[h].x0;
     if(!kept[h].w) return small ? 3 : 4;    /* (a space) */
     return kept[h].w;
 }
+static int ink_of(uint16_t code, int small, int *x0) { return ink_look(code, small, x0, -1); }
+int m2_smooth_x(uint16_t code) { int x0; ink_look(code, 0, &x0, 1); return x0; }
 static int close_adv(uint16_t code, int small) { int x0; return ink_of(code, small, &x0) + face->gap[small != 0]; }
 bool m2_notes_face(bool on) { bool const was = face == &notes_face; face = on ? &notes_face : &casio_face; return was; }
 
 #ifdef M2_HOST
+extern __attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);      /* sim.c: SIM_CASIOLOG */
 bool m2_look;
 uint16_t m2_blank;                      /* V210NSEARCH: the last sign that its font has no picture for (tools/notes.py) */
 static void is_blank(uint8_t const *g, int n, uint16_t code) { while(n--) if(*g++) return; if(code != ' ') m2_blank = code; }
@@ -446,7 +534,7 @@ static void glyph1(int x, int y, uint16_t code, int small)
 {
     COST(COST_GLYPH);
     uint16_t saved = ink;
-    if(blue_brackets && (code == '(' || code == ')')) {
+    if(blue_brackets && !lit_pass && (code == '(' || code == ')')) {
         static uint16_t const by_depth[5] = { OS_BLUE, 0xf800, 0x07e0, 0xf81f, 0x0000 };
         if(code == '(') bracket_depth++;
         ink = by_depth[bracket_depth > 0 ? (bracket_depth - 1) % 5 : 0];
@@ -456,6 +544,20 @@ static void glyph1(int x, int y, uint16_t code, int small)
         face->bracket(x, code == '(', small);
         ink = saved;
         return;
+    }
+    if(SMOOTH_ON()) {
+        int x0;
+        rf_glyph_t g;
+        if((small ? rfont_m : rfont_b)(code, 0, 0, 0, NULL, &g)) {
+            rf_clip_t const k = smooth_clip();
+            ink_of(code, small, &x0);
+            (small ? rfont_m : rfont_b)(code, x + x0 - g.x + FR_X, y + (small ? RF_BASE_M : RF_BASE_B) + FR_Y, ink, &k, NULL);
+#ifdef M2_HOST
+            if(sim_casio_log && code != ' ') sim_casio_log("+maths", x + FR_X, y + FR_Y, (char[3]){ (char)(code > 0xff ? code >> 8 : code), (char)(code > 0xff ? code : 0), 0 });
+#endif
+            ink = saved;
+            return;
+        }
     }
     pic_t p;
     if(!face->pic(code, small, &p)) {
@@ -467,6 +569,9 @@ static void glyph1(int x, int y, uint16_t code, int small)
     }
 #ifdef M2_HOST
     if(m2_look) is_blank(p.bits, p.rows * p.bytes, code);
+#endif
+#ifdef M2_HOST
+    if(sim_casio_log && code != ' ') sim_casio_log("maths", x + FR_X, y + FR_Y, (char[3]){ (char)(code > 0xff ? code >> 8 : code), (char)(code > 0xff ? code : 0), 0 });
 #endif
     /* OPT1: the picture's bytes found once, and each row's bits walked only up to its last set one */
     y += p.dy;
@@ -1331,7 +1436,9 @@ static void ends_draw(item_t const *it, expr_t const *ce, int x, int L, cursor_t
 {
     endsgeom_t const g = ends_geom(it, ce);
     if(g.sign) {
-        for(int r = 0; r < g.sign->rows; r++)
+        int const sm = g.sign->rows < (it->code == ND_INT ? 47 : 28), id = (it->code == ND_INT ? RS_INT : it->code == ND_SUM ? RS_SUM : RS_PROD) + (sm ? RS_INT_S - RS_INT : 0);
+        if(SMOOTH_ON()) smooth_sign(id, x + g.x - g.sign->x0, L - g.sign->up, g.sign->rows, g.sign->rows, 99, 99, 0);
+        else for(int r = 0; r < g.sign->rows; r++)
             for(int b = g.sign->x0; b < g.sign->x0 + g.sign->ink; b++)
                 if(g.sign->row[r] >> (g.sign->wide - 1 - b) & 1) px(x + g.x + b - g.sign->x0, L - g.sign->up + r);
     }
@@ -1760,6 +1867,7 @@ static void radical(int x, int top, int H, int barw)
 {
     hline(x + 12, x + 15 + barw + 3, top);
     hline(x + 12, x + 15 + barw + 3, top + 1);
+    if(SMOOTH_ON()) { smooth_radical(x, top, H); return; }
     for(int r = 0; r < H; r++) {
         int col = (25 * (H - 1) - 10 * r) / (2 * (H - 1));
         hline(x + col, x + col + 2, top + r);
@@ -1869,6 +1977,11 @@ static void brace_span(expr_t const *e, int i, int *up, int *down)
 }
 static void tall_brace(int x, int top, int bot, int L, bool open)
 {
+    if(SMOOTH_ON()) {                   /* (its point on the same rows: the upper half, then the lower) */
+        int const up = L + 9 - top, down = bot - (L + 9) + 1;
+        smooth_sign(open ? RS_BRACE : RS_UNBRACE, x, top, up + down, 25, 7, 18, up - 12);
+        return;
+    }
     int mid = L + 10;                   /* the point is on the main line's axis (rows L + 8, L + 9) */
     for(int y = top; y <= bot; y++) {
         int k = y - top < bot - y ? y - top : bot - y, a = 5, b = 7;
@@ -1931,6 +2044,7 @@ static void tex_cursor(expr_t const *e, int x, int L, cursor_t const *c, tex_her
     b->lx0 = (int16_t)at->lx0; b->lx1 = (int16_t)at->lx1; b->ly0 = (int16_t)at->ly0; b->ly1 = (int16_t)at->ly1;
 }
 static int draw_depth;
+static void draw_lit(expr_t const *e, int X, int L, int x0, int y0, int x1, int y1);
 void m2_draw(expr_t const *e, int x, int L, cursor_t const *c)
 {
     if(m2_tex_size >= 0) {
@@ -1966,6 +2080,13 @@ void m2_draw(expr_t const *e, int x, int L, cursor_t const *c)
     b->lx = (int16_t)x; b->L = (int16_t)L; b->top = (int16_t)(L - up); b->bot = (int16_t)(L + down);
     b->lit = sel_lit;
     b->lx0 = (int16_t)sel_rx0; b->lx1 = (int16_t)sel_rx1; b->ly0 = (int16_t)sel_ry0; b->ly1 = (int16_t)sel_ry1;
+    if(blink_todo == SHAPE_BLOCK && SMOOTH_ON()) {
+        blink_shape(SHAPE_BLOCK);           /* (what is under it) */
+        draw_lit(e, x, L, b->x0 - FR_X, b->y0 - FR_Y, b->x0 - FR_X + b->w - 1, b->y0 - FR_Y + b->h - 1);
+        blink_drawn();
+        blink_todo = 0;
+        return;
+    }
     if(blink_todo) { blink_shape(blink_todo); blink_todo = 0; return; }
     /* the rows the expression covers are kept, it is drawn again without the
        cursor over the box as it was before the cursor, and the box is taken
@@ -1983,14 +2104,17 @@ void m2_draw(expr_t const *e, int x, int L, cursor_t const *c)
         memcpy(gint_vram + (b->y0 + y) * DWIDTH + b->x0, b->under + y * b->w, b->w * sizeof(uint16_t));
     cursor_t none = { NULL, 0 };                    /* no cursor, but drawn as the input line (blue brackets) */
     expr_t const *sel = m2_sel_e;
-    m2_sel_e = NULL;                                /* KEYS1: the CLIP run is lit below, once */
+    bool const smooth = SMOOTH_ON();                /* (V210FONTS: lit here, there is no turning it over below) */
+    if(!smooth) m2_sel_e = NULL;                    /* KEYS1: the CLIP run is lit below, once */
     draw_depth++;
+    bool const lit = sel_lit;
     draw_expr(e, x, L, &none);
+    sel_lit = lit;
     draw_depth--;
     m2_sel_e = sel;
     for(int y = 0; y < b->h; y++)
         memcpy(b->under + y * b->w, gint_vram + (b->y0 + y) * DWIDTH + b->x0, b->w * sizeof(uint16_t));
-    if(sel_lit)             /* KEYS1: the cursor is lit with the run, and so is what is under it */
+    if(sel_lit && !smooth)  /* KEYS1: the cursor is lit with the run, and so is what is under it */
         for(int y = 0; y < b->h; y++)
             for(int xx = 0; xx < b->w; xx++) {
                 int sx = b->x0 + xx, sy = b->y0 + y;
@@ -2005,10 +2129,43 @@ void m2_draw(expr_t const *e, int x, int L, cursor_t const *c)
 
 /* KEYS1: the CLIP highlight (measured, OS 02.20): white ink becomes black and every other
    colour white, from the line's top to two rows below its bottom */
-static void sel_invert(expr_t const *e, int x0, int x1, int L)
+static void draw_lit(expr_t const *e, int X, int L, int x0, int y0, int x1, int y1)     /* V210FONTS: an edge's shade has no opposite: the box in black, the line in it once more in white */
+{
+    int const k[4] = { clipx0, clipx1, clip0, clip1 };
+    uint16_t const saved = ink;
+    bool const blue = blue_brackets;
+    expr_t const *const sel = m2_sel_e;
+    if(x0 > clipx0) clipx0 = x0;
+    if(x1 < clipx1) clipx1 = x1;
+    if(y0 > clip0) clip0 = y0;
+    if(y1 < clip1) clip1 = y1;
+    ink = OS_BLACK;
+    for(int y = clip0 > 0 ? clip0 : 0; y <= clip1 && y < FR_H; y++) hline(clipx0 > 0 ? clipx0 : 0, clipx1 < FR_W ? clipx1 : FR_W - 1, y);
+    ink = OS_WHITE;
+    lit_pass = true; blue_brackets = false; m2_sel_e = NULL;
+    draw_expr(e, X, L, NULL);
+    lit_pass = false; blue_brackets = blue; m2_sel_e = sel;
+    ink = saved;
+    clipx0 = k[0]; clipx1 = k[1]; clip0 = k[2]; clip1 = k[3];
+}
+static void sel_invert(expr_t const *e, int X, int x0, int x1, int L)
 {
     int w, up, down;
     m2_measure(e, &w, &up, &down);
+    if(SMOOTH_ON()) {
+        int const a = x0 > clipx0 ? x0 : clipx0, b = x1 < clipx1 ? x1 : clipx1, t = L - up > clip0 ? L - up : clip0, d = L + down + 2 < clip1 ? L + down + 2 : clip1;
+        sel_rx0 = (a > 0 ? a : 0) + FR_X; sel_rx1 = (b < FR_W ? b : FR_W - 1) + FR_X;
+        sel_ry0 = (t > 0 ? t : 0) + FR_Y; sel_ry1 = (d < FR_H ? d : FR_H - 1) + FR_Y;
+        if(sel_rx0 > sel_rx1 || sel_ry0 > sel_ry1) return;
+        sel_lit = true;
+        draw_lit(e, X, L, x0, L - up, x1, L + down + 2);
+        m2_blink_t const *const c = &m2_blink;
+        if(blink_fresh && !m2_cursor_off) for(int y = 0; y < c->h; y++) for(int i = 0; i < c->w; i++) {     /* (the cursor in it is white) */
+            int const sx = c->x0 + i, sy = c->y0 + y;
+            if(sx >= sel_rx0 && sx <= sel_rx1 && sy >= sel_ry0 && sy <= sel_ry1) gint_vram[DWIDTH * sy + sx] = OS_WHITE;
+        }
+        return;
+    }
     for(int y = L - up; y <= L + down + 2; y++)
         for(int x = x0; x <= x1; x++) {
             if(y < clip0 || y > clip1 || x < clipx0 || x > clipx1) continue;
@@ -2037,6 +2194,7 @@ static void draw_expr(expr_t const *e, int x, int L, cursor_t const *c)
         if(top_call) blue_brackets = false;
         return;
     }
+    int const X = x;
     int sel_x0 = -1, sel_x1 = -1;
     for(int i = 0; i <= e->n; i++) {
         if(e == m2_sel_e) {
@@ -2157,7 +2315,8 @@ static void draw_expr(expr_t const *e, int x, int L, cursor_t const *c)
             int aw, au, ad;
             sumgeom_t g = sum_geom(it);
             m2_measure(it->a, &aw, &au, &ad);
-            for(int r = 0; r < 28; r++)
+            if(SMOOTH_ON()) smooth_sign(it->code == 1 ? RS_PROD : RS_SUM, x + g.sign - 4, L - 4, 28, 28, 99, 99, 0);
+            else for(int r = 0; r < 28; r++)
                 for(int b = 0; b < 32; b++)
                     if(((it->code == 1 ? face->prod : face->sum)[0].row[r] >> (31 - b)) & 1) px(x + g.sign - 4 + b, L - 4 + r);
             m2_draw(it->d, x + g.top, L - g.uy, c);
@@ -2231,7 +2390,8 @@ static void draw_expr(expr_t const *e, int x, int L, cursor_t const *c)
             int lw = bw > cw ? bw : cw;
             /* V110AUDITGRAPH (measured, ∫ from 0 to π/2 and from 1/2 to 1): a taller limit lengthens the sign on its side */
             int over = it->b ? cu + below(it->c, cd) : 0, under = bu + bd - 17;
-            for(int r = -over; r < 47 + under; r++) {
+            if(SMOOTH_ON()) smooth_sign(RS_INT, x, L - 15 - over, 47 + over + under, 47, 15, 30, over);
+            else for(int r = -over; r < 47 + under; r++) {
                 int s = r < 15 - over ? r + over : r < 15 ? 15 : r < 30 ? r : r < 30 + under ? 30 : r - under;
                 for(int b = 0; b < 18; b++)
                     if((face->integral[0].row[s] >> (17 - b)) & 1) px(x + b, L - 15 + r);
@@ -2266,7 +2426,7 @@ static void draw_expr(expr_t const *e, int x, int L, cursor_t const *c)
         }
         x += w;
     }
-    if(e == m2_sel_e && sel_x0 >= 0 && sel_x1 > sel_x0) sel_invert(e, sel_x0, sel_x1 - 1, L);
+    if(e == m2_sel_e && sel_x0 >= 0 && sel_x1 > sel_x0) sel_invert(e, X, sel_x0, sel_x1 - 1, L);
     if(top_call) blue_brackets = false;
 }
 
@@ -2846,12 +3006,19 @@ static void set_small(expr_t *e)
 
 /* UX4: the whole expression in the small size (the Working viewer) */
 void m2_set_small(expr_t *e) { set_small(e); }
+void m2_typed_size(expr_t *e, bool small)
+{
+    if(!e || e->small == small) return;
+    e->small = small;
+    for(int i = 0; i < e->n; i++) resize(&e->it[i], small);
+}
 char const *m2_token_text(uint16_t code) { return tok_text(code); }
 
 /* BASEN1: one character of the small maths font, its cell's top left at x, y (frame), in colour c */
 /* V101SHEET: the columns a small-font glyph inks: its first in *x0, the count returned (0: none) */
 int m2_small_ink(uint16_t code, int *x0)
 {
+    if(SMOOTH_ON() && code != ' ' && rfont_m(code, 0, 0, 0, NULL, &(rf_glyph_t){ 0 })) return ink_look(code, 1, x0, 1);
     if(code == 0x7F50) code = 'i';
     if(code >> 8 == 0xE5) code = 217 + (code & 0xFF);
     else if(code >> 8 == 0xE6) code = 471 + (code & 0xFF);

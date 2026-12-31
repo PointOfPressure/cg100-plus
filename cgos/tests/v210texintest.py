@@ -243,30 +243,31 @@ if 'signs' in PARTS:
     check('signs: beside a vector x stays a cross', len(runs[1]) >= 8, runs[:3])
 
 SW = Q('LATEX') + ' EXE'
+ON, OFF = ' EXE DOWN DOWN EXE EXE', ' EXE UP UP EXE'         # (V210FONTS: Casio, Smooth, LaTeX in a list; the last EXE: what it says, read)
 if 'switch' in PARTS:
     pic, log = sim(Q('LATEX'), None)
-    check('switch: HOME\'s search for latex has it first', [t for t in texts(keys_of(log)[-1]) if 'Search' not in t][-1].startswith('TeX Typing'), texts(keys_of(log)[-1]))
-    for w in ('TEX', 'DOT', 'TYPING', 'TYPESET', 'TEX TYPING'):
-        check('switch: ... and ' + w, any(t.startswith('TeX Typing  ') for t in texts(keys_of(sim(Q(w), None)[1])[-1])))
+    check('switch: HOME\'s search for latex has it first', [t for t in texts(keys_of(log)[-1]) if 'Search' not in t][-1].startswith('Typing  Fonts'), texts(keys_of(log)[-1]))
+    for w in ('TEX', 'DOT', 'TYPING', 'TYPESET', 'LATEX TYPING'):
+        check('switch: ... and ' + w, any(t.startswith('Typing  Fonts') for t in texts(keys_of(sim(Q(w), None)[1])[-1])))
     for w in ('MULTIPLE OF', 'EXP', 'TIMES', 'MULTIPLY', 'PRINT'):            # (its row stood where a maths question was)
-        check('switch: not in the way of ' + w, not any('TeX Typing' in t for t in texts(keys_of(sim(Q(w), None)[1])[-1])))
+        check('switch: not in the way of ' + w, not any('Typing  Fonts' in t for t in texts(keys_of(sim(Q(w), None)[1])[-1])))
     t = texts(keys_of(sim(SW, None)[1])[-1])
-    check('switch: its row is on System > CG100+, after CAS (Experimental)', 'CAS (Experimental)' in t and t.index('TeX Typing (Experimental)') == t.index('CAS (Experimental)') + 1, t)
-    t = texts(keys_of(sim(SW + ' EXE', None)[1])[-1])
+    check('switch: its row is on Display Settings > Fonts, after Notes and Working', 'Notes and Working' in t and t.index('Typing') == t.index('Notes and Working') + 2, t)
+    t = texts(keys_of(sim(SW + ' EXE DOWN DOWN EXE', None)[1])[-1])
     check('switch: on, it says what it does', 'Typed maths looks like print.' in t and '\\xa9 is shown as a dot.' in t, t)
     LINE = 'OK 2 MUL 3 FRAC 4'
     d = tempfile.mkdtemp(dir=TMP)
-    sim(SW + ' EXE EXE HOME', None, d)
+    sim(SW + ON + ' HOME', None, d)
     on, off = sim(LINE, 1)[0], sim(LINE, 0)[0]
     check('switch: it is kept', same(sim(LINE, None, d)[0], on))
-    sim(SW + ' EXE HOME', None, d)
+    sim(SW + OFF + ' HOME', None, d)
     check('switch: off again', same(sim(LINE, None, d)[0], off))
     check('switch: a fresh CG100+ has it off', same(sim(LINE, None)[0], off) and not same(on, off))
-    check('switch: Smooth Notes off is another matter', same(sim(LINE, 1, SIM_SMOOTHTEXT=0)[0], on))
-    a, log = sim(SW + ' EXE', None, SIM_NOPART='tex')
+    check('switch: Notes and Working in CASIO letters is another matter', same(sim(LINE, 1, SIM_SMOOTHTEXT=0)[0], on))
+    a, log = sim(SW + ' EXE DOWN DOWN EXE', None, SIM_NOPART='tex')
     t = texts(keys_of(log)[-1])
     check('switch: without CGFONT.CGP it says what is missing', any('Smooth Text' in s for s in t) and any("isn't installed" in s for s in t), t)
-    check('switch: ... and stays off', same(sim(SW + ' EXE EXE HOME ' + LINE, None, SIM_NOPART='tex')[0], sim('HOME ' + LINE, 0)[0]))
+    check('switch: ... and stays off', same(sim(SW + ON + ' HOME ' + LINE, None, SIM_NOPART='tex')[0], sim('HOME ' + LINE, 0)[0]))
     a, log = sim(LINE, 1, SIM_NOPART='tex')
     check('switch: ... on, the file gone: Casio\'s letters, not a word', same(a, off) and sorted(texts(log)) == sorted(texts(sim(LINE, 0)[1])))
     for l in (LINE, LINE + ' EXE', 'OK ' + LINES[2]):

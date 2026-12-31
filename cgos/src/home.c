@@ -21,6 +21,7 @@
    hands it to the loader (exit code 0x40 + its place in the loader's list), which starts
    it and comes back to CG100+ when it ends. */
 #include "cas.h"
+#include "readtext.h"
 #include "os.h"
 #include "catalog.h"
 #include "theme.h"
@@ -159,17 +160,27 @@ static void lit_tile(int x, int y)
     }
 }
 
+/* V210FONTS: a cell's badge in smooth letters over the picture's own: a round one where Casio's box of 12 x 13 is */
+static bool smooth_letter(int x, int y, bool selected, char c)
+{
+    if(!rt_words(OSF_SMALL)) { rt_badge_log(false, x + 70, y + 6, c); return false; }
+    drect(x + 71, y + 7, x + 84, y + 19, selected ? OS_BLACK : OS_WHITE);
+    rt_badge(x + 70, y + 6, 15, c, selected ? OS_WHITE : OS_BLACK, selected ? OS_BLACK : OS_WHITE);
+    return true;
+}
+
 /* V101FIX: the Solve a Question cell, a picture as Casio's cells are (assets/home_solve.png, unselected
    over selected: the icon and its badge 0 in the apps' colours, the lit tile, the name "Question" in the
    narrow font, black on the page; "Solve a Question" is 112 px in it, a cell has 90) */
 static void draw_solve(int x, int y, bool selected)
 {
     dsubimage(x, y, &img_home_solve, 0, selected ? CELL_H : 0, CELL_W, CELL_H, DIMAGE_NONE);
-    if(lang_cur) {      /* V200LANGTEXT: the picture's own name is English */
+    if(lang_cur || rt_words(OSF_NARROW)) {      /* V200LANGTEXT: the picture's own name is English */
         char const *t = TR("Question");
         os_fill(x, y + 44, x + CELL_W - 1, y + CELL_H - 1, OS_WHITE);
         os_text_raw(x + (CELL_W - os_text_raw_width(OSF_NARROW, t)) / 2, y + 45, OSF_NARROW, OS_BLACK, t);
     }
+    smooth_letter(x, y, selected, '0');
     if(selected) lit_tile(x, y);
 }
 
@@ -263,7 +274,7 @@ static void draw_letter(int c, int x, int y, bool selected)
         { 0x3f, 0x3f, 0x03, 0x06, 0x0c, 0x18, 0x30, 0x3f, 0x3f },   /* Z */
     };
     int l = c - solve_n() - 9;
-    if(l < 11 || l > 25) return;
+    if(l < 11 || l > 25 || smooth_letter(x, y, selected, 'A' + l)) return;
     int bg = selected ? OS_WHITE : OS_BLACK, fg = selected ? OS_BLACK : OS_WHITE;
     /* a row's solid pixels, and the grey one at each end that is not a whole one (r 2 and 10: at the right end only) */
     static uint8_t const row[13][2] = { { 2, 8 }, { 1, 9 }, { 0, 10 }, { 0, 11 }, { 0, 11 }, { 0, 11 }, { 0, 11 }, { 0, 11 }, { 0, 11 }, { 0, 11 }, { 0, 10 },
@@ -332,7 +343,7 @@ static void draw_cell(int i, int x, int y, bool selected)
     /* V200COUNTRY: the pictures have the United Kingdom's badges: the character of the app's place here (measured:
        nothing else of a cell differs), from the cell that has it */
     int p = app_place(i);
-    if(p != i) cell_part(p, x, y, selected, 74, 9, 7, 9);
+    if(!smooth_letter(x, y, selected, p < 9 ? '1' + p : 'A' + p - 9) && p != i) cell_part(p, x, y, selected, 74, 9, 7, 9);
     if(selected) lit_tile(x, y);
     /* V200KINFIX: + on, the icon of an app that is not built yet is grey (Kin1009's idea): Casio's own dimmed grey for
        its lines, a light one for its colours. Its badge and name, and the lit cell, stay */
@@ -349,6 +360,13 @@ static void draw_cell(int i, int x, int y, bool selected)
    none for International */
 static void draw_country_badge(void)
 {
+    FONT_PLACE(FP_BAR);
+    if(country_cur != CTRY_INT && rt_words(OSF_NARROW)) {
+        char const *const t = country_cur == CTRY_UK ? "UK" : country_cur == CTRY_US ? "US" : "PT";
+        drect(FR_X + 41, FR_Y + 4, FR_X + 71, FR_Y + 17, OS_BLACK);
+        os_text_raw(FR_X + 56 - os_text_raw_width(OSF_NARROW, t) / 2, FR_Y + 3, OSF_NARROW, OS_WHITE, t);
+        return;
+    }
     if(country_cur == CTRY_UK) return;
     if(country_cur == CTRY_INT) drect(FR_X + 39, FR_Y + 2, FR_X + 73, FR_Y + 19, OS_BLACK);
     else {
@@ -402,6 +420,7 @@ static void draw_screen(void)
     /* V210FINDIT: until something has been opened from the search three times: which key it is, where the subjects' pages say it */
     if(search_new()) {
         char const *h = "[CATALOG]: Search";
+        FONT_PLACE(FP_BAR);
         os_text(FR_X + at_right(376) - os_text_width(OSF_MENU, h), FR_Y + 3, OSF_MENU, OS_WHITE, h);
     }
 

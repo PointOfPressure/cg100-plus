@@ -64,7 +64,7 @@ _Static_assert(XS_N < 0xff, "show_types");
 
 /* what a lesson has of the student's: how it looks and in which language. Region, angle and the like are a new CG100+'s, or the keys would do
    something else */
-static uint8_t const looks[] = { SI_THEME, SI_LANG, SI_LARGETEXT, SI_GRAPHCOL, SI_LINES, SI_SMOOTHTEXT, SI_SMOOTHALL, SI_TEXTSIZE, SI_REGION };
+static uint8_t const looks[] = { SI_THEME, SI_LANG, SI_LARGETEXT, SI_GRAPHCOL, SI_LINES, SI_SMOOTHTEXT, SI_SMOOTHALL, SI_FONTBAR, SI_FONTFORM, SI_TEXTYPE, SI_TYPESIZE, SI_TEXTSIZE, SI_REGION };
 _Static_assert(sizeof looks < sizeof show_mark->look, "look");
 void show_look(void)
 {

@@ -2263,6 +2263,18 @@ Compare the numbers: %s, so %s	Comparer les nombres : %s, donc %s
 Compound angle formula	Formule d'addition
 Differentiate from first principles	Dériver par la définition
 Differentiate both sides	Dériver les deux membres
+Fonts	Polices
+Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.	Polices : les lettres de Casio ou des lettres lissées, partout ou endroit par endroit : menus, barre du haut, pages de question, notes et étapes, saisie. Dans les notes et l'aide, + et - changent la taille.
+Forms, answers, drawings	Formulaires, dessins
+Gas	Gaz
+In parts: Display Settings, Fonts	En détail : Réglages Affichage
+Liquid	Liquide
+Lists, titles and pop-ups	Listes, titres
+Menus	Menus
+Notes and Working	Notes et étapes
+Question Pages	Pages de question
+Typing Size	Taille de saisie
+Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.	Saisie y propose aussi LaTeX, et Taille de saisie : Petit fait tenir plus de calcul à l'écran.
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) dépend de y : la dérivation en chaîne donne 1/y fois dy/dx. L'autre membre se dérive comme d'habitude
 Differentiate implicitly	Dériver implicitement
 Decides whether it slides first	Décide s'il glisse d'abord
@@ -15340,9 +15352,6 @@ Smooth	Lisses
 Smooth Cursor	Curseur fluide
 Smooth Cursor is off	Curseur fluide coupé
 Smooth Text	Texte lissé
-Smooth Notes	Notes lissées
-Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Notes lissées : les notes, les résultats en lignes et cette aide en lettres lissées. + et - y changent leur taille
-Smooth Text: menus, forms, bars and what is typed in smooth letters too	Texte lissé : les menus, les formulaires, les barres et ce que l'on tape, eux aussi, en lettres lissées
 Smooth pulley, peg or ring	Poulie, appui ou anneau lisse
 Smooth pulley, peg, ring	Poulie, appui lisses
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Sphères lisses : l'impulsion suit la ligne des centres, donc seules les parties %s changent
@@ -21590,6 +21599,7 @@ modulus = ⑥0÷⑥1 = ⑥2, arg = ⑥3-⑥4 = ⑥5	module = ⑥0÷⑥1 = ⑥2, 
 modulus of elasticity	module d'élasticité
 modulus r = ⑥0, argument θ = ⑥1	module r = ⑥0, argument θ = ⑥1
 molar volume	volume molaire
+molar volume of ideal gas RT/p	volume molaire du gaz parfait RT/p
 moment about A is larger, so %s is larger.	poids en A est plus grand, donc %s augmente.
 more	plus
 more than	plus de
@@ -24165,8 +24175,6 @@ The formula for u(n) from u(n+1)	La formule de u(n) par u(n+1)
 What to know, topic by topic	L'essentiel, thème par thème
 Motion, Speed	Mouvement
 Equilibrium	Équilibre
-TeX Typing	Saisie TeX
-TeX Typing (Experimental)	Saisie TeX (expérimental)
 Typed maths looks like print.	Les formules sont imprimées.
 × is shown as a dot.	× est affiché par un point.
 Its equation as the question prints it	Son équation, telle qu'imprimée

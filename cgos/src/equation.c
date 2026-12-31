@@ -22,6 +22,7 @@
    root) with the value ending at x1 + 1, brackets at x 39 and x1 + 7; the
    selected value exactly at the bottom right (ending at x 384). */
 #include "slide.h"
+#include "readtext.h"
 #include "equation.h"
 #include "theme.h"
 #include "catalog.h"
@@ -262,7 +263,9 @@ static void draw_type(void)
                 eq_sel(0, y, list_end(nt > 3), y + 47); }
         menu_number(y, 48, k, s);
         eq_put(MENU_X, y + 15, OSF_MENU, s ? OS_WHITE : OS_BLACK, k < 3 ? type_names[k] : xq_type_name(k - 3));
-        if(k < 3) part(at_right(295), y, &img_eq_icons, 0, 48 * (k + (s ? 3 : 0)), 84, 48);
+        bool brace = false;
+        if(k < 3 && xq_type_words(k, at_right(295), y, s, &brace)) { if(brace) part(at_right(295), y, &img_eq_icons, 0, 48 * (k + (s ? 3 : 0)), 15, 48); }
+        else if(k < 3) part(at_right(295), y, &img_eq_icons, 0, 48 * (k + (s ? 3 : 0)), 84, 48);
         else xq_type_icon(k - 3, at_right(295), y, s);
     }
     if(nt > 3) {                        /* the Solver's scroll bar, by rows */
@@ -276,8 +279,8 @@ static void draw_type(void)
            captured; the others are written over it) */
         char const *name = tsel == TYPE_POLY ? "Degree" : "Setup";
         int w0 = os_text_raw_width(OSF_MENU, "Unknowns"), w = os_text_width(OSF_MENU, name);
-        int wide = lang_cur ? os_text_width(OSF_MENU, "Unknowns") + 1 : w0, x = 233 + (w0 - wide) / 2;      /* V200LANG */
-        eq_bar(x, at_bottom(195), x + wide - 1, at_bottom(212), OS_BLACK);
+        int wide = lang_cur || rt_words(OSF_MENU) ? os_text_width(OSF_MENU, "Unknowns") + 1 : w0, x = 233 + (w0 - wide) / 2;      /* V200LANG */
+        eq_bar(x < 233 ? x : 233, at_bottom(195), 233 + (wide > w0 ? wide : w0) + 1, at_bottom(212), OS_BLACK);
         eq_put(233 + (w0 - w) / 2, at_bottom(195), OSF_MENU, OS_WHITE, name);
     }
 }

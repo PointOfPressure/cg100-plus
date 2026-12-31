@@ -115,7 +115,7 @@ static void b_ask_draw(void)
         card_frame(x, y, x + 67, y + 58, on, 23, FR_H - 1);
         b_icon(b_first[i] - 1, x + 14, y + 2, false, on);
         card_number(x + 4, y + 4, i, OS_BLACK, on ? CARD_FILL : OS_WHITE, 23, FR_H - 1);
-        card_say(x + 34, y + 44, OSF_SMALL, OS_BLACK, 1, b_tool[b_first[i] - 1]);
+        card_name(x + 34, y + 44, 62, b_tool[b_first[i] - 1]);
     }
 }
 static bool b_ask_key(int k)
@@ -399,7 +399,7 @@ static void b_card(int i, bool on)
     card_frame(x, y, x + 69, y + 42, on, 0, FR_H - 1);
     if(c->icon >= 0) b_icon(c->icon, x + 26, y + 5, true, on);
     card_number(x + 4, y + 4, i, OS_BLACK, on ? CARD_FILL : OS_WHITE, 0, FR_H - 1);
-    card_say(x + 35, y + (c->icon >= 0 ? 28 : 23), OSF_SMALL, OS_BLACK, 1, lang_fit(c->name, OSF_SMALL, 62));
+    card_name(x + 35, y + (c->icon >= 0 ? 28 : 23), 64, lang_fit(c->name, OSF_SMALL, 62));
 }
 static void b_tools_draw(void)
 {
