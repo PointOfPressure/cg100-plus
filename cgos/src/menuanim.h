@@ -23,6 +23,8 @@ void anim_card(int x0, int y0, int x1, int y1);     /* the lit card (cards.c): i
 void anim_shake(void);                              /* the popup being drawn is an error */
 void anim_settle(int y0, int y1);                   /* rows y0-y1 have something new (an answer, search results) */
 void anim_tick(void);                   /* what this frame adds is a tick: drawn from left to right */
+void anim_search_rows(int left, int top, int right, int bottom, int pitch, int badge, int step);
+void anim_keyboard(int left, int top, int right, int bottom, bool opening);
 void anim_back(void);                   /* OK, but it goes back a page: a choice was made */
 void anim_turn(void);                   /* the next frame is another page, however little of it differs (two short texts) */
 void anim_none(void);                               /* the next frame goes out as it is */

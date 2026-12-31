@@ -107,6 +107,14 @@ void anim_shake(void) { shake = true; }
 void anim_settle(int y0, int y1) { settle = in_frame(0, FR_Y + y0, W - 1, FR_Y + y1); }
 void anim_tick(void) { tick = true; }
 void anim_back(void) { going_back = true; }
+
+static box_t keyboard;
+static bool keyboard_back;
+void anim_keyboard(int left, int top, int right, int bottom, bool opening)
+{
+    keyboard = (box_t){ left, top, right, bottom };
+    keyboard_back = !opening;
+}
 void anim_turn(void) { turned = true; }
 void anim_none(void) { none = true; }
 void anim_forget(void) { was_ok = false; owed = NULL; }
@@ -808,6 +816,19 @@ static void unlit(box_t const *s, int16_t const *in, int y, uint16_t c, uint16_t
 }
 
 /* ---- a list scrolls: its rows move and the selector stays where it is */
+static box_t preview;
+static int preview_step, preview_pitch, preview_badge;
+void anim_search_rows(int left, int top, int right, int bottom, int pitch, int badge, int step)
+{
+    preview = (box_t){ left, top, right, bottom };
+    preview_step = step;
+    preview_pitch = pitch;
+    preview_badge = badge;
+}
+
+static bool scroll_rows(uint16_t const *f, box_t s, int rx0, int rx1, int l0, int l1,
+                        int dir, int h, uint16_t c);
+
 static bool scroll(uint16_t const *f, box_t const *d)
 {
     int k = os_key_last;
@@ -886,6 +907,12 @@ static bool scroll(uint16_t const *f, box_t const *d)
         for(int x = rx0; x <= rx1; x++) ink += p[x] != page;
         if(4 * ink > rx1 - rx0) { l0 = y + 1; break; }
     }
+    return scroll_rows(f, s, rx0, rx1, l0, l1, dir, h, c);
+}
+
+static bool scroll_rows(uint16_t const *f, box_t s, int rx0, int rx1, int l0, int l1,
+                        int dir, int h, uint16_t c)
+{
     int16_t in_s[ROUND];
     corners(f, true, &s, c, in_s);
     int ms_all = small_ms(), last = h + 1;
@@ -934,6 +961,8 @@ static bool scroll(uint16_t const *f, box_t const *d)
                     if(lit_n) over_tile(in_s, pn, &s, ny, s.x0 + in, s.x1 - in);
                     else if(lit_o) over_tile(in_s, po, &s, oy, s.x0 + in, s.x1 - in);
                 }
+                if(preview_step && y >= s.y0 && y <= s.y1)
+                    memcpy(row_px + preview_badge, anim_row(f, y) + preview_badge, (rx1-preview_badge+1)*2);
                 anim_put(row_px + rx0, rx1 - rx0 + 1);
             }
             anim_end();
@@ -1127,10 +1156,11 @@ static int push(uint16_t const *f, go_t const *g, int ms, int all)
     box_t const *r = &g->r;
     int w = r->x1 - r->x0 + 1;
     if(g->popup) {
-        int far = PY1 + 1 - r->y0, d = g->back ? far * ms / all * ms / all : ease(far, ms, all);
+        int bottom = g->popup && keyboard.x1 ? r->y1 : PY1;
+        int far = bottom + 1 - r->y0, d = g->back ? far * ms / all * ms / all : ease(far, ms, all);
         uint16_t const *p = g->back ? was : f, *u = g->back ? f : was;
-        anim_begin(r->x0, r->y0, r->x1, PY1);
-        for(int y = r->y0; y <= PY1; y++) {
+        anim_begin(r->x0, r->y0, r->x1, bottom);
+        for(int y = r->y0; y <= bottom; y++) {
             int s = y - d;
             anim_put((s >= r->y0 && s <= r->y1 ? anim_row(p, s) : anim_row(u, y)) + r->x0, w);
         }
@@ -1426,6 +1456,28 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
     }
     box_t d = { 0, 0, 0, 0 };
     tabgl.on = false;
+    /* The keyboard has its own selector, so use the known result bounds
+       instead of inferring a scroll from matching pixels in adjacent rows. */
+    if(preview_step) {
+        if(kept && glides && diff(f).y0 >= 0) {
+            box_t bar = preview;
+            bar.y1 = bar.y0 + preview_pitch;
+            scroll_rows(f, bar, preview.x0, preview.x1, preview.y0, preview.y1,
+                        preview_step, preview_pitch, lit_colour());
+        }
+        return false;
+    }
+    /* Search stays put. Slide only the three key rows over the results. */
+    if(keyboard.x1) {
+        if(opens && kept) {
+            g.r = keyboard;
+            g.popup = true;
+            g.back = keyboard_back;
+            send_outside(f, &g.r);
+            go(f, &g, ANIM_PUSH);
+        }
+        return false;
+    }
     if(r && !opens) return r == AN_TAB && kept && glides && tabs ? tab_glide(f) : false;
     if(!r) {
         /* V200ANIMALL: what a key did that is no typing. (HOME's shortcut: the app comes at once, not its tile first) */
@@ -1546,7 +1598,7 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     int k = os_key_last, late = key_held_ms() ? key_repeat_left() : -1;
     held = key_held_ms() > 0;
     all_sent = false;
-    bool play = !held || (anim_glides() && !r && !gl.on && !tick && !tog.x1 && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT) && (late < 0 || late > HOLD_STEP + HOLD_SPARE));
+    bool play = !held || (anim_glides() && !r && !gl.on && !tick && !tog.x1 && (preview_step || k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT) && (late < 0 || late > HOLD_STEP + HOLD_SPARE));
     if(r || dims) cell.b.x1 = 0;
     if(anim_on() && !none && play && !key_fresh_down()) {
         playing = true;
@@ -1568,6 +1620,8 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     if((r || rows_new > 60) && os_key_last != K_HOME) fresh = false;       /* (a key's first new screen: what comes by itself after it is not its) */
     line_was = line_here;
     view = line_here = at_home = false;
+    preview_step = 0;
+    keyboard.x1 = 0;
     none = cleared = shake = tick = going_back = turned = false;
     settle.x1 = lit_box.x1 = tog.x1 = 0;        /* (a popup draws its list again without dimming what is behind it again) */
     if(!cut && !all_sent && held && anim_on() && !y0 && y1 == H - 1) {

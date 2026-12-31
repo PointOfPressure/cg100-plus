@@ -55,7 +55,7 @@ static int keycap(int x, int y, char const *name, bool draw)
     int w = os_text_raw_width(OSF_SMALL, name) + 9;     /* (raw: the key says OK in every language) */
     if(!draw) return x + w;
     int x0 = FR_X + x, y0 = FR_Y + y + 1, x1 = x0 + w - 1, y1 = y0 + 15;
-    popup_key_outline(x0, y0, x1, y1);
+    popup_key_outline(x0, y0, x1, y1, OS_BLACK);
     os_text_raw(x0 + 5, y0 + 3, OSF_SMALL, OS_BLACK, name);
     return x + w;
 }

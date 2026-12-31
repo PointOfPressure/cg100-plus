@@ -71,7 +71,7 @@ leveltest 56 56
 tailtest 25 25
 searchtest 692 692
 homesearchtest 48 48
-qwertytest 92 92
+qwertytest 105 105
 ez1test 53 53
 ez2test 29 29
 themetest 1190 1190

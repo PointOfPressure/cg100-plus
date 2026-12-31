@@ -232,16 +232,16 @@ int popup_bar_end;
 bool popup_scrolls;             /* V101FIX: os.h POP_BAR_END (the bar to x 351, 347 by a scrollbar; was 346) */
 bool popup_bar_short;           /* V110GEOM: the bar to 347 with no scrollbar (Geometry's View Window, cgemu) */
 /* Welcome Tour and Search use the same physical-key outline. */
-void popup_key_outline(int x0, int y0, int x1, int y1)
+void popup_key_outline(int x0, int y0, int x1, int y1, uint16_t ink)
 {
-    drect(x0 + 2, y0, x1 - 2, y0, OS_BLACK);
-    drect(x0 + 2, y1, x1 - 2, y1, OS_BLACK);
-    drect(x0, y0 + 2, x0, y1 - 2, OS_BLACK);
-    drect(x1, y0 + 2, x1, y1 - 2, OS_BLACK);
-    gint_vram[DWIDTH * (y0 + 1) + x0 + 1] = OS_BLACK;
-    gint_vram[DWIDTH * (y0 + 1) + x1 - 1] = OS_BLACK;
-    gint_vram[DWIDTH * (y1 - 1) + x0 + 1] = OS_BLACK;
-    gint_vram[DWIDTH * (y1 - 1) + x1 - 1] = OS_BLACK;
+    drect(x0 + 2, y0, x1 - 2, y0, ink);
+    drect(x0 + 2, y1, x1 - 2, y1, ink);
+    drect(x0, y0 + 2, x0, y1 - 2, ink);
+    drect(x1, y0 + 2, x1, y1 - 2, ink);
+    gint_vram[DWIDTH * (y0 + 1) + x0 + 1] = ink;
+    gint_vram[DWIDTH * (y0 + 1) + x1 - 1] = ink;
+    gint_vram[DWIDTH * (y1 - 1) + x0 + 1] = ink;
+    gint_vram[DWIDTH * (y1 - 1) + x1 - 1] = ink;
 }
 
 /* The one-pixel corner cut belongs to the selector, not the text it covers. */

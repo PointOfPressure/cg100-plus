@@ -529,7 +529,7 @@ void popup_frame(int y, int h);
    UP, DOWN and the page keys move. behind draws the screen under it. The key that closed it */
 int popup_lines(char const *(*line)(int i), int n, int top, void (*behind)(void));
 /* VRAM coordinates, inclusive. */
-void popup_key_outline(int x0, int y0, int x1, int y1);
+void popup_key_outline(int x0, int y0, int x1, int y1, uint16_t ink);
 void popup_selection(int x0, int y0, int x1, int y1);
 void popup_row(int y, bool sel, bool dotted, bool checked);
 void popup_badge(int x, int y, int k, bool sel);

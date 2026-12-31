@@ -1392,7 +1392,7 @@ static cat_screen_t const screens[] = {
     { "Check Many Lines  My Files", "check working lines steps mistake mistakes several many|line step right wrong correct follow follows", SC_CALC, 3, 0, 0, 0 },      /* doc.c */
     /* the letters on the screen: nothing on a closed search says so (it would take the room of what is typed), its own words do */
     { QWERTY_ROW, "qwerty keyboard", SC_SAY, 0, 0,
-      "In a search: TOOLS shows it,", "OK types a letter, EXE ends" },
+      "TOOLS shows it. OK types.", "PG changes result. EXE opens." },
     /* V110EDEXCEL: the booklet's tables: last, only with a board that prints them (NSCREENS) */
     { "Statistical Tables  Formulae", "tables table percentage cumulative|statistical statistics points normal binomial pmcc correlation critical values value random numbers distribution",
       SC_LEARN, 6, 0, 0, 0 },
@@ -3719,7 +3719,7 @@ static void search_title(char const *q, bool typing)
 /* V200HOLD: the rows on show keep their text (named, translated and cut once) */
 static struct { int i; char t[112]; } srow[POP_MAX_ROWS];
 static char row_all[176];                   /* V210GLIDE: the last one named, before it was cut */
-static char const *search_text(int i, int item, int n)
+static char const *search_text(int i, int item, int right)
 {
     if(srow[i % POP_MAX_ROWS].i == i) return srow[i % POP_MAX_ROWS].t;
     char t[96];
@@ -3731,13 +3731,13 @@ static char const *search_text(int i, int item, int n)
             /* V1SOLVE2: a type of Solve a Question, where nothing else matched */
             /* V200UX: "Question", as its HOME cell is named, on every one of them (it was "Solve a Question" on the short names only) */
             snprintf(t, sizeof t, "%s  Question", xq_solve_name(item - SOLVE0));
-            if(ROW_X + row_width(item, t) > ROW_END(n)) snprintf(t, sizeof t, "%s", xq_solve_name(item - SOLVE0));
+            if(ROW_X + row_width(item, t) > right) snprintf(t, sizeof t, "%s", xq_solve_name(item - SOLVE0));
         }
-        else if(item >= SCI0 && item < SOLVE0) home_label(item, t, sizeof t, ROW_END(n));    /* V110SEARCH */
+        else if(item >= SCI0 && item < SOLVE0) home_label(item, t, sizeof t, right);    /* V110SEARCH */
         else if(item >= SETROW0) {
             /* SET2: a setting and where it is ("Theme  System > CG100+"); its name alone when that is too wide */
             snprintf(t, sizeof t, "%s  %s", settings_search_label(item - SETROW0), settings_search_where(item - SETROW0));
-            if(ROW_X + row_width(item, t) > ROW_END(n)) snprintf(t, sizeof t, "%s", settings_search_label(item - SETROW0));
+            if(ROW_X + row_width(item, t) > right) snprintf(t, sizeof t, "%s", settings_search_label(item - SETROW0));
         }
         else {
         int len = typed_len(item, &open);
@@ -3746,14 +3746,14 @@ static char const *search_text(int i, int item, int n)
         memcpy(t, item_label(item), len);
         snprintf(t + len, sizeof t - len, "%s%s", name ? "  " : "", name ? name : "");
         /* NOV0FIX2: a row too wide to show in full shows its name alone (Casio's own row name) */
-        if(name && ROW_X + row_width(item, t) > ROW_END(n)) snprintf(t, sizeof t, "%s", name);
+        if(name && ROW_X + row_width(item, t) > right) snprintf(t, sizeof t, "%s", name);
         }
-    int room = ROW_END(n) - ROW_X;
+    int room = right - ROW_X;
     char const *w = lang_row(item, t);
     if(with_pic(item)) {
         /* V200KINBIG: a type's picture takes some of it. A name that no longer fits is not cut: a Further type's goes
            on without that word (its picture and its neighbours say it), another is its form's own title */
-        room = POP_END - 2 - PIC_TEXT;
+        room = (right < POP_END - 4 ? right : POP_END - 2) - PIC_TEXT;
         char const *c = item >= SOLVE0 + XS_FZ && item < SOLVE0 + XS_NAPPROX ? strstr(w, ": ") : NULL;
         if(os_text_width(OSF_MENU, w) > room) w = c ? c + 2 : lang_row(item, xq_solve_title(item - SOLVE0));
     }
@@ -3818,10 +3818,10 @@ static void fit_sum(pop_size_t const *size)
         char full[112];
         srow[0].i = -1;
         pop_p = &endless;
-        snprintf(full, sizeof full, "%s", search_text(0, from[k] + i, 9));
+        snprintf(full, sizeof full, "%s", search_text(0, from[k] + i, ROW_END(9)));
         srow[0].i = -1;
         pop_p = size;
-        char const *s = search_text(0, from[k] + i, 9);
+        char const *s = search_text(0, from[k] + i, ROW_END(9));
         all++;
         less += strcmp(s, full) != 0;
         dots += strstr(s, DOTS) && strcmp(s, full);
@@ -3846,7 +3846,7 @@ void catalog_fit_all(void)
     solve_pick = true;                      /* and Question's own list, its names beside a picture */
     for(int k = 0; k < XS_N; k++) {
         srow[0].i = -1;
-        if(strstr(search_text(0, SOLVE0 + k, 9), DOTS)) fprintf(stderr, "FIT question 1|%s|\n", xq_solve_name(k));
+        if(strstr(search_text(0, SOLVE0 + k, ROW_END(9)), DOTS)) fprintf(stderr, "FIT question 1|%s|\n", xq_solve_name(k));
     }
     solve_pick = false;
     int from[] = { 0, SCI0, SCI0 + SCISUB, HROW0, SOLVE0, SETROW0, SCREEN0 };
@@ -3854,7 +3854,7 @@ void catalog_fit_all(void)
     for(int k = 0; k < 7; k++) for(int i = 0; i < n[k]; i++) {
         if(!k && !item_name(i)) continue;
         srow[0].i = -1;
-        char const *s = search_text(0, from[k] + i, 9);
+        char const *s = search_text(0, from[k] + i, ROW_END(9));
         size_t l = strlen(s);
         if(!strstr(s, DOTS) || l < 3) continue;
         fprintf(stderr, "FIT search 1|%d.%d %s|", k, i, k == 0 ? item_name(i) : k == 1 ? sci_name(i, NULL) : k == 3 ? hs_rows[i].label : k == 4 ? xq_solve_name(i) : k == 5 ? settings_search_label(i) : screens[i].label);
@@ -3883,10 +3883,18 @@ static void marked(int x, int y, char const *t, bool lit)
 static void marked_lit(int x, int y, char const *t) { marked(x, y, t, true); }
 /* row i of the list, k-th on show; its place is white */
 static uint16_t const *found_;              /* the list drawn */
-static void search_row(int i, int k, int item, int n, bool lit)
+static void search_row(int i, int k, int item, int n, bool lit, bool exe)
 {
     int y = ITEM0 + PITCH * k;
     if(lit) popup_row(y, true, false, false);
+    int right = ROW_END(n);
+    if(exe) {
+        int x1 = OS_X + POP_END, x0 = x1 - os_text_raw_width(OSF_SMALL, "EXE") - 8;
+        int y0 = OS_Y + y + 1;
+        popup_key_outline(x0, y0, x1, y0 + 15, OS_WHITE);
+        os_text_raw(x0 + 5, y0 + 3, OSF_SMALL, OS_WHITE, "EXE");
+        right = x0 - OS_X - 6;
+    }
     int x = ROW_X;
     if(item == NOTE_LINE) {                 /* V200SUBJSEARCH: the line, its words found in blue, as My files has it (on the lit row in bold) */
         char t[420];
@@ -3905,33 +3913,34 @@ static void search_row(int i, int k, int item, int n, bool lit)
         return;
     }
     if(with_pic(item)) { qpic_draw(item - SOLVE0, POP_L + 3, y - 2, lit); x = PIC_TEXT; }
-    char const *s = search_text(i, item, n);
+    char const *s = search_text(i, item, right);
     os_text_raw(OS_X + x, OS_Y + y, OSF_MENU, lit ? OS_WHITE : OS_BLACK, s);
     if(!lit || !strstr(s, DOTS)) return;
     srow[i % POP_MAX_ROWS].i = -1;
-    search_text(i, item, n);
-    SLIDE(slide_line)(OS_X + x, OS_Y + y, OSF_MENU, OS_WHITE, row_all, (x == PIC_TEXT ? POP_END - 2 : ROW_END(n)) - x, 0, ROW_LIT, NULL);
+    search_text(i, item, right);
+    SLIDE(slide_line)(OS_X + x, OS_Y + y, OSF_MENU, OS_WHITE, row_all, (x == PIC_TEXT && !exe ? POP_END - 2 : right) - x, 0, ROW_LIT, NULL);
 }
 /* Search only. Translate picks into the same keys as direct typing, so both
    search loops keep their own length, spacing and deletion rules. */
 typedef struct {
-    bool open, moved;
+    bool open, moved, toggle;
+    int page;
     int row, col, anchor;
     int old_row, old_col;
 } search_keyboard;
 static char const *const key_rows[] = { "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM" };
 
-static int keyboard_key(search_keyboard *kb, int k, uint16_t const *items, int n)
+static int keyboard_key(search_keyboard *kb, int k, int n)
 {
     if(!os_extras) return k;
     if(k == K_TOOLS || (kb->open && (k == K_BACK || k == K_EXE))) {
         if(k == K_EXE && !n) return -1;
         kb->open = !kb->open;
-        /* A note and its preview line are one result. */
-        if(k == K_EXE && (n == 1 || (n == 2 && items[1] == NOTE_LINE))) {
+        if(k == K_EXE) {
             cat_under = true;
             return K_EXE;
         }
+        kb->toggle = true;
         win_new = true;
         return -1;
     }
@@ -3952,7 +3961,13 @@ static int keyboard_key(search_keyboard *kb, int k, uint16_t const *items, int n
         kb->col = next < 0 ? 0 : next >= m ? m - 1 : next;
     }
     else if(k == K_OK) return letter_keys[key_rows[r][c] - 'A'];
-    else return k == K_PGUP || k == K_PGDOWN ? -1 : k;
+    else if(k == K_PGUP || k == K_PGDOWN) {
+        /* Reuse normal selection, including two-line notes, without moving the letter. */
+        win_new = true;
+        kb->page = k == K_PGUP ? -1 : 1;
+        return kb->page < 0 ? K_UP : K_DOWN;
+    }
+    else return k;
     if(!kb->moved) { kb->old_row = r; kb->old_col = c; }
     kb->moved = true;
     return -1;
@@ -3982,10 +3997,6 @@ static void draw_keyboard(search_keyboard const *kb)
     for(int r = 0; r < 3; r++)
         for(int c = 0; key_rows[r][c]; c++)
             draw_letter(r, c, r == kb->row && c == kb->col);
-    /* the key that ends the typing, where a keyboard has its Enter */
-    int x1 = OS_X + POP_END, x0 = x1 - os_text_raw_width(OSF_SMALL, "EXE") - 8, y = OS_Y + KEY_ROW(2) + 1;
-    popup_key_outline(x0, y, x1, y + 15);
-    os_text_raw(x0 + 5, y + 3, OSF_SMALL, OS_BLACK, "EXE");
 }
 
 /* Leave the preview, title and caret in place on a navigation key. */
@@ -4012,6 +4023,17 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
     static bool had_two;
     if((win_two || had_two) && top != win_top) win_new = true;
     had_two = win_two;
+    if(kb->page) {
+        if(sel != win_sel && n && (sel+1 >= n || found[sel+1] != NOTE_LINE) &&
+           (win_sel+1 >= n || found[win_sel+1] != NOTE_LINE))
+            anim_search_rows(OS_X + POP_L, OS_Y + ITEM0 - 4, OS_X + POP_R, OS_Y + KEY_ROW(0) - 5,
+                             PITCH, OS_X + POP_END - os_text_raw_width(OSF_SMALL, "EXE") - 12, kb->page);
+        kb->page = 0;
+    }
+    if(kb->toggle) {
+        anim_keyboard(OS_X + POP_L, OS_Y + KEY_ROW(0) - 4, OS_X + POP_R, OS_Y + KEY_ROW(2) + PITCH - 3, kb->open);
+        kb->toggle = false;
+    }
     bool moved = kb->moved;
     kb->moved = false;
     if(!win_begin(sel, top)) {
@@ -4042,8 +4064,8 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
                 for(int k = 0; k < show - 3 && sel + k < n; k++) {       /* what is found, above the keys */
                     if(found[sel + k] == NOTE_LINE && k == 0) continue;
                     if(k == show - 4 && k && sel + k + 1 < n && found[sel + k + 1] == NOTE_LINE) break;      /* (no row without its second line) */
-                    if(k && found[sel + k] != NOTE_LINE) popup_row(ITEM0 + PITCH * (k - 1), false, true, false);
-                    search_row(sel + k, k, found[sel + k], n, false);
+                    if(k > 1 && found[sel + k] != NOTE_LINE) popup_row(ITEM0 + PITCH * (k - 1), false, true, false);
+                    search_row(sel + k, k, found[sel + k], n, k == 0 || (k == 1 && found[sel+k] == NOTE_LINE), k == 0);
                 }
             }
             draw_keyboard(kb);
@@ -4063,7 +4085,7 @@ static void draw_search(char const *q, uint16_t const *found, int n, int sel, in
     popup_scrolls = n > show;           /* V101FIX */
     int todo = win_rows(n);
     for(int k = 0; k < show && top + k < n; k++)
-        if(todo >> k & 1) search_row(top + k, k, found[top + k], n, top + k == sel || (top + k == sel + 1 && win_two >> k & 1));
+        if(todo >> k & 1) search_row(top + k, k, found[top + k], n, top + k == sel || (top + k == sel + 1 && win_two >> k & 1), false);
     popup_scrolls = false;
     int const t0 = ITEM0 - 4, track = POP_TRACK + 1;
     int y0 = n ? t0 + track * top / n : 0, y1 = n ? t0 + track * (top + show) / n - 1 : 0;
@@ -5206,7 +5228,7 @@ again:
         if(mod != home_mod) { home_mod = mod; cat_under = true; }
         if(!fresh) draw_search(q, found, n, sel, top, &kb);
         if(home && !sc && nq && !fresh && os_extras) while(!search_ahead() && ((nq > 1 && note_ready(note_sources())) || topics_ready() || (nq > 1 && gcse_ready()))) {}     /* V200SUBJSEARCH (V210NOTES: the topics are looked for from two letters on, so read behind the first) */
-        int key = key_wait(), k = keyboard_key(&kb, key, found, n);
+        int key = key_wait(), k = keyboard_key(&kb, key, n);
         if(k < 0) { shift = false; continue; }     /* (SHIFT is for one key, as in the OS) */
         int l = letter_of(k);
         if(home && key == K_OK && k != key) shift = false;
@@ -5797,7 +5819,7 @@ int catalog_solve_pick(void (*behind)(void), int last)
         if(sel < top) top = sel;
         if(sel >= top + SEARCH_SIZE->rows) top = sel - SEARCH_SIZE->rows + 1;
         if(!fresh) draw_search(q, found, n, sel, top, &kb);
-        int k = keyboard_key(&kb, key_wait(), found, n);
+        int k = keyboard_key(&kb, key_wait(), n);
         if(k < 0) continue;
         int l = letter_of(k);
         if(k == K_BACK && others_list(q, false)) { fresh = back = true; continue; }
