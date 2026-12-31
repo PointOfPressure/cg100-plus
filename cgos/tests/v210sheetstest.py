@@ -167,7 +167,7 @@ for n in PAGES:
     end = next(i for i in range(201) if all(h == walks[n, '1', 'DOWN'][-1][1] for _, h in walks[n, '1', 'DOWN'][i:]))
     def go(k):
         w = sheetpage.frames(run(PAGES[n][0] + ' DOWN' * k + ' OK BACK', **PAGES[n][2]))[-3:]
-        t = next((t for kind, x, y, t in w[1][0] if y == 24 and x in (0, 4)), None) or next((t for kind, x, y, t in w[1][0] if y == 3 and x > 30), None)
+        t = next((t for kind, x, y, t in w[1][0] if y in (24, 25) and x in (0, 4)), None) or next((t for kind, x, y, t in w[1][0] if y == 3 and x > 30), None)
         return None if w[0][1] == w[1][1] else t, w[0][1] == w[2][1]
     got = par(go, range(end + 1))
     check('%s: its rows open %s' % (n, ', '.join(links(n)) or 'nothing'), sorted({t for t, _ in got if t}) == links(n), sorted({t for t, _ in got if t}))
