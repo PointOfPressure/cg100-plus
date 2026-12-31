@@ -193,7 +193,7 @@ static void v_offer(void) { clip_offer_rows(nrows, 0, res_clip_row); }
 /* type t's look, as its board has the form; NULL: it has none */
 static fv_look_t const *look_of(int t, bool own)
 {
-    if(XS_FURTHER(t)) return PART_THERE(flook) ? xl_flook(t) : NULL;          /* (a pack of its own: the Formula Solver draws with it too, without all of furth) */
+    if(LOOK_FTYPE(t)) return PART_THERE(flook) ? xl_flook(t) : NULL;          /* (a pack of its own: the Formula Solver draws with it too, without all of furth) */
     if(!LOOK_TYPE(t)) return NULL;
     return xl_look(t, own ? 0 : board_gcse() ? 2 : 1);
 }
