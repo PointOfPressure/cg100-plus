@@ -1,5 +1,5 @@
 /* V210WORKING: the Working, drawn (working.h says what a row is). Words are in the letters of what is read (readtext.h), maths in TeX's (tex.h);
-   with Smooth Text off, or without its file, both in Casio's: the same page in other letters.
+   with Notes and Working on Casio (Display Settings > Fonts), or without its file, both in Casio's: the same page in other letters.
 
    A row becomes lines (row_lines): its name, a table's rows, maths broken at + - = where it is too wide. Lines are measured once, when the page
    is laid out. A page stops only between lines, so a fraction is never cut. */
@@ -869,7 +869,7 @@ static void ready(expr_t *e)
 
 typedef struct { int w, up, down; } size_;
 static bool page_on_;                       /* the lines are for the page of its own, not inside a form */
-static bool dots;                           /* V210TEXIN: TeX Typing is on: × is a dot here as in the line that was typed */
+static bool dots;                           /* V210TEXIN: Typing is LaTeX: × is a dot here as in the line that was typed */
 static bool no_room;                        /* a form without the memory for them: laid out and drawn in Casio's */
 static void letters_on(bool own)            /* own: a page of its own */
 {

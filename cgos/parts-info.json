@@ -169,7 +169,7 @@
   },
   "CGFONT.CGP": {
    "title": "Smooth Text",
-   "about": "Smooth letters in three sizes for My files, notes and Help, and maths as in a printed book",
+   "about": "Smooth letters for notes, Help, menus, forms and typing, and maths as in a printed book",
    "default": true,
    "required": false,
    "needs": []

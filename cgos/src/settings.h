@@ -158,7 +158,7 @@ enum {
     /* V200MENUNUM: System > CG100+ > Menu Numbers (0 Off, the default; 1 On): the numbers beside the rows of the full-screen menus (os.h,
        menu_nums); Casio's Show Option Numbers is for its pop-up lists alone. + on only. Appended: older files load as Off */
     SI_MENUNUM,
-    /* V200FONT: Display Settings > Smooth Notes, Smooth Text until V210FORMLOOK (1 On, the default; 0 Casio's letters) and the size [+] and [-] choose on the pages that are read
+    /* V200FONT: Display Settings > Fonts > Notes and Working, once Smooth Text, then Smooth Notes (1 On, the default; 0 Casio's letters) and the size [+] and [-] choose on the pages that are read
        (RT_* in readtext.h; Normal; not a row). + on only. Appended: a file without them starts as a new one */
     SI_SMOOTHTEXT, SI_TEXTSIZE,
     /* V200ONB: System > CG100+ > CG100+ Help (0 Off, the default, for everybody; 1 On): the pages about CG100+ (help.c), in Calculate's and HOME's
@@ -183,14 +183,14 @@ enum {
     /* V210HINT: System > CG100+ > TOOLS Hints: the grey "TOOLS: Working" under an answer (0 Until Used, the default: gone for good, Off, once Working
        was opened from TOOLS; 1 On; 2 Off). + on only. Appended: older files load as Until Used */
     SI_TOOLHINT,
-    /* V210TEXIN: System > CG100+ > TeX Typing (Experimental) (0 Off, the default; 1 On): the line that is typed, and those above it, in the letters of the
+    /* V210TEXIN: Fonts > Typing: LaTeX (1; once a switch, TeX Typing): the line that is typed, and those above it, in the letters of the
        notes' maths, the times sign as a dot (readtext.h, rt_typing). Only how it looks. + on only. Appended: older files load as Off */
     SI_TEXTYPE,
     /* V210FINDIT: how often something was opened from HOME's search, to 3: until then HOME says that CATALOG searches (home.c). Not a row. + on only.
        Appended: older files load as 0 */
     SI_SEARCHES,
-    /* V210FORMLOOK: System > Display Settings > Smooth Text (0 Off, the default; 1 On): menus, forms, pop-ups, bars and the typed line in smooth
-       letters: all or nothing (readtext.h, rt_all). What was called so before, SI_SMOOTHTEXT, is Smooth Notes now: the pages one reads. + on
+    /* V210FORMLOOK: once one switch, Smooth Text: menus, forms, pop-ups, bars and the typed line in smooth
+       letters: now Fonts > Menus (below). + on
        only. Appended: older files load as Off, and keep their notes as they were */
     SI_SMOOTHALL,
     /* V210FONTS: System > Display Settings > Fonts: each place's letters (osfont.h, FONT_PLACE). Four are older values: SI_SMOOTHALL is its row Menus,

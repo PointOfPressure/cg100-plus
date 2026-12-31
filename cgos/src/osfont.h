@@ -37,7 +37,7 @@ int os_text_width(osfont_t font, char const *str);
 int os_text_raw(int x, int y, osfont_t font, uint16_t color, char const *str);
 int os_text_raw_width(osfont_t font, char const *str);
 int os_text_height(osfont_t font);
-int os_casio_raw(int x, int y, osfont_t font, uint16_t color, char const *str, int draw);   /* Casio's letters whatever Smooth Text says (rfont_draw.h: a sign it hasn't); the x after it */
+int os_casio_raw(int x, int y, osfont_t font, uint16_t color, char const *str, int draw);   /* Casio's letters whatever the settings say (rfont_draw.h: a sign it hasn't); the x after it */
 
 /* V210FORMLOOK: Casio's letters set close, by their ink (osfont.c, CLOSE), for our own full pages, drawings and lines of Working: never on a
    screen Casio's OS has. MENU, BOLD, SMALL, SERIF, NARROW. Returns the x after the last letter's ink; ink: its box on the screen (NULL: not

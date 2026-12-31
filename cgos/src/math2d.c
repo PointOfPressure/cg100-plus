@@ -246,7 +246,7 @@ static void glyph1(int x, int y, uint16_t code, int small);
 /* V210TYPESET: what maths is drawn with, in one table: a letter's picture, the big signs, the brackets round something tall, and how letters stand beside
    each other. Calculate and the apps have Casio's (its cells and nothing else); a note has notes_face (m2_face). Other letters for the notes are
    another table: nothing below asks which one it is. (V210TEX: TeX's letters came to be no table here: they are slanted, lean over what is next to them, and
-   stand by TeX's rules, not in Casio's cells. tex.c sets them; this is what a note has without Smooth Text) */
+   stand by TeX's rules, not in Casio's cells. tex.c sets them; this is what a note has in Casio's letters) */
 typedef struct { uint8_t const *bits; uint8_t rows, bytes, dy; } pic_t;     /* bytes a row (2 or 3), its first row dy below the line's top */
 typedef struct {
     uint32_t const *row;                    /* the leftmost column is bit wide - 1 */

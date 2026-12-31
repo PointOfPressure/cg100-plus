@@ -35,7 +35,7 @@ enum { ND_BAR, ND_DOT, ND_DOTS, ND_LINE, ND_SUB, ND_LIM, ND_DET,       /* a line
 extern int m2_tex_size;                 /* V210TEX: -1: off. Else maths is TeX's (tex.h), of this size: readtext.h's rt_maths() says which. A page that is read has it on while
                                            it is laid out and drawn, nothing else ever: M2_TEX() */
 extern bool m2_tex_bold;                /* Bold Maths */
-extern bool m2_tex_dot;                 /* V210TEXIN: the times sign as a dot in what is only shown too: a Working, while TeX Typing is on (a typed line has it anyway) */
+extern bool m2_tex_dot;                 /* V210TEXIN: the times sign as a dot in what is only shown too: a Working, while Typing is LaTeX (a typed line has it anyway) */
 bool m2_smooth(void);                   /* V210FONTS (readtext.c): the maths of this place is in smooth letters, and they are open */
 int m2_smooth_x(uint16_t code);         /* a smooth letter's ink from its (large) cell's left: over the middle of Casio's */
 void m2_char(int x, int y, uint16_t code, int small, uint16_t color);       /* one of Casio's, its cell's top left at x, y (frame) */

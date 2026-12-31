@@ -206,7 +206,7 @@ void sim_raw_log(int x, int y, int font, char const *str)
     fputc('\n', stderr);
     static int tw = -1;          /* NOV1FIX2: SIM_TEXTW=1: and where it ends, "TEXTW x y right" */
     if(tw < 0) tw = getenv("SIM_TEXTW") != NULL;
-    if(tw) fprintf(stderr, "TEXTW %d %d %d\n", x - OS_X, y - OS_Y, x - OS_X + (font <= -2000 ? -2000 - font : font < 0 ? -1 - font : os_text_raw_width(font, str)));      /* (font < 0: the width, of maths; -2000 and less: of words with maths) */
+    if(tw) fprintf(stderr, "TEXTW %d %d %d\n", x - OS_X, y - OS_Y, x - OS_X + (font <= -2000 ? -2000 - font : font < 0 ? -1 - font : font >= 32 ? os_text_raw_width(font - 32, str) : font >= 16 ? os_close_raw(0, 0, font - 16, 0, str, 0, NULL) : os_text_raw_width(font, str)));      /* (font < 0: the width, of maths; -2000 and less: of words with maths) */
 }
 #ifdef SIM_WRAP_TEXT      /* (build.sh; the harnesses that compile sim.c themselves leave it out) */
 int __real_os_text(int x, int y, osfont_t font, uint16_t color, char const *str);

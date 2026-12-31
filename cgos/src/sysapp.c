@@ -1215,7 +1215,7 @@ static cgrow_t const cg_all[] = {
     { "Notes and Working", PG_FONTS, CK_LIST, SI_SMOOTHTEXT, 0, "Notes in these letters" },       /* V200FONT (readtext.h) */
     { "Typing", PG_FONTS, CK_LIST, SI_TEXTYPE, 0, NULL },         /* V210TEXIN (readtext.h, rt_typing) */
     { "Typing Size", PG_FONTS, CK_LIST, SI_TYPESIZE, 0, NULL },
-    { "Bold Maths", PG_DISPLAY, CK_TOG, SI_BOLDMATHS, 0, NULL },         /* V210TEX (tex.h): beside Smooth Text; also in a note's TOOLS */
+    { "Bold Maths", PG_DISPLAY, CK_TOG, SI_BOLDMATHS, 0, NULL },         /* V210TEX (tex.h): beside Fonts; also in a note's TOOLS */
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL, TG(TG_READ, 5), "Graphs in these colours" },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES, TG(TG_EXTRA, 3), "Curves drawn like this" },           /* V200SMOOTH (lines.h) */
     { "Behind Menus", PG_DISPLAY, CK_LIST, SI_BEHIND, TG(TG_LOOK, 5), "The screen behind an open menu" },         /* V200DIM (theme.h) */

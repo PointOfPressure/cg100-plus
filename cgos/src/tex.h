@@ -2,7 +2,7 @@
    the apps, forms and lists have math2d.c's, which is Casio's: this is another way through the same expressions, and shares none of its measures.
 
    math2d.c asks (m2_measure, m2_draw, m2_x_of) while a page has it on: m2_tex(). Pages don't call what is below. All of it and the letters are in
-   CGFONT.CGP; without that part, or with Smooth Text off, maths is in Casio's letters */
+   CGFONT.CGP; without that part, or with Notes and Working on Casio (Display Settings > Fonts), maths is in Casio's letters */
 #pragma once
 #include "math2d.h"
 #include "txfont.h"

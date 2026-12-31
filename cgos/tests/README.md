@@ -167,9 +167,12 @@
   their heads, no word wider than its box, practicals with their own specification's number, what is on the equation sheet; drawings that were wrong once; the search on HOME
 - v210textest.py (V210TEX): maths in TeX's letters on the pages that are read: every form of docs/NOTES.md and every formula of the notes, TeX's spaces, sizes and the base
   line, Bold Maths, contrast in every theme, off and without its part Casio's letters, the font's licence. `SIM_TEXLOG=1` prints what `tex.c` set and how large
-- v210texintest.py (V210TEXIN): TeX Typing, the line that is typed set by `tex.c`: 117 lines with the switch off and on (the same linear text, the same answers), the cursor
+- v210texintest.py (V210TEXIN): Fonts > Typing: LaTeX, the line that is typed set by `tex.c`: 117 lines with it off and on (the same linear text, the same answers), the cursor
   at every place of each, DEL back to the empty line, the dot for ×, the switch, the apps that have it and those that stay Casio's. `SIM_TEXTYPE=1` turns it on,
   `SIM_PLACELOG=1` prints the cursor's box and its line's. v210texinemutest.py: the calculator build in the emulator: each key in 50 ms, the simulator's picture, memory
+- v210fontstest.py (V210FONTS): System > Display Settings > Fonts: the page (All, Mixed, what is kept, an older file, search, the tour), a walk through every app with all smooth in
+  which nothing but arrows may be in Casio's letters (`STEP=1`: all 1287 routes), each row alone, the round badges, 117 typed lines in smooth letters in Casio's cells, Typing Size, the + off.
+  `SIM_FONTS=111120` sets the rows from Menus on (Typing: 1 LaTeX, 2 Smooth); `SIM_CASIOLOG=1` prints whatever is drawn in Casio's letters and whose place it is, `=2` what is smooth too, with a +
 - v210signstest.py (V210SIGNS): signs and code on the pages that are read: the letters were made from mkchars.py as it is now, every character of the notes, Help and the
   subjects has one, a sign's strokes are as thick as a letter's and on the middle of +, code is nine pixels a letter and as high as before, off, licence. It reads
   `cgos/src/readfont_*.h`; after a change in tools/mkchars.py run tools/mkreadfont.py twice (its first lines say how)
@@ -435,7 +438,7 @@ separate characters, as builds before TOK1 typed it) gives the same text to the 
 
 - `v200geomboxtest.py`: Geometry with the + on: the first cards, the toolbox, the measurements against sums made here. `v101geomtest.py` has the OS's screens, + off.
 - `menunumtest.py`: a number on a full-screen menu opens its row; past the last row, with Show Option Numbers off, with the + off.
-- `v200fonttest.py`: Smooth Notes: the pages that are read in three sizes, [+] [-] and TOOLS, the place kept, every theme's edges, off and without its file;
+- `v200fonttest.py`: Fonts > Notes and Working: the pages that are read in three sizes, [+] [-] and TOOLS, the place kept, every theme's edges, off and without its file;
 - `v200onbtest.py`: the end of the welcome tour and CG100+ Help: every setting is in the tour or in its list of why not (a new one in neither fails); what the tour changes is what System shows; who sees which page at the start.
   that menus, lists, forms and results have the same pixels with it on and off. The other suites have it off (run.sh, SIM_SMOOTHTEXT=0).
 - `v200kin173test.py`: HOME behind its search; constants from the search; Question's letters; a number has EXE's animation; every calculation of

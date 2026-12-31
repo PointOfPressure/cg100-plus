@@ -1,6 +1,6 @@
 /* V200FONT: the letters of what is read: notes, results in lines, Help (docs/cudb.md, docs/ARCHITECTURE.md).
 
-   Smooth letters in three sizes ([+] and [-] on every page that uses this), or Casio's menu font: with Smooth Text off (Display Settings), with
+   Smooth letters in three sizes ([+] and [-] on every page that uses this), or Casio's menu font: with Notes and Working on Casio (Display Settings > Fonts), with
    the + off, and when their file CGFONT.CGP isn't there. Menus, titles, lists and maths stay Casio's: os_text and math2d.
 
        rt_page();                                  first in a page's layout and in its drawing: their file is opened here, not half way through a page
@@ -33,7 +33,7 @@ void rt_label_page(void);               /* as rt_page, for these */
 int rt_label(int x, int y, uint16_t color, char const *s, bool bold);
 int rt_label_width(char const *s, bool bold);
 /* V210SIGNS: code in a note: letters all RT_CODE_W wide, one size whatever Text Size is, so a line holds as many as before; Casio's small maths letters
-   (as in the Python app) with Smooth Text off or without the file */
+   (as in the Python app) with Notes and Working on Casio or without the file */
 #define RT_CODE_W 9
 #define RT_CODE_BASE 13                 /* the base line, from the top row */
 void rt_code_page(void);                /* as rt_page, for these */
@@ -42,7 +42,7 @@ void rt_code(int x, int y, uint16_t color, char const *s);      /* s in Casio's 
 int rt_maths(void);
 int rt_maths_of(bool line);              /* line: none on a line of its own at that size (a form's), 45 KB less */
 /* V210TEXIN: the lines that are typed (Fonts > Typing > LaTeX): TEX_TYPED, or -1: Casio's cells (their letters are math2d.c's to pick): it is not chosen, the part isn't there, there is no room for it. For
-   M2_TEX() round a screen's layout and its drawing, as rt_maths() is for a page's. No page is asked for: Smooth Text has no say */
+   M2_TEX() round a screen's layout and its drawing, as rt_maths() is for a page's. No page is asked for: the other rows of Fonts have no say */
 int rt_typing(void);
 /* V210FORMLOOK, V210FONTS: the place that is drawn (osfont.h, FONT_PLACE): is it Smooth in System > Display Settings > Fonts? Its words, its maths */
 bool font_words(void);
