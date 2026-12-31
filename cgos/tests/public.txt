@@ -121,6 +121,7 @@ py129safetest 69 0 4
 py129test 123 27 24 image
 pycmptest 797 0 3
 qwertytest 92 0 6
+findformulatest 43 0 2
 recurtest 2413 49 157 image
 resetalltest 243 0 0
 rigtest 31 0 22

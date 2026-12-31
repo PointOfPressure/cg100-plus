@@ -23,6 +23,15 @@ int eq_put(int x, int y, osfont_t f, uint16_t c, char const *s)
     return os_text(FR_X + x, FR_Y + y, f, c, s) - FR_X;
 }
 
+void eq_pencil(int y)
+{
+    static uint16_t const pr[15] = { 0x0018, 0x003c, 0x001e, 0x00ce, 0x01e4, 0x03f0, 0x07f0,
+        0x0fe0, 0x1fc0, 0x3f80, 0x7f00, 0xfe00, 0xfc00, 0xf800, 0xf000 };
+    for(int j = 0; j < 15; j++)
+        for(int i = 0; i < 15; i++)
+            if((pr[j] >> (15 - i)) & 1) eq_bar(at_right(362 + i), y + 4 + j, at_right(362 + i), y + 4 + j, OS_WHITE);
+}
+
 void eq_blank(void)
 {
     os_clear();

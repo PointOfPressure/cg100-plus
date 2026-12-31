@@ -13,6 +13,7 @@ mattest 3366 3366
 fntest 1870 1870
 stattest2 138 150
 numineqtest 193 193
+findformulatest 43 43
 recurtest 2668 2669
 cleartest 28 28
 titletest 40 40

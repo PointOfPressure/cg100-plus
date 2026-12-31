@@ -12,6 +12,7 @@
 /* Tab bars cut from the OS, in eq_tabs.png's order */
 enum { TB_TYPE, TB_UNKNOWNS, TB_EDITOR, TB_RESULT, TB_DEGREE, TB_SETUP, TB_SOLVED };
 
+void eq_pencil(int y);
 void eq_blank(void);                    /* white, with the status bar */
 void eq_tab_bar(int which);
 void eq_bar(int x0, int y0, int x1, int y1, uint16_t c);

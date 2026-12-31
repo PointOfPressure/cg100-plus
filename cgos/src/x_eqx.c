@@ -2543,15 +2543,6 @@ static void draw_typed(expr_t const *e, cursor_t const *c, int x, int top, int r
     field_line(e, c, x, x1, rh > 24 ? top + 1 + up : top, rh > 24 ? top : top - up, top + rh - 1);
 }
 
-static void pencil_at(int y)
-{
-    static uint16_t const pr[15] = { 0x0018, 0x003c, 0x001e, 0x00ce, 0x01e4, 0x03f0, 0x07f0,
-        0x0fe0, 0x1fc0, 0x3f80, 0x7f00, 0xfe00, 0xfc00, 0xf800, 0xf000 };
-    for(int j = 0; j < 15; j++)
-        for(int i = 0; i < 15; i++)
-            if((pr[j] >> (15 - i)) & 1) eq_bar(at_right(362 + i), y + 4 + j, at_right(362 + i), y + 4 + j, OS_WHITE);
-}
-
 static void scroll_bar(int first, int shown, int total)
 {
     int track = at_bottom(192) - VALUE_Y;
@@ -2665,7 +2656,7 @@ static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
             char t[40];
             choice_text(f, ch[which][i], t, sizeof t);
             eq_put(x + 6, y + 3, OSF_MENU, fg, t);
-            if(lit) pencil_at(y);
+            if(lit) eq_pencil(y);
             continue;
         }
         if(fv[i]) {
@@ -2698,7 +2689,7 @@ static void draw_setup_with(expr_t const *edit, cursor_t const *cur)
         else if(which == X_AREA && ch[X_AREA][3] == 1 && (i == 1 || i == 2)) put_hint(x, y + 4, lit, "(empty: where they meet)");     /* NOV4FIX1 */
         else if(!f->optional) eq_put(x, y, OSF_MATH, fg, "?");
         put_unit(y, fg, unit_of(f));
-        if(lit) pencil_at(y);
+        if(lit) eq_pencil(y);
     }
     if(edit && edit_y) draw_typed(edit, cur, edit_x, edit_top, edit_rh, at_right(377));
     if(row_y(nf + 1) > WINDOW) scroll_bar(off, WINDOW, row_y(nf + 1));     /* (in rows of 24 as before when every row is) */
@@ -5680,7 +5671,7 @@ static void draw_table(expr_t const *edit, cursor_t const *cur)
                 m2_draw_color(fv[fi], x, y, fg);
                 m2_clip_x(-1000, 1000);
             }
-            if(lit) pencil_at(y);
+            if(lit) eq_pencil(y);
             continue;
         }
         for(int c = 0; c < 2; c++) {
