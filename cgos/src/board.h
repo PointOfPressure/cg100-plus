@@ -9,7 +9,7 @@
 enum { BOARD_AQA, BOARD_EDEXCEL, BOARD_GCSE, BOARD_GCSE_EDX, BOARD_OCR, BOARD_MEI, NBOARDS };
 
 /* the texts of cgos/sheets, in the order of tools/mksheets.py */
-enum { SH_AQA_BOOK, SH_KNOW, SH_GCSE, SH_EDX_BOOK, /* (3 tables) */ SH_LDS = 7, SH_WORDS, SH_GCSE_KNOW, SH_OCR_BOOK, SH_MEI_BOOK };
+enum { SH_AQA_BOOK, SH_KNOW, SH_GCSE, SH_EDX_BOOK, SH_LDS, SH_WORDS, SH_GCSE_KNOW, SH_OCR_BOOK, SH_MEI_BOOK };
 
 typedef struct board {
     char const *name;

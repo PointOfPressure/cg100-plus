@@ -68,7 +68,7 @@ def trees(fs):
     r = subprocess.run([SIM, '--cudb-math'], input='\n'.join(fs) + '\n', capture_output=True, text=True, encoding='utf-8').stdout.split('\n')
     return dict(zip(fs, r))
 def new_parts():
-    text = {n: mksheets.sheet(n) for n in mksheets.ORDER if '.' not in n}
+    text = {n: mksheets.sheet(n) for n in mksheets.ORDER}
     esc = lambda l: l.replace('\\|', '\x01')
     cells = lambda l: ' '.join(l.strip('|').split('|')) if l.startswith('|') else l
     maths = sorted({f.replace('\x01', '|') for t in text.values() for l in t.split('\n') for f in re.findall(r'\$+([^$]+)\$+', esc(l))})
@@ -96,6 +96,7 @@ for name in old:
         check('%s, %s: every line of it, none more' % (name, h), a == b, k is not None and 'was ...%s, is ...%s' % (a[max(0, k - 25):k + 40], b[max(0, k - 25):k + 40]))
 packed = open('../src/sheets_packed.c').read()
 check('sheets_packed.c is cgos/sheets (python3 tools/mksheets.py)', zlib.decompress(bytes(int(x) for x in re.search(r'sheets_z\[\d+\] = \{([\d,]+)\}', packed)[1].split(','))) == mksheets.raw())
+check('sheet_tables.h is its tables', open('../src/sheet_tables.h').read() == mksheets.tables())
 
 if '--text' in sys.argv: print('v210sheetstest: passed %d of %d' % (passed, passed + failed)); sys.exit(failed > 0)
 
@@ -115,7 +116,7 @@ PAGES = {       # the sheet: how to get there, the name it has in the top bar, t
     'aqa-booklet': (FORM + 'OK', 'A-level: Booklet', {}), 'must-know': (FORM + 'DOWN OK', 'A-level: Must Know', {}), 'gcse': (FORM + 'DOWN DOWN OK', 'GCSE: Formulae', {}),
     'edexcel-booklet': (FORM + 'OK', 'Edexcel: Booklet', EDX), 'large-data-set': (FORM + 'UP OK OK', 'Large Data Set', EDX), 'statistics-in-words': (FORM + 'UP OK DOWN OK', 'Statistics in Words', EDX),
     'gcse-must-know': (FORM + 'DOWN OK', 'Must Know', GCSE), 'ocr-mei-booklet ocr': (FORM + 'OK', 'OCR: Booklet', OCR), 'ocr-mei-booklet mei': (FORM + 'OK', 'MEI: Booklet', MEI)}
-check('each sheet is looked at', sorted(PAGES) == sorted(n for n in mksheets.ORDER if '.' not in n), sorted(PAGES))
+check('each sheet is looked at', sorted(PAGES) == sorted(mksheets.ORDER), sorted(PAGES))
 heads = lambda n: [re.sub(r'[$*\\]', '', l[3:]) for l in mksheets.sheet(n).split('\n') if l.startswith('## ')]
 links = lambda n: sorted({m for m in re.findall(r'^\[(.*)\]\(open:', mksheets.sheet(n), re.M)})
 shown = lambda f: [(k, sheetpage.plain(t)) for k, t in sheetpage.lines(f)]

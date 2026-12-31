@@ -470,6 +470,7 @@ static bool table_run(void)
 
 //--- The statistical tables (V110EDEXCEL: Edexcel prints them in its booklet) -----------------
 
+#include "sheet_tables.h"         /* the printed ones, cgos/sheets: here, as HOME's search has no use for them */
 static char const *const stat_names[4] = { "Binomial Cumulative", "Percentage Points", "Correlation (PMCC)", "Random Numbers" };
 static uint8_t const bn[] = { 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50 };     /* the booklet's n */
 #define NBN (int)sizeof bn
@@ -493,7 +494,7 @@ static int bin_rows(int n)
 static void col_of(char const *s, int c, char *out)
 {
     for(; c > 0 && *s; s++) c -= *s == '\t';
-    int n = (int)strcspn(s, "\t");
+    int n = (int)strcspn(s, "\t\n");
     memcpy(out, s, n);
     out[n] = 0;
 }
@@ -501,10 +502,10 @@ static void col_of(char const *s, int c, char *out)
 static bool stat_open(int t)
 {
     int ni = 5, half = 0, tp = 0;           /* (n = 10 first) */
-    char *s = t ? sheet_get(3 + t) : NULL;
+    char const *s = t ? sheet_tables[t - 1] : NULL;
     char const *rows[40];
     int nr = 0;
-    for(; s && *s && nr < 40; s++) { rows[nr++] = s; s = strchr(s, '\n'); if(!s) break; *s = 0; }
+    for(; s && *s && nr < 40; s++) { rows[nr++] = s; s = strchr(s, '\n'); if(!s) break; }
     key_wait_release();
     bool home = false;
     while(1) {
@@ -555,7 +556,6 @@ static bool stat_open(int t)
             half = i & 1;
         }
     }
-    if(t) sheet_free();
     return home;
 }
 

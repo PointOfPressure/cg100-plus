@@ -106,7 +106,7 @@ for p in TITLE:
     if os.environ.get('CG100_OS', '').endswith('standin.bin'):
         # without the OS image the letters are the stand-in's, with other widths: a line breaks at another place, and the page has another
         # number of screens. So the words and signs are compared there; where a line breaks is checked with the image
-        words = lambda ls: [w for w in sorted({w for l in ls[1:] for w in (l[2:].split() if l[0] == 'T' else [l])})]
+        words = lambda ls: sorted({w for l in ls[1:] for w in re.findall(r'\w+|[^\w\s]', l[2:])})
         mine, theirs = words(mine), words(theirs)
     bad = [k for k in range(max(len(mine), len(theirs))) if mine[k:k + 1] != theirs[k:k + 1]]
     check('%s: %d screens, every line as pinned (%s)' % (TITLE[p], got[p][0], PAGES), not bad and mine, [(mine[k:k + 1], theirs[k:k + 1]) for k in bad[:3]])
@@ -354,6 +354,6 @@ _, h1 = run('SQRT DOWN DOWN DOWN OK EXE EXE HOME', app='os')
 _, h2 = run('SQRT HOME', app='os')
 check('from HOME: a formula row opened, then HOME: HOME', hashes(h1)[-1] == hashes(h2)[-1])
 _, log = run('SQRT DOWN DOWN DOWN OK DOWN EXE' + ' DOWN' * 2, app='os')
-check('from HOME: Must Know scrolls, its title stays in the top bar', title(log) == 'A-level: Must Know' and 'Laws of indices' in ''.join(t + ' ' * (t[-1:] != ' ') for t in texts(log)), texts(log)[:3])
+check('from HOME: Must Know scrolls, its title stays in the top bar', title(log) == 'A-level: Must Know' and ('T', 'Laws of indices') in sheetpage.lines(last(log)), texts(log)[:3])
 
 print('v110learntest: passed %d of %d' % (passed, passed + failed))

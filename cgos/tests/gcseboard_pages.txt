@@ -69,17 +69,17 @@ M volume=length×width×height
 T Cylinder:
 M volume=πr²h
 M curved surface area=2πrh
-T Part of a circle, angle x
+T Part of a circle, angle x°
 M Arc length=(x)÷(360)×2πr
 M Area of a sector=(x)÷(360)×πr²
 T Angles
-T Triangle: they add up to 180
-T Quadrilateral: they add up to 360
+T Triangle: they add up to 180°
+T Quadrilateral: they add up to 360°
 T Polygon,
 M n
 T sides:
-M (n-2)×180
-T Exterior angles: they add up to 360
+M (n-2)×180°
+T Exterior angles: they add up to 360°
 T Speed, density, pressure
 M Speed=(distance)÷(time)
 M Density=(mass)÷(volume)
