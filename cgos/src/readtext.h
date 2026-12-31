@@ -51,7 +51,11 @@ bool font_maths(void);
 bool rt_words(osfont_t f);
 /* a round badge of d pixels with a letter or a number in it, where rt_words(OSF_SMALL) */
 void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper);
-void rt_badge_log(char const *what, int x, int y, char c);
+#ifdef M2_HOST
+void rt_badge_log(bool smooth, int x, int y, char c);
+#else
+#define rt_badge_log(smooth, x, y, c) ((void)0)
+#endif
 /* a formula Casio has as a picture, where rt_words(OSF_MENU): its signs are at the function */
 int rt_formula(int x, int y, uint16_t c, char const *s);
 void rt_formula2(int x, int w, int y, uint16_t c, uint16_t c2, char const *s);      /* in the middle of w pixels; between two \ in c2 */

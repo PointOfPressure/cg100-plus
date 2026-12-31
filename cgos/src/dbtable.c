@@ -279,7 +279,8 @@ static void header(void)
     os_text(FR_X + 90 - os_text_width(OSF_MATH, sy) / 2, FR_Y + 43, OSF_MATH, OS_WHITE, sy);
     os_text(FR_X + 117, FR_Y + 54, OSF_SMALL, OS_WHITE, LANG_RAW("No."));
     snprintf(t, sizeof t, "%d", cur);
-    os_text(FR_X + 134, FR_Y + 49, OSF_MENU, OS_WHITE, t);
+    int const dot = rt_words(OSF_SMALL) ? 119 + os_text_raw_width(OSF_SMALL, "No.") : 134;        /* (V210FONTS: after the smooth one's dot) */
+    os_text(FR_X + (dot > 134 ? dot : 134), FR_Y + 49, OSF_MENU, OS_WHITE, t);
     weight_text(cur, t, sizeof t);
     os_text(FR_X + 117 - os_text_width(OSF_SMALL, t) / 2, FR_Y + 69, OSF_SMALL, OS_WHITE, t);
 }

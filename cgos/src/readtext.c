@@ -8,6 +8,10 @@
 #include "apps.h"
 #include "tex.h"
 #include "theme.h"
+#include <string.h>
+#ifdef M2_HOST
+#include <stdio.h>
+#endif
 
 static bool smooth;
 static uint8_t sign;                    /* 1: the size is to be said, 2: it is on the screen */
@@ -214,13 +218,17 @@ void rt_all_ink(osfont_t f, char const *s, int x, int y, os_ink_t *k)
 
 /* V210FONTS: the round badge of a list, of HOME and of the cards: an even disc of d pixels, its top left at x, y of the panel, and a letter or a number in it,
    its ink in the middle both ways. What a pixel has of the disc: 8 x 8 points of it, from the centre; the size used last is kept */
-void rt_badge_log(char const *what, int x, int y, char c)       /* (for tests/v210fontstest.py: a badge drawn, in whose letters) */
+#ifdef M2_HOST
+void rt_badge_log(bool smooth, int x, int y, char c)       /* (for tests/v210fontstest.py: a badge drawn, in whose letters) */
 {
-    if(sim_casio_log && c) sim_casio_log(what, x, y, (char[2]){ c, 0 });
+    char w[8];
+    snprintf(w, sizeof w, "%s%s", smooth ? "+" : "", "badge");
+    if(sim_casio_log && c) sim_casio_log(w, x, y, (char[2]){ c, 0 });
 }
+#endif
 void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper)
 {
-    rt_badge_log("+badge", x, y, c);
+    rt_badge_log(true, x, y, c);
     static uint8_t part[12][12], of;
     int const half = (d + 1) / 2;
     if(d > 24) return;
@@ -235,11 +243,18 @@ void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper)
             part[j][i] = (uint8_t)(n / 2);
         }
     }
-    for(int j = 0; j < d; j++) for(int i = 0; i < d; i++) {
-        int const X = x + i, Y = y + j, k = part[j < half ? j : d - 1 - j][i < half ? i : d - 1 - i];
-        if(!k || (unsigned)X >= DWIDTH || (unsigned)Y >= DHEIGHT) continue;
-        uint16_t *const p = gint_vram + DWIDTH * Y + X;
-        *p = k == 32 ? ink : theme_blend(ink, *p, k);
+    bool const whole = x >= 0 && x + d <= DWIDTH;
+    for(int j = 0; j < d; j++) {
+        if((unsigned)(y + j) >= DHEIGHT) continue;
+        uint8_t const *const q = part[j < half ? j : d - 1 - j];
+        uint16_t *const p = gint_vram + DWIDTH * (y + j) + x;
+        for(int i = 0; i < half; i++) {                     /* a pixel and its twin on the right; from the first full one on, the row is ink */
+            int const k = q[i], o = d - 1 - i;
+            if(!k) continue;
+            if(k == 32 && whole) { for(uint16_t *v = p + i, *e = p + o; v <= e; v++) *v = ink; break; }
+            if((unsigned)(x + i) < DWIDTH) p[i] = theme_blend(ink, p[i], k);
+            if(o != i && (unsigned)(x + o) < DWIDTH) p[o] = theme_blend(ink, p[o], k);
+        }
     }
     if(!c) return;
     char const t[2] = { c, 0 };

@@ -4,6 +4,8 @@
 #include "cudb.h"
 #include "theme.h"
 #include "catalog.h"
+#include "readtext.h"
+#include "lang.h"
 #include "menuanim.h"
 #include <stdlib.h>
 #include <string.h>
@@ -122,6 +124,20 @@ int card_say(int x, int y, osfont_t f, uint16_t c, int where, char const *s)
     int w = os_text_width(f, s);
     os_text(FR_X + x - (where == 1 ? w / 2 : where ? w : 0), FR_Y + y, f, c, s);
     return w;
+}
+/* V210FONTS: a name in the middle of a card, w wide at most: a smooth one that is wider has its letters a pixel nearer to each other, from the first on */
+void card_name(int mid, int y, int w, char const *s)
+{
+    int over = rt_words(OSF_SMALL) ? os_text_width(OSF_SMALL, s) - w : 0;
+    if(over <= 0) { card_say(mid, y, OSF_SMALL, OS_BLACK, 1, s); return; }
+    s = TR(s);
+    for(int x = mid - w / 2, n; *s; s += n) {
+        uint8_t const c = (uint8_t)*s;
+        n = (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[1] ? 2 : 1;
+        char const one[3] = { s[0], n == 2 ? s[1] : 0, 0 };
+        os_text_raw(FR_X + x, FR_Y + y, OSF_SMALL, OS_BLACK, one);
+        x += os_text_raw_width(OSF_SMALL, one) - (over-- > 0);
+    }
 }
 void card_head(char const *t, char const *right)
 {

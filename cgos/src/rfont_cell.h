@@ -30,6 +30,17 @@ bool RC_NAME(uint16_t code, int x, int y, uint16_t color, rf_clip_t const *clip,
     uint32_t have = 0, back = 0x10000;
     uint8_t const *p = rf_regular_px + 2 * q->at;
     int const wide = (q->w + 1) >> 1, X = x + q->x;
-    for(int j = 0, Y = y + q->y; j < q->h; j++, Y++, p += wide) if(Y >= clip->y0 && Y <= clip->y1) RC_ROW(p, q->w, X, Y)
+    bool const whole = X >= clip->x0 && X + q->w - 1 <= clip->x1;
+    for(int j = 0, Y = y + q->y; j < q->h; j++, Y++, p += wide) {
+        if(Y < clip->y0 || Y > clip->y1) continue;
+        if(!whole) { RC_ROW(p, q->w, X, Y) continue; }
+        uint16_t *v = gint_vram + DWIDTH * Y + X;       /* (as in rfont_draw.h: two at a time, most of a box is empty) */
+        for(uint8_t const *r = p, *e = p + wide; r < e; v += 2) {
+            int const two = *r++;
+            if(!two) continue;
+            if(two >> 4) RC_PUT(v, two >> 4)
+            if(two & 15) RC_PUT((v + 1), two & 15)
+        }
+    }
     return true;
 }

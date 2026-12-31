@@ -34,6 +34,7 @@ uint16_t card_lit(void);
 uint16_t card_lit_ink(void);
 /* our own words in font f: from x (where 0), about x (1) or up to x (2); its width */
 int card_say(int x, int y, osfont_t f, uint16_t c, int where, char const *s);
+void card_name(int mid, int y, int w, char const *s);
 /* the status bar's words, right of the SHIFT and ALPHA mark; right: at its end, or NULL */
 void card_head(char const *t, char const *right);
 

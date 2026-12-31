@@ -77,6 +77,7 @@ v210docemutest: cgos/src/doc* cgos/src/cudb.* cgos/src/textedit.c cgos/src/keywa
 v210checkemutest: cgos/src/chk.* cgos/src/doc.* cgos/src/doc_calc.c cgos/src/doc_text.c cgos/src/math2d.* cgos/src/eval.*
 v210notesemutest: cgos/src/notes.* cgos/src/nfig.* cgos/src/notepage.* cgos/src/cudb.* cgos/src/lines.* cgos/src/math2d.* cgos/src/tex* cgos/src/txfont* cgos/src/readtext.* cgos/src/rfont* cgos/src/readfont* cgos/tools/notes.py tools/notes-files.py
 v210texinemutest: cgos/src/tex* cgos/src/txfont* cgos/src/readtext.* cgos/src/math2d.* cgos/src/gt_func.c
+v210fontsemutest: cgos/src/rfont* cgos/src/readtext.* cgos/src/osfont.* cgos/src/math2d.* cgos/src/popup.c
 v210casemutest: cgos/src/cw_* cgos/src/cw.h cgos/src/casapp.h cgos/src/doc_cas.* cgos/src/giac_* cgos/giac/*
 v210cg50test: cg50/*
 v200catbacktest: cgos/src/keywait.c cgos/src/catalog.c cgos/src/homesearch.c cgos/src/cudb.c cgos/src/menuanim.* cgos/src/animstep.* cgos/src/popup.c cgos/src/parts*

@@ -8,7 +8,8 @@ SIM_CASIOLOG=1: every text, badge and picture drawn in Casio's letters, with the
 4. badges   the discs of lists and Catalog: round, their sign in the middle by its ink
 5. typing   smooth letters stand in Casio's cells: the cursor's places, the text and the answers are the same for every line of v210texintest.py
 6. size     Small: lower, the same text, fractions in fractions level; back to Normal it is as it was
-7. off      the + off: not a pixel of it
+7. fit      routes in six languages, all smooth: no word runs off the screen, into its row's arrow or over what is there already where Casio's don't
+8. off      the + off: not a pixel of it
 Some parts only: v210fontstest.py page size ..."""
 import io, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -18,7 +19,7 @@ import onbcfg
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.path.abspath('../sim/build/sim')
 VERB = '-v' in sys.argv
-PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['page', 'walk', 'places', 'badges', 'typing', 'size', 'off']
+PARTS = [a for a in sys.argv[1:] if a[0] != '-'] or ['page', 'walk', 'places', 'badges', 'typing', 'size', 'fit', 'off']
 pool = ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '8')))
 passed = total = 0
 def check(name, ok, info=''):
@@ -214,11 +215,34 @@ if 'size' in PARTS:
         check('size: %s: a fraction in a fraction is level' % f, len(long) >= 2 and any(abs(p - long[-1]) <= 1 for p in plus), (long, plus))
     d = tempfile.mkdtemp(dir=TMP)
     K = '1 FRAC 1 PLUS 1 FRAC 3 RIGHT RIGHT RIGHT EXE 2 POW 5 RIGHT EXE '
-    n = sim(K, None, SIM_APP='os') if False else sim('OK ' + K, None)
+    n = sim('OK ' + K, None)
     s = sim('OK ' + K + PAGE + ' UP OK DOWN OK HOME OK', None)
     check('size: chosen with a history: Small there too', not same(n[0], s[0]) and same(s[0], sim('OK ' + K + 'HOME OK', '000101')[0]))
     b = sim('OK ' + K + PAGE + ' UP OK DOWN OK HOME OK ' + PAGE + ' UP OK UP OK HOME OK', None)
     check('size: back to Normal: as it was', same(b[0], sim('OK ' + K + 'HOME OK', None)[0]))
+
+if 'fit' in PARTS:
+    # looked at: a list that slides under its title, a lit row with its bar drawn first, the big symbol of the periodic table's square
+    FIT_OK = {'Simple interest', 'Compound interest', '1', '3', '4', '42'}
+    js = [r.rstrip('\n').split(' | ') for r in open('crashhunt_routes.txt') if ' | ' in r]
+    js = [r for r in js if 'SIM_APP=' in r[0] and 'SIM_VANILLA=1' not in r[0]][::3 * int(os.environ.get('STEP', '4'))]
+    def fit(a):
+        i, lang, fonts = a
+        f = tempfile.mktemp(dir=TMP)
+        e = dict(kv.split('=', 1) for kv in re.findall(r'SIM_\w+=\S*', js[i][0]))
+        if lang: e['SIM_LANG'] = lang
+        if i & 1: e['SIM_FULL'] = '1'
+        subprocess.run([SIM] + js[i][1].split(), capture_output=True, timeout=600, env=dict(KEEP, SIM_FITLOG=f, SIM_FONTS=fonts, **e))
+        got = {}
+        for x in open(f, encoding='latin-1').read().split('\n') if os.path.exists(f) else []:
+            x = x.split('|')
+            if len(x) > 2: k = (x[0].split()[0], x[1]); got[k] = max(got.get(k, 0), int(x[0].split()[4]))
+        return got
+    for lang in ('', 'fr', 'es', 'pt', 'it', 'nl'):
+        bad = set()
+        for a, b in zip(pool.map(fit, [(i, lang, '000000') for i in range(len(js))]), pool.map(fit, [(i, lang, '111121') for i in range(len(js))])):
+            bad |= {'%s %s by %d' % (k + (v,)) for k, v in b.items() if k[1] not in FIT_OK and v > a.get(k, 0) + (2 if k[0] != 'INK' else 5) and not (k[0] == 'INK' and k in a)}
+        check('fit: %s, %d routes: no smooth word is cut or over another' % (lang or 'en', len(js)), not bad and len(js) > 200 // (3 * int(os.environ.get('STEP', '4'))), sorted(bad))
 
 if 'off' in PARTS:
     KEYS = dict(SCREENS, **{'more typing': 'OK SQRT 2 FRAC 3 RIGHT RIGHT POW 4', 'Graph': 'HOME 5 XTT SQUARE EXE NEXTTAB', 'Equation': 'HOME 2', 'Spreadsheet': 'HOME 6 1 EXE'})
