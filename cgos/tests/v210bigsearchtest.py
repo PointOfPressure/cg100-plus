@@ -154,8 +154,8 @@ if want('two'):
             check('two: rows of two lines were there', t >= 1 and any('natural' in x[2] for x in b.texts), (t, b.texts[:6]))
     shutil.rmtree(src); shutil.rmtree(out)
 
-if want('cut'):
-    for lang, most in (('', (81, 0)), ('fr', (137, 0)), ('es', (210, 0)), ('pt', (194, 0)), ('it', (210, 0)), ('nl', (120, 0))):
+if want('cut'):       # (V210SEARCHICON: French, 137 before the setting Search on HOME: "Chercher sur HOME", as long as "Exercice sur HOME")
+    for lang, most in (('', (81, 0)), ('fr', (138, 0)), ('es', (210, 0)), ('pt', (194, 0)), ('it', (210, 0)), ('nl', (120, 0))):
         e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
         e.update(SIM_FITALL='1', SIM_APP='os', **({'SIM_LANG': lang} if lang else {}))
         p = subprocess.run([SIM], env=e, capture_output=True, timeout=120)
