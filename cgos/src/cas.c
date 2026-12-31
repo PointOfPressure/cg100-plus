@@ -51,8 +51,9 @@ bool cas_init(int nodes, int kids, int nums)
     NMAX = nodes ? nodes : 12000;
     KMAX = kids ? kids : 30000;
     QMAX = nums ? nums : 4000;
-    /* (twice: the parts that moved or went for the first try have left their room in one piece) */
-    for(int i = 0; i < 2 && !N; i++) {
+    /* (twice: the parts that moved or went for the first try have left their room in one piece; then half the size: enough for all but the longest) */
+    for(int i = 0; i < 3 && !N; i++) {
+        if(i == 2) NMAX /= 2, KMAX /= 2, QMAX /= 2;
         N = part_malloc((NMAX + SPARE_N) * sizeof *N);
         K = part_malloc((KMAX + SPARE_K) * sizeof *K);
         Q = part_malloc((QMAX + SPARE_Q) * sizeof *Q);

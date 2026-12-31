@@ -145,7 +145,7 @@ ctl = ex.submit(lambda: drv(ME, OPEN + 'BACK wait=700 BACK wait=700 BACK wait=70
 places = [tmp('at%02d.state' % i) for i in range(PLACES)]
 if want('good') or want('AC') or want('battery') or want('cable'):
     t = time.time()
-    steps = ''.join('wait=%d save=%s ' % (500 if not i else 2700 + 37 * i % 200, p) for i, p in enumerate(places))
+    steps = ''.join('wait=%d save=%s ' % (500 if not i else 2760 + 37 * i % 200, p) for i, p in enumerate(places))
     good = ex.submit(lambda: drv(ME, START + steps + TO_LOG(tmp('good'))))
 
 
@@ -206,7 +206,7 @@ if want('AC'):
     def ac(i):
         d = tmp('ac%02d' % i)
         # (a loaded state has the key scanner and the clock as after the OS's start, until CG100+ starts again: past the next check's)
-        return drv(places[i], 'wait=%d hold=AC:%d ' % (3000 + 56 * i, 900 if i % 3 else 1500) + TO_LOG(d))
+        return drv(places[i], 'wait=%d hold=AC:%d ' % (3000 + 53 * i, 900 if i % 3 else 1500) + TO_LOG(d))
     r = list(ex.map(ac, range(PLACES)))
     seen = []
     for i in range(PLACES):
