@@ -132,7 +132,7 @@ def memory(ex):
     for t in [r[0] for r in runs][1:]:
         if t == 'short':
             m = re.search(r'heap start: free (\d+)', logs[t])
-            case('short: 50 KB in one piece is all there is', 'eat 50000 ok' in logs[t] and m and int(m.group(1)) < 150000, logs[t])
+            case('short: 50 KB in one piece is all there is', 'eat 50000 ok' in logs[t] and m and int(m.group(1)) < 250000 and ' largest 50000 ' in logs[t], logs[t])      # (V210FORMLOOK: more small pieces between the parts, which open in another order)
         case(t + ': the symbolic maths before it', same('plenty-0', t + '-0'))
         for i, (n, _) in enumerate(APPS):       # (Python's cursor blinks: the lines over it)
             case('%s: %s is as with plenty' % (t, n), same('plenty-%d' % (i + 1), '%s-%d' % (t, i + 1), (0, 24, 396, 96) if n == 'Python' else None), 'plenty-%d.png, %s-%d.png' % (i + 1, t, i + 1))
