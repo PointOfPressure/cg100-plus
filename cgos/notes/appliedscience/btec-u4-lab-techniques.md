@@ -147,3 +147,43 @@ Photovoltaic panels generate electricity without fuel combustion during operatio
 + State what a positive ninhydrin result indicates and why it does not identify an amino acid alone.
 + Identify limiting factors in plant growth and describe how to control variables in an investigation.
 + Explain how a photovoltaic cell produces a current and distinguish it from a solar thermal collector.
+
+
+## Cooling curves, heat transfer and specific heat capacity
+
+A cooling curve is a graph of a liquid's temperature against time as it cools. The temperature usually falls most rapidly at first and then more slowly as the liquid approaches room temperature. The rate of cooling depends on the temperature difference between the liquid and its surroundings, as well as the container, exposed surface area and insulation.
+
+Thermal energy is transferred from the hot liquid to its surroundings by three mechanisms:
+- **Conduction:** energy passes through the container wall and other materials by particle collisions and, in metals, mobile electrons.
+- **Convection:** warmer, less dense fluid moves and is replaced by cooler, denser fluid, carrying thermal energy away. Air movement around the container can increase this transfer.
+- **Radiation:** the hot container and liquid emit infrared radiation. This transfer does not require a medium and continues even in a vacuum.
+
+For a cooling-curve investigation, record the temperature at regular time intervals using a probe or thermometer. Stir gently and consistently if the method requires it, so the measured temperature represents the liquid rather than a local hot or cold region. Keep the mass and starting temperature of the liquid, container, probe position, surroundings and insulation consistent when comparing runs. Record room temperature as the ambient temperature.
+
+**Finding instantaneous cooling rates:** draw a smooth curve of temperature against time. At five suitably spaced points on the curve, draw a tangent that just touches the curve at that point. Calculate the gradient of each tangent using two well-separated points on the tangent:
+
+cooling rate = gradient = change in temperature ÷ change in time.
+
+The gradient is normally negative because temperature decreases. Quote the magnitude when comparing rates of cooling, but retain the sign if describing the graph's gradient. Do not calculate a tangent gradient using two points on the cooling curve unless they lie on the tangent itself. The five gradients show how the cooling rate changes as the liquid cools.
+
+**Excess temperature** is the liquid temperature minus the ambient (room) temperature:
+
+excess temperature = liquid temperature − ambient temperature.
+
+Use the same ambient temperature reference for readings in a run. As the liquid cools, its excess temperature decreases towards zero. Comparing cooling rates at the same excess temperature is fairer than comparing rates at different temperature differences from the surroundings.
+
+**Finding the specific heat capacity of a second liquid:** compare the cooling rates of a liquid with known specific heat capacity and a second liquid, using the same container and as similar conditions as possible. At the same excess temperature, assume the rate of thermal energy loss to the surroundings is approximately the same in both runs. The rate of energy loss is related to the mass, specific heat capacity and rate of temperature change:
+
+rate of energy loss = m × c × |dT/dt|.
+
+Therefore, for the same heat-loss rate:
+
+m₁c₁|gradient₁| = m₂c₂|gradient₂|
+
+and
+
+c₂ = (m₁c₁|gradient₁|) ÷ (m₂|gradient₂|).
+
+Here c₁ is the known liquid's specific heat capacity, c₂ is the unknown liquid's specific heat capacity, m₁ and m₂ are the liquid masses, and the gradients are the tangent gradients at the same excess temperature. If the masses are equal, this simplifies to c₂ = c₁ × |gradient₁| ÷ |gradient₂|. Use the magnitude of each gradient because the cooling gradients are negative.
+
+This comparison depends on the assumption that the heat-loss rates are equal at the same excess temperature. Use the same container, exposed surface area, insulation, probe position and surroundings; use equal masses where possible. Differences in viscosity, evaporation or surface behaviour can affect heat loss and introduce error. Repeat the measurements and compare values at several matching excess temperatures rather than relying on one point.
