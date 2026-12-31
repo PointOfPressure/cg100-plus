@@ -8,6 +8,8 @@ fv_look_t const *xl_look(int t, int how);
 #define LOOK_FTYPE(t) ((t) >= XS_MDIM && (t) <= XS_MSAY)       /* (Further Maths) */
 #define LOOK_FORMULA(w) (((w) >= 1 && (w) <= 10) || ((w) >= 17 && (w) <= 23))
 fv_look_t const *xl_flook(int t);
+fv_look_t const *lk_fpure(int t), *lk_fmore(int t);
+fv_look_t const *lk_pure(int t), *lk_stat(int t), *lk_formula(int which);                 /* V210FORMWORDS: the words of the other forms, a file a subject (lk_*.c) */
 fv_look_t const *xl_formula(int which);         /* the Formula Solver's form (x_xlook.c) */
 void xl_draw(int t, fp_t const *p), xl_fdraw(int t, fp_t const *p);     /* another form's drawing, with .map */
 #define LOOK(rows, answers) .row = rows, .n = sizeof rows / sizeof *rows, .ans = answers, .nans = sizeof answers / sizeof *answers
