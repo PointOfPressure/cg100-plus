@@ -48,3 +48,11 @@ To switch the new look on: `#define NEW_DAILY 1` in `cgos/src/os.h`. Then the to
 Cost: no drawing that happens at a key was changed with `NEW_DAILY` 0; the only new work is when TOOLS is pressed.
 
 Notes from the inbox acted on: both (30 Dec: forms' drawing left to v210formall, Financial and Geometry to v210uncard; 31 Dec: fonts per place, from v210fonts).
+
+## Checks
+
+- New: `v210lookalltest` (376): the same Casio screens pixel for pixel and word for word with the + on and off on the routes above, "What Is This?" on every formula row in six languages, the hints, and the daily screens left as they were.
+- Cost: with `NEW_DAILY` 0 no drawing on a key's way changed.
+- Builds: cgos, giac, codemap-test and hwbig.
+- Suites: `tests/run.sh --touched` on the committed tree, which run.sh notes by itself.
+- Not run on a real calculator.
