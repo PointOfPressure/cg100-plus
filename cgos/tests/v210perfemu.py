@@ -41,6 +41,7 @@ SCREENS = {
     'Physics': (FIND('stress strain'), 'EXE DOWN 5 EXE BACK'),
     'Computer Science': (FIND('turing'), 'EXE DOWN DOWN BACK'),
     'Further Maths': (FIND('eigenvalues'), 'EXE DOWN 5 EXE BACK'),
+    'Further Mechanics': (FIND('second collision'), 'EXE 2 EXE 3 EXE 5 EXE NEXTTAB'),       # (five parts and the symbolic maths' tables: V210FORMLOOK)
     'numpy': ('POW', 'NEXTTAB'),
     'Off and on': ('1 PLUS 2 EXE SHIFT', 'AC ON'),
     'Working, by parts': ('1 CATALOG 2 3 XTT SQUARE SIN XTT RPAR RIGHT 0 RIGHT SHIFT 7 EXE TOOLS', '5 DOWN DOWN DOWN DOWN DOWN DOWN UP PGDOWN'),

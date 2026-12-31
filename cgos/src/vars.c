@@ -994,8 +994,14 @@ void vp_value(vpack_t *w, value_t const *v)
 void vp_expr(vpack_t *w, expr_t const *e)
 {
     if(!e) { vp_u16(w, 0); return; }
-    uint8_t *t = malloc(65535);
-    int n = t ? vars_pack_expr(e, t, 65535) : -1;
+    /* (V210FORMLOOK: 64 KB at once for "5" isn't always there while a form of Further Maths is open, and then none of it was saved) */
+    uint8_t *t = malloc(2048);
+    int n = t ? vars_pack_expr(e, t, 2048) : -1;
+    if(n <= 0) {
+        free(t);
+        t = malloc(65535);
+        n = t ? vars_pack_expr(e, t, 65535) : -1;
+    }
     if(n <= 0) w->fail = true;
     else { vp_u16(w, n); put(w, t, n); }
     free(t);
