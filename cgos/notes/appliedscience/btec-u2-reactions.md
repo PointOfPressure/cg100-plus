@@ -487,3 +487,6 @@ Examples of uses:
 - P₄O₁₀ is a powerful drying agent because it removes water.
 - NaCl is used as food seasoning/preservation and as a chemical feedstock.
 - SiCl₄ is used as a precursor in producing high-purity silica and optical-fibre materials; it must be handled carefully because it fumes and hydrolyses.
+
+
+**Magnesium and cold water:** magnesium reacts very slowly with cold water to form magnesium hydroxide and hydrogen: Mg + 2H₂O(l) → Mg(OH)₂ + H₂. With steam, the product is magnesium oxide instead.
