@@ -94,8 +94,8 @@ def screen(ks, board, **env):
     for k in ('SIM_VANILLA', 'SIM_STORE', 'SIM_RAD', 'SIM_LOWER', 'SIM_THEME', 'SIM_FULL', 'SIM_ONBOARD'): e.pop(k, None)
     return subprocess.run([SIM] + ks.split(), capture_output=True, timeout=300, env=e).stderr.decode('latin-1').split('KEY ')[-1].replace('\\x87', '-').replace('\x87', '-')
 TOW = 'HOME CATALOG 4 1 RPAR RPAR SQUARE MINUS EXE OK DOWN DOWN OK DOWN 5 EXE 3 EXE DOWN DOWN 0 DOT 1 EXE 3 0 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE'
-r = screen(TOW, 1)
-check('tow bar with friction, T=11.25', 'T=11.3' in r, re.findall(r'(?:TEXT|MATH) .*', r))
+r = screen(TOW, 1, SIM_ROWS='1')
+check('tow bar with friction, T=11.25', re.search(r'TEXT \d+ \d+ 11.3\b', r), re.findall(r'(?:TEXT|MATH) .*', r))
 for ks, a in (('HOME CATALOG 5 1 SQUARE MUL DIV COS 9 8 EXE MUL COS 8 SQUARE DOT 9 6 EXE EXE EXE 8 EXE 3 DOT 2 5 EXE 3 0 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN NEXTTAB', ('Greatest 11.3', 'Least 4.75')), ('HOME CATALOG 5 1 SQUARE MUL DIV COS 9 8 EXE MUL COS 8 SQUARE DOT 9 6 EXE EXE EXE MINUS 8 EXE 3 DOT 2 5 EXE 3 0 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN NEXTTAB', ('Greatest -4.75', 'Least -11.3'))):
     r = screen(ks, 1)
     check('8+3.25, -8-3.25: ' + a[0], all(x in r for x in a), re.findall(r'(?:TEXT|MATH) .*', r))

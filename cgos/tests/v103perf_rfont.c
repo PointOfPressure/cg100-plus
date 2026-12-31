@@ -9,9 +9,11 @@
 #define RF_NAME letters
 #include "../src/rfont_draw.h"
 uint16_t gint_vram[DWIDTH * DHEIGHT];
+os_ink_t rf_ink;
 static uint16_t b[DWIDTH * DHEIGHT];
 /* (stand-ins: any function of the three will do; Casio's own letters are not looked at) */
 uint16_t theme_blend(uint16_t c, uint16_t back, int k) { return (uint16_t)(c * 31 + back * 7 + k * 1021); }
+int os_casio_raw(int x, int y, osfont_t f, uint16_t c, char const *s, int draw) { return x; }
 int os_text_raw(int x, int y, osfont_t f, uint16_t c, char const *s) { return 0; }
 int os_text_raw_width(osfont_t f, char const *s) { return 7; }
 static uint32_t rnd(void) { static uint32_t s = 1; s ^= s << 13; s ^= s >> 17; return s ^= s << 5; }

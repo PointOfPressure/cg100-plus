@@ -1,4 +1,5 @@
 /* V210FORMLOOK: the rows, the sentences and the drawings of A-level Mechanics' question types (x_look.h). How to write one: docs/FORMS.md */
+#define LOOK_MORE , .needs = true
 #include "x_look.h"
 #include "x_solve.h"
 #include <math.h>
@@ -656,6 +657,6 @@ fv_look_t const *xl_look(int t, int how)
 }
 void xl_draw(int t, fp_t const *p)
 {
-    LATE(solve);
+    LATE(fview);
     xl_look(t, 0)->draw(p);
 }

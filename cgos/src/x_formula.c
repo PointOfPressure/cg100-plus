@@ -5354,6 +5354,7 @@ bool x_formula_form(int which)
     LANG_OURS;
     xform_load();                   /* SAVE1 */
     bool home = run_form(which);
+    if(xv.look) { fv_close(); memset(&xv, 0, sizeof xv); }
     xform_save();
     return home;
 }

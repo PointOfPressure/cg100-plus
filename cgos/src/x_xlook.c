@@ -1,5 +1,6 @@
 /* V210FORMLOOK: the rows and the sentences of the Formula Solver's Mechanics (x_formula.c). Its drawings are the ones of Solve a Question
    (x_look.c, x_flook.c); .map says which row of these forms is which there. How to write one: docs/FORMS.md */
+#define LOOK_MORE , .needs = true
 #include "x_look.h"
 #include "x_solve.h"
 #include "x_formula.h"
