@@ -1,0 +1,524 @@
+# Every line of the formula sheets as it was checked against the boards' documents (REPORT-v110learn.md, REPORT-v110edexcel.md), before the sheets
+# were written as notes: in front the screen it opened, formulas as sim --cudb-math prints them. tests/v210sheetstest.py compares. Not to be edited:
+# a correction of a sheet goes into CHANGED there, with its reason
+== aqa-booklet
+#|Binomial expansion
+binomial|(a+b)^{n}=a^{n}+nC1 a^{n-1}b+nC2 a^{n-2}b^{2}+…+nCr a^{n-r}b^{r}+…+b^{n} for n=1, 2, 3, …
+binomial|nCr=frac{n!}{r!(n-r)!}
+binomial|(1+x)^{n}=1+nx+frac{n(n-1)}{2!}x^{2}+…+frac{n(n-1)…(n-r+1)}{r!}x^{r}+… for |x|<1, n rational
+#|Arithmetic series
+arithmetic|S_{n}=frac{1}{2}n(a+l)=frac{1}{2}n(2a+(n-1)d)
+#|Geometric series
+geometric|S_{n}=frac{a(1-r^{n})}{1-r}
+geometric|S∞=frac{a}{1-r} for |r|<1
+#|Trigonometry: small angles
+-|For small angle θ, measured in radians:
+-|sin θ≈θ,  cos θ≈1-frac{θ^{2}}{2},  tan θ≈θ
+#|Trigonometric identities
+trig|sin(A±B)=sin A cos B±cos A sin B
+trig|cos(A±B)=cos A cos B∓sin A sin B
+trig|tan(A±B)=frac{tan A±tan B}{1∓tan A tan B}
+trig|for A±B≠(k+frac{1}{2})π
+#|Differentiation
+-|f(x)	f'(x)
+-|tan x	sec^{2}x
+-|cosec x	-cosec x cot x
+-|sec x	sec x tan x
+-|cot x	-cosec^{2}x
+-|frac{f(x)}{g(x)}	frac{f'(x)g(x)-f(x)g'(x)}{(g(x))^{2}}
+#|Differentiation from first principles
+-|f'(x)=lim frac{f(x+h)-f(x)}{h} as h→0
+#|Integration
+parts|intufrac{dv}{dx}dx=uv-intvfrac{du}{dx}dx
+-|intfrac{f'(x)}{f(x)}dx=ln|f(x)|+c
+-|f(x)	intf(x)dx
+-|tan x	ln|sec x|+c
+-|cot x	ln|sin x|+c
+#|Numerical solution of equations
+newton|Newton-Raphson, for solving f(x)=0:
+newton|x_{n+1}=x_{n}-frac{f(x_{n})}{f'(x_{n})}
+#|Numerical integration
+trapezium|The trapezium rule:
+trapezium|int{a}{b}ydx
+trapezium|≈frac{1}{2}h((y_{0}+y_{n})+2(y_{1}+y_{2}+…+y_{n-1}))
+trapezium|where h=frac{b-a}{n}
+#|Mechanics: constant acceleration
+suvat|s=ut+frac{1}{2}at^{2}
+suvat|s=vt-frac{1}{2}at^{2}
+suvat|v=u+at
+suvat|s=frac{1}{2}(u+v)t
+suvat|v^{2}=u^{2}+2as
+suvat|The first four hold for vectors too
+#|Probability
+events|P(A∪B)=P(A)+P(B)-P(A∩B)
+events|P(A∩B)=P(A)×P(B|A)
+#|Standard deviation
+-|sqrt{frac{sum(x-bar{x})^{2}}{n}}=sqrt{frac{sumx^{2}}{n}-bar{x}^{2}}
+#|Discrete distributions
+bdist|Binomial B(n, p):
+bdist|P(X=x)=nCx p^{x}(1-p)^{n-x}
+bdist|Mean np, variance np(1-p)
+#|Sampling distributions
+ntest|For a random sample of n observations from N(μ, σ^{2}):
+ntest|frac{bar{x}-μ}{frac{σ}{sqrt{n}}} ~ N(0, 1)
+== must-know
+#|Quadratic equations
+-|ax^{2}+bx+c=0 has roots frac{-b±sqrt{b^{2}-4ac}}{2a}
+#|Laws of indices
+-|a^{x}a^{y}≡a^{x+y}
+-|a^{x}÷a^{y}≡a^{x-y}
+-|(a^{x})^{y}≡a^{xy}
+#|Laws of logarithms
+-|x=a^{n}⇔n=log_{a}(x) for a>0 and x>0
+-|log_{a}(x)+log_{a}(y)≡log_{a}(xy)
+-|log_{a}(x)-log_{a}(y)≡log_{a}(x÷y)
+-|klog_{a}(x)≡log_{a}(x^{k})
+#|Coordinate geometry
+lines|A line with gradient m through (x_{1}, y_{1}):
+lines|y-y_{1}=m(x-x_{1})
+lines|Perpendicular when m_{1}m_{2}=-1
+#|Sequences
+arithmetic|Arithmetic: u_{n}=a+(n-1)d
+geometric|Geometric: u_{n}=ar^{n-1}
+#|Trigonometry
+triangle|In the triangle ABC:
+triangle|Sine rule: frac{a}{sin A}=frac{b}{sin B}=frac{c}{sin C}
+triangle|Cosine rule: a^{2}=b^{2}+c^{2}-2bc cos A
+triangle|Area=frac{1}{2}ab sin C
+trig|cos^{2}A+sin^{2}A≡1
+trig|sec^{2}A≡1+tan^{2}A
+trig|cosec^{2}A≡1+cot^{2}A
+trig|sin 2A≡2sin A cos A
+trig|cos 2A≡cos^{2}A-sin^{2}A
+trig|tan 2A≡frac{2tan A}{1-tan^{2}A}
+#|Mensuration
+-|A circle, radius r, diameter d:
+-|C=2πr=πd, A=πr^{2}
+-|Pythagoras, c the hypotenuse:
+-|c^{2}=a^{2}+b^{2}
+-|Trapezium: area=frac{1}{2}(a+b)h
+-|a and b the parallel sides, h the distance between them
+-|Prism: V=area of cross section×length
+sector|Sector, angle θ in radians: s=rθ, A=frac{1}{2}r^{2}θ
+#|Differentiation
+-|Function	Derivative
+-|x^{n}	nx^{n-1}
+-|sin kx	k cos kx
+-|cos kx	-k sin kx
+-|e^{kx}	ke^{kx}
+-|ln x	frac{1}{x}
+-|f(x)+g(x)	f'(x)+g'(x)
+-|f(x)g(x)	f'(x)g(x)+f(x)g'(x)
+-|f(g(x))	f'(g(x))g'(x)
+#|Integration
+-|Function	Integral
+-|x^{n}	frac{1}{n+1}x^{n+1}+c, n≠-1
+-|cos kx	frac{1}{k}sin kx+c
+-|sin kx	-frac{1}{k}cos kx+c
+-|e^{kx}	frac{1}{k}e^{kx}+c
+-|frac{1}{x}	ln|x|+c, x≠0
+-|f'(x)+g'(x)	f(x)+g(x)+c
+-|f'(g(x))g'(x)	f(g(x))+c
+area|Area under a curve, where y≥0:
+area|Area=int{a}{b}ydx
+#|Vectors
+vectors||xi+yj+zk|=sqrt{x^{2}+y^{2}+z^{2}}
+#|Mechanics
+forces|Weight=mass×g
+slope|Friction: F≤μR
+forces|Newton's second law: F=ma
+varacc|In a straight line with variable acceleration:
+varacc|v=frac{dr}{dt}, a=frac{dv}{dt}=frac{d^{2}r}{dt^{2}}
+varacc|r=intv dt, v=inta dt
+#|Statistics
+-|Mean bar{x}=frac{sumx}{n}=frac{sumfx}{sumf}
+normal|Standard Normal, X~N(μ, σ^{2}):
+normal|Z=frac{X-μ}{σ}
+== gcse
+#|Perimeter, area and volume
+-|Area of a trapezium=frac{1}{2}(a+b)h
+-|a and b the parallel sides, h the distance between them
+-|Volume of a prism=area of cross section×length
+-|Circumference of a circle=2πr=πd
+-|Area of a circle=πr^{2}
+-|r the radius, d the diameter
+#|Quadratic formula
+-|The solution of ax^{2}+bx+c=0 where a≠0:
+-|x=frac{-b±sqrt{b^{2}-4ac}}{2a}
+#|Pythagoras' Theorem and Trigonometry
+-|In a right-angled triangle, c the hypotenuse:
+-|a^{2}+b^{2}=c^{2}
+triangle|Right-angled triangle ABC, c the hypotenuse:
+triangle|sin A=frac{a}{c}, cos A=frac{b}{c}, tan A=frac{a}{b}
+triangle|In any triangle ABC, sides a, b and c:
+triangle|sine rule: frac{a}{sin A}=frac{b}{sin B}=frac{c}{sin C}
+triangle|cosine rule: a^{2}=b^{2}+c^{2}-2bc cos A
+triangle|Area of triangle=frac{1}{2}ab sin C
+#|Compound Interest
+-|Total accrued=P(1+frac{r}{100})^{n}
+-|P the principal amount, r the interest rate over a given period, n the number of times it is compounded
+#|Probability
+events|P(A or B)=P(A)+P(B)-P(A and B)
+events|P(A and B)=P(A given B)P(B)
+== edexcel-booklet
+#|Mensuration
+-|Surface area of sphere=4πr^{2}
+-|Area of curved surface of cone=πr×slant height
+#|Arithmetic series
+arithmetic|S_{n}=frac{1}{2}n(a+l)=frac{1}{2}n[2a+(n-1)d]
+#|Binomial series
+binomial|(a+b)^{n}=a^{n}+nC1 a^{n-1}b+nC2 a^{n-2}b^{2}+…+nCr a^{n-r}b^{r}+…+b^{n} for n=1, 2, 3, …
+binomial|where nCr=frac{n!}{r!(n-r)!}
+binomial|(1+x)^{n}=1+nx+frac{n(n-1)}{1×2}x^{2}+…+frac{n(n-1)…(n-r+1)}{1×2×…×r}x^{r}+… for |x|<1, n real
+#|Logarithms and exponentials
+-|log_{a}(x)=frac{log_{b}(x)}{log_{b}(a)}
+-|e^{xln(a)}=a^{x}
+#|Geometric series
+geometric|S_{n}=frac{a(1-r^{n})}{1-r}
+geometric|S∞=frac{a}{1-r} for |r|<1
+#|Trigonometric identities
+trig|sin(A±B)=sin A cos B±cos A sin B
+trig|cos(A±B)=cos A cos B∓sin A sin B
+trig|tan(A±B)=frac{tan A±tan B}{1∓tan A tan B}
+trig|for A±B≠(k+frac{1}{2})π
+-|sin A+sin B=2sin frac{A+B}{2} cos frac{A-B}{2}
+-|sin A-sin B=2cos frac{A+B}{2} sin frac{A-B}{2}
+-|cos A+cos B=2cos frac{A+B}{2} cos frac{A-B}{2}
+-|cos A-cos B=-2sin frac{A+B}{2} sin frac{A-B}{2}
+#|Small angle approximations
+-|sin θ≈θ,  cos θ≈1-frac{θ^{2}}{2},  tan θ≈θ
+-|where θ is measured in radians
+#|Differentiation: First Principles
+-|f'(x)=lim frac{f(x+h)-f(x)}{h} as h→0
+#|Differentiation
+-|f(x)	f'(x)
+-|tan kx	k sec^{2}kx
+-|sec kx	k sec kx tan kx
+-|cot kx	-k cosec^{2}kx
+-|cosec kx	-k cosec kx cot kx
+-|frac{f(x)}{g(x)}	frac{f'(x)g(x)-f(x)g'(x)}{(g(x))^{2}}
+#|Integration (+ constant)
+-|f(x)	intf(x)dx
+-|sec^{2}kx	frac{1}{k}tan kx
+-|tan kx	frac{1}{k}ln|sec kx|
+-|cot kx	frac{1}{k}ln|sin kx|
+-|cosec kx	-frac{1}{k}ln|cosec kx+cot kx|, frac{1}{k}ln|tan(frac{1}{2}kx)|
+-|sec kx	frac{1}{k}ln|sec kx+tan kx|, frac{1}{k}ln|tan(frac{1}{2}kx+frac{1}{4}π)|
+parts|intufrac{dv}{dx}dx=uv-intvfrac{du}{dx}dx
+#|Numerical methods
+trapezium|The trapezium rule:
+trapezium|int{a}{b}ydx
+trapezium|≈frac{1}{2}h{(y_{0}+y_{n})+2(y_{1}+y_{2}+…+y_{n-1})}
+trapezium|where h=frac{b-a}{n}
+newton|The Newton-Raphson iteration for solving f(x)=0:
+newton|x_{n+1}=x_{n}-frac{f(x_{n})}{f'(x_{n})}
+#|Statistics: probability
+-|P(A')=1-P(A)
+events|P(A∪B)=P(A)+P(B)-P(A∩B)
+events|P(A∩B)=P(A)P(B|A)
+events|P(A|B)=frac{P(B|A)P(A)}{P(B|A)P(A)+P(B|A')P(A')}
+events|For independent events A and B:
+events|P(B|A)=P(B), P(A|B)=P(A)
+events|P(A∩B)=P(A)P(B)
+#|Statistics: standard deviation
+-|Standard deviation=sqrt{Variance}
+-|Interquartile range=IQR=Q_{3}-Q_{1}
+-|For a set of n values of x:
+-|Sxx=sum(x-bar{x})^{2}=sumx^{2}-frac{(sumx)^{2}}{n}
+-|Standard deviation=sqrt{frac{Sxx}{n}} or sqrt{frac{sumx^{2}}{n}-bar{x}^{2}}
+#|Statistics: distributions
+bdist|Binomial B(n, p):
+bdist|P(X=x)=nCx p^{x}(1-p)^{n-x}
+bdist|Mean np, variance np(1-p)
+ntest|For a random sample of n observations from N(μ, σ^{2}):
+ntest|frac{bar{x}-μ}{frac{σ}{sqrt{n}}} ~ N(0, 1)
+#|Statistical tables
+table-binomial|Binomial Cumulative Distribution Function
+table-normal|Percentage Points of The Normal Distribution
+table-pmcc|Critical Values: Product Moment Coefficient
+table-random|Random Numbers
+#|Mechanics: kinematics
+suvat|Motion in a straight line, constant acceleration:
+suvat|v=u+at
+suvat|s=ut+frac{1}{2}at^{2}
+suvat|s=vt-frac{1}{2}at^{2}
+suvat|v^{2}=u^{2}+2as
+suvat|s=frac{1}{2}(u+v)t
+== large-data-set
+#|When
+-|Met Office samples: May to October 1987 and May to October 2015
+-|184 days in a row each year. Nothing for November to April
+#|UK stations, north to south
+-|Leuchars, Leeming, Heathrow, Hurn, Camborne
+#|Overseas stations
+-|Beijing and Jacksonville: northern hemisphere
+-|Perth: southern hemisphere, so July is winter. October, the last month, is its warmest here
+-|Only daily mean temperature, total rainfall, mean pressure and mean windspeed
+#|Daily variables and units
+-|Mean temperature	°C
+-|Total rainfall	mm
+-|Total sunshine	hours, to 0.1 hour
+-|Mean windspeed	knots (kn), or Beaufort
+-|Mean wind direction	bearing, or N, NE …
+-|Maximum gust	knots (kn)
+-|Maximum relative humidity	%, over 95% is mist or fog
+-|Mean cloud cover	oktas: eighths, 0 to 8
+-|Mean visibility	decametres (Dm)
+-|Mean pressure	hectopascals (hPa)
+#|Wind direction
+-|Named by where it blows from: a W wind comes from the west
+-|Round high pressure it goes clockwise (northern hemisphere): N of the centre W, E of it N, S of it E, W of it S
+-|High: well above the mean pressure (about a standard deviation or more)
+#|Where in the UK
+-|Leuchars	Scotland, east coast
+-|Leeming	north of England, inland
+-|Heathrow	London, inland
+-|Hurn	Dorset, south coast
+-|Camborne	Cornwall, far south-west
+#|Rainfall: tr
+-|tr (trace): less than 0.05 mm
+-|Before any sum, replace tr with a number from 0 to 0.05, e.g. 0 or 0.025
+#|n/a
+-|No reading. Leave it out: it is not 0
+#|Beaufort scale
+-|0 calm	less than 1 kn
+-|1 to 3 light	1 to 10 kn
+-|4 moderate	11 to 16 kn
+-|5 fresh	17 to 21 kn
+-|1 kn=1.15 mph
+#|A sample from it
+-|One station or part of a year is not the whole UK or the whole year
+-|Winter, with more rain, is missing: a yearly rainfall worked out from it may be too low
+#|Which variable is it?
+-|A standard deviation much bigger than the mean: rainfall (many 0s, a few very wet days)
+== statistics-in-words
+#|Correlation
+-|Negative: as ___ increases, ___ decreases
+-|Positive: as ___ increases, ___ increases
+#|Gradient b of y=a+bx
+-|For each extra 1 (unit) of ___, ___ goes up by b (units), or down when b is negative
+#|Is a line suitable?
+-|Yes: the points lie close to a straight line
+-|No: the points follow a curve, and the model is a straight line
+#|A curve like h=a+b(t-k)^{2}
+-|k is the t of the highest or lowest point: read it off the diagram
+#|Using a line outside the data
+-|Extrapolation: the pattern may not go on, so it is unreliable
+#|Two events multiplied
+-|Assume ___ and ___ are independent
+#|Binomial model
+-|A fixed number of trials, two outcomes, the same probability each time, independent trials
+-|Doubt it: say why ___ changes the probability, or why one ___ affects the next
+#|Normal model
+-|Suitable: the histogram is roughly a symmetrical bell
+-|Not suitable: it is skewed, or it allows values that cannot happen
+#|A curve as a model
+-|Limit: it gives nothing beyond its last value, but ___ could be more
+#|A probability and an aim
+-|Smaller than the aim: unlikely to meet it. Larger: likely to meet it
+#|Range, standard deviation
+-|Range: the largest value minus the smallest
+-|Values added close to the mean (nearer than the standard deviation): the standard deviation falls
+#|Two means or spreads
+-|The mean of ___ is higher than the mean of ___, so on average ___
+-|The standard deviation is smaller, so ___ is more consistent
+-|Say whether that supports the claim or not
+== gcse-must-know
+#|Area and volume
+-|Rectangle: area=length×width
+-|Triangle: area=frac{1}{2}×base×height
+-|Parallelogram: area=base×height
+-|The height is at right angles to the base
+-|Cuboid: volume=length×width×height
+-|Cylinder: volume=πr^{2}h
+-|Cylinder: curved surface area=2πrh
+#|Part of a circle, angle x°
+-|Arc length=frac{x}{360}×2πr
+-|Area of a sector=frac{x}{360}×πr^{2}
+#|Angles
+-|Triangle: they add up to 180°
+-|Quadrilateral: they add up to 360°
+-|Polygon, n sides: (n-2)×180°
+-|Exterior angles: they add up to 360°
+#|Speed, density, pressure
+-|Speed=frac{distance}{time}
+-|Density=frac{mass}{volume}
+-|Pressure=frac{force}{area}
+#|Percentages and proportion
+-|Percentage change=frac{change}{original}×100
+-|Direct proportion: y=kx
+-|Inverse proportion: y=frac{k}{x}
+#|Straight lines and circles
+-|y=mx+c: gradient m, crosses the y-axis at c
+-|Gradient=frac{change in y}{change in x}
+-|Parallel lines: the same gradient
+-|Perpendicular lines: m_{1}m_{2}=-1
+-|Circle, centre (0, 0), radius r: x^{2}+y^{2}=r^{2}
+#|Powers
+-|a^{x}×a^{y}=a^{x+y}
+-|a^{x}÷a^{y}=a^{x-y}
+-|(a^{x})^{y}=a^{xy}
+-|a^{0}=1, a^{-n}=frac{1}{a^{n}}
+-|a^{frac{1}{2}}=sqrt{a}
+#|Sequences
+-|Going up by d each time: nth term=dn+(first term-d)
+-|nth term an^{2}+bn+c: the second differences are 2a
+#|Statistics
+-|Mean=frac{total of the values}{how many}
+-|Histogram: frequency density=frac{frequency}{class width}
+-|Interquartile range=upper quartile-lower quartile
+#|Probability
+-|A and B independent: P(A and B)=P(A)×P(B)
+#|Given in the question: no need to learn
+-|Cone: curved surface area=πrl, volume=frac{1}{3}πr^{2}h
+-|l the slant height, h the height
+-|Sphere: surface area=4πr^{2}, volume=frac{4}{3}πr^{3}
+-|Constant acceleration: v=u+at, s=ut+frac{1}{2}at^{2}, v^{2}=u^{2}+2as
+== ocr-mei-booklet ocr
+#|Arithmetic series
+arithmetic|S_{n}=frac{1}{2}n(a+l)=frac{1}{2}n{2a+(n-1)d}
+#|Geometric series
+geometric|S_{n}=frac{a(1-r^{n})}{1-r}
+geometric|S∞=frac{a}{1-r} for |r|<1
+#|Binomial series
+binomial|(a+b)^{n}=a^{n}+nC1 a^{n-1}b+nC2 a^{n-2}b^{2}+…+nCr a^{n-r}b^{r}+…+b^{n}
+binomial|where nCr=frac{n!}{r!(n-r)!} and n is a positive whole number
+binomial|(1+x)^{n}=1+nx+frac{n(n-1)}{2!}x^{2}+…+frac{n(n-1)…(n-r+1)}{r!}x^{r}+… for |x|<1, n real
+#|Differentiation
+-|f(x)	f'(x)
+-|tan kx	k sec^{2}kx
+-|sec x	sec x tan x
+-|cot x	-cosec^{2}x
+-|cosec x	-cosec x cot x
+-|Quotient rule y=frac{u}{v}, frac{dy}{dx}=frac{vfrac{du}{dx}-ufrac{dv}{dx}}{v^{2}}
+#|Differentiation from first principles
+-|f'(x)=lim frac{f(x+h)-f(x)}{h} as h→0
+#|Integration
+-|intfrac{f'(x)}{f(x)}dx=ln|f(x)|+c
+-|intf'(x)(f(x))^{n}dx=frac{1}{n+1}(f(x))^{n+1}+c
+parts|intufrac{dv}{dx}dx=uv-intvfrac{du}{dx}dx
+#|Small angle approximations
+-|sin θ≈θ,  cos θ≈1-frac{θ^{2}}{2},  tan θ≈θ
+-|where θ is measured in radians
+#|Trigonometric identities
+trig|sin(A±B)=sin A cos B±cos A sin B
+trig|cos(A±B)=cos A cos B∓sin A sin B
+trig|tan(A±B)=frac{tan A±tan B}{1∓tan A tan B}
+trig|for A±B≠(k+frac{1}{2})π
+#|Numerical methods
+trapezium|The trapezium rule:
+trapezium|int{a}{b}ydx
+trapezium|≈frac{1}{2}h{(y_{0}+y_{n})+2(y_{1}+y_{2}+…+y_{n-1})}
+trapezium|where h=frac{b-a}{n}
+newton|The Newton-Raphson iteration for solving f(x)=0:
+newton|x_{n+1}=x_{n}-frac{f(x_{n})}{f'(x_{n})}
+#|Probability
+events|P(A∪B)=P(A)+P(B)-P(A∩B)
+events|P(A∩B)=P(A)P(B|A)=P(B)P(A|B)
+events|P(A|B)=frac{P(A∩B)}{P(B)}
+#|Standard deviation
+-|sqrt{frac{sum(x-bar{x})^{2}}{n}}=sqrt{frac{sumx^{2}}{n}-bar{x}^{2}}
+-|sqrt{frac{sumf(x-bar{x})^{2}}{sumf}}=sqrt{frac{sumfx^{2}}{sumf}-bar{x}^{2}}
+#|The binomial distribution
+bdist|If X~B(n, p):
+bdist|P(X=x)=nCx p^{x}(1-p)^{n-x}
+bdist|Mean np, variance np(1-p)
+#|Test for the mean of a Normal
+ntest|If X~N(μ, σ^{2}) then bar{x}~N(μ, frac{σ^{2}}{n})
+ntest|frac{bar{x}-μ}{frac{σ}{sqrt{n}}} ~ N(0, 1)
+#|Normal percentage points
+-|Z~N(0, 1): the z with P(Z≤z)=p
+-|p	z
+normal|0.75	0.674
+normal|0.90	1.282
+normal|0.95	1.645
+normal|0.975	1.960
+normal|0.99	2.326
+normal|0.995	2.576
+normal|0.9975	2.807
+normal|0.999	3.090
+normal|0.9995	3.291
+#|Kinematics
+-|Motion in a straight line:
+suvat|v=u+at
+suvat|s=ut+frac{1}{2}at^{2}
+suvat|s=frac{1}{2}(u+v)t
+suvat|v^{2}=u^{2}+2as
+suvat|s=vt-frac{1}{2}at^{2}
+-|Motion in two dimensions, with vectors:
+suvat|v=u+at
+suvat|s=ut+frac{1}{2}at^{2}
+suvat|s=frac{1}{2}(u+v)t
+suvat|s=vt-frac{1}{2}at^{2}
+== ocr-mei-booklet mei
+#|Arithmetic series
+arithmetic|S_{n}=frac{1}{2}n(a+l)=frac{1}{2}n{2a+(n-1)d}
+#|Geometric series
+geometric|S_{n}=frac{a(1-r^{n})}{1-r}
+geometric|S∞=frac{a}{1-r} for |r|<1
+#|Binomial series
+binomial|(a+b)^{n}=a^{n}+nC1 a^{n-1}b+nC2 a^{n-2}b^{2}+…+nCr a^{n-r}b^{r}+…+b^{n}
+binomial|where nCr=frac{n!}{r!(n-r)!} and n is a positive whole number
+binomial|(1+x)^{n}=1+nx+frac{n(n-1)}{2!}x^{2}+…+frac{n(n-1)…(n-r+1)}{r!}x^{r}+… for |x|<1, n real
+#|Differentiation
+-|f(x)	f'(x)
+-|tan kx	k sec^{2}kx
+-|sec x	sec x tan x
+-|cot x	-cosec^{2}x
+-|cosec x	-cosec x cot x
+-|Quotient rule y=frac{u}{v}, frac{dy}{dx}=frac{vfrac{du}{dx}-ufrac{dv}{dx}}{v^{2}}
+#|Differentiation from first principles
+-|f'(x)=lim frac{f(x+h)-f(x)}{h} as h→0
+#|Integration
+-|intfrac{f'(x)}{f(x)}dx=ln|f(x)|+c
+-|intf'(x)(f(x))^{n}dx=frac{1}{n+1}(f(x))^{n+1}+c
+parts|intufrac{dv}{dx}dx=uv-intvfrac{du}{dx}dx
+#|Small angle approximations
+-|sin θ≈θ,  cos θ≈1-frac{θ^{2}}{2},  tan θ≈θ
+-|where θ is measured in radians
+#|Trigonometric identities
+trig|sin(A±B)=sin A cos B±cos A sin B
+trig|cos(A±B)=cos A cos B∓sin A sin B
+trig|tan(A±B)=frac{tan A±tan B}{1∓tan A tan B}
+trig|for A±B≠(k+frac{1}{2})π
+#|Numerical methods
+trapezium|The trapezium rule:
+trapezium|int{a}{b}ydx
+trapezium|≈frac{1}{2}h{(y_{0}+y_{n})+2(y_{1}+y_{2}+…+y_{n-1})}
+trapezium|where h=frac{b-a}{n}
+newton|The Newton-Raphson iteration for solving f(x)=0:
+newton|x_{n+1}=x_{n}-frac{f(x_{n})}{f'(x_{n})}
+#|Probability
+events|P(A∪B)=P(A)+P(B)-P(A∩B)
+events|P(A∩B)=P(A)P(B|A)=P(B)P(A|B)
+events|P(A|B)=frac{P(A∩B)}{P(B)}
+#|Sample variance
+-|s^{2}=frac{Sxx}{n-1}
+-|Sxx=sum(x-bar{x})^{2}=sumx^{2}-frac{(sumx)^{2}}{n}=sumx^{2}-nbar{x}^{2}
+-|Standard deviation, s=sqrt{variance}
+#|The binomial distribution
+bdist|If X~B(n, p):
+bdist|P(X=r)=nCr p^{r}q^{n-r}, where q=1-p
+bdist|Mean of X is np
+#|Test for the mean of a Normal
+ntest|If X~N(μ, σ^{2}) then bar{x}~N(μ, frac{σ^{2}}{n})
+ntest|frac{bar{x}-μ}{frac{σ}{sqrt{n}}} ~ N(0, 1)
+#|Normal percentage points
+-|Two tails together p%, each frac{1}{2}p%: P(|Z|>z)=p%
+-|p	z
+normal|10	1.645
+normal|5	1.960
+normal|2	2.326
+normal|1	2.576
+#|Kinematics
+-|Motion in a straight line:
+suvat|v=u+at
+suvat|s=ut+frac{1}{2}at^{2}
+suvat|s=frac{1}{2}(u+v)t
+suvat|v^{2}=u^{2}+2as
+suvat|s=vt-frac{1}{2}at^{2}
+-|Motion in two dimensions, with vectors:
+suvat|v=u+at
+suvat|s=ut+frac{1}{2}at^{2}
+suvat|s=frac{1}{2}(u+v)t
+suvat|s=vt-frac{1}{2}at^{2}

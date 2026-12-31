@@ -14,7 +14,6 @@
 #include "os.h"
 #include "words.h"
 #include "osfont.h"
-#include "memroom.h"
 #include "slide.h"
 #include "catalog.h"
 #include "coldstr.h"
@@ -54,6 +53,7 @@
 #include "notefind.h"        /* V200SUBJSEARCH: the words inside the pages */
 #include "notes.h"
 #include "keepscr.h"
+#include "memroom.h"
 #include "parts.h"
 #include "practise.h"        /* V210PRACT */
 #include <string.h>
@@ -102,9 +102,8 @@ static uint16_t char_code(char const *s)
 static int typed_len(int i, int *open)
 {
     char const *s = item_label(i);
-    int n = (int)strlen(s);
-    char const *note = strstr(s, " (");
-    if(note) n = (int)(note - s);
+    int n = 0;
+    while(s[n] && !(s[n] == ' ' && s[n + 1] == '(')) n++;       /* (a note isn't typed. Asked for every row at every letter of a search) */
     *open = 0;
     if(n > 1 && s[n - 1] == ')' && s[0] != '[')
         for(int k = 0; k < n; k += char_len(s + k))
@@ -1408,7 +1407,7 @@ static cat_screen_t const screens[] = {
 static bool screens_tables;                 /* (maths_board()->tables, set where a search starts: read for every row) */
 #define SCREEN0 0xF000                      /* found[] holds SCREEN0 + s for a screen */
 #define SETROW0 0xE000                      /* SET2: ... and SETROW0 + i for a setting (settings_search_*) */
-#define NSETROWS 128
+#define NSETROWS 144
 /* V110SEARCH: HOME's own rows (homesearch.h), listed only by HOME's search (catalog_home) */
 #define SOLVE0 0xD000                       /* V1SOLVE: found[] holds SOLVE0 + t for Solve a Question's type t */
 #define SCI0 0xB000                         /* + a subject's form (sci.h), or + SCISUB + a subject (subject.h), or + SCISUB + NSJ + one of Computer Science's tools */
@@ -3080,7 +3079,7 @@ static void sci_rows_same(void)             /* a part put there since: its rows 
     int now = cs_count();
     for(int s = 0; s < NSJ; s++) now = now << 1 | subject_there(s);
     if(now == was) return;
-    if(was < 0) has = mem_keep(sizeof *has);        /* (12 KB: between the parts it left Python no megabyte) */
+    if(was < 0) has = mem_keep(sizeof *has);       /* (V210ANIMMEM: it never goes. In the middle of the heap it left a script 800 KB of its megabyte) */
     was = now;
     if(!has) return;
     memset(has, 0, sizeof *has);
@@ -5298,10 +5297,7 @@ again:
         fresh = true;
         goto again;
     }
-    if(home && picked >= 0) {
-        used_note(picked);
-        if(!subject && !only && search_new()) { set_v[SI_SEARCHES]++; calc_save_settings(); }     /* (home.c: its hint goes) */
-    }
+    if(home && picked >= 0) used_note(picked);
     catalog_area_pick = picked >= 0 && nq >= 3 && !strncmp(q, "area", nq < 4 ? (size_t)nq : 4);
     if(home) {
         /* V110SEARCH: what was picked opens over HOME; BACK comes back to this list as it was, HOME goes HOME */

@@ -33,6 +33,10 @@ void start_preview(uint16_t const *f);
 bool off_prep_due(void);
 void off_prep_step(void);
 void off_prep_drop(void);
+/* V210ANIMMEM: its first picture's memory, for the animations until SHIFT comes; NULL: it has none. Back: at once, whatever is in it */
+uint16_t *off_first_lend(void);
+bool off_first_is_out(void);
+void off_first_back(void);
 void off_prep_again(void);              /* V210OFF: what was made ahead has been used for something else */
 
 /* The first picture (or black, Power-off Effect Off) to the panel now: from the tick interrupt too. True: it is on

@@ -109,7 +109,7 @@ if 'os' in PARTS:
     at = 'peek=%x:4' % Q.sym('cg_os_runs')
 
     def asked(n):
-        o = A.drv('load=' + S['still'], 'wait=3000', *[x for k in J[n][0].split() for x in P.tap(k)], 'wait=6000', at, *P.tap(J[n][1]), 'wait=4000', at)
+        o = A.drv('load=' + S['still'], 'wait=3000', *[x for k in J[n][0].split() for x in P.tap(k)], 'wait=6000', at, *P.tap(J[n][1]), 'wait=3500', at)       # (at 4 s the look at the battery came in or not)
         return [int.from_bytes(x, 'big') for x in Q.peeks(o)], o
     for n, (v, o) in zip(J, ex.map(asked, J)):
         bad = held('os | ' + n, (v[1] - v[0] if len(v) == 2 else 1e6,), lambda a, b: a[0] > b[0])

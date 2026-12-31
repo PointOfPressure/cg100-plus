@@ -136,14 +136,25 @@ bool font_maths(void)
     return font_place == FP_APP ? set_v[SI_TEXTYPE] == 2 : font_words();
 }
 /* ... and are the letters of that size open? One that can't be opened (no memory) is Casio's */
-static bool big_open(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? PART_QUIET(rfn) : f < OSF_MATH ? PART_QUIET(rfs) : PART_QUIET(rfb); }
+static bool big_open(osfont_t f)
+{
+    static uint32_t at[3];                  /* V210ANIMMEM: what this screen is written with is in use: said once a key */
+    int const k = f == OSF_MENU || f == OSF_BOLD ? 0 : f < OSF_MATH ? 1 : 2;
+    if(!(k == 0 ? PART_QUIET(rfn) : k == 1 ? PART_QUIET(rfs) : PART_QUIET(rfb))) return false;
+    if(at[k] != parts_keys()) { at[k] = parts_keys(); if(k == 0) PART_TOUCH(rfn); else if(k == 1) PART_TOUCH(rfs); else PART_TOUCH(rfb); }
+    return true;
+}
 bool lang_pictures(void) { return lang_cur || (os_extras && (set_v[SI_SMOOTHALL] == 1 || set_v[SI_FONTBAR] == 1 || set_v[SI_FONTFORM] == 1)); }
 bool rt_words(osfont_t f) { return font_words() && big_open(f); }
 bool m2_smooth(void)
 {
     static uint8_t wait;                    /* (no room for them: asked again after some letters, not at each) */
     if(!font_maths()) return false;
-    if(PART_IS_OPEN(rfb) && PART_IS_OPEN(rfm)) return true;
+    if(PART_IS_OPEN(rfb) && PART_IS_OPEN(rfm)) {
+        static uint32_t at;
+        if(at != parts_keys()) { at = parts_keys(); PART_TOUCH(rfb); PART_TOUCH(rfm); }
+        return true;
+    }
     if(wait) { wait--; return false; }
     if(parts_spare(RT_TYPED_ROOM) && PART_QUIET(rfb) && PART_QUIET(rfm)) return true;
     wait = 200;
@@ -195,6 +206,7 @@ static int big_text(int x, int y, osfont_t f, uint16_t color, char const *s, int
 }
 
 #ifdef M2_HOST
+extern __attribute__((weak)) int sim_casio;
 __attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char const *s);       /* sim.c: SIM_CASIOLOG */
 #endif
 /* V210FORMLOOK: a word drawn for one of Casio's fonts, in smooth letters on the same base line */
@@ -203,7 +215,7 @@ int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int dra
 {
     bool const big = f == OSF_MENU || f == OSF_BOLD;
 #ifdef M2_HOST
-    if(draw == 1 && sim_casio_log) sim_casio_log((char[3]){ '+', (char)('0' + f), 0 }, x, y, s);
+    if(draw == 1 && &sim_casio && sim_casio) sim_casio_log((char[3]){ '+', (char)('0' + f), 0 }, x, y, s);
 #endif
     if(f >= OSF_MATH) return big_text(x, y, f, color, s, draw);
     return (big ? rfont_n : rfont_s)(x, y + all_base(f), color, s, f == OSF_BOLD || f == OSF_SERIF, draw);
@@ -223,7 +235,7 @@ void rt_badge_log(bool smooth, int x, int y, char c)       /* (for tests/v210fon
 {
     char w[8];
     snprintf(w, sizeof w, "%s%s", smooth ? "+" : "", "badge");
-    if(sim_casio_log && c) sim_casio_log(w, x, y, (char[2]){ c, 0 });
+    if(&sim_casio && sim_casio && c) sim_casio_log(w, x, y, (char[2]){ c, 0 });
 }
 #endif
 void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper)

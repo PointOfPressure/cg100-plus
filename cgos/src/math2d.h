@@ -95,6 +95,7 @@ void m2_insert_frac(cursor_t *c);
 void m2_insert_capture(cursor_t *c, int kind);
 /* A copy of src's items at the cursor */
 void m2_insert_expr(cursor_t *c, expr_t const *src);
+void m2_move_expr(expr_t *e, expr_t *src);       /* what src holds goes to the end of e: no copy, src is empty then */
 void m2_insert_sqrt(cursor_t *c);
 void m2_insert_pow(cursor_t *c, char const *exp);         /* exp NULL: empty */
 #ifdef M2_HOST
