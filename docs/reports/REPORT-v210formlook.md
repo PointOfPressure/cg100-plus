@@ -102,6 +102,7 @@ About 32 questions, from HOME, by what the screen says: AS 2025; A-level Paper 2
 - Old suites that count DOWNs run with `SIM_ROWS=1` (the rows in the engine's order), so no case was dropped.
 - The first `--touched` run was red. Mended in the forms: a key's cost, the memory in Further forms, Casio's apps opening late, and Edexcel's "how to sketch a graph", which I had switched off for an empty form.
 - Changed because the screen changed on purpose: `critcalcfixtest`, `edxsearchtest`, `gcseboardtest` ("Radius=" on AQA too), `gcsestattest` (EXE for the Working), `opt1test`, `perf2test`, `pfix1test`, `roundhalftest`, `ux9test`, `v110auditmathstest`, `v200animtest`, `v200animalltest` (a form's drawing changes at once), `v200fmoptstest`. No case was dropped.
+- The last `--touched` run: 336 of 338 suites at their baseline. The other two were test bookkeeping: `packcoreemutest` wanted the form view opened at HOME too (it isn't, on purpose), and `v210ghfasttest` read latetest's time in GitHub's plan as I had measured it on a busy PC (993 s). I put in the time there was before, by its number of checks (489 s, an estimate). After that only these suites were run again, not all of them.
 - `latetest` took elog.c's last keys (bytes) for an address. It now knows them by name.
 - Constant Acceleration takes 19 keys in `v200uxtasktest`, it was 18: the Working is one EXE behind the answer.
 - `lettertest`: 10 screens recorded again, all of moved forms.
