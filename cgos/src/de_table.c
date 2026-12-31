@@ -136,7 +136,7 @@ static void tools(void)
     char h[24];
     de_num_text(de_h, h, sizeof h);
     popitem_t it[3] = { { "Show Working", NULL, 0 }, { "Step h", h, POP_CHEVRON }, { "Method", NULL, POP_CHEVRON } };
-    int r = popup_list("Tools", it, de_sys.kind ? 2 : 3, 0, draw);
+    int r = popup_list_own("Tools", it, de_sys.kind ? 2 : 3, 0, draw);
     if(r < 0 && popup_exit_key == K_HOME) de_home = true;
     if(r == 0) working();
     if(r == 1) {
@@ -150,7 +150,7 @@ static void tools(void)
     if(r == 2) {
         popitem_t m[4];
         for(int i = 0; i < 4; i++) m[i] = (popitem_t){ name[i], NULL, POP_CHECK_ANY | (i == de_method_on ? POP_CHECK : 0) };
-        int q = popup_list("Method", m, 4, de_method_on, draw);
+        int q = popup_list_own("Method", m, 4, de_method_on, draw);
         if(q >= 0) { de_method_on = q; work_out(); }
     }
 }

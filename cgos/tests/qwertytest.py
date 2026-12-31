@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare Search results and frames for on-screen and physical typing."""
 import os
+import searchlist as SL
 import subprocess
 from pathlib import Path
 
@@ -40,12 +41,12 @@ for start in ("HOME CATALOG ", "HOME OK SHIFT CATALOG "):
         actual = run(start + "TOOLS " + keyboard)
         assert expected == actual, (start, keyboard, expected[0][:32], actual[0][:32])
         count += 1
-    # The top two matches stay visible as focus moves across the letters.
+    # The top three matches stay visible as focus moves across the letters.
     def preview(keys):
         _, ppm = run(start + keys)
         pixels = ppm.split(b"\n", 3)[3]
         assert len(pixels) == 384 * 216 * 3
-        return pixels[68*384*3:118*384*3]
+        return pixels[(SL.Y0-4)*384*3:(SL.Y0-4+3*SL.PITCH)*384*3]
 
     first = preview("TOOLS DOWN RIGHT OK")
     assert first == preview("TOOLS DOWN RIGHT OK LEFT")
@@ -105,7 +106,7 @@ SEARCH = "HOME CATALOG"
 # Open or closed, the top line has the whole width, as it always had: the same words at the same place.
 def top(path):
     last = render(path, SEARCH).stderr.split(b"KEY ")[-1]
-    return [l for l in last.splitlines() if l.startswith(b"TEXT ") and l.split(maxsplit=3)[2] == b"45"]
+    return [l for l in last.splitlines() if l.startswith(b"TEXT ") and l.split(maxsplit=3)[2] == b"%d" % SL.TITLE_Y]
 
 
 long = typed_as("STATIONARY POINTS OF A CURVE")

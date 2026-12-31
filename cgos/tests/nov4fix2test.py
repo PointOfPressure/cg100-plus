@@ -13,6 +13,7 @@ AQA 7357/1 June 2020 Q8a, Q8b, Q4b), replayed from HOME (SIM_APP=os, + on, Degre
     python3 tests/nov4fix2test.py [-v]"""
 import os, subprocess, sys
 from said import Said, ordered
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,8 +54,8 @@ def rows(log):
     out, last = [], None
     for l in after_last_key(log):
         p = l.split(' ', 3)
-        if p[0] == 'TEXT' and len(p) == 4 and p[1] == '44' and not p[3].startswith('Search: '): last = [p[3], 0]; out.append(last)     # (NOV4FIX1: a long query's box can start at x=44)
-        elif p[0] == 'TEXTW' and last is not None and p[1] == '44': last[1] = int(p[3]); last = None
+        if p[0] == 'TEXT' and len(p) == 4 and p[1] == str(SL.X) and not p[3].startswith('Search: '): last = [p[3], 0]; out.append(last)     # (NOV4FIX1: a long query's box can start at the same x)
+        elif p[0] == 'TEXTW' and last is not None and p[1] == str(SL.X): last[1] = int(p[3]); last = None
     return out
 
 def too_wide(log, edge=384):

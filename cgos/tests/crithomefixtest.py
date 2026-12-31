@@ -9,6 +9,7 @@
      the letters and lines that touched. The + off: Casio's own.
 Prints 'passed N of M'."""
 import io, os, re, subprocess, sys
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -48,7 +49,7 @@ def lit(out, log, left=60):
     return best[1] if best[0] > .5 else ''
 def first(log):
     i = log.rfind('Search: ')
-    return next((m[1].split('  ')[0].rstrip() for m in re.finditer(r'^TEXT 44 \d+ (.*)$', log[i:], re.M)), '') if i >= 0 else ''
+    return next((m[1].split('  ')[0].rstrip() for m in re.finditer(r'^TEXT %d \d+ (.*)$' % SL.X, log[i:], re.M)), '') if i >= 0 else ''
 pool = ThreadPoolExecutor(int(os.environ.get('CG_QUICK_JOBS', 8)))
 
 # 1. names off the screens ----------------------------------------------------------------------------
@@ -106,7 +107,7 @@ def one(job):
     a, b = run(ks)[1], run(ks + ' OK')
     return job, first(a), title(b[1]), lit(*b), b[1]
 for (word, page, row), f, t, l, log in pool.map(one, jobs):
-    if word == 'CAS (Experimental)': check('search CAS (EXPERIMENTAL): its row is there, after Cash Flow', re.search(r'TEXT 44 97 CAS \(Experimental\)', log.split('Search: ')[-1]), f); continue
+    if word == 'CAS (Experimental)': check('search CAS (EXPERIMENTAL): its row is there, after Cash Flow', re.search(r'TEXT %d %d CAS \(Experimental\)' % (SL.X, SL.YS[1]), log.split('Search: ')[-1]), f); continue
     check('search %s: its row is first' % word.upper(), f in (word, word.rstrip('+'), word.replace(' (Experimental)', '')), f)      # (V210TEXIN: the search leaves that word out: "EXP" is on the way to maths)
     if word in OWN: check('... OK: it opens', OWN[word] in log.split('KEY OK')[-1], t)
     elif page is None: check('... OK: it opens', 'KEY OK' in log and t not in ('', 'System Manager'), t)
@@ -122,7 +123,7 @@ for w in ('main memory', 'storage memory'):
 check("nothing lit is cleared by OK OK: INITIALIZE ALL's second OK asks", 'KEY OK' in run(typed('initialize all') + ' OK OK')[1])
 
 # 2. maths words --------------------------------------------------------------------------------------
-KEEP = """integral=integrate() derivative=diff() tangent=Tangent and Normal normal=Normal binomial=Binomial poisson=Poisson Cumulative Dist power=Binomial powers=Binomial
+KEEP = """integral=integrate() derivative=diff() tangent=Tangent and Normal normal=Normal binomial=Binomial poisson=PoissonCD(,) power=Binomial powers=Binomial
 index=Answer Form log=logcombine() expansion=Binomial quadratic=quadtp() cubic=solve() polynomial=Polynomial simultaneous=Simultaneous equation=Equation root=Sign Change
 iteration=Fixed-Point Iteration newton=Newton-Raphson trapezium=Trapezium Rule area=Area Between vector=Vectors: Points A, B, C circle=Circle: Centre, Radius, Points angle=Angle(,)
 radian=Angle sector=Arc and Sector cosine=cosrule() triangle=Triangle: Sine, Cosine Rule proof=Proof, Counter Example sequence=Sequence Behaviour series=Geometric Series
@@ -164,7 +165,7 @@ PM = typed('power mode') + ' OK OK'
 check('Power Mode: opens on Normal, the one there is', ticked(PM, 'Normal'))
 check('... on Fast after it was chosen', kept(PM + ' DOWN OK', PM, 'Fast'))
 AN = typed('menu animations') + ' OK OK'
-names = [t for x, y, t in rows(run(AN)[1]) if x == 85]
+names = [t for x, y, t in rows(run(AN)[1]) if x == 63]
 check('Menu Animations: opens on the one there is', any(ticked(AN, n) for n in names) and kept(AN + ' DOWN OK', AN, names[2] if ticked(AN, names[1]) else names[1]) , names)
 check('Start in CG100+: opens on Off', ticked(typed('start in cg100+') + ' OK OK', 'Off'))
 TPM = 'PAUSE=10' + ' OK' * 6 + ' UP OK DOWN DOWN DOWN OK'        # (V200ONB: in the tour's Extras)
@@ -196,8 +197,8 @@ check('advice (UNDO): no red triangle', not ((im[..., 0] > 180) & (im[..., 1] < 
 help_ = open('../src/help.c', encoding='latin-1').read(); readme = open('../../README.md').read()
 check('Help says what Large Text makes bigger, and what not', 'Large Text: bigger letters in lists and questions' in help_ and 'the Catalog and the pages keep theirs' in help_)
 check('README: how to leave CG100+, not a + in Settings', 'Turn the + off in Settings' not in readme and 'TOOLS' in readme)
-bar = [list(np.flatnonzero(pic(run(k)[0])[60:198, 350] < 128)) for k in (typed('e'), typed('e') + ' UP')]
-check("a list of hundreds: the bar's thumb is 13 rows, as in Casio's longest, at the top and at the end", [len(b) for b in bar] == [13, 13] and bar[0][0] < 12 and bar[1][-1] > 118, bar)
+bar = [list(np.flatnonzero(pic(run(k)[0])[45:205, 371] < 128)) for k in (typed('e'), typed('e') + ' UP')]
+check("a list of hundreds: the bar's thumb is 13 rows, as in Casio's longest, at the top and at the end", [len(b) for b in bar] == [13, 13] and bar[0][0] < 12 and bar[1][-1] > 143, bar)
 v = run('TAN DOWN DOWN DOWN DOWN DOWN DOWN OK', SIM_VANILLA='1')
 check("+ off: Battery Settings is Casio's one row", 'Battery Log' not in v[1])
 print('passed %d of %d' % (passed, total))

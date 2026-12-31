@@ -117,7 +117,8 @@ def look(g3a, name, full, theme):
 
 CASIO = E.base()                                                        # (made once: the others share it)
 ex = ThreadPoolExecutor(int(os.environ.get('CG_USB_JOBS', '8')))
-fs = [ex.submit(E.installed, E.NORMAL, 'usb-n', E.TOUR_START_OFF), ex.submit(E.installed, E.GIAC, 'usb-g', E.TOUR_START_OFF), ex.submit(inst200), ex.submit(big)]
+# (V210FINDIT: with the settings of somebody who has searched: a new CG100+ says in the status bar which key searches)
+fs = [ex.submit(look, E.NORMAL, 'usb-n', 0, 0), ex.submit(look, E.GIAC, 'usb-g', 0, 0), ex.submit(inst200), ex.submit(big)]
 seen_cfg()
 for g3a, n in ((E.NORMAL, 'n'), (E.GIAC, 'g')):
     fs += [ex.submit(look, g3a, 'usb-%s-%d%d' % (n, full, th), full, th) for full, th in ((1, 0), (0, DARK), (1, DARK))]

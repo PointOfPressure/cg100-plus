@@ -540,7 +540,7 @@ static void tools(void)
     static popitem_t const it[] = { { LANG_ID(2268, "Save"), NULL, 0 }, { "Undo", NULL, 0 }, { "Redo", NULL, 0 }, { "Select Text", NULL, 0 },
         { "Paste", NULL, 0 }, { "Find", NULL, 0 }, { "Find Next", NULL, 0 }, { "Go to Start", NULL, 0 }, { "Go to End", NULL, 0 } };
     popup_whole_frame = true;
-    int r = popup_list("Tools", it, 9, 0, draw);
+    int r = popup_list_own("Tools", it, 9, 0, draw);
     popup_whole_frame = false;
     if(r == 0 && save()) popup_complete("Complete!", draw);
     if(r == 1 || r == 2) undo(r == 2);

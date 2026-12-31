@@ -77,8 +77,8 @@ Q10 = QR + 'TAN XTT COMMA XTT EXE'
 SHOW = ('1 SHIFT CATALOG MUL SIN 9 3 DOT DIV SIN XTT DIV EXE SHIFT CATALOG POW MINUS EXE TAN XTT COMMA XTT EXE '
         'SHIFT CATALOG MUL SQUARE SQRT EXE SQUARE XTT EXE EXE')                              # critiques/nov3/q10a.keys, try 2
 def fn(word): return 'SHIFT CATALOG ' + ' '.join(L[c] for c in word.upper()) + ' EXE '
-FP = ('1 SHIFT CATALOG COS DIV SQUARE 6 XTT DIV COS 2 SQUARE DOT EXP 9 6 7 1 RPAR XTT DOWN DOWN EXE SQRT XTT MINUS 1 PLUS 3 '
-      'FRAC XTT RIGHT RIGHT EXE EXE 2 1 DOT 5 EXE EXE EXE')                                   # critiques/nov3/q7c.keys, last line
+FP = ('1 SHIFT CATALOG COS DIV SQUARE 6 XTT DIV COS 2 SQUARE DOT EXP 9 6 7 1 RPAR XTT EXE SQRT XTT MINUS 1 PLUS 3 '
+      'FRAC XTT RIGHT RIGHT EXE EXE 2 1 DOT 5 EXE EXE EXE')                                   # critiques/nov3/q7c.keys, last line (without its DOWN DOWN, which went round to the first row)
 FP_STAIR = FP.replace('SQRT XTT MINUS 1 PLUS 3 FRAC XTT RIGHT RIGHT', 'LPAR XTT PLUS 2 RPAR DIV 3').replace('EXE EXE EXE', 'EXE 8 EXE EXE') + ' DOWN' * 6
 Q12_LINES = ['y = 0: ' + X + SQ + ' = 2' + X + '+8', 'x = 4 or x = ' + NEG + '2', 'Positive x-axis: P = (4, 0)',
              'dy/dx at (4, 0) = (2-8)' + FR + '(8-4) = ' + NEG + '(3)' + FR + '(2)']

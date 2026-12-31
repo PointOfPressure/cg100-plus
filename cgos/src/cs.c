@@ -906,7 +906,7 @@ static void pick_word(int r)
         it[j] = (popitem_t){ w[j], NULL, 0 };
     }
     static int sel;
-    int p = popup_list("Insert", it, n, sel < n ? sel : 0, draw_form);
+    int p = popup_list_own("Insert", it, n, sel < n ? sel : 0, draw_form);
     if(p < 0) return;
     sel = p;
     char t[48];
@@ -961,7 +961,7 @@ static bool form_tools(void)               /* true: HOME */
     it[n] = (popitem_t){ "Clear All", NULL, 0 }; act[n++] = 3;
     if(notes_lead(false, T->name, &topic)) { it[n] = (popitem_t){ "Topic Notes", NULL, 0 }; act[n++] = 5; }
     it[n] = (popitem_t){ "Search", NULL, 0 }; act[n++] = 4;
-    int p = popup_list("TOOLS", it, n, 0, draw_form);
+    int p = popup_list_own("TOOLS", it, n, 0, draw_form);
     if(p < 0 || (act[p] == 3 && !popup_clear_all(draw_form))) return false;
     if(act[p] == 4) { draw_form(); return find_here(false); }
     if(act[p] == 5) return topic_here(&topic);
@@ -1065,7 +1065,7 @@ static bool run_form(void)
                     opt_text(f->opts, j, names[j], sizeof names[j]);
                     it[j] = (popitem_t){ names[j], NULL, j == *choice(i) ? POP_CHECK : 0 };
                 }
-                int p = popup_list(label_of(i), it, n, *choice(i), draw_form);
+                int p = popup_list_own(label_of(i), it, n, *choice(i), draw_form);
                 if(p >= 0) { step(); stepped = false; *choice(i) = (uint8_t)p; line++; list_rows(); if(line >= nrows) line = nrows - 1; fresh = rows[line] < 100; }
             }
             continue;
@@ -1289,7 +1289,7 @@ bool cs_numbers(void (*behind)(void))
     while(1) {
         popitem_t it[16];
         for(int i = 0; i < t->n && i < 16; i++) it[i] = (popitem_t){ t->t[i].name, NULL, 0 };
-        int p = popup_list("Computer Science", it, t->n, sel, behind);
+        int p = popup_list_own("Computer Science", it, t->n, sel, behind);
         if(p < 0) return false;
         sel = p;
         if(enter_tool(&t->t[p]) && run_form()) return true;

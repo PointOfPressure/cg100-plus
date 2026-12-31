@@ -14,6 +14,7 @@ drawn is read from SIM_TEXTLOG / SIM_MATHLOG, and screens reached two ways are c
 4. + off (SIM_VANILLA=1): CATALOG and SHIFT CATALOG do nothing on HOME, letters are badge keys again.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 from math import comb
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -59,9 +60,9 @@ def ids(keys):                              # V110SEARCH: the whole list the las
     return [int(x) for x in s[-1].rsplit(':', 1)[1].split()] if s else None
 calc_ids = lambda l: l and [i for i in l if not 0xC000 <= i < 0xE000]      # HOME's own ids taken out
 
-rows = lambda d: [t for k, x, y, t in sorted(d, key=lambda r: r[2]) if k == 'TEXT' and x == 44 and y >= 72]
+rows = lambda d: [t for k, x, y, t in sorted(d, key=lambda r: r[2]) if k == 'TEXT' and x == SL.X and y >= SL.Y0]
 popup = lambda d: [t for k, x, y, t in sorted(d, key=lambda r: r[2])               # its title, rows, No Match
-                   if k == 'TEXT' and ((y == 45 and t.startswith('Search:')) or (x in (44, 67) and y >= 72))]
+                   if k == 'TEXT' and ((y == SL.TITLE_Y and t.startswith('Search:')) or (x in SL.XS and y >= SL.Y0))]
 said = lambda d: [t for k, x, y, t in d]
 maths = lambda d: [t for k, x, y, t in d if k == 'MATH']
 SEARCH_TITLE = 'Search: type a name or a word'

@@ -2,11 +2,12 @@
 """V200KINBIG: the pictures of Question's list (src/qpics.c, tools/mkqpics.py), docs/reports/REPORT-v200kinbig.md.
 1. drawings  every type of x_solve.h has its own, no two are the same, src/qpics.h is what the tool makes; the colours
              don't push each other out of a theme's tables; an unknown type gets the plain one
-2. list      each row in turn, lit and not: its own picture, pixel for pixel, 5 rows, moved by DOWN, UP and PGDOWN
+2. list      each row in turn, lit and not: its own picture, pixel for pixel, 6 rows, moved by DOWN, UP and PGDOWN
 3. names     none cut short, no two alike, in the six languages, with either board
 4. search    "type its words" on top as before; a found type has its picture, a tool's row none and its words at the left
 Prints 'passed N of M'."""
 import os, re, shutil, subprocess, sys, tempfile, zlib
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -75,7 +76,7 @@ def run(keys, **kw):
     return r.returncode, im, log
 def shown(im, row):
     """the picture in a row of the screen, as RGB565"""
-    return [(r >> 3) << 11 | (g >> 2) << 5 | b >> 3 for r, g, b in im.crop((34, 70 + 25 * row, 34 + W, 70 + 25 * row + H)).getdata()]
+    return [(r >> 3) << 11 | (g >> 2) << 5 | b >> 3 for r, g, b in im.crop((12, SL.Y0 - 2 + 25 * row, 12 + W, SL.Y0 - 2 + 25 * row + H)).getdata()]
 def rows(im, want, sel):
     return [t for i, t in enumerate(want) if shown(im, i) != pic(OF[t], i == sel)]
 AQA = TYPES[:TYPES.index('NAPPROX')]
@@ -84,15 +85,15 @@ n = len(EDX)
 def at(k): return run('DOWN ' * k, SIM_BOARD='1')
 with ThreadPoolExecutor(min(16, os.cpu_count() or 4)) as ex: R = list(ex.map(at, range(n)))
 for k, (rc, im, log) in enumerate(R):
-    top = max(0, k - 4)
-    bad = rows(im, EDX[top:top + 5], k - top)
-    check('row %d, %s, and the four with it' % (k, EDX[k]), rc == 0 and not bad, bad)
+    top = max(0, k - 5)
+    bad = rows(im, EDX[top:top + 6], k - top)
+    check('row %d, %s, and the five with it' % (k, EDX[k]), rc == 0 and not bad, bad)
 rc, im, log = run('DOWN ' * AQA.index('P3LDS'), SIM_BOARD='0')
-check('AQA: its large data set', not rows(im, AQA[AQA.index('P3LDS') - 4:AQA.index('P3LDS') + 1], 4))
-for name, keys, top, sel in (('PGDOWN', 'PGDOWN PGDOWN', 10, None), ('UP from the first: the last', 'UP', n - 5, 4), ('and up through the list', 'UP ' * 30, n - 30, 0), ('down, then up', 'DOWN ' * 9 + 'UP ' * 3, 5, 1)):
+check('AQA: its large data set', not rows(im, AQA[AQA.index('P3LDS') - 5:AQA.index('P3LDS') + 1], 5))
+for name, keys, top, sel in (('PGDOWN', 'PGDOWN PGDOWN', 10, None), ('UP from the first: the last', 'UP', n - 6, 5), ('and up through the list', 'UP ' * 30, n - 30, 0), ('down, then up', 'DOWN ' * 9 + 'UP ' * 3, 4, 2)):
     rc, im, log = run(keys, SIM_BOARD='1')
-    if sel is None: sel = 0; ok = any(not rows(im, EDX[t_:t_ + 5], s) for t_ in range(5, 12) for s in range(5))
-    else: ok = not rows(im, EDX[top:top + 5], sel)
+    if sel is None: sel = 0; ok = any(not rows(im, EDX[t_:t_ + 6], s) for t_ in range(6, 14) for s in range(6))
+    else: ok = not rows(im, EDX[top:top + 6], sel)
     check(name, rc == 0 and ok)
 
 #--- 3. the names
@@ -102,7 +103,7 @@ def names(a):
     log = log[log.rfind('KEY OK'):]
     out = []
     for m in re.finditer(r'^TEXT (\d+) (\d+) (.*)$', log, re.M):
-        if m[1] == '73' and int(m[2]) >= 72 and m[3] not in out: out.append(m[3])
+        if m[1] == str(SL.PIC_X) and int(m[2]) >= SL.Y0 and m[3] not in out: out.append(m[3])
     return rc, out
 jobs = [(l, b) for l in ('', 'fr', 'es', 'pt', 'it', 'nl') for b in ('0', '1')]
 with ThreadPoolExecutor(8) as ex:
@@ -113,12 +114,12 @@ with ThreadPoolExecutor(8) as ex:
 #--- 4. the search
 LET = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0 DOT'.split()))
 rc, im, log = run('')
-check('the line to type in is on top', re.search(r'^TEXT \d+ 45 Question: type its words', log, re.M), log[-200:])
+check('the line to type in is on top', re.search(r'^TEXT \d+ %d Question: type its words' % SL.TITLE_Y, log, re.M), log[-200:])
 for word, t_ in (('sector', 'SECTOR'), ('moments', 'MOMENTS'), ('hexagon', 'FPGON'), ('poisson', 'FPOIS')):
     rc, im, log = run(' '.join(LET[c] for c in word.upper()))
     check('typed: %s: its picture on the first row' % word, shown(im, 0) == pic(OF[t_], 1), log[-200:])
 r = subprocess.run([SIM, '0'] + [LET[c] for c in 'DETERMINANT'], capture_output=True, env=dict(ENV, SIM_APP='os', SIM_TEXTLOG='1'))
 log = r.stderr.decode('latin-1'); log = log[log.rfind('KEY '):]
-got = {m[3]: m[1] for m in re.finditer(r'^TEXT (\d+) (\d+) (.*)$', log, re.M) if int(m[2]) >= 72}
-check('from HOME: a tool found has no picture, its words at the left', any(x == '44' for x in got.values()) and got.get('Further: Matrices') == '73', got)
+got = {m[3]: m[1] for m in re.finditer(r'^TEXT (\d+) (\d+) (.*)$', log, re.M) if int(m[2]) >= SL.Y0}
+check('from HOME: a tool found has no picture, its words at the left', any(x == str(SL.X) for x in got.values()) and got.get('Further: Matrices') == str(SL.PIC_X), got)
 print('passed %d of %d' % (passed, total))

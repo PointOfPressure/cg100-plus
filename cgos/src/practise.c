@@ -768,7 +768,7 @@ static int type_answer(void)
         if(k == K_AC) { m2_clear(te); tc = (cursor_t){ te, 0 }; continue; }
         if(k == K_TOOLS) {
             static popitem_t const it[2] = { { "Working", NULL, 0 }, { "Next Question", NULL, 0 } };
-            int const r = popup_list("Tools", it, 2, 0, draw_ask);
+            int const r = popup_list_own("Tools", it, 2, 0, draw_ask);
             if(r < 0) continue;
             rc = r ? P_NEXT : P_WORKING;
             break;

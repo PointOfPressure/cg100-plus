@@ -2075,7 +2075,7 @@ static int enter_expr(int i, int first)
         if(k == K_AC) { m2_clear(e); c.e = e; c.pos = 0; continue; }
         if(alg && k == K_TOOLS) {           /* the signs that no key has */
             static popitem_t const sg[] = { { "<", NULL, 0 }, { "\x10", NULL, 0 }, { ">", NULL, 0 }, { "\x12", NULL, 0 }, { "=", NULL, 0 } };
-            int r = popup_list("Sign", sg, 5, 0, draw_form);
+            int r = popup_list_own("Sign", sg, 5, 0, draw_form);
             if(r >= 0) m2_insert_char(&c, (uint16_t)(uint8_t)sg[r].label[0]);
             continue;
         }
@@ -2234,7 +2234,7 @@ static bool tools(bool result)              /* true: HOME */
     if(!result) { p[n] = (popitem_t){ "Clear All", NULL, 0 }; act[n++] = 0; }
     if(practised(form_id)) { p[n] = (popitem_t){ "Practise", NULL, 0 }; act[n++] = 5; }      /* V210PRACT */
     p[n] = (popitem_t){ "Search", NULL, 0 }; act[n++] = 3;       /* V200SUBJSEARCH: (CATALOG on a number's row is Casio's Catalog) */
-    int r = popup_list("Tools", p, n, 0, result ? draw_result : draw_form);
+    int r = popup_list_own("Tools", p, n, 0, result ? draw_result : draw_form);
     if(r < 0) return false;
     if(act[r] == 0 && popup_clear_all(draw_form)) { undo_grid_save(&f_undo); state_new(); line = off = col = 0; }
     if(act[r] == 1) return read_page(F->name, NULL, F->note, 0);
@@ -2338,7 +2338,7 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
                 static char w[16][40];
                 char const *l[16];
                 for(int j = 0; j < n && j < 16; j++) { strcpy(w[j], opt_at(o, j)); l[j] = w[j]; }
-                int r = popup_choose(opt ? F->f[i].name : "Accuracy", l, n, now, draw_form);
+                int r = popup_choose_own(opt ? F->f[i].name : "Accuracy", l, n, now, 0, draw_form);
                 if(r >= 0) now = r;
             }
             else if(k == K_LEFT) now = (now + n - 1) % n;

@@ -415,7 +415,7 @@ if want('saved'):
     r = run(DISP + 'DOWN ' * no + 'OK OK', 0)
     check('Style without a User Name: no Name, no empty row', rows(r)[-5:] == ['CG100+', 'Your Screen', 'Your Own File', 'Casio', 'Off'], rows(r))
     r = run(DISP + 'DOWN ' * no + 'OK OK', 0, files=owner())
-    check('... with one: Name', rows(r)[-5:] == ['CG100+', 'Your Screen', 'Name', 'Your Own File', 'Casio'], rows(r))
+    check('... with one: Name', rows(r)[-6:] == ['CG100+', 'Your Screen', 'Name', 'Your Own File', 'Casio', 'Off'], rows(r))
     r = run(DISP + 'DOWN ' * no + 'OK DOWN OK', 0, SIM_OFFSTYLE='5')
     check('Effect: CRT and Fade; a style from before reads CG100+', rows(r)[-2:] == ['CRT', 'Fade'] and 'CG100+' in rows(r), rows(r))
     r = run(DISP + 'DOWN ' * na, 0)

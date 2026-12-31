@@ -56,10 +56,12 @@ if A.missing(): print('needs: %s (the rest is not run)' % A.missing()); PARTS = 
 ex = ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', 8)))
 if set(PARTS) & {'key', 'heap', 'leak', 'idle', 'os'}: S = {s: Q.state(s) for s in SETS}
 
+# (leaving a document writes it: Casio's OS takes 165 to 185 ms, by where the storage's files happen to lie: a file of 1 KB or 130 KB more beside it moves it by 20)
+SAVES = ('Documents', 10, 'BACK')
 if 'key' in PARTS:
     jobs = [(s, n) for s in SETS for n in Q.SCREENS]
     for (s, n), r in zip(jobs, ex.map(lambda j: Q.keys(j[1], S[j[0]]), jobs)):
-        bad = [held('key | %s | %s | %d %s' % (s, n, i + 1, d['key']), (d['first'], Q.settled(d)), lambda a, b: any(x > y * 1.1 and x > y + 3 for x, y in zip(a, b))) for i, d in enumerate(r)]
+        bad = [held('key | %s | %s | %d %s' % (s, n, i + 1, d['key']), (d['first'], Q.settled(d)), lambda a, b, w=25 if (n, i, d['key']) == SAVES else 3: any(x > y * 1.1 and x > y + w for x, y in zip(a, b))) for i, d in enumerate(r)]
         check('key: %s, %s' % (s, n), r and not any(bad), '; '.join(x for x in bad if x))
 if 'heap' in PARTS:
     names = [n for n in Q.SCREENS if n != 'Off and on']

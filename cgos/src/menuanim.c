@@ -533,6 +533,8 @@ static bool lit_beside(uint16_t const *f, uint16_t c, int y0, int y1, box_t *a, 
               : p[d0[y]] == c && o[d0[y]] != c && o[d1[y]] == c && p[d1[y]] != c ? -1 : 0;
         if(!k || (dir && k != dir)) { if(n >= 9) break; n = 0; dir = 0; l = W; r = -1; continue; }
         dir = k;
+        /* (two straight sides: a scrolled list's words, black as the selector is, end anywhere) */
+        if(n && (d0[y] > l + 5 || d0[y] < l - 5 || d1[y] < r - 5 || d1[y] > r + 5)) return false;
         if(!n++) top = y;
         bot = y;
         if(d0[y] < l) l = d0[y];

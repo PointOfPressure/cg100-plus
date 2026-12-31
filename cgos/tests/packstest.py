@@ -60,7 +60,7 @@ RUNS = {
     'session': SESSION + AGAIN,
 }
 START = 450        # ms from the loader's EXE to the first key: HOME has just come up
-SIMENV = dict({k: v for k, v in os.environ.items() if not k.startswith('SIM_')}, SIM_HOMEQ='0')       # (the tour's keys leave Question off HOME)
+SIMENV = dict({k: v for k, v in os.environ.items() if not k.startswith('SIM_')}, SIM_HOMEQ='0', SIM_SEARCHES='0')       # (the tour's keys leave Question off HOME; V210FINDIT: a new CG100+ says which key searches)
 from PIL import Image, ImageChops
 def ppm(keys):
     """the simulator's picture (off and on show HOME as it was: HOME itself)"""
@@ -78,7 +78,7 @@ def crop(im, w, n):
     im = im.point(lambda q: q >> 3)
     if 'Chemistry' in w or 'form' in w: im.paste((0, 0, 0), (180, 24, 200, 184))
     if 'on: HOME' in w: im.paste((0, 0, 0), (0, 26, 384, 212)) if n else None
-    return im.crop((33, 38, 350, 196) if 'search' in w else (0, 0, 384, 66 if '1+2' in w else 212))
+    return im.crop((11, 29, 371, 206) if 'search' in w else (0, 0, 384, 66 if '1+2' in w else 212))
 if E.missing() or not os.path.exists(E.NORMAL):
     for n in RUNS:
         for w, _ in RUNS[n]: check('normal: %s: %s' % (n, w), False, 'not here: %s' % (E.missing() or E.NORMAL))
@@ -96,7 +96,7 @@ else:
             s = ppm(keys) if keys else ppm(['HOME'])      # (the driver's picture starts 4 rows above the simulator's)
             box = ImageChops.difference(crop(a.crop((0, 4, 384, 216)), w, n), crop(s.crop((0, 0, 384, 212)), w, n)).getbbox() if a and a.size == s.size == (384, 216) else 'no frame'
             # (V200CARET: the search's cursor blinks too, a column of 2 in its top line)
-            if box and 'search' in w and box[2] - box[0] <= 2 and box[1] >= 7 and box[3] <= 25: box = None
+            if box and 'search' in w and box[2] - box[0] <= 2 and box[1] >= 2 and box[3] <= 24: box = None
             check('normal: %s: %s' % (n, w), box is None, box)
 
 # --- 3. giac: the same keys with giac's file in storage and without

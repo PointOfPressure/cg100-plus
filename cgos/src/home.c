@@ -399,6 +399,12 @@ static void draw_screen(void)
     if(os_full_screen)
         dsubimage(FR_X + at_mid_x(130), FR_Y, &img_statusbar_home, 130, 0, 124, 23, DIMAGE_NONE);
 
+    /* V210FINDIT: until something has been opened from the search three times: which key it is, where the subjects' pages say it */
+    if(search_new()) {
+        char const *h = "[CATALOG]: Search";
+        os_text(FR_X + at_right(376) - os_text_width(OSF_MENU, h), FR_Y + 3, OSF_MENU, OS_WHITE, h);
+    }
+
     /* (V220TOPBAR: nothing under the bar here: the page goes a whole row at a time, so what lay under it only jumped. Sayer, 29 Dec) */
     for(int i = scroll * COLS; i < CELLS && i < (scroll + ROWS) * COLS; i++) {
         /* Full Screen: the cells keep their size; the room between the
@@ -450,6 +456,7 @@ static int search_lit = -1;                /* the app HOME left by HOME from the
 int home_open_app(int a)
 {
     if(a < 0 || a >= APP_COUNT || app_coming(a, draw_screen)) return HS_BACK;
+    if(home_defer) { home_next = a; return HS_HOME; }          /* V210FINDIT: found from Calculate: opened once that is left */
     if(a != PYTHON_APP && !python_leave(draw_screen)) return HS_BACK;      /* V110PYTHON */
     bool was = os_from_search;
     void (*behind)(void) = catalog_behind;      /* (CATALOG in the app clears it: HOME behind the search again) */
@@ -497,6 +504,22 @@ static void subject_open(int s)
 {
     static int8_t left = -1;                /* HOME was pressed in it */
     if(!python_leave(draw_screen)) return;
+    if(s == SJ_MATHS || s == SJ_FURTHER) {  /* V210FINDIT: their tools are Question's and Calculate's, opened over HOME as from its search: no app's */
+        home_opened(APP_COUNT + s);
+        ELOG(elog_app, subjects[s].name);
+        parts_look_again();
+        os_key_last = -1;
+        os_home_nest(true);
+        db_resume = left == s;
+        left = subject_run(s) ? (int8_t)s : -1;
+        db_resume = false;
+        os_home_nest(false);
+        ELOG(elog_app, NULL);
+        vars_app_leave();
+        vars_save_if_dirty();               /* (HOME is no app: nothing else writes what was typed and which tool it was) */
+        hs_files_forget();
+        return;
+    }
     os_cur_app = 11;
     os_cur_subject = s;
     home_opened(APP_COUNT + s);
@@ -596,6 +619,13 @@ static int home_pick(void)
         if(scroll > MAX_SCROLL) scroll = MAX_SCROLL;
     }
     keep_visible();
+    if(home_next >= 0) {        /* V210FINDIT */
+        int const a = home_next;
+        home_next = -1;
+        sel = app_cell(a);
+        keep_visible();
+        if(a == PYTHON_APP || python_leave(draw_screen)) return a;
+    }
     hs_files_forget();          /* V110SEARCH: after an app, the search reads My files again */
     link_watch(true);
     bool alpha = false;         /* ALPHA was the last key */
@@ -703,7 +733,7 @@ static int home_pick(void)
             popitem_t shown[5];
             int n = 0;
             for(int i = 0; i < 5; i++) if(i == 3 ? set_v[SI_HELP] : i != 4 || recent[0] >= 0) shown[n++] = items[i];
-            int t = popup_list("Tools", shown, n, 0, draw_screen);
+            int t = popup_list_own("Tools", shown, n, 0, draw_screen);
             int const it = cell_item(sel);
             if(t == 3 && !set_v[SI_HELP]) t = 4;
             was = -1;
@@ -764,6 +794,7 @@ static int home_pick(void)
             search_lit = -1;
             os_home_nest(true);         /* V110DAILY: HOME from any of its screens (V110MERGE: and from what it opened) */
             calc_search(draw_screen);
+            vars_save_if_dirty();
             os_home_nest(false);
         searched:
             /* System's exit picked there, or an add-in */

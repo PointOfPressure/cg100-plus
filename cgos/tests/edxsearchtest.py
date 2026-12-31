@@ -10,6 +10,7 @@ is misspelt;  3. what rows open;  4. AQA: the first page for edxsearch_aqa.txt's
 6a464452, the main without the table; rows of a science are left out), and none of the new rows is there.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.path.abspath(os.environ.get('COST_SIM', '../sim/build/sim'))
@@ -30,9 +31,9 @@ def drawn(words, board='1', more='', sim=None, names=False):         # (y, x, te
     if names:                           # (V200SUBJSEARCH: without the words in notes, two places high, under the names)
         f = [int(i) for i in log[log.rindex('\nFOUND '):].split('\n')[1].split('|')[1].split()]
         names = next((k for k, i in enumerate(f) if 0xc390 <= i < 0xc3b8), 99)
-        return [(int(y), int(x), t) for x, y, t in re.findall(r'^TEXT (-?\d+) (-?\d+) (.*)$', log[log.rfind('KEY '):], re.M) if int(y) < 72 + 25 * names]
+        return [(int(y), int(x), t) for x, y, t in re.findall(r'^TEXT (-?\d+) (-?\d+) (.*)$', log[log.rfind('KEY '):], re.M) if int(y) < SL.Y0 + SL.PITCH * names]
     return [(int(y), int(x), t) for x, y, t in re.findall(r'^TEXT (-?\d+) (-?\d+) (.*)$', log[log.rfind('KEY '):], re.M)]
-rows = lambda d: [t.replace('Solve a Question', 'Question') for y, x, t in sorted(d) if x in (44, 67) and y >= 72]
+rows = lambda d: [t.replace('Solve a Question', 'Question') for y, x, t in sorted(d) if x in SL.XS and y >= SL.Y0]
 SCIENCE = re.compile(r'  (Chemistry|Physics|Biology|Computer Science|Comp Science|CS|GCSE Maths|GCSE|Database)$|^Other subjects |^No Match$')
 place = lambda r, right: next((i + 1 for i, t in enumerate(r) if re.search(right, t)), 0)
 
@@ -86,7 +87,7 @@ check('explain is no misspelling of explanatory', 'Statistics in Words' not in '
 #--- 4. AQA
 G = [l.rstrip('\n').split('\t') for l in open('edxsearch_aqa.txt', encoding='utf-8')]
 A = [[t for t in r if not SCIENCE.search(t)] for r in ex.map(lambda g: rows(drawn(g[0], '0', names=True)), G)]
-for g, r in zip(G, A): check('AQA: ' + g[0], r == g[1:], '%s, was %s' % (r, g[1:]))
+for g, r in zip(G, A): check('AQA: ' + g[0], len(r) == len(g) - 1 and all(map(SL.same, r, g[1:])), '%s, was %s' % (r, g[1:]))
 new = re.compile('Large Data Set  |Statistics in Words|Meets, Roots|Same P\(S')
 check('AQA: none of the new rows', not any(new.search(t) for r in A for t in r))
 print('passed %d of %d' % (passed, total))

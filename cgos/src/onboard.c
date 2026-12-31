@@ -198,7 +198,7 @@ static void draw(void)
         break;
     case 1:
         row(0, "[HOME]\tEvery app");
-        row(1, "[CATALOG]\tOn HOME: search, like {tangent}");
+        row(1, "[CATALOG]\tSearch: {try it now}");
         row(2, "[SHIFT] [ALPHA]\tThe words above the keys");
         row(3, "[TOOLS]\tOn an answer: Show Working");
         row(4, "[FORMAT]\tExact answer or decimal");
@@ -314,6 +314,11 @@ static bool run(void)
         int k = key_wait();
         if(k == K_HOME) { home = true; break; }
         if(k == K_BACK) break;
+        if(page == 1 && k == K_CATALOG) {       /* V210FINDIT: the search itself, as on HOME; BACK comes back here */
+            calc_search(draw_behind);
+            key_wait_release();
+            continue;
+        }
         if(page == PG_SUBJ && subject_key(k, draw_behind)) continue;
         if(alone == AL_SUBJ && k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         bool const on = k == K_RIGHT || k == K_OK || k == K_EXE;

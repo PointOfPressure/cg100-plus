@@ -172,7 +172,7 @@ scitabletest 1810 1810
 edxalgebratest 98 98
 edxcalctest 60 60
 edxfix3test 74 74
-latetest 3824 3824
+latetest 3827 3827
 inflate64test 22 22
 stdformtest 16 16
 v200triangletest 76 76
@@ -278,7 +278,7 @@ v200readingtest 1209 1209
 costtest 598 598
 v103perftest 93 93
 v200langtexttest 161 161
-v200onbtest 408 408
+v200onbtest 409 409
 v210workingtest 47 47
 v210whytest 1266 1266
 v210matrixtest 90 90
@@ -295,7 +295,7 @@ v210showemu 56 56
 v210practest 1923 1923
 v210usbscreenstest 54 54
 v210usbscreensemutest 77 77
-v201homekeystest 25 25
+v201homekeystest 26 26
 v210unitstest 686 686
 v210unitsemutest 23 23
 v210numpytest 797 797
@@ -327,6 +327,8 @@ resetalltest 243 243
 v210ocrmathstest 161 161
 v210memtest 273 273
 v210perftest 162 162
+v210findittest 232 232
+v210bigsearchtest 100 100
 v210wrongtest 194 194
 v210workviewtest 76 76
 v210workinglines 249 249

@@ -94,6 +94,7 @@ NOT = {'SI_TEXTYPE': 'experimental: found by its row and by search, not a questi
        'SI_TOOLHINT': 'the hint goes by itself once Working was opened from TOOLS; the row is for who wants it sooner, or back',
        'SI_TEXTSIZE': 'not a row: [+] and [-] on Smooth Text, as on the pages it is for',
        'SI_CASHOME': 'a choice for those who have the part CAS; its app is found by search, and System > CG100+ has the row',
+       'SI_SEARCHES': "no setting: how often HOME's search was used, for its hint on HOME",
        'SI_WELCOME': 'no setting: which tour was seen', 'SI_SUBJASKED': 'no setting: the subjects were asked', 'SI_CASIOTIMES': "no setting: Casio's own values, kept",
        'SI_OSSAVE': 'no setting: what is still to be saved',
        'SI_TOOLSOPEN': KEYS, 'SI_INKEY': KEYS, 'SI_OUTKEY': KEYS}

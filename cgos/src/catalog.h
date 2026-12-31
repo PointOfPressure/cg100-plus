@@ -64,6 +64,11 @@ bool find_in_subject(find_t const *f);
 /* V210NOTES: what a note's link leads to, over the note: "form:Half-Life" (its name; ";Field=value" behind it is passed over for now),
    "solve:Projectiles", "search:words". True: HOME was pressed */
 bool catalog_open_link(char const *link);
+extern bool catalog_home_calc_here, home_defer;        /* V210FINDIT: catalog.c, "Search everywhere" */
+extern int home_next;
+void catalog_used(int type);                   /* V210FINDIT: a type of Solve a Question opened: among the tools used last */
+bool catalog_row_there(char const *label);     /* V210FINDIT: a row of HOME's search, by the start of its label: is it there */
+bool catalog_open_row(char const *label);      /* ... open it as if picked there; BACK comes back here. true: HOME */
 extern bool catalog_home;
 extern int (*catalog_home_calc)(void);     /* V110SEARCH: HOME's search opens Calculate (an HS_ result) */           /* V110SEARCH: set for one search, HOME's (calc_search): it lists everything (homesearch.h) */
 /* V1SOLVE: Solve a Question's types (x_solve.h) in the search's look, found by the question's words

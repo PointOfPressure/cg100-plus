@@ -5,6 +5,7 @@ Each case is keys from HOME, its answers and its method lines, against Pearson's
 2024) or values worked out here by hand / SciPy with other numbers: never the calculator's own output.
 Prints 'passed N of M'."""
 import os, re, struct, subprocess, sys, tempfile
+import searchlist as SL
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -224,7 +225,7 @@ check('AQA: Two Events as it was', 'Independent:' in t and 'given not' not in t 
 #--- the searches (V110MATHS3's types have the same words): Edexcel's own first, AQA's cars never with this board
 def first(q, b, home=False):
     r = run((['HOME', 'CATALOG'] if home else PICK) + word(q), b)
-    return [t if b and t == 'Venn Diagram' else full(t) for y, t in sorted((y, t) for x, y, t in r['last'] if x in (44, 67, 73) and y >= 72)]
+    return [t if b and t == 'Venn Diagram' else full(t) for y, t in sorted((y, t) for x, y, t in r['last'] if x in SL.XS and y >= SL.Y0)]
 for q, w in (('venn', 'Venn Diagram'), ('venn diagram', 'Venn Diagram'), ('two way table', 'Two-Way Table, Venn'), ('diagram', 'Venn Diagram'), ('sine model', 'Sine or Cosine Model'), ('rod peg', 'Ladder')):
     for h in (False, True):
         t = first(q, 1, h)

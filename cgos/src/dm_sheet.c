@@ -308,7 +308,7 @@ static int how_many(char const *title, int least, int to, int now)
     int n = 0;
     for(int i = from; i <= to && n < 24; i++, n++) { snprintf(t[n], sizeof t[n], "%d", i); it[n] = (popitem_t){ t[n], i < least ? "2 or more" : NULL, 0 }; }
     int p = now >= least && now <= to ? now - from : to > 2 ? 2 : 0;
-    do p = popup_list(title, it, n, p, draw); while(p >= 0 && from + p < least);
+    do p = popup_list_own(title, it, n, p, draw); while(p >= 0 && from + p < least);
     return p < 0 ? -1 : from + p;
 }
 static bool ask_size(void)
@@ -418,7 +418,7 @@ static bool tools(void)
     }
     if(E->kind != SK_ROWS) { it[n] = (popitem_t){ "Size", NULL, 0 }; act[n++] = 2; it[n] = (popitem_t){ "Names", NULL, 0 }; act[n++] = 3; }
     it[n] = (popitem_t){ "Clear All", NULL, 0 }; act[n++] = 4;
-    int p = popup_list("TOOLS", it, n, 0, draw);
+    int p = popup_list_own("TOOLS", it, n, 0, draw);
     if(p < 0) return true;
     if(act[p] == 4 && !popup_clear_all(draw)) return true;
     if(act[p] != 3) undo_grid_save(&s_undo);

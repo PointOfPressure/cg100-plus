@@ -9,6 +9,7 @@ types it.    tests/v110fmpuretest.py [-v]                     COST_SIM=path: ano
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
 from said import plain
+import searchlist as SL
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -219,7 +220,7 @@ WORDS = [
     ("coupled", "Further: dx/dt"),
 ]
 ALEVEL = ["stationary point","solve the equation","area under the curve","tangent","partial fractions","binomial expansion","trig equation","vectors","differential equation","geometric series","integral","roots","line","distance","angle"]
-rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in (44, 67, 73) and y >= 72]
+rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in SL.XS and y >= SL.Y0]
 jobs = {}
 for n, k, w in Q: jobs[n] = (k + ' DOWN' * 110, False)
 for q in [q for q, r in WORDS] + ALEVEL:

@@ -2768,7 +2768,7 @@ static void pick_vector(void)
         slot[n++] = i;
     }
     if(!n) { eq_error("No Vector Stored", "Store one in the Vector tab", draw_setup); return; }
-    int r = popup_list("Vector", it, n, 0, draw_setup);
+    int r = popup_list_own("Vector", it, n, 0, draw_setup);
     if(r < 0) return;
     int rw, cl;
     mat_var_dim(MAT_SLOT(true, slot[r]), &rw, &cl);
@@ -5800,9 +5800,9 @@ static void fill_from_lists(void)
         slot[n++] = i;
     }
     if(!n) { eq_error("No List Stored", "Store one in Statistics", draw_setup); return; }
-    int rx = popup_list("x values", it, n, 0, draw_setup);
+    int rx = popup_list_own("x values", it, n, 0, draw_setup);
     if(rx < 0) return;
-    int rp = popup_list("Probabilities", it, n, rx + 1 < n ? rx + 1 : 0, draw_setup);
+    int rp = popup_list_own("Probabilities", it, n, rx + 1 < n ? rx + 1 : 0, draw_setup);
     if(rp < 0) return;
     int lx = slot[rx], lp = slot[rp], len = vars_list_len(lx);
     if(vars_list_len(lp) != len) { eq_error("Dimension ERROR", "The Lists are not the same length", draw_setup); return; }
@@ -5883,7 +5883,7 @@ static bool result_screen(void)
             static popitem_t const itd[2] = { { "Show Working", NULL, 0 }, { "Draw", NULL, 0 } };      /* PFIX2 */
             bool drw = (which == X_INVERSE || which == X_COMPOSE) && draw_x;
             res_kept = true;                /* (behind the popup, and after it) */
-            int r = popup_list("Tools", drw ? itd : it, drw || (is_formed() && f_ok) ? 2 : 1, 0, draw_result);
+            int r = popup_list_own("Tools", drw ? itd : it, drw || (is_formed() && f_ok) ? 2 : 1, 0, draw_result);
             res_kept = r < 0;
             if(r == 0) show_work();
             if(r == 1 && drw) { make_draw(); return false; }
@@ -5930,7 +5930,7 @@ static bool pick_choice(int fi)
     snprintf(title, sizeof title, "%s", f->name);
     size_t l = strlen(title);
     if(l && title[l - 1] == ':') title[l - 1] = 0;
-    int r = popup_list(title, it, n, ch[which][fi], draw_setup);
+    int r = popup_list_own(title, it, n, ch[which][fi], draw_setup);
     if(r >= 0) ch[which][fi] = r;
     if(which == X_AREA) area_rows();            /* NOV3FIX3: Line y= comes and goes with y= */
     return r >= 0;
@@ -5990,7 +5990,7 @@ static bool form_a_de(void)
     static int last;
     static popitem_t const it[4] = { { "Proportional", NULL, 0 }, { "Tank", NULL, 0 },
         { "Forces F=ma", NULL, 0 }, { "Linked Rates", NULL, 0 } };
-    int r = popup_list("Form a DE", it, 4, last, draw_setup);
+    int r = popup_list_own("Form a DE", it, 4, last, draw_setup);
     if(r < 0) return false;
     last = r;
     int w0 = which, l0 = line, o0 = off, d0 = f_dep, i0 = f_ind;
@@ -6085,7 +6085,7 @@ static bool run_form1(int w)
             if(which == X_SOLVE && os_extras && form == &sforms[solve_t] && show_form_of(solve_t) >= 0) { show = n; it[n++] = (popitem_t){ "Show Me", NULL, 0 }; }      /* V210SHOW */
             if(practised()) { practise = n; it[n++] = (popitem_t){ "Practise", NULL, 0 }; }         /* V210PRACT */
             if(which == X_SOLVE && notes_lead(true, xq_solve_name(solve_t), &topic_due)) { topic = n; it[n++] = (popitem_t){ "Topic Notes", NULL, 0 }; }
-            int r = popup_list("Tools", it, n, 0, draw_setup);
+            int r = popup_list_own("Tools", it, n, 0, draw_setup);
             if(show && r == show) {
                 int size = 0;
                 void *d = u_snap(&size);
@@ -6136,7 +6136,7 @@ bool xq_run(int k, void (*behind)(void))
     if(k == 1) return run_form(X_SIMULT);
     if(k == 2) {
         static popitem_t const it[2] = { { "Through 3 Points", NULL, 0 }, { "From its Equation", NULL, 0 } };
-        int r = popup_list("Circle", it, 2, last_c, behind);
+        int r = popup_list_own("Circle", it, 2, last_c, behind);
         if(r < 0) return false;
         last_c = r;
         return run_form(X_CIRCLE3 + r);
@@ -6145,7 +6145,7 @@ bool xq_run(int k, void (*behind)(void))
         /* HOMES3 */
         static popitem_t const it[4] = { { "First Order", NULL, 0 }, { "Second Order", NULL, 0 }, { "Two Equations", NULL, 0 },
             { "Slope Field, Phase Plane", NULL, 0 } };          /* V210DE: drawn (de.c), a part of its own */
-        int r = popup_list("Differential Equation", it, PART_THERE(diff) ? 4 : 3, last_d, behind);
+        int r = popup_list_own("Differential Equation", it, PART_THERE(diff) ? 4 : 3, last_d, behind);
         if(r < 0) return false;
         last_d = r;
         if(r == 3) return de_open(0, behind);
@@ -6153,7 +6153,7 @@ bool xq_run(int k, void (*behind)(void))
     }
     static popitem_t const it[4] = { { "Sign Change", NULL, 0 }, { "Newton-Raphson", NULL, 0 },
         { "Fixed-Point Iteration", NULL, 0 }, { "Trapezium Rule", NULL, 0 } };
-    int r = popup_list("Numerical Methods", it, 4, last_n, behind);
+    int r = popup_list_own("Numerical Methods", it, 4, last_n, behind);
     if(r < 0) return false;
     last_n = r;
     return run_form(X_SIGN + r);
@@ -6193,7 +6193,7 @@ bool xq_vectors(void (*behind)(void))
         { "Plane Through 3 Points", NULL, 0 }, { "Point to Line Distance", NULL, 0 }, { "Triangle From Vectors", NULL, 0 },
         { "Magnitude, Unit Vector", NULL, 0 }, { "Distance AB", NULL, 0 }, { "Divide AB in m:n", NULL, 0 },    /* WK1 */
         { "Parallel Vectors: Find k", NULL, 0 }, { "Parallelogram: 4th Corner", NULL, 0 } };
-    int r = popup_list("Lines & Planes", it, 10, last, behind);
+    int r = popup_list_own("Lines & Planes", it, 10, last, behind);
     if(r < 0) return false;
     last = r;
     return run_form(X_VANGLE + r);
@@ -6225,14 +6225,14 @@ bool xq_poly(int tool, value_t const *c, int deg, void (*behind)(void))
     int w;
     if(tool == 0) {
         static popitem_t const it[3] = { { "By x-a", NULL, 0 }, { "By px+q", NULL, 0 }, { "By px" SQ "+qx+r", NULL, 0 } };
-        int r = popup_list("Divide", it, 3, last_d, behind);
+        int r = popup_list_own("Divide", it, 3, last_d, behind);
         if(r < 0) return false;
         w = X_DIVA + (last_d = r);
     }
     else if(tool == 1) w = X_FACTOR;
     else {
         static popitem_t const it[4] = { { "k" AL, NULL, 0 }, { AL "+k", NULL, 0 }, { "1/" AL, NULL, 0 }, { AL SQ, NULL, 0 } };
-        int r = popup_list("New Roots", it, 4, last_r, behind);
+        int r = popup_list_own("New Roots", it, 4, last_r, behind);
         if(r < 0) return false;
         w = X_RPK + (last_r = r);
     }
@@ -6455,7 +6455,7 @@ bool xq_calc(int tool, expr_t **paste, void (*behind)(void))
     if(tool > 2) w = X_SHOW;                /* (V210CHECK: its list had Identity Check too, now Check My Working in TOOLS itself) */
     else if(tool != 2) {
         popitem_t const *it = tool == 0 ? im : ex;
-        int r = popup_list(tool == 0 ? "Integration Methods" : "Expansions", it, tool == 0 ? 5 : 4, last[tool], behind);
+        int r = popup_list_own(tool == 0 ? "Integration Methods" : "Expansions", it, tool == 0 ? 5 : 4, last[tool], behind);
         if(r < 0) return false;
         last[tool] = r;
         w = (tool == 0 ? X_ISUB : X_BINOM) + r + (tool == 1 && r > 0);    /* (One Term's place) */
@@ -6478,7 +6478,7 @@ bool xq_cplx(expr_t **paste, void (*behind)(void))
     static int last;
     static popitem_t const it[2] = { { "Geometric", NULL, 0 }, { "With nCr", NULL, 0 } };
     *paste = NULL;
-    int r = popup_list("Complex Series", it, 2, last, behind);
+    int r = popup_list_own("Complex Series", it, 2, last, behind);
     if(r < 0) return false;
     last = r;
     pasted = NULL;

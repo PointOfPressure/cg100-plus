@@ -80,7 +80,7 @@ if want('time') or want('strip'):
     check('time: then it rests', len(s) == 3 * len(go) + 3, len(s))
     check('strip', not strip(r), strip(r))
 
-if want('fit'):
+if want('fit') or want('search'):
     def widths(names):
         l = topics('PAUSE=1', pack([(n, 'x') for n in names]), SIM_TEXTW='1').err
         return dict(zip(names, [int(b) - int(a) for a, b in re.findall(r'^TEXT -?\d+ -?\d+ (?:%s)\nTEXTW (-?\d+) -?\d+ (-?\d+)' % '|'.join(map(re.escape, names)), l, re.M)]))
@@ -93,6 +93,7 @@ if want('fit'):
             for b in range(20):
                 for c in range(20):
                     if M + a * one['m'] + b * one['i'] + c * one['t'] == w: return 'M' + 'm' * a + 'i' * b + 't' * c
+if want('fit'):
     names = ['Wide', exact(room), exact(room + 1)]
     d = pack([(n, 'x') for n in names])
     a, b = topics('DOWN PAUSE=3000', d), topics('DOWN DOWN PAUSE=3000', d)
@@ -151,7 +152,6 @@ if want('vanilla'):
     check('vanilla: the row is cut and nothing slides', dots(a) and not slides(a), (len(dots(a)), len(slides(a))))
     check('vanilla: with the + it does', dots(b) and slides(b) and max(e[5] for e in slides(b)) == slides(b)[0][6], slides(b)[:2])
 
-FURTHER = 'SHIFT CATALOG ' + T('transformation') + ' DOWN' * 4
 if want('search'):
     r = run('SHIFT CATALOG ' + T('natural frequency') + ' DOWN PAUSE=40000', **N)
     ys = sorted({e[2] for e in slides(r)})
@@ -167,8 +167,9 @@ if want('search'):
     again = [b[5] for a, b in zip(line, line[1:]) if a[5] == a[6]]          # (0, 0, -1)
     check('search: the line goes on from the words found, the next time from its beginning', line and line[0][5] > 100 and again == [0, 0, -1], (line[:1], again))
     check('search: at the end the screen as it was', r.shots[-1] == [s for e, s in shots(r) if e[0] != 'SLIDE'][-1])
-    r = run(FURTHER + ' PAUSE=2500')
-    check('search: a name three pixels too long', slides(r) and slides(r)[0][5:7] == (2, 3) and any('Matr\\xe5\\x94' in t[2] for t in r.text), ([t for t in r.text][-6:], slides(r)[:1]))
+    wide = [e for e in slides(run('SHIFT CATALOG ' + T('forced vibrations') + ' PAUSE=600', **N)) if e[3] > 200][0][3]     # (no name of ours is a few pixels too long in the large panel: a topic of that width)
+    r = run('SHIFT CATALOG ' + T('natural frequency') + ' DOWN PAUSE=2500', **dict(N, SIM_NOTES=pack([(exact(wide + 3), WORDS)])))
+    check('search: a name three pixels too long', slides(r) and slides(r)[0][5:7] == (2, 3) and any(t[2][:2] == 'Mm' and t[2].endswith('t\\xe5\\x94') for t in r.text), ([t for t in r.text][-6:], slides(r)[:1]))
     check('search: ... its strip', not strip(r), strip(r))
 
 if want('languages'):

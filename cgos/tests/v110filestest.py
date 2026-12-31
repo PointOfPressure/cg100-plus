@@ -228,7 +228,7 @@ check('search CSV: Save as CSV and Open a CSV first', texts(log)[1:3] == ['Save 
 _, log = run('SHIFT CATALOG SQRT MUL 2 EXE', app='calc')
 check('search CSV, EXE: says where (TOOLS > CSV > Save As > My files)', 'TOOLS > CSV > Save As > My files' in texts(log), texts(log))
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6', app='calc')
-check('search COLOUR: Colour-blind Safe first', texts(log)[1:2] == ['Colour-blind Safe'], texts(log))
+check('search COLOUR: Colour-blind Safe first', texts(log)[1:2] == ['Colour-blind Safe  Display Settings'], texts(log))
 _, log = run('SHIFT CATALOG RPAR XTT 6 COMMA SQUARE', app='calc')
 check('search LARGE: Large Text', any(s.startswith('Large Text') for s in texts(log)), texts(log))
 _, log = run('SHIFT CATALOG SQRT 9 RPAR 9 1 6 EXE', app='calc')

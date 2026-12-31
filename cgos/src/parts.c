@@ -638,7 +638,9 @@ bool part_quiet_(late_t const *p, char const *name)
 static void trim(void)
 {
     #define FORMS_(i) (!strcmp(part_list[i].name, "solve") || !strcmp(part_list[i].name, "furth") || !strcmp(part_list[i].name, "cas"))
-    uint32_t need = 336 * 1024, forms[2] = { 0, 0 };    /* (256 KB of work, what lies between the blocks, and some for the screens; their small things have memroom.c's 128 KB) */
+    /* (256 KB of work, what lies between the blocks, and some for the screens; their small things have memroom.c's 128 KB. With 336 a form's result
+       could find 228 KB, and its maths letters ask for 240 (rt_room): 48 more. Casio's apps have 107 KB in hand before one of them would go) */
+    uint32_t need = 384 * 1024, forms[2] = { 0, 0 };
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) {
         if(open_[i].raw && busy(&part_list[i])) return;
         if(!FORMS_(i)) continue;

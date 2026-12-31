@@ -123,7 +123,7 @@ with ThreadPoolExecutor(16) as ex:
     for (name, keys, van, rad, want, lack), t in zip(CASES, ex.map(lambda c: text(run(c[1], c[2], c[3])), CASES)):
         miss = ordered(t, want) + ['NOT ' + w for w in lack if w in t]
         check(name, not miss, '%s\n     drawn: %s' % (miss, t[:700]))
-    # the "integral" search lists 6 rows (it was 8 with 3 duplicate pairs): the 6th DOWN wraps to the first
-    t = text(run('1 ' + S('integral') + D(6)))
-    check('Search "integral": DOWN x6 wraps to integrate()', t.find('integrate()') >= 0 and 'meanval()' not in t, t[:300])
+    # the "integral" search lists 6 rows (it was 8 with 3 duplicate pairs) and "Search everywhere" (V210FINDIT): the 7th DOWN wraps to the first
+    t = text(run('1 ' + S('integral') + D(7)))
+    check('Search "integral": DOWN x7 wraps to integrate()', t.find('integrate()') >= 0 and 'meanval()' not in t, t[:300])
 print('passed %d of %d' % (passed, total))

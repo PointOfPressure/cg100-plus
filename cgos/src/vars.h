@@ -151,7 +151,7 @@ enum { VA_APP_EQ, VA_APP_SOLVER, VA_APP_RECUR, VA_APP_DIST, VA_APP_NUMINEQ, VA_A
        VA_APP_GEOM = 18 /* V110GEOM: geom.c (18: clear of the other 1.1.0 apps' next numbers) */,
        VA_APP_CONIC = 19 /* V110CONIC: conic.c */, VA_APP_DYNA = 20 /* V110DYNA: dyna.c */, VA_APP_G3D = 21 /* V110G3D: g3d.c */,
        VA_APP_FIN = 22 /* V110FIN: fin.c (22: clear of the other 1.1.0 apps' next numbers) */,
-       VA_APP_DIFF = 23 /* V210DE: de.c */, VA_APP_UNITS = 24 /* V210UNITS: unit.c */, VA_APP_PRACT = 26 /* V210PRACT: practise.c */, VA_APPS = 27 };
+       VA_APP_DIFF = 23 /* V210DE: de.c */, VA_APP_UNITS = 24 /* V210UNITS: unit.c */, VA_APP_PRACT = 26 /* V210PRACT: practise.c */, VA_APP_FOUND = 27 /* V210FINDIT: catalog.c */, VA_APPS = 28 };
 void vars_set_app(int app, uint8_t const *d, uint32_t len);     /* NULL or 0: none */
 uint8_t const *vars_app(int app, uint32_t *len);
 void vars_clear_apps(void);

@@ -4,6 +4,7 @@ events, a conditional Normal or binomial, coded and grouped data, a probability 
 opened from HOME by the question's words; each type has the paper's numbers and others by hand or SciPy."""
 import os, re, sys
 from said import Said
+import searchlist as _SL
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 exec(open('edxstatstest.py', encoding='utf-8').read().split('# (name, keys, the answers wanted')[0])      # its keys, simulator and checks
 def typed(s):
@@ -19,7 +20,7 @@ def typed(s):
     return out
 def rows(words, board=1):
     r = run(['HOME', 'CATALOG'] + word(words), board)
-    return [t for y, t in sorted((y, t) for x, y, t in r['last'] if x in (44, 67, 73) and y >= 72)]
+    return [t for y, t in sorted((y, t) for x, y, t in r['last'] if x in _SL.XS and y >= _SL.Y0)]
 def ask(words, name, own, vals, more=(), board=1):
     """HOME, the words, the row called name, its fields (None: left, a number: that many DOWN in a choice); more: the rows after its own"""
     at = [i for i, t in enumerate(rows(words, board)) if t.startswith(name)]

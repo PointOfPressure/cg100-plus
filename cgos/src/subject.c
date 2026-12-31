@@ -32,8 +32,8 @@ static char const *file_missing(int s)
     bool const own = s == SJ_BIO ? PART_THERE(bio) : s == SJ_CHEM ? PART_THERE(chem) : s == SJ_PHYS ? PART_THERE(phys) : s == SJ_GCSE && PART_THERE(gcse) && PART_THERE(cas);
     return own && !PART_THERE(sci) ? "CGFORMS.CGP" : subjects[s].file;
 }
-static bool maths_run(void) { return xq_solve_from(XS_STAT, catalog_behind); }
-static bool further_run(void) { return xq_solve_from(XS_FZ, catalog_behind); }
+static bool maths_run(void) { return xq_topics(SJ_MATHS); }       /* V210FINDIT */
+static bool further_run(void) { return xq_topics(SJ_FURTHER); }
 static bool bio_run(void) { return sci_run(&sci_bio); }
 static bool chem_run(void) { return sci_run(&sci_chem); }
 static bool phys_run(void) { return sci_run(&sci_phys); }
@@ -42,8 +42,8 @@ static bool gcse_run(void) { return sci_run(&sci_gcse); }
 #define B(b) (1 << BD_##b)
 /* (Biology, Chemistry, Physics and Computer Science were made from AQA's specifications: no other board has anything of its own there) */
 subject_t const subjects[NSJ] = {
-    [SJ_MATHS] = { "A-level Maths", "maths", NULL, "maths math mathematics alevel level", "CGMATHS.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI), false, maths_there, maths_run, "Solve a Question" },
-    [SJ_FURTHER] = { "Further Maths", "further", NULL, "further maths mathematics alevel level", "CGFURTH.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI) | B(ALL), false, further_there, further_run, "Solve a Question" },
+    [SJ_MATHS] = { "A-level Maths", "maths", "Maths", "maths math mathematics alevel level", "CGMATHS.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI), false, maths_there, maths_run, NULL },
+    [SJ_FURTHER] = { "Further Maths", "further", "Further Maths", "further maths mathematics alevel level", "CGFURTH.CGP", B(AQA) | B(EDEXCEL) | B(OCR) | B(MEI) | B(ALL), false, further_there, further_run, NULL },
     [SJ_BIO] = { "Biology", "biology", "Biology", "biology bio", "CGBIO.CGP", B(AQA), false, bio_there, bio_run, NULL },
     [SJ_CHEM] = { "Chemistry", "chemistry", "Chemistry", "chemistry chem", "CGCHEM.CGP", B(AQA), false, chem_there, chem_run, NULL },
     [SJ_PHYS] = { "Physics", "physics", "Physics", "physics", "CGPHYS.CGP", B(AQA), false, phys_there, phys_run, NULL },
@@ -294,7 +294,7 @@ bool subject_key(int k, void (*behind)(void))
         if(on) { val[n] = -1; names[n++] = "Not taken"; }
         char t[32];
         snprintf(t, sizeof t, "%s:", TR(j->name));
-        int p = popup_choose_at(t, names, n, on ? cur : -1, behind);
+        int p = popup_choose_own(t, names, n, on ? cur : -1, on ? cur : -1, behind);
         if(p < 0) return true;
         subject_set(lit, val[p]);
     }

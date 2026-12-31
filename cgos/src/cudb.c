@@ -520,7 +520,7 @@ static void tools(void)
        popup's picture was measured over a tab bar, and a piece of the tab showed at its foot here) */
     bool whole = popup_whole_frame;
     popup_whole_frame = true;
-    int r = popup_list("Tools", it, DOCS_ON ? 4 : 3, 0, redraw_list);
+    int r = popup_list_own("Tools", it, DOCS_ON ? 4 : 3, 0, redraw_list);
     popup_whole_frame = whole;
     if(r == 0 && nent) search(0);
     if(r == 1 && nshown) delete_lit();
@@ -698,7 +698,7 @@ static int find_key(int k, char w[24], void (*behind)(void), popitem_t const *mo
     if(more && last) it[n++] = *more;
     bool whole = popup_whole_frame;
     popup_whole_frame = true;
-    int r = popup_list("Tools", it, n, 0, behind);
+    int r = popup_list_own("Tools", it, n, 0, behind);
     popup_whole_frame = whole;
     if(r == size) return rt_choose(behind) ? TEXT_SIZE : 0;
     if(r == heavy) { rt_bold_turn(); return 0; }
@@ -1377,7 +1377,7 @@ static bool send_column(char const *b, int n, cudb_csv_t const *t, int c)
     static char const *const lists[6] = { "List 1", "List 2", "List 3", "List 4", "List 5", "List 6" };
     popitem_t it[6];
     for(int i = 0; i < 6; i++) it[i] = (popitem_t){ lists[i], NULL, 0 };
-    int l = popup_list("Send to List", it, 6, 0, NULL);
+    int l = popup_list_own("Send to List", it, 6, 0, NULL);
     if(l < 0) return false;
     int f = t->head ? 1 : 0;           /* V110FILES: headings or not */
     int rows = t->rows - f;

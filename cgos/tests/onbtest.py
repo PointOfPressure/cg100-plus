@@ -491,7 +491,7 @@ if ready:
     ok, why = same_as_sim(got['group'], sim(group(5, 'DOWN DOWN'), extra=FS)[0])
     check('emulator: a group of its settings, with the example of Graph Lines, as the simulator\'s', ok, why)
     # (V200COUNTRY: a new CG100+ takes the OS's country: International in this flash)
-    ok, why = same_as_sim(got['again'], sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1', SIM_COUNTRY='int'))[0])
+    ok, why = same_as_sim(got['again'], sim('', extra=dict(NEW, SIM_HOMEQ='0', SIM_FULL='1', SIM_COUNTRY='int', SIM_SEARCHES='0'))[0])
     check('emulator: BACK, Exit CG100+, started again: HOME (the flag read back from storage)', ok, why)
     if os.path.exists(GIACB) and os.path.exists(SIMG):
         ok, why = same_as_sim(got['giac-page3'], sim(TO[2], extra=FS, binary=SIMG)[0])

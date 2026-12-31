@@ -208,7 +208,7 @@ static int heading_pick(int scroll)         /* "Contents": the row gone to, -1 n
     if(!n) return -1;
     bool const whole = popup_whole_frame;
     popup_whole_frame = true;
-    int const p = popup_list("Contents", it, n, now, draw_note_again);
+    int const p = popup_list_own("Contents", it, n, now, draw_note_again);
     popup_whole_frame = whole;
     return p < 0 ? -1 : row[p];
 }
@@ -297,7 +297,7 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
             if(heavy > 0) it[m++] = rt_bold_item();
             bool const whole = popup_whole_frame;
             popup_whole_frame = true;
-            int const r = popup_list("Tools", it, m, 0, draw_note_again);
+            int const r = popup_list_own("Tools", it, m, 0, draw_note_again);
             popup_whole_frame = whole;
             if(r == 0) { int const h = heading_pick(scroll); if(h >= 0) { scroll = vrows[h].y; nt.lit = -1; } }
             if(r == 1) cover_all(!nt.cover);

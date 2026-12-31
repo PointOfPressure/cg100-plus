@@ -26,6 +26,7 @@ show_mark_t *show_mark;
 /* The settings of a new CG100+, but nothing that moves or fades by the clock, and what the calculator is set to left out */
 void st_settings(void)
 {
+    set_v[SI_SEARCHES] = 3;             /* (HOME's "[CATALOG]: Search" has gone) */
     settings_fresh = false;             /* (lang_start and country_start take the calculator's for a new CG100+) */
     set_v[SI_LANG] = 2 + LANG_EN;
     set_v[SI_REGION] = 2 + CTRY_UK;

@@ -12,6 +12,7 @@ replayed from HOME (SIM_APP=os, + on, Degree) with a novice's keys.
     python3 tests/nov3fix3test.py [-v]"""
 import hashlib, os, subprocess, sys
 from said import ordered
+import searchlist as SL
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
 
@@ -49,12 +50,12 @@ def work(log):
     return [l[5:] for l in log.splitlines() if l.startswith('WORK ')]
 
 def rows(log):
-    """the search's result rows (x=44), and each row's right edge"""
+    """the search's result rows (the same x), and each row's right edge"""
     out, last = [], None
     for l in after_last_key(log):
         p = l.split(' ', 3)
-        if p[0] == 'TEXT' and len(p) == 4 and p[1] == '44' and not p[3].startswith('Search: '): last = [p[3], 0]; out.append(last)     # (NOV4FIX1: a long query's box can start at x=44)
-        elif p[0] == 'TEXTW' and last is not None and p[1] == '44': last[1] = int(p[3]); last = None
+        if p[0] == 'TEXT' and len(p) == 4 and p[1] == str(SL.X) and not p[3].startswith('Search: '): last = [p[3], 0]; out.append(last)     # (NOV4FIX1: a long query's box can start at the same x)
+        elif p[0] == 'TEXTW' and last is not None and p[1] == str(SL.X): last[1] = int(p[3]); last = None
     return out
 
 def too_wide(log, edge=384):
@@ -173,8 +174,8 @@ for (q, first, want, never, only), log in zip(SEARCH, res_q):
     r = rows(log)
     names = [n for n, w in r]
     ok = (first is None or (names and names[0] == first)) and all(w in names for w in want) \
-         and not any(n.startswith(b) for n in names for b in never) and (only is None or names == only)
+         and not any(n.startswith(b) for n in names for b in never) and (only is None or names == only + ['Search everywhere'])     # (V210FINDIT: always the last row)
     check('search "%s"' % q, ok, '-> %s' % names)
-    check('search "%s": each row in full' % q, all(w <= 344 for n, w in r), str([(n, w) for n, w in r if w > 344]))
+    check('search "%s": each row in full' % q, all(w <= SL.END for n, w in r), str([(n, w) for n, w in r if w > SL.END]))
 
 print('passed %d of %d' % (passed, total))

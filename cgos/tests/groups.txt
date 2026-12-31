@@ -36,7 +36,7 @@ v200screenemu: cgos/src/usblink.* cgos/src/home.c cgos/src/keywait.c cgos/src/th
 partscachetest:
 v201cachetest:
 v210unitsemutest: cgos/src/unit* cgos/src/parts*
-partstest: cgos/lang/*
+partstest: cgos/lang/* cgos/src/x_topics.c
 partsgiactest: cgos/src/giac_*
 giacparttest: cgos/src/giac_* cgos/giac/*
 v200g3dboxtest: cgos/src/g3d* cgos/src/parts*

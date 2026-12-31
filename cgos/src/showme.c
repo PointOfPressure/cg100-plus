@@ -563,7 +563,7 @@ bool show_list(void)
     popitem_t it[NLESSONS];
     for(int i = 0; i < NLESSONS; i++) it[i] = (popitem_t){ show_lessons[i].title, 0, 0 };
     while(1) {
-        int r = popup_list("Show Me", it, NLESSONS, sel, no_page);
+        int r = popup_list_own("Show Me", it, NLESSONS, sel, no_page);
         if(r < 0) return popup_exit_key == K_HOME;
         sel = r;
         if(show_page(r)) return true;

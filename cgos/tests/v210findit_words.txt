@@ -1,0 +1,193 @@
+# profile|what is typed|rows that answer it (any of these, by the start of the row)
+# 1: the questions people asked (26 to 29 December)
+F|further maths|Further Maths
+F|further|Further Maths
+F|a level maths|A-level Maths
+F|maths|A-level Maths
+F|physics|Physics
+F|chemistry|Chemistry
+F|born haber|Born-Haber
+F|hess|Hess
+F|binomial expansion|Binomial Expansion
+F|binomial approximation|Binomial Expansion
+F|theme|Theme
+F|change theme|Theme
+F|colour scheme|Theme
+F|colours|Theme
+F|dark mode|Theme
+F|settings|All Settings;System;CG100+
+F|change settings|All Settings;System;CG100+
+F|power off animation|Power-off
+F|animations|Opening Animations;Animation
+F|turn off animation|Opening Animations;Selector Animation;Power-off
+F|screen goes dark|Backlight
+F|brightness|Brightness
+F|change subject|My Subjects;Change the Subject
+F|my subjects|My Subjects
+F|add physics|Physics;My Subjects
+F|remove chemistry|My Subjects;Chemistry
+G|rearrange|Change the Subject
+G|rearrange formula|Change the Subject
+G|change the subject|Change the Subject
+G|make y the subject|Change the Subject
+F|rearranging equations|Change the Subject;GCSE Maths;solve()
+F|proof|Proof
+F|prove|Proof;Show That
+F|show that|Show That
+F|differentiation proof|Gradient from First Principles;Show That;Proof
+F|counter example|Proof
+F|stationary points|Stationary Points
+F|turning point|Stationary Points
+F|connected rates|Connected Rates
+F|expand|expand()
+F|model|Exponential Model;Model
+F|exponential model|Exponential Model
+F|exponential|Exponential Model
+F|sum of a series|Further: Sum of a Series;Arithmetic Series;Sequence
+F|series|Arithmetic Series;Further: Sum of a Series;Sequence
+F|circle|Circle
+F|equation of a circle|Circle
+F|outliers|Mean, SD, Outliers
+F|standard deviation|Mean, SD
+F|inverse function|Function: Domain;inverse()
+F|domain and range|Function: Domain;fnrange()
+F|how many roots|Discriminant
+F|number of roots|Discriminant
+F|real roots|Discriminant
+F|line meets curve|Discriminant;Simultaneous;Range of k
+F|does not intersect|Discriminant;Range of k
+F|improper integral|Further: Integral
+F|r alpha|R Form;rform;R sin
+F|harmonic form|R Form;rform
+F|implicit|Implicit Curve;implicit()
+F|list of features|A-level Maths;CG100+ Help;Welcome Tour
+F|features|A-level Maths;CG100+ Help;Welcome Tour
+F|all tools|A-level Maths;CG100+ Help;Welcome Tour
+F|help|CG100+ Help;Welcome Tour
+F|how to use|Welcome Tour;CG100+ Help
+F|pdf|My files;PDF
+F|notes|Notes;My files;Notes
+F|pictures|My files
+F|clear memory|Memory
+F|free memory|Memory
+F|solve a question|Solve a Question
+F|working out|Show Working;Working  ;Check My Working
+F|show working|Show Working;Working  
+F|exit|Exit CG100+
+# 2: the words of the specifications and papers, A-level
+M|proof by contradiction|Proof
+M|proof by exhaustion|Proof
+M|algebraic fractions|Partial Fractions;simplify();Algebraic Fractions
+M|completing the square|compsq()
+M|discriminant|Discriminant
+M|simultaneous equations|Simultaneous;simult()
+M|inequality|solve();Num Ineq;Inequal
+M|factor theorem|Factor Theorem
+M|modulus equation|solve()
+M|partial fractions|Partial Fractions
+M|transformations|Transformations of a Graph
+M|composite function|Function: Domain;composite
+M|midpoint|Lines and Points
+M|gradient|gradpt();diff();Tangent;Lines and Points
+M|perpendicular bisector|Lines and Points;Circle
+M|parametric|Parametric Curve;paramdiff()
+M|sigma notation|Sum;Arithmetic Series;Sequence;ζQ
+M|arithmetic sequence|Arithmetic Series
+M|geometric series|Geometric Series
+M|sum to infinity|Geometric Series;Sequence
+M|recurrence|Sequence;Recursion;Further: Recurrence
+M|sine rule|Triangle
+M|cosine rule|Triangle
+M|arc length|Arc and Sector
+M|sector|Arc and Sector
+M|small angle|Small Angles
+M|trig equation|Trig Equation
+M|trig identity|Show That;Proof
+M|double angle|Show That;expandtrig;trig;texpand()
+M|laws of logarithms|Equation with Logs;logexpand;logco
+M|exponential growth|Exponential Model
+M|first principles|Gradient from First Principles
+M|chain rule|diff()
+M|product rule|diff()
+M|tangent|Tangent and Normal
+M|normal to the curve|Tangent and Normal
+M|point of inflection|Stationary Points
+M|increasing function|Stationary Points;incdec;increasing
+M|optimisation|Largest or Smallest
+M|maximum volume|Largest or Smallest
+M|area under curve|Area Between;integrate()
+M|integration by parts|Integration by Parts
+M|substitution|Integration by Substitution
+M|trapezium rule|Trapezium Rule
+M|differential equation|Differential Equation
+M|newton raphson|Newton-Raphson
+M|iteration|Root: Sign Change
+M|change of sign|Root: Sign Change
+M|vectors|Vectors
+M|position vector|Vectors
+M|magnitude|Vectors;Abs;mag
+M|sampling|Sampling
+M|histogram|Histogram
+M|box plot|Mean, SD, Outliers;Statistics;Box
+M|correlation|Correlation
+M|regression|Regression
+M|venn diagram|Venn Diagram
+M|conditional probability|Conditional Probability
+M|binomial distribution|Binomial Distribution
+M|normal distribution|Normal Distribution
+M|hypothesis test|Binomial Hypothesis Test;Normal Hypothesis Test
+M|critical region|Binomial Hypothesis Test
+M|suvat|Constant Acceleration
+M|velocity time graph|Velocity-Time Graph
+M|projectile|Projectiles
+M|friction|Forces on a Slope
+M|pulley|Connected Particles
+M|moments|Moments
+M|resultant force|Forces as Vectors
+M|variable acceleration|Variable Acceleration
+M|large data set|Large Data Set
+M|percentage error|Percentage Error
+# 3: Further Maths
+F|complex numbers|Further: Complex Numbers
+F|argand|Further: Argand
+F|de moivre|Further: De Moivre;Further: Complex
+F|matrices|Further: Matrices;Matrix
+F|determinant|Further: Matrices;Further: Factorise;Det
+F|eigenvalues|Further: Eigenvalues
+F|induction|Further: Induction
+F|maclaurin|Further: Maclaurin
+F|method of differences|Further: Sum of a Series
+F|roots of polynomials|Further: Roots of Polynomials
+F|polar coordinates|Further: Polar
+F|hyperbolic functions|Further: sinh;Further: Hyperbolic
+F|volume of revolution|Further: Integral
+F|vector product|Further: Vector Product
+F|planes|Further: 3D Lines;Further: Three Planes;vplane()
+F|poisson|Further: Poisson;Poisson
+F|chi squared|Further: Chi;Further: Association
+F|elastic strings|Further: Springs
+F|circular motion|Further: Horizontal;Further: Vertical;Circular
+F|momentum|Further: Impulse;Further: Collision;Momentum
+F|centre of mass|Further: Centre of Mass
+F|critical path|Discrete;Critical Path;Activity
+# 4: GCSE
+G|percentage change|Percentage Change
+G|percentage increase|Percentage Change;Percentage of Amount
+G|compound interest|Repeated;Compound
+G|ratio|Share in a Ratio;Simplify a Ratio;Fractions, then;Ratio after a Change;Ratio, Price, Total
+G|nth term|nth Term
+G|pythagoras|Right-Angled Triangle
+G|standard form|Standard Form
+G|factorise|Factorise
+G|expand|Expand Brackets;expand()
+G|simultaneous equations|Simultaneous;simult();Two Equations
+G|bearings|Bearings
+G|circle theorems|Circle Theorem
+G|cumulative frequency|Cumulative Frequency
+G|bounds|Bounds;Error Interval
+G|tree diagram|Tree Diagram
+G|surds|Surds;Surd;rationalise()
+G|vectors|Vectors;Column Vectors
+G|similar shapes|Similar Shapes
+G|volume of a cone|Cone
+G|area of a circle|Circle

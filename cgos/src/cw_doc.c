@@ -183,7 +183,7 @@ int cas_pages(bool open, void (*behind)(void), bool *home)
     char t[MOST][12];
     popitem_t it[MOST];
     for(int i = 0; i < n; i++) { snprintf(t[i], sizeof t[i], no[i] > 1 ? "CAS %d" : "CAS", no[i]); it[i] = (popitem_t){ t[i], NULL, POP_RAW }; }
-    int r = popup_list("CAS Pages", it, n, 0, behind);
+    int r = popup_list_own("CAS Pages", it, n, 0, behind);
     if(r < 0) { *home = popup_exit_key == K_HOME; return n; }
     char p[FX_PATH + 1];
     snprintf(p, sizeof p, FOLDER "\\%s.md", t[r]);

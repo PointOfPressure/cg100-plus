@@ -11,6 +11,7 @@
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
 from said import Said
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -93,7 +94,7 @@ def check(name, ok, info=''):
 
 HOME_Q = ['HOME', 'CATALOG'] + word('question')
 PICK = HOME_Q + ['EXE']
-rows = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and x in (44, 73) and y >= 72]
+rows = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and x in SL.XS and y >= SL.Y0]
 jobs = {}
 def job(name, ks, vanilla=False): jobs[name] = (ks, vanilla)
 
@@ -186,17 +187,17 @@ for n in Q:
 check('stat: no x^11 form', not any('11' in l for l in res['stat working']['work'] if 'd²y' in l), [l for l in res['stat working']['work'] if 'd²y' in l])
 check('param: no 32^(2t)', not any('-(32^' in t for t in res['param']['texts']), res['param']['texts'][:4])
 check('carry: a=1.2 typed by the slope, not retyped', 'Constant Acceleration' in res['carry']['texts'])
-srow = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and y >= 60 and not t.startswith('Search')]
-check('HOME search: PULLEY (No Match before) lists Connected Particles', srow(res['home pulley'])[:1] == ['Connected Particles: Pulley'], srow(res['home pulley']))
+srow = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and y >= SL.Y0 and not t.startswith('Search')]
+check('HOME search: PULLEY (No Match before) lists Connected Particles', srow(res['home pulley'])[:1] == ['Connected Particles: Pulley  Question'], srow(res['home pulley']))
 check('HOME search: SECTOR lists Arc and Sector', srow(res['home sector'])[:1] == ['Arc and Sector  Question'], srow(res['home sector']))
 check('HOME search: PROJECTILE lists Projectiles', srow(res['home projectile'])[:1] == ['Projectiles  Question'], srow(res['home projectile']))
-check('HOME search: TOW BAR lists Connected Particles', srow(res['home tow bar'])[:1] == ['Connected Particles: Pulley'], srow(res['home tow bar']))
+check('HOME search: TOW BAR lists Connected Particles', srow(res['home tow bar'])[:1] == ['Connected Particles: Pulley  Question'], srow(res['home tow bar']))
 check('HOME search: a word that finds a command is as before', srow(res['home stationary'])[:1] == ['statpts()  Stationary Points'], srow(res['home stationary']))
 check('HOME search: INTEGER is not INTEGRATE (whole words only)', not any('Integra' in t or 'Integral' in t for t in srow(res['home positive integer'])), srow(res['home positive integer']))
 check('HOME search: no word, still No Match', 'No Match' in res['home qqq']['texts'])
 check('HOME search: EXE opens the type', 'Connected Particles' in res['home pulley open']['texts'] and 'Set-up:' in res['home pulley open']['texts'], res['home pulley open']['texts'][:4])
 # V110SEARCH: HOME's search opens the type alone: BACK goes back to HOME's list, as it was
-check('HOME search: BACK from it goes back to the search', 'Search: PULLEY' in res['home pulley back']['texts'] and 'Connected Particles: Pulley' in res['home pulley back']['texts'], res['home pulley back']['texts'][:3])
+check('HOME search: BACK from it goes back to the search', 'Search: PULLEY' in res['home pulley back']['texts'] and 'Connected Particles: Pulley  Question' in res['home pulley back']['texts'], res['home pulley back']['texts'][:3])
 check('accuracy: 3 s.f. (b=20.6, not 20.62...)', 'b=20.6' in '\n'.join(res['tri']['texts']) and 'b=20.62' not in '\n'.join(res['tri']['texts']))
 check('result: a tall row that partly fits is drawn cut', any(t.startswith('(c)') for t in res['cond page']['texts']), res['cond page']['texts'])
 check('projectile: U and Across both: says so', any('Too Many' in t for t in res['proj both']['texts']), res['proj both']['texts'][:3])

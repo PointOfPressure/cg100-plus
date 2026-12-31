@@ -216,6 +216,7 @@ Keys from HOME as the zero-knowledge student types them: HOME, OK (Calculate), S
    for every pair of events on six outcomes it is line 1, and A inside B gives P(A) / P(B).
 Prints 'passed N of M'."""
 import functools, math, os, random, re, statistics, subprocess, sys
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from itertools import combinations, product
@@ -253,7 +254,7 @@ def run(keys, vanilla=False, maths=False):
             out.append((int(m.group(1)), int(m.group(2)), t))
     return out
 
-rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x == 44 and y >= 72]   # the search list
+rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x == SL.X and y >= SL.Y0]   # the search list
 def said(d):
     """the texts; a message's line too long for its panel goes on in the next (V110AUDITUI): put together again
     where that makes a line this suite knows"""
@@ -397,9 +398,9 @@ LIST = [
     # Jun22 Q16(b)(i), (c): the question's words; dtable() (a distribution's table) one row down, rth(), cpdf() kept; since
     # Jun24 Q18's row, dtable() is fourth and leastn() on PROBABILIT's second page (PGDOWN, checked in 16)
     # crif1: on our tree Casio's Probability rows come next for these words (main: Binomial Probability first)
-    ('PROBABILIT', PCNT, 'first'), ('PROBABILIT', 'Binomial Probability', 'fourth'), ('PROBABILIT', 'ChiPD(,)  \xe6V\xe5\xc2 Probability Density', 'listed'),
+    ('PROBABILIT', PCNT, 'first'), ('PROBABILIT', 'BinomialPD(,)  Binomial Probability', 'fourth'), ('PROBABILIT', 'ChiPD(,)  \xe6V\xe5\xc2 Probability Density', 'listed'),
     ('PROBABILIT', LEASTN, 'not listed'), ('CHOSEN', PCNT, 'first'), ('TOTAL', PCNT, 'first'),
-    ('RANDOM', PCNT, 'first'), ('RANDOM', 'Ran#  Random Number (0 to 1)', 'second'), ('RANDOM', 'Random Integer (n to m)', 'listed'),
+    ('RANDOM', PCNT, 'first'), ('RANDOM', 'Ran#  Random Number (0 to 1)', 'second'), ('RANDOM', 'RanInt#(,)  Random Integer (n to m)', 'listed'),
     ('TABLE', PCNT, 'first'), ('TABLE', DTABLE, 'second'), ('COUNTS', PCNT, 'first'),
     # Jun23 Q13: the question's phrases (typed whole or as one word); LEAST keeps leastn() (a different task) first; ONE, ON as before
     ('ATLEAST', ALO, 'first'), ('SAME', ALO, 'first'), ('TYPE', ALO, 'first'), ('SAMETYPE', ALO, 'first'),
@@ -453,7 +454,7 @@ LIST = [
     # Jun25 Q13: the question's word lists the Correlation row (CORRELATION, PMCC above); "scatter" is only inside a key word,
     # so SC, SCA keep vangle() first. The other words of the question (Paper 1/2 routes) never list it, and keep their command
     ('SCATTER', PMCC, 'first'), ('SCAT', PMCC, 'first'), ('SCATT', PMCC, 'first'), ('SC', DTABLE, 'first'),   # crif1: our main's SC page is dtable() alone
-    ('SC', PMCC, 'not listed'), ('SCA', PMCC, 'first'), ('SCA', VANGLE, 'not listed'), ('DIAGRAM', PMCC, 'not listed'),   # crif1: SCA lists nothing else on our main (no vangle() keys there)
+    ('SC', PMCC, 'not listed'), ('SCA', PMCC, 'first'), ('SCA', VANGLE, 'sixth'), ('DIAGRAM', PMCC, 'not listed'),   # crif1: SCA lists nothing else on our main (vangle() last on the page: V210BIGSEARCH's sixth row)
     ('POSITIVE', PMCC, 'not listed'), ('NEGATIVE', PMCC, 'not listed'), ('NEGATIVE', 'rth()  r-th Success on Trial n', 'first'),
     ('PRODUCT', PMCC, 'not listed'), ('PRODUCT', 'diff()  dy/dx: Differentiate', 'first'), ('MOMENT', PMCC, 'not listed'),   # crif1: our main's PRODUCT page
     ('COEFFICIEN', PMCC, 'not listed'), ('COEFFICIEN', BINTERM, 'first'),
@@ -465,7 +466,7 @@ LIST = [
     ('BATCH', BINOM, 'first'), ('BATCHES', BINOM, 'first'), ('BINOMIAL', BINOM, 'second'), ('ATLEAST', BINOM, 'second'),
     ('INDEPENDE', BINOM, 'not listed'), ('N', 'nproof()  Proof: Odd, Even', 'listed'), ('N', BINOM, 'not listed'),   # crif1: our main's N page
     ('NO', 'Norm()  Vector Norm', 'listed'), ('NO', BINOM, 'not listed'), ('AT', 'statpts()  Stationary Points', 'listed'),   # crif1: our main's NO page
-    ('AT', BINOM, 'not listed'), ('BA', 'Binomial Probability', 'first'), ('BA', 'Hypergeometric Probability', 'listed'),   # crif1: our main's BA page
+    ('AT', BINOM, 'not listed'), ('BA', 'BinomialPD(,)  Binomial Probability', 'first'), ('BA', 'Hypergeometric Probability', 'listed'),   # crif1: our main's BA page
     # Jun19 Q13(c)(i): "on each of the 5 days" lists the Independent events row first. "each" is only inside a key word, so EA
     # keeps its Paper 1/2 commands (parea() first, linmodel() still on page 1) and E expand() first; ATLEAST never lists
     # it; EVERY (Jun22 Q15's "every 100th adult": sampling), CONSECUTIV (Paper 1/2's integers, terms), DAYS never list it
@@ -828,10 +829,11 @@ for w, row, how in LIST:
     elif how == 'second': ok = r[1:2] == [row]
     elif how == 'third': ok = r[2:3] == [row]
     elif how == 'fourth': ok = r[3:4] == [row]
+    elif how == 'sixth': ok = r[5:6] == [row]
     elif how == 'listed': ok = row in r
     elif how == 'not listed': ok = row not in r
     else: ok = row in r and (how not in r or r.index(row) < r.index(how))
-    check('search %s: %s %s' % (w[:10], row, how if how in ('first', 'second', 'third', 'fourth', 'listed', 'not listed') else 'above ' + how), ok, '-> %r' % r)
+    check('search %s: %s %s' % (w[:10], row, how if how in ('first', 'second', 'third', 'fourth', 'sixth', 'listed', 'not listed') else 'above ' + how), ok, '-> %r' % r)
 for (w, want), got in zip(POP, pops):
     check('search %s EXE: %s' % (w[:10], want[1]), all(l in got for l in want), '-> %r' % got)
 for (name, keys, want), got in zip(ROUTES, routes):
@@ -1409,7 +1411,7 @@ check('Jun24 Q18 the novice\'s keys: HOME CATALOG PROBABILIT, the row (row %d, u
       '-> %r %r' % (prob_rows, tot_home))
 check('TABLE (from Calculate), DOWN to the row by its text, EXE: the same lines', all(l in tot_table for l in (TOT1, TOT2, TOT3)),
       '-> %r %r' % (lists['TABLE'], tot_table))
-check('PROBABILIT PGDOWN: FPD() is still listed, one row further down (6th: the row is 3rd; crif1: our main\'s 3rd row)', prob_pg2[-1:] == ['FPD(,,)  F Probability Density'] and TOT1 in prob_pg2,
+check('PROBABILIT PGDOWN: FPD(), the page\'s last row (6th) before it, is still listed, one row up; the row too', prob_pg2[-2:-1] == ['FPD(,,)  F Probability Density'] and prob_rows[-1:] == ['FPD(,,)  F Probability Density'] and TOT1 in prob_pg2,
       '-> %r' % prob_pg2)
 check('+ off: PROBABILIT DOWN DOWN EXE draws no row or line', not any(n in t for t in off11 for n in (TOT1, TOT2, TOT3, 'Search')), '-> %r' % off11)
 # what the student writes, from the lines as the screen says them: the counts row (#44) with the table's cells as "all of
@@ -1899,7 +1901,7 @@ check('Jun19 Q10 the novice\'s keys: HOME CATALOG CORRELATIO lists %s first, EXE
       '-> %r %r' % (q10_rows, co_home))
 check('Jun19 Q10: the options\' words, HOME CATALOG STRONG and MODERATE, find nothing of maths (STRONG: Chemistry\'s strong acids, and a strong server in Computer Science\'s notes): the question\'s "correlation" is'
       ' the way in', 'No Match' in q10_opt['MODERATE'] and all(PMCC not in v for v in q10_opt.values())
-      and len(q10_opt['STRONG']) > 1 and all(r.endswith('  Chemistry') or r == 'Networks, Internet' for r in q10_opt['STRONG'][1:]), '-> %r' % q10_opt)
+      and len(q10_opt['STRONG']) > 1 and all(r.endswith('  Chemistry') or r == 'Networks, Internet  Computer Science' for r in q10_opt['STRONG'][1:5]), '-> %r' % q10_opt)
 q10_r = statistics.correlation([x for x, y in q10_pts], [y for x, y in q10_pts])
 q10_slope = statistics.linear_regression([x for x, y in q10_pts], [y for x, y in q10_pts]).slope
 q10_m2 = re.search(r'r>0: (\w+), r<0: (\w+)', ' '.join(co_home))

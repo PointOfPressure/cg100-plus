@@ -143,7 +143,7 @@ if __name__ == '__main__':
         for w, (rc, text, _, _) in zip(FORM_FIRST, sg[len(SEARCH):]):
             t = [x.strip() for x in text.split(' | ')]
             print(w, t[:9]) if C.VERB else None
-            check('8 %s: no typed command first' % w, len(t) > 2 and '(' not in t[1], t[:9])
+            check('8 %s: no typed command first' % w, len(t) > 2 and not re.match(r'[a-z]\w*\(', t[1]), t[:9])     # (Casio's own InvNormCD() is said in full in the large panel)
         # + off: Casio's own
         for name, k, yes, no in [('ANOVA is its table alone', LISTS + ANOVA + '$_____', ['75'], ['conclusion', 'Reject']),
                                  ('Input Descriptions as it was', '47;8;$' + DESC, [], ['the list with the values']),

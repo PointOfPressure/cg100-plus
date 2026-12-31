@@ -1647,7 +1647,7 @@ static os_next_t cg_page(int page, int item)
             names[n] = choice_name(item, v, l->names[v]);
             val[n++] = (uint8_t)v;
         }
-        int p = popup_choose_at(l->title, names, n, cur, draw_cg);        /* V200UX: on the current one: OK OK to look changes nothing */
+        int p = popup_choose_own(l->title, names, n, cur, cur, draw_cg);        /* V200UX: on the current one: OK OK to look changes nothing */
         if(p < 0) continue;
         int v = val[p];
         /* Your Own: the file is looked at first; not right, it says so and nothing changes */

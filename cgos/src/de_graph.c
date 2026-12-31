@@ -626,7 +626,7 @@ static void tools(void)
         if(i == OTHER && de_view && de_sys.kind == DE_SECOND) it[n].label = "Against x";
         ids[n++] = i;
     }
-    while((sel = popup_list("Tools", it, n, sel, behind)) >= 0) {
+    while((sel = popup_list_own("Tools", it, n, sel, behind)) >= 0) {
         int t = ids[sel];
         if(t == OTHER) { if(de_ncv || !de_view) de_view = !de_view; else popup_message("Pick a starting", "point first", behind); return; }
         if(t == EXACT) { de_exact(cur, true, behind); full = true; return; }

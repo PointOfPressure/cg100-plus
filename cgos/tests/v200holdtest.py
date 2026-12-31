@@ -153,6 +153,8 @@ with ThreadPoolExecutor(8) as ex:
 
 # 4. costs ------------------------------------------------------------------------------------------------
 STEP, SCROLL, NEW = 150000, 250000, 85000
+# (V210BIGSEARCH: the large panel's page is six rows, not five, each an eighth wider: a page costs a quarter more at most, and a step in it no more than before)
+large = lambda name: 1.25 if name in ('question', 'home-search', 'calc-search') else 1
 for name, app, pre in [('question', 'os', QUEST + ' EXE'), ('home-search', 'os', 'CATALOG'), ('calc-search', 'calc', 'SHIFT CATALOG'),
                        ('catalog', 'calc', 'CATALOG'), ('catalog-all', 'calc', 'CATALOG UP OK')]:
     for look, env in LOOKS[:5]:
@@ -160,16 +162,18 @@ for name, app, pre in [('question', 'os', QUEST + ' EXE'), ('home-search', 'os',
         # the same keys again 10,000 (its words are longer)
         n, walk_, lang = len(pre.split()) + 1, ' DOWN DOWN DOWN DOWN DOWN DOWN DOWN PGDOWN PGDOWN PGUP PGUP', 'SIM_LANG' in env
         c = [int(l.split()[2]) for l in run(app, pre + walk_ * (1 + lang) + ' HOME', dict(env, SIM_COST='1'))[1] if l.startswith('COST ')][n:n + 11 * (1 + lang)]
-        most = SCROLL + (NEW if lang else 0)
-        check('cost-%s-%s' % (name, look), len(c) == 11 * (1 + lang) and 0 < max(c[:4]) <= STEP and max(c[4:11]) <= most and (not lang or max(c[11:]) <= SCROLL + 10000),
+        most = int((SCROLL + (NEW if lang else 0)) * large(name))
+        # (V210FINDIT: HOME's search begins with rows of words, long in French and Spanish, where Casio's signs were: still under what the first pass may cost)
+        again = int((SCROLL + (45000 if name == 'home-search' else 10000)) * large(name))
+        check('cost-%s-%s' % (name, look), len(c) == 11 * (1 + lang) and 0 < max(c[:4]) <= STEP and max(c[4:11]) <= most and (not lang or max(c[11:]) <= again),
               'inside the window %d (at most %d), scrolling %d (at most %d), again %d' % (max(c[:4] or [0]), STEP, max(c[4:11] or [0]), most, max(c[11:] or [0])))
 
 # ... and what a theme's own colours cost on top (SIM_COST leaves them out): 1,400,000 and 1,900,000 before
 for look, env in LOOKS:
     if 'SIM_THEME' not in env: continue
     c = [int(l.split()[1]) for l in run('os', QUEST + ' EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN PGDOWN PGDOWN', dict(env, SIM_PANELCOST='1'))[1] if l.startswith('PANEL ')][-9:]
-    check('cost-theme-%s' % look, len(c) == 9 and 0 < max(c[:4]) <= 800000 and max(c[4:]) <= 900000,
-          'inside the window %d (at most 800000), scrolling %d (at most 900000)' % (max(c[:4] or [0]), max(c[4:] or [0])))
+    check('cost-theme-%s' % look, len(c) == 9 and 0 < max(c[:4]) <= 800000 and max(c[4:]) <= 1125000,
+          'inside the window %d (at most 800000), scrolling %d (at most 1125000: six rows)' % (max(c[:4] or [0]), max(c[4:] or [0])))
 
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
