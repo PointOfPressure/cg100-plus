@@ -72,7 +72,8 @@ part CGFORMS.CGP that every installation has. An engine doesn't draw. It keeps i
 - a **form** (`fv_form_t`): a few functions that read the engine's own rows, and solve quietly. One for the engine, not one for each form.
 
 Solve a Question's types have it (`x_eqx_view.inc` is the engine's side, `x_look.c` and `x_flook.c` the looks), and so do the Formula Solver's Mechanics
-(`x_formula_view.inc`, `x_xlook.c`). A type without a look is drawn as it always was.
+(`x_formula_view.inc`, `x_xlook.c`). A type without a look is drawn as it always was; `LOOK_TYPE` and `LOOK_FORMULA` in `x_look.h` say which have one, so
+that the others don't open the view's part.
 
 **What it does by itself**, once a form has a look: words first and the letter small beside them; the sentence about the lit row over the tabs; "finds it",
 "smooth", "needed" in the rows and "Still needed: mass" when Execute can't yet; a direction in words beside its value, turned with LEFT and RIGHT; the

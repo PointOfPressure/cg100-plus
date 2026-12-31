@@ -206,7 +206,7 @@ if want('AC'):
     def ac(i):
         d = tmp('ac%02d' % i)
         # (a loaded state has the key scanner and the clock as after the OS's start, until CG100+ starts again: past the next check's)
-        return drv(places[i], 'wait=%d hold=AC:%d ' % (3000 + 53 * i, 900 if i % 3 else 1500) + TO_LOG(d))
+        return drv(places[i], 'wait=%d hold=AC:%d ' % (3000 + 56 * i, 900 if i % 3 else 1500) + TO_LOG(d))
     r = list(ex.map(ac, range(PLACES)))
     seen = []
     for i in range(PLACES):

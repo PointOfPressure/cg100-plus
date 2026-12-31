@@ -14,7 +14,9 @@
 - An answer with e to a long power is tall, so only three or four answers are on the screen.
 - A row says "gmu" if you type a small u where you meant μ.
 - In Spanish a projectile's answers have no drawing: "sobre la horizontal" needs the whole width. In all other languages it is there.
-- With one value in Projectile, "finds it" can come late: that is the heaviest thing a form works out (110 ms on the PC, seconds on the calculator). It is worked out behind the screen and any key ends it, so typing doesn't wait.
+- With one value typed, "finds it" can come late: 1.2 s on the emulated calculator in Constant Acceleration, longer in Projectile. It is worked out behind the screen and any key ends it, so typing doesn't wait.
+- Opening a Mechanics form takes 47 ms longer than before (212 instead of 165).
+- A row that has to be typed even when it is nothing: "B before" in a Further collision wants its 0 (it says so). The old form took it as 0.
 - Smooth letters outside forms, the switch per place and LaTeX typing are v210fonts-private's, as you said on 31 Dec.
 
 ![before and after](../shots/v210formlook/forms.png)
@@ -60,13 +62,24 @@ A sweep over all 36 Mechanics types of Solve a Question, up to 400 partly filled
 
 ## Speed and memory
 
-| | before → after (PC instructions, about 118 M a second on the calculator) |
-|---|---|
-| DOWN | +0.2 to 0.43 M: 2 to 4 ms more |
-| a digit | +0.23 to 0.46 M: 2 to 4 ms more |
-| opening, EXE | the first picture about the same; then the working out behind it, which any key ends |
+Milliseconds on the emulated calculator (`v103perfemu.py 'Question solver'`, Constant Acceleration), from the key to the last change on the screen that isn't the cursor or the working out behind it:
 
-These are counted on the PC, not timed on a calculator. The limit was 10 ms a key. 200 openings leave nothing behind (`same`). Setting letters close cost a third of what it did at first: the two sizes pushed each other out of the store.
+| key | before | after |
+|---|---|---|
+| DOWN in the form | 9 | 14 |
+| a digit | 10 | 15 |
+| EXE after a value | 10 | 18 |
+| to the answer | 241 | 37 |
+| DOWN in the answer | 14 | 11 |
+| back to the form | 11 | 18 |
+| opening a form from the list | 165 | 212 |
+
+- The limit was 10 ms a key. Every key keeps to it; **opening doesn't: 47 ms more**, because the form view is a part of its own that is read and unpacked first. Forms without the new look don't pay for it.
+- My first numbers here were wrong. I had counted instructions on the PC, where the drawing's decimals cost nothing; on the calculator a DOWN took 41 ms. The drawing now counts in whole numbers.
+- After a value, what it will find is worked out behind the screen: up to 1.2 s with one value in Constant Acceleration, and any key ends it.
+- Letters are drawn faster everywhere than on main (a search list 2% less work, counted on the PC).
+- Memory: the forms' words and drawings lie in the form view's part, not in the solver's, so what isn't a Mechanics form has what it had. Further Maths' Mechanics in a dark theme are the tightest: about 250 KB free with a collision worked out, on main 300. In that place saving what you typed could fail for want of 64 KB; it asks for 2 KB now.
+- Leaving a form gives back all its memory, and 200 openings leave nothing behind (`same`).
 
 ## The student's day
 
@@ -84,6 +97,9 @@ About 32 questions, from HOME, by what the screen says: AS 2025; A-level Paper 2
 
 - New: `v210formlooktest`, 5,435 checks (0 need the OS image). In run.sh's lists, baseline.txt, public.txt and groups.
 - Old suites that count DOWNs run with `SIM_ROWS=1` (the rows in the engine's order), so no case was dropped.
+- The first `--touched` run was red. Mended in the forms: a key's cost, the memory in Further forms, Casio's apps opening late, and Edexcel's "how to sketch a graph", which I had switched off for an empty form.
+- Changed because the screen changed on purpose: `critcalcfixtest`, `edxsearchtest`, `gcseboardtest` ("Radius=" on AQA too), `gcsestattest` (EXE for the Working), `opt1test`, `perf2test`, `pfix1test`, `roundhalftest`, `ux9test`, `v110auditmathstest`, `v200animtest`, `v200animalltest` (a form's drawing changes at once), `v200fmoptstest`. No case was dropped.
+- `latetest` took elog.c's last keys (bytes) for an address. It now knows them by name.
 - Constant Acceleration takes 19 keys in `v200uxtasktest`, it was 18: the Working is one EXE behind the answer.
 - `lettertest`: 10 screens recorded again, all of moved forms.
 - `v210bigsearchtest`'s cost was recorded again: a list has grey words now.
