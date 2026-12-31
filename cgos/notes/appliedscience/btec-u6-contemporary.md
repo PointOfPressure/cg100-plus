@@ -59,3 +59,42 @@ Energy storage, interconnectors, demand management and a varied generation mix c
 + Explain the chain from nutrient pollution to reduced dissolved oxygen.
 + Evaluate energy technologies using lifecycle impacts and more than one stakeholder.
 + Separate observed climate evidence from model projections and assumptions.
+
+
+## Health for all: inequalities, prevention and emerging medicine
+
+Health is influenced by biology, behaviour and wider social conditions. Health inequalities are systematic, avoidable differences in health between groups. They can be linked to income, education, employment, housing, disability, age, geography, discrimination, environment and access to healthcare. People in deprived areas may experience greater exposure to pollution or unhealthy food environments and may have less access to prevention, diagnosis and treatment. Avoid treating inequality as simply an individual's lifestyle choice.
+
+**Healthy behaviours** include balanced nutrition, physical activity, sleep, vaccination, safer sex, not smoking, limiting alcohol and seeking appropriate screening or medical advice. **Harmful behaviours** can include smoking, excessive alcohol, drug misuse, inactivity, poor diet and unsafe sexual behaviour. Behaviour is shaped by advertising, stress, affordability, culture, education and the built environment as well as personal decisions. Public-health interventions may combine education, accessible services, regulation and changes to environments.
+
+**Vaccination** exposes the immune system to an antigen or instructions for producing an antigen so that immune memory can develop without the person experiencing the full disease. Vaccination reduces an individual's risk of severe illness and can reduce transmission, helping protect people who cannot be vaccinated or respond poorly. Effectiveness varies by vaccine, pathogen, time since vaccination and population. Explain herd protection carefully: it depends on transmission, vaccine effectiveness and coverage, and does not mean every vaccinated person is completely protected.
+
+A **pandemic** is an epidemic that spreads across countries or continents. International travel, population movement, animal-to-human transmission, pathogen evolution and uneven healthcare capacity can affect spread and impact. Responses include surveillance, testing, vaccination, infection prevention, clear risk communication, treatment, international cooperation and proportionate public-health measures. Consider both disease burden and wider social, educational and economic consequences.
+
+### Stem cells and regenerative medicine
+
+Stem cells can self-renew and differentiate into specialised cell types. Embryonic stem cells are pluripotent and can form many body cell types; adult stem cells are usually more restricted to particular tissues; induced pluripotent stem cells are adult cells reprogrammed to a pluripotent-like state. Regenerative medicine aims to repair or replace damaged cells, tissues or organs. Potential applications include blood disorders, burns, retinal damage and tissue repair, but many proposed treatments remain experimental.
+
+Potential benefits include replacing cells lost through injury or disease and reducing reliance on donor organs. Limitations include immune rejection, infection, uncontrolled cell growth or tumour formation, difficulty producing the correct mature cell type, delivery and integration challenges, cost and unequal access. Embryonic stem-cell research raises ethical questions about embryo use; all approaches require robust evidence, regulation, consent and long-term follow-up. Distinguish established treatments, such as some blood stem-cell transplants, from experimental claims marketed directly to patients.
+
+### Genetic modification and health
+
+Genetic modification changes an organism's genetic material using biotechnology. In medicine, genetic engineering can be used to produce therapeutic proteins such as human insulin, develop vaccines, investigate disease mechanisms and support gene-based treatments. Gene therapy aims to add, replace, silence or edit genetic material in a patient's cells to treat disease. Delivery, off-target changes, immune responses, durability, cost and access are important limitations. Somatic-cell interventions affect the treated person; changes to embryos or germline cells could be inherited and raise much greater ethical and regulatory concerns.
+
+For food and agriculture, assess the specific modified organism and trait, evidence of safety, possible ecological effects, gene flow, resistance, biodiversity, labelling, ownership and public acceptance. Avoid treating all genetic modification as having identical benefits or risks.
+
+## Medical treatments and assistive technologies
+
+**Proton beam therapy** is a form of radiotherapy using high-energy protons. Protons can be designed to release much of their energy near a selected depth (the Bragg peak), potentially reducing radiation dose beyond the target compared with some conventional photon treatments. This can be valuable for selected tumours near sensitive tissues and in some children. It is not suitable or superior for every cancer: treatment choice depends on tumour type, location, evidence, availability, cost and individual circumstances.
+
+**Stem-cell therapy** uses stem cells to replace or support damaged cells or tissues. Haematopoietic stem-cell transplants are an established treatment for some blood cancers and disorders. Other uses, including many advertised injections for joint, neurological or cosmetic conditions, may lack reliable evidence and can carry serious risks. Check whether a treatment is approved for the specific condition and delivered by a properly regulated service.
+
+**Genetic engineering** can produce medicines, for example genetically engineered microorganisms can manufacture human insulin and other therapeutic proteins. Gene therapies may deliver a working gene or use gene editing to address a genetic cause. Benefits must be weighed against delivery challenges, immune reactions, unintended changes, durability, monitoring, high cost and access.
+
+**Prosthetics** replace or support a missing body part. They range from passive devices to powered or myoelectric limbs controlled using electrical signals from muscles. Benefits include mobility, function, independence and quality of life. Limitations include fit, comfort, maintenance, training, durability, cost, access and the need for replacement as a user grows or their needs change. Prostheses do not restore every function and should be designed with the user's needs and preferences.
+
+## Carbon neutrality and biofuels
+
+Biofuels are fuels made from recently living biological material, such as crops, waste oils, food waste, manure or forestry residues. Examples include bioethanol, biodiesel and biogas. They can be used for transport, heating or electricity, and some can use existing fuel infrastructure. Biogas is produced when microorganisms break down organic matter anaerobically; it contains methane that can be used as a fuel after suitable treatment.
+
+Biofuels are sometimes described as potentially carbon-neutral because the plants used as feedstock absorbed carbon dioxide while growing. This does not make every biofuel automatically carbon-neutral. Assess the full lifecycle: cultivation, fertiliser, land-use change, processing energy, transport, combustion, waste and any methane leakage. Clearing forests or peatland for fuel crops can release large carbon stores and reduce biodiversity. Crops may compete with food production, land and water; waste-based fuels can reduce some of these pressures but supplies are limited. Compare emissions per unit of useful energy and identify the assumptions behind any carbon-neutral claim.
