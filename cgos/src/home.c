@@ -14,7 +14,7 @@
    - page up selects the first visible app, or if already there the page
      before; page down the same with the last visible app;
    - an app's badge key (1-9, A-L) opens it directly (+ on: 0 opens Solve a Question, V101FIX).
-   CG100+ adds Calculate's search on CATALOG (+ on; calc_search, calc.c).
+   CG100+ adds Calculate's search on CATALOG and as the cell Search (+ on; calc_search, calc.c).
    CG100+ adds the other add-ins in storage as cells after E-CON5, the way
    Casio's HOME shows add-ins on models that have them: the add-in's own
    icon (its top 44 rows), its name below in the narrow font. Opening one
@@ -44,7 +44,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern bopti_image_t img_home_u0, img_home_u1, img_home_u2, img_home_sel, img_home_lit, img_statusbar_home, img_home_solve, img_home_link, img_home_cas, img_home_notes, img_home_subj;
+extern bopti_image_t img_home_u0, img_home_u1, img_home_u2, img_home_sel, img_home_lit, img_statusbar_home, img_home_solve, img_home_link, img_home_cas, img_home_notes, img_home_search, img_home_subj;
 #include "x_eqx.h"
 #include "subject.h"
 #include "notes.h"        /* V210NOTES */
@@ -92,7 +92,12 @@ static int app_place(int a)
     while(p < APPS - 1 && place_app(p) != a) p++;
     return p;
 }
-/* V200SUBJ: + on, the subjects that are taken and have screens of their own (subject.h), after Casio's apps, in the list's order */
+/* V210SEARCHICON: + on, Search straight after Casio's apps, in front of the subjects: what CATALOG opens. No badge: the letters go on behind it as if
+   it weren't there. Always there, unless System > CG100+ > Search on HOME is Off */
+#define SEARCH_CELL (-5)
+static int search_n(void) { return os_extras && !set_v[SI_SEARCHHOME] ? 1 : 0; }
+#define SEARCH_AT (solve_n() + APPS)
+/* V200SUBJ: + on, the subjects that are taken and have screens of their own (subject.h), after Casio's apps and Search, in the list's order */
 #define SUBJ_CELL (-16)                 /* + the subject */
 static uint8_t taken[NSJ];
 static int ntaken;
@@ -124,7 +129,9 @@ static int cell_item(int c)
     if(solve_n() && c == SOLVE_AT) return SOLVE_CELL;
     if(solve_n() && c > SOLVE_AT) c--;
     if(c < APPS) return place_app(c);
-    if((c -= APPS) < ntaken) return SUBJ_CELL + taken[c];
+    c -= APPS;
+    if(search_n() && c-- == 0) return SEARCH_CELL;
+    if(c < ntaken) return SUBJ_CELL + taken[c];
     if(cas_n() && c == ntaken) return CAS_CELL;
     c -= cas_n();
     if(os_extras && c == ntaken) return LINK_CELL;
@@ -138,10 +145,10 @@ static int app_cell(int a)
 #define IS_SUBJ(it) ((it) <= SUBJ_CELL + NSJ - 1)
 static int subj_cell(int s)             /* -1: it has none */
 {
-    for(int i = 0; i < ntaken; i++) if(taken[i] == s) return solve_n() + APPS + i;
+    for(int i = 0; i < ntaken; i++) if(taken[i] == s) return SEARCH_AT + search_n() + i;
     return -1;
 }
-#define CELLS (APPS + ntaken + cas_n() + os_extras + nadd + solve_n() + notes_n)
+#define CELLS (APPS + search_n() + ntaken + cas_n() + os_extras + nadd + solve_n() + notes_n)
 static int cells_n(void) { return CELLS; }
 #define TOTAL_ROWS ((CELLS + COLS - 1) / COLS)
 #define MAX_SCROLL (TOTAL_ROWS - ROWS)
@@ -179,13 +186,18 @@ static void cell_text(int x, int y, bool selected, char const *t)
     os_text_raw(x + (CELL_W - w) / 2, y + 45, OSF_NARROW, selected ? OS_WHITE : OS_BLACK, t);
 }
 
+/* V210SEARCHICON: "Further Maths" is a little wider than a cell: the cells beside it leave the edges of the names' rows alone, or a move cut its F */
+#define NAME_Y 44
+static void name_blank(int x, int y) { os_fill(x + 3, y + NAME_Y, x + CELL_W - 4, y + CELL_H - 1, OS_WHITE); }
+
 /* V200KINFIX: its icon (tools/mklink.py), drawn as Casio's: assets/home_link.png, unselected over selected */
 static void draw_own(int x, int y, bool selected, bopti_image_t const *img, char const *name)
 {
     assets_unpack_rest();
-    if(selected) dsubimage(x, y, img, 0, CELL_H, CELL_W, CELL_H, DIMAGE_NONE);
+    name_blank(x, y);
+    if(selected) dsubimage(x, y, img, 0, CELL_H, CELL_W, NAME_Y, DIMAGE_NONE);
     else {      /* (speed: the picture is only here, the rest is the page) */
-        os_fill(x, y, x + CELL_W - 1, y + CELL_H - 1, OS_WHITE);
+        os_fill(x, y, x + CELL_W - 1, y + NAME_Y - 1, OS_WHITE);
         dsubimage(x + 14, y + 8, img, 14, 8, 64, 32, DIMAGE_NONE);
     }
     if(selected) lit_tile(x, y);
@@ -194,6 +206,7 @@ static void draw_own(int x, int y, bool selected, bopti_image_t const *img, char
 static void draw_link(int x, int y, bool selected) { draw_own(x, y, selected, &img_home_link, "Link"); }
 static void draw_cas(int x, int y, bool selected) { draw_own(x, y, selected, &img_home_cas, "CAS"); }     /* tools/mkcas.py */
 static void draw_notes(int x, int y, bool selected) { draw_own(x, y, selected, &img_home_notes, "Notes"); }     /* tools/mknotes.py */
+static void draw_search(int x, int y, bool selected) { draw_own(x, y, selected, &img_home_search, TR("Search")); }     /* tools/mksearch.py */
 
 /* V200SUBJ: assets/home_subj.png (tools/mksubjects.py): a column for each subject with a cell, in the list's order */
 static void draw_subject(int s, int x, int y, bool selected)
@@ -201,9 +214,10 @@ static void draw_subject(int s, int x, int y, bool selected)
     int c = 0;
     for(int i = 0; i < s; i++) c += subjects[i].cell != NULL;
     assets_unpack_img(&img_home_subj);
-    if(selected) dsubimage(x, y, &img_home_subj, CELL_W * c, CELL_H, CELL_W, CELL_H, DIMAGE_NONE);
+    name_blank(x, y);
+    if(selected) dsubimage(x, y, &img_home_subj, CELL_W * c, CELL_H, CELL_W, NAME_Y, DIMAGE_NONE);
     else {
-        os_fill(x, y, x + CELL_W - 1, y + CELL_H - 1, OS_WHITE);
+        os_fill(x, y, x + CELL_W - 1, y + NAME_Y - 1, OS_WHITE);
         dsubimage(x + 14, y + 6, &img_home_subj, CELL_W * c + 14, 6, 64, 36, DIMAGE_NONE);
     }
     if(selected) lit_tile(x, y);
@@ -234,13 +248,16 @@ int home_app_key(int a) { return badge_keys[app_place(a)]; }        /* V210SHOW:
 
 /* V201HOMEKEYS (Sayer, 26 Dec: "the letters only go up to L"): + on, the letters go on in CG100+'s own cells after Casio's (the
    subjects, CAS, Link) and the add-ins, by place: ALPHA and the letter opens one (M is on the 7, which opens place 7 without it).
-   An add-in's own picture gets no badge */
+   An add-in's own picture gets no badge, and Search takes no letter */
 static uint8_t const letter_keys[26] = { K_XTT, K_FRAC, K_SQRT, K_POW, K_SQUARE, K_EXP, K_COMMA, K_SIN, K_COS, K_TAN, K_LPAR, K_RPAR,
     K_7, K_8, K_9, K_4, K_5, K_6, K_MUL, K_DIV, K_1, K_2, K_3, K_PLUS, K_MINUS, K_0 };
 static int letter_cell(int k)           /* the cell after Casio's that ALPHA and this key open; -1: none */
 {
     for(int l = 0; l < 26; l++)
-        if(letter_keys[l] == k) return 9 + l >= APPS && 9 + l + solve_n() < CELLS ? 9 + l + solve_n() : -1;
+        if(letter_keys[l] == k) {
+            int const c = 9 + l + solve_n() + search_n();
+            return 9 + l >= APPS && c < CELLS ? c : -1;
+        }
     return -1;
 }
 /* cell c's badge, drawn as Casio's are (measured: a 12 x 13 box at 72, 7, its corners rounded, a letter of 7 x 9 in it) */
@@ -262,7 +279,7 @@ static void draw_letter(int c, int x, int y, bool selected)
         { 0x33, 0x33, 0x33, 0x1e, 0x1e, 0x0c, 0x0c, 0x0c, 0x0c },   /* Y */
         { 0x3f, 0x3f, 0x03, 0x06, 0x0c, 0x18, 0x30, 0x3f, 0x3f },   /* Z */
     };
-    int l = c - solve_n() - 9;
+    int l = c - solve_n() - search_n() - 9;
     if(l < 11 || l > 25) return;
     int bg = selected ? OS_WHITE : OS_BLACK, fg = selected ? OS_BLACK : OS_WHITE;
     /* a row's solid pixels, and the grey one at each end that is not a whole one (r 2 and 10: at the right end only) */
@@ -382,10 +399,11 @@ static void draw_item(int i, int x, int y)
     else if(it == LINK_CELL) draw_link(x, y, i == sel);
     else if(it == CAS_CELL) draw_cas(x, y, i == sel);
     else if(it == NOTES_CELL) draw_notes(x, y, i == sel);
+    else if(it == SEARCH_CELL) draw_search(x, y, i == sel);
     else if(IS_SUBJ(it)) draw_subject(it - SUBJ_CELL, x, y, i == sel);
     else if(it >= APP_COUNT) draw_addin(it - APP_COUNT, x, y, i == sel);
     else draw_cell(it, x, y, i == sel);
-    if(it < 0 && it != SOLVE_CELL) draw_letter(i, x, y, i == sel);
+    if(it < 0 && it != SOLVE_CELL && it != SEARCH_CELL) draw_letter(i, x, y, i == sel);
 }
 
 static void draw_screen(void)
@@ -398,12 +416,6 @@ static void draw_screen(void)
     draw_country_badge();
     if(os_full_screen)
         dsubimage(FR_X + at_mid_x(130), FR_Y, &img_statusbar_home, 130, 0, 124, 23, DIMAGE_NONE);
-
-    /* V210FINDIT: until something has been opened from the search three times: which key it is, where the subjects' pages say it */
-    if(search_new()) {
-        char const *h = "[CATALOG]: Search";
-        os_text(FR_X + at_right(376) - os_text_width(OSF_MENU, h), FR_Y + 3, OSF_MENU, OS_WHITE, h);
-    }
 
     /* (V220TOPBAR: nothing under the bar here: the page goes a whole row at a time, so what lay under it only jumped. Sayer, 29 Dec) */
     for(int i = scroll * COLS; i < CELLS && i < (scroll + ROWS) * COLS; i++) {
@@ -485,8 +497,8 @@ int home_open_app(int a)
 /* V200SNAP: which tile is lit and how far the page has scrolled, kept over a long off (keepscr.c) */
 int home_place(void) { return scroll << 8 | sel; }
 void home_place_set(int p) { taken_update(false); if((p & 255) >= CELLS) taken_update(true); if((p & 255) < CELLS && p >> 8 < TOTAL_ROWS) { sel = p & 255; scroll = p >> 8; } }
-/* V200UX: Question put on HOME or taken off it (System > CG100+, the tour): the lit cell stays the one it was */
-static int8_t had = -1;
+/* V200UX: Question or Search put on HOME or taken off it (System > CG100+, the tour): the lit cell stays the one it was */
+static int8_t had = -1, had_search = -1;
 static void solve_moved(void)
 {
     int const now = solve_n();
@@ -495,6 +507,12 @@ static void solve_moved(void)
         else if(!now && sel > SOLVE_AT) sel--;
     }
     had = (int8_t)now;
+    int const s = search_n();
+    if(had_search >= 0 && s != had_search) {
+        if(s && sel >= SEARCH_AT) sel++;
+        else if(!s && sel > SEARCH_AT) sel--;
+    }
+    had_search = (int8_t)s;
 }
 void home_select(int app) { solve_moved(); if(app >= 0 && app < APP_COUNT) sel = app_cell(app); }
 
@@ -677,6 +695,7 @@ static int home_pick(void)
             else for(int l = 12; l < 26; l++) if(letter_keys[l] == k) k = K_ALPHA;
             if(k == K_ALPHA) { was = sel; continue; }
         }
+        if((k == K_OK || k == K_EXE) && cell_item(sel) == SEARCH_CELL) k = K_CATALOG;       /* V210SEARCHICON: its key */
         if((k == K_OK || k == K_EXE) && cell_item(sel) == LINK_CELL) {
             if(python_leave(draw_screen)) link_run(-1);
             link_watch(true);

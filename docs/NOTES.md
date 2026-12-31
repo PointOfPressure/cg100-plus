@@ -292,6 +292,19 @@ What stands before the first step line is always there. LEFT and RIGHT go throug
 
 Letters are capitals, A to Z; x is only for plot. A drawing can have steps, or sliders, or sliders and a clock.
 
+## The sheets of Formulae
+
+The boards' formula sheets (Database > Formulae: the booklets, Must Know, GCSE: Formulae, Large Data Set) are the same kind of page, drawn by the same code, and are written the same
+way: `cgos/sheets/*.md`. After a change run `python3 cgos/tools/mksheets.py`, which packs them into `src/sheets_packed.c`. What is different from a note:
+
+- They are in the core, not in a file of a subject: they open, and HOME's search finds them, with no notes installed. Edexcel's printed tables (`.tsv`) are not searched and go with the
+  page that shows them (`src/sheet_tables.h`).
+- They have no head and no `find:` lines. Where a sheet's text comes from stands in a comment at its top; `@ ocr`, `@ mei` and `@ all` as in a note.
+- A formula has a line of its own (`$$...$$`), what it holds for is the line under it, and the link that opens its screen is the last line of its part: `[Geometric Series](open:geometric)`.
+  The words after `open:` are in `mksheets.py` (OPENS), the screens in `src/dblearn.c` (`to[]`), in the same order. A formula, its line and its link stay on one screen.
+- The words are the board's. `tests/v210sheetstest.py` compares every line with the text that was checked against the documents (`tests/v210sheets_text.txt`); what is
+  meant to be different stands there with its reason.
+
 ## The files
 
 `cgos/tools/notes.py build DIR` packs the notes for the calculator, one file a subject, so that nobody carries a subject they don't take: CGNMATHS.CGP, CGNFURTH.CGP,

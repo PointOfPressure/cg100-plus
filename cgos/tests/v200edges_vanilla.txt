@@ -16,8 +16,8 @@ database 0 6e2c234e3a12c5b7
 consts 0 febad6158d4fcd49
 consts-list 0 15b538837e541bd5
 formulae 0 febad6158d4fcd49
-formulae-page 0 15b538837e541bd5
-formulae-know 0 8b716b1b23be08c7
+tables-pmcc 0 3ac7a238a8b041f1
+gcse-topics 0 4c5f0e32195792d3
 science-topics 0 d8ac7ee867d4bdb3
 science-list 0 d8ac7ee867d4bdb3
 science-form 0 d8ac7ee867d4bdb3

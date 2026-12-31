@@ -179,9 +179,16 @@ be open at once and call each other, for no part ever lies where another one is 
    cache written back, instruction cache dropped. Then the jump.
 3. It stays open. When memory runs short, parts that no call is in are closed, the one not used longest first. A part that another open one
    is being called from stays too. What has to be in one piece is looked for first (`make_hole`): the stretch of the heap that is free but for idle parts and
-   subjects' indexes, those not used longest; only what lies in it is closed. The indexes of the subjects' notes stay as the parts do, and go like them. After them go the kept screen behind popups, the animations' two pictures (no steps until HOME) and the scripts'
+   subjects' indexes, those not used longest; only what lies in it is closed. The indexes of the subjects' notes stay as the parts do, and go like them. After them go the kept screen behind popups, the animations' two pictures and the scripts'
    memory that Python left at HOME (`shut_one`; its Shell starts anew). And as a form holds what it calls, an app or a search that opens closes the
    longest unused parts first if a form of Further Maths, which needs three at once, would find too little (`trim`).
+   **The animations' pictures come back by themselves** (V210ANIMMEM): the next frame takes them again if that much is free, a quiet moment closes idle parts for
+   them (`anim_again`), but none that the last few keys used (`parts_key`, `mem_idle`). If a part was closed since the last key and is wanted again, two parts of
+   one picture are closing each other at every text: the screen's pictures go first then. The power-off's CRT borrows those same pictures (`anim_lend`,
+   `theme_lend`): nobody sees them while the panel goes black. More frames come from what is free or idle, up to 12, and never from a script; it plays on 2.
+   Where the heap has nothing at all (a form of Further Maths after a long use) the kept picture lies in the power-off's first picture until SHIFT
+   comes (`off_first_lend`), and the CRT draws in that one and in the app's own frame, whose picture is packed meanwhile (`frame_last`).
+   So nothing in memory may be taken "until HOME": who gives something back also says when it is asked for again.
    No block that long, but enough in all: the part gets several, for only its addresses have to follow one another (`scatter`; lib/cg100.cmake
    leaves a page of addresses free behind each part, for the end of the packed bytes).
    **What lies where** (V210PERF): the largest parts and all variables of parts from the heap's end down, the rest from its beginning up, so that what is

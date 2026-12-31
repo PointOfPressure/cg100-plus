@@ -119,7 +119,13 @@ void rt_code(int x, int y, uint16_t color, char const *s)
 }
 
 /* V210FORMLOOK: a word drawn for one of Casio's fonts, in smooth letters on the same base line */
-bool rt_all(void) { return os_extras && set_v[SI_SMOOTHALL] == 1 && PART_QUIET(rfn) && PART_QUIET(rfs); }
+bool rt_all(void)
+{
+    static uint32_t at;
+    if(!os_extras || set_v[SI_SMOOTHALL] != 1 || !PART_QUIET(rfn) || !PART_QUIET(rfs)) return false;
+    if(at != parts_keys()) { at = parts_keys(); PART_TOUCH(rfn); PART_TOUCH(rfs); }      /* V210ANIMMEM: in use */
+    return true;
+}
 static int all_base(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? RF_CASIO_BASE : f == OSF_NARROW ? 13 : 9; }
 int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw)
 {

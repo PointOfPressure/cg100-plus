@@ -15,19 +15,23 @@
    fits; and lines that begin with = are the steps of what is above them: their = stand under each other, as on paper */
 static int split_at(expr_t const *x, int width)
 {
-    int best = 0, plus = 0, depth = 0;
-    for(int i = 0; i < x->n; i++) {
+    int best = 0, plus = 0, depth = 0, n = 0, lo = 0, hi;
+    int16_t sign[64];                       /* the places it may go on at */
+    for(int i = 0; i < x->n && n < 64; i++) {
         item_t const *it = &x->it[i];
         if(it->kind == IT_NOTE && it->code == ND_INT) depth++;              /* (an integral stays whole up to its dx) */
         if(it->kind != IT_CHAR) continue;
         if(it->code == 'd' && i + 1 < x->n && x->it[i + 1].kind == IT_CHAR && depth) depth--;
         depth += m2_opens(it->code) - (it->code == ')');
         int const kind = m2_sign_kind(it->code);
-        if(i < 2 || depth > 0 || !kind) continue;
-        if(m2_x_of(x, i) > width) break;
-        if(kind == 2) best = i;
-        else plus = i;
+        if(i >= 2 && depth <= 0 && kind) sign[n++] = (int16_t)(kind == 2 ? i : -i);
     }
+    for(hi = n; lo < hi; ) {                /* how many of them fit (V210SHEETS: each look measures the whole formula) */
+        int const m = (lo + hi) / 2;
+        if(m2_x_of(x, sign[m] < 0 ? -sign[m] : sign[m]) > width) hi = m;
+        else lo = m + 1;
+    }
+    for(int i = 0; i < lo; i++) if(sign[i] > 0) best = sign[i]; else plus = -sign[i];
     return best && (!plus || m2_x_of(x, best) > width / 2) ? best : plus;
 }
 bool maths_rows(expr_t *x, int at, int len, int mark)
@@ -123,15 +127,33 @@ int stop_at(int y, int d)
     }
     return d < 0 ? v->y : v->y + v->h;
 }
-/* "4. Integrate:", and the formula is under it: they stay together */
+/* "4. Integrate:", and the formula is under it: they stay together. In a sheet (V210SHEETS) also the first line of words of a part: "Mean" */
 static bool says_next(int r)
 {
     vrow_t const *v = &vrows[r];
     if(!v->na || row_maths(r) || r + 1 >= nvrows || !row_maths(r + 1)) return false;
+    if(nt.sheet && v->kind == ML_TEXT) {
+        int q = r;
+        while(q && !vrows[q].first) q--;
+        if(!q || !row_maths(q - 1)) return true;
+    }
     atom_t const *a = &atoms[v->a0 + v->na - 1];
     int e = a->at + a->len;
     while(e > a->at && (nb[e - 1] == ' ' || nb[e - 1] == '*')) e--;
     return e > a->at && nb[e - 1] == ':';
+}
+/* V210SHEETS: row r of a sheet belongs to the formula above it: its condition ("for |r| < 1"), the row that opens its screen. Not what
+   says the next one ("Friction:") */
+static bool with_above(int r)
+{
+    int const k = vrows[r].kind;
+    if(!r || (k != ML_TEXT && k != ML_LINK) || !vrows[r].na) return false;
+    int const over = vrows[r - 1].kind;
+    if(k == ML_LINK) return over == ML_TEXT || over == ML_LINK || over == ML_MATH;
+    if(over == ML_LINK) return false;       /* (its link ends a part) */
+    int e = r;
+    while(e + 1 < nvrows && !vrows[e + 1].first) e++;
+    return !says_next(e) && (row_maths(r - 1) || with_above(r - 1) || (!vrows[r].first && vrows[r - 1].kind == k));
 }
 /* where the page that begins at scroll ends: what is only partly on it is on the next one. A heading goes with what is under it */
 int page_end(int scroll)
@@ -140,8 +162,18 @@ int page_end(int scroll)
     int end = stop_at(scroll + VIEW_H, -1);
     if(end <= scroll) return scroll + VIEW_H;
     int r = row_of(end);
-    if(vrows[r].y != end) return end;
-    if(r && says_next(r - 1)) { int q = r - 1; while(q && !vrows[q].first) q--; if(vrows[q].y - scroll > VIEW_H / 2) r = q; }
+    if(vrows[r].y != end) {                 /* (in a table or a drawing; not behind a table's heading) */
+        if(!nt.sheet || end - vrows[r].y > 56 || vrows[r].y - scroll < VIEW_H / 4) return end;
+        end = vrows[r].y;
+    }
+    if(nt.sheet) while(r && vrows[r].kind == ML_TEXT && !vrows[r].first && vrows[r - 1].y - scroll > VIEW_H / 4) r--;     /* (a sentence too) */
+    if(nt.sheet && (with_above(r) || (row_maths(r) && !vrows[r].first))) {       /* (a formula, its condition and its link: on one screen) */
+        int q = r;
+        while(with_above(q)) q--;
+        while(q && !vrows[q].first) q--;
+        if(vrows[q].y - scroll > VIEW_H / 4) r = q;
+    }
+    if(r && says_next(r - 1)) { int q = r - 1; while(q && !vrows[q].first) q--; if(vrows[q].y - scroll > (nt.sheet ? VIEW_H / 4 : VIEW_H / 2)) r = q; }
     while(r > 0 && (vrows[r - 1].kind == ML_H2 || vrows[r - 1].kind == ML_H1 || vrows[r - 1].kind == ML_GAP)) r--;
     while(vrows[r].y < end && vrows[r].kind == ML_GAP) r++;
     return vrows[r].y > scroll ? vrows[r].y : end;
@@ -166,8 +198,8 @@ static int page_before(int scroll)
 
 static bool row_seen(int r, int scroll)     /* all of it (of a very high one its top) is on the screen */
 {
-    int const y = vrows[r].y - scroll;
-    return y >= 0 && (y + vrows[r].h <= VIEW_H + 4 || (y < 24 && vrows[r].h > VIEW_H - 24));
+    int const y = vrows[r].y - scroll, end = page_end(scroll) - scroll;       /* (V210SHEETS: what is left for the next page is not seen) */
+    return y >= 0 && (y + vrows[r].h <= (end < VIEW_H ? end : VIEW_H + 4) || (y < 24 && vrows[r].h > VIEW_H - 24));
 }
 static bool row_lights(int r) { return vrows[r].kind == ML_LINK || (vrows[r].kind == ML_BLOCK && nfig_lights(blocks[vrows[r].blk])); }
 /* the next one from r on (d: 1, -1) that keys do something with and is on the screen; -1: none */
@@ -217,6 +249,7 @@ static bool own_again(int *scroll)          /* laid out again; what was chosen i
     int const n = nblocks, lit = nt.lit >= 0 ? vrows[nt.lit].at : -1;
     nfig_state_t *s = malloc((size_t)(n + 1) * sizeof *s);
     for(int i = 0; s && i < n; i++) nfig_keep(blocks[i], s + i);
+    nt.want = 0;
     bool const ok = note_again(true, false, scroll);
     for(int i = 0; s && i < n && i < nblocks; i++) nfig_put(blocks[i], s + i);
     free(s);
@@ -252,6 +285,23 @@ static int lit_key(int scroll)
     return view_key();
 }
 
+/* V210SHEETS: the rows of a sheet down to y are there */
+static bool laid_to(int y)
+{
+    if(!nt.sheet || nt.laid > nn || (y && note_high() >= y)) return true;
+    nt.want = y;
+    return note_layout(true, false);
+}
+/* where the line that begins at byte at is (note_y() goes by its first word, which a heading's # is before) */
+static int line_y(int at)
+{
+    int r = nvrows - 1;
+    while(r > 0 && vrows[r].at > at) r--;
+    while(r > 0 && !vrows[r].first) r--;
+    return nvrows ? vrows[r].y : 0;
+}
+#define AHEAD 72                            /* (what page_end() looks at behind the end of a screen) */
+
 static void own_dump(void);
 char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_place_t *p)
 {
@@ -261,6 +311,8 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
     memset(&nt, 0, sizeof nt);
     nt.on = true;
     nt.lit = -1;
+    nt.sheet = p->sheet;
+    nt.casio = p->casio;
     bool const lower = m2_lower, mid = m2_small_mid, line = m2_small_line;
     m2_lower = false;                       /* T is not t here, whatever Lowercase Letters says */
     m2_small_mid = m2_small_line = true;    /* a small fraction's bar is level with the words */
@@ -270,8 +322,14 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
     vtitle = title;
     note_cut = false;
     find_forget();
+    if(nt.sheet) nt.want = (at > 0 ? 0 : p->y) + VIEW_H + AHEAD;
     if(!note_layout(true, false)) { nt.on = false; m2_lower = lower; m2_small_mid = mid; m2_small_line = line; m2_notes_face(face); note_free(); say("Not enough memory", NULL); return NULL; }
-    int maxs = note_max(), scroll = at >= 0 ? note_y(at) : p->y;
+    while(at > 0 && nt.laid <= nn && (nt.laid <= at || note_high() < line_y(at) + VIEW_H + AHEAD)) if(!laid_to(note_high() + 1)) break;
+    int maxs = note_max(), scroll = at >= 0 ? nt.sheet ? line_y(at) : note_y(at) : p->y;
+    if(nt.sheet && at > 0) {                /* a formula that a search found: with its heading when both are on one screen */
+        int const r = row_of(scroll);
+        for(int h = r; h >= 0; h--) if(vrows[h].kind == ML_H2) { if(vrows[r].y + vrows[r].h - vrows[h].y <= VIEW_H) scroll = vrows[h].y; break; }
+    }
     scroll = stop_at(scroll, -1);           /* (the place kept is from before other letters) */
     if(scroll > maxs) scroll = maxs;
     if(p->cover) cover_all(true);
@@ -284,21 +342,26 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
         dupdate();
         int k = lit_key(scroll);
         int const line = rt_high();
+        if(!laid_to(k == K_DOWN ? scroll + line + VIEW_H + AHEAD : k == K_RIGHT || k == K_PGDOWN ? scroll + 2 * VIEW_H + AHEAD : k == K_TOOLS ? 0 : 1)) break;
+        maxs = note_max();
         if(k == K_HOME) { ret = "HOME"; go_home = false; break; }
         if(k == K_BACK || k == K_AC) break;
         if(k == K_CATALOG) { ret = "find"; break; }
         if(rt_key(k)) { if(!own_again(&scroll)) break; maxs = note_max(); if(scroll > maxs) scroll = maxs; continue; }
         if(fnd.n > 1 && (k == K_NEXTTAB || k == K_PREVTAB)) { find_step(k == K_NEXTTAB ? 1 : -1); note_to_hit(maxs); scroll = note_scroll; continue; }
         if(k == K_TOOLS) {
-            popitem_t it[6] = { { "Contents", NULL, 0 }, { nt.cover ? "Show the Answers" : "Cover the Answers", NULL, 0 }, { "Find", NULL, 0 }, { "Search All Notes", NULL, 0 } };
+            popitem_t it[6] = { { "Contents", NULL, 0 }, { nt.cover ? "Show the Answers" : "Cover the Answers", NULL, 0 }, { "Find", NULL, 0 }, { nt.sheet ? "Search" : "Search All Notes", NULL, 0 } };
             int m = 4;
+            if(nt.sheet) memmove(it + 1, it + 2, --m * sizeof *it);     /* (a sheet has no answers) */
             if(rt_smooth()) it[m++] = rt_item();
             int const heavy = rt_maths() >= 0 ? m : -2;     /* V210TEX */
             if(heavy > 0) it[m++] = rt_bold_item();
             bool const whole = popup_whole_frame;
             popup_whole_frame = true;
-            int const r = popup_list_own("Tools", it, m, 0, draw_note_again);
+            int r = popup_list_own("Tools", it, m, 0, draw_note_again);
             popup_whole_frame = whole;
+            if(r == heavy) { rt_bold_turn(); continue; }         /* (its letters take the room they took: nothing moves) */
+            if(nt.sheet && r > 0) r++;
             if(r == 0) { int const h = heading_pick(scroll); if(h >= 0) { scroll = vrows[h].y; nt.lit = -1; } }
             if(r == 1) cover_all(!nt.cover);
             if(r == 2) {
@@ -306,7 +369,6 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
                 if(ask_word(w) && note_find(w, CT_SHEET, true, note_byte(scroll), draw_note_again)) { note_to_hit(maxs); scroll = note_scroll; }
             }
             if(r == 3) { ret = "find"; break; }
-            if(r == heavy) rt_bold_turn();                  /* (its letters take the room they took: nothing moves) */
             if(r == 4 && rt_choose(draw_note_again) && !own_again(&scroll)) break;
             maxs = note_max();
             if(scroll > maxs) scroll = maxs;
@@ -371,6 +433,7 @@ static void own_dump(void)
     if(!s) return;
     int scroll = 0, row = -1, step = 0;
     sscanf(s, "%d %d %d", &scroll, &row, &step);
+    laid_to(0);
     if(scroll < 0) {                        /* (the list of it) */
         int bad = 0;
         fprintf(stderr, "NOTE rows %d high %d view %d line %d\n", nvrows, note_max() + VIEW_H, VIEW_H, rt_high());

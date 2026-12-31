@@ -65,10 +65,19 @@ static void *room_malloc(size_t size, void *data)
     if(p) return p;
     p = elsewhere(size);
     if(!p && can_help(size)) {
-        if(size >= 32 * 1024 && parts_make_hole(size + 8)) p = heap_malloc(size, data);
+        if(size >= 32 * 1024 && parts_make_hole(size + 8, true)) p = heap_malloc(size, data);
         while(!p && parts_close_one()) p = heap_malloc(size, data);
     }
     if(!p) refused = size;
+    return p;
+}
+
+/* V210ANIMMEM: for a picture that is nice to have: idle parts are closed for it, but nothing that the screen or a script keeps goes */
+void *mem_idle(size_t size, bool all)
+{
+    void *p = mem_plain(size);
+    if(!p && quiet_place() && parts_make_hole(size + 8, all)) p = mem_plain(size);
+    while(!p && quiet_place() && parts_close_idle(all)) p = mem_plain(size);
     return p;
 }
 
@@ -168,6 +177,7 @@ int mem_blocks(mem_block_t *b, int most) { (void)b; (void)most; return 0; }
 void mem_start(void) { }
 void mem_running(void) { }
 void *mem_plain(size_t size) { return malloc(size); }
+void *mem_idle(size_t size, bool all) { (void)all; return malloc(size); }
 void *mem_keep(size_t size) { return malloc(size); }
 uint32_t mem_refused(void) { return 0; }
 bool mem_area(int i, mem_area_t *out) { (void)i; (void)out; return false; }

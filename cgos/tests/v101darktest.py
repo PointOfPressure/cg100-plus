@@ -93,5 +93,5 @@ if not os.path.exists(E.GIAC):
 th, kw = open('../src/theme.c').read(), open('../src/keywait.c').read()
 check('src: a new frame buffer drops its cache lines (ocbp)', 'ocbp' in th)
 check('src: Light untags VRAM, a wake sends the whole frame (V200SNAP: mapped before the off)', 'theme_untag(gint_vram[i])' in th
-      and 'wake_ready = theme_make_ready();' in kw and 'if(wake_ready) theme_show_ready();' in kw)
+      and 'wake_ready = theme_make_ready();' in kw and 'if(wake_ready) { theme_show_ready();' in kw)
 print('v101darktest: passed %d of %d' % (passed, total))

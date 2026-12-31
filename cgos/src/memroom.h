@@ -8,6 +8,7 @@
 void mem_start(void);       /* at the start: from then on a malloc that would fail closes idle parts */
 
 void *mem_plain(size_t size);       /* a block of "_ld1" with nothing closed for it */
+void *mem_idle(size_t size, bool all);      /* ... idle parts closed for it (all: also those the last few keys used), but never what the screen keeps (an animation's frame) or a script */
 void *mem_keep(size_t size);        /* for what never goes again: apart from the parts, if there is room */
 void mem_running(void);     /* ... and the start has all it keeps: what is small lies apart from now on */
 

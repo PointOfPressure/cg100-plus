@@ -2946,6 +2946,36 @@ void m2_insert_wrap(cursor_t *c, int kind)
 }
 
 /* A copy of src's items goes in at the cursor (a result into a formula) */
+void m2_move_expr(expr_t *e, expr_t *src)
+{
+    int const n = src->n, from = e->n;
+    if(!n) return;
+    if(!from) {                                 /* (the most: they change their rows) */
+        item_t *const it = e->it;
+        int const cap = e->cap;
+        e->it = src->it; e->cap = src->cap;
+        src->it = it; src->cap = cap;
+    }
+    else {
+        if(from + n > e->cap) {
+            int const cap = from + n > 2 * e->cap ? from + n : 2 * e->cap;
+            item_t *const p = realloc(e->it, (size_t)cap * sizeof *p);
+            if(!p) return;
+            e->it = p; e->cap = cap;
+        }
+        memcpy(e->it + from, src->it, (size_t)n * sizeof *e->it);
+    }
+    e->n = from + n;
+    src->n = 0;
+    for(int k = from; k < e->n; k++) {
+        expr_t *s[4];
+        for(int q = slots(&e->it[k], s) - 1; q >= 0; q--) {
+            s[q]->parent = e;
+            s[q]->parent_item = k;
+            if(e->small) set_small(s[q]);
+        }
+    }
+}
 void m2_insert_expr(cursor_t *c, expr_t const *src)
 {
     expr_t *d = m2_copy(src, NULL, 0);

@@ -1536,7 +1536,7 @@ static bool get_behind(void)
     static uint16_t buf[DWIDTH * DHEIGHT];
     behind = buf;
 #else
-    if(kmalloc_get_arena("_ld1")) behind = kmalloc(DWIDTH * DHEIGHT * 2, "_ld1");
+    if(kmalloc_get_arena("_ld1")) behind = kmalloc(DWIDTH * DHEIGHT * 2 + 32, "_ld1");      /* (32: a frame for the power-off's DMA too, theme_lend) */
     if(!behind) behind = kmalloc(DWIDTH * DHEIGHT * 2, NULL);
 #endif
     if(behind) memset(behind, 0, DWIDTH * DHEIGHT * 2);
@@ -2710,13 +2710,14 @@ static bool get_fbuf(void)
 
 /* animstep.c's way to the panel. The step's picture: P1, the DMA driver writes the cache back */
 static void *step_block;
-uint16_t *pan_alloc(void)
+uint16_t *pan_alloc(bool idle)
 {
-    uint32_t r = (uint32_t)(step_block = kmalloc(DWIDTH * DHEIGHT * 2 + 32, kmalloc_get_arena("_ld1") ? "_ld1" : NULL));
+    uint32_t r = (uint32_t)(step_block = idle ? mem_idle(ANIM_BLOCK, false) : mem_plain(ANIM_BLOCK));
     if(!r) return NULL;
     if(r < 0x80000000u || r >= 0xc0000000u) { kfree(step_block); step_block = NULL; return NULL; }
     return (uint16_t *)((((r + 31) & ~31u) & 0x1fffffff) | 0x80000000);
 }
+void *pan_block(void) { return step_block; }
 void pan_wait(void) { dma_transfer_wait(0); }
 void pan_free(uint16_t *step)
 {
@@ -2815,6 +2816,16 @@ bool theme_make_ready(void)
     dma_transfer_wait(0);
     theme_present(fbuf);
     return true;
+}
+/* V210ANIMMEM: the power-off's frames lie here too while the panel goes black: the frame mapped (theme_make_ready maps it anew before ON; not when
+   that is what goes black: live), and the screen behind a popup that is not open. How many; both of ANIM_BLOCK bytes, as the heap gave them */
+int theme_lend(void *block[2], bool live)
+{
+    int n = 0;
+    if(!live && fbufs > 0) { block[n++] = fbuf_block; theme_dirty(0, DHEIGHT - 1); }
+    uint32_t const len = behind_held() ? ((uint32_t const *)behind)[-1] & 0xFFFFFFu : 0;        /* (its bytes: the word before it, as in memroom.c) */
+    if((uint32_t)behind >= 0x80000000u && len >= DWIDTH * DHEIGHT * 2 + 32) block[n++] = behind;
+    return n;
 }
 void theme_show_ready(void) { send_frame(); }
 void panel_done(void) { dma_transfer_wait(0); }     /* V200CARET */

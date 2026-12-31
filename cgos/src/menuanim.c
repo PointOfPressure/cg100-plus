@@ -26,6 +26,11 @@
 #include "menuanim.h"
 #include "math2d.h"
 #include "caret.h"
+#include "memroom.h"
+#include "offfx.h"
+#ifndef M2_HOST
+#include <gint/kmalloc.h>
+#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -133,10 +138,29 @@ static int ease_fine(int d, int ms, int all)        /* (small distances: rounded
 }
 
 /* ---- the kept frame */
-void anim_free(void) { anim_step_free(); free(was); was = NULL; was_ok = false; owed = NULL; }
-static bool playing, gave;
+static void gl_drop(void);
+static bool was_take(bool quiet);
+static void *was_block;                 /* ... as the heap gave it: the big area's, for the power-off's DMA reads it too */
+static void kfree_was(void)
+{
+#ifdef M2_HOST
+    free(was_block);
+#else
+    kfree(was_block);
+#endif
+}
+static void was_free(void)
+{
+    kfree_was();
+    was_block = was = NULL;
+    was_ok = false;
+    owed = NULL;
+}
+void anim_free(void) { anim_step_free(); if(was && !was_block) off_first_back(); was_free(); }
+static bool playing, lent;
+static bool gave, looked;               /* memory was short and took it; ... and there was no room at the last look */
 bool anim_at_home(void) { return at_home; }
-int anim_held(void) { return playing ? 0 : (was ? W * H * 2 : 0) + anim_step_held(); }
+int anim_held(void) { return playing || lent ? 0 : (was_block ? W * H * 2 : 0) + anim_step_held(); }
 
 __attribute__((optimize("O2")))
 static void copy_row(uint16_t *d, uint16_t const *s, int n)
@@ -150,13 +174,73 @@ static void copy_row(uint16_t *d, uint16_t const *s, int n)
     memcpy(d, s, n * 2);
 }
 
+/* V210ANIMMEM (Sayer, 31 Dec: "even with selector animations on, they randomly stopped happening"): once given back, none was taken again before
+   HOME, with 2 MB free as often as not, for the power-off had taken all there was and given it back at once. Now a frame takes it again as soon
+   as it is simply free, but not from a calculation that goes on, and a quiet moment closes idle parts for it (anim_again) */
+static bool was_take(bool quiet)
+{
+    if(was) return true;
+    if(gave && work_on) return false;
+    was_block = gave && !quiet ? mem_plain(ANIM_BLOCK) : mem_idle(ANIM_BLOCK, false);
+    /* (no room at all, in a form over all it calls: in the power-off's first picture then, which SHIFT takes back) */
+    if(!was_block && !(quiet && (was = off_first_lend()))) { gave = true; return false; }
+    if(was_block) was = (uint16_t *)(((uintptr_t)was_block + 31) & ~(uintptr_t)31);
+    gave = was_ok = false;
+    return true;
+}
+bool anim_due(void) { return gave && !looked && !was && !lent && anim_on(); }
+void anim_again(void)
+{
+    looked = true;
+    if(!was_take(true)) return;
+    anim_none();
+    dupdate();                          /* (the same picture, kept on its way) */
+}
+void anim_wakes(void) { if(!lent && anim_on() && !was_take(false) && (was = off_first_lend())) gave = was_ok = false; }
+void anim_shown(uint16_t const *f) { if(was && !lent) anim_keep(f); }
+int anim_lend(void *block[2])
+{
+    int n = 0;
+    lent = true;
+    was_ok = false;
+    owed = NULL;
+    gl_drop();
+    if(was_block) block[n++] = was_block;
+    if((block[n] = pan_block())) n++;
+    return n;
+}
+void anim_lent_back(void) { lent = false; }
+void anim_first_gone(void)
+{
+    if(!was || was_block) return;
+    gl_drop();
+    was_free();
+    gave = true;
+    looked = false;
+}
+
+/* the kept frame goes to another place, with what is in it */
+static void was_moves(void *block, uint16_t *to)
+{
+    if(was_ok) for(int y = 0; y < H; y++) copy_row(to + W * y, was + W * y, W);
+    kfree_was();
+    was_block = block;
+    was = to;
+}
+
 void anim_keep(uint16_t const *f)
 {
     owed = NULL;
     if(!anim_on()) { if(was) anim_free(); return; }
-    if(home_shown) gave = false;
-    if(!was && !gave) was = malloc(W * H * 2);
-    if(!was) return;
+    looked = false;
+    if(was && !was_block && !lent) {        /* (in the power-off's picture: out of it as soon as there is room) */
+        void *const b = mem_plain(ANIM_BLOCK);
+        if(b) {
+            was_moves(b, (uint16_t *)(((uintptr_t)b + 31) & ~(uintptr_t)31));
+            off_first_back();
+        }
+    }
+    if(lent || !was_take(false)) return;
     for(int y = 0; y < H; y++) copy_row(was + W * y, anim_row(f, y), W);
     was_ok = true;
     full_was = os_full_screen;
@@ -1548,7 +1632,7 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     all_sent = false;
     bool play = !held || (anim_glides() && !r && !gl.on && !tick && !tog.x1 && (k == K_UP || k == K_DOWN || k == K_LEFT || k == K_RIGHT) && (late < 0 || late > HOLD_STEP + HOLD_SPARE));
     if(r || dims) cell.b.x1 = 0;
-    if(anim_on() && !none && play && !key_fresh_down()) {
+    if(anim_on() && !none && play && !lent && !key_fresh_down()) {
         playing = true;
         anim_group(was && was_ok ? was : NULL, !gl.on);
         cut = frame(f, r, from, before);
@@ -1591,8 +1675,8 @@ void anim_wait(void)
     gl_drop();
 }
 
-/* V210PARTERR (parts.c, shut_one): memory is short and no part is left to close. The kept frame and the step's picture, 355 KB, are given
-   back, and none are taken again before HOME: screens change without steps until then. In a dark theme with Menu Animations the symbolic maths
+/* V210PARTERR (parts.c, shut_one): memory is short and no part is left to close. The step's picture is given back (steps go to the panel box by
+   box without it), then the kept frame, 177 KB each, until there is room again (was_take): screens change without steps until then. In a dark theme with Menu Animations the symbolic maths
    had 21 KB too few beside a form that needs it: "Memory ERROR". false: nothing to give, or a step is being drawn from them */
 bool anim_give(void)
 {
@@ -1601,6 +1685,9 @@ bool anim_give(void)
         if(was && was_ok) send_box(was, 0, gl.u.y0, W - 1, gl.u.y1);
         gl_drop();
     }
-    anim_free();
+    if(anim_step_held()) { anim_step_free(); return true; }
+    uint16_t *const to = off_first_lend();      /* (the glides go on, in the power-off's first picture) */
+    if(to) { was_moves(NULL, to); return true; }
+    was_free();
     return gave = true;
 }
