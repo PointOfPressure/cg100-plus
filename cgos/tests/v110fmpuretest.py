@@ -89,7 +89,7 @@ Q = [
     ("Jun23 q17c", "0 MUL 4 SQUARE SQRT COS SQUARE MUL EXE 0 DOT 0 1 5 XTT MINUS 0 DOT 0 4 ALPHA MINUS EXE 0 DOT 0 1 5 ALPHA MINUS MINUS 0 DOT 0 1 XTT EXE 5 0 0 EXE 3 0 0 EXE 2 5 EXE EXE",
      ["a = -50, b = 550","x=550e^(-(t)÷(200))-50e^((7t)÷(200))","y=275e^(-(t)÷(200))+25e^((7t)÷(200))","x=365.4295317","t = 25ln((11)÷(3)) = 32.4820746","t = 25ln(11) = 59.94738182"]),
     ("Jun23 q9", "0 6 9 9 DIV DOT 7 SQUARE XTT 8 DOT MUL 5 1 XTT 6 SQUARE EXE EXE DOWN DOWN EXE ALPHA XTT SIN ALPHA 8 XTT RPAR EXE 0 EXE FRAC 2 SHIFT 7 DOWN ALPHA 8 RIGHT EXE EXE EXE",
-     ["Squared: a²sin(nx)²","(1)÷(2)-(cos(2nx))÷(2)","Mean = (πa²)÷(n)÷(2π)÷(n) = (a²)÷(2)","RMS=(√(2)a)÷(2)"]),
+     ["Squared: a²sin(nx)²","(1)÷(2)-(cos(2nx))÷(2)","Mean = (πa²÷n)÷(2π÷n) = a²÷2","RMS=(√(2)a)÷(2)"]),
     ("Jun24 q1", "0 MUL COS 8 COMMA RPAR SQUARE DOT EXP 6 XTT SQRT DIV COS 9 8 DOWN DOWN DOWN DOWN EXE FRAC 1 DOWN LPAR ALPHA 6 PLUS 1 RPAR LPAR ALPHA 6 PLUS 2 RPAR RIGHT EXE EXE EXE NEXTTAB",
      ["r = 1: (1)÷(2)-(1)÷(3)","= (1)÷(2)-(1)÷(n+2)","As one fraction: (n)÷(2(n+2))"]),
     ("Jun24 q2ai", "0 7 9 POW 1 RPAR 1 MUL DOT XTT 6 COMMA 1 7 SQUARE 8 DIV DOT EXP 9 6 7 EXE MINUS 1 PLUS SHIFT 9 EXE MINUS 2 MINUS SHIFT 9 EXE ALPHA 0 MINUS ALPHA 3 EXE EXE",

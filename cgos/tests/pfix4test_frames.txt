@@ -5,20 +5,20 @@ Q11 statpts Working page 2: dy/dx = 0, y = 4/x 0a6803b59b474d6c
 Q11 statpts Working page 3: into the curve, x^4 = 64, sqrt 8 4b4a6d06ba4e215b
 Q11 statpts Working page 4: the nature 8f41da22e6f8e4b9
 Q11a implicit Working: term by term 6573983b450729fc
-Q11b Simultaneous (Any) result: Other form sqrt 8 d5137d3e17cd271c
-Q11b Simultaneous (Any) Working c0ac78d1c0db99a5
+Q11b Simultaneous (Any) result: Other form sqrt 8 bb94ef663c14d9e4
+Q11b Simultaneous (Any) Working 002c2603a3da6ca7
 Q13b Param dy/dx At T=0: the point and Tangent dedbb1c99af5fc08
-Q13b Param dy/dx At T=0: Normal b9fbfe09a1beb3f8
+Q13b Param dy/dx At T=0: Normal d3eef1a60821e5f0
 Q13b Sketch Tangent on the Param graph: on T, the equation f110e4020298bce6
 Q13b Sketch Normal on the Param graph e1fc1e71ad3affde
 Sketch Tangent on the Param graph, T=0.25 typed b48932e6944c406a
 Sketch Tangent on the Param graph, + off: nothing (as before) c2384b62fe910685
 Sketch Tangent on y=x^2, X=1 typed: y=2x-1 dbc2534c2c11f874
 Sketch Tangent on y=x^2, + off: no equation 5ca6aee50d001bbb
-Q13c Cartesian setup: For T from, to rows 0b555d2bc67558b4
-Q13c Cartesian with the range: positive root, why b9b12ee7f4f19d8b
+Q13c Cartesian setup: For T from, to rows 117e3f7aa3ca9791
+Q13c Cartesian with the range: positive root, why 24cddd6f6bac56be
 Q13c Cartesian with the range: the range line 33f3f93cc8593935
-Cartesian with no range: says the range decides 0efa242aa13aad13
+Cartesian with no range: says the range decides fd6b441a9031bebe
 Cartesian one end only: asks for both 8f76aab5b9f7c5e1
 Q2 Recursion Behaviour: convergent to 0, oscillating a7ce20d5ab0a1c54
 Recursion Behaviour u+2: divergent, increasing d2400aeb73d0c438
@@ -32,7 +32,7 @@ d/dx template at x=1: the tangent row 1e78a45cfc21d53f
 d/dx template: Working with tangent and normal e26c1df963f1f95e
 d/dx template + off: Casio only 43f8a712fc3386ca
 search ARITH: Arithmetic Series first 9c0643be0d7c5508
-search ARITH EXE: the form opens c0aa5e8fdea1e42c
+search ARITH EXE: the form opens 122fc6c2e45ba2d0
 search GEOM: Geometric Series first 361fba7e560c75b3
 search SMALL EXE: Small Angles opens 9ccbabd0e5142035
 search TANGENT: where the screens are ab4dbbc630fab76b

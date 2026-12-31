@@ -80,6 +80,7 @@ typedef struct {
     void (*draw)(int r, int x0, int x1, int y, uint16_t c);     /* NULL, or it draws its one column itself, with what is typed (a program's lines) */
 } fv_grid_t;
 
+#define THEN_PASTE "Put in Calculate"
 typedef struct fv_form {
     fv_look_t const *look;
     char const *title;
@@ -112,6 +113,7 @@ typedef struct fv_form {
     bool ready;                         /* the engine rounds its answers itself, and has them in the order of a mark scheme */
     int (*line)(int i, int x0, int x1, int y, uint16_t c);      /* its values are lines of text that are typed in the row: draws one to end at x1, no further left
                                            than x0; its width, 0: empty. x0 < 0: only that */
+    char const *(*then)(bool go);       /* one more thing to do with the answer, its row in TOOLS (NULL: nothing now); go: do it, the page closes. THEN_PASTE: OK does it too */
     int (*other)(int k);                /* beside an answer: a key that isn't used there, TOOLS too. 1: HOME was pressed */
 #ifdef M2_HOST
     void (*was)(bool words);            /* SIM_ROWS: the engine's own labels (words: its descriptions) in the log, with fv_was */

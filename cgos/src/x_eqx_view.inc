@@ -268,6 +268,15 @@ static void v_say(fio_answer_t *o, bool first)
     }
 }
 static void v_work(void) { show_work(); }
+/* what else can be done with the answer: drawn, solved, put in Calculate's line */
+static char const *v_then(bool go)
+{
+    if((which == X_INVERSE || which == X_COMPOSE) && draw_x) { if(go) make_draw(); return "Draw"; }
+    if(is_formed() && f_ok) { if(go) want_solve = true; return "Solve It"; }
+    if(!calcx() || !paste_x) return NULL;
+    if(go) pasted = m2_copy(paste_x, NULL, 0);
+    return THEN_PASTE;
+}
 static void v_offer(void) { clip_offer_rows(nrows, 0, res_clip_row); }
 
 /* type t's look, as its board has the form; NULL: it has none */
@@ -518,7 +527,7 @@ static void view_open(void)
         tab_col = 0;
     }
     vf = (fv_form_t){ .look = k, .title = form->title, .nf = form->nf, .v = fv, .options = v_options, .option = v_option, .picked = v_picked, .usual = v_usual,
-        .unit = v_unit, .given = v_given, .idle = v_idle, .carried = v_carried, .solve = v_solve, .page = v_page, .answer = v_answer, .work = v_work };
+        .unit = v_unit, .given = v_given, .idle = v_idle, .carried = v_carried, .solve = v_solve, .page = v_page, .answer = v_answer, .work = v_work, .then = v_then };
 #ifdef M2_HOST
     vf.was = v_was;
 #endif

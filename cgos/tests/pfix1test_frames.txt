@@ -13,9 +13,9 @@ search APPROX 57453cd44d3dd45a
 show that Q10a result a5448b1438754745
 show that Q10a result, down 2146760b00887951
 show that Q10a result, end c05091585c29a3e0
-show that Q9b(i) result 555f9b5a19023278
+show that Q9b(i) result 8416d49ea3a3fc93
 show that Q9b(i) result, end 916d344f2de0c676
-show that Q9b(i) FORMAT: no 1r 555f9b5a19023278
+show that Q9b(i) FORMAT: no 1r 8416d49ea3a3fc93
 by substitution Q17a result 7ac0141417d1caa6
 by substitution Q17a working dcdd5def1fe907f5
 + off: no Expansions in TOOLS 607f7b11c670ee38

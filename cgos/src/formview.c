@@ -1243,6 +1243,7 @@ static bool result_make(fv_form_t const *f)
         if(!line && f->look->found) { label_row(f->look->found, lab, &good); if(good.name == label_b || strchr(good.name, '|') || strchr(good.sym, '|')) good.name = NULL; }
         if(!line) label_row(f->look, lab, &w);
         if(good.name) { w.name = good.name; w.sym = good.sym; }
+        if(!line && !f->ready && w.name == label_b && (!strcmp(label_b, "CF: Y") || !strcmp(label_b, "PI: Y"))) { w.name = label_b[0] == 'C' ? TR("Complementary") : TR("Particular"); w.sym = "y"; }
         if(!line && a->unit[0]) {           /* (the same word for a speed and for a place: "Across m/s") */
             char b[100], n[64];
             snprintf(n, sizeof n, "%s", lab);
@@ -1580,16 +1581,22 @@ int fv_result(fv_form_t const *f, void (*offer)(void))
         if(k == K_HOME || k == K_BACK || k == K_PREVTAB) { out = k == K_HOME ? K_HOME : K_BACK; break; }
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
         if(k == K_FORMAT) res.all = !res.all;
+        else if(k == K_OK && f->then && f->then(false) && !strcmp(f->then(false), THEN_PASTE)) { f->then(true); out = K_BACK; break; }
         else if(k == K_EXE || k == K_OK) { if(works(f)) f->work(); }
         else if(f->other && (k == K_TOOLS || k == K_CATALOG)) {
             if(f->other(k)) { out = K_HOME; break; }
             if(!res.a && !result_make(f)) { out = K_BACK; break; }     /* (another form was over this one) */
         }
         else if(k == K_TOOLS) {
-            static popitem_t const it[2] = { { "Show Working", NULL, 0 }, { "What Is This?", NULL, 0 } };
-            int const r = popup_list_own("Tools", it, f->look->what ? 2 : 1, 0, behind_result);
+            popitem_t it[3] = { { "Show Working", NULL, 0 } };
+            char const *const then = f->then ? f->then(false) : NULL;
+            int n = 1;
+            if(then) it[n++] = (popitem_t){ then, NULL, 0 };
+            if(f->look->what) it[n++] = (popitem_t){ "What Is This?", NULL, 0 };
+            int const r = popup_list_own("Tools", it, n, 0, behind_result);
             if(r == 0) f->work();
-            if(r == 1) fv_what(f->title, f->look, behind_result);
+            else if(r == 1 && then) { f->then(true); out = K_BACK; break; }
+            else if(r > 0) fv_what(f->title, f->look, behind_result);
         }
         else if(k == K_LEFT) wide_x = wide_x > 24 ? wide_x - 24 : 0;
         else if(k == K_RIGHT) wide_x += 24;

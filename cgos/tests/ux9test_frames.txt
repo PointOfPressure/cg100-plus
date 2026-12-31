@@ -1,18 +1,18 @@
-second order shm result f98a923e0d160188
-second order shm result, right f98a923e0d160188
-second order shm result, right x3 f98a923e0d160188
-second order shm result, down 97de10917807e237
-second order y=x result f9d4fbec851ef045
-second order complex roots e7b2e10ac699d57e
-r form sqrt17 result deg 444b767b46cb704f
-r form sqrt17 result deg, right 444b767b46cb704f
-r form sqrt17 result deg, FORMAT c1e26a48492b2053
-r form sqrt17 result deg, FORMAT right c1e26a48492b2053
-r form sqrt17 result deg, FORMAT right left c1e26a48492b2053
-r form sqrt17 result rad 993feb8751d47e2f
+second order shm result 259f8a73668e2dba
+second order shm result, right 259f8a73668e2dba
+second order shm result, right x3 259f8a73668e2dba
+second order shm result, down a9440895725cada7
+second order y=x result 8c7b61cd14b91b90
+second order complex roots 273d65b2f993e65e
+r form sqrt17 result deg 6f00bb75c9ab09a3
+r form sqrt17 result deg, right 6f00bb75c9ab09a3
+r form sqrt17 result deg, FORMAT 1f8118d3c7f0bea1
+r form sqrt17 result deg, FORMAT right 1f8118d3c7f0bea1
+r form sqrt17 result deg, FORMAT right left 1f8118d3c7f0bea1
+r form sqrt17 result rad f359b4fcd26beeeb
 transformation result deg ac2242f0460d86fd
 transformation result deg, down 1717504c19a7d89c
-induction result 6646d51a5a111f96
+induction result c505ef3467a30f38
 induction result, down a8582ffeba5931c9
 equation type list b2668128e8893649
 chi two-way observed list 704e1419a8239628
@@ -20,7 +20,7 @@ chi two-way expected list 7f451abeb27095bf
 chi goodness of fit 288e177f0ec325f3
 chi two-way observed list, vanilla 9a043d80d50c7978
 moments setup, vanilla Equation f0678e61edd239ec
-binomial setup (1+x)^1/2 952cb23f18250616
+binomial setup (1+x)^1/2 1bd913d9f80ab08d
 binomial result (1+x)^1/2 e36eeb6b59da3667
 binomial setup 168c7ebfdc91dcbc
 binomial (2+3x)^5 result bcd074a48189bc60

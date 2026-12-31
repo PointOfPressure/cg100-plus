@@ -38,6 +38,7 @@ def readable(line):
 def run(app, keys, deg=False, vanilla=False):
     env = dict(os.environ, SIM_APP=app, SIM_TEXTLOG='1', SIM_TOOLHINT='1')     # (V210HINT: the hint stays, whatever was opened)
     env.pop('SIM_VANILLA', None); env.pop('SIM_DEG', None)
+    if keys.startswith(('TOOLS 2', 'TOOLS 3')): env['SIM_ROWS'] = '1'       # (these keys are for the rows in the engine's order)
     if deg: env['SIM_DEG'] = '1'
     if vanilla: env['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=env, capture_output=True, timeout=120)
@@ -62,7 +63,7 @@ T1 = 'SIN 2 XTT RPAR DIV SIN XTT RPAR PLUS COS 2 XTT RPAR DIV COS XTT RPAR SHIFT
 SW = 'TOOLS 5'                                                          # Tools > Show Working
 GP = 'TOOLS 3 2 DOWN DOWN SQRT 2 RIGHT FRAC 4 EXE SQRT 2 RIGHT FRAC 2 EXE 8 EXE NEXTTAB '   # a = √2/4, r = √2/2, n = 8 (NOV2FIX1: under the Σ term and n from rows)
 FE = 'NEXTTAB EXE'                                                      # (Mechanics, V210FORMLOOK: EXE on the answer)
-FS = 'NEXTTAB TOOLS 2'                                                  # Result tab, Tools > Show Working
+FS = 'NEXTTAB EXE'                                                      # Result tab, Tools > Show Working
 # name, app, keys, degrees
 WORK = [
     ('t01 trig in Calculate, degrees', 'calc', T1 + SW, True),
@@ -80,7 +81,7 @@ WORK = [
     ('t07 moments in g', 'equation', 'TOOLS 1 5 6 EXE 1 0 ALPHA COMMA EXE 1 EXE 1 EXE 5 ALPHA COMMA EXE 2 EXE ' + FE, True),
     ('suvat', 'equation', 'TOOLS 1 1 2 0 EXE 0 EXE DOWN 9 DOT 8 EXE NEXTTAB TOOLS EXE', True),     # V210FIND: Solve a Question's form
     # Formula Solver: Pure
-    ('t10 geometric series exact', 'equation', GP + 'TOOLS 2', False),
+    ('t10 geometric series exact', 'equation', GP + 'EXE', False),
     ('arithmetic series', 'equation', 'TOOLS 3 1 3 EXE 2 EXE 1 0 EXE ' + FS, False),
     ('triangle', 'equation', 'TOOLS 3 3 5 EXE 6 EXE DOWN 5 0 EXE NEXTTAB TOOLS EXE', True),
     # Formula Solver: Further
@@ -142,7 +143,7 @@ for name, app, keys, vanilla in FMT:
 
 # the Formula Solver keeps a value typed exactly: √2/4 stays √2/4, and its answer is exact
 if want('field'):
-    rows = working('equation', GP + 'TOOLS 2')
+    rows = working('equation', GP + 'EXE')
     check('field: √2/4 typed is √2/4 in the Working', rows and rows[0].startswith('WORKQ a=(√(2))/(4), r=(√(2))/(2), n=8'), rows[0] if rows else '')
     check('Sum n exact: 15(1+√2)/32', any(r == 'WORK Sum n = (15(1+√(2)))/(32)' for r in rows))
     mg = working('equation', 'TOOLS 1 5 6 EXE 1 0 ALPHA COMMA EXE 1 EXE 1 EXE 5 ALPHA COMMA EXE 2 EXE ' + FE, True)   # (UX5: q from Q)
@@ -154,7 +155,7 @@ if want('viewer'):
     long = ('calc', T1 + SW, True)
     check('viewer: title Working (solve)', title(*long) == 'Working', str(title(*long)))
     check('viewer: title Working (trigsolve)', title('calc', WORK[2][2], True) == 'Working', str(title('calc', WORK[2][2], True)))
-    check('viewer: title Working (a form)', title('equation', GP + 'TOOLS 2') == 'Working', str(title('equation', GP + 'TOOLS 2')))
+    check('viewer: title Working (a form)', title('equation', GP + 'EXE') == 'Working', str(title('equation', GP + 'EXE')))
     # presses to the end: the frame stops changing
     seen, n = h('calc', T1 + SW, True), 0
     for n in range(1, 30):
@@ -169,7 +170,7 @@ if want('viewer'):
     check('viewer: any other key closes it', h('calc', T1 + SW + ' AC', True) == h('calc', T1, True))
     for nm, app, keys, deg in [('trig first page', *long), ('trig down 3', 'calc', T1 + SW + ' DOWN DOWN DOWN', True),
                                ('trig page 2', 'calc', T1 + SW + ' PGDOWN', True), ('trig end', 'calc', T1 + SW + ' PGDOWN' * 6, True),
-                               ('geometric series', 'equation', GP + 'TOOLS 2', False),
+                               ('geometric series', 'equation', GP + 'EXE', False),
                                ('energy (rows carried on)', 'equation', WORK[9][2], True), ('moments in g', 'equation', WORK[11][2], True),
                                ('statpts', 'calc', WORK[4][2], False), ('sumseries', 'calc', WORK[5][2], False),
                                ('rform in decimals: the number first', 'calc', PICK['rform'] + 'COS XTT RPAR MINUS 4 SIN XTT RPAR EXE FORMAT', True)]:
