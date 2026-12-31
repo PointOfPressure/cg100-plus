@@ -458,7 +458,7 @@ static void as_read(expr_t *e)
                 m2_delete_range(e, i, i + 4);
                 continue;
             }
-            else if(it.code == 'd' && (!i || !letter(at(e, i - 1)))) {
+            else if(it.code == 'd' && (!i || !letter(at(e, i - 1)) || (at(e, i + 1) == 0xE5C2 && (i < 2 || !letter(at(e, i - 2)))))) {       /* (m d²x/dt² too) */
                 int const n = typed_rate(e, i, &top);
                 if(!n) continue;
                 expr_t *a = m2_copy_range(e, i, top), *b = m2_copy_range(e, top + 1, i + n);
@@ -774,13 +774,19 @@ static bool in_run(expr_t const *e, int i)
     int const c = at(e, i), k = e->it[i].kind;
     if(e->it[i].up) return false;
     if(k != IT_CHAR) return k == IT_POW || k == IT_SQRT || k == IT_NROOT || k == IT_ABS || k == IT_FRAC || k == IT_NOTE;
-    return (c >= '0' && c <= '9') || c == '.' || letter(c) || c == 0x86 || c == 0x90 || c == 0xD0 || (c >= 0xE5C0 && c <= 0xE5C9) || (c >= 0xE5D0 && c <= 0xE5D9) || (c > 0xE640 && c < 0xE65A);
+    return (c >= '0' && c <= '9') || c == '.' || letter(c) || c == 0x86 || c == 0x90 || c == 0xD0 || (c >= 0xE5C0 && c <= 0xE5C9) || (c >= 0xE5D0 && c <= 0xE5D9) || (c >= 0xE640 && c < 0xE65A);
 }
 static void over(expr_t *e)
 {
     for(int i = 1; i + 1 < e->n; i++) {
-        if(at(e, i) != 0xB9 || e->it[i].up) continue;
+        bool const flat = at(e, i) == '/';                  /* h/2 (first + last + ...), 0.25/2(0+1+...): only the number is under it */
+        if((at(e, i) != 0xB9 && !flat) || e->it[i].up) continue;
         int a = i, b = i + 1, deep = 0;
+        if(flat) {
+            while(b < e->n && at(e, b) >= '0' && at(e, b) <= '9') b++;
+            if(b == i + 1 || !(at(e, b) == '(' || (at(e, b) == ' ' && at(e, b + 1) == '(')) || !in_run(e, i - 1)) continue;
+            b = i + 1;
+        }
         while(a > 0 && at(e, a - 1) == ' ') a--;
         while(b < e->n && at(e, b) == ' ') b++;
         int const a1 = a, b0 = b;
@@ -796,6 +802,7 @@ static void over(expr_t *e)
         }
         if(b < e->n && (at(e, b) == '-' || at(e, b) == 0x87)) b++;
         for(bool on = true; on && b < e->n; ) {
+            if(flat && !(at(e, b) >= '0' && at(e, b) <= '9')) break;
             if(m2_opens(at(e, b))) {
                 int k = b;
                 for(deep = 0; k < e->n; k++) { deep += m2_opens(at(e, k)) - (at(e, k) == ')'); if(!deep) break; }

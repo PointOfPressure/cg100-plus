@@ -5,8 +5,8 @@
 #define IO_SIDE 64                      /* row + IO_SIDE: its side */
 
 /* what a form open on the screen has besides its rows: put aside while another one is worked on */
-#define IO_ASIDE(X) X(form) X(cv) X(cs) X(line) X(off) X(filled) X(ap_terms) X(terms_rows) X(terms_n) X(terms_only) X(terms_count) \
-    X(res_e) X(res_d) X(sols) X(asked) X(nsols) X(sol_at) X(res_first) X(res_dec) X(sym_result) X(letter_res) X(letter_ans) X(letter_mid) X(ap_m_only) \
+#define IO_ASIDE(X) X(form) X(cv) X(cs) X(line) X(filled) X(ap_terms) X(terms_rows) X(terms_n) X(terms_only) X(terms_count) \
+    X(res_e) X(res_d) X(sols) X(asked) X(nsols) X(sol_at) X(sym_result) X(letter_res) X(letter_ans) X(letter_mid) X(ap_m_only) \
     X(work_rows) X(work_n) X(work_q) X(work_joined) X(sig_row) X(gp_conv) X(gw_num) X(gw_v) X(gw_k) X(gw_kind) X(gw_from) X(result)
 static struct {
     bool open, fresh, here;
@@ -167,8 +167,7 @@ static bool io_answer(int n, fio_answer_t *o)
     o->set = nsols > 1 ? (uint8_t)(k + 1) : 0;
     io_put(o->name, sizeof o->name, io_name(i));
     if(sym_result && res_e[k][i]) {
-        bool const dec = res_dec && res_d[k][i];
-        fio_row(o, dec ? res_d[k][i] : res_e[k][i], NULL, true);
+        fio_row(o, res_e[k][i], res_d[k][i], true);
         o->v = v;
         if(isfinite(v)) io_put(o->unit, sizeof o->unit, form->f[i].unit);
         return true;

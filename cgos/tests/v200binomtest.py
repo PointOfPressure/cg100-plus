@@ -375,6 +375,6 @@ page('Normal, Mean and Variance', DN % num_keys('0', '50', '4') + ' DOWN DOWN DO
 page('Normal, When to Use It', DN % num_keys('0', '50', '4') + ' DOWN DOWN DOWN DOWN OK', ['can take any value', 'symmetrical', '38 to 62', 'X is the height of a plant', 'Height is continuous'])
 page('Poisson, Mean and Variance', DP % num_keys('2.5') + ' DOWN OK', ['Mean = ' + L_ + ' = 2.5', 'the same as the mean', '=%s' % g(math.sqrt(2.5))], 2)
 page('Poisson, When to Use It', DP % num_keys('2.5') + ' DOWN DOWN OK', ['one at a time, at random', 'the same at 2.5', 'calls to an office in an hour', 'Some hours are busier'])
-page('Geometric, Mean and Variance', DG % num_keys('0.2') + ' DOWN OK', ['1\xb90.2=%s' % g(1 / .2), '0.8\xb90.2' + S2 + '=%s' % g(.8 / .04), '=%s' % g(math.sqrt(20)), 'Most likely value: X = 1'], 2)
+page('Geometric, Mean and Variance', DG % num_keys('0.2') + ' DOWN OK', ['(1)\xb9(0.2)=%s' % g(1 / .2), '(0.8)\xb9(0.2' + S2 + ')=%s' % g(.8 / .04), '=%s' % g(math.sqrt(20)), 'Most likely value: X = 1'], 2)
 page('Geometric, When to Use It', DG % num_keys('0.2') + ' DOWN DOWN OK', ['until the first success', 'rolls of a dice until the first 6', 'gets better with practice'])
 print('passed %d of %d' % (passed, total))

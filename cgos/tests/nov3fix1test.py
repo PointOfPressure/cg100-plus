@@ -126,7 +126,7 @@ CASES = [
      [r'u\xe74=a+3d=10', '=145'], ['nth term='], []),
     ('Sum Sn: n not whole: Range ERROR', AF + '9 EXE 3 EXE 4 2 EXE 2 DOT 5 EXE EXE EXE EXE', False, ['Range ERROR', 'a whole number'], [], []),
     ('Sum Sn: n alone (a, d given): the sum at that n, no nth term', ARS + ' DOWN DOWN DOWN DOWN 2 EXE 3 EXE DOWN DOWN DOWN 1 0 EXE EXE EXE EXE', False,
-     ['Sum S' + SUBN, '155'], ['nth term', 'S=n/2(a+l)'], []),
+     ['Sum of the first n', '155'], ['nth term', 'S=n/2(a+l)'], []),
     # Q6b
     ('Q6b after Q6a: 2nd series -18, 3/4: n=41 first, then its own lines (NOV4FIX3)', Q6B, False, ['n=41', SN, TN], ['Not enough'], []),
     ('Q6b [W]: Sn, Tn, n=0 or n=41, n=0 rejected, n=41', Q6B + ' TOOLS EXE', False, [], [], Q6A_LINES + Q6B_LINES),

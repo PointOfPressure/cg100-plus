@@ -11,6 +11,7 @@ SIM_MATHLOG.
   4. statpts on x^2+2y^3-4xy=0 (Q15a): the Working also puts x=2y into the curve: y^2(y-2)=0, y=0 or y=2.
     python3 tests/nov1fix2test.py [-v]
 Prints 'passed N of M'."""
+from formwork import with_work
 import os, re, subprocess, sys
 import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
@@ -33,7 +34,7 @@ def run(keys, vanilla=False):
     e.update(SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_TEXTW='1', SIM_APP='os')
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return r.stderr.decode('latin-1')
+    return with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1'))
 
 def frags(log):
     """the TEXT/MATH strings drawn after the last key, in order (Casio codes made readable)"""

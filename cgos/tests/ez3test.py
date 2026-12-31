@@ -165,7 +165,7 @@ FORM = 'TOOLS 7 1 LPAR 1 PLUS 2 XTT RPAR POW 1 2 EXE 1 2 EXE DOWN DOWN DOWN EXE'
 seen = set()
 for n in range(0, 8):
     rc, out, err = sim('1 ' + FORM + ' DOWN' * n, **HOME)
-    for x, y, t in lines(err, 'MATH'):
+    for x, y, t in lines(err, 'MATH') + lines(err, 'FIELD'):
         if 24 <= y <= 165 and x >= -6:
             for c in re.findall(r'(\d+)\\x90', t): seen.add(c)
 want = [str(__import__('math').comb(12, k) * 2 ** k) for k in range(1, 12)]

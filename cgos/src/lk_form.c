@@ -54,7 +54,7 @@ static void norm2_d(fp_t const *p)
     fp_row(b.x, b.y, FP_S, 6);
 }
 #define SI "\xe6\x51"
-#define PROB "From 0 to 1"
+#define PROB "Above for \"exceeds\", \"more than\""
 static fv_row_t const norm_r[] = {
     { 0, FV_PLAIN, "Value", "x", "Of what is measured" }, { 1, FV_PLAIN, "Probability", "", PROB }, { 3, FV_PLAIN, "Mean", MU, "Of the distribution" },
     { 4, 0, "Standard deviation", SI, "N(" MU "," SI SQ ") has its square" }, { 2, FV_MORE, "Standardised value", "z", "How many standard deviations above the mean" },

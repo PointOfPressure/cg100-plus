@@ -59,6 +59,7 @@ typedef struct {
     double v;                   /* its value; NAN: it is no number, or a text */
     expr_t const *e;            /* as drawn, for m2_draw, m2_copy, m2_to_ascii; NULL: only text. Good until the next call */
     char const *en;             /* its name in English, when that is known and another language is set; else NULL. Good until the next solve */
+    expr_t const *dec;          /* the same in decimals, NULL: there is none. Good until the next call */
     expr_t const *whole;        /* the row with its name in it, when it is one line (view only); NULL: not known */
 } fio_answer_t;
 

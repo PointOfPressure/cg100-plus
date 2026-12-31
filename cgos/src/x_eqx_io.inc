@@ -8,14 +8,14 @@ static struct {
     bool open, fresh;
     int n;                              /* the form's number */
     /* what was there before: the form on the screen with its result, and what the student typed in form w */
-    int which, line, off, more_at, solve_t, w, nrows, res_first, res_shown, res_head, res_hx, tcol, t_top;
+    int which, line, more_at, solve_t, w, nrows, res_head, tcol;
     form_t const *form;
     form_t tform;
     expr_t **fv, *fx[MAXF], *cell[TMAX][2], *carried[MAXF], *given, *given_grid;
     uint8_t ch[MAXF];
     char given_ascii[sizeof given_ascii];
     row_t *rows;
-    bool res_dec, any_dec, carry_live, f_ok;
+    bool any_dec, carry_live, f_ok;
     char const *res_unit;
     expr_t **work_rows, *work_q, *paste_x, *paste_d, *f_rhs;
     int work_n, letter_said, f_dep, f_ind;
@@ -86,9 +86,9 @@ static bool io_open(int n, int how)
     io->n = n;
     io->w = w;
     if(how == FIO_HERE) return io->open = true;
-    io->which = which; io->form = form; io->fv = fv; io->line = line; io->off = off; io->more_at = more_at; io->solve_t = solve_t; io->tform = tform;
-    io->nrows = nrows; io->res_first = res_first; io->res_shown = res_shown; io->res_head = res_head; io->res_hx = res_hx; io->res_dec = res_dec;
-    io->any_dec = any_dec; io->res_unit = res_unit; io->tcol = tcol; io->t_top = t_top; io->err_behind = err_behind;
+    io->which = which; io->form = form; io->fv = fv; io->line = line; io->more_at = more_at; io->solve_t = solve_t; io->tform = tform;
+    io->nrows = nrows; io->res_head = res_head;
+    io->any_dec = any_dec; io->res_unit = res_unit; io->tcol = tcol; io->err_behind = err_behind;
     memcpy(io->rows, rows, (size_t)nrows * sizeof *rows);
     io->work_rows = work_rows; io->work_n = work_n; io->work_q = work_q; io->letter_said = letter_said; io->paste_x = paste_x; io->paste_d = paste_d;
     io->solve_shown = solve_shown;
@@ -131,8 +131,8 @@ static void io_close(void)
     free_results();
     m2_free(f_rhs);
     memcpy(rows, io->rows, (size_t)io->nrows * sizeof *rows);
-    nrows = io->nrows; res_first = io->res_first; res_shown = io->res_shown; res_head = io->res_head; res_hx = io->res_hx; res_dec = io->res_dec;
-    any_dec = io->any_dec; res_unit = io->res_unit; tcol = io->tcol; t_top = io->t_top; err_behind = io->err_behind;
+    nrows = io->nrows; res_head = io->res_head;
+    any_dec = io->any_dec; res_unit = io->res_unit; tcol = io->tcol; err_behind = io->err_behind;
     work_rows = io->work_rows; work_n = io->work_n; work_q = io->work_q; letter_said = io->letter_said; paste_x = io->paste_x; paste_d = io->paste_d;
     solve_shown = io->solve_shown;
     memcpy(work_blue, io->work_blue, sizeof work_blue);
@@ -151,7 +151,7 @@ static void io_close(void)
         solve_t = io->solve_t;
     }
     io_fresh = false;
-    which = io->which; form = io->form; fv = io->fv; line = io->line; off = io->off; more_at = io->more_at;
+    which = io->which; form = io->form; fv = io->fv; line = io->line; more_at = io->more_at;
     if(which == X_AREA) area_rows();
     if(form == &tform) { tform = io->tform; io_graph_form(which); }
     free(io->rows);
@@ -365,7 +365,7 @@ static bool io_show(int n)
     if(w == X_MDET || w == X_MINV) {
         which = w; form = &forms[w]; fv = fx[w];
         on_show++;
-        home = io_solve() && result_screen();
+        home = io_solve() && answer_only();
         on_show--;
     }
     else home = run_form(w);

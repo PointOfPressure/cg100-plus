@@ -682,7 +682,7 @@ static void row_cell(fv_form_t const *f, int i, cell_t *c, expr_t const *typing)
     char const *t = NULL;
     if(settled(f) && vw.state == FV_OK && vw.typed && (vw.found >> i & 1)) { t = "finds it"; c->ink = EQ_BLUE; }
     else if(settled(f) && vw.state == FV_MISSING && (vw.needed >> i & 1)) { t = "needed"; c->ink = EQ_BLUE; }
-    else if(r->none && settled(f) && vw.state == FV_OK && vw.typed) { t = r->none; c->ink = GREY; }
+    else if(r->none && (settled(f) || (f->look->draw && vw.known && vw.look == f->look)) && vw.state == FV_OK && vw.typed) {      /* (it stays while the next answer is looked for: no drawing moves for that) */ t = r->none; c->ink = GREY; }
     if(t) snprintf(c->val, sizeof c->val, "%s", TR(t));
     else c->unit = unit_now(f, i);
     /* turned round before anything is typed: which way it is now */
@@ -964,6 +964,7 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
 typedef struct {
     char name[64], sym[16], unit[32];
     char full[128], sf3[80];            /* all its digits; to 3 significant figures ("" the same) */
+    expr_t *ed;                         /* a line of maths in decimals, for FORMAT */
     expr_t *e, *e3;                     /* as maths, when it is more than a number; its decimals to 3 significant figures (NULL: it has none longer) */
     char const *const *way;
     uint8_t field;
@@ -1001,7 +1002,7 @@ static bool a_number(char const *t)
 }
 void fv_result_free(void)
 {
-    for(int i = 0; i < res.n; i++) { m2_free(res.a[i].e); m2_free(res.a[i].e3); }
+    for(int i = 0; i < res.n; i++) { m2_free(res.a[i].e); m2_free(res.a[i].e3); m2_free(res.a[i].ed); }
     free(res.a);
     res.a = NULL;
     res.n = 0;
@@ -1041,6 +1042,59 @@ static expr_t *roots_drawn(char const *t)
     b[n] = 0;
     return fio_expr(b);
 }
+static int closes(char const *t)         /* t is a (: how far on its ) is, 0: it has none */
+{
+    int deep = 0;
+    for(int n = 0; t[n]; n++) if(t[n] == '(') deep++; else if(t[n] == ')' && !--deep) return n;
+    return 0;
+}
+static int run_of(char const *t)         /* the letters and digits t starts with */
+{
+    int n = 0;
+    while(1) {
+        if(isalnum((unsigned char)t[n]) || t[n] == '.' || (uint8_t)t[n] == 0x90) n++;
+        else if((uint8_t)t[n] == 0xe6 && (uint8_t)t[n + 1] >= 0x40 && (uint8_t)t[n + 1] < 0x5a) n += 2;
+        else return n;
+    }
+}
+/* a line of words with maths in it ("On x>=5: y=\x86(x-5)"): the maths t starts with, a root, a fraction or a power, as an expression; *n: how much of t it is.
+   NULL: it starts with words, *n of them (0: at its end) */
+static expr_t *maths_at(char const *t, int *n)
+{
+    int k = 0;
+    for(; t[k]; k++) {
+        if(k && (isalnum((unsigned char)t[k - 1]) || t[k - 1] == '.') && isalnum((unsigned char)t[k])) continue;     /* (inside a word) */
+        int all = 0;
+        if(t[k] == '\x86' && t[k + 1] == '(') { int const c = closes(t + k + 1); all = c ? c + 2 : 0; }
+        else {
+            int a = 0;
+            if(t[k] == '(') { a = closes(t + k); a += a > 0; }
+            else a = run_of(t + k);
+            int const d = a && t[k] != '(' && (t[k + a] == '\xb9' || t[k + a] == '/') ? run_of(t + k + a + 1) : 0;
+            if(d && (t[k + a] == '\xb9' || (t[k + a + 1 + d] == '(' && isdigit((unsigned char)t[k + a + 1])))) all = a + 1 + d;          /* 1\xb9\xe6\x40, 0.25/2(0+1) */
+            else if(a && (t[k + a] == '\xb9' ? t[k] == '(' : t[k + a] == '^') && t[k + a + 1] == '(') { int const c = closes(t + k + a + 1); all = c ? a + c + 2 : 0; }
+        }
+        if(!all || all > 100) continue;
+        if(k) break;
+        char b[104];
+        memcpy(b, t, (size_t)all);
+        b[all] = 0;
+        for(char *p = b; *p; p++) if(*p == '\xb9') *p = '/';
+        expr_t *e = roots_drawn(b);
+        char *const bar = strchr(b, '/');
+        if(!e && bar && b[0] != '(' && (e = m2_new(NULL, 0, false))) {      /* (Greek letters: no line that can be worked out) */
+            cursor_t c = { e, 0 };
+            *bar = 0;
+            m2_insert_template(&c, IT_FRAC);
+            m2_insert_string(&c, b);
+            m2_right(&c);
+            m2_insert_string(&c, bar + 1);
+        }
+        if(e) { *n = all; return e; }
+    }
+    *n = k;
+    return NULL;
+}
 /* 5e^(0.927295218i): the decimals in it to 3 significant figures; NULL: it has none that long */
 static expr_t *short_maths(expr_t *e)
 {
@@ -1056,6 +1110,7 @@ static expr_t *short_maths(expr_t *e)
     m2_free(r);
     return strcmp(was, again) ? NULL : fio_expr(t);
 }
+bool fv_decimals(void) { return res.a && res.all; }
 static char const *text_of(ans_t const *a) { return a->sf3[0] && !res.all ? a->sf3 : a->full; }
 /* a line of words that is an answer all the same: "(b) F=-R=10i-5j N", "26.6\x9c above i": the look has a name for what is before
    its last "=", or (lab "*above i") for what it ends with */
@@ -1142,6 +1197,18 @@ static bool goes_on(fv_form_t const *f, fio_answer_t const *a, ans_t *b, ans_t *
 }
 /* the engine's "(b) ": which part of its Working an answer is from, nothing to who reads the answer */
 static char const *no_part(char const *s) { return s[0] == '(' && s[1] >= 'a' && s[1] <= 'n' && s[2] == ')' && s[3] == ' ' ? s + 4 : s; }
+/* w\xe5\xc3-4w\xe5\xc2-20w+48=0, -4<=f(x)<=5: maths and no word, the answer itself (not "H0: p=0.5", not "x=3 or 5") */
+static bool is_equation(char const *s)
+{
+    int run = 0, letters = 0;
+    for(char const *p = s; *p; p++) {
+        if(*p == ' ' || *p == ':' || *p == ',') return false;
+        run = isalpha((uint8_t)*p) ? run + 1 : 0;
+        if(run > 2) return false;
+        letters += run == 1 || (uint8_t)*p == 0x90;
+    }
+    return letters > 0 && strlen(s) > 5;
+}
 static bool sums_to(char const *s)      /* "(x-3)\xe5\xc2+(y+2)\xe5\xc2" and "H0: p": what is before the = is no name of what is after it */
 {
     if(s[0] == 'H' && (strstr(s, ": ") == s + 2 || strstr(s, ": ") == s + 3)) return true;
@@ -1162,7 +1229,7 @@ static void whole_line(ans_t *o, char const *before, fio_answer_t const *a)
 {
     char p[128];
     char const *s = no_part(before);
-    if(!s[0] || (a->e && plain(a->e, p, sizeof p))) {
+    if(!s[0] || (a->e && plain(a->e, p, sizeof p) && !is_equation(s))) {
         snprintf(p, sizeof p, "%s", o->full);
         snprintf(o->full, sizeof o->full, "%s%s%s", s, s[0] && s[strlen(s) - 1] != '=' ? "=" : "", no_part(p));
         o->text = true;
@@ -1207,6 +1274,11 @@ static bool joins(fio_answer_t const *a, ans_t *b, ans_t const *o)
     if(w > FR_W - 14 && !is) { m2_free(all); return false; }
     m2_free(b->e);
     b->e = all;
+    if(b->ed) {                         /* (0.37+0.072 =0.442) */
+        c = (cursor_t){ b->ed, b->ed->n };
+        if(is) m2_insert_char(&c, '=');
+        m2_insert_expr(&c, a->dec ? a->dec : a->e);
+    }
     b->sf3[0] = 0;
     if(n + strlen(o->full) + 2 < sizeof b->full) { if(is) strcat(b->full, "="); strcat(b->full, o->full); }
     return true;
@@ -1241,8 +1313,11 @@ static bool result_make(fv_form_t const *f)
         if(line && !f->ready && res.n > 1 && goes_on(f, a, o - 1, o)) { if(!o->full[0]) res.n--; continue; }
         if(line && !(!f->ready && named_line(f->look, o->full, &w))) {
             char p[128];
-            if(!f->ready && a->e && !plain(a->e, p, sizeof p) && (o->e = m2_copy(a->e, NULL, 0))) {
+            int wide = 0, up, down;
+            if(!f->ready && a->e && strchr(a->text, ' ')) value_size(a->e, &wide, &up, &down);
+            if(wide <= FR_W - 14 && !f->ready && a->e && (!plain(a->e, p, sizeof p) || is_equation(a->text)) && (o->e = m2_copy(a->e, NULL, 0))) {        /* (a sentence that is wider: over as many lines as it needs) */
                 if(no_part(a->text) != a->text) m2_delete_range(o->e, 0, 4);
+                else if(a->dec) o->ed = m2_copy(a->dec, NULL, 0);
                 continue;
             }
             o->text = true;
@@ -1290,7 +1365,7 @@ static bool result_make(fv_form_t const *f)
                 while(n < a->whole->n && !(a->whole->it[n].kind == IT_CHAR && a->whole->it[n].code == '=')) n++;
                 bool frac = false;
                 for(int j = 0; j < n; j++) frac |= a->whole->it[j].kind == IT_FRAC;
-                if(frac && (o->e = m2_copy(a->whole, NULL, 0))) { if(no_part(a->name) != a->name) m2_delete_range(o->e, 0, 4); continue; }
+                if(frac && (o->e = m2_copy(a->whole, NULL, 0))) { if(no_part(a->name) != a->name) m2_delete_range(o->e, 0, 4); else if(a->dec) o->ed = m2_copy(a->dec, NULL, 0); continue; }
             }
             if(w.name == label_b && sums_to(label_b)) { whole_line(o, a->name, a); if(o->text) short_text(o); continue; }
             /* "x=5: 13", "h=0.1: 0.488" */
@@ -1336,11 +1411,14 @@ static bool result_make(fv_form_t const *f)
             if(!strcmp(cut, "A known time")) strcpy(cut, "Time");
             if(strcmp(cut, w.name)) w.name = cut;
         }
+        if(!f->ready && w.sym[0] && !strcmp(w.name, "First x")) { w.name = w.sym; w.sym = ""; }        /* (x1, x2, x3 ... in a list) */
         size_t wl = strlen(w.name);
         if(!f->ready && !fv_engine_rows() && wl > 3 && wl < sizeof cut && !strcmp(w.name + wl - 2, "\xe6\xb1")) { memmove(cut, w.name, wl); cut[wl -= 2] = 0; w.name = cut; }      /* ("Integral\xe6\xb1") */
         if(wl > 1 && w.name[wl - 1] == ':' && wl < sizeof cut) { memmove(cut, w.name, wl); cut[wl - 1] = 0; w.name = cut; }     /* ("Tangent:" and its equation) */
         o->then = strstr(w.name, " at time") || !strncmp(w.name, "When ", 5);
         snprintf(o->name, sizeof o->name, "%s", TR(w.name));
+        char *const inv = f->ready ? NULL : strstr(o->name, "^(-1)") ? strstr(o->name, "^(-1)") : strstr(o->name, "^(\x87" "1)");
+        if(inv) { memcpy(inv, "\xe5\xca", 2); memmove(inv + 2, inv + 5, strlen(inv + 5) + 1); }
         snprintf(o->sym, sizeof o->sym, "%s", w.sym);
         snprintf(o->unit, sizeof o->unit, "%s", a->unit);
         if(!f->ready && no_part(o->full) != o->full) memmove(o->full, o->full + 4, strlen(o->full + 3));
@@ -1352,6 +1430,13 @@ static bool result_make(fv_form_t const *f)
         char p[128];
         if(!line && a->e && !a_number(o->full) && (!plain(a->e, p, sizeof p) || (!f->ready && strstr(o->full, "\xe6\x4f")))) o->e = m2_copy(a->e, NULL, 0);     /* (11pi is exact, 34.6 is not) */
         if(!line && !o->e && (strstr(o->full, "^(") ? !f->ready : strstr(o->full, "\x86(") && strstr(o->full, ")/"))) o->e = roots_drawn(o->full);      /* 20+65e^(-0.115x), its power raised */
+        if(!line && !f->ready && o->e && a->dec && !isfinite(a->v)) {             /* (Max at x=...: no one number) */
+            o->ed = m2_copy(a->dec, NULL, 0);
+            char t[128];
+            m2_to_linear(a->dec, t, sizeof t);
+            size_t const k = strlen(o->name);
+            if(o->ed && !strncmp(t, o->name, k) && t[k] == '=') m2_delete_range(o->ed, 0, (int)k + 1);       /* "median", median=2.38 */
+        }
         if(f->ready) {                  /* what the engine rounded it to; FORMAT: what it was before that */
             if(isfinite(a->v) && strlen(o->full) < sizeof o->sf3 && !same_digits(o->full, a->v)) {
                 strcpy(o->sf3, o->full);
@@ -1441,7 +1526,7 @@ done:
 static void answer_cell(ans_t const *a, cell_t *c, bool brief)
 {
     *c = (cell_t){ .name = a->name, .sym = a->sym, .unit = a->unit, .ink = OS_BLACK };
-    if(a->e && !(res.all && a->sf3[0])) c->e = a->e3 && !res.all ? a->e3 : a->e;
+    if(a->e && !(res.all && a->sf3[0])) c->e = res.all ? a->ed ? a->ed : a->e : a->e3 ? a->e3 : a->e;
     else snprintf(c->val, sizeof c->val, "%s", !res.all && a->sf3[0] ? a->sf3 : a->full);
     if(a->e && res.all && a->sf3[0]) snprintf(c->val, sizeof c->val, "%s", a->sf3);
     if(a->way && !a->zero) c->word = a->way[(a->minus ? 2 : 0) + brief];
@@ -1469,11 +1554,39 @@ static char const *wrap(char const *s, int size, int w, char *t, int room)
     while(*s == ' ' || *s == '\n') s++;
     return s;
 }
+/* one line of it at y, with the maths in it as maths: how high it is */
+static int text_line(char const *t, int y, bool draw)
+{
+    int over = 0, under = 17, n;
+    for(int pass = 0; pass <= draw; pass++) {
+        int x = LEFT;
+        for(char const *s = t; *s; s += n) {
+            expr_t *e = maths_at(s, &n);
+            int w, up, down;
+            if(e) {
+                value_size(e, &w, &up, &down);
+                if(up > over) over = up;
+                if(down > under) under = down;
+                if(pass) value_draw(e, x, y + over - up, up + down, OS_BLACK, 0);
+                m2_free(e);
+            }
+            else {
+                char b[128];
+                snprintf(b, sizeof b, "%s", s);
+                if(n < (int)sizeof b) b[n] = 0;
+                w = wd_raw_width(WD_GREY, b);
+                if(pass) wd_raw(x, y + over, WD_GREY, OS_BLACK, b);
+            }
+            x += w;
+        }
+    }
+    return over + under;
+}
 static int text_h(char const *s, int w)
 {
     char t[128];
     int h = 0;
-    do { s = wrap(s, WD_GREY, w, t, sizeof t); h += 17; } while(*s);
+    do { s = wrap(s, WD_GREY, w, t, sizeof t); h += text_line(t, 0, false); } while(*s);
     return h + 4;
 }
 static int go_far;                      /* how far this key may move the page: less than all of it, so that nothing is gone past unread. -1: it stays */
@@ -1481,6 +1594,7 @@ static bool unseen;                     /* ... and the lit row is further away t
 static int wide_x;                      /* LEFT, RIGHT: how far an answer wider than the screen is moved */
 /* there is a Working to show: not where the answer is words, or a number read off a table */
 static int works(fv_form_t const *f) { return !f->worked || f->worked(); }
+static int over_h(cell_t const *c) { return *c->name || *c->sym ? ROW : 0; }       /* the words over a value too wide to be beside them */
 static void result_page(fv_form_t const *f, int lit)
 {
     cells_t *q = calloc(1, sizeof *q);
@@ -1508,7 +1622,7 @@ static void result_page(fv_form_t const *f, int lit)
         else {
             h[i] = cell_h(&q->c[i]);
             two[i] = LEFT + name_w(&q->c[i], p.size) + 9 + right_w(&q->c[i]) + 6 > p.right;
-            if(two[i]) h[i] += ROW;
+            if(two[i]) h[i] += over_h(&q->c[i]);
         }
         if(i == lit) y0 = high, lit_h = h[i];
         high += h[i];
@@ -1539,19 +1653,19 @@ static void result_page(fv_form_t const *f, int lit)
             char const *s = text_of(&res.a[i]);
             char t[128];
             int ty = y + 2;
-            do { s = wrap(s, WD_GREY, p.right - 2 * LEFT, t, sizeof t); wd_raw(LEFT, ty, WD_GREY, OS_BLACK, t); ty += 17; } while(*s);
+            do { s = wrap(s, WD_GREY, p.right - 2 * LEFT, t, sizeof t); ty += text_line(t, ty, true); } while(*s);
         }
         else if(two[i]) {               /* the words over the value */
             cell_t n = { .name = q->c[i].name, .sym = q->c[i].sym, .unit = "" }, v = q->c[i];
             v.name = v.sym = "";
-            int const w = right_w(&v), most = p.right - 2 * LEFT;
+            int const w = right_w(&v), most = p.right - 2 * LEFT, vy = y + over_h(&n);
             bool const on = i == lit;
             if(on) eq_bar(0, y, p.right, y + h[i] - 1, OS_BLACK);
-            cell_draw(&n, 0, p.right, y, ROW, on, p.size);
+            if(vy > y) cell_draw(&n, 0, p.right, y, ROW, on, p.size);
             int const over = w > most ? w - most : 0, at = on ? (wide_x > over ? wide_x = over : wide_x) : 0;
             m2_clip_x(LEFT, p.right - LEFT);
-            if(over && v.e) value_draw(v.e, LEFT - at, y + ROW, h[i] - ROW, on ? OS_WHITE : OS_BLACK, -30000);
-            else cell_draw(&v, 0, p.right, y + ROW, h[i] - ROW, on, p.size);
+            if(over && v.e) value_draw(v.e, LEFT - at, vy, y + h[i] - vy, on ? OS_WHITE : OS_BLACK, -30000);
+            else cell_draw(&v, 0, p.right, vy, y + h[i] - vy, on, p.size);
             m2_clip_x(-1000, 1000);
         }
         else cell_draw(&q->c[i], 0, p.right, y, h[i], i == lit, p.size);

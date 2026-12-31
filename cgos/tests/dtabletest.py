@@ -44,7 +44,7 @@ Q15B = TABLE + ' ' + find(2, 1, 5) + ' NEXTTAB'                 # P(From<=X<To),
 
 def run(keys, vanilla=False):
     """the strings and maths drawn after the last key (TEXT / MATH, as (y, kind, text)), and every WORK row"""
-    env = dict(os.environ, SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1')
+    env = dict(os.environ, SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1')
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_DEG', 'SIM_STORE', 'SIM_FULL', 'SIM_PANEL'): env.pop(k, None)
     if vanilla: env['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=env, capture_output=True, timeout=120)
@@ -53,7 +53,7 @@ def run(keys, vanilla=False):
     shown = []
     for l in err[last + 1:]:
         p = l.split(' ', 3)
-        if p[0] in ('TEXT', 'MATH') and len(p) == 4: shown.append((int(p[2]), p[0], p[3]))
+        if p[0] in ('TEXT', 'MATH', 'FIELD') and len(p) == 4: shown.append((int(p[2]), p[0], p[3]))
     work = [l[5:] for l in err if l.startswith('WORK ')]
     return shown, work
 
@@ -105,7 +105,7 @@ CASES = [
     ('setup: the picked shape, From and To shown', TABLE + ' ' + find(2, 1, 5),
      both(has('Find:', 'P(From%sX<To)' % LE, 'From=', 'To='), lacks('P(From%sX%sTo)' % (LE, LE)))),
     ('setup: Input Descriptions say what Find is', 'HOME 3 ' + 'DOWN ' * 8 + 'OK TOOLS 1 DOWN DOWN DOWN DOWN',
-     has('Find: the probability, with <')),
+     has('The probability, with <')),
     # Q15(b): k first (M1 A1), then P(1<=N<5) as written (M1 A1)
     ('Q15b: k=2/25 first', Q15B, both(has('k=' + frac(K)), above('k=', STEP))),
     ('Q15b: the < step, X<5 is X<=4', Q15B, has(STEP)),
@@ -154,8 +154,8 @@ CASES = [
     ('empty table: as before', 'HOME 3 ' + 'DOWN ' * 8 + 'OK DOWN DOWN 1 EXE 4 EXE NEXTTAB', has('Fill in the table')),
     # issue 98, Nov21 Q16: two letters. (a) the five P(X=x) added to 1 (M1 R1), never a value, no Math ERROR
     ('Q16a: 16c+k=1, no Math ERROR', Q16TAB + ' NEXTTAB', both(exact(Q16EQ), lacks('ERROR', 'E(X)', 'Var(X)', 'SD='))),
-    ('Q16a: the five added to 1', Q16TAB + ' NEXTTAB',
-     has('P(X=x): (%s, k)' % ', '.join(cterm(a) for a in Q16C), 'Total probability = 1: ' + Q16SUM, 'So ' + Q16EQ)),
+    ('Q16a: the five added to 1', Q16TAB + ' NEXTTAB TOOLS EXE',
+     has('WORK P(X=x): (%s, k)' % ', '.join(cterm(a) for a in Q16C), 'WORK Total probability = 1: ' + Q16SUM, 'WORK So ' + Q16EQ)),
     ('Q16a: Working, no value', Q16TAB + ' NEXTTAB TOOLS EXE',
      both(has('WORK Total probability = 1: ' + Q16SUM, 'WORK So ' + Q16EQ, 'WORK Two letters: a second equation is needed,',
               'WORK ' + Q16NEXT), lacks('So c', 'So k', 'E(X)'))),

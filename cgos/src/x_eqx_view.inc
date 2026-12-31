@@ -1,7 +1,6 @@
 /* V210FORMLOOK: Solve a Question's types in the forms' own look (formview.h): what the look asks of this engine. A type has it when x_look.c (Further
-   Maths: x_flook.c) has its rows; the others are drawn by draw_setup_with and draw_result as before.
+   Maths: x_flook.c) has its rows; the others get one made from their own table (auto_look).
    line is form->nf on Execute (FV_EXEC there) and FV_MORE_ROW on the row More: no field then */
-static fv_form_t vf;                    /* vf.look NULL: the form on the screen has none */
 static void auto_look(void);
 static bool automatic;                  /* vf.look is the one made from the form's own table */
 static fv_form_t const *view(void)
@@ -104,7 +103,7 @@ static void q_line(expr_t *e, bool blue) { (void)blue; m2_free(e); }
 /* the letter an empty row is taken as (FV_LETTER): answers with it in them are not shown; 0: none is */
 static char v_letter(char const *const *put)
 {
-    for(int k = 0; k < vf.look->n; k++) {
+    for(int k = 0; vf.look && k < vf.look->n; k++) {      /* (Discrete's own has none) */
         fv_row_t const *r = &vf.look->row[k];
         if((r->flags & FV_LETTER) && r->field < form->nf && !fv[r->field] && (put ? put[r->field] : fv_put(r->field))) return r->put[0];
     }
@@ -280,7 +279,7 @@ static char const *v_then(bool go)
     if((which == X_INVERSE || which == X_COMPOSE) && draw_x) { if(go) make_draw(); return "Draw"; }
     if(is_formed() && f_ok) { if(go) want_solve = true; return "Solve It"; }
     if(!calcx() || !paste_x) return NULL;
-    if(go) pasted = m2_copy(paste_x, NULL, 0);
+    if(go) pasted = m2_copy(fv_decimals() && paste_d ? paste_d : paste_x, NULL, 0);
     return THEN_PASTE;
 }
 static void v_offer(void) { clip_offer_rows(nrows, 0, res_clip_row); }
@@ -520,7 +519,7 @@ static void view_open(void)
 {
     vf.look = NULL;
     automatic = false;
-    if(!os_extras || !PART_THERE(fview) || which == X_DTABLE) return;
+    if(which == X_DTABLE) return;
     fv_look_t const *k = which == X_SOLVE ? look_of(solve_t, form == &sforms[solve_t]) : NULL;
     au.base = NULL;
     if(!k) {
@@ -553,10 +552,10 @@ static char const *dv_head(int c) { return c ? "P(X=x)" : "x"; }
 static void dv_cell(int r, int c, char *t, int size) { t[0] = 0; if(tcell[r][c]) m2_to_shown(tcell[r][c], t, size); }
 static bool dv_filled(void) { return tcell[0][0] || tcell[0][1]; }
 static uint32_t dv_key(void) { uint32_t h = 7; for(int i = 0; i < TMAX; i++) h = fv_hash(fv_hash(h, tcell[i][0]), tcell[i][1]); return h; }
-static bool dt_view(expr_t const *edit, cursor_t const *cur)
+static int dv_at(void) { int const nt = t_lines(); return line < nt ? FV_TAB + line : t_field(line) >= 0 ? t_field(line) : FV_EXEC; }
+static void dt_view(expr_t const *edit, cursor_t const *cur)
 {
-    static fv_form_t t;
-    if(!os_extras || !PART_THERE(fview)) return false;
+#define t dtf
     automatic = true;
     au.base = NULL;
     if(t.look != &au.look || vf.look) au.look.row = NULL;
@@ -564,14 +563,13 @@ static bool dt_view(expr_t const *edit, cursor_t const *cur)
     auto_look();
     au.grid = (fv_grid_t){ dv_rows, dv_cols, dv_head, NULL, dv_cell, &tcol, dv_filled };
     if(!t.look) { t = (fv_form_t){ .look = &au.look, .options = v_options, .option = v_option, .picked = v_picked, .usual = v_usual, .unit = v_unit, .given = v_given,
-        .idle = v_idle, .carried = v_carried, .solve = v_quiet, .page = v_page, .key = dv_key, .grid = &au.grid }; fv_open(&t); }
+        .idle = v_idle, .carried = v_carried, .solve = v_quiet, .page = v_page, .answer = v_answer, .work = v_work, .key = dv_key, .grid = &au.grid, .kept = true }; fv_open(&t); }
 #ifdef M2_HOST
     t.was = v_was;
 #endif
     t.v = fv; t.nf = form->nf; t.title = form->title;
-    int const nt = t_lines();
-    fv_draw(&t, line < nt ? FV_TAB + line : t_field(line) >= 0 ? t_field(line) : FV_EXEC, edit, cur);
-    return true;
+    fv_draw(&t, dv_at(), edit, cur);
+#undef t
 }
 /* the accuracy that was picked, in words */
 static void view_acc(void)

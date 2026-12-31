@@ -12,7 +12,8 @@ MORE = ['UP', 'EXE'] + ['DOWN'] * 40        # from the first answer to Show Work
 def with_work(log, again):
     at = log.rfind('KEY ')
     last = log[at:] if at >= 0 else log
-    if not re.search(r'^TEXT -?\d+ -?\d+ Show Working$', last, re.M) or re.search(r'^TEXT -?\d+ -?\d+ Tools$', last, re.M): return log
+    if not re.search(r'^TEXT -?\d+ -?\d+ Show Working$', last, re.M) and log.rfind('\nLOOKANS\t') <= log.rfind('\nLOOKROW\t'): return log       # (it may be further down)
+    if re.search(r'^TEXT -?\d+ -?\d+ (Tools|Working.*)$', last, re.M): return log
     if len(re.findall(r'^LOOKANS\t', last, re.M)) > 30: return log
     more = again(list(MORE))
     keys = [m.start() for m in re.finditer(r'^KEY ', more, re.M)]

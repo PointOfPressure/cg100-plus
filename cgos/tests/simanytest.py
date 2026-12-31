@@ -136,7 +136,7 @@ def read(log):
     for w in ('No Solution', 'Infinitely'):
         if w in log: return w
     got = {}
-    for a, b in re.findall(r'^MATH \d+ \d+ (\\x90|[yztuv])=(\S+)$', log, re.M): got['x' if a[0] == '\\' else a.upper()] = value(b)
+    for a, b in re.findall(r'^(?:MATH|TEXT) \d+ \d+ (\\x90|[yztuv])=(\S+)$', log, re.M): got['x' if a[0] == '\\' else a.upper()] = value(b)
     for part in re.split(r'^KEY .*\n', log, flags=re.M):
         at = {int(y): t for y, t in re.findall(r'^TEXT 26 (\d+) ([X-ZT-V])$', part, re.M)}
         for y, v in re.findall(r'^(?:TEXT|MATH|FIELD) (?!26 )\d+ (\d+) (\S+)$', part, re.M):

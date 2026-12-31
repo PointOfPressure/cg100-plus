@@ -1,17 +1,17 @@
-second order shm result 259f8a73668e2dba
-second order shm result, right 259f8a73668e2dba
-second order shm result, right x3 259f8a73668e2dba
-second order shm result, down a9440895725cada7
-second order y=x result 8c7b61cd14b91b90
-second order complex roots 273d65b2f993e65e
+second order shm result b038bc891c5ab363
+second order shm result, right b038bc891c5ab363
+second order shm result, right x3 b038bc891c5ab363
+second order shm result, down 1e32d00c724f00a0
+second order y=x result 573ddc455ab28488
+second order complex roots 913d2d50db9064d2
 r form sqrt17 result deg 6f00bb75c9ab09a3
 r form sqrt17 result deg, right 6f00bb75c9ab09a3
-r form sqrt17 result deg, FORMAT 1f8118d3c7f0bea1
-r form sqrt17 result deg, FORMAT right 1f8118d3c7f0bea1
-r form sqrt17 result deg, FORMAT right left 1f8118d3c7f0bea1
+r form sqrt17 result deg, FORMAT b7b13834fd68854a
+r form sqrt17 result deg, FORMAT right b7b13834fd68854a
+r form sqrt17 result deg, FORMAT right left b7b13834fd68854a
 r form sqrt17 result rad 2fdd7c81488fd1ae
-transformation result deg ac2242f0460d86fd
-transformation result deg, down 1717504c19a7d89c
+transformation result deg 1304310951548b01
+transformation result deg, down 31affeb192c8b83e
 induction result c505ef3467a30f38
 induction result, down a8582ffeba5931c9
 equation type list b2668128e8893649

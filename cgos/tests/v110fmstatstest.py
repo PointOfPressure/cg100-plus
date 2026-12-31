@@ -47,7 +47,7 @@ def check(name, ok, info=''):
     total += 1
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
-flat = lambda s: re.sub(r'\s+', '', s)
+flat = lambda s: re.sub(r'[\s()]+', '', s)        # (a fraction is logged with brackets round its two parts)
 
 
 # 1. (the part, the keys after HOME CATALOG, what the result must show)

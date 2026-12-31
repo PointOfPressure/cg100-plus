@@ -16,7 +16,7 @@ Sketch Tangent on the Param graph, + off: nothing (as before) c2384b62fe910685
 Sketch Tangent on y=x^2, X=1 typed: y=2x-1 dbc2534c2c11f874
 Sketch Tangent on y=x^2, + off: no equation 5ca6aee50d001bbb
 Q13c Cartesian setup: For T from, to rows 117e3f7aa3ca9791
-Q13c Cartesian with the range: positive root, why 24cddd6f6bac56be
+Q13c Cartesian with the range: positive root, why 53cd0f98c27f5633
 Q13c Cartesian with the range: the range line 33f3f93cc8593935
 Cartesian with no range: says the range decides fd6b441a9031bebe
 Cartesian one end only: asks for both 8f76aab5b9f7c5e1

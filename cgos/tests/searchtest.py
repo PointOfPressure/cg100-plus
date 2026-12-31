@@ -2101,8 +2101,8 @@ q15_k = (1 - sum(F(p) for x, p in q15_tab if 'k' not in p)) / sum(F(p[:-1]) for 
 q15_p = sum(F(p[:-1]) * q15_k if 'k' in p else F(p) for x, p in q15_tab if 1 <= x < 5)
 check('Jun23 Q15(b) M1 A1 M1 A1 from HOME: the table typed (n 0..6), Find %s (shape %d by its text), 1, 5, FORMAT: k=%g,'
       ' P(1%sX<5)=P(1%sX%s4) = %g (python: k = %s, %s; the mark scheme\'s 0.08, 0.724)' % ('P(From%sX<To)' % LE, q15_pick, q15_k, LE, LE, LE, q15_p, q15_k, q15_p),
-      (q15_k, q15_p) == (F(2, 25), F(181, 250)) and 'k=%g' % q15_k in q15_res and 'P(1%sX<5)=P(1%sX%s4)' % (LE, LE, LE) in q15_res
-      and '%g' % q15_p in q15_res, '-> %r %r' % (q15_shapes, q15_res))
+      (q15_k, q15_p) == (F(2, 25), F(181, 250)) and any('k=%g' % q15_k in r for r in q15_res) and 'P(1%sX<5)=P(1%sX%s4)' % (LE, LE, LE) in q15_res
+      and any('%g' % q15_p in r for r in q15_res), '-> %r %r' % (q15_shapes, q15_res))
 # 30. Nov21 Q18: "(a) The weight, X grams, of jam in a jar can be modelled as a normal variable with mean 372 and a standard
 # deviation of 3.5. (i) Find the probability that the weight of jam in a jar is equal to 372 grams." B1 0. "(b) The weight,
 # Y grams, of marmalade in a jar can be modelled as a normal variable with mean mu and standard deviation sigma. (i) Given that

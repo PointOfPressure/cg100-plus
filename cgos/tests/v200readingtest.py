@@ -149,12 +149,8 @@ READ = {
     'Formulae, Edexcel': ('os', FORMULAE + ' EXE', dict(SIM_BOARD=1), 216), 'Large Data Set': ('os', FORMULAE + ' PGDOWN EXE EXE', dict(SIM_BOARD=1), 216),
     'Statistics in Words': ('os', FORMULAE + ' PGDOWN EXE DOWN EXE', dict(SIM_BOARD=1), 216),
     'Working': ('calc', 'XTT POW 4 RIGHT MINUS 5 XTT SQUARE PLUS 4 SHIFT LPAR 0 EXE TOOLS OK', {}, 216),
-    'Circle: 3 Points': ('equation', 'DOWN DOWN DOWN DOWN DOWN OK OK 1 EXE 2 EXE 3 EXE 4 EXE 7 EXE 5 EXE OK', {}, 192),
-    'Newton-Raphson': ('equation', 'DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN OK XTT SQUARE MINUS 5 EXE DOWN 2 EXE 9 EXE OK', {}, 192),
-    'Stationary Points': ('os', 'HOME 0 OK XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK', {}, 192),
-    'By Parts': ('os', 'HOME 0 DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK XTT SQUARE EXP XTT EXE DOWN DOWN DOWN OK', {}, 192),
-    'Chemistry, Notes': ('chemistry', 'DOWN UP DOWN DOWN DOWN DOWN DOWN DOWN EXE DOWN EXE TOOLS EXE', {}, 216), 'Chemistry, a result': ('chemistry', 'DOWN UP EXE EXE 2 EXE 4 0 EXE NEXTTAB', {}, 192),
-    'GCSE, Notes': ('gcse', 'DOWN UP EXE EXE TOOLS EXE', dict(SIM_SUBJ='maths,gcse'), 216),
+    'Chemistry, Notes': ('chemistry', 'DOWN UP DOWN DOWN DOWN DOWN DOWN DOWN EXE DOWN EXE TOOLS DOWN EXE', {}, 216),
+    'GCSE, Notes': ('gcse', 'DOWN UP EXE EXE TOOLS DOWN EXE', dict(SIM_SUBJ='maths,gcse'), 216),
     'Discrete, a result': ('os', '0 ' + ' '.join(LET[c] for c in 'TRAVELLING SALESPERSON') + ' OK EXE 2 OK 3 3 EXE 5 EXE 4 EXE DOWN DOWN DOWN DOWN EXE', {}, 216),
 }
 SEL = ('Formulae', 'Large', 'Statistics in')          # (V210SHEETS: the notes page draws them: their name is in the status bar and stays, a link is lit)
@@ -162,7 +158,7 @@ if 'read' in PARTS:
     def go(name, more, **e):
         app, k, env, end = READ[name]
         return sim(app, k + ' ' + more, **dict(env, **e))
-    def title(t): return [s for x, y, s in t if y == 24 and x in (0, 4)]
+    def title(t): return [s for x, y, s in t if y in (24, 25) and x in (0, 4)]
     def body(t, y0): return [(x, y, s) for x, y, s in t if y >= y0]
     J = []
     for name, (app, keys, env, end) in READ.items():
@@ -223,7 +219,7 @@ if 'read' in PARTS:
         return not bad, bad
     J.append(('read: Chemistry, a table: a page less a line', lambda: page('Chemistry, a table', 216, 22)))
     for e, what in ((dict(SIM_FULL=1), 'Full Screen'), (dict(SIM_THEME='Femboy Dark'), 'Femboy Dark')):
-        for name in ('Computer Science, facts', 'Formulae, booklet', 'Working', 'Stationary Points'):
+        for name in ('Computer Science, facts', 'Formulae, booklet', 'Working', 'Computer Science, a result'):
             def both(name=name, e=e):
                 a, _ = go(name, '', **e); b, _ = go(name, 'DOWN DOWN UP UP', **e); c, t = go(name, 'DOWN ' * 9, **e)
                 return a.shape == b.shape and (a == b).all() and (a != c).any(), 'differs'
@@ -231,7 +227,7 @@ if 'read' in PARTS:
     par(J)
 
 if 'stays' in PARTS:
-    def name(t): return [s for x, y, s in t if (y == 24 and x in (0, 4)) or (y == 3 and s in ('Binomial Cumulative', 'Random Numbers'))]       # (V210SHEETS: the tables' names are in the status bar)
+    def name(t): return [s for x, y, s in dict.fromkeys(t) if (y in (24, 25) and x in (0, 4)) or (y == 3 and s in ('Binomial Cumulative', 'Random Numbers'))]       # (V210SHEETS: the tables' names are in the status bar)
     def keeps(app, keys, n, **e):
         out = []
         for k in ('DOWN ' * n, 'DOWN ' * (n + 1)):
@@ -240,6 +236,12 @@ if 'stays' in PARTS:
         _, t = sim(app, keys, **e)
         return bool(out[0]) and out[0] == out[1] == name(t), out
     par([('stays: %s' % n, lambda a=a, k=k, d=d, e=e: keeps(a, k, d, **e)) for n, a, k, d, e in (
+        # V210FORMALL: a form's answers are rows, as the form's own: its name stays over them
+        ('an answer (Circle: 3 Points)', 'equation', 'DOWN DOWN DOWN DOWN DOWN OK OK 1 EXE 2 EXE 3 EXE 4 EXE 7 EXE 5 EXE OK', 9, {}),
+        ('an answer (Newton-Raphson)', 'equation', 'DOWN DOWN DOWN DOWN DOWN DOWN OK DOWN OK XTT SQUARE MINUS 5 EXE DOWN 2 EXE 9 EXE OK', 9, {}),
+        ('an answer (Stationary Points)', 'os', 'HOME 0 OK XTT POW 3 RIGHT MINUS 3 XTT EXE DOWN DOWN OK', 9, {}),
+        ('an answer (By Parts)', 'os', 'HOME 0 DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK XTT SQUARE EXP XTT EXE DOWN DOWN DOWN OK', 9, {}),
+        ('an answer (Chemistry, a result)', 'chemistry', 'DOWN UP EXE EXE 2 EXE 4 0 EXE NEXTTAB', 9, {}),
         ('a form (Moles)', 'chemistry', 'DOWN UP EXE EXE', 5, {}), ('a form (Computer Science)', 'computing', 'DOWN DOWN EXE EXE TOOLS EXE', 5, {}),
         ('Physical Constants', 'os', 'HOME SQRT DOWN EXE EXE', 9, {}), ('Binomial tables', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE EXE RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 4, dict(SIM_BOARD=1)),
         ('Random Numbers', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN DOWN EXE', 6, dict(SIM_BOARD=1)),

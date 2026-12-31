@@ -81,6 +81,7 @@ typedef struct {
 } fv_grid_t;
 
 #define THEN_PASTE "Put in Calculate"
+bool fv_decimals(void);                 /* FORMAT was pressed: the answers are decimals */
 typedef struct fv_form {
     fv_look_t const *look;
     char const *title;

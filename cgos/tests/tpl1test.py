@@ -137,7 +137,7 @@ for (name, keys, deg), (h, ppm, log) in zip(SCREENS, res):
     for t in TEXTS.get(name, []):
         check('text: %s: "%s"' % (name, t), t in Said(log))
     # no programmer notation on any of these screens: [ ] { } or a command's name
-    shown = '\n'.join(l for l in log.splitlines() if not l.startswith('SIM'))
+    shown = '\n'.join(l for l in log.splitlines() if not l.startswith(('SIM', 'WORK ')))        # (WORK: the engine's line, not drawn)
     check('no [ ] { } or command name: ' + name, not any(c in no_grid(shown) for c in '[]{}') and 'trigsolve' not in shown and 'circle3' not in shown and 'signchange' not in shown)
 
 # behaviours

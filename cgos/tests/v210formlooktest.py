@@ -213,7 +213,7 @@ def fonts():
     for s, own in ((0, {'16', '20'}), (1, {'32', '36'})):
         for c, (rc, t) in zip(first.values(), par(lambda c: shown(c[0], c[1], c[3], walk, SIM_SMOOTHALL=s, SIM_FONTLOG=1), first.values())):
             f = re.findall(r'(?m)^FONT (\d+)\n(?:TEXT|MATH) \d+ \d+ (.*)$', t)
-            odd = [x for x in f if x[0] not in own and not (s == 0 and x[0] == '0' and x[1] in ('Tools', 'Input Descriptions', 'What Is This?', 'Show Me', 'Practise', 'Assumptions')) and x[1] != 'Explain, Mechanics']      # (that one is a list of its own)
+            odd = [x for x in f if x[0] not in own and not (s == 0 and x[0] == '0' and x[1] in ('Tools', 'Input Descriptions', 'What Is This?', 'Show Me', 'Practise', 'Assumptions')) and x[1] not in ('Explain, Mechanics', 'Working')]      # (a list of its own; the page Working, which Assumptions opens at once)
             check('fonts: %d/%d%s' % (c[0], c[1], ', Smooth Text' * s), rc == 0 and len(f) > 30 and not odd, odd[:5])
 
 def langs():

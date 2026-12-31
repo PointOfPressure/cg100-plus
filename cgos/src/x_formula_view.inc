@@ -7,8 +7,6 @@ static expr_t *xv_v[XF_MAXF];
 static uint32_t xv_open_;               /* the rows that a new form fills with 0, which are to be found this time */
 static bool xv_done;                    /* the solution has the "Taken as ..." lines */
 
-static __typeof__(form) xv_of;         /* the form it is of (formio.h may be at work on another one) */
-static bool view(void) { return xv.look && form == xv_of; }
 static bool xv_usual(int i) { int const d = form->f[i].def; return !cs[i] && ((d == XF_ZERO && cv[i] == 0) || (d == XF_NINE8 && cv[i] == 9.8)); }
 static void xv_free(void) { for(int i = 0; i < XF_MAXF; i++) { m2_free(xv_v[i]); xv_v[i] = NULL; } }
 static expr_t *xv_text(char const *t)
@@ -261,11 +259,7 @@ static void xv_was(bool words)
 static void xv_open(void)
 {
     int const w = (int)(form - xf_forms);
-    xv.look = NULL;
-    xv_of = form;
-    if(!os_extras || !LOOK_FORMULA(w) || !PART_THERE(fview)) return;
     fv_look_t const *k = xl_formula(w);
-    if(!k) return;
     static fv_look_t bare;
     if(k->draw && w >= 5 && !PART_THERE(furth)) { bare = *k; bare.draw = NULL; k = &bare; }       /* (Further Maths has those drawings) */
     xv = (fv_form_t){ .look = k, .title = form->title, .nf = form->nf + (form->f == ap_f), .v = xv_v, .options = xv_none, .picked = xv_none, .usual = xv_none, .unit = xv_unit, .given = xv_given,

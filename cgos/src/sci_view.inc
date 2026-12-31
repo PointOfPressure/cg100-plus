@@ -314,7 +314,7 @@ static bool sw_open(void)
     if(sw) { for(int i = 0; i <= SCI_NF; i++) m2_free(sw->v[i]); free(sw); }
     sw = NULL;
     on_more = false;
-    if(!os_extras || F->page || FIO_ON || !PART_THERE(fview) || !(sw = calloc(1, sizeof *sw))) return false;
+    if(!(sw = calloc(1, sizeof *sw))) return false;
     int n = 0, rows = 0, soft = 0;
     for(int i = 0; i < F->nf; i++) if(F->f[i].sym && !(F->f[i].flags & SF_HIDE)) { rows++; soft += (F->f[i].flags & SF_SOFT) != 0; }
     for(int i = 0; i < F->nf; i++) {

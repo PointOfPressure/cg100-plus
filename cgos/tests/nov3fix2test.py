@@ -11,6 +11,7 @@ HOME (SIM_APP=os, + on, Degree) with the novice's keys, as critiques/nov3 and th
 - Q7d: Fixed-Point: "x3, x4: root in 1.574<=x<=1.575".
 - The hint lines and answers fit on screen (x + width <= 384).
     python3 tests/nov3fix2test.py [-v]"""
+import os; os.environ['SIM_ROWS'] = '1'      # the engine's rows in their order (formview.c)
 import hashlib, os, subprocess, sys
 from said import ordered
 import mathsonly                 # (only the maths parts: its searches are about maths)
