@@ -90,7 +90,8 @@ if 'leak' in PARTS:
 if 'idle' in PARTS:
     import v200poweremu as W
     W.build()
-    J = {'HOME': 'DOWN', 'Calculate': '1 PLUS', 'a subject': 'LEFT EXE', 'a page of notes': Q.FIND('simple harmonic') + ' DOWN EXE PGDOWN', 'CAS': Q.FIND('cas') + ' EXE 7', 'Documents': 'SQRT DOWN DOWN OK OK',
+    # (HOME: two keys: that a key ends the sleep is learnt from one that did; the first after a loaded state may come beside a tick, and until the next it looks at the keys 63 times a second)
+    J = {'HOME': 'DOWN UP', 'Calculate': '1 PLUS', 'a subject': 'LEFT EXE', 'a page of notes': Q.FIND('simple harmonic') + ' DOWN EXE PGDOWN', 'CAS': Q.FIND('cas') + ' EXE 7', 'Documents': 'SQRT DOWN DOWN OK OK',
          'Practise': Q.FIND('practise') + ' EXE', 'Slope Field': '2' + ' DOWN' * 9 + ' EXE', 'a script that is over': 'POW NEXTTAB', 'off': '1 SHIFT AC'}
 
     def idle(n):
