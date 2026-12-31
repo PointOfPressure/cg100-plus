@@ -95,7 +95,7 @@ The README's line for Kin1009 names the numbers on the menus in place of the wor
 - **Speed** on the emulated calculator (v103perftest): DOWN in Financial's list 16 ms, as in the tiles. Opening a form and DOWN in it take 16 ms; in the tiles' form it was 12. The recorded times are the new screens'.
 - **The first `--touched` run was red.** Mine, all mended: the French and Italian letters above; and tests that still pressed the tiles' keys (menunumtest, v200keyreptest, v200hometiletest, v103perftest) or named cards.c (groupstest). The rest was v210formlook's and is mended there.
 - **Two tests changed that aren't about the tiles:** v200langtexttest no longer counts the spaces at the end of a text as text (CASIO's Portuguese "Fluxo Caixa" has seven). v200realtest pressed BACK twice, the second while a setting was being saved: that BACK stayed in the OS's key buffer, and with this build's timing the Add-ins page took it later and went on to HOME. The test waits for the save now. A BACK pressed at that moment on a calculator can do the same; that is as it was, and I didn't change it.
-- **The last run,** `tests/run.sh --touched`: RESULT
+- **The last run,** `tests/run.sh --touched`: ALL AT BASELINE, all 338 suites (31 Dec, on this branch with v210formlook's last commit in it).
 
 ## Inbox
 
