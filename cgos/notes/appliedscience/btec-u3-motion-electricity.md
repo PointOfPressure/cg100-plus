@@ -105,7 +105,7 @@ A fuse is designed to melt and break a circuit if current becomes too large. The
 
 + Use impulse to explain why airbags reduce average force during a collision.
 + Explain why kinetic energy rises more rapidly than speed.
-+ For parallel circuits, state that potential difference is shared equally across each branch, while current divides.
++ For parallel circuits, state that each branch has the same potential difference as the supply; potential difference is not split, while current divides between branches.
 + Select a fuse rating above normal operating current but low enough to protect the circuit, following the equipment specification.
 
 ## Friction, normal contact force and inertia
