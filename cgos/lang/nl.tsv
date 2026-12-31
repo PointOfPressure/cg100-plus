@@ -24022,3 +24022,145 @@ Solves or proves with sinh, cosh and tanh	Oplossen of bewijzen met sinh, cosh, t
 For hyperbolic equations and identities	Hyperbolische vergelijkingen, identiteiten
 Solve cosh x = 3	Los cosh x = 3 op
 As printed. An identity is proved	Zoals gedrukt. Een identiteit wordt bewezen
+Eigenvalues, eigenvectors and powers of a matrix	Eigenwaarden, eigenvectoren en machten
+For M=UDU^-1 and M to a high power	Voor M=UDU^-1 en M tot een hoge macht
+M has rows 4,1 and 2,3. Find M^5	M heeft rijen 4,1 en 2,3. Bepaal M^5
+Commas between, such as 4,1	Met komma's, zoals 4,1
+Number in front of M	Getal voor M
+A fraction written there, such as 1/5	Een breuk die daar staat, zoals 1/5
+Eigenvector 1	Eigenvector 1
+If given, such as 1,0,3	Als die gegeven is, zoals 1,0,3
+Its eigenvalue	De eigenwaarde
+For eigenvector 1, if given	Van eigenvector 1, indien gegeven
+Eigenvector 2	Eigenvector 2
+If the question gives it	Als de vraag die geeft
+For eigenvector 2	Van eigenvector 2
+Eigenvector 3	Eigenvector 3
+For eigenvector 3	Van eigenvector 3
+Power of M	Macht van M
+Such as 5, or N (ALPHA 8). Empty: not asked	Zoals 5 of N (ALPHA 8). Leeg: niet gevraagd
+Factorises a determinant with letters	Ontbindt een determinant met letters
+For a 3 by 3 determinant of letters	Voor een 3x3-determinant met letters
+Rows 1,a,a² / 1,b,b² / 1,c,c²	Rijen 1,a,a² / 1,b,b² / 1,c,c²
+Commas between, letters with ALPHA	Met komma's, letters met ALPHA
+The matrix of a transformation	De matrix van een transformatie
+For write down or combine transformations	Voor transformaties noteren of samenstellen
+Rotation of 90° about O, then enlarge by 2	Draai 90° om O, vergroot dan met 2
+What the question describes	Wat de vraag beschrijft
+Angle, m or factor	Hoek, m of factor
+Angle as printed, m, or the scale factor	Hoek zoals gedrukt, m, of de factor
+Done before: row 1	Eerst gedaan: rij 1
+Matrix of a first transformation	Matrix van een eerste transformatie
+Done before: row 2	Eerst gedaan: rij 2
+Done before: row 3	Eerst gedaan: rij 3
+For three dimensions	Voor drie dimensies
+Point it ends at	Punt waar het eindigt
+Such as (3,8): finds where it was	Zoals (3,8): zoekt waar het was
+A limit by series or l'Hôpital's rule	Een limiet met reeksen of l'Hôpital
+For limits that give 0/0	Voor limieten die 0/0 geven
+(1-cos x)/x² as x tends to 0	(1-cos x)/x² als x naar 0 gaat
+The one the question asks for	Die de vraag wil
+What the limit is of	Waarvan de limiet is
+Empty: infinity	Leeg: oneindig
+Solves an inequality with fractions or |x|	Lost ongelijkheden op met breuken of abs
+For where one side is bigger	Voor waar een kant groter is
+Solve |2x-1| < x+3	Los abs(2x-1) < x+3 op
+A fraction, Abs(x) or a cubic in x	Een breuk, Abs(x) of derdegraads in x
+If x is limited to a range. Empty: all x	Als x beperkt is. Leeg: alle x
+all x	alle x
+Empty: all x	Leeg: alle x
+Asymptotes, range and turning points of a fraction	Asymptoten, bereik en toppen
+For sketching y=a polynomial over another	Voor de grafiek van een veeltermbreuk
+The fraction in x	De breuk in x
+Meets the line y	Snijdt de lijn y
+K gives the range and turning points	K geeft bereik en toppen
+Ellipses, hyperbolas and parabolas	Ellipsen, hyperbolen en parabolen
+For conics, tangents and transformations	Kegelsneden, raaklijnen, transformaties
+x²/9-y²/4=1. Find its asymptotes	x²/9-y²/4=1. Bepaal de asymptoten
+Equation of curve	Vergelijking van de kromme
+One that meets or touches it: Y=Mx+C	Die haar snijdt of raakt: Y=Mx+C
+A translation, such as (2,-3)	Een translatie, zoals (2,-3)
+Matrix: row 1	Matrix: rij 1
+Stretches or turns the curve: 2,0	Rekt of draait de kromme: 2,0
+Matrix: row 2	Matrix: rij 2
+Finds what moves the first to it	Zoekt wat de eerste erop afbeeldt
+Tangent and normal there: (4,3)	Raaklijn en normaal daar: (4,3)
+Arc length and surface of revolution	Booglengte en omwentelingsoppervlak
+For length of a curve or area it sweeps	Voor lengte van een kromme of haar vlak
+Length of y=x^1.5 from x=0 to 4	Lengte van y=x^1.5 van x=0 tot 4
+Length, or surface about an axis	Lengte, of oppervlak om een as
+Parametric curve only. Empty: y is in x	Alleen parametrisch. Leeg: y in x
+Or polar curve	Of poolkromme
+In θ: leave x and y empty	In θ: laat x en y leeg
+A reduction formula linking I(n) to a lower one	Reductieformule van I(n) naar lager
+For find a reduction formula, then I(3)	Voor de formule en daarna I(3)
+I(n) = integral of x^n e^x, 0 to 1	I(n) = integraal van x^n e^x, 0 tot 1
+Function integrated	Geïntegreerde functie
+In x and N, such as x^N e^x	In x en N, zoals x^N e^x
+Then work out n	Daarna n uitrekenen
+Empty: the formula only	Leeg: alleen de formule
+Estimates an area from strips	Schat een oppervlakte met stroken
+For Simpson's rule or mid-ordinate rule	Simpson- of middelpuntsregel
+y=1/(1+x²) from 0 to 1 with 4 strips	y=1/(1+x²) van 0 tot 1 met 4 stroken
+In x. Empty: type the y values	In x. Leeg: typ de y-waarden
+Number of strips	Aantal stroken
+Or give the ordinates	Of geef de ordinaten
+Number of ordinates	Aantal ordinaten
+One more than the strips	Eén meer dan de stroken
+y values of a table	y-waarden uit een tabel
+In order: 1.2,3.4,5	Op volgorde: 1.2,3.4,5
+Steps along a differential equation	Stapt langs een differentiaalvergelijking
+For Euler's method and improved ones	Methode van Euler en betere
+dy/dx=x+y, y=1 at x=0, step 0.1	dy/dx=x+y, y=1 bij x=0, stap 0.1
+The formula the question prints	De formule uit de vraag
+Right side of equation	Rechterlid van de vergelijking
+In x, Y and D for dy/dx (ALPHA)	In x, Y en D voor dy/dx (ALPHA)
+Where it starts	Waar het begint
+The value there	De waarde daar
+Step length	Stapgrootte
+Size of each step	Grootte van elke stap
+Where the question stops	Waar de vraag stopt
+Second order only	Alleen tweede orde
+Or y one step on	Of y een stap verder
+A mass on a spring, with resistance and force	Massa aan een veer met weerstand en kracht
+For damping and forced oscillation	Demping en gedwongen trilling
+m=2, k=50, resistance 4v, x=0.1, v=0	m=2, k=50, weerstand 4v, x=0.1, v=0
+In kg, or a letter	In kg, of een letter
+T=ke. Empty: two strings below	T=ke. Leeg: twee koorden hieronder
+two strings	twee koorden
+Resistance divided by v	Weerstand gedeeld door v
+4 for a resistance of 4v. Empty: none	4 bij weerstand 4v. Leeg: geen
+In T, along x. Empty: none	In T, langs x. Leeg: geen
+x when t=0	x bij t=0
+From the equilibrium position	Vanaf de evenwichtsstand
+v when t=0	v bij t=0
+0 when it is let go	0 als ze wordt losgelaten
+Upper string: T per e	Bovenste koord: T per e
+Its tension divided by extension	De spanning gedeeld door de uitrekking
+Upper natural length	Natuurlijke lengte boven
+Of the upper string	Van het bovenste koord
+Lower string: T per e	Onderste koord: T per e
+Lower natural length	Natuurlijke lengte onder
+Of the lower string	Van het onderste koord
+Between the two fixed ends	Tussen de twee vaste uiteinden
+A hyperbolic function: graph, range, derivative	Hyperbolische functie: grafiek, afgeleide
+For what sinh, cosh or tanh do	Wat sinh, cosh of tanh doen
+Find the exact value of cosh(ln 2)	Bepaal cosh(ln 2) exact
+Which one	Welke
+Value of	Waarde van
+Such as ln 2. Empty: x itself	Zoals ln 2. Leeg: x zelf
+Solves a recurrence relation	Lost een recurrente betrekking op
+For u(n+2) = 5u(n+1) - 6u(n) and like	Voor u(n+2) = 5u(n+1) - 6u(n) e.d
+u(n+1)=2u(n)+1 with u(0)=1	u(n+1)=2u(n)+1 met u(0)=1
+Number of first term	Nummer van de eerste term
+The value given. Empty: letters	De gegeven waarde. Leeg: letters
+Find u(n) for n	u(n) zoeken voor n
+First term beyond	Eerste term voorbij
+Finds the least n past this	Zoekt de kleinste n erboven
+A surface z=f(x,y): stationary points and planes	Oppervlak z=f(x,y): punten en vlakken
+For partial derivatives and tangent planes	Partiële afgeleiden en raakvlakken
+z=x²+y²-4x. Find its stationary point	z=x²+y²-4x. Bepaal het stationaire punt
+On it: (1,2,3), or just x and y	Erop: (1,2,3), of alleen x en y
+Normal direction	Richting van de normaal
+Wanted, such as (2,1,-1)	De gewenste, zoals (2,1,-1)
+0.1,-0.2 for the change in z	0.1,-0.2 voor de verandering van z

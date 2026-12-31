@@ -24221,3 +24221,145 @@ Solves or proves with sinh, cosh and tanh	Risolve o dimostra con sinh, cosh e ta
 For hyperbolic equations and identities	Equazioni e identità iperboliche
 Solve cosh x = 3	Risolvi cosh x = 3
 As printed. An identity is proved	Com'è stampata. Un'identità è dimostrata
+Eigenvalues, eigenvectors and powers of a matrix	Autovalori, autovettori e potenze
+For M=UDU^-1 and M to a high power	Per M=UDU^-1 e M a una potenza alta
+M has rows 4,1 and 2,3. Find M^5	M ha righe 4,1 e 2,3. Trova M^5
+Commas between, such as 4,1	Con virgole, come 4,1
+Number in front of M	Numero davanti a M
+A fraction written there, such as 1/5	Una frazione scritta lì, come 1/5
+Eigenvector 1	Autovettore 1
+If given, such as 1,0,3	Se è dato, come 1,0,3
+Its eigenvalue	Il suo autovalore
+For eigenvector 1, if given	Per l'autovettore 1, se dato
+Eigenvector 2	Autovettore 2
+If the question gives it	Se la domanda lo dà
+For eigenvector 2	Per l'autovettore 2
+Eigenvector 3	Autovettore 3
+For eigenvector 3	Per l'autovettore 3
+Power of M	Potenza di M
+Such as 5, or N (ALPHA 8). Empty: not asked	Come 5 o N (ALPHA 8). Vuoto: non chiesto
+Factorises a determinant with letters	Scompone un determinante con lettere
+For a 3 by 3 determinant of letters	Per un determinante 3 per 3 di lettere
+Rows 1,a,a² / 1,b,b² / 1,c,c²	Righe 1,a,a² / 1,b,b² / 1,c,c²
+Commas between, letters with ALPHA	Con virgole, lettere con ALPHA
+The matrix of a transformation	La matrice di una trasformazione
+For write down or combine transformations	Per scrivere o combinare trasformazioni
+Rotation of 90° about O, then enlarge by 2	Rotazione di 90° in O, poi ingrandire x2
+What the question describes	Ciò che descrive la domanda
+Angle, m or factor	Angolo, m o fattore
+Angle as printed, m, or the scale factor	Angolo com'è, m, o il fattore
+Done before: row 1	Prima: riga 1
+Matrix of a first transformation	Matrice di una prima trasformazione
+Done before: row 2	Prima: riga 2
+Done before: row 3	Prima: riga 3
+For three dimensions	Per tre dimensioni
+Point it ends at	Punto d'arrivo
+Such as (3,8): finds where it was	Come (3,8): trova da dove viene
+A limit by series or l'Hôpital's rule	Un limite con serie o l'Hôpital
+For limits that give 0/0	Per limiti che danno 0/0
+(1-cos x)/x² as x tends to 0	(1-cos x)/x² per x che tende a 0
+The one the question asks for	Quello chiesto dalla domanda
+What the limit is of	Di cosa è il limite
+Empty: infinity	Vuoto: infinito
+Solves an inequality with fractions or |x|	Risolve disequazioni con frazioni o abs
+For where one side is bigger	Per sapere dove un lato è maggiore
+Solve |2x-1| < x+3	Risolvi abs(2x-1) < x+3
+A fraction, Abs(x) or a cubic in x	Una frazione, Abs(x) o un cubico in x
+If x is limited to a range. Empty: all x	Se x è limitata. Vuoto: ogni x
+all x	ogni x
+Empty: all x	Vuoto: ogni x
+Asymptotes, range and turning points of a fraction	Asintoti, immagine e punti stazionari
+For sketching y=a polynomial over another	Per disegnare y = polinomio su polinomio
+The fraction in x	La frazione in x
+Meets the line y	Incontra la retta y
+K gives the range and turning points	K dà immagine e punti stazionari
+Ellipses, hyperbolas and parabolas	Ellissi, iperboli e parabole
+For conics, tangents and transformations	Coniche, tangenti e trasformazioni
+x²/9-y²/4=1. Find its asymptotes	x²/9-y²/4=1. Trova gli asintoti
+Equation of curve	Equazione della curva
+One that meets or touches it: Y=Mx+C	Che la taglia o la tocca: Y=Mx+C
+A translation, such as (2,-3)	Una traslazione, come (2,-3)
+Matrix: row 1	Matrice: riga 1
+Stretches or turns the curve: 2,0	Stira o ruota la curva: 2,0
+Matrix: row 2	Matrice: riga 2
+Finds what moves the first to it	Trova cosa porta la prima su questa
+Tangent and normal there: (4,3)	Tangente e normale lì: (4,3)
+Arc length and surface of revolution	Lunghezza d'arco e area di rotazione
+For length of a curve or area it sweeps	Per lunghezza di curva o area spazzata
+Length of y=x^1.5 from x=0 to 4	Lunghezza di y=x^1.5 da x=0 a 4
+Length, or surface about an axis	Lunghezza, o area attorno a un asse
+Parametric curve only. Empty: y is in x	Solo parametrica. Vuoto: y in x
+Or polar curve	O curva polare
+In θ: leave x and y empty	In θ: lascia x e y vuoti
+A reduction formula linking I(n) to a lower one	Formula che lega I(n) a una minore
+For find a reduction formula, then I(3)	Per trovare la formula e poi I(3)
+I(n) = integral of x^n e^x, 0 to 1	I(n) = integrale di x^n e^x, 0 a 1
+Function integrated	Funzione integrata
+In x and N, such as x^N e^x	In x e N, come x^N e^x
+Then work out n	Poi calcolare n
+Empty: the formula only	Vuoto: solo la formula
+Estimates an area from strips	Stima un'area con strisce
+For Simpson's rule or mid-ordinate rule	Regola di Simpson o del punto medio
+y=1/(1+x²) from 0 to 1 with 4 strips	y=1/(1+x²) da 0 a 1 con 4 strisce
+In x. Empty: type the y values	In x. Vuoto: scrivi i valori di y
+Number of strips	Numero di strisce
+Or give the ordinates	Oppure dai le ordinate
+Number of ordinates	Numero di ordinate
+One more than the strips	Una più delle strisce
+y values of a table	Valori di y di una tabella
+In order: 1.2,3.4,5	In ordine: 1.2,3.4,5
+Steps along a differential equation	Avanza lungo un'equazione differenziale
+For Euler's method and improved ones	Metodo di Eulero e varianti
+dy/dx=x+y, y=1 at x=0, step 0.1	dy/dx=x+y, y=1 in x=0, passo 0.1
+The formula the question prints	La formula stampata nella domanda
+Right side of equation	Secondo membro dell'equazione
+In x, Y and D for dy/dx (ALPHA)	In x, Y e D per dy/dx (ALPHA)
+Where it starts	Dove inizia
+The value there	Il valore lì
+Step length	Lunghezza del passo
+Size of each step	Ampiezza di ogni passo
+Where the question stops	Dove si ferma la domanda
+Second order only	Solo secondo ordine
+Or y one step on	O y un passo dopo
+A mass on a spring, with resistance and force	Massa su molla con resistenza e forza
+For damping and forced oscillation	Smorzamento e oscillazione forzata
+m=2, k=50, resistance 4v, x=0.1, v=0	m=2, k=50, resistenza 4v, x=0.1, v=0
+In kg, or a letter	In kg, o una lettera
+T=ke. Empty: two strings below	T=ke. Vuoto: due corde sotto
+two strings	due corde
+Resistance divided by v	Resistenza divisa per v
+4 for a resistance of 4v. Empty: none	4 per resistenza 4v. Vuoto: nessuna
+In T, along x. Empty: none	In T, lungo x. Vuoto: nessuna
+x when t=0	x a t=0
+From the equilibrium position	Dalla posizione di equilibrio
+v when t=0	v a t=0
+0 when it is let go	0 quando viene lasciata
+Upper string: T per e	Corda in alto: T per e
+Its tension divided by extension	La tensione divisa per l'allungamento
+Upper natural length	Lunghezza naturale in alto
+Of the upper string	Della corda in alto
+Lower string: T per e	Corda in basso: T per e
+Lower natural length	Lunghezza naturale in basso
+Of the lower string	Della corda in basso
+Between the two fixed ends	Tra i due estremi fissi
+A hyperbolic function: graph, range, derivative	Funzione iperbolica: grafico e derivata
+For what sinh, cosh or tanh do	Cosa fanno sinh, cosh o tanh
+Find the exact value of cosh(ln 2)	Trova il valore esatto di cosh(ln 2)
+Which one	Quale
+Value of	Valore di
+Such as ln 2. Empty: x itself	Come ln 2. Vuoto: x stessa
+Solves a recurrence relation	Risolve una relazione di ricorrenza
+For u(n+2) = 5u(n+1) - 6u(n) and like	Per u(n+2) = 5u(n+1) - 6u(n) e simili
+u(n+1)=2u(n)+1 with u(0)=1	u(n+1)=2u(n)+1 con u(0)=1
+Number of first term	Indice del primo termine
+The value given. Empty: letters	Il valore dato. Vuoto: lettere
+Find u(n) for n	Trova u(n) per n
+First term beyond	Primo termine oltre
+Finds the least n past this	Trova il minimo n che lo supera
+A surface z=f(x,y): stationary points and planes	Superficie z=f(x,y): punti e piani
+For partial derivatives and tangent planes	Derivate parziali e piani tangenti
+z=x²+y²-4x. Find its stationary point	z=x²+y²-4x. Trova il punto stazionario
+On it: (1,2,3), or just x and y	Su di essa: (1,2,3), o solo x e y
+Normal direction	Direzione della normale
+Wanted, such as (2,1,-1)	Quella voluta, come (2,1,-1)
+0.1,-0.2 for the change in z	0.1,-0.2 per la variazione di z

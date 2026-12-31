@@ -109,5 +109,5 @@ fv_look_t const *lk_fpure(int t)
     case XS_FINDDER: return &findder_k; case XS_FSUM: return &fsum_k; case XS_FCIS: return &fcis_k; case XS_FMAC: return &fmac_k; case XS_FROOTS: return &froots_k;
     case XS_FDE: return &fde_k; case XS_FSYS: return &fsys_k; case XS_FINT: return &fint_k; case XS_FDM: return &fdm_k; case XS_FHYP: return &fhyp_k;
     }
-    return NULL;
+    return lk_fmore(t);
 }
