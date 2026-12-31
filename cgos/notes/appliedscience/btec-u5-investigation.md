@@ -59,3 +59,92 @@ Ethical practice includes informed consent, voluntary participation, confidentia
 + Explain how the sampling method affects representativeness and bias.
 + Link every control variable to a reason it could affect the result.
 + Explain how pilot work, milestones and contingency plans reduce project risk.
+
+
+## Literature review: selecting and using sources
+
+A literature review should use enough sources to show that the topic has been researched properly and that the proposal is based on a range of evidence. There is no universal number that suits every project: follow the assignment brief and tutor guidance, and justify the range used. A small project may use a focused set of high-quality sources; a complex question normally needs more.
+
+Assess each source before relying on it:
+- **Relevance:** does it directly address the research question, variables, population or scientific mechanism?
+- **Authority and academic level:** is it written by a qualified researcher, subject specialist or recognised organisation? Is it suitable for Level 3 work, or is it a primary research paper or higher-level source that can be interpreted accurately?
+- **Currency:** when was it published or updated? Use recent evidence where the science, guidance or technology may have changed, but retain older landmark research when it remains important.
+- **Evidence and method:** does it explain how data were collected, use an appropriate sample and support claims with results and references?
+- **Bias and purpose:** who produced it, who funded it and is it informing, campaigning, selling or advocating a position?
+- **Corroboration:** do independent reliable sources agree? Investigate disagreements rather than selecting only evidence that supports the hypothesis.
+
+Record publication dates and access dates. Use a balanced mixture of suitable primary research and reliable secondary sources rather than relying on a single website or a chain of sources repeating the same claim. Do not treat search-engine snippets or unsourced webpages as evidence.
+
+Information may be gathered in different settings:
+- **Field:** collect information or samples in the natural or real-world environment, considering access, weather, site permissions and environmental impact.
+- **Laboratory:** use controlled conditions, specialist apparatus and safe sample handling.
+- **Sports facility:** investigate exercise or performance using suitable equipment and participant consent, privacy and safeguarding.
+- **Workshop:** investigate materials, processes or equipment while controlling machinery, noise, dust and other hazards.
+
+Useful information providers include school or college libraries, university libraries, learning and resource centres, scientific databases, government bodies and regulators, and relevant charities. Libraries and resource centres can provide textbooks, journals, databases and help with search terms. Government bodies can provide legislation, official statistics and technical guidance; charities may provide specialist information and reports, but check their purpose, funding and evidence. Examples of government or public sources include the HSE, UKHSA, ONS and relevant environmental regulators. Use the organisation that is appropriate to the subject.
+
+### Referencing sources
+
+Use the referencing style required by the centre or assignment brief consistently. Two common systems are:
+
+- **Harvard (author–date):** cite the author's surname and publication year in the text, for example (Patel, 2024). The reference list is alphabetical by author surname and gives the full publication details.
+- **Vancouver (numbered):** give each source a number in the order it first appears, for example [1]. Reuse that number whenever the same source is cited; list references in numerical order.
+
+For a book, record author, year, title, edition and publisher. For a journal article, record authors, year, article title, journal, volume, issue, page range and DOI where available. For a webpage, record author or organisation, publication or update date, page title, URL and date accessed. Cite paraphrased ideas as well as direct quotations. Use quotation marks for exact wording, keep quotations brief and do not present another person's work as your own.
+
+## Proposal and planning
+
+A proposal explains what will be investigated, why it matters and how the project can be completed safely and realistically.
+
+- **Aim:** the overall purpose of the investigation, written as a clear statement.
+- **Objectives:** the specific, achievable steps needed to meet the aim, such as reviewing evidence, collecting measurements, analysing results and evaluating the method. Objectives should be clear enough to check whether they have been achieved.
+- **Research question and hypothesis:** define the question and give a testable prediction with a scientific rationale where a hypothesis is appropriate.
+- **Method and analysis:** identify the design, participants or samples, variables, equipment, sampling, repeats, data processing and how the results will answer the question.
+- **Resources and timetable:** list equipment, materials, facilities, permissions and milestones, including contingency time.
+
+### Control groups and comparison
+
+A control group provides a baseline for comparison and is not exposed to the experimental treatment or independent-variable condition being tested. An experimental group receives the treatment. Where possible, allocate participants randomly and keep other conditions comparable. A positive control is expected to produce a known response and checks that the method can detect it; a negative control is expected not to produce the response and can reveal contamination or unintended effects. Not every investigation needs a control group: explain what comparison is appropriate to the question. Do not confuse a control group with control variables, which are conditions kept constant.
+
+### Risk assessment, COSHH and safe working
+
+Identify hazards (things with the potential to cause harm) and assess the risk by considering both the likelihood of harm and its possible severity. State who may be harmed, the existing precautions, further controls, residual risk and emergency arrangements. Risk level should be justified using the centre's risk matrix or procedure; do not label a risk low simply because an incident is unlikely.
+
+Follow relevant health and safety legislation and centre procedures. In the UK, relevant requirements may include the Health and Safety at Work etc. Act 1974, the Management of Health and Safety at Work Regulations 1999, COSHH Regulations 2002 for hazardous substances, and specific rules for equipment or settings where applicable. Apply current local guidance and the centre's risk assessment; this list is not a substitute for it.
+
+For substances hazardous to health, use COSHH information and assessments to identify exposure routes, health effects, safe handling, storage, disposal and emergency action. Read the current safety data sheet and follow the assessment. Do not assume a substance is safe because it is dilute or familiar.
+
+Select control measures using the hierarchy of control: eliminate the hazard where possible, substitute a safer material or process, use engineering controls, introduce safe systems and training, and use PPE for remaining risk. PPE may include suitable eye protection, gloves, lab coat, protective footwear or hearing protection; select it for the actual hazard and check compatibility. PPE does not replace safer methods, ventilation or other controls. Include supervision, hygiene, spill response, first aid and waste disposal where relevant. Stop and seek advice if the procedure or risk is not understood.
+
+## Professional investigation skills (D3)
+
+Demonstrate skills throughout the project and keep evidence in a dated logbook:
+- **Time management:** set milestones and realistic deadlines, prioritise tasks, monitor progress and revise the schedule when justified. Record delays and how they were managed.
+- **Giving and receiving feedback:** ask for specific feedback, listen without becoming defensive, clarify advice, decide what is useful and record changes made. Give peers respectful, evidence-based and actionable feedback.
+- **Following protocols:** use the approved method, risk assessment and equipment instructions; record deviations and obtain approval before making significant changes. Do not hide mistakes or unsafe practice.
+- **Responsibility:** prepare resources, work safely, protect participants and data, maintain accurate records and meet agreed deadlines.
+- **Initiative:** identify problems early, seek appropriate guidance, suggest practical solutions and take suitable action within the limits of approval and competence. Initiative does not mean bypassing safety rules or working beyond training.
+
+The logbook should record dates, tasks, decisions, feedback, changes, problems, actions taken and who approved significant changes. It provides evidence of how the investigation was managed, not just a diary of completed tasks.
+
+## Report structure and scientific style
+
+A clear report commonly contains:
+1. Title and research question.
+2. Abstract or summary, if required by the brief.
+3. Introduction and literature review, explaining the scientific background and rationale.
+4. Aim, objectives and hypothesis.
+5. Method, including design, sample, variables, apparatus, procedure, ethics and risk controls.
+6. Results, with clearly labelled tables, graphs, units and relevant statistical processing.
+7. Discussion, interpreting patterns and comparing findings with the literature.
+8. Conclusion, answering the research question using the evidence.
+9. Evaluation and recommendations, including limitations, improvements and further research.
+10. References and appendices, where appropriate.
+
+Follow the assignment brief for the exact format and headings. Write the method and completed procedures mainly in the **past tense** because they describe what was done. Use the **passive voice** where the action or procedure is more important than the person, for example, “The samples were heated for five minutes”; do not make every sentence awkwardly passive. Use the **third person** and an objective scientific tone where required, avoiding unsupported personal opinions. First person may be acceptable in a reflective logbook if the brief asks for it. Keep terminology, units, headings and figure/table numbering consistent. Every source used in the report must be cited in the text and included in the reference list using one consistent style.
+
+## Evaluating the literature and planning further research
+
+Evaluate the quality of the sources actually used, not only the practical method. Consider authors' expertise, publication date, peer review, sample size, methods, conflicts of interest, funding, bias, relevance and whether findings are supported by other independent evidence. Explain how a weak, outdated or narrow source may have influenced the background, method or interpretation. Prefer primary studies for their methods and results, while using authoritative reviews and guidance to establish context.
+
+Further research should follow logically from the findings and limitations. It might use a larger or more representative sample, a wider range of conditions, a longer study period, improved measurement equipment, a different population or a method that tests an unresolved mechanism. State a focused next research question, what would change and why it would improve the evidence. Do not simply say “do more research”.
