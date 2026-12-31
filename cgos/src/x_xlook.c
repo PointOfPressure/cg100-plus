@@ -228,24 +228,13 @@ static fv_look_t const com_look = {
     "2 kg at (1,2) and 3 kg at (6,2): where is the centre of mass?", LOOK_ROWS(com_r)
 };
 
-/* V210LOOKALL: the forms that are drawn as before have only What Is This? (TOOLS on the Formula Solver's lists); the last: Free Body, which is no form */
-static fv_look_t const
-    nx_look = { "A normally distributed variable: find a value, its probability, the mean or the standard deviation.",
-        "The question gives X ~ N(\xe6\x4b, \xe6\x6a\xc2) and asks for one of the four.", "X ~ N(100, 15\xc2). Find P(X < 120)." },
-    nms_look = { "The mean and the standard deviation from two probabilities.", "Both are unknown and two facts about X are given.",
-        "P(X < 20) = 0.1 and P(X < 50) = 0.8" },
-    ap_look = { "A sequence that goes up or down by the same amount each time, and its sum.", "The question says arithmetic, or common difference.",
-        "First term 5, difference 3: the sum of 20 terms" },
-    gp_look = { "A sequence multiplied by the same number each time, and its sum.", "The question says geometric, or common ratio.",
-        "First term 8, ratio 0.5: the sum to infinity" },
-    arc_look = { "Arc length and sector area from a radius and an angle in radians.", "A sector, an arc or a perimeter is asked about.",
-        "Radius 6, angle 1.2 radians: the arc and the area" },
-    free_look = { "A drawing of the forces on one body.", "Draw and label the forces, or a force diagram.", "A box pulled along a rough floor" };
+/* What Is This? about Free Body, which is no form */
+static fv_look_t const free_look = { "A drawing of the forces on one body.", "Draw and label the forces, or a force diagram.", "A box pulled along a rough floor" };
 
 fv_look_t const *xl_formula(int which)
 {
     static fv_look_t const *const of[XF_NFORMS + 1] = {
-        [11] = &nx_look, [12] = &nms_look, [13] = &ap_look, [14] = &gp_look, [16] = &arc_look, [XF_NFORMS] = &free_look,
+        [XF_NFORMS] = &free_look,
         [1] = &proj_look, [2] = &up_look, [3] = &down_look, [4] = &beam_look, [5] = &col_look, [6] = &energy_look, [7] = &power_look, [8] = &circ_look, [9] = &elastic_look,
         [10] = &shm_look, [17] = &obl_look, [18] = &wall_look, [19] = &wup_look, [20] = &wdown_look, [21] = &vc_look, [22] = &vo_look, [23] = &com_look,
     };

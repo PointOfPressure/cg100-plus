@@ -415,7 +415,8 @@ static void auto_look(void)
         own = more_at;
         memset(&tab_, 0, sizeof tab_);
     }
-    else { au.look.speaks = true; au.look.found = which == X_SOLVE ? look_of(solve_t, true) : NULL; au_table(); }
+    else { au.look.speaks = true; au.look.found = which == X_SOLVE ? look_of(solve_t, true) : NULL;
+        if(which == X_SOLVE) au.look.draw = solve_t == XS_BDIST ? lkd_bdist : solve_t == XS_VENN ? lkd_regions : NULL; au_table(); }
     for(int i = own; i < form->nf && n < MAXF; i++) {
         field_t const *f = &form->f[i];
         if(f->kind == F_HEAD || in_table(i, NULL, NULL)) { if(tab_.rows && i == tab_.first[0]) au.grid.after = n; continue; }

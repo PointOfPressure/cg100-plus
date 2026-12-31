@@ -1,6 +1,7 @@
 /* V210FORMWORDS: the words of Solve a Question's statistics types (x_look.h). Data only; how to write one: docs/FORMS.md.
    A row is the engine's field number (x_eqx.c's sforms[]), its words, the exam's letter and one sentence */
 #include "x_look.h"
+#include "lk_draw.h"
 #include "x_solve.h"
 #include "showme.h"
 #define R(f, n, s, y) { f, 0, n, s, y }
@@ -8,24 +9,25 @@
 #define M(f, n, s, y) { f, FV_MORE, n, s, y }
 #define E(f, n, s, y, e) { f, 0, n, s, y, e }              /* e: what an empty one means */
 #define LK(id, what, when, like, ...) static fv_row_t const id##_r[] = { __VA_ARGS__ }; static fv_look_t const id = { what, when, like, LOOK_ROWS(id##_r) };
+#define LKD(id, d, what, when, like, ...) static fv_row_t const id##_r[] = { __VA_ARGS__ }; static fv_look_t const id = { what, when, like, LOOK_ROWS(id##_r), .draw = d };
 #define H1 "Less, more or changed, from the question"
 #define LEVEL(f) R(f, "Significance level", "", "In per cent: 5 means 5%")
 
-LK(btest_k, "A test of a proportion from how many in a sample.", "For test at the 5% level with a binomial count.", "p was 0.3. Of 20, 11 have it. Has p increased?",
+LKD(btest_k, lkd_btest, "A test of a proportion from how many in a sample.", "For test at the 5% level with a binomial count.", "p was 0.3. Of 20, 11 have it. Has p increased?",
    R(0, "Number in the sample", "n", "How many were looked at"), R(1, "Proportion before", "p", "The value in H0"), R(2, "Alternative hypothesis", "", H1),
    LEVEL(3), R(4, "Number that have it", "x", "How many in the sample do"))
 
-LK(ntest_k, "A test of a mean from a sample of normal values.", "For test whether the mean has changed.", "Mean was 50, SD 6. 36 average 52. Has it increased?",
+LKD(ntest_k, lkd_ntest, "A test of a mean from a sample of normal values.", "For test whether the mean has changed.", "Mean was 50, SD 6. 36 average 52. Has it increased?",
    R(0, "Mean before", "\xe6\x4b", "The value in H0"), R(1, "Standard deviation", "\xe6\x51", "Of one value"), R(2, "Alternative hypothesis", "", H1),
    LEVEL(3), R(4, "Sample size", "n", "How many were measured"), R(5, "Sample mean", "", "Or give the total instead"), R(6, "Sample total", "", "If it gives the total, not the mean"))
 
-LK(cond_k, "Two events: and, or, given that, independent.", "For P(A and B), given that and Venn questions.", "P(A)=0.6, P(B)=0.5, P(A and B)=0.2. Find P(A given B).",
+LKD(cond_k, lkd_events, "Two events: and, or, given that, independent.", "For P(A and B), given that and Venn questions.", "P(A)=0.6, P(B)=0.5, P(A and B)=0.2. Find P(A given B).",
    R(0, "Probability of A", "P(A)", "Fill in what the question gives"), R(1, "Probability of B", "P(B)", "Empty: found if it can be"),
    R(2, "A and B both", "", "P(A" "\xe6\xc4" "B)"), R(3, "A or B or both", "", "P(A" "\xe6\xc3" "B)"), R(4, "A given B", "", "Of the times B happens, how often A"),
    R(5, "B given A", "", "Of the times A happens, how often B"), R(6, "Independent", "", "Yes if the question says they are"),
    R(7, "Neither A nor B", "", "P(A'" "\xe6\xc4" "B')"), R(8, "P(B) divided by P(A)", "", "2 when P(B)=2P(A)"))
 
-LK(normal_k, "Probabilities and values for a normal curve.", "For heights, masses or times that are normal.", "Mean 170, SD 8. Find P(X>180).",
+LKD(normal_k, lkd_normal, "Probabilities and values for a normal curve.", "For heights, masses or times that are normal.", "Mean 170, SD 8. Find P(X>180).",
    E(0, "Mean", "\xe6\x4b", "Empty: found from a known value", "found"), E(1, "Standard deviation", "\xe6\x51", "The square root of the variance. Empty: found", "found"),
    E(2, "From", "", "Lower end. Empty: no lower end", "no end"), E(3, "To", "", "Upper end. Empty: no upper end", "no end"),
    R(4, "Find a value with", "", "The probability is below it or above it"), E(5, "Its probability", "", "Empty: no value to find", "none"),
@@ -46,7 +48,7 @@ LK(pick_k, "Chances when two or more are picked.", "For both, one of each or at 
    R(0, "How many of each kind", "", "Commas: 6,4. Or percentages: 20,80"), E(1, "Number picked", "", "Empty: 2", "2"), R(2, "Put back", "", "Yes also for a very large number"),
    E(3, "Kind asked about", "", "1 is the first in the list", "1st"))
 
-LK(venn3_k, "Two or three sets, and how many in each part.", "For Venn diagrams with numbers.", "30 like tea, 20 coffee, 8 both, 50 people.",
+LKD(venn3_k, lkd_sets, "Two or three sets, and how many in each part.", "For Venn diagrams with numbers.", "30 like tea, 20 coffee, 8 both, 50 people.",
    E(0, "Letters for the sets", "", "Commas: C,D,T. Empty: A,B,C", "A,B,C"), R(1, "Numbers are for", "", "Whole sets, or each region"),
    P(2, "First set", "A", "Its number"), P(3, "Second set", "B", "Its number"), P(4, "Third set", "C", "Its number"), P(5, "First and second", "", "In both"),
    P(6, "First and third", "", "In both"), P(7, "Second and third", "", "In both"), P(8, "All three", "", "In all of them"),

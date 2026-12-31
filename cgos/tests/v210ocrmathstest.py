@@ -116,7 +116,7 @@ for b, n in NEW:
     count = {}
     for i in range(110):
         a, o = jobs[2 * i], jobs[2 * i + 1]
-        if o.img != a.img: t = next((x for x in o.t if x in OPENS), o.t[0]); count[t] = count.get(t, 0) + 1
+        if o.img != a.img: t = next((x for x in o.t if x in OPENS), (o.t or ['nothing'])[0]); count[t] = count.get(t, 0) + 1
     check('2. %s: the rows open what they are about' % n, sorted(count) == OPENS, count)
     rows[b] = r.all
 

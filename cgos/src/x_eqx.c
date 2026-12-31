@@ -62,6 +62,7 @@ void working_view(expr_t const *q, expr_t *const *work, int nwork);     /* calc.
 #include "formio.h"
 #include "practise.h"
 #include "x_look.h"
+#include "lk_draw.h"
 extern char working_title[48];
 
 #define VALUE_Y 48

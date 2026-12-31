@@ -1,6 +1,7 @@
 /* V210FORMWORDS: the words of Solve a Question's pure maths types (x_look.h, formview.h's fv_look_t). Data only; how to write one: docs/FORMS.md.
    A row is the engine's field number (x_eqx.c's sforms[]), its words, the exam's letter and one sentence. P: the sentence says no more than the name */
 #include "x_look.h"
+#include "lk_draw.h"
 #include "x_solve.h"
 #include "showme.h"
 #define R(f, n, s, y) { f, 0, n, s, y }
@@ -10,6 +11,7 @@
 #define LKA(id, what, when, like, ans, ...) static fv_row_t const id##_r[] = { __VA_ARGS__ }; static fv_look_t const id = { what, when, like, LOOK(id##_r, ans) };
 #define LK(id, what, when, like, ...) static fv_row_t const id##_r[] = { __VA_ARGS__ }; static fv_look_t const id = { what, when, like, LOOK_ROWS(id##_r) };
 
+#define LKD(id, d, what, when, like, ...) static fv_row_t const id##_r[] = { __VA_ARGS__ }; static fv_look_t const id = { what, when, like, LOOK_ROWS(id##_r), .draw = d };
 #define CURVE(f) R(f, "Curve", "y", "Its equation as the question prints it")
 #define ACC(f) ROW_ACC(f)
 
@@ -20,7 +22,7 @@ LK(tan_k, "The line that touches a curve, or is at right angles to it.", "For th
    CURVE(0), R(1, "x of the point", "", "Where the line touches. Its y is found"), R(2, "Or its gradient", "m", "Or a line it is parallel to: y=3x+1"),
    R(3, "Or y of the point", "", "If y is given instead of x"))
 
-LK(area_k, "The area between a curve and a line, or the x-axis.", "For a shaded region bounded by curves.", "Find the area between y=4-x" SQ " and the x-axis.",
+LKD(area_k, lkd_area, "The area between a curve and a line, or the x-axis.", "For a shaded region bounded by curves.", "Find the area between y=4-x" SQ " and the x-axis.",
    CURVE(0), R(1, "Other edge", "", "The x-axis, a line, or a flat line on the curve"), R(2, "Line", "y", "Its right side, for y="),
    R(3, "From x", "", "Left end. Empty: where they meet"), R(4, "To x", "", "Right end. Empty: where they meet"))
 
@@ -68,11 +70,11 @@ LK(param_k, "A curve given by x and y in terms of t.", "For dy/dx, a tangent or 
 LK(rform_k, "Turns a sin x+b cos x into one wave.", "For R and the angle, and the biggest and smallest.", "Write 2sin x+5cos x as R sin(x+" AL ").",
    R(0, "Expression", "", "Like a sin x+b cos x"), R(1, "Form", "", "The one the question asks"), E(2, "Max and min of", "", "Made from it, like 14-(...). Empty: the same", "same"), ACC(3))
 
-LK(tri_k, "A triangle without a right angle.", "For missing sides, angles or the area.", "Sides 7 and 8 with 60" DEG " between: find the third.",
+LKD(tri_k, lkd_triangle, "A triangle without a right angle.", "For missing sides, angles or the area.", "Sides 7 and 8 with 60" DEG " between: find the third.",
    R(0, "Side", "a", "Opposite angle A"), R(1, "Side", "b", "Opposite angle B"), R(2, "Side", "c", "Opposite angle C"),
    R(3, "Angle", "A", "Opposite side a"), R(4, "Angle", "B", "Opposite side b"), R(5, "Angle", "C", "Opposite side c"), P(6, "Area", "", "Of the triangle"), ACC(7))
 
-LK(sector_k, "A slice of a circle.", "For arc length, areas and perimeter, in radians.", "r=6 and angle 1.2: find the arc and the area.",
+LKD(sector_k, lkd_sector, "A slice of a circle.", "For arc length, areas and perimeter, in radians.", "r=6 and angle 1.2: find the arc and the area.",
    P(0, "Radius", "r", "Of the circle"), R(1, "Angle", TH, "In radians"), R(2, "Arc length", "", "The curved edge"), R(3, "Sector area", "", "The whole slice"),
    R(4, "Segment area", "", "Between the chord and the arc"), R(5, "Chord length", "", "The straight line across"), R(6, "Perimeter of sector", "", "Arc and two radii"), ACC(7))
 
@@ -97,7 +99,7 @@ LK(opt_k, "The largest or smallest a shape can be.", "For maximum area or volume
    R(0, "Shape", "", "The one in the question"), E(1, "Value given", "", "A number or a letter", "a value"), R(2, "Quantity", "", "In x and y, for Other"),
    R(3, "Rule joining x and y", "", "Like 2x+y=100, for Other"))
 
-LK(circle_k, "A circle from its equation, centre or points.", "For centre, radius, tangents and cuts.", "Find the centre of x" SQ "+y" SQ "-4x+6y=12.",
+LKD(circle_k, lkd_circle, "A circle from its equation, centre or points.", "For centre, radius, tangents and cuts.", "Find the centre of x" SQ "+y" SQ "-4x+6y=12.",
    E(0, "Equation", "", "Or give centre and radius, or points", "found"), E(1, "Centre", "", "A point, like (3,-2)", "found"), E(2, "Radius", "r", "Of the circle", "found"),
    R(3, "Point A", "", "A point on the circle"), R(4, "Point B", "", "A and B only: ends of a diameter"), R(5, "Point C", "", "A third point on the circle"),
    R(6, "Test point", "P", "Inside, on or outside it"), R(7, "Cuts the axis", "", "The chord AB where it crosses"), R(8, "Line to test", "", "Does it cut or touch the circle"))
