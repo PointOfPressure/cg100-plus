@@ -240,7 +240,7 @@ v200carettest 333 333
 v200caretemutest 14 14
 v200dimtest 2067 2067
 menunumtest 620 620
-v200geomboxtest 161 161
+v200geomboxtest 235 235
 v200kin173test 225 225
 v200syruptest 86 86
 v200teartest 235 235
@@ -259,7 +259,7 @@ v210casemutest 20 20
 v200keyreptest 302 302
 v200catbacktest 151 151
 v200uxsearchtest 21 21
-v200uxtasktest 100 100
+v200uxtasktest 101 101
 crithomefixtest 246 246
 critcalcfixtest 56 56
 critdatafixtest 84 84
@@ -335,3 +335,4 @@ v210workinglines 249 249
 v210texintest 654 654
 v210texinemutest 21 21
 v210formlooktest 5435 5435
+v210uncardtest 496 496

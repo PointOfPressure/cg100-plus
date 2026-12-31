@@ -100,7 +100,7 @@ static void w_beside(int i, int x, int y, bool on)
     bool const turn = on && way && r->kind == R_NUM && i != modes[mode].item[item[mode]].row;                /* (LEFT changes it: the OS's own sign for that) */
     char t[96];
     if(way) {
-        snprintf(t, sizeof t, turn ? "%s   %s" : "%s, %s", name, way);
+        snprintf(t, sizeof t, turn ? "%s      %s" : "%s, %s", name, way);
         int const w = os_text_raw_width(OSF_NARROW, way), gap = turn ? 14 : 0;
         bool const all = w_grey(x0, x1, y, on, t);
         if(!all && !(on && w_grey(x0 + gap, x1, y, on, way))) { w_grey(x0, x1, y, on, name); return; }

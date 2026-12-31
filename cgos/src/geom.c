@@ -1338,7 +1338,7 @@ static bool say_now(char *t, int size)
     case T_ZBOX: snprintf(t, size, "%s", npick ? "Zoom Box: the other corner" : "Zoom Box: put a corner"); return true;
     case T_PAN: snprintf(t, size, "%s", "Pan: take hold, then move"); return true;
     case T_SCROLL: snprintf(t, size, "%s", "Scroll: use the arrows"); return true;
-    case T_POINT: what = "put it"; break;
+    case T_POINT: snprintf(t, size, "%s", "Point: put it"); return true;
     case T_CIRC: case T_NGON: what = !npick ? "put the center" : tool == T_CIRC ? "now how wide" : "put a corner"; break;
     case T_ARC: what = !npick ? "put the center" : npick == 1 ? "put the start" : "put the end"; break;
     case T_TRI: case T_ISO: case T_RECT: case T_SQ: what = npick ? "now the opposite corner" : "put a corner"; break;
@@ -1346,7 +1346,9 @@ static bool say_now(char *t, int size)
         if(npick > 2) { snprintf(t, size, "Polygon: point %d, or back on the 1st", npick + 1); return true; }
         /* fall through */
     case T_SEG: case T_LINE: case T_RAY: case T_VEC: case T_SEMI:
-        snprintf(t, size, "%s: put the %s point", name[tool - 1], npick == 0 ? "1st" : npick == 1 ? "2nd" : "3rd");
+        if(npick == 0) snprintf(t, size, "%s: put the 1st point", name[tool - 1]);
+        else if(npick == 1) snprintf(t, size, "%s: put the 2nd point", name[tool - 1]);
+        else snprintf(t, size, "%s: put the 3rd point", name[tool - 1]);
         return true;
     default: return false;
     }

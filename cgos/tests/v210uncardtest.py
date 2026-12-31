@@ -44,7 +44,7 @@ def clear(j):
     a, b = run(k, SIM_LANG=lang or 'en')[0], run(k, SIM_LANG=lang or 'en', SIM_VANILLA='1')[0]
     if a is None or b is None: return False, 'no picture'
     d = (a != b).any(axis=2)
-    page = b[60, 390]                                   # (beside the rows: the page's colour)
+    page = np.array((248, 252, 248))
     ink = d & (abs(b - page).sum(axis=2) > 60)         # CASIO's ink that isn't as it was
     ys, xs = np.nonzero(ink)
     lit = [y for y in set(ys) if (abs(b[y, 2:380] - page).sum(axis=1) > 60).mean() > 0.6]          # (the lit row is all ink: there the words are white on it)
@@ -72,7 +72,7 @@ en = {k: set(run(k)[1]) for k in GEO}
 for l in LANGS[1:]:
     for k, (im, t) in zip(GEO, par(lambda k: run(k, SIM_LANG=l), GEO)):
         said = [x for x in en[k] if ':' in x]
-        check('%s, %s: the step in the status bar' % (l, k), im is not None and said and not set(said) & set(t) and any(':' in x or 'x' for x in t), (said, t))
+        check('%s, %s: the step in the status bar' % (l, k), im is not None and said and not set(said) & set(t) and not any(re.search(r'\b(1st|2nd|3rd|put|now)\b', x) for x in t), (said, t))
 
 #--- 3. sums -----------------------------------------------------------------------------------------
 def grown(k, pv, pmt, i): return pv * (1 + i) ** k + sum(pmt * (1 + i) ** j for j in range(k))
@@ -118,7 +118,7 @@ for i, name, turns in ((2, 'n', 0), (3, 'I%', 0), (4, 'PV', 1), (5, 'PMT', 1), (
 #--- 6. gone -----------------------------------------------------------------------------------------
 S = HERE + '/../src/'
 for f in ('cards.c', 'cards.h', 'fin_cards.inc', 'geom_box.inc'): check('%s is gone' % f, not os.path.exists(S + f))
-left = [f for f in os.listdir(S) if f.endswith(('.c', '.h', '.inc')) and re.search(r'cards\.h|card_key|card_number|anim_card|geom_box|fin_cards|What do you want to draw', open(S + f, encoding='latin-1').read())]
+left = [f for f in os.listdir(S) if f.endswith(('.c', '.h', '.inc')) and re.search(r'cards\.h|\bcard_key|card_number|anim_card|geom_box|fin_cards|What do you want to draw', open(S + f, encoding='latin-1').read())]
 check('no source file knows of them', not left, left)
 import v200animlib as L
 for k in ('EXP' + ' DOWN' * 6, 'EXP' + ' DOWN' * 7, 'EXP DOWN OK' + ' DOWN' * 7, 'EXP' + ' DOWN' * 8 + ' UP' * 6):

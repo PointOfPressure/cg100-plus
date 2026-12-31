@@ -376,10 +376,8 @@
 %d rows: %d digits, not %d	%d righe: %d cifre, non %d
 %d runs: a value and how many times it comes in a row (also written %s)	%d sequenze: un valore e quante volte di fila (si scrive anche %s)
 %d runs: how many times it comes in a row, then the value	%d sequenze: quante volte di fila, poi il valore
-%d selected	%d selezionati
 %d significant figure	%d cifra significativa
 %d significant figures	%d cifre significative
-%d to %d (0: till AC)	da %d a %d (0: fino ad AC)
 %d vertices have odd degree (%s): Eulerian needs 0, semi-Eulerian exactly 2	%d vertici hanno grado dispari (%s): euleriano ne richiede 0, semieuleriano esattamente 2
 %d vertices, %d edges, %s	%d vertici, %d archi, %s
 %d ways to pair them, all tried	%d modi di abbinarli, provati tutti
@@ -787,7 +785,6 @@
 %s: packs needed	%s: confezioni necessarie
 %s: price	%s: prezzo
 %s: price each	%s: prezzo unitario
-%s: put the %s point	%s: mettere il punto %s
 %s: reflection, line through %s	%s: riflessione, retta per %s
 %s: reflection, line through %s and %s	%s: riflessione, retta per %s e %s
 %s: reflection, middles of %s and %s	%s: riflessione, punti medi di %s e %s
@@ -2066,7 +2063,6 @@
 > 0, so a minimum	> 0, quindi un minimo
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x|: SHIFT CATALOG, poi l'elenco
 >1, not possible	>1, impossibile
-? Find this	? Trova
 A 0.2 kg ball on a 0.8 m string is hit at 7 m/s at the lowest point. Find the tension at the top	Una palla di 0.2 kg su una corda di 0.8 m parte a 7 m/s dal punto più basso. Trovare la tensione in cima
 A 0.4 kg ball at 6 m/s is hit back at 10 m/s. Find the impulse	Una palla di 0.4 kg a 6 m/s viene rimandata a 10 m/s. Trovare l'impulso
 A 0.5 kg ball goes round a circle of radius 0.8 m twice a second. Find the force	Una palla di 0.5 kg fa due giri al secondo su un cerchio di raggio 0.8 m. Trovare la forza
@@ -3746,7 +3742,6 @@ Add n terms: n	n termini, n
 Add or take away the distances	Sommare o sottrarre le distanze
 Add r(2π-θ) for each circle: %s	Sommare r(2π-θ) per ogni cerchio: %s
 Add rθ for each circle: %s	Sommare rθ per ogni cerchio: %s
-Add text	Aggiungi testo
 Add the next term, r=k+1	Aggiungere il termine successivo, r=k+1
 Add the regions in each circle	Sommare le regioni di ogni cerchio
 Add the start's height	Aggiungere l'altezza iniziale
@@ -3916,7 +3911,6 @@ All three parts are divided by the same positive number, so their order stays th
 All three sides different lengths	Tutti e tre i lati diversi
 All three sides the same length	Tutti e tre i lati uguali
 All three were counted	Sono stati contati tutti e tre
-All tools	Tutti gli strumenti
 All turned the same way, so that the most fit	Tutte girate allo stesso modo, per farcene stare di più
 All variables ≥ 0	Tutte le variabili ≥ 0
 All volumes at the same temperature and pressure, the water a liquid	Tutti i volumi alla stessa temperatura e pressione, l'acqua liquida
@@ -5386,7 +5380,6 @@ Cartesian: its equation in x and y	Cartesiana: l'equazione in x e y
 Cartesian: sec²=1+tan²	Cartesiana: sec²=1+tan²
 Case	Caso
 Case %d: %s	Caso %d: %s
-Cash flow	Flusso di cassa
 Casio's apps look and work as Casio's	Le app Casio sono come quelle Casio
 Casio's calculator, plus tools for	La calcolatrice Casio, con strumenti per
 Casio's keys and menus work as always	Tasti e menu Casio sono quelli di sempre
@@ -5708,7 +5701,6 @@ Clear Atom economy ([DEL])	Cancellare Economia atomica ([DEL])
 Clear Energy released, or a mass	Cancellare Energia liberata, o una massa
 Clear Rate ([DEL])	Cancellare Velocità ([DEL])
 Clear Volume added, then TOOLS: Graph	Cancellare Volume aggiunto, poi TOOLS: Grafico
-Clear all	Cancella tutto
 Clear it to pick two from set 1	Cancellarlo per estrarne due dal gruppo 1
 Clear the alphas and betas, or A and Z at the end	Cancellare alfa e beta, o A e Z alla fine
 Clear the fraction	Eliminare la frazione
@@ -6023,7 +6015,6 @@ Convert Units (list)	Convertire unità
 Convert a Number	Convertire un numero
 Convert a Unit	Converti un'unità
 Convert a Unit (list)	Converti un'unità
-Convert rates	Converti tassi
 Convert to	Converti in
 Convert to in the list makes 5[km] ∞ [m]. Metres and seconds can't be added: it says so	Converti in, nella lista, dà 5[km] ∞ [m]. Metri e secondi non si sommano: lo dice
 Convert to ∞	Converti in ∞
@@ -6080,7 +6071,6 @@ Cost	Costo
 Cost and Profit	Costo e profitto
 Cost and Profit  Cost/Sell/Margin	Costo e profitto  Costo/Vendita/Marg
 Cost and number\tcost of one more	Costo e numero\tcosto di uno in più
-Cost and profit	Costo e profitto
 Cost and time\tcost of each hour	Costo e tempo\tcosto di ogni ora
 Cost of each	Costo di uno
 Cost of each: to make one	Costo di ognuno: per farne uno
@@ -6311,7 +6301,6 @@ Daughters with it	Figlie malate
 Daughters: %s	Figlie: %s
 Days and Dates	Giorni e date
 Days and Dates  Days Calculation	Giorni e date  Calcolo giorni
-Days and dates	Giorni e date
 Days between	Giorni tra le due
 Days between dates, or a date later	Giorni tra due date, o una data futura
 Days to count	Giorni da contare
@@ -6357,7 +6346,6 @@ Delete Row	Elimina riga
 Delete Theme?	Eliminare tema?
 Delete a graph there first	Eliminare prima un grafico lì
 Delete all of it	Elimina tutto
-Delete file	Elimina file
 Delete this add-in?	Eliminare questo add-in?
 Delivered=(sent-lost)×each efficiency	Consegnata=(inviata-persa)×ogni rendimento
 Demand	Domanda
@@ -8000,7 +7988,6 @@ Find the letters	Trovare le lettere
 Find the mean	Trova la media
 Find the unknowns	Trovare le incognite
 Find them	Trovarli
-Find this	Trova questo
 Find uₙ for n	Trova uₙ per n
 Find what the question says really changes. Its number in the model must not be constant: put a function of t in its place	Trovare ciò che secondo il quesito cambia davvero. Il suo numero nel modello non deve essere costante: mettere al suo posto una funzione di t
 Find where	Trovare dove
@@ -9035,7 +9022,6 @@ HCF: the lowest power of each prime that is in all: %s	MCD: la potenza minore di
 HCF=1 unless %s \xe6\xb2 %s	MCD=1 tranne %s \xe6\xb2 %s
 HTTP 80, HTTPS 443: web pages. FTP 20, 21: files. SSH 22: remote login. SMTP 25: sends email. POP3 110, IMAP 143: fetch email from the server	HTTP 80, HTTPS 443: pagine web. FTP 20, 21: file. SSH 22: accesso remoto. SMTP 25: invia la posta. POP3 110, IMAP 143: la prendono dal server
 Half ab sin C	Metà di ab sin C
-Half angle	Metà angolo
 Half its width	Metà della sua ampiezza
 Half of %s is %s: %s	La metà di %s è %s: %s
 Half of %s is %s: (%s)④2②-%s④2②%s	La metà di %s è %s: (%s)④2②-%s④2②%s
@@ -9746,7 +9732,6 @@ Intercept c	Intercetta c
 Intercept on y	Intercetta su y
 Intercept=%s y₁-gradient×%sx₁=%s	Intercetta=%s y₁-coeff.×%sx₁=%s
 Interest	Interessi
-Interest added	Interesse aggiunto
 Interest in 1 year=①%s②%s②=%s	Interessi in 1 anno=①%s②%s②=%s
 Interest in 1 year=①%s②100②×%s=%s	Interessi in 1 anno=①%s②100②×%s=%s
 Interest in it	Quota interessi
@@ -11888,7 +11873,6 @@ Next State	Stato successivo
 Next [OK]	Avanti [OK]
 Next even\t2n+2	Pari successivo\t2n+2
 Next odd\t2n+3	Dispari successivo\t2n+3
-Next page	Pagina successiva
 Next part	Parte succ.
 Next part: when it has another\nformula from there on	Parte successiva: quando ha un'altra\nformula da lì in poi
 Next pivot: %s in column %s, row R%d	Prossimo pivot: %s nella colonna %s, riga R%d
@@ -12629,7 +12613,6 @@ Nothing reacts without A and B	Nulla reagisce senza A e B
 Nothing slows it down: give its resistance or μ	Niente lo rallenta: dare la sua resistenza o μ
 Nothing to do for	Nulla da fare per
 Nothing to find	Nulla da trovare
-Nothing to measure here	Niente da misurare qui
 Nothing to round	Nulla da arrotondare
 Nothing to solve	Niente da risolvere
 Nothing under %s: ___ could be less	Niente sotto %s: ___ potrebbe essere di meno
@@ -13144,7 +13127,6 @@ Open circle\tnot included: < or >	Cerchio vuoto\tnon incluso: < o >
 Open cylinder, area known	Cilindro aperto, area
 Open cylinder, volume known	Cilindro aperto, vol.
 Open it	Apri
-Open that one	Apri quella
 Open-loop gain	Guadagno ad anello aperto
 Opening Animations	Animazioni apertura
 Opening Animations are off	Le animazioni di apertura sono disattivate
@@ -13616,13 +13598,11 @@ Path to %s: %s	Cammino per %s: %s
 Path, flow taken off	Cammino, flusso tolto
 Path: take t out	Traiettoria: eliminare t
 Pattern	Modello
-Pay / get	Pagare / ricevere
 Pay-off matrix	Matrice dei payoff
 Pay-off: a number	Payoff: un numero
 Pay-offs	Payoff
 Pay-offs %s. Take the largest, every time	Payoff %s. Prendere il maggiore, ogni volta
 Pay: the amount is the money, the rate is per h	Paga: la quantità è il denaro, il tasso è all'h
-Payments made	Pagamenti fatti
 Peak V of the curve	V di picco della curva
 Peak current	Corrente di picco
 Peak emf	FEM massima
@@ -13746,7 +13726,6 @@ Pick	Estrarre
 Pick Arc only: its straight edges are not outside	Scegliere Solo l'arco: i bordi dritti non sono esterni
 Pick a starting	Scegliere prima un
 Pick a starting point	Scegliere un punto iniziale
-Pick texts	Scegli testi
 Pick the type, fill in what it gives	Scegliere il tipo, inserire i dati
 Pick what the diagram shows, type the angle	Scegliere ciò che mostra la figura, scrivere l'angolo
 Picked	Estratti
@@ -13830,7 +13809,6 @@ Point P	Punto P
 Point Q	Punto Q
 Point R	Punto R
 Point With Gradient k	Punto con pendenza k
-Point at something first	Puntare prima qualcosa
 Point moved to start 0.1: %s × 2^%s	Punto spostato per iniziare con 0.1: %s × 2^%s
 Point of inflection	Punto di flesso
 Point on P, as wide as the distance	Punta in P, aperto quanto la distanza
@@ -14189,7 +14167,6 @@ Put back: Yes also for a large\nnumber, or independent tries	Reinserimento: Sì 
 Put back: the probabilities stay the same each time	Con reinserimento: le probabilità restano le stesse ogni volta
 Put back: the same chances each time	Con reinserimento: le stesse probabilità ogni volta
 Put both in at xₙ and take yₙ\xe5\xdb₁ out	Metterle entrambe in xₙ e ricavare yₙ\xe5\xdb₁
-Put down	Posa
 Put f(x) in place of x in g	Mettere f(x) al posto di x in g
 Put in %s	Sostituire %s
 Put in %s and d%s:	Sostituire %s e d%s:
@@ -14221,7 +14198,6 @@ Put it into the other: %sm=%s	Sostituire nell'altra: %sm=%s
 Put it into the other: %sm=%s, m=%s	Sostituire nell'altra: %sm=%s, m=%s
 Put it into x	Sostituire in x
 Put it into y	Sostituire in y
-Put it on the drawing	Metterlo sul disegno
 Put notes, tables and pictures in	Mettere note, tabelle e immagini nella
 Put one equation into the other	Mettere un'equazione nell'altra
 Put t = tan(x/2) back: ⑥0+c	Rimettere t = tan(x/2): ⑥0+c
@@ -14731,7 +14707,6 @@ Resistor R₃	Resistenza R₃
 Resistor for an LED	Resistenza per un LED
 Resistors Together	Resistenze combinate
 Resistors Together (list)	Resistenze
-Resize	Ridimensiona
 Resolution	Risoluzione
 Resolution: the bits for one sample; Hz: samples a second	Risoluzione: i bit di un campione; Hz: campioni al secondo
 Resolve Along a Slope	Scomporre lungo un pendio
@@ -15141,7 +15116,6 @@ Sector: radius, angle	Settore: raggio, angolo
 Sector\tslice between two radii	Settore\tfetta tra due raggi
 Security	Sicurezza
 Security, Encryption	Sicurezza, cifratura
-See it all	Vedi tutto
 Seeds are planted, and X is how many grow	Si piantano semi e X è quanti germogliano
 Seeds close together may affect each other	Semi vicini possono influenzarsi
 Segment	Segmento
@@ -15151,8 +15125,6 @@ Segment: its area	Segmento: la sua area
 Segment: the sector without its triangle	Segmento: il settore senza il suo triangolo
 Segment\tcut off by a chord	Segmento\ttagliato da una corda
 Select Text	Seleziona testo
-Select all	Seleziona tutto
-Select none	Deseleziona tutto
 Select the ___ with those numbers	Scegliere i ___ con quei numeri
 Selected	Selezionato
 Selector Animation	Anima selettore
@@ -15291,8 +15263,6 @@ Show That  (Start, Target)	Dimostrare che  (inizio, meta)
 Show That (Printed Result)	Mostrare che (risultato stampato)
 Show Working	Mostra passaggi
 Show a root lies between	Dimostrare che c'è una radice tra
-Show all	Mostra tutto
-Show angle	Mostra angolo
 Show inverse	Mostra inversa
 Show it for every t	Dimostrarlo per ogni t
 Show it is	Mostrare
@@ -15435,8 +15405,6 @@ Slant, large cone	Apotema, cono grande
 Slant, small cone	Apotema, cono piccolo
 Slate	Ardesia
 Slide	Scorri
-Slide along	Trasla
-Slide by	Trasla di
 Slide or Topple	Scivola o si ribalta
 Slide or topple?	Scivola o si ribalta?
 Slider Range	Intervallo del cursore
@@ -17959,7 +17927,6 @@ There is no room for any water	Non c'è posto per l'acqua
 There is no significant difference between the observed and the expected numbers	Non c'è differenza significativa tra i numeri osservati e quelli attesi
 There is no significant difference between the two means	Non c'è differenza significativa tra le due medie
 There is no single answer	Non c'è una risposta unica
-There is no such date	Quella data non esiste
 There is no such order	Non c'è quell'ordine
 There is no such time	Non c'è un tale istante
 There is no term in this power of x	Non c'è un termine con quella potenza di x
@@ -18284,7 +18251,6 @@ Titre %d=%s-%s=%s cm³	Prova %d=%s-%s=%s cm³
 To	A
 To %s s.f.: %s becomes %s	A %s s.f.: %s diventa %s
 To add: the same denominator first	Per sommare: prima lo stesso denominatore
-To back	In secondo piano
 To balance	Per bilanciare
 To boil or melt it, choose The substance	Per bollire o fondere, scegliere La sostanza
 To check	Per controllo
@@ -18309,7 +18275,6 @@ To find h: clear it ([DEL]). An LED: eV=hc/λ	Per trovare h: cancellarla ([DEL])
 To find letters in the curve (p,\nq): a point on it, e.g. (-5,37)	Per trovare lettere nella curva (p,\nq): un suo punto, es. (-5,37)
 To find the scale factor or the centre: Describe the Move	Per trovare il fattore di scala o il centro: Descrivi la trasformazione
 To first order	Al primo ordine
-To front	In primo piano
 To go back (%)	Per tornare (%)
 To go right round	Per fare il giro completo
 To hold it all: round up to %s	Per contenere tutto: arrotondare per eccesso a %s
@@ -19578,7 +19543,6 @@ What a bond costs and what it earns	Quanto costa e rende un'obbligazione
 What a constant means	Cosa significa una costante
 What a thing is worth as it gets old	Quanto vale un bene invecchiando
 What do you study?	Che cosa si studia?
-What do you want to draw?	Cosa disegnare?
 What does the heater heat?	Cosa scalda il riscaldatore?
 What each payment of a loan pays off	Quanto rimborsa ogni rata del prestito
 What follows THEN goes on the next line	Ciò che segue THEN va nella riga dopo
@@ -20106,9 +20070,6 @@ Zero to a negative power	Zero elevato a una potenza negativa
 Zero-Sum Game	Gioco a somma zero
 Zoom Box: put a corner	Riquadro zoom: mettere un angolo
 Zoom Box: the other corner	Riquadro zoom: l'altro angolo
-Zoom box	Riquadro zoom
-Zoom in	Ingrandisci
-Zoom out	Riduci
 [ ]: visited, its distance is final. 8(B): 8, coming from B. Next is always the unvisited node with the smallest distance	[ ]: visitato, la sua distanza è definitiva. 8(B): 8, venendo da B. Il prossimo è sempre il nodo non visitato con la distanza minore
 [%s] = %s   (mass)	[%s] = %s   (massa)
 [%s] = LT①-1③   (speed)	[%s] = LT①-1③   (velocità)
@@ -22414,7 +22375,6 @@ pulling force, up the slope; - if it pulls down the slope	forza di trazione, su 
 pulling force; 0 if there is none	forza di trazione; 0 se non c'è
 push %s	push di %s
 put a corner	mettere un angolo
-put it	metterlo
 put the center	mettere il centro
 put the end	mettere la fine
 put the start	mettere l'inizio
@@ -24470,3 +24430,7 @@ RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YL
 Answer in Words	Risposta a parole
 Year by Year	Anno per anno
 Loses in year %d: %s	Perde nell'anno %d: %s
+%s: put the 1st point	%s: mettere il primo punto
+%s: put the 2nd point	%s: mettere il secondo punto
+%s: put the 3rd point	%s: mettere il terzo punto
+Point: put it	Punto: metterlo
