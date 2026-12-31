@@ -14,7 +14,7 @@ HEAD = 4                                # _head in stub.S
 BASE = 0x8C7F0000                       # where the loader's copy ends (0x8C770000 with the oldest ones: the same below 64 KiB)
 MARKS = rb'CGBUILD:[ -~]+', rb'CGSET:[0-9a-f]{8}', rb'CU-MYFILES \d+'        # what the rig, the installer and the suites look for in the file: once in the add-in, copied into the stub
 MESSAGE = ["Can't start CG100+", '', 'The file CGOS.g3a is damaged or incomplete.', 'Copy it to the calculator again.', '', 'Press AC']
-NEEDS = ['CG100+ needs Casio Unlocked', '', 'Get it at casio-unlocked.pages.dev', '', 'Press any key']          # V210CUBIN: started by something else
+NEEDS = ['CG100+ needs Casio Unlocked', '', 'Get it at casio.sayer.dev', '', 'Press any key']          # V210CUBIN: started by something else
 
 
 def word_sum(b):
