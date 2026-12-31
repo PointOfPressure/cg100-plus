@@ -24413,3 +24413,22 @@ Motion, Speed	Moto, velocità
 Equilibrium	Equilibrio
 Typed maths looks like print.	Le formule sembrano stampate.
 × is shown as a dot.	× appare come un punto.
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Una variabile normale: trovare un valore, la sua probabilità, la media o la deviazione standard
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	La domanda dà X ~ N(μ, \xe6\x6a\xc2) e chiede una delle quattro
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Trova P(X < 120)
+The mean and the standard deviation from two probabilities	La media e la deviazione standard da due probabilità
+Both are unknown and two facts about X are given	Sono entrambe incognite e si danno due fatti su X
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 e P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Una successione che cresce o cala ogni volta della stessa quantità, e la somma
+The question says arithmetic, or common difference	La domanda dice aritmetica, o differenza comune
+First term 5, difference 3: the sum of 20 terms	Primo termine 5, ragione 3: la somma di 20 termini
+A sequence multiplied by the same number each time, and its sum	Una successione moltiplicata ogni volta per lo stesso numero, e la somma
+The question says geometric, or common ratio	La domanda dice geometrica, o ragione comune
+First term 8, ratio 0.5: the sum to infinity	Primo termine 8, ragione 0.5: la somma infinita
+Arc length and sector area from a radius and an angle in radians	Lunghezza d'arco e area di settore da un raggio e un angolo in radianti
+A sector, an arc or a perimeter is asked about	Si chiede un settore, un arco o un perimetro
+Radius 6, angle 1.2 radians: the arc and the area	Raggio 6, angolo 1.2 radianti: l'arco e l'area
+A drawing of the forces on one body	Un disegno delle forze su un corpo
+Draw and label the forces, or a force diagram	Disegna e nomina le forze, o fai un diagramma delle forze
+A box pulled along a rough floor	Una cassa tirata su un pavimento scabro
+FORMAT: type the example	FORMAT: scrivere l'esempio

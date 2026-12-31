@@ -24403,3 +24403,22 @@ Motion, Speed	Movimento
 Equilibrium	Equilíbrio
 Typed maths looks like print.	As fórmulas parecem impressas.
 × is shown as a dot.	× aparece como um ponto.
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Uma variável normal: achar um valor, a sua probabilidade, a média ou o desvio padrão
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	A pergunta dá X ~ N(μ, \xe6\x6a\xc2) e pede um dos quatro
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Ache P(X < 120)
+The mean and the standard deviation from two probabilities	A média e o desvio padrão a partir de duas probabilidades
+Both are unknown and two facts about X are given	Os dois são desconhecidos e dão-se dois factos sobre X
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 e P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Uma sucessão que sobe ou desce o mesmo de cada vez, e a sua soma
+The question says arithmetic, or common difference	A pergunta diz aritmética, ou razão (diferença)
+First term 5, difference 3: the sum of 20 terms	Primeiro termo 5, razão 3: a soma de 20 termos
+A sequence multiplied by the same number each time, and its sum	Uma sucessão multiplicada de cada vez pelo mesmo número, e a sua soma
+The question says geometric, or common ratio	A pergunta diz geométrica, ou razão (quociente)
+First term 8, ratio 0.5: the sum to infinity	Primeiro termo 8, razão 0.5: a soma infinita
+Arc length and sector area from a radius and an angle in radians	Comprimento de arco e área de setor com um raio e um ângulo em radianos
+A sector, an arc or a perimeter is asked about	Pergunta-se por um setor, um arco ou um perímetro
+Radius 6, angle 1.2 radians: the arc and the area	Raio 6, ângulo 1.2 radianos: o arco e a área
+A drawing of the forces on one body	Um desenho das forças num corpo
+Draw and label the forces, or a force diagram	Desenhe e nomeie as forças, ou faça um diagrama de forças
+A box pulled along a rough floor	Uma caixa puxada num chão rugoso
+FORMAT: type the example	FORMAT: escrever o exemplo

@@ -24391,3 +24391,22 @@ Motion, Speed	Movimiento
 Equilibrium	Equilibrio
 Typed maths looks like print.	Las fórmulas se ven impresas.
 × is shown as a dot.	× se muestra como un punto.
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Una variable normal: hallar un valor, su probabilidad, la media o la desviación típica
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	La pregunta da X ~ N(μ, \xe6\x6a\xc2) y pide uno de los cuatro
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Halla P(X < 120)
+The mean and the standard deviation from two probabilities	La media y la desviación típica a partir de dos probabilidades
+Both are unknown and two facts about X are given	Las dos se desconocen y se dan dos datos sobre X
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 y P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Una sucesión que sube o baja lo mismo cada vez, y su suma
+The question says arithmetic, or common difference	La pregunta dice aritmética, o diferencia común
+First term 5, difference 3: the sum of 20 terms	Primer término 5, diferencia 3: la suma de 20 términos
+A sequence multiplied by the same number each time, and its sum	Una sucesión multiplicada cada vez por el mismo número, y su suma
+The question says geometric, or common ratio	La pregunta dice geométrica, o razón común
+First term 8, ratio 0.5: the sum to infinity	Primer término 8, razón 0.5: la suma infinita
+Arc length and sector area from a radius and an angle in radians	Longitud de arco y área de sector con un radio y un ángulo en radianes
+A sector, an arc or a perimeter is asked about	Se pregunta por un sector, un arco o un perímetro
+Radius 6, angle 1.2 radians: the arc and the area	Radio 6, ángulo 1.2 radianes: el arco y el área
+A drawing of the forces on one body	Un dibujo de las fuerzas sobre un cuerpo
+Draw and label the forces, or a force diagram	Dibuja y nombra las fuerzas, o haz un diagrama de fuerzas
+A box pulled along a rough floor	Una caja arrastrada por un suelo rugoso
+FORMAT: type the example	FORMAT: escribir el ejemplo

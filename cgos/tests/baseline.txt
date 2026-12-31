@@ -335,5 +335,6 @@ v210workinglines 249 249
 v210texintest 654 654
 v210texinemutest 21 21
 v210formlooktest 5594 5594
+v210lookalltest 376 376
 v210fontstest 462 462
 v210fontsemutest 42 42

@@ -24214,3 +24214,22 @@ Motion, Speed	Beweging
 Equilibrium	Evenwicht
 Typed maths looks like print.	Formules zien er gedrukt uit.
 × is shown as a dot.	× wordt een punt.
+A normally distributed variable: find a value, its probability, the mean or the standard deviation	Een normale variabele: een waarde, de kans, het gemiddelde of de standaardafwijking
+The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	De vraag geeft X ~ N(μ, \xe6\x6a\xc2) en vraagt een van de vier
+X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Bereken P(X < 120)
+The mean and the standard deviation from two probabilities	Het gemiddelde en de standaardafwijking uit twee kansen
+Both are unknown and two facts about X are given	Beide zijn onbekend en er zijn twee gegevens over X
+P(X < 20) = 0.1 and P(X < 50) = 0.8	P(X < 20) = 0.1 en P(X < 50) = 0.8
+A sequence that goes up or down by the same amount each time, and its sum	Een rij die elke keer evenveel stijgt of daalt, en de som
+The question says arithmetic, or common difference	De vraag zegt rekenkundig, of gemeenschappelijk verschil
+First term 5, difference 3: the sum of 20 terms	Eerste term 5, verschil 3: de som van 20 termen
+A sequence multiplied by the same number each time, and its sum	Een rij die elke keer met hetzelfde getal wordt vermenigvuldigd, en de som
+The question says geometric, or common ratio	De vraag zegt meetkundig, of gemeenschappelijke reden
+First term 8, ratio 0.5: the sum to infinity	Eerste term 8, reden 0.5: de som tot oneindig
+Arc length and sector area from a radius and an angle in radians	Booglengte en sectoroppervlakte uit een straal en een hoek in radialen
+A sector, an arc or a perimeter is asked about	Er wordt een sector, een boog of een omtrek gevraagd
+Radius 6, angle 1.2 radians: the arc and the area	Straal 6, hoek 1.2 radialen: de boog en de oppervlakte
+A drawing of the forces on one body	Een tekening van de krachten op één voorwerp
+Draw and label the forces, or a force diagram	Teken en benoem de krachten, of maak een krachtenschema
+A box pulled along a rough floor	Een kist die over een ruwe vloer wordt getrokken
+FORMAT: type the example	FORMAT: typ het voorbeeld

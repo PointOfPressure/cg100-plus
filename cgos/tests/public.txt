@@ -69,7 +69,6 @@ inp2test 49 32 5 image
 keys1test 23 39 4 image
 latecalltest 41 0 3
 latetest 3894 0 1063
-latetest 3881 0 993
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -297,7 +296,6 @@ v210findittest 232 0 31
 v210findtest 835 0 17
 v210fontsemutest 0 0 0 image
 v210fontstest 456 6 107 image
-v210formlooktest 5435 0 190
 v210formlooktest 5594 0 202
 v210formstest 7508 0 193
 v210gcsenotestest 57 0 13
@@ -308,6 +306,7 @@ v210hinttest 37 0 1
 v210keysemutest 0 96 0 image
 v210keystest 337 5 40 image
 v210landtest 22 0 201
+v210lookalltest 375 1 16 image
 v210matrixtest 90 0 5
 v210memtest 273 0 2
 v210newcoretest 10 54 1 image

@@ -12,6 +12,7 @@
    their badge (1-9, 0, then A-Z: M to Z need ALPHA), and in All's letter list
    any letter key goes straight to that letter, with or without ALPHA. */
 #include "os.h"
+#include "words.h"
 #include "osfont.h"
 #include "memroom.h"
 #include "slide.h"
@@ -3893,6 +3894,34 @@ static void marked(int x, int y, char const *t, bool lit)
     }
 }
 static void marked_lit(int x, int y, char const *t) { marked(x, y, t, true); }
+/* V210LOOKALL (NEW_DAILY): the name in Casio's letters set close (or smooth, by Fonts > Menus), where it is grey at the right, if it has the room */
+static void daily_row(int x, int y, int room, int i, int item, int n, bool lit)
+{
+    FONT_PLACE(FP_MENU);
+    srow[i % POP_MAX_ROWS].i = -1;
+    search_text(i, item, n);                /* (row_all: all of it, translated, not yet cut) */
+    char name[sizeof row_all];
+    snprintf(name, sizeof name, "%s", *row_all ? row_all : search_text(i, item, n));
+    char *where = strstr(name, "  ");
+    if(where) { *where = 0; where += 2; }
+    int const fx = OS_X - FR_X + x, fy = OS_Y - FR_Y + y;
+    uint16_t const ink = lit ? OS_WHITE : OS_BLACK;
+    int w = wd_raw_width(WD_ROW, name);
+    if(w > room) {
+        size_t l = strlen(name);
+        char cut[sizeof name + 4];
+        do {
+            while(l && (name[l - 1] & 0xc0) == 0x80) l--;
+            if(l) l--;
+            memcpy(cut, name, l);
+            strcpy(cut + l, DOTS);
+        } while(l && wd_raw_width(WD_ROW, cut) > room);
+        wd_raw(fx, fy, WD_ROW, ink, cut);
+        return;
+    }
+    wd_raw(fx, fy, WD_ROW, ink, name);
+    if(where && w + 10 + wd_raw_width(WD_GREY, where) <= room) wd_right(fx + room - 1, fy + 1, WD_GREY, lit ? OS_WHITE : 0x8410, where);
+}
 /* row i of the list, k-th on show; its place is white */
 static uint16_t const *found_;              /* the list drawn */
 static void search_row(int i, int k, int item, int n, bool lit)
@@ -3918,6 +3947,7 @@ static void search_row(int i, int k, int item, int n, bool lit)
     }
     if(with_pic(item)) { qpic_draw(item - SOLVE0, POP_L + 3, y - 2, lit); x = PIC_TEXT; }
     char const *s = search_text(i, item, n);
+    if(NEW_DAILY && os_extras) { daily_row(x, y, (x == PIC_TEXT ? POP_END - 2 : ROW_END(n)) - x, i, item, n, lit); return; }
     os_text_raw(OS_X + x, OS_Y + y, OSF_MENU, lit ? OS_WHITE : OS_BLACK, s);
     if(!lit || !strstr(s, DOTS)) return;
     srow[i % POP_MAX_ROWS].i = -1;

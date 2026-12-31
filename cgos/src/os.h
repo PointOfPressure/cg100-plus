@@ -377,6 +377,11 @@ extern bool os_extras;
 /* V210KEYS: the exit code for it: the loader goes to Casio's HOME however CG100+ was opened (cu-loader src/loader.h; an older one: to its add-in
    menu if it was opened there, as before) */
 #define HOME_OUT       (-0x48)
+/* V210LOOKALL: the new look of what everyone sees every day (the search's rows, the tour's "Text" page). Off until it has been said yes to
+   (docs/reports/REPORT-v210lookall.md has the pictures) */
+#ifndef NEW_DAILY
+#define NEW_DAILY 0
+#endif
 #define HOME_ADDIN     1000    /* + n: start add-in n of the add-in menu's list */
 
 /* HOME screen. Returns the index of the app to open. */
