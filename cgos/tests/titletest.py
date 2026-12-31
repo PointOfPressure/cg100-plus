@@ -70,7 +70,7 @@ def title(app, keys, extras):
     log = r.stderr.decode('latin-1')
     star = [l for l in log.splitlines() if l.startswith('SIM:')]
     last = log[log.rfind('\nKEY ') + 1:] if '\nKEY ' in log else log
-    parts = sorted((int(m.group(1)), m.group(2)) for m in re.finditer(r'^TEXT (-?\d+) 45 (.*)$', last, re.M))
+    parts = sorted((int(m.group(1)), m.group(2)) for m in re.finditer(r'^TEXT (-?\d+) (?:45|33) (.*)$', last, re.M))
     return ' > '.join(p[1] for p in parts), star
 
 def stars():

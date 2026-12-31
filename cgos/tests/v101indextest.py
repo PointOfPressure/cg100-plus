@@ -21,6 +21,7 @@ with no letter (ln 2, e^3, 4), stay as Standard shows them.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys, tempfile, shutil
 import scratch
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -347,13 +348,13 @@ check('route: Standard (the default): diff(1/x²) = -(2)÷(x³), as before', '-(
 check('route: Standard chosen again: -(2)÷(x³) again', '-(2)÷(x³)' in maths(res['route back to standard']), maths(res['route back to standard']))
 frame('route-index', ppm_image(res['route index']['ppm']))
 frame('route-standard', ppm_image(res['route standard']['ppm']))
-rows = lambda r: [t for k, x, y, t in r['shown'] if k == 'TEXT' and x == 44 and y >= 72]
+rows = lambda r: [t for k, x, y, t in r['shown'] if k == 'TEXT' and x == SL.X and y >= SL.Y0]
 for w in ('index', 'negative', 'tower', 'fraction'):
     rr = rows(res['search ' + w])
     check('search: %s lists "Answer Form  Calculate Settings"' % w.upper(), 'Answer Form  Calculate Settings' in rr, rr)
 check('search: INDEX lists it first', rows(res['search index'])[:1] == ['Answer Form  Calculate Settings'], rows(res['search index']))
-check('search: FRACTION keeps Fraction Result above it', 'Fraction Result' in rows(res['search fraction']) and
-      rows(res['search fraction']).index('Fraction Result') < rows(res['search fraction']).index('Answer Form  Calculate Settings'), rows(res['search fraction']))
+check('search: FRACTION keeps Fraction Result above it', 'Fraction Result  Calculate Settings' in rows(res['search fraction']) and
+      rows(res['search fraction']).index('Fraction Result  Calculate Settings') < rows(res['search fraction']).index('Answer Form  Calculate Settings'), rows(res['search fraction']))
 r = res['search open']
 check('search: EXE on it opens Calculate\'s Settings on Answer Form', at(r, 'Answer Form') and 'Settings' in r['texts'], r['texts'])
 frame('search-open', ppm_image(r['ppm']))

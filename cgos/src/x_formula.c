@@ -3245,7 +3245,7 @@ static bool tools_menu(bool result)
     if(has_diagram()) { it[n] = (popitem_t){ "Diagram", NULL, 0 }; act[n++] = 3; }
     int sel = 0;                        /* NOV2FIX2: the result tab opens on Show Working, as Calculate's TOOLS does */
     for(int k = 0; k < n; k++) if(act[k] == 2) sel = k;
-    int r = popup_list("Tools", it, n, sel, result ? draw_result : draw_form);
+    int r = popup_list_own("Tools", it, n, sel, result ? draw_result : draw_form);
     if(r < 0) return false;
     if(act[r] == 0) input_descriptions();
     if(act[r] == 1) show_notes();
@@ -5505,7 +5505,7 @@ static void pick_side(int i)
     if(c) *c = '>';
     bool g = is_gt(i);
     popitem_t it[2] = { { lt, NULL, g ? 0 : POP_CHECK }, { gr, NULL, g ? POP_CHECK : 0 } };
-    int r = popup_list("Probability", it, 2, g, draw_form);
+    int r = popup_list_own("Probability", it, 2, g, draw_form);
     if(r < 0) return;
     int f = form - xf_forms;
     gt[f] = r ? gt[f] | 1u << i : gt[f] & ~(1u << i);
@@ -5614,14 +5614,14 @@ bool x_formula_menu(void (*behind)(void))
     bool home = false;
     popup_whole_frame = true;
     while(1) {
-        int c = popup_list("Formula Solver", cats, 4, last_cat, behind);
+        int c = popup_list_own("Formula Solver", cats, 4, last_cat, behind);
         if(c < 0) break;
         last_cat = c;
         int first = first_of[c], n = count_of[c];
         popitem_t it[XF_NFORMS + 1];
         for(int i = 0; i < n; i++) it[i] = (popitem_t){ xf_forms[first + i].menu, NULL, 0 };
         if(c == 0) it[n] = (popitem_t){ "Free Body", NULL, 0 };       /* PG03: x_freebody.c */
-        int r = popup_list(title_of[c], it, n + (c == 0), last[c], behind);
+        int r = popup_list_own(title_of[c], it, n + (c == 0), last[c], behind);
         if(r < 0) continue;
         last[c] = r;
         popup_whole_frame = false;

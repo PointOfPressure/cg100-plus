@@ -611,7 +611,7 @@ static void tools(void)
     }
     bool whole = popup_whole_frame;
     popup_whole_frame = true;
-    int r = popup_list("Tools", it, n, 0, draw);
+    int r = popup_list_own("Tools", it, n, 0, draw);
     popup_whole_frame = whole;
     if(r < 0) return;
     switch(id[r]) {

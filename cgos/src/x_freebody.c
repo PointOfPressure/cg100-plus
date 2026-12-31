@@ -1844,14 +1844,14 @@ static int pick_point(char const *title, int cur)
     popitem_t it[FB_MAXP];
     if(!fb.np) { eq_error("Add a point first", NULL, draw_list); return -1; }
     for(int i = 0; i < fb.np; i++) { names[i][0] = fb.p[i].name; names[i][1] = 0; it[i] = (popitem_t){ names[i], NULL, 0 }; }
-    return popup_list(title, it, fb.np, cur < fb.np ? cur : 0, draw_list);
+    return popup_list_own(title, it, fb.np, cur < fb.np ? cur : 0, draw_list);
 }
 
 static int choose(char const *title, char const *const *names, int n, int cur)
 {
     popitem_t it[16];
     for(int i = 0; i < n; i++) it[i] = (popitem_t){ names[i], NULL, 0 };
-    return popup_list(title, it, n, cur < n ? cur : 0, draw_list);
+    return popup_list_own(title, it, n, cur < n ? cur : 0, draw_list);
 }
 
 static bool point_wizard(int at, bool fresh)
@@ -2143,7 +2143,7 @@ static void solve_for(void)
             fb_sym_name(sym[i], names[i]);
             it[i] = (popitem_t){ names[i], NULL, (uint8_t)(POP_CHECK_ANY | (tick ? POP_CHECK : 0)) };
         }
-        int r = popup_list("Solve For", it, n, sel, draw_list);
+        int r = popup_list_own("Solve For", it, n, sel, draw_list);
         if(r < 0) break;
         sel = r;
         int u = 0;
@@ -2436,7 +2436,7 @@ static void tools_menu(void)
 {
     popitem_t it[5] = { { "Diagram", NULL, 0 }, { "Solve For", NULL, POP_CHEVRON }, { "g=9.8", NULL, !fb.g_kept ? POP_TOGGLE_ON : POP_TOGGLE_OFF },
         { "Two Bodies", NULL, two ? POP_TOGGLE_ON : POP_TOGGLE_OFF }, { "New Problem", NULL, 0 } };
-    int r = popup_list("Tools", it, 5, 0, draw_list);
+    int r = popup_list_own("Tools", it, 5, 0, draw_list);
     if(r == 0) { draw_diagram(); eq_tab_bar(TB_SETUP); dupdate(); key_wait_release(); key_wait(); }
     if(r == 1) solve_for();
     if(r == 2) fb.g_kept = !fb.g_kept;

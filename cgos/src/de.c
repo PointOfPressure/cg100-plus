@@ -438,7 +438,7 @@ static bool examples(void (*behind)(void))
     popitem_t it[NEX];
     static int last;
     for(int i = 0; i < NEX; i++) it[i] = (popitem_t){ ex[i].name, NULL, 0 };
-    int r = popup_list("Examples", it, NEX, last, behind);
+    int r = popup_list_own("Examples", it, NEX, last, behind);
     if(r < 0) return false;
     last = r;
     fill(r);
@@ -509,7 +509,7 @@ static void pick_kind(void)
 {
     popitem_t it[4];
     for(int i = 0; i < 4; i++) it[i] = (popitem_t){ kind_name[i], NULL, POP_CHECK_ANY | (i == de_kind ? POP_CHECK : 0) };
-    int r = popup_list("Type", it, 4, de_kind, de_draw_setup);
+    int r = popup_list_own("Type", it, 4, de_kind, de_draw_setup);
     if(r < 0) { if(popup_exit_key == K_HOME) de_home = true; return; }
     if(r != de_kind) { de_kind = r; de_view = 0; changed[r] = true; de_pack(); }
     line = 1;
@@ -542,7 +542,7 @@ static void tools(void)
         it[n] = (popitem_t){ name[i], NULL, i == EXAMPLES ? POP_CHEVRON : 0 };
         ids[n++] = i;
     }
-    int r = popup_list("Tools", it, n, 0, de_draw_setup);
+    int r = popup_list_own("Tools", it, n, 0, de_draw_setup);
     if(r < 0) { if(popup_exit_key == K_HOME) de_home = true; return; }
     r = ids[r];
     if(r == EXAMPLES) examples(de_draw_setup);

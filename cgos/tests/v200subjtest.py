@@ -150,7 +150,7 @@ for i, (n, w) in enumerate(zip(NAMES, [['AQA', 'Edexcel', 'OCR', 'OCR MEI'], ['A
     check(n + ': the boards it offers', pop == w, (r['t'], w))
     r = run(PAGE + 'DOWN ' * i + 'OK', SIM_SUBJ=KEYS[i])
     pop = [x for x in r['t'][r['t'].index(n + ':') + 1:]] if n + ':' in r['t'] else None
-    if w and len(w) > 4:                    # (five rows are on the screen, the sixth is above the first)
+    if w and len(w) > 5:                    # (more than five: the large panel, six rows on the screen, the last above the first)
         pop = (pop or []) + run(PAGE + 'DOWN ' * i + 'OK UP', SIM_SUBJ=KEYS[i])['t'][-1:]
     check(n + ': ... when it is taken', pop == (w and w + ['Not taken']), (r['t'], pop, w))
 

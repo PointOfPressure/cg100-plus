@@ -23042,6 +23042,256 @@ MEI: Booklet	MEI: livret
 One value has no standard\ndeviation: it divides by n-1	Une seule valeur n'a pas\nd'écart-type : on divise par n-1
 Sxx = Σ%s²-n×(mean of %s)² = %s-%s×%s² = %s	Sxx = Σ%s²-n×(moyenne de %s)² = %s-%s×%s² = %s
 When %s = ⑥0, u = ⑥1. When %s = ⑥2, u = ⑥3.	Si %s = ⑥0, u = ⑥1. Si %s = ⑥2, u = ⑥3.
+Try one word of the question:	Essayez un mot de la question :
+tangent, roots, friction, mean	tangent, roots, friction, mean
+Maths	Maths
+[CATALOG]\tSearch: {try it now}	[CATALOG]\tChercher : {essayez}
+Prove, show that, disprove	Démontrer, montrer que, réfuter
+Prove it, or find a counter example	Démontrer, ou trouver un contre-exemple
+Sums of terms, no solutions, contradiction	Sommes, pas de solution, par l'absurde
+Every line from one side to the other	Chaque ligne d'un membre à l'autre
+Roots, factors, functions, graphs moved	Racines, facteurs, fonctions, graphes
+Where a line and a curve meet	Où une droite et une courbe se coupent
+Roots of a quadratic, cubic or quartic	Racines, du degré 2 au degré 4
+How many roots, or k for equal roots	Nombre de racines, ou k pour une double
+The values of k for which they meet or not	Les k pour lesquels ils se coupent
+Show a factor, find k, factorise fully	Montrer un facteur, trouver k, factoriser
+Split a fraction into A/( ) + B/( )	Décomposer en A/( ) + B/( )
+Domain, range, inverse, composite fg(x)	Domaine, image, réciproque, composée fg(x)
+What f(x+a), f(ax), af(x) do to the graph	L'effet de f(x+a), f(ax), af(x)
+Where a point goes when the graph moves	Où va un point quand le graphe bouge
+Find a, b, c from points and conditions	Trouver a, b, c par des points
+Coordinates	Coordonnées
+Lines, circles, parametric curves	Droites, cercles, courbes paramétrées
+Midpoint, length, gradient, line equation	Milieu, longueur, pente, équation
+Centre, radius, equation, tangent	Centre, rayon, équation, tangente
+dy/dx, tangent, area, Cartesian equation	dy/dx, tangente, aire, forme cartésienne
+Parallel, perpendicular, which shape it is	Parallèles, perpendiculaires, la figure
+Sequences	Suites
+Series, sums, binomial expansion	Séries, sommes, binôme
+(a+bx)^n in rising powers, where valid	(a+bx)^n par puissances, où c'est valable
+One term, or the unknown in the bracket	Un terme, ou l'inconnue entre parenthèses
+nth term and sum, with a and d	n-ième terme et somme, avec a et d
+nth term, sum, sum to infinity, with a and r	n-ième terme, sommes, avec a et r
+u(n+1)=pu(n)+q: find p and q, the limit	u(n+1)=pu(n)+q : p, q, la limite
+Terms with k in them: find k	Des termes avec k : trouver k
+u(n+1) with k in it: find k, add the terms	u(n+1) avec k : trouver k, la somme
+Trigonometry	Trigonométrie
+Triangles, sectors, trig equations	Triangles, secteurs, équations trig.
+Every angle in the range, in any unit	Tous les angles de l'intervalle
+a sin x + b cos x as one sine or cosine	a sin x + b cos x en un seul sinus
+Missing sides, angles and the area	Côtés, angles et aire manquants
+Arc length, area of a sector or segment	Longueur d'arc, aire d'un secteur
+Tides, wheels, daylight: a sine model	Marées, roues, jour : modèle en sinus
+Exponentials, Logs	Exp., logarithmes
+Growth, decay, equations with logs	Croissance, décroissance, logarithmes
+Solve it with the laws of logs	Résoudre avec les règles des log
+Write a log with the letters given	Écrire un log avec les lettres données
+Growth, decay: constants, values, times	Constantes, valeurs, durées
+Put values in, solve for the one missing	Remplacer, trouver celle qui manque
+Differentiation	Dérivation
+Gradients, tangents, turning points, rates	Pentes, tangentes, extremums, taux
+Turning points, maximum or minimum	Extremums, maximum ou minimum
+The line that touches, or is perpendicular	La droite qui touche, ou à angle droit
+The largest area or volume, the least cost	La plus grande aire, le moindre coût
+dV/dt from dr/dt: the chain rule	dV/dt par dr/dt : dérivée composée
+Areas, methods, differential equations	Aires, méthodes, équations diff.
+Area between a curve and a line or the axis	Aire entre une courbe et une droite
+Integrate with a letter u for part of it	Intégrer en posant u pour une partie
+Integrate a product: x sin x, x ln x	Intégrer un produit : x sin x, x ln x
+A new integral from the values given	Une autre intégrale par celles données
+Separate the variables, find the constant	Séparer les variables, la constante
+Roots by iteration, the trapezium rule	Racines par itération, trapèzes
+Show a root lies between, then iterate	Encadrer une racine, puis itérer
+Closer to a root, one step at a time	Plus près d'une racine, pas à pas
+Estimate an area from strips	Estimer une aire par des bandes
+How far an estimate is from the true value	L'écart entre estimation et vraie valeur
+Position vectors, lengths, shapes	Vecteurs position, longueurs, figures
+AB, its length, the angle, a unit vector	AB, sa longueur, l'angle, unitaire
+A point that divides a line in a ratio	Un point qui partage un segment
+Averages, spread, outliers, correlation	Moyennes, dispersion, corrélation
+Averages, spread, outliers, comparing	Moyennes, dispersion, valeurs aberrantes
+Heights and widths of bars, frequencies	Hauteurs, largeurs, effectifs
+A curve over a histogram	Une courbe sur un histogramme
+What AQA's data on cars says	Ce que disent les données AQA (voitures)
+The line of best fit, y = a + bx	La droite d'ajustement, y = a + bx
+Venn diagrams, tables, given that	Diagrammes de Venn, tableaux, sachant
+P(A and B), P(A or B), P(A given B)	P(A et B), P(A ou B), P(A sachant B)
+Probabilities from a two-way table	Probabilités d'un tableau croisé
+Three sets: fill the diagram, read it	Trois ensembles : remplir, lire
+Fill the diagram, find the missing values	Remplir le diagramme, ce qui manque
+Two or more picked, without replacement	Deux tirages ou plus, sans remise
+Two things, each normal: both happen	Deux lois normales : les deux à la fois
+The chance doesn't change with x	La probabilité ne dépend pas de x
+What is expected to be won or lost	Ce qu'on peut espérer gagner ou perdre
+A table of x and P(X=x): E(X), Var(X)	Tableau de x et P(X=x) : E(X), Var(X)
+Distributions	Lois
+Binomial and normal	Binomiale et normale
+P(X=x), at most, at least, mean, variance	P(X=x), au plus, au moins, espérance
+P(a<X<b), or find x, the mean or the SD	P(a<X<b), ou x, moyenne, écart-type
+A binomial worked out with the normal	Une binomiale par la loi normale
+Hypothesis Tests	Tests d'hypothèse
+H0, H1, critical region, conclusion	H0, H1, région critique, conclusion
+Has the proportion changed? And why	La proportion a-t-elle changé ?
+Has the mean changed? And why	La moyenne a-t-elle changé ?
+Is there correlation? And why	Y a-t-il une corrélation ?
+suvat, graphs, projectiles, calculus	suvat, graphes, projectiles, dérivées
+s, u, v, a, t: any three give the others	s, u, v, a, t : trois donnent les autres
+Distance and acceleration from the graph	Distance et accélération par le graphe
+Speeds up, steady, slows down	Accélère, constant, ralentit
+s, v, a as formulae in t: from one to another	s, v, a en fonction de t : l'un par l'autre
+Position, velocity, force with i and j	Position, vitesse, force avec i et j
+Range, height, time and speed of a throw	Portée, hauteur, durée, vitesse d'un jet
+F=ma, friction, pulleys, moments	F=ma, frottement, poulies, moments
+Add the forces, then F=ma	Additionner les forces, puis F=ma
+Weight, reaction, friction, acceleration	Poids, réaction, frottement, accélération
+Tension, acceleration of two things joined	Tension, accélération de deux corps liés
+The tension in each string	La tension de chaque fil
+A beam on supports: reactions, distances	Poutre sur appuis : réactions, distances
+A ladder on a wall: friction and reactions	Échelle au mur : frottement, réactions
+What to write for: state an assumption	Que répondre : donner une hypothèse
+a+bi, Argand diagrams, roots	a+bi, plan complexe, racines
+Add, multiply, divide, modulus, argument	Additionner, multiplier, module, argument
+Solve z^n = w, or a polynomial	Résoudre z^n = w, ou un polynôme
+The roots as corners of a polygon	Les racines, sommets d'un polygone
+Draw a locus, greatest and least |z| and arg	Tracer un lieu, |z| et arg extrêmes
+cos 5x in powers of cos x, and back	cos 5x en puissances de cos x, et retour
+Sum a series of sines or cosines	Somme d'une série de sinus ou cosinus
+What w = f(z) does to a line or circle	L'effet de w = f(z) sur droite ou cercle
+Inverse, transformations, eigenvalues	Inverse, transformations, valeurs propres
+Multiply, determinant, inverse, solve	Produit, déterminant, inverse, résoudre
+Matrix of a rotation, reflection, stretch	Matrice d'une rotation, symétrie
+Three equations: one point, a line, or none	Trois équations : point, droite ou rien
+Factorise it by rows and columns	Factoriser par lignes et colonnes
+Eigenvectors, powers of a matrix	Vecteurs propres, puissances
+A matrix fits its own equation	Une matrice vérifie son équation
+3D Vectors	Vecteurs 3D
+Lines, planes, distances, angles	Droites, plans, distances, angles
+Where they meet, the angle, the distance	Intersection, angle, distance
+Normal to two vectors, area, volume	Normal à deux vecteurs, aire, volume
+The angles a vector makes with the axes	Les angles d'un vecteur avec les axes
+Prove for every whole number n	Démontrer pour tout entier n
+Prove the formula for a sum	Démontrer la formule d'une somme
+Prove it is divisible by a number	Démontrer la divisibilité
+Prove the formula for a power of a matrix	La formule d'une puissance de matrice
+Prove the formula for a sequence	Démontrer la formule d'une suite
+Prove the formula for the nth derivative	La formule de la dérivée n-ième
+Algebra, Series	Algèbre, séries
+Roots, sums, Maclaurin, limits	Racines, sommes, Maclaurin, limites
+Sums and products of roots, new equations	Sommes et produits de racines
+Standard sums, the method of differences	Sommes connues, méthode des différences
+The series of f(x) in powers of x	La série de f(x) en puissances de x
+The series of f(x) in powers of x-a	La série de f(x) en puissances de x-a
+The limit of a fraction that gives 0/0	La limite d'une fraction 0/0
+Solve it with a fraction or a modulus	La résoudre avec fraction ou module
+The nth derivative of a product	La dérivée n-ième d'un produit
+Curves	Courbes
+Asymptotes, conics, polar curves	Asymptotes, coniques, courbes polaires
+Asymptotes, turning points, the range	Asymptotes, extremums, image
+Ellipse, hyperbola, parabola: draw, move	Ellipse, hyperbole, parabole : tracer
+Its equation from focus and directrix	Son équation par foyer et directrice
+Draw it, area, tangents, Cartesian form	Tracé, aire, tangentes, forme cartésienne
+Improper integrals, volumes, arc length	Intégrales impropres, volumes, arcs
+To infinity, mean value, volume turned	À l'infini, valeur moyenne, volume
+Length of a curve, area of its surface	Longueur d'une courbe, aire de surface
+Find and use a formula for I(n)	Trouver et utiliser une formule de I(n)
+Integrate or solve with t=tan(x/2)	Intégrer ou résoudre avec t=tan(x/2)
+Partial derivatives, saddle, tangent plane	Dérivées partielles, col, plan tangent
+Hyperbolic	Hyperboliques
+Solve it, with the answers as logs	La résoudre, réponses en logarithmes
+Definitions, graphs, identities, inverses	Définitions, graphes, identités
+Diff. Equations	Équations diff.
+First and second order, coupled, damping	Ordre 1 et 2, couplées, amortissement
+Integrating factor, or second order	Facteur intégrant, ou second ordre
+Two equations together: x and y in t	Deux équations liées : x et y selon t
+Light, heavy or critical damping	Amortissement faible, fort, critique
+Solve it with the substitution given	La résoudre avec le changement donné
+The solution as a series in x	La solution en série de x
+Simpson, Euler, iteration, errors	Simpson, Euler, itération, erreurs
+Estimate an area: Simpson, mid-ordinate	Estimer une aire : Simpson, points milieux
+Estimate y step by step from dy/dx	Estimer y pas à pas avec dy/dx
+Bisection, false position, secant	Dichotomie, fausse position, sécante
+How fast it converges, a better value	Vitesse de convergence, meilleure valeur
+Midpoint, trapezium, Simpson together	Point milieu, trapèzes, Simpson ensemble
+Forward and central difference	Différence avant et centrée
+Newton's and Lagrange's polynomial	Polynômes de Newton et de Lagrange
+Absolute and relative error, rounding	Erreur absolue et relative, arrondi
+Random Variables	Variables aléat.
+Poisson, uniform, exponential, pdf	Poisson, uniforme, exponentielle, pdf
+E(X), Var(X), and of aX+b	E(X), Var(X), et de aX+b
+P(X=x), at most, at least, two together	P(X=x), au plus, au moins, deux sommées
+How many tries until the first success	Nombre d'essais jusqu'au premier succès
+Any value as likely as another	Toutes les valeurs aussi probables
+The waiting time until it happens	Le temps d'attente avant l'événement
+Find k, the mean, the median, F(x)	Trouver k, espérance, médiane, F(x)
+G(t): mean and variance from it	G(t) : en tirer espérance et variance
+Several normal values added or averaged	Plusieurs valeurs normales, leur somme
+The chance that some of them do it	La probabilité que certains réussissent
+Random numbers used for a probability	Nombres aléatoires pour une probabilité
+Tests, Estimates	Tests, estimations
+Chi squared, t test, intervals	Khi-deux, test t, intervalles
+Are two things linked? A table of counts	Y a-t-il un lien ? Tableau d'effectifs
+Does the data fit the model?	Les données suivent-elles le modèle ?
+Has the mean or median changed?	Moyenne ou médiane a-t-elle changé ?
+Between which values the mean lies	Entre quelles valeurs est la moyenne
+Critical region, both errors, power	Région critique, deux erreurs, puissance
+Do two groups have the same mean?	Deux groupes ont-ils la même moyenne ?
+Has the spread changed? Are two the same?	La dispersion a-t-elle changé ?
+Compare two groups by their ranks	Comparer deux groupes par les rangs
+Do two rankings agree?	Deux classements s'accordent-ils ?
+r and the line from the data	r et la droite par les données
+The line and residuals from Sxx, Sxy, Syy	Droite et résidus par Sxx, Sxy, Syy
+Use the line: is the estimate reliable?	L'estimation est-elle fiable ?
+Is it unbiased? Which one is better?	Est-il sans biais ? Lequel est meilleur ?
+What to write for: explain, comment	Que répondre : expliquer, commenter
+Momentum, Energy	Chocs, énergie
+Collisions, impulse, work, power	Chocs, impulsion, travail, puissance
+Speeds after they hit, e, energy lost	Vitesses après le choc, e, énergie perdue
+Will they collide again?	Y aura-t-il un autre choc ?
+Speed and direction after a wall or floor	Vitesse et direction après un mur
+Two spheres that hit at an angle	Deux sphères qui se heurtent de biais
+Force x time = change of momentum	Force x temps = variation
+Work done, kinetic and potential energy	Travail, énergie cinétique et potentielle
+Power, driving force, greatest speed	Puissance, force motrice, vitesse max.
+Two blocks joined, by energy	Deux blocs liés, par l'énergie
+Hooke's law, the energy in a spring	Loi de Hooke, énergie d'un ressort
+Check or find a formula by M, L, T	Vérifier une formule par M, L, T
+Circles, SHM	Cercles, MHS
+Circular motion, oscillations	Mouvement circulaire, oscillations
+Conical pendulum, bends, a turning disc	Pendule conique, virages, disque
+Will it go all the way round? Tension	Fait-il le tour complet ? Tension
+Period, amplitude, speed, time	Période, amplitude, vitesse, temps
+Centre of mass, toppling, rods	Centre de masse, basculement, tiges
+A lamina or solid made of parts	Plaque ou solide en plusieurs parties
+Of a region under a curve, by integration	D'une région sous une courbe
+Which happens first on a slope	Ce qui arrive d'abord sur une pente
+Three forces that balance	Trois forces en équilibre
+One force and a turning effect instead	Une force et un couple à la place
+Friction at the wall and at the ground	Frottement au mur et au sol
+A rod on a peg, or fixed at a hinge	Tige sur une cheville ou une charnière
+More Motion	Mouvement (suite)
+Projectiles, vectors, variable force	Projectiles, vecteurs, force variable
+Thrown up or down a slope	Lancé en haut ou en bas d'une pente
+y in terms of x, what can be reached	y selon x, ce qu'on peut atteindre
+Differentiate and integrate i, j, k	Dériver et intégrer i, j, k
+Resistance that depends on speed, or x	Résistance selon la vitesse, ou x
+Where and when they meet	Où et quand ils se rencontrent
+What to write for: explain, improve	Que répondre : expliquer, améliorer
+Discrete, Numbers	Discret, nombres
+Networks, groups, congruences, counting	Réseaux, groupes, congruences
+Networks, critical path, games, simplex	Réseaux, chemin critique, jeux, simplexe
+Cayley tables, subgroups, order	Tables de Cayley, sous-groupes, ordre
+Is it associative? Identity, inverses	Est-ce associatif ? Neutre, inverses
+Solve ax = b (mod n)	Résoudre ax = b (mod n)
+The HCF, and ax + by = HCF	Le PGCD, et ax + by = PGCD
+The remainder or last digit of a power	Reste ou dernier chiffre d'une puissance
+Tests for 3, 9, 11, missing digits	Critères pour 3, 9, 11, chiffres manquants
+Change a number to another base	Changer un nombre de base
+Arrangements, choices, codes	Arrangements, choix, codes
+The formula for u(n) from u(n+1)	La formule de u(n) par u(n+1)
+What to know, topic by topic	L'essentiel, thème par thème
+Motion, Speed	Mouvement
+Equilibrium	Équilibre
 TeX Typing	Saisie TeX
 TeX Typing (Experimental)	Saisie TeX (expérimental)
 Typed maths looks like print.	Les formules sont imprimées.

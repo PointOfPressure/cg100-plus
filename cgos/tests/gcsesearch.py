@@ -3,6 +3,7 @@
 not a suite; gcseboardtest holds its numbers (docs/reports/REPORT-gcse-all.md).
     tests/gcsesearch.py [-v] [--board N] [--sim SIM]        -v: each word that is not there, and what is"""
 import os, re, subprocess, sys
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 arg = lambda n, d: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else d
@@ -14,7 +15,7 @@ def rows(words):
     keys = ['HOME', 'CATALOG'] + ['DOT' if c == ' ' else LETTER[c] for c in re.sub('[^A-Z ]', '', words.upper())]
     log = subprocess.run([SIM] + keys, capture_output=True, timeout=120, env=e).stderr.decode('latin-1')
     d = re.findall(r'^TEXT (-?\d+) (-?\d+) (.*)$', log[log.rfind('KEY '):], re.M)
-    return [t for x, y, t in sorted(d, key=lambda q: int(q[1])) if x in ('44', '67') and int(y) >= 72]
+    return [t for x, y, t in sorted(d, key=lambda q: int(q[1])) if int(x) in SL.XS and int(y) >= SL.Y0]
 L = []
 for l in open(HERE + '/gcsesearch_words.txt', encoding='utf8'):
     if l[0] == '#' or not l.strip(): continue

@@ -494,7 +494,7 @@ def screens():
     d_ = store()
     s_, _ = keys(CAS, d_)
     check('HOME: the search finds CAS, though the icon is off', 'CAS' in s_[-1], s_[-1])
-    first = next((i for i, l in enumerate(re.findall(r'^TEXT \d+ (?:72|97|122|147|172) (.*)$', s_[-1], re.M)) if re.match(r'CAS\b', l)), 9)
+    first = next((i for i, l in enumerate(re.findall(r'^TEXT \d+ (?:57|82|107|132|157|182) (.*)$', s_[-1], re.M)) if re.match(r'CAS\b', l)), 9)
     check('... first', first == 0, s_[-1])
     for w in ('EIGENVALUES', 'EIGENVECTORS', 'SYSTEM', 'COMPUTER', 'MATRIX', 'INTEGRAL', 'DIFFERENTIATE', 'SIMPLIFY'):      # (what has a screen of its own opens that, whatever subjects are on)
         for more in ({}, {'SIM_BOARD': '2'}):

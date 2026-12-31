@@ -23,7 +23,8 @@ def many(jobs):
     with ThreadPoolExecutor(8) as ex: return list(ex.map(lambda a: run(a[0], **a[1]), jobs))
 
 # the cells after L, in their order, and what opens each
-CELLS = [('7', 'Biology'), ('8', 'Chemistry'), ('9', 'Physics'), ('4', 'Comp Science'), ('5', 'GCSE Maths'), ('6', 'CAS'), ('MUL', 'Link')]
+# (V210FINDIT: Maths has an icon, the first of ours)
+CELLS = [('7', 'Maths'), ('8', 'Biology'), ('9', 'Chemistry'), ('4', 'Physics'), ('5', 'Comp Science'), ('6', 'GCSE Maths'), ('MUL', 'CAS'), ('DIV', 'Link')]
 # (LEFT from Calculate is Link, the last cell)
 by_key = many([('ALPHA ' + k, {}) for k, _ in CELLS])
 by_ok = many([('LEFT ' * (len(CELLS) - i) + 'OK', {}) for i in range(len(CELLS))])
@@ -41,11 +42,11 @@ check('... and the key after it is itself again', run('ALPHA PLUS 7')[1] == plai
 check('ALPHA ALPHA 7: ALPHA is off again', run('ALPHA ALPHA 7')[1] == plain[0][1])
 check('ALPHA and an arrow: the arrow', run('ALPHA RIGHT')[1] == run('RIGHT')[1])
 check('Question on HOME: the letters stay with their cells', run('ALPHA 7', SIM_HOMEQ=1)[1] == by_key[0][1])
-check('fewer subjects: the letters close up', run('ALPHA 7', SIM_SUBJ='maths,physics')[1] == by_key[2][1])
-check('no CAS on HOME: Link is R', run('ALPHA 6', SIM_CASHOME=0)[1] == by_key[6][1])
+check('fewer subjects: the letters close up', run('ALPHA 8', SIM_SUBJ='maths,physics')[1] == by_key[3][1])
+check('no CAS on HOME: Link is S', run('ALPHA MUL', SIM_CASHOME=0)[1] == by_key[7][1])
 check('with + off nothing of it', run('ALPHA 7', SIM_VANILLA=1)[1] == run('SHIFT 7', SIM_VANILLA=1)[1] or run('ALPHA 7', SIM_VANILLA=1)[1] != by_key[0][1])
 
-# the badges: seven, all different, white on black and black on white in the lit cell
+# the badges: all different, white on black and black on white in the lit cell
 def badges(img):
     """black boxes of 12 x 13 with cut corners, found by their left and right edges: {(x, y): letter pixels}"""
     px = lambda x, y: img[3 * (W * y + x):3 * (W * y + x) + 3]
@@ -56,8 +57,8 @@ def badges(img):
                 o[x, y] = ''.join('.' if px(x + 2 + i, y + 2 + r) == b'\0\0\0' else '#' for r in range(9) for i in range(7))
     return o
 b = badges(off[1])
-check('HOME\'s last page: a badge on every cell but the lit one, all different', len(b) == 11 and len(set(b.values())) == 11, (len(b), sorted(b)))
-check('an E-CON5 badge (L) stands where Casio\'s is, and ours in line with it', len({y for x, y in b}) == 3 and len({x for x, y in b}) == 4, sorted(b))
+check('HOME\'s last page: a badge on every cell but the lit one, all different', len(b) == 8 and len(set(b.values())) == 8, (len(b), sorted(b)))
+check('an E-CON5 badge (L) stands where Casio\'s is, and ours in line with it', len({y for x, y in b}) == 2 and len({x for x, y in b}) == 4, sorted(b))
 
 #--- the CAS switch
 find = lambda w: 'CATALOG ' + ' '.join('DOT' if c == ' ' else LET[c] for c in w)

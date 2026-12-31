@@ -1409,6 +1409,7 @@ static expr_t *question(expr_t const *q, char const **verb)
         if(!letter(c) && !(c >= '0' && c <= '9')) break;
         name[n++] = (char)(c >= 'A' && c <= 'Z' ? c + 32 : c);
     }
+    name[n] = 0;                            /* ("FMin(" is compared with its bracket) */
     args_t p[8];
     expr_t *e = NULL;
     if(n > 2 && name[n - 1] == '(') {

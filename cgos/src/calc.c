@@ -1120,7 +1120,7 @@ static void offer_rows_copy(void)
         size_t bytes = (size_t)DWIDTH * DHEIGHT * sizeof *clip_shot;
         clip_shot = malloc(bytes);
         if(clip_shot) { memcpy(clip_shot, gint_vram, bytes); os_mod_unpatch(clip_shot); }
-        int p = popup_list("Clipboard", it, m, first, clip_shot_behind);
+        int p = popup_list_own("Clipboard", it, m, first, clip_shot_behind);
         if(p >= 0) {
             expr_t *e = m2_new(NULL, 0, false);
             if(e) {
@@ -3674,7 +3674,9 @@ os_next_t calc_run(void)
             if(cas_on) { if(PART_READY(casapp, draw_behind)) { undo_note(&cur, 3); cas_menu(&cur, true, draw_behind); } continue; }
             catalog_behind = draw_behind;
             bool was_fresh = ans_fresh && m2_empty(line);
+            catalog_home_calc_here = true;
             catalog_search(&cur);
+            catalog_home_calc_here = false;
             if(catalog_go_home) { mod = MOD_NONE; hist_save(); return GO_HOME; }       /* PFIX4: a screen opened by the search */
             hist_postfix_ans(was_fresh);
             continue;
@@ -3706,7 +3708,11 @@ os_next_t calc_run(void)
             if(k == K_CATALOG) {
                 bool was_fresh = ans_fresh && m2_empty(line);
                 catalog_behind = draw_behind;
+                catalog_go_home = false;
+                catalog_home_calc_here = true;          /* V210FINDIT: CATALOG again is the search */
                 catalog_run(&cur, 0);
+                catalog_home_calc_here = false;
+                if(catalog_go_home) { mod = MOD_NONE; hist_save(); return GO_HOME; }
                 hist_postfix_ans(was_fresh);            /* HIST1: Ans in front of x! */
             }
             continue;

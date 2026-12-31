@@ -132,14 +132,14 @@ static void menus(void)
         popitem_t it[MN_COUNT + 1];
         for(int i = 0; i < MN_COUNT; i++) it[i] = (popitem_t){ cw_menus[i], NULL, POP_CHEVRON };
         it[MN_COUNT] = (popitem_t){ "All Commands", NULL, POP_CHEVRON };
-        int m = popup_list("CAS", it, MN_COUNT + 1, at, behind);
+        int m = popup_list_own("CAS", it, MN_COUNT + 1, at, behind);
         if(m < 0) return;
         at = m;
         if(m == MN_COUNT) { if(commands()) return; continue; }
         popitem_t in[24];
         int id[24], n = 0;
         for(int i = 0; i < cw_nitems && n < 24; i++) if(cw_items[i].menu == m) { id[n] = i; in[n++] = (popitem_t){ cw_items[i].label, NULL, 0 }; }
-        int c = popup_list(cw_menus[m], in, n, 0, behind);
+        int c = popup_list_own(cw_menus[m], in, n, 0, behind);
         if(c < 0) { if(popup_exit_key == K_AC || popup_exit_key == K_HOME) return; continue; }
         put_item(cw_items[id[c]].put);
         return;
@@ -347,7 +347,7 @@ bool cas_letters(cursor_t *c, void (*behind_)(void))
             }
             if(!pass && (set = n)) { id[n] = -1; it[n++] = (popitem_t){ "Clear All", NULL, 0 }; }
         }
-        int r = popup_list("Variable", it, n, at, behind_);
+        int r = popup_list_own("Variable", it, n, at, behind_);
         if(r < 0) return false;
         at = r;
         int i = id[r];

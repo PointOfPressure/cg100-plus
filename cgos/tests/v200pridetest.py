@@ -167,7 +167,7 @@ for w, whole in (('binomial', 'Binomial'), ('transform', 'ransform'), ('triangle
 for w in ('bi', 'trans'):
     t = find(w)[1]
     i = [k for k, x in enumerate(t) if x in SECTION]
-    check('search: %s: its theme last, the tools over it' % w.upper(), i == [4] and t[4].lower() == w, t)
+    check('search: %s: its theme last, the tools over it' % w.upper(), i == [4, 5] and [x.lower() for x in t[4:]] == [w, w + ' dark'], t)
 
 #--- 5. saved files
 V = open(HERE + '/v102_femboy.cfg', 'rb').read()

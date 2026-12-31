@@ -1046,14 +1046,13 @@ static void headings(void)
         while(len && (D.ln[i].s[body + len - 1] == '\r' || D.ln[i].s[body + len - 1] == '#' || D.ln[i].s[body + len - 1] == ' ')) len--;
         strcpy(t[n], k == 2 ? "  " : "");
         casio(D.ln[i].s + body, len, t[n] + 2 * (k == 2), 48);
-        while(menu_w(t[n]) > 250) t[n][strlen(t[n]) - 1] = 0;
         it[n] = (popitem_t){ t[n], NULL, POP_RAW };
         if(i <= cur) sel = n;
         at[n++] = i;
     }
     if(!n) say("No headings here:", "a line that starts with #.");
     else {
-        int r = popup_list("Headings", it, n, sel, draw);
+        int r = popup_list_own("Headings", it, n, sel, draw);
         if(r >= 0) go_to(at[r]);
     }
     free(t); free(it); free(at);
@@ -1108,7 +1107,7 @@ static bool follow(void)
         i += k;
     }
     if(!n) return false;
-    int r = n > 1 ? popup_list("Links", it, n, 0, draw) : 0;
+    int r = n > 1 ? popup_list_own("Links", it, n, 0, draw) : 0;
     if(r < 0) return true;
     char name[FX_PATH + 1], p[FX_PATH + 1];
     int body;
@@ -1174,7 +1173,7 @@ static void answer_as(void)
     live_t *l = D.ln[cur].l;
     int sel = 0;
     for(int i = 0; i < N; i++) { it[i] = (popitem_t){ how[i].t, NULL, 0 }; if(how[i].as == l->as && how[i].n == l->asn) sel = i; }
-    int r = popup_list("Answer", it, N, sel, draw);
+    int r = popup_list_own("Answer", it, N, sel, draw);
     if(r < 0) return;
     uint8_t as = l->as, asn = l->asn;
     l->as = how[r].as; l->asn = how[r].n;
@@ -1227,13 +1226,12 @@ static void insert_picture(void)
         int raw;
         if(f[i].folder || f[i].cut || cudb_kind_of(f[i].name, true, &raw) < 0 || raw != RAW_PIC) continue;
         fx_shown(f[i].name, t[k], sizeof *t);
-        while(menu_w(t[k]) > 250) t[k][strlen(t[k]) - 1] = 0;
         it[k] = (popitem_t){ t[k], NULL, POP_RAW };
         f[k++] = f[i];
     }
     if(!k) say("No pictures in My files", "(.png, .jpg or .bmp).");
     else {
-        int r = popup_list("Picture", it, k, 0, draw);
+        int r = popup_list_own("Picture", it, k, 0, draw);
         char s[FILE_NAME_MAX + 8];
         if(r >= 0) {
             snprintf(s, sizeof s, "![](%s)", f[r].name);
@@ -1247,14 +1245,14 @@ static void insert(void)
 {
     if(D.cas && os_extras && PART_THERE(casapp)) {        /* V210CAS: a CAS page's: the sums by task first */
         static popitem_t const c[] = { { "Maths by Task", NULL, 0 }, { "Text", NULL, 0 }, { "Equation", NULL, 0 }, { "Graph", NULL, 0 }, { "Table", NULL, 0 }, { "Picture", NULL, 0 } };
-        int r = popup_list("Insert", c, 6, 0, draw);
+        int r = popup_list_own("Insert", c, 6, 0, draw);
         if(r == 0) { if(new_line("= ")) { cas_key(K_CATALOG); type_line(-1, true); } return; }
         if(r > 0) insert_kind(r == 5 ? 6 : r);
         return;
     }
     if(D.check) {
         static popitem_t const c[] = { { "Next Line", NULL, 0 }, { "Derivative", NULL, 0 }, { "Integral", NULL, 0 }, { "New Question", NULL, 0 }, { "Text", NULL, 0 }, { "Picture", NULL, 0 } };
-        int r = popup_list("Insert", c, 6, 0, draw), q = 1, body;
+        int r = popup_list_own("Insert", c, 6, 0, draw), q = 1, body;
         if(r == 3) {                        /* a heading: the lines under it are compared from there */
             char t[24];
             for(int i = 0; i < D.n; i++) {
@@ -1270,7 +1268,7 @@ static void insert(void)
         return;
     }
     static popitem_t const it[] = { { "Maths", NULL, 0 }, { "Text", NULL, 0 }, { "Equation", NULL, 0 }, { "Graph", NULL, 0 }, { "Table", NULL, 0 }, { "If", NULL, 0 }, { "Picture", NULL, 0 } };
-    insert_kind(popup_list("Insert", it, 7, 0, draw));
+    insert_kind(popup_list_own("Insert", it, 7, 0, draw));
 }
 static void insert_kind(int r)
 {
@@ -1371,7 +1369,7 @@ static void tools(void)
     }
     bool whole = popup_whole_frame;
     popup_whole_frame = true;
-    int r = popup_list("Tools", it, n, 0, draw);
+    int r = popup_list_own("Tools", it, n, 0, draw);
     popup_whole_frame = whole;
     switch(r < 0 ? -1 : id[r]) {
     case T_INSERT: insert(); break;
@@ -1657,7 +1655,7 @@ int doc_new(void (*behind)(void))
     static popitem_t const it[] = { { "Blank", NULL, 0 }, { "Example: Motion", NULL, 0 }, { "Example: Hypothesis Test", NULL, 0 }, { "Example: Titration", NULL, 0 }, { "CAS Page", NULL, 0 }, { "Check My Working", NULL, 0 } };
     static char const *const start[6] = { "", "MOTION", "HYPOTHESIS TEST", "TITRATION", "", "WORKING" };
     static char const *const text[6] = { "", suvat, test, titration, "= letters\n", "= check" };
-    int r = popup_list("New Document", it, PART_THERE(check) ? 6 : 5, 0, behind);
+    int r = popup_list_own("New Document", it, PART_THERE(check) ? 6 : 5, 0, behind);
     return r < 0 ? 0 : make(start[r], text[r], behind);
 }
 int doc_new_cas(void (*behind)(void)) { return make("", "= letters\n", behind); }
@@ -1679,11 +1677,10 @@ void doc_add(expr_t const *e, void (*behind)(void))
         if(f[i].folder || f[i].cut || cudb_kind_of(f[i].name, true, &raw) != CT_SHEET) continue;
         fx_shown(f[i].name, t[k - 1], sizeof *t);
         if((l = (int)strlen(t[k - 1])) > 3) t[k - 1][l - 3] = 0;
-        while(menu_w(t[k - 1]) > 250) t[k - 1][strlen(t[k - 1]) - 1] = 0;
         it[k] = (popitem_t){ t[k - 1], NULL, POP_RAW };
         f[k++ - 1] = f[i];
     }
-    int r = f && it && t ? popup_list("Copy to Document", it, k, k > 1, behind) : -1;
+    int r = f && it && t ? popup_list_own("Copy to Document", it, k, k > 1, behind) : -1;
     char *b = NULL;
     int size = 0;
     bool ok = r >= 0, said = false;

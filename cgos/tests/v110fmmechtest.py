@@ -9,6 +9,7 @@ question and the calculator types it.    tests/v110fmmechtest.py [-v]           
 4. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import searchlist as SL
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -280,7 +281,7 @@ WORDS = [
     ("tractor", "Connected Particles"),      # (V110MATHS2: AQA A-level: a tractor pulls a trailer; Power is the next row)
 ]
 ALEVEL = ["moments","projectile","pulley","friction","slope","connected particles","velocity","acceleration","uniform rod","resultant force","suvat","vectors","equilibrium","straight line"]
-rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in (44, 67, 73) and y >= 72]
+rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in SL.XS and y >= SL.Y0]
 jobs = {}
 for n, k, w in Q: jobs[n] = (k + ' DOWN' * 110, False)
 for q in [q for q, r in WORDS] + ALEVEL:

@@ -583,7 +583,7 @@ int mytheme_edit(int from, bool copy, bool *home, void (*behind)(void))
                 int n = theme_count + theme_customs();
                 popitem_t *it = calloc(n, sizeof *it);
                 for(int i = 0; it && i < n; i++) it[i].label = theme_pal(i < theme_count ? i : TH_CUSTOM + i - theme_count)->name;
-                int c = it ? popup_list("Copy Colours From", it, n, 0, draw_edit) : -1;
+                int c = it ? popup_list_own("Copy Colours From", it, n, 0, draw_edit) : -1;
                 free(it);
                 if(c >= 0) { theme_def_of(c < theme_count ? c : TH_CUSTOM + c - theme_count, E); show_edit(); }
             }

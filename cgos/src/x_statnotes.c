@@ -834,13 +834,13 @@ void sn_comment(int ctype, int xl, int yl, int fl, void (*behind)(void))
     }
     if(ctype == 0) {
         popitem_t const it[2] = { { "Describe", NULL, 0 }, { "Remove a Value", NULL, 0 } };
-        int r = popup_list("Tools > Comment", it, 2, 0, behind);
+        int r = popup_list_own("Tools > Comment", it, 2, 0, behind);
         if(r == 0) describe(&d, o, o + 1);
         if(r == 1) remove_value(&d, o, o + 1, behind);
     }
     else if(ctype == 1) {
         popitem_t const it[2] = { { "Compare x and y", NULL, 0 }, { "Correlation", NULL, 0 } };
-        int r = popup_list("Tools > Comment", it, 2, 0, behind);
+        int r = popup_list_own("Tools > Comment", it, 2, 0, behind);
         if(r == 0) compare(&d, xl, yl, o, o + 1);
         if(r == 1) correlation(&d, -1, false);
     }
@@ -1049,7 +1049,7 @@ void sn_sampling(int col, void (*behind)(void))
     popitem_t const it[5] = { { "Simple Random", NULL, 0 }, { "Systematic", NULL, 0 },
         { "Stratified", NULL, 0 }, { "Other Methods", NULL, 0 }, { "Design", NULL, 0 } };
     reset();
-    int r = popup_list("Tools > Sampling", it, 5, 0, behind);
+    int r = popup_list_own("Tools > Sampling", it, 5, 0, behind);
     if(r == 0) simple_random(behind);
     if(r == 1) systematic(behind);
     if(r == 2) stratified(col, behind);
@@ -1070,7 +1070,7 @@ void sn_which_test(void (*behind)(void))
         { "Correlation (pmcc)", NULL, 0 } };
     reset();
     static char const *const top[3] = { "Binomial Test", "1-Sample Z Test", "Correlation (pmcc)" };
-    int r = popup_list("Tools > Which Test?", it, 3, 0, behind);
+    int r = popup_list_own("Tools > Which Test?", it, 3, 0, behind);
     if(r == 0) say(W_BIN);
     if(r == 1) { say(W_Z); say(W_ZVAR); }
     if(r == 2) { say(W_R); say(W_RDEC); say(W_RH1); say(W_RYES); say(W_RNO); }

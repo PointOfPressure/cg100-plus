@@ -60,11 +60,13 @@ POP = {'a list': BASE + ' TOOLS', 'the catalog': BASE + ' CATALOG', 'settings': 
 
 
 def panel(im):
-    """the panel's box in Light's own picture (Casio's dots): from its first to its last long black row; 331 wide at x 27 (SIM_PANEL's 384)"""
+    """the panel's box in Light's own picture (Casio's dots): from its first to its last long black row, and x and width: 331 at x 27 (SIM_PANEL's 384), or the large panel's 374 at x 5 (V210BIGSEARCH)"""
     k = (im == 0).all(2)
     run = lambda r: max(map(len, ''.join('#' if v else ' ' for v in r).split()), default=0)
-    ys = [y for y in range(24, im.shape[0]) if 300 <= run(k[y]) < 340]
-    return ys[0], ys[-1]
+    r = {y: run(k[y]) for y in range(24, im.shape[0])}
+    for least, most, x, w in ((345, 378, 5, 374), (300, 340, 27, 331)):
+        ys = [y for y in r if least <= r[y] < most]
+        if len(ys) > 1: return ys[0], ys[-1], x, w
 
 
 def shape(im, y0, y1, x0, w):
@@ -90,12 +92,11 @@ def shape(im, y0, y1, x0, w):
 
 if 'frame' in PARTS:
     L = dict(zip(POP, par(lambda k: panel(sim(POP[k], style=CASIO)), POP)))
-    L['database search'] = (53, 184)    # (a lit row behind its last rows)
+    L['database search'] = (53, 184, 27, 331)    # (a lit row behind its last rows)
     J = [(t, n, AUTO) for t in THEMES for n in POP] + [('Light', n, s) for n in POP for s in (DARKEN, MORE)]
     for (t, n, s), im in zip(J, par(lambda j: sim(POP[j[1]], j[0], j[2]), J)):
-        y0, y1 = L[n]
-        x0 = 27
-        bad, o, s = shape(im, y0, y1, x0, 331)
+        y0, y1, x0, w = L[n]
+        bad, o, s = shape(im, y0, y1, x0, w)
         dark = lum(im[y0 + 4, x0 + 20]) < lum(o)
         if n == 'a constant' and t == 'Light': bad = [b for b in bad if b not in ('sides', 'corner 3')]      # (Casio's own has a pixel less there)
         check('frame: %s: %s: one even outline, a shadow past it' % (t, n), not bad and (s == (0, 0, 0) if dark else s == o), (bad, o, s))
@@ -105,10 +106,10 @@ if 'frame' in PARTS:
         bad, o, s = shape(im, 25, 192, 113, 159)
         check('frame: %s: the dice panel' % t, not bad, (bad, o, s))
 
-def outside(y0, y1):                    # not the panel, not the status bar
+def outside(y0, y1, x0=27, w=331):                    # not the panel, not the status bar
     m = np.ones((216, 384), bool)
     m[:24] = False
-    m[max(y0 - 1, 0):y1 + 2, 26:360] = False
+    m[max(y0 - 1, 0):y1 + 2, x0 - 1:x0 + w + 2] = False
     return m
 def one_to_one(a, b):                   # {colour of a: its colour in b}, or None if one has two
     d = {}
@@ -184,8 +185,8 @@ if 'casio' in PARTS:
         a, c, v, w, x = par(lambda e: sim(k, None, **e), [dict(), dict(style=CASIO), dict(SIM_VANILLA=1), dict(SIM_VANILLA=1, style=DARKEN), dict(SIM_VANILLA=1, style=MORE)])
         check('casio: Light: %s: Automatic is Casio' % n, (a == c).all())
         check('casio: the + off: %s: always Casio\'s' % n, (v == w).all() and (v == x).all())
-        y0, y1 = panel(c)
-        check('casio: Light: %s: black dots' % n, (c[outside(y0, y1) & DOT] == 0).all())
+        y0, y1, x0, w = panel(c)
+        check('casio: Light: %s: black dots' % n, (c[outside(y0, y1, x0, w) & DOT] == 0).all())
 
 if 'fade' in PARTS:
     names = re.search(r'\[SI_MENUANIM\]\s*=\s*\{[^"]*"[^"]*",\s*"([^"]*)"', open('../src/settings.c').read()).group(1).split('\\n')

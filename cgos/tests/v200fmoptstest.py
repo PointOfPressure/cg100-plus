@@ -8,6 +8,7 @@ Further Pure, Statistics and Mechanics options) from HOME, as a student with the
 3. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import searchlist as SL
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -290,7 +291,7 @@ WORDS = [
     ("variable density", "Further: Centre of Mass, Curve"),
 ]
 ALEVEL = ["stationary point", "differential equation", "hypothesis test", "binomial expansion", "newton raphson", "trapezium rule", "sequence", "regression line", "vectors", "iteration", "integral", "parametric", "normal distribution", "moments", "proof"]
-rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in (44, 67, 73) and y >= 72]
+rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in SL.XS and y >= SL.Y0]
 jobs = {}
 for n, k, w in Q: jobs[n] = (k + ' DOWN' * 110, False)
 for q in [q for q, r in WORDS] + ALEVEL: jobs['Question ' + q] = ('0 ' + WORD(q), False)

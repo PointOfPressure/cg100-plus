@@ -69,7 +69,7 @@ for name, kw in (('Light', {}), ('Full Screen', {'SIM_FULL': '1'}), ('Dark', {'S
 _, log = sim('CATALOG')
 check('home: CATALOG on HOME opens search', any(t.startswith('Search:') for t in texts(log)), texts(log))
 _, log = sim('OK', SIM_ONBOARD='1')
-check('home: the tour\'s second page says CATALOG searches', 'CATALOG' in texts(log) and any('On HOME: search' in t for t in texts(log)), texts(log))
+check('home: the tour\'s second page says CATALOG searches', 'CATALOG' in texts(log) and any('try it now' in t for t in texts(log)), texts(log))
 
 # 2. copy -------------------------------------------------------------------------------------------------
 C = '1 9 MUL 9 MUL 9 EXE UP UP'

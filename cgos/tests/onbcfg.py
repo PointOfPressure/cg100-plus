@@ -33,6 +33,7 @@ def seen_cfg(**also):
     v[si.index('SI_REGION')] = 0            # V200COUNTRY: the United Kingdom, whatever the emulator's OS has
     more = bytearray(le[96:124])            # V200CARET: the values past the 80th (settings.c, cfg2_t)
     last = bytearray(33)                    # V210KEYS: and past the 107th, then how many (cfg3_t): only once one is chosen
+    last[si.index('SI_SEARCHES') - 107] = 3     # V210FINDIT: HOME's "[CATALOG]: Search" has gone
     for k, x in also.items():
         i = si.index(k)
         if i < 80: v[i] = x

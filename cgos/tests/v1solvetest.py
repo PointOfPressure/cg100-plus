@@ -11,6 +11,7 @@
    starts empty; a field left empty says which, with the cursor on it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -94,7 +95,7 @@ HOME_Q = ['HOME', 'CATALOG'] + word('question')
 PICK = HOME_Q + ['EXE']
 def solve(type_words, *givens):
     return PICK + word(type_words) + ['EXE'] + keys(*givens)
-rows = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and x in (44, 73) and y >= 72]
+rows = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: s[2]) if k == 'TEXT' and x in SL.XS and y >= SL.Y0]
 head = lambda r: [t for k, x, y, t in sorted(r['shown'], key=lambda s: (s[2], s[1])) if y < 120 or k == 'MATH']
 
 jobs = {}
@@ -192,7 +193,7 @@ NAMES = ['Stationary Points', 'Tangent and Normal', 'Area Between', 'Trig Equati
          'Constant Acceleration', 'Forces on a Slope, or Flat', 'Moments', 'Projectiles',
          'Variable Acceleration', 'Forces as Vectors: F=ma', 'Connected Particles: Pulley']   # (V1SOLVE2: 13 types more)
 check('types: the title', 'Question: type its words' in res['picker']['texts'], res['picker']['texts'][:2])
-check('types: the first five in order', rows(res['picker']) == NAMES[:5], rows(res['picker']))
+check('types: the first six in order', rows(res['picker']) == NAMES[:6], rows(res['picker']))
 check('types: UP wraps to the last (V110FMPURE, V110FMSTATS, V110FMMECH, V200DISC: the Further types are after these)', rows(res['picker end'])[-1:] == ['Further: Discrete, Decision'], rows(res['picker end']))
 for w, t in TYPE_WORDS:
     r = rows(res['word ' + w])

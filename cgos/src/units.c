@@ -923,7 +923,7 @@ static int pick_from(char const *title, uint16_t const *c, int n, void (*behind)
         for(int i = 0; i < n; i++)
             if(c[i] >= UNIT_TOK) unit_label(c[i], &l[i], &it[i]);
             else it[i] = (popitem_t){ hs_const_name(c[i] - CONST_AT), NULL, 0 };
-        r = popup_list(title, it, n, 0, behind);
+        r = popup_list_own(title, it, n, 0, behind);
         if(r < 0 && popup_exit_key == K_HOME) quit = true;
     }
     free(it);
@@ -1072,7 +1072,7 @@ static int pick(bool to, void (*behind)(void))
             id[n++] = 16 + k;
         }
         if(!to) { it[n] = (popitem_t){ "Constants", NULL, POP_CHEVRON }; id[n++] = 16 + NKIND; }
-        int r = popup_list(to ? "Convert to" : "Units", it, n, lit, behind), got = 0;
+        int r = popup_list_own(to ? "Convert to" : "Units", it, n, lit, behind), got = 0;
         if(r < 0) { if(popup_exit_key == K_HOME) quit = true; return 0; }
         lit = r;
         if(id[r] >= UNIT_TOK || id[r] == P_TO) return id[r];
@@ -1229,7 +1229,7 @@ void units_format(expr_t const *line, expr_t *res, value_t *val, bool *decimal, 
         ev_num_text(from_si(si, &to[i], false).d, 7, '-', l[m].value, sizeof l[m].value);
         it[m] = (popitem_t){ l[m].label, l[m].value, 0 };
     }
-    int r = popup_list("Convert to", it, m, 0, behind);
+    int r = popup_list_own("Convert to", it, m, 0, behind);
     if(r < 0) goto out;
     if(!r) { *decimal = !*decimal; put_answer(res, *val, *decimal ? 2 : 1, &now); }
     else if(r < first) {

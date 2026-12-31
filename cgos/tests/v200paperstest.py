@@ -8,6 +8,7 @@
 5. + off (SIM_VANILLA=1): HOME has no search.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('COST_SIM', '../sim/build/sim')
@@ -25,7 +26,7 @@ def frames(keys, app='os', vanilla=False):
     return out
 def rows(lead, q, **k):
     """the rows the search shows for q"""
-    return [t for x, y, t in frames(lead + ' ' + WORD(q), **k)[-1] if x in (44, 67, 73) and y >= 72]
+    return [t for x, y, t in frames(lead + ' ' + WORD(q), **k)[-1] if x in SL.XS and y >= SL.Y0]
 passed = total = 0
 def check(name, ok, info=''):
     global passed, total

@@ -31,14 +31,14 @@ Q3 simplify typed: log_3 2 6ed03954c7c56298
 d/dx template at x=1: the tangent row 1e78a45cfc21d53f
 d/dx template: Working with tangent and normal e26c1df963f1f95e
 d/dx template + off: Casio only 43f8a712fc3386ca
-search ARITH: Arithmetic Series first 859b84daec37fd07
+search ARITH: Arithmetic Series first 9c0643be0d7c5508
 search ARITH EXE: the form opens d7065cae666bfc55
-search GEOM: Geometric Series first 00f9f3c86cfc3258
+search GEOM: Geometric Series first 361fba7e560c75b3
 search SMALL EXE: Small Angles opens 3bc7295440e63301
-search TANGENT: where the screens are 866ccfac8b8e65d2
+search TANGENT: where the screens are ab4dbbc630fab76b
 search TANGENT EXE: the route d2e791e1167fa50d
-search COT: the entry c4cce775b2268d71
+search COT: the entry e34d3416a5480e02
 search COT EXE: types cot( b7a487f90a343f54
-search SEC: the entry 6c19569e6c0fd2db
-search CLOSEST: what exists 6b0f81851f73d864
-search COMPOS: compose() still first 55a602c9c5b59a62
+search SEC: the entry 1df7c1cdd293502d
+search CLOSEST: what exists 251b5306c3dedf25
+search COMPOS: compose() still first 6410708efc620429

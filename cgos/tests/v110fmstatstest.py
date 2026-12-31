@@ -9,6 +9,7 @@ with the question and the calculator types it.    tests/v110fmstatstest.py [-v] 
 Prints 'passed N of M'."""
 from said import Said
 import os, re, subprocess, sys
+import searchlist as SL
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -238,7 +239,7 @@ WORDS = [
     ("effect size", "Further: Explain"),
 ]
 ALEVEL = ["binomial distribution", "normal distribution", "hypothesis test", "critical region", "correlation", "probability", "mean", "standard deviation", "variance", "sample", "median", "test", "independent", "significance level", "histogram"]
-rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in (44, 67, 73) and y >= 72]
+rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in SL.XS and y >= SL.Y0]
 jobs = {}
 for n, k, w in Q: jobs[n] = ('HOME CATALOG ' + k + ' DOWN' * 110, False)
 for q in [q for q, r in WORDS] + ALEVEL:

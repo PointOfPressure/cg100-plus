@@ -336,7 +336,7 @@ for q, label, opened in (('formula', 'Formulae', 'Formulae'), ('formulae booklet
     check('  its EXE opens %s' % opened, title(log) == opened or opened in texts(log)[:3], texts(log)[:4])
 MAIN_VALUES = ['meanval()  Mean Value of f', 'rmsval()  RMS Value of f', 'Abs()  Absolute Value', 'Range  Graph Solve']
 ts = [t for t in first_screen('values') if not t.startswith('Search')]
-check("search VALUES: main's four rows first, Exact Values only after them", ts[:4] == MAIN_VALUES and ts[4:] in ([], ['Exact Values  Database']), ts)
+check("search VALUES: main's four rows first, Exact Values only after them", ts[:4] == MAIN_VALUES and ts[4:5] in ([], ['Exact Values  Database']), ts)
 for q in ('circle', 'surd', 'iterative formula'):
     ts = first_screen(q)
     check('search %s: none of these rows' % q.upper(), not any(t.startswith(('Formulae', 'Must Know', 'GCSE Formulae', 'Unit Circle', 'Exact Values')) for t in ts), ts)

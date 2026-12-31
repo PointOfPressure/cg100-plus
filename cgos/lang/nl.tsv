@@ -23079,6 +23079,256 @@ MEI: Booklet	MEI: boekje
 One value has no standard\ndeviation: it divides by n-1	Eén waarde heeft geen standaard-\nafwijking: er wordt door n-1 gedeeld
 Sxx = Σ%s²-n×(mean of %s)² = %s-%s×%s² = %s	Sxx = Σ%s²-n×(gemiddelde van %s)² = %s-%s×%s² = %s
 When %s = ⑥0, u = ⑥1. When %s = ⑥2, u = ⑥3.	Als %s = ⑥0, u = ⑥1. Als %s = ⑥2, u = ⑥3.
+Try one word of the question:	Probeer één woord uit de vraag:
+tangent, roots, friction, mean	tangent, roots, friction, mean
+Maths	Wiskunde
+[CATALOG]\tSearch: {try it now}	[CATALOG]\tZoeken: {probeer het}
+Prove, show that, disprove	Bewijzen, aantonen, weerleggen
+Prove it, or find a counter example	Bewijzen, of een tegenvoorbeeld vinden
+Sums of terms, no solutions, contradiction	Sommen, geen oplossing, tegenspraak
+Every line from one side to the other	Elke regel van de ene kant naar de andere
+Roots, factors, functions, graphs moved	Nulpunten, factoren, functies, grafieken
+Where a line and a curve meet	Waar een lijn en een kromme snijden
+Roots of a quadratic, cubic or quartic	Nulpunten, van graad 2 tot graad 4
+How many roots, or k for equal roots	Hoeveel oplossingen, of k voor één
+The values of k for which they meet or not	De k waarvoor ze snijden of niet
+Show a factor, find k, factorise fully	Factor aantonen, k vinden, ontbinden
+Split a fraction into A/( ) + B/( )	Splitsen in A/( ) + B/( )
+Domain, range, inverse, composite fg(x)	Domein, bereik, inverse, fg(x)
+What f(x+a), f(ax), af(x) do to the graph	Wat f(x+a), f(ax), af(x) doen
+Where a point goes when the graph moves	Waar een punt heen gaat
+Find a, b, c from points and conditions	a, b, c vinden uit punten en voorwaarden
+Coordinates	Coördinaten
+Lines, circles, parametric curves	Lijnen, cirkels, parameterkrommen
+Midpoint, length, gradient, line equation	Midden, lengte, helling, vergelijking
+Centre, radius, equation, tangent	Middelpunt, straal, vergelijking, raaklijn
+dy/dx, tangent, area, Cartesian equation	dy/dx, raaklijn, oppervlakte, cartesisch
+Parallel, perpendicular, which shape it is	Evenwijdig, loodrecht, welke figuur
+Sequences	Rijen
+Series, sums, binomial expansion	Reeksen, sommen, binomium
+(a+bx)^n in rising powers, where valid	(a+bx)^n in machten, waar het geldt
+One term, or the unknown in the bracket	Eén term, of de onbekende tussen haakjes
+nth term and sum, with a and d	n-de term en som, met a en d
+nth term, sum, sum to infinity, with a and r	n-de term, som, oneindige som, a en r
+u(n+1)=pu(n)+q: find p and q, the limit	u(n+1)=pu(n)+q: p, q en de limiet
+Terms with k in them: find k	Termen met k: vind k
+u(n+1) with k in it: find k, add the terms	u(n+1) met k: vind k, tel op
+Trigonometry	Goniometrie
+Triangles, sectors, trig equations	Driehoeken, sectoren, vergelijkingen
+Every angle in the range, in any unit	Elke hoek in het interval
+a sin x + b cos x as one sine or cosine	a sin x + b cos x als één sinus
+Missing sides, angles and the area	Zijden, hoeken en de oppervlakte
+Arc length, area of a sector or segment	Booglengte, oppervlakte van een sector
+Tides, wheels, daylight: a sine model	Getijden, wielen, daglicht: sinusmodel
+Exponentials, Logs	Exp., logaritmen
+Growth, decay, equations with logs	Groei, verval, vergelijkingen met log
+Solve it with the laws of logs	Oplossen met de rekenregels voor log
+Write a log with the letters given	Een log schrijven met de letters
+Growth, decay: constants, values, times	Constanten, waarden, tijden
+Put values in, solve for the one missing	Invullen, de ontbrekende oplossen
+Differentiation	Differentiëren
+Gradients, tangents, turning points, rates	Hellingen, raaklijnen, toppen, snelheden
+Turning points, maximum or minimum	Toppen, maximum of minimum
+The line that touches, or is perpendicular	De lijn die raakt, of loodrecht staat
+The largest area or volume, the least cost	De grootste oppervlakte, laagste kosten
+dV/dt from dr/dt: the chain rule	dV/dt uit dr/dt: de kettingregel
+Areas, methods, differential equations	Oppervlakten, methoden, diff.verg.
+Area between a curve and a line or the axis	Oppervlakte tussen kromme en lijn
+Integrate with a letter u for part of it	Integreren met u voor een deel ervan
+Integrate a product: x sin x, x ln x	Een product integreren: x sin x, x ln x
+A new integral from the values given	Een nieuwe integraal uit de waarden
+Separate the variables, find the constant	Variabelen scheiden, constante vinden
+Roots by iteration, the trapezium rule	Nulpunten door iteratie, trapeziumregel
+Show a root lies between, then iterate	Oplossing insluiten, dan itereren
+Closer to a root, one step at a time	Stap voor stap dichter bij de oplossing
+Estimate an area from strips	Een oppervlakte schatten met stroken
+How far an estimate is from the true value	Hoe ver de schatting ernaast zit
+Position vectors, lengths, shapes	Plaatsvectoren, lengten, figuren
+AB, its length, the angle, a unit vector	AB, de lengte, de hoek, eenheidsvector
+A point that divides a line in a ratio	Een punt dat een lijnstuk verdeelt
+Averages, spread, outliers, correlation	Gemiddelden, spreiding, correlatie
+Averages, spread, outliers, comparing	Gemiddelden, spreiding, uitschieters
+Heights and widths of bars, frequencies	Hoogten, breedten, frequenties
+A curve over a histogram	Een kromme over een histogram
+What AQA's data on cars says	Wat de gegevens van AQA over auto's zeggen
+The line of best fit, y = a + bx	De best passende lijn, y = a + bx
+Venn diagrams, tables, given that	Venndiagrammen, tabellen, gegeven dat
+P(A and B), P(A or B), P(A given B)	P(A en B), P(A of B), P(A gegeven B)
+Probabilities from a two-way table	Kansen uit een kruistabel
+Three sets: fill the diagram, read it	Drie verzamelingen: invullen, aflezen
+Fill the diagram, find the missing values	Diagram invullen, ontbrekende waarden
+Two or more picked, without replacement	Twee of meer trekken, zonder terugleggen
+Two things, each normal: both happen	Twee normale: allebei gebeuren
+The chance doesn't change with x	De kans verandert niet met x
+What is expected to be won or lost	Wat naar verwachting wint of verliest
+A table of x and P(X=x): E(X), Var(X)	Tabel van x en P(X=x): E(X), Var(X)
+Distributions	Verdelingen
+Binomial and normal	Binomiaal en normaal
+P(X=x), at most, at least, mean, variance	P(X=x), hoogstens, minstens, variantie
+P(a<X<b), or find x, the mean or the SD	P(a<X<b), of x, gemiddelde, afwijking
+A binomial worked out with the normal	Een binomiale met de normale benaderen
+Hypothesis Tests	Hypothesetests
+H0, H1, critical region, conclusion	H0, H1, kritiek gebied, conclusie
+Has the proportion changed? And why	Is de verhouding veranderd?
+Has the mean changed? And why	Is het gemiddelde veranderd?
+Is there correlation? And why	Is er correlatie?
+suvat, graphs, projectiles, calculus	suvat, grafieken, worpen, afgeleiden
+s, u, v, a, t: any three give the others	s, u, v, a, t: uit drie volgt de rest
+Distance and acceleration from the graph	Afstand en versnelling uit de grafiek
+Speeds up, steady, slows down	Versnelt, constant, vertraagt
+s, v, a as formulae in t: from one to another	s, v, a als formules in t
+Position, velocity, force with i and j	Plaats, snelheid, kracht met i en j
+Range, height, time and speed of a throw	Bereik, hoogte, tijd, snelheid van een worp
+F=ma, friction, pulleys, moments	F=ma, wrijving, katrollen, momenten
+Add the forces, then F=ma	Krachten optellen, dan F=ma
+Weight, reaction, friction, acceleration	Gewicht, reactie, wrijving, versnelling
+Tension, acceleration of two things joined	Spankracht, versnelling van twee lichamen
+The tension in each string	De spankracht in elk touw
+A beam on supports: reactions, distances	Balk op steunen: reacties, afstanden
+A ladder on a wall: friction and reactions	Ladder tegen de muur: wrijving, reacties
+What to write for: state an assumption	Wat te schrijven: noem een aanname
+a+bi, Argand diagrams, roots	a+bi, complexe vlak, wortels
+Add, multiply, divide, modulus, argument	Optellen, delen, modulus, argument
+Solve z^n = w, or a polynomial	z^n = w of een veelterm oplossen
+The roots as corners of a polygon	De wortels als hoeken van een veelhoek
+Draw a locus, greatest and least |z| and arg	Meetkundige plaats, |z| en arg
+cos 5x in powers of cos x, and back	cos 5x in machten van cos x, en terug
+Sum a series of sines or cosines	Som van een reeks sinussen of cosinussen
+What w = f(z) does to a line or circle	Wat w = f(z) met een lijn of cirkel doet
+Inverse, transformations, eigenvalues	Inverse, transformaties, eigenwaarden
+Multiply, determinant, inverse, solve	Product, determinant, inverse, oplossen
+Matrix of a rotation, reflection, stretch	Matrix van een draaiing of spiegeling
+Three equations: one point, a line, or none	Drie vergelijkingen: punt, lijn of niets
+Factorise it by rows and columns	Ontbinden met rijen en kolommen
+Eigenvectors, powers of a matrix	Eigenvectoren, machten van een matrix
+A matrix fits its own equation	Een matrix voldoet aan haar vergelijking
+3D Vectors	3D-vectoren
+Lines, planes, distances, angles	Lijnen, vlakken, afstanden, hoeken
+Where they meet, the angle, the distance	Waar ze snijden, de hoek, de afstand
+Normal to two vectors, area, volume	Loodrecht op twee vectoren, inhoud
+The angles a vector makes with the axes	De hoeken van een vector met de assen
+Prove for every whole number n	Bewijzen voor elk geheel getal n
+Prove the formula for a sum	De formule voor een som bewijzen
+Prove it is divisible by a number	Bewijzen dat het deelbaar is
+Prove the formula for a power of a matrix	De formule voor een macht van een matrix
+Prove the formula for a sequence	De formule voor een rij bewijzen
+Prove the formula for the nth derivative	De formule voor de n-de afgeleide
+Algebra, Series	Algebra, reeksen
+Roots, sums, Maclaurin, limits	Wortels, sommen, Maclaurin, limieten
+Sums and products of roots, new equations	Sommen en producten van wortels
+Standard sums, the method of differences	Bekende sommen, verschilmethode
+The series of f(x) in powers of x	De reeks van f(x) in machten van x
+The series of f(x) in powers of x-a	De reeks van f(x) in machten van x-a
+The limit of a fraction that gives 0/0	De limiet van een breuk die 0/0 geeft
+Solve it with a fraction or a modulus	Oplossen met een breuk of modulus
+The nth derivative of a product	De n-de afgeleide van een product
+Curves	Krommen
+Asymptotes, conics, polar curves	Asymptoten, kegelsneden, poolkrommen
+Asymptotes, turning points, the range	Asymptoten, toppen, het bereik
+Ellipse, hyperbola, parabola: draw, move	Ellips, hyperbool, parabool tekenen
+Its equation from focus and directrix	Vergelijking uit brandpunt, richtlijn
+Draw it, area, tangents, Cartesian form	Tekenen, oppervlakte, raaklijnen
+Improper integrals, volumes, arc length	Oneigenlijke integralen, inhoud, boog
+To infinity, mean value, volume turned	Tot oneindig, gemiddelde, inhoud
+Length of a curve, area of its surface	Lengte van een kromme, oppervlakte
+Find and use a formula for I(n)	Een formule voor I(n) vinden, gebruiken
+Integrate or solve with t=tan(x/2)	Integreren of oplossen met t=tan(x/2)
+Partial derivatives, saddle, tangent plane	Partiële afgeleiden, zadel, raakvlak
+Hyperbolic	Hyperbolisch
+Solve it, with the answers as logs	Oplossen, met logaritmen als antwoord
+Definitions, graphs, identities, inverses	Definities, grafieken, identiteiten
+Diff. Equations	Diff.verg.
+First and second order, coupled, damping	Orde 1 en 2, gekoppeld, demping
+Integrating factor, or second order	Integrerende factor, of tweede orde
+Two equations together: x and y in t	Twee vergelijkingen samen: x en y in t
+Light, heavy or critical damping	Lichte, zware of kritieke demping
+Solve it with the substitution given	Oplossen met de gegeven substitutie
+The solution as a series in x	De oplossing als reeks in x
+Simpson, Euler, iteration, errors	Simpson, Euler, iteratie, fouten
+Estimate an area: Simpson, mid-ordinate	Oppervlakte schatten: Simpson, midden
+Estimate y step by step from dy/dx	y stap voor stap schatten uit dy/dx
+Bisection, false position, secant	Bisectie, regula falsi, secans
+How fast it converges, a better value	Hoe snel het convergeert, beter getal
+Midpoint, trapezium, Simpson together	Midden, trapezium, Simpson samen
+Forward and central difference	Voorwaarts en centraal verschil
+Newton's and Lagrange's polynomial	Veelterm van Newton en Lagrange
+Absolute and relative error, rounding	Absolute en relatieve fout, afronden
+Random Variables	Kansvariabelen
+Poisson, uniform, exponential, pdf	Poisson, uniform, exponentieel, dichtheid
+E(X), Var(X), and of aX+b	E(X), Var(X), en van aX+b
+P(X=x), at most, at least, two together	P(X=x), hoogstens, minstens, twee samen
+How many tries until the first success	Hoeveel pogingen tot het eerste succes
+Any value as likely as another	Elke waarde even waarschijnlijk
+The waiting time until it happens	De wachttijd tot het gebeurt
+Find k, the mean, the median, F(x)	k, gemiddelde, mediaan, F(x) vinden
+G(t): mean and variance from it	G(t): gemiddelde en variantie eruit
+Several normal values added or averaged	Normale waarden opgeteld of gemiddeld
+The chance that some of them do it	De kans dat sommigen het doen
+Random numbers used for a probability	Toevalsgetallen voor een kans
+Tests, Estimates	Toetsen, schatten
+Chi squared, t test, intervals	Chi-kwadraat, t-toets, intervallen
+Are two things linked? A table of counts	Hangen ze samen? Een tabel met aantallen
+Does the data fit the model?	Passen de gegevens bij het model?
+Has the mean or median changed?	Is gemiddelde of mediaan veranderd?
+Between which values the mean lies	Tussen welke waarden het gemiddelde ligt
+Critical region, both errors, power	Kritiek gebied, beide fouten, vermogen
+Do two groups have the same mean?	Hebben twee groepen één gemiddelde?
+Has the spread changed? Are two the same?	Is de spreiding veranderd?
+Compare two groups by their ranks	Twee groepen vergelijken op rang
+Do two rankings agree?	Komen twee ranglijsten overeen?
+r and the line from the data	r en de lijn uit de gegevens
+The line and residuals from Sxx, Sxy, Syy	Lijn en residuen uit Sxx, Sxy, Syy
+Use the line: is the estimate reliable?	Is de schatting betrouwbaar?
+Is it unbiased? Which one is better?	Is hij zuiver? Welke is beter?
+What to write for: explain, comment	Wat te schrijven: leg uit, bespreek
+Momentum, Energy	Impuls, energie
+Collisions, impulse, work, power	Botsingen, stoot, arbeid, vermogen
+Speeds after they hit, e, energy lost	Snelheden na de botsing, e, energie
+Will they collide again?	Botsen ze nog een keer?
+Speed and direction after a wall or floor	Snelheid en richting na muur of vloer
+Two spheres that hit at an angle	Twee bollen die schuin botsen
+Force x time = change of momentum	Kracht x tijd = verandering van impuls
+Work done, kinetic and potential energy	Arbeid, kinetische en potentiële energie
+Power, driving force, greatest speed	Vermogen, aandrijfkracht, topsnelheid
+Two blocks joined, by energy	Twee blokken verbonden, met energie
+Hooke's law, the energy in a spring	Wet van Hooke, energie in een veer
+Check or find a formula by M, L, T	Een formule controleren met M, L, T
+Circles, SHM	Cirkels, trilling
+Circular motion, oscillations	Cirkelbeweging, trillingen
+Conical pendulum, bends, a turning disc	Conische slinger, bochten, draaischijf
+Will it go all the way round? Tension	Gaat het helemaal rond? Spankracht
+Period, amplitude, speed, time	Periode, amplitude, snelheid, tijd
+Centre of mass, toppling, rods	Zwaartepunt, omkantelen, staven
+A lamina or solid made of parts	Plaat of lichaam uit delen
+Of a region under a curve, by integration	Van een gebied onder een kromme
+Which happens first on a slope	Wat op een helling het eerst gebeurt
+Three forces that balance	Drie krachten in evenwicht
+One force and a turning effect instead	Eén kracht en een koppel in plaats ervan
+Friction at the wall and at the ground	Wrijving aan de muur en op de grond
+A rod on a peg, or fixed at a hinge	Een staaf op een pen of aan een scharnier
+More Motion	Meer beweging
+Projectiles, vectors, variable force	Worpen, vectoren, veranderlijke kracht
+Thrown up or down a slope	Een helling op of af gegooid
+y in terms of x, what can be reached	y uitgedrukt in x, wat bereikbaar is
+Differentiate and integrate i, j, k	i, j, k differentiëren en integreren
+Resistance that depends on speed, or x	Weerstand die van snelheid of x afhangt
+Where and when they meet	Waar en wanneer ze elkaar treffen
+What to write for: explain, improve	Wat te schrijven: leg uit, verbeter
+Discrete, Numbers	Discreet, getallen
+Networks, groups, congruences, counting	Netwerken, groepen, congruenties
+Networks, critical path, games, simplex	Netwerken, kritiek pad, spelen, simplex
+Cayley tables, subgroups, order	Cayleytabellen, ondergroepen, orde
+Is it associative? Identity, inverses	Associatief? Neutraal element, inversen
+Solve ax = b (mod n)	ax = b (mod n) oplossen
+The HCF, and ax + by = HCF	De GGD, en ax + by = GGD
+The remainder or last digit of a power	Rest of laatste cijfer van een macht
+Tests for 3, 9, 11, missing digits	Regels voor 3, 9, 11, ontbrekende cijfers
+Change a number to another base	Een getal in een ander grondtal
+Arrangements, choices, codes	Rangschikkingen, keuzes, codes
+The formula for u(n) from u(n+1)	De formule voor u(n) uit u(n+1)
+What to know, topic by topic	Wat je moet weten, per onderwerp
+Motion, Speed	Beweging
+Equilibrium	Evenwicht
 TeX Typing	TeX-invoer
 TeX Typing (Experimental)	TeX-invoer (experimenteel)
 Typed maths looks like print.	Formules zien er gedrukt uit.

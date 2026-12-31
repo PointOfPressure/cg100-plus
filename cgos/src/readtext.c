@@ -162,7 +162,7 @@ bool rt_choose(void (*behind)(void))
     for(int i = 0; i < RT_SIZES; i++) it[i] = (popitem_t){ names[i], NULL, POP_CHECK_ANY | (i == rt_size() ? POP_CHECK : 0) };
     bool const whole = popup_whole_frame;
     popup_whole_frame = true;
-    int const r = popup_list("Text Size:", it, RT_SIZES, rt_size(), behind);
+    int const r = popup_list_own("Text Size:", it, RT_SIZES, rt_size(), behind);
     popup_whole_frame = whole;
     return r >= 0 && set_size(r);
 }
@@ -173,7 +173,7 @@ bool rt_tools(int k, void (*behind)(void))
     popitem_t const it = rt_item();
     bool const whole = popup_whole_frame;
     popup_whole_frame = true;
-    int const r = popup_list("Tools", &it, 1, 0, behind);
+    int const r = popup_list_own("Tools", &it, 1, 0, behind);
     popup_whole_frame = whole;
     return r == 0 && rt_choose(behind);
 }

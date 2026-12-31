@@ -240,7 +240,7 @@ static int heading_pick(int scroll)         /* "Contents": the row gone to, -1 n
     if(!n) return -1;
     bool const whole = popup_whole_frame;
     popup_whole_frame = true;
-    int const p = popup_list("Contents", it, n, now, draw_note_again);
+    int const p = popup_list_own("Contents", it, n, now, draw_note_again);
     popup_whole_frame = whole;
     return p < 0 ? -1 : row[p];
 }
@@ -368,7 +368,7 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
             if(heavy > 0) it[m++] = rt_bold_item();
             bool const whole = popup_whole_frame;
             popup_whole_frame = true;
-            int r = popup_list("Tools", it, m, 0, draw_note_again);
+            int r = popup_list_own("Tools", it, m, 0, draw_note_again);
             popup_whole_frame = whole;
             if(r == heavy) { rt_bold_turn(); continue; }         /* (its letters take the room they took: nothing moves) */
             if(nt.sheet && r > 0) r++;

@@ -14,6 +14,7 @@
     tests/uxtest.py [word ...] [--update]        COST_SIM=path: another build
 """
 import io, os, re, subprocess, sys
+import searchlist as SL
 import mathsonly                 # (only the maths parts: its searches are about maths)
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('COST_SIM', '../sim/build/sim')
@@ -224,7 +225,7 @@ GONE = {'showthat': 'Show That  (Start, Target)', 'binomial': 'Binomial  Expansi
 for n in PICK:
     if not want('search finds ' + n): continue
     t = texts('AC ' + SEARCH + word(n))
-    rows = [s for x, y, s in (t or []) if x == 44]
+    rows = [s for x, y, s in (t or []) if x == SL.X]
     if n in GONE:
         check('search finds %s by its letters: its screen, not %s()' % (n, n), not any(r.startswith(n + '()') for r in rows)
               and (GONE[n] is None or GONE[n] in rows[:5]), '-> %s' % rows)

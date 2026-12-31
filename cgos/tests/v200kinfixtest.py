@@ -28,7 +28,7 @@ def check(name, ok, info=''):
 
 def run(keys, **env):
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_COUNTRY='uk', SIM_SUBJ='maths')      # (no subject's icon between Exam Mode and Link)
+    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_COUNTRY='uk', SIM_SUBJ='maths')      # (one subject's icon between E-CON5 and Link)
     e.update(env)
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=120, env=e, cwd='../sim')
     return p.stdout, p.stderr.decode('latin-1')
@@ -123,7 +123,7 @@ check('an unknown version is 02.20\'s HOME', (pic(run('LEFT', SIM_OSVER='09.00',
 
 # 4. not built yet -----------------------------------------------------------------------------------
 SOON = 'Coming in a future update.'
-for key, name, left in (('LPAR', 'Exam Mode', 3), ('RPAR', 'E-CON5', 2)):
+for key, name, left in (('LPAR', 'Exam Mode', 4), ('RPAR', 'E-CON5', 3)):        # (Maths, since V210FINDIT, and Link are after them)
     lit = ' '.join(['LEFT'] * left)
     on_it = pic(run(lit)[0])
     for how in (key, lit + ' OK', lit + ' EXE'):

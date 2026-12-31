@@ -121,7 +121,41 @@ def gcse():
     return p
 
 
-ICONS = [biology, chemistry, physics, computing, gcse]
+def maths():
+    """a curve, the area under it, the axes"""
+    p = Pic()
+    def f(x):
+        return 14 + (x - 50) * (x - 50) / 22 if x < 56 else 15.6 + (x - 56) * .55
+    for x in range(33, 63):
+        for y in range(9, 34):
+            if y > f(x) and 39 <= x <= 57:
+                p.p[y][x] = 'O'
+    for x in range(33, 64):
+        y = f(x)
+        y2 = f(x + 1)
+        for v in range(int(min(y, y2)), int(max(y, y2)) + 2):
+            if 9 <= v < 34:
+                p.p[v][x] = 'B'
+                p.p[v + 1 if v < 33 else v][x] = 'B'
+    p.rect(31, 9, 32, 37, 'N')
+    p.rect(28, 34, 65, 35, 'N')
+    return p
+
+
+def further():
+    """a matrix, two by two"""
+    p = Pic()
+    for x0, x1, s in ((29, 30, 1), (62, 63, -1)):
+        p.rect(x0, 9, x1, 37, 'N')
+        a, b = (x0, x0 + 5) if s > 0 else (x1 - 5, x1)
+        p.rect(a, 9, b, 10, 'N')
+        p.rect(a, 36, b, 37, 'N')
+    for cx, cy, c in ((40, 17, 'B'), (53, 17, 'O'), (40, 30, 'O'), (53, 30, 'B')):
+        disc(p, cx, cy, 4, c)
+    return p
+
+
+ICONS = [maths, further, biology, chemistry, physics, computing, gcse]
 
 if __name__ == '__main__':
     im = Image.new('RGB', (W * len(ICONS), 128))

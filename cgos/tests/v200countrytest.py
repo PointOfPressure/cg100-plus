@@ -229,7 +229,7 @@ else:
         o, p = got[c]
         check('emulator: a new install, the OS on %s' % c, peek(o, 'FD801428') == [WORD[c]] * 2, o[-300:])
         a = np.asarray(Image.open(p).convert('RGB')).astype(int) if os.path.exists(p) else None
-        b = pic(run('', SIM_COUNTRY=c)[0])
+        b = pic(run('', SIM_COUNTRY=c, SIM_SEARCHES='0')[0])       # (V210FINDIT: a new CG100+ says which key searches)
         # (Casio's frame starts 4 rows down on the emulator's screen; the battery and the scroll bar aside)
         n = -1 if a is None else int((np.abs(a[4:] - b[:212]).max(2) > 24)[:, 24:376].sum())
         check('emulator: its HOME is %s\'s' % c, n == 0, n)
