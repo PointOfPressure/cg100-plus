@@ -33,13 +33,6 @@ LK(normal_k, "Probabilities and values for a normal curve.", "For heights, masse
    E(8, "Known probability", "", "The one that goes with that value", "none"), E(9, "Second known value", "x", "To find both mean and SD", "none"),
    R(10, "Second known side", "", "Below or above that value"), E(11, "Second probability", "", "The one that goes with it", "none"), ROW_ACC(12))
 
-LK(bdist_k, "Probabilities for a number of successes in n goes.", "For X~B(n,p): exactly, at most, at least.", "A fair coin is thrown 10 times. P(at least 7 heads)?",
-   E(0, "Number of trials", "n", "Empty: found from mean and variance", "found"), E(1, "Probability of success", "p", "Of one go. Empty: found", "found"),
-   R(3, "Exactly", "X=", "P(X equals this)"), R(4, "At most", "X" "\x10", "This or fewer"), R(5, "Fewer than", "X<", "Below this"),
-   R(6, "At least", "X" "\x12", "This or more"), R(7, "More than", "X>", "Above this"), R(9, "Between: from", "a", "Includes this one"), R(10, "Between: to", "b", "Includes this one"),
-   M(11, "Mean given", "", "To find n or p"), M(12, "Variance given", "", "To find n or p. For SD 1.5 type 1.5" SQ),
-   M(13, "Same on each of", "", "The same result on this many days"), ROW_ACC(14))
-
 LK(corr_k, "Tests whether two things are correlated.", "For test the correlation coefficient r.", "r=0.62 for 10 pairs. Is there positive correlation at 5%?",
    R(0, "Correlation coefficient", "r", "PMCC, between -1 and 1"), R(1, "Number of pairs", "n", "Empty: the critical value is given"),
    R(2, "Alternative hypothesis", "", "Negative, positive or any correlation"), LEVEL(3), E(4, "Critical value", "", "Empty: from n", "from n"))
@@ -60,13 +53,6 @@ LK(venn3_k, "Two or three sets, and how many in each part.", "For Venn diagrams 
    E(9, "In none", "", "Give this or the total", "found"), E(10, "Total", "", "Empty: 1, for probabilities", "1"),
    M(11, "Independence: first event", "", "The first of the two events it names"), M(12, "Independence: second event", "", "The other event it names"))
 
-LK(data_k, "Mean, SD and outliers, and comparing two groups.", "For statistics from a list or from sums.", "Data 2,4,4,5,7: find the mean and SD.",
-   R(0, "Values", "", "Commas between. Or give sums below"), E(1, "How often each", "f", "In the same order. Empty: once", "once each"),
-   R(2, "Number of values", "n", "When there is no list"), R(3, "Sum of x", "\xe5\x51x", "As the question gives it"), R(4, "Sum of x squared", "\xe5\x51x" SQ, "As the question gives it"),
-   R(5, "Sum of squared differences", "Sxx", "\xe5\x51(x-\xc2)" SQ), E(6, "Mean", "", "Empty: found", "found"), E(7, "Standard deviation", "", "Empty: found", "found"),
-   R(8, "Outlier rule", "", "The one the question gives"), E(9, "Lower quartile", "Q1", "If it is given", "from data"), E(10, "Median", "Q2", "If it is given", "from data"),
-   E(11, "Upper quartile", "Q3", "If it is given", "from data"), R(12, "Other group's mean", "", "To compare two groups"), R(13, "Other group's SD", "", "To compare two groups"))
-
 LK(form_k, "A model given as a formula with a letter to find.", "For find k, a value later, or a rate.", "T=20+60e^(-kt), T=50 when t=5. Find k.",
    R(0, "Formula", "", "As printed, with its letter k"), R(1, "Known time", "t", "A time and the value then"), R(2, "Value at that time", "", "To find the letter"),
    E(3, "Second time", "", "Only with two letters to find", "if given"), R(4, "Value then", "", "At the second time"), R(5, "Find value at time", "t", "Empty: not asked"),
@@ -79,8 +65,8 @@ fv_look_t const *lk_stat(int t)
 {
     if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
-    case XS_BTEST: return &btest_k; case XS_NTEST: return &ntest_k; case XS_COND: return &cond_k; case XS_NORMAL: return &normal_k; case XS_BDIST: return &bdist_k;
-    case XS_CORR: return &corr_k; case XS_P3TABLE: return &ptab_k; case XS_P3PICK: return &pick_k; case XS_P3VENN: return &venn3_k; case XS_P3DATA: return &data_k;
+    case XS_BTEST: return &btest_k; case XS_NTEST: return &ntest_k; case XS_COND: return &cond_k; case XS_NORMAL: return &normal_k;
+    case XS_CORR: return &corr_k; case XS_P3TABLE: return &ptab_k; case XS_P3PICK: return &pick_k; case XS_P3VENN: return &venn3_k;
     case XS_P3MODEL: return &form_k; case XS_P3LDS: return &lds_k;
     }
     return NULL;
