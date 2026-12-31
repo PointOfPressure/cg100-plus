@@ -4,6 +4,7 @@ that it is CATALOG's search, its setting, older settings files, and HOME's top b
 
     tests/v210searchicontest.py [-v]"""
 import scratch
+import onbcfg
 import os, re, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -102,9 +103,9 @@ if len(b) == 168:
         open(os.path.join(d, 'CG100P.CFG'), 'wb').write(summed(b))
         return d
     check('... with the icon off', Run(AT, SIM_STORE=store(b)).img == gone.img)
-    n = b[160]
+    n = onbcfg.settings().index('SI_SEARCHHOME') - 107        # (its place in the block: a file from before it has n values there)
     for searches in (0, 2, 3):
-        o = bytearray(b); o[128 + n - 2] = searches; o[128 + n - 1] = 0; o[160] = n - 1
+        o = bytearray(b); o[128 + n - 1] = searches; o[128 + n:160] = bytes(32 - n); o[160] = n
         check('a file from before it, %d searches: the icon, no hint' % searches, Run(AT, SIM_STORE=store(o)).img == Run(AT).img)
 
 # 7. the top bar says HOME, nothing else
