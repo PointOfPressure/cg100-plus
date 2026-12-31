@@ -1239,6 +1239,7 @@ static cgrow_t const cg_all[] = {
     { "TeX Typing (Experimental)", PG_CG, CK_TOG, SI_TEXTYPE, 0, NULL },     /* V210TEXIN (readtext.h, rt_typing) */
     { "Notes on HOME", PG_CG, CK_TOG, SI_NOTESHOME, 0, NULL },           /* V210NOTES (home.c): only with notes on the calculator */
     { "TOOLS Hints", PG_CG, CK_LIST, SI_TOOLHINT, 0, NULL },             /* V210HINT */
+    { "Search on HOME", PG_CG, CK_LIST, SI_SEARCHHOME, 0, NULL },        /* V210SEARCHICON (home.c) */
     { "Level", PG_CG, CK_LIST, SI_LEVEL, 0, NULL },
     { NULL, PG_CG, CK_LINE, 0, 0, NULL },        /* what Advanced adds (advanced.c): only when it adds something */
 };

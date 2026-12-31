@@ -363,17 +363,17 @@ check('7. circles: a group\'s name without the board\'s letter', 'Sequences and 
 disc = [[x.crop((9, y, 33, y + 22)).tobytes() for y in (49, 73)] for x in i]
 check('7. circles: 1 and 2 in front of the rows, only with Menu Numbers', disc[0][0] != disc[1][0] and disc[0][1] != disc[1][1] and disc[0][0] != disc[0][1])
 
-#--- 8. HOME's icon: the last one (here the first of a row of its own, so HOME is a row further down), only with notes and while its setting is On; no other icon is anywhere else because of it
+#--- 8. HOME's icon: the last one, only with notes and while its setting is On; no other icon is anywhere else because of it
 def names(r): return [t for t in r.text if t in ('Notes', 'Link', 'E-CON5', 'Physics', 'HOME', 'System')]
 none, S = {'SIM_NOTES': '/nowhere'}, 'CATALOG ' + T('notes on home')
 r = many([('os', 'LEFT', M), ('os', 'LEFT', {**M, **none}), ('os', 'LEFT', {**M, 'SIM_NOTESHOME': '0'}), ('os', 'LEFT LEFT', M), ('os', 'LEFT', {**M, 'SIM_VANILLA': '1'}), ('os', 'LEFT', {**M, **none, 'SIM_VANILLA': '1'}),
           ('os', 'RIGHT', M), ('os', 'RIGHT', {**M, **none}), ('os', 'LEFT', {'SIM_SUBJ': 'chemistry'}),
-          ('os', 'LEFT LEFT', {**M, 'SIM_HOMEQ': '0'}), ('os', 'LEFT', {**M, **none, 'SIM_HOMEQ': '0'})])      # (without Question: 24 cells and Notes)
+          ('os', 'LEFT LEFT', {**M, 'SIM_HOMEQ': '0'}), ('os', 'LEFT', {**M, **none, 'SIM_HOMEQ': '0'})])      # (without Question: 25 cells and Notes, in Link's row)
 def pic(r): return Image.open(io.BytesIO(r.png)).convert('RGB')
 check('8. it is there', 'Notes' in names(r[0]), r[0].all)
 check('8. not without notes, not when it is Off, not without notes of a subject taken', not any('Notes' in names(r[i]) for i in (1, 2, 8)) and r[1].png == r[2].png, [r[i].all for i in (1, 2, 8)])
 check('8. with the + off it is nowhere', r[4].png == r[5].png and 'Notes' not in names(r[4]), r[4].all)
-check('8. the last one, and the others are where they were', all(pic(r[9]).crop((0, y, 380, y + 62)).tobytes() == pic(r[10]).crop((0, y + 68, 380, y + 130)).tobytes() for y in (24, 92)) and names(r[6]) == names(r[7]), (r[3].all, r[1].all))
+check('8. the last one, and the others are where they were', pic(r[9]).crop((0, 24, 380, 152)).tobytes() == pic(r[10]).crop((0, 24, 380, 152)).tobytes() and pic(r[9]).crop((0, 152, 92, 216)).tobytes() == pic(r[10]).crop((0, 152, 92, 216)).tobytes() and names(r[6]) == names(r[7]), (r[3].all, r[1].all))
 r = many([('os', 'LEFT OK', M), ('os', 'LEFT OK DOWN OK', M), ('os', 'LEFT OK DOWN OK BACK BACK', M), ('os', 'LEFT', M), ('os', 'LEFT OK DOWN OK HOME', M), ('os', 'LEFT OK', {'SIM_SUBJ': 'physics'}), (P, 'OK', {'SIM_SUBJ': 'physics'}),
           ('os', 'LEFT OK BACK LEFT RIGHT', M)])
 check('8. the subjects that have notes', [t for t in r[0].text if t != 'Notes'][:2] == ['A-level Maths', 'Physics'], r[0].all)

@@ -87,7 +87,7 @@ theme2test 612 612
 basen1test 205 205
 apps1test 112 112
 gint1test 135 135
-opt1test 408 408
+opt1test 409 409
 batlogtest 105 105
 giac1test 131 131
 nb1test 57 57
@@ -336,3 +336,4 @@ v210texintest 654 654
 v210texinemutest 21 21
 v210formlooktest 5594 5594
 v210animmemtest 349 349
+v210searchicontest 156 156

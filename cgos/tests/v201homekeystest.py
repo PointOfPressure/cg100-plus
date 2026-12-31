@@ -58,7 +58,7 @@ def badges(img):
     return o
 b = badges(off[1])
 check('HOME\'s last page: a badge on every cell but the lit one, all different', len(b) == 8 and len(set(b.values())) == 8, (len(b), sorted(b)))
-check('an E-CON5 badge (L) stands where Casio\'s is, and ours in line with it', len({y for x, y in b}) == 2 and len({x for x, y in b}) == 4, sorted(b))
+check('an E-CON5 badge (L) stands where Casio\'s is, and ours in line with it', len({y for x, y in b}) == 3 and len({x for x, y in b}) == 4 and (72, 31) in b and (168, 31) not in b, sorted(b))      # (V210SEARCHICON: Search is beside it, without one)
 
 #--- the CAS switch
 find = lambda w: 'CATALOG ' + ' '.join('DOT' if c == ' ' else LET[c] for c in w)
