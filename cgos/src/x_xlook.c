@@ -28,7 +28,7 @@ static fv_row_t const proj_r[] = {
     { 1, 0, "Launch angle", TH, "Above the horizontal. Fired horizontally: 0" },
     { 2, 0, "Starts above ground by", "h", "From the ground itself: leave empty", "0" },
     { 4, 0, "Time in the air", "t", "Until it lands" },
-    { 5, 0, "Range", "R", "How far across it lands" },
+    { 5, 0, "Horizontal range", "R", "How far across it lands" },
     { 6, 0, "Greatest height", "H", "Above the ground" },
     { 7, 0, "Landing speed", "V", "As it reaches the ground" },
     G_ROW(3),
@@ -42,7 +42,7 @@ static fv_look_t const proj_look = {
 static fv_row_t const force_r[] = {
     { 0, 0, "Slope angle", TH, "From the horizontal. Flat ground: 0" },
     { 1, FV_LETTER, "Mass", "m", "In kilograms, or the weight under More", NULL, "M" },
-    { 3, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
+    { 3, 0, "Coeff. of friction", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
     { 4, 0, "Pull up the slope", "P", "A pull or push along the slope. None: leave empty", "none", "0" },
     { 5, 0, "Acceleration", "a", "0: at rest, or steady. " WAY_KEYS, .way = way_slope },
     { 6, 0, "Normal reaction", "R", "The push of the slope on it, at a right angle to it" },
@@ -75,7 +75,7 @@ static fv_look_t const beam_look = {
 static fv_row_t const col_r[] = {
     { 0, 0, "Mass of A", "m" S1, "In kilograms" }, { 1, 0, "Mass of B", "m" S2, "In kilograms" },
     { 2, 0, "A before", "u" S1, "At rest: 0. " WAY_KEYS, .way = way_across }, { 3, 0, "B before", "u" S2, "At rest: 0. " WAY_KEYS, .way = way_across },
-    { 6, 0, "Restitution coeff.", "e", "Between 0 and 1. They join: 0. Perfectly elastic: 1" },
+    { 6, 0, "Coeff. of restitution", "e", "Between 0 and 1. They join: 0. Perfectly elastic: 1" },
     { 4, 0, "A after", "v" S1, "Only if it is given. " WAY_KEYS, .way = way_across }, { 5, 0, "B after", "v" S2, "Only if it is given. " WAY_KEYS, .way = way_across },
     { 7, 0, "Impulse on B", "I", "How much B's momentum changes", .way = way_across },
     { 8, 0, "Energy lost", "", "Kinetic energy" }, { 9, 0, "Energy lost, in %", "", "Of the kinetic energy before" },
@@ -107,7 +107,7 @@ static fv_row_t const power_r[] = {
     { 0, 0, "Power", "P", "In watts: 18 kW is 18000" }, { 2, 0, "Speed", "v", "The greatest speed: the acceleration is 0 then" },
     { 3, 0, "Resistance", "R", "In newtons", "none" }, { 4, FV_LETTER, "Mass", "m", "In kilograms, or the weight under More", NULL, "M" },
     { 7, 0, "Acceleration", "a", "At a steady speed or the greatest speed: 0", .way = way_speed },
-    { 6, 0, "Slope angle", TH, "It goes up the slope. A level road: leave empty", "level" },
+    { 6, 0, "Slope angle", TH, "It goes up the slope. A level road: leave empty", "flat" },
     { 1, 0, "Driving force", "F", "Power \xb9 speed" }, W_ROW(8), G_ROW(5),
 };
 static uint8_t const power_m[] = { 0, 2, 3, 4, 6, FP_IS(0), 7, 1 };
@@ -153,7 +153,7 @@ static fv_look_t const shm_look = {
 
 #define TO_LINE "To the line of centres, from A to B: 0 to 180"
 static fv_row_t const obl_r[] = {
-    { 0, 0, "Mass of A", "m" S1, "In kilograms" }, { 1, 0, "Mass of B", "m" S2, "In kilograms" }, { 2, 0, "Restitution coeff.", "e", "Between 0 and 1" },
+    { 0, 0, "Mass of A", "m" S1, "In kilograms" }, { 1, 0, "Mass of B", "m" S2, "In kilograms" }, { 2, 0, "Coeff. of restitution", "e", "Between 0 and 1" },
     { 3, 0, "Speed of A before", "u" S1, "At rest: 0" }, { 4, 0, "Angle of A before", AL S1, TO_LINE }, { 5, 0, "Speed of B before", "u" S2, "At rest: 0" }, { 6, 0, "Angle of B before", AL S2, TO_LINE },
     { 9, 0, "Speed of A after", "v" S1, "If it is given" }, { 10, 0, "Angle of A after", BE S1, TO_LINE }, { 11, 0, "Speed of B after", "v" S2, "If it is given" }, { 12, 0, "Angle of B after", BE S2, TO_LINE },
     { 7, 0, "A after, along the line", "w" S1, "The part of its velocity along the line of centres" }, { 8, 0, "B after, along the line", "w" S2, "The part of its velocity along the line of centres" },
@@ -167,7 +167,7 @@ static fv_look_t const obl_look = {
 };
 
 static fv_row_t const wall_r[] = {
-    { 3, 0, "Speed before", "u", "In m/s" }, { 4, 0, "Angle before", AL, "Between its path and the wall" }, { 5, 0, "Restitution coeff.", "e", "Between 0 and 1" },
+    { 3, 0, "Speed before", "u", "In m/s" }, { 4, 0, "Angle before", AL, "Between its path and the wall" }, { 5, 0, "Coeff. of restitution", "e", "Between 0 and 1" },
     { 6, 0, "Speed after", "v", "If it is given" }, { 7, 0, "Angle after", BE, "Between its path and the wall" }, { 0, 0, "Mass", "m", "For the impulse and the energy" },
     { 1, 0, "Velocity along the wall", "ux", "It doesn't change" }, { 2, 0, "Velocity into the wall", "uy", "Before the impact" },
     { 8, 0, "Turns through", "", "How far its direction turns" }, { 9, 0, "Impulse", "I", "Of the wall on it" }, { 10, 0, "Energy lost", "", "Kinetic energy" },
@@ -182,7 +182,7 @@ static fv_look_t const wall_look = {
 
 #define WORK_ROWS(up, h) { 0, FV_LETTER, "Mass", "m", "In kilograms, or the weight under More", NULL, "M" }, { 4, 0, "Slope angle", TH, "From the horizontal" }, \
     { 2, 0, "Start speed", "u", "From rest: 0" }, { 3, 0, "End speed", "v", "Comes to rest: 0" }, { 5, 0, "Distance", "d", up }, \
-    { 6, 0, "Friction coeff.", MU, "Smooth: leave empty", "smooth", .taken = "Taken as smooth (no friction given)" }, \
+    { 6, 0, "Coeff. of friction", MU, "Smooth: leave empty", "smooth", .taken = "Taken as smooth (no friction given)" }, \
     { 7, 0, "Resistance", "R", "Any other constant force against it", "none" }, { 8, 0, "Pull", "P", "A force that helps it along", "none" }, \
     { 9, 0, h, "h", "Distance multiplied by sin " TH }, { 10, 0, "Friction", "F", "In newtons, along the slope" }, \
     AL_ROW(11, "Between P and the slope. Along the slope: leave empty"), W_ROW(12), G_ROW(1)
@@ -194,7 +194,7 @@ static fv_look_t const wdown_look = { "An object that moves down a slope, by wor
 
 static fv_row_t const vc_r[] = {
     { 0, FV_LETTER, "Mass", "m", "In kilograms, or the weight under More", NULL, "M" }, { 1, 0, "Radius", "r", "Or the length of the string" },
-    { 3, 0, "Speed at the bottom", "u", "At the lowest point" }, { 4, 0, "Angle", TH, "From the downward vertical. At the top: 180" },
+    { 3, 0, "Speed at the bottom", "u", "At the lowest point" }, { 4, 0, "Angle from the bottom", TH, "From the downward vertical. At the top: 180" },
     { 6, 0, "Speed there", "v", "At that angle" }, { 7, 0, "Tension there", "T", "Goes slack: 0" }, { 5, 0, "Height there", "h", "Above the lowest point" },
     { 8, 0, "Least speed at the bottom", "", "To go right round on a string" }, W_ROW(9), G_ROW(2),
 };
@@ -206,7 +206,7 @@ static fv_look_t const vc_look = {
 };
 static fv_row_t const vo_r[] = {
     { 0, FV_LETTER, "Mass", "m", "In kilograms, or the weight under More", NULL, "M" }, { 1, 0, "Radius", "r", "Of the sphere" },
-    { 3, 0, "Speed at the top", "u", "From rest: 0" }, { 4, 0, "Angle", TH, "From the upward vertical" },
+    { 3, 0, "Speed at the top", "u", "From rest: 0" }, { 4, 0, "Angle from the top", TH, "From the upward vertical" },
     { 6, 0, "Speed there", "v", "At that angle" }, { 7, 0, "Reaction there", "R", "It leaves the surface: 0" }, { 5, 0, "Height below the top", "h", "At that angle" },
     W_ROW(8), G_ROW(2),
 };

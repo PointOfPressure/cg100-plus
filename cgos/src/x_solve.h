@@ -67,6 +67,7 @@ bool xs_solve(int t, char const (*a)[200], uint8_t const *ch, xs_sink_t const *s
 /* V1SOLVE2: the form's Accuracy: row (0: all digits, 1-3: 3-5 significant figures, 4-8: 1-5 decimal places,
    9: 2 significant figures),
    set by the caller before xs_solve */
+extern char xs_row_en[44];
 extern int xs_acc;
 void xsi_fmt_acc(double v, char *out, int size);            /* fmt_acc: to the form's Accuracy: */
 

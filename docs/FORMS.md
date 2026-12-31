@@ -83,7 +83,7 @@ Descriptions in TOOLS; Smooth Text, themes, Large Text, languages, Full Screen.
 
 1. Write its rows, in the order a question gives them. The row's number is the engine's, the place is yours:
 
-       { SL_Q, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
+       { SL_Q, 0, "Coeff. of friction", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
 
    the words, the letter the exam uses, one sentence, what an empty one means, what the engine is given then, the answer's first line then.
    `FV_MORE`: seldom needed, under the row More at the end (it opens in place, and by itself when something is in it). `FV_PLAIN`: the sentence
