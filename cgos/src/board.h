@@ -1,5 +1,5 @@
 /* CG100+ (V110EDEXCEL): what follows the exam board of the maths a person takes. Which subjects and which boards those are is subject.h's
-   list (V200SUBJ); here is one row for each kind of maths there is: what it lists, its sheets (tools/sheets.c), how it writes answers. AQA, the default, is
+   list (V200SUBJ); here is one row for each kind of maths there is: what it lists, its sheets (cgos/sheets), how it writes answers. AQA, the default, is
    CG100+ as it was. The GCSE rows are GCSE Higher (AQA 8300, Edexcel 1MA1): as AQA, but for what asks board_gcse() or board_fixes(). */
 #ifndef BOARD_H
 #define BOARD_H
@@ -8,7 +8,7 @@
 
 enum { BOARD_AQA, BOARD_EDEXCEL, BOARD_GCSE, BOARD_GCSE_EDX, BOARD_OCR, BOARD_MEI, NBOARDS };
 
-/* tools/sheets.c's texts, in its order */
+/* the texts of cgos/sheets, in the order of tools/mksheets.py */
 enum { SH_AQA_BOOK, SH_KNOW, SH_GCSE, SH_EDX_BOOK, /* (3 tables) */ SH_LDS = 7, SH_WORDS, SH_GCSE_KNOW, SH_OCR_BOOK, SH_MEI_BOOK };
 
 typedef struct board {

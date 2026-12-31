@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
 sys.path.insert(0, HERE)
 from sciplay import LET, load, num
+import sheetpage
 from PIL import Image
 SIM, UPDATE = HERE + '/../sim/build/sim', '--update' in sys.argv
 AQA, EDX, GCSE = 0, 1, 2
@@ -25,7 +26,7 @@ def run(keys, board=None, **env):
     p = subprocess.run([SIM] + (keys.split() if isinstance(keys, str) else keys), capture_output=True, timeout=120, env=e)
     log = re.sub(r'\\x([0-9a-f]{2})', lambda g: chr(int(g.group(1), 16)), p.stderr.decode('latin-1'))
     frames = [[l.split(' ', 3)[3] for l in f.split('\n') if re.match('(TEXT|MATH) ', l) and len(l.split(' ', 3)) == 4] for f in re.split(r'(?:^|\n)KEY ', log)]
-    return dict(rc=p.returncode, img=p.stdout, frames=frames, t=[x for x in frames[-1] if x], all=' '.join(x for f in frames for x in f))
+    return dict(log=p.stderr.decode('latin-1'), rc=p.returncode, img=p.stdout, frames=frames, t=[x for x in frames[-1] if x], all=' '.join(x for f in frames for x in f))
 def j(r): return ' | '.join(r['t'])
 def word(w):                    # (the search starts with ALPHA locked: digits need it off, then each letter its own ALPHA)
     out, lock = [], True
@@ -256,25 +257,22 @@ with tempfile.TemporaryDirectory() as st:
 F = 'HOME SQRT DOWN DOWN DOWN EXE'
 r = run(F, GCSE)
 check('Formulae: the sheet, Must Know, Exact Values', r['t'] == [FM, '[CATALOG]: Search', 'Formulae Sheet', 'Must Know', 'Exact Values'], j(r))
-def pieces(k, b=GCSE):
-    out = []
-    for f in run(k + ' DOWN' * 70, b)['frames'][len(k.split()):]:
-        for x in f:
-            if x and x not in out: out.append(x)
-    return out
+def pieces(k, b=GCSE):          # (V210SHEETS: the notes page draws them) every line of words and every formula, in order, each once
+    return sheetpage.walked(run(k + ' DOWN' * 200, b, SIM_COST='1')['log'].split('\n'), 200)[1]
 sheet, know = pieces(F + ' EXE'), pieces(F + ' DOWN EXE')
 check('the sheet is the one AQA and Edexcel list as GCSE: Formulae', sheet[1:] == pieces('HOME SQRT DOWN DOWN DOWN EXE DOWN DOWN EXE', AQA)[1:])
 PAGE = 'gcseboard_pages.txt'
-text = '\n'.join(ascii(x) for x in sheet + know) + '\n'
-if UPDATE: open(PAGE, 'w').write(text)
-check('both pages as pinned (%s)' % PAGE, os.path.exists(PAGE) and open(PAGE).read() == text)
+text = '\n'.join(sheet + know) + '\n'
+if UPDATE: open(PAGE, 'w', encoding='utf-8').write(text)
+check('both pages as pinned (%s)' % PAGE, os.path.exists(PAGE) and open(PAGE, encoding='utf-8').read() == text)
 S, K = ' '.join(sheet), ' '.join(know)
-for n, w in (('the sheet (AQA insert 2027, Pearson Exam Aid 2026)', ['Area of a trapezium', 'Volume of a prism', 'Circumference of a circle', 'Area of a circle', 'Quadratic formula', 'sin A', 'sine rule', 'cosine rule', 'Area of triangle',
-                         'Total accrued', 'P(A or B)=P(A)+P(B)-P(A and B)', 'P(A and B)=P(A given B)P(B)']),): check(n, all(x in S for x in w), [x for x in w if x not in S])
-w = ['Arc length', 'Area of a sector', 'Exterior angles', 'Speed', 'Density', 'Pressure', 'Percentage change', 'Inverse proportion', 'Perpendicular lines', 'Circle, centre (0, 0)', 'nth term', 'frequency density',
+for n, w in (('the sheet (AQA insert 2027, Pearson Exam Aid 2026)', ['Area of a trapezium=(1)÷(2)(a+b)h', 'Volume of a prism', 'Circumference of a circle=2πr=πd', 'Area of a circle=πr²', 'Quadratic formula',
+                         'x=(-b±√(b²-4ac))÷(2a)', 'sin(A)=(a)÷(c)', 'sine rule', 'cosine rule', 'Area of triangle=(1)÷(2)absin(C)',
+                         'Total accrued=P(1+(r)÷(100))^(n)', 'P(A or B)=P(A)+P(B)-P(A and B)', 'P(A and B)=P(A given B)P(B)']),): check(n, all(x in S for x in w), [x for x in w if x not in S])
+w = ['Arc length', 'Area of a sector', 'Exterior angles', 'Speed', 'Density', 'Pressure', 'Percentage change', 'Inverse proportion', 'Perpendicular lines', 'Circle, centre (0, 0)', 'nth term=dn+(first term-d)', 'frequency density=(frequency)÷(class width)',
      'Interquartile range', 'Given in the question', 'Sphere', 'v=u+at']
 check('Must Know', all(x in K for x in w), [x for x in w if x not in K])
-bad = [x for x in ('dy/dx', 'radian', '\xe5\x51', 'A-level', 'AQA', 'Edexcel') if x in S + K + run(F + ' UP EXE TOOLS', GCSE)['all']]
+bad = [x for x in ('dy/dx', 'radian', 'Sum', 'A-level', 'AQA', 'Edexcel') if x in S + K + run(F + ' UP EXE TOOLS', GCSE)['all']]
 check('no A-level words there', not bad, bad)
 check('Exact Values in degrees with Calculate in radians', '30\x9c' in run(F + ' UP EXE', GCSE, SIM_RAD='1')['t'], run(F + ' UP EXE', GCSE, SIM_RAD='1')['t'])
 for w, want in (('must know', 'Must Know'), ('gcse formulae', 'Formulae Sheet')):

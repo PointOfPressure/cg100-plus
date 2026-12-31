@@ -246,10 +246,11 @@ if 'colours' in PARTS:
 
 if 'apart' in PARTS:
     APART = {'HOME': 'HOME', 'HOME\'s search': Q('CHAIN'), 'a Calculate Result': 'HOME 1 1 PLUS 2 EXE', 'My files\' list': MY, 'a list of topics': Q('CHEMISTRY') + ' EXE', 'a list of forms': Q('CHEMISTRY') + ' EXE EXE',
-             'a form': Q('CHEMISTRY') + ' EXE EXE EXE', 'Computer Science\'s list': Q('COMPUTER SCIENCE') + ' EXE', 'Formulae': FORMULAE, 'the formula booklet': FORMULAE + ' EXE EXE',
+             'a form': Q('CHEMISTRY') + ' EXE EXE EXE', 'Computer Science\'s list': Q('COMPUTER SCIENCE') + ' EXE', 'Formulae': FORMULAE,
              'System': 'HOME SETTINGS', 'a menu of TOOLS': 'HOME 1 TOOLS', 'the Catalog': 'HOME 1 CATALOG', 'Solve a Question': Q('SOLVE A QUESTION') + ' OK', 'Statistics': 'HOME 2', 'Python': 'HOME DIV'}
     J = [('apart: %s' % n, lambda k=k: same(sim(k, SIM_SMOOTHTEXT=1, SIM_TEXTSIZE=2)[0], sim(k, SIM_SMOOTHTEXT=0)[0])) for n, k in APART.items()]
     J.append(('apart: Must Know is set as in a book, with Smooth Text only', lambda k=FORMULAE + ' DOWN EXE EXE': not same(sim(k, SIM_SMOOTHTEXT=1)[0], sim(k, SIM_SMOOTHTEXT=0)[0])))
+    J.append(('apart: the formula booklet too', lambda k=FORMULAE + ' EXE EXE': not same(sim(k, SIM_SMOOTHTEXT=1)[0], sim(k, SIM_SMOOTHTEXT=0)[0])))
     par(J)
 
 if 'line' in PARTS:

@@ -760,7 +760,11 @@ static bool grow(void **p, int *cap, int n, int size)
 /* the Casio text of bytes [at, at+len) of the note */
 static void casio_of(int at, int len, char *out, int size)
 {
-    cudb_text(nb + at, len, out, size);
+    if(at >= nt.casio) { cudb_text(nb + at, len, out, size); return; }
+    if(len > size - 1) len = size - 1;
+    memcpy(out, nb + at, (size_t)len);
+    out[len] = 0;
+    for(int i = 0; i + 1 < len; i++) if((out[i] & 0xff) == 0xe6 && (out[i + 1] & 0xff) >= 0xc0) { out[i + 1] = (char)(out[i + 1] - 0xc0); i++; }
 }
 
 int indent_of(int kind) { return kind == ML_BULLET || kind == ML_TICK || kind == ML_CROSS ? 20 : kind == ML_QUOTE || kind == ML_LINK ? 14 : kind == ML_NUMBER ? 4 : 4; }
@@ -863,6 +867,7 @@ static void layout_free(void)
     free(maths); free(atoms); free(vrows);
     maths = NULL; atoms = NULL; vrows = NULL;
     nmaths = natoms = nvrows = cap_maths = cap_atoms = cap_vrows = 0;
+    nt.laid = 0;
 }
 void note_free(void)
 {
@@ -961,14 +966,23 @@ bool maths_row(expr_t *x, int at, int len, bool first, int mark)     /* takes x 
 }
 /* V210TEX: a page's maths. The letters are opened for a page that can have some (a drawing too), not for every text: 45 ms */
 static int page_tex(void) { return nt.on || (nn > 0 && memchr(nb, '$', (size_t)nn)) ? rt_maths() : -1; }
-/* lay out the whole text: atoms, then rows of at most the width */
+/* V210SHEETS: a long page of formulas opens with its first screens (nt.want), the next ones follow when a key goes there: may what comes stay for
+   later here? Only what line_up() does not set under the line above */
+static bool stop_here(int at)
+{
+    if(!nt.want || !nvrows || vrows[nvrows - 1].y + vrows[nvrows - 1].h < nt.want) return false;
+    char const c = at + 2 < nn ? nb[at + 2] : 0;
+    return nb[at] == '#' || (nb[at] == '$' && nb[at + 1] == '$' && ((c | 32) >= 'a') && ((c | 32) <= 'z'));
+}
+/* lay out the whole text, or go on with it: atoms, then rows of at most the width */
 bool note_layout(bool sheet, bool cut)
 {
-    int at = 0;
+    int at = nt.laid;
     int width = VIEW_W - 10;
     rt_page();
     M2_TEX(page_tex());
     while(at <= nn) {
+        if(stop_here(at)) { nt.laid = at; line_up(); return true; }
         row_at = at;
         row_base = rt_base();
         int e = at;
@@ -1043,7 +1057,7 @@ text:;
         (void)note;
         add_row(natoms, 0, ML_GAP, true, 20);
     }
-    if(nt.on) line_up();
+    if(nt.on) { line_up(); nt.laid = nn + 1; }
     return true;
 }
 
@@ -1184,7 +1198,8 @@ void draw_note(int scroll, bool cut)
     m2_clip(0, DHEIGHT - 1);
     if(note_empty()) os_text(pxx(12), pxy(TOP + 8), OSF_MENU, GREY, "This note is empty.");
     int total = note_high();
-    if(nt.on && total > VIEW_H && note_max() + VIEW_H > total) total = note_max() + VIEW_H;       /* (the last page may end before the screen does) */
+    if(nt.laid && nt.laid <= nn) total = (int)((long)total * nn / nt.laid);       /* (the rest is not laid out yet: about this long) */
+    else if(nt.on && total > VIEW_H && note_max() + VIEW_H > total) total = note_max() + VIEW_H;       /* (the last page may end before the screen does) */
     if(total > VIEW_H) scrollbar(total, scroll, VIEW_H, TOP + 2, VIEW_H - 4);
     rt_sign();
 }

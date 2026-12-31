@@ -7,8 +7,8 @@ What it checks (each line one case; PASS/FAIL, then a score line for score.py):
   * the three pages: every text and 2D formula drawn while scrolling each page end to end, against
     tests/v110learn_pages.txt (read line by line against AQA's documents: REPORT-v110learn.md), and by hand the
     formulae that matter most, in the linear form the sim logs (each with its AQA page);
-  * the rows that open a screen: OK on each opens the one pinned (Solve a Question's type, a Formula Solver form,
-    Equation's numerical form), BACK comes back to the same row, the rows without one open nothing;
+  * the links that open a screen (Solve a Question's type, a Formula Solver form, Equation's numerical form): UP/DOWN reach
+    every one, OK opens it, BACK comes back to the same place;
   * the unit circle: every 15 degrees round, sin, cos and tan against Python's (exact values evaluated, the others
     to 4 places after "approx"), tan undefined at 90 and 270, the angles in one turn with the same value, the CAST
     quadrant; radians; LEFT/RIGHT to the next special angle, UP/DOWN a degree, a typed angle;
@@ -22,12 +22,14 @@ What it checks (each line one case; PASS/FAIL, then a score line for score.py):
     words that must not list them (CIRCLE, SURD), VALUES only after main's rows; Help's Database line; the novice's keys from HOME.
     tests/v110learntest.py [--update | --frames]   (--update: the pages file; --frames: the frames, with LEARN_SIM=main's simulator)
 """
-import os, re, subprocess, sys, math, tempfile, warnings
+import itertools, os, re, subprocess, sys, math, tempfile, warnings
 warnings.filterwarnings('ignore', category=SyntaxWarning)       # (value(): a run-together text that is not one number fails, as it should)
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.getcwd())
+import sheetpage
 SIM = os.environ.get('LEARN_SIM', '../sim/build/sim')
 FR = 'v110learn_frames'
 PAGES = 'v110learn_pages.txt'
@@ -89,82 +91,70 @@ TITLE = {'book': 'A-level: Booklet', 'know': 'A-level: Must Know', 'gcse': 'GCSE
 
 #--- 1. the pages --------------------------------------------------------------------------------------------------
 def page(p):
-    """the page's rows (DOWN to the first row again) and every piece drawn, in order, each once"""
-    _, log = run(OPEN[p] + ' DOWN' * 120)
-    h = hashes(log)
-    k0 = len(h) - 121                       # the page as opened
-    n = next((k for k in range(1, 121) if h[k0 + k] == h[k0]), None)
-    seen, out = set(), []
-    for f in frames(log)[k0 + 1:k0 + 1 + (n or 120)]:
-        for kind, x, y, t in f:
-            if (kind, t) not in seen: seen.add((kind, t)); out.append(kind[0] + ' ' + repr(t)[1:-1])
-    return n, out
+    """(V210SHEETS: the notes page draws it) the screens from top to end, and every line of words and every formula in order, each once"""
+    return sheetpage.walked(run(OPEN[p] + ' DOWN' * 200)[1], 200)
 got = dict(zip(TITLE, par(page, list(TITLE))))
 lines = []
-for p in TITLE: lines += ['== ' + p + ' %d rows' % got[p][0]] + got[p][1]
-if UPDATE: open(PAGES, 'w', encoding='latin-1').write('\n'.join(lines) + '\n')
-want = open(PAGES, encoding='latin-1').read().split('\n')[:-1] if os.path.exists(PAGES) else []
+for p in TITLE: lines += ['== ' + p + ' %d screens' % got[p][0]] + got[p][1]
+if UPDATE: open(PAGES, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+want = open(PAGES, encoding='utf-8').read().split('\n')[:-1] if os.path.exists(PAGES) else []
+def part(ls, p):
+    i = next((k for k in range(len(ls)) if ls[k].startswith('== ' + p + ' ')), None)
+    return [] if i is None else [ls[i]] + list(itertools.takewhile(lambda l: l[:3] != '== ', ls[i + 1:]))
 for p in TITLE:
-    a = [l for l in lines if l.startswith('== ' + p + ' ')]
-    i = lines.index(a[0]); j = want.index(a[0]) if a[0] in want else -1
-    mine = lines[i:i + 1 + len(got[p][1])]
-    theirs = want[j:j + len(mine)] if j >= 0 else []
-    bad = [k for k in range(len(mine)) if k >= len(theirs) or mine[k] != theirs[k]]
-    if bad and os.environ.get('CG100_OS', '').endswith('standin.bin'):
-        # without the OS image the letters are the stand-in's, with other widths: a line of words breaks at another place. So the words are
-        # compared there; where a line breaks is checked with the image
-        words = lambda ls: {w for l in ls[1:] for w in l[2:].split()}
-        j2 = next((k for k in range(j + 1, len(want)) if want[k].startswith('== ')), len(want)) if j >= 0 else j
-        odd = sorted(words(mine) ^ words(want[j:j2])) if j >= 0 else ['another number of rows']
-        bad = [0] if odd else []
-        if odd: mine = [' '.join(odd)]
-    check('%s: %d rows, every piece as pinned (%s)' % (TITLE[p], got[p][0] or 0, PAGES), not bad and got[p][0], mine[bad[0]] if bad else got[p][0])
-def has(p, *s):
-    body = [eval("'" + l[2:].replace("'", "\\'") + "'") for l in got[p][1]]
-    return all(any(x in b for b in body) for x in s)
+    mine, theirs = part(lines, p), part(want, p)
+    if os.environ.get('CG100_OS', '').endswith('standin.bin'):
+        # without the OS image the letters are the stand-in's, with other widths: a line breaks at another place, and the page has another
+        # number of screens. So the words and signs are compared there; where a line breaks is checked with the image
+        words = lambda ls: [w for w in sorted({w for l in ls[1:] for w in (l[2:].split() if l[0] == 'T' else [l])})]
+        mine, theirs = words(mine), words(theirs)
+    bad = [k for k in range(max(len(mine), len(theirs))) if mine[k:k + 1] != theirs[k:k + 1]]
+    check('%s: %d screens, every line as pinned (%s)' % (TITLE[p], got[p][0], PAGES), not bad and mine, [(mine[k:k + 1], theirs[k:k + 1]) for k in bad[:3]])
+def has(p, *s): return all(any(x in l for l in got[p][1]) for x in s)
 # by hand (AQA's own lines; the page each is on)
 HAND = [
-    ('book', 'p4 binomial nCr', '(n!)\xb9(r!(n-r)!)'),
-    ('book', 'p4 (1+x)^n', '(n(n-1)\xe5\x94(n-r+1))\xb9(r!)', '<1, ', 'n rational'),
-    ('book', 'p4 arithmetic series', 'n(a+l)=', 'n(2a+(n-1)d)'),
-    ('book', 'p4 geometric series', '(a(1-r^(n)))\xb9(1-r)', '(a)\xb9(1-r)'),
-    ('book', 'p4 small angles', 'For small angle ' + TH + ', measured in radians:', '(' + TH + '\xe5\xc2)\xb9(2)'),
-    ('book', 'p4 tan(A+-B)', '(tan A\xe5\xbetan B)\xb9(1\xe5\xbftan A tan B)'),
-    ('book', 'p4 identities', 'sin(A\xe5\xbeB)=sin A cos B\xe5\xbecos A sin B', 'cos(A\xe5\xbeB)=cos A cos B\xe5\xbfsin A sin B'),
-    ('book', 'p5 quotient rule', "(f'(x)g(x)-f(x)g'(x))\xb9((g(x))\xe5\xc2)"),
-    ('book', 'p5 first principles', '(f(x+h)-f(x))\xb9(h)'),
-    ('book', 'p5 Newton-Raphson', "(f(x\xe5\xde))\xb9(f'(x\xe5\xde))"),
-    ('book', 'p5 trapezium rule', 'The trapezium rule:', '(b-a)\xb9(n)'),
-    ('book', 'p6 suvat', 's=ut+', 's=vt-', 'v=u+at', '+2as', 'The first four hold for vectors too'),
-    ('book', 'p6 probability', 'P(A\xe6\xc3B)=P(A)+P(B)-P(A\xe6\xc4B)', 'P(A\xe6\xc4B)=P(A)\xa9P(B|A)'),
-    ('book', 'p6 binomial distribution', 'Mean np, variance np(1-p)'),
-    ('know', 'p45 quadratic roots', '(\x87b\xe5\xbe\x86(b\xe5\xc2-4ac))\xb9(2a)'),
-    ('know', 'p45 logarithms', 'for a>0 and x>0'),
-    ('know', 'p45 perpendicular', '=\x871'),
-    ('know', 'p46 sine rule', '(a)\xb9(sin A)', '(b)\xb9(sin B)', '(c)\xb9(sin C)'),
-    ('know', 'p46 tan 2A', '(2tan A)\xb9(1-tan\xe5\xc2A)'),
-    ('know', 'p46 sector', 's=r' + TH),
-    ('know', 'p47 integration', '+c, n\x11\x871', '+c, x\x110'),
-    ('know', 'p47 vectors', '\x86(x\xe5\xc2+y\xe5\xc2+z\xe5\xc2)'),
-    ('know', 'p48 mechanics', 'Weight=mass\xa9g', 'Friction: F\x10\xe6KR', "Newton's second law: F=ma"),
-    ('know', 'p48 statistics', '(\xe5\x51x)\xb9(n)', '(X-\xe6K)\xb9(\xe6Q)'),
-    ('gcse', 'p2 trapezium', 'Area of a trapezium='),
-    ('gcse', 'p2 quadratic formula', 'The solution of ax', '+bx+c=0 where a\x110:'),
-    ('gcse', 'p2 compound interest', 'Total accrued=P(1+', '(r)\xb9(100)'),
+    ('book', 'p4 binomial nCr', '([[n][r]])=nCr=(n!)÷(r!(n-r)!)'),
+    ('book', 'p4 (a+b)^n', '(a+b)^(n)=a^(n)+([[n][1]])a^(n-1)b+([[n][2]])a^(n-2)b²', '([[n][r]])a^(n-r)b^(r)+...+b^(n)'),
+    ('book', 'p4 (1+x)^n', '=1+nx+(n(n-1))÷(2!)x²', '(n(n-1)...(n-r+1))÷(r!)x^(r)', '|x|<1', 'rational'),
+    ('book', 'p4 arithmetic series', 'S(n)=(1)÷(2)n(a+l)=(1)÷(2)n(2a+(n-1)d)'),
+    ('book', 'p4 geometric series', 'S(n)=(a(1-r^(n)))÷(1-r)', 'S(∞)=(a)÷(1-r)', '|r|<1'),
+    ('book', 'p4 small angles', 'For small angle', ', measured in radians:', 'sin(θ)≈θ', 'cos(θ)≈1-(θ²)÷(2)', 'tan(θ)≈θ'),
+    ('book', 'p4 tan(A+-B)', 'tan(A±B)=(tan(A)±tan(B))÷(1∓tan(A)tan(B))', 'A±B≠(k+(1)÷(2))π'),
+    ('book', 'p4 identities', 'sin(A±B)=sin(A)cos(B)', '±cos(A)sin(B)', 'cos(A±B)=cos(A)cos(B)', '∓sin(A)sin(B)'),
+    ('book', 'p5 quotient rule', "(f'(x)g(x)-f(x)g'(x))÷((g(x))²)"),
+    ('book', 'p5 derivatives', 'sec²(x)', '-cosec(x)cot(x)', 'sec(x)tan(x)', '-cosec²(x)'),
+    ('book', 'p5 integrals', '∫u(dv)÷(dx)dx=uv-∫v(du)÷(dx)dx', "∫(f'(x))÷(f(x))dx=ln|f(x)|+c", 'ln|sec(x)|+c', 'ln|sin(x)|+c'),
+    ('book', 'p5 first principles', "f'(x)=(h→0)(f(x+h)-f(x))÷(h)"),
+    ('book', 'p5 Newton-Raphson', "x(n+1)=x(n)-(f(x(n)))÷(f'(x(n)))"),
+    ('book', 'p5 trapezium rule', 'The trapezium rule:', '(1)÷(2)h((y(0)+y(n))+2(y(1)+y(2)+...+y(n-1)))', 'where h=(b-a)÷(n)'),
+    ('book', 'p6 suvat', 's=ut+(1)÷(2)at²', 's=vt-(1)÷(2)at²', 'v=u+at', 's=(1)÷(2)(u+v)t', 'v²=u²+2as', 'The first four hold for vectors too'),
+    ('book', 'p6 probability', 'P(A∪B)=P(A)+P(B)-P(A∩B)', 'P(A∩B)=P(A)×P(B|A)'),
+    ('book', 'p6 binomial distribution', 'P(X=x)=([[n][x]])p^(x)(1-p)^(n-x)', 'M np', ', variance', 'np(1-p)'),
+    ('know', 'p45 quadratic roots', '(-b±√(b²-4ac))÷(2a)'),
+    ('know', 'p45 logarithms', 'x=a^(n)⇔n=log(a)(x)', 'M a>0', 'M x>0'),
+    ('know', 'p45 perpendicular', 'm(1)m(2)=-1'),
+    ('know', 'p46 sine rule', '(a)÷(sin(A))=(b)÷(sin(B))=(c)÷(sin(C))'),
+    ('know', 'p46 tan 2A', 'tan(2A)≡(2tan(A))÷(1-tan²(A))'),
+    ('know', 'p46 sector', 's=rθ', 'A=(1)÷(2)r²θ'),
+    ('know', 'p47 integration', '+c, n≠-1', '+c, x≠0'),
+    ('know', 'p47 vectors', '=√(x²+y²+z²)'),
+    ('know', 'p48 mechanics', 'Weight=mass×g', 'Friction:', 'F≤μR', "Newton's second law:", 'F=ma'),
+    ('know', 'p48 statistics', '=(Sumx)÷(n)=(Sumfx)÷(Sumf)', 'Z=(X-μ)÷(σ)'),
+    ('gcse', 'p2 trapezium', 'Area of a trapezium=(1)÷(2)(a+b)h'),
+    ('gcse', 'p2 quadratic formula', 'The solution of', 'ax²+bx+c=0', 'M a≠0', 'x=(-b±√(b²-4ac))÷(2a)'),
+    ('gcse', 'p2 compound interest', 'Total accrued=P(1+(r)÷(100))^(n)'),
     ('gcse', 'p2 probability', 'P(A or B)=P(A)+P(B)-P(A and B)', 'P(A and B)=P(A given B)P(B)'),
 ]
 for p, what, *s in HAND:
     check('%s %s' % (TITLE[p], what), has(p, *s), [x for x in s if not has(p, x)])
 
 #--- 2. the rows that open a screen ----------------------------------------------------------------------------------
-OPENS = {   # page: {title opened: rows}
-    'book': {'Binomial Expansion': 3, 'Arithmetic Series': 1, 'Geometric Series': 2, 'Trig Equation': 4, 'By Parts': 1,
-             'Newton-Raphson': 2, 'Trapezium Rule': 4, 'Constant Acceleration': 6, 'Two Events A, B': 2,
-             'Binomial Distribution': 3, 'Normal Test: Mean': 2},
-    'know': {'Arc & Sector': 1, 'Area Between': 2, 'Arithmetic Series': 1, 'Forces on a Slope': 1, 'Forces: F=ma': 2,
-             'Geometric Series': 1, 'Lines and Points': 3, 'Normal Distribution': 2, 'Triangle': 4, 'Trig Equation': 6,
-             'Variable Acceleration': 3, 'Vectors A, B, C': 1},
-    'gcse': {'Triangle': 6, 'Two Events A, B': 2},
+OPENS = {   # page: the screens its links open (V210SHEETS: a link stands under its group, before every row was one)
+    'book': ['Arithmetic Series', 'Binomial Distribution', 'Binomial Expansion', 'By Parts', 'Constant Acceleration', 'Geometric Series',
+             'Newton-Raphson', 'Normal Test: Mean', 'Trapezium Rule', 'Trig Equation', 'Two Events A, B'],
+    'know': ['Arc & Sector', 'Area Between', 'Arithmetic Series', 'Forces on a Slope', 'Forces: F=ma', 'Geometric Series', 'Lines and Points',
+             'Normal Distribution', 'Triangle', 'Trig Equation', 'Variable Acceleration', 'Vectors A, B, C'],
+    'gcse': ['Triangle', 'Two Events A, B'],
 }
 def opens(a):
     p, k = a
@@ -179,7 +169,7 @@ for p in TITLE:
     for t, back in res:
         if t != TITLE[p]: tally[t] = tally.get(t, 0) + 1
     backs = all(b for t, b in res if t != TITLE[p])
-    check('%s: OK opens %s' % (TITLE[p], ', '.join('%s (%d rows)' % kv for kv in sorted(tally.items()))), p not in OPENS or tally == OPENS[p], tally)
+    check('%s: OK opens %s' % (TITLE[p], ', '.join(sorted(tally))), sorted(tally) == OPENS[p], tally)
     check('%s: BACK from each comes back to its row' % TITLE[p], backs and tally)
     if UPDATE: print('   ', p, tally)
 
@@ -320,9 +310,11 @@ for th, full in (('Dark', False), ('OLED', False), ('Light', True), ('Dark', Tru
 
 #--- 8. speed -------------------------------------------------------------------------------------------------------
 def cost(keys, n=1):
+    """(V210SHEETS: a page is there once its first screens are laid out, FIRST; the rest follows until a key comes)"""
     _, log = run(keys)
     c = [l.split() for l in log if l.startswith('COST ')][-n:]
-    return max(int(x[2]) + int(x[10]) for x in c)
+    first = [l.split() for l in log if l.startswith('FIRST ')]
+    return int(first[-1][2]) + int(first[-1][3]) if first and n == 1 else max(int(x[2]) + int(x[10]) for x in c)
 for name, keys, n, bound in (('a page opened', OPEN['book'], 1, 3000000), ('DOWN on a page', OPEN['book'] + ' DOWN' * 6, 6, 2000000),
                              ('LEFT/RIGHT on the circle', OPEN['circle'] + ' RIGHT RIGHT LEFT', 3, 2000000),
                              ('the table', OPEN['exact'], 1, 2500000)):
@@ -361,7 +353,7 @@ check('from HOME: Database > Formulae > Unit Circle, 150' + DEG + ': sin 1/2, S 
 _, h1 = run('SQRT DOWN DOWN DOWN OK EXE EXE HOME', app='os')
 _, h2 = run('SQRT HOME', app='os')
 check('from HOME: a formula row opened, then HOME: HOME', hashes(h1)[-1] == hashes(h2)[-1])
-_, log = run('SQRT DOWN DOWN DOWN OK DOWN EXE' + ' DOWN' * 8, app='os')
-check('from HOME: Must Know scrolls, its title with it', title(log) is None and 'Laws of logarithms' in texts(log), texts(log)[:3])
+_, log = run('SQRT DOWN DOWN DOWN OK DOWN EXE' + ' DOWN' * 2, app='os')
+check('from HOME: Must Know scrolls, its title stays in the top bar', title(log) == 'A-level: Must Know' and 'Laws of indices' in ''.join(t + ' ' * (t[-1:] != ' ') for t in texts(log)), texts(log)[:3])
 
 print('v110learntest: passed %d of %d' % (passed, passed + failed))

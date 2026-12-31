@@ -428,6 +428,12 @@ static void cost_report(void)
     cost_px = cost_img = cost_frames = cost_write = 0;
     if(cost_fd >= 0) ioctl(cost_fd, PERF_EVENT_IOC_RESET, 0);
 }
+/* V210SHEETS: the first screen of a sheet is there; what comes now is done until a key comes (notepage.c) and is in the key's own line too */
+void sim_first(void)
+{
+    long long ins = 0;
+    if(cost_on && cost_fd >= 0 && read(cost_fd, &ins, sizeof ins) == sizeof ins) fprintf(stderr, "FIRST %s %lld %ld\n", cost_key, ins, sim_cost[COST_COPY]);
+}
 
 /* V200EDGES: SIM_PAGELOG=<file>: the frame each key finds, and the last one, one after the other (396 x 224 pixels of
    16 bits, this PC's byte order): tests/v200edgestest.py lays the frames of a scrolling page over each other */
