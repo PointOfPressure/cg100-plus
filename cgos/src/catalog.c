@@ -52,6 +52,7 @@
 #include "notefind.h"        /* V200SUBJSEARCH: the words inside the pages */
 #include "notes.h"
 #include "keepscr.h"
+#include "memroom.h"
 #include "parts.h"
 #include "practise.h"        /* V210PRACT */
 #include <string.h>
@@ -3078,7 +3079,7 @@ static void sci_rows_same(void)             /* a part put there since: its rows 
     int now = cs_count();
     for(int s = 0; s < NSJ; s++) now = now << 1 | subject_there(s);
     if(now == was) return;
-    if(was < 0) has = malloc(sizeof *has);
+    if(was < 0) has = mem_keep(sizeof *has);       /* (V210ANIMMEM: it never goes. In the middle of the heap it left a script 800 KB of its megabyte) */
     was = now;
     if(!has) return;
     memset(has, 0, sizeof *has);
