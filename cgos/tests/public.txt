@@ -294,7 +294,7 @@ v210doctest 87 0 6
 v210findgcsetest 1283 0 97
 v210findittest 232 0 31
 v210findtest 835 0 17
-v210formlooktest 4956 0 110
+v210formlooktest 5435 0 190
 v210formstest 7508 0 193
 v210gcsenotestest 57 0 13
 v210ghfasttest 52 0 1

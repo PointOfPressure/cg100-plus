@@ -330,9 +330,9 @@ __attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);
 /* CLOSE (V210FORMLOOK): Casio's letters set by their ink. Their cells are wide and a dot's is as wide as a digit's, which is right for a list and
    wrong beside a drawing or in a line of maths: "0 . 2". Here each letter comes as near the one before as an even gap allows, row by row, so
    that "Vo" and "7." nest; the pixels are Casio's. Drawing and measuring are one function, and it gives the ink's box, which labels are placed by.
-   A letter's edges are worked out once and kept (6 KB on the heap, from the first close text on) */
-typedef struct { uint16_t key; int8_t a, b, top, bottom; uint8_t menu; int8_t dy; uint8_t lo[CAP_ROWS], hi[CAP_ROWS]; } edges_t;     /* a, b: the ink's first and last column; lo 99: nothing in this row; menu: the menu font's letter; dy: drawn that much lower */
-#define EDGES 128
+   A letter's edges are worked out once and kept (14 KB on the heap, from the first close text on) */
+typedef struct { uint16_t key; int8_t a, b, top, bottom; uint8_t menu; int8_t dy; uint8_t lo[CAP_ROWS], near[CAP_ROWS]; } edges_t;     /* a, b: the ink's first and last column; lo 99: nothing in this row; near: the last column of ink in it or the row above or below, 99: none; menu: the menu font's letter; dy: drawn that much lower */
+#define EDGES 256           /* (a power of two; the two sizes of our pages have a half each: they pushed each other out, and every letter was worked out again at every key) */
 #define MENU_DOWN(f) ((f) == OSF_NARROW ? 1 : (f) == OSF_BOLD ? 0 : 5)      /* how much lower the menu font's line is in its rows */
 static edges_t *edges_kept;
 static __attribute__((noinline)) edges_t const *edges_of(osfont_t font, char const *ch, int len)
@@ -341,7 +341,7 @@ static __attribute__((noinline)) edges_t const *edges_of(osfont_t font, char con
     static bool tried;
     if(!edges_kept && !tried) { tried = true; edges_kept = calloc(EDGES, sizeof *edges_kept); }
     uint16_t const key = (uint16_t)((font + 1) << 13 | (len == 2 ? ((uint8_t)ch[0] == 0x7f ? 0x100 : ((uint8_t)ch[0] - 0xe4) << 8 | 0x1000) | (uint8_t)ch[1] : (uint8_t)ch[0]));
-    edges_t *e = edges_kept ? &edges_kept[(key ^ key >> 7) & (EDGES - 1)] : &alone;
+    edges_t *e = edges_kept ? &edges_kept[((key ^ key >> 7) & (EDGES / 2 - 1)) | (font == OSF_MENU ? EDGES / 2 : 0)] : &alone;
     if(e->key == key && e->key) return e;
     uint32_t r[CAP_ROWS] = { 0 }, any = 0;
     uint8_t const c = (uint8_t)ch[0];
@@ -357,23 +357,30 @@ static __attribute__((noinline)) edges_t const *edges_of(osfont_t font, char con
     if(e->menu || below) { memset(r, 0, sizeof r); run(0, -100 + e->dy, e->menu ? OSF_MENU : font, 0, ch, 1); }
     cap = NULL;
     e->key = key;
+    int8_t hi[CAP_ROWS];
     e->a = 99; e->b = e->bottom = -1; e->top = 99;
     for(int i = 0; i < CAP_ROWS; i++) {
-        e->lo[i] = 99; e->hi[i] = 0;
-        for(int k = 0; r[i]; k++, r[i] <<= 1) if(r[i] & 0x80000000u) { if(e->lo[i] == 99) e->lo[i] = (uint8_t)k; e->hi[i] = (uint8_t)k; }
+        e->lo[i] = 99; hi[i] = -1;
+        for(int k = 0; r[i]; k++, r[i] <<= 1) if(r[i] & 0x80000000u) { if(e->lo[i] == 99) e->lo[i] = (uint8_t)k; hi[i] = (int8_t)k; }
         if(e->lo[i] == 99) continue;
         if(e->lo[i] < e->a) e->a = (int8_t)e->lo[i];
-        if(e->hi[i] > e->b) e->b = (int8_t)e->hi[i];
+        if(hi[i] > e->b) e->b = hi[i];
         if(e->top == 99) e->top = (int8_t)(i - CAP_UP);
         e->bottom = (int8_t)(i - CAP_UP);
+    }
+    for(int i = 0; i < CAP_ROWS; i++) {
+        int m = hi[i];
+        if(i && hi[i - 1] > m) m = hi[i - 1];
+        if(i < CAP_ROWS - 1 && hi[i + 1] > m) m = hi[i + 1];
+        e->near[i] = (uint8_t)(m < 0 ? 99 : m);
     }
     return e;
 }
 int os_close_raw(int x, int y, osfont_t font, uint16_t color, char const *s, int how, os_ink_t *ink)
 {
     int const gap = font == OSF_MENU || font == OSF_BOLD ? 2 : 1, space = font == OSF_MENU || font == OSF_BOLD ? 6 : font == OSF_NARROW ? 5 : 4;
-    int16_t right[CAP_ROWS];
-    int end = x, top = 99, bottom = -99, first = 0, eight = 0;
+    uint8_t near[CAP_ROWS];             /* the letter before (a copy: this one may take its place in what is kept), and where it stands */
+    int pat = 0, ptop = 0, pbottom = -1, end = x, top = 99, bottom = -99, first = 0, eight = 0;
     bool any = false, blank = true;
     if(how & CLOSE_DIGITS) { edges_t const *e = edges_of(font, "8", 1); eight = e->b - e->a + 1; }
 #ifdef M2_HOST
@@ -395,15 +402,15 @@ int os_close_raw(int x, int y, osfont_t font, uint16_t color, char const *s, int
         }
         else if(!blank) {
             at += gap - (gap > 1 ? 2 : 1);                      /* (their boxes at most two nearer than the gap) */
-            for(int i = 0; i < CAP_ROWS; i++) {
+            int const i0 = (e->top > ptop - 1 ? e->top : ptop - 1) + CAP_UP, i1 = (e->bottom < pbottom + 1 ? e->bottom : pbottom + 1) + CAP_UP;
+            for(int i = i0; i <= i1; i++) {                     /* (the rows where both have ink, or next to each other) */
                 if(e->lo[i] == 99) continue;
-                int r = right[i];
-                if(i && right[i - 1] > r) r = right[i - 1];
-                if(i < CAP_ROWS - 1 && right[i + 1] > r) r = right[i + 1];
-                if(r + 1 + gap - e->lo[i] > at) at = r + 1 + gap - e->lo[i];
+                int const r = near[i];
+                if(r != 99 && pat + r + 1 + gap - e->lo[i] > at) at = pat + r + 1 + gap - e->lo[i];
             }
         }
-        for(int i = 0; i < CAP_ROWS; i++) right[i] = (int16_t)(e->lo[i] == 99 ? -9999 : at + e->hi[i]);
+        memcpy(near, e->near, sizeof near);
+        ptop = e->top; pbottom = e->bottom; pat = at;
         if(e->top < top) top = e->top;
         if(e->bottom > bottom) bottom = e->bottom;
         if(how & CLOSE_DRAW) run(at, y + e->dy, e->menu ? OSF_MENU : font, color, ch, 1);
