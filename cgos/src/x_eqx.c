@@ -505,7 +505,7 @@ static form_t const sforms[XS_N] = {
         { "p=", F_NUM, D_NONE, 0, "p: the proportion before\n(H0: p=...)", NULL },
         { "H1: p", F_CHOICE, D_NONE, 0, "H1: < decreased, > increased,\n\x11 changed (the question's word)", "<|>|\x11" },
         { "Level %=", F_NUM, D_NONE, 0, "Level: the significance level,\ne.g. 5 for 5%", NULL },
-        { "x=", F_WHOLE, D_NONE, 0, "x: how many in the sample\nhave it", NULL } } },
+        { "x=", F_WHOLE, D_NONE, 1, "x: how many in the sample have\nit (empty: the critical region)", "(empty: critical region)" } } },
     [XS_NTEST] = { "Normal Hypothesis Test", "Normal Test: Mean", 7, (field_t const[]){
         { "\xe6\x4b=", F_NUM, D_NONE, 0, "\xe6\x4b: the mean before (H0)", NULL },
         { "\xe6\x51=", F_NUM, D_NONE, 0, "\xe6\x51: the standard deviation", NULL },
@@ -3314,7 +3314,16 @@ static cx round_sf(cx a, int sf)
 }
 
 static void (*err_behind)(void);        /* HOMES2: the screen under an error (NULL: the Setup) */
-static void error(char const *l1, char const *l2) { eq_error(l1, l2, err_behind ? err_behind : draw_setup); }
+static void error(char const *l1, char const *l2)
+{
+    if(view() && !fv_engine_rows() && !strcmp(l1, "Missing Value")) {        /* the view's own words for it */
+        bool typed = false;
+        for(int i = 0; i < form->nf; i++) typed |= fv[i] != NULL;
+        l1 = typed ? "Still needed" : "Type what the question gives";
+        if(!typed) l2 = NULL;
+    }
+    eq_error(l1, l2, err_behind ? err_behind : draw_setup);
+}
 static bool run_cmd(char const *cmd);
 
 static uint8_t work_blue[16];               /* bit i: Working row i is a part's heading (blue) */
@@ -3978,6 +3987,21 @@ static bool solve_execute(void)
                         m2_free(val);
                     }
                     k++;
+                    continue;
+                }
+                if(os_extras && which == X_SOLVE && k && form->f[k - 1].kind == F_HEAD && form->f[k - 1].tag && form->f[k - 1].tag[0] <= 'Z' && !form->f[k - 1].tag[1] && (!strcmp(form->f[k].name, "x=") || !strcmp(form->f[k].name, "x (i)="))) {
+                    char const *head = fname(&form->f[k - 1]);          /* V210FORMALL: A(1, 2, 1), not x=1, y=2, z=1 */
+                    if(strncmp(head, "Vector ", 7)) m2_insert_string(&c, form->f[k - 1].tag);
+                    else { m2_insert_string(&c, head + 7); m2_insert_char(&c, '='); }
+                    for(int j = 0; j < 3 && k + j < form->nf; j++) {
+                        if(j == 2 && !fv[k + j]) break;
+                        m2_insert_string(&c, j ? ", " : "(");
+                        expr_t *val = fv[k + j] ? m2_copy(fv[k + j], NULL, 0) : NULL;
+                        if(val && m2_lower) shown_letters(val);
+                        if(val) { m2_insert_expr(&c, val); m2_free(val); } else m2_insert_char(&c, '0');
+                    }
+                    m2_insert_char(&c, ')');
+                    k += 2;
                     continue;
                 }
                 m2_insert_string(&c, nm);

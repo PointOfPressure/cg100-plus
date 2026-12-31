@@ -55,10 +55,6 @@ LK(root_k, "Finds a root of f(x)=0 by trying values.", "For show there is a root
    R(4, "Iteration formula", "g(x)", "x=g(x), for iteration only"), R(5, "First value is called", "", "x0 or x1, as the question says"),
    R(6, "First value", "", "Empty: no iterations"), R(7, "Steps", "", "How many new values, 1 to 20"), ACC(8))
 
-#define PT(a, n) P(a, n ", x", "", "Its x"), P(a + 1, n ", y", "", "Its y"), R(a + 2, n ", z", "", "Empty: in 2D")
-LK(vect_k, "Two or three points and what joins them.", "For distance, direction, angle or area from points.", "A(1,2,0), B(4,6,0): find AB and its length.",
-   PT(1, "Point A"), PT(5, "Point B"), PT(9, "Point C"))
-
 LK(impl_k, "A curve whose equation mixes x and y.", "For dy/dx, a tangent or the flat points.", "Find the tangent to x" SQ "+xy+y" SQ "=7 at (1,2).",
    R(0, "Curve", "", "Its equation. y is ALPHA Y"), R(1, "x of the point", "", "One of x, y is enough"), R(2, "y of the point", "", "One of x, y is enough"),
    R(3, "Flat points", "", "Where dy/dx is 0"))
@@ -85,7 +81,7 @@ LK(de_k, "An equation with a rate, solved for the curve.", "For dy/dx=something,
 
 LK(rates_k, "Links two rates with the chain rule.", "For a shape growing or draining over time.", "A sphere grows at dr/dt=2. Find dV/dt at r=5.",
    R(0, "Formula", "y", "With its letter, like V=..."), R(1, "Rate given", "", "Which rate the question gives"), R(2, "Its value", "", "The rate, like 5"),
-   R(3, "At x", "x", "Empty: the answer in terms of x"))
+   R(3, "At x", "", "Empty: the answer in terms of x"))
 
 static fv_ans_t const model_a[] = { { "A", "Number in front", "A", FP_NONE }, { "k", "Constant in the power", "k", FP_NONE } };
 LKA(model_k, "Growth and decay, or a straight line on a log graph.", "For y=Ae^(kx), ab^x or ax^n from data.", "y=Ae^(kx) goes through (0,3) and (2,12).", model_a,
@@ -155,7 +151,7 @@ fv_look_t const *lk_pure(int t)
     switch(t) {
     case XS_STAT: return &stat_k; case XS_TANGENT: return &tan_k; case XS_AREA: return &area_k; case XS_TRIG: return &trig_k; case XS_PFRAC: return &pfrac_k;
     case XS_BINOM: return &binom_k; case XS_COEF: return &coef_k; case XS_PARTS: return &parts_k; case XS_SUBST: return &subst_k; case XS_ROOT: return &root_k;
-    case XS_VECT: return &vect_k; case XS_IMPLICIT: return &impl_k; case XS_PARAM: return &param_k; case XS_RFORM: return &rform_k; case XS_TRIANGLE: return &tri_k;
+    case XS_IMPLICIT: return &impl_k; case XS_PARAM: return &param_k; case XS_RFORM: return &rform_k; case XS_TRIANGLE: return &tri_k;
     case XS_SECTOR: return &sector_k; case XS_DE: return &de_k; case XS_RATES: return &rates_k; case XS_MODEL: return &model_k; case XS_OPT: return &opt_k;
     case XS_CIRCLE: return &circle_k; case XS_CHORD: return &chord_k; case XS_PERR: return &perr_k; case XS_SEQ: return &seq_k; case XS_FUNC: return &func_k;
     case XS_DISC: return &disc_k; case XS_PROOF: return &proof_k; case XS_INTGIVEN: return &intg_k; case XS_ASSUME: return &assume_k; case XS_FACTOR: return &factor_k;

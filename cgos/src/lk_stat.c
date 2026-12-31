@@ -13,9 +13,12 @@
 #define H1 "Less, more or changed, from the question"
 #define LEVEL(f) R(f, "Significance level", "", "In per cent: 5 means 5%")
 
-LKD(btest_k, lkd_btest, "A test of a proportion from how many in a sample.", "For test at the 5% level with a binomial count.", "p was 0.3. Of 20, 11 have it. Has p increased?",
-   R(0, "Number in the sample", "n", "How many were looked at"), R(1, "Proportion before", "p", "The value in H0"), R(2, "Alternative hypothesis", "", H1),
-   LEVEL(3), R(4, "Number that have it", "x", "How many in the sample do"))
+static fv_row_t const btest_r[] = {
+    R(0, "Number in the sample", "n", "How many were looked at"), R(1, "Proportion before", "p", "The value in H0"), R(2, "Alternative hypothesis", "", H1),
+    LEVEL(3), E(4, "Number that have it", "x", "Empty: the critical region is found", "find the region") };
+static fv_ans_t const btest_a[] = { { "Level", "Actual level", "", FP_NONE } };
+static fv_look_t const btest_k = { "A test of a proportion from how many in a sample.", "For test at the 5% level with a binomial count.",
+    "p was 0.3. Of 20, 11 have it. Has p increased?", LOOK(btest_r, btest_a), .draw = lkd_btest };
 
 LKD(ntest_k, lkd_ntest, "A test of a mean from a sample of normal values.", "For test whether the mean has changed.", "Mean was 50, SD 6. 36 average 52. Has it increased?",
    R(0, "Mean before", "\xe6\x4b", "The value in H0"), R(1, "Standard deviation", "\xe6\x51", "Of one value"), R(2, "Alternative hypothesis", "", H1),

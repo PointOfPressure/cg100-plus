@@ -74,7 +74,7 @@ LK(fmac_k, "Maclaurin series, and estimates from it.", "For a function as powers
    M(2, "Estimate at x", "", "Its value there and the percentage error"), M(3, "Number to estimate", "", "Such as ln(1.1): finds which x to use"))
 
 LK(froots_k, "Roots of a polynomial without solving it.", "For sums, products and new equations.", "x^3-4x^2+7x-2=0 has roots a, b, c.",
-   R(0, "Equation", "", "In x or Z, letters allowed"), E(1, "Its roots as written", "", "Such as A,B,A+B, if the question names them", "none"),
+   R(0, "Equation", "", "In x or Z, letters allowed"), E(1, "Its roots as written", "", "Such as A,B,A+B, if one depends on others", "none"),
    E(2, "A root of new equation", "", "Such as 2A-1: finds that equation", "none"), E(3, "Sum to find", "", "Over the roots, such as 1/A+1/B+1/C", "none"),
    M(4, "Fact about the roots", "", "Such as A+B=4"))
 

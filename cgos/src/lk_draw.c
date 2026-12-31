@@ -2,6 +2,7 @@
 #include "lk_draw.h"
 #include <math.h>
 #include <stddef.h>
+#include <stdio.h>
 #define PI 3.14159265358979
 #define SIGMA "\xe6\x51"
 
@@ -31,6 +32,16 @@ void lkd_normal(fp_t const *p)
         fp_row(fp_bell_x(&b, up ? (z > 1 ? z : 1) : (z < -1 ? z : -1)), b.y - b.h / 2, up ? FP_NE : FP_NW, 5);
         return;
     }
+    if(!l && !h && fp_has(6) && fp_has(8)) {        /* a value whose probability is known */
+        double q = fp_num(8, 0.25);
+        if(!(q > 0 && q < 1)) q = 0.25;
+        bool const up = fp_pick(7) == 1;
+        double const z = fp_z(up ? 1 - q : q);
+        fp_shade(&b, up ? z : -4, up ? 4 : z, 8);
+        at_z(&b, z, 6);
+        if(fp_has(9) && fp_has(11)) { double const r = fp_num(11, 0.25); if(r > 0 && r < 1) at_z(&b, fp_z(fp_pick(10) == 1 ? 1 - r : r), 9); }
+        return;
+    }
     lo = scale && isfinite(lo) ? (lo - m) / s : -1;
     hi = scale && isfinite(hi) ? (hi - m) / s : 1;
     if(l && h && !(lo < hi)) return;
@@ -57,7 +68,12 @@ void lkd_ntest(fp_t const *p)
     fp_row(b.x, b.y, FP_S, 0);
     if(which != 1) fp_shade(&b, -4, -c, 3);
     if(which != 0) fp_shade(&b, c, 4, 3);
-    if(fp_has(3)) fp_row(fp_bell_x(&b, which == 0 ? -c : c), b.y - b.h * exp(-c * c / 2), which == 0 ? FP_NW : FP_NE, 3);
+    if(fp_has(3)) {
+        char t[24];
+        snprintf(t, sizeof t, "%g%%", which == 2 ? fp_num(3, 5) / 2 : fp_num(3, 5));
+        fp_label(fp_bell_x(&b, which == 0 ? -c : c), b.y - b.h * exp(-c * c / 2), which == 0 ? FP_NW : FP_NE, t, "", 3);
+        if(which == 2) fp_label(fp_bell_x(&b, -c), b.y - b.h * exp(-c * c / 2), FP_NW, t, "", 3);
+    }
     if(isfinite(x) && isfinite(m) && s > 0 && n > 0) {
         double z = (x - m) / (s / sqrt(n));
         z = z > 3 ? 3 : z < -3 ? -3 : z;
@@ -90,14 +106,24 @@ static void bars(fp_t const *p, double n, double q, double a, double b, int part
         }
     }
     double const at = a >= lo && a <= hi && a > 0 ? a : b;
-    if(at >= lo && at <= hi && part != FP_NONE) fp_row((floor((at - lo) / each) + 0.5) * gap, y, FP_S, part);
+    if(at >= lo && at <= hi && part != FP_NONE && fp_has(part)) fp_row((floor((at - lo) / each) + 0.5) * gap, y, FP_S, part);
 }
 void lkd_btest(fp_t const *p)
 {
     double const x = fp_num(4, NAN), n = fp_num(0, NAN), q = fp_num(1, NAN);
     int const which = fp_pick(2);
     bool const low = which == 0 || (which == 2 && x < n * q);
+    double const lev = fp_num(3, NAN) / 100;
     if(isfinite(x)) bars(p, n, q, low ? 0 : x, low ? x : n, 4);
+    else if(which != 2 && lev > 0 && lev < 1 && n >= 1 && n <= 2000 && q > 0 && q < 1) {       /* the region asked for: as far in as the level lets it */
+        double const qq = which == 0 ? q : 1 - q;
+        double t = pow(1 - qq, n), sum = 0;
+        int k = 0;
+        if(t > 0) for(; k <= n && sum + t <= lev; k++) { sum += t; t *= (n - k) / (k + 1) * qq / (1 - qq); }
+        if(!k) bars(p, n, q, -1, -1, FP_NONE);
+        else if(which == 0) bars(p, n, q, 0, k - 1, 4);
+        else bars(p, n, q, n - k + 1, n, 4);
+    }
     else bars(p, n, q, -1, -1, FP_NONE);
 }
 void lkd_bdist(fp_t const *p)
@@ -228,7 +254,7 @@ static void three(fp_t const *p, double *x, double *y, double *r, int n)
     y[0] = y[1] = p->h / 2 - up; y[2] = p->h / 2 + up;
 }
 /* the numbers of the sets by their names, those of the parts where they are: only[] the parts' rows (A, B, C, AB, AC, BC, ABC, outside) */
-static void sets(fp_t const *p, int n, int const *ring_of, int const *part)
+static void sets(fp_t const *p, int n, int const *ring_of, int const *part, double const *is)
 {
     double x[3], y[3], r;
     three(p, x, y, &r, n);
@@ -240,16 +266,26 @@ static void sets(fp_t const *p, int n, int const *ring_of, int const *part)
     double const mx = p->w / 2, my = n > 2 ? (y[0] * 2 + y[2]) / 3 : y[0];
     double const at[8][2] = { { x[0] - r * 0.5, y[0] - r * 0.15 }, { x[1] + r * 0.5, y[1] - r * 0.15 }, { mx, y[2] + r * 0.55 }, { mx, n > 2 ? y[0] - r * 0.4 : my },
         { mx - r * 0.55, my + r * 0.35 }, { mx + r * 0.55, my + r * 0.35 }, { mx, my + r * 0.05 }, { x[0] - r * 0.7, y[2] + r * 0.8 } };
-    for(int i = 0; i < 8; i++) if(part[i] >= 0 && fp_has(part[i]) && (n > 2 || i < 2 || i == 3 || i == 7)) fp_label(at[i][0], at[i][1], FP_IN, fp_text(part[i]), "", part[i]);
+    for(int i = 0; i < 8; i++) if(part[i] >= 0 && fp_has(part[i]) && (n > 2 || i < 2 || i == 3 || i == 7)) {
+        char t[24];
+        if(is && !isfinite(is[i])) continue;                            /* the row counts more than this part, and how much more isn't known */
+        if(is) snprintf(t, sizeof t, "%.4g", is[i]);
+        fp_label(at[i][0], at[i][1], FP_IN, is ? t : fp_text(part[i]), "", part[i]);
+    }
 }
 void lkd_sets(fp_t const *p)
 {
     int const n = fp_has(4) || fp_has(6) || fp_has(7) || fp_has(8) ? 3 : 2;
-    static int const ring_of[3] = { 2, 3, 4 }, whole[8] = { -1, -1, -1, 5, 6, 7, 8, 9 }, each[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
-    sets(p, n, ring_of, fp_pick(1) ? each : whole);
+    static int const ring_of[3] = { 2, 3, 4 }, whole[8] = { 2, 3, 4, 5, 6, 7, 8, 9 }, each[8] = { 2, 3, 4, 5, 6, 7, 8, 9 };
+    if(fp_pick(1)) { sets(p, n, ring_of, each, NULL); return; }
+    double v[8];                                    /* whole sets are given: what is left for each part */
+    for(int i = 0; i < 8; i++) v[i] = fp_num(whole[i], NAN);
+    double const abc = n > 2 ? v[6] : 0, ab = v[3] - abc, ac = n > 2 ? v[4] - abc : 0, bc = n > 2 ? v[5] - abc : 0;
+    double const only[8] = { v[0] - ab - ac - abc, v[1] - ab - bc - abc, v[2] - ac - bc - abc, ab, ac, bc, abc, v[7] };
+    sets(p, n, ring_of, whole, only);
 }
 void lkd_regions(fp_t const *p)
 {
     static int const ring_of[3] = { FP_NONE, FP_NONE, FP_NONE }, each[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
-    sets(p, fp_has(2) || fp_has(4) || fp_has(5) || fp_has(6) ? 3 : 2, ring_of, each);
+    sets(p, fp_has(2) || fp_has(4) || fp_has(5) || fp_has(6) ? 3 : 2, ring_of, each, NULL);
 }

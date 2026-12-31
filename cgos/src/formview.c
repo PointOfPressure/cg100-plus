@@ -1029,6 +1029,15 @@ static void short_text(ans_t *o)
     short_numbers(o->sf3);
     if(!strcmp(o->sf3, o->full)) o->sf3[0] = 0;
 }
+/* t as an expression, its roots roots: (5+\x86(13))/2 */
+static expr_t *roots_drawn(char const *t)
+{
+    char b[200];
+    int n = 0;
+    for(; *t && n < (int)sizeof b - 5; t++) if(*t == '\x86' && t[1] == '(') { memcpy(b + n, "sqrt", 4); n += 4; } else b[n++] = *t;
+    b[n] = 0;
+    return fio_expr(b);
+}
 static char const *text_of(ans_t const *a) { return a->sf3[0] && !res.all ? a->sf3 : a->full; }
 /* a line of words that is an answer all the same: "(b) F=-R=10i-5j N", "26.6\x9c above i": the look has a name for what is before
    its last "=", or (lab "*above i") for what it ends with */
@@ -1219,6 +1228,12 @@ static bool result_make(fv_form_t const *f)
             }
             o->text = true;
             char const *s = no_part(o->full);
+            if(!f->ready && !strncmp(s, "CR: ", 4)) {      /* (the tests' short word, for a row that has room) */
+                snprintf(o->name, sizeof o->name, "%s", TR("Critical region"));
+                memmove(o->full, s + 4, strlen(s + 4) + 1);
+                o->text = false;
+                continue;
+            }
             if(!f->ready && s != o->full) memmove(o->full, s, strlen(s) + 1);
             if(!f->ready) short_text(o);
             continue;
@@ -1316,7 +1331,7 @@ static bool result_make(fv_form_t const *f)
         o->zero = !line && a->v == 0;
         char p[128];
         if(!line && a->e && !a_number(o->full) && !plain(a->e, p, sizeof p)) o->e = m2_copy(a->e, NULL, 0);
-        if(!line && !o->e && !f->ready && strstr(o->full, "^(")) o->e = fio_expr(o->full);      /* 20+65e^(-0.115x), its power raised */
+        if(!line && !o->e && (strstr(o->full, "^(") ? !f->ready : strstr(o->full, "\x86(") && strstr(o->full, ")/"))) o->e = roots_drawn(o->full);      /* 20+65e^(-0.115x), its power raised */
         if(f->ready) {                  /* what the engine rounded it to; FORMAT: what it was before that */
             if(isfinite(a->v) && strlen(o->full) < sizeof o->sf3 && !same_digits(o->full, a->v)) {
                 strcpy(o->sf3, o->full);
@@ -1633,7 +1648,7 @@ char const *fv_text(fv_form_t const *f, int i, bool answer)
     if(!a) return NULL;
     char const *s = a->sf3[0] ? a->sf3 : a->full;      /* (all the digits are in the rows, a drawing has no room for them) */
     if(strlen(s) > 40 || (strlen(s) > 12 && strchr(s, '('))) return NULL;     /* (49sin(2A)/g: its letter, in a drawing) */
-    snprintf(t, sizeof b[0], "%s%s", s, *u == '\x9c' ? u : "");
+    snprintf(t, sizeof b[0], "%s%s", s, *u == '\x9c' && !strchr(s, '\x9c') ? u : "");
     return t;
 }
 bool fv_has(fv_form_t const *f, int i, bool answer) { return i < f->nf && (f->v[i] || (answer && found_for(i))); }
