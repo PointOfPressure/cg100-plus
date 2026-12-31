@@ -16,6 +16,7 @@
 - In Spanish a projectile's answers have no drawing: "sobre la horizontal" needs the whole width. In all other languages it is there.
 - With one value typed, "finds it" can come late: 1.2 s on the emulated calculator in Constant Acceleration, longer in Projectile. It is worked out behind the screen and any key ends it, so typing doesn't wait.
 - Opening a Mechanics form takes 47 ms longer than before (212 instead of 165).
+- After Calculate or a search, Distribution or Statistics takes 48 ms to open instead of 12, and Graph now and then 62: there isn't room for all of Casio's apps beside a Further form, so they are closed and read again. The tab bar still comes in 3 ms. Going back to the search from a Further form or a note with a drawing takes 50 to 90 ms longer, for the same reason.
 - A row that has to be typed even when it is nothing: "B before" in a Further collision wants its 0 (it says so). The old form took it as 0.
 - Smooth letters outside forms, the switch per place and LaTeX typing are v210fonts-private's, as you said on 31 Dec.
 
@@ -78,7 +79,9 @@ Milliseconds on the emulated calculator (`v103perfemu.py 'Question solver'`, Con
 - My first numbers here were wrong. I had counted instructions on the PC, where the drawing's decimals cost nothing; on the calculator a DOWN took 41 ms. The drawing now counts in whole numbers.
 - After a value, what it will find is worked out behind the screen: up to 1.2 s with one value in Constant Acceleration, and any key ends it.
 - Letters are drawn faster everywhere than on main (a search list 2% less work, counted on the PC).
-- Memory: the forms' words and drawings lie in the form view's part, not in the solver's, so what isn't a Mechanics form has what it had. Further Maths' Mechanics in a dark theme are the tightest: about 250 KB free with a collision worked out, on main 300. In that place saving what you typed could fail for want of 64 KB; it asks for 2 KB now.
+- Memory: the forms' words and drawings lie in two parts of their own (`fview`; `flook` for Further Maths), not in the solver's, so what isn't a Mechanics form has what it had.
+- Found late: with every app open, a Further collision said "Memory ERROR" while you typed, because the new parts took what the symbolic maths needs. CG100+ now keeps about 200 KB more free for a form: when Calculate or a search opens, Statistics and Spreadsheet are closed for it first, Graph last. With the answer worked out about 300 KB are free, on main 260 to 300. The form is in `v210perftest` now.
+- In the same place saving what you typed could fail for want of 64 KB; it asks for 2 KB now.
 - Leaving a form gives back all its memory, and 200 openings leave nothing behind (`same`).
 
 ## The student's day
@@ -95,7 +98,7 @@ About 32 questions, from HOME, by what the screen says: AS 2025; A-level Paper 2
 
 ## Tests
 
-- New: `v210formlooktest`, 5,435 checks (0 need the OS image). In run.sh's lists, baseline.txt, public.txt and groups.
+- New: `v210formlooktest`, 5,594 checks (0 need the OS image). In run.sh's lists, baseline.txt, public.txt and groups.
 - Old suites that count DOWNs run with `SIM_ROWS=1` (the rows in the engine's order), so no case was dropped.
 - The first `--touched` run was red. Mended in the forms: a key's cost, the memory in Further forms, Casio's apps opening late, and Edexcel's "how to sketch a graph", which I had switched off for an empty form.
 - Changed because the screen changed on purpose: `critcalcfixtest`, `edxsearchtest`, `gcseboardtest` ("Radius=" on AQA too), `gcsestattest` (EXE for the Working), `opt1test`, `perf2test`, `pfix1test`, `roundhalftest`, `ux9test`, `v110auditmathstest`, `v200animtest`, `v200animalltest` (a form's drawing changes at once), `v200fmoptstest`. No case was dropped.
