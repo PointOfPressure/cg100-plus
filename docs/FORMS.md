@@ -83,7 +83,7 @@ Descriptions in TOOLS; Smooth Text, themes, Large Text, languages, Full Screen.
 
 1. Write its rows, in the order a question gives them. The row's number is the engine's, the place is yours:
 
-       { SL_Q, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
+       { SL_Q, 0, "Coeff. of friction", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
 
    the words, the letter the exam uses, one sentence, what an empty one means, what the engine is given then, the answer's first line then.
    `FV_MORE`: seldom needed, under the row More at the end (it opens in place, and by itself when something is in it). `FV_PLAIN`: the sentence
@@ -106,4 +106,22 @@ Descriptions in TOOLS; Smooth Text, themes, Large Text, languages, Full Screen.
 always said: in the row, as the answer's first line and in the Working. A mass, a length or a speed is never taken: it is "still needed". An answer
 that doesn't depend on it is given all the same (`FV_LETTER`).
 
-**Words.** No sentence for what the name says already. No keys that anyone would guess. Sentences fit one line of the screen, in every language.
+**Letters.** A letter typed for something not known (`3k`) brings the rows with `FV_FORLET` out of More ("Also given"), and is the first answer. `.with` (a bit
+for each row): what an empty row is taken as counts only when one of those has something in it (a beam is light when something else is on it). [DEL] on an
+empty row says that the question asks for it: the form's `.asked`.
+
+**Answers in words.** An entry whose `lab` begins with `*` is for a line that ends so ("*above i"); `"then v"` names the v that goes with the answer
+before it ("Greatest v at t=5.9"); `"Across m/s"` tells a speed from a distance the engine gives the same label. The look compares English with
+English: `fio_answer_t.en` is the label before it was translated, because two of ours can be one word in another language.
+
+**Words.** No sentence for what the name says already. No keys that anyone would guess. Sentences fit one line of the screen, in every language: about 52
+letters; a longer one is cut at the end of a sentence, so the first has to stand alone. New ones go into `cgos/lang/*.tsv`. No name ends in
+a full stop (the translator takes it off), and a word CASIO's own dictionary has ("Range", "Times", "Angle", "Formula") comes out as CASIO means it: write
+"Horizontal range". Lists have a few grey words at the right (`menu_say`) and What Is This? in TOOLS (`menu_what`), never a line under them.
+
+**Time.** What "finds it" and "needed" are is worked out after the screen is drawn, by solving quietly, and any key ends that at once (`work_stop()`, busy.c).
+A form never waits for it.
+
+**What the simulator says**, for tests, with `SIM_TEXTLOG=1`: `CUT` a sentence that lost something, `OVER` a name that runs into its value, `PIC` a label with no room
+(100) or ink outside the drawing (50), `LOOK`, `LOOKROW`, `LOOKEND` the look as written, `LOOKTR` a word and its translation, `LOOKANS` an answer's row, sign and value.
+`SIM_FONTLOG=1`: `FONT` for each text. `SIM_ROWS=1`: the rows in the engine's order, for older tests that count DOWNs; `SIM_ALLROWS=1`: with those a choice makes idle.

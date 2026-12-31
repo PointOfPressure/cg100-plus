@@ -117,6 +117,18 @@ static int v_solve(char const *const *put, uint32_t *found, char *why, int size,
     return r;
 }
 
+/* the English of name, what row r (or the text over it, that) is called on the screen: one word can stand for two of ours in another
+   language, and the look has the English one. NULL: not known */
+static char const *name_en(row_t const *r, char const *name)
+{
+    if(!lang_cur || !r->en[0]) return NULL;
+    char const *w = r->lab[0] ? TR(r->en) : lang_words(r->en);
+    if(row_letter(r) && r->en[0] != '(') name += 4;       /* (the letter came after) */
+    size_t n = strlen(w), m = strlen(name);
+    while(n && w[n - 1] == ' ') n--;
+    while(m && name[m - 1] == ' ') m--;
+    return n && n == m && !memcmp(w, name, n) ? r->en : NULL;
+}
 /* an answer that doesn't need the mass that wasn't given is worked out with letters, a=0.32679g: in numbers too, as the last line and the answer */
 static void view_numbers(void)
 {
@@ -133,7 +145,8 @@ static void view_numbers(void)
         int fi;
         if(!r->x || r->lab[0] || q_letter(r->x, letter) || !q_letter(r->x, 'G')) continue;
         fio_row(&a, r->x, NULL, false);
-        if((q_got.want = fv_field_of(vf.look, a.name)) < 0) continue;
+        char const *en = name_en(r, a.name);
+        if((q_got.want = fv_field_of(vf.look, en ? en : a.name)) < 0) continue;
         v_solve(put, &f, w, sizeof w, &fi);
         q_got.want = -1;
         if(!q_got.got) continue;
@@ -168,6 +181,7 @@ static bool v_answer(int i, fio_answer_t *o)
             snprintf(o->name, sizeof o->name, "%s", over ? over : r->lab);
             snprintf(o->unit, sizeof o->unit, "%s", r->unit ? r->unit : "");
             fio_row(o, r->x, r->d, o->name[0] != 0);
+            o->en = name_en(over ? r - 1 : r, o->name);
         }
         return true;
     }

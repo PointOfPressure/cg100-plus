@@ -87,18 +87,34 @@ static bool one_of(char const *s, char const *b)
     return false;
 }
 
+/* an answer's label is the look's: as it is written there, or as the engine put it into the language that is set ("Across m/s": without its unit) */
+static bool said_as(char const *lab, char const *b)
+{
+    if(!strcmp(lab, b)) return true;
+    if(!lang_cur || !lab[0] || !lab[1]) return false;
+    if(!strcmp(TR(lab), b)) return true;
+    char const *u = strrchr(lab, ' '), *v = strrchr(b, ' ');
+    if(!u || !v || strcmp(u, v) || u - lab > 40) return false;
+    char t[48];
+    memcpy(t, lab, (size_t)(u - lab));
+    t[u - lab] = 0;
+    char const *w = TR(t);
+    return strlen(w) == (size_t)(v - b) && !memcmp(w, b, (size_t)(v - b));
+}
+
 /* the row an answer's label is about ("(a) R=" is R's), -1: none; name, sym: its words */
+static char label_b[64];                /* a label no row and no answer of the look has */
 static int label_row(fv_look_t const *k, char const *lab, fv_ans_t *o)
 {
-    static char b[64];
+    char *const b = label_b;
     if(lab[0] == '(' && lab[1] >= 'a' && lab[1] <= 'n' && lab[2] == ')' && lab[3] == ' ') lab += 4;
     while(*lab == ' ') lab++;
-    snprintf(b, sizeof b, "%s", lab);
+    snprintf(b, sizeof label_b, "%s", lab);
     int n = (int)strlen(b);
     while(n && (b[n - 1] == '=' || b[n - 1] == ' ')) b[--n] = 0;
     *o = (fv_ans_t){ lab, b, "", FP_NONE, NULL };
-    for(int i = 0; i < k->nans; i++) if(!strcmp(k->ans[i].lab, b)) { *o = k->ans[i]; return o->field == FP_NONE ? -1 : o->field; }
-    for(int i = 0; i < k->n; i++) if(one_of(k->row[i].sym, b) || one_of(k->row[i].name, b)) {
+    for(int i = 0; i < k->nans; i++) if(said_as(k->ans[i].lab, b)) { *o = k->ans[i]; return o->field == FP_NONE ? -1 : o->field; }
+    for(int i = 0; i < k->n; i++) if(one_of(k->row[i].sym, b) || one_of(k->row[i].name, b) || (lang_cur && !strchr(k->row[i].name, '|') && said_as(k->row[i].name, b))) {
         *o = (fv_ans_t){ lab, part_of(k->row[i].name), part_of(k->row[i].sym), k->row[i].field, k->row[i].way };
         return o->field;
     }
@@ -702,6 +718,19 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
         fprintf(stderr, "LOOK\t%s\t%s\t%s\t%s\n", f->title, f->look->what ? f->look->what : "", f->look->when ? f->look->when : "", f->look->like ? f->look->like : "");
         for(int i = 0; i < f->look->n; i++) { fv_row_t const *r = &f->look->row[i]; fprintf(stderr, "LOOKROW\t%d\t%d\t%s\t%s\t%s\n", r->field, r->flags, r->name, r->sym, r->says ? r->says : ""); }
         fprintf(stderr, "LOOKEND\t%d\n", f->nf);
+        for(int i = 0; i < f->look->n + f->look->nans; i++) {               /* and each short word in the language that is set */
+            fv_row_t const *r = i < f->look->n ? &f->look->row[i] : NULL;
+            fv_ans_t const *a = r ? NULL : &f->look->ans[i - f->look->n];
+            char const *w[] = { r ? r->name : a->name, r ? r->none : NULL, r && r->way ? r->way[0] : a && a->way ? a->way[0] : NULL, r && r->way ? r->way[1] : a && a->way ? a->way[1] : NULL };
+            for(int j = 0; j < 4; j++) for(char const *s = w[j]; s && *s; ) {
+                char b[90];
+                int n = 0;
+                while(s[n] && s[n] != '|' && n < 89) { b[n] = s[n]; n++; }
+                b[n] = 0;
+                fprintf(stderr, "LOOKTR\t%s\t%s\n", b, TR(b));
+                s += n + (s[n] == '|');
+            }
+        }
     }
 #endif
     f->page(false);
@@ -849,8 +878,11 @@ static bool named_line(fv_look_t const *k, char *t, fv_ans_t *w)
     char *eq = strrchr(t, '=');
     for(int i = 0; i < k->nans; i++) {
         char const *lab = k->ans[i].lab;
-        size_t const n = strlen(t), l = lab[0] == '*' ? strlen(lab + 1) : 0;
-        if(l && n > l && !strcmp(t + n - l, lab + 1)) { *w = k->ans[i]; return true; }
+        for(int own = 0; own < (lang_cur ? 2 : 1) && lab[0] == '*'; own++) {
+            char const *end = own ? TR(lab + 1) : lab + 1;
+            size_t const n = strlen(t), l = strlen(end);
+            if(l && n > l && !strcmp(t + n - l, end)) { *w = k->ans[i]; return true; }
+        }
     }
     if(!eq) return false;
     char b[64];
@@ -886,10 +918,11 @@ static bool result_make(fv_form_t const *f)
         snprintf(o->full, sizeof o->full, "%s", a->text);
         bool const line = !a->name[0];
         if(line && !named_line(f->look, o->full, &w)) { o->text = true; short_numbers(o->full); continue; }
-        if(!line) label_row(f->look, a->name, &w);
+        char const *const lab = a->en ? a->en : a->name;      /* (one word can stand for two of ours in another language) */
+        if(!line) label_row(f->look, lab, &w);
         if(!line && a->unit[0]) {           /* (the same word for a speed and for a place: "Across m/s") */
             char b[100], n[64];
-            snprintf(n, sizeof n, "%s", a->name);
+            snprintf(n, sizeof n, "%s", lab);
             n[strcspn(n, "=")] = 0;
             snprintf(b, sizeof b, "%s %s", n, a->unit);
             fv_ans_t t;
@@ -898,6 +931,15 @@ static bool result_make(fv_form_t const *f)
         }
         /* "Greatest v: t=5.9" and the v that goes with it: the look's "then v" */
         if(res.n > 1 && res.a[res.n - 2].then && w.sym[0]) { char b[24]; fv_ans_t t; snprintf(b, sizeof b, "then %s", part_of(w.sym)); label_row(f->look, b, &t); if(strcmp(t.name, b)) w = t; }
+        char own[64];
+        if(a->en && w.name == label_b) {     /* no name in the look: the engine's, in the language that is set */
+            char const *s = a->name;
+            if(s[0] == '(' && s[1] && s[2] == ')' && s[3] == ' ') s += 4;
+            snprintf(own, sizeof own, "%s", s);
+            size_t n = strlen(own);
+            while(n && (own[n - 1] == '=' || own[n - 1] == ' ')) own[--n] = 0;
+            w.name = own;
+        }
         o->then = strstr(w.name, " at time") || !strncmp(w.name, "When ", 5);
         snprintf(o->name, sizeof o->name, "%s", TR(w.name));
         snprintf(o->sym, sizeof o->sym, "%s", w.sym);
@@ -949,7 +991,7 @@ static bool result_make(fv_form_t const *f)
         if(res.a[i].field == FP_NONE) { if(to < 0 && res.a[i].name[0]) to = i; continue; }
         if(to < 0) continue;
         int n = 1;
-        while(i + n < res.n && (res.a[i + n].text ? strstr(res.a[i + n].full, "in terms of") != NULL : !res.a[i + n].name[0])) n++;
+        while(i + n < res.n && (res.a[i + n].text ? strstr(res.a[i + n].full, " g)") != NULL : !res.a[i + n].name[0])) n++;
         while(n--) {
             ans_t const t = res.a[i];
             memmove(&res.a[to + 1], &res.a[to], (size_t)(i - to) * sizeof t);
@@ -968,6 +1010,9 @@ static bool result_make(fv_form_t const *f)
         memmove(&res.a[to + 1], &res.a[to], (size_t)(i - to) * sizeof t);
         res.a[to++] = t;
     }
+#ifndef __sh__
+    if(getenv("SIM_TEXTLOG")) for(int i = 0; i < res.n; i++) fprintf(stderr, "LOOKANS\t%d\t%d\t%s\t%s\n", res.a[i].text ? -2 : res.a[i].field, res.a[i].minus, res.a[i].full, res.a[i].name);
+#endif
     return true;
 }
 static void answer_cell(ans_t const *a, cell_t *c, bool brief)

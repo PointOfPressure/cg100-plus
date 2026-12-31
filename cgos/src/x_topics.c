@@ -22,8 +22,8 @@
 
 typedef struct { char const *say, *label; uint8_t type; char const *grey; } tool_t;
 typedef struct { char const *name, *say; tool_t const *t; uint8_t n; } topic_t;
-#define T(t, s, ...) { s, NULL, t, __VA_ARGS__ }
-#define R(l, t, s) { s, l, t }
+#define T(t, s, ...) { .say = s, .type = t __VA_OPT__(, .grey = __VA_ARGS__) }
+#define R(l, t, s) { .say = s, .label = l, .type = t }
 #define TOPIC(name, what, ...) { name, what, (tool_t const[]){ __VA_ARGS__ }, sizeof((tool_t const[]){ __VA_ARGS__ }) / sizeof(tool_t) }
 
 static topic_t const maths[] = {
