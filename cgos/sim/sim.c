@@ -208,6 +208,14 @@ static void fit_log(int x, int y, osfont_t font, char const *en, char const *t)
     if(on < 0) { char const *p = getenv("SIM_FITLOG"); on = p != NULL; if(p) f = fopen(p, "w"); }
     if(!on || !f || !*t) return;
     if(*t == LANG_MARK && strchr(t + 1, LANG_MARK)) t = strchr(t + 1, LANG_MARK) + 1;
+    char cut[200];
+    size_t len = strlen(t);
+    if(len < sizeof cut && t[len - 1] == ' ') {     /* (spaces at the end cover nothing: CASIO's Portuguese "Fluxo Caixa" has seven) */
+        while(len && t[len - 1] == ' ') len--;
+        memcpy(cut, t, len); cut[len] = 0;
+        if(!len) return;
+        t = cut;
+    }
     int w = os_text_raw_width(font, t), end = x + w - (getenv("SIM_FULL") ? 396 : 390), ink = 0;
     int h0 = 3, h1 = font == OSF_MATH ? 17 : 14;
     int lx = x > 0 ? x : 0, rx = x + w - 2 < DWIDTH ? x + w - 2 : DWIDTH;

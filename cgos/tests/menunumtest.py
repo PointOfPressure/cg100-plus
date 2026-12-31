@@ -6,7 +6,7 @@
             1 to 9, 0 and A to S), as far from the row's end and from the words; on lit and unlit rows, in Light and in the dark themes; the words
             of every row begin in the same column; a row cut by the screen's end has it cut there
 3. keys     a row's number opens what DOWN to it and EXE open: 1 to 9, 0, then the letters, with ALPHA and (to L) without; past the last row nothing
-4. apart    Show Option Numbers is the pop-ups' alone, Menu Numbers the menus'; Geometry's tools and Financial's cards have theirs either way
+4. apart    Show Option Numbers is the pop-ups' alone, Menu Numbers the menus'; Geometry (Casio's own lists) is the same either way, Financial's list is one of the menus
 5. setting  its row, its words in HOME's search, kept in the file, an older file has it off
 6. popups   Casio's lists past the 15th row: the letters F on, their keys, as measured on OS 02.20, the + off too
 7. past Z  V210KEYS39: a list longer than 36 rows (Catalog > Algebra): the keys with a space, " and Ans in red are rows 37 to 39, with ALPHA or
@@ -176,8 +176,11 @@ if 'apart' in PARTS:
          ('apart: Show Option Numbers off: the menus still have theirs', lambda: same(pic('os', OFF + 'HOME SQRT', **ON), pic('os', 'HOME SQRT', **ON))),
          ('apart: Show Option Numbers off: and their keys', lambda: same(pic('os', OFF + 'HOME SQRT 4 2', **ON), pic('os', 'HOME SQRT 4 2', **ON))),
          ('apart: both off: nothing', lambda: same(pic('os', OFF + 'HOME SQRT'), pic('os', 'HOME SQRT')))]
-        + [('apart: %s: the numbers of its cards either way (%s)' % (n, k or 'as it opens'), lambda k=k, a=a: same(pic('os', 'HOME %s %s' % (a, k)), pic('os', 'HOME %s %s' % (a, k), **ON)))
-           for n, a in (('Financial', 'EXP'), ('Geometry', 'COMMA')) for k in ('', '2', 'TOOLS')])
+        + [('apart: Geometry: the same either way (%s)' % (k or 'as it opens'), lambda k=k: same(pic('os', 'HOME COMMA ' + k), pic('os', 'HOME COMMA ' + k, **ON))) for k in ('', '2', 'TOOLS')]
+        # (Financial's list is a menu as the others: numbers with the setting only, and then its keys)
+        + [('apart: Financial: numbers with the setting only', lambda: not same(pic('os', 'HOME EXP'), pic('os', 'HOME EXP', **ON))),
+           ('apart: Financial: off, a number key does nothing', lambda: same(pic('os', 'HOME EXP 2'), pic('os', 'HOME EXP'))),
+           ('apart: Financial: on, 2 opens the second row', lambda: same(pic('os', 'HOME EXP 2', **ON), pic('os', 'HOME EXP DOWN OK', **ON)) and not same(pic('os', 'HOME EXP 2', **ON), pic('os', 'HOME EXP', **ON)))])
 
 # --- setting
 if 'setting' in PARTS:
