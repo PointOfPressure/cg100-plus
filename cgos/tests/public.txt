@@ -68,7 +68,7 @@ inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
 latecalltest 41 0 3
-latetest 3881 0 993
+latetest 3881 0 489
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
