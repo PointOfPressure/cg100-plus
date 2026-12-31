@@ -92,7 +92,7 @@ FORMS = [
     ('7 Question: Stationary Points of 5', 'stationary points', '5;$', 8, ['Horizontal Line', '0 for every x'], ['no stationary']),
     ('9 Question: Trig Equation', 'trig equation', '3sx)+4cx)=2;$', 18, ['R=5', '53.13010235'], []),
     ('18 Stationary Points: no letter missing', 'stationary points', 'x^3>-3x+1;$', 0, ['dy/dx=3x²-3', 'Inflection'], ['(d)Inflection']),
-    ('17 Velocity-Time: 150 whole', 'velocity time graph', '0,5,15,20;0,10,10,0;$', 0, ['Displacement=', '150m'], []),
+    ('17 Velocity-Time: 150 whole', 'velocity time graph', '0,5,15,20;0,10,10,0;$', 0, ['Displacement | m | 150'], []),
 ]
 JOBS += [(n, '{SHIFT CATALOG}"%s";%s' % (w, k), d, y, no) for n, w, k, d, y, no in FORMS]
 
@@ -151,7 +151,7 @@ if __name__ == '__main__':
         check('19 the reason under the title', at.get('Math ERROR') and at.get('Math ERROR') == at.get('It divides by 0'), at)
         # 17: the row in the Working's font, whole: in the big one it was cut to 15
         raw = play(dict((j[0], j[1]) for j in JOBS)['17 Velocity-Time: 150 whole'])[2][-1]
-        check('17 the number whole, in the small letters', re.search(r'^TEXT .*Displacement ?=150 m$', raw, re.M), raw)
+        check('17 the number whole, in the small letters', re.search(r'^TEXT .*\bDisplacement$', raw, re.M) and re.search(r'^TEXT .* 150$', raw, re.M), raw)
         # + off: Casio's own. The bracket typed twice stays typed twice, SHIFT BACK does nothing after EXE, no Working
         rc, text, _, _ = play('12+3;{UP}{UP}<{DEL}8;{SHIFT BACK}', vanilla=True)
         check('+ off: the changed line stays changed', '2+8' in text and '2+3' not in text, text)

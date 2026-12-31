@@ -49,7 +49,7 @@ month repay	Compound Interest  Financial	Loan Payments  Financial
 approximate value	Small Angles  Expansions	Binomial Expansion  Question	Root: Sign Change, Iteration  Question	Percentage Error  Question	Further: Simpson's Rule  Question	Further: Euler's Method  Question
 prove that	Show That  (Start, Target)	verify()  Verify Identity	Proof, Counter Example  Question	Further: Induction, Divisible	Further: Induction, Sum  Question	Further: Induction, Matrix  Question
 limitation	Exponential Model  Question	limit()  Limit	Lower  Confidence Int Lower Limit	Upper  Confidence Int Upper Limit	firstp()  First Principles	Gradient from First Principles
-greatest height	fnrange()  Domain and Range	R sin(x+\xe6@), Max and Min  Question	Largest or Smallest: Area, Volume	Constant Acceleration  Question	Projectiles  Question	Further: Euclid's Algorithm, HCF
+greatest height	Projectiles  Question	fnrange()  Domain and Range	R sin(x+\xe6@), Max and Min  Question	Largest or Smallest: Area, Volume	Constant Acceleration  Question	Further: Euclid's Algorithm, HCF
 straight line graph	Constant Acceleration  Question	Lines and Points  Equation	linmodel()  Linearise a Model	Graph&Table	Conic Graphs	3D Graph
 estimate population	Exponential Model  Question	Further: Confidence Interval  Question	Further: Difference of Two Means
 random variable	dtable()  Discrete Table E, Var	cpdf()  Continuous pdf E, Var	Discrete  Distribution	Further: Total of Normal Values	Further: pdf f(x), cdf F(x)  Question	Further: Discrete X: E, Var  Question

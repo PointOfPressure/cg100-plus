@@ -1,11 +1,11 @@
-isect two graphs: first 42f70825c1deced1
-isect two graphs: RIGHT, exact Y in Degree 436b4cee364486b7
-isect two graphs: OK coordinates 4823bc19881775da
-isect three graphs asks a17cacd682136e93
-isect three graphs second 86d00418cef3666e
-integral intersection two graphs 89b43e1e95ddee33
-root trig Degree d59720f3252d682b
-root trig Degree RIGHT 0fbbef1d38201e70
+isect two graphs: first 508491ca924e5fce
+isect two graphs: RIGHT, exact Y in Degree c1175a4363d7d924
+isect two graphs: OK coordinates fc34c153aebe5301
+isect three graphs asks 5ec3b876ac711ed8
+isect three graphs second 6b152854678fe5f0
+integral intersection two graphs b674a2a8486536d4
+root trig Degree 7f6025377ee1ecf3
+root trig Degree RIGHT 0a0be2a03e6b29f8
 isect two graphs + off 15fb956b17410449
 trig solve long typed 562f7b89d0879f87
 trig solve long LEFT x12 b0b76cdb965af2bb
@@ -25,7 +25,7 @@ solver line long cf65de1dc3ad557a
 solver x2=2 exact 63e79ebee0c47963
 solver x2=2 + off 4bc8d548d0c79790
 solver x2+x-1=0 exact fa2b33bc2c6af956
-solver x2=9 whole 65f98085ac14d605
+solver x2=9 whole 95079ee7b1783083
 solver x2=9 + off 465fc27f2ab782e7
 SolveN x2+x-1 exact 5210346a814df82d
 SolveN x2+x-1 FORMAT f0afc4cd0335bfe4

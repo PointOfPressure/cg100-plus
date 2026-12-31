@@ -154,23 +154,48 @@ static bool free_in(int x0, int y0, int x1, int y1)
     }
     return true;
 }
-static void walk(double x0, double y0, double x1, double y1, void (*dot)(int x, int y), int dash)
+/* in 256ths of a pixel, and whole numbers all the way: the processor has none but these, and a dot in doubles took it 10 us (25 ms a key for a drawing) */
+static void walk(int x0, int y0, int x1, int y1, void (*dot)(int x, int y), int dash)
 {
-    int const n = (int)ceil(fmax(fabs(x1 - x0), fabs(y1 - y0)));
-    for(int i = 0; i <= n; i++) if(!dash || (i / dash) % 2 == 0) dot((int)lround(x0 + (n ? (x1 - x0) * i / n : 0)), (int)lround(y0 + (n ? (y1 - y0) * i / n : 0)));
+    int const dx = x1 - x0, dy = y1 - y0, m = abs(dx) > abs(dy) ? abs(dx) : abs(dy), n = (m + 255) >> 8;
+    int const sx = n ? dx * 256 / n : 0, sy = n ? dy * 256 / n : 0;
+    int x = x0 * 256 + 0x8000, y = y0 * 256 + 0x8000;
+    for(int i = 0, k = 0, on = 1; i <= n; i++, x += sx, y += sy) {
+        if(on) dot(x >> 16, y >> 16);
+        if(dash && ++k == dash) { k = 0; on = !on; }
+    }
+}
+static unsigned root(unsigned v)        /* its whole part */
+{
+    unsigned r = 0;
+    for(unsigned b = 1u << 30; b; b >>= 2) if(v >= r + b) { v -= r + b; r = (r >> 1) + b; } else r >>= 1;
+    return r;
 }
 #define HEAD 7
 static void shape(op_t const *o, void (*dot)(int x, int y))
 {
-    double const x0 = o->x0 / 16.0, y0 = o->y0 / 16.0, x1 = o->x1 / 16.0, y1 = o->y1 / 16.0;
+    int const x0 = o->x0 * 16, y0 = o->y0 * 16, x1 = o->x1 * 16, y1 = o->y1 * 16;
     if(o->kind == K_LINE_ || o->kind == K_DASH_) walk(x0, y0, x1, y1, dot, o->kind == K_DASH_ ? 3 : 0);
     if(o->kind == K_ARROW_) {
-        double const L = hypot(x1 - x0, y1 - y0), ux = L > 0 ? (x1 - x0) / L : 1, uy = L > 0 ? (y1 - y0) / L : 0, h = L < HEAD ? L : HEAD;
-        walk(x0, y0, x1 - h * ux / 2, y1 - h * uy / 2, dot, 0);
-        for(double t = 0; t <= h; t += .5) { double const w = t * .43; walk(x1 - t * ux + w * uy, y1 - t * uy - w * ux, x1 - t * ux - w * uy, y1 - t * uy + w * ux, dot, 0); }
+        int const dx = x1 - x0, dy = y1 - y0, L = 4 * (int)root((unsigned)(dx / 4 * (dx / 4) + dy / 4 * (dy / 4))), h = L < HEAD * 256 ? L : HEAD * 256;
+        int const ux = L ? dx * 1024 / L : 1024, uy = L ? dy * 1024 / L : 0;
+        walk(x0, y0, x1 - h * ux / 2048, y1 - h * uy / 2048, dot, 0);
+        for(int t = 0; t <= h; t += 128) {
+            int const w = t * 110 / 256, bx = x1 - t * ux / 1024, by = y1 - t * uy / 1024, wx = w * uy / 1024, wy = w * ux / 1024;
+            walk(bx + wx, by - wy, bx - wx, by + wy, dot, 0);
+        }
     }
-    if(o->kind == K_ARC_) for(double a = o->a0; a <= o->a1; a += 40 * 16.0 / (o->r > 16 ? o->r : 16)) dot((int)lround(x0 + o->r / 16.0 * cos(a * RAD)), (int)lround(y0 - o->r / 16.0 * sin(a * RAD)));
-    if(o->kind == K_DOT_) for(int y = -2; y <= 2; y++) for(int x = -2; x <= 2; x++) if(x * x + y * y < 7) dot((int)lround(x0) + x, (int)lround(y0) + y);
+    if(o->kind == K_ARC_) {                 /* (turned from one dot to the next: a sine takes a tenth of a millisecond) */
+        double const st = 40 * 16.0 / (o->r > 16 ? o->r : 16), cs = cos(st * RAD), sn = sin(st * RAD);
+        double x = o->r * 16 * cos(o->a0 * RAD), y = o->r * 16 * sin(o->a0 * RAD);
+        for(int n = (int)((o->a1 - o->a0) / st); n >= 0; n--) {
+            double const t = x * cs - y * sn;
+            dot((x0 + (int)x + 128) >> 8, (y0 - (int)y + 128) >> 8);
+            y = x * sn + y * cs;
+            x = t;
+        }
+    }
+    if(o->kind == K_DOT_) for(int y = -2; y <= 2; y++) for(int x = -2; x <= 2; x++) if(x * x + y * y < 7) dot(((x0 + 128) >> 8) + x, ((y0 + 128) >> 8) + y);
 }
 
 #define CLEAR 3
@@ -277,4 +302,4 @@ void fp_show(int lit)
         shape(o, put_dot);
     }
 }
-void fp_free(void) { free(pic.op); pic.op = NULL; pic.ok = false; }
+void fp_free(void) { free(pic.op); memset(&pic, 0, sizeof pic); memset(&now, 0, sizeof now); }

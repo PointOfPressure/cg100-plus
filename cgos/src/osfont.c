@@ -119,6 +119,17 @@ static void dot(int x, int y, uint16_t color)
     if((unsigned)y < CAP_ROWS && (unsigned)x < 32) cap[y] |= 0x80000000u >> x;
 }
 
+static inline __attribute__((always_inline)) unsigned glyph_row(uint8_t const *g, int bpr) { return bpr == 2 ? (g[0] << 8) | g[1] : bpr == 3 ? (g[0] << 16) | (g[1] << 8) | g[2] : g[0]; }
+/* a letter that isn't whole on the screen, or is wanted for its ink (apart: every other letter would pay for it) */
+static __attribute__((noinline)) void glyph_dots(int x, int y, uint8_t const *g, int rows, int bpr, unsigned mask, uint16_t color)
+{
+    unsigned const top = 1u << (8 * bpr - 1), keep = (1u << (8 * bpr)) - 1;
+    for(int r = 0; r < rows; r++, g += bpr) {
+        unsigned bits = glyph_row(g, bpr) & mask;
+        for(int i = 0; bits; i++, bits = (bits << 1) & keep) if(bits & top) dot(x + i, y + r, color);
+    }
+}
+
 __attribute__((optimize("O2")))
 static int prop_char(int x, int y, propfont_t const *f, unsigned c, uint16_t color, int draw)
 {
@@ -136,17 +147,11 @@ static int prop_char(int x, int y, propfont_t const *f, unsigned c, uint16_t col
         unsigned top = 1u << (8 * bpr - 1), keep = (1u << (8 * bpr)) - 1;
         unsigned mask = w >= 8 * bpr ? keep : keep & ~((1u << (8 * bpr - w)) - 1);
         bool inside = x >= 0 && y >= 0 && x <= DWIDTH - 8 * bpr && y <= DHEIGHT - f->rows;    /* (x may be near INT_MAX) */
-        for(int r = 0; r < f->rows; r++, g += bpr) {
-            unsigned bits = bpr == 2 ? (g[0] << 8) | g[1] : bpr == 3 ? (g[0] << 16) | (g[1] << 8) | g[2] : g[0];
-            bits &= mask;
-            if(inside) {                    /* V200HOLD: the whole glyph is on the screen: no check per pixel */
-                for(uint16_t *p = gint_vram + DWIDTH * (y + r) + x; bits; p++, bits = (bits << 1) & keep)
-                    if(bits & top) *p = color;
-                continue;
-            }
-            for(int i = 0; bits; i++, bits = (bits << 1) & keep)
-                if(bits & top)
-                    dot(x + i, y + r, color);
+        if(!inside) { glyph_dots(x, y, g, f->rows, bpr, mask, color); return w; }
+        uint16_t *to = gint_vram + DWIDTH * y + x;      /* V200HOLD: the whole glyph is on the screen: no check per pixel */
+        for(int r = f->rows; r > 0; r--, g += bpr, to += DWIDTH) {
+            uint16_t *p = to;
+            for(unsigned bits = glyph_row(g, bpr) & mask; bits; p++, bits = (bits << 1) & keep) if(bits & top) *p = color;
         }
     }
     return w;

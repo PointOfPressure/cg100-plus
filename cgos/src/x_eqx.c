@@ -2447,7 +2447,8 @@ static expr_t *work_q;
 static void free_results(void)
 {
     letter_said = 0;
-    for(int i = 0; i < nrows; i++) { m2_free(rows[i].x); m2_free(rows[i].d); rows[i].wrap = false; }
+    for(int i = 0; i < nrows; i++) { m2_free(rows[i].x); m2_free(rows[i].d); }
+    memset(rows, 0, nrows * sizeof *rows);      /* (a unit's name is in the part of the maths that gave it, which may go) */
     nrows = 0;
     res_head = -1;
     res_hx = 0;
@@ -6090,7 +6091,10 @@ static bool run_form(int w)
     undo_grid_drop();
     on_show++;
     bool home = run_form1(w);
-    on_show--;
+    if(!--on_show) {                        /* (one form over another: enter_form opens the one below again) */
+        if(vf.look) { fv_close(); memset(&vf, 0, sizeof vf); }
+        free_results();
+    }
     undo_grid_drop();
     return home;
 }
