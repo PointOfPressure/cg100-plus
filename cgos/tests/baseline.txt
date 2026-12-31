@@ -212,7 +212,7 @@ purehunttest 514 514
 packstest 49 49
 v200edgestest 764 764
 roundhalftest 28939 28939
-partstest 547 547
+partstest 549 549
 partsgiactest 403 403
 noparttest 188 188
 v200cstest 1933 1933
@@ -246,7 +246,7 @@ v200syruptest 86 86
 v200teartest 235 235
 sizetest 4 4
 unlztest 132 132
-v200animalltest 68 68
+v200animalltest 69 69
 v200realtest 46 46
 v200subjtest 421 421
 giacparttest 53 53
@@ -323,7 +323,7 @@ v210findgcsetest 1283 1283
 v210ghfasttest 52 52
 nightlytest 223 223
 v210codespacetest 42 42
-resetalltest 243 243
+resetalltest 247 247
 v210ocrmathstest 161 161
 v210memtest 273 273
 v210perftest 162 162
@@ -334,6 +334,6 @@ v210workviewtest 76 76
 v210workinglines 249 249
 v210texintest 654 654
 v210texinemutest 21 21
-v210formlooktest 5435 5435
+v210formlooktest 5594 5594
 v210fontstest 462 462
 v210fontsemutest 42 42
