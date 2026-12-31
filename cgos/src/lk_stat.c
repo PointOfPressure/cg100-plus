@@ -2,6 +2,7 @@
    A row is the engine's field number (x_eqx.c's sforms[]), its words, the exam's letter and one sentence */
 #include "x_look.h"
 #include "x_solve.h"
+#include "showme.h"
 #define R(f, n, s, y) { f, 0, n, s, y }
 #define P(f, n, s, y) { f, FV_PLAIN, n, s, y }
 #define M(f, n, s, y) { f, FV_MORE, n, s, y }
@@ -76,6 +77,7 @@ LK(lds_k, "Questions about AQA's large data set of cars.", "For Paper 3 question
 
 fv_look_t const *lk_stat(int t)
 {
+    if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
     case XS_BTEST: return &btest_k; case XS_NTEST: return &ntest_k; case XS_COND: return &cond_k; case XS_NORMAL: return &normal_k; case XS_BDIST: return &bdist_k;
     case XS_CORR: return &corr_k; case XS_P3TABLE: return &ptab_k; case XS_P3PICK: return &pick_k; case XS_P3VENN: return &venn3_k; case XS_P3DATA: return &data_k;

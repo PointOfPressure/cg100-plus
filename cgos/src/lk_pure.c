@@ -2,6 +2,7 @@
    A row is the engine's field number (x_eqx.c's sforms[]), its words, the exam's letter and one sentence. P: the sentence says no more than the name */
 #include "x_look.h"
 #include "x_solve.h"
+#include "showme.h"
 #define R(f, n, s, y) { f, 0, n, s, y }
 #define P(f, n, s, y) { f, FV_PLAIN, n, s, y }
 #define M(f, n, s, y) { f, FV_MORE, n, s, y }
@@ -148,6 +149,7 @@ LK(trans_k, "Where a graph goes under y=af(bx+c)+d.", "For stretches, shifts and
 
 fv_look_t const *lk_pure(int t)
 {
+    if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
     case XS_STAT: return &stat_k; case XS_TANGENT: return &tan_k; case XS_AREA: return &area_k; case XS_TRIG: return &trig_k; case XS_PFRAC: return &pfrac_k;
     case XS_BINOM: return &binom_k; case XS_COEF: return &coef_k; case XS_PARTS: return &parts_k; case XS_SUBST: return &subst_k; case XS_ROOT: return &root_k;

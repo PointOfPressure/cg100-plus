@@ -24332,7 +24332,6 @@ Opposite side c	Tegenover zijde c
 Of the triangle	Van de driehoek
 A slice of a circle	Een taartpunt van een cirkel
 For arc length, areas and perimeter, in radians	Booglengte, oppervlakte, omtrek, in radialen
-Of the circle	Van de cirkel
 In radians	In radialen
 The curved edge	De gebogen rand
 The whole slice	De hele sector
@@ -24502,7 +24501,6 @@ For parallel, straight line or name the shape	Evenwijdig, op één lijn of naam 
 Is A(1,2), B(3,4), C(5,6) a straight line?	Liggen A(1,2), B(3,4), C(5,6) op één lijn?
 Its position vector	De plaatsvector
 Is A, B, C one straight line	Liggen A, B, C op een lijn
-Point D	Punt D
 Which shape is ABCD	Welke vorm ABCD is
 A direction to test	Een richting om te testen
 Where a graph goes under y=af(bx+c)+d	Waar een grafiek komt bij y=af(bx+c)+d
@@ -24663,7 +24661,6 @@ Sum of x squared	Som van x in het kwadraat
 Sum of squared differences	Som van gekwadrateerde afwijkingen
 Empty: found	Leeg: berekend
 Outlier rule	Regel voor uitschieters
-If it is given	Als die gegeven is
 from data	uit data
 Other group's mean	Gemiddelde andere groep
 To compare two groups	Om twee groepen te vergelijken
@@ -24791,7 +24788,6 @@ Up to n, in N (ALPHA 8)	Tot n, in N (ALPHA 8)
 Proof by induction of a power of a matrix	Bewijs met inductie van een matrixmacht
 For prove the formula for M to the power n	Voor: bewijs de formule voor M tot n
 M has rows 1,1 and 0,1. Prove M^n	M heeft rijen 1,1 en 0,1. Bewijs M^n
-Commas between	Met komma's ertussen
 M^n: row 1	M^n: rij 1
 The formula, in N (ALPHA 8): 2^N,0	De formule, in N (ALPHA 8): 2^N,0
 M^n: row 2	M^n: rij 2
@@ -25035,3 +25031,10 @@ On it: (1,2,3), or just x and y	Erop: (1,2,3), of alleen x en y
 Normal direction	Richting van de normaal
 Wanted, such as (2,1,-1)	De gewenste, zoals (2,1,-1)
 0.1,-0.2 for the change in z	0.1,-0.2 voor de verandering van z
+X only	Alleen X
+Y only	Alleen Y
+Z only	Alleen Z
+X, Y only	Alleen X, Y
+X, Z only	Alleen X, Z
+Y, Z only	Alleen Y, Z
+For large	Voor grote

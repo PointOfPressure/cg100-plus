@@ -24295,7 +24295,6 @@ Opposite side c	En face du côté c
 Of the triangle	Du triangle
 A slice of a circle	Une part de disque
 For arc length, areas and perimeter, in radians	Arc, aires et périmètre, en radians
-Of the circle	Du cercle
 In radians	En radians
 The curved edge	Le bord courbe
 The whole slice	La part entière
@@ -24465,7 +24464,6 @@ For parallel, straight line or name the shape	Parallèle, alignés ou nom de la 
 Is A(1,2), B(3,4), C(5,6) a straight line?	A(1,2), B(3,4), C(5,6) sont-ils alignés ?
 Its position vector	Son vecteur position
 Is A, B, C one straight line	A, B, C sont-ils sur une droite
-Point D	Point D
 Which shape is ABCD	Quelle figure est ABCD
 A direction to test	Une direction à tester
 Where a graph goes under y=af(bx+c)+d	Où va un graphe avec y=af(bx+c)+d
@@ -24626,7 +24624,6 @@ Sum of x squared	Somme des x au carré
 Sum of squared differences	Somme des carrés des écarts
 Empty: found	Vide : trouvé
 Outlier rule	Règle des valeurs aberrantes
-If it is given	S'il est donné
 from data	des données
 Other group's mean	Moyenne de l'autre groupe
 To compare two groups	Pour comparer deux groupes
@@ -24754,7 +24751,6 @@ Up to n, in N (ALPHA 8)	Jusqu'à n, en N (ALPHA 8)
 Proof by induction of a power of a matrix	Preuve par récurrence d'une puissance de M
 For prove the formula for M to the power n	Pour : prouver la formule de M puissance n
 M has rows 1,1 and 0,1. Prove M^n	M a les lignes 1,1 et 0,1. Montrer M^n
-Commas between	Virgules entre les nombres
 M^n: row 1	M^n : ligne 1
 The formula, in N (ALPHA 8): 2^N,0	La formule, en N (ALPHA 8) : 2^N,0
 M^n: row 2	M^n : ligne 2
@@ -24998,3 +24994,10 @@ On it: (1,2,3), or just x and y	Dessus : (1,2,3), ou seulement x et y
 Normal direction	Direction de la normale
 Wanted, such as (2,1,-1)	Celle voulue, comme (2,1,-1)
 0.1,-0.2 for the change in z	0.1,-0.2 pour la variation de z
+X only	X seul
+Y only	Y seul
+Z only	Z seul
+X, Y only	X, Y seuls
+X, Z only	X, Z seuls
+Y, Z only	Y, Z seuls
+For large	Pour grand

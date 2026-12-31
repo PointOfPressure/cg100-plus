@@ -2,6 +2,7 @@
    A row is the engine's field number (x_eqx.c's sforms[], headings counted), its words, the exam's letter and one sentence */
 #include "x_look.h"
 #include "x_solve.h"
+#include "showme.h"
 #define R(f, n, s, y) { f, 0, n, s, y }
 #define P(f, n, s, y) { f, FV_PLAIN, n, s, y }
 #define M(f, n, s, y) { f, FV_MORE, n, s, y }
@@ -102,6 +103,7 @@ LK(fhyp_k, "Solves or proves with sinh, cosh and tanh.", "For hyperbolic equatio
 
 fv_look_t const *lk_fpure(int t)
 {
+    if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
     case XS_FZ: return &fz_k; case XS_FZEQ: return &fzeq_k; case XS_FPGON: return &fpgon_k; case XS_FLOCI: return &floci_k; case XS_FMAT: return &fmat_k;
     case XS_FPLANES: return &fplanes_k; case XS_FVEC: return &fvec_k; case XS_FCROSS: return &fcross_k; case XS_FPOLAR: return &fpolar_k;
