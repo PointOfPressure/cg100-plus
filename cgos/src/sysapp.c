@@ -1508,13 +1508,14 @@ static void fonts_show(cgrow_t const *r, int y)
     }
     if(it == SI_TEXTYPE || it == SI_TYPESIZE || all) {
         bool const small = set_v[SI_TYPESIZE] == 1;
-        static expr_t *ex[2];
-        expr_t *e = ex[small];
-        if(!e && (e = ex[small] = m2_new(NULL, 0, false))) {
+        int const kind = small ? 1 : set_v[SI_TEXTYPE] == 1 ? 2 : 0;        /* (LaTeX's with a power is higher than the room) */
+        static expr_t *ex[3];
+        expr_t *e = ex[kind];
+        if(!e && (e = ex[kind] = m2_new(NULL, 0, false))) {
             cursor_t c = { e, 0 };
             m2_insert_string(&c, "3");
             m2_insert_char(&c, 0x90);
-            m2_insert_string(&c, "\xe5\xc2+");
+            m2_insert_string(&c, kind == 2 ? "+" : "\xe5\xc2+");
             m2_insert_string(&c, "sin(45)");
             if(small) m2_set_small(e);
         }

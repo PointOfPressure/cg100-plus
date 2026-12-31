@@ -203,7 +203,7 @@ int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int dra
 {
     bool const big = f == OSF_MENU || f == OSF_BOLD;
 #ifdef M2_HOST
-    if(draw == 1 && sim_casio_log && s[strspn(s, " ")]) sim_casio_log((char[3]){ '+', (char)('0' + f), 0 }, x, y, s);
+    if(draw == 1 && sim_casio_log) sim_casio_log((char[3]){ '+', (char)('0' + f), 0 }, x, y, s);
 #endif
     if(f >= OSF_MATH) return big_text(x, y, f, color, s, draw);
     return (big ? rfont_n : rfont_s)(x, y + all_base(f), color, s, f == OSF_BOLD || f == OSF_SERIF, draw);

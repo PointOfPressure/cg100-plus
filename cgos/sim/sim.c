@@ -183,7 +183,7 @@ void sim_casio_log(char const *what, int x, int y, char const *s)
     static int on = -1;
     if(on < 0) on = getenv("SIM_CASIOLOG") ? atoi(getenv("SIM_CASIOLOG")) : 0;
     if(on < 2 && *what == '+') return;
-    if(!on || (&slide_making && slide_making) || x < 0 || y < 0 || x >= DWIDTH || y >= DHEIGHT) return;
+    if(!on || (&slide_making && slide_making) || x < 0 || y < 0 || x >= DWIDTH || y >= DHEIGHT || !s[strspn(s, " ")]) return;       /* (spaces draw nothing) */
     fprintf(stderr, "CASIO %d %s %s %d %d ", os_cur_app, (char const *const[]){ "app", "menu", "bar", "form", "notes", "casio" }[font_place % 6], what, x - OS_X, y - OS_Y);
     for(unsigned char const *p = (unsigned char const *)s; *p; p++) fprintf(stderr, *p >= 0x20 && *p < 0x7f && *p != '\\' ? "%c" : "\\x%02x", *p);
     fputc('\n', stderr);

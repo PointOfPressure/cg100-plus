@@ -288,7 +288,7 @@ __attribute__((weak)) void sim_casio_log(char const *what, int x, int y, char co
 static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int draw)
 {
 #ifdef M2_HOST
-    if(draw && !cap && sim_casio_log && s[strspn(s, " ")]) sim_casio_log((char[2]){ (char)('0' + font), 0 }, x, y, s);
+    if(draw && !cap && sim_casio_log) sim_casio_log((char[2]){ (char)('0' + font), 0 }, x, y, s);
 #endif
     if(font == OSF_LARGE) {
         while(*s) {
