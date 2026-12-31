@@ -72,7 +72,7 @@ def decode(t):
 def run(ks, vanilla=False):
     e = dict(os.environ)
     for k in ('SIM_VANILLA', 'SIM_APP', 'SIM_STORE', 'SIM_RAD', 'SIM_LOWER'): e.pop(k, None)
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1')
+    e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + ks, capture_output=True, timeout=120, env=e)
     log = p.stderr.decode('latin-1')
@@ -148,7 +148,7 @@ Q['cond 7356/2 Jun25 Q14'] = solve('conditional', '0.25 EXE 0.6 EXE EXE EXE EXE 
 Q['cond 7357/3 Jun22 Q16c'] = solve('conditional', '{frac{153}{240}}', 'EXE', '{frac{45}{240}}', 'EXE', '{frac{21}{240}}', 'EXE EXE EXE EXE EXE EXE EXE EXE EXE')
 Q['normal 7357/3 Jun22 Q18bii'] = solve('normally distributed', '1.78 EXE 0.23 EXE 1.7 EXE 1.9' + ' EXE' * 15)
 Q['normal 7357/3 Jun18 Q16d'] = solve('normally distributed', 'EXE 0.21 EXE EXE EXE EXE EXE EXE 0.75 EXE EXE DOWN EXE 0.1 EXE EXE EXE EXE EXE EXE EXE EXE')
-Q['suvat 7356/1 Jun22 Q16b'] = solve('suvat', 'EXE 1.2 EXE 7.8 EXE 2 EXE EXE EXE EXE EXE')
+Q['suvat 7356/1 Jun22 Q16b'] = solve('suvat', 'EXE 1.2 EXE 7.8 EXE 2 EXE NEXTTAB')
 Q['slope 7357/2 Jun22 Q19a'] = solve('inclined', '25 EXE 20 EXE EXE EXE 230 EXE 1.2 EXE NEXTTAB')
 Q['moments 7357/2 Jun25 Q18a'] = solve('moments', 'EXE DOWN EXE 2.5 EXE 400 EXE 0 EXE 1.9 EXE 294.3 EXE 2.3 EXE NEXTTAB')
 Q['projectile 7357/2 Jun22 Q13b'] = solve('projectile', '7 EXE 60 EXE NEXTTAB')

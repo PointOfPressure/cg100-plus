@@ -1205,7 +1205,8 @@ static cgrow_t const cg_all[] = {
     { "Start-up", PG_DISPLAY, CK_LIST, SI_STARTANIM, TG(TG_LOOK, 4), "What you see when it switches on" },          /* V200ANIM */
     /* V110FILES: bigger letters in lists and menus (popup.c), graph colours apart for colour-blind eyes (theme.c) */
     { "Large Text", PG_DISPLAY, CK_TOG, SI_LARGETEXT, TG(TG_READ, 4), "Lists in these letters" },
-    { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT, TG(TG_READ, 3), "Notes in these letters" },       /* V200FONT (readtext.h) */
+    { "Smooth Text", PG_DISPLAY, CK_TOG, SI_SMOOTHALL, 0, NULL },       /* V210FORMLOOK (readtext.h, rt_all) */
+    { "Smooth Notes", PG_DISPLAY, CK_TOG, SI_SMOOTHTEXT, TG(TG_READ, 3), "Notes in these letters" },       /* V200FONT (readtext.h) */
     { "Bold Maths", PG_DISPLAY, CK_TOG, SI_BOLDMATHS, 0, NULL },         /* V210TEX (tex.h): beside Smooth Text; also in a note's TOOLS */
     { "Colour-blind Safe", PG_DISPLAY, CK_TOG, SI_GRAPHCOL, TG(TG_READ, 5), "Graphs in these colours" },
     { "Graph Lines", PG_DISPLAY, CK_LIST, SI_LINES, TG(TG_EXTRA, 3), "Curves drawn like this" },           /* V200SMOOTH (lines.h) */

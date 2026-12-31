@@ -878,7 +878,7 @@ bool (*menu_find)(void);
 /* V210NOTES: a list of long names (a subject's topics): the letters of the pop-up lists, rows of 20 (24 with the circled numbers, as every
    list); what is before a tab (a topic's number) in a column of its own. No name is too long for it */
 bool menu_small;
-/* V210FINDIT: the same: a picture before each name (34 x 22, its corner at x, y of the OS's screen), and a line under the list about the lit row */
+/* V210FINDIT: the same: a picture before each name (34 x 22, its corner at x, y of the OS's screen), and what each row is for (grey, at its right) */
 bool (*menu_pic)(int i, int x, int y, bool lit);
 char const *(*menu_say)(int i);
 static int small_col(menu_name_t name, int n)
@@ -944,51 +944,89 @@ bool eq_types_something(int k)
     }
 }
 
+bool (*menu_what)(int i, void (*behind)(void));
+/* the list on the screen (one that a row opens has its own, on the stack of the call: menu_list) */
+typedef struct {
+    char const *title;
+    menu_name_t name;
+    int n, top, at, vis, h, col;
+    bool small, find, grey;
+    bool (*pic)(int, int, int, bool);
+    char const *(*say)(int);
+} mlist_t;
+static mlist_t const *ml;
+#define ML_Y 48
+static int say_room(mlist_t const *m, int i)       /* what a row's name leaves for its grey words */
+{
+    bool const small = m->small;
+    return at_right(366) - 10 - (small ? (menu_nums() ? MENU_X : 10) + m->col : MENU_X) - os_text_width(small ? OSF_MENU : OSF_MATH, m->name(i, false)) - 14;
+}
+static void menu_draw(void)
+{
+    mlist_t const *m = ml;
+    bool const sb = m->n > m->vis;
+    int const H = m->h;
+    os_clear();
+    db_title(m->title);
+    if(m->find) find_hint(m->title);
+    for(int r = m->top, y = ML_Y; r < m->n && page_row(y, H, ML_Y, TO_PAGE); r++, y += H, page_row_end()) {
+        bool const lit = r == m->at;
+        if(lit) {
+            drect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + H - 1, OS_BLACK);
+            theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + H - 1);
+        }
+        menu_number(y, H, r, lit);
+        if(m->pic) m->pic(r, FR_X + (menu_nums() ? MENU_X : 8) - OS_X, FR_Y + y + 1 - OS_Y, lit);
+        char const *s = m->grey ? m->say(r) : NULL;
+        if(s) s = TR(s);
+        if(s && os_text_raw_width(OSF_NARROW, s) <= say_room(m, r)) {
+            os_text_raw(FR_X + at_right(366) - 10 - os_text_raw_width(OSF_NARROW, s), FR_Y + y + (H - 16) / 2, OSF_NARROW, lit ? OS_WHITE : 0x8410, s);
+        }
+        if(m->small) { small_words(FR_Y + y + (H - 18) / 2, lit, m->name(r, false), m->col, sb); if(!m->pic) continue; }
+        else menu_words(y, lit, m->name(r, false), m->name(r, true));
+        db_chevron(y, lit ? OS_WHITE : OS_BLACK);
+    }
+    if(sb) {
+        int track = FR_H - ML_Y - 2, t0 = ML_Y + track * m->top / m->n, t1 = ML_Y + track * (m->top + m->vis) / m->n - 1, x = FR_X + LIST_SB_X;
+        drect(x, FR_Y + t0, x, FR_Y + t1, OS_BLACK);
+        drect(x - 1, FR_Y + t0 + 1, x + 1, FR_Y + t1 - 1, OS_BLACK);
+    }
+}
 int menu_list(char const *title, menu_name_t name, int n, int *at, int *top)
 {
-    bool (*const pic)(int, int, int, bool) = menu_pic;
-    char const *(*const say)(int) = menu_say;
-    bool const small = menu_small || pic;
-    int const Y = 48, H = small && !pic && !menu_nums() ? 20 : 24;
+    mlist_t m = { .title = title, .name = name, .n = n, .pic = menu_pic, .say = menu_say, .small = menu_small || menu_pic, .find = os_extras && menu_find };
+    bool (*const what)(int, void (*)(void)) = os_extras ? menu_what : NULL;
+    bool (*const find)(void) = os_extras ? menu_find : NULL;
+    m.h = m.small && !m.pic && !menu_nums() ? 20 : 24;
     menu_small = false;
     menu_pic = NULL;
     menu_say = NULL;
-    bool (*const find)(void) = os_extras ? menu_find : NULL;
     menu_find = NULL;
-    int const vis = (FR_H - Y - (say ? 20 : 0)) / H, col = pic ? 40 : small ? small_col(name, n) : 0;
+    menu_what = NULL;
+    m.vis = (FR_H - ML_Y) / m.h;
+    m.col = m.pic ? 40 : m.small ? small_col(name, n) : 0;
+    m.grey = m.say && m.small;          /* a few grey words at the right say what a row is for, where they have the room; TOOLS has them all */
     key_wait_release();
     while(1) {
         if(*at < *top) *top = *at;
-        if(*at >= *top + vis) *top = *at - vis + 1;
-        bool sb = n > vis;
-        os_clear();
-        db_title(title);
-        if(find) find_hint(title);
-        for(int r = *top, y = Y; r < n && page_row(y, H, Y, say ? Y + H * vis - 1 : TO_PAGE); r++, y += H, page_row_end()) {
-            bool lit = r == *at;
-            if(lit) {
-                drect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + H - 1, OS_BLACK);
-                theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + H - 1);
-            }
-            menu_number(y, H, r, lit);
-            if(pic) pic(r, FR_X + (menu_nums() ? MENU_X : 8) - OS_X, FR_Y + y + 1 - OS_Y, lit);
-            if(small) { small_words(FR_Y + y + (H - 18) / 2, lit, name(r, false), col, sb); continue; }
-            menu_words(y, lit, name(r, false), name(r, true));
-            db_chevron(y, lit ? OS_WHITE : OS_BLACK);
-        }
-        if(say) row_fit(FR_X + 8, FR_Y + at_bottom(196), OSF_MENU, EQ_BLUE, say(*at), FR_W - 16, ROW_UNDER);
-        if(sb) {
-            int track = say ? H * vis : FR_H - Y - 2, t0 = Y + track * *top / n, t1 = Y + track * (*top + vis) / n - 1, x = FR_X + LIST_SB_X;
-            drect(x, FR_Y + t0, x, FR_Y + t1, OS_BLACK);
-            drect(x - 1, FR_Y + t0 + 1, x + 1, FR_Y + t1 - 1, OS_BLACK);
-        }
+        if(*at >= *top + m.vis) *top = *at - m.vis + 1;
+        m.at = *at;
+        m.top = *top;
+        ml = &m;
+        menu_draw();
         dupdate();
         int k = key_wait();
         if(k == K_HOME) return -2;
         if(k == K_BACK) return -1;
         if(k == K_CATALOG && find) { if(find()) return -2; key_wait_release(); continue; }
+        if(k == K_TOOLS && what) {
+            popitem_t const it = { "What Is This?", NULL, 0 };
+            if(popup_list_own("Tools", &it, 1, 0, menu_draw) == 0 && what(*at, menu_draw)) return *at;
+            key_wait_release();
+            continue;
+        }
         if(k == K_UP || k == K_DOWN) *at = list_step(k, *at, n);
-        *at = list_page(k, *at, *top, vis, n);
+        *at = list_page(k, *at, *top, m.vis, n);
         int key = menu_num_key(k, n);
         if(key >= 0) *at = key;
         if(key >= 0 || k == K_OK || k == K_RIGHT || k == K_EXE) return *at;

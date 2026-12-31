@@ -82,8 +82,10 @@ void work_t(char const *t, cx const *ref, int n) { (cas_work_text)("", t, ref, n
 
 //--- Rows ----------------------------------------------------------------------------------
 
+char xs_row_en[44];                     /* the last row's words before math2d.c put them into another language (x_eqx.c keeps them with an answer) */
 expr_t *text_row(char const *t)
 {
+    if(lang_cur) snprintf(xs_row_en, sizeof xs_row_en, "%s", t);
     expr_t *e = m2_new(NULL, 0, false);
     if(!e) return NULL;
     cursor_t c = { e, 0 };
@@ -2623,6 +2625,8 @@ static bool t_slope(A, uint8_t const *ch)
         for(int i = 0; i < fm->nf; i++) v[k][i] = isnan(kn[i]) && rc[k] == XF_OK ? sol[0][i] : kn[i];
     }
     free(sol);
+    /* V210FORMLOOK: a=2 meant down the slope and typed as up it gave a mu of 0.813 */
+    if(kn[P] == 0 && kn[AC] > 0 && ch[9] != 2) return fail("Math ERROR", !(kn[T] > 0) ? "Nothing pulls it: it can't speed up" : "With no pull it can't speed up\nthe slope: a is down it", AC);
     if(kn[P] == 0) NOT_USED(B);
     bool up = rc[0] == XF_OK, down = rc[1] == XF_OK, rest = false;
     if(ch[9] == 0) {
@@ -2669,10 +2673,17 @@ static signed char const map_proj[] = { 0, 1, -1, -1, 2, 3, 4, 5, 6, 7 };   /* (
    across and up worked apart, as the mark scheme does (v\xe5\xc2=25\xe5\xc2+2(\x879.8)(\x872.5)=674, speed=\x86(40\xe5\xc2+674)=47.7) */
 static bool t_proj(A)
 {
-    if(!a[2][0] && !a[3][0]) return t_mech(a, 1, map_proj, 10);
-    if(a[0][0] || a[1][0]) return fail("Too Many Values", "U and " THETA ", or Across and Up:\nnot both", a[0][0] ? 0 : 1);
+    double ux = 0, uy = 0, h = 0, g = 9.8, U = 0, th = 0;
+    bool below = false;
+    if(!a[2][0] && !a[3][0]) {
+        /* V210FORMLOOK: thrown at an angle below the horizontal: across and down, apart (the engine had no steps for it) */
+        below = a[0][0] && a[1][0] && !a[6][0] && !a[7][0] && !a[8][0] && !a[9][0] && a[4][0] && value_of(a[0], &U, 0, "A number") && value_of(a[1], &th, 1, "A number") && th < 0;
+        if(!below) return t_mech(a, 1, map_proj, 10);
+        ux = U * cos(th * 3.14159265358979323846 / 180);
+        uy = U * sin(th * 3.14159265358979323846 / 180);
+    }
+    if(!below && (a[0][0] || a[1][0])) return fail("Too Many Values", "U and " THETA ", or Across and Up:\nnot both", a[0][0] ? 0 : 1);
     for(int i = 6; i < 10; i++) if(a[i][0]) return fail("Too Many Values", "With Across and Up, leave t,\nR, H and V empty: all are found", i);
-    double ux = 0, uy = 0, h = 0, g = 9.8;
     if(a[2][0] && !value_of(a[2], &ux, 2, "A number")) return false;
     if(a[3][0] && !value_of(a[3], &uy, 3, "A number")) return false;
     if(a[4][0] && !value_of(a[4], &h, 4, "A number")) return false;
@@ -2685,6 +2696,12 @@ static bool t_proj(A)
     char l[160], sx[40], sy[40], sg[40], sh[40], st[40], sv[40], s2[40];
     nb(ux, 10, sx); nb(uy, 10, sy); nb(g, 10, sg); nb(-h, 10, sh);
     line("Across and up, apart", true);
+    if(below) {
+        char tu[40], ta[40];
+        nb(U, 10, tu); nb(-th, 10, ta);
+        snprintf(l, sizeof l, "Across: %s cos %s" DEG "=%s", tu, ta, sx); line(l, false);
+        snprintf(l, sizeof l, "Down: %s sin %s" DEG "=%s", tu, ta, *sy == '\x87' ? sy + 1 : sy); line(l, false);
+    }
     snprintf(l, sizeof l, "Across: %s m/s all the way (no force)", sx); line(l, false);
     snprintf(l, sizeof l, "Up: u=%s, a=" "\x87" "%s, s=%s at landing", sy, sg, sh); line(l, false);
     head("Time in the air: s=ut+at" SQ DIV "2");

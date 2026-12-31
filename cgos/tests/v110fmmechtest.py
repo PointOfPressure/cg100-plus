@@ -33,7 +33,7 @@ def run(keys, vanilla=False):
     """the text of every frame: [[(x, y, text)] per key]"""
     e = dict(os.environ)
     for k in ('SIM_VANILLA', 'SIM_APP', 'SIM_STORE', 'SIM_RAD', 'SIM_LOWER', 'SIM_THEME', 'SIM_FULL', 'SIM_BOARD'): e.pop(k, None)
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1')
+    e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
@@ -283,7 +283,7 @@ WORDS = [
 ALEVEL = ["moments","projectile","pulley","friction","slope","connected particles","velocity","acceleration","uniform rod","resultant force","suvat","vectors","equilibrium","straight line"]
 rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in SL.XS and y >= SL.Y0]
 jobs = {}
-for n, k, w in Q: jobs[n] = (k + ' DOWN' * 110, False)
+for n, k, w in Q: jobs[n] = (k + ' DOWN' * 80 + ' EXE' + ' DOWN' * 60, False)       # (EXE: its Working)
 for q in [q for q, r in WORDS] + ALEVEL:
     jobs['HOME ' + q] = ('SHIFT CATALOG ' + WORD(q), False)
     jobs['Question ' + q] = ('0 ' + WORD(q), False)
@@ -292,7 +292,7 @@ BAD = [("e more than 1", "0 SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE 2 EXE 3 EXE 4 E
        ("conical pendulum too slow", "0 SQRT 9 8 COS SQRT XTT RPAR DOT 4 SQUARE 8 POW 1 RPAR 1 7 EXE DOWN 1 EXE 1 EXE DOWN 1 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE", "Too slow"),
        ("the pull too small", "0 SQUARE 8 SQUARE 6 COMMA MINUS DOT 7 SQUARE DIV SIN 9 POW EXE 3 EXE 0 EXE 9 EXE 1 EXE DOWN DOWN DOWN 2 5 EXE 5 EXE SHIFT 2 EXE DOWN DOWN DOWN EXE", "too small"),
        ("ring, the lower part nearer the vertical", "0 6 COS 8 COMMA DOT DIV SIN 6 SQUARE XTT POW SQUARE POW EXE EXE DOWN DOWN DOWN DOWN DOWN EXE 1 EXE DOWN 6 0 EXE DOWN DOWN DOWN DOWN 3 0 EXE DOWN DOWN 1 EXE DOWN DOWN EXE", "must be nearer"),
-       ("only one mass, two speeds missing", "0 SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN DOWN 4 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE", "Fill in the masses"),
+       ("only one mass, two speeds missing", "0 SQRT 9 RPAR RPAR COS MUL COS 9 8 EXE DOWN DOWN 4 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE", "Still needed: mass of A"),
        ("a vector, but too little else", "0 COS 7 4 1 RPAR MUL SQUARE EXE 2 EXE LPAR 1 COMMA 2 COMMA 3 RPAR EXE DOWN 5 EXE DOWN DOWN DOWN EXE", "Fill in two")]
 for n, k, want in BAD: jobs[n] = (k, False)
 jobs['descriptions'] = ('0 ' + WORD('DIMENSIONAL') + ' EXE' + ' DOWN' * 14 + ' TOOLS EXE', False)
@@ -313,6 +313,6 @@ for q in ALEVEL:                            # (Further rows come after the A-lev
         check(at + 'search, A-level first: ' + q, got and not got[0].startswith('Further'), got[:3])
 for n, k, want in BAD: check(n, R[n][0] == 0 and any(want in t for x, y, t in R[n][1][-1]), [t for x, y, t in R[n][1][-1]][-4:])
 got = [t for x, y, t in R['descriptions'][1][-1]]
-check('Input Descriptions: at the field it is on, under its name', 'Mass÷length:' in got and any('I=ML²' in t for t in got), got[-8:])
+check('Input Descriptions: at the field it is on, under its name', 'Mass ÷ length' in got and any('I=ML²' in t for t in got), got[-8:])
 check('+ off: none of it', not any('Further' in t for s in R['vanilla'][1] for x, y, t in s))
 print('passed %d of %d' % (passed, total))

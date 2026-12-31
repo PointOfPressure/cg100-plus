@@ -2,5 +2,5 @@ form: XS_MPEG
 ask: A 20 N rod, 4 m long, is hinged at A and
 ask: rests on a smooth peg at its other end,
 ask: at 30° to the level. Find the peg's force.
-keys: EXE DOWN OK 30 EXE 4 EXE 20 EXE NEXTTAB
+keys: EXE DOWN OK DOWN 30 EXE 4 EXE 20 EXE NEXTTAB
 see: 8.66

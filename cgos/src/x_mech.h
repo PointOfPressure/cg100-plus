@@ -511,7 +511,17 @@ static void mij(cx i, cx j, char *o, int size)
 {
     double x = cas_eval(i, NULL), y = cas_eval(j, NULL);
     if(isfinite(x) && isfinite(y)) { ij_txt(x, y, false, o, size); return; }
-    snprintf(o, size, "(%s)i+(%s)j", mt(i), mt(j));
+    char p[2][100];                     /* ki+5kj; in brackets only what is more than one term */
+    bool two[2];
+    for(int c = 0; c < 2; c++) {
+        snprintf(p[c], sizeof p[c], "%s", mt(c ? j : i));
+        two[c] = strpbrk(p[c] + 1, "+-\x87") != NULL;
+        if(!strcmp(p[c], "1")) p[c][0] = 0;
+    }
+    bool const z0 = !strcmp(p[0], "0"), z1 = !strcmp(p[1], "0");
+    if(z0 || z1) { snprintf(o, size, "%s%s%s%s", two[z0] ? "(" : "", p[z0], two[z0] ? ")" : "", z0 ? "j" : "i"); return; }
+    bool const neg = !two[1] && (p[1][0] == '-' || (uint8_t)p[1][0] == 0x87);
+    snprintf(o, size, "%s%s%si%s%s%s%sj", two[0] ? "(" : "", p[0], two[0] ? ")" : "", neg ? "" : "+", two[1] ? "(" : "", p[1], two[1] ? ")" : "");
 }
 /* The resultant, its size and direction, the balancing force, a=F/m, v=u+at (V1SOLVE2); a letter in a force, or m or a
    part of a force to find, when the acceleration is given (7357/2 Jun23 Q16: k; Jun24 Q15: a and b; Jun19 Q12: p, at a
@@ -1170,6 +1180,7 @@ static bool slope_letters(A, uint8_t const *ch)
     int x = -1;
     cx p = f[P], ac = f[AC], mu = f[Q];
     if(!f[M] && !f[W]) x = 12;
+    if(ch[10] != 2 && (!p || c_is(p, 0)) && ac && cas_eval(ac, NULL) > 0 && (mu || x == 12 || p)) return fail("Math ERROR", flat ? "Nothing pulls it: it can't speed up" : "With no pull it can't speed up\nthe slope: a is down it", AC);
     bool free_ = !p && !ac && mu;                       /* (mu and no P, a: let go, so a is found, as with numbers) */
     if(!p) { if(x < 0 && !free_) { x = S_K1; p = c_sym(S_K1); } else p = z; }
     if(!ac) { if(x < 0) { x = S_K2; ac = c_sym(S_K2); } else ac = z; }

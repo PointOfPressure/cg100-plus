@@ -167,7 +167,7 @@ def key(t, b): n = 'XS_' + t; return n + '/edx' if b and n + '/edx' in SRC else 
 def path(t, b):
     here = [n for n in TYPES if not b or n not in HID]       # (HID: lettertest.py's, the types Edexcel's list leaves out)
     return ['HOME', 'CATALOG'] + word('question') + ['EXE'] + ['DOWN'] * here.index('XS_' + t) + ['EXE']
-def rows(t, b, vals, more=('NEXTTAB',), store=''): return play(path(t, b) + fill(vals) + list(more), b, store)[0]
+def rows(t, b, vals, more=('NEXTTAB',), store=''): return play(path(t, b) + fill(vals) + list(more), b, store, work=True)[0]
 def shows(text, w):
     if isinstance(w, str): return (w[1:] not in text) if w[:1] == '!' else w in Said(text)
     return any(isclose(float(x), w, rel_tol=2e-4, abs_tol=1e-9) for x in re.findall(r'-?\d+\.?\d*(?:e-?\d+)?', text.replace('(-', '-'))) or \
@@ -197,7 +197,7 @@ check('no number is cut in two', not cut, str(cut))
 def find(w, b, n=4):
     """the first rows HOME's search lists for the words w"""
     env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    env.update(SIM_APP='os', SIM_BOARD=str(b), SIM_TEXTLOG='1')
+    env.update(SIM_APP='os', SIM_ROWS='1', SIM_BOARD=str(b), SIM_TEXTLOG='1')
     log = subprocess.run([SIM, 'HOME', 'CATALOG'] + word(w), env=env, capture_output=True, timeout=120).stderr.decode('latin-1')
     r = [re.match(r'TEXT (-?\d+) (-?\d+) (.*)', l) for l in log[log.rfind('\nKEY '):].split('\n')]
     return [t for _, t in sorted((int(m[2]), decode(m[3])) for m in r if m and 'Search:' not in m[3] and m[3].strip())][:n]

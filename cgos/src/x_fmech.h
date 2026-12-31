@@ -1133,25 +1133,13 @@ static void ang_ans(char const *l, char const *w, cx const *v)
         sv(plab(b), t);
     }
 }
-/* they stick together: one velocity after, the impulse on each */
-static bool mobl_join(cx const *m, cx (*u)[2], bool const *hu)
+/* the impulse on A, whose velocity u becomes v, and the opposite one on B */
+static void mobl_imp(cx m, cx const *u, cx const *v)
 {
-    if(!m[0] || !m[1]) return fail("Missing Value", "Fill in the masses", m[0] ? 1 : 0);
-    if(!hu[0] && !hu[1]) return fail("Missing Value", "Fill in the velocities before", 3);
-    for(int k = 0; k < 2; k++) if(!hu[k]) u[k][0] = u[k][1] = c_int(0);
-    cx M = sm(c_add(m[0], m[1])), p[2], v[2], I[2], J[2];
-    for(int k = 0; k < 2; k++) {
-        p[k] = sm(c_add(c_mul(m[0], u[0][k]), c_mul(m[1], u[1][k])));
-        v[k] = sm(c_div(p[k], M));
-        I[k] = sm(c_mul(m[0], c_sub(v[k], u[0][k]))); J[k] = sm(c_neg(I[k]));
-    }
-    head("They move on together: momentum");
-    vrow(NULL, R0 "(" V0 ")+" R1 "(" V1 ") = " R2 "v", VS(u[0], u[1]), dn(m[0]), dn(m[1]), dn(M));
-    vrow(NULL, "v = (" V0 ")\xb9" R0 " = " V1, VS(p, v), dn(M));
-    av_vec("v=", v, "m/s"); av("Speed=", vmagn(v), "m/s");
-    next_part();
+    cx I[2], J[2];
+    for(int k = 0; k < 2; k++) { I[k] = sm(c_mul(m, c_sub(v[k], u[k]))); J[k] = sm(c_neg(I[k])); }
     head("Impulse on A = mv-mu");
-    vrow(NULL, "I = " R0 "(" V0 ")-" R0 "(" V1 ") = " V2, VS(v, u[0], I), dn(m[0]));
+    vrow(NULL, "I = " R0 "(" V0 ")-" R0 "(" V1 ") = " V2, VS(v, u, I), dn(m));
     av_vec("I on A=", I, "N s");
     fw("Size = " RT("(" R0 ")" SQ "+(" R1 ")" SQ) " = " R2, dn(I[0]), dn(I[1]), dn(vmagn(I)));
     av("Size of I=", vmagn(I), "N s");
@@ -1165,11 +1153,46 @@ static bool mobl_join(cx const *m, cx (*u)[2], bool const *hu)
     head("Impulse on B");
     fl("Equal and opposite, by Newton's third law");
     av_vec("I on B=", J, "N s");
+}
+/* they stick together: one velocity after, the impulse on each */
+static bool mobl_join(cx const *m, cx (*u)[2], bool const *hu)
+{
+    if(!m[0] || !m[1]) return fail("Missing Value", "Fill in the masses", m[0] ? 1 : 0);
+    if(!hu[0] && !hu[1]) return fail("Missing Value", "Fill in the velocities before", 3);
+    for(int k = 0; k < 2; k++) if(!hu[k]) u[k][0] = u[k][1] = c_int(0);
+    cx M = sm(c_add(m[0], m[1])), p[2], v[2];
+    for(int k = 0; k < 2; k++) {
+        p[k] = sm(c_add(c_mul(m[0], u[0][k]), c_mul(m[1], u[1][k])));
+        v[k] = sm(c_div(p[k], M));
+    }
+    head("They move on together: momentum");
+    vrow(NULL, R0 "(" V0 ")+" R1 "(" V1 ") = " R2 "v", VS(u[0], u[1]), dn(m[0]), dn(m[1]), dn(M));
+    vrow(NULL, "v = (" V0 ")\xb9" R0 " = " V1, VS(p, v), dn(M));
+    av_vec("v=", v, "m/s"); av("Speed=", vmagn(v), "m/s");
+    next_part();
+    mobl_imp(m[0], u[0], v);
     next_part();
     head("Kinetic energy lost");
     cx a_ = sm(kin(m[0], vmagn(u[0]))), b_ = sm(kin(m[1], vmagn(u[1]))), c_ = sm(kin(M, vmagn(v)));
     fw(R0 "+" R1 "-" R2 " = " R3, dn(a_), dn(b_), dn(c_), dn(sm(c_sub(c_add(a_, b_), c_))));
     av("Energy lost=", sm(c_sub(c_add(a_, b_), c_)), "J");
+    return !cas_error;
+}
+/* V210FORMLOOK: one velocity after is given, k's, and both its parts changed: the line of centres is along neither i nor j. The momentum as a
+   whole gives the other one (AQA 7367/3M Jun25 Q9) */
+static bool mobl_whole(cx const *m, cx (*u)[2], cx (*v)[2], int k)
+{
+    int const o = 1 - k;
+    for(int i = 0; i < 2; i++) v[o][i] = sm(c_add(u[o][i], c_div(c_mul(m[k], c_sub(u[k][i], v[k][i])), m[o])));
+    head("Momentum before = momentum after");
+    char t[100];
+    snprintf(t, sizeof t, "Both parts of %c's velocity change: the line of centres is not along %s or j", 'A' + k, IU);
+    fl(t);
+    vrow(NULL, R0 "(" V0 ")+" R1 "(" V1 ") = " R2 "(" V2 ")+" R3 "v", VS(u[0], u[1], v[k]), dn(m[0]), dn(m[1]), dn(m[k]), dn(m[o]));
+    vrow(NULL, "v = " V0, VS(v[o]));
+    av_vec(o ? "vB=" : "vA=", v[o], "m/s");
+    next_part();
+    mobl_imp(m[0], u[0], v[0]);
     return !cas_error;
 }
 static bool t_mobl(A, uint8_t const *ch)
@@ -1181,6 +1204,12 @@ static bool t_mobl(A, uint8_t const *ch)
     cx m[2] = { fe(a, 0, &ok), fe(a, 1, &ok) }, u[2][2], v[2][2], e = fe(a, 7, &ok), loss = fe(a, 8, &ok);
     bool hu[2], hv[2];
     for(int k = 0; k < 2; k++) { hu[k] = vec_pol(a, 3 + k, pol, u[k], &ok); hv[k] = vec_pol(a, 5 + k, pol, v[k], &ok); }
+    if(ok && !pol && ch[2] != 3 && m[0] && m[1] && hu[0] && hu[1] && hv[0] != hv[1] && !e && !loss && !a[9][0] && !a[10][0]) {
+        int const k = hv[1];
+        cx d[2] = { sm(c_sub(v[k][0], u[k][0])), sm(c_sub(v[k][1], u[k][1])) };
+        if(isnumv(d[0]) && isnumv(d[1]) && fabs(fval(d[0])) > 1e-9 && fabs(fval(d[1])) > 1e-9) { vswap = false; return mobl_whole(m, u, v, k); }
+        cas_error = 0;
+    }
     if(vswap) for(int k = 0; k < 2; k++) { cx w = u[k][0]; u[k][0] = u[k][1]; u[k][1] = w; w = v[k][0]; v[k][0] = v[k][1]; v[k][1] = w; }
     ang_t af[2];
     bool ha[2] = { ang_of(a, 9, THETA, &af[0], &ok), ang_of(a, 10, THETA, &af[1], &ok) };

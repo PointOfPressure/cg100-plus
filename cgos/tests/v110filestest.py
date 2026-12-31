@@ -204,16 +204,16 @@ _, b = run('TAN DOWN DOWN DOWN DOWN OK DOWN DOWN DOWN OK OK', env={'SIM_LARGE': 
 check('Large Text: a choice popup too (Power-off Style: Your Own File 3 px higher)',
       at(a, 'Your Own File') and at(b, 'Your Own File') and at(b, 'Your Own File')[0][1] == at(a, 'Your Own File')[0][1] - 3, (at(a, 'Your Own File'), at(b, 'Your Own File')))
 
-PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; then Large Text, Smooth Text (V200FONT), Bold Maths (V210TEX), Colour-blind Safe
-_, log = run(PAGE + ' DOWN' * 7)
+PAGE = 'TAN DOWN DOWN DOWN DOWN OK DOWN'          # V110FIXES: System > Display Settings, Theme lit; then Large Text, Smooth Text (V210FORMLOOK), Smooth Notes (V200FONT), Bold Maths (V210TEX), Colour-blind Safe
+_, log = run(PAGE + ' DOWN' * 8)
 t = texts(log)
 check('Display Settings: Large Text and Colour-blind Safe together, after Power-off and Start-up',
-      t[t.index('Start-up') + 2:][:4] == ['Large Text', 'Smooth Text', 'Bold Maths', 'Colour-blind Safe'], t)
-# (V210GHRED: Bold Maths is only there with Smooth Text on. Both ways, whatever the suites are run with)
-t = texts(run(PAGE + ' DOWN' * 6, env={'SIM_SMOOTHTEXT': 0})[1])
-check('... with Smooth Text off there is no Bold Maths between them', t[t.index('Start-up') + 2:][:3] == ['Large Text', 'Smooth Text', 'Colour-blind Safe'], t)
+      t[t.index('Start-up') + 2:][:5] == ['Large Text', 'Smooth Text', 'Smooth Notes', 'Bold Maths', 'Colour-blind Safe'], t)
+# (V210GHRED: Bold Maths is only there with Smooth Notes on. Both ways, whatever the suites are run with)
+t = texts(run(PAGE + ' DOWN' * 7, env={'SIM_SMOOTHTEXT': 0})[1])
+check('... with Smooth Notes off there is no Bold Maths between them', t[t.index('Start-up') + 2:][:4] == ['Large Text', 'Smooth Text', 'Smooth Notes', 'Colour-blind Safe'], t)
 d = store()
-run(PAGE + ' DOWN' * 7 + ' OK', env={'SIM_STORE': d})
+run(PAGE + ' DOWN' * 8 + ' OK', env={'SIM_STORE': d})
 g = graph({'SIM_STORE': d})
 check('Colour-blind Safe: OK turns it on, kept in CG100P.CFG (the next start draws Light\'s set)',
       sum(c == to565(cb[0][0]) for c in g) > 100 and not any(c in casio for c in g))

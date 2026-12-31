@@ -2,6 +2,6 @@ form: XS_MOMENTS
 ask: A 10 kg beam, 6 m long, rests on a support
 ask: at each end. A 20 kg box is 2 m from the
 ask: left end. Find the reactions.
-keys: DOWN 6 EXE 10 EXE 0 EXE 0 EXE 20 EXE 2 EXE NEXTTAB
-see: 179.6
-see: 114.3
+keys: 6 EXE 10 EXE 0 EXE 0 EXE 20 EXE 2 EXE NEXTTAB
+see: 180
+see: 114

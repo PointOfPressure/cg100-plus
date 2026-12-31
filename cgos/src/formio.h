@@ -58,6 +58,7 @@ typedef struct {
     uint8_t set;                /* which solution it belongs to, from 1, when there are several (Solution 1 / 2); 0: only one */
     double v;                   /* its value; NAN: it is no number, or a text */
     expr_t const *e;            /* as drawn, for m2_draw, m2_copy, m2_to_ascii; NULL: only text. Good until the next call */
+    char const *en;             /* its name in English, when that is known and another language is set; else NULL. Good until the next solve */
 } fio_answer_t;
 
 typedef enum { FIO_L_WORK, FIO_L_HEAD, FIO_L_NOTE, FIO_L_TOP,     /* a line of the Working; a heading; said under the answers, above them */
