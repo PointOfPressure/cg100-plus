@@ -9,6 +9,7 @@ types it.
 3. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from formwork import with_work
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('COST_SIM', '../sim/build/sim')
@@ -33,7 +34,7 @@ def run(keys, vanilla=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
-    for part in re.split(r'\n(?=KEY )', p.stderr.decode('latin-1')):
+    for part in re.split(r'\n(?=KEY )', with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=240, env=e).stderr.decode('latin-1'))):
         segs.append([(int(m.group(1)), int(m.group(2)), decode(m.group(3))) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', part, re.M)])
     return p.returncode, segs
 passed = total = 0

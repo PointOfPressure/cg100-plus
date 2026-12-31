@@ -5,6 +5,7 @@ form's question in t against the same one in x; factor( of a product multiplied 
 
     python3 tests/edxfix5test.py [-v]          (SIM=... another build)"""
 from said import Said
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import math, os, random, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -91,7 +92,8 @@ def cubic(): return 'x^{3}%+dx^{2}%+dx%+d' % (r(-4, 4), r(-9, 9), r(-9, 9))
 def same(t, fs, b):                                          # in t, and in x with every x and t alike (wherever a line is broken)
     def run():
         two = [re.sub(r'[ :]', '', re.sub('[xt]', '#', form(*t, [f.replace('x', v) if f[0] != 'c' else f for f in fs], board=b))) for v in 'xt']
-        return set(re.split('[|,]+', two[0])) == set(re.split('[|,]+', two[1])), (t[0], fs, b, two)
+        return set(re.split('[|,]+', two[0])) == set(re.split('[|,]+', two[1])) or re.sub('[|]', '', two[0]) == re.sub('[|]', '', two[1]), (      # (or the same words with a line broken elsewhere: t is narrower than x)
+            t[0], fs, b, two)
     J.append(run)
 for i in range(4):
     for b in '10':

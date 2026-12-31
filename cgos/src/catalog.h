@@ -98,6 +98,7 @@ void sh_err_cursor(cursor_t *c, expr_t *e);     /* after an error's popup: the c
 void field_line(expr_t const *e, cursor_t const *c, int x0, int x1, int L, int y0, int y1);
 void field_flat(expr_t const *e, cursor_t const *c, int x0, int x1, int L);      /* V110KEYS: whole characters, no arrows */
 extern int field_keep_x, field_lmark_dx;      /* V1APPS3 (calc.c) */
+extern bool field_lmark_bare;
 /* UX8: a key that opens a popup in a field (CATALOG, VARIABLE): on a lit field that is
    not being typed in, it starts the typing as a typed key does */
 bool field_popup_key(int k);

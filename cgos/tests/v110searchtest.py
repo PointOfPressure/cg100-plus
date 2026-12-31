@@ -13,6 +13,7 @@ And: HOME from what opened (the app lit, as after it), the same lists and screen
 + off (SIM_VANILLA=1) CATALOG does nothing and HOME shows no hint, the hint on HOME (+ on), each letter's cost.
 Prints 'passed N of M'."""
 import hashlib, os, re, shutil, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import scratch
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor

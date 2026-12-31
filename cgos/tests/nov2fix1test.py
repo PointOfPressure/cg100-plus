@@ -11,6 +11,8 @@
 - No result line in these forms ends past the right edge (x + width <= 384, SIM_TEXTW).
     python3 tests/nov2fix1test.py [-v]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
+from formwork import with_work
 from said import Said, ordered
 from concurrent.futures import ThreadPoolExecutor
 
@@ -29,7 +31,7 @@ def run(keys, vanilla=False):
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_DEG'): e.pop(k, None)
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return r.stderr.decode('latin-1'), hashlib.md5(r.stdout).hexdigest()[:16]
+    return with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1')), hashlib.md5(r.stdout).hexdigest()[:16]
 
 def after_last_key(log):
     return log[log.find('\n', log.rfind('KEY ')) + 1:].splitlines()
@@ -88,7 +90,7 @@ CASES = [
     ('Q12b knowledge route (a=1, r=cos theta): never No Solution', KNOW, False, ANSWER, ['No Solution', 'No values fit'], []),
     ('Q12b knowledge route: the lines without the Sigma rows', KNOW + ' TOOLS 2', False, [], [],
      LINES[2:]),
-    ('Q12b r left empty: r=-sqrt2/2, simplified, on screen', R_EMPTY, False, ['Ratio r', r'\x87(\x86(2))\xb9(2)'], [r'(\x872+\x86(2))'], []),
+    ('Q12b r left empty: r=-sqrt2/2, simplified, on screen', R_EMPTY, False, ['r=', r'\x87(\x86(2))\xb9(2)'], [r'(\x872+\x86(2))'], []),
     ('Q12b |r| >= 1: says why, not No Solution', NO_ROOT, False, ['No ' + TH + ' fits:', 'a sum to infinity', 'needs -1<r<1'], ['No Solution'], []),
     ('Q12b setup: Sum to infinity=2-sqrt2 shown whole', NOVICE[:-4], False, ['Sum to infinity', r'2-\x86(2)'], [], []),
     ('Q9c Arithmetic: nth term on screen, not cut', ARITH, False, ['nth term', '1477.77012'], [], []),

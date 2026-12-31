@@ -7,6 +7,7 @@
 
    Keys: critcalcfixtest.py. The files My files shows are made here, in a folder thrown away after."""
 import os, re, shutil, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 import scratch
 import critcalcfixtest as C
@@ -38,7 +39,7 @@ def files():
 
 def play(keys, env=None, store=None, vanilla=False):
     """(exit code, the last frame's text, the picture)"""
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_SUBJ=SUBJ, SIM_MENUNUM='1')      # (the keys pick rows by number: a setting, off, since v200menunum)
     e.update(env or {})
     e = {k: v for k, v in e.items() if v is not None}
@@ -84,7 +85,7 @@ JOBS = [
     ('11 it asks', OHM + '12;4;{TOOLS}1', ['Clear All?', 'OK', 'Cancel'], []),
     ('11 Cancel', OHM + '12;4;{TOOLS}12', ['12', '4'], ['Clear All?']),
     ('11 Computer Science asks', CS + '11200;{TOOLS}1', ['Clear All?'], []),
-    ('11 OK', CS + '11200;{TOOLS}1{OK}', ['Number='], ['200']),
+    ('11 OK', CS + '11200;{TOOLS}1{OK}', ['Number'], ['200']),
     ('11 Discrete asks', DISC + '31;{XTT};3;;;{TOOLS}1', ['Clear All?'], []),
     ('12 a long address', MF + '___{OK}', ['https://www', 'worked-examples.html', 'more.'], ['~/mechanics/elastic-strings-and-springs'], 'a'),
     ('13 more files than rows', MF + '{UP}', ['more files than this list shows'], [], 'm'),
@@ -168,7 +169,7 @@ if __name__ == '__main__':
         check('23 e to the x ln(a)', 'xln(a)' in flat(more[2][1]), more[2][1][:300])
         p = Pic(more[3][2])
         ink = max(x for x in range(p.w - 12) for y in range(94, 116) if p.at(x, y) == (0, 0, 0))
-        check('22 the whole mask', 'Mask/Bits=' in more[3][1] and 350 < ink < 376, (more[3][1], ink))
+        check('22 the whole mask', 'Mask/Bits' in more[3][1] and 350 < ink < 376, (more[3][1], ink))
         # + off: Casio's own
         for name, k in [('CATALOG on HOME is nothing', '{SHIFT CATALOG}'), ('Database has no My files', '{SQRT}')]:
             rc, text, _ = play(k, vanilla=True)

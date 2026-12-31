@@ -8,6 +8,7 @@
    nothing unknown left must then hold, which throws out the pairs that do not
    belong together. */
 #include "x_formula.h"
+#include "formview.h"
 #include "topbar.h"
 #include "coldstr.h"
 #include "printed.h"
@@ -2487,6 +2488,7 @@ static int name_w(int i)
 }
 
 static bool view(void);                 /* x_formula_view.inc: the form's own look */
+#define SERIES (form->f == ap_f || form->f == gp_f)         /* (lines of their own before the equations: only Execute says what they find) */
 static void xv_draw(expr_t const *edit, cursor_t const *cur_);
 static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
 {
@@ -2985,7 +2987,7 @@ static bool tools_menu(bool result)
     popitem_t it[4];
     int act[4], n = 0;
     if(!result) { it[n] = (popitem_t){ "Input Descriptions", NULL, 0 }; act[n++] = 0; }
-    if(!result && view()) { it[n] = (popitem_t){ "What Is This?", NULL, 0 }; act[n++] = 4; }
+    if(!result && view() && !fv_engine_rows()) { it[n] = (popitem_t){ "What Is This?", NULL, 0 }; act[n++] = 4; }
     it[n] = (popitem_t){ "Assumptions", NULL, 0 }; act[n++] = 1;
     if(result && can_work()) { it[n] = (popitem_t){ "Show Working", NULL, 0 }; act[n++] = 2; }
     int sel = 0;                        /* NOV2FIX2: the result tab opens on Show Working, as Calculate's TOOLS does */
@@ -3320,7 +3322,7 @@ static void why_message(int rc, int n)
         uint32_t bits = 0;
         for(int i = 0; i < form->nf; i++) if(!cs[i] && isnan(cv[i])) bits |= 1u << i;
         name_list(l2, sizeof l2, "Unknown: ", bits, false, maxw);
-        eq_error("Not enough values", l2, draw_form);
+        eq_error("Not enough values", view() && SERIES ? "Type one more thing the\nquestion gives" : l2, draw_form);
         return;
     }
     if(rc != XF_NO_SOLUTION || xf_why_eq < 0) {

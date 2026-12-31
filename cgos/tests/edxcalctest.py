@@ -5,6 +5,7 @@ Every form is found by its search words and filled in as a student would; the nu
 
     python3 tests/edxcalctest.py [-v]          (SIM=... another build)"""
 from said import Said
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +37,7 @@ def keys(m):
 
 
 def play(ks, board='1', deg=False):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD=board)
     if deg: e['SIM_DEG'] = '1'
     p = subprocess.run([SIM] + ks, env=e, capture_output=True, timeout=300)
@@ -67,7 +68,7 @@ def form(title, search, fields, board='1', deg=False):
 
 
 def cas(cmd, board='1', deg=False):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_CASTEXT='1', SIM_WORK='1', SIM_REASON='1', SIM_BOARD=board)
     if deg: e['SIM_DEG'] = '1'
     p = subprocess.run([SIM.encode(), b'--cas', cmd.encode('latin1')], env=e, capture_output=True, timeout=300)

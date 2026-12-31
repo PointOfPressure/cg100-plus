@@ -10,6 +10,7 @@ on main 3b7f047, UX9_SIM=<main's sim> --png ux9_frames/before), the text drawn (
 scrolling, and the + off screens pixel for pixel as main's.
     python3 tests/ux9test.py [-v] [--update] [--png DIR]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))

@@ -14,6 +14,7 @@
     python3 tests/v200dimtest.py [-v] [part ...]
 Prints 'passed N of M'."""
 import scratch
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import io, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -37,7 +38,7 @@ def check(name, ok, why=''):
 
 
 def sim(keys, theme=None, style=AUTO, err=False, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update({'SIM_APP': 'os', 'SIM_RAD': '1', 'SIM_HOMEQ': '0', 'SIM_PANEL': '1', 'SIM_BEHIND': str(style)}, **{k: str(v) for k, v in env.items()})
     if theme and theme != 'Light': e['SIM_THEME'] = theme
     p = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=600)
@@ -301,7 +302,7 @@ if 'hide' in PARTS:
 if 'setting' in PARTS:
     def texts(keys, **e):               # the strings of the last screen, with the setting as it is stored
         e = dict({'SIM_BEHIND': ''}, **e)
-        env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+        env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
         env.update(SIM_APP='os', SIM_RAD='1', SIM_HOMEQ='0', SIM_TEXTLOG='1', **{k: str(v) for k, v in e.items() if v != ''})
         s = subprocess.run([SIM] + keys.split(), env=env, capture_output=True, timeout=600).stderr.decode('latin-1')
         return re.findall(r'^TEXT -?\d+ -?\d+ (.*)$', s[s.rfind('KEY '):], re.M)

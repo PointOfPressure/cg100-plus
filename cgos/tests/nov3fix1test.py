@@ -13,6 +13,8 @@ with the novice's keys, as critiques/nov3 and the brief write them.
 - Rechecks: nov2 Q12b (135 deg (3pi/4 rad)), Q9a (x=5), Q9c (N=133), Sign Change ends as typed (1.5<x<1.6).
     python3 tests/nov3fix1test.py [-v]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
+from formwork import with_work
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -33,7 +35,7 @@ def run(keys, vanilla=False):
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_DEG'): e.pop(k, None)
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return esc(r.stderr.decode('latin-1')), hashlib.md5(r.stdout).hexdigest()[:16]
+    return esc(with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1'))), hashlib.md5(r.stdout).hexdigest()[:16]
 
 def after_last_key(log):
     return log[log.find('\n', log.rfind('KEY ')) + 1:].splitlines()

@@ -294,6 +294,15 @@ static void sw_taken(uint32_t used)
     }
 }
 /* F's look, from its table */
+#ifdef M2_HOST
+static void sw_was(bool words)
+{
+    if(!words) for(int k = 0; k < nit; k++) if(it[k].t == I_FIELD) {
+        fv_was(18, VALUE_Y + 24 * k, fname(it[k].i));
+        if(isnan(S->v[it[k].i]) && F->f[it[k].i].ph) fv_was(100, VALUE_Y + 24 * k, F->f[it[k].i].ph);
+    }
+}
+#endif
 static bool sw_open(void)
 {
     if(sw) { for(int i = 0; i <= SCI_NF; i++) m2_free(sw->v[i]); free(sw); }
@@ -329,6 +338,9 @@ static bool sw_open(void)
     swf = (fv_form_t){ .look = &sw->look, .title = F->name, .nf = F->nf + 1, .v = sw->v, .options = sw_options, .option = sw_option, .picked = sw_picked, .usual = sw_usual,
         .unit = sw_unit, .given = sw_given, .idle = sw_idle, .carried = sw_no, .solve = sw_solve, .page = sw_page, .answer = sw_answer, .work = sw_work, .worked = sw_worked,
         .grid = F->grid ? &sw_grid : NULL, .key = sw_key, .turns = sw_turns, .hint = sw_hint, .ready = true, .other = sw_other };
+#ifdef M2_HOST
+    swf.was = sw_was;
+#endif
     items();
     sw_read();
     fv_open(&swf);

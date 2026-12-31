@@ -216,6 +216,7 @@ Keys from HOME as the zero-knowledge student types them: HOME, OK (Calculate), S
    for every pair of events on six outcomes it is line 1, and A inside B gives P(A) / P(B).
 Prints 'passed N of M'."""
 import functools, math, os, random, re, statistics, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction

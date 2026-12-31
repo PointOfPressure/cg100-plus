@@ -20,9 +20,9 @@ chi two-way expected list 7f451abeb27095bf
 chi goodness of fit 288e177f0ec325f3
 chi two-way observed list, vanilla 9a043d80d50c7978
 moments setup, vanilla Equation f0678e61edd239ec
-binomial setup (1+x)^1/2 72dffa21b40b0bfc
+binomial setup (1+x)^1/2 952cb23f18250616
 binomial result (1+x)^1/2 935855b996302720
-binomial setup 45f9098e337dd1ec
+binomial setup 168c7ebfdc91dcbc
 binomial (2+3x)^5 result 70058aeb5b91ce05
 moments setup dfdf6950942250b6
 moments setup, down 5262360113c73d03

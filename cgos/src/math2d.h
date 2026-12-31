@@ -190,6 +190,7 @@ void m2_to_linear(expr_t const *e, char *out, int size);
    m2_shown_code: what item i is drawn as; m2_to_shown: m2_to_linear as drawn (labels);
    m2_shown_letter: a lone letter (the Solver's names) */
 extern bool m2_lower;
+extern bool m2_prob;                    /* P( stays a capital: a form's answers */
 uint16_t m2_shown_code(expr_t const *e, int i);
 bool m2_spelled(expr_t const *e, int i);        /* item i is a letter of a CAS command's name typed letter by letter */
 void shown_letters(expr_t *e);          /* e with its letters as they are drawn */

@@ -4,6 +4,7 @@ numbers (its mark scheme's answers) and at least two more of the same kind, work
 
     python3 tests/edxfix3test.py [-v]          (SIM=... another build)"""
 from said import Said
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -54,8 +55,8 @@ row('r=-1, sum 3: every odd n', '3 EXE n:-1 EXE DOWN DOWN 3', ['Infinitely Many 
 row('r=-1, term 4: none', '3 EXE n:-1 EXE DOWN 4', ['No Solution', 'terms 3, -3, 3'])
 row('r=1, sum 42: n=7', '6 EXE 1 EXE DOWN DOWN n:42', ['na = 42', 'n = 7', 'so it diverges'], ['No Solution'], True)
 row('r=0, term 0: every n from 2', '3 EXE 0 EXE DOWN 0', ['Every n from 2 fits'])
-row('a, n, sum: no false r=1', '6 EXE DOWN 4 EXE DOWN n:3.75', ['-0.5'], ['Solution 1 / 2'])
-row('n=3, term 3, sum 9: r=1 as well', 'DOWN DOWN 3 EXE 3 EXE 9', ['Solution 1 / 2', '-0.5', '12'])
+row('a, n, sum: no false r=1', '6 EXE DOWN 4 EXE DOWN n:3.75', ['-0.5'], ['Solution 2'])
+row('n=3, term 3, sum 9: r=1 as well', 'DOWN DOWN 3 EXE 3 EXE 9', ['Solution 2', '-0.5', '12'])
 row('a=3, sum to infinity 1: r=-2, none', '3 EXE DOWN DOWN DOWN DOWN 1', ['No Solution', '=-2', 'needs -1<r<1'])
 row('r=2 with a sum to infinity: none', 'DOWN 2 EXE DOWN DOWN DOWN 5', ['No Solution', 'no sum to infinity'])
 row('n=4, term -1/9, sum to infinity 2.25: a=3', 'DOWN DOWN 4 EXE FRAC MINUS 1 DOWN 9 RIGHT EXE DOWN n:2.25', ['-0.33333', 'a = 3'], ['1.0434'], True)
@@ -117,7 +118,7 @@ P('Q11a: the key points with k never set', SK, ['(3K/2,K)', '(2K,0)', '(K,0)', '
 S = 'Arc and Sector', 'sector'
 F('Q6: middle r=2r, the pair r=r', *S, ['2r', '@', '-', '-', '-', '-', '-', 'r'],
   ['Each angle beside it= | -(\xe6G)/(2)+(\xe6O)/(2)', 'Area of all three= | (3r^2\xe6G)/(2)+(\xe6Or^2)/(2)', 'Perimeter of all three= | r\xe6G+4r+\xe6Or', 'r^2(3\xe6G+\xe6O)'], ['ERROR'])
-F('in letters: arc, area', *S, ['2r', '@'], ['Arc= | 2r\xe6G', 'Sector= | 2r^2\xe6G'], ['ERROR', 'all three'])
+F('in letters: arc, area', *S, ['2r', '@'], ['Arc=2r\xe6G', 'Sector=2r^2\xe6G'], ['ERROR', 'all three'])
 F('perimeter 20: the angle is (20-2r)/r, the area 10r-r^2', *S, ['r', '-', '-', '-', '-', '-', '20'], ['(-2r+20)/(r)', '-r^2+10r'], ['ERROR'])
 # 6, 1.2 and a pair of 4: 21.6+16(pi-1.2)/2; 12+7.2+4(pi-1.2)
 F('numbers: 6, 1.2 and a pair of 4', *S, ['6', '1.2', '-', '-', '-', '-', '-', '4'], ['37.13274123', '26.96637061'], ['ERROR'])
@@ -125,8 +126,8 @@ F('numbers alone: as before', *S, ['5', '1.2'], ['Arc=6', 'Segment=3.349511425',
 
 #--- a curve's letters from its normal or tangent (Q8b) -------------------------------------------------
 M = 'Implicit Curve', 'implicit curve'
-F('Q8b: p=2, q=-5', *M, ['px^{3}+qxy+3y^2=26', '-1', '-4', '-', '-', '19x+26y+123=0'], ['p= | 2 | q= | -5', '4q-p+22 = 0', '57p-102q-624'], ['ERROR'])
-F('from the tangent: x^2+xy+y^2=7 at (2,1)', *M, ['x^2+pxy+qy^2=7', '2', '1', '-', '-', '-', '5x+4y=14'], ['p= | 1 | q=', '2p+q-3 = 0', 'q = 1'], ['ERROR'])
+F('Q8b: p=2, q=-5', *M, ['px^{3}+qxy+3y^2=26', '-1', '-4', '-', '-', '19x+26y+123=0'], ['p=2', 'q=-5', '4q-p+22 = 0', '57p-102q-624'], ['ERROR'])
+F('from the tangent: x^2+xy+y^2=7 at (2,1)', *M, ['x^2+pxy+qy^2=7', '2', '1', '-', '-', '-', '5x+4y=14'], ['p=1', 'q=', '2p+q-3 = 0', 'q = 1'], ['ERROR'])
 F('one letter, y from the normal: a=1', *M, ['x^2+axy+y^2=7', '2', '-', '-', '-', '4x-5y=3'], ['x = 2: y = 1', 'so -6a+6=0', '(c) Solve: | a=1'], ['ERROR'])
 F('a point that does not fit', *M, ['x^2+axy+y^2=8', '2', '1', '-', '-', '4x-5y=3'], ['No Solution'], ['a= |'])
 

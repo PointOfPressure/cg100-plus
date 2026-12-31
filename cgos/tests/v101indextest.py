@@ -20,6 +20,7 @@ with no letter (ln 2, e^3, 4), stay as Standard shows them.
 4. Calculate's TOOLS > Show Working in Index, and giac's answers (sim-giac) in Index.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys, tempfile, shutil
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import scratch
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor

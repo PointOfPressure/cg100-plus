@@ -8,6 +8,8 @@
 4. what is typed wrong is said at once;  5. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from formwork import with_work
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import plain
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
@@ -36,7 +38,7 @@ def run(keys, vanilla=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
-    for part in re.split(r'\n(?=KEY )', p.stderr.decode('latin-1')):
+    for part in re.split(r'\n(?=KEY )', with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=240, env=e).stderr.decode('latin-1'))):
         segs.append([(int(m.group(1)), int(m.group(2)), decode(m.group(3))) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', part, re.M)])
     return p.returncode, segs
 passed = total = 0
@@ -95,9 +97,9 @@ Q = [
      ["x = 1: 7 = B, so B = 7", "x = 0: 3 = B-A, so A = 4", "=7/6+ln(81/16)"]),
     ("Jun19 q8 a model with two letters", "CATALOG 7 9 POW SQUARE RPAR RPAR SQUARE POW DOT DIV SQUARE 7 4 SQUARE 6 XTT DIV 1 6 SQUARE OK SHIFT 2 SHIFT LPAR 5 LPAR 4 PLUS ALPHA RPAR EXP MINUS ALPHA LPAR ALPHA DIV RIGHT RPAR EXE 0 EXE 7 5 EXE 2 EXE 6 8 EXE 1 5 EXE 2 1 EXE NEXTTAB",
      ["75 = 5l+20", "k = 0.0680661", "So θ gets close to 20, never past it", "= 39.81307113", "58.8742"]),
-    ("Jun19 q9b misses both axes, no stationary points", "CATALOG COS 7 4 RPAR COS SQRT COS DIV DOWN DOWN OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE NEXTTAB",
+    ("Jun19 q9b misses both axes, no stationary points", "CATALOG COS 7 4 RPAR COS SQRT COS DIV OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE NEXTTAB",
      ["Differentiate each term (y terms get dy/dx)", "Put x = 0: 0 = 12, which is false", "it does not meet the y-axis", "Put y = 0: 0 = 12, which is false", "Cancel: dy/dx =", "=-48", "No real roots: no stationary point here"]),
-    ("Jun19 q9b(iii) the points at y = 1", "CATALOG COS 7 4 RPAR COS SQRT COS DIV DOWN DOWN OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE DOWN 1 EXE NEXTTAB",
+    ("Jun19 q9b(iii) the points at y = 1", "CATALOG COS 7 4 RPAR COS SQRT COS DIV OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE DOWN 1 EXE NEXTTAB",
      ["x = -4", "x = 3", "At (3, 1): dy/dx = -", "(7)÷(30)", "y=-(7x)÷(30)+(17)÷(10)"]),
     ("Jun19 q12a outlier by 2 SD", "CATALOG 9 1 DIV RPAR COS SQUARE 6 OK 1 6 2 COMMA 1 6 9 COMMA 1 7 2 COMMA 1 5 6 COMMA 1 4 6 COMMA 1 6 1 COMMA 1 5 9 COMMA 1 6 4 COMMA 1 5 7 COMMA 1 6 0 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK 2 NEXTTAB",
      ["1606÷10 = 160.6", "SD = √46.44 = 6.8147", "x̄-2×SD = 160.6-2×6.8147 = 146.97", "146 < 146.97", "146 is the only outlier"]),

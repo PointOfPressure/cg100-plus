@@ -23,7 +23,7 @@ def plain(s):
     return s
 
 def sim(keys, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     if list(keys[:3]) == GCSE: e['SIM_BOARD'] = '2'
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_ROWS='1')      # (the rows in the engine's order; v210formalltest.py presses them as they are shown)
     e.update(env)

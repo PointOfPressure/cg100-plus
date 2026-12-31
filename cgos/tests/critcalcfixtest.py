@@ -7,6 +7,7 @@
    Keys: the compact ones of v200aqamathstest.py: ; EXE, _ DOWN, > RIGHT, / a fraction, $ the next tab, = SHIFT (, 'a ALPHA and
    the key, {KEY KEY} keys by name, "word" searched letters. d: that many DOWNs after them, every frame read."""
 import os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 src = open('v200aqamathstest.py').read()
@@ -97,7 +98,7 @@ FORMS = [
 JOBS += [(n, '{SHIFT CATALOG}"%s";%s' % (w, k), d, y, no) for n, w, k, d, y, no in FORMS]
 
 def play(k, downs=0, vanilla=False):
-    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_')}
+    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_') or a == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_SUBJ='maths')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys(k).split() + ['DOWN'] * downs, capture_output=True, timeout=300, env=e)

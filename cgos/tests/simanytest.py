@@ -7,6 +7,7 @@
    more, the Working, AC, and the linear ones against Casio's own Simultaneous.
     python3 tests/simanytest.py [-v]"""
 import math, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 import scratch
 HERE = os.path.dirname(os.path.abspath(__file__))

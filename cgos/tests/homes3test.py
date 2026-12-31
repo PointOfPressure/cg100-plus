@@ -10,6 +10,7 @@ and errors, no [ ] { } or command name on any of them, and behaviours (FORMAT
 twice, BACK, fields kept, the table's DEL, extras off = Casio's lists and tools).
     python3 tests/homes3test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -162,7 +163,7 @@ TEXTS = {
     'first order linear, general': ['Linear: the integrating factor is'],
     'first order result tools': ['Show Working'],
     'first order working': ['Working: First Order DE', 'dy/dx=', 'Separate:'],
-    'first order missing': ['Fill in dy/dx='],
+    'first order missing': ['Type what the question gives'],
     'first order x without y': ['Fill in both x and y, or neither'],
     'second order setup': ["ay''+by'+cy=f(x)", 'a=', 'b=', 'c=', 'f(x)='],
     'second order descriptions': ["a: the number in front of y''"],

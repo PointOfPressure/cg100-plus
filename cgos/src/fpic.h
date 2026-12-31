@@ -39,6 +39,15 @@ double fp_num(int i, double none);
 bool fp_has(int i);                     /* typed, or beside an answer found */
 bool fp_gone(int i);                    /* empty, and there is none of it: "none" and "smooth" in the form, not found beside an answer */
 int fp_pick(int i);                     /* a row of choices: which */
+char const *fp_unit(int i);             /* ... its unit ("" none) */
+/* the curve of the normal distribution over its axis, with the part between z0 and z1 shaded (nothing if they are the same); where a z is on the axis, and what
+   is left of it, and back */
+typedef struct { double x, y, h, s; } fp_bell_t;
+fp_bell_t fp_bell(fp_t const *p);
+void fp_shade(fp_bell_t const *b, double z0, double z1, int part);
+double fp_bell_x(fp_bell_t const *b, double z);
+double fp_phi(double z);
+double fp_z(double p);
 /* a slope from A at the bottom left (or right: turn), s along it from its foot and u out of it; angle in degrees as it is drawn */
 typedef struct { double x, y, c, s, len; int m; } fp_slope_t;
 fp_slope_t fp_slope(double angle, double x0, double y0, double x1);

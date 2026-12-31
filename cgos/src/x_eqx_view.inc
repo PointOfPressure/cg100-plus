@@ -110,6 +110,7 @@ static char v_letter(char const *const *put)
     }
     return 0;
 }
+static char const *letter_in_curve(char const (*a)[200], char const *w, int *row);
 static int v_solve(char const *const *put, uint32_t *found, char *why, int size, int *field)
 {
     static xs_sink_t const sink = { q_value, q_shown, q_line };
@@ -141,7 +142,8 @@ static int v_solve(char const *const *put, uint32_t *found, char *why, int size,
     if(xs_solve(solve_t, (char const (*)[200])t, ch[X_SOLVE], &sink, &title, &w, field)) { r = q_got.letter && !q_got.found ? FV_MISSING : FV_OK; *found = q_got.found; }
     else {
         r = !title || strcmp(title, "Missing Value") ? FV_WRONG : FV_MISSING;
-        snprintf(why, (size_t)size, "%s", TR(w ? w : title ? title : ""));
+        char const *const l = letter_in_curve((char const (*)[200])t, w, field);
+        snprintf(why, (size_t)size, "%s", TR(l ? l : w ? w : title ? title : ""));
         for(char *p = why; *p; p++) if(*p == '\n') *p = ' ';
     }
     ev_angle = ang;
@@ -198,18 +200,20 @@ static void view_numbers(void)
 }
 /* the answers of the result, one row after the other; a line of text has no name */
 static bool is_maths(expr_t const *e) { for(int i = 0; e && i < e->n; i++) if(e->it[i].kind != IT_CHAR) return true; return false; }
+static void v_say(fio_answer_t *o, bool first);
 static bool v_answer(int i, fio_answer_t *o)
 {
     char const letter = v_letter(NULL);
+    bool seen = false;
     for(int k = 0; k < head_rows(); k++) {
         row_t const *r = &rows[k];
         /* a long one has its "(b) s=" on a line of its own */
         size_t const n = strlen(r->lab);
-        char const *over = !r->x && n && r->lab[n - 1] == '=' && k + 1 < head_rows() && r[1].x && !r[1].lab[0] ? r->lab : NULL;
+        char const *over = !r->x && n && (r->lab[n - 1] == '=' || (!fv_engine_rows() && n > 1 && !strcmp(r->lab + n - 2, "\xe6\xb1"))) && k + 1 < head_rows() && r[1].x && !r[1].lab[0] ? r->lab : NULL;
         if(over) { k++; r++; }
         if(!r->x && !r->lab[0]) continue;
         if(letter && q_letter(r->x, letter)) continue;
-        if(i--) continue;
+        if(i--) { seen = true; continue; }
         memset(o, 0, sizeof *o);
         if(!r->x) snprintf(o->text, sizeof o->text, "%s", r->lab);
         else if((r->blue || r->wrap) && !over && !is_maths(r->x)) m2_to_linear(r->x, o->text, sizeof o->text);
@@ -217,11 +221,51 @@ static bool v_answer(int i, fio_answer_t *o)
             snprintf(o->name, sizeof o->name, "%s", over ? over : r->lab);
             snprintf(o->unit, sizeof o->unit, "%s", r->unit ? r->unit : "");
             fio_row(o, r->x, r->d, o->name[0] != 0);
+            if(!over && !r->lab[0]) o->whole = r->x;
             o->en = name_en(over ? r - 1 : r, o->name);
         }
+        v_say(o, !seen);
         return true;
     }
     return false;
+}
+/* "y" alone says little when a curve and one of its values are both called that: "y when x=3"; the first nameless answer: what the form finds */
+static void v_say(fio_answer_t *o, bool first)
+{
+    static struct { uint16_t t; char const *name; } const finds[] = { { XS_PARTS, "Integral" }, { XS_SUBST, "Integral" }, { XS_PFRAC, "Partial fractions" }, { XS_PERR, "Percentage error" } };
+    if(which != X_SOLVE || fv_engine_rows()) return;
+    if(!strcmp(o->text, "Proved (below)")) snprintf(o->text, sizeof o->text, "%s", TR("Proved: every line to write is in the Working"));
+    if(!strcmp(o->text, "Shown (below)")) snprintf(o->text, sizeof o->text, "%s", TR("Shown: every line to write is in the Working"));
+    char *const see = strstr(o->text, "see below");
+    if(see && !o->e) snprintf(see, sizeof o->text - (size_t)(see - o->text), "%s", TR("see the Working"));
+    if(!strcmp(o->name, "=")) o->name[0] = 0;
+    for(unsigned k = 0; first && !o->name[0] && k < sizeof finds / sizeof *finds; k++) if(finds[k].t == solve_t && (o->e || strchr(o->text, '%'))) {
+        snprintf(o->name, sizeof o->name, "%s", TR(finds[k].name));
+        if(o->text[0] == '(' && o->text[1] && o->text[2] == ')' && !o->e) memmove(o->text, o->text + 4, strlen(o->text + 3));
+    }
+    char const *n = o->name[0] == '(' && o->name[1] && o->name[2] == ')' ? o->name + 4 : o->name;
+    bool const y = !strcmp(n, "y="), x = !strcmp(n, "x=");
+    if(!y && !x) return;
+    if(o->e && (solve_t == XS_FDE || solve_t == XS_FSYS) && (q_letter(o->e, 'X') || q_letter(o->e, 'T'))) {     /* with its constants, and without */
+        snprintf(o->name, sizeof o->name, TR(q_letter(o->e, 'A') || q_letter(o->e, 'B') || q_letter(o->e, 'C') ? "General %s" : "Particular %s"), x ? "x" : "y");
+        o->en = NULL;
+        return;
+    }
+    if(o->e && (q_letter(o->e, 'X') || q_letter(o->e, 'Y') || q_letter(o->e, 'T'))) return;
+    for(int i = 0; i < form->nf; i++) {
+        static char const *const at[2][3] = { { "At x=", "Find y at x=", "Find y when x=" }, { "At y=", "Find x for y=", "Find x when y=" } };
+        bool const at_t = !strcmp(form->f[i].name, "Values at t=");
+        char t[60];
+        field_t const *f = &form->f[i];
+        if(!fv[i] || (f->kind != F_NUM && f->kind != F_EXPR)) continue;
+        bool is = at_t;
+        for(int k = 0; k < 3; k++) is |= !strcmp(f->name, at[x][k]);
+        if(!is) continue;
+        m2_to_shown(fv[i], t, sizeof t);
+        if(strlen(t) > 12) continue;
+        snprintf(o->name, sizeof o->name, TR(at_t ? x ? "x when t=%s" : "y when t=%s" : x ? "x when y=%s" : "y when x=%s"), t);
+        o->en = NULL;
+    }
 }
 static void v_work(void) { show_work(); }
 static void v_offer(void) { clip_offer_rows(nrows, 0, res_clip_row); }
@@ -371,7 +415,7 @@ static void auto_look(void)
         own = more_at;
         memset(&tab_, 0, sizeof tab_);
     }
-    else { au.look.speaks = true; au_table(); }
+    else { au.look.speaks = true; au.look.found = which == X_SOLVE ? look_of(solve_t, true) : NULL; au_table(); }
     for(int i = own; i < form->nf && n < MAXF; i++) {
         field_t const *f = &form->f[i];
         if(f->kind == F_HEAD || in_table(i, NULL, NULL)) { if(tab_.rows && i == tab_.first[0]) au.grid.after = n; continue; }
@@ -387,7 +431,13 @@ static void auto_look(void)
         for(int j = 0; j < i; j++) nth += !strcmp(form->f[j].name, f->name);
         if(!lk_words(form->title, lab, nth, &r->name, &r->sym)) {
             char const *t = TR(lab);
-            r->name = au_text(t, au_label(t));
+            char b[60];
+            if(which == X_DE1F) {               /* (Form a DE's letters in First Order's names: Starts at T) */
+                int const k = i == 0 ? 0 : i - 1;
+                char const *was = TR(!k ? "Equation, dy/dx=" : "Starts at x"), *at = !k ? strstr(was, "dy/dx") : strrchr(was, 'x');
+                if(at) { snprintf(b, sizeof b, "%s", was); snprintf(b + (at - was), sizeof b - (size_t)(at - was), "%s%s", f_lab[k], at + (k ? 1 : 6)); t = b; if(k) b[strlen(b) - 1] = 0; }
+            }
+            r->name = au_text(t, t == b && i == 0 ? (int)strlen(t) : au_label(t));
 #ifdef M2_HOST
             if(strcmp(r->name, "To") && getenv("SIM_TEXTLOG") && au_bare(r->name)) fprintf(stderr, "BARE\t%s\t%s\n", form->title, lab);
 #endif
@@ -422,6 +472,33 @@ static int v_quiet(char const *const *put, uint32_t *found, char *why, int size,
     return FV_OK;
 }
 
+#ifdef M2_HOST
+/* SIM_ROWS: the rows as the engine names them, for the suites that look for those names */
+static void v_was(bool words)
+{
+    for(int i = 0, y = VALUE_Y; i < form->nf; i++) {
+        field_t const *f = &form->f[i];
+        if(words) {
+            char b[240];
+            snprintf(b, sizeof b, "%s", f->desc ? TR(f->desc) : "");
+            for(char *p = strtok(b, "\n"); p; p = strtok(NULL, "\n"), y += 18) fv_was(40, y, p);
+            continue;
+        }
+        if(idle_row(i)) continue;
+        fv_was(18, y, f->kind == F_HEAD && !(which == X_SOLVE && solve_t == XS_VECT) ? f->name : fname(f));
+        char t[120] = "";
+        char const *g = which == X_SOLVE ? xs_field_tag(solve_t, i, ch[X_SOLVE]) : NULL;
+        if(f->kind == F_CHOICE) choice_text(f, ch[which][i], t, 40);
+        else if(f->kind == F_HEAD || f->kind == F_GIVEN) ;
+        else if(fv[i]) m2_to_linear(fv[i], t, sizeof t);
+        else snprintf(t, sizeof t, "%s", default_shown(f) ? default_shown(f) : g ? g : solve_ph(f) ? solve_tag(f, 100) : f->def == D_ALLX ? "(empty: all real x)" :
+            which == X_AREA && ch[X_AREA][3] == 1 && (i == 1 || i == 2) ? "(empty: where they meet)" : f->optional ? "" : "?");
+        if(t[0]) fv_was(100, y, t);
+        if(unit_of(f)[0]) fv_was(340, y, unit_of(f));
+        y += 24;
+    }
+}
+#endif
 /* the form that is opened: its look */
 static void view_open(void)
 {
@@ -441,11 +518,15 @@ static void view_open(void)
     }
     vf = (fv_form_t){ .look = k, .title = form->title, .nf = form->nf, .v = fv, .options = v_options, .option = v_option, .picked = v_picked, .usual = v_usual,
         .unit = v_unit, .given = v_given, .idle = v_idle, .carried = v_carried, .solve = v_solve, .page = v_page, .answer = v_answer, .work = v_work };
+#ifdef M2_HOST
+    vf.was = v_was;
+#endif
     if(automatic) {
         if(!au.base) vf.solve = v_quiet;
         vf.key = tb_key;
         auto_look();
     }
+    vf.digits = which == X_NEWTON || which == X_FIXED;
     fv_open(&vf);
 }
 
@@ -468,6 +549,9 @@ static bool dt_view(expr_t const *edit, cursor_t const *cur)
     au.grid = (fv_grid_t){ dv_rows, dv_cols, dv_head, NULL, dv_cell, &tcol, dv_filled };
     if(!t.look) { t = (fv_form_t){ .look = &au.look, .options = v_options, .option = v_option, .picked = v_picked, .usual = v_usual, .unit = v_unit, .given = v_given,
         .idle = v_idle, .carried = v_carried, .solve = v_quiet, .page = v_page, .key = dv_key, .grid = &au.grid }; fv_open(&t); }
+#ifdef M2_HOST
+    t.was = v_was;
+#endif
     t.v = fv; t.nf = form->nf; t.title = form->title;
     int const nt = t_lines();
     fv_draw(&t, line < nt ? FV_TAB + line : t_field(line) >= 0 ? t_field(line) : FV_EXEC, edit, cur);

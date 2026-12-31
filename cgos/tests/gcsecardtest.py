@@ -2,6 +2,7 @@
 """Every GCSE Maths form as it opens, its Notes, and every page: nothing drawn has a raw code (the bytes 1 to 4 that stand for fractions,
 roots and powers and came out as letters, y=x"u3p") or a ^, and no two texts of a page's row run into each other. CARDS=folder saves the pictures. Prints 'passed N of M'."""
 import io, os, re, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sciplay as s

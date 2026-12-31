@@ -12,6 +12,8 @@
   Sequence Behaviour first, no Binomial; a word cut by the cap is not searched.
     python3 tests/nov4fix1test.py [-v]"""
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
+from formwork import with_work
 from said import ordered
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
@@ -34,7 +36,7 @@ def run(keys, vanilla=False):
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_DEG'): e.pop(k, None)
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return esc(r.stderr.decode('latin-1'))
+    return esc(with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1')))
 
 def after_last_key(log):
     return log[log.find('\n', log.rfind('KEY ')) + 1:].splitlines()

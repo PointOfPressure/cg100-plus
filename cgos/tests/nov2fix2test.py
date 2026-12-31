@@ -5,6 +5,8 @@ the grey row "TOOLS: Working", TOOLS, EXE. Search words are typed as letter keys
     python3 tests/nov2fix2test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
+from formwork import with_work, WORK_NEXT
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +28,7 @@ def run(keys, vanilla=False):
     e.update(SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_APP='os')
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return r.stderr.decode('latin-1')
+    return with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1'))
 
 def text(log):
     """the TEXT/MATH strings drawn after the last key, each once, in order"""
@@ -69,10 +71,10 @@ CASES = [
  # (name, keys, vanilla, [must show, in this order], [must not show])
  ('Arithmetic opens on First terms= (the top row)', AP, False, ['First terms=', 'First term a', 'Difference d'], ['ERROR']),
  ('Q9a terms typed, EXE: a=15, d=11 filled', Q9A, False, ['First terms=', '15', 'Difference d', '11'], ['ERROR']),     # NOV4FIX3: the Sigma rows push nth term down
- ('Q9a Execute: equal differences, x=5 only, the terms, a and d', Q9A + E(9), False, APW + ['TOOLS: Working'], ['ERROR', 'Not enough']),
+ ('Q9a Execute: equal differences, x=5 only, the terms, a and d', Q9A + E(9), False, APW, ['ERROR', 'Not enough']),
  ('Q9a [W]: the same lines in the Working, under the terms given', Q9A + E(9) + W, False,
   ['Working: Arithmetic Series', 'First terms: 2x+5,5x+1,6x+7'] + APW, ['ERROR']),
- ('Q9c Execute: n, last term, the whole-N line, TOOLS row', Q9C, False, ['nth term: n', '133.9791019', NLINE, 'so N=133', 'TOOLS: Working'], ['ERROR']),
+ ('Q9c Execute: n, last term, the whole-N line, TOOLS row', Q9C, False, ['n=133.9791019', NLINE, 'so N=133', 'Show Working'], ['ERROR']),
  ('Q9c [W]: the terms first, then S=n/2(2a+(n-1)d)', Q9C + W, False,
   ['First terms: 2x+5,5x+1,6x+7, S=100000', 'x=5 (the only solution)', 'Terms: 15, 26, 37', 'nth term=15+11(n-1)=11n+4'], []),
  ('Q9c [W] one down (V110MATHS2: the nth term line is above it)', Q9C + W + D(1), False, ['Sum of n terms: S ='], []),
@@ -83,13 +85,13 @@ CASES = [
  ('One number typed: it is a, the cursor on d (nov0 Q10a keys)', AP + ' MINUS 7 EXE 4 EXE', False, ['First term a', '-7', 'Difference d', '4'], ['ERROR']),
  ('One letter term: asks for three', AP + ' 2 XTT EXE', False, ['With a letter, type'], []),
  ('Old route: a, d typed (DOWN past the terms row), Sum: n and the N line', AP + ' DOWN DOWN DOWN DOWN 1 5 EXE 1 1 EXE EXE EXE 1 0 0 0 0 0 EXE' + E(4), False,
-  ['133.9791019', NLINE, 'so N=133', 'TOOLS: Working'], ['First terms']),
- ('Old route: a whole n has no N line', AP + ' DOWN DOWN DOWN DOWN 2 EXE 3 EXE 1 0 EXE' + E(6), False, ['nth term', '29', 'Sum S', '155'], ['so N=']),
+  ['133.9791019', NLINE, 'so N=133', 'Show Working'], ['First terms']),
+ ('Old route: a whole n has no N line', AP + ' DOWN DOWN DOWN DOWN 2 EXE 3 EXE 1 0 EXE' + E(6), False, ['l=29', 'S=155'], ['so N=']),
  ('UP from the top row wraps to Execute', AP + ' UP EXE', False, ['Arithmetic Series'], []),
  ('Geometric Series result: TOOLS EXE opens Show Working too', '1 ' + S('geometric') + ' EXE DOWN DOWN 2 EXE 3 EXE 5 EXE' + E(6) + W, False,
   ['Working: Geometric Series'], ['Assumptions']),
  ('Geometric Series result: the grey TOOLS: Working row', '1 ' + S('geometric') + ' EXE DOWN DOWN 2 EXE 3 EXE 5 EXE' + E(6), False,
-  ['242', 'TOOLS: Working'], []),
+  ['242', 'Show Working'], []),
  ('Q14b answer: Area, 32 ln 2 - 33/2 exact, the method under it', Q14, False, ['Area=', '32ln(2)-', 'By parts: u=ln(x)', 'dv/dx=2x-8'],
   ['Calculus: x in radians', '(33-64ln(2))/(2)']),
  ('Q14b [W]: by parts u, dv/dx, du/dx, v, uv - the integral left', Q14 + W + D(2), False,     # NOV3FIX3: Area's inputs head its Working
@@ -134,6 +136,6 @@ def ordered(t, want):
 
 with ThreadPoolExecutor(16) as ex:
     for (name, keys, van, want, lack), t in zip(CASES, ex.map(lambda c: text(run(c[1], c[2])), CASES)):
-        miss = ordered(t, want) + ['NOT ' + w for w in lack if w in t]
+        miss = ordered(t, want) + ['NOT ' + w for w in lack if w in t.split(WORK_NEXT)[0]]
         check(name, not miss, '%s\n     drawn: %s' % (miss, t[:900]))
 print('passed %d of %d' % (passed, total))

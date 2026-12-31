@@ -6,6 +6,7 @@ as shown, and the lines asked for in the working; then the same question in othe
 with an impossible one: those must show a message and no number. And every form has a case, no form is left without a refusal,
 HOME's search finds each form by its name under what it found before, and + off nothing of it is there. Prints 'passed N of M'."""
 import glob, importlib, os, re, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

@@ -39,7 +39,7 @@ def keys(s):
     return ' '.join(o)
 def run(k, vanilla=False):
     """the text of every frame, a string a key"""
-    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_')}
+    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_') or a == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + k.split(), capture_output=True, timeout=240, env=e)
@@ -64,7 +64,7 @@ TASKS = [
     ('turning points', 'stationary points', 'x^3>-6x²+9x+2;$', 34, ['(1, 6)', '(3, 2)', 'minimum']),
     ('area under a curve', 'area under curve', '6x-x²;0;6;$', 29, ['36']),
     ('trig equation', 'trig equation', '2cx)=1;$', 24, ['x=60', '300']),
-    ('x in the power', 'use logarithms to solve', '3^x>=20;$', 35, ['(ln(20))÷(ln(3))', '2.726833']),
+    ('x in the power', 'use logarithms to solve', '3^x>=20;$', 35, ['(ln(20))÷(ln(3))', '2.73']),
     ('binomial, n not whole', 'binomial expansion', '(1+2x)^-1>;x²;$', 35, ['1-2x+4x²', '<(1)÷(2)']),
     ('arithmetic sum', 'arithmetic sequence', '5;3;20;$', 29, ['670']),
     ('sum to infinity', 'sum to infinity', '__12;/1_4>;$', 29, ['16']),
@@ -103,8 +103,8 @@ FIXES = [
     ('sin x + cos 2x starts from the Trigonometric window', '0"sketch the graph";3sx)+c2x)+1;$', ['Minimum | -540'], []),
     ('sin beside a constant starts from the Trigonometric window', '0"sketch the graph";s2x);.5;$', ['Minimum | -540'], []),
     ('a curve with no trig keeps the first window', '0"sketch the graph";x²;$', ['Minimum | -6.3'], []),
-    ('the note under solve( says where > is', '0"solve the inequality";(x+1)(x-5)', ['SHIFT CATALOG, then the list'], []),
-    ('> from that list', '0"solve the inequality";(x+1)(x-5){SHIFT CATALOG}__;0;', ['{x<-1,x>5}'], []),
+    ('the note under solve( says where > is', '0"solve the inequality"_;(x+1)(x-5)', ['SHIFT CATALOG, then the list'], []),
+    ('> from that list', '0"solve the inequality"_;(x+1)(x-5){SHIFT CATALOG}__;0;', ['{x<-1,x>5}'], []),
     ('a letter in the curve: where it meets the axes', '0"stationary points";x²(x+3\'A);;$', ['Touches x-axis: | (0, 0)', 'Crosses x-axis: | (-3a, 0)'], []),
     ('e^(k ln 3) with k a number is 9', '0"solve the equation";x-e2l3)>=0;', ['{9}'], []),
     ('a curve in theta: dy/dx by theta', '0"stationary points";2sθ)-θ;;$', ['dy/dθ=2cos(θ)-1'], ['(a) Differentiate | dy/dθ=0']),

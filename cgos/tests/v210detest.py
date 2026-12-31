@@ -5,6 +5,7 @@ student presses from HOME: what is written on them.
     tests/v210detest.py [-v]
 Prints 'passed N of M'."""
 import os, re, shutil, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 import scratch
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -70,7 +71,7 @@ def words(p):
         if f[0] in ('TEXT', 'MATH') and len(f) == 4 and (not out or out[-1] != f[3]): out.append(f[3])
     return [w.replace('\x0f', 'e').replace('\x87', '-') for w in out]
 def sim(keys, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', **env)
     p = subprocess.run([SIM + '/build/sim'] + keys.split(), capture_output=True, env=e, timeout=120)
     return dict(rc=p.returncode, img=p.stdout, t=words(p))

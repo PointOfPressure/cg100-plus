@@ -8,6 +8,7 @@ gives the decimal; the evaluator no longer fits a fraction to the decimal (eval.
 Each case replays a novice's keys from HOME (Degree, as a fresh CG100+ starts) and reads the maths drawn
 (SIM_TEXTLOG, SIM_MATHLOG). Prints 'passed N of M'."""
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)

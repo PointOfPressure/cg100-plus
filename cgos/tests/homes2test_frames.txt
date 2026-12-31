@@ -1,30 +1,30 @@
 vector list tools e12ba7144efb4b2f
 lines and planes popup d658293d947a3826
-angle setup 276fea15ab7f9d3a
-angle descriptions a75820caa92aeef6
-angle typing 7450633637e00314
-angle setup filled 26abd843a67c4b26
+angle setup 9adfe0e29582eaff
+angle descriptions 9adfe0e29582eaff
+angle typing 106ed8d073cf0d47
+angle setup filled 6bb3b00cd4c139fd
 angle result f9213d87bb86ae86
 angle result FORMAT ecc075be012ab13d
 angle working 4a58f859a065455a
 angle 2D perpendicular 311eaa8a64f81a8f
-angle missing value f0c09c8fd63293f3
-angle VARIABLE none stored 02a19387bc2f1485
-angle VARIABLE list 524837a3de7aca43
-angle VARIABLE filled dfd77c47249b06b5
-meet setup 8cb3d72836ddfa22
-meet descriptions bf787e14fd5d11cc
+angle missing value 23b3683cfc8953af
+angle VARIABLE none stored 9d449ef739f0cd93
+angle VARIABLE list 93300002bf0aabe6
+angle VARIABLE filled cce1e70d96280190
+meet setup e0ece3e90e099c9e
+meet descriptions e0ece3e90e099c9e
 meet result b43561af3a5fc119
 meet working 90e4769b36568ccd
 meet skew 150476959b2e8649
 meet parallel 3f592dcdde3190b0
-plane setup a6c6950fe5c22d77
+plane setup 6f9bd7c463caf763
 plane result 20a9baddf1afb239
 plane working efbbae7fd4bbf851
-distance setup d5d83d53242fba97
+distance setup 9ecb24632392902b
 distance result f94cebdca3e2247c
 distance result FORMAT 23e909565a79b577
-triangle setup e52219ca837df8c5
+triangle setup 13a80d94fce1ba93
 triangle result 48a2e584cbe54fd9
 triangle working 2ce1f390f93d19c7
 matrix editor tools bd1de976518b5fdd
@@ -43,23 +43,23 @@ inverse det 0 d3708e9c6d2b50cb
 with letters not square 91fdaa088b9fecbf
 polynomial tools 422eaf8b0274c807
 divide popup 2619963a59a493b1
-divide x-a setup c7ef7d055afdfa75
-divide x-a descriptions abbee024e3699a66
+divide x-a setup 14aa2cc3a4ff731d
+divide x-a descriptions a81da59c6d381298
 divide x-a result 7aa314d424eef9d5
 divide x-a factor f42ac3b569ccf255
 divide x-a working 79b25d39de18f56e
 divide px+q result a9232d6cc55049f2
-divide quadratic setup 88103aff2105f234
+divide quadratic setup c391a34d209143a3
 divide quadratic result 278676c2c1d63756
-factor setup 96d5d944560c374f
-factor descriptions efeaab110301d064
+factor setup f9dcd1321d521fcd
+factor descriptions 16d2baf9b38d5a6b
 factor yes 9a67316bd65251e6
 factor no eccf3a3647bf6c2d
 factor working 7397647050c0f7ff
-factor missing a 37c783318741147a
+factor missing a 907c94c15437539c
 root patterns popup 3e35487980a5b3e1
-roots k setup a48d565e20fb085b
-roots k descriptions 357b23c610ca7f1d
+roots k setup 18194d6e6e403ac5
+roots k descriptions b3f90307b5e92184
 roots 2 alpha fdeb2aed4dd71eb4
 roots 2 alpha working fa2a5850222fc4c3
 roots alpha+1 3f0af8f02a79955b

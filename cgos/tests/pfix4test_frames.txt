@@ -15,11 +15,11 @@ Sketch Tangent on the Param graph, T=0.25 typed b48932e6944c406a
 Sketch Tangent on the Param graph, + off: nothing (as before) c2384b62fe910685
 Sketch Tangent on y=x^2, X=1 typed: y=2x-1 dbc2534c2c11f874
 Sketch Tangent on y=x^2, + off: no equation 5ca6aee50d001bbb
-Q13c Cartesian setup: For T from, to rows d6b91398152c1107
+Q13c Cartesian setup: For T from, to rows 0b555d2bc67558b4
 Q13c Cartesian with the range: positive root, why 2ac31f4086a4973d
 Q13c Cartesian with the range: the range line fb19a873ffa86fdc
 Cartesian with no range: says the range decides 02274372fc4ac8a7
-Cartesian one end only: asks for both 8152ec3790f2794d
+Cartesian one end only: asks for both 8f76aab5b9f7c5e1
 Q2 Recursion Behaviour: convergent to 0, oscillating a7ce20d5ab0a1c54
 Recursion Behaviour u+2: divergent, increasing d2400aeb73d0c438
 Recursion Behaviour -u from 1: periodic 2 6a8496520232b26f
@@ -32,9 +32,9 @@ d/dx template at x=1: the tangent row 1e78a45cfc21d53f
 d/dx template: Working with tangent and normal e26c1df963f1f95e
 d/dx template + off: Casio only 43f8a712fc3386ca
 search ARITH: Arithmetic Series first 9c0643be0d7c5508
-search ARITH EXE: the form opens d7065cae666bfc55
+search ARITH EXE: the form opens c0aa5e8fdea1e42c
 search GEOM: Geometric Series first 361fba7e560c75b3
-search SMALL EXE: Small Angles opens 3bc7295440e63301
+search SMALL EXE: Small Angles opens 9ccbabd0e5142035
 search TANGENT: where the screens are ab4dbbc630fab76b
 search TANGENT EXE: the route d2e791e1167fa50d
 search COT: the entry e34d3416a5480e02

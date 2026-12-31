@@ -77,12 +77,14 @@ def run(ks, vanilla=False):
     p = subprocess.run([SIM] + ks, capture_output=True, timeout=120, env=e)
     log = p.stderr.decode('latin-1')
     last = log[log.rfind('KEY '):] if 'KEY ' in log else log
+    page = log[log.rfind('KEY ', 0, max(log.rfind('KEY '), 0)):]         # (V210FORMALL: and the page before it: EXE on an answer is its Working now)
     shown = []
     for l in last.split('\n'):
         m = re.match(r'(TEXT|MATH) (-?\d+) (-?\d+) (.*)$', l)
         if m: shown.append((m.group(1), int(m.group(2)), int(m.group(3)), decode(m.group(4))))
     work = [decode(l[5:]) for l in log.split('\n') if l.startswith('WORK ')]
-    return {'rc': p.returncode, 'shown': shown, 'texts': [t for k, x, y, t in shown], 'work': work}
+    pages = [decode(m[1]) for m in re.finditer(r'^(?:TEXT|MATH) -?\d+ -?\d+ (.*)$', page, re.M)]
+    return {'rc': p.returncode, 'pages': pages, 'shown': shown, 'texts': [t for k, x, y, t in shown], 'work': work}
 
 passed = total = 0
 def check(name, ok, info=''):
@@ -242,9 +244,10 @@ EXPECT = {
 for n in Q:
     want_h, want_w = EXPECT[n]
     r, w = res[n], res[n + ' working']
-    check(n + ': the answers', not miss(r, *want_h) and r['rc'] == 0, miss(r, *want_h))
+    check(n + ': the answers', not miss(r, *want_h, where='pages') and r['rc'] == 0, miss(r, *want_h, where='pages'))
     check(n + ': the working', not miss(w, *want_w, where='work') and w['rc'] == 0, miss(w, *want_w, where='work'))
     hd = [l for l in w['work'] if re.match(r'\([a-h]\) ', l)]
+    if hd[:len(hd) // 2] == hd[len(hd) // 2:]: hd = hd[len(hd) // 2:]          # (the Working was opened twice)
     check(n + ': parts in order (a), (b) ...', [l[1] for l in hd] == [chr(ord('a') + i) for i in range(len(hd))] and hd, hd)
 
 # 3.
@@ -253,6 +256,6 @@ check('BACK on the types: HOME', 'Question: type its words' not in res['back to 
 check('HOME from a setup: HOME', 'Stationary Points' not in res['home from setup']['texts'] and res['home from setup']['rc'] == 0)
 check('a new type starts empty', 'Tangent and Normal' in res['new type empty']['texts'] and '?' in res['new type empty']['texts'])
 check('the same type keeps its fields', 'Stationary Points' in res['same type kept']['texts'] and '?' not in res['same type kept']['texts'], res['same type kept']['texts'])
-check('an empty field says so', any('ERROR' in t or 'Missing' in t for t in res['empty field']['texts']), res['empty field']['texts'])
+check('an empty field says so', any('ERROR' in t or 'Still needed: ' in t for t in res['empty field']['texts']), res['empty field']['texts'])
 
 print('passed %d of %d' % (passed, total))

@@ -5,6 +5,8 @@ grey row "TOOLS: Working", TOOLS, EXE. Search words are typed as letter keys (A=
     python3 tests/nov1fix3test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
+from formwork import with_work, WORK_NEXT
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +28,7 @@ def run(keys, vanilla=False, rad=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     if rad: e['SIM_RAD'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return r.stderr.decode('latin-1')
+    return with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1'))
 
 def text(log):
     """the TEXT/MATH strings drawn after the last key, each once, in order"""
@@ -121,7 +123,7 @@ def ordered(t, want):
 
 with ThreadPoolExecutor(16) as ex:
     for (name, keys, van, rad, want, lack), t in zip(CASES, ex.map(lambda c: text(run(c[1], c[2], c[3])), CASES)):
-        miss = ordered(t, want) + ['NOT ' + w for w in lack if w in t]
+        miss = ordered(t, want) + ['NOT ' + w for w in lack if w in t.split(WORK_NEXT)[0]]
         check(name, not miss, '%s\n     drawn: %s' % (miss, t[:700]))
     # the "integral" search lists 6 rows (it was 8 with 3 duplicate pairs) and "Search everywhere" (V210FINDIT): the 7th DOWN wraps to the first
     t = text(run('1 ' + S('integral') + D(7)))

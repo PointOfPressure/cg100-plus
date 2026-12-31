@@ -12,6 +12,7 @@
     tests/v200holdtest.py [word ...]       the checks whose name has a word
 """
 import os, random, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import scratch
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))

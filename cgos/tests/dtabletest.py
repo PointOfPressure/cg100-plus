@@ -9,6 +9,7 @@ Issue 98, AQA 7357/3 Nov21 Q16: two letters (7c, 5c, 3c, c, k): 16c+k=1 and P(X>
 value, then Equation > Simultaneous gives c=1/40, k=3/5.
     python3 tests/dtabletest.py [-v]"""
 import math, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as F

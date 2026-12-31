@@ -6,7 +6,7 @@ fv_look_t const *xl_look(int t, int how);
 /* which have one: asked before their part is opened, which takes 45 ms (a new look: here too, or its form stays as it was) */
 #define LOOK_TYPE(t) (!XS_FURTHER(t))
 #define LOOK_FTYPE(t) XS_FURTHER(t)       /* (Further Maths) */
-#define LOOK_FORMULA(w) (((w) >= 1 && (w) <= 10) || ((w) >= 16 && (w) <= 23))
+#define LOOK_FORMULA(w) ((w) >= 1 && (w) != 15 && (w) <= 23)
 fv_look_t const *xl_flook(int t);
 fv_look_t const *lk_fpure(int t), *lk_fmore(int t);
 fv_look_t const *lk_pure(int t), *lk_stat(int t), *lk_formula(int which);                 /* V210FORMWORDS: the words of the other forms, a file a subject (lk_*.c) */

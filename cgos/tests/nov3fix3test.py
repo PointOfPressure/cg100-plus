@@ -11,6 +11,8 @@ replayed from HOME (SIM_APP=os, + on, Degree) with a novice's keys.
   rootpat, mdet), no category-word or mid-word matches, single letters match nothing, every row fits in full.
     python3 tests/nov3fix3test.py [-v]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
+from formwork import with_work
 from said import ordered
 import searchlist as SL
 import mathsonly                 # (only the maths parts: its searches are about maths)
@@ -34,7 +36,7 @@ def run(keys, vanilla=False):
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_DEG'): e.pop(k, None)
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return esc(r.stderr.decode('latin-1'))
+    return esc(with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1')))
 
 def after_last_key(log):
     return log[log.find('\n', log.rfind('KEY ')) + 1:].splitlines()
@@ -99,11 +101,11 @@ W = ' TOOLS EXE'
 EQ_TYPES = 'HOME 2 '
 
 SCREENS = [  # (name, keys, vanilla, words drawn in order, words not drawn, Working lines in order)
-    ('Q10b: "area of the shaded region" opens Area', AREA, False, ['Area Between', 'Curve y=', 'Line:', 'x-axis', 'Line y=', '(for Line: y=)', 'From=', 'To='], ['Missing', 'Through'], []),
+    ('Q10b: "area of the shaded region" opens Area', AREA, False, ['Area Between', 'Curve y=', 'Line:', 'x-axis', 'From=', 'To='], ['Missing', 'Through', 'Line y='], []),
     ('Q10b: Area = pi-2, the lines on the Result', Q10B, False, ['Area=', PI + '-2', 'Line: y = tan' + SQ + '(', ' = 1'],
      ['ERROR', 'No exact'], []),
     ('Q10b [W]: line, rectangle, identity, integral, limits, area', Q10B + W, False, ['Working: Area'], [], Q10B_LINES),
-    ('Q10b: Line: shows Through curve at From and To', Q10B + ' BACK', False, ['Line:', 'Through curve at From and To', '(for Line: y=)'], ['Missing'], []),
+    ('Q10b: Line: shows Through curve at From and To', Q10B + ' BACK', False, ['Line:', 'Through curve at From and To'], ['Missing', 'Line y='], []),
     ('Q14b: Area = 32 ln 2 - 33/2, by parts under it', Q14B, False, ['Area=', '32ln(2)-(33)' + FR + '(2)', 'By parts: u=ln('], ['(' + NEG], []),
     ('Q14b [W]: by parts, the limits, below the x-axis', Q14B + W, False, [], [], Q14B_LINES),
     ('Line y=4 (flat): 16/3', FLAT, False, ['Area=', '(16)' + FR + '(3)'], ['ERROR'], []),
@@ -118,7 +120,7 @@ SCREENS = [  # (name, keys, vanilla, words drawn in order, words not drawn, Work
     ('No exact integral (e^(x²), 0 to 1): a sure decimal, said so', area('EXP XTT SQUARE', X_AXIS, '0', '1'), False,
      ['Area=', '1.462651746', 'No exact integral: the area as a decimal'], ['ERROR'], []),
     ('Through curve, y=x from 0 to 1: says it is not at one height', HEIGHT, False, ['Not one height at From and To'], ['Area='], []),
-    ('Line: y= with Line y= empty: Missing Value', area('XTT SQUARE', LINE_Y + 'EXE ', '0', '2'), False, ['Missing Value', 'Fill in Line y='], [], []),
+    ('Line: y= with Line y= empty: Missing Value', area('XTT SQUARE', LINE_Y + 'EXE ', '0', '2'), False, ['Still needed: '], [], []),
     ('Equation list: Area Between before Differential Equation', EQ_TYPES + 'UP UP', False, ['Area', 'Differential Equation'], [], []),
     ('Equation list: Area opens its Setup', EQ_TYPES + 'UP UP EXE', False, ['Area Between', 'Curve y=', 'Line:', 'From=', 'To='], [], []),
     ('+ off: no Area in the Equation list', EQ_TYPES + 'UP UP', True, [], ['Area', 'Differential Equation'], []),

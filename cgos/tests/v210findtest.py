@@ -8,6 +8,7 @@
 3. what the rows must not do: take a long time, change the usual rows, lose the line, show up with the + off.
 Keys: v200aqamathstest.py's compact ones (; EXE, _ DOWN, > RIGHT, / a fraction, ' ALPHA), and {LT} {GT} {LB} {RB} {I} [ ]."""
 import cmath, math, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 src = open('v200aqamathstest.py').read()
@@ -157,7 +158,7 @@ ROWS = [
 
 def play(k, vanilla=False, **more):
     """the last frame's texts, the last but one's, the return code"""
-    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_')}
+    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_') or a == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_SUBJ='maths', **more)
     if vanilla: e['SIM_VANILLA'] = '1'
     if k.startswith('abi:'): k = k[4:]; e['SIM_ABI'] = '1'

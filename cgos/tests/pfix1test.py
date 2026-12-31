@@ -12,6 +12,7 @@
    SHIFT CATALOG search SMALL / ANGLE / APPROX, + off: no Expansions in TOOLS.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor

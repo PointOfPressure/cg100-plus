@@ -12,6 +12,7 @@ SIM_MATHLOG.
     python3 tests/nov1fix2test.py [-v]
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))

@@ -6,6 +6,7 @@ checks the text drawn (SIM_TEXTLOG, SIM_MATHLOG, SIM_FIELDLOG, the Working): eve
 and Equation > Solver keep Casio's bracket behaviour.
     python3 tests/nov0fix1test.py [-v]"""
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -48,7 +49,7 @@ DOWN8 = ' DOWN' * 8
 CASES = [
  # (id, keys, want, never, vanilla, since)
  # 1. Q5 sin²x = 1: the wrong answer
- ('Q5 novice SIN x² x', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1 EXE EXE EXE EXE EXE', ['x=', '90', '270', 'Every root in 0≤x≤360'], ['No Solution', 'ERROR'], 0, 1),
+ ('Q5 novice SIN x² x', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1 EXE EXE EXE EXE EXE', ['x=', '90', '270', 'Show Working'], ['No Solution', 'ERROR'], 0, 1),
  ('Q5 field drawn sin²(x)=1', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1 EXE', ['sin²(x)=1'], [], 0, 1),
  ('Q5 typing shows sin²x', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1', ['sin²x=1'], [], 0, 1),
  ('Q5 cos²x=1/4', TRIG + ' COS SQUARE XTT SHIFT LPAR 1 FRAC 4 EXE EXE EXE EXE EXE', ['60', '120', '240', '300'], ['No Solution'], 0, 1),

@@ -17,6 +17,7 @@
 11. the search inside a subject, the line it finds in a page, and Contributors.
 Prints 'passed N of M'."""
 import collections, io, os, re, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 import scratch
@@ -40,7 +41,7 @@ def check(name, bad, info=''):
 
 
 def run(keys, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update({'SIM_APP': 'os', **env})
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=600, env=e, cwd='../sim')
     return p.stdout, p.stderr.decode('latin-1'), p.returncode
@@ -83,7 +84,7 @@ def walk(a):
     env.update(SIM_FITLOG=fit, SIM_LANGMISS=miss)
     if i & 1: env['SIM_FULL'] = '1'
     if lang != 'en': env['SIM_LANG'] = lang
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(env)
     rc = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=600, env=e, cwd='../sim').returncode
     read = lambda f: open(f, encoding='latin-1').read().split('\n') if os.path.exists(f) else []

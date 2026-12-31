@@ -10,8 +10,9 @@
 6. notes      every topic has OCR's and MEI's number, none twice; the lists are in the order of each specification
 Prints 'passed N of M'."""
 import scratch
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import os
-for k in [k for k in os.environ if k.startswith('SIM_') and k != 'SIM_JOBS']: del os.environ[k]          # (run.sh's: Casio's letters, the + off)
+for k in [k for k in os.environ if k.startswith('SIM_') and k not in ('SIM_JOBS', 'SIM_ROWS')]: del os.environ[k]          # (run.sh's: Casio's letters, the + off)
 import math, re, statistics, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))

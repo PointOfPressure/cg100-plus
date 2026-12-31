@@ -614,6 +614,7 @@ static void draw_typing(expr_t *e, int L, int w, bool active)
    line scrolls back while the cursor is left of that x (Graph&Table's rows, as Calculate's line);
    field_lmark_dx: the ◀'s place right of x0 */
 int field_keep_x, field_lmark_dx = 1;
+bool field_lmark_bare;                   /* nothing under the ◀ (the forms: Casio's fields show parts of letters round it) */
 void field_line(expr_t const *e, cursor_t const *c, int x0, int x1, int L, int y0, int y1)
 {
     static expr_t const *last;
@@ -640,7 +641,7 @@ void field_line(expr_t const *e, cursor_t const *c, int x0, int x1, int L, int y
     }
     bool lmark = hs > 0, rmark = over && x0 - hs + w > x1;
     m2_clip(y0 > oy0 ? y0 : oy0, y1 < oy1 ? y1 : oy1);
-    m2_clip_x(x0, x1);
+    m2_clip_x(lmark && field_lmark_bare ? x0 + 15 + field_lmark_dx : x0, x1);
     m2_whole_chars = over;
     if(rmark) m2_last_start = x1 - 18;
     m2_draw(e, x0 - hs, L, c);

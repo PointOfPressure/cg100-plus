@@ -2742,7 +2742,7 @@ static void check_rows(void)
    EXE, UP and DOWN go past it while it is empty */
 static bool idle_row(int i)
 {
-    if(which != X_SOLVE || fv[i]) return false;
+    if(which != X_SOLVE || fv[i] || !i) return false;      /* (the first row is the choice that makes the others idle: it stays) */
 #ifdef SIM_WRAP_TEXT
     if(getenv("SIM_ALLROWS")) return false;     /* (imp2test, lettertest: they fill every row by its place) */
 #endif
@@ -3376,7 +3376,7 @@ static bool letter_why(char const *l1)
 
 /* the same for "no point at this t" and "undefined at this x" with a letter in the curve itself (x=Kt^2): the letter's
    own message, or NULL. T and Y are the questions' own variables */
-static char const *letter_in_curve(char const *w)
+static char const *letter_in_curve(char const (*a)[200], char const *w, int *row)
 {
     static char why[40];
     if(carries_letters() || !w || !(strstr(w, "ndefined") || strstr(w, "point at this") || strstr(w, "not on the curve"))) return NULL;
@@ -3386,7 +3386,7 @@ static char const *letter_in_curve(char const *w)
         for(char const *p = a[i]; *p; p++) {
             if(*p < 'A' || *p > 'Z' || *p == 'T' || *p == 'Y' || (p[1] >= 'a' && p[1] <= 'z') || (p > a[i] && p[-1] >= 'a' && p[-1] <= 'z')) continue;
             snprintf(why, sizeof why, "Type a number, not the letter %c", *p);
-            line = i;
+            *row = i;
             return why;
         }
     }
@@ -3918,7 +3918,7 @@ static bool solve_execute(void)
         free_results();
         if(f >= 0 && f < form->nf) line = f;
         if(letter_why(title ? title : "")) { title = LT_TITLE; why = LT_WHY; }
-        else if((title = title ? title : "Math ERROR", letter_in_curve(why))) why = letter_in_curve(why);
+        else if((title = title ? title : "Math ERROR", letter_in_curve((char const (*)[200])a, why, &line))) why = letter_in_curve((char const (*)[200])a, why, &line);
         error(title ? title : "Math ERROR", why);
         return false;
     }
@@ -3980,6 +3980,7 @@ static bool solve_execute(void)
                     continue;
                 }
                 m2_insert_string(&c, nm);
+                if(os_extras && nl > 2 && nm[nl - 1] >= 'a' && nm[nl - 1] <= 'z') m2_insert_char(&c, ' ');       /* ("Least n to pass 100") */
                 expr_t *val = m2_copy(fv[k], NULL, 0);
                 if(val && os_extras && m2_lower) shown_letters(val);       /* (k typed as K is k, as the lines have it) */
                 m2_insert_expr(&c, val ? val : fv[k]);
@@ -6154,7 +6155,7 @@ static bool run_form1(int w)
         if(result) {
             rows_lit = false;
             if(family(w) >= 0 && fv[0]) { xs_carry_clear(); xs_carry_given("curve", fv[0]); carry_live = true; }      /* V200AQAMATHS: and its own goes on to the next part */
-            if(view() && w == X_SOLVE && fv_values(&vf) ? fv_result(&vf, v_offer) == K_HOME : result_screen()) return true;     /* (only choices: the sentences to write are its Working) */
+            if(view() && fv_values(&vf) ? fv_result(&vf, v_offer) == K_HOME : result_screen()) return true;     /* (only choices: the sentences to write are its Working) */
             result = false;
             if(want_solve || pasted || xq_draw_e) return false;
         }
@@ -6175,7 +6176,7 @@ static bool run_form1(int w)
         if(k == K_TOOLS) {
             popitem_t it[5] = { { "Input Descriptions", NULL, 0 } };
             int n = 1, show = 0, practise = 0, topic = -1, what = 0;
-            if(view() && vf.look->what) { what = n; it[n++] = (popitem_t){ "What Is This?", NULL, 0 }; }
+            if(view() && vf.look->what && !fv_engine_rows()) { what = n; it[n++] = (popitem_t){ "What Is This?", NULL, 0 }; }
             if(is_de()) it[n++] = (popitem_t){ "Form a DE", NULL, 0 };
             if(which == X_DTABLE) it[n++] = (popitem_t){ "Fill From Lists", NULL, 0 };
             if(which == X_TRANSF) it[n++] = (popitem_t){ "Swap From/To", NULL, 0 };    /* UX7 */

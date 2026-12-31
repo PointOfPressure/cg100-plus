@@ -10,6 +10,7 @@
 4. several lines, a page of My files: the first wrong one is marked, what squaring added may be left out, the pairs of 1. again, its menus.
 Keys: v200aqamathstest.py's compact ones (; EXE, _ DOWN, | UP, > RIGHT, = is =, # TOOLS, $ the next tab, ' ALPHA)."""
 import os, re, shutil, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 import scratch                              # (its temporary folders go when it ends)
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -83,7 +84,7 @@ for (r, v, says), (gv, gs, said) in zip(CASES, judge([c[0] for c in CASES])):
 
 # 3. the screens
 def run(k, vanilla=False):
-    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_')}
+    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_') or a == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys(k.replace('.', '{DOT}')).split(), capture_output=True, timeout=240, env=e)
@@ -106,7 +107,7 @@ SCREENS = [
     ('sin: with it', OPEN + 'sx)=0.5;x=30;;0;360;$', ["Doesn't follow", 'x=150° is lost'], []),
     ('an inequality', OPEN + "3-x{CATALOG UP EXE UP EXE DOWN DOWN DOWN DOWN DOWN EXE}1;x{CATALOG UP EXE UP EXE DOWN DOWN DOWN DOWN DOWN EXE}2;$", ["Doesn't follow", 'Turn the sign round'], []),
     ('letters found, as Identity Check did', OPEN + "x²+8x+10;(x+'A)²+'B;$", ['An identity when', 'a=4', 'b=-6'], ["Doesn't"]),
-    ('nothing typed', OPEN + '$', ['Missing Value'], []),
+    ('nothing typed', OPEN + '$', ['Type what the question gives'], []),
     ('TOOLS has it', '1' + UP3, ['Check My Working', 'Show That', 'R Form'], []),
     ('TOOLS: the last two lines are in it', '1x²=5x;x=5' + UP3 + ';', ['Line 1:', 'x²=5x', 'x=5'], ['?']),
     ('TOOLS: and one EXE checks them', '1x²=5x;x=5' + UP3 + ';;', ["Doesn't follow", 'x=0 is lost'], []),
@@ -192,7 +193,7 @@ def on_page(k, text=None, **more):
     d = tempfile.mkdtemp(dir=TMP)
     os.mkdir(d + '/My files')
     if text is not None: open(d + '/My files/A.md', 'w').write(text)
-    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_')}
+    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_') or a == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1', SIM_CASHOME='1', SIM_STORE=d, **more)
     p = subprocess.run([SIM] + k.split(), capture_output=True, timeout=240, env=e)
     part = re.split(r'\n(?=KEY )', p.stderr.decode('latin-1'))[-1]
@@ -223,7 +224,7 @@ for (name, k, text, has, hasnt, kept), (rc, t, files) in zip(UI, res):
     check('page: ' + name, rc == 0 and all(flat(h) in t for h in has) and not any(flat(h) in t for h in hasnt) and (not kept or any(kept in f for f in files.values())), (rc, t[-400:], files))
 # with CAS (Experimental) off, as it is at first, no search has the page's row, however it is typed; with it on both have it
 def rows(k, **more):
-    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_')}
+    e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_') or a == 'SIM_ROWS'}
     p = subprocess.run([SIM] + keys(k).split(), capture_output=True, timeout=240, env=dict(e, SIM_APP='os', SIM_TEXTLOG='1', SIM_SLOW='1', **more))
     return p.stderr.decode('latin-1')
 for where in ('', '1'):

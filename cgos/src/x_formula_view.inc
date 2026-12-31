@@ -25,10 +25,18 @@ static void xv_read(void)
         if(cs[i]) xv_v[i] = m2_copy(cs[i], NULL, 0);
         else if(!isnan(cv[i]) && !xv_usual(i)) { ev_num_text(cv[i], 10, '\x87', t, sizeof t); xv_v[i] = xv_text(t); }
     }
+    if(form->f == ap_f && ap_terms && !m2_empty(ap_terms)) xv_v[form->nf] = m2_copy(ap_terms, NULL, 0);
 }
 static int xv_none(int i) { (void)i; return 0; }
-static char const *xv_unit(int i) { return form->f[i].unit; }
-static char const *xv_given(int i) { return form->f[i].def == XF_NINE8 && xv_usual(i) ? "9.8" : NULL; }
+static bool xv_turns(int i) { return i < form->nf && form->f[i].range == XF_PROB; }
+static char const *xv_unit(int i)
+{
+    if(i >= form->nf) return "";
+    if(!xv_turns(i)) return form->f[i].unit;
+    return form->nf == 5 ? is_gt(i) ? "above x" : "below x" : is_gt(i) ? i == 1 ? "above x\xe5\xd1" : "above x\xe5\xd2" : i == 1 ? "below x\xe5\xd1" : "below x\xe5\xd2";
+}
+static uint32_t xv_sides(void) { return gt[form - xf_forms]; }
+static char const *xv_given(int i) { return i < form->nf && form->f[i].def == XF_NINE8 && xv_usual(i) ? "9.8" : NULL; }
 static uint32_t xv_asked(void) { uint32_t b = 0; for(int i = 0; i < form->nf; i++) if(form->f[i].def && !cs[i] && isnan(cv[i])) b |= 1u << i; return b; }
 static bool xv_no(int i) { (void)i; return false; }
 
@@ -77,6 +85,7 @@ static int xv_solve(char const *const *put, uint32_t *found, char *why, int size
     xv_open_ = 0;
     xv_letter = 0;
     if(!buf) return FV_MISSING;
+    if(SERIES) { free(buf); return FV_OK; }
     for(int i = 0; i < form->nf; i++) {
         kv[i] = cv[i];
         if(cs[i]) m2_to_ascii(cs[i], buf[i], sizeof buf[i]);
@@ -84,6 +93,10 @@ static int xv_solve(char const *const *put, uint32_t *found, char *why, int size
         buf[i][0] = 0;
         if(put[i][0] >= 'A' && put[i][0] <= 'Z') { snprintf(buf[i], sizeof buf[i], "%s", put[i]); xv_letter = put[i][0]; }
         else if(!ev_value(put[i], &kv[i])) kv[i] = NAN;
+    }
+    for(int i = 0; i < form->nf; i++) if(is_gt(i)) {         /* (the solver works with P(X<x)) */
+        if(!isnan(kv[i])) kv[i] = 1 - kv[i];
+        else if(buf[i][0]) { char t[160]; snprintf(t, sizeof t, "1-(%s)", buf[i]); memcpy(buf[i], t, sizeof t); }
     }
     int rc = xv_try(kv, buf, false, found, &n);
     /* 0 for what isn't mentioned (no pull, level ground) doesn't fit: then one of those is what is asked for */
@@ -120,6 +133,7 @@ static void xv_page(bool result) { eq_blank(); eq_tab_bar(result ? TB_SOLVED : T
 /* Execute: with what the look takes the empty rows as. False: something is still needed (its row is lit), or it was said what is wrong */
 static bool xv_execute(void)
 {
+    if(SERIES) { xv_done = true; return execute(); }
     double was[XF_MAXF];
     fv_settle(&xv, true);
     int const state = fv_state(&xv);
@@ -168,6 +182,7 @@ static bool xv_execute(void)
 /* the answers, solution after solution */
 static bool io_answer(int n, fio_answer_t *o);
 static int io_which(int n);
+static int io_notes(int n, char *t, int size);
 static bool xv_with(int n)      /* answer n has the letter in it */
 {
     int const at = io_which(n);
@@ -175,6 +190,12 @@ static bool xv_with(int n)      /* answer n has the letter in it */
 }
 static bool xv_answer(int i, fio_answer_t *a)
 {
+    if(terms_only) {                    /* (the terms' lines are the answer) */
+        memset(a, 0, sizeof *a);
+        if(i >= terms_n) return false;
+        fio_row(a, terms_rows[i], NULL, false);
+        return true;
+    }
     double const still = letter_res ? -1 : rest_f();
     if(still >= 0 && !i--) {
         memset(a, 0, sizeof *a);
@@ -188,7 +209,10 @@ static bool xv_answer(int i, fio_answer_t *a)
         sym_result = sym && !xv_letter;         /* (4.9, not 49/10: nothing exact was typed) */
         bool const there = io_answer(n, a);
         sym_result = sym;
-        if(!there) return false;
+        if(!there) {
+            memset(a, 0, sizeof *a);
+            return SERIES && io_notes(i, a->text, sizeof a->text) != 0;         /* ("S133<100000<S134, so n=133") */
+        }
         if(a->set && a->set != set) {
             set = a->set;
             if(!i--) { memset(a, 0, sizeof *a); snprintf(a->text, sizeof a->text, TR("Solution %d"), set); return true; }
@@ -197,7 +221,7 @@ static bool xv_answer(int i, fio_answer_t *a)
         if(!i--) {
             /* (its words are the look's: the letter as the form has it) */
             int const k = letter_res ? 0 : io_which(n) % XF_MAXF;
-            if(!letter_res) { snprintf(a->name, sizeof a->name, "%s", form->f[k].name); snprintf(a->unit, sizeof a->unit, "%s", form->f[k].unit); }
+            if(!letter_res) { snprintf(a->name, sizeof a->name, "%s", form->f[k].name); snprintf(a->unit, sizeof a->unit, "%s", xv_unit(k)); }
             return true;
         }
     }
@@ -218,6 +242,22 @@ static void xv_work(void)
     show_work();
 }
 
+static int xv_at(void) { return line == form->nf ? FV_EXEC : line < 0 ? form->nf : line; }          /* (row -1, the first terms, is the look's last) */
+static void xv_go(int at) { line = at == FV_EXEC ? form->nf : at == form->nf ? -1 : at; }
+#ifdef M2_HOST
+static void xv_was(bool words)
+{
+    if(!words) for(int i = 0; i < form->nf; i++) {
+        char t[60];
+        fv_was(18, VALUE_Y + 24 * i, form->f == ap_f ? ap_l[i] : form->f == gp_f ? gp_l[i] : fname(i));
+        t[0] = 0;
+        if(cs[i]) m2_to_linear(cs[i], t, sizeof t);
+        else if(!isnan(cv[i])) ev_num_text(cv[i], 10, '\x87', t, sizeof t);
+        if(t[0]) fv_was(100, VALUE_Y + 24 * i, t);
+    }
+    if(!words && form->f == ap_f) fv_was(18, VALUE_Y - 24, "First terms=");
+}
+#endif
 static void xv_open(void)
 {
     int const w = (int)(form - xf_forms);
@@ -228,20 +268,24 @@ static void xv_open(void)
     if(!k) return;
     static fv_look_t bare;
     if(k->draw && w >= 5 && !PART_THERE(furth)) { bare = *k; bare.draw = NULL; k = &bare; }       /* (Further Maths has those drawings) */
-    xv = (fv_form_t){ .look = k, .title = form->title, .nf = form->nf, .v = xv_v, .options = xv_none, .picked = xv_none, .usual = xv_none, .unit = xv_unit, .given = xv_given,
-        .asked = xv_asked, .idle = xv_no, .carried = xv_no, .solve = xv_solve, .page = xv_page, .answer = xv_answer, .work = xv_work };
+    xv = (fv_form_t){ .look = k, .title = form->title, .nf = form->nf + (form->f == ap_f), .v = xv_v, .options = xv_none, .picked = xv_none, .usual = xv_none, .unit = xv_unit, .given = xv_given,
+        .asked = xv_asked, .idle = xv_no, .carried = xv_no, .solve = xv_solve, .page = xv_page, .answer = xv_answer, .work = xv_work,
+        .turns = form->f == norm1_f || form->f == norm2_f ? xv_turns : NULL, .key = xv_sides };
+#ifdef M2_HOST
+    xv.was = xv_was;
+#endif
     xv_read();
     fv_open(&xv);
-    line = fv_first(&xv);
+    xv_go(fv_first(&xv));
 }
-static void xv_draw(expr_t const *edit, cursor_t const *cur_) { fv_draw(&xv, line == form->nf ? FV_EXEC : line, edit, cur_); }
+static void xv_draw(expr_t const *edit, cursor_t const *cur_) { fv_draw(&xv, xv_at(), edit, cur_); }
 static void xv_what(void) { fv_what(form->title, xv.look, draw_form); }
-static void xv_descriptions(void) { fv_descriptions(&xv, line == form->nf ? FV_EXEC : line, draw_form); }
-static int xv_at(void) { return line == form->nf ? FV_EXEC : line; }
-static void xv_go(int at) { line = at == FV_EXEC ? form->nf : at; }
+static void xv_descriptions(void) { fv_descriptions(&xv, xv_at(), draw_form); }
 /* the row's other direction */
 static bool xv_turn(void)
 {
+    if(line < 0) return false;
+    if(xv_turns(line)) { gt[form - xf_forms] ^= (uint16_t)(1u << line); return true; }
     if(!fv_turn_round(&xv, line)) return false;
     if(cs[line]) { m2_free(cs[line]); cs[line] = m2_copy(xv_v[line], NULL, 0); }
     if(!isnan(cv[line]) && !xv_usual(line)) cv[line] = -cv[line];
@@ -257,6 +301,7 @@ static expr_t *xv_edit(char *before, int size)
 /* row i was typed: its direction is put to it; on to the next row */
 static void xv_typed(int i)
 {
+    if(i < 0) { xv_read(); if(!ap_terms) xv_go(fv_next(&xv, form->nf)); return; }       /* (terms give a and d, one gives a: the engine is on the row after) */
     char a[160], b[160];
     expr_t *was = xv_v[i];              /* (it was typed over: its direction is the one that is meant) */
     xv_v[i] = NULL;
@@ -288,6 +333,7 @@ static bool xv_key(int k)
     if(line == form->nf) return true;
     if(k == K_LEFT || k == K_RIGHT) return xv_turn();
     if(k == K_EXE) { xv_go(fv_next(&xv, xv_at())); return true; }
+    if(line < 0) return false;
     if(k == K_DEL || k == K_AC) {
         /* emptied: as in a new form. DEL on a row that has its 0 or its 9.8 without being typed: it is what is asked for */
         int const d = form->f[line].def;

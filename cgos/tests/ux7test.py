@@ -10,6 +10,7 @@
    TOOLS > Swap, the other way round, Param Cartesian, dy/dx At T=, Graph Solve integral.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))

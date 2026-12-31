@@ -3,6 +3,7 @@
 the drawn box plot has its lines at the five values (June 2024 papers: aqa 2H Q16, edx 3H Q11); Statistics' histogram says when a
 grouped table's classes are unequal (edx June 2022 3H Q17), and only then, and not with the + off. Prints 'passed N of M'."""
 import io, os, re, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sciplay
 from sciplay import LET, form, path, plain, play, sim

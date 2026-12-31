@@ -8,6 +8,7 @@ with the question and the calculator types it.    tests/v110fmstatstest.py [-v] 
 3. what is typed wrong is said at once; 4. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 from said import Said
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import os, re, subprocess, sys
 import searchlist as SL
 from qnames import full

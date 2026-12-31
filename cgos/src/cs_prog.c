@@ -784,13 +784,13 @@ static cs_tool_t const tools[] = {
     { "Assembly Language", "Assembly Language", "trace table assembly language instruction set registers memory ldr str add sub mov cmp branch lsl lsr halt low level program", N_(f_asm), f_asm, run_asm, NULL, NULL,
       "100=6,101=7;;0;0;1;LDR R1,100\nLDR R2,101\nMOV R0,#0\nLOOP:\nADD R0,R0,R1\nSUB R2,R2,#1\nCMP R2,#0\nBNE LOOP\nSTR R0,102\nHALT",
       "LDR R\tLDR R|STR R|ADD R|SUB R|MOV R|CMP R|B (branch)\tB |BEQ (equal)\tBEQ |BNE (not equal)\tBNE |BGT (greater)\tBGT |BLT (less)\tBLT |AND R|ORR R|EOR R|MVN R|LSL R|LSR R|HALT|#|: (label)\t:|=",
-      "R", "#", "x: R   \xbb: #" },
+      "R", "#", "OK lists the instructions; x types R, the fraction key #" },
     { "Pseudocode", "Pseudocode", "trace table pseudocode algorithm while repeat for loop if variables output dry run", N_(f_pse), f_pse, run_pse, NULL, NULL,
       ";X <- 13\nR <- \"\"\nWHILE X > 0\nIF X MOD 2 = 1 THEN\nR <- \"1\" + R\nELSE\nR <- \"0\" + R\nENDIF\nX <- X DIV 2\nENDWHILE\nOUTPUT R",
       "<- (gets a value)\t<- |WHILE |ENDWHILE|REPEAT|UNTIL |FOR | TO |ENDFOR|IF | THEN|ELSE|ELSE IF |ENDIF|OUTPUT |USERINPUT|MOD\t MOD |DIV\t DIV |AND\t AND |OR\t OR |NOT |=|<>|<|>|<=|>=|[|]|\"|TRUE|FALSE|LEN(",
-      "X", " <- ", "OK: words  \xbb: <-" },
+      "X", " <- ", "OK lists the words; the fraction key types <-" },
     { "Recursive Function", "Recursive Function", "recursion recursive call functional programming head tail x:xs base case argument value returned factorial fibonacci", N_(f_rec), f_rec, run_rec, s_rec, l_rec,
-      "0;3,1,6;0;0;X * X + F(XS)", "X|N|F(XS)|F(N-1)|F(N-2)|+|-|*|/|MOD\t MOD |DIV\t DIV |(|)", "X", "F(XS)", "OK: words  \xbb: F(XS)" },
+      "0;3,1,6;0;0;X * X + F(XS)", "X|N|F(XS)|F(N-1)|F(N-2)|+|-|*|/|MOD\t MOD |DIV\t DIV |(|)", "X", "F(XS)", "The fraction key types F(XS)" },
 };
 cs_topic_t const cs_trace = { "Trace Tables", N_(tools), tools };
 CS_KEEP(cs_trace);

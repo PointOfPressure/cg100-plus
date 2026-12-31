@@ -2846,6 +2846,19 @@ static struct { char const *words, *not, *label; int16_t type; } const means[] =
     { "comment", "", 0, XS_FSAY },
     { "bias", "", 0, XS_FSAY },
     { "velocity", "graph vector vectors", 0, XS_SUVAT },     /* V110MATHS2: (not the graph's own form, unless the question says graph) */
+    /* V210FORMALL: one word, and the form that takes the whole question (they were under a command, or another subject's page) */
+    { "slope", "energy field gradient line curve tangent projectile topple normal error uncertainty physics", 0, XS_SLOPE | AT_HOME },
+    { "implicit", "", 0, XS_IMPLICIT | AT_HOME },
+    { "parametric", "area conic cartesian", 0, XS_PARAM | AT_HOME },
+    { "vector angle", "plane planes line lines", 0, XS_VECT | AT_HOME },
+    { "cosine rule", "", 0, XS_TRIANGLE | AT_HOME },
+    { "sine rule", "", 0, XS_TRIANGLE | AT_HOME },
+    { "logs", "", 0, XS_LOGS | AT_HOME },
+    { "logarithm", "integral differentiat straight", 0, XS_LOGS | AT_HOME },
+    { "growth decay", "", 0, XS_MODEL | AT_HOME },
+    { "maclaurin", "", 0, XS_FMAC | AT_HOME },
+    { "quadratic", "inequal formula vertex complet turning discriminant sequence residue regression graph simultaneous two", "Polynomial", AT_HOME },
+    { "inequality", "region simultaneous triangle modulus shaded linear", "Num Ineq", AT_HOME },
 };
 /* V110FMPURE: the words that make a search a Further Maths one (each word of words in it, none of not) */
 static struct { char const *words, *not; } const further_words[] = {
@@ -3245,6 +3258,7 @@ static __attribute__((noinline)) int home_sci(char const *raw, uint16_t *found, 
     }
     if(lowc / MISS > low / MISS || lowc / MISS * 2 > wq.n) lowc = 255;
     if(low / MISS * 2 > wq.n) low = 255;
+    if(!behind && !scope && fill_whole) { if(low >= MISS) low = 255; if(lowc >= MISS) lowc = 255; }        /* V210FORMALL: a row has every word: none here that misses one */
     /* GCSE Maths' forms are kept apart for the end: up there they are in the order of their words */
     if(best < 255 && best / MISS * 2 <= wq.n && (best < MISS || !q_whole))
         for(int s = best / MISS * MISS, e = s + MISS; s < e; s++)

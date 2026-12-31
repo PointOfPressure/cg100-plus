@@ -33,7 +33,7 @@ def keys(m):
 
 
 def play(ks, board, deg, env={}):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD=str(board), SIM_ALLROWS='1', **env)      # (ALLROWS: its keys count the rows a choice makes idle too)
     if deg: e['SIM_DEG'] = '1'
     p = subprocess.run([SIM] + ks, env=e, capture_output=True, timeout=300)

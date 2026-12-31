@@ -10,6 +10,7 @@
 5. Distribution > TOOLS: Mean and Variance, When to Use It, Approximations, no blanks; + off: none of them.
 Prints 'passed N of M'."""
 import glob, os, random, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as F
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +27,7 @@ def check(name, ok, info=''):
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 def cas(cmds):
     """[(answer, [Working rows])] for commands typed in Calculate"""
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_WORKROWS='1', SIM_LOWER='0')
     p = subprocess.run([SIM, '--cas'] + cmds, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=300, env=e)
     out = []
@@ -237,7 +238,7 @@ def T(s):
     """1-9 x + - ( ) ^ and K, A, B... as they are typed"""
     return ' '.join(c if c.isdigit() else KEY[c].replace('_', ' ') if c in KEY else 'ALPHA ' + LET[c] for c in s)
 def frames(keys, env={}):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_FIELDLOG='1', SIM_LOWER='0')
     e.update(env)
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)

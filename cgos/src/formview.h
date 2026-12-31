@@ -56,6 +56,7 @@ typedef struct fv_look {
     uint8_t const *map;                 /* a drawing made for another form: which row of this one is each of its rows; FP_NONE: none; FP_IS(k): a choice, always its k-th */
     uint8_t nmap;
     void (*draw)(fp_t const *p);        /* NULL: there is nothing to draw, the rows have the whole width */
+    struct fv_look const *found;        /* what is found is called as this look has it (the other board's form of the same thing), where the rows' own words don't say */
     bool speaks;                        /* it has something to say with nothing typed, as how to sketch a graph. The others aren't even tried then (it took a third of a second as the form opened: the parts the engine loads) */
 } fv_look_t;
 
@@ -65,7 +66,7 @@ enum { FV_OK, FV_MISSING, FV_WRONG };   /* solved; something isn't given yet; wh
 #define FV_EXEC 254                     /* the row Execute, More */
 #define FV_MORE_ROW 253
 #define FV_FIELDS 32
-#define FV_LIST (FV_FIELDS + 32)        /* and with a table's rows and Execute */
+#define FV_LIST (FV_FIELDS + 48)        /* and with a table's rows and Execute */
 
 /* a table over the rows (a subject's form) */
 typedef struct {
@@ -76,6 +77,7 @@ typedef struct {
     int const *col;                     /* the lit row's lit column */
     bool (*filled)(void);
     int after;                          /* how many of the look's rows stand over it */
+    void (*draw)(int r, int x0, int x1, int y, uint16_t c);     /* NULL, or it draws its one column itself, with what is typed (a program's lines) */
 } fv_grid_t;
 
 typedef struct fv_form {
@@ -98,6 +100,7 @@ typedef struct fv_form {
     bool (*answer)(int i, fio_answer_t *a);     /* in the order they are shown; without a name and a value: a line of text */
     void (*work)(void);                 /* shows the Working */
     bool (*worked)(void);               /* there is one (NULL: always) */
+    bool digits;                        /* the answers with all their digits: the values an iteration goes through */
     char const *acc;                    /* the accuracy that was asked for ("4 s.f."), NULL: not said */
     /* V210FORMALL: only some engines have these; NULL, false: it has none */
     fv_grid_t const *grid;
@@ -105,7 +108,12 @@ typedef struct fv_form {
     bool (*turns)(int i);               /* LEFT, RIGHT change its unit */
     char const *(*hint)(void);          /* said over the tabs in place of the lit row's sentence, NULL: nothing now */
     bool ready;                         /* the engine rounds its answers itself, and has them in the order of a mark scheme */
+    int (*line)(int i, int x0, int x1, int y, uint16_t c);      /* its values are lines of text that are typed in the row: draws one to end at x1, no further left
+                                           than x0; its width, 0: empty. x0 < 0: only that */
     int (*other)(int k);                /* beside an answer: a key that isn't used there, TOOLS too. 1: HOME was pressed */
+#ifdef M2_HOST
+    void (*was)(bool words);            /* SIM_ROWS: the engine's own labels (words: its descriptions) in the log, with fv_was */
+#endif
 } fv_form_t;
 
 bool fv_there(void);                    /* the part is here */
@@ -140,6 +148,7 @@ void fv_behind(void);                   /* draws the answer again, behind a list
 void fv_descriptions(fv_form_t const *f, int at, void (*behind)(void));
 #ifdef M2_HOST
 bool fv_engine_rows(void);          /* SIM_ROWS, for the suites from before: the engine's own order, names and words */
+void fv_was(int x, int y, char const *t);
 #else
 #define fv_engine_rows() false
 #endif

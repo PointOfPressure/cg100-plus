@@ -9,6 +9,7 @@
    the last screen has, Casio's keys for it ('' it can't, '=' the same; with what its screen has, where that differs), and
    'all' when it is for somebody who takes the sciences too."""
 import os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('SIM', '../sim/build/sim')
@@ -65,7 +66,7 @@ TASKS = [
     ('Tangent to a curve', 9, 'CATALOG "tangent" OK', ['Tangent and Normal'], ''),
     ('Triangle form', 11, 'CATALOG "sine rule" OK', ['Triangle', 'a='], ''),
     ('Area under a curve', 6, 'CATALOG "area" OK', ['Area', 'Curve y='], ''),
-    ('Solve a triangle: a form to its end, EXE each time', 25, 'CATALOG "sine rule" OK 5 EXE 6 EXE EXE EXE EXE #40 EXE EXE EXE EXE EXE', ['c=3.877800074'], ''),
+    ('Solve a triangle: a form to its end, EXE each time', 24, 'CATALOG "sine rule" OK 5 EXE 6 EXE EXE EXE EXE #40 EXE EXE EXE EXE', ['c=3.877800074'], ''),
     # sciences and boards
     ('Moles', 7, 'CATALOG "moles" OK', ['Moles'], '', 'all'),
     ('Magnification', 15, 'CATALOG "magnification" OK', ['Magnification', 'Size of image'], '', 'all'),
@@ -96,7 +97,7 @@ def text(s):
     for a, b in ((r'\x90', 'x'), (r'\xb9', '÷'), (r'\x86', '√'), (r'\x87', '-'), (r'\xe5\xc2', '²'), (r'\xe5\xc3', '³'), (r'\xe6\xf1', 'y')): s = s.replace(a, b)
     return s
 def run(ks, vanilla=False, subj='maths'):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SUBJ=SUBJ.get(subj, subj))
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + ks, env=e, capture_output=True, timeout=120)

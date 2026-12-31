@@ -196,7 +196,7 @@ check('no number is cut in two', not cut, str(cut))
 #--- what the boards don't share
 def find(w, b, n=4):
     """the first rows HOME's search lists for the words w"""
-    env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     env.update(SIM_APP='os', SIM_ROWS='1', SIM_BOARD=str(b), SIM_TEXTLOG='1')
     log = subprocess.run([SIM, 'HOME', 'CATALOG'] + word(w), env=env, capture_output=True, timeout=120).stderr.decode('latin-1')
     r = [re.match(r'TEXT (-?\d+) (-?\d+) (.*)', l) for l in log[log.rfind('\nKEY '):].split('\n')]

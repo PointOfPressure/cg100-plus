@@ -13,6 +13,7 @@
 Each screen's frame against perf2test_frames.txt (PNGs: tests/perf2_frames/ with --update).
     python3 tests/perf2test.py [-v] [--update]"""
 import hashlib, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('PERF2_SIM', '../sim/build/sim')

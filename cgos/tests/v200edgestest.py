@@ -11,6 +11,7 @@
     tests/v200edgestest.py [-v] [--update]
 Prints 'passed N of M'."""
 import collections, glob, hashlib, os, shutil, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import scratch
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -58,7 +59,7 @@ def slide(a):
     app, *more = app.split()
     def shots(m):
         d = tempfile.mkdtemp(prefix='v200edges_')
-        e = {x: y for x, y in os.environ.items() if not x.startswith('SIM_')}
+        e = {x: y for x, y in os.environ.items() if not x.startswith('SIM_') or x == 'SIM_ROWS'}
         e.update(SIM_APP=app, SIM_RAD='1', SIM_MENUANIM='1', SIM_ANIMDIR=d, SIM_ANIMLOG='1', **dict(x.split('=') for x in more))
         if full: e['SIM_FULL'] = '1'
         r = subprocess.run([SIM] + keys + scroll[:m], env=e, capture_output=True, timeout=300)

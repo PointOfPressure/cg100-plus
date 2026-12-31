@@ -20,6 +20,8 @@
 #include "subject.h"
 #include "sci.h"
 #include "formio.h"
+#include "formview.h"
+#include "words.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,7 +30,7 @@
 extern char *getenv(char const *);
 #endif
 
-extern bopti_image_t img_sys_status, img_eq_execute;
+extern bopti_image_t img_sys_status;
 bool keypad_type(cursor_t *c, int k);
 int keypad_mod(void);
 void keypad_mod_clear(void);
@@ -373,7 +375,6 @@ static void mem_free(void) { while(nmem) free(mem[--nmem]); }
 //--- Drawing ------------------------------------------------------------------------------------------
 
 #define ROW0 48
-#define VIS 7                           /* rows 48..215 */
 
 static void draw_sign(int x, int y, int which, uint16_t c)       /* the signs of cs.h: Casio's, but infinity (its small font has none) */
 {
@@ -505,24 +506,8 @@ static void status(void)
     os_status(&img_sys_status);
     keypad_mod_icon(FR_X + 16, FR_Y);
 }
-static void pencil(int y)
-{
-    static uint16_t const pr[15] = { 0x0018, 0x003c, 0x001e, 0x00ce, 0x01e4, 0x03f0, 0x07f0,
-        0x0fe0, 0x1fc0, 0x3f80, 0x7f00, 0xfe00, 0xfc00, 0xf800, 0xf000 };
-    for(int j = 0; j < 15; j++)
-        for(int i = 0; i < 15; i++)
-            if((pr[j] >> (15 - i)) & 1) eq_bar(at_right(362 + i), y + 4 + j, at_right(362 + i), y + 4 + j, OS_WHITE);
-}
-static void side_bar(int from, int shown, int all)               /* as the Equation forms' */
-{
-    int track = at_bottom(214) - ROW0;
-    int y0 = ROW0 + track * from / all, y1 = ROW0 + track * (from + shown) / all - 1;
-    eq_bar(LIST_SB_X, y0, LIST_SB_X, y1, OS_BLACK);
-    eq_bar(LIST_SB_X - 1, y0 + 1, LIST_SB_X + 1, y1 - 1, OS_BLACK);
-}
-
 /* the rows on show: the visible fields, a program's lines (100 +), Execute (-1) */
-static int rows[CS_NF + CS_LINES + 1], nrows, line, top;
+static int rows[CS_NF + CS_LINES + 1], nrows, line;
 static bool fresh;                      /* the lit row's next typed key replaces its value */
 static void list_rows(void)
 {
@@ -539,71 +524,7 @@ static void list_rows(void)
 static char *value(int r) { return LINE(r) ? S->p[r - 100] : S->v[r]; }
 static int kind_of(int r) { return LINE(r) ? CF_PROG : T->f[r].kind; }
 
-static void draw_form(void)
-{
-    FONT_PLACE(FP_FORM);
-    list_rows();
-    status();
-    eq_title(T->title);
-    if(T->hint) {
-        int w = os_text_width(OSF_MENU, T->hint), x = at_right(374) - w;
-        if(x > os_text_width(OSF_MATH, T->title) + 8) eq_put(x, 27, OSF_MENU, BLUE, T->hint);
-    }
-    bool sb = nrows > VIS;
-    if(line < top) top = line;
-    if(line >= top + VIS) top = line - VIS + 1;
-    if(top > nrows - VIS) top = sb ? nrows - VIS : 0;
-    for(int r = top, y = ROW0; r < nrows && page_row(y, 24, ROW0, TO_PAGE); r++, y += 24, page_row_end()) {
-        int i = rows[r];
-        bool lit = r == line;
-        if(i < 0) {
-            dsubimage(FR_X + at_right(289) - (sb ? 6 : 0), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
-            continue;
-        }
-        uint16_t fg = lit ? OS_WHITE : OS_BLACK;
-        if(lit) eq_bar(0, y, list_end(sb), y + 23, OS_BLACK);     /* V101FIX (the scrollbar is the results') */
-        int x, kind = kind_of(i);
-        if(PROG(kind)) {
-            char t[8];
-            snprintf(t, sizeof t, "%d", i - 100 + 1);
-            eq_put(i - 100 < 9 ? 14 : 4, y + 3, OSF_MENU, lit ? OS_WHITE : BLUE, t);
-            x = 36;
-        }
-        else x = eq_put(18, y, OSF_MATH, fg, label_of(i));
-        if(kind == CF_CHOICE) {
-            char t[48];
-            char const *l = label_of(i);
-            opt_text(T->f[i].opts, *choice(i), t, sizeof t);
-            if(l[0] && l[strlen(l) - 1] != '=') x += 6;
-            eq_put(x + 6, y + 3, OSF_MENU, fg, t);
-        }
-        else if(kind == CF_SHEET) {
-            char t[48];
-            cs_sheet_text(T->f[i].sheet, t, sizeof t);
-            eq_put(x + 6, y + 3, OSF_MENU, fg, t);
-        }
-        else {
-            char const *v = value(i);
-            char shown[2 * CS_VLEN + 40];
-            if(kind == CF_BOOL) { cs_bool_show(v, shown, sizeof shown); v = shown; }
-            int room = at_right(358) - x, len = (int)strlen(v), n = cells(v, len);
-            bool big = 18 * n <= room && kind < CF_WORD;
-            if(big) eq_put(x, y, OSF_MATH, fg, v);
-            else {                      /* too long for the big font: the small one, its end if need be */
-                int fit = room / 10;
-                char const *s = v;
-                if(n > fit && kind != CF_BOOL) s = v + n - fit;
-                draw_text(x - (n > fit && kind == CF_BOOL ? 10 * (n - fit) : 0), y + 4, s, (int)strlen(s), fg, at_right(360));
-            }
-            if(lit && !fresh) {         /* typing: the cursor after the value */
-                int w = big ? 18 * n : 10 * (n < room / 10 ? n : room / 10);
-                eq_bar(x + w, y + 2, x + w + 1, y + 21, fg);
-            }
-        }
-        if(lit) pencil(y);
-    }
-    if(sb) side_bar(top, VIS, nrows);
-}
+#include "cs_view.inc"
 
 static int rtop, rx;                    /* the place in the page (os.h, read_page_t); a table's pixels off to the left */
 static int height(int i) { return dl[i].high; }
@@ -778,7 +699,7 @@ static void draw_result(void)
     status();
     read_page_t const pg = res_page();
     int const w = wide(), room = RIGHT - 4;
-    if(!rtop || pg.stays) eq_title(T->title);
+    if(!rtop || pg.stays) wd_text(4, 25, WD_ROW, BLUE, T->title);
     if(rx > w - room) rx = w - room;
     if(rx < 0) rx = 0;
     int y, title;
@@ -953,8 +874,8 @@ static bool find_here(bool result);
 static bool topic_here(note_hit_t *h);
 static bool form_tools(void)               /* true: HOME */
 {
-    popitem_t it[6];
-    int act[6], n = 0, r = rows[line];
+    popitem_t it[7];
+    int act[7], n = 0, r = rows[line];
     note_hit_t topic;
     if(T->example) { it[n] = (popitem_t){ "Example", NULL, 0 }; act[n++] = 0; }
     if(LINE(r)) {
@@ -963,15 +884,17 @@ static bool form_tools(void)               /* true: HOME */
     }
     it[n] = (popitem_t){ "Clear All", NULL, 0 }; act[n++] = 3;
     if(notes_lead(false, T->name, &topic)) { it[n] = (popitem_t){ "Topic Notes", NULL, 0 }; act[n++] = 5; }
+    for(int i = 0; i < cv->look.n; i++) if(cv->row[i].says && visible(cv->row[i].field)) { it[n] = (popitem_t){ "Input Descriptions", NULL, 0 }; act[n++] = 6; break; }
     it[n] = (popitem_t){ "Search", NULL, 0 }; act[n++] = 4;
     int p = popup_list_own("TOOLS", it, n, 0, draw_form);
     if(p < 0 || (act[p] == 3 && !popup_clear_all(draw_form))) return false;
     if(act[p] == 4) { draw_form(); return find_here(false); }
     if(act[p] == 5) return topic_here(&topic);
+    if(act[p] == 6) { fv_descriptions(&cvf, cv_at(r), draw_form); return false; }
     stepped = false;
     step();
     stepped = false;
-    if(act[p] == 0) { fill(T->example); line = top = 0; fresh = true; }
+    if(act[p] == 0) { fill(T->example); line = 0; fresh = true; }
     if(act[p] == 1 && S->np < CS_LINES && r - 100 < S->np) {
         memmove(S->p[r - 99], S->p[r - 100], (size_t)(S->np - (r - 100)) * CS_LLEN);
         S->p[r - 100][0] = 0;
@@ -986,7 +909,7 @@ static bool form_tools(void)               /* true: HOME */
             else if(T->f[i].kind == CF_SHEET) cs_sheet_fill(T->f[i].sheet, NULL, -1);
             else snprintf(S->v[i], CS_VLEN, "%s", T->f[i].def);
         }
-        line = top = 0;
+        line = 0;
         fresh = true;
     }
     return false;
@@ -1008,12 +931,12 @@ static int go_line = -1;                /* V200SUBJSEARCH: the line of a page of
 static bool run_form(void)
 {
     FONT_PLACE(FP_FORM);
-    line = top = 0;
+    line = 0;
     fresh = true;
     bool result = !T->nf && execute(), home = false, locked = false;
     if(result && go_line > 0 && go_line < nl) show_from(ln[go_line].at + 1);
     go_line = -1;
-    if(!T->nf && !result) return false;
+    if(!T->nf ? !result : !cv_open()) return false;
     undo_grid_drop();
     stepped = false;
     key_wait_release();
@@ -1114,6 +1037,7 @@ static bool run_form(void)
         if(c) add_text(i, (char[2]){ c, 0 });
     }
     on_show = 0;
+    cv_close();
     if(locked) cs_lock(false);
     undo_grid_drop();
     lines_free();
@@ -1147,13 +1071,16 @@ static bool over_this(bool result, bool (*open)(void *), void *arg)
     cs_topic_t const *lt0 = lt;
     cs_tool_t const *T0 = T;
     state_t *S0 = S;
-    int const line0 = line, top0 = top, at0 = result ? show_place() : 0, rx0 = rx;
+    int const line0 = line, at0 = result ? show_place() : 0, rx0 = rx;
     bool const fresh0 = fresh;
+    bool const formed = cv != NULL;
     lines_free();
+    cv_close();
     bool home = open(arg);
     sub = sub0; lt = lt0; T = T0; S = S0;
+    if(formed && !home) cv_open();
     if(result && !home) { execute(); show_from((uint32_t)at0); rx = rx0; }
-    line = line0; top = top0; fresh = fresh0;
+    line = line0; fresh = fresh0;
     stepped = false;
     return home;
 }
