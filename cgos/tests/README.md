@@ -275,6 +275,9 @@ The calculator is slow and the simulator is not, so speed is measured as cost, n
   notes in the storage, and more than time: the least memory on each screen, ten openings that leave it as it was, a megabyte for a script after
   everything was open, how often the processor wakes when nobody presses a key, how often Casio's OS is asked. `v210perfemu.py` prints the tables
   (`prof`, `heap`, `opens`, `leak`).
+- v210animmemtest.py (V210ANIMMEM): a switch that is on works, after hours of use too. Four walks in the emulated calculator (dark twice, OLED, Light; Smooth Text and all
+  animations on, every part and all notes) through every app, forms, notes, numpy and typed fractions, with SHIFT AC and ON on each screen: the animations' picture is kept, the
+  next arrow glides if it did before the off, the off has frames for its CRT, ON shows the same screen. At the end nothing counts as running at HOME, and no request for memory got nothing.
 - `SIM_PANELSUM=<file>`: the simulator writes a number for each frame the panel gets, the top bar mixed in: two builds that drew the same say the same.
 - The counter: `SIM_COST=1 sim/build/sim KEYS > out.ppm` prints on stderr, per key,
   `COST key instructions pixels-through-gint changed-pixels glyphs measured evals images frames copied-pixels`.

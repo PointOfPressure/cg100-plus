@@ -335,3 +335,4 @@ v210workinglines 249 249
 v210texintest 654 654
 v210texinemutest 21 21
 v210formlooktest 4965 4965
+v210animmemtest 345 345
