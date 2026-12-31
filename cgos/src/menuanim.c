@@ -102,7 +102,6 @@ void anim_toggle(int x0, int y0, int x1, int y1, bool on)
     tog_on = on;
 }
 void anim_ring(int x0, int y0, int x1, int y1, int px) { ring = in_frame(x0, y0, x1, y1); ring_px = (int8_t)px; }
-void anim_card(int x0, int y0, int x1, int y1) { anim_ring(x0, y0, x1, y1, 0); anim_lit(x0, y0, x1, y1); }
 void anim_shake(void) { shake = true; }
 void anim_settle(int y0, int y1) { settle = in_frame(0, FR_Y + y0, W - 1, FR_Y + y1); }
 void anim_tick(void) { tick = true; }
@@ -674,29 +673,13 @@ static bool lit_alone(uint16_t const *f, sel_t *g, uint16_t c, int y0, int y1)
     corners(f, false, &g->a, c, g->ca);
     return true;
 }
-/* a selector that is a frame round its cell (Spreadsheet, the Periodic Table), named by its screen; ring_px 0: a card, which
-   is filled, in another colour than its edge */
+/* a selector that is a frame round its cell (Spreadsheet, the Periodic Table), named by its screen */
 static bool ring_find(uint16_t const *f, sel_t *g)
 {
     if(!ring.x1 || !ring_was.x1 || !memcmp(&ring, &ring_was, sizeof ring)) return false;
     g->a = ring_was;
     g->b = ring;
     g->ring = ring_px;
-    if(!ring_px) {
-        box_t *a = &g->a, *b = &g->b;
-        if(meets(a, b)) return false;
-        int m = (b->x0 + b->x1) / 2;
-        corners(f, true, b, anim_row(f, b->y0)[m], g->cb);
-        corners(f, false, a, was[W * a->y0 + (a->x0 + a->x1) / 2], g->ca);
-        g->fill = anim_row(f, b->y0 + 3)[m];
-        g->go = 0;
-        /* (something else changed on the way: the rows scrolled too) */
-        g->moved = false;
-        box_t u = both(*a, b);
-        for(int y = u.y0; y <= u.y1 && !g->moved; y++)
-            g->moved = d1[y] >= 0 && !(y >= a->y0 && y <= a->y1) && !(y >= b->y0 && y <= b->y1);
-        return true;
-    }
     g->moved = false;
     g->fill = anim_row(f, ring.y0)[ring.x0 + 2];
     memset(g->ca, 0, sizeof g->ca);
@@ -776,7 +759,7 @@ static bool glide(uint16_t const *f, sel_t *g)
     int gap = g->b.y0 > g->a.y1 ? g->b.y0 - g->a.y1 : g->a.y0 - g->b.y1, high = g->b.y1 - g->b.y0 + 1, other = 0;
     for(int y = PY0; y <= PY1; y++) other += d1[y] >= 0 && !(y >= g->a.y0 - 2 && y <= g->a.y1 + 2) && !(y >= g->b.y0 - 2 && y <= g->b.y1 + 2);
     bool wrap = (gap > high || other > high) && ((k == K_DOWN && g->b.y0 < g->a.y0) || (k == K_UP && g->b.y0 > g->a.y0) || (k == K_RIGHT && g->b.y1 < g->a.y0) || (k == K_LEFT && g->b.y0 > g->a.y1));
-    if(!wrap && (k == K_RIGHT || k == K_LEFT) && g->a.y0 != g->b.y0 && ((os_cur_app < 0 && !dims) || (ring.x1 && !ring_px))) wrap = true;   /* (HOME, cards: the next row's first tile) */
+    if(!wrap && (k == K_RIGHT || k == K_LEFT) && g->a.y0 != g->b.y0 && os_cur_app < 0 && !dims) wrap = true;   /* (HOME: the next row's first tile) */
     if(wrap) { anim_at_once = true; return false; }
     cell.b = g->b;
     cell.c = g->fill;
@@ -824,7 +807,6 @@ static bool scroll(uint16_t const *f, box_t const *d)
     int rx0 = tiles || grid ? PX0 : s.x0, rx1 = tiles || grid ? FR_X + LIST_SB_X - 3 : s.x1;
     int m = (s.y0 + s.y1) / 2;
     int end = PY1;
-    if(ring.x1 && !ring_px) { c = anim_row(f, m)[s.x0 + 2]; end = FR_Y + at_bottom(193) - 1; }     /* (a card's fill; the bar of keys stays) */
     int lx = anim_row(f, m)[s.x0 + 2] == c ? s.x0 + 2 : s.x1 - 2;      /* (a menu's number stands at its left end) */
     if(was[W * m + lx] != c || anim_row(f, m)[lx] != c) return false;
     if(grid) for(int i = 0; i < 4; i++) {
@@ -1437,7 +1419,7 @@ static bool frame(uint16_t const *f, int r, box_t from, box_t was_lit)
         d = diff(f);
         if(d.y0 < 0) return false;
         bool title = go_on && !dims && !tick && k != K_UP && k != K_DOWN && !settle.x1 && (turned || new_title(f));
-        bool ok = k == K_OK || k == K_EXE || (go_on && !arrow(k) && k != K_BACK && k != K_AC && k != K_FORMAT), page = cleared && !dims && (os_cur_app || (go_on && !still)) && (ok || k == K_BACK || (lit_box.x1 && was_lit.x1 && !(ring.x1 && !ring_px) && (k == K_LEFT || k == K_RIGHT))
+        bool ok = k == K_OK || k == K_EXE || (go_on && !arrow(k) && k != K_BACK && k != K_AC && k != K_FORMAT), page = cleared && !dims && (os_cur_app || (go_on && !still)) && (ok || k == K_BACK || (lit_box.x1 && was_lit.x1 && (k == K_LEFT || k == K_RIGHT))
             || (go_on && !still && !lit_box.x1 && !was_lit.x1 && !ring.x1 && (k == K_LEFT || k == K_RIGHT)));
         sel_t s;
         if(held && ((page && new_page()) || settle.x1)) return false;
@@ -1561,7 +1543,6 @@ int anim_frame(uint16_t const *f, int y0, int y1)
     lit_was = lit_box;
     pan_was = pan;
     ring_was = ring;
-    if(!ring_px) ring.x1 = 0;                   /* (a card says it each time it is drawn) */
     if(os_cur_app < 0 && !dims) home_was = home_box; else home_was.x1 = 0;
     anim_viewed = view && view_was;
     if(!dims) { view_was = view; home_shown = at_home; }

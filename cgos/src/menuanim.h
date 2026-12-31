@@ -19,7 +19,6 @@ void anim_lit(int x0, int y0, int x1, int y1);      /* theme_sel_rect: what is l
 void anim_home(int x0, int y0, int x1, int y1);     /* HOME's lit tile: an app grows out of it */
 void anim_toggle(int x0, int y0, int x1, int y1, bool on);  /* a switch drawn there */
 void anim_ring(int x0, int y0, int x1, int y1, int px);     /* the lit cell's frame, px thick (tables) */
-void anim_card(int x0, int y0, int x1, int y1);     /* the lit card (cards.c): it glides as HOME's tile does */
 void anim_shake(void);                              /* the popup being drawn is an error */
 void anim_settle(int y0, int y1);                   /* rows y0-y1 have something new (an answer, search results) */
 void anim_tick(void);                   /* what this frame adds is a tick: drawn from left to right */

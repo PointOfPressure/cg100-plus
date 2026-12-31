@@ -319,7 +319,7 @@ With everything v200join brought and main had by then (24 Dec 2026, Discrete and
 Maths 1,545,596, all six parts 2,431,076; HOME after a start 672 ms, free heap there 3,202,356; Solve a Question 539 / 75 ms, as the Further Maths types made its
 part 258 KB bigger; the rest within 5 ms of the table.
 
-With Geometry and Financial in a part of their own, and their new cards: the core is about 130 KB smaller again.
+With Geometry and Financial in a part of their own: the core is about 130 KB smaller again.
 
 After v200size (same day, same code): all of it 4,011,296 bytes, was 4,363,308: the core 1,793,600, the seven parts 2,217,696 (A-level Maths 1,281,172). First openings: Solve a
 Question 455 ms (534), x²=9 188 (209), a Python script 100 (107), a Chemistry form 63 (76), a GCSE type 107 (133), a Computer Science form 51 (56). The next ones as before.

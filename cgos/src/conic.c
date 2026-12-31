@@ -397,8 +397,6 @@ static void edit_value(cursor_t *c, double val)       /* a value to edit, the cu
     *c = (cursor_t){ conic_edit_e, 0 };
 }
 bool conic_dead;
-void (*conic_updown)(int k);
-expr_t const *conic_edit_line(cursor_t const **c) { *c = conic_edit_c; return conic_edit_e; }
 extern bool keypad_flat, keypad_line, keypad_num;       /* calc.c */
 bool keypad_num_out(int k);
 char const *(*conic_check)(double v);
@@ -451,7 +449,7 @@ static bool value_line(double *val, int first, void (*behind_typing)(void))
         if(k == K_HOME) { conic_go_home = true; break; }
         if(k == K_BACK) break;
         if(k == K_AC) { m2_clear(e); c.e = e; c.pos = 0; continue; }
-        if(k == K_UP || k == K_DOWN) { if(conic_updown) conic_updown(k); continue; }
+        if(k == K_UP || k == K_DOWN) continue;
         if(!os_extras && field_popup_key(k)) { keypad_mod_clear(); continue; }      /* V110AUDITGRAPH (measured) */
         if(conic_dead && (field_popup_key(k) || (k == K_FORMAT && keypad_mod() != 2 /* ALPHA: Ans */) || k == K_SETTINGS || k == K_TOOLS)) { keypad_mod_clear(); continue; }
         flat_type(&c, k, behind_typing);

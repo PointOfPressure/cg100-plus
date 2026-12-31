@@ -24206,3 +24206,67 @@ TeX Typing	TeX-invoer
 TeX Typing (Experimental)	TeX-invoer (experimenteel)
 Typed maths looks like print.	Formules zien er gedrukt uit.
 × is shown as a dot.	× wordt een punt.
+Is it worth it?	Loont het?
+Profit	Winst
+Losing value	Verliest waarde
+Payments a year	Betalingen per jaar
+Interest times a year	Rente, keer per jaar
+How many days the interest is for	Over hoeveel dagen de rente gaat
+The rate for one year, in %	Het percentage voor een jaar, in %
+The amount the interest is on	Het bedrag waarover rente komt
+The years times P/Y. With P/Y=1, the years	De jaren maal P/Y. Met P/Y=1 de jaren
+The rate for one year, in %. A minus when something loses value	Het percentage voor een jaar, in %. Min als iets waarde verliest
+What is there at the start. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er in het begin is. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is paid each time, 0 if nothing is. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er elke keer betaald wordt, 0 als dat niets is. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is there at the end, 0 for a loan that is paid off. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er aan het eind is, 0 bij een afbetaalde lening. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+Payments in a year: 12 if monthly. 1 if there are none and interest is added once a year	Betalingen in een jaar: 12 als het maandelijks is. 1 als er geen zijn en de rente eens per jaar komt
+Times a year interest is added. It follows P/Y until you change it	Hoe vaak per jaar er rente bij komt. Volgt P/Y tot u het wijzigt
+The rate to compare with, in %	Het percentage om mee te vergelijken, in %
+The list with the amounts, one for each year. The first is what you pay at the start: a minus	De lijst met de bedragen, een per jaar. Het eerste is wat u in het begin betaalt: een min
+What it is all worth now. Above 0 it is worth doing	Wat alles nu waard is. Boven 0 loont het
+The rate at which it only just pays	Het percentage waarbij het net loont
+The years until the money is back	De jaren tot het geld terug is
+The first payment to count	De eerste betaling die meetelt
+The last payment to count. The balance is what is left after it	De laatste betaling die meetelt. Het saldo is wat er daarna over is
+Payments for the whole loan: the years times P/Y	Betalingen voor de hele lening: de jaren maal P/Y
+What is borrowed. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er geleend wordt. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is paid each time. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er elke keer betaald wordt. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is still owed when all is paid, 0 if nothing	Wat er nog open staat als alles betaald is, 0 als dat niets is
+Times a year interest is added	Hoe vaak per jaar er rente bij komt
+What a year comes to with interest on interest: AER, effective rate	Wat een jaar oplevert met rente op rente: AER, effectieve rente
+The rate for one year as it is advertised: APR, nominal rate	Het percentage voor een jaar uit de reclame: APR, nominale rente
+What it cost to buy or make	Wat het kostte om te kopen of te maken
+What it is sold for	Waarvoor het verkocht wordt
+The profit as a % of the selling price, not of the cost	De winst als % van de verkoopprijs, niet van de kosten
+The month first, then the day	Eerst de maand, dan de dag
+How many days after or before the first date	Hoeveel dagen na of voor de eerste datum
+The years until it is written off	De jaren tot het is afgeschreven
+The % it loses each year. Only FP and DB use it	De % die het per jaar verliest. Alleen FP en DB gebruiken het
+What it cost	Wat het kostte
+What it is still worth when it is written off	Wat het nog waard is als het is afgeschreven
+The year the question asks about	Het jaar waar de opgave naar vraagt
+Months it is used in the first year: 12 for all of it	Maanden gebruik in het eerste jaar: 12 voor het hele jaar
+What is paid back at the end for every 100	Wat er aan het eind per 100 terugkomt
+The interest each year for every 100	De rente per jaar voor elke 100
+The price for every 100: a minus, you pay it	De prijs per 100: een min, u betaalt die
+What it earns a year if you keep it to the end, in %	Wat het per jaar oplevert als u het tot het eind houdt, in %
+When the question says simple interest.	Als de opgave enkelvoudige rente noemt.
+1500 at 4.25% for 90 days: n=90, I%=4.25, PV=1500. SI is 15.72	1500 tegen 4.25% voor 90 dagen: n=90, I%=4.25, PV=1500. SI is 15.72
+When the question says compound interest, or something grows or loses the same % every year.	Als de opgave samengestelde rente noemt, of iets elk jaar met dezelfde % groeit of daalt.
+2000 at 3% a year for 4 years: n=4, I%=3, PV=-2000, P/Y=1. FV is 2251.02	2000 tegen 3% per jaar voor 4 jaar: n=4, I%=3, PV=-2000, P/Y=1. FV is 2251.02
+When the question gives what you pay now and what comes back later, or says NPV or IRR.	Als de opgave geeft wat u nu betaalt en wat later terugkomt, of NPV of IRR noemt.
+Pay 100, get 60 after a year and 60 after two: -100, 60, 60 in List 1. IRR is 13.07%	Betaal 100, krijg 60 na een jaar en 60 na twee: -100, 60, 60 in List 1. IRR is 13.07%
+When the question asks what is left of a loan, or how much of the payments is interest.	Als de opgave vraagt wat er van een lening over is, of hoeveel van de betalingen rente is.
+20000 at 7%, 400 a month: PM2=12 finds what is left after 12 payments	20000 tegen 7%, 400 per maand: PM2=12 vindt wat er na 12 betalingen over is
+When the question gives one of APR and AER and asks for the other.	Als de opgave APR of AER geeft en naar de andere vraagt.
+6.5% added every month: n=12, APR=6.5. EFF is 6.70	6.5% elke maand erbij: n=12, APR=6.5. EFF is 6.70
+When the question gives two of these and asks for the third.	Als de opgave er twee geeft en naar de derde vraagt.
+Bought for 30, sold for 45: Mrg is 33.3	Gekocht voor 30, verkocht voor 45: Mrg is 33.3
+When the question gives two dates, or a date and a number of days.	Als de opgave twee datums geeft, of een datum en een aantal dagen.
+1 January 2024 to 25 December 2024: 359 days	1 januari 2024 tot 25 december 2024: 359 dagen
+When the question asks what a car or a machine is worth after some years.	Als de opgave vraagt wat een auto of machine na een paar jaar waard is.
+12000 new, 2000 after 5 years: SL says it loses 2000 a year	12000 nieuw, 2000 na 5 jaar: SL zegt dat het 2000 per jaar verliest
+When the question gives a coupon, a price and the day it ends.	Als de opgave een coupon, een prijs en de einddatum geeft.
+RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD is wat het per jaar oplevert
+Answer in Words	Antwoord in woorden
+Year by Year	Jaar voor jaar

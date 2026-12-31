@@ -7,7 +7,6 @@
    item has a black bar (x 31-346, y-4 .. y+21, corners cut) with white text;
    others have a dotted line (x 32-344, every other pixel) at y+21;
    the panel (popup_panel.h) is cut from the Tools popup over an empty screen; number badges at x 40, y-2. */
-#include "cards.h"
 #include "parts.h"
 #include "os.h"
 #include <stdio.h>
@@ -792,28 +791,6 @@ int list_page(int k, int sel, int top, int vis, int n)
     if(k == K_PGUP) { sel = sel > top ? top : sel - vis; if(sel < 0) sel = 0; }
     page_on(k, sel, n);         /* V200HOLD */
     return sel;
-}
-
-/* cards.h's two that the menus use too: here, for cards.c is in Geometry and Financial's part, and a menu may not open that.
-   card_key: which choice a key is (0 up), from the top of the whole list as Casio's popups count; 0 the tenth, then A to E,
-   with ALPHA or (V200UX: as on HOME and in every popup) without; -1: none */
-int card_key(int k, int n)
-{
-    bool const alpha = keypad_mod() == 2 || keypad_mod() == 3;
-    if(!os_extras) return -1;
-    return popup_pick(k, n < 15 ? n : 15, alpha);
-}
-int card_number(int x, int y, int i, uint16_t ink, uint16_t bg, int c0, int c1)
-{
-    static uint8_t const wide[15] = { 5, 3, 2, 1, 1, 0, 0, 0, 0, 0, 1, 1, 2, 3, 5 };
-    if(popup_num_dx() || !os_extras || i > 14) return 0;       /* (Settings > Show Option Numbers off) */
-    char const t[2] = { i < 9 ? '1' + i : i == 9 ? '0' : 'A' + i - 10, 0 };
-    if(c0 < 0) c0 = 0;
-    if(c1 > FR_H - 1) c1 = FR_H - 1;
-    for(int r = 0; r < 15; r++) for(int c = wide[r]; c < 15 - wide[r]; c++)
-        if(x + c >= 0 && x + c < FR_W && y + r >= c0 && y + r <= c1) gint_vram[DWIDTH * (FR_Y + y + r) + FR_X + x + c] = ink;
-    if(y + 3 >= c0 && y + 3 <= c1) os_text_raw(FR_X + x + (16 - os_text_raw_width(OSF_SMALL, t)) / 2, FR_Y + y + 3, OSF_SMALL, bg, t);
-    return 19;
 }
 
 /* V200MENUNUM: the numbers of the full-screen menus (os.h): a badge of the OS's lists on the row, as there: its disc 12 px from the

@@ -24383,3 +24383,67 @@ TeX Typing	Escritura TeX
 TeX Typing (Experimental)	Escritura TeX (experimental)
 Typed maths looks like print.	Las fórmulas se ven impresas.
 × is shown as a dot.	× se muestra como un punto.
+Is it worth it?	¿Vale la pena?
+Profit	Beneficio
+Losing value	Pierde valor
+Payments a year	Pagos al año
+Interest times a year	Interés, veces al año
+How many days the interest is for	Cuántos días cuenta el interés
+The rate for one year, in %	La tasa de un año, en %
+The amount the interest is on	La cantidad que da el interés
+The years times P/Y. With P/Y=1, the years	Los años por P/Y. Con P/Y=1, los años
+The rate for one year, in %. A minus when something loses value	La tasa de un año, en %. Menos si algo pierde valor
+What is there at the start. A minus: you pay it, a plus: you get it. [LEFT] changes it	Lo que hay al principio. Menos: usted paga, más: usted recibe. [LEFT] cambia el signo
+What is paid each time, 0 if nothing is. A minus: you pay it, a plus: you get it. [LEFT] changes it	Lo que se paga cada vez, 0 si no se paga nada. Menos: usted paga, más: usted recibe. [LEFT] cambia el signo
+What is there at the end, 0 for a loan that is paid off. A minus: you pay it, a plus: you get it. [LEFT] changes it	Lo que hay al final, 0 en un préstamo pagado. Menos: usted paga, más: usted recibe. [LEFT] cambia el signo
+Payments in a year: 12 if monthly. 1 if there are none and interest is added once a year	Pagos en un año: 12 si son mensuales. 1 si no hay y el interés se añade una vez al año
+Times a year interest is added. It follows P/Y until you change it	Veces al año que se añade el interés. Sigue a P/Y hasta que usted lo cambie
+The rate to compare with, in %	La tasa con la que se compara, en %
+The list with the amounts, one for each year. The first is what you pay at the start: a minus	La lista con las cantidades, una por año. La primera es lo que paga al principio: un menos
+What it is all worth now. Above 0 it is worth doing	Lo que vale todo ahora. Por encima de 0 vale la pena
+The rate at which it only just pays	La tasa con la que apenas compensa
+The years until the money is back	Los años hasta recuperar el dinero
+The first payment to count	El primer pago que se cuenta
+The last payment to count. The balance is what is left after it	El último pago que se cuenta. El saldo es lo que queda después
+Payments for the whole loan: the years times P/Y	Pagos de todo el préstamo: los años por P/Y
+What is borrowed. A minus: you pay it, a plus: you get it. [LEFT] changes it	Lo que se pide prestado. Menos: usted paga, más: usted recibe. [LEFT] cambia el signo
+What is paid each time. A minus: you pay it, a plus: you get it. [LEFT] changes it	Lo que se paga cada vez. Menos: usted paga, más: usted recibe. [LEFT] cambia el signo
+What is still owed when all is paid, 0 if nothing	Lo que se debe aún cuando todo está pagado, 0 si nada
+Times a year interest is added	Veces al año que se añade el interés
+What a year comes to with interest on interest: AER, effective rate	Lo que resulta en un año con interés sobre interés: AER, tasa efectiva
+The rate for one year as it is advertised: APR, nominal rate	La tasa anunciada para un año: APR, tasa nominal
+What it cost to buy or make	Lo que costó comprarlo o hacerlo
+What it is sold for	Por cuánto se vende
+The profit as a % of the selling price, not of the cost	El beneficio en % del precio de venta, no del coste
+The month first, then the day	Primero el mes, luego el día
+How many days after or before the first date	Cuántos días después o antes de la primera fecha
+The years until it is written off	Los años hasta amortizarlo del todo
+The % it loses each year. Only FP and DB use it	El % que pierde cada año. Solo lo usan FP y DB
+What it cost	Lo que costó
+What it is still worth when it is written off	Lo que vale aún cuando está amortizado
+The year the question asks about	El año por el que pregunta el ejercicio
+Months it is used in the first year: 12 for all of it	Meses de uso en el primer año: 12 si es entero
+What is paid back at the end for every 100	Lo que se devuelve al final por cada 100
+The interest each year for every 100	El interés de cada año por cada 100
+The price for every 100: a minus, you pay it	El precio por cada 100: un menos, usted lo paga
+What it earns a year if you keep it to the end, in %	Lo que rinde al año si lo guarda hasta el final, en %
+When the question says simple interest.	Cuando el ejercicio habla de interés simple.
+1500 at 4.25% for 90 days: n=90, I%=4.25, PV=1500. SI is 15.72	1500 al 4.25% durante 90 días: n=90, I%=4.25, PV=1500. SI es 15.72
+When the question says compound interest, or something grows or loses the same % every year.	Cuando el ejercicio habla de interés compuesto, o algo gana o pierde el mismo % cada año.
+2000 at 3% a year for 4 years: n=4, I%=3, PV=-2000, P/Y=1. FV is 2251.02	2000 al 3% anual durante 4 años: n=4, I%=3, PV=-2000, P/Y=1. FV es 2251.02
+When the question gives what you pay now and what comes back later, or says NPV or IRR.	Cuando el ejercicio da lo que se paga ahora y lo que vuelve después, o habla de NPV o IRR.
+Pay 100, get 60 after a year and 60 after two: -100, 60, 60 in List 1. IRR is 13.07%	Pagar 100, recibir 60 al año y 60 a los dos: -100, 60, 60 en List 1. IRR es 13.07%
+When the question asks what is left of a loan, or how much of the payments is interest.	Cuando el ejercicio pregunta qué queda de un préstamo, o cuánto de los pagos es interés.
+20000 at 7%, 400 a month: PM2=12 finds what is left after 12 payments	20000 al 7%, 400 al mes: PM2=12 halla lo que queda tras 12 pagos
+When the question gives one of APR and AER and asks for the other.	Cuando el ejercicio da APR o AER y pide el otro.
+6.5% added every month: n=12, APR=6.5. EFF is 6.70	6.5% añadido cada mes: n=12, APR=6.5. EFF es 6.70
+When the question gives two of these and asks for the third.	Cuando el ejercicio da dos de ellos y pide el tercero.
+Bought for 30, sold for 45: Mrg is 33.3	Comprado por 30, vendido por 45: Mrg es 33.3
+When the question gives two dates, or a date and a number of days.	Cuando el ejercicio da dos fechas, o una fecha y un número de días.
+1 January 2024 to 25 December 2024: 359 days	Del 1 de enero de 2024 al 25 de diciembre de 2024: 359 días
+When the question asks what a car or a machine is worth after some years.	Cuando el ejercicio pregunta cuánto vale un coche o una máquina tras unos años.
+12000 new, 2000 after 5 years: SL says it loses 2000 a year	12000 nuevo, 2000 tras 5 años: SL dice que pierde 2000 al año
+When the question gives a coupon, a price and the day it ends.	Cuando el ejercicio da un cupón, un precio y el día en que vence.
+RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD es lo que rinde al año
+Answer in Words	Respuesta en palabras
+Year by Year	Año por año
