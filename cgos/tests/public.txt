@@ -48,7 +48,6 @@ fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
 gcseboardtest 269 15 95 image
-gcseboardtest 269 15 93 image
 gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
@@ -257,7 +256,7 @@ v200kinfixtest 132 0 8 image
 v200langtest 12 16 17 image
 v200langtexttest 43 118 80 image
 v200notefindtest 48 0 5
-v200onbtest 411 0 36
+v200onbtest 413 0 37
 v200paperstest 97 0 6
 v200powertest 0 1 0 image
 v200pridetest 298 0 22
@@ -283,7 +282,6 @@ v200uxtasktest 97 3 3 image
 v201cachetest 0 8 0 emulator loader
 v201homekeystest 26 0 1
 v210animmemtest 0 0 0
-v201homekeystest 26 0 2
 v210bigsearchtest 100 0 14
 v210casemutest 0 0 0 image
 v210castest 0 1 0 image
