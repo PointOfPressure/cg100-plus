@@ -352,8 +352,8 @@ static void draw_setup(void)
         uint16_t fg = on ? OS_WHITE : OS_BLACK;
         if(on) lit(y, at_right(377));
         lang_last = true;
-        if(r->label[0] == 'D' && !r->label[1]) put(18, y, OSF_MATH, fg, LANG_ID(2622, "D"));
-        else os_text_raw(FR_X + 18, FR_Y + y, OSF_MATH, fg, r->label);     /* (Dutch: SI stays SI, as on the OS) */
+        if(r->kind != R_DATE && !strcmp(r->label, "SI")) os_text_raw(FR_X + 18, FR_Y + y, OSF_MATH, fg, r->label);     /* (Dutch: it stays SI, as on the OS) */
+        else put(18, y, OSF_MATH, fg, r->label[1] ? r->label : r->label[0] == 'D' ? LANG_ID(2622, "D") : r->label);
         lang_last = false;
         put(eq, y, OSF_MATH, fg, "=");
         if(i == typing) conic_edit_draw(eq + 18, y);
