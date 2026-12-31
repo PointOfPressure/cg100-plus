@@ -27,7 +27,7 @@ static fv_look_t const dim_look = {
     "Mass M, length L and time T: what a formula's letters are made of.",
     "Checks that a formula can be right, or finds the powers in one such as T=k m^a L^b g^c.",
     "Show that v" SQ "=u" SQ "+2as is dimensionally consistent.",
-    LOOK_ROWS(dim_r)
+    LOOK_ROWS(dim_r), .speaks = true
 };
 
 //--- Collisions ---------------------------------------------------------------------------
@@ -307,7 +307,7 @@ static fv_look_t const we_look = {
     "An object that speeds up or slows down over a distance.",
     "The work done on it is the change in its kinetic and potential energy. No time and no acceleration needed.",
     "A 5 kg box slides 4 m down a rough slope of 30" DEG " from rest. " MU "=0.2. Find its speed.",
-    LOOK(we_r, we_a), .pick = WE_WAY, .draw = we_d
+    LOOK(we_r, we_a), .pick = WE_WAY, .draw = we_d, .speaks = true
 };
 
 enum { BK_A, BK_T, BK_Q, BK_B, BK_U, BK_V, BK_S, BK_WAY, BK_G };
@@ -482,7 +482,7 @@ static fv_look_t const vc_look = {
     "Something that goes round in a circle that stands upright.",
     "On a string, a rod, a wire, or inside or on top of a sphere. Energy gives the speed, F=ma towards the centre the force.",
     "A ball on a 0.8 m string is hit at 7 m/s at the lowest point. Does it go right round?",
-    LOOK(vc_r, vc_a), .pick = VC_FROM, .draw = vc_d
+    LOOK(vc_r, vc_a), .pick = VC_FROM, .draw = vc_d, .speaks = true
 };
 
 //--- Centre of mass, toppling -------------------------------------------------------------
@@ -807,7 +807,7 @@ static fv_look_t const trj_look = {
     "The path of something thrown, as an equation in x and y.",
     "Finds the angles that hit a point, what can be reached, and the least speed for it.",
     "A ball is thrown at 25 m/s. At which angles does it hit a point 30 m away and 10 m up?",
-    LOOK(trj_r, trj_a), .draw = trj_d
+    LOOK(trj_r, trj_a), .draw = trj_d, .speaks = true
 };
 
 static fv_row_t const air_r[] = {
@@ -989,7 +989,7 @@ static fv_look_t const vf_look = {
     "A force or a resistance that changes with the speed, the place or the time.",
     "Writes F=ma as a differential equation and solves it: v dv/dx for a distance, dv/dt for a time.",
     "A 2 kg ball falls from rest with resistance 0.1v" SQ ". How far has it fallen at 5 m/s?",
-    LOOK(vf_r, vf_a)
+    LOOK(vf_r, vf_a), .speaks = true
 };
 static fv_row_t const say_r[] = { { 0, 0, "About", "", "What the question asks you to explain or improve" } };
 static fv_look_t const say_look = {
@@ -1033,6 +1033,6 @@ fv_look_t const *xl_flook(int t)
 }
 void xl_fdraw(int t, fp_t const *p)
 {
-    LATE(furth);
+    LATE(flook);
     xl_flook(t)->draw(p);
 }

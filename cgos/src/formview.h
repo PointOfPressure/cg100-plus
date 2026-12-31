@@ -54,7 +54,7 @@ typedef struct fv_look {
     uint8_t const *map;                 /* a drawing made for another form: which row of this one is each of its rows; FP_NONE: none; FP_IS(k): a choice, always its k-th */
     uint8_t nmap;
     void (*draw)(fp_t const *p);        /* NULL: there is nothing to draw, the rows have the whole width */
-    bool needs;                         /* empty it never has an answer: it isn't even tried (it took a third of a second as the form opened: the parts the engine loads) */
+    bool speaks;                        /* it has something to say with nothing typed, as how to sketch a graph. The others aren't even tried then (it took a third of a second as the form opened: the parts the engine loads) */
 } fv_look_t;
 
 enum { FV_OK, FV_MISSING, FV_WRONG };   /* solved; something isn't given yet; what is given can't be */

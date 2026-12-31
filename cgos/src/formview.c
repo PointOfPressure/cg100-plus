@@ -390,7 +390,10 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
         if(r->put && with) can[ncan++] = (uint8_t)i;
         if(!under(r) && nempty < 9) empty[nempty++] = (uint8_t)i;
     }
-    int state = !typed && values && k->needs ? FV_MISSING : f->solve(put, &found, why, sizeof why, &field);
+#ifndef __sh__
+    if(!typed && values && !k->speaks && getenv("SIM_TRYEMPTY")) fprintf(stderr, "EMPTY %d\n", f->solve(put, &found, why, sizeof why, &field) != FV_OK);     /* (.speaks is missing: v210formlooktest.py) */
+#endif
+    int state = !typed && values && !k->speaks ? FV_MISSING : f->solve(put, &found, why, sizeof why, &field);
     if(stop(now)) return false;
     if(!typed && values && state != FV_OK) state = FV_MISSING;       /* (OK: it has something to say to an empty form, as how to sketch a graph) */
     uint32_t const either = field == -4 ? found : 0;

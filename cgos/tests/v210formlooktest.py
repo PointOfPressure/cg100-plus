@@ -148,6 +148,10 @@ def tools():
     for j, (rc, t) in zip(jobs, par(lambda j: forms([('open', j[0], j[1], 0), ('fill', 1), ('show', j[0], j[1], walk)], SIM_BOARD=j[2]), jobs)):
         check('tools: %d/%d board %s' % j, rc == 0, (rc, t[-200:]))
     mine = [(1, n) for n in MOVED] + [(2, n) for n in FORMULA]
+    # with nothing typed only a form that says so (.speaks) is tried: no other would have had an answer
+    for more in ({'SIM_BOARD': 0}, {'SIM_BOARD': 1}, {'SIM_SUBJ': 'gcse=aqa'}):
+        for j, (rc, t) in zip(mine, par(lambda j: forms([('open', j[0], j[1], 1), ('show', j[0], j[1], 'DOWN')], SIM_TRYEMPTY=1, **more), mine)):
+            check('empty: %d/%d %s has nothing to say' % (*j, more), rc == 0 and 'EMPTY 0' not in t, (rc, t[-200:]))
     for j, (rc, t) in zip(mine, par(lambda j: shown(j[0], j[1], {}, 'TOOLS DOWN EXE'), mine)):
         after = t.split('KEY EXE')[-1]
         what = re.search(r'(?m)^LOOK\t[^\t]*\t(\S+ \S+)', t)
