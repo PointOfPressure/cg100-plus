@@ -269,7 +269,7 @@ RECENT = '2 HOME 3 HOME 4 HOME 7 HOME HOME'
 # (what, keys to it, how many of its rows, there, back, what else)
 LISTS = [('Equation', '2', 2, 'DOWN', 'UP', dict(end=192)), ('Distribution', '3', 2, 'DOWN', 'UP', dict(end=192)), ('Database', 'SQRT', 2, 'DOWN', 'UP', {}), ('System', 'TAN', 6, 'DOWN', 'UP', {}),
          ('Display Settings', DISP, 6, 'DOWN', 'UP', {}), ('SETTINGS', '1 SETTINGS', 4, 'DOWN', 'UP', {}), ('CATALOG', '1 CATALOG', 4, 'DOWN', 'UP', {}), ('TOOLS', '1 1 PLUS 2 EXE TOOLS', 4, 'DOWN', 'UP', {}),
-         ('Physics', 'SQRT UP OK', 4, 'DOWN', 'UP', {}), ('HOME\'s Recent', RECENT, 3, 'DOWN', 'UP', {}), ('Financial\'s cards', 'EXP', 2, 'RIGHT', 'LEFT', dict(end=172, edge=True)),
+         ('Physics', 'SQRT UP OK', 4, 'DOWN', 'UP', {}), ('HOME\'s Recent', RECENT, 3, 'DOWN', 'UP', {}), ('Financial', 'EXP', 2, 'DOWN', 'UP', dict(end=192)),
          # (V200MENUNUM: the same with Menu Numbers on)
          ('Equation, numbers', '2', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1')), ('Database, numbers', 'SQRT', 2, 'DOWN', 'UP', dict(SIM_MENUNUM='1')),
          ('Physics, numbers', 'SQRT UP OK', 4, 'DOWN', 'UP', dict(SIM_MENUNUM='1')), ('Conic Graphs, numbers', '8', 2, 'DOWN', 'UP', dict(end=192, SIM_MENUNUM='1'))]

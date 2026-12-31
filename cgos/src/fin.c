@@ -23,7 +23,7 @@
 #include "fin.h"
 #include "country.h"
 #include "fin_art.h"
-#include "cards.h"
+#include "formview.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -126,8 +126,6 @@ static int cells(char const *s)
     return m;
 }
 
-static void c_list_draw(void), c_draw(void), c_run(void);      /* fin_cards.inc: with the + on */
-
 //--- the status bar -------------------------------------------------------------------------
 
 /* the settings' marks, 32 x 12, from the OS: ->End, Bgn->, Annu, Semi, 365, 360 */
@@ -179,6 +177,10 @@ static void status(void)
     if(mode == FM_CMPD || mode == FM_AMT) mark(274, set_v[SI_PAYMENT] ? MK_END : MK_BGN);
 }
 
+static bool amount(double v, bool small, char *t);
+static void draw_setup(void);
+#include "fin_words.inc"
+
 //--- the Financial tab ----------------------------------------------------------------------
 
 static void lit(int y, int x1)
@@ -196,7 +198,6 @@ static void thumb(int y0, int y1)
 
 static void draw_list(void)
 {
-    if(os_extras) { c_list_draw(); return; }
     if(lmode < ltop) ltop = lmode;
     if(lmode > ltop + 5) ltop = lmode - 5;
     os_clear();
@@ -204,7 +205,9 @@ static void draw_list(void)
     put(0, 24, OSF_MATH, BLUE, "Financial");
     for(int k = ltop, y = 48; k < FM_MODES && page_row(y, 24, 48, TO_TABS); k++, y += 24, page_row_end()) {
         if(k == lmode) lit(y, at_right(377));
-        put(18, y, OSF_MATH, k == lmode ? OS_WHITE : OS_BLACK, modes[k].title);
+        menu_number(y, 24, k, k == lmode);
+        put(MENU_X, y, OSF_MATH, k == lmode ? OS_WHITE : OS_BLACK, modes[k].title);
+        if(os_extras && w_list[k]) w_grey(MENU_X + os_text_width(OSF_MATH, modes[k].title), at_right(370), y, k == lmode, TR(w_list[k]));
     }
     thumb(48 + 144 * ltop / FM_MODES, 47 + 144 * (ltop + 6) / FM_MODES);
     conic_tabs2(0, "Financial", "Setup");
@@ -215,13 +218,19 @@ static void list_tab(void)
     while(!go_home && !tab) {
         draw_list();
         dupdate();
-        int k = key_wait();
+        int k = key_wait(), n_ = menu_num_key(k, FM_MODES);
+        if(n_ >= 0) { lmode = n_; os_key_last = k = K_EXE; }           /* (Menu Numbers: as EXE there, its animation too) */
         if(k == K_HOME || (k == K_BACK && os_from_search)) go_home = true;
         else if(k == K_UP) lmode = list_step(k, lmode, FM_MODES);
         else if(k == K_DOWN) lmode = list_step(k, lmode, FM_MODES);
         else if(k == K_PGUP) { lmode = lmode > 5 ? lmode - 5 : 0; page_on(k, lmode, FM_MODES); }      /* V200HOLD */
         else if(k == K_PGDOWN) { lmode = lmode < FM_MODES - 6 ? lmode + 5 : FM_MODES - 1; page_on(k, lmode, FM_MODES); }
-        else if(k == K_OK || k == K_EXE || k == K_NEXTTAB) { mode = lmode; tab = 1; srow = -2; stop_ = 0; }
+        else if(k == K_OK || k == K_EXE || k == K_NEXTTAB) { mode = lmode; tab = 1; srow = -2; stop_ = 0; w_typed = 0; }
+        else if(k == K_TOOLS && os_extras) {
+            popitem_t const it = { "What Is This?", NULL, 0 };
+            if(popup_list("Tools", &it, 1, 0, draw_list) < 0) go_home |= popup_exit_key == K_HOME;
+            else if(w_about(lmode, draw_list)) { mode = lmode; tab = 1; srow = -2; stop_ = 0; w_typed = 0; }
+        }
         else if(k == K_SETTINGS) {
             int n;
             uint8_t const *it = settings_items(SA_FIN, &n);
@@ -330,7 +339,6 @@ static void value(frow_t const *r, int x, int y, uint16_t fg, bool on)
 
 static void draw_setup(void)
 {
-    if(os_extras) { c_draw(); return; }
     static uint8_t const chev[10] = { 0xc0, 0xe0, 0x70, 0x38, 0x1c, 0x1c, 0x38, 0x70, 0xe0, 0xc0 };
     fmode_t const *m = &modes[mode];
     int n = m->nrow, at = typing >= 0 ? typing : srow;
@@ -357,11 +365,12 @@ static void draw_setup(void)
         uint16_t fg = on ? OS_WHITE : OS_BLACK;
         if(on) lit(y, at_right(377));
         lang_last = true;
-        put(18, y, OSF_MATH, fg, r->label[1] ? r->label : r->label[0] == 'D' ? LANG_ID(2622, "D") : r->label);
+        if(r->kind != R_DATE && !strcmp(r->label, "SI")) os_text_raw(FR_X + 18, FR_Y + y, OSF_MATH, fg, r->label);     /* (Dutch: it stays SI, as on the OS) */
+        else put(18, y, OSF_MATH, fg, r->label[1] ? r->label : r->label[0] == 'D' ? LANG_ID(2622, "D") : r->label);
         lang_last = false;
         put(eq, y, OSF_MATH, fg, "=");
         if(i == typing) conic_edit_draw(eq + 18, y);
-        else value(r, eq + 18, y, fg, on);
+        else { value(r, eq + 18, y, fg, on); if(os_extras) w_beside(i, eq + 18, y, on); }
         if(on && r->kind == R_NUM) conic_mask(CM_PENCIL, at_right(362) - 362, y - 72, OS_WHITE);
         if(on && (r->kind == R_DATE || r->kind == R_LIST))
             for(int q = 0; q < 10; q++) for(int w = 0; w < 6; w++) if(chev[q] >> (7 - w) & 1) px(at_right(366) + w, y + 7 + q, OS_WHITE);
@@ -386,7 +395,7 @@ static void edit_row(int first)
     conic_dead = !os_extras;
     conic_check = check;
     bool ok = conic_edit(v, first, draw_setup);
-    if(ok) done = -1;
+    if(ok) { done = -1; w_typed |= 1u << srow; }
     conic_dead = false;
     conic_check = NULL;
     typing = -1;
@@ -431,9 +440,8 @@ static bool solve(void)
     return ok;
 }
 
-static bool scale(void);
 static int trow, tcol, ttop;            /* the Table tab's lit cell, the first year in view */
-static void mode_to(int m) { mode = m; stop_ = 0; }
+static void mode_to(int m) { mode = m; stop_ = 0; w_typed = 0; }
 
 static int pick_mode(char const *title)
 {
@@ -471,7 +479,7 @@ static void show_work(void)
     }
     fin_work(m->title, s, mode, item[mode]);
 }
-static popitem_t tool[5];
+static popitem_t tool[9];
 static int ntool;
 static void tools(void)
 {
@@ -488,7 +496,15 @@ static void tools(void)
         tool[ntool++] = (popitem_t){ "Graph Color", NULL, POP_CHEVRON };
         /* CG100+: the method, when the answer shown is worked out from the values shown */
         bool work = os_extras && done == mode && fin_can_work(mode, item[mode]);
-        if(work) tool[ntool++] = (popitem_t){ "Show Working", NULL, 0 };
+        int const ours = ntool;
+        uint8_t act[5];
+        if(work) { act[ntool - ours] = 0; tool[ntool++] = (popitem_t){ "Show Working", NULL, 0 }; }
+        if(os_extras && done == mode) { act[ntool - ours] = 1; tool[ntool++] = (popitem_t){ "Answer in Words", NULL, 0 }; }
+        if(os_extras && done == mode && w_savings()) { act[ntool - ours] = 2; tool[ntool++] = (popitem_t){ "Year by Year", NULL, 0 }; }
+        if(os_extras) {
+            act[ntool - ours] = 3; tool[ntool++] = (popitem_t){ "Input Descriptions", NULL, 0 };
+            act[ntool - ours] = 4; tool[ntool++] = (popitem_t){ "What Is This?", NULL, 0 };
+        }
         popup_art = tools_art;
         s = popup_list("Tools", tool, ntool, s, draw_setup);
         popup_art = NULL;
@@ -509,7 +525,15 @@ static void tools(void)
             if(c < 0) go_home |= popup_exit_key == K_HOME;
             else colour = (uint8_t)c;
         }
-        else if(work && s == ntool - 1) { show_work(); return; }
+        else if(s >= ours) {
+            int const a = act[s - ours];
+            if(a == 0) show_work();
+            else if(a == 1) w_answer();
+            else if(a == 2) { w_bar = 99; tab = T_YEARS; }
+            else if(a == 3) w_describe();
+            else w_about(mode, draw_setup);
+            return;
+        }
         else {
             fbond_t b;
             take_settings();
@@ -553,7 +577,7 @@ static void setup_tab(void)
         else if(k == K_BACK && door && os_from_search) go_home = true;
         else if(k == K_BACK || k == K_PREVTAB) { tab = 0; door = false; }
         else if(k == K_NEXTTAB) {
-            if(has_graph(mode) && !(mode == FM_DEPR && item[mode] == 4) && solve() && scale()) { tab = mode == FM_DEPR ? 2 : 3; trow = tcol = ttop = 0; }
+            if(has_graph(mode) && !(mode == FM_DEPR && item[mode] == 4) && w_ready() && solve() && scale()) { tab = mode == FM_DEPR ? 2 : 3; trow = tcol = ttop = 0; }
         }
         else if(k == K_TOOLS) tools();
         else if(k == K_SETTINGS) {
@@ -571,9 +595,10 @@ static void setup_tab(void)
             uint8_t *i = &item[mode];
             if(k == K_LEFT) *i = (uint8_t)((*i + m->nitem - 1) % m->nitem);
             else if(k == K_RIGHT) *i = (uint8_t)((*i + 1) % m->nitem);
-            else if(ok && solve()) srow = m->item[*i].row;
+            else if(ok && w_ready() && solve()) srow = m->item[*i].row;
         }
         else if(kind == R_NUM && (ok || k == K_RIGHT)) edit_row(-1);
+        else if(k == K_LEFT && kind == R_NUM && w_turn()) {}
         else if(kind == R_DATE && (ok || k == K_RIGHT)) edit_date();
         else if(kind == R_LIST && (ok || k == K_RIGHT)) {
             int l = cash_list;
@@ -694,7 +719,7 @@ static void table_tab(void)
         dupdate();
         int k = key_wait(), n = fin_dep_rows(), at = trow * 3 + tcol;
         if(k == K_HOME) go_home = true;
-        else if(k == K_BACK || k == K_PREVTAB) tab = os_extras ? 4 : 1;
+        else if(k == K_BACK || k == K_PREVTAB) tab = 1;
         else if(k == K_NEXTTAB || k == K_OK || k == K_EXE) tab = 3;
         else if(k == K_UP) trow = list_step(k, trow, n);
         else if(k == K_DOWN) trow = list_step(k, trow, n);
@@ -906,7 +931,7 @@ static void draw_graph(void)
         box(0, PB + 1, FR_W - 1, FR_H - 1, OS_WHITE);
     }
     else if(full) gt_full_marks();
-    else tabs3(mode == FM_DEPR ? "Table" : os_extras ? "Answer" : "Setup", "Graph");
+    else tabs3(mode == FM_DEPR ? "Table" : "Setup", "Graph");
 }
 
 static void graph_tab(void)
@@ -929,7 +954,7 @@ static void graph_tab(void)
         /* (measured: every key with nothing to do here takes the tab bar away; PAGE UP brings it back) */
         else if(k == K_SHIFT || k == K_ALPHA) keypad_type(&(cursor_t){ NULL, 0 }, k);
         else if(keypad_mod() == 1) { keypad_mod_clear(); full = true; }          /* (SHIFT and a key) */
-        else if(k == K_BACK || k == K_PREVTAB) { tab = mode == FM_DEPR ? 2 : os_extras ? 4 : 1; full = false; }
+        else if(k == K_BACK || k == K_PREVTAB) { tab = mode == FM_DEPR ? 2 : 1; full = false; }
         else if(k == K_PGUP) full = false;
         else if(k == K_TOOLS) {
             if(popup_list("Tools", it, 1, 0, draw_graph) == 0) trace = 0;
@@ -938,8 +963,6 @@ static void graph_tab(void)
         else if(k != K_NEXTTAB) full = true;
     }
 }
-
-#include "fin_cards.inc"
 
 //--- the record and the app -----------------------------------------------------------------
 
@@ -981,12 +1004,13 @@ os_next_t fin_main(void)
 {
     static bool inited;
     key_wait_release();
-    if(!inited) { inited = true; srow = -2; if(os_extras) item[FM_CMPD] = 4; fn_unpack(); }      /* (cards: the end amount, till another is chosen) */
+    if(!inited) { inited = true; srow = -2; fn_unpack(); }
     vars_app_hook(fn_pack);
     door = preset >= 0;
     if(door) { tab = 1; mode = lmode = preset; srow = -2; stop_ = 0; }
     preset = -1;
-    if(!os_extras && tab > 3) tab = 1;      /* (the + was put off on one of the cards) */
+    if(tab == T_YEARS) tab = 1;
+    w_typed = 0;
     done = -1;
     go_home = false;
     if(!conic_open()) { popup_message("Memory ERROR", NULL, NULL); return GO_HOME; }
@@ -994,7 +1018,7 @@ os_next_t fin_main(void)
     popup_whole_frame = true;
     popup_bar_short = true;                 /* (measured: every list of the app) */
     while(!go_home) {
-        if(os_extras && tab != 2 && tab != 3) c_run();
+        if(tab == T_YEARS) w_years_tab();
         else if(tab == 0) list_tab();
         else if(tab == 1) setup_tab();
         else if(tab == 2) table_tab();

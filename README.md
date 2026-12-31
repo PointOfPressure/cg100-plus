@@ -146,7 +146,7 @@ Copy those files to the top folder of the calculator in USB Flash mode. Add-ins 
 
 - [PointOfPressure](https://github.com/PointOfPressure) makes and maintains it.
 - [Criftal](https://github.com/Criftal): Edexcel, GCSE Maths, Biology, Chemistry, Physics, and statistics checked against real papers.
-- [Kin1009](https://github.com/Kin1009): the MicroPython 1.29 port, Memory's file tools, work on Geometry and Financial, pictures in the question list, long whole numbers, and themes.
+- [Kin1009](https://github.com/Kin1009): the MicroPython 1.29 port, Memory's file tools, numbers on the menus, pictures in the question list, long whole numbers, and themes.
 - [bash-zip](https://github.com/bash-zip): a fix to the simulator.
 - Thanks to OverheatedSyrup for support and early testing, and to hexfalk for support.
 - [gint](https://git.planet-casio.com/Lephenixnoir/gint) and the [fxSDK](https://git.planet-casio.com/Lephenixnoir/fxsdk) by Lephenixnoir, with the fx-CG100 port of gint from [cgdoom-cg100](https://github.com/cheparukhin/cgdoom-cg100) by Sasha Cheparukhin.

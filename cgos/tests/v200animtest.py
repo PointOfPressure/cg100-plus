@@ -221,17 +221,17 @@ if want('menus'):
         return r.rc, [(i, x[:2]) for i, x in enumerate(s) if x[0] == 'sel' and x[1]], sum(x[0] == 'scroll' for x in s)
     R4 = par(odd, LISTS)
     check('%d lists, down and up: rows glide or scroll, nothing goes sideways' % len(LISTS), all(rc == 0 and not o and n >= 4 for rc, o, n in R4), list(zip(LISTS, R4)))
-    # Financial's cards and a calculation's rows, Geometry's: the lit card glides, the rows scroll and the bar of keys stays
-    def cards(j):
+    # Financial's list and rows, Geometry's lists (V210UNCARD: CASIO's own again): the lit row glides, the rows scroll and the tabs stay
+    def rows(j):
         k, n, want = j
         r = run(k, 1, shots=True)
         end = [px(r.shots[i])[3 * 396 * 206:] for i in r.pics[-1]]
         return r.rc, [x[0][0] if x else '' for x in r.steps[-n:]], len(set(end[1:])) if want[-1] == 'scroll' else 1
-    J = [('EXP RIGHT RIGHT RIGHT DOWN LEFT UP', 6, ['sel', 'sel', '', 'sel', '', 'sel']), ('EXP 2' + ' DOWN' * 5, 5, ['sel'] * 4 + ['scroll']),
-         ('EXP 2' + ' DOWN' * 6 + ' UP' * 5, 5, ['sel'] * 4 + ['scroll']), ('EXP 7 EXE RIGHT RIGHT LEFT', 3, ['sel'] * 3), ('COMMA RIGHT LEFT', 2, ['sel'] * 2),
-         ('COMMA TOOLS RIGHT DOWN', 2, ['sel'] * 2)]
-    RC = par(cards, J)
-    check('the lit card glides as HOME\'s tile does, a long calculation scrolls over its bar', all(rc == 0 and s == j[2] and b == 1 for j, (rc, s, b) in zip(J, RC)), list(zip([j[0] for j in J], RC)))
+    J = [('EXP DOWN DOWN DOWN UP UP DOWN', 6, ['sel'] * 6), ('EXP' + ' DOWN' * 6, 6, ['sel'] * 5 + ['scroll']),
+         ('EXP' + ' DOWN' * 7 + ' UP' * 6, 6, ['sel'] * 5 + ['scroll']), ('EXP DOWN OK DOWN DOWN DOWN DOWN DOWN', 5, ['sel'] * 5), ('COMMA TOOLS DOWN UP', 2, ['sel'] * 2),
+         ('COMMA TOOLS 1 DOWN DOWN', 2, ['sel'] * 2)]
+    RC = par(rows, J)
+    check('the lit row glides in Financial and Geometry\'s lists, a long list scrolls over its tabs', all(rc == 0 and s == j[2] and b == 1 for j, (rc, s, b) in zip(J, RC)), list(zip([j[0] for j in J], RC)))
     def line(k):
         """the line under a list's title is there in every step of a scroll"""
         r = run(k, 1, shots=True, SIM_ANIMMS='10')

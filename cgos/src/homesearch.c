@@ -93,14 +93,14 @@ hs_row_t const hs_rows[] = {
     /* V110FIN: Financial's calculations (GCSE's compound interest and depreciation too), after every other row */
     { "Compound Interest  Financial", "savings investment invest invested loan mortgage repayment annuity growth decay", HS_FIN, 0, 1, 0 },
     { "Simple Interest  Financial", "savings investment invest invested loan", HS_FIN, 0, 0, 0 },
-    /* (CRITDATAFIX: named as their cards are; Casio's names find them too) */
-    { "Loan Payments  Financial", "amortization amortisation loan mortgage repayment balance", HS_FIN, 0, 3, 0 },
-    { "Convert Rates  Financial", "convert conversion apr aer effective interest", HS_FIN, HSF_KEYS, 4, 0 },
-    { "Cost and Profit  Financial", "cost price sell selling profit margin", HS_FIN, 0, 5, 0 },
+    /* (CRITDATAFIX: plain names; CASIO's stand beside them, small, and find them too) */
+    { "Loan Payments  Amortization", "amortization amortisation loan mortgage repayment balance", HS_FIN, 0, 3, 0 },
+    { "Convert Rates  Conversion", "convert conversion apr aer effective interest", HS_FIN, HSF_KEYS, 4, 0 },
+    { "Cost and Profit  Cost/Sell/Margin", "cost price sell selling profit margin", HS_FIN, 0, 5, 0 },
     { "Depreciation  Financial", "depreciate depreciates", HS_FIN, 0, 7, 0 },
-    { "Days and Dates  Financial", "days between dates date calendar calculation", HS_FIN, 0, 6, 0 },
+    { "Days and Dates  Days Calculation", "days between dates date calendar calculation", HS_FIN, 0, 6, 0 },
     { "Cash Flow  Financial", "npv irr net present value payback investment", HS_FIN, 0, 2, 0 },
-    { "Bonds  Financial", "bond yield coupon calculation", HS_FIN, 0, 8, 0 },
+    { "Bonds  Bond Calculation", "bond yield coupon calculation", HS_FIN, 0, 8, 0 },
 
     /* catalog.c's topic rows that open their screen from HOME (they say where it is from Calculate) */
     { "Normal  Distribution", "", HS_DIST, HSF_OVERRIDE, D_NORMAL, 0 },

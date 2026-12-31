@@ -371,10 +371,8 @@
 %d rows: %d digits, not %d	%d rijen: %d cijfers, niet %d
 %d runs: a value and how many times it comes in a row (also written %s)	%d reeksen: een waarde en hoe vaak achter elkaar (ook geschreven als %s)
 %d runs: how many times it comes in a row, then the value	%d reeksen: hoe vaak achter elkaar, dan de waarde
-%d selected	%d geselecteerd
 %d significant figure	%d significant cijfer
 %d significant figures	%d significante cijfers
-%d to %d (0: till AC)	%d tot %d (0: tot AC)
 %d vertices have odd degree (%s): Eulerian needs 0, semi-Eulerian exactly 2	%d knopen hebben oneven graad (%s): euleriaans vraagt 0, semi-euleriaans precies 2
 %d vertices, %d edges, %s	%d knopen, %d kanten, %s
 %d ways to pair them, all tried	%d manieren om te koppelen, alle geprobeerd
@@ -778,7 +776,6 @@
 %s: packs needed	%s: benodigde pakken
 %s: price	%s: prijs
 %s: price each	%s: prijs per stuk
-%s: put the %s point	%s: zet het punt %s
 %s: reflection, line through %s	%s: spiegeling, lijn door %s
 %s: reflection, line through %s and %s	%s: spiegeling, lijn door %s en %s
 %s: reflection, middles of %s and %s	%s: spiegeling, middens van %s en %s
@@ -2039,7 +2036,6 @@
 > 0, so a minimum	> 0, dus een minimum
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x|: SHIFT CATALOG, dan de lijst
 >1, not possible	>1, niet mogelijk
-? Find this	? Dit vinden
 A 0.2 kg ball on a 0.8 m string is hit at 7 m/s at the lowest point. Find the tension at the top	Een bal van 0.2 kg aan een koord van 0.8 m krijgt 7 m/s in het laagste punt. Bereken de spankracht in de top
 A 0.4 kg ball at 6 m/s is hit back at 10 m/s. Find the impulse	Een bal van 0.4 kg met 6 m/s wordt teruggeslagen met 10 m/s. Bereken de stoot
 A 0.5 kg ball goes round a circle of radius 0.8 m twice a second. Find the force	Een bal van 0.5 kg gaat twee keer per seconde rond in een cirkel met straal 0.8 m. Bereken de kracht
@@ -3727,7 +3723,6 @@ Add n terms: n	Aantal termen n
 Add or take away the distances	Tel de afstanden op of trek ze af
 Add r(2π-θ) for each circle: %s	Tel r(2π-θ) van elke cirkel op: %s
 Add rθ for each circle: %s	Tel rθ van elke cirkel op: %s
-Add text	Tekst toevoegen
 Add the next term, r=k+1	Tel de volgende term op, r=k+1
 Add the regions in each circle	Tel de gebieden in elke cirkel op
 Add the start's height	Tel de beginhoogte erbij
@@ -3896,7 +3891,6 @@ All three parts are divided by the same positive number, so their order stays th
 All three sides different lengths	Alle drie de zijden verschillend
 All three sides the same length	Alle drie de zijden even lang
 All three were counted	Alle drie zijn geteld
-All tools	Alle gereedschappen
 All turned the same way, so that the most fit	Alle op dezelfde manier gedraaid, zodat de meeste passen
 All variables ≥ 0	Alle variabelen ≥ 0
 All volumes at the same temperature and pressure, the water a liquid	Alle volumes bij dezelfde temperatuur en druk, het water vloeibaar
@@ -5014,7 +5008,7 @@ Bond Enthalpies (list)	Bindingsenthalpie
 Bond enthalpies are positive	Bindingsenthalpieën zijn positief
 Bond enthalpy	Bindingsenthalpie
 Bonds	Obligaties
-Bonds  Financial	Obligaties  Financieel
+Bonds  Bond Calculation	Obligaties  Obligatieberek.
 Boolean Algebra	Booleaanse algebra
 Born-Haber Cycle	Born-Haberkringloop
 Born-Haber Cycle (list)	Born-Haber
@@ -5366,7 +5360,6 @@ Cartesian: its equation in x and y	Cartesisch: de vergelijking in x en y
 Cartesian: sec²=1+tan²	Cartesisch: sec²=1+tan²
 Case	Geval
 Case %d: %s	Geval %d: %s
-Cash flow	Kasstroom
 Casio's apps look and work as Casio's	Casio's apps blijven zoals ze waren
 Casio's calculator, plus tools for	De Casio-rekenmachine, met hulp voor
 Casio's keys and menus work as always	Casio's toetsen en menu's blijven gelijk
@@ -5690,7 +5683,6 @@ Clear Atom economy ([DEL])	Wis Atoomeconomie ([DEL])
 Clear Energy released, or a mass	Wis Vrijgekomen energie, of een massa
 Clear Rate ([DEL])	Wis Snelheid ([DEL])
 Clear Volume added, then TOOLS: Graph	Wis Toegevoegd volume, dan TOOLS: Grafiek
-Clear all	Alles wissen
 Clear it to pick two from set 1	Wis die om er twee uit reeks 1 te trekken
 Clear the alphas and betas, or A and Z at the end	Wis de alfa's en bèta's, of A en Z aan het eind
 Clear the fraction	Werk de breuk weg
@@ -5998,13 +5990,12 @@ Convergent (to %s)	Convergent (naar %s)
 Converges: only the value with -1<r<1	Convergeert: alleen de waarde met -1<r<1
 Convert PDFs on a PC with Casio Unlocked	Zet pdf's op een pc om met Casio Unlocked
 Convert Rates	Rentes omrekenen
-Convert Rates  Financial	Rentes omrekenen  Financieel
+Convert Rates  Conversion	Rentes omrekenen  Omzetting
 Convert Units	Eenheden omrekenen
 Convert Units (list)	Eenheden omrekenen
 Convert a Number	Een getal omrekenen
 Convert a Unit	Een eenheid omrekenen
 Convert a Unit (list)	Eenheden
-Convert rates	Rente omrekenen
 Convert to	Omrekenen naar
 Convert to in the list makes 5[km] ∞ [m]. Metres and seconds can't be added: it says so	Omrekenen naar in de lijst maakt 5[km] ∞ [m]. Meters en seconden kun je niet optellen: dat staat er dan
 Convert to ∞	Omrekenen naar ∞
@@ -6056,9 +6047,8 @@ Cosine rule: the side %s	Cosinusregel: de zijde %s
 Cosines	Cosinussen
 Cost	Kosten
 Cost and Profit	Kosten en winst
-Cost and Profit  Financial	Kosten en winst  Financieel
+Cost and Profit  Cost/Sell/Margin	Kosten en winst  Kost/verkoop/marge
 Cost and number\tcost of one more	Kosten en aantal\tkosten van één meer
-Cost and profit	Kosten en winst
 Cost and time\tcost of each hour	Kosten en tijd\tkosten van elk uur
 Cost of each	Prijs per stuk
 Cost of each: to make one	Kosten per stuk: om er één te maken
@@ -6284,8 +6274,7 @@ Daughters who carry it	Dochters die drager zijn
 Daughters with it	Dochters ermee
 Daughters: %s	Dochters: %s
 Days and Dates	Dagen en datums
-Days and Dates  Financial	Dagen en datums  Financieel
-Days and dates	Dagen en datums
+Days and Dates  Days Calculation	Dagen en datums  Dagenberekening
 Days between	Dagen ertussen
 Days between dates, or a date later	Dagen tussen datums, of een latere datum
 Days to count	Te tellen dagen
@@ -6331,7 +6320,6 @@ Delete Row	Rij verwijderen
 Delete Theme?	Thema verwijderen?
 Delete a graph there first	Verwijder daar eerst een grafiek
 Delete all of it	Alles verwijderen
-Delete file	Bestand verwijderen
 Delete this add-in?	Deze add-in verwijderen?
 Delivered=(sent-lost)×each efficiency	Geleverd=(verzonden-verlies)×elk rendement
 Demand	Vraag
@@ -7956,7 +7944,6 @@ Find the letters	Zoek de letters
 Find the mean	Gemiddelde vinden
 Find the unknowns	Vind de onbekenden
 Find them	Vinden
-Find this	Dit vinden
 Find uₙ for n	Vind uₙ voor n
 Find what the question says really changes. Its number in the model must not be constant: put a function of t in its place	Zoek wat volgens de vraag echt verandert. Het getal ervan in het model mag niet constant zijn: zet er een functie van t voor in de plaats
 Find where	Vind waar
@@ -8990,7 +8977,6 @@ HCF: the lowest power of each prime that is in all: %s	GGD: de laagste macht van
 HCF=1 unless %s \xe6\xb2 %s	ggd=1 tenzij %s \xe6\xb2 %s
 HTTP 80, HTTPS 443: web pages. FTP 20, 21: files. SSH 22: remote login. SMTP 25: sends email. POP3 110, IMAP 143: fetch email from the server	HTTP 80, HTTPS 443: webpagina's. FTP 20, 21: bestanden. SSH 22: inloggen op afstand. SMTP 25: verstuurt e-mail. POP3 110, IMAP 143: halen e-mail van de server
 Half ab sin C	Halve ab sin C
-Half angle	Halve hoek
 Half its width	De helft van de breedte
 Half of %s is %s: %s	De helft van %s is %s: %s
 Half of %s is %s: (%s)④2②-%s④2②%s	De helft van %s is %s: (%s)④2②-%s④2②%s
@@ -9696,7 +9682,6 @@ Intercept c	Snijpunt c
 Intercept on y	Snijpunt met y-as
 Intercept=%s y₁-gradient×%sx₁=%s	Snijpunt=%s y₁-rc×%sx₁=%s
 Interest	Rente
-Interest added	Rente bijgeschreven
 Interest in 1 year=①%s②%s②=%s	Rente in 1 jaar=①%s②%s②=%s
 Interest in 1 year=①%s②100②×%s=%s	Rente in 1 jaar=①%s②100②×%s=%s
 Interest in it	Rentedeel
@@ -10841,7 +10826,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Last op de staaf: 2 voo
 Load: a number of M, e.g. 2 for 2M	Last: een aantal M, bijv. 2 voor 2M
 Loads: objects on the beam\n(empty: none)	Lasten: voorwerpen op de balk\n(leeg: geen)
 Loan Payments	Leningaflossing
-Loan Payments  Financial	Leningaflossing  Financieel
+Loan Payments  Amortization	Leningaflossing  Aflossing
 Loan amount	Leenbedrag
 Loan paid off by it	Aflossingsdeel
 Loan payments	Leningaflossing
@@ -11819,7 +11804,6 @@ Next State	Volgende toestand
 Next [OK]	Verder [OK]
 Next even\t2n+2	Volgende even\t2n+2
 Next odd\t2n+3	Volgende oneven\t2n+3
-Next page	Volgende pagina
 Next part	Volgend deel
 Next part: when it has another\nformula from there on	Volgend deel: als er vanaf daar een\nandere formule geldt
 Next pivot: %s in column %s, row R%d	Volgende spil: %s in kolom %s, rij R%d
@@ -12560,7 +12544,6 @@ Nothing reacts without A and B	Niets reageert zonder A en B
 Nothing slows it down: give its resistance or μ	Niets remt het af: geef de weerstand of μ
 Nothing to do for	Niets te doen voor
 Nothing to find	Niets te vinden
-Nothing to measure here	Hier valt niets te meten
 Nothing to round	Niets af te ronden
 Nothing to solve	Niets op te lossen
 Nothing under %s: ___ could be less	Niets onder %s: ___ kan kleiner zijn
@@ -13075,7 +13058,6 @@ Open circle\tnot included: < or >	Open rondje\tniet inbegrepen: < of >
 Open cylinder, area known	Open cilinder, opp.
 Open cylinder, volume known	Open cilinder, inhoud
 Open it	Openen
-Open that one	Die openen
 Open-loop gain	Openlusversterking
 Opening Animations	Openingsanimaties
 Opening Animations are off	De openingsanimaties staan uit
@@ -13547,13 +13529,11 @@ Path to %s: %s	Pad naar %s: %s
 Path, flow taken off	Pad, stroom eraf
 Path: take t out	Baan: werk t weg
 Pattern	Patroon
-Pay / get	Betalen / krijgen
 Pay-off matrix	Uitbetalingsmatrix
 Pay-off: a number	Uitbetaling: een getal
 Pay-offs	Uitbetalingen
 Pay-offs %s. Take the largest, every time	Uitbetalingen %s. Neem elke keer de grootste
 Pay: the amount is the money, the rate is per h	Loon: de hoeveelheid is het geld, het tempo is per h
-Payments made	Gedane betalingen
 Peak V of the curve	Piek-V van de kromme
 Peak current	Piekstroom
 Peak emf	Piek-EMK
@@ -13677,7 +13657,6 @@ Pick	Trek
 Pick Arc only: its straight edges are not outside	Kies Alleen de boog: de rechte randen liggen niet buiten
 Pick a starting	Kies eerst een
 Pick a starting point	Kies een beginpunt
-Pick texts	Teksten kiezen
 Pick the type, fill in what it gives	Kies het type, vul de gegevens in
 Pick what the diagram shows, type the angle	Kies wat de figuur toont, typ de hoek
 Picked	Getrokken
@@ -13760,7 +13739,6 @@ Point P	Punt P
 Point Q	Punt Q
 Point R	Punt R
 Point With Gradient k	Punt met helling k
-Point at something first	Wijs eerst iets aan
 Point moved to start 0.1: %s × 2^%s	Punt verplaatst tot het begint met 0.1: %s × 2^%s
 Point of inflection	Buigpunt
 Point on P, as wide as the distance	Punt op P, zo wijd als de afstand
@@ -14112,7 +14090,6 @@ Put back: Yes also for a large\nnumber, or independent tries	Teruglegging: Ja oo
 Put back: the probabilities stay the same each time	Met terugleggen: de kansen blijven elke keer gelijk
 Put back: the same chances each time	Met teruglegging: elke keer dezelfde kansen
 Put both in at xₙ and take yₙ\xe5\xdb₁ out	Vul beide in bij xₙ en maak yₙ\xe5\xdb₁ vrij
-Put down	Neerzetten
 Put f(x) in place of x in g	Zet f(x) op de plaats van x in g
 Put in %s	Vul %s in
 Put in %s and d%s:	Vul %s en d%s in:
@@ -14144,7 +14121,6 @@ Put it into the other: %sm=%s	Vul in de andere in: %sm=%s
 Put it into the other: %sm=%s, m=%s	Vul in de andere in: %sm=%s, m=%s
 Put it into x	Vul in x in
 Put it into y	Vul in y in
-Put it on the drawing	Zet het op de tekening
 Put notes, tables and pictures in	Zet notities, tabellen en foto's in
 Put one equation into the other	Vul de ene vergelijking in de andere in
 Put t = tan(x/2) back: ⑥0+c	Vul t = tan(x/2) weer in: ⑥0+c
@@ -14647,7 +14623,6 @@ Resistor R₃	Weerstand R₃
 Resistor for an LED	Weerstand voor een led
 Resistors Together	Weerstanden samen
 Resistors Together (list)	Weerstanden samen
-Resize	Formaat wijzigen
 Resolution	Resolutie
 Resolution: the bits for one sample; Hz: samples a second	Resolutie: de bits voor één sample; Hz: samples per seconde
 Resolve Along a Slope	Ontbinden langs een helling
@@ -15050,7 +15025,6 @@ Sector: radius, angle	Sector: straal, hoek
 Sector\tslice between two radii	Sector\tpunt tussen twee stralen
 Security	Beveiliging
 Security, Encryption	Beveiliging, versleuteling
-See it all	Alles zien
 Seeds are planted, and X is how many grow	Er worden zaden geplant, X is hoeveel er ontkiemen
 Seeds close together may affect each other	Zaden dicht bij elkaar kunnen elkaar beïnvloeden
 Segment	Lijnstuk
@@ -15060,8 +15034,6 @@ Segment: its area	Segment: de oppervlakte
 Segment: the sector without its triangle	Segment: de sector zonder de driehoek
 Segment\tcut off by a chord	Segment\tafgesneden door een koorde
 Select Text	Tekst selecteren
-Select all	Alles selecteren
-Select none	Niets selecteren
 Select the ___ with those numbers	Kies de ___ met die nummers
 Selected	Geselecteerd
 Selector Animation	Selectie-animatie
@@ -15200,8 +15172,6 @@ Show That  (Start, Target)	Toon aan dat  (begin, doel)
 Show That (Printed Result)	Toon aan (gedrukt resultaat)
 Show Working	Toon uitwerking
 Show a root lies between	Toon aan: er ligt een wortel tussen
-Show all	Alles tonen
-Show angle	Hoek tonen
 Show inverse	Toon inverse
 Show it for every t	Toon het aan voor elke t
 Show it is	Toon aan
@@ -15345,8 +15315,6 @@ Slant, large cone	Schuine h., grote kegel
 Slant, small cone	Schuine h., kleine kegel
 Slate	Leisteen
 Slide	Schuiven
-Slide along	Verschuiven
-Slide by	Verschuiven met
 Slide or Topple	Glijden of kantelen
 Slide or topple?	Glijden of kantelen?
 Slider Range	Bereik van de schuif
@@ -17850,7 +17818,6 @@ There is no room for any water	Er is geen plaats voor water
 There is no significant difference between the observed and the expected numbers	Er is geen significant verschil tussen de waargenomen en de verwachte aantallen
 There is no significant difference between the two means	Er is geen significant verschil tussen de twee gemiddelden
 There is no single answer	Er is niet één antwoord
-There is no such date	Die datum bestaat niet
 There is no such order	Die orde bestaat niet
 There is no such time	Zo'n moment is er niet
 There is no term in this power of x	Er is geen term met deze macht van x
@@ -18172,7 +18139,6 @@ Titre %d=%s-%s=%s cm³	Titratie %d=%s-%s=%s cm³
 To	Tot
 To %s s.f.: %s becomes %s	Op %s s.f.: %s wordt %s
 To add: the same denominator first	Optellen: eerst dezelfde noemer
-To back	Naar achteren
 To balance	Voor evenwicht
 To boil or melt it, choose The substance	Om te koken of smelten: kies De stof
 To check	Ter controle
@@ -18197,7 +18163,6 @@ To find h: clear it ([DEL]). An LED: eV=hc/λ	Om h te vinden: wis die ([DEL]). E
 To find letters in the curve (p,\nq): a point on it, e.g. (-5,37)	Om letters in de kromme te vinden\n(p, q): een punt erop, bijv. (-5,37)
 To find the scale factor or the centre: Describe the Move	Om de schaalfactor of het midden te vinden: Beschrijf de beweging
 To first order	Tot de eerste orde
-To front	Naar voren
 To go back (%)	Om terug te gaan (%)
 To go right round	Om helemaal rond te gaan
 To hold it all: round up to %s	Om alles te bevatten: rond naar boven af op %s
@@ -19451,7 +19416,6 @@ What a bond costs and what it earns	Wat een obligatie kost en opbrengt
 What a constant means	Wat een constante betekent
 What a thing is worth as it gets old	Wat iets waard is naarmate het ouder wordt
 What do you study?	Wat studeert u?
-What do you want to draw?	Wat wilt u tekenen?
 What does the heater heat?	Wat verwarmt de verwarmer?
 What each payment of a loan pays off	Wat elke betaling van een lening aflost
 What follows THEN goes on the next line	Wat na THEN komt staat op de volgende regel
@@ -19978,9 +19942,6 @@ Zero to a negative power	Nul tot een negatieve macht
 Zero-Sum Game	Nulsomspel
 Zoom Box: put a corner	Zoomkader: zet een hoek
 Zoom Box: the other corner	Zoomkader: de andere hoek
-Zoom box	Zoomkader
-Zoom in	Inzoomen
-Zoom out	Uitzoomen
 [ ]: visited, its distance is final. 8(B): 8, coming from B. Next is always the unvisited node with the smallest distance	[ ]: bezocht, de afstand staat vast. 8(B): 8, komend van B. De volgende is altijd de onbezochte knoop met de kleinste afstand
 [%s] = %s   (mass)	[%s] = %s   (massa)
 [%s] = LT①-1③   (speed)	[%s] = LT①-1③   (snelheid)
@@ -22248,7 +22209,6 @@ pulling force, up the slope (forwards on level ground)	trekkracht, de helling op
 pulling force, up the slope; - if it pulls down the slope	trekkracht, de helling op; - als die omlaag trekt
 pulling force; 0 if there is none	trekkracht; 0 als die er niet is
 put a corner	zet een hoek
-put it	zet het neer
 put the center	zet het middelpunt
 put the end	zet het eind
 put the start	zet het begin
@@ -25047,6 +25007,75 @@ X, Y only	Alleen X, Y
 X, Z only	Alleen X, Z
 Y, Z only	Alleen Y, Z
 For large	Voor grote
+Is it worth it?	Loont het?
+Profit	Winst
+Losing value	Verliest waarde
+Payments a year	Betalingen per jaar
+Interest times a year	Rente, keer per jaar
+How many days the interest is for	Over hoeveel dagen de rente gaat
+The rate for one year, in %	Het percentage voor een jaar, in %
+The amount the interest is on	Het bedrag waarover rente komt
+The years times P/Y. With P/Y=1, the years	De jaren maal P/Y. Met P/Y=1 de jaren
+The rate for one year, in %. A minus when something loses value	Het percentage voor een jaar, in %. Min als iets waarde verliest
+What is there at the start. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er in het begin is. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is paid each time, 0 if nothing is. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er elke keer betaald wordt, 0 als dat niets is. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is there at the end, 0 for a loan that is paid off. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er aan het eind is, 0 bij een afbetaalde lening. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+Payments in a year: 12 if monthly. 1 if there are none and interest is added once a year	Betalingen in een jaar: 12 als het maandelijks is. 1 als er geen zijn en de rente eens per jaar komt
+Times a year interest is added. It follows P/Y until you change it	Hoe vaak per jaar er rente bij komt. Volgt P/Y tot u het wijzigt
+The rate to compare with, in %	Het percentage om mee te vergelijken, in %
+The list with the amounts, one for each year. The first is what you pay at the start: a minus	De lijst met de bedragen, een per jaar. Het eerste is wat u in het begin betaalt: een min
+What it is all worth now. Above 0 it is worth doing	Wat alles nu waard is. Boven 0 loont het
+The rate at which it only just pays	Het percentage waarbij het net loont
+The years until the money is back	De jaren tot het geld terug is
+The first payment to count	De eerste betaling die meetelt
+The last payment to count. The balance is what is left after it	De laatste betaling die meetelt. Het saldo is wat er daarna over is
+Payments for the whole loan: the years times P/Y	Betalingen voor de hele lening: de jaren maal P/Y
+What is borrowed. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er geleend wordt. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is paid each time. A minus: you pay it, a plus: you get it. [LEFT] changes it	Wat er elke keer betaald wordt. Min: u betaalt, plus: u krijgt. [LEFT] wijzigt het teken
+What is still owed when all is paid, 0 if nothing	Wat er nog open staat als alles betaald is, 0 als dat niets is
+Times a year interest is added	Hoe vaak per jaar er rente bij komt
+What a year comes to with interest on interest: AER, effective rate	Wat een jaar oplevert met rente op rente: AER, effectieve rente
+The rate for one year as it is advertised: APR, nominal rate	Het percentage voor een jaar uit de reclame: APR, nominale rente
+What it cost to buy or make	Wat het kostte om te kopen of te maken
+What it is sold for	Waarvoor het verkocht wordt
+The profit as a % of the selling price, not of the cost	De winst als % van de verkoopprijs, niet van de kosten
+The month first, then the day	Eerst de maand, dan de dag
+How many days after or before the first date	Hoeveel dagen na of voor de eerste datum
+The years until it is written off	De jaren tot het is afgeschreven
+The % it loses each year. Only FP and DB use it	De % die het per jaar verliest. Alleen FP en DB gebruiken het
+What it cost	Wat het kostte
+What it is still worth when it is written off	Wat het nog waard is als het is afgeschreven
+The year the question asks about	Het jaar waar de opgave naar vraagt
+Months it is used in the first year: 12 for all of it	Maanden gebruik in het eerste jaar: 12 voor het hele jaar
+What is paid back at the end for every 100	Wat er aan het eind per 100 terugkomt
+The interest each year for every 100	De rente per jaar voor elke 100
+The price for every 100: a minus, you pay it	De prijs per 100: een min, u betaalt die
+What it earns a year if you keep it to the end, in %	Wat het per jaar oplevert als u het tot het eind houdt, in %
+When the question says simple interest.	Als de opgave enkelvoudige rente noemt.
+1500 at 4.25% for 90 days: n=90, I%=4.25, PV=1500. SI is 15.72	1500 tegen 4.25% voor 90 dagen: n=90, I%=4.25, PV=1500. SI is 15.72
+When the question says compound interest, or something grows or loses the same % every year.	Als de opgave samengestelde rente noemt, of iets elk jaar met dezelfde % groeit of daalt.
+2000 at 3% a year for 4 years: n=4, I%=3, PV=-2000, P/Y=1. FV is 2251.02	2000 tegen 3% per jaar voor 4 jaar: n=4, I%=3, PV=-2000, P/Y=1. FV is 2251.02
+When the question gives what you pay now and what comes back later, or says NPV or IRR.	Als de opgave geeft wat u nu betaalt en wat later terugkomt, of NPV of IRR noemt.
+Pay 100, get 60 after a year and 60 after two: -100, 60, 60 in List 1. IRR is 13.07%	Betaal 100, krijg 60 na een jaar en 60 na twee: -100, 60, 60 in List 1. IRR is 13.07%
+When the question asks what is left of a loan, or how much of the payments is interest.	Als de opgave vraagt wat er van een lening over is, of hoeveel van de betalingen rente is.
+20000 at 7%, 400 a month: PM2=12 finds what is left after 12 payments	20000 tegen 7%, 400 per maand: PM2=12 vindt wat er na 12 betalingen over is
+When the question gives one of APR and AER and asks for the other.	Als de opgave APR of AER geeft en naar de andere vraagt.
+6.5% added every month: n=12, APR=6.5. EFF is 6.70	6.5% elke maand erbij: n=12, APR=6.5. EFF is 6.70
+When the question gives two of these and asks for the third.	Als de opgave er twee geeft en naar de derde vraagt.
+Bought for 30, sold for 45: Mrg is 33.3	Gekocht voor 30, verkocht voor 45: Mrg is 33.3
+When the question gives two dates, or a date and a number of days.	Als de opgave twee datums geeft, of een datum en een aantal dagen.
+1 January 2024 to 25 December 2024: 359 days	1 januari 2024 tot 25 december 2024: 359 dagen
+When the question asks what a car or a machine is worth after some years.	Als de opgave vraagt wat een auto of machine na een paar jaar waard is.
+12000 new, 2000 after 5 years: SL says it loses 2000 a year	12000 nieuw, 2000 na 5 jaar: SL zegt dat het 2000 per jaar verliest
+When the question gives a coupon, a price and the day it ends.	Als de opgave een coupon, een prijs en de einddatum geeft.
+RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD is wat het per jaar oplevert
+Answer in Words	Antwoord in woorden
+Year by Year	Jaar voor jaar
+Loses in year %d: %s	Verliest in jaar %d: %s
+%s: put the 1st point	%s: zet het 1e punt
+%s: put the 2nd point	%s: zet het 2e punt
+%s: put the 3rd point	%s: zet het 3e punt
+Point: put it	Punt: zet het neer
 A normally distributed variable: find a value, its probability, the mean or the standard deviation	Een normale variabele: een waarde, de kans, het gemiddelde of de standaardafwijking
 The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	De vraag geeft X ~ N(μ, \xe6\x6a\xc2) en vraagt een van de vier
 X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Bereken P(X < 120)

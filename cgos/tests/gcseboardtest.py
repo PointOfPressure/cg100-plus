@@ -106,7 +106,7 @@ FMT = 'HOME EXE 1 2 5 0 EXE SHIFT FORMAT'
 def numbers(l): return ' '.join(' '.join(num(v)) + ' EXE' for v in l)
 HIST = 'HOME DOWN EXE ' + numbers(['0', '1', '1.5', '2', '3']) + ' RIGHT ' + numbers(['90', '48', '22', '8', '12']) + \
        ' NEXTTAB EXE DOWN EXE DOWN EXE EXE UP DOWN DOWN DOWN DOWN DOWN EXE DOWN DOWN EXE DOWN EXE 2 EXE BACK NEXTTAB NEXTTAB'
-def ask(vals): return 'HOME EXP 2 TOOLS 2 5 PGUP ' + ' '.join('DOWN' if v is None else ' '.join(num(v)) + ' EXE' for v in vals) + ' NEXTTAB TOOLS UP OK'        # (Financial's card 2, Find: End amount)
+def ask(vals): return 'HOME EXP DOWN OK DOWN RIGHT RIGHT RIGHT RIGHT DOWN ' + ' '.join('DOWN' if v is None else ' '.join(num(v)) + ' EXE' for v in vals) + ' PGUP OK TOOLS 4'        # (Financial > Compound Interest, Solve for FV, Show Working)
 MONTHLY, YEARLY = ask(['48', '3', '-2000', '0', None, '12', '12']), ask(['4', '3', '-2000', '0', None, '1', '1'])
 LINE, MSG = 'Interest once a year?', 'Unequal class widths?'
 for n, b in (('AQA', AQA), ('Edexcel', EDX), ('GCSE', GCSE)):

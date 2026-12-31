@@ -58,7 +58,7 @@ TASKS = [
     ('Binomial P(X≤3), n=10, p=0.5', 14, '3 OK DOWN DOWN 3 EXE #10 EXE #0.5 EXE NEXTTAB', ['0.171875'], '='),
     ('Normal P(X≤110)', 18, '3 DOWN OK DOWN DOWN DOWN #110 EXE #100 EXE #15 EXE NEXTTAB', ['0.7475074625'], '='),
     ('A coin', 2, '"h" OK', ['Coin Toss'], '='),
-    ('Loan payments', 2, '"f" 4', ['Loan payments'], ''),
+    ('Loan payments', 5, '"f" DOWN*3 OK', ['Amortization', 'PM1'], '='),
     # a question
     ('SUVAT with its method', 19, 'CATALOG "suvat" OK DOWN 0 EXE DOWN #9.8 EXE 2 EXE NEXTTAB EXE', ['s=19.6 m', 'v=u+at'], ''),
     ('Hypothesis test form', 12, 'CATALOG "hypothesis" OK', ['Binomial Test', 'Level %='], ''),

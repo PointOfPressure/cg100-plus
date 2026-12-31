@@ -375,10 +375,8 @@
 %d rows: %d digits, not %d	%d lignes : %d chiffres, pas %d
 %d runs: a value and how many times it comes in a row (also written %s)	%d plages : une valeur et combien de fois de suite (s'écrit aussi %s)
 %d runs: how many times it comes in a row, then the value	%d plages : combien de fois de suite, puis la valeur
-%d selected	%d sélectionnés
 %d significant figure	%d chiffre significatif
 %d significant figures	%d chiffres significatifs
-%d to %d (0: till AC)	%d à %d (0 : jusqu'à AC)
 %d vertices have odd degree (%s): Eulerian needs 0, semi-Eulerian exactly 2	%d sommets sont de degré impair (%s) : eulérien demande 0, semi-eulérien exactement 2
 %d vertices, %d edges, %s	%d sommets, %d arêtes, %s
 %d ways to pair them, all tried	%d façons de les apparier, toutes essayées
@@ -789,7 +787,6 @@
 %s: packs needed	%s : paquets nécessaires
 %s: price	%s : prix
 %s: price each	%s : prix unitaire
-%s: put the %s point	%s : posez le point %s
 %s: reflection, line through %s	%s : symétrie, axe par %s
 %s: reflection, line through %s and %s	%s : symétrie, axe par %s et %s
 %s: reflection, middles of %s and %s	%s : symétrie, milieux de %s et %s
@@ -2050,7 +2047,6 @@
 > 0, so a minimum	> 0, donc un minimum
 > < ≥ ≤ |x|: SHIFT CATALOG, then the list	> < ≥ ≤ |x| : SHIFT CATALOG, puis la liste
 >1, not possible	>1, impossible
-? Find this	? À trouver
 A 0.2 kg ball on a 0.8 m string is hit at 7 m/s at the lowest point. Find the tension at the top	Une balle de 0.2 kg au bout d'un fil de 0.8 m est lancée à 7 m/s au point le plus bas. Trouvez la tension en haut
 A 0.4 kg ball at 6 m/s is hit back at 10 m/s. Find the impulse	Une balle de 0.4 kg à 6 m/s est renvoyée à 10 m/s. Trouvez l'impulsion
 A 0.5 kg ball goes round a circle of radius 0.8 m twice a second. Find the force	Une balle de 0.5 kg fait deux tours par seconde sur un cercle de rayon 0.8 m. Trouvez la force
@@ -3737,7 +3733,6 @@ Add n terms: n	n termes, n
 Add or take away the distances	Ajoutez ou soustrayez les distances
 Add r(2π-θ) for each circle: %s	Ajouter r(2π-θ) pour chaque cercle : %s
 Add rθ for each circle: %s	Ajouter rθ pour chaque cercle : %s
-Add text	Ajouter du texte
 Add the next term, r=k+1	Ajouter le terme suivant, r=k+1
 Add the regions in each circle	Additionner les régions de chaque cercle
 Add the start's height	Ajouter la hauteur de départ
@@ -3906,7 +3901,6 @@ All three parts are divided by the same positive number, so their order stays th
 All three sides different lengths	Les trois côtés de longueurs différentes
 All three sides the same length	Les trois côtés de même longueur
 All three were counted	Les trois ont été comptés
-All tools	Tous les outils
 All turned the same way, so that the most fit	Toutes tournées de la même façon, pour en mettre le plus
 All variables ≥ 0	Toutes les variables ≥ 0
 All volumes at the same temperature and pressure, the water a liquid	Tous les volumes à la même température et pression, l'eau liquide
@@ -5001,7 +4995,7 @@ Bond Enthalpies (list)	Enth. de liaison
 Bond enthalpies are positive	Les enthalpies de liaison sont positives
 Bond enthalpy	Enthalpie de liaison
 Bonds	Obligations
-Bonds  Financial	Obligations  Finance
+Bonds  Bond Calculation	Obligations  Calcul obligation
 Boolean Algebra	Algèbre de Boole
 Born-Haber Cycle	Cycle de Born-Haber
 Born-Haber Cycle (list)	Born-Haber
@@ -5357,7 +5351,6 @@ Cartesian: its equation in x and y	Cartésienne : son équation en x et y
 Cartesian: sec²=1+tan²	Cartésienne : sec²=1+tan²
 Case	Cas
 Case %d: %s	Cas %d : %s
-Cash flow	Flux de trésorerie
 Casio's apps look and work as Casio's	Les applis Casio restent celles de Casio
 Casio's calculator, plus tools for	La calculatrice Casio et des outils pour
 Casio's keys and menus work as always	Touches et menus Casio restent les mêmes
@@ -5675,7 +5668,6 @@ Clear Atom economy ([DEL])	Videz Économie d'atomes ([DEL])
 Clear Energy released, or a mass	Videz Énergie libérée, ou une masse
 Clear Rate ([DEL])	Videz Vitesse ([DEL])
 Clear Volume added, then TOOLS: Graph	Videz Volume ajouté, puis TOOLS : Graphe
-Clear all	Tout effacer
 Clear it to pick two from set 1	Videz-la pour en tirer deux de la série 1
 Clear the alphas and betas, or A and Z at the end	Videz les alphas et bêtas, ou A et Z à la fin
 Clear the fraction	Éliminer la fraction
@@ -5970,13 +5962,12 @@ Convergent (to %s)	Convergente (vers %s)
 Converges: only the value with -1<r<1	Converge : seulement la valeur avec -1<r<1
 Convert PDFs on a PC with Casio Unlocked	PDF : convertir avec Casio Unlocked (PC)
 Convert Rates	Convertir un taux
-Convert Rates  Financial	Convertir un taux  Finance
+Convert Rates  Conversion	Convertir un taux  Conversion
 Convert Units	Convertir des unités
 Convert Units (list)	Unités
 Convert a Number	Convertir un nombre
 Convert a Unit	Convertir une unité
 Convert a Unit (list)	Unités
-Convert rates	Convertir des taux
 Convert to	Convertir en
 Convert to in the list makes 5[km] ∞ [m]. Metres and seconds can't be added: it says so	Convertir en, dans la liste, donne 5[km] ∞ [m]. Mètres et secondes ne s'ajoutent pas : c'est dit
 Convert to ∞	Convertir en ∞
@@ -6031,9 +6022,8 @@ Cosine rule: the side %s	Loi des cosinus : le côté %s
 Cosines	Cosinus
 Cost	Coût
 Cost and Profit	Coût et bénéfice
-Cost and Profit  Financial	Coût et bénéfice  Finance
+Cost and Profit  Cost/Sell/Margin	Coût et bénéfice  Coût/Vente/Marge
 Cost and number\tcost of one more	Coût et nombre\tcoût d'un de plus
-Cost and profit	Coût et bénéfice
 Cost and time\tcost of each hour	Coût et temps\tcoût de chaque heure
 Cost of each	Coût de chacun
 Cost of each: to make one	Coût de chacun : pour en faire un
@@ -6259,8 +6249,7 @@ Daughters who carry it	Filles porteuses
 Daughters with it	Filles atteintes
 Daughters: %s	Filles : %s
 Days and Dates	Jours et dates
-Days and Dates  Financial	Jours et dates  Finance
-Days and dates	Jours et dates
+Days and Dates  Days Calculation	Jours et dates  Calcul jours
 Days between	Jours entre les deux
 Days between dates, or a date later	Jours entre deux dates, ou une date future
 Days to count	Jours à compter
@@ -6305,7 +6294,6 @@ Delete Row	Supprimer la ligne
 Delete Theme?	Supprimer le thème ?
 Delete a graph there first	Supprimez d'abord un graphe là-bas
 Delete all of it	Tout supprimer
-Delete file	Supprimer le fichier
 Delete this add-in?	Supprimer cet add-in ?
 Delivered=(sent-lost)×each efficiency	Livrée=(envoyée-perdue)×chaque rendement
 Demand	Demande
@@ -7923,7 +7911,6 @@ Find the letters	Trouver les lettres
 Find the mean	Trouver la moyenne
 Find the unknowns	Trouver les inconnues
 Find them	Les trouver
-Find this	Trouver celui-ci
 Find uₙ for n	uₙ pour n
 Find what the question says really changes. Its number in the model must not be constant: put a function of t in its place	Trouvez ce qui, selon l'énoncé, change vraiment. Son nombre dans le modèle ne doit pas être constant : mettez une fonction de t à sa place
 Find where	Trouver où
@@ -8943,7 +8930,6 @@ HCF: the lowest power of each prime that is in all: %s	PGCD : la plus petite pui
 HCF=1 unless %s \xe6\xb2 %s	PGCD=1 sauf %s \xe6\xb2 %s
 HTTP 80, HTTPS 443: web pages. FTP 20, 21: files. SSH 22: remote login. SMTP 25: sends email. POP3 110, IMAP 143: fetch email from the server	HTTP 80, HTTPS 443 : pages web. FTP 20, 21 : fichiers. SSH 22 : connexion à distance. SMTP 25 : envoie le courriel. POP3 110, IMAP 143 : le récupère du serveur
 Half ab sin C	Moitié de ab sin C
-Half angle	Moitié de l'angle
 Half its width	La moitié de sa largeur
 Half of %s is %s: %s	La moitié de %s est %s : %s
 Half of %s is %s: (%s)④2②-%s④2②%s	La moitié de %s est %s : (%s)④2②-%s④2②%s
@@ -9652,7 +9638,6 @@ Intercept c	Ordonnée à l'origine c
 Intercept on y	Ordonnée à l'origine
 Intercept=%s y₁-gradient×%sx₁=%s	Ordonnée=%s y₁-coef.×%sx₁=%s
 Interest	Intérêts
-Interest added	Intérêts ajoutés
 Interest in 1 year=①%s②%s②=%s	Intérêts sur 1 an=①%s②%s②=%s
 Interest in 1 year=①%s②100②×%s=%s	Intérêts sur 1 an=①%s②100②×%s=%s
 Interest in it	Part d'intérêts
@@ -10802,7 +10787,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Charge sur la tige : 2 
 Load: a number of M, e.g. 2 for 2M	Charge : un nombre de M, par ex. 2 pour 2M
 Loads: objects on the beam\n(empty: none)	Charges : objets sur la poutre\n(vide : aucun)
 Loan Payments	Remboursements
-Loan Payments  Financial	Remboursements  Finance
+Loan Payments  Amortization	Remboursements  Amortissement
 Loan amount	Montant du prêt
 Loan paid off by it	Part de capital
 Loan payments	Remboursements
@@ -11782,7 +11767,6 @@ Next State	État suivant
 Next [OK]	Suivant [OK]
 Next even\t2n+2	Pair suivant\t2n+2
 Next odd\t2n+3	Impair suivant\t2n+3
-Next page	Page suivante
 Next part	Partie suiv.
 Next part: when it has another\nformula from there on	Partie suivante : quand elle a une\nautre formule à partir de là
 Next pivot: %s in column %s, row R%d	Pivot suivant : %s, colonne %s, ligne R%d
@@ -12521,7 +12505,6 @@ Nothing reacts without A and B	Rien ne réagit sans A et B
 Nothing slows it down: give its resistance or μ	Rien ne le ralentit : donnez sa résistance ou μ
 Nothing to do for	Rien à faire pour
 Nothing to find	Rien à trouver
-Nothing to measure here	Rien à mesurer ici
 Nothing to round	Rien à arrondir
 Nothing to solve	Rien à résoudre
 Nothing under %s: ___ could be less	Rien en dessous de %s : ___ pourrait être plus petit
@@ -13038,7 +13021,6 @@ Open circle\tnot included: < or >	Cercle ouvert\tnon compris : < ou >
 Open cylinder, area known	Cylindre ouvert, aire
 Open cylinder, volume known	Cylindre ouvert, vol.
 Open it	Ouvrir
-Open that one	Ouvrir celle-là
 Open-loop gain	Gain en boucle ouverte
 Opening Animations	Animations: ouvrir
 Opening Animations are off	Les animations d'ouverture sont désactivées
@@ -13507,13 +13489,11 @@ Path to %s: %s	Chemin vers %s : %s
 Path, flow taken off	Chaîne, flot retiré
 Path: take t out	Trajectoire : éliminer t
 Pattern	Motif
-Pay / get	Payer / recevoir
 Pay-off matrix	Matrice des gains
 Pay-off: a number	Gain : un nombre
 Pay-offs	Gains
 Pay-offs %s. Take the largest, every time	Gains %s. Prendre le plus grand, à chaque fois
 Pay: the amount is the money, the rate is per h	Paie : la quantité est l'argent, le débit est par h
-Payments made	Versements effectués
 Peak V of the curve	V maximal de la courbe
 Peak current	Courant de crête
 Peak emf	F.é.m. maximale
@@ -13637,7 +13617,6 @@ Pick	Tirer
 Pick Arc only: its straight edges are not outside	Choisissez Arc seulement : ses bords droits ne sont pas à l'extérieur
 Pick a starting	Choisissez d'abord un
 Pick a starting point	Choisissez un point de départ
-Pick texts	Choisir des textes
 Pick the type, fill in what it gives	Choisissez le type, entrez les données
 Pick what the diagram shows, type the angle	Choisissez ce que montre la figure, tapez l'angle
 Picked	Tirés
@@ -13706,7 +13685,6 @@ Point Charges	Charges ponctuelles
 Point Charges (list)	Ch. ponctuelles
 Point D (empty: none)	Point D (vide : aucun)
 Point With Gradient k	Point de pente k
-Point at something first	Pointez d'abord un objet
 Point moved to start 0.1: %s × 2^%s	Point déplacé pour commencer par 0.1 : %s × 2^%s
 Point of inflection	Point d'inflexion
 Point on P, as wide as the distance	Pointe sur P, écartée de la distance
@@ -14054,7 +14032,6 @@ Put back: Yes also for a large\nnumber, or independent tries	Remise : Oui aussi 
 Put back: the probabilities stay the same each time	Avec remise : les probabilités restent les mêmes à chaque fois
 Put back: the same chances each time	Avec remise : les mêmes probabilités à chaque fois
 Put both in at xₙ and take yₙ\xe5\xdb₁ out	Mettre les deux en xₙ et isoler yₙ\xe5\xdb₁
-Put down	Poser
 Put f(x) in place of x in g	Mettre f(x) à la place de x dans g
 Put in %s	Remplacer %s
 Put in %s and d%s:	Remplacer par %s et d%s :
@@ -14086,7 +14063,6 @@ Put it into the other: %sm=%s	Remplacer dans l'autre : %sm=%s
 Put it into the other: %sm=%s, m=%s	Remplacer dans l'autre : %sm=%s, m=%s
 Put it into x	Le mettre dans x
 Put it into y	Le mettre dans y
-Put it on the drawing	Placez-le sur le dessin
 Put notes, tables and pictures in	Mettez notes, tables et images dans
 Put one equation into the other	Mettre une équation dans l'autre
 Put t = tan(x/2) back: ⑥0+c	Remettre t = tan(x/2) : ⑥0+c
@@ -14592,7 +14568,6 @@ Resistor R₃	Résistance R₃
 Resistor for an LED	Résistance pour une DEL
 Resistors Together	Résistances associées
 Resistors Together (list)	Associations de R
-Resize	Redimensionner
 Resolution	Résolution
 Resolution: the bits for one sample; Hz: samples a second	Résolution : les bits d'un échantillon ; Hz : échantillons par seconde
 Resolve Along a Slope	Projeter le long d'une pente
@@ -15000,7 +14975,6 @@ Sector: radius, angle	Secteur : rayon, angle
 Sector\tslice between two radii	Secteur\ttranche entre deux rayons
 Security	Sécurité
 Security, Encryption	Sécurité, chiffrement
-See it all	Tout voir
 Seeds are planted, and X is how many grow	On plante des graines, X est le nombre qui germe
 Seeds close together may affect each other	Des graines proches peuvent s'influencer
 Segment = sector - triangle	Segment = secteur - triangle
@@ -15009,8 +14983,6 @@ Segment: its area	Segment : son aire
 Segment: the sector without its triangle	Segment : le secteur sans son triangle
 Segment\tcut off by a chord	Segment\tcoupé par une corde
 Select Text	Sélectionner du texte
-Select all	Tout sélectionner
-Select none	Ne rien sélectionner
 Select the ___ with those numbers	Prenez les ___ qui ont ces numéros
 Selected	Sélectionné
 Selector Animation	Animer sélecteur
@@ -15149,8 +15121,6 @@ Show That  (Start, Target)	Démontrer que  (départ, but)
 Show That (Printed Result)	Montrer que (résultat imprimé)
 Show Working	Voir les étapes
 Show a root lies between	Montrer qu'une racine est entre
-Show all	Tout afficher
-Show angle	Afficher l'angle
 Show inverse	Réciproque
 Show it for every t	Le montrer pour tout t
 Show it is	Montrer
@@ -15293,8 +15263,6 @@ Slant, large cone	Génératrice, grand cône
 Slant, small cone	Génératrice, petit cône
 Slate	Ardoise
 Slide	Glisser
-Slide along	Translation
-Slide by	Glisser de
 Slide or Topple	Glisser ou basculer
 Slide or topple?	Glisser ou basculer ?
 Slider Range	Plage du curseur
@@ -17807,7 +17775,6 @@ There is no room for any water	Il n'y a pas de place pour de l'eau
 There is no significant difference between the observed and the expected numbers	Il n'y a pas de différence significative entre les effectifs observés et attendus
 There is no significant difference between the two means	Il n'y a pas de différence significative entre les deux moyennes
 There is no single answer	Il n'y a pas de réponse unique
-There is no such date	Cette date n'existe pas
 There is no such order	Il n'y a pas un tel ordre
 There is no such time	Il n'y a pas de tel instant
 There is no term in this power of x	Il n'y a pas de terme dans cette puissance de x
@@ -18131,7 +18098,6 @@ Titre %d=%s-%s=%s cm³	Essai %d=%s-%s=%s cm³
 To	À
 To %s s.f.: %s becomes %s	À %s s.f. : %s devient %s
 To add: the same denominator first	Pour additionner : d'abord le même dénominateur
-To back	À l'arrière-plan
 To balance	Pour équilibrer
 To boil or melt it, choose The substance	Pour bouillir ou fondre, choisissez La substance
 To check	Pour vérifier
@@ -18156,7 +18122,6 @@ To find h: clear it ([DEL]). An LED: eV=hc/λ	Pour trouver h : videz-le ([DEL]).
 To find letters in the curve (p,\nq): a point on it, e.g. (-5,37)	Pour trouver les lettres de la courbe\n(p, q) : un de ses points, par ex. (-5,37)
 To find the scale factor or the centre: Describe the Move	Pour trouver le rapport ou le centre : Décrire la transformation
 To first order	Au premier ordre
-To front	Au premier plan
 To go back (%)	Pour revenir (%)
 To go right round	Pour faire le tour complet
 To hold it all: round up to %s	Pour tout contenir : arrondir au-dessus, à %s
@@ -19405,7 +19370,6 @@ What a bond costs and what it earns	Ce que coûte et rapporte une obligation
 What a constant means	Sens d'une constante
 What a thing is worth as it gets old	Ce que vaut un bien en vieillissant
 What do you study?	Qu'étudiez-vous ?
-What do you want to draw?	Que voulez-vous tracer ?
 What does the heater heat?	Que chauffe le chauffage ?
 What each payment of a loan pays off	Ce que rembourse chaque versement
 What follows THEN goes on the next line	Ce qui suit THEN va à la ligne suivante
@@ -19933,9 +19897,6 @@ Zero to a negative power	Zéro à une puissance négative
 Zero-Sum Game	Jeu à somme nulle
 Zoom Box: put a corner	Cadre de zoom : posez un coin
 Zoom Box: the other corner	Cadre de zoom : l'autre coin
-Zoom box	Cadre de zoom
-Zoom in	Zoom avant
-Zoom out	Zoom arrière
 [ ]: visited, its distance is final. 8(B): 8, coming from B. Next is always the unvisited node with the smallest distance	[ ] : visité, sa distance est définitive. 8(B) : 8, en venant de B. Le suivant est toujours le sommet non visité à la plus petite distance
 [%s] = %s   (mass)	[%s] = %s   (masse)
 [%s] = LT①-1③   (speed)	[%s] = LT①-1③   (vitesse)
@@ -22205,7 +22166,6 @@ pulling force, up the slope; - if it pulls down the slope	force de traction, ver
 pulling force; 0 if there is none	force de traction ; 0 s'il n'y en a pas
 push %s	empiler %s
 put a corner	posez un coin
-put it	posez-le
 put the center	posez le centre
 put the end	posez la fin
 put the start	posez le début
@@ -25010,6 +24970,75 @@ X, Y only	X, Y seuls
 X, Z only	X, Z seuls
 Y, Z only	Y, Z seuls
 For large	Pour grand
+Is it worth it?	Est-ce rentable ?
+Profit	Bénéfice
+Losing value	Perte de valeur
+Payments a year	Versements par an
+Interest times a year	Intérêts, fois par an
+How many days the interest is for	Nombre de jours sur lesquels portent les intérêts
+The rate for one year, in %	Le taux pour un an, en %
+The amount the interest is on	La somme qui produit les intérêts
+The years times P/Y. With P/Y=1, the years	Les années fois P/Y. Avec P/Y=1, les années
+The rate for one year, in %. A minus when something loses value	Le taux pour un an, en %. Moins si la valeur baisse
+What is there at the start. A minus: you pay it, a plus: you get it. [LEFT] changes it	Ce qu'il y a au départ. Moins : vous payez, plus : vous recevez. [LEFT] change le signe
+What is paid each time, 0 if nothing is. A minus: you pay it, a plus: you get it. [LEFT] changes it	Ce qui est versé chaque fois, 0 si rien ne l'est. Moins : vous payez, plus : vous recevez. [LEFT] change le signe
+What is there at the end, 0 for a loan that is paid off. A minus: you pay it, a plus: you get it. [LEFT] changes it	Ce qu'il y a à la fin, 0 pour un prêt remboursé. Moins : vous payez, plus : vous recevez. [LEFT] change le signe
+Payments in a year: 12 if monthly. 1 if there are none and interest is added once a year	Versements en un an : 12 si mensuels. 1 s'il n'y en a pas et que les intérêts sont ajoutés une fois par an
+Times a year interest is added. It follows P/Y until you change it	Nombre de fois par an où les intérêts sont ajoutés. Suit P/Y tant que vous ne le changez pas
+The rate to compare with, in %	Le taux de comparaison, en %
+The list with the amounts, one for each year. The first is what you pay at the start: a minus	La liste des montants, un par année. Le premier est ce que vous payez au départ : un moins
+What it is all worth now. Above 0 it is worth doing	Ce que tout vaut aujourd'hui. Au-dessus de 0, c'est rentable
+The rate at which it only just pays	Le taux auquel c'est tout juste rentable
+The years until the money is back	Les années pour récupérer l'argent
+The first payment to count	Le premier versement à compter
+The last payment to count. The balance is what is left after it	Le dernier versement à compter. Le solde est ce qui reste après lui
+Payments for the whole loan: the years times P/Y	Versements pour tout le prêt : les années fois P/Y
+What is borrowed. A minus: you pay it, a plus: you get it. [LEFT] changes it	Ce qui est emprunté. Moins : vous payez, plus : vous recevez. [LEFT] change le signe
+What is paid each time. A minus: you pay it, a plus: you get it. [LEFT] changes it	Ce qui est versé chaque fois. Moins : vous payez, plus : vous recevez. [LEFT] change le signe
+What is still owed when all is paid, 0 if nothing	Ce qui reste dû quand tout est payé, 0 si rien
+Times a year interest is added	Nombre de fois par an où les intérêts sont ajoutés
+What a year comes to with interest on interest: AER, effective rate	Ce que donne un an avec les intérêts composés : AER, taux effectif
+The rate for one year as it is advertised: APR, nominal rate	Le taux annoncé pour un an : APR, taux nominal
+What it cost to buy or make	Ce que coûte l'achat ou la fabrication
+What it is sold for	Le prix de vente
+The profit as a % of the selling price, not of the cost	Le bénéfice en % du prix de vente, pas du coût
+The month first, then the day	Le mois d'abord, puis le jour
+How many days after or before the first date	Combien de jours après ou avant la première date
+The years until it is written off	Les années jusqu'à l'amortissement complet
+The % it loses each year. Only FP and DB use it	Le % perdu chaque année. Seuls FP et DB s'en servent
+What it cost	Ce qu'il a coûté
+What it is still worth when it is written off	Ce qu'il vaut encore une fois amorti
+The year the question asks about	L'année demandée dans l'énoncé
+Months it is used in the first year: 12 for all of it	Mois d'utilisation la première année : 12 pour l'année entière
+What is paid back at the end for every 100	Ce qui est remboursé à la fin pour 100
+The interest each year for every 100	Les intérêts de chaque année pour 100
+The price for every 100: a minus, you pay it	Le prix pour 100 : un moins, vous le payez
+What it earns a year if you keep it to the end, in %	Ce que cela rapporte par an si vous le gardez jusqu'au bout, en %
+When the question says simple interest.	Quand l'énoncé parle d'intérêts simples.
+1500 at 4.25% for 90 days: n=90, I%=4.25, PV=1500. SI is 15.72	1500 à 4.25% pendant 90 jours : n=90, I%=4.25, PV=1500. SI vaut 15.72
+When the question says compound interest, or something grows or loses the same % every year.	Quand l'énoncé parle d'intérêts composés, ou que quelque chose gagne ou perd le même % chaque année.
+2000 at 3% a year for 4 years: n=4, I%=3, PV=-2000, P/Y=1. FV is 2251.02	2000 à 3% par an pendant 4 ans : n=4, I%=3, PV=-2000, P/Y=1. FV vaut 2251.02
+When the question gives what you pay now and what comes back later, or says NPV or IRR.	Quand l'énoncé donne ce que vous payez maintenant et ce qui revient plus tard, ou parle de NPV ou d'IRR.
+Pay 100, get 60 after a year and 60 after two: -100, 60, 60 in List 1. IRR is 13.07%	Payer 100, recevoir 60 après un an et 60 après deux : -100, 60, 60 dans List 1. IRR vaut 13.07%
+When the question asks what is left of a loan, or how much of the payments is interest.	Quand l'énoncé demande ce qui reste d'un prêt, ou la part des intérêts dans les versements.
+20000 at 7%, 400 a month: PM2=12 finds what is left after 12 payments	20000 à 7%, 400 par mois : PM2=12 donne ce qui reste après 12 versements
+When the question gives one of APR and AER and asks for the other.	Quand l'énoncé donne APR ou AER et demande l'autre.
+6.5% added every month: n=12, APR=6.5. EFF is 6.70	6.5% ajoutés chaque mois : n=12, APR=6.5. EFF vaut 6.70
+When the question gives two of these and asks for the third.	Quand l'énoncé en donne deux et demande le troisième.
+Bought for 30, sold for 45: Mrg is 33.3	Acheté 30, vendu 45 : Mrg vaut 33.3
+When the question gives two dates, or a date and a number of days.	Quand l'énoncé donne deux dates, ou une date et un nombre de jours.
+1 January 2024 to 25 December 2024: 359 days	Du 1er janvier 2024 au 25 décembre 2024 : 359 jours
+When the question asks what a car or a machine is worth after some years.	Quand l'énoncé demande ce que vaut une voiture ou une machine après quelques années.
+12000 new, 2000 after 5 years: SL says it loses 2000 a year	12000 neuf, 2000 après 5 ans : SL dit qu'il perd 2000 par an
+When the question gives a coupon, a price and the day it ends.	Quand l'énoncé donne un coupon, un prix et le jour de l'échéance.
+RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96 : YLD est ce que cela rapporte par an
+Answer in Words	Réponse en mots
+Year by Year	Année par année
+Loses in year %d: %s	Perd en année %d: %s
+%s: put the 1st point	%s : posez le 1er point
+%s: put the 2nd point	%s : posez le 2e point
+%s: put the 3rd point	%s : posez le 3e point
+Point: put it	Point : posez-le
 A normally distributed variable: find a value, its probability, the mean or the standard deviation	Une variable normale : trouver une valeur, sa probabilité, la moyenne ou l'écart-type
 The question gives X ~ N(μ, \xe6\x6a\xc2) and asks for one of the four	La question donne X ~ N(μ, \xe6\x6a\xc2) et demande l'une des quatre
 X ~ N(100, 15\xc2). Find P(X < 120)	X ~ N(100, 15\xc2). Calculer P(X < 120)
