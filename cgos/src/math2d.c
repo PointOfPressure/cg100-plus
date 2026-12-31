@@ -3006,6 +3006,12 @@ static void set_small(expr_t *e)
 
 /* UX4: the whole expression in the small size (the Working viewer) */
 void m2_set_small(expr_t *e) { set_small(e); }
+void m2_typed_size(expr_t *e, bool small)
+{
+    if(!e || e->small == small) return;
+    e->small = small;
+    for(int i = 0; i < e->n; i++) resize(&e->it[i], small);
+}
 char const *m2_token_text(uint16_t code) { return tok_text(code); }
 
 /* BASEN1: one character of the small maths font, its cell's top left at x, y (frame), in colour c */

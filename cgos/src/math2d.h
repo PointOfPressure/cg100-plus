@@ -197,6 +197,12 @@ void m2_to_shown(expr_t const *e, char *out, int size);
 void m2_to_label(expr_t const *e, char *out, int size);     /* V1GRAPH: m2_to_shown with a fraction as a graph label writes it (1⌟x) */
 void m2_to_os(expr_t const *e, char *out, int size);       /* V110DYNA: as Dyna Graph writes it */
 int m2_shown_letter(int c);
+void m2_typed_size(expr_t *e, bool small);      /* V210FONTS: Typing Size: all of it in the small size, or as it is typed; quick when it is so already */
+extern bool m2_small_mid, m2_small_line;
+static inline void m2_small_back(uint8_t *was) { m2_small_mid = *was & 1; m2_small_line = *was >> 1; }
+/* ... its fractions on the middle of its letters, one in another too, until the block ends */
+#define M2_SMALL_LINE(on) uint8_t m2_small_was __attribute__((cleanup(m2_small_back), unused)) = (uint8_t)(m2_small_mid | m2_small_line << 1); \
+    if(on) m2_small_mid = m2_small_line = true
 void m2_set_small(expr_t *e);                   /* UX4: all of it in the small size */
 /* NOV0FIX1: set while a CG+ setup field drawn wholly small is measured or drawn: its own
    fractions sit with the bar at the middle of the line (not an exponent's, as Casio) */
