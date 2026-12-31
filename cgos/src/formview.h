@@ -41,6 +41,8 @@ enum { FV_MORE = 1,             /* seldom needed: under the row More, last in th
        FV_MINUS = 4,            /* a direction: starts as the - one */
        FV_LETTER = 8,           /* put is a letter: what comes out with it still in it is not shown */
        FV_MUST = 16,            /* the engine takes an empty one as 0 without a word: it is asked for instead, unless it is found */
+       FV_SHOWN = 128,          /* it can only be read: UP and DOWN go past it */
+       FV_SOFT = 64,            /* the engine takes an empty one as something by itself and says so: it is never what is missing */
        FV_FORLET = 32 };        /* under More, until something typed has a letter to find in it (3kt+1): that is what it is for */
 /* an answer whose label is a letter: its words, and the row it stands for (or FP_NONE) */
 typedef struct { char const *lab, *name, *sym; uint8_t field; char const *const *way; } fv_ans_t;
@@ -58,9 +60,23 @@ typedef struct fv_look {
 } fv_look_t;
 
 enum { FV_OK, FV_MISSING, FV_WRONG };   /* solved; something isn't given yet; what is given can't be */
+#define FV_HEAD 99                      /* a table's heads: never lit; its rows are FV_TAB, FV_TAB + 1, ... */
+#define FV_TAB 100
 #define FV_EXEC 254                     /* the row Execute, More */
 #define FV_MORE_ROW 253
 #define FV_FIELDS 32
+#define FV_LIST (FV_FIELDS + 32)        /* and with a table's rows and Execute */
+
+/* a table over the rows (a subject's form) */
+typedef struct {
+    int (*rows)(void), (*cols)(void);   /* now: one more than are filled */
+    char const *(*head)(int c);
+    char const *(*name)(int r);         /* NULL: its rows have no names */
+    void (*cell)(int r, int c, char *t, int size);
+    int const *col;                     /* the lit row's lit column */
+    bool (*filled)(void);
+    int after;                          /* how many of the look's rows stand over it */
+} fv_grid_t;
 
 typedef struct fv_form {
     fv_look_t const *look;
@@ -81,7 +97,15 @@ typedef struct fv_form {
     /* beside an answer */
     bool (*answer)(int i, fio_answer_t *a);     /* in the order they are shown; without a name and a value: a line of text */
     void (*work)(void);                 /* shows the Working */
+    bool (*worked)(void);               /* there is one (NULL: always) */
     char const *acc;                    /* the accuracy that was asked for ("4 s.f."), NULL: not said */
+    /* V210FORMALL: only some engines have these; NULL, false: it has none */
+    fv_grid_t const *grid;
+    uint32_t (*key)(void);              /* changes when something changes that v and picked don't show: a unit, a cell */
+    bool (*turns)(int i);               /* LEFT, RIGHT change its unit */
+    char const *(*hint)(void);          /* said over the tabs in place of the lit row's sentence, NULL: nothing now */
+    bool ready;                         /* the engine rounds its answers itself, and has them in the order of a mark scheme */
+    int (*other)(int k);                /* beside an answer: a key that isn't used there, TOOLS too. 1: HOME was pressed */
 } fv_form_t;
 
 bool fv_there(void);                    /* the part is here */
@@ -98,6 +122,7 @@ bool fv_values(fv_form_t const *f);     /* false: it has only choices */
 bool fv_settle(fv_form_t const *f, bool now);           /* works out what is found, taken, needed; now: whatever keys wait. True: draw it again */
 int fv_needed(fv_form_t const *f);                      /* the first row that is still needed, -1: none is known. Its name is over the tabs from now on */
 int fv_state(fv_form_t const *f);
+uint32_t fv_hash(uint32_t h, expr_t const *e);         /* for .key: what is typed in a table's cells */
 char const *fv_put(int i);                              /* what row i is taken as in the solution (fv_settle worked it out), NULL: nothing */
 char const *fv_taken(fv_form_t const *f, int n);        /* the n-th "Taken as ...", NULL */
 void fv_taken_line(fv_form_t const *f, int n, char *t, int size);       /* ... as the Working has it: "Taken as smooth (no friction given): mu=0" */
@@ -109,9 +134,15 @@ bool fv_turn_round(fv_form_t const *f, int i);          /* LEFT, RIGHT: the othe
 /* The answer: until it is left. The key that left it (HOME, BACK); at: the engine's TOOLS and copying */
 int fv_result(fv_form_t const *f, void (*offer)(void));
 void fv_result_free(void);
+void fv_behind(void);                   /* draws the answer again, behind a list */
 
 /* TOOLS */
 void fv_descriptions(fv_form_t const *f, int at, void (*behind)(void));
+#ifdef M2_HOST
+bool fv_engine_rows(void);          /* SIM_ROWS, for the suites from before: the engine's own order, names and words */
+#else
+#define fv_engine_rows() false
+#endif
 bool fv_what(char const *name, fv_look_t const *look, void (*behind)(void));     /* What Is This?; true: EXE, open it */
 char const *fv_says(fv_look_t const *look, int field);
 int fv_field_of(fv_look_t const *look, char const *label);      /* the row an answer's label is about ("(a) R="), -1: none */

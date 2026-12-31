@@ -362,7 +362,7 @@ static __attribute__((noinline)) edges_t const *edges_of(osfont_t font, char con
     cap = r;
     if(own) run(0, -100, font, 0, ch, 1);
     for(int i = 0; i < CAP_ROWS; i++) any |= r[i];
-    e->menu = !any && font != OSF_MENU && c >= 0x7f;
+    e->menu = !any && font != OSF_MENU && (c >= 0x7f || (c && c < 0x20));      /* (<=, >=, not equal are below the space) */
     /* (Casio's small numbers for "below" stand on the line; a subscript hangs under it) */
     bool const below = font != OSF_SMALL && font != OSF_SERIF && c == 0xe5 && (uint8_t)ch[1] >= 0xd0 && (uint8_t)ch[1] <= 0xde && (uint8_t)ch[1] != 0xdd;
     e->dy = (int8_t)((e->menu ? -MENU_DOWN(font) : 0) + (below ? 3 : 0));

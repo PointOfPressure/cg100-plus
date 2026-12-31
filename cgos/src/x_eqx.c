@@ -2309,6 +2309,9 @@ static expr_t **fv;                     /* its fields */
 static int which, line, off;
 static fv_form_t vf;                        /* V210FORMLOOK: x_eqx_view.inc: the form's own look */
 static fv_form_t const *view(void);
+static bool tab_step(int d);
+static bool automatic;
+static int tab_missing;
 static int v_at(void);
 static void v_go(int at);
 static void view_open(void);
@@ -2759,7 +2762,12 @@ static void move_line(int d)
 }
 static void next_line(void)         /* EXE: the next row to fill in, past Edexcel's extra ones to Execute */
 {
-    if(view()) { v_go(fv_next(&vf, v_at())); return; }
+    if(view()) {
+        if(tab_step(2)) return;
+        v_go(fv_next(&vf, v_at()));
+        if(fv_engine_rows() && which == X_SOLVE && line == more_at) line = form->nf;
+        return;
+    }
     do line++; while(!selectable(line));
     if(which == X_SOLVE && line == more_at) line = form->nf;
 }
@@ -5718,8 +5726,10 @@ static void show_work(void)
 #define COL1 194
 static int t_top;
 
+static bool dt_view(expr_t const *edit, cursor_t const *cur);
 static void draw_table(expr_t const *edit, cursor_t const *cur)
 {
+    if(dt_view(edit, cur)) return;
     xblank();
     eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
     eq_put(18, VALUE_Y + 3, OSF_MENU, EQ_BLUE, "x");
@@ -6144,7 +6154,7 @@ static bool run_form1(int w)
         if(result) {
             rows_lit = false;
             if(family(w) >= 0 && fv[0]) { xs_carry_clear(); xs_carry_given("curve", fv[0]); carry_live = true; }      /* V200AQAMATHS: and its own goes on to the next part */
-            if(view() && fv_values(&vf) ? fv_result(&vf, v_offer) == K_HOME : result_screen()) return true;     /* (only choices: the sentences to write are its Working) */
+            if(view() && w == X_SOLVE && fv_values(&vf) ? fv_result(&vf, v_offer) == K_HOME : result_screen()) return true;     /* (only choices: the sentences to write are its Working) */
             result = false;
             if(want_solve || pasted || xq_draw_e) return false;
         }
@@ -6165,7 +6175,7 @@ static bool run_form1(int w)
         if(k == K_TOOLS) {
             popitem_t it[5] = { { "Input Descriptions", NULL, 0 } };
             int n = 1, show = 0, practise = 0, topic = -1, what = 0;
-            if(view()) { what = n; it[n++] = (popitem_t){ "What Is This?", NULL, 0 }; }
+            if(view() && vf.look->what) { what = n; it[n++] = (popitem_t){ "What Is This?", NULL, 0 }; }
             if(is_de()) it[n++] = (popitem_t){ "Form a DE", NULL, 0 };
             if(which == X_DTABLE) it[n++] = (popitem_t){ "Fill From Lists", NULL, 0 };
             if(which == X_TRANSF) it[n++] = (popitem_t){ "Swap From/To", NULL, 0 };    /* UX7 */
@@ -6199,9 +6209,9 @@ static bool run_form1(int w)
         if(k == K_UP) move_line(-1);
         else if(k == K_DOWN) move_line(1);
         else if(view() && line == FV_MORE_ROW && k != K_NEXTTAB) { if(k == K_EXE || k == K_OK || k == K_RIGHT) v_go(fv_more(&vf)); }
-        else if(view() && (k == K_LEFT || k == K_RIGHT) && fv_turn_round(&vf, line)) {}
+        else if(view() && (k == K_LEFT || k == K_RIGHT) && (tab_step(k == K_LEFT ? -1 : 1) || fv_turn_round(&vf, line))) {}
         else if(view() && (k == K_NEXTTAB || (line == form->nf && (k == K_EXE || k == K_OK)))) {
-            if(fv_state(&vf) == FV_MISSING) { if(fv_needed(&vf) >= 0) line = fv_needed(&vf); }      /* (its name is over the tabs) */
+            if(fv_state(&vf) == FV_MISSING) { int const m = fv_needed(&vf); if(m >= 0 || (automatic && tab_missing >= 0)) line = m >= 0 ? m : tab_missing; }      /* (its name is over the tabs) */
             else result = execute();
         }
         else if(k == K_VARIABLE && is_vector_form()) pick_vector();

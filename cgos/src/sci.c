@@ -25,6 +25,7 @@
 #include "letters.h"
 #include "printed.h"
 #include "formio.h"
+#include "formview.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdarg.h>
@@ -986,6 +987,7 @@ void sci_doubt(char sym, double lo, double hi)
     if(i >= 0 && shown(i) && !isnan(val[i])) doubt(i, lo, hi);
 }
 
+static void sw_taken(uint32_t used);         /* (sci_view.inc) */
 /* by the answers: values far from what is usual, values not used, what was counted */
 static void checks(void)
 {
@@ -1012,6 +1014,7 @@ static void checks(void)
     }
     if(un[0]) sci_check("Not used: %s", un);
     for(int i = 0; i < F->nf; i++) if(F->f[i].say && shown(i) && (F->f[i].flags & SF_SOFT ? soft_used >> i & 1 : given(i)) && (seen >> i & 1)) sci_check(F->f[i].say, S->txt[i]);
+    sw_taken(soft_used & (unsigned)seen);
 }
 
 bool sci_solve_eqs(void)
@@ -1396,9 +1399,12 @@ static void status_hint(char const *h)
     eq_bar(36, 1, 43 + w > 232 ? 43 + w : 232, 22, OS_WHITE);
     eq_put(40, 3, OSF_MENU, OS_BLACK, h);
 }
+static bool sw_on(void);
+static void sw_draw(void);
 static void draw_form(void)
 {
     FONT_PLACE(FP_FORM);
+    if(sw_on()) { sw_draw(); return; }
     eq_blank();
     eq_title(F->name);
     items();
@@ -1528,6 +1534,7 @@ static void lines_to_rows(int from, int to)
     }
     m2_lower = lw;
 }
+static bool sw_working;                 /* (sci_view.inc: the Working on a page of its own) */
 static void rows_build(void)
 {
     rows_free();
@@ -1535,6 +1542,7 @@ static void rows_build(void)
     rr = malloc(256 * sizeof *rr);
     if(!rr) return;
     lines_to_rows(0, nup);
+    if(sw_working) { lines_to_rows(nck, nln); return; }
     for(int i = 0; i < nans; i++) { rr[nrr].a = (int8_t)i; rr[nrr++].h = two_rows(i) ? 44 : 26; }
     lines_to_rows(nup, nck);
     if(nln > nck) { rr[nrr].a = -2; rr[nrr++].h = 21; }
@@ -1595,9 +1603,18 @@ static void draw_rows(void)
     m2_lower = lw;
     read_bar(&pg, rtop);
 }
+static void draw_rows_page(void)
+{
+    FONT_PLACE(FP_NOTES);
+    eq_blank();
+    if(!rtop) eq_title("Working");
+    draw_rows();
+    eq_tab_bar(TB_SOLVED);
+}
 static void draw_result(void)
 {
     FONT_PLACE(FP_FORM);
+    if(sw_on()) { fv_behind(); return; }
     eq_blank();
     if(!rtop) eq_title(F->name);
     draw_rows();
@@ -2225,21 +2242,30 @@ static bool clip_row(int i, popitem_t *it, expr_t *out)
     return true;
 }
 
+#include "sci_view.inc"
+static bool sw_on(void) { return sw != NULL; }
+static void sw_offer(void) { clip_offer_rows(nans, 0, clip_row); }
 static int form_id;                         /* the form on the screen: its number in the index */
 static bool practised(int id);              /* V210PRACT: Practise has questions on it */
 static bool tools(bool result)              /* true: HOME */
 {
-    popitem_t p[6];
-    int act[6], n = 0;
+    popitem_t p[8];
+    int act[8], n = 0;
+    bool const words = sw && !fv_engine_rows();
     note_hit_t topic;
     if(result && F->graph) { p[n] = (popitem_t){ "Graph", NULL, 0 }; act[n++] = 2; }
-    if(F->note) { p[n] = (popitem_t){ "Notes", NULL, 0 }; act[n++] = 1; }
+    if(words && !result) { p[n] = (popitem_t){ "Input Descriptions", NULL, 0 }; act[n++] = 6; }
+    if(words && F->note) { p[n] = (popitem_t){ "What Is This?", NULL, 0 }; act[n++] = 7; }
+    else if(!words && F->note) { p[n] = (popitem_t){ "Notes", NULL, 0 }; act[n++] = 1; }
     if(notes_lead(false, F->name, &topic)) { p[n] = (popitem_t){ "Topic Notes", NULL, 0 }; act[n++] = 4; }      /* V210NOTES */
     if(!result) { p[n] = (popitem_t){ "Clear All", NULL, 0 }; act[n++] = 0; }
     if(practised(form_id)) { p[n] = (popitem_t){ "Practise", NULL, 0 }; act[n++] = 5; }      /* V210PRACT */
     p[n] = (popitem_t){ "Search", NULL, 0 }; act[n++] = 3;       /* V200SUBJSEARCH: (CATALOG on a number's row is Casio's Catalog) */
+    if(sw && !words && !result) { p[n] = (popitem_t){ "Input Descriptions", NULL, 0 }; act[n++] = 6; }
     int r = popup_list_own("Tools", p, n, 0, result ? draw_result : draw_form);
     if(r < 0) return false;
+    if(act[r] == 6) { fv_descriptions(&swf, sw_at(), draw_form); return false; }
+    if(act[r] == 7) { if(!F->note || strlen(F->note) < 230) { fv_what(F->name, &sw->look, result ? draw_result : draw_form); return false; } return read_page(F->name, NULL, F->note, 0); }
     if(act[r] == 0 && popup_clear_all(draw_form)) { undo_grid_save(&f_undo); state_new(); line = off = col = 0; }
     if(act[r] == 1) return read_page(F->name, NULL, F->note, 0);
     if(act[r] == 5) return sci_practise(form_id);
@@ -2254,6 +2280,8 @@ static bool tools(bool result)              /* true: HOME */
     return false;
 }
 
+/* EXE, or a value typed: on to the next row */
+static void next_row(void) { if(sw) sw_next(); else line++; }
 static int first_col(void) { int c = 0; while(c < grid_cols() - 1 && F->grid->kind[c] == 's') c++; return c; }
 /* the cell after the one just typed */
 static bool table_full(void) { return F->grid && !F->grid->names && row_filled(F->grid->rows - 1); }
@@ -2261,11 +2289,12 @@ static bool table_full(void) { return F->grid && !F->grid->names && row_filled(F
 static void past_table(void) { if(it[line].t != I_GRID && table_full()) line = nit - 1; }
 static void next_cell(void)
 {
-    if(F->grid->down) { line++; past_table(); return; }
+    if(F->grid->down) { line++; past_table(); if(sw && it[line].t != I_GRID) sw_go(fv_next(&swf, FV_TAB + grid_rows() - 1)); return; }
     if(col < grid_cols() - 1) { col++; return; }
     col = first_col();
     line++;
     past_table();
+    if(sw && it[line].t != I_GRID && !table_full()) sw_go(fv_next(&swf, FV_TAB + grid_rows() - 1));
 }
 
 static int left_line, left_col;            /* where HOME left a form, and that it showed its result (database.h, db_resume) */
@@ -2289,7 +2318,9 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
     if(f->sync) f->sync();
     line = off = 0;
     col = F->grid ? first_col() : 0;
-    bool result = false, home = false;
+    bool result = false, home = false, left_open = false;
+    sw_open();
+    if(sw && !F->grid) sw_go(fv_first(&swf));
     if(back_in) {
         items();
         line = left_line < nit ? left_line : 0;
@@ -2304,13 +2335,19 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
         if(undo_due) { undo_due = false; undo_grid_done(&f_undo); }
         if(F->grid && col >= grid_cols()) col = first_col();
         if(!result) close_up(false);
+        if(result && sw) {
+            result = false;
+            if(fv_result(&swf, sw_offer) == K_HOME) { home = left_open = true; break; }
+            continue;
+        }
         if(result) draw_result(); else draw_form();
         dupdate();
+        if(!result && sw && sw_settle()) { draw_form(); dupdate(); }
         if(result) clip_offer_rows(nans, 0, clip_row);
         int k = key_wait();
         if(k == K_HOME) { home = true; break; }
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
-        int const here = result || it[line].t == I_EXEC || it[line].t == I_ACC || (it[line].t == I_FIELD && F->f[it[line].i].opts) ? K_CATALOG : -1;    /* (no value is typed there) */
+        int const here = result || on_more || it[line].t == I_EXEC || it[line].t == I_ACC || (it[line].t == I_FIELD && F->f[it[line].i].opts) ? K_CATALOG : -1;    /* (no value is typed there) */
         if(k == K_TOOLS || k == here) {
             if(k == here ? find_here() : tools(result)) { home = true; break; }
             if(!result) items();
@@ -2325,20 +2362,26 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
         if(k == K_UNDO || k == K_REDO) { undo_grid(&f_undo, k); continue; }
         if(k != K_UP && k != K_DOWN && k != K_PGUP && k != K_PGDOWN && k != K_NEXTTAB && k != K_EXE) { undo_grid_save(&f_undo); undo_due = true; }
         int t = it[line].t, i = it[line].i, first = F->grid ? 1 : 0;
+        if(sw && (k == K_UP || k == K_DOWN)) { sw_step(k == K_UP ? -1 : 1); continue; }
+        if(sw && on_more && k != K_NEXTTAB) {
+            if(k == K_EXE || k == K_OK || k == K_RIGHT) sw_go(fv_more(&swf));
+            else if(k == K_PGUP || k == K_PGDOWN) for(int n = 0; n < 5; n++) sw_step(k == K_PGUP ? -1 : 1);
+            continue;
+        }
         gone = 0;
         bool opt = t == I_FIELD && F->f[i].opts;
         if(k == K_UP || k == K_DOWN) line = first + list_step(k, line - first, nit - first);      /* (held: it stops at the end) */
         else if(k == K_PGDOWN) { line = line + 5 < nit ? line + 5 : nit - 1; page_on(k, line - first, nit - first); }
         else if(k == K_PGUP) { line = line - 5 > first ? line - 5 : first; page_on(k, line - first, nit - first); }
-        else if(k == K_NEXTTAB) result = execute();
+        else if(k == K_NEXTTAB) result = sw ? sw_execute() : execute();
         else if(t == I_EXEC) {
-            if(k == K_EXE || k == K_OK) result = execute();
+            if(k == K_EXE || k == K_OK) result = sw ? sw_execute() : execute();
             else if(types(k) && table_full()) eq_error("The table is full", "It has no more rows", draw_form);
         }
         else if(t == I_ACC || opt) {
             char const *o = opt ? F->f[i].opts : acc_opts;
             int n = nopts(o), now = opt ? (int)S->v[i] : S->acc;
-            if(k == K_EXE) line++;
+            if(k == K_EXE) next_row();
             else if(k == K_OK) {
                 static char w[16][40];
                 char const *l[16];
@@ -2386,20 +2429,22 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
             sci_field_t const *f1 = &F->f[i];
             int nu = 0, rc = E_BACK;
             while(f1->units && f1->units[nu].name) nu++;
-            if(k == K_EXE) line++;
+            if(k == K_EXE) next_row();
             else if(k == K_DEL || k == K_AC) { S->v[i] = NAN; S->txt[i][0] = 0; S->sf[i] = 0; if(f1->flags & (SF_EXPR | SF_ALG)) ex_of(i)[0] = 0; }
             else if((k == K_LEFT || k == K_RIGHT) && nu > 1) S->unit[i] = (uint8_t)((S->unit[i] + (k == K_RIGHT ? 1 : nu - 1)) % nu);
             else if(k == K_OK || k == K_RIGHT) rc = enter(-1);
             else if(k != K_LEFT && (eq_types_something(k) || field_starts(k) || ((f1->flags & SF_MR) && f_letter(k)))) rc = enter(k);
             if(rc == E_HOME) { home = true; break; }
-            if(rc == E_DONE) line += !gone ? 1 : line + gone >= first ? gone : 0;
+            if(rc == E_DONE && sw) { if(!gone) sw_next(); else sw_step(gone); }
+            else if(rc == E_DONE) line += !gone ? 1 : line + gone >= first ? gone : 0;
         }
     }
     undo_grid_drop();
     rows_free();
     out_clear();
+    sw_close();
     key_wait_release();
-    left_line = line; left_col = col; left_result = result;
+    left_line = line; left_col = col; left_result = result || left_open;
     return home;
 }
 
@@ -2524,14 +2569,16 @@ static bool over_this(bool (*open)(void *), void *arg)
     sci_group_t const *lg0 = lg;
     state_t *S0 = S;
     int const line0 = line, col0 = col, off0 = off, top0 = rtop;
-    bool const result = rr != NULL;
+    bool const result = rr != NULL, viewed = sw != NULL;
     rows_free();
     out_clear();
+    sw_close();
     bool home = open(arg);
     LATE_TAKE(subj[s].pack);                /* (another part may have had its memory) */
     if(!sci_open_now(s)) return true;
     ls = subj[s].s; lg = lg0; F = F0; S = S0;
     line = line0; col = col0; off = off0;
+    if(viewed && !home) { sw_open(); line = line0; }
     if(result && !home) { items(); execute(); line = line0; rtop = top0; }
     return home;
 }

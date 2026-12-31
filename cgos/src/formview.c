@@ -36,6 +36,7 @@ static struct {
     bool known;
     int state;
     uint32_t found, taken, needed;
+    bool typed;                         /* there is something in it: until then nothing is said of the empty rows */
     char say[90];
     bool asked;                         /* Execute was pressed and something is missing: it is said whatever row is lit */
     int off;                            /* how far the rows are scrolled, in pixels */
@@ -218,11 +219,11 @@ static bool pointless(fv_form_t const *f, fv_row_t const *r) { return (f->idle(r
    each answer in the log with the label and the digits the engine gave it. (tests/v210formlooktest.py presses the rows as they are shown) */
 #include <stdio.h>
 extern char *getenv(char const *);
-static bool engine_rows(void) { static int on = -1; if(on < 0) on = getenv("SIM_ROWS") != NULL; return on; }
+bool fv_engine_rows(void) { static int on = -1; if(on < 0) on = getenv("SIM_ROWS") != NULL; return on; }
 static void engine_answers(fv_form_t const *f, bool dec)
 {
     fio_answer_t *a = malloc(sizeof *a);
-    for(int i = 0; a && engine_rows() && f->answer(i, a); i++) {
+    for(int i = 0; a && fv_engine_rows() && f->answer(i, a); i++) {
         char t[600];
         if(a->e && !(dec && isfinite(a->v) && a->v)) m2_to_linear(a->e, t, sizeof t);
         else if(a->e) snprintf(t, sizeof t, "%.10g", a->v);
@@ -238,12 +239,19 @@ static void engine_answers(fv_form_t const *f, bool dec)
     free(a);
 }
 #endif
+static int grid_order(fv_form_t const *f, uint8_t *o, int n)
+{
+    o[n++] = FV_HEAD;
+    for(int r = 0; r < f->grid->rows() && r < FV_LIST - FV_FIELDS - 3; r++) o[n++] = (uint8_t)(FV_TAB + r);
+    return n;
+}
 static int order(fv_form_t const *f, uint8_t *o)
 {
     fv_look_t const *k = f->look;
     int n = 0;
+    if(f->grid && !f->grid->after) n = grid_order(f, o, n);
 #ifdef M2_HOST
-    if(engine_rows()) {
+    if(fv_engine_rows()) {
         for(int i = 0; i < f->nf; i++) if(fv_row(k, i) && !f->idle(i)) o[n++] = (uint8_t)i;
         o[n++] = FV_EXEC;
         return n;
@@ -255,9 +263,8 @@ static int order(fv_form_t const *f, uint8_t *o)
     for(int i = 0; i < k->n; i++) if(under(&k->row[i]) && k->row[i].field < f->nf && filled(f, &k->row[i])) vw.more = true;
     for(int i = 0; i < k->n; i++) {
         fv_row_t const *r = &k->row[i];
-        if(r->field >= f->nf || pointless(f, r)) continue;
-        if(under(r)) { hidden = true; continue; }
-        o[n++] = r->field;
+        if(r->field < f->nf && !pointless(f, r)) { if(under(r)) hidden = true; else o[n++] = r->field; }
+        if(f->grid && f->grid->after == i + 1) n = grid_order(f, o, n);
     }
     for(int i = 0; i < k->n && hidden && vw.more; i++) {
         fv_row_t const *r = &k->row[i];
@@ -268,22 +275,32 @@ static int order(fv_form_t const *f, uint8_t *o)
     o[n++] = FV_EXEC;
     return n;
 }
+static bool shown_only(fv_form_t const *f, int at) { fv_row_t const *r = at < FV_FIELDS ? fv_row(f->look, at) : NULL; return r && (r->flags & FV_SHOWN); }
 static int place_of(uint8_t const *o, int n, int at) { for(int i = 0; i < n; i++) if(o[i] == at) return i; return 0; }
-int fv_first(fv_form_t const *f) { uint8_t o[FV_FIELDS + 2]; order(f, o); return o[0]; }
+int fv_first(fv_form_t const *f)
+{
+    uint8_t o[FV_LIST];
+    int i = 0;
+    order(f, o);
+    while(o[i] == FV_HEAD || shown_only(f, o[i])) i++;
+    return o[i];
+}
 int fv_step(fv_form_t const *f, int at, int d)
 {
-    uint8_t o[FV_FIELDS + 2];
+    uint8_t o[FV_LIST];
     int const n = order(f, o);
-    return o[(place_of(o, n, at) + n + d) % n];
+    int i = place_of(o, n, at);
+    do i = (i + n + d) % n; while(o[i] == FV_HEAD || shown_only(f, o[i]));
+    return o[i];
 }
 int fv_next(fv_form_t const *f, int at)
 {
-    uint8_t o[FV_FIELDS + 2];
+    uint8_t o[FV_LIST];
     int const n = order(f, o), i = place_of(o, n, at);
     if(i + 1 >= n) return FV_EXEC;
     int const next = o[i + 1];
 #ifdef M2_HOST
-    if(engine_rows()) return next;
+    if(fv_engine_rows()) return next;
 #endif
     fv_row_t const *r = next < FV_MORE_ROW ? fv_row(f->look, next) : NULL, *was = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL;
     return next == FV_MORE_ROW || (r && under(r) && !(was && under(was))) ? FV_EXEC : next;
@@ -304,21 +321,22 @@ void fv_open(fv_form_t const *f)
 //--- What it will find --------------------------------------------------------------------
 
 static uint32_t mix(uint32_t h, uint32_t v) { return (h ^ v) * 16777619u; }
-static uint32_t of_expr(uint32_t h, expr_t const *e)
+uint32_t fv_hash(uint32_t h, expr_t const *e)
 {
     if(!e) return mix(h, 7);
     for(int i = 0; i < e->n; i++) {
         item_t const *t = &e->it[i];
         h = mix(mix(h, t->kind), t->code);
-        if(t->kind != IT_CHAR) h = of_expr(of_expr(of_expr(of_expr(h, t->a), t->b), t->c), t->d);
+        if(t->kind != IT_CHAR) h = fv_hash(fv_hash(fv_hash(fv_hash(h, t->a), t->b), t->c), t->d);
     }
     return mix(h, 11);
 }
 static uint32_t form_key(fv_form_t const *f)
 {
     uint32_t h = mix(2166136261u, (uint32_t)(uintptr_t)f->look);
-    for(int i = 0; i < f->nf && i < FV_FIELDS; i++) h = f->options(i) ? mix(h, (uint32_t)f->picked(i)) : of_expr(h, f->v[i]);
+    for(int i = 0; i < f->nf && i < FV_FIELDS; i++) h = f->options(i) ? mix(h, (uint32_t)f->picked(i)) : fv_hash(h, f->v[i]);
     if(f->asked) h = mix(h, f->asked());
+    if(f->key) h = mix(h, f->key());
     return mix(h, (uint32_t)ev_angle);
 }
 /* a list of rows' names after a text: with their letters; without, if they don't all fit; and as many as do */
@@ -355,6 +373,7 @@ static char const *trial(fv_form_t const *f, int i)
 }
 bool fv_values(fv_form_t const *f)
 {
+    if(f->grid) return true;
     for(int i = 0; i < f->look->n; i++) if(f->look->row[i].field < f->nf && !f->options(f->look->row[i].field)) return true;
     return false;
 }
@@ -378,7 +397,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
     int field = -1, fi;
     uint32_t found = 0, taken = 0, needed = 0, junk;
     uint8_t can[FV_FIELDS], empty[FV_FIELDS];
-    int ncan = 0, nempty = 0, typed = 0, values = 0;
+    int ncan = 0, nempty = 0, typed = f->grid && f->grid->filled(), values = f->grid != NULL;
     for(int i = 0; i < k->n; i++) {
         fv_row_t const *r = &k->row[i];
         if(r->field >= f->nf || f->options(r->field)) continue;
@@ -388,7 +407,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
         bool with = !r->with;
         for(int j = 0; j < f->nf && j < 16; j++) with |= (r->with >> j & 1) && f->v[j];
         if(r->put && with) can[ncan++] = (uint8_t)i;
-        if(!under(r) && nempty < 9) empty[nempty++] = (uint8_t)i;
+        if(!under(r) && !(r->flags & FV_SOFT) && nempty < 9) empty[nempty++] = (uint8_t)i;
     }
 #ifndef __sh__
     if(!typed && values && !k->speaks && getenv("SIM_TRYEMPTY")) fprintf(stderr, "EMPTY %d\n", f->solve(put, &found, why, sizeof why, &field) != FV_OK);     /* (.speaks is missing: v210formlooktest.py) */
@@ -454,7 +473,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
     if(!now && work_halted()) return false;
     uint32_t given = 0;                         /* (the lengths of two strings find their angles: "finds" is for empty rows) */
     for(int i = 0; i < f->nf && i < 32; i++) if(f->v[i]) given |= 1u << i;
-    vw.key = key; vw.known = true;
+    vw.key = key; vw.known = true; vw.typed = typed || !values;
     vw.state = state; vw.found = state == FV_OK ? found & ~given : 0; vw.taken = taken; vw.needed = needed;
     return true;
 }
@@ -505,7 +524,11 @@ typedef struct {
     char val[100];
     uint16_t ink;                       /* the value's */
     bool small;                         /* the value in the smaller letters: a word */
+    bool turns;                         /* LEFT, RIGHT change the unit: an arrow at each side of it while it is lit */
 } cell_t;
+#define ARROW_L "\xe6\x90"
+#define ARROW_R "\xe6\x91"
+static int arrows_w(void) { return 2 * (wd_raw_width(WD_GREY, ARROW_L) + 3); }
 
 static void value_size(expr_t const *e, int *w, int *up, int *down)
 {
@@ -538,7 +561,7 @@ static int right_w(cell_t const *c)
     int w = 0, up, down;
     if(c->e) value_size(c->e, &w, &up, &down);
     else if(c->val[0]) w = wd_raw_width(c->small ? WD_GREY : WD_ROW, c->val);
-    if(c->unit[0]) w += wd_raw_width(WD_GREY, c->unit) + unit_gap(c->unit);
+    if(c->unit[0]) w += wd_raw_width(WD_GREY, c->unit) + unit_gap(c->unit) + (c->turns ? arrows_w() : 0);
     if(c->word) w += wd_width(WD_GREY, c->word) + 7;
     return w;
 }
@@ -559,7 +582,12 @@ static int cell_draw(cell_t const *c, int x0, int x1, int y, int h, bool lit, in
     if(c->sym[0]) x = wd_raw(x + 6, ny, size, dim, c->sym);
     int r = x1 - 6;
     if(c->word) r = wd_right(r, ty + 1, WD_GREY, fg, TR(c->word)) - 7;
-    if(c->unit[0]) r = wd_right(r, ty + 1, WD_GREY, dim, c->unit) - unit_gap(c->unit);
+    if(c->unit[0]) {
+        if(c->turns && lit) r = wd_right(r, ty + 1, WD_GREY, dim, ARROW_R) - 3;
+        r = wd_right(r, ty + 1, WD_GREY, dim, c->unit);
+        if(c->turns && lit) r = wd_right(r - 3, ty + 1, WD_GREY, dim, ARROW_L);
+        r -= unit_gap(c->unit);
+    }
     if(c->e) {
         int w, up, down;
         value_size(c->e, &w, &up, &down);
@@ -579,7 +607,7 @@ static bool equation(expr_t const *e) { for(int i = 0; i < e->n; i++) if(e->it[i
 static void row_cell(fv_form_t const *f, int i, cell_t *c, expr_t const *typing)
 {
     fv_row_t const *r = fv_row(f->look, i);
-    *c = (cell_t){ .name = part_of(r->name), .sym = part_of(r->sym), .unit = "", .ink = OS_BLACK };
+    *c = (cell_t){ .name = part_of(r->name), .sym = part_of(r->sym), .unit = "", .ink = OS_BLACK, .turns = f->turns && f->turns(i) };
     if(f->options(i)) { char o[60]; f->option(i, f->picked(i), o, sizeof o); snprintf(c->val, sizeof c->val, "%s", TR(o)); c->small = true; return; }
     if(typing) { c->unit = unit_now(f, i); if(r->way) c->word = r->way[minus_now(f, i) ? 3 : 1]; if(c->word && !c->word[0]) c->word = NULL; return; }
     expr_t const *e = f->v[i];
@@ -597,9 +625,9 @@ static void row_cell(fv_form_t const *f, int i, cell_t *c, expr_t const *typing)
     if(f->given(i)) { c->unit = unit_now(f, i); snprintf(c->val, sizeof c->val, "%s", f->given(i)); return; }
     c->small = true;
     char const *t = NULL;
-    if(settled(f) && vw.state == FV_OK && (vw.found >> i & 1)) { t = "finds it"; c->ink = EQ_BLUE; }
+    if(settled(f) && vw.state == FV_OK && vw.typed && (vw.found >> i & 1)) { t = "finds it"; c->ink = EQ_BLUE; }
     else if(settled(f) && vw.state == FV_MISSING && (vw.needed >> i & 1)) { t = "needed"; c->ink = EQ_BLUE; }
-    else if(r->none && settled(f) && vw.state == FV_OK) { t = r->none; c->ink = GREY; }
+    else if(r->none && settled(f) && vw.state == FV_OK && vw.typed) { t = r->none; c->ink = GREY; }
     if(t) snprintf(c->val, sizeof c->val, "%s", TR(t));
     else c->unit = unit_now(f, i);
     /* turned round before anything is typed: which way it is now */
@@ -684,7 +712,7 @@ static void sentence(char const *s)
             bool const ok = wd_raw_width(WD_GREY, t) <= room;
             t[i] = was;
             if(!ok) break;
-            if(t[i - 1] == '.') stop = i - 1; else if(strchr(":,;", t[i - 1])) part = i - 1; else word = i;
+            if(t[i - 1] == '.' && !(i > 3 && t[i - 3] == '.')) stop = i - 1; else if(t[i] == ' ' && t[i + 1] == '(') part = i; else if(strchr(":,;", t[i - 1])) part = i - 1; else word = i;
         }
         t[stop ? stop : part ? part : word] = 0;
 #ifdef M2_HOST
@@ -710,8 +738,36 @@ static char const *line_says(fv_form_t const *f, int at)
 #ifdef M2_HOST
 static fv_look_t const *look_said;
 #endif
-typedef struct { fv_form_t const *f; uint8_t o[FV_FIELDS + 2]; int n; cell_t c[FV_FIELDS + 2]; } rows_t;
-static cell_t *form_cell(void *w, int i) { rows_t *r = w; return r->o[i] < FV_MORE_ROW ? &r->c[i] : NULL; }
+typedef struct { fv_form_t const *f; uint8_t o[FV_LIST]; int n; cell_t c[FV_LIST]; } rows_t;
+static cell_t *form_cell(void *w, int i) { rows_t *r = w; return r->o[i] < FV_FIELDS ? &r->c[i] : NULL; }
+
+/* a table: its heads or one of its rows at y, h high; lit: the lit column (-1: none), typing: what is typed there */
+static int grid_x(fv_grid_t const *g, int c, int right)
+{
+    int x0 = 0;
+    for(int r = 0; g->name && r < g->rows(); r++) { int const w = LEFT + wd_width(WD_ROW, g->name(r)) + 9; if(w > x0) x0 = w; }
+    return x0 + (right - x0) * c / g->cols();
+}
+static void grid_row(fv_grid_t const *g, int r, int right, int y, int h, bool lit, expr_t const *typing, cursor_t const *cur)
+{
+    int const n = g->cols(), ty = y + (h - ROW) / 2 + 2;
+    if(r >= 0 && g->name) wd_text(LEFT, ty, WD_ROW, OS_BLACK, g->name(r));
+    for(int c = 0; c < n; c++) {
+        int const x = grid_x(g, c, right), x1 = c + 1 < n ? grid_x(g, c + 1, right) - 1 : right;
+        if(r < 0) { wd_text(x + LEFT, ty + 1, WD_GREY, GREY, g->head(c)); continue; }
+        if(c) eq_bar(x, y, x, y + h - 1, GREY);
+        bool const here = lit && c == *g->col;
+        if(here && typing) { typed_draw(typing, cur, x + LEFT, x1 - 5, y, h); continue; }
+        if(here) eq_bar(x + (c > 0), y, x1, y + h - 1, OS_BLACK);
+        char t[100];
+        g->cell(r, c, t, sizeof t);
+        int const size = wd_raw_width(WD_ROW, t) <= x1 - x - LEFT - 5 ? WD_ROW : WD_GREY;
+        m2_clip_x(x, x1);
+        wd_raw(x + LEFT, size == WD_ROW ? ty : ty + 1, size, here ? OS_WHITE : OS_BLACK, t);
+        m2_clip_x(-1000, 1000);
+    }
+    if(r < 0) eq_bar(0, y + h - 1, right, y + h - 1, GREY);
+}
 
 /* whole rows, as Casio's lists are: none cut in two at the top or at the bottom (only one higher than the page is) */
 static void whole(int *top, int h) { if(*top < vw.off && *top + h > vw.off) vw.off = *top + h; *top += h; }
@@ -750,7 +806,8 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
     int high = 0, y0 = 0, lit_h = ROW, lit = place_of(q->o, q->n, at);
     for(int i = 0; i < q->n; i++) {
         int h = ROW;
-        if(q->o[i] < FV_MORE_ROW) {
+        if(q->o[i] >= FV_TAB && q->o[i] < FV_MORE_ROW && i == lit && typing) { cell_t t = { .e = typing }; h = cell_h(&t); }
+        if(q->o[i] < FV_FIELDS) {
             row_cell(f, q->o[i], &q->c[i], i == lit ? typing : NULL);
             h = cell_h(&q->c[i]);
             if(i == lit && typing) { cell_t t = { .e = typing }; int const a = cell_h(&t); if(a > ROW) h = a; }
@@ -764,19 +821,21 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
     int const room = FOOT - TOP + 1;
     if(y0 + lit_h - vw.off > room) vw.off = y0 + lit_h - room;
     if(y0 < vw.off) vw.off = y0;
+    if(lit && q->o[lit - 1] == FV_HEAD && y0 - ROW < vw.off) vw.off = y0 - ROW;          /* (the first row of a table: its heads with it) */
     if(vw.off > high - room) vw.off = high > room ? high - room : 0;
-    for(int i = 0, t = 0; i < lit; i++) whole(&t, q->o[i] < FV_MORE_ROW ? cell_h(&q->c[i]) : ROW);
+    for(int i = 0, t = 0; i < lit; i++) whole(&t, q->o[i] < FV_FIELDS ? cell_h(&q->c[i]) : ROW);
     wd_text(4, 25, WD_ROW, EQ_BLUE, f->title);
     if(p.pic && fp_make(f, f->look->draw, p.right + (p.bar ? 7 : 3), 28, FR_W - 2, FOOT, false, key_drawn ^ (uint32_t)wd_smooth() ^ (uint32_t)lang_cur << 8 ^ vw.minus << 12 ^ (settled(f) && vw.state == FV_OK ? mix(5, vw.found) : 0))) fp_show(at);
     int y = TOP - vw.off;
     for(int i = 0; i < q->n; i++) {
         int const o = q->o[i];
         cell_t const *c = &q->c[i];
-        int h = o < FV_MORE_ROW ? cell_h(c) : ROW;
+        int h = o < FV_FIELDS ? cell_h(c) : ROW;
         bool const on = i == lit;
         if(on) h = lit_h;
         if((on || fits(y, h)) && page_row(y, h, TOP, FOOT)) {
             if(o == FV_EXEC) dsubimage(FR_X + (p.right < FR_W - 5 ? p.right : FR_W - 5) - 90, FR_Y + y, &img_eq_execute, 0, on ? 25 : 1, 90, 21, DIMAGE_NONE);
+            else if(o >= FV_HEAD && o < FV_MORE_ROW) grid_row(f->grid, o - FV_TAB, p.right, y, h, on, on ? typing : NULL, cur);
             else if(o == FV_MORE_ROW) {
                 cell_t m = { .name = "More", .sym = "", .unit = "", .ink = GREY, .small = true };
                 int const left = p.right - 6 - LEFT - wd_width(p.size, "More") - 12;
@@ -812,10 +871,12 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
         y += h;
     }
     if(p.bar) scroll_bar(p.right, high);
-    if(!typing) sentence(line_says(f, at));
+    char const *const hint = f->hint ? f->hint() : NULL;
+    if(hint) sentence(TR(hint));
+    else if(!typing) sentence(line_says(f, at));
     drawing = false;
     vw.asked = false;
-    if(typing) { fv_row_t const *r = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL; if(r && !(r->flags & FV_PLAIN)) sentence(TR(part_of(r->says))); }
+    if(typing && !hint) { fv_row_t const *r = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL; if(r && !(r->flags & FV_PLAIN)) sentence(TR(part_of(r->says))); }
     for(int i = 0; i < q->n; i++) m2_free(q->c[i].own);
     free(q);
 }
@@ -904,6 +965,21 @@ static bool named_line(fv_look_t const *k, char *t, fv_ans_t *w)
     for(int i = 0; i < k->nans; i++) if(k->ans[i].name == o.name) { *w = o; memmove(t, eq + 1, strlen(eq)); return true; }
     return false;
 }
+/* t, as it is rounded, says all of v: 4.80 for 4.8, 1.5\xa9 10^-3 for 0.0015 */
+static bool same_digits(char const *t, double v)
+{
+    char a[16], b[24];
+    int n = 0;
+    for(; *t && *t != '\xa9' && n < 14; t++) if(*t >= '0' && *t <= '9' && (n || *t != '0')) a[n++] = *t;
+    while(n && a[n - 1] == '0') n--;
+    a[n] = 0;
+    snprintf(b, sizeof b, "%.9e", fabs(v));
+    int m = 1;
+    for(int i = 2; b[i] >= '0' && b[i] <= '9'; i++) b[m++] = b[i];
+    while(m && b[m - 1] == '0') m--;
+    b[m] = 0;
+    return !strcmp(a, b);
+}
 static bool result_make(fv_form_t const *f)
 {
     fv_result_free();
@@ -927,7 +1003,7 @@ static bool result_make(fv_form_t const *f)
         o->field = FP_NONE;
         snprintf(o->full, sizeof o->full, "%s", a->text);
         bool const line = !a->name[0];
-        if(line && !named_line(f->look, o->full, &w)) { o->text = true; short_numbers(o->full); continue; }
+        if(line && !(!f->ready && named_line(f->look, o->full, &w))) { o->text = true; if(!f->ready) short_numbers(o->full); continue; }
         char const *const lab = a->en ? a->en : a->name;      /* (one word can stand for two of ours in another language) */
         if(!line) label_row(f->look, lab, &w);
         if(!line && a->unit[0]) {           /* (the same word for a speed and for a place: "Across m/s") */
@@ -961,6 +1037,13 @@ static bool result_make(fv_form_t const *f)
         o->zero = !line && a->v == 0;
         char p[128];
         if(!line && a->e && !a_number(o->full) && !plain(a->e, p, sizeof p)) o->e = m2_copy(a->e, NULL, 0);
+        if(f->ready) {                  /* what the engine rounded it to; FORMAT: what it was before that */
+            if(isfinite(a->v) && strlen(o->full) < sizeof o->sf3 && !same_digits(o->full, a->v)) {
+                strcpy(o->sf3, o->full);
+                ev_num_text(a->v, 10, '\x87', o->full, sizeof o->full);
+            }
+            continue;
+        }
         if(!line && (!f->acc || o->e)) to_3(a->v, o->sf3, sizeof o->sf3);
         if(!f->acc && !o->e && !o->sf3[0] && !a_number(o->full) && strlen(o->full) < sizeof o->sf3) {     /* 16.7i-2.92j */
             strcpy(o->sf3, o->full);
@@ -976,6 +1059,7 @@ static bool result_make(fv_form_t const *f)
         }
     }
     free(a);
+    if(f->ready) goto done;
     /* T1=0.577T2, and further on T1=9.8: what is a number goes first */
     for(int i = 0, n = res.n; i < n; i++) for(int j = i + 1; j < n; j++) {
         if(res.a[i].text || res.a[i].field == FP_NONE || res.a[j].field != res.a[i].field || res.a[i].sf3[0] || a_number(res.a[i].full) || !(res.a[j].sf3[0] || a_number(res.a[j].full))) continue;
@@ -1020,6 +1104,7 @@ static bool result_make(fv_form_t const *f)
         memmove(&res.a[to + 1], &res.a[to], (size_t)(i - to) * sizeof t);
         res.a[to++] = t;
     }
+done:
 #ifndef __sh__
     if(getenv("SIM_TEXTLOG")) for(int i = 0; i < res.n; i++) fprintf(stderr, "LOOKANS\t%d\t%d\t%s\t%s\n", res.a[i].text ? -2 : res.a[i].field, res.a[i].minus, res.a[i].full, res.a[i].name);
 #endif
@@ -1064,9 +1149,12 @@ static int text_h(char const *s, int w)
     return h + 4;
 }
 static int wide_x;                      /* LEFT, RIGHT: how far an answer wider than the screen is moved */
+/* there is a Working to show: not where the answer is words, or a number read off a table */
+static int works(fv_form_t const *f) { return !f->worked || f->worked(); }
 static void draw_result(fv_form_t const *f, int lit)
 {
     cells_t *q = calloc(1, sizeof *q);
+    int const rows = res.n + works(f);
     f->page(true);
     if(!q) return;
     wd_text(4, 25, WD_ROW, EQ_BLUE, f->title);
@@ -1079,13 +1167,13 @@ static void draw_result(fv_form_t const *f, int lit)
         for(int i = 0; i < res.n; i++) if(!res.a[i].text) answer_cell(&res.a[i], &q->c[i], brief);
         q->c[res.n] = (cell_t){ .name = "Show Working", .sym = "", .unit = "", .ink = OS_BLACK };
         high = 0;
-        for(int i = 0; i <= res.n; i++) high += i < res.n && res.a[i].text ? 21 : cell_h(&q->c[i]);
-        plan(&p, answer_at, q, res.n + 1, f->look->draw != NULL, high);
+        for(int i = 0; i < rows; i++) high += i < res.n && res.a[i].text ? 21 : cell_h(&q->c[i]);
+        plan(&p, answer_at, q, rows, f->look->draw != NULL, high);
         if(p.pic || !f->look->draw) break;
     }
     if(!p.pic) for(int i = 0; i < res.n; i++) if(!res.a[i].text) answer_cell(&res.a[i], &q->c[i], false);
     high = 0;
-    for(int i = 0; i <= res.n; i++) {
+    for(int i = 0; i < rows; i++) {
         if(i < res.n && res.a[i].text) h[i] = text_h(res.a[i].full, p.right - 2 * LEFT);
         else {
             h[i] = cell_h(&q->c[i]);
@@ -1097,17 +1185,17 @@ static void draw_result(fv_form_t const *f, int lit)
     }
     int const room = FOOT - TOP + 1;
     if(high > room && !p.bar) { p.bar = true; p.right -= 5; }
-    if(y0 + lit_h - vw.off > room) vw.off = y0 + lit_h - room;
-    if(y0 < vw.off) vw.off = y0;
+    if(lit < rows && y0 + lit_h - vw.off > room) vw.off = y0 + lit_h - room;
+    if(lit < rows && y0 < vw.off) vw.off = y0;
     /* the lines of text over the first answer with it */
     bool first = true;
     for(int i = 0; i < lit; i++) first &= res.a[i].text;
-    if(first && y0 + lit_h <= room) vw.off = 0;
+    if(first && lit < rows && y0 + lit_h <= room) vw.off = 0;
     if(vw.off > high - room) vw.off = high > room ? high - room : 0;
     for(int i = 0, t = 0; i < lit; i++) whole(&t, h[i]);
     if(p.pic && fp_make(f, f->look->draw, p.right + (p.bar ? 7 : 3), 28, FR_W - 2, FOOT, true, form_key(f) ^ 0x5a5a ^ (uint32_t)wd_smooth() ^ (uint32_t)lang_cur << 8 ^ (uint32_t)res.all << 13)) fp_show(lit < res.n ? res.a[lit].field : FP_NONE);
     int y = TOP - vw.off;
-    for(int i = 0; i <= res.n; y += h[i++]) {
+    for(int i = 0; i < rows; y += h[i++]) {
         if((i != lit && !fits(y, h[i])) || !page_row(y, h[i], TOP, FOOT)) continue;
         if(i < res.n && res.a[i].text) {
             char const *s = res.a[i].full;
@@ -1134,7 +1222,8 @@ static void draw_result(fv_form_t const *f, int lit)
     if(p.bar) scroll_bar(p.right, high);
     char t[90];
     ans_t const *a = lit < res.n ? &res.a[lit] : NULL;
-    if(a && a->e && a->sf3[0] && !res.all) { snprintf(t, sizeof t, TR("As a decimal: %s"), a->sf3); sentence(t); }
+    if(f->ready) { if(a && a->sf3[0] && !res.all) { snprintf(t, sizeof t, TR("Before rounding: %s"), a->full); sentence(t); } }
+    else if(a && a->e && a->sf3[0] && !res.all) { snprintf(t, sizeof t, TR("As a decimal: %s"), a->sf3); sentence(t); }
     else if(f->acc) { snprintf(t, sizeof t, TR("To %s"), TR(f->acc)); sentence(t); }
     else if(!res.all) {
         bool any = false;
@@ -1146,6 +1235,7 @@ static void draw_result(fv_form_t const *f, int lit)
 static fv_form_t const *shown;
 static int shown_lit;
 static void behind_result(void) { draw_result(shown, shown_lit); }
+void fv_behind(void) { if(shown) behind_result(); }
 int fv_result(fv_form_t const *f, void (*offer)(void))
 {
     if(!result_make(f)) return K_BACK;
@@ -1167,7 +1257,11 @@ int fv_result(fv_form_t const *f, void (*offer)(void))
         if(k == K_HOME || k == K_BACK || k == K_PREVTAB) { out = k == K_HOME ? K_HOME : K_BACK; break; }
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
         if(k == K_FORMAT) res.all = !res.all;
-        else if(k == K_EXE || k == K_OK) f->work();
+        else if(k == K_EXE || k == K_OK) { if(works(f)) f->work(); }
+        else if(f->other && (k == K_TOOLS || k == K_CATALOG)) {
+            if(f->other(k)) { out = K_HOME; break; }
+            if(!res.a && !result_make(f)) { out = K_BACK; break; }     /* (another form was over this one) */
+        }
         else if(k == K_TOOLS) {
             static popitem_t const it[2] = { { "Show Working", NULL, 0 }, { "What Is This?", NULL, 0 } };
             int const r = popup_list_own("Tools", it, f->look->what ? 2 : 1, 0, behind_result);
@@ -1177,8 +1271,10 @@ int fv_result(fv_form_t const *f, void (*offer)(void))
         else if(k == K_LEFT) wide_x = wide_x > 24 ? wide_x - 24 : 0;
         else if(k == K_RIGHT) wide_x += 24;
         else if(k == K_UP || k == K_DOWN) {
+            int const rows = res.n + works(f);
             int to = lit;
-            do to = list_step(k, to, res.n + 1); while(to < res.n && res.a[to].text && to != lit);
+            if(lit >= rows) { vw.off += k == K_UP ? -17 : 17; if(vw.off < 0) vw.off = 0; continue; }       /* (only words: they move) */
+            do to = list_step(k, to, rows); while(to < res.n && res.a[to].text && to != lit);
             if(to < res.n && res.a[to].text) to = lit;
             if(to != lit) wide_x = 0;
             lit = to;
@@ -1286,7 +1382,7 @@ void fv_descriptions(fv_form_t const *f, int at, void (*behind)(void))
     int top = 0, n = 0;
     uint8_t it[FV_FIELDS];
     for(int i = 0; i < k->n; i++) {
-        if(k->row[i].field >= f->nf || !k->row[i].says) continue;
+        if(k->row[i].field >= f->nf || !k->row[i].says || f->idle(k->row[i].field)) continue;
         if(k->row[i].field == at) top = n;
         it[n++] = (uint8_t)i;
     }
