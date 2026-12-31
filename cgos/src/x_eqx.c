@@ -2426,6 +2426,7 @@ static int choice_count(field_t const *f)
 
 typedef struct {
     char lab[64];               /* Casio codes */
+    char en[44];                /* the same before it was put into another language (only while TR(en) is lab): what formview.c knows it by */
     expr_t *x, *d;              /* exact, decimal (NULL: the same); both NULL: a line of text */
     bool blue;
     char const *unit;           /* after the value ("" none) */
@@ -3005,6 +3006,7 @@ static void add_row(char const *lab, cx a)
     if(nrows >= MAXR) return;
     row_t *r = &rows[nrows++];
     snprintf(r->lab, sizeof r->lab, "%s", TR(lab));
+    snprintf(r->en, sizeof r->en, "%s", lab);
     r->x = show(a);
     r->d = NULL;
     r->blue = false;
@@ -3034,6 +3036,7 @@ static void add_text(char const *t, bool blue)
     if(nrows >= MAXR) return;
     row_t *r = &rows[nrows++];
     snprintf(r->lab, sizeof r->lab, "%s", TR(t));
+    snprintf(r->en, sizeof r->en, "%s", t);
     r->x = r->d = NULL;
     r->blue = blue;
     r->unit = "";
@@ -3758,6 +3761,9 @@ static void sv_value(char const *lab, cx v) { add_fit(lab, v); }
 static void sv_shown(char const *lab, expr_t *e)
 {
     bool text = !e || !lab;                 /* a text answer ("min (3, -22)"): as big as the others, no decimal */
+    char en[sizeof rows->en];
+    snprintf(en, sizeof en, "%s", !lab ? xs_row_en : lab);
+    if(!e) en[strcspn(en, "=") + (strchr(en, '=') != NULL)] = 0;      /* ("Speed after=7.84 m/s", all of it one text) */
     if(!lab) lab = "";
     if(!e) {
         e = m2_new(NULL, 0, false);
@@ -3769,6 +3775,7 @@ static void sv_shown(char const *lab, expr_t *e)
     if(nrows >= MAXR) { m2_free(e); return; }
     row_t *r = &rows[nrows];
     snprintf(r->lab, sizeof r->lab, "%s", lab);
+    memcpy(r->en, en, sizeof en);
     r->x = e;
     r->d = NULL;
     r->blue = r->wrap = false;
@@ -3875,6 +3882,7 @@ static void tidy_answers(void)
         if(!row_letter(r) && strncmp(r->lab, "    ", 4)) continue;
         if(r->lab[0]) memmove(r->lab, r->lab + 4, strlen(r->lab + 4) + 1);
         else m2_delete_range(r->x, 0, 4);
+        if((r->en[0] == '(' || r->en[0] == ' ') && strlen(r->en) > 4) memmove(r->en, r->en + 4, strlen(r->en + 4) + 1);
     }
 }
 static bool solve_execute(void)

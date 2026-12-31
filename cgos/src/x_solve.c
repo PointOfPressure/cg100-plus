@@ -82,8 +82,10 @@ void work_t(char const *t, cx const *ref, int n) { (cas_work_text)("", t, ref, n
 
 //--- Rows ----------------------------------------------------------------------------------
 
+char xs_row_en[44];                     /* the last row's words before math2d.c put them into another language (x_eqx.c keeps them with an answer) */
 expr_t *text_row(char const *t)
 {
+    if(lang_cur) snprintf(xs_row_en, sizeof xs_row_en, "%s", t);
     expr_t *e = m2_new(NULL, 0, false);
     if(!e) return NULL;
     cursor_t c = { e, 0 };

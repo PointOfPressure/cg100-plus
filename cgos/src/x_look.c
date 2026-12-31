@@ -13,7 +13,7 @@ enum { SL_T, SL_M, SL_G, SL_Q, SL_P, SL_A, SL_R, SL_F, SL_B, SL_W, SL_MOVE, SL_A
 static fv_row_t const slope_r[] = {
     { SL_T, 0, "Slope angle", TH, "From the horizontal. Empty: the ground is flat", "flat", NULL, "Taken as flat ground (no angle given)" },
     { SL_M, FV_LETTER, "Mass", "m", "Not given: leave empty, or type its letter", NULL, "M" },
-    { SL_Q, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
+    { SL_Q, 0, "Coeff. of friction", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", "0", "Taken as smooth (no friction given)" },
     { SL_F, 0, "Friction", "F", "In newtons, if it is given: a resistance too" },
     { SL_P, 0, "Pull up the slope", "P", "A pull or push along the slope. None: leave empty", "none" },
     { SL_A, 0, "Acceleration", "a", "0: still, or steady. " WAY_KEYS, NULL, NULL, NULL, way_slope },
@@ -25,7 +25,7 @@ static fv_row_t const slope_r[] = {
     ROW_ACC(SL_ACC),
 };
 static fv_ans_t const slope_a[] = {
-    { "\xce\xbc", "Friction coeff.", MU, SL_Q }, { "At rest: a", "Acceleration", "a", SL_A },
+    { "\xce\xbc", "Coeff. of friction", MU, SL_Q }, { "At rest: a", "Acceleration", "a", SL_A },
 };
 static void slope_d(fp_t const *p)
 {
@@ -194,7 +194,7 @@ static fv_row_t const proj_r[] = {
     { PJ_T, 0, "Launch angle", TH, "Thrown level: 0. " WAY_KEYS, .way = way_level },
     { PJ_H0, 0, "Start height", "h", "Above where it lands. The same height: leave empty", "0", .way = way_height },
     { PJ_TIME, 0, "Time in the air", "t", "Until it lands" },
-    { PJ_R, 0, "Range", "R", "How far across it lands" },
+    { PJ_R, 0, "Horizontal range", "R", "How far across it lands" },
     { PJ_H, 0, "Greatest height", "H", "Above the place where it lands" },
     { PJ_V, 0, "Landing speed", "V", "How fast it hits the ground" },
     { PJ_AT, FV_MORE, "Where it is at time", "t" S1, "A time on the way: finds the place and the speed then", .unit = "s" },
@@ -369,9 +369,9 @@ enum { CO_KIND, CO_M1, CO_M2, CO_A, CO_T, CO_Q, CO_D, CO_R1, CO_R2, CO_G, CO_PA,
     { CO_M1, 0, "Heavier mass|Mass on the table|Mass in front|Mass on the slope", "m" S1, "Not given: type its letter", .unit = "kg" }, \
     { CO_M2, 0, "Other mass|Hanging mass|Mass behind|Hanging mass", "m" S2, "Not given: type its letter", .unit = "kg" }, \
     { CO_S, 0, "Slope angle", TH, "From the horizontal. A flat road: leave empty", "flat", .unit = DEG, .only = 8 }, \
-    { CO_Q, 0, "Friction coeff.", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", NULL, "Taken as smooth (no friction given)", .only = 10 }, \
+    { CO_Q, 0, "Coeff. of friction", MU, "0 for smooth. Not given and not asked for: leave empty", "smooth", NULL, "Taken as smooth (no friction given)", .only = 10 }, \
     { CO_D, 0, "Driving force", "D", "The engine's force, or the pull on the one in front", .unit = "N", .only = 4 }, \
-    { CO_PA, 0, "Angle of the pull", AL, "Above the horizontal. Level: leave empty", "level", .unit = DEG, .only = 4 }, \
+    { CO_PA, 0, "Angle of the pull", AL, "Above the horizontal. Level: leave empty", "flat", .unit = DEG, .only = 4 }, \
     { CO_R1, 0, "Resistance in front", "R" S1, "None: leave empty", "none", .unit = "N", .only = 4 }, \
     { CO_R2, 0, "Resistance behind", "R" S2, "None: leave empty", "none", .unit = "N", .only = 4 }, \
     { CO_A, 0, "Acceleration", "a", "At a constant speed: 0. " WAY_KEYS, .way = way_speed, .unit = MS2 }, \
@@ -516,7 +516,7 @@ static void vt_draw(fp_t const *p, int area)
 }
 static void vt_d(fp_t const *p) { vt_draw(p, 2); }
 static fv_row_t const vt_r[] = {
-    { 0, 0, "Times", "t", "At each corner of the graph, commas between: 0,5,12", .unit = "s" },
+    { 0, 0, "Times of the corners", "t", "At each corner of the graph, commas between: 0,5,12", .unit = "s" },
     { 1, 0, "Velocities", "v", "At the same corners, commas between: 0,8,8", .unit = "m/s" },
     { 4, 0, "Find it at time", "", "A time asked about: the velocity and how far by then", "none", .unit = "s" },
     { 2, 0, "Distance", "", "If it is given: finds a letter in the two lists", .unit = "m" },
@@ -531,7 +531,7 @@ static fv_look_t const vt_look = {
     LOOK(vt_r, vt_a), .draw = vt_d
 };
 static fv_row_t const vt_g[] = {
-    { 0, 0, "Times", "t", "At each corner of the graph, commas between: 0,5,12", .unit = "s" },
+    { 0, 0, "Times of the corners", "t", "At each corner of the graph, commas between: 0,5,12", .unit = "s" },
     { 1, 0, "Speeds", "v", "At the same corners, commas between: 0,8,8", .unit = "m/s" },
     { 2, 0, "Distance", "", "If it is given: finds a letter in the two lists", .unit = "m" },
     ROW_ACC(3),

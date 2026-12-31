@@ -8,6 +8,7 @@ look   every form, empty, filled in, with long numbers and with minus ones, in s
 rows   each row has words of its own, a sentence, and every field of the engine is there; each form says what it is, when, and one example
 taken  what an empty row is taken as, what is never assumed, directions in words, what is still needed, [DEL] on what to find
 tools  What Is This? in lists and forms; BACK out of Tools in every form there is
+langs  an answer has the same row, number and place in every language
 same   an answer is the engine's own whatever row the cursor is on; 200 openings leave nothing behind
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
@@ -63,7 +64,7 @@ def look():
         e = {'SIM_LANG': j[4]} if j[4] else {}
         return shown(j[0], j[1], j[2], walk, SIM_SMOOTHALL=j[5], **e)
     for j, (rc, t) in zip(jobs, par(one, jobs)):
-        bad = [l for l in t.split('\n') if l[:5] == 'OVER ' and l[5:] or l[:4] == 'CUT ' and l[4:11] != 'Under 1' and not j[4] or l[:4] == 'PIC ' and int(l.split()[1]) >= 50]
+        bad = [l for l in t.split('\n') if l[:5] == 'OVER ' and l[5:] or l[:4] == 'CUT ' and l[4:11] != 'Under 1' or l[:4] == 'PIC ' and int(l.split()[1]) >= 50]
         check('look: %d/%d %s, %s%s: %s' % (j[0], j[1], j[3], j[4] or 'en', ', Smooth Text' * j[5], j[2]), rc == 0 and not bad, (rc, sorted(set(bad))[:6]))
 
 def last(t):
@@ -105,7 +106,7 @@ def taken():
     T = [
      ('30 degrees, 5 kg: smooth', S('SLOPE'), {0: '30', 1: '5'}, ['Taken as smooth', 'Acceleration a 4.9 m/s.* down', 'Normal reaction R ' + n3(5 * g * c)], []),
      ('no mass needed', S('SLOPE'), {0: '30'}, ['Taken as smooth', 'Acceleration a 4.9 m/s.* down'], ['needed']),
-     ('sliding down at 2: friction found', S('SLOPE'), {0: '30', 1: '5', 5: '-2'}, ['Friction coeff. .* ' + n3((g * s - 2) / (g * c))], ['Taken as smooth']),
+     ('sliding down at 2: friction found', S('SLOPE'), {0: '30', 1: '5', 5: '-2'}, ['Coeff. of friction .* ' + n3((g * s - 2) / (g * c))], ['Taken as smooth']),
      ('speeds up the slope with no pull: no mu', S('SLOPE'), {0: '30', 1: '5', 5: '2'}, ["With no pull it can't speed up"], ['Show Working']),
      ('no angle: flat, and it says so', S('SLOPE'), {3: '0.6', 4: '600', 5: '0'}, ['Taken as flat ground', 'Normal reaction R 1000 N'], []),
      ('a beam with nothing on it is not light', S('MOMENTS'), {1: '7', 3: '1.4', 4: '2'}, ['Still needed'], ['Show Working']),
@@ -211,7 +212,19 @@ def fonts():
             odd = [x for x in f if x[0] not in own and not (s == 0 and x[0] == '0' and x[1] in ('Tools', 'Input Descriptions', 'What Is This?', 'Show Me', 'Practise', 'Assumptions')) and x[1] != 'Explain, Mechanics']      # (that one is a list of its own)
             check('fonts: %d/%d%s' % (c[0], c[1], ', Smooth Text' * s), rc == 0 and len(f) > 30 and not odd, odd[:5])
 
-PARTS = ['look', 'rows', 'taken', 'tools', 'same', 'engines', 'fonts']
+def langs():
+    """an answer has the same row, number and place in every language (the engine's labels are put into the language before the look sees them;
+    "Speed after" and "Velocity after" are one word in Spanish)"""
+    jobs = [(c, l) for c in MINE for l in LANGS]
+    def one(j):
+        t = shown(j[0][0], j[0][1], j[0][3], 'NEXTTAB', **({'SIM_LANG': j[1]} if j[1] else {}))[1]
+        return [(f, m, '' if f == '-2' else re.findall(r'\d+\.?\d*', v)) for f, m, v in re.findall(r'(?m)^LOOKANS\t(-?\d+)\t(\d)\t([^\t]*)\t.*$', t)]
+    outs = {(str(c), l): r for (c, l), r in zip(jobs, par(one, jobs))}
+    for c, l in jobs:
+        a, b = outs[str(c), ''], outs[str(c), l]
+        if l: check('langs: %d/%d %s: the same answers: %s' % (c[0], c[1], l, c[3]), a == b, [x for x in zip(a, b) if x[0] != x[1]][:3])
+
+PARTS = ['look', 'rows', 'taken', 'tools', 'same', 'engines', 'fonts', 'langs']
 for p in PARTS:
     if (not ONLY or p in ONLY) and p in globals(): globals()[p]()
 print('passed %d of %d' % (passed, total))
