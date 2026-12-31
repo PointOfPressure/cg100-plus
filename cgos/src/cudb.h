@@ -154,7 +154,8 @@ struct expr *cudb_math(char const *s, int n);
 
 /* V210NOTES: a subject's note on this page (docs/NOTES.md). text: malloc'd, given back here; its lines for other boards are gone already.
    at: the byte to open at, or -1: where p says it was left. A link's target ("form:Half-Life"), "HOME", "find" (CATALOG: the search over all of them), or NULL: BACK */
-typedef struct { int32_t y; int16_t lit; bool cover; } cudb_place_t;
+/* V210SHEETS: sheet: a sheet of Formulae (dblearn.c), the first casio bytes of its text are Casio's letters already */
+typedef struct { int32_t y; int16_t lit; bool cover, sheet; int16_t casio; } cudb_place_t;
 char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_place_t *p);
 
 //--- table ------------------------------------------------------------------------

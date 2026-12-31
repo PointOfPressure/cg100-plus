@@ -123,8 +123,8 @@ check('an unknown version is 02.20\'s HOME', (pic(run('LEFT', SIM_OSVER='09.00',
 
 # 4. not built yet -----------------------------------------------------------------------------------
 SOON = 'Coming in a future update.'
-for key, name, left in (('LPAR', 'Exam Mode', 4), ('RPAR', 'E-CON5', 3)):        # (Maths, since V210FINDIT, and Link are after them)
-    lit = ' '.join(['LEFT'] * left)
+for key, name, right in (('LPAR', 'Exam Mode', 20), ('RPAR', 'E-CON5', 21)):        # (Question is in front of them; Search, Maths and Link are after)
+    lit = ' '.join(['RIGHT'] * right)
     on_it = pic(run(lit)[0])
     for how in (key, lit + ' OK', lit + ' EXE'):
         ppm, log = run(how)
@@ -148,7 +148,7 @@ def cell(p, left):
 
 
 for theme in ('light', 'dark', 'amber', 'mono', 'femboy-dark'):
-    on, off = pic(run('LEFT', SIM_THEME=theme)[0]), pic(run('UP', SIM_THEME=theme, **V)[0])
+    on, off = pic(run('RIGHT ' * 22, SIM_THEME=theme)[0]), pic(run('UP', SIM_THEME=theme, **V)[0])
     row = on[157:195]
     sat = lambda x: int((x.max(2) - x.min(2) > 90).sum())
     check('grey icons, %s: less colour in the two than in + off\'s' % theme, sat(row[:, 20:68]) + sat(row[:, 112:160]) <= sat(off[157:195, 20:68]) + sat(off[157:195, 112:160]))

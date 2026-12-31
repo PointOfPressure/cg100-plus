@@ -186,13 +186,15 @@ enum {
     /* V210TEXIN: Fonts > Typing: LaTeX (1; once a switch, TeX Typing): the line that is typed, and those above it, in the letters of the
        notes' maths, the times sign as a dot (readtext.h, rt_typing). Only how it looks. + on only. Appended: older files load as Off */
     SI_TEXTYPE,
-    /* V210FINDIT: how often something was opened from HOME's search, to 3: until then HOME says that CATALOG searches (home.c). Not a row. + on only.
-       Appended: older files load as 0 */
+    /* (V210FINDIT: how often HOME's search was used. Nothing reads it since HOME has Search as an icon: its place in the file stays) */
     SI_SEARCHES,
     /* V210FORMLOOK: once one switch, Smooth Text: menus, forms, pop-ups, bars and the typed line in smooth
        letters: now Fonts > Menus (below). + on
        only. Appended: older files load as Off, and keep their notes as they were */
     SI_SMOOTHALL,
+    /* V210SEARCHICON: System > CG100+ > Search on HOME (0 On, the default; 1 Off): the icon between Casio's apps and the subjects (home.c). + on only.
+       Appended: older files load as On */
+    SI_SEARCHHOME,
     /* V210FONTS: System > Display Settings > Fonts: each place's letters (osfont.h, FONT_PLACE). Four are older values: SI_SMOOTHALL is its row Menus,
        SI_SMOOTHTEXT its Notes and Working, SI_TEXTYPE its Typing (0 Casio, 1 LaTeX, 2 Smooth). These: 0 Casio, 1 Smooth; the size 0 Normal, 1 Small. "All"
        is no value: it sets the others. + on only. Appended: a file without them has SI_SMOOTHALL's for the first two (settings.c) */
@@ -222,16 +224,6 @@ void settings_reset_setup(void);
 /* RESETALL: the same with CG100+ on: every setting as a new CG100+ has it (the subjects, the language and the country stay) */
 void settings_reset_all(void);
 static inline int set_get(int item) { return set_v[item]; }
-/* V210FINDIT: fewer than three things opened from HOME's search: HOME says which key it is (here, as catalog.c is not unpacked yet when HOME is drawn
-   the first time) */
-static inline bool search_new(void)
-{
-#ifdef M2_HOST
-    extern char *getenv(char const *);
-    if(!getenv("SIM_SEARCHES")) return false;
-#endif
-    return os_extras && set_v[SI_SEARCHES] < 3;
-}
 
 /* Getters for the apps (graph apps: Grid 0 On 1 Off 2 Line; Axes 0 On 1 Off 2 Scale) */
 #define set_grid()      set_v[SI_GRID]

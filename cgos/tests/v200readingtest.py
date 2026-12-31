@@ -157,7 +157,7 @@ READ = {
     'GCSE, Notes': ('gcse', 'DOWN UP EXE EXE TOOLS EXE', dict(SIM_SUBJ='maths,gcse'), 216),
     'Discrete, a result': ('os', '0 ' + ' '.join(LET[c] for c in 'TRAVELLING SALESPERSON') + ' OK EXE 2 OK 3 3 EXE 5 EXE 4 EXE DOWN DOWN DOWN DOWN EXE', {}, 216),
 }
-SEL = ('Formulae', 'Large', 'Statistics in')          # (a lit row goes along: Casio's way with a list)
+SEL = ('Formulae', 'Large', 'Statistics in')          # (V210SHEETS: the notes page draws them: their name is in the status bar and stays, a link is lit)
 if 'read' in PARTS:
     def go(name, more, **e):
         app, k, env, end = READ[name]
@@ -167,10 +167,11 @@ if 'read' in PARTS:
     J = []
     for name, (app, keys, env, end) in READ.items():
         sel = name.startswith(SEL)
-        bar_title = name == 'Working'            # (V210WORKING: the page has its name in the status bar, its text begins under it at once)
+        bar_title = {'Working': 'Working', 'Formulae, booklet': 'A-level: Booklet', 'Formulae, must know': 'A-level: Must Know', 'Formulae, GCSE': 'GCSE: Formulae',
+                     'Formulae, Edexcel': 'Edexcel: Booklet'}.get(name, name if sel else None)            # (V210WORKING: the page has its name in the status bar, its text begins under it at once)
         def top(name=name, bar_title=bar_title):
             a, t = go(name, '')
-            if bar_title: return any(s == 'Working' and y < 23 for x, y, s in t) and not title(t) and min(y for x, y, s in t if y > 23 and x < 900) < 50, t[:4]
+            if bar_title: return any(s == bar_title and y < 23 for x, y, s in t) and not title(t) and min(y for x, y, s in t if y > 23 and x < 900) < 50, t[:4]
             first = np.nonzero((np.abs(a[45:120, 2:370] - a[45, 2]).sum(2) > 150).any(1))[0]        # (the text's first row of pixels)
             return bool(title(t)) and len(first) and first[0] < 40, (title(t), first[:1])
         def down(name=name, end=end):
@@ -189,20 +190,21 @@ if 'read' in PARTS:
             a, _ = go(name, ''); b, _ = go(name, 'PGDOWN ' * 40)
             h = np.nonzero(a[24:end, 382].sum(1) == 0)[0]; f = np.nonzero(b[24:end, 382].sum(1) == 0)[0]
             return len(h) and len(f) and h[0] <= 2 and f[-1] >= end - 24 - 5 and f[0] > h[0], (h[:1], h[-1:], f[:1], f[-1:])
-        def whole(name=name, end=end):
+        def whole(name=name, end=end, sel=sel):
             """at rest nothing is cut at the top: a clear row of pixels between the status bar and the text, or a line that begins there"""
             bad = []
             for n in range(1, 9):
                 a, t = go(name, 'DOWN ' * n)
-                ys = [y for x, y, s in t if y > 0 and y < 24 and s.strip() and x < 370 and y > 5]
+                ys = [y for x, y, s in t if y > 0 and y < 24 - sel and s.strip() and x < 370 and y > 5]
                 if ys: bad.append((n, ys))
             return not bad, bad
         J += [('read: %s: opens with its title over it' % name, top), ('read: %s: UP and PGUP bring the first screen back' % name, back),
               ('read: %s: nothing is drawn over the top edge' % name, whole), ('read: %s: the scroll bar from end to end' % name, bar)]
         if not sel: J += [('read: %s: DOWN takes the title away' % name, down), ('read: %s: the end stays' % name, last)]
-        def gone(name=name, sel=sel):
+        def gone(name=name, sel=sel, bar_title=bar_title):
             n = 12 if sel else 1
             a, t = go(name, 'DOWN ' * n); b, t0 = go(name, '')
+            if sel: return any(s == bar_title and y < 23 for x, y, s in t) and not title(t), t[:4]        # (it stays, above the page)
             return title(t0)[:1] != title(t)[:1] or not title(t), title(t)
         J.append(('read: %s: further down no title' % name, gone))
     def page(name, end, h):
@@ -229,13 +231,14 @@ if 'read' in PARTS:
     par(J)
 
 if 'stays' in PARTS:
+    def name(t): return [s for x, y, s in t if (y == 24 and x in (0, 4)) or (y == 3 and s in ('Binomial Cumulative', 'Random Numbers'))]       # (V210SHEETS: the tables' names are in the status bar)
     def keeps(app, keys, n, **e):
         out = []
         for k in ('DOWN ' * n, 'DOWN ' * (n + 1)):
             _, t = sim(app, keys + ' ' + k, **e)
-            out.append([s for x, y, s in t if y == 24 and x in (0, 4)])
+            out.append(name(t))
         _, t = sim(app, keys, **e)
-        return bool(out[0]) and out[0] == out[1] == [s for x, y, s in t if y == 24 and x in (0, 4)], out
+        return bool(out[0]) and out[0] == out[1] == name(t), out
     par([('stays: %s' % n, lambda a=a, k=k, d=d, e=e: keeps(a, k, d, **e)) for n, a, k, d, e in (
         ('a form (Moles)', 'chemistry', 'DOWN UP EXE EXE', 5, {}), ('a form (Computer Science)', 'computing', 'DOWN DOWN EXE EXE TOOLS EXE', 5, {}),
         ('Physical Constants', 'os', 'HOME SQRT DOWN EXE EXE', 9, {}), ('Binomial tables', 'os', FORMULAE + ' DOWN DOWN DOWN DOWN DOWN EXE EXE RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT RIGHT', 4, dict(SIM_BOARD=1)),
@@ -249,7 +252,7 @@ if 'place' in PARTS:
         a, _ = sim(app, keys + ' ' + more, **e); b, _ = sim(app, keys + ' ' + more + ' ' + back, **e)
         return (a == b).all() and a.any(), 'another place'
     par([('place: Formulae, HOME and Database again', lambda: again('os', FORMULAE + ' EXE', 'DOWN ' * 12, 'HOME SQRT')),
-         ('place: Formulae, a row opened and BACK', lambda: again('os', FORMULAE + ' EXE', 'DOWN DOWN', 'EXE BACK')),
+         ('place: Formulae, a row opened and BACK', lambda: again('os', FORMULAE + ' EXE', 'DOWN ' * 6, 'EXE BACK')),
          ('place: a list, a form and BACK', lambda: again('physics', 'DOWN UP', 'DOWN ' * 12, 'EXE BACK')),
          ('place: Computer Science\'s list, a tool and BACK', lambda: again('computing', 'DOWN UP DOWN DOWN DOWN DOWN DOWN DOWN DOWN EXE', 'DOWN ' * 9, 'EXE BACK'))])
 print('passed %d of %d' % (passed, total))

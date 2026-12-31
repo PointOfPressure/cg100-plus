@@ -52,6 +52,7 @@
 #include "notefind.h"        /* V200SUBJSEARCH: the words inside the pages */
 #include "notes.h"
 #include "keepscr.h"
+#include "memroom.h"
 #include "parts.h"
 #include "practise.h"        /* V210PRACT */
 #include <string.h>
@@ -3077,7 +3078,7 @@ static void sci_rows_same(void)             /* a part put there since: its rows 
     int now = cs_count();
     for(int s = 0; s < NSJ; s++) now = now << 1 | subject_there(s);
     if(now == was) return;
-    if(was < 0) has = malloc(sizeof *has);
+    if(was < 0) has = mem_keep(sizeof *has);       /* (V210ANIMMEM: it never goes. In the middle of the heap it left a script 800 KB of its megabyte) */
     was = now;
     if(!has) return;
     memset(has, 0, sizeof *has);
@@ -5266,10 +5267,7 @@ again:
         fresh = true;
         goto again;
     }
-    if(home && picked >= 0) {
-        used_note(picked);
-        if(!subject && !only && search_new()) { set_v[SI_SEARCHES]++; calc_save_settings(); }     /* (home.c: its hint goes) */
-    }
+    if(home && picked >= 0) used_note(picked);
     catalog_area_pick = picked >= 0 && nq >= 3 && !strncmp(q, "area", nq < 4 ? (size_t)nq : 4);
     if(home) {
         /* V110SEARCH: what was picked opens over HOME; BACK comes back to this list as it was, HOME goes HOME */

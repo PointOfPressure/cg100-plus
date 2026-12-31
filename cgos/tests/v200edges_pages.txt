@@ -19,8 +19,8 @@ database | os | SQRT
 consts | os | SQRT DOWN OK
 consts-list | os | SQRT DOWN OK OK
 formulae | os | SQRT DOWN DOWN DOWN OK
-formulae-page | os | SQRT DOWN DOWN DOWN OK OK
-formulae-know | os | SQRT DOWN DOWN DOWN OK DOWN OK
+tables-pmcc | os SIM_BOARD=1 | SQRT DOWN DOWN DOWN OK DOWN DOWN DOWN DOWN DOWN OK DOWN DOWN OK
+gcse-topics | os SIM_BOARD=2 | LEFT LEFT EXE
 science-topics | os | LEFT LEFT LEFT LEFT OK
 science-list | os | LEFT LEFT LEFT LEFT OK OK
 science-form | os | LEFT LEFT LEFT LEFT OK OK OK

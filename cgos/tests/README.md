@@ -159,6 +159,9 @@
   words people search with or a specification has (`v210findit_words.txt`: the tool in the first three rows)
 - v210bigsearchtest.py (V210BIGSEARCH): the large panel (src/popup_panel.h pop_large): which lists have it and which keep Casio's, the same box whatever is typed, its outline in every theme,
   no word past its row in six languages, how many names are cut, what the opening and an arrow cost. Where the search's rows are on the screen: searchlist.py, for every suite that reads them
+- v210sheetstest.py (V210SHEETS): Database > Formulae's sheets (cgos/sheets/): every line against the text checked against the boards' documents, each sheet's pages (nothing
+  cut or skipped, no condition without its formula), the screens they open and back, HOME and back, Contents, search, themes and languages. `--text`: the text alone, in a second.
+  sheetpage.py reads such a page off the screen, for this suite and the others that look at the sheets
 - v210practicaltest.py (V210PRACT): the 36 required practicals (cgos/notes/*/RP*.md): all there, listed together, found by number and by what they are about, what was wrong
   once in their science, and that no line of a note begins with a space or a comma
 - v210ocrmathstest.py (V210OCRMATHS): OCR and OCR MEI for A-level Maths: choosing them, their formulae pages against the printed ones, rounding, MEI's
@@ -278,6 +281,9 @@ The calculator is slow and the simulator is not, so speed is measured as cost, n
   notes in the storage, and more than time: the least memory on each screen, ten openings that leave it as it was, a megabyte for a script after
   everything was open, how often the processor wakes when nobody presses a key, how often Casio's OS is asked. `v210perfemu.py` prints the tables
   (`prof`, `heap`, `opens`, `leak`).
+- v210animmemtest.py (V210ANIMMEM): a switch that is on works, after hours of use too. Four walks in the emulated calculator (dark twice, OLED, Light; Smooth Text and all
+  animations on, every part and all notes) through every app, forms, notes, numpy and typed fractions, with SHIFT AC and ON on each screen: the animations' picture is kept, the
+  next arrow glides if it did before the off, the off has frames for its CRT, ON shows the same screen. At the end nothing counts as running at HOME, and no request for memory got nothing.
 - `SIM_PANELSUM=<file>`: the simulator writes a number for each frame the panel gets, the top bar mixed in: two builds that drew the same say the same.
 - The counter: `SIM_COST=1 sim/build/sim KEYS > out.ppm` prints on stderr, per key,
   `COST key instructions pixels-through-gint changed-pixels glyphs measured evals images frames copied-pixels`.

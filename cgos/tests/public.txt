@@ -24,7 +24,7 @@ critgraphfixtest 556 16 19 image
 crithomefixtest 255 0 16
 critpythonemutest 0 1 0 image
 critpythonfixtest 21 12 19 image
-critsubjectsfixtest 75 0 3
+critsubjectsfixtest 75 0 5
 disttest 269 52 4 image
 dtabletest 43 0 2
 edxalgebratest 98 0 7
@@ -47,7 +47,7 @@ fix7mechtest 78 0 9
 fndisttest 1799 16 5 image
 fntest 1870 0 2
 gcsealgtest 54 0 4
-gcseboardtest 268 16 65 image
+gcseboardtest 269 15 95 image
 gcsecardtest 121 0 23
 gcsestattest 61 4 4 image
 giac1test 0 1 0 image giac
@@ -100,8 +100,8 @@ nov4fix3test 36 0 3
 numineqtest 0 72 4 image
 oct21mechtest 38 0 3
 oct21stattest 109 0 8
-onbtest 203 21 8 image emulator
-opt1test 179 229 26 image
+onbtest 203 21 10 image emulator
+opt1test 180 229 43 image
 packcoreemutest 0 0 0 image
 packcoretest 48 0 8
 packstest 3 45 1 image emulator
@@ -122,7 +122,7 @@ py129test 123 27 24 image
 pycmptest 797 0 3
 qwertytest 92 0 6
 recurtest 2413 49 157 image
-resetalltest 243 0 0
+resetalltest 247 0 1
 rigtest 31 0 22
 roundhalftest 28939 0 1
 scitabletest 1810 0 138
@@ -191,7 +191,7 @@ v110geomtest 97 3 96 image
 v110idletest 0 54 0 image emulator
 v110implicittest 72 8 43 image
 v110keystest 54 1430 116 image
-v110learntest 116 5 16 image
+v110learntest 119 5 35 image
 v110linktest 54 0 48
 v110maths1test 118 0 8
 v110maths2test 119 0 13
@@ -200,7 +200,7 @@ v110merge2test 48 8 22 image
 v110mergetest 35 1 4 image
 v110mythemetest 157 0 167
 v110ontest 20 5 5 image
-v110polishtest 1879 43 188 image
+v110polishtest 1879 43 266 image
 v110searchtest 337 31 5 image
 v110slidertest 100 8 4 image counter
 v110tracetest 159 0 8
@@ -238,7 +238,7 @@ v200crashtest 72 0 9
 v200cstest 1933 0 4
 v200dimtest 2043 24 95 image
 v200disctest 1550 0 12
-v200edgestest 681 83 220 image
+v200edgestest 682 82 358 image
 v200eqfastemutest 0 1 0 image
 v200eqfasttest 190 120 10 image
 v200fmoptstest 156 0 13
@@ -252,7 +252,7 @@ v200hometiletest 127 0 160
 v200keyreptest 302 0 20
 v200kin173test 225 0 19
 v200kinbigtest 7248 0 4
-v200kinfixtest 132 0 6 image
+v200kinfixtest 132 0 8 image
 v200langtest 12 16 17 image
 v200langtexttest 43 118 80 image
 v200notefindtest 48 0 5
@@ -281,6 +281,7 @@ v200uxsearchtest 21 0 65
 v200uxtasktest 97 3 3 image
 v201cachetest 0 8 0 emulator loader
 v201homekeystest 26 0 1
+v210animmemtest 0 0 0
 v210bigsearchtest 100 0 14
 v210casemutest 0 0 0 image
 v210castest 0 1 0 image
@@ -292,7 +293,7 @@ v210detest 137 0 25
 v210docemutest 0 0 0 image emulator
 v210doctest 87 0 6
 v210findgcsetest 1283 0 97
-v210findittest 232 0 31
+v210findittest 232 0 42
 v210findtest 835 0 17
 v210fontsemutest 0 0 0 image
 v210fontstest 456 6 107 image
@@ -311,13 +312,15 @@ v210memtest 273 0 2
 v210newcoretest 10 54 1 image
 v210notesbuildtest 43 0 5
 v210notesemutest 0 0 0 image
-v210notestest 270 1 94
+v210notestest 270 1 130
 v210numpyemutest 0 0 0 image
 v210numpytest 789 8 3 image
 v210ocrmathstest 161 0 26
 v210perftest 2 0 0
 v210practest 1923 0 52
 v210practicaltest 188 0 19
+v210searchicontest 151 5 9 image
+v210sheetstest 350 5 94 image
 v210showemu 0 1 0 image
 v210showtest 523 7 31 image
 v210signstest 172 0 4
