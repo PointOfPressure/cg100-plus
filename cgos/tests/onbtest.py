@@ -316,7 +316,7 @@ check('choices: HOME in the picker: HOME, the flag saved', out == HOME_FRAME and
 
 # every row of every group, in Casio's frame and in Full Screen: what it is stands under it (the cursor's have their example there), all inside
 SHOWN = {1: ['Theme', 'Full Screen', 'Power-off', 'Start-up', 'Behind Menus'], 2: ['Opening Animations', 'Selector Animation', 'Animation Speed'],
-         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Smooth Text', 'Large Text', 'Colour-blind Safe'],
+         3: ['Smooth Cursor', 'Blink', 'Shape'], 4: ['Key Repeat', 'Menu Numbers', 'Smooth Notes', 'Large Text', 'Colour-blind Safe'],
          5: ['Question on HOME', 'CG100+ Help', 'Graph Lines', 'Power Mode', 'Start in CG100+']}
 for n, names in SHOWN.items():
     for k, name in enumerate(names):

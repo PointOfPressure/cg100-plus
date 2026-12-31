@@ -5,7 +5,7 @@
             the subjects' texts has a smooth letter, in each size and weight; the pictures of ⇐ ↦ on a page are smooth
 2. weight   a sign's strokes are as thick as the letters': between + and l, give or take a fifth; dots no smaller than a full stop; the middle of = ∪ ∩ ∈ ... is that of +
 3. code     every letter nine pixels wide, none of 0O 1lI| the same; every character of a note's code has one; a page is as high as with CASIO's; every line fits
-4. off      without the file, and with Smooth Text off: CASIO's letters, no grey; the Python app never has ours
+4. off      without the file, and with Smooth Notes off: CASIO's letters, no grey; the Python app never has ours
 5. licence  JetBrains Mono's is in the repository, the credits name it
 SIGNS_SRC=folder: other readfont_*.h. Prints 'passed N of M'."""
 import scratch
@@ -163,7 +163,7 @@ if 'off' in PARTS:
     on, no, off = page(PROG)[0], page(PROG, SIM_NOPART='rfc')[0], page(PROG, SIM_SMOOTHTEXT=0)[0]
     check('off: code is smooth', greys(on) > 8, greys(on))
     check('off: without the file CASIO\'s', greys(no) <= 4, greys(no))
-    check('off: Smooth Text off is the same', (no == off).all())
+    check('off: Smooth Notes off is the same', (no == off).all())
     for z in (0, 2): check('off: code has one size (Text Size %d)' % z, (page(PROG, SIM_TEXTSIZE=z)[0][30:] == on[30:]).all())
     def app(keys, **e):
         env = dict({k: v for k, v in os.environ.items() if not k.startswith('SIM_')}, SIM_APP='os', SIM_STORE=tempfile.mkdtemp(), **e)

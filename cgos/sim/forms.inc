@@ -1,11 +1,12 @@
 /* V210FORMS: SIM_APP=forms: the calls of src/formio.h from a script on stdin, one a line, its words apart by tabs ("\n" and "\t" in a value
    are written so). Everything comes out on stderr. tests/v210formstest.py uses it, and it is a way to try a form by hand:
      printf 'open\t0\t5\t0\nfields\nset\t0\t2.5\nsolve\ndump\n' | SIM_APP=forms cgos/sim/build/sim
-   list E | open E N HOW | fields | set I TEXT | unit I NAME | get I | fill SEED | solve | dump | close | show E N KEYS... | parse TEXT | echo TEXT | time */
+   list E | open E N HOW | fields | set I TEXT | unit I NAME | get I | fill SEED | solve | dump | close | show E N KEYS... | parse TEXT | echo TEXT | time | used */
 #include "formio.h"
 #include "gt.h"
 #include <ctype.h>
 #include <time.h>
+#include <malloc.h>
 static void forms_esc(char const *t) { for(; *t; t++) if(*t == '\n') fputs("\\n", stderr); else if(*t == '\t') fputs("\\t", stderr); else fputc(*t, stderr); }
 /* What an open form has: its fields' values (when get), answers, lines */
 static void forms_dump(FILE *f, bool get)
@@ -112,6 +113,7 @@ static void forms_run(void)
         bool ok = true;
         if(!strcmp(w[0], "echo")) fprintf(stderr, "%s\n", w[1]);
         else if(!strcmp(w[0], "time")) fprintf(stderr, "TIME %.3f\n", clock() * 1e3 / CLOCKS_PER_SEC);
+        else if(!strcmp(w[0], "used")) fprintf(stderr, "USED\t%zu\n", mallinfo2().uordblks);         /* what is left in use: a leak */
         else if(!strcmp(w[0], "list")) for(int i = 0; i < fio_count(a); i++) { char t[80]; if(fio_title(FIO_ID(a, i), t, sizeof t)) fprintf(stderr, "FORM\t%d\t%d\t%s\n", a, i, t); }
         else if(!strcmp(w[0], "open")) ok = fio_open(FIO_ID(a, b), atoi(w[3]));
         else if(!strcmp(w[0], "close")) fio_close();

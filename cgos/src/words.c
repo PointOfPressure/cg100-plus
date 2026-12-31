@@ -1,0 +1,30 @@
+/* V210FORMLOOK: the letters of our own pages (words.h) */
+#include "words.h"
+#include "readtext.h"
+#include "lang.h"
+#include <string.h>
+
+static osfont_t const casio[2] = { [WD_ROW] = OSF_MENU, [WD_GREY] = OSF_NARROW };
+
+bool wd_smooth(void) { return rt_all(); }
+static int put(int x, int y, int size, uint16_t color, char const *s, int how, os_ink_t *k)
+{
+    if(!rt_all()) return os_close_raw(x, y, casio[size], color, s, how, k);
+#ifdef M2_HOST
+    extern __attribute__((weak)) void sim_raw_log(int x, int y, int font, char const *str);
+    if((how & CLOSE_DRAW) && sim_raw_log) sim_raw_log(x, y, casio[size] + 32, s);
+#endif
+    if(k) rt_all_ink(casio[size], s, x, y, k);
+    return x + rt_all_text(x, y, casio[size], color, s, how & CLOSE_DRAW);
+}
+int wd_raw(int x, int y, int size, uint16_t color, char const *s) { return put(FR_X + x, FR_Y + y, size, color, s, CLOSE_DRAW, NULL) - FR_X; }
+int wd_raw_width(int size, char const *s) { return put(0, 0, size, 0, s, 0, NULL); }
+int wd_text(int x, int y, int size, uint16_t color, char const *s) { return wd_raw(x, y, size, color, TR(s)); }
+int wd_width(int size, char const *s) { return wd_raw_width(size, TR(s)); }
+int wd_right(int x1, int y, int size, uint16_t color, char const *s)
+{
+    int const x = x1 + 1 - wd_raw_width(size, s);
+    wd_raw(x, y, size, color, s);
+    return x;
+}
+void wd_ink(int size, char const *s, os_ink_t *k) { put(0, 0, size, 0, s, 0, k); }

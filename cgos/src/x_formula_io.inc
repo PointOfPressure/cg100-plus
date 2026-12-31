@@ -142,6 +142,17 @@ static void io_get(int i, char *t, int size)
 
 /* The answers: of each solution the rows that were asked for; a letter's own answer lines when it has those */
 static int io_from(void) { return letter_ans >= 0 && letter_ans < work_n ? letter_ans : work_n; }
+static int io_which(int n)      /* the row answer n is of, solution * XF_MAXF + row; -1: there are not so many */
+{
+    int const was = sol_at;
+    for(int k = 0; k < nsols; k++) for(int i = 0; i < form->nf; i++) {
+        sol_at = k;
+        bool const none = !isnan(asked[i]) || no_such_n(i) || (isnan(sols[k][i]) && !(sym_result && res_e[k][i]) && !(form->f == gp_f && gp_conv < 0 && i == GP_INF));      /* (not found: no answer) */
+        sol_at = was;
+        if(!none && !n--) return k * XF_MAXF + i;
+    }
+    return -1;
+}
 static bool io_answer(int n, fio_answer_t *o)
 {
     if(terms_only) return false;
@@ -150,32 +161,26 @@ static bool io_answer(int n, fio_answer_t *o)
         fio_row(o, work_rows[io_from() + n], NULL, false);
         return true;
     }
-    int const was = sol_at;
-    for(int k = 0; k < nsols; k++) for(int i = 0; i < form->nf; i++) {
-        sol_at = k;
-        bool const none = !isnan(asked[i]) || no_such_n(i);
-        sol_at = was;
-        if(none || n--) continue;
-        double const v = sols[k][i];
-        o->set = nsols > 1 ? (uint8_t)(k + 1) : 0;
-        io_put(o->name, sizeof o->name, io_name(i));
-        if(sym_result && res_e[k][i]) {
-            bool const dec = res_dec && res_d[k][i];
-            fio_row(o, dec ? res_d[k][i] : res_e[k][i], NULL, true);
-            o->v = v;
-            if(isfinite(v)) io_put(o->unit, sizeof o->unit, form->f[i].unit);
-            return true;
-        }
+    int const at = io_which(n), k = at / XF_MAXF, i = at % XF_MAXF;
+    if(at < 0) return false;
+    double const v = sols[k][i];
+    o->set = nsols > 1 ? (uint8_t)(k + 1) : 0;
+    io_put(o->name, sizeof o->name, io_name(i));
+    if(sym_result && res_e[k][i]) {
+        bool const dec = res_dec && res_d[k][i];
+        fio_row(o, dec ? res_d[k][i] : res_e[k][i], NULL, true);
         o->v = v;
-        if(isnan(v)) { strcpy(o->text, form->f == gp_f && gp_conv < 0 && i == GP_INF ? "No sum to infinity: it diverges" : "?"); return true; }
-        expr_t *e = m2_new(NULL, 0, false);
-        if(e) ev_show(eq_number(v), 2, e);
-        fio_row(o, fio_keep(e), NULL, true);
-        o->v = v;
-        io_put(o->unit, sizeof o->unit, form->f[i].unit);
+        if(isfinite(v)) io_put(o->unit, sizeof o->unit, form->f[i].unit);
         return true;
     }
-    return false;
+    o->v = v;
+    if(isnan(v)) { strcpy(o->text, "No sum to infinity: it diverges"); return true; }
+    expr_t *e = m2_new(NULL, 0, false);
+    if(e) ev_show(eq_number(v), 2, e);
+    fio_row(o, fio_keep(e), NULL, true);
+    o->v = v;
+    io_put(o->unit, sizeof o->unit, form->f[i].unit);
+    return true;
 }
 /* The lines: what the Result tab says besides, then the Working */
 static int io_notes(int n, char *t, int size)   /* note n of the result; 0: there is none */

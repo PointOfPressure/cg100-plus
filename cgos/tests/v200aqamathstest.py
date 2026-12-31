@@ -40,7 +40,7 @@ def keys(s):
 def run(k, vanilla=False):
     """the text of every frame, a string a key"""
     e = {a: b for a, b in os.environ.items() if not a.startswith('SIM_')}
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1')
+    e.update(SIM_APP='os', SIM_ROWS='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_SLOW='1')
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + k.split(), capture_output=True, timeout=240, env=e)
     out = []
@@ -55,8 +55,8 @@ def check(name, ok, info=''):
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 def seen(k, downs=14, vanilla=False):
-    rc, f = run(keys(k) + ' DOWN' * downs, vanilla)
-    return rc, flat(' | '.join(f[-downs - 1:]))
+    rc, f = run(keys(k) + ' DOWN' * downs + ' EXE' + ' DOWN' * downs, vanilla)       # (EXE: its Working)
+    return rc, flat(' | '.join(f[-2 * downs - 2:]))
 
 # 1. (the task, the words typed at HOME, the keys after EXE on the first row, KEYS: all of them, what the page must say)
 TASKS = [

@@ -7,7 +7,7 @@
 3. sizes    a formula grows with the text size; what is raised is at least 7 px high (its x); a formula in a sentence stands on the words' base line and matches them
 4. heavier  Bold Maths: more ink, nothing moves; TOOLS turns it on the open page, which stays where it was, and it is kept; its row and its search
 5. themes   the thin letters' darkest line against the ground in every theme
-6. off      Smooth Text off, the part missing: Casio's letters, as before; no Bold Maths; Calculate, a form, Show Working never have the new letters
+6. off      Smooth Notes off, the part missing: Casio's letters, as before; no Bold Maths; Calculate, a form, Show Working never have the new letters
 7. licence  the font's licence is in the repository, the credits name it
 Prints 'passed N of M'."""
 import scratch
@@ -174,12 +174,12 @@ if 'heavier' in PARTS:
     check('heavier: ... which stays where it was: the words stand still', same(sim(SHEET + ' UP DOWN')[0], thin) and same(sim(SHEET + TURN + ' UP DOWN')[0], heavy) and same(sim(SHEET + TURN + TURN)[0], thin), words[:5])
     check('heavier: it is kept', same(sim('HOME ' + SHEET, store=d)[0][24:], heavy[24:]))
     check('heavier: TOOLS says how it is', [t for t in sim(SHEET + ' TOOLS')[1]][-2:] == ['Bold Maths', 'Off'] and sim(SHEET + ' TOOLS', SIM_BOLDMATHS=1)[1][-1] == 'On')
-    row = lambda **e: sim(Q('SMOOTH TEXT') + ' EXE', **e)[1]
-    PAGE = 'TAN DOWN DOWN DOWN DOWN OK' + ' DOWN' * 7
-    check('heavier: its row is under Smooth Text', 'Bold Maths' in sim(PAGE)[1], sim(PAGE)[1])
+    row = lambda **e: sim(Q('SMOOTH NOTES') + ' EXE', **e)[1]
+    PAGE = 'TAN DOWN DOWN DOWN DOWN OK' + ' DOWN' * 8
+    check('heavier: its row is under Smooth Notes', 'Bold Maths' in sim(PAGE)[1], sim(PAGE)[1])
     check('heavier: HOME\'s search finds it, and lights it', any('Bold Maths' in t for t in sim(Q('BOLD MATHS'))[1]) and same(sim(Q('BOLD MATHS') + ' EXE')[0], sim(PAGE)[0]))
     check('heavier: the row turns it', dark(sim(PAGE + ' OK HOME ' + SHEET)[0]) > 1.05 * dark(thin))
-    check('heavier: without Smooth Text no row, and it is not found', 'Bold Maths' not in sim(PAGE, SIM_SMOOTHTEXT=0)[1] and not any('Bold Maths  ' in t for t in sim(Q('BOLD MATHS'), SIM_SMOOTHTEXT=0)[1]))
+    check('heavier: without Smooth Notes no row, and it is not found', 'Bold Maths' not in sim(PAGE, SIM_SMOOTHTEXT=0)[1] and not any('Bold Maths  ' in t for t in sim(Q('BOLD MATHS'), SIM_SMOOTHTEXT=0)[1]))
     check('heavier: the row comes and goes with the switch above it', 'Bold Maths' not in sim(PAGE + ' UP OK')[1] and 'Bold Maths' in sim(PAGE + ' UP OK OK DOWN')[1])
 
 if 'themes' in PARTS:
@@ -207,7 +207,7 @@ if 'off' in PARTS:
     a, t = page(T, SIM_SMOOTHTEXT=0)
     b, t2 = page(T, SIM_NOPART='rfs,rfn,rfl,tex,texm,texl')
     c, t3 = page(T, SIM_SMOOTHTEXT=0, SIM_BOLDMATHS=1)
-    check('off: Smooth Text off: tex.c isn\'t asked, the file missing is the same, Bold Maths changes nothing', not t and not t2 and not t3 and same(a, b) and same(a, c), (len(t), len(t2), len(t3)))
+    check('off: Smooth Notes off: tex.c isn\'t asked, the file missing is the same, Bold Maths changes nothing', not t and not t2 and not t3 and same(a, b) and same(a, c), (len(t), len(t2), len(t3)))
     k = ink(a)
     check('off: ... and it is in Casio\'s letters: no grey', ((k > .1) & (k < .9)).sum() == 0, ((k > .1) & (k < .9)).sum())
     x = page('Words alone, and 5 of them.\\n', SIM_NOPART='tex')[0]

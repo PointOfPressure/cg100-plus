@@ -84,7 +84,7 @@ Q = [
     ('r form', None, 'R Form  Calculate TOOLS', ['R Form', 'Best fit']),
     ('identity check', None, 'Check My Working  TOOLS', ['Line 1:', 'Line 2:']),
     ('help', None, 'CG100+ Help  System > CG100+', ['CG100+ Help', 'Menu Numbers']),       # (V200ONB: the switch, with Help off)
-    ('suvat', None, 'Constant Acceleration  Question', ['Constant Acceleration', 'u=']),
+    ('suvat', None, 'Constant Acceleration  Question', ['Constant Acceleration', 'Start velocity']),
     ('projectile', None, 'Projectiles  Question', ['Projectile']),
     ('pulley', None, 'Connected Particles: Pulley  Question', ['Connected Particles']),
     ('conditional probability', None, 'Conditional Probability  Question', ['Two Events A, B']),

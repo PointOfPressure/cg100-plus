@@ -324,18 +324,18 @@ def decode(t):
     for k in REP: b = b.replace(k, REP[k].encode())
     return b.decode('utf-8', 'replace')
 MORE = 10        # DOWNs after the answer: every row of it is read
-def play(keys, board, store='', vanilla=False):
+def play(keys, board, store='', vanilla=False, work=False):
     env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    env.update(SIM_APP='os', SIM_BOARD=str(board), SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_ALLROWS='1')      # (ALLROWS: DOWN stops at the rows a choice makes idle too: fill() counts them)
+    env.update(SIM_APP='os', SIM_BOARD=str(board), SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_ALLROWS='1', SIM_ROWS='1')      # (ALLROWS: DOWN stops at the rows a choice makes idle too: fill() counts them)
     if OS_IMG: env['CG100_OS'] = OS_IMG          # not set: the simulator's own path (an empty one stops it)
     if store: env['SIM_VARS'] = store
     if vanilla: env['SIM_VANILLA'] = '1'
-    try: r = subprocess.run([SIM] + keys + ['DOWN'] * MORE, env=env, capture_output=True, timeout=120)
+    try: r = subprocess.run([SIM] + keys + ['DOWN'] * MORE + (['EXE'] + ['DOWN'] * MORE) * work, env=env, capture_output=True, timeout=120)
     except subprocess.TimeoutExpired: return ['HUNG'], ''
     log = r.stderr.decode('latin-1').split('\n')
     at = [j for j, l in enumerate(log) if l.startswith('KEY ')] + [len(log)]
     seen = []
-    first = len(at) - 2 - MORE
+    first = len(at) - 2 - MORE - (1 + MORE) * work      # (work: EXE on the answers, the Working of a form in the new look)
     for q in range(first, len(at) - 1):
         here = set()
         for l in log[at[q] + 1:at[q + 1]]:
@@ -362,6 +362,8 @@ def way(n, b=0):
     w, i = FORMS[n][0], TYPES.index(n.split('/')[0]) if FORMS[n][0] == 'S' else 0
     if b: i -= sum(t in HID for t in TYPES[:i])
     return ['HOME', 'CATALOG'] + word('question') + ['EXE'] + ['DOWN'] * i + ['EXE'] if w == 'S' else w
+VIEW = set(re.findall(r'case (XS_\w+):', open('../src/x_look.c').read() + open('../src/x_flook.c').read()))       # the forms in the new look (formview.c)
+OLD = {'XS_%s/edx' % t for t in ('SLOPE', 'PROJ', 'VARACC', 'FMA', 'LADDER')}       # (Edexcel's own rows of these: as they were)
 jobs = []       # (name, form, question, field, keys, board, store)
 for n, (w, qs) in FORMS.items():
     if ONLY and n not in ONLY or not qs: continue
@@ -381,7 +383,7 @@ for n, (w, qs) in FORMS.items():
         if k in NUMBER and i not in done and (n, l) not in NOT: check('%s: %s has a case' % (n, l), False, 'no question fills it')
 for n, f in SRC.items():
     if not ONLY and any(k in NUMBER for _, k in f) and n not in FORMS and n not in NOT: check('%s has a case' % n, False, 'a form with number fields')
-with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '8'))) as ex: got = dict(zip([(j[0], j[1], j[2], j[3], j[5]) for j in jobs], ex.map(lambda j: play(j[4], j[5], j[6]), jobs)))
+with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '8'))) as ex: got = dict(zip([(j[0], j[1], j[2], j[3], j[5]) for j in jobs], ex.map(lambda j: play(j[4], j[5], j[6], work=j[0].split('/')[0] in VIEW and j[0] not in OLD), jobs)))
 for n, q, i, kind, keys, b, st in jobs:
     s = got[n, q, i, kind, b][0]
     lab = '%s %s%s' % ('edx' if b else 'aqa', n, ' q%d' % q if q else '')
@@ -394,7 +396,7 @@ for n, q, i, kind, keys, b, st in jobs:
     elif refused(s): r = 'says why' if any(WHY in t for t in s) else 'refused: ' + ' / '.join(t for t in s if t not in ask)[-90:]
     elif kind == 'kept' and any('stored)' in t for t in s):
         rest = [t for t in s if 'stored)' not in t]
-        r = 'shown' if all(t in ask or re.search(r'\b%s(?![a-z])|%s[x\ufffd]' % (L, L), t) for t in rest) else 'SHOWN, OTHER ANSWER'
+        r = 'shown' if all(t in ask or re.search(r'(?i)\b%s(?![a-z])|%s[x\ufffd]' % (L, L), t) for t in rest) else 'SHOWN, OTHER ANSWER %s' % [t for t in rest if t not in ask][:4]
     elif carried(s, L): r = 'carried'
     elif kind == 'none' and s == zero: r = 'WRONG: as 0'
     elif kind == 'kept' and s == ask: r = 'WRONG: silent'

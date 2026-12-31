@@ -3,6 +3,7 @@
 HOME on the board named, its answers by hand; then every form with a value it has no use for: used, refused or named."""
 import os, re, sys
 from said import Said
+os.environ['SIM_ROWS'] = '1'     # the rows in the engine's order, each answer in full (cgos/src/formview.c)
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 exec(open('oct21stattest.py', encoding='utf-8').read().split('NORM, BIN, DATA')[0])      # its keys, rows and ask
 SIM = os.environ.get('SIMBIN', SIM)
@@ -158,7 +159,7 @@ q('mass M, P=2mg up: (2-0.5-0.2cos 30)g', SL, ('30', 'm', N, '0.2', '2mg'), ['a=
 q('moving, P empty, mu typed: let go', SL, ('30', 'm', N, '0.2'), ['a=-0.32679g'], x=['P=gm'], boards=A0)
 q('beam: a letter place for the load', MOM, (0, '6', '20', '1', '1', '30', '8'), ['It is off the beam'])
 q('projectile, U and the angle beside Up', PRO, ('20', '30', N, '15', N, N, N, N, N, N, N, '1'), ['Not used: Up', 'R=35.3'], boards=A0)
-q('projectile, only the angle beside Up', PRO, (N, '30', N, '15', N, N, N, N, N, N, N, '1'), ['Across and Up: both'], boards=A0)
+q('projectile, only the angle beside Up', PRO, (N, '30', N, '15', N, N, N, N, N, N, N, '1'), ['needed: speed across'], boards=A0)
 GRAPH, IJ = ('velocity time', 'Velocity-Time Graph', 6), ('motion with', 'Motion with Vectors', 6)
 q('graph: 48 m typed and right', GRAPH, ('0,4,8', '0,8,8', '48'), ['Distance=48'], x=['ERROR'])
 q('a start and a velocity typed as (1,2), (3,4)', IJ, ('(1,2)', '(3,4)', N, '2'), ['r=7i+10j'], x=['Not used'])

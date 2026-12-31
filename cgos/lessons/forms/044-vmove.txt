@@ -2,4 +2,4 @@ form: XS_VMOVE
 ask: A boat starts at i + 2j and moves at
 ask: 3i + 4j m/s. Where is it after 2 s?
 keys: [i+2j] EXE [3i+4j] EXE EXE 2 EXE NEXTTAB
-see: r=7i+10j
+see: 7i+10j
