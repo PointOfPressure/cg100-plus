@@ -1,7 +1,7 @@
 /* V210FORMLOOK: the Formula Solver's Mechanics in the forms' own look (formview.h; the rows: x_xlook.c). The rows here are numbers (cv) or, with
    letters or roots in them, expressions (cs): the look has both as expressions, made again whenever the form is drawn. */
 #include "formview.h"
-fv_look_t const *xl_formula(int which);
+#include "x_look.h"
 static fv_form_t xv;                    /* xv.look NULL: the form on the screen has none */
 static expr_t *xv_v[XF_MAXF];
 static uint32_t xv_open_;               /* the rows that a new form fills with 0, which are to be found this time */
@@ -223,7 +223,7 @@ static void xv_open(void)
     int const w = (int)(form - xf_forms);
     xv.look = NULL;
     xv_of = form;
-    if(!os_extras || !PART_THERE(fview)) return;
+    if(!os_extras || !LOOK_FORMULA(w) || !PART_THERE(fview)) return;
     fv_look_t const *k = xl_formula(w);
     if(!k) return;
     static fv_look_t bare;

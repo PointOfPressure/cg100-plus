@@ -10,6 +10,7 @@
 #include "formio.h"
 #include "theme.h"
 #include "python.h"
+#include "os.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -611,11 +612,15 @@ void part_run(void (*f)(void))
 bool parts_ahead(void)
 {
     enum { SPARE = 1024 * 1024 };           /* (what a script takes: nothing has to be closed for it) */
-    static int at;
-    while(at < PARTS_MAX && part_list[at].pack) {
-        part_t const *q = &part_list[at++];
+    static int at = -2;
+    while(at < PARTS_MAX && (at < 0 || part_list[at].pack)) {
+        /* (V210FORMLOOK: Statistics and Spreadsheet first, so that they are what trim() closes for a form, and Graph stays) */
+        int first = 0;
+        if(at < 0) while(part_list[first].pack && strcmp(part_list[first].name, at == -2 ? "stat" : "sheet")) first++;
+        part_t const *q = &part_list[at < 0 ? first : at];
+        at++;
         mem_area_t a;
-        if(!strcmp(q->name, "fview")) continue;         /* (V210FORMLOOK: only a form needs it; here it took the room of one of Casio's apps) */
+        if(!q->pack || !strcmp(q->name, "fview")) continue;         /* (only a form needs that one; here it took the room of one of Casio's apps) */
         if(*q->pack->done || (strcmp(q->file, "CGCASIO.CGP") && strcmp(q->file, "CGAPPS.CGP") && strcmp(q->file, "CGFORMS.CGP")) || !part_there_(q->pack, "")) continue;
         if(!mem_big(&a) || a.largest < (uint32_t)q->len + SPARE) break;
         if(part_open_(q->pack, "") == PART_OK) return true;
@@ -638,10 +643,13 @@ bool part_quiet_(late_t const *p, char const *name)
    60 ms each in a dark theme, as often the one that was being opened */
 static void trim(void)
 {
-    #define FORMS_(i) (!strcmp(part_list[i].name, "solve") || !strcmp(part_list[i].name, "furth") || !strcmp(part_list[i].name, "cas"))
+    #define FORMS_(i) (!strcmp(part_list[i].name, "solve") || !strcmp(part_list[i].name, "furth") || !strcmp(part_list[i].name, "cas") || !strcmp(part_list[i].name, "fview") || !strcmp(part_list[i].name, "flook"))
+    /* V210FORMLOOK: the app that is being opened stays: it was closed here, and read again a moment later */
+    char const *const mine = os_cur_app == 2 || os_cur_app == 3 || os_cur_app == 6 ? "stat" : os_cur_app == 4 || os_cur_app == 7 || os_cur_app == 9 ? "graph" : os_cur_app == 10 ? "sheet" : "";
     /* (256 KB of work, what lies between the blocks, and some for the screens; their small things have memroom.c's 128 KB. With 336 a form's result
-       could find 228 KB, and its maths letters ask for 240 (rt_room): 48 more. Casio's apps have 107 KB in hand before one of them would go) */
-    uint32_t need = 384 * 1024, forms[2] = { 0, 0 };
+       could find 228 KB, and its maths letters ask for 240 (rt_room): 48 more. Casio's apps have 107 KB in hand before one of them would go.
+       V210FORMLOOK: 48 more: with 384 a form of Further Maths had 214 left in pieces of 51, and the symbolic maths asks for 67 in one: "Memory ERROR") */
+    uint32_t need = 432 * 1024, forms[2] = { 0, 0 };
     for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) {
         if(open_[i].raw && busy(&part_list[i])) return;
         if(!FORMS_(i)) continue;
@@ -659,7 +667,7 @@ static void trim(void)
             bool const any_time = !FORMS_(i) && !(q->users[0] & forms[0]) && !(q->users[1] & forms[1]);
             if(FORMS_(i) || any_time) have += (uint32_t)q->len;
             if(any_time) { if((uint32_t)q->len > most) most = (uint32_t)q->len; }
-            else if(FORMS_(i)) continue;
+            else if(FORMS_(i) || !strcmp(q->name, mine)) continue;
             else if(best < 0 || open_[i].used < open_[best].used) best = i;
         }
         if(best < 0 || have >= need + most || have + (uint32_t)theme_held() >= need + most) return;     /* (theme_held: slow) */

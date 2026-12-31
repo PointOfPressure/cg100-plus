@@ -3,14 +3,14 @@
 #include "formview.h"
 /* type t's (XS_...); how: 0 AQA's rows, 1 another board's own, 2 GCSE's. NULL: it has none yet, and is drawn as it was */
 fv_look_t const *xl_look(int t, int how);
+/* which have one: asked before their part is opened, which takes 45 ms (a new look: here too, or its form stays as it was) */
+#define LOOK_TYPE(t) (((t) >= XS_SUVAT && (t) <= XS_VTGRAPH) || (t) == XS_VMOVE || (t) == XS_STRINGS)
+#define LOOK_FORMULA(w) (((w) >= 1 && (w) <= 10) || ((w) >= 17 && (w) <= 23))
 fv_look_t const *xl_flook(int t);
 fv_look_t const *xl_formula(int which);         /* the Formula Solver's form (x_xlook.c) */
 void xl_draw(int t, fp_t const *p), xl_fdraw(int t, fp_t const *p);     /* another form's drawing, with .map */
-#ifndef LOOK_MORE       /* (a file's looks have it in common: x_look.c) */
-#define LOOK_MORE
-#endif
-#define LOOK(rows, answers) .row = rows, .n = sizeof rows / sizeof *rows, .ans = answers, .nans = sizeof answers / sizeof *answers LOOK_MORE
-#define LOOK_ROWS(rows) .row = rows, .n = sizeof rows / sizeof *rows LOOK_MORE
+#define LOOK(rows, answers) .row = rows, .n = sizeof rows / sizeof *rows, .ans = answers, .nans = sizeof answers / sizeof *answers
+#define LOOK_ROWS(rows) .row = rows, .n = sizeof rows / sizeof *rows
 /* the last row of most of them */
 #define ROW_ACC(field) { field, FV_MORE | FV_PLAIN, "Accuracy", "", "Only if the question asks for it: 3 significant figures" }
 /* directions in words: + in full, + short, - in full, - short */

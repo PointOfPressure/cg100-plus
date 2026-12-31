@@ -1,5 +1,4 @@
 /* V210FORMLOOK: the rows, the sentences and the drawings of A-level Mechanics' question types (x_look.h). How to write one: docs/FORMS.md */
-#define LOOK_MORE , .needs = true
 #include "x_look.h"
 #include "x_solve.h"
 #include <math.h>
@@ -529,7 +528,7 @@ static fv_look_t const vt_look = {
     "A velocity-time graph made of straight lines.",
     "Type its corners. Slopes give the accelerations, the area under it gives how far it goes.",
     "A car speeds up from rest to 8 m/s in 5 s, then keeps that speed for 7 s. How far does it go?",
-    LOOK(vt_r, vt_a), .draw = vt_d
+    LOOK(vt_r, vt_a), .draw = vt_d, .speaks = true         /* (Edexcel: how to sketch one) */
 };
 static fv_row_t const vt_g[] = {
     { 0, 0, "Times of the corners", "t", "At each corner of the graph, commas between: 0,5,12", .unit = "s" },
