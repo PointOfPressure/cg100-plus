@@ -50,7 +50,7 @@ Pictures: `docs/shots/v210uncard/` (before | after | Casio's with the + off).
 
 - **Form view:** What Is This? and Input Descriptions are v210formlook's (its branch is merged here), not a copy. Year by Year is a graph in Casio's frame.
 - **A wrong word mended:** the straight line answer said "Loses each year: 1166.67" when the first year had seven months. It says "Loses in year 1: 1166.67" and gives the year that was asked beside it.
-- **Dutch:** the row SI had turned into "ER". It is SI again, as on the OS.
+- **Languages:** the letters of the rows are the OS's in every language: the Dutch row SI had turned into "ER" and is SI again, and the French and Italian date and bond rows keep the letters the OS gives them.
 
 ## 3. cards.c
 
@@ -62,7 +62,7 @@ Pictures: `docs/shots/v210uncard/` (before | after | Casio's with the + off).
 | the core, CGOS.g3a | 1,263,092 | 1,262,460 | **632 less** |
 | each language file (French) | 541,024 | 542,716 | 1,692 more: the new texts |
 
-Both were built from the same main and v210formlook, with and without this job. After v210formlook's last commit came in, this branch's files are 115,056 and 1,262,576.
+Both were built from the same main and v210formlook, with and without this job. After v210formlook's last commit came in, this branch's files are 115,100 and 1,262,592.
 
 **A fault it brought to light:** with Menu Animations on, a list that scrolls and ends in a cut row pulled its tabs up with it. Financial's list does that. `menuanim.c` now looks first for a list without what stands still under it.
 
@@ -92,6 +92,9 @@ The README's line for Kin1009 names the numbers on the menus in place of the wor
 
 - **All themes:** every screen of Financial and Geometry in the two suites, in every theme, for colours that can't be read; four of them looked at (themes.png). Six languages looked at (languages.png).
 - **Builds:** `./build.sh cgos`, `tools/build-giac.sh`, `tools/build-codemap-test.sh` and `hwbig`, 0 errors.
+- **Speed** on the emulated calculator (v103perftest): DOWN in Financial's list 16 ms, as in the tiles. Opening a form and DOWN in it take 16 ms; in the tiles' form it was 12. The recorded times are the new screens'.
+- **The first `--touched` run was red.** Mine, all mended: the French and Italian letters above; and tests that still pressed the tiles' keys (menunumtest, v200keyreptest, v200hometiletest, v103perftest) or named cards.c (groupstest). The rest was v210formlook's and is mended there.
+- **Two tests changed that aren't about the tiles:** v200langtexttest no longer counts the spaces at the end of a text as text (CASIO's Portuguese "Fluxo Caixa" has seven). v200realtest pressed BACK twice, the second while a setting was being saved: that BACK stayed in the OS's key buffer, and with this build's timing the Add-ins page took it later and went on to HOME. The test waits for the save now. A BACK pressed at that moment on a calculator can do the same; that is as it was, and I didn't change it.
 - **The last run,** `tests/run.sh --touched`: RESULT
 
 ## Inbox
