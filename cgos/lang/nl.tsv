@@ -5002,7 +5002,7 @@ Bond Enthalpies (list)	Bindingsenthalpie
 Bond enthalpies are positive	Bindingsenthalpieën zijn positief
 Bond enthalpy	Bindingsenthalpie
 Bonds	Obligaties
-Bonds  Financial	Obligaties  Financieel
+Bonds  Bond Calculation	Obligaties  Obligatieberek.
 Boolean Algebra	Booleaanse algebra
 Born-Haber Cycle	Born-Haberkringloop
 Born-Haber Cycle (list)	Born-Haber
@@ -5986,7 +5986,7 @@ Convergent (to %s)	Convergent (naar %s)
 Converges: only the value with -1<r<1	Convergeert: alleen de waarde met -1<r<1
 Convert PDFs on a PC with Casio Unlocked	Zet pdf's op een pc om met Casio Unlocked
 Convert Rates	Rentes omrekenen
-Convert Rates  Financial	Rentes omrekenen  Financieel
+Convert Rates  Conversion	Rentes omrekenen  Omzetting
 Convert Units	Eenheden omrekenen
 Convert Units (list)	Eenheden omrekenen
 Convert a Number	Een getal omrekenen
@@ -6044,7 +6044,7 @@ Cosine rule: the side %s	Cosinusregel: de zijde %s
 Cosines	Cosinussen
 Cost	Kosten
 Cost and Profit	Kosten en winst
-Cost and Profit  Financial	Kosten en winst  Financieel
+Cost and Profit  Cost/Sell/Margin	Kosten en winst  Kost/verkoop/marge
 Cost and number\tcost of one more	Kosten en aantal\tkosten van één meer
 Cost and profit	Kosten en winst
 Cost and time\tcost of each hour	Kosten en tijd\tkosten van elk uur
@@ -6272,7 +6272,7 @@ Daughters who carry it	Dochters die drager zijn
 Daughters with it	Dochters ermee
 Daughters: %s	Dochters: %s
 Days and Dates	Dagen en datums
-Days and Dates  Financial	Dagen en datums  Financieel
+Days and Dates  Days Calculation	Dagen en datums  Dagenberekening
 Days and dates	Dagen en datums
 Days between	Dagen ertussen
 Days between dates, or a date later	Dagen tussen datums, of een latere datum
@@ -10829,7 +10829,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Last op de staaf: 2 voo
 Load: a number of M, e.g. 2 for 2M	Last: een aantal M, bijv. 2 voor 2M
 Loads: objects on the beam\n(empty: none)	Lasten: voorwerpen op de balk\n(leeg: geen)
 Loan Payments	Leningaflossing
-Loan Payments  Financial	Leningaflossing  Financieel
+Loan Payments  Amortization	Leningaflossing  Aflossing
 Loan amount	Leenbedrag
 Loan paid off by it	Aflossingsdeel
 Loan payments	Leningaflossing
@@ -24270,3 +24270,4 @@ When the question gives a coupon, a price and the day it ends.	Als de opgave een
 RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD is wat het per jaar oplevert
 Answer in Words	Antwoord in woorden
 Year by Year	Jaar voor jaar
+Loses in year %d: %s	Verliest in jaar %d: %s

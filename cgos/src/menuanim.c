@@ -819,7 +819,10 @@ static bool scroll(uint16_t const *f, box_t const *d)
     static int8_t const tries[] = { 0, -1, -2, 1, 2, -3, 3, -4, 4 };
     /* (under a table is the lit cell's value: a block or two fewer) */
     /* (V200EDGES: a list may end in a cut row, at the bottom, the top or both: without it) */
-    for(unsigned i = 0; i < (grid ? 3 : tiles ? 1 : 4) * sizeof tries && !h; i++) {
+    /* (V210UNCARD: first without what stands still past the last changed row: tabs, not a row of the list; then with it) */
+    unsigned const ways = (grid ? 3 : tiles ? 1 : 4) * sizeof tries;
+    for(unsigned n = tiles || grid ? ways : 0; n < 2 * ways && !h; n++) {
+        unsigned const i = n % ways;
         int p = (tiles ? 64 + FR_DB / 2 : h0) + tries[i % sizeof tries], same = 0, all = 0;
         l0 = s.y0; l1 = s.y1;
         while(l0 > y0 && l0 - p >= PY0 - 6) l0 -= p;
@@ -834,6 +837,14 @@ static bool scroll(uint16_t const *f, box_t const *d)
         }
         if(l1 < s.y1 || l0 > s.y0) continue;
         if(l1 - l0 + 1 < 2 * p) continue;
+        int still = 0;
+        for(int y = y1 + 1; y <= l1 && n < ways; y++) {
+            uint16_t const *r = anim_row(f, y), page = page_colour();
+            int x = rx0 + 2;
+            while(x < rx1 - 6 && r[x] == page) x++;
+            still += x < rx1 - 6;
+        }
+        if(still > 4) continue;
         for(int y = l0; y <= l1; y += 3) {
             int o = y + dir * p;
             if(o < l0 || o > l1 || (y >= s.y0 && y <= s.y1) || (o >= s.y0 && o <= s.y1)) continue;

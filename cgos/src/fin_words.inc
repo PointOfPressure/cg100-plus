@@ -219,7 +219,14 @@ static void w_answer(void)
         snprintf(l[2], sizeof l[2], "%s%s%s", TR(net < 0 ? "you pay " : "you get "), a, TR(net < 0 ? " more than you get" : " more than you pay"));
     }
     else if(mode == FM_DAYS) { w_line(0, l[1], sizeof l[1]); w_line(it ? 2 : 1, l[2], sizeof l[2]); }
-    else if(mode == FM_DEPR && it < 4) { w_line(10, l[1], sizeof l[1]); if(it == 0) w_line(11, l[2], sizeof l[2]); }
+    else if(mode == FM_DEPR && it < 4) {        /* straight line: year 1, the year asked, what is left over; the others: the year asked */
+        int const j = (int)fin_v[FV_J];
+        for(int i = 0; i < (it || j < 2 ? 1 : 2); i++) {
+            w_money(fin_v[it ? modes[mode].row[modes[mode].item[it].row].v : i ? FV_SLJ : FV_SL1], a, sizeof a);
+            snprintf(l[i], sizeof l[i], "Loses in year %d: %s", it || i ? j : 1, a);
+        }
+        if(it == 0 && fin_v[FV_SLK]) w_line(11, l[2], sizeof l[2]);
+    }
     else if(mode == FM_AMT) {
         int const p = (int)fin_v[FV_PM1], z = (int)fin_v[FV_PM2];
         if(it == 0) snprintf(l[1], sizeof l[1], "After payment %d", z);

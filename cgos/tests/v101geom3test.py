@@ -129,14 +129,13 @@ check('a length\'s menu: Paste, Unlock, Lock', all(x in t for x in ('Paste', 'Un
 #--- 4. exact ----------------------------------------------------------------------------------------
 CIRC = 'TOOLS 1 6 OK %s OK BACK %s OK VARIABLE' % (n('RIGHT', 10), n('UP', 4))
 ROOT, PI = '\\x86', '\\xe6O'          # (as SIM_TEXTLOG prints Casio's codes)
-def plus(keys): return keys.replace('TOOLS 1 2', 'TOOLS 2').replace('TOOLS 1 6', 'TOOLS 6')       # (the + 's TOOLS: the tools at once)
 for name, keys, right, want in (('length 1.34164078', SEG + ' VARIABLE', 0, '3' + ROOT + '5/5'), ('circumference 7.53982236', CIRC, 1, '12' + PI + '/5'),
                          ('circle\'s area 4.52389342', CIRC, 2, '36' + PI + '/25')):
-    rc, _, err = run('COMMA ' + plus(keys) + ' RIGHT' * right, plus=True)
+    rc, _, err = run('COMMA ' + keys + (' LEFT OK%s OK' % (' RIGHT' * right) if right else ''), plus=True)
     check('+ %s: %s' % (name, want.replace(ROOT, 'root').replace(PI, 'pi')), want in texts(err), texts(err))
     rc, _, err = run('COMMA ' + keys + (' LEFT OK%s OK' % (' RIGHT' * right) if right else ''))
     check('plain Casio %s: no exact form' % name, want not in texts(err) and name.split()[-1] in texts(err), texts(err))
-rc, _, err = run('COMMA ' + plus(CIRC), plus=True)
+rc, _, err = run('COMMA ' + CIRC, plus=True)
 check('+ radius 1.2: exact as it is, nothing added', '1.2' in texts(err) and not any(x != '1.2' and x.startswith(('1.2', '6/5')) for x in texts(err)), texts(err))
 
 shutil.rmtree(TMP, ignore_errors=True)

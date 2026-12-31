@@ -5038,7 +5038,7 @@ Bond Enthalpies (list)	Entalp. de ligação
 Bond enthalpies are positive	As entalpias de ligação são positivas
 Bond enthalpy	Entalpia de ligação
 Bonds	Obrigações
-Bonds  Financial	Obrigações  Finanças
+Bonds  Bond Calculation	Obrigações  Cálculo Títulos
 Boolean Algebra	Álgebra de Boole
 Born-Haber Cycle	Ciclo de Born-Haber
 Born-Haber Cycle (list)	Born-Haber
@@ -6030,7 +6030,7 @@ Convergent (to %s)	Convergente (para %s)
 Converges: only the value with -1<r<1	Converge: só o valor com -1<r<1
 Convert PDFs on a PC with Casio Unlocked	PDF: converter com Casio Unlocked (PC)
 Convert Rates	Converter taxas
-Convert Rates  Financial	Converter taxas  Finanças
+Convert Rates  Conversion	Converter taxas  Conversão
 Convert Units	Converter unidades
 Convert Units (list)	Converter unidades
 Convert a Number	Converter um número
@@ -6091,7 +6091,7 @@ Cosine rule: the side %s	Lei dos cossenos: o lado %s
 Cosines	Cossenos
 Cost	Custo
 Cost and Profit	Custo e lucro
-Cost and Profit  Financial	Custo e lucro  Finanças
+Cost and Profit  Cost/Sell/Margin	Custo e lucro  Custo/Venda/Margem
 Cost and number\tcost of one more	Custo e número\tcusto de mais um
 Cost and profit	Custo e lucro
 Cost and time\tcost of each hour	Custo e tempo\tcusto de cada hora
@@ -6322,7 +6322,7 @@ Daughters who carry it	Filhas portadoras
 Daughters with it	Filhas com ela
 Daughters: %s	Filhas: %s
 Days and Dates	Dias e datas
-Days and Dates  Financial	Dias e datas  Finanças
+Days and Dates  Days Calculation	Dias e datas  Cálculo Dias
 Days and dates	Dias e datas
 Days between	Dias entre elas
 Days between dates, or a date later	Dias entre datas, ou uma data posterior
@@ -10901,7 +10901,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Carga na barra: 2 para 
 Load: a number of M, e.g. 2 for 2M	Carga: um número de M, p. ex. 2 para 2M
 Loads: objects on the beam\n(empty: none)	Cargas: objetos sobre a viga\n(vazio: nenhum)
 Loan Payments	Prestações
-Loan Payments  Financial	Prestações  Finanças
+Loan Payments  Amortization	Prestações  Amortização
 Loan amount	Valor do empréstimo
 Loan paid off by it	Parte de capital
 Loan payments	Prestações
@@ -24459,3 +24459,4 @@ When the question gives a coupon, a price and the day it ends.	Quando o exercíc
 RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD é o que rende por ano
 Answer in Words	Resposta por palavras
 Year by Year	Ano a ano
+Loses in year %d: %s	Perde no ano %d: %s

@@ -15,7 +15,7 @@ import critcalcfixtest as C
 from critcalcfixtest import check, flat, play
 
 S = lambda w: '{SHIFT CATALOG}"%s"' % w
-WORK3 = '{EXP}23;5;1000;0;_1;1;$'
+WORK3 = '{EXP}_{OK}_>>>>_3;5;-1000;0;_1;1;{PGUP}{OK}'          # (Financial > Compound Interest, Solve for FV)
 SUM = '7{TOOLS}2'
 def rec(a, b, u): return '7%s{CATALOG}12%s;%s;${TOOLS}{UP}{OK}' % (a, '+%s' % b if b else '', u)
 LISTS = '4' + ';'.join('111222333') + ';>' + ''.join(v + ';' for v in '10 12 11 15 17 16 20 22 21'.split()) + '$'
@@ -30,12 +30,12 @@ NO1 = 'No evidence for'
 # (name, keys, DOWNs, what must be there, what must not)
 JOBS = [
     # 1. half a penny goes up, everywhere
-    ('1 the card', WORK3, 0, ['1157.63', 'FV=1157.625', '157.63'], ['1157.62|']),
-    ('1 its Working', WORK3 + ';', 9, ['1157.63'], ['1157.62|']),
-    ('1 its Graph', WORK3 + '2', 0, ['After 3 years: 1157.63', '157.63'], []),
-    ('1 simple interest', '{EXP}173;5;12.5;$', 0, ['0.13', 'SI=0.125'], ['0.12|']),
-    ('1 its Working', '{EXP}173;5;12.5;$;', 9, ['0.13'], ['0.12|']),
-    ('1 not a half: as it was', '{EXP}24;3;2000;0;_1;1;$', 0, ['2251.02', '251.02'], []),
+    ('1 the answer, in words', WORK3 + '{TOOLS}5', 0, ['1157.63', 'FV|=|1157.625', '157.63'], ['1157.62|']),
+    ('1 its Working', WORK3 + '{TOOLS}4', 9, ['1157.63'], ['1157.62|']),
+    ('1 year by year', WORK3 + '{TOOLS}6', 0, ['After 3 years: 1157.63', '157.63'], []),
+    ('1 simple interest', '{EXP}{OK}__73;5;12.5;{PGUP}{OK}{TOOLS}5', 0, ['0.13', '0.125'], ['0.12|']),
+    ('1 its Working', '{EXP}{OK}__73;5;12.5;{PGUP}{OK}{TOOLS}4', 9, ['0.13'], ['0.12|']),
+    ('1 not a half: as it was', '{EXP}_{OK}_>>>>_4;3;-2000;0;_1;1;{PGUP}{OK}{TOOLS}5', 0, ['2251.02', '251.02'], []),
     # 2. Series Sum, with x
     ('2 x²', SUM + 'x²;1;10;$', 0, ['385'], ['x³']),
     ('2 3x+1', SUM + '3x+1;1;20;$', 0, ['650'], []),
@@ -75,14 +75,14 @@ JOBS = [
     ('7 5%', BIN + '20;0.3;_5;1;$', 0, ['Reject H0'], ['Do not', 'is 5%']),
     ('7 0.05: what it is taken for is said', BIN + '20;0.3;_0.05;1;$', 0, ['Level 0.05 is 5%', 'Reject H0'], ['Do not']),
     # 9. on to the empty row
-    ('9 Convert Rates', '{EXP}512;;5;||;', 0, ['Advertised rate', '5'], ['EFF = 0']),
-    ('9 Cost and Profit', '{EXP}6;10;20;{PGUP};', 0, ['Cst = 8'], []),
-    ('9 a loan without its payment', '{EXP}41;12;240;6;100000;$', 0, ['Fill in this row first:', 'Regular payment'], ['106167']),
-    ('9 0 typed is 0', '{EXP}41;12;240;6;100000;$;0;$', 0, ['106167.78'], ['Fill in']),
-    ('9 a payment of 0 is never asked for', '{EXP}2{PGDOWN}||;', 0, ['Fill in this row first:', 'Number of payments'], []),
+    ('9 Convert Rates', '{EXP}____{OK}__12;_5;{PGUP}{OK}', 0, ['Advertised rate', '5.1161897'], ['EFF | = | 0 ']),
+    ('9 Cost and Profit', '{EXP}_____{OK}___10;20;{PGUP}{OK}', 0, ['Cst | = | 8'], []),
+    ('9 a loan without its payment', '{EXP}___{OK}__1;12;240;6;100000;{PGUP}{OK}', 0, ['Fill in this row first:', 'Regular payment'], ['106167']),
+    ('9 0 typed is 0', '{EXP}___{OK}__1;12;240;6;100000;{PGUP}{OK}{BACK}{PGUP}{OK}{TOOLS}4', 0, ['106167.78'], ['Fill in']),
+    ('9 a payment of 0 is never asked for', '{EXP}_{OK}_>>>>_|{OK}', 0, ['Fill in this row first:', 'Number of payments'], []),
     # 11. day, month, year
-    ('11 the day first', '{EXP}7;25;12;2024;', 0, ['Wed 25 Dec 2024', 'Second date'], []),
-    ('11 no such date', '{EXP}7;30;2;', 0, ['There is no such date'], []),
+    ('11 a date in words, the day first', '{EXP}______{OK}___{OK}12;25;2024;;{PGUP}{OK}{TOOLS}4', 0, ['Wed 25 Dec 2024', 'Second date'], []),
+    ('11 no such date', '{EXP}______{OK}__{OK}2;30;2024;;', 0, ['Invalid Setting'], []),
     # 12, 13, 16. Statistics' own tests
     ('12 not enough evidence', '45;6;7;$' + '{OK}3____6;1;$', 14, ['Insufficient evidence', 'at the 5% level to'], [NO1]),
     ('12 chi squared: a sentence too', GOF, 9, ['p=0.81873075>0.05', 'Do not reject', 'Insufficient evidence', 'at the 5% level to', 'suggest'], [NO1]),
@@ -147,7 +147,7 @@ if __name__ == '__main__':
         # + off: Casio's own
         for name, k, yes, no in [('ANOVA is its table alone', LISTS + ANOVA + '$_____', ['75'], ['conclusion', 'Reject']),
                                  ('Input Descriptions as it was', '47;8;$' + DESC, [], ['the list with the values']),
-                                 ('a date: Casio\'s dialog', '{EXP}7;', [], ['Day', 'First date'])]:
+                                 ('a date: Casio\'s dialog', '{EXP}______{OK}__{OK}', ['Month', 'Day'], ['First date'])]:
             rc, text, _, _ = play(k, vanilla=True)
             f = flat(text)
             check('+ off: ' + name, rc == 0 and all(flat(y) in f for y in yes) and not any(flat(n) in f for n in no), text)

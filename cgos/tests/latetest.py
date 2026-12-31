@@ -297,7 +297,7 @@ try:
     # a script, a sum in the interpreter; the symbolic maths from Calculate; the formula forms
     B += ['POW NEXTTAB 2 POW 1 0 EXE', '1 XTT SQUARE SHIFT LPAR 9 EXE']
     B += [CSCI + ' DOWN DOWN OK OK TOOLS OK UP OK']        # (Computer Science: a trace table)
-    B += ['EXP 2 1 EXE 2 EXE', 'COMMA 1 EXE']        # (Financial: a card; Geometry: a triangle's first corner)
+    B += ['EXP DOWN OK DOWN DOWN 1 EXE 2 EXE', 'EXP DOWN TOOLS 1', 'COMMA TOOLS 2 1 EXE']        # (Financial: its rows, what one is; Geometry: a triangle's first corner)
     B += ['SQRT DOWN DOWN OK TOOLS 4 2 EXE DOWN DOWN DOWN RIGHT']        # (a document of My files: a slider moved, all of it again)
     B += [W('CAS') + ' OK 2 XTT PLUS XTT EXE CATALOG 1 2 XTT PLUS 1 EXE', W('CAS') + ' OK SHIFT CATALOG DOWN FORMAT EXE']        # (CAS: sums, the menus, the list)
     B += [W('CAS') + ' OK 1 FRAC 0 EXE VARIABLE', W('CAS') + ' OK XTT SQUARE SHIFT LPAR 9 EXE TOOLS 9 HOME ' + W('CAS') + ' OK TOOLS 7 1']      # (why there is no answer, the letters; a page of CAS and back)

@@ -5040,7 +5040,7 @@ Bond Enthalpies (list)	Entalp. de enlace
 Bond enthalpies are positive	Las entalpías de enlace son positivas
 Bond enthalpy	Entalpía de enlace
 Bonds	Bonos
-Bonds  Financial	Bonos  Mat. financ.
+Bonds  Bond Calculation	Bonos  Cálculo de bonos
 Boolean Algebra	Álgebra de Boole
 Born-Haber Cycle	Ciclo de Born-Haber
 Born-Haber Cycle (list)	Born-Haber
@@ -6032,7 +6032,7 @@ Convergent (to %s)	Convergente (a %s)
 Converges: only the value with -1<r<1	Converge: solo el valor con -1<r<1
 Convert PDFs on a PC with Casio Unlocked	PDF: convertir con Casio Unlocked (PC)
 Convert Rates	Convertir tasas
-Convert Rates  Financial	Convertir tasas  Mat. financ.
+Convert Rates  Conversion	Convertir tasas  Conversión tasas
 Convert Units	Convertir unidades
 Convert Units (list)	Convertir unidades
 Convert a Number	Convertir un número
@@ -6093,7 +6093,7 @@ Cosine rule: the side %s	Teorema del coseno: el lado %s
 Cosines	Cosenos
 Cost	Coste
 Cost and Profit	Coste y beneficio
-Cost and Profit  Financial	Coste y beneficio  Mat. financ.
+Cost and Profit  Cost/Sell/Margin	Coste y beneficio  Coste/Venta/Margen
 Cost and number\tcost of one more	Coste y número\tcoste de uno más
 Cost and profit	Coste y beneficio
 Cost and time\tcost of each hour	Coste y tiempo\tcoste de cada hora
@@ -6324,7 +6324,7 @@ Daughters who carry it	Hijas portadoras
 Daughters with it	Hijas con ella
 Daughters: %s	Hijas: %s
 Days and Dates	Días y fechas
-Days and Dates  Financial	Días y fechas  Mat. financ.
+Days and Dates  Days Calculation	Días y fechas  Cálculo de días
 Days and dates	Días y fechas
 Days between	Días entre ellas
 Days between dates, or a date later	Días entre fechas, o una fecha posterior
@@ -10896,7 +10896,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Carga en la varilla: 2 
 Load: a number of M, e.g. 2 for 2M	Carga: un número de M, p. ej. 2 para 2M
 Loads: objects on the beam\n(empty: none)	Cargas: objetos sobre la viga\n(vacío: ninguno)
 Loan Payments	Pagos de préstamo
-Loan Payments  Financial	Pagos de préstamo  Mat. financ.
+Loan Payments  Amortization	Pagos de préstamo  Amortización
 Loan amount	Importe del préstamo
 Loan paid off by it	Parte de capital
 Loan payments	Pagos de préstamo
@@ -24447,3 +24447,4 @@ When the question gives a coupon, a price and the day it ends.	Cuando el ejercic
 RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD es lo que rinde al año
 Answer in Words	Respuesta en palabras
 Year by Year	Año por año
+Loses in year %d: %s	Pierde en el año %d: %s

@@ -4989,7 +4989,7 @@ Bond Enthalpies (list)	Enth. de liaison
 Bond enthalpies are positive	Les enthalpies de liaison sont positives
 Bond enthalpy	Enthalpie de liaison
 Bonds	Obligations
-Bonds  Financial	Obligations  Finance
+Bonds  Bond Calculation	Obligations  Calcul obligation
 Boolean Algebra	Algèbre de Boole
 Born-Haber Cycle	Cycle de Born-Haber
 Born-Haber Cycle (list)	Born-Haber
@@ -5958,7 +5958,7 @@ Convergent (to %s)	Convergente (vers %s)
 Converges: only the value with -1<r<1	Converge : seulement la valeur avec -1<r<1
 Convert PDFs on a PC with Casio Unlocked	PDF : convertir avec Casio Unlocked (PC)
 Convert Rates	Convertir un taux
-Convert Rates  Financial	Convertir un taux  Finance
+Convert Rates  Conversion	Convertir un taux  Conversion
 Convert Units	Convertir des unités
 Convert Units (list)	Unités
 Convert a Number	Convertir un nombre
@@ -6019,7 +6019,7 @@ Cosine rule: the side %s	Loi des cosinus : le côté %s
 Cosines	Cosinus
 Cost	Coût
 Cost and Profit	Coût et bénéfice
-Cost and Profit  Financial	Coût et bénéfice  Finance
+Cost and Profit  Cost/Sell/Margin	Coût et bénéfice  Coût/Vente/Marge
 Cost and number\tcost of one more	Coût et nombre\tcoût d'un de plus
 Cost and profit	Coût et bénéfice
 Cost and time\tcost of each hour	Coût et temps\tcoût de chaque heure
@@ -6247,7 +6247,7 @@ Daughters who carry it	Filles porteuses
 Daughters with it	Filles atteintes
 Daughters: %s	Filles : %s
 Days and Dates	Jours et dates
-Days and Dates  Financial	Jours et dates  Finance
+Days and Dates  Days Calculation	Jours et dates  Calcul jours
 Days and dates	Jours et dates
 Days between	Jours entre les deux
 Days between dates, or a date later	Jours entre deux dates, ou une date future
@@ -10790,7 +10790,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Charge sur la tige : 2 
 Load: a number of M, e.g. 2 for 2M	Charge : un nombre de M, par ex. 2 pour 2M
 Loads: objects on the beam\n(empty: none)	Charges : objets sur la poutre\n(vide : aucun)
 Loan Payments	Remboursements
-Loan Payments  Financial	Remboursements  Finance
+Loan Payments  Amortization	Remboursements  Amortissement
 Loan amount	Montant du prêt
 Loan paid off by it	Part de capital
 Loan payments	Remboursements
@@ -24233,3 +24233,4 @@ When the question gives a coupon, a price and the day it ends.	Quand l'énoncé 
 RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96 : YLD est ce que cela rapporte par an
 Answer in Words	Réponse en mots
 Year by Year	Année par année
+Loses in year %d: %s	Perd en année %d: %s

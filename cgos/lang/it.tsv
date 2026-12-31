@@ -5031,7 +5031,7 @@ Bond Enthalpies (list)	Entalpie di legame
 Bond enthalpies are positive	Le entalpie di legame sono positive
 Bond enthalpy	Entalpia di legame
 Bonds	Obbligazioni
-Bonds  Financial	Obbligazioni  Finanziaria
+Bonds  Bond Calculation	Obbligazioni  Calcolo obbligaz.
 Boolean Algebra	Algebra di Boole
 Born-Haber Cycle	Ciclo di Born-Haber
 Born-Haber Cycle (list)	Born-Haber
@@ -6017,7 +6017,7 @@ Convergent (to %s)	Convergente (a %s)
 Converges: only the value with -1<r<1	Converge: solo il valore con -1<r<1
 Convert PDFs on a PC with Casio Unlocked	PDF: convertirli con Casio Unlocked (PC)
 Convert Rates	Convertire tassi
-Convert Rates  Financial	Convertire tassi  Finanziaria
+Convert Rates  Conversion	Convertire tassi  Conversione
 Convert Units	Convertire unità
 Convert Units (list)	Convertire unità
 Convert a Number	Convertire un numero
@@ -6078,7 +6078,7 @@ Cosine rule: the side %s	Teorema del coseno: il lato %s
 Cosines	Coseni
 Cost	Costo
 Cost and Profit	Costo e profitto
-Cost and Profit  Financial	Costo e profitto  Finanziaria
+Cost and Profit  Cost/Sell/Margin	Costo e profitto  Costo/Vendita/Marg
 Cost and number\tcost of one more	Costo e numero\tcosto di uno in più
 Cost and profit	Costo e profitto
 Cost and time\tcost of each hour	Costo e tempo\tcosto di ogni ora
@@ -6310,7 +6310,7 @@ Daughters who carry it	Figlie portatrici
 Daughters with it	Figlie malate
 Daughters: %s	Figlie: %s
 Days and Dates	Giorni e date
-Days and Dates  Financial	Giorni e date  Finanziaria
+Days and Dates  Days Calculation	Giorni e date  Calcolo giorni
 Days and dates	Giorni e date
 Days between	Giorni tra le due
 Days between dates, or a date later	Giorni tra due date, o una data futura
@@ -10898,7 +10898,7 @@ Load on the rod: 2 for 2M (in N\nif the rod's weight is)	Carico sull'asta: 2 per
 Load: a number of M, e.g. 2 for 2M	Carico: un numero di M, es. 2 per 2M
 Loads: objects on the beam\n(empty: none)	Carichi: oggetti sulla trave\n(vuoto: nessuno)
 Loan Payments	Rate del prestito
-Loan Payments  Financial	Rate del prestito  Finanziaria
+Loan Payments  Amortization	Rate del prestito  Ammortamento
 Loan amount	Importo del prestito
 Loan paid off by it	Quota capitale
 Loan payments	Rate del prestito
@@ -24469,3 +24469,4 @@ When the question gives a coupon, a price and the day it ends.	Quando l'esercizi
 RDV=100, CPN=5, PRC=-96: YLD is what it earns a year	RDV=100, CPN=5, PRC=-96: YLD è quanto rende all'anno
 Answer in Words	Risposta a parole
 Year by Year	Anno per anno
+Loses in year %d: %s	Perde nell'anno %d: %s
