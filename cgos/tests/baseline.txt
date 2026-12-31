@@ -213,10 +213,10 @@ packstest 49 49
 v200edgestest 764 764
 roundhalftest 28939 28939
 partstest 549 549
-partsgiactest 403 403
+partsgiactest 405 405
 noparttest 188 188
 v200cstest 1933 1933
-latecalltest 41 41
+latecalltest 42 42
 partscachetest 53 53
 v201cachetest 8 8
 v200powertest 182 182
@@ -326,7 +326,7 @@ v210codespacetest 42 42
 resetalltest 247 247
 v210ocrmathstest 161 161
 v210memtest 273 273
-v210perftest 162 162
+v210perftest 167 167
 v210findittest 232 232
 v210bigsearchtest 100 100
 v210wrongtest 194 194
