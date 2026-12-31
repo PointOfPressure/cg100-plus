@@ -321,6 +321,7 @@ static void os_wake_screen(void)
     on_at = cg_ms();
     off_done();
     if(start_anim_on() && wake_ready) start_play(theme_ready_frame());     /* V200ANIM */
+    anim_wakes();
     if(wake_ready) { theme_show_ready(); anim_shown(theme_ready_frame()); }      /* V210ANIMMEM: the first arrow after ON glides */
     else dupdate();
 #endif
@@ -1094,8 +1095,9 @@ int os_idle_next(void)
 #ifndef M2_HOST
     if(on_note && calm < left) left = calm;
     /* the power-off's picture: before SHIFT AC comes, so after SHIFT at once */
-    if(off_prep_due()) { if(shift_on) left = 0; else if(calm < left) left = calm; }
-    if(anim_due() && calm < left) left = calm;
+    if(shift_on) off_first_back();
+    if(off_prep_due() && !off_first_is_out()) { if(shift_on) left = 0; else if(calm < left) left = calm; }
+    if(anim_due() && !shift_on && calm < left) left = calm;
     if((on_wait & 4) && !since && !save_at && !on_note) { on_log.v[3] = tlog_ms((int32_t)(now - on_at)); on_wait &= ~4; if(!on_wait) { on_wait = 1; on_log_end(); } }
 #endif
     return left > 0 ? left : 0;
@@ -1109,13 +1111,14 @@ void os_idle_step(void)
     cg_mark(CG_MARK_IDLE);      /* V110FIXES: a hang from here on is named at the next start (elog.c) */
 #endif
 #ifndef M2_HOST
-    if(off_prep_due() && (shift_on || !calm_left())) {
+    if(shift_on) off_first_back();
+    if(off_prep_due() && !off_first_is_out() && (shift_on || !calm_left())) {
         uint32_t t0 = cg_ms();
         while(off_prep_due() && (int)(cg_ms() - t0) < 6) off_prep_step();
         cg_mark(0);
         return;
     }
-    if(anim_due() && !calm_left()) { anim_again(); cg_mark(0); return; }     /* V210ANIMMEM */
+    if(anim_due() && !shift_on && !calm_left()) { anim_again(); cg_mark(0); return; }     /* V210ANIMMEM */
 #endif
     step_t0 = cg_ms();
     step_by = TR_BATT;

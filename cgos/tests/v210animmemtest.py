@@ -70,6 +70,8 @@ def walk(w):
         before, meas = ALL[n]
         for k in (before + ' ' + meas).split(): steps += P.tap(k, 1500 if k in ('EXE', 'NEXTTAB') else 300)
         steps += ['wait=%d' % (4000 if n == 'numpy' else 1500), pk(WAS)]
+        # (once down and up first: the arrows before the off and after it start from the same place)
+        steps += P.tap('DOWN', 500) + P.tap('UP', 500) + ['wait=400', pk(WAS)]
         steps += P.tap('DOWN', 500) + P.tap('UP', 500) + ['wait=400', pk('gave' if 'gave' in D else GAVE, 1), pk('mpy129_heap'), 'panel=%s-%d-a.png' % (tag, i)]
         steps += P.tap('SHIFT') + P.tap('AC', 9000) + [pk('off_had', 1)] + P.tap('ON', 600) + [pk(WAS_OK, 1), pk('mpy129_heap'), 'wait=600', 'panel=%s-%d-b.png' % (tag, i)]
         steps += P.tap('DOWN', 500) + P.tap('UP', 500) + ['wait=400', pk(WAS)] + P.tap('HOME') + ['wait=500'] + (P.tap('HOME') if n in ('My files, text',) else [])
@@ -91,11 +93,11 @@ def judge(w, o):
     for b, p in ev:
         if b: cur += 1
         else: seg.append((cur, int(p.replace(' ', ''), 16))); cur = 0
-    check('%s: it ran to its end' % w, 'FAULT' not in o and len(seg) == 7 * len(WALKS[w]) + len(COUNTED) + 1, (len(seg), o[-200:]))
-    if len(seg) != 7 * len(WALKS[w]) + len(COUNTED) + 1: return
+    check('%s: it ran to its end' % w, 'FAULT' not in o and len(seg) == 8 * len(WALKS[w]) + len(COUNTED) + 1, (len(seg), o[-200:]))
+    if len(seg) != 8 * len(WALKS[w]) + len(COUNTED) + 1: return
     for i, n in enumerate(WALKS[w]):
-        s = seg[7 * i:7 * i + 7]
-        (_, kept), (glid, _), (_, py), (_, had), (_, ok), (_, py2), (again, still) = s
+        s = seg[8 * i:8 * i + 8]
+        (_, kept), _, (glid, _), (_, py), (_, had), (_, ok), (_, py2), (again, still) = s
         t = '%s, %d %s: ' % (w, i + 1, n)
         check(t + 'kept', kept and still, 'before the off %x, after it %x' % (kept, still))
         check(t + 'off', had >= 2, '%d frames' % had)
@@ -103,7 +105,7 @@ def judge(w, o):
         check(t + 'on', ok and (d <= 120 or n in SLIDES), 'kept at ON: %d, %d pixels differ' % (ok, d))         # (120: a cursor that blinks)
         check(t + 'glide', (again > 0) >= (glid > 0) and (glid > 0 or n not in GLIDES), '%d steps before the off, %d after' % (glid, again))
         if n == 'numpy': check(t + 'a script keeps its memory', py and py == py2, (py, py2))
-    rest = [v for _, v in seg[7 * len(WALKS[w]):]]
+    rest = [v for _, v in seg[8 * len(WALKS[w]):]]
     check('%s: at HOME nothing runs in a part' % w, not any(rest[:-1]), [k for (_, k), v in zip(COUNTED, rest) if v])
     check('%s: no request got nothing' % w, not rest[-1], rest[-1])
 

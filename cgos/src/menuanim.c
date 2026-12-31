@@ -27,6 +27,7 @@
 #include "math2d.h"
 #include "caret.h"
 #include "memroom.h"
+#include "offfx.h"
 #ifndef M2_HOST
 #include <gint/kmalloc.h>
 #endif
@@ -140,22 +141,26 @@ static int ease_fine(int d, int ms, int all)        /* (small distances: rounded
 static void gl_drop(void);
 static bool was_take(bool quiet);
 static void *was_block;                 /* ... as the heap gave it: the big area's, for the power-off's DMA reads it too */
-static void was_free(void)
+static void kfree_was(void)
 {
 #ifdef M2_HOST
     free(was_block);
 #else
     kfree(was_block);
 #endif
+}
+static void was_free(void)
+{
+    kfree_was();
     was_block = was = NULL;
     was_ok = false;
     owed = NULL;
 }
-void anim_free(void) { anim_step_free(); was_free(); }
+void anim_free(void) { anim_step_free(); if(was && !was_block) off_first_back(); was_free(); }
 static bool playing, lent;
 static bool gave, looked;               /* memory was short and took it; ... and there was no room at the last look */
 bool anim_at_home(void) { return at_home; }
-int anim_held(void) { return playing || lent ? 0 : (was ? W * H * 2 : 0) + anim_step_held(); }
+int anim_held(void) { return playing || lent ? 0 : (was_block ? W * H * 2 : 0) + anim_step_held(); }
 
 __attribute__((optimize("O2")))
 static void copy_row(uint16_t *d, uint16_t const *s, int n)
@@ -177,8 +182,9 @@ static bool was_take(bool quiet)
     if(was) return true;
     if(gave && work_on) return false;
     was_block = gave && !quiet ? mem_plain(ANIM_BLOCK) : mem_idle(ANIM_BLOCK, false);
-    if(!was_block) { gave = true; return false; }
-    was = (uint16_t *)(((uintptr_t)was_block + 31) & ~(uintptr_t)31);
+    /* (no room at all, in a form over all it calls: in the power-off's first picture then, which SHIFT takes back) */
+    if(!was_block && !(quiet && (was = off_first_lend()))) { gave = true; return false; }
+    if(was_block) was = (uint16_t *)(((uintptr_t)was_block + 31) & ~(uintptr_t)31);
     gave = was_ok = false;
     return true;
 }
@@ -190,6 +196,7 @@ void anim_again(void)
     anim_none();
     dupdate();                          /* (the same picture, kept on its way) */
 }
+void anim_wakes(void) { if(!lent && anim_on() && !was_take(false) && (was = off_first_lend())) gave = was_ok = false; }
 void anim_shown(uint16_t const *f) { if(was && !lent) anim_keep(f); }
 int anim_lend(void *block[2])
 {
@@ -198,17 +205,41 @@ int anim_lend(void *block[2])
     was_ok = false;
     owed = NULL;
     gl_drop();
-    if(was) block[n++] = was_block;
+    if(was_block) block[n++] = was_block;
     if((block[n] = pan_block())) n++;
     return n;
 }
 void anim_lent_back(void) { lent = false; }
+void anim_first_gone(void)
+{
+    if(!was || was_block) return;
+    gl_drop();
+    was_free();
+    gave = true;
+    looked = false;
+}
+
+/* the kept frame goes to another place, with what is in it */
+static void was_moves(void *block, uint16_t *to)
+{
+    if(was_ok) for(int y = 0; y < H; y++) copy_row(to + W * y, was + W * y, W);
+    kfree_was();
+    was_block = block;
+    was = to;
+}
 
 void anim_keep(uint16_t const *f)
 {
     owed = NULL;
     if(!anim_on()) { if(was) anim_free(); return; }
     looked = false;
+    if(was && !was_block && !lent) {        /* (in the power-off's picture: out of it as soon as there is room) */
+        void *const b = mem_plain(ANIM_BLOCK);
+        if(b) {
+            was_moves(b, (uint16_t *)(((uintptr_t)b + 31) & ~(uintptr_t)31));
+            off_first_back();
+        }
+    }
     if(lent || !was_take(false)) return;
     for(int y = 0; y < H; y++) copy_row(was + W * y, anim_row(f, y), W);
     was_ok = true;
@@ -1655,6 +1686,8 @@ bool anim_give(void)
         gl_drop();
     }
     if(anim_step_held()) { anim_step_free(); return true; }
+    uint16_t *const to = off_first_lend();      /* (the glides go on, in the power-off's first picture) */
+    if(to) { was_moves(NULL, to); return true; }
     was_free();
     return gave = true;
 }

@@ -18,6 +18,7 @@
 #include "theme.h"
 #include "menuanim.h"
 #include "memroom.h"
+#include "keepscr.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -51,6 +52,9 @@ static bool showing;
 bool off_showing(void) { return showing; }
 uint32_t off_shown_at(void) { return cg_ms(); }
 bool off_show_first(void) { return false; }
+bool off_first_is_out(void) { return false; }
+uint16_t *off_first_lend(void) { return NULL; }
+void off_first_back(void) {}
 void off_black(void) {}
 void off_done(void) { showing = false; }
 bool off_panel_take(void) { return true; }
@@ -96,9 +100,32 @@ uint32_t off_shown_at(void) { return shown_at; }
 #define CHCR0 (*(volatile uint32_t const *)0xFE00802C)
 static bool dma_busy(void) { return (CHCR0 & 3) == 1; }         /* DE, and not TE yet */
 
+/* V210ANIMMEM: where nothing else is left, the animations keep the screen in the first picture (menuanim.c, was_take), until SHIFT comes: it is
+   made for SHIFT AC, and made again then */
+static bool first_out;
+bool off_first_is_out(void) { return first_out; }
+uint16_t *off_first_lend(void)
+{
+    if(!first || showing || (ready_for && ready_for->live)) return NULL;
+    dma_transfer_wait(0);
+    begun = false;
+    first_out = true;
+    return (uint16_t *)(((uint32_t)first & 0x1fffffff) | 0x80000000);
+}
+void off_first_back(void)
+{
+    if(!first_out) return;
+    anim_first_gone();
+    dma_transfer_wait(0);
+    void *b = (void *)(((uint32_t)first & 0x1fffffff) | 0x80000000);
+    for(uint32_t l = (uint32_t)b; l < (uint32_t)b + FRAME; l += 32) __asm__ volatile("ocbp @%0" :: "r"(l) : "memory");
+    first_out = false;
+}
+
 bool off_show_first(void)
 {
     if(showing) return true;
+    if(first_out) return false;
     if(ready_for && ready_for->live && begun) { showing = true; shown_at = cg_ms(); return true; }     /* (it is there) */
     if(!first) return false;
     if(sending || dma_busy()) { show_due = true; return true; }     /* a frame is on its way: right after it */
@@ -158,6 +185,7 @@ void off_prep_again(void) { begun = false; }
 
 void off_prep_step(void)
 {
+    off_first_back();
     off_effect_t const *e = off_effect();
     if(!is_ready()) {
         ready_key = off_key();
@@ -182,6 +210,7 @@ static void prep_all(void)
 
 uint16_t *off_first_frame(void)
 {
+    off_first_back();
     if(!get_first()) return NULL;
     begun = false;
     return first;
@@ -252,6 +281,29 @@ uint8_t volatile off_had;                        /* (tests: how many frames the 
    than twelve frames free it found nothing, and the off went plain. So: the effect's own first, then the frames that nobody looks at while the panel goes black, the animations' and the theme's (they are filled again
    at ON), then what is free or in idle parts. No more than that, unless it could not play */
 enum { BUFS_LEAST = 2 };             /* (one on its way to the panel, one being drawn) */
+/* The heap has nothing (a form of Further Mechanics over all it calls, after a long use): the first picture, which the tube is not drawn from once it has begun
+   and which is made again in the next quiet moment; then the frame the app draws in, its picture packed meanwhile where a long off keeps the screen
+   (keepscr.c: 40 KB; a photo doesn't fit) */
+static int vram_words;
+static bool frame_last(off_effect_t const *e, bool starts)
+{
+    if(starts || e != &off_crt) return false;
+    uint16_t *px = first;
+    for(int i = 0; i < bufs; i++) if(buf[i].px == first) px = NULL;
+    if(px) dma_transfer_wait(0);
+    else if(!vram_words && ((uint32_t)gint_vram & 0xC000001Fu) == 0x80000000u) {
+        uint16_t *const to = keep_spare(KEEP_WORDS * 2);
+        uint32_t sum;
+        keep_forget();
+        if(!to || !(vram_words = keep_pack(gint_vram, W, H, to, KEEP_WORDS, &sum))) return false;
+        void *b = gint_vram;
+        px = frame_in(&b);
+    }
+    if(!px) return false;
+    buf[bufs].block = NULL;
+    buf[bufs].px = px;
+    return true;
+}
 static bool frames_take(off_effect_t const *e, bool starts)
 {
     void *own[4];
@@ -261,7 +313,7 @@ static bool frames_take(off_effect_t const *e, bool starts)
     for(bufs = 0; bufs < lent; bufs++) { buf[bufs].block = own[bufs]; buf[bufs].px = frame_in(&buf[bufs].block); }
     for(; bufs < BUFS; bufs++) {
         buf[bufs].block = mem_idle(FRAME + 32, true);
-        if(!(buf[bufs].px = frame_in(&buf[bufs].block)) && (bufs >= BUFS_LEAST || !(buf[bufs].px = frame_get(&buf[bufs].block)))) break;
+        if(!(buf[bufs].px = frame_in(&buf[bufs].block)) && (bufs >= BUFS_LEAST || (!(begun_ && frame_last(e, starts)) && !(buf[bufs].px = frame_get(&buf[bufs].block))))) break;
     }
     off_had = begun_ && bufs > 1 ? (uint8_t)bufs : 0;
     return off_had;
@@ -270,9 +322,14 @@ static void frames_give(void)
 {
     while(bufs > 0) {
         bufs--;
-        if(bufs >= lent) kfree(buf[bufs].block);
+        if(bufs >= lent && buf[bufs].block) kfree(buf[bufs].block);
+        if(buf[bufs].px == first) begun = false;
         buf[bufs].block = NULL;
+        buf[bufs].px = NULL;
     }
+    if(vram_words) keep_unpack(keep_spare(KEEP_WORDS * 2), vram_words, gint_vram, W, H);
+    if(vram_words) keep_forget();
+    vram_words = 0;
     lent = 0;
     anim_lent_back();
 }
@@ -364,6 +421,7 @@ static int off_ended(void)
 int off_play(bool any)
 {
     keys_update();                      /* what is held now (AC) is not a key */
+    off_first_back();
     bool whole = !off_prep_due();
     if(!off_show_first() && get_first()) off_show_first();
     if(show_due) { dma_transfer_wait(0); off_show_first(); }

@@ -55,6 +55,8 @@ void anim_shown(uint16_t const *f);                 /* f is on the panel, sent p
 enum { ANIM_BLOCK = 396 * 224 * 2 + 32 };
 int anim_lend(void *block[2]);
 void anim_lent_back(void);
+void anim_wakes(void);                              /* ON, before the first frame: a place for it is looked for, the power-off's picture if there is no other */
+void anim_first_gone(void);                         /* the power-off takes its first picture back, if the kept frame was in it */
 bool anim_at_home(void);                            /* HOME has been drawn for this frame */
 bool anim_give(void);                               /* ... to a part that finds no memory: the step's picture first, then the kept frame. false: nothing given */
 
