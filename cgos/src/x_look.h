@@ -5,6 +5,7 @@
 fv_look_t const *xl_look(int t, int how);
 /* which have one: asked before their part is opened, which takes 45 ms (a new look: here too, or its form stays as it was) */
 #define LOOK_TYPE(t) (((t) >= XS_SUVAT && (t) <= XS_VTGRAPH) || (t) == XS_VMOVE || (t) == XS_STRINGS)
+#define LOOK_FTYPE(t) ((t) >= XS_MDIM && (t) <= XS_MSAY)       /* (Further Maths) */
 #define LOOK_FORMULA(w) (((w) >= 1 && (w) <= 10) || ((w) >= 17 && (w) <= 23))
 fv_look_t const *xl_flook(int t);
 fv_look_t const *xl_formula(int which);         /* the Formula Solver's form (x_xlook.c) */
