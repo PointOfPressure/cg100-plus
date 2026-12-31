@@ -647,6 +647,7 @@ bool parts_ahead(void)
     while(at < PARTS_MAX && part_list[at].pack) {
         part_t const *q = &part_list[at++];
         mem_area_t a;
+        if(!strcmp(q->name, "fview")) continue;         /* (V210FORMLOOK: only a form needs it; here it took the room of one of Casio's apps) */
         if(*q->pack->done || (strcmp(q->file, "CGCASIO.CGP") && strcmp(q->file, "CGAPPS.CGP") && strcmp(q->file, "CGFORMS.CGP")) || !part_there_(q->pack, "")) continue;
         if(!mem_big(&a) || a.largest < (uint32_t)q->len + SPARE) break;
         if(part_open_(q->pack, "") == PART_OK) return true;

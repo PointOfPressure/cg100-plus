@@ -390,7 +390,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
         if(r->put && with) can[ncan++] = (uint8_t)i;
         if(!under(r) && nempty < 9) empty[nempty++] = (uint8_t)i;
     }
-    int state = f->solve(put, &found, why, sizeof why, &field);
+    int state = !typed && values && k->needs ? FV_MISSING : f->solve(put, &found, why, sizeof why, &field);
     if(stop(now)) return false;
     if(!typed && values && state != FV_OK) state = FV_MISSING;       /* (OK: it has something to say to an empty form, as how to sketch a graph) */
     uint32_t const either = field == -4 ? found : 0;
@@ -417,7 +417,7 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
         if(field >= 0 && !f->v[field] && !needed) needed = 1u << field;
         for(int two = 0; two < 2 && !needed; two++) {
             int ways = 0;
-            for(int i = 0; i < nempty; i++) for(int j = two ? i + 1 : i; j < (two ? nempty : i + 1); j++) {
+            for(int i = 0; i < nempty && ways < 2; i++) for(int j = two ? i + 1 : i; j < (two ? nempty : i + 1) && ways < 2; j++) {      /* (two ways say as much as ten) */
                 if(stop(now)) return false;
                 int const a = k->row[empty[i]].field, b = k->row[empty[j]].field;
                 char const *pa = put[a], *pb = put[b];
@@ -455,7 +455,9 @@ static bool settle(fv_form_t const *f, bool now, uint32_t key)
     vw.state = state; vw.found = state == FV_OK ? found & ~given : 0; vw.taken = taken; vw.needed = needed;
     return true;
 }
-static bool settled(fv_form_t const *f) { return vw.known && vw.key == form_key(f); }
+static uint32_t key_drawn;              /* form_key, while the form is drawn: every row asks for it */
+static bool drawing;
+static bool settled(fv_form_t const *f) { return vw.known && vw.key == (drawing ? key_drawn : form_key(f)); }
 int fv_state(fv_form_t const *f) { fv_settle(f, true); return vw.state; }
 int fv_needed(fv_form_t const *f)
 {
@@ -702,6 +704,9 @@ static char const *line_says(fv_form_t const *f, int at)
     return t;
 }
 
+#ifdef M2_HOST
+static fv_look_t const *look_said;
+#endif
 typedef struct { fv_form_t const *f; uint8_t o[FV_FIELDS + 2]; int n; cell_t c[FV_FIELDS + 2]; } rows_t;
 static cell_t *form_cell(void *w, int i) { rows_t *r = w; return r->o[i] < FV_MORE_ROW ? &r->c[i] : NULL; }
 
@@ -712,9 +717,8 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
 {
     rows_t *q = calloc(1, sizeof *q);
 #ifdef M2_HOST
-    static fv_look_t const *said;
-    if(said != f->look && sim_log_on && sim_log_on()) {      /* the look as it is written, once */
-        said = f->look;
+    if(look_said != f->look && sim_log_on && sim_log_on()) {      /* the look as it is written, once */
+        look_said = f->look;
         fprintf(stderr, "LOOK\t%s\t%s\t%s\t%s\n", f->title, f->look->what ? f->look->what : "", f->look->when ? f->look->when : "", f->look->like ? f->look->like : "");
         for(int i = 0; i < f->look->n; i++) { fv_row_t const *r = &f->look->row[i]; fprintf(stderr, "LOOKROW\t%d\t%d\t%s\t%s\t%s\n", r->field, r->flags, r->name, r->sym, r->says ? r->says : ""); }
         fprintf(stderr, "LOOKEND\t%d\n", f->nf);
@@ -738,6 +742,8 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
     q->f = f;
     pick_now(f);
     q->n = order(f, q->o);
+    key_drawn = form_key(f);
+    drawing = true;
     int high = 0, y0 = 0, lit_h = ROW, lit = place_of(q->o, q->n, at);
     for(int i = 0; i < q->n; i++) {
         int h = ROW;
@@ -758,7 +764,7 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
     if(vw.off > high - room) vw.off = high > room ? high - room : 0;
     for(int i = 0, t = 0; i < lit; i++) whole(&t, q->o[i] < FV_MORE_ROW ? cell_h(&q->c[i]) : ROW);
     wd_text(4, 25, WD_ROW, EQ_BLUE, f->title);
-    if(p.pic && fp_make(f, f->look->draw, p.right + (p.bar ? 7 : 3), 28, FR_W - 2, FOOT, false, form_key(f) ^ (uint32_t)wd_smooth() ^ (uint32_t)lang_cur << 8 ^ vw.minus << 12 ^ (settled(f) && vw.state == FV_OK ? mix(5, vw.found) : 0))) fp_show(at);
+    if(p.pic && fp_make(f, f->look->draw, p.right + (p.bar ? 7 : 3), 28, FR_W - 2, FOOT, false, key_drawn ^ (uint32_t)wd_smooth() ^ (uint32_t)lang_cur << 8 ^ vw.minus << 12 ^ (settled(f) && vw.state == FV_OK ? mix(5, vw.found) : 0))) fp_show(at);
     int y = TOP - vw.off;
     for(int i = 0; i < q->n; i++) {
         int const o = q->o[i];
@@ -804,6 +810,7 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
     }
     if(p.bar) scroll_bar(p.right, high);
     if(!typing) sentence(line_says(f, at));
+    drawing = false;
     vw.asked = false;
     if(typing) { fv_row_t const *r = at < FV_MORE_ROW ? fv_row(f->look, at) : NULL; if(r && !(r->flags & FV_PLAIN)) sentence(TR(part_of(r->says))); }
     for(int i = 0; i < q->n; i++) m2_free(q->c[i].own);
@@ -1238,6 +1245,19 @@ double fv_num(fv_form_t const *f, int i, bool answer, double none)
     if(!a_number(s)) return none;
     v = strtod(*s == '\x87' ? s + 1 : s, NULL);
     return a->minus || *s == '\x87' ? -v : v;
+}
+
+/* The form is left: what was kept for it goes, and no pointer to its look stays (its part may go too: x_furth's looks are in another than this) */
+void fv_close(void)
+{
+    memset(&vw, 0, sizeof vw);
+    fv_result_free();
+    memset(&res, 0, sizeof res);
+    fp_free();
+    shown = NULL;
+#ifdef M2_HOST
+    look_said = NULL;
+#endif
 }
 
 //--- TOOLS --------------------------------------------------------------------------------

@@ -54,6 +54,7 @@ typedef struct fv_look {
     uint8_t const *map;                 /* a drawing made for another form: which row of this one is each of its rows; FP_NONE: none; FP_IS(k): a choice, always its k-th */
     uint8_t nmap;
     void (*draw)(fp_t const *p);        /* NULL: there is nothing to draw, the rows have the whole width */
+    bool needs;                         /* empty it never has an answer: it isn't even tried (it took a third of a second as the form opened: the parts the engine loads) */
 } fv_look_t;
 
 enum { FV_OK, FV_MISSING, FV_WRONG };   /* solved; something isn't given yet; what is given can't be */
@@ -87,6 +88,7 @@ bool fv_there(void);                    /* the part is here */
 
 /* The rows */
 void fv_open(fv_form_t const *f);                       /* a form is opened: More closed, directions as they start */
+void fv_close(void);                                    /* it is left */
 void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c);
 int fv_first(fv_form_t const *f);
 int fv_step(fv_form_t const *f, int at, int d);         /* UP, DOWN */
