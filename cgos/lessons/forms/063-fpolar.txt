@@ -1,5 +1,5 @@
 form: XS_FPOLAR
 ask: Find the area inside the curve
 ask: r = 3 + 2cos θ.
-keys: [3+2cos] SHIFT 2 RPAR EXE NEXTTAB DOWN*5
+keys: [3+2cos] SHIFT 2 RPAR EXE NEXTTAB DOWN*6
 see: 11π

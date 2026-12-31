@@ -216,6 +216,7 @@ Keys from HOME as the zero-knowledge student types them: HOME, OK (Calculate), S
    for every pair of events on six outcomes it is line 1, and A inside B gives P(A) / P(B).
 Prints 'passed N of M'."""
 import functools, math, os, random, re, statistics, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
@@ -264,6 +265,9 @@ def said(d):
         if out and out[-1] not in known and out[-1] + ' ' + t in known: out[-1] += ' ' + t
         else: out.append(t)
     return out
+def pieces(d):
+    """the texts as they are (the full answers 'name=value' too) and each row's joined"""
+    return [t for x, y, t in d] + bw_flat(d)
 def unwrap(d):
     """imp1: the rows of a popup top to bottom (a row's pieces joined), a row drawn at x 20 (the indent a long line wraps
     to) joined back onto the row above: a line's words whatever font measures the wrap (Criftal's stand-in font fits lines
@@ -819,9 +823,9 @@ with ThreadPoolExecutor(16) as ex:
     NT2 = nt_key(nt_items[1], '') + ' 3 0 EXE 0 DOT 1 EXE DOWN 3 2 DOT 5 EXE OK'
     nt_gt = [t for x, y, t in sorted(run(NT2), key=lambda r: r[1]) if x == 67 and y >= 72]
     nt_gtk = next((i + 1 for i, t in enumerate(nt_gt) if ': greater than' in t), 0)      # "greater than, exceeds"
-    nt_q17 = bw_flat(run(NT2 + ' %d 0 DOT 8 EXE NEXTTAB' % nt_gtk))
-    nt_q18b = bw_flat(run(nt_key(nt_items[1], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE DOWN 3 3 6 EXE 0 DOT 1 4 EXE NEXTTAB'))
-    nt_q18a = bw_flat(run(nt_key(nt_items[2], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE NEXTTAB'))
+    nt_q17 = pieces(run(NT2 + ' %d 0 DOT 8 EXE NEXTTAB' % nt_gtk))
+    nt_q18b = pieces(run(nt_key(nt_items[1], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE DOWN 3 3 6 EXE 0 DOT 1 4 EXE NEXTTAB'))
+    nt_q18a = pieces(run(nt_key(nt_items[2], '') + ' 3 4 6 EXE 0 DOT 9 7 5 EXE NEXTTAB'))
 
 for w, row, how in LIST:
     r = lists[w]
@@ -1616,7 +1620,7 @@ check('Jun25 Q18(a) the novice\'s keys: HOME CATALOG INTERQUART lists the 1-Vari
       '-> %r %r' % (iq_rows, iqr_home))
 check('+ off: INTERQUART EXE draws no row or line', not any(n in t for t in off16 for n in (ONEVAR, ONEVAR2, ONEVAR3, 'IQR', 'Search')),
       '-> %r' % off16)
-xval = lambda d: next((v for x1, y1, t in d for x2, y2, v in d if x1 == 36 and t == 'x' and x2 == 72 and y1 == y2), '')
+xval = lambda d: next((t[2:] for x, y, t in d if re.match(r'x=\d', t)), '')
 X18 = statistics.NormalDist(5.7, 1.2)
 a18, b18 = X18.inv_cdf(0.25), X18.inv_cdf(1 - 0.25)      # P(X >= b) = 0.25: P(X < b) = 1 - 0.25 (the complement row)
 sa, sb = xval(q18lo), xval(q18hi)
@@ -2053,11 +2057,11 @@ check('Jun23 Q15(b) the novice\'s keys: HOME CATALOG DISTRIBUTI lists Normal, Bi
 check('+ off: DISCRETE EXE draws no row or line', not any(n in t for t in off24 for n in (DTD, DTD2, DTD3, 'Search')), '-> %r' % off24)
 # line 1's route: the label's app (HOME 3), the row by its number, the screen it names; line 2's words are the columns'
 # headings, and its letters are the questions' own (Jun23: one, k; Nov21: two, c and k)
-dt_cols = [t for x, y, t in sorted(dt_screen) if y == 51]
+dt_cols = [t for x, y, t in sorted(dt_screen) if y == 49]
 dt_l = re.search(r'\(letters: (\w), or (\w) and (\w)\)$', DTD3 if DTD3 in q16_home else '')
 check('line 1\'s route from HOME: Distribution, row %d (DOWN x %d), OK: "%s", columns %r; line 2 names them and the letters %r'
       % (dt_row, dt_row - 1, dt_name, dt_cols, dt_l and dt_l.groups()), dt_row == 9 and dt_name == 'Discrete (Table)'
-      and (0, 24, dt_name) in dt_screen and dt_cols == ['x', 'P(X=x)'] and DTD3.startswith(' and '.join(dt_cols) + ' (letters: ')
+      and (4, 25, dt_name) in dt_screen and dt_cols == ['x', 'P(X=x)'] and DTD3.startswith(' and '.join(dt_cols) + ' (letters: ')
       and dt_l is not None and dt_l.groups() == ('k', 'c', 'k'), '-> %r' % (dt_screen,))
 # (a): python, from the stem: P(X=x) = c(7 - 2x) for x = 0..3 is 7c, 5c, 3c, c; with k they add to 1
 q16_cs = [7 - 2 * x for x in range(4)]
@@ -2097,8 +2101,8 @@ q15_k = (1 - sum(F(p) for x, p in q15_tab if 'k' not in p)) / sum(F(p[:-1]) for 
 q15_p = sum(F(p[:-1]) * q15_k if 'k' in p else F(p) for x, p in q15_tab if 1 <= x < 5)
 check('Jun23 Q15(b) M1 A1 M1 A1 from HOME: the table typed (n 0..6), Find %s (shape %d by its text), 1, 5, FORMAT: k=%g,'
       ' P(1%sX<5)=P(1%sX%s4) = %g (python: k = %s, %s; the mark scheme\'s 0.08, 0.724)' % ('P(From%sX<To)' % LE, q15_pick, q15_k, LE, LE, LE, q15_p, q15_k, q15_p),
-      (q15_k, q15_p) == (F(2, 25), F(181, 250)) and 'k=%g' % q15_k in q15_res and 'P(1%sX<5)=P(1%sX%s4)' % (LE, LE, LE) in q15_res
-      and '%g' % q15_p in q15_res, '-> %r %r' % (q15_shapes, q15_res))
+      (q15_k, q15_p) == (F(2, 25), F(181, 250)) and any('k=%g' % q15_k in r for r in q15_res) and 'P(1%sX<5)=P(1%sX%s4)' % (LE, LE, LE) in q15_res
+      and any('%g' % q15_p in r for r in q15_res), '-> %r %r' % (q15_shapes, q15_res))
 # 30. Nov21 Q18: "(a) The weight, X grams, of jam in a jar can be modelled as a normal variable with mean 372 and a standard
 # deviation of 3.5. (i) Find the probability that the weight of jam in a jar is equal to 372 grams." B1 0. "(b) The weight,
 # Y grams, of marmalade in a jar can be modelled as a normal variable with mean mu and standard deviation sigma. (i) Given that

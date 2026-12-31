@@ -7,18 +7,18 @@ integral intersection two graphs b674a2a8486536d4
 root trig Degree 7f6025377ee1ecf3
 root trig Degree RIGHT 0a0be2a03e6b29f8
 isect two graphs + off 15fb956b17410449
-trig solve long typed 562f7b89d0879f87
-trig solve long LEFT x12 b0b76cdb965af2bb
-trig solve long to the start be6574cd0dc3b1c2
-trig solve long DEL x5 e2940aba61b2b93b
-trig solve long stored db1b2fdf278beb6f
-trig solve fraction typed f35074f0ec834db9
-trig solve fraction RIGHT 4bf5926b376d6d57
-trig solve fraction stored fedd9fd5356fdd76
-trig solve fraction edited again 4bf5926b376d6d57
-trig solve CATALOG BACK d8aeda7d361e905b
-trig solve VARIABLE BACK d8aeda7d361e905b
-trig solve power typed 367a09f11664df54
+trig solve long typed 2ba0e4d8eb9a20ff
+trig solve long LEFT x12 14d2145f0b74aede
+trig solve long to the start f34c7e9695b7129c
+trig solve long DEL x5 ae6af46b97b7bc46
+trig solve long stored 053a079967d944ae
+trig solve fraction typed 689e82686e98ff6f
+trig solve fraction RIGHT 1bac66e0ed0b4079
+trig solve fraction stored cbc993f4b257fb8f
+trig solve fraction edited again 90cb66d65100f48f
+trig solve CATALOG BACK 497c9d62123ae0c5
+trig solve VARIABLE BACK 497c9d62123ae0c5
+trig solve power typed fa2f1735e3173968
 formula solver fraction typed 75f2447308d36121
 polynomial cell long 6bc741994935ab7f
 solver line long cf65de1dc3ad557a

@@ -8,6 +8,8 @@ types it.    tests/v110fmpuretest.py [-v]                     COST_SIM=path: ano
 3. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from formwork import with_work
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import plain
 import searchlist as SL
 from qnames import full
@@ -36,7 +38,7 @@ def run(keys, vanilla=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
-    for part in re.split(r'\n(?=KEY )', p.stderr.decode('latin-1')):
+    for part in re.split(r'\n(?=KEY )', with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=240, env=e).stderr.decode('latin-1'))):
         segs.append([(int(m.group(1)), int(m.group(2)), decode(m.group(3))) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', part, re.M)])
     return p.returncode, segs
 passed = total = 0
@@ -87,7 +89,7 @@ Q = [
     ("Jun23 q17c", "0 MUL 4 SQUARE SQRT COS SQUARE MUL EXE 0 DOT 0 1 5 XTT MINUS 0 DOT 0 4 ALPHA MINUS EXE 0 DOT 0 1 5 ALPHA MINUS MINUS 0 DOT 0 1 XTT EXE 5 0 0 EXE 3 0 0 EXE 2 5 EXE EXE",
      ["a = -50, b = 550","x=550e^(-(t)÷(200))-50e^((7t)÷(200))","y=275e^(-(t)÷(200))+25e^((7t)÷(200))","x=365.4295317","t = 25ln((11)÷(3)) = 32.4820746","t = 25ln(11) = 59.94738182"]),
     ("Jun23 q9", "0 6 9 9 DIV DOT 7 SQUARE XTT 8 DOT MUL 5 1 XTT 6 SQUARE EXE EXE DOWN DOWN EXE ALPHA XTT SIN ALPHA 8 XTT RPAR EXE 0 EXE FRAC 2 SHIFT 7 DOWN ALPHA 8 RIGHT EXE EXE EXE",
-     ["Squared: a²sin(nx)²","(1)÷(2)-(cos(2nx))÷(2)","Mean = (πa²)÷(n)÷(2π)÷(n) = (a²)÷(2)","RMS=(√(2)a)÷(2)"]),
+     ["Squared: a²sin(nx)²","(1)÷(2)-(cos(2nx))÷(2)","Mean = (πa²÷n)÷(2π÷n) = a²÷2","RMS=(√(2)a)÷(2)"]),
     ("Jun24 q1", "0 MUL COS 8 COMMA RPAR SQUARE DOT EXP 6 XTT SQRT DIV COS 9 8 DOWN DOWN DOWN DOWN EXE FRAC 1 DOWN LPAR ALPHA 6 PLUS 1 RPAR LPAR ALPHA 6 PLUS 2 RPAR RIGHT EXE EXE EXE NEXTTAB",
      ["r = 1: (1)÷(2)-(1)÷(3)","= (1)÷(2)-(1)÷(n+2)","As one fraction: (n)÷(2(n+2))"]),
     ("Jun24 q2ai", "0 7 9 POW 1 RPAR 1 MUL DOT XTT 6 COMMA 1 7 SQUARE 8 DIV DOT EXP 9 6 7 EXE MINUS 1 PLUS SHIFT 9 EXE MINUS 2 MINUS SHIFT 9 EXE ALPHA 0 MINUS ALPHA 3 EXE EXE",
@@ -168,7 +170,7 @@ Q = [
      ["Root (1+√(7)i)÷(2)","Root (1-√(7)i)÷(2)","Root 3i","Root -3i","c = 11","d = -9"]),
     ("Jun25 q13a", "0 COMMA SQUARE 8 SQUARE 6 XTT RPAR DOT MUL 9 RPAR 1 DIV COS 9 8 EXE DOWN EXE XTT EXE MINUS 2 EXE 2 PLUS XTT SQUARE EXE 1 EXE 0 EXE EXE EXE EXE EXE EXE",
      ["= (1)÷(x²)","(1)÷(x²)×y = ln(x)-(1)÷(x²)+c","y=x²+x²ln(x)-1","x(2ln(x)+3) = 0","x = (1)÷(e^((3)÷(2)))"]),
-    ("Jun25 q13b", "0 MUL DIV XTT DIV COS 9 8 XTT 6 MINUS DOT 4 9 COS 8 DIV EXE XTT SQUARE SHIFT EXP XTT RPAR PLUS XTT SQUARE MINUS 1 EXE EXE EXE EXE EXE",
+    ("Jun25 q13b", "0 MUL DIV XTT DIV COS 9 8 XTT 6 MINUS DOT 4 9 COS 8 DIV EXE XTT SQUARE SHIFT EXP XTT RPAR PLUS XTT SQUARE MINUS 1 EXE EXE EXE EXE",
      ["min ((1)÷(e^((3)÷(2)))"]),
     ("Jun25 q14a", "0 SQRT 9 MUL SIN DOT MUL COS 8 SIN EXE SHIFT CATALOG SQRT 9 MUL SIN EXE XTT RIGHT SQUARE PLUS SHIFT CATALOG MUL COS 8 SIN EXE XTT RIGHT SQUARE SHIFT LPAR SHIFT CATALOG SQRT 9 MUL SIN EXE 2 XTT RIGHT EXE EXE",
      ["cosh(2x) = (1)÷(2e^(2x))+(e^(2x))÷(2)","The same as the left side: shown"]),
@@ -182,7 +184,7 @@ Q = [
      ["In one: 3ln(3) = ln(27)","or 2+ln(27)"]),
     ("Jun25 q16b", "0 MUL 9 RPAR COS POW DOT 9 EXP DOT 6 SQUARE 2 9 RPAR 1 DIV COS 9 8 EXE EXE DOWN DOWN DOWN EXE FRAC XTT PLUS 3 DOWN SQRT XTT SQUARE PLUS 9 RIGHT RIGHT EXE 0 EXE 4 EXE EXE EXE",
      ["Squared: (x²+6x+9)÷(x²+9)","Volume=π(6ln((5)÷(3))+4)"]),
-    ("Jun25 q17a", "0 COMMA SQUARE 8 SQUARE 6 XTT RPAR DOT MUL 9 RPAR 1 DIV COS 9 8 EXE EXE DOWN DOWN DOWN EXE DOWN 1 EXE 0 DOT 2 EXE 4 EXE 0 EXE 0 EXE EXE DOWN 5 EXE EXE EXE",
+    ("Jun25 q17a", "0 COMMA SQUARE 8 SQUARE 6 XTT RPAR DOT MUL 9 RPAR 1 DIV COS 9 8 EXE EXE DOWN DOWN DOWN EXE DOWN 1 EXE 0 DOT 2 EXE 4 EXE 0 EXE 0 EXE EXE DOWN 5 EXE EXE",
      ["h=20-(20)÷(e^((t)÷(5)))","Greatest: h=20","= 12.64241118"]),
     ("Jun25 q17b", "0 COMMA SQUARE 8 SQUARE 6 XTT RPAR DOT MUL 9 RPAR 1 DIV COS 9 8 EXE EXE DOWN DOWN DOWN EXE 1 EXE 0 DOT 3 EXE 0 DOT 0 2 EXE 0 DOT 4 EXE 0 EXE 0 EXE 2 DOT 9 EXE DOWN 5 EXE EXE EXE",
      ["m = -(1)÷(10) or m = -(1)÷(5)","p = 20","a = -11, b = -9","= 10.01724777"]),

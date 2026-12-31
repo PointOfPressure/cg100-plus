@@ -5,6 +5,7 @@ the parts of 9MA0/01 and /02 (June 2022, 2023, 2024) that lost marks, and others
 Keys from HOME; the answers and lines are the mark schemes', or worked by hand / SymPy, never the program's own.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -92,7 +93,7 @@ def form(t, *f):
 def every(ks, board=1):
     """the answers (all of them: the Result tab scrolled) and the Working"""
     r = run(ks + ['DOWN'] * 16, board)
-    a = ' | '.join(t for f in r['frames'][len(ks):] for t in f)
+    a = ' | '.join(t for f in r['frames'][len(ks) - 1:] for t in f)
     return a, '\n'.join(run(ks + ['TOOLS', 'EXE'], board)['work'])
 IMG, FUN, FIT, CRO, TER, REC, LOG, PRO = 'image of a point', 'functions f and', 'find its constants', 'crossings', 'sequence terms', 'next term', 'logs in terms', 'proof sums'
 Qs = [  # (question, keys, the answers the scheme wants, its method in the Working)

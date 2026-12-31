@@ -138,7 +138,7 @@ if want('played'):
     # a question type, from its form with x² typed in it: what is there after the lesson is what was there before
     d, form = tmp('form'), 'CATALOG wait=700 MUL DIV XTT DIV COS 9 8 XTT 6 MINUS DOT 4 9 COS 8 DIV MUL wait=900 OK wait=1200 XTT SQUARE EXE wait=700 '
     n = [i for i, l in enumerate(mklessons.lessons()) if l['form'] == 'XS_STAT'][0]
-    s = drv(ME, form + 'shot=%s-was.png TOOLS wait=600 DOWN wait=300 OK wait=1200 ' % d + START + 'PLUS wait=300 PLUS wait=40000 shot=%s.png AC wait=5000 BACK wait=1200 shot=%s-now.png BACK wait=900 ' % (d, d) + LEAVE)
+    s = drv(ME, form + 'shot=%s-was.png TOOLS wait=600 DOWN wait=300 DOWN wait=300 OK wait=1200 ' % d + START + 'PLUS wait=300 PLUS wait=40000 shot=%s.png AC wait=5000 BACK wait=1200 shot=%s-now.png BACK wait=900 ' % (d, d) + LEAVE)
     k = same(d, sim(n)[0])
     check('a question type: its last screen is the simulator\'s', k == 0, '%d pixels; %s' % (k, s[-300:]))
     k = near(pic(d + '-was.png'), pic(d + '-now.png')) if os.path.exists(d + '-now.png') else -1

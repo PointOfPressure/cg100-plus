@@ -17,6 +17,7 @@
 11. the search inside a subject, the line it finds in a page, and Contributors.
 Prints 'passed N of M'."""
 import collections, io, os, re, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 import scratch
@@ -40,7 +41,7 @@ def check(name, bad, info=''):
 
 
 def run(keys, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update({'SIM_APP': 'os', **env})
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=600, env=e, cwd='../sim')
     return p.stdout, p.stderr.decode('latin-1'), p.returncode
@@ -83,7 +84,7 @@ def walk(a):
     env.update(SIM_FITLOG=fit, SIM_LANGMISS=miss)
     if i & 1: env['SIM_FULL'] = '1'
     if lang != 'en': env['SIM_LANG'] = lang
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(env)
     rc = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=600, env=e, cwd='../sim').returncode
     read = lambda f: open(f, encoding='latin-1').read().split('\n') if os.path.exists(f) else []
@@ -102,7 +103,7 @@ for l in LANGS:
             kind, _, y = x[0].split()[:3]
             if (kind, x[1]) not in eng and x[1] not in FIT_OK and int(y) < 196: fit.add('%s (%s) %s' % (x[2], kind, routes[i][1][-60:]))
         for t in m:
-            w = re.findall(r"[A-Za-z']+", re.sub(r'\\xe[567](\\x..|.)', 'a', t))
+            w = re.findall(r"[A-Za-z']+", re.sub(r'\\xe[567](\\x..|.)', 'a', re.sub(r'\\xe6[A-Z]', ' ', t)))
             if len(w) > 1 and any((x.islower() or x.istitle()) and x.lower() in ENGLISH - THEIRS[l] for x in w) and not LEFT_OK.search(t): left[t] += 1
         if rc: fit.add('stopped (%d): %s' % (rc, routes[i][1][-80:]))
     check('%s, %d routes: no text over another or off the screen' % (l, len(routes)), sorted(fit))
@@ -228,7 +229,7 @@ def words(what, keys, want, **env):
 words('Physics, waves', 'DOWN DOWN OK TOOLS OK', (('Fréquence', 'Période'), ('Frecuencia', 'Período'), ('Frequência', 'Período'), ('Frequenza', 'Periodo'), ('Frequentie', 'Periode')), SIM_APP='physics')
 words("Graph, a function's range", 'XTT SQUARE EXE NEXTTAB OK TOOLS 2 UP UP', (('Image de f',), ('Recorrido de f',), ('Contradomínio de f',), ('Insieme immagine di f',), ('Bereik van f',)), SIM_APP='gt')
 for l, w in zip(LANGS, ('mère', 'madre', 'mãe', 'madre', 'stam')):
-    log = run('OK OK DOWN 4 EXE 1 EXE 2 EXE NEXTTAB DOWN DOWN', SIM_APP='biology', SIM_LANG=l, SIM_TEXTLOG='1', SIM_SLOW='1')[1]
+    log = run('OK OK DOWN 4 EXE 1 EXE 2 EXE NEXTTAB TOOLS EXE DOWN DOWN', SIM_APP='biology', SIM_LANG=l, SIM_TEXTLOG='1', SIM_SLOW='1')[1]
     log = log[log.rfind('KEY '):]
     check("%s: a Working's symbols" % l, not (show('V(%s)' % w) in log and 'stock)' not in log and 'wanted)' not in log) and log[-600:])
 same = [x.rstrip('\n') for x in open('../lang/same.txt', encoding='utf-8')]

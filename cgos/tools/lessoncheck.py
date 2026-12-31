@@ -35,7 +35,7 @@ def decode(t):
 def play(sim, i, keys='PLAY', turn=False, **env):
     """(the program's end, the log)"""
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
-    e.update({'SIM_SHOW': '%d%s' % (i, ',turn' if turn else ''), 'SIM_TEXTLOG': '1', 'SIM_MATHLOG': '1', **env})
+    e.update({'SIM_SHOW': '%d%s' % (i, ',turn' if turn else ''), 'SIM_TEXTLOG': '1', 'SIM_MATHLOG': '1', 'SIM_FIELDLOG': '1', **env})
     p = subprocess.run([sim] + keys.split(), env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=300)
     return p.returncode, p.stdout, p.stderr.decode('latin-1')
 

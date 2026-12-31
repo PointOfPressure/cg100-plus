@@ -13419,7 +13419,7 @@ Pages about CG100+, in TOOLS	Pagina's over CG100+, in TOOLS
 Paid at the end	Betaald aan het eind
 Paid in	Ingelegd
 Pair beside	Paar ernaast
-Pair beside: two equal sectors\nthat fill the straight line with\nit: their r	Paar ernaast: twee gelijke sectoren die\nmet deze de gestrekte hoek vullen:\nhun r
+Pair beside: two equal sectors\nthat fill the straight line with\nit: their r	Paar ernaast: twee gelijke sectoren,\ndie met deze een rechte vullen:\nhun r
 Pair k (adding mod %d) with k×%s:	Koppel k (optellen mod %d) aan k×%s:
 Pair k (adding mod %d) with the power k of %s:	Koppel k (optellen mod %d) aan macht k van %s:
 Pair production	Paarvorming
@@ -20425,7 +20425,7 @@ average	gemiddelde
 average acceleration	gemiddelde versnelling
 average speed	gemiddelde snelheid
 average; axis=1: rows	gemiddelde; axis=1: rijen
-ax+by: the other side of an\nequation to solve in whole\nnumbers	ax+by: de andere kant van een\nvergelijking op te lossen in\ngehele getallen
+ax+by: the other side of the\nequation, solved in whole\nnumbers	ax+by: de andere kant van de\nvergelijking, opgelost in\ngehele getallen
 a² = ⑥0 (the greater), b² = ⑥1	a² = ⑥0 (de grootste), b² = ⑥1
 a² = ⑥0 (the positive one), b² = ⑥1	a² = ⑥0 (de positieve), b² = ⑥1
 a²+b² is not c²: c is the longest	a²+b² is niet c²: c is de langste
@@ -24175,6 +24175,838 @@ Motion, Speed	Beweging
 Equilibrium	Evenwicht
 Typed maths looks like print.	Formules zien er gedrukt uit.
 × is shown as a dot.	× wordt een punt.
+Its equation as the question prints it	De vergelijking zoals afgedrukt
+Where a curve is flat: dy/dx=0	Waar een kromme vlak is: dy/dx=0
+For turning points, maximum or minimum, and their nature	Voor toppen, maximum of minimum, en hun aard
+Find the stationary points of y=x³-3x	Bepaal de stationaire punten van y=x³-3x
+Point it goes through	Punt op de kromme
+Only to find letters such as p and q	Alleen om p en q te vinden
+Flat at x	Vlak bij x
+Where dy/dx is 0, if the question says so	Waar dy/dx 0 is, als gegeven
+The line that touches a curve, or is at right angles to it	De raaklijn of normaal aan een kromme
+For the equation of a tangent or a normal	Vergelijking van raaklijn of normaal
+Find the tangent to y=x²+3x at x=2	Raaklijn aan y=x²+3x in x=2
+x of the point	x van het punt
+Where the line touches. Its y is found	Waar de lijn raakt. y wordt gevonden
+Or a line it is parallel to: y=3x+1	Of een evenwijdige lijn: y=3x+1
+Or y of the point	Of y van het punt
+If y is given instead of x	Als y is gegeven in plaats van x
+The area between a curve and a line, or the x-axis	De oppervlakte tussen kromme en lijn of x-as
+For a shaded region bounded by curves	Voor een gebied begrensd door krommen
+Find the area between y=4-x² and the x-axis	Oppervlakte tussen y=4-x² en de x-as
+Other edge	Andere rand
+The x-axis, a line, or a flat line on the curve	De x-as, een lijn of een horizontale
+Its right side, for y	Het rechterlid, voor y
+Left end. Empty: where they meet	Linkergrens. Leeg: waar ze snijden
+Right end. Empty: where they meet	Rechtergrens. Leeg: waar ze snijden
+An equation with sin, cos or tan	Een vergelijking met sin, cos of tan
+For every solution in a range of angles	Alle oplossingen op een interval
+Solve 2cos x=1 for 0 to 360	Los 2cos x=1 op van 0 tot 360
+In x or θ, as printed	In x of θ, zoals afgedrukt
+The start of the range	Begin van het interval
+The end of the range	Einde van het interval
+Show it can be written as	Toon dat het te schrijven is als
+The equation part (a) gives	De vergelijking uit onderdeel (a)
+Splits one fraction into simpler ones	Splitst een breuk in eenvoudigere
+Before integrating or expanding a fraction	Voor het integreren of uitwerken
+Split (5x+1)/((x-1)(x+2))	Splits (5x+1)/((x-1)(x+2))
+Top and bottom as printed	Teller en noemer zoals afgedrukt
+What the next part asks	Wat het volgende deel vraagt
+Empty: no limits, +c	Leeg: geen grenzen, +c
+Number of terms	Aantal termen
+For the expansion. Empty: 3	Voor de ontwikkeling. Leeg: 3
+Expands a bracket to a power as a series in x	Werkt een macht uit als reeks in x
+For (1+ax) to the n, and estimates from it	Voor (1+ax) tot de n en schattingen
+Expand (1+3x)³ up to x²	Werk (1+3x)³ uit tot x²
+With its power, as printed	Met de macht, zoals afgedrukt
+How many, or the last power: x²	Hoeveel, of de laatste macht: x²
+The small x that gives the number wanted	De kleine x die het getal geeft
+Integrate from	Integreer van
+Only if the expansion is integrated	Alleen als de ontwikkeling wordt geïntegreerd
+Integrate to	Integreer tot
+One coefficient of an expansion, or the k that gives it	Eén coëfficiënt, of de k die die geeft
+When a question gives or asks one coefficient	Als een coëfficiënt wordt gegeven of gevraagd
+Find the x² coefficient of (1-5x)⁷	Coëfficiënt van x² in (1-5x)⁷
+Bracket with a power	Haakjes met een macht
+Type the letter k with ALPHA	Typ de letter k met ALPHA
+Bracket in front	Haakjes ervoor
+One that multiplies it. None: empty	Die ermee vermenigvuldigt. Geen: leeg
+2 for the coefficient of x²	2 voor de coëfficiënt van x²
+Given: finds k or n. Empty: it is found	Gegeven: vindt k of n. Leeg: berekend
+Both empty: no limits, +c	Beide leeg: geen grenzen, +c
+Integrates a product, one part times the other	Integreert een product in delen
+For things like x sin x or x² ln x	Voor x sin x of x² ln x
+Integrate x sin x	Integreer x sin x
+Function to integrate	Te integreren functie
+The whole product	Het hele product
+Part to differentiate	Deel om te differentiëren
+Empty: chosen for you	Leeg: wordt gekozen
+Integrates by changing to a new letter u	Integreert met een nieuwe letter u
+When the question gives the substitution	Als de substitutie gegeven is
+Integrate 2x(x²+1)³ with u=x²+1	Integreer 2x(x²+1)³ met u=x²+1
+As the question prints it	Zoals afgedrukt
+The one the question gives	Die uit de vraag
+Finds a root of f(x)=0 by trying values	Vindt een nulpunt van f(x)=0 door proberen
+For show there is a root, Newton-Raphson or iteration	Nulpunt, Newton-Raphson of iteratie
+Show x³-2x-5=0 has a root between 2 and 3	x³-2x-5=0 heeft een nulpunt tussen 2 en 3
+A root is where this is 0	Een nulpunt is waar dit 0 is
+Root lies from	Nulpunt vanaf
+For the sign change. Empty: no check	Voor de tekenwissel. Leeg: geen
+Root lies to	Nulpunt tot
+The one the question names	Die de vraag noemt
+Iteration formula	Iteratieformule
+x=g(x), for iteration only	x=g(x), alleen voor iteratie
+First value is called	Eerste waarde heet
+x0 or x1, as the question says	x0 of x1, zoals de vraag zegt
+Empty: no iterations	Leeg: geen iteraties
+How many new values, 1 to 20	Hoeveel waarden, 1 tot 20
+Its x	De x ervan
+Its y	De y ervan
+Empty: in 2D	Leeg: in 2D
+Two or three points and what joins them	Twee of drie punten en hun verbanden
+For distance, direction, angle or area from points	Afstand, richting, hoek of oppervlakte
+A(1,2,0), B(4,6,0): find AB and its length	A(1,2,0), B(4,6,0): AB en de lengte
+A curve whose equation mixes x and y	Een kromme met x en y door elkaar
+For dy/dx, a tangent or the flat points	Voor dy/dx, raaklijn of vlakke punten
+Find the tangent to x²+xy+y²=7 at (1,2)	Raaklijn aan x²+xy+y²=7 in (1,2)
+Its equation. y is ALPHA Y	De vergelijking. y is ALPHA Y
+One of x, y is enough	Eén van x, y is genoeg
+y of the point	y van het punt
+Flat points	Vlakke punten
+Where dy/dx is 0	Waar dy/dx 0 is
+A curve given by x and y in terms of t	Een kromme met x en y in t
+x=t², y=2t: find the tangent at t=3	x=t², y=2t: raaklijn bij t=3
+x in terms of t	x uitgedrukt in t
+t is the x,θ,T key	t is de toets x,θ,T
+y in terms of t	y uitgedrukt in t
+Value of t	Waarde van t
+For the tangent and normal there	Voor raaklijn en normaal daar
+Where dy/dt is 0	Waar dy/dt 0 is
+Turns a sin x+b cos x into one wave	Maakt van a sin x+b cos x één golf
+For R and the angle, and the biggest and smallest	Voor R en de hoek, grootste en kleinste
+Write 2sin x+5cos x as R sin(x+α)	Schrijf 2sin x+5cos x als R sin(x+α)
+Like a sin x+b cos x	Zoals a sin x+b cos x
+The one the question asks	Die de vraag vraagt
+Max and min of	Max en min van
+Made from it, like 14-(...). Empty: the same	Daaruit gemaakt, bv. 14-(...). Leeg: zelfde
+A triangle without a right angle	Een driehoek zonder rechte hoek
+For missing sides, angles or the area	Voor zijden, hoeken of oppervlakte
+Sides 7 and 8 with 60° between: find the third	Zijden 7 en 8 met 60°: de derde
+Opposite angle A	Tegenover hoek A
+Opposite angle B	Tegenover hoek B
+Opposite angle C	Tegenover hoek C
+Opposite side a	Tegenover zijde a
+Opposite side b	Tegenover zijde b
+Opposite side c	Tegenover zijde c
+Of the triangle	Van de driehoek
+A slice of a circle	Een taartpunt van een cirkel
+For arc length, areas and perimeter, in radians	Booglengte, oppervlakte, omtrek, in radialen
+In radians	In radialen
+The curved edge	De gebogen rand
+The whole slice	De hele sector
+Between the chord and the arc	Tussen koorde en boog
+Chord length	Lengte van de koorde
+The straight line across	De rechte lijn erdoor
+Arc and two radii	Boog en twee stralen
+An equation with a rate, solved for the curve	Vergelijking met een snelheid, opgelost
+For dy/dx=something, with separating the letters	Voor dy/dx=..., door scheiden
+dh/dt=24-5h with h=2 when t=0. Find h	dh/dt=24-5h met h=2 bij t=0. Vind h
+Which d over d the question uses	Welke d door d de vraag gebruikt
+1200 in 1200dh/dt. Empty: 1	1200 in 1200dh/dt. Leeg: 1
+Rest of the equation	Rest van de vergelijking
+The other side, ALPHA for letters	De andere kant, ALPHA voor letters
+Start: when x is	Begin: als x gelijk is aan
+Empty: the answer has +c	Leeg: het antwoord heeft +c
+Start: y is	Begin: y is
+Then y when x is	Dan y als x gelijk is aan
+A later value, if asked	Een latere waarde, als gevraagd
+not asked	niet gevraagd
+Then x when y is	Dan x als y gelijk is aan
+Links two rates with the chain rule	Koppelt twee snelheden met de kettingregel
+For a shape growing or draining over time	Een vorm die groeit of leegloopt
+A sphere grows at dr/dt=2. Find dV/dt at r=5	Bol: dr/dt=2. Vind dV/dt bij r=5
+With its letter, like V	Met de letter, zoals V
+Rate given	Gegeven snelheid
+Which rate the question gives	Welke snelheid is gegeven
+The rate, like 5	De snelheid, zoals 5
+Empty: the answer in terms of x	Leeg: antwoord uitgedrukt in x
+Growth and decay, or a straight line on a log graph	Groei en verval, of lijn op logschaal
+For y=Ae^(kx), ab^x or ax^n from data	Voor y=Ae^(kx), ab^x of ax^n uit data
+y=Ae^(kx) goes through (0,3) and (2,12)	y=Ae^(kx) gaat door (0,3) en (2,12)
+As the question writes it	Zoals de vraag het schrijft
+Given by	Gegeven door
+What the question tells you	Wat de vraag je geeft
+Logs used	Gebruikte logaritmen
+ln, or log base 10	ln, of log met grondtal 10
+First point, x	Eerste punt, x
+A point on the model	Een punt van het model
+First point, y	Eerste punt, y
+Second point, x	Tweede punt, x
+Second point, y	Tweede punt, y
+Gradient of log graph	Helling van de loggrafiek
+Of the straight line	Van de rechte lijn
+Intercept of log graph	Snijpunt van de loggrafiek
+Where the line meets the axis	Waar de lijn de as snijdt
+Find y when x is	Vind y als x gelijk is aan
+Empty: nothing to find	Leeg: niets te vinden
+Find x when y is	Vind x als y gelijk is aan
+Number added	Opgeteld getal
+The 21 in 21+Ae^(-kt)	De 21 in 21+Ae^(-kt)
+The largest or smallest a shape can be	Het grootste of kleinste van een vorm
+For maximum area or volume, or least material	Grootste oppervlakte of minste materiaal
+A rectangle has perimeter 40. Find its largest area	Rechthoek met omtrek 40: grootste oppervlakte
+The one in the question	Die uit de vraag
+Value given	Gegeven waarde
+A number or a letter	Een getal of een letter
+a value	een waarde
+In x and y, for Other	In x en y, voor Anders
+Rule joining x and y	Verband tussen x en y
+Like 2x+y=100, for Other	Zoals 2x+y=100, voor Anders
+A circle from its equation, centre or points	Een cirkel uit vergelijking, middelpunt of punten
+For centre, radius, tangents and cuts	Middelpunt, straal, raaklijnen en snijpunten
+Find the centre of x²+y²-4x+6y=12	Middelpunt van x²+y²-4x+6y=12
+Or give centre and radius, or points	Of geef middelpunt en straal, of punten
+A point, like (3,-2)	Een punt, zoals (3,-2)
+A point on the circle	Een punt op de cirkel
+A and B only: ends of a diameter	Alleen A en B: uiteinden van een middellijn
+A third point on the circle	Een derde punt op de cirkel
+Test point	Testpunt
+Inside, on or outside it	Binnen, erop of erbuiten
+Cuts the axis	Snijdt de as
+The chord AB where it crosses	De koorde AB waar hij snijdt
+Line to test	Te testen lijn
+Does it cut or touch the circle	Snijdt of raakt hij de cirkel
+The gradient from the chord as h goes to 0	De helling van de koorde als h naar 0 gaat
+For a proof of dy/dx from first principles	Bewijs van dy/dx uit de definitie
+Prove the gradient of y=x² is 2x	Bewijs dat de helling van y=x² 2x is
+x of point A	x van punt A
+Empty: any x, so you get dy/dx	Leeg: elke x, je krijgt dy/dx
+any x	elke x
+How far out a model or estimate is	Hoe ver een model of schatting ernaast zit
+For percentage error	Voor de procentuele fout
+The model gives 48 and the true value is 50	Het model geeft 48, de echte waarde is 50
+Value found	Gevonden waarde
+By the model or method	Met het model of de methode
+The exact one	De exacte
+A sequence: its terms, limit and sum	Een rij: termen, limiet en som
+For uₙ rules, sum formulas and three terms	Voor regels uₙ, somformules en drie termen
+u1=2 and each term is 3 times the last, plus 1	u1=2, elke term is 3 keer de vorige plus 1
+How the question gives it	Hoe de vraag haar geeft
+Multiplier	Vermenigvuldiger
+In the next term pu+q	In de volgende term pu+q
+The first term	De eerste term
+Second term	Tweede term
+The second term	De tweede term
+Third term	Derde term
+The third term	De derde term
+Fourth term	Vierde term
+The fourth term	De vierde term
+Sum formula	Somformule
+Of n terms, like n²+2n	Van n termen, zoals n²+2n
+Domain, range, inverse and composites of f	Domein, bereik, inverse en samenstellingen van f
+For range, inverse or gf and fg	Bereik, inverse, gf en fg
+f(x)=2x+3 with x≥0. Find the range and the inverse	f(x)=2x+3 met x≥0: bereik en inverse
+x starts at	x begint bij
+Empty: found from the function	Leeg: uit de functie gevonden
+x ends at	x eindigt bij
+Second function	Tweede functie
+For gf and fg. Empty: only f	Voor gf en fg. Leeg: alleen f
+only f	alleen f
+Also its inverse	Ook de inverse
+Inverse to show	Te tonen inverse
+The form the question gives	De vorm die de vraag geeft
+How many roots a quadratic has	Hoeveel wortels een kwadratische heeft
+For equal roots, no roots or a value of k	Gelijke wortels, geen, of een waarde van k
+Find k if x²-6x+k=0 has equal roots	Vind k als x²-6x+k=0 gelijke wortels heeft
+In x. A letter like k stays	In x. Een letter zoals k blijft
+What the question says about them	Wat de vraag erover zegt
+A proof, or one case that breaks a statement	Een bewijs, of een tegenvoorbeeld
+For prove that, or give a counter example	Voor bewijzen of een tegenvoorbeeld
+Prove n²+n is even for every whole n	Bewijs dat n²+n even is voor elk geheel getal n
+The one in the statement	Die uit de bewering
+my own	eigen
+Statement says it is	De bewering zegt dat het is
+What the statement claims	Wat de bewering stelt
+Of what number	Van welk getal
+For a multiple of, or more than	Voor een veelvoud van, of meer dan
+What the question says they are	Wat de vraag zegt dat ze zijn
+Prove it, or show it is false	Bewijs het, of toon dat het onwaar is
+Standard proof	Standaardbewijs
+A proof to learn by heart	Een bewijs om te onthouden
+New integrals from ones you are given	Nieuwe integralen uit gegeven integralen
+When integrals are given but not the function	Als de functie niet gegeven is
+Given the integral from 1 to 3 is 7, find it for 3f(x)+2	Integraal van 1 tot 3 is 7: die van 3f(x)+2
+Given from	Gegeven van
+Given to	Gegeven tot
+Given value	Gegeven waarde
+What it equals	Waaraan het gelijk is
+Second given from	Tweede gegeven van
+Empty: only one given	Leeg: maar één gegeven
+Second given to	Tweede gegeven tot
+Find to	Gevraagd tot
+Times f(x) by	f(x) keer
+The 3 in 3f(x)+2	De 3 in 3f(x)+2
+Then add	Daarna optellen
+The 2 in 3f(x)+2	De 2 in 3f(x)+2
+What a modelling assumption means	Wat een modelaanname betekent
+For state an assumption, or criticise the model	Een aanname noemen of het model bekritiseren
+Why is the string said to be light?	Waarom heet het touw licht?
+What the question asks about	Waar de vraag over gaat
+The factor theorem: p(a)=0 means x-a is a factor	Factorstelling: p(a)=0 geeft factor x-a
+For show a factor, or find letters from factors	Een factor tonen of letters vinden
+p(x)=x³-7x+k has factor x-2. Find k	p(x)=x³-7x+k heeft factor x-2. Vind k
+With its letters, as printed	Met de letters, zoals afgedrukt
+Like x-3 or 2x+1	Zoals x-3 of 2x+1
+Second factor	Tweede factor
+Only if one is given	Alleen als er een gegeven is
+An equation with logs, all of one base	Een vergelijking met logaritmen van één grondtal
+For log equations in x	Voor logaritmische vergelijkingen in x
+Solve log(x)+log(x-3)=1	Los log(x)+log(x-3)=1 op
+Every log in the same base	Elke log met hetzelfde grondtal
+Letter wanted	Gevraagde letter
+If there are two. Empty: x	Als er twee zijn. Leeg: x
+Points as vectors: in line, parallel or which shape	Punten als vectoren: op één lijn of welke vorm
+For parallel, straight line or name the shape	Evenwijdig, op één lijn of naam van de vorm
+Is A(1,2), B(3,4), C(5,6) a straight line?	Liggen A(1,2), B(3,4), C(5,6) op één lijn?
+Its position vector	De plaatsvector
+Is A, B, C one straight line	Liggen A, B, C op een lijn
+Which shape is ABCD	Welke vorm ABCD is
+A direction to test	Een richting om te testen
+Where a graph goes under y=af(bx+c)+d	Waar een grafiek komt bij y=af(bx+c)+d
+For stretches, shifts and reflections	Rekken, verschuiven en spiegelen
+Where does (2,5) on y=f(x) go on y=3f(x)-1?	Waar komt (2,5) van y=f(x) op y=3f(x)-1?
+Old function	Oude functie
+Only if it is printed	Alleen als die gedrukt is
+Times outside	Factor buiten
+Times x	Factor bij x
+Added inside	Binnen opgeteld
+Added outside	Buiten opgeteld
+Point on the old curve	Punt op de oude kromme
+Where does it move to	Waar het naartoe gaat
+Constant in the power	Constante in de macht
+Less, more or changed, from the question	Minder, meer of veranderd, volgens de vraag
+In per cent: 5 means 5%	In procenten: 5 betekent 5%
+A test of a proportion from how many in a sample	Toets van een proportie uit een steekproef
+For test at the 5% level with a binomial count	Voor een toets op 5% met een binomiaal aantal
+p was 0.3. Of 20, 11 have it. Has p increased?	p was 0.3. Van 20 hebben 11 het. Is p gestegen?
+Number in the sample	Aantal in de steekproef
+How many were looked at	Hoeveel er zijn bekeken
+Proportion before	Proportie eerder
+Alternative hypothesis	Alternatieve hypothese
+Number that have it	Aantal dat het heeft
+How many in the sample do	Hoeveel in de steekproef
+A test of a mean from a sample of normal values	Toets van een gemiddelde, normale waarden
+For test whether the mean has changed	Om te toetsen of het gemiddelde anders is
+Mean was 50, SD 6. 36 average 52. Has it increased?	Gem. 50, SD 6. 36 geven 52. Gestegen?
+Mean before	Gemiddelde eerder
+Of one value	Van één waarde
+How many were measured	Hoeveel er zijn gemeten
+Or give the total instead	Of geef in plaats daarvan het totaal
+If it gives the total, not the mean	Als het totaal gegeven is, niet het gemiddelde
+Two events: and, or, given that, independent	Twee gebeurtenissen: en, of, gegeven, onafh
+For P(A and B), given that and Venn questions	Voor P(A en B), voorwaardelijk en Venn
+P(A)=0.6, P(B)=0.5, P(A and B)=0.2. Find P(A given B)	P(A)=0.6, P(B)=0.5, P(A en B)=0.2. P(A gegeven B)?
+Probability of A	Kans op A
+Probability of B	Kans op B
+Empty: found if it can be	Leeg: wordt berekend als dat kan
+A and B both	A en B allebei
+A or B or both	A of B of allebei
+A given B	A gegeven B
+Of the times B happens, how often A	Als B gebeurt, hoe vaak A
+B given A	B gegeven A
+Of the times A happens, how often B	Als A gebeurt, hoe vaak B
+Yes if the question says they are	Ja als de vraag dat zegt
+Neither A nor B	Niet A en niet B
+P(B) divided by P(A)	P(B) gedeeld door P(A)
+2 when P(B)=2P(A)	2 als P(B)=2P(A)
+Probabilities and values for a normal curve	Kansen en waarden bij een normale verdeling
+For heights, masses or times that are normal	Lengtes, massa's of tijden die normaal zijn
+Mean 170, SD 8. Find P(X>180)	Gem. 170, SD 8. Bepaal P(X>180)
+Empty: found from a known value	Leeg: uit een bekende waarde
+The square root of the variance. Empty: found	De wortel van de variantie. Leeg: berekend
+Lower end. Empty: no lower end	Ondergrens. Leeg: geen ondergrens
+no end	geen grens
+Upper end. Empty: no upper end	Bovengrens. Leeg: geen bovengrens
+Find a value with	Een waarde zoeken met
+The probability is below it or above it	De kans ligt eronder of erboven
+Empty: no value to find	Leeg: geen waarde te zoeken
+Known value	Bekende waarde
+Used to find an empty mean or SD	Om een leeg gemiddelde of SD te vinden
+Known side	Bekende kant
+Below or above the known value	Onder of boven de bekende waarde
+Known probability	Bekende kans
+The one that goes with that value	Die bij die waarde hoort
+Second known value	Tweede bekende waarde
+To find both mean and SD	Om gemiddelde en SD te vinden
+Second known side	Tweede bekende kant
+Below or above that value	Onder of boven die waarde
+Second probability	Tweede kans
+The one that goes with it	Die daarbij hoort
+Probabilities for a number of successes in n goes	Kansen op successen in n pogingen
+For X~B(n,p): exactly, at most, at least	Voor X~B(n,p): precies, hoogstens, minstens
+A fair coin is thrown 10 times. P(at least 7 heads)?	Munt 10 keer gegooid. P(minstens 7 keer kop)?
+Empty: found from mean and variance	Leeg: uit gemiddelde en variantie
+Probability of success	Kans op succes
+Of one go. Empty: found	Van één poging. Leeg: berekend
+P(X equals this)	P(X is precies dit)
+This or fewer	Dit of minder
+Fewer than	Minder dan
+Below this	Onder dit getal
+This or more	Dit of meer
+Above this	Boven dit getal
+Between: from	Tussen: van
+Includes this one	Deze telt mee
+Between: to	Tussen: tot
+To find n or p	Om n of p te vinden
+To find n or p. For SD 1.5 type 1.5²	Om n of p te vinden. SD 1.5: typ 1.5²
+The same result on this many days	Hetzelfde resultaat op zoveel dagen
+Tests whether two things are correlated	Toetst of twee dingen gecorreleerd zijn
+For test the correlation coefficient r	Om de correlatiecoëfficiënt r te toetsen
+r=0.62 for 10 pairs. Is there positive correlation at 5%?	r=0.62 bij 10 paren. Positief op 5%?
+Correlation coefficient	Correlatiecoëfficiënt
+PMCC, between -1 and 1	PMCC, tussen -1 en 1
+Empty: the critical value is given	Leeg: de kritieke waarde is gegeven
+Negative, positive or any correlation	Negatieve, positieve of elke correlatie
+Empty: from n	Leeg: uit n
+from n	uit n
+Chances read from a two-way table	Kansen uit een kruistabel
+For pick one at random from a table	Voor: kies er een willekeurig uit een tabel
+Rows 9,24 and 11,6. P(row 1)?	Rijen 9,24 en 11,6. P(rij 1)?
+Without the total	Zonder het totaal
+Letter for the row event	Letter van de rijgebeurtenis
+Such as G. Empty: A	Zoals G. Leeg: A
+Which row it is	Welke rij het is
+Empty: 1	Leeg: 1
+Letter for the column event	Letter van de kolomgebeurtenis
+Such as H. Empty: B	Zoals H. Leeg: B
+Which columns it is	Welke kolommen het zijn
+2,3 for two. Empty: 1	2,3 voor twee. Leeg: 1
+Only if one person can be in two rows	Alleen als iemand in twee rijen kan staan
+Chances when two or more are picked	Kansen als er twee of meer worden gekozen
+For both, one of each or at least one	Voor allebei, van elk een of minstens een
+6 red and 4 blue. Pick 2 without replacing	6 rode en 4 blauwe. Pak er 2 zonder terugleggen
+How many of each kind	Hoeveel van elke soort
+Commas: 6,4. Or percentages: 20,80	Komma's: 6,4. Of procenten: 20,80
+Number picked	Aantal gekozen
+Empty: 2	Leeg: 2
+Yes also for a very large number	Ja ook bij een heel groot aantal
+Kind asked about	Gevraagde soort
+1 is the first in the list	1 is de eerste in de lijst
+Two or three sets, and how many in each part	Twee of drie verzamelingen en elk deel
+For Venn diagrams with numbers	Voor Venndiagrammen met aantallen
+30 like tea, 20 coffee, 8 both, 50 people	30 thee, 20 koffie, 8 beide, 50 mensen
+Letters for the sets	Letters van de verzamelingen
+Commas: C,D,T. Empty: A,B,C	Komma's: C,D,T. Leeg: A,B,C
+Numbers are for	De getallen zijn voor
+Whole sets, or each region	Hele verzamelingen of elk gebied
+First set	Eerste verzameling
+Its number	Het aantal
+Second set	Tweede verzameling
+Third set	Derde verzameling
+First and second	Eerste en tweede
+In both	In beide
+First and third	Eerste en derde
+Second and third	Tweede en derde
+In all of them	In alle drie
+In none	In geen
+Give this or the total	Geef dit of het totaal
+Empty: 1, for probabilities	Leeg: 1, voor kansen
+Independence: first event	Onafhankelijk: 1e gebeurtenis
+The first of the two events it names	De eerste van de twee genoemde
+Independence: second event	Onafhankelijk: 2e gebeurtenis
+The other event it names	De andere genoemde gebeurtenis
+Mean, SD and outliers, and comparing two groups	Gemiddelde, SD, uitschieters, twee groepen
+For statistics from a list or from sums	Statistiek uit een lijst of uit sommen
+Data 2,4,4,5,7: find the mean and SD	Data 2,4,4,5,7: gemiddelde en SD
+Commas between. Or give sums below	Met komma's. Of geef sommen hieronder
+How often each	Hoe vaak elk
+In the same order. Empty: once	In dezelfde volgorde. Leeg: één keer
+once each	elk één
+Number of values	Aantal waarden
+When there is no list	Als er geen lijst is
+Sum of x	Som van x
+As the question gives it	Zoals de vraag die geeft
+Sum of x squared	Som van x in het kwadraat
+Sum of squared differences	Som van gekwadrateerde afwijkingen
+Empty: found	Leeg: berekend
+Outlier rule	Regel voor uitschieters
+from data	uit data
+Other group's mean	Gemiddelde andere groep
+To compare two groups	Om twee groepen te vergelijken
+Other group's SD	SD andere groep
+A model given as a formula with a letter to find	Model als formule met een onbekende letter
+For find k, a value later, or a rate	Voor k, een latere waarde of snelheid
+T=20+60e^(-kt), T=50 when t=5. Find k	T=20+60e^(-kt), T=50 bij t=5. Bepaal k
+As printed, with its letter k	Zoals afgedrukt, met de letter k
+Known time	Bekende tijd
+A time and the value then	Een tijdstip en de waarde dan
+Value at that time	Waarde op dat moment
+To find the letter	Om de letter te vinden
+Second time	Tweede tijd
+Only with two letters to find	Alleen bij twee onbekende letters
+At the second time	Op het tweede moment
+Find value at time	Waarde op tijdstip
+Empty: not asked	Leeg: niet gevraagd
+Find time for value	Tijd voor een waarde
+Time to get within	Tijd om dichtbij te komen
+This close to the limit	Zo dicht bij de limiet
+Find rate at time	Snelheid op tijdstip
+Questions about AQA's large data set of cars	Vragen over de grote dataset van AQA
+For Paper 3 questions on the data set	Voor Paper 3-vragen over de dataset
+Why might a claim about all cars be wrong?	Waarom klopt zo'n conclusie voor alle niet?
+Question is about	De vraag gaat over
+What the question asks	Wat de vraag vraagt
+Arcs, sectors and segments of a circle	Bogen, sectoren en segmenten van een cirkel
+For parts of a circle, with angles in radians	Delen van een cirkel, hoeken in radialen
+Radius 5, angle 1.2. Find the arc and the area	Straal 5, hoek 1.2. Bepaal boog en oppervlakte
+Perimeter of the sector	Omtrek van de sector
+The arc and two radii	De boog en twee stralen
+Complex numbers: modulus, argument, sums, products	Complexe getallen: modulus, argument, rekenen
+For work with one or two complex numbers	Voor een of twee complexe getallen
+z=3+4i, w=1-2i. Find z/w	z=3+4i, w=1-2i. Bepaal z/w
+First number	Eerste getal
+Such as 2+3i or 3e^(iπ/4)	Zoals 2+3i of 3e^(iπ/4)
+Empty: only one number	Leeg: maar één getal
+What to find	Zoek
+In Z and W, such as Z/W. Conjg(Z) is z*	In Z en W, zoals Z/W. Conjg(Z) is z*
+|z|, arg z	abs z, arg z
+Solves an equation with complex numbers	Lost een vergelijking met complexe op
+For roots of z, or two equations in z and w	Voor wortels van z, of twee vergelijkingen
+Solve z^3=-8i	Los z^3=-8i op
+In Z, with W for z*: such as Z^6=-64	In Z, met W voor z*: zoals Z^6=-64
+One the question gives, such as 1+2i	Een die gegeven is, zoals 1+2i
+Second equation	Tweede vergelijking
+Two unknowns: Z, W, with U for z*, V for w*	Twee onbekenden: Z, W, U is z*, V is w*
+The corners of a regular polygon on an Argand diagram	Hoekpunten van een regelmatige veelhoek
+For one corner given, find the others	Eén hoekpunt gegeven, zoek de andere
+A square centred at 0 has a corner 1+i	Vierkant rond 0 met een hoekpunt 1+i
+5 for a pentagon, 6 for a hexagon	5 voor een vijfhoek, 6 voor een zeshoek
+As a complex number, such as 2+i	Als complex getal, zoals 2+i
+As a complex number. Empty: 0	Als complex getal. Leeg: 0
+Draws loci on an Argand diagram	Tekent meetkundige plaatsen (Argand)
+For |z-a|=r, arg(z-a) and regions	Voor abs(z-a)=r, arg(z-a) en gebieden
+Show |Z-2|=3 and arg Z=π/4	Toon abs(Z-2)=3 en arg Z=π/4
+First locus	Plaats 1
+In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	In Z: Abs(Z-2)=3, Arg(Z+i)=π/4
+Second locus	Plaats 2
+Where they meet, or the region with both	Waar ze snijden, of het gebied
+Works out sums, products, determinants and inverses	Sommen, producten, determinanten, inversen
+For questions on one or two matrices	Voor vragen over een of twee matrices
+M has rows 2,1 and 1,3. Find its inverse	M heeft rijen 2,1 en 1,3. Inverse?
+M: row 1	M: rij 1
+Commas between, such as 2,1	Met komma's, zoals 2,1
+M: row 2	M: rij 2
+Empty: no more rows	Leeg: geen rijen meer
+M: row 3	M: rij 3
+N: row 1	N: rij 1
+A second matrix, or a shape: (0,0),(1,0)	Tweede matrix, of een figuur: (0,0),(1,0)
+N: row 2	N: rij 2
+N: row 3	N: rij 3
+How three planes meet	Hoe drie vlakken elkaar snijden
+For three equations in x, y and z	Voor drie vergelijkingen in x, y en z
+x+y+z=3, x-y=0 and 2x+z=3	x+y+z=3, x-y=0 en 2x+z=3
+First plane	Eerste vlak
+In x, y, z as printed, letters allowed	In x, y, z zoals gedrukt; letters mogen
+Second plane	Tweede vlak
+Third plane	Derde vlak
+Lines, planes and points in three dimensions	Lijnen, vlakken en punten in 3D
+For angles, distances and where they meet	Hoeken, afstanden en snijpunten
+A(1,0,2), B(3,1,0). Find the line AB	A(1,0,2), B(3,1,0). Bepaal lijn AB
+With commas, such as (1,0,-2)	Met komma's, zoals (1,0,-2)
+With commas	Met komma's
+A vector	Een vector
+Such as (2,-1,3) or 2i-j+3k	Zoals (2,-1,3) of 2i-j+3k
+First line	Eerste lijn
+Second line	Tweede lijn
+Written like the first	Geschreven als de eerste
+In x, y, z, such as 2x-y+3z=4	In x, y, z, zoals 2x-y+3z=4
+With A and B: their plane and triangle	Met A en B: hun vlak en driehoek
+Sine or cosine of angle	Sinus of cosinus van de hoek
+To find a letter, such as cos(60)	Om een letter te vinden, zoals cos(60)
+The vector product and what comes from it	Het uitwendig product en wat eruit volgt
+For areas, volumes and normals	Voor oppervlaktes, volumes en normalen
+u=(2,1,0), v=(1,0,3). Find u×v	u=(2,1,0), v=(1,0,3). Bepaal u×v
+First vector	Eerste vector
+With commas, letters allowed: (A,0,1)	Met komma's, letters mogen: (A,0,1)
+Second vector	Tweede vector
+Given value of u×v	Gegeven waarde van u×v
+To find the letters	Om de letters te vinden
+Third vector	Derde vector
+For volumes and triple products	Voor volumes en tripelproducten
+A curve given by r and θ: its shape and area	Kromme met r en θ: vorm en oppervlakte
+For polar curves, tangents and areas	Voor poolkrommen, raaklijnen en opp
+r=1+cos θ. Find the area inside	r=1+cos θ. Bepaal de oppervlakte erin
+Equation of the curve	Vergelijking van de kromme
+In θ (SHIFT 2), or in x and y as printed	In θ (SHIFT 2), of in x en y
+From angle	Beginhoek
+In radians. Empty: 0	In radialen. Leeg: 0
+To angle	Eindhoek
+In radians. Empty: 2π	In radialen. Leeg: 2π
+Proof by induction that a number always divides	Bewijs met inductie van deelbaarheid
+For prove that f(n) is divisible by a number	Voor: bewijs dat f(n) deelbaar is door
+Prove 8^n-3^n is divisible by 5	Bewijs dat 8^n-3^n deelbaar is door 5
+In N (ALPHA 8), such as 8^N-3^N	In N (ALPHA 8), zoals 8^N-3^N
+The number that divides it	Het getal dat erop deelt
+Proof by induction of a formula for a sum	Bewijs met inductie van een somformule
+For prove that a series adds up to a formula	Voor: bewijs de somformule van een reeks
+Prove 1+2+...+n is n(n+1)/2	Bewijs 1+2+...+n = n(n+1)/2
+Term being added	Opgetelde term
+In R (ALPHA 6), such as R(R+1)	In R (ALPHA 6), zoals R(R+1)
+Formula for the sum	Somformule
+Up to n, in N (ALPHA 8)	Tot n, in N (ALPHA 8)
+Proof by induction of a power of a matrix	Bewijs met inductie van een matrixmacht
+For prove the formula for M to the power n	Voor: bewijs de formule voor M tot n
+M has rows 1,1 and 0,1. Prove M^n	M heeft rijen 1,1 en 0,1. Bewijs M^n
+M^n: row 1	M^n: rij 1
+The formula, in N (ALPHA 8): 2^N,0	De formule, in N (ALPHA 8): 2^N,0
+M^n: row 2	M^n: rij 2
+In N, commas between	In N, met komma's
+M^n: row 3	M^n: rij 3
+Proof by induction of an nth term formula	Bewijs met inductie van de n-de term
+For a sequence given by its next term	Voor een rij gegeven door de volgende term
+u1=1, next=2u+1. Prove u(n)=2^n-1	u1=1, volgende=2u+1. Bewijs u(n)=2^n-1
+The value given	De gegeven waarde
+From U, the one before: 3U+2	Uit U, de vorige: 3U+2
+nth term to prove	Te bewijzen n-de term
+Proof by induction of the nth derivative	Bewijs met inductie van de n-de afgeleide
+For prove a formula for the nth derivative	Voor: bewijs de n-de afgeleide
+Prove for the nth derivative of xe^x	Bewijs de n-de afgeleide van xe^x
+The function that is differentiated	De functie die je afleidt
+Formula to prove	Te bewijzen formule
+The nth derivative, in N and x	De n-de afgeleide, in N en x
+Adds up a series, often by differences	Telt een reeks op, vaak met verschillen
+For a sum from r=1 to n	Voor een som van r=1 tot n
+Sum 1/(r(r+1)) from 1 to n	Tel 1/(r(r+1)) op van 1 tot n
+After the \xce\xa3, in R (ALPHA 6)	Na de Σ, in R (ALPHA 6)
+First value of r	Eerste waarde van r
+Below the \xce\xa3. Empty: 1	Onder de Σ. Leeg: 1
+Last value of r	Laatste waarde van r
+Above the \xce\xa3. Empty: n	Boven de Σ. Leeg: n
+Value to go past	Te passeren waarde
+Finds the least n. Empty: not asked	Zoekt de kleinste n. Leeg: niet gevraagd
+Sums C and S together using C+iS	Telt C en S samen op met C+iS
+For series of cos or sin of multiple angles	Reeksen van cos of sin van veelvouden
+Sum (1/2)^r cos(rθ) for ever	Tel (1/2)^r cos(rθ) op tot oneindig
+Term of C or S	Term van C of S
+In R from 0 and θ: (1/2)^R cos(Rθ)	In R vanaf 0 en θ: (1/2)^R cos(Rθ)
+Empty: 0	Leeg: 0
+Such as N. Empty: goes on for ever	Zoals N. Leeg: tot oneindig
+Maclaurin series, and estimates from it	Maclaurinreeksen en schattingen
+For a function as powers of x	Voor een functie in machten van x
+Expand ln(1+x) up to x^3	Ontwikkel ln(1+x) tot x^3
+What is to be expanded	Wat je ontwikkelt
+Highest power	Hoogste macht
+2 for up to x². Empty: first 3 terms	2: tot x². Leeg: eerste 3 termen
+3 terms	3 termen
+Its value there and the percentage error	De waarde daar en de procentuele fout
+Number to estimate	Te schatten getal
+Such as ln(1.1): finds which x to use	Zoals ln(1.1): zoekt de juiste x
+Roots of a polynomial without solving it	Wortels van een veelterm zonder oplossen
+For sums, products and new equations	Voor sommen, producten, nieuwe vergelijking
+x^3-4x^2+7x-2=0 has roots a, b, c	x^3-4x^2+7x-2=0 heeft wortels a, b, c
+In x or Z, letters allowed	In x of Z, letters mogen
+Its roots as written	De wortels zoals geschreven
+Such as A,B,A+B, if the question names them	Zoals A,B,A+B, als ze genoemd zijn
+A root of new equation	Een wortel van de nieuwe vergelijking
+Such as 2A-1: finds that equation	Zoals 2A-1: zoekt die vergelijking
+Sum to find	Te zoeken som
+Over the roots, such as 1/A+1/B+1/C	Over de wortels, zoals 1/A+1/B+1/C
+Fact about the roots	Gegeven over de wortels
+Such as A+B=4	Zoals A+B=4
+Solves a linear differential equation	Lost een lineaire differentiaalvgl. op
+For first and second order equations	Vergelijkingen van orde één en twee
+y''-3y'+2y=0 with y=1 and y'=0 at x=0	y''-3y'+2y=0 met y=1, y'=0 bij x=0
+Letters used	Gebruikte letters
+The question's letters for the rate	De letters van de vraag voor de afgeleide
+Times the second rate	Keer de tweede afgeleide
+What multiplies it. Empty: not there	Wat ervoor staat. Leeg: ontbreekt
+Times the first rate	Keer de eerste afgeleide
+What multiplies dy/dx. Empty: not there	Wat voor dy/dx staat. Leeg: ontbreekt
+Times y	Keer y
+What multiplies y. Empty: not there	Wat voor y staat. Leeg: ontbreekt
+The terms without y or rates. Empty: 0	Termen zonder y of afgeleiden. Leeg: 0
+Empty: general solution	Leeg: algemene oplossing
+Start: y	Begin: y
+Its value at that x	De waarde bij die x
+Start: dy/dx	Begin: dy/dx
+The rate at that x	De afgeleide bij die x
+If it says what y does far out	Als staat wat y ver weg doet
+With the start values filled in	Met de beginwaarden ingevuld
+Two linked differential equations	Twee gekoppelde differentiaalvgl
+For dx/dt and dy/dt that use each other	Voor dx/dt en dy/dt die elkaar gebruiken
+dx/dt=3x-2y and dy/dt=2x-y	dx/dt=3x-2y en dy/dt=2x-y
+Rate of x	Afgeleide van x
+In x and Y, letters allowed: KX-AY	In x en Y, letters mogen: KX-AY
+Rate of y	Afgeleide van y
+In x and Y	In x en Y
+Find values at time	Waarden op tijdstip
+x and y at that time	x en y op dat moment
+Integrals, mean values and volumes of revolution	Integralen, gemiddelden, omwentelingsvolumes
+For area, mean, RMS or volume	Voor oppervlakte, gemiddelde, RMS, volume
+Volume when y=x² from 0 to 2 turns about x	Volume: y=x² van 0 tot 2 om de x-as
+What the question asks for	Wat de vraag vraagt
+In x. About the y-axis: x in terms of Y	In x. Om de y-as: x uitgedrukt in Y
+Lower limit. Empty: with +c	Ondergrens. Leeg: met +c
+Upper limit. Empty: infinity	Bovengrens. Leeg: oneindig
+If it is given: finds a letter	Als die gegeven is: zoekt een letter
+de Moivre: multiple angles and powers of sin and cos	de Moivre: veelvoudige hoeken en machten
+For express sin 5θ in powers, or the reverse	Voor sin 5θ in machten, of andersom
+Express cos 3θ in powers of cos θ	Schrijf cos 3θ in machten van cos θ
+What to rewrite	Wat je herschrijft
+sin^3 θ or sin 5θ, say	sin^3 θ of sin 5θ, bijvoorbeeld
+Solves or proves with sinh, cosh and tanh	Oplossen of bewijzen met sinh, cosh, tanh
+For hyperbolic equations and identities	Hyperbolische vergelijkingen, identiteiten
+Solve cosh x = 3	Los cosh x = 3 op
+As printed. An identity is proved	Zoals gedrukt. Een identiteit wordt bewezen
+Eigenvalues, eigenvectors and powers of a matrix	Eigenwaarden, eigenvectoren en machten
+For M=UDU^-1 and M to a high power	Voor M=UDU^-1 en M tot een hoge macht
+M has rows 4,1 and 2,3. Find M^5	M heeft rijen 4,1 en 2,3. Bepaal M^5
+Commas between, such as 4,1	Met komma's, zoals 4,1
+Number in front of M	Getal voor M
+A fraction written there, such as 1/5	Een breuk die daar staat, zoals 1/5
+Eigenvector 1	Eigenvector 1
+If given, such as 1,0,3	Als die gegeven is, zoals 1,0,3
+Its eigenvalue	De eigenwaarde
+For eigenvector 1, if given	Van eigenvector 1, indien gegeven
+Eigenvector 2	Eigenvector 2
+If the question gives it	Als de vraag die geeft
+For eigenvector 2	Van eigenvector 2
+Eigenvector 3	Eigenvector 3
+For eigenvector 3	Van eigenvector 3
+Power of M	Macht van M
+Such as 5, or N (ALPHA 8). Empty: not asked	Zoals 5 of N (ALPHA 8). Leeg: niet gevraagd
+Factorises a determinant with letters	Ontbindt een determinant met letters
+For a 3 by 3 determinant of letters	Voor een 3x3-determinant met letters
+Rows 1,a,a² / 1,b,b² / 1,c,c²	Rijen 1,a,a² / 1,b,b² / 1,c,c²
+Commas between, letters with ALPHA	Met komma's, letters met ALPHA
+The matrix of a transformation	De matrix van een transformatie
+For write down or combine transformations	Voor transformaties noteren of samenstellen
+Rotation of 90° about O, then enlarge by 2	Draai 90° om O, vergroot dan met 2
+What the question describes	Wat de vraag beschrijft
+Angle, m or factor	Hoek, m of factor
+Angle as printed, m, or the scale factor	Hoek zoals gedrukt, m, of de factor
+Done before: row 1	Eerst gedaan: rij 1
+Matrix of a first transformation	Matrix van een eerste transformatie
+Done before: row 2	Eerst gedaan: rij 2
+Done before: row 3	Eerst gedaan: rij 3
+For three dimensions	Voor drie dimensies
+Point it ends at	Punt waar het eindigt
+Such as (3,8): finds where it was	Zoals (3,8): zoekt waar het was
+A limit by series or l'Hôpital's rule	Een limiet met reeksen of l'Hôpital
+For limits that give 0/0	Voor limieten die 0/0 geven
+(1-cos x)/x² as x tends to 0	(1-cos x)/x² als x naar 0 gaat
+The one the question asks for	Die de vraag wil
+What the limit is of	Waarvan de limiet is
+Empty: infinity	Leeg: oneindig
+Solves an inequality with fractions or |x|	Lost ongelijkheden op met breuken of abs
+For where one side is bigger	Voor waar een kant groter is
+Solve |2x-1| < x+3	Los abs(2x-1) < x+3 op
+A fraction, Abs(x) or a cubic in x	Een breuk, Abs(x) of derdegraads in x
+If x is limited to a range. Empty: all x	Als x beperkt is. Leeg: alle x
+all x	alle x
+Empty: all x	Leeg: alle x
+Asymptotes, range and turning points of a fraction	Asymptoten, bereik en toppen
+For sketching y=a polynomial over another	Voor de grafiek van een veeltermbreuk
+The fraction in x	De breuk in x
+Meets the line y	Snijdt de lijn y
+K gives the range and turning points	K geeft bereik en toppen
+Ellipses, hyperbolas and parabolas	Ellipsen, hyperbolen en parabolen
+For conics, tangents and transformations	Kegelsneden, raaklijnen, transformaties
+x²/9-y²/4=1. Find its asymptotes	x²/9-y²/4=1. Bepaal de asymptoten
+Equation of curve	Vergelijking van de kromme
+One that meets or touches it: Y=Mx+C	Die haar snijdt of raakt: Y=Mx+C
+A translation, such as (2,-3)	Een translatie, zoals (2,-3)
+Matrix: row 1	Matrix: rij 1
+Stretches or turns the curve: 2,0	Rekt of draait de kromme: 2,0
+Matrix: row 2	Matrix: rij 2
+Finds what moves the first to it	Zoekt wat de eerste erop afbeeldt
+Tangent and normal there: (4,3)	Raaklijn en normaal daar: (4,3)
+Arc length and surface of revolution	Booglengte en omwentelingsoppervlak
+For length of a curve or area it sweeps	Voor lengte van een kromme of haar vlak
+Length of y=x^1.5 from x=0 to 4	Lengte van y=x^1.5 van x=0 tot 4
+Length, or surface about an axis	Lengte, of oppervlak om een as
+Parametric curve only. Empty: y is in x	Alleen parametrisch. Leeg: y in x
+Or polar curve	Of poolkromme
+In θ: leave x and y empty	In θ: laat x en y leeg
+A reduction formula linking I(n) to a lower one	Reductieformule van I(n) naar lager
+For find a reduction formula, then I(3)	Voor de formule en daarna I(3)
+I(n) = integral of x^n e^x, 0 to 1	I(n) = integraal van x^n e^x, 0 tot 1
+Function integrated	Geïntegreerde functie
+In x and N, such as x^N e^x	In x en N, zoals x^N e^x
+Then work out n	Daarna n uitrekenen
+Empty: the formula only	Leeg: alleen de formule
+Estimates an area from strips	Schat een oppervlakte met stroken
+For Simpson's rule or mid-ordinate rule	Simpson- of middelpuntsregel
+y=1/(1+x²) from 0 to 1 with 4 strips	y=1/(1+x²) van 0 tot 1 met 4 stroken
+In x. Empty: type the y values	In x. Leeg: typ de y-waarden
+Number of strips	Aantal stroken
+Or give the ordinates	Of geef de ordinaten
+Number of ordinates	Aantal ordinaten
+One more than the strips	Eén meer dan de stroken
+y values of a table	y-waarden uit een tabel
+In order: 1.2,3.4,5	Op volgorde: 1.2,3.4,5
+Steps along a differential equation	Stapt langs een differentiaalvergelijking
+For Euler's method and improved ones	Methode van Euler en betere
+dy/dx=x+y, y=1 at x=0, step 0.1	dy/dx=x+y, y=1 bij x=0, stap 0.1
+The formula the question prints	De formule uit de vraag
+Right side of equation	Rechterlid van de vergelijking
+In x, Y and D for dy/dx (ALPHA)	In x, Y en D voor dy/dx (ALPHA)
+Where it starts	Waar het begint
+The value there	De waarde daar
+Step length	Stapgrootte
+Size of each step	Grootte van elke stap
+Where the question stops	Waar de vraag stopt
+Second order only	Alleen tweede orde
+Or y one step on	Of y een stap verder
+A mass on a spring, with resistance and force	Massa aan een veer met weerstand en kracht
+For damping and forced oscillation	Demping en gedwongen trilling
+m=2, k=50, resistance 4v, x=0.1, v=0	m=2, k=50, weerstand 4v, x=0.1, v=0
+In kg, or a letter	In kg, of een letter
+T=ke. Empty: two strings below	T=ke. Leeg: twee koorden hieronder
+two strings	twee koorden
+Resistance divided by v	Weerstand gedeeld door v
+4 for a resistance of 4v. Empty: none	4 bij weerstand 4v. Leeg: geen
+In T, along x. Empty: none	In T, langs x. Leeg: geen
+x when t=0	x bij t=0
+From the equilibrium position	Vanaf de evenwichtsstand
+v when t=0	v bij t=0
+0 when it is let go	0 als ze wordt losgelaten
+Upper string: T per e	Bovenste koord: T per e
+Its tension divided by extension	De spanning gedeeld door de uitrekking
+Upper natural length	Natuurlijke lengte boven
+Of the upper string	Van het bovenste koord
+Lower string: T per e	Onderste koord: T per e
+Lower natural length	Natuurlijke lengte onder
+Of the lower string	Van het onderste koord
+Between the two fixed ends	Tussen de twee vaste uiteinden
+A hyperbolic function: graph, range, derivative	Hyperbolische functie: grafiek, afgeleide
+For what sinh, cosh or tanh do	Wat sinh, cosh of tanh doen
+Find the exact value of cosh(ln 2)	Bepaal cosh(ln 2) exact
+Which one	Welke
+Value of	Waarde van
+Such as ln 2. Empty: x itself	Zoals ln 2. Leeg: x zelf
+Solves a recurrence relation	Lost een recurrente betrekking op
+For u(n+2) = 5u(n+1) - 6u(n) and like	Voor u(n+2) = 5u(n+1) - 6u(n) e.d
+u(n+1)=2u(n)+1 with u(0)=1	u(n+1)=2u(n)+1 met u(0)=1
+Number of first term	Nummer van de eerste term
+The value given. Empty: letters	De gegeven waarde. Leeg: letters
+Find u(n) for n	u(n) zoeken voor n
+First term beyond	Eerste term voorbij
+Finds the least n past this	Zoekt de kleinste n erboven
+A surface z=f(x,y): stationary points and planes	Oppervlak z=f(x,y): punten en vlakken
+For partial derivatives and tangent planes	Partiële afgeleiden en raakvlakken
+z=x²+y²-4x. Find its stationary point	z=x²+y²-4x. Bepaal het stationaire punt
+On it: (1,2,3), or just x and y	Erop: (1,2,3), of alleen x en y
+Normal direction	Richting van de normaal
+Wanted, such as (2,1,-1)	De gewenste, zoals (2,1,-1)
+0.1,-0.2 for the change in z	0.1,-0.2 voor de verandering van z
+X only	Alleen X
+Y only	Alleen Y
+Z only	Alleen Z
+X, Y only	Alleen X, Y
+X, Z only	Alleen X, Z
+Y, Z only	Alleen Y, Z
+For large	Voor grote
 Is it worth it?	Loont het?
 Profit	Winst
 Losing value	Verliest waarde
@@ -24266,3 +25098,570 @@ FORMAT: type the example	FORMAT: typ het voorbeeld
 Mass m	Massa m
 Angle of the slope	Hoek van de helling
 Later: System, Display Settings, Fonts	Later: Systeem, Scherm, Lettertypen
+OK lists the instructions; x types R, the fraction key #	OK toont de instructies; x typt R, de breuktoets #
+OK lists the words; the fraction key types <-	OK toont de woorden; de breuktoets typt <-
+The fraction key types F(XS)	De breuktoets typt F(XS)
+The fraction key types	De breuktoets typt
+How many bits	Hoeveel bits
+Numbers are	Getallen zijn
+Bits in the answer	Bits in het antwoord
+Only if the question says how many: more are lost then	Alleen als de vraag het zegt: meer gaan dan verloren
+Value stored	Opgeslagen waarde
+Bits in the mantissa	Bits in de mantisse
+Bits in the exponent	Bits in de exponent
+Bits in all	Bits in totaal
+Bits after the point	Bits na de komma
+How many places	Hoeveel plaatsen
+Samples in a second	Samples per seconde
+Bits for a sample	Bits per sample
+Length in seconds	Duur in seconden
+Width in pixels	Breedte in pixels
+Height in pixels	Hoogte in pixels
+Bits for a pixel	Bits per pixel
+How many colours	Hoeveel kleuren
+Checksum received	Ontvangen checksum
+To see whether the data arrived as it was sent	Om te zien of de data goed is aangekomen
+First expression	Eerste uitdrukking
+Second expression	Tweede uitdrukking
+Column of Q	Kolom van Q
+From the top row to the bottom row: 0110	Van de bovenste rij naar de onderste: 0110
+Memory at the start	Geheugen bij de start
+Registers at the start	Registers bij de start
+Show values in	Waarden tonen in
+What the user types	Wat de gebruiker typt
+In order, with commas: 5,12,3	Op volgorde, met komma's: 5,12,3
+Called with	Aangeroepen met
+Stops at	Stopt bij
+Value for an empty list	Waarde voor lege lijst
+Value for any other	Waarde voor de andere
+X is the first item, XS the rest of the list	X is het eerste element, XS de rest van de lijst
+Value where it stops	Waarde waar het stopt
+Item to find	Te vinden element
+First place is number	De eerste plaats is nr.
+Two nodes and the length: AB4,AC2	Twee knopen en de lengte: AB4,AC2
+More edges	Meer lijnen
+Start node	Beginknoop
+End node	Eindknoop
+Tree is given as	Boom is gegeven als
+In reverse Polish	In omgekeerde Poolse notatie
+A comma between the parts: 3,4,+	Een komma tussen de delen: 3,4,+
+As it is written	Zoals het geschreven is
+Size of the problem	Grootte van het probleem
+Places in the table	Plaatsen in de tabel
+Hash function	Hashfunctie
+After a collision	Na een botsing
+Key to find	Te vinden sleutel
+Its parts with commas: 3,-1,2	De delen met komma's: 3,-1,2
+Number to multiply u by	Getal maal u
+Combined: a in au + bv	Samen: a in au + bv
+Combined: b in au + bv	Samen: b in au + bv
+Its members with commas: 1,2,3	De elementen met komma's: 1,2,3
+Input to try	Te proberen invoer
+Start state	Begintoestand
+Accepting states	Accepterende toestanden
+With commas: S1,S2	Met komma's: S1,S2
+Symbols on the tape	Symbolen op de band
+Head starts at symbol	Kop begint bij symbool
+Halting states	Stoptoestanden
+Regular expression	Reguliere expressie
+Strings to test	Te testen strings
+With commas: AD,ABD	Met komma's: AD,ABD
+Text to check	Te controleren tekst
+Subnet mask, or its bits	Subnetmasker, of de bits
+Another computer's IP	IP van andere computer
+To see whether both are in the same subnet	Om te zien of beide in hetzelfde subnet zitten
+Baud rate	Baudrate
+Different signals	Verschillende signalen
+File size	Bestandsgrootte
+Text is	Tekst is
+Key is	Sleutel is
+Key: places to move	Sleutel: plaatsen op
+More of the data	Meer van de data
+Bits for a value	Bits per waarde
+Bits for a run's length	Bits per reekslengte
+Source, where it starts	Bron, waar het begint
+Sink, where it ends	Put, waar het eindigt
+Most through a node	Meeste door een knoop
+Pipe that is shut	Gesloten leiding
+Its two ends: AB	De twee uiteinden: AB
+Nodes on the source's side	Knopen aan de bronkant
+Opponent's strategy	Strategie tegenstander
+Only if it is known: a column's name	Alleen als die bekend is: de naam van een kolom
+Rows' probabilities	Kansen van de rijen
+In order, with commas: 2/7,5/7	Op volgorde, met komma's: 2/7,5/7
+Columns' probabilities	Kansen van de kolommen
+Two of the three: a number, or with x and y	Twee van de drie: een getal, of met x en y
+Faces	Vlakken
+The outside is one too	De buitenkant is er ook een
+What is known	Wat bekend is
+Degrees of the vertices	Graden van de punten
+Vertices on the first side	Punten aan de eerste kant
+Rules with ≥ or = by	Regels met ≥ of = met
+Sizes to pack	In te pakken maten
+More sizes	Meer maten
+Size of a bin	Maat van een bak
+Supply of each row	Aanbod per rij
+Demand of each column	Vraag per kolom
+Route wanted	Gewenste route
+Arcs that must be used	Verplichte lijnen
+Arcs that can't be used	Verboden lijnen
+Starts and ends	Begin en einde
+Vertex to delete	Te verwijderen punt
+For the lower bound	Voor de ondergrens
+Lower bounds found	Gevonden ondergrenzen
+Only to pick the best of those the question gives	Alleen om de beste uit de vraag te kiezen
+Upper bounds found	Gevonden bovengrenzen
+Activity that changes	Activiteit die verandert
+Shorten one activity by	Eén activiteit korter met
+Says which one, to end soonest	Zegt welke, om het vroegst klaar te zijn
+Workers there are	Aantal werkers
+Typed in	Getypt in
+Binary is	Binair is
+Instructions	Instructies
+The algorithm, line by line	Het algoritme, regel voor regel
+From state, input, to state	Van toestand, invoer, naar toestand
+State, reads, next state, writes, L or R	Toestand, leest, volgende, schrijft, L of R
+Rules	Regels
+What is done, in order	Wat er gebeurt, op volgorde
+Complementary	Homogeen
+Particular	Particulier
+Value of %s	Waarde van %s
+Before rounding: %s	Voor het afronden: %s
+Above for "exceeds", "more than"	Boven bij "meer dan", "groter dan"
+Of what is measured	Van wat gemeten is
+Of the distribution	Van de verdeling
+N(μ,σ²) has its square	In N(μ,σ²) staat het kwadraat
+Standardised value	Gestandaardiseerde waarde
+How many standard deviations above the mean	Hoeveel standaardafwijkingen boven het gemiddelde
+A normal distribution: a value and the probability below or above it	Een normale verdeling: een waarde en de kans eronder of erboven
+To find the mean, the standard deviation, a value or a probability from the others	Om het gemiddelde, de standaardafwijking, een waarde of een kans te vinden uit de rest
+X ~ N(μ,16) and P(X>30)=0.2. Find μ	X ~ N(μ,16) en P(X>30)=0.2. Vind μ
+First, standardised	Eerste, gestandaardiseerd
+Second, standardised	Tweede, gestandaardiseerd
+First probability	Eerste kans
+A normal distribution with two values and their probabilities	Een normale verdeling met twee waarden en hun kansen
+To find the mean and the standard deviation when neither is given	Om gemiddelde en standaardafwijking te vinden als geen van beide gegeven is
+P(X<40)=0.1 and P(X>60)=0.25. Find μ and σ	P(X<40)=0.1 en P(X>60)=0.25. Vind μ en σ
+The first few terms	De eerste termen
+As the question has them: 3,7,11	Zoals in de vraag: 3,7,11
+The one it starts with	Waar de rij mee begint
+Added each time	Komt er steeds bij
+Which term, how many	Welke term, hoeveel
+The 20th term, or 20 terms: 20	De 20e term, of 20 termen: 20
+Value of that term	Waarde van die term
+Sum of the first n	Som van de eerste n
+Of n terms	Van n termen
+Term after the Σ	Term na de Σ
+As it is printed: 3r+2	Zoals gedrukt: 3r+2
+Σ starts at	Σ begint bij
+The number under it	Het getal eronder
+Σ ends at	Σ eindigt bij
+The number over it	Het getal erboven
+Terms in the sum	Termen in de som
+Only if it is another n than the term's	Alleen als het een andere n is dan die van de term
+Second series: a	Tweede reeks: a
+Its first term	De eerste term ervan
+Second series: d	Tweede reeks: d
+Its common difference	Het verschil ervan
+A series that goes up or down by the same amount each time	Een reeks die steeds evenveel stijgt of daalt
+To find a term, a sum, how many terms, or the first term and the difference	Voor een term, een som, hoeveel termen, of de eerste term en het verschil
+The 5th term is 14 and the sum of the first 10 terms is 155. Find a and d	De 5e term is 14 en de som van de eerste 10 is 155. Vind a en d
+Multiplied by each time	Steeds maal dit
+Only if r is between -1 and 1	Alleen als r tussen -1 en 1 ligt
+Which other term	Welke andere term
+Two terms are given: the second one's number	Twee termen gegeven: het nummer van de tweede
+Value of the other term	Waarde van andere term
+Two terms are given: the second one	Twee termen gegeven: de tweede
+As it is printed: 3×2^n	Zoals gedrukt: 3×2^n
+A series that is multiplied by the same number each time	Een reeks die steeds maal hetzelfde getal gaat
+To find a term, a sum, a sum to infinity, how many terms, or the ratio	Voor een term, een som, een som tot oneindig, hoeveel termen, of de reden
+The first term is 12 and the sum to infinity is 16. Find the common ratio	De eerste term is 12 en de som tot oneindig is 16. Vind de reden
+Such as A,B,A+B, if one depends on others	Zoals A,B,A+B, als er een van andere afhangt
+Empty: the critical region is found	Leeg: het kritieke gebied wordt gezocht
+find the region	vind het gebied
+Actual level	Werkelijk niveau
+X: standard deviation	X: standaardafwijking
+Y: standard deviation	Y: standaardafwijking
+Equation, dy/dx	Vergelijking, dy/dx
+Starts at x	Begint bij x
+Starts at y	Begint bij y
+Gradient when x=0	Helling bij x=0
+Rearranged as x	Herschreven als x
+Size of the force	Grootte van de kracht
+Coefficient of friction	Wrijvingscoëfficiënt
+Significance level, %	Significantieniveau, %
+Confidence level, %	Betrouwbaarheid, %
+Values of y	Waarden van y
+Values of X	Waarden van X
+Values of Y	Waarden van Y
+Starting x	Begin-x
+Starting y	Begin-y
+First y	Eerste y
+Second x	Tweede x
+Second y	Tweede y
+Third x	Derde x
+Third y	Derde y
+Sum of y	Som van y
+Sum of y squared	Som van y kwadraat
+Sum of x times y	Som van x maal y
+Value of x	Waarde van x
+Value of y	Waarde van y
+Gradient there	Helling daar
+Where x is	Waar x ligt
+Where y is	Waar y ligt
+At time	Op tijdstip
+And at the same time	En op hetzelfde moment
+Then do	Doe daarna
+Form to match	Vorm om te krijgen
+At the moment	Op het moment
+Other edge of the region	Andere rand van gebied
+Other end	Andere eind
+First equation	Eerste vergelijking
+Third equation	Derde vergelijking
+Fourth equation	Vierde vergelijking
+Fifth equation	Vijfde vergelijking
+Sixth equation	Zesde vergelijking
+Part from A	Deel vanaf A
+Part to B	Deel tot B
+Number after x-	Getal na x-
+Number before x	Getal voor x
+Number before x²	Getal voor x²
+Times each root by	Elke oplossing maal
+Add to each root	Bij elke oplossing op
+Number before y''	Getal voor y''
+Number before y'	Getal voor y'
+Number before y	Getal voor y
+Density function	Dichtheidsfunctie
+Letter for the amount	Letter voor hoeveelheid
+Its rate is	De snelheid ervan is
+Proportional to	Evenredig met
+A known amount	Een bekende hoeveelheid
+Chance each time	Kans per keer
+Which success	Welk succes
+On which try	Bij welke poging
+Number before sin x	Getal voor sin x
+Number before cos x	Getal voor cos x
+Form wanted	Gewenste vorm
+Last term	Laatste term
+From time or angle	Van tijd of hoek
+To time or angle	Tot tijd of hoek
+Smallest t	Kleinste t
+Largest t	Grootste t
+Where t is	Waar t ligt
+From, this one too	Vanaf, deze ook
+To, this one too	Tot en met
+Variance, if given	Variantie, als gegeven
+How many times over	Hoeveel keer
+Given that: from	Gegeven dat: van
+Given that: to	Gegeven dat: tot
+Sum of squares from mean	Som kwadraten vanaf gem.
+Outliers are	Uitschieters zijn
+Mean of another group	Gemiddelde andere groep
+Its standard deviation	Standaardafwijking ervan
+Ends of the classes	Grenzen van de klassen
+The numbers above are	De getallen hierboven zijn
+How it is given	Hoe het gegeven is
+Modulus or sides	Modulus of zijden
+Rule in A and B	Regel in A en B
+Number left out	Ontbrekend getal
+Other side of ax+by	Andere kant van ax+by
+Congruence	Congruentie
+Its modulus	De modulus ervan
+Second congruence	Tweede congruentie
+Second modulus	Tweede modulus
+Third congruence	Derde congruentie
+Third modulus	Derde modulus
+To the power	Tot de macht
+Its base	Het grondtal
+New base	Nieuw grondtal
+Do with a second one	Met een tweede doen
+What to do	Wat te doen
+Things there are	Aantal dingen
+Chosen, or boxes	Gekozen, of bakken
+Kept together or apart	Samen of apart
+Size of each group	Grootte per groep
+Chosen from each	Gekozen uit elk
+Near x	Bij x in de buurt
+Second derivative	Tweede afgeleide
+Or first derivative	Of eerste afgeleide
+Starting gradient	Beginhelling
+First factor	Eerste factor
+Which derivative	Welke afgeleide
+Equation or integral	Vergelijking of integraal
+Before d²y/dx²	Voor d²y/dx²
+Before dy/dx	Voor dy/dx
+Before y	Voor y
+Or the gradient	Of de helling
+Second known x	Tweede bekende x
+Power of M wanted	Gewenste macht van M
+Curve of z	Kromme van z
+A point of the region	Een punt van het gebied
+Half its height	Halve hoogte ervan
+Focus, x	Brandpunt, x
+Directrix, x	Richtlijn, x
+Gradient of asymptote	Helling van asymptoot
+Relaxation factor	Relaxatiefactor
+Strips to start with	Stroken bij de start
+Trapezium values	Trapeziumwaarden
+Mid-point values	Middelpuntwaarden
+Values, if given	Waarden, als gegeven
+Highest degree	Hoogste graad
+Approximate value	Benaderde waarde
+Most x is out by	Grootste fout in x
+Standard deviation is of	Standaardafwijking is van
+Said to be normal	Zou normaal zijn
+Half-width, if given	Halve breedte, als gegeven
+Claimed mean	Beweerd gemiddelde
+Mean or median to test	Te toetsen gem. of mediaan
+Which test	Welke toets
+Given p-value	Gegeven p-waarde
+Table row 1	Tabelrij 1
+Table row 2	Tabelrij 2
+Table row 3	Tabelrij 3
+Table row 4	Tabelrij 4
+Table row 5	Tabelrij 5
+Table row 6	Tabelrij 6
+Observed frequencies	Waargenomen frequenties
+Distribution to test	Te toetsen verdeling
+Its probabilities	De kansen ervan
+Smallest x	Kleinste x
+Trials (binomial)	Pogingen (binomiaal)
+Its p or mean	De p of het gemiddelde
+Last class is	Laatste klasse is
+Spread of x	Spreiding van x
+Spread of y	Spreiding van y
+Residual sum of squares	Residuele kwadratensom
+Regression line	Regressielijn
+Coefficient squared	Coëfficiënt kwadraat
+Smallest x measured	Kleinste gemeten x
+Largest x measured	Grootste gemeten x
+Rank coefficient	Rangcoëfficiënt
+Numbers given are	Gegeven getallen zijn
+How many of A	Hoeveel van A
+How many of B	Hoeveel van B
+How many of C	Hoeveel van C
+How many of D	Hoeveel van D
+Values are	Waarden zijn
+Mean of how many	Gemiddelde van hoeveel
+Difference of exactly	Verschil van precies
+Kind of number	Soort getal
+Smallest value	Kleinste waarde
+Largest value	Grootste waarde
+Probability from	Kans van
+Probability to	Kans tot
+Broken at a point	Gebroken op een punt
+Event: less than	Gebeurtenis: minder dan
+Event: more than	Gebeurtenis: meer dan
+Values taken	Aangenomen waarden
+SDs from the mean	SD's vanaf gemiddelde
+What is given	Wat gegeven is
+First part	Eerste deel
+It starts at	Het begint bij
+First part ends at	Eerste deel eindigt bij
+Second part	Tweede deel
+Second part ends at	Tweede deel eindigt bij
+Third part	Derde deel
+Third part ends at	Derde deel eindigt bij
+Median to check	Te controleren mediaan
+Mean of (in X)	Gemiddelde van (in X)
+The letter's value	Waarde van de letter
+Known end k	Bekende grens k
+Single values of x	Losse waarden van x
+Their probabilities	Hun kansen
+Another variable	Andere variabele
+Given more than	Gegeven meer dan
+Total of two values	Totaal van twee waarden
+Mean number	Gemiddeld aantal
+Binomial trials	Binomiale pogingen
+Binomial probability	Binomiale kans
+Second mean, added	Tweede gemiddelde, erbij
+More tries than	Meer pogingen dan
+Tries, at most	Pogingen, hoogstens
+Tries, at least	Pogingen, minstens
+Given probability	Gegeven kans
+If two values fit p	Als twee p's passen
+For one person	Voor één persoon
+Tries each has	Pogingen per persoon
+Probability or mean	Kans of gemiddelde
+A success is	Een succes is
+This many	Dit aantal
+Find the chance of	Vind de kans op
+This many people	Dit aantal personen
+Rows that fit	Rijen die passen
+Value to test	Te toetsen waarde
+Sample size, or times	Steekproef, of keren
+Its first end	Eerste grens ervan
+Its second end	Tweede grens ervan
+Wanted Type II chance	Gewenste kans type II
+Or the mean	Of het gemiddelde
+Or the SD	Of de SD
+Chance of less than	Kans op minder dan
+Chance of more than	Kans op meer dan
+Chance from	Kans vanaf
+Find x with chance below	x met deze kans eronder
+Generating function	Genererende functie
+That of Y, added	Die van Y, erbij
+New variable: times X	Nieuwe variabele: X maal
+... and add	... en plus
+Chance of X being	Kans dat X is
+Sample size of X	Steekproefgrootte van X
+Sample variance of X	Steekproefvariantie van X
+Variance to test	Te toetsen variantie
+Sample size of Y	Steekproefgrootte van Y
+Sample variance of Y	Steekproefvariantie van Y
+Difference to test	Te toetsen verschil
+Mean of X is now	Gemiddelde van X is nu
+Median to test	Te toetsen mediaan
+Rank sum, or number of +	Rangsom, of aantal +
+Smaller sample size	Kleinste steekproef
+Larger sample size	Grootste steekproef
+X is now	X is nu
+Numbers before each X	Getallen voor elke X
+Second estimator	Tweede schatter
+Its cdf	De verdelingsfunctie
+Largest x	Grootste x
+That number	Dat getal
+Area of the sector	Oppervlakte van sector
+Area of the segment	Oppervlakte van segment
+Pair of angles beside	Paar hoeken ernaast
+Radius of other circle	Straal andere cirkel
+Between the centres	Tussen de middelpunten
+Starting speed	Beginsnelheid
+Passes through, across	Gaat door, horizontaal
+Passes through, up	Gaat door, verticaal
+Its formula	De formule ervan
+Formula, j part	Formule, j-deel
+A known time	Een bekende tijd
+Velocity then, j	Snelheid dan, j
+Displacement then	Verplaatsing dan
+Displacement then, j	Verplaatsing dan, j
+Also known	Ook bekend
+Direction of it	De richting ervan
+A to the peg	A tot de pen
+A to its weight	A tot het gewicht
+Extra load	Extra last
+A to the load	A tot de last
+Weight of the rod	Gewicht van de staaf
+Point on y=f(x)	Punt op y=f(x)
+Domain of f	Domein van f
+Domain of g	Domein van g
+Value put in	Ingevulde waarde
+First point	Eerste punt
+Second point	Tweede punt
+Third point	Derde punt
+Second turning point	Tweede top
+Then find y at x	Vind dan y bij x
+Real value there	Echte waarde daar
+How they meet	Hoe ze elkaar raken
+Kind of sequence	Soort rij
+Terms to add up	Op te tellen termen
+Or an equation	Of een vergelijking
+Base of the logs	Grondtal van de logs
+Inside the log called a	In de log die a heet
+Inside the log called b	In de log die b heet
+Inside the log to find	In de te vinden log
+Statement	Bewering
+First bracket	Eerste haakje
+Second bracket	Tweede haakje
+Known stationary point	Bekend stationair punt
+Point to show	Aan te tonen punt
+Line or second curve	Lijn of tweede kromme
+Given integral	Gegeven integraal
+Equation in x and y	Vergelijking in x en y
+How u is given	Hoe u gegeven is
+Which logs	Welke logs
+Constant added	Opgetelde constante
+Second model, A	Tweede model, A
+Second model, k	Tweede model, k
+Rate at the start	Snelheid bij de start
+Rate depends on	Snelheid hangt af van
+Known point, x	Bekend punt, x
+Known point, y	Bekend punt, y
+Rate there	Snelheid daar
+Where it meets again	Waar het weer snijdt
+Then max, min of	Dan max, min van
+Given greatest value	Gegeven grootste waarde
+Rate that is given	Gegeven snelheid
+That rate	Die snelheid
+Velocities there	Snelheden daar
+Speeds there	Vaart daar
+Distance, if given	Afstand, als gegeven
+Form of the model	Vorm van het model
+Middle value	Middelste waarde
+Height of the wave	Hoogte van de golf
+Number before t	Getal voor t
+Starting angle	Beginhoek
+Greatest value	Grootste waarde
+Least value	Kleinste waarde
+Value at the start	Waarde bij de start
+At the start it is	Bij de start is het
+Equilibrium constant	Evenwichtsconstante
+Ionic product of water	Waterconstante
+Acid's constant	Zuurconstante
+Its -log	De -log ervan
+Acidity	Zuurgraad
+Respiratory quotient	Respiratoir quotiënt
+Coefficient of perf	Prestatiecoëfficiënt
+Emf of the supply	Emk van de voeding
+The heat	De warmte
+Readings used	Gebruikte metingen
+Data given	Gegeven data
+Worked out from	Berekend uit
+The question says P is	De vraag zegt dat P is
+Value it gives for P	Gegeven waarde voor P
+Constant A (x = 0)	Constante A (x = 0)
+A value of x	Een waarde van x
+The value of y	De waarde van y
+Standard deviation 1	Standaardafwijking 1
+Standard deviation 2	Standaardafwijking 2
+Refr. index, first side	Brekingsindex, kant 1
+Refr. index, other side	Brekingsindex, kant 2
+Distance ratio	Afstandsverhouding
+Gap between	Ruimte ertussen
+!%s: not given, so %s	!%s: niet gegeven, dus %s
+!%s: not given, so %s %s	!%s: niet gegeven, dus %s %s
+Only if the question asks for it	Alleen als de vraag erom vraagt
+Proved: every line to write is in the Working	Bewezen: elke regel om op te schrijven staat in de uitwerking
+Shown: every line to write is in the Working	Aangetoond: elke regel om op te schrijven staat in de uitwerking
+see the Working	zie de uitwerking
+Polar form	Poolvorm
+Exponential form	Exponentiële vorm
+Cartesian form	Cartesische vorm
+General %s	Algemene %s
+Particular %s	Particuliere %s
+x when t=%s	x bij t=%s
+y when t=%s	y bij t=%s
+x when y=%s	x bij y=%s
+y when x=%s	y bij x=%s
+Put in Calculate	In Berekenen zetten
+where they meet	waar ze elkaar snijden
+n of the sum	n van de som
+second a	tweede a
+second d	tweede d
+Type one more thing the\nquestion gives	Typ nog één ding dat\nde vraag geeft
+To find %s, fill in	Om %s te vinden, vul in
+Sum of the first n, or	Som van de eerste n, of
+above x	boven x
+below x	onder x
+above x₁	boven x₁
+above x₂	boven x₂
+below x₁	onder x₁
+below x₂	onder x₂
+Sum of roots = ⑥0	Som van oplossingen = ⑥0
+Product = ⑥0	Product = ⑥0
+Sum of pairs = ⑥0	Som van paren = ⑥0
+Sum of threes = ⑥0	Som van drietallen = ⑥0
+Stage %d: time=	Fase %d: tijd=
+Stage %d: speed at its end=	Fase %d: snelheid aan het eind=
+Stage %d: acceleration=	Fase %d: versnelling=
+Stage %d: distance=	Fase %d: afstand=
+Last k	Laatste k
+Last r	Laatste r
+First value of x	Eerste waarde van x
+Second value of x	Tweede waarde van x
+Third value of x	Derde waarde van x
+Fourth value of x	Vierde waarde van x
+Fifth value of x	Vijfde waarde van x
+Sixth value of x	Zesde waarde van x
+Curve starts at	Kromme begint bij
+Curve ends at	Kromme eindigt bij

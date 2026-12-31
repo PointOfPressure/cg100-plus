@@ -6,8 +6,8 @@
          ez3test 24, v1smalltest 47.
   tree   the three tips are in this branch's history; no conflict marker in any tracked file.
   src    each conflict kept one copy of what both sides wrote: popup_message / popup_message3 call
-         a non-NULL behind() once; x_formula.c's First terms row guarded once in name_w and in
-         draw_form_with; calc.c's marker() has both guards (v1small's row clamp, nb1's screen
+         a non-NULL behind() once; x_formula.c's First terms row is the view's last row (no
+         cs[-1]); calc.c's marker() has both guards (v1small's row clamp, nb1's screen
          bounds); boot.c is boot3's (no boot_frame) with v1pwr's row hooks.
   both   one build has both sides' screens, from HOME: Equation > Polynomial says the repeated
          root in words (v1small), System > CG100+ shows Power-off Effect = CG100+ and opens its
@@ -80,9 +80,9 @@ for fn in ('void popup_message(', 'void popup_message3('):
     check('src-' + fn[5:-1], b.count('behind()') == 1 and b.count('if(behind) behind();') == 1,
           '%s: one guarded behind() (NULL: over the screen as it is)' % fn[5:-1])
 xf = open('../src/x_formula.c').read()
-b = body(xf, 'static int name_w(int i)')
-check('src-name_w', b.count('if(i < 0)') == 1, 'name_w: the First terms row (i -1) once')
-check('src-draw_form_with', xf.count('if(i >= 0 && (form->f == ap_f || form->f == gp_f)') == 1, 'draw_form_with: cs[i] not read at i -1, once')
+xv = open('../src/x_formula_view.inc').read()        # (V210FORMALL: the forms' own drawing is gone; the first terms are the view's last row)
+check('src-name_w', 'static int name_w' not in xf, 'the names have one place that measures them: formview.c')
+check('src-draw_form_with', 'if(line < 0) return false;' in body(xv, 'static bool xv_turn(void)'), 'xv_turn: cs[line] not read at line -1')
 calc = open('../src/calc.c').read()
 b = body(calc, 'static void marker(int x')
 check('src-marker', 'if(lo < 0) lo = 0;' in b and 'FR_Y + yy >= 0 && FR_Y + yy < DHEIGHT' in b,

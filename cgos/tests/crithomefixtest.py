@@ -9,6 +9,7 @@
      the letters and lines that touched. The + off: Casio's own.
 Prints 'passed N of M'."""
 import io, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -31,7 +32,7 @@ def typed(s):
         out.append(LET[c] if abc else 'PLUS' if c == '+' else c)
     return ' '.join(out)
 def run(keys, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_SUBJ='maths'); e.update(env)
     p = subprocess.run([SIM] + keys.split(), env={k: v for k, v in e.items() if v is not None}, capture_output=True, timeout=120)
     return p.stdout, p.stderr.decode('latin-1')
@@ -39,7 +40,7 @@ def pic(out): return np.asarray(Image.open(io.BytesIO(out)).convert('L')).astype
 def rows(log):
     """the texts drawn since the last key: (x, y, text)"""
     return [(int(m[1]), int(m[2]), m[3].rstrip()) for m in re.finditer(r'^TEXT (-?\d+) (\d+) (.*)$', re.split(r'(?:^|\n)KEY ', log)[-1], re.M)]
-def title(log): return next((t for x, y, t in rows(log) if y in (24, 27) and x < 8), '')
+def title(log): return next((t for x, y, t in rows(log) if y in (24, 25, 27) and x < 8), '')
 def lit(out, log, left=60):
     """the row with the black bar"""
     a, best = pic(out), (0, '')
@@ -127,7 +128,7 @@ check("nothing lit is cleared by OK OK: INITIALIZE ALL's second OK asks", 'KEY O
 
 # 2. maths words --------------------------------------------------------------------------------------
 KEEP = """integral=integrate() derivative=diff() tangent=Tangent and Normal normal=Normal binomial=Binomial poisson=PoissonCD(,) power=Binomial powers=Binomial
-index=Answer Form log=logcombine() expansion=Binomial quadratic=quadtp() cubic=solve() polynomial=Polynomial simultaneous=Simultaneous equation=Equation root=Sign Change
+index=Answer Form log=logcombine() expansion=Binomial quadratic=Polynomial cubic=solve() polynomial=Polynomial simultaneous=Simultaneous equation=Equation root=Sign Change
 iteration=Fixed-Point Iteration newton=Newton-Raphson trapezium=Trapezium Rule area=Area Between vector=Vectors: Points A, B, C circle=Circle: Centre, Radius, Points angle=Angle(,)
 radian=Angle sector=Arc and Sector cosine=cosrule() triangle=Triangle: Sine, Cosine Rule proof=Proof, Counter Example sequence=Sequence Behaviour series=Geometric Series
 arithmetic=Arithmetic Series limit=limit() distribution=Distribution mean=Mean, SD, quartiles histogram=Histogram: frequency density outlier=Mean, SD, Outliers, Compare

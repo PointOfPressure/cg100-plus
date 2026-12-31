@@ -173,6 +173,7 @@ void fio_row(fio_answer_t *o, expr_t const *e, expr_t const *dec, bool named)
         if(!e) return;
     }
     o->e = e;
+    o->dec = dec;
     m2_to_linear(e, o->text, sizeof o->text);
     if(named || at) o->v = value_of(dec && !at ? dec : e);
     if(at && isnan(o->v)) {                     /* a number and its unit, 1.2 m/s */

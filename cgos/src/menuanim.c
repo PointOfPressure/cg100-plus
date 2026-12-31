@@ -582,7 +582,7 @@ static bool lit_box_of(uint16_t const *f, bool now, int y0, int y1, uint16_t c, 
         uint16_t const *p = now ? anim_row(f, y) : was + W * y;
         for(int x = b->x0; x <= b->x1; x += 2) { full += p[x] == c; all++; }
     }
-    return 5 * full >= 2 * all;
+    return 2 * full >= all;                                 /* (a sentence that changed, in the selector's colour, is no box: at most four tenths) */
 }
 static bool lit_rows(uint16_t const *f, bool now, uint16_t page, int y0, int y1, box_t *b, uint16_t *col)
 {

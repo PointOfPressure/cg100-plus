@@ -2,4 +2,4 @@ form: XS_COEF
 ask: Find the coefficient of x² in
 ask: the expansion of (1 - 5x) to the power 7.
 keys: [(1-5x)^7] EXE EXE 2 EXE NEXTTAB
-see: Coefficient= 525
+see: Coefficient 525

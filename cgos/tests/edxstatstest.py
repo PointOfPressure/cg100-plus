@@ -5,6 +5,7 @@ Each case is keys from HOME, its answers and its method lines, against Pearson's
 2024) or values worked out here by hand / SciPy with other numbers: never the calculator's own output.
 Prints 'passed N of M'."""
 import os, re, struct, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import searchlist as SL
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
@@ -181,7 +182,7 @@ BAD = [
     ('table, a letter', form('two way table', 'k', '18', N, '20', '10', N, N, N, N, N, N, N, 0), 'letter'),
     ('histogram, a letter', form('histogram', '0', 'k', '5', N, N, N, N, N, N, N, N, N, N, N, 0, N, N), 'letter'),
     ('Two Events, a letter', form('conditional', '0.6', 'p', N, N, N, N, 1, N, N, N, N, N), 'not a letter'),
-    ('Two Events, independent, one value', form('conditional', '0.6', N, N, N, N, N, 1, N, N, N, N, N), 'give one more'),
+    ('Two Events, independent, one value', form('conditional', '0.6', N, N, N, N, N, 1, N, N, N, N, N), 'needed'),
     ('Two Events, impossible', form('conditional', '0.6', '0.7', '0.1', N, N, N, 0, N, N, N, N, N), 'fit together'),
     ('Venn, over 1', form('venn diagram', '0.6', '0.5', N, '0.1', N, N, N, 'q', N, 0, 0, N, 0, N, 0), 'ERROR'),
     ('profit, Below above Above', form('expected profit', '8', '0.05', '8.09', '7.94', N, N, '5', '50', '50', N, N, N, '20', '500', 1), 'ERROR'),
@@ -221,7 +222,7 @@ check('AQA: no Statistics Help', 'Statistics Help' not in t and 'Exact Values' i
 t = ' '.join(x for f in run(PICK + ['PGDOWN'] * 10, 0)['frames'] for _, _, x in f)
 check('AQA: none of the new types', not any(s in t for s in ('Two-Way Table, Venn', 'Two Normals', 'Expected Profit', 'Same P(S', 'Curve on a Histogram')), t[-300:])
 t = ' '.join(x for f in run(PICK + word('conditional') + ['EXE'] + ['DOWN'] * 8, 0)['frames'] for _, _, x in f)
-check('AQA: Two Events as it was', 'Independent:' in t and 'given not' not in t and 'Neither' not in t)
+check('AQA: Two Events as it was', 'Independent:' in t and 'given not' not in t and 'Only A' not in t)
 #--- the searches (V110MATHS3's types have the same words): Edexcel's own first, AQA's cars never with this board
 def first(q, b, home=False):
     r = run((['HOME', 'CATALOG'] if home else PICK) + word(q), b)

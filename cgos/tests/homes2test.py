@@ -11,6 +11,7 @@ rows, "no [ ] { } or command name" on every screen, and behaviours (FORMAT
 twice, BACK, fields kept, VARIABLE, extras off = Casio's menus).
     python3 tests/homes2test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -137,7 +138,7 @@ TEXTS = {
     'angle result': ['Angle=', 'cos(Angle)='],
     'angle working': ['Working: Angle Between Vectors', 'a=(1, 2, 2), b=(3, -1, 0)'],
     'angle 2D perpendicular': ['perpendicular'],
-    'angle missing value': ['Missing Value', 'Fill in y= (Vector a)'],
+    'angle missing value': ['Still needed: ', 'value of y'],
     'angle VARIABLE none stored': ['No Vector Stored', 'Store one in the Vector tab'],
     'angle VARIABLE list': ['VctA'],
     'meet setup': ['Line 1: point a', 'Line 1: direction b'],
@@ -164,7 +165,7 @@ TEXTS = {
     'divide x-a factor': ['Remainder 0: it is a factor'],
     'factor yes': ['f(3)=', 'f(3)=0: (\\x90-3) is a factor'],
     'factor no': ['f(2)=', 'Not 0: (\\x90-2) is not a factor', 'Remainder='],
-    'factor missing a': ['Fill in a='],
+    'factor missing a': ['Type what the question gives'],
     'root patterns popup': ['New Roots'],
     'roots k descriptions': ['k: each new root is k times'],
     'roots 2 alpha': ['New roots: 2\\xe6@, 2\\xe6A, 2\\xe6B'],

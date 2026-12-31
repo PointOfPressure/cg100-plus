@@ -60,7 +60,7 @@ def Q(words): return 'HOME CATALOG ' + ' '.join(LET[c] for c in words)         #
 MY = 'SQRT DOWN DOWN OK '                                                       # HOME > Database > My files: Formulas, Note, Table
 FORMULAE = 'HOME SQRT DOWN DOWN DOWN EXE'
 def example(tool): return Q(tool) + ' OK TOOLS OK UP OK'                        # a tool of Computer Science with its example, worked out
-CHEM = Q('CHEMISTRY') + ' EXE EXE EXE TOOLS 1'
+CHEM = Q('CHEMISTRY') + ' EXE EXE DOWN DOWN DOWN EXE TOOLS 2'      # (Titration's What Is This?: longer than a panel, so a page)
 PAGES = {'a note': (MY + 'DOWN OK', {}), 'a table': (MY + 'DOWN DOWN OK', {}), 'Computer Science': (example('TRUTH TABLE'), {}),
          'Computer Science, a drawing': (example('DIJKSTRA'), {}), 'a science note': (CHEM, {}), 'a data table': (Q('INFRARED') + ' OK', {}), 'Help': (Q('HELP') + ' OK DOWN DOWN DOWN DOWN DOWN OK', {}),
          'Statistics in Words': (FORMULAE + ' DOWN' * 6 + ' EXE DOWN EXE', dict(SIM_BOARD=1)), 'Large Data Set': (FORMULAE + ' DOWN' * 6 + ' EXE EXE', dict(SIM_BOARD=1))}

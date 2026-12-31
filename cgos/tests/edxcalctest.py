@@ -4,7 +4,9 @@ Every form is found by its search words and filled in as a student would; the nu
 (9MA0 Jun22, Jun23, Jun24) or worked by hand for the variants, never the calculator's own.
 
     python3 tests/edxcalctest.py [-v]          (SIM=... another build)"""
+from formwork import with_work
 from said import Said
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,11 +38,11 @@ def keys(m):
 
 
 def play(ks, board='1', deg=False):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD=board)
     if deg: e['SIM_DEG'] = '1'
     p = subprocess.run([SIM] + ks, env=e, capture_output=True, timeout=300)
-    return p.stderr.decode('latin1')
+    return with_work(p.stderr.decode('latin1'), lambda more: subprocess.run([SIM] + ks + more, env=e, capture_output=True, timeout=300).stderr.decode('latin1'))
 
 
 def texts(log):
@@ -67,7 +69,7 @@ def form(title, search, fields, board='1', deg=False):
 
 
 def cas(cmd, board='1', deg=False):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_CASTEXT='1', SIM_WORK='1', SIM_REASON='1', SIM_BOARD=board)
     if deg: e['SIM_DEG'] = '1'
     p = subprocess.run([SIM.encode(), b'--cas', cmd.encode('latin1')], env=e, capture_output=True, timeout=300)
@@ -104,7 +106,7 @@ F('show that: ... to ln 2', 'Show That', 'show that', ['3xe^{2x}=frac{12}{x}', '
 F('show that: not ln 3', 'Show That', 'show that', ['3xe^{2x}=frac{12}{x}', 'x+ln(x)=ln(3)'], [], ['As required'])
 #--- Trapezium Rule, first principles ------------------------------------------------------------
 F('trapezium: letters in the table', 'Trapezium Rule', 'trapezium', ['-', 'a,16.8,b,20.2,18.7,13.5', '3', '4'], ['h=0.2', 'A+2B', '124.9'])
-F('first principles: sin x', 'Gradient from First', 'gradient from first', ['sin(x)'], ['(cos h-1)/h', 'sin h/h', 'cos(x)'])
+F('first principles: sin x', 'Gradient from First', 'gradient from first', ['sin(x)'], ['(cos h-1)/(h)', 'sin(h)/(h)', 'cos(x)'])
 F('first principles: 3cos 2x', 'Gradient from First', 'gradient from first', ['3cos(2x)'], ['-6sin(2x)'])
 K('firstp: As h->0 names dy/dx', 'firstp(2x^(2))', ['dy/dx='])
 F('first principles: the line is dy/dx', 'Gradient from First', 'gradient from first', ['2x^2'], ['dy/dx=', '4x+2h'])
@@ -143,7 +145,7 @@ F('R form: A from the greatest', 'R sin(x+', 'r sin', ['140cos(x)-480sin(x)', 'c
 # 2+5sin(..) is 0 at some x: it goes to infinity both ways
 F('R form: no greatest', 'R sin(x+', 'r sin', ['3sin(x)+4cos(x)', '-', 'frac{1}{2+3sin(x)+4cos(x)}'], ['no greatest or least'], ['Max='], deg=True)
 F('exponential model: a starting rate', 'Exponential Model', 'exponential mod', ['c3', 'c3', '-', '0', '85', '-', '-', '-', '-', '10', '50', '30', '7.5'], ['A=55', '0.13636', '44.065', '7.4184'])
-F('sector: r is a division, what is left', 'Arc and Sector', 'arc', ['-', '2.3', '27.6'], ['27.6/2.3 = 12', '0.8415927', '0.4207963'])
+F('sector: r is a division, what is left', 'Arc and Sector', 'arc', ['-', '2.3', '27.6'], ['(27.6)/(2.3)=12', '0.8415927', '0.4207963'])
 F('sector: ... r=5, arc 8', 'Arc and Sector', 'arc', ['5', '-', '8'], ['8/5 = 1.6', '0.7707963'])
 #--- differential equations, implicit ---------------------------------------------------------------
 D = 'Differential Equation', 'differential eq'

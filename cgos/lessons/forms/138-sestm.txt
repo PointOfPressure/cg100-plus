@@ -2,4 +2,4 @@ form: XS_SESTM
 ask: Is (X1 + X2 + 2X3)/4 an unbiased
 ask: estimator of the mean? Find its variance.
 keys: DOWN 'm EXE 's SQUARE EXE FRAC 1 DOWN 4 RIGHT COMMA FRAC 1 DOWN 4 RIGHT COMMA FRAC 1 DOWN 2 RIGHT EXE NEXTTAB
-see: (a) Unbiased
+see: Unbiased

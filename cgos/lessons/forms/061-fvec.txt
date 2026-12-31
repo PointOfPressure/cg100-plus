@@ -2,4 +2,4 @@ form: XS_FVEC
 ask: Find the distance of (3, 1, -2)
 ask: from the plane 2x - y + 2z = 10.
 keys: [3,1,-2] EXE EXE EXE EXE EXE [2x-y+2z=10] EXE NEXTTAB
-see: Distance= 3
+see: Distance 3

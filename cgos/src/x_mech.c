@@ -7,6 +7,8 @@
 #include "x_formula.h"
 #include "distmath.h"
 #include "board.h"
+#include "formview.h"
+#include "lang.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -1987,19 +1989,22 @@ static bool em_stages(A)
     cx cum = c_int(0), tcum = c_int(0);
     bool all = true;
     for(int k = 0; k < ns; k++) {
+        static char const *const what[4] = { "Stage %d: time=", "Stage %d: speed at its end=", "Stage %d: acceleration=", "Stage %d: distance=" }, *const was[4] = { "Time=", "End speed=", "a=", "Distance=" };
+        char lab[4][60];            /* (which stage it is: the answers' page has no heads) */
+        for(int i = 0; i < 4; i++) snprintf(lab[i], sizeof *lab, fv_engine_rows() ? was[i] : TR(what[i]), k + 1);
         cx v0 = k ? st_x[3 * k - 2] : u0, v1 = st_x[3 * k + 1], t = st_x[3 * k], ac = st_x[3 * k + 2];
         headf("Stage %d", k + 1);
         np_used = false;
-        if(st_found(t)) out("Time=", t, "s"); else all = false;
-        if(st_found(v1)) out("End speed=", v1, "m/s"); else all = false;
+        if(st_found(t)) out(lab[0], t, "s"); else all = false;
+        if(st_found(v1)) out(lab[1], v1, "m/s"); else all = false;
         if(isnum(v0) && isnum(v1) && isnum(t) && val(t) > 0) {
             ac = simp(c_div(c_sub(v1, v0), t));
             if(!c_is(ac, 0)) W("a = \x01\x06" "0" MINUS "\x06" "1\x02\x06" "2\x03", dec(v1), dec(v0), dec(t));
         }
-        if(st_found(ac)) { out("a=", ac, MS2); if(isnum(ac) && val(ac) < 0) { char n[40], s[80]; fmt_acc(-val(ac), n, sizeof n); snprintf(s, sizeof s, "(a deceleration of %s " MS2 ")", n); line(s, false); answer_text(s); } }
+        if(st_found(ac)) { out(lab[2], ac, MS2); if(isnum(ac) && val(ac) < 0) { char n[40], s[80]; fmt_acc(-val(ac), n, sizeof n); snprintf(s, sizeof s, "(a deceleration of %s " MS2 ")", n); line(s, false); answer_text(s); } }
         cx d = simp_mul(half, c_mul(c_add(v0, v1), t));
         if(st_found(d)) {
-            out("Distance=", d, "m");
+            out(lab[3], d, "m");
             cum = simp_add(cum, d);
             tcum = simp_add(tcum, t);
             if(k && all && isnum(tcum)) {

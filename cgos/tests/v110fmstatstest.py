@@ -8,6 +8,7 @@ with the question and the calculator types it.    tests/v110fmstatstest.py [-v] 
 3. what is typed wrong is said at once; 4. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 from said import Said
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import os, re, subprocess, sys
 import searchlist as SL
 from qnames import full
@@ -46,7 +47,7 @@ def check(name, ok, info=''):
     total += 1
     passed += bool(ok)
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
-flat = lambda s: re.sub(r'\s+', '', s)
+flat = lambda s: re.sub(r'[\s()]+', '', s)        # (a fraction is logged with brackets round its two parts)
 
 
 # 1. (the part, the keys after HOME CATALOG, what the result must show)

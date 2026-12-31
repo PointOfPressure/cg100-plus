@@ -12,6 +12,7 @@
    SHIFT CATALOG search SMALL / ANGLE / APPROX, + off: no Expansions in TOOLS.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
 from concurrent.futures import ThreadPoolExecutor
@@ -140,13 +141,13 @@ SCREENS = [  # (name, keys, angle, vanilla, words drawn, words not drawn)
     ('search SMALL', CALC + 'SHIFT CATALOG ' + word('SMALL'), 'deg', False, ['Small Angles  Expansions'], ['No Match']),
     ('search ANGLE', CALC + 'SHIFT CATALOG ' + word('ANGLE'), 'deg', False, ['Small Angles  Expansions'], []),
     ('search APPROX', CALC + 'SHIFT CATALOG ' + word('APPROX'), 'deg', False, ['Small Angles  Expansions'], ['No Match']),
-    ('show that Q10a result', Q10 + 'NEXTTAB', 'deg', False, ['Start:', 'Rearrange:'], ['Cannot Reach Form']),
+    ('show that Q10a result', Q10 + 'NEXTTAB DOWN', 'deg', False, ['Start:', 'Rearrange:'], ['Cannot Reach Form']),
     ('show that Q10a result, down', Q10 + 'NEXTTAB ' + D(3), 'deg', False,
-     ['Take ln of both sides: ln(Ae^(\x87KT)) =', 'Log laws: ln A + ln e^(\x87KT) = ln (21-' + TH + ')', 'ln A - KT = ln (21-' + TH + ')'], []),
+     ['Take ln of both sides: ln(ae^(\x87kt)) =', 'Log laws: ln a + ln e^(\x87kt) = ln (21-' + TH + ')', 'ln a - kt = ln (21-' + TH + ')'], []),
     ('show that Q10a result, end', Q10 + 'NEXTTAB ' + D(9), 'deg', False, ['Rearrange:', 'As required'], []),
-    ('show that Q9b(i) result', Q9 + 'NEXTTAB', 'deg', False, ['Start:', 'One fraction:'], []),
+    ('show that Q9b(i) result', Q9 + 'NEXTTAB DOWN', 'deg', False, ['Start:', 'One fraction:'], []),
     ('show that Q9b(i) result, end', Q9 + 'NEXTTAB ' + D(3), 'deg', False, ['One fraction:', 'As required'], ['Rearrange:']),
-    ('show that Q9b(i) FORMAT: no 1r', Q9 + 'NEXTTAB FORMAT', 'deg', False, ['Start:', 'One fraction:'], []),
+    ('show that Q9b(i) FORMAT: no 1r', Q9 + 'NEXTTAB FORMAT DOWN', 'deg', False, ['Start:', 'One fraction:'], []),
     ('by substitution Q17a result', Q17 + 'NEXTTAB', 'deg', False, ['Integral='], ['ERROR']),
     ('by substitution Q17a working', Q17 + 'NEXTTAB TOOLS EXE ' + D(8), 'deg', False,
      ['Integrate: u-ln(', 'Back in x: e', '+1)+1+c', '+1)+k, where k=c+1'], ['goes into C']),

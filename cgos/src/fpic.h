@@ -16,7 +16,8 @@ typedef struct fp {
     bool answer;                        /* beside an answer: directions as they were found; else as the form's words say */
     struct fv_form const *f;
 } fp_t;
-enum { FP_IN, FP_E, FP_NE, FP_N, FP_NW, FP_W, FP_SW, FP_S, FP_SE };      /* where a label stands from its point; FP_IN: on it (inside a block) */
+enum { FP_IN, FP_E, FP_NE, FP_N, FP_NW, FP_W, FP_SW, FP_S, FP_SE, FP_HERE };     /* where a label stands from its point; FP_IN: on it (inside a block);
+                                                                                      FP_HERE: on it or not at all (a part of a Venn diagram: beside it is another part) */
 #define FP_NONE 255                     /* a part that no row has: never lit */
 #define FP_IS(k) (224 + (k))            /* (fv_look_t.map) */
 
@@ -36,9 +37,20 @@ void fp_row(double x, double y, int side, int i);
 /* what is in row i: the text as it would be drawn (NULL: empty); its number, or none */
 char const *fp_text(int i);
 double fp_num(int i, double none);
+bool fp_pair(double *x, double *y);         /* beside an answer that is two numbers in brackets */
+double fp_at(int i, double x, bool *ok);    /* what row i, an expression in x, is at x */
 bool fp_has(int i);                     /* typed, or beside an answer found */
 bool fp_gone(int i);                    /* empty, and there is none of it: "none" and "smooth" in the form, not found beside an answer */
 int fp_pick(int i);                     /* a row of choices: which */
+char const *fp_unit(int i);             /* ... its unit ("" none) */
+/* the curve of the normal distribution over its axis, with the part between z0 and z1 shaded (nothing if they are the same); where a z is on the axis, and what
+   is left of it, and back */
+typedef struct { double x, y, h, s; } fp_bell_t;
+fp_bell_t fp_bell(fp_t const *p);
+void fp_shade(fp_bell_t const *b, double z0, double z1, int part);
+double fp_bell_x(fp_bell_t const *b, double z);
+double fp_phi(double z);
+double fp_z(double p);
 /* a slope from A at the bottom left (or right: turn), s along it from its foot and u out of it; angle in degrees as it is drawn */
 typedef struct { double x, y, c, s, len; int m; } fp_slope_t;
 fp_slope_t fp_slope(double angle, double x0, double y0, double x1);

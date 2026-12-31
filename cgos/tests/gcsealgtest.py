@@ -33,7 +33,7 @@ for e, want in (('15x^3+3x^2y', '(5x+y)'), ('a^2-b^2', '(a-b)(a+b)'), ('6ab-9b^2
     check('factor(%s' % e, flat(want) in flat(l), l[-300:])
 LT, LE = ['SHIFT', 'CATALOG', 'L', 'E', 'S', 'S', 'DOWN', 'EXE'], ['SHIFT', 'CATALOG', 'L', 'E', 'S', 'S', 'DOWN', 'DOWN', 'EXE']
 key = lambda ks: [LET[k] if len(k) == 1 and k.isalpha() else k for k in ks]
-def solve(ks): return typed('inequality', key(ks) + ['EXE'])
+def solve(ks): return typed('inequality', key(ks) + ['EXE'], 1)      # (Casio's own, for a polynomial, is above solve())
 l = solve(['MINUS', '2'] + LE + ['XTT'] + LT + ['5']); check('solve(-2<=x<5)', flat(l).count(flat('-2\u2264x<5')) == 2 and 'ERROR' not in l, l[-300:])
 l = solve(['MINUS', '3'] + LT + ['2', 'XTT', 'PLUS', '1'] + LE + ['7']); check('solve(-3<2x+1<=7)', flat('-2<x\u22643') in flat(l), l[-300:])
 l = solve(['1'] + LT + ['5', 'MINUS', '2', 'XTT'] + LT + ['9']); check('solve(1<5-2x<9): the signs turn', flat('-2<x<2') in flat(l), l[-300:])

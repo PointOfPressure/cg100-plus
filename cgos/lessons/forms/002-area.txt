@@ -2,4 +2,4 @@ form: XS_AREA
 ask: Find the area between the curve
 ask: y = x² - 9 and the x-axis.
 keys: [x²-9] EXE NEXTTAB
-see: Area= 36
+see: Area 36

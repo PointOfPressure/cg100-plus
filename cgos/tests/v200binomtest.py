@@ -10,6 +10,7 @@
 5. Distribution > TOOLS: Mean and Variance, When to Use It, Approximations, no blanks; + off: none of them.
 Prints 'passed N of M'."""
 import glob, os, random, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as F
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +27,7 @@ def check(name, ok, info=''):
     if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, info))
 def cas(cmds):
     """[(answer, [Working rows])] for commands typed in Calculate"""
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_WORKROWS='1', SIM_LOWER='0')
     p = subprocess.run([SIM, '--cas'] + cmds, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=300, env=e)
     out = []
@@ -237,7 +238,7 @@ def T(s):
     """1-9 x + - ( ) ^ and K, A, B... as they are typed"""
     return ' '.join(c if c.isdigit() else KEY[c].replace('_', ' ') if c in KEY else 'ALPHA ' + LET[c] for c in s)
 def frames(keys, env={}):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_FIELDLOG='1', SIM_LOWER='0')
     e.update(env)
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
@@ -374,6 +375,6 @@ page('Normal, Mean and Variance', DN % num_keys('0', '50', '4') + ' DOWN DOWN DO
 page('Normal, When to Use It', DN % num_keys('0', '50', '4') + ' DOWN DOWN DOWN DOWN OK', ['can take any value', 'symmetrical', '38 to 62', 'X is the height of a plant', 'Height is continuous'])
 page('Poisson, Mean and Variance', DP % num_keys('2.5') + ' DOWN OK', ['Mean = ' + L_ + ' = 2.5', 'the same as the mean', '=%s' % g(math.sqrt(2.5))], 2)
 page('Poisson, When to Use It', DP % num_keys('2.5') + ' DOWN DOWN OK', ['one at a time, at random', 'the same at 2.5', 'calls to an office in an hour', 'Some hours are busier'])
-page('Geometric, Mean and Variance', DG % num_keys('0.2') + ' DOWN OK', ['1\xb90.2=%s' % g(1 / .2), '0.8\xb90.2' + S2 + '=%s' % g(.8 / .04), '=%s' % g(math.sqrt(20)), 'Most likely value: X = 1'], 2)
+page('Geometric, Mean and Variance', DG % num_keys('0.2') + ' DOWN OK', ['(1)\xb9(0.2)=%s' % g(1 / .2), '(0.8)\xb9(0.2' + S2 + ')=%s' % g(.8 / .04), '=%s' % g(math.sqrt(20)), 'Most likely value: X = 1'], 2)
 page('Geometric, When to Use It', DG % num_keys('0.2') + ' DOWN DOWN OK', ['until the first success', 'rolls of a dice until the first 6', 'gets better with practice'])
 print('passed %d of %d' % (passed, total))

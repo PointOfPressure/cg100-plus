@@ -2,4 +2,4 @@ form: XS_FREC
 ask: Solve u(n+1) = 2u(n) + 1,
 ask: given that u(0) = 1.
 keys: [v=2u+1] EXE EXE 1 EXE NEXTTAB
-see: un = 2×2^(n)-1
+see: un 2×2^(n)-1

@@ -7,7 +7,7 @@ static struct {
     sci_group_t const *lg;
     sci_subject_t const *ls;
     state_t *S;
-    int line, col, off, top;
+    int line, col, top;
 } io;
 static expr_t *io_e;                    /* the last line given out */
 
@@ -187,7 +187,7 @@ static int io_open(int n, int how)      /* its number + 1; 0: not opened */
     sci_form_t const *f = io_find(n, &s);
     if(!f || f->page) return false;             /* (a page is a table to read: it has nothing to fill in) */
     io.result = rr != NULL;
-    io.F = F; io.lg = lg; io.ls = ls; io.S = S; io.line = line; io.col = col; io.off = off; io.top = rtop;
+    io.F = F; io.lg = lg; io.ls = ls; io.S = S; io.line = line; io.col = col; io.top = rtop;
     LATE_TAKE(subj[s].pack);
     io.s = s;
     ls = subj[s].s;
@@ -202,7 +202,7 @@ static int io_open(int n, int how)      /* its number + 1; 0: not opened */
     S = mine;
     rows_free();
     out_clear();
-    line = col = off = 0;
+    line = col = 0;
     if(F->sync) F->sync();
     io.fresh = how == FIO_FRESH;
     io.open = true;
@@ -216,7 +216,7 @@ static void io_close(bool here)
     if(here) return;
     out_clear();
     if(io.fresh) free(S);
-    F = io.F; lg = io.lg; ls = io.ls; S = io.S; line = io.line; col = io.col; off = io.off;
+    F = io.F; lg = io.lg; ls = io.ls; S = io.S; line = io.line; col = io.col;
     if(!F) ps = NULL;
     int const s = F ? subject_of(ls) : NSUBJ;
     if(s == NSUBJ || F->page) return;

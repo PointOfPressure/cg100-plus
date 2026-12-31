@@ -9,6 +9,7 @@ types it.
 3. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from formwork import with_work
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('COST_SIM', '../sim/build/sim')
@@ -33,7 +34,7 @@ def run(keys, vanilla=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
-    for part in re.split(r'\n(?=KEY )', p.stderr.decode('latin-1')):
+    for part in re.split(r'\n(?=KEY )', with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=240, env=e).stderr.decode('latin-1'))):
         segs.append([(int(m.group(1)), int(m.group(2)), decode(m.group(3))) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', part, re.M)])
     return p.returncode, segs
 passed = total = 0
@@ -142,15 +143,15 @@ Q = [
     ("Jun22 Q8b a stretch both ways", "0\"stretch in one direction\";/1_x²>;9;$",
      ["scale factor 9 parallel to the y-axis", "Both are correct", "scale factor 3"]),
     ("Jun22 Q9 x=8y^(2/3)", "0\"log equation\";{SHIFT CATALOG}\"logab\";2>x^3>>-{SHIFT CATALOG}\"logab\";2>'Y²>=9;$",
-     ["log(A÷B)", "8y^((2)÷(3))", "512"]),
+     ["log((A)÷(B))", "8y^((2)÷(3))", "512"]),
     ("Jun22 Q10a(i) 32% more each day", "0\"increasing percent each day\";;2;5_25;32;5;$",
-     ["1+32÷100=1.32", "100.1866061"]),
+     ["1+(32)÷(100)=1.32", "100.1866061"]),
     ("Jun22 Q10a(ii) why not realistic", "0\"why not realistic\";;{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP}{UP};$",
      ["grows for ever", "there is a limit"]),
     ("Jun22 Q10b partial fractions, t in terms of x", "0\"differential equation\";;3{DOWN}/x(900-x)_2700>;0;25;;450;$",
      ["(3)÷(900-x)", "(3)÷(x)", "t=3ln(x)-3ln(-x+900)+3ln(35)", "3ln(35)"]),
     ("Jun22 Q14a a rod on two supports", "0\"uniform rod support\";_160;_80;;12;14;;160;$",
-     ["12×9.8×66=W₂×80", "mass=97.02÷9.8=9.9 kg"]),
+     ["12×9.8×66=W₂×80", "mass=(97.02)÷(9.8)=9.9 kg"]),
     ("Jun22 Q16a parallel paths: c", "0\"parallel paths\";'I-'J;10'I+'C'J;__3'I-4'J;$",
      ["c = -13", "AB = 3 times the direction"]),
     ("Jun22 Q16b not parallel", "0\"parallel paths\";-4'I+5'J;'I-'J;__3'I-4'J;$",

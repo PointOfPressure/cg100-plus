@@ -26,6 +26,7 @@ extern uint8_t lang_cur;                /* the language on show */
 /* The text in the current language (s itself: English, or no translation). The result is in flash or static: it
    lasts until 8 more calls */
 char const *lang_find(char const *s);
+char const *lang_piece(char const *s);
 /* For what goes into a formula's line: s in the language if it is words, as it is if it is maths ("sin(", "x=") */
 char const *lang_words(char const *s);
 static inline char const *TR(char const *s) { return lang_cur || *s == '\x1d' ? lang_find(s) : s; }

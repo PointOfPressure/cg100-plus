@@ -3,6 +3,7 @@
 events, a conditional Normal or binomial, coded and grouped data, a probability table with several letters. Every form is
 opened from HOME by the question's words; each type has the paper's numbers and others by hand or SciPy."""
 import os, re, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 import searchlist as _SL
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -82,7 +83,7 @@ for (n, k, ans, wk), (a, w) in zip(CASES, par(lambda c: every(c[1]), CASES)):
     for s in wk: check('%s, Working: %s' % (n, s), s in w, w[:600])
 BAD = [
     ('given 0 probability', ask(*NORM, ['25', '4', N, '20'], ('900', N, N)), 'never happens'),
-    ('given, nothing asked', ask(*NORM, ['25', '4'], ('30', N, N)), 'what is asked'),
+    ('given, nothing asked', ask(*NORM, ['25', '4'], ('30', N, N)), 'Still needed: from'),
     ('given upside down', ask(*NORM, ['25', '4', N, '20'], ('30', '20', N)), 'below To'),
     ('binomial given, not whole', ask(*BIN, ['20', '0.3', '5'], ('2.5', N, N)), 'Whole numbers'),
     ('only one event named', ask(*VENN, R, (15, 0)), 'event'),

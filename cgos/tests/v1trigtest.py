@@ -17,6 +17,7 @@ Replayed from HOME (SIM_APP=os, + on) with the novice's keys: the search finds s
 5. Every answer drawn with sec, cosec, tan or cot (60 commands) has the value of the CAS's own answer.
     python3 tests/v1trigtest.py [-v]"""
 import math, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import ordered
 from concurrent.futures import ThreadPoolExecutor
 
@@ -136,7 +137,7 @@ Q12B = ('1 SHIFT CATALOG SQUARE PLUS XTT SQRT DIV DOT 2 XTT RPAR 1 SQUARE DOT 9 
         'SHIFT CATALOG SQRT 9 DIV EXE SQUARE XTT PLUS 2 SHIFT CATALOG SQRT 9 MUL SQUARE SQRT EXE SQUARE XTT SHIFT LPAR 1 PLUS 4 '
         'SHIFT CATALOG SQRT 9 MUL SQUARE SQRT EXE XTT EXE EXE EXE EXE EXE')
 CASES += [
-    ('Trig Solve 2cot^2 x + 2cosec^2 x = 1 + 4cosec x: 41.81, 138.19, cot^2=cosec^2-1, no rejected roots', Q12B, False, False,
+    ('Trig Solve 2cot^2 x + 2cosec^2 x = 1 + 4cosec x: 41.81, 138.19, cot^2=cosec^2-1, no rejected roots', Q12B + ' UP EXE' + ' DOWN' * 12, False, False,
      ['41.81', '138.18', 'Every root in', 'Use cot' + SQ + '=cosec' + SQ + '-1, cosec=1/sin', '3sin' + SQ + '(' + X + ')', '+4sin(' + X + ')-4=0'],
      ['Rejected', 'A denominator is 0']),
 ]

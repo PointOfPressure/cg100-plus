@@ -15,7 +15,9 @@
    Equation > Numerical Methods > Newton-Raphson (Q15b, c): Start as x0 / x1, the Result rows named from it,
    the Working's iteration formula; Fixed-Point Iteration the same; Sign Change keeps its sentence.
 Prints 'passed N of M'."""
+from formwork import with_work
 import hashlib, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -93,7 +95,7 @@ for name, cmd, van, want, bad in CAS:
 # ---- 2. key scripts from HOME ------------------------------------------------------------------------------------
 def run(keys, vanilla=False, angle='deg', app=None):
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=60, env=env(vanilla, angle, app, SIM_TEXTLOG='1'))
-    return hashlib.md5(p.stdout).hexdigest()[:16], p.stdout, p.stderr.decode('latin-1')
+    return hashlib.md5(p.stdout).hexdigest()[:16], p.stdout, with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=60, env=env(vanilla, angle, app, SIM_TEXTLOG='1')).stderr.decode('latin-1'))
 
 LETTER = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 word = lambda w: ' '.join(LETTER[c] for c in w)

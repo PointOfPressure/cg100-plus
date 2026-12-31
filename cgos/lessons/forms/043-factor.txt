@@ -2,4 +2,4 @@ form: XS_FACTOR
 ask: x - 2 is a factor of x³ - 7x + k.
 ask: Find k.
 keys: [x^3-7x+k] EXE [x-2] EXE NEXTTAB
-see: k= 6
+see: k 6

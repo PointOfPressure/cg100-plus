@@ -59,6 +59,7 @@ bool xq_solve_form(int t);
 bool xq_solve_at(int t, void (*behind)(void));     /* V1SOLVE2: one type, from HOME's search */
 bool xq_solve_filled(int t, int choice, expr_t **e, int n);     /* V210DE: ... with its first list at choice and its fields filled (e[]: taken over) */
 bool xq_what(int t, char const *name, char const *say, void (*behind)(void));     /* V210FORMLOOK: What Is This? about type t (-1: only say); true: EXE, open it */
+char const *xq_type_says(int type);        /* what a type of Solve a Question does, in a few words (x_topics.c); NULL: it is in no topic */
 bool xq_topics(int s);          /* V210FINDIT (x_topics.c): A-level Maths' or Further Maths' topics and tools (SJ_*); true: HOME */
 bool xq_solve_only(int t);     /* V110SEARCH: the type's setup, no types list after it */
 char const *xq_solve_name(int t);

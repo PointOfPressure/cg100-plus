@@ -145,7 +145,7 @@ ctl = ex.submit(lambda: drv(ME, OPEN + 'BACK wait=700 BACK wait=700 BACK wait=70
 places = [tmp('at%02d.state' % i) for i in range(PLACES)]
 if want('good') or want('AC') or want('battery') or want('cable'):
     t = time.time()
-    steps = ''.join('wait=%d save=%s ' % (500 if not i else 2760 + 37 * i % 200, p) for i, p in enumerate(places))
+    steps = ''.join('wait=%d save=%s ' % (500 if not i else 2900 + 37 * i % 200, p) for i, p in enumerate(places))
     good = ex.submit(lambda: drv(ME, START + steps + TO_LOG(tmp('good'))))
 
 

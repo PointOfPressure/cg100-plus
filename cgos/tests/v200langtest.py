@@ -11,6 +11,7 @@
 7. every text of the sources has a translation, or a line in lang/same.txt.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
@@ -35,7 +36,7 @@ def check(name, ok, info=''):
 
 def run(keys, **env):
     """the last frame and the log, from HOME with CG100+'s own rows on; X=None takes X out"""
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_LANGLOG='1')
     for k, v in env.items():
         if v is None: e.pop(k, None)
@@ -158,7 +159,7 @@ KEY = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ ', 'XTT FRAC SQRT POW SQUARE EXP COMM
 
 
 def found(lang, word, pre='HOME CATALOG'):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_LANG=lang, SIM_SEARCHLOG='1')
     p = subprocess.run([SIM] + pre.split() + [KEY[c] for c in word], capture_output=True, timeout=60, env=e, cwd='../sim')
     s = [l for l in p.stderr.decode('latin-1').split('\n') if l.startswith('SEARCH ')]

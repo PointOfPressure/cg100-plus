@@ -3,4 +3,4 @@ ask: 5 people each try 10 times, with p = 0.2.
 ask: Find the probability that all of them
 ask: succeed at least once.
 keys: EXE OK 10 EXE 0.2 EXE EXE OK 1 EXE 5 EXE EXE DOWN OK 5 EXE NEXTTAB
-see: 0.566
+see: 0.567

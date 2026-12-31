@@ -8,6 +8,8 @@
 4. what is typed wrong is said at once;  5. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from formwork import with_work
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import plain
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
@@ -36,7 +38,7 @@ def run(keys, vanilla=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
-    for part in re.split(r'\n(?=KEY )', p.stderr.decode('latin-1')):
+    for part in re.split(r'\n(?=KEY )', with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=240, env=e).stderr.decode('latin-1'))):
         segs.append([(int(m.group(1)), int(m.group(2)), decode(m.group(3))) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', part, re.M)])
     return p.returncode, segs
 passed = total = 0
@@ -70,7 +72,7 @@ Q = [
     ("Jun24 q12 table with frequencies", "CATALOG COS 8 DIV SQUARE 6 5 1 XTT 6 DIV COS RPAR SQUARE DOT 6 XTT 8 COMMA SQUARE OK 0 COMMA 1 COMMA 2 COMMA 3 COMMA 4 COMMA 5 COMMA 6 COMMA 7 EXE 1 COMMA 4 COMMA 1 8 COMMA 1 6 COMMA 5 COMMA 3 7 COMMA 2 COMMA 1 EXE NEXTTAB",
      ["312÷84 = 3.714285714", "SD=1.49261", "Median=4", "IQR=3", "312÷84"]),
     ("Jun24 q14 two groups", "CATALOG MUL 1 7 DOT 9 EXP DOT PLUS OK DOWN DOWN 3 5 0 EXE 9 4 5 0 0 0 EXE 2 6 0 7 5 0 0 0 0 0 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN 3 1 0 0 EXE 3 2 5 EXE NEXTTAB",
-     ["Variance = Σx²÷n-x̄²", "2607500000÷350-2700² = 160000", "On average, ___ is lower in the first group than in the other: mean 2700 < 3100.", "Mean±2SD: 1900 to 3500"]),
+     ["Variance = (Σx²)÷(n)-x̄²", "2607500000÷350-2700² = 160000", "On average, ___ is lower in the first group than in the other: mean 2700 < 3100.", "Mean±2SD: 1900 to 3500"]),
     ("Jun24 q15 binomial", "CATALOG 7 SQUARE XTT 8 DOT 2 XTT 6 COS XTT 8 SQRT SQUARE DOT FRAC COS 8 9 7 COS XTT RPAR OK 4 8 EXE 0 DOT 1 7 5 EXE DOWN DOWN 1 0 EXE 6 EXE NEXTTAB",
      ["Mean=np=48×0.175=8.4", "Variance=6.93", "P(X<10)=0.6741566225", "P(X≥6)=0.8675191509"]),
     ("Jun24 q15e, f binomial model", "CATALOG 7 SQUARE XTT 8 DOT 2 XTT 6 COS XTT 8 SQRT SQUARE DOT FRAC COS 8 9 7 COS XTT RPAR OK 4 8 EXE 0 DOT 1 7 5 EXE DOWN DOWN DOWN DOWN DOWN 9 EXE 1 5 EXE NEXTTAB",
@@ -95,9 +97,9 @@ Q = [
      ["x = 1: 7 = B, so B = 7", "x = 0: 3 = B-A, so A = 4", "=7/6+ln(81/16)"]),
     ("Jun19 q8 a model with two letters", "CATALOG 7 9 POW SQUARE RPAR RPAR SQUARE POW DOT DIV SQUARE 7 4 SQUARE 6 XTT DIV 1 6 SQUARE OK SHIFT 2 SHIFT LPAR 5 LPAR 4 PLUS ALPHA RPAR EXP MINUS ALPHA LPAR ALPHA DIV RIGHT RPAR EXE 0 EXE 7 5 EXE 2 EXE 6 8 EXE 1 5 EXE 2 1 EXE NEXTTAB",
      ["75 = 5l+20", "k = 0.0680661", "So θ gets close to 20, never past it", "= 39.81307113", "58.8742"]),
-    ("Jun19 q9b misses both axes, no stationary points", "CATALOG COS 7 4 RPAR COS SQRT COS DIV DOWN DOWN OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE NEXTTAB",
+    ("Jun19 q9b misses both axes, no stationary points", "CATALOG COS 7 4 RPAR COS SQRT COS DIV OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE NEXTTAB",
      ["Differentiate each term (y terms get dy/dx)", "Put x = 0: 0 = 12, which is false", "it does not meet the y-axis", "Put y = 0: 0 = 12, which is false", "Cancel: dy/dx =", "=-48", "No real roots: no stationary point here"]),
-    ("Jun19 q9b(iii) the points at y = 1", "CATALOG COS 7 4 RPAR COS SQRT COS DIV DOWN DOWN OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE DOWN 1 EXE NEXTTAB",
+    ("Jun19 q9b(iii) the points at y = 1", "CATALOG COS 7 4 RPAR COS SQRT COS DIV OK XTT SQUARE ALPHA MINUS SQUARE PLUS XTT ALPHA MINUS POW 4 RIGHT SHIFT LPAR 1 2 EXE DOWN 1 EXE NEXTTAB",
      ["x = -4", "x = 3", "At (3, 1): dy/dx = -", "(7)÷(30)", "y=-(7x)÷(30)+(17)÷(10)"]),
     ("Jun19 q12a outlier by 2 SD", "CATALOG 9 1 DIV RPAR COS SQUARE 6 OK 1 6 2 COMMA 1 6 9 COMMA 1 7 2 COMMA 1 5 6 COMMA 1 4 6 COMMA 1 6 1 COMMA 1 5 9 COMMA 1 6 4 COMMA 1 5 7 COMMA 1 6 0 EXE DOWN DOWN DOWN DOWN DOWN DOWN DOWN OK 2 NEXTTAB",
      ["1606÷10 = 160.6", "SD = √46.44 = 6.8147", "x̄-2×SD = 160.6-2×6.8147 = 146.97", "146 < 146.97", "146 is the only outlier"]),
@@ -124,7 +126,7 @@ Q = [
     ("Jun25 q11 connected rates", "CATALOG 7 SQUARE RPAR DIV COS 8 COMMA DOT 6 XTT DIV SQUARE DOT 4 6 9 4 9 6 DIV COS 9 8 XTT RPAR DOWN OK 4 XTT MUL 2 XTT MUL XTT EXE DOWN MINUS 0 DOT 4 3 7 5 XTT SQUARE EXE NEXTTAB",
      ["dy/dx = 24x", "dx/dt=(dy/dt)÷(dy/dx)", "(7)÷(384)"]),
     ("Jun25 q17a, b Σx and Σx² from a table", "CATALOG 7 SQUARE XTT 8 DOT 2 XTT 6 COS XTT 8 SQRT SQUARE DOT POW XTT DIV XTT OK 2 COMMA 4 COMMA 3 COMMA 1 COMMA 4 COMMA 5 COMMA 2 COMMA 3 EXE NEXTTAB",
-     ["n=8", "Variance = Σx²÷n-x̄²", "n=8, Σx=24, Σx²=84"]),
+     ["n=8", "Variance = (Σx²)÷(n)-x̄²", "n=8, Σx=24, Σx²=84"]),
     ("Jun25 q17c binomial suitable?", "CATALOG 7 SQUARE XTT 8 DOT 2 XTT 6 COS XTT 8 SQRT SQUARE DOT FRAC COS 8 9 7 COS XTT RPAR OK 3 0 EXE 0 DOT 1 EXE NEXTTAB",
      ["Mean=np=30×0.1=3", "Variance=np(1-p)=30×0.1×(1-0.1)=2.7", "a sample's mean isn't near 3, or its variance isn't near 2.7"]),
     ("Jun25 q18a quartiles of a Normal", "CATALOG 8 9 6 7 XTT RPAR DOT POW COS MUL DIV 6 COS FRAC 1 DIV COS 9 8 OK 5 DOT 7 EXE 1 DOT 2 EXE NEXTTAB",

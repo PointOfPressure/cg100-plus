@@ -3,4 +3,4 @@ ask: A cube of side x has volume x³.
 ask: Its volume grows by 12 cm³ each second.
 ask: Find dx/dt when x = 2.
 keys: [x^3] EXE DOWN 12 EXE 2 EXE NEXTTAB
-see: dx/dt= 1
+see: dx/dt 1

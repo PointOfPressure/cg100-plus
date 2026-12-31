@@ -11,6 +11,7 @@
     python3 tests/v210showtest.py [-v]
 Prints 'passed N of M'."""
 import io, json, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import numpy as np
 from PIL import Image
 import scratch
@@ -35,7 +36,7 @@ def check(name, ok, info=''):
 
 
 def run(keys='', **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', **env)
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=300, env=e)
     return p.returncode, p.stdout, p.stderr.decode('latin-1')

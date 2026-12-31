@@ -7,6 +7,7 @@
   memory   a heap with no room for it: "Not enough memory", and Calculate goes on
     tests/v210workviewtest.py [-v] [word ...]"""
 import os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SIM = os.environ.get('SIM', '../sim/build/sim')
@@ -30,7 +31,7 @@ void *malloc(size_t s) { return s > 40000 && s < 60000 ? 0 : __libc_malloc(s); }
 """
 
 def run(keys, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(dict(dict(SIM_APP='calc', SIM_RAD='1', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_LOWER='1'), **env))
     for k in [k for k, v in e.items() if k.startswith('SIM_') and not v]: del e[k]
     return subprocess.run([SIM] + keys.split(), env=e, capture_output=True)
@@ -99,7 +100,7 @@ def one_letter():
     p = pages(run(SUMS['a quadratic'], SIM_LANG='es'))[-1]
     return [] if any(k == 'TEXT' and ' o ' in t for k, _, _, t in body(p)) else ['"o" is a letter of the maths']
 LETTERS = [     # app, keys, drawn as words (whole runs), rows that have to be there, what no row may be
-    ('os', 'units', 'LEFT LEFT LEFT OK' + ' DOWN' * 16 + ' OK DOWN DOWN DOWN DOWN OK DOWN 4 DOT 5 0 EXE DOWN 1 DOT 0 0 EXE NEXTTAB', [' kHz ', ' Hz'], ['=2\\xa94500=9000 Hz =9.00 kHz'], []),
+    ('os', 'units', 'LEFT LEFT LEFT OK' + ' DOWN' * 16 + ' OK DOWN DOWN DOWN DOWN OK DOWN 4 DOT 5 0 EXE DOWN 1 DOT 0 0 EXE NEXTTAB UP EXE', [' kHz ', ' Hz'], ['=2\\xa94500=9000 Hz =9.00 kHz'], []),
     ('os', 'chemistry', 'CATALOG 4 6 XTT SQRT DIV COS MUL SQUARE EXE DOWN DOWN EXE DOWN EXE 0 DOT 8 1 8 EXE DOWN EXE', ['Mr of CO\xe5\xd2 ', ' mol'], [], []),
     ('os', 'one line', 'HOME CATALOG COMMA SQUARE 9 7 SQUARE DIV 6 COS SQRT DOT MUL SQUARE 5 1 SQUARE 8 SQRT SQUARE EXE DOWN DOWN 1 0 0 EXE 0 DOT 9 EXE EXE 2 0 EXE NEXTTAB', [], ['First past 20: n=17'], []),
     ('os', 'cos 2x stays', 'HOME CATALOG 5 1 SQUARE MUL DIV COS 9 8 EXE 6 DOT MUL COS 8 EXE 3 SIN 2 XTT PLUS 3 0 RPAR MINUS 4 COS 2 XTT PLUS 3 0 RPAR EXE EXE EXE' + ' DOWN' * 7 + ' NEXTTAB TOOLS EXE',

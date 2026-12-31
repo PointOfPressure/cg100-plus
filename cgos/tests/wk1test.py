@@ -4,6 +4,7 @@ questions that had none before wk1 (cas_wk1.c, linmodel's gradient/intercept, th
 Each case: the keys, then the text drawn (SIM_TEXTLOG) must hold every expected piece, in Degree.
     python3 tests/wk1test.py [-v]"""
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))

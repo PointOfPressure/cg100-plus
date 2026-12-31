@@ -16,6 +16,7 @@ Polynomial and the other forms, SHIFT+AC from any screen). REPORT-inp1.md.
      down the fields and runs on Execute).
     python3 tests/inp1test.py [-v]"""
 import os, re, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import scratch
 from conform import strip_keep          # V101FIX: the lists' right-hand strips are not compared
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -191,7 +192,7 @@ def flow():
     # Trig Equation (the CG100+ form): EXE down the fields, EXE on Execute solves
     _, err = sim('DOWN DOWN DOWN EXE SIN XTT RPAR SHIFT LPAR 1 FRAC 2 EXE EXE EXE EXE EXE', 'equation', vanilla=False)
     text = ' '.join(l.split(' ', 3)[3] for l in err.splitlines() if l.startswith('TEXT ') and len(l.split(' ', 3)) > 3)
-    check('Every root in' in text, 'Trig Equation: EXE down the fields, then EXE on Execute shows the result')
+    check('Show Working' in text, 'Trig Equation: EXE down the fields, then EXE on Execute shows the result')
     a, _ = sim('DOWN DOWN DOWN EXE SIN XTT RPAR SHIFT LPAR 1 FRAC 2 EXE EXE EXE EXE EXE', 'equation', vanilla=False)
     b, _ = sim('DOWN DOWN DOWN EXE SIN XTT RPAR SHIFT LPAR 1 FRAC 2 EXE NEXTTAB', 'equation', vanilla=False)
     check(a == b, 'Trig Equation: EXE to Execute and EXE is the same result as NEXTTAB')

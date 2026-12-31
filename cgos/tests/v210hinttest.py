@@ -37,6 +37,12 @@ if '--probe' in sys.argv:
     for n, k in K.items(): print(n, texts(k)[-14:])
     sys.exit()
 for n, k in K.items():
+    if n == 'a form':       # (a form's answer has its own row for it: no hint, whatever the setting)
+        for t, more, d in (('there', '', {}), ('On', '', {'SIM_TOOLHINT': 1}), ('Off', '', {'SIM_TOOLHINT': 2}), ('TOOLS and back', ' TOOLS BACK', {})):
+            b = texts(k + more, **d)
+            check('%s: %s: the row Show Working' % (n, t), 'Show Working' in b, b)
+            check('%s: %s: no hint as well' % (n, t), HINT not in b, b)
+        continue
     a, on, off, v = texts(k), texts(k, SIM_TOOLHINT=1), texts(k, SIM_TOOLHINT=2), texts(k, SIM_VANILLA=1)
     check(n + ': there at first', HINT in a, a)
     check(n + ': On', on == a, on)

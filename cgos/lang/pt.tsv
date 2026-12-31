@@ -20550,7 +20550,7 @@ average	média
 average acceleration	aceleração média
 average speed	rapidez média
 average; axis=1: rows	média; axis=1: linhas
-ax+by: the other side of an\nequation to solve in whole\nnumbers	ax+by: o outro membro de uma\nequação a resolver em\ninteiros
+ax+by: the other side of the\nequation, solved in whole\nnumbers	ax+by: o outro membro da\nequação, resolvida em\ninteiros
 a² = ⑥0 (the greater), b² = ⑥1	a² = ⑥0 (o maior), b² = ⑥1
 a² = ⑥0 (the positive one), b² = ⑥1	a² = ⑥0 (o positivo), b² = ⑥1
 a²+b² is not c²: c is the longest	a²+b² não é c²: c é o maior
@@ -24364,6 +24364,838 @@ Motion, Speed	Movimento
 Equilibrium	Equilíbrio
 Typed maths looks like print.	As fórmulas parecem impressas.
 × is shown as a dot.	× aparece como um ponto.
+Its equation as the question prints it	A equação, como está impressa
+Where a curve is flat: dy/dx=0	Onde uma curva é plana: dy/dx=0
+For turning points, maximum or minimum, and their nature	Pontos críticos, máximo ou mínimo, e sua natureza
+Find the stationary points of y=x³-3x	Ache os pontos críticos de y=x³-3x
+Point it goes through	Um ponto da curva
+Only to find letters such as p and q	Só para achar p e q
+Flat at x	Plana em x
+Where dy/dx is 0, if the question says so	Onde dy/dx é 0, se for dado
+The line that touches a curve, or is at right angles to it	A reta tangente ou normal a uma curva
+For the equation of a tangent or a normal	Equação de uma tangente ou normal
+Find the tangent to y=x²+3x at x=2	Tangente a y=x²+3x em x=2
+x of the point	x do ponto
+Where the line touches. Its y is found	Onde a reta toca. Acha-se y
+Or a line it is parallel to: y=3x+1	Ou uma reta paralela: y=3x+1
+Or y of the point	Ou o y do ponto
+If y is given instead of x	Se derem y em vez de x
+The area between a curve and a line, or the x-axis	A área entre uma curva e uma reta ou o eixo x
+For a shaded region bounded by curves	Para uma região limitada por curvas
+Find the area between y=4-x² and the x-axis	Área entre y=4-x² e o eixo x
+Other edge	A outra borda
+The x-axis, a line, or a flat line on the curve	O eixo x, uma reta ou uma horizontal
+Its right side, for y	O lado direito, para y
+Left end. Empty: where they meet	Extremo esquerdo. Vazio: onde se cruzam
+Right end. Empty: where they meet	Extremo direito. Vazio: onde se cruzam
+An equation with sin, cos or tan	Uma equação com sin, cos ou tan
+For every solution in a range of angles	Todas as soluções num intervalo
+Solve 2cos x=1 for 0 to 360	Resolva 2cos x=1 de 0 a 360
+In x or θ, as printed	Em x ou θ, como está impressa
+The start of the range	Início do intervalo
+The end of the range	Fim do intervalo
+Show it can be written as	Mostrar que se escreve
+The equation part (a) gives	A equação da alínea (a)
+Splits one fraction into simpler ones	Separa uma fração em mais simples
+Before integrating or expanding a fraction	Antes de integrar ou expandir uma fração
+Split (5x+1)/((x-1)(x+2))	Separe (5x+1)/((x-1)(x+2))
+Top and bottom as printed	Em cima e em baixo como está
+What the next part asks	O que se pede a seguir
+Empty: no limits, +c	Vazio: sem limites, +c
+Number of terms	Número de termos
+For the expansion. Empty: 3	Para a expansão. Vazio: 3
+Expands a bracket to a power as a series in x	Expande uma potência em série em x
+For (1+ax) to the n, and estimates from it	Para (1+ax) elevado a n e estimativas
+Expand (1+3x)³ up to x²	Expanda (1+3x)³ até x²
+With its power, as printed	Com a potência, como está
+How many, or the last power: x²	Quantos, ou a última potência: x²
+The small x that gives the number wanted	O x pequeno que dá o número
+Integrate from	Integrar de
+Only if the expansion is integrated	Só se a expansão for integrada
+Integrate to	Integrar até
+One coefficient of an expansion, or the k that gives it	Um coeficiente, ou o k que o dá
+When a question gives or asks one coefficient	Quando se dá ou pede um coeficiente
+Find the x² coefficient of (1-5x)⁷	Coeficiente de x² em (1-5x)⁷
+Bracket with a power	Parênteses com potência
+Type the letter k with ALPHA	A letra k digita-se com ALPHA
+Bracket in front	Parênteses à frente
+One that multiplies it. None: empty	O que multiplica. Nenhum: vazio
+2 for the coefficient of x²	2 para o coeficiente de x²
+Given: finds k or n. Empty: it is found	Dado: acha k ou n. Vazio: calcula-se
+Both empty: no limits, +c	Ambos vazios: sem limites, +c
+Integrates a product, one part times the other	Integra um produto, parte por parte
+For things like x sin x or x² ln x	Para x sin x ou x² ln x
+Integrate x sin x	Integre x sin x
+Function to integrate	Função a integrar
+The whole product	O produto todo
+Part to differentiate	Parte a derivar
+Empty: chosen for you	Vazio: escolhido por si
+Integrates by changing to a new letter u	Integra mudando para uma letra u
+When the question gives the substitution	Quando dão a substituição
+Integrate 2x(x²+1)³ with u=x²+1	Integre 2x(x²+1)³ com u=x²+1
+As the question prints it	Como está impressa
+The one the question gives	A que a pergunta dá
+Finds a root of f(x)=0 by trying values	Acha uma raiz de f(x)=0 por tentativas
+For show there is a root, Newton-Raphson or iteration	Raiz, Newton-Raphson ou iteração
+Show x³-2x-5=0 has a root between 2 and 3	x³-2x-5=0 tem raiz entre 2 e 3
+A root is where this is 0	Há raiz onde isto é 0
+Root lies from	Raiz desde
+For the sign change. Empty: no check	Para a mudança de sinal. Vazio: nenhuma
+Root lies to	Raiz até
+The one the question names	O que a pergunta indica
+Iteration formula	Fórmula de iteração
+x=g(x), for iteration only	x=g(x), só para iteração
+First value is called	O primeiro valor chama-se
+x0 or x1, as the question says	x0 ou x1, como a pergunta disser
+Empty: no iterations	Vazio: sem iterações
+How many new values, 1 to 20	Quantos valores, de 1 a 20
+Its x	O seu x
+Its y	O seu y
+Empty: in 2D	Vazio: em 2D
+Two or three points and what joins them	Dois ou três pontos e o que os liga
+For distance, direction, angle or area from points	Distância, direção, ângulo ou área
+A(1,2,0), B(4,6,0): find AB and its length	A(1,2,0), B(4,6,0): AB e o comprimento
+A curve whose equation mixes x and y	Uma curva cuja equação mistura x e y
+For dy/dx, a tangent or the flat points	Para dy/dx, tangente ou pontos planos
+Find the tangent to x²+xy+y²=7 at (1,2)	Tangente a x²+xy+y²=7 em (1,2)
+Its equation. y is ALPHA Y	A equação. y é ALPHA Y
+One of x, y is enough	Basta um de x, y
+y of the point	y do ponto
+Flat points	Pontos planos
+Where dy/dx is 0	Onde dy/dx é 0
+A curve given by x and y in terms of t	Uma curva dada por x e y em t
+x=t², y=2t: find the tangent at t=3	x=t², y=2t: tangente em t=3
+x in terms of t	x em função de t
+t is the x,θ,T key	t é a tecla x,θ,T
+y in terms of t	y em função de t
+Value of t	Valor de t
+For the tangent and normal there	Para a tangente e a normal aí
+Where dy/dt is 0	Onde dy/dt é 0
+Turns a sin x+b cos x into one wave	Transforma a sin x+b cos x numa onda
+For R and the angle, and the biggest and smallest	Para R e o ângulo, o máximo e mínimo
+Write 2sin x+5cos x as R sin(x+α)	Escreva 2sin x+5cos x como R sin(x+α)
+Like a sin x+b cos x	Como a sin x+b cos x
+The one the question asks	A que a pergunta pede
+Max and min of	Máximo e mínimo de
+Made from it, like 14-(...). Empty: the same	Feita com ela, p.ex. 14-(...). Vazio: igual
+A triangle without a right angle	Um triângulo sem ângulo reto
+For missing sides, angles or the area	Para lados, ângulos ou a área
+Sides 7 and 8 with 60° between: find the third	Lados 7 e 8 com 60°: ache o terceiro
+Opposite angle A	Oposto ao ângulo A
+Opposite angle B	Oposto ao ângulo B
+Opposite angle C	Oposto ao ângulo C
+Opposite side a	Oposto ao lado a
+Opposite side b	Oposto ao lado b
+Opposite side c	Oposto ao lado c
+Of the triangle	Do triângulo
+A slice of a circle	Uma fatia de círculo
+For arc length, areas and perimeter, in radians	Arco, áreas e perímetro, em radianos
+In radians	Em radianos
+The curved edge	A borda curva
+The whole slice	A fatia inteira
+Between the chord and the arc	Entre a corda e o arco
+Chord length	Comprimento da corda
+The straight line across	A reta que atravessa
+Arc and two radii	O arco e dois raios
+An equation with a rate, solved for the curve	Equação com uma taxa, resolvida
+For dy/dx=something, with separating the letters	Para dy/dx=..., separando variáveis
+dh/dt=24-5h with h=2 when t=0. Find h	dh/dt=24-5h com h=2 em t=0. Ache h
+Which d over d the question uses	O d sobre d da pergunta
+1200 in 1200dh/dt. Empty: 1	1200 em 1200dh/dt. Vazio: 1
+Rest of the equation	Resto da equação
+The other side, ALPHA for letters	O outro lado, ALPHA para letras
+Start: when x is	Início: quando x é
+Empty: the answer has +c	Vazio: a resposta tem +c
+Start: y is	Início: y é
+Then y when x is	Depois y quando x é
+A later value, if asked	Um valor posterior, se pedido
+not asked	não pedido
+Then x when y is	Depois x quando y é
+Links two rates with the chain rule	Liga duas taxas com a regra da cadeia
+For a shape growing or draining over time	Uma forma que cresce ou esvazia
+A sphere grows at dr/dt=2. Find dV/dt at r=5	Esfera: dr/dt=2. Ache dV/dt em r=5
+With its letter, like V	Com a sua letra, como V
+Rate given	Taxa dada
+Which rate the question gives	Que taxa a pergunta dá
+The rate, like 5	A taxa, como 5
+Empty: the answer in terms of x	Vazio: resposta em função de x
+Growth and decay, or a straight line on a log graph	Crescimento, ou reta em escala log
+For y=Ae^(kx), ab^x or ax^n from data	Para y=Ae^(kx), ab^x ou ax^n com dados
+y=Ae^(kx) goes through (0,3) and (2,12)	y=Ae^(kx) passa por (0,3) e (2,12)
+As the question writes it	Como a pergunta escreve
+Given by	Dado por
+What the question tells you	O que a pergunta dá
+Logs used	Logaritmos
+ln, or log base 10	ln, ou log de base 10
+First point, x	Primeiro ponto, x
+A point on the model	Um ponto do modelo
+First point, y	Primeiro ponto, y
+Second point, x	Segundo ponto, x
+Second point, y	Segundo ponto, y
+Gradient of log graph	Declive da reta log
+Of the straight line	Da reta
+Intercept of log graph	Ordenada na origem
+Where the line meets the axis	Onde a reta corta o eixo
+Find y when x is	Achar y quando x é
+Empty: nothing to find	Vazio: nada a achar
+Find x when y is	Achar x quando y é
+Number added	Número somado
+The 21 in 21+Ae^(-kt)	O 21 em 21+Ae^(-kt)
+The largest or smallest a shape can be	O maior ou menor que uma forma pode ser
+For maximum area or volume, or least material	Área ou volume máximo, ou menos material
+A rectangle has perimeter 40. Find its largest area	Retângulo de perímetro 40: área máxima
+The one in the question	A da pergunta
+Value given	Valor dado
+A number or a letter	Um número ou uma letra
+a value	um valor
+In x and y, for Other	Em x e y, para Outro
+Rule joining x and y	Regra que liga x e y
+Like 2x+y=100, for Other	Como 2x+y=100, para Outro
+A circle from its equation, centre or points	Um círculo pela equação, centro ou pontos
+For centre, radius, tangents and cuts	Centro, raio, tangentes e cortes
+Find the centre of x²+y²-4x+6y=12	Ache o centro de x²+y²-4x+6y=12
+Or give centre and radius, or points	Ou dê centro e raio, ou pontos
+A point, like (3,-2)	Um ponto, como (3,-2)
+A point on the circle	Um ponto do círculo
+A and B only: ends of a diameter	Só A e B: extremos de um diâmetro
+A third point on the circle	Um terceiro ponto do círculo
+Test point	Ponto de teste
+Inside, on or outside it	Dentro, em cima ou fora
+Cuts the axis	Corta o eixo
+The chord AB where it crosses	A corda AB onde o corta
+Line to test	Reta de teste
+Does it cut or touch the circle	Corta ou toca o círculo?
+The gradient from the chord as h goes to 0	O declive da corda quando h tende a 0
+For a proof of dy/dx from first principles	Demonstrar dy/dx pela definição
+Prove the gradient of y=x² is 2x	Prove que o declive de y=x² é 2x
+x of point A	x do ponto A
+Empty: any x, so you get dy/dx	Vazio: qualquer x, obtém dy/dx
+any x	qualquer x
+How far out a model or estimate is	Quanto erra um modelo ou estimativa
+For percentage error	Para o erro percentual
+The model gives 48 and the true value is 50	O modelo dá 48 e o valor real é 50
+Value found	Valor achado
+By the model or method	Pelo modelo ou método
+The exact one	O exato
+A sequence: its terms, limit and sum	Uma sucessão: termos, limite e soma
+For uₙ rules, sum formulas and three terms	Para regras uₙ, somas e três termos
+u1=2 and each term is 3 times the last, plus 1	u1=2 e cada termo é 3 vezes o anterior mais 1
+How the question gives it	Como a pergunta a dá
+Multiplier	Multiplicador
+In the next term pu+q	No termo seguinte pu+q
+The first term	O primeiro termo
+Second term	Segundo termo
+The second term	O segundo termo
+Third term	Terceiro termo
+The third term	O terceiro termo
+Fourth term	Quarto termo
+The fourth term	O quarto termo
+Sum formula	Fórmula da soma
+Of n terms, like n²+2n	De n termos, como n²+2n
+Domain, range, inverse and composites of f	Domínio, contradomínio, inversa e compostas de f
+For range, inverse or gf and fg	Contradomínio, inversa, gf e fg
+f(x)=2x+3 with x≥0. Find the range and the inverse	f(x)=2x+3 com x≥0: contradomínio e inversa
+x starts at	x começa em
+Empty: found from the function	Vazio: obtido da função
+x ends at	x acaba em
+Second function	Segunda função
+For gf and fg. Empty: only f	Para gf e fg. Vazio: só f
+only f	só f
+Also its inverse	Também a inversa
+Inverse to show	Inversa a mostrar
+The form the question gives	A forma que a pergunta dá
+How many roots a quadratic has	Quantas raízes tem uma quadrática
+For equal roots, no roots or a value of k	Raízes iguais, nenhuma ou valor de k
+Find k if x²-6x+k=0 has equal roots	Ache k se x²-6x+k=0 tem raízes iguais
+In x. A letter like k stays	Em x. Uma letra como k fica
+What the question says about them	O que a pergunta diz delas
+A proof, or one case that breaks a statement	Uma demonstração, ou um contraexemplo
+For prove that, or give a counter example	Para provar ou dar um contraexemplo
+Prove n²+n is even for every whole n	Prove que n²+n é par para todo inteiro n
+The one in the statement	A do enunciado
+my own	a minha
+Statement says it is	O enunciado diz que é
+What the statement claims	O que o enunciado afirma
+Of what number	De que número
+For a multiple of, or more than	Para múltiplo de, ou mais que
+What the question says they are	O que a pergunta diz que são
+Prove it, or show it is false	Provar, ou mostrar que é falso
+Standard proof	Demonstração clássica
+A proof to learn by heart	Uma demonstração para saber de cor
+New integrals from ones you are given	Novos integrais a partir de outros
+When integrals are given but not the function	Quando a função não é dada
+Given the integral from 1 to 3 is 7, find it for 3f(x)+2	O integral de 1 a 3 é 7: o de 3f(x)+2
+Given from	Dado de
+Given to	Dado até
+Given value	Valor do integral
+What it equals	Quanto vale
+Second given from	Segundo dado de
+Empty: only one given	Vazio: só um dado
+Second given to	Segundo dado até
+Find to	Achar até
+Times f(x) by	f(x) multiplicada por
+The 3 in 3f(x)+2	O 3 de 3f(x)+2
+Then add	Depois somar
+The 2 in 3f(x)+2	O 2 de 3f(x)+2
+What a modelling assumption means	O que significa uma hipótese de um modelo
+For state an assumption, or criticise the model	Indicar uma hipótese ou criticar o modelo
+Why is the string said to be light?	Porque se diz que o fio é leve?
+What the question asks about	Sobre o que se pergunta
+The factor theorem: p(a)=0 means x-a is a factor	Teorema do fator: p(a)=0 dá o fator x-a
+For show a factor, or find letters from factors	Mostrar um fator ou achar letras
+p(x)=x³-7x+k has factor x-2. Find k	p(x)=x³-7x+k tem fator x-2. Ache k
+With its letters, as printed	Com as letras, como está
+Like x-3 or 2x+1	Como x-3 ou 2x+1
+Second factor	Segundo fator
+Only if one is given	Só se derem um
+An equation with logs, all of one base	Uma equação com logaritmos de uma base
+For log equations in x	Para equações logarítmicas em x
+Solve log(x)+log(x-3)=1	Resolva log(x)+log(x-3)=1
+Every log in the same base	Todos na mesma base
+Letter wanted	Letra pedida
+If there are two. Empty: x	Se houver duas. Vazio: x
+Points as vectors: in line, parallel or which shape	Pontos como vetores: alinhados ou que forma
+For parallel, straight line or name the shape	Paralelas, alinhados ou nome da forma
+Is A(1,2), B(3,4), C(5,6) a straight line?	A(1,2), B(3,4), C(5,6) estão alinhados?
+Its position vector	O vetor posição
+Is A, B, C one straight line	A, B, C estão numa reta?
+Which shape is ABCD	Que forma é ABCD
+A direction to test	Uma direção a testar
+Where a graph goes under y=af(bx+c)+d	Para onde vai o gráfico com y=af(bx+c)+d
+For stretches, shifts and reflections	Ampliações, translações e reflexões
+Where does (2,5) on y=f(x) go on y=3f(x)-1?	Para onde vai (2,5) de y=f(x) em y=3f(x)-1?
+Old function	Função original
+Only if it is printed	Só se estiver impressa
+Times outside	Fator exterior
+Times x	Fator de x
+Added inside	Somado dentro
+Added outside	Somado fora
+Point on the old curve	Ponto da curva original
+Where does it move to	Para onde vai
+Constant in the power	Constante do expoente
+Less, more or changed, from the question	Menor, maior ou diferente, conforme a pergunta
+In per cent: 5 means 5%	Em porcentagem: 5 é 5%
+A test of a proportion from how many in a sample	Teste de uma proporção numa amostra
+For test at the 5% level with a binomial count	Para testar a 5% uma contagem binomial
+p was 0.3. Of 20, 11 have it. Has p increased?	p era 0.3. De 20, 11 têm. p aumentou?
+Number in the sample	Tamanho da amostra
+How many were looked at	Quantos foram observados
+Proportion before	Proporção anterior
+Alternative hypothesis	Hipótese alternativa
+Number that have it	Quantos têm
+How many in the sample do	Quantos da amostra têm
+A test of a mean from a sample of normal values	Teste de uma média de valores normais
+For test whether the mean has changed	Para testar se a média mudou
+Mean was 50, SD 6. 36 average 52. Has it increased?	Média 50, DP 6. 36 dão 52. Aumentou?
+Mean before	Média anterior
+Of one value	De um só valor
+How many were measured	Quantos foram medidos
+Or give the total instead	Ou dê o total no lugar
+If it gives the total, not the mean	Se dão o total, não a média
+Two events: and, or, given that, independent	Dois eventos: e, ou, dado que, independentes
+For P(A and B), given that and Venn questions	Para P(A e B), condicional e Venn
+P(A)=0.6, P(B)=0.5, P(A and B)=0.2. Find P(A given B)	P(A)=0.6, P(B)=0.5, P(A e B)=0.2. P(A dado B)?
+Probability of A	Probabilidade de A
+Probability of B	Probabilidade de B
+Empty: found if it can be	Vazio: é achada se possível
+A and B both	A e B ao mesmo tempo
+A or B or both	A ou B ou ambos
+A given B	A dado B
+Of the times B happens, how often A	Quando B ocorre, quantas vezes A
+B given A	B dado A
+Of the times A happens, how often B	Quando A ocorre, quantas vezes B
+Yes if the question says they are	Sim se a pergunta disser
+Neither A nor B	Nem A nem B
+P(B) divided by P(A)	P(B) dividido por P(A)
+2 when P(B)=2P(A)	2 quando P(B)=2P(A)
+Probabilities and values for a normal curve	Probabilidades e valores de uma normal
+For heights, masses or times that are normal	Alturas, massas ou tempos que são normais
+Mean 170, SD 8. Find P(X>180)	Média 170, DP 8. Ache P(X>180)
+Empty: found from a known value	Vazio: achada por um valor conhecido
+The square root of the variance. Empty: found	A raiz da variância. Vazio: é achado
+Lower end. Empty: no lower end	Limite inferior. Vazio: sem limite
+no end	sem limite
+Upper end. Empty: no upper end	Limite superior. Vazio: sem limite
+Find a value with	Achar um valor com
+The probability is below it or above it	A probabilidade é abaixo ou acima
+Empty: no value to find	Vazio: nenhum valor a achar
+Known value	Valor conhecido
+Used to find an empty mean or SD	Serve para achar a média ou o DP vazios
+Known side	Lado conhecido
+Below or above the known value	Abaixo ou acima do valor
+Known probability	Probabilidade conhecida
+The one that goes with that value	A que corresponde a esse valor
+Second known value	Segundo valor conhecido
+To find both mean and SD	Para achar a média e o DP
+Second known side	Segundo lado conhecido
+Below or above that value	Abaixo ou acima desse valor
+Second probability	Segunda probabilidade
+The one that goes with it	A que corresponde a ele
+Probabilities for a number of successes in n goes	Probabilidades de sucessos em n tentativas
+For X~B(n,p): exactly, at most, at least	Para X~B(n,p): exato, no máximo, pelo menos
+A fair coin is thrown 10 times. P(at least 7 heads)?	Moeda 10 vezes. P(pelo menos 7 caras)?
+Empty: found from mean and variance	Vazio: achado pela média e variância
+Probability of success	Probabilidade de sucesso
+Of one go. Empty: found	De uma tentativa. Vazio: é achada
+P(X equals this)	P(X igual a isto)
+This or fewer	Isto ou menos
+Fewer than	Menos que
+Below this	Abaixo disto
+This or more	Isto ou mais
+Above this	Acima disto
+Between: from	Entre: de
+Includes this one	Inclui este
+Between: to	Entre: até
+To find n or p	Para achar n ou p
+To find n or p. For SD 1.5 type 1.5²	Para achar n ou p. DP 1.5: digite 1.5²
+The same result on this many days	O mesmo resultado em tantos dias
+Tests whether two things are correlated	Testa se duas coisas têm correlação
+For test the correlation coefficient r	Para testar o coeficiente de correlação r
+r=0.62 for 10 pairs. Is there positive correlation at 5%?	r=0.62 com 10 pares. Positiva a 5%?
+Correlation coefficient	Coeficiente de correlação
+PMCC, between -1 and 1	PMCC, entre -1 e 1
+Empty: the critical value is given	Vazio: o valor crítico é dado
+Negative, positive or any correlation	Correlação negativa, positiva ou qualquer
+Empty: from n	Vazio: a partir de n
+from n	pelo n
+Chances read from a two-way table	Probabilidades de uma tabela de dupla entrada
+For pick one at random from a table	Para: escolher um ao acaso numa tabela
+Rows 9,24 and 11,6. P(row 1)?	Linhas 9,24 e 11,6. P(linha 1)?
+Without the total	Sem o total
+Letter for the row event	Letra do evento das linhas
+Such as G. Empty: A	Como G. Vazio: A
+Which row it is	Qual é a linha
+Empty: 1	Vazio: 1
+Letter for the column event	Letra do evento das colunas
+Such as H. Empty: B	Como H. Vazio: B
+Which columns it is	Quais são as colunas
+2,3 for two. Empty: 1	2,3 para duas. Vazio: 1
+Only if one person can be in two rows	Só se alguém pode estar em duas linhas
+Chances when two or more are picked	Probabilidades ao escolher dois ou mais
+For both, one of each or at least one	Para ambos, um de cada ou pelo menos um
+6 red and 4 blue. Pick 2 without replacing	6 vermelhas e 4 azuis. Tire 2 sem repor
+How many of each kind	Quantos de cada tipo
+Commas: 6,4. Or percentages: 20,80	Vírgulas: 6,4. Ou porcentagens: 20,80
+Number picked	Quantos são escolhidos
+Empty: 2	Vazio: 2
+Yes also for a very large number	Sim também para um número muito grande
+Kind asked about	Tipo perguntado
+1 is the first in the list	1 é o primeiro da lista
+Two or three sets, and how many in each part	Dois ou três conjuntos e cada parte
+For Venn diagrams with numbers	Para diagramas de Venn com números
+30 like tea, 20 coffee, 8 both, 50 people	30 chá, 20 café, 8 ambos, 50 pessoas
+Letters for the sets	Letras dos conjuntos
+Commas: C,D,T. Empty: A,B,C	Vírgulas: C,D,T. Vazio: A,B,C
+Numbers are for	Os números são de
+Whole sets, or each region	Conjuntos inteiros ou cada região
+First set	Primeiro conjunto
+Its number	O seu número
+Second set	Segundo conjunto
+Third set	Terceiro conjunto
+First and second	Primeiro e segundo
+In both	Em ambos
+First and third	Primeiro e terceiro
+Second and third	Segundo e terceiro
+In all of them	Nos três
+In none	Em nenhum
+Give this or the total	Dê isto ou o total
+Empty: 1, for probabilities	Vazio: 1, para probabilidades
+Independence: first event	Independência: evento 1
+The first of the two events it names	O primeiro dos dois eventos citados
+Independence: second event	Independência: evento 2
+The other event it names	O outro evento citado
+Mean, SD and outliers, and comparing two groups	Média, DP, outliers e comparar grupos
+For statistics from a list or from sums	Estatísticas de uma lista ou de somas
+Data 2,4,4,5,7: find the mean and SD	Dados 2,4,4,5,7: ache média e DP
+Commas between. Or give sums below	Com vírgulas. Ou dê as somas abaixo
+How often each	Vezes de cada um
+In the same order. Empty: once	Na mesma ordem. Vazio: uma vez
+once each	uma vez
+Number of values	Número de valores
+When there is no list	Quando não há lista
+Sum of x	Soma de x
+As the question gives it	Como a pergunta dá
+Sum of x squared	Soma de x ao quadrado
+Sum of squared differences	Soma dos quadrados dos desvios
+Empty: found	Vazio: é achado
+Outlier rule	Regra de outliers
+from data	dos dados
+Other group's mean	Média do outro grupo
+To compare two groups	Para comparar dois grupos
+Other group's SD	DP do outro grupo
+A model given as a formula with a letter to find	Modelo em fórmula com uma letra a achar
+For find k, a value later, or a rate	Para achar k, um valor ou uma taxa
+T=20+60e^(-kt), T=50 when t=5. Find k	T=20+60e^(-kt), T=50 em t=5. Ache k
+As printed, with its letter k	Como está impressa, com a letra k
+Known time	Tempo conhecido
+A time and the value then	Um instante e o valor nele
+Value at that time	Valor nesse instante
+To find the letter	Para achar a letra
+Second time	Segundo tempo
+Only with two letters to find	Só com duas letras a achar
+At the second time	No segundo instante
+Find value at time	Achar o valor no tempo
+Empty: not asked	Vazio: não pedido
+Find time for value	Achar o tempo de um valor
+Time to get within	Tempo para chegar a
+This close to the limit	Tão perto do limite
+Find rate at time	Achar a taxa no tempo
+Questions about AQA's large data set of cars	Perguntas sobre o conjunto de dados da AQA
+For Paper 3 questions on the data set	Para perguntas do Paper 3 sobre os dados
+Why might a claim about all cars be wrong?	Por que generalizar seria errado?
+Question is about	A pergunta é sobre
+What the question asks	O que a pergunta pede
+Arcs, sectors and segments of a circle	Arcos, setores e segmentos de um círculo
+For parts of a circle, with angles in radians	Partes de um círculo, ângulos em radianos
+Radius 5, angle 1.2. Find the arc and the area	Raio 5, ângulo 1.2. Ache o arco e a área
+Perimeter of the sector	Perímetro do setor
+The arc and two radii	O arco e dois raios
+Complex numbers: modulus, argument, sums, products	Complexos: módulo, argumento, somas, produtos
+For work with one or two complex numbers	Para um ou dois números complexos
+z=3+4i, w=1-2i. Find z/w	z=3+4i, w=1-2i. Ache z/w
+First number	Primeiro número
+Such as 2+3i or 3e^(iπ/4)	Como 2+3i ou 3e^(iπ/4)
+Empty: only one number	Vazio: só um número
+What to find	Achar
+In Z and W, such as Z/W. Conjg(Z) is z*	Em Z e W, como Z/W. Conjg(Z) é z*
+|z|, arg z	abs z, arg z
+Solves an equation with complex numbers	Resolve uma equação com complexos
+For roots of z, or two equations in z and w	Para raízes de z, ou duas equações
+Solve z^3=-8i	Resolva z^3=-8i
+In Z, with W for z*: such as Z^6=-64	Em Z, com W para z*: como Z^6=-64
+One the question gives, such as 1+2i	Uma que a pergunta dá, como 1+2i
+Second equation	Segunda equação
+Two unknowns: Z, W, with U for z*, V for w*	Duas incógnitas: Z, W, U é z*, V é w*
+The corners of a regular polygon on an Argand diagram	Vértices de um polígono regular em Argand
+For one corner given, find the others	Dado um vértice, ache os outros
+A square centred at 0 has a corner 1+i	Quadrado centrado em 0 com vértice 1+i
+5 for a pentagon, 6 for a hexagon	5 para pentágono, 6 para hexágono
+As a complex number, such as 2+i	Como número complexo, como 2+i
+As a complex number. Empty: 0	Como número complexo. Vazio: 0
+Draws loci on an Argand diagram	Desenha lugares no plano de Argand
+For |z-a|=r, arg(z-a) and regions	Para abs(z-a)=r, arg(z-a) e regiões
+Show |Z-2|=3 and arg Z=π/4	Mostre abs(Z-2)=3 e arg Z=π/4
+First locus	Lugar 1
+In Z, as printed: Abs(Z-2)=3, Arg(Z+i)=π/4	Em Z: Abs(Z-2)=3, Arg(Z+i)=π/4
+Second locus	Lugar 2
+Where they meet, or the region with both	Onde se cruzam, ou a região com ambos
+Works out sums, products, determinants and inverses	Somas, produtos, determinantes e inversas
+For questions on one or two matrices	Para perguntas sobre uma ou duas matrizes
+M has rows 2,1 and 1,3. Find its inverse	M tem linhas 2,1 e 1,3. Ache a inversa
+M: row 1	M: linha 1
+Commas between, such as 2,1	Com vírgulas, como 2,1
+M: row 2	M: linha 2
+Empty: no more rows	Vazio: não há mais linhas
+M: row 3	M: linha 3
+N: row 1	N: linha 1
+A second matrix, or a shape: (0,0),(1,0)	Segunda matriz, ou figura: (0,0),(1,0)
+N: row 2	N: linha 2
+N: row 3	N: linha 3
+How three planes meet	Como três planos se cruzam
+For three equations in x, y and z	Para três equações em x, y e z
+x+y+z=3, x-y=0 and 2x+z=3	x+y+z=3, x-y=0 e 2x+z=3
+First plane	Primeiro plano
+In x, y, z as printed, letters allowed	Em x, y, z, como está; aceita letras
+Second plane	Segundo plano
+Third plane	Terceiro plano
+Lines, planes and points in three dimensions	Retas, planos e pontos em 3D
+For angles, distances and where they meet	Ângulos, distâncias e interseções
+A(1,0,2), B(3,1,0). Find the line AB	A(1,0,2), B(3,1,0). Ache a reta AB
+With commas, such as (1,0,-2)	Com vírgulas, como (1,0,-2)
+With commas	Com vírgulas
+A vector	Um vetor
+Such as (2,-1,3) or 2i-j+3k	Como (2,-1,3) ou 2i-j+3k
+First line	Primeira reta
+Second line	Segunda reta
+Written like the first	Escrita como a primeira
+In x, y, z, such as 2x-y+3z=4	Em x, y, z, como 2x-y+3z=4
+With A and B: their plane and triangle	Com A e B: o plano e o triângulo
+Sine or cosine of angle	Seno ou cosseno do ângulo
+To find a letter, such as cos(60)	Para achar uma letra, como cos(60)
+The vector product and what comes from it	O produto vetorial e o que dele sai
+For areas, volumes and normals	Para áreas, volumes e normais
+u=(2,1,0), v=(1,0,3). Find u×v	u=(2,1,0), v=(1,0,3). Ache u×v
+First vector	Primeiro vetor
+With commas, letters allowed: (A,0,1)	Com vírgulas; aceita letras: (A,0,1)
+Second vector	Segundo vetor
+Given value of u×v	Valor dado de u×v
+To find the letters	Para achar as letras
+Third vector	Terceiro vetor
+For volumes and triple products	Para volumes e produtos triplos
+A curve given by r and θ: its shape and area	Curva dada por r e θ: forma e área
+For polar curves, tangents and areas	Para curvas polares, tangentes e áreas
+r=1+cos θ. Find the area inside	r=1+cos θ. Ache a área interior
+Equation of the curve	Equação da curva
+In θ (SHIFT 2), or in x and y as printed	Em θ (SHIFT 2), ou em x e y como está
+From angle	Ângulo inicial
+In radians. Empty: 0	Em radianos. Vazio: 0
+To angle	Ângulo final
+In radians. Empty: 2π	Em radianos. Vazio: 2π
+Proof by induction that a number always divides	Prova por indução de divisibilidade
+For prove that f(n) is divisible by a number	Para provar que f(n) é divisível por
+Prove 8^n-3^n is divisible by 5	Prove que 8^n-3^n é divisível por 5
+In N (ALPHA 8), such as 8^N-3^N	Em N (ALPHA 8), como 8^N-3^N
+The number that divides it	O número que o divide
+Proof by induction of a formula for a sum	Prova por indução de uma soma
+For prove that a series adds up to a formula	Para provar que uma série soma a fórmula
+Prove 1+2+...+n is n(n+1)/2	Prove 1+2+...+n = n(n+1)/2
+Term being added	Termo somado
+In R (ALPHA 6), such as R(R+1)	Em R (ALPHA 6), como R(R+1)
+Formula for the sum	Fórmula da soma
+Up to n, in N (ALPHA 8)	Até n, em N (ALPHA 8)
+Proof by induction of a power of a matrix	Prova por indução de uma potência de M
+For prove the formula for M to the power n	Para provar a fórmula de M elevada a n
+M has rows 1,1 and 0,1. Prove M^n	M tem linhas 1,1 e 0,1. Prove M^n
+M^n: row 1	M^n: linha 1
+The formula, in N (ALPHA 8): 2^N,0	A fórmula, em N (ALPHA 8): 2^N,0
+M^n: row 2	M^n: linha 2
+In N, commas between	Em N, com vírgulas
+M^n: row 3	M^n: linha 3
+Proof by induction of an nth term formula	Prova por indução do termo geral
+For a sequence given by its next term	Para uma sequência dada pelo próximo
+u1=1, next=2u+1. Prove u(n)=2^n-1	u1=1, próx.=2u+1. Prove u(n)=2^n-1
+The value given	O valor dado
+From U, the one before: 3U+2	A partir de U, o anterior: 3U+2
+nth term to prove	Termo geral a provar
+Proof by induction of the nth derivative	Prova por indução da derivada n-ésima
+For prove a formula for the nth derivative	Para provar a fórmula da derivada n
+Prove for the nth derivative of xe^x	Prove a derivada n-ésima de xe^x
+The function that is differentiated	A função que se deriva
+Formula to prove	Fórmula a provar
+The nth derivative, in N and x	A derivada n-ésima, em N e x
+Adds up a series, often by differences	Soma uma série, muitas vezes por diferenças
+For a sum from r=1 to n	Para uma soma de r=1 a n
+Sum 1/(r(r+1)) from 1 to n	Some 1/(r(r+1)) de 1 a n
+After the \xce\xa3, in R (ALPHA 6)	Depois do Σ, em R (ALPHA 6)
+First value of r	Primeiro valor de r
+Below the \xce\xa3. Empty: 1	Abaixo do Σ. Vazio: 1
+Last value of r	Último valor de r
+Above the \xce\xa3. Empty: n	Acima do Σ. Vazio: n
+Value to go past	Valor a ultrapassar
+Finds the least n. Empty: not asked	Acha o menor n. Vazio: não pedido
+Sums C and S together using C+iS	Soma C e S juntos com C+iS
+For series of cos or sin of multiple angles	Séries de cos ou sin de ângulos múltiplos
+Sum (1/2)^r cos(rθ) for ever	Some (1/2)^r cos(rθ) até o infinito
+Term of C or S	Termo de C ou S
+In R from 0 and θ: (1/2)^R cos(Rθ)	Em R desde 0 e θ: (1/2)^R cos(Rθ)
+Empty: 0	Vazio: 0
+Such as N. Empty: goes on for ever	Como N. Vazio: até o infinito
+Maclaurin series, and estimates from it	Séries de Maclaurin e estimativas
+For a function as powers of x	Para uma função em potências de x
+Expand ln(1+x) up to x^3	Desenvolva ln(1+x) até x^3
+What is to be expanded	O que se desenvolve
+Highest power	Maior potência
+2 for up to x². Empty: first 3 terms	2: até x². Vazio: 3 primeiros termos
+3 terms	3 termos
+Its value there and the percentage error	O valor ali e o erro percentual
+Number to estimate	Número a estimar
+Such as ln(1.1): finds which x to use	Como ln(1.1): acha qual x usar
+Roots of a polynomial without solving it	Raízes de um polinômio sem o resolver
+For sums, products and new equations	Para somas, produtos e novas equações
+x^3-4x^2+7x-2=0 has roots a, b, c	x^3-4x^2+7x-2=0 tem raízes a, b, c
+In x or Z, letters allowed	Em x ou Z; aceita letras
+Its roots as written	As raízes como são escritas
+Such as A,B,A+B, if the question names them	Como A,B,A+B, se a pergunta as nomeia
+A root of new equation	Uma raiz da nova equação
+Such as 2A-1: finds that equation	Como 2A-1: acha essa equação
+Sum to find	Soma a achar
+Over the roots, such as 1/A+1/B+1/C	Sobre as raízes, como 1/A+1/B+1/C
+Fact about the roots	Dado sobre as raízes
+Such as A+B=4	Como A+B=4
+Solves a linear differential equation	Resolve uma equação diferencial linear
+For first and second order equations	Equações de primeira e segunda ordem
+y''-3y'+2y=0 with y=1 and y'=0 at x=0	y''-3y'+2y=0, y=1, y'=0 em x=0
+Letters used	Letras usadas
+The question's letters for the rate	As letras da pergunta para a derivada
+Times the second rate	Fator da segunda derivada
+What multiplies it. Empty: not there	O que a multiplica. Vazio: ausente
+Times the first rate	Fator da primeira derivada
+What multiplies dy/dx. Empty: not there	O que multiplica dy/dx. Vazio: ausente
+Times y	Fator de y
+What multiplies y. Empty: not there	O que multiplica y. Vazio: ausente
+The terms without y or rates. Empty: 0	Termos sem y nem derivadas. Vazio: 0
+Empty: general solution	Vazio: solução geral
+Start: y	Inicial: y
+Its value at that x	O valor nesse x
+Start: dy/dx	Inicial: dy/dx
+The rate at that x	A derivada nesse x
+If it says what y does far out	Se diz o que y faz ao longe
+With the start values filled in	Com os valores iniciais usados
+Two linked differential equations	Duas equações diferenciais ligadas
+For dx/dt and dy/dt that use each other	Para dx/dt e dy/dt que se usam
+dx/dt=3x-2y and dy/dt=2x-y	dx/dt=3x-2y e dy/dt=2x-y
+Rate of x	Derivada de x
+In x and Y, letters allowed: KX-AY	Em x e Y; aceita letras: KX-AY
+Rate of y	Derivada de y
+In x and Y	Em x e Y
+Find values at time	Achar valores no tempo
+x and y at that time	x e y nesse instante
+Integrals, mean values and volumes of revolution	Integrais, médias e volumes de revolução
+For area, mean, RMS or volume	Para área, média, RMS ou volume
+Volume when y=x² from 0 to 2 turns about x	Volume de y=x² de 0 a 2 em torno de x
+What the question asks for	O que a pergunta pede
+In x. About the y-axis: x in terms of Y	Em x. Em torno de y: x em função de Y
+Lower limit. Empty: with +c	Limite inferior. Vazio: com +c
+Upper limit. Empty: infinity	Limite superior. Vazio: infinito
+If it is given: finds a letter	Se for dado: acha uma letra
+de Moivre: multiple angles and powers of sin and cos	de Moivre: ângulos múltiplos e potências
+For express sin 5θ in powers, or the reverse	Para escrever sin 5θ em potências ou o inverso
+Express cos 3θ in powers of cos θ	Escreva cos 3θ em potências de cos θ
+What to rewrite	O que reescrever
+sin^3 θ or sin 5θ, say	sin^3 θ ou sin 5θ, por exemplo
+Solves or proves with sinh, cosh and tanh	Resolve ou prova com sinh, cosh e tanh
+For hyperbolic equations and identities	Equações e identidades hiperbólicas
+Solve cosh x = 3	Resolva cosh x = 3
+As printed. An identity is proved	Como está impresso. A identidade é provada
+Eigenvalues, eigenvectors and powers of a matrix	Autovalores, autovetores e potências
+For M=UDU^-1 and M to a high power	Para M=UDU^-1 e M a uma potência alta
+M has rows 4,1 and 2,3. Find M^5	M tem linhas 4,1 e 2,3. Ache M^5
+Commas between, such as 4,1	Com vírgulas, como 4,1
+Number in front of M	Número à frente de M
+A fraction written there, such as 1/5	Uma fração escrita ali, como 1/5
+Eigenvector 1	Autovetor 1
+If given, such as 1,0,3	Se for dado, como 1,0,3
+Its eigenvalue	O seu autovalor
+For eigenvector 1, if given	Do autovetor 1, se for dado
+Eigenvector 2	Autovetor 2
+If the question gives it	Se a pergunta o dá
+For eigenvector 2	Do autovetor 2
+Eigenvector 3	Autovetor 3
+For eigenvector 3	Do autovetor 3
+Power of M	Potência de M
+Such as 5, or N (ALPHA 8). Empty: not asked	Como 5 ou N (ALPHA 8). Vazio: não pedido
+Factorises a determinant with letters	Fatora um determinante com letras
+For a 3 by 3 determinant of letters	Para um determinante 3 por 3 de letras
+Rows 1,a,a² / 1,b,b² / 1,c,c²	Linhas 1,a,a² / 1,b,b² / 1,c,c²
+Commas between, letters with ALPHA	Com vírgulas, letras com ALPHA
+The matrix of a transformation	A matriz de uma transformação
+For write down or combine transformations	Para escrever ou combinar transformações
+Rotation of 90° about O, then enlarge by 2	Rotação de 90° em O e ampliação por 2
+What the question describes	O que a pergunta descreve
+Angle, m or factor	Ângulo, m ou fator
+Angle as printed, m, or the scale factor	Ângulo como está, m, ou o fator
+Done before: row 1	Antes: linha 1
+Matrix of a first transformation	Matriz de uma primeira transformação
+Done before: row 2	Antes: linha 2
+Done before: row 3	Antes: linha 3
+For three dimensions	Para três dimensões
+Point it ends at	Ponto onde termina
+Such as (3,8): finds where it was	Como (3,8): acha de onde veio
+A limit by series or l'Hôpital's rule	Um limite por séries ou l'Hôpital
+For limits that give 0/0	Para limites que dão 0/0
+(1-cos x)/x² as x tends to 0	(1-cos x)/x² quando x tende a 0
+The one the question asks for	O que a pergunta pede
+What the limit is of	De que é o limite
+Empty: infinity	Vazio: infinito
+Solves an inequality with fractions or |x|	Resolve inequações com frações ou abs
+For where one side is bigger	Para saber onde um lado é maior
+Solve |2x-1| < x+3	Resolva abs(2x-1) < x+3
+A fraction, Abs(x) or a cubic in x	Uma fração, Abs(x) ou um cúbico em x
+If x is limited to a range. Empty: all x	Se x é limitado. Vazio: todo x
+all x	todo x
+Empty: all x	Vazio: todo x
+Asymptotes, range and turning points of a fraction	Assíntotas, imagem e pontos críticos
+For sketching y=a polynomial over another	Para traçar y = um polinômio sobre outro
+The fraction in x	A fração em x
+Meets the line y	Cruza a reta y
+K gives the range and turning points	K dá a imagem e os pontos críticos
+Ellipses, hyperbolas and parabolas	Elipses, hipérboles e parábolas
+For conics, tangents and transformations	Cônicas, tangentes e transformações
+x²/9-y²/4=1. Find its asymptotes	x²/9-y²/4=1. Ache as assíntotas
+Equation of curve	Equação da curva
+One that meets or touches it: Y=Mx+C	Que a corta ou toca: Y=Mx+C
+A translation, such as (2,-3)	Uma translação, como (2,-3)
+Matrix: row 1	Matriz: linha 1
+Stretches or turns the curve: 2,0	Estica ou gira a curva: 2,0
+Matrix: row 2	Matriz: linha 2
+Finds what moves the first to it	Acha o que leva a primeira a esta
+Tangent and normal there: (4,3)	Tangente e normal ali: (4,3)
+Arc length and surface of revolution	Comprimento de arco e área de revolução
+For length of a curve or area it sweeps	Para comprimento da curva ou área varrida
+Length of y=x^1.5 from x=0 to 4	Comprimento de y=x^1.5 de x=0 a 4
+Length, or surface about an axis	Comprimento, ou área em torno de um eixo
+Parametric curve only. Empty: y is in x	Só paramétrica. Vazio: y em x
+Or polar curve	Ou curva polar
+In θ: leave x and y empty	Em θ: deixe x e y vazios
+A reduction formula linking I(n) to a lower one	Fórmula que liga I(n) a uma menor
+For find a reduction formula, then I(3)	Para achar a fórmula e depois I(3)
+I(n) = integral of x^n e^x, 0 to 1	I(n) = integral de x^n e^x, 0 a 1
+Function integrated	Função integrada
+In x and N, such as x^N e^x	Em x e N, como x^N e^x
+Then work out n	Depois calcular n
+Empty: the formula only	Vazio: só a fórmula
+Estimates an area from strips	Estima uma área com faixas
+For Simpson's rule or mid-ordinate rule	Regra de Simpson ou do ponto médio
+y=1/(1+x²) from 0 to 1 with 4 strips	y=1/(1+x²) de 0 a 1 com 4 faixas
+In x. Empty: type the y values	Em x. Vazio: digite os valores de y
+Number of strips	Número de faixas
+Or give the ordinates	Ou dê as ordenadas
+Number of ordinates	Número de ordenadas
+One more than the strips	Uma a mais que as faixas
+y values of a table	Valores de y de uma tabela
+In order: 1.2,3.4,5	Em ordem: 1.2,3.4,5
+Steps along a differential equation	Avança por uma equação diferencial
+For Euler's method and improved ones	Método de Euler e melhorias
+dy/dx=x+y, y=1 at x=0, step 0.1	dy/dx=x+y, y=1 em x=0, passo 0.1
+The formula the question prints	A fórmula que a pergunta imprime
+Right side of equation	Lado direito da equação
+In x, Y and D for dy/dx (ALPHA)	Em x, Y e D para dy/dx (ALPHA)
+Where it starts	Onde começa
+The value there	O valor ali
+Step length	Tamanho do passo
+Size of each step	Tamanho de cada passo
+Where the question stops	Onde a pergunta para
+Second order only	Só de segunda ordem
+Or y one step on	Ou y um passo adiante
+A mass on a spring, with resistance and force	Massa numa mola com resistência e força
+For damping and forced oscillation	Amortecimento e oscilação forçada
+m=2, k=50, resistance 4v, x=0.1, v=0	m=2, k=50, resistência 4v, x=0.1, v=0
+In kg, or a letter	Em kg, ou uma letra
+T=ke. Empty: two strings below	T=ke. Vazio: duas cordas abaixo
+two strings	duas cordas
+Resistance divided by v	Resistência dividida por v
+4 for a resistance of 4v. Empty: none	4 para resistência 4v. Vazio: nenhuma
+In T, along x. Empty: none	Em T, ao longo de x. Vazio: nenhuma
+x when t=0	x em t=0
+From the equilibrium position	A partir da posição de equilíbrio
+v when t=0	v em t=0
+0 when it is let go	0 quando é solta
+Upper string: T per e	Corda de cima: T por e
+Its tension divided by extension	A tensão dividida pela extensão
+Upper natural length	Comprimento natural de cima
+Of the upper string	Da corda de cima
+Lower string: T per e	Corda de baixo: T por e
+Lower natural length	Comprimento natural de baixo
+Of the lower string	Da corda de baixo
+Between the two fixed ends	Entre as duas pontas fixas
+A hyperbolic function: graph, range, derivative	Função hiperbólica: gráfico e derivada
+For what sinh, cosh or tanh do	O que fazem sinh, cosh ou tanh
+Find the exact value of cosh(ln 2)	Ache o valor exato de cosh(ln 2)
+Which one	Qual
+Value of	Valor de
+Such as ln 2. Empty: x itself	Como ln 2. Vazio: o próprio x
+Solves a recurrence relation	Resolve uma relação de recorrência
+For u(n+2) = 5u(n+1) - 6u(n) and like	Para u(n+2) = 5u(n+1) - 6u(n) e afins
+u(n+1)=2u(n)+1 with u(0)=1	u(n+1)=2u(n)+1 com u(0)=1
+Number of first term	Número do primeiro termo
+The value given. Empty: letters	O valor dado. Vazio: letras
+Find u(n) for n	Achar u(n) para n
+First term beyond	Primeiro termo acima de
+Finds the least n past this	Acha o menor n que o ultrapassa
+A surface z=f(x,y): stationary points and planes	Superfície z=f(x,y): pontos e planos
+For partial derivatives and tangent planes	Derivadas parciais e planos tangentes
+z=x²+y²-4x. Find its stationary point	z=x²+y²-4x. Ache o ponto crítico
+On it: (1,2,3), or just x and y	Nela: (1,2,3), ou só x e y
+Normal direction	Direção da normal
+Wanted, such as (2,1,-1)	A desejada, como (2,1,-1)
+0.1,-0.2 for the change in z	0.1,-0.2 para a variação de z
+X only	Só X
+Y only	Só Y
+Z only	Só Z
+X, Y only	Só X, Y
+X, Z only	Só X, Z
+Y, Z only	Só Y, Z
+For large	Para grande
 Is it worth it?	Vale a pena?
 Profit	Lucro
 Losing value	Perde valor
@@ -24455,3 +25287,570 @@ FORMAT: type the example	FORMAT: escrever o exemplo
 Mass m	Massa m
 Angle of the slope	Ângulo da inclinação
 Later: System, Display Settings, Fonts	Depois: Sistema, Ecrã, Tipos de letra
+OK lists the instructions; x types R, the fraction key #	OK mostra as instruções; x escreve R, a tecla de fração #
+OK lists the words; the fraction key types <-	OK mostra as palavras; a tecla de fração escreve <-
+The fraction key types F(XS)	A tecla de fração escreve F(XS)
+The fraction key types	A tecla de fração escreve
+How many bits	Quantos bits
+Numbers are	Os números são
+Bits in the answer	Bits do resultado
+Only if the question says how many: more are lost then	Só se o enunciado o disser: os outros perdem-se
+Value stored	Valor guardado
+Bits in the mantissa	Bits da mantissa
+Bits in the exponent	Bits do expoente
+Bits in all	Bits no total
+Bits after the point	Bits após a vírgula
+How many places	Quantas posições
+Samples in a second	Amostras por segundo
+Bits for a sample	Bits por amostra
+Length in seconds	Duração em segundos
+Width in pixels	Largura em píxeis
+Height in pixels	Altura em píxeis
+Bits for a pixel	Bits por píxel
+How many colours	Quantas cores
+Checksum received	Soma de verificação recebida
+To see whether the data arrived as it was sent	Para ver se os dados chegaram como foram enviados
+First expression	Primeira expressão
+Second expression	Segunda expressão
+Column of Q	Coluna de Q
+From the top row to the bottom row: 0110	Da linha de cima à de baixo: 0110
+Memory at the start	Memória no início
+Registers at the start	Registos no início
+Show values in	Mostrar valores em
+What the user types	O que o utilizador escreve
+In order, with commas: 5,12,3	Por ordem, com vírgulas: 5,12,3
+Called with	Chamada com
+Stops at	Para em
+Value for an empty list	Valor para uma lista vazia
+Value for any other	Valor para as outras
+X is the first item, XS the rest of the list	X é o primeiro elemento, XS o resto da lista
+Value where it stops	Valor onde para
+Item to find	Elemento a procurar
+First place is number	A primeira posição é a
+Two nodes and the length: AB4,AC2	Dois nós e o comprimento: AB4,AC2
+More edges	Mais arestas
+Start node	Nó inicial
+End node	Nó final
+Tree is given as	A árvore é dada como
+In reverse Polish	Em polaca inversa
+A comma between the parts: 3,4,+	Uma vírgula entre as partes: 3,4,+
+As it is written	Como se escreve
+Size of the problem	Tamanho do problema
+Places in the table	Lugares na tabela
+Hash function	Função hash
+After a collision	Após uma colisão
+Key to find	Chave a procurar
+Its parts with commas: 3,-1,2	As suas partes com vírgulas: 3,-1,2
+Number to multiply u by	Número a multiplicar por u
+Combined: a in au + bv	Combinados: a em au + bv
+Combined: b in au + bv	Combinados: b em au + bv
+Its members with commas: 1,2,3	Os seus elementos com vírgulas: 1,2,3
+Input to try	Entrada a testar
+Start state	Estado inicial
+Accepting states	Estados de aceitação
+With commas: S1,S2	Com vírgulas: S1,S2
+Symbols on the tape	Símbolos na fita
+Head starts at symbol	A cabeça começa no símbolo
+Halting states	Estados de paragem
+Regular expression	Expressão regular
+Strings to test	Cadeias a testar
+With commas: AD,ABD	Com vírgulas: AD,ABD
+Text to check	Texto a verificar
+Subnet mask, or its bits	Máscara de sub-rede, ou os bits
+Another computer's IP	IP de outro computador
+To see whether both are in the same subnet	Para ver se ambos estão na mesma sub-rede
+Baud rate	Velocidade em bauds
+Different signals	Sinais diferentes
+File size	Tamanho do ficheiro
+Text is	O texto está
+Key is	A chave é
+Key: places to move	Chave: posições a mover
+More of the data	Mais dados
+Bits for a value	Bits por valor
+Bits for a run's length	Bits do comprimento da série
+Source, where it starts	Fonte, onde começa
+Sink, where it ends	Destino, onde acaba
+Most through a node	Máximo por um nó
+Pipe that is shut	Tubo fechado
+Its two ends: AB	As duas pontas: AB
+Nodes on the source's side	Nós do lado da fonte
+Opponent's strategy	Estratégia do adversário
+Only if it is known: a column's name	Só se for conhecida: o nome de uma coluna
+Rows' probabilities	Probabilidades das linhas
+In order, with commas: 2/7,5/7	Por ordem, com vírgulas: 2/7,5/7
+Columns' probabilities	Probab. das colunas
+Two of the three: a number, or with x and y	Dois dos três: um número, ou com x e y
+Faces	Faces
+The outside is one too	O exterior também é uma
+What is known	O que se sabe
+Degrees of the vertices	Graus dos vértices
+Vertices on the first side	Vértices do primeiro lado
+Rules with ≥ or = by	Regras com ≥ ou = por
+Sizes to pack	Tamanhos a arrumar
+More sizes	Mais tamanhos
+Size of a bin	Tamanho de uma caixa
+Supply of each row	Oferta de cada linha
+Demand of each column	Procura de cada coluna
+Route wanted	Percurso pretendido
+Arcs that must be used	Arcos obrigatórios
+Arcs that can't be used	Arcos proibidos
+Starts and ends	Começa e acaba
+Vertex to delete	Vértice a eliminar
+For the lower bound	Para o limite inferior
+Lower bounds found	Limites inferiores obtidos
+Only to pick the best of those the question gives	Só para escolher o melhor dos que o enunciado dá
+Upper bounds found	Limites superiores obtidos
+Activity that changes	Atividade que muda
+Shorten one activity by	Encurtar uma atividade em
+Says which one, to end soonest	Diz qual, para acabar mais cedo
+Workers there are	Trabalhadores que há
+Typed in	Escrito em
+Binary is	O binário é
+Instructions	Instruções
+The algorithm, line by line	O algoritmo, linha a linha
+From state, input, to state	Do estado, entrada, para o estado
+State, reads, next state, writes, L or R	Estado, lê, estado seguinte, escreve, L ou R
+Rules	Regras
+What is done, in order	O que se faz, por ordem
+Complementary	Homogénea
+Particular	Particular
+Value of %s	Valor de %s
+Before rounding: %s	Antes de arredondar: %s
+Above for "exceeds", "more than"	Acima para "excede", "mais de"
+Of what is measured	Do que é medido
+Of the distribution	Da distribuição
+N(μ,σ²) has its square	N(μ,σ²) tem o seu quadrado
+Standardised value	Valor padronizado
+How many standard deviations above the mean	Quantos desvios padrão acima da média
+A normal distribution: a value and the probability below or above it	Uma distribuição normal: um valor e a probabilidade abaixo ou acima
+To find the mean, the standard deviation, a value or a probability from the others	Para achar a média, o desvio padrão, um valor ou uma probabilidade com os outros
+X ~ N(μ,16) and P(X>30)=0.2. Find μ	X ~ N(μ,16) e P(X>30)=0.2. Determine μ
+First, standardised	Primeiro, padronizado
+Second, standardised	Segundo, padronizado
+First probability	Primeira probabilidade
+A normal distribution with two values and their probabilities	Uma distribuição normal com dois valores e as suas probabilidades
+To find the mean and the standard deviation when neither is given	Para achar a média e o desvio padrão quando nenhum é dado
+P(X<40)=0.1 and P(X>60)=0.25. Find μ and σ	P(X<40)=0.1 e P(X>60)=0.25. Determine μ e σ
+The first few terms	Os primeiros termos
+As the question has them: 3,7,11	Como no enunciado: 3,7,11
+The one it starts with	Aquele com que começa
+Added each time	Soma-se de cada vez
+Which term, how many	Que termo, quantos
+The 20th term, or 20 terms: 20	O 20.° termo, ou 20 termos: 20
+Value of that term	Valor desse termo
+Sum of the first n	Soma dos n primeiros
+Of n terms	De n termos
+Term after the Σ	Termo depois do Σ
+As it is printed: 3r+2	Como está impresso: 3r+2
+Σ starts at	Σ começa em
+The number under it	O número de baixo
+Σ ends at	Σ acaba em
+The number over it	O número de cima
+Terms in the sum	Termos da soma
+Only if it is another n than the term's	Só se for outro n que não o do termo
+Second series: a	Segunda série: a
+Its first term	O seu primeiro termo
+Second series: d	Segunda série: d
+Its common difference	A sua razão
+A series that goes up or down by the same amount each time	Uma série que sobe ou desce sempre o mesmo
+To find a term, a sum, how many terms, or the first term and the difference	Para achar um termo, uma soma, quantos termos, ou o primeiro termo e a razão
+The 5th term is 14 and the sum of the first 10 terms is 155. Find a and d	O 5.° termo é 14 e a soma dos 10 primeiros é 155. Determine a e d
+Multiplied by each time	Multiplica-se de cada vez
+Only if r is between -1 and 1	Só se r estiver entre -1 e 1
+Which other term	Que outro termo
+Two terms are given: the second one's number	São dados dois termos: o número do segundo
+Value of the other term	Valor do outro termo
+Two terms are given: the second one	São dados dois termos: o segundo
+As it is printed: 3×2^n	Como está impresso: 3×2^n
+A series that is multiplied by the same number each time	Uma série multiplicada sempre pelo mesmo número
+To find a term, a sum, a sum to infinity, how many terms, or the ratio	Para achar um termo, uma soma, uma soma infinita, quantos termos, ou a razão
+The first term is 12 and the sum to infinity is 16. Find the common ratio	O primeiro termo é 12 e a soma infinita é 16. Determine a razão
+Such as A,B,A+B, if one depends on others	Como A,B,A+B, se uma depende de outras
+Empty: the critical region is found	Vazio: acha-se a região crítica
+find the region	achar a região
+Actual level	Nível real
+X: standard deviation	X: desvio padrão
+Y: standard deviation	Y: desvio padrão
+Equation, dy/dx	Equação, dy/dx
+Starts at x	Começa em x
+Starts at y	Começa em y
+Gradient when x=0	Declive quando x=0
+Rearranged as x	Reescrita como x
+Size of the force	Intensidade da força
+Coefficient of friction	Coeficiente de atrito
+Significance level, %	Nível de significância, %
+Confidence level, %	Nível de confiança, %
+Values of y	Valores de y
+Values of X	Valores de X
+Values of Y	Valores de Y
+Starting x	x inicial
+Starting y	y inicial
+First y	Primeiro y
+Second x	Segundo x
+Second y	Segundo y
+Third x	Terceiro x
+Third y	Terceiro y
+Sum of y	Soma de y
+Sum of y squared	Soma de y ao quadrado
+Sum of x times y	Soma de x vezes y
+Value of x	Valor de x
+Value of y	Valor de y
+Gradient there	Declive aí
+Where x is	Onde está x
+Where y is	Onde está y
+At time	No instante
+And at the same time	E no mesmo instante
+Then do	Depois fazer
+Form to match	Forma a obter
+At the moment	No momento
+Other edge of the region	Outra borda da região
+Other end	Outra ponta
+First equation	Primeira equação
+Third equation	Terceira equação
+Fourth equation	Quarta equação
+Fifth equation	Quinta equação
+Sixth equation	Sexta equação
+Part from A	Parte desde A
+Part to B	Parte até B
+Number after x-	Número depois de x-
+Number before x	Número antes de x
+Number before x²	Número antes de x²
+Times each root by	Cada raiz vezes
+Add to each root	Somar a cada raiz
+Number before y''	Número antes de y''
+Number before y'	Número antes de y'
+Number before y	Número antes de y
+Density function	Função densidade
+Letter for the amount	Letra da quantidade
+Its rate is	A sua taxa é
+Proportional to	Proporcional a
+A known amount	Uma quantidade conhecida
+Chance each time	Probabilidade de cada vez
+Which success	Que sucesso
+On which try	Em que tentativa
+Number before sin x	Número antes de sin x
+Number before cos x	Número antes de cos x
+Form wanted	Forma pretendida
+Last term	Último termo
+From time or angle	Do tempo ou ângulo
+To time or angle	Ao tempo ou ângulo
+Smallest t	t mínimo
+Largest t	t máximo
+Where t is	Onde está t
+From, this one too	De, incluído
+To, this one too	A, incluído
+Variance, if given	Variância, se dada
+How many times over	Quantas vezes
+Given that: from	Dado que: de
+Given that: to	Dado que: a
+Sum of squares from mean	Soma dos quadrados à média
+Outliers are	Os atípicos são
+Mean of another group	Média de outro grupo
+Its standard deviation	O seu desvio padrão
+Ends of the classes	Extremos das classes
+The numbers above are	Os números acima são
+How it is given	Como é dado
+Modulus or sides	Módulo ou lados
+Rule in A and B	Regra em A e B
+Number left out	Número em falta
+Other side of ax+by	Outro lado de ax+by
+Congruence	Congruência
+Its modulus	O seu módulo
+Second congruence	Segunda congruência
+Second modulus	Segundo módulo
+Third congruence	Terceira congruência
+Third modulus	Terceiro módulo
+To the power	Elevado a
+Its base	A sua base
+New base	Nova base
+Do with a second one	Com um segundo, fazer
+What to do	O que fazer
+Things there are	Objetos que há
+Chosen, or boxes	Escolhidos, ou caixas
+Kept together or apart	Juntos ou separados
+Size of each group	Tamanho de cada grupo
+Chosen from each	Escolhidos de cada um
+Near x	Perto de x
+Second derivative	Segunda derivada
+Or first derivative	Ou primeira derivada
+Starting gradient	Declive inicial
+First factor	Primeiro fator
+Which derivative	Que derivada
+Equation or integral	Equação ou integral
+Before d²y/dx²	Antes de d²y/dx²
+Before dy/dx	Antes de dy/dx
+Before y	Antes de y
+Or the gradient	Ou o declive
+Second known x	Segundo x conhecido
+Power of M wanted	Potência de M pretendida
+Curve of z	Curva de z
+A point of the region	Um ponto da região
+Half its height	Metade da sua altura
+Focus, x	Foco, x
+Directrix, x	Diretriz, x
+Gradient of asymptote	Declive da assíntota
+Relaxation factor	Fator de relaxação
+Strips to start with	Faixas no início
+Trapezium values	Valores do trapézio
+Mid-point values	Valores do ponto médio
+Values, if given	Valores, se dados
+Highest degree	Grau mais alto
+Approximate value	Valor aproximado
+Most x is out by	Erro máximo de x
+Standard deviation is of	O desvio padrão é de
+Said to be normal	Dita normal
+Half-width, if given	Semilargura, se dada
+Claimed mean	Média afirmada
+Mean or median to test	Média ou mediana a testar
+Which test	Que teste
+Given p-value	Valor p dado
+Table row 1	Linha 1 da tabela
+Table row 2	Linha 2 da tabela
+Table row 3	Linha 3 da tabela
+Table row 4	Linha 4 da tabela
+Table row 5	Linha 5 da tabela
+Table row 6	Linha 6 da tabela
+Observed frequencies	Frequências observadas
+Distribution to test	Distribuição a testar
+Its probabilities	As suas probabilidades
+Smallest x	x mínimo
+Trials (binomial)	Tentativas (binomial)
+Its p or mean	O seu p ou média
+Last class is	A última classe é
+Spread of x	Dispersão de x
+Spread of y	Dispersão de y
+Residual sum of squares	Soma residual de quadrados
+Regression line	Reta de regressão
+Coefficient squared	Coeficiente ao quadrado
+Smallest x measured	x mínimo medido
+Largest x measured	x máximo medido
+Rank coefficient	Coeficiente de postos
+Numbers given are	Os números dados são
+How many of A	Quantos de A
+How many of B	Quantos de B
+How many of C	Quantos de C
+How many of D	Quantos de D
+Values are	Os valores são
+Mean of how many	Média de quantos
+Difference of exactly	Diferença exata de
+Kind of number	Tipo de número
+Smallest value	Valor mínimo
+Largest value	Valor máximo
+Probability from	Probabilidade de
+Probability to	Probabilidade até
+Broken at a point	Partido num ponto
+Event: less than	Acontecimento: menos de
+Event: more than	Acontecimento: mais de
+Values taken	Valores tomados
+SDs from the mean	SD desde a média
+What is given	O que é dado
+First part	Primeira parte
+It starts at	Começa em
+First part ends at	A primeira acaba em
+Second part	Segunda parte
+Second part ends at	A segunda acaba em
+Third part	Terceira parte
+Third part ends at	A terceira acaba em
+Median to check	Mediana a verificar
+Mean of (in X)	Média de (em X)
+The letter's value	Valor da letra
+Known end k	Extremo k conhecido
+Single values of x	Valores isolados de x
+Their probabilities	As suas probabilidades
+Another variable	Outra variável
+Given more than	Dado mais de
+Total of two values	Total de dois valores
+Mean number	Número médio
+Binomial trials	Tentativas da binomial
+Binomial probability	Probabilidade binomial
+Second mean, added	Segunda média, somada
+More tries than	Mais tentativas que
+Tries, at most	Tentativas, no máximo
+Tries, at least	Tentativas, pelo menos
+Given probability	Probabilidade dada
+If two values fit p	Se dois p servirem
+For one person	Para uma pessoa
+Tries each has	Tentativas de cada um
+Probability or mean	Probabilidade ou média
+A success is	Um sucesso é
+This many	Esta quantidade
+Find the chance of	Ache a probabilidade de
+This many people	Este número de pessoas
+Rows that fit	Linhas que servem
+Value to test	Valor a testar
+Sample size, or times	Tamanho da amostra, ou vezes
+Its first end	O primeiro extremo
+Its second end	O segundo extremo
+Wanted Type II chance	Prob. de tipo II pretendida
+Or the mean	Ou a média
+Or the SD	Ou o SD
+Chance of less than	Probabilidade de menos de
+Chance of more than	Probabilidade de mais de
+Chance from	Probabilidade a partir de
+Find x with chance below	x com esta prob. abaixo
+Generating function	Função geradora
+That of Y, added	A de Y, somada
+New variable: times X	Nova variável: X vezes
+... and add	... e somar
+Chance of X being	Probabilidade de X ser
+Sample size of X	Tamanho da amostra de X
+Sample variance of X	Variância amostral de X
+Variance to test	Variância a testar
+Sample size of Y	Tamanho da amostra de Y
+Sample variance of Y	Variância amostral de Y
+Difference to test	Diferença a testar
+Mean of X is now	A média de X é agora
+Median to test	Mediana a testar
+Rank sum, or number of +	Soma dos postos, ou n.° de +
+Smaller sample size	Menor amostra
+Larger sample size	Maior amostra
+X is now	X é agora
+Numbers before each X	Números antes de cada X
+Second estimator	Segundo estimador
+Its cdf	A sua função distribuição
+Largest x	x máximo
+That number	Esse número
+Area of the sector	Área do setor
+Area of the segment	Área do segmento
+Pair of angles beside	Par de ângulos ao lado
+Radius of other circle	Raio do outro círculo
+Between the centres	Entre os centros
+Starting speed	Velocidade inicial
+Passes through, across	Passa por, horizontal
+Passes through, up	Passa por, vertical
+Its formula	A sua fórmula
+Formula, j part	Fórmula, parte j
+A known time	Um tempo conhecido
+Velocity then, j	Velocidade então, j
+Displacement then	Deslocamento então
+Displacement then, j	Deslocamento então, j
+Also known	Também se sabe
+Direction of it	A sua direção
+A to the peg	De A ao prego
+A to its weight	De A ao seu peso
+Extra load	Carga extra
+A to the load	De A à carga
+Weight of the rod	Peso da barra
+Point on y=f(x)	Ponto em y=f(x)
+Domain of f	Domínio de f
+Domain of g	Domínio de g
+Value put in	Valor que se põe
+First point	Primeiro ponto
+Second point	Segundo ponto
+Third point	Terceiro ponto
+Second turning point	Segundo extremo
+Then find y at x	Depois achar y em x
+Real value there	Valor real aí
+How they meet	Como se cruzam
+Kind of sequence	Tipo de sucessão
+Terms to add up	Termos a somar
+Or an equation	Ou uma equação
+Base of the logs	Base dos logs
+Inside the log called a	No log chamado a
+Inside the log called b	No log chamado b
+Inside the log to find	No log a achar
+Statement	Afirmação
+First bracket	Primeiro parêntese
+Second bracket	Segundo parêntese
+Known stationary point	Ponto estacionário conhecido
+Point to show	Ponto a mostrar
+Line or second curve	Reta ou segunda curva
+Given integral	Integral dado
+Equation in x and y	Equação em x e y
+How u is given	Como é dado u
+Which logs	Que logs
+Constant added	Constante somada
+Second model, A	Segundo modelo, A
+Second model, k	Segundo modelo, k
+Rate at the start	Taxa no início
+Rate depends on	A taxa depende de
+Known point, x	Ponto conhecido, x
+Known point, y	Ponto conhecido, y
+Rate there	Taxa aí
+Where it meets again	Onde volta a cruzar
+Then max, min of	Depois máx, mín de
+Given greatest value	Valor máximo dado
+Rate that is given	Taxa que é dada
+That rate	Essa taxa
+Velocities there	Velocidades aí
+Speeds there	Rapidez aí
+Distance, if given	Distância, se dada
+Form of the model	Forma do modelo
+Middle value	Valor do meio
+Height of the wave	Altura da onda
+Number before t	Número antes de t
+Starting angle	Ângulo inicial
+Greatest value	Valor máximo
+Least value	Valor mínimo
+Value at the start	Valor no início
+At the start it is	No início é
+Equilibrium constant	Constante de equilíbrio
+Ionic product of water	Produto iónico da água
+Acid's constant	Constante do ácido
+Its -log	O seu -log
+Acidity	Acidez
+Respiratory quotient	Quociente respiratório
+Coefficient of perf	Coeficiente de desemp.
+Emf of the supply	Fem da fonte
+The heat	O calor
+Readings used	Leituras usadas
+Data given	Dados fornecidos
+Worked out from	Calculado a partir de
+The question says P is	O enunciado diz que P é
+Value it gives for P	Valor que dá para P
+Constant A (x = 0)	Constante A (x = 0)
+A value of x	Um valor de x
+The value of y	O valor de y
+Standard deviation 1	Desvio padrão 1
+Standard deviation 2	Desvio padrão 2
+Refr. index, first side	Índice, primeiro lado
+Refr. index, other side	Índice, outro lado
+Distance ratio	Razão das distâncias
+Gap between	Espaço entre eles
+!%s: not given, so %s	!%s: não é dado, logo %s
+!%s: not given, so %s %s	!%s: não é dado, logo %s %s
+Only if the question asks for it	Só se o enunciado o pedir
+Proved: every line to write is in the Working	Provado: cada linha a escrever está nos passos
+Shown: every line to write is in the Working	Mostrado: cada linha a escrever está nos passos
+see the Working	ver os passos
+Polar form	Forma polar
+Exponential form	Forma exponencial
+Cartesian form	Forma cartesiana
+General %s	%s geral
+Particular %s	%s particular
+x when t=%s	x quando t=%s
+y when t=%s	y quando t=%s
+x when y=%s	x quando y=%s
+y when x=%s	y quando x=%s
+Put in Calculate	Pôr em Calcular
+where they meet	onde se cruzam
+n of the sum	n da soma
+second a	segundo a
+second d	segundo d
+Type one more thing the\nquestion gives	Escreva mais uma coisa que\no enunciado dá
+To find %s, fill in	Para achar %s, preencha
+Sum of the first n, or	Soma dos n primeiros, ou
+above x	acima de x
+below x	abaixo de x
+above x₁	acima de x₁
+above x₂	acima de x₂
+below x₁	abaixo de x₁
+below x₂	abaixo de x₂
+Sum of roots = ⑥0	Soma das raízes = ⑥0
+Product = ⑥0	Produto = ⑥0
+Sum of pairs = ⑥0	Soma dos pares = ⑥0
+Sum of threes = ⑥0	Soma dos ternos = ⑥0
+Stage %d: time=	Etapa %d: tempo=
+Stage %d: speed at its end=	Etapa %d: velocidade no fim=
+Stage %d: acceleration=	Etapa %d: aceleração=
+Stage %d: distance=	Etapa %d: distância=
+Last k	Último k
+Last r	Último r
+First value of x	Primeiro valor de x
+Second value of x	Segundo valor de x
+Third value of x	Terceiro valor de x
+Fourth value of x	Quarto valor de x
+Fifth value of x	Quinto valor de x
+Sixth value of x	Sexto valor de x
+Curve starts at	A curva começa em
+Curve ends at	A curva termina em

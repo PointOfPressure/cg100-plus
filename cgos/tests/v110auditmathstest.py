@@ -36,7 +36,7 @@ def check(name, ok, why=''):
 class Scr:
     """The last screen: its big and small text (t), its maths (m), both (all) and its pixels"""
     def __init__(self, keys, **kw):
-        e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+        e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
         e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_PANEL='1')
         e.update(kw)
         p = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=300)
@@ -63,15 +63,15 @@ MAT = '1 NEXTTAB NEXTTAB OK OK '
 # x^2-3xy+y^2=1 at (3,1): 2x-3y-3xy'+2yy'=0, y'=(3y-2x)/(2y-3x)=3/7; y'=0 on y=2x/3, where -5x^2/9=1: none
 IMP = Q(11) + 'XTT SQUARE MINUS 3 XTT ' + Y + 'PLUS ' + Y + 'SQUARE SHIFT LPAR 1 EXE '
 s = Scr(IMP + '3 EXE 1 EXE NEXTTAB')
-check('implicit: no stationary points: dy/dx and the gradient at the point', s.has('dy/dx=', '(3)\\xb9(7)'), s.all)
+check('implicit: no stationary points: dy/dx and the gradient at the point', s.has('dy/dx', '(3)\\xb9(7)'), s.all)
 check('implicit: ... and the tangent there', s.has('y=(3\\x90)\\xb9(7)-(2)\\xb9(7)'), s.m)
 s = Scr(IMP + 'NEXTTAB')
 check('implicit: no point asked: "No stationary points"', s.has('No stationary points'), s.all)
-s = Scr(IMP + '3 EXE 1 EXE NEXTTAB ' + 'DOWN ' * 40)
+s = Scr(IMP + '3 EXE 1 EXE NEXTTAB UP EXE ' + 'DOWN ' * 40)
 check('implicit: ... and the Working says why', s.has('No real roots: no stationary point here') or s.has('no stationary points'), s.all)
 # (x+y)^2=4 is two lines, y'=-1 everywhere
 s = Scr(Q(11) + 'XTT SQUARE PLUS 2 XTT ' + Y + 'PLUS ' + Y + 'SQUARE SHIFT LPAR 4 EXE MINUS 3 EXE 1 EXE NEXTTAB')
-check('implicit: a pair of lines: gradient -1, its tangent, none stationary', s.has('Gradient=', 'y=\\x87\\x90-2', 'No stationary points'), s.all)
+check('implicit: a pair of lines: gradient -1, its tangent, none stationary', s.has('Gradient', 'y=\\x87\\x90-2', 'No stationary points'), s.all)
 # x^2+xy+y^2=7: y'=0 where y=-2x: 3x^2=7
 s = Scr(Q(11) + 'XTT SQUARE PLUS XTT ' + Y + 'PLUS ' + Y + 'SQUARE SHIFT LPAR 7 EXE NEXTTAB')
 check('implicit: where there are some they are given as before', s.has('Point') and not s.has('none'), s.all)
@@ -99,7 +99,8 @@ def dark(keys, x0, y0, x1, y1):
     m = re.match(rb'P6\s+(\d+)\s+(\d+)\s+255\s', out)
     w, d = int(m.group(1)), out[m.end():]
     return sum(d[3 * (w * y + x)] < 128 for y in range(y0, y1) for x in range(x0, x1))
-check('circle: 31 degrees: the angles under 0.515, not run into it (0.51531)', dark(CIRCLE + '3 1 EXE', 265, 50, 378, 62) == 0)
+check('circle: 31 degrees: the angles under 0.515, not run into it (0.51531)', dark(CIRCLE + '3 1 EXE', 265, 50, 378, 62) == 0
+      or dark(CIRCLE + '3 1 EXE', 246, 50, 264, 62) == 0)       # (Inter is narrower: beside it, with a gap)
 check('circle: 30 degrees: beside 1/2, as before', dark(CIRCLE + '3 0 EXE', 265, 50, 378, 75) > 0)
 
 #--- 3. Calculate -------------------------------------------------------------------------------

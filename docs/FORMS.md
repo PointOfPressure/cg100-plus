@@ -71,9 +71,14 @@ part CGFORMS.CGP that every installation has. An engine doesn't draw. It keeps i
 - a **look** (`fv_look_t`): data. What the rows are called, what is said of them, what the answers are called, the drawing.
 - a **form** (`fv_form_t`): a few functions that read the engine's own rows, and solve quietly. One for the engine, not one for each form.
 
-Solve a Question's types have it (`x_eqx_view.inc` is the engine's side, `x_look.c` and `x_flook.c` the looks), and so do the Formula Solver's Mechanics
-(`x_formula_view.inc`, `x_xlook.c`). A type without a look is drawn as it always was; `LOOK_TYPE` (Further Maths: `LOOK_FTYPE`) and `LOOK_FORMULA` in `x_look.h` say which have one, so
-that the others don't open the view's part.
+Every form has it. The engines' sides are `x_eqx_view.inc` (Solve a Question, the Working tools), `sci_view.inc` (the subjects), `cs_view.inc` (Computer
+Science, Discrete) and `x_formula_view.inc` (Formula Solver). The looks written by hand are `x_look.c`, `x_flook.c`, `x_xlook.c` and `lk_pure.c`, `lk_fpure.c`,
+`lk_fmore.c`, `lk_stat.c`, `lk_form.c`; the drawings that several of them use are in `lk_draw.c`.
+
+**A form without a look of its own** gets one made from its engine's table when it opens (`auto_look()`): the name, the letter, the sentence and what an empty
+row means are taken from there. So a new form is in the view from its first day. Where the table's name is only a letter, its words are one line in
+`lk_words.c`, by the form's title and the row's label; the simulator says `BARE` for a name that is still only a letter. The subjects' forms have
+their names, sentences and pictures in their own table (`sci.c`). Write a look by hand when the order, a direction, a drawing or "taken as" needs it.
 
 **What it does by itself**, once a form has a look: words first and the letter small beside them; the sentence about the lit row over the tabs; "finds it",
 "smooth", "needed" in the rows and "Still needed: mass" when Execute can't yet; a direction in words beside its value, turned with LEFT and RIGHT; the
@@ -97,15 +102,26 @@ Descriptions in TOOLS; Fonts, themes, Large Text, languages, Full Screen.
    (`p->w`, `p->h`), asks for values with `fp_num(row, if empty)` and draws with `fp_line`, `fp_arrow`, `fp_arc` ... Each part names the row it belongs to and is lit
    with it. Labels go through `fp_row` (the row's value, or its letter) and `fp_label`, which only say at which point and on which side: the place that
    is free, 3 px from every line and other label, is found for them. Never place a label by hand, and draw no boxes, panels or fills round things.
+   `FP_HERE` is a label that stands on its point or not at all: a number inside one part of a Venn diagram. `fp_bell()` and `fp_shade()` are the normal
+   curve. `fp_at(row, x)` is the value of a curve that was typed, so a graph is that curve and no other; with a letter in it, or no ends yet,
+   draw the sketch. A drawing has 90 pieces at most.
    Two engines with the same question share the drawing: `.map` says which row of this form is each row of the other one (`FP_NONE`: none,
    `FP_IS(k)`: a choice this form doesn't have, always its k-th).
 5. Its line in `xl_look()` (Formula Solver: `xl_formula()`). Nothing else: Show Me, Practise, Send, Check and Documents talk to the engine through `formio.h` and see no difference.
-6. Its lesson (`cgos/lessons/forms/`) and the old tests press the rows in their new order. `tests/v210formlooktest.py` finds what is cut, overlaps, has no
+6. Its lesson (`cgos/lessons/forms/`) and the old tests press the rows in their new order. `tests/v210formlooktest.py` and `tests/v210formalltest.py` (every
+   form of every engine and board, paper questions from HOME, the search) find what is cut, overlaps, has no
    words or solves differently.
 
 **An empty row** is found if the others settle it. Only if that can't be is it taken as what not being mentioned means, the fewest of them, and it is
 always said: in the row, as the answer's first line and in the Working. A mass, a length or a speed is never taken: it is "still needed". An answer
 that doesn't depend on it is given all the same (`FV_LETTER`).
+
+**What else an engine can say** (`fv_form_t`; NULL or false: nothing). `grid`: a table over or under the rows. `line`: a row that is text and not maths (a program's
+line, a list of sets). `turns`: LEFT and RIGHT change this row's unit. `key`: changes when something changes that the values don't show. `digits`: the answers
+keep all their digits, for the values an iteration goes through. `kept`: they stay in the engine's order ("Solution 1" and what is under it). `ready`: the engine
+rounds by itself. `caps`: the letters are a diagram's, ABC and never abc. `then`: one more thing to do with the answer, a row in TOOLS. `other`: a key of the
+engine's own beside an answer. `FV_SHOWN`: a row that is only read. The look's `.found`: answers are called as another look has them, and
+`.speaks`: it has something to say with nothing typed. FORMAT turns every answer on the page to decimals and back (`fv_decimals()`).
 
 **Letters.** A letter typed for something not known (`3k`) brings the rows with `FV_FORLET` out of More ("Also given"), and is the first answer. `.with` (a bit
 for each row): what an empty row is taken as counts only when one of those has something in it (a beam is light when something else is on it). [DEL] on an
@@ -116,13 +132,15 @@ before it ("Greatest v at t=5.9"); `"Across m/s"` tells a speed from a distance 
 English: `fio_answer_t.en` is the label before it was translated, because two of ours can be one word in another language.
 
 **Words.** No sentence for what the name says already. No keys that anyone would guess. Sentences fit one line of the screen, in every language: about 52
-letters; a longer one is cut at the end of a sentence, so the first has to stand alone. New ones go into `cgos/lang/*.tsv`. No name ends in
+letters; a longer one is shortened at the end of a sentence or of one of its parts, never inside brackets or after "e.g.", so its start has to stand alone. New ones go into `cgos/lang/*.tsv`. No name ends in
 a full stop (the translator takes it off), and a word CASIO's own dictionary has ("Range", "Times", "Angle", "Formula") comes out as CASIO means it: write
 "Horizontal range". Lists have a few grey words at the right (`menu_say`) and What Is This? in TOOLS (`menu_what`), never a line under them.
+
+**Typed as printed.** A curve typed with its name ("y=4-x²" in the row y, "f(x)=..." in the row f(x)) is taken without it (`own_name()`, x_eqx.c).
 
 **Time.** What "finds it" and "needed" are is worked out after the screen is drawn, by solving quietly, and any key ends that at once (`work_stop()`, busy.c).
 A form never waits for it.
 
-**What the simulator says**, for tests, with `SIM_TEXTLOG=1`: `CUT` a sentence that lost something, `OVER` a name that runs into its value, `PIC` a label with no room
+**What the simulator says**, for tests, with `SIM_TEXTLOG=1`: `CUT` a sentence that lost something (`CUT what is shown << the whole`; `CUT WORD`: in the middle of a part, which is a fault), `BARE` a name that is only a letter, `OVER` a name that runs into its value, `PIC` a label with no room
 (100) or ink outside the drawing (50), `LOOK`, `LOOKROW`, `LOOKEND` the look as written, `LOOKTR` a word and its translation, `LOOKANS` an answer's row, sign and value.
 `SIM_FONTLOG=1`: `FONT` for each text. `SIM_ROWS=1`: the rows in the engine's order, for older tests that count DOWNs; `SIM_ALLROWS=1`: with those a choice makes idle.

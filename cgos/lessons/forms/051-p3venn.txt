@@ -3,4 +3,4 @@ ask: Of 40 people 20 take A, 15 take B
 ask: and 6 take both.
 ask: How many take neither?
 keys: DOWN*2 20 EXE 15 EXE EXE 6 EXE EXE EXE EXE EXE 40 EXE NEXTTAB
-see: Outside=11
+see: Outside 11

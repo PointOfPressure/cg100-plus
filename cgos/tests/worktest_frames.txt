@@ -1,6 +1,6 @@
-trig first page 91601bbc645a
+trig first page b0019b46b5a6
 trig down 3 1488d4bff540
-trig page 2 d74446581c48
+trig page 2 1488d4bff540
 trig end af3657544077
 geometric series 941122e7a1d6
 energy (rows carried on) 89b5de3a5a1a

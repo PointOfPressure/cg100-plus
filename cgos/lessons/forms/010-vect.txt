@@ -2,4 +2,4 @@ form: XS_VECT
 ask: A is (1, 2, 3) and B is (3, 4, 4).
 ask: Find the vector AB and its length.
 keys: 1 EXE 2 EXE 3 EXE 3 EXE 4 EXE 4 EXE NEXTTAB
-see: |AB|= 3
+see: |AB| 3

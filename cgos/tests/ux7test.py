@@ -10,6 +10,7 @@
    TOOLS > Swap, the other way round, Param Cartesian, dy/dx At T=, Graph Solve integral.
 Prints 'passed N of M'."""
 import hashlib, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -142,7 +143,7 @@ SCREENS = [  # (name, keys, app, angle, vanilla, words drawn, words not drawn)
     ('rform R sin(x+a) result', RF + 'OK DOWN EXE NEXTTAB', 'calc', 'deg', False, ['a>0, b<0: R sin(x-\xe6\x40) fits'], ['ERROR', 'Check each field']),
     ('rform R sin(x+a) result rad', RF + 'OK DOWN EXE NEXTTAB', 'calc', 'rad', False, ['a>0, b<0: R sin(x-\xe6\x40) fits'], ['ERROR']),
     ('transf default setup', G2, 'gt', 'deg', False, ['From:', 'y1=sin(', 'To:', 'y2='], []),
-    ('transf default result', G2 + 'NEXTTAB', 'gt', 'deg', False, ['R sin(x-\xe6\x40)=R cos'], ['Not Found']),
+    ('transf default result', G2 + 'NEXTTAB TOOLS EXE DOWN DOWN DOWN DOWN', 'gt', 'deg', False, ['R sin(x-\xe6\x40)=R cos'], ['Not Found']),
     # UX9: the answer is the Result's headline now (it was the last of 13 rows): no DOWNs to reach it
     ('transf default result end', G2 + 'NEXTTAB', 'gt', 'deg', False, ['then translation by the vector'], ['Not Found']),
     ('transf default result end rad', G2 + 'NEXTTAB', 'gt', 'rad', False, ['then translation by the vector'], ['Not Found']),

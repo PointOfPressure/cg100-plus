@@ -68,10 +68,7 @@ inp1test 85 10 4 image
 inp2test 49 32 5 image
 keys1test 23 39 4 image
 latecalltest 41 0 3
-latetest 3894 0 1063
-latetest 3881 0 489
-latetest 3898 0 489
-latetest 3952 0 832
+latetest 4058 0 673
 lettertest 3266 552 225 image
 leveltest 56 0 3
 listtest 589 43 7 image
@@ -264,7 +261,7 @@ v200paperstest 97 0 6
 v200powertest 0 1 0 image
 v200pridetest 298 0 22
 v200qpicstest 412 0 12
-v200readingtest 1209 0 226
+v200readingtest 1518 0 218
 v200realtest 0 45 0 image
 v200screenemu 0 37 0 emulator
 v200screentest 82 0 18
@@ -300,8 +297,10 @@ v210findittest 232 0 42
 v210findtest 835 0 17
 v210fontsemutest 0 0 0 image
 v210fontstest 456 6 75 image
+v210formalltest 4933 0 146
 v210formlooktest 5594 0 202
 v210formstest 7508 0 193
+v210formwordstest 2515 0 48
 v210gcsenotestest 57 0 13
 v210ghfasttest 52 0 1
 v210glideemutest 0 0 0 image

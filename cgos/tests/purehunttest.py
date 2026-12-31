@@ -4,6 +4,7 @@ discriminant's positive and equal roots, a trig range in the other unit, false l
 tests/purehunttest.py [-v] [-k WORD] [--show]
 Keys from HOME; the answers were worked by hand, never the program's own.  Prints 'passed N of M'."""
 import math, os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -163,7 +164,7 @@ Qs = [  # (question, board 0 AQA, 1 Edexcel, 2 both; keys, answers, lines of the
     ('the sine model, y at t=5', 1, form('sine or', 0, None, None, None, None, '10', '2', '6', None, '12', '5', None, None), [], ['round again and again, every 12'], ['again, every 5']),
     ('the end is a root', 2, cmd('signchange', 'x²-4', '2', '5'), ['it is itself a root'], [], ['Same sign']),
     ('the end is a root, Locate a Root', 2, form('sign change ite', 'x²-4', '2', '5', *[None] * 9), ['Root at 2'], ['x=2 is itself a root'], ['No Sign Change']),
-    ('f(x) and y values', 2, ['HOME', 'CATALOG'] + word('trapezium') + ['EXE'] + tok('x²') + ['EXE'] + tok('1,2,3') + ['EXE'] + tok('0') + ['EXE'] + tok('2') + ['EXE'] * 4, ['From the y values: f(x) is not used', 'Estimate= | 4'], [], []),
+    ('f(x) and y values', 2, ['HOME', 'CATALOG'] + word('trapezium') + ['EXE'] + tok('x²') + ['EXE'] + tok('1,2,3') + ['EXE'] + tok('0') + ['EXE'] + tok('2') + ['EXE', 'NEXTTAB'], ['From the y values: f(x) is not used', 'Estimate= | 4'], [], []),
     ('a sign change', 2, cmd('signchange', 'x²-4', '1', '5'), ['Sign Change'], [], ['itself']),
     ('half an ellipse', 2, cmd('parea', '3cos(T),2sin(T),0,pi'), ['3π'], ['x goes right to left'], [], 1),
     ('under the axis', 2, cmd('parea', 'T,-T²,0,3'), ['9'], ['below the x-axis'], []),

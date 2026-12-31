@@ -7,6 +7,7 @@
 
    Keys and the way a job is played: critcalcfixtest.py."""
 import re, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction as F

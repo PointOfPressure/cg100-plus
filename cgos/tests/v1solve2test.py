@@ -78,12 +78,14 @@ def run(ks, vanilla=False):
     p = subprocess.run([SIM] + ks, capture_output=True, timeout=120, env=e)
     log = p.stderr.decode('latin-1')
     last = log[log.rfind('KEY '):] if 'KEY ' in log else log
+    page = log[log.rfind('KEY ', 0, max(log.rfind('KEY '), 0)):]         # (V210FORMALL: and the page before it: EXE on an answer is its Working now)
     shown = []
     for l in last.split('\n'):
         m = re.match(r'(TEXT|MATH) (-?\d+) (-?\d+) (.*)$', l)
         if m: shown.append((m.group(1), int(m.group(2)), int(m.group(3)), decode(m.group(4))))
     work = [decode(l[5:]) for l in log.split('\n') if l.startswith('WORK ')]
-    return {'rc': p.returncode, 'shown': shown, 'texts': [t for k, x, y, t in shown], 'work': work}
+    pages = [decode(m[1]) for m in re.finditer(r'^(?:TEXT|MATH) -?\d+ -?\d+ (.*)$', page, re.M)]
+    return {'rc': p.returncode, 'pages': pages, 'shown': shown, 'texts': [t for k, x, y, t in shown], 'work': work}
 
 passed = total = 0
 def check(name, ok, info=''):
@@ -182,7 +184,7 @@ EXPECT = {
 for n in Q:
     want_h, want_w = EXPECT[n]
     r, w = res[n], res[n + ' working']
-    check(n + ': the answers', not miss(r, *want_h) and r['rc'] == 0, miss(r, *want_h))
+    check(n + ': the answers', not miss(r, *want_h, where='pages') and r['rc'] == 0, miss(r, *want_h, where='pages'))
     check(n + ': the working', not miss(w, *want_w, where='work') and w['rc'] == 0, miss(w, *want_w, where='work'))
 check('stat: no x^11 form', not any('11' in l for l in res['stat working']['work'] if 'd²y' in l), [l for l in res['stat working']['work'] if 'd²y' in l])
 check('param: no 32^(2t)', not any('-(32^' in t for t in res['param']['texts']), res['param']['texts'][:4])

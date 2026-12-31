@@ -1863,9 +1863,9 @@ static bool t_btest(A, uint8_t const *ch)
     if(board()->edx) {
         double v;
         for(int i = 0; i < 5; i++) if(i != 2 && a[i][0] && !value_of(a[i], &v, i, "A number")) return false;
-        if(!a[4][0]) return t_bregion(a, ch[2] < 3 ? ch[2] : 0, lv, ch[5] == 1);
-        if(ch[5]) return fail("Too Many Values", "Closest: leave x empty, then see\nif x is in the region", 4);
+        if(a[4][0] && ch[5]) return fail("Too Many Values", "Closest: leave x empty, then see\nif x is in the region", 4);
     }
+    if(!a[4][0]) return t_bregion(a, ch[2] < 3 ? ch[2] : 0, lv, board()->edx && ch[5] == 1);
     char c[400], l[32];
     snprintf(l, sizeof l, "%.10g", lv);
     snprintf(c, sizeof c, "binomtest(%s,%s,%s,%s,%d)", a[4], a[0], a[1], l, h1[ch[2] < 3 ? ch[2] : 0]);

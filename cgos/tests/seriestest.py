@@ -40,9 +40,11 @@ def value(t):
     try: return float(eval(t, {'sqrt': math.sqrt, 'ln': math.log, 'log': math.log10, '__builtins__': {}}))
     except Exception: return None
 
+ROWS = {'a=': 'a', 'r=': 'r', 'n=': 'n', 'Term n=': 'U', 'Sum n=': 'S', 'd=': 'd'}
 def solve(ks, names):
     """what the screen says: ('ok', [{name: value}], text) for each solution, or ('no', [], text)"""
     e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e['SIM_ROWS'] = '1'         # the engine's rows in their order (formview.c)
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_BOARD='0')
     go = lambda more: subprocess.run([SIM] + ks + more, capture_output=True, timeout=60, env=e).stderr.decode('latin-1')
     def frames(log):
@@ -55,6 +57,18 @@ def solve(ks, names):
         return 'no', [], said
     many = re.search(r'Solution 1 / (\d+)', said)
     out = []
+    if any(t == 'Solution 2' for *_, t in f0):          # (all of them on one page)
+        sols = {}
+        for f in first[:1]:
+            k = 1
+            for i, (_, x, y, t) in enumerate(f):
+                m = re.fullmatch(r'Solution (\d)', t)
+                if m: k = int(m[1])
+                if t in ROWS and i + 1 < len(f):
+                    v = f[i + 1][3]
+                    sols.setdefault(k, {})[ROWS[t]] = value(v) if value(v) is not None else v
+                if 'it diverges' in t: sols.setdefault(k, {})['T'] = 'none'
+        return 'ok', [sols[k] for k in sorted(sols)], said
     for k in range(int(many[1]) if many else 1):
         got = {}
         for f in frames(go(['RIGHT'] * k + ['DOWN'] * 7)) if k else first:

@@ -309,6 +309,15 @@ static char const *tool_name(int i, bool list)
 static char const *tool_say(int i) { return tool(i)->say; }
 static char const *tool_grey(int i) { return tool(i)->grey; }
 static bool tool_pic(int i, int x, int y, bool lit) { return qpic_draw(tool(i)->type, x, y, lit); }
+char const *xq_type_says(int type)
+{
+    for(int s = 0; s < 2; s++) {
+        topic_t const *of = s ? further : maths;
+        for(int g = 0; g < (int)(s ? sizeof further / sizeof *further : sizeof maths / sizeof *maths); g++)
+            for(int i = 0; i < of[g].n; i++) if(of[g].t[i].type == type && !of[g].t[i].label) return of[g].t[i].say;
+    }
+    return NULL;
+}
 static bool topic_what(int i, void (*behind)(void)) { return xq_what(-1, topic_name(i, false), topic_say(i), behind); }
 static bool tool_what(int i, void (*behind)(void)) { return xq_what(tool(i)->label ? -1 : tool(i)->type, tool_name(i, false), tool_say(i), behind); }
 static bool find_all(void) { qpic_free(); return find_in_subject(NULL); }

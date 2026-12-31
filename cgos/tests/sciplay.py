@@ -23,9 +23,10 @@ def plain(s):
     return s
 
 def sim(keys, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     if list(keys[:3]) == GCSE: e['SIM_BOARD'] = '2'
-    e.update(SIM_APP='os', SIM_TEXTLOG='1', **env)
+    e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_ROWS='1')      # (the rows in the engine's order; v210formalltest.py presses them as they are shown)
+    e.update(env)
     p = subprocess.run([SIM] + keys, capture_output=True, timeout=120, env=e, cwd=scratch.DIR)
     return p, p.stderr.decode('latin-1')
 
@@ -206,7 +207,7 @@ def play(name, values=(), grid=None, acc=0, subject=None, run=True, start=None, 
         elif m: a, _, b = m.group(2).partition(' = '); ans[a] = b.strip()
         else:
             m = re.match(r'TEXT 72 \d+ (.*)', l)
-            if m: err.append(m.group(1))
+            if m and m.group(1) != 't': err.append(m.group(1))      # (t alone: a row's letter)
             m = re.match(r'TEXT \d+ \d+ (\(-?\d[^ ]*\))$', l)
             if m: work.append(m.group(1))       # (the value before rounding, in grey, as drawn)
     play.png = p.stdout

@@ -5,6 +5,8 @@ opens on Show Working) then EXE. EXE on an empty Calculate line stays Casio's: i
     python3 tests/nov1fix1test.py [-v]
 Prints 'passed N of M'."""
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
+from formwork import with_work
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -26,7 +28,7 @@ def run(keys, vanilla=False, app='os'):
     if app: e['SIM_APP'] = app
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
-    return r.stderr.decode('latin-1')
+    return with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1'))
 
 def last(log):
     """the TEXT/MATH strings drawn after the last key, in order"""

@@ -1,4 +1,4 @@
 form: XS_FHYP
 ask: Solve sinh x = 3/4.
 keys: SHIFT CATALOG "sinh EXE XTT RPAR [=] FRAC 3 DOWN 4 RIGHT EXE NEXTTAB
-see: x= ln(2)
+see: x 0.693

@@ -93,6 +93,8 @@ char const *fp_text(int i) { return fv_text(now.f, row_of(i), now.answer); }
 bool fp_has(int i) { return fv_has(now.f, row_of(i), now.answer); }
 bool fp_gone(int i) { return fv_gone(now.f, row_of(i), now.answer); }
 double fp_num(int i, double none) { return fv_num(now.f, row_of(i), now.answer, none); }
+bool fp_pair(double *x, double *y) { return now.answer && fv_pair(x, y); }
+double fp_at(int i, double x, bool *ok) { return fv_at(now.f, row_of(i), x, ok); }
 int fp_pick(int i) { i = row_of(i); return i == FP_NONE ? 0 : i >= FP_IS(0) ? i - FP_IS(0) : now.f->picked(i); }
 void fp_row(double x, double y, int side, int i)
 {
@@ -133,6 +135,42 @@ void fp_push(fp_slope_t const *k, double x, double y, double turn, double r0, do
 //--- room for the labels ------------------------------------------------------------------
 
 static int spill;                       /* dots of the drawing outside its room */
+char const *fp_unit(int i) { i = row_of(i); char const *const u = i < FP_IS(0) ? now.f->unit(i) : NULL; return u ? u : ""; }
+
+//--- The normal distribution ---------------------------------------------------------------------------
+
+#define BELL_Z 3.2
+static double bell_y(fp_bell_t const *b, double z) { return b->y - b->h * exp(-z * z / 2); }
+double fp_bell_x(fp_bell_t const *b, double z) { return b->x + b->s * (z > BELL_Z ? BELL_Z : z < -BELL_Z ? -BELL_Z : z); }
+fp_bell_t fp_bell(fp_t const *p)
+{
+    double const h = p->h < p->w * 0.62 ? p->h : p->w * 0.62;
+    fp_bell_t const b = { p->w / 2, p->h / 2 + h / 2 - 2, h - 12, p->w / 2 / BELL_Z };
+    int const n = 26;
+    for(int i = 0; i < n; i++) {
+        double const z0 = BELL_Z * (2.0 * i / n - 1), z1 = BELL_Z * (2.0 * (i + 1) / n - 1);
+        fp_line(fp_bell_x(&b, z0), bell_y(&b, z0), fp_bell_x(&b, z1), bell_y(&b, z1), FP_NONE);
+    }
+    fp_line(0, b.y, p->w, b.y, FP_NONE);
+    return b;
+}
+void fp_shade(fp_bell_t const *b, double z0, double z1, int part)
+{
+    if(z1 < z0) { double const t = z0; z0 = z1; z1 = t; }
+    int const x0 = (int)ceil(fp_bell_x(b, z0)), x1 = (int)floor(fp_bell_x(b, z1));
+    for(int x = x0; x <= x1; x += 3) {
+        double const y = bell_y(b, (x - b->x) / b->s) + 2;
+        if(y < b->y - 1) fp_line(x, b->y, x, y, part);
+    }
+}
+double fp_phi(double z) { return 0.5 * erfc(-z / sqrt(2)); }
+double fp_z(double p)
+{
+    double a = -6, b = 6;
+    for(int i = 0; i < 40; i++) { double const m = (a + b) / 2; if(fp_phi(m) < p) a = m; else b = m; }
+    return a;
+}
+
 static void take(int x, int y)
 {
     if(x < pic.x0 - 2 || x > pic.x1 + 2 || y < pic.y0 - 2 || y > pic.y1 + 2) spill++;
@@ -215,7 +253,8 @@ static bool place(op_t *o, char const *t)
     wd_ink(pic.size, t, &k);
     int const w = k.x1 - k.x0 + 1, h = k.y1 - k.y0 + 1, x = (o->x0 + 8) >> 4, y = (o->y0 + 8) >> 4;
     int lx = x - w / 2, ly = y - h / 2;
-    bool ok = o->side == FP_IN && free_in(lx - 1, ly - 1, lx + w, ly + h);
+    bool ok = (o->side == FP_IN || o->side == FP_HERE) && free_in(lx - 1, ly - 1, lx + w, ly + h);
+    if(!ok && o->side == FP_HERE) return false;
     int const side = o->side == FP_IN ? FP_S : o->side;
     /* the nearest free place, a turn away from the side asked for as bad as 4 px further */
     for(int close = 0; !ok && close < 2; close++) for(int cost = 5; !ok && cost < 40; cost += 2) for(int turn = 0; !ok && turn < 8; turn++) {

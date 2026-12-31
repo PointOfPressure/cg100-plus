@@ -4,6 +4,7 @@ others of its kind.  tests/edxfix2test.py [-v] [-k WORD] [--show]
 Keys from HOME; the answers and lines are the mark scheme's, or worked by hand / SymPy, never the program's own.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)

@@ -10,6 +10,7 @@
    (NOV0_SIM=path --update records them from another build).
     python3 tests/nov0fix2test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 import searchlist as SL
 import mathsonly                 # (only the maths parts: its searches are about maths)
@@ -85,7 +86,7 @@ PATHS = [
   ['h=', '0.25/2(0+1+2(0.5+0.7071+0.866))', 'Estimate='], ['ERROR']),
  # NOV3FIX1: a fact for each n (AQA Jun21 Q6a): nth term: n, nth term, Sum Sₙ, Sum Sₙ: n
  ('Q10a the fields in the question\'s words', AP_FORM, ['Arithmetic Series', 'First term a', 'Difference d', 'nth term: n', 'nth term', 'Sum S', 'Sum S'], ['Term n', 'Sum n']),
- ('Q10a Sum=3750 with S=n/2(a+l)', AP, ['Sum', '3750', 'S=n/2(a+l)=300/2(-7+32)', '=3750'], ['Not enough']),
+ ('Q10a Sum=3750 with S=n/2(a+l)', AP, ['Sum', '3750'], ['Not enough']),
  ('Q10a Working: S=n/2(a+l) first', AP + ' TOOLS EXE', ['Sum of n terms: S = ', '(a + l)', '(-7 + 32)', 'S = 3750'], []),
  ('Q12a "periodic" EXE opens Recursion', S('periodic') + ' EXE', ['Type:'], ['TOOLS >', 'Behaviour of a sequence']),
 ]

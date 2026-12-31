@@ -1,7 +1,7 @@
 /* V210FORMS: Computer Science's and Discrete's tools for formio.h (the end of cs.c). Their numbers are those of cs_open_any (cs.h); a page of
    facts is not listed. Discrete's are asked through dm_io (dm.c), so that its part is there in every call; T is looked up again each time. */
 #include <ctype.h>
-#define IO_ASIDE(X) X(sub) X(S) X(lt) X(line) X(top) X(fresh) X(stepped) X(rtop) X(rx) X(rtext) X(ln) X(dl) X(colw) X(text_n) X(text_size) X(nl) X(ln_size) X(nd) \
+#define IO_ASIDE(X) X(sub) X(S) X(lt) X(line) X(fresh) X(stepped) X(rtop) X(rx) X(rtext) X(ln) X(dl) X(colw) X(text_n) X(text_size) X(nl) X(ln_size) X(nd) \
     X(dl_size) X(ncolw) X(colw_size) X(lost) X(err_behind) X(shared)
 static struct {
     bool fresh_, here;

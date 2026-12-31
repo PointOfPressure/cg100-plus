@@ -325,7 +325,7 @@ def decode(t):
     return b.decode('utf-8', 'replace')
 MORE = 10        # DOWNs after the answer: every row of it is read
 def play(keys, board, store='', vanilla=False, work=False):
-    env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     env.update(SIM_APP='os', SIM_BOARD=str(board), SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_ALLROWS='1', SIM_ROWS='1')      # (ALLROWS: DOWN stops at the rows a choice makes idle too: fill() counts them)
     if OS_IMG: env['CG100_OS'] = OS_IMG          # not set: the simulator's own path (an empty one stops it)
     if store: env['SIM_VARS'] = store
@@ -395,8 +395,9 @@ for n, q, i, kind, keys, b, st in jobs:
     if not any(WHY in t for t in s) and any(re.search(r'\?(?!:)', t) and not any(t in x for x in ask) for t in s): r = 'WRONG: ?'
     elif refused(s): r = 'says why' if any(WHY in t for t in s) else 'refused: ' + ' / '.join(t for t in s if t not in ask)[-90:]
     elif kind == 'kept' and any('stored)' in t for t in s):
+        all_, of = re.sub(r'\s', '', ''.join(ask)), lambda t: re.sub(r'\s', '', t) in all_ or any(len(l) > 2 - ('=' in l) and re.sub(r'\s', '', t).lower().startswith(re.sub(r'\s', '', l).lower()) for l, _ in SRC[n])       # (a letter is narrower than its number: the line of what was typed breaks elsewhere, or has one more of its rows)
         rest = [t for t in s if 'stored)' not in t]
-        r = 'shown' if all(t in ask or re.search(r'(?i)\b%s(?![a-z])|%s[x\ufffd]' % (L, L), t) for t in rest) else 'SHOWN, OTHER ANSWER %s' % [t for t in rest if t not in ask][:4]
+        r = 'shown' if all(of(t) or re.search(r'(?i)\b%s(?![a-z])|%s[x\ufffd]' % (L, L), t) for t in rest) else 'SHOWN, OTHER ANSWER %s' % [t for t in rest if not of(t)][:4]
     elif carried(s, L): r = 'carried'
     elif kind == 'none' and s == zero: r = 'WRONG: as 0'
     elif kind == 'kept' and s == ask: r = 'WRONG: silent'

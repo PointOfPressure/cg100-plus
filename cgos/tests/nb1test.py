@@ -9,6 +9,7 @@ its root form only as a\\/b/c with a < 100, b < 1000, c < 100 and two terms at m
 the rational term, in decreasing order; a x10 number is in brackets inside fractions and roots too; after the
 Syntax ERROR of a long x10 exponent the cursor is where the OS puts it; MINUS first in a x10 exponent is its sign.
 Reads what the simulator draws (SIM_TEXTLOG, SIM_MATHLOG). Prints 'passed N of M'."""
+import os; os.environ['SIM_ROWS'] = '1'      # the engine's rows in their order (formview.c)
 import os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)

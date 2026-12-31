@@ -297,7 +297,7 @@ check('normal approximation, p=1.2: Range ERROR', 'Range ERROR' in joined(r), jo
 
 #--- 7. AQA as it was --------------------------------------------------------------------------------------------------
 a, w = every(form('binomial hypothesis', '110', 'frac{1}{7}', 0, '5', '9'), 0)
-check('AQA: p in decimals, as before', 'p=0.142857' in a and '(1)÷(7)' not in a + w, a[:200])
+check('AQA: p in decimals, as before', 'p=0.142857' in a and '(1)÷(7)' not in (a + w).replace('n=110, p=(1)÷(7), Level', ''), a[:200])
 a, w = every(form('normal hypothesis', '175.4', '6.8', 2, '5', '52', '177.2', None), 0)
 check('AQA: no p-value, no critical region', 'p-value' not in a + w and 'CR:' not in a, a[:200])
 a, w = every(form('projectile', '35', 'atan(frac{3}{4})', None, None, None, None, None, None, None, None, None, None, None, None, 0), 0)

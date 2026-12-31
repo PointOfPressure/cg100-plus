@@ -12,6 +12,7 @@ HOME (SIM_APP=os, + on, Degree) with the novice's keys.
 - Search: "series" / "sum of this series" list the series forms, not sumseries() or seriesx().
 - VANILLA: none of it.
     python3 tests/nov4fix3test.py [-v]"""
+import os; os.environ["SIM_ROWS"] = "1"
 import os, subprocess, sys
 import searchlist as SL
 from concurrent.futures import ThreadPoolExecutor
@@ -85,7 +86,7 @@ Q10I = ARS + ' DOWN ALPHA FRAC ALPHA 6 PLUS ALPHA SQRT EXE 1 0 EXE 1 0 0 EXE DOW
 # (ii): back to Setup (on Execute), up to "nth term: n", 40, 4u2, EXE on to Execute
 Q10II = Q10I + ' BACK UP UP UP UP UP UP 4 0 EXE 4 ALPHA 1 2 EXE EXE EXE EXE EXE EXE'
 Q6A = ARS + ' DOWN DOWN DOWN DOWN DOWN DOWN 9 EXE 3 EXE 4 2 EXE 2 1 EXE EXE EXE EXE'
-Q6B = ARS + ' DOWN DOWN DOWN DOWN DOWN DOWN 9 EXE 3 EXE 4 2 EXE 2 1 EXE MINUS 1 8 EXE 3 FRAC 4 EXE EXE EXE'
+Q6B = ARS + ' DOWN DOWN DOWN DOWN DOWN DOWN 9 EXE 3 EXE 4 2 EXE 2 1 EXE MINUS 1 8 EXE 3 FRAC 4 EXE NEXTTAB'
 SIGMA = ARS + ' DOWN '          # on the Sigma term row
 TO_EXE = ' EXE EXE EXE EXE'      # from "Sum Sn: n" (after the sum's EXE) on to Execute, then Execute
 
@@ -129,18 +130,18 @@ def seen(prefix, n): return [t for k in range(n) for t in strings(G['%s_%d' % (p
 # --- the form
 check('the Sigma rows under First terms', not ordered(strings(G['open']), ['First terms', SIG + ' term', 'r from', 'r to', 'First term a']), strings(G['open'])[:8])
 d = ' '.join(t for k in range(0, 31, 2) for t in strings(G['desc_%d' % k]) if t not in ('=', '?'))
-check('Input Descriptions: the Sigma term', SIG + ' term: the term after the ' + SIG in d, d[:200])
-check('Input Descriptions: nth term takes 4u2', 'nth term: a number, or like' in d and '4u2 (4 ' in d and 'the 2nd term)' in d, d[-400:])
+check('Input Descriptions: the Sigma term', 'Term after the ' + SIG + ' As it is printed: 3r+2' in d, d[:200])
+check('Input Descriptions: nth term takes 4u2', 'Value of that term u' + SUBN + ' The nth term' in d, d[-400:])
 check('nth term row shows 4u' + sub(2), has(G['u_row'], '4u' + sub(2)), strings(G['u_row'])[-8:])
-check('n in the Sigma term: the rows say n from, n to', has(G['n_ctr'], 'n from', 'n to') and none_of(G['n_ctr'], 'r from'), strings(G['n_ctr'])[:8])
+check('n in the Sigma term: its rows name no counter, so any letter will do', has(G['n_ctr'], SIG + ' starts at', SIG + ' ends at', '2N-1'), strings(G['n_ctr'])[:8])
 # --- Q10b(i)
 w = work(G['q10i_w'])
 check('Q10b(i) Working: the mark scheme lines in order', not ordered(w, I_LINES), w)
-check('Q10b(i) ends at 55b+c=85, then the missing fact', not ordered(w, ['55b+c=85', 'To find b and c:', 'fill in nth term: n', 'and nth term']), w)
+check('Q10b(i) ends at 55b+c=85, then the missing fact', not ordered(w, ['55b+c=85', 'To find b and c, fill in', 'Which term, how many', 'Value of that term']), w)
 check('Q10b(i) no b, c values', not any(l.startswith('b=') for l in w), w)
 fr = [t for k in range(7) for t in strings(G['q10i_%d' % k] if k else G['q10i'])]
 check('Q10b(i) result frames: every line', not ordered(fr, I_LINES), fr)
-check('Q10b(i) opens on the first line', strings(G['q10i'])[1:2] == ['a=10b+c, d=b'], strings(G['q10i'])[:3])
+check('Q10b(i) opens on what it gives so far, and what is needed', strings(G['q10i'])[1:6] == ['55b+c=85', 'To find b and c, fill in', 'Which term, how many', 'Value of that term', 'Show Working'], strings(G['q10i'])[:6])
 check('Q10b(i) nothing past the right edge', not any(too_wide(G['q10i_%d' % k] if k else G['q10i']) for k in range(7)), too_wide(G['q10i']))
 # --- Q10b(ii)
 check('Q10b(ii) opens on b=3/2, c=5/2', strings(G['q10ii_0'])[1:2] == [BC], strings(G['q10ii_0'])[:3])
@@ -152,7 +153,7 @@ check('Q10b(ii) result frames: b, c then every line', not ordered(fr, [BC] + I_L
 check('Q10b(ii) nothing past the right edge', not any(too_wide(G['q10ii_%d' % k]) for k in range(9)), [too_wide(G['q10ii_%d' % k]) for k in range(9)])
 check('Q10b(ii) never sumseries 5005B+91C', none_of(G['q10ii_0'], '5005'))
 # --- other Sigma cases
-check('numbers only: the sum worked out first, 670', strings(G['num'])[1:2] == ['S=(20)' + FR + '(2)(10+57)'] and has(G['num'], '=670'), strings(G['num'])[:4])
+check('numbers only: the sum worked out first, 670', strings(G['num'])[1:4] == ['Sum of the first n', 'S' + SUBN, '(20)' + FR + '(2)(10+57)'] and has(G['num'], '=670'), strings(G['num'])[:4])
 check('numbers only [W]: a=5, d=3, n=20', not ordered(work(G['num_w']), ['a=5, d=3', 'n=20', 'S=(20)' + FR + '(2)(10+57)', '=670']), work(G['num_w']))
 check('numbers only, a sum that does not fit: says so', has(G['num_bad'], 'No Solution'), strings(G['num_bad'])[-4:])
 check('n as the counter (2n-1, to 5): a=1, d=2, n=5, 25', not ordered(work(G['n_ctr_w']), ['a=1, d=2', 'n=5', '=25']), work(G['n_ctr_w']))
@@ -166,7 +167,7 @@ check('4u2 without a Sigma: a=14/13, d=6/65', not ordered(w, ['u' + sub(40) + '=
 check('Q6a: a=7, d=-1/2', has(G['q6a'], 'First term a=7', 'Difference d=' + NEG + '(1)' + FR + '(2)'), strings(G['q6a'])[:4])
 check('Q6a Working as nov3', not ordered(work(G['q6a_w']), ['u' + sub(9) + '=a+8d=3', 'S' + sub(21) + '=(21)' + FR + '(2)(2a+20d)=42', 'a+10d=2', '2d=' + NEG + '1', 'd=' + NEG + '(1)' + FR + '(2)', 'a=7']), work(G['q6a_w']))
 s = strings(G['q6b'])
-check('Q6b opens on n=41, then its Sn, Tn lines', s[1:2] == ['n=41'] and len(s) > 2 and s[2].startswith('S' + SUBN + '=(n)'), s[:4])
+check('Q6b opens on n=41 alone', s[1:5] == ['Which term, how many', 'n', '41', 'Show Working'], s[:4])
 check('Q6b the a and d lines after (scrolled)', not ordered([t for k in range(7) for t in strings(G['q6b_%d' % k] if k else G['q6b'])], ['n=41', 'S' + SUBN + '=T' + SUBN + ': n=0 or n=41', 'n=0 rejected', '(no terms)', 'u' + sub(9) + '=a+8d=3']))
 check('Q6b Working: n=0 rejected on two rows', not ordered(work(G['q6b_w']), ['n=0 or n=41', 'n=0 rejected', '(no terms)', 'n=41']), work(G['q6b_w']))
 check('Q6b nothing past the right edge', not any(too_wide(G['q6b_%d' % k] if k else G['q6b']) for k in range(7)), [too_wide(G['q6b_%d' % k] if k else G['q6b']) for k in range(7)])

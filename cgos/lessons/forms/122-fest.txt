@@ -3,4 +3,4 @@ ask: The regression line is y = 2x + 3, with
 ask: r² = 0.9, for x from 0 to 10.
 ask: Estimate y at x = 5. Is it reliable?
 keys: [y=2x+3] EXE 0.9 EXE EXE 5 EXE 0 EXE 10 EXE NEXTTAB
-see: x=5: 13
+see: x=5 13

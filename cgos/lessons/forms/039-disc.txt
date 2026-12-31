@@ -2,4 +2,4 @@ form: XS_DISC
 ask: x² - 6x + k = 0 has equal roots.
 ask: Find k.
 keys: [x²-6x+k=0] EXE EXE DOWN OK NEXTTAB
-see: k= 9
+see: k 9

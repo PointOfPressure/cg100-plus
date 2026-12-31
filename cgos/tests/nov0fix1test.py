@@ -5,7 +5,9 @@ checks the text drawn (SIM_TEXTLOG, SIM_MATHLOG, SIM_FIELDLOG, the Working): eve
 'want' is there and nothing in 'never' is. + off (SIM_VANILLA=1) and Casio's own Calculate line
 and Equation > Solver keep Casio's bracket behaviour.
     python3 tests/nov0fix1test.py [-v]"""
+from formwork import with_work
 import os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +22,7 @@ def run(keys, vanilla=False, since=1):
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_DEG'): env.pop(k, None)
     if vanilla: env['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=env, capture_output=True, timeout=120)
-    err = r.stderr.decode('latin-1').splitlines()
+    err = with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=env, capture_output=True, timeout=240).stderr.decode('latin-1')).splitlines()
     ks = [i for i, l in enumerate(err) if l.startswith('KEY ')]
     first = ks[-since] if len(ks) >= since else 0
     seen = []
@@ -48,7 +50,7 @@ DOWN8 = ' DOWN' * 8
 CASES = [
  # (id, keys, want, never, vanilla, since)
  # 1. Q5 sin²x = 1: the wrong answer
- ('Q5 novice SIN x² x', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1 EXE EXE EXE EXE EXE', ['x=', '90', '270', 'Every root in 0≤x≤360'], ['No Solution', 'ERROR'], 0, 1),
+ ('Q5 novice SIN x² x', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1 EXE EXE EXE EXE EXE', ['x=', '90', '270', 'Show Working'], ['No Solution', 'ERROR'], 0, 1),
  ('Q5 field drawn sin²(x)=1', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1 EXE', ['sin²(x)=1'], [], 0, 1),
  ('Q5 typing shows sin²x', TRIG + ' SIN SQUARE XTT SHIFT LPAR 1', ['sin²x=1'], [], 0, 1),
  ('Q5 cos²x=1/4', TRIG + ' COS SQUARE XTT SHIFT LPAR 1 FRAC 4 EXE EXE EXE EXE EXE', ['60', '120', '240', '300'], ['No Solution'], 0, 1),
@@ -80,9 +82,9 @@ CASES = [
  ('cot in Calculate', '1 SHIFT CATALOG SQRT 9 DIV EXE 4 5 EXE', ['cot(45 | 1'], ['ERROR'], 0, 1),
  # 5. Q14a the equation as printed in Sign Change, Newton-Raphson, signchange()
  ('Q14a novice', D7 + ' 1 XTT POW 3 RIGHT SHIFT LPAR EXP 6 MINUS 2 XTT RIGHT EXE 0 EXE 4 EXE EXE',
-  ['f(x)= | x³-e^(-2x+6)', 'f(0)=-403.4287935', 'f(4)=63.86466472', 'Sign change and f continuous,', 'so a root lies in 0<x<4'], ['ERROR', 'no value'], 0, 1),
+  ['f(x) | x³-e^(-2x+6)', 'f(0)=-403.4287935', 'f(4)=63.86466472', 'Sign change and f continuous,', 'so a root lies in 0<x<4'], ['ERROR', 'no value'], 0, 1),
  ('Q14a Newton-Raphson L=R', D7 + ' 2 XTT POW 3 RIGHT SHIFT LPAR EXP 6 MINUS 2 XTT RIGHT EXE EXE DOWN EXE 2 EXE EXE EXE',     # NOV1FIX2: Start as x1 picked first
-  ['f(x)= | x³-e^(-2x+6)', '1.977357764'], ['ERROR'], 0, 1),
+  ['f(x) | x³-e^(-2x+6)', '1.977357764'], ['ERROR'], 0, 1),
  # NOV1FIX1: "sign" opens Equation > Sign Change since NOV0FIX2 (signchange() is not listed): the same printed equation there
  ('Q14a Sign Change: x³=e^(6-2x) as printed', '1 SHIFT CATALOG MUL COS COMMA 8 EXE XTT POW 3 RIGHT SHIFT LPAR EXP 6 MINUS 2 XTT RIGHT EXE 0 EXE 4 EXE EXE',
   ['x³-e^(-2x+6)', 'f(0)=-403.4287935', 'a root lies in 0<x<4'], ['ERROR', 'no value'], 0, 1),

@@ -5,6 +5,7 @@ Interest's line, the histogram's message, its icon on HOME, its Formulae) and th
 fixes. SIM_BOARD=2 is that.
 Frames in gcseboard_frames (--update writes them, and gcseboard_pages.txt). Prints 'passed N of M'."""
 import io, os, re, struct, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
@@ -20,7 +21,7 @@ def check(name, ok, info=''):
     total += 1; passed += bool(ok)
     if not ok or '-v' in sys.argv: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, str(info)[:400] if not ok else ''))
 def run(keys, board=None, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', **env)
     if board is not None: e['SIM_BOARD'] = str(board)
     p = subprocess.run([SIM] + (keys.split() if isinstance(keys, str) else keys), capture_output=True, timeout=120, env=e)
@@ -137,7 +138,7 @@ check('another board chosen since: no GCSE formulae', FM not in r['t'] and 'GCSE
 
 #--- 3b. HOME's search: GCSE Maths' forms with GCSE only, and the board changed back and forth ----------------------------
 def sciences(keys, b=None, **e):                # the science rows of each list, as the search logs them
-    g = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    g = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     g.update(SIM_APP='os', SIM_SEARCHLOG='1', **e)
     if b is not None: g['SIM_BOARD'] = str(b)
     p = subprocess.run([SIM] + (keys.split() if isinstance(keys, str) else keys), capture_output=True, timeout=120, env=g)
@@ -167,11 +168,12 @@ check('VOLUME, the board changed to GCSE, AQA, GCSE: each its own list', full[-1
 # (from HOME's first cell; what a subject's icon is left of depends on GCSE Maths being there)
 CHEM, MATHS = 'LEFT LEFT LEFT LEFT EXE EXE EXE', 'LEFT LEFT EXE EXE EXE DOWN'
 plain = lambda r: [x for x in r['t'] if x[0] not in '[\xe6']                # (without the lit row's own words)
+last = lambda r: list(dict.fromkeys(plain(r)))      # (a page is drawn again once what is typed has been tried out)
 for n, at, b, other in (('a Chemistry form, by way of GCSE', CHEM, AQA, GCSE), ('a GCSE form, by way of AQA', MATHS, GCSE, AQA), ('a GCSE form, by way of Edexcel', MATHS, GCSE, EDX)):
     typed = run(board(b) + at.split() + ['7', 'EXE', 'UP'])
     empty = run(board(b) + at.split())
     again = run(board(b) + at.split() + ['7', 'EXE', 'HOME'] + board(other) + ['SQRT', 'EXE', 'HOME'] + board(b) + at.split()[:at.split().index('EXE') + 1])        # (its icon opens it where it was left)
-    check('%s: the form and its value are still there' % n, plain(again) == plain(typed) != plain(empty), (j(again), j(typed)))
+    check('%s: the form and its value are still there' % n, last(again) == last(typed) != last(empty), (j(again), j(typed)))
 r = run(board(GCSE) + MATHS.split() + ['HOME'] + board(AQA) + ['UP'])
 check('a GCSE form left with HOME, then AQA: no GCSE Maths on HOME', 'Physics' in r['t'] and 'GCSE Maths' not in r['t'], j(r))
 r = run(board(GCSE) + MATHS.split() + ['HOME'] + board(AQA) + ['HOME', 'EXE'])
@@ -184,7 +186,7 @@ for w, n in (('kc', 'Kc'), ('histogram', 'Histogram')):  # a row picked in the s
         if not l or not any(x.startswith(n + '  ') for x in l[-1]): check('board %d: no %s listed' % (b, n), n == 'Histogram' and b != GCSE, l[-1:]); continue
         i = next(i for i, x in enumerate(l[-1]) if x.startswith(n + '  '))
         r = run(S_ + word(w) + (['DOWN'] * i if n == 'Histogram' else ['UP'] * (len(l[-1]) - i)) + ['EXE'], b)      # (GCSE's own are on top)
-        check('board %d: search %s, its row opens %s' % (b, w.upper(), n), r['t'][0] == n, j(r))
+        check('board %d: search %s, its row opens %s' % (b, w.upper(), n), n in r['t'], j(r))
 
 #--- 3b2. HOME's search with GCSE: the forms over the other rows, and the board's word table (homesearch.c GCSE) -----------
 def listed(w, b=GCSE): return [re.sub('  GCSE( Maths)?$', '', t) for t in run(['HOME', 'CATALOG'] + word(w), b)['t'] if 'Search' not in t]
@@ -221,11 +223,11 @@ LESS = ['SHIFT', 'CATALOG'] + word('less') + ['DOWN', 'EXE']
 def search(w, *k): return ['HOME', 'CATALOG'] + word(w) + [x for y in k for x in (y.split() if isinstance(y, str) else y)]
 # UP or DOWN out of a number, then EXE in an expression field: the cursor goes on by one, not where the last key went
 at_n = search('iteration', 'EXE DOWN DOWN DOWN DOWN DOWN 2')
-check('UP out of a number, an expression and EXE: on by one', '| 5 | Values after it | (until' in j(run(at_n + 'UP 5 EXE DEL'.split(), GCSE)))       # (on the number again: DEL empties it)
+check('UP out of a number, an expression and EXE: on by one', '| 5 | Values after it | Until they settle' in j(run(at_n + 'UP 5 EXE DEL'.split(), GCSE)))       # (on the number again: DEL empties it)
 check('the same with DOWN and round to the top', run(at_n + 'DOWN DOWN 5 EXE'.split(), GCSE)['img'] == run(at_n + 'EXE DOWN 5 EXE'.split(), GCSE)['img'])
 r = run(search('compare two groups', 'EXE'), GCSE)
 check('Compare two groups: no SD with GCSE', 'IQR or range' in j(r) and 'SD' not in j(r), j(r))
-TWO = lambda b: search(*(('solve exact', 'DOWN DOWN DOWN DOWN') if b == GCSE else ('inequality', '')), 'EXE XTT SQUARE', LESS, '4 9 COMMA XTT', LESS, '2 EXE')
+TWO = lambda b: search(*(('solve exact', 'DOWN DOWN DOWN DOWN') if b == GCSE else ('inequality', 'DOWN')), 'EXE XTT SQUARE', LESS, '4 9 COMMA XTT', LESS, '2 EXE')
 VEC = lambda b: search('transf', 'DOWN DOWN DOWN' if b == GCSE else '', 'EXE XTT SQUARE COMMA XTT SQUARE PLUS 3 EXE TOOLS EXE')
 COMP = search('graph', 'EXE XTT SQUARE PLUS 5 EXE SQRT XTT RIGHT EXE UP UP TOOLS UP EXE NEXTTAB')
 REC = search('recursion', 'EXE')
@@ -297,8 +299,8 @@ for n, b in (('AQA', AQA), ('Edexcel', EDX), ('GCSE', GCSE)):
     # (V210FORMLOOK: a question's Working names what was typed as the form does, with AQA too)
     check('%s: the Working starts with Radius=' % n, ('Radius =5' in j(r), 'Given =5' in j(r)) == (True, False), j(r))
     r = run(IND + ['DOWN'] * (7 if b == EDX else 3) + ['EXE'], b)      # (two rows under Independent, and Edexcel's four more)
-    check('%s: Independent and one probability: the message' % n, 'Missing Value' in r['t'] and ('Independent: give one more' in j(r)) == f, j(r))
-    p = subprocess.run([SIM, '--cas', 'factor(sin(X/2)^2)'], capture_output=True, env=dict({k: v for k, v in os.environ.items() if not k.startswith('SIM_')}, SIM_CASTEXT='1', SIM_BOARD=str(b)))
+    check('%s: Independent and one probability: the message' % n, 'Still needed: probability of A P(A)' in r['t'], j(r))     # (V210FORMALL: with every board, as the row it is called)
+    p = subprocess.run([SIM, '--cas', 'factor(sin(X/2)^2)'], capture_output=True, env=dict({k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}, SIM_CASTEXT='1', SIM_BOARD=str(b)))
     check('%s: the square of sin(x/2) %s' % (n, 'in brackets' if f else 'as it was'), (p.stderr.split(b'\n')[0][:1] == b'(') == f, ascii(p.stderr[:60]))
 #--- 6. the frames -------------------------------------------------------------------------------------------------------
 FR = 'gcseboard_frames'

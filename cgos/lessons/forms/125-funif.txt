@@ -2,5 +2,5 @@ form: XS_FUNIF
 ask: X is uniform from 2 to 10.
 ask: Find its mean and P(4 < X < 7).
 keys: DOWN 2 EXE 10 EXE 4 EXE 7 EXE NEXTTAB
-see: E(X)= 6
-see: P=0.375
+see: E(X) 6
+see: P 0.375

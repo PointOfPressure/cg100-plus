@@ -2,4 +2,4 @@ form: XS_FSYS
 ask: dx/dt = y and dy/dt = x.
 ask: At t = 0 x = 2 and y = 0. Find x and y.
 keys: 'y EXE XTT EXE 2 EXE 0 EXE NEXTTAB
-see: x= e^(t)+e^(-t)
+see: Particular x e^(t)+e^(-t)

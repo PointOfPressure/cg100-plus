@@ -8,6 +8,7 @@ PNGs in tests/tpl1_frames/), the text drawn (SIM_TEXTLOG) for the labelled
 rows, and behaviours (FORMAT twice, BACK, extras off = Casio's three types).
     python3 tests/tpl1test.py [-v] [--update]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -89,12 +90,12 @@ SCREENS = [
 TEXTS = {
     'trig setup, Radian (0 to 2pi)': ['Trig Equation', 'Eq:', 'From=', 'To=', 'rad', 'Show it is:'],       # V210FIND: Solve a Question's form, the one there is now
     'trig input descriptions': ['Eq: the equation, in x or', 'From, To: the range the'],
-    'trig result sin2x=cos x': ['Every root in 0'],
+    'trig result sin2x=cos x': ['Show Working'],
     'trig rejected 0 and 360, Working': ['Rejected: \\x90 = 0, 360', 'A denominator is 0 there: sin(\\x90)=0'],
     'trig tools': ['Input Descriptions'],
     'trig result tools': ['Show Working'],
     'trig working': ['Working: Trig Equation'],
-    'trig missing equation': ['Fill in Eq:'],
+    'trig missing equation': ['Type what the question gives'],
     'simultaneous line and circle': ['Solution 1', 'Solution 2'],
     'circle popup': ['Through 3 Points', 'From its Equation'],
     'circle 3 points result': ['Centre=', 'Radius='],
@@ -136,7 +137,7 @@ for (name, keys, deg), (h, ppm, log) in zip(SCREENS, res):
     for t in TEXTS.get(name, []):
         check('text: %s: "%s"' % (name, t), t in Said(log))
     # no programmer notation on any of these screens: [ ] { } or a command's name
-    shown = '\n'.join(l for l in log.splitlines() if not l.startswith('SIM'))
+    shown = '\n'.join(l for l in log.splitlines() if not l.startswith(('SIM', 'WORK ')))        # (WORK: the engine's line, not drawn)
     check('no [ ] { } or command name: ' + name, not any(c in no_grid(shown) for c in '[]{}') and 'trigsolve' not in shown and 'circle3' not in shown and 'signchange' not in shown)
 
 # behaviours

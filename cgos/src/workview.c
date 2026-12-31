@@ -458,7 +458,7 @@ static void as_read(expr_t *e)
                 m2_delete_range(e, i, i + 4);
                 continue;
             }
-            else if(it.code == 'd' && (!i || !letter(at(e, i - 1)))) {
+            else if(it.code == 'd' && (!i || !letter(at(e, i - 1)) || (at(e, i + 1) == 0xE5C2 && (i < 2 || !letter(at(e, i - 2)))))) {       /* (m d²x/dt² too) */
                 int const n = typed_rate(e, i, &top);
                 if(!n) continue;
                 expr_t *a = m2_copy_range(e, i, top), *b = m2_copy_range(e, top + 1, i + n);
@@ -767,6 +767,67 @@ static void once(expr_t *e)
     for(int i = 0; i < k; i++) if(at(e, i) != at(e, k + 2 + i)) return;
     if(at(e, 2 * k + 2) == ' ' || at(e, 2 * k + 2) == '=') m2_delete_range(e, 0, k + 2);
 }
+/* V210FORMALL: (52 - 50) ÷ 4 is a fraction with a bar, as anyone writes it. What ÷ takes on each side is its bracket or the run of letters, numbers and
+   powers that touches it; a word, a unit, or a sum of two ÷ stays as it is */
+static bool in_run(expr_t const *e, int i)
+{
+    int const c = at(e, i), k = e->it[i].kind;
+    if(e->it[i].up) return false;
+    if(k != IT_CHAR) return k == IT_POW || k == IT_SQRT || k == IT_NROOT || k == IT_ABS || k == IT_FRAC || k == IT_NOTE;
+    return (c >= '0' && c <= '9') || c == '.' || letter(c) || c == 0x86 || c == 0x90 || c == 0xD0 || (c >= 0xE5C0 && c <= 0xE5C9) || (c >= 0xE5D0 && c <= 0xE5D9) || (c >= 0xE640 && c < 0xE65A);
+}
+static void over(expr_t *e)
+{
+    for(int i = 1; i + 1 < e->n; i++) {
+        bool const flat = at(e, i) == '/';                  /* h/2 (first + last + ...), 0.25/2(0+1+...): only the number is under it */
+        if((at(e, i) != 0xB9 && !flat) || e->it[i].up) continue;
+        int a = i, b = i + 1, deep = 0;
+        if(flat) {
+            while(b < e->n && at(e, b) >= '0' && at(e, b) <= '9') b++;
+            if(b == i + 1 || !(at(e, b) == '(' || (at(e, b) == ' ' && at(e, b + 1) == '(')) || !in_run(e, i - 1)) continue;
+            b = i + 1;
+        }
+        while(a > 0 && at(e, a - 1) == ' ') a--;
+        while(b < e->n && at(e, b) == ' ') b++;
+        int const a1 = a, b0 = b;
+        for(bool on = true; on && a > 0; ) {
+            if(at(e, a - 1) == ')') {
+                int k = a - 1;
+                for(deep = 0; k >= 0; k--) { deep += (at(e, k) == ')') - m2_opens(at(e, k)); if(!deep) break; }
+                if(k < 0) break;
+                a = k;
+            }
+            else if(in_run(e, a - 1)) a--;
+            else on = false;
+        }
+        if(b < e->n && (at(e, b) == '-' || at(e, b) == 0x87)) b++;
+        for(bool on = true; on && b < e->n; ) {
+            if(flat && !(at(e, b) >= '0' && at(e, b) <= '9')) break;
+            if(m2_opens(at(e, b))) {
+                int k = b;
+                for(deep = 0; k < e->n; k++) { deep += m2_opens(at(e, k)) - (at(e, k) == ')'); if(!deep) break; }
+                if(k >= e->n) break;
+                b = k + 1;
+            }
+            else if(in_run(e, b)) b++;
+            else on = false;
+        }
+        int const before = a ? at(e, a - 1) : 0, after = b < e->n ? at(e, b) : 0;
+        if(a == a1 || b == b0 || before == 0xB9 || after == 0xB9 || (after == ' ' && at(e, b + 1) == 0xB9)) continue;
+        if(before == ' ' && a > 1 && ((at(e, a - 2) >= '0' && at(e, a - 2) <= '9') || e->it[a - 2].kind != IT_CHAR || at(e, a - 2) == ')')) continue;     /* 45 m ÷ 3 */
+        if(before == ' ' && a > 1 && at(e, a - 2) == 0xB9) continue;
+        expr_t *n = m2_copy_range(e, a, a1), *d = m2_copy_range(e, b0, b);
+        if(n && d) {
+            cursor_t c = { e, b };
+            bare(n); bare(d);
+            put_frac(&c, n, d);
+            m2_delete_range(e, a, b);
+            i = a;
+        }
+        if(n) m2_free(n);
+        if(d) m2_free(d);
+    }
+}
 static void ready_(expr_t *e)
 {
     if(!e->lab) { once(e); bracket_ends(e); }
@@ -787,6 +848,7 @@ static void ready_(expr_t *e)
                 if(c >= '0' && c <= '9' && (a == ' ' || (i && name->it[i - 1].up)) && (b == ' ' || b == ':' || (b >= '0' && b <= '9')) && (!i || name->it[i - 1].up)) name->it[i].up = 1;
             }
             no_brackets(rest);
+            over(rest);
             as_read(name); tidy(rest); bool const said = mark_words(rest); as_read(rest); no_spaces(rest, !said); word_space(rest);
             m2_delete_range(e, 0, was);
             cursor_t c = { e, 0 };
@@ -800,6 +862,7 @@ static void ready_(expr_t *e)
     else {
         int const k = e->step & 0x3f;
         if(k == WK_NOTE || k == WK_ANS) mark_words(e);
+        if(!wv_flat) over(e);
         tidy(e); as_read(e);
         if(k == WK_LET && e->n && e->it[0].kind == IT_GRID) { for(int i = 0; i < (e->it[0].code >> 8) * (e->it[0].code & 255); i++) no_spaces(m2_grid_cell(&e->it[0], i), true); }
         else { no_spaces(e, k == WK_LINE); word_space(e); }
@@ -1819,8 +1882,9 @@ static void wipe(int y0, int y1) { if(y0 < READ_TOP - 1) y0 = READ_TOP - 1; if(y
 static int tall(int a, int b) { int h = 0; while(a < b) h += high(a++); return h; }
 static bool by_moving(int last, bool cut, int *from, int *to, int *also)
 {
+    if(was_top < 0) return false;
     int const t = v.top, up = t > was_top, d = up ? tall(was_top, t) : tall(t, was_top), a = READ_TOP - 1, y = read_y(&v.pg, t);
-    if(was_top < 0 || t == was_top || v.lit || v.maxx || BAR_ON(bar_sees)) return false;
+    if(t == was_top || v.lit || v.maxx || BAR_ON(bar_sees)) return false;
     /* (a table's edge and the answer's shade reach into the line beside them) */
     int const edge = up ? t : was_top;
     if(d > 120 || v.L[edge].kind == LN_ANS || v.L[edge - 1].kind == LN_LET || v.L[edge - 1].kind == LN_ANS || has_rule(edge - 1)) return false;

@@ -9,6 +9,8 @@
 4. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from formwork import with_work
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import plain
 import searchlist as SL
 from qnames import full
@@ -36,7 +38,7 @@ def run(keys, vanilla=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
-    for part in re.split(r'\n(?=KEY )', p.stderr.decode('latin-1')):
+    for part in re.split(r'\n(?=KEY )', with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=240, env=e).stderr.decode('latin-1'))):
         segs.append([(int(m.group(1)), int(m.group(2)), decode(m.group(3))) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', part, re.M)])
     return p.returncode, segs
 passed = total = 0
@@ -93,7 +95,7 @@ Q = [
      ["Max area=32", "Negative, so this is a maximum"]),
     ("Jun18 Q14d sin(A-B) from sin(A+B)",
      '0 MUL SIN 9 3 DOT DIV SIN XTT DIV EXE SIN ALPHA XTT MINUS ALPHA FRAC RPAR EXE SIN ALPHA XTT RPAR COS ALPHA FRAC RPAR MINUS COS ALPHA XTT RPAR SIN ALPHA FRAC RPAR EXE EXE',
-     ["Put -B for B:", "cos(-B) = cos B, sin(-B) = -sin B", "As required"]),
+     ["Put -b for b:", "cos(-b)=cos b, sin(-b)=-sin b", "As required"]),
     ("Jun18 Q15 first principles, a stationary point",
      '0 COMMA 6 XTT POW COS SQUARE 8 DIV DOT 9 EXP DOT DIV SIN SQUARE DOT RPAR COS 8 SQUARE DOT XTT FRAC DOWN EXE XTT POW 3 RIGHT MINUS 4 8 XTT EXE MINUS 4 EXE EXE',
      ["h²-12h", "A is stationary", "so A is a stationary point"]),
@@ -252,7 +254,7 @@ WORDS = [
 ]
 rows = lambda d: [t for x, y, t in sorted(d, key=lambda r: r[1]) if x in SL.XS and y >= SL.Y0]
 jobs = {}
-for n, k, w in Q: jobs[n] = (k + ' DOWN' * 60, False)
+for n, k, w in Q: jobs[n] = (k + ' UP EXE' + ' DOWN' * 60, False)      # (the answer, then Show Working, its last row)
 for q, r in WORDS:
     jobs['HOME ' + q] = ('SHIFT CATALOG ' + WORD(q), False)
     jobs['Question ' + q] = ('0 ' + WORD(q), False)

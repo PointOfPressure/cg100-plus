@@ -8,6 +8,7 @@ Further Pure, Statistics and Mechanics options) from HOME, as a student with the
 3. + off (SIM_VANILLA=1): none of it.
 Prints 'passed N of M'."""
 import os, re, subprocess, sys
+from formwork import with_work
 import searchlist as SL
 from qnames import full
 from concurrent.futures import ThreadPoolExecutor
@@ -38,7 +39,7 @@ def run(keys, vanilla=False):
     if vanilla: e['SIM_VANILLA'] = '1'
     p = subprocess.run([SIM] + keys.split(), capture_output=True, timeout=240, env=e)
     segs = []
-    for part in re.split(r'\n(?=KEY )', p.stderr.decode('latin-1')):
+    for part in re.split(r'\n(?=KEY )', with_work(p.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, capture_output=True, timeout=240, env=e).stderr.decode('latin-1'))):
         segs.append([(int(m.group(1)), int(m.group(2)), decode(m.group(3))) for m in re.finditer(r'^(?:TEXT|MATH|FIELD) (-?\d+) (-?\d+) (.*)$', part, re.M)])
     return p.returncode, segs
 passed = total = 0
@@ -92,7 +93,7 @@ Q = [
      ["x ≡ 23 (mod 105)"]),
     ('pow', '0 EXP SQUARE 6 7 XTT DIV EXE 7 EXE 1 0 0 EXE 1 3 EXE EXE',
      ["Remainder 9", "Order 12", "Residues: 1, 3, 4, 9, 10, 12"]),
-    ('base', '0 8 1 7 FRAC SQUARE 6 DOT FRAC XTT MUL SQUARE EXE 1 0 1 1 EXE 2 EXE 1 0 EXE DOWN EXE EXE',
+    ('base', '0 8 1 7 FRAC SQUARE 6 DOT FRAC XTT MUL SQUARE EXE 1 0 1 1 EXE 2 EXE 1 0 EXE DOWN EXE',
      ["11 in base 10"]),
     ('div', '0 7 COS MUL MUL COS 8 COMMA DOT POW COS COMMA COS DIV EXE 5 3 ALPHA XTT 7 2 EXE 9 EXE EXE',
      ["a=1: 53172"]),
@@ -110,7 +111,7 @@ Q = [
      ["Derivative=81x²e^(3x)+216xe^(3x)+108e^(3x)"]),
     ('tan', '0 3 SQUARE COS SQUARE 6 MUL DIV 6 XTT MUL MUL EXE 3 SIN XTT RPAR PLUS 4 COS XTT RPAR SHIFT LPAR 2 EXE 0 EXE 3 6 0 EXE EXE',
      ["x = 103.2917192°", "x = 330.4480761°"]),
-    ('tint', '0 3 SQUARE COS SQUARE 6 MUL DIV 6 XTT MUL MUL EXE FRAC 1 DOWN 3 PLUS 5 SIN XTT RPAR RIGHT EXE EXE EXE EXE EXE',
+    ('tint', '0 3 SQUARE COS SQUARE 6 MUL DIV 6 XTT MUL MUL EXE FRAC 1 DOWN 3 PLUS 5 SIN XTT RPAR RIGHT EXE EXE EXE EXE',
      ["Integral=(ln(((3tan((x)÷(2))+1))÷((tan((x)÷(2))+3))))÷(4)+c"]),
     ('dsb', '0 MUL 1 FRAC MUL DIV COS DIV 1 DIV COS 9 8 DOT POW COS EXP EXP SQUARE 6 SQUARE 8 DIV COS XTT RPAR EXE XTT SQUARE EXE MINUS 4 XTT EXE 6 EXE 0 EXE EXE XTT SHIFT LPAR EXP ALPHA DIV EXE EXE EXE EXE EXE EXE EXE',
      ["y=ax³+bx²"]),
@@ -132,7 +133,7 @@ Q = [
      ["(x²)÷(36)+(y²)÷(27) = 1"]),
     ('crz2', '0 2 SQUARE SQRT DIV 9 6 DOT 4 6 9 POW 1 SQRT DIV EXE 2 COMMA ALPHA XTT COMMA 3 EXE 4 COMMA 6 COMMA ALPHA FRAC EXE 0 COMMA 0 COMMA 0 EXE EXE EXE',
      ["a = 3", "b = 6"]),
-    ('crz3', '0 DIV 6 COS 4 RPAR SQUARE DOT 4 6 9 POW 1 SQRT DIV EXE 1 COMMA 2 COMMA 3 EXE 2 COMMA 0 COMMA 1 EXE EXE 1 COMMA 1 COMMA 4 EXE EXE EXE',
+    ('crz3', '0 DIV 6 COS 4 RPAR SQUARE DOT 4 6 9 POW 1 SQRT DIV EXE 1 COMMA 2 COMMA 3 EXE 2 COMMA 0 COMMA 1 EXE EXE 1 COMMA 1 COMMA 4 EXE EXE',
      ["u×(v×w)=(25, -5, -5)", "Tetrahedron=(3)÷(2)"]),
     ('plane', '0 4 RPAR XTT 8 SQUARE DOT SQRT 9 8 DIV XTT COS 8 MUL EXE EXE EXE EXE LPAR 1 COMMA 0 COMMA 2 RPAR PLUS ALPHA DIV LPAR 1 COMMA 2 COMMA 1 RPAR EXE LPAR 2 COMMA 2 COMMA 3 RPAR PLUS ALPHA DIV LPAR 0 COMMA 1 COMMA 3 RPAR EXE EXE EXE EXE EXE EXE',
      ["5x-3y+z = 7"]),

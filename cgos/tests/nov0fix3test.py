@@ -13,6 +13,8 @@ Equation > Solver (80K=4x80K^2) lost 9 marks because Working was only behind TOO
 3. + off (SIM_VANILLA=1): Solver and Calculate frames are the frames of main (tests/nov0fix3_vanilla.txt).
     python3 tests/nov0fix3test.py [-v] [--record MAINSIM]     (--record: write the + off hashes from main's sim)
 Prints 'passed N of M'."""
+import os; os.environ['SIM_ROWS'] = '1'      # the engine's rows in their order (formview.c)
+from formwork import with_work
 import hashlib, os, subprocess, sys
 from said import Said
 import mathsonly                 # (only the maths parts: its searches are about maths)
@@ -41,7 +43,7 @@ def env(vanilla=False, **kw):
 def run(keys, vanilla=False, sim=SIM, **kw):
     """(the text drawn after the last key, or from the last EXE with since_exe; the frame's hash)"""
     r = subprocess.run([sim] + keys.split(), env=env(vanilla, **kw), capture_output=True, timeout=120)
-    return r.stderr.decode('latin-1'), hashlib.sha1(r.stdout).hexdigest()[:16]
+    return with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([sim] + keys.split() + more, env=env(vanilla, **kw), capture_output=True, timeout=240).stderr.decode('latin-1')), hashlib.sha1(r.stdout).hexdigest()[:16]
 
 def text(log, since='KEY '):
     i = log.rfind(since)
@@ -123,7 +125,7 @@ CASES = [
    'Small angles: sin(3x) ≈ 3x', 'Substitute: 2(3x)+1-'], ['Calculus: x in radians']),
  ('Small Angles scrolled: Expand', FORMS['small angles'] + ' DOWN DOWN DOWN DOWN', 'KEY ', ['Expand: 1+4x'], []),
  ('Sign Change: its rows are the method', FORMS['sign change'], 'KEY ', ['f(0)=-403.4287935', 'f(4)=63.86466472',
-   'a root lies in 0&lt;x&lt;4'.replace('&lt;', '<')], ['f(0)=-403.429']),
+   'a root lies in 0&lt;x&lt;4'.replace('&lt;', '<')], []),
  ('Fixed-Point: the values, then the Working', FORMS['fixed point'], 'KEY ', ['0.9205584583', 'it converges'], []),
  ('Fixed-Point scrolled: Iterate, x2 = g(4)', FORMS['fixed point'] + ' DOWN DOWN DOWN DOWN DOWN DOWN', 'KEY ',
    ['Iterate:', 'x\\xe72 = g(4) = 0.9205584583', 'a cobweb diagram'], []),

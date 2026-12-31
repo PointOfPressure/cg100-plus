@@ -2,4 +2,4 @@ form: XS_FMAT
 ask: M has rows 4, 1 and 2, 3.
 ask: Find its determinant and its inverse.
 keys: [4,1] EXE [2,3] EXE NEXTTAB
-see: det M= 10
+see: det M 10

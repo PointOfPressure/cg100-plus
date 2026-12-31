@@ -1483,8 +1483,16 @@ static bool t_froots(A)
     cx k[7];
     int n = cas_poly(e, S_X, k, 6);
     if(n < 2 || cas_error) return fail("Math ERROR", "Equation: powers of x, up to 6", 0);
-    if(!a[1][0] && !a[2][0] && !a[3][0]) return fail("Missing Value", "Roots, New root or Find:\nfill in one", 1);
-    if(a[1][0]) {
+    /* A,B,C: only what the question calls them, nothing to find them from */
+    int nl = 0;
+    bool names = !a[4][0];
+    for(char const *t = a[1]; names && *t; t++) {
+        if((t - a[1]) & 1) names = *t == ',';
+        else if((names = (*t >= 'A' && *t <= 'Z') || (*t >= 'a' && *t <= 'z'))) nl++;
+    }
+    names = names && (!nl || nl == n);
+    bool const sums = names && !a[2][0] && !a[3][0];         /* the equation alone: its sums and products are the answer */
+    if(!names && a[1][0]) {
         /* the pattern's letters must not be the equation's */
         snprintf(c, sizeof c, "rootpat(%s,%s%s%s)", a[0], a[1], a[4][0] ? "," : "", a[4]);
         if(!cmd(c, 1)) return false;
@@ -1505,12 +1513,17 @@ static bool t_froots(A)
         e = cas_expand(cas_subst(e, s, c_sym(S_X)));
         n = cas_poly(e, S_X, k, 6);
     }
-    if(a[2][0] || a[3][0]) {
+    if(a[2][0] || a[3][0] || sums) {
         head("The roots' sums and products");
         cx s1 = sm(c_neg(c_div(k[n - 1], k[n]))), s2 = n >= 2 ? sm_div(k[n - 2], k[n]) : 0, s3 = n >= 3 ? sm(c_neg(c_div(k[n - 3], k[n]))) : 0;
         fw("Sum of roots = -" FRA("b", "a") " = " R0, s1);
         fw((n == 2 ? "Product = " FRA("c", "a") " = " R0 : "Sum of pairs = " FRA("c", "a") " = " R0), s2);
         if(n >= 3) fw((n == 3 ? "Product = -" FRA("d", "a") " = " R0 : "Sum of threes = -" FRA("d", "a") " = " R0), s3);
+        if(sums) {
+            fa("", "Sum of roots = " R0, s1);
+            fa("", n == 2 ? "Product = " R0 : "Sum of pairs = " R0, s2);
+            if(n >= 3) fa("", n == 3 ? "Product = " R0 : "Sum of threes = " R0, s3);
+        }
         next_part();
         if(a[2][0]) {
             cx g = fparse(a[2], 2, &ok, false), W1 = c_sym(22), X = c_sym(S_X);

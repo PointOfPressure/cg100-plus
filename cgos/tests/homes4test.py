@@ -15,6 +15,8 @@ and errors, no [ ] { } or command name on any of them, and behaviours (FORMAT
 twice, BACK, fields kept, OK pastes, extras off = Casio's menus).
     python3 tests/homes4test.py [-v] [--update]"""
 import hashlib, os, re, subprocess, sys
+from formwork import with_work
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said, no_grid
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -198,7 +200,7 @@ TEXTS = {
     'by substitution descriptions': ['f(x): what to integrate,', 'u: the substitution, in x,'],
     'by substitution indefinite': ['dU/dx=2'],      # NOV0FIX3: the Working under the answer, no "OK: put it in the Calculate line"
     'by substitution one limit': ['Fill in both limits, or neither'],
-    'by substitution missing': ['Missing Value', 'Fill in f(x)='],
+    'by substitution missing': ['By Substitution', 'Type what the question gives'],
     'by parts descriptions': ['(empty: chosen for you)'],
     'match a form setup': ['Form:'],
     'mean value setup': ['Show it is='],
@@ -229,7 +231,7 @@ TEXTS = {
     'complex series setup': ['Term=', 'From k=', 'To k='],
     'recursion tools': ['Delete', 'Series Sum', 'Induction'],
     'series sum setup': ['Term=', 'From r=', 'To r='],
-    'series sum missing': ['Fill in To r='],
+    'series sum missing': ['Still needed: '],
     'induction setup': ['Proof by Induction', 'Term=', 'Sum to n='],
     'stat calc tools': ['Input Descriptions', 'Linearise a Model'],
     'linearise setup': ['Model:', 'Power, log y on log x'],
@@ -275,7 +277,7 @@ for (name, keys, app), (h, ppm, log) in zip(SCREENS, res):
             Image.open(io.BytesIO(ppm)).save('homes4_frames/' + name.replace(' ', '-').replace(',', '').replace('/', '').replace(':', '') + '.png')
         except Exception as e: print('png', e)
     for t in TEXTS.get(name, []):
-        check('text: %s: "%s"' % (name, t), t in Said(log))
+        check('text: %s: "%s"' % (name, t), t in Said(log) or t in Said(with_work(log, lambda more: run(keys + ' ' + ' '.join(more), app)[2])))
     shown = '\n'.join(l for l in log.splitlines() if not l.startswith('SIM') and not l.startswith('KEY'))
     # (WORK lines are the Working's 2D rows written out: a power there is drawn raised, not as ^)
     flat = '\n'.join(l for l in shown.splitlines() if not l.startswith('WORK'))

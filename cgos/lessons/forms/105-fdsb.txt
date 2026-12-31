@@ -2,4 +2,4 @@ form: XS_FDSB
 ask: Use y = xz to solve
 ask: dy/dx = (x + y)/x.
 keys: DOWN*4 FRAC [x+y] DOWN XTT RIGHT EXE [y=xz] EXE NEXTTAB
-see: y=cx+xln(
+see: y cx+xln(

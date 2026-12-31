@@ -14,6 +14,7 @@
     python3 tests/v200dimtest.py [-v] [part ...]
 Prints 'passed N of M'."""
 import scratch
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import io, os, re, shutil, struct, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -37,7 +38,7 @@ def check(name, ok, why=''):
 
 
 def sim(keys, theme=None, style=AUTO, err=False, **env):
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update({'SIM_APP': 'os', 'SIM_RAD': '1', 'SIM_HOMEQ': '0', 'SIM_PANEL': '1', 'SIM_BEHIND': str(style)}, **{k: str(v) for k, v in env.items()})
     if theme and theme != 'Light': e['SIM_THEME'] = theme
     p = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=600)
@@ -215,7 +216,7 @@ TRI = 'TOOLS 3 3 5 EXE 6 EXE DOWN 5 0 EXE NEXTTAB'      # (a triangle with two a
 GR = 'XTT SQUARE MINUS 2 EXE XTT EXE NEXTTAB OK'
 # (keys to where it has scrolled, keys for its start, the app, the first row that is the same as Solid's: a plot now meets the bar)
 BARS = {'Calculate': (LINES + ' UP UP UP UP', '1 PLUS 1 EXE UP', {}, 23),
-        'a result': (TRI + ' DOWN DOWN DOWN DOWN', TRI, dict(SIM_APP='equation'), 23),
+        'a result': (TRI + ' TOOLS EXE' + ' DOWN' * 12, TRI + ' TOOLS EXE', dict(SIM_APP='equation'), 23),
         'a working': (TRI + ' TOOLS EXE' + ' DOWN' * 7, TRI + ' TOOLS EXE', dict(SIM_APP='equation'), 23),
         'a graph': (GR + ' RIGHT', None, dict(SIM_APP='gt'), 27),
         'a 3D graph': ('OK 2 XTT SQUARE MINUS ALPHA MINUS SQUARE EXE NEXTTAB OK OK PLUS PLUS PLUS PLUS PLUS PLUS', None, dict(SIM_APP='g3d'), 27)}
@@ -273,7 +274,7 @@ if 'hide' in PARTS:
     for t in ('Light', 'OLED', 'Ocean'):
         for b in range(3):
             E = dict(SIM_TOPBAR=b)
-            for n, back in (('Calculate', ('SHIFT', 'ALPHA', 'TOOLS BACK', '1', 'DOWN DOWN DOWN DOWN DOWN')), ('a result', ('SHIFT', 'TOOLS BACK', 'UP UP UP UP UP UP')), ('a working', ('SHIFT', 'UP UP UP UP UP UP UP UP UP')), ('a graph', ('SHIFT', 'ALPHA'))):
+            for n, back in (('Calculate', ('SHIFT', 'ALPHA', 'TOOLS BACK', '1', 'DOWN DOWN DOWN DOWN DOWN')), ('a result', ('SHIFT', 'TOOLS BACK', 'UP ' * 14)), ('a working', ('SHIFT', 'UP UP UP UP UP UP UP UP UP')), ('a graph', ('SHIFT', 'ALPHA'))):
                 k, _, env, y = BARS[n]
                 ks = [k] + [k + ' ' + x for x in back]
                 R = par(lambda e: sim(e[0], t, **env, **E, SIM_BARHIDE=e[1]), [(x, h) for x in ks for h in (0, 1)])
@@ -301,7 +302,7 @@ if 'hide' in PARTS:
 if 'setting' in PARTS:
     def texts(keys, **e):               # the strings of the last screen, with the setting as it is stored
         e = dict({'SIM_BEHIND': ''}, **e)
-        env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+        env = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
         env.update(SIM_APP='os', SIM_RAD='1', SIM_HOMEQ='0', SIM_TEXTLOG='1', **{k: str(v) for k, v in e.items() if v != ''})
         s = subprocess.run([SIM] + keys.split(), env=env, capture_output=True, timeout=600).stderr.decode('latin-1')
         return re.findall(r'^TEXT -?\d+ -?\d+ (.*)$', s[s.rfind('KEY '):], re.M)

@@ -8,6 +8,7 @@
    nothing unknown left must then hold, which throws out the pairs that do not
    belong together. */
 #include "x_formula.h"
+#include "formview.h"
 #include "topbar.h"
 #include "coldstr.h"
 #include "printed.h"
@@ -2069,7 +2070,6 @@ extern bopti_image_t img_eq_execute;
 bool keypad_type(cursor_t *c, int k);
 
 #define VALUE_Y 48
-#define WINDOW 144                      /* six 24-row lines */
 
 static double val[XF_NFORMS][XF_MAXF];  /* kept while CG100+ runs */
 static expr_t *sym_e[XF_NFORMS][XF_MAXF];  /* a field typed with letters (its value is then NAN) */
@@ -2077,7 +2077,6 @@ static expr_t **cs;                     /* the form's */
 static expr_t *res_e[XF_SOLS][XF_MAXF];   /* a result in letters, drawn */
 static expr_t *res_d[XF_SOLS][XF_MAXF];   /* UX5: the same with its numbers as decimals (FORMAT); NULL: no different */
 static bool sym_result;
-static bool res_dec;                    /* UX4: FORMAT: an exact result shown in decimals */
 /* TOOLS > Assumptions: the model's standard assumptions and comments (PG04),
    one string per form, sentences split by '|' */
 static char const *const notes[XF_NFORMS] = {
@@ -2112,15 +2111,11 @@ static int work_n;
 static expr_t *work_q;
 void working_view(expr_t const *q, expr_t *const *work, int nwork);     /* calc.c */
 extern char working_title[48];                                          /* calc.c: the viewer's title row */
-static int res_first;                   /* the result tab's place (os.h, V200READING): 0 the title and the first result, then the results from the res_first - 1st on, from the top */
-#define RES_ROW (res_first ? res_first - 1 : 0)
-#define RES_Y (res_first ? READ_TOP : VALUE_Y)
-static bool res_more;                   /* a result is below the window */
 static uint32_t filled;                  /* bit k: val[k] has its defaults */
 
 static xf_form_t const *form;
 static double *cv;                      /* its values */
-static int line, off;                   /* the form: line lit, scroll */
+static int line;                        /* the form's lit line */
 
 static double sols[XF_SOLS][XF_MAXF];
 static double asked[XF_MAXF];           /* the values it was solved from */
@@ -2356,76 +2351,6 @@ static bool ap_n_line(char *t, int size)
     return true;
 }
 
-static int put_name(int x, int y, uint16_t fg, int i)
-{
-    if(i < 0) return eq_put(x, y, OSF_MATH, fg, "First terms=");
-    /* a narrow subscript (wherever it is in the name) takes 6 px less */
-    char const *name = form->f == ap_f ? ap_l[i] : form->f == gp_f ? gp_l[i] : fname(i);     /* NOV0FIX2; G1: P(X>x) */
-    char part[24];
-    while(*name) {
-        char const *s1 = strstr(name, "\xe5\xd1"), *s2 = strstr(name, "\xe5\xd2"), *s3 = strstr(name, "\xe5\xd3");
-        char const *s = s1 && (!s2 || s1 < s2) ? s1 : s2;
-        if(s3 && (!s || s3 < s)) s = s3;
-        size_t n = s ? (size_t)(s - name) + 2 : strlen(name);
-        if(n >= sizeof part) n = sizeof part - 1;
-        memcpy(part, name, n);
-        part[n] = 0;
-        x = eq_put(x, y, OSF_MATH, fg, part);
-        if(s) x -= 6;
-        name += n;
-    }
-    return eq_put(x, y, OSF_MATH, fg, "=");
-}
-
-/* Field i's value v at x, in Norm1 with the OS's exponent (as the Solver
-   writes its numbers), then its unit, unless the number reaches that far */
-static void put_number(int x, int y, uint16_t fg, int i, double v)
-{
-    char t[64];
-    expr_t *e = m2_new(NULL, 0, false);
-    ev_show(eq_number(v), 2, e);
-    m2_to_linear(e, t, sizeof t);
-    m2_free(e);
-    int end = eq_put(x, y, OSF_MATH, fg, t);
-    char const *u = form->f[i].unit;
-    int at = at_right(358) - os_text_width(OSF_MENU, u);
-    if(end + 3 <= at) eq_put(at, y + 3, OSF_MENU, fg, u);
-}
-
-static void put_unit(int y, uint16_t fg, int i)
-{
-    char const *u = form->f[i].unit;
-    eq_put(at_right(358) - os_text_width(OSF_MENU, u), y + 3, OSF_MENU, fg, u);
-}
-
-/* PERF2: the height of a row being typed in: 24, or as tall as a fraction (or another tall
-   template) typed in it needs, so that the rows under it move down instead of being drawn over */
-static int edit_h(expr_t const *e)
-{
-    int w, up, down;
-    m2_measure(e, &w, &up, &down);
-    return up > 6 || down > 24 ? up + (down > 24 ? down : 24) + 2 : 24;     /* (a power's few rows above fit, as before) */
-}
-
-/* The line being typed, in its row (top, rh: edit_h): it scrolls sideways to keep the cursor
-   in view and draws nothing outside the row (PERF2: it was drawn on a white patch over the
-   rows above and below, and ran off the right edge) */
-static void draw_typed(expr_t const *e, cursor_t const *c, int x, int top, int rh)
-{
-    int w, up, down;
-    m2_measure(e, &w, &up, &down);
-    field_line(e, c, x, at_right(377), rh > 24 ? top + 1 + up : top, rh > 24 ? top : top - up, top + rh - 1);
-}
-
-static void pencil_at(int y)
-{
-    static uint16_t const rows[15] = { 0x0018, 0x003c, 0x001e, 0x00ce, 0x01e4, 0x03f0, 0x07f0,
-        0x0fe0, 0x1fc0, 0x3f80, 0x7f00, 0xfe00, 0xfc00, 0xf800, 0xf000 };
-    for(int j = 0; j < 15; j++)
-        for(int i = 0; i < 15; i++)
-            if((rows[j] >> (15 - i)) & 1) eq_bar(at_right(362 + i), y + 4 + j, at_right(362 + i), y + 4 + j, OS_WHITE);
-}
-
 /* UX4: a function (sin, ln, ...) anywhere in a: its value is a decimal */
 static bool any_fn(cx a)
 {
@@ -2434,189 +2359,25 @@ static bool any_fn(cx a)
     return false;
 }
 
-/* UX4: a typed value on one line: its fractions as a/b (a root or a power stays as it is) */
-static expr_t *flat_copy(expr_t const *e)
-{
-    expr_t *o = m2_new(NULL, 0, false);
-    if(!o) return NULL;
-    cursor_t c = { o, 0 };
-    for(int i = 0; i < e->n; i++) {
-        item_t const *it = &e->it[i];
-        if(it->kind == IT_FRAC && it->a && it->b) {
-            bool bn = it->a->n > 1, bd = it->b->n > 1;
-            if(bn) m2_insert_char(&c, '(');
-            m2_insert_expr(&c, it->a);
-            if(bn) m2_insert_char(&c, ')');
-            m2_insert_char(&c, '/');
-            if(bd) m2_insert_char(&c, '(');
-            m2_insert_expr(&c, it->b);
-            if(bd) m2_insert_char(&c, ')');
-            continue;
-        }
-        expr_t one = *e;
-        one.it = (item_t *)it; one.n = 1; one.cap = 1;
-        m2_insert_expr(&c, &one);
-    }
-    return o;
-}
 
 /* edit != NULL: the lit line is being typed */
-/* NOV2FIX1: the width of a number as put_number writes it */
-static int number_w(double v)
-{
-    char t[64];
-    expr_t *e = m2_new(NULL, 0, false);
-    ev_show(eq_number(v), 2, e);
-    m2_to_linear(e, t, sizeof t);
-    m2_free(e);
-    return os_text_width(OSF_MATH, t);
-}
 
-/* NOV2FIX1: the name in the small font (a long name with a value that would not fit after it) */
-static int put_name_small(int x, int y, uint16_t fg, int i)
-{
-    char const *name = form->f == ap_f ? ap_l[i] : gp_l[i];
-    x = eq_put(x, y + 3, OSF_MENU, fg, name);
-    return eq_put(x, y + 3, OSF_MENU, fg, "=") + 2;
-}
-static int name_w(int i)
-{
-    if(i < 0) return os_text_width(OSF_MATH, "First terms=");     /* NB1, V1SMALL: as put_name */
-    char const *name = form->f == ap_f ? ap_l[i] : form->f == gp_f ? gp_l[i] : form->f[i].name;
-    return os_text_width(OSF_MATH, name) + os_text_width(OSF_MATH, "=");
-}
 
-static bool view(void);                 /* x_formula_view.inc: the form's own look */
+#define SERIES (form->f == ap_f || form->f == gp_f)         /* (lines of their own before the equations: only Execute says what they find) */
 static void xv_draw(expr_t const *edit, cursor_t const *cur_);
-static void draw_form_with(expr_t const *edit, cursor_t const *cur_)
-{
-    FONT_PLACE(FP_FORM);
-    if(view()) { xv_draw(edit, cur_); return; }
-    eq_blank();
-    eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
-    if(form->f == ap_f) ap_ctr_name();          /* NOV4FIX3 */
-    int top = TOP_ROW;                          /* NOV2FIX2: -1: the "First terms=" row first */
-    int total = (form->nf + 1 - top) * 24;
-    int edit_x = 0, edit_y = 0, extra = edit ? edit_h(edit) - 24 : 0;   /* PERF2: the typed row grows */
-    /* the lit line and the one below it stay in view, as in the Solver */
-    if((line - top) * 24 < off) off = (line - top) * 24;
-    int next = (line < form->nf ? line + 2 : line + 1) * 24 - top * 24 + extra;
-    if(next - off > WINDOW) off = next - WINDOW;
-    for(int i = top; i <= form->nf; i++, page_row_end()) {
-        int y = VALUE_Y + 24 * (i - top) - off + (i > line ? extra : 0), h = i == line ? 24 + extra : 24;
-        if(!page_row(y, h, VALUE_Y, TO_TABS)) continue;
-        if(i == line) y += extra / 2;               /* (its name in the middle of the row) */
-        bool lit = i == line && !edit;
-        if(i == form->nf) {
-            dsubimage(FR_X + at_right(289), FR_Y + y, &img_eq_execute, 0, lit ? 24 : 0, 90, 24, DIMAGE_NONE);
-            continue;
-        }
-        uint16_t fg = lit ? OS_WHITE : OS_BLACK;
-        if(lit) eq_bar(0, y, list_end(total > WINDOW), y + 23, OS_BLACK);     /* V101FIX */
-        int vw = 0;                     /* NOV2FIX1: a series value too wide after its name: the name small */
-        /* NB1, V1SMALL: not the "First terms=" row (i -1: no name, cs[-1]/cv[-1] would be another slot; night run 10 Dec) */
-        if(i >= 0 && (form->f == ap_f || form->f == gp_f) && !(edit && i == line)) {
-            if(cs[i]) {
-                int up, down;
-                m2_measure(cs[i], &vw, &up, &down);
-                if(up > 6 || down > 24) { expr_t *sm = flat_copy(cs[i]); if(sm) { m2_measure(sm, &vw, &up, &down); m2_free(sm); } }
-            }
-            else if(!isnan(cv[i])) vw = number_w(cv[i]);
-        }
-        int x = vw && 18 + name_w(i) + vw > at_right(358) ? put_name_small(18, y, fg, i) : put_name(18, y, fg, i);
-        if(edit && i == line) { edit_x = x; edit_y = y; continue; }   /* last */
-        expr_t *typed = i < 0 ? ap_terms : cs[i];
-        if(i < 0 && !typed) { if(lit) pencil_at(y); continue; }
-        if(typed) {
-            int w, up, down;
-            m2_measure(typed, &w, &up, &down);
-            m2_clip_x(x, at_right(358));
-            expr_t *sm = NULL;
-            if(up > 6 || down > 24) {           /* UX4: taller than the row (a typed fraction): on one line, a/b */
-                sm = flat_copy(typed);
-                if(sm) m2_measure(sm, &w, &up, &down);
-            }
-            bool lw = m2_lower;
-            if(form->f == ap_f && ap_tok(typed)) m2_lower = false;      /* V110MATHS1: S6\xe5\xc2 */
-            m2_draw_color(sm ? sm : typed, x, y, fg);
-            m2_lower = lw;
-            if(sm) m2_free(sm);
-            m2_clip_x(-1000, 1000);
-        }
-        else if(isnan(cv[i])) { eq_put(x, y, OSF_MATH, fg, "?"); put_unit(y, fg, i); }
-        else put_number(x, y, fg, i, cv[i]);
-        if(lit) pencil_at(y);
-    }
-    if(edit && edit_y) draw_typed(edit, cur_, edit_x, edit_y - extra / 2, 24 + extra);
-    /* G1: a probability row lit: how to say the other way, in the question's words (DEL works as on any row) */
-    if(!edit && line >= 0 && line < form->nf && form->f[line].range == XF_PROB) {
-        /* "exceeds": AQA's word for this side ("the lifetime exceeded by 90%", Nov20 Q17(b)). It runs past
-           the mode words, so the box grows to fit (the status bar is black there) */
-        FONT_PLACE(FP_BAR);
-        char const *h = is_gt(line) ? "[OK]: less than" : "[OK]: greater than, exceeds";
-        int w = os_text_width(OSF_MENU, h);
-        eq_bar(36, 1, 43 + w > 232 ? 43 + w : 232, 22, OS_WHITE);
-        eq_put(40, 3, OSF_MENU, OS_BLACK, h);
-    }
-    /* UX5: a filled field lit: the status bar row says how to make it the unknown */
-    else if(!edit && line >= 0 && line < form->nf && (cs[line] || !isnan(cv[line]))) {
-        FONT_PLACE(FP_BAR);
-        eq_bar(36, 1, 232, 22, OS_WHITE);
-        eq_put(40, 3, OSF_MENU, OS_BLACK, "[DEL]: make unknown");
-    }
-    if(total > WINDOW) {                /* the Solver's scroll bar */
-        int track = at_bottom(192) - VALUE_Y;
-        int y0 = VALUE_Y + track * off / total, y1 = y0 + track * WINDOW / total - 1;
-        eq_bar(LIST_SB_X, y0, LIST_SB_X, y1, OS_BLACK);
-        eq_bar(LIST_SB_X - 1, y0 + 1, LIST_SB_X + 1, y1 - 1, OS_BLACK);
-    }
-    eq_tab_bar(TB_SETUP);
-}
+static void draw_form_with(expr_t const *edit, cursor_t const *cur_) { FONT_PLACE(FP_FORM); xv_draw(edit, cur_); }
 
 static void draw_form(void) { draw_form_with(NULL, NULL); }
 
 /* The unknowns that were asked for: four at most (a form has no more
    equations of its own), so they always fit */
 /* NOV2FIX2: the grey row Calculate's answers have, under the results (on the title row when they fill the window) */
-static bool can_work(void);
-static void work_hint(int y)
-{
-    if(!can_work() || !tool_hints()) return;
-    int w = os_text_width(OSF_MENU, "TOOLS: Working");
-    if(y + 19 > VALUE_Y + WINDOW && res_first) return;      /* (the title's row is the text's now; at the top it is said) */
-    int hy = y + 19 <= VALUE_Y + WINDOW ? y : 24;
-    if(hy == 24 && lang_cur && os_text_width(OSF_MATH, lang_fit(form->title, OSF_MATH, 382)) > at_right(377) - w - 6) return;    /* a longer title than the English one */
-    os_text(FR_X + at_right(377) - w, FR_Y + hy, OSF_MENU, 0x7bef, "TOOLS: Working");
-}
 
-/* NOV2FIX2: a Working row under the results, small and wrapped as the Solver's extra lines (never cut off); the next y */
-static int small_row(expr_t const *row, int top)
-{
-    expr_t *s = m2_copy(row, NULL, 0);
-    if(!s) return top;
-    m2_set_small(s);
-    wvline_t L[6];
-    wv_flat = 1;                    /* ("First past 20: n=17" is one line here) */
-    int n = wv_wrap(s, L, 0, 6, 360);
-    wv_flat = 0;
-    for(int j = 0; j < n; j++) {
-        int h = wv_line_h(&L[j]);
-        bool cut = top + h > VALUE_Y + WINDOW;      /* V200EDGES: the line that only partly fits, cut */
-        if(!cut || page_row(top, h, RES_Y, TO_TABS)) wv_draw_at(&L[j], 0, top, OS_BLACK, RES_Y, cut ? TABS_END : VALUE_Y + WINDOW);
-        page_row_end();
-        top += h;
-        if(cut && top > TABS_END) { top = VALUE_Y + WINDOW; break; }
-    }
-    m2_free(s);
-    return top;
-}
 
 static bool letter_res;
 static int letter_ans;
 static int letter_mid;                  /* NOV4FIX3: where the answer's own method starts (lines before it: an earlier part's) */
-static void draw_letter_rows(void);
 static bool ap_m_only;
-static int res_h;                       /* V220TOPBAR: how high the first row on show is */
 /* EDXFIX7: Forces & Friction, a asked: |the pull along| < muR, so a body at rest stays at rest; its friction, else -1 */
 static double rest_f(void)
 {
@@ -2628,189 +2389,6 @@ static double rest_f(void)
     }
     double d = fabs(v[4] * cos(v[8] * M_PI / 180) - v[1] * v[2] * sin(v[0] * M_PI / 180));
     return d > 1e-9 && d < v[3] * v[6] * (1 - 1e-9) ? d : -1;
-}
-static void draw_result_page(void);
-/* V220TOPBAR: under a see-through top bar the row that has gone: from the page a step further up, its height higher */
-static void draw_result(void)
-{
-    FONT_PLACE(FP_FORM);
-    uint16_t *rows = res_first && nsols <= 1 && !terms_only && BAR_ON(bar_sees) ? malloc(TOP_ROWS * DWIDTH * 2) : NULL;
-    if(rows) {
-        res_first--;
-        res_h = 0;
-        draw_result_page();
-        int const h = res_first++ ? res_h : VALUE_Y - READ_TOP;
-        drect(FR_X + LIST_SB_X - 1, FR_Y + READ_TOP, FR_X + FR_W - 1, FR_Y + FR_H - 1, OS_WHITE);
-        for(int y = 0; y < TOP_ROWS; y++) {
-            uint16_t *p = rows + DWIDTH * y;
-            if(y + h >= READ_TOP && y + h < TABS_END) memcpy(p, gint_vram + DWIDTH * (FR_Y + y + h), DWIDTH * 2);
-            else for(int x = 0; x < DWIDTH; x++) p[x] = OS_WHITE;
-        }
-    }
-    draw_result_page();
-    if(rows) BAR_DO(bar_rows_put)(rows, (uint32_t)res_first, BAR_PAGE);
-    free(rows);
-}
-static void draw_result_page(void)
-{
-    FONT_PLACE(FP_FORM);
-    eq_blank();
-    if(!res_first) eq_put(0, 24, OSF_MATH, EQ_BLUE, lang_fit(form->title, OSF_MATH, 382));
-    if(letter_res) { draw_letter_rows(); eq_tab_bar(TB_SOLVED); return; }
-    bool series = form->f == ap_f || form->f == gp_f;   /* NOV2FIX1: a value too wide for its row goes under its name */
-    int top = RES_Y;
-    if(nsols > 1) {
-        char s[24];
-        snprintf(s, sizeof s, "Solution %d / %d", sol_at + 1, nsols);
-        eq_put(0, top, OSF_MATH, EQ_BLUE, s);
-        eq_put(at_right(340), top + 3, OSF_MENU, EQ_BLUE, "\xe6\x90");
-        eq_put(at_right(362), top + 3, OSF_MENU, EQ_BLUE, "\xe6\x91");
-        top += 24;
-    }
-    int shown = 0, count = 0;
-    res_more = false;
-    double still = rest_f();
-    if(still >= 0 && !RES_ROW) {
-        char s[80];
-        snprintf(s, sizeof s, "If at rest, it stays at rest: a=0, F=%.4g N. If already sliding:", still * HALF_UP);
-        expr_t *r = m2_new(NULL, 0, false);
-        cursor_t c = { r, 0 };
-        m2_insert_string(&c, s);
-        top = small_row(r, top);
-        m2_free(r);
-    }
-    if(terms_only) {                    /* NOV2FIX2: the terms' lines are the result */
-        for(int k = 0; k < terms_n; k++) top = small_row(terms_rows[k], top);
-        work_hint(top);
-        eq_tab_bar(TB_SOLVED);
-        return;
-    }
-    for(int i = 0; i < form->nf; i++) {
-        if(!isnan(asked[i]) || no_such_n(i)) continue;
-        if(count++ < RES_ROW) continue;
-        if(top >= VALUE_Y + WINDOW) { res_more = true; continue; }
-        if(sym_result && res_e[sol_at][i] && !(res_dec && isfinite(sols[sol_at][i]))) {
-            /* in letters: the name on the expression's main line */
-            int w, up, down;
-            expr_t *shown_e = res_dec && res_d[sol_at][i] ? res_d[sol_at][i] : res_e[sol_at][i];
-            m2_measure(shown_e, &w, &up, &down);
-            if(shown && top + up + (down > 24 ? down : 24) > VALUE_Y + WINDOW) {
-                res_more = true;
-                if(page_row(top, up + (down > 24 ? down : 24), RES_Y, TO_TABS)) {        /* V200EDGES: cut */
-                    int x = put_name(36, top + up, OS_BLACK, i);
-                    m2_clip_x(x, at_right(377));
-                    if(!series || x + w <= at_right(377)) m2_draw(shown_e, x, top + up, NULL);
-                    m2_clip_x(-1000, 1000);
-                }
-                page_row_end();
-                top = VALUE_Y + WINDOW;
-                continue;
-            }
-            shown++;
-            int x = put_name(36, top + up, OS_BLACK, i);
-            if(series && x + w > at_right(377)) {
-                top += up + 24;
-                if(top + up + (down > 24 ? down : 24) > VALUE_Y + WINDOW + 24) { res_more = true; top = VALUE_Y + WINDOW; continue; }
-                x = w > at_right(377) - 18 ? 0 : at_right(377) - w;
-            }
-            m2_clip_x(x, at_right(377));
-            m2_draw(shown_e, x, top + up, NULL);
-            m2_clip_x(-1000, 1000);
-            top += up + (down > 24 ? down : 24);
-            if(shown == 1) res_h = top - RES_Y;
-            continue;
-        }
-        if(isnan(sols[sol_at][i]) && form->f == gp_f && gp_conv < 0 && i == GP_INF) {     /* V110MATHS3 */
-            eq_put(36, top, OSF_MATH, OS_BLACK, "No sum to infinity:");
-            top += 24;
-            eq_put(36, top, OSF_MATH, OS_BLACK, "it diverges");
-        }
-        else if(isnan(sols[sol_at][i])) eq_put(put_name(36, top, OS_BLACK, i), top, OSF_MATH, OS_BLACK, "?");
-        else {
-            int x = put_name(36, top, OS_BLACK, i);
-            int vw = number_w(sols[sol_at][i]);
-            if(series && x + vw > at_right(377)) {
-                top += 24;
-                x = at_right(377) - vw;
-            }
-            put_number(x, top, OS_BLACK, i, sols[sol_at][i]);
-        }
-        top += 24;
-        if(!shown++) res_h = top - RES_Y;
-    }
-    /* NOV0FIX2: the line a student writes for the sum, under the results: S=n/2(a+l)=300/2(-7+32)=3750 */
-    if(form->f == ap_f && !ap_m_only && !isnan(asked[AP_A]) && !isnan(asked[AP_N]) && !isnan(asked[AP_U]) && isnan(asked[AP_S]) && isfinite(sols[sol_at][AP_S])
-       && top < VALUE_Y + WINDOW) {
-        char t[80];
-        snprintf(t, sizeof t, "S=n/2(a+l)=%.10g/2(%.10g%s%.10g)=%.10g", asked[AP_N], asked[AP_A], asked[AP_U] < 0 ? "" : "+", asked[AP_U], sols[sol_at][AP_S]);
-        if(os_text_width(OSF_MATH, t) > 384) {      /* NOV2FIX1: wrapped at its last "=" */
-            char *e = strrchr(t, '=');
-            eq_put(18, top + 24, OSF_MATH, EQ_BLUE, e);
-            *e = 0;
-        }
-        eq_put(0, top, OSF_MATH, EQ_BLUE, t);
-        top += 24;
-    }
-    char nl[96];
-    if(top < VALUE_Y + WINDOW && ap_n_line(nl, form->f == gp_f ? 64 : sizeof nl)) {        /* NOV2FIX2 */
-        expr_t *r = m2_new(NULL, 0, false);
-        cursor_t c = { r, 0 };
-        m2_insert_string(&c, nl);
-        top = small_row(r, top);
-        m2_free(r);
-    }
-    if(res_first || res_more) {             /* the Solver's scroll bar, by results */
-        int track = at_bottom(190) - READ_TOP;
-        int y0 = READ_TOP + track * res_first / (count + 1), y1 = READ_TOP + track * (RES_ROW + shown + 1) / (count + 1) - 1;
-        eq_bar(LIST_SB_X, y0, LIST_SB_X, y1, OS_BLACK);
-        eq_bar(LIST_SB_X - 1, y0 + 1, LIST_SB_X + 1, y1 - 1, OS_BLACK);
-    }
-    work_hint(top);
-    eq_tab_bar(TB_SOLVED);
-}
-
-
-/* NOV2FIX1: the letter's lines as the result: the answer (smallest positive) first, then the method */
-static void draw_letter_rows(void)
-{
-    int order[64], n = 0;
-    int ans = letter_ans < work_n ? letter_ans : -1;
-    int mid = ans >= 0 && letter_mid > 0 && letter_mid <= ans ? letter_mid : 0;
-    if(ans >= 0) for(int i = ans; i < work_n && n < 64; i++) order[n++] = i;
-    for(int i = mid; i < (ans >= 0 ? ans : work_n) && n < 64; i++) order[n++] = i;     /* NOV4FIX3: the answer's method, */
-    for(int i = 0; i < mid && n < 64; i++) order[n++] = i;                              /* then the earlier part's lines */
-    int top = RES_Y, shown = 0;
-    res_more = false;
-    for(int k = RES_ROW; k < n; k++) {
-        int w, up, down;
-        m2_measure(work_rows[order[k]], &w, &up, &down);
-        int h = up + (down > 24 ? down : 24);
-        bool cut = shown && top + h > VALUE_Y + WINDOW + 24;        /* V200EDGES: the one the page cuts */
-        if(cut) res_more = true;
-        if(w > at_right(377) - 6 && form->f == ap_f) {      /* V110MATHS1: too wide: small and wrapped, not cut off */
-            top = small_row(work_rows[order[k]], top);
-            if(cut) break;
-            if(!shown++) res_h = top - RES_Y;
-            continue;
-        }
-        if(!page_row(top, h, RES_Y, TO_TABS)) { res_more = true; break; }
-        m2_clip_x(0, at_right(377));
-        bool lw = m2_lower;
-        if(form->f == ap_f) m2_lower = false;               /* V110MATHS1: S36, not s36 (the CAS wrote its letters small) */
-        m2_draw_color(work_rows[order[k]], 6, top + up, ans >= 0 && order[k] >= ans ? EQ_BLUE : OS_BLACK);
-        m2_lower = lw;
-        m2_clip_x(-1000, 1000);
-        page_row_end();
-        if(cut) break;
-        top += h;
-        if(!shown++) res_h = top - RES_Y;
-    }
-    if(res_first || res_more) {
-        int track = at_bottom(190) - READ_TOP;
-        int y0 = READ_TOP + track * res_first / (n + 1), y1 = READ_TOP + track * (RES_ROW + shown + 1) / (n + 1) - 1;
-        eq_bar(LIST_SB_X, y0, LIST_SB_X, y1, OS_BLACK);
-        eq_bar(LIST_SB_X - 1, y0 + 1, LIST_SB_X + 1, y1 - 1, OS_BLACK);
-    }
 }
 
 /* UX5: a number in it that is no whole number (a fraction, a root, pi): FORMAT has a decimal form to show */
@@ -2883,121 +2461,24 @@ static void show_notes(void)
     m2_free(q);
 }
 
-
-//--- UX5: Input Descriptions ---------------------------------------------------------------
-
-/* one plain line a field, in the form's order ('|' between fields): what it is, its unit, its direction */
-#define G98 "9.8 unless the question gives another value"
-#define WT "weight mg, when it is given instead of m"
-static char const *const descs[XF_NFORMS] = {
-    /* suvat */ "displacement from the start; take one direction as +|velocity at the start|velocity at the end|acceleration, constant; - if it slows down|time taken",
-    /* proj */ "speed it is projected at|angle of projection above the horizontal|height it starts above the ground|" G98 "|time in the air, until it lands|range: horizontal distance to where it lands|greatest height above the ground|speed as it lands",
-    /* forces up */ "angle of the slope; 0 on level ground|mass; or give Weight instead|" G98 "|coefficient of friction|pulling force, up the slope (forwards on level ground)|acceleration up the slope; - if down|normal reaction from the surface|friction, down the slope: it moves up the slope, or is about to|angle of P above the slope; 0: along the slope|" WT,
-    /* forces down */ "angle of the slope; 0 on level ground|mass; or give Weight instead|" G98 "|coefficient of friction|pulling force, up the slope; - if it pulls down the slope|acceleration up the slope; - if down|normal reaction from the surface|friction, up the slope: it moves down the slope, or is about to|angle of P above the slope; 0: along the slope|" WT,
-    /* moments */ "length of the beam PQ|weight of the beam, at its middle|distance of support X from end P|distance of support Y from end Q|a load on the beam; 0 if there is none|distance of W\xe5\xd1 from end P|a second load; 0 if there is none|distance of W\xe5\xd2 from end P|reaction at support X, upwards|reaction at support Y, upwards",
-    /* collisions */ "mass of A|mass of B|velocity of A before; + is towards B|velocity of B before; + is the same way as for A|velocity of A after|velocity of B after|coefficient of restitution, 0 to 1|impulse on B, + in the + direction|kinetic energy lost|kinetic energy lost, as a % of the kinetic energy before|speed of separation after",
-    /* energy */ "mass; or give Weight instead|" G98 "|speed at the start|speed at the end|height gained; - if it goes down|work done by a driving force, such as an engine|constant resistance or friction, against the motion|distance moved|pulling force|angle of P above the direction of motion; 0: along it|" WT,
-    /* power */ "power of the engine|driving force of the engine|speed|resistance to the motion|mass; or give Weight instead|" G98 "|angle of the slope it goes up; 0 on a level road|acceleration; 0 at its greatest speed|" WT,
-    /* circular */ "mass|radius of the circle|speed|angular speed|acceleration, towards the centre|resultant force, towards the centre|time for one revolution",
-    /* elastic */ "modulus of elasticity|natural length|extension beyond the natural length|tension|elastic potential energy stored|stiffness \xe6\x4a/l",
-    /* shm */ "acceleration = -\xe6\x58\xe5\xc2x|period: time for one oscillation|amplitude|displacement from the centre|speed at x|greatest speed, at the centre|greatest acceleration, at the ends",
-    /* normal 1 */ "a value of X|probability that X is less than x ([OK]: greater than, exceeds)|standardised value of x, (x-\xe6\x4b)/\xe6\x51|mean|standard deviation",
-    /* normal 2 */ "first value of X|probability that X is less than x\xe5\xd1 ([OK]: greater than, exceeds)|standardised value of x\xe5\xd1|second value of X|probability that X is less than x\xe5\xd2 ([OK]: greater than, exceeds)|standardised value of x\xe5\xd2|mean|standard deviation",
-    /* ap */ "the term after the \xe5\x51, as printed (ALPHA 6 types r); its other letters are unknown constants|the number under the \xe5\x51 (empty: 1)|the number on top of the \xe5\x51|first term|common difference|the term's number (40 for the 40th term; two terms: 7,12)|a number, or like 4u2 (4 \xa9 the 2nd term); two terms: 14,23|sum of the first n terms, or of the \xe5\x51; or like S6\xe5\xc2|how many terms the sum has|first term of a second series (S\xe5\xde = T\xe5\xde)|common difference of the second series",
-    /* gp */ "the sum's term in n, as printed after \xe5\x51 (ALPHA 8 types n); fills a and r|where n starts (empty: 1), here or for a sum of the terms given|first term|common ratio|number of terms, or the term's number (2 for the 2nd term)|the nth term|sum of the first n terms|sum to infinity; only when r is between -1 and 1|with two terms given: the other one's number|its value; a, r and the sum to infinity are found",
-    /* triangle */ "side opposite angle A|side opposite angle B|side opposite angle C|angle A, in degrees|angle B, in degrees|angle C, in degrees|area of the triangle",
-    /* arc */ "radius|angle at the centre, in radians|arc length|area of the sector|area of the segment, between the chord and the arc|length of the chord|perimeter of the sector",
-    /* oblique */ "mass of A|mass of B|coefficient of restitution, 0 to 1|speed of A before|angle of A's path to the line of centres (A to B)|speed of B before|angle of B's path to the line of centres|velocity of A along the line of centres after|velocity of B along the line of centres after|speed of A after|angle of A's path after, to the line of centres|speed of B after|angle of B's path after, to the line of centres|impulse on B, along the line of centres|kinetic energy lost",
-    /* wall */ "mass|velocity along the wall: it does not change|velocity into the wall, before|speed before|angle between the path and the wall, before|coefficient of restitution, 0 to 1|speed after|angle between the path and the wall, after|angle the direction of motion turns through|impulse from the wall|kinetic energy lost|kinetic energy lost, as a % of the kinetic energy before",
-    /* slope up */ "mass; or give Weight instead|" G98 "|speed at the start|speed after moving d up the slope|angle of the slope|distance moved up the slope|coefficient of friction; 0: smooth|any other constant resistance|pulling force; 0 if there is none|height gained|friction, down the slope|angle of P above the slope; 0: along the slope|" WT,
-    /* slope down */ "mass; or give Weight instead|" G98 "|speed at the start|speed after moving d down the slope|angle of the slope|distance moved down the slope|coefficient of friction; 0: smooth|any other constant resistance|pulling force, down the slope; 0 if there is none|height lost|friction, up the slope|angle of P above the slope; 0: along the slope|" WT,
-    /* vertical circle */ "mass|radius: the length of the string|" G98 "|speed at the lowest point|angle turned from the lowest point (from the downward vertical)|height above the lowest point|speed at that point|tension in the string (or the reaction inside a bowl)|least speed at the bottom for complete circles|" WT,
-    /* outside */ "mass|radius of the sphere|" G98 "|speed at the top|angle from the upward vertical|height below the top|speed at that point|reaction of the surface; 0 as it leaves|" WT,
-    /* centre of mass */ "mass (or area) of part 1|x of part 1's centre of mass|y of part 1's centre of mass|mass (or area) of part 2|x of part 2's centre of mass|y of part 2's centre of mass|mass of part 3; 0 if none, - if it is cut out|x of part 3's centre of mass|y of part 3's centre of mass|x of the whole shape's centre of mass|y of the whole shape's centre of mass",
-};
-
-#define DESC_ROWS 72
-static char (*desc_text)[72];           /* (5 KB: on the heap while the panel is open) */
-static char const *desc_line(int i) { return desc_text[i]; }
-
-/* "name: what it is", word-wrapped to the panel (a carried line indented) */
-static int desc_add(int n, char const *name, char const *d, int len)
-{
-    char line[200];
-    int l = snprintf(line, sizeof line, "%s: ", name);
-    if(len > (int)sizeof line - l - 1) len = sizeof line - l - 1;
-    memcpy(line + l, d, len);
-    line[l + len] = 0;
-    char const *s = line;
-    bool first = true;
-    while(*s && n < DESC_ROWS) {
-        int maxw = first ? 302 : 290, best = 0;
-        char buf[72];
-        for(int k = 0; s[k] && k < 70; k++) {
-            if(s[k] != ' ' && s[k + 1]) continue;
-            int end = s[k] == ' ' ? k : k + 1;
-            memcpy(buf, s, end);
-            buf[end] = 0;
-            if(best && os_text_width(OSF_MENU, buf) > maxw) break;
-            best = end;
-        }
-        if(!best) best = strlen(s) < 70 ? (int)strlen(s) : 70;
-        desc_text[n][0] = '\t';
-        memcpy(desc_text[n] + !first, s, best);
-        desc_text[n++][best + !first] = 0;
-        s += best;
-        while(*s == ' ') s++;
-        first = false;
-    }
-    return n;
-}
-
-/* Distribution's panel (Binomial > TOOLS > Input Descriptions): five lines over an OK row */
-static void input_descriptions(void)
-{
-    char *own = lang_list(descs[form - xf_forms]);
-    char const *d = own ? own : descs[form - xf_forms];
-    int n = 0;
-    if(!(desc_text = malloc(DESC_ROWS * sizeof *desc_text))) return;
-    if(form->f == ap_f) ap_ctr_name();          /* NOV4FIX3 */
-    for(int i = 0; i < form->nf && d && n < DESC_ROWS - 4; i++) {
-        char const *e = strchr(d, '|');
-        int len = e ? (int)(e - d) : (int)strlen(d);
-        if(n) desc_text[n++][0] = 0;
-        n = desc_add(n, form->f == ap_f ? ap_l[i] : form->f[i].name, d, len);     /* NOV4FIX3: the rows' names */
-        d = e ? e + 1 : NULL;
-    }
-    free(own);
-    popup_lines(desc_line, n, 0, draw_form);
-    free(desc_text);
-}
-
 //--- TOOLS ----------------------------------------------------------------------------------
 
-static bool can_work(void);
 static void show_work(void);
 
 static void xv_what(void), xv_descriptions(void);
-static bool tools_menu(bool result)
+static void tools_menu(void)
 {
-    /* UX5: the Setup tab: Input Descriptions first (Casio's place), then Assumptions; the Result tab keeps
-       Assumptions, Show Working (TOOLS 2) */
-    popitem_t it[4];
-    int act[4], n = 0;
-    if(!result) { it[n] = (popitem_t){ "Input Descriptions", NULL, 0 }; act[n++] = 0; }
-    if(!result && view()) { it[n] = (popitem_t){ "What Is This?", NULL, 0 }; act[n++] = 4; }
+    /* UX5: Input Descriptions first (Casio's place), then Assumptions */
+    popitem_t it[3];
+    int act[3], n = 0;
+    it[n] = (popitem_t){ "Input Descriptions", NULL, 0 }; act[n++] = 0;
+    if(!fv_engine_rows()) { it[n] = (popitem_t){ "What Is This?", NULL, 0 }; act[n++] = 4; }
     it[n] = (popitem_t){ "Assumptions", NULL, 0 }; act[n++] = 1;
-    if(result && can_work()) { it[n] = (popitem_t){ "Show Working", NULL, 0 }; act[n++] = 2; }
-    int sel = 0;                        /* NOV2FIX2: the result tab opens on Show Working, as Calculate's TOOLS does */
-    for(int k = 0; k < n; k++) if(act[k] == 2) sel = k;
-    int r = popup_list_own("Tools", it, n, sel, result ? draw_result : draw_form);
-    if(r < 0) return false;
+    int r = popup_list_own("Tools", it, n, 0, draw_form);
+    if(r < 0) return;
     if(act[r] == 4) xv_what();
-    if(act[r] == 0 && view()) xv_descriptions();
-    else if(act[r] == 0) input_descriptions();
+    if(act[r] == 0) xv_descriptions();
     if(act[r] == 1) show_notes();
-    if(act[r] == 2) { tool_hint_used(); show_work(); }
-    return true;
 }
 
 /* the CAS's logged lines become the Working rows */
@@ -3016,15 +2497,6 @@ static void take_work(void)
         m2_insert_string(&qc, "Formula Solver");
     }
 }
-
-/* Working for a result in numbers (PG09): made when it is asked for, by the
-   exact search from the same values */
-static bool can_work(void)
-{
-    if(terms_only) return terms_n > 0;
-    return sym_result ? work_n > 0 : true;      /* (UX4: the Normal forms too) */
-}
-
 
 /* UX4: the Working's first row: what was given ("m=2, æG=30, ...") */
 /* UX4: a letter in a value is shown as the Working shows it: G typed for g is g (as cas_show) */
@@ -3057,7 +2529,7 @@ static void make_question(void)
         if(!cs[i] && cv[i] == 0 && form->f[i].def == XF_ZERO) continue;     /* (a 0 the form starts with) */
         if(!first) m2_insert_string(&c, ", ");
         first = false;
-        m2_insert_string(&c, fname(i));
+        m2_insert_string(&c, form->f != ap_f || i < AP_M ? fname(i) : i == AP_M ? ap_m_only ? "n" : "n of the sum" : i == AP_B ? "second a" : "second d");
         m2_insert_char(&c, '=');
         if(cs[i]) {
             expr_t *v = m2_copy(cs[i], NULL, 0);
@@ -3241,12 +2713,23 @@ static bool gw_num;                     /* EDXFIX3: a geometric series all in nu
 static void gp_search_work(int m);
 static void gp_n_work(double n);
 static bool gp_logs(void);
+static bool ap_given(int i);
+static cx field_cx(int i);
+static cx ap_sum_at(long q, cx a, cx d);
 static void make_work(void)            /* work_rows of the result, if it has none yet */
 {
     int fi = form - xf_forms;
     if(!sym_result && !work_n && (fi == XF_NORMAL1 || fi == XF_NORMAL2)) {
         cas_work_reset();
         if(cas_init(0, 0, 0)) { cas_reset(); normal_work(fi); take_work(); }
+    }
+    if(!work_n && ap_m_only && form->f == ap_f && ap_given(AP_A) && ap_given(AP_D)) {     /* a sum alone: its own line (asked[] has no term to solve for) */
+        cas_work_reset();
+        if(cas_init(0, 0, 0)) {
+            cas_reset();
+            cx a = field_cx(AP_A), d = field_cx(AP_D);
+            if(a && d) { ap_sum_at((long)cv[AP_M], a, d); take_work(); }
+        }
     }
     if(!sym_result && !work_n && !terms_only) {
         uint16_t (*out)[XF_MAXF] = malloc(XF_SOLS * sizeof *out);
@@ -3278,7 +2761,7 @@ static void show_work(void)
         snprintf(working_title, sizeof working_title, "Working: %s", form->title);
         working_view(work_q, work_rows, work_n);
     }
-    else eq_error("No Working", NULL, draw_result);
+    else eq_error("No Working", NULL, fv_behind);
 }
 
 /* UX5: the names of the fields in bits (given: only those given, not 0 and not g's 9.8), as many as fit */
@@ -3320,7 +2803,7 @@ static void why_message(int rc, int n)
         uint32_t bits = 0;
         for(int i = 0; i < form->nf; i++) if(!cs[i] && isnan(cv[i])) bits |= 1u << i;
         name_list(l2, sizeof l2, "Unknown: ", bits, false, maxw);
-        eq_error("Not enough values", l2, draw_form);
+        eq_error("Not enough values", SERIES ? "Type one more thing the\nquestion gives" : l2, draw_form);
         return;
     }
     if(rc != XF_NO_SOLUTION || xf_why_eq < 0) {
@@ -3687,6 +3170,18 @@ static bool ap_same(cx x, cx y)
     return isfinite(a) && isfinite(b) && fabs(a - b) <= 1e-9 * (1 + fabs(a));
 }
 /* "Sₙ = n/2(14 - 0.5(n - 1))" for the series a, d */
+static cx ap_sum_at(long q, cx a, cx d)     /* its line "S10=10/2(2a+9d)=155", and the sum */
+{
+    char t[96];
+    int len = snprintf(t, sizeof t, "S");
+    len += sub_num(t + len, sizeof t - len, (int)q);
+    len += snprintf(t + len, sizeof t - len, "=\x01%ld\x02" "2\x03(", q);
+    len += ap_lin(t + len, sizeof t - len, 2, q - 1);
+    snprintf(t + len, sizeof t - len, ")=\x06" "0");
+    cx s = cas_simplify(c_mul(c_rat(q, 2), c_add(c_mul(c_int(2), a), c_mul(c_int(q - 1), d))));
+    cas_work_text("", t, &s, 1);
+    return s;
+}
 static void ap_sum_line(char L, cx a, cx d)
 {
     char t[64];
@@ -3783,13 +3278,7 @@ static int ap_two(void)
             snprintf(t + len, sizeof t - len, "=\x06" "0");
             cx uv = cas_simplify(c_add(a, c_mul(c_int(p - 1), d)));
             cas_work_text("", t, &uv, 1);
-            len = snprintf(t, sizeof t, "S");
-            len += sub_num(t + len, sizeof t - len, (int)q);
-            len += snprintf(t + len, sizeof t - len, "=\x01%ld\x02" "2\x03(", q);
-            len += ap_lin(t + len, sizeof t - len, 2, q - 1);
-            snprintf(t + len, sizeof t - len, ")=\x06" "0");
-            cx sv = cas_simplify(c_mul(c_rat(q, 2), c_add(c_mul(c_int(2), a), c_mul(c_int(q - 1), d))));
-            cas_work_text("", t, &sv, 1);
+            cx sv = ap_sum_at(q, a, d);
             if((gU && !ap_same(field_cx(AP_U), uv)) || (gS && !ap_same(field_cx(AP_S), sv))) {
                 ap_err("No Solution", gU && !ap_same(field_cx(AP_U), uv) ? "nth term doesn't fit\na and d" : "Sum S" SUBN " doesn't fit\na and d", -1);
                 return -1;
@@ -3847,7 +3336,6 @@ done:
     take_work();
     letter_res = sym_result = true;
     for(int i = 0; i < form->nf; i++) asked[i] = 0;
-    res_first = 0;
     nsols = 1;
     sol_at = 0;
     return 1;
@@ -3971,7 +3459,6 @@ static int gp_two(void)
     take_work();
     letter_res = sym_result = true;
     for(int i = 0; i < form->nf; i++) asked[i] = 0;
-    res_first = 0;
     nsols = 1;
     sol_at = 0;
     return 1;
@@ -4221,11 +3708,13 @@ static int ap_sigma(void)
     if(nu) {
         char const *n0 = letter_name(unk[0], nb[0]), *n1 = nu > 1 ? letter_name(unk[1], nb[1]) : "";
         if(ne < nu) {
-            snprintf(t, sizeof t, "To find %s%s%s:", n0, nu > 1 ? " and " : "", n1);
+            /* the last fact is the answer, with what is still needed under it (the rows' own names) */
+            letter_ans = cas_work_n() - (ne > 0);
+            snprintf(t, sizeof t, "To find %s%s%s, fill in", n0, nu > 1 ? " and " : "", n1);
             cas_work(t, 0);
-            if(!gS) cas_work(gN ? "fill in Sum S" SUBN : "fill in Sum S" SUBN " or", 0);
-            if(!gN) { cas_work(gS ? "fill in nth term: n" : "nth term: n", 0); cas_work("and nth term", 0); }
-            else if(!gU) cas_work("fill in nth term", 0);
+            if(!gS) cas_work(gN ? "Sum of the first n" : "Sum of the first n, or", 0);
+            if(!gN) cas_work("Which term, how many", 0);
+            if(!gU) cas_work("Value of that term", 0);
             goto done;
         }
         cx M[2][2], R[2], x[2];
@@ -4266,7 +3755,6 @@ done:
     take_work();
     letter_res = sym_result = true;
     for(int i = 0; i < form->nf; i++) asked[i] = 0;
-    res_first = 0;
     nsols = 1;
     sol_at = 0;
     return 1;
@@ -4528,7 +4016,6 @@ done:
     take_work();
     letter_res = sym_result = true;
     for(int i = 0; i < form->nf; i++) asked[i] = 0;
-    res_first = 0;
     nsols = 1;
     sol_at = 0;
     return 1;
@@ -4927,7 +4414,6 @@ static bool execute_now(void)
             sigma_row();
             letter_res = sym_result = true;
             for(int i = 0; i < form->nf; i++) asked[i] = 0;
-            res_first = 0;
             nsols = 1;
             sol_at = 0;
             return true;
@@ -5052,7 +4538,6 @@ solved:
         rc = XF_OK;
         n = m;
     }
-    res_dec = false;
     if(rc == XF_OK) {
         for(int k = 0; k < n && !sym_result; k++)
             for(int i = 0; i < form->nf; i++) if(is_gt(i) && !isnan(sols[k][i])) sols[k][i] = 1 - sols[k][i];
@@ -5072,7 +4557,6 @@ solved:
         }
         for(int i = 0; i < form->nf; i++) if(cs[i]) asked[i] = 0;     /* given, in letters */
         if(m_only) asked[AP_U] = 0;        /* NOV3FIX1: no nth term shown without its n */
-        res_first = 0;
         nsols = n;
         sol_at = 0;
         return true;
@@ -5085,7 +4569,6 @@ solved:
         for(int i = 0; i < XF_MAXF; i++) sols[0][i] = NAN;
         terms_only = true;
         sym_result = false;
-        res_first = 0;
         nsols = 1;
         sol_at = 0;
         return true;
@@ -5118,23 +4601,9 @@ static bool enter(int first)
     else if(line < 0) {                 /* NOV2FIX2: the terms row */
         if(ap_terms) { m2_free(e); e = m2_copy(ap_terms, NULL, 0); c.e = e; c.pos = e->n; }
     }
-    else if(view()) {                   /* (a row left at 0 is an empty one; a direction is not typed) */
+    else {                   /* (a row left at 0 is an empty one; a direction is not typed) */
         expr_t *was = xv_edit(before, sizeof before);
         if(was) { m2_free(e); e = was; c.e = e; c.pos = e->n; }
-    }
-    else if(cs[line]) {
-        m2_free(e);
-        e = m2_copy(cs[line], NULL, 0);
-        c.e = e;
-        c.pos = e->n;
-    }
-    else if(!isnan(cv[line])) {
-        char t[32];
-        ev_num_text(cv[line], 10, '\x87', t, sizeof t);
-        if(!strchr(t, 'E')) {
-            m2_insert_string(&c, t);
-            m2_to_ascii(e, before, sizeof before);
-        }
     }
     bool home = false;
     while(1) {
@@ -5171,7 +4640,7 @@ static bool enter(int first)
             break;
         }
         if(k == K_EXE || k == K_OK) {
-            if(m2_empty(e)) { cv[line] = !view() || FIO_ON ? NAN : form->f[line].def == XF_ZERO ? 0 : form->f[line].def == XF_NINE8 ? 9.8 : NAN; if(cs[line]) m2_free(cs[line]); cs[line] = NULL; }
+            if(m2_empty(e)) { cv[line] = FIO_ON ? NAN : form->f[line].def == XF_ZERO ? 0 : form->f[line].def == XF_NINE8 ? 9.8 : NAN; if(cs[line]) m2_free(cs[line]); cs[line] = NULL; }
             else {
                 char ascii[160];
                 pn_close(e);            /* NOV0FIX1: printed notation, brackets closed */
@@ -5281,7 +4750,6 @@ static void set_form(int which)
         }
     }
     line = TOP_ROW;                     /* NOV2FIX2: Arithmetic Series opens on "First terms=" */
-    off = 0;
 }
 static bool form_keys(void);
 static bool run_form(int which)
@@ -5299,40 +4767,21 @@ static bool run_form(int which)
 static bool form_keys(void)
 {
     while(1) {
-        if(result && view()) {
+        if(result) {
             if(fv_result(&xv, NULL) == K_HOME) return true;
             result = false;
         }
-        if(view()) xv_read();
-        if(result) draw_result();
-        else draw_form();
+        xv_read();
+        draw_form();
         dupdate();
-        if(view() && fv_settle(&xv, false)) { draw_form(); dupdate(); }         /* what it will find: worked out while no key waits */
+        if(fv_settle(&xv, false)) { draw_form(); dupdate(); }       /* what it will find: worked out while no key waits */
         int k = key_wait();
         if(k == K_HOME) return true;
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
-        if(result) {
-            if(k == K_BACK || k == K_PREVTAB) result = false;
-            if(k == K_FORMAT) {
-                /* UX4: an exact result: exact <-> decimal; else (numbers, letters) its Working */
-                bool any = false;
-                for(int i = 0; i < form->nf; i++)
-                    if(isnan(asked[i]) && res_e[sol_at][i] && (isfinite(sols[sol_at][i]) || res_d[sol_at][i])) any = true;
-                if(sym_result && any) res_dec = !res_dec;
-                else if(can_work()) show_work();
-                continue;
-            }
-            if(k == K_TOOLS) { tools_menu(true); continue; }
-            if(k == K_UP && res_first) res_first--;
-            if(k == K_DOWN && res_more) res_first++;
-            if(k == K_LEFT) sol_at = (sol_at + nsols - 1) % nsols;
-            if(k == K_RIGHT) sol_at = (sol_at + 1) % nsols;
-            continue;
-        }
         if(k == K_BACK || k == K_PREVTAB) return false;
-        if(k == K_TOOLS) { tools_menu(false); continue; }
+        if(k == K_TOOLS) { tools_menu(); continue; }
         int top = TOP_ROW;
-        if(view() && xv_key(k)) continue;
+        if(xv_key(k)) continue;
         if(k == K_UP || k == K_DOWN) line = top + list_step(k, line - top, form->nf - top + 1);     /* V200HOLD */
         else if(k == K_NEXTTAB) result = execute();
         else if(line == form->nf) {
@@ -5345,7 +4794,7 @@ static bool form_keys(void)
         else if(k == K_OK || k == K_RIGHT || eq_types_something(k) || field_starts(k)) {
             int const was = line;
             if(enter(k == K_OK || k == K_RIGHT ? -1 : k)) return true;
-            if(view() && line != was) xv_typed(was);
+            if(line != was) xv_typed(was);
         }
     }
 }
@@ -5358,9 +4807,11 @@ bool x_formula_form(int which)
     if(question_of(which) >= 0) return xq_solve_only(question_of(which));
     LATE(formula);
     LANG_OURS;
+    if(!PART_READY(fview, eq_blank)) return false;
     xform_load();                   /* SAVE1 */
     bool home = run_form(which);
-    if(xv.look) { fv_close(); memset(&xv, 0, sizeof xv); }
+    fv_close();
+    memset(&xv, 0, sizeof xv);
     xform_save();
     return home;
 }

@@ -10,6 +10,7 @@ on main 3b7f047, UX9_SIM=<main's sim> --png ux9_frames/before), the text drawn (
 scrolling, and the + off screens pixel for pixel as main's.
     python3 tests/ux9test.py [-v] [--update] [--png DIR]"""
 import hashlib, os, subprocess, sys
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from said import Said
 from concurrent.futures import ThreadPoolExecutor
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -56,7 +57,7 @@ SCREENS = [
     ('r form sqrt17 result rad', RF17 + 'NEXTTAB', C, False),
     ('transformation result deg', G2 + 'NEXTTAB', GT, True),
     ('transformation result deg, down', G2 + 'NEXTTAB DOWN DOWN DOWN DOWN DOWN', GT, True),
-    ('induction result', IND + 'NEXTTAB', RC, False),
+    ('induction result', IND + 'NEXTTAB DOWN', RC, False),
     ('induction result, down', IND + 'NEXTTAB DOWN DOWN DOWN DOWN', RC, False),
     ('equation type list', 'DOWN UP', E, False),
     ('chi two-way observed list', TW + ' DOWN OK', ST, False),
@@ -104,9 +105,9 @@ LACKS = [
 ]
 SAME = [  # (screen, screen): the same frame
     ('r form sqrt17 result deg, FORMAT', 'r form sqrt17 result deg, FORMAT right left'),
+    ('r form sqrt17 result deg, FORMAT', 'r form sqrt17 result deg, FORMAT right'),     # (all of it is on the screen: RIGHT only moves an answer that is wider)
 ]
-DIFF = [  # LEFT/RIGHT scroll a headline wider than the screen
-    ('r form sqrt17 result deg, FORMAT', 'r form sqrt17 result deg, FORMAT right'),
+DIFF = [
     ('r form sqrt17 result deg', 'r form sqrt17 result deg, FORMAT'),
 ]
 BEFORE_SAME = ['equation type list, vanilla', 'chi two-way observed list, vanilla', 'moments setup, vanilla Equation']   # + off: as main

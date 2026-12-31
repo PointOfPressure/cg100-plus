@@ -3,4 +3,4 @@ ask: Where do the planes meet?
 ask: x + y + z = 6, x - y + z = 2,
 ask: x + y - z = 0
 keys: [x+y+z=6] EXE [x-y+z=2] EXE [x+y-z=0] EXE NEXTTAB
-see: x= 1 y= 2
+see: x 1

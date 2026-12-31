@@ -11,6 +11,7 @@ usual: values in the usual range for the 60 maths types (x_usual.c), from many s
 same way (FORMIO_LOG=$PWD/out/forms.txt tests/run.sh imp2test lettertest formtest; tests/v210formstest.py --log out/forms.txt).
 Prints 'passed N of M'."""
 import glob, importlib, math, os, re, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -33,7 +34,7 @@ def check(name, ok, why=''):
 esc = lambda s: s.replace('\n', '\\n').replace('\t', '\\t')
 def forms(script, **env):
     """the lines that sim/forms.inc prints for a script (a list of tuples)"""
-    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_')}
+    e = {k: v for k, v in os.environ.items() if not k.startswith('SIM_') or k == 'SIM_ROWS'}
     e.update(SIM_APP='forms', **env)
     text = '\n'.join('\t'.join(esc(str(w)) for w in l) for l in script) + '\n'
     p = subprocess.run([SIM], input=text.encode('latin-1'), capture_output=True, timeout=600, env=e, cwd=scratch.DIR)

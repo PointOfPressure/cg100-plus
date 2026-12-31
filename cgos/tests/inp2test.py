@@ -20,6 +20,7 @@ invisible when exiting apps"). REPORT-inp2.md, ~/dev/cg100/INPUT-PARITY.md.
      each blinking case is kept in inp2test_frames.txt (--update after looking).
     python3 tests/inp2test.py [-v] [--update]"""
 import hashlib, os, re, shutil, subprocess, sys, tempfile
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import scratch
 from conform import strip_keep          # V101FIX: the lists' right-hand strips are not compared
 os.chdir(os.path.dirname(os.path.abspath(__file__)))

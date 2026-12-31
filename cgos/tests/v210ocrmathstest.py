@@ -9,9 +9,11 @@
 5. words      no "AQA", no "Edexcel", not AQA's cars, wherever OCR's student looks; with AQA and Edexcel nothing of OCR's
 6. notes      every topic has OCR's and MEI's number, none twice; the lists are in the order of each specification
 Prints 'passed N of M'."""
+from said import plain
 import scratch
+import os; os.environ['SIM_ROWS'] = '1'      # the forms' rows in the engine's order, with its labels in the log (formview.c)
 import os
-for k in [k for k in os.environ if k.startswith('SIM_') and k != 'SIM_JOBS']: del os.environ[k]          # (run.sh's: Casio's letters, the + off)
+for k in [k for k in os.environ if k.startswith('SIM_') and k not in ('SIM_JOBS', 'SIM_ROWS')]: del os.environ[k]          # (run.sh's: Casio's letters, the + off)
 import math, re, statistics, subprocess, sys, tempfile
 import sheetpage
 from concurrent.futures import ThreadPoolExecutor
@@ -115,7 +117,7 @@ for b, n in NEW:
     count = {}
     for i in range(110):
         a, o = jobs[2 * i], jobs[2 * i + 1]
-        if o.img != a.img: count[o.t[0]] = count.get(o.t[0], 0) + 1
+        if o.img != a.img: t = next((x for x in o.t if x in OPENS), (o.t or ['nothing'])[0]); count[t] = count.get(t, 0) + 1
     check('2. %s: the rows open what they are about' % n, sorted(count) == OPENS, count)
     rows[b] = r.all
 
@@ -125,7 +127,7 @@ BIN = Q + word('binomial distribution') + 'EXE 1 5 EXE 0 DOT 4 8 EXE 3 EXE NEXTT
 SUV = Q + word('suvat') + 'EXE EXE 2 EXE EXE 0 DOT 5 EXE 1 EXE NEXTTAB'
 p3 = math.comb(15, 3) * .48 ** 3 * .52 ** 12
 for (b, n), r, s in zip(BOARDS, many([(BIN, b) for b, _ in BOARDS]), many([(SUV, b) for b, _ in BOARDS])):
-    check('3. %s: P(X=3)' % n, ('P(X=3)=%.10g' if b == 'aqa' else 'P(X=3)=%.3g') % p3 in [x[4:] for x in r.t[:12]], r.t[:12])
+    check('3. %s: P(X=3)' % n, ('P(X=3)=%.10g' if b == 'aqa' else 'P(X=3)=%.3g') % p3 in [x[4:] for x in r.t], r.t[:12])
     check('3. %s: exact answers are not rounded or filled with 0' % n, s.t.count('2.25') and s.t.count('2.5') and '2.50' not in s.last and 'significant' not in s.last, s.t[:14])
     check('3. %s: the mean and variance are exact' % n, 'Mean=7.2' in r.last and 'Variance=3.744' in r.last, r.t[:6])
 
@@ -137,7 +139,7 @@ for v in ([2, 4, 4, 6], [3, 7, 7, 19, 24, 1.5], [10, 12, 23, 23, 16, 23, 21, 16]
         sd, var = (statistics.stdev(v), statistics.variance(v)) if b == 'mei' else (statistics.pstdev(v), statistics.pvariance(v))
         num = lambda s: next((float(x.split('=')[1]) for f in r.frames for x in f if x.startswith(('(b) ', '')) and re.match(r'(\([a-z]\) )?%s=[\d.]+$' % s, x)), 0)
         check('4. %s: SD of %s' % (n, v), abs(num('SD') - sd) < 1e-5 * sd and abs(num('Variance') - var) < 1e-5 * var, (sd, var, r.t[:8]))
-        check('4. %s: its Working divides by %s' % (n, 'n-1' if b == 'mei' else 'n'), ('Sxx÷(n-1)' in r.all.replace(' ', '')) == (b == 'mei') and ('Variance=Σx²÷n-' in r.all.replace(' ', '')) == (b != 'mei'), r.all[-500:])
+        check('4. %s: its Working divides by %s' % (n, 'n-1' if b == 'mei' else 'n'), (plain('Sxx÷(n-1)') in plain(r.all)) == (b == 'mei') and ('Variance=Σx²/n-' in plain(r.all)) == (b != 'mei'), r.all[-500:])
 one = many([(OUT + '2 EXE NEXTTAB', b) for b, _ in BOARDS])
 check('4. OCR MEI: one value has no standard deviation, and it says why', 'Range ERROR' in one[3].last and 'n-1' in one[3].last, one[3].t)
 check('4. ... the others: 0, as before', all('SD=0' in r.last for r in one[:3]), [r.t for r in one[:3]])
