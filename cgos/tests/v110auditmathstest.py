@@ -83,9 +83,9 @@ check('parametric: ... seen while typing', s.has('2T') or s.has('2t'), s.m)
 s = Scr(Q(11) + 'XTT')
 check('implicit: x,THETA,T is still x', s.has('\\x90') and not s.has('T'), s.m)
 # s=t^3-2t at t=2: 4, 10, 12
-s = Scr(Q(-3 - FUR) + 'EXE EXE XTT POW 3 RIGHT MINUS 2 XTT EXE EXE EXE EXE EXE EXE EXE 2 EXE NEXTTAB')
+s = Scr(Q(-3 - FUR) + 'EXE EXE XTT POW 3 RIGHT MINUS 2 XTT EXE EXE EXE EXE EXE EXE EXE 2 EXE NEXTTAB', SIM_ROWS='1')
 check('variable acceleration: s in t with the key: v=3t^2-2, a=12 at t=2', s.has('3t', '6t', '10', '12'), s.all)
-s = Scr(Q(-6 - FUR) + 'DOWN ' * 10)
+s = Scr(Q(-6 - FUR) + 'DOWN ' * 10, SIM_ROWS='1')
 check('slope: From rest is one of the ways it moves, and the first', s.has('From rest'), s.t)
 
 #--- 2. the unit circle -------------------------------------------------------------------------

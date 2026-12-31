@@ -209,7 +209,7 @@ WORDS = {
         'the form: what each letter is': (CI, ('Number of payments', 'Interest per year', 'Start amount', 'Regular payment', 'End amount')),
         'an amount above 0 is got': (CI + '4 EXE 3 EXE 2 0 0 0 EXE UP', ('2000', 'Start amount      you get')),
         'a date: CASIO\'s page': (DAYS + 'DOWN DOWN OK 1 2 EXE 2 5 EXE', ('Month', 'Day', 'Year', '12', '25', 'Confirm')),
-        '... taken': (DAYS + 'DOWN DOWN DOWN OK 1 2 EXE 2 5 EXE EXE EXE EXE UP UP OK TOOLS 4', ('Days between: 359', 'Second date: Wed 25 Dec 2024')),
+        '... taken': (DAYS + 'DOWN DOWN DOWN OK 1 2 EXE 2 5 EXE EXE EXE EXE PGUP OK TOOLS 4', ('Days between: 359', 'Second date: Wed 25 Dec 2024')),
         '... that is none': (DAYS + 'DOWN DOWN OK 2 EXE 3 0 EXE EXE EXE EXE', ('Invalid Setting',)),
         'a list by its number': ('EXP DOWN DOWN OK DOWN DOWN DOWN OK 2 EXE', ('List2', 'Amounts are in')),
         '... of 27': ('EXP DOWN DOWN OK DOWN DOWN DOWN OK 2 7 EXE', ('Out of Domain',)),

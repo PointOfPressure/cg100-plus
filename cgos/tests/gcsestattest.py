@@ -85,7 +85,7 @@ for a in (1, 40):
     check('a 27th goes into no other field', 'How many values = 26' in l and '777' not in l, l[:300])
 def graph(times, speeds, *more):                # the search's Speed-Time Graph, filled in
     lst = lambda v: [k for i, n in enumerate(v) for k in ['COMMA'] * (i > 0) + sciplay.num(str(n))] + ['EXE']
-    return plain(sim(['CATALOG'] + ['DOT' if c == ' ' else LET[c] for c in 'SPEED TIME'] + ['EXE'] + lst(times) + lst(speeds) + [k for m in more for k in sciplay.num(m) + ['EXE']] + ['NEXTTAB'] + ['DOWN'] * 12, SIM_BOARD='2')[1])
+    return plain(sim(['CATALOG'] + ['DOT' if c == ' ' else LET[c] for c in 'SPEED TIME'] + ['EXE'] + lst(times) + lst(speeds) + [k for m in more for k in sciplay.num(m) + ['EXE']] + ['NEXTTAB', 'EXE'] + ['DOWN'] * 12, SIM_BOARD='2')[1])       # (EXE: its Working: V210FORMLOOK)
 for t, v, d in (((0, 5, 12), (0, 8, 8), 76), ((0, 4, 10, 15), (0, 12, 12, 0), 126)):
     l = graph(t, v)
     check('speed-time graph %s: the distance %d' % (t, d), '(b) Distance = area under the graph' in l and 'Average speed=%d\xb9' % d in l.replace(' =', '='), l[-600:])

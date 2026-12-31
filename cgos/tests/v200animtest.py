@@ -207,8 +207,9 @@ if want('menus'):
         k, full = j
         r = run(k + ' DOWN' * 9 + ' UP' * 10, 1, 'Light', full)
         s = r.steps[len(k.split()) + 1:]
-        there = sum(bool(x) and x[0][0] == 'sel' and x[0][1] <= -150 and len(x) >= 4 for x in s[:9])
-        back = sum(bool(x) and x[0][0] == 'sel' and x[0][1] >= 150 and len(x) >= 4 for x in s[9:])
+        wide = 60 if k == '2 TOOLS 1 OK' else 150      # (V210FORMLOOK: Constant Acceleration's rows end at its drawing)
+        there = sum(bool(x) and x[0][0] == 'sel' and x[0][1] <= -wide and len(x) >= 4 for x in s[:9])
+        back = sum(bool(x) and x[0][0] == 'sel' and x[0][1] >= wide and len(x) >= 4 for x in s[9:])
         return there, back, sum(not x and not o for x, o in zip(s, r.once[len(k.split()) + 1:]))      # (V200HOMETILE: round the form's end at once)
     J = [(k, f) for k in FORMS for f in (0, 1)]
     R8 = par(form, J)
