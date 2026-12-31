@@ -147,7 +147,6 @@ LK(trans_k, "Where a graph goes under y=af(bx+c)+d.", "For stretches, shifts and
 
 fv_look_t const *lk_pure(int t)
 {
-    if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
     case XS_STAT: return &stat_k; case XS_TANGENT: return &tan_k; case XS_AREA: return &area_k; case XS_TRIG: return &trig_k; case XS_PFRAC: return &pfrac_k;
     case XS_BINOM: return &binom_k; case XS_COEF: return &coef_k; case XS_PARTS: return &parts_k; case XS_SUBST: return &subst_k; case XS_ROOT: return &root_k;

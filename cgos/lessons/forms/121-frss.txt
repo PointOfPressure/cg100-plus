@@ -3,4 +3,4 @@ ask: Sxx = 40, Syy = 60 and Sxy = 36.
 ask: Find r and the residual sum of squares.
 keys: EXE EXE EXE 40 EXE 60 EXE 36 EXE NEXTTAB
 see: 27.6
-see: 0.7348
+see: 0.735

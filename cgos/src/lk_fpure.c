@@ -103,7 +103,6 @@ LK(fhyp_k, "Solves or proves with sinh, cosh and tanh.", "For hyperbolic equatio
 
 fv_look_t const *lk_fpure(int t)
 {
-    if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
     case XS_FZ: return &fz_k; case XS_FZEQ: return &fzeq_k; case XS_FPGON: return &fpgon_k; case XS_FLOCI: return &floci_k; case XS_FMAT: return &fmat_k;
     case XS_FPLANES: return &fplanes_k; case XS_FVEC: return &fvec_k; case XS_FCROSS: return &fcross_k; case XS_FPOLAR: return &fpolar_k;

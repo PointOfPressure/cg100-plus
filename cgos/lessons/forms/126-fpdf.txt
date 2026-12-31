@@ -2,5 +2,5 @@ form: XS_FPDF
 ask: f(x) = x/2 for x from 0 to 2.
 ask: Find the median and the mean.
 keys: DOWN FRAC XTT DOWN 2 RIGHT EXE 0 EXE 2 EXE NEXTTAB
-see: Median= √(2)
+see: Median √(2)
 see: (4)÷(3)

@@ -85,7 +85,6 @@ LK(fsurf_k, "A surface z=f(x,y): stationary points and planes.", "For partial de
 
 fv_look_t const *lk_fmore(int t)
 {
-    if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
     case XS_FEIG: return &feig_k; case XS_FDET: return &fdet_k; case XS_FTRM: return &ftrm_k; case XS_FLIM: return &flim_k; case XS_FINEQ: return &fineq_k;
     case XS_FRAT: return &frat_k; case XS_FCON: return &fcon_k; case XS_FARC: return &farc_fk; case XS_FRED: return &fred_k; case XS_FSIMP: return &fsimp_k;

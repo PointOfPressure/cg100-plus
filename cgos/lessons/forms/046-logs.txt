@@ -1,4 +1,4 @@
 form: XS_LOGS
 ask: Solve 3 to the power x = 20.
 keys: 3 POW XTT RIGHT [=20] EXE NEXTTAB
-see: 2.72
+see: 2.73

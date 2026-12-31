@@ -2,4 +2,4 @@ form: XS_FZ
 ask: Find the modulus and the argument
 ask: of 3 + 4i.
 keys: [3+4] SHIFT 9 EXE NEXTTAB
-see: |z|= 5
+see: |z| 5

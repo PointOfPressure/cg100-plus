@@ -3,5 +3,5 @@ ask: P(A) = 0.5, P(B) = 0.4
 ask: and P(A and B) = 0.2.
 ask: Find P(A or B) and P(A given B).
 keys: 0.5 EXE 0.4 EXE 0.2 EXE NEXTTAB
-see: 0.7
-see: 0.5
+see: (7)÷(10)
+see: (1)÷(2)

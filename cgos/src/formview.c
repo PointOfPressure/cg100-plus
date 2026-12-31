@@ -203,6 +203,7 @@ static bool letter_in(expr_t const *e, int which)
         if(t->kind != IT_CHAR) { if(letter_in(t->a, which) || letter_in(t->b, which) || letter_in(t->c, which) || letter_in(t->d, which)) return true; continue; }
         int const c = t->code | 0x20;
         if(t->code < 0x80 && c >= 'a' && c <= 'z' && (which > 0 ? c == which : !strchr(which ? "eg" : "txeij", c))) return true;
+        if(which == 'x' && t->code == 0x90) return true;
         if(which < 0 && (t->code == 0xe647 || t->code == 0xe640)) return true;      /* theta, alpha */
     }
     return false;
@@ -963,7 +964,7 @@ void fv_draw(fv_form_t const *f, int at, expr_t const *typing, cursor_t const *c
 typedef struct {
     char name[64], sym[16], unit[32];
     char full[128], sf3[80];            /* all its digits; to 3 significant figures ("" the same) */
-    expr_t *e;                          /* as maths, when it is more than a number */
+    expr_t *e, *e3;                     /* as maths, when it is more than a number; its decimals to 3 significant figures (NULL: it has none longer) */
     char const *const *way;
     uint8_t field;
     bool then;                          /* it is a time: what comes after it is then */
@@ -1000,7 +1001,7 @@ static bool a_number(char const *t)
 }
 void fv_result_free(void)
 {
-    for(int i = 0; i < res.n; i++) m2_free(res.a[i].e);
+    for(int i = 0; i < res.n; i++) { m2_free(res.a[i].e); m2_free(res.a[i].e3); }
     free(res.a);
     res.a = NULL;
     res.n = 0;
@@ -1022,8 +1023,10 @@ static void short_numbers(char *t)
         p += n ? n : 1;
     }
 }
+static bool all_digits;                 /* (how many are right is what the form finds: none is cut) */
 static void short_text(ans_t *o)
 {
+    if(all_digits) return;
     if(strlen(o->full) >= sizeof o->sf3) { short_numbers(o->full); return; }
     strcpy(o->sf3, o->full);
     short_numbers(o->sf3);
@@ -1037,6 +1040,21 @@ static expr_t *roots_drawn(char const *t)
     for(; *t && n < (int)sizeof b - 5; t++) if(*t == '\x86' && t[1] == '(') { memcpy(b + n, "sqrt", 4); n += 4; } else b[n++] = *t;
     b[n] = 0;
     return fio_expr(b);
+}
+/* 5e^(0.927295218i): the decimals in it to 3 significant figures; NULL: it has none that long */
+static expr_t *short_maths(expr_t *e)
+{
+    char was[200], t[200], again[200];
+    m2_to_linear(e, was, sizeof was);
+    if(strlen(was) > sizeof was - 8) return NULL;
+    strcpy(t, was);
+    short_numbers(t);
+    if(!strcmp(t, was)) return NULL;
+    expr_t *r = fio_expr(was);          /* (only where the text says all there is) */
+    if(!r) return NULL;
+    m2_to_linear(r, again, sizeof again);
+    m2_free(r);
+    return strcmp(was, again) ? NULL : fio_expr(t);
 }
 static char const *text_of(ans_t const *a) { return a->sf3[0] && !res.all ? a->sf3 : a->full; }
 /* a line of words that is an answer all the same: "(b) F=-R=10i-5j N", "26.6\x9c above i": the look has a name for what is before
@@ -1202,6 +1220,7 @@ static bool result_make(fv_form_t const *f)
     res.look = f->look;
     pick_now(f);
     res.all = false;
+    all_digits = f->digits;
     for(int k = 0; res.n < ANSWERS - 1; k++) {
         char const *t = fv_taken(f, k);
         if(!t) break;
@@ -1282,7 +1301,7 @@ static bool result_make(fv_form_t const *f)
                 label_b[strcspn(label_b, ":")] = 0;
                 memmove(o->full, v + 2, strlen(v + 2) + 1);
                 snprintf(o->name, sizeof o->name, "%s", label_b);
-                if(a_number(o->full)) to_3(strtod(o->full[0] == '\x87' ? o->full + 1 : o->full, NULL) * (o->full[0] == '\x87' ? -1 : 1), o->sf3, sizeof o->sf3);
+                if(a_number(o->full) && !f->digits) to_3(strtod(o->full[0] == '\x87' ? o->full + 1 : o->full, NULL) * (o->full[0] == '\x87' ? -1 : 1), o->sf3, sizeof o->sf3);
                 o->field = FP_NONE;
                 continue;
             }
@@ -1331,7 +1350,7 @@ static bool result_make(fv_form_t const *f)
         o->field = w.field;
         o->zero = !line && a->v == 0;
         char p[128];
-        if(!line && a->e && !a_number(o->full) && !plain(a->e, p, sizeof p)) o->e = m2_copy(a->e, NULL, 0);
+        if(!line && a->e && !a_number(o->full) && (!plain(a->e, p, sizeof p) || (!f->ready && strstr(o->full, "\xe6\x4f")))) o->e = m2_copy(a->e, NULL, 0);     /* (11pi is exact, 34.6 is not) */
         if(!line && !o->e && (strstr(o->full, "^(") ? !f->ready : strstr(o->full, "\x86(") && strstr(o->full, ")/"))) o->e = roots_drawn(o->full);      /* 20+65e^(-0.115x), its power raised */
         if(f->ready) {                  /* what the engine rounded it to; FORMAT: what it was before that */
             if(isfinite(a->v) && strlen(o->full) < sizeof o->sf3 && !same_digits(o->full, a->v)) {
@@ -1341,7 +1360,7 @@ static bool result_make(fv_form_t const *f)
             continue;
         }
         if(!line && !f->digits && (!f->acc || o->e)) to_3(a->v, o->sf3, sizeof o->sf3);
-        if(!f->acc && !o->e && !o->sf3[0] && !a_number(o->full) && strlen(o->full) < sizeof o->sf3) {     /* 16.7i-2.92j */
+        if(!f->acc && !f->digits && !o->e && !o->sf3[0] && !a_number(o->full) && strlen(o->full) < sizeof o->sf3) {     /* 16.7i-2.92j */
             strcpy(o->sf3, o->full);
             short_numbers(o->sf3);
             if(!strcmp(o->sf3, o->full)) o->sf3[0] = 0;
@@ -1357,16 +1376,17 @@ static bool result_make(fv_form_t const *f)
         }
     }
     free(a);
-    if(f->ready || f->kept) goto done;
+    if(f->ready) goto done;
     /* the same thing found twice is one answer */
     for(int i = 1; i < res.n; i++) for(int j = 0; j < i; j++) {
         ans_t const *p = &res.a[i], *q = &res.a[j];
-        if(p->text || q->text || !p->name[0] || strcmp(p->name, q->name) || strcmp(p->sym, q->sym) || (p->field == FP_NONE && p->name[1]) || strcmp(p->full + strspn(p->full, " "), q->full + strspn(q->full, " ")) || strcmp(p->unit, q->unit) || p->minus != q->minus) continue;
+        if(p->text || q->text || !p->name[0] || strcmp(p->name, q->name) || strcmp(p->sym, q->sym) || strcmp(p->full + strspn(p->full, " "), q->full + strspn(q->full, " ")) || strcmp(p->unit, q->unit) || p->minus != q->minus) continue;
         m2_free(p->e);
         memmove(&res.a[i], &res.a[i + 1], (size_t)(--res.n - i) * sizeof *res.a);
         i--;
         break;
     }
+    if(f->kept) goto done;
     /* T1=0.577T2, and further on T1=9.8: what is a number goes first */
     for(int i = 0, n = res.n; i < n; i++) for(int j = i + 1; j < n; j++) {
         if(res.a[i].text || res.a[i].field == FP_NONE || res.a[j].field != res.a[i].field || res.a[i].sf3[0] || a_number(res.a[i].full) || !(res.a[j].sf3[0] || a_number(res.a[j].full))) continue;
@@ -1407,11 +1427,12 @@ static bool result_make(fv_form_t const *f)
     for(int i = to; i < res.n; i++) {
         ans_t const t = res.a[i];
         int const c = t.name[0] | 0x20;
-        if(t.text || t.name[1] || t.sym[0] || c < 'a' || c > 'z' || !any_letter(f, c)) continue;
+        if(t.text || t.name[1] || t.sym[0] || c < 'a' || c > 'z' || !any_letter(f, c) || (c == 'x' && !any_letter(f, 'y'))) continue;     /* (x alone is what a curve is in) */
         memmove(&res.a[to + 1], &res.a[to], (size_t)(i - to) * sizeof t);
         res.a[to++] = t;
     }
 done:
+    for(int i = 0; i < res.n && !f->ready && !f->digits; i++) if(res.a[i].e) res.a[i].e3 = short_maths(res.a[i].e);
 #ifndef __sh__
     if(getenv("SIM_TEXTLOG")) for(int i = 0; i < res.n; i++) fprintf(stderr, "LOOKANS\t%d\t%d\t%s\t%s\n", res.a[i].text ? -2 : res.a[i].field, res.a[i].minus, res.a[i].text ? text_of(&res.a[i]) : res.a[i].full, res.a[i].name);
 #endif
@@ -1420,7 +1441,7 @@ done:
 static void answer_cell(ans_t const *a, cell_t *c, bool brief)
 {
     *c = (cell_t){ .name = a->name, .sym = a->sym, .unit = a->unit, .ink = OS_BLACK };
-    if(a->e && !(res.all && a->sf3[0])) c->e = a->e;
+    if(a->e && !(res.all && a->sf3[0])) c->e = a->e3 && !res.all ? a->e3 : a->e;
     else snprintf(c->val, sizeof c->val, "%s", !res.all && a->sf3[0] ? a->sf3 : a->full);
     if(a->e && res.all && a->sf3[0]) snprintf(c->val, sizeof c->val, "%s", a->sf3);
     if(a->way && !a->zero) c->word = a->way[(a->minus ? 2 : 0) + brief];
@@ -1544,7 +1565,7 @@ static void result_page(fv_form_t const *f, int lit)
     else if(f->acc) { snprintf(t, sizeof t, TR("To %s"), TR(f->acc)); sentence(t); }
     else if(!res.all) {
         bool any = false;
-        for(int i = 0; i < res.n; i++) any |= res.a[i].sf3[0] && !res.a[i].e;
+        for(int i = 0; i < res.n; i++) any |= res.a[i].e3 || (res.a[i].sf3[0] && !res.a[i].e);
         if(any) sentence(TR("To 3 significant figures"));
     }
     free(q);

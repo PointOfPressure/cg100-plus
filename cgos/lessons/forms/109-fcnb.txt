@@ -2,4 +2,4 @@ form: XS_FCNB
 ask: An ellipse has a = 5 and b = 3.
 ask: Find its equation, eccentricity and foci.
 keys: DOWN 5 EXE 3 EXE NEXTTAB
-see: e = (4)÷(5)
+see: e (4)÷(5)

@@ -2,4 +2,4 @@ form: XS_FHCF
 ask: Use Euclid's algorithm to find the highest
 ask: common factor of 252 and 105.
 keys: 252 EXE 105 EXE NEXTTAB
-see: HCF=21
+see: HCF 21

@@ -3,4 +3,4 @@ ask: A sequence has first term 1, and each
 ask: term is 2 times the one before, plus 3.
 ask: Find the second term.
 keys: DOWN 2 EXE 3 EXE 1 EXE NEXTTAB
-see: 2=5
+see: 2 5

@@ -2,4 +2,4 @@ form: XS_MODEL
 ask: y = ab^x goes through (2, 12) and (5, 96).
 ask: Find a and b.
 keys: EXE DOWN OK DOWN*2 2 EXE 12 EXE 5 EXE 96 EXE NEXTTAB
-see: a=3 b=2
+see: a 3 b 2

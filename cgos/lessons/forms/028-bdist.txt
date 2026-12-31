@@ -2,4 +2,4 @@ form: XS_BDIST
 ask: X has the distribution B(15, 0.3).
 ask: Find P(X = 4).
 keys: 15 EXE 0.3 EXE 4 EXE NEXTTAB
-see: 0.218
+see: 0.219

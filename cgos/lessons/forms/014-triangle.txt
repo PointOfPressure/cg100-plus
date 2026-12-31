@@ -2,5 +2,5 @@ form: XS_TRIANGLE
 ask: In triangle ABC a = 7, b = 8, C = 60°.
 ask: Find c and the area.
 keys: 7 EXE 8 EXE EXE EXE EXE 60 EXE NEXTTAB
-see: 7.549
-see: 24.24
+see: 7.55
+see: 24.2

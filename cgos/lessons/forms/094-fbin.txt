@@ -2,4 +2,4 @@ form: XS_FBIN
 ask: a*b = a + b + ab.
 ask: Find its identity and inverses.
 keys: [a+b+ab] EXE NEXTTAB
-see: e= 0
+see: Identity e 0

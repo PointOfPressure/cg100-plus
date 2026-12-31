@@ -4,4 +4,4 @@ ask: 20 ride. One is picked. Find P(a boy)
 ask: and P(walks).
 keys: [14,6] EXE [10,20] EXE NEXTTAB
 see: 0.4
-see: 0.48
+see: (12)÷(25)

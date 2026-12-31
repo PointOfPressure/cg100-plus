@@ -2,4 +2,4 @@ form: XS_FINT
 ask: Find the integral of 1/√x
 ask: from 0 to 9.
 keys: DOWN FRAC 1 DOWN SQRT XTT RIGHT RIGHT EXE 0 EXE 9 EXE NEXTTAB
-see: Integral= 6
+see: Integral 6

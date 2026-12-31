@@ -2,4 +2,4 @@ form: XS_FTAN
 ask: Use t = tan(x/2) to solve
 ask: 3sin x + 4cos x = 5 from 0° to 360°.
 keys: [3sinx)+4cosx)=5] EXE 0 EXE 360 EXE NEXTTAB
-see: 36.8
+see: 36.9

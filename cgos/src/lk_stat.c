@@ -68,7 +68,6 @@ LK(lds_k, "Questions about AQA's large data set of cars.", "For Paper 3 question
 
 fv_look_t const *lk_stat(int t)
 {
-    if(show_on) return NULL;    /* a Show Me lesson presses the keys of the form as it was (cgos/lessons/forms/) */
     switch(t) {
     case XS_BTEST: return &btest_k; case XS_NTEST: return &ntest_k; case XS_COND: return &cond_k; case XS_NORMAL: return &normal_k;
     case XS_CORR: return &corr_k; case XS_P3TABLE: return &ptab_k; case XS_P3PICK: return &pick_k; case XS_P3VENN: return &venn3_k;

@@ -3,4 +3,4 @@ ask: Find the asymptotes and turning points of
 ask: y = (x² + 3)/(x + 1).
 keys: FRAC [x²+3] DOWN [x+1] RIGHT EXE NEXTTAB
 see: Maximum (-3, -6)
-see: Asymptote y = x-1
+see: Asymptote y x-1

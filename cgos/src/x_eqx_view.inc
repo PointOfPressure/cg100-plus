@@ -243,10 +243,16 @@ static void v_say(fio_answer_t *o, bool first)
         snprintf(o->name, sizeof o->name, "%s", TR(finds[k].name));
         if(o->text[0] == '(' && o->text[1] && o->text[2] == ')' && !o->e) memmove(o->text, o->text + 4, strlen(o->text + 3));
     }
+    if(solve_t == XS_FZ && !strcmp(o->name + (o->name[0] == '(' ? 4 : 0), "z=")) {       /* the same number three ways */
+        char const *w = strstr(o->text, "cos") ? "Polar form" : strstr(o->text, "e^") ? "Exponential form" : "Cartesian form";
+        snprintf(o->name, sizeof o->name, "%s", TR(w));
+        o->en = NULL;
+        return;
+    }
     char const *n = o->name[0] == '(' && o->name[1] && o->name[2] == ')' ? o->name + 4 : o->name;
     bool const y = !strcmp(n, "y="), x = !strcmp(n, "x=");
     if(!y && !x) return;
-    if(o->e && (solve_t == XS_FDE || solve_t == XS_FSYS) && (q_letter(o->e, 'X') || q_letter(o->e, 'T'))) {     /* with its constants, and without */
+    if(o->e && (solve_t == XS_FDE || solve_t == XS_FSYS || solve_t == XS_FOSC) && (q_letter(o->e, 'X') || q_letter(o->e, 'T'))) {     /* with its constants, and without */
         snprintf(o->name, sizeof o->name, TR(q_letter(o->e, 'A') || q_letter(o->e, 'B') || q_letter(o->e, 'C') ? "General %s" : "Particular %s"), x ? "x" : "y");
         o->en = NULL;
         return;
@@ -518,7 +524,6 @@ static void view_open(void)
     fv_look_t const *k = which == X_SOLVE ? look_of(solve_t, form == &sforms[solve_t]) : NULL;
     au.base = NULL;
     if(!k) {
-        if(show_on) return;             /* (a lesson presses the form as it was) */
         if(which == X_SOLVE && more_at >= 0 && (au.base = look_of(solve_t, true)) && au.base->draw && au.base->map) au.base = NULL;
         automatic = true;
         au.look.row = NULL;
@@ -537,7 +542,7 @@ static void view_open(void)
         auto_look();
     }
     vf.kept = which != X_SOLVE;
-    vf.digits = which == X_NEWTON || which == X_FIXED;
+    vf.digits = which == X_NEWTON || which == X_FIXED || (which == X_SOLVE && ((solve_t >= XS_NITR && solve_t <= XS_NERR) || solve_t == XS_FSIMP || solve_t == XS_FEUL || solve_t == XS_ROOT));     /* (it says itself how many are right) */
     fv_open(&vf);
 }
 
@@ -551,7 +556,7 @@ static uint32_t dv_key(void) { uint32_t h = 7; for(int i = 0; i < TMAX; i++) h =
 static bool dt_view(expr_t const *edit, cursor_t const *cur)
 {
     static fv_form_t t;
-    if(!os_extras || show_on || !PART_THERE(fview)) return false;
+    if(!os_extras || !PART_THERE(fview)) return false;
     automatic = true;
     au.base = NULL;
     if(t.look != &au.look || vf.look) au.look.row = NULL;

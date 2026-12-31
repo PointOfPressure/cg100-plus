@@ -3,4 +3,4 @@ ask: Find the mean and the standard deviation
 ask: of 2, 4, 4, 6.
 keys: [2,4,4,6] EXE NEXTTAB
 see: 4
-see: 1.414
+see: 1.41

@@ -2,4 +2,4 @@ form: XS_FPOIS
 ask: Calls come at a mean rate of 5 an hour.
 ask: Find the probability of 3 in an hour.
 keys: 5 EXE DOWN*5 3 EXE NEXTTAB
-see: 0.1403
+see: 0.140

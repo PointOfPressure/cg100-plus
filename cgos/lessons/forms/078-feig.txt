@@ -3,4 +3,4 @@ ask: M has rows 5, 2 and 2, 2.
 ask: Find its eigenvalues and eigenvectors.
 keys: [5,2] EXE [2,2] EXE NEXTTAB
 see: λ²-7λ+6=0
-see: λ= 6
+see: λ 6

@@ -1,5 +1,5 @@
 form: XS_FEXPO
 ask: The time to the next bus has mean 2
 ask: minutes. Find P(X < 3).
-keys: EXE 2 EXE EXE 3 EXE NEXTTAB DOWN*5
-see: 0.776
+keys: EXE 2 EXE EXE 3 EXE NEXTTAB DOWN*7
+see: 0.777
