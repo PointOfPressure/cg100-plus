@@ -1119,6 +1119,7 @@ static void given_mark(int y, bool given)
     rt_label(pxx(x), pxy(y - 7), given ? GREY : BLUE, s, false);
 }
 
+static int row_byte(int r) { return vrows[r].na ? atoms[vrows[r].a0].at : vrows[r].at; }
 static int note_high(void) { return nvrows ? vrows[nvrows - 1].y + vrows[nvrows - 1].h : 0; }
 int note_max(void)
 {
@@ -1198,13 +1199,18 @@ void draw_note(int scroll, bool cut)
     m2_clip(0, DHEIGHT - 1);
     if(note_empty()) os_text(pxx(12), pxy(TOP + 8), OSF_MENU, GREY, "This note is empty.");
     int total = note_high();
-    if(nt.laid && nt.laid <= nn) total = (int)((long)total * nn / nt.laid);       /* (the rest is not laid out yet: about this long) */
+    if(nt.sheet) {                              /* V210SHEETS: how high all of it is nobody knows yet: the text above the screen and what is left below it */
+        int r = lo;
+        while(r < nvrows && TOP + vrows[r].y - scroll < end) r++;
+        int const above = scroll > 0 ? row_byte(lo) : 0, below = nn - (r < nvrows ? row_byte(r) : nt.laid < nn ? nt.laid : nn), vis = 110000 / (nn + 1);   /* (110: about what a screen holds) */
+        if(above + below > 0) scrollbar(1000 + vis, 1000 * above / (above + below), vis, TOP + 2, VIEW_H - 4);
+        total = 0;
+    }
     else if(nt.on && total > VIEW_H && note_max() + VIEW_H > total) total = note_max() + VIEW_H;       /* (the last page may end before the screen does) */
     if(total > VIEW_H) scrollbar(total, scroll, VIEW_H, TOP + 2, VIEW_H - 4);
     rt_sign();
 }
 /* the byte of the note that is at the top of the screen, and the row's top that has a byte */
-static int row_byte(int r) { return vrows[r].na ? atoms[vrows[r].a0].at : vrows[r].at; }
 int note_byte(int scroll)
 {
     int r = 0;
@@ -1933,12 +1939,13 @@ static void view(cudb_entry_t const *e)
 //--- Maths of a sheet ----------------------------------------------------------------
 
 /* CG100+'s line form (docs/cudb.md) -> a 2D expression. Recursive descent over the
-   text; templates are filled from expressions built apart (m2_insert_expr). */
+   text; templates are filled from expressions built apart (m2_move_expr). */
 typedef struct { char const *s, *e; int depth; bool bad; } mp_t;
 
 static void skip(mp_t *p) { while(p->s < p->e && *p->s == ' ') p->s++; }
 static bool at(mp_t *p, char const *w)
 {
+    if(p->s >= p->e || *p->s != *w) return false;        /* (nearly always) */
     int n = (int)strlen(w);
     return p->e - p->s >= n && !memcmp(p->s, w, n);
 }
@@ -1948,7 +1955,7 @@ static expr_t *strip(expr_t *x);
 static bool operand(mp_t *p, expr_t *e, bool *group);
 
 static void put(expr_t *e, uint16_t code) { cursor_t c = { e, e->n }; m2_insert_char(&c, code); }
-static void put_expr(expr_t *dst, expr_t const *src) { cursor_t c = { dst, dst->n }; m2_insert_expr(&c, src); }
+static void put_expr(expr_t *dst, expr_t *src) { m2_move_expr(dst, src); }      /* (src is empty then) */
 
 /* a template of kind at the end of e, its slots filled from a..d (NULL: empty) */
 static void put_tpl(expr_t *e, int kind, expr_t *a, expr_t *b, expr_t *c, expr_t *d)
@@ -2324,9 +2331,8 @@ static expr_t *term(mp_t *p)
             bool g2;
             if(!x || !operand(p, x, &g2)) { if(x) m2_free(x); p->bad = true; break; }
             if(g2 && x->n >= 2) {                      /* (n+1) -> n+1 */
-                expr_t *in = m2_copy_range(x, 1, x->n - 1);
-                m2_free(x);
-                x = in;
+                m2_delete_range(x, x->n - 1, x->n);
+                m2_delete_range(x, 0, 1);
             }
             put_expr(t, f);
             m2_clear(f);
@@ -2382,9 +2388,8 @@ static expr_t *strip(expr_t *x)
             if(m2_opens(x->it[i].code)) depth++;            /* (cos( too) */
             if(x->it[i].code == ')' && --depth == 0) return x;
         }
-        expr_t *in = m2_copy_range(x, 1, x->n - 1);
-        m2_free(x);
-        return in;
+        m2_delete_range(x, x->n - 1, x->n);
+        m2_delete_range(x, 0, 1);
     }
     return x;
 }

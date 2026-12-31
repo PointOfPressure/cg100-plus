@@ -540,10 +540,11 @@ key | oled | Working, a quadratic | 2 DOWN = -1 -1
 key | oled | Working, a quadratic | 3 DOWN = -1 -1
 key | oled | Working, a quadratic | 4 UP = -1 -1
 # (mend7: 64 KB less everywhere. The add-in's image is mapped in pages of 64 KB and is 1.7 KB into the next one; REPORT-mend7.md has the proof and a better path)
+# V210SHEETS: Notes, in the search: 52 KB less than main's own 2523 (it was recorded at 2554): 32 are one more of the pools for small blocks, 11 the ends of blocks that lie otherwise, the rest the sheets' text
 heap | still | Notes = 3144.4
 heap | still | Notes, a drawing = 1149.5
 heap | still | Notes, formulas = 2492.7
-heap | still | Notes, in the search = 2553.9
+heap | still | Notes, in the search = 2471.5
 heap | still | Notes, a practical = 2482.3
 heap | still | CAS = 2729.2
 heap | still | Documents = 2489.4
@@ -567,7 +568,7 @@ heap | still | Working, a quadratic = 3033
 heap | oled | Notes = 2980.2
 heap | oled | Notes, a drawing = 857.4
 heap | oled | Notes, formulas = 2155.3
-heap | oled | Notes, in the search = 2207.3
+heap | oled | Notes, in the search = 2134.1
 heap | oled | Notes, a practical = 2144.9
 heap | oled | CAS = 2606.7
 heap | oled | Documents = 2207

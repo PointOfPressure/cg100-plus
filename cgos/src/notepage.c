@@ -292,11 +292,6 @@ static bool laid_to(int y)
     nt.want = y;
     return note_layout(true, false);
 }
-#ifdef M2_HOST
-void sim_first(void);                       /* sim.c: what it cost until now (SIM_COST) */
-#else
-#define sim_first() ((void)0)
-#endif
 /* where the line that begins at byte at is (note_y() goes by its first word, which a heading's # is before) */
 static int line_y(int at)
 {
@@ -345,11 +340,6 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
         note_scroll = scroll;
         draw_note(scroll, false);
         dupdate();
-        if(nt.sheet && nt.laid <= nn) {     /* (the screen is there: the rest, until a key comes. Then the scroll bar is exact) */
-            sim_first();
-            while(nt.laid <= nn && !os_key_there() && laid_to(note_high() + 1)) { }
-            if(nt.laid > nn) { maxs = note_max(); draw_note(scroll, false); dupdate(); }
-        }
         int k = lit_key(scroll);
         int const line = rt_high();
         if(!laid_to(k == K_DOWN ? scroll + line + VIEW_H + AHEAD : k == K_RIGHT || k == K_PGDOWN ? scroll + 2 * VIEW_H + AHEAD : k == K_TOOLS ? 0 : 1)) break;
