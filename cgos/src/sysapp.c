@@ -1666,6 +1666,7 @@ static os_next_t cg_page(int page, int item)
             continue;
         }
         cgrow_t const *r = cg_rows[cg_sel];
+        if(r->item == SI_SMOOTHTEXT) rt_key(k);      /* V200ONB: [+] and [-], as on the pages it is for */
         if(k != K_OK && k != K_EXE && k != K_RIGHT) continue;
         if(r->kind == CK_PAGE) {
             int const top = cg_top;

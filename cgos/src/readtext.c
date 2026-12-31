@@ -214,8 +214,13 @@ void rt_all_ink(osfont_t f, char const *s, int x, int y, os_ink_t *k)
 
 /* V210FONTS: the round badge of a list, of HOME and of the cards: an even disc of d pixels, its top left at x, y of the panel, and a letter or a number in it,
    its ink in the middle both ways. What a pixel has of the disc: 8 x 8 points of it, from the centre; the size used last is kept */
+void rt_badge_log(char const *what, int x, int y, char c)       /* (for tests/v210fontstest.py: a badge drawn, in whose letters) */
+{
+    if(sim_casio_log && c) sim_casio_log(what, x, y, (char[2]){ c, 0 });
+}
 void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper)
 {
+    rt_badge_log("+badge", x, y, c);
     static uint8_t part[12][12], of;
     int const half = (d + 1) / 2;
     if(d > 24) return;

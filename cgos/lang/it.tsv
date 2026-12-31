@@ -2064,6 +2064,18 @@ Compare the numbers: %s, so %s	Confrontare i numeri: %s, quindi %s
 Compound angle formula	Formula di addizione
 Differentiate from first principles	Derivare con la definizione
 Differentiate both sides	Derivare entrambi i membri
+Fonts	Caratteri
+Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.	Caratteri: quelli di Casio o levigati, per tutto o parte per parte: menu, barra in alto, pagine di domanda, note e passaggi, scrittura. Nelle note e nell'aiuto + e - cambiano la dimensione.
+Forms, answers, drawings	Moduli, disegni
+Gas	Gas
+In parts: Display Settings, Fonts	In parti: Imp. visual.
+Liquid	Liquido
+Lists, titles and pop-ups	Elenchi, titoli
+Menus	Menu
+Notes and Working	Note e passaggi
+Question Pages	Pagine di domanda
+Typing Size	Dimens. scrittura
+Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.	Lì Scrivere ha anche LaTeX, e Dimens. scrittura: Piccolo fa stare più calcolo sullo schermo.
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) dipende da y: la regola della catena dà 1/y per dy/dx. L'altro membro si deriva come al solito
 Differentiate implicitly	Derivare implicitamente
 Differentiate, and put 0 in	Derivare e mettere 0
@@ -14664,10 +14676,6 @@ Smallest size seen	Dimensione minima vista
 Smooth	Lisce
 Smooth Cursor	Cursore fluido
 Smooth Cursor is off	Cursore fluido disattivato
-Smooth Text	Testo levigato
-Smooth Notes	Note levigate
-Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Note levigate: le note, i risultati in righe e questa guida in caratteri levigati. Lì + e - ne cambiano la grandezza
-Smooth Text: menus, forms, bars and what is typed in smooth letters too	Testo levigato: anche i menu, i moduli, le barre e ciò che si scrive, in caratteri levigati
 Smooth pulley, peg or ring	Carrucola, piolo o anello lisci
 Smooth pulley, peg, ring	Carrucola, piolo, anello lisci
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Sfere lisce: l'impulso è lungo la linea dei centri, quindi cambiano solo le parti %s
@@ -20957,6 +20965,7 @@ modulus = ⑥0÷⑥1 = ⑥2, arg = ⑥3-⑥4 = ⑥5	modulo = ⑥0÷⑥1 = ⑥2, 
 modulus of elasticity	modulo di elasticità
 modulus r = ⑥0, argument θ = ⑥1	modulo r = ⑥0, argomento θ = ⑥1
 molar volume	volume molare
+molar volume of ideal gas RT/p	volume molare del gas ideale RT/p
 moles	moli
 moment about A is larger, so %s is larger.	peso in A è maggiore, quindi %s è maggiore.
 more	altro
@@ -23530,7 +23539,5 @@ The formula for u(n) from u(n+1)	La formula di u(n) da u(n+1)
 What to know, topic by topic	Che cosa sapere, tema per tema
 Motion, Speed	Moto, velocità
 Equilibrium	Equilibrio
-TeX Typing	Scrittura TeX
-TeX Typing (Experimental)	Scrittura TeX (sperimentale)
 Typed maths looks like print.	Le formule sembrano stampate.
 × is shown as a dot.	× appare come un punto.

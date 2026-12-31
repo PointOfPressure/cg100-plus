@@ -308,9 +308,10 @@ static uint32_t badge_ink(int k, int r)
 /* V210FONTS: the same in smooth letters (readtext.c): the disc of 18 in the middle of its 24 x 22. clear: what was there goes first */
 static bool smooth_badge(int x, int y, int k, uint16_t ink, uint16_t paper, bool clear)
 {
-    if(!rt_words(OSF_SMALL)) return false;
+    char const c = k < 9 ? '1' + k : k == 9 ? '0' : k < CASIO_BADGES ? 'A' + k - 10 : 0;
+    if(!rt_words(OSF_SMALL)) { rt_badge_log("badge", x + 3, y + 2, c); return false; }
     if(clear) for(int r = 0; r < 22; r++) for(int i = 0; i < 24; i++) if((unsigned)(x + i) < DWIDTH && (unsigned)(y + r) < DHEIGHT) gint_vram[DWIDTH * (y + r) + x + i] = paper;
-    rt_badge(x + 3, y + 2, 18, k < 9 ? '1' + k : k == 9 ? '0' : k < CASIO_BADGES ? 'A' + k - 10 : 0, ink, paper);
+    rt_badge(x + 3, y + 2, 18, c, ink, paper);
     if(k >= CASIO_BADGES) for(int r = 0; r < 13; r++) for(int i = 0; i < 10; i++)       /* (our three signs, as they are) */
         if(badge_marks[k][r] >> (9 - i) & 1 && (unsigned)(y + r + 4) < DHEIGHT) gint_vram[DWIDTH * (y + r + 4) + x + i + (k == BADGES - 1 ? 8 : 7)] = paper;
     return true;

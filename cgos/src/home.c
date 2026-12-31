@@ -163,7 +163,7 @@ static void lit_tile(int x, int y)
 /* V210FONTS: a cell's badge in smooth letters over the picture's own: a round one where Casio's box of 12 x 13 is */
 static bool smooth_letter(int x, int y, bool selected, char c)
 {
-    if(!rt_words(OSF_SMALL)) return false;
+    if(!rt_words(OSF_SMALL)) { rt_badge_log("badge", x + 70, y + 6, c); return false; }
     drect(x + 71, y + 7, x + 84, y + 19, selected ? OS_BLACK : OS_WHITE);
     rt_badge(x + 70, y + 6, 15, c, selected ? OS_WHITE : OS_BLACK, selected ? OS_BLACK : OS_WHITE);
     return true;

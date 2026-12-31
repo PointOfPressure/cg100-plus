@@ -2037,6 +2037,18 @@ Compare the numbers: %s, so %s	Vergelijk de getallen: %s, dus %s
 Compound angle formula	Somformule
 Differentiate from first principles	Differentieer met de definitie
 Differentiate both sides	Differentieer beide leden
+Fonts	Lettertypen
+Fonts: Casio's letters or smooth ones, for everything or place by place: menus, the top bar, question pages, notes and Working, typing. In notes and Help + and - change the size.	Lettertypen: de letters van Casio of vloeiende letters, overal of per deel: menu's, bovenbalk, vraagpagina's, notities en uitwerking, invoer. In notities en Help veranderen + en - de grootte.
+Forms, answers, drawings	Formulieren, figuren
+Gas	Gas
+In parts: Display Settings, Fonts	Per deel: Weergave-inst.
+Liquid	Vloeistof
+Lists, titles and pop-ups	Lijsten, titels
+Menus	Menu's
+Notes and Working	Notities, uitwerking
+Question Pages	Vraagpagina's
+Typing Size	Invoergrootte
+Typing there also has LaTeX, and Typing Size: Small fits more of a sum on the screen.	Invoeren heeft daar ook LaTeX, en Invoergrootte: Klein laat meer van een som op het scherm passen.
 ln(y) depends on y, so the chain rule gives 1/y times dy/dx. The other side is differentiated as usual	ln(y) hangt van y af: de kettingregel geeft 1/y keer dy/dx. Het andere lid gaat zoals altijd
 Differentiate implicitly	Differentieer impliciet
 Differentiate, and put 0 in	Differentieer en vul 0 in
@@ -14561,10 +14573,6 @@ Smallest size seen	Kleinste zichtbare maat
 Smooth	Vloeiend
 Smooth Cursor	Vloeiende cursor
 Smooth Cursor is off	Vloeiende cursor staat uit
-Smooth Text	Vloeiende tekst
-Smooth Notes	Vloeiende notities
-Smooth Notes: notes, results in lines and this Help in smooth letters. There + and - change their size	Vloeiende notities: notities, uitkomsten in regels en deze hulp in vloeiende letters. Daar wijzigen + en - de grootte
-Smooth Text: menus, forms, bars and what is typed in smooth letters too	Vloeiende tekst: ook menu's, formulieren, balken en wat je typt in vloeiende letters
 Smooth pulley, peg or ring	Gladde katrol, pen of ring
 Smooth pulley, peg, ring	Gladde katrol, pen, ring
 Smooth spheres: the impulse is along the line of centres, so only the %s parts change	Gladde bollen: de stoot is langs de lijn door de centra, dus alleen de %s-delen veranderen
@@ -20793,6 +20801,7 @@ mod: the number after mod	mod: het getal na mod
 moderately	matig
 modulus of elasticity	elasticiteitsmodulus
 molar volume	molair volume
+molar volume of ideal gas RT/p	molair volume van ideaal gas RT/p
 moles	mol
 moment about A is larger, so %s is larger.	gewicht om A is groter, dus %s is groter.
 more	meer
@@ -23331,7 +23340,5 @@ The formula for u(n) from u(n+1)	De formule voor u(n) uit u(n+1)
 What to know, topic by topic	Wat je moet weten, per onderwerp
 Motion, Speed	Beweging
 Equilibrium	Evenwicht
-TeX Typing	TeX-invoer
-TeX Typing (Experimental)	TeX-invoer (experimenteel)
 Typed maths looks like print.	Formules zien er gedrukt uit.
 × is shown as a dot.	× wordt een punt.

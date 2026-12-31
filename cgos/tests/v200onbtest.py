@@ -73,7 +73,7 @@ def patch(store, **new):
 SRC = open('../src/sysapp.c').read()
 TABLE = SRC[SRC.index('static cgrow_t const cg_all[]'):SRC.index('#define CG_ALL')]
 ROWS = [dict(name=m[1], page=m[2], kind=m[3], item=m[4], group=m[5], place=int(m[6] or 0)) for m in
-        re.finditer(r'\{ "([^"]+)", (PG_\w+), (CK_\w+), (\w+)(?:, 0, NULL|, TG\((TG_\w+), (\d+)\), (?:NULL|"[^"]*"))? \}', TABLE)]
+        re.finditer(r'\{ "([^"]+)", (PG_\w+), (CK_\w+), (\w+)(?:, 0, (?:NULL|"[^"]*")|, TG\((TG_\w+), (\d+)\), (?:NULL|"[^"]*"))? \}', TABLE)]
 GROUPS = ['TG_LOOK', 'TG_MOVE', 'TG_CURSOR', 'TG_READ', 'TG_EXTRA']
 NAMES = ['Look', 'Movement', 'Cursor', 'Typing and Reading', 'Extras']
 TOUR = [sorted((r for r in ROWS if r['group'] == g), key=lambda r: r['place']) for g in GROUPS]
@@ -86,21 +86,22 @@ BACKGROUND VIEWWIN Q1Q3 SUBNAME LISTFILE SIGMA AUTOCALC EDITBOX CURSOR PAYMENT D
 LENUNIT GEO_GRID GRIDSPACE GEO_AXES ENG CSVSEP CSVDEC CSVSUB CAPTURE LANG REGION OFFTIME DIMTIME'''.split()
 MATHS = "how Calculate writes and reads answers: a new owner can't choose yet; it is in Calculate's Settings, where it matters"
 KEYS = "for who goes to and fro between Casio's HOME and CG100+; without it both ways are there"
-NOT = {'SI_TEXTYPE': 'experimental: found by its row and by search, not a question for a new owner', 'SI_CASHOME': 'experimental: for who looks for it, not a question for a new owner', 'SI_NOTESHOME': "only a row with notes on the calculator; On, and its icon says so", 'SI_BIGINT': MATHS, 'SI_REASONS': MATHS, 'SI_EXACTLOG': MATHS, 'SI_LOWER': MATHS, 'SI_ANSFORM': MATHS, 'SI_OLDEXE': MATHS, 'SI_GIACDIGITS': MATHS,
+FONTS = "on the page Fonts: the tour asks for all of them at once, in its row Fonts, and names the page"
+NOT = {'SI_TEXTYPE': FONTS, 'SI_SMOOTHTEXT': FONTS, 'SI_FONTBAR': FONTS, 'SI_FONTFORM': FONTS, 'SI_TYPESIZE': FONTS, 'SI_CASHOME': 'experimental: for who looks for it, not a question for a new owner', 'SI_NOTESHOME': "only a row with notes on the calculator; On, and its icon says so", 'SI_BIGINT': MATHS, 'SI_REASONS': MATHS, 'SI_EXACTLOG': MATHS, 'SI_LOWER': MATHS, 'SI_ANSFORM': MATHS, 'SI_OLDEXE': MATHS, 'SI_GIACDIGITS': MATHS,
        'SI_LEVEL': 'only there once it does something', 'SI_BATTWARN': 'a warning nobody should switch off on the first day; in Battery Settings',
        'SI_BOARD': 'My Subjects has it, on its own page of the tour', 'SI_OFFFX': 'on the page that the Power-off row opens',
-       'SI_BOLDMATHS': 'for who finds the formulas in notes thin: in a note\'s TOOLS, where they are seen, and under Smooth Notes',
-       'SI_SMOOTHALL': "off for a new owner: Casio's letters are what the calculator had; Smooth Notes, which is in the tour, stands beside it",
+       'SI_BOLDMATHS': 'for who finds the formulas in notes thin: in a note\'s TOOLS, where they are seen, and under Fonts',
+       'SI_SMOOTHALL': FONTS,
        'SI_TOPBAR': "Look has its five rows; the bar as Casio's is what the first day needs", 'SI_BARHIDE': 'as Top Bar',
        'SI_TOOLHINT': 'the hint goes by itself once Working was opened from TOOLS; the row is for who wants it sooner, or back',
-       'SI_TEXTSIZE': 'not a row: [+] and [-] on Smooth Notes, as on the pages it is for',
+       'SI_TEXTSIZE': 'not a row: [+] and [-] on Fonts > Notes and Working, as on the pages it is for',
        'SI_CASHOME': 'a choice for those who have the part CAS; its app is found by search, and System > CG100+ has the row',
        'SI_SEARCHES': "no setting: how often HOME's search was used, for its hint on HOME",
        'SI_WELCOME': 'no setting: which tour was seen', 'SI_SUBJASKED': 'no setting: the subjects were asked', 'SI_CASIOTIMES': "no setting: Casio's own values, kept",
        'SI_OSSAVE': 'no setting: what is still to be saved',
        'SI_TOOLSOPEN': KEYS, 'SI_INKEY': KEYS, 'SI_OUTKEY': KEYS}
 NOT.update({n: "My Subjects, the tour's own page" for n in SI if re.fullmatch(r'SI_SUBJ\d*', n)})
-NOT_ROWS = {'Bold Maths': 'as SI_BOLDMATHS', 'Smooth Text': 'as SI_SMOOTHALL', 'Top Bar': 'as SI_TOPBAR', 'Hide on Scroll': 'as SI_TOPBAR', 'TOOLS Hints': 'as SI_TOOLHINT', 'Shortcut Keys': KEYS, 'TOOLS Key': KEYS, 'Extra Key': KEYS, 'Exit Key': KEYS, 'CAS (Experimental)': 'as SI_CASHOME', 'TeX Typing (Experimental)': 'as SI_TEXTYPE', 'Notes on HOME': 'as SI_NOTESHOME', 'Backlight Level': "Casio's own row", 'Cursor': 'its three rows are, themselves', 'My Subjects': 'the tour asks it on a page of its own', 'Welcome Tour': 'it is the tour',
+NOT_ROWS = {'Bold Maths': 'as SI_BOLDMATHS', **dict.fromkeys(('All', 'Menus', 'Question Pages', 'Notes and Working', 'Typing', 'Typing Size'), FONTS), 'Top Bar': 'as SI_TOPBAR', 'Hide on Scroll': 'as SI_TOPBAR', 'TOOLS Hints': 'as SI_TOOLHINT', 'Shortcut Keys': KEYS, 'TOOLS Key': KEYS, 'Extra Key': KEYS, 'Exit Key': KEYS, 'CAS (Experimental)': 'as SI_CASHOME', 'Fonts page': '', 'Notes on HOME': 'as SI_NOTESHOME', 'Backlight Level': "Casio's own row", 'Cursor': 'its three rows are, themselves', 'My Subjects': 'the tour asks it on a page of its own', 'Welcome Tour': 'it is the tour',
             'Open Help': 'a page, there once CG100+ Help is on', 'Level': 'only there once it does something', 'Style': 'on the page the Power-off row opens', 'Effect': 'on the page the Power-off row opens'}
 
 if 'table' in PARTS:
@@ -132,8 +133,10 @@ def system(r):
     n = [q['name'] for q in SYSROWS[r['page']]].index(r['name'])
     if r['page'] == 'PG_CURSOR': return system(next(q for q in ROWS if q['name'] == 'Cursor')) + 'OK ' + 'DOWN ' * n
     return 'TAN ' + ('DOWN ' * 4 if r['page'] == 'PG_DISPLAY' else 'UP ') + 'OK ' + 'DOWN ' * n
-def changed_there(r): return 'OK UP OK' if r['item'] == 'SI_BOOTSTART' else change(r)        # (Power Properties: On and Off in a list, opened on Off)
+ALLFONTS = {'SI_SMOOTHALL', 'SI_FONTBAR', 'SI_FONTFORM', 'SI_TEXTYPE'}       # (a row that sets the others: All. Notes and Working is Smooth already)
+def changed_there(r): return 'OK OK DOWN OK' if r['item'] == 'CG_FONTS' else 'OK UP OK' if r['item'] == 'SI_BOOTSTART' else change(r)        # (Power Properties: On and Off in a list, opened on Off)
 
+NOTESROW = 'BACK TAN ' + 'DOWN ' * 4 + 'OK ' + 'DOWN ' * [q['name'] for q in SYSROWS['PG_DISPLAY']].index('Fonts') + 'OK ' + 'DOWN ' * 4
 if 'same' in PARTS:
     def one(a):
         g, k, r = a
@@ -152,13 +155,13 @@ if 'same' in PARTS:
     for r, eq, moved, what, off, full, wa, wb in pool.map(one, [(g, k, r) for g, rows in enumerate(TOUR) for k, r in enumerate(rows)]):
         n = r['name']
         if r['item'] == 'CG_FULL': check('same: %s: saved, and nothing else' % n, full[0] == full[1] != full[2] and not what, (full, what))
-        else: check('same: %s: saved, and nothing else' % n, what == {r['item']}, what)
+        else: check('same: %s: saved, and nothing else' % n, what == (ALLFONTS if r['item'] == 'CG_FONTS' else {r['item']}), what)
         check('same: %s: the file is as when it is changed in System' % n, not off, off)
         check('same: %s: after a restart System shows it as when it is changed there' % n, eq, (wa, wb))
         check('same: %s: which is not as it was' % n, moved, wa)
     d = tempfile.mkdtemp()
-    sim(group(3, 'DOWN DOWN PLUS HOME'), d)
-    check('same: [+] on Smooth Notes: Large, saved', values(d)['SI_TEXTSIZE'] == 2, values(d)['SI_TEXTSIZE'])
+    sim(NOTESROW + ' PLUS HOME PAUSE=3000', d)
+    check('same: [+] on Fonts > Notes and Working: Large, saved', values(d)['SI_TEXTSIZE'] == 2, values(d)['SI_TEXTSIZE'])
     shutil.rmtree(d, True)
 
 STUDY, NEW, YOURS, WELCOME = 'What do you study?', 'New in CG100+ 2.0.0', 'Make it yours', 'Welcome to CG100+'
@@ -258,11 +261,11 @@ if 'live' in PARTS:
     def differ(a, b, rows=slice(0, 216), cols=slice(0, 384)): return (a[0][rows, cols] != b[0][rows, cols]).any()
     A, B = sim(group(3, 'DOWN OK BACK')), sim(group(3, 'DOWN BACK'))
     check('live: Menu Numbers: the groups have their numbers', differ(A, B, slice(48, 72), slice(8, 34)) and [x for x, y, t in A[1] if t == 'Look'][0] > [x for x, y, t in B[1] if t == 'Look'][0])
-    for what, g, down, key in (('Menu Numbers', 3, 1, 'OK'), ('Smooth Notes', 3, 2, 'OK'), ('Large Text', 3, 3, 'OK'), ('Colour-blind Safe', 3, 4, 'OK'), ('Graph Lines', 4, 2, 'OK DOWN OK')):
+    for what, g, down, key in (('Menu Numbers', 3, 1, 'OK'), ('Fonts', 3, 2, 'OK DOWN OK'), ('Large Text', 3, 3, 'OK'), ('Colour-blind Safe', 3, 4, 'OK'), ('Graph Lines', 4, 2, 'OK DOWN OK')):
         a, b = sim(group(g, 'DOWN ' * down)), sim(group(g, 'DOWN ' * down + key))
         check('live: %s: its line is as it is set' % what, differ(a, b, HINT), what)
-    sizes = [sim(group(3, 'DOWN DOWN ' + k)) for k in ('MINUS', 'PLUS MINUS', 'PLUS')]
-    check('live: Smooth Notes: [+] and [-] change the size of its line', all(differ(a, b, HINT) for a, b in ((sizes[0], sizes[1]), (sizes[1], sizes[2]))))
+    sizes = [sim(NOTESROW + k) for k in (' MINUS', ' PLUS MINUS', ' PLUS')]
+    check('live: Fonts > Notes and Working: [+] and [-] change the size of its line', all(differ(a, b, slice(186, 216)) for a, b in ((sizes[0], sizes[1]), (sizes[1], sizes[2]))))
     check('live: ... only on that row', not differ(sim(group(3, 'DOWN PLUS')), sim(group(3, 'DOWN'))))
     a, b = sim(group(2, 'DOWN DOWN PAUSE=1500')), sim(group(2, 'DOWN DOWN OK DOWN DOWN OK PAUSE=1500'))
     check('live: Shape: the example under the rows has it', differ(a, b, slice(126, 190)))
