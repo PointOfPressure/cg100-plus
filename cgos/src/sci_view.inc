@@ -360,5 +360,6 @@ static void sw_close(void)
     for(int i = 0; i <= SCI_NF; i++) m2_free(sw->v[i]);
     free(sw);
     sw = NULL;
+    memset(&swf, 0, sizeof swf);        /* (its title is in the subject's part, which may go before this one) */
     on_more = false;
 }

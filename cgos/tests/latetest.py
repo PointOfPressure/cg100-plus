@@ -253,10 +253,11 @@ try:
     # keys from HOME, and the packs they need; ('a', 'b'): b after the next start
     WAYS = [('', set()), ('1 1 PLUS 2 EXE', None), ('SETTINGS', None), ('CATALOG', None), (W('MASS'), SEARCH), (W('MASS') + ' OK', SEARCH | {'data'}),
             (W('NORMAL') + ' OK', SEARCH | {'stat'}), ('SQRT', {'data'}), ('UP LEFT OK', None), (CHEM, FORMS | {'chem'}),
-            (BIO + ' OK OK', FORMS | {'bio'}), (CSCI + ' OK', SEARCH | {'cs'}), (CSCI + ' OK OK TOOLS OK UP OK', SEARCH | {'cs'}), (W('EIGENVALUES') + ' OK', SEARCH | {'furth', 'solve', 'fview', 'flook'}), (W('SECOND COLLISION') + ' OK', SEARCH | {'furth', 'solve', 'fview', 'flook'}), (W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc', 'rfn'}), ('0 ' + W('KRUSKAL')[8:] + ' OK', None), (W('SELF TEST') + ' OK', SEARCH | {'test'}), (W('PRACTISE') + ' OK', SEARCH | {'pract', 'solve'}), (W('SHOW ME') + ' OK OK', SEARCH | {'show'}), ('0 ' + W('DECISION')[8:] + ' UP OK OK OK', None), (W('SLOPE') + ' OK', None), (W('SLOPE') + ' OK XTT EXE 0 EXE 1 EXE EXE TOOLS 1 RIGHT BACK TOOLS 3', None), (W('EPIDEMIC') + ' OK 7 NEXTTAB TOOLS 5 BACK TOOLS 3 RIGHT HOME 5 NEXTTAB', None), (W('FLOATING') + ' OK', None), ('XTT TOOLS OK', None), ('2 TOOLS', None), ('2 TOOLS 1 1 2 0 EXE NEXTTAB', None),
+            (BIO + ' OK OK', FORMS | {'bio', 'fview'}), (CSCI + ' OK', SEARCH | {'cs'}), (CSCI + ' OK OK TOOLS OK UP OK', SEARCH | {'cs', 'fview'}), (W('EIGENVALUES') + ' OK', SEARCH | {'furth', 'solve', 'fview', 'flook'}), (W('SECOND COLLISION') + ' OK', SEARCH | {'furth', 'solve', 'fview', 'flook'}), (W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc', 'rfn', 'fview'}), ('0 ' + W('KRUSKAL')[8:] + ' OK', None), (W('SELF TEST') + ' OK', SEARCH | {'test'}), (W('PRACTISE') + ' OK', SEARCH | {'pract', 'solve'}), (W('SHOW ME') + ' OK OK', SEARCH | {'show'}), ('0 ' + W('DECISION')[8:] + ' UP OK OK OK', None), (W('SLOPE') + ' OK', None), (W('SLOPE') + ' OK XTT EXE 0 EXE 1 EXE EXE TOOLS 1 RIGHT BACK TOOLS 3', None), (W('EPIDEMIC') + ' OK 7 NEXTTAB TOOLS 5 BACK TOOLS 3 RIGHT HOME 5 NEXTTAB', None), (W('FLOATING') + ' OK', None), ('XTT TOOLS OK', None), ('2 TOOLS', None), ('2 TOOLS 1 1 2 0 EXE NEXTTAB', None),
             ('POW', set()), ('POW CATALOG', set()), ('POW NEXTTAB 2 POW 1 0 EXE', {'pyplus'}), ('POW NEXTTAB SHIFT ALPHA ' + W('IMPORT NUMPY')[8:] + ' EXE', {'pyplus', 'numpy'}), ('1 CATALOG', {'catalog'}), ('1 5 SHIFT VARIABLE 3 1 EXE FORMAT DOWN OK TOOLS OK', {'catalog', 'units', 'sheet'}), ('1 5 SHIFT VARIABLE 1 7 OK', {'catalog', 'units'}), ('1 CATALOG 1 OK', {'catalog'})]
     # the sciences' engine (V210SCIENGINE): a search for a form, a subject's row or My Subjects leaves it closed; the form opens it
-    WAYS += [(W(w) + o, SEARCH | n) for w, p in (('TITRATION', 'chem'), ('MITOTIC', 'bio'), ('RESISTIVITY', 'phys')) for o, n in (('', set()), (' BACK', set()), (' OK', {'sci', p}))]
+    WAYS += [(W(w) + o, SEARCH | n) for w, p in (('TITRATION', 'chem'), ('MITOTIC', 'bio'), ('RESISTIVITY', 'phys')) for o, n in (('', set()), (' BACK', set()), (' OK', {'sci', p, 'fview'}))]
+    WAYS += [(BIO + ' OK OK DOWN 5 EXE 2 EXE 1 EXE NEXTTAB OK', FORMS | {'bio', 'fview', 'rfb', 'rfn', 'tex'})]
     WAYS += [(W('PRACTISE'), SEARCH), (W('PHYSICS'), SEARCH), (W('MY SUBJECTS') + ' OK', SEARCH)]
     WAYS += [('HOME ' + k + e, None) for k in ('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'XTT', 'FRAC', 'SQUARE', 'EXP', 'COMMA', 'SIN', 'COS')
              for e in ('', ' OK', ' TOOLS', ' TOOLS OK', ' TOOLS DOWN DOWN OK', ' CATALOG', ' VARIABLE', ' OK 2 EXE 3 EXE')]
@@ -267,7 +268,7 @@ try:
         for then in ('', 'HOME', '1 1 PLUS 2 EXE', 'SQRT', 'SHIFT BACK'): jobs.append(((k + ' PAUSE=3000', then), None, {}))
     # Menu Numbers on (V200MENUNUM): the badges are drawn, and a row opened, from the menus that are in packs too
     # the reading letters (V200FONT): each size when it is asked for, over a subject's page, a note and Help
-    for keys, need in ((W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc'}), (BIO + ' OK OK TOOLS OK', FORMS | {'bio'})):
+    for keys, need in ((W('KRUSKAL') + ' OK TOOLS OK UP OK', SEARCH | {'cs', 'disc', 'fview'}),):
         jobs += [(keys + ' ' + k, need | {'rfn', p}, {}) for k, p in (('PLUS', 'rfl'), ('MINUS', 'rfs'), ('PLUS MINUS DOWN', 'rfl'))]
     jobs += [(k, None, {'SIM_MENUNUM': '1'}) for k in ('2 3', '3 DOWN 2', CHEM + ' 3', CSCI + ' 2', BIO + ' ALPHA SIN')]
     # CAS (Experimental) and its documents, off by default
