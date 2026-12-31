@@ -19,7 +19,7 @@ costtest 0 1 2 image
 cplxtest 2526 52 5 image
 cqtest 398 0 82
 critcalcfixtest 56 0 2
-critdatafixtest 84 0 2
+critdatafixtest 84 0 4
 critgraphfixtest 556 16 19 image
 crithomefixtest 246 0 11
 critpythonemutest 0 1 0 image
@@ -158,7 +158,7 @@ v101conictest 0 1058 102 image
 v101crashtest 38 16 5 image emulator
 v101darktest 0 16 0 image emulator
 v101filestest 102 10 11 image
-v101geom3test 25 0 3
+v101geom3test 25 0 4
 v101geomtest 10 649 31 image
 v101indextest 452 97 11 image
 v101insttest 2 2 0 image installer
@@ -209,7 +209,7 @@ v1apps3test 0 141 12 image
 v1appstest 40 207 22 image
 v1dbtest 5 264 25 image
 v1dynatest 111 228 38 image
-v1fintest 208 1948 157 image
+v1fintest 242 1949 304 image
 v1g3dtest 98 324 64 image emulator
 v1giactest 6 27 0 image giac emulator
 v1graphtest 27 34 3 image
@@ -246,11 +246,11 @@ v200fonttest 191 0 27
 v200g3dboxtest 168 0 9 emulator
 v200g3dhwtest 80 0 6
 v200g3dtest 142 0 6 emulator
-v200geomboxtest 161 0 33
+v200geomboxtest 235 0 73
 v200holdtest 174 28 23 image counter
 v200hometiletest 127 0 160
 v200keyreptest 302 0 20
-v200kin173test 225 0 19
+v200kin173test 225 0 43
 v200kinbigtest 7248 0 4
 v200kinfixtest 132 0 6 image
 v200langtest 12 16 17 image
@@ -278,7 +278,7 @@ v200timetest 90 0 4
 v200triangletest 76 0 4
 v200usbtest 0 163 0 emulator
 v200uxsearchtest 21 0 65
-v200uxtasktest 97 3 3 image
+v200uxtasktest 98 3 4 image
 v201cachetest 0 8 0 emulator loader
 v201homekeystest 26 0 1
 v210bigsearchtest 100 0 14
@@ -323,6 +323,7 @@ v210solvewholetest 24 0 1
 v210texinemutest 0 0 0 image
 v210texintest 654 0 35
 v210textest 121 0 12
+v210uncardtest 246 250 37 image
 v210unitsemutest 0 1 0 image
 v210unitstest 686 0 2
 v210usbscreensemutest 0 77 0 image
