@@ -13,6 +13,7 @@
    any letter key goes straight to that letter, with or without ALPHA. */
 #include "os.h"
 #include "osfont.h"
+#include "memroom.h"
 #include "slide.h"
 #include "catalog.h"
 #include "coldstr.h"
@@ -3078,7 +3079,7 @@ static void sci_rows_same(void)             /* a part put there since: its rows 
     int now = cs_count();
     for(int s = 0; s < NSJ; s++) now = now << 1 | subject_there(s);
     if(now == was) return;
-    if(was < 0) has = malloc(sizeof *has);
+    if(was < 0) has = mem_keep(sizeof *has);        /* (12 KB: between the parts it left Python no megabyte) */
     was = now;
     if(!has) return;
     memset(has, 0, sizeof *has);

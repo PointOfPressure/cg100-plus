@@ -22,6 +22,7 @@
 #include "os.h"
 #include "settings.h"
 #include "readtext.h"
+#include "memroom.h"
 #include <gint/display.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -350,7 +351,7 @@ static __attribute__((noinline)) edges_t const *edges_of(osfont_t font, char con
 {
     static edges_t alone;               /* (no memory for them: worked out each time) */
     static bool tried;
-    if(!edges_kept && !tried) { tried = true; edges_kept = calloc(EDGES, sizeof *edges_kept); }
+    if(!edges_kept && !tried) { tried = true; if((edges_kept = mem_keep(EDGES * sizeof *edges_kept))) memset(edges_kept, 0, EDGES * sizeof *edges_kept); }
     uint16_t const key = (uint16_t)((font + 1) << 13 | (len == 2 ? ((uint8_t)ch[0] == 0x7f ? 0x100 : ((uint8_t)ch[0] - 0xe4) << 8 | 0x1000) | (uint8_t)ch[1] : (uint8_t)ch[0]));
     edges_t *e = edges_kept ? &edges_kept[((key ^ key >> 7) & (EDGES / 2 - 1)) | (font == OSF_MENU ? EDGES / 2 : 0)] : &alone;
     if(e->key == key && e->key) return e;
