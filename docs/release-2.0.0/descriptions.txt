@@ -3,25 +3,25 @@ Texts for the release of CG100+ 2.0.0. Nothing here has been set anywhere.
 == cg100-plus, description (GitHub allows 350 characters)
 Casio's OS for the fx-CG100 / Graph Math+, drawn again as an add-in, with exact answers, written working, A-level and GCSE subjects, 3D graphs, MicroPython 1.29 and themes.
 
-Website: https://casio-unlocked.pages.dev
+Website: https://casio.sayer.dev
 Topics: casio fx-cg100 graph-math-plus calculator add-in a-level gcse maths computer-algebra micropython giac gint
 
 == casio-unlocked, description
-Installer for the Casio fx-CG100 / Graph Math+, for Windows and Linux: puts CG100+, an add-in menu and other apps on the calculator, and can put Casio's own OS back. Downloads: casio-unlocked.pages.dev
+Installer for the Casio fx-CG100 / Graph Math+, for Windows and Linux: puts CG100+, an add-in menu and other apps on the calculator, and can put Casio's own OS back. Downloads: casio.sayer.dev
 
-Website: https://casio-unlocked.pages.dev
+Website: https://casio.sayer.dev
 Topics: casio fx-cg100 graph-math-plus calculator jailbreak installer add-in rust windows linux
 
 == cu-loader, description
 The add-in loader and OS hooks that Casio Unlocked puts on the fx-CG100 / Graph Math+, and the tools that build its OS images.
 
-Website: https://casio-unlocked.pages.dev
+Website: https://casio.sayer.dev
 Topics: casio fx-cg100 graph-math-plus calculator jailbreak loader add-in superh
 
 == Discord card (title, then text)
 CG100+ 2.0.0
 Casio's OS for the fx-CG100, with exact answers, written working, your subjects, 3D graphs, Python and themes inside it. Install or update it with Casio Unlocked.
-https://casio-unlocked.pages.dev
+https://casio.sayer.dev
 
 == To decide
 - "jailbreak" is in the topics of casio-unlocked and cu-loader, as on the site, but not in those of cg100-plus.
