@@ -185,3 +185,58 @@ Communication systems encode information onto electromagnetic waves, transmit it
 **Wi-Fi** provides wireless local-area networking, typically connecting devices to a wireless access point or router. It uses radio waves, commonly in the 2.4 GHz, 5 GHz and 6 GHz bands depending on the standard and region. Higher-frequency bands can offer more bandwidth but generally have shorter range and poorer penetration through obstacles. Wi-Fi is designed for local network access and usually supports higher data rates than low-power Bluetooth, but performance depends on distance, interference, channel congestion and walls.
 
 Do not confuse the technologies: GPS receives satellite timing signals to calculate position; mobile networks provide wide-area voice/data connectivity through cells; Bluetooth links nearby personal devices; Wi-Fi links devices to a local network; communications satellites relay signals between distant locations.
+
+
+## Motion: speed units, trolley investigation and accelerometers
+
+Average speed is total distance travelled divided by total time taken, including stops when the whole journey is being considered. It is not normally the arithmetic mean of separate speed values unless the time intervals are equal.
+
+Speed-unit conversions:
+- 1 km = 1000 m; 1 h = 3600 s.
+- Convert km h⁻¹ to m s⁻¹ by dividing by 3.6; convert m s⁻¹ to km h⁻¹ by multiplying by 3.6.
+- km s⁻¹ means kilometres per second: 1 km s⁻¹ = 1000 m s⁻¹ = 3600 km h⁻¹. Do not confuse km s⁻¹ with km h⁻¹.
+
+**Trolley down a slope:** investigate how acceleration changes with slope angle. Set up a trolley on an adjustable ramp and release it from the same marked point without pushing. Measure acceleration using two light gates and a card of known length, a motion sensor or video analysis. Increase the ramp angle in measured steps, repeat each reading and calculate a mean. Keep the trolley, ramp surface and release method constant. The component of weight down the slope increases as the angle increases; friction and rolling resistance affect the resultant force. Plot acceleration against slope angle or the chosen component of weight. Identify uncertainties such as timing resolution, angle measurement and inconsistent release.
+
+**Accelerometers** measure acceleration, not speed or blood pressure directly. A Fitbit or other activity tracker uses the changing acceleration pattern to estimate steps and recognise movement or activity. Some electronic blood-pressure monitors use an accelerometer to detect movement or posture and warn that motion may affect the reading; it is a movement-quality sensor, not the pressure sensor itself.
+
+## Measuring static and kinetic friction
+
+Static friction acts when surfaces are not sliding. It adjusts to match the applied force up to a maximum value just before slipping begins. Kinetic (sliding) friction acts while surfaces move relative to one another and is often approximately constant when the sliding speed is steady.
+
+To measure maximum static friction on a horizontal bench, attach a force meter to a block and pull horizontally, increasing the force gradually. Record the largest reading just before the block starts to move. Repeat several times and calculate a mean. This reading estimates maximum static friction if other horizontal forces are negligible.
+
+To measure kinetic friction, pull the block so it slides at constant speed. Since acceleration is then approximately zero, the resultant horizontal force is zero and the steady force-meter reading estimates kinetic friction. Keep the surfaces and normal contact force constant. Ensure the pull is horizontal because an angled pull changes the normal force. Compare static and kinetic friction, identifying which measurement is the threshold value and which is taken during sliding.
+
+## Momentum, impact forces, helmets and passenger cells
+
+For constant mass, average resultant force is change in momentum divided by the time taken. Written out using initial velocity u and final velocity v:
+
+F = (mv − mu)/t
+
+Use signed velocities in the chosen direction. The equation gives the average force over the time interval; it need not be the instantaneous force throughout the impact.
+
+A helmet has a hard outer shell that spreads the impact over a larger area and a deformable liner that compresses. Compression increases the time over which the head's momentum changes, reducing the average force for a similar change in momentum. A helmet reduces risk but cannot prevent every injury.
+
+A passenger cell is the strong part of a vehicle designed to preserve space around occupants. It resists deformation and intrusion. Crumple zones outside the passenger cell deform in a controlled way, absorbing energy and increasing the time over which the vehicle slows down. Seat belts and airbags restrain occupants and also increase stopping time. Distinguish the rigid passenger cell from the deformable crumple zones.
+
+## Circuit symbols, ohmmeters and electrical energy units
+
+Be able to recognise and draw standard symbols for a cell, battery, open and closed switch, lamp, fixed resistor, variable resistor, thermistor, light-dependent resistor (LDR), diode, LED, fuse, ammeter and voltmeter. Use straight connecting wires and show components clearly. An ammeter is connected in series; a voltmeter is connected in parallel across the component.
+
+An **ohmmeter** measures resistance in ohms (Ω). Switch off and isolate the circuit before measuring: an ohmmeter uses its own test current and must not be connected to a live circuit. Disconnect at least one component lead if parallel paths would affect the measurement.
+
+Electrical energy may be stated in joules (J), kilojoules (kJ) or megajoules (MJ):
+- 1 kJ = 1000 J.
+- 1 MJ = 1 000 000 J = 1000 kJ.
+- Use consistent units when applying E = Pt or E = VIt; convert the final answer to the requested unit.
+
+## Practical measurement of latent heat of fusion and vaporisation
+
+During a change of state, energy is transferred without a temperature change. Specific latent heat is the energy required per kilogram: Q = mL, so L = Q/m. For an electrical heater, estimate energy supplied using Q = VIt or Q = Pt.
+
+**Fusion (melting ice):** use an insulated funnel or calorimeter containing melting ice, with surface water drained away. Collect the meltwater over a measured time while an electric heater supplies energy. Measure the heater's voltage and current and record the time; determine the mass of ice melted from the collected water. Calculate the electrical energy supplied and divide by the mass melted. Keep the ice close to 0 °C, remove surface water before starting, and insulate the apparatus. Heat entering from the room can melt ice even when the heater is off, so consider a control or correction where appropriate.
+
+**Vaporisation (boiling water):** place a known mass of water in an insulated container and bring it to a steady boil before timing. Measure voltage, current and heating time, then determine the mass lost as steam (or safely collect and condense the vapour). Calculate electrical energy supplied and divide by the mass vaporised. Starting the timing only once the water is boiling helps ensure the energy is used mainly for vaporisation rather than raising the water's temperature. Reduce heat losses and account for energy absorbed by the container and escaping steam.
+
+For both methods, repeat readings and use a sufficiently large mass change to reduce percentage uncertainty. Not all electrical energy necessarily causes the phase change, so explain heat losses and other limitations. Never seal a boiling-water apparatus; allow steam to escape safely and avoid burns.
