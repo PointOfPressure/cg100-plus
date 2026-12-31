@@ -24,6 +24,7 @@
    above the bottom edge, and it goes on to the sides, up to row 72 and down
    to the tab bar (or the bottom edge), showing more of the plane. */
 #include "os.h"
+#include "readtext.h"
 #include "theme.h"
 #include "lines.h"
 #include "gt.h"
@@ -1004,7 +1005,9 @@ static void draw_graph(void)
 
     /* "x" at the right end of the axis, with the labels' white shadow */
     static uint16_t const xl[9] = {0x6380,0xf780,0xb600,0x1e00,0x1c00,0x3c00,0x3680,0xf780,0xe300};
-    for(int shadow = 1; shadow >= 0 && axis_names && !zmode(); shadow--)      /* (nor on Z) */
+    if(rt_words(OSF_MENU) && axis_names && !zmode())        /* (V210FONTS) */
+        for(int shadow = 1; shadow >= 0; shadow--) os_text_raw(FR_X + at_right(373) + shadow, FR_Y + AXIS - 18 + shadow, OSF_MENU, shadow ? OS_WHITE : OS_BLACK, "\x90");
+    else for(int shadow = 1; shadow >= 0 && axis_names && !zmode(); shadow--)      /* (nor on Z) */
         for(int r = 0; r < 9; r++)
             for(int b = 0; b < 16; b++)
                 if((xl[r] >> (15 - b)) & 1)

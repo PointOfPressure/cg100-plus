@@ -35,7 +35,7 @@ int RF_NAME(int x, int y, uint16_t color, char const *str, int bold, int draw)
         int page = *s < 0xe5 ? *s == 0x7f ? 4 : 0 : *s == 0xe5 ? 1 : *s == 0xe6 ? 2 : *s == 0xe8 ? 3 : *s == 0xe7 ? 5 : 0;
         char one[3] = { (char)*s, 0, 0 };
         if(page && s[1]) one[1] = (char)*++s;
-        int const g = page < 5 ? rf_index[page][*s] : 0;
+        int const g = page < (int)(sizeof rf_index / sizeof *rf_index) ? rf_index[page][*s] : 0;
         s++;
         if(!g) {
 #ifdef RF_STEP                              /* (code: Casio's that are as wide as each other too) */

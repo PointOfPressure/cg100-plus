@@ -49,6 +49,11 @@ bool font_words(void);
 bool font_maths(void);
 /* ... and the letters for that Casio font are open: osfont.c's os_text and words.c ask. f: the font it is written for, whose top row y is */
 bool rt_words(osfont_t f);
+/* a round badge of d pixels with a letter or a number in it, where rt_words(OSF_SMALL) */
+void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper);
+/* a formula Casio has as a picture, where rt_words(OSF_MENU): its signs are at the function */
+int rt_formula(int x, int y, uint16_t c, char const *s);
+void rt_formula2(int x, int w, int y, uint16_t c, uint16_t c2, char const *s);      /* in the middle of w pixels; between two \ in c2 */
 #define RT_TYPED_ROOM (128 * 1024)      /* the two sizes that are typed (rfb, rfm) take 92 KB */
 int rt_all_text(int x, int y, osfont_t f, uint16_t color, char const *s, int draw);     /* its width */
 void rt_all_ink(osfont_t f, char const *s, int x, int y, os_ink_t *k);

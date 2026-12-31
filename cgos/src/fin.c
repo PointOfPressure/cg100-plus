@@ -9,6 +9,7 @@
    Cost/Sell/Margin and Days have none. The graph's only tool is Trace; BACK from it leaves the graph without its tab
    bar, BACK again goes to the tab before. */
 #include "apps.h"
+#include "readtext.h"
 #include "catalog.h"
 #include "conic.h"
 #include "gt.h"
@@ -148,6 +149,16 @@ static uint32_t const mark_fr[4][12] = {
 };
 static void mark(int x, int m)
 {
+    if(rt_words(OSF_SMALL)) {           /* V210FONTS: written, in a box as wide as they need, its right edge where Casio's is */
+        static char const *const en[6] = { "\xe6\x91""End", "Bgn\xe6\x91", "Annu", "Semi", "365", "360" }, *const fr[4] = { "\xe6\x91""Fin", "D\xe6\x0a""b\xe6\x91", "Annu", "Sem." };
+        char const *t = lang_cur == LANG_FR && m <= MK_SEMI ? fr[m] : en[m];
+        int const w = os_text_raw_width(OSF_SMALL, t), l = w > 28 ? x + 28 - w : x, tx = l + (x + 34 - l - w) / 2;
+        box(l + 1, 2, x + 32, 19, OS_WHITE);
+        box(l, 3, x + 33, 18, OS_WHITE);
+        box(l + 1, 3, x + 32, 18, OS_BLACK);
+        os_text_raw(FR_X + tx, FR_Y + 6, OSF_SMALL, OS_WHITE, t);
+        return;
+    }
     box(x + 1, 2, x + 32, 19, OS_WHITE);
     box(x, 3, x + 33, 18, OS_WHITE);
     box(x + 1, 3, x + 32, 18, OS_BLACK);
@@ -157,6 +168,7 @@ static void mark(int x, int m)
 }
 static void status(void)
 {
+    FONT_PLACE(FP_BAR);
     os_status(&img_calc_status);        /* (measured: Norm1, Fix, Sci and no more) */
     box(24, 1, 104, 21, OS_BLACK);
     box(163, 1, FR_W - 1, 21, OS_BLACK);

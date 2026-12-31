@@ -19,6 +19,7 @@
      status bar; OK pastes and moves on, BACK ends it.
    - Setup: "Select Type" (the Select Type: popup opens on entering the tab). */
 #include "theme.h"
+#include "readtext.h"
 #include "menuanim.h"
 #include "apps.h"
 #include "sheet.h"
@@ -228,6 +229,8 @@ static void ref_name(char *p, int c, int r) { sprintf(p, "%c%d", 'A' + c, r + 1)
 /* the open sheet's name after "Real" (measured: letters 2 apart, digits in 12-pixel cells) */
 static void status_name(char const *s)
 {
+    FONT_PLACE(FP_BAR);
+    if(rt_words(OSF_NARROW)) { os_text_raw(FR_X + 233, FR_Y + 3, OSF_NARROW, OS_WHITE, s); return; }
     for(int x = 229; *s; s++) {
         char const *c = strchr(sb_chars, *s);
         if(!c) continue;
@@ -303,7 +306,11 @@ static void draw_grid_at(expr_t const *e, cursor_t const *c)
     /* as far as fits (4 characters), each glyph's ink then 2 blank columns, from column 4
        (measured: SHEE, IJKL) */
     /* (measured: letters their ink and 2 blank columns, digits in 12-column cells; Z67, YZ0) */
-    for(int i = 0, x = 4; nm[i]; i++) {
+    if(rt_words(OSF_NARROW)) {
+        while(os_text_raw_width(OSF_NARROW, nm) > 41) nm[strlen(nm) - 1] = 0;
+        os_text_raw(FR_X + 4, FR_Y + 26, OSF_NARROW, OS_BLACK, nm);
+    }
+    else for(int i = 0, x = 4; nm[i]; i++) {
         int x0 = 0, n = m2_small_ink((unsigned char)nm[i], &x0);
         bool dig = nm[i] >= '0' && nm[i] <= '9';
         int at = x + (dig ? 1 + (8 - n) / 2 : 0);

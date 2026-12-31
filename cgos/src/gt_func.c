@@ -369,10 +369,16 @@ void gt_draw_functions(cursor_t const *edit, int editing)
     else os_status(&img_status_list);
     keypad_mod_icon(FR_X + 16, FR_Y);      /* KEYS1: SHIFT, ALPHA, alpha lock or CLIP (measured) */
     os_strip(23, (editing < 0 && fsel == -1) ? &img_gt_header_sel : &img_gt_header, OS_SPLIT);
-    if(type_index()) {
+    if(type_index() || rt_words(OSF_MENU)) {       /* V210FONTS: "y=" too, in smooth letters */
         /* V1APPS3: the header names the type new rows get (measured: menu font at x 61, row 27;
            the picture is "Type: y="): its colours are read from the picture */
         uint16_t bg = gint_vram[DWIDTH * (FR_Y + 35) + FR_X + 100], fg = gint_vram[DWIDTH * (FR_Y + 30) + FR_X + 50];
+        if(rt_words(OSF_MENU)) {
+            int const x = FR_X + 7 + os_text_width(OSF_MENU, "Type");
+            drect(x, FR_Y + 26, FR_X + 188, FR_Y + 45, bg);
+            fg = editing < 0 && fsel == -1 ? OS_WHITE : OS_BLACK;
+            os_text_raw(x, FR_Y + 27, OSF_MENU, fg, ":");
+        }
         drect(FR_X + 61, FR_Y + 26, FR_X + 188, FR_Y + 45, bg);
         os_text(FR_X + 61 + os_text_width(OSF_MENU, "Type") - os_text_raw_width(OSF_MENU, "Type"), FR_Y + 27, OSF_MENU, fg, type_names[type_index()]);
     }
@@ -1147,6 +1153,8 @@ static void lin_row(int i, int L, bool s)
     }
 }
 
+/* V210FONTS: the two pictures' equations, where words are smooth */
+static char const *const lin_eq[2] = { "a\x90 + b\xE6\xF0 + c = 0", "\xE6\xF0 - \xE6\xF0\xE5\xCE = m(\x90 - \x90\xE5\xCE)" };
 static int lin_pick(void)
 {
     int sel = 0;
@@ -1159,8 +1167,11 @@ static int lin_pick(void)
             if(s) { drect(FR_X, FR_Y + top, FR_X + list_end(false), FR_Y + top + 47, OS_BLACK);     /* V101FIX */
                     theme_sel_rect(FR_X, FR_Y + top, FR_X + list_end(false), FR_Y + top + 47); }
             bopti_image_t const *t = r ? &img_gt_lin_text2 : &img_gt_lin_text1;
-            dimage(FR_X + 19, FR_Y + top + 16, t);
-            if(s) lin_swap(19, top + 16, t->width, t->height);
+            if(rt_words(OSF_MENU)) os_text(FR_X + 18, FR_Y + top + 15, OSF_MENU, s ? OS_WHITE : OS_BLACK, lin_eq[r]);
+            else {
+                dimage(FR_X + 19, FR_Y + top + 16, t);
+                if(s) lin_swap(19, top + 16, t->width, t->height);
+            }
             dimage(FR_X + 305, FR_Y + top + 4, r ? (s ? &img_gt_lin_pick2s : &img_gt_lin_pick2) : (s ? &img_gt_lin_pick1s : &img_gt_lin_pick1));
         }
         os_text(FR_X + 0, FR_Y + 24, OSF_MATH, 0x001f, "Linear Equation");     /* V1APPS3 (measured: row 24) */
@@ -1199,7 +1210,8 @@ static bool lin_entry(int tpl, double *v, int colour)
         int ci = colour, kb = ci == 2 ? 1 : ci == 4 ? 2 : 0;
         dimage(FR_X + 4, FR_Y + 37, styles[kb]);
         bopti_image_t const *t = tpl == 1 ? &img_gt_lin_text1 : &img_gt_lin_text2;
-        dimage(FR_X + 41, FR_Y + 40, t);
+        if(rt_words(OSF_MENU)) os_text(FR_X + 40, FR_Y + 39, OSF_MENU, OS_BLACK, lin_eq[tpl != 1]);
+        else dimage(FR_X + 41, FR_Y + 40, t);
         bopti_image_t const *ic = tpl == 1 ? &img_gt_lin_icon1 : &img_gt_lin_icon2;
         dimage(FR_X + 306, FR_Y + 26, ic);
         if(popup_colours[ci] != 0x001f) lin_recolour(306, 26, ic->width, ic->height, popup_colours[ci]);
@@ -1216,8 +1228,12 @@ static bool lin_entry(int tpl, double *v, int colour)
                 x = os_text(FR_X + 18, FR_Y + y, OSF_MATH, fg, l) - FR_X;
             }
             else {          /* "x1 =": the maths font's subscript, cut from the OS */
-                dimage(FR_X + 18, FR_Y + y, n2[j]);
-                if(s) lin_swap(18, y, n2[j]->width, n2[j]->height);
+                static char const *const smooth[3] = { "m =", "\x90\xE5\xCE=", "\xE6\xF0\xE5\xCE=" };
+                if(rt_words(OSF_MATH)) os_text(FR_X + 18, FR_Y + y, OSF_MATH, fg, smooth[j]);
+                else {
+                    dimage(FR_X + 18, FR_Y + y, n2[j]);
+                    if(s) lin_swap(18, y, n2[j]->width, n2[j]->height);
+                }
             }
             if(j == ed) { m2_no_box = true; m2_draw(e, x, y, &c); m2_no_box = false; }
             else {

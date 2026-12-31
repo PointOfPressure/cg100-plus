@@ -278,7 +278,7 @@ static inline void os_picture(int x, int y, bopti_image_t const *img, int left, 
     if(!pic_quick(x, y, img, left, top, w, h, flags))
 #endif
     dsubimage(x, y, img, left, top, w, h, flags);
-    if(lang_cur) lang_picture(x, y, img, left, top, w, h);
+    if(lang_pictures()) lang_picture(x, y, img, left, top, w, h);
 }
 #undef dsubimage
 #undef dimage

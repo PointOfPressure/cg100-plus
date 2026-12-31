@@ -5,6 +5,7 @@
    One table holds every item; an app passes the items it shows. Values are
    one array (set_v), shared by the apps as on the real OS. */
 #include "os.h"
+#include "readtext.h"
 #include "eval.h"
 #include "settings.h"
 #include "offstyle.h"
@@ -1267,6 +1268,10 @@ static uint8_t const sf_rows[][12] = {
 
 static void status_text(int x, char const *s)
 {
+    if(rt_words(OSF_NARROW)) {      /* V210FONTS */
+        os_text_raw(FR_X + x, FR_Y + 3, OSF_NARROW, OS_WHITE, *s == 'a' ? "a+b\x7f\x50" : *s == 'r' ? "r\x7f\x54\xe6\x47" : s);
+        return;
+    }
     for(; *s; s++) {
         char const *c = strchr(sf_chars, *s);
         if(!c) continue;
@@ -1284,6 +1289,7 @@ void settings_status_art(bopti_image_t const *img)
     /* V110KEYS (measured): every app's bar that has them; no √π box off Calculate, Distribution has no complex word */
     bool calc = img == &img_calc_status || img == &img_calc_status_deg || img == &img_calc_status_gra;
     bool dist = img == &img_dist_status;
+    FONT_PLACE(FP_BAR);
     if(!calc && !dist && img != &img_stat_status && img != &img_status_list) return;
     if(calc && !set_pirt()) status_clear(37, 75);               /* the √π box goes */
     if(set_display != SD_NORM1 || set_v[SI_ENG]) {

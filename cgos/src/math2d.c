@@ -3009,6 +3009,7 @@ char const *m2_token_text(uint16_t code) { return tok_text(code); }
 /* V101SHEET: the columns a small-font glyph inks: its first in *x0, the count returned (0: none) */
 int m2_small_ink(uint16_t code, int *x0)
 {
+    if(SMOOTH_ON() && code != ' ' && rfont_m(code, 0, 0, 0, NULL, &(rf_glyph_t){ 0 })) return ink_look(code, 1, x0, 1);
     if(code == 0x7F50) code = 'i';
     if(code >> 8 == 0xE5) code = 217 + (code & 0xFF);
     else if(code >> 8 == 0xE6) code = 471 + (code & 0xFF);

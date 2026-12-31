@@ -7,6 +7,7 @@
 #include "parts.h"
 #include "apps.h"
 #include "tex.h"
+#include "theme.h"
 
 static bool smooth;
 static uint8_t sign;                    /* 1: the size is to be said, 2: it is on the screen */
@@ -132,6 +133,7 @@ bool font_maths(void)
 }
 /* ... and are the letters of that size open? One that can't be opened (no memory) is Casio's */
 static bool big_open(osfont_t f) { return f == OSF_MENU || f == OSF_BOLD ? PART_QUIET(rfn) : f < OSF_MATH ? PART_QUIET(rfs) : PART_QUIET(rfb); }
+bool lang_pictures(void) { return lang_cur || (os_extras && (set_v[SI_SMOOTHALL] == 1 || set_v[SI_FONTBAR] == 1)); }
 bool rt_words(osfont_t f) { return font_words() && big_open(f); }
 bool m2_smooth(void)
 {
@@ -166,8 +168,10 @@ static int big_text(int x, int y, osfont_t f, uint16_t color, char const *s, int
     for(int n; *s; s += n) {
         uint8_t const c = (uint8_t)*s;
         n = (c == 0x7f || (c >= 0xe5 && c <= 0xe8)) && s[1] ? 2 : 1;
-        uint16_t const code = n == 2 ? (uint16_t)(c << 8 | (uint8_t)s[1]) : c == '-' && !cells ? 0xe7ff : c;       /* (E-CON5: a hyphen, no minus) */
+        uint16_t code = n == 2 ? (uint16_t)(c << 8 | (uint8_t)s[1]) : c == '-' && !cells ? 0xe7ff : c;       /* (E-CON5: a hyphen, no minus) */
         rf_glyph_t g;
+        int const wide = cells || n > 1 ? 0 : c == 'm' ? 1 : c == 'M' ? 2 : c == 'W' ? 3 : c == 'w' ? 4 : 0;       /* (these four are narrow in a cell) */
+        if(wide) code = (uint16_t)(0xe7bf + wide);
         if(!rfont_b(code, 0, 0, 0, NULL, &g)) {         /* (a sign they haven't got) */
             char const one[3] = { s[0], n == 2 ? s[1] : 0, 0 };
             if(draw == 1) os_casio_raw(x, y, OSF_MATH, color, one, 1);
@@ -200,6 +204,102 @@ void rt_all_ink(osfont_t f, char const *s, int x, int y, os_ink_t *k)
     rf_ink = (os_ink_t){ 9999, -9999, 9999, -9999 };
     rt_all_text(x, y, f, 0, s, 2);
     *k = rf_ink.x1 < rf_ink.x0 ? (os_ink_t){ (int16_t)x, (int16_t)(x - 1), (int16_t)y, (int16_t)(y - 1) } : rf_ink;
+}
+
+/* V210FONTS: the round badge of a list, of HOME and of the cards: an even disc of d pixels, its top left at x, y of the panel, and a letter or a number in it,
+   its ink in the middle both ways. What a pixel has of the disc: 8 x 8 points of it, from the centre; the size used last is kept */
+void rt_badge(int x, int y, int d, char c, uint16_t ink, uint16_t paper)
+{
+    static uint8_t part[12][12], of;
+    int const half = (d + 1) / 2;
+    if(d > 24) return;
+    if(of != d) {
+        of = (uint8_t)d;
+        for(int j = 0; j < half; j++) for(int i = 0; i < half; i++) {
+            int n = 0;
+            for(int q = 0; q < 64; q++) {
+                int const a = 8 * d - 16 * i - 2 * (q & 7) - 1, b = 8 * d - 16 * j - 2 * (q >> 3) - 1;      /* (in 16ths of a pixel) */
+                n += a * a + b * b <= 64 * d * d;
+            }
+            part[j][i] = (uint8_t)(n / 2);
+        }
+    }
+    for(int j = 0; j < d; j++) for(int i = 0; i < d; i++) {
+        int const X = x + i, Y = y + j, k = part[j < half ? j : d - 1 - j][i < half ? i : d - 1 - i];
+        if(!k || (unsigned)X >= DWIDTH || (unsigned)Y >= DHEIGHT) continue;
+        uint16_t *const p = gint_vram + DWIDTH * Y + X;
+        *p = k == 32 ? ink : theme_blend(ink, *p, k);
+    }
+    if(!c) return;
+    char const t[2] = { c, 0 };
+    rf_ink = (os_ink_t){ 9999, -9999, 9999, -9999 };
+    rfont_s(0, 0, 0, t, 1, 2);
+    rfont_s(x + (d - rf_ink.x1 + rf_ink.x0 - 1) / 2 - rf_ink.x0, y + (d - rf_ink.y1 + rf_ink.y0 - 1) / 2 - rf_ink.y0, paper, t, 1, 1);
+}
+
+/* V210FONTS: a formula Casio has as a picture, in smooth letters: _a a small letter under the line, a~ an arrow over the letter before it, {a} a root's line over a
+   (its sign is written before it), [a|b] a fraction. x, y: the top left of the menu font's row it stands on; the x after it */
+static uint16_t formula_ink[2];        /* (what \ changes to and back) */
+static int formula_row(int x, int y, uint16_t c, char const *s, char const *end, bool draw)
+{
+    int last = x, root = -1;
+    bool other = false;
+    while(s < end) {
+        char t[24];
+        int n = 0;
+        if(*s == '_') {
+            bool const letter = (s[1] >= 'A' && s[1] <= 'Z') || (s[1] >= 'a' && s[1] <= 'z'), digit = s[1] >= '0' && s[1] <= '9';
+            s++;
+            if(letter || digit) t[n++] = (char)0xe7;
+            else if((uint8_t)*s >= 0xe5 || *s == 0x7f) t[n++] = *s++;
+            t[n++] = *s++;
+            t[n] = 0;
+            osfont_t const f = letter || digit ? OSF_MENU : OSF_SMALL;
+            if(draw) os_text_raw(x, y + (letter || digit ? 3 : 6), f, c, t);
+            x += os_text_raw_width(f, t);
+            continue;
+        }
+        if(*s == '~') {
+            int const m = (last + x) / 2;
+            if(draw) { drect(m - 3, y + 1, m + 2, y + 1, c); dpixel(m, y - 1, c); dpixel(m + 1, y, c); dpixel(m + 1, y + 2, c); dpixel(m, y + 3, c); }
+            s++;
+            continue;
+        }
+        if(*s == '\\') { other = !other; if(draw) c = formula_ink[other]; s++; continue; }
+        if(*s == '{') { root = x; s++; continue; }
+        if(*s == '}') { if(draw) drect(root - 1, y + 1, x, y + 1, c); s++; continue; }
+        if(*s == '[') {
+            char const *mid = strchr(s, '|'), *e = strchr(s, ']');
+            int const a = formula_row(0, 0, 0, s + 1, mid, false), b = formula_row(0, 0, 0, mid + 1, e, false), w = (a > b ? a : b) + 4;
+            if(draw) {
+                formula_row(x + (w - a) / 2, y - 12, c, s + 1, mid, true);
+                formula_row(x + (w - b) / 2, y + 11, c, mid + 1, e, true);
+                drect(x, y + 9, x + w - 1, y + 9, c);
+            }
+            x += w + 1;
+            s = e + 1;
+            continue;
+        }
+        char const *const from = s;
+        while(s < end && n < 20 && !strchr("_~{}[\\", *s)) {
+            if(s[1] == '~' && s > from) break;
+            if((uint8_t)*s >= 0xe5 || *s == 0x7f) t[n++] = *s++;
+            t[n++] = *s++;
+        }
+        t[n] = 0;
+        last = x;
+        if(draw) os_text_raw(x, y, OSF_MENU, c, t);
+        x += os_text_raw_width(OSF_MENU, t);
+    }
+    return x;
+}
+int rt_formula(int x, int y, uint16_t c, char const *s) { return formula_row(x, y, c, s, s + strlen(s), true); }
+void rt_formula2(int x, int w, int y, uint16_t c, uint16_t c2, char const *s)
+{
+    char const *const e = s + strlen(s);
+    formula_ink[0] = c;
+    formula_ink[1] = c2;
+    formula_row(x + (w - formula_row(0, 0, 0, s, e, false)) / 2, y, c, s, e, true);
 }
 
 static bool set_size(int s)

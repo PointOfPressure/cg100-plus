@@ -14,6 +14,7 @@
 
    A language's index (a hash of the English texts) is made once, when it is chosen. */
 #include "lang.h"
+#include "readtext.h"
 #include "os.h"
 #include "osfont.h"
 #include "settings.h"
@@ -498,6 +499,7 @@ static struct { bopti_image_t const *img; uint8_t row; char const *l, *r; } cons
 };
 
 static int raw_width(osfont_t f, char const *s) { return os_text_raw_width(f, s); }
+static int pic_width(osfont_t f, char const *s) { return os_casio_raw(0, 0, f, 0, s, 0); }     /* V210FONTS: as the picture has it: Casio's letters */
 static char const *plain(char const *en)        /* without LANG_ID's mark */
 {
     if(*en != LANG_MARK) return en;
@@ -508,8 +510,8 @@ static char const *plain(char const *en)        /* without LANG_ID's mark */
 void lang_word(int x0, int y, int cx, osfont_t f, char const *en, uint16_t bg, uint16_t fg)
 {
     char const *t = lang_find(en), *e = plain(en);
-    if(!strcmp(t, e)) return;
-    int w = raw_width(f, e);
+    if(!strcmp(t, e) && !rt_words(f)) return;     /* (V210FONTS: smooth, the same word is written too) */
+    int w = os_casio_raw(0, 0, f, 0, e, 0);
     drect(x0, y + (f == OSF_MENU), x0 + w, y + (f == OSF_MENU ? 17 : 15), bg);
     os_text_raw(cx < 0 ? x0 : cx - raw_width(f, t) / 2, y, f, fg, t);
 }
@@ -517,7 +519,7 @@ void lang_word(int x0, int y, int cx, osfont_t f, char const *en, uint16_t bg, u
 /* A tab's word, centred on x, on a bar's 23 rows from y */
 static void tab_word(int x, int y, char const *en)
 {
-    int x0 = x - raw_width(OSF_MENU, plain(en)) / 2;
+    int x0 = x - pic_width(OSF_MENU, plain(en)) / 2;
     if(y < 0 || y + 22 > DHEIGHT) return;
     uint16_t bg = gint_vram[DWIDTH * (y + 11) + x0 - 4];
     lang_word(x0, y + TAB_Y, x, OSF_MENU, en, bg, bg == OS_BLACK ? OS_WHITE : OS_BLACK);
@@ -540,12 +542,12 @@ void lang_button(int x, int y, int w, int h, char const *en)
 {
     char const *t = lang_find(en);
     en = plain(en);
-    if(!strcmp(t, en) || y < 0 || y + h > DHEIGHT || x + w > DWIDTH) return;
+    if((!strcmp(t, en) && !rt_words(OSF_MENU)) || y < 0 || y + h > DHEIGHT || x + w > DWIDTH) return;
     uint16_t *mid = gint_vram + DWIDTH * (y + h / 2);
     int l = x, r = x + w - 1;
     while(l < r && mid[l] == OS_WHITE) l++;
     while(r > l && mid[r] == OS_WHITE) r--;
-    int we = raw_width(OSF_MENU, en), wt = raw_width(OSF_MENU, t), pad = (r - l + 1 - we) / 2, nl = l - (wt - we);
+    int we = pic_width(OSF_MENU, en), wt = raw_width(OSF_MENU, t), pad = (r - l + 1 - we) / 2, nl = l - (wt - we);
     if(pad < 4 || nl < 0) return;
     bool lit = mid[l + 3] == OS_BLACK;
     enum { CAP = 9 };
@@ -564,7 +566,49 @@ extern bopti_image_t img_dist_execute, img_eq_execute, img_recur_execute, img_eq
     img_status_list, img_stat_status, img_sheet_status, img_dist_status_full, img_dist_status_res, img_gt_status_trace,
     img_gt_status_select;
 
+/* V210FONTS: the words of the top bar's pictures, those that are in the columns just drawn: Rad, Norm1 and Real on every app's bar that has them, and
+   the box with √π. The mode words that aren't in a picture: settings.c, settings_status_art */
+extern bopti_image_t img_eq_status_abi, img_dist_status, img_mod_alpha, img_mod_alock;
+static void bar_word(int x, int left, int w, int a, int b, int at, char const *t)
+{
+    if(left > a || left + w <= b) return;
+    drect(x - left + a, FR_Y + 2, x - left + b, FR_Y + 20, OS_BLACK);
+    os_text_raw(x - left + at, FR_Y + 3, OSF_NARROW, OS_WHITE, t);
+}
+static bool bar_picture(int x, int y, bopti_image_t const *img, int left, int top, int w, int h)
+{
+    bool const calc = img == &img_calc_status || img == &img_calc_status_deg || img == &img_calc_status_gra || img == &img_eq_status_abi;
+    if(img == &img_mod_alpha || img == &img_mod_alock) {
+        drect(x + 4, y + 4, x + (img == &img_mod_alpha ? 17 : 13), y + 17, OS_WHITE);
+        if(img == &img_mod_alock) dsubimage(x + 13, y + 9, img, 13, 9, 9, 10, DIMAGE_NONE);
+        os_text_raw(x + (img == &img_mod_alpha ? 6 : 4), y + 3, OSF_NARROW, OS_BLACK, "A");
+        return true;
+    }
+    if(!calc && img != &img_dist_status && img != &img_status_list && img != &img_stat_status && !(img == &img_sheet_status && top != 46)) return false;
+    if(h != 23 || y != FR_Y) return true;
+    if(calc && left <= 40 && left + w > 74) {
+        drect(x - left + 41, y + 4, x - left + 71, y + 17, OS_BLACK);
+        os_text_raw(x - left + 46, y + 3, OSF_NARROW, OS_WHITE, "\x86\xe6\x4f");
+    }
+    bar_word(x, left, w, 77, 101, 78, img == &img_calc_status_deg ? "Deg" : img == &img_calc_status_gra ? "Gra" : "Rad");
+    bar_word(x, left, w, 105, 160, 107, "Norm1");
+    if(img != &img_dist_status) bar_word(x, left, w, 196, 232, 199, img == &img_eq_status_abi ? "a+b\x7f\x50" : lang_cur == LANG_FR ? "R\xe6\x0a" "el" : "Real");
+    return true;
+}
+static void picture(int x, int y, bopti_image_t const *img, int left, int top, int w, int h);
 void lang_picture(int x, int y, bopti_image_t const *img, int left, int top, int w, int h)
+{
+    static bool in;                     /* (a word's own picture: not again) */
+    if(in) return;
+    in = true;
+    if(y == FR_Y && h <= 23) {
+        FONT_PLACE(FP_BAR);
+        if(!rt_words(OSF_NARROW) || !bar_picture(x, y, img, left, top, w, h)) picture(x, y, img, left, top, w, h);
+    }
+    else picture(x, y, img, left, top, w, h);
+    in = false;
+}
+static void picture(int x, int y, bopti_image_t const *img, int left, int top, int w, int h)
 {
     if(img == &img_recur_tabs && w > 300) { lang_strip(y - FR_Y, img, top, h); return; }
     if(img == &img_dist_execute || img == &img_eq_execute || img == &img_recur_execute) { lang_button(x, y, w, h, "Execute"); return; }
@@ -576,19 +620,19 @@ void lang_picture(int x, int y, bopti_image_t const *img, int left, int top, int
     }
     if(img == &img_sys_lang_art) {
         int cx = x + 109;
-        lang_word(cx - raw_width(OSF_MENU, "Hello") / 2, y + 17, cx, OSF_MENU, "Hello", gint_vram[DWIDTH * (y + 25) + cx - 30], OS_BLACK);
+        lang_word(cx - pic_width(OSF_MENU, "Hello") / 2, y + 17, cx, OSF_MENU, "Hello", gint_vram[DWIDTH * (y + 25) + cx - 30], OS_BLACK);
         return;
     }
     if(h == 64 && (img == &img_home_sel || img == &img_home_lit || img == &img_home_u0 || img == &img_home_u1 || img == &img_home_u2)) {
         int i = left / w + (img == &img_home_u1 ? 8 : img == &img_home_u2 ? 16 : 0);
         char const *t = i < APP_COUNT ? lang_find(app_names[i]) : NULL;
-        if(!t || t == app_names[i]) return;
+        if(!t || (t == app_names[i] && !rt_words(OSF_NARROW))) return;
         drect(x, y + 45, x + w - 1, y + 60, OS_WHITE);
         os_text_raw(x + w / 2 - (raw_width(OSF_NARROW, t) + 1) / 2, y + 45, OSF_NARROW, OS_BLACK, t);
         return;
     }
     if(img == &img_statusbar_home) {        /* (Full Screen draws the title's part, 130 on, again in the middle) */
-        if(left == (os_full_screen ? 130 : 0)) lang_word(x + 170 - left, y + BAR_Y + 3, x + 192 - left, OSF_MENU, "HOME", OS_BLACK, OS_WHITE);
+        if(left == (os_full_screen ? 130 : 0)) lang_word(x + 170 - left, y + BAR_Y + (rt_words(OSF_MENU) ? 2 : 3), x + 192 - left, OSF_MENU, "HOME", OS_BLACK, OS_WHITE);
         return;
     }
     /* what follows has its words by the left edge of the whole picture's first columns */
@@ -597,7 +641,7 @@ void lang_picture(int x, int y, bopti_image_t const *img, int left, int top, int
         if(w < 300 || h != 25) return;
         uint16_t bg = img == &img_gt_header ? OS_WHITE : OS_BLACK, fg = bg ^ 0xffff;
         /* "Type", then its colon and the letter after it, as far from the word as they were */
-        int we = raw_width(OSF_MENU, "Type"), less = we - raw_width(OSF_MENU, lang_find("Type"));
+        int we = pic_width(OSF_MENU, "Type"), less = we - raw_width(OSF_MENU, lang_find("Type"));
         lang_word(x + 6, y + HEAD_Y, -1, OSF_MENU, "Type", bg, fg);
         for(int j = 1; less > 0 && j < h - 1; j++) {
             uint16_t *p = gint_vram + DWIDTH * (y + j) + x + 6 + we;

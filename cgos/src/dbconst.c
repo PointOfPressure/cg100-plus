@@ -25,6 +25,7 @@
    The values edited and My Drawer stay (CG100P.VAR, VA_APP_DB). The 39 values are
    CODATA 2022's, as the OS has them. */
 #include "os.h"
+#include "readtext.h"
 #include "osfont.h"
 #include "theme.h"
 #include "vars.h"
@@ -179,8 +180,73 @@ static char editbuf[40];
 static int editlen, editpos;
 static bool editing, nocursor;          /* (no cursor behind an error: measured) */
 
+/* V210FONTS: Casio has the constants' symbols as a picture and each one's dialog as another. In smooth letters they are written: the symbol, the three lines
+   (names, then its formula, rt_formula's signs), the unit. The names go through the languages as the picture's do (description_words) */
+#define HB "\xE7\x88"           /* h with its bar */
+#define MU "\xE6\x4B"
+#define SI1 "\xE5\xCA"          /* to the -1 */
+#define P2 "\xE5\xC2"
+#define P3 "\xE5\xC3"
+#define PI "\xE6\x4F"
+#define AL "\xE6\x40"
+#define EP "\xE6\x44"
+typedef struct { char const *sym, *l[3], *unit; } card_t;
+static card_t const card_of[NCONST] = {
+    { "c", { "speed of light in vacuum" }, "ms" SI1 },
+    { MU "_0", { "vacuum magnetic permeability", " 4" PI AL HB "/(e" P2 "c)" }, "NA\xE5\xCC\xE5\xC2" },
+    { EP "_0", { "vacuum electric permittivity", " 1/" MU "_0c" P2 }, "Fm" SI1 },
+    { "Z_0", { "characteristic impedance", "of vacuum", "\x86{" MU "_0/" EP "_0} = " MU "_0c" }, "\xE5\x58" },
+    { "G", { "Newtonian constant", "of gravitation" }, "m" P3 "kg" SI1 "s\xE5\xCC\xE5\xC2" },
+    { "h", { "Planck constant" }, "JHz" SI1 },
+    { HB, { "reduced Planck constant" }, "Js" },
+    { "m_P", { "Planck mass", " (" HB "c/G)\xE5\xC1/\xE5\xC2" }, "kg" },
+    { "l_P", { "Planck length", HB "/m_Pc", " =(" HB "G/c" P3 ")\xE5\xC1/\xE5\xC2" }, "m" },
+    { "t_P", { "Planck time", " l_P/c", " =(" HB "G/c\xE5\xC5)\xE5\xC1/\xE5\xC2" }, "s" },
+    { "e", { "elementary charge" }, "C" },
+    { "\xE5\x55_0", { "magnetic flux quantum", " 2" PI HB "/2e" }, "Wb" },
+    { "G_0", { "conductance quantum", " 2e" P2 "/2" PI HB }, "S" },
+    { "K_J", { "Josephson constant", " 2e/h" }, "HzV" SI1 },
+    { "R_K", { "von Klitzing constant", MU "_0c/2" AL "=2" PI HB "/e" P2 }, "\xE5\x58" },
+    { MU "_B", { "Bohr magneton", " e" HB "/2m_e" }, "JT" SI1 },
+    { MU "_N", { "nuclear magneton", " e" HB "/2m_p" }, "JT" SI1 },
+    { AL, { "fine-structure constant", " e" P2 "/4" PI EP "_0" HB "c" }, "" },
+    { "R_\x7f\x53", { "Rydberg constant" }, "m" SI1 },
+    { "a_0", { "Bohr radius", " " HB "/" AL "m_ec = 4" PI EP "_0" HB P2 "/m_ee" P2 }, "m" },
+    { "m_e", { "electron mass" }, "kg" },
+    { MU "_e", { "electron magnetic moment" }, "JT" SI1 },
+    { "m_" MU, { "muon mass" }, "kg" },
+    { MU "_" MU, { "muon magnetic moment" }, "JT" SI1 },
+    { "m_\xE6\x53", { "tau mass" }, "kg" },
+    { "m_p", { "proton mass" }, "kg" },
+    { MU "_p", { "proton magnetic moment" }, "JT" SI1 },
+    { "m_n", { "neutron mass" }, "kg" },
+    { MU "_n", { "neutron magnetic moment" }, "JT" SI1 },
+    { "N_A", { "Avogadro constant" }, "mol" SI1 },
+    { "m_u", { "atomic mass constant", " \xE5\xC1/\xE5\xCE\xE5\xCF m(\xE5\xC1\xE5\xC2""C)=2hc/R_\x7f\x53" AL P2 "c" P2 "A_r(e)" }, "kg" },
+    { "F", { "Faraday constant", " N_Ae" }, "Cmol" SI1 },
+    { "R", { "molar gas constant", "R=N_Ak" }, "Jmol" SI1 "K" SI1 },
+    { "k", { "Boltzmann constant" }, "JK" SI1 },
+    { "V_m", { "molar volume of ideal gas RT/p", " (273.15K, p=100kPa)" }, "m" P3 "mol" SI1 },
+    { "\xE6\x51", { "Stefan-Boltzmann constant", " (" PI P2 "/60)k\xE5\xC4/" HB P3 "c" P2 }, "Wm\xE5\xCC\xE5\xC2K\xE5\xCC\xE5\xC4" },
+    { "K_J_-_9_0", { "conventional value of", "Josephson constant" }, "HzV" SI1 },
+    { "R_K_-_9_0", { "conventional value of", "von Klitzing constant" }, "\xE5\x58" },
+    { "g_n", { "standard acceleration of gravity" }, "ms\xE5\xCC\xE5\xC2" },
+};
+/* the symbol in a row: its letter in the maths font, what is under it in the menu's */
+static void sym_smooth(int i, int y, uint16_t c)
+{
+    char const *s = card_of[i].sym, *b = strchr(s, '_');
+    char t[6];
+    int const n = b ? (int)(b - s) : (int)strlen(s);
+    memcpy(t, s, n);
+    t[n] = 0;
+    os_text_raw(FR_X, FR_Y + y, OSF_MATH, c, t);
+    if(b) rt_formula(FR_X + 17, FR_Y + y + 4, c, b);
+}
+
 static void sym(int i, int y, bool lit)
 {
+    if(rt_words(OSF_MATH)) { sym_smooth(i, y, lit ? OS_WHITE : OS_BLACK); return; }
     int w, h;
     uint16_t const *p = db_img(DBI_CSYM, &w, &h);
     if(!p) return;
@@ -322,13 +388,33 @@ static void description_words(int i)
     lang_word(FR_X + 67, FR_Y + 160, -1, OSF_MENU, "OK", OS_BLACK, OS_WHITE);
 }
 
+/* V210FONTS: all of the dialog in smooth letters */
+static void description_smooth(int i)
+{
+    enum { X = 43, Y = 60, H = 18 };
+    card_t const *k = &card_of[i];
+    int n = 0;
+    drect(FR_X + X - 4, FR_Y + Y, FR_X + X + 305, FR_Y + Y + 5 * H - 1, OS_WHITE);
+    for(int j = 0; j < 3; j++) {
+        char const *t = lang_after("speed of light in vacuum", 3 * i + j), *en = t ? lang_english() : "", *s = k->l[j];
+        if(t && *en && strcmp(en, " ") && strcmp(t, en)) s = t;
+        if(s && *s) rt_formula(FR_X + X, FR_Y + Y + 1 + H * n++, OS_BLACK, s);
+    }
+    for(int j = 0; j < 2; j++) {
+        int const x = os_text(FR_X + X, FR_Y + Y + 1 + H * (3 + j), OSF_MENU, OS_BLACK, j ? "Unit:" : "Symbol:");
+        rt_formula(x + 5, FR_Y + Y + 1 + H * (3 + j), OS_BLACK, j ? k->unit : k->sym);
+    }
+    lang_word(FR_X + 67, FR_Y + 160, -1, OSF_MENU, "OK", OS_BLACK, OS_WHITE);
+}
+
 static void describe(int i)
 {
     draw_list();
     popup_dim();
     db_panel(DBI_CDLG, 26, 46);
     db_over(DBI_CD00 + i, 29, 49);
-    if(lang_cur) description_words(i);
+    if(rt_words(OSF_MENU)) description_smooth(i);
+    else if(lang_cur) description_words(i);
     dupdate();
     key_wait_release();
     while(1) {
@@ -350,7 +436,8 @@ char db_ask_letter(void (*behind)(void))
         popup_dim();
         dsubimage(FR_X + 16, FR_Y, &img_mod_alock, 0, 0, 23, 23, DIMAGE_NONE);
         db_panel(DBI_CSTORE, 26, 46);
-        if(lang_cur) lang_word(FR_X + 48, FR_Y + 67, -1, OSF_MENU, LANG_ID(3099, "Store Alpha Mem."), OS_WHITE, OS_BLACK);
+        if(lang_cur || rt_words(OSF_MENU)) lang_word(FR_X + 48, FR_Y + 67, -1, OSF_MENU, LANG_ID(3099, "Store Alpha Mem."), OS_WHITE, OS_BLACK);
+        if(rt_words(OSF_MENU)) lang_word(FR_X + 48, FR_Y + 115, -1, OSF_MENU, LANG_RAW("[A~Z]:"), OS_WHITE, OS_BLACK);
         if(c) {
             char t[2] = { c, 0 };
             os_text(OS_X + 306, OS_Y + 144, OSF_MATH, OS_BLACK, t);

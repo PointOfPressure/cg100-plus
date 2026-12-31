@@ -10,6 +10,7 @@
    The element and constant data are read from the OS itself, as its fonts are
    (db_os.c): nothing of Casio's is in CG100+. */
 #include "os.h"
+#include "readtext.h"
 #include "osfont.h"
 #include "slide.h"
 #include <stdio.h>
@@ -212,7 +213,7 @@ static void draw_menu(void)
     if(menu_sel >= menu_top + vis) menu_top = menu_sel - vis + 1;
     os_clear();
     os_status(&img_sys_status);
-    if(lang_cur) os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "Database");
+    if(lang_cur || rt_words(OSF_MATH)) os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "Database");
     else db_blit(DBI_TITLE, 0, 23, 0, -1);
     for(int i = menu_top, y = 48; i < n && page_row(y, 48, 48, TO_PAGE); i++, y += 48, page_row_end()) {
         if(i >= 2) { my_files_row(y, menu_sel == i, i == 3, sb); menu_number(y, 48, i, menu_sel == i); continue; }
@@ -229,7 +230,7 @@ static void draw_menu(void)
             db_blit_rect(DBI_ROWS, num_w(), y, 0, sy, 352 - num_w(), 48);
             drect(FR_X, FR_Y + y, FR_X + num_w() - 1, FR_Y + y + 47, menu_sel == i ? OS_BLACK : OS_WHITE);
         }
-        if(lang_cur) row_words(i, y, menu_sel == i);
+        if(lang_cur || rt_words(OSF_MENU)) row_words(i, y, menu_sel == i);
         if(menu_sel == i) {             /* V101FIX: the lit bar to the right edge (Casio's picture stops at x 377) */
             drect(FR_X + at_right(378), FR_Y + y, FR_X + list_end(sb), FR_Y + y + 47, OS_BLACK);
             theme_sel_rect(FR_X, FR_Y + y, FR_X + list_end(sb), FR_Y + y + 47);

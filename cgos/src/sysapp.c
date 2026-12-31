@@ -190,7 +190,7 @@ static void draw_backlight(int level)
     drect(FR_X, FR_Y, FR_X + FR_W - 1, FR_Y + 22, OS_BLACK);
     assets_unpack_img(&img_bl_a);
     dimage(FR_X, FR_Y, &img_bl_a);
-    if(lang_cur) {                      /* V200LANG: the page's two lines are in the picture */
+    if(lang_cur || rt_words(OSF_MATH)) {                      /* V200LANG: the page's two lines are in the picture */
         drect(FR_X, FR_Y + 23, FR_X + FR_W - 1, FR_Y + 72, OS_WHITE);
         os_text(FR_X, FR_Y + 24, OSF_MATH, 0x001f, "Display Settings");
         os_text(FR_X + 18, FR_Y + 48, OSF_MATH, OS_BLACK, "Backlight Level");

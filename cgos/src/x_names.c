@@ -1,6 +1,7 @@
 /* V200CORE: what the menus and searches show of Question's solver while its part is closed or not installed (parts.h): the questions' names,
    the names and pictures of the types it adds to Equation and Distribution. Nothing here opens it. */
 #include "os.h"
+#include "readtext.h"
 #include "x_eqx.h"
 #include "x_solve.h"
 #include "board.h"
@@ -81,7 +82,25 @@ static void xq_icon(int row, int x, int y, int w, bool lit)
         *p = xq_lit[k][1];
     }
 }
-void xq_type_icon(int k, int x, int y, bool lit) { xq_icon(k, x, y, 84, lit); }
+/* V210FONTS: a picture that is an equation, in smooth letters: k as in the list (Casio's three first). False: it is no equation, or the letters are Casio's.
+   A brace on its left stays the picture's (the caller draws 15 pixels of it when *brace) */
+bool xq_type_words(int k, int x, int y, bool lit, bool *brace)
+{
+    static char const *const rows[3 + XQ_NTYPES][2] = { { "\\a\\x+\\b\\y=\\c", "\\d\\x+\\e\\y=\\f" }, { "\\a\\x\xe5\xc2+\\b\\x", "+\\c\\=0" }, { "\\a\\x=\\b" },
+        { "sin x=\\a" }, { "y=\\a\\x+\\b", "x\xe5\xc2+y\xe5\xc2=\\c" }, { 0 }, { "x=\\g\\(x)" }, { 0 }, { 0 }, { "[dy|dx] =\\f" } };
+    if(!rows[k][0] || !rt_words(OSF_MENU)) return false;
+    bool const two = rows[k][1];
+    *brace = k == 0 || k == 4;
+    for(int i = 0; i <= two; i++)
+        rt_formula2(FR_X + x + (*brace ? 14 : 0), *brace ? 70 : 84, FR_Y + y + (two ? 6 + 17 * i : 15), lit ? OS_WHITE : OS_BLACK, lit ? 0x9e9f : 0x037d, rows[k][i]);
+    return true;
+}
+void xq_type_icon(int k, int x, int y, bool lit)
+{
+    bool brace = false;
+    if(!xq_type_words(k + 3, x, y, lit, &brace)) xq_icon(k, x, y, 84, lit);
+    else if(brace) xq_icon(k, x, y, 15, lit);
+}
 
 char const *xq_dist_name(int k) { return k ? "Continuous pdf" : "Discrete (Table)"; }
 void xq_dist_icon(int k, int x, int y, bool lit) { xq_icon(XQ_NTYPES + k, x, y, 72, lit); }

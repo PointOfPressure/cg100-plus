@@ -4,8 +4,10 @@ at three sizes, regular and bold, tuned for this screen and written as 16 shades
     python3 tools/mkreadfont.py Inter.ttf              (the variable font, 4.001: https://github.com/rsms/inter/releases, or Google Fonts)
     python3 tools/mkreadfont.py JetBrainsMono.ttf --code       the letters of code in a note, all as wide as each other: cgos/src/readfont_code.h (the variable
                                                        font: https://github.com/JetBrains/JetBrainsMono, or Google Fonts; SIL Open Font License 1.1)
-    either with --sheet DIR                            pictures of every letter, 4 times as large
-Run both after a character is added to mkchars.py: the codes of those behind it move (tests/v210signstest.py finds letters made before that).
+    python3 tools/mkreadfont.py Inter.ttf --typed      V210FONTS: the letters of a line that is typed, in the cells of CASIO's maths fonts, and the big signs:
+                                                       cgos/src/readfont_{big,cell,signs}.h
+    any of them with --sheet DIR                         pictures of every letter, 4 times as large
+Run all three after a character is added to mkchars.py: the codes of those behind it move (tests/v210signstest.py finds letters made before that).
 What is ours: whole-pixel steps; each letter moved by a part of a pixel to where its strokes are sharpest; figures all of one width; l with a
 tail and I with bars (never mistaken for 1 or each other); DRAWN, the signs Inter has not; MEND, letters put right by hand.
 The characters are mkchars.py's: all that notes can show, by CASIO's codes. One that is not here is drawn in CASIO's letters."""
@@ -39,6 +41,15 @@ def characters():
     m.update({c: chr(c) for c in range(32, 127)})
     m.update({0x10: '≤', 0x11: '≠', 0x12: '≥', 0x13: '⇒', 0x86: '√', 0x87: '−', 0x8c: '°', 0x9c: '°', 0xce: 'θ', 0x90: 'x', 0xa9: '×', 0xb9: '÷', 0xc2: 'x̄', 0xc3: 'ȳ', 0xcb: 'x̂', 0xcc: 'ŷ',
               0x7fc7: 'p̂', 0x7f53: '∞', 0x7f54: '∠'})
+    if CODE: return m
+    # V210FONTS: CASIO's own characters that are letters or numbers too: prefixes and figures of hexadecimal numbers, y and z as a line has them, x 10 in one or two pieces
+    m.update({1 + i: c for i, c in enumerate('fpnµmkMGTPE')})
+    m.update({0x1a + i: c for i, c in enumerate('ABCDEF')})
+    m.update({0xe5b0: 'e', 0xe5b1: 'P', 0xe5b2: 'r', 0xe5b3: 'X', 0xe5b4: 'Y', 0xe6f0: 'y', 0xe6f1: 'y', 0xe6f2: 'z', 0xe6f3: 'z', 0xcd: 'r', 0x7f50: 'i', 0xbb: '/', 0xe5cd: '₀', 0xe5ce: '₁', 0xe5cf: '₂',
+              0x0f: '\ue130', 0xb5: '\ue131', 0xe6f5: '\ue131', 0xe6fd: '\ue131', 0xe6f4: '\ue132', 0xe6fb: '\ue132', 0xe6fc: '\ue132', 0xbc: '\ue133', 0xe5ca: '\ue134', 0xe5df: '³', 0xe6fe: '\ue135'})
+    m.update({0xe730 + i: chr(0xe140 + i) for i in range(10)})
+    m.update({0xe700 + ord(c): chr(0xe100 + ord(c) + 0x100) for c in LETTERS})
+    m[0xe788] = 'ħ'
     return m
 
 
@@ -46,6 +57,8 @@ def characters():
 # (centre, radii, from, to in degrees), f: a filled shape, g: a letter of Inter's (moved, its size), o: a filled circle, flip: upside down ---------
 M_ = 3.64
 STROKE = {580: .112, 700: .134}             # of a letter's size: between Inter's level strokes and its stems
+LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'
+WIDE = {**dict.fromkeys('ABCDEGHKNOPQRSTUVXYZ', 5.5), **dict.fromkeys('ijltfrI', 3.2), 'J': 4.6, 'M': 7, 'W': 8, 'm': 7, 'w': 6}
 DOT = {(25, 580): 4, (17, 580): 3, (13, 580): 3, (15, 580): 3, (18, 580): 4, (13, 700): 3, (15, 700): 3, (18, 700): 4}
 SL = ('S', 1.7, -.1, 4.9, 7.4)              # the stroke through a sign
 def tilde(y, x0=.7, x1=5.7, h=.62): return [('l',) + tuple(v for t in (i / 12, (i + 1) / 12) for v in (x0 + (x1 - x0) * t, y + h * math.sin(2 * math.pi * t))) for i in range(12)]
@@ -64,6 +77,10 @@ RING = [('a', 4, M_, 3.3, 3.3, 0, 360)]
 T_ = 7.27 - .4                              # the middle of a stroke along the capitals' top
 B_ = .4
 DRAWN = {
+    '\ue130': (5.2, [('g', 'E', 0, 0, .74)]), '\ue131': (9.4, [('g', '1', 0, 0, .78), ('g', '0', 4.5, 0, .78)]), '\ue132': (5.4, [('g', '×', 0, 0, .74)]), '\ue133': (4.6, [('g', 'g', 0, 4, .66)]),
+    '\ue134': (6.6, [('g', '⁻', 0, 0, 1), ('g', '¹', 3.4, 0, 1)]), '\ue135': (12.4, [('g', '1', 0, 0, .74), ('g', '0', 4.2, 0, .74), ('l', 9, 5, 11.6, 5)]),
+    **{chr(0xe140 + i): (5, [('g', str(i), 0, 0, .74)]) for i in range(10)},
+    **{chr(0xe200 + ord(c)): (WIDE.get(c, 5), [('g', c, 0, 0, .74)]) for c in LETTERS},          # (small letters: what is under a symbol)
     '∈': (6.4, C(M_, 2.75) + [('l', .7, M_, 5.6, M_)]), '∋': (6.4, C(M_, 2.75, 1) + [('l', .7, M_, 5.6, M_)]),
     '⊂': (6.4, C(M_, 2.4)), '⊃': (6.4, C(M_, 2.4, 1)),
     '⊆': (6.4, C(4.7, 2) + bars(.2)), '⊇': (6.4, C(4.7, 2, 1) + bars(.2)),
@@ -252,6 +269,8 @@ SHAPED.update({'\ue036': ('+', 1.2, -1.6), '\ue037': ('×', 1.15, -1.3), '\ue038
 SHAPED.update({chr(0xe040 + i): (c, .78) for i, c in enumerate('0123456789')})
 SHAPED.update({chr(0xe050 + i): (chr(65 + i), .78) for i in range(26)})
 SHAPED.update({chr(0xe070 + i): (chr(97 + i), .78) for i in range(26)})
+WD = 'wide'                                 # (as wide as Inter has them: in a title, which has no cells)
+SHAPED.update({chr(0xe0c0 + i): (c, WD) for i, c in enumerate('mMWw')})
 CONST = {0xe785: 'h', 0xe789: 'α', 0xe790: 'u', 0xe795: 'F', 0xe796: 'e', 0xe798: 'k', 0xe79a: 'R', 0xe79e: 'σ', 0xe7a2: 'g', 0xe7a5: 't', 0xe7a6: 'G', 0xe7ab: 'p', 0xe7ac: 'μ', 0xe7ad: 'N', 0xe7ae: 'A', 0xe7af: 'B'}
 SHAPED.update({chr(0xe100 + c - 0xe780): (ch, IT) for c, ch in CONST.items()})
 def typed_characters():
@@ -268,6 +287,7 @@ def typed_characters():
     m.update({0xe741 + i: chr(0xe050 + i) for i in range(26)})
     m.update({0xe761 + i: chr(0xe070 + i) for i in range(26)})
     m.update({c: chr(0xe100 + c - 0xe780) for c in CONST})
+    m.update({0xe7c0 + i: chr(0xe0c0 + i) for i in range(4)})
     return m
 
 
@@ -277,6 +297,7 @@ def typed_glyph(px, w, ch):
     wide, up, down = FIT[px]
     how = None
     if ch in SHAPED: ch, how = SHAPED[ch][0], SHAPED[ch][1:]
+    if how and how[0] == WD: wide, how = 2 * wide, None
     if ch in DRAWN and not how:
         x, y, im, adv = drawn(px, w, ch)
         over = im.width - wide
@@ -385,7 +406,7 @@ INTER = ['Letters of Inter, Copyright 2020 The Inter Project Authors (https://gi
 JETBRAINS = ['Letters of JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono),',
              'SIL Open Font License 1.1 (docs/licences/JetBrainsMono-OFL.txt), changed for this screen. From JetBrainsMono.ttf']
 def write(name, px, chars, sha):
-    pages, order = [0, 0xe5, 0xe6, 0xe7 if TYPED else 0xe8, 0x7f], sorted(chars)
+    pages, order = [0, 0xe5, 0xe6, 0xe7, 0x7f] if TYPED else [0, 0xe5, 0xe6, 0xe8, 0x7f] + [0xe7] * (not CODE), sorted(chars)
     index = {p: [0] * 256 for p in pages}
     for i, c in enumerate(order): index[c >> 8][c & 255] = i + 1
     who = JETBRAINS if CODE else INTER
