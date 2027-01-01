@@ -1736,8 +1736,8 @@ static bool ac(void)
 }
 
 static sci_field_t const tran_f[] = {
-    { 'N', "Primary turns", "Np", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'n', "Secondary turns", "Ns", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'V', "Primary voltage", "Vp", U_VT, SF_POS }, { 'v', "Secondary voltage", "Vs", U_VT, SF_POS },
-    { 'I', "Primary current", "Ip", U_A, SF_POS }, { 'i', "Secondary current", "Is", U_A, SF_POS }, { 'P', "Power put in", "P(in)", U_W, SF_POS }, { 'p', "Power given out", "P(out)", U_W, SF_POS },
+    { 'N', "Primary turns", "Np", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'n', "Secondary turns", "Ns", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'V', "Primary rms voltage", "Vp", U_VT, SF_POS, .ph = "(peak\xb9\x86" "2)" }, { 'v', "Secondary rms voltage", "Vs", U_VT, SF_POS, .ph = "(peak\xb9\x86" "2)" },
+    { 'I', "Primary rms current", "Ip", U_A, SF_POS, .ph = "(peak\xb9\x86" "2)" }, { 'i', "Secondary rms current", "Is", U_A, SF_POS, .ph = "(peak\xb9\x86" "2)" }, { 'P', "Power put in", "P(in)", U_W, SF_POS }, { 'p', "Power given out", "P(out)", U_W, SF_POS },
     { 'e', "Efficiency", "efficiency", U_PC, SF_PCT | SF_SOFT | SF_POS, .def = 100, .ph = "(find, or 100)", .say = "No losses taken (100 %%)" },
 };
 static char const *const tran_e[] = { "n/N=v/V", "P=V*I", "p=v*i", "e=100*p/P", 0 };

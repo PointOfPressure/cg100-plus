@@ -32,5 +32,15 @@ check('the same charge in C', got.get('Field of charge 1') == '7.2x10-6 V m-1', 
 got, work, err = form('Point Charges', 'Charge 1=1 e; Distance=0.020')
 check('one electron is a charge', bool(got), (got, err))
 
+# 2: the transformer's rows say rms
+v = 'Primary rms voltage=35.36; Primary rms current=3.536; Secondary rms voltage=20; Secondary rms current=5'
+got, work, err = form('Transformer', v)
+check('transformer, rms values', got.get('Efficiency') == '80 %', (got, err))
+f = sciplay.form('Transformer')
+names = [x['name'] for x in f['f']]
+check('every voltage and current row says rms', sum('rms' in n for n in names) == 4, names)
+log = sim(sciplay.path(f))
+check('the hint on the rows', 'peak' in log, log[-900:])
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
