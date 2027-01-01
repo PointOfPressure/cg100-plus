@@ -1070,7 +1070,7 @@ static bool collision(void)
 
 static sci_field_t const imp_f[] = {
     { 'X', "Speeds", NULL, NULL, 0, .opts = "as given|from the heights" },
-    { 'm', "Mass", "m", SU_KG, SF_POS }, { 'H', "Dropped from", "h" s1_, SU_LEN, SF_GE0, .when = 'X', .on = 2 }, { 'I', "Bounces to", "h" s2_, SU_LEN, SF_GE0, .when = 'X', .on = 2 },
+    { 'm', "Mass", "m", SU_KG, SF_POS, .hi = 100 }, { 'H', "Dropped from", "h" s1_, SU_LEN, SF_GE0, .when = 'X', .on = 2 }, { 'I', "Bounces to", "h" s2_, SU_LEN, SF_GE0, .when = 'X', .on = 2 },
     { 'u', "Velocity before", "u", U_V }, { 'v', "Velocity after", "v", U_V, 0, .ph = "(bounces back: -)" },
     { 'p', "Change of momentum", D_ "p", U_NS }, { 't', "Time of contact", D_ "t", U_T, SF_POS }, { 'F', "Average force", "F", U_F }, C_g,
 };

@@ -46,5 +46,13 @@ check('the hint on the rows', 'peak' in log, log[-900:])
 got, work, err = form('Rotating Coil', 'Flux density=0.2; Area=0.05; Number=50; Frequency=50')
 check('mean emf over a whole turn', got.get('Mean emf over a whole turn') == '0 V', (got, err))
 
+# 4: a mass typed in grams
+log = sim(words('impulse') + ['EXE'] + '4 1 0 EXE 0 EXE DOWN 6 DOT 5 5 EXE NEXTTAB'.split())
+check('Impulse: 410 kg is questioned', 'Check the mass' in log, log[-900:])
+log = sim(words('impulse') + ['EXE'] + '0 DOT 4 1 EXE 0 EXE DOWN 6 DOT 5 5 EXE NEXTTAB'.split())
+check('Impulse: 0.41 kg is not', 'Check the mass' not in log, log[-900:])
+got, work, err = form('Impulse and Force', 'Mass=410; Velocity before=0; Velocity after=16')
+check('Impulse and Force: 410 kg is questioned', 'Check the unit: Mass' in work and 'in g' in work, (got, work, err))
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
