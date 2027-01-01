@@ -25854,3 +25854,17 @@ Fifth value of x	Quinto valor de x
 Sixth value of x	Sexto valor de x
 Curve starts at	A curva começa em
 Curve ends at	A curva termina em
+sequence	sucessão
+precision	precisão
+x; or the lower limit	x; ou o limite inferior
+or the upper limit if no letter	ou o limite superior se não houver letra
+x to start from	x inicial
+One more is right: the tail first, −1, 0 or 1	Serve mais um: primeiro a cauda, −1, 0 ou 1
+other n	outro n
+other term	outro termo
+Two terms give a and d:\nclear this row	Dois termos dão a e d:\napague esta linha
+Subtract: d=⑥0	Subtraia: d=⑥0
+Subtract: %dd=⑥0	Subtraia: %dd=⑥0
+First term a doesn't fit\nthe two terms	O primeiro termo a não condiz\ncom os dois termos
+Difference d doesn't fit\nthe two terms	A razão d não condiz\ncom os dois termos
+Sum Sₙ doesn't fit\nthe two terms	A soma Sₙ não condiz\ncom os dois termos

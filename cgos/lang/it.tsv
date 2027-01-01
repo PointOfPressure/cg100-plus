@@ -25864,3 +25864,17 @@ Fifth value of x	Quinto valore di x
 Sixth value of x	Sesto valore di x
 Curve starts at	La curva inizia a
 Curve ends at	La curva finisce a
+sequence	successione
+precision	precisione
+x; or the lower limit	x; o l'estremo inferiore
+or the upper limit if no letter	o l'estremo superiore se non c'è lettera
+x to start from	x di partenza
+One more is right: the tail first, −1, 0 or 1	Ne va bene uno in più: prima la coda, −1, 0 o 1
+other n	altro n
+other term	altro termine
+Two terms give a and d:\nclear this row	Due termini danno a e d:\ncancella questa riga
+Subtract: d=⑥0	Sottrai: d=⑥0
+Subtract: %dd=⑥0	Sottrai: %dd=⑥0
+First term a doesn't fit\nthe two terms	Il primo termine a non va\ncon i due termini
+Difference d doesn't fit\nthe two terms	La ragione d non va\ncon i due termini
+Sum Sₙ doesn't fit\nthe two terms	La somma Sₙ non va\ncon i due termini

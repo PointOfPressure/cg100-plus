@@ -28,11 +28,19 @@ the walk. Not tried on a real calculator.
 - In French, the typeset science Working's headings (Period, Wavelength) and parts of "The values don't agree" stay in
   English. It was so before.
 
+## Red
+
+- `v210perftest` 165 of 167: with the OLED theme, after every screen has been opened twice, a Python script gets
+  736 KB instead of its 1 MB. It is an edge of the memory's layout, not something one change does: the start of this
+  job passes, item 2 (a few hundred bytes of hint text) fails, and the finished code passes again with 8 KB of dummy
+  data added. I did not pad it. The next change to the core may turn it either way; the allocator needs its own job.
+
 ## Left
 
 - #195's second point (a science name above a maths search word) and "tablet" matching "table": not in this job.
-- `opt1test` 404 of 409, and `nov2fix1`, `nov2fix2`, `pfix4` below baseline: the same without these changes.
 
 ## What was run
 
-The simulator and the suites of each change. Nothing on a real calculator. No inbox notes.
+The simulator, and `run.sh --touched`. Nothing on a real calculator. No inbox notes.
+Five screens of `opt1test` were recorded again (FMin and FMax hints, the two new Arithmetic Series rows).
+`scitest`, `critsubjectsfixtest` and `edxsearch_aqa.txt` changed for #195's order.
