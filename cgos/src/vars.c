@@ -26,7 +26,7 @@ enum { T_ALPHA = 1, T_LIST, T_VCT, T_MAT, T_FN, T_META, T_HIST,     /* T_HIST (H
        T_APP, T_EXACT, T_SYMANS,
        T_BATLOG,
        T_TLOG,
-       T_CAS };         /* V210CASUI: the CAS app's lines and letters, as calc.c packs them (cas_save) */        /* V200SNAP: the timing record (tlog.c): with the diary, as it */     /* BATLOG1: the battery diary (batlog.c); never makes the file count as changed */                                  /* SAVE1 */
+       T_CAS, T_NOTEAT };         /* V210CASUI: the CAS app's lines and letters, as calc.c packs them (cas_save) */        /* V200SNAP: the timing record (tlog.c): with the diary, as it */     /* BATLOG1: the battery diary (batlog.c); never makes the file count as changed */                                  /* SAVE1 */
 int cas_ans_export(uint8_t *out, int size);         /* cas.c: the symbolic Ans (SAVE1) */
 void cas_ans_import(uint8_t const *d, int n);
 #define VERSION 2
@@ -58,6 +58,7 @@ static uint32_t adler(uint8_t const *p, uint32_t n)
 }
 
 int vars_resume = -1;
+vars_note_t vars_note;
 void vars_touch(void) { }      /* the file's checksum decides what changed */
 
 /* SAVE1: fixed byte order. Written: always little-endian. Read: little-endian,
@@ -562,6 +563,11 @@ static void image(buf_t *b)
     uint8_t meta[3] = { 2, vars_list_file, (uint8_t)(vars_resume >= 0 && vars_resume < 255 ? vars_resume + 1 : 0) };
     record(b, T_META, 0, meta, 3, NULL, 0);
     resume_at = b->n - 1;
+    if(vars_note.on && vars_resume >= 0) {      /* (only an off's save: reading a page writes nothing) */
+        uint8_t p[8] = { (uint8_t)vars_note.s, 0 };
+        w16(p + 2, (uint32_t)vars_note.t); w16(p + 4, (uint32_t)vars_note.y >> 16); w16(p + 6, (uint32_t)vars_note.y & 0xffff);
+        record(b, T_NOTEAT, 0, p, 8, NULL, 0);
+    }
     for(int f = 0; f < VARS_FILES; f++)
         for(int l = 0; l <= VARS_LISTS; l++) {
             vlist_t *x = lists[f][l];
@@ -607,6 +613,7 @@ static void take(int tag, int idx, uint8_t const *d, uint32_t len)
         if(d[1] < VARS_FILES) vars_list_file = d[1];
         if(d[0] >= 2 && len >= 3) vars_resume = (int)d[2] - 1;
     }
+    else if(tag == T_NOTEAT && len >= 8) vars_note = (vars_note_t){ true, (int8_t)d[0], (int16_t)r16(d + 2), (int32_t)((uint32_t)r16(d + 4) << 16 | r16(d + 6)) };
     else if(tag == T_LIST && idx < VARS_FILES * 27 && len >= LIST_HEAD) {
         uint32_t n = r16(d);
         int f = idx / 27, l = idx % 27;

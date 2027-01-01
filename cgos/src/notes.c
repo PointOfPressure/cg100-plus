@@ -11,6 +11,7 @@
 #include "parts.h"
 #include "database.h"
 #include "unlz.h"
+#include "vars.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -561,7 +562,9 @@ bool notes_open(int s, int t, int sect)
         snprintf(title, sizeof title, "%s", notes_title(s, t, true));
         notes_close();                      /* (what the page and what it leads to may want the memory) */
         text = contents(text, &n, &to, jump);
+        vars_note = (vars_note_t){ true, (int8_t)s, (int16_t)t, p.y };       /* (an off comes back to it) */
         char const *go = cudb_view_text(text, n, title, from || jump >= 0 ? to : -1, &p);
+        vars_note.on = false;
         from = false;
         jump = -1;
         *place_of(s, t) = p;
@@ -678,6 +681,14 @@ bool notes_home(void)
     LATE(nview);
     static int at, top;
     int n = 0;
+    if(vars_note.on) {                      /* V300WORTHFIX1: back after an off: that page at that place; BACK: its subject's lists */
+        int const s = vars_note.s, t = vars_note.t;
+        vars_note.on = false;
+        if(s >= 0 && s < NSJ && notes_there(s) && notes_load(s) && t >= 0 && t < ix[s].nt) {
+            *place_of(s, t) = (cudb_place_t){ vars_note.y, -1, false };
+            return notes_open(s, t, -1) || notes_run(s);
+        }
+    }
     for(int s = 0; s < NSJ; s++) if(subject_taken(s) && notes_there(s)) home_s[n++] = (uint8_t)s;
     if(n < 2) return n && notes_run(*home_s);
     if(at >= n) at = top = 0;

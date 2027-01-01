@@ -102,5 +102,21 @@ check('a long note starts with its sections', 'Explain the pressureDerive the eq
 s = screen(KT + ['DOWN', 'DOWN', 'EXE'], **N)
 check('EXE on Assumptions goes there', 'volume is negligible' in s, s[:500])
 
+# 7: after SHIFT AC and on again, the same page at the same line
+def shot(keys, **env):
+    p, log = sciplay.sim(keys, **env)
+    return p.stdout
+ST = dict(N, SIM_STORE=tempfile.mkdtemp())
+deep = KT + ['DOWN'] * 14
+before = shot(deep, **ST)
+shot(deep + ['SHIFT', 'AC'], **ST)
+after = shot(['DOWN', 'UP'], **ST)          # (the next start: no key that moves)
+check('off on a note page: the same page at the same line', before == after, screen(['DOWN', 'UP'], **ST)[:300])
+s = screen(['BACK'], **ST)
+check('BACK from it: the subject\'s lists', 'Physics: Notes' in s, s[:300])
+shot(['HOME', 'SHIFT', 'AC'], **ST)
+s = screen(['SHIFT', 'CATALOG'], **ST)
+check('off on HOME: HOME, no note', 'A-level Maths  HOME' in s and 'Kinetic' not in s, s[:300])
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)

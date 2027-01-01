@@ -193,6 +193,9 @@ bool vars_idle_busy(void);              /* one is half done */
 /* INP1: the app that was open when SHIFT+AC turned CG100+ off (-1: none), kept
    in the file's META record; main.c opens it at start (keywait.c os_resume_app) */
 extern int vars_resume;
+/* V300WORTHFIX1: the page of notes on the screen (on), its subject, topic and place; kept with vars_resume, so that an off comes back to it */
+typedef struct { bool on; int8_t s; int16_t t; int32_t y; } vars_note_t;
+extern vars_note_t vars_note;
 
 /* The exact form of a stored list (VX_LIST: slot 0-25 or VARS_ANS, in the list
    file in use) or matrix / vector (VX_MAT: 0-26 Mat, 27-53 Vct), kept beside

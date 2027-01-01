@@ -7,6 +7,7 @@
 #include "readtext.h"
 #include "parts.h"
 #include "coldstr.h"
+#include "vars.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -338,6 +339,7 @@ char const *cudb_view_text(char *text, int n, char const *title, int at, cudb_pl
     while(1) {
         lit_again(scroll, 1);
         note_scroll = scroll;
+        vars_note.y = scroll;
         draw_note(scroll, false);
         dupdate();
         int k = lit_key(scroll);
