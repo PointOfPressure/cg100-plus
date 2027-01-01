@@ -2,7 +2,7 @@
 
 THE BAR: someone sits in an exam room with a maths paper, ZERO maths knowledge, never used a calculator, and only this calculator. What they need for a question must be obvious from what is on screen and the words in the question. If they can't find it, read it, or copy the method from it, it isn't done.
 
-THE GOAL (raised 1 Jan 2027): that student gets an A* on any real AQA paper in these subjects with only this calculator: A-level Maths (7357; AS 7356 is the same content), Further Maths, Physics, Chemistry, Biology and Computer Science, and a grade 9 in GCSE Maths. AQA comes first and is the default.
+THE GOAL (raised 1 Jan 2027): that student gets an A* on any real AQA paper that allows a calculator, in these subjects, with only this calculator: A-level Maths (7357; AS 7356 is the same content), Further Maths, Physics, Chemistry, Biology and Computer Science, and a grade 9 in GCSE Maths. AQA comes first and is the default.
 
 AND IT IS FASTER: for somebody who has never opened CG100+ before, each question is quicker with it than by hand, counting the time to find the tool or the line in the notes. A tool that is right but slower than doing it yourself isn't done.
 
