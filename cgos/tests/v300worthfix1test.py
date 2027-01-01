@@ -132,5 +132,13 @@ check('search: electron capture lists Strong Force, Decay', 'Strong Force, Decay
 s = screen(words('advantages of assembly language') + ['EXE'], **dict(N, SIM_SUBJ='computing'))
 check('search: advantages of assembly language', 'Against a high-level' in s, s[:500])
 
+
+# 11: physics words don't lead with a statistics command
+H = dict(N, SIM_APP='os')
+def rows(keys, **env): return screen(keys, **env)
+def before(s, a, b): return a in s and (b not in s or s.index(a) < s.index(b))
+s = rows(words('gamma inverse square'), **H)
+check('gamma inverse square: the law, not InvChiCD', before(s, 'Inverse Square Law', 'CD('), s)
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)

@@ -4628,6 +4628,15 @@ static int practise_row(char const *q, uint16_t *found, int n)
     return n;
 }
 
+/* V300WORTHFIX1: a statistics command (InvChiCD, NormPD) is never first for physics words ("gamma inverse square"): the first subject's row is */
+static int physics_first(char const *q, uint16_t *found, int n)
+{
+    if(!n || found[0] >= CAT_ITEMS || !query_has(q, "gamma radiation photon nucleus nuclear decay flux magnetic electron photoelectric")) return n;
+    char const *const l = item_label(found[0]);
+    if(!strstr(l, "CD(") && !strstr(l, "PD(")) return n;
+    for(int i = 1; i < n; i++) if(found[i] >= SCI0 && found[i] < HROW0) return put_first(found[i], found, n);
+    return n;
+}
 static char const *row_named(int it, char const **keys);
 /* CRITSUBJECTSFIX: one word, and a subject's tool named so (RESISTOR: Resistors Together) under rows that only have a word like it among their key
    words (deforce(): resistance): the subjects' rows go over those together. Computer Science's whose name is the word itself (BINARY: Binary, Denary,
@@ -5275,7 +5284,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home) n = own_first_row(qs, found, gcse_named(q, found, n, false)); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); } }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home) n = own_first_row(qs, found, gcse_named(q, found, n, false)); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); } if(home) n = physics_first(qs, found, n); }
             else nother = 0;
             if(home && nq > 1 && !others_on) {   /* V200SUBJSEARCH (two letters: LN, pH; the subjects' own pages from three) */
                 if(search_ahead()) { fresh = true; continue; }
