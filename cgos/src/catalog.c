@@ -4337,6 +4337,32 @@ static int named_first(char const *q, uint16_t *found, int n, bool home)
     if(named_is("Main Memory") || named_is("Storage Memory")) return put_first(row_by_label("Memory"), found, n);     /* (Reset's rows, and Memory's: not the one that empties them) */
     return n;
 }
+/* V300FIXES (#195): a science form of a subject that is taken, typed by its whole name, is first on HOME (RATE EQUATION,
+   not Model: a Formula Given). A row that was first for its own whole name stays so, the form right under it (MOMENTS).
+   Calculate's Catalog stays as it was */
+static __attribute__((noinline)) int sci_named_first(char const *q, uint16_t *found, int n)
+{
+    uint16_t it[4];
+    int m = 0, at = 0;
+    named_q = q;
+    if(!q[0] || !q[1] || !q[2]) return n;      /* (no form's name is so short: a letter typed stays as quick) */
+    for(int i = 0; i < sci_count() && m < 4; i++)
+        if(named_is(sci_name(i, &(char const *){ 0 })) && subject_taken(sci_whose(i))) it[m++] = (uint16_t)(SCI0 + i);
+    if(!m) return n;
+    for(; at < n; at++) {                    /* the rows in front that are called so stay there */
+        int const x = found[at];
+        char const *k, *l = x >= CONST0 && x < CONST0 + HS_NCONST ? hs_const_name(x - CONST0) : row_named(x, &k);
+        if(!l || !named_is(l)) break;
+    }
+    for(int i = 0; i < m; i++) {
+        int j = 0;
+        while(j < at && found[j] != it[i]) j++;
+        if(j < at) continue;
+        n = put_first(it[i], found + at, n - at) + at;
+        at++;
+    }
+    return n;
+}
 /* V200PRIDE: the themes of the section LGBTQ+ by name (with "theme" after it or not), and the section by PRIDE, LGBT, RAINBOW. A name
    typed goes first with its dark one, but BI and TRANS, on the way to binomial and transformations, only to the last row in view (alone, without "theme"): no tool
    moves from the top. A name's start, from three letters on, shows them where the list has room */
@@ -5270,7 +5296,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home) n = own_first_row(qs, found, gcse_named(q, found, n, false)); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); } }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home) n = own_first_row(qs, found, gcse_named(q, found, n, false)); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); n = sci_named_first(q, found, n); } }
             else nother = 0;
             if(home && nq > 1 && !others_on) {   /* V200SUBJSEARCH (two letters: LN, pH; the subjects' own pages from three) */
                 if(search_ahead()) { fresh = true; continue; }

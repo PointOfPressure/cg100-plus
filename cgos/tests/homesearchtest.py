@@ -179,4 +179,19 @@ check('+ off: CATALOG after a move does nothing', V('v catalog moved') == V('v h
 check('+ off: SHIFT CATALOG then N: the 8 badge key (Conic Graphs)', V('v shift catalog n') == V('v 8')
       and 'Conic Graphs' in said(van['v shift catalog n'][1]))
 check('+ off: TOOLS after CATALOG: Exit CG100+?', 'Exit CG100+?' in said(van['v tools'][1]))
+# 5. (#195) a science form of a subject that is taken, typed by its whole name, is first; what was first for its own name stays
+SPELL = lambda w: 'HOME SHIFT CATALOG ' + ' '.join('DOT' if c == ' ' else LETTER[c] for c in w)
+ALL_SUBJ = 'maths=aqa,further=aqa,chemistry=aqa,biology=aqa,physics=aqa'
+def top(w, subj):
+    os.environ['SIM_SUBJ'] = subj
+    return rows(run(SPELL(w))[1])[:2]
+was = os.environ.get('SIM_SUBJ')
+for w, want in (('RATE EQUATION', ['Rate Equation  Chemistry']), ('BACK TITRATION', ['Back Titration  Chemistry']),
+                ('RELATIVE ATOMIC MASS', ['Relative Atomic Mass  Chemistry']), ('IDEAL GAS', ['Ideal Gas  Physics']),
+                ('MOMENTS', ['Moments  Question', 'Moments  Physics']), ('SPEED OF LIGHT', ['Speed of light  Constants'])):
+    got = top(w, ALL_SUBJ)
+    check('%s typed whole: %s' % (w, ', '.join(want)), got[:len(want)] == want, '-> %r' % got)
+got = top('RATE EQUATION', 'maths=aqa')
+check('RATE EQUATION without Chemistry: no science form first', got and 'Chemistry' not in got[0], '-> %r' % got)
+os.environ.pop('SIM_SUBJ') if was is None else os.environ.update(SIM_SUBJ=was)
 print('passed %d of %d' % (passed, total))
