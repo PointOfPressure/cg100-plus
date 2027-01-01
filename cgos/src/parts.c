@@ -144,7 +144,7 @@ char *part_texts(part_keep_t const *k, int *len)
 char *part_texts(part_kept_t const *k, int *len)
 {
     uint8_t const *z = k->raw;              /* (coldlink.py: how many packed bytes, the bytes) */
-    char *o = mem_goes((size_t)k->n + 1);
+    char *o = part_malloc((size_t)k->n + 1);
     *len = o && zinflate_packed((uint8_t *)o, k->n, z + 4, z[0] << 24 | z[1] << 16 | z[2] << 8 | z[3]) == k->n ? k->n : 0;
     return o;
 }
@@ -163,7 +163,10 @@ static bool missed[PARTS_MAX];              /* V200SELFTEST: those that were ask
 
 static int index_of(late_t const *p)
 {
-    for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if(part_list[i].pack == p) return i;
+    static uint8_t last[32];            /* (V300HEAP: where it was by its address: a search asks for a few of them thousands of times, 3 ms of each) */
+    uint8_t *const was = &last[(uint32_t)(uintptr_t)p / sizeof *p & 31];
+    if(p && part_list[*was].pack == p) return *was;
+    for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if(part_list[i].pack == p) return *was = (uint8_t)i;
     return -1;
 }
 
@@ -380,6 +383,7 @@ static uint32_t vars_size(int i) { return ((uint32_t)(part_list[i].vars_end - pa
 /* a part's variables into that memory: zeros at first, as they are later. They are read and written at their own addresses only */
 static bool vars_into(int i, uint8_t *raw)
 {
+    if(!raw) return false;
     uint8_t *const at = part_list[i].vars, *was = open_[i].vars, *mem = cg_codemap_place(at, raw);
     uint32_t const size = vars_size(i);
     krealloc(raw, (size_t)(mem - raw) + size);          /* (shorter: it stays where it is) */
@@ -397,6 +401,13 @@ static bool vars_into(int i, uint8_t *raw)
     open_[i].vars = raw;
     return true;
 }
+/* V300HEAP: room for a part's variables wherever they begin in it, for just their bytes: up to 8 KB in front of each part's were lost */
+static uint8_t *exact(int i, uint8_t *raw)
+{
+    kfree(raw);
+    uint8_t *to = mem_like(vars_size(i), part_list[i].vars);
+    return to ? to : mem_plain(vars_size(i) + CG_PLACE - 1);
+}
 /* V210PERF: They never go, so they lie at the heap's end. But one taken while there was no room up there lies below, in the way of Python's
    megabyte. Then they move up, one after the other from the last on. false: none did.
    V300HEAP: and with them the pictures an app unpacked at its first use (packed_assets.c), taken while the heap was full of parts something ran in */
@@ -413,7 +424,7 @@ static bool tidy(int keep)
         last = AT_(best);
         #undef AT_
         uint8_t *raw = far_up(vars_size(best) + CG_PLACE - 1, keep, last);
-        if(raw && vars_into(best, raw)) any = true;
+        if(raw && vars_into(best, exact(best, raw))) any = true;
     }
 }
 static void *room_or_none(uint32_t size, int keep)
@@ -522,8 +533,8 @@ static bool vars(int i)
 {
     uint32_t const want = vars_size(i) + CG_PLACE - 1;
     if(open_[i].vars || !vars_size(i)) return true;
-    uint8_t *raw = mem_plain(want);
-    if(!raw) raw = room(want, i);
+    uint8_t *raw = mem_like(vars_size(i), part_list[i].vars);
+    if(!raw && (raw = room(want, i))) raw = exact(i, raw);
     return raw && vars_into(i, raw);
 }
 

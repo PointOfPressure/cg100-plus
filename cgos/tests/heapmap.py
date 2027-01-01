@@ -27,7 +27,7 @@ def points(least):
     def end(f):
         a = Q.sym(f)
         return next(a + i for i in range(0, 1024, 2) if b[text[4] + a - text[3] + i:][:2] == b'\0\x0b')
-    return 'heaplog=' + ':'.join('%x' % a for a in (Q.sym('gint_malloc'), end('gint_malloc'), Q.sym('gint_free'), Q.sym('gint_realloc'), end('gint_realloc'), least))
+    return 'heaplog=' + ':'.join('%x' % a for a in (Q.sym('gint_malloc'), end('gint_malloc'), Q.sym('gint_free'), Q.sym('gint_realloc'), end('gint_realloc'), least) + ((Q.sym('carve'), end('carve')) if 'carve' in Q.A._sym[Q.A.ELF] else ()))
 
 
 def pads(n):

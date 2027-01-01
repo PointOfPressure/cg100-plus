@@ -17,6 +17,7 @@
 
 #ifndef M2_HOST
 #include <gint/kmalloc.h>
+#include "../../lib/codemap.h"
 
 static uint32_t refused;
 static void *(*heap_malloc)(size_t, void *), *(*heap_realloc)(void *, size_t, void *);     /* gint's (the same for every area) */
@@ -45,48 +46,108 @@ void *mem_fit(size_t size) { return from(big_, size); }
    beginning: the power-off's picture, taken in the first quiet moment, came to lie behind the four parts that were open by then, in the middle, and stayed
    there; what a form keeps for its next opening came between the parts. Two or three such blocks, and no megabyte was left for a script of the
    three there were; which, a few KB in the add-in's size decided (docs/reports/REPORT-v300heap.md). So
-     - what can be closed or is given back before anything else (a part, the notes' indexes and texts, a script's megabyte, giac) is taken from the lowest
+     - what can be closed or is given back before anything else (a part, a script's megabyte, giac) is taken from the lowest
        free block that is large enough, from its beginning: mem_low
-     - everything else, for nobody knows how long it stays, from the highest one, at its end: malloc, mem_plain
+     - everything else, for nobody knows how long it stays, from the highest one, at its end: malloc, mem_plain. (The notes' indexes too: among the
+       parts, whatever wanted a large piece closed them with it, and each search read them again, 40 ms)
    gint's free blocks (kmalloc/arena_gint.c): 16 lists by size, the last two from 64 and from 256 bytes on; a free block's last word is the next one's
    address, and a block's first word its bytes (mem_area, below) */
-static uint32_t *head_of(uint32_t at) { return (uint32_t *)(uintptr_t)at; }
+enum { LAST = 1 << 26, USED = 1 << 25, AFTER_USED = 1 << 24 };      /* (a block's first word, above its bytes; the third: the one before it is in use) */
+typedef uint32_t volatile word_t;
+static word_t *head_of(uint32_t at) { return (word_t *)(uintptr_t)at; }
 static uint32_t bytes_of(uint32_t at) { return *head_of(at) & 0xFFFFFFu; }
-static uint32_t free_at(uint32_t size, bool low)        /* the lowest or the highest free block of so many bytes, 0: none */
+static word_t *end_of(uint32_t at) { return head_of(at + 4 + bytes_of(at)); }
+static uint32_t next_of(uint32_t b) { return end_of(b)[-1] & ~3u; }
+static void links(uint32_t b, uint32_t before, uint32_t next)        /* a free block's last words: its bytes if there is room for them, its neighbours in the list */
 {
-    uint32_t const *const lists = big_->data;
+    uint32_t const n = bytes_of(b);
+    word_t *const e = end_of(b);
+    if(n > 8) e[-3] = n;
+    e[-2] = before;
+    e[-1] = next | (n == 8);
+}
+static word_t *list_of(word_t *lists, uint32_t n) { return lists + (n < 64 ? (n - 8) >> 2 : n < 256 ? 14 : 15); }
+static void list_out(word_t *lists, uint32_t b)
+{
+    word_t *const l = list_of(lists, bytes_of(b));
+    uint32_t const before = end_of(b)[-2], next = next_of(b);
+    if(before) links(before, end_of(before)[-2], next);
+    if(next) links(next, before, next_of(next));
+    if(*l == b) *l = next;
+}
+static void list_in(word_t *lists, uint32_t b)
+{
+    word_t *const l = list_of(lists, bytes_of(b));
+    uint32_t const first = *l;
+    links(b, 0, first);
+    if(first) links(first, b, next_of(first));
+    *l = b;
+}
+/* size bytes of the free block at, front bytes behind its beginning (0, or 12 and more); what is left before and behind is free. at 0: NULL.
+   (A function of its own, with gint_malloc's first two arguments: heapmap.py writes them down here) */
+static __attribute__((noipa)) void *carve(uint32_t size, void *data, uint32_t at, uint32_t front)
+{
+    word_t *const lists = data;
+    uint32_t to = 0;
+    if(at) {
+        uint32_t const last = *head_of(at) & LAST;
+        uint32_t all = bytes_of(at), before = *head_of(at) & AFTER_USED, lost = all;
+        list_out(lists, at);
+        to = at + front;
+        if(front) {
+            *head_of(at) = before | (front - 4);
+            list_in(lists, at);
+            lost -= front - 4;
+            all -= front;
+            before = 0;
+        }
+        uint32_t const behind = all - size < 4 + 8 ? 0 : all - size;
+        if(!behind) size = all;
+        *head_of(to) = USED | before | size | (behind ? 0 : last);
+        if(behind) {
+            uint32_t const b = to + 4 + size;
+            *head_of(b) = AFTER_USED | (behind - 4) | last;
+            list_in(lists, b);
+            lost -= behind - 4;
+        }
+        else if(!last) *head_of(to + 4 + size) |= AFTER_USED;
+        word_t *const stats = head_of(lists[16]);       /* (free, in use, the most in use) */
+        if(stats) {
+            stats[0] -= lost;
+            stats[1] += size;
+            if(stats[1] > stats[2]) stats[2] = stats[1];
+        }
+        to += 4;
+    }
+    return (void *)(uintptr_t)to;
+}
+/* where in that free block: how far from its beginning. like: an address the block's has to agree with in its place in the data cache (codemap.h), 0: any */
+static uint32_t front_of(uint32_t b, uint32_t size, bool low, uint32_t like)
+{
+    uint32_t const most = bytes_of(b) - size;
+    if(!like) return low || most < 4 + 8 ? 0 : most;
+    uint32_t const f = most - ((b + 4 + most - like) & (CG_PLACE - 1));       /* (past 0: none) */
+    return f < 4 + 8 && f ? ~0u : f;
+}
+static uint32_t free_at(uint32_t size, bool low, uint32_t like)     /* the lowest or the highest free block with room for so many bytes, 0: none */
+{
+    word_t const *const lists = big_->data;
     uint32_t best = 0;
     for(int c = size < 256 ? 14 : 15; c < 16; c++)
-        for(uint32_t b = lists[c]; b; b = head_of(b + bytes_of(b))[0] & ~3u)
-            if(bytes_of(b) >= size && (!best || (low ? b < best : b > best))) best = b;
+        for(uint32_t b = lists[c]; b; b = next_of(b))
+            if(bytes_of(b) >= size && (!best || (low ? b < best : b > best)) && front_of(b, size, low, like) <= bytes_of(b) - size) best = b;
     return best;
 }
-/* that free block, all of it. (gint takes one of exactly these bytes: where there are more of them, the others are held meanwhile) */
-static void *take(uint32_t at)
+static void *place(size_t want, bool low, uint32_t like)
 {
-    void *held[8], *p = NULL;
-    int n = 0;
-    while(n < 8 && (p = heap_malloc(bytes_of(at), big_->data)) && (uint32_t)(uintptr_t)p != at + 4) { held[n++] = p; p = NULL; }
-    while(n) heap_free(held[--n], big_->data);
-    return p;
-}
-static void *place(size_t want, bool low)
-{
-    uint32_t const size = want < 64 ? 64 : ((uint32_t)want + 3) & ~3u, at = want < 0x1000000u ? free_at(size, low) : 0;
-    if(!at) return want < 64 ? heap_malloc(want, big_->data) : NULL;
-    uint32_t const all = bytes_of(at);
-    void *p = take(at);
-    if(!p || all - size < 4 + 8) return p ? p : heap_malloc(want, big_->data);
-    if(low) return heap_realloc(p, size, big_->data);
-    /* (its beginning is kept, the end given back and taken: its end is a free block of exactly these bytes) */
-    heap_realloc(p, all - size - 4, big_->data);
-    void *const end = take(at + all - size);        /* (given back last, so it is the first that gint looks at) */
-    heap_free(p, big_->data);
-    return end ? end : heap_malloc(want, big_->data);
+    uint32_t const size = want < 64 ? 64 : ((uint32_t)want + 3) & ~3u, at = want < 0x1000000u ? free_at(size, low, like) : 0;
+    if(!at && want < 64 && !like) return heap_malloc(want, big_->data);
+    return carve(size, big_->data, at, at ? front_of(at, size, low, like) : 0);
 }
 static void *counted(void *p) { if(p) big_->stats.live_blocks++; return p; }
-void *mem_plain(size_t size) { return big_ && size ? counted(place(size, false)) : NULL; }
-void *mem_low(size_t size) { return big_ && size ? counted(place(size, true)) : NULL; }
+void *mem_plain(size_t size) { return big_ && size ? counted(place(size, false, 0)) : NULL; }
+void *mem_low(size_t size) { return big_ && size ? counted(place(size, true, 0)) : NULL; }
+void *mem_like(size_t size, void const *like) { return big_ && size ? counted(place(size, false, (uint32_t)(uintptr_t)like)) : NULL; }
 
 static void *elsewhere(size_t size)
 {
@@ -111,12 +172,12 @@ static void *room_malloc(size_t size, void *data)
     (void)data;                         /* (the big area's) */
     bool const low = low_;
     if(mem_stress && quiet_place()) while(parts_close_one()) { }
-    void *p = place(size, low);
+    void *p = place(size, low, 0);
     if(p) return p;
     p = elsewhere(size);
     if(!p && can_help(size)) {
-        if(size >= 32 * 1024 && parts_make_hole(size + 8, true)) p = place(size, low);
-        while(!p && parts_close_one()) p = place(size, low);
+        if(size >= 32 * 1024 && parts_make_hole(size + 8, true)) p = place(size, low, 0);
+        while(!p && parts_close_one()) p = place(size, low, 0);
     }
     if(!p) refused = size;
     return p;

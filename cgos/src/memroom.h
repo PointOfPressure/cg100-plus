@@ -9,6 +9,7 @@ void mem_start(void);       /* at the start: from then on a malloc that would fa
 
 /* V300HEAP: in "_ld1" what stays lies at the end, what can be closed at the beginning (memroom.c says why). Nothing is closed for these three: */
 void *mem_plain(size_t size);       /* a block at the end, as malloc gives them */
+void *mem_like(size_t size, void const *like);      /* ... and at an address cg_codemap_place would leave as it is for that one: nothing is lost in front */
 void *mem_low(size_t size);         /* ... at the beginning: for what its owner gives back when memory is wanted (parts.c: shut_one, lying) */
 void *mem_fit(size_t size);         /* ... wherever it fits best, for the same: a part in pieces */
 void *mem_goes(size_t size);        /* malloc, but at the beginning */

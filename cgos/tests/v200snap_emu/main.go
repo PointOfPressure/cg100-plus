@@ -356,11 +356,11 @@ func main() {
 			}
 			fmt.Println("heap free", free, "largest", most, "blocks", blocks+1)
 		case "heaplog":
-			// V300HEAP: MALLOC:END:FREE:REALLOC:END:LEAST, gint's three functions and where the two that give something return (tests/heapmap.py
+			// V300HEAP: MALLOC:END:FREE:REALLOC:END:LEAST[:CARVE:END], gint's three functions and where the two that give something return (tests/heapmap.py
 			// finds them): every request and every free, "HM ms heap size address | who called", "HF ms heap address", "HR ms heap
 			// was size address"; and one of LEAST bytes and more that gets nothing: the heap's blocks as they lie then, "HB address size used" each
-			p := [6]uint32{}
-			for i, x := range strings.SplitN(v, ":", 6) {
+			p := [8]uint32{}
+			for i, x := range strings.SplitN(v, ":", 8) {
 				n, _ := strconv.ParseUint(x, 16, 32)
 				p[i] = uint32(n)
 			}
@@ -862,7 +862,7 @@ func main() {
 }
 
 // V300HEAP: heaplog='s breakpoints (none stops: they only write)
-func heaplog(e *cg50emu.Emulator, p [6]uint32) {
+func heaplog(e *cg50emu.Emulator, p [8]uint32) {
 	word := func(a uint32) uint32 {
 		b := make([]byte, 4)
 		if _, err := e.ReadMemoryLocked(a, b); err != nil {
@@ -894,8 +894,8 @@ func heaplog(e *cg50emu.Emulator, p [6]uint32) {
 	}
 	var size, heap, was, want, rheap uint32
 	var from string
-	at(p[0], func(r *cg50emu.Regs) { size, heap, from = r.R[4], r.R[5], who(r) })
-	at(p[1], func(r *cg50emu.Regs) {
+	asked := func(r *cg50emu.Regs) { size, heap, from = r.R[4], r.R[5], who(r) }
+	gave := func(r *cg50emu.Regs) {
 		fmt.Printf("HM %.1f %x %d %x |%s\n", ms(), heap, size, r.R[0], from)
 		if r.R[0] != 0 || size < p[5] {
 			return
@@ -912,7 +912,13 @@ func heaplog(e *cg50emu.Emulator, p [6]uint32) {
 			}
 			b += 4 + h&0xFFFFFF
 		}
-	})
+	}
+	at(p[0], asked)
+	at(p[1], gave)
+	if p[6] != 0 {
+		at(p[6], asked)
+		at(p[7], gave)
+	}
 	at(p[2], func(r *cg50emu.Regs) { fmt.Printf("HF %.1f %x %x\n", ms(), r.R[5], r.R[4]) })
 	at(p[3], func(r *cg50emu.Regs) { was, want, rheap = r.R[4], r.R[5], r.R[6] })
 	at(p[4], func(r *cg50emu.Regs) { fmt.Printf("HR %.1f %x %x %d %x\n", ms(), rheap, was, want, r.R[0]) })
