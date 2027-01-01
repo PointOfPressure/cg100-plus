@@ -343,6 +343,7 @@ v210fontstest 462 462
 v210fontsemutest 42 42
 v210animmemtest 349 349
 v300memtest 57 57
+v300heaptest 32 32
 v210searchicontest 156 156
 v210sheetstest 355 355
 v300worthfix1test 45 45

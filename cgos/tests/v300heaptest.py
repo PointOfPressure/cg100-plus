@@ -11,8 +11,10 @@ import os, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.chdir(HERE)
-import v210animmemtest as W                             # noqa: E402  (first: its work folder)
+os.environ.setdefault('CG_V200ANIM_WORK', os.path.join(HERE, 'out', 'v300heap'))
 import v210perfemu as Q                                 # noqa: E402
+if Q.A.missing(): print('needs: %s' % Q.A.missing()); print('v300heaptest: passed 0 of 0'); sys.exit(0)
+import v210animmemtest as W                             # noqa: E402
 import heapmap as H                                     # noqa: E402
 SIZES = [1024, 2500, 4096, 7004, 12288, 18000, 25004, 32768]
 args = [a for a in sys.argv[1:] if a[0] != '-']

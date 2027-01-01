@@ -283,6 +283,7 @@ v201cachetest 0 8 0 emulator loader
 v201homekeystest 26 0 1
 v210animmemtest 0 0 0
 v300memtest 0 0 0
+v300heaptest 0 0 0
 v210bigsearchtest 100 0 14
 v210casemutest 0 0 0 image
 v210castest 0 1 0 image
