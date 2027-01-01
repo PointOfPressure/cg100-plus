@@ -685,7 +685,7 @@ bool notes_home(void)
         int const s = vars_note.s, t = vars_note.t;
         vars_note.on = false;
         if(s >= 0 && s < NSJ && notes_there(s) && notes_load(s) && t >= 0 && t < ix[s].nt) {
-            *place_of(s, t) = (cudb_place_t){ vars_note.y, -1, false };
+            *place_of(s, t) = (cudb_place_t){ .y = vars_note.y, .lit = -1 };
             return notes_open(s, t, -1) || notes_run(s);
         }
     }

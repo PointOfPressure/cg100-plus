@@ -4769,7 +4769,7 @@ static bool sci_pick(int picked)
 static bool sci_pick_typed(int picked)
 {
     int const i = picked - SCI0 - SCISUB - NSJ, f = i - cs_facts_first();
-    if(f < 0 || f >= cs_facts.n) return sci_pick(picked);
+    if(f < 0 || f >= cs_facts_n()) return sci_pick(picked);   /* (the core: cs_facts itself is in the part) */
     return cs_open_at(i, note_best_line(NS_CS, f, sci_name(sci_index(picked), &(char const *){ 0 })));
 }
 static int home_pick(int picked, cursor_t *c)
