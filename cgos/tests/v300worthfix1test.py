@@ -95,5 +95,12 @@ for q, want in [('websocket protocol', 'A full-duplex connection'), ('nat web se
 s = screen(words('networks') + ['EXE'], **CS)
 check('the page name alone: its top', 'TCP/IP' in s, s[:500])
 
+# 6: a long page starts with its section list, EXE jumps
+KT = words('kinetic theory') + ['DOWN', 'EXE']
+s = screen(KT, **N)
+check('a long note starts with its sections', 'Explain the pressureDerive the equationAssumptions' in s, s[:500])
+s = screen(KT + ['DOWN', 'DOWN', 'EXE'], **N)
+check('EXE on Assumptions goes there', 'volume is negligible' in s, s[:500])
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
