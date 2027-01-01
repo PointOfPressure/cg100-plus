@@ -42,5 +42,9 @@ check('every voltage and current row says rms', sum('rms' in n for n in names) =
 log = sim(sciplay.path(f))
 check('the hint on the rows', 'peak' in log, log[-900:])
 
+# 3: a rotating coil's mean over a turn
+got, work, err = form('Rotating Coil', 'Flux density=0.2; Area=0.05; Number=50; Frequency=50')
+check('mean emf over a whole turn', got.get('Mean emf over a whole turn') == '0 V', (got, err))
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)

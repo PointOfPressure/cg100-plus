@@ -1719,7 +1719,9 @@ static char const *const coil_e[] = { "f=1/T", "w=2*pi*f", "L=B*A*N", "E=L*w", "
 static bool coil(void)
 {
     if(!sci_has('t') && (sci_has('e') || sci_has('l'))) return sci_fail("Time from most flux", "is needed with an emf or a linkage at a moment");
-    return sci_solve_eqs();
+    if(!sci_solve_eqs()) return false;
+    sci_ans("Mean emf over a whole turn", 0, "V", 1);      /* V300WORTH: the peak is the planted wrong option */
+    return true;
 }
 
 static sci_field_t const ac_f[] = {
