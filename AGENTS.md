@@ -4,7 +4,7 @@ Read this before changing anything here. It is for coding agents and for people;
 
 ## The plan
 
-Read docs/PLAN.md first: the goal (an A on a real AQA A-level paper by someone with zero maths knowledge, using only this calculator), the rules every change follows, and the lanes. AQA first; Edexcel is the second board.
+Read docs/PLAN.md first: the goal (an A* on any real AQA paper in Maths, Further Maths, the sciences and Computer Science by someone with zero knowledge, using only this calculator, and faster than by hand), the rules every change follows, and the lanes. AQA first; Edexcel is the second board.
 
 ## What this is
 
