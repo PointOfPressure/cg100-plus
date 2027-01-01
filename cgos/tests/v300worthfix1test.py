@@ -54,5 +54,13 @@ check('Impulse: 0.41 kg is not', 'Check the mass' not in log, log[-900:])
 got, work, err = form('Impulse and Force', 'Mass=410; Velocity before=0; Velocity after=16')
 check('Impulse and Force: 410 kg is questioned', 'Check the unit: Mass' in work and 'in g' in work, (got, work, err))
 
+# 5: the string's rows are on the first screen
+f = sciplay.form('Stationary Waves')
+names = [x['name'] for x in f['f']]
+at = names.index('Mass per unit length')
+check('mass and length of the string under mass per unit length', names[at + 1:at + 3] == ['Mass of the string', 'Its whole length'] and at + 2 < 7, names)
+got, work, err = form('Stationary Waves', 'Length=0.80; Mass of the string=3.2 g; Its whole length=2.0; Tension=40')
+check('string mass and length give the frequency', 'Frequency' in got, (got, err))
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)

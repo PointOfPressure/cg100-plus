@@ -598,9 +598,10 @@ static bool wave(void)
 }
 
 static sci_field_t const stat_f[] = {
-    { 'n', "Harmonic", "n", NULL, COUNT, .def = 1, .ph = "(empty: 1, the first)", .say = "Harmonic taken: the first (n=1)" }, { 'l', "Length between ends", "l", SU_LEN, SF_POS }, { 'L', "Wavelength", la_, SU_LEN, SF_POS }, { 'a', "Node to next node", "node to node", SU_LEN, SF_POS },
-    { 'f', "Frequency", "f", U_F_, SF_POS }, { 'v', "Wave speed", "v", U_V, SF_POS }, { 'h', "Mass hung on it", "m", SU_KG, SF_POS }, { 'T', "Tension", "T", U_F, SF_POS },
-    { 'M', "Mass of the string", "M", SU_KG, SF_POS, 1, .hi = 5 }, { 'Y', "Its whole length", "L", SU_LEN, SF_POS }, { 'u', "Mass per unit length", mu_, U_MU, SF_POS, .hi = 10 }, C_g,
+    { 'n', "Harmonic", "n", NULL, COUNT, .def = 1, .ph = "(empty: 1, the first)", .say = "Harmonic taken: the first (n=1)" }, { 'l', "Length between ends", "l", SU_LEN, SF_POS },
+    /* V300WORTH: the string's own rows together, on the first screen: 2.00 m went into "length between ends" */
+    { 'u', "Mass per unit length", mu_, U_MU, SF_POS, .hi = 10 }, { 'M', "Mass of the string", "M", SU_KG, SF_POS, 1, .hi = 5 }, { 'Y', "Its whole length", "L", SU_LEN, SF_POS },
+    { 'T', "Tension", "T", U_F, SF_POS }, { 'f', "Frequency", "f", U_F_, SF_POS }, { 'L', "Wavelength", la_, SU_LEN, SF_POS }, { 'a', "Node to next node", "node to node", SU_LEN, SF_POS }, { 'h', "Mass hung on it", "m", SU_KG, SF_POS }, { 'v', "Wave speed", "v", U_V, SF_POS }, C_g,
 };
 static char const *const stat_e[] = { "T=h*g", "u=M/Y", "L=2*l/n", "v=f*L", "v=sqrt(T/u)", "a=L/2", 0 };
 
