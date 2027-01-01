@@ -277,7 +277,7 @@ critsubjectsfixtest 75 75
 v200readingtest 1518 1518
 costtest 598 598
 v103perftest 93 93
-v200langtexttest 161 161
+v200langtexttest 166 166
 v200onbtest 421 421
 v210workingtest 47 47
 v210whytest 1266 1266

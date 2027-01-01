@@ -243,6 +243,18 @@ for l in LANGS:
         if t != en and set(re.findall('[A-Za-z]+', t)) & ENG & set(re.findall('[A-Za-z]+', en)) - ({'of'} if l == 'nl' else set()): bad.append((en, t))
     check('%s: nothing half in English' % l, bad)
 
+# 10b. V300FIXES (#184): a label inside a longer text, in our apps: our sense of the word, not Casio's
+LABELS = [('Period: T=1/f', 'Period'), ('Frequency: f=c/\xe6J', 'Frequency'), ('Range=15-4=11', 'Range'), ('Weight: W=mg', 'Weight')]
+def ours(l, texts):
+    f = scratch.path('o_' + l)
+    open(f, 'wb').write(b''.join(t + b'\0' for t in texts))
+    return run('EXE', SIM_LANG=l, SIM_TRFILE=f, SIM_TROURS='1')[0].split(b'\0')[:-1]
+for l in LANGS:
+    alone = ours(l, [P.casio(w) for _, w in LABELS])
+    got = ours(l, [t.encode('latin-1') for t, _ in LABELS])
+    check('%s: "Period:", "Frequency:", "Range=", "Weight:" inside a text have our word' % l,
+          [(t, g) for (t, _), w, g in zip(LABELS, alone, got) if not g.startswith(w)] or len(got) != len(LABELS))
+
 # 11. the search inside a subject, a line found in its pages, Contributors
 kt = lambda w: ' '.join(KEY[c] for c in w)
 words("a subject's own search, nothing found", 'CATALOG ' + kt('ZZZ'), (('Chercher partout',), ('Buscar en todo',), ('Pesquisar em tudo',), ('Cerca ovunque',), ('Overal zoeken',)), SIM_APP='biology')

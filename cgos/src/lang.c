@@ -288,6 +288,12 @@ static char const *our_sense(char const *s)
     }
     return NULL;
 }
+/* V300FIXES (#184): also asked for a label inside a longer text ("Period: T=1/f", lang_own.c) */
+char const *lang_sense(char const *s)
+{
+    if(!lang_ours || lang_page != LANG_APP) return NULL;
+    return our_sense(s);
+}
 
 static bool piece;                      /* lang_piece() is asking */
 char const *lang_find(char const *s)
