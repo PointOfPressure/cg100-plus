@@ -133,12 +133,18 @@ s = screen(words('advantages of assembly language') + ['EXE'], **dict(N, SIM_SUB
 check('search: advantages of assembly language', 'Against a high-level' in s, s[:500])
 
 
-# 11: physics words don't lead with a statistics command
+# 11, 12: physics words don't lead with a statistics command; flux density has both its tools; a file's size is Computer Science's
 H = dict(N, SIM_APP='os')
 def rows(keys, **env): return screen(keys, **env)
 def before(s, a, b): return a in s and (b not in s or s.index(a) < s.index(b))
 s = rows(words('gamma inverse square'), **H)
 check('gamma inverse square: the law, not InvChiCD', before(s, 'Inverse Square Law', 'CD('), s)
+s = rows(words('magnetic flux density'), **H)
+check('flux density: Force on a Wire and Charge in a Field', 'Force on a Wire' in s and 'Charge in a Field' in s, s)
+s = rows(words('file size'), **H)
+check('file size: the file tool and the bitmap note, no sound sampling first', before(s, 'File Size', 'Bitmap') and 'Bitmap Images' in s and 'Digital Sampling' not in s, s)
+s = rows(words('file size'), **dict(H, SIM_SUBJ='physics'))
+check('file size with Physics alone still has sampling', 'Digital Sampling' in s, s)
 
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)

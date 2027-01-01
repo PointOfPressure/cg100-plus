@@ -4631,6 +4631,10 @@ static int practise_row(char const *q, uint16_t *found, int n)
 /* V300WORTHFIX1: a statistics command (InvChiCD, NormPD) is never first for physics words ("gamma inverse square"): the first subject's row is */
 static int physics_first(char const *q, uint16_t *found, int n)
 {
+    /* with Computer Science ticked, a file's size is its tool's and its notes' (File Size does sound too): Physics' sound sampling is not offered */
+    if(subject_taken(SJ_CS) && query_has(q, "file") && query_has(q, "size"))
+        for(int i = 0; i < n; i++)
+            if(found[i] >= SCI0 && found[i] < SCI0 + SCISUB && !strcmp(sci_name(sci_index(found[i]), &(char const *){ 0 }), "Digital Sampling")) { memmove(found + i, found + i + 1, (size_t)(--n - i) * sizeof *found); break; }
     if(!n || found[0] >= CAT_ITEMS || !query_has(q, "gamma radiation photon nucleus nuclear decay flux magnetic electron photoelectric")) return n;
     char const *const l = item_label(found[0]);
     if(!strstr(l, "CD(") && !strstr(l, "PD(")) return n;

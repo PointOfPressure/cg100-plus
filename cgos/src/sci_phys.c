@@ -2472,7 +2472,7 @@ static sci_form_t const capac[] = {
 };
 static sci_form_t const magnet[] = {
     SCI_FORM("Force on a Wire", "tesla force wire current magnetic field flux density bil length conductor supports left hand rule top pan balance force current carrying wire", bil_f, bil_e, .calc = wire_force),
-    SCI_FORM("Charge in a Field", "proton speed cyclotron dees gap times crosses charge moving magnetic field circular path radius cyclotron mass spectrometer ion bqv particle force moving charge", bqv_f, bqv_e, .calc = slow_eqs),
+    SCI_FORM("Charge in a Field", "proton speed cyclotron dees gap times crosses charge moving magnetic field flux density tesla circular path radius cyclotron mass spectrometer ion bqv particle force moving charge", bqv_f, bqv_e, .calc = slow_eqs),
     SCI_FORM("Velocity Selector", "velocity selector crossed electric magnetic fields undeflected straight ions", sel_f, sel_e, .calc = selector),
     SCI_FORM("Flux and Linkage", "search coil magnetic flux linkage coil turns area angle weber", flux_f, flux_e, .calc = flux, .note = "The angle is from the normal to the coil. Given to its plane: 90" DG "-it."),
     SCI_FORM("Induced EMF", "rod falls earth search coil gradient induced emf induction faraday lenz law rate change flux coil moving wire conductor wing electromagnetic induction", far_f, far_e, .calc = induced, .note = "Turned over: the flux changes from B to -B."),
