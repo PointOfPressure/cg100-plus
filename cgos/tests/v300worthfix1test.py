@@ -118,5 +118,19 @@ shot(['HOME', 'SHIFT', 'AC'], **ST)
 s = screen(['SHIFT', 'CATALOG'], **ST)
 check('off on HOME: HOME, no note', 'A-level Maths  HOME' in s and 'Kinetic' not in s, s[:300])
 
+# 9: each fact on the page whose name promises it (the notes as they are written)
+def page(path): return open(os.path.join(notes.NOTES, path), encoding='utf-8').read()
+for path, name, words_ in [('physics/3.2.1.2-strong-force.md', 'electron capture takes an orbital electron', ['## Electron capture', 'orbital electrons']),
+                           ('physics/3.4.2.2-young.md', 'strain has no unit', ['strain has **none**']),
+                           ('physics/3.8.1.5-radius.md', 'the limits of closest approach', ['## Limits of closest approach', 'upper limit']),
+                           ('computing/4.7.3.5.md', 'why assembly language', ['## Why write in it', '**faster**', '**registers']),
+                           ('computing/4.12.1.1.md', 'Functions as Types leads to distributed processing', ['## Distributed processing', 'note:4.11.1#Functional programming'])]:
+    t = page(path)
+    check(name, all(w in t for w in words_), path)
+s = screen(words('electron capture'), **dict(N, SIM_SUBJ='physics'))
+check('search: electron capture lists Strong Force, Decay', 'Strong Force, Decay' in s, s[:500])
+s = screen(words('advantages of assembly language') + ['EXE'], **dict(N, SIM_SUBJ='computing'))
+check('search: advantages of assembly language', 'Against a high-level' in s, s[:500])
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
