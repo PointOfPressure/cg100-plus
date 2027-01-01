@@ -49,7 +49,7 @@ inp1test 95 95
 bat1test 110 110
 rigtest 31 31
 inp2test 81 81
-ex1test 57 57
+ex1test 62 62
 nov0fix1test 37 37
 nov0fix2test 136 136
 nov0fix3test 38 38

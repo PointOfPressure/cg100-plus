@@ -826,6 +826,34 @@ static cx exp_trig(cx f, int s)
     return c_mul(k, c_add(c_mul(a, cs), c_mul(b, sn)));
 }
 
+/* V300FIXES: x^n sin(b ln x), cos likewise (n not -1): dv = x^n dx twice and I is back, as with e^(ax). a: n+1, b: x times the angle's derivative */
+static bool ln_trig_of(cx f, int s, cx *dv, cx *T, cx *a, cx *b)
+{
+    cx P = ONE, t = f;
+    if(c_type(f) == C_MUL) {
+        if(c_n(f) != 2) return false;
+        P = c_arg(f, 0), t = c_arg(f, 1);
+        if(!is_fn(t, F_SIN) && !is_fn(t, F_COS)) { cx x = P; P = t; t = x; }
+    }
+    if(!is_fn(t, F_SIN) && !is_fn(t, F_COS)) return false;
+    cx n = P == ONE || c_is(P, 1) ? ZERO : is_sym(P, s) ? ONE : c_type(P) == C_POW && is_sym(c_arg(P, 0), s) && c_type(c_arg(P, 1)) == C_NUM ? c_arg(P, 1) : 0;
+    if(!n || c_is(n, -1) || c_free_of(c_arg(t, 0), s)) return false;
+    int const e0 = cas_error;
+    cx w = cas_simplify(c_mul(c_sym(s), cas_diff(c_arg(t, 0), s)));
+    if(cas_error || !w || !c_free_of(w, s) || c_is(w, 0)) { cas_error = e0; return false; }
+    *dv = P; *T = t; *a = cas_simplify(c_add(n, ONE)); *b = w;
+    return true;
+}
+static cx ln_trig(cx f, int s)
+{
+    cx dv, T, a, b;
+    if(!ln_trig_of(f, s, &dv, &T, &a, &b)) return 0;
+    cx u = c_arg(T, 0), sn = c_fn(F_SIN, u), cs = c_fn(F_COS, u);
+    cx k = c_div(c_pow(c_sym(s), a), c_add(c_mul(a, a), c_mul(b, b)));
+    if(is_fn(T, F_SIN)) return c_mul(k, c_sub(c_mul(a, sn), c_mul(b, cs)));
+    return c_mul(k, c_add(c_mul(a, cs), c_mul(b, sn)));
+}
+
 //--- The driver ----------------------------------------------------------------------------
 
 /* v210work: a standard integral of ax+b: the rule, and what the a does */
@@ -936,15 +964,10 @@ static void say_as(char const *name, cx g, int s)       /* the same integral in 
     say_powers(g, s, true);
     go_on(g, s);
 }
-/* e^(ax) sin(bx): by parts twice, and the integral is there again: I */
-static void say_exp_trig(cx f, int s)
+/* by parts twice, and the integral is there again: I. u = T, dv = E, v = V; the second u is u1, where V T1 = E u1 */
+static void say_twice(int s, cx T, cx E, cx V, cx T1, cx u1, cx kk)
 {
-    cx E = c_arg(f, 0), T = c_arg(f, 1), a, b;
-    if(c_type(T) == C_POW) { cx t = E; E = T; T = t; }
-    if(!linear(c_arg(E, 1), s, &a) || !linear(c_arg(T, 0), s, &b)) return;
-    cx V = c_div(E, a), T1 = cas_diff(T, s), T2 = cas_diff(T1, s), u1 = c_div(T1, a), k = c_div(T2, c_mul(a, T)), kk;
-    char const *const nm[4] = { "u", "dv/d@", "du/d@", "v" };
-    kk = cas_simplify(c_div(k, a));                /* I = V T - (V T1/a) + kk' I */
+    char const *const nm[4] = { "u", "dv/d@", "du/d@", "v" };      /* I = V T - V u1 + kk I */
     char t[60];
     cas_step("By parts", WR_PARTS);
     cas_let(s, 4, nm, (cx[]){ T, E, T1, V });
@@ -964,6 +987,23 @@ static void say_exp_trig(cx f, int s)
     cas_work_text("", t, (cx[]){ one, uv, m2 ? c_neg(uv2) : uv2 }, 3);
     cas_work_mark(WK_LINE, 0);
     cas_step("Divide by the number in front of I", 0);
+}
+/* e^(ax) sin(bx) */
+static void say_exp_trig(cx f, int s)
+{
+    cx E = c_arg(f, 0), T = c_arg(f, 1), a, b;
+    if(c_type(T) == C_POW) { cx t = E; E = T; T = t; }
+    if(!linear(c_arg(E, 1), s, &a) || !linear(c_arg(T, 0), s, &b)) return;
+    cx V = c_div(E, a), T1 = cas_diff(T, s), T2 = cas_diff(T1, s), k = c_div(T2, c_mul(a, T));
+    say_twice(s, T, E, V, T1, c_div(T1, a), cas_simplify(c_div(k, a)));
+}
+/* x^n sin(b ln x): v = x^a/a, a = n+1; x du/dx has no 1/x left, and I comes back -b^2/a^2 times */
+static void say_ln_trig(cx f, int s)
+{
+    cx dv, T, a, b;
+    if(!ln_trig_of(f, s, &dv, &T, &a, &b)) return;
+    cx T1 = cas_diff(T, s), u1 = cas_simplify(c_div(c_mul(c_sym(s), T1), a));
+    say_twice(s, T, dv, c_div(c_pow(c_sym(s), a), a), T1, u1, cas_simplify(c_neg(c_div(c_mul(b, b), c_mul(a, a)))));
 }
 
 /* 1/(x²-1): the table has it as one log, but a paper wants the partial fractions: said so, then the logs put together */
@@ -1057,6 +1097,7 @@ static cx integ(cx f, int s)
         }
         int e0 = cas_error;
         if((r = exp_trig(f, s))) { if(!method) method = "Parts, twice"; if(wlog) { wlog = false; say_exp_trig(f, s); now_add(r); if(now.nw || now.inner) now_line(0, s); } break; }
+        if((r = ln_trig(f, s))) { if(!method) method = "Parts, twice"; if(wlog) { wlog = false; say_ln_trig(f, s); now_add(r); if(now.nw || now.inner) now_line(0, s); } break; }
         if((r = by_substitution(f, s))) { if(!method) method = "Substitution"; break; }
         cas_error = e0;
         /* NOV2FIX2: a polynomial times ln (or an inverse trig): by parts, not expanded and term by term */

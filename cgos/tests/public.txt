@@ -38,7 +38,7 @@ edxsearchtest 1375 1 59 image
 edxstatstest 90 0 7
 eqtest 0 0 0 image
 evaltest 20068 9 1 image
-ex1test 57 0 2
+ex1test 62 0 2
 ez1test 12 34 3 image
 ez2test 24 5 1 image counter
 ez3test 24 0 2
