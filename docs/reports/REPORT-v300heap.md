@@ -1,9 +1,25 @@
 # v300heap: memory that doesn't depend on luck
 
 The heap is now filled from two ends: what can be closed at the lower end, what stays at the upper one. Both checks that failed pass, and they
-pass with the heap shifted by 20 sizes. Everything here ran in the emulator; nothing was run on a calculator.
+pass with the heap shifted by 20 sizes. **Two suites are below their baseline**, by one and by two checks; both need your word, for a test would change. Everything here ran in the emulator; nothing was run on a calculator.
 
-## For you to decide: one check of v210perftest is red
+## For you to decide
+### giacparttest: 51 of 53
+"Too little memory to start it" fills the heap with one block (all but 200 KB of the largest piece) and then always six of 128 KB, which were to fill the
+other free pieces. What is free in all is the same as before (2,599,912 bytes, was 2,590,336), but it lies in one piece of 2,537,764 (was 1,730,828). So
+there are no other pieces for the six: they have the idle symbolic maths closed for them, and then CG100+ says "Can't open A-level Maths: Not enough memory".
+
+| blocks of 128 KB | before | now |
+|---|---|---|
+| 0, 1 | | decimals, then the exact answer: as the test wants |
+| 2, 3 | | "Not enough memory" |
+| 6, 7 | as the test wants | "Not enough memory" (6) |
+| 8, 9 | "Not enough memory" | |
+
+So the program does what it did when there is no memory left; the test's six is right only for the old layout. Proposed: take blocks of 128 KB only while
+one fits without closing anything. I have not changed the test.
+
+### v210perftest: 166 of 167
 `key: still, Notes, a drawing: 8 TOOLS` is recorded as 2.7 ms to the first change and 46.1 ms to the last; it is now 17.2 and 17.2.
 
 - Before, TOOLS there read the notes' index from storage again. The 2.7 ms was the small busy sign in the top bar; the menu came at 46 ms.
@@ -59,12 +75,13 @@ The costs of the three others are worked out from the log, not built and measure
 | v210perftest | 165 of 167 | **166 of 167** (above) |
 | v210animmemtest | 348 of 349 | 349 of 349 |
 | v103perftest | | 93 of 93 |
+| giacparttest | 53 of 53 (its baseline) | **51 of 53** (above) |
 | v300heaptest (new) | | 32 of 32 |
 
 - v300heaptest: both walks with blocks of 1,024 to 32,768 bytes that never go. With 12 other sizes, 1,500 to 65,536: 48 of 48. An earlier build refused one
   request of 32,770 bytes at 50,000; the later one doesn't. I did not look for the cause.
 - Cutting blocks: 3,000,000 random requests and frees on the PC against gint's own code, every header and list looked at. Run once, not a suite.
-- All of these ran on the final build. `run.sh --touched` is the last step, after this report.
+- `run.sh --touched` on the final build: every suite it chose is at its baseline but giacparttest and v210perftest (above).
 - Close to its limit: BACK in Further Maths (still), 48.9 ms of 49.06 in one run.
 - Changes to existing tests: the walks in `v210perftest.py` and `v210animmemtest.py` became functions v300heaptest can call. No check, number or record changed.
 - Core: 1,282,840 bytes (was 1,281,548; the limit is 2,097,152).
