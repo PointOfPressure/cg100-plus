@@ -120,10 +120,12 @@ typedef struct {
     uint16_t *eidx, *tmp;       /* behind E */
 #else
     edge_t E[MAXE];
-    uint16_t eidx[MAXEI], tmp[MAXEI];
 #endif
     poly_t P[MAXP];
     aet_t A[MAXBIG];
+#ifndef WITH_NAME
+    uint16_t eidx[MAXEI], tmp[MAXEI];
+#endif
     uint8_t order[MAXP];        /* the order they are drawn in */
     /* a flat id: colour premultiplied (r | b << 16, g | bgweight << 16),
        bgweight = 256 - alpha: what is left of the background under it */

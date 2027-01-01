@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, 'out', 'heapmap')
 # what only passes a request on
 THROUGH = {'malloc', 'kmalloc', 'krealloc', 'realloc', 'calloc', 'gint_malloc', 'gint_realloc', 'room_malloc', 'room_realloc', 'first_malloc', 'from', 'part_malloc', 'mem_plain',
-           'mem_idle', 'mem_keep', 'room', 'room_or_none', 'at_end', 'far_up', 'parts_alloc', 'entry_free', 'parts_make_room', '__malloc', '__realloc', 'elsewhere', 'kmalloc.part'}
+           'mem_idle', 'mem_keep', 'ask', 'mem_low', 'mem_like', 'mem_goes', 'mem_stays', 'room', 'room_or_none', 'at_end', 'far_up', 'parts_alloc', 'entry_free', 'parts_make_room', '__malloc', '__realloc', 'elsewhere', 'kmalloc.part'}
 
 
 
@@ -71,7 +71,7 @@ def read(log, least=131072, every=False):
             if at: live[at] = (float(l[1]), size, l[6:]); lens[size >= 32768] += 1
             j = i + 1
             while j < len(L) and L[j][0] == 'HB': j += 1
-            if not at and size >= least and j > i + 1 and (every or fn(int(l[6], 16)) == 'room_malloc'):      # (who asks for a picture that is only nice to have asks with mem_plain)
+            if not at and size >= least and j > i + 1 and (every or fn(int(l[6], 16)) == 'room_malloc' and not any(fn(int(a, 16)) == 'ask' for a in l[7:9])):      # (who asks for a picture that is only nice to have asks with mem_plain)
                 # (was it given later, by a part that was closed? the same size within the next requests)
                 n, later = j, False
                 for _ in range(400):

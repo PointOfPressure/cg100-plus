@@ -144,10 +144,20 @@ static void *place(size_t want, bool low, uint32_t like)
     if(!at && want < 64 && !like) return heap_malloc(want, big_->data);
     return carve(size, big_->data, at, at ? front_of(at, size, low, like) : 0);
 }
-static void *counted(void *p) { if(p) big_->stats.live_blocks++; return p; }
-void *mem_plain(size_t size) { return big_ && size ? counted(place(size, false, 0)) : NULL; }
-void *mem_low(size_t size) { return big_ && size ? counted(place(size, true, 0)) : NULL; }
-void *mem_like(size_t size, void const *like) { return big_ && size ? counted(place(size, false, (uint32_t)(uintptr_t)like)) : NULL; }
+/* These ask the area's own function too (room_malloc), so there is one way in; it closes nothing for them. What is said beside the size: */
+static struct { bool low, plain; uint32_t like; } how;
+static void *ask(size_t size, bool low, uint32_t like)
+{
+    if(!big_ || !size) return NULL;
+    how.low = low, how.plain = true, how.like = like;
+    void *p = big_->malloc(size, big_->data);
+    how.low = how.plain = false, how.like = 0;
+    if(p) big_->stats.live_blocks++;
+    return p;
+}
+void *mem_plain(size_t size) { return ask(size, false, 0); }
+void *mem_low(size_t size) { return ask(size, true, 0); }
+void *mem_like(size_t size, void const *like) { return ask(size, false, (uint32_t)(uintptr_t)like); }
 
 static void *elsewhere(size_t size)
 {
@@ -166,11 +176,11 @@ static bool can_help(size_t size)
     return quiet_place() && mem_big(&a) && (a.free >= size || a.free + parts_idle(size - a.free) >= size);
 }
 
-static bool low_;
 static void *room_malloc(size_t size, void *data)
 {
     (void)data;                         /* (the big area's) */
-    bool const low = low_;
+    bool const low = how.low;
+    if(how.plain) return place(size, low, how.like);
     if(mem_stress && quiet_place()) while(parts_close_one()) { }
     void *p = place(size, low, 0);
     if(p) return p;
@@ -185,9 +195,9 @@ static void *room_malloc(size_t size, void *data)
 /* what can be given back at any time, but must be had */
 void *mem_goes(size_t size)
 {
-    low_ = true;
+    how.low = true;
     void *p = kmalloc(size, big_ ? "_ld1" : NULL);
-    low_ = false;
+    how.low = false;
     return p;
 }
 
