@@ -4752,11 +4752,18 @@ static bool sci_pick(int picked)
     int i = picked - SCI0, s = i - SCISUB;
     return s < 0 ? sci_open(i) : s >= NSJ ? cs_open_any(s - NSJ) : subject_on(s) ? subject_run(s) : subject_page_at(s);
 }
+/* V300WORTHFIX1: a page of facts found by what was typed opens at the line that has it */
+static bool sci_pick_typed(int picked)
+{
+    int const i = picked - SCI0 - SCISUB - NSJ, f = i - cs_facts_first();
+    if(f < 0 || f >= cs_facts.n) return sci_pick(picked);
+    return cs_open_at(i, note_best_line(NS_CS, f, sci_name(sci_index(picked), &(char const *){ 0 })));
+}
 static int home_pick(int picked, cursor_t *c)
 {
     void (*behind)(void) = catalog_behind;
     bool home, typed = false;
-    if(picked >= SCI0 && picked < HROW0) home = sci_pick(picked);
+    if(picked >= SCI0 && picked < HROW0) home = sci_pick_typed(picked);
     else if(picked >= NOTE0 && picked < NOTE0 + NNOTES) {       /* V200SUBJSEARCH: its page, from that line on */
         note_hit_t const h = notes[picked - NOTE0];
         home = OF_NOTES(&h) ? h.id < 0 ? notes_run(h.src - NS_TOPIC) : notes_open(h.src - NS_TOPIC, h.id, h.line) : h.src == NS_SHEETS ? learn_open_at(h.id, h.line) : h.src == NS_CS ? cs_open_at(cs_facts_first() + h.id, h.line) : sci_open_at(h.id, h.line);

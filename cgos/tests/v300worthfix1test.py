@@ -19,7 +19,7 @@ def sim(keys, **env):
     p, log = sciplay.sim(keys, **env)
     return plain(log) if p.returncode == 0 else 'EXIT %d' % p.returncode
 def words(w):
-    return ['SHIFT', 'CATALOG'] + [k for c in w for k in ([LET[c.upper()]] if c != ' ' else ['ALPHA', 'DOT'])]
+    return ['SHIFT', 'CATALOG'] + [k for c in w for k in ([LET[c.upper()]] if c != ' ' else ['DOT'])]
 def form(name, values):
     got, work, err, keys = sciplay.play(name, [tuple(v.split('=', 1)) for v in values.split('; ')])
     return got, ' / '.join(work), err
@@ -82,6 +82,18 @@ def tool(name, query, page):
     check(name + ': nothing said without notes', '[FORMAT]' not in log, log[-700:])
 tool('a science form', 'impulse', 'MB3 Impulse')
 tool('a maths form', 'discriminant', 'Discriminant')
+
+# 8: a page of facts found by what was typed opens at the line, not at its top
+def screen(keys, **env):
+    log = sim(keys, **env).split('KEY ')[-1]
+    return ''.join(l.split(' ', 3)[3] for l in log.split('\n') if l.startswith('TEXT ') and l.count(' ') >= 3)
+CS = dict(N, SIM_SUBJ='computing')
+for q, want in [('websocket protocol', 'A full-duplex connection'), ('nat web server', 'DHCP gives out'),
+                ('io controller', 'I/O controller:'), ('synchronous transmission', 'Synchronous: a common clock')]:
+    s = screen(words(q) + ['EXE'], **CS)
+    check('search opens at the line: ' + q, want in s, s[:500])
+s = screen(words('networks') + ['EXE'], **CS)
+check('the page name alone: its top', 'TCP/IP' in s, s[:500])
 
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
