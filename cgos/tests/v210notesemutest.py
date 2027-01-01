@@ -72,16 +72,16 @@ def same(a, b, y0=22, y1=216):                           # below the title. (the
 
 S = 'SHIFT CATALOG '
 W = 'resonance'
-jobs = dict(open=(there, S + T('simple harmonic') + ' DOWN', 'EXE', 4000), fig=(there, S + T('simple harmonic') + ' DOWN' + ' EXE', 'PGDOWN'), next=(there, S + T('simple harmonic') + ' DOWN' + ' EXE PGDOWN', 'PGDOWN'),
+jobs = dict(open=(there, S + T('simple harmonic') + ' DOWN', 'EXE', 4000), fig=(there, S + T('simple harmonic') + ' DOWN' + ' EXE PGDOWN', 'PGDOWN'), next=(there, S + T('simple harmonic') + ' DOWN' + ' EXE PGDOWN PGDOWN', 'PGDOWN'),      # (V300WORTHFIX1: one PGDOWN more, past the list of sections)
             twelve=(there, S + T('zebra formulas') + ' EXE', 'PGDOWN'), heavy=(heavy, S + T('zebra formulas') + ' EXE', 'PGDOWN'),
             bad=(bad, S + T('simple harmonic') + ' DOWN', 'EXE'), home0=(none, 'RIGHT', 'RIGHT'), home1=(there, 'RIGHT', 'RIGHT'),
             icon=(there, 'LEFT', 'EXE'),
             **{'%s%d' % (n, i): (s, S + T(W[:i]), LET[W[i]]) for n, s in (('none', none), ('there', there)) for i in range(len(W))})
 with ThreadPoolExecutor(6) as pool: R = dict(zip(jobs, pool.map(lambda n: run(n, *jobs[n]), jobs)))
 check('a topic opens in 250 ms', 0 < R['open'][0] < 250, '%.0f ms %s' % (R['open'][0], R['open'][2][-200:] if not R['open'][0] else ''))
-for n, more in (('open', ''), ('next', ' PGDOWN PGDOWN')):          # (V210TEX: the drawing is on the page before)
+for n, more in (('open', ''), ('next', ' PGDOWN PGDOWN PGDOWN')):          # (V210TEX: the drawing is on the page before)
     check('... as in the simulator: ' + n, same(R[n][1], sim('CATALOG', T('simple harmonic'), 'DOWN EXE', more)), '%s/%s.png' % (A.WORK, n))
-s = sim('CATALOG', T('simple harmonic'), 'DOWN EXE PGDOWN')      # (V210TYPESET: the page stops at the whole drawing, so its clock runs here; the simulator's stands)
+s = sim('CATALOG', T('simple harmonic'), 'DOWN EXE PGDOWN PGDOWN')      # (V210TYPESET: the page stops at the whole drawing, so its clock runs here; the simulator's stands)
 check('... as in the simulator: fig, what stands still; the rest moves', same(R['fig'][1], s, 165) and not same(R['fig'][1], s, 22, 150), '%s/fig.png' % A.WORK)
 check('a page on in 100 ms', 0 < R['next'][0] < 100 and 0 < R['fig'][0] < 100, '%.0f %.0f ms' % (R['next'][0], R['fig'][0]))
 check('a page of twelve formulas: as in the simulator', same(R['twelve'][1], sim('CATALOG', T('zebra formulas'), 'EXE PGDOWN')), '%s/twelve.png' % A.WORK)
