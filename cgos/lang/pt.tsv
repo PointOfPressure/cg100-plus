@@ -25854,3 +25854,12 @@ Fifth value of x	Quinto valor de x
 Sixth value of x	Sexto valor de x
 Curve starts at	A curva começa em
 Curve ends at	A curva termina em
+[FORMAT]: Notes	[FORMAT]: notas
+The charge is in %s. Is it in C?	A carga está em %s. Está em C?
+LEFT on its row changes the unit	LEFT na sua linha muda a unidade
+Mean emf over a whole turn	FEM média numa volta
+Primary rms voltage	Tensão eficaz primária
+Secondary rms voltage	Tensão eficaz secundária
+Primary rms current	Corrente eficaz primária
+Secondary rms current	Corrente eficaz secundária
+Check the mass: over 100 kg. Grams? 410 g is 0.41	Verifique a massa: mais de 100 kg. Gramas? 410 g é 0.41
