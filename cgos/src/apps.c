@@ -33,7 +33,12 @@ os_next_t geom_run(void) { return PART_READY(apps, NULL) ? geom_main() : GO_HOME
 #define IN_PART(app, pack) static os_next_t app##_open(void) { return PART_READY(pack, NULL) ? app##_run() : GO_HOME; }
 IN_PART(eq, prob) IN_PART(numineq, prob) IN_PART(probsim, prob)
 IN_PART(dist, stat) IN_PART(stat, stat) IN_PART(recur, stat)
-IN_PART(gt, graph) IN_PART(dyna, graph) IN_PART(conic, solid) IN_PART(g3d, solid)
+IN_PART(gt, graph) IN_PART(dyna, graph)
+/* V300FIXES: Conic Graphs and 3D Graph set their View Window up with Graph's forms (CGCASIO.CGP's "graph"). Opened later, from inside the app,
+   there could be no room for it: while a part runs, every part it might call stays, the large ones of A-level Maths among them. So it is opened
+   first, while nothing runs and any of them can go */
+#define WITH_GRAPH(app) static os_next_t app##_open(void) { return PART_READY(graph, NULL) && PART_READY(solid, NULL) ? app##_run() : GO_HOME; }
+WITH_GRAPH(conic) WITH_GRAPH(g3d)
 IN_PART(sheet, sheet) IN_PART(db, data)
 
 app_t const apps[APP_COUNT] = {
