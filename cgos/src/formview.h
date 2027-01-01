@@ -85,6 +85,7 @@ bool fv_decimals(void);                 /* FORMAT was pressed: the answers are d
 typedef struct fv_form {
     fv_look_t const *look;
     char const *title;
+    bool note;                          /* FORMAT opens its note page: said beside the title */
     int nf;
     expr_t **v;                         /* what is typed, NULL: empty */
     int (*options)(int i);              /* how many choices; 0: a value is typed */

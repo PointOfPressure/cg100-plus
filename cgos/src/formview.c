@@ -931,6 +931,11 @@ static void form_page(fv_form_t const *f, int at, expr_t const *typing, cursor_t
     if(vw.off > high - room) vw.off = high > room ? high - room : 0;
     for(int i = 0, t = 0; i < lit; i++) whole(&t, q->o[i] < FV_FIELDS ? cell_h(&q->c[i]) : ROW);
     wd_text(4, 25, WD_ROW, EQ_BLUE, f->title);
+    if(f->note) {       /* (only where the title leaves room) */
+        char const *const s = TR("[FORMAT]: Notes");
+        int const x = FR_W - 3 - wd_width(WD_GREY, s);
+        if(x > 4 + wd_width(WD_ROW, f->title) + 8) wd_text(x, 25, WD_GREY, GREY, s);
+    }
     if(p.pic && fp_make(f, f->look->draw, p.right + (p.bar ? 7 : 3), 28, FR_W - 2, FOOT, false, key_drawn ^ (uint32_t)wd_smooth() ^ (uint32_t)lang_cur << 8 ^ vw.minus << 12 ^ (settled(f) && vw.state == FV_OK ? mix(5, vw.found) : 0))) fp_show(at);
     int y = TOP - vw.off;
     for(int i = 0; i < q->n; i++) {

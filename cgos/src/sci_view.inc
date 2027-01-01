@@ -343,7 +343,7 @@ static bool sw_open(void)
     if(F->grid) sw_grid.name = F->grid->names ? sw_row : NULL;
     swf = (fv_form_t){ .look = &sw->look, .title = F->name, .nf = F->nf + 1, .v = sw->v, .options = sw_options, .option = sw_option, .picked = sw_picked, .usual = sw_usual,
         .unit = sw_unit, .given = sw_given, .idle = sw_idle, .carried = sw_no, .solve = sw_solve, .page = sw_page, .answer = sw_answer, .work = sw_work, .worked = sw_worked,
-        .grid = F->grid ? &sw_grid : NULL, .key = sw_key, .turns = sw_turns, .hint = sw_hint, .ready = true, .other = sw_other };
+        .grid = F->grid ? &sw_grid : NULL, .note = notes_lead(false, F->name, &(note_hit_t){ 0 }), .key = sw_key, .turns = sw_turns, .hint = sw_hint, .ready = true, .other = sw_other };
     for(int i = 0; i < F->nf; i++) swf.caps |= (F->f[i].flags & SF_CAPS) != 0;
 #ifdef M2_HOST
     swf.was = sw_was;

@@ -532,6 +532,7 @@ static void view_open(void)
         tab_col = 0;
     }
     vf = (fv_form_t){ .look = k, .title = form->title, .nf = form->nf, .v = fv, .options = v_options, .option = v_option, .picked = v_picked, .usual = v_usual,
+        .note = which == X_SOLVE && notes_lead(true, xq_solve_name(solve_t), &(note_hit_t){ 0 }),
         .unit = v_unit, .given = v_given, .idle = v_idle, .carried = v_carried, .solve = v_solve, .page = v_page, .answer = v_answer, .work = v_work, .then = v_then };
 #ifdef M2_HOST
     vf.was = v_was;

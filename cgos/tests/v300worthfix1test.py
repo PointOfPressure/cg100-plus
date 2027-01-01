@@ -62,5 +62,26 @@ check('mass and length of the string under mass per unit length', names[at + 1:a
 got, work, err = form('Stationary Waves', 'Length=0.80; Mass of the string=3.2 g; Its whole length=2.0; Tension=40')
 check('string mass and length give the frequency', 'Frequency' in got, (got, err))
 
+# 10: one key from a tool to its note page, said beside the title
+import contextlib, io, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import notes
+NOTES = tempfile.mkdtemp()
+notes.names()
+with contextlib.redirect_stdout(io.StringIO()): notes.build(NOTES, [notes.NOTES], False)
+N = dict(SIM_NOTES=NOTES, SIM_SUBJ='maths=aqa,further,physics,computing')
+def tool(name, query, page):
+    at = words(query) + ['EXE']
+    log = sim(at, **N)
+    check(name + ': the key is said on the form', '[FORMAT]: Notes' in log, log[-700:])
+    log = sim(at + ['FORMAT'], **N)
+    check(name + ': one key opens its note', page in log, log[-700:])
+    log = sim(at + ['FORMAT', 'BACK'], **N)
+    check(name + ': BACK is the form', log.rstrip().count('[FORMAT]: Notes') > 1, log[-700:])
+    log = sim(at, **dict(N, SIM_NOTES='/nowhere'))
+    check(name + ': nothing said without notes', '[FORMAT]' not in log, log[-700:])
+tool('a science form', 'impulse', 'MB3 Impulse')
+tool('a maths form', 'discriminant', 'Discriminant')
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
