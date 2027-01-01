@@ -5828,10 +5828,12 @@ static int discrete_rows(char const *raw, int n)
 }
 /* the types that have every word of q; over HOME, then what HOME's search lists for it (V110MATHS1: a question's words
    that name no type, "arithmetic sequence", "show that", said No Match here); then the types that miss a word */
-/* V300WORTHFIX1: Question, no type of maths having all the words: the ticked subjects' tools that have them all go first (WIRE MASS LENGTH:
-   Stationary Waves, not vmag()) */
+/* V300WORTHFIX1: Question, no type of maths having all the words and only a command or a HOME row at the top: the ticked subjects' tools that have them all go
+   first (WIRE MASS LENGTH: Stationary Waves, not vmag()) */
 static int ticked_first(char const *raw, uint16_t *found, int n)
 {
+    if(!n || (found[0] >= CAT_ITEMS && (found[0] < HROW0 || found[0] >= SOLVE0)))
+        return physics_first(raw, found, n);     /* (a form or a type leads already) */
     int const whole = fill_whole, part = fill_part;
     fill_whole = 1;                         /* (every word) */
     fill_part = -1;                         /* (appended) */

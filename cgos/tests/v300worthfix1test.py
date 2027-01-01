@@ -5,7 +5,8 @@ import os, sys, subprocess
 os.environ['SIM_ROWS'] = '1'
 os.environ.pop('SIM_VANILLA', None)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import sciplay, scratch
+import sciplay
+import scratch
 from sciplay import LET, plain
 VERB = '-v' in sys.argv
 passed = total = 0
