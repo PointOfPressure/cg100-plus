@@ -240,6 +240,29 @@ static void look_all(uint32_t src, int need)
         if(i == 6) { look_sheet(SH_LDS, 7, need); look_sheet(SH_WORDS, 8, need); }
     }
 }
+/* V300WORTHFIX1: the line of one page that has what was typed (its lines end with '|'), for a page that was found by its name or keywords: rarer
+   words say more, a heading a little more; words of the name say nothing. -1: none */
+int note_best_line(int src, int id, char const *name)
+{
+    if(!wd.n || !scan(src)) return -1;
+    char const *s = text_of(src), *const end = s + all_len[src];
+    for(; id > 0 && s < end; id--) s += strlen(s) + 1;
+    if(s >= end) return -1;
+    int v, count[NW] = { 0 }, best = 0, at = -1;
+    int const own = line_has(name, name + strlen(name), &v);
+    for(int pass = 0; pass < 2; pass++) {
+        int line = 0;
+        for(char const *p = s, *e; *p; p = e + (*e != 0)) {
+            if(!(e = strchr(p, '|'))) e = p + strlen(p);
+            int const m = line_has(p, e, &v) & ~own;
+            int score = m && *p == '#' ? 4 : 0;
+            for(int j = 0; j < wd.n; j++) if(m >> j & 1) { if(pass) score += 64 / count[j]; else count[j]++; }
+            if(pass && score > best) { best = score; at = line; }
+            line += e > p;
+        }
+    }
+    return at;
+}
 int note_find(uint32_t src, note_hit_t *out, int max, bool loose)
 {
     hits = out;

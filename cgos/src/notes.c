@@ -11,6 +11,7 @@
 #include "parts.h"
 #include "database.h"
 #include "unlz.h"
+#include "vars.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -509,6 +510,39 @@ static bool follow_note(int s, char const *to)
     if(h) for(int k = 0; k < T_SECTS(topic(x, t)); k++) if(!strcmp(str(x, section(x, T_FIRST(topic(x, t)) + k) + 4), h + 1)) sect = k;
     return notes_open(s, t, h ? sect : -1);
 }
+/* V300WORTHFIX1: a long page (3 sections or more) starts with their list, EXE goes there ("sec:K"). at: a byte of the text, moved behind the list; or
+   with jump >= 0, set to where that section begins */
+static char *contents(char *text, int *n, int *at, int jump)
+{
+    enum { MOST_SECS = 24 };
+    int head[MOST_SECS], len[MOST_SECS], ns = 0, extra = 0;
+    bool code = false;
+    for(char *p = text, *e; *p; p = e + (*e != 0)) {
+        if(!(e = strchr(p, '\n'))) e = p + strlen(p);
+        if(!strncmp(p, "```", 3)) code = !code;
+        if(!code && ns < MOST_SECS && !strncmp(p, "## ", 3)) {
+            head[ns] = (int)(p - text);
+            len[ns] = (int)(e - p) - 3;
+            extra += len[ns] + 16;
+            ns++;
+        }
+    }
+    if(ns < 3 || *n < 1500) return text;
+    char *const o = malloc((size_t)(*n + extra + 1));
+    if(!o) return text;
+    char *q = o;
+    for(int k = 0; k < ns; k++) {
+        *q++ = '[';
+        for(char const *c = text + head[k] + 3, *c1 = c + len[k]; c < c1; c++) if(*c != '[' && *c != ']' && *c != '$' && *c != '*') *q++ = *c;
+        q += snprintf(q, 16, "](sec:%d)\n", k);
+    }
+    int const front = (int)(q - o);
+    memcpy(q, text, (size_t)*n + 1);
+    free(text);
+    *n += front;
+    *at = jump >= 0 && jump < ns ? front + head[jump] : front + *at;
+    return o;
+}
 bool notes_open(int s, int t, int sect)
 {
     LATE(nview);
@@ -519,6 +553,7 @@ bool notes_open(int s, int t, int sect)
     cudb_place_t p = sect < 0 ? *place_of(s, t) : (cudb_place_t){ 0, -1, false };
     int at = sect > 0 && sect < T_SECTS(topic(&ix[s], t)) ? (int)be16(section(&ix[s], T_FIRST(topic(&ix[s], t)) + sect) + 2) : 0;
     bool from = sect > 0;
+    int jump = -1;                          /* a section picked in the page's own list */
     while(1) {
         int n = 0, to = at;
         char *text = notes_load(s) ? text_of(s, t, &n, &to) : NULL;
@@ -526,13 +561,18 @@ bool notes_open(int s, int t, int sect)
         char title[96];
         snprintf(title, sizeof title, "%s", notes_title(s, t, true));
         notes_close();                      /* (what the page and what it leads to may want the memory) */
-        char const *go = cudb_view_text(text, n, title, from ? to : -1, &p);
+        text = contents(text, &n, &to, jump);
+        vars_note = (vars_note_t){ true, (int8_t)s, (int16_t)t, p.y };       /* (an off comes back to it) */
+        char const *go = cudb_view_text(text, n, title, from || jump >= 0 ? to : -1, &p);
+        vars_note.on = false;
         from = false;
+        jump = -1;
         *place_of(s, t) = p;
         if(!go) break;
         if(!strcmp(go, "HOME")) { home = true; break; }
         char link[160];
         snprintf(link, sizeof link, "%s", go);
+        if(!strncmp(link, "sec:", 4)) { jump = atoi(link + 4); continue; }
         if(!strcmp(link, "find")) { find_s = s; home = find(); }
         else if(!strncmp(link, "note:", 5)) home = follow_note(s, link + 5);
         else home = catalog_open_link(link);
@@ -641,6 +681,14 @@ bool notes_home(void)
     LATE(nview);
     static int at, top;
     int n = 0;
+    if(vars_note.on) {                      /* V300WORTHFIX1: back after an off: that page at that place; BACK: its subject's lists */
+        int const s = vars_note.s, t = vars_note.t;
+        vars_note.on = false;
+        if(s >= 0 && s < NSJ && notes_there(s) && notes_load(s) && t >= 0 && t < ix[s].nt) {
+            *place_of(s, t) = (cudb_place_t){ .y = vars_note.y, .lit = -1 };
+            return notes_open(s, t, -1) || notes_run(s);
+        }
+    }
     for(int s = 0; s < NSJ; s++) if(subject_taken(s) && notes_there(s)) home_s[n++] = (uint8_t)s;
     if(n < 2) return n && notes_run(*home_s);
     if(at >= n) at = top = 0;

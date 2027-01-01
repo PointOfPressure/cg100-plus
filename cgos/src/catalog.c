@@ -4656,6 +4656,19 @@ static int practise_row(char const *q, uint16_t *found, int n)
     return n;
 }
 
+/* V300WORTHFIX1: a statistics command (InvChiCD, NormPD) is never first for physics words ("gamma inverse square"): the first subject's row is */
+static int physics_first(char const *q, uint16_t *found, int n)
+{
+    /* with Computer Science ticked, a file's size is its tool's and its notes' (File Size does sound too): Physics' sound sampling is not offered */
+    if(subject_taken(SJ_CS) && query_has(q, "file") && query_has(q, "size"))
+        for(int i = 0; i < n; i++)
+            if(found[i] >= SCI0 && found[i] < SCI0 + SCISUB && !strcmp(sci_name(sci_index(found[i]), &(char const *){ 0 }), "Digital Sampling")) { memmove(found + i, found + i + 1, (size_t)(--n - i) * sizeof *found); break; }
+    if(!n || found[0] >= CAT_ITEMS || !query_has(q, "gamma radiation photon nucleus nuclear decay flux magnetic electron photoelectric")) return n;
+    char const *const l = item_label(found[0]);
+    if(!strstr(l, "CD(") && !strstr(l, "PD(")) return n;
+    for(int i = 1; i < n; i++) if(found[i] >= SCI0 && found[i] < HROW0) return put_first(found[i], found, n);
+    return n;
+}
 static char const *row_named(int it, char const **keys);
 /* CRITSUBJECTSFIX: one word, and a subject's tool named so (RESISTOR: Resistors Together) under rows that only have a word like it among their key
    words (deforce(): resistance): the subjects' rows go over those together. Computer Science's whose name is the word itself (BINARY: Binary, Denary,
@@ -4780,11 +4793,18 @@ static bool sci_pick(int picked)
     int i = picked - SCI0, s = i - SCISUB;
     return s < 0 ? sci_open(i) : s >= NSJ ? cs_open_any(s - NSJ) : subject_on(s) ? subject_run(s) : subject_page_at(s);
 }
+/* V300WORTHFIX1: a page of facts found by what was typed opens at the line that has it */
+static bool sci_pick_typed(int picked)
+{
+    int const i = picked - SCI0 - SCISUB - NSJ, f = i - cs_facts_first();
+    if(f < 0 || f >= cs_facts_n()) return sci_pick(picked);   /* (the core: cs_facts itself is in the part) */
+    return cs_open_at(i, note_best_line(NS_CS, f, sci_name(sci_index(picked), &(char const *){ 0 })));
+}
 static int home_pick(int picked, cursor_t *c)
 {
     void (*behind)(void) = catalog_behind;
     bool home, typed = false;
-    if(picked >= SCI0 && picked < HROW0) home = sci_pick(picked);
+    if(picked >= SCI0 && picked < HROW0) home = sci_pick_typed(picked);
     else if(picked >= NOTE0 && picked < NOTE0 + NNOTES) {       /* V200SUBJSEARCH: its page, from that line on */
         note_hit_t const h = notes[picked - NOTE0];
         home = OF_NOTES(&h) ? h.id < 0 ? notes_run(h.src - NS_TOPIC) : notes_open(h.src - NS_TOPIC, h.id, h.line) : h.src == NS_SHEETS ? learn_open_at(h.id, h.line) : h.src == NS_CS ? cs_open_at(cs_facts_first() + h.id, h.line) : sci_open_at(h.id, h.line);
@@ -5296,7 +5316,7 @@ again:
             }
             if(search_ahead()) { fresh = true; continue; }
             if(*q) n = begin_rows(q, found, n, home ? BG_HOME : BG_CALC);
-            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home) n = own_first_row(qs, found, gcse_named(q, found, n, false)); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); n = sci_named_first(q, found, n); } }
+            if(os_extras && *q && !catalog_fields) { n = others_apart(q, found, n); if(!others_on) n = named_first(q, found, opens_first(qs, found, subject_first(q, found, n)), home); if(!others_on) n = pride_rows(q, found, n); if(home) tools_first(q, qs, found, n); if(home) n = own_first_row(qs, found, gcse_named(q, found, n, false)); if(home && !others_on && !scope) { n = show_rows(q, found, n); n = practise_row(q, found, n); n = sci_named_first(q, found, n); } if(home) n = physics_first(qs, found, n); }
             else nother = 0;
             if(home && nq > 1 && !others_on) {   /* V200SUBJSEARCH (two letters: LN, pH; the subjects' own pages from three) */
                 if(search_ahead()) { fresh = true; continue; }
@@ -5836,6 +5856,28 @@ static int discrete_rows(char const *raw, int n)
 }
 /* the types that have every word of q; over HOME, then what HOME's search lists for it (V110MATHS1: a question's words
    that name no type, "arithmetic sequence", "show that", said No Match here); then the types that miss a word */
+/* V300WORTHFIX1: Question, no type of maths having all the words and only a command or a HOME row at the top: the ticked subjects' tools that have them all go
+   first (WIRE MASS LENGTH: Stationary Waves, not vmag()) */
+static int ticked_first(char const *raw, uint16_t *found, int n)
+{
+    if(!n || (found[0] >= CAT_ITEMS && (found[0] < HROW0 || found[0] >= SOLVE0)))
+        return physics_first(raw, found, n);     /* (a form or a type leads already) */
+    int const whole = fill_whole, part = fill_part;
+    fill_whole = 1;                         /* (every word) */
+    fill_part = -1;                         /* (appended) */
+    int m = home_sci(raw, found, n, false, false);
+    fill_whole = whole;
+    fill_part = part;
+    for(int i = n, at = 0; i < m; i++) {      /* each new row up to its place; its older self further down goes */
+        uint16_t const it = found[i];
+        int j = at;
+        while(j < i && found[j] != it) j++;
+        memmove(found + at + 1, found + at, (size_t)(j - at) * sizeof *found);
+        found[at++] = it;
+        if(j < i) { memmove(found + i, found + i + 1, (size_t)(m - i - 1) * sizeof *found); m--; i--; }
+    }
+    return physics_first(raw, found, m);
+}
 static int solve_fill(char const *q)
 {
     uint16_t t1[2 * XS_N];
@@ -5880,7 +5922,7 @@ static int solve_fill(char const *q)
         for(int j = 0; j < n; j++) dup |= found[j] == found[i];
         if(!dup) found[k++] = found[i];
     }
-    return k;
+    return whole ? k : ticked_first(raw, found, k);
 }
 int catalog_solve_pick(void (*behind)(void), int last)
 {

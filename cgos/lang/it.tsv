@@ -25878,3 +25878,11 @@ Subtract: %dd=⑥0	Sottrai: %dd=⑥0
 First term a doesn't fit\nthe two terms	Il primo termine a non va\ncon i due termini
 Difference d doesn't fit\nthe two terms	La ragione d non va\ncon i due termini
 Sum Sₙ doesn't fit\nthe two terms	La somma Sₙ non va\ncon i due termini
+The charge is in %s. Is it in C?	La carica è in %s. È in C?
+LEFT on its row changes the unit	LEFT sulla riga cambia l'unità
+Mean emf over a whole turn	FEM media su un giro
+Primary rms voltage	Tensione efficace primaria
+Secondary rms voltage	Tensione eff. secondaria
+Primary rms current	Corrente efficace primaria
+Secondary rms current	Corrente eff. secondaria
+Check the mass: over 100 kg. Grams? 410 g is 0.41	Controlla la massa: oltre 100 kg. Grammi? 410 g è 0.41

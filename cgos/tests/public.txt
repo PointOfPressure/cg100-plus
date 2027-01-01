@@ -343,6 +343,7 @@ v210workingtest 47 0 2
 v210worksweep 675 0 13
 v210workviewtest 60 16 7 image
 v210wrongtest 194 0 8
+v300worthfix1test 45 0 10
 vartest 122 31 31 image
 wa1test 614 0 59
 wk1test 39 0 1
