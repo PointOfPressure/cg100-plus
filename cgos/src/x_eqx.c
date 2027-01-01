@@ -5609,10 +5609,7 @@ static bool run_form1(int w)
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
         if(k == K_BACK || k == K_PREVTAB) return false;
         if(k == K_SETTINGS) { settings_menu(draw_setup); continue; }
-        if(k == K_FORMAT && which == X_SOLVE && view() && vf.note && !field_starts(k)) {
-            if(notes_lead(true, xq_solve_name(solve_t), &topic_due)) { topic_wanted = true; return false; }
-            continue;
-        }
+        if(k == K_FORMAT && which == X_SOLVE && view() && !field_starts(k) && notes_lead(true, xq_solve_name(solve_t), &topic_due)) { topic_wanted = true; return false; }
         if(k != K_UP && k != K_DOWN && k != K_NEXTTAB) { undo_grid_save(&f_undo); undo_due = true; }
         if(k == K_TOOLS) {
             popitem_t it[5] = { { "Input Descriptions", NULL, 0 } };

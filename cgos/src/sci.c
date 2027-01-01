@@ -2195,9 +2195,9 @@ static bool run_form(sci_form_t const *f, int id)       /* id: its number in the
         if(k == K_HOME) { home = true; break; }
         if(k == K_SHIFT || k == K_ALPHA) { keypad_type(&(cursor_t){ NULL, 0 }, k); continue; }
         int const here = on_more || it[line].t == I_EXEC || it[line].t == I_ACC || (it[line].t == I_FIELD && F->f[it[line].i].opts) ? K_CATALOG : -1;    /* (no value is typed there) */
-        if(k == K_FORMAT && swf.note && !field_starts(k)) {
-            note_hit_t topic;
-            if(notes_lead(false, F->name, &topic) && topic_here(&topic)) { home = true; break; }
+        note_hit_t topic;
+        if(k == K_FORMAT && !field_starts(k) && notes_lead(false, F->name, &topic)) {      /* its note page (looked up at the key: every form would load the notes) */
+            if(topic_here(&topic)) { home = true; break; }
             items();
             continue;
         }

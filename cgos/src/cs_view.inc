@@ -190,7 +190,6 @@ static bool cv_open(void)
     if(!(cv = calloc(1, sizeof *cv))) return false;
     cvf.look = &cv->look;
     cvf.title = T->title;
-    cvf.note = notes_lead(false, T->name, &(note_hit_t){ 0 });
     cvf.nf = T->nf - has_prog();
     static expr_t *none[CS_NF];                 /* (nothing is an expression here) */
     cvf.v = none;

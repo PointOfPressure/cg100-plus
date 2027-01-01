@@ -63,7 +63,7 @@ check('mass and length of the string under mass per unit length', names[at + 1:a
 got, work, err = form('Stationary Waves', 'Length=0.80; Mass of the string=3.2 g; Its whole length=2.0; Tension=40')
 check('string mass and length give the frequency', 'Frequency' in got, (got, err))
 
-# 10: one key from a tool to its note page, said beside the title
+# 10: one key (FORMAT) from a tool to its note page
 import contextlib, io, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
 import notes
@@ -74,15 +74,15 @@ N = dict(SIM_NOTES=NOTES, SIM_SUBJ='maths=aqa,further,physics,computing')
 def tool(name, query, page):
     at = words(query) + ['EXE']
     log = sim(at, **N)
-    check(name + ': the key is said on the form', '[FORMAT]: Notes' in log, log[-700:])
+    check(name + ': nothing is added to the form', '[FORMAT]' not in log and page not in log, log[-700:])
     log = sim(at + ['FORMAT'], **N)
     check(name + ': one key opens its note', page in log, log[-700:])
     log = sim(at + ['FORMAT', 'BACK'], **N)
-    check(name + ': BACK is the form', log.rstrip().count('[FORMAT]: Notes') > 1, log[-700:])
-    log = sim(at, **dict(N, SIM_NOTES='/nowhere'))
-    check(name + ': nothing said without notes', '[FORMAT]' not in log, log[-700:])
-tool('a science form', 'impulse', 'MB3 Impulse')
-tool('a maths form', 'discriminant', 'Discriminant')
+    check(name + ': BACK is the form', log.split('KEY ')[-1].count(page) == 0, log[-700:])
+    log = sim(at + ['FORMAT'], **dict(N, SIM_NOTES='/nowhere'))
+    check(name + ': without notes the key does nothing', page not in log.split('KEY ')[-1] and log.startswith('EXIT') is False, log[-700:])
+tool('a science form', 'impulse', 'MB3 Impulse')     # (looked up at the key, not when the form opens: that loads the notes)
+tool('a maths form', 'discriminant', 'B3 Quadratics')
 
 # 8: a page of facts found by what was typed opens at the line, not at its top
 def screen(keys, **env):

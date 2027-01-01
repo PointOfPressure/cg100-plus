@@ -19,8 +19,7 @@ All 13 items of the job are done. Each was reproduced in the simulator first and
 8. A search result that is a page of facts opens at the line that has the words.
 9. Added, in our own words: electron capture needs the atom's orbital electrons; strain has no unit; the limits of closest approach;
    why assembly language is used; distributed processing, linked from functional programming to Big Data.
-10. A tool with a note page: FORMAT opens it, and the form says "[FORMAT]: Notes" beside its title (where the title leaves room).
-    ![key](../shots/v300worthfix1/form-notes-key.png)
+10. A tool with a note page: FORMAT opens it (OPTN's "Topic Notes" is there too). **Nothing on the form says so**: see below.
 
 ## Search
 11. A statistics command (InvChiCD) is never first for physics words. ![gamma](../shots/v300worthfix1/gamma-search.png)
@@ -31,12 +30,15 @@ All 13 items of the job are done. Each was reproduced in the simulator first and
     ![question](../shots/v300worthfix1/question.png)
     This runs in Question only, so HOME's search is no slower.
 
-## What it costs (please look)
-- A form that has a note page now draws the hint at every key: about **3 ms a key** more in the emulator (10.4 → 13.5 ms on a GCSE form).
-  Opening a Further Mechanics form also looks the note up: 376 → 421 ms to the last change. `v210perftest.txt` is moved to these numbers.
-- The other lines moved in that file are Notes keys: the same keys now show the section list or a page further up, so they draw other
-  screens. Scrolling a list in the dark themes takes about 76 ms (a text page there took 48).
-- Dropping the "[FORMAT]: Notes" words would take the 3 ms back, but then only OPTN says the note is there.
+## For you to decide: how a student learns of the FORMAT key
+I first wrote "[FORMAT]: Notes" beside the title. To know whether a tool has a note, each form then loaded the notes viewer as it
+opened: memory requests were refused after many screens (`v210perftest.py leak`, which main passes), forms opened up to 45 ms
+later and drew 3 ms slower at every key. I took the words off; the note is now looked up only when FORMAT is pressed. Words on the
+form at no cost would need a small table, built with the calculator program, of which tools have a note.
+
+## Cost
+- `v210perftest.txt`: 11 lines of Notes keys are moved. The same keys now show the section list or a page further up, so they draw
+  other screens. Scrolling a list in the dark themes takes about 76 ms (a text page there took 48).
 
 ## Tests changed, and why
 - `latetest.py`, `v210notesemutest.py`: one PGDOWN more, past the section list.

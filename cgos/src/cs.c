@@ -973,10 +973,10 @@ static bool run_form(void)
         list_rows();
         int i = rows[line];
         if(k == K_BACK) break;
-        if(k == K_FORMAT && cvf.note && mod != MOD_ALPHA && mod != MOD_ALOCK) {
-            note_hit_t topic;
+        note_hit_t topic;
+        if(k == K_FORMAT && mod != MOD_ALPHA && mod != MOD_ALOCK && notes_lead(false, T->name, &topic)) {      /* its note page */
             if(locked) cs_lock(locked = false);
-            if(notes_lead(false, T->name, &topic) && topic_here(&topic)) { home = true; break; }
+            if(topic_here(&topic)) { home = true; break; }
             continue;
         }
         if(k == K_TOOLS) { if(locked) cs_lock(locked = false); if(form_tools()) { home = true; break; } continue; }
