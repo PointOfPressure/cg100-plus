@@ -355,6 +355,20 @@ func main() {
 				p += 4 + uint32(n)
 			}
 			fmt.Println("heap free", free, "largest", most, "blocks", blocks+1)
+		case "heaplog":
+			// V300HEAP: MALLOC:END:FREE:REALLOC:END:LEAST, gint's three functions and where the two that give something return (tests/heapmap.py
+			// finds them): every request and every free, "HM ms heap size address | who called", "HF ms heap address", "HR ms heap
+			// was size address"; and one of LEAST bytes and more that gets nothing: the heap's blocks as they lie then, "HB address size used" each
+			p := [6]uint32{}
+			for i, x := range strings.SplitN(v, ":", 6) {
+				n, _ := strconv.ParseUint(x, 16, 32)
+				p[i] = uint32(n)
+			}
+			f := func(e *cg50emu.Emulator) { heaplog(e, p) }
+			pend = append(pend, f)
+			if e != nil {
+				f(e)
+			}
 		case "seq":
 			// a panel every N ms for M slices, written when the frame changes
 			ns, ms, _ := strings.Cut(v, ":")
@@ -845,6 +859,63 @@ func main() {
 	for _, a := range order {
 		fmt.Printf("hits %08x %d\n", a, *counts[a])
 	}
+}
+
+// V300HEAP: heaplog='s breakpoints (none stops: they only write)
+func heaplog(e *cg50emu.Emulator, p [6]uint32) {
+	word := func(a uint32) uint32 {
+		b := make([]byte, 4)
+		if _, err := e.ReadMemoryLocked(a, b); err != nil {
+			return 0
+		}
+		return uint32(b[0])<<24 | uint32(b[1])<<16 | uint32(b[2])<<8 | uint32(b[3])
+	}
+	// the return addresses on the stack: words that lie behind a jsr or a bsr
+	who := func(r *cg50emu.Regs) string {
+		s := fmt.Sprintf(" %x", r.PR)
+		for a, n := r.R[15], 0; a < r.R[15]+1024 && n < 12; a += 4 {
+			w := word(a)
+			if w&1 != 0 || w < 0x1000 || w >= 0x08000000 {
+				continue
+			}
+			op := word((w - 4) &^ 3)
+			if w&2 == 0 {
+				op >>= 16
+			}
+			if op &= 0xFFFF; op&0xF0FF == 0x400B || op&0xF000 == 0xB000 || op&0xF0FF == 0x0003 {
+				s += fmt.Sprintf(" %x", w)
+				n++
+			}
+		}
+		return s
+	}
+	at := func(a uint32, f func(r *cg50emu.Regs)) {
+		e.SetBreakpointCondition(e.AddBreakpoint(a), func(r *cg50emu.Regs) bool { f(r); return false })
+	}
+	var size, heap, was, want, rheap uint32
+	var from string
+	at(p[0], func(r *cg50emu.Regs) { size, heap, from = r.R[4], r.R[5], who(r) })
+	at(p[1], func(r *cg50emu.Regs) {
+		fmt.Printf("HM %.1f %x %d %x |%s\n", ms(), heap, size, r.R[0], from)
+		if r.R[0] != 0 || size < p[5] {
+			return
+		}
+		b := heap + 68
+		if word(heap+64) != 0 {
+			b += 28
+		}
+		for n := 0; n < 4000; n++ {
+			h := word(b)
+			fmt.Printf("HB %x %d %d\n", b+4, h&0xFFFFFF, h>>25&1)
+			if h>>26&1 != 0 {
+				break
+			}
+			b += 4 + h&0xFFFFFF
+		}
+	})
+	at(p[2], func(r *cg50emu.Regs) { fmt.Printf("HF %.1f %x %x\n", ms(), r.R[5], r.R[4]) })
+	at(p[3], func(r *cg50emu.Regs) { was, want, rheap = r.R[4], r.R[5], r.R[6] })
+	at(p[4], func(r *cg50emu.Regs) { fmt.Printf("HR %.1f %x %x %d %x\n", ms(), rheap, was, want, r.R[0]) })
 }
 
 func addBP(e *cg50emu.Emulator, a uint32, n *int) {
