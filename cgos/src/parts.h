@@ -69,6 +69,7 @@ bool giac_file_there(void);                             /* giac's file (giac_run
 /* V200REAL: for memroom.c (a malloc that would fail does the same by itself) and for the error log */
 bool parts_close_one(void);                             /* the one used least recently that nothing runs in; false: there is none */
 bool parts_close_idle(bool all);                         /* V210ANIMMEM: ... but nothing that the screen or a script keeps; all: also what the last few keys used */
+void *parts_far_up(uint32_t size, uint32_t above);      /* V300HEAP: so much at the heap's far end, idle parts there closed for it, but only above that address; NULL: no */
 bool parts_make_hole(uint32_t size, bool all);                     /* V210PERF: the fewest of them, so that so much is free in one piece; false: it can't be */
 void parts_key(void);                                    /* V210ANIMMEM: a key (keywait.c) */
 uint32_t parts_keys(void);                               /* how many so far */

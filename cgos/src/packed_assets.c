@@ -2,6 +2,7 @@
 #include <gint/display.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include "inflate.h"
 
 int cg_lz_unpack(uint8_t const *s, int slen, uint8_t *dst, int dmax);
@@ -412,6 +413,24 @@ static int unpack_range(int k0, int k1)
         img->flags |= IMAGE_FLAGS_DATA_ALLOC;
     }
     return ok;
+}
+/* V300HEAP: the ones unpacked later lie wherever there was room then, and never go. Every drawing reads img->data anew, so they can move further up the
+   heap when a large piece is wanted (parts.c, tidy). up: a block above that address, or NULL. false: none moved */
+int mem_is_big(void const *p);      /* memroom.c */
+_Bool assets_up(void *(*up)(uint32_t size, int keep, uint32_t above), int keep)
+{
+    _Bool any = 0;
+    for(int k = NPACKED - NLAZY - NONE; k < NPACKED; k++) {
+        bopti_image_t *img = packed[k].img;
+        uint32_t const size = (uint32_t)(img->stride * img->height);
+        void *const was = img->data, *to = was && mem_is_big(was) ? up(size, keep, (uint32_t)(uintptr_t)was) : NULL;
+        if(!to) continue;
+        memcpy(to, was, size);
+        img->data = to;
+        free(was);
+        any = 1;
+    }
+    return any;
 }
 /* every image but the lazy ones (at start) */
 int assets_unpack(void) { return unpack_range(0, NPACKED - NLAZY - NONE - NREST); }

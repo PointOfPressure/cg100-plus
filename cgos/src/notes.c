@@ -9,6 +9,7 @@
 #include "os.h"
 #include "osfont.h"
 #include "parts.h"
+#include "memroom.h"
 #include "database.h"
 #include "unlz.h"
 #include "vars.h"
@@ -62,11 +63,11 @@ static bool load(int s)
     if(zn <= 0 || zn > MOST || n < 200 || n > MOST || nb <= 0 || nb > 255) return false;
     /* (behind the head a sum for each block, then the index) */
     int const zr = (zn + 3) & ~3;           /* (as it lies in the file) */
-    uint8_t *z = part_malloc((size_t)(4 * nb + zr)), *b = part_malloc((size_t)n + 4);
+    uint8_t *z = part_malloc((size_t)(4 * nb + zr)), *b = mem_goes((size_t)n + 4);
     x->b = b;
     x->size = n + 4;
     if(!z || !b || piece(s, AT + HEAD, z, 4 * nb + zr) != 4 * nb + zr || sum(z + 4 * nb, zr) != be32(h + AT + 12)) goto no;
-    if(!(x->sums = malloc((size_t)nb * 4))) goto no;
+    if(!(x->sums = mem_goes((size_t)nb * 4))) goto no;
     for(int i = 0; i < nb; i++) x->sums[i] = be32(z + 4 * i);
     if(unlz(b, z + nb * 4, zn) != n) goto no;
     x->nt = (int)be16(b); x->ns = (int)be16(b + 2); x->nlink = (int)be16(b + 4); x->nblk = b[6]; x->boards = b[7];

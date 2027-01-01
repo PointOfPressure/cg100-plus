@@ -39,7 +39,54 @@ static void *from(kmalloc_arena_t *a, size_t size)
     if(p) a->stats.live_blocks++;
     return p;
 }
-void *mem_plain(size_t size) { return from(big_, size); }
+void *mem_fit(size_t size) { return from(big_, size); }
+
+/* V300HEAP: what stays and what can go lie at the two ends of the big area. gint gives the smallest free block that is large enough, from its
+   beginning: the power-off's picture, taken in the first quiet moment, came to lie behind the four parts that were open by then, in the middle, and stayed
+   there; what a form keeps for its next opening came between the parts. Two or three such blocks, and no megabyte was left for a script of the
+   three there were; which, a few KB in the add-in's size decided (docs/reports/REPORT-v300heap.md). So
+     - what can be closed or is given back before anything else (a part, the notes' indexes and texts, a script's megabyte, giac) is taken from the lowest
+       free block that is large enough, from its beginning: mem_low
+     - everything else, for nobody knows how long it stays, from the highest one, at its end: malloc, mem_plain
+   gint's free blocks (kmalloc/arena_gint.c): 16 lists by size, the last two from 64 and from 256 bytes on; a free block's last word is the next one's
+   address, and a block's first word its bytes (mem_area, below) */
+static uint32_t *head_of(uint32_t at) { return (uint32_t *)(uintptr_t)at; }
+static uint32_t bytes_of(uint32_t at) { return *head_of(at) & 0xFFFFFFu; }
+static uint32_t free_at(uint32_t size, bool low)        /* the lowest or the highest free block of so many bytes, 0: none */
+{
+    uint32_t const *const lists = big_->data;
+    uint32_t best = 0;
+    for(int c = size < 256 ? 14 : 15; c < 16; c++)
+        for(uint32_t b = lists[c]; b; b = head_of(b + bytes_of(b))[0] & ~3u)
+            if(bytes_of(b) >= size && (!best || (low ? b < best : b > best))) best = b;
+    return best;
+}
+/* that free block, all of it. (gint takes one of exactly these bytes: where there are more of them, the others are held meanwhile) */
+static void *take(uint32_t at)
+{
+    void *held[8], *p = NULL;
+    int n = 0;
+    while(n < 8 && (p = heap_malloc(bytes_of(at), big_->data)) && (uint32_t)(uintptr_t)p != at + 4) { held[n++] = p; p = NULL; }
+    while(n) heap_free(held[--n], big_->data);
+    return p;
+}
+static void *place(size_t want, bool low)
+{
+    uint32_t const size = want < 64 ? 64 : ((uint32_t)want + 3) & ~3u, at = want < 0x1000000u ? free_at(size, low) : 0;
+    if(!at) return want < 64 ? heap_malloc(want, big_->data) : NULL;
+    uint32_t const all = bytes_of(at);
+    void *p = take(at);
+    if(!p || all - size < 4 + 8) return p ? p : heap_malloc(want, big_->data);
+    if(low) return heap_realloc(p, size, big_->data);
+    /* (its beginning is kept, the end given back and taken: its end is a free block of exactly these bytes) */
+    heap_realloc(p, all - size - 4, big_->data);
+    void *const end = take(at + all - size);        /* (given back last, so it is the first that gint looks at) */
+    heap_free(p, big_->data);
+    return end ? end : heap_malloc(want, big_->data);
+}
+static void *counted(void *p) { if(p) big_->stats.live_blocks++; return p; }
+void *mem_plain(size_t size) { return big_ && size ? counted(place(size, false)) : NULL; }
+void *mem_low(size_t size) { return big_ && size ? counted(place(size, true)) : NULL; }
 
 static void *elsewhere(size_t size)
 {
@@ -58,17 +105,28 @@ static bool can_help(size_t size)
     return quiet_place() && mem_big(&a) && (a.free >= size || a.free + parts_idle(size - a.free) >= size);
 }
 
+static bool low_;
 static void *room_malloc(size_t size, void *data)
 {
+    (void)data;                         /* (the big area's) */
+    bool const low = low_;
     if(mem_stress && quiet_place()) while(parts_close_one()) { }
-    void *p = heap_malloc(size, data);
+    void *p = place(size, low);
     if(p) return p;
     p = elsewhere(size);
     if(!p && can_help(size)) {
-        if(size >= 32 * 1024 && parts_make_hole(size + 8, true)) p = heap_malloc(size, data);
-        while(!p && parts_close_one()) p = heap_malloc(size, data);
+        if(size >= 32 * 1024 && parts_make_hole(size + 8, true)) p = place(size, low);
+        while(!p && parts_close_one()) p = place(size, low);
     }
     if(!p) refused = size;
+    return p;
+}
+/* what can be given back at any time, but must be had */
+void *mem_goes(size_t size)
+{
+    low_ = true;
+    void *p = kmalloc(size, big_ ? "_ld1" : NULL);
+    low_ = false;
     return p;
 }
 
@@ -90,7 +148,18 @@ static bool running;
 void *mem_keep(size_t size)
 {
     void *p = running ? from(first_, size) : NULL;
-    return p ? p : malloc(size);
+    return p ? p : running ? mem_stays(size) : malloc(size);
+}
+int mem_is_big(void const *p) { return big_ && (uint32_t)(uintptr_t)p > (uint32_t)(uintptr_t)big_->start && (uint32_t)(uintptr_t)p < (uint32_t)(uintptr_t)big_->end; }
+/* V300HEAP: ... or at the end of the big area. With parts open up to there it came to lie below them, and stayed in the middle when they had gone: 18 KB
+   of a form's pictures, and a script had 928 KB of its megabyte. So idle parts up there are closed for it, as for a part's variables (parts.c) */
+void *mem_stays(size_t size)
+{
+    void *p = big_ ? kmalloc(size, "_ld1") : NULL;
+    if(!p) return malloc(size);
+    void *up = running && quiet_place() ? parts_far_up(size, (uint32_t)(uintptr_t)p + size) : NULL;
+    if(up) kfree(p);
+    return up ? up : p;
 }
 void mem_running(void) { running = true; }
 static void *first_malloc(size_t size, void *data)
@@ -106,9 +175,12 @@ static void *first_malloc(size_t size, void *data)
    which is lost until CG100+ ends (and it reads past the old one's end). So it is done here, for every area */
 static void *room_realloc(void *was, size_t size, void *data)
 {
-    void *p = heap_realloc(was, size, data);
+    uint32_t const at = (uint32_t)(uintptr_t)was - 4, had = bytes_of(at),
+        v = *head_of(at) & 1u << 26 ? 1u << 25 : *head_of(at + 4 + had);        /* the block behind it */   /* (its bytes: the word before it, as in mem_area) */
+    /* (V300HEAP: in the big area only where it lies: gint would take its next place anywhere) */
+    bool const here = !big_ || data != big_->data || size <= had || (!(v & 1u << 25) && (v & 0xFFFFFFu) + 4 >= ((size + 3) & ~3u) - had);
+    void *p = here ? heap_realloc(was, size, data) : NULL;
     if(p || !(p = kmalloc(size, NULL))) return p;
-    uint32_t had = ((uint32_t const *)was)[-1] & 0xFFFFFFu;     /* (its bytes: the word before it, as in mem_area) */
     memcpy(p, was, had < size ? had : size);
     kfree(was);
     return p;
@@ -177,8 +249,12 @@ int mem_blocks(mem_block_t *b, int most) { (void)b; (void)most; return 0; }
 void mem_start(void) { }
 void mem_running(void) { }
 void *mem_plain(size_t size) { return malloc(size); }
+void *mem_low(size_t size) { return malloc(size); }
+void *mem_fit(size_t size) { return malloc(size); }
+void *mem_goes(size_t size) { return malloc(size); }
 void *mem_idle(size_t size, bool all) { (void)all; return malloc(size); }
 void *mem_keep(size_t size) { return malloc(size); }
+void *mem_stays(size_t size) { return malloc(size); }
 uint32_t mem_refused(void) { return 0; }
 bool mem_area(int i, mem_area_t *out) { (void)i; (void)out; return false; }
 #endif

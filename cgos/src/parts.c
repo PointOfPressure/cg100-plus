@@ -144,7 +144,7 @@ char *part_texts(part_keep_t const *k, int *len)
 char *part_texts(part_kept_t const *k, int *len)
 {
     uint8_t const *z = k->raw;              /* (coldlink.py: how many packed bytes, the bytes) */
-    char *o = part_malloc((size_t)k->n + 1);
+    char *o = mem_goes((size_t)k->n + 1);
     *len = o && zinflate_packed((uint8_t *)o, k->n, z + 4, z[0] << 24 | z[1] << 16 | z[2] << 8 | z[3]) == k->n ? k->n : 0;
     return o;
 }
@@ -238,7 +238,7 @@ static bool scatter(int i)
         uint32_t most = mem_smallest(LEAST), want = left * PAGE + CG_PLACE - 1;
         if(!most) break;
         if(want > most) want = most & ~3u;
-        uint8_t *raw = kmalloc(want, "_ld1");
+        uint8_t *raw = mem_fit(want);
         if(!raw) break;
         more[k] = raw;
         uint8_t *mem;
@@ -355,16 +355,7 @@ static bool make_hole(uint32_t size, int keep, uint32_t notes)     /* notes: not
     return true;
 }
 
-/* size bytes at the far end of the largest free block, not at its beginning as malloc gives them (what lies before is taken for a moment). NULL: no room there */
-static void *at_end(uint32_t size)
-{
-    mem_area_t a;
-    if(!mem_big(&a) || a.largest < size + 1024) return NULL;
-    void *before = mem_plain(a.largest - size - 64), *p = before ? mem_plain(size) : NULL;
-    kfree(before);
-    return p;
-}
-/* The same, as far up as the heap has room, but above that address; what is only open up there is closed for it. NULL: there is none */
+/* size bytes as far up as the heap has room, but above that address; what is only open up there is closed for it. NULL: there is none */
 static void *far_up(uint32_t size, int keep, uint32_t above)
 {
     mem_block_t b[MOST];
@@ -374,23 +365,15 @@ static void *far_up(uint32_t size, int keep, uint32_t above)
         uint32_t all = 0;
         for(int j = i; j >= 0 && who[j] != STAYS && from < 0; j--) {
             all += (b[j].len & ~3u) + 4;
-            if(all >= size + 1024 + 4) { from = j; to = i; }
+            if(all >= size + 4) { from = j; to = i; }
         }
     }
     if(from < 0) return NULL;
-    uint32_t const at = b[from].at, end = b[to].at + (b[to].len & ~3u);
     close_run(who, from, to);
-    /* (the larger free blocks are held for a moment, until that one is the largest) */
-    void *held[16], *p = NULL;
-    int n = 0;
-    mem_area_t a;
-    while(n < 16 && mem_big(&a) && a.largest >= size + 1024 && (held[n] = mem_plain(a.largest))) {
-        uint32_t const h = (uint32_t)(uintptr_t)held[n];
-        if(h < end && h + a.largest > at) { kfree(held[n]); p = at_end(size); break; }
-        n++;
-    }
-    while(n) kfree(held[--n]);
-    return p;
+    void *p = mem_plain(size);              /* (V300HEAP: the highest there is) */
+    if(p && (uint32_t)(uintptr_t)p > above) return p;
+    kfree(p);
+    return NULL;
 }
 
 static uint32_t vars_size(int i) { return ((uint32_t)(part_list[i].vars_end - part_list[i].vars) + PAGE - 1) & ~(uint32_t)(PAGE - 1); }
@@ -414,17 +397,19 @@ static bool vars_into(int i, uint8_t *raw)
     open_[i].vars = raw;
     return true;
 }
-/* V210PERF: They never go, so they lie at the heap's end. But one taken while a large part was open there lies below it, and with most of 2.1 opened
-   once there was no megabyte for Python between them, with two free. Then they move up, one after the other from the last on. false: none did */
+/* V210PERF: They never go, so they lie at the heap's end. But one taken while there was no room up there lies below, in the way of Python's
+   megabyte. Then they move up, one after the other from the last on. false: none did.
+   V300HEAP: and with them the pictures an app unpacked at its first use (packed_assets.c), taken while the heap was full of parts something ran in */
+bool assets_up(void *(*up)(uint32_t size, int keep, uint32_t above), int keep);
 static bool tidy(int keep)
 {
-    bool any = false;
+    bool any = assets_up(far_up, keep);
     uint32_t last = ~0u;
     while(1) {
         int best = -1;
         #define AT_(i) ((uint32_t)(uintptr_t)open_[i].vars)
         for(int i = 0; i < PARTS_MAX && part_list[i].pack; i++) if(open_[i].vars && AT_(i) < last && (best < 0 || AT_(i) > AT_(best))) best = i;
-        if(best < 0) return any;
+        if(best < 0) return any | assets_up(far_up, keep);      /* (and into what those left) */
         last = AT_(best);
         #undef AT_
         uint8_t *raw = far_up(vars_size(best) + CG_PLACE - 1, keep, last);
@@ -433,16 +418,16 @@ static bool tidy(int keep)
 }
 static void *room_or_none(uint32_t size, int keep)
 {
-    void *p = mem_plain(size);
-    if(!p && (make_hole(size + 8, keep, 0) || (tidy(keep) && make_hole(size + 8, keep, 0)))) p = mem_plain(size);
-    while(!p && shut_one(keep)) p = mem_plain(size);
-    if(!p && tidy(keep)) p = mem_plain(size);   /* (there is room for them to move to now) */
+    void *p = mem_low(size);
+    if(!p && (make_hole(size + 8, keep, 0) || (tidy(keep) && make_hole(size + 8, keep, 0)))) p = mem_low(size);
+    while(!p && shut_one(keep)) p = mem_low(size);
+    if(!p && tidy(keep)) p = mem_low(size);   /* (there is room for them to move to now) */
     return p;
 }
 static void *room(uint32_t size, int keep)
 {
     void *p = room_or_none(size, keep);
-    return p ? p : kmalloc(size, "_ld1");       /* (which notes that there is none) */
+    return p ? p : mem_goes(size);              /* (which notes that there is none) */
 }
 bool parts_close_one(void) { return shut_one(-1); }
 bool parts_close_idle(bool all)
@@ -459,6 +444,7 @@ bool parts_make_hole(uint32_t size, bool all)
     lately = false;
     return did;
 }
+void *parts_far_up(uint32_t size, uint32_t above) { return far_up(size, -1, above); }
 /* (a part that is open is not opened again, so its turn stood still: the letters of every text looked like the part unused for the longest time) */
 void part_touch_(late_t const *p)
 {
@@ -522,12 +508,12 @@ void *parts_room_(late_t const *with, uint32_t size, char **mine, uint32_t n)
     int i = 0;
     while(i < PARTS_MAX && part_list[i].pack && part_list[i].pack != with) i++;
     bool const there = i < PARTS_MAX && part_list[i].pack && open_[i].raw;
-    void *p = there ? mem_plain(size) : NULL;
-    if(!p && there && make_hole(size + 8, i, 0)) p = mem_plain(size);
-    if(!p && text_up(mine, n, there ? i : -1) && there && make_hole(size + 8, i, 0)) p = mem_plain(size);
+    void *p = there ? mem_low(size) : NULL;
+    if(!p && there && make_hole(size + 8, i, 0)) p = mem_low(size);
+    if(!p && text_up(mine, n, there ? i : -1) && there && make_hole(size + 8, i, 0)) p = mem_low(size);
     if(!p) p = room_or_none(size, -1);
     /* (all is closed now, and the variables lie further up: the text can be the one thing left in the middle. V210ANIMMEM: 992 KB of the megabyte) */
-    if(!p && text_up(mine, n, -1)) p = mem_plain(size);
+    if(!p && text_up(mine, n, -1)) p = mem_low(size);
     return p ? p : room(size, -1);
 }
 
@@ -536,7 +522,7 @@ static bool vars(int i)
 {
     uint32_t const want = vars_size(i) + CG_PLACE - 1;
     if(open_[i].vars || !vars_size(i)) return true;
-    uint8_t *raw = at_end(want);
+    uint8_t *raw = mem_plain(want);
     if(!raw) raw = room(want, i);
     return raw && vars_into(i, raw);
 }
@@ -555,8 +541,7 @@ static int open_part(int i)
     if(vars(i)) while(1) {
         mem_area_t a;
         bool big = mem_big(&a);
-        /* (V210PERF: the largest from the end, two of which a form of Further Maths needs: what is free stays beside the notes' indexes) */
-        if((!big || a.largest >= most + CG_PLACE - 1) && ((most > 512 * 1024 && (raw = at_end(most + CG_PLACE - 1))) || (raw = kmalloc(most + CG_PLACE - 1, "_ld1")))) break;
+        if((!big || a.largest >= most + CG_PLACE - 1) && (raw = mem_goes(most + CG_PLACE - 1))) break;
         /* (one or two indexes are read again sooner than a large part is opened in pieces: 20 ms more) */
         if(big && make_hole(most + CG_PLACE + 8, i, 160 * 1024)) continue;
         if(big && a.free >= (pages_of(q) + 2) * PAGE && all <= pages_of(q) * PAGE && scatter(i)) { raw = open_[i].more[0]; in_pieces = true; break; }
@@ -821,6 +806,7 @@ void parts_make_room(uint32_t size) { (void)size; }
 void *parts_room_(late_t const *with, uint32_t size, char **mine, uint32_t n) { (void)with; (void)size; (void)mine; (void)n; return NULL; }
 bool parts_close_one(void) { return false; }
 bool parts_close_idle(bool all) { (void)all; return false; }
+void *parts_far_up(uint32_t size, uint32_t above) { (void)size; (void)above; return NULL; }
 bool parts_make_hole(uint32_t size, bool all) { (void)size; (void)all; return false; }
 void part_touch_(late_t const *p) { (void)p; }
 uint32_t parts_idle(uint32_t enough) { (void)enough; return 0; }
