@@ -14,8 +14,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-enum { SJ_MATHS, SJ_FURTHER, SJ_BIO, SJ_CHEM, SJ_PHYS, SJ_CS, SJ_GCSE, SJ_GBIO, SJ_GCHEM, SJ_GPHYS, NSJ };      /* (saved: SI_SUBJ + each; settings.h has room for NSJ_MAX) */
-enum { BD_AQA, BD_EDEXCEL, BD_OCR, BD_MEI, BD_ALL, NBD };                          /* (saved) BD_ALL: every board's topics */
+enum { SJ_MATHS, SJ_FURTHER, SJ_BIO, SJ_CHEM, SJ_PHYS, SJ_CS, SJ_GCSE, SJ_GBIO, SJ_GCHEM, SJ_GPHYS, SJ_APPSCI, NSJ };      /* (saved: SI_SUBJ + each; settings.h has room for NSJ_MAX) */
+enum { BD_AQA, BD_EDEXCEL, BD_OCR, BD_MEI, BD_ALL, BD_OCRCT_RESERVED, BD_BTEC, NBD };                          /* (saved) BD_ALL: every board's topics */
 /* A setting's value: 0 the file has none (carried over at the start), 1 not taken, 2 + board */
 #define SUBJ_NO 1
 #define SUBJ_ON(b) (2 + (b))

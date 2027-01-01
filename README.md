@@ -37,9 +37,9 @@ On HOME, press CATALOG, type what the question asks for, like stationary points,
 
 ### Choose your subjects
 
-A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science and GCSE Maths. Only the ones you tick are shown.
+A-level Maths, Further Maths, Biology, Chemistry, Physics, Computer Science, GCSE Maths and Level 3 Pearson BTEC Applied Science. Only the ones you tick are shown.
 
-A-level Maths and Further Maths have AQA, Edexcel, OCR and OCR MEI: each with its own formulae, its rounding and its order of topics. [OCR's page](docs/exam-boards/OCR-MATHS.md) says what is different there, what was checked and what is not there yet. The sciences and Computer Science are made for AQA.
+A-level Maths and Further Maths have AQA, Edexcel, OCR and OCR MEI: each with its own formulae, its rounding and its order of topics. [OCR's page](docs/exam-boards/OCR-MATHS.md) says what is different there, what was checked and what is not there yet. Biology, Chemistry, Physics and Computer Science are made for AQA; Applied Science has Pearson BTEC AAQ content.
 
 <p><img src="docs/img/subjects.png" width="792" alt="My Subjects, with a tick and an exam board for each subject"></p>
 
@@ -162,3 +162,5 @@ Copy those files to the top folder of the calculator in USB Flash mode. Add-ins 
 CG100+ (`cgos/`) is GPL-3.0-or-later. The add-in base (`lib/`) and the rest are LGPL-3.0-or-later. MicroPython is MIT, Inter, Michroma, Orbitron, Computer Modern and JetBrains Mono are OFL 1.1. Casio's screen artwork isn't covered by these, and its OS and fonts aren't included. The details are in [NOTICE.md](NOTICE.md).
 
 Not affiliated with or endorsed by Casio.
+
+Applied Science (Pearson BTEC AAQ Extended Certificate): see [the specification and coverage notes](docs/exam-boards/APPLIED-SCIENCE.md).

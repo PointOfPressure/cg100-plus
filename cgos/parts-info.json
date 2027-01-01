@@ -450,6 +450,21 @@
    "required": false,
    "needs": [],
    "language": "nl"
+  },
+  "CGNAPP.CGP": {
+   "version": "1",
+   "title": "Applied Science: notes",
+   "about": "Notes for Pearson Level 3 Alternative Academic Qualification BTEC National in Applied Science (Extended Certificate), qualification 610/3965/2",
+   "default": false,
+   "required": false,
+   "needs": [
+    "CGNOTES.CGP"
+   ],
+   "subject": "appliedscience",
+   "level": "Level 3",
+   "boards": [
+    "btec"
+   ]
   }
  }
 }

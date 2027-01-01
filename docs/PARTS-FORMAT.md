@@ -92,7 +92,7 @@ Damaged = wrong magic, size at 0x08 not the file's size, or a wrong CRC.
 - required: always sent, no tick.
 - default: ticked for someone who has not chosen yet and whose installer doesn't ask for subjects. The default loses nothing that 1.0.x has.
 - needs: file names that must be there too.
-- subject, level, boards: whose part it is (the table above); not there for a part that is no subject's. level: "A-level" or "GCSE".
+- subject, level, boards: whose part it is (the table above); not there for a part that is no subject's. level: "A-level", "GCSE" or "Level 3".
   Two parts may have the same subject.
 - A part that is still being made ("listed": false in cgos/parts-info.json; none now but CGPY194.CGP, which is for tests) is built beside the others and is not in this file: don't send it.
 - A file name, a subject or a board the installer doesn't know is not an error: show its title and about.
