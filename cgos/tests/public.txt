@@ -91,7 +91,7 @@ nov1fix3test 30 0 2
 nov2fix1test 35 1 1 image
 nov2fix2test 36 0 2
 nov2fix3test 81 0 3
-nov3fix1test 41 0 2
+nov3fix1test 45 0 2
 nov3fix2test 35 0 2
 nov3fix3test 92 0 2
 nov4fix1test 47 0 2

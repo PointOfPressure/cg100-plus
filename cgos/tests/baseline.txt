@@ -59,7 +59,7 @@ nov1fix3test 30 30
 nov2fix2test 36 36
 nov2fix3test 81 81
 nov2fix1test 36 36
-nov3fix1test 41 41
+nov3fix1test 45 45
 nov3fix2test 35 35
 nov3fix3test 92 92
 nov4fix1test 47 47

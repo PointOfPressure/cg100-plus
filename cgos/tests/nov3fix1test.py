@@ -30,9 +30,10 @@ def check(name, ok, info=''):
 def esc(s):
     return ''.join(c if ord(c) < 0x80 else '\\x%02x' % ord(c) for c in s)
 
-def run(keys, vanilla=False):
+def run(keys, vanilla=False, own=False):
     e = dict(os.environ, SIM_APP='os', SIM_TEXTLOG='1', SIM_MATHLOG='1', SIM_FIELDLOG='1', SIM_TEXTW='1')
     for k in ('SIM_VANILLA', 'SIM_RAD', 'SIM_DEG'): e.pop(k, None)
+    if own: e.pop('SIM_ROWS')       # the form's own rows
     if vanilla: e['SIM_VANILLA'] = '1'
     r = subprocess.run([SIM] + keys.split(), env=e, capture_output=True, timeout=120)
     return esc(with_work(r.stderr.decode('latin-1'), lambda more: subprocess.run([SIM] + keys.split() + more, env=e, capture_output=True, timeout=240).stderr.decode('latin-1'))), hashlib.md5(r.stdout).hexdigest()[:16]
@@ -99,8 +100,17 @@ RECHECK = [
 ]
 SIGN = (S('change of sign').replace('CATALOG ', 'CATALOG ') + 'EXE XTT SQUARE SHIFT LPAR XTT POW 3 RIGHT PLUS XTT MINUS 3 EXE 1 DOT 5 EXE 1 DOT 6 EXE EXE')
 
+# V300FIXES: two terms, each with its n: u3=11 and u8=26 give a=5, d=3 (Geometric had it; Arithmetic did not). The form's
+# own rows, not the engine's order: the other term is the first row under More
+TT = ARS + ' DOWN DOWN DOWN 3 EXE 1 1 EXE DOWN EXE '
+PAIR_LINES = [r'u\xe73=a+2d=11', r'u\xe78=a+7d=26', '5d=15', 'd=3', 'a=5']
+
 CASES = [
     # (name, keys, vanilla, [must show, in order], [must not show], [Working lines, in order])
+    ('two terms: a=5, d=3, by subtracting', TT + '8 EXE 2 6 EXE NEXTTAB', False, ['First term', '5', 'Common difference', '3'], ['ERROR'], PAIR_LINES),
+    ('two terms, the later one first: the same', ARS + ' DOWN DOWN DOWN 8 EXE 2 6 EXE DOWN EXE 3 EXE 1 1 EXE NEXTTAB', False, ['First term', '5'], ['ERROR'], PAIR_LINES),
+    ('two terms, the second one with no value: asked for', TT + '8 EXE NEXTTAB', False, ['Missing Value', 'Another term'], [], []),
+    ('two terms at the same n: said', TT + '3 EXE 2 6 EXE NEXTTAB', False, ['Range ERROR'], [], []),
     # Q6a
     ('Q6a today\'s keys (one n): never 6.333333333; 42 in Sum Sn, its n asked for', TODAY, False,
      ['nth term: n', '9', 'nth term', '3', 'Sum S' + SUBN, '42', 'Sum S' + SUBN + ': n'], ['6.333333333', '0.4166666667'], []),
@@ -170,7 +180,7 @@ CASES = [
 
 def one(c):
     name, keys, vanilla, want, nots, wk = c
-    log, _ = run(keys, vanilla)
+    log, _ = run(keys, vanilla, name.startswith('two terms'))
     return c, log
 
 with ThreadPoolExecutor(max_workers=8) as ex:
