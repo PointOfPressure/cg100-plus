@@ -5828,6 +5828,26 @@ static int discrete_rows(char const *raw, int n)
 }
 /* the types that have every word of q; over HOME, then what HOME's search lists for it (V110MATHS1: a question's words
    that name no type, "arithmetic sequence", "show that", said No Match here); then the types that miss a word */
+/* V300WORTHFIX1: Question, no type of maths having all the words: the ticked subjects' tools that have them all go first (WIRE MASS LENGTH:
+   Stationary Waves, not vmag()) */
+static int ticked_first(char const *raw, uint16_t *found, int n)
+{
+    int const whole = fill_whole, part = fill_part;
+    fill_whole = 1;                         /* (every word) */
+    fill_part = -1;                         /* (appended) */
+    int m = home_sci(raw, found, n, false, false);
+    fill_whole = whole;
+    fill_part = part;
+    for(int i = n, at = 0; i < m; i++) {      /* each new row up to its place; its older self further down goes */
+        uint16_t const it = found[i];
+        int j = at;
+        while(j < i && found[j] != it) j++;
+        memmove(found + at + 1, found + at, (size_t)(j - at) * sizeof *found);
+        found[at++] = it;
+        if(j < i) { memmove(found + i, found + i + 1, (size_t)(m - i - 1) * sizeof *found); m--; i--; }
+    }
+    return physics_first(raw, found, m);
+}
 static int solve_fill(char const *q)
 {
     uint16_t t1[2 * XS_N];
@@ -5872,7 +5892,7 @@ static int solve_fill(char const *q)
         for(int j = 0; j < n; j++) dup |= found[j] == found[i];
         if(!dup) found[k++] = found[i];
     }
-    return k;
+    return whole ? k : ticked_first(raw, found, k);
 }
 int catalog_solve_pick(void (*behind)(void), int last)
 {

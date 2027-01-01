@@ -146,5 +146,16 @@ check('file size: the file tool and the bitmap note, no sound sampling first', b
 s = rows(words('file size'), **dict(H, SIM_SUBJ='physics'))
 check('file size with Physics alone still has sampling', 'Digital Sampling' in s, s)
 
+# 13: Question looks in the ticked subjects too
+Q = lambda w: ['0'] + words(w)[2:]
+s = rows(Q('wire mass length'), **H)
+check('Question: wire mass length is the string, not vmag()', before(s, 'Stationary Waves', 'vmag'), s)
+s = rows(Q('wire mass length'), **dict(H, SIM_SUBJ='maths=aqa'))
+check('Question: maths alone has no physics rows', 'Physics' not in s, s)
+s = rows(Q('kinetic energy'), **H)
+check('Question: a maths type with every word stays first', before(s, 'Work and Energy', 'Physics'), s)
+s = rows(Q('file size'), **H)
+check('Question: file size is Computer Science', 'File Size' in s and 'Digital Sampling' not in s, s)
+
 print('passed %d of %d' % (passed, total))
 sys.exit(passed != total)
