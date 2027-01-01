@@ -37,8 +37,14 @@ later and drew 3 ms slower at every key. I took the words off; the note is now l
 form at no cost would need a small table, built with the calculator program, of which tools have a note.
 
 ## Cost
-- `v210perftest.txt`: 11 lines of Notes keys are moved. The same keys now show the section list or a page further up, so they draw
+- `v210perftest.txt`: the lines of Notes keys that moved are recorded again. The same keys now show the section list or a page further up, so they draw
   other screens. Scrolling a list in the dark themes takes about 76 ms (a text page there took 48).
+
+## One check is left short: look before merging
+`v210animmemtest.py` is 348 of 349 (main: 349 of 349). In its light-theme walk, one request for 132,516 bytes gets nothing while a
+Further Mechanics form is opened. Every check on that screen itself passes (frame kept, power-off drawn, same picture back, arrows
+glide). It is not the FORMAT lookup or the section list (each taken out alone, same result), and it did not happen while the forms
+drew the "Notes" words, so it looks like where things happen to lie in memory. I did not find what asks for it.
 
 ## Tests changed, and why
 - `latetest.py`, `v210notesemutest.py`: one PGDOWN more, past the section list.

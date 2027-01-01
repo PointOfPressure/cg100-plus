@@ -23,7 +23,7 @@ key | still | Notes, a drawing | 4 PGDOWN = 14.5 14.5
 key | still | Notes, a drawing | 5 PGUP = 14.5 14.5
 key | still | Notes, a drawing | 6 DOWN = 14.3 14.3
 key | still | Notes, a drawing | 7 UP = 14.3 14.3
-key | still | Notes, a drawing | 8 TOOLS = 18.3 18.3
+key | still | Notes, a drawing | 8 TOOLS = 2.7 46.1
 key | still | Notes, a drawing | 9 BACK = 14.4 14.4
 # (V210FORMLOOK: back to the search from here and from a form of Further Maths: 200 KB are kept free for such a form, so the notes' index went and is read again)
 key | still | Notes, a drawing | 10 BACK = 81.7 195.7
