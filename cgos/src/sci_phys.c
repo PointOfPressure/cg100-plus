@@ -1572,6 +1572,13 @@ static char const *const coul_e[] = { "F=Q*q/(4*pi*z*r^2)", "E=Q/(4*pi*z*r^2)", 
 static bool coulomb(void)
 {
     if((sci_has('Q') && sci_v('Q') == 0) || (sci_has('q') && sci_v('q') == 0)) return sci_fail("Check the charges:", "A charge of 0 has no field and no force");
+    /* V300WORTH: less than one electron's charge is a unit slip (3.2e-19 typed into a row of nC), never an answer */
+    for(char const *p = "Qq"; *p; p++)
+        if(sci_has(*p) && fabs(sci_v(*p)) < 1.59e-19) {
+            char l[40];
+            snprintf(l, sizeof l, "The charge is in %s. Is it in C?", sci_unit(*p));
+            return sci_fail(l, "LEFT on its row changes the unit");
+        }
     if(!sci_solve_eqs()) return false;
     if(sci_has('F') && sci_has('q')) sci_line(sci_v('Q') * sci_v('q') > 0 ? "+: like charges repel" : "-: opposite charges attract");
     return true;

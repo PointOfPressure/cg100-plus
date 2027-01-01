@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""V300WORTHFIX1: what a critique of Physics and Computer Science found wrong (docs/reports/REPORT-v300worthfix1.md),
+each replayed as the student typed it. Prints 'passed N of M'."""
+import os, sys, subprocess
+os.environ['SIM_ROWS'] = '1'
+os.environ.pop('SIM_VANILLA', None)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sciplay, scratch
+from sciplay import LET, plain
+VERB = '-v' in sys.argv
+passed = total = 0
+def check(name, ok, info=''):
+    global passed, total
+    total += 1
+    passed += bool(ok)
+    if not ok or VERB: print('%-4s %s %s' % ('ok' if ok else 'FAIL', name, '' if ok and not VERB else str(info)[:600]))
+
+def sim(keys, **env):
+    p, log = sciplay.sim(keys, **env)
+    return plain(log) if p.returncode == 0 else 'EXIT %d' % p.returncode
+def words(w):
+    return ['SHIFT', 'CATALOG'] + [k for c in w for k in ([LET[c.upper()]] if c != ' ' else ['ALPHA', 'DOT'])]
+def form(name, values):
+    got, work, err, keys = sciplay.play(name, [tuple(v.split('=', 1)) for v in values.split('; ')])
+    return got, ' / '.join(work), err
+
+# 1: a charge smaller than an electron's is a unit slip, not an answer
+got, work, err = form('Point Charges', 'Charge 1=3.2e-19; Distance=0.020')
+check('charge typed in C into nC: no answer', not got and 'Is it in C?' in err, (got, err))
+got, work, err = form('Point Charges', 'Charge 1=3.2e-19 C; Distance=0.020')
+check('the same charge in C', got.get('Field of charge 1') == '7.2x10-6 V m-1', (got, err))
+got, work, err = form('Point Charges', 'Charge 1=1 e; Distance=0.020')
+check('one electron is a charge', bool(got), (got, err))
+
+print('passed %d of %d' % (passed, total))
+sys.exit(passed != total)
