@@ -23,13 +23,21 @@ write at every off; the VAR record needs neither.
 
 ## Checked
 
-- `cgos/tests/v300histtest.py` (36 cases, simulator with real storage): off and on, leaving, pins and unpins, 2.0.2's file with a pin,
+- `cgos/tests/v300histtest.py` (38 cases, simulator with real storage): off and on, leaving, a pause, pins and unpins, 2.0.2's file with a pin,
   eight damaged files, five damaged records, a cut VAR file, Recent, reset, nothing written when nothing changed.
 - The calculator build in the emulator (a one-off run, not a suite): 2.0.2's file in storage was read with its pin; a pick, SHIFT AC and ON
   kept it; after leaving CG100+ and starting it again History and Recent were there.
   [History after a restart](../shots/v300hist/restarted.png), [Recent](../shots/v300hist/recent.png).
-- Not run on a real calculator. The save on a pause is not in the simulator; it is the same save as Calculate's history.
+- Not run on a real calculator.
 - The simulator now writes on "Exit CG100+" as `main.c` does (`sim.c`, only with `SIM_STORE`).
+
+## Changed elsewhere
+
+- A pin is no longer written the moment it is made: it goes with the next pause (1.5 s), off or leave, like a pick. `catalogtest`'s "pins
+  survive a restart" now has that pause in its keys.
+- HOME pressed on HOME straight after a restart used to do nothing; now it opens Recent. `tailtest` and `normgttest` began their second
+  run with that key, and no longer do.
+- Recent's record is made without the heap: made on it, the first app opened after a start took 3 ms longer (`v103perftest`).
 
 ## Still only in memory (not built)
 

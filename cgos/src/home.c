@@ -349,11 +349,12 @@ void home_opened(int app)
     recent[0] = (int8_t)app;
     int n = 0;
     while(n < RECENT && recent[n] >= 0) n++;
-    vpack_t w;
-    vp_begin(&w, 1);
-    vp_u8(&w, n);
-    for(int k = 0; k < n; k++) vp_i32(&w, (int32_t)name_key(recent[k]));
-    vp_end(&w, VA_APP_RECENT);
+    uint8_t d[2 + 4 * RECENT] = { 1, (uint8_t)n };      /* (no heap: this is on the way to an app's first picture) */
+    for(int k = 0; k < n; k++) {
+        uint32_t const h = name_key(recent[k]);
+        for(int j = 0; j < 4; j++) d[2 + 4 * k + j] = (uint8_t)(h >> (8 * j));       /* (little-endian, as vr_i32 reads) */
+    }
+    vars_set_app(VA_APP_RECENT, d, (uint32_t)(2 + 4 * n));
 }
 static int recent_pick(void)
 {

@@ -186,7 +186,7 @@ CASES = [
 ]
 # kept over a restart (SAVE1): the row still reads P(X>x2) with its 0.2, and gives the same answer
 KEPT = TO_P2 + ' OK 2 0 DOT 2 EXE BACK IDLE'
-AGAIN = 'HOME 3 TOOLS DOWN DOWN OK'             # Distribution opens on Normal, where it was left
+AGAIN = '3 TOOLS DOWN DOWN OK'                  # Distribution opens on Normal, where it was left (V300HIST: HOME on HOME is Recent)
 TWO = [
     ('kept: P(X>x2) and 0.2 after a restart', KEPT, AGAIN, has('P(X>x' + S2, '0.2', 'P(X<x' + S1)),
     ('kept: same answer after a restart', KEPT, AGAIN + ' NEXTTAB', has(*RESULT)),

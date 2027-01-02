@@ -66,8 +66,8 @@ def history(d, app='calc', **env):
 
 # ---- kept --------------------------------------------------------------------------------------------------------
 both = None
-# (the save on a pause is keywait.c's, which the simulator has not: v200snaptest)
-for how, leave in (('an off', 'SHIFT AC'), ('leaving the app', 'HOME'), ('leaving CG100+', 'HOME TOOLS OK')):
+# (IDLE: the save on a pause, as keywait.c's)
+for how, leave in (('an off', 'SHIFT AC'), ('leaving the app', 'HOME'), ('leaving CG100+', 'HOME TOOLS OK'), ('a pause', 'IDLE')):
     d = folder()
     sim('%s %s %s' % (PICK_DIFF, PICK_INT, leave), d)
     rc, names, pins = history(d)
@@ -191,7 +191,7 @@ rc, at, _ = sim('2 HOME 1 HOME HOME', d, 'os')
 s = [s for x, y, s in at]
 now = [w for w in s[s.index('Recent') + 1:] if w in ('Calculate', 'Equation', 'Statistics')] if 'Recent' in s else []
 case('Recent: the two opened', now == ['Calculate', 'Equation'], now)
-for how, leave in (('an off', 'SHIFT AC'), ('leaving CG100+', 'TOOLS OK')):
+for how, leave in (('an off', 'SHIFT AC'), ('leaving CG100+', 'TOOLS OK'), ('a pause', 'IDLE')):
     d = folder()
     sim('2 HOME 1 HOME %s' % leave, d, 'os')
     got = recent(d)[1]

@@ -347,4 +347,4 @@ v300heaptest 32 32
 v210searchicontest 156 156
 v210sheetstest 355 355
 v300worthfix1test 45 45
-v300histtest 36 36
+v300histtest 38 38
