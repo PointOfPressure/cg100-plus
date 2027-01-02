@@ -122,7 +122,7 @@ def behaviour():
     # pins survive leaving the add-in (a second run reads the saved file)
     with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as fresh:
         pin = 'AC CATALOG 8 1 AC CATALOG 8 2 AC CATALOG 1 DOWN TOOLS AC'
-        screen(k(pin), store=d)
+        screen(k(pin + ' IDLE'), store=d)        # (V300HIST: written at a pause, an off or on leaving)
         check('pins survive a restart', v('AC CATALOG 1'), v(pin + ' CATALOG 1'), True, (d, fresh))
     return out
 

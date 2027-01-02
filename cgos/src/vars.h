@@ -145,6 +145,7 @@ uint8_t const *vars_cas(uint32_t *len);
 enum { VA_APP_EQ, VA_APP_SOLVER, VA_APP_RECUR, VA_APP_DIST, VA_APP_NUMINEQ, VA_APP_STAT,
        VA_APP_XFORM, VA_APP_XFB, VA_APP_STATT, VA_APP_STATV /* ST3: fn_stat.c */, VA_APP_XEQX /* UX8: x_eqx.c shared f(x) */,
        VA_APP_DB /* V1DB: dbconst.c */,
+       VA_APP_RECENT = 16 /* V300HIST: home.c */, VA_APP_HIST = 25 /* V300HIST: catalog.c */,
        VA_APP_SHEET = 14 /* V101SHEET: sheet.c (14: clear of other 1.0.1 jobs' next numbers) */,
        VA_APP_SLIDER = 13 /* V110SLIDER: Modify's Slider Ranges and Step (gt_sketch.c) */,
        VA_APP_PROBSIM = 15 /* V101PROBSIM: probsim.c */,

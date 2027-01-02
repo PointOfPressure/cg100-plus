@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "catalog_data.h"
+#include "cat_v202.h"
 #include "inflate.h"
 #include "x_formula.h"       /* PFIX4: search by topic opens forms */
 #include "x_eqx.h"
@@ -549,35 +550,86 @@ void catalog_insert_name(cursor_t *c, char const *label)
 /* The last 10 items picked. A pin moves its item to the front; an unpin
    leaves it where it is; using an item moves it in front of the other
    unpinned ones (a pinned one stays). The list is shown pinned first, in an
-   order that only changes when the Catalog is opened again (measured). */
+   order that only changes when the Catalog is opened again (measured).
+   V300HIST: kept in CG100P.VAR's record VA_APP_HIST, so it is written when CG100+ is left, paused or switched
+   off, and only if it changed (vars.c). The record is what counts: read again before each use (a reset clears
+   it). Items are kept by name, not number: an update that adds one throws nothing away. */
 #define HIST_MAX 10
 #define PIN 0x8000
 static uint16_t hist[HIST_MAX];             /* item | PIN */
 static int nhist;
-static bool hist_loaded;
-#define HIST_FILE "CG100P.CAT"
-#define HIST_MAGIC (0xCA700000u | CAT_ITEMS)
+#define HIST_FILE "CG100P.CAT"              /* 2.0.x: written at a pin only, items by number */
+#define HIST_MAGIC (0xCA700000u | CAT_V202)
 
 typedef struct { uint32_t magic; uint16_t n, h[HIST_MAX]; } histfile_t;
 
-static void hist_load(void)
+/* what stays the same when the items are numbered again: where the OS has the label, or a hash of CG100+'s own */
+static uint32_t item_key(int i)
 {
-    histfile_t f;
-    if(hist_loaded) return;
-    hist_loaded = true;
-    if(file_read(HIST_FILE, &f, sizeof f) != (int)sizeof f || f.magic != HIST_MAGIC || f.n > HIST_MAX) return;
-    for(int i = 0; i < f.n; i++)
-        if((f.h[i] & ~PIN) < CAT_ITEMS) hist[nhist++] = f.h[i];
+    int const w = cat_info[i] & 3;
+    if(w < 3) return cat_windows[w] + cat_off[i];
+    uint32_t h = 5381;
+    for(char const *p = cat_own + cat_off[i]; *p; p++) h = h * 33 + (uint8_t)*p;
+    return h & 0x7fffffff;
+}
+/* (two labels are in the Catalog twice: nth says which) */
+static void hist_add(uint32_t key, int nth, int pin)
+{
+    for(int i = 0; i < CAT_ITEMS && nhist < HIST_MAX; i++)
+        if(item_key(i) == key && !nth--) { hist[nhist++] = (uint16_t)(i | pin); return; }
 }
 
-/* Written when a pin changes, not on every pick: flash writes are slow */
-static void hist_save(void)
+static void hist_store(void)
 {
-    histfile_t f = { HIST_MAGIC, (uint16_t)nhist, { 0 } };
-    memcpy(f.h, hist, sizeof hist);
-    cg_remote_hold();
-    file_write(HIST_FILE, &f, sizeof f);
-    cg_remote_release();
+    vpack_t w;
+    vp_begin(&w, 1);
+    vp_u8(&w, nhist);
+    for(int i = 0; i < nhist; i++) {
+        int const item = hist[i] & ~PIN;
+        uint32_t const key = item_key(item);
+        int nth = 0;
+        for(int j = 0; j < item; j++) nth += item_key(j) == key;
+        vp_i32(&w, (int32_t)key);
+        vp_u8(&w, nth << 1 | !!(hist[i] & PIN));
+    }
+    vp_end(&w, VA_APP_HIST);
+}
+
+/* a 2.0.x History, once: then the record is there. A file that is cut or damaged: nothing */
+static void hist_old(void)
+{
+    static bool none;                       /* (no file: don't ask storage at every opening) */
+    union { histfile_t f; uint8_t b[sizeof(histfile_t) + 2]; } u;     /* (and a byte more: a longer file is not one) */
+    if(none) return;
+    none = true;
+    if(file_read(HIST_FILE, u.b, sizeof u.b) != (int)sizeof u.f) return;
+    histfile_t const f = u.f;
+    if(u.f.magic != HIST_MAGIC || u.f.n > HIST_MAX) return;
+    for(int i = 0; i < f.n; i++)
+        if((f.h[i] & ~PIN) >= CAT_V202) return;
+    for(int i = 0; i < f.n; i++) {
+        int const old = f.h[i] & ~PIN;
+        int nth = 0;
+        for(int j = 0; j < old; j++) nth += cat_v202[j] == cat_v202[old];
+        hist_add(cat_v202[old], nth, f.h[i] & PIN);
+    }
+    hist_store();
+}
+
+static void hist_load(void)
+{
+    uint32_t len;
+    nhist = 0;
+    if(!vars_app(VA_APP_HIST, &len)) { hist_old(); return; }
+    vread_t r;
+    if(!vr_begin(&r, VA_APP_HIST, 1)) return;
+    int const n = vr_u8(&r);
+    for(int i = 0; i < n && i < HIST_MAX; i++) {
+        uint32_t const key = (uint32_t)vr_i32(&r);
+        int const v = vr_u8(&r);
+        hist_add(key, v >> 1, v & 1 ? PIN : 0);
+    }
+    if(!vr_done(&r) || n > HIST_MAX) nhist = 0;
 }
 
 static int hist_find(int item)
@@ -600,6 +652,7 @@ static void hist_put(int i, uint16_t v)
 
 static void hist_use(int item)
 {
+    hist_load();
     int i = hist_find(item), first = 0;
     if(i >= 0) {
         if(hist[i] & PIN) return;
@@ -612,6 +665,7 @@ static void hist_use(int item)
     }
     while(first < nhist && (hist[first] & PIN)) first++;
     hist_put(first, (uint16_t)item);
+    hist_store();
 }
 
 static void hist_toggle(int item)
@@ -623,7 +677,7 @@ static void hist_toggle(int item)
         hist_cut(i);
         hist_put(0, (uint16_t)(item | PIN));
     }
-    hist_save();
+    hist_store();
 }
 
 //--- The lists ---------------------------------------------------------------

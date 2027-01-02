@@ -99,10 +99,11 @@ SAME = [
     ('graph: X<10 colours X<=9', FEWER, form(1, 9)),
 ]
 # kept over a restart (SAVE1); a store saved with a new row opens plain with the + off
+DIST_AGAIN = '3'                              # (V300HIST: after a restart HOME on HOME is Recent, so no HOME first)
 KEPT = Q12D + ' IDLE'
 TWO = [
-    ('kept: more than 12 after a restart', KEPT, DIST, False, has(row('P(X>', '12', ')=', 'P(X%s13)=' % GE, r10(ge(13))))),
-    ('vanilla: a store with more than opens plain', KEPT, DIST, True, both(has('Binomial'), lacks('P(X>', 'more than'))),
+    ('kept: more than 12 after a restart', KEPT, DIST_AGAIN, False, has(row('P(X>', '12', ')=', 'P(X%s13)=' % GE, r10(ge(13))))),
+    ('vanilla: a store with more than opens plain', KEPT, DIST_AGAIN, True, both(has('Binomial'), lacks('P(X>', 'more than'))),
 ]
 
 def go(c):

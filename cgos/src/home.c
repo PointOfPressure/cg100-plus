@@ -312,23 +312,56 @@ static int sel = 0, scroll = 0;
 
 /* V110DAILY: HOME pressed on HOME (+ on; nothing on the OS) shows "Recent", the apps opened last, the one just
    left first. OK or its number opens it where it was left; BACK or HOME closes the list. Nothing is added to
-   HOME's own screen. main.c tells it each app opened (home_opened) */
+   HOME's own screen. main.c tells it each app opened (home_opened).
+   V300HIST: kept in CG100P.VAR (VA_APP_RECENT) by name, as another build may number apps and subjects another
+   way; written when CG100+ is left, paused or switched off, and only if it changed (vars.c) */
 #define RECENT 4
 static int8_t recent[RECENT] = { -1, -1, -1, -1 };
 static void draw_screen(void);
+static char const *recent_name(int a) { return a < APP_COUNT ? app_names[a] : subjects[a - APP_COUNT].name; }
+static uint32_t name_key(int a)
+{
+    uint32_t h = 5381;
+    for(char const *p = recent_name(a); *p; p++) h = h * 33 + (uint8_t)*p;
+    return h;
+}
+/* the record is what counts (a reset clears it) */
+static void recent_load(void)
+{
+    vread_t r;
+    memset(recent, -1, sizeof recent);
+    if(!vr_begin(&r, VA_APP_RECENT, 1)) return;
+    int const n = vr_u8(&r);
+    for(int i = 0, k = 0; i < n && i < RECENT; i++) {
+        uint32_t const key = (uint32_t)vr_i32(&r);
+        for(int a = 0; a < APP_COUNT + NSJ; a++)
+            if(name_key(a) == key) { recent[k++] = (int8_t)a; break; }
+    }
+    if(!vr_done(&r) || n > RECENT) memset(recent, -1, sizeof recent);
+}
 void home_opened(int app)
 {
     sage_opened();
+    recent_load();
     int i = 0;
     while(i < RECENT - 1 && recent[i] != app) i++;
     memmove(recent + 1, recent, i);
     recent[0] = (int8_t)app;
+    int n = 0;
+    while(n < RECENT && recent[n] >= 0) n++;
+    uint8_t d[2 + 4 * RECENT] = { 1, (uint8_t)n };      /* (no heap: this is on the way to an app's first picture) */
+    for(int k = 0; k < n; k++) {
+        uint32_t const h = name_key(recent[k]);
+        for(int j = 0; j < 4; j++) d[2 + 4 * k + j] = (uint8_t)(h >> (8 * j));       /* (little-endian, as vr_i32 reads) */
+    }
+    vars_set_app(VA_APP_RECENT, d, (uint32_t)(2 + 4 * n));
 }
 static int recent_pick(void)
 {
     char const *names[RECENT];
     int n = 0;
-    while(n < RECENT && recent[n] >= 0) { names[n] = recent[n] < APP_COUNT ? app_names[recent[n]] : subjects[recent[n] - APP_COUNT].name; n++; }
+    recent_load();
+    while(n < RECENT && recent[n] >= 0) { names[n] = recent_name(recent[n]); n++; }
     int r = n ? popup_plain("Recent", names, n, draw_screen) : -1;
     return r >= 0 ? recent[r] : -1;
 }
@@ -767,6 +800,7 @@ static int home_pick(void)
             static popitem_t const items[] = { { "Exit CG100+", 0, 0 }, { "Search", 0, 0 }, { "Welcome Tour", 0, 0 },
                 { "CG100+ Help", 0, 0 }, { "Recent Apps", 0, POP_CHEVRON } };
             /* (V200ONB: Help only if it is wanted) */
+            recent_load();
             popitem_t shown[5];
             int n = 0;
             for(int i = 0; i < 5; i++) if(i == 3 ? set_v[SI_HELP] : i != 4 || recent[0] >= 0) shown[n++] = items[i];
