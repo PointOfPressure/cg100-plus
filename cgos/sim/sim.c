@@ -2984,6 +2984,7 @@ int main(int argc, char **argv)
         while(1) {
             int a = resume >= 0 ? resume : home_run();
             if(resume >= 0) { home_select(resume); resume = -1; }
+            if(a == HOME_EXIT && getenv("SIM_STORE")) vars_save_log();   /* V300HIST: as main.c, what is not written yet */
             if(a == HOME_EXIT && getenv("SIM_EXITLOG")) { fprintf(stderr, "EXIT\n"); dump(); }        /* V210KEYS: CG100+ is left (the keys after it were for Casio's HOME) */
             if(a >= 0 && a < APP_COUNT) { if(&os_cur_app) os_cur_app = a; if(sim_home_opened) sim_home_opened(a); ELOG(elog_app, app_names[a]); if(memory_app_opened) memory_app_opened(a); apps[a].run(); if(&os_cur_app) os_cur_app = -1; if(os_home_clear) os_home_clear(); ELOG(elog_app, NULL); if(&os_last_app) os_last_app = a; vars_app_leave(); }
         }

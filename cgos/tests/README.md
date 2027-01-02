@@ -284,6 +284,8 @@ The calculator is slow and the simulator is not, so speed is measured as cost, n
 - v210animmemtest.py (V210ANIMMEM): a switch that is on works, after hours of use too. Four walks in the emulated calculator (dark twice, OLED, Light; Smooth Text and all
   animations on, every part and all notes) through every app, forms, notes, numpy and typed fractions, with SHIFT AC and ON on each screen: the animations' picture is kept, the
   next arrow glides if it did before the off, the off has frames for its CRT, ON shows the same screen. At the end nothing counts as running at HOME, and no request for memory got nothing.
+- v300histtest.py (V300HIST): the Catalog's History with its pins and HOME's Recent after an off, after leaving and from 2.0.2's file; a
+  damaged or cut file or record is an empty list; nothing new, nothing written.
 - v300heaptest.py (V300HEAP): a script's megabyte and the animations' pictures don't depend on where things lie: v210perftest's "every screen, twice" (OLED) and
   v210animmemtest's walk (Light), each after blocks of eight sizes, 1 to 32 KB, that never go. When one fails, `heapmap.py mixed oled pad=BYTES` (or `walk light`)
   writes down every request and free and shows the heap when a large one got nothing: which blocks are in use and who asked for them.

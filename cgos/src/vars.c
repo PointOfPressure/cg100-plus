@@ -824,6 +824,8 @@ void vars_reset_all(void)
     vars_set_hist(NULL, 0);
     vars_set_cas(NULL, 0);
     vars_clear_apps();
+    /* V300HIST: an empty History, not none: or 2.0.x's file (CG100P.CAT) would be taken over again */
+    vars_set_app(VA_APP_HIST, (uint8_t const[]){ 1, 0 }, 2);
     exact_clear();
     vars_save_if_dirty();
 }
