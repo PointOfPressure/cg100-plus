@@ -282,8 +282,6 @@ v200uxtasktest 98 3 4 image
 v201cachetest 0 8 0 emulator loader
 v201homekeystest 26 0 1
 v210animmemtest 0 0 0
-v300memtest 0 0 0
-v300heaptest 0 0 0
 v210bigsearchtest 100 0 14
 v210casemutest 0 0 0 image
 v210castest 0 1 0 image
@@ -344,6 +342,9 @@ v210workingtest 47 0 2
 v210worksweep 675 0 13
 v210workviewtest 60 16 7 image
 v210wrongtest 194 0 8
+v300heaptest 0 0 0
+v300histtest 36 0 2
+v300memtest 0 0 0
 v300worthfix1test 45 0 10
 vartest 122 31 31 image
 wa1test 614 0 59
