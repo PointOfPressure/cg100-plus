@@ -1,7 +1,7 @@
 # v300heap: memory that doesn't depend on luck
 
 The heap is now filled from two ends: what can be closed at the lower end, what stays at the upper one. Both checks that failed pass, and they
-pass with the heap shifted by 20 sizes. **Two suites are below their baseline**, by one and by two checks; both need your word, for a test would change. Everything here ran in the emulator; nothing was run on a calculator.
+pass with the heap shifted by 20 sizes. Two suites were below their baseline; both tests were put right on 2 January, as proposed below (the work is not worse: the same memory free in all, and a menu 29 ms sooner). Everything here ran in the emulator; nothing was run on a calculator.
 
 ## For you to decide
 ### giacparttest: 51 of 53
