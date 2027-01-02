@@ -25628,3 +25628,25 @@ Fifth value of x	5e valeur de x
 Sixth value of x	6e valeur de x
 Curve starts at	La courbe commence à
 Curve ends at	La courbe finit à
+sequence	suite
+precision	précision
+x; or the lower limit	x ; ou la borne inférieure
+or the upper limit if no letter	ou la borne supérieure s'il n'y a pas de lettre
+x to start from	x de départ
+One more is right: the tail first, −1, 0 or 1	Une de plus convient : la queue d'abord, −1, 0 ou 1
+other n	autre n
+other term	autre terme
+Two terms give a and d:\nclear this row	Deux termes donnent a et d :\nefface cette ligne
+Subtract: d=⑥0	Soustraire : d=⑥0
+Subtract: %dd=⑥0	Soustraire : %dd=⑥0
+First term a doesn't fit\nthe two terms	Premier terme a incompatible avec\nles deux termes
+Difference d doesn't fit\nthe two terms	La raison d ne va pas avec\nles deux termes
+Sum Sₙ doesn't fit\nthe two terms	La somme Sₙ ne va pas\navec les deux termes
+The charge is in %s. Is it in C?	La charge est en %s. Est-elle en C ?
+LEFT on its row changes the unit	LEFT sur sa ligne change l'unité
+Mean emf over a whole turn	F.é.m. moyenne sur un tour
+Primary rms voltage	Tension eff. primaire
+Secondary rms voltage	Tension eff. secondaire
+Primary rms current	Courant eff. primaire
+Secondary rms current	Courant eff. secondaire
+Check the mass: over 100 kg. Grams? 410 g is 0.41	Vérifiez la masse : plus de 100 kg. Grammes ? 410 g = 0.41

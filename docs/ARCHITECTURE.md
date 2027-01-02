@@ -201,10 +201,11 @@ be open at once and call each other, for no part ever lies where another one is 
    So nothing in memory may be taken "until HOME": who gives something back also says when it is asked for again.
    No block that long, but enough in all: the part gets several, for only its addresses have to follow one another (`scatter`; lib/cg100.cmake
    leaves a page of addresses free behind each part, for the end of the packed bytes).
-   **What lies where** (V210PERF): the largest parts and all variables of parts from the heap's end down, the rest from its beginning up, so that what is
-   free stays together. What is small (12 KB and less), and a picture unpacked for good (`mem_keep`), lies in gint's first area, of which the start leaves 128 KB (`memroom.c`): spread between the
+   **What lies where** (V300HEAP, `memroom.c`): the heap is filled from two ends. What can be closed or is given back before anything else (a part, a script's
+   megabyte, giac: `mem_goes`, `mem_low`) is taken from the lowest free block; everything else (malloc, a part's variables) from the highest one, at its end. What is
+   never given back asks with `mem_stays`: idle parts that lie above it are closed for it. That keeps what stays out of the middle. A new large buffer: `mem_goes` if it is given back by the same screen, else malloc. `tests/heapmap.py` shows who has what, `v300heaptest.py` shifts the heap by eight sizes. What is small (12 KB and less), and a picture unpacked for good (`mem_keep`), lies in gint's first area, of which the start leaves 128 KB (`memroom.c`): spread between the
    parts, 24 KB of it had left Python 736 KB of its megabyte with two free. If there is still no room in one piece, the variables of parts that lie in the way
-   are moved up (`tidy`): code reads them at their own addresses only, so it is a copy and a new entry in the page table. The text of the script in the
+   and the apps' unpacked pictures (`assets_up`) are moved up (`tidy`): code reads the variables at their own addresses only, so it is a copy and a new entry in the page table. The text of the script in the
   Editor moves with them (`parts_room_`): it is taken before the megabyte, and lay in the middle of the only room for one.
 4. A part that can't be opened is remembered: its stubs answer 0 (no rows, not found, false) without a look at storage, until its app is opened again.
    The part's message is the only one: `part_told` keeps back what a caller makes of that 0 until the next key wait. CG100P.LOG says which file and

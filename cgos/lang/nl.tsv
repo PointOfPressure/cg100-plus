@@ -25665,3 +25665,25 @@ Fifth value of x	Vijfde waarde van x
 Sixth value of x	Zesde waarde van x
 Curve starts at	Kromme begint bij
 Curve ends at	Kromme eindigt bij
+sequence	rij
+precision	precisie
+x; or the lower limit	x; of de ondergrens
+or the upper limit if no letter	of de bovengrens als er geen letter is
+x to start from	x om te beginnen
+One more is right: the tail first, −1, 0 or 1	Er kan er nog een bij: eerst de staart, −1, 0 of 1
+other n	andere n
+other term	andere term
+Two terms give a and d:\nclear this row	Twee termen geven a en d:\nwis deze rij
+Subtract: d=⑥0	Trek af: d=⑥0
+Subtract: %dd=⑥0	Trek af: %dd=⑥0
+First term a doesn't fit\nthe two terms	Eerste term a past niet\nbij de twee termen
+Difference d doesn't fit\nthe two terms	Verschil d past niet\nbij de twee termen
+Sum Sₙ doesn't fit\nthe two terms	Som Sₙ past niet\nbij de twee termen
+The charge is in %s. Is it in C?	De lading is in %s. Is het in C?
+LEFT on its row changes the unit	LEFT op de regel wijzigt de eenheid
+Mean emf over a whole turn	Gemiddelde EMK over een omwenteling
+Primary rms voltage	Primaire effectieve spanning
+Secondary rms voltage	Secundaire effectieve spanning
+Primary rms current	Primaire effectieve stroom
+Secondary rms current	Secundaire effectieve stroom
+Check the mass: over 100 kg. Grams? 410 g is 0.41	Controleer de massa: boven 100 kg. Gram? 410 g is 0.41

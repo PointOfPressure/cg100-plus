@@ -973,6 +973,12 @@ static bool run_form(void)
         list_rows();
         int i = rows[line];
         if(k == K_BACK) break;
+        note_hit_t topic;
+        if(k == K_FORMAT && mod != MOD_ALPHA && mod != MOD_ALOCK && notes_lead(false, T->name, &topic)) {      /* its note page */
+            if(locked) cs_lock(locked = false);
+            if(topic_here(&topic)) { home = true; break; }
+            continue;
+        }
         if(k == K_TOOLS) { if(locked) cs_lock(locked = false); if(form_tools()) { home = true; break; } continue; }
         if(k == K_UNDO || k == K_REDO) { undo_grid(&f_undo, k); locked = false; continue; }      /* (SHIFT let go of the letters' lock) */
         if(k == K_UP || k == K_DOWN || k == K_EXE || k == K_OK) stepped = false;

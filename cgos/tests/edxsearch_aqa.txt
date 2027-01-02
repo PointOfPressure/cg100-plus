@@ -5,7 +5,7 @@ evaluate the model	Exponential Model  Question	linmodel()  Linearise a Model	Mod
 contradiction	Proof, Counter Example  Question
 maximum occurs	Stationary Points  Question	FMax(,,)  Function Maximum	maxX  X-Data Maximum	maxY  Y-Data Maximum	statpts()  Stationary Points	R sin(x+\xe6@), Max and Min  Question
 area rhombus	Points: Parallel, Which Shape?	Vectors: Points A, B, C  Question	Area Between  Question	vtri()  Triangle From Vectors	Triangle: Sine, Cosine Rule  Question	Arc and Sector  Question
-rate	derates()  Form DE: Linked Rates	Connected Rates of Change  Question	Model: a Formula Given  Question	Further: dx/dt and dy/dt  Question	Further: Poisson Distribution	Further: Exponential Distribution
+rate	derates()  Form DE: Linked Rates	Connected Rates of Change  Question	Model: a Formula Given  Question	Further: dx/dt and dy/dt  Question	Further: Poisson Distribution
 verify intersect	verify()  Verify Identity	Lines and Points  Equation	Check My Working  TOOLS	Further: Three Planes  Question	Further: 3D Lines and Planes  Question	Further: pdf f(x), cdf F(x)  Question
 first term common difference	Arithmetic Series  Formula Solver
 solve sin	Trig Equation  Question

@@ -320,21 +320,28 @@ RanBin#(,) 0	RanBin#(n, p, then, if you like: count) | n: a whole number
 RanBin#(,) 1	RanBin#(n, p, then, if you like: count) | p: a number
 RanBin#(,) 2	RanBin#(n, p, then, if you like: count) | count: a whole number (can leave out)
 RanBin#(,) 3	RanBin#(n, p, then, if you like: count) | Too many values: it takes 3
-RanList#() 0	RanList#(count) | count: a whole number
-RanList#() 1	RanList#(count) | Too many values: it takes 1
-RanSamp#(,) 0	RanSamp#(list, count) | list: like List 1
-RanSamp#(,) 1	RanSamp#(list, count) | count: a whole number
-RanSamp#(,) 2	RanSamp#(list, count) | Too many values: it takes 2
-FMin(,,) 0	FMin(function, from, to) | function: an expression
-FMin(,,) 1	FMin(function, from, to) | from: a number
-FMin(,,) 2	FMin(function, from, to) | to: a number
-FMin(,,) 3	FMin(function, from, to) | Too many values: it takes 3
-FMax(,,) 0	FMax(function, from, to) | function: an expression
-FMax(,,) 1	FMax(function, from, to) | from: a number
-FMax(,,) 2	FMax(function, from, to) | to: a number
-FMax(,,) 3	FMax(function, from, to) | Too many values: it takes 3
-SolveN() 0	SolveN(equation) | equation: like x\xe5\xc3=2x+1
-SolveN() 1	SolveN(equation) | Too many values: it takes 1
+RanList#() 0	RanList#(count, then, if you like: sequence) | count: a whole number
+RanList#() 1	RanList#(count, then, if you like: sequence) | sequence: 1 to 9 (can leave out)
+RanList#() 2	RanList#(count, then, if you like: sequence) | Too many values: it takes 2
+RanSamp#(,) 0	RanSamp#(list, count, then, if you like: sequence) | list: like List 1
+RanSamp#(,) 1	RanSamp#(list, count, then, if you like: sequence) | count: a whole number
+RanSamp#(,) 2	RanSamp#(list, count, then, if you like: sequence) | sequence: a whole number (can leave out)
+RanSamp#(,) 3	RanSamp#(list, count, then, if you like: sequence) | Too many values: it takes 3
+FMin(,,) 0	FMin(function, from, to, then, if you like: precision) | function: an expression
+FMin(,,) 1	FMin(function, from, to, then, if you like: precision) | from: a number
+FMin(,,) 2	FMin(function, from, to, then, if you like: precision) | to: a number
+FMin(,,) 3	FMin(function, from, to, then, if you like: precision) | precision: 1 to 9 (can leave out)
+FMin(,,) 4	FMin(function, from, to, then, if you like: precision) | Too many values: it takes 4
+FMax(,,) 0	FMax(function, from, to, then, if you like: precision) | function: an expression
+FMax(,,) 1	FMax(function, from, to, then, if you like: precision) | from: a number
+FMax(,,) 2	FMax(function, from, to, then, if you like: precision) | to: a number
+FMax(,,) 3	FMax(function, from, to, then, if you like: precision) | precision: 1 to 9 (can leave out)
+FMax(,,) 4	FMax(function, from, to, then, if you like: precision) | Too many values: it takes 4
+SolveN() 0	SolveN(equation, if you like: variable, lower, upper) | equation: like x\xe5\xc3=2x+1
+SolveN() 1	SolveN(equation, if you like: variable, lower, upper) | variable: x; or the lower limit (can leave out)
+SolveN() 2	SolveN(equation, if you like: variable, lower, upper) | lower: or the upper limit if no letter (can leave out)
+SolveN() 3	SolveN(equation, if you like: variable, lower, upper) | upper: a number (can leave out)
+SolveN() 4	SolveN(equation, if you like: variable, lower, upper) | Too many values: it takes 4
 NormPD() 0	NormPD(x, then, if you like: \xe6Q, \xe6K) | x: a number
 NormPD() 1	NormPD(x, then, if you like: \xe6Q, \xe6K) | \xe6Q: a number (can leave out)
 NormPD() 2	NormPD(x, then, if you like: \xe6Q, \xe6K) | \xe6K: a number (can leave out)
@@ -347,7 +354,7 @@ NormCD(,) 4	NormCD(lower, upper, then, if you like: \xe6Q, \xe6K) | Too many val
 InvNormCD() 0	InvNormCD(area, then, if you like: \xe6Q, \xe6K) | area: the area to the left
 InvNormCD() 1	InvNormCD(area, then, if you like: \xe6Q, \xe6K) | \xe6Q: a number (can leave out)
 InvNormCD() 2	InvNormCD(area, then, if you like: \xe6Q, \xe6K) | \xe6K: a number (can leave out)
-InvNormCD() 3	InvNormCD(area, then, if you like: \xe6Q, \xe6K) | Too many values: it takes 3
+InvNormCD() 3	InvNormCD(area, then, if you like: \xe6Q, \xe6K) | One more is right: the tail first, \x871, 0 or 1
 tPD(,) 0	tPD(x, df) | x: a number
 tPD(,) 1	tPD(x, df) | df: a number
 tPD(,) 2	tPD(x, df) | Too many values: it takes 2
@@ -427,9 +434,9 @@ Pol(,) 2	polydiv(polynomial, divisor) | Too many values: it takes 2
 Rec(,) 0	Rec(r, \xe6G) | r: a number
 Rec(,) 1	Rec(r, \xe6G) | \xe6G: a number
 Rec(,) 2	Rec(r, \xe6G) | Too many values: it takes 2
-RndFix() 0	RndFix(value, places) | value: a number
-RndFix() 1	RndFix(value, places) | places: a whole number
-RndFix() 2	RndFix(value, places) | Too many values: it takes 2
+RndFix() 0	RndFix(value, then, if you like: places) | value: a number
+RndFix() 1	RndFix(value, then, if you like: places) | places: a whole number (can leave out)
+RndFix() 2	RndFix(value, then, if you like: places) | Too many values: it takes 2
 DotP(,) 0	DotP(u, v) | u: a vector
 DotP(,) 1	DotP(u, v) | v: a vector
 DotP(,) 2	DotP(u, v) | Too many values: it takes 2

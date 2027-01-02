@@ -181,6 +181,16 @@ def leak(name, s, times=int(os.environ.get("TIMES", 10))):
     return [a + c for a, _, c, _ in r], max([x[3] for x in r] or [0])
 
 
+def mixed(s, *first):
+    """every screen, twice (first: driver steps before it): the scripts' memory each time, what was refused last; the log"""
+    steps, n129 = [*first, 'wait=3000'], 'peek=%x:4' % sym('mpy129_heap_n')
+    for n in [n for n in SCREENS if n != 'Off and on'] * 2:
+        before, meas = SCREENS[n]
+        steps += [x for k in before.split() + meas.split()[:3] if k != 'HOME' for x in P.tap(k, 300)] + ['wait=700'] + (['wait=2500', n129] if n == 'numpy' else []) + P.tap('HOME') + ['wait=600']
+    o = A.drv('load=' + s, *steps, 'peek=%x:4' % sym('refused'))
+    return [int.from_bytes(x, 'big') for x in peeks(o)], o
+
+
 def main():
     a = sys.argv[1:]
     opt = dict(x.split('=', 1) for x in a if '=' in x)

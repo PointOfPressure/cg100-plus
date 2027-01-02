@@ -242,6 +242,8 @@ static xf_field_t const ap_f[] = {
     { 'M', XF_IN, XF_EMPTY, "m", "" },          /* NOV3FIX1: the sum's own n; the 2nd series' a and d (Q6b: Tₙ = Sₙ) */
     { 'B', XF_IN, XF_EMPTY, "b", "" },
     { 'C', XF_IN, XF_EMPTY, "c", "" },
+    { 'K', XF_IN, XF_EMPTY, "k", "" },          /* V300FIXES: another term and its n, as Geometric has (ap_pair) */
+    { 'V', XF_IN, XF_EMPTY, "v", "" },
 };
 /* NOV0FIX2: S=n/2(a+l) first, used only when the last term was given (AQA 7357/1 Jun24 Q10a) */
 static char const *const ap_e[] = { "=U2*S-N*A-N*U", "U-A-N*D+D", "2*S-2*N*A-N^2*D+N*D" };
@@ -260,7 +262,9 @@ static char ap_from[8] = "r from", ap_to[8] = "r to";
 #define AP_M 8
 #define AP_B 9
 #define AP_C 10
-static char const *const ap_l[] = { "\xe5\x51 term", ap_from, ap_to, "First term a", "Difference d", "nth term: n", "nth term", "Sum S\xe5\xde", "Sum S\xe5\xde: n", "2nd series a", "2nd series d" };
+#define AP_K 11
+#define AP_V 12
+static char const *const ap_l[] = { "\xe5\x51 term", ap_from, ap_to, "First term a", "Difference d", "nth term: n", "nth term", "Sum S\xe5\xde", "Sum S\xe5\xde: n", "2nd series a", "2nd series d", "Another term: n", "Another term" };
 /* NOV2FIX1: Geometric's first two rows take a printed sum as it is (AQA 7357/1 Jun22 Q12b: the sum of (cos θ)ⁿ from
    n=0): they fill a and r */
 static char const *const gp_l[] = { "\xe5\x51 term", "n from", "First term a", "Ratio r", "nth term: n", "nth term", "Sum S\xe5\xde", "Sum to infinity",
@@ -2529,7 +2533,7 @@ static void make_question(void)
         if(!cs[i] && cv[i] == 0 && form->f[i].def == XF_ZERO) continue;     /* (a 0 the form starts with) */
         if(!first) m2_insert_string(&c, ", ");
         first = false;
-        m2_insert_string(&c, form->f != ap_f || i < AP_M ? fname(i) : i == AP_M ? ap_m_only ? "n" : "n of the sum" : i == AP_B ? "second a" : "second d");
+        m2_insert_string(&c, form->f != ap_f || i < AP_M ? fname(i) : i == AP_M ? ap_m_only ? "n" : "n of the sum" : i == AP_B ? "second a" : i == AP_C ? "second d" : i == AP_K ? "other n" : "other term");
         m2_insert_char(&c, '=');
         if(cs[i]) {
             expr_t *v = m2_copy(cs[i], NULL, 0);
@@ -3191,6 +3195,67 @@ static void ap_sum_line(char L, cx a, cx d)
     if(one) snprintf(t, sizeof t, "%c" SUBN "=\x01n\x02" "2\x03(\x06" "0%c(n-1))", L, neg ? '-' : '+');
     else snprintf(t, sizeof t, "%c" SUBN "=\x01n\x02" "2\x03(\x06" "0%c\x06" "1(n-1))", L, neg ? '-' : '+');
     cas_work_text("", t, (cx[]){ cas_simplify(c_mul(c_int(2), a)), ap_dec(m) }, 2);
+}
+
+/* V300FIXES: two terms, each with its n, give d and a (Geometric has had it: gp_two). The other rows are checked against
+   them; with "Sum S: n" that sum too. 1, 0, -1 as ap_two */
+static int ap_pair(void)
+{
+    if(!ap_given(AP_K) && !ap_given(AP_V)) return 0;
+    int const need[] = { AP_N, AP_U, AP_K, AP_V };
+    for(int i = 0; i < 4; i++) if(!ap_given(need[i])) { ap_err("Missing Value", ap_l[need[i]], need[i]); return -1; }
+    if(!ap_whole(AP_N) || !ap_whole(AP_K) || cv[AP_N] == cv[AP_K]) { ap_err("Range ERROR", "n: two different whole numbers", AP_K); return -1; }
+    int const other[] = { AP_T, AP_B, AP_C };
+    for(int i = 0; i < 3; i++) if(ap_given(other[i])) { ap_err("Too many values", "Two terms give a and d:\nclear this row", other[i]); return -1; }
+    bool gM = ap_given(AP_M), gS = ap_given(AP_S);
+    if(gS && !gM) { ap_err("Missing Value", "Sum S" SUBN ": n", AP_M); return -1; }
+    if(gM && !ap_whole(AP_M)) { ap_err("Range ERROR", "Sum S" SUBN ": n: a whole number", AP_M); return -1; }
+    if(!cas_init(0, 0, 0)) { ap_err("Memory ERROR", NULL, -1); return -1; }
+    cas_reset();
+    cas_work_reset();
+    letter_ans = -1;
+    long p = (long)cv[AP_N], q = (long)cv[AP_K];
+    cx u = field_cx(AP_U), v = field_cx(AP_V);
+    cx a = ap_given(AP_A) ? field_cx(AP_A) : 0, d = ap_given(AP_D) ? field_cx(AP_D) : 0;
+    if(!u || !v || (ap_given(AP_A) && !a) || (ap_given(AP_D) && !d)) { ap_err("Syntax ERROR", "Check each field", -1); return -1; }
+    if(p > q) { long k = p; p = q; q = k; cx w = u; u = v; v = w; }
+    char t[100];
+    for(int i = 0; i < 2; i++) {
+        long k = i ? q : p;
+        int len = snprintf(t, sizeof t, "u");
+        len += sub_num(t + len, sizeof t - len, (int)k);
+        len += snprintf(t + len, sizeof t - len, "=");
+        len += ap_lin(t + len, sizeof t - len, 1, k - 1);
+        snprintf(t + len, sizeof t - len, "=\x06" "0");
+        cas_work_text("", t, i ? &v : &u, 1);
+    }
+    long const g = q - p;
+    cx rise = cas_simplify(c_sub(v, u));
+    if(!rise || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check the two terms", -1); return -1; }
+    if(g == 1) snprintf(t, sizeof t, "Subtract: d=\x06" "0");
+    else snprintf(t, sizeof t, "Subtract: %ldd=\x06" "0", g);
+    cas_work_text("", t, &rise, 1);
+    cx d2 = cas_simplify(c_div(rise, c_int(g)));
+    cx a2 = cas_simplify(c_sub(u, c_mul(c_int(p - 1), d2)));
+    if(!d2 || !a2 || cas_error) { cas_error = 0; ap_err("Math ERROR", "Check the two terms", -1); return -1; }
+    if(g != 1) cas_work_text("", "d=\x06" "0", &d2, 1);
+    if((a && !ap_same(a, a2)) || (d && !ap_same(d, d2))) {
+        ap_err("No Solution", a && !ap_same(a, a2) ? "First term a doesn't fit\nthe two terms" : "Difference d doesn't fit\nthe two terms", -1);
+        return -1;
+    }
+    letter_ans = cas_work_n();
+    cas_work_text("", "First term a=\x06" "0", &a2, 1);
+    cas_work_text("", "Difference d=\x06" "0", &d2, 1);
+    if(gM) {
+        cx sum = ap_sum_at((long)cv[AP_M], a2, d2);
+        if(gS && !ap_same(field_cx(AP_S), sum)) { ap_err("No Solution", "Sum S" SUBN " doesn't fit\nthe two terms", AP_S); return -1; }
+    }
+    take_work();
+    letter_res = sym_result = true;
+    for(int i = 0; i < form->nf; i++) asked[i] = 0;
+    nsols = 1;
+    sol_at = 0;
+    return 1;
 }
 
 /* 1: solved (lines logged, the result); 0: on to the Formula Solver; -1: an error was shown */
@@ -4393,7 +4458,8 @@ static bool execute_now(void)
     if(form->f == ap_f) {               /* NOV2FIX2: the terms fill a and d first */
         char const *why = terms_run();
         if(why) { eq_error(why, NULL, draw_form); return false; }
-        int r = ap_facts();              /* V110MATHS1: S6\xe5\xc2, lists, one fact alone */
+        int r = ap_pair();               /* V300FIXES: two terms */
+        if(r == 0) r = ap_facts();       /* V110MATHS1: S6\xe5\xc2, lists, one fact alone */
         if(r == 0) r = ap_sigma();       /* NOV4FIX3: a Σ, letters, a term as another term (4u2) */
         if(r == 0) r = ap_two();         /* NOV3FIX1: a fact for each n, the 2nd series */
         if(r < 0) return false;
@@ -4874,8 +4940,8 @@ bool x_formula_menu(void (*behind)(void))
    expression) and which forms have been filled with their defaults. Read the
    first time a form opens, written each time one is left. */
 #include "vars.h"
-#define XF_STATE 4         /* NOV2FIX1: 2: Geometric has two more rows; NOV4FIX3: 3: Arithmetic has three Σ rows first;
-                              G1: 4 adds the probability rows' "greater than" bits */
+#define XF_STATE 5         /* NOV2FIX1: 2: Geometric has two more rows; NOV4FIX3: 3: Arithmetic has three Σ rows first;
+                              G1: 4 adds the probability rows' "greater than" bits; V300FIXES: 5: Arithmetic has two more rows */
 static bool xf_loaded;
 
 void xform_save(void)
@@ -4897,7 +4963,7 @@ void xform_load(void)
     xf_loaded = true;
     vread_t r;
     int ver = XF_STATE;
-    if(!vr_begin(&r, VA_APP_XFORM, ver) && !vr_begin(&r, VA_APP_XFORM, ver = 3) && !vr_begin(&r, VA_APP_XFORM, ver = 2)) return;
+    if(!vr_begin(&r, VA_APP_XFORM, ver) && !vr_begin(&r, VA_APP_XFORM, ver = 4) && !vr_begin(&r, VA_APP_XFORM, ver = 3) && !vr_begin(&r, VA_APP_XFORM, ver = 2)) return;
     if(vr_u8(&r) != XF_NFORMS || vr_u8(&r) != XF_MAXF) return;
     uint32_t fl = (uint32_t)vr_i32(&r);
     double *v = malloc(sizeof val);
@@ -4918,6 +4984,13 @@ void xform_load(void)
                 v[f * XF_MAXF + i] = i >= 3 ? v[f * XF_MAXF + i - 3] : NAN;
                 if(i >= XF_MAXF - 3 && e[f * XF_MAXF + i]) m2_free(e[f * XF_MAXF + i]);
                 e[f * XF_MAXF + i] = i >= 3 ? e[f * XF_MAXF + i - 3] : NULL;
+            }
+    for(int f = 0; ver < 5 && f < XF_NFORMS; f++)        /* V300FIXES: Arithmetic's new rows are empty, not the 0 kept there */
+        if(xf_forms[f].f == ap_f)
+            for(int i = AP_K; i < XF_MAXF; i++) {
+                v[f * XF_MAXF + i] = NAN;
+                if(e[f * XF_MAXF + i]) m2_free(e[f * XF_MAXF + i]);
+                e[f * XF_MAXF + i] = NULL;
             }
     memcpy(gt, g, sizeof gt);
     for(int f = 0; f < XF_NFORMS; f++)

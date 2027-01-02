@@ -33,6 +33,13 @@ for menu, rows in (('SQUARE', ALG), ('EXP', CALC)):
 ns = {}
 exec(re.search(r"\nTT = .*?\nACT = ", src, re.S).group(0)[:-6], ns)
 HELP, OSHELP = {k: v for k, v in ns['HELP'].items() if k not in ADV}, ns['OSHELP']
+# V300FIXES: no hint stops before what the function takes: typing one more said "Too many values" (SolveN: "it takes 1")
+TAKES = {'SolveN': 4, 'Solve': 4, 'FMin': 4, 'FMax': 4}          # (with the equation: fn_solve.c's sn, so, fmin, fmax)
+for f in ('fn_prob.c', 'fn_dist.c', 'fn_cplx.c', 'fn_num.c'):
+    t = open('../src/' + f, encoding='latin1').read()
+    TAKES.update({n: int(m) for n, m in re.findall(r'ev_register\("(\w+#?)\(", \d+, (\d+)', t)})
+    TAKES.update({n: int(m) for n, m in re.findall(r'\{ "(\w+)\(",\s+D_\w+,\s+C_\w+,\s+\d+, \d+, (\d+) \}', t)})
+SAID = {'InvNormCD', 'BinomialCD', 'PoissonCD', 'GeoCD'}          # (the hint's own line says what one more is)
 LETTER = dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'XTT FRAC SQRT POW SQUARE EXP COMMA SIN COS TAN LPAR RPAR 7 8 9 4 5 6 MUL DIV 1 2 3 PLUS MINUS 0'.split()))
 word = lambda w: ' '.join(LETTER[c] for c in w.upper() if c in LETTER)
 DOTS = '\xe5\x94'
@@ -45,6 +52,10 @@ def check(name, ok, why=''):
     if not want(name): return
     tot += 1; good += bool(ok)
     if not ok: print('FAIL %s %s' % (name, why))
+
+for name, (spec, _) in sorted(OSHELP.items()):
+    f, n = name.split('(')[0], len([a for a in spec.split(',') if a])
+    if f in TAKES and n and f not in SAID: check('hint %s takes %d' % (name, TAKES[f]), n >= TAKES[f], 'the hint has %d' % n)
 
 def run(app, keys, vanilla=False, textlog=False, store=None):
     env = dict(os.environ, SIM_APP=app)
@@ -138,6 +149,7 @@ def hint_cases():
         spec = [a for a in spec.split(',') if a and a != '*']
         base = re.match(r'[A-Za-z_]+', name)
         if not spec or not base: continue
+        if name == 'Solve(,)': continue                  # (the search finds CG100+'s solve(): checked below from Catalog > All)
         for i in range(len(spec) + 1):
             yield name, i, 'AC SHIFT CATALOG ' + word(base.group(0)) + ' OK' + ' COMMA' * i
 for n, i, keys in hint_cases():
@@ -154,6 +166,10 @@ for n, i, keys in hint_cases():
     check('hint %s: as checked' % key, update or gold.get(key) == line, '-> %s, expected %s' % (line, gold.get(key)))
 if update and not words: open(gold_path, 'w', encoding='latin-1').write(''.join('%s\t%s\n' % g for g in got))
 # the angle unit in the trig hint follows Settings
+# Casio's Solve( (All > S: the search's Solve is CG100+'s solve())
+SOLVE = 'AC CATALOG UP OK ' + 'DOWN ' * 18 + 'OK ' + 'DOWN ' * 25 + 'OK'
+has('hint Solve(: equation', 'calc', SOLVE, ', start, then, if you like: lower, upper)')
+has('hint Solve(: a fourth value', 'calc', SOLVE + ' COMMA COMMA COMMA', 'upper: a number (can leave out)')
 has('hint trigsolve from: degrees', 'calc', 'AC ' + PICK['trigsolve'] + ' COMMA COMMA', '0 (in degrees now)')
 has('hint trigsolve to: radians', 'calc', 'AC SETTINGS 1 2 BACK ' + PICK['trigsolve'] + ' COMMA COMMA COMMA', '(in radians now)')
 # the Catalog's own labels say what the student wants

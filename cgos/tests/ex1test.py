@@ -84,6 +84,11 @@ ROUTES = [  # (name, keys, the answer line exactly (None: not checked), words dr
     ('integral inside a line: 2 int + 1 = 2e-1', '2 int e^ x > > 0 > 1 > + 1 EXE', '\\x871+2e', [], [], False),
     ('sin x 0..pi/3 in Degree: 1/2, radians note', 'int SIN x ) > 0 > pi / 3 EXE', '(1)\\xb9(2)', ['Calculus: x in radians'], [], False),
     ('sin^2 x 0..pi = pi/2', 'int SIN x ) sq > 0 > pi EXE', '(\\xe6O)\\xb9(2)', [], [], False),
+    # V300FIXES: cos(ln x), sin(ln x): by parts twice and I comes back (reported: only a decimal, no Working)
+    ('int 1..e^(pi/2) cos(ln x) = (e^(pi/2)-1)/2', 'int COS ln x ) ) > 1 > e^ frac pi v 2 > > EXE', '(\\x871+e^((\\xe6O)\\xb9(2)))\\xb9(2)', [], ['1.905'], False),
+    ('its Working: by parts twice, the integral taken over', 'int COS ln x ) ) > 1 > e^ frac pi v 2 > > EXE TOOLS 5', None,
+     ['By parts: u=cos(ln(', 'By parts again', 'The integral is back: collect I', 'Divide by the number in front of I'], [], False),
+    ('int 1..e^(pi/2) sin(ln x) = (e^(pi/2)+1)/2', 'int SIN ln x ) ) > 1 > e^ frac pi v 2 > > EXE', '(1+e^((\\xe6O)\\xb9(2)))\\xb9(2)', [], [], False),
     # d/dx and d2/dx2 at a point
     ('d/dx e^2x at 1 = 2e^2', 'ddx e^ 2 x > > 1 EXE', '2e\\xe5\\xc2', ['Tangent: y=2\\x90e\\xe5\\xc2-e\\xe5\\xc2'], ['14.77'], False),
     ('d/dx x e^x at 1 = 2e', 'ddx x e^ x > > 1 EXE', '2e', [], ['5.436'], False),
@@ -134,6 +139,8 @@ CAS = [  # typed integrate( (the CAS itself): (command, words in the output)
     ('integrate(2/x,x,1,3)', ['= (2*log(3))']),
     ('integrate(e^(x),x,ln(2),ln(5))', ['= 3']),
     ('integrate(1/x,x,1,e)', ['= 1']),
+    ('integrate(cos(ln(x)),x)', ['The integral is back', '(sin(ln(']),
+    ('integrate(x*sin(ln(x)),x)', ['The integral is back']),
 ]
 for cmd, want in CAS:
     out = cas(cmd)

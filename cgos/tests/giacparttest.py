@@ -180,7 +180,11 @@ def memory():
     for left, what in ((200 << 10, 'too little memory to start it'), (420 << 10, 'enough to start it and not much more')):
         s, take = [pic() for _ in range(2)], call('kmalloc', most - left, '_ld1')
         block = int(re.findall(r'call ok (-?\d+)', A.drv('load=' + state(), *CALC, *eq, take))[-1]) & 0xffffffff
-        more = [call('kmalloc', n << 10, '_ld1') for n in [128] * 6] if left < 300 << 10 else []
+        more, one = [], call('kmalloc', 128 << 10, '_ld1')      # (then every free piece that holds 128 KB, and no more: one that doesn't fit has the idle
+        while left < 300 << 10 and len(more) < 12:              # symbolic maths closed for it. How many there are is the heap's affair: V300HEAP)
+            free = int(re.search(r'heap free \d+ largest (\d+)', A.drv('load=' + state(), *CALC, *eq, take, *more, 'heap=%x' % LD1_START))[1])
+            if free < (128 << 10) + 64: break
+            more.append(one)
         o = A.drv('load=' + state(), *CALC, *eq, take, *more, *AGAIN, *MEM, 'panel=' + s[0], call('kfree', block), *AGAIN, *MEM, 'panel=' + s[1])
         m = mems(o)
         r += [(what + ': an answer, no crash', block > LD1_START and len(m) == 2 and frame(s[0]) in ((frame(NONE),) if left < 300 << 10 else (frame(GOOD), frame(NONE))) and 'FAULT' not in o, (hex(block), m, o[-300:])),

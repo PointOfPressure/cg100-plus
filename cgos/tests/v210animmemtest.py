@@ -63,9 +63,10 @@ COUNTED = [(v, k) for (v, k), (n, _) in zip(LATE, LATE[1:] + [(LATE[-1][0] + 8, 
 STEP = '%x' % A.sym('anim_step')
 
 
-def walk(w):
-    st, tag = state(w), w.replace(' ', '')
-    steps = ['load=' + st, 'wait=3000', 'bpt=%s:1000000' % STEP]
+def walk(w, *first, tag=''):
+    """(first: driver steps before it; tag: for its pictures)"""
+    st, tag = state(w), w.replace(' ', '') + tag
+    steps = ['load=' + st, *first, 'wait=3000', 'bpt=%s:1000000' % STEP]
     for i, n in enumerate(WALKS[w]):
         before, meas = ALL[n]
         for k in (before + ' ' + meas).split(): steps += P.tap(k, 1500 if k in ('EXE', 'NEXTTAB') else 300)
@@ -86,8 +87,8 @@ def same(a, b):
     return sum(1 for p in ImageChops.difference(x, y).getdata() if p != (0, 0, 0))
 
 
-def judge(w, o):
-    tag = w.replace(' ', '')
+def judge(w, o, tag=''):
+    tag = w.replace(' ', '') + tag
     ev = re.findall(r'^(?:(BP) %s|peek \w+ ((?:\w\w ?)+))' % STEP, o, re.M)
     seg, cur = [], 0                    # [(steps before it, the value)]
     for b, p in ev:
@@ -110,9 +111,10 @@ def judge(w, o):
     check('%s: no request got nothing' % w, not rest[-1], rest[-1])
 
 
-want = [w for w in WALKS if not [a for a in sys.argv[1:] if a[0] != '-'] or any(a in w for a in sys.argv[1:])]
-for w in want: state(w)
-with ThreadPoolExecutor(4) as ex:
-    for w, o in zip(want, ex.map(walk, want)): judge(w, o)
-print('v210animmemtest: passed %d of %d' % (passed, total))
-sys.exit(passed != total)
+if __name__ == '__main__':
+    want = [w for w in WALKS if not [a for a in sys.argv[1:] if a[0] != '-'] or any(a in w for a in sys.argv[1:])]
+    for w in want: state(w)
+    with ThreadPoolExecutor(4) as ex:
+        for w, o in zip(want, ex.map(walk, want)): judge(w, o)
+    print('v210animmemtest: passed %d of %d' % (passed, total))
+    sys.exit(passed != total)

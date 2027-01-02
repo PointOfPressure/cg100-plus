@@ -97,8 +97,13 @@ typedef struct { uint16_t next, nact; uint16_t act[40]; } aet_t;
 #else
 #define WITH_NAME
 #define MAXPT 200
-#define MAXE  5100
-#define MAXEI 5700
+/* (V300HEAP: room for as many edges as the picture has: CG100+'s own needs an eighth of the other's, still_room) */
+#define OWN_E  (3 * BOOT_MARK_N + BOOT_TEXT_PTS + 8)
+#define OWN_EI (6 * BOOT_MARK_N + BOOT_TEXT_PTS + 8)
+#define NAME_E  5100
+#define NAME_EI 5700
+#define MAXE  (sh->most_e)
+#define MAXEI (sh->most_ei)
 #define MAXP  (MAXPT + 2 + 40)
 #endif
 
@@ -110,10 +115,17 @@ typedef struct { uint16_t next, nact; uint16_t act[40]; } aet_t;
 
 /* the shapes: only while the still is drawn (V210OFF: from the heap; they stood in static RAM) */
 typedef struct {
+#ifdef WITH_NAME
+    int most_e, most_ei;
+    uint16_t *eidx, *tmp;       /* behind E */
+#else
     edge_t E[MAXE];
+#endif
     poly_t P[MAXP];
     aet_t A[MAXBIG];
+#ifndef WITH_NAME
     uint16_t eidx[MAXEI], tmp[MAXEI];
+#endif
     uint8_t order[MAXP];        /* the order they are drawn in */
     /* a flat id: colour premultiplied (r | b << 16, g | bgweight << 16),
        bgweight = 256 - alpha: what is left of the background under it */
@@ -122,6 +134,9 @@ typedef struct {
     int32_t fx[MAXPT], fy[MAXPT], bx[MAXPT], by[MAXPT], fz[MAXPT], bz[MAXPT];
     int16_t fe[MAXPT], be[MAXPT], ce[MAXPT];
     uint8_t sb[4][W * 4 + 4] __attribute__((aligned(4)));       /* a row's samples: four sub-rows of 4 a pixel, an id each */
+#ifdef WITH_NAME
+    edge_t E[];
+#endif
 } shapes_t;
 static shapes_t *sh;
 #define E      (sh->E)
@@ -1187,10 +1202,11 @@ static void *crt_alloc(unsigned n) { return malloc(n); }
 static void crt_free(void *p) { free(p); }
 #else
 #include <gint/kmalloc.h>
+#include "memroom.h"
 /* from the loader's free RAM (_ld1) if it has room, else the default arena */
 static void *crt_alloc(unsigned n)
 {
-    void *p = kmalloc_get_arena("_ld1") ? kmalloc(n, "_ld1") : NULL;
+    void *p = kmalloc_get_arena("_ld1") ? mem_stays(n) : NULL;
     return p ? p : kmalloc(n, NULL);
 }
 static void crt_free(void *p) { kfree(p); }
@@ -1897,12 +1913,29 @@ int off_frame(int ms, uint16_t *out, int rows[2])
 #include "offfx.h"
 #define STEP_ROWS 4
 /* V200ANIM: the still alone (offstyle.c: with the other effects, and at the start) */
-void boot_still_drop(void) { free(sh); sh = NULL; }
+/* V300HEAP: it is drawn in the tube's own memory where that is there: its tables are made after it. 132 KB of its own, asked for in a quiet moment of
+   a form that had all there was, got nothing, and the power-off was to begin with a black picture */
+static bool in_tube;
+static unsigned still_room(bool name) { return sizeof(shapes_t) + (name ? NAME_E : OWN_E) * sizeof(edge_t) + (name ? NAME_EI : OWN_EI) * 2 * sizeof(uint16_t); }
+void boot_still_drop(void)
+{
+    if(!in_tube) free(sh);
+    else if(sh && crt) beam_tables();
+    in_tube = false;
+    sh = NULL;
+}
 bool boot_still_step(uint16_t *first, int step, bool name)
 {
     if(step == 0) {
-        if(!sh) sh = malloc(sizeof *sh);
+        boot_still_drop();
+        unsigned const size = still_room(name);
+        in_tube = crt && size <= (unsigned)CRT_STILL + crt_px * 4u;
+        sh = in_tube ? (void *)crt : malloc(size);
         if(!sh) return false;
+        sh->most_e = name ? NAME_E : OWN_E;
+        sh->most_ei = name ? NAME_EI : OWN_EI;
+        sh->eidx = (uint16_t *)(sh->E + sh->most_e);
+        sh->tmp = sh->eidx + sh->most_ei;
         name_on = name;
         still_begin();
         return true;
@@ -1915,6 +1948,11 @@ bool boot_still_step(uint16_t *first, int step, bool name)
 static bool crt_prep(uint16_t *first, int step)
 {
     int const rows = H / STEP_ROWS;
+    if(step == 0) {                     /* (enough for both) */
+        int const all = ((int)still_room(off_style() == ST_NAME) - CRT_STILL + 3) / 4, boxes = box_px();
+        boot_still_drop();
+        crt_get(all > boxes ? all : boxes);
+    }
     if(step <= rows) return boot_still_step(first, step, off_style() == ST_NAME);
     step -= rows + 1;
     if(step == 0) { if(crt_get(box_px())) off_boxes(); return crt != NULL; }

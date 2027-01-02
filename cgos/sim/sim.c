@@ -2929,6 +2929,7 @@ int main(int argc, char **argv)
     if(getenv("SIM_TRFILE")) {              /* V200LANGTEXT: each text of a file (a zero after each) as it would be drawn, the same way to stdout */
         FILE *f = fopen(getenv("SIM_TRFILE"), "rb");
         char s[2048];
+        lang_ours = getenv("SIM_TROURS") != NULL;      /* V300FIXES: as in CG100+'s own apps */
         for(int c, n = 0; f && (c = fgetc(f)) != EOF; ) {
             if(n < (int)sizeof s - 1) s[n++] = (char)c;
             if(!c) { s[n - 1] = 0; fputs(TR(s), stdout); putchar(0); n = 0; }

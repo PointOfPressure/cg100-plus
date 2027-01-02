@@ -270,7 +270,8 @@ static int order(fv_form_t const *f, uint8_t *o)
     if(fv_engine_rows()) {
         int const lead = f->nf > 9 && k->row[0].field == f->nf - 1 ? f->nf - 1 : -1;     /* (Arithmetic Series' first terms: over its numbers) */
         if(lead >= 0) o[n++] = (uint8_t)lead;
-        for(int i = 0; i < f->nf; i++) if(i != lead && fv_row(k, i) && !f->idle(i)) o[n++] = (uint8_t)i;
+        /* (V300FIXES: its "other term" rows only with something in them: the tests' keys count these rows) */
+        for(int i = 0; i < f->nf; i++) if(i != lead && fv_row(k, i) && !f->idle(i) && !(lead >= 0 && i >= lead - 2 && !f->v[i])) o[n++] = (uint8_t)i;
         o[n++] = FV_EXEC;
         return n;
     }

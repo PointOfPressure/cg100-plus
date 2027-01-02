@@ -90,7 +90,7 @@ static bool get_first(void)
     static void *block;
     /* (imp2: in the add-in's own packed text once that is unpacked, so the frames drawn ahead below have a buffer more) */
     if(!first) first = packed_ram(FRAME);
-    if(!first) first = frame_get(&block);
+    if(!first && (block = mem_stays(FRAME + 32))) first = frame_in(&block);      /* (V300HEAP: it never goes) */
     return first != NULL;
 }
 

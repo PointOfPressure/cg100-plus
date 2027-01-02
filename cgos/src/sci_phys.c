@@ -598,9 +598,10 @@ static bool wave(void)
 }
 
 static sci_field_t const stat_f[] = {
-    { 'n', "Harmonic", "n", NULL, COUNT, .def = 1, .ph = "(empty: 1, the first)", .say = "Harmonic taken: the first (n=1)" }, { 'l', "Length between ends", "l", SU_LEN, SF_POS }, { 'L', "Wavelength", la_, SU_LEN, SF_POS }, { 'a', "Node to next node", "node to node", SU_LEN, SF_POS },
-    { 'f', "Frequency", "f", U_F_, SF_POS }, { 'v', "Wave speed", "v", U_V, SF_POS }, { 'h', "Mass hung on it", "m", SU_KG, SF_POS }, { 'T', "Tension", "T", U_F, SF_POS },
-    { 'M', "Mass of the string", "M", SU_KG, SF_POS, 1, .hi = 5 }, { 'Y', "Its whole length", "L", SU_LEN, SF_POS }, { 'u', "Mass per unit length", mu_, U_MU, SF_POS, .hi = 10 }, C_g,
+    { 'n', "Harmonic", "n", NULL, COUNT, .def = 1, .ph = "(empty: 1, the first)", .say = "Harmonic taken: the first (n=1)" }, { 'l', "Length between ends", "l", SU_LEN, SF_POS },
+    /* V300WORTH: the string's own rows together, on the first screen: 2.00 m went into "length between ends" */
+    { 'u', "Mass per unit length", mu_, U_MU, SF_POS, .hi = 10 }, { 'M', "Mass of the string", "M", SU_KG, SF_POS, 1, .hi = 5 }, { 'Y', "Its whole length", "L", SU_LEN, SF_POS },
+    { 'T', "Tension", "T", U_F, SF_POS }, { 'f', "Frequency", "f", U_F_, SF_POS }, { 'L', "Wavelength", la_, SU_LEN, SF_POS }, { 'a', "Node to next node", "node to node", SU_LEN, SF_POS }, { 'h', "Mass hung on it", "m", SU_KG, SF_POS }, { 'v', "Wave speed", "v", U_V, SF_POS }, C_g,
 };
 static char const *const stat_e[] = { "T=h*g", "u=M/Y", "L=2*l/n", "v=f*L", "v=sqrt(T/u)", "a=L/2", 0 };
 
@@ -1070,7 +1071,7 @@ static bool collision(void)
 
 static sci_field_t const imp_f[] = {
     { 'X', "Speeds", NULL, NULL, 0, .opts = "as given|from the heights" },
-    { 'm', "Mass", "m", SU_KG, SF_POS }, { 'H', "Dropped from", "h" s1_, SU_LEN, SF_GE0, .when = 'X', .on = 2 }, { 'I', "Bounces to", "h" s2_, SU_LEN, SF_GE0, .when = 'X', .on = 2 },
+    { 'm', "Mass", "m", SU_KG, SF_POS, .hi = 100 }, { 'H', "Dropped from", "h" s1_, SU_LEN, SF_GE0, .when = 'X', .on = 2 }, { 'I', "Bounces to", "h" s2_, SU_LEN, SF_GE0, .when = 'X', .on = 2 },
     { 'u', "Velocity before", "u", U_V }, { 'v', "Velocity after", "v", U_V, 0, .ph = "(bounces back: -)" },
     { 'p', "Change of momentum", D_ "p", U_NS }, { 't', "Time of contact", D_ "t", U_T, SF_POS }, { 'F', "Average force", "F", U_F }, C_g,
 };
@@ -1572,6 +1573,13 @@ static char const *const coul_e[] = { "F=Q*q/(4*pi*z*r^2)", "E=Q/(4*pi*z*r^2)", 
 static bool coulomb(void)
 {
     if((sci_has('Q') && sci_v('Q') == 0) || (sci_has('q') && sci_v('q') == 0)) return sci_fail("Check the charges:", "A charge of 0 has no field and no force");
+    /* V300WORTH: less than one electron's charge is a unit slip (3.2e-19 typed into a row of nC), never an answer */
+    for(char const *p = "Qq"; *p; p++)
+        if(sci_has(*p) && fabs(sci_v(*p)) < 1.59e-19) {
+            char l[40];
+            snprintf(l, sizeof l, "The charge is in %s. Is it in C?", sci_unit(*p));
+            return sci_fail(l, "LEFT on its row changes the unit");
+        }
     if(!sci_solve_eqs()) return false;
     if(sci_has('F') && sci_has('q')) sci_line(sci_v('Q') * sci_v('q') > 0 ? "+: like charges repel" : "-: opposite charges attract");
     return true;
@@ -1712,7 +1720,9 @@ static char const *const coil_e[] = { "f=1/T", "w=2*pi*f", "L=B*A*N", "E=L*w", "
 static bool coil(void)
 {
     if(!sci_has('t') && (sci_has('e') || sci_has('l'))) return sci_fail("Time from most flux", "is needed with an emf or a linkage at a moment");
-    return sci_solve_eqs();
+    if(!sci_solve_eqs()) return false;
+    sci_ans("Mean emf over a whole turn", 0, "V", 1);      /* V300WORTH: the peak is the planted wrong option */
+    return true;
 }
 
 static sci_field_t const ac_f[] = {
@@ -1729,8 +1739,8 @@ static bool ac(void)
 }
 
 static sci_field_t const tran_f[] = {
-    { 'N', "Primary turns", "Np", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'n', "Secondary turns", "Ns", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'V', "Primary voltage", "Vp", U_VT, SF_POS }, { 'v', "Secondary voltage", "Vs", U_VT, SF_POS },
-    { 'I', "Primary current", "Ip", U_A, SF_POS }, { 'i', "Secondary current", "Is", U_A, SF_POS }, { 'P', "Power put in", "P(in)", U_W, SF_POS }, { 'p', "Power given out", "P(out)", U_W, SF_POS },
+    { 'N', "Primary turns", "Np", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'n', "Secondary turns", "Ns", NULL, SF_POS | SF_EXACT | SF_WHOLE | SF_CNT }, { 'V', "Primary rms voltage", "Vp", U_VT, SF_POS, .ph = "(peak\xb9\x86" "2)" }, { 'v', "Secondary rms voltage", "Vs", U_VT, SF_POS, .ph = "(peak\xb9\x86" "2)" },
+    { 'I', "Primary rms current", "Ip", U_A, SF_POS, .ph = "(peak\xb9\x86" "2)" }, { 'i', "Secondary rms current", "Is", U_A, SF_POS, .ph = "(peak\xb9\x86" "2)" }, { 'P', "Power put in", "P(in)", U_W, SF_POS }, { 'p', "Power given out", "P(out)", U_W, SF_POS },
     { 'e', "Efficiency", "efficiency", U_PC, SF_PCT | SF_SOFT | SF_POS, .def = 100, .ph = "(find, or 100)", .say = "No losses taken (100 %%)" },
 };
 static char const *const tran_e[] = { "n/N=v/V", "P=V*I", "p=v*i", "e=100*p/P", 0 };
@@ -2462,7 +2472,7 @@ static sci_form_t const capac[] = {
 };
 static sci_form_t const magnet[] = {
     SCI_FORM("Force on a Wire", "tesla force wire current magnetic field flux density bil length conductor supports left hand rule top pan balance force current carrying wire", bil_f, bil_e, .calc = wire_force),
-    SCI_FORM("Charge in a Field", "proton speed cyclotron dees gap times crosses charge moving magnetic field circular path radius cyclotron mass spectrometer ion bqv particle force moving charge", bqv_f, bqv_e, .calc = slow_eqs),
+    SCI_FORM("Charge in a Field", "proton speed cyclotron dees gap times crosses charge moving magnetic field flux density tesla circular path radius cyclotron mass spectrometer ion bqv particle force moving charge", bqv_f, bqv_e, .calc = slow_eqs),
     SCI_FORM("Velocity Selector", "velocity selector crossed electric magnetic fields undeflected straight ions", sel_f, sel_e, .calc = selector),
     SCI_FORM("Flux and Linkage", "search coil magnetic flux linkage coil turns area angle weber", flux_f, flux_e, .calc = flux, .note = "The angle is from the normal to the coil. Given to its plane: 90" DG "-it."),
     SCI_FORM("Induced EMF", "rod falls earth search coil gradient induced emf induction faraday lenz law rate change flux coil moving wire conductor wing electromagnetic induction", far_f, far_e, .calc = induced, .note = "Turned over: the flux changes from B to -B."),

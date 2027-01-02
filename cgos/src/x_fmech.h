@@ -1536,6 +1536,8 @@ static bool t_mimp(A)
     bool hu = vec2(a, 1, u, &ok), hv = vec2(a, 2, v, &ok), hI = vec2(a, 3, I, &ok), hF = vec2(a, 4, F, &ok);
     if(!ok) return false;
     head("Impulse = change in momentum");
+    /* V300WORTH: 410 typed for 410 g gave a thousandth of the energy and nothing said so */
+    if(m && isnumv(m) && fval(m) > 100) S->shown("Check the mass: over 100 kg. Grams? 410 g is 0.41", NULL);
     bool vec = false;
     for(int k = 0; k < 2; k++) if((hu && !c_is(u[1], 0)) || (hv && !c_is(v[1], 0)) || (hI && !c_is(I[1], 0)) || (hF && !c_is(F[1], 0))) vec = true;
     bool nI = !hI;

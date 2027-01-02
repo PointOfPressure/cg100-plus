@@ -66,6 +66,7 @@ int lang_search(char const *w, char (*to)[32], int most);
 void lang_own_forget(void);
 bool lang_joins(char const *s);         /* maths with "or", "so", "at" and the like in it, and no other word */
 char const *lang_os_word(char const *s);        /* the OS's word for s, NULL: it has none */
+char const *lang_sense(char const *s);          /* in our apps: a word with a sense of its own there (Period), else NULL */
 
 /* A translated text of several lines: the OS's line before (-1) or after (1) en's own that English leaves empty, or NULL;
    and where a text's first line ends ('\n'), or NULL: strchr would stop inside an e acute */

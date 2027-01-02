@@ -72,15 +72,7 @@ if 'heap' in PARTS:
         bad = held('heap | %s | %s' % (s, n), (least,), lambda a, b: a[0] < b[0] - 32)
         check('heap: %s, %s' % (s, n), r and not bad and not any(x[4] for x in r), (bad, 'refused: %s' % [x[4] for x in r]))
 if 'leak' in PARTS:
-    def mixed(s):
-        """every screen, twice: what is refused, and the scripts' memory each time"""
-        steps, n129 = ['wait=3000'], 'peek=%x:4' % Q.sym('mpy129_heap_n')
-        for n in [n for n in Q.SCREENS if n != 'Off and on'] * 2:
-            before, meas = Q.SCREENS[n]
-            steps += [x for k in before.split() + meas.split()[:3] if k != 'HOME' for x in P.tap(k, 300)] + ['wait=700'] + (['wait=2500', n129] if n == 'numpy' else []) + P.tap('HOME') + ['wait=600']
-        o = A.drv('load=' + S[s], *steps, 'peek=%x:4' % Q.sym('refused'))
-        return [int.from_bytes(x, 'big') for x in Q.peeks(o)], o
-    for s, (v, o) in zip(('still', 'oled'), ex.map(mixed, ('still', 'oled'))):
+    for s, (v, o) in zip(('still', 'oled'), ex.map(lambda s: Q.mixed(S[s]), ('still', 'oled'))):
         check('leak: %s: a megabyte for a script after everything was open' % s, v[:-1] == [1024 * 1024] * 2 and 'FAULT' not in o, v)
         check('leak: %s: nothing refused' % s, v and v[-1] == 0, v)
     names = ['Notes, a drawing', 'CAS', 'Documents', 'Practise', 'Slope Field', 'Further Maths', 'numpy', 'Show Me']

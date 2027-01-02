@@ -25842,3 +25842,25 @@ Fifth value of x	Quinto valor de x
 Sixth value of x	Sexto valor de x
 Curve starts at	La curva empieza en
 Curve ends at	La curva termina en
+sequence	sucesión
+precision	precisión
+x; or the lower limit	x; o el límite inferior
+or the upper limit if no letter	o el límite superior si no hay letra
+x to start from	x de partida
+One more is right: the tail first, −1, 0 or 1	Vale uno más: primero la cola, −1, 0 o 1
+other n	otro n
+other term	otro término
+Two terms give a and d:\nclear this row	Dos términos dan a y d:\nborre esta fila
+Subtract: d=⑥0	Reste: d=⑥0
+Subtract: %dd=⑥0	Reste: %dd=⑥0
+First term a doesn't fit\nthe two terms	El primer término a no concuerda\ncon los dos términos
+Difference d doesn't fit\nthe two terms	La diferencia d no concuerda\ncon los dos términos
+Sum Sₙ doesn't fit\nthe two terms	La suma Sₙ no concuerda\ncon los dos términos
+The charge is in %s. Is it in C?	La carga está en %s. ¿Está en C?
+LEFT on its row changes the unit	LEFT en su fila cambia la unidad
+Mean emf over a whole turn	FEM media en una vuelta
+Primary rms voltage	Tensión eficaz primaria
+Secondary rms voltage	Tensión eficaz secundaria
+Primary rms current	Corriente eficaz primaria
+Secondary rms current	Corriente eficaz secund.
+Check the mass: over 100 kg. Grams? 410 g is 0.41	Revise la masa: más de 100 kg. ¿Gramos? 410 g es 0.41

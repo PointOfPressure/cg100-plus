@@ -104,9 +104,10 @@ JOBS = [
     ('26 Maclaurin', S('further maclaurin') + "{OK}{SIN}'X;_4;$", ['General term'], ['(a)', '(b)', '(c)']),
 ]
 # 17. what the search lists first, with these subjects: the row, and the row it must be before
-SEARCH = [('resistor', 'Resistors Together', 'deforce()'), ('binary', 'Binary, Denary, Hex', 'Base-N'), ('photon', 'Photons', 'My files'), ('telescope', 'Telescope', 'Further: Sum')]
+SEARCH = [('resistor', 'Resistors Together', 'deforce()'), ('binary', 'Binary, Denary, Hex', 'Base-N'), ('photon', 'Photons', 'My files'), ('telescope', 'Telescope', 'Further: Sum'),
+          ('rate', 'Rate  Biology', 'derates()')]      # (#195: Rate is a form's whole name)
 # ... and what maths has for a word stays first
-STAYS = [('quotient', 'diff()'), ('gradient', 'Lines and Points'), ('mean', 'Mean, SD, quartiles'), ('force', 'Forces on a Slope'), ('acceleration', 'Constant Acceleration'), ('rate', 'derates()')]
+STAYS = [('quotient', 'diff()'), ('gradient', 'Lines and Points'), ('mean', 'Mean, SD, quartiles'), ('force', 'Forces on a Slope'), ('acceleration', 'Constant Acceleration')]
 ED = {'SIM_BOARD': '1', 'SIM_SUBJ': None}
 TITLES = [('Travelling Salesperson', S('travelling') + '{OK}'), ('Objective, constraints', S('simplex') + '{OK}_;'), ('Other Boards: Decision', DISC + '7')]
 

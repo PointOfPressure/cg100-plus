@@ -100,6 +100,7 @@ with ThreadPoolExecutor(int(os.environ.get('SIM_JOBS', '4'))) as ex:
         for f, w, rows, tail in ex.map(search, list(forms.values())):
             check('search %r: %s' % (w, f['name']), any(r.startswith(f['name']) for r in tail), '-> %s' % tail)
             at = [i for i, r in enumerate(rows) if r in tail or any(q.split('  ')[0] == r for q in tail)]
+            if at[:1] == [0] and rows[0].split('  ')[0].lower() == w.lower(): at = at[1:]      # (#195: the form typed by its whole name is first)
             if f['subject'] == 'GCSE Maths':      # (that board's own forms are over the other rows: catalog.c home_sci)
                 rows = [r for r in rows if not r.startswith('Search: ')]
                 check('search %r: GCSE Maths first' % w, any(rows[0] in (q, q.replace('  GCSE Maths', '  GCSE'), q.split('  ')[0]) for q in tail), '-> %s' % rows)

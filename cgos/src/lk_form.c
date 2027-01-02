@@ -75,8 +75,9 @@ static fv_look_t const norm2_k = {
     "P(X<40)=0.1 and P(X>60)=0.25. Find " MU " and " SI ".", LOOK(norm2_r, norm2_a), .draw = norm2_d
 };
 static fv_row_t const ap_r[] = {
-    { 11, 0, "The first few terms", "", "As the question has them: 3,7,11" }, P(3, "First term", "a", "The one it starts with"), P(4, "Common difference", "d", "Added each time"),
+    { 13, 0, "The first few terms", "", "As the question has them: 3,7,11" }, P(3, "First term", "a", "The one it starts with"), P(4, "Common difference", "d", "Added each time"),
     R(5, "Which term, how many", "n", "The 20th term, or 20 terms: 20"), P(6, "Value of that term", "u\xe5\xde", "The nth term"), P(7, "Sum of the first n", "S\xe5\xde", "Of n terms"),
+    M(11, "Which other term", "", "Two terms are given: the second one's number"), M(12, "Value of the other term", "", "Two terms are given: the second one"),
     M(0, "Term after the \xe5\x51", "", "As it is printed: 3r+2"), M(1, "\xe5\x51 starts at", "", "The number under it"), M(2, "\xe5\x51 ends at", "", "The number over it"),
     M(8, "Terms in the sum", "", "Only if it is another n than the term's"), M(9, "Second series: a", "", "Its first term"), M(10, "Second series: d", "", "Its common difference"),
 };

@@ -443,7 +443,7 @@ static void power_off(bool autooff)
     on_log_end();
     batlog_off();               /* BATLOG1: the reading just before the off (in the file if it is written now) */
     undim_count();              /* (the off is not dimmed time) */
-    vars_resume = os_cur_subject >= 0 ? APP_COUNT + os_cur_subject : os_cur_app;
+    vars_resume = vars_note.on ? APP_COUNT + NOTES_PLACE : os_cur_subject >= 0 ? APP_COUNT + os_cur_subject : os_cur_app;
     pt_settled();               /* V200BOOT: the OS keeps its two times in flash as it powers off */
     if((set_v[SI_OSSAVE] & 1) && !own && !off_quiet) {    /* V200COUNTRY: the OS saves its own in this off (os_save_due) */
         set_v[SI_OSSAVE] &= ~1;
@@ -1165,6 +1165,7 @@ int os_resume_app(void)
     vars_init();
     int a = vars_resume;
     vars_resume = -1;
+    if(a != APP_COUNT + NOTES_PLACE) vars_note.on = false;
     return (a >= 0 && a < APP_COUNT + NSJ) || a == APP_COUNT + CAS_PLACE || a == APP_COUNT + NOTES_PLACE ? a : -1;
 }
 
